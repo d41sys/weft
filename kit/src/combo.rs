@@ -4,11 +4,12 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cross, Cx, El, Key, KeyEvent, Placement, Role, Side, col, icon, overlay,
-    row, text, text_field,
+    Act, Cross, Cx, El, Key, KeyEvent, Placement, Popup, Role, Side, col, overlay, text, text_field,
 };
 
-use crate::look::{Handler, held, hover, popover_enter, quick, selected_fill};
+use crate::input_shell::InputShell;
+use crate::look::Handler;
+use crate::option_row::{OptionRow, menu_surface};
 
 /// What a combobox tells the app.
 #[derive(Clone, Debug, PartialEq)]
@@ -81,19 +82,27 @@ impl ComboModel {
     }
 }
 
-/// The positions of `options` that the text narrows to: those that contain it, without regard
-/// to case; all of them when it is empty.
+/// The positions of `options` that `text` narrows to via fuzzy matching, ranked best score first
+/// with ties preserving original index order. An empty or whitespace-only query returns all
+/// options in their original order.
 pub(crate) fn narrow(options: &[String], text: &str) -> Vec<usize> {
-    let want = text.trim().to_lowercase();
-    (0..options.len())
-        .filter(|&i| want.is_empty() || options[i].to_lowercase().contains(&want))
-        .collect()
+    let want = text.trim();
+    if want.is_empty() {
+        return (0..options.len()).collect();
+    }
+    let mut hits: Vec<(i32, usize)> = options
+        .iter()
+        .enumerate()
+        .filter_map(|(i, opt)| crate::search::fuzzy(want, opt).map(|(score, _)| (score, i)))
+        .collect();
+    hits.sort_by_key(|&(score, i)| (std::cmp::Reverse(score), i));
+    hits.into_iter().map(|(_, i)| i).collect()
 }
 
-/// A text field with suggestions. Typing narrows the list to the options that contain the text;
-/// Down and Up light a suggestion (and open the list), Enter takes the one that is lit, Escape
-/// closes the list, and a press on a suggestion takes it, all while the focus stays in the
-/// field. The words (the name, the placeholder, what is said when nothing matches) are the app's.
+/// A text field with suggestions. Typing narrows and ranks the list by fuzzy match; Down and Up
+/// light a suggestion (and open the list), Enter takes the one that is lit, Escape closes the
+/// list, and a press on a suggestion takes it, all while the focus stays in the field. The words
+/// (the name, the placeholder, what is said when nothing matches) are the app's.
 pub struct Combobox<S> {
     key: Key,
     label: String,
@@ -183,23 +192,39 @@ impl<S: 'static> Combobox<S> {
         let words: Vec<String> = shown.iter().map(|&i| self.options[i].clone()).collect();
         let emit = self.on_event;
 
+        let list_id = format!("{key}:list");
+        let active_key = if open {
+            self.active
+                .filter(|&pos| pos < words.len())
+                .map(|pos| format!("{key}:opt:{pos}"))
+        } else {
+            None
+        };
+
         let focused = cx.focus_within(&key);
         let mut field = text_field(format!("{key}:field"))
             .label(self.label.clone())
             .value(&self.text)
+            .has_popup(Popup::ListBox)
             .focus_ring(weft::Color::TRANSPARENT)
             .grow(1.0)
             .h_full()
             .pad_xy(t.spacing.s3, 0.0)
-            .font_size(t.text.sm.size)
+            .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .disabled(self.disabled);
+        if open {
+            field = field.controls(list_id.clone());
+        }
+        if let Some(active) = &active_key {
+            field = field.active_descendant(active.clone());
+        }
         if let Some(p) = &self.placeholder {
             field = field.placeholder(p);
         }
         if let Some(h) = &emit {
             let (edit, keys) = (Rc::clone(h), Rc::clone(h));
-            let lit = self.active;
+            let lit = self.active.filter(|&pos| pos < words.len());
             let list = words.clone();
             let list_key = format!("{key}:opt");
             field = field
@@ -223,6 +248,17 @@ impl<S: 'static> Combobox<S> {
                             a.scroll_into_view(format!("{list_key}:{to}"));
                             true
                         }
+                        "Home" if open && n > 0 => {
+                            keys(s, a, ComboEvent::Highlight(0));
+                            a.scroll_into_view(format!("{list_key}:0"));
+                            true
+                        }
+                        "End" if open && n > 0 => {
+                            let to = n - 1;
+                            keys(s, a, ComboEvent::Highlight(to));
+                            a.scroll_into_view(format!("{list_key}:{to}"));
+                            true
+                        }
                         "Enter" if open => match lit.and_then(|i| list.get(i)) {
                             Some(words) => {
                                 keys(s, a, ComboEvent::Choose(words.clone()));
@@ -239,29 +275,26 @@ impl<S: 'static> Combobox<S> {
                 });
         }
 
-        let bar_border = if focused { c.accent } else { c.line };
-        let mut bar = row()
+        let mut bar = InputShell::new()
             .key(key.clone())
             .role(Role::ComboBox)
             .label(self.label.clone())
-            .expanded(open)
-            .h(36.0)
-            .align(Align::Center)
+            .focused(focused)
+            .disabled(self.disabled)
             .gap(t.spacing.s1)
-            .pad_end(t.spacing.s3)
-            .fill(c.raised)
-            .border(1.0, bar_border)
-            .hover_border(if focused { c.accent } else { c.line_strong })
-            .radius(t.radii.medium)
-            .clip()
-            .animate(quick(t))
+            .pad_x(0.0, t.spacing.s3)
             .child(field)
-            .child(
-                icon(Builtin::ChevronDown)
-                    .size(14.0)
-                    .color(c.text_muted)
-                    .el(),
-            );
+            .chevron()
+            .build(cx)
+            .expanded(open)
+            .has_popup(Popup::ListBox)
+            .clip();
+        if open {
+            bar = bar.controls(list_id.clone());
+        }
+        if let Some(active) = active_key {
+            bar = bar.active_descendant(active);
+        }
         if let (Some(h), false) = (&emit, self.disabled) {
             let h = Rc::clone(h);
             bar = bar.on_focus_change_with(move |s, a, within| {
@@ -276,57 +309,29 @@ impl<S: 'static> Combobox<S> {
             let mut rows = Vec::new();
             for (pos, label) in words.iter().enumerate() {
                 let lit = self.active == Some(pos);
-                let mut item = row()
-                    .key(format!("{key}:opt:{pos}"))
-                    .role(Role::Option)
-                    .label(label.clone())
+                let matched = crate::search::fuzzy(self.text.trim(), label)
+                    .map(|(_, at)| at)
+                    .unwrap_or_default();
+                let mut item = OptionRow::new(format!("{key}:opt:{pos}"), label.clone())
+                    .matched(matched)
                     .selected(lit)
-                    .pad_xy(t.spacing.s2, t.spacing.s1 + 2.0)
-                    .radius(t.radii.small)
-                    .fill(if lit {
-                        selected_fill(t)
-                    } else {
-                        weft::Color::TRANSPARENT
-                    })
-                    .animate(quick(t))
-                    .child(
-                        text(label.clone())
-                            .font_size(t.text.select)
-                            .weight(if lit {
-                                t.text.weight.medium
-                            } else {
-                                t.text.weight.regular
-                            })
-                            .color(c.text_strong),
-                    );
+                    .highlighted(lit)
+                    .in_menu(true);
                 if let Some(h) = &h {
                     let (pick, over) = (Rc::clone(h), Rc::clone(h));
                     let label = label.clone();
                     item = item
-                        .hover_fill(if lit { selected_fill(t) } else { hover(t) })
-                        .pressed_fill(held(t))
-                        .on_hover_with(move |s, a, on| {
+                        .on_hover(move |s, a, on| {
                             if on {
                                 over(s, a, ComboEvent::Highlight(pos));
                             }
                         })
-                        .on_press_with(move |s, a| pick(s, a, ComboEvent::Choose(label.clone())));
+                        .on_press(move |s, a| pick(s, a, ComboEvent::Choose(label.clone())));
                 }
+                let item = item.build(cx);
                 rows.push(item);
             }
-            let panel_border = if t.scheme.is_dark() {
-                c.line_strong
-            } else {
-                c.line
-            };
-            let mut panel = col()
-                .pad(t.spacing.s1)
-                .gap(1.0)
-                .fill(c.raised)
-                .border(1.0, panel_border)
-                .radius(t.radii.medium)
-                .max_h(232.0)
-                .scroll_y();
+            let mut panel = col().max_h(232.0).scroll_y();
             panel = if rows.is_empty() {
                 panel.child(
                     text(self.empty)
@@ -339,7 +344,8 @@ impl<S: 'static> Combobox<S> {
             } else {
                 panel.children(rows)
             };
-            let mut list = overlay()
+            let mut list = menu_surface(t, overlay())
+                .hover_group()
                 .key(format!("{key}:list"))
                 .role(Role::ListBox)
                 .label(self.label)
@@ -351,7 +357,6 @@ impl<S: 'static> Combobox<S> {
                         .gap(4.0),
                 )
                 .match_anchor_width()
-                .enter(popover_enter(t))
                 .no_focus();
             if let Some(h) = h {
                 list = list.on_dismiss_with(move |s, a| h(s, a, ComboEvent::Open(false)));
@@ -378,6 +383,46 @@ mod tests {
         assert_eq!(narrow(&fruit(), "AN"), vec![2]);
         assert_eq!(narrow(&fruit(), ""), vec![0, 1, 2, 3]);
         assert!(narrow(&fruit(), "zzz").is_empty());
+    }
+
+    #[test]
+    fn narrow_matches_subsequences_case_insensitively() {
+        let cities: Vec<String> = ["Tokyo", "San Francisco", "Toronto", "Kyoto"]
+            .map(String::from)
+            .to_vec();
+        assert_eq!(narrow(&cities, "tky"), vec![0]);
+        assert_eq!(narrow(&cities, "TKY"), vec![0]);
+        assert_eq!(narrow(&cities, "sf"), vec![1]);
+        assert_eq!(narrow(&cities, "SFO"), vec![1]);
+    }
+
+    #[test]
+    fn narrow_ranks_by_score_and_preserves_order_on_ties() {
+        let opts: Vec<String> = [
+            "Anna Brown", // scattered subsequence for "ab"
+            "Cabal",      // mid-word contiguous run for "ab"
+            "New Abacus", // word-boundary contiguous run for "ab"
+            "Abel",       // prefix match for "ab"
+            "Ab",         // exact match for "ab"
+            "Abigail",    // prefix match tie with "Abel"
+            "Zed",        // no match
+        ]
+        .map(String::from)
+        .to_vec();
+        assert_eq!(narrow(&opts, "ab"), vec![4, 3, 5, 2, 1, 0]);
+        assert_eq!(narrow(&opts, "  ab  "), vec![4, 3, 5, 2, 1, 0]);
+    }
+
+    #[test]
+    fn narrow_preserves_original_order_on_empty_and_whitespace_queries() {
+        let opts: Vec<String> = ["Zed", "Tokyo", "Café", "東京"].map(String::from).to_vec();
+        assert_eq!(narrow(&opts, ""), vec![0, 1, 2, 3]);
+        assert_eq!(narrow(&opts, "   \t\n "), vec![0, 1, 2, 3]);
+        assert!(narrow(&opts, "not-there").is_empty());
+        assert!(narrow(&[], "a").is_empty());
+        assert!(narrow(&[], "").is_empty());
+        assert_eq!(narrow(&opts, "cf"), vec![2]);
+        assert_eq!(narrow(&opts, "東"), vec![3]);
     }
 
     #[test]

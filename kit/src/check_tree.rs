@@ -1,13 +1,14 @@
 //! Checkable hierarchy [`CheckTree`] with automatic tri-state (`Off` / `Mixed` / `On`) parent
-//! rollup (matching `rune-tree--checkboxes`).
+//! rollup.
 
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, Transition, col, el, icon, row, text};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text};
 
-use crate::check::Check;
-use crate::look::{Handler, held, hover, pop_spring, pressable, quick, slip_spring, snappy};
+use crate::card::{CardStyle, card_frame};
+use crate::check::{Check, Checkbox};
+use crate::look::{Handler, disclosure_body, disclosure_chevron, held, hover, pressable, quick};
 
 /// One node inside a [`CheckTree`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -16,7 +17,7 @@ pub struct CheckTreeNode {
     pub id: String,
     /// Visible node label.
     pub label: String,
-    /// Optional leading Solar icon.
+    /// Optional leading vector icon.
     pub icon: Option<Builtin>,
     /// Nested child nodes.
     pub children: Vec<CheckTreeNode>,
@@ -33,7 +34,7 @@ impl CheckTreeNode {
         }
     }
 
-    /// Sets an optional leading Solar icon.
+    /// Sets an optional leading vector icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
         self
@@ -115,7 +116,10 @@ fn find_node<'a>(nodes: &'a [CheckTreeNode], id: &str) -> Option<&'a CheckTreeNo
 }
 
 /// A hierarchical tree with tri-state checkboxes (`Off` / `Mixed` / `On`) and single-click branch
-/// expand/collapse.
+/// expand/collapse. Keys, by node id: `{key}:row:{id}` (the row), `{key}:cb:{id}` (its
+/// checkbox), `{key}:toggle:{id}` (a branch's chevron, named by the node's label, expanded or
+/// not), `{key}:label:{id}` (its words, which open and close a branch too) and
+/// `{key}:branch:{id}` (a branch's children).
 pub struct CheckTree<S> {
     key: Key,
     roots: Vec<CheckTreeNode>,
@@ -158,157 +162,142 @@ impl<S: 'static> CheckTree<S> {
     /// Builds the checkable tree element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
-        let mut flat = Vec::new();
-        flatten_check(&self.roots, &self.expanded, 0, &mut flat);
 
-        let mut list = col()
+        let mut list = card_frame(t, CardStyle::Panel, col())
             .key(self.key.clone())
             .role(Role::List)
             .w_full()
             .gap(2.0)
-            .pad(6.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium);
+            .pad(6.0);
 
-        for (depth, node) in flat {
-            let is_branch = !node.children.is_empty();
-            let is_open = is_branch && self.expanded.iter().any(|id| id == &node.id);
-            let state = node.check_state(&self.checked);
-            let filled = state != Check::Off;
-
-            let mut box_el = el()
-                .key(format!("{}:cb:{}", self.key, node.id))
-                .role(Role::Checkbox)
-                .label(node.label.clone())
-                .checked(state == Check::On)
-                .size(16.0, 16.0)
-                .shrink(0.0)
-                .radius(4.0)
-                .center()
-                .fill(if filled { c.accent } else { Color::TRANSPARENT })
-                .border(1.0, if filled { c.accent } else { c.line_strong })
-                .pressed_scale(0.90)
-                .animate(snappy(t));
-            match state {
-                Check::On => {
-                    box_el = box_el.child(
-                        icon(Builtin::Check)
-                            .size(11.0)
-                            .color(c.on_accent)
-                            .el()
-                            .enter(Transition::fade(pop_spring()).scale(0.45)),
-                    );
-                }
-                Check::Mixed => {
-                    box_el = box_el.child(
-                        el().w(8.0)
-                            .h(1.75)
-                            .radius(1.0)
-                            .fill(c.on_accent)
-                            .enter(Transition::fade(pop_spring()).scale(0.45)),
-                    );
-                }
-                Check::Off => {}
-            }
-            if let Some(ref on_change) = self.on_change {
-                let f = Rc::clone(on_change);
-                let next_set = toggle_check_node(&self.roots, &self.checked, &node.id);
-                box_el = pressable(
-                    t,
-                    box_el.on_press_with(move |s, a| f(s, a, next_set.clone())),
-                    false,
-                )
-                .focus_ring(Color::TRANSPARENT);
-            }
-
-            let mut row_el = row()
-                .key(format!("{}:row:{}", self.key, node.id))
-                .role(Role::ListItem)
-                .w_full()
-                .h(30.0)
-                .align(Align::Center)
-                .gap(7.0)
-                .pad_edges(weft::Edges {
-                    top: 0.0,
-                    right: 8.0,
-                    bottom: 0.0,
-                    left: 8.0 + (depth as f32) * 18.0,
-                })
-                .radius(t.radii.small)
-                .fill(Color::TRANSPARENT)
-                .hover_fill(hover(t))
-                .animate(quick(t));
-
-            if is_branch {
-                let mut chev = el().size(16.0, 16.0).shrink(0.0).center().child(
-                    icon(Builtin::ChevronRight)
-                        .size(12.0)
-                        .color(c.text_muted)
-                        .el()
-                        .rotate(if is_open { 90.0 } else { 0.0 })
-                        .animate(slip_spring()),
-                );
-                if let Some(ref on_exp) = self.on_toggle_expand {
-                    let f = Rc::clone(on_exp);
-                    let id = node.id.clone();
-                    chev = pressable(
-                        t,
-                        chev.role(Role::Button)
-                            .label(format!("Toggle {}", node.label))
-                            .expanded(is_open)
-                            .on_press_with(move |s, a| f(s, a, id.clone())),
-                        false,
-                    )
-                    .focus_ring(Color::TRANSPARENT);
-                }
-                row_el = row_el.child(chev);
-            } else {
-                row_el = row_el.child(el().w(16.0).shrink(0.0));
-            }
-
-            row_el = row_el.child(box_el);
-            if let Some(g) = node.icon {
-                row_el = row_el.child(icon(g).size(14.0).color(c.text_muted).el().shrink(0.0));
-            }
-            let mut lbl = row().grow(1.0).h_full().align(Align::Center).child(
-                text(node.label.clone())
-                    .font_size(t.text.sm.size)
-                    .weight(if is_branch {
-                        t.text.weight.medium
-                    } else {
-                        t.text.weight.regular
-                    })
-                    .color(c.text_strong),
-            );
-            if is_branch && let Some(ref on_exp) = self.on_toggle_expand {
-                let f = Rc::clone(on_exp);
-                let id = node.id.clone();
-                lbl = lbl
-                    .cursor(weft::Cursor::Pointer)
-                    .pressed_fill(held(t))
-                    .on_press_with(move |s, a| f(s, a, id.clone()));
-            }
-            row_el = row_el.child(lbl);
-            list = list.child(row_el);
+        for node in &self.roots {
+            list = list.child(self.build_node(cx, node, 0));
         }
 
         list
     }
-}
 
-fn flatten_check<'a>(
-    nodes: &'a [CheckTreeNode],
-    expanded: &[String],
-    depth: usize,
-    out: &mut Vec<(usize, &'a CheckTreeNode)>,
-) {
-    for n in nodes {
-        out.push((depth, n));
-        if !n.children.is_empty() && expanded.iter().any(|id| id == &n.id) {
-            flatten_check(&n.children, expanded, depth + 1, out);
+    fn build_node(&self, cx: &Cx, node: &CheckTreeNode, depth: usize) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let is_branch = !node.children.is_empty();
+        let is_open = is_branch && self.expanded.iter().any(|id| id == &node.id);
+        let state = node.check_state(&self.checked);
+
+        let mut checkbox =
+            Checkbox::new(format!("{}:cb:{}", self.key, node.id), node.label.clone())
+                .state(state)
+                .hide_label();
+        if let Some(on_change) = &self.on_change {
+            let f = Rc::clone(on_change);
+            let next_set = toggle_check_node(&self.roots, &self.checked, &node.id);
+            checkbox = checkbox.on_change(move |s, a, _| f(s, a, next_set.clone()));
         }
+        let mut box_el = checkbox.build(cx);
+        if self.on_change.is_none() {
+            // A tree that can't be changed: its box does nothing and says so, and a press on
+            // it stops around it rather than reaching the row and opening or closing the branch.
+            box_el = el().child(box_el).on_press_with(|_, _| {});
+        }
+
+        let mut row_el = row()
+            .key(format!("{}:row:{}", self.key, node.id))
+            .role(Role::ListItem)
+            .w_full()
+            .h(30.0)
+            .align(Align::Center)
+            .gap(7.0)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: 8.0,
+                bottom: 0.0,
+                left: 8.0 + (depth as f32) * 18.0,
+            })
+            .radius(t.radii.small)
+            .fill(Color::TRANSPARENT)
+            .hover_fill(hover(t))
+            .animate(quick(t));
+
+        // The row is the one fill under the pointer: the chevron and the words take no fill of
+        // their own, and a press anywhere on a branch's row (but its checkbox) opens or closes
+        // it. The chevron stays the branch's button for the keyboard and for tools.
+        if is_branch && let Some(on_exp) = &self.on_toggle_expand {
+            let f = Rc::clone(on_exp);
+            let id = node.id.clone();
+            row_el = row_el
+                .cursor(weft::Cursor::Pointer)
+                .pressed_fill(held(t))
+                .on_press_with(move |s, a| f(s, a, id.clone()));
+        }
+        if is_branch {
+            let mut chev = el()
+                .key(format!("{}:toggle:{}", self.key, node.id))
+                .size(16.0, 16.0)
+                .shrink(0.0)
+                .center()
+                .child(disclosure_chevron(is_open, 12.0, c.text_muted));
+            if let Some(on_exp) = &self.on_toggle_expand {
+                let f = Rc::clone(on_exp);
+                let id = node.id.clone();
+                chev = pressable(
+                    t,
+                    chev.role(Role::Button)
+                        .radius(t.radii.small)
+                        .label(node.label.clone())
+                        .expanded(is_open)
+                        .on_press_with(move |s, a| f(s, a, id.clone())),
+                    false,
+                );
+            }
+            row_el = row_el.child(chev);
+        } else {
+            row_el = row_el.child(el().w(16.0).shrink(0.0));
+        }
+
+        row_el = row_el.child(box_el);
+        if let Some(g) = node.icon {
+            row_el = row_el.child(icon(g).size(14.0).color(c.text_muted).el().shrink(0.0));
+        }
+        row_el = row_el.child(
+            row()
+                .key(format!("{}:label:{}", self.key, node.id))
+                .grow(1.0)
+                .h_full()
+                .align(Align::Center)
+                .child(
+                    text(node.label.clone())
+                        .font_size(t.text.sm.size)
+                        .weight(if is_branch {
+                            t.text.weight.medium
+                        } else {
+                            t.text.weight.regular
+                        })
+                        .color(c.text_strong),
+                ),
+        );
+
+        if !is_branch {
+            return row_el;
+        }
+
+        let children_col = is_open.then(|| {
+            let mut kids = col().w_full().gap(2.0).pad_edges(weft::Edges {
+                top: 2.0,
+                right: 0.0,
+                bottom: 0.0,
+                left: 0.0,
+            });
+            for child in &node.children {
+                kids = kids.child(self.build_node(cx, child, depth + 1));
+            }
+            kids
+        });
+
+        col().w_full().gap(0.0).child(row_el).child(disclosure_body(
+            format!("{}:branch:{}", self.key, node.id),
+            t,
+            children_col,
+        ))
     }
 }
 

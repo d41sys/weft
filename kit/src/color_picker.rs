@@ -3,9 +3,13 @@
 
 use std::rc::Rc;
 
-use weft::{Align, Color, Cursor, Cx, DragEvent, El, Key, Role, col, el, row, text, wrap_row};
+use weft::{
+    Adjust, Align, Color, Cursor, Cx, DragEvent, El, Key, KeyEvent, Role, col, el, row, text,
+    wrap_row,
+};
 
-use crate::look::{Handler, pressable};
+use crate::card::{CardStyle, card_frame};
+use crate::look::{Handler, Press, Pressing, pressable};
 
 /// Color represented in Hue (`0..360`), Saturation (`0..=1`), Value (`0..=1`), and Alpha (`0..=1`).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -92,6 +96,21 @@ pub struct ColorPicker<S> {
     presets: Vec<Color>,
     width: f32,
     on_change: Option<Handler<S, Hsv>>,
+    framed: bool,
+}
+
+/// The swatches a picker offers when the app gives none.
+pub(crate) fn default_presets() -> Vec<Color> {
+    vec![
+        Color::rgba8(59, 130, 246, 255),
+        Color::rgba8(16, 185, 129, 255),
+        Color::rgba8(245, 158, 11, 255),
+        Color::rgba8(239, 68, 68, 255),
+        Color::rgba8(139, 92, 246, 255),
+        Color::rgba8(236, 72, 153, 255),
+        Color::rgba8(20, 184, 166, 255),
+        Color::rgba8(100, 116, 139, 255),
+    ]
 }
 
 impl<S: 'static> ColorPicker<S> {
@@ -102,19 +121,18 @@ impl<S: 'static> ColorPicker<S> {
             label: label.into(),
             value,
             show_alpha: false,
-            presets: vec![
-                Color::rgba8(59, 130, 246, 255),
-                Color::rgba8(16, 185, 129, 255),
-                Color::rgba8(245, 158, 11, 255),
-                Color::rgba8(239, 68, 68, 255),
-                Color::rgba8(139, 92, 246, 255),
-                Color::rgba8(236, 72, 153, 255),
-                Color::rgba8(20, 184, 166, 255),
-                Color::rgba8(100, 116, 139, 255),
-            ],
+            presets: default_presets(),
             width: 224.0,
             on_change: None,
+            framed: true,
         }
+    }
+
+    /// `false` for a picker that is itself the body of a floating surface: no frame of its own
+    /// (no border, no fill), only its content padding inside the surface.
+    pub(crate) fn framed(mut self, on: bool) -> Self {
+        self.framed = on;
+        self
     }
 
     /// Shows or hides the opacity slider (hidden by default).
@@ -148,14 +166,23 @@ impl<S: 'static> ColorPicker<S> {
         let hsv = self.value;
         let pure_hue = Hsv::new(hsv.h, 1.0, 1.0, 1.0).to_color();
         let current = hsv.to_color();
-        let pad_w = self.width - t.spacing.s3 * 2.0;
+        // Framed, the picker is a card of its own; in a floating surface the surface is its
+        // frame. Either way it is content, not rows: it takes content padding, and its parts the
+        // small radius.
+        let (pad, inner_r) = (t.spacing.s3, t.radii.small);
+        let pad_w = self.width - pad * 2.0;
         let pad_h = (pad_w * 0.65).round();
 
         // 2D Saturation-Value pad: white->hue horizontally, transparent->black vertically.
         let mut sv_pad = el()
             .key(format!("{}:sv", self.key))
+            .role(Role::Slider)
+            .label("Saturation and value")
+            .value_text(format!("S {:.0}%, V {:.0}%", hsv.s * 100.0, hsv.v * 100.0))
+            .focusable()
+            .focus_ring(t.colors.focus_ring)
             .size(pad_w, pad_h)
-            .radius(t.radii.small)
+            .radius(inner_r)
             .clip()
             .cursor(Cursor::Crosshair)
             .linear_gradient(90.0, [(0.0, Color::WHITE), (1.0, pure_hue)])
@@ -176,12 +203,31 @@ impl<S: 'static> ColorPicker<S> {
                     .border(2.0, Color::WHITE),
             );
         if let Some(cb) = &self.on_change {
-            let cb = Rc::clone(cb);
-            sv_pad = sv_pad.on_drag_with(move |s, a, ev: DragEvent| {
-                let ns = (ev.at.x / ev.size.w.max(1.0)).clamp(0.0, 1.0);
-                let nv = 1.0 - (ev.at.y / ev.size.h.max(1.0)).clamp(0.0, 1.0);
-                cb(s, a, Hsv::new(hsv.h, ns, nv, hsv.a));
-            });
+            let drag_cb = Rc::clone(cb);
+            let key_cb = Rc::clone(cb);
+            sv_pad = sv_pad
+                .on_drag_with(move |s, a, ev: DragEvent| {
+                    let ns = (ev.at.x / ev.size.w.max(1.0)).clamp(0.0, 1.0);
+                    let nv = 1.0 - (ev.at.y / ev.size.h.max(1.0)).clamp(0.0, 1.0);
+                    drag_cb(s, a, Hsv::new(hsv.h, ns, nv, hsv.a));
+                })
+                .on_key_with(move |s, a, ev: &KeyEvent| {
+                    if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
+                        return false;
+                    }
+                    let step = if ev.mods.shift { 0.01 } else { 0.05 };
+                    let (ns, nv) = match ev.key.as_str() {
+                        "ArrowLeft" => (hsv.s - step, hsv.v),
+                        "ArrowRight" => (hsv.s + step, hsv.v),
+                        "ArrowUp" => (hsv.s, hsv.v + step),
+                        "ArrowDown" => (hsv.s, hsv.v - step),
+                        "Home" => (0.0, 0.0),
+                        "End" => (1.0, 1.0),
+                        _ => return false,
+                    };
+                    key_cb(s, a, Hsv::new(hsv.h, ns, nv, hsv.a));
+                    true
+                });
         }
 
         // Full-spectrum hue slider.
@@ -196,6 +242,12 @@ impl<S: 'static> ColorPicker<S> {
         ];
         let mut hue_bar = el()
             .key(format!("{}:hue", self.key))
+            .role(Role::Slider)
+            .label("Hue")
+            .range(f64::from(hsv.h), 0.0, 360.0, 5.0)
+            .value_text(format!("{:.0}°", hsv.h))
+            .focusable()
+            .focus_ring(t.colors.focus_ring)
             .size(pad_w, 14.0)
             .radius(7.0)
             .cursor(Cursor::Pointer)
@@ -210,24 +262,56 @@ impl<S: 'static> ColorPicker<S> {
                     .border(2.0, Color::WHITE),
             );
         if let Some(cb) = &self.on_change {
-            let cb = Rc::clone(cb);
-            hue_bar = hue_bar.on_drag_with(move |s, a, ev: DragEvent| {
-                let nh = ((ev.at.x / ev.size.w.max(1.0)).clamp(0.0, 1.0) * 359.9).clamp(0.0, 359.9);
-                cb(s, a, Hsv::new(nh, hsv.s, hsv.v, hsv.a));
-            });
+            let drag_cb = Rc::clone(cb);
+            let key_cb = Rc::clone(cb);
+            let adjust_cb = Rc::clone(cb);
+            hue_bar = hue_bar
+                .on_drag_with(move |s, a, ev: DragEvent| {
+                    let nh =
+                        ((ev.at.x / ev.size.w.max(1.0)).clamp(0.0, 1.0) * 359.9).clamp(0.0, 359.9);
+                    drag_cb(s, a, Hsv::new(nh, hsv.s, hsv.v, hsv.a));
+                })
+                .on_key_with(move |s, a, ev: &KeyEvent| {
+                    if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
+                        return false;
+                    }
+                    let nh = match ev.key.as_str() {
+                        "ArrowRight" | "ArrowUp" => (hsv.h + 5.0).clamp(0.0, 359.9),
+                        "ArrowLeft" | "ArrowDown" => (hsv.h - 5.0).clamp(0.0, 359.9),
+                        "PageUp" => (hsv.h + 30.0).clamp(0.0, 359.9),
+                        "PageDown" => (hsv.h - 30.0).clamp(0.0, 359.9),
+                        "Home" => 0.0,
+                        "End" => 359.9,
+                        _ => return false,
+                    };
+                    key_cb(s, a, Hsv::new(nh, hsv.s, hsv.v, hsv.a));
+                    true
+                })
+                .on_adjust_with(move |s, a, adjust: Adjust| {
+                    let nh = match adjust {
+                        Adjust::Increment => (hsv.h + 5.0).clamp(0.0, 359.9),
+                        Adjust::Decrement => (hsv.h - 5.0).clamp(0.0, 359.9),
+                        Adjust::Set(v) if v.is_finite() => (v as f32).clamp(0.0, 359.9),
+                        Adjust::Set(_) => return,
+                    };
+                    adjust_cb(s, a, Hsv::new(nh, hsv.s, hsv.v, hsv.a));
+                });
         }
 
-        let mut card = col()
+        let body = col();
+        let body = if self.framed {
+            card_frame(t, CardStyle::Panel, body)
+        } else {
+            body
+        };
+        let mut card = body
             .key(self.key.clone())
             .role(Role::Group)
             .label(self.label)
             .w(self.width)
             .shrink(0.0)
-            .pad(t.spacing.s3)
+            .pad(pad)
             .gap(t.spacing.s2 + 2.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .child(sv_pad)
             .child(hue_bar);
 
@@ -235,6 +319,12 @@ impl<S: 'static> ColorPicker<S> {
             let opaque = current.with_alpha(1.0);
             let mut alpha_bar = el()
                 .key(format!("{}:alpha", self.key))
+                .role(Role::Slider)
+                .label("Alpha")
+                .range(f64::from(hsv.a), 0.0, 1.0, 0.05)
+                .value_text(format!("{:.0}%", hsv.a * 100.0))
+                .focusable()
+                .focus_ring(t.colors.focus_ring)
                 .size(pad_w, 14.0)
                 .radius(7.0)
                 .cursor(Cursor::Pointer)
@@ -268,11 +358,39 @@ impl<S: 'static> ColorPicker<S> {
                         .border(2.0, Color::WHITE),
                 );
             if let Some(cb) = &self.on_change {
-                let cb = Rc::clone(cb);
-                alpha_bar = alpha_bar.on_drag_with(move |s, a, ev: DragEvent| {
-                    let na = (ev.at.x / ev.size.w.max(1.0)).clamp(0.0, 1.0);
-                    cb(s, a, Hsv::new(hsv.h, hsv.s, hsv.v, na));
-                });
+                let drag_cb = Rc::clone(cb);
+                let key_cb = Rc::clone(cb);
+                let adjust_cb = Rc::clone(cb);
+                alpha_bar = alpha_bar
+                    .on_drag_with(move |s, a, ev: DragEvent| {
+                        let na = (ev.at.x / ev.size.w.max(1.0)).clamp(0.0, 1.0);
+                        drag_cb(s, a, Hsv::new(hsv.h, hsv.s, hsv.v, na));
+                    })
+                    .on_key_with(move |s, a, ev: &KeyEvent| {
+                        if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
+                            return false;
+                        }
+                        let na = match ev.key.as_str() {
+                            "ArrowRight" | "ArrowUp" => (hsv.a + 0.05).clamp(0.0, 1.0),
+                            "ArrowLeft" | "ArrowDown" => (hsv.a - 0.05).clamp(0.0, 1.0),
+                            "PageUp" => (hsv.a + 0.2).clamp(0.0, 1.0),
+                            "PageDown" => (hsv.a - 0.2).clamp(0.0, 1.0),
+                            "Home" => 0.0,
+                            "End" => 1.0,
+                            _ => return false,
+                        };
+                        key_cb(s, a, Hsv::new(hsv.h, hsv.s, hsv.v, na));
+                        true
+                    })
+                    .on_adjust_with(move |s, a, adjust: Adjust| {
+                        let na = match adjust {
+                            Adjust::Increment => (hsv.a + 0.05).clamp(0.0, 1.0),
+                            Adjust::Decrement => (hsv.a - 0.05).clamp(0.0, 1.0),
+                            Adjust::Set(v) if v.is_finite() => (v as f32).clamp(0.0, 1.0),
+                            Adjust::Set(_) => return,
+                        };
+                        adjust_cb(s, a, Hsv::new(hsv.h, hsv.s, hsv.v, na));
+                    });
             }
             card = card.child(alpha_bar);
         }
@@ -285,26 +403,28 @@ impl<S: 'static> ColorPicker<S> {
             .child(
                 el().size(28.0, 28.0)
                     .shrink(0.0)
-                    .radius(t.radii.small)
+                    .radius(inner_r)
                     .fill(current)
                     .border(1.0, c.line),
             )
-            .child(
-                row()
+            .child({
+                let field = card_frame(t, CardStyle::Panel, row())
                     .grow(1.0)
                     .h(28.0)
                     .pad_xy(t.spacing.s2, 0.0)
-                    .radius(t.radii.small)
-                    .fill(c.raised)
-                    .border(1.0, c.line)
                     .align(Align::Center)
                     .child(
                         text(hsv.to_hex())
                             .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong),
-                    ),
-            );
+                    );
+                if self.framed {
+                    field
+                } else {
+                    field.radius(inner_r)
+                }
+            });
         card = card.child(readout);
 
         if !self.presets.is_empty() {
@@ -313,10 +433,11 @@ impl<S: 'static> ColorPicker<S> {
                 let mut dot = el()
                     .key(format!("{}:sw{i}", self.key))
                     .role(Role::Button)
+                    .press(t, Press::Standard)
                     .label(Hsv::from_color(sw).to_hex())
                     .size(20.0, 20.0)
                     .shrink(0.0)
-                    .radius(t.radii.small)
+                    .radius(inner_r)
                     .fill(sw)
                     .border(1.0, c.line);
                 if let Some(cb) = &self.on_change {

@@ -154,7 +154,7 @@ mod zoom;
 pub use a11y::{Adjust, Autocomplete, Live, Popup, SortOrder, announced};
 pub use act::Act;
 pub use cli::Args;
-pub use cx::Cx;
+pub use cx::{Cx, Phased};
 pub use decoration::{Line, LineStyle};
 pub use disclosure::{disclosure, disclosure_with};
 pub use dnd::{DragOver, DragView, ItemDrop, Reorder, move_item};
@@ -163,15 +163,17 @@ pub use el::{
     Align, ContextEvent, Cursor, DragEvent, DragPhase, Edges, El, Gradient, Justify, Key, KeyEvent,
     Mods, Role, Shadow, WheelEvent, col, el, memo, row, text, wrap_row,
 };
-pub use field::{FieldMouse, FieldSelection, History, text_area, text_field};
+pub use field::{
+    FIELD_TEXT_INSET, FieldComposition, FieldMouse, FieldSelection, History, text_area, text_field,
+};
 pub use files::{
     FileAction, FileChoice, OpenOptions, PanelKind, PanelOptions, PanelRequest, SaveOptions,
 };
 pub use find::FindOptions;
 pub use formats::{Date, Formats, ListKind};
 pub use grid::Track;
-pub use icon::{Builtin, Icon, IconEl, IconError, icon};
-pub use image::{ImageFit, Picture, PictureState, image};
+pub use icon::{Builtin, Icon, IconEl, IconError, icon, named_icon, provide_icons, provided_icon};
+pub use image::{CompressFormat, ImageFit, Picture, PictureState, compress, image};
 pub use list::list;
 pub use media::{
     Phase as VideoPhase, RecorderState, RecordingEvent, Sound, SoundPhase, SoundState, Video,
@@ -220,7 +222,7 @@ pub use weft_platform::{
 };
 pub use weft_platform::{CountingAlloc, Dragged, HeapUse, ProcessMemory, heap_use, process_memory};
 pub use weft_platform::{GestureEvent, GestureKind, GesturePhase};
-pub use weft_text::{FontFeatures, Ligatures, SmallCaps};
+pub use weft_text::{FontFeatures, Ligatures, SmallCaps, first_strong};
 pub use window::Window;
 pub use zoom::{ZoomView, picture_view};
 

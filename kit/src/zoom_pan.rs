@@ -1,12 +1,13 @@
-//! Interactive 2D [`ZoomPan`] viewport (also exported as [`Canvas`]) with wheel-zoom, drag-pan,
+//! Interactive 2D [`ZoomPan`] viewport with wheel-zoom, drag-pan,
 //! and compact floating zoom controls.
 
 use weft::{
-    Align, Builtin, Cursor, Cx, DragEvent, DragPhase, El, Key, Role, WheelEvent, el, icon, row,
-    text,
+    Align, Builtin, Cursor, Cx, DragEvent, DragPhase, El, Key, KeyEvent, Point, Role, Size,
+    WheelEvent, el, row,
 };
 
-use crate::look::{hover, pressable, quick};
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::card::{CardStyle, card_frame};
 
 /// Persistent pan & zoom state for a [`ZoomPan`] viewport.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -48,6 +49,20 @@ impl ZoomPanModel {
         self.zoom = (self.zoom * factor).clamp(self.min_zoom, self.max_zoom);
     }
 
+    /// Multiplies zoom by `factor` keeping the content point under `at` where it is: `at` is
+    /// from the top left of a viewport of `size` whose content is scaled about its centre.
+    pub fn zoom_at(&mut self, factor: f32, at: Point, size: Size) {
+        let old = self.zoom;
+        self.zoom_by(factor);
+        let k = self.zoom / old;
+        if !k.is_finite() {
+            return;
+        }
+        let (ax, ay) = (at.x - size.w * 0.5, at.y - size.h * 0.5);
+        self.pan_x = ax - k * (ax - self.pan_x);
+        self.pan_y = ay - k * (ay - self.pan_y);
+    }
+
     /// Resets pan to `(0, 0)` and zoom to `1.0`.
     pub fn reset(&mut self) {
         self.pan_x = 0.0;
@@ -73,11 +88,11 @@ impl ZoomPanModel {
         }
     }
 
-    /// Applies a wheel scroll event (Cmd/Ctrl zooms; plain scroll pans).
+    /// Applies a wheel scroll event: Cmd/Ctrl zooms about the pointer, plain scroll pans.
     pub fn handle_wheel(&mut self, ev: &WheelEvent) {
         if ev.mods.cmd || ev.mods.ctrl {
             let factor = (1.0 - ev.dy * 0.002).clamp(0.8, 1.25);
-            self.zoom_by(factor);
+            self.zoom_at(factor, ev.at, ev.size);
         } else {
             self.pan_x -= ev.dx;
             self.pan_y -= ev.dy;
@@ -95,9 +110,6 @@ pub struct ZoomPan<S> {
     controls: bool,
     content: El<S>,
 }
-
-/// Type alias matching Rune's `Canvas` naming for [`ZoomPan`].
-pub type Canvas<S> = ZoomPan<S>;
 
 impl<S: 'static> ZoomPan<S> {
     /// Creates a zoom-pan viewport wrapping `content`.
@@ -146,42 +158,55 @@ impl<S: 'static> ZoomPan<S> {
             .scale(self.model.zoom)
             .child(self.content);
 
-        let mut viewport = el()
-            .key(self.key.clone())
-            .role(Role::Group)
-            .label(self.label)
-            .w_full()
-            .h(self.height)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .clip()
-            .cursor(Cursor::Grab)
-            .on_drag_with(move |s, _, ev: DragEvent| get(s).handle_drag(ev))
-            .on_wheel_with(move |s, _, ev: WheelEvent| {
-                get(s).handle_wheel(&ev);
-            })
-            .child(stage);
+        let mut viewport = card_frame(
+            t,
+            CardStyle::Sunken,
+            el().key(self.key.clone())
+                .role(Role::Group)
+                .label(self.label)
+                .value_text(format!("{pct}%"))
+                .w_full()
+                .h(self.height)
+                .clip()
+                .focusable()
+                .focus_ring(t.colors.focus_ring)
+                .cursor(Cursor::Grab)
+                .on_drag_with(move |s, _, ev: DragEvent| get(s).handle_drag(ev))
+                .on_wheel_with(move |s, _, ev: WheelEvent| {
+                    get(s).handle_wheel(&ev);
+                })
+                .on_key_with(move |s, _, ev: &KeyEvent| {
+                    if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
+                        return false;
+                    }
+                    const PAN_STEP: f32 = 24.0;
+                    let m = get(s);
+                    match ev.key.as_str() {
+                        "ArrowLeft" => m.pan_x += PAN_STEP,
+                        "ArrowRight" => m.pan_x -= PAN_STEP,
+                        "ArrowUp" => m.pan_y += PAN_STEP,
+                        "ArrowDown" => m.pan_y -= PAN_STEP,
+                        "+" | "=" => m.zoom_by(1.25),
+                        "-" => m.zoom_by(0.8),
+                        "0" => m.reset(),
+                        _ => return false,
+                    }
+                    true
+                })
+                .child(stage),
+        );
 
         if self.controls {
-            let hud_btn = |suffix: &str, lbl: &str, child: El<S>, action: fn(&mut ZoomPanModel)| {
-                pressable(
-                    t,
-                    el().key(format!("{}:{suffix}", self.key))
-                        .role(Role::Button)
+            let key = self.key.as_str().to_string();
+            let hud_btn =
+                |suffix: &str, words: String, lbl: &str, action: fn(&mut ZoomPanModel)| {
+                    Button::new(format!("{key}:{suffix}"), words)
+                        .variant(ButtonVariant::Ghost)
+                        .size(ButtonSize::XSmall)
+                        .on_press(move |s, _| action(get(s)))
+                        .build(cx)
                         .label(lbl.to_string())
-                        .h(24.0)
-                        .min_w(24.0)
-                        .pad_xy(6.0, 0.0)
-                        .radius(t.radii.small)
-                        .hover_fill(hover(t))
-                        .animate(quick(t))
-                        .center()
-                        .child(child)
-                        .on_press_with(move |s, _| action(get(s))),
-                    false,
-                )
-            };
+                };
 
             let hud = row()
                 .absolute()
@@ -193,27 +218,19 @@ impl<S: 'static> ZoomPan<S> {
                 .fill(c.raised)
                 .border(1.0, c.line)
                 .radius(t.radii.small)
-                .child(hud_btn(
-                    "out",
-                    "Zoom out",
-                    text("−").font_size(t.text.sm.size).color(c.text_strong),
-                    |m| m.zoom_by(0.8),
-                ))
+                .child(hud_btn("out", "−".into(), "Zoom out", |m| m.zoom_by(0.8)))
                 .child(hud_btn(
                     "reset",
+                    format!("{pct}%"),
                     "Reset zoom",
-                    text(format!("{pct}%"))
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_strong),
                     ZoomPanModel::reset,
                 ))
-                .child(hud_btn(
-                    "in",
-                    "Zoom in",
-                    icon(Builtin::Plus).size(12.0).color(c.text_strong).el(),
-                    |m| m.zoom_by(1.25),
-                ));
+                .child(
+                    IconButton::new(format!("{key}:in"), "Zoom in", Builtin::Plus)
+                        .size(ButtonSize::XSmall)
+                        .on_press(move |s, _| get(s).zoom_by(1.25))
+                        .build(cx),
+                );
             viewport = viewport.child(hud);
         }
         viewport
@@ -234,5 +251,31 @@ mod tests {
         m.pan_x = 42.0;
         m.reset();
         assert_eq!((m.pan_x, m.pan_y, m.zoom), (0.0, 0.0, 1.0));
+    }
+
+    #[test]
+    fn wheel_zoom_keeps_the_point_under_the_pointer() {
+        let size = Size::new(400.0, 300.0);
+        let mut m = ZoomPanModel::new();
+        m.pan_x = 30.0;
+        m.pan_y = -10.0;
+        let at = Point::new(320.0, 60.0);
+        // The content point under `at`: screen = centre + pan + zoom * (p - centre).
+        let content = |m: &ZoomPanModel| {
+            (
+                200.0 + (at.x - 200.0 - m.pan_x) / m.zoom,
+                150.0 + (at.y - 150.0 - m.pan_y) / m.zoom,
+            )
+        };
+        let before = content(&m);
+        m.zoom_at(1.25, at, size);
+        let after = content(&m);
+        assert!((m.zoom - 1.25).abs() < 1e-6);
+        assert!((before.0 - after.0).abs() < 1e-3 && (before.1 - after.1).abs() < 1e-3);
+        // Clamped at the most: nothing moves.
+        m.zoom = m.max_zoom;
+        let (px, py) = (m.pan_x, m.pan_y);
+        m.zoom_at(2.0, at, size);
+        assert_eq!((m.pan_x, m.pan_y), (px, py));
     }
 }

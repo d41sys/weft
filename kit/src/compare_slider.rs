@@ -1,11 +1,12 @@
-//! Interactive before/after [`CompareSlider`] (inspired by Photoshop, Figma, and visual diff
-//! tools): drags a vertical split divider across two overlaid surfaces (`before` and `after`) with
+//! Interactive before/after [`CompareSlider`]: drags a vertical split divider across two overlaid
+//! surfaces (`before` and `after`) with
 //! corner labels, circular handle, and Left/Right keyboard stepping.
 
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cursor, Cx, DragEvent, El, Key, KeyEvent, Role, el, icon, row, text,
+    Act, Adjust, Align, Builtin, Color, Cursor, Cx, DragEvent, El, Key, KeyEvent, Role, el, icon,
+    row, text,
 };
 
 use crate::look::{Handler, pressable};
@@ -85,7 +86,7 @@ impl<S: 'static> CompareSlider<S> {
                 .border(1.0, c.line)
                 .child(
                     text(words)
-                        .font_size(10.0)
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong),
                 )
@@ -140,6 +141,7 @@ impl<S: 'static> CompareSlider<S> {
             .key(self.key)
             .role(Role::Slider)
             .label(self.label)
+            .range(f64::from(self.ratio), 0.05, 0.95, 0.05)
             .value_text(format!("{:.0}%", self.ratio * 100.0))
             .size(w, h)
             .shrink(0.0)
@@ -161,6 +163,7 @@ impl<S: 'static> CompareSlider<S> {
 
         if let Some(cb) = self.on_change {
             let cb_d = Rc::clone(&cb);
+            let cb_adj = Rc::clone(&cb);
             let cur = self.ratio;
             frame = frame
                 .on_drag_with(move |s, a, ev: DragEvent| {
@@ -178,6 +181,15 @@ impl<S: 'static> CompareSlider<S> {
                     };
                     cb(s, a, next);
                     true
+                })
+                .on_adjust_with(move |s, a, adjust| {
+                    let next = match adjust {
+                        Adjust::Increment => (cur + 0.05).clamp(0.05, 0.95),
+                        Adjust::Decrement => (cur - 0.05).clamp(0.05, 0.95),
+                        Adjust::Set(v) if v.is_finite() => (v as f32).clamp(0.05, 0.95),
+                        Adjust::Set(_) => return,
+                    };
+                    cb_adj(s, a, next);
                 });
         }
 

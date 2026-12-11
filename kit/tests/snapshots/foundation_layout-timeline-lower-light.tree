@@ -1,0 +1,498 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,610
+   navigation #nav @21,133,230,1356 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,746
+     generic #nav:group:content:body @21,275,230,746
+      link #nav:/content/heading @21,275,230,32 lb="Heading" tab
+       text @47,283,194,16 t="Heading"
+      link #nav:/content/text @21,309,230,32 lb="Text" tab
+       text @47,317,194,16 t="Text"
+      link #nav:/content/block-quote @21,343,230,32 lb="BlockQuote" tab
+       text @47,351,194,16 t="BlockQuote"
+      link #nav:/content/inline-code @21,377,230,32 lb="InlineCode" tab
+       text @47,385,194,16 t="InlineCode"
+      link #nav:/content/kbd @21,411,230,32 lb="Kbd" tab
+       text @47,419,194,16 t="Kbd"
+      link #nav:/content/list @21,445,230,32 lb="List" tab
+       text @47,453,194,16 t="List"
+      link #nav:/content/table @21,479,230,32 lb="Table" tab
+       text @47,487,194,16 t="Table"
+      link #nav:/content/tree @21,513,230,32 lb="Tree" tab
+       text @47,521,194,16 t="Tree"
+      link #nav:/content/tree-table @21,547,230,32 lb="TreeTable" tab
+       text @47,555,194,16 t="TreeTable"
+      link #nav:/content/check-tree @21,581,230,32 lb="CheckTree" tab
+       text @47,589,194,16 t="CheckTree"
+      link #nav:/content/description-list @21,615,230,32 lb="DescriptionList" tab
+       text @47,623,194,16 t="DescriptionList"
+      link #nav:/content/timeline @21,649,230,32 lb="Timeline" tab
+       text @47,657,194,16 t="Timeline"
+      link #nav:/content/note @21,683,230,32 lb="Note" tab
+       text @47,691,194,16 t="Note"
+      link #nav:/content/media @21,717,230,32 lb="Media" tab
+       text @47,725,194,16 t="Media"
+      link #nav:/content/media-players @21,751,230,32 lb="MediaPlayers" tab
+       text @47,759,194,16 t="MediaPlayers"
+      link #nav:/content/compare-image @21,785,230,32 lb="CompareImage" tab
+       text @47,793,194,16 t="CompareImage"
+      link #nav:/content/image-zoom @21,819,230,32 lb="ImageZoom" tab
+       text @47,827,194,16 t="ImageZoom"
+      link #nav:/content/photo-viewer @21,853,230,32 lb="PhotoViewer" tab
+       text @47,861,194,16 t="PhotoViewer"
+      link #nav:/content/logo @21,887,230,32 lb="Logo" tab
+       text @47,895,194,16 t="Logo"
+      link #nav:/content/logo-cloud @21,921,230,32 lb="LogoCloud" tab
+       text @47,929,194,16 t="LogoCloud"
+      link #nav:/content/og-card @21,955,230,32 lb="OgCard" tab
+       text @47,963,194,16 t="OgCard"
+      link #nav:/content/spoiler @21,989,230,32 lb="Spoiler" tab
+       text @47,997,194,16 t="Spoiler"
+    button #nav:group:navigation @21,1023,230,32 lb="Navigation" tab
+     text @31,1031,188,16 t="Navigation"
+     image @227,1032,14,14 deco
+    generic #nav:group:navigation:wrap @21,1057,230,0
+    button #nav:group:overlays @21,1059,230,32 lb="Overlays" tab
+     text @31,1067,188,16 t="Overlays"
+     image @227,1068,14,14 deco
+    generic #nav:group:overlays:wrap @21,1093,230,0
+    button #nav:group:status @21,1095,230,32 lb="Status & feedback" tab
+     text @31,1103,188,16 t="Status & feedback"
+     image @227,1104,14,14 deco
+    generic #nav:group:status:wrap @21,1129,230,0
+    button #nav:group:identity @21,1131,230,32 lb="Identity" tab
+     text @31,1139,188,16 t="Identity"
+     image @227,1140,14,14 deco
+    generic #nav:group:identity:wrap @21,1165,230,0
+    button #nav:group:scrolling @21,1167,230,32 lb="Scrolling" tab
+     text @31,1175,188,16 t="Scrolling"
+     image @227,1176,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1201,230,0
+    button #nav:group:motion @21,1203,230,32 lb="Motion" tab
+     text @31,1211,188,16 t="Motion"
+     image @227,1212,14,14 deco
+    generic #nav:group:motion:wrap @21,1237,230,0
+    button #nav:group:theming @21,1239,230,32 lb="Theming" tab
+     text @31,1247,188,16 t="Theming"
+     image @227,1248,14,14 deco
+    generic #nav:group:theming:wrap @21,1273,230,0
+    button #nav:group:behaviour @21,1275,230,32 lb="Behaviour" tab
+     text @31,1283,188,16 t="Behaviour"
+     image @227,1284,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1309,230,0
+    button #nav:group:form-controls @21,1311,230,32 lb="Form controls" tab
+     text @31,1319,188,16 t="Form controls"
+     image @227,1320,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1345,230,0
+    button #nav:group:data @21,1347,230,32 lb="Data" tab
+     text @31,1355,188,16 t="Data"
+     image @227,1356,14,14 deco
+    generic #nav:group:data:wrap @21,1381,230,0
+    button #nav:group:effects @21,1383,230,32 lb="Effects" tab
+     text @31,1391,188,16 t="Effects"
+     image @227,1392,14,14 deco
+    generic #nav:group:effects:wrap @21,1417,230,0
+    button #nav:group:modules @21,1419,230,32 lb="Modules" tab
+     text @31,1427,188,16 t="Modules"
+     image @227,1428,14,14 deco
+    generic #nav:group:modules:wrap @21,1453,230,0
+    button #nav:group:blocks @21,1455,230,32 lb="Blocks" tab
+     text @31,1463,188,16 t="Blocks"
+     image @227,1464,14,14 deco
+    generic #nav:group:blocks:wrap @21,1489,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Content / Timeline"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,800,0,1784
+   generic #content-top @272,-740,816,0
+   generic @272,-740,816,2612
+    generic #page-timeline @280,-732,800,2596
+     generic @280,-732,800,92
+      heading @280,-732,800,34 t="Timeline"
+      text @280,-690,800,22 t="Events in order, each with a time, a detail and a tone."
+      generic @280,-660,800,20
+       generic @280,-660,60.96,20
+        text @289,-656.5,42.96,13 t="Content"
+       text @348.96,-658,122.4,16 t="weft_kit::Timeline"
+     generic #timeline-basic @280,-616,800,234
+      generic @301,-595,758,22
+       heading @301,-595,758,22 t="Basic"
+      generic @301,-561,758,110
+       list #timeline-basic-list @301,-561,758,110
+        listitem #timeline-basic-list:0 @301,-561,758,44
+         generic @301,-561,22,44
+          generic @301,-561,22,22
+           generic @305,-557,14,14
+            generic @308,-554,8,8
+          generic @311.5,-539,1,22
+         generic @335,-561,724,20
+          generic @335,-559,724,18
+           text @335,-559,724,18 t="Order placed"
+        listitem #timeline-basic-list:1 @301,-517,758,44
+         generic @301,-517,22,44
+          generic @301,-517,22,22
+           generic @305,-513,14,14
+            generic @308,-510,8,8
+          generic @311.5,-495,1,22
+         generic @335,-517,724,20
+          generic @335,-515,724,18
+           text @335,-515,724,18 t="Packed"
+        listitem #timeline-basic-list:2 @301,-473,758,22
+         generic @301,-473,22,22
+          generic @301,-473,22,22
+           generic @305,-469,14,14
+            generic @308,-466,8,8
+         generic @335,-473,724,22
+          generic @335,-471,724,18
+           text @335,-471,724,18 t="Shipped"
+      generic #timeline-basic:code @301,-439,758,36
+       button #timeline-basic:code:header @301,-439,758,36 lb="Code" tab
+        image #timeline-basic:code:header:chevron @313,-428,14,14 deco
+        text @335,-429,712,16 t="Code"
+       generic #timeline-basic:code:wrap @301,-403,758,0
+     generic #timeline-rich @280,-358,800,416
+      generic @301,-337,758,60
+       heading @301,-337,758,22 t="Details, times, tones and icons"
+       text @301,-313,758,36 t="A tone colours the dot; an icon takes its place. Each entry has an id for its key, so one added at the top is the one that comes in."
+      generic @301,-265,758,224
+       list #timeline-rich-list @301,-265,758,224
+        listitem #timeline-rich-list:release @301,-265,758,62
+         generic @301,-265,22,62
+          generic @301,-265,22,22
+           image @306,-260,12,12 deco
+          generic @311.5,-239,1,32
+         generic @335,-265,724,38
+          generic @335,-263,724,18
+           text @335,-263,661.6,18 t="Release 0.4 published"
+           text @1004.6,-263,54.4,18 t="just now"
+          text @335,-243,724,16 t="Tagged and uploaded to crates.io"
+        listitem #timeline-rich-list:checks @301,-203,758,62
+         generic @301,-203,22,62
+          generic @301,-203,22,22
+           image @306,-198,12,12 deco
+          generic @311.5,-177,1,32
+         generic @335,-203,724,38
+          generic @335,-201,724,18
+           text @335,-201,648,18 t="Visual checks passed"
+           text @991,-201,68,18 t="12 min ago"
+          text @335,-181,724,16 t="212 pictures compared on three systems"
+        listitem #timeline-rich-list:retry @301,-141,758,62
+         generic @301,-141,22,62
+          generic @301,-141,22,22
+           generic @305,-137,14,14
+            generic @308,-134,8,8
+          generic @311.5,-119,1,40
+         generic @335,-141,724,38
+          generic @335,-139,724,18
+           text @335,-139,648,18 t="A flaky test was retried"
+           text @991,-139,68,18 t="40 min ago"
+          text @335,-119,724,16 t="scripts::gallery_shell, passed the second time"
+        listitem #timeline-rich-list:branch @301,-79,758,38
+         generic @301,-79,22,38
+          generic @301,-79,22,22
+           generic @305,-75,14,14
+            generic @308,-72,8,8
+         generic @335,-79,724,38
+          generic @335,-77,724,18
+           text @335,-77,668.4,18 t="Branch opened"
+           text @1011.4,-77,47.6,18 t="2 h ago"
+          text @335,-57,724,16 t="feat/kit-gallery"
+      generic @301,-29,758,18
+       generic @301,-29,758,18
+        text @301,-29,6.06,18 t="•"
+        text @315.06,-29,743.94,18 t="Newest first reads best for activity; oldest first for a process."
+      generic #timeline-rich:code @301,1,758,36
+       button #timeline-rich:code:header @301,1,758,36 lb="Code" tab
+        image #timeline-rich:code:header:chevron @313,12,14,14 deco
+        text @335,11,712,16 t="Code"
+       generic #timeline-rich:code:wrap @301,37,758,0
+     generic #timeline-numbered @280,82,800,368
+      generic @301,103,758,42
+       heading @301,103,758,22 t="Numbered steps"
+       text @301,127,758,18 t="Steps of a process: a step with a status colour is filled in it, and so is the line on from it."
+      generic @301,157,758,224
+       list #timeline-numbered-list @301,157,758,224
+        listitem #timeline-numbered-list:0 @301,157,758,62
+         generic @301,157,22,62
+          generic @301,157,22,22
+           text @309.25,161.5,5.5,13 t="1"
+          generic @311.5,183,1,32
+         generic @335,157,724,38
+          generic @335,159,724,18
+           text @335,159,724,18 t="Create the project"
+          text @335,179,724,16 t="Pick a name and a template"
+        listitem #timeline-numbered-list:1 @301,219,758,62
+         generic @301,219,22,62
+          generic @301,219,22,22
+           text @308.51,223.5,6.98,13 t="2"
+          generic @311.5,245,1,32
+         generic @335,219,724,38
+          generic @335,221,724,18
+           text @335,221,724,18 t="Connect the repository"
+          text @335,241,724,16 t="Every push builds a preview"
+        listitem #timeline-numbered-list:2 @301,281,758,62
+         generic @301,281,22,62
+          generic @301,281,22,22
+           text @308.37,285.5,7.25,13 t="3"
+          generic @311.5,307,1,32
+         generic @335,281,724,38
+          generic @335,283,724,18
+           text @335,283,724,18 t="Add a domain"
+          text @335,303,724,16 t="Point it at the project"
+        listitem #timeline-numbered-list:3 @301,343,758,38
+         generic @301,343,22,38
+          generic @301,343,22,22
+           text @308.28,347.5,7.45,13 t="4"
+         generic @335,343,724,38
+          generic @335,345,724,18
+           text @335,345,724,18 t="Go live"
+          text @335,365,724,16 t="Ship it to everyone"
+      generic #timeline-numbered:code @301,393,758,36
+       button #timeline-numbered:code:header @301,393,758,36 lb="Code" tab
+        image #timeline-numbered:code:header:chevron @313,404,14,14 deco
+        text @335,403,712,16 t="Code"
+       generic #timeline-numbered:code:wrap @301,429,758,0
+     generic #timeline-gutter @280,474,800,350
+      generic @301,495,758,42
+       heading @301,495,758,22 t="Times in a gutter"
+       text @301,519,758,18 t="The times line up on their end edge before the rail, each on the line of its title."
+      generic @301,549,758,206
+       list #timeline-gutter-list @301,549,758,206
+        listitem #timeline-gutter-list:0 @301,549,758,62
+         generic @301,549,48,62
+          text @301,551,48,18 t="09:00"
+         generic @361,549,22,62
+          generic @361,549,22,22
+           generic @365,553,14,14
+            generic @368,556,8,8
+          generic @371.5,571,1,40
+         generic @395,549,664,38
+          generic @395,551,664,18
+           text @395,551,664,18 t="Stand-up"
+          text @395,571,664,16 t="Fifteen minutes, cameras optional"
+        listitem #timeline-gutter-list:1 @301,611,758,62
+         generic @301,611,48,62
+          text @301,613,48,18 t="10:30"
+         generic @361,611,22,62
+          generic @361,611,22,22
+           generic @365,615,14,14
+            generic @368,618,8,8
+          generic @371.5,633,1,40
+         generic @395,611,664,38
+          generic @395,613,664,18
+           text @395,613,664,18 t="Design review"
+          text @395,633,664,16 t="The new settings screens"
+        listitem #timeline-gutter-list:2 @301,673,758,44
+         generic @301,673,48,44
+          text @301,675,48,18 t="12:15"
+         generic @361,673,22,44
+          generic @361,673,22,22
+           generic @365,677,14,14
+            generic @368,680,8,8
+          generic @371.5,695,1,22
+         generic @395,673,664,20
+          generic @395,675,664,18
+           text @395,675,664,18 t="Lunch"
+        listitem #timeline-gutter-list:3 @301,717,758,38
+         generic @301,717,48,38
+          text @301,719,48,18 t="16:00"
+         generic @361,717,22,38
+          generic @361,717,22,22
+           generic @365,721,14,14
+            generic @368,724,8,8
+         generic @395,717,664,38
+          generic @395,719,664,18
+           text @395,719,664,18 t="Release"
+          text @395,739,664,16 t="Version 0.4 to everyone"
+      generic #timeline-gutter:code @301,767,758,36
+       button #timeline-gutter:code:header @301,767,758,36 lb="Code" tab
+        image #timeline-gutter:code:header:chevron @313,778,14,14 deco
+        text @335,777,712,16 t="Code"
+       generic #timeline-gutter:code:wrap @301,803,758,0
+     generic #timeline-cards @280,848,800,354
+      generic @301,869,758,42
+       heading @301,869,758,22 t="Cards"
+       text @301,893,758,18 t="Each entry on a card of its own beside the rail, its marker on the line of its title."
+      generic @301,923,758,210
+       list #timeline-cards-list @301,923,758,210
+        listitem #timeline-cards-list:0 @301,923,758,74
+         generic @301,923,22,74
+          generic @301,934,22,22
+           image @306,939,12,12 deco
+          generic @311.5,960,1,33
+         generic @335,923,724,62
+          generic @348,936,698,36
+           generic @348,936,698,18
+            text @348,936,656,18 t="Payment received"
+            text @1012,936,34,18 t="10:42"
+           text @348,956,698,16 t="Paid by card, ending 4242"
+        listitem #timeline-cards-list:1 @301,997,758,74
+         generic @301,997,22,74
+          generic @301,1008,22,22
+           image @306,1013,12,12 deco
+          generic @311.5,1034,1,33
+         generic @335,997,724,62
+          generic @348,1010,698,36
+           generic @348,1010,698,18
+            text @348,1010,656,18 t="Invoice sent"
+            text @1012,1010,34,18 t="09:15"
+           text @348,1030,698,16 t="Emailed to the billing contact"
+        listitem #timeline-cards-list:2 @301,1071,758,62
+         generic @301,1071,22,62
+          generic @301,1082,22,22
+           generic @305,1086,14,14
+            generic @308,1089,8,8
+         generic @335,1071,724,62
+          generic @348,1084,698,36
+           generic @348,1084,698,18
+            text @348,1084,628.8,18 t="Order created"
+            text @984.8,1084,61.2,18 t="Yesterday"
+           text @348,1104,698,16 t="Three items, delivery on Friday"
+      generic #timeline-cards:code @301,1145,758,36
+       button #timeline-cards:code:header @301,1145,758,36 lb="Code" tab
+        image #timeline-cards:code:header:chevron @313,1156,14,14 deco
+        text @335,1155,712,16 t="Code"
+       generic #timeline-cards:code:wrap @301,1181,758,0
+     generic #timeline-alternating @280,1226,800,368
+      generic @301,1247,758,42
+       heading @301,1247,758,22 t="Alternating"
+       text @301,1271,758,18 t="A line down the middle, the entries on either side in turn, each year across from its entry."
+      generic @301,1301,758,224
+       list #timeline-alternating-list @301,1301,758,224
+        listitem #timeline-alternating-list:0 @301,1301,758,62
+         generic @301,1301,352,62
+          text @625.8,1303,27.2,18 t="2019"
+         generic @669,1301,22,62
+          generic @669,1301,22,22
+           generic @673,1305,14,14
+            generic @676,1308,8,8
+          generic @679.5,1323,1,40
+         generic @707,1301,352,62
+          generic @707,1303,154.33,36
+           text @707,1303,54.32,18 t="Founded"
+           text @707,1323,154.33,16 t="Two people and a spare room"
+        listitem #timeline-alternating-list:1 @301,1363,758,62
+         generic @301,1363,352,62
+          generic @560.05,1365,92.95,36
+           text @576.91,1365,76.09,18 t="First release"
+           text @560.05,1385,92.95,16 t="Open to everyone"
+         generic @669,1363,22,62
+          generic @669,1363,22,22
+           generic @673,1367,14,14
+            generic @676,1370,8,8
+          generic @679.5,1385,1,40
+         generic @707,1363,352,62
+          text @707,1365,27.2,18 t="2021"
+        listitem #timeline-alternating-list:2 @301,1425,758,62
+         generic @301,1425,352,62
+          text @625.8,1427,27.2,18 t="2023"
+         generic @669,1425,22,62
+          generic @669,1425,22,22
+           generic @673,1429,14,14
+            generic @676,1432,8,8
+          generic @679.5,1447,1,40
+         generic @707,1425,352,62
+          generic @707,1427,105.35,36
+           text @707,1427,105.35,18 t="A team of twenty"
+           text @707,1447,103.56,16 t="Offices in two cities"
+        listitem #timeline-alternating-list:3 @301,1487,758,38
+         generic @301,1487,352,38
+          generic @528.66,1489,124.34,36
+           text @585.39,1489,67.61,18 t="Version 1.0"
+           text @528.66,1509,124.34,16 t="Stable, and here to stay"
+         generic @669,1487,22,38
+          generic @669,1487,22,22
+           generic @673,1491,14,14
+            generic @676,1494,8,8
+         generic @707,1487,352,38
+          text @707,1489,27.2,18 t="2025"
+      generic #timeline-alternating:code @301,1537,758,36
+       button #timeline-alternating:code:header @301,1537,758,36 lb="Code" tab
+        image #timeline-alternating:code:header:chevron @313,1548,14,14 deco
+        text @335,1547,712,16 t="Code"
+       generic #timeline-alternating:code:wrap @301,1573,758,0
+     generic #timeline-horizontal @280,1618,800,246
+      generic @301,1639,758,42
+       heading @301,1639,758,22 t="Horizontal"
+       text @301,1663,758,18 t="A line across, the words under each marker; it runs from the end edge in a right-to-left layout."
+      generic @301,1693,758,72
+       list #timeline-horizontal-list @301,1693,758,72
+        listitem #timeline-horizontal-list:0 @301,1693,189.5,72
+         generic @301,1693,189.5,22
+          generic @301,1693,22,22
+           generic @305,1697,14,14
+            generic @308,1700,8,8
+          generic @323,1703.5,167.5,1
+         generic @301,1715,177.5,50
+          generic @301,1727,177.5,18
+           text @301,1727,177.5,18 t="Ordered"
+          text @301,1747,177.5,18 t="Mon"
+        listitem #timeline-horizontal-list:1 @490.5,1693,189.5,72
+         generic @490.5,1693,189.5,22
+          generic @490.5,1693,22,22
+           generic @494.5,1697,14,14
+            generic @497.5,1700,8,8
+          generic @512.5,1703.5,167.5,1
+         generic @490.5,1715,177.5,50
+          generic @490.5,1727,177.5,18
+           text @490.5,1727,177.5,18 t="Packed"
+          text @490.5,1747,177.5,18 t="Tue"
+        listitem #timeline-horizontal-list:2 @680,1693,189.5,72
+         generic @680,1693,189.5,22
+          generic @680,1693,22,22
+           generic @684,1697,14,14
+            generic @687,1700,8,8
+          generic @702,1703.5,167.5,1
+         generic @680,1715,177.5,50
+          generic @680,1727,177.5,18
+           text @680,1727,177.5,18 t="Shipped"
+          text @680,1747,177.5,18 t="Wed"
+        listitem #timeline-horizontal-list:3 @869.5,1693,189.5,72
+         generic @869.5,1693,189.5,22
+          generic @869.5,1693,22,22
+           generic @873.5,1697,14,14
+            generic @876.5,1700,8,8
+         generic @869.5,1715,189.5,50
+          generic @869.5,1727,189.5,18
+           text @869.5,1727,189.5,18 t="Delivered"
+          text @869.5,1747,189.5,18 t="Fri"
+      generic @301,1777,758,18
+       generic @301,1777,758,18
+        text @301,1777,6.06,18 t="•"
+        text @315.06,1777,743.94,18 t="The entries come in one after another when a timeline is first shown; under reduced motion they only fade."
+      generic #timeline-horizontal:code @301,1807,758,36
+       button #timeline-horizontal:code:header @301,1807,758,36 lb="Code" tab
+        image #timeline-horizontal:code:header:chevron @313,1818,14,14 deco
+        text @335,1817,712,16 t="Code"
+       generic #timeline-horizontal:code:wrap @301,1843,758,0

@@ -47,6 +47,7 @@ pub(crate) fn downcast_mut<S: 'static>(any: &mut AnyState) -> &mut S {
 pub(crate) type Handler = Rc<dyn Fn(&mut AnyState, &mut Act)>;
 pub(crate) type HoverHandler = Rc<dyn Fn(&mut AnyState, &mut Act, bool)>;
 pub(crate) type DragHandler = Rc<dyn Fn(&mut AnyState, &mut Act, DragEvent)>;
+pub(crate) type PointerMoveHandler = Rc<dyn Fn(&mut AnyState, &mut Act, Point)>;
 pub(crate) type WheelHandler = Rc<dyn Fn(&mut AnyState, &mut Act, WheelEvent)>;
 pub(crate) type KeyHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &KeyEvent) -> bool>;
 pub(crate) type DropHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &DropEvent)>;
@@ -55,6 +56,30 @@ pub(crate) type ItemDropHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &ItemDrop)>
 pub(crate) type ContextHandler = Rc<dyn Fn(&mut AnyState, &mut Act, ContextEvent)>;
 pub(crate) type AdjustHandler = Rc<dyn Fn(&mut AnyState, &mut Act, Adjust)>;
 pub(crate) type ExpandHandler = Rc<dyn Fn(&mut AnyState, &mut Act, bool)>;
+pub(crate) type TextPasteHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &str)>;
+
+/// The timer of `on_interval`.
+#[derive(Clone)]
+pub(crate) struct Interval {
+    pub seconds: f32,
+    pub handler: Handler,
+    /// Only while the element can be seen (`on_visible_interval_with`).
+    pub seen_only: bool,
+}
+
+impl Interval {
+    fn new<S: 'static>(
+        seconds: f32,
+        seen_only: bool,
+        handler: impl Fn(&mut S, &mut Act) + 'static,
+    ) -> Interval {
+        Interval {
+            seconds: seconds.max(0.001),
+            handler: Rc::new(move |s, a| handler(downcast_mut::<S>(s), a)),
+            seen_only,
+        }
+    }
+}
 
 /// Which part of a drag an event is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -94,6 +119,11 @@ pub struct WheelEvent {
     pub dy: f32,
     /// The modifier keys held.
     pub mods: Mods,
+    /// Where the pointer is, from the top left of the element whose handler runs, in logical
+    /// px: the point to anchor a wheel zoom on.
+    pub at: Point,
+    /// The size of that element's box.
+    pub size: Size,
 }
 
 /// A request for the context menu of an element: a secondary click (the right button, or Ctrl
@@ -215,6 +245,9 @@ pub enum Role {
     Summary,
     /// A control that takes a value from a range: a slider.
     Slider,
+    /// A value stepped up and down by keys and typed in: a segment of a date or a time, a
+    /// number field. Its range and value are told like a slider's.
+    SpinButton,
     /// One choice of a radio group (or a segmented control); `checked` says which is taken.
     Radio,
     /// A set of choices of which one is taken.
@@ -239,6 +272,8 @@ pub enum Role {
     /// `list` whose rows are told with their place and the size of the whole (`a11y_items`),
     /// and more of them may come at either end.
     Feed,
+    /// One whole item of a feed, read as one: a message of a conversation, a post. Label it.
+    Article,
     /// The part of a page that is about the page, the head: a title and what leads on from it.
     Banner,
     /// What the page is for. A window has one.
@@ -305,6 +340,7 @@ impl Role {
             Role::Disclosure => "disclosure",
             Role::Summary => "summary",
             Role::Slider => "slider",
+            Role::SpinButton => "spinbutton",
             Role::Radio => "radio",
             Role::RadioGroup => "radiogroup",
             Role::Tab => "tab",
@@ -316,6 +352,7 @@ impl Role {
             Role::Navigation => "navigation",
             Role::Splitter => "splitter",
             Role::Feed => "feed",
+            Role::Article => "article",
             Role::Banner => "banner",
             Role::Main => "main",
             Role::ContentInfo => "contentinfo",
@@ -456,6 +493,14 @@ fn stops_of(stops: impl IntoIterator<Item = (f32, Color)>) -> Arc<[GradientStop]
         .collect()
 }
 
+/// A text's sheen (`El::text_sheen`): the opacity of the words across a band of light, as
+/// stops from 0 to 1 over the band, which is `band` px wide.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Sheen {
+    pub band: f32,
+    pub stops: Arc<[GradientStop]>,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Len {
     Auto,
@@ -490,6 +535,21 @@ impl Edges {
             right: x,
             bottom: y,
             left: x,
+        }
+    }
+
+    /// `px` at the top and none on the other sides.
+    pub const fn top(px: f32) -> Edges {
+        Edges::vertical(px, 0.0)
+    }
+
+    /// `top` at the top and `bottom` at the bottom, and none at the sides.
+    pub const fn vertical(top: f32, bottom: f32) -> Edges {
+        Edges {
+            top,
+            right: 0.0,
+            bottom,
+            left: 0.0,
         }
     }
 
@@ -564,6 +624,8 @@ pub(crate) struct Props {
     pub aspect: Option<f32>,
     pub fill: Option<Color>,
     pub gradient: Option<Gradient>,
+    /// A band of light along the text's line (`El::text_sheen`).
+    pub sheen: Option<Sheen>,
     pub border: Option<(f32, Color)>,
     /// The radius of each corner: top left, top right, bottom right, bottom left.
     pub radii: [f32; 4],
@@ -580,8 +642,14 @@ pub(crate) struct Props {
     /// A press on the element (where nothing in it takes the press) drags the window, and a
     /// double click zooms it.
     pub titlebar: bool,
-    /// Drawn only while the pointer is over the element around it, or the focus is in it.
-    pub reveal: bool,
+    /// How the element looks until the element around it is reached, and while a press on it
+    /// is held.
+    pub reveal: Option<crate::motion::Reveal>,
+    /// The element and what is in it are drawn turned about, left for right, where it is laid
+    /// out right to left (`mirror_rtl`).
+    pub mirror: bool,
+    /// While the focus is in the element, Tab and Shift+Tab go round what is in it only.
+    pub focus_scope: bool,
     pub clip: bool,
     /// `Some` for an element made by `path`: the shape it draws.
     pub path: Option<Box<crate::vector::PathSpec>>,
@@ -593,6 +661,8 @@ pub(crate) struct Props {
     pub on_press: Option<Handler>,
     pub on_hover: Option<HoverHandler>,
     pub on_drag: Option<DragHandler>,
+    /// Runs as the pointer moves over the element, with the point in its own box.
+    pub on_pointer_move: Option<PointerMoveHandler>,
     pub on_wheel: Option<WheelHandler>,
     /// For which modifiers the element's `on_wheel` takes the wheel from what is inside it.
     pub wheel_claim: Option<Rc<dyn Fn(Mods) -> bool>>,
@@ -601,6 +671,10 @@ pub(crate) struct Props {
     pub hover_fill: Option<Color>,
     pub pressed_fill: Option<Color>,
     pub hover_border: Option<Color>,
+    /// The element holds one light among the items in it (`hover_group`).
+    pub hover_group: bool,
+    /// The fill the element takes while another item of its hover group has the light.
+    pub yield_fill: Option<Color>,
     pub pressed_scale: Option<f32>,
     pub cursor: Option<Cursor>,
     pub focusable: bool,
@@ -613,8 +687,12 @@ pub(crate) struct Props {
     /// Among its siblings, the higher is drawn later (over) and found first by the pointer.
     pub z_index: i32,
     pub animate: Option<Motion>,
+    /// The element is the one with this key that was drawn before (`El::shared`).
+    pub shared: Option<Key>,
     /// The height of the element in the layout eases to the height its content asks for.
     pub ease_height: Option<Motion>,
+    /// The width of the element in the layout eases to the width it asks for.
+    pub ease_width: Option<Motion>,
     pub enter: Option<Transition>,
     pub exit: Option<Transition>,
     /// The columns of a grid (see `El::grid`); `None` for a flex box.
@@ -678,11 +756,15 @@ pub(crate) struct Props {
     /// `Some` for an element made by `video`.
     pub video: Option<Box<crate::media::VideoSpec>>,
     /// Runs every this many seconds of the runtime's clock while the element is in the view.
-    pub interval: Option<(f32, Handler)>,
+    pub interval: Option<Interval>,
+    /// The ask of `Cx::phased` the element is drawn from (`El::phased`), by its id.
+    pub phased: Option<u64>,
     /// Runs when the focus comes into the element or something in it, and when it leaves.
     pub on_focus: Option<HoverHandler>,
     /// What an assistive tool's increment, decrement and set-value do.
     pub on_adjust: Option<AdjustHandler>,
+    /// What text pasted while the focus is in the element, and in no text field, does.
+    pub on_text_paste: Option<TextPasteHandler>,
     /// What an assistive tool's expand and collapse do, when a press does something else.
     pub on_expand: Option<ExpandHandler>,
     /// What each of the custom actions (`a11y_action`) does, in the order they were added.
@@ -710,6 +792,16 @@ pub struct El<S = ()> {
 }
 
 impl<S> El<S> {
+    /// The element is drawn from the step `Cx::phased` answered with `phase`: the window does
+    /// not wake for that ask's next step while every element drawn from it is out of the window
+    /// or cut off by what clips around it. `None` (nothing was asked) marks nothing.
+    pub fn phased(mut self, phase: impl Into<Option<crate::cx::Phased>>) -> Self {
+        if let Some(phase) = phase.into() {
+            self.p().phased = Some(phase.ask);
+        }
+        self
+    }
+
     #[inline]
     pub(crate) fn from_raw(raw: RawEl) -> Self {
         El {
@@ -765,6 +857,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             aspect: None,
             fill: None,
             gradient: None,
+            sheen: None,
             border: None,
             radii: [0.0; 4],
             shadows: Vec::new(),
@@ -773,7 +866,9 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             backdrop_blur: 0.0,
             material: None,
             titlebar: false,
-            reveal: false,
+            reveal: None,
+            mirror: false,
+            focus_scope: false,
             clip: false,
             path: None,
             clip_path: None,
@@ -783,6 +878,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             on_press: None,
             on_hover: None,
             on_drag: None,
+            on_pointer_move: None,
             on_wheel: None,
             wheel_claim: None,
             on_key: None,
@@ -791,6 +887,8 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             pressed_fill: None,
             hover_border: None,
             pressed_scale: None,
+            hover_group: false,
+            yield_fill: None,
             cursor: None,
             focusable: false,
             disabled: false,
@@ -800,7 +898,9 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             rotate: 0.0,
             z_index: 0,
             animate: None,
+            shared: None,
             ease_height: None,
+            ease_width: None,
             enter: None,
             exit: None,
             grid: None,
@@ -837,8 +937,10 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             image: None,
             video: None,
             interval: None,
+            phased: None,
             on_focus: None,
             on_adjust: None,
+            on_text_paste: None,
             on_expand: None,
             on_custom: Vec::new(),
         },
@@ -1234,6 +1336,37 @@ impl<S> El<S> {
         self
     }
 
+    /// The words drawn once, at `rest` opacity (0 to 1), lit to full by a soft band `band` px
+    /// wide that runs along them: a "working on it" sheen with no second copy of the words. The
+    /// band sits where the node's sweep puts it, 0 just before the first line's start and 1
+    /// just past the last line's end; over wrapped words it runs along each line in turn, in
+    /// reading order, and each line's start is on its right when it is laid out right to left.
+    /// An `enter` of `Transition::sweep` on a motion that repeats for ever moves it on the
+    /// renderer's clock. The band is measured on the laid-out lines, where they are drawn
+    /// (aligned to the centre or the end too), so it crosses the words exactly. A node that
+    /// does not move rests at 1, with the words at `rest`.
+    #[track_caller]
+    pub fn text_sheen(mut self, rest: f32, band: f32) -> Self {
+        let rest = rest.clamp(0.0, 1.0);
+        // A bell, sin² across the band: the light has no edge.
+        let bell = [
+            (0.0, 0.0),
+            (0.2, 0.35),
+            (0.35, 0.79),
+            (0.5, 1.0),
+            (0.65, 0.79),
+            (0.8, 0.35),
+            (1.0, 0.0),
+        ];
+        self.p().sheen = Some(Sheen {
+            band: band.max(1.0),
+            stops: stops_of(
+                bell.map(|(at, lit)| (at, Color::WHITE.with_alpha(rest + (1.0 - rest) * lit))),
+            ),
+        });
+        self
+    }
+
     /// An outline that also takes `width` from the inside of the box.
     #[track_caller]
     pub fn border(mut self, width: f32, color: Color) -> Self {
@@ -1310,13 +1443,77 @@ impl<S> El<S> {
         self
     }
 
-    /// The element, and what is in it, is drawn only while the pointer is over the element
-    /// around it (or something in it has the focus): a button that shows when its row is
-    /// reached. It keeps its place in the layout and can be found by the keyboard; with
-    /// `animate` it fades.
+    /// The element, and what is in it, is drawn only while the element around it is reached:
+    /// the pointer is over that element (its parent, or the nearest pressable element it is
+    /// in) or the focus is in it or on that pressable element: a button that shows when its row
+    /// is reached, the shaft of an arrow in a card. It keeps its place in the layout and can be
+    /// found by the keyboard; with `animate` it fades.
     #[track_caller]
     pub fn show_on_hover(mut self) -> Self {
-        self.p().reveal = true;
+        let r = self.p().reveal.get_or_insert(crate::motion::Reveal {
+            rest: Transition::new(Motion::ease(0.0)),
+            held: None,
+            motion: None,
+        });
+        r.rest = Transition::fade(Motion::ease(0.0));
+        r.motion = None;
+        self
+    }
+
+    /// Until the element around it is reached (as [`El::show_on_hover`] says), the element is
+    /// drawn as `rest` names it away from the screen (moved by its offset, scaled, turned, its
+    /// line drawn in part, faded), and it moves to its own look on `rest`'s motion when that
+    /// element is reached, and back when it is left: the head of an arrow that steps forward
+    /// while its card is hovered, a shaft that draws itself in. The renderer does it alone,
+    /// with no view run. Under reduced motion only the fade is kept.
+    #[track_caller]
+    pub fn until_reached(mut self, rest: Transition) -> Self {
+        let r = self.p().reveal.get_or_insert(crate::motion::Reveal {
+            rest,
+            held: None,
+            motion: None,
+        });
+        r.rest = rest;
+        r.motion = Some(rest.motion);
+        self
+    }
+
+    /// While a press on the element around it (the nearest pressable element it is in) is held,
+    /// the element is drawn as `pose` names it away from the screen, and it moves there on
+    /// `pose`'s own motion (back on the motion of [`El::until_reached`], or its own when there
+    /// is none): an arrow that steps further on while its card is held. It goes with
+    /// [`El::until_reached`], whose look it takes the place of while the press is held. Under
+    /// reduced motion only the fade is kept.
+    #[track_caller]
+    pub fn while_held(mut self, pose: Transition) -> Self {
+        let r = self.p().reveal.get_or_insert(crate::motion::Reveal {
+            rest: Transition::new(pose.motion),
+            held: None,
+            motion: Some(pose.motion),
+        });
+        r.held = Some(pose);
+        self
+    }
+
+    /// Where the element is laid out right to left (its own `dir`, one around it, or the
+    /// window's), it and everything in it are drawn turned about, left for right, about its
+    /// middle, motion and all: a drawing that points a way, made once for left to right (an
+    /// arrow of paths, as a mirrorable icon is). The element's own box stays, as it is turned
+    /// about its own middle; what is in it is drawn, found by the pointer and told to tools
+    /// where it is turned to. Not for words, whose letters it would turn about too.
+    #[track_caller]
+    pub fn mirror_rtl(mut self) -> Self {
+        self.p().mirror = true;
+        self
+    }
+
+    /// While the focus is in the element, Tab and Shift+Tab go round the focusable elements
+    /// in it and do not leave it (`false` lets them out again). The focus is not moved in:
+    /// focus the first element when the scope begins. The innermost scope holding the focus
+    /// is the one that counts; an open overlay holds its focus without one.
+    #[track_caller]
+    pub fn focus_scope(mut self, on: bool) -> Self {
+        self.p().focus_scope = on;
         self
     }
 
@@ -1474,6 +1671,30 @@ impl<S> El<S> {
         self
     }
 
+    /// One light among the items in the element (a menu, a list, a bar, a tree): of the items
+    /// in it that light up under the pointer (`hover_fill`), only one shows a fill at a time.
+    /// At rest that is the chosen item, the one with a `yield_fill`. While the pointer is over
+    /// another item, or the focus from the keyboard is on one, that item shows its hover fill
+    /// and the chosen one takes its `yield_fill` instead; give both `animate` and the one
+    /// fades out where the other fades in. Over a gap between items, the item the pointer
+    /// left keeps the light until it is over another or leaves the element; then the light
+    /// goes back to the chosen item. A group inside a group holds a light of its own. It
+    /// costs no view run: the runtime moves the light as it moves the hover.
+    #[track_caller]
+    pub fn hover_group(mut self) -> Self {
+        self.p().hover_group = true;
+        self
+    }
+
+    /// The element is the chosen item of its [`hover_group`](El::hover_group): it has its own
+    /// `fill` at rest, and `color` (clear for none) while another item of the group has the
+    /// light. Outside a hover group it keeps its own fill.
+    #[track_caller]
+    pub fn yield_fill(mut self, color: Color) -> Self {
+        self.p().yield_fill = Some(color);
+        self
+    }
+
     /// Uniform scale factor applied about the element's centre while a press is held over it
     /// (for example `0.98` for a tactile button press). Animated smoothly when `animate` is set.
     #[track_caller]
@@ -1557,6 +1778,19 @@ impl<S> El<S> {
         self
     }
 
+    /// The element stands for the same thing as every element given this `key` here: when it
+    /// is new to the view and one of them was drawn before the view was built (a selection mark
+    /// that went from one tab to another), it starts where and as big as that one was drawn and
+    /// moves to its own place and size with its `animate` motion, which it needs. That is how an
+    /// indicator slides between items laid out apart. Reduced motion puts it in its place at
+    /// once. The key names the thing, not an element: it can be the same in many places, but
+    /// only one element should have it at a time.
+    #[track_caller]
+    pub fn shared(mut self, key: impl Into<Key>) -> Self {
+        self.p().shared = Some(key.into());
+        self
+    }
+
     /// When the height this element's content asks for changes (a reply that streams in grows
     /// by a line), the element takes the new height over `motion` instead of at once, and what
     /// is below it in the layout moves with it: the content is shown as it is uncovered. A list
@@ -1574,8 +1808,23 @@ impl<S> El<S> {
         self
     }
 
+    /// [`ease_height`](El::ease_height) along the width: when the width the element asks for
+    /// changes (its own `w`, or, without one, what its content takes up from its start), it
+    /// takes the new width over `motion` instead of at once, and what is after it in the
+    /// layout moves with it. What is in it is laid out at the width it is held to; give what
+    /// must not reflow a width of its own. What is past the held width is clipped until it is
+    /// uncovered; the children do not shrink. A change of height is never eased by it, and
+    /// the first width the element has is taken at once. Reduced motion takes the new width
+    /// at once. Needs a `key`, or the same place in the tree.
+    #[track_caller]
+    pub fn ease_width(mut self, motion: impl Into<Motion>) -> Self {
+        self.p().ease_width = Some(motion.into());
+        self
+    }
+
     /// How the element comes in when it is new to the view (not in the first frame): it
-    /// moves from the look `transition` names to its own.
+    /// moves from the look `transition` names to its own. A transition that repeats for ever
+    /// (`Repeat::Forever`) is a loop, not an entrance, and plays from the first frame too.
     #[track_caller]
     pub fn enter(mut self, transition: Transition) -> Self {
         self.p().enter = Some(transition);
@@ -1653,6 +1902,23 @@ impl<S: 'static> El<S> {
         self
     }
 
+    /// Runs each time the pointer moves while it is over the element or anything in it, with
+    /// where the pointer is in the element's own box: logical px from the top left corner of
+    /// the box as it is on the screen; `Act::pointer` has the window point. The pointer coming
+    /// onto the element is a move too. For a card that follows the pointer, a tilt or a glow
+    /// that tracks it. Only elements with this handler are told, so moves cost nothing when
+    /// none has one.
+    #[track_caller]
+    pub fn on_pointer_move_with(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, Point) + 'static,
+    ) -> Self {
+        self.p().on_pointer_move = Some(Rc::new(move |s, a, at| {
+            handler(downcast_mut::<S>(s), a, at)
+        }));
+        self
+    }
+
     /// Runs for the wheel over this element, or over something inside it that has no handler.
     #[track_caller]
     pub fn on_wheel(self, handler: impl Fn(&mut S, WheelEvent) + 'static) -> Self {
@@ -1685,6 +1951,18 @@ impl<S: 'static> El<S> {
     ) -> Self {
         self.p().on_key = Some(Rc::new(move |s, a, ev| {
             handler(downcast_mut::<S>(s), a, ev)
+        }));
+        self
+    }
+
+    /// Runs with the text of a paste (Cmd+V, the Paste item of a menu) while this element or
+    /// something inside it has the focus and no text field does: a control made of parts that
+    /// are not fields (a date typed in segments) takes a whole value pasted at once. The
+    /// nearest such element around the focus gets it.
+    #[track_caller]
+    pub fn on_text_paste(mut self, handler: impl Fn(&mut S, &mut Act, &str) + 'static) -> Self {
+        self.p().on_text_paste = Some(Rc::new(move |s, a, text| {
+            handler(downcast_mut::<S>(s), a, text)
         }));
         self
     }
@@ -1729,10 +2007,23 @@ impl<S: 'static> El<S> {
         seconds: f32,
         handler: impl Fn(&mut S, &mut Act) + 'static,
     ) -> Self {
-        self.p().interval = Some((
-            seconds.max(0.001),
-            Rc::new(move |s, a| handler(downcast_mut::<S>(s), a)),
-        ));
+        self.p().interval = Some(Interval::new(seconds, false, handler));
+        self
+    }
+
+    /// `on_interval_with` for a timer that only moves what is drawn (the frames of an effect,
+    /// a marquee): it neither runs nor wakes the window while the element is out of the window
+    /// or cut off by what clips around it (a scroll view it is scrolled out of), and starts
+    /// again, `seconds` after, when it can be seen. A timer that does work the person waits
+    /// for (a toast that goes, a hold that confirms) is an `on_interval`, which runs wherever
+    /// the element is.
+    #[track_caller]
+    pub fn on_visible_interval_with(
+        mut self,
+        seconds: f32,
+        handler: impl Fn(&mut S, &mut Act) + 'static,
+    ) -> Self {
+        self.p().interval = Some(Interval::new(seconds, true, handler));
         self
     }
 

@@ -1,5 +1,5 @@
-//! Visual [`NodeGraph`] pipeline canvas (inspired by Blender Shader Nodes, React Flow & Unreal
-//! Blueprint): renders positioned nodes with colored header bands, input/output port sockets,
+//! Visual [`NodeGraph`] pipeline canvas: renders positioned nodes with colored header bands,
+//! input/output port sockets,
 //! smooth GPU cubic-Bézier wires between ports, and node selection.
 
 use std::rc::Rc;
@@ -8,8 +8,11 @@ use weft::{
     Act, Align, Cap, Cx, El, Family, Key, Path, Point, Rect, Role, col, el, path, row, text,
 };
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::look::{Handler, pressable, quick, tone_color, tone_tint};
+use crate::divider::Divider;
+use crate::look::{Handler, Press, Pressing, pressable, quick, tone_tint};
+use crate::status_indicator::{StatusIndicator, StatusSize};
 
 /// One node box inside a [`NodeGraph`].
 #[derive(Clone, Debug, PartialEq)]
@@ -218,52 +221,57 @@ impl<S: 'static> NodeGraph<S> {
             }
         }
 
-        let mut canvas = el()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Node graph")
-            .size(w, h)
-            .shrink(0.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .clip()
-            .child(
-                path(grid)
-                    .view_box(view)
-                    .path_stroke(c.line.with_alpha(0.45), 1.0)
-                    .size(w, h)
-                    .absolute()
-                    .left(0.0)
-                    .top(0.0),
-            )
-            .child(
-                path(wires)
-                    .view_box(view)
-                    .path_stroke(c.accent, 2.0)
-                    .stroke_cap(Cap::Round)
-                    .size(w, h)
-                    .absolute()
-                    .left(0.0)
-                    .top(0.0),
-            );
+        let mut canvas = card_frame(
+            t,
+            CardStyle::Sunken,
+            el().key(self.key)
+                .role(Role::Region)
+                .label("Node graph")
+                .size(w, h)
+                .shrink(0.0)
+                .clip()
+                .child(
+                    path(grid)
+                        .view_box(view)
+                        .path_stroke(c.line.with_alpha(0.45), 1.0)
+                        .size(w, h)
+                        .absolute()
+                        .left(0.0)
+                        .top(0.0),
+                )
+                .child(
+                    path(wires)
+                        .view_box(view)
+                        .path_stroke(c.accent, 2.0)
+                        .stroke_cap(Cap::Round)
+                        .size(w, h)
+                        .absolute()
+                        .left(0.0)
+                        .top(0.0),
+                ),
+        );
 
         for node in &self.nodes {
             let is_sel = self.selected.as_deref() == Some(node.id.as_str());
-            let head_col = tone_color(t, node.tone);
             let port_rows = node.inputs.len().max(node.outputs.len());
 
             let header = row()
                 .w_full()
-                .h(HEADER_H)
+                .min_h(HEADER_H)
                 .pad_xy(10.0, 0.0)
                 .gap(6.0)
                 .align(Align::Center)
                 .fill(tone_tint(t, node.tone))
-                .child(el().size(6.0, 6.0).radius(3.0).fill(head_col).shrink(0.0))
+                .child(
+                    StatusIndicator::tone(node.tone)
+                        .dot_only()
+                        .size(StatusSize::Small)
+                        .build(cx)
+                        .a11y_hidden(true),
+                )
                 .child(
                     text(node.title.clone())
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong)
                         .wrap(false),
@@ -276,30 +284,35 @@ impl<S: 'static> NodeGraph<S> {
                 body = body.child(
                     row()
                         .w_full()
-                        .h(18.0)
+                        .min_h(18.0)
                         .align(Align::Center)
                         .child(
                             text(in_lbl)
                                 .family(Family::Mono)
-                                .font_size(10.0)
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted)
                                 .grow(1.0),
                         )
                         .child(
                             text(out_lbl)
                                 .family(Family::Mono)
-                                .font_size(10.0)
+                                .font_size(t.text.xs.size)
                                 .color(c.text_body),
                         ),
                 );
             }
             if let Some(sub) = &node.subtitle {
-                body = body.child(text(sub.clone()).font_size(10.0).color(c.text_faint));
+                body = body.child(
+                    text(sub.clone())
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted),
+                );
             }
 
             let mut card = col()
                 .key(format!("{key_str}:node:{}", node.id))
                 .role(Role::Button)
+                .press(t, Press::Standard)
                 .label(node.title.clone())
                 .absolute()
                 .left(node.pos.x)
@@ -314,7 +327,7 @@ impl<S: 'static> NodeGraph<S> {
                 .clip()
                 .animate(quick(t))
                 .child(header)
-                .child(el().w_full().h(1.0).fill(c.line))
+                .child(Divider::horizontal().build(cx))
                 .child(body);
 
             if let Some(cb) = &self.on_select {
@@ -332,7 +345,7 @@ impl<S: 'static> NodeGraph<S> {
                         .left(pt.x - 4.0)
                         .top(pt.y - 4.0)
                         .size(8.0, 8.0)
-                        .radius(4.0)
+                        .radius(t.radii.pill)
                         .fill(c.raised)
                         .border(1.5, c.accent),
                 );
@@ -344,7 +357,7 @@ impl<S: 'static> NodeGraph<S> {
                         .left(pt.x - 4.0)
                         .top(pt.y - 4.0)
                         .size(8.0, 8.0)
-                        .radius(4.0)
+                        .radius(t.radii.pill)
                         .fill(c.accent),
                 );
             }

@@ -3,7 +3,7 @@
 //! text, hover, pressed), and a frame can tell whether anything that affects layout changed.
 
 use std::borrow::Cow;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use weft_base::{Direction, Rect, Transform};
@@ -80,13 +80,25 @@ pub(crate) struct Node {
     pub hovered: bool,
     /// A press that started here is held and the pointer is still over it.
     pub pressed: bool,
+    /// The node has the light of its hover group: the pointer is over it, or was until it went
+    /// over a gap of the group, or the focus is on it and a key was the last to act.
+    pub lit: bool,
+    /// The node is the chosen item of its hover group and another item has the light: it is
+    /// drawn with its `yield_fill`.
+    pub yielded: bool,
+    /// The node is an item of a hover group: it shows its hover fill when it is `lit`, not
+    /// whenever the pointer is over it.
+    pub grouped: bool,
     /// The version of the `memo` that built this subtree.
     pub memo_version: Option<u64>,
     /// What moves on this node, made when the node first has something that moves.
     pub anim: Option<Anim>,
     /// The height the element has in the layout while it eases (`ease_height`).
     pub ease: Option<Box<Grow>>,
-    /// The node came in new (not in the first frame) and has an `enter` to play.
+    /// The width the element has in the layout while it eases (`ease_width`).
+    pub ease_w: Option<Box<Grow>>,
+    /// The node came in new (not in the first frame, unless its `enter` loops for ever) and
+    /// has an `enter` to play.
     pub entering: bool,
     /// The view no longer has this node; it stays, drawn and out of reach, while its `exit`
     /// plays. It is out of the layout, and keeps the place it had.
@@ -130,6 +142,11 @@ pub(crate) struct Node {
     pub relayout: bool,
     /// The clock when the node's `on_interval` last ran, or began to wait.
     pub timer: std::cell::Cell<Option<f64>>,
+    /// The node is out of the window or cut off by what clips around it, as of the last
+    /// layout or scroll: what moves for ever on it is held, and its `Cx::phased` steps and
+    /// `on_visible_interval` timers do not wake the window. Only known for nodes with one of
+    /// those; false for every other.
+    pub unseen: bool,
     /// Cached display commands for this subtree when static and unchanged.
     pub paint: Option<Box<PaintCache>>,
 }
@@ -160,9 +177,13 @@ impl Node {
             cache: TextCache::default(),
             hovered: false,
             pressed: false,
+            lit: false,
+            yielded: false,
+            grouped: false,
             memo_version: None,
             anim: None,
             ease: None,
+            ease_w: None,
             entering,
             leaving: false,
             marks: Vec::new(),
@@ -182,6 +203,7 @@ impl Node {
             placed: None,
             relayout: true,
             timer: std::cell::Cell::new(None),
+            unseen: false,
             paint: None,
         }
     }
@@ -190,6 +212,9 @@ impl Node {
     fn sync_state(&mut self) {
         if self.props.ease_height.is_none() {
             self.ease = None;
+        }
+        if self.props.ease_width.is_none() {
+            self.ease_w = None;
         }
         if self.props.scroll.any() {
             let stick = self.props.scroll.stick;
@@ -237,6 +262,20 @@ impl Node {
     /// `shape` without what carries the node (`carried`): the box and the motion of the node
     /// itself.
     pub fn base_shape(&self) -> (Rect, Transform) {
+        let (rect, xf) = self.own_shape();
+        if self.props.mirror && self.rtl {
+            // Turned about its middle, before its own transform.
+            let c = rect.x + rect.w * 0.5;
+            let flip = Transform::translate(-c, 0.0)
+                .then(&Transform::scale(-1.0, 1.0))
+                .then(&Transform::translate(c, 0.0));
+            (rect, flip.then(&xf))
+        } else {
+            (rect, xf)
+        }
+    }
+
+    fn own_shape(&self) -> (Rect, Transform) {
         match &self.anim {
             Some(a) => a.shape(self.rect.origin()),
             None => {
@@ -255,10 +294,12 @@ impl Node {
         }
     }
 
-    /// What is in the node is cut off at its box: it clips, or its height is held back while it
-    /// eases to the height its content asks for.
+    /// What is in the node is cut off at its box: it clips, or its height or width is held back
+    /// while it eases to the one it asks for.
     pub fn clips(&self) -> bool {
-        self.props.clip || self.ease.as_deref().is_some_and(|e| e.forced)
+        self.props.clip
+            || self.ease.as_deref().is_some_and(|e| e.forced)
+            || self.ease_w.as_deref().is_some_and(|e| e.forced)
     }
 
     /// How far the node is carried from its place: by the pointer holding it, or by the
@@ -326,6 +367,7 @@ fn layout_eq(a: &Props, b: &Props) -> bool {
         && a.para.layout_eq(&b.para)
         && a.scroll == b.scroll
         && a.ease_height.is_some() == b.ease_height.is_some()
+        && a.ease_width.is_some() == b.ease_width.is_some()
         && a.list.is_some() == b.list.is_some()
         && match (&a.field, &b.field) {
             (None, None) => true,
@@ -346,6 +388,7 @@ fn layout_eq(a: &Props, b: &Props) -> bool {
 fn paint_eq(a: &Props, b: &Props) -> bool {
     a.fill == b.fill
         && a.gradient == b.gradient
+        && a.sheen == b.sheen
         && a.border == b.border
         && a.radii == b.radii
         && a.shadows == b.shadows
@@ -354,6 +397,7 @@ fn paint_eq(a: &Props, b: &Props) -> bool {
         && a.backdrop_blur == b.backdrop_blur
         && a.material == b.material
         && a.reveal == b.reveal
+        && a.mirror == b.mirror
         && a.clip == b.clip
         && a.path == b.path
         && a.clip_path == b.clip_path
@@ -362,6 +406,8 @@ fn paint_eq(a: &Props, b: &Props) -> bool {
         && a.hover_fill == b.hover_fill
         && a.pressed_fill == b.pressed_fill
         && a.hover_border == b.hover_border
+        && a.hover_group == b.hover_group
+        && a.yield_fill == b.yield_fill
         && a.pressed_scale == b.pressed_scale
         && a.disabled == b.disabled
         && a.focus_ring == b.focus_ring
@@ -380,6 +426,7 @@ fn paint_eq(a: &Props, b: &Props) -> bool {
         && a.enter == b.enter
         && a.exit == b.exit
         && a.ease_height == b.ease_height
+        && a.ease_width == b.ease_width
 }
 
 /// Whether the kept node can stand for the new element: same key (or both without) and, as
@@ -423,8 +470,21 @@ pub(crate) fn reconcile(
         stats,
         changed: false,
     };
-    r.build(None, old_root, root);
+    let settled = r.settle(None, old_root, root);
+    r.finish(settled);
     (r.out, r.changed)
+}
+
+/// How `Recon::reconcile_children` matches elements to the kept children `old_children`: by
+/// key, else by place among those not `leaving` (`plain`, and each one's `rank` there); `used`
+/// says which are taken.
+struct Matching {
+    old_children: Vec<usize>,
+    by_key: HashMap<Key, usize>,
+    leaving: Vec<bool>,
+    rank: Vec<usize>,
+    plain: Vec<usize>,
+    used: Vec<bool>,
 }
 
 /// What `Recon::settle` leaves for `build`: a node that is finished, or one whose children are
@@ -454,10 +514,12 @@ pub(crate) fn kept(key: Key) -> RawEl {
 pub(crate) fn reconcile_rows(
     old: Vec<Node>,
     mut rows: HashMap<NodeId, Vec<RawEl>>,
+    entering: &HashSet<NodeId>,
     next_id: &mut NodeId,
     stats: &mut Stats,
 ) -> (Vec<Node>, bool) {
-    // Rows built because they came into view do not play an `enter`.
+    // Rows built because they came into view do not play an `enter`; new rows of a list in
+    // `entering` (the state changed under rows that were built) do.
     let mut r = Recon {
         first: true,
         old: old.into_iter().map(Some).collect(),
@@ -467,19 +529,31 @@ pub(crate) fn reconcile_rows(
         changed: false,
     };
     if !r.old.is_empty() {
-        r.rows(None, 0, &mut rows);
+        r.rows(None, 0, &mut rows, entering);
     }
     (r.out, r.changed)
 }
 
 impl Recon<'_> {
-    /// Makes the node of `el` and its children's elements ready, and recurses through
-    /// `reconcile_children`. The recursion is the only thing in this frame: an element is big
-    /// (hundreds of bytes, and the node made from it thousands), and a debug build keeps every
-    /// copy of them in the frame, so what holds them is `settle`, whose frame is gone before the
-    /// children are built. A deep tree then costs a small frame for each level.
-    fn build(&mut self, parent: Option<usize>, old_i: Option<usize>, el: RawEl) -> (usize, bool) {
-        match self.settle(parent, old_i, el) {
+    /// Makes the node of the last element of `els`, which it takes, and its children's elements
+    /// ready, and recurses through `reconcile_children`. The recursion is the only thing in this
+    /// frame: an element is big (thousands of bytes, and the node made from it more), and a debug
+    /// build keeps every copy of them in the frame, so what holds them is `settle_last`, whose
+    /// frame is gone before the children are built. A deep tree then costs a small frame for
+    /// each level.
+    fn build(
+        &mut self,
+        parent: Option<usize>,
+        old_i: Option<usize>,
+        els: &mut Vec<RawEl>,
+    ) -> (usize, bool) {
+        let settled = self.settle_last(parent, old_i, els);
+        self.finish(settled)
+    }
+
+    /// Builds the children of a node `settle` left open.
+    fn finish(&mut self, settled: Settled) -> (usize, bool) {
+        match settled {
             Settled::Done(at, dirty) => (at, dirty),
             Settled::Open {
                 at,
@@ -495,6 +569,17 @@ impl Recon<'_> {
                 (at, dirty)
             }
         }
+    }
+
+    #[inline(never)]
+    fn settle_last(
+        &mut self,
+        parent: Option<usize>,
+        old_i: Option<usize>,
+        els: &mut Vec<RawEl>,
+    ) -> Settled {
+        let el = els.pop().expect("an element is left to build");
+        self.settle(parent, old_i, el)
     }
 
     fn settle(&mut self, parent: Option<usize>, old_i: Option<usize>, el: RawEl) -> Settled {
@@ -560,7 +645,10 @@ impl Recon<'_> {
                 self.changed = true;
                 let id = *self.next_id;
                 *self.next_id += 1;
-                let entering = !self.first && props.enter.is_some();
+                // A loop is not an entrance: it plays for what is there from the start too.
+                let entering = props
+                    .enter
+                    .is_some_and(|e| !self.first || e.motion.forever());
                 (Node::fresh(id, props, entering), Vec::new(), true)
             }
         };
@@ -603,9 +691,32 @@ impl Recon<'_> {
         &mut self,
         at: usize,
         old_children: Vec<usize>,
-        children: Vec<RawEl>,
+        mut children: Vec<RawEl>,
         exits: bool,
     ) -> bool {
+        let mut m = self.matching(old_children, &children);
+        let count = children.len();
+        let mut kids = Vec::with_capacity(count);
+        let mut kids_dirty = false;
+        // Taken from the end, one by one, by `build`: an element never passes through this
+        // frame, which recurses.
+        children.reverse();
+        for pos in 0..count {
+            let child = children.last().expect("an element for each position");
+            let (old_i, reordered) = self.match_child(&mut m, child, pos);
+            kids_dirty |= reordered;
+            let (child_at, child_dirty) = self.build(Some(at), old_i, &mut children);
+            kids_dirty |= child_dirty;
+            kids.push(child_at);
+        }
+        self.end_children(at, m, kids, exits) || kids_dirty
+    }
+
+    /// What the kept children `old_children` are matched by. Out of `reconcile_children`, which
+    /// recurses, as `match_child` and `end_children` are: a debug build keeps a slot in the frame
+    /// for every value made.
+    #[inline(never)]
+    fn matching(&self, old_children: Vec<usize>, children: &[RawEl]) -> Matching {
         let by_key: HashMap<Key, usize> = if children.iter().any(|c| c.props.key.is_some()) {
             let mut m = HashMap::new();
             for (j, &oi) in old_children.iter().enumerate() {
@@ -630,31 +741,57 @@ impl Recon<'_> {
                 plain.push(j);
             }
         }
-        let mut used = vec![false; old_children.len()];
-        let mut kids = Vec::with_capacity(children.len());
-        let mut kids_dirty = false;
-        for (pos, child) in children.into_iter().enumerate() {
-            let candidate = match &child.props.key {
-                Some(k) => by_key.get(k).copied(),
-                None => plain.get(pos).copied(),
-            };
-            let matched = candidate.filter(|&j| {
-                !used[j]
-                    && self.old[old_children[j]]
-                        .as_ref()
-                        .is_some_and(|n| fits(n, &child))
-            });
-            if let Some(j) = matched {
-                used[j] = true;
-                let reordered = !leaving[j] && rank[j] != pos;
-                self.changed |= reordered;
-                kids_dirty |= reordered;
-            }
-            let (child_at, child_dirty) =
-                self.build(Some(at), matched.map(|j| old_children[j]), child);
-            kids_dirty |= child_dirty;
-            kids.push(child_at);
+        let used = vec![false; old_children.len()];
+        Matching {
+            old_children,
+            by_key,
+            leaving,
+            rank,
+            plain,
+            used,
         }
+    }
+
+    /// The kept node `child`, at `pos` among the children, matches, if any, and whether
+    /// matching it moved it.
+    #[inline(never)]
+    fn match_child(
+        &mut self,
+        m: &mut Matching,
+        child: &RawEl,
+        pos: usize,
+    ) -> (Option<usize>, bool) {
+        let candidate = match &child.props.key {
+            Some(k) => m.by_key.get(k).copied(),
+            None => m.plain.get(pos).copied(),
+        };
+        let matched = candidate.filter(|&j| {
+            !m.used[j]
+                && self.old[m.old_children[j]]
+                    .as_ref()
+                    .is_some_and(|n| fits(n, child))
+        });
+        let mut reordered = false;
+        if let Some(j) = matched {
+            m.used[j] = true;
+            reordered = !m.leaving[j] && m.rank[j] != pos;
+            self.changed |= reordered;
+        }
+        (matched.map(|j| m.old_children[j]), reordered)
+    }
+
+    /// Makes `kids` the children of the node at `at`, with the kept ones that stay as leaving,
+    /// and says whether the list changed.
+    #[inline(never)]
+    fn end_children(&mut self, at: usize, m: Matching, mut kids: Vec<usize>, exits: bool) -> bool {
+        let Matching {
+            old_children,
+            leaving,
+            plain,
+            used,
+            ..
+        } = m;
+        let mut kids_dirty = false;
         let len_diff = kids.len() != plain.len();
         self.changed |= len_diff;
         kids_dirty |= len_diff;
@@ -687,25 +824,22 @@ impl Recon<'_> {
         parent: Option<usize>,
         old_i: usize,
         rows: &mut HashMap<NodeId, Vec<RawEl>>,
+        entering: &HashSet<NodeId>,
     ) -> (usize, bool) {
-        let mut node = self.old[old_i].take().expect("a kept node is taken once");
-        let old_children = std::mem::take(&mut node.children);
-        node.parent = parent;
-        let at = self.out.len();
-        let id = node.id;
-        self.out.push(node);
+        let (at, mut kids) = self.carry(parent, old_i);
+        let id = self.out[at].id;
         let dirty = if let Some(els) = rows.remove(&id) {
-            self.reconcile_children(at, old_children, els, false)
+            self.first = !entering.contains(&id);
+            let dirty = self.reconcile_children(at, kids, els, false);
+            self.first = true;
+            dirty
         } else {
             let mut any = false;
-            let kids = old_children
-                .into_iter()
-                .map(|c| {
-                    let (ci, d) = self.rows(Some(at), c, rows);
-                    any |= d;
-                    ci
-                })
-                .collect();
+            for c in &mut kids {
+                let (ci, d) = self.rows(Some(at), *c, rows, entering);
+                any |= d;
+                *c = ci;
+            }
             self.out[at].children = kids;
             any
         };
@@ -717,17 +851,26 @@ impl Recon<'_> {
 
     /// Moves a kept subtree, as it is, into the new frame.
     fn keep(&mut self, parent: Option<usize>, old_i: usize) -> usize {
+        let (at, mut kids) = self.carry(parent, old_i);
+        for c in &mut kids {
+            *c = self.keep(Some(at), *c);
+        }
+        self.out[at].children = kids;
+        at
+    }
+
+    /// Moves the kept node at `old_i` into the new frame under `parent`, without its children,
+    /// and returns where it is and the kept indices of its children. Out of `keep` and `rows`,
+    /// which recurse: a node is thousands of bytes, and a debug build keeps every copy of it in
+    /// the frame.
+    #[inline(never)]
+    fn carry(&mut self, parent: Option<usize>, old_i: usize) -> (usize, Vec<usize>) {
         let mut node = self.old[old_i].take().expect("a kept node is taken once");
         let old_children = std::mem::take(&mut node.children);
         node.parent = parent;
         let at = self.out.len();
         self.out.push(node);
-        let kids = old_children
-            .into_iter()
-            .map(|c| self.keep(Some(at), c))
-            .collect();
-        self.out[at].children = kids;
-        at
+        (at, old_children)
     }
 }
 

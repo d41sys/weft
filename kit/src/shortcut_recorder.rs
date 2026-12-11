@@ -5,9 +5,10 @@ use std::rc::Rc;
 
 use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Mods, Role, icon, row, text};
 
+use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
-use crate::containers::{Keybind, KeybindVariant};
-use crate::look::{Handler, held, hover, pressable, quick, tone_tint};
+use crate::kbd::{Kbd, KbdVariant};
+use crate::look::{Handler, Inset, Press, Pressing, pressable, quick, tone_tint};
 
 /// A recorded keyboard shortcut chord (`mods` + primary `key`).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -168,14 +169,22 @@ impl<S: 'static> ShortcutRecorder<S> {
         let get = self.get;
         let on_change = self.on_change;
 
+        let value_text = if recording {
+            "Recording...".to_string()
+        } else if let Some(chord) = &self.chord {
+            chord.keycaps().join(" ")
+        } else {
+            self.placeholder.clone()
+        };
+
         let content = if recording {
             text("Press keys…")
                 .font_size(t.text.xs.size)
                 .weight(t.text.weight.medium)
                 .color(c.accent)
         } else if let Some(chord) = &self.chord {
-            Keybind::new(chord.keycaps())
-                .variant(KeybindVariant::Boxed)
+            Kbd::new(chord.keycaps())
+                .variant(KbdVariant::Boxed)
                 .build(cx)
         } else {
             text(self.placeholder)
@@ -187,22 +196,16 @@ impl<S: 'static> ShortcutRecorder<S> {
         let mut pill = row()
             .key(self.key.clone())
             .role(Role::Button)
+            .press(t, Press::Standard)
             .label(self.label)
+            .value_text(value_text)
             .grow(1.0)
             .min_w(0.0)
             .h_full()
             .pad_xy(t.spacing.s3, 0.0)
             .gap(t.spacing.s2)
             .align(Align::Center)
-            .radius(t.radii.medium)
             .fill(weft::Color::TRANSPARENT)
-            .hover_fill(if recording {
-                weft::Color::TRANSPARENT
-            } else {
-                hover(t)
-            })
-            .pressed_fill(held(t))
-            .animate(quick(t))
             .child(
                 icon(Builtin::KeyRound)
                     .size(14.0)
@@ -231,20 +234,31 @@ impl<S: 'static> ShortcutRecorder<S> {
                         cb(s, a, captured);
                     }
                     true
+                })
+                .on_focus_change_with(move |s, _, within| {
+                    if !within {
+                        get(s).set_recording(false);
+                    }
                 });
         }
 
+        let frame_bg = if recording {
+            tone_tint(t, Tone::Accent)
+        } else {
+            c.raised
+        };
         let mut frame = row()
             .key(format!("{}:box", self.key))
             .w_full()
             .min_w(168.0)
             .h(36.0)
             .align(Align::Center)
-            .radius(t.radii.medium)
-            .fill(if recording {
-                tone_tint(t, Tone::Accent)
+            .radius(Inset::of(t).outer())
+            .fill(frame_bg)
+            .hover_fill(if recording {
+                frame_bg
             } else {
-                c.raised
+                crate::look::hover_surface(t, c.raised)
             })
             .border(
                 1.0,
@@ -266,26 +280,22 @@ impl<S: 'static> ShortcutRecorder<S> {
             && let Some(get) = get
         {
             let clear_cb = on_change;
-            let clear = row()
-                .key(format!("{}:clear", self.key))
-                .role(Role::Button)
-                .label("Clear shortcut")
-                .size(24.0, 24.0)
-                .shrink(0.0)
-                .margin_xy(5.0, 0.0)
-                .radius(t.radii.small)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .center()
-                .child(icon(Builtin::Close).size(12.0).color(c.text_muted).el())
-                .on_press_with(move |s, a| {
-                    get(s).clear();
-                    if let Some(cb) = &clear_cb {
-                        cb(s, a, None);
-                    }
-                });
-            frame = frame.child(pressable(t, clear, false).focus_ring(weft::Color::TRANSPARENT));
+            let clear = IconButton::new(
+                format!("{}:clear", self.key),
+                "Clear shortcut",
+                Builtin::Close,
+            )
+            .size(ButtonSize::Compact)
+            .tone(Tone::Neutral)
+            .on_press(move |s, a| {
+                get(s).clear();
+                if let Some(cb) = &clear_cb {
+                    cb(s, a, None);
+                }
+            })
+            .build(cx)
+            .margin_xy(3.0, 0.0);
+            frame = frame.child(clear);
         }
         frame
     }

@@ -1,0 +1,235 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,100
+   navigation #nav @21,133,230,846 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,236
+     generic #nav:group:surfaces:body @21,239,230,236
+      link #nav:/surfaces/card @21,239,230,32 lb="Card" tab
+       text @47,247,194,16 t="Card"
+      link #nav:/surfaces/background @21,273,230,32 lb="Background" tab
+       text @47,281,194,16 t="Background"
+      link #nav:/surfaces/fade @21,307,230,32 lb="Fade" tab
+       text @47,315,194,16 t="Fade"
+      link #nav:/surfaces/banner @21,341,230,32 lb="Banner" tab
+       text @47,349,194,16 t="Banner"
+      link #nav:/surfaces/book @21,375,230,32 lb="Book" tab
+       text @47,383,194,16 t="Book"
+      link #nav:/surfaces/accordion @21,409,230,32 lb="Accordion" tab
+       text @47,417,194,16 t="Accordion"
+      link #nav:/surfaces/collapsible @21,443,230,32 lb="Collapsible" tab
+       text @47,451,194,16 t="Collapsible"
+    button #nav:group:content @21,477,230,32 lb="Content" tab
+     text @31,485,188,16 t="Content"
+     image @227,486,14,14 deco
+    generic #nav:group:content:wrap @21,511,230,0
+    button #nav:group:navigation @21,513,230,32 lb="Navigation" tab
+     text @31,521,188,16 t="Navigation"
+     image @227,522,14,14 deco
+    generic #nav:group:navigation:wrap @21,547,230,0
+    button #nav:group:overlays @21,549,230,32 lb="Overlays" tab
+     text @31,557,188,16 t="Overlays"
+     image @227,558,14,14 deco
+    generic #nav:group:overlays:wrap @21,583,230,0
+    button #nav:group:status @21,585,230,32 lb="Status & feedback" tab
+     text @31,593,188,16 t="Status & feedback"
+     image @227,594,14,14 deco
+    generic #nav:group:status:wrap @21,619,230,0
+    button #nav:group:identity @21,621,230,32 lb="Identity" tab
+     text @31,629,188,16 t="Identity"
+     image @227,630,14,14 deco
+    generic #nav:group:identity:wrap @21,655,230,0
+    button #nav:group:scrolling @21,657,230,32 lb="Scrolling" tab
+     text @31,665,188,16 t="Scrolling"
+     image @227,666,14,14 deco
+    generic #nav:group:scrolling:wrap @21,691,230,0
+    button #nav:group:motion @21,693,230,32 lb="Motion" tab
+     text @31,701,188,16 t="Motion"
+     image @227,702,14,14 deco
+    generic #nav:group:motion:wrap @21,727,230,0
+    button #nav:group:theming @21,729,230,32 lb="Theming" tab
+     text @31,737,188,16 t="Theming"
+     image @227,738,14,14 deco
+    generic #nav:group:theming:wrap @21,763,230,0
+    button #nav:group:behaviour @21,765,230,32 lb="Behaviour" tab
+     text @31,773,188,16 t="Behaviour"
+     image @227,774,14,14 deco
+    generic #nav:group:behaviour:wrap @21,799,230,0
+    button #nav:group:form-controls @21,801,230,32 lb="Form controls" tab
+     text @31,809,188,16 t="Form controls"
+     image @227,810,14,14 deco
+    generic #nav:group:form-controls:wrap @21,835,230,0
+    button #nav:group:data @21,837,230,32 lb="Data" tab
+     text @31,845,188,16 t="Data"
+     image @227,846,14,14 deco
+    generic #nav:group:data:wrap @21,871,230,0
+    button #nav:group:effects @21,873,230,32 lb="Effects" tab
+     text @31,881,188,16 t="Effects"
+     image @227,882,14,14 deco
+    generic #nav:group:effects:wrap @21,907,230,0
+    button #nav:group:modules @21,909,230,32 lb="Modules" tab
+     text @31,917,188,16 t="Modules"
+     image @227,918,14,14 deco
+    generic #nav:group:modules:wrap @21,943,230,0
+    button #nav:group:blocks @21,945,230,32 lb="Blocks" tab
+     text @31,953,188,16 t="Blocks"
+     image @227,954,14,14 deco
+    generic #nav:group:blocks:wrap @21,979,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Surfaces / Fade"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,104
+   generic #content-top @272,60,816,0
+   generic @272,60,816,932
+    generic #page-fade @280,68,800,916
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Fade"
+      text @280,110,800,22 t="An overlay along one edge of a box that goes from the colour of the surface behind to clear."
+      generic @280,140,800,20
+       generic @280,140,65.79,20
+        text @289,143.5,47.79,13 t="Surfaces"
+       text @353.79,142,95.2,16 t="weft_kit::Fade"
+     generic #fade-edges @280,184,800,492
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Edges"
+       text @301,229,758,18 t="Scroll the list: rows dissolve at the edge instead of being cut."
+      generic @301,259,758,296
+       generic @301,259,758,296
+        radiogroup #fade-edge @301,259,758,32 lb="Edge"
+         radio #fade-edge:0 @305,263,186.75,24 lb="Top" ck=false tab
+          text @386.97,267,22.82,16 t="Top"
+         radio #fade-edge:1 @492.75,263,186.75,24 lb="Bottom" ck tab
+          generic #fade-edge:pill:1 @492.75,263,186.75,24
+          text @562.99,267,46.27,16 t="Bottom"
+         radio #fade-edge:2 @680.5,263,186.75,24 lb="Start" ck=false tab
+          text @758.52,267,30.7,16 t="Start"
+         radio #fade-edge:3 @868.25,263,186.75,24 lb="End" ck=false tab
+          text @949.83,267,23.6,16 t="End"
+        generic #fade-box @301,303,420,222
+         generic @302,304,418,220 sc=0,0,0,405
+          list #fade-list @302,304,418,625 lb="Releases"
+           listitem #fade-list:v0.12 @303,305,416,51 lb="Release 0.12" tab
+            image @315,322.5,16,16 deco
+            generic @343,315,364,31
+             text @343,315,364,16 t="Release 0.12"
+             text @343,333,364,13 t="84 changes"
+           generic @303,356,416,1
+           listitem #fade-list:v0.11 @303,357,416,51 lb="Release 0.11" tab
+            image @315,374.5,16,16 deco
+            generic @343,367,364,31
+             text @343,367,364,16 t="Release 0.11"
+             text @343,385,364,13 t="77 changes"
+           generic @303,408,416,1
+           listitem #fade-list:v0.10 @303,409,416,51 lb="Release 0.10" tab
+            image @315,426.5,16,16 deco
+            generic @343,419,364,31
+             text @343,419,364,16 t="Release 0.10"
+             text @343,437,364,13 t="70 changes"
+           generic @303,460,416,1
+           listitem #fade-list:v0.9 @303,461,416,51 lb="Release 0.9" tab
+            image @315,478.5,16,16 deco
+            generic @343,471,364,31
+             text @343,471,364,16 t="Release 0.9"
+             text @343,489,364,13 t="63 changes"
+           generic @303,512,416,1
+           listitem #fade-list:v0.8 @303,513,416,51 lb="Release 0.8" tab
+            image @315,530.5,16,16 deco
+            generic @343,523,364,31
+             text @343,523,364,16 t="Release 0.8"
+             text @343,541,364,13 t="56 changes"
+           generic @303,564,416,1
+           listitem #fade-list:v0.7 @303,565,416,51 lb="Release 0.7" tab
+            image @315,582.5,16,16 deco
+            generic @343,575,364,31
+             text @343,575,364,16 t="Release 0.7"
+             text @343,593,364,13 t="49 changes"
+           generic @303,616,416,1
+           listitem #fade-list:v0.6 @303,617,416,51 lb="Release 0.6" tab
+            image @315,634.5,16,16 deco
+            generic @343,627,364,31
+             text @343,627,364,16 t="Release 0.6"
+             text @343,645,364,13 t="42 changes"
+           generic @303,668,416,1
+           listitem #fade-list:v0.5 @303,669,416,51 lb="Release 0.5" tab
+            image @315,686.5,16,16 deco
+            generic @343,679,364,31
+             text @343,679,364,16 t="Release 0.5"
+             text @343,697,364,13 t="35 changes"
+           generic @303,720,416,1
+           listitem #fade-list:v0.4 @303,721,416,51 lb="Release 0.4" tab
+            image @315,738.5,16,16 deco
+            generic @343,731,364,31
+             text @343,731,364,16 t="Release 0.4"
+             text @343,749,364,13 t="28 changes"
+           generic @303,772,416,1
+           listitem #fade-list:v0.3 @303,773,416,51 lb="Release 0.3" tab
+            image @315,790.5,16,16 deco
+            generic @343,783,364,31
+             text @343,783,364,16 t="Release 0.3"
+             text @343,801,364,13 t="21 changes"
+           generic @303,824,416,1
+           listitem #fade-list:v0.2 @303,825,416,51 lb="Release 0.2" tab
+            image @315,842.5,16,16 deco
+            generic @343,835,364,31
+             text @343,835,364,16 t="Release 0.2"
+             text @343,853,364,13 t="14 changes"
+           generic @303,876,416,1
+           listitem #fade-list:v0.1 @303,877,416,51 lb="Release 0.1" tab
+            image @315,894.5,16,16 deco
+            generic @343,887,364,31
+             text @343,887,364,16 t="Release 0.1"
+             text @343,905,364,13 t="7 changes"
+         generic @302,476,418,48
+        text #fade-readout @301,537,758,18 t="Fade::new(FadeEdge::Bottom)"
+      generic @301,567,758,40
+       generic @301,567,758,18
+        text @301,567,6.06,18 t="•"
+        text @315.06,567,743.94,18 t="Put a fade in a box that clips: it lies over the edge and takes no presses."
+       generic @301,589,758,18
+        text @301,589,6.06,18 t="•"
+        text @315.06,589,743.94,18 t="base is the colour behind the box: the page's unless told otherwise."
+      generic #fade-edges:code @301,619,758,36
+       button #fade-edges:code:header @301,619,758,36 lb="Code" tab
+        image #fade-edges:code:header:chevron @313,630,14,14 deco
+        text @335,629,712,16 t="Code"
+       generic #fade-edges:code:wrap @301,655,758,0
+     generic #fade-blur @280,700,800,284
+      generic @301,721,758,22
+       heading @301,721,758,22 t="Deeper, with a blur"
+      generic @301,755,758,160
+       generic @301,755,420,160
+        generic @302,756,418,108
+         heading @314,768,394,22 t="Reading on"
+         text @314,798,394,54 t="Content scrolled under a fade dissolves into the surface instead of being cut at the edge. A blur softens what still shows through it, as the frosted bar at the foot of a sheet does."
+        generic @302,834,418,80
+      generic #fade-blur:code @301,927,758,36
+       button #fade-blur:code:header @301,927,758,36 lb="Code" tab
+        image #fade-blur:code:header:chevron @313,938,14,14 deco
+        text @335,937,712,16 t="Code"
+       generic #fade-blur:code:wrap @301,963,758,0

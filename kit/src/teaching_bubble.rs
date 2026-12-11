@@ -1,14 +1,14 @@
-//! Contextual step-by-step onboarding [`TeachingBubble`] (inspired by Microsoft Fluent UI
-//! `TeachingBubble` & Ant Design `Tour`): highlights a feature with step indicator, headline,
+//! Contextual step-by-step onboarding [`TeachingBubble`]: highlights a feature with step
+//! indicator, headline,
 //! concise guidance, Back / Next / Done controls, and dismiss button.
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, el, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text};
 
-use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::choice::Tone;
-use crate::look::{Action, held, hover, pressable, quick, tone_color, tone_tint};
+use crate::look::{Action, slip_spring, tone_color, tone_tint};
 
 /// A step-by-step guided onboarding coachmark card.
 pub struct TeachingBubble<S> {
@@ -87,7 +87,8 @@ impl<S: 'static> TeachingBubble<S> {
         self
     }
 
-    /// Runs when the corner close (`×`) button is pressed.
+    /// Runs when the corner close (`×`) button is pressed or plain `Escape` is pressed inside the
+    /// bubble.
     pub fn on_dismiss(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
         self.on_dismiss = Some(Rc::new(f));
         self
@@ -104,16 +105,15 @@ impl<S: 'static> TeachingBubble<S> {
             .unwrap_or_else(|| if is_last { "Done" } else { "Next" }.to_string());
         let tone_col = tone_color(t, self.tone);
 
-        let mut header = row().w_full().align(Align::Center).gap(8.0);
+        let mut header = row().w_full().align(Align::Center).gap(10.0);
         if let Some(g) = self.icon {
             header = header.child(
-                el().size(26.0, 26.0)
+                el().size(28.0, 28.0)
                     .shrink(0.0)
                     .radius(t.radii.small)
                     .fill(tone_tint(t, self.tone))
-                    .border(1.0, tone_col.with_alpha(0.35))
                     .center()
-                    .child(icon(g).size(14.0).color(tone_col).el()),
+                    .child(icon(g).size(15.0).color(tone_col).el()),
             );
         }
         header = header.child(
@@ -123,21 +123,15 @@ impl<S: 'static> TeachingBubble<S> {
                 .color(c.text_strong)
                 .grow(1.0),
         );
-        if let Some(dismiss_cb) = self.on_dismiss {
-            let close = row()
-                .key(format!("{key_str}:close"))
-                .role(Role::Button)
-                .label("Dismiss tip")
-                .size(24.0, 24.0)
-                .shrink(0.0)
-                .radius(t.radii.small)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .center()
-                .child(icon(Builtin::Close).size(12.0).color(c.text_muted).el())
-                .on_press_with(move |s, a| dismiss_cb(s, a));
-            header = header.child(pressable(t, close, false));
+        if let Some(dismiss_cb) = &self.on_dismiss {
+            let dismiss_cb = Rc::clone(dismiss_cb);
+            header = header.child(
+                IconButton::new(format!("{key_str}:close"), "Dismiss tip", Builtin::Close)
+                    .size(ButtonSize::XSmall)
+                    .tone(Tone::Neutral)
+                    .on_press(move |s, a| dismiss_cb(s, a))
+                    .build(cx),
+            );
         }
 
         // Step progress dots
@@ -145,9 +139,11 @@ impl<S: 'static> TeachingBubble<S> {
         for i in 0..self.total_steps {
             let active = i == self.step;
             dots = dots.child(
-                el().size(if active { 16.0 } else { 6.0 }, 6.0)
-                    .radius(3.0)
-                    .fill(if active { c.accent } else { c.line_strong }),
+                el().key(format!("{key_str}:dot:{i}"))
+                    .size(if active { 16.0 } else { 6.0 }, 6.0)
+                    .radius(t.radii.pill)
+                    .fill(if active { c.accent } else { c.line_strong })
+                    .animate(slip_spring()),
             );
         }
 
@@ -181,10 +177,11 @@ impl<S: 'static> TeachingBubble<S> {
         }
         footer = footer.child(next_btn.build(cx));
 
-        col()
+        let mut root = col()
             .key(self.key)
             .role(Role::Region)
             .label(self.title)
+            .describe(self.body.clone())
             .w_full()
             .pad(t.spacing.s4)
             .gap(t.spacing.s3)
@@ -193,7 +190,19 @@ impl<S: 'static> TeachingBubble<S> {
             .radius(t.radii.medium)
             .child(header)
             .child(text(self.body).font_size(t.text.sm.size).color(c.text_body))
-            .child(footer)
+            .child(footer);
+        if let Some(dismiss_cb) = self.on_dismiss {
+            root = root.on_key_with(move |s, a, ev: &KeyEvent| {
+                if ev.key == "Escape"
+                    && !(ev.mods.ctrl || ev.mods.alt || ev.mods.cmd || ev.mods.shift)
+                {
+                    dismiss_cb(s, a);
+                    return true;
+                }
+                false
+            });
+        }
+        root
     }
 }
 

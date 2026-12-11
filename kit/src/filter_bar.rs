@@ -1,10 +1,16 @@
-//! Faceted [`FilterBar`] and [`FilterFacet`] pills (Linear / shadcn DataTable filter bar).
+//! Faceted [`FilterBar`] and [`FilterFacet`] pills for data tables and lists.
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, el, icon, row, text, wrap_row};
+use weft::{Act, Align, Builtin, Cx, El, Key, Role, icon, row, text, wrap_row};
 
-use crate::look::{Action, Handler, held, hover, pressable, quick, selected_fill, snappy};
+use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::choice::Tone;
+use crate::divider::Divider;
+use crate::look::{
+    Action, Handler, Inset, Press, Pressing, held_surface, hover_surface, pressable, quick,
+};
+use crate::tag::{Tag, TagSize};
 
 /// One interactive filter facet pill inside a [`FilterBar`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -13,7 +19,7 @@ pub struct FilterFacet {
     pub id: String,
     /// Facet category name (e.g. `"Status"`, `"Priority"`).
     pub label: String,
-    /// Optional leading Solar icon.
+    /// Optional leading vector icon.
     pub icon: Option<Builtin>,
     /// Currently active values shown on the pill (empty means inactive).
     pub selected: Vec<String>,
@@ -34,7 +40,7 @@ impl FilterFacet {
         }
     }
 
-    /// Sets an optional leading Solar icon.
+    /// Sets an optional leading vector icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
         self
@@ -78,6 +84,10 @@ impl<S: 'static> FilterBar<S> {
         let t = cx.theme();
         let c = &t.colors;
         let any_active = self.facets.iter().any(|f| !f.selected.is_empty());
+        // A facet holds its chosen values in a tag at the kit's one inset: as far from its end as
+        // from its top and bottom, the facet's corners the tag's plus the gap.
+        let nest = Inset::of(t);
+        let tag = TagSize::Medium;
 
         let mut bar = wrap_row()
             .key(self.key.clone())
@@ -95,16 +105,21 @@ impl<S: 'static> FilterBar<S> {
                 .key(format!("{}:f:{}", self.key, facet.id))
                 .role(Role::Button)
                 .label(facet.label.clone())
-                .h(30.0)
+                .h(nest.frame(tag.height()))
                 .shrink(0.0)
                 .align(Align::Center)
-                .gap(6.0)
-                .pad_xy(10.0, 0.0)
-                .radius(t.radii.medium)
-                .fill(if active { selected_fill(t) } else { c.raised })
-                .hover_fill(if active { selected_fill(t) } else { hover(t) })
-                .pressed_fill(held(t))
-                .pressed_scale(0.97)
+                .gap(7.0)
+                .pad_edges(weft::Edges {
+                    top: 0.0,
+                    right: if active { nest.pad(1.0) } else { 10.0 },
+                    bottom: 0.0,
+                    left: 10.0,
+                })
+                .radius(nest.outer())
+                .fill(c.raised)
+                .hover_fill(hover_surface(t, c.raised))
+                .pressed_fill(held_surface(t, c.raised))
+                .press(t, Press::Standard)
                 .border(1.0, if active { c.line_strong } else { c.line })
                 .animate(quick(t));
 
@@ -128,62 +143,37 @@ impl<S: 'static> FilterBar<S> {
             );
 
             if active {
-                pill = pill.child(el().w(1.0).h(12.0).fill(c.line_strong));
+                pill = pill.child(Divider::vertical().inset(8.0).build(cx));
                 let summary = if facet.selected.len() <= 2 {
                     facet.selected.join(", ")
                 } else {
                     format!("{} selected", facet.selected.len())
                 };
                 pill = pill.child(
-                    row()
-                        .pad_xy(6.0, 2.0)
-                        .radius(t.radii.small)
-                        .fill(c.raised)
-                        .child(
-                            text(summary)
-                                .font_size(11.0)
-                                .weight(t.text.weight.medium)
-                                .color(c.text_strong),
-                        ),
+                    Tag::new(summary)
+                        .tone(Tone::Accent)
+                        .size(tag)
+                        .radius(nest.radius)
+                        .build(cx),
                 );
             }
 
-            if let Some(ref on_toggle) = self.on_toggle {
+            if let Some(on_toggle) = &self.on_toggle {
                 let f = Rc::clone(on_toggle);
                 pill = pill.on_press_with(move |s, a| f(s, a, id.clone()));
             }
-            bar = bar.child(pressable(t, pill, false).focus_ring(Color::TRANSPARENT));
+            bar = bar.child(pressable(t, pill, false));
         }
 
         if any_active && let Some(on_reset) = self.on_reset {
-            let reset = pressable(
-                t,
-                row()
-                    .key(format!("{}:reset", self.key))
-                    .role(Role::Button)
-                    .label("Reset filters")
-                    .h(30.0)
-                    .shrink(0.0)
-                    .align(Align::Center)
-                    .gap(5.0)
-                    .pad_xy(9.0, 0.0)
-                    .radius(t.radii.medium)
-                    .fill(Color::TRANSPARENT)
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
-                    .pressed_scale(0.96)
-                    .animate(snappy(t))
-                    .child(
-                        text("Reset")
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_muted),
-                    )
-                    .child(icon(Builtin::Close).size(12.0).color(c.text_muted).el())
-                    .on_press_with(move |s, a| on_reset(s, a)),
-                false,
-            )
-            .focus_ring(Color::TRANSPARENT);
+            let reset = Button::new(format!("{}:reset", self.key), "Reset")
+                .variant(ButtonVariant::Ghost)
+                .size(ButtonSize::Compact)
+                .tone(Tone::Neutral)
+                .icon(Builtin::Close)
+                .on_press(move |s, a| on_reset(s, a))
+                .build(cx)
+                .label("Reset filters");
             bar = bar.child(reset);
         }
 

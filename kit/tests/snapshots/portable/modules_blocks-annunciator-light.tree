@@ -1,0 +1,542 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2344
+   navigation #nav @21,133,230,3090 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,0
+    button #nav:group:modules @21,673,230,32 lb="Modules" tab
+     text @31,681,188,16 t="Modules"
+     image @227,682,14,14 deco
+    generic #nav:group:modules:wrap @21,707,230,2480
+     generic #nav:group:modules:body @21,707,230,2480
+      link #nav:/modules/code-block @21,707,230,32 lb="CodeBlock" tab
+       text @47,715,194,16 t="CodeBlock"
+      link #nav:/modules/kbar @21,741,230,32 lb="Kbar" tab
+       text @47,749,194,16 t="Kbar"
+      link #nav:/modules/mega-menu @21,775,230,32 lb="MegaMenu" tab
+       text @47,783,194,16 t="MegaMenu"
+      link #nav:/modules/heading-nav @21,809,230,32 lb="HeadingNav" tab
+       text @47,817,194,16 t="HeadingNav"
+      link #nav:/modules/heading-link @21,843,230,32 lb="HeadingLink" tab
+       text @47,851,194,16 t="HeadingLink"
+      link #nav:/modules/chat-message @21,877,230,32 lb="ChatMessage" tab
+       text @47,885,194,16 t="ChatMessage"
+      link #nav:/modules/composer @21,911,230,32 lb="Composer" tab
+       text @47,919,194,16 t="Composer"
+      link #nav:/modules/conversation-item @21,945,230,32 lb="ConversationItem" tab
+       text @47,953,194,16 t="ConversationItem"
+      link #nav:/modules/typing-indicator @21,979,230,32 lb="TypingIndicator" tab
+       text @47,987,194,16 t="TypingIndicator"
+      link #nav:/modules/workspace @21,1013,230,32 lb="Workspace" tab
+       text @47,1021,194,16 t="Workspace"
+      link #nav:/modules/ai-mascot @21,1047,230,32 lb="AiMascot" tab
+       text @47,1055,194,16 t="AiMascot"
+      link #nav:/modules/mascot-panel @21,1081,230,32 lb="MascotPanel" tab
+       text @47,1089,194,16 t="MascotPanel"
+      link #nav:/modules/working-indicator @21,1115,230,32 lb="WorkingIndicator" tab
+       text @47,1123,194,16 t="WorkingIndicator"
+      link #nav:/modules/voice-visualizer @21,1149,230,32 lb="VoiceVisualizer" tab
+       text @47,1157,194,16 t="VoiceVisualizer"
+      link #nav:/modules/reaction-bar @21,1183,230,32 lb="ReactionBar" tab
+       text @47,1191,194,16 t="ReactionBar"
+      link #nav:/modules/share-button @21,1217,230,32 lb="ShareButton" tab
+       text @47,1225,194,16 t="ShareButton"
+      link #nav:/modules/social-links @21,1251,230,32 lb="SocialLinks" tab
+       text @47,1259,194,16 t="SocialLinks"
+      link #nav:/modules/map @21,1285,230,32 lb="Map" tab
+       text @47,1293,194,16 t="Map"
+      link #nav:/modules/canvas @21,1319,230,32 lb="Canvas" tab
+       text @47,1327,194,16 t="Canvas"
+      link #nav:/modules/scene @21,1353,230,32 lb="Scene" tab
+       text @47,1361,194,16 t="Scene"
+      link #nav:/modules/calendar @21,1387,230,32 lb="Calendar" tab
+       text @47,1395,194,16 t="Calendar"
+      link #nav:/modules/rich-text-editor @21,1421,230,32 lb="RichTextEditor" tab
+       text @47,1429,194,16 t="RichTextEditor"
+      link #nav:/modules/media-library @21,1455,230,32 lb="MediaLibrary" tab
+       text @47,1463,194,16 t="MediaLibrary"
+      link #nav:/modules/media-upload @21,1489,230,32 lb="MediaUpload" tab
+       text @47,1497,194,16 t="MediaUpload"
+      link #nav:/modules/mdx @21,1523,230,32 lb="MDX" tab
+       text @47,1531,194,16 t="MDX"
+      link #nav:/modules/meta @21,1557,230,32 lb="Meta" tab
+       text @47,1565,194,16 t="Meta"
+      link #nav:/modules/schema @21,1591,230,32 lb="Schema" tab
+       text @47,1599,194,16 t="Schema"
+      link #nav:/modules/code-editor @21,1625,230,32 lb="CodeEditor" tab
+       text @47,1633,194,16 t="CodeEditor"
+      link #nav:/modules/terminal @21,1659,230,32 lb="Terminal" tab
+       text @47,1667,194,16 t="Terminal"
+      link #nav:/modules/inspector @21,1693,230,32 lb="Inspector" tab
+       text @47,1701,194,16 t="Inspector"
+      link #nav:/modules/node-graph @21,1727,230,32 lb="NodeGraph" tab
+       text @47,1735,194,16 t="NodeGraph"
+      link #nav:/modules/schematic @21,1761,230,32 lb="Schematic" tab
+       text @47,1769,194,16 t="Schematic"
+      link #nav:/modules/kanban-board @21,1795,230,32 lb="KanbanBoard" tab
+       text @47,1803,194,16 t="KanbanBoard"
+      link #nav:/modules/annunciator @21,1829,230,32 lb="Annunciator" tab
+       text @47,1837,194,16 t="Annunciator"
+      link #nav:/modules/api-key-manager @21,1863,230,32 lb="ApiKeyManager" tab
+       text @47,1871,194,16 t="ApiKeyManager"
+      link #nav:/modules/model-selector @21,1897,230,32 lb="ModelSelector" tab
+       text @47,1905,194,16 t="ModelSelector"
+      link #nav:/modules/workspace-switcher @21,1931,230,32 lb="WorkspaceSwitcher" tab
+       text @47,1939,194,16 t="WorkspaceSwitcher"
+      link #nav:/modules/changelog-feed @21,1965,230,32 lb="ChangelogFeed" tab
+       text @47,1973,194,16 t="ChangelogFeed"
+      link #nav:/modules/wizard @21,1999,230,32 lb="Wizard" tab
+       text @47,2007,194,16 t="Wizard"
+      link #nav:/modules/questionnaire @21,2033,230,32 lb="Questionnaire" tab
+       text @47,2041,194,16 t="Questionnaire"
+      link #nav:/modules/query-builder @21,2067,230,32 lb="QueryBuilder" tab
+       text @47,2075,194,16 t="QueryBuilder"
+      link #nav:/modules/cron-builder @21,2101,230,32 lb="CronBuilder" tab
+       text @47,2109,194,16 t="CronBuilder"
+      link #nav:/modules/equalizer @21,2135,230,32 lb="Equalizer" tab
+       text @47,2143,194,16 t="Equalizer"
+      link #nav:/modules/payment-method-card @21,2169,230,32 lb="PaymentMethodCard" tab
+       text @47,2177,194,16 t="PaymentMethodCard"
+      link #nav:/modules/team-roster @21,2203,230,32 lb="TeamRoster" tab
+       text @47,2211,194,16 t="TeamRoster"
+      link #nav:/modules/feature-matrix @21,2237,230,32 lb="FeatureMatrix" tab
+       text @47,2245,194,16 t="FeatureMatrix"
+      link #nav:/modules/pricing-table @21,2271,230,32 lb="PricingTable" tab
+       text @47,2279,194,16 t="PricingTable"
+      link #nav:/modules/notification-center @21,2305,230,32 lb="NotificationCenter" tab
+       text @47,2313,194,16 t="NotificationCenter"
+      link #nav:/modules/comment-thread @21,2339,230,32 lb="CommentThread" tab
+       text @47,2347,194,16 t="CommentThread"
+      link #nav:/modules/hotkey-sheet @21,2373,230,32 lb="HotkeySheet" tab
+       text @47,2381,194,16 t="HotkeySheet"
+      link #nav:/modules/zoom-pan @21,2407,230,32 lb="ZoomPan" tab
+       text @47,2415,194,16 t="ZoomPan"
+      link #nav:/modules/waveform @21,2441,230,32 lb="Waveform" tab
+       text @47,2449,194,16 t="Waveform"
+      link #nav:/modules/peer-cursor @21,2475,230,32 lb="PeerCursor" tab
+       text @47,2483,194,16 t="PeerCursor"
+      link #nav:/modules/plan-annotator @21,2509,230,32 lb="PlanAnnotator" tab
+       text @47,2517,194,16 t="PlanAnnotator"
+      link #nav:/modules/prototype-pin-stage @21,2543,230,32 lb="PrototypePinStage" tab
+       text @47,2551,194,16 t="PrototypePinStage"
+      link #nav:/modules/gen-ui-renderer @21,2577,230,32 lb="GenUiRenderer" tab
+       text @47,2585,194,16 t="GenUiRenderer"
+      link #nav:/modules/coworker-queue @21,2611,230,32 lb="CoworkerQueue" tab
+       text @47,2619,194,16 t="CoworkerQueue"
+      link #nav:/modules/reasoning-card @21,2645,230,32 lb="ReasoningCard" tab
+       text @47,2653,194,16 t="ReasoningCard"
+      link #nav:/modules/tool-call-card @21,2679,230,32 lb="ToolCallCard" tab
+       text @47,2687,194,16 t="ToolCallCard"
+      link #nav:/modules/agent-chat @21,2713,230,32 lb="AgentChat" tab
+       text @47,2721,194,16 t="AgentChat"
+      link #nav:/modules/source-citation @21,2747,230,32 lb="SourceCitation" tab
+       text @47,2755,194,16 t="SourceCitation"
+      link #nav:/modules/inline-citation-card @21,2781,230,32 lb="InlineCitationCard" tab
+       text @47,2789,194,16 t="InlineCitationCard"
+      link #nav:/modules/agent-handoff-card @21,2815,230,32 lb="AgentHandoffCard" tab
+       text @47,2823,194,16 t="AgentHandoffCard"
+      link #nav:/modules/agent-fleet @21,2849,230,32 lb="AgentFleet" tab
+       text @47,2857,194,16 t="AgentFleet"
+      link #nav:/modules/autonomy-dial @21,2883,230,32 lb="AutonomyDial" tab
+       text @47,2891,194,16 t="AutonomyDial"
+      link #nav:/modules/checkpoint-bar @21,2917,230,32 lb="CheckpointBar" tab
+       text @47,2925,194,16 t="CheckpointBar"
+      link #nav:/modules/test-results-panel @21,2951,230,32 lb="TestResultsPanel" tab
+       text @47,2959,194,16 t="TestResultsPanel"
+      link #nav:/modules/prompt-grid @21,2985,230,32 lb="PromptGrid" tab
+       text @47,2993,194,16 t="PromptGrid"
+      link #nav:/modules/mcp-catalog-card @21,3019,230,32 lb="McpCatalogCard" tab
+       text @47,3027,194,16 t="McpCatalogCard"
+      link #nav:/modules/transaction-ledger @21,3053,230,32 lb="TransactionLedger" tab
+       text @47,3061,194,16 t="TransactionLedger"
+      link #nav:/modules/status-bar @21,3087,230,32 lb="StatusBar" tab
+       text @47,3095,194,16 t="StatusBar"
+      link #nav:/modules/window-titlebar @21,3121,230,32 lb="WindowTitlebar" tab
+       text @47,3129,194,16 t="WindowTitlebar"
+      link #nav:/modules/settings-blocks @21,3155,230,32 lb="SettingsBlocks" tab
+       text @47,3163,194,16 t="SettingsBlocks"
+    button #nav:group:blocks @21,3189,230,32 lb="Blocks" tab
+     text @31,3197,188,16 t="Blocks"
+     image @227,3198,14,14 deco
+    generic #nav:group:blocks:wrap @21,3223,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Modules / Annunciator"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,432
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1260
+    generic #page-annunciator @280,68,800,1244
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Annunciator"
+      text @280,110,800,22 t="Alarms to acknowledge: an annunciator panel, an alarm list and their marks."
+      generic @280,140,800,20
+       generic @280,140,63.26,20
+        text @289,143,45.26,14 t="Modules"
+       text @351.26,142,109.48,16 t="weft_kit::Annunciator"
+       text @468.74,142,95.2,16 t="weft_kit::AlarmList"
+       text @571.94,142,103.38,16 t="weft_kit::AlarmMark"
+     generic #annunciator-panel @280,184,800,334
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Annunciator"
+       text @301,229,758,18 t="A tile per point in fixed order; a waiting tile is pressed to acknowledge it."
+      generic @301,259,758,190
+       generic @301,259,758,190
+        region #annunciator-main @301,259,758,150 lb="Plant alarms"
+         generic @314,272,732,24
+          generic @314,276,97.54,16
+           image @314,277,14,14 deco
+           text @334,276,77.54,16 t="Plant alarms"
+          generic @860.96,272,185.04,24
+           generic @860.96,272,84.79,24
+            image @870.96,278,12,12 deco
+            text @887.96,277,47.79,14 t="2 waiting"
+           text @953.75,277,92.25,14 t="2 active · 4 points"
+         generic @314,306,732,90
+          generic @314,306,732,90
+           button #annunciator-main:tile-pt-101 @314,306,177.5,90 lb="Acknowledge PT-101 Reactor pressure high: Emergency (UNACK)" tab
+            generic @325.5,317.5,154.5,20
+             generic @325.5,319.5,57.38,16
+              image @325.5,319.5,16,16 lb="Emergency priority, Active unacknowledged"
+               image @325.5,319.5,16,16 deco trim_end=1 trim_start=0
+               image @325.5,319.5,16,16 deco trim_end=1 trim_start=0
+              text @347.5,320.5,35.38,14 t="PT-101"
+             generic @426.15,317.5,53.85,20
+              text @433.15,320.5,39.85,14 t="UNACK"
+            text @325.5,345,154.5,16 t="Reactor pressure high"
+            generic @325.5,368.5,154.5,16
+             text @325.5,368.5,50.48,16 t="18.4 bar"
+             generic @444.99,369.5,35.01,14
+              image @444.99,370.75,11.5,11.5 deco
+              text @459.49,369.5,20.51,14 t="Ack"
+           group #annunciator-main:tile-tt-204 @499.5,306,176.5,90 lb="TT-204 Coolant temperature: High (ACK)"
+            generic @510.5,317,154.5,20
+             generic @510.5,319,62.15,16
+              image @510.5,319,16,16 lb="High priority, Active acknowledged"
+               image @510.5,319,16,16 deco trim_end=1 trim_start=0
+              text @532.5,320,40.15,14 t="TT-204"
+             generic @627.59,317,37.41,20
+              text @634.59,320,23.41,14 t="ACK"
+            text @510.5,345,154.5,16 t="Coolant temperature"
+            generic @510.5,369,154.5,16
+             text @510.5,369,35.25,16 t="86 °C"
+             generic @625.2,370,39.8,14
+              text @625.2,370,39.8,14 t="Cooling"
+           button #annunciator-main:tile-lt-310 @684,306,177.5,90 lb="Acknowledge LT-310 Tank level low: Medium (RTN)" tab
+            generic @695.5,317.5,154.5,20
+             generic @695.5,319.5,57.76,16
+              image @695.5,319.5,16,16 lb="Medium priority, Returned to normal, unacknowledged"
+               image @695.5,319.5,16,16 deco trim_end=1 trim_start=0
+               image @695.5,319.5,16,16 deco trim_end=1 trim_start=0
+              text @717.5,320.5,35.76,14 t="LT-310"
+             generic @813.21,317.5,36.79,20
+              text @820.21,320.5,22.79,14 t="RTN"
+            text @695.5,345,154.5,16 t="Tank level low"
+            generic @695.5,368.5,154.5,16
+             text @695.5,368.5,29.93,16 t="12 %"
+             generic @814.99,369.5,35.01,14
+              image @814.99,370.75,11.5,11.5 deco
+              text @829.49,369.5,20.51,14 t="Ack"
+           group #annunciator-main:tile-ft-420 @869.5,306,176.5,90 lb="FT-420 Feed flow: Low (OK)"
+            generic @880.5,317,154.5,20
+             generic @880.5,319,61.63,16
+              image @880.5,319,16,16 lb="Low priority, Normal"
+               image @880.5,319,16,16 deco trim_end=1 trim_start=0
+              text @902.5,320,39.63,14 t="FT-420"
+             generic @1004.81,317,30.19,20
+              text @1011.81,320,16.19,14 t="OK"
+            text @880.5,345,154.5,16 t="Feed flow"
+            generic @880.5,369,154.5,16
+             text @880.5,369,50.6,16 t="4.1 m³/h"
+             generic @1009.38,370,25.62,14
+              text @1009.38,370,25.62,14 t="Feed"
+        generic @301,417,758,32
+         text #annunciator-waiting @301,424,55.73,18 t="2 waiting"
+         button #annunciator-reset @368.73,417,129.94,32 lb="Raise them again" tab
+          text @380.73,425,105.94,16 t="Raise them again"
+      generic #annunciator-panel:code @301,461,758,36
+       button #annunciator-panel:code:header @301,461,758,36 lb="Code" tab
+        image #annunciator-panel:code:header:chevron @313,472,14,14 deco
+        text @335,471,712,16 t="Code"
+       generic #annunciator-panel:code:wrap @301,497,758,0
+     generic #annunciator-list @280,542,800,468
+      generic @301,563,758,42
+       heading @301,563,758,22 t="AlarmList"
+       text @301,587,758,18 t="The same alarms as a table: most urgent first, with filters and Acknowledge all."
+      generic @301,617,758,294
+       region #annunciator-alarms @301,617,758,294 lb="Alarm list"
+        generic @302,618,756,54
+         generic @316,629,149.17,32
+          text @316,629,149.17,16 t="Alarm list"
+          text #annunciator-alarms:summary @316,647,149.17,14 t="2 unacknowledged · 2 active"
+         button #annunciator-alarms:ack-all @897.84,629,146.16,32 lb="Acknowledge all" tab
+          image @909.84,638,14,14 deco
+          text @929.84,637,102.16,16 t="Acknowledge all"
+        generic @302,672,756,1
+        generic @302,673,756,44
+         group #annunciator-alarms:filters @316,681,575.14,28 lb="Alarm filter"
+          button #annunciator-alarms:filter-all @320,685,63.9,20 lb="All (4)" ck tab
+           generic #annunciator-alarms:filters:pill:0 @320,685,63.9,20
+           text @333,687,37.9,16 t="All (4)"
+          button #annunciator-alarms:filter-waiting @384.9,685,93.64,20 lb="Waiting (2)" ck=false tab
+           text @397.9,687,67.64,16 t="Waiting (2)"
+          button #annunciator-alarms:filter-emergency @479.54,685,127.49,20 lb="Emergency (1)" ck=false tab
+           generic @492.54,691.5,7,7
+           text @505.54,687,88.49,16 t="Emergency (1)"
+          button #annunciator-alarms:filter-high @608.03,685,86.28,20 lb="High (1)" ck=false tab
+           generic @621.03,691.5,7,7
+           text @634.03,687,47.28,16 t="High (1)"
+          button #annunciator-alarms:filter-medium @695.31,685,107.62,20 lb="Medium (1)" ck=false tab
+           generic @708.31,691.5,7,7
+           text @721.31,687,68.62,16 t="Medium (1)"
+          button #annunciator-alarms:filter-low @803.93,685,83.21,20 lb="Low (1)" ck=false tab
+           generic @816.93,691.5,7,7
+           text @829.93,687,44.21,16 t="Low (1)"
+        generic @302,717,756,1
+        generic @302,718,756,28
+         generic @316,725,94,14
+          text @316,725,39.02,14 t="Priority"
+         generic @418,725,72,14
+          text @418,725,19.65,14 t="Tag"
+         generic @498,725,174,14
+          text @498,725,51.47,14 t="Condition"
+         generic @680,725,78,14
+          text @680,725,25.06,14 t="Area"
+         generic @766,725,74,14
+          text @810.19,725,29.81,14 t="Value"
+         generic @848,725,64,14
+          text @885.45,725,26.55,14 t="Time"
+         generic @920,725,60,14
+          text @936.16,725,27.69,14 t="State"
+         generic @988,725,56,14
+          text @1009.57,725,34.43,14 t="Action"
+        generic @302,746,756,1
+        generic @302,747,756,163
+         row #annunciator-alarms:row-pt-101 @302,747,756,40 lb="PT-101 Reactor pressure high Emergency UNACK"
+          generic @316,759.5,94,15
+           image @316,759.5,15,15 lb="Emergency priority, Active unacknowledged"
+            image @316,759.5,15,15 deco trim_end=1 trim_start=0
+            image @316,759.5,15,15 deco trim_end=1 trim_start=0
+           text @337,760,59.98,14 t="Emergency"
+          generic @418,760,72,14
+           text @418,760,35.38,14 t="PT-101"
+          generic @498,759,174,16
+           text @498,759,136.67,16 t="Reactor pressure high"
+          generic @680,760,78,14
+           text @680,760,40.13,14 t="Reactor"
+          generic @766,760,74,14
+           text @797.86,760,42.14,14 t="18.4 bar"
+          generic @848,760,64,14
+           text @867.59,760,44.41,14 t="09:41:07"
+          generic @920,757,60,20
+           generic @923.07,757,53.85,20
+            text @930.07,760,39.85,14 t="UNACK"
+          generic @988,754,56,26
+           button #annunciator-alarms:ack-pt-101 @1001.49,754,42.51,26 lb="Acknowledge PT-101" tab
+            text @1012.49,760,20.51,14 t="Ack"
+         generic @302,787,756,1
+         row #annunciator-alarms:row-lt-310 @302,788,756,40 lb="LT-310 Tank level low Medium RTN"
+          generic @316,800.5,94,15
+           image @316,800.5,15,15 lb="Medium priority, Returned to normal, unacknowledged"
+            image @316,800.5,15,15 deco trim_end=1 trim_start=0
+            image @316,800.5,15,15 deco trim_end=1 trim_start=0
+           text @337,801,43.03,14 t="Medium"
+          generic @418,801,72,14
+           text @418,801,35.76,14 t="LT-310"
+          generic @498,800,174,16
+           text @498,800,87.43,16 t="Tank level low"
+          generic @680,801,78,14
+           text @680,801,40.62,14 t="Storage"
+          generic @766,801,74,14
+           text @814.8,801,25.2,14 t="12 %"
+          generic @848,801,64,14
+           text @866.98,801,45.02,14 t="09:12:30"
+          generic @920,798,60,20
+           generic @931.61,798,36.79,20
+            text @938.61,801,22.79,14 t="RTN"
+          generic @988,795,56,26
+           button #annunciator-alarms:ack-lt-310 @1001.49,795,42.51,26 lb="Acknowledge LT-310" tab
+            text @1012.49,801,20.51,14 t="Ack"
+         generic @302,828,756,1
+         row #annunciator-alarms:row-tt-204 @302,829,756,40 lb="TT-204 Coolant temperature High ACK"
+          generic @316,841.5,94,15
+           image @316,841.5,15,15 lb="High priority, Active acknowledged"
+            image @316,841.5,15,15 deco trim_end=1 trim_start=0
+           text @337,842,24.7,14 t="High"
+          generic @418,842,72,14
+           text @418,842,40.15,14 t="TT-204"
+          generic @498,841,174,16
+           text @498,841,126.15,16 t="Coolant temperature"
+          generic @680,842,78,14
+           text @680,842,39.8,14 t="Cooling"
+          generic @766,842,74,14
+           text @810.27,842,29.73,14 t="86 °C"
+          generic @848,842,64,14
+           text @865.07,842,46.93,14 t="09:38:52"
+          generic @920,839,60,20
+           generic @931.3,839,37.41,20
+            text @938.3,842,23.41,14 t="ACK"
+          generic @988,842.5,56,13
+           image @1025,842.5,13,13 deco
+         generic @302,869,756,1
+         row #annunciator-alarms:row-ft-420 @302,870,756,40 lb="FT-420 Feed flow Low OK"
+          generic @316,882.5,94,15
+           image @316,882.5,15,15 lb="Low priority, Normal"
+            image @316,882.5,15,15 deco trim_end=1 trim_start=0
+           text @337,883,21.98,14 t="Low"
+          generic @418,883,72,14
+           text @418,883,39.63,14 t="FT-420"
+          generic @498,882,174,16
+           text @498,882,60.09,16 t="Feed flow"
+          generic @680,883,78,14
+           text @680,883,25.62,14 t="Feed"
+          generic @766,883,74,14
+           text @797.83,883,42.17,14 t="4.1 m³/h"
+          generic @848,883,64,14
+           text @865.13,883,46.87,14 t="08:55:03"
+          generic @920,880,60,20
+           generic @934.91,880,30.19,20
+            text @941.91,883,16.19,14 t="OK"
+          generic @988,883.5,56,13
+           image @1025,883.5,13,13 deco
+      generic @301,923,758,18
+       generic @301,923,758,18
+        text @301,923,7.31,18 t="•"
+        text @316.31,923,742.69,18 t="Filters: All, Waiting and one per priority."
+      generic #annunciator-list:code @301,953,758,36
+       button #annunciator-list:code:header @301,953,758,36 lb="Code" tab
+        image #annunciator-list:code:header:chevron @313,964,14,14 deco
+        text @335,963,712,16 t="Code"
+       generic #annunciator-list:code:wrap @301,989,758,0
+     generic #annunciator-marks @280,1034,800,278
+      generic @301,1055,758,42
+       heading @301,1055,758,22 t="AlarmMark"
+       text @301,1079,758,18 t="Shape says the priority and fill says the state, so a mark reads without colour."
+      generic @301,1109,758,104
+       generic @301,1109,758,104
+        generic @301,1109,758,20
+         image @301,1109,20,20 lb="Emergency priority, Active unacknowledged"
+          image @301,1109,20,20 deco trim_end=1 trim_start=0
+          image @301,1109,20,20 deco trim_end=1 trim_start=0
+         image @333,1109,20,20 lb="Emergency priority, Active acknowledged"
+          image @333,1109,20,20 deco trim_end=1 trim_start=0
+         image @365,1109,20,20 lb="Emergency priority, Returned to normal, unacknowledged"
+          image @365,1109,20,20 deco trim_end=1 trim_start=0
+          image @365,1109,20,20 deco trim_end=1 trim_start=0
+         image @397,1109,20,20 lb="Emergency priority, Normal"
+          image @397,1109,20,20 deco trim_end=1 trim_start=0
+        generic @301,1137,758,20
+         image @301,1137,20,20 lb="High priority, Active unacknowledged"
+          image @301,1137,20,20 deco trim_end=1 trim_start=0
+          image @301,1137,20,20 deco trim_end=1 trim_start=0
+         image @333,1137,20,20 lb="High priority, Active acknowledged"
+          image @333,1137,20,20 deco trim_end=1 trim_start=0
+         image @365,1137,20,20 lb="High priority, Returned to normal, unacknowledged"
+          image @365,1137,20,20 deco trim_end=1 trim_start=0
+          image @365,1137,20,20 deco trim_end=1 trim_start=0
+         image @397,1137,20,20 lb="High priority, Normal"
+          image @397,1137,20,20 deco trim_end=1 trim_start=0
+        generic @301,1165,758,20
+         image @301,1165,20,20 lb="Medium priority, Active unacknowledged"
+          image @301,1165,20,20 deco trim_end=1 trim_start=0
+          image @301,1165,20,20 deco trim_end=1 trim_start=0
+         image @333,1165,20,20 lb="Medium priority, Active acknowledged"
+          image @333,1165,20,20 deco trim_end=1 trim_start=0
+         image @365,1165,20,20 lb="Medium priority, Returned to normal, unacknowledged"
+          image @365,1165,20,20 deco trim_end=1 trim_start=0
+          image @365,1165,20,20 deco trim_end=1 trim_start=0
+         image @397,1165,20,20 lb="Medium priority, Normal"
+          image @397,1165,20,20 deco trim_end=1 trim_start=0
+        generic @301,1193,758,20
+         image @301,1193,20,20 lb="Low priority, Active unacknowledged"
+          image @301,1193,20,20 deco trim_end=1 trim_start=0
+          image @301,1193,20,20 deco trim_end=1 trim_start=0
+         image @333,1193,20,20 lb="Low priority, Active acknowledged"
+          image @333,1193,20,20 deco trim_end=1 trim_start=0
+         image @365,1193,20,20 lb="Low priority, Returned to normal, unacknowledged"
+          image @365,1193,20,20 deco trim_end=1 trim_start=0
+          image @365,1193,20,20 deco trim_end=1 trim_start=0
+         image @397,1193,20,20 lb="Low priority, Normal"
+          image @397,1193,20,20 deco trim_end=1 trim_start=0
+      generic @301,1225,758,18
+       generic @301,1225,758,18
+        text @301,1225,7.31,18 t="•"
+        text @316.31,1225,742.69,18 t="Rows: emergency, high, medium, low. Columns: unacknowledged, acknowledged, cleared unseen, normal."
+      generic #annunciator-marks:code @301,1255,758,36
+       button #annunciator-marks:code:header @301,1255,758,36 lb="Code" tab
+        image #annunciator-marks:code:header:chevron @313,1266,14,14 deco
+        text @335,1265,712,16 t="Code"
+       generic #annunciator-marks:code:wrap @301,1291,758,0

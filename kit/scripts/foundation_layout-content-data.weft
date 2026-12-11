@@ -1,0 +1,85 @@
+# Content, the pages that hold many items: Table, Tree and FileTree, TreeTable and CheckTree.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/foundation_layout-content-data.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:content
+settle
+
+# Table: a press chooses a row, a title sorts; the orders table searches.
+press nav:/content/table
+settle
+expect page-table w > 600
+expect table-crates-note text = "Nothing chosen yet"
+press table-crates-grid:r1
+settle
+expect table-crates-note text = "1 chosen"
+press table-crates-grid:h:lines
+settle
+expect-a11y table-crates-grid:h:lines sort = ascending
+snapshot foundation_layout-table-light
+expect table-orders-grid:r0 w > 300
+focus table-orders-grid:search:input
+type Northwind
+settle
+expect-missing table-orders-grid:r0
+expect table-orders-grid:r1 w > 300
+press table-orders-grid:search:clear
+settle
+expect table-orders-grid:r0 w > 300
+
+# Tree: a press opens a branch; the branch that loads gets its items.
+press nav:/content/tree
+settle
+expect page-tree w > 600
+expect-missing tree-outline-tree:later/a
+press tree-outline-tree:later
+settle
+expect tree-outline-tree:later/a w > 100
+expect tree-note text = "Loaded later"
+press tree-files-tree:assets
+settle
+expect tree-files-tree:assets/logo.png w > 100
+snapshot foundation_layout-tree-light
+
+# TreeTable: a press opens and closes a row.
+press nav:/content/tree-table
+settle
+expect page-tree-table w > 600
+expect tree-table-grid:r:table w > 100
+expect-missing tree-table-grid:r:paint
+press tree-table-grid:r:core
+settle
+expect tree-table-grid:r:paint w > 100
+snapshot foundation_layout-tree-table-light
+press tree-table-grid:r:core
+settle
+expect-missing tree-table-grid:r:paint
+
+# CheckTree: checking a branch checks its leaves; its chevron opens a closed branch.
+press nav:/content/check-tree
+settle
+expect page-check-tree w > 600
+expect check-tree-note text = "Checked: core, kit"
+press check-tree-tree:cb:crates
+settle
+expect check-tree-note text = "Checked: core, kit, md"
+expect-missing check-tree-tree:cb:web
+press check-tree-tree:toggle:targets
+settle
+expect check-tree-tree:cb:web w > 10
+press check-tree-tree:cb:web
+settle
+expect check-tree-note text = "Checked: core, kit, md, web"
+snapshot foundation_layout-check-tree-light
+# The hovered row is one rounded fill, and a press on the row folds the branch.
+hover check-tree-tree:label:targets
+settle
+expect check-tree-tree:row:targets hovered = true
+snapshot foundation_layout-check-tree-hover-light
+press check-tree-tree:row:targets
+settle
+expect-missing check-tree-tree:cb:web

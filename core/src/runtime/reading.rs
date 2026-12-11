@@ -1,9 +1,10 @@
 //! What the runtime can be asked of text fields beyond their text: where the caret and the
-//! selection are (`on_select`, `Cx::selection`, `Runtime::selection_of`).
+//! selection are (`on_select`, `Cx::selection`, `Runtime::selection_of`) and what an input
+//! method composes in them (`Cx::composing`).
 
 use super::RuntimeCore;
 use crate::el::Key;
-use crate::field::{FieldSelection, History};
+use crate::field::{FieldComposition, FieldSelection, History};
 use crate::keep::Node;
 
 /// Where the caret and the selection of a field are. A masked field keeps them to itself: they
@@ -16,6 +17,19 @@ fn selection_in(n: &Node) -> Option<FieldSelection> {
     Some(FieldSelection {
         anchor: st.buf.anchor(),
         head: st.buf.head(),
+    })
+}
+
+/// What an input method is composing in a field; nothing for a masked one, which turns
+/// compositions away.
+fn composition_in(n: &Node) -> Option<FieldComposition> {
+    let st = n.field.as_deref()?;
+    if st.buf.is_secure() {
+        return None;
+    }
+    Some(FieldComposition {
+        over: st.buf.preedit_over()?,
+        text: st.buf.preedit_text()?.to_string(),
     })
 }
 
@@ -34,6 +48,16 @@ impl RuntimeCore {
             .iter()
             .filter(|n| !n.leaving)
             .filter_map(|n| Some((n.props.key.clone()?, selection_in(n)?)))
+            .collect()
+    }
+
+    /// What input methods are composing in the keyed fields, for a view to ask about
+    /// (`Cx::composing`).
+    pub(super) fn composition_snapshot(&self) -> Vec<(Key, FieldComposition)> {
+        self.nodes
+            .iter()
+            .filter(|n| !n.leaving)
+            .filter_map(|n| Some((n.props.key.clone()?, composition_in(n)?)))
             .collect()
     }
 
@@ -86,6 +110,20 @@ impl RuntimeCore {
                     .find(|(k, _)| k.as_str() == a.key)
                     .map(|(_, s)| *s);
                 have != a.answer
+            });
+            if moved {
+                self.view_asked();
+                changed = true;
+            }
+        }
+        if !self.composition_asks.is_empty() {
+            let now = self.composition_snapshot();
+            let moved = self.composition_asks.iter().any(|a| {
+                let have = now
+                    .iter()
+                    .find(|(k, _)| k.as_str() == a.key)
+                    .map(|(_, c)| c);
+                have != a.answer.as_ref()
             });
             if moved {
                 self.view_asked();

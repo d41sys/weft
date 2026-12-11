@@ -1,11 +1,19 @@
-//! Spring-animated floating app [`Dock`] (`motion-bento` / macOS style) with Solar icon tiles,
+//! Spring-animated floating app [`Dock`] with vector icon tiles,
 //! active running dots, notification badges, and separator dividers.
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, el, icon, row};
 
-use crate::look::{Action, held, hover, pressable, quick, selected_fill, slip_spring};
+use crate::choice::Tone;
+use crate::divider::Divider;
+use crate::look::{
+    Action, Inset, Press, Pressing, held_surface, hover_surface, pressable, quick, slip_spring,
+};
+use crate::tag::Tag;
+
+/// The share of a tile its picture fills.
+const GLYPH: f32 = 0.45;
 
 /// One icon tile or separator inside a [`Dock`].
 pub struct DockItem<S> {
@@ -90,30 +98,33 @@ impl<S: 'static> Dock<S> {
         let t = cx.theme();
         let c = &t.colors;
 
+        // The tiles sit the kit's one inset in from the dock on every side, rounded like app
+        // icons; the dock's corners are theirs plus the inset.
+        let nest = Inset::around(t.radii.large);
+        let dock_r = nest.outer();
         let mut bar = row()
             .key(self.key.clone())
             .role(Role::Navigation)
             .label("Application dock")
             .shrink(0.0)
             .align(Align::Center)
-            .gap(6.0)
-            .pad_xy(8.0, 7.0)
+            .gap(nest.pad(1.0))
+            .pad(nest.pad(1.0))
             .fill(c.raised)
             .border(1.0, c.line)
-            .radius(t.radii.large + 4.0);
+            .radius(dock_r);
 
         for item in self.items {
             let Some(glyph) = item.glyph else {
-                bar = bar.child(
-                    el().w(1.0)
-                        .h(self.tile_size * 0.65)
-                        .shrink(0.0)
-                        .margin_xy(2.0, 0.0)
-                        .fill(c.line),
-                );
+                bar = bar.child(Divider::vertical().inset(self.tile_size * 0.175).build(cx));
                 continue;
             };
 
+            let tile_bg = if item.active {
+                hover_surface(t, c.sunken)
+            } else {
+                c.sunken
+            };
             let mut tile = el()
                 .key(format!("{}:{}", self.key, item.id))
                 .role(Role::Button)
@@ -121,21 +132,17 @@ impl<S: 'static> Dock<S> {
                 .size(self.tile_size, self.tile_size)
                 .shrink(0.0)
                 .center()
-                .radius(t.radii.medium + 2.0)
-                .fill(if item.active {
-                    selected_fill(t)
-                } else {
-                    c.sunken
-                })
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
+                .radius(nest.radius)
+                .fill(tile_bg)
+                .hover_fill(hover_surface(t, tile_bg))
+                .pressed_fill(held_surface(t, tile_bg))
                 .border(1.0, if item.active { c.line_strong } else { c.line })
                 .hover_border(c.line_strong)
-                .pressed_scale(0.90)
+                .press(t, Press::Compact)
                 .animate(slip_spring())
                 .child(
                     icon(glyph)
-                        .size(self.tile_size * 0.45)
+                        .size(self.tile_size * GLYPH)
                         .color(if item.active {
                             c.text_strong
                         } else {
@@ -145,43 +152,48 @@ impl<S: 'static> Dock<S> {
                 );
 
             if let Some(badge) = item.badge {
+                // Over the tile's corner, out by the dock's padding: up to the dock's line and
+                // the next tile's edge, never over them.
                 tile = tile.child(
-                    row()
+                    Tag::new(badge)
+                        .tone(Tone::Danger)
+                        .build(cx)
                         .absolute()
-                        .top(-4.0)
-                        .right(-4.0)
-                        .h(16.0)
-                        .min_w(16.0)
-                        .pad_xy(4.0, 0.0)
-                        .center()
-                        .radius(8.0)
-                        .fill(c.danger)
-                        .border(1.5, c.raised)
-                        .child(
-                            text(badge)
-                                .font_size(9.5)
-                                .weight(t.text.weight.bold)
-                                .color(Color::WHITE),
-                        ),
+                        .top(-nest.pad(1.0))
+                        .end(-nest.pad(1.0)),
                 );
             }
+
+            // The dot of an open app sits inside its tile, centred in the room under the
+            // picture, so the tile stays as far in from the dock's bottom as from its other
+            // sides.
+            let dot = 4.0;
+            let under = (self.tile_size * (1.0 - GLYPH) / 2.0 - dot) / 2.0;
+            tile = tile.child(
+                row()
+                    .absolute()
+                    .start(0.0)
+                    .end(0.0)
+                    .bottom(under)
+                    .h(dot)
+                    .center()
+                    .a11y_hidden(true)
+                    .child(
+                        el().size(dot, dot)
+                            .radius(t.radii.pill)
+                            .fill(if item.active {
+                                c.accent
+                            } else {
+                                Color::TRANSPARENT
+                            })
+                            .animate(quick(t)),
+                    ),
+            );
 
             if let Some(f) = item.on_press {
                 tile = tile.on_press_with(move |s, a| f(s, a));
             }
-            let tile = pressable(t, tile, false).focus_ring(Color::TRANSPARENT);
-
-            let dot = el()
-                .size(4.0, 4.0)
-                .radius(2.0)
-                .fill(if item.active {
-                    c.accent
-                } else {
-                    Color::TRANSPARENT
-                })
-                .animate(quick(t));
-
-            bar = bar.child(col().align(Align::Center).gap(4.0).child(tile).child(dot));
+            bar = bar.child(pressable(t, tile, false));
         }
 
         bar

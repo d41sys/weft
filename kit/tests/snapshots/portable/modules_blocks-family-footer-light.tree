@@ -1,0 +1,304 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,270
+   navigation #nav @21,133,230,1016 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,0
+    button #nav:group:modules @21,673,230,32 lb="Modules" tab
+     text @31,681,188,16 t="Modules"
+     image @227,682,14,14 deco
+    generic #nav:group:modules:wrap @21,707,230,0
+    button #nav:group:blocks @21,709,230,32 lb="Blocks" tab
+     text @31,717,188,16 t="Blocks"
+     image @227,718,14,14 deco
+    generic #nav:group:blocks:wrap @21,743,230,406
+     generic #nav:group:blocks:body @21,743,230,406
+      link #nav:/blocks/hero-section @21,743,230,32 lb="HeroSection" tab
+       text @47,751,194,16 t="HeroSection"
+      link #nav:/blocks/cta-banner @21,777,230,32 lb="CtaBanner" tab
+       text @47,785,194,16 t="CtaBanner"
+      link #nav:/blocks/family-footer @21,811,230,32 lb="FamilyFooter" tab
+       text @47,819,194,16 t="FamilyFooter"
+      link #nav:/blocks/testimonial-grid @21,845,230,32 lb="TestimonialGrid" tab
+       text @47,853,194,16 t="TestimonialGrid"
+      link #nav:/blocks/split-showcase @21,879,230,32 lb="SplitShowcase" tab
+       text @47,887,194,16 t="SplitShowcase"
+      link #nav:/blocks/resource-directory @21,913,230,32 lb="ResourceDirectory" tab
+       text @47,921,194,16 t="ResourceDirectory"
+      link #nav:/blocks/slide-deck-preview @21,947,230,32 lb="SlideDeckPreview" tab
+       text @47,955,194,16 t="SlideDeckPreview"
+      link #nav:/blocks/bento-grid @21,981,230,32 lb="BentoGrid" tab
+       text @47,989,194,16 t="BentoGrid"
+      link #nav:/blocks/auth-card @21,1015,230,32 lb="AuthCard" tab
+       text @47,1023,194,16 t="AuthCard"
+      link #nav:/blocks/dashboard-block @21,1049,230,32 lb="DashboardBlock" tab
+       text @47,1057,194,16 t="DashboardBlock"
+      link #nav:/blocks/onboarding-block @21,1083,230,32 lb="OnboardingBlock" tab
+       text @47,1091,194,16 t="OnboardingBlock"
+      link #nav:/blocks/settings-page-block @21,1117,230,32 lb="SettingsPageBlock" tab
+       text @47,1125,194,16 t="SettingsPageBlock"
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Blocks / FamilyFooter"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,173
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1001
+    generic #page-family-footer @280,68,800,985
+     generic @280,68,800,92
+      heading @280,68,800,34 t="FamilyFooter"
+      text @280,110,800,22 t="A site footer with the brand, columns of links and the copyright line."
+      generic @280,140,800,20
+       generic @280,140,53.06,20
+        text @289,143,35.06,14 t="Blocks"
+       text @341.06,142,108.78,16 t="weft_kit::FooterBlock"
+     generic #family-footer-family @280,184,800,516
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A family of products"
+       text @301,229,758,18 t="The product's own band and links, a tile for each sibling product, and the co-brand bar of the parent."
+      generic @301,259,758,342
+       generic @301,259,758,342
+        region #footer-family @301,259,758,312 lb="Footer"
+         generic @318,276,724,106
+          generic @318,276,215.09,39
+           text @318,276,215.09,19 t="Weft Studio"
+           text @318,301,215.09,14 t="A native UI engine and component kit."
+          generic @549.09,276,153.64,106
+           text @549.09,276,153.64,14 t="Product"
+           link #footer-family:l:Components @549.09,295,153.64,18 lb="Components" tab
+            generic @551.09,296,149.64,14
+             text @551.09,296,67.19,14 t="Components"
+            generic @551.09,311,149.64,1
+           link #footer-family:l:Templates @549.09,318,153.64,18 lb="Templates" tab
+            generic @551.09,319,149.64,14
+             text @551.09,319,54.39,14 t="Templates"
+            generic @551.09,334,149.64,1
+           link #footer-family:l:Themes @549.09,341,153.64,18 lb="Themes" tab
+            generic @551.09,342,149.64,14
+             text @551.09,342,42.42,14 t="Themes"
+            generic @551.09,357,149.64,1
+           link #footer-family:l:Changelog @549.09,364,153.64,18 lb="Changelog" tab
+            generic @551.09,365,149.64,14
+             text @551.09,365,57.06,14 t="Changelog"
+            generic @551.09,380,149.64,1
+          generic @718.73,276,153.64,106
+           text @718.73,276,153.64,14 t="Resources"
+           link #footer-family:l:Documentation @718.73,295,153.64,18 lb="Documentation" tab
+            generic @720.73,296,149.64,14
+             text @720.73,296,80.22,14 t="Documentation"
+            generic @720.73,311,149.64,1
+           link #footer-family:l:Icons @718.73,318,153.64,18 lb="Icons" tab
+            generic @720.73,319,149.64,14
+             text @720.73,319,28.53,14 t="Icons"
+            generic @720.73,334,149.64,1
+           link #footer-family:l:Benchmarks @718.73,341,153.64,18 lb="Benchmarks" tab
+            generic @720.73,342,149.64,14
+             text @720.73,342,65.79,14 t="Benchmarks"
+            generic @720.73,357,149.64,1
+           link #footer-family:l:Source @718.73,364,153.64,18 lb="Source" tab
+            generic @720.73,365,149.64,14
+             text @720.73,365,37.22,14 t="Source"
+            generic @720.73,380,149.64,1
+          generic @888.36,276,153.64,106
+           text @888.36,276,153.64,14 t="Community"
+           link #footer-family:l:Showcase @888.36,295,153.64,18 lb="Showcase" tab
+            generic @890.36,296,149.64,14
+             text @890.36,296,54.21,14 t="Showcase"
+            generic @890.36,311,149.64,1
+           link #footer-family:l:Forum @888.36,318,153.64,18 lb="Forum" tab
+            generic @890.36,319,149.64,14
+             text @890.36,319,33.37,14 t="Forum"
+            generic @890.36,334,149.64,1
+           link #footer-family:l:Sponsors @888.36,341,153.64,18 lb="Sponsors" tab
+            generic @890.36,342,149.64,14
+             text @890.36,342,49.91,14 t="Sponsors"
+            generic @890.36,357,149.64,1
+           link #footer-family:l:License @888.36,364,153.64,18 lb="License" tab
+            generic @890.36,365,149.64,14
+             text @890.36,365,40.8,14 t="License"
+            generic @890.36,380,149.64,1
+         generic @318,396,724,1
+         generic @318,411,724,98
+          text @318,411,724,16 t="More from Halden"
+          list #footer-family:family @318,435,724,74 lb="More from Halden"
+           listitem #footer-family:product:charts @318,435,233.33,74 lb="Weft Charts" tab
+            image #footer-family:product:charts:logo @331,448,207.33,20 lb="Weft Charts"
+             image @331,448,20,20 deco
+             text @358,449.5,81.67,17 t="Weft Charts"
+            text @331,480,207.33,16 t="GPU charts for dashboards"
+           listitem #footer-family:product:motion @563.33,435,233.33,74 lb="Weft Motion" tab
+            image #footer-family:product:motion:logo @576.33,448,207.33,20 lb="Weft Motion"
+             image @576.33,448,20,20 deco
+             text @603.33,449.5,83.48,17 t="Weft Motion"
+            text @576.33,480,207.33,16 t="Springs and timelines"
+           listitem #footer-family:product:icons @808.67,435,233.33,74 lb="Weft Icons" tab
+            image #footer-family:product:icons:logo @821.67,448,207.33,20 lb="Weft Icons"
+             image @821.67,448,20,20 deco
+             text @848.67,449.5,72.94,17 t="Weft Icons"
+            text @821.67,480,207.33,16 t="A vector icon set"
+         generic @318,523,724,1
+         generic #footer-family:cobrand @318,538,724,16
+          text @318,538,66.89,16 t="A product by"
+          image #footer-family:parent @396.89,538,65.81,16 lb="Halden"
+           image @396.89,538,16,16 deco
+           text @417.89,538,44.81,16 t="Halden"
+          text @474.71,538,567.29,16 t="© 2026 Halden Labs"
+        text #footer-note @301,583,758,18 t="Press a link"
+      generic @301,613,758,18
+       generic @301,613,758,18
+        text @301,613,7.31,18 t="•"
+        text @316.31,613,742.69,18 t="current leaves the product the footer is on out of the family row."
+      generic #family-footer-family:code @301,643,758,36
+       button #family-footer-family:code:header @301,643,758,36 lb="Code" tab
+        image #family-footer-family:code:header:chevron @313,654,14,14 deco
+        text @335,653,712,16 t="Code"
+       generic #family-footer-family:code:wrap @301,679,758,0
+     generic #family-footer-plain @280,724,800,329
+      generic @301,745,758,42
+       heading @301,745,758,22 t="One product"
+       text @301,769,758,18 t="Without a family, the footer ends with its copyright and a live status line."
+      generic @301,799,758,185
+       region #footer-plain @301,799,758,185 lb="Footer"
+        generic @318,816,724,106
+         generic @318,816,215.09,39
+          text @318,816,215.09,19 t="Weft Studio"
+          text @318,841,215.09,14 t="A native UI engine and component kit."
+         generic @549.09,816,153.64,106
+          text @549.09,816,153.64,14 t="Product"
+          link #footer-plain:l:Components @549.09,835,153.64,18 lb="Components" tab
+           generic @551.09,836,149.64,14
+            text @551.09,836,67.19,14 t="Components"
+           generic @551.09,851,149.64,1
+          link #footer-plain:l:Templates @549.09,858,153.64,18 lb="Templates" tab
+           generic @551.09,859,149.64,14
+            text @551.09,859,54.39,14 t="Templates"
+           generic @551.09,874,149.64,1
+          link #footer-plain:l:Themes @549.09,881,153.64,18 lb="Themes" tab
+           generic @551.09,882,149.64,14
+            text @551.09,882,42.42,14 t="Themes"
+           generic @551.09,897,149.64,1
+          link #footer-plain:l:Changelog @549.09,904,153.64,18 lb="Changelog" tab
+           generic @551.09,905,149.64,14
+            text @551.09,905,57.06,14 t="Changelog"
+           generic @551.09,920,149.64,1
+         generic @718.73,816,153.64,106
+          text @718.73,816,153.64,14 t="Resources"
+          link #footer-plain:l:Documentation @718.73,835,153.64,18 lb="Documentation" tab
+           generic @720.73,836,149.64,14
+            text @720.73,836,80.22,14 t="Documentation"
+           generic @720.73,851,149.64,1
+          link #footer-plain:l:Icons @718.73,858,153.64,18 lb="Icons" tab
+           generic @720.73,859,149.64,14
+            text @720.73,859,28.53,14 t="Icons"
+           generic @720.73,874,149.64,1
+          link #footer-plain:l:Benchmarks @718.73,881,153.64,18 lb="Benchmarks" tab
+           generic @720.73,882,149.64,14
+            text @720.73,882,65.79,14 t="Benchmarks"
+           generic @720.73,897,149.64,1
+          link #footer-plain:l:Source @718.73,904,153.64,18 lb="Source" tab
+           generic @720.73,905,149.64,14
+            text @720.73,905,37.22,14 t="Source"
+           generic @720.73,920,149.64,1
+         generic @888.36,816,153.64,106
+          text @888.36,816,153.64,14 t="Community"
+          link #footer-plain:l:Showcase @888.36,835,153.64,18 lb="Showcase" tab
+           generic @890.36,836,149.64,14
+            text @890.36,836,54.21,14 t="Showcase"
+           generic @890.36,851,149.64,1
+          link #footer-plain:l:Forum @888.36,858,153.64,18 lb="Forum" tab
+           generic @890.36,859,149.64,14
+            text @890.36,859,33.37,14 t="Forum"
+           generic @890.36,874,149.64,1
+          link #footer-plain:l:Sponsors @888.36,881,153.64,18 lb="Sponsors" tab
+           generic @890.36,882,149.64,14
+            text @890.36,882,49.91,14 t="Sponsors"
+           generic @890.36,897,149.64,1
+          link #footer-plain:l:License @888.36,904,153.64,18 lb="License" tab
+           generic @890.36,905,149.64,14
+            text @890.36,905,40.8,14 t="License"
+           generic @890.36,920,149.64,1
+        generic @318,936,724,1
+        generic @318,951,724,16
+         text @318,952,561.43,14 t="© 2026 Weft Studio · MIT License"
+         status @879.43,951,162.57,16 lb="All systems operational"
+          generic @879.43,952,14,14
+           generic @882.43,955,8,8
+          text @897.43,951,144.57,16 t="All systems operational"
+      generic #family-footer-plain:code @301,996,758,36
+       button #family-footer-plain:code:header @301,996,758,36 lb="Code" tab
+        image #family-footer-plain:code:header:chevron @313,1007,14,14 deco
+        text @335,1006,712,16 t="Code"
+       generic #family-footer-plain:code:wrap @301,1032,758,0

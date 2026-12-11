@@ -87,6 +87,17 @@ impl RuntimeCore {
             })
     }
 
+    /// `path` is in the element the overlay `top` lets the pointer's hover through to.
+    pub(super) fn hovers_through(&self, path: &[usize], top: usize) -> bool {
+        self.nodes[top]
+            .props
+            .overlay
+            .as_deref()
+            .and_then(|o| o.hover_through.as_ref())
+            .and_then(|k| self.find_key(k.as_str()))
+            .is_some_and(|i| path.contains(&i))
+    }
+
     /// A press at `p` is outside the overlay on top: closes it. True when the press then goes on
     /// to what is under the overlay: the overlay lets it through (`press_through`) and it is not
     /// on the element the overlay opens from, which it only closes.

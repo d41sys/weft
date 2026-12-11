@@ -66,7 +66,7 @@ generic @0,0,1100,760 hov
        button #menu-open @257,275,78.62,36 lb="Actions" tab
         text @273,285,46.62,16 t="Actions"
        combobox #fruit @347.62,275,200,36 lb="Cherry" tab
-        text @360.62,285,152,16 t="Cherry"
+        text @360.62,285.5,152,15 t="Cherry"
         image @520.62,286,14,14 deco
        text #last @559.62,285,59.99,16 t="Last: New"
       text @257,323,506.78,32 t="Arrow keys, Home and End move through the items, a letter finds one by its first letters, Enter presses it. The chords are those of the app's shortcuts."
@@ -158,16 +158,16 @@ generic @0,0,1100,760 hov
   generic @347.62,315,200,150
    option #fruit:list:0 @352.62,320,190,28 lb="Apple" tab
     generic @362.62,326,16,16
-    text @386.62,326,146,16 t="Apple"
+    text @386.62,326.5,146,15 t="Apple"
    option #fruit:list:1 @352.62,348,190,28 lb="Banana" tab
     generic @362.62,354,16,16
-    text @386.62,354,146,16 t="Banana"
+    text @386.62,354.5,146,15 t="Banana"
    option #fruit:list:2 @352.62,376,190,28 lb="Cherry" foc tab
     image @362.62,382,16,16 deco
-    text @386.62,382,146,16 t="Cherry"
+    text @386.62,382.5,146,15 t="Cherry"
    option #fruit:list:3 @352.62,404,190,28 lb="Damson" tab
     generic @362.62,410,16,16
-    text @386.62,410,146,16 t="Damson"
+    text @386.62,410.5,146,15 t="Damson"
    option #fruit:list:4 @352.62,432,190,28 lb="Elderberry" tab
     generic @362.62,438,16,16
-    text @386.62,438,146,16 t="Elderberry"
+    text @386.62,438.5,146,15 t="Elderberry"

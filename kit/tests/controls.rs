@@ -3,11 +3,12 @@
 mod common;
 
 use accesskit::{Action, ActionData, ActionRequest, NodeId, TreeId};
-use common::{alt, focused, has, key, node, rect};
-use weft::{Cx, El, Runtime, col, text_field};
+use common::{alt, focused, has, key, list, node, rect};
+use serde_json::Value;
+use weft::{Cx, El, KeyEvent, Runtime, col, text_field};
 use weft_kit::{
-    Check, Checkbox, Choice, ComboModel, Combobox, Field, NumberModel, RadioGroup, Segmented,
-    Slider, SliderModel, Stepper, Switch,
+    Check, Checkbox, Choice, ComboEvent, ComboModel, Combobox, Field, NumberInput, NumberModel,
+    RadioGroup, RotationRuler, Segmented, Slider, SliderModel, Switch,
 };
 
 struct Ui {
@@ -99,7 +100,8 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
                 .build(cx),
         )
         .child(
-            Stepper::new("st", "Quantity", "Fewer", "More")
+            NumberInput::new("st", "Quantity")
+                .steppers("Fewer", "More")
                 .range(0.0, 10.0)
                 .decimals(1)
                 .bind(&s.qty, |s: &mut Ui| &mut s.qty)
@@ -243,14 +245,20 @@ fn the_thumb_sits_in_the_track_at_the_ends_and_in_between() {
     assert!((fill.w - room / 2.0).abs() < 1.0);
     rt.focus("sl");
     key(&mut rt, "End");
-    rt.advance(0.0);
+    rt.advance(0.06);
+    let mid = rect(&mut rt, "sl");
+    assert!(
+        mid.x > thumb.x && mid.x + mid.w < root.x + root.w,
+        "thumb glides smoothly on keyboard step: {mid:?}"
+    );
+    rt.advance(0.8);
     let thumb = rect(&mut rt, "sl");
     assert!(
         (thumb.x + thumb.w - (root.x + root.w)).abs() < 0.5,
         "{thumb:?}"
     );
     key(&mut rt, "Home");
-    rt.advance(0.0);
+    rt.advance(0.8);
     assert!((rect(&mut rt, "sl").x - root.x).abs() < 0.5);
 }
 
@@ -339,7 +347,7 @@ fn a_tool_can_adjust_a_slider_and_it_stays_in_range() {
     assert_eq!(n["max"].as_f64(), Some(100.0));
 }
 
-// ---- Stepper ----
+// ---- NumberInput ----
 
 fn type_in(rt: &mut Runtime<Ui>, field: &str, words: &str) {
     assert!(rt.focus(field));
@@ -377,7 +385,7 @@ fn text_that_is_not_a_number_goes_back_to_the_value() {
 fn the_focus_leaving_commits_what_was_typed_but_moving_to_a_button_does_not() {
     let mut rt = runtime();
     type_in(&mut rt, "st:field", "6");
-    assert!(rt.focus("st:inc"), "a button of the same stepper");
+    assert!(rt.focus("st:inc"), "a button of the same number input");
     assert_eq!(rt.state().qty.draft(), Some("6"), "still the person's text");
     assert!(rt.focus("em"));
     assert_eq!(rt.state().qty.value(), 6.0);
@@ -460,11 +468,15 @@ fn arrows_light_a_suggestion_enter_takes_it_and_escape_closes() {
     );
     key(&mut rt, "Enter");
     assert_eq!(rt.state().combo.text(), "Apple");
+    rt.advance(1.0);
+    rt.frame();
     assert!(rt.rect_of("cb:list").is_none());
     assert_eq!(focused(&rt), "cb:field");
     type_in(&mut rt, "cb:field", "ch");
     assert!(rt.rect_of("cb:list").is_some());
     key(&mut rt, "Escape");
+    rt.advance(1.0);
+    rt.frame();
     assert!(rt.rect_of("cb:list").is_none());
     assert_eq!(focused(&rt), "cb:field");
 }
@@ -478,6 +490,8 @@ fn a_list_with_no_match_says_so_and_the_list_closes_when_the_focus_leaves() {
     key(&mut rt, "Enter");
     assert_eq!(rt.state().combo.text(), "zzz");
     rt.focus("em");
+    rt.advance(1.0);
+    rt.frame();
     assert!(rt.rect_of("cb:list").is_none());
 }
 
@@ -502,11 +516,196 @@ fn a_tool_clicking_a_suggestion_does_what_a_press_on_it_does() {
         data: None,
     }));
     assert_eq!(rt.state().combo.text(), "Banana");
+    rt.advance(1.0);
+    rt.frame();
     assert!(
         rt.rect_of("cb:list").is_none(),
         "the list closes as it does for a press"
     );
     assert_eq!(focused(&rt), "cb:field");
+}
+
+struct FuzzyComboUi {
+    combo: ComboModel,
+    events: Vec<ComboEvent>,
+}
+
+const FUZZY_OPTIONS: [&str; 9] = [
+    "Anna Brown",
+    "Cabal",
+    "San Francisco",
+    "New Abacus",
+    "Tokyo",
+    "Abel",
+    "Ab",
+    "Abigail",
+    "Toronto",
+];
+
+fn fuzzy_combo_view(s: &FuzzyComboUi, cx: &Cx) -> El<FuzzyComboUi> {
+    col().key("root").w(400.0).child(
+        Combobox::new("cb", "Destination", FUZZY_OPTIONS, "Nothing matches")
+            .bind(&s.combo, |st: &mut FuzzyComboUi| &mut st.combo)
+            .on_event(|st: &mut FuzzyComboUi, _, ev| {
+                st.events.push(ev.clone());
+                st.combo.apply(ev);
+            })
+            .build(cx),
+    )
+}
+
+fn fuzzy_combo_runtime() -> Runtime<FuzzyComboUi> {
+    let mut rt = Runtime::new(
+        FuzzyComboUi {
+            combo: ComboModel::new(""),
+            events: Vec::new(),
+        },
+        fuzzy_combo_view,
+        (400.0, 480.0),
+        1.0,
+        false,
+    );
+    rt.advance(0.0);
+    rt
+}
+
+fn combo_option_names(rt: &mut Runtime<FuzzyComboUi>) -> Vec<String> {
+    let mut out = Vec::new();
+    for i in 0..FUZZY_OPTIONS.len() {
+        let k = format!("cb:opt:{i}");
+        if rt.rect_of(&k).is_some() {
+            out.push(node(rt, &k)["name"].as_str().unwrap_or("").to_string());
+        } else {
+            break;
+        }
+    }
+    out
+}
+
+#[test]
+fn combobox_fuzzy_match_ranks_subsequence_hits_by_score() {
+    let mut rt = fuzzy_combo_runtime();
+
+    // Subsequence matching: "tky" -> "Tokyo", "sf" / "sfo" -> "San Francisco".
+    assert!(rt.focus("cb:field"));
+    rt.type_text("tky");
+    rt.frame();
+    assert_eq!(combo_option_names(&mut rt), vec!["Tokyo"]);
+    key(&mut rt, "ArrowDown");
+    key(&mut rt, "Enter");
+    rt.frame();
+    assert_eq!(rt.state().combo.text(), "Tokyo");
+    assert_eq!(focused(&rt), "cb:field");
+
+    rt.select_all();
+    rt.type_text("sfo");
+    rt.frame();
+    assert_eq!(combo_option_names(&mut rt), vec!["San Francisco"]);
+
+    // Ranking order: exact ("Ab") > prefix ties in original order ("Abel", "Abigail")
+    // > word-boundary run ("New Abacus") > mid-word run ("Cabal") > scattered ("Anna Brown").
+    rt.select_all();
+    rt.type_text("ab");
+    rt.frame();
+    assert_eq!(
+        combo_option_names(&mut rt),
+        vec!["Ab", "Abel", "Abigail", "New Abacus", "Cabal", "Anna Brown"]
+    );
+    key(&mut rt, "ArrowDown");
+    key(&mut rt, "Enter");
+    rt.frame();
+    assert_eq!(rt.state().combo.text(), "Ab");
+
+    // Whitespace-only query preserves all options in their original order.
+    rt.select_all();
+    rt.type_text("   ");
+    rt.frame();
+    assert_eq!(
+        combo_option_names(&mut rt),
+        FUZZY_OPTIONS
+            .iter()
+            .map(|s| (*s).to_string())
+            .collect::<Vec<_>>()
+    );
+
+    // Non-matching query yields empty status row safely.
+    rt.select_all();
+    rt.type_text("qqqq");
+    rt.frame();
+    assert!(combo_option_names(&mut rt).is_empty());
+    assert_eq!(node(&mut rt, "cb:empty")["role"], "status");
+}
+
+#[test]
+fn combobox_suppresses_keys_and_selection_while_ime_composes() {
+    let mut rt = fuzzy_combo_runtime();
+    assert!(rt.focus("cb:field"));
+    rt.type_text("ab");
+    rt.frame();
+    key(&mut rt, "ArrowDown");
+    rt.frame();
+    assert!(has(&node(&mut rt, "cb:opt:0"), "selected"));
+    assert_eq!(node(&mut rt, "cb:opt:0")["name"], "Ab");
+
+    let events_before = rt.state().events.len();
+
+    // Begin IME composition: field text, open list, and highlight stay intact; no ComboEvent fires.
+    assert!(rt.ime_preedit("に", None));
+    rt.frame();
+    assert_eq!(rt.state().events.len(), events_before);
+    assert_eq!(rt.state().combo.text(), "ab");
+    assert!(rt.state().combo.is_open());
+    assert!(
+        rt.tree().to_string().contains(r#""preedit":"に""#),
+        "preedit must remain active in the combobox field"
+    );
+
+    // Navigation, Enter, and Escape belong to the IME while composing: no Choose/Highlight/Close.
+    for k in ["ArrowDown", "ArrowUp", "Home", "End", "Enter", "Escape"] {
+        key(&mut rt, k);
+        rt.frame();
+    }
+    assert_eq!(
+        rt.state().events.len(),
+        events_before,
+        "no combobox event may fire while IME preedit is active"
+    );
+    assert_eq!(rt.state().combo.text(), "ab");
+    assert!(rt.state().combo.is_open());
+    assert!(has(&node(&mut rt, "cb:opt:0"), "selected"));
+    assert!(
+        rt.tree().to_string().contains(r#""preedit":"に""#),
+        "keys during composition must not destroy preedit"
+    );
+
+    // Cancelling composition restores normal Enter selection.
+    assert!(rt.ime_cancel());
+    rt.frame();
+    assert!(!rt.tree().to_string().contains(r#""preedit":"#));
+    key(&mut rt, "Enter");
+    rt.frame();
+    assert_eq!(rt.state().combo.text(), "Ab");
+    assert!(!rt.state().combo.is_open());
+
+    // Committing text via IME fires a single Edit, filters fuzzily, and lets Enter choose.
+    rt.select_all();
+    let events_before_commit = rt.state().events.len();
+    assert!(rt.ime_preedit("tky", None));
+    rt.frame();
+    assert_eq!(
+        rt.state().events.len(),
+        events_before_commit,
+        "preedit alone must not fire ComboEvent::Edit"
+    );
+    assert!(rt.ime_commit("tky"));
+    rt.frame();
+    assert_eq!(rt.state().combo.text(), "tky");
+    assert!(rt.state().combo.is_open());
+    assert_eq!(combo_option_names(&mut rt), vec!["Tokyo"]);
+    key(&mut rt, "ArrowDown");
+    key(&mut rt, "Enter");
+    rt.frame();
+    assert_eq!(rt.state().combo.text(), "Tokyo");
 }
 
 #[test]
@@ -515,4 +714,137 @@ fn alt_with_an_arrow_is_not_a_move_of_a_radio_group() {
     rt.focus("r:0");
     alt(&mut rt, "ArrowDown");
     assert_eq!(rt.state().plan, Some(0));
+}
+
+// ---- RotationRuler ----
+
+struct RulerUi {
+    deg: f32,
+}
+
+fn ruler_view(s: &RulerUi, cx: &Cx) -> El<RulerUi> {
+    col().w(400.0).child(
+        RotationRuler::new("rr", "Rotation angle", s.deg)
+            .on_change(|s: &mut RulerUi, _, deg| s.deg = deg)
+            .build(cx),
+    )
+}
+
+fn ruler_runtime(initial: f32) -> Runtime<RulerUi> {
+    let mut rt = Runtime::new(
+        RulerUi { deg: initial },
+        ruler_view,
+        (400.0, 320.0),
+        1.0,
+        false,
+    );
+    rt.advance(0.0);
+    rt
+}
+
+fn has_interactive_descendant(n: &Value) -> bool {
+    let Some(children) = n["children"].as_array() else {
+        return false;
+    };
+    for child in children {
+        if child["role"] == "button"
+            || list(child, "actions")
+                .iter()
+                .any(|a| a == "focus" || a == "click")
+            || has_interactive_descendant(child)
+        {
+            return true;
+        }
+    }
+    false
+}
+
+#[test]
+fn rotation_ruler_slider_has_no_interactive_button_descendants_and_exposes_range() {
+    let mut rt = ruler_runtime(-6.0);
+    let slider = node(&mut rt, "rr");
+    assert_eq!(slider["role"], "slider");
+    assert_eq!(slider["name"], "Rotation angle");
+    assert_eq!(
+        (
+            slider["now"].as_f64(),
+            slider["min"].as_f64(),
+            slider["max"].as_f64(),
+        ),
+        (Some(-6.0), Some(-45.0), Some(45.0))
+    );
+    assert_eq!(slider["value"], "-6.0°");
+    assert!(
+        !has_interactive_descendant(&slider),
+        "Role::Slider must not nest interactive buttons or focusable controls: {slider}"
+    );
+    // Nudge buttons live outside the slider and still work.
+    assert_eq!(node(&mut rt, "rr-nudge-2")["role"], "button");
+    assert!(rt.press_key("rr-nudge-2"));
+    assert_eq!(rt.state().deg, 0.0);
+}
+
+#[test]
+fn rotation_ruler_responds_to_arrows_shift_home_end_and_zero() {
+    let mut rt = ruler_runtime(-6.0);
+    assert!(rt.focus("rr"), "slider track must be focusable");
+    key(&mut rt, "ArrowRight");
+    assert_eq!(rt.state().deg, -5.0);
+    key(&mut rt, "ArrowUp");
+    assert_eq!(rt.state().deg, -4.0);
+    key(&mut rt, "ArrowLeft");
+    assert_eq!(rt.state().deg, -5.0);
+    key(&mut rt, "ArrowDown");
+    assert_eq!(rt.state().deg, -6.0);
+    rt.key_down(&KeyEvent::new("ArrowRight").shift());
+    assert_eq!(rt.state().deg, -1.0);
+    rt.key_down(&KeyEvent::new("ArrowLeft").shift());
+    assert_eq!(rt.state().deg, -6.0);
+    alt(&mut rt, "ArrowRight");
+    assert_eq!(rt.state().deg, -6.0, "Alt+Arrow must not step the slider");
+    key(&mut rt, "Home");
+    assert_eq!(rt.state().deg, -45.0);
+    key(&mut rt, "End");
+    assert_eq!(rt.state().deg, 45.0);
+    key(&mut rt, "0");
+    assert_eq!(rt.state().deg, 0.0);
+}
+
+#[test]
+fn rotation_ruler_responds_to_accesskit_adjust_actions() {
+    let mut rt = ruler_runtime(-6.0);
+    let id = NodeId(node(&mut rt, "rr")["id"].as_u64().unwrap());
+    let ask = |rt: &mut Runtime<RulerUi>, action, data| {
+        rt.a11y_action(ActionRequest {
+            action,
+            target_tree: TreeId::ROOT,
+            target_node: id,
+            data,
+        })
+    };
+    assert!(ask(&mut rt, Action::Increment, None));
+    assert_eq!(rt.state().deg, -5.0);
+    assert!(ask(&mut rt, Action::Decrement, None));
+    assert_eq!(rt.state().deg, -6.0);
+    assert!(ask(
+        &mut rt,
+        Action::SetValue,
+        Some(ActionData::NumericValue(18.0))
+    ));
+    assert_eq!(rt.state().deg, 18.0);
+    assert!(ask(
+        &mut rt,
+        Action::SetValue,
+        Some(ActionData::NumericValue(120.0))
+    ));
+    assert_eq!(rt.state().deg, 45.0);
+    assert!(ask(
+        &mut rt,
+        Action::SetValue,
+        Some(ActionData::NumericValue(-120.0))
+    ));
+    assert_eq!(rt.state().deg, -45.0);
+    let slider = node(&mut rt, "rr");
+    assert_eq!(slider["now"].as_f64(), Some(-45.0));
+    assert_eq!(slider["value"], "-45.0°");
 }

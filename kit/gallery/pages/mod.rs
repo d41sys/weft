@@ -1,111 +1,60 @@
-//! One function for each page of the gallery; each returns the body under the page's title.
+//! The gallery's pages, one directory per group of directories of the catalog (see
+//! `crate::catalog::Dir`). Each directory has a `mod.rs` with its `State` (a field of `App`),
+//! `page` (the doc page of one of its entries, `None` for an id it does not own), `overlays`,
+//! `shortcuts` and `setup`; this module dispatches to them by the entry's group and knows no
+//! page itself.
 
-mod actions;
-mod ai_spatial;
-mod blocks;
-mod chat;
-mod controls;
-mod creative;
-mod data;
-mod devtools;
-mod display;
-mod feedback;
-mod inputs;
-mod media;
-mod patterns;
-mod pro;
-mod rune;
-mod shell;
-mod studio;
-mod systems;
-mod workspace;
+pub mod forms_data;
+pub mod foundation_layout;
+pub mod modules_blocks;
+pub mod motion_effects_theming;
+pub mod nav_overlay_status;
 
-pub use actions::{actions, files};
-pub use ai_spatial::ai_spatial;
-pub use blocks::{blocks, blocks_overlays};
-pub use chat::{Msg, chat, conversation, open_find};
-pub use controls::controls;
-pub use creative::creative;
-pub use data::{DataState, data};
-pub use devtools::devtools;
-pub use display::display;
-pub use feedback::{feedback, toasts};
-pub use inputs::inputs;
-pub use media::{full_window, media};
-pub use patterns::patterns;
-pub use pro::pro;
-pub use rune::rune;
-pub use shell::{shell, shell_overlays};
-pub use studio::studio;
-pub use systems::systems;
-pub use workspace::workspace;
+use weft::{Cx, El, Runtime, Shortcuts};
 
-use weft::{Color, Cx, El, Role, Theme, col, text};
-use weft_kit::{Button, ButtonVariant};
+use crate::App;
+use crate::catalog::{Dir, Entry};
 
-use crate::Kit;
+/// The page of `entry`, from its directory. Every entry has one (`every_entry_has_a_page`).
+pub fn page(entry: &'static Entry, s: &App, cx: &Cx) -> El<App> {
+    let id = entry.id;
+    match entry.group.dir() {
+        Dir::FoundationLayout => foundation_layout::page(id, s, cx),
+        Dir::NavOverlayStatus => nav_overlay_status::page(id, s, cx),
+        Dir::MotionEffectsTheming => motion_effects_theming::page(id, s, cx),
+        Dir::FormsData => forms_data::page(id, s, cx),
+        Dir::ModulesBlocks => modules_blocks::page(id, s, cx),
+    }
+    .unwrap_or_else(|| panic!("catalog entry `{id}` has no page"))
+}
 
-/// The fill of a quiet thing under the pointer.
-pub fn hover(t: &Theme) -> Color {
-    if t.scheme.is_dark() {
-        t.colors.overlay
-    } else {
-        t.colors.sunken
+/// What `entry`'s page puts over the window (dialogs, sheets, toasts), as children of the root.
+pub fn overlays(entry: &'static Entry, s: &App, cx: &Cx) -> Vec<El<App>> {
+    let id = entry.id;
+    match entry.group.dir() {
+        Dir::FoundationLayout => foundation_layout::overlays(id, s, cx),
+        Dir::NavOverlayStatus => nav_overlay_status::overlays(id, s, cx),
+        Dir::MotionEffectsTheming => motion_effects_theming::overlays(id, s, cx),
+        Dir::FormsData => forms_data::overlays(id, s, cx),
+        Dir::ModulesBlocks => modules_blocks::overlays(id, s, cx),
     }
 }
 
-/// How wide a specimen card is.
-pub const SPECIMEN_W: f32 = 270.0;
-
-/// A card with a title over `body`: one specimen of a group.
-pub fn specimen(t: &Theme, title: &str, body: El<Kit>) -> El<Kit> {
-    col()
-        .w(SPECIMEN_W)
-        .shrink(0.0)
-        .pad(t.spacing.s4)
-        .gap(t.spacing.s3)
-        .fill(t.colors.raised)
-        .border(1.0, t.colors.line)
-        .radius(t.radii.large)
-        .child(
-            text(title)
-                .role(Role::Heading)
-                .font_size(t.text.md.size)
-                .weight(t.text.weight.semibold)
-                .color(t.colors.text_strong),
-        )
-        .child(body)
+/// The window's shortcuts, with each directory's added.
+pub fn shortcuts(keys: Shortcuts<App>) -> Shortcuts<App> {
+    let keys = foundation_layout::shortcuts(keys);
+    let keys = nav_overlay_status::shortcuts(keys);
+    let keys = motion_effects_theming::shortcuts(keys);
+    let keys = forms_data::shortcuts(keys);
+    modules_blocks::shortcuts(keys)
 }
 
-/// A line of what the page last heard from a part, for scripts to read.
-pub fn readout(t: &Theme, key: &str, words: String) -> El<Kit> {
-    text(words)
-        .key(key)
-        .font_size(t.text.sm.size)
-        .color(t.colors.text_muted)
-}
-
-/// A plain button: the kit's outline button, pressed to run `f`.
-pub fn button(cx: &Cx, key: &str, label: &str, f: impl Fn(&mut Kit) + 'static) -> El<Kit> {
-    Button::new(key, label)
-        .variant(ButtonVariant::Outline)
-        .on_press(move |s, _| f(s))
-        .build(cx)
-}
-
-/// A text field in the look of the page's inputs (shadcn `h-9`, `rounded-md`, single-line focus border).
-pub fn input(cx: &Cx, key: &str, field: El<Kit>) -> El<Kit> {
-    let t = cx.theme();
-    let c = &t.colors;
-    let focused = cx.is_focused(key);
-    field
-        .h(36.0)
-        .pad_xy(t.spacing.s3, 0.0)
-        .fill(c.raised)
-        .border(1.0, if focused { c.accent } else { c.line })
-        .hover_border(if focused { c.accent } else { c.line_strong })
-        .focus_ring(Color::TRANSPARENT)
-        .radius(t.radii.medium)
-        .font_size(t.text.sm.size)
-        .color(c.text_strong)
+/// The runtime's hooks each directory sets (find, recording, files), once at start; `online`
+/// lets the pages that can reach the network do so (see `main.rs`).
+pub fn setup(rt: &mut Runtime<App>, online: bool) {
+    foundation_layout::setup(rt);
+    nav_overlay_status::setup(rt);
+    motion_effects_theming::setup(rt);
+    forms_data::setup(rt);
+    modules_blocks::setup(rt, online);
 }

@@ -1,0 +1,230 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1290
+   navigation #nav @21,133,230,2036 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,1426
+     generic #nav:group:data:body @21,635,230,1426
+      link #nav:/data/bar-chart @21,635,230,32 lb="BarChart" tab
+       text @47,643,194,16 t="BarChart"
+      link #nav:/data/line-chart @21,669,230,32 lb="LineChart" tab
+       text @47,677,194,16 t="LineChart"
+      link #nav:/data/line-bar-chart @21,703,230,32 lb="LineBarChart" tab
+       text @47,711,194,16 t="LineBarChart"
+      link #nav:/data/pie-chart @21,737,230,32 lb="PieChart" tab
+       text @47,745,194,16 t="PieChart"
+      link #nav:/data/radar-chart @21,771,230,32 lb="RadarChart" tab
+       text @47,779,194,16 t="RadarChart"
+      link #nav:/data/funnel-chart @21,805,230,32 lb="FunnelChart" tab
+       text @47,813,194,16 t="FunnelChart"
+      link #nav:/data/candlestick-chart @21,839,230,32 lb="CandlestickChart" tab
+       text @47,847,194,16 t="CandlestickChart"
+      link #nav:/data/stacked-bar-chart @21,873,230,32 lb="StackedBarChart" tab
+       text @47,881,194,16 t="StackedBarChart"
+      link #nav:/data/diverging-bars @21,907,230,32 lb="DivergingBars" tab
+       text @47,915,194,16 t="DivergingBars"
+      link #nav:/data/treemap @21,941,230,32 lb="Treemap" tab
+       text @47,949,194,16 t="Treemap"
+      link #nav:/data/heatmap @21,975,230,32 lb="Heatmap" tab
+       text @47,983,194,16 t="Heatmap"
+      link #nav:/data/contribution-calendar @21,1009,230,32 lb="ContributionCalendar" tab
+       text @47,1017,194,16 t="ContributionCalendar"
+      link #nav:/data/gantt-chart @21,1043,230,32 lb="GanttChart" tab
+       text @47,1051,194,16 t="GanttChart"
+      link #nav:/data/calendar-schedule @21,1077,230,32 lb="CalendarSchedule" tab
+       text @47,1085,194,16 t="CalendarSchedule"
+      link #nav:/data/gauge @21,1111,230,32 lb="Gauge" tab
+       text @47,1119,194,16 t="Gauge"
+      link #nav:/data/linear-gauge @21,1145,230,32 lb="LinearGauge" tab
+       text @47,1153,194,16 t="LinearGauge"
+      link #nav:/data/sparkline @21,1179,230,32 lb="Sparkline" tab
+       text @47,1187,194,16 t="Sparkline"
+      link #nav:/data/breakdown-list @21,1213,230,32 lb="BreakdownList" tab
+       text @47,1221,194,16 t="BreakdownList"
+      link #nav:/data/bridge-waterfall @21,1247,230,32 lb="BridgeWaterfall" tab
+       text @47,1255,194,16 t="BridgeWaterfall"
+      link #nav:/data/slope-chart @21,1281,230,32 lb="SlopeChart" tab
+       text @47,1289,194,16 t="SlopeChart"
+      link #nav:/data/category-bar @21,1315,230,32 lb="CategoryBar" tab
+       text @47,1323,194,16 t="CategoryBar"
+      link #nav:/data/delta-bar @21,1349,230,32 lb="DeltaBar" tab
+       text @47,1357,194,16 t="DeltaBar"
+      link #nav:/data/tracker @21,1383,230,32 lb="Tracker" tab
+       text @47,1391,194,16 t="Tracker"
+      link #nav:/data/petal-chart @21,1417,230,32 lb="PetalChart" tab
+       text @47,1425,194,16 t="PetalChart"
+      link #nav:/data/token-usage-chart @21,1451,230,32 lb="TokenUsageChart" tab
+       text @47,1459,194,16 t="TokenUsageChart"
+      link #nav:/data/api-health-monitor @21,1485,230,32 lb="ApiHealthMonitor" tab
+       text @47,1493,194,16 t="ApiHealthMonitor"
+      link #nav:/data/rotation-ruler @21,1519,230,32 lb="RotationRuler" tab
+       text @47,1527,194,16 t="RotationRuler"
+      link #nav:/data/section-preview @21,1553,230,32 lb="SectionPreview" tab
+       text @47,1561,194,16 t="SectionPreview"
+      link #nav:/data/geo-map @21,1587,230,32 lb="GeoMap" tab
+       text @47,1595,194,16 t="GeoMap"
+      link #nav:/data/org-chart @21,1621,230,32 lb="OrgChart" tab
+       text @47,1629,194,16 t="OrgChart"
+      link #nav:/data/trace-waterfall @21,1655,230,32 lb="TraceWaterfall" tab
+       text @47,1663,194,16 t="TraceWaterfall"
+      link #nav:/data/stat-card @21,1689,230,32 lb="StatCard" tab
+       text @47,1697,194,16 t="StatCard"
+      link #nav:/data/level-meter @21,1723,230,32 lb="LevelMeter" tab
+       text @47,1731,194,16 t="LevelMeter"
+      link #nav:/data/usage-meter @21,1757,230,32 lb="UsageMeter" tab
+       text @47,1765,194,16 t="UsageMeter"
+      link #nav:/data/context-meter @21,1791,230,32 lb="ContextMeter" tab
+       text @47,1799,194,16 t="ContextMeter"
+      link #nav:/data/ranking-chart @21,1825,230,32 lb="RankingChart" tab
+       text @47,1833,194,16 t="RankingChart"
+      link #nav:/data/cost-waterfall @21,1859,230,32 lb="CostWaterfall" tab
+       text @47,1867,194,16 t="CostWaterfall"
+      link #nav:/data/guardrail-funnel @21,1893,230,32 lb="GuardrailFunnel" tab
+       text @47,1901,194,16 t="GuardrailFunnel"
+      link #nav:/data/json-viewer @21,1927,230,32 lb="JsonViewer" tab
+       text @47,1935,194,16 t="JsonViewer"
+      link #nav:/data/log-viewer @21,1961,230,32 lb="LogViewer" tab
+       text @47,1969,194,16 t="LogViewer"
+      link #nav:/data/diff @21,1995,230,32 lb="Diff" tab
+       text @47,2003,194,16 t="Diff"
+      link #nav:/data/chart-parts @21,2029,230,32 lb="ChartParts" tab
+       text @47,2037,194,16 t="ChartParts"
+    button #nav:group:effects @21,2063,230,32 lb="Effects" tab
+     text @31,2071,188,16 t="Effects"
+     image @227,2072,14,14 deco
+    generic #nav:group:effects:wrap @21,2097,230,0
+    button #nav:group:modules @21,2099,230,32 lb="Modules" tab
+     text @31,2107,188,16 t="Modules"
+     image @227,2108,14,14 deco
+    generic #nav:group:modules:wrap @21,2133,230,0
+    button #nav:group:blocks @21,2135,230,32 lb="Blocks" tab
+     text @31,2143,188,16 t="Blocks"
+     image @227,2144,14,14 deco
+    generic #nav:group:blocks:wrap @21,2169,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Data / SectionPreview"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,590
+    generic #page-section-preview @280,68,800,574
+     generic @280,68,800,92
+      heading @280,68,800,34 t="SectionPreview"
+      text @280,110,800,22 t="Live responsive section stage with Desktop / Tablet / Mobile viewport switching."
+      generic @280,140,800,20
+       generic @280,140,42.95,20
+        text @289,143.5,24.95,13 t="Data"
+       text @330.95,142,163.2,16 t="weft_kit::SectionPreview"
+     generic #section-preview-basic @280,184,800,458
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Sections at three widths"
+       text @301,229,758,18 t="A live section on a stage the width of a desktop, a tablet or a phone."
+      generic @301,259,758,314
+       generic @301,259,758,314
+        region #section-preview-demo @301,259,758,284 lb="Interactive section preview"
+         generic @318,276,724,28
+          tablist #section-preview-demo-sections @318,276,479.27,28 lb="Section preset"
+           tab #section-preview-demo-sec-PortfolioOpener @322,280,125.97,20 lb="Portfolio opener" tab
+            text @335,282,99.97,16 t="Portfolio opener"
+           tab #section-preview-demo-sec-EditorialSplit @448.97,280,108.85,20 lb="Editorial split" tab
+            generic #section-preview-demo-sections:pill:1 @448.97,280,108.85,20
+            text @461.97,282,82.85,16 t="Editorial split"
+           tab #section-preview-demo-sec-Interactive404 @558.82,280,120.89,20 lb="Interactive 404" tab
+            text @571.82,282,94.89,16 t="Interactive 404"
+           tab #section-preview-demo-sec-ScrollChapter @680.71,280,112.56,20 lb="Scroll chapter" tab
+            text @693.71,282,86.56,16 t="Scroll chapter"
+          group #section-preview-demo-viewports @807.27,276,220.14,28 lb="Viewport"
+           button #section-preview-demo-vp-Desktop @811.27,280,77.69,20 lb="Desktop" ck=false tab
+            text @824.27,282,51.69,16 t="Desktop"
+           button #section-preview-demo-vp-Tablet @889.95,280,64.95,20 lb="Tablet" ck tab
+            generic #section-preview-demo-viewports:pill:1 @889.95,280,64.95,20
+            text @902.95,282,38.95,16 t="Tablet"
+           button #section-preview-demo-vp-Mobile @955.91,280,67.5,20 lb="Mobile" ck=false tab
+            text @968.91,282,41.5,16 t="Mobile"
+         generic @318,316,724,210
+          generic @400,316,560,210
+           generic @425,341,510,160
+            generic @425,353,250,136
+             image @426,354,250,136 deco trim_end=1 trim_start=0
+             image @426,354,250,136 deco trim_end=1 trim_start=0
+            generic @695,341,240,160
+             heading @695,341,240,60 t="Critically damped motion curves"
+             text @695,409,240,48 t="Interruptible velocity-preserving springs settle smoothly without overshoot or layout jitter."
+             button #section-preview-demo-inspect-curve @695,465,240,36 lb="Inspect curve" tab
+              text @772.87,475,84.26,16 t="Inspect curve"
+        text #section-preview-note @301,555,758,18 t="Viewport: Tablet"
+      generic #section-preview-basic:code @301,585,758,36
+       button #section-preview-basic:code:header @301,585,758,36 lb="Code" tab
+        image #section-preview-basic:code:header:chevron @313,596,14,14 deco
+        text @335,595,712,16 t="Code"
+       generic #section-preview-basic:code:wrap @301,621,758,0

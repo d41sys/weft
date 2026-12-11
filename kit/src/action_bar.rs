@@ -1,12 +1,16 @@
-//! Floating bulk-selection [`ActionBar`] (inspired by Chakra UI v3 & Linear): appears when one or
+//! Floating bulk-selection [`ActionBar`]: appears when one or
 //! more rows are selected, showing the selection count, contextual action buttons, and a clear
 //! button.
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, KeyEvent, Role, el, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Key, KeyEvent, Nav, Role, el, row};
 
-use crate::look::{Action, held, hover, pressable, quick, reveal_slip};
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::choice::Tone;
+use crate::divider::Divider;
+use crate::look::{Action, Inset, overlay_border, reveal_slip};
+use crate::tag::{Tag, TagSize};
 
 /// One action button inside an [`ActionBar`].
 pub struct ActionBarItem<S> {
@@ -114,121 +118,65 @@ impl<S: 'static> ActionBar<S> {
             .count_label
             .unwrap_or_else(|| format!("{} selected", self.count));
 
-        let badge = row()
-            .h(26.0)
-            .pad_xy(t.spacing.s2 + 2.0, 0.0)
-            .radius(t.radii.pill)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .align(Align::Center)
-            .child(
-                text(summary.clone())
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.semibold)
-                    .color(c.text_strong)
-                    .wrap(false),
-            );
+        // A pill bar whose count, actions and close button are pills at the kit's one inset
+        // from its edge on every side, so their round ends are concentric with the bar's.
+        let item_h = ButtonSize::Compact.height();
+        let nest = Inset::around(item_h / 2.0);
+        let bar_h = nest.frame(item_h);
+        let badge = Tag::new(summary.clone())
+            .size(TagSize::Large)
+            .build(cx)
+            .radius(nest.radius);
 
         let mut bar = row()
             .key(self.key)
             .role(Role::Toolbar)
             .label(format!("Selection actions: {summary}"))
-            .h(44.0)
-            .pad_xy(t.spacing.s2 + 2.0, 0.0)
+            .h(bar_h)
+            .pad_xy(nest.pad(1.0), 0.0)
             .gap(t.spacing.s2)
             .align(Align::Center)
-            .radius(t.radii.large)
+            .radius(nest.outer())
             .fill(c.raised)
-            .border(
-                1.0,
-                if t.scheme.is_dark() {
-                    c.line_strong
-                } else {
-                    c.line
-                },
-            )
+            .border(1.0, overlay_border(t))
             .enter(reveal_slip(8.0))
+            .arrow_nav(Nav::Horizontal)
             .child(badge)
-            .child(
-                el().w(1.0)
-                    .h(18.0)
-                    .fill(c.line)
-                    .shrink(0.0)
-                    .a11y_hidden(true),
-            );
+            .child(Divider::vertical().inset(12.0).build(cx));
 
         for item in self.items {
-            let ink = if item.danger { c.danger } else { c.text_strong };
-            let hover_bg = if item.danger {
-                c.danger
-                    .with_alpha(if t.scheme.is_dark() { 0.16 } else { 0.08 })
-            } else {
-                hover(t)
-            };
-            let pressed_bg = if item.danger {
-                c.danger
-                    .with_alpha(if t.scheme.is_dark() { 0.24 } else { 0.14 })
-            } else {
-                held(t)
-            };
-            let mut btn = row()
-                .key(format!("{key_str}:act:{}", item.id))
-                .role(Role::Button)
-                .label(item.label.clone())
-                .h(30.0)
-                .pad_xy(t.spacing.s2 + 2.0, 0.0)
-                .gap(6.0)
-                .align(Align::Center)
-                .radius(t.radii.small)
-                .fill(Color::TRANSPARENT)
-                .hover_fill(hover_bg)
-                .pressed_fill(pressed_bg)
-                .pressed_scale(0.97)
-                .animate(quick(t));
+            let mut btn = Button::new(format!("{key_str}:act:{}", item.id), item.label)
+                .variant(ButtonVariant::Ghost)
+                .size(ButtonSize::Compact)
+                .danger(item.danger)
+                .disabled(item.disabled);
             if let Some(g) = item.icon {
-                btn = btn.child(icon(g).size(14.0).color(ink).el().shrink(0.0));
+                btn = btn.icon(g);
             }
-            btn = btn.child(
-                text(item.label)
-                    .font_size(t.text.sm.size)
-                    .weight(t.text.weight.medium)
-                    .color(ink)
-                    .wrap(false),
-            );
-            if !item.disabled
-                && let Some(cb) = item.on_press
-            {
-                btn = btn.on_press_with(move |s, a| cb(s, a));
+            if let Some(cb) = item.on_press {
+                btn = btn.on_press(move |s, a| cb(s, a));
             }
-            bar = bar.child(pressable(t, btn, item.disabled));
+            bar = bar.child(btn.build(cx).radius(nest.radius));
         }
 
         if let Some(clear_cb) = self.on_clear {
             let esc_cb = Rc::clone(&clear_cb);
-            let clear = row()
-                .key(format!("{key_str}:clear"))
-                .role(Role::Button)
-                .label("Clear selection")
-                .size(28.0, 28.0)
-                .shrink(0.0)
-                .radius(t.radii.small)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .center()
-                .child(icon(Builtin::Close).size(13.0).color(c.text_muted).el())
-                .on_press_with(move |s, a| clear_cb(s, a));
+            let clear = IconButton::new(
+                format!("{key_str}:clear"),
+                "Clear selection",
+                Builtin::Close,
+            )
+            .size(ButtonSize::Compact)
+            .tone(Tone::Neutral)
+            .on_press(move |s, a| clear_cb(s, a))
+            .build(cx)
+            .radius(nest.radius);
             bar = bar
-                .child(
-                    el().w(1.0)
-                        .h(18.0)
-                        .fill(c.line)
-                        .shrink(0.0)
-                        .a11y_hidden(true),
-                )
-                .child(pressable(t, clear, false))
+                .child(Divider::vertical().inset(12.0).build(cx))
+                .child(clear)
                 .on_key_with(move |s, a, ev: &KeyEvent| {
-                    if ev.key == "Escape" {
+                    let m = ev.mods;
+                    if ev.key == "Escape" && !(m.ctrl || m.alt || m.cmd || m.shift) {
                         esc_cb(s, a);
                         return true;
                     }

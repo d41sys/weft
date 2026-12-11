@@ -7,11 +7,12 @@ use std::ops::Range;
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cross, Cx, El, FieldSelection, Key, KeyEvent, Mark, Placement, Role, Side,
-    Theme, col, icon, list, overlay, rich, row, span, text,
+    Act, Align, Builtin, Cross, Cx, El, FieldSelection, Key, KeyEvent, Mark, Placement, Popup,
+    Role, Side, col, list, overlay, text,
 };
 
-use crate::look::{Handler, hover};
+use crate::look::Handler;
+use crate::option_row::{OptionRow, menu_inset, menu_surface};
 
 /// How tall a row of the list is, in px.
 const ROW_H: f32 = 32.0;
@@ -212,55 +213,7 @@ pub(crate) fn trigger_at<'a>(
     Some((start, t, &word[first.len_utf8()..]))
 }
 
-fn fold(c: char) -> char {
-    c.to_lowercase().next().unwrap_or(c)
-}
-
-/// How well `query` fits `label` and which characters (by position) it uses: the letters in
-/// order, case aside. A run of letters together, at the start or after a space, scores above
-/// letters spread over the name. `None` when the letters are not all there.
-pub(crate) fn fuzzy(query: &str, label: &str) -> Option<(i32, Vec<usize>)> {
-    let q: Vec<char> = query.chars().map(fold).collect();
-    if q.is_empty() {
-        return Some((0, Vec::new()));
-    }
-    let l: Vec<char> = label.chars().map(fold).collect();
-    // A run that is the query as written beats any spread.
-    let mut best: Option<(i32, Vec<usize>)> = None;
-    if l.len() >= q.len() {
-        for s in 0..=l.len() - q.len() {
-            if l[s..s + q.len()] == q[..] {
-                let boundary =
-                    s == 0 || !label.chars().nth(s - 1).is_some_and(char::is_alphanumeric);
-                let score = 1000 + if boundary { 200 } else { 0 } - s as i32;
-                if best.as_ref().is_none_or(|b| score > b.0) {
-                    best = Some((score, (s..s + q.len()).collect()));
-                }
-            }
-        }
-    }
-    if best.is_some() {
-        return best;
-    }
-    let mut at = Vec::with_capacity(q.len());
-    let mut from = 0;
-    for &c in &q {
-        let i = (from..l.len()).find(|&i| l[i] == c)?;
-        at.push(i);
-        from = i + 1;
-    }
-    let mut score = 500 - at[0] as i32 - (l.len() as i32) / 4;
-    for (k, &i) in at.iter().enumerate() {
-        let boundary = i == 0 || !label.chars().nth(i - 1).is_some_and(char::is_alphanumeric);
-        if boundary {
-            score += 40;
-        }
-        if k > 0 && at[k - 1] + 1 == i {
-            score += 30;
-        }
-    }
-    Some((score, at))
-}
+pub(crate) use crate::search::fuzzy;
 
 /// A suggestion that fits the query, and where.
 struct Hit {
@@ -281,32 +234,6 @@ fn narrow(items: Vec<Suggestion>, query: &str) -> Vec<Hit> {
     hits.into_iter().map(|(_, h)| h).collect()
 }
 
-/// The name of a suggestion as runs: the letters the query used are bold.
-fn name_spans(label: &str, at: &[usize], strong: weft::Color) -> Vec<weft::Span> {
-    let mut spans = Vec::new();
-    let (mut run, mut on) = (String::new(), false);
-    for (i, c) in label.chars().enumerate() {
-        let hit = at.contains(&i);
-        if hit != on && !run.is_empty() {
-            spans.push(styled(std::mem::take(&mut run), on, strong));
-        }
-        on = hit;
-        run.push(c);
-    }
-    if !run.is_empty() {
-        spans.push(styled(run, on, strong));
-    }
-    spans
-}
-
-fn styled(text: String, matched: bool, strong: weft::Color) -> weft::Span {
-    if matched {
-        span(text).weight(700).color(strong)
-    } else {
-        span(text)
-    }
-}
-
 /// Suggestions for a text field: [`Suggest::wrap`] gives the field the keys and the list. While
 /// the caret is in a word that starts with a trigger, the list shows what fits what follows it;
 /// Up and Down, Ctrl+N and Ctrl+P, Home and End, and the page keys walk it, Enter and Tab take
@@ -323,6 +250,7 @@ pub struct Suggest<S> {
     active: usize,
     dismissed: Option<usize>,
     width: f32,
+    side: Side,
     source: Rc<dyn Fn(char) -> Vec<Suggestion>>,
     on_event: Option<Handler<S, SuggestEvent>>,
 }
@@ -349,6 +277,7 @@ impl<S: 'static> Suggest<S> {
             active: 0,
             dismissed: None,
             width: 300.0,
+            side: Side::Bottom,
             source: Rc::new(source),
             on_event: None,
         }
@@ -369,6 +298,14 @@ impl<S: 'static> Suggest<S> {
     /// Sets the popup width in pixels.
     pub fn width(mut self, width: f32) -> Self {
         self.width = width;
+        self
+    }
+
+    /// The side of the caret the list opens on: under it (the default), or over it for a field
+    /// at the bottom of its window, so the list covers what was written and not what is under
+    /// the field.
+    pub fn side(mut self, side: Side) -> Self {
+        self.side = side;
         self
     }
 
@@ -525,35 +462,34 @@ impl<S: 'static> Suggest<S> {
                     move |i| format!("{row_key}:{i}")
                 },
                 move |_: &S, cx: &Cx, i| {
-                    suggestion_row(cx.theme(), &hits[i], i, i == active, &row_key, &take, &emit)
+                    suggestion_row(cx, &hits[i], i, i == active, &row_key, &take, &emit)
                 },
             )
             .estimate(|_| ROW_H)
         };
+        // The rows are `width` wide less the panel's inset.
         let panel = col()
-            .w(self.width)
-            .h(rows_h + 2.0 * t.spacing.s1)
-            .pad(t.spacing.s1)
-            .fill(t.colors.raised)
-            .border(
-                1.0,
-                if t.scheme.is_dark() {
-                    t.colors.line_strong
-                } else {
-                    t.colors.line
-                },
-            )
-            .radius(t.radii.medium)
+            .w(self.width - 2.0 * menu_inset(&t))
+            .h(rows_h)
             .scroll_y()
             .child(body);
-        let mut pop = overlay()
-            .key(format!("{list_key}:popup"))
+        let popup_key = format!("{list_key}:popup");
+        field = field
+            .expanded(true)
+            .has_popup(Popup::ListBox)
+            .controls(popup_key.clone());
+        if n > 0 {
+            field = field.active_descendant(format!("{list_key}:{active}"));
+        }
+        let mut pop = menu_surface(&t, overlay())
+            .hover_group()
+            .key(popup_key)
             .role(Role::ListBox)
             .label(self.label.clone())
             .anchor_caret(fkey)
             .placement(
                 Placement::default()
-                    .side(Side::Bottom)
+                    .side(self.side)
                     .cross(Cross::Start)
                     .gap(4.0),
             )
@@ -566,7 +502,7 @@ impl<S: 'static> Suggest<S> {
 }
 
 fn suggestion_row<S: 'static>(
-    t: &Theme,
+    cx: &Cx,
     hit: &Hit,
     i: usize,
     lit: bool,
@@ -574,61 +510,34 @@ fn suggestion_row<S: 'static>(
     take: &Handler<S, usize>,
     emit: &Option<Handler<S, SuggestEvent>>,
 ) -> El<S> {
-    let c = &t.colors;
-    let ink = if lit { c.on_accent } else { c.text_strong };
-    let strong = if lit { c.on_accent } else { c.accent };
     let name = match &hit.item.detail {
         Some(d) => format!("{}, {d}", hit.item.label),
         None => hit.item.label.clone(),
     };
-    let mut item = row()
-        .key(format!("{list_key}:{i}"))
-        .role(Role::Option)
-        .label(name)
+    let mut item = OptionRow::new(format!("{list_key}:{i}"), hit.item.label.clone())
         .selected(lit)
-        .h(ROW_H)
-        .align(Align::Center)
-        .gap(t.spacing.s2)
-        .pad_xy(t.spacing.s3, 0.0)
-        .radius(t.radii.small)
-        .fill(if lit {
-            c.accent
-        } else {
-            weft::Color::TRANSPARENT
-        });
+        .highlighted(lit)
+        .in_menu(true)
+        .matched(hit.at.clone());
     if let Some(ic) = hit.item.icon {
-        item = item.child(
-            icon(ic)
-                .size(16.0)
-                .color(if lit { c.on_accent } else { c.text_muted })
-                .el(),
-        );
+        item = item.icon(ic);
     }
-    item = item.child(
-        rich::<S>(name_spans(&hit.item.label, &hit.at, strong))
-            .font_size(t.text.select)
-            .color(ink)
-            .grow(1.0)
-            .label(hit.item.label.clone()),
-    );
     if let Some(d) = &hit.item.detail {
-        item = item.child(text(d.clone()).font_size(t.text.select).color(if lit {
-            c.on_accent
-        } else {
-            c.text_muted
-        }));
+        item = item.hint(d.clone());
     }
-    let pick = Rc::clone(take);
-    item = item.hover_fill(if lit { c.accent } else { hover(t) });
     if let Some(h) = emit {
         let over = Rc::clone(h);
-        item = item.on_hover_with(move |s, a, on| {
+        item = item.on_hover(move |s, a, on| {
             if on {
                 over(s, a, SuggestEvent::Active(i));
             }
         });
     }
-    item.on_press_with(move |s, a| pick(s, a, i))
+    let pick = Rc::clone(take);
+    item.on_press(move |s, a| pick(s, a, i))
+        .build(cx)
+        .label(name)
+        .h(ROW_H)
 }
 
 #[cfg(test)]

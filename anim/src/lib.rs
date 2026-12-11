@@ -189,13 +189,13 @@ pub struct Spring {
     pub velocity: f32,
     /// Target position the spring pulls toward.
     pub target: f32,
-    /// Period in seconds (SwiftUI's `response`).
+    /// Period in seconds (perceptual response duration).
     pub response: f32,
     /// Damping ratio; 1 = critical, < 1 bounces.
     pub damping: f32,
 }
 
-/// Converts perceptual SwiftUI-style `(duration, bounce)` spring parameters into
+/// Converts perceptual `(duration, bounce)` spring parameters into
 /// `(response, damping_ratio)` for [`Spring`] and [`Easing::Spring`].
 ///
 /// `duration` is the perceptual response period in seconds; `bounce` in `-1.0..=0.95`

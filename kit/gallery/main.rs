@@ -1,1229 +1,404 @@
-//! The kit's gallery: a page for each group of parts, built from theme tokens, with its own
-//! sidebar.
+//! The kit's gallery: a doc page for each component of the kit, grouped in a sidebar, with
+//! a search over the catalog and the theme in the top bar. In a narrow
+//! window the sidebar is a drawer that a menu button in the top bar opens.
 //!
 //! ```text
 //! cargo run -p weft-kit --bin kit-gallery                                     # a window
-//! cargo run -p weft-kit --bin kit-gallery -- --snap out.png --size 1100x900 [--dark]
-//! cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/controls.weft
+//! cargo run -p weft-kit --bin kit-gallery -- --page select                    # opens on a page
+//! cargo run -p weft-kit --bin kit-gallery -- --page color --snap out.png --size 1100x900 [--dark]
+//! cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/foundation_layout-basics.weft
 //! ```
+//!
+//! `--page <id>` opens the page of a catalog entry (see `catalog.rs`); every other argument is
+//! weft's own (`Args`).
+//!
+//! In a window the Map page fetches OpenStreetMap tiles past the bundled zooms 0 to 2, into
+//! `weft-kit-gallery/tiles` in the person's cache directory (`~/Library/Caches` on macOS,
+//! `%LOCALAPPDATA%` on Windows, else `$XDG_CACHE_HOME` or `~/.cache`). A script, a snapshot
+//! or a tree run stays off the network, so its pictures never depend on it.
+//! `WEFT_GALLERY_OFFLINE=1` keeps a window offline too; `WEFT_GALLERY_ONLINE=1` lets a run
+//! with no window fetch (and show the tiles already cached).
 
+#![forbid(unsafe_code)]
+
+mod catalog;
+mod doc;
 mod pages;
+#[cfg(test)]
+mod perf;
 
-use std::collections::BTreeSet;
-
-use weft::motion::{Motion, Transition};
-use weft::{
-    Act, Align, Args, Color, ColorExt, CornerStyle, Cursor, Cx, El, Justify, Key, KeyEvent, Point,
-    Role, Scheme, Theme, col, row, text,
-};
+use weft::{Act, Align, Args, Builtin, Cx, El, Runtime, Shortcuts, col, el, row};
 use weft_kit::{
-    AlignPos, Check, ColorInputModel, ComboModel, CommandModel, ComposerModel, ContextMenuModel,
-    CubicBezier, DatePickerModel, DateRange, DateRangeModel, DateTimeValue, DateValue, Edge,
-    FindBarModel, GradientStop, HoverModel, Hsv, InlineEditModel, InputOtpModel, KanbanCard,
-    KanbanColumn, KnobModel, LineSelection, LogLevel, MenubarModel, MultiSelectModel,
-    NumberFieldModel, NumberModel, RangeSliderModel, ShortcutChord, ShortcutRecorderModel,
-    SidebarModel, SignatureModel, SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel,
-    TerminalLine, TerminalModel, TimeValue, Toast, Toasts, Tone, ToolStatus, TooltipModel,
-    TransferModel, UploadFile, ZoomPanModel,
+    Card, CardStyle, Edge, Heading, IconButton, Nav, NavDensity, NavGroup, NavIcon, NavItem,
+    NavModel, Route, Router, SearchBar, Sheet, StyleOverlay, StylePanel, StyleSettings, Text,
+    TextInk, ThemeSwitcher, TypeSize,
 };
 
-/// One page of the gallery.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Page {
-    Actions,
-    Controls,
-    Inputs,
-    Display,
-    Feedback,
-    Shell,
-    Studio,
-    Blocks,
-    Rune,
-    Workspace,
-    Pro,
-    Patterns,
-    Systems,
-    DevTools,
-    Creative,
-    AiSpatial,
-    Chat,
-    Media,
-    Data,
+use catalog::{ENTRIES, Entry, Group};
+
+/// What the gallery keeps: the route, the sidebar, the theme, the doc pages' own state, and
+/// the state of each directory of pages (one field each, owned by that directory).
+pub(crate) struct App {
+    pub router: Router<&'static Entry>,
+    pub search: String,
+    pub nav: NavModel,
+    pub style: StyleSettings,
+    pub style_open: bool,
+    /// Whether the sidebar's drawer is open, in a narrow window.
+    pub nav_open: bool,
+    pub docs: doc::DocState,
+    pub foundation_layout: pages::foundation_layout::State,
+    pub nav_overlay_status: pages::nav_overlay_status::State,
+    pub motion_effects_theming: pages::motion_effects_theming::State,
+    pub forms_data: pages::forms_data::State,
+    pub modules_blocks: pages::modules_blocks::State,
 }
 
-impl Page {
-    pub(crate) const ALL: [Page; 19] = [
-        Page::Actions,
-        Page::Controls,
-        Page::Inputs,
-        Page::Display,
-        Page::Feedback,
-        Page::Shell,
-        Page::Studio,
-        Page::Blocks,
-        Page::Rune,
-        Page::Workspace,
-        Page::Pro,
-        Page::Patterns,
-        Page::Systems,
-        Page::DevTools,
-        Page::Creative,
-        Page::AiSpatial,
-        Page::Chat,
-        Page::Media,
-        Page::Data,
-    ];
-
-    pub(crate) fn name(self) -> &'static str {
-        match self {
-            Page::Actions => "Buttons and menus",
-            Page::Controls => "Form controls",
-            Page::Inputs => "Pickers and inputs",
-            Page::Display => "Display",
-            Page::Feedback => "Feedback",
-            Page::Shell => "Containers and shell",
-            Page::Studio => "Charts and code",
-            Page::Blocks => "Blocks and patterns",
-            Page::Rune => "Rune & icons",
-            Page::Workspace => "Workspace & viz",
-            Page::Pro => "Editor & pro",
-            Page::Patterns => "Patterns & ops",
-            Page::Systems => "Systems & studio",
-            Page::DevTools => "DevTools & data",
-            Page::Creative => "Creative studio",
-            Page::AiSpatial => "AI & spatial",
-            Page::Chat => "Chat",
-            Page::Media => "Video and sound",
-            Page::Data => "Data",
+impl App {
+    fn new(home: &'static Entry) -> App {
+        App {
+            router: Router::new(home).scheme("weft-kit"),
+            search: String::new(),
+            nav: NavModel::new(),
+            style: StyleSettings::default(),
+            style_open: false,
+            nav_open: false,
+            docs: doc::DocState::default(),
+            foundation_layout: Default::default(),
+            nav_overlay_status: Default::default(),
+            motion_effects_theming: Default::default(),
+            forms_data: Default::default(),
+            modules_blocks: Default::default(),
         }
     }
 
-    /// What scripts call the page: `nav-<id>` is its entry in the sidebar and `page-<id>` its
-    /// content.
-    pub(crate) fn id(self) -> &'static str {
-        match self {
-            Page::Actions => "actions",
-            Page::Controls => "controls",
-            Page::Inputs => "inputs",
-            Page::Display => "display",
-            Page::Feedback => "feedback",
-            Page::Shell => "shell",
-            Page::Studio => "studio",
-            Page::Blocks => "blocks",
-            Page::Rune => "rune",
-            Page::Workspace => "workspace",
-            Page::Pro => "pro",
-            Page::Patterns => "patterns",
-            Page::Systems => "systems",
-            Page::DevTools => "devtools",
-            Page::Creative => "creative",
-            Page::AiSpatial => "ai",
-            Page::Chat => "chat",
-            Page::Media => "media",
-            Page::Data => "data",
+    /// Shows `entry`'s page from its top.
+    fn go(&mut self, entry: &'static Entry, a: &mut Act) {
+        if self.router.push(entry) {
+            a.scroll_into_view("content-top");
         }
     }
 
-    pub(crate) fn blurb(self) -> &'static str {
-        match self {
-            Page::Actions => {
-                "Buttons in four looks and three sizes, a menu with icons, badges, checks and a submenu, a popover, a grouped select, tabs that close, pin and overflow, and a page with a toolbar."
-            }
-            Page::Controls => {
-                "Checkbox, radio, switch, segmented control, slider, stepper, a labelled field and a combobox."
-            }
-            Page::Inputs => {
-                "Dual-thumb range slider, HSV color picker, Gregorian calendar and date picker, segmented time and date-time fields, and a live shortcut recorder."
-            }
-            Page::Display => {
-                "Progress rings, loaders, skeletons, rolling odometer text, dividers, keybinds, tooltips, collapsible sections, accordion, styled list, scrollbar and window titlebar."
-            }
-            Page::Feedback => {
-                "Progress, spinner, badge, avatar, banner, empty state, and toasts that queue and wait."
-            }
-            Page::Shell => {
-                "Card, tabs, toolbar, breadcrumb, shortcut hints, split view, sidebar, dialog, sheet and hover card."
-            }
-            Page::Studio => {
-                "Vector bar and line charts, syntax-highlighted code editor, drag-and-keyboard sortable list, and a zoomable pan canvas."
-            }
-            Page::Blocks => {
-                "Command palette, alert dialog, bottom drawer, OTP input, input groups, textarea, toggles, button groups, pagination, carousel, steps, KPI stat cards, and rating."
-            }
-            Page::Rune => {
-                "TextInput, drag-to-scrub NumberField, segmented DateField, RadioCards, Radar, Meter, Link, ContextMenu, rich Tooltip, SearchBar, and the full searchable 72-icon Solar Linear catalog."
-            }
-            Page::Workspace => {
-                "Desktop Menubar, StatusBar, searchable MultiSelect, FilterBar, FileDropzone, DescriptionList, GPU DonutChart, contribution Heatmap, PasswordStrength, and Spoiler."
-            }
-            Page::Pro => {
-                "Editor FindBar (Find & Replace), CodeView with LineNumberGutter & LineSelection, HEX/RGB/HSL ColorInput, TreeTable, tri-state CheckTree, Inspector (rune-knobs), Dock, and TabGroups."
-            }
-            Page::Patterns => {
-                "GPU Gauge & Sparkline telemetry, live StatusDot, copyable CLI Snippet, bulk ActionBar, inline Popconfirm, Gregorian DateRangePicker, dual-pane Transfer, and structured ResultView."
-            }
-            Page::Systems => {
-                "Tremor Tracker, DeltaBar & CategoryBar, Spectrum ColorWheel, Figma AlignmentMatrix, Fluent Persona & TeachingBubble, Primer StateLabel, Blueprint HotkeySheet, and interactive Terminal."
-            }
-            Page::DevTools => {
-                "Datadog/Sentry TraceWaterfall, Stripe collapsible JsonViewer, PatternFly filterable LogViewer, Notion/Linear KanbanBoard, and Polaris ContextualSaveBar."
-            }
-            Page::Creative => {
-                "Blender/After Effects cubic-Bézier CurveEditor, multi-stop GradientEditor color ramp, DiceUI directional AngleSlider, and ReUI freehand vector SignaturePad."
-            }
-            Page::AiSpatial => {
-                "Agentic ReasoningCard, ToolCallCard & SourceCitation, Ant Design X PromptGrid, audio Waveform scrubber, CompareSlider, GanttChart roadmap, and GPU NodeGraph."
-            }
-            Page::Media => {
-                "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
-            }
-            Page::Data => {
-                "A table of a hundred thousand rows, a tree that loads a branch when it is opened, a tree of files, and a diff with comments."
-            }
-            Page::Chat => {
-                "A long conversation with find (Cmd+F), messages that end with their time, and a composer with suggestions for @ and /."
-            }
+    /// Back a page, shown from its top; `false` when there is none.
+    fn back(&mut self, a: &mut Act) -> bool {
+        let moved = self.router.back();
+        if moved {
+            a.scroll_into_view("content-top");
         }
+        moved
+    }
+
+    /// Forward a page, shown from its top; `false` when there is none.
+    fn forward(&mut self, a: &mut Act) -> bool {
+        let moved = self.router.forward();
+        if moved {
+            a.scroll_into_view("content-top");
+        }
+        moved
     }
 }
 
-/// Theme preset selectable live from the gallery sidebar.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum DesignPreset {
-    Zinc,
-    Penta,
-    Classic,
+const SIDEBAR_W: f32 = 248.0;
+/// Below this window width the sidebar is a drawer, so the pages keep their room.
+const NARROW_W: f32 = 760.0;
+
+/// Whether the window is too narrow for the sidebar beside the page.
+fn narrow(cx: &Cx) -> bool {
+    cx.size().0 < NARROW_W
 }
 
-/// Penta-inspired accent override presets (`default` keeps the design preset's native accent).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum AccentPreset {
-    Native,
-    Cyan,
-    Cobalt,
-    Emerald,
-    Amber,
-    Rose,
-}
-
-impl AccentPreset {
-    fn id(self) -> &'static str {
-        match self {
-            AccentPreset::Native => "native",
-            AccentPreset::Cyan => "cyan",
-            AccentPreset::Cobalt => "cobalt",
-            AccentPreset::Emerald => "emerald",
-            AccentPreset::Amber => "amber",
-            AccentPreset::Rose => "rose",
+/// The catalog's links, filtered by the search; a link closes the drawer it is in.
+fn nav_list(s: &App, cx: &Cx) -> El<App> {
+    let query = s.search.trim();
+    let current = *s.router.current();
+    let mut nav = Nav::new("nav", "Components")
+        .density(NavDensity::Compact)
+        .path(current.path())
+        .on_navigate(|s: &mut App, a, href| {
+            s.nav_open = false;
+            if let Some(entry) = <&Entry as Route>::parse(href) {
+                s.go(entry, a);
+            }
+        });
+    // While searching every group with a match is open; otherwise the person's choice holds.
+    if query.is_empty() {
+        nav = nav.bind(&s.nav, |s: &mut App| &mut s.nav);
+    }
+    let mut found = 0;
+    for g in Group::ALL {
+        let mut group = NavGroup::new(g.slug(), g.title())
+            .default_open(!query.is_empty() || g == current.group);
+        let mut any = false;
+        for e in ENTRIES.iter().filter(|e| e.group == g && e.matches(query)) {
+            group = group.item(NavItem::new(e.path(), e.title));
+            any = true;
+            found += 1;
+        }
+        if any {
+            nav = nav.group(group);
         }
     }
-
-    fn from_id(id: &str) -> AccentPreset {
-        match id {
-            "cyan" => AccentPreset::Cyan,
-            "cobalt" => AccentPreset::Cobalt,
-            "emerald" => AccentPreset::Emerald,
-            "amber" => AccentPreset::Amber,
-            "rose" => AccentPreset::Rose,
-            _ => AccentPreset::Native,
-        }
-    }
-
-    fn color(self, scheme: Scheme) -> Option<Color> {
-        let dark = scheme.is_dark();
-        match self {
-            AccentPreset::Native => None,
-            AccentPreset::Cyan => Some(Color::hex(if dark { 0x1BA6E0 } else { 0x0E85B8 })),
-            AccentPreset::Cobalt => Some(Color::hex(if dark { 0x4F8DF7 } else { 0x2563EB })),
-            AccentPreset::Emerald => Some(Color::hex(if dark { 0x34C174 } else { 0x15803D })),
-            AccentPreset::Amber => Some(Color::hex(if dark { 0xE8A33D } else { 0xB45309 })),
-            AccentPreset::Rose => Some(Color::hex(if dark { 0xF06285 } else { 0xBE123C })),
-        }
-    }
-}
-
-/// What the pages keep.
-pub(crate) struct Kit {
-    pub page: Page,
-    pub design: DesignPreset,
-    pub accent: AccentPreset,
-    pub corners: CornerStyle,
-    pub callout_open: bool,
-    // Actions
-    pub acted: String,
-    pub loading: bool,
-    pub saves: u32,
-    pub menu_open: bool,
-    pub lines: bool,
-    pub wrap: bool,
-    pub popover: bool,
-    pub split_open: bool,
-    pub split_mode: &'static str,
-    pub region: Option<usize>,
-    pub region_open: bool,
-    pub files: Vec<(String, String, bool)>,
-    pub file: usize,
-    pub file_tabs: TabsModel,
-    // Controls
-    pub all: [bool; 3],
-    pub plan: Option<usize>,
-    pub view: Option<usize>,
-    pub notify: bool,
-    pub volume: SliderModel,
-    pub quantity: NumberModel,
-    pub name: String,
-    pub fruit: ComboModel,
-    // Feedback
-    pub progress: f64,
-    pub toasts: Toasts,
-    pub banner: bool,
-    pub undone: u32,
-    // Shell
-    pub tab: usize,
-    pub tabs: Vec<String>,
-    pub dialog: bool,
-    pub sheet: Option<Edge>,
-    pub split: SplitModel,
-    pub rail: SidebarModel,
-    pub open_row: Option<String>,
-    pub rows: Vec<(String, String)>,
-    pub hover: HoverModel,
-    pub path: Vec<String>,
-    pub bold: bool,
-    pub card_presses: u32,
-    pub last: String,
-    // Chat
-    pub chat: Vec<pages::Msg>,
-    pub find_open: bool,
-    pub find_query: String,
-    pub find_status: Option<weft::FindStatus>,
-    pub composer: ComposerModel,
-    pub sent_files: usize,
-    // Media
-    pub clip: weft::Video,
-    pub media: weft_kit::MediaModel,
-    pub media_note: String,
-    pub mic_note: String,
-    // Data
-    pub data: pages::DataState,
-    // Pickers & inputs
-    pub price_range: RangeSliderModel,
-    pub picked_color: Hsv,
-    pub release_date: DatePickerModel,
-    pub cal_year: i32,
-    pub cal_month: u8,
-    pub meeting_time: TimeValue,
-    pub scheduled_at: DateTimeValue,
-    pub recorded_key: ShortcutRecorderModel,
-    // Display & disclosure
-    pub roll_count: u32,
-    pub tip_model: TooltipModel,
-    pub col_open: bool,
-    pub acc_open: Vec<String>,
-    pub list_sel: usize,
-    // Studio
-    pub sort_items: Vec<(String, String, Tone)>,
-    pub zoom_canvas: ZoomPanModel,
-    // Blocks & patterns
-    pub cmd: CommandModel,
-    pub cmd_last: String,
-    pub otp: InputOtpModel,
-    pub domain: String,
-    pub url_copied: bool,
-    pub bio: String,
-    pub pinned: bool,
-    pub toggles: Vec<String>,
-    pub alert_open: bool,
-    pub drawer_open: bool,
-    pub overlay_note: String,
-    pub page_num: usize,
-    pub slide_idx: usize,
-    pub rating: u8,
-    // Rune & icons
-    pub rune_user: String,
-    pub rune_secret: String,
-    pub rune_secret_shown: bool,
-    pub rune_token_copied: bool,
-    pub rune_width: f64,
-    pub rune_width_model: NumberFieldModel,
-    pub rune_opacity: f64,
-    pub rune_opacity_model: NumberFieldModel,
-    pub rune_date: DateValue,
-    pub rune_tier: usize,
-    pub rune_ctx: ContextMenuModel,
-    pub rune_ctx_note: String,
-    pub rune_tip: TooltipModel,
-    pub rune_icon_query: String,
-    pub rune_icon_case: bool,
-    pub rune_icon_idx: usize,
-    pub rune_gain: f64,
-    pub rune_gain_model: KnobModel,
-    pub rune_cutoff: f64,
-    pub rune_cutoff_model: KnobModel,
-    pub rune_mix: f64,
-    pub rune_mix_model: KnobModel,
-    pub rune_rich_seg: usize,
-    pub rune_sw_sizes: [bool; 3],
-    pub rune_tags: Vec<String>,
-    pub rune_tag_draft: String,
-    // Workspace & viz
-    pub ws_menubar: MenubarModel,
-    pub ws_note: String,
-    pub ws_multi: MultiSelectModel,
-    pub ws_targets: Vec<String>,
-    pub ws_f_status: Vec<String>,
-    pub ws_f_prio: Vec<String>,
-    pub ws_f_owner: Vec<String>,
-    pub ws_password: String,
-    pub ws_spoiler: bool,
-    pub ws_uploads: Vec<UploadFile>,
-    // Editor & pro
-    pub pro_active_tab: String,
-    pub pro_grp_collapsed: [bool; 2],
-    pub pro_find: FindBarModel,
-    pub pro_note: String,
-    pub pro_line_sel: LineSelection,
-    pub pro_code_copied: bool,
-    pub pro_tt_expanded: Vec<String>,
-    pub pro_ct_expanded: Vec<String>,
-    pub pro_ct_checked: BTreeSet<String>,
-    pub pro_insp_filter: String,
-    pub pro_insp_open: [bool; 2],
-    pub pro_insp_radius: f64,
-    pub pro_insp_r_model: NumberFieldModel,
-    pub pro_insp_blur: bool,
-    pub pro_color: Hsv,
-    pub pro_color_model: ColorInputModel,
-    pub pro_dock_active: usize,
-    pub pro_doc_title: String,
-    pub pro_title_edit: InlineEditModel,
-    // Patterns & ops
-    pub pat_snip_copied: bool,
-    pub pat_note: String,
-    pub pat_selected: Vec<usize>,
-    pub pat_popconfirm: bool,
-    pub pat_range: DateRange,
-    pub pat_range_model: DateRangeModel,
-    pub pat_transfer: TransferModel,
-    pub pat_transfer_target: Vec<String>,
-    // Systems & studio
-    pub sys_hue: f32,
-    pub sys_align: AlignPos,
-    pub sys_tour_step: usize,
-    pub sys_hotkey_query: String,
-    pub sys_term: TerminalModel,
-    pub sys_note: String,
-    // DevTools & data
-    pub dev_trace_sel: Option<String>,
-    pub dev_json_open: BTreeSet<String>,
-    pub dev_log_level: Option<LogLevel>,
-    pub dev_log_query: String,
-    pub dev_kanban: Vec<KanbanColumn>,
-    pub dev_dirty: bool,
-    pub dev_note: String,
-    // Creative studio
-    pub cre_curve: CubicBezier,
-    pub cre_grad: Vec<GradientStop>,
-    pub cre_grad_sel: usize,
-    pub cre_angle: f32,
-    pub cre_light_angle: f32,
-    pub cre_sig: SignatureModel,
-    pub cre_note: String,
-    // AI & spatial
-    pub ai_reason_open: bool,
-    pub ai_tool_status: ToolStatus,
-    pub ai_wave_pos: f32,
-    pub ai_compare: f32,
-    pub ai_gantt_sel: Option<String>,
-    pub ai_node_sel: Option<String>,
-    pub ai_note: String,
-}
-
-impl Kit {
-    fn new() -> Kit {
-        let mut toasts = Toasts::new(3);
-        // The gallery starts with none: scripts push the ones they want.
-        toasts.clear();
-        Kit {
-            page: Page::Controls,
-            design: DesignPreset::Zinc,
-            accent: AccentPreset::Native,
-            corners: CornerStyle::Round,
-            callout_open: true,
-            acted: String::new(),
-            loading: false,
-            saves: 0,
-            menu_open: false,
-            lines: true,
-            wrap: false,
-            popover: false,
-            split_open: false,
-            split_mode: "Merge PR",
-            region: None,
-            region_open: false,
-            files: pages::files(),
-            file: 2,
-            file_tabs: TabsModel::new(),
-            all: [true, false, false],
-            plan: Some(1),
-            view: Some(0),
-            notify: true,
-            volume: SliderModel::new(40.0),
-            quantity: NumberModel::new(2.0),
-            name: String::new(),
-            fruit: ComboModel::new(""),
-            progress: 0.62,
-            toasts,
-            banner: true,
-            undone: 0,
-            tab: 0,
-            tabs: ["Overview", "Activity", "Settings"]
-                .map(String::from)
-                .to_vec(),
-            dialog: false,
-            sheet: None,
-            split: SplitModel::new(180.0).range(80.0, 360.0),
-            rail: SidebarModel::new(),
-            open_row: Some("inbox".into()),
-            rows: [
-                ("inbox", "Inbox"),
-                ("drafts", "Drafts"),
-                ("sent", "Sent"),
-                ("archive", "Archive"),
-            ]
-            .map(|(a, b)| (a.to_string(), b.to_string()))
-            .to_vec(),
-            hover: HoverModel::new(),
-            path: ["Home", "Projects", "Weft"].map(String::from).to_vec(),
-            bold: false,
-            card_presses: 0,
-            last: String::new(),
-            chat: pages::conversation(),
-            find_open: false,
-            find_query: String::new(),
-            find_status: None,
-            composer: ComposerModel::new(),
-            sent_files: 0,
-            // The clip the core gallery bundles, found beside the sources when they are there.
-            clip: weft::Video::from_file(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../gallery/assets/sample.mp4"
-            ))
-            .looping(true),
-            media: weft_kit::MediaModel::new(),
-            media_note: "Nothing pressed yet".into(),
-            mic_note: "Nothing recorded yet".into(),
-            data: pages::DataState::new(),
-            price_range: RangeSliderModel::new(20.0, 75.0),
-            picked_color: Hsv::from_color(weft::Color::rgba8(59, 130, 246, 255)),
-            release_date: DatePickerModel::new(DateValue::new(2026, 12, 4)),
-            cal_year: 2026,
-            cal_month: 12,
-            meeting_time: TimeValue::new(14, 30, 0),
-            scheduled_at: DateTimeValue::new(
-                DateValue::new(2026, 12, 4),
-                TimeValue::new(14, 30, 0),
-            ),
-            recorded_key: ShortcutRecorderModel::new(Some(ShortcutChord::new(
-                weft::Mods {
-                    cmd: true,
-                    ..weft::Mods::default()
-                },
-                "k",
-            ))),
-            roll_count: 128,
-            tip_model: TooltipModel::new(),
-            col_open: true,
-            acc_open: vec!["sec".into()],
-            list_sel: 0,
-            sort_items: vec![
-                (
-                    "Parse & shape".into(),
-                    "Two-tier text cache".into(),
-                    Tone::Accent,
-                ),
-                (
-                    "Layout & paint".into(),
-                    "Subtree translation".into(),
-                    Tone::Success,
-                ),
-                (
-                    "Metal encode".into(),
-                    "Unified memory".into(),
-                    Tone::Neutral,
-                ),
-            ],
-            zoom_canvas: ZoomPanModel::new(),
-            cmd: CommandModel::new(),
-            cmd_last: "Press any command".into(),
-            otp: InputOtpModel::new(6).with_value("482"),
-            domain: "weft".into(),
-            url_copied: false,
-            bio: "Clean Zinc tokens, Solar Linear icons, and 120 Hz Metal rendering.".into(),
-            pinned: true,
-            toggles: vec!["grid".into()],
-            alert_open: false,
-            drawer_open: false,
-            overlay_note: "Ready".into(),
-            page_num: 3,
-            slide_idx: 0,
-            rating: 4,
-            rune_user: "weft-studio".into(),
-            rune_secret: "hunter2-metal".into(),
-            rune_secret_shown: false,
-            rune_token_copied: false,
-            rune_width: 1100.0,
-            rune_width_model: NumberFieldModel::new(),
-            rune_opacity: 92.0,
-            rune_opacity_model: NumberFieldModel::new(),
-            rune_date: DateValue::new(2026, 12, 5),
-            rune_tier: 0,
-            rune_ctx: ContextMenuModel::new(),
-            rune_ctx_note: String::new(),
-            rune_tip: TooltipModel::new(),
-            rune_icon_query: String::new(),
-            rune_icon_case: false,
-            rune_icon_idx: 0,
-            rune_gain: 72.0,
-            rune_gain_model: KnobModel::new(),
-            rune_cutoff: 640.0,
-            rune_cutoff_model: KnobModel::new(),
-            rune_mix: 35.0,
-            rune_mix_model: KnobModel::new(),
-            rune_rich_seg: 0,
-            rune_sw_sizes: [true, true, false],
-            rune_tags: vec!["metal".into(), "120hz".into(), "zero-unsafe".into()],
-            rune_tag_draft: String::new(),
-            ws_menubar: MenubarModel::new(),
-            ws_note: String::new(),
-            ws_multi: MultiSelectModel::new(),
-            ws_targets: vec!["macos".into(), "linux".into()],
-            ws_f_status: vec!["Open".into(), "Review".into()],
-            ws_f_prio: vec!["High".into()],
-            ws_f_owner: Vec::new(),
-            ws_password: "Weft!2026".into(),
-            ws_spoiler: false,
-            ws_uploads: vec![
-                UploadFile::new("weft-kit-0.1.0.crate", "1.4 MB").progress(1.0),
-                UploadFile::new("metal-shaders.zip", "6.8 MB").progress(0.64),
-            ],
-            pro_active_tab: "paint.rs".into(),
-            pro_grp_collapsed: [false, false],
-            pro_find: FindBarModel::with_query("scene"),
-            pro_note: String::new(),
-            pro_line_sel: LineSelection::range(3, 4),
-            pro_code_copied: false,
-            pro_tt_expanded: vec!["core".into()],
-            pro_ct_expanded: vec!["perms-ui".into(), "perms-targets".into()],
-            pro_ct_checked: ["c-core", "c-kit", "t-metal"]
-                .into_iter()
-                .map(String::from)
-                .collect(),
-            pro_insp_filter: String::new(),
-            pro_insp_open: [true, true],
-            pro_insp_radius: 12.0,
-            pro_insp_r_model: NumberFieldModel::new(),
-            pro_insp_blur: true,
-            pro_color: Hsv::from_color(Color::rgba8(59, 130, 246, 255)),
-            pro_color_model: ColorInputModel::new(),
-            pro_dock_active: 0,
-            pro_doc_title: "Weft Render Pipeline".into(),
-            pro_title_edit: InlineEditModel::new(),
-            pat_snip_copied: false,
-            pat_note: String::new(),
-            pat_selected: vec![0, 2],
-            pat_popconfirm: false,
-            pat_range: DateRange::new(DateValue::new(2026, 12, 5), DateValue::new(2026, 12, 11)),
-            pat_range_model: DateRangeModel::new(2026, 12),
-            pat_transfer: TransferModel::new(),
-            pat_transfer_target: vec!["metal".into(), "a11y".into()],
-            sys_hue: 217.0,
-            sys_align: AlignPos::Center,
-            sys_tour_step: 0,
-            sys_hotkey_query: String::new(),
-            sys_term: TerminalModel::with_lines([
-                TerminalLine::command("weft bench --metal"),
-                TerminalLine::toned(Tone::Success, "120.0 FPS · 2.39 ms p99 · 0 frame drops"),
-                TerminalLine::output("Type `help`, `status`, `version`, or `clear`."),
-            ]),
-            sys_note: String::new(),
-            dev_trace_sel: Some("text".into()),
-            dev_json_open: ["$", "$.metrics"].into_iter().map(String::from).collect(),
-            dev_log_level: None,
-            dev_log_query: String::new(),
-            dev_kanban: vec![
-                KanbanColumn::new(
-                    "todo",
-                    "Backlog",
-                    Tone::Neutral,
-                    [KanbanCard::new("WFT-101", "Vulkan swapchain pacing")
-                        .tag("GPU", Tone::Accent)
-                        .assignee("KT")],
-                ),
-                KanbanColumn::new(
-                    "doing",
-                    "In Progress",
-                    Tone::Warning,
-                    [KanbanCard::new("WFT-102", "Trace waterfall spans")
-                        .tag("APM", Tone::Warning)
-                        .assignee("AL")],
-                ),
-                KanbanColumn::new(
-                    "done",
-                    "Shipped",
-                    Tone::Success,
-                    [KanbanCard::new("WFT-100", "Solar Icons 1.5px pass")
-                        .tag("Design", Tone::Success)
-                        .assignee("MH")],
-                ),
-            ],
-            dev_dirty: true,
-            dev_note: String::new(),
-            cre_curve: CubicBezier::EASE_OUT,
-            cre_grad: vec![
-                GradientStop::new(0.0, Color::rgba8(59, 130, 246, 255)),
-                GradientStop::new(0.55, Color::rgba8(20, 184, 166, 255)),
-                GradientStop::new(1.0, Color::rgba8(16, 185, 129, 255)),
-            ],
-            cre_grad_sel: 1,
-            cre_angle: 135.0,
-            cre_light_angle: 315.0,
-            cre_sig: SignatureModel::with_strokes(vec![
-                vec![
-                    Point::new(34.0, 96.0),
-                    Point::new(52.0, 46.0),
-                    Point::new(72.0, 94.0),
-                    Point::new(98.0, 52.0),
-                    Point::new(124.0, 92.0),
-                    Point::new(152.0, 68.0),
-                    Point::new(186.0, 82.0),
-                    Point::new(222.0, 64.0),
-                ],
-                vec![
-                    Point::new(42.0, 108.0),
-                    Point::new(136.0, 104.0),
-                    Point::new(244.0, 100.0),
-                ],
-            ]),
-            cre_note: String::new(),
-            ai_reason_open: false,
-            ai_tool_status: ToolStatus::Pending,
-            ai_wave_pos: 0.42,
-            ai_compare: 0.48,
-            ai_gantt_sel: Some("g-kit".into()),
-            ai_node_sel: Some("lay".into()),
-            ai_note: String::new(),
-        }
-    }
-
-    /// The notice the buttons of the feedback page push.
-    pub(crate) fn notify_saved(&mut self) {
-        self.toasts.push(
-            Toast::new(weft_kit::Tone::Success, "Changes saved.")
-                .title("Saved")
-                .action("Undo"),
-        );
-    }
-
-    pub(crate) fn all_state(&self) -> Check {
-        match self.all.iter().filter(|&&b| b).count() {
-            0 => Check::Off,
-            3 => Check::On,
-            _ => Check::Mixed,
-        }
-    }
-}
-
-const SIDEBAR_W: f32 = 200.0;
-
-fn nav_item(cx: &Cx, page: Page, selected: bool) -> El<Kit> {
-    let t = cx.theme();
-    let c = &t.colors;
-    let active_bg = if t.scheme.is_dark() {
-        c.overlay
+    if found == 0 {
+        Text::new("No component matches.")
+            .ink(TextInk::Muted)
+            .build(cx)
+            .key("nav-empty")
     } else {
-        c.sunken
-    };
-    let pressed_bg = if t.scheme.is_dark() {
-        c.line_strong
-    } else {
-        c.line
-    };
-    row()
-        .key(format!("nav-{}", page.id()))
-        .role(Role::ListItem)
-        .label(page.name())
-        .selected(selected)
-        .h(26.0)
-        .pad_xy(t.spacing.s3, 0.0)
-        .radius(t.radii.small)
-        .fill(if selected {
-            active_bg
-        } else {
-            weft::Color::TRANSPARENT
-        })
-        .hover_fill(if selected { active_bg } else { pages::hover(t) })
-        .pressed_fill(pressed_bg)
-        .pressed_scale(0.98)
-        .animate(Motion::ease(t.motion.fast))
-        .cursor(Cursor::Pointer)
-        .align(Align::Center)
-        .focusable()
-        .focus_ring(c.focus_ring)
-        .on_press(move |s: &mut Kit| s.page = page)
-        .on_key_with(move |s: &mut Kit, a: &mut Act, ev: &KeyEvent| {
-            if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
-                return false;
-            }
-            let all = Page::ALL;
-            let at = all.iter().position(|p| *p == page).unwrap_or(0);
-            let to = match ev.key.as_str() {
-                "ArrowDown" => all[(at + 1) % all.len()],
-                "ArrowUp" => all[(at + all.len() - 1) % all.len()],
-                _ => return false,
-            };
-            s.page = to;
-            a.focus(Key::from(format!("nav-{}", to.id())));
-            true
-        })
-        .child(
-            text(page.name())
-                .font_size(t.text.sm.size)
-                .weight(if selected {
-                    t.text.weight.medium
-                } else {
-                    t.text.weight.regular
-                })
-                .color(if selected {
-                    c.text_strong
-                } else {
-                    c.text_muted
-                }),
-        )
+        nav.build(cx)
+    }
 }
 
-fn sidebar(s: &Kit, cx: &Cx) -> El<Kit> {
-    let t = cx.theme();
-    let c = &t.colors;
-    col()
-        .key("sidebar")
-        .role(Role::List)
-        .label("Pages")
-        .w(SIDEBAR_W)
+fn search(s: &App, cx: &Cx) -> El<App> {
+    SearchBar::new("search", "Search components", s.search.clone())
+        .placeholder("Search components")
+        .on_change(|s: &mut App, _, q| s.search = q)
+        .on_clear(|s: &mut App, _| s.search.clear())
+        .build(cx)
         .shrink(0.0)
+}
+
+fn count_label() -> String {
+    format!("{} components", ENTRIES.len())
+}
+
+fn sidebar(s: &App, cx: &Cx) -> El<App> {
+    let t = cx.theme();
+    Card::new()
+        .style(CardStyle::Panel)
         .pad(t.spacing.s2)
-        .gap(2.0)
-        .fill(c.raised)
-        .border(1.0, c.line)
-        .radius(t.radii.large)
         .child(
             col()
-                .pad_xy(t.spacing.s3, t.spacing.s2)
+                .shrink(0.0)
+                .pad_xy(t.spacing.s2, t.spacing.s1)
                 .gap(2.0)
+                .child(Heading::new("weft kit").size(TypeSize::Lg).build(cx))
                 .child(
-                    text("weft kit")
-                        .font_size(t.text.lg.size)
-                        .weight(t.text.weight.semibold)
-                        .color(c.text_strong),
-                )
-                .child(
-                    text(match s.design {
-                        DesignPreset::Zinc => "Zinc tokens · Solar Icons",
-                        DesignPreset::Penta => "Penta Glass · Solar Icons",
-                        DesignPreset::Classic => "Classic Weft · Solar Icons",
-                    })
-                    .font_size(t.text.xs.size)
-                    .color(c.text_muted),
+                    Text::new(count_label())
+                        .size(TypeSize::Xs)
+                        .ink(TextInk::Muted)
+                        .build(cx),
                 ),
         )
-        .child(
-            weft::el()
-                .w_full()
-                .h(1.0)
-                .fill(c.line)
-                .margin_xy(0.0, t.spacing.s1),
-        )
+        .child(search(s, cx))
         .child(
             col()
+                .key("nav-scroll")
+                .w_full()
                 .grow(1.0)
                 .min_h(0.0)
                 .scroll_y()
-                .gap(2.0)
-                .children(Page::ALL.iter().map(|&p| nav_item(cx, p, p == s.page))),
+                .hide_bar_y()
+                .child(nav_list(s, cx)),
         )
-        .child(
-            weft::el()
-                .w_full()
-                .h(1.0)
-                .fill(c.line)
-                .margin_xy(0.0, t.spacing.s1),
-        )
-        .child(sidebar_theme_controls(s, cx))
+        .build(cx)
+        .w(SIDEBAR_W)
+        .shrink(0.0)
+        .h_full()
 }
 
-fn apply_appearance(
-    design: DesignPreset,
-    accent: AccentPreset,
-    corners: CornerStyle,
-    scheme: Scheme,
-    a: &mut Act,
-) {
-    a.set_scheme(scheme);
-    let mut theme = match design {
-        DesignPreset::Zinc => Theme::for_scheme(scheme),
-        DesignPreset::Penta => Theme::penta_for_scheme(scheme),
-        DesignPreset::Classic => Theme::classic_for_scheme(scheme),
-    };
-    if let Some(color) = accent.color(scheme) {
-        theme = theme.with_accent(color);
-    }
-    if design != DesignPreset::Classic || corners != CornerStyle::Round {
-        theme = theme.with_corners(corners);
-    }
-    a.set_theme(theme);
+/// The sidebar of a narrow window: a sheet from the leading edge over a scrim, closed by a
+/// link, Escape, its close button or a press outside it.
+fn nav_drawer(s: &App, cx: &Cx) -> [El<App>; 2] {
+    let w = cx.size().0;
+    Sheet::new("nav-drawer", "weft kit", Edge::Left)
+        .description(count_label())
+        .close_label("Close")
+        .size((w - 48.0).min(SIDEBAR_W + 32.0))
+        .scroll_body(true)
+        .initial_focus("search:input")
+        .child(search(s, cx))
+        .child(nav_list(s, cx))
+        .on_dismiss(|s: &mut App, _| s.nav_open = false)
+        .build(cx)
 }
 
-fn compact_seg<const N: usize>(
-    cx: &Cx,
-    key: &str,
-    label: &str,
-    items: [&str; N],
-    selected: usize,
-    on_pick: impl Fn(&mut Kit, &mut Act, usize) + 'static,
-) -> El<Kit> {
+fn top_bar(s: &App, entry: &'static Entry, cx: &Cx) -> El<App> {
     let t = cx.theme();
-    let c = &t.colors;
-    let active_bg = if t.scheme.is_dark() {
-        c.overlay
-    } else {
-        c.raised
-    };
-    let on_pick = std::rc::Rc::new(on_pick);
-    let mut pill = weft::el()
-        .key(format!("{key}:pill"))
+    let mut bar = row()
+        .key("top-bar")
+        .w_full()
+        .align(Align::Center)
+        .gap(t.spacing.s2);
+    if narrow(cx) {
+        bar = bar.child(
+            NavIcon::new("nav-toggle", "Components")
+                .active(s.nav_open)
+                .on_press(|s: &mut App, open| s.nav_open = open)
+                .build(cx),
+        );
+    }
+    bar.child(
+        Text::new(format!("{} / {}", entry.group.title(), entry.title))
+            .ink(TextInk::Muted)
+            .build(cx)
+            .key("top-bar-title")
+            .min_w(0.0)
+            .grow(1.0),
+    )
+    .child(
+        ThemeSwitcher::new(
+            "theme",
+            "Appearance",
+            ["Light", "Dark", "System"],
+            s.style.scheme,
+        )
+        .on_change(|s: &mut App, _, choice| s.style.scheme = choice)
+        .build(cx),
+    )
+    .child(
+        IconButton::new("style-toggle", "Style", Builtin::Settings)
+            .selected(s.style_open)
+            .on_press(|s: &mut App, _| s.style_open = !s.style_open)
+            .build(cx),
+    )
+}
+
+fn view(s: &App, cx: &Cx) -> El<App> {
+    let t = cx.theme();
+    let entry = *s.router.current();
+    let content = col()
+        .key("content")
         .w(0.0)
         .grow(1.0)
         .h_full()
-        .radius(t.radii.small)
-        .fill(active_bg)
-        .animate(Motion::spring_bouncy(0.28, 0.14));
-    if t.scheme.is_dark() {
-        pill = pill.border(1.0, c.line_strong);
-    }
-    let glide = row()
-        .absolute()
-        .left(2.0)
-        .right(2.0)
-        .top(2.0)
-        .bottom(2.0)
-        .a11y_hidden(true)
-        .child(weft::el().w(0.0).grow(selected as f32))
-        .child(pill)
-        .child(weft::el().w(0.0).grow((N - 1 - selected) as f32));
-    let mut strip = row()
-        .key(key)
-        .role(Role::RadioGroup)
-        .label(label)
-        .w_full()
-        .h(28.0)
-        .pad(2.0)
-        .fill(c.sunken)
-        .radius(t.radii.medium)
-        .align(Align::Center)
-        .child(glide);
-    for (i, name) in items.into_iter().enumerate() {
-        let on = i == selected;
-        let cb = std::rc::Rc::clone(&on_pick);
-        let cell = row()
-            .key(format!("{key}:{i}"))
-            .role(Role::Radio)
-            .label(name)
-            .checked(on)
-            .w(0.0)
-            .grow(1.0)
-            .h_full()
-            .radius(t.radii.small)
-            .fill(Color::TRANSPARENT)
-            .hover_fill(if on {
-                Color::TRANSPARENT
-            } else {
-                pages::hover(t)
-            })
-            .pressed_scale(0.96)
-            .align(Align::Center)
-            .justify(Justify::Center)
-            .cursor(Cursor::Pointer)
-            .focusable()
-            .focus_ring(c.focus_ring)
-            .animate(Motion::ease(t.motion.fast))
-            .on_press_with(move |s, a| cb(s, a, i))
-            .child(
-                text(name)
-                    .font_size(t.text.xs.size)
-                    .weight(if on {
-                        t.text.weight.medium
-                    } else {
-                        t.text.weight.regular
-                    })
-                    .color(if on { c.text_strong } else { c.text_muted }),
-            );
-        strip = strip.child(cell);
-    }
-    strip
-}
-
-fn sidebar_theme_controls(s: &Kit, cx: &Cx) -> El<Kit> {
-    let t = cx.theme();
-    let c = &t.colors;
-    let scheme = t.scheme;
-    let design_idx = match s.design {
-        DesignPreset::Zinc => 0,
-        DesignPreset::Penta => 1,
-        DesignPreset::Classic => 2,
-    };
-    let scheme_idx = usize::from(scheme.is_dark());
-    let corner_idx = match s.corners {
-        CornerStyle::Sharp => 0,
-        CornerStyle::Soft => 1,
-        CornerStyle::Round => 2,
-    };
-    let native_dot = match s.design {
-        DesignPreset::Zinc => {
-            if scheme.is_dark() {
-                Color::hex(0xFAFAFA)
-            } else {
-                Color::hex(0x18181B)
-            }
-        }
-        DesignPreset::Penta => Color::hex(if scheme.is_dark() { 0x1BA6E0 } else { 0x0E85B8 }),
-        DesignPreset::Classic => Color::hex(if scheme.is_dark() { 0x4C9BFF } else { 0x0A60D0 }),
-    };
-    let swatches = [
-        Swatch::new("native", "Default accent", native_dot),
-        Swatch::new(
-            "cyan",
-            "Tern Cyan",
-            Color::hex(if scheme.is_dark() { 0x1BA6E0 } else { 0x0E85B8 }),
-        ),
-        Swatch::new(
-            "cobalt",
-            "Cobalt",
-            Color::hex(if scheme.is_dark() { 0x4F8DF7 } else { 0x2563EB }),
-        ),
-        Swatch::new(
-            "emerald",
-            "Emerald",
-            Color::hex(if scheme.is_dark() { 0x34C174 } else { 0x15803D }),
-        ),
-        Swatch::new(
-            "amber",
-            "Amber",
-            Color::hex(if scheme.is_dark() { 0xE8A33D } else { 0xB45309 }),
-        ),
-        Swatch::new(
-            "rose",
-            "Rose",
-            Color::hex(if scheme.is_dark() { 0xF06285 } else { 0xBE123C }),
-        ),
-    ];
-
-    col()
-        .w_full()
-        .pad_xy(t.spacing.s1, t.spacing.s1)
-        .gap(t.spacing.s2)
+        .min_h(0.0)
+        .gap(t.spacing.s3)
+        .child(top_bar(s, entry, cx))
         .child(
             col()
+                .key("content-scroll")
                 .w_full()
-                .gap(4.0)
+                .grow(1.0)
+                .min_h(0.0)
+                .scroll_y()
+                .child(el().key("content-top").w_full().h(0.0))
                 .child(
-                    text("Design")
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_muted),
-                )
-                .child(compact_seg(
-                    cx,
-                    "gallery-design",
-                    "Design style",
-                    ["Zinc", "Penta", "Classic"],
-                    design_idx,
-                    move |k, a, idx| {
-                        k.design = match idx {
-                            1 => DesignPreset::Penta,
-                            2 => DesignPreset::Classic,
-                            _ => DesignPreset::Zinc,
-                        };
-                        apply_appearance(k.design, k.accent, k.corners, scheme, a);
-                    },
-                )),
-        )
-        .child(
-            col()
-                .w_full()
-                .gap(4.0)
-                .child(
-                    text("Appearance")
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_muted),
-                )
-                .child(compact_seg(
-                    cx,
-                    "gallery-scheme",
-                    "Color scheme",
-                    ["Light", "Dark"],
-                    scheme_idx,
-                    move |k, a, idx| {
-                        let next = if idx == 1 {
-                            Scheme::Dark
-                        } else {
-                            Scheme::Light
-                        };
-                        apply_appearance(k.design, k.accent, k.corners, next, a);
-                    },
-                )),
-        )
-        .child(
-            col()
-                .w_full()
-                .gap(4.0)
-                .child(
-                    text("Accent")
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_muted),
-                )
-                .child(
-                    SwatchPicker::new(
-                        "gallery-accent",
-                        "Accent color",
-                        swatches,
-                        Some(s.accent.id()),
-                    )
-                    .size(16.0)
-                    .on_select(move |k: &mut Kit, a, id| {
-                        k.accent = AccentPreset::from_id(&id);
-                        apply_appearance(k.design, k.accent, k.corners, scheme, a);
-                    })
-                    .build(cx),
+                    col()
+                        .w_full()
+                        .pad_xy(t.spacing.s2, t.spacing.s2)
+                        .child(pages::page(entry, s, cx)),
                 ),
-        )
-        .child(
-            col()
-                .w_full()
-                .gap(4.0)
-                .child(
-                    text("Corners")
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_muted),
-                )
-                .child(compact_seg(
-                    cx,
-                    "gallery-corners",
-                    "Corner style",
-                    ["Sharp", "Soft", "Round"],
-                    corner_idx,
-                    move |k, a, idx| {
-                        k.corners = match idx {
-                            0 => CornerStyle::Sharp,
-                            1 => CornerStyle::Soft,
-                            _ => CornerStyle::Round,
-                        };
-                        apply_appearance(k.design, k.accent, k.corners, scheme, a);
-                    },
-                )),
-        )
-}
-
-fn content(s: &Kit, cx: &Cx) -> El<Kit> {
-    let t = cx.theme();
-    let c = &t.colors;
-    let body = match s.page {
-        Page::Actions => pages::actions(s, cx),
-        Page::Controls => pages::controls(s, cx),
-        Page::Inputs => pages::inputs(s, cx),
-        Page::Display => pages::display(s, cx),
-        Page::Feedback => pages::feedback(s, cx),
-        Page::Shell => pages::shell(s, cx),
-        Page::Studio => pages::studio(s, cx),
-        Page::Blocks => pages::blocks(s, cx),
-        Page::Rune => pages::rune(s, cx),
-        Page::Workspace => pages::workspace(s, cx),
-        Page::Pro => pages::pro(s, cx),
-        Page::Patterns => pages::patterns(s, cx),
-        Page::Systems => pages::systems(s, cx),
-        Page::DevTools => pages::devtools(s, cx),
-        Page::Creative => pages::creative(s, cx),
-        Page::AiSpatial => pages::ai_spatial(s, cx),
-        Page::Chat => pages::chat(s, cx),
-        Page::Media => pages::media(s, cx),
-        Page::Data => pages::data(s, cx),
-    };
-    col()
-        .key(format!("page-{}", s.page.id()))
-        .w(0.0)
-        .grow(1.0)
-        .pad(t.spacing.s2)
-        .gap(t.spacing.s4)
-        .enter(Transition::fade(Motion::spring_bouncy(0.24, 0.06)).offset(0.0, 8.0))
-        .child(
-            col()
-                .gap(4.0)
-                .child(
-                    text(s.page.name())
-                        .role(Role::Heading)
-                        .font_size(t.text.xl.size)
-                        .weight(t.text.weight.bold)
-                        .color(c.text_strong),
-                )
-                .child(
-                    text(s.page.blurb())
-                        .font_size(t.text.sm.size)
-                        .color(c.text_muted),
-                ),
-        )
-        .child(body)
-}
-
-fn view(s: &Kit, cx: &Cx) -> El<Kit> {
-    if s.page == Page::Media && s.media.is_full_window() {
-        return pages::full_window(s, cx);
-    }
-    let t = cx.theme();
+        );
+    let narrow = narrow(cx);
     let mut root = row()
         .fill(t.colors.page)
         .pad(12.0)
         .gap(12.0)
-        .child(sidebar(s, cx))
-        .child(content(s, cx));
-    if s.page == Page::Shell {
-        root = pages::shell_overlays(root, s, cx);
+        .children((!narrow).then(|| sidebar(s, cx)))
+        .child(content)
+        .children(pages::overlays(entry, s, cx));
+    if narrow && s.nav_open {
+        root = root.children(nav_drawer(s, cx));
     }
-    if s.page == Page::Blocks {
-        root = pages::blocks_overlays(root, s, cx);
+    if s.style_open {
+        let panel = StylePanel::new("style-panel", "Style", &s.style, |s: &mut App| &mut s.style);
+        root = root.children(
+            StyleOverlay::new("style", "Style", panel)
+                .close_label("Close")
+                .on_dismiss(|s: &mut App, _| s.style_open = false)
+                .build(cx),
+        );
     }
-    root = root.child(pages::toasts(s, cx));
     root
 }
 
-fn main() -> Result<(), String> {
-    let args = Args::from_env()?;
-    args.launch_with("weft kit", (1100.0, 900.0), Kit::new(), view, setup)
+/// Takes `--page <id>` out of the arguments: the entry the gallery opens on.
+fn page_arg(args: &mut Vec<String>) -> Result<&'static Entry, String> {
+    let Some(at) = args.iter().position(|a| a == "--page") else {
+        return Ok(catalog::home());
+    };
+    args.remove(at);
+    if at >= args.len() {
+        return Err("--page needs a value".to_string());
+    }
+    let id = args.remove(at);
+    catalog::find(&id).ok_or_else(|| format!("--page: no catalog entry `{id}`"))
 }
 
-/// Cmd+F opens the find field of the chat, and what the search finds is told to the page.
-fn setup(rt: &mut weft::Runtime<Kit>) {
-    rt.set_shortcuts(weft::Shortcuts::new().bind("mod+f", "find", pages::open_find));
-    rt.on_find(|s: &mut Kit, st| s.find_status = Some(st.clone()));
-    rt.on_recording(|s: &mut Kit, _, ev| {
-        s.mic_note = match ev {
-            weft::RecordingEvent::Permission(p) => format!("Microphone: {p:?}"),
-            weft::RecordingEvent::Started => "Recording".to_string(),
-            weft::RecordingEvent::Finished(r) => {
-                format!("Recorded {}", weft::format_time(r.duration))
+fn main() -> Result<(), String> {
+    let mut raw: Vec<String> = std::env::args().skip(1).collect();
+    let home = page_arg(&mut raw)?;
+    let args = Args::parse(raw)?;
+    let online = online(&args);
+    args.launch_with(
+        "weft kit",
+        (1100.0, 900.0),
+        App::new(home),
+        view,
+        move |rt| {
+            setup(rt, online);
+        },
+    )
+}
+
+/// Whether the gallery may reach the network: in a window, unless `WEFT_GALLERY_OFFLINE=1`;
+/// with no window, only with `WEFT_GALLERY_ONLINE=1`.
+fn online(args: &Args) -> bool {
+    let set = |name: &str| std::env::var_os(name).is_some_and(|v| v == "1");
+    !set("WEFT_GALLERY_OFFLINE") && (!args.headless() || set("WEFT_GALLERY_ONLINE"))
+}
+
+/// The routes (deep links, back and forward) and what each directory of pages adds.
+fn setup(rt: &mut Runtime<App>, online: bool) {
+    rt.on_open(Router::open_handler(|s: &mut App| &mut s.router));
+    rt.on_back(App::back);
+    rt.on_forward(App::forward);
+    let keys = Shortcuts::new()
+        .bind("mod+[", "back", |s: &mut App, a| {
+            s.back(a);
+        })
+        .bind("mod+]", "forward", |s: &mut App, a| {
+            s.forward(a);
+        });
+    rt.set_shortcuts(pages::shortcuts(keys));
+    pages::setup(rt, online);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The keys in `node` and under it, in tree order.
+    fn keys<'a>(node: &'a serde_json::Value, out: &mut Vec<&'a str>) {
+        if let Some(k) = node.get("key").and_then(|k| k.as_str()) {
+            out.push(k);
+        }
+        for child in node
+            .get("children")
+            .and_then(|c| c.as_array())
+            .into_iter()
+            .flatten()
+        {
+            keys(child, out);
+        }
+    }
+
+    /// Every catalog entry has a page, and every page builds and lays out without panicking,
+    /// in light and in dark, with no key twice in its tree: a script finds the first element of
+    /// a key, so a second one would make its checks measure the wrong element.
+    #[test]
+    fn every_entry_has_a_page() {
+        let mut twice = Vec::new();
+        for entry in ENTRIES.iter() {
+            for dark in [false, true] {
+                let mut rt = Runtime::new(App::new(entry), view, (1100.0, 900.0), 1.0, dark);
+                setup(&mut rt, false);
+                rt.frame();
+                if dark {
+                    continue;
+                }
+                let tree = rt.tree();
+                let mut all = Vec::new();
+                keys(&tree, &mut all);
+                all.sort_unstable();
+                for pair in all.windows(2) {
+                    let dup = (entry.id, pair[0].to_string());
+                    if pair[0] == pair[1] && twice.last() != Some(&dup) {
+                        twice.push(dup);
+                    }
+                }
             }
-            weft::RecordingEvent::Failed(e) => format!("Not recorded: {e}"),
-        };
-    });
+        }
+        assert!(twice.is_empty(), "keys found twice on a page: {twice:?}");
+    }
 }

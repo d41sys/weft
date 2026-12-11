@@ -1,0 +1,151 @@
+# Theming and Behaviour: the appearance, the live theme settings, settings cards, the data
+# theme; focus traps, arrow keys and words for tools only.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/motion_effects_theming-theming.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:theming
+settle
+
+# ThemeSwitcher: it is the gallery's own appearance; dark and back to light.
+press nav:/theming/theme-switcher
+settle
+expect page-theme-switcher w > 600
+press theme-switcher-demo:1
+settle
+expect theme-switcher-note text = "Appearance: Dark"
+snapshot motion_effects_theming-theme-switcher-dark
+press theme-switcher-words:0
+settle
+expect theme-switcher-note text = "Appearance: Light"
+snapshot motion_effects_theming-theme-switcher-light
+press theme-switcher-demo:2
+settle
+expect theme-switcher-note text = "Appearance: System"
+
+# StylePanel: the gallery's settings.
+press nav:/theming/style-panel
+settle
+expect page-style-panel w > 600
+expect style-panel-demo w > 300
+snapshot motion_effects_theming-style-panel-light
+dark on
+settle
+snapshot motion_effects_theming-style-panel-dark
+dark off
+settle
+
+# StyleOverlay: open from the left, close by Escape.
+press nav:/theming/style-overlay
+settle
+expect page-style-overlay w > 600
+press style-overlay-edge:1
+settle
+press style-overlay-open
+settle
+expect style-overlay-panel w > 200
+snapshot motion_effects_theming-style-overlay-light
+key Escape
+settle
+expect-missing style-overlay-panel
+dark on
+settle
+snapshot motion_effects_theming-style-overlay-dark
+dark off
+settle
+
+# Setting: switch, segment and the danger button.
+press nav:/theming/setting
+settle
+expect page-setting w > 600
+press setting-notify
+settle
+press setting-digest:1
+settle
+expect setting-note text = "Email on, digest weekly, profile private"
+press setting-delete
+settle
+expect setting-danger-note text = "Asked to delete the workspace"
+snapshot motion_effects_theming-setting-light
+dark on
+settle
+snapshot motion_effects_theming-setting-dark
+dark off
+settle
+
+# DataThemeProvider: mode and variant reach every chart inside.
+press nav:/theming/data-theme-provider
+settle
+expect page-data-theme-provider w > 600
+press data-theme-mode:2
+settle
+press data-theme-variant:1
+settle
+expect data-theme-line w > 300
+snapshot motion_effects_theming-data-theme-provider-light
+dark on
+settle
+snapshot motion_effects_theming-data-theme-provider-dark
+dark off
+settle
+
+press nav:group:behaviour
+settle
+
+# FocusTrap: Tab goes round inside, Escape lets go.
+press nav:/behaviour/focus-trap
+settle
+expect page-focus-trap w > 600
+press focus-trap-start
+settle
+expect focus-trap-a focused = true
+key Tab
+key Tab
+expect focus-trap-release focused = true
+key Tab
+expect focus-trap-a focused = true
+key Tab shift
+expect focus-trap-release focused = true
+snapshot motion_effects_theming-focus-trap-light
+key Escape
+settle
+expect focus-trap-note text = "Let go by Escape"
+expect focus-trap-start focused = true
+
+# ArrowNavigation: the arrows rove over the tools and skip the disabled one; the list
+# keeps its highlight.
+press nav:/behaviour/arrow-navigation
+settle
+expect page-arrow-navigation w > 600
+focus arrow-nav-tool-0
+key ArrowRight
+key ArrowRight
+key ArrowRight
+expect arrow-nav-tool-4 focused = true
+expect arrow-nav-tool-note text = "Current tool: Delete"
+key Home
+expect arrow-nav-tool-0 focused = true
+focus arrow-nav-list
+key ArrowDown
+key ArrowDown
+key Enter
+settle
+expect arrow-nav-list-note text = "Highlighted Sent, picked Sent"
+snapshot motion_effects_theming-arrow-navigation-light
+
+# VisuallyHidden: heard, not seen; the skip link shows while focused.
+press nav:/behaviour/visually-hidden
+settle
+expect page-visually-hidden w > 600
+expect-a11y visually-hidden-words-text name = "3 unread messages"
+expect visually-hidden-words w = 1
+expect visually-hidden-skip-link w < 2
+focus visually-hidden-text:code:header
+key Tab
+settle
+expect visually-hidden-skip-link focused = true
+expect visually-hidden-skip-link w > 60
+snapshot motion_effects_theming-visually-hidden-light

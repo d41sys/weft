@@ -1,13 +1,19 @@
-//! Margin, z-index, self-alignment, rotation and scale, gradients, backdrop blur and blend modes:
-//! where boxes go, what the pointer finds, and the pixels.
+//! Margin, z-index, self-alignment, rotation and scale, gradients, backdrop blur, blend modes
+//! and opacity: where boxes go, what the pointer finds, and the pixels.
 
-use weft_core::{Align, BlendMode, Color, Cx, Edges, El, RgbaImage, Runtime, col, el, row};
-use weft_gfx::{Cmd, Paint};
+use std::time::Duration;
+
+use weft_core::{
+    Align, BlendMode, Color, Cx, Edges, El, Picture, RgbaImage, Runtime, col, el, image, row, text,
+};
+use weft_gfx::{Cmd, Paint, encode_png};
 
 #[derive(Default)]
 struct App {
     pressed: Vec<&'static str>,
     lift_first: bool,
+    /// Each faded sample holds a second, all but clear, shape: it is drawn through a layer.
+    layered: bool,
 }
 
 const RED: Color = Color::new(1.0, 0.0, 0.0, 1.0);
@@ -369,4 +375,95 @@ fn a_blend_mode_mixes_the_box_with_what_is_behind_it() {
     // Green times red is black; the red around the box is as it was.
     assert_eq!(px(&multiplied, 50, 50), [0, 0, 0]);
     assert_eq!(px(&multiplied, 5, 5), [255, 0, 0]);
+}
+
+// ---- Opacity without a layer ----
+
+thread_local! {
+    /// 8 x 8: red, then green, blue and a half-clear orange in its quarters.
+    static PHOTO: Picture = Picture::from_bytes({
+        let mut data = Vec::new();
+        for y in 0..8 {
+            for x in 0..8 {
+                data.extend_from_slice(match (x < 4, y < 4) {
+                    (true, true) => &[230, 20, 20, 255],
+                    (false, true) => &[20, 200, 40, 255],
+                    (true, false) => &[30, 40, 220, 255],
+                    (false, false) => &[240, 140, 20, 128],
+                });
+            }
+        }
+        encode_png(&RgbaImage {
+            width: 8,
+            height: 8,
+            data,
+            space: Default::default(),
+        })
+    });
+}
+
+/// A rect, a rounded border, text and an image, each in a box at 45 % opacity: one shape in
+/// each, drawn fainter without a layer, or with a second shape that is all but clear, which
+/// keeps the layer.
+fn faded(s: &App, _: &Cx) -> El<App> {
+    let shapes: [El<App>; 4] = [
+        el().size(60.0, 40.0).fill(RED),
+        el().size(60.0, 40.0).radius(14.0).border(4.0, BLUE),
+        text("Wag").font_size(30.0).color(BLACK),
+        PHOTO.with(|p| image(p).size(48.0, 48.0)),
+    ];
+    let mut out = row().size(400.0, 100.0).fill(WHITE).gap(20.0).pad(10.0);
+    for shape in shapes {
+        let mut sample = el().opacity(0.45).child(shape);
+        if s.layered {
+            sample = sample.child(
+                el().absolute()
+                    .left(0.0)
+                    .top(0.0)
+                    .size(1.0, 1.0)
+                    .fill(Color::new(0.0, 0.0, 0.0, 0.001)),
+            );
+        }
+        out = out.child(sample);
+    }
+    out
+}
+
+#[test]
+fn a_faded_shape_drawn_without_a_layer_looks_as_it_does_in_one() {
+    let mut rt = runtime(faded, (400.0, 100.0));
+    assert!(rt.wait_for_pictures(Duration::from_secs(10)));
+    let layers = |rt: &mut Runtime<App>| {
+        rt.frame()
+            .cmds
+            .iter()
+            .filter(|c| matches!(c, Cmd::PushLayer(_)))
+            .count()
+    };
+    assert_eq!(layers(&mut rt), 0, "one shape each: no layer");
+    let Some(fast) = picture(&mut rt) else {
+        return;
+    };
+    rt.update(|s, _| s.layered = true);
+    assert_eq!(layers(&mut rt), 4, "two shapes each: a layer each");
+    let Some(layered) = picture(&mut rt) else {
+        return;
+    };
+    assert_eq!((fast.width, fast.height), (layered.width, layered.height));
+    let (mut worst, mut at) = (0u8, 0);
+    for (i, (a, b)) in fast.data.iter().zip(&layered.data).enumerate() {
+        if a.abs_diff(*b) > worst {
+            (worst, at) = (a.abs_diff(*b), i / 4);
+        }
+    }
+    let w = fast.width as usize;
+    assert!(
+        worst <= 3,
+        "the two differ by {worst} at ({}, {})",
+        at % w,
+        at / w
+    );
+    // And the samples are there, faded: the middle of the red rect is pink.
+    let pink = px(&fast, 40, 40);
+    assert!(pink[0] > 240 && (130..175).contains(&pink[1]), "{pink:?}");
 }

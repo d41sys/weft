@@ -4,7 +4,7 @@ use std::cell::{Cell, RefCell};
 
 use crate::dnd::DragView;
 use crate::el::Key;
-use crate::field::FieldSelection;
+use crate::field::{FieldComposition, FieldSelection};
 use crate::formats::{Date, Formats};
 use crate::image::{Picture, PictureKey, PictureState};
 use crate::media::{RecorderState, Sound, SoundState, Video, VideoState};
@@ -25,11 +25,12 @@ pub(crate) const READ_SYSTEM: u8 = 32;
 pub(crate) const READ_TUNE: u8 = 64;
 
 /// Where the focus is, as keys: the focused element's own key, and the keys of the elements
-/// around it, innermost first.
+/// around it, innermost first; and whether it shows (it was reached from the keyboard).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct FocusPath {
     pub focused: Option<Key>,
     pub within: Vec<Key>,
+    pub visible: bool,
 }
 
 impl FocusPath {
@@ -42,20 +43,57 @@ impl FocusPath {
     }
 
     pub fn answer(&self, ask: &Ask) -> bool {
-        if ask.within {
-            self.within(&ask.key)
-        } else {
-            self.is(&ask.key)
+        match ask.of {
+            AskOf::Is => self.is(&ask.key),
+            AskOf::Within => self.within(&ask.key),
+            AskOf::Visible => self.visible,
         }
     }
+}
+
+/// What a view asked about the focus.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum AskOf {
+    /// Whether the element with the key has it.
+    Is,
+    /// Whether the element with the key, or one in it, has it.
+    Within,
+    /// Whether it was reached from the keyboard (the key is empty).
+    Visible,
 }
 
 /// A question a view asked about the focus, and what it was told.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Ask {
     pub key: String,
-    pub within: bool,
+    pub of: AskOf,
     pub answer: bool,
+}
+
+/// A step of a clock a view asked for (`Cx::phase`, `Cx::phased`), and what it was told.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct PhaseAsk {
+    pub period: f32,
+    pub step: u64,
+    /// What the ask is known by, unique for the runtime's life: the token of a `phased` ask
+    /// (`Phased`) that the elements drawn from it carry (`El::phased`).
+    pub id: u64,
+    /// Asked by `phased`: it does not wake the window while every element drawn from it is
+    /// out of sight.
+    pub local: bool,
+    /// The ask is `local`, some element is drawn from it, and every one is out of sight, as of
+    /// the last layout or scroll: its next step does not wake the window.
+    pub held: bool,
+}
+
+/// The step `Cx::phased` told the view, and the ask it answers: the element drawn from the step
+/// says so with `El::phased(token)`, so that whether that ask wakes the window depends on
+/// where that element is and on no other.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Phased {
+    /// Which step of the clock the window is in, as `Cx::phase` tells it.
+    pub step: u64,
+    pub(crate) ask: u64,
 }
 
 /// A question a view asked about the selection of a field, and what it was told.
@@ -65,10 +103,18 @@ pub(crate) struct SelectionAsk {
     pub answer: Option<FieldSelection>,
 }
 
+/// A question a view asked about what an input method composes in a field, and what it was
+/// told.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct CompositionAsk {
+    pub key: String,
+    pub answer: Option<FieldComposition>,
+}
+
 /// A question a view asked about a picture, and what it was told.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct PictureAsk {
-    pub key: PictureKey,
+    pub picture: Picture,
     pub answer: PictureState,
 }
 
@@ -147,17 +193,26 @@ pub struct Cx<'a> {
     drag: Option<DragView>,
     selections: &'a [(Key, FieldSelection)],
     selection_asked: RefCell<Vec<SelectionAsk>>,
+    compositions: &'a [(Key, FieldComposition)],
+    composition_asked: RefCell<Vec<CompositionAsk>>,
     pictures: &'a [(PictureKey, PictureState)],
     picture_asked: RefCell<Vec<PictureAsk>>,
     media: Option<&'a MediaView>,
     media_asked: RefCell<Vec<MediaAsk>>,
     clock: f64,
-    phased: RefCell<Vec<(f32, u64)>>,
+    /// The id of the first ask of `phase` or `phased` in this run of the view.
+    first_ask: u64,
+    phased: RefCell<Vec<PhaseAsk>>,
+    /// Where the asks of the one that builds now begin (the view, or a row of a list): `phase`
+    /// shares an ask of the same period only with an ask made from there on, so every row that
+    /// steps on a clock holds an ask of its own, and goes with it.
+    phase_from: Cell<usize>,
     strings: &'a Strings,
     formats: &'a Formats,
     direction: Option<Direction>,
     window: (weft_platform::WindowInfo, weft_platform::Inset),
     system: weft_platform::SystemSettings,
+    share_sheet: bool,
     tuning: Option<&'a Tuning>,
 }
 
@@ -180,17 +235,22 @@ impl<'a> Cx<'a> {
             drag: None,
             selections: &[],
             selection_asked: RefCell::new(Vec::new()),
+            compositions: &[],
+            composition_asked: RefCell::new(Vec::new()),
             pictures: &[],
             picture_asked: RefCell::new(Vec::new()),
             media: None,
             media_asked: RefCell::new(Vec::new()),
             clock: 0.0,
+            first_ask: 0,
             phased: RefCell::new(Vec::new()),
+            phase_from: Cell::new(0),
             strings: &ENGLISH.0,
             formats: &ENGLISH.1,
             direction: None,
             window: Default::default(),
             system: Default::default(),
+            share_sheet: false,
             tuning: None,
         }
     }
@@ -233,6 +293,19 @@ impl<'a> Cx<'a> {
     pub(crate) fn with_system(mut self, system: weft_platform::SystemSettings) -> Cx<'a> {
         self.system = system;
         self
+    }
+
+    /// Whether the system has a share sheet.
+    pub(crate) fn with_share_sheet(mut self, on: bool) -> Cx<'a> {
+        self.share_sheet = on;
+        self
+    }
+
+    /// Whether the system has a share sheet for `Act::share` to show (a phone has one). False
+    /// where a share asks for nothing to be shown, and in a runtime with no window unless it was
+    /// told otherwise (`Runtime::set_share_sheet`).
+    pub fn can_share(&self) -> bool {
+        self.share_sheet
     }
 
     /// The accent colour of the system: the one the person chose in its settings, else the
@@ -403,29 +476,75 @@ impl<'a> Cx<'a> {
         self
     }
 
-    /// The runtime's clock, for `phase`.
-    pub(crate) fn with_clock(mut self, clock: f64) -> Cx<'a> {
+    /// The runtime's clock, for `phase`, and the id the first ask of this run of the view takes.
+    pub(crate) fn with_clock(mut self, clock: f64, first_ask: u64) -> Cx<'a> {
         self.clock = clock;
+        self.first_ask = first_ask;
         self
     }
 
     /// Which step of a clock that steps every `period` seconds the window is in: 0 for the
     /// first `period` seconds the runtime has run, 1 for the next, and so on. The view runs
     /// again when the step changes, and the window wakes at that moment and at no other, so
-    /// what is drawn from it moves `1 / period` times a second and not at the display's rate
-    /// (a spinner of eight spokes that is lit in turn). Under a script, `tick` moves it.
+    /// what is drawn from it moves `1 / period` times a second and not at the display's rate.
+    /// Under a script, `tick` moves it.
+    ///
+    /// This wakes the window wherever what is drawn from it is; what draws one element from the
+    /// step (a spinner of eight spokes that is lit in turn) asks `phased` instead.
     pub fn phase(&self, period: f32) -> u64 {
         let period = period.max(0.001);
-        let step = (self.clock / f64::from(period)).floor().max(0.0) as u64;
         let mut asked = self.phased.borrow_mut();
-        if !asked.iter().any(|(p, _)| *p == period) {
-            asked.push((period, step));
+        let from = self.phase_from.get().min(asked.len());
+        match asked[from..]
+            .iter()
+            .find(|a| a.period == period && !a.local)
+        {
+            Some(a) => a.step,
+            None => self.ask_phase(&mut asked, period, false).step,
         }
-        step
     }
 
-    /// What the view asked of `phase`: the periods and the steps it was told.
-    pub(crate) fn take_phased(&self) -> Vec<(f32, u64)> {
+    /// `phase` for what one element draws: the element says so with `El::phased(token)`, given
+    /// the token this returns, and the window wakes for the next step only while an element
+    /// drawn from this ask is in the window and not cut off by what clips around it (a scroll
+    /// view it is scrolled out of). When one comes back into sight, the view runs again with
+    /// the step of that moment. An ask that no element says it is drawn from wakes the window
+    /// as `phase` does, whatever other asks of the same period do.
+    pub fn phased(&self, period: f32) -> Phased {
+        let a = self.ask_phase(&mut self.phased.borrow_mut(), period.max(0.001), true);
+        Phased {
+            step: a.step,
+            ask: a.id,
+        }
+    }
+
+    fn ask_phase(&self, asked: &mut Vec<PhaseAsk>, period: f32, local: bool) -> PhaseAsk {
+        let a = PhaseAsk {
+            period,
+            step: (self.clock / f64::from(period)).floor().max(0.0) as u64,
+            id: self.first_ask + asked.len() as u64,
+            local,
+            held: false,
+        };
+        asked.push(a);
+        a
+    }
+
+    /// How many asks of `phase` and `phased` were made so far.
+    pub(crate) fn phased_len(&self) -> usize {
+        self.phased.borrow().len()
+    }
+
+    /// What is built from here on (a row of a list) holds asks of its own: `phase` does not
+    /// share one made before. Gives how many asks were made before.
+    pub(crate) fn own_phases(&self) -> usize {
+        let len = self.phased_len();
+        self.phase_from.set(len);
+        len
+    }
+
+    /// What the view asked of `phase` and `phased`.
+    pub(crate) fn take_phased(&self) -> Vec<PhaseAsk> {
         std::mem::take(&mut *self.phased.borrow_mut())
     }
 
@@ -438,6 +557,16 @@ impl<'a> Cx<'a> {
     /// What the keyed text fields held selected when the last frame was laid out.
     pub(crate) fn with_selections(mut self, selections: &'a [(Key, FieldSelection)]) -> Cx<'a> {
         self.selections = selections;
+        self
+    }
+
+    /// What input methods were composing in the keyed text fields when the last frame was laid
+    /// out.
+    pub(crate) fn with_compositions(
+        mut self,
+        compositions: &'a [(Key, FieldComposition)],
+    ) -> Cx<'a> {
+        self.compositions = compositions;
         self
     }
 
@@ -473,6 +602,33 @@ impl<'a> Cx<'a> {
         answer
     }
 
+    /// What an input method is composing in the text field or area with this key, as the last
+    /// frame had it: text not in the field's text yet, shown in the place of some of it. `None`
+    /// when nothing is being composed there (or no field has the key, or it is masked). The view
+    /// runs again when the answer changes, so what it draws in the place of the field's text
+    /// (an editor's highlighted rows) makes room for it.
+    pub fn composing(&self, key: &str) -> Option<FieldComposition> {
+        let mut asked = self.composition_asked.borrow_mut();
+        if let Some(a) = asked.iter().find(|a| a.key == key) {
+            return a.answer.clone();
+        }
+        let answer = self
+            .compositions
+            .iter()
+            .find(|(k, _)| k.as_str() == key)
+            .map(|(_, c)| c.clone());
+        asked.push(CompositionAsk {
+            key: key.to_string(),
+            answer: answer.clone(),
+        });
+        answer
+    }
+
+    /// What the view asked about compositions in fields, and was told.
+    pub(crate) fn take_composition_asked(&self) -> Vec<CompositionAsk> {
+        std::mem::take(&mut *self.composition_asked.borrow_mut())
+    }
+
     /// What the view asked about the selection of fields, and was told.
     pub(crate) fn take_selection_asked(&self) -> Vec<SelectionAsk> {
         std::mem::take(&mut *self.selection_asked.borrow_mut())
@@ -484,13 +640,16 @@ impl<'a> Cx<'a> {
         self
     }
 
-    /// How far the decoding of `picture` has got: `Loading` until a view has shown it and the
-    /// worker is done, then its size in px, or why it could not be read. The view runs again
-    /// when the answer changes, so a caption with the size, or a message for a file that is not
-    /// a picture, follows.
+    /// How far the decoding of `picture` has got: `Loading` until the worker is done, then its
+    /// size in px, or why it could not be read. Asking sends it to be decoded, as showing it
+    /// does, so a view may wait for it before it shows it. The view runs again when the answer
+    /// changes, so a caption with the size, or a message for a file that is not a picture,
+    /// follows. A picture that is asked about and not shown keeps only its smallest pixels once
+    /// it is decoded, so asking about many files holds little memory; showing it later decodes
+    /// it again at the size it is drawn.
     pub fn picture(&self, picture: &Picture) -> PictureState {
         let mut asked = self.picture_asked.borrow_mut();
-        if let Some(a) = asked.iter().find(|a| &a.key == picture.key()) {
+        if let Some(a) = asked.iter().find(|a| a.picture.key() == picture.key()) {
             return a.answer.clone();
         }
         let answer = self
@@ -499,7 +658,7 @@ impl<'a> Cx<'a> {
             .find(|(k, _)| k == picture.key())
             .map_or(PictureState::Loading, |(_, s)| s.clone());
         asked.push(PictureAsk {
-            key: picture.key().clone(),
+            picture: picture.clone(),
             answer: answer.clone(),
         });
         answer
@@ -659,12 +818,21 @@ impl<'a> Cx<'a> {
     /// Whether the element with this key has the focus. A view can use it to style a box
     /// while its field is being typed in.
     pub fn is_focused(&self, key: &str) -> bool {
-        self.ask(key, false)
+        self.ask(key, AskOf::Is)
     }
 
     /// Whether the element with this key has the focus or holds an element that has it.
     pub fn focus_within(&self, key: &str) -> bool {
-        self.ask(key, true)
+        self.ask(key, AskOf::Within)
+    }
+
+    /// Whether the focus, wherever it is, was reached from the keyboard (Tab, an arrow, a
+    /// shortcut) rather than by a press, and no text has been typed into it since: the web's
+    /// `:focus-visible`, minus the ring while typing, where the caret shows the place. A control
+    /// that draws its own focus ring asks it with [`Cx::focus_within`], to show the ring only to
+    /// a person who moves by keys. The view runs again when it changes.
+    pub fn focus_visible(&self) -> bool {
+        self.ask("", AskOf::Visible)
     }
 
     /// What the scroll view with this key showed when the last frame was laid out: where it is,
@@ -703,14 +871,14 @@ impl<'a> Cx<'a> {
         answer
     }
 
-    fn ask(&self, key: &str, within: bool) -> bool {
+    fn ask(&self, key: &str, of: AskOf) -> bool {
         let mut asked = self.asked.borrow_mut();
-        if let Some(a) = asked.iter().find(|a| a.within == within && a.key == key) {
+        if let Some(a) = asked.iter().find(|a| a.of == of && a.key == key) {
             return a.answer;
         }
         let mut ask = Ask {
             key: key.to_string(),
-            within,
+            of,
             answer: false,
         };
         ask.answer = self.focus.answer(&ask);

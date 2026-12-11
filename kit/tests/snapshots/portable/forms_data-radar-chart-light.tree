@@ -1,0 +1,387 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1290
+   navigation #nav @21,133,230,2036 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,1426
+     generic #nav:group:data:body @21,635,230,1426
+      link #nav:/data/bar-chart @21,635,230,32 lb="BarChart" tab
+       text @47,643,194,16 t="BarChart"
+      link #nav:/data/line-chart @21,669,230,32 lb="LineChart" tab
+       text @47,677,194,16 t="LineChart"
+      link #nav:/data/line-bar-chart @21,703,230,32 lb="LineBarChart" tab
+       text @47,711,194,16 t="LineBarChart"
+      link #nav:/data/pie-chart @21,737,230,32 lb="PieChart" tab
+       text @47,745,194,16 t="PieChart"
+      link #nav:/data/radar-chart @21,771,230,32 lb="RadarChart" tab
+       text @47,779,194,16 t="RadarChart"
+      link #nav:/data/funnel-chart @21,805,230,32 lb="FunnelChart" tab
+       text @47,813,194,16 t="FunnelChart"
+      link #nav:/data/candlestick-chart @21,839,230,32 lb="CandlestickChart" tab
+       text @47,847,194,16 t="CandlestickChart"
+      link #nav:/data/stacked-bar-chart @21,873,230,32 lb="StackedBarChart" tab
+       text @47,881,194,16 t="StackedBarChart"
+      link #nav:/data/diverging-bars @21,907,230,32 lb="DivergingBars" tab
+       text @47,915,194,16 t="DivergingBars"
+      link #nav:/data/treemap @21,941,230,32 lb="Treemap" tab
+       text @47,949,194,16 t="Treemap"
+      link #nav:/data/heatmap @21,975,230,32 lb="Heatmap" tab
+       text @47,983,194,16 t="Heatmap"
+      link #nav:/data/contribution-calendar @21,1009,230,32 lb="ContributionCalendar" tab
+       text @47,1017,194,16 t="ContributionCalendar"
+      link #nav:/data/gantt-chart @21,1043,230,32 lb="GanttChart" tab
+       text @47,1051,194,16 t="GanttChart"
+      link #nav:/data/calendar-schedule @21,1077,230,32 lb="CalendarSchedule" tab
+       text @47,1085,194,16 t="CalendarSchedule"
+      link #nav:/data/gauge @21,1111,230,32 lb="Gauge" tab
+       text @47,1119,194,16 t="Gauge"
+      link #nav:/data/linear-gauge @21,1145,230,32 lb="LinearGauge" tab
+       text @47,1153,194,16 t="LinearGauge"
+      link #nav:/data/sparkline @21,1179,230,32 lb="Sparkline" tab
+       text @47,1187,194,16 t="Sparkline"
+      link #nav:/data/breakdown-list @21,1213,230,32 lb="BreakdownList" tab
+       text @47,1221,194,16 t="BreakdownList"
+      link #nav:/data/bridge-waterfall @21,1247,230,32 lb="BridgeWaterfall" tab
+       text @47,1255,194,16 t="BridgeWaterfall"
+      link #nav:/data/slope-chart @21,1281,230,32 lb="SlopeChart" tab
+       text @47,1289,194,16 t="SlopeChart"
+      link #nav:/data/category-bar @21,1315,230,32 lb="CategoryBar" tab
+       text @47,1323,194,16 t="CategoryBar"
+      link #nav:/data/delta-bar @21,1349,230,32 lb="DeltaBar" tab
+       text @47,1357,194,16 t="DeltaBar"
+      link #nav:/data/tracker @21,1383,230,32 lb="Tracker" tab
+       text @47,1391,194,16 t="Tracker"
+      link #nav:/data/petal-chart @21,1417,230,32 lb="PetalChart" tab
+       text @47,1425,194,16 t="PetalChart"
+      link #nav:/data/token-usage-chart @21,1451,230,32 lb="TokenUsageChart" tab
+       text @47,1459,194,16 t="TokenUsageChart"
+      link #nav:/data/api-health-monitor @21,1485,230,32 lb="ApiHealthMonitor" tab
+       text @47,1493,194,16 t="ApiHealthMonitor"
+      link #nav:/data/rotation-ruler @21,1519,230,32 lb="RotationRuler" tab
+       text @47,1527,194,16 t="RotationRuler"
+      link #nav:/data/section-preview @21,1553,230,32 lb="SectionPreview" tab
+       text @47,1561,194,16 t="SectionPreview"
+      link #nav:/data/geo-map @21,1587,230,32 lb="GeoMap" tab
+       text @47,1595,194,16 t="GeoMap"
+      link #nav:/data/org-chart @21,1621,230,32 lb="OrgChart" tab
+       text @47,1629,194,16 t="OrgChart"
+      link #nav:/data/trace-waterfall @21,1655,230,32 lb="TraceWaterfall" tab
+       text @47,1663,194,16 t="TraceWaterfall"
+      link #nav:/data/stat-card @21,1689,230,32 lb="StatCard" tab
+       text @47,1697,194,16 t="StatCard"
+      link #nav:/data/level-meter @21,1723,230,32 lb="LevelMeter" tab
+       text @47,1731,194,16 t="LevelMeter"
+      link #nav:/data/usage-meter @21,1757,230,32 lb="UsageMeter" tab
+       text @47,1765,194,16 t="UsageMeter"
+      link #nav:/data/context-meter @21,1791,230,32 lb="ContextMeter" tab
+       text @47,1799,194,16 t="ContextMeter"
+      link #nav:/data/ranking-chart @21,1825,230,32 lb="RankingChart" tab
+       text @47,1833,194,16 t="RankingChart"
+      link #nav:/data/cost-waterfall @21,1859,230,32 lb="CostWaterfall" tab
+       text @47,1867,194,16 t="CostWaterfall"
+      link #nav:/data/guardrail-funnel @21,1893,230,32 lb="GuardrailFunnel" tab
+       text @47,1901,194,16 t="GuardrailFunnel"
+      link #nav:/data/json-viewer @21,1927,230,32 lb="JsonViewer" tab
+       text @47,1935,194,16 t="JsonViewer"
+      link #nav:/data/log-viewer @21,1961,230,32 lb="LogViewer" tab
+       text @47,1969,194,16 t="LogViewer"
+      link #nav:/data/diff @21,1995,230,32 lb="Diff" tab
+       text @47,2003,194,16 t="Diff"
+      link #nav:/data/chart-parts @21,2029,230,32 lb="ChartParts" tab
+       text @47,2037,194,16 t="ChartParts"
+    button #nav:group:effects @21,2063,230,32 lb="Effects" tab
+     text @31,2071,188,16 t="Effects"
+     image @227,2072,14,14 deco
+    generic #nav:group:effects:wrap @21,2097,230,0
+    button #nav:group:modules @21,2099,230,32 lb="Modules" tab
+     text @31,2107,188,16 t="Modules"
+     image @227,2108,14,14 deco
+    generic #nav:group:modules:wrap @21,2133,230,0
+    button #nav:group:blocks @21,2135,230,32 lb="Blocks" tab
+     text @31,2143,188,16 t="Blocks"
+     image @227,2144,14,14 deco
+    generic #nav:group:blocks:wrap @21,2169,230,0
+ generic #content @272,12,816,876 hov
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Data / RadarChart"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,174
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1002 hov
+    generic #page-radar-chart @280,68,800,986 hov
+     generic @280,68,800,92
+      heading @280,68,800,34 t="RadarChart"
+      text @280,110,800,22 t="Series drawn as shapes on spokes, one spoke per measure, with a legend."
+      generic @280,140,800,20
+       generic @280,140,42.23,20
+        text @289,143,24.23,14 t="Data"
+       text @330.23,142,105.42,16 t="weft_kit::RadarChart"
+     generic #radar-chart-basic @280,184,800,478 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Two series"
+       text @301,229,758,18 t="One polygon per series over shared axes; hovering an axis reads every series on it."
+      generic @301,259,758,334 hov
+       generic @301,259,758,334 hov
+        image #radar-chart-demo @301,259,758,304 lb="Engine benchmarks" hov
+         generic @301,259,758,304 hov
+          generic @508,259,344,280 hov
+           image @508,259,344,280 deco trim_end=1 trim_start=0
+           image @508,259,344,280 deco trim_end=1 trim_start=0
+           image @508,259,344,280 deco trim_end=1 trim_start=0
+           image @508,259,344,280 deco trim_end=1 trim_start=0
+           image @508,259,344,280 deco trim_end=1 trim_start=0
+           image @508,259,344,280 deco trim_end=1 trim_start=0
+           image @508,259,344,280 deco trim_end=1 trim_start=0
+           generic #radar-chart-demo:s0:v0 @677.5,294.58,5,5
+           generic #radar-chart-demo:s0:v1 @756.76,350.74,5,5
+           generic #radar-chart-demo:s0:v2 @762.16,445.38,5,5
+           generic #radar-chart-demo:s0:v3 @676.5,491.18,7,7
+           generic #radar-chart-demo:s0:v4 @591.94,445.9,5,5
+           generic #radar-chart-demo:s0:v5 @587.43,344.5,5,5
+           image @508,259,344,280 deco trim_end=1 trim_start=0
+           image @508,259,344,280 deco trim_end=1 trim_start=0
+           generic #radar-chart-demo:s1:v0 @677.5,315.38,5,5
+           generic #radar-chart-demo:s1:v1 @744.15,358.02,5,5
+           generic #radar-chart-demo:s1:v2 @740.55,432.9,5,5
+           generic #radar-chart-demo:s1:v3 @676.5,478.7,7,7
+           generic #radar-chart-demo:s1:v4 @600.94,440.7,5,5
+           generic #radar-chart-demo:s1:v5 @594.64,348.66,5,5
+           generic #radar-chart-demo:ax0 @650,266,60,18
+            text @669.68,268,20.65,14 t="FPS"
+           generic #radar-chart-demo:ax1 @782.07,338,60,18
+            text @786.07,340,43.67,14 t="Memory"
+           generic #radar-chart-demo:ax2 @782.07,442,60,18
+            text @786.07,444,41.65,14 t="Latency"
+           generic #radar-chart-demo:ax3 @650,514,60,18 hov
+            text @668.5,516,22.99,14 t="Text" hov
+           generic #radar-chart-demo:ax4 @517.93,442,60,18
+            text @551.03,444,22.9,14 t="A11y"
+           generic #radar-chart-demo:ax5 @517.93,338,60,18
+            text @539.95,340,33.99,14 t="Safety"
+          list #radar-chart-demo:legend @601.51,547,156.99,16
+           listitem #radar-chart-demo:legend:0 @601.51,547,63.57,16 lb="Metal"
+            generic @601.51,551,8,8
+            text @615.51,547,29.32,16 t="Metal"
+            text #radar-chart-demo:legend:0:value @650.82,548,14.25,14 lb="92"
+             generic #radar-chart-demo:legend:0:value:p1:slot @650.82,548,7.13,14
+              generic #radar-chart-demo:legend:0:value:p1 @650.82,422,7.13,154
+               generic @650.82,422,7.13,14
+                text @650.82,422,7.13,14 t="0"
+               generic @650.82,436,7.13,14
+                text @650.82,436,7.13,14 t="1"
+               generic @650.82,450,7.13,14
+                text @650.82,450,7.13,14 t="2"
+               generic @650.82,464,7.13,14
+                text @650.82,464,7.13,14 t="3"
+               generic @650.82,478,7.13,14
+                text @650.82,478,7.13,14 t="4"
+               generic @650.82,492,7.13,14
+                text @650.82,492,7.13,14 t="5"
+               generic @650.82,506,7.13,14
+                text @650.82,506,7.13,14 t="6"
+               generic @650.82,520,7.13,14
+                text @650.82,520,7.13,14 t="7"
+               generic @650.82,534,7.13,14
+                text @650.82,534,7.13,14 t="8"
+               generic @650.82,548,7.13,14
+                text @650.82,548,7.13,14 t="9"
+               generic @650.82,562,7.13,14
+                text @650.82,562,7.13,14 t="0"
+              generic @650.82,548,7.13,2
+              generic @650.82,560,7.13,2
+             generic #radar-chart-demo:legend:0:value:p0:slot @657.95,548,7.13,14
+              generic #radar-chart-demo:legend:0:value:p0 @657.95,520,7.13,154
+               generic @657.95,520,7.13,14
+                text @657.95,520,7.13,14 t="0"
+               generic @657.95,534,7.13,14
+                text @657.95,534,7.13,14 t="1"
+               generic @657.95,548,7.13,14
+                text @657.95,548,7.13,14 t="2"
+               generic @657.95,562,7.13,14
+                text @657.95,562,7.13,14 t="3"
+               generic @657.95,576,7.13,14
+                text @657.95,576,7.13,14 t="4"
+               generic @657.95,590,7.13,14
+                text @657.95,590,7.13,14 t="5"
+               generic @657.95,604,7.13,14
+                text @657.95,604,7.13,14 t="6"
+               generic @657.95,618,7.13,14
+                text @657.95,618,7.13,14 t="7"
+               generic @657.95,632,7.13,14
+                text @657.95,632,7.13,14 t="8"
+               generic @657.95,646,7.13,14
+                text @657.95,646,7.13,14 t="9"
+               generic @657.95,660,7.13,14
+                text @657.95,660,7.13,14 t="0"
+              generic @657.95,548,7.13,2
+              generic @657.95,560,7.13,2
+           listitem #radar-chart-demo:legend:1 @677.08,547,81.42,16 lb="WebGPU"
+            generic @677.08,551,8,8
+            text @691.08,547,47.16,16 t="WebGPU"
+            text #radar-chart-demo:legend:1:value @744.24,548,14.25,14 lb="80"
+             generic #radar-chart-demo:legend:1:value:p1:slot @744.24,548,7.13,14
+              generic #radar-chart-demo:legend:1:value:p1 @744.24,436,7.13,154
+               generic @744.24,436,7.13,14
+                text @744.24,436,7.13,14 t="0"
+               generic @744.24,450,7.13,14
+                text @744.24,450,7.13,14 t="1"
+               generic @744.24,464,7.13,14
+                text @744.24,464,7.13,14 t="2"
+               generic @744.24,478,7.13,14
+                text @744.24,478,7.13,14 t="3"
+               generic @744.24,492,7.13,14
+                text @744.24,492,7.13,14 t="4"
+               generic @744.24,506,7.13,14
+                text @744.24,506,7.13,14 t="5"
+               generic @744.24,520,7.13,14
+                text @744.24,520,7.13,14 t="6"
+               generic @744.24,534,7.13,14
+                text @744.24,534,7.13,14 t="7"
+               generic @744.24,548,7.13,14
+                text @744.24,548,7.13,14 t="8"
+               generic @744.24,562,7.13,14
+                text @744.24,562,7.13,14 t="9"
+               generic @744.24,576,7.13,14
+                text @744.24,576,7.13,14 t="0"
+              generic @744.24,548,7.13,2
+              generic @744.24,560,7.13,2
+             generic #radar-chart-demo:legend:1:value:p0:slot @751.37,548,7.13,14
+              generic #radar-chart-demo:legend:1:value:p0 @751.37,548,7.13,154
+               generic @751.37,548,7.13,14
+                text @751.37,548,7.13,14 t="0"
+               generic @751.37,562,7.13,14
+                text @751.37,562,7.13,14 t="1"
+               generic @751.37,576,7.13,14
+                text @751.37,576,7.13,14 t="2"
+               generic @751.37,590,7.13,14
+                text @751.37,590,7.13,14 t="3"
+               generic @751.37,604,7.13,14
+                text @751.37,604,7.13,14 t="4"
+               generic @751.37,618,7.13,14
+                text @751.37,618,7.13,14 t="5"
+               generic @751.37,632,7.13,14
+                text @751.37,632,7.13,14 t="6"
+               generic @751.37,646,7.13,14
+                text @751.37,646,7.13,14 t="7"
+               generic @751.37,660,7.13,14
+                text @751.37,660,7.13,14 t="8"
+               generic @751.37,674,7.13,14
+                text @751.37,674,7.13,14 t="9"
+               generic @751.37,688,7.13,14
+                text @751.37,688,7.13,14 t="0"
+              generic @751.37,548,7.13,2
+              generic @751.37,560,7.13,2
+        text #radar-chart-note @301,575,758,18 t="Axis 3"
+      generic #radar-chart-basic:code @301,605,758,36
+       button #radar-chart-basic:code:header @301,605,758,36 lb="Code" tab
+        image #radar-chart-basic:code:header:chevron @313,616,14,14 deco
+        text @335,615,712,16 t="Code"
+       generic #radar-chart-basic:code:wrap @301,641,758,0
+     generic #radar-chart-scale @280,686,800,368
+      generic @301,707,758,42
+       heading @301,707,758,22 t="A fixed scale"
+       text @301,731,758,18 t="max_value sets the outer ring, here a score out of 5."
+      generic @301,761,758,224
+       image #radar-chart-skills @301,761,758,224 lb="Team skills"
+        generic @301,761,758,224
+         generic @548,761,264,200
+          image @548,761,264,200 deco trim_end=1 trim_start=0
+          image @548,761,264,200 deco trim_end=1 trim_start=0
+          image @548,761,264,200 deco trim_end=1 trim_start=0
+          image @548,761,264,200 deco trim_end=1 trim_start=0
+          image @548,761,264,200 deco trim_end=1 trim_start=0
+          image @548,761,264,200 deco trim_end=1 trim_start=0
+          image @548,761,264,200 deco trim_end=1 trim_start=0
+          generic #radar-chart-skills:s0:v0 @677.5,820.1,5,5
+          generic #radar-chart-skills:s0:v1 @732.28,840.7,5,5
+          generic #radar-chart-skills:s0:v2 @696.31,884.39,5,5
+          generic #radar-chart-skills:s0:v3 @647.41,899.92,5,5
+          generic #radar-chart-skills:s0:v4 @634.89,844.66,5,5
+          generic #radar-chart-skills:ax0 @650,768,60,18
+           text @661.74,770,36.53,14 t="Design"
+          generic #radar-chart-skills:ax1 @752.87,832.22,60,18
+           text @756.87,834.22,23.41,14 t="Rust"
+          generic #radar-chart-skills:ax2 @729.62,903.78,60,18
+           text @733.62,905.78,23.42,14 t="GPU"
+          generic #radar-chart-skills:ax3 @570.38,903.78,60,18
+           text @599.53,905.78,26.86,14 t="Docs"
+          generic #radar-chart-skills:ax4 @547.13,832.22,60,18
+           text @574.85,834.22,28.28,14 t="Tests"
+         list #radar-chart-skills:legend @658.55,969,42.91,16
+          listitem #radar-chart-skills:legend:0 @658.55,969,42.91,16 lb="Team"
+           generic @658.55,973,8,8
+           text @672.55,969,28.91,16 t="Team"
+      generic #radar-chart-scale:code @301,997,758,36
+       button #radar-chart-scale:code:header @301,997,758,36 lb="Code" tab
+        image #radar-chart-scale:code:header:chevron @313,1008,14,14 deco
+        text @335,1007,712,16 t="Code"
+       generic #radar-chart-scale:code:wrap @301,1033,758,0

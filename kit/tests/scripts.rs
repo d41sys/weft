@@ -2,59 +2,68 @@
 //! snapshots: the pictures and trees in `tests/snapshots` are what the pages look like, in light
 //! and in dark.
 //!
-//! A script is a way to use a page, so one that fails says which line of which script and why.
+//! The scripts are found, not listed: every `scripts/*.weft` runs. A directory of pages owns the scripts named after it,
+//! `scripts/<dir>-<topic>.weft`, so adding one touches no other file. A script that fails says
+//! which line of which script and why; all of them run before the test fails.
+//!
 //! `WEFT_UPDATE_SNAPSHOTS=1 cargo test -p weft-kit --test scripts` writes the goldens again, and
 //! `WEFT_NO_GPU=1` skips the pictures (the trees are still compared).
 
+use std::path::PathBuf;
 use std::process::Command;
+use std::sync::Mutex;
 
-/// Runs `scripts/<name>.weft` the way a person would, with the goldens next to it.
-fn run(name: &str) {
-    let script = format!("scripts/{name}.weft");
-    let out = Command::new(env!("CARGO_BIN_EXE_kit-gallery"))
-        .args(["--script", &script])
-        .output()
-        .expect("the gallery starts");
-    assert!(
-        out.status.success(),
-        "{script} failed:\n{}",
-        String::from_utf8_lossy(&out.stderr)
-    );
-}
-
-macro_rules! scripts {
-    ($($name:ident),* $(,)?) => {
-        $(
-            #[test]
-            fn $name() {
-                run(stringify!($name));
-            }
-        )*
-
-        const TESTED: &[&str] = &[$(stringify!($name)),*];
-    };
-}
-
-scripts!(
-    actions, blocks, controls, inputs, display, feedback, shell, studio, rune, workspace, pro,
-    patterns, systems, devtools, creative, ai_spatial, chat, media, data
-);
-
-#[test]
-fn every_script_in_the_folder_is_run_by_a_test() {
-    let mut names: Vec<String> = std::fs::read_dir("scripts")
+/// The scripts of `scripts/`, by name.
+fn scripts() -> Vec<PathBuf> {
+    let mut found: Vec<PathBuf> = std::fs::read_dir("scripts")
         .expect("the scripts folder")
         .map(|e| e.expect("an entry").path())
-        .filter(|p| p.extension().is_some_and(|e| e == "weft"))
-        .map(|p| {
-            p.file_stem()
-                .expect("a name")
-                .to_string_lossy()
-                .into_owned()
-        })
+        .filter(|p| p.is_file() && p.extension().is_some_and(|e| e == "weft"))
         .collect();
-    names.sort();
-    let mut tested: Vec<&str> = TESTED.to_vec();
-    tested.sort();
-    assert_eq!(names, tested, "add a test for the script (or remove it)");
+    found.sort();
+    found
+}
+
+/// Runs `script` the way a person would, with the goldens next to it: what went wrong, if
+/// anything did.
+fn run(script: &PathBuf) -> Option<String> {
+    let out = Command::new(env!("CARGO_BIN_EXE_kit-gallery"))
+        .arg("--script")
+        .arg(script)
+        .output()
+        .expect("the gallery starts");
+    (!out.status.success()).then(|| {
+        format!(
+            "{} failed:\n{}",
+            script.display(),
+            String::from_utf8_lossy(&out.stderr)
+        )
+    })
+}
+
+#[test]
+fn every_script_runs_to_its_end() {
+    let queue = Mutex::new(scripts());
+    assert!(
+        !queue.lock().expect("the queue").is_empty(),
+        "the gallery has scripts"
+    );
+    let failures = Mutex::new(Vec::new());
+    let workers = std::thread::available_parallelism().map_or(4, |n| n.get().min(8));
+    std::thread::scope(|scope| {
+        for _ in 0..workers {
+            scope.spawn(|| {
+                loop {
+                    let Some(script) = queue.lock().expect("the queue").pop() else {
+                        break;
+                    };
+                    if let Some(failure) = run(&script) {
+                        failures.lock().expect("the failures").push(failure);
+                    }
+                }
+            });
+        }
+    });
+    let failures = failures.into_inner().expect("the failures");
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }

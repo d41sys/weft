@@ -2,6 +2,8 @@
 
 use weft::{Align, Cx, El, Key, Role, col, el, row, text};
 
+use crate::divider::Divider;
+
 /// Clean unified window titlebar with automatic leading traffic-light inset room on macOS,
 /// optional subtitle, and leading/trailing tool slots.
 pub struct WindowTitlebar<S> {
@@ -71,9 +73,12 @@ impl<S: 'static> WindowTitlebar<S> {
         let t = cx.theme();
         let c = &t.colors;
         let inset = cx.window().inset;
-        let lead_pad = inset.leading.max(t.spacing.s2);
-        let trail_pad = inset.trailing.max(t.spacing.s2);
         let h = self.height.max(inset.height);
+        // Symmetric inset so standard 32 px (`ButtonSize::Small`) leading/trailing controls have
+        // top == bottom == left/right (e.g. 6 px on a 44 px bar).
+        let edge_pad = ((h - 32.0) * 0.5).clamp(4.0, 12.0);
+        let lead_pad = inset.leading.max(edge_pad);
+        let trail_pad = inset.trailing.max(edge_pad);
 
         let mut heading = col()
             .align(if self.centered {
@@ -88,8 +93,12 @@ impl<S: 'static> WindowTitlebar<S> {
                     .weight(t.text.weight.semibold)
                     .color(c.text_strong),
             );
-        if let Some(sub) = self.subtitle {
-            heading = heading.child(text(sub).font_size(t.text.xs.size).color(c.text_muted));
+        if let Some(sub) = &self.subtitle {
+            heading = heading.child(
+                text(sub.clone())
+                    .font_size(t.text.xs.size)
+                    .color(c.text_muted),
+            );
         }
 
         let mut lead_row = row().align(Align::Center).gap(t.spacing.s2);
@@ -117,6 +126,9 @@ impl<S: 'static> WindowTitlebar<S> {
                 left: lead_pad,
             })
             .fill(c.raised);
+        if let Some(sub) = self.subtitle {
+            bar = bar.describe(sub);
+        }
 
         if self.centered {
             bar = bar
@@ -132,7 +144,7 @@ impl<S: 'static> WindowTitlebar<S> {
         }
         let mut out = col().w_full().shrink(0.0).child(bar);
         if self.divider {
-            out = out.child(el().w_full().h(1.0).fill(c.line));
+            out = out.child(Divider::horizontal().build(cx));
         }
         out
     }

@@ -1,0 +1,123 @@
+# Form controls, typing a value: TagInput, NumberInput, CurrencyInput, OTPInput, PinPad,
+# InlineEdit, SearchBar, FindBar and FilterBar.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/forms_data-forms-entry.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:form-controls
+settle
+
+# TagInput: Enter adds the draft; a tag's remove button takes it out.
+press nav:/form-controls/tag-input
+settle
+expect page-tag-input w > 600
+focus tag-input-topics:input
+type ui
+key Enter
+settle
+expect tag-input-readout text = "3 topics: design, rust, ui"
+press tag-input-topics:tag:0:remove
+settle
+expect tag-input-readout text = "2 topics: rust, ui"
+snapshot forms_data-tag-input-light
+
+# NumberInput: the buttons step and stop at the range; typing commits on Enter.
+press nav:/form-controls/number-input
+settle
+expect page-number-input w > 600
+press number-input-qty:inc
+settle
+expect number-input-readout text = "Quantity 2.5"
+focus number-input-qty:field
+select-all
+type 42
+key Enter
+settle
+expect number-input-readout text = "Quantity 10.0"
+snapshot forms_data-number-input-light
+
+press nav:/form-controls/currency-input
+settle
+expect page-currency-input w > 600
+press currency-input-amount:curr
+settle
+expect currency-input-readout text = "GBP £1,250.00"
+press currency-input-amount:q100
+settle
+expect currency-input-readout text = "GBP £100.00"
+snapshot forms_data-currency-input-light
+
+# OTPInput: a paste fills every cell and completes the code.
+press nav:/form-controls/otp-input
+settle
+expect page-otp-input w > 600
+focus otp-input-code:s0
+type 123456
+settle
+expect otp-input-readout text = "Verified 123456"
+snapshot forms_data-otp-input-light
+dark on
+settle
+snapshot forms_data-otp-input-dark
+dark off
+settle
+
+press nav:/form-controls/pin-pad
+settle
+expect page-pin-pad w > 600
+press pin-pad-keys:1
+press pin-pad-keys:9
+settle
+expect pin-pad-readout text = "2 of 4 digits"
+press pin-pad-keys:bs
+settle
+expect pin-pad-readout text = "1 of 4 digits"
+snapshot forms_data-pin-pad-light
+
+# InlineEdit: a press edits, Enter keeps the change.
+press nav:/form-controls/inline-edit
+settle
+expect page-inline-edit w > 600
+press inline-edit-title
+settle
+select-all
+type Roadmap
+key Enter
+settle
+expect inline-edit-readout text = "Title: Roadmap"
+snapshot forms_data-inline-edit-light
+
+press nav:/form-controls/search-bar
+settle
+expect page-search-bar w > 600
+focus search-bar-cities:input
+type lin
+settle
+expect search-bar-readout text = "Berlin · Dublin · Lisbon"
+snapshot forms_data-search-bar-light
+press search-bar-cities:clear
+settle
+expect search-bar-readout text contains Amsterdam
+
+press nav:/form-controls/find-bar
+settle
+expect page-find-bar w > 600
+expect find-bar-readout text = "3 matches of 'total'"
+press find-bar-editor:toggle-rep
+settle
+expect find-bar-editor:replace w > 50
+snapshot forms_data-find-bar-light
+
+press nav:/form-controls/filter-bar
+settle
+expect page-filter-bar w > 600
+press filter-bar-issues:f:priority
+settle
+expect filter-bar-readout text = "2 filters on"
+snapshot forms_data-filter-bar-light
+press filter-bar-issues:reset
+settle
+expect filter-bar-readout text = "0 filters on"

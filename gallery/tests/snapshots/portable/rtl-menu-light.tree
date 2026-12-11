@@ -116,42 +116,42 @@ generic @0,0,1100,1300 hov
     generic @37,988,806,301
      text @37,988,806,48 t="One call chooses the language of the window (the system's, until the app says): the words come from that language's catalog (open the menu of a field with a secondary click), and numbers, dates and lists are written as its speakers write them. The direction is the app's to set."
      generic @37,1048,806,36
-      button #window-ltr @763.14,1048,79.86,36 lb="English" tab
-       text @780.14,1058,45.86,16 t="English"
-      button #window-vi @656.97,1048,98.17,36 lb="Tiếng Việt" tab
-       text @673.97,1058,64.17,16 t="Tiếng Việt"
-      button #window-rtl @557.25,1048,91.72,36 lb="العربية" tab
-       text @573.25,1058,59.72,16 t="العربية"
+      button #window-ltr @765.91,1048,77.09,36 lb="English" tab
+       text @781.91,1058,45.09,16 t="English"
+      button #window-vi @662.62,1048,95.29,36 lb="Tiếng Việt" tab
+       text @678.62,1058,63.29,16 t="Tiếng Việt"
+      button #window-rtl @562.9,1048,91.72,36 lb="العربية" tab
+       text @578.9,1058,59.72,16 t="العربية"
      text #rtl-greeting @37,1096,806,21 t="مرحبا، weft"
      text #rtl-number @37,1129,806,19 t="١٬٢٣٤٬٥٦٧٫٥"
      text #rtl-percent @37,1160,806,19 t="٢٦٪؜"
      text #rtl-date @37,1191,806,19 t="٩ مارس ٢٠٢٦"
      text #rtl-list @37,1222,806,19 t="التفاح، الكمثرى، والبرتقال"
      generic @37,1253,806,36
-      button #files-0 @800.42,1253,42.58,36 lb="0" tab
-       text @817.42,1263,8.58,16 t="0"
-      button #files-1 @752.93,1253,39.5,36 lb="1" tab
-       text @769.93,1263,5.5,16 t="1"
-      button #files-2 @702.83,1253,42.1,36 lb="2" tab
-       text @719.83,1263,8.1,16 t="2"
-      button #files-5 @652.87,1253,41.96,36 lb="5" tab
-       text @669.87,1263,7.96,16 t="5"
-      button #files-11 @599.87,1253,44.99,36 lb="11" tab
-       text @616.87,1263,10.99,16 t="11"
-      text #rtl-files @518.75,1261.5,73.13,19 t="ملف واحد"
- menu #weft-field-menu @140,860,160,147 lb="تحرير" ovl side="bottom"
-  generic @140,860,160,147
-   menuitem #weft-field-menu:0 @145,865,150,32 lb="قص" dis
-    text @182.4,873,100.6,16 t="قص" dis
-    text @157,873,17.4,16 t="⌘X" dis
-   menuitem #weft-field-menu:1 @145,897,150,32 lb="نسخ" dis
-    text @183.03,905,99.97,16 t="نسخ" dis
-    text @157,905,18.03,16 t="⌘C" dis
-   menuitem #weft-field-menu:2 @145,929,150,32 lb="لصق" foc tab
-    text @182.5,937,100.5,16 t="لصق"
-    text @157,937,17.5,16 t="⌘V"
-   generic @145,961,150,9
-    generic @145,965,150,1
-   menuitem #weft-field-menu:4 @145,970,150,32 lb="تحديد الكل" tab
-    text @182.5,978,100.5,16 t="تحديد الكل"
-    text @157,978,17.5,16 t="⌘A"
+      button #files-0 @802.61,1253,40.39,36 lb="0" tab
+       text @818.61,1263,8.39,16 t="0"
+      button #files-1 @757.21,1253,37.4,36 lb="1" tab
+       text @773.21,1263,5.4,16 t="1"
+      button #files-2 @709.2,1253,40.01,36 lb="2" tab
+       text @725.2,1263,8.01,16 t="2"
+      button #files-5 @661.36,1253,39.84,36 lb="5" tab
+       text @677.36,1263,7.84,16 t="5"
+      button #files-11 @610.57,1253,42.79,36 lb="11" tab
+       text @626.57,1263,10.79,16 t="11"
+      text #rtl-files @529.45,1261.5,73.13,19 t="ملف واحد"
+ menu #weft-field-menu @140,860,160,131 lb="تحرير" ovl side="bottom"
+  generic @140,860,160,131
+   menuitem #weft-field-menu:0 @145,865,150,28 lb="قص" dis
+    text @177.72,871,107.28,16 t="قص" dis
+    text @155,872,14.72,14 t="⌘X" dis
+   menuitem #weft-field-menu:1 @145,893,150,28 lb="نسخ" dis
+    text @178.25,899,106.75,16 t="نسخ" dis
+    text @155,900,15.25,14 t="⌘C" dis
+   menuitem #weft-field-menu:2 @145,921,150,28 lb="لصق" foc tab
+    text @177.81,927,107.19,16 t="لصق"
+    text @155,928,14.81,14 t="⌘V"
+   generic @145,949,150,9
+    generic @145,953,150,1
+   menuitem #weft-field-menu:4 @145,958,150,28 lb="تحديد الكل" tab
+    text @177.81,964,107.19,16 t="تحديد الكل"
+    text @155,965,14.81,14 t="⌘A"

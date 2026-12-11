@@ -1,15 +1,16 @@
-//! Interactive cubic-Bézier easing [`CurveEditor`] (inspired by Blender F-Curves, After Effects
-//! Graph Editor, and DevTools easing editor): 2D coordinate grid, smooth GPU vector curve,
+//! Interactive cubic-Bézier easing [`CurveEditor`]: 2D coordinate grid, smooth GPU vector curve,
 //! tangent stems, draggable P1 / P2 control handles, and preset chips.
 
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Cap, Color, Cursor, Cx, DragEvent, El, Family, Key, Path, Point, Rect, Role, col,
-    el, path, row, text,
+    Act, Cap, Color, Cursor, Cx, DragEvent, El, Family, Key, KeyEvent, Path, Point, Rect, Role,
+    col, el, path, row, text,
 };
 
-use crate::look::{Handler, held, hover, pressable, quick};
+use crate::card::{CardStyle, card_frame};
+use crate::look::Handler;
+use crate::tag::{Tag, TagSize};
 
 /// Cubic-Bézier easing parameters `(x1, y1, x2, y2)` from `(0, 0)` to `(1, 1)`.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -175,13 +176,10 @@ impl<S: 'static> CurveEditor<S> {
             curve.line_to(to_pt(sx, sy));
         }
 
-        let mut canvas = el()
+        let mut canvas = card_frame(t, CardStyle::Sunken, el())
             .key(format!("{key_str}:canvas"))
             .size(w, h)
             .shrink(0.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .clip()
             .child(
                 path(grid_path)
@@ -260,26 +258,87 @@ impl<S: 'static> CurveEditor<S> {
                 });
         }
 
-        // Visual handle dots P1 (success) and P2 (warning)
-        canvas = canvas
-            .child(
-                el().absolute()
-                    .left(p1.x - 6.5)
-                    .top(p1.y - 6.5)
-                    .size(13.0, 13.0)
-                    .radius(6.5)
-                    .fill(c.success)
-                    .border(2.0, Color::WHITE),
-            )
-            .child(
-                el().absolute()
-                    .left(p2.x - 6.5)
-                    .top(p2.y - 6.5)
-                    .size(13.0, 13.0)
-                    .radius(6.5)
-                    .fill(c.warning)
-                    .border(2.0, Color::WHITE),
-            );
+        // Focusable, keyboard-operable handle dots P1 (success) and P2 (warning)
+        let p1_key = format!("{key_str}:p1");
+        let p2_key = format!("{key_str}:p2");
+        let mut p1_dot = el()
+            .key(p1_key.clone())
+            .role(Role::Slider)
+            .label("Control point 1")
+            .value_text(format!("x {:.2}, y {:.2}", cur.x1, cur.y1))
+            .focusable()
+            .focus_ring(t.colors.focus_ring)
+            .absolute()
+            .left(p1.x - 6.5)
+            .top(p1.y - 6.5)
+            .size(13.0, 13.0)
+            .radius(6.5)
+            .fill(c.success)
+            .border(2.0, Color::WHITE);
+        let mut p2_dot = el()
+            .key(p2_key.clone())
+            .role(Role::Slider)
+            .label("Control point 2")
+            .value_text(format!("x {:.2}, y {:.2}", cur.x2, cur.y2))
+            .focusable()
+            .focus_ring(t.colors.focus_ring)
+            .absolute()
+            .left(p2.x - 6.5)
+            .top(p2.y - 6.5)
+            .size(13.0, 13.0)
+            .radius(6.5)
+            .fill(c.warning)
+            .border(2.0, Color::WHITE);
+        if let Some(cb) = &self.on_change {
+            let p1_cb = Rc::clone(cb);
+            let p2_target = p2_key;
+            p1_dot = p1_dot.on_key_with(move |s, a, ev: &KeyEvent| {
+                if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
+                    return false;
+                }
+                let step = if ev.mods.shift { 0.01 } else { 0.05 };
+                let next = match ev.key.as_str() {
+                    "ArrowLeft" => CubicBezier::new(cur.x1 - step, cur.y1, cur.x2, cur.y2),
+                    "ArrowRight" => CubicBezier::new(cur.x1 + step, cur.y1, cur.x2, cur.y2),
+                    "ArrowUp" => CubicBezier::new(cur.x1, cur.y1 + step, cur.x2, cur.y2),
+                    "ArrowDown" => CubicBezier::new(cur.x1, cur.y1 - step, cur.x2, cur.y2),
+                    "Home" => CubicBezier::new(0.0, 0.0, cur.x2, cur.y2),
+                    "End" => CubicBezier::new(1.0, 1.0, cur.x2, cur.y2),
+                    "2" => {
+                        a.focus(p2_target.clone());
+                        return true;
+                    }
+                    _ => return false,
+                };
+                p1_cb(s, a, next);
+                true
+            });
+
+            let p2_cb = Rc::clone(cb);
+            let p1_target = p1_key;
+            p2_dot = p2_dot.on_key_with(move |s, a, ev: &KeyEvent| {
+                if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
+                    return false;
+                }
+                let step = if ev.mods.shift { 0.01 } else { 0.05 };
+                let next = match ev.key.as_str() {
+                    "ArrowLeft" => CubicBezier::new(cur.x1, cur.y1, cur.x2 - step, cur.y2),
+                    "ArrowRight" => CubicBezier::new(cur.x1, cur.y1, cur.x2 + step, cur.y2),
+                    "ArrowUp" => CubicBezier::new(cur.x1, cur.y1, cur.x2, cur.y2 + step),
+                    "ArrowDown" => CubicBezier::new(cur.x1, cur.y1, cur.x2, cur.y2 - step),
+                    "Home" => CubicBezier::new(cur.x1, cur.y1, 0.0, 0.0),
+                    "End" => CubicBezier::new(cur.x1, cur.y1, 1.0, 1.0),
+                    "1" => {
+                        a.focus(p1_target.clone());
+                        return true;
+                    }
+                    _ => return false,
+                };
+                p2_cb(s, a, next);
+                true
+            });
+        }
+        canvas = canvas.child(p1_dot).child(p2_dot);
 
         let presets = [
             ("Ease", CubicBezier::EASE),
@@ -293,31 +352,15 @@ impl<S: 'static> CurveEditor<S> {
                 && (self.value.y1 - bez.y1).abs() < 0.02
                 && (self.value.x2 - bez.x2).abs() < 0.02
                 && (self.value.y2 - bez.y2).abs() < 0.02;
-            let mut chip = row()
+            let mut chip = Tag::new(name)
                 .key(format!("{key_str}:pre:{i}"))
-                .role(Role::Button)
-                .label(name)
-                .h(24.0)
-                .pad_xy(8.0, 0.0)
-                .align(Align::Center)
-                .radius(4.0)
-                .fill(if active { c.accent } else { c.sunken })
-                .border(1.0, if active { c.accent } else { c.line })
-                .hover_fill(if active { c.accent_hover } else { hover(t) })
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .child(
-                    text(name)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(if active { c.on_accent } else { c.text_body })
-                        .wrap(false),
-                );
+                .size(TagSize::Medium)
+                .selected(active);
             if let Some(cb) = &self.on_change {
                 let cb = Rc::clone(cb);
-                chip = chip.on_press_with(move |s, a| cb(s, a, bez));
+                chip = chip.on_press(move |s, a| cb(s, a, bez));
             }
-            preset_row = preset_row.child(pressable(t, chip, false));
+            preset_row = preset_row.child(chip.build(cx));
         }
 
         col()

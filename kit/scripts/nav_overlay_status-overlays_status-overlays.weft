@@ -1,0 +1,292 @@
+# Overlays: one doc page per overlay, each opened, answered and closed the way a person would.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/nav_overlay_status-overlays_status-overlays.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:overlays
+settle
+
+# Dialog: the focus goes to the field, Save renames, Escape closes and gives the focus back.
+press nav:/overlays/dialog
+settle
+expect page-dialog w > 600
+snapshot nav_overlay_status-dialog-light
+press dialog-open
+settle
+expect dialog-demo overlay = true
+expect-a11y dialog-demo role = dialog
+expect-a11y dialog-demo name = Rename project
+expect dialog-name:input focused = true
+expect dialog-demo w = 440
+snapshot nav_overlay_status-dialog-open-light
+select-all
+type Loom
+press dialog-save
+settle
+expect-missing dialog-demo
+expect dialog-note text = "Renamed to Loom"
+focus dialog-large
+key Enter
+settle
+expect dialog-demo w = 640
+key Escape
+settle
+expect-missing dialog-demo
+expect dialog-large focused = true
+press dialog-small
+settle
+expect dialog-demo w = 360
+press dialog-demo:close
+settle
+expect-missing dialog-demo
+
+# AlertDialog: the focus starts on Cancel; Escape is Cancel; confirm answers.
+press nav:/overlays/alert-dialog
+settle
+expect page-alert-dialog w > 600
+snapshot nav_overlay_status-alert-dialog-light
+press alert-dialog-publish
+settle
+expect alert-publish overlay = true
+expect alert-publish:cancel focused = true
+key Escape
+settle
+expect-missing alert-publish
+expect alert-dialog-note text = "Cancelled"
+press alert-dialog-delete
+settle
+expect alert-delete overlay = true
+snapshot nav_overlay_status-alert-dialog-open-light
+press alert-delete:confirm
+settle
+expect-missing alert-delete
+expect alert-dialog-note text = "Deleted"
+
+# Sheet: from each edge; the bottom one with a handle, a scrolling body and a footer.
+press nav:/overlays/sheet
+settle
+expect page-sheet w > 600
+snapshot nav_overlay_status-sheet-light
+press sheet-left
+settle
+expect sheet-demo overlay = true
+expect-a11y sheet-demo name = Filters
+snapshot nav_overlay_status-sheet-left-light
+key Escape
+settle
+expect-missing sheet-demo
+press sheet-right
+settle
+expect-a11y sheet-demo name = Details
+press sheet-done
+settle
+expect-missing sheet-demo
+expect sheet-note text = "Done"
+press sheet-mobile
+settle
+expect sheet-demo overlay = true
+expect sheet-demo h = 320
+snapshot nav_overlay_status-sheet-bottom-light
+press sheet-demo:close
+settle
+expect-missing sheet-demo
+
+# Tooltip: the bound one opens for the keyboard and Escape closes it; the others are held open.
+press nav:/overlays/tooltip
+settle
+expect page-tooltip w > 600
+expect tooltip-right:tip overlay = true
+expect-a11y tooltip-description:tip role = tooltip
+expect-missing tooltip-live:tip
+focus tooltip-live:anchor
+tick 600
+settle
+expect tooltip-live:tip overlay = true
+expect-a11y tooltip-live:tip name = Copy link
+key Escape
+settle
+expect-missing tooltip-live:tip
+snapshot nav_overlay_status-tooltip-light
+
+# InfoTip: the icon explains the label on focus.
+press nav:/overlays/info-tip
+settle
+expect page-info-tip w > 600
+expect info-tip-retention:tip overlay = true
+expect-missing info-tip-rate:tip
+focus info-tip-rate:anchor
+tick 600
+settle
+expect info-tip-rate:tip overlay = true
+snapshot nav_overlay_status-info-tip-light
+key Escape
+settle
+expect-missing info-tip-rate:tip
+
+# HoverCard: the keyboard opens it at once, Escape closes it; the cover card opens on hover.
+press nav:/overlays/hover-card
+settle
+expect page-hover-card w > 600
+expect-missing hover-card-ada:card
+focus hover-card-ada-link
+settle
+expect hover-card-ada:card overlay = true
+expect-a11y hover-card-ada:card name = About Ada
+snapshot nav_overlay_status-hover-card-light
+key Escape
+settle
+expect-missing hover-card-ada:card
+focus hover-card-tile-trigger
+settle
+expect hover-card-tile:card w = 262
+press hover-card-tile-open
+settle
+expect hover-card-note text = "Opened the photo"
+
+# Popover: opens against its button, the focus moves in; the action closes it.
+press nav:/overlays/popover
+settle
+expect page-popover w > 600
+press popover-share
+settle
+expect popover-share-card overlay = true
+expect-a11y popover-share-card role = dialog
+snapshot nav_overlay_status-popover-light
+press popover-copy
+settle
+expect-missing popover-share-card
+expect popover-note text = "Link copied"
+focus popover-filter
+key Enter
+settle
+expect popover-filter-card overlay = true
+key Escape
+settle
+expect-missing popover-filter-card
+expect popover-filter focused = true
+
+# Popconfirm: Cancel takes the focus; confirm answers.
+press nav:/overlays/popconfirm
+settle
+expect page-popconfirm w > 600
+press popconfirm-revoke
+settle
+expect popconfirm-danger overlay = true
+expect popconfirm-danger:cancel focused = true
+snapshot nav_overlay_status-popconfirm-light
+press popconfirm-danger:confirm
+settle
+expect-missing popconfirm-danger
+expect popconfirm-note text = "Key revoked"
+press popconfirm-archive
+settle
+press popconfirm-neutral:cancel
+settle
+expect-missing popconfirm-neutral
+expect popconfirm-note text = "Not archived"
+
+# PopoverForm: trigger, form, confirmation, and back.
+press nav:/overlays/popover-form
+settle
+expect page-popover-form w > 600
+snapshot nav_overlay_status-popover-form-light
+press popover-form-live-trigger
+settle
+expect popover-form-live-submit w > 10
+press popover-form-live-submit
+settle
+expect popover-form-live-reset w > 10
+snapshot nav_overlay_status-popover-form-submitted-light
+press popover-form-live-reset
+settle
+expect-missing popover-form-live-reset
+
+# PopupList: the focus starts on the first row; a choice closes it.
+press nav:/overlays/popup-list
+settle
+expect page-popup-list w > 600
+press popup-list-insert
+settle
+expect popup-list-blocks overlay = true
+expect popup-list-blocks:heading focused = true
+snapshot nav_overlay_status-popup-list-light
+press popup-list-blocks:code
+settle
+expect-missing popup-list-blocks
+expect popup-list-note text = "Inserted code"
+press popup-list-people
+settle
+expect popup-list-empty overlay = true
+key Escape
+settle
+expect-missing popup-list-empty
+
+# Toast: one comes and goes in five seconds; danger stays; the action tells the app.
+press nav:/overlays/toast
+settle
+expect page-toast w > 600
+expect-a11y toasts-demo role = group
+press toast-success
+settle
+expect toasts-demo:1 role = status
+expect toast-readout text = "1 pushed, 1 showing, 0 waiting"
+tick 5200
+settle
+expect-missing toasts-demo:1
+press toast-danger
+settle
+expect toasts-demo:2 role = alert
+snapshot nav_overlay_status-toast-light
+tick 20000
+expect toasts-demo:2 w > 100
+press toasts-demo:2:close
+settle
+expect-missing toasts-demo:2
+press toast-place:1
+settle
+press toast-undo
+settle
+press toasts-demo:3:action
+settle
+expect toast-note text = "Undone"
+
+# EmojiPicker: a category, a search and a pick; the one behind a button closes on a pick.
+press nav:/overlays/emoji-picker
+settle
+expect page-emoji-picker w > 600
+snapshot nav_overlay_status-emoji-picker-light
+press emoji-picker-inline:cat-hands
+settle
+press emoji-picker-inline:recent-0
+settle
+expect emoji-picker-note text = "Picked 🚀"
+press emoji-picker-react:trigger
+settle
+expect-a11y emoji-picker-react:trigger states contains expanded
+press emoji-picker-react:cat-nature
+settle
+expect emoji-picker-react:em-sun w > 0
+expect-a11y emoji-picker-react:cat-nature states contains selected
+press emoji-picker-react:em-sun
+settle
+expect-missing emoji-picker-react:em-sun
+expect emoji-picker-reaction text = "Reacted ☀️"
+
+# TeachingBubble: Next walks the steps; Done on the last one finishes the tour.
+press nav:/overlays/teaching-bubble
+settle
+expect page-teaching-bubble w > 600
+snapshot nav_overlay_status-teaching-bubble-light
+press teaching-bubble-live:next
+settle
+press teaching-bubble-live:next
+settle
+press teaching-bubble-live:next
+settle
+expect teaching-bubble-note text = "Tour finished"
+press teaching-bubble-live:close
+settle
+expect teaching-bubble-note text = "Tour dismissed"

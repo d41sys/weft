@@ -1,0 +1,193 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,236
+   navigation #nav @21,133,230,982 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,372
+     generic #nav:group:status:body @21,383,230,372
+      link #nav:/status/spinner @21,383,230,32 lb="Spinner" tab
+       text @47,391,194,16 t="Spinner"
+      link #nav:/status/skeleton @21,417,230,32 lb="Skeleton" tab
+       text @47,425,194,16 t="Skeleton"
+      link #nav:/status/progress-bar @21,451,230,32 lb="ProgressBar" tab
+       text @47,459,194,16 t="ProgressBar"
+      link #nav:/status/progress-circle @21,485,230,32 lb="ProgressCircle" tab
+       text @47,493,194,16 t="ProgressCircle"
+      link #nav:/status/status-indicator @21,519,230,32 lb="StatusIndicator" tab
+       text @47,527,194,16 t="StatusIndicator"
+      link #nav:/status/tag @21,553,230,32 lb="Tag" tab
+       text @47,561,194,16 t="Tag"
+      link #nav:/status/empty-state @21,587,230,32 lb="EmptyState" tab
+       text @47,595,194,16 t="EmptyState"
+      link #nav:/status/result-view @21,621,230,32 lb="ResultView" tab
+       text @47,629,194,16 t="ResultView"
+      link #nav:/status/contextual-save-bar @21,655,230,32 lb="ContextualSaveBar" tab
+       text @47,663,194,16 t="ContextualSaveBar"
+      link #nav:/status/notification-stack @21,689,230,32 lb="NotificationStack" tab
+       text @47,697,194,16 t="NotificationStack"
+      link #nav:/status/logo-loader @21,723,230,32 lb="LogoLoader" tab
+       text @47,731,194,16 t="LogoLoader"
+    button #nav:group:identity @21,757,230,32 lb="Identity" tab
+     text @31,765,188,16 t="Identity"
+     image @227,766,14,14 deco
+    generic #nav:group:identity:wrap @21,791,230,0
+    button #nav:group:scrolling @21,793,230,32 lb="Scrolling" tab
+     text @31,801,188,16 t="Scrolling"
+     image @227,802,14,14 deco
+    generic #nav:group:scrolling:wrap @21,827,230,0
+    button #nav:group:motion @21,829,230,32 lb="Motion" tab
+     text @31,837,188,16 t="Motion"
+     image @227,838,14,14 deco
+    generic #nav:group:motion:wrap @21,863,230,0
+    button #nav:group:theming @21,865,230,32 lb="Theming" tab
+     text @31,873,188,16 t="Theming"
+     image @227,874,14,14 deco
+    generic #nav:group:theming:wrap @21,899,230,0
+    button #nav:group:behaviour @21,901,230,32 lb="Behaviour" tab
+     text @31,909,188,16 t="Behaviour"
+     image @227,910,14,14 deco
+    generic #nav:group:behaviour:wrap @21,935,230,0
+    button #nav:group:form-controls @21,937,230,32 lb="Form controls" tab
+     text @31,945,188,16 t="Form controls"
+     image @227,946,14,14 deco
+    generic #nav:group:form-controls:wrap @21,971,230,0
+    button #nav:group:data @21,973,230,32 lb="Data" tab
+     text @31,981,188,16 t="Data"
+     image @227,982,14,14 deco
+    generic #nav:group:data:wrap @21,1007,230,0
+    button #nav:group:effects @21,1009,230,32 lb="Effects" tab
+     text @31,1017,188,16 t="Effects"
+     image @227,1018,14,14 deco
+    generic #nav:group:effects:wrap @21,1043,230,0
+    button #nav:group:modules @21,1045,230,32 lb="Modules" tab
+     text @31,1053,188,16 t="Modules"
+     image @227,1054,14,14 deco
+    generic #nav:group:modules:wrap @21,1079,230,0
+    button #nav:group:blocks @21,1081,230,32 lb="Blocks" tab
+     text @31,1089,188,16 t="Blocks"
+     image @227,1090,14,14 deco
+    generic #nav:group:blocks:wrap @21,1115,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Status & feedback / NotificationStack"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,744
+    generic #page-notification-stack @280,68,800,728
+     generic @280,68,800,92
+      heading @280,68,800,34 t="NotificationStack"
+      text @280,110,800,22 t="Depth-layered notification deck that stacks pending alerts into stepped peek layers when collapsed."
+      generic @280,140,800,20
+       generic @280,140,113.74,20
+        text @289,143,95.74,14 t="Status & feedback"
+       text @401.74,142,135.55,16 t="weft_kit::NotificationStack"
+     generic #notification-stack-live @280,184,800,340
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A deck of alerts"
+       text @301,229,758,18 t="Collapsed, the alerts lie on one another in stepped layers; the header spreads them out."
+      generic @301,259,758,166
+       generic @301,259,758,166
+        region #notification-stack-demo @301,259,420,136 lb="Notification stack"
+         generic @318,276,386,28
+          text @318,282,216.53,16 t="3 active alerts"
+          button #notification-stack-demo-action @542.53,276,68.98,28 lb="Push" tab
+           image @551.53,283,14,14 deco
+           text @571.53,282,30.98,16 t="Push"
+          button #notification-stack-demo-tog @619.52,276,84.48,28 lb="Expand notifications" tab
+           text @628.52,282,46.48,16 t="Expand"
+           image @681,283,14,14 deco
+         generic #notification-stack-demo-stack-wrap @318,314,386,64
+          generic @318,314,386,64
+           generic #notification-stack-demo-card-deploy @318,314,386,52
+            image @331,332,16,16 deco
+            generic @357,325,300,30
+             generic @357,325,300,14
+              text @357,325,244.82,14 t="Deploy finished"
+              text @609.82,325,47.18,14 t="Just now"
+             text @357,341,300,14 t="web-7 is live on 3 regions."
+            button #notification-stack-demo-x-deploy @667,328,24,24 lb="Dismiss Deploy finished" tab
+             image @672,333,14,14 deco
+           generic #notification-stack-demo-card-latency @325.72,321.04,370.56,49.92
+            image @338.2,338.32,15.36,15.36 deco
+            generic @363.16,331.6,320.64,28.8
+             generic @363.16,331.6,320.64,13.44
+              text @363.16,331.6,275.48,13.44 t="Latency up"
+              text @646.32,331.6,37.48,13.44 t="3m ago"
+             text @363.16,346.96,320.64,13.44 t="p95 is 420 ms in eu-west."
+           generic #notification-stack-demo-card-invoice @333.44,328.08,355.12,47.84
+            image @345.4,344.64,14.72,14.72 deco
+            generic @369.32,338.2,307.28,27.6
+             generic @369.32,338.2,307.28,12.88
+              text @369.32,338.2,269.02,12.88 t="Invoice ready"
+              text @645.7,338.2,30.9,12.88 t="1h ago"
+             text @369.32,352.92,307.28,12.88 t="November's invoice is in Billing."
+        text #notification-stack-note @301,407,758,18 t="Nothing done yet"
+      generic @301,437,758,18
+       generic @301,437,758,18
+        text @301,437,7.31,18 t="•"
+        text @316.31,437,742.69,18 t="Each alert is a StackAlert: an id, a title, a line, a time and a tone."
+      generic #notification-stack-live:code @301,467,758,36
+       button #notification-stack-live:code:header @301,467,758,36 lb="Code" tab
+        image #notification-stack-live:code:header:chevron @313,478,14,14 deco
+        text @335,477,712,16 t="Code"
+       generic #notification-stack-live:code:wrap @301,503,758,0
+     generic #notification-stack-empty @280,548,800,248
+      generic @301,569,758,22
+       heading @301,569,758,22 t="Empty"
+      generic @301,603,758,124
+       region #notification-stack-none @301,603,420,124 lb="Notification stack"
+        generic @318,620,386,28
+         text @318,626,293.52,16 t="0 active alerts"
+         button #notification-stack-none-tog @619.52,620,84.48,28 lb="Expand notifications" tab
+          text @628.52,626,46.48,16 t="Expand"
+          image @681,627,14,14 deco
+        generic #notification-stack-none-stack-wrap @318,658,386,52
+         generic @318,658,386,52
+          text @468.9,677,84.21,14 t="No active alerts."
+      generic #notification-stack-empty:code @301,739,758,36
+       button #notification-stack-empty:code:header @301,739,758,36 lb="Code" tab
+        image #notification-stack-empty:code:header:chevron @313,750,14,14 deco
+        text @335,749,712,16 t="Code"
+       generic #notification-stack-empty:code:wrap @301,775,758,0

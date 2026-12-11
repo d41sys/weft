@@ -1,0 +1,113 @@
+# The gallery's shell: the sidebar built from the catalog, its search, the routes, the theme
+# switcher and the Style overlay.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/gallery-shell.weft
+
+size 1100 900
+scale 1
+a11y on
+expect page-structure w > 600
+expect top-bar-title text contains Structure
+
+# The search filters the sidebar by title, keyword or kit type, and opens the groups it finds.
+focus search:input
+type segmented
+settle
+expect nav:/navigation/segmented-control label = SegmentedControl
+expect-missing nav:/basics/color
+snapshot gallery-shell-search-light
+press search:clear
+settle
+expect nav:/basics/color label = Color
+focus search:input
+type zzqqxx
+settle
+expect nav-empty text = "No component matches."
+press search:clear
+settle
+
+# A group heading opens and closes its links.
+press nav:group:layout
+settle
+expect nav:/layout/flex label = Flex
+press nav:/layout/flex
+settle
+expect page-flex w > 600
+expect top-bar-title text contains Layout
+
+# Back and forward show the page from its top, whatever the scroll of the page before.
+press nav:/layout/grid
+settle
+expect page-grid w > 600
+wheel 600 500 0 -400
+settle
+expect content-scroll scroll_y > 100
+back
+settle
+expect page-flex w > 600
+expect content-scroll scroll_y = 0
+wheel 600 500 0 -400
+settle
+expect content-scroll scroll_y > 100
+forward
+settle
+expect page-grid w > 600
+expect content-scroll scroll_y = 0
+
+# The pictures of the shell are taken on the page it opens on, so that the look of the pages
+# visited above never shows in them.
+press nav:group:basics
+settle
+press nav:/basics/structure
+settle
+expect page-structure w > 600
+expect top-bar-title text contains Structure
+
+# The Style overlay opens from the top bar and closes with its button.
+press style-toggle
+settle
+expect style-panel:accent w > 10
+snapshot gallery-shell-style-light
+press style:close
+settle
+expect-missing style-panel:accent
+
+# The appearance switcher: dark, then back to the system's.
+press theme:1
+settle
+snapshot gallery-shell-dark
+press theme:2
+settle
+
+# A narrow window keeps the page's room: the sidebar is a drawer behind the menu button. It
+# opens over a scrim, and a link, Escape or a press outside closes it.
+size 420 900
+settle
+expect-missing nav-scroll
+expect-missing nav:/basics/color
+press nav-toggle
+settle
+expect nav-drawer w > 200
+expect nav:/basics/structure label = Structure
+snapshot gallery-shell-narrow-drawer-light
+expect nav:/layout/flex label = Flex
+press nav:/layout/flex
+settle
+expect-missing nav-drawer
+expect page-flex w > 300
+expect top-bar-title text contains Flex
+snapshot gallery-shell-narrow-light
+press nav-toggle
+settle
+expect nav-drawer w > 200
+key Escape
+settle
+expect-missing nav-drawer
+press nav-toggle
+settle
+press-at 400 450
+settle
+expect-missing nav-drawer
+size 1100 900
+settle
+expect nav-scroll w > 100

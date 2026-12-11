@@ -1,0 +1,213 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,304
+   navigation #nav @21,133,230,1050 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,440
+     generic #nav:group:overlays:body @21,347,230,440
+      link #nav:/overlays/dialog @21,347,230,32 lb="Dialog" tab
+       text @47,355,194,16 t="Dialog"
+      link #nav:/overlays/alert-dialog @21,381,230,32 lb="AlertDialog" tab
+       text @47,389,194,16 t="AlertDialog"
+      link #nav:/overlays/sheet @21,415,230,32 lb="Sheet" tab
+       text @47,423,194,16 t="Sheet"
+      link #nav:/overlays/tooltip @21,449,230,32 lb="Tooltip" tab
+       text @47,457,194,16 t="Tooltip"
+      link #nav:/overlays/info-tip @21,483,230,32 lb="InfoTip" tab
+       text @47,491,194,16 t="InfoTip"
+      link #nav:/overlays/hover-card @21,517,230,32 lb="HoverCard" tab
+       text @47,525,194,16 t="HoverCard"
+      link #nav:/overlays/popover @21,551,230,32 lb="Popover" tab
+       text @47,559,194,16 t="Popover"
+      link #nav:/overlays/popconfirm @21,585,230,32 lb="Popconfirm" tab
+       text @47,593,194,16 t="Popconfirm"
+      link #nav:/overlays/popover-form @21,619,230,32 lb="PopoverForm" tab
+       text @47,627,194,16 t="PopoverForm"
+      link #nav:/overlays/popup-list @21,653,230,32 lb="PopupList" tab
+       text @47,661,194,16 t="PopupList"
+      link #nav:/overlays/toast @21,687,230,32 lb="Toast" tab
+       text @47,695,194,16 t="Toast"
+      link #nav:/overlays/emoji-picker @21,721,230,32 lb="EmojiPicker" tab
+       text @47,729,194,16 t="EmojiPicker"
+      link #nav:/overlays/teaching-bubble @21,755,230,32 lb="TeachingBubble" tab
+       text @47,763,194,16 t="TeachingBubble"
+    button #nav:group:status @21,789,230,32 lb="Status & feedback" tab
+     text @31,797,188,16 t="Status & feedback"
+     image @227,798,14,14 deco
+    generic #nav:group:status:wrap @21,823,230,0
+    button #nav:group:identity @21,825,230,32 lb="Identity" tab
+     text @31,833,188,16 t="Identity"
+     image @227,834,14,14 deco
+    generic #nav:group:identity:wrap @21,859,230,0
+    button #nav:group:scrolling @21,861,230,32 lb="Scrolling" tab
+     text @31,869,188,16 t="Scrolling"
+     image @227,870,14,14 deco
+    generic #nav:group:scrolling:wrap @21,895,230,0
+    button #nav:group:motion @21,897,230,32 lb="Motion" tab
+     text @31,905,188,16 t="Motion"
+     image @227,906,14,14 deco
+    generic #nav:group:motion:wrap @21,931,230,0
+    button #nav:group:theming @21,933,230,32 lb="Theming" tab
+     text @31,941,188,16 t="Theming"
+     image @227,942,14,14 deco
+    generic #nav:group:theming:wrap @21,967,230,0
+    button #nav:group:behaviour @21,969,230,32 lb="Behaviour" tab
+     text @31,977,188,16 t="Behaviour"
+     image @227,978,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1003,230,0
+    button #nav:group:form-controls @21,1005,230,32 lb="Form controls" tab
+     text @31,1013,188,16 t="Form controls"
+     image @227,1014,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1039,230,0
+    button #nav:group:data @21,1041,230,32 lb="Data" tab
+     text @31,1049,188,16 t="Data"
+     image @227,1050,14,14 deco
+    generic #nav:group:data:wrap @21,1075,230,0
+    button #nav:group:effects @21,1077,230,32 lb="Effects" tab
+     text @31,1085,188,16 t="Effects"
+     image @227,1086,14,14 deco
+    generic #nav:group:effects:wrap @21,1111,230,0
+    button #nav:group:modules @21,1113,230,32 lb="Modules" tab
+     text @31,1121,188,16 t="Modules"
+     image @227,1122,14,14 deco
+    generic #nav:group:modules:wrap @21,1147,230,0
+    button #nav:group:blocks @21,1149,230,32 lb="Blocks" tab
+     text @31,1157,188,16 t="Blocks"
+     image @227,1158,14,14 deco
+    generic #nav:group:blocks:wrap @21,1183,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Overlays / Tooltip"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,10
+   generic #content-top @272,60,816,0
+   generic @272,60,816,838
+    generic #page-tooltip @280,68,800,822
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Tooltip"
+      text @280,110,800,22 t="A compact floating tooltip anchored to a trigger element."
+      generic @280,140,800,20
+       generic @280,140,64.71,20
+        text @289,143.5,46.71,13 t="Overlays"
+       text @352.71,142,115.6,16 t="weft_kit::Tooltip"
+     generic #tooltip-hover @280,184,800,210
+      generic @301,205,758,42
+       heading @301,205,758,22 t="On hover and focus"
+       text @301,229,758,18 t="It opens after the pointer rests a moment, at once for the keyboard, and Escape closes it."
+      generic @301,259,758,36
+       generic @301,259,758,36
+        generic #tooltip-live @301,259,36,36
+         button #tooltip-live:anchor @301,259,36,36 lb="Copy link" foc tab
+          image @311,269,16,16 deco
+      generic @301,307,758,18
+       generic @301,307,758,18
+        text @301,307,6.06,18 t="•"
+        text @315.06,307,743.94,18 t="Keep a TooltipModel in the state; the trigger is rekeyed <key>:anchor and the tip is <key>:tip."
+      generic #tooltip-hover:code @301,337,758,36
+       button #tooltip-hover:code:header @301,337,758,36 lb="Code" tab
+        image #tooltip-hover:code:header:chevron @313,348,14,14 deco
+        text @335,347,712,16 t="Code"
+       generic #tooltip-hover:code:wrap @301,373,758,0
+     generic #tooltip-sides @280,418,800,240
+      generic @301,439,758,42
+       heading @301,439,758,22 t="Sides"
+       text @301,463,758,18 t="side picks where it opens when there is room; open(true) holds it open."
+      generic @301,493,758,96
+       generic @301,493,758,96
+        generic #tooltip-top @392.11,525,46.82,32
+         button #tooltip-top:anchor @392.11,525,46.82,32 lb="Top" tab
+          text @404.11,533,22.82,16 t="Top"
+        generic #tooltip-right @557.13,525,56.62,32
+         button #tooltip-right:anchor @557.13,525,56.62,32 lb="Right" tab
+          text @569.13,533,32.62,16 t="Right"
+        generic #tooltip-bottom @731.96,525,69.36,32
+         button #tooltip-bottom:anchor @731.96,525,69.36,32 lb="Bottom" tab
+          text @743.96,533,45.36,16 t="Bottom"
+        generic #tooltip-left @919.53,525,48.36,32
+         button #tooltip-left:anchor @919.53,525,48.36,32 lb="Left" tab
+          text @931.53,533,24.36,16 t="Left"
+      generic #tooltip-sides:code @301,601,758,36
+       button #tooltip-sides:code:header @301,601,758,36 lb="Code" tab
+        image #tooltip-sides:code:header:chevron @313,612,14,14 deco
+        text @335,611,712,16 t="Code"
+       generic #tooltip-sides:code:wrap @301,637,758,0
+     generic #tooltip-rich @280,682,800,208
+      generic @301,703,758,42
+       heading @301,703,758,22 t="Shortcut and description"
+       text @301,727,758,18 t="A shortcut shows after the words; a description turns it into a small card."
+      generic @301,757,758,64
+       generic @301,757,758,64
+        generic #tooltip-shortcut @317,773,53.79,32
+         button #tooltip-shortcut:anchor @317,773,53.79,32 lb="Save" tab
+          text @329,781,29.79,16 t="Save"
+        generic #tooltip-description @590.79,773,67.12,32
+         button #tooltip-description:anchor @590.79,773,67.12,32 lb="Deploy" tab
+          text @602.79,781,43.12,16 t="Deploy"
+      generic #tooltip-rich:code @301,833,758,36
+       button #tooltip-rich:code:header @301,833,758,36 lb="Code" tab
+        image #tooltip-rich:code:header:chevron @313,844,14,14 deco
+        text @335,843,712,16 t="Code"
+       generic #tooltip-rich:code:wrap @301,869,758,0
+ tooltip #tooltip-top:tip @393.67,495,43.69,25 lb="Top" ovl side="top"
+  generic @405.67,501,19.69,13
+   text @405.67,501,19.69,13 t="Top"
+ tooltip #tooltip-right:tip @618.75,528.5,52.24,25 lb="Right" ovl side="right"
+  generic @630.75,534.5,28.24,13
+   text @630.75,534.5,28.24,13 t="Right"
+ tooltip #tooltip-bottom:tip @735.06,562,63.16,25 lb="Bottom" ovl side="bottom"
+  generic @747.06,568,39.16,13
+   text @747.06,568,39.16,13 t="Bottom"
+ tooltip #tooltip-left:tip @869.41,528.5,45.13,25 lb="Left" ovl side="left"
+  generic @881.41,534.5,21.13,13
+   text @881.41,534.5,21.13,13 t="Left"
+ tooltip #tooltip-shortcut:tip @375.79,776.5,78.26,25 lb="Save" ovl side="right"
+  generic @387.79,782.5,54.26,13
+   text @387.79,782.5,25.72,13 t="Save"
+   group @421.51,782.5,20.54,13 lb="⌘ S" t="⌘ S"
+ tooltip #tooltip-description:tip @662.91,755.5,240,67 lb="Deploy to production" ovl side="right"
+  generic @675.91,764.5,214,49
+   generic @675.91,764.5,214,20
+    text @675.91,768,112.78,13 t="Deploy to production"
+    group @796.69,764.5,45.39,20 lb="⌘ D"
+     generic @796.69,764.5,22.25,20
+      text @802.69,768,10.25,13 t="⌘"
+     generic @821.94,764.5,20.14,20
+      text @827.94,768,8.14,13 t="D"
+   text @675.91,787.5,214,26 t="Builds main and moves the live alias when the checks pass."

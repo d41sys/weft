@@ -1,13 +1,17 @@
-//! Interactive collapsible [`JsonViewer`] tree (inspired by Stripe API Logs, Sentry, and
-//! Datadog): syntax-colored typed JSON values (`Object`, `Array`, `Str`, `Num`, `Bool`, `Null`),
+//! Interactive collapsible [`JsonViewer`] tree: syntax-colored typed JSON values (`Object`,
+//! `Array`, `Str`, `Num`, `Bool`, `Null`),
 //! single-click expand/collapse, item counts, and one-click JSON path copy.
 
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, icon, row, text};
+use weft::{Act, Align, Color, Cx, El, Family, Key, KeyEvent, Role, col, row, text};
 
-use crate::look::{Handler, held, hover, pressable, quick};
+use crate::card::{CardStyle, card_frame};
+use crate::choice::Tone;
+use crate::look::{
+    Handler, disclosure_chevron, expand_body, held, hover, pressable, quick, tone_ink,
+};
 
 /// Typed JSON-like value tree rendered by [`JsonViewer`].
 #[derive(Clone, Debug, PartialEq)]
@@ -96,12 +100,14 @@ impl<S: 'static> JsonViewer<S> {
     /// Builds the JSON viewer element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
-        let key_str = self.key.as_str().to_string();
-        let mut rows = Vec::new();
-        render_node(
+        let root_key: Rc<str> = Rc::from(self.key.as_str());
+        let mut visible = Vec::new();
+        collect_visible("$", None, &self.root, &self.expanded, &mut visible);
+        let visible = Rc::new(visible);
+        let mut cursor = 0usize;
+        let root_node = render_node(
             cx,
-            &key_str,
+            &root_key,
             "$",
             None,
             &self.root,
@@ -109,10 +115,11 @@ impl<S: 'static> JsonViewer<S> {
             &self.expanded,
             &self.on_toggle,
             &self.on_copy_path,
-            &mut rows,
+            &visible,
+            &mut cursor,
         );
 
-        col()
+        card_frame(t, CardStyle::Sunken, col())
             .key(self.key)
             .role(Role::Tree)
             .label("JSON viewer")
@@ -121,17 +128,67 @@ impl<S: 'static> JsonViewer<S> {
             .scroll_y()
             .pad(t.spacing.s2)
             .gap(1.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .children(rows)
+            .child(root_node)
+    }
+}
+
+#[derive(Clone, Debug)]
+struct VisibleNode {
+    path: String,
+    parent_path: Option<String>,
+    is_container: bool,
+    is_open: bool,
+    first_child_path: Option<String>,
+}
+
+fn collect_visible(
+    path: &str,
+    parent_path: Option<String>,
+    val: &JsonValue,
+    expanded: &BTreeSet<String>,
+    out: &mut Vec<VisibleNode>,
+) {
+    let is_container = matches!(val, JsonValue::Object(_) | JsonValue::Array(_));
+    let is_open = is_container && expanded.contains(path);
+    let first_child_path = if is_open {
+        match val {
+            JsonValue::Object(entries) => entries.first().map(|(k, _)| format!("{path}.{k}")),
+            JsonValue::Array(items) => (!items.is_empty()).then(|| format!("{path}[0]")),
+            _ => None,
+        }
+    } else {
+        None
+    };
+    out.push(VisibleNode {
+        path: path.to_string(),
+        parent_path,
+        is_container,
+        is_open,
+        first_child_path,
+    });
+    if is_open {
+        match val {
+            JsonValue::Object(entries) => {
+                for (k, v) in entries {
+                    let child_path = format!("{path}.{k}");
+                    collect_visible(&child_path, Some(path.to_string()), v, expanded, out);
+                }
+            }
+            JsonValue::Array(items) => {
+                for (i, v) in items.iter().enumerate() {
+                    let child_path = format!("{path}[{i}]");
+                    collect_visible(&child_path, Some(path.to_string()), v, expanded, out);
+                }
+            }
+            _ => {}
+        }
     }
 }
 
 #[allow(clippy::too_many_arguments)]
 fn render_node<S: 'static>(
     cx: &Cx,
-    root_key: &str,
+    root_key: &Rc<str>,
     path: &str,
     field: Option<&str>,
     val: &JsonValue,
@@ -139,8 +196,13 @@ fn render_node<S: 'static>(
     expanded: &BTreeSet<String>,
     on_toggle: &Option<Handler<S, String>>,
     on_copy_path: &Option<Handler<S, String>>,
-    out: &mut Vec<El<S>>,
-) {
+    visible: &Rc<Vec<VisibleNode>>,
+    cursor: &mut usize,
+) -> El<S> {
+    let idx = *cursor;
+    *cursor += 1;
+    debug_assert_eq!(visible[idx].path, path);
+
     let t = cx.theme();
     let c = &t.colors;
     let indent = (depth as f32 * 14.0).min(84.0);
@@ -151,16 +213,20 @@ fn render_node<S: 'static>(
         .key(format!("{root_key}:{path}"))
         .role(Role::TreeItem)
         .label(format!("{}: {}", field.unwrap_or("root"), path))
+        .tree_level(u8::try_from(depth + 1).unwrap_or(u8::MAX))
         .w_full()
         .min_h(24.0)
         .pad_xy(6.0, 2.0)
         .gap(5.0)
         .align(Align::Center)
-        .radius(4.0)
+        .radius(t.radii.small)
         .fill(Color::TRANSPARENT)
         .hover_fill(hover(t))
         .pressed_fill(held(t))
         .animate(quick(t));
+    if is_container {
+        line = line.expanded(is_open);
+    }
 
     if indent > 0.0 {
         line = line.child(weft::el().w(indent).h(1.0).shrink(0.0));
@@ -168,15 +234,7 @@ fn render_node<S: 'static>(
 
     if is_container {
         line = line.child(
-            icon(if is_open {
-                Builtin::ChevronDown
-            } else {
-                Builtin::ChevronRight
-            })
-            .size(11.0)
-            .color(c.text_muted)
-            .el()
-            .shrink(0.0),
+            disclosure_chevron(is_open, 11.0, c.text_muted).key(format!("{root_key}:{path}:chev")),
         );
     } else {
         line = line.child(weft::el().w(11.0).h(1.0).shrink(0.0));
@@ -213,7 +271,7 @@ fn render_node<S: 'static>(
                 text(if *b { "true" } else { "false" })
                     .family(Family::Mono)
                     .font_size(t.text.xs.size)
-                    .color(c.warning),
+                    .color(tone_ink(t, Tone::Warning)),
             );
         }
         JsonValue::Number(n) => {
@@ -234,7 +292,7 @@ fn render_node<S: 'static>(
                 text(format!("\"{s}\""))
                     .family(Family::Mono)
                     .font_size(t.text.xs.size)
-                    .color(c.success),
+                    .color(tone_ink(t, Tone::Success)),
             );
         }
         JsonValue::Object(entries) => {
@@ -280,14 +338,92 @@ fn render_node<S: 'static>(
         });
     }
 
-    out.push(pressable(t, line, false));
+    let nav_visible = Rc::clone(visible);
+    let nav_root = Rc::clone(root_key);
+    let nav_toggle = on_toggle.clone();
+    line = line.on_key_with(move |s, a, k: &KeyEvent| {
+        if k.mods.ctrl || k.mods.alt || k.mods.cmd {
+            return false;
+        }
+        let last = nav_visible.len().saturating_sub(1);
+        let cur = &nav_visible[idx];
+        let focus_path = |a: &mut Act, next_path: &str| {
+            let target = format!("{nav_root}:{next_path}");
+            a.focus(target.clone());
+            a.scroll_into_view(target);
+        };
+        match k.key.as_str() {
+            "ArrowDown" => {
+                focus_path(a, &nav_visible[(idx + 1).min(last)].path);
+                true
+            }
+            "ArrowUp" => {
+                focus_path(a, &nav_visible[idx.saturating_sub(1)].path);
+                true
+            }
+            "Home" => {
+                focus_path(a, &nav_visible[0].path);
+                true
+            }
+            "End" => {
+                focus_path(a, &nav_visible[last].path);
+                true
+            }
+            "ArrowRight" => {
+                if cur.is_container && !cur.is_open {
+                    if let Some(cb) = &nav_toggle {
+                        cb(s, a, cur.path.clone());
+                        true
+                    } else {
+                        false
+                    }
+                } else if cur.is_open {
+                    if let Some(child) = &cur.first_child_path {
+                        focus_path(a, child);
+                        true
+                    } else {
+                        false
+                    }
+                } else {
+                    false
+                }
+            }
+            "ArrowLeft" => {
+                if cur.is_container && cur.is_open {
+                    if let Some(cb) = &nav_toggle {
+                        cb(s, a, cur.path.clone());
+                        true
+                    } else {
+                        false
+                    }
+                } else if let Some(parent) = &cur.parent_path {
+                    focus_path(a, parent);
+                    true
+                } else {
+                    false
+                }
+            }
+            _ => false,
+        }
+    });
 
+    let header_row = pressable(t, line, false);
+    if !is_container {
+        return header_row;
+    }
+
+    let wrap = col().key(format!("{root_key}:{path}:wrap")).w_full();
+    let mut shown = None;
     if is_open {
+        let mut kids = col()
+            .key(format!("{root_key}:{path}:kids"))
+            .w_full()
+            .gap(1.0);
         match val {
             JsonValue::Object(entries) => {
                 for (k, v) in entries {
                     let child_path = format!("{path}.{k}");
-                    render_node(
+                    kids = kids.child(render_node(
                         cx,
                         root_key,
                         &child_path,
@@ -297,15 +433,16 @@ fn render_node<S: 'static>(
                         expanded,
                         on_toggle,
                         on_copy_path,
-                        out,
-                    );
+                        visible,
+                        cursor,
+                    ));
                 }
             }
             JsonValue::Array(items) => {
                 for (i, v) in items.iter().enumerate() {
                     let child_path = format!("{path}[{i}]");
                     let idx_lbl = i.to_string();
-                    render_node(
+                    kids = kids.child(render_node(
                         cx,
                         root_key,
                         &child_path,
@@ -315,13 +452,20 @@ fn render_node<S: 'static>(
                         expanded,
                         on_toggle,
                         on_copy_path,
-                        out,
-                    );
+                        visible,
+                        cursor,
+                    ));
                 }
             }
             _ => {}
         }
+        shown = Some(kids);
     }
+    col()
+        .w_full()
+        .gap(1.0)
+        .child(header_row)
+        .child(expand_body(wrap, shown, t))
 }
 
 #[cfg(test)]

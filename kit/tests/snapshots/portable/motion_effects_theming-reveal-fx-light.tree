@@ -1,0 +1,336 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,202
+   navigation #nav @21,133,230,948 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,338
+     generic #nav:group:motion:body @21,491,230,338
+      link #nav:/motion/animation @21,491,230,32 lb="Animation" tab
+       text @47,499,194,16 t="Animation"
+      link #nav:/motion/reveal-fx @21,525,230,32 lb="RevealFx" tab
+       text @47,533,194,16 t="RevealFx"
+      link #nav:/motion/scrubber @21,559,230,32 lb="Scrubber" tab
+       text @47,567,194,16 t="Scrubber"
+      link #nav:/motion/card-stack @21,593,230,32 lb="CardStack" tab
+       text @47,601,194,16 t="CardStack"
+      link #nav:/motion/card-folder @21,627,230,32 lb="CardFolder" tab
+       text @47,635,194,16 t="CardFolder"
+      link #nav:/motion/dynamic-island @21,661,230,32 lb="DynamicIsland" tab
+       text @47,669,194,16 t="DynamicIsland"
+      link #nav:/motion/orbit-diagram @21,695,230,32 lb="OrbitDiagram" tab
+       text @47,703,194,16 t="OrbitDiagram"
+      link #nav:/motion/drilldown-panel @21,729,230,32 lb="DrilldownPanel" tab
+       text @47,737,194,16 t="DrilldownPanel"
+      link #nav:/motion/expandable-toolbar @21,763,230,32 lb="ExpandableToolbar" tab
+       text @47,771,194,16 t="ExpandableToolbar"
+      link #nav:/motion/rolling-text @21,797,230,32 lb="RollingText" tab
+       text @47,805,194,16 t="RollingText"
+    button #nav:group:theming @21,831,230,32 lb="Theming" tab
+     text @31,839,188,16 t="Theming"
+     image @227,840,14,14 deco
+    generic #nav:group:theming:wrap @21,865,230,0
+    button #nav:group:behaviour @21,867,230,32 lb="Behaviour" tab
+     text @31,875,188,16 t="Behaviour"
+     image @227,876,14,14 deco
+    generic #nav:group:behaviour:wrap @21,901,230,0
+    button #nav:group:form-controls @21,903,230,32 lb="Form controls" tab
+     text @31,911,188,16 t="Form controls"
+     image @227,912,14,14 deco
+    generic #nav:group:form-controls:wrap @21,937,230,0
+    button #nav:group:data @21,939,230,32 lb="Data" tab
+     text @31,947,188,16 t="Data"
+     image @227,948,14,14 deco
+    generic #nav:group:data:wrap @21,973,230,0
+    button #nav:group:effects @21,975,230,32 lb="Effects" tab
+     text @31,983,188,16 t="Effects"
+     image @227,984,14,14 deco
+    generic #nav:group:effects:wrap @21,1009,230,0
+    button #nav:group:modules @21,1011,230,32 lb="Modules" tab
+     text @31,1019,188,16 t="Modules"
+     image @227,1020,14,14 deco
+    generic #nav:group:modules:wrap @21,1045,230,0
+    button #nav:group:blocks @21,1047,230,32 lb="Blocks" tab
+     text @31,1055,188,16 t="Blocks"
+     image @227,1056,14,14 deco
+    generic #nav:group:blocks:wrap @21,1081,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Motion / RevealFx"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,218
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1046
+    generic #page-reveal-fx @280,68,800,1030
+     generic @280,68,800,92
+      heading @280,68,800,34 t="RevealFx"
+      text @280,110,800,22 t="Content that comes in as it scrolls into view."
+      generic @280,140,800,20
+       generic @280,140,54.46,20
+        text @289,143,36.46,14 t="Motion"
+       text @342.46,142,93.48,16 t="weft_kit::RevealFx"
+       text @443.94,142,110.2,16 t="weft_kit::RevealScroll"
+     generic #reveal-fx-styles @280,184,800,432
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Slide, focus and blur"
+       text @301,229,758,18 t="A line comes in word by word or letter by letter, each piece a beat after the one before; any content comes in as one."
+      generic @301,259,758,236
+       generic @301,259,758,236
+        generic @301,259,758,192
+         text #reveal-fx-slide @301,259,758,24 lb="Retained vector craft at 120 Hz"
+          generic @301,259,85.04,24
+           generic #reveal-fx-slide:1:0 @301,259,85.04,24
+            text @301,259,85.04,24 t="Retained"
+          generic @392.04,259,61.83,24
+           generic #reveal-fx-slide:1:1 @392.04,259,61.83,24
+            text @392.04,259,61.83,24 t="vector"
+          generic @459.87,259,44.97,24
+           generic #reveal-fx-slide:1:2 @459.87,259,44.97,24
+            text @459.87,259,44.97,24 t="craft"
+          generic @510.84,259,18.54,24
+           generic #reveal-fx-slide:1:3 @510.84,259,18.54,24
+            text @510.84,259,18.54,24 t="at"
+          generic @535.38,259,34.11,24
+           generic #reveal-fx-slide:1:4 @535.38,259,34.11,24
+            text @535.38,259,34.11,24 t="120"
+          generic @575.49,259,26.23,24
+           generic #reveal-fx-slide:1:5 @575.49,259,26.23,24
+            text @575.49,259,26.23,24 t="Hz"
+         text #reveal-fx-focus @301,295,758,24 lb="Zero idle work between frames"
+          generic #reveal-fx-focus:1:0 @301,295,44.55,24
+           text @301,295,44.55,24 t="Zero"
+          generic #reveal-fx-focus:1:1 @351.55,295,34.78,24
+           text @351.55,295,34.78,24 t="idle"
+          generic #reveal-fx-focus:1:2 @392.33,295,48.3,24
+           text @392.33,295,48.3,24 t="work"
+          generic #reveal-fx-focus:1:3 @446.63,295,84.1,24
+           text @446.63,295,84.1,24 t="between"
+          generic #reveal-fx-focus:1:4 @536.73,295,67.83,24
+           text @536.73,295,67.83,24 t="frames"
+         text #reveal-fx-letters @301,331,758,24 lb="Out of the blur, letter by letter"
+          generic @301,331,34.68,24
+           generic #reveal-fx-letters:1:0 @301,331,15.37,24
+            text @301,331,15.37,24 t="O"
+           generic #reveal-fx-letters:1:1 @316.37,331,12.25,24
+            text @316.37,331,12.25,24 t="u"
+           generic #reveal-fx-letters:1:2 @328.62,331,7.06,24
+            text @328.62,331,7.06,24 t="t"
+          generic @341.68,331,19.95,24
+           generic #reveal-fx-letters:1:3 @341.68,331,12.18,24
+            text @341.68,331,12.18,24 t="o"
+           generic #reveal-fx-letters:1:4 @353.86,331,7.77,24
+            text @353.86,331,7.77,24 t="f"
+          generic @367.63,331,31.13,24
+           generic #reveal-fx-letters:1:5 @367.63,331,7.06,24
+            text @367.63,331,7.06,24 t="t"
+           generic #reveal-fx-letters:1:6 @374.69,331,12.25,24
+            text @374.69,331,12.25,24 t="h"
+           generic #reveal-fx-letters:1:7 @386.94,331,11.83,24
+            text @386.94,331,11.83,24 t="e"
+          generic @404.76,331,44.28,24
+           generic #reveal-fx-letters:1:8 @404.76,331,12.48,24
+            text @404.76,331,12.48,24 t="b"
+           generic #reveal-fx-letters:1:9 @417.24,331,5.23,24
+            text @417.24,331,5.23,24 t="l"
+           generic #reveal-fx-letters:1:10 @422.48,331,12.25,24
+            text @422.48,331,12.25,24 t="u"
+           generic #reveal-fx-letters:1:11 @434.72,331,7.94,24
+            text @434.72,331,7.94,24 t="r"
+           generic #reveal-fx-letters:1:12 @442.66,331,6.38,24
+            text @442.66,331,6.38,24 t=","
+          generic @455.04,331,50.95,24
+           generic #reveal-fx-letters:1:13 @455.04,331,5.23,24
+            text @455.04,331,5.23,24 t="l"
+           generic #reveal-fx-letters:1:14 @460.27,331,11.83,24
+            text @460.27,331,11.83,24 t="e"
+           generic #reveal-fx-letters:1:15 @472.1,331,7.06,24
+            text @472.1,331,7.06,24 t="t"
+           generic #reveal-fx-letters:1:16 @479.16,331,7.06,24
+            text @479.16,331,7.06,24 t="t"
+           generic #reveal-fx-letters:1:17 @486.22,331,11.83,24
+            text @486.22,331,11.83,24 t="e"
+           generic #reveal-fx-letters:1:18 @498.05,331,7.94,24
+            text @498.05,331,7.94,24 t="r"
+          generic @511.99,331,24.25,24
+           generic #reveal-fx-letters:1:19 @511.99,331,12.48,24
+            text @511.99,331,12.48,24 t="b"
+           generic #reveal-fx-letters:1:20 @524.47,331,11.77,24
+            text @524.47,331,11.77,24 t="y"
+          generic @542.23,331,50.95,24
+           generic #reveal-fx-letters:1:21 @542.23,331,5.23,24
+            text @542.23,331,5.23,24 t="l"
+           generic #reveal-fx-letters:1:22 @547.47,331,11.83,24
+            text @547.47,331,11.83,24 t="e"
+           generic #reveal-fx-letters:1:23 @559.29,331,7.06,24
+            text @559.29,331,7.06,24 t="t"
+           generic #reveal-fx-letters:1:24 @566.36,331,7.06,24
+            text @566.36,331,7.06,24 t="t"
+           generic #reveal-fx-letters:1:25 @573.42,331,11.83,24
+            text @573.42,331,11.83,24 t="e"
+           generic #reveal-fx-letters:1:26 @585.24,331,7.94,24
+            text @585.24,331,7.94,24 t="r"
+         generic #reveal-fx-card @301,367,758,84
+          generic #reveal-fx-card:1 @301,367,758,84
+           generic @301,367,150,84
+            generic @314,380,124,58
+             heading @314,380,124,22 t="A card"
+             text @314,406,124,32 t="Content comes in as one piece"
+        generic @301,463,758,32
+         button #reveal-fx-replay @301,463,85.85,32 lb="Replay" tab
+          image @313,472,14,14 deco
+          text @333,471,41.85,16 t="Replay"
+      generic @301,507,758,40
+       generic @301,507,758,18
+        text @301,507,7.31,18 t="•"
+        text @316.31,507,742.69,18 t="It plays when it enters the tree; a new replay number plays it again."
+       generic @301,529,758,18
+        text @301,529,7.31,18 t="•"
+        text @316.31,529,742.69,18 t="stagger sets the beat between pieces; delay holds the whole reveal back."
+      generic #reveal-fx-styles:code @301,559,758,36
+       button #reveal-fx-styles:code:header @301,559,758,36 lb="Code" tab
+        image #reveal-fx-styles:code:header:chevron @313,570,14,14 deco
+        text @335,569,712,16 t="Code"
+       generic #reveal-fx-styles:code:wrap @301,595,758,0
+     generic #reveal-fx-scrolled @280,640,800,458
+      generic @301,661,758,42
+       heading @301,661,758,22 t="RevealScroll"
+       text @301,685,758,18 t="Each item plays its reveal the first time it is scrolled into view; items that come in together cascade."
+      generic @301,715,758,284
+       generic @301,715,758,284
+        list #reveal-fx-scroll @301,715,758,240 sc=0,400,0,1008 ls=24,0,17
+         generic #reveal-fx-scroll:0 @301,315,758,52 i=0
+          generic #reveal-fx-scroll:0:1 @301,335,758,44
+           generic @301,335,758,44
+            text @314,348,732,18 t="Item 1 comes in as it is scrolled to"
+         generic #reveal-fx-scroll:1 @301,367,758,52 i=1
+          generic #reveal-fx-scroll:1:1 @301,387,758,44
+           generic @301,387,758,44
+            text @314,400,732,18 t="Item 2 comes in as it is scrolled to"
+         generic #reveal-fx-scroll:2 @301,419,758,52 i=2
+          generic #reveal-fx-scroll:2:1 @301,439,758,44
+           generic @301,439,758,44
+            text @314,452,732,18 t="Item 3 comes in as it is scrolled to"
+         generic #reveal-fx-scroll:3 @301,471,758,52 i=3
+          generic #reveal-fx-scroll:3:1 @301,491,758,44
+           generic @301,491,758,44
+            text @314,504,732,18 t="Item 4 comes in as it is scrolled to"
+         generic #reveal-fx-scroll:4 @301,523,758,52 i=4
+          generic #reveal-fx-scroll:4:1 @301,543,758,44
+           generic @301,543,758,44
+            text @314,556,732,18 t="Item 5 comes in as it is scrolled to"
+         generic #reveal-fx-scroll:5 @301,575,758,52 i=5
+          generic #reveal-fx-scroll:5:1 @301,595,758,44
+           generic @301,595,758,44
+            text @314,608,732,18 t="Item 6 comes in as it is scrolled to"
+         generic #reveal-fx-scroll:6 @301,627,758,52 i=6
+          generic #reveal-fx-scroll:6:1 @301,647,758,44
+           generic @301,647,758,44
+            text @314,660,732,18 t="Item 7 comes in as it is scrolled to"
+         generic #reveal-fx-scroll:7 @301,679,758,52 i=7
+          generic #reveal-fx-scroll:7:1 @301,683,758,44
+           generic @301,683,758,44
+            text @314,696,732,18 t="Item 8 comes in as it is scrolled to"
+         generic #reveal-fx-scroll:8 @301,731,758,52 i=8
+          generic #reveal-fx-scroll:8:1 @301,735,758,44
+           generic @301,735,758,44
+            text @314,748,732,18 t="Item 9 comes in as it is scrolled to"
+         generic #reveal-fx-scroll:9 @301,783,758,52 i=9
+          generic #reveal-fx-scroll:9:1 @301,787,758,44
+           generic @301,787,758,44
+            text @314,800,732,18 t="Item 10 comes in as it is scrolled to"
+         generic #reveal-fx-scroll:10 @301,835,758,52 i=10
+          generic #reveal-fx-scroll:10:1 @301,839,758,44
+           generic @301,839,758,44
+            text @314,852,732,18 t="Item 11 comes in as it is scrolled to"
+         generic #reveal-fx-scroll:11 @301,887,758,52 i=11
+          generic #reveal-fx-scroll:11:1 @301,891,758,44
+           generic @301,891,758,44
+            text @314,904,732,18 t="Item 12 comes in as it is scrolled to"
+         generic #reveal-fx-scroll:12 @301,939,758,52 i=12
+          generic #reveal-fx-scroll:12:1 @301,943,758,44
+           generic @301,943,758,44
+            text @314,956,732,18 t="Item 13 comes in as it is scrolled to"
+         generic #reveal-fx-scroll:13 @301,991,758,52 i=13
+          generic #reveal-fx-scroll:13:1 @301,1011,758,44
+           generic @301,1011,758,44
+            text @314,1024,732,18 t="Item 14 comes in as it is scrolled to"
+         generic #reveal-fx-scroll:14 @301,1043,758,52 i=14
+          generic #reveal-fx-scroll:14:1 @301,1063,758,44
+           generic @301,1063,758,44
+            text @314,1076,732,18 t="Item 15 comes in as it is scrolled to"
+         generic #reveal-fx-scroll:15 @301,1095,758,52 i=15
+          generic #reveal-fx-scroll:15:1 @301,1115,758,44
+           generic @301,1115,758,44
+            text @314,1128,732,18 t="Item 16 comes in as it is scrolled to"
+         generic #reveal-fx-scroll:16 @301,1147,758,52 i=16
+          generic #reveal-fx-scroll:16:1 @301,1167,758,44
+           generic @301,1167,758,44
+            text @314,1180,732,18 t="Item 17 comes in as it is scrolled to"
+         generic #reveal-fx-scroll:17 @301,1199,758,52 i=17
+          generic #reveal-fx-scroll:17:1 @301,1219,758,44
+           generic @301,1219,758,44
+            text @314,1232,732,18 t="Item 18 comes in as it is scrolled to"
+        generic @301,967,758,32
+         button #reveal-fx-reset @301,967,158.08,32 lb="Forget the seen items" tab
+          text @313,975,134.08,16 t="Forget the seen items"
+      generic @301,1011,758,18
+       generic @301,1011,758,18
+        text @301,1011,7.31,18 t="•"
+        text @316.31,1011,742.69,18 t="Items are keyed <key>:<i>; replay(true) plays one each time it comes back."
+      generic #reveal-fx-scrolled:code @301,1041,758,36
+       button #reveal-fx-scrolled:code:header @301,1041,758,36 lb="Code" tab
+        image #reveal-fx-scrolled:code:header:chevron @313,1052,14,14 deco
+        text @335,1051,712,16 t="Code"
+       generic #reveal-fx-scrolled:code:wrap @301,1077,758,0

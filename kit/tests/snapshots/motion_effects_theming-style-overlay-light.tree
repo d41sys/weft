@@ -1,0 +1,264 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,32
+   navigation #nav @21,133,230,778 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,168
+     generic #nav:group:theming:body @21,527,230,168
+      link #nav:/theming/theme-switcher @21,527,230,32 lb="ThemeSwitcher" tab
+       text @47,535,194,16 t="ThemeSwitcher"
+      link #nav:/theming/style-panel @21,561,230,32 lb="StylePanel" tab
+       text @47,569,194,16 t="StylePanel"
+      link #nav:/theming/style-overlay @21,595,230,32 lb="StyleOverlay" tab
+       text @47,603,194,16 t="StyleOverlay"
+      link #nav:/theming/setting @21,629,230,32 lb="Setting" tab
+       text @47,637,194,16 t="Setting"
+      link #nav:/theming/data-theme-provider @21,663,230,32 lb="DataThemeProvider" tab
+       text @47,671,194,16 t="DataThemeProvider"
+    button #nav:group:behaviour @21,697,230,32 lb="Behaviour" tab
+     text @31,705,188,16 t="Behaviour"
+     image @227,706,14,14 deco
+    generic #nav:group:behaviour:wrap @21,731,230,0
+    button #nav:group:form-controls @21,733,230,32 lb="Form controls" tab
+     text @31,741,188,16 t="Form controls"
+     image @227,742,14,14 deco
+    generic #nav:group:form-controls:wrap @21,767,230,0
+    button #nav:group:data @21,769,230,32 lb="Data" tab
+     text @31,777,188,16 t="Data"
+     image @227,778,14,14 deco
+    generic #nav:group:data:wrap @21,803,230,0
+    button #nav:group:effects @21,805,230,32 lb="Effects" tab
+     text @31,813,188,16 t="Effects"
+     image @227,814,14,14 deco
+    generic #nav:group:effects:wrap @21,839,230,0
+    button #nav:group:modules @21,841,230,32 lb="Modules" tab
+     text @31,849,188,16 t="Modules"
+     image @227,850,14,14 deco
+    generic #nav:group:modules:wrap @21,875,230,0
+    button #nav:group:blocks @21,877,230,32 lb="Blocks" tab
+     text @31,885,188,16 t="Blocks"
+     image @227,886,14,14 deco
+    generic #nav:group:blocks:wrap @21,911,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Theming / StyleOverlay"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,412
+    generic #page-style-overlay @280,68,800,396
+     generic @280,68,800,92
+      heading @280,68,800,34 t="StyleOverlay"
+      text @280,110,800,22 t="The live theme settings in a sheet from an edge of the window."
+      generic @280,140,800,20
+       generic @280,140,64.72,20
+        text @289,143.5,46.72,13 t="Theming"
+       text @352.72,142,149.6,16 t="weft_kit::StyleOverlay"
+     generic #style-overlay-basic @280,184,800,280
+      generic @301,205,758,42
+       heading @301,205,758,22 t="From an edge"
+       text @301,229,758,18 t="A sheet that holds a StylePanel, from the edge you pick."
+      generic @301,259,758,84
+       generic @301,259,758,84
+        radiogroup #style-overlay-edge @301,259,758,36 lb="Edge"
+         radio #style-overlay-edge:0 @305,263,249.33,28 lb="Right" ck=false tab
+          text @413.36,269,32.62,16 t="Right"
+         radio #style-overlay-edge:1 @555.33,263,249.33,28 lb="Left" ck tab
+          generic #style-overlay-edge:pill:1 @555.33,263,249.33,28
+          text @667.55,269,24.9,16 t="Left"
+         radio #style-overlay-edge:2 @805.67,263,249.33,28 lb="Bottom" ck=false tab
+          text @907.65,269,45.36,16 t="Bottom"
+        generic @301,307,758,36
+         button #style-overlay-open @301,307,170.43,36 lb="Open the style overlay" tab
+          text @317,317,138.43,16 t="Open the style overlay"
+      generic @301,355,758,40
+       generic @301,355,758,18
+        text @301,355,6.06,18 t="•"
+        text @315.06,355,743.94,18 t="It holds the focus while open and closes by its button, Escape or a press on the dimmed window."
+       generic @301,377,758,18
+        text @301,377,6.06,18 t="•"
+        text @315.06,377,743.94,18 t="build gives the scrim and the sheet; lay both over the window."
+      generic #style-overlay-basic:code @301,407,758,36
+       button #style-overlay-basic:code:header @301,407,758,36 lb="Code" tab
+        image #style-overlay-basic:code:header:chevron @313,418,14,14 deco
+        text @335,417,712,16 t="Code"
+       generic #style-overlay-basic:code:wrap @301,443,758,0
+ generic #style-overlay-sheet:scrim @0,0,1100,900 ovl
+ dialog #style-overlay-sheet @0,0,320,900 lb="Style" ovl side="right"
+  generic @25,25,270,850
+   generic @25,25,270,24
+    generic @25,25,234,21
+     heading #style-overlay-sheet:title @25,25,234,21 t="Style"
+    button #style-overlay-sheet:close @271,25,24,24 lb="Close" foc tab
+     image @276,30,14,14 deco
+   generic @25,65,270,810 sc=0,0,0,0 end
+    group #style-overlay-panel @25,65,270,508 lb="Style"
+     group #style-overlay-panel:scheme:field @25,65,270,52 lb="Theme"
+      generic @25,65,270,16
+       text #style-overlay-panel:scheme:field:label @25,65,42.58,16 t="Theme"
+      radiogroup #style-overlay-panel:scheme @25,85,270,32 lb="Theme"
+       radio #style-overlay-panel:scheme:0 @29,89,86.67,24 lb="Light" ck=false tab
+        image @66.33,95,12,12 deco
+       radio #style-overlay-panel:scheme:1 @116.67,89,86.67,24 lb="Dark" ck=false tab
+        image @154,95,12,12 deco
+       radio #style-overlay-panel:scheme:2 @204.33,89,86.67,24 lb="System" ck tab
+        generic #style-overlay-panel:scheme:pill:2 @204.33,89,86.67,24
+        image @241.67,95,12,12 deco
+     group #style-overlay-panel:accent:field @25,133,270,42 lb="Accent"
+      generic @25,133,270,16
+       text #style-overlay-panel:accent:field:label @25,133,43.33,16 t="Accent"
+      radiogroup #style-overlay-panel:accent @25,153,270,22 lb="Accent"
+       radio #style-overlay-panel:accent:Theme @25,153,22,22 lb="Theme" ck tab
+        generic @28,156,16,16
+       radio #style-overlay-panel:accent:Blue @55,153,22,22 lb="Blue" ck=false tab
+        generic @58,156,16,16
+       radio #style-overlay-panel:accent:Indigo @85,153,22,22 lb="Indigo" ck=false tab
+        generic @88,156,16,16
+       radio #style-overlay-panel:accent:Violet @115,153,22,22 lb="Violet" ck=false tab
+        generic @118,156,16,16
+       radio #style-overlay-panel:accent:Magenta @145,153,22,22 lb="Magenta" ck=false tab
+        generic @148,156,16,16
+       radio #style-overlay-panel:accent:Pink @175,153,22,22 lb="Pink" ck=false tab
+        generic @178,156,16,16
+       radio #style-overlay-panel:accent:Red @205,153,22,22 lb="Red" ck=false tab
+        generic @208,156,16,16
+       radio #style-overlay-panel:accent:Orange @235,153,22,22 lb="Orange" ck=false tab
+        generic @238,156,16,16
+       radio #style-overlay-panel:accent:Yellow @265,153,22,22 lb="Yellow" ck=false tab
+        generic @268,156,16,16
+       radio #style-overlay-panel:accent:Moss @295,153,22,22 lb="Moss" ck=false tab
+        generic @298,156,16,16
+       radio #style-overlay-panel:accent:Green @325,153,22,22 lb="Green" ck=false tab
+        generic @328,156,16,16
+       radio #style-overlay-panel:accent:Emerald @355,153,22,22 lb="Emerald" ck=false tab
+        generic @358,156,16,16
+       radio #style-overlay-panel:accent:Aqua @385,153,22,22 lb="Aqua" ck=false tab
+        generic @388,156,16,16
+       radio #style-overlay-panel:accent:Cyan @415,153,22,22 lb="Cyan" ck=false tab
+        generic @418,156,16,16
+     group #style-overlay-panel:neutral:field @25,191,270,42 lb="Neutral"
+      generic @25,191,270,16
+       text #style-overlay-panel:neutral:field:label @25,191,45.56,16 t="Neutral"
+      radiogroup #style-overlay-panel:neutral @25,211,270,22 lb="Neutral"
+       radio #style-overlay-panel:neutral:Gray @25,211,22,22 lb="Gray" ck tab
+        generic @28,214,16,16
+       radio #style-overlay-panel:neutral:Slate @55,211,22,22 lb="Slate" ck=false tab
+        generic @58,214,16,16
+       radio #style-overlay-panel:neutral:Sand @85,211,22,22 lb="Sand" ck=false tab
+        generic @88,214,16,16
+     group #style-overlay-panel:radius:field @25,249,270,52 lb="Radius"
+      generic @25,249,270,16
+       text #style-overlay-panel:radius:field:label @25,249,41.94,16 t="Radius"
+      radiogroup #style-overlay-panel:radius @25,269,270,32 lb="Radius"
+       radio #style-overlay-panel:radius:0 @29,273,86.67,24 lb="Sharp" ck=false tab
+        text @53.98,277,36.72,16 t="Sharp"
+       radio #style-overlay-panel:radius:1 @116.67,273,86.67,24 lb="Soft" ck=false tab
+        text @147.06,277,25.88,16 t="Soft"
+       radio #style-overlay-panel:radius:2 @204.33,273,86.67,24 lb="Round" ck tab
+        generic #style-overlay-panel:radius:pill:2 @204.33,273,86.67,24
+        text @227.5,277,40.34,16 t="Round"
+     group #style-overlay-panel:scaling:field @25,317,270,52 lb="Scaling"
+      generic @25,317,270,16
+       text #style-overlay-panel:scaling:field:label @25,317,45.47,16 t="Scaling"
+      radiogroup #style-overlay-panel:scaling @25,337,270,32 lb="Scaling"
+       radio #style-overlay-panel:scaling:0 @29,341,56,24 lb="90" ck=false tab
+        text @48.6,345,16.8,16 t="90"
+       radio #style-overlay-panel:scaling:1 @86,341,56,24 lb="95" ck=false tab
+        text @105.7,345,16.6,16 t="95"
+       radio #style-overlay-panel:scaling:2 @143,341,56,24 lb="100" ck tab
+        generic #style-overlay-panel:scaling:pill:2 @143,341,56,24
+        text @159.26,345,23.47,16 t="100"
+       radio #style-overlay-panel:scaling:3 @200,341,56,24 lb="105" ck=false tab
+        text @216.63,345,22.73,16 t="105"
+       radio #style-overlay-panel:scaling:4 @257,341,56,24 lb="110" ck=false tab
+        text @274.63,345,20.74,16 t="110"
+     group #style-overlay-panel:transitions:field @25,385,270,52 lb="Transitions"
+      generic @25,385,270,16
+       text #style-overlay-panel:transitions:field:label @25,385,68.36,16 t="Transitions"
+      radiogroup #style-overlay-panel:transitions @25,405,270,32 lb="Transitions"
+       radio #style-overlay-panel:transitions:0 @29,409,67,24 lb="All" ck tab
+        generic #style-overlay-panel:transitions:pill:0 @29,409,67,24
+        text @54.36,413,16.28,16 t="All"
+       radio #style-overlay-panel:transitions:1 @97,409,67,24 lb="Micro" ck=false tab
+        text @113.1,413,34.79,16 t="Micro"
+       radio #style-overlay-panel:transitions:2 @165,409,67,24 lb="Macro" ck=false tab
+        text @179.13,413,38.75,16 t="Macro"
+       radio #style-overlay-panel:transitions:3 @233,409,67,24 lb="None" ck=false tab
+        text @250.18,413,32.65,16 t="None"
+     group #style-overlay-panel:solid:field @25,453,270,52 lb="Solid style"
+      generic @25,453,270,16
+       text #style-overlay-panel:solid:field:label @25,453,64.33,16 t="Solid style"
+      radiogroup #style-overlay-panel:solid @25,473,270,32 lb="Solid style"
+       radio #style-overlay-panel:solid:0 @29,477,130.5,24 lb="Color" ck tab
+        generic #style-overlay-panel:solid:pill:0 @29,477,130.5,24
+        text @77.25,481,34,16 t="Color"
+       radio #style-overlay-panel:solid:1 @160.5,477,130.5,24 lb="Contrast" ck=false tab
+        text @198.84,481,53.82,16 t="Contrast"
+     group #style-overlay-panel:border:field @25,521,270,52 lb="Border style"
+      generic @25,521,270,16
+       text #style-overlay-panel:border:field:label @25,521,75.42,16 t="Border style"
+      radiogroup #style-overlay-panel:border @25,541,270,32 lb="Border style"
+       radio #style-overlay-panel:border:0 @29,545,86.67,24 lb="Subtle" ck=false tab
+        text @52.34,549,39.98,16 t="Subtle"
+       radio #style-overlay-panel:border:1 @116.67,545,86.67,24 lb="Default" ck tab
+        generic #style-overlay-panel:border:pill:1 @116.67,545,86.67,24
+        text @137.09,549,45.82,16 t="Default"
+       radio #style-overlay-panel:border:2 @204.33,545,86.67,24 lb="Strong" ck=false tab
+        text @226.82,549,41.7,16 t="Strong"

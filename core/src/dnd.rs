@@ -18,6 +18,7 @@ use std::rc::Rc;
 use crate::act::Act;
 use crate::cx::Cx;
 use crate::el::{El, Key, KeyEvent, Role, el};
+use weft_base::Size;
 
 /// What was dropped on an element, and where: the pointer's place in the target's box.
 #[derive(Clone, Debug, PartialEq)]
@@ -88,6 +89,9 @@ pub struct DragView {
     pub source: Option<Key>,
     /// The drop target under the pointer, when there is one.
     pub over: Option<DragOver>,
+    /// The held element's size as it was laid out, px: a gap opened where it would land can
+    /// be as tall.
+    pub size: Size,
 }
 
 impl<S> El<S> {

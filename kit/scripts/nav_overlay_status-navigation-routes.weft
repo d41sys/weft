@@ -1,0 +1,206 @@
+# Navigation, moving between places: Nav, Sidebar, NavigationRail, HeaderMenu, Breadcrumbs,
+# Pagination, Tabs, PageTabs, TabBar, TabGroups and Steps.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/nav_overlay_status-navigation-routes.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:navigation
+settle
+
+# Nav: a link, a group that opens, and the collapsed rail.
+press nav:/navigation/nav
+settle
+expect page-nav w > 600
+press nav-demo:group:projects
+settle
+press nav-demo:/projects/beacon
+settle
+expect nav-note text = "Route: /projects/beacon"
+expect-a11y nav-demo:/projects/beacon states contains current
+snapshot nav_overlay_status-nav-light
+press nav-collapsed
+settle
+expect nav-demo w < 100
+snapshot nav_overlay_status-nav-collapsed-light
+press nav-collapsed
+settle
+# Subtle: the current link has the accent's wash, and the pointer's wash still shows over it.
+press nav-subtle
+settle
+hover nav-demo:/projects/beacon
+settle
+expect nav-demo:/projects/beacon hovered = true
+snapshot nav_overlay_status-nav-subtle-hover-light
+move 1 1
+press nav-subtle
+settle
+
+# Sidebar: a row, a folded section, the rail.
+press nav:/navigation/sidebar
+settle
+expect page-sidebar w > 600
+press sidebar-demo:row:cinder
+settle
+expect sidebar-note text = "Opened cinder"
+press sidebar-demo:section:pinned
+settle
+expect-missing sidebar-demo:row:inbox
+snapshot nav_overlay_status-sidebar-light
+# The pane eases to the rail, and the pane beside it follows.
+press sidebar-demo:toggle
+tick 80
+snapshot nav_overlay_status-sidebar-collapsing-light
+settle
+expect sidebar-demo w < 100
+snapshot nav_overlay_status-sidebar-rail-light
+press sidebar-demo:toggle
+settle
+expect sidebar-demo w > 150
+
+press nav:/navigation/navigation-rail
+settle
+expect page-navigation-rail w > 600
+press navigation-rail-app:r:ship
+settle
+expect navigation-rail-note text = "Destination: ship"
+expect-a11y navigation-rail-app:r:ship states contains selected
+snapshot nav_overlay_status-navigation-rail-light
+
+# HeaderMenu: a group's dropdown on the wide bar, then the panel of the narrow one.
+press nav:/navigation/header-menu
+settle
+expect page-header-menu w > 600
+press header-menu-wide:/pricing
+settle
+expect header-menu-note text = "Route: /pricing"
+press header-menu-wide:group:product
+settle
+expect header-menu-wide:group:product:menu w > 100
+snapshot nav_overlay_status-header-menu-group-light
+key Escape
+settle
+expect-missing header-menu-wide:group:product:menu
+press header-menu-narrow:toggle
+settle
+expect header-menu-narrow:panel w > 100
+snapshot nav_overlay_status-header-menu-panel-light
+press header-menu-cta
+settle
+expect header-menu-note text = "Signed up"
+key Escape
+settle
+expect-missing header-menu-narrow:panel
+snapshot nav_overlay_status-header-menu-light
+
+press nav:/navigation/breadcrumbs
+settle
+expect page-breadcrumbs w > 600
+press breadcrumbs-path:1
+settle
+expect breadcrumbs-note text = "Back to Projects"
+expect-missing breadcrumbs-path:2
+press breadcrumbs-deeper
+settle
+expect breadcrumbs-note text = "Into Atlas"
+# No underline: the crumb under the pointer takes the hover wash.
+hover breadcrumbs-path:0
+settle
+expect breadcrumbs-path:0 hovered = true
+snapshot nav_overlay_status-breadcrumbs-light
+move 1 1
+settle
+
+press nav:/navigation/pagination
+settle
+expect page-pagination w > 600
+press pagination-demo:p7
+settle
+expect pagination-note text = "Page 7 of 20"
+press pagination-demo:next
+settle
+expect pagination-note text = "Page 8 of 20"
+snapshot nav_overlay_status-pagination-light
+
+# Tabs: a tab and its panel, then a closable tab.
+press nav:/navigation/tabs
+settle
+expect page-tabs w > 600
+press tabs-basic:2
+settle
+expect tabs-note text = "Open: Settings"
+expect tabs-basic:panel:2 w > 100
+press tabs-files:button.rs:close
+settle
+expect tabs-files-note text = "Closed button.rs"
+expect tabs-note text = "Open: Settings"
+expect-missing tabs-files:button.rs
+snapshot nav_overlay_status-tabs-light
+
+# PageTabs: a link tab, then a slow route held until its page arrives.
+press nav:/navigation/page-tabs
+settle
+expect page-page-tabs w > 600
+press page-tabs-project:1
+settle
+expect page-tabs-note text = "Route: /project/issues"
+expect-a11y page-tabs-project:1 states contains current
+press page-tabs-range:2
+settle
+expect page-tabs-slow-note text = "Loading /report?range=month"
+snapshot nav_overlay_status-page-tabs-pending-light
+press page-tabs-arrive
+settle
+expect page-tabs-slow-note text = "Showing /report?range=month"
+snapshot nav_overlay_status-page-tabs-light
+
+# TabBar: a tab, then the More sheet.
+press nav:/navigation/tab-bar
+settle
+expect page-tab-bar w > 600
+press tab-bar-phone:2
+settle
+expect tab-bar-note text = "Route: /inbox"
+press tab-bar-phone:more
+settle
+expect tab-bar-phone:sheet w > 100
+snapshot nav_overlay_status-tab-bar-more-light
+press tab-bar-more-help
+settle
+expect tab-bar-note text = "More: Help"
+expect-missing tab-bar-phone:sheet
+snapshot nav_overlay_status-tab-bar-light
+
+press nav:/navigation/tab-groups
+settle
+expect page-tab-groups w > 600
+press tab-groups-editor:t:knob.rs
+settle
+expect tab-groups-note text = "Open: knob.rs"
+# The group folds along the strip: mid-way, what follows has slid part of the way.
+press tab-groups-editor:grp:core
+tick 80
+snapshot nav_overlay_status-tab-groups-folding-light
+settle
+expect tab-groups-note text = "core folded"
+press tab-groups-editor:x:README.md
+settle
+expect tab-groups-note text = "Closed README.md"
+expect-missing tab-groups-editor:t:README.md
+snapshot nav_overlay_status-tab-groups-light
+
+press nav:/navigation/steps
+settle
+expect page-steps w > 600
+press steps-next
+settle
+expect steps-note text = "Step 3 of 4: Plan"
+# The track behind each done step has filled to the next one.
+expect steps-signup:line1 w > 50
+press steps-signup:st0
+settle
+expect steps-note text = "Step 1 of 4: Account"
+expect steps-signup:line0 w = 0
+snapshot nav_overlay_status-steps-light

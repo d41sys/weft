@@ -1795,6 +1795,11 @@ impl Host {
                     }
                     WindowCommand::Front(id) => self.bring_forward(el, id),
                     WindowCommand::Badge(label) => dock::set_badge(label.as_deref()),
+                    WindowCommand::Title(id, title) => {
+                        if let Some(win) = self.win_of(id) {
+                            win.surf.window.set_title(&title);
+                        }
+                    }
                     WindowCommand::RepresentedFile(id, path, edited) => {
                         if let Some(win) = self.win_of(id) {
                             panel::represented_file(&win.surf.window, path.as_deref(), edited);

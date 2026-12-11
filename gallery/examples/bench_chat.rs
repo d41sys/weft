@@ -256,7 +256,7 @@ fn main() -> Result<(), String> {
         None
     };
 
-    // Warmup a few frames so fonts and initial layout caches are settled, matching Rune's scroll_bench.
+    // Warmup a few frames so fonts and initial layout caches are settled.
     rt.pointer_move(380.0, 400.0);
     for _ in 0..16 {
         rt.advance(1.0 / 120.0);

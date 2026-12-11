@@ -1,0 +1,212 @@
+# Data, telemetry and devtools: petals, token usage, endpoint health, the rotation ruler, the
+# section preview, the world map, the org chart, the trace waterfall, and the JSON, log and diff
+# viewers with the chart parts.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/forms_data-data-telemetry.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:data
+settle
+
+press nav:/data/petal-chart
+settle
+expect page-petal-chart w > 600
+press petal-chart-demo-leg-2
+settle
+expect petal-chart-note text = "Focused petal 2"
+snapshot forms_data-petal-chart-light
+# The legend is one Tab stop: the arrows walk it and focus the petal they reach.
+key ArrowDown
+settle
+expect petal-chart-note text = "Focused petal 3"
+expect petal-chart-demo-leg-3 focused = true
+key End
+settle
+expect petal-chart-note text = "Focused petal 5"
+
+press nav:/data/token-usage-chart
+settle
+expect page-token-usage-chart w > 600
+press token-usage-chart-demo-mod-0
+settle
+expect token-usage-chart-note text = "Models shown: 2"
+press token-usage-chart-demo-mod-0
+settle
+expect token-usage-chart-note text = "Models shown: 3"
+press token-usage-chart-demo-chart:sb1
+settle
+expect token-usage-chart-note text = "Selected day 1"
+snapshot forms_data-token-usage-chart-light
+
+# ApiHealthMonitor: inspect a check, ping, start an incident and ping into it.
+press nav:/data/api-health-monitor
+settle
+expect page-api-health-monitor w > 600
+press api-health-monitor-demo-bars:s3
+settle
+expect api-health-monitor-note text = "Check 4: 18 ms"
+press api-health-monitor-demo-ping
+settle
+expect api-health-monitor-note text = "Pinged: 19 ms, HTTP 200"
+press api-health-monitor-demo-inc
+settle
+expect api-health-monitor-note text = "Incident started"
+press api-health-monitor-demo-ping
+settle
+expect api-health-monitor-note text = "Pinged: 248 ms, HTTP 503"
+snapshot forms_data-api-health-monitor-light
+
+press nav:/data/rotation-ruler
+settle
+expect page-rotation-ruler w > 600
+expect-a11y rotation-ruler-demo role = slider
+expect-a11y rotation-ruler-demo now = -6
+focus rotation-ruler-demo
+key ArrowRight
+settle
+expect rotation-ruler-note text = "Angle: -5.0°"
+press rotation-ruler-demo-nudge-2
+settle
+expect rotation-ruler-note text = "Angle: 0.0°"
+snapshot forms_data-rotation-ruler-light
+
+press nav:/data/section-preview
+settle
+expect page-section-preview w > 600
+press section-preview-demo-sec-EditorialSplit
+settle
+expect section-preview-note text = "Section: Editorial split"
+press section-preview-demo-vp-Tablet
+settle
+expect section-preview-note text = "Viewport: Tablet"
+snapshot forms_data-section-preview-light
+
+press nav:/data/geo-map
+settle
+expect page-geo-map w > 600
+press geo-map-demo:pin-fra
+settle
+expect geo-map-note text = "Selected region fra"
+press geo-map-demo:chip-sin
+settle
+expect geo-map-note text = "Selected region sin"
+snapshot forms_data-geo-map-light
+
+# OrgChart: select a person, light a line of reports, fold a branch and open it again.
+press nav:/data/org-chart
+settle
+expect page-org-chart w > 600
+expect-a11y org-chart-demo:node-eng name = "Marcus Chen, VP Engineering, 3 direct reports"
+press org-chart-demo:node-des
+settle
+expect org-chart-note text = "Selected des"
+press org-chart-demo:toggle-eng
+settle
+expect org-chart-note text = "Collapsed eng"
+expect-missing org-chart-demo:node-gpu
+press org-chart-demo:toggle-eng
+settle
+expect org-chart-note text = "Expanded eng"
+expect org-chart-demo:node-gpu w > 50
+hover org-chart-demo:node-a11y
+settle
+snapshot forms_data-org-chart-light
+move 5000 5000
+settle
+
+# TraceWaterfall: fold a span's children and open them again, select a span, read a bar.
+press nav:/data/trace-waterfall
+settle
+expect page-trace-waterfall w > 600
+press trace-waterfall-demo:toggle:diff
+settle
+expect trace-waterfall-note text = "Folded diff"
+expect-missing trace-waterfall-demo:span:keys
+press trace-waterfall-demo:toggle:diff
+settle
+expect trace-waterfall-note text = "Opened diff"
+expect trace-waterfall-demo:span:keys h > 10
+press trace-waterfall-demo:span:metal
+settle
+expect trace-waterfall-note text = "Selected span metal"
+expect trace-waterfall-demo:detail:metal h > 10
+hover trace-waterfall-demo:span:text
+settle
+expect trace-waterfall-demo:readout w > 40
+snapshot forms_data-trace-waterfall-light
+move 5000 5000
+settle
+
+# JsonViewer: open the array, fold the object.
+press nav:/data/json-viewer
+settle
+expect page-json-viewer w > 600
+expect-missing json-viewer-demo:$.themes:kids
+press json-viewer-demo:$.themes
+settle
+expect json-viewer-note text = "Opened $.themes"
+expect json-viewer-demo:$.themes:kids h > 10
+press json-viewer-demo:$.metrics
+settle
+expect json-viewer-note text = "Folded $.metrics"
+expect-missing json-viewer-demo:$.metrics:kids
+snapshot forms_data-json-viewer-light
+
+# LogViewer: copy a line, a level chip, then a search, then back.
+press nav:/data/log-viewer
+settle
+expect page-log-viewer w > 600
+hover log-viewer-demo:line:3
+settle
+press log-viewer-demo:copy:3
+settle
+expect log-viewer-note text = "Copied line 4"
+expect-clipboard 15:04:10.128 Warn layout Flex item clamped to min_w
+move 5000 5000
+press log-viewer-demo:lvl:err
+settle
+expect log-viewer-note text = "Level: Error"
+press log-viewer-demo:lvl:all
+settle
+expect log-viewer-note text = "All levels"
+focus log-viewer-demo:search
+type retry
+settle
+expect-a11y log-viewer-demo:search value = "retry"
+snapshot forms_data-log-viewer-light
+
+# Diff: counts, a fold opens, a comment lands, two columns.
+press nav:/data/diff
+settle
+expect page-diff w > 600
+expect diff-demo:added text = "+10"
+expect diff-demo:removed text = "−2"
+expect-a11y diff-demo role = list
+expect diff-demo:top h > 10
+expect-a11y diff-demo:fold20 name = "6 unchanged lines"
+press diff-demo:fold20
+settle
+expect-missing diff-demo:fold20
+press diff-mode:1
+settle
+expect-a11y diff-mode:1 states contains checked
+snapshot forms_data-diff-light
+
+# ChartParts: the header action, a legend toggle, the three states.
+press nav:/data/chart-parts
+settle
+expect page-chart-parts w > 600
+press chart-parts-export
+settle
+expect chart-parts-note text = "Exported"
+press chart-parts-legend:1
+settle
+expect chart-parts-note text = "Hid series 1"
+press chart-parts-state:1
+settle
+expect chart-parts-note text = "State: Error"
+expect chart-parts-status w > 300
+snapshot forms_data-chart-parts-light

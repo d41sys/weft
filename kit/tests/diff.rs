@@ -17,7 +17,7 @@ fn labels() -> DiffLabels {
         added: "Added".into(),
         removed: "Removed".into(),
         unchanged: String::new(),
-        comment: "Comment".into(),
+        comment: std::rc::Rc::new(|n| format!("Comment on line {n}")),
         folded: std::rc::Rc::new(|n| format!("{n} unchanged")),
     }
 }
@@ -80,6 +80,27 @@ fn a_diff_of_a_hundred_thousand_lines_builds_only_the_rows_in_view() {
 }
 
 #[test]
+fn a_copy_of_the_whole_diff_has_the_lines_that_are_not_built() {
+    let (old, new) = (numbered(300, &[]), numbered(300, &[150]));
+    let mut rt = runtime(&old, &new);
+    rt.update(|s, _| s.diff.set_context(usize::MAX));
+    rt.frame();
+    assert!(
+        rt.rect_of("d:299.299").is_none(),
+        "the last line is not built"
+    );
+    assert!(rt.focus("d"));
+    assert!(rt.select_all_content());
+    let got = rt.selected_text().unwrap();
+    let lines: Vec<&str> = got.lines().collect();
+    // Every line, the changed one twice; the header of the run is not copied.
+    assert_eq!(lines.len(), 301, "{got:?}");
+    assert_eq!(lines[0], "let value_0 = original(0);");
+    assert_eq!(lines[151], "let value_150 = changed(150);");
+    assert_eq!(lines[300], "let value_299 = original(299);");
+}
+
+#[test]
 fn a_fold_says_how_many_lines_it_hides_and_a_press_opens_it() {
     let (old, new) = (numbered(60, &[]), numbered(60, &[30]));
     let mut rt = runtime(&old, &new);
@@ -109,7 +130,7 @@ fn a_tool_is_told_whether_a_line_was_put_in_or_taken_out_and_its_number() {
 #[test]
 fn the_number_of_a_line_asks_for_a_comment_and_the_comment_shows_under_the_line() {
     let mut rt = runtime("a\nb\nc\n", "a\nB\nc\n");
-    assert_eq!(node(&mut rt, "d:-.1:n")["name"], "Comment");
+    assert_eq!(node(&mut rt, "d:-.1:n")["name"], "Comment on line 2");
     assert!(rt.press_key("d:-.1:n"));
     assert_eq!(rt.state().asked, [(Side::New, 1)]);
     assert!(rt.press_key("d:1.-:o"));

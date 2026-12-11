@@ -132,6 +132,8 @@ fn typing_at_ab_lists_the_names_with_the_letters_and_enter_takes_the_lit_one() {
         ),
         (3..9, "mention", "cabal")
     );
+    rt.advance(1.0);
+    rt.frame();
     assert!(
         !open(&mut rt),
         "the list closes: the mark is not a word being typed"
@@ -191,6 +193,7 @@ fn the_keys_walk_the_list_and_tab_takes() {
     rt.frame();
     assert!(open(&mut rt));
     assert!(key(&mut rt, "Escape"));
+    rt.advance(1.0);
     rt.frame();
     assert!(!open(&mut rt));
     assert_eq!(rt.state().composer.text(), "@z");
@@ -241,6 +244,8 @@ fn a_slash_at_the_start_of_a_line_offers_commands_that_go_in_as_words() {
     rt.frame();
     assert_eq!(rt.state().composer.text(), "/summarize ");
     assert!(rt.state().composer.marks().is_empty());
+    rt.advance(1.0);
+    rt.frame();
     assert!(!open(&mut rt));
     // The caret is after the words, so the next letters are typed after them.
     rt.type_text("this");
@@ -369,9 +374,14 @@ fn attachments_are_a_row_above_the_text_and_go_with_the_message() {
     );
     rt.press_key("chat:att:f1:remove");
     rt.frame();
+    // The chip fades out where it was, then is gone.
+    rt.advance(1.0);
+    rt.frame();
     assert!(rt.rect_of("chat:att:f1").is_none());
     // A message of files alone is a message.
     rt.press_key("chat:send");
+    rt.frame();
+    rt.advance(1.0);
     rt.frame();
     assert_eq!(rt.state().sent.len(), 1);
     assert_eq!(

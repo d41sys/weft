@@ -18,6 +18,9 @@ struct Ui {
     changes: u32,
     /// What `on_paste` of `line` got: image bytes, files.
     pasted: Vec<PastedItem>,
+    /// What the group of parts that are not fields got pasted.
+    parts: Vec<String>,
+    parts_off: bool,
 }
 
 fn view(s: &Ui, _: &Cx) -> El<Ui> {
@@ -75,6 +78,16 @@ fn view(s: &Ui, _: &Cx) -> El<Ui> {
                 });
             },
         ))
+        .child(
+            el().key("parts")
+                .on_text_paste(|s: &mut Ui, _, t| s.parts.push(t.to_string()))
+                .child(
+                    el().key("part")
+                        .size(40.0, 24.0)
+                        .focusable()
+                        .disabled(s.parts_off),
+                ),
+        )
         .child(text("Alpha < beta & \"gamma\"").key("one").selectable())
         .child(text("Second paragraph").key("two").selectable())
 }
@@ -191,6 +204,28 @@ fn a_field_that_cannot_be_changed_takes_nothing_and_no_field_is_a_refusal() {
     focus(&mut rt, "locked");
     rt.key_down(&KeyEvent::new("v").cmd());
     assert!(rt.paste());
+}
+
+#[test]
+fn an_element_around_the_focus_takes_the_text_of_a_paste_outside_fields() {
+    let mut rt = rt();
+    rt.set_clipboard_item(html("<b>2026-03-24</b>"));
+    focus(&mut rt, "part");
+    assert!(rt.can_edit(weft_core::EditCommand::Paste));
+    assert!(rt.key_down(&KeyEvent::new("v").cmd()), "Cmd+V pastes");
+    assert!(rt.edit(weft_core::EditCommand::Paste), "so does the menu");
+    assert!(rt.paste_text("14:30"));
+    assert_eq!(rt.state().parts, ["2026-03-24", "2026-03-24", "14:30"]);
+
+    // A field in focus keeps its paste; a disabled part has none.
+    focus(&mut rt, "plain");
+    assert!(rt.paste_text("x"));
+    assert_eq!(rt.state().parts.len(), 3);
+    focus(&mut rt, "part");
+    rt.update(|s, _| s.parts_off = true);
+    rt.frame();
+    assert!(!rt.paste_text("y"));
+    assert_eq!(rt.state().parts.len(), 3);
 }
 
 // ---- Size ----

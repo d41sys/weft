@@ -3,18 +3,23 @@
 
 use std::rc::Rc;
 
-use weft::motion::{Motion, Transition};
-use weft::{Act, Align, Builtin, Cx, El, Key, Live, Role, col, row, text};
+use weft::{
+    Act, Align, Builtin, ColorExt, Cx, El, Justify, Key, KeyEvent, Live, Role, col, el, row, text,
+};
 
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::choice::Tone;
-use crate::look::{Action, icon_button, text_button, tone_ink};
-use crate::surface::tone_mark;
+use crate::look::{Action, gentle, notice_enter, notice_exit, tone_ink};
+use crate::surface::{tone_glyph, tone_mark};
 
 /// How often a stack with a toast to time looks at the clock, in seconds.
 const TICK: f32 = 0.1;
 
 /// How long a notice stays when it is not told otherwise, in seconds.
 const STAY: f32 = 5.0;
+
+/// How wide a notice is.
+const TOAST_W: f32 = 360.0;
 
 /// Where the stack is in the window.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -43,8 +48,8 @@ impl ToastPlace {
     }
 }
 
-/// A notice: its words, how serious it is, how long it stays, and an action it offers. The
-/// words are the app's.
+/// A notice: its words, how serious it is (the tone: info, success, warning, danger), its icon,
+/// how long it stays, and an action it offers. The words are the app's.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Toast {
     tone: Tone,
@@ -52,6 +57,8 @@ pub struct Toast {
     message: String,
     action: Option<String>,
     stay: Option<f32>,
+    glyph: Option<Builtin>,
+    show_icon: bool,
 }
 
 impl Toast {
@@ -63,12 +70,26 @@ impl Toast {
             message: message.into(),
             action: None,
             stay: Some(STAY),
+            glyph: None,
+            show_icon: true,
         }
     }
 
     /// Sets an optional bold title line above the message.
     pub fn title(mut self, title: impl Into<String>) -> Self {
         self.title = Some(title.into());
+        self
+    }
+
+    /// Draws this icon in place of the tone's own.
+    pub fn icon(mut self, glyph: Builtin) -> Self {
+        self.glyph = Some(glyph);
+        self
+    }
+
+    /// Whether the icon shows (`true` unless told otherwise).
+    pub fn show_icon(mut self, on: bool) -> Self {
+        self.show_icon = on;
         self
     }
 
@@ -209,7 +230,8 @@ impl Toasts {
 /// The stack in the view: a column in a corner of the window, to be the last child of the root
 /// so that it is drawn over the rest. It is a polite live region: a notice that comes in is
 /// told to a person who cannot see it, when they are not in the middle of something else (a
-/// danger or a warning at once).
+/// danger or a warning at once). [`ToastStack::stacked`] lays the notices on one another, the
+/// newest in front, until the pointer or the keyboard is in the stack.
 pub struct ToastStack<S> {
     key: Key,
     label: String,
@@ -218,6 +240,8 @@ pub struct ToastStack<S> {
     get: fn(&mut S) -> &mut Toasts,
     shown: Vec<(u64, Toast)>,
     running: bool,
+    expanded: bool,
+    stacked: bool,
     on_action: Option<crate::look::Handler<S, u64>>,
 }
 
@@ -243,6 +267,8 @@ impl<S: 'static> ToastStack<S> {
                 .map(|e| (e.id, e.toast.clone()))
                 .collect(),
             running: toasts.running(),
+            expanded: toasts.is_paused(),
+            stacked: false,
             on_action: None,
         }
     }
@@ -250,6 +276,14 @@ impl<S: 'static> ToastStack<S> {
     /// Sets the corner or edge of the window where the stack appears.
     pub fn place(mut self, place: ToastPlace) -> Self {
         self.place = place;
+        self
+    }
+
+    /// Lays the notices on one another, the newest in front and up to two edges of the older
+    /// ones showing behind it; they spread into a column while the pointer or the keyboard is
+    /// in the stack.
+    pub fn stacked(mut self, on: bool) -> Self {
+        self.stacked = on;
         self
     }
 
@@ -272,42 +306,110 @@ impl<S: 'static> ToastStack<S> {
             .role(Role::Group)
             .label(self.label)
             .live(Live::Polite)
-            .absolute()
+            // A notice's place animates within the stack, and the stack's own edge moves when
+            // one comes or goes; both glide on the same spring, so a notice that stays where it
+            // is drawn does not jump with the edge and the others glide into the room. The
+            // stack hangs from a point that has no size (see `hang` below), so a window that
+            // changes size moves that point at once and the stack with it, without a glide.
+            .animate(gentle(t))
             .gap(t.spacing.s2)
+            // As wide as a notice even while empty, so the first one rises from its corner
+            // rather than growing out of a point.
+            .min_w(TOAST_W)
             .align(match self.place {
                 ToastPlace::TopLeft | ToastPlace::BottomLeft => Align::Start,
                 ToastPlace::TopCenter | ToastPlace::BottomCenter => Align::Center,
                 ToastPlace::TopRight | ToastPlace::BottomRight => Align::End,
             });
         let edge = t.spacing.s4;
-        stack = if top {
-            stack.top(edge)
-        } else {
-            stack.bottom(edge)
-        };
-        stack = match self.place {
-            ToastPlace::TopLeft | ToastPlace::BottomLeft => stack.left(edge),
-            ToastPlace::TopRight | ToastPlace::BottomRight => stack.right(edge),
-            ToastPlace::TopCenter | ToastPlace::BottomCenter => stack.left(0.0).right(0.0),
+        let place = self.place;
+        // The point the stack hangs from: a box of no size at the window's corner or the middle
+        // of its edge, which moves at once with the window. The stack's place is counted from
+        // it and does not change when the window does.
+        let hang = move |stack: El<S>| -> El<S> {
+            let stack = stack.absolute();
+            let stack = if top {
+                stack.top(0.0)
+            } else {
+                stack.bottom(0.0)
+            };
+            let (stack, justify) = match place {
+                ToastPlace::TopLeft | ToastPlace::BottomLeft => (stack.left(0.0), Justify::Start),
+                ToastPlace::TopRight | ToastPlace::BottomRight => (stack.right(0.0), Justify::End),
+                ToastPlace::TopCenter | ToastPlace::BottomCenter => {
+                    (stack.left(-TOAST_W / 2.0), Justify::Center)
+                }
+            };
+            let point = row()
+                .absolute()
+                .left(edge)
+                .right(edge)
+                .h(0.0)
+                .justify(justify)
+                .child(el().size(0.0, 0.0).child(stack));
+            if top {
+                point.top(edge)
+            } else {
+                point.bottom(edge)
+            }
         };
         if self.shown.is_empty() {
-            return stack;
+            return hang(stack);
         }
+        let deck = self.stacked && !self.expanded && self.shown.len() > 1;
+        let mut items = Vec::with_capacity(self.shown.len());
         for (id, toast) in self.shown {
             let ink = tone_ink(t, toast.tone);
+            let dark = t.scheme.is_dark();
+            let (card_fill, card_border) = match toast.tone {
+                Tone::Neutral => (c.raised, if dark { c.line_strong } else { c.line }),
+                Tone::Accent => (
+                    c.raised.mix(c.accent, if dark { 0.15 } else { 0.08 }),
+                    c.accent.with_alpha(if dark { 0.42 } else { 0.30 }),
+                ),
+                Tone::Success => (
+                    c.raised.mix(c.success, if dark { 0.17 } else { 0.10 }),
+                    c.success.with_alpha(if dark { 0.48 } else { 0.36 }),
+                ),
+                Tone::Warning => (
+                    c.raised.mix(c.warning, if dark { 0.17 } else { 0.11 }),
+                    c.warning.with_alpha(if dark { 0.48 } else { 0.38 }),
+                ),
+                Tone::Danger => (
+                    c.raised.mix(c.danger, if dark { 0.17 } else { 0.10 }),
+                    c.danger.with_alpha(if dark { 0.48 } else { 0.36 }),
+                ),
+            };
+            let msg_color = if toast.tone == Tone::Neutral {
+                c.text_muted
+            } else {
+                c.text_body
+            };
+            let action_tone = if toast.tone == Tone::Neutral {
+                Tone::Accent
+            } else {
+                toast.tone
+            };
+            let (a11y_label, a11y_desc) = match &toast.title {
+                Some(title) if !title.is_empty() => (
+                    title.clone(),
+                    (!toast.message.is_empty()).then(|| toast.message.clone()),
+                ),
+                _ => (toast.message.clone(), None),
+            };
             let mut words = col().grow(1.0).gap(2.0);
             if let Some(title) = toast.title {
                 words = words.child(
                     text(title)
                         .font_size(t.text.sm.size)
-                        .weight(t.text.weight.medium)
+                        .weight(t.text.weight.semibold)
                         .color(c.text_strong),
                 );
             }
             words = words.child(
                 text(toast.message)
                     .font_size(t.text.sm.size)
-                    .color(c.text_muted),
+                    .color(msg_color),
             );
             let mut item = row()
                 .key(format!("{key}:{id}"))
@@ -315,28 +417,34 @@ impl<S: 'static> ToastStack<S> {
                     Tone::Warning | Tone::Danger => Role::Alert,
                     _ => Role::Status,
                 })
-                .w(360.0)
+                .label(a11y_label)
+                .w(TOAST_W)
                 .align(Align::Center)
                 .gap(t.spacing.s3)
                 .pad_xy(t.spacing.s4, t.spacing.s3 + 2.0)
-                .fill(c.raised)
-                .border(
-                    1.0,
-                    if t.scheme.is_dark() {
-                        c.line_strong
-                    } else {
-                        c.line
-                    },
-                )
+                .fill(card_fill)
+                .border(1.0, card_border)
                 .radius(t.radii.medium)
-                .enter(
-                    Transition::fade(Motion::spring(900.0, 60.0))
-                        .scale(0.96)
-                        .offset(0.0, slide),
-                )
-                .exit(Transition::fade(Motion::ease(t.motion.fast)).scale(0.96))
-                .child(tone_mark(toast.tone, ink, c.on_accent))
-                .child(words);
+                .enter(notice_enter(t, slide))
+                .exit(notice_exit(t, slide))
+                // A notice that comes or goes makes the others glide to their new places.
+                .animate(gentle(t))
+                .on_key_with(move |s, _, ev: &KeyEvent| {
+                    let m = ev.mods;
+                    if ev.key == "Escape" && !(m.ctrl || m.alt || m.cmd || m.shift) {
+                        get(s).dismiss(id);
+                        return true;
+                    }
+                    false
+                });
+            if toast.show_icon {
+                let glyph = toast.glyph.unwrap_or_else(|| tone_glyph(toast.tone));
+                item = item.child(tone_mark(glyph, ink));
+            }
+            item = item.child(words);
+            if let Some(desc) = a11y_desc {
+                item = item.describe(desc);
+            }
             if let Some(label) = toast.action {
                 let act = self.on_action.clone();
                 let run: Action<S> = Rc::new(move |s, a| {
@@ -345,24 +453,55 @@ impl<S: 'static> ToastStack<S> {
                         f(s, a, id);
                     }
                 });
-                item = item.child(text_button(
-                    t,
-                    format!("{key}:{id}:action"),
-                    &label,
-                    c.accent,
-                    run,
-                ));
+                item = item.child(
+                    Button::new(format!("{key}:{id}:action"), label)
+                        .variant(ButtonVariant::Ghost)
+                        .size(ButtonSize::Compact)
+                        .tone(action_tone)
+                        .on_press(move |s, a| run(s, a))
+                        .build(cx),
+                );
             }
             let close: Action<S> = Rc::new(move |s, _| get(s).dismiss(id));
-            item = item.child(icon_button(
-                t,
-                format!("{key}:{id}:close"),
-                &self.close,
-                Builtin::Close,
-                c.text_muted,
-                close,
-            ));
-            stack = stack.child(item);
+            item = item.child(
+                IconButton::new(
+                    format!("{key}:{id}:close"),
+                    self.close.clone(),
+                    Builtin::Close,
+                )
+                .size(ButtonSize::XSmall)
+                .tone(Tone::Neutral)
+                .on_press(move |s, a| close(s, a))
+                .build(cx),
+            );
+            items.push(item);
+        }
+        if deck {
+            // The newest in front, in the flow; the older ones behind it, as big as it, moved
+            // toward the inside of the window and a little smaller with each step back.
+            let front = items.pop().expect("more than one notice");
+            let toward = if top { 1.0 } else { -1.0 };
+            let behind = items.len();
+            let mut pile = col().key(format!("{key}:deck")).w(TOAST_W);
+            for (i, item) in items.into_iter().enumerate() {
+                let depth = (behind - i) as f32;
+                let dy = toward * 8.0 * depth.min(2.0);
+                pile = pile.child(
+                    item.absolute()
+                        .left(0.0)
+                        .right(0.0)
+                        .top(dy)
+                        .bottom(-dy)
+                        .clip()
+                        .scale(1.0 - 0.05 * depth.min(3.0))
+                        .opacity(if depth > 2.0 { 0.0 } else { 1.0 }),
+                );
+            }
+            stack = stack.child(pile.child(front));
+        } else {
+            for item in items {
+                stack = stack.child(item);
+            }
         }
         stack = stack
             .on_hover_with(move |s, _, on| get(s).set_hovered(on))
@@ -370,7 +509,7 @@ impl<S: 'static> ToastStack<S> {
         if self.running {
             stack = stack.on_interval_with(TICK, move |s, a| get(s).tick(a.elapsed()));
         }
-        stack
+        hang(stack)
     }
 }
 

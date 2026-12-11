@@ -1,0 +1,191 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,32
+   navigation #nav @21,133,230,778 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,168
+     generic #nav:group:theming:body @21,527,230,168
+      link #nav:/theming/theme-switcher @21,527,230,32 lb="ThemeSwitcher" tab
+       text @47,535,194,16 t="ThemeSwitcher"
+      link #nav:/theming/style-panel @21,561,230,32 lb="StylePanel" tab
+       text @47,569,194,16 t="StylePanel"
+      link #nav:/theming/style-overlay @21,595,230,32 lb="StyleOverlay" tab
+       text @47,603,194,16 t="StyleOverlay"
+      link #nav:/theming/setting @21,629,230,32 lb="Setting" tab
+       text @47,637,194,16 t="Setting"
+      link #nav:/theming/data-theme-provider @21,663,230,32 lb="DataThemeProvider" tab
+       text @47,671,194,16 t="DataThemeProvider"
+    button #nav:group:behaviour @21,697,230,32 lb="Behaviour" tab
+     text @31,705,188,16 t="Behaviour"
+     image @227,706,14,14 deco
+    generic #nav:group:behaviour:wrap @21,731,230,0
+    button #nav:group:form-controls @21,733,230,32 lb="Form controls" tab
+     text @31,741,188,16 t="Form controls"
+     image @227,742,14,14 deco
+    generic #nav:group:form-controls:wrap @21,767,230,0
+    button #nav:group:data @21,769,230,32 lb="Data" tab
+     text @31,777,188,16 t="Data"
+     image @227,778,14,14 deco
+    generic #nav:group:data:wrap @21,803,230,0
+    button #nav:group:effects @21,805,230,32 lb="Effects" tab
+     text @31,813,188,16 t="Effects"
+     image @227,814,14,14 deco
+    generic #nav:group:effects:wrap @21,839,230,0
+    button #nav:group:modules @21,841,230,32 lb="Modules" tab
+     text @31,849,188,16 t="Modules"
+     image @227,850,14,14 deco
+    generic #nav:group:modules:wrap @21,875,230,0
+    button #nav:group:blocks @21,877,230,32 lb="Blocks" tab
+     text @31,885,188,16 t="Blocks"
+     image @227,886,14,14 deco
+    generic #nav:group:blocks:wrap @21,911,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Theming / Setting"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,33
+   generic #content-top @272,60,816,0
+   generic @272,60,816,861
+    generic #page-setting @280,68,800,845
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Setting"
+      text @280,110,800,22 t="A card of labelled setting rows, for building your own settings."
+      generic @280,140,800,20
+       generic @280,140,64.72,20
+        text @289,143.5,46.72,13 t="Theming"
+       text @352.72,142,149.6,16 t="weft_kit::SettingsCard"
+     generic #setting-rows @280,184,800,430
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A card of settings"
+       text @301,229,758,18 t="Each row is a label, a hint and its control; stacked puts the control under."
+      generic @301,259,758,286
+       generic @301,259,758,286
+        generic @301,259,758,33
+         heading @301,259,758,18 t="Notifications"
+         text @301,279,758,13 t="How and when we reach you."
+        generic #setting-card @301,300,758,245
+         generic @302,301,756,55
+          generic @318,313,672,31
+           text @318,313,672,16 t="Email me"
+           text @318,331,672,13 t="Mentions, replies and reviews."
+          switch #setting-notify @1006,318.5,36,20 lb="Email me" ck tab
+           generic @1006,318.5,36,20
+            generic #setting-notify:pre @1009,328.5,16,0
+            generic #setting-notify:knob @1025,321.5,14,14
+            generic #setting-notify:post @1039,328.5,0,0
+         generic @302,356,756,1
+         generic @302,357,756,60
+          generic @318,371.5,473.6,31
+           text @318,371.5,473.6,16 t="Digest"
+           text @318,389.5,473.6,13 t="A summary of what you missed."
+          radiogroup #setting-digest @807.6,369,234.4,36 lb="Digest"
+           radio #setting-digest:0 @811.6,373,74.8,28 lb="Daily" ck=false tab
+            text @833.65,379,30.7,16 t="Daily"
+           radio #setting-digest:1 @887.4,373,74.8,28 lb="Weekly" ck tab
+            generic #setting-digest:pill:1 @887.4,373,74.8,28
+            text @901.92,379,45.77,16 t="Weekly"
+           radio #setting-digest:2 @963.2,373,74.8,28 lb="Never" ck=false tab
+            text @982.32,379,36.56,16 t="Never"
+         generic @302,417,756,1
+         generic @302,418,756,83
+          generic @318,430,724,31
+           text @318,430,724,16 t="Public profile"
+           text @318,448,724,13 t="Anyone can see your name and avatar."
+          switch #setting-public @318,469,36,20 lb="Public profile" ck=false tab
+           generic @318,469,36,20
+            generic #setting-public:pre @321,479,0,0
+            generic #setting-public:knob @321,472,14,14
+            generic #setting-public:post @335,479,16,0
+         generic @302,501,756,1
+         generic @302,502,756,42
+          text #setting-note @318,514,231.2,18 t="Email on, digest weekly, profile private"
+      generic #setting-rows:code @301,557,758,36
+       button #setting-rows:code:header @301,557,758,36 lb="Code" tab
+        image #setting-rows:code:header:chevron @313,568,14,14 deco
+        text @335,567,712,16 t="Code"
+       generic #setting-rows:code:wrap @301,593,758,0
+     generic #setting-danger-zone @280,638,800,275
+      generic @301,659,758,42
+       heading @301,659,758,22 t="A danger zone beside its heading"
+       text @301,683,758,18 t="danger tints the frame and the heading; aside puts the heading beside the card."
+      generic @301,713,758,101
+       generic @301,713,758,101
+        generic @301,713,174.46,101
+         heading @301,721,174.46,18 t="Danger zone"
+         text @301,741,174.46,13 t="These cannot be undone."
+        generic #setting-danger @507.46,713,551.54,101
+         generic @508.46,714,549.54,56
+          generic @524.46,726.5,437.38,31
+           text @524.46,726.5,437.38,16 t="Delete the workspace"
+           text @524.46,744.5,437.38,13 t="Every page, file and member goes."
+          button #setting-delete @977.84,726,64.16,32 lb="Delete" tab
+           text @989.84,734,40.16,16 t="Delete"
+         generic @508.46,770,549.54,1
+         generic @508.46,771,549.54,42
+          text #setting-danger-note @524.46,783,186.16,18 t="Asked to delete the workspace"
+      generic @301,826,758,18
+       generic @301,826,758,18
+        text @301,826,6.06,18 t="•"
+        text @315.06,826,743.94,18 t="aside falls back to the heading above the card below the S breakpoint."
+      generic #setting-danger-zone:code @301,856,758,36
+       button #setting-danger-zone:code:header @301,856,758,36 lb="Code" tab
+        image #setting-danger-zone:code:header:chevron @313,867,14,14 deco
+        text @335,866,712,16 t="Code"
+       generic #setting-danger-zone:code:wrap @301,892,758,0

@@ -1,0 +1,90 @@
+# Basics: one doc page per foundation, read live from the theme.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/foundation_layout-basics.weft
+
+size 1100 900
+scale 1
+a11y on
+
+# Structure is the home page; its disclosure opens and closes, its code shows on demand.
+expect page-structure w > 600
+snapshot foundation_layout-structure-light
+press foundations-disclosure:header
+settle
+expect foundations-disclosure:body h > 10
+press foundations-disclosure:header
+settle
+press structure-rows:code:header
+settle
+expect structure-rows:code:block w > 300
+press structure-rows:code:header
+settle
+expect-missing structure-rows:code:block
+
+press nav:/basics/color
+settle
+expect page-color w > 600
+snapshot foundation_layout-color-light
+dark on
+settle
+snapshot foundation_layout-color-dark
+dark off
+settle
+
+press nav:/basics/spacing
+settle
+expect page-spacing w > 600
+snapshot foundation_layout-spacing-light
+
+press nav:/basics/typography
+settle
+expect page-typography w > 600
+snapshot foundation_layout-typography-light
+
+press nav:/basics/border
+settle
+expect page-border w > 600
+snapshot foundation_layout-border-light
+
+# The icon grid filters by name.
+press nav:/basics/icons
+settle
+expect page-icons w > 600
+snapshot foundation_layout-icons-light
+focus icons-search:input
+type chevron
+settle
+expect icons-count text = "7 of 156 icons"
+press icons-search:clear
+settle
+expect icons-count text = "156 of 156 icons"
+
+press nav:/basics/breakpoints
+settle
+expect breakpoints-columns text = "Columns here: 4 (4 wide, 2 from M down, 1 from S down)"
+size 900 900
+settle
+expect breakpoints-columns text = "Columns here: 2 (4 wide, 2 from M down, 1 from S down)"
+size 1100 900
+settle
+snapshot foundation_layout-breakpoints-light
+
+# Tokens: pick a system, toggle a variable's parity, filter.
+press nav:/basics/tokens
+settle
+expect page-tokens w > 600
+press tokens-system-sys-2
+settle
+expect tokens-note text = "Selected system: Console"
+press tokens-parity-tok-radius.control
+settle
+expect tokens-note text = "radius.control: Synced"
+press tokens-parity-flt-1
+settle
+expect tokens-note text = "Filtered tokens: Color"
+snapshot foundation_layout-tokens-light
+dark on
+settle
+snapshot foundation_layout-tokens-dark
+dark off
+settle

@@ -1,0 +1,115 @@
+# Content, the pages of pictures, video and brands: Media, MediaPlayers, CompareImage,
+# ImageZoom, PhotoViewer, Logo, LogoCloud and OgCard.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/foundation_layout-content-media.weft
+
+size 1100 900
+scale 1
+media-clip 8 192x108 8
+a11y on
+
+press nav:group:content
+settle
+
+# Media: the picture opens in a lightbox, and Escape closes it.
+press nav:/content/media
+settle
+expect page-media w > 600
+expect-a11y media-states-failed:frame name = "The picture did not load"
+snapshot foundation_layout-media-light
+expect-a11y media-lightbox-frame:frame name = "Enlarge the weft mark"
+press media-lightbox-frame:frame
+settle
+expect media-lightbox-frame:lightbox w > 300
+snapshot foundation_layout-media-lightbox-light
+key Escape
+settle
+expect-missing media-lightbox-frame:lightbox
+
+# MediaPlayers: what a tool is told, and play and pause.
+press nav:/content/media-players
+settle
+expect page-media-players w > 600
+expect-a11y media-players-video:stage role = video
+expect-a11y media-players-video:play name = Play
+expect-a11y media-players-video:seek value = "0:00 / 0:08"
+expect-a11y media-players-controls:play name = Play
+snapshot foundation_layout-media-players-light
+press media-players-video:play
+tick 500
+expect-a11y media-players-video:play name = Pause
+press media-players-video:play
+settle
+expect-a11y media-players-video:play name = Play
+
+# CompareImage: the arrows move the divider.
+press nav:/content/compare-image
+settle
+expect page-compare-image w > 600
+expect compare-image-note text = "Divider at 50%"
+focus compare-image-slider
+key ArrowRight
+settle
+expect compare-image-note text = "Divider at 55%"
+expect-a11y compare-image-slider value = 55%
+snapshot foundation_layout-compare-image-light
+
+# ImageZoom: the zoom-in button.
+press nav:/content/image-zoom
+settle
+expect page-image-zoom w > 600
+expect image-zoom-note text = "Zoom 100%"
+press image-zoom-viewer:stage:in
+settle
+expect image-zoom-note text != "Zoom 100%"
+snapshot foundation_layout-image-zoom-light
+
+# PhotoViewer: pick in the strip, open the lightbox, step, close.
+press nav:/content/photo-viewer
+settle
+expect page-photo-viewer w > 600
+press photo-viewer-gallery:strip-2
+settle
+expect photo-viewer-note text = "Photo 3 of 4"
+snapshot foundation_layout-photo-viewer-light
+press photo-viewer-gallery:open
+settle
+expect photo-viewer-gallery:lightbox w > 300
+press photo-viewer-gallery:next
+settle
+expect photo-viewer-note text = "Photo 4 of 4, in the lightbox"
+snapshot foundation_layout-photo-viewer-lightbox-light
+press photo-viewer-gallery:close
+settle
+expect-missing photo-viewer-gallery:lightbox
+expect photo-viewer-note text = "Photo 4 of 4"
+
+# Logo: a logo with on_press is a link.
+press nav:/content/logo
+settle
+expect page-logo w > 600
+expect-a11y logo-link-home role = link
+press logo-link-home
+settle
+expect logo-note text = "Went home"
+snapshot foundation_layout-logo-light
+
+press nav:/content/logo-cloud
+settle
+expect page-logo-cloud w > 600
+snapshot foundation_layout-logo-cloud-light
+
+# OgCard: the loading switch, and a press on the card.
+press nav:/content/og-card
+settle
+expect page-og-card w > 600
+press og-card-basic-card
+settle
+expect og-card-note text = "Opened weft.dev"
+snapshot foundation_layout-og-card-light
+press og-card-loading
+settle
+expect-a11y og-card-loading states contains checked
+snapshot foundation_layout-og-card-loading-light
+press og-card-loading
+settle

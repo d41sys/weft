@@ -1,0 +1,135 @@
+# Motion: content that plays in, and the parts that move between their states.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/motion_effects_theming-motion.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:motion
+settle
+
+# Animation: replay plays the presets again; the hover one plays in under the pointer.
+press nav:/motion/animation
+settle
+expect page-animation w > 600
+press animation-replay
+tick 100
+press animation-stagger-replay
+settle
+expect animation-preset-0 w > 100
+# The mark slides to the chosen item and stretches to its width.
+press animation-switch:2
+settle
+expect animation-switch:2:mark w > 100
+expect-missing animation-switch:0:mark
+hover animation-hover-demo
+settle
+snapshot motion_effects_theming-animation-light
+
+# RevealFx: replay, and the scroll reveals items as they come into view.
+press nav:/motion/reveal-fx
+settle
+expect page-reveal-fx w > 600
+press reveal-fx-replay
+settle
+scroll reveal-fx-scroll 400
+settle
+expect reveal-fx-scroll:12 w > 300
+press reveal-fx-reset
+settle
+snapshot motion_effects_theming-reveal-fx-light
+
+# Scrubber: pick a clip, zoom, play a while and pause.
+press nav:/motion/scrubber
+settle
+expect page-scrubber w > 600
+press scrubber-demo:block-demo
+settle
+expect scrubber-note text = "3.2 s, zoom 1x, clip demo"
+press scrubber-demo:zoom-2
+settle
+expect scrubber-note text = "3.2 s, zoom 2x, clip demo"
+press scrubber-demo:zoom-1
+settle
+press scrubber-demo:play
+tick 1000
+press scrubber-demo:play
+settle
+expect scrubber-note text contains "zoom 1x"
+snapshot motion_effects_theming-scrubber-light
+
+# CardStack: cycle the deck.
+press nav:/motion/card-stack
+settle
+expect page-card-stack w > 600
+press card-stack-demo-next
+settle
+expect card-stack-note text = "Card 2 of 3 in front"
+snapshot motion_effects_theming-card-stack-light
+
+# CardFolder: open one.
+press nav:/motion/card-folder
+settle
+expect page-card-folder w > 600
+press card-folder-0
+settle
+expect card-folder-note text = "Design files open, Releases closed"
+snapshot motion_effects_theming-card-folder-light
+
+# DynamicIsland: step through its states.
+press nav:/motion/dynamic-island
+settle
+expect page-dynamic-island w > 600
+press dynamic-island-next
+settle
+expect dynamic-island-note text = "Activity"
+press dynamic-island-next
+settle
+expect dynamic-island-note text = "Expanded"
+snapshot motion_effects_theming-dynamic-island-light
+
+# OrbitDiagram: pick a node.
+press nav:/motion/orbit-diagram
+settle
+expect page-orbit-diagram w > 600
+press orbit-diagram-demo-node-3
+settle
+expect orbit-diagram-demo-insp-3 w > 100
+expect-missing orbit-diagram-demo-insp-0
+snapshot motion_effects_theming-orbit-diagram-light
+
+# DrilldownPanel: in and back out.
+press nav:/motion/drilldown-panel
+settle
+expect page-drilldown-panel w > 600
+press drilldown-panel-demo-item-security
+settle
+expect drilldown-panel-note text = "Opened security"
+press drilldown-panel-demo-back
+settle
+expect drilldown-panel-note text = "Workspace settings"
+press drilldown-panel-demo-item-sync
+settle
+snapshot motion_effects_theming-drilldown-panel-light
+
+# ExpandableToolbar: open a section and run an action.
+press nav:/motion/expandable-toolbar
+settle
+expect page-expandable-toolbar w > 600
+press expandable-toolbar-demo-tool-1
+settle
+expect expandable-toolbar-note text = "Section 2 open"
+press expandable-toolbar-demo-act-0
+settle
+expect expandable-toolbar-note text = "Ran Split right"
+snapshot motion_effects_theming-expandable-toolbar-light
+
+# RollingText: the digits roll to the new value.
+press nav:/motion/rolling-text
+settle
+expect page-rolling-text w > 600
+press rolling-text-999
+settle
+expect rolling-text-note text = "$13,479"
+snapshot motion_effects_theming-rolling-text-light

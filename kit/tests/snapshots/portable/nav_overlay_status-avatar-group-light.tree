@@ -1,0 +1,211 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,0 end
+   navigation #nav @21,133,230,710 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,100
+     generic #nav:group:identity:body @21,419,230,100
+      link #nav:/identity/avatar @21,419,230,32 lb="Avatar" tab
+       text @47,427,194,16 t="Avatar"
+      link #nav:/identity/avatar-group @21,453,230,32 lb="AvatarGroup" tab
+       text @47,461,194,16 t="AvatarGroup"
+      link #nav:/identity/user @21,487,230,32 lb="User" tab
+       text @47,495,194,16 t="User"
+    button #nav:group:scrolling @21,521,230,32 lb="Scrolling" tab
+     text @31,529,188,16 t="Scrolling"
+     image @227,530,14,14 deco
+    generic #nav:group:scrolling:wrap @21,555,230,0
+    button #nav:group:motion @21,557,230,32 lb="Motion" tab
+     text @31,565,188,16 t="Motion"
+     image @227,566,14,14 deco
+    generic #nav:group:motion:wrap @21,591,230,0
+    button #nav:group:theming @21,593,230,32 lb="Theming" tab
+     text @31,601,188,16 t="Theming"
+     image @227,602,14,14 deco
+    generic #nav:group:theming:wrap @21,627,230,0
+    button #nav:group:behaviour @21,629,230,32 lb="Behaviour" tab
+     text @31,637,188,16 t="Behaviour"
+     image @227,638,14,14 deco
+    generic #nav:group:behaviour:wrap @21,663,230,0
+    button #nav:group:form-controls @21,665,230,32 lb="Form controls" tab
+     text @31,673,188,16 t="Form controls"
+     image @227,674,14,14 deco
+    generic #nav:group:form-controls:wrap @21,699,230,0
+    button #nav:group:data @21,701,230,32 lb="Data" tab
+     text @31,709,188,16 t="Data"
+     image @227,710,14,14 deco
+    generic #nav:group:data:wrap @21,735,230,0
+    button #nav:group:effects @21,737,230,32 lb="Effects" tab
+     text @31,745,188,16 t="Effects"
+     image @227,746,14,14 deco
+    generic #nav:group:effects:wrap @21,771,230,0
+    button #nav:group:modules @21,773,230,32 lb="Modules" tab
+     text @31,781,188,16 t="Modules"
+     image @227,782,14,14 deco
+    generic #nav:group:modules:wrap @21,807,230,0
+    button #nav:group:blocks @21,809,230,32 lb="Blocks" tab
+     text @31,817,188,16 t="Blocks"
+     image @227,818,14,14 deco
+    generic #nav:group:blocks:wrap @21,843,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Identity / AvatarGroup"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,620
+    generic #page-avatar-group @280,68,800,604
+     generic @280,68,800,92
+      heading @280,68,800,34 t="AvatarGroup"
+      text @280,110,800,22 t="Overlapping stacked avatar group with crisp 2px cutout rings and optional +N overflow count."
+      generic @280,140,800,20
+       generic @280,140,57.69,20
+        text @289,143,39.69,14 t="Identity"
+       text @345.69,142,111.65,16 t="weft_kit::AvatarGroup"
+     generic #avatar-group-basic @280,184,800,180
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="Overlapping avatars, each cut out of the one under it by a ring of the surface."
+      generic @301,259,758,36
+       group @301,259,758,36 lb="Team"
+        generic @301,259,36,36
+         image @303,261,32,32 lb="Ada Lovelace"
+          generic @303,261,32,32
+           text @311.14,269.5,15.72,15 t="AL"
+        generic @328,259,36,36
+         image @330,261,32,32 lb="Grace Hopper"
+          generic @330,261,32,32
+           text @336.91,269.5,18.17,15 t="GH"
+        generic @355,259,36,36
+         image @357,261,32,32 lb="Alan Turing"
+          generic @357,261,32,32
+           text @365.09,269.5,15.81,15 t="AT"
+        generic @382,259,36,36
+         image @384,261,32,32 lb="Katherine Johnson"
+          generic @384,261,32,32
+           text @392.2,269.5,15.6,15 t="KJ"
+      generic #avatar-group-basic:code @301,307,758,36
+       button #avatar-group-basic:code:header @301,307,758,36 lb="Code" tab
+        image #avatar-group-basic:code:header:chevron @313,318,14,14 deco
+        text @335,317,712,16 t="Code"
+       generic #avatar-group-basic:code:wrap @301,343,758,0
+     generic #avatar-group-overflow @280,388,800,284
+      generic @301,409,758,42
+       heading @301,409,758,22 t="Overflow and sizes"
+       text @301,433,758,18 t="max_visible shows that many, then a +N for the rest."
+      generic @301,463,758,140
+       generic @301,463,758,140
+        group @301,463,758,28 lb="Team"
+         generic @301,463,28,28
+          image @303,465,24,24 lb="Ada Lovelace"
+           generic @303,465,24,24
+            text @307.89,470,14.22,14 t="AL"
+         generic @322,463,28,28
+          image @324,465,24,24 lb="Grace Hopper"
+           generic @324,465,24,24
+            text @327.78,470,16.44,14 t="GH"
+         generic @343,463,28,28
+          image @345,465,24,24 lb="Alan Turing"
+           generic @345,465,24,24
+            text @349.85,470,14.3,14 t="AT"
+         generic @364,463,28,28
+          image @366,465,24,24 lb="Katherine Johnson"
+           generic @366,465,24,24
+            text @370.95,470,14.11,14 t="KJ"
+         generic @385,463,28,28
+          generic @387,465,24,24
+           text @391.64,470,14.73,14 t="+4"
+        group @301,503,758,36 lb="Team"
+         generic @301,503,36,36
+          image @303,505,32,32 lb="Ada Lovelace"
+           generic @303,505,32,32
+            text @311.14,513.5,15.72,15 t="AL"
+         generic @328,503,36,36
+          image @330,505,32,32 lb="Grace Hopper"
+           generic @330,505,32,32
+            text @336.91,513.5,18.17,15 t="GH"
+         generic @355,503,36,36
+          image @357,505,32,32 lb="Alan Turing"
+           generic @357,505,32,32
+            text @365.09,513.5,15.81,15 t="AT"
+         generic @382,503,36,36
+          image @384,505,32,32 lb="Katherine Johnson"
+           generic @384,505,32,32
+            text @392.2,513.5,15.6,15 t="KJ"
+         generic @409,503,36,36
+          generic @411,505,32,32
+           text @419.64,514,14.73,14 t="+4"
+        group @301,551,758,52 lb="Team"
+         generic @301,551,52,52
+          image @303,553,48,48 lb="Ada Lovelace"
+           generic @303,553,48,48
+            text @315.21,566,23.58,22 t="AL"
+         generic @340,551,52,52
+          image @342,553,48,48 lb="Grace Hopper"
+           generic @342,553,48,48
+            text @352.37,566,27.26,22 t="GH"
+         generic @379,551,52,52
+          image @381,553,48,48 lb="Alan Turing"
+           generic @381,553,48,48
+            text @393.14,566,23.72,22 t="AT"
+         generic @418,551,52,52
+          image @420,553,48,48 lb="Katherine Johnson"
+           generic @420,553,48,48
+            text @432.3,566,23.4,22 t="KJ"
+         generic @457,551,52,52
+          image @459,553,48,48 lb="Edsger Dijkstra"
+           generic @459,553,48,48
+            text @470.89,566,24.22,22 t="ED"
+         generic @496,551,52,52
+          generic @498,553,48,48
+           text @511.38,567,21.24,20 t="+3"
+      generic #avatar-group-overflow:code @301,615,758,36
+       button #avatar-group-overflow:code:header @301,615,758,36 lb="Code" tab
+        image #avatar-group-overflow:code:header:chevron @313,626,14,14 deco
+        text @335,625,712,16 t="Code"
+       generic #avatar-group-overflow:code:wrap @301,651,758,0

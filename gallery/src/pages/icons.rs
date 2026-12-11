@@ -67,7 +67,7 @@ fn the_set(t: &Theme) -> View {
             )
             .child(caption(
                 t,
-                "Solar Icons (Linear, 1.5 stroke on a 24 grid) — soft rounded geometry that \
+                "Built-in vector icons (1.5 stroke on a 24 grid) — soft rounded geometry that \
                  snaps cleanly to device pixels at every scale.",
             )),
     )

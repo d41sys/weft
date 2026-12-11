@@ -1,4 +1,4 @@
-//! Searchable [`MultiSelect`] dropdown displaying selected choices as removable [`Chip`] pills.
+//! Searchable [`MultiSelect`] dropdown displaying selected choices as removable [`Tag`](crate::Tag) pills.
 
 use std::rc::Rc;
 
@@ -7,11 +7,14 @@ use weft::{
     overlay, row, text, text_field, wrap_row,
 };
 
-use crate::look::{
-    Handler, held, hover, popover_enter, popover_exit, pressable, quick, selected_fill,
-};
+use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::divider::Divider;
+use crate::input_shell::InputShell;
+use crate::look::{Handler, Inset, pressable, quick};
+use crate::option_row::{OptionRow, menu_row_radius, menu_surface};
 use crate::search::fuzzy_match;
-use crate::tag_input::Chip;
+use crate::tag::{Tag, TagSize};
+use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
 
 /// Open and search-filter state for a [`MultiSelect`] stored in application state `S`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -78,7 +81,7 @@ pub struct MultiSelectOption {
     pub value: String,
     /// Human-readable display label.
     pub label: String,
-    /// Optional leading Solar icon.
+    /// Optional leading vector icon.
     pub icon: Option<Builtin>,
 }
 
@@ -92,7 +95,7 @@ impl MultiSelectOption {
         }
     }
 
-    /// Sets an optional leading Solar icon.
+    /// Sets an optional leading vector icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
         self
@@ -101,12 +104,48 @@ impl MultiSelectOption {
 
 type MultiSelectGetter<S> = fn(&mut S) -> &mut MultiSelectModel;
 
+/// The words a [`MultiSelect`] says, which the app gives (the kit has none of its own).
+#[derive(Clone)]
+pub struct MultiSelectLabels {
+    /// The control's name for tools ("Tags").
+    pub name: String,
+    /// What the trigger says with nothing chosen ("Select options…").
+    pub placeholder: String,
+    /// The filter field's name ("Filter options").
+    pub filter: String,
+    /// What the empty filter field says ("Filter…").
+    pub filter_placeholder: String,
+    /// What the list says when the filter matches nothing ("No matches").
+    pub no_matches: String,
+    /// The footer for this many chosen options ("3 selected").
+    pub selected: Rc<dyn Fn(usize) -> String>,
+    /// The button that clears the choice ("Clear").
+    pub clear: String,
+    /// The same button's name for tools ("Clear all").
+    pub clear_all: String,
+}
+
+impl Default for MultiSelectLabels {
+    /// No words; the footer is the bare count.
+    fn default() -> MultiSelectLabels {
+        MultiSelectLabels {
+            name: String::new(),
+            placeholder: String::new(),
+            filter: String::new(),
+            filter_placeholder: String::new(),
+            no_matches: String::new(),
+            selected: Rc::new(|n| n.to_string()),
+            clear: String::new(),
+            clear_all: String::new(),
+        }
+    }
+}
+
 /// A searchable multi-select control showing selected options as removable chips inside a clean
 /// single-border trigger shell, with a filterable popover list and clear-all action.
 pub struct MultiSelect<S> {
     key: Key,
-    label: String,
-    placeholder: String,
+    labels: MultiSelectLabels,
     options: Vec<MultiSelectOption>,
     selected: Vec<String>,
     max_chips: usize,
@@ -116,17 +155,17 @@ pub struct MultiSelect<S> {
 }
 
 impl<S: 'static> MultiSelect<S> {
-    /// Creates a multi-select with `options` and currently `selected` option values.
+    /// Creates a multi-select saying `labels`, with `options` and currently `selected` option
+    /// values.
     pub fn new(
         key: impl Into<Key>,
-        label: impl Into<String>,
+        labels: MultiSelectLabels,
         options: impl IntoIterator<Item = MultiSelectOption>,
         selected: impl IntoIterator<Item = impl Into<String>>,
     ) -> MultiSelect<S> {
         MultiSelect {
             key: key.into(),
-            label: label.into(),
-            placeholder: "Select options…".to_string(),
+            labels,
             options: options.into_iter().collect(),
             selected: selected.into_iter().map(Into::into).collect(),
             max_chips: 4,
@@ -134,12 +173,6 @@ impl<S: 'static> MultiSelect<S> {
             get: None,
             on_change: None,
         }
-    }
-
-    /// Sets placeholder text shown when no options are selected.
-    pub fn placeholder(mut self, text: impl Into<String>) -> Self {
-        self.placeholder = text.into();
-        self
     }
 
     /// Caps the number of visible chips in the trigger before collapsing into a `+N` counter.
@@ -168,11 +201,19 @@ impl<S: 'static> MultiSelect<S> {
         let anchor_key = format!("{}:trigger", self.key);
         let focused = self.model.open || cx.focus_within(self.key.as_str());
 
-        let mut chips = wrap_row().grow(1.0).align(Align::Center).gap(5.0);
+        // The chips sit in the field as a TagInput's tags do: at the field's inset on every
+        // side, concentric with it, and as far apart as from its line. What the field holds is
+        // centred on its height, level with the chevron.
+        let nest = Inset::of(t);
+        let mut chips = wrap_row()
+            .grow(1.0)
+            .align_self(Align::Center)
+            .align(Align::Center)
+            .gap(nest.pad(1.0));
         if self.selected.is_empty() {
             chips = chips.child(
-                text(self.placeholder.clone())
-                    .font_size(t.text.sm.size)
+                text(self.labels.placeholder.clone())
+                    .font_size(crate::look::input_font_size(t))
                     .color(c.text_muted),
             );
         } else {
@@ -184,8 +225,11 @@ impl<S: 'static> MultiSelect<S> {
                     .find(|o| &o.value == val)
                     .map(|o| o.label.clone())
                     .unwrap_or_else(|| val.clone());
-                let mut chip = Chip::new(display).key(format!("{}:chip:{val}", self.key));
-                if let Some(ref on_change) = self.on_change {
+                let mut chip = Tag::new(display)
+                    .size(TagSize::Large)
+                    .radius(nest.radius)
+                    .key(format!("{}:chip:{val}", self.key));
+                if let Some(on_change) = &self.on_change {
                     let f = Rc::clone(on_change);
                     let next_list: Vec<String> = self
                         .selected
@@ -199,44 +243,38 @@ impl<S: 'static> MultiSelect<S> {
             }
             if self.selected.len() > shown_len {
                 chips = chips.child(
-                    text(format!("+{}", self.selected.len() - shown_len))
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_muted),
+                    Text::new(format!("+{}", self.selected.len() - shown_len))
+                        .size(TypeSize::Xs)
+                        .weight(TypeWeight::Medium)
+                        .ink(TextInk::Muted)
+                        .build(cx),
                 );
             }
         }
 
-        let mut trig = row()
+        let mut trig = InputShell::new()
             .key(anchor_key.clone())
             .role(Role::ComboBox)
-            .label(self.label.clone())
-            .expanded(self.model.open)
-            .w_full()
-            .min_h(38.0)
-            .align(Align::Center)
-            .gap(6.0)
-            .pad_xy(9.0, 5.0)
-            .fill(c.raised)
-            .border(1.0, if focused { c.accent } else { c.line })
-            .hover_border(if focused { c.accent } else { c.line_strong })
-            .radius(t.radii.medium)
-            .animate(quick(t))
+            .label(self.labels.name.clone())
+            .focused(focused)
+            .multiline(true);
+        let start = if self.selected.is_empty() {
+            10.0
+        } else {
+            nest.pad(1.0)
+        };
+        trig = trig.pad_x(start, nest.pad(1.0)).pad_y(nest.pad(1.0));
+        let mut trig = trig
             .child(chips)
-            .child(
-                icon(Builtin::ChevronDown)
-                    .size(14.0)
-                    .color(c.text_muted)
-                    .el()
-                    .shrink(0.0)
-                    .rotate(if self.model.open { 180.0 } else { 0.0 })
-                    .animate(quick(t)),
-            );
+            .chevron()
+            .build(cx)
+            .w_full()
+            .expanded(self.model.open);
 
         if let Some(get) = self.get {
             trig = trig.on_press_with(move |s, _| get(s).toggle());
         }
-        let trig = pressable(t, trig, false).focus_ring(Color::TRANSPARENT);
+        let trig = pressable(t, trig, false);
 
         if !self.model.open {
             return el().key(self.key).w_full().child(trig);
@@ -254,15 +292,17 @@ impl<S: 'static> MultiSelect<S> {
             self.model.highlighted.min(count - 1)
         };
 
-        let mut search = text_field(format!("{}:search", self.key))
-            .label("Filter options")
+        let search_key = format!("{}:search", self.key);
+        let search_focused = cx.is_focused(&search_key);
+        let mut search = text_field(search_key)
+            .label(self.labels.filter.clone())
             .value(&self.model.query)
-            .placeholder("Filter…")
+            .placeholder(&self.labels.filter_placeholder)
             .w_full()
             .h(30.0)
             .align(Align::Center)
             .pad_xy(8.0, 0.0)
-            .font_size(t.text.sm.size)
+            .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .focus_ring(Color::TRANSPARENT);
 
@@ -296,70 +336,35 @@ impl<S: 'static> MultiSelect<S> {
             });
         }
 
-        let mut list = col().w_full().max_h(210.0).scroll_y().gap(2.0).pad(4.0);
+        let mut list = col().w_full().max_h(210.0).scroll_y().hover_group();
         if filtered.is_empty() {
             list = list.child(
                 row().w_full().pad(10.0).center().child(
-                    text("No matches")
-                        .font_size(t.text.xs.size)
-                        .color(c.text_muted),
+                    Text::new(self.labels.no_matches.clone())
+                        .size(TypeSize::Xs)
+                        .ink(TextInk::Muted)
+                        .build(cx),
                 ),
             );
         } else {
             for (idx, opt) in filtered.iter().enumerate() {
                 let checked = self.selected.iter().any(|v| v == &opt.value);
-                let is_hi = idx == active;
-                let mut item = row()
-                    .key(format!("{}:opt:{}", self.key, opt.value))
-                    .role(Role::Option)
-                    .label(opt.label.clone())
-                    .selected(checked)
-                    .w_full()
-                    .h(30.0)
-                    .align(Align::Center)
-                    .gap(8.0)
-                    .pad_xy(8.0, 0.0)
-                    .radius(t.radii.small)
-                    .fill(if is_hi {
-                        selected_fill(t)
-                    } else {
-                        Color::TRANSPARENT
-                    })
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
-                    .animate(quick(t))
-                    .child(
-                        el().size(15.0, 15.0)
-                            .shrink(0.0)
-                            .radius(4.0)
-                            .center()
-                            .fill(if checked {
-                                c.accent
-                            } else {
-                                Color::TRANSPARENT
-                            })
-                            .border(1.0, if checked { c.accent } else { c.line_strong })
-                            .child(if checked {
-                                icon(Builtin::Check).size(10.0).color(c.on_accent).el()
-                            } else {
-                                el()
-                            }),
-                    );
+                let mut item =
+                    OptionRow::new(format!("{}:opt:{}", self.key, opt.value), opt.label.clone())
+                        .selected(checked)
+                        .check(checked)
+                        .highlighted(idx == active)
+                        .lead_slot(true)
+                        .in_menu(true);
                 if let Some(g) = opt.icon {
-                    item = item.child(icon(g).size(14.0).color(c.text_muted).el().shrink(0.0));
+                    item = item.icon(g);
                 }
-                item = item.child(
-                    text(opt.label.clone())
-                        .grow(1.0)
-                        .font_size(t.text.sm.size)
-                        .color(c.text_strong),
-                );
-                if let Some(ref on_change) = self.on_change {
+                if let Some(on_change) = &self.on_change {
                     let f = Rc::clone(on_change);
                     let next = toggle_value(&self.selected, &opt.value);
-                    item = item.on_press_with(move |s, a| f(s, a, next.clone()));
+                    item = item.on_press(move |s, a| f(s, a, next.clone()));
                 }
-                list = list.child(pressable(t, item, false).focus_ring(Color::TRANSPARENT));
+                list = list.child(pressable(t, item.build(cx), false));
             }
         }
 
@@ -369,76 +374,67 @@ impl<S: 'static> MultiSelect<S> {
             .pad_xy(8.0, 6.0)
             .gap(8.0)
             .child(
-                text(format!("{} selected", self.selected.len()))
-                    .grow(1.0)
-                    .font_size(t.text.xs.size)
-                    .color(c.text_muted),
+                Text::new((self.labels.selected)(self.selected.len()))
+                    .size(TypeSize::Xs)
+                    .ink(TextInk::Muted)
+                    .build(cx)
+                    .grow(1.0),
             );
         if !self.selected.is_empty()
             && let Some(ref on_change) = self.on_change
         {
             let f = Rc::clone(on_change);
             footer = footer.child(
-                pressable(
-                    t,
-                    row()
-                        .key(format!("{}:clear", self.key))
-                        .role(Role::Button)
-                        .label("Clear all")
-                        .pad_xy(6.0, 3.0)
-                        .radius(t.radii.small)
-                        .hover_fill(hover(t))
-                        .child(
-                            text("Clear")
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.medium)
-                                .color(c.text_strong),
-                        )
-                        .on_press_with(move |s, a| f(s, a, Vec::new())),
-                    false,
-                )
-                .focus_ring(Color::TRANSPARENT),
+                Button::new(format!("{}:clear", self.key), self.labels.clear.clone())
+                    .variant(ButtonVariant::Ghost)
+                    .size(ButtonSize::XSmall)
+                    .on_press(move |s, a| f(s, a, Vec::new()))
+                    .build(cx)
+                    .label(self.labels.clear_all.clone()),
             );
         }
 
         let panel = col()
-            .w(260.0)
-            .fill(c.raised)
-            .border(
-                1.0,
-                if t.scheme.is_dark() {
-                    c.line_strong
-                } else {
-                    c.line
-                },
-            )
-            .radius(t.radii.medium)
-            .clip()
+            .min_w(260.0)
             .child(
                 row()
+                    .key(format!("{}:search-box", self.key))
                     .w_full()
                     .align(Align::Center)
                     .gap(6.0)
                     .pad_xy(8.0, 4.0)
+                    // At the panel's inset, like its rows, so concentric with it.
+                    .radius(menu_row_radius(t))
+                    .border(
+                        1.0,
+                        if search_focused {
+                            c.accent
+                        } else {
+                            Color::TRANSPARENT
+                        },
+                    )
+                    .animate(quick(t))
                     .child(icon(Builtin::Search).size(13.0).color(c.text_muted).el())
                     .child(search),
             )
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(list)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(footer);
 
-        let mut ov = overlay()
+        // The overlay carries the surface and its enter and exit, so the panel stays while it
+        // fades out.
+        let mut ov = menu_surface(t, overlay())
             .key(format!("{}:ov", self.key))
+            .clip()
             .anchor(anchor_key)
+            .match_anchor_width()
             .placement(
                 Placement::default()
                     .side(Side::Bottom)
                     .cross(Cross::Start)
                     .gap(4.0),
             )
-            .enter(popover_enter(t))
-            .exit(popover_exit(t))
             .child(panel);
         if let Some(get) = self.get {
             ov = ov.on_dismiss(move |s| get(s).close());

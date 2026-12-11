@@ -17,7 +17,10 @@ use weft_platform::{ClipboardItem, EditCommand};
 use weft_text::FontSystem;
 
 use crate::act::{Act, Request};
-use crate::cx::{Ask, Cx, FocusPath, READ_REDUCED, READ_SCALE, READ_SIZE, ScrollAsk, SelectionAsk};
+use crate::cx::{
+    Ask, CompositionAsk, Cx, FocusPath, PhaseAsk, READ_REDUCED, READ_SCALE, READ_SIZE, ScrollAsk,
+    SelectionAsk,
+};
 use crate::dnd::DragView;
 use crate::el::{
     Align, AnyState, Cursor, Dir, DragEvent, DragPhase, El, Handler, Justify, Key, KeyEvent,
@@ -27,7 +30,7 @@ use crate::field::Part;
 use crate::files::{FileChoice, PanelOptions, PanelRequest};
 use crate::icon::IconCache;
 use crate::keep::{self, Node, NodeId, Trail};
-use crate::motion::{Anim, Away, MAX_STEP, Targets};
+use crate::motion::{Anim, Away, MAX_STEP, Motion, Targets};
 use crate::paint;
 use crate::proxy::{Choices, Proxy, Shared};
 use crate::rich::{self, LinkHover, Spec};
@@ -37,6 +40,35 @@ use crate::shortcuts::RawShortcuts;
 use crate::theme::{Scheme, SchemeChoice, Theme};
 use crate::trace::{Awake, OverBudget, Phase, Trace, Why};
 use crate::trailing;
+
+/// Builds, as `$cx`, the `Cx` the view is drawn with, and names the drag it saw `$drag`. The
+/// rows of the lists are built with one made the same way, so what a row asks of it (the
+/// clock, a selection, a picture) is answered as the view's asks are.
+macro_rules! view_cx {
+    ($rt:ident, $cx:ident, $drag:ident) => {
+        let scrolls = $rt.scroll_snapshot();
+        let selections = $rt.selection_snapshot();
+        let compositions = $rt.composition_snapshot();
+        let pictures = $rt.picture_snapshot();
+        let media = $rt.media_snapshot();
+        let $drag = $rt.drag_view();
+        let $cx = Cx::new(&$rt.theme, $rt.size, $rt.scale, $rt.reduced)
+            .with_focus($rt.focus_path())
+            .with_scrolls(&scrolls)
+            .with_selections(&selections)
+            .with_compositions(&compositions)
+            .with_pictures(&pictures)
+            .with_media(&media)
+            .with_drag($drag.clone())
+            .with_clock($rt.clock, $rt.next_ask)
+            .with_locale(&$rt.strings, &$rt.formats, $rt.direction)
+            .with_window($rt.window_info(), $rt.titlebar_inset())
+            .with_system($rt.sys.settings)
+            .with_share_sheet($rt.share_sheet)
+            .with_tuning($rt.sys.file.as_ref().map(|f| &f.tune))
+            .with_shortcuts(&$rt.shortcut_labels);
+    };
+}
 
 mod a11y;
 mod app;
@@ -49,6 +81,7 @@ mod filing;
 mod finding;
 mod gliding;
 mod ime;
+mod lighting;
 mod mediating;
 mod memory;
 mod menus;
@@ -77,6 +110,7 @@ pub use finding::{FindStatus, FoundMatch};
 pub use memory::Memory;
 use scrolling::{Grab, ReqKind, ScrollReq};
 use selecting::SelPress;
+use timing::held;
 pub use windowing::HotKeyId;
 use windowing::HotKeys;
 
@@ -178,6 +212,16 @@ pub struct RuntimeCore {
     focus: Option<NodeId>,
     /// The focus got there from the keyboard, so it is drawn.
     focus_visible: bool,
+    /// Scratch lists of `relight`, kept so moving the light allocates nothing: the hover group
+    /// of each node, who has the light of each group, which nodes are disabled or leaving, and
+    /// which sit inside a lit item.
+    light_group: Vec<u32>,
+    light_hot: Vec<u32>,
+    light_off: Vec<bool>,
+    light_under: Vec<bool>,
+    /// Of the key and the pointer, the key was the last to act: a key went down since the
+    /// pointer last went over something else. The focus holds a hover group's light only then.
+    key_last: bool,
     /// The last input was a key (not the pointer).
     keyboard: bool,
     press: Option<Press>,
@@ -229,9 +273,16 @@ pub struct RuntimeCore {
     rows_pending: bool,
     /// Some scroll bar is on its way out.
     bars_fading: bool,
-    /// Some element's height is held back while it eases to the height its content asks for
-    /// (`ease_height`).
+    /// Some element's height or width is held back while it eases to the one it asks for
+    /// (`ease_height`, `ease_width`).
     growing: bool,
+    /// The layout changed because sizes that ease moved on, and nothing else changed the view:
+    /// what that moves is carried to its new place and size, not animated to it.
+    eased_only: bool,
+    /// Something other than the view changed what the layout gives (the window's size, the
+    /// fonts, a picture, a row, a sheet): the widths that are held are measured again at the
+    /// next layout, even one in a frame of eased sizes.
+    probe_stale: bool,
     clipboard: Clipboard,
     clipboard_changes: u64,
     /// Seconds `advance` has been given: what groups typing for undo.
@@ -263,8 +314,17 @@ pub struct RuntimeCore {
     focus_asks: Vec<Ask>,
     /// The questions the last run of the view asked about scroll views, and the answers it got.
     scroll_asks: Vec<ScrollAsk>,
-    /// The periods the last run of the view asked `Cx::phase` about, and the steps it was told.
-    phase_asks: Vec<(f32, u64)>,
+    /// The periods the last run of the view asked `Cx::phase` and `Cx::phased` about, the
+    /// steps it was told, and whether each is held.
+    phase_asks: Vec<PhaseAsk>,
+    /// The id the next ask of `Cx::phase` or `Cx::phased` takes.
+    next_ask: u64,
+    /// What the rows of the lists asked of `Cx::phase` and `Cx::phased`: an ask lives as long
+    /// as the row that asked it is built, and its step builds that list's rows again.
+    row_asks: Vec<rows::RowAsk>,
+    /// The rows to build again, by list and index: a step of what the row asked. The other rows
+    /// of the list stay as they are.
+    rows_redo: std::collections::HashSet<(NodeId, usize)>,
     /// The window is not shown (covered, minimised): a repeating motion is not played.
     hidden: bool,
     /// The overlays that hold the focus, in the order they opened.
@@ -291,6 +351,8 @@ pub struct RuntimeCore {
     panels: Vec<PanelRequest>,
     /// File panels and links go to the system.
     system_files: bool,
+    /// The view is told the system has a share sheet (`Cx::can_share`).
+    share_sheet: bool,
     /// The links a runtime with no window was asked to open.
     opened: Vec<String>,
     /// The texts a runtime with no window was asked to share.
@@ -318,6 +380,8 @@ pub struct RuntimeCore {
     apple_keys: bool,
     /// What the view asked about the selection of fields, and was told (`Cx::selection`).
     selection_asks: Vec<SelectionAsk>,
+    /// What the view asked about compositions in fields, and was told (`Cx::composing`).
+    composition_asks: Vec<CompositionAsk>,
     /// What the view asked about pictures, and was told (`Cx::picture`).
     picture_asks: Vec<crate::cx::PictureAsk>,
     /// The pictures the views show, decoded, and the ones being decoded.
@@ -360,6 +424,9 @@ pub struct RuntimeCore {
     gliding: bool,
     /// What is to be brought to the middle of its view.
     centres: Vec<gliding::Centre>,
+    /// Where each `shared` element was drawn before the view was last built: the one that
+    /// comes in its place starts there (`El::shared`).
+    shared_from: std::collections::HashMap<crate::el::Key, weft_base::Rect>,
     /// What the system says, and what the theme is made of it (`set_system`).
     sys: system::System,
     /// How frames are paced (`set_pacing`).
@@ -580,6 +647,11 @@ impl RuntimeCore {
             list: None,
             focus: None,
             focus_visible: false,
+            light_group: Vec::new(),
+            light_hot: Vec::new(),
+            light_off: Vec::new(),
+            light_under: Vec::new(),
+            key_last: false,
             keyboard: false,
             press: None,
             reduced: false,
@@ -608,6 +680,8 @@ impl RuntimeCore {
             rows_pending: false,
             bars_fading: false,
             growing: false,
+            eased_only: false,
+            probe_stale: false,
             clipboard: Clipboard::Memory(None),
             clipboard_changes: 0,
             clock: 0.0,
@@ -625,6 +699,9 @@ impl RuntimeCore {
             focus_asks: Vec::new(),
             scroll_asks: Vec::new(),
             phase_asks: Vec::new(),
+            next_ask: 0,
+            row_asks: Vec::new(),
+            rows_redo: std::collections::HashSet::new(),
             hidden: false,
             layers: Vec::new(),
             top_layer: None,
@@ -638,6 +715,7 @@ impl RuntimeCore {
             choices: Arc::new(Choices::new()),
             panels: Vec::new(),
             system_files: false,
+            share_sheet: false,
             opened: Vec::new(),
             shared: Vec::new(),
             file_actions: Vec::new(),
@@ -651,6 +729,7 @@ impl RuntimeCore {
             click_mods: Mods::default(),
             apple_keys: false,
             selection_asks: Vec::new(),
+            composition_asks: Vec::new(),
             picture_asks: Vec::new(),
             pictures: crate::image::Pictures::default(),
             media: mediating::Media::new(),
@@ -674,6 +753,7 @@ impl RuntimeCore {
             glides: false,
             gliding: false,
             centres: Vec::new(),
+            shared_from: std::collections::HashMap::new(),
             sys: system::System::new(Theme::for_scheme(Scheme::from_dark(dark))),
             pacing: weft_platform::Pacing::default(),
             gpu_use: None,
@@ -911,6 +991,7 @@ impl RuntimeCore {
         if seconds.is_nan() || seconds <= 0.0 {
             return;
         }
+        self.see();
         if self.trace.is_some() && self.is_animating() {
             self.note(Why::Motion);
         }
@@ -932,10 +1013,13 @@ impl RuntimeCore {
         let mut stepped = false;
         let mut any = false;
         let hidden = self.hidden;
-        for a in self.nodes.iter_mut().filter_map(|n| n.anim.as_mut()) {
-            if a.moving(hidden) {
+        for n in &mut self.nodes {
+            let held = held(hidden, n.unseen);
+            if let Some(a) = n.anim.as_mut()
+                && a.moving(held)
+            {
                 stepped = true;
-                any |= a.step(dt, hidden);
+                any |= a.step(dt, held);
             }
         }
         if stepped {
@@ -962,13 +1046,10 @@ impl RuntimeCore {
         self.targets_stale = true;
         self.view_stale |= self.view_reads & READ_REDUCED != 0;
         if reduced {
-            let hidden = self.hidden;
-            let mut any = false;
             for a in self.nodes.iter_mut().filter_map(|n| n.anim.as_mut()) {
                 a.reduce();
-                any |= a.moving(hidden);
             }
-            self.animating = any;
+            self.animating = self.any_moving();
             self.finish_eases();
             for f in self.nodes.iter_mut().filter_map(|n| n.field.as_mut()) {
                 f.caret_on = true;
@@ -987,6 +1068,7 @@ impl RuntimeCore {
             self.direction = Some(direction);
             self.view_stale = true;
             self.layout_stale = true;
+            self.probe_stale = true;
             self.list = None;
         }
     }
@@ -1109,6 +1191,7 @@ impl RuntimeCore {
         if self.size != size {
             self.size = size;
             self.layout_stale = true;
+            self.probe_stale = true;
             self.view_stale |= self.view_reads & READ_SIZE != 0;
         }
         if self.scale != scale {
@@ -1187,6 +1270,7 @@ impl RuntimeCore {
         let families = self.fonts.register_font(data)?;
         self.view_stale = true;
         self.layout_stale = true;
+        self.probe_stale = true;
         self.targets_stale = true;
         self.list = None;
         Ok(families)
@@ -1241,11 +1325,7 @@ impl RuntimeCore {
         }
         self.hidden = hidden;
         self.media_context();
-        self.animating = self
-            .nodes
-            .iter()
-            .filter_map(|n| n.anim.as_ref())
-            .any(|a| a.moving(hidden));
+        self.animating = self.any_moving();
         self.list = None;
     }
 
@@ -1331,6 +1411,11 @@ impl RuntimeCore {
     fn frame_parts(&mut self, windowed: bool) -> (&DisplayList, &mut FontSystem) {
         self.run_proxied();
         self.ensure_layout();
+        // What came into sight with this layout or scroll moves again; what left it waits.
+        self.see();
+        if self.view_stale {
+            self.ensure_layout();
+        }
         // The next frame has the whole budget again.
         self.row_budget.begin(self.stats.texts_shaped);
         if self.list.is_none() {
@@ -1466,8 +1551,9 @@ impl RuntimeCore {
         self.pointer = Some(p);
         self.dnd_move(p);
         self.out_move(p);
-        let path = self.path_at(p);
+        let path = self.hover_path_at(p);
         self.follow(&path);
+        self.pointer_moved(&path, p);
         self.bar_hover(&path, p);
         self.drag(p, DragPhase::Move);
         self.zoom_drag(p);
@@ -1762,6 +1848,10 @@ impl RuntimeCore {
         self.ensure_layout();
         self.tip_hide();
         self.keyboard = true;
+        if !self.key_last {
+            self.key_last = true;
+            self.relight();
+        }
         if ev.key == "Escape" && self.dnd_cancel() {
             // A held element goes back where it was.
             return true;
@@ -1773,6 +1863,8 @@ impl RuntimeCore {
         let mut at = focus.or((!self.nodes.is_empty()).then_some(0));
         let mut act = Act::new();
         act.set_context(Mods::default(), self.apple_keys);
+        // Whether a handler that ran changed what the view reads: each says so for itself.
+        let mut changed = false;
         while let Some(i) = at {
             // A disabled element the focus can still reach (`focus_when_disabled`) hears no key.
             let off = self.nodes[i].props.disabled;
@@ -1786,7 +1878,9 @@ impl RuntimeCore {
             if !off && let Some(h) = self.nodes[i].props.on_key.clone().filter(|_| !composing) {
                 ran = true;
                 act.set_rtl(self.nodes[i].rtl);
-                if h(&mut *self.state, &mut act, ev) {
+                let done = h(&mut *self.state, &mut act, ev);
+                changed |= !act.take_kept();
+                if done {
                     handled = true;
                     break;
                 }
@@ -1802,7 +1896,9 @@ impl RuntimeCore {
             at = self.key_parent(i);
         }
         if ran {
-            self.state_changed();
+            if changed {
+                self.state_changed();
+            }
             self.apply(act);
         }
         if !handled && let Some(h) = self.shortcut_action(ev) {
@@ -1818,8 +1914,8 @@ impl RuntimeCore {
         self.act(|s, a| h(s, a, ev))
     }
 
-    /// What a key does that no `on_key` took: copy, select all, Tab, Enter and Space on a
-    /// button, the scroll keys.
+    /// What a key does that no `on_key` took: copy, select all, paste into an element that
+    /// takes one (`El::on_text_paste`), Tab, Enter and Space on a button, the scroll keys.
     fn default_key(&mut self, focus: Option<usize>, ev: &KeyEvent) -> bool {
         if context::is_context_key(ev) {
             return self.context_key(focus);
@@ -1840,6 +1936,7 @@ impl RuntimeCore {
             match ev.key.to_ascii_lowercase().as_str() {
                 "c" => return self.copy_selected(false),
                 "a" => return self.select_all_content(),
+                "v" if self.focused_field().is_none() => return self.paste_outside_fields(None),
                 _ => {}
             }
         }
@@ -1898,11 +1995,13 @@ impl RuntimeCore {
     /// Runs `f` with the state and an `Act` for it to write its requests in; marks the state
     /// changed, then does what was asked.
     fn act<R>(&mut self, f: impl FnOnce(&mut AnyState, &mut Act) -> R) -> R {
-        self.note(Why::State);
         let mut act = Act::clicked(self.click_count);
         act.set_context(self.click_mods, self.apple_keys);
         let r = f(&mut *self.state, &mut act);
-        self.state_changed();
+        if !act.take_kept() {
+            self.note(Why::State);
+            self.state_changed();
+        }
         self.apply(act);
         r
     }
@@ -1913,9 +2012,18 @@ impl RuntimeCore {
         for request in act.into_requests() {
             match request {
                 Request::Focus(key) => {
-                    if !self.try_focus(key.as_str()) {
-                        // The handler's own change of state may be what adds or enables it.
+                    if self.focused().as_ref() == Some(&key) || !self.try_focus(key.as_str()) {
+                        // The handler may add, enable, or reparent the element.
                         self.pending_focus = Some(key);
+                    }
+                }
+                Request::CancelPress => {
+                    if let Some(press) = &mut self.press {
+                        let target = press.target.take();
+                        press.double = None;
+                        if let Some(i) = target.and_then(|id| self.index_of(id)) {
+                            self.set_pressed(i, false);
+                        }
                     }
                 }
                 Request::Blur => {
@@ -1932,12 +2040,17 @@ impl RuntimeCore {
                 }
                 Request::Scheme(choice) => self.set_scheme(choice),
                 Request::Theme(theme) => self.set_theme(*theme),
+                Request::Themes(themes) => {
+                    let (light, dark) = *themes;
+                    self.set_themes(light, dark);
+                }
                 Request::ReducedMotion(on) => self.set_reduced_motion(on),
                 Request::Direction(d) => self.set_direction(d),
                 Request::Strings(t) => self.set_strings(*t),
                 Request::Formats(f) => self.set_formats(*f),
                 Request::Locales(l) => self.set_locale_override(l),
-                Request::ScrollIntoView(key) => self.request_scroll(ReqKind::Into(key)),
+                Request::ScrollIntoView(key) => self.request_scroll(ReqKind::Into(key, false)),
+                Request::GlideIntoView(key) => self.request_scroll(ReqKind::Into(key, true)),
                 Request::ScrollToEnd(key) => self.request_scroll(ReqKind::End(key, 0, f64::NAN)),
                 Request::ScrollToRow(key, row, align) => self.request_row(key, row, align),
                 Request::Find(query, options) => {
@@ -2002,6 +2115,8 @@ impl RuntimeCore {
                 Request::ShowMain => self.ask_app(AppRequest::ShowMain),
                 Request::BringForward(id) => self.ask_app(AppRequest::BringForward(id)),
                 Request::Badge(label) => self.ask_app(AppRequest::Badge(label)),
+                Request::Title(title) => self.set_title(title),
+                Request::RepresentedFile(path, edited) => self.set_represented_file(path, edited),
                 Request::CaretBrowsing(on) => self.set_caret_browsing(on),
                 Request::Announce(text, live) => self.announce(text, live),
                 Request::Video(call) => self.video_asked(*call),
@@ -2178,6 +2293,19 @@ impl RuntimeCore {
         path
     }
 
+    /// What the pointer's hover is on at `p`: [`path_at`](Self::path_at), and also the element
+    /// an open overlay lets the hover through to (`El::hover_through`).
+    fn hover_path_at(&self, p: Point) -> Vec<usize> {
+        let mut path = self.path_through(p);
+        if let Some(o) = self.top_overlay()
+            && !self.in_top(&path, o)
+            && !self.hovers_through(&path, o)
+        {
+            path.truncate(1);
+        }
+        path
+    }
+
     /// The nodes from the root down to the deepest one the point is on, as if no overlay held
     /// the pointer.
     fn path_through(&self, p: Point) -> Vec<usize> {
@@ -2261,6 +2389,25 @@ impl RuntimeCore {
             .collect()
     }
 
+    /// Tells the elements under the pointer that asked (`on_pointer_move_with`) where it is in
+    /// each one's box, and in the window (`Act::pointer`).
+    fn pointer_moved(&mut self, path: &[usize], p: Point) {
+        let mut told = Vec::new();
+        for &i in path {
+            if let Some(h) = &self.nodes[i].props.on_pointer_move {
+                told.push((h.clone(), i));
+            }
+        }
+        for (h, i) in told {
+            let r = self.on_screen(i);
+            let at = Point::new(p.x - r.x, p.y - r.y);
+            self.act(|s, a| {
+                a.set_pointer(p);
+                h(s, a, at)
+            });
+        }
+    }
+
     /// Makes `path` (root first) the hovered nodes and tells the ones that changed.
     fn set_hover(&mut self, path: &[usize]) {
         self.tip_follow(path);
@@ -2308,8 +2455,13 @@ impl RuntimeCore {
         for i in invalidated {
             keep::invalidate_paint(&mut self.nodes, i);
         }
+        if changed {
+            // The pointer went over something else: it, not the keyboard, is what acts now.
+            self.key_last = false;
+            self.relight();
+        }
         // Something that shows on hover shows or goes.
-        if changed && self.nodes.iter().any(|n| n.props.reveal) {
+        if changed && self.nodes.iter().any(|n| n.props.reveal.is_some()) {
             self.list = None;
             self.targets_stale = true;
         }
@@ -2331,13 +2483,16 @@ impl RuntimeCore {
     }
 
     fn set_pressed(&mut self, i: usize, on: bool) {
-        let n = &mut self.nodes[i];
-        if n.pressed != on {
+        if self.nodes[i].pressed != on {
+            // What looks otherwise while this press is held changes too.
+            let poses = self.holds_poses(i);
+            let n = &mut self.nodes[i];
             n.pressed = on;
             if n.props.pressed_fill.is_some()
                 || n.props.pressed_scale.is_some()
                 || n.props.hover_fill.is_some()
                 || n.props.hover_border.is_some()
+                || poses
             {
                 self.list = None;
                 self.targets_stale = true;
@@ -2373,6 +2528,7 @@ impl RuntimeCore {
             .and_then(|i| self.nodes[i].props.on_drag.clone());
         let at = self.index_of(d.id).map(|i| self.on_screen(i));
         let rtl = self.index_of(d.id).is_some_and(|i| self.nodes[i].rtl);
+        let mods = self.press.as_ref().map_or(Mods::default(), |p| p.mods);
         let ev = DragEvent {
             rtl,
             phase,
@@ -2387,7 +2543,10 @@ impl RuntimeCore {
             press.drag = None;
         }
         if let Some(h) = handler {
+            // The keys held when the button went down (`Act::mods`): Shift adds to a choice.
+            self.click_mods = mods;
             self.act(|s, a| h(s, a, ev));
+            self.click_mods = Mods::default();
         }
     }
 
@@ -2398,18 +2557,26 @@ impl RuntimeCore {
             self.focus_visible = visible;
             self.list = None;
             self.a11y.stale = true;
+            self.relight();
             if old != id {
                 self.field_focus_changed(old, id);
                 self.focus_moved();
                 self.subs_focus_moved();
                 self.focus_handlers(old, id);
+            } else {
+                // The focus stayed but now shows or hides: a view that asked whether it shows
+                // runs again.
+                self.focus_moved();
             }
         }
     }
 
     /// Where the focus is, as keys: what a view asks about it.
     fn focus_path(&self) -> FocusPath {
-        let mut path = FocusPath::default();
+        let mut path = FocusPath {
+            visible: self.focus.is_some() && self.focus_visible,
+            ..FocusPath::default()
+        };
         let mut at = self.focus.and_then(|id| self.index_of(id));
         if let Some(i) = at {
             path.focused = self.nodes[i].props.key.clone();
@@ -2432,20 +2599,34 @@ impl RuntimeCore {
                 self.state_changed();
             }
         }
-        if self.nodes.iter().any(|n| n.props.reveal) {
+        if self.nodes.iter().any(|n| n.props.reveal.is_some()) {
             self.targets_stale = true;
             self.list = None;
         }
     }
 
     /// Whether the node is drawn: it is, unless it shows on hover and the pointer is not over
-    /// what is around it and the focus is not in it.
+    /// what is around it and the focus is not in it. What is around it is its parent, or the
+    /// nearest pressable element it is in: the shaft of an arrow deep in a card shows while
+    /// the card is hovered or has the focus from the keyboard (a click focuses the card too,
+    /// but what it reveals goes when the pointer leaves).
     fn shown(&self, i: usize) -> bool {
         let n = &self.nodes[i];
-        if !n.props.reveal || n.parent.is_some_and(|p| self.nodes[p].hovered) {
+        if n.props.reveal.is_none() || n.parent.is_some_and(|p| self.nodes[p].hovered) {
             return true;
         }
-        let mut at = self.focus.and_then(|id| self.index_of(id));
+        let focus = self.focus.and_then(|id| self.index_of(id));
+        let mut up = n.parent;
+        while let Some(p) = up {
+            if self.nodes[p].props.on_press.is_some() {
+                if self.nodes[p].hovered || (focus == Some(p) && self.focus_visible) {
+                    return true;
+                }
+                break;
+            }
+            up = self.nodes[p].parent;
+        }
+        let mut at = focus;
         while let Some(j) = at {
             if j == i {
                 return true;
@@ -2455,11 +2636,60 @@ impl RuntimeCore {
         false
     }
 
+    /// Whether a node under pressable node `i` takes a pose while its press is held: one whose
+    /// nearest pressable element is `i`, not one deeper in.
+    fn holds_poses(&self, i: usize) -> bool {
+        self.nodes[i].children.iter().any(|&c| {
+            let n = &self.nodes[c];
+            n.props.reveal.is_some_and(|r| r.held.is_some())
+                || (n.props.on_press.is_none() && self.holds_poses(c))
+        })
+    }
+
+    /// Whether a press on what is around node `i` (its nearest pressable element) is held.
+    fn held(&self, i: usize) -> bool {
+        let mut up = self.nodes[i].parent;
+        while let Some(p) = up {
+            if self.nodes[p].props.on_press.is_some() {
+                return self.nodes[p].pressed;
+            }
+            up = self.nodes[p].parent;
+        }
+        false
+    }
+
+    /// The look node `i` takes from its [`Reveal`](crate::motion::Reveal) now, and the motion
+    /// it moves to it on; `None` for a node without one.
+    fn pose(&self, i: usize, reduced: bool) -> Option<(Away, Option<Motion>)> {
+        let n = &self.nodes[i];
+        let r = n.props.reveal?;
+        let motion = r.motion.or(n.props.animate);
+        Some(match r.held {
+            // The held look comes on its own motion.
+            Some(h) if self.held(i) => (Away::of(&h, reduced, n.rtl), Some(h.motion)),
+            _ if self.shown(i) => (Away::PRESENT, motion),
+            _ => (Away::of(&r.rest, reduced, n.rtl), motion),
+        })
+    }
+
     /// Nodes that can take the focus, in tree order. While an overlay is open, those in it: the
-    /// focus does not leave it by Tab.
+    /// focus does not leave it by Tab. While the focus is in a focus scope that is in the top
+    /// overlay (or anywhere, when none is open), those in the innermost such scope; a scope
+    /// outside the top overlay does not hold the focus.
     fn focus_order(&self) -> Vec<usize> {
-        let from = self.top_overlay().unwrap_or(0);
-        self.focus_order_from(from)
+        let top = self.top_overlay().unwrap_or(0);
+        let mut scope = None;
+        let mut at = self.focus.and_then(|id| self.index_of(id));
+        while let Some(i) = at {
+            if i == top {
+                return self.focus_order_from(scope.unwrap_or(top));
+            }
+            if scope.is_none() && self.nodes[i].props.focus_scope {
+                scope = Some(i);
+            }
+            at = self.nodes[i].parent;
+        }
+        self.focus_order_from(top)
     }
 
     /// Nodes in the subtree of `from` that can take the focus, in tree order.
@@ -2770,19 +3000,16 @@ impl RuntimeCore {
                 Transform::translate(n.shift.0 as f32, n.shift.1 as f32).then(&to_window)
             };
             let rows = n.list.as_deref().map(|l| &l.idx);
-            let kids: Vec<Value> = n
-                .children
-                .iter()
-                .enumerate()
-                .map(|(k, &c)| {
-                    let row = rows.and_then(|r| r.get(k).copied());
-                    let mut kid = self.node_json(c, row, disabled, leaving, &inner);
-                    if n.list.as_deref().is_some_and(|l| l.is_placeholder(k)) {
-                        kid["placeholder"] = json!(true);
-                    }
-                    kid
-                })
-                .collect();
+            // A loop, not an iterator: each adapter would be a frame of its own at every level.
+            let mut kids = Vec::with_capacity(n.children.len());
+            for (k, &c) in n.children.iter().enumerate() {
+                let row = rows.and_then(|r| r.get(k).copied());
+                let mut kid = self.node_json(c, row, disabled, leaving, &inner);
+                if n.list.as_deref().is_some_and(|l| l.is_placeholder(k)) {
+                    kid["placeholder"] = json!(true);
+                }
+                kids.push(kid);
+            }
             obj.insert("children".into(), Value::Array(kids));
         }
         Value::Object(obj)
@@ -2798,7 +3025,7 @@ impl RuntimeCore {
         for _ in 0..SETTLE_PASSES {
             let relaid = self.refresh();
             if relaid && let Some(p) = self.pointer {
-                let path = self.path_at(p);
+                let path = self.hover_path_at(p);
                 self.follow(&path);
             }
             let stale = self.view_stale
@@ -2821,41 +3048,43 @@ impl RuntimeCore {
     /// One pass of `ensure_layout`. True when the nodes were placed again.
     fn refresh(&mut self) -> bool {
         let mut relaid = false;
+        if self.view_stale && self.eased_only && self.layout_stale {
+            // The view is made again in a frame whose sizes that ease moved on: what they moved
+            // is placed and carried first, so the view's own changes are what animates.
+            self.layout();
+            self.layout_stale = false;
+            relaid = true;
+            self.overlays_stale = true;
+            self.retarget();
+        }
         if self.view_stale {
             let lapped = self.lap_start();
             self.stats.views_run += 1;
-            let scrolls = self.scroll_snapshot();
-            let selections = self.selection_snapshot();
-            let pictures = self.picture_snapshot();
-            let media = self.media_snapshot();
-            let drag = self.drag_view();
-            let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced)
-                .with_focus(self.focus_path())
-                .with_scrolls(&scrolls)
-                .with_selections(&selections)
-                .with_pictures(&pictures)
-                .with_media(&media)
-                .with_drag(drag.clone())
-                .with_clock(self.clock)
-                .with_locale(&self.strings, &self.formats, self.direction)
-                .with_window(self.window_info(), self.titlebar_inset())
-                .with_system(self.sys.settings)
-                .with_tuning(self.sys.file.as_ref().map(|f| &f.tune))
-                .with_shortcuts(&self.shortcut_labels);
+            view_cx!(self, cx, drag);
             let mut root = (self.view)(&*self.state, &cx);
             self.view_reads = cx.reads();
             self.focus_asks = cx.take_asked();
             self.scroll_asks = cx.take_scroll_asked();
             self.phase_asks = cx.take_phased();
+            self.next_ask += self.phase_asks.len() as u64;
             self.selection_asks = cx.take_selection_asked();
+            self.composition_asks = cx.take_composition_asked();
             self.picture_asks = cx.take_picture_asked();
+            // A picture asked about that the cache does not hold yet is sent to be decoded.
+            self.layout_stale |= self
+                .picture_asks
+                .iter()
+                .any(|a| !self.pictures.holds(a.picture.key()));
             self.media.asks = cx.take_media_asked();
             self.drag_seen = drag;
             self.add_overlays(&mut root);
+            self.note_shared();
             let old = std::mem::take(&mut self.nodes);
             let (nodes, changed) = keep::reconcile(old, root, &mut self.next_id, &mut self.stats);
             self.nodes = nodes;
+            self.relight();
             self.view_stale = false;
+            self.eased_only = false;
             self.targets_stale = true;
             self.layout_stale |= changed;
             self.list = None;
@@ -2969,7 +3198,7 @@ impl RuntimeCore {
             translate: p.translate,
             scale: paint::scale_target(n, disabled),
             rotate: p.rotate,
-            opacity: p.opacity.clamp(0.0, 1.0) * if self.shown(i) { 1.0 } else { 0.0 },
+            opacity: p.opacity.clamp(0.0, 1.0),
             radius: p.radii,
             fill: paint::fill_target(n, disabled),
             border: paint::border_target(n, disabled),
@@ -2978,7 +3207,39 @@ impl RuntimeCore {
                 .is_some()
                 .then(|| paint::text_color(n, self.theme.scheme.is_dark())),
             trim: p.path.as_deref().map_or((0.0, 1.0), |s| s.trim),
+            path: p.path.as_deref().map(|s| (Arc::clone(&s.path), s.morph)),
         }
+    }
+
+    /// Keeps where each `shared` element is drawn, for the one that takes its place when the
+    /// view is built again.
+    fn note_shared(&mut self) {
+        self.shared_from.clear();
+        for n in &self.nodes {
+            if let Some(k) = &n.props.shared
+                && !n.leaving
+            {
+                let drawn = n.anim.as_ref().map_or(n.rect, |a| a.drawn(n.rect));
+                self.shared_from.insert(k.clone(), drawn);
+            }
+        }
+    }
+
+    /// For node `i` that has nothing moving yet and is `shared` with an element drawn before
+    /// the view was built: what it looks like there, at that one's place and size.
+    fn came_from(&self, i: usize, disabled: bool) -> Option<Targets> {
+        let n = &self.nodes[i];
+        if n.anim.is_some() {
+            return None;
+        }
+        let was = *self.shared_from.get(n.props.shared.as_ref()?)?;
+        let origin = self
+            .frame_parent(i)
+            .map_or(Point::ZERO, |pi| self.nodes[pi].rect.origin());
+        let mut t = self.targets(i, disabled);
+        t.pos = Point::new(was.x - origin.x, was.y - origin.y);
+        t.size = was.size();
+        Some(t)
     }
 
     /// Points what moves on the nodes at what the nodes now ask for. A value that differs
@@ -2991,10 +3252,12 @@ impl RuntimeCore {
                 || n.props.animate.is_some()
                 || n.props.enter.is_some()
                 || n.props.exit.is_some()
-                || n.props.reveal
+                || n.props.reveal.is_some()
         };
+        let carry = std::mem::take(&mut self.eased_only);
         if !self.nodes.iter().any(moves) {
             self.animating = false;
+            self.shared_from.clear();
             return;
         }
         let reduced = self.reduced;
@@ -3014,29 +3277,42 @@ impl RuntimeCore {
             if n.leaving {
                 let Some(exit) = n.props.exit else { continue };
                 let a = n.anim.get_or_insert_with(|| Anim::at(&t, &Away::PRESENT));
-                a.go_away(&Away::of(&exit, reduced), Some(exit.motion), reduced);
+                let away = Away::of(&exit, reduced, n.rtl);
+                a.go_away(&away, Some(exit.motion), reduced);
                 continue;
             }
-            let from = match (std::mem::take(&mut n.entering), n.props.enter) {
-                (true, Some(enter)) => Away::of(&enter, reduced),
+            let came = self.came_from(i, disabled[i]);
+            let pose = self.pose(i, reduced);
+            let n = &mut self.nodes[i];
+            let entering = std::mem::take(&mut n.entering);
+            let from = match (entering, n.props.enter, &pose) {
+                (true, Some(enter), _) => Away::of(&enter, reduced, n.rtl),
+                // A node that shows on hover starts in the look it has now.
+                (_, _, Some((look, _))) => *look,
                 _ => Away::PRESENT,
             };
-            let a = n.anim.get_or_insert_with(|| Anim::at(&t, &from));
+            let a = n
+                .anim
+                .get_or_insert_with(|| Anim::at(came.as_ref().unwrap_or(&t), &from));
+            if carry {
+                a.carry(&t);
+            }
             a.go(&t, n.props.animate, reduced);
-            let back = n.props.enter.or(n.props.exit).map(|e| e.motion);
-            a.go_away(&Away::PRESENT, back, reduced);
+            match pose {
+                Some((look, motion)) => a.go_away(&look, motion, reduced),
+                None => {
+                    let back = n.props.enter.or(n.props.exit).map(|e| e.motion);
+                    a.go_away(&Away::PRESENT, back, reduced);
+                }
+            }
         }
+        self.shared_from.clear();
         for n in &mut self.nodes {
             if !moves(n) {
                 n.anim = None;
             }
         }
-        let hidden = self.hidden;
-        self.animating = self
-            .nodes
-            .iter()
-            .filter_map(|n| n.anim.as_ref())
-            .any(|a| a.moving(hidden));
+        self.animating = self.any_moving();
         self.drop_finished();
     }
 
@@ -3111,13 +3387,17 @@ impl RuntimeCore {
         self.dnd_prune();
     }
 
-    /// Places the nodes, and again for as long as the height of an element that eases is not the
+    /// Places the nodes, and again for as long as the size of an element that eases is not the
     /// one it was laid out with (a layout that holds one back is followed by one that reads what
     /// its content asks for).
     fn layout(&mut self) {
+        if !self.eased_only || self.probe_stale {
+            self.probe_stale = false;
+            self.probe_widths();
+        }
         self.layout_once();
         for _ in 0..easing::RELAYOUTS {
-            if !self.ease_heights() {
+            if !self.ease_sizes() {
                 break;
             }
             self.layout_once();
@@ -3229,11 +3509,14 @@ fn solve(
                             }
                             let narrowest = known.width.is_none()
                                 && matches!(avail.width, AvailableSpace::MinContent);
-                            let max = known.width.or(match avail.width {
+                            // A known width is the whole box; the text wraps in what its padding
+                            // and border leave, which taffy gives as the available width. Wrapping
+                            // at the known width measures one line that paint then breaks in two.
+                            let max = match avail.width {
                                 AvailableSpace::Definite(w) => Some(w),
                                 AvailableSpace::MinContent => Some(0.0),
                                 AvailableSpace::MaxContent => None,
-                            });
+                            };
                             let l = if narrowest {
                                 let spec = spec_of(&nodes[i], mono);
                                 caches[i].narrowest(fonts, stats, &spec)
@@ -3595,8 +3878,26 @@ fn adjust_style(nodes: &[Node], i: usize, st: &mut tf::Style, limits: &[RowLimit
         st.max_size.height = tf::LengthPercentageAuto::auto();
         st.flex_shrink = 0.0;
     }
+    if n.props.ease_width.is_some() && n.parent.is_some_and(|p| nodes[p].props.dir == Dir::Row) {
+        // In a row its width is the one it asks for, never what flex gives or takes: else a
+        // width of its own under a shrink or a grow is never the one it reads back, and it
+        // eases for ever.
+        st.flex_shrink = 0.0;
+        st.flex_grow = 0.0;
+    }
+    if let Some(e) = n.ease_w.as_deref().filter(|e| e.forced) {
+        // The same along the width.
+        st.size.width = tf::Dimension::length(e.value());
+        st.min_size.width = tf::LengthPercentageAuto::auto();
+        st.max_size.width = tf::LengthPercentageAuto::auto();
+    }
     if let Some(parent) = n.parent.map(|p| &nodes[p]) {
-        if parent.props.scroll.any() || parent.props.ease_height.is_some() {
+        // What is in an eased size does not give way along it: it asks for its own.
+        let along = match parent.props.dir {
+            Dir::Row => parent.props.ease_width.is_some(),
+            Dir::Col => parent.props.ease_height.is_some(),
+        };
+        if parent.props.scroll.any() || along {
             st.flex_shrink = 0.0;
         }
         // The text of a one-line field that is set from the right in a box that is laid out
@@ -3695,23 +3996,44 @@ fn build(
     limits: &[RowLimit],
     outer_rtl: bool,
 ) -> taffy::NodeId {
+    let kids: Vec<taffy::NodeId> = if nodes[i].props.text.is_some() {
+        Vec::new()
+    } else {
+        let mut kids = Vec::with_capacity(nodes[i].children.len());
+        for &c in &nodes[i].children {
+            if !nodes[c].leaving && nodes[c].props.overlay.is_none() {
+                kids.push(build(tree, nodes, c, viewport, ids, limits, nodes[i].rtl));
+            }
+        }
+        kids
+    };
+    let id = flex_node(tree, nodes, i, viewport, limits, outer_rtl, &kids);
+    ids[i] = id;
+    id
+}
+
+/// The flex node of the node at `i`, over the flex nodes of its children, `kids`. Out of
+/// `build`, which recurses: a style is big, and a debug build keeps every copy of it in the
+/// frame.
+#[inline(never)]
+fn flex_node(
+    tree: &mut TaffyTree<usize>,
+    nodes: &[Node],
+    i: usize,
+    viewport: (f32, f32),
+    limits: &[RowLimit],
+    outer_rtl: bool,
+    kids: &[taffy::NodeId],
+) -> taffy::NodeId {
     let root = (i == 0).then_some(viewport);
     let mut style = style_of(&nodes[i].props, root, nodes[i].rtl, outer_rtl);
     adjust_style(nodes, i, &mut style, limits);
-    let id = if nodes[i].props.text.is_some() {
+    if nodes[i].props.text.is_some() {
         tree.new_leaf_with_context(style, i)
     } else {
-        let kids: Vec<taffy::NodeId> = nodes[i]
-            .children
-            .iter()
-            .filter(|&&c| !nodes[c].leaving && nodes[c].props.overlay.is_none())
-            .map(|&c| build(tree, nodes, c, viewport, ids, limits, nodes[i].rtl))
-            .collect();
-        tree.new_with_children(style, &kids)
+        tree.new_with_children(style, kids)
     }
-    .expect("taffy accepts a new node");
-    ids[i] = id;
-    id
+    .expect("taffy accepts a new node")
 }
 
 /// Copies the placed boxes into the nodes and shapes the text to its final width. `flip` is
@@ -3726,6 +4048,47 @@ fn collect(
     origin: Point,
     flip: Option<f32>,
 ) {
+    match place(ct, nodes, env, i, origin, flip) {
+        Next::Done => {}
+        Next::Trail(c, from) => {
+            let trails = ct.trails;
+            let trail_ct = CollectTree {
+                tree: &trails.tree,
+                ids: &trails.ids,
+                touched: None,
+                trails,
+            };
+            collect(&trail_ct, nodes, env, c, from, None);
+        }
+        Next::Kids(kids, origin, about) => {
+            for c in kids {
+                collect(ct, nodes, env, c, origin, about);
+            }
+        }
+    }
+}
+
+/// What `collect` goes on to after `place`: nothing, the element at the end of a text, placed
+/// at a point in the trails' own layout, or the children of a box, placed from its origin and
+/// turned about a width when it is laid out right to left.
+enum Next {
+    Done,
+    Trail(usize, Point),
+    Kids(Vec<usize>, Point, Option<f32>),
+}
+
+/// Places the node at `i` and shapes its text, and says which nodes are placed next. Out of
+/// `collect`, which recurses: a layout and the text shaped in it are big, and a debug build
+/// keeps every copy of them in the frame.
+#[inline(never)]
+fn place(
+    ct: &CollectTree<'_>,
+    nodes: &mut [Node],
+    env: &mut ShapeEnv<'_>,
+    i: usize,
+    origin: Point,
+    flip: Option<f32>,
+) -> Next {
     let CollectTree {
         tree,
         ids,
@@ -3768,7 +4131,7 @@ fn collect(
     {
         if nodes[i].rect == rect {
             // Nothing in this subtree changed and it is where it was: what it holds is as it was.
-            return;
+            return Next::Done;
         }
         if nodes[i].rect.w == rect.w && nodes[i].rect.h == rect.h {
             // Subtree is untouched and kept its exact size/padding/border; only its position
@@ -3780,7 +4143,7 @@ fn collect(
             if let Some(p) = nodes[i].parent {
                 keep::invalidate_paint(nodes, p);
             }
-            return;
+            return Next::Done;
         }
     }
     let text = nodes[i].props.text.is_some().then(|| {
@@ -3848,6 +4211,7 @@ fn collect(
             k.frags.clear();
             k.marks.clear();
         }
+        let mut trail = None;
         if let Some(c) = trailing {
             let layout = nodes[i].text.clone();
             if let (Some(layout), Some(tr)) = (layout, nodes[i].trail) {
@@ -3862,14 +4226,10 @@ fn collect(
                     .tree
                     .layout(trails.ids[c])
                     .expect("the element was placed");
-                let from = Point::new(at.x - held.location.x, at.y - held.location.y);
-                let trail_ct = CollectTree {
-                    tree: &trails.tree,
-                    ids: &trails.ids,
-                    touched: None,
-                    trails,
-                };
-                collect(&trail_ct, nodes, env, c, from, None);
+                trail = Some((
+                    c,
+                    Point::new(at.x - held.location.x, at.y - held.location.y),
+                ));
             }
         }
         for c in kids {
@@ -3889,7 +4249,10 @@ fn collect(
             k.frags = link.frags;
             k.marks = link.marks;
         }
-        return;
+        return match trail {
+            Some((c, from)) => Next::Trail(c, from),
+            None => Next::Done,
+        };
     }
     // What a box laid out right to left turns its children about: its own width, or, for a
     // view that scrolls sideways, the width of its content when that is more, so that the
@@ -3910,9 +4273,7 @@ fn collect(
             .fold(0.0, f32::max);
         l.size.width.max(reach + l.padding.right + l.border.right)
     });
-    for c in kids {
-        collect(ct, nodes, env, c, rect.origin(), about);
-    }
+    Next::Kids(kids, rect.origin(), about)
 }
 
 /// Shifts a static, untouched subtree by `(dx, dy)` in window space, keeping its shaped text,

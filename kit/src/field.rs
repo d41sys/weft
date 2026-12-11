@@ -52,27 +52,42 @@ impl<S: 'static> Field<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key = self.key.as_str().to_string();
+        let label_key = format!("{key}:label");
         let said = self.error.clone().or(self.help.clone());
         let mut control = self
             .control
             .label(self.label.clone())
+            .labelled_by(label_key.clone())
             .invalid(self.error.is_some())
             .required(self.required);
         if let Some(words) = &said {
             control = control.describe(words.clone());
         }
+        if self.error.is_some() {
+            control = control.described_by(format!("{key}:error"));
+        } else if self.help.is_some() {
+            control = control.described_by(format!("{key}:help"));
+        }
         let mut name = row().gap(t.spacing.s1).align(Align::Center).child(
-            text(self.label)
+            text(self.label.clone())
+                .key(label_key)
                 .font_size(t.text.sm.size)
                 .weight(t.text.weight.medium)
                 .color(c.text_strong),
         );
         if self.required {
-            name = name.child(weft::el().size(5.0, 5.0).radius(2.5).fill(c.danger));
+            name = name.child(
+                weft::el()
+                    .size(5.0, 5.0)
+                    .radius(t.radii.pill)
+                    .fill(c.danger)
+                    .a11y_hidden(true),
+            );
         }
         let mut out = col()
             .key(key.clone())
             .role(Role::Group)
+            .label(self.label)
             .gap(t.spacing.s1)
             .child(name)
             .child(control);

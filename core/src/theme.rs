@@ -286,7 +286,7 @@ pub struct Motion {
     pub spring_bouncy: SpringSpec,
 }
 
-/// Corner-radius preset (concentric inner/outer pairings inspired by Penta / Rune).
+/// Corner-radius preset with concentric inner/outer pairings.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CornerStyle {
     /// Crisp minimal radii (`2 / 4 / 4 px`) for dense pro workspaces.
@@ -628,7 +628,7 @@ fn shared_type() -> Type {
         lg: size(18.0, 26.0),
         xl: size(26.0, 34.0),
         menu: 13.0,
-        select: 13.0,
+        select: 12.0,
         tooltip: 13.0,
         weight: Weights {
             regular: 400,
@@ -710,7 +710,7 @@ fn on_fill(fill: Color) -> Color {
 }
 
 /// The hover colour of an accent: nudged for crisp hover feedback while preserving
-/// at least 4.5:1 text contrast (matching shadcn's `bg-primary/90` on monochrome accents).
+/// at least 4.5:1 text contrast on monochrome accents.
 fn hover_of(accent: Color, on_accent: Color) -> Color {
     let lum = accent.luminance();
     let toward = if lum < 0.03 {
@@ -756,7 +756,7 @@ fn raise(color: Color, surfaces: &[Color], floor: f32) -> Color {
 }
 
 impl Theme {
-    /// Returns the default light theme (shadcn/ui v4 Zinc/Neutral tokens).
+    /// Returns the default light theme (refined Zinc/Neutral tokens with crisp surface hierarchy).
     pub fn light() -> Theme {
         let hex = Color::hex;
         let accent = hex(0x18181B);
@@ -764,24 +764,24 @@ impl Theme {
         Theme {
             scheme: Scheme::Light,
             colors: Colors {
-                page: hex(0xFAFAFA),
+                page: hex(0xF4F4F6),
                 raised: hex(0xFFFFFF),
-                sunken: hex(0xF4F4F5),
+                sunken: hex(0xEAEAEF),
                 overlay: hex(0xFFFFFF),
                 text_strong: hex(0x09090B),
-                text_body: hex(0x3F3F46),
-                text_muted: hex(0x66666E),
-                text_faint: hex(0xA1A1AA),
+                text_body: hex(0x27272A),
+                text_muted: hex(0x52525B),
+                text_faint: hex(0x8A8A94),
                 on_accent,
-                line: hex(0xE4E4E7),
-                line_strong: hex(0xD4D4D8),
+                line: hex(0xDFDFE4),
+                line_strong: hex(0xC7C7D0),
                 accent,
                 accent_hover: hover_of(accent, on_accent),
                 danger: hex(0xDC2626),
                 warning: hex(0xD97706),
                 success: hex(0x059669),
-                focus_ring: accent.with_alpha(0.32),
-                selection: accent.with_alpha(0.08),
+                focus_ring: accent.with_alpha(0.36),
+                selection: accent.with_alpha(0.10),
                 misspelled: hex(0xDC2626),
             },
             spacing: shared_spacing(),
@@ -800,8 +800,8 @@ impl Theme {
             ),
             prose: shared_prose(),
             code: Code {
-                surface: hex(0xF4F4F5),
-                strip: hex(0xEFEFF1),
+                surface: hex(0xEFEFF3),
+                strip: hex(0xE5E5EB),
                 plain: hex(0x18181B),
                 keyword: hex(0x9333EA),
                 string: hex(0x047857),
@@ -810,13 +810,13 @@ impl Theme {
                 function: hex(0x1D4ED8),
                 ty: hex(0x0E7490),
                 punctuation: hex(0x3F3F46),
-                added: hex(0x15803D),
+                added: hex(0x127034),
                 removed: hex(0xB91C1C),
             },
         }
     }
 
-    /// Returns the default dark theme (shadcn/ui v4 Zinc/Neutral tokens).
+    /// Returns the default dark theme (Zinc/Neutral tokens).
     pub fn dark() -> Theme {
         let hex = Color::hex;
         let accent = hex(0xFAFAFA);

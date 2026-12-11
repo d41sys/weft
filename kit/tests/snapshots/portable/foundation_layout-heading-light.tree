@@ -1,0 +1,244 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,610
+   navigation #nav @21,133,230,1356 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,746
+     generic #nav:group:content:body @21,275,230,746
+      link #nav:/content/heading @21,275,230,32 lb="Heading" tab
+       text @47,283,194,16 t="Heading"
+      link #nav:/content/text @21,309,230,32 lb="Text" tab
+       text @47,317,194,16 t="Text"
+      link #nav:/content/block-quote @21,343,230,32 lb="BlockQuote" tab
+       text @47,351,194,16 t="BlockQuote"
+      link #nav:/content/inline-code @21,377,230,32 lb="InlineCode" tab
+       text @47,385,194,16 t="InlineCode"
+      link #nav:/content/kbd @21,411,230,32 lb="Kbd" tab
+       text @47,419,194,16 t="Kbd"
+      link #nav:/content/list @21,445,230,32 lb="List" tab
+       text @47,453,194,16 t="List"
+      link #nav:/content/table @21,479,230,32 lb="Table" tab
+       text @47,487,194,16 t="Table"
+      link #nav:/content/tree @21,513,230,32 lb="Tree" tab
+       text @47,521,194,16 t="Tree"
+      link #nav:/content/tree-table @21,547,230,32 lb="TreeTable" tab
+       text @47,555,194,16 t="TreeTable"
+      link #nav:/content/check-tree @21,581,230,32 lb="CheckTree" tab
+       text @47,589,194,16 t="CheckTree"
+      link #nav:/content/description-list @21,615,230,32 lb="DescriptionList" tab
+       text @47,623,194,16 t="DescriptionList"
+      link #nav:/content/timeline @21,649,230,32 lb="Timeline" tab
+       text @47,657,194,16 t="Timeline"
+      link #nav:/content/note @21,683,230,32 lb="Note" tab
+       text @47,691,194,16 t="Note"
+      link #nav:/content/media @21,717,230,32 lb="Media" tab
+       text @47,725,194,16 t="Media"
+      link #nav:/content/media-players @21,751,230,32 lb="MediaPlayers" tab
+       text @47,759,194,16 t="MediaPlayers"
+      link #nav:/content/compare-image @21,785,230,32 lb="CompareImage" tab
+       text @47,793,194,16 t="CompareImage"
+      link #nav:/content/image-zoom @21,819,230,32 lb="ImageZoom" tab
+       text @47,827,194,16 t="ImageZoom"
+      link #nav:/content/photo-viewer @21,853,230,32 lb="PhotoViewer" tab
+       text @47,861,194,16 t="PhotoViewer"
+      link #nav:/content/logo @21,887,230,32 lb="Logo" tab
+       text @47,895,194,16 t="Logo"
+      link #nav:/content/logo-cloud @21,921,230,32 lb="LogoCloud" tab
+       text @47,929,194,16 t="LogoCloud"
+      link #nav:/content/og-card @21,955,230,32 lb="OgCard" tab
+       text @47,963,194,16 t="OgCard"
+      link #nav:/content/spoiler @21,989,230,32 lb="Spoiler" tab
+       text @47,997,194,16 t="Spoiler"
+    button #nav:group:navigation @21,1023,230,32 lb="Navigation" tab
+     text @31,1031,188,16 t="Navigation"
+     image @227,1032,14,14 deco
+    generic #nav:group:navigation:wrap @21,1057,230,0
+    button #nav:group:overlays @21,1059,230,32 lb="Overlays" tab
+     text @31,1067,188,16 t="Overlays"
+     image @227,1068,14,14 deco
+    generic #nav:group:overlays:wrap @21,1093,230,0
+    button #nav:group:status @21,1095,230,32 lb="Status & feedback" tab
+     text @31,1103,188,16 t="Status & feedback"
+     image @227,1104,14,14 deco
+    generic #nav:group:status:wrap @21,1129,230,0
+    button #nav:group:identity @21,1131,230,32 lb="Identity" tab
+     text @31,1139,188,16 t="Identity"
+     image @227,1140,14,14 deco
+    generic #nav:group:identity:wrap @21,1165,230,0
+    button #nav:group:scrolling @21,1167,230,32 lb="Scrolling" tab
+     text @31,1175,188,16 t="Scrolling"
+     image @227,1176,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1201,230,0
+    button #nav:group:motion @21,1203,230,32 lb="Motion" tab
+     text @31,1211,188,16 t="Motion"
+     image @227,1212,14,14 deco
+    generic #nav:group:motion:wrap @21,1237,230,0
+    button #nav:group:theming @21,1239,230,32 lb="Theming" tab
+     text @31,1247,188,16 t="Theming"
+     image @227,1248,14,14 deco
+    generic #nav:group:theming:wrap @21,1273,230,0
+    button #nav:group:behaviour @21,1275,230,32 lb="Behaviour" tab
+     text @31,1283,188,16 t="Behaviour"
+     image @227,1284,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1309,230,0
+    button #nav:group:form-controls @21,1311,230,32 lb="Form controls" tab
+     text @31,1319,188,16 t="Form controls"
+     image @227,1320,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1345,230,0
+    button #nav:group:data @21,1347,230,32 lb="Data" tab
+     text @31,1355,188,16 t="Data"
+     image @227,1356,14,14 deco
+    generic #nav:group:data:wrap @21,1381,230,0
+    button #nav:group:effects @21,1383,230,32 lb="Effects" tab
+     text @31,1391,188,16 t="Effects"
+     image @227,1392,14,14 deco
+    generic #nav:group:effects:wrap @21,1417,230,0
+    button #nav:group:modules @21,1419,230,32 lb="Modules" tab
+     text @31,1427,188,16 t="Modules"
+     image @227,1428,14,14 deco
+    generic #nav:group:modules:wrap @21,1453,230,0
+    button #nav:group:blocks @21,1455,230,32 lb="Blocks" tab
+     text @31,1463,188,16 t="Blocks"
+     image @227,1464,14,14 deco
+    generic #nav:group:blocks:wrap @21,1489,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Content / Heading"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,482
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1310
+    generic #page-heading @280,68,800,1294
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Heading"
+      text @280,110,800,22 t="A title on the type scale."
+      generic @280,140,800,20
+       generic @280,140,59.79,20
+        text @289,143,41.79,14 t="Content"
+       text @347.79,142,90.05,16 t="weft_kit::Heading"
+     generic #heading-sizes @280,184,800,338
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Sizes"
+       text @301,229,758,18 t="Five steps of the theme's type scale; Md is the default."
+      generic @301,259,758,164
+       generic @301,259,758,164
+        generic @301,259,758,34
+         text @301,268,80,16 t="Xl"
+         heading @393,259,278.5,34 t="Ship the release notes"
+        generic @301,305,758,26
+         text @301,310,80,16 t="Lg"
+         heading @393,305,192.81,26 t="Ship the release notes"
+        generic @301,343,758,22
+         text @301,346,80,16 t="Md"
+         heading @393,343,160.67,22 t="Ship the release notes"
+        generic @301,377,758,18
+         text @301,378,80,16 t="Sm"
+         heading @393,377,139.25,18 t="Ship the release notes"
+        generic @301,407,758,16
+         text @301,407,80,16 t="Xs"
+         heading @393,407,117.83,16 t="Ship the release notes"
+      generic @301,435,758,18
+       generic @301,435,758,18
+        text @301,435,7.31,18 t="•"
+        text @316.31,435,742.69,18 t="A page has one Xl or Lg title; sections step down from there."
+      generic #heading-sizes:code @301,465,758,36
+       button #heading-sizes:code:header @301,465,758,36 lb="Code" tab
+        image #heading-sizes:code:header:chevron @313,476,14,14 deco
+        text @335,475,712,16 t="Code"
+       generic #heading-sizes:code:wrap @301,501,758,0
+     generic #heading-weights @280,546,800,284
+      generic @301,567,758,42
+       heading @301,567,758,22 t="Weights"
+       text @301,591,758,18 t="Headings are semibold unless told otherwise."
+      generic @301,621,758,140
+       generic @301,621,758,140
+        generic @301,621,758,26
+         text @301,626,80,16 t="Regular"
+         heading @393,621,140.46,26 t="Quarterly review"
+        generic @301,659,758,26
+         text @301,664,80,16 t="Medium"
+         heading @393,659,142.66,26 t="Quarterly review"
+        generic @301,697,758,26
+         text @301,702,80,16 t="Semibold"
+         heading @393,697,144.79,26 t="Quarterly review"
+        generic @301,735,758,26
+         text @301,740,80,16 t="Bold"
+         heading @393,735,146.97,26 t="Quarterly review"
+      generic #heading-weights:code @301,773,758,36
+       button #heading-weights:code:header @301,773,758,36 lb="Code" tab
+        image #heading-weights:code:header:chevron @313,784,14,14 deco
+        text @335,783,712,16 t="Code"
+       generic #heading-weights:code:wrap @301,809,758,0
+     generic #heading-color @280,854,800,508
+      generic @301,875,758,42
+       heading @301,875,758,22 t="Ink and tone"
+       text @301,899,758,18 t="An ink sets how loud a heading is; a tone says what it is about."
+      generic @301,929,758,334
+       generic @301,929,758,334
+        generic @301,929,758,140
+         generic @301,929,758,26
+          text @301,934,80,16 t="Strong"
+          heading @393,929,90.8,26 t="Inbox zero"
+         generic @301,967,758,26
+          text @301,972,80,16 t="Body"
+          heading @393,967,90.8,26 t="Inbox zero"
+         generic @301,1005,758,26
+          text @301,1010,80,16 t="Muted"
+          heading @393,1005,90.8,26 t="Inbox zero"
+         generic @301,1043,758,26
+          text @301,1048,80,16 t="Faint"
+          heading @393,1043,90.8,26 t="Inbox zero"
+        generic @301,1085,758,178
+         generic @301,1085,758,26
+          text @301,1090,80,16 t="Neutral"
+          heading @393,1085,135.66,26 t="Deploy finished"
+         generic @301,1123,758,26
+          text @301,1128,80,16 t="Accent"
+          heading @393,1123,135.66,26 t="Deploy finished"
+         generic @301,1161,758,26
+          text @301,1166,80,16 t="Success"
+          heading @393,1161,135.66,26 t="Deploy finished"
+         generic @301,1199,758,26
+          text @301,1204,80,16 t="Warning"
+          heading @393,1199,135.66,26 t="Deploy finished"
+         generic @301,1237,758,26
+          text @301,1242,80,16 t="Danger"
+          heading @393,1237,135.66,26 t="Deploy finished"
+      generic @301,1275,758,18
+       generic @301,1275,758,18
+        text @301,1275,7.31,18 t="•"
+        text @316.31,1275,742.69,18 t="A tone wins over an ink when both are set."
+      generic #heading-color:code @301,1305,758,36
+       button #heading-color:code:header @301,1305,758,36 lb="Code" tab
+        image #heading-color:code:header:chevron @313,1316,14,14 deco
+        text @335,1315,712,16 t="Code"
+       generic #heading-color:code:wrap @301,1341,758,0

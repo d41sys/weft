@@ -4,11 +4,14 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Family, Key, KeyEvent, Role, col, el, icon, row, text,
-    text_field,
+    Act, Align, Builtin, Color, Cx, El, Family, Key, KeyEvent, Role, col, row, text, text_field,
 };
 
-use crate::look::{Action, held, hover, pressable, quick, reveal_slip, selected_fill, slip_spring};
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::card::{CardStyle, card_frame};
+use crate::choice::Tone;
+use crate::input_shell::{InputShell, InputSize};
+use crate::look::{Action, disclosure_body};
 
 /// State for an editor [`FindBar`] stored in application state `S`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -97,7 +100,7 @@ fn is_boundary(s: &str, idx: usize) -> bool {
 
 type FindBarGetter<S> = fn(&mut S) -> &mut FindBarModel;
 
-/// A floating or inline Find & Replace bar (matching desktop editors and Rune's `FindBar`).
+/// A floating or inline Find & Replace bar for desktop editors.
 pub struct FindBar<S> {
     key: Key,
     model: FindBarModel,
@@ -164,32 +167,22 @@ impl<S: 'static> FindBar<S> {
         };
         let get = self.get;
 
-        // Rotating chevron to reveal Replace row
-        let mut toggle_rep = el()
-            .key(format!("{}:toggle-rep", self.key))
-            .role(Role::Button)
-            .label("Toggle replace")
-            .expanded(self.model.show_replace)
-            .size(24.0, 28.0)
-            .shrink(0.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(Color::TRANSPARENT)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
-            .animate(quick(t))
-            .child(
-                icon(Builtin::ChevronRight)
-                    .size(13.0)
-                    .color(c.text_muted)
-                    .el()
-                    .rotate(if self.model.show_replace { 90.0 } else { 0.0 })
-                    .animate(slip_spring()),
-            );
+        // The rotating chevron that shows the Replace row.
+        let shown = self.model.show_replace;
+        let mut toggle_rep = IconButton::new(
+            format!("{}:toggle-rep", self.key),
+            "Toggle replace",
+            Builtin::ChevronRight,
+        )
+        .size(ButtonSize::Compact)
+        .tone(Tone::Neutral)
+        .selected(shown)
+        .expanded(shown)
+        .turn(if shown { 90.0 } else { 0.0 });
         if let Some(get) = get {
-            toggle_rep = toggle_rep.on_press_with(move |s, _| get(s).toggle_replace());
+            toggle_rep = toggle_rep.on_press(move |s, _| get(s).toggle_replace());
         }
-        let toggle_rep = pressable(t, toggle_rep, false).focus_ring(Color::TRANSPARENT);
+        let toggle_rep = toggle_rep.build(cx);
 
         let find_key = format!("{}:find", self.key);
         let find_focused = cx.is_focused(&find_key);
@@ -198,9 +191,9 @@ impl<S: 'static> FindBar<S> {
             .value(&self.model.query)
             .placeholder("Find…")
             .grow(1.0)
-            .h(28.0)
+            .h_full()
             .align(Align::Center)
-            .font_size(t.text.sm.size)
+            .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .focus_ring(Color::TRANSPARENT);
         if let Some(get) = get {
@@ -217,7 +210,7 @@ impl<S: 'static> FindBar<S> {
                         true
                     }
                     "Escape" => {
-                        if let Some(ref f) = on_close {
+                        if let Some(f) = &on_close {
                             f(s, a);
                             true
                         } else {
@@ -229,33 +222,13 @@ impl<S: 'static> FindBar<S> {
         }
 
         let flag_btn = |suffix: &str, label: &str, glyph: &str, active: bool, kind: u8| {
-            let mut b = row()
-                .key(format!("{}:{suffix}", self.key))
-                .role(Role::Button)
-                .label(label)
-                .checked(active)
-                .h(22.0)
-                .pad_xy(5.0, 0.0)
-                .shrink(0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(if active {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if active { selected_fill(t) } else { hover(t) })
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .child(
-                    text(glyph)
-                        .font_size(11.0)
-                        .family(Family::Mono)
-                        .weight(t.text.weight.medium)
-                        .color(if active { c.text_strong } else { c.text_muted }),
-                );
+            let mut b = Button::new(format!("{}:{suffix}", self.key), glyph)
+                .variant(ButtonVariant::Ghost)
+                .size(ButtonSize::XSmall)
+                .tone(Tone::Neutral)
+                .selected(active);
             if let Some(get) = get {
-                b = b.on_press_with(move |s, _| {
+                b = b.on_press(move |s, _| {
                     let m = get(s);
                     match kind {
                         0 => m.case_sensitive = !m.case_sensitive,
@@ -265,35 +238,31 @@ impl<S: 'static> FindBar<S> {
                     m.current = 0;
                 });
             }
-            pressable(t, b, false).focus_ring(Color::TRANSPARENT)
+            b.build(cx).label(label)
         };
 
-        let find_box = row()
-            .grow(1.0)
-            .h(30.0)
-            .align(Align::Center)
-            .gap(4.0)
-            .pad_xy(8.0, 0.0)
-            .fill(c.sunken)
-            .border(1.0, if find_focused { c.accent } else { c.line })
-            .radius(t.radii.small)
-            .animate(quick(t))
+        let find_box = InputShell::new()
+            .size(InputSize::Small)
+            .focused(find_focused)
+            .gap(t.spacing.s1)
             .child(find_input)
-            .child(flag_btn(
+            .trailing(flag_btn(
                 "case",
                 "Match case",
                 "Aa",
                 self.model.case_sensitive,
                 0,
             ))
-            .child(flag_btn(
+            .trailing(flag_btn(
                 "word",
                 "Whole word",
                 "ab",
                 self.model.whole_word,
                 1,
             ))
-            .child(flag_btn("regex", "Use regex", ".*", self.model.regex, 2));
+            .trailing(flag_btn("regex", "Use regex", ".*", self.model.regex, 2))
+            .build(cx)
+            .grow(1.0);
 
         let match_text = if self.model.query.is_empty() {
             "No search".to_string()
@@ -304,24 +273,14 @@ impl<S: 'static> FindBar<S> {
         };
 
         let step_btn = |suffix: &str, label: &str, glyph: Builtin, delta: isize| {
-            let mut b = el()
-                .key(format!("{}:{suffix}", self.key))
-                .role(Role::Button)
-                .label(label)
-                .size(26.0, 26.0)
-                .shrink(0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(Color::TRANSPARENT)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
-                .pressed_scale(0.92)
-                .animate(quick(t))
-                .child(icon(glyph).size(13.0).color(c.text_muted).el());
+            let mut b = IconButton::new(format!("{}:{suffix}", self.key), label, glyph)
+                .size(ButtonSize::Compact)
+                .tone(Tone::Neutral)
+                .disabled(total == 0);
             if let Some(get) = get {
-                b = b.on_press_with(move |s, _| get(s).step(delta, total));
+                b = b.on_press(move |s, _| get(s).step(delta, total));
             }
-            pressable(t, b, total == 0).focus_ring(Color::TRANSPARENT)
+            b.build(cx)
         };
 
         let mut find_row = row()
@@ -346,31 +305,19 @@ impl<S: 'static> FindBar<S> {
 
         if let Some(on_close) = self.on_close {
             find_row = find_row.child(
-                pressable(
-                    t,
-                    el().key(format!("{}:close", self.key))
-                        .role(Role::Button)
-                        .label("Close find bar")
-                        .size(26.0, 26.0)
-                        .shrink(0.0)
-                        .center()
-                        .radius(t.radii.small)
-                        .fill(Color::TRANSPARENT)
-                        .hover_fill(hover(t))
-                        .pressed_fill(held(t))
-                        .pressed_scale(0.92)
-                        .animate(quick(t))
-                        .child(icon(Builtin::Close).size(13.0).color(c.text_muted).el())
-                        .on_press_with(move |s, a| on_close(s, a)),
-                    false,
+                IconButton::new(
+                    format!("{}:close", self.key),
+                    "Close find bar",
+                    Builtin::Close,
                 )
-                .focus_ring(Color::TRANSPARENT),
+                .size(ButtonSize::Compact)
+                .tone(Tone::Neutral)
+                .on_press(move |s, a| on_close(s, a))
+                .build(cx),
             );
         }
 
-        let mut rows = col().grow(1.0).gap(6.0).child(find_row);
-
-        if self.model.show_replace {
+        let rep_body = self.model.show_replace.then(|| {
             let rep_key = format!("{}:replace", self.key);
             let rep_focused = cx.is_focused(&rep_key);
             let mut rep_input = text_field(rep_key)
@@ -378,78 +325,67 @@ impl<S: 'static> FindBar<S> {
                 .value(&self.model.replacement)
                 .placeholder("Replace…")
                 .grow(1.0)
-                .h(28.0)
+                .h_full()
                 .align(Align::Center)
-                .font_size(t.text.sm.size)
+                .font_size(crate::look::input_font_size(t))
                 .color(c.text_strong)
                 .focus_ring(Color::TRANSPARENT);
             if let Some(get) = get {
                 rep_input = rep_input.on_change(move |s, _, v| get(s).replacement = v.to_string());
             }
 
-            let rep_box = row()
-                .grow(1.0)
-                .h(30.0)
-                .align(Align::Center)
-                .pad_xy(8.0, 0.0)
-                .fill(c.sunken)
-                .border(1.0, if rep_focused { c.accent } else { c.line })
-                .radius(t.radii.small)
-                .animate(quick(t))
-                .child(rep_input);
+            let rep_box = InputShell::new()
+                .size(InputSize::Small)
+                .focused(rep_focused)
+                .child(rep_input)
+                .build(cx)
+                .grow(1.0);
 
             let action_btn = |suffix: &str, label: &str, cb: Option<Action<S>>| {
                 let disabled = total == 0 || cb.is_none();
-                let mut b = row()
-                    .key(format!("{}:{suffix}", self.key))
-                    .role(Role::Button)
-                    .label(label)
-                    .h(28.0)
-                    .pad_xy(9.0, 0.0)
-                    .shrink(0.0)
-                    .center()
-                    .radius(t.radii.small)
-                    .fill(c.sunken)
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
-                    .border(1.0, c.line)
-                    .animate(quick(t))
-                    .child(
-                        text(label)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_strong),
-                    );
+                let mut b = Button::new(format!("{}:{suffix}", self.key), label)
+                    .variant(ButtonVariant::Secondary)
+                    .size(ButtonSize::Compact)
+                    .disabled(disabled);
                 if let Some(f) = cb {
-                    b = b.on_press_with(move |s, a| f(s, a));
+                    b = b.on_press(move |s, a| f(s, a));
                 }
-                pressable(t, b, disabled).focus_ring(Color::TRANSPARENT)
+                b.build(cx)
             };
 
-            rows = rows.child(
-                row()
-                    .key(format!("{}:rep-row", self.key))
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(6.0)
-                    .enter(reveal_slip(-4.0))
-                    .child(rep_box)
-                    .child(action_btn("rep-one", "Replace", self.on_replace))
-                    .child(action_btn("rep-all", "All", self.on_replace_all)),
-            );
-        }
+            row()
+                .w_full()
+                .align(Align::Center)
+                .gap(6.0)
+                .pad_edges(weft::Edges {
+                    top: 6.0,
+                    right: 0.0,
+                    bottom: 0.0,
+                    left: 0.0,
+                })
+                .child(rep_box)
+                .child(action_btn("rep-one", "Replace", self.on_replace))
+                .child(action_btn("rep-all", "All", self.on_replace_all))
+        });
 
-        row()
+        let rows = col()
+            .grow(1.0)
+            .gap(0.0)
+            .child(find_row)
+            .child(disclosure_body(
+                format!("{}:rep-row", self.key),
+                t,
+                rep_body,
+            ));
+
+        card_frame(t, CardStyle::Panel, row())
             .key(self.key)
             .role(Role::Search)
             .label("Find and replace")
             .w_full()
             .align(Align::Start)
             .gap(6.0)
-            .pad(8.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
+            .pad(t.spacing.s2)
             .child(toggle_rep)
             .child(rows)
     }

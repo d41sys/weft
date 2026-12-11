@@ -1,16 +1,20 @@
 //! Controls for a video: play and pause, a scrubber, the time, the volume and the full-window
-//! button, and a meter for the level of the microphone.
+//! button; [`MediaPlayer`], the video with its controls; and a meter for the level of the
+//! microphone.
 
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cx, El, Key, KeyEvent, Role, Video, VideoPhase, VideoState, col, el,
-    format_time, icon, row, text,
+    Act, Align, Builtin, Color, Cx, El, ImageFit, Key, KeyEvent, Picture, Placement, Role, Video,
+    VideoPhase, VideoState, col, el, format_time, icon, overlay, row, text, video,
 };
 
-use crate::look::{held, hover, pressable, quick};
+use crate::button::{ButtonSize, IconButton};
+use crate::look::quick;
+use crate::meter::LinearGauge;
+use crate::progress::Spinner;
 use crate::slider::{Slider, SliderEvent, SliderModel};
-use crate::{Tone, look};
+use crate::typography::{Text, TextInk, TypeSize};
 
 /// How far an arrow key moves a video, in seconds, and how much one moves the volume.
 const SEEK_KEY: f64 = 5.0;
@@ -395,9 +399,10 @@ impl<S: 'static> MediaControls<S> {
         row()
             .key(format!("{key}:bar"))
             .role(Role::Toolbar)
+            .label("Playback controls")
             .gap(t.spacing.s2)
             .align(Align::Center)
-            .pad_xy(t.spacing.s3, t.spacing.s1)
+            .pad(6.0)
             .fill(c.raised)
             .radius(t.radii.medium)
             .child(play_button)
@@ -414,6 +419,180 @@ impl<S: 'static> MediaControls<S> {
             .child(full_button)
             .animate(quick(t))
             .color(ink)
+    }
+}
+
+/// The width over the height of a player's stage: the video's own once its frame size is known,
+/// else `fallback`.
+pub fn stage_aspect(state: &VideoState, fallback: f32) -> f32 {
+    match state.size {
+        Some((w, h)) if w > 0 && h > 0 => w as f32 / h as f32,
+        _ => fallback,
+    }
+}
+
+/// A video player: the video on a black stage at its own
+/// proportions, its poster until the first frame arrives, the chosen captions, a spinner while
+/// it opens and the reason when it cannot play, and [`MediaControls`] under it with all their
+/// keys. While the model says so ([`MediaModel::is_full_window`], the `F` key or the button) it
+/// fills the window over everything else, and Escape brings it back.
+pub struct MediaPlayer<S> {
+    key: Key,
+    video: Video,
+    labels: MediaLabels,
+    model: MediaModel,
+    get: Model<S>,
+    poster: Option<Picture>,
+    aspect: f32,
+    loading_label: Option<String>,
+    on_event: Option<crate::look::Handler<S, MediaEvent>>,
+}
+
+impl<S: 'static> MediaPlayer<S> {
+    /// A player for `video`, its controls named by `labels`, its scrubbing and full window kept
+    /// in `model`.
+    pub fn new(
+        key: impl Into<Key>,
+        video: &Video,
+        labels: MediaLabels,
+        model: &MediaModel,
+        get: fn(&mut S) -> &mut MediaModel,
+    ) -> MediaPlayer<S> {
+        MediaPlayer {
+            key: key.into(),
+            video: video.clone(),
+            labels,
+            model: model.clone(),
+            get,
+            poster: None,
+            aspect: 16.0 / 9.0,
+            loading_label: None,
+            on_event: None,
+        }
+    }
+
+    /// The picture shown until the first frame arrives, and after the video fails.
+    pub fn poster(mut self, picture: &Picture) -> Self {
+        self.poster = Some(picture.clone());
+        self
+    }
+
+    /// The stage's width over its height until the video's own is known (16 / 9 by default).
+    pub fn aspect(mut self, ratio: f32) -> Self {
+        if ratio.is_finite() && ratio > 0.0 {
+            self.aspect = ratio;
+        }
+        self
+    }
+
+    /// The name of the spinner shown while the video opens ("Loading video"); without it the
+    /// spinner is not shown.
+    pub fn loading_label(mut self, words: impl Into<String>) -> Self {
+        self.loading_label = Some(words.into());
+        self
+    }
+
+    /// Tells the app what the controls did to the model, as [`MediaControls::on_event`].
+    pub fn on_event(mut self, f: impl Fn(&mut S, &mut Act, MediaEvent) + 'static) -> Self {
+        self.on_event = Some(Rc::new(f));
+        self
+    }
+
+    /// Builds the player.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let k = self.key.as_str().to_owned();
+        let state = cx.video(&self.video);
+        let full = self.model.is_full_window();
+
+        let mut stage = video(&self.video).fit(ImageFit::Contain).w_full();
+        if let Some(p) = &self.poster {
+            stage = stage.poster(p);
+        }
+        stage = stage.captions(cx);
+        stage = if full {
+            stage.grow(1.0).h(0.0)
+        } else {
+            stage.aspect(stage_aspect(&state, self.aspect))
+        };
+        match state.phase {
+            VideoPhase::Loading => {
+                if let Some(words) = self.loading_label.clone() {
+                    stage = stage.child(
+                        el().key(format!("{k}:loading"))
+                            .absolute()
+                            .left(0.0)
+                            .top(0.0)
+                            .w_full()
+                            .h_full()
+                            .center()
+                            .child(
+                                Spinner::new(format!("{k}:spinner"), words)
+                                    .ink(Color::WHITE)
+                                    .build(cx),
+                            ),
+                    );
+                }
+            }
+            VideoPhase::Failed => {
+                let mut why = col()
+                    .key(format!("{k}:failed"))
+                    .role(Role::Alert)
+                    .absolute()
+                    .left(0.0)
+                    .top(0.0)
+                    .w_full()
+                    .h_full()
+                    .center()
+                    .gap(t.spacing.s2)
+                    .pad(t.spacing.s4)
+                    .fill(Color::BLACK.with_alpha(0.6))
+                    .child(
+                        icon(Builtin::CircleAlert)
+                            .size(24.0)
+                            .color(Color::WHITE)
+                            .el(),
+                    );
+                if let Some(err) = state.error.clone() {
+                    why = why.label(err.clone()).child(
+                        Text::new(err)
+                            .size(TypeSize::Sm)
+                            .ink(TextInk::Strong)
+                            .build(cx)
+                            .color(Color::WHITE),
+                    );
+                }
+                stage = stage.child(why);
+            }
+            _ => {}
+        }
+
+        let mut controls = MediaControls::new(
+            k.clone(),
+            &self.video,
+            &state,
+            self.labels,
+            &self.model,
+            self.get,
+        );
+        if let Some(f) = self.on_event {
+            controls = controls.on_event(move |s, a, ev| f(s, a, ev));
+        }
+        let player = controls.player(stage, cx);
+        if !full {
+            return player
+                .w_full()
+                .radius(t.radii.medium)
+                .clip()
+                .fill(t.colors.raised);
+        }
+        let (w, h) = cx.size();
+        overlay()
+            .key(format!("{k}:full"))
+            .placement(Placement::default().margin(0.0))
+            .size(w, h)
+            .fill(Color::BLACK)
+            .child(player.w_full().h_full().fill(t.colors.raised))
     }
 }
 
@@ -449,21 +628,11 @@ fn button<S: 'static>(
     disabled: bool,
     action: impl Fn(&mut S, &mut Act) + 'static,
 ) -> El<S> {
-    let t = cx.theme();
-    let b = row()
-        .key(key)
-        .role(Role::Button)
-        .label(label.to_string())
-        .size(28.0, 28.0)
-        .shrink(0.0)
-        .radius(t.radii.small)
-        .hover_fill(hover(t))
-        .pressed_fill(held(t))
-        .animate(quick(t))
-        .center()
-        .child(icon(glyph).size(16.0).color(t.colors.text_strong).el())
-        .on_press_with(move |s, a| action(s, a));
-    pressable(t, b, disabled)
+    IconButton::new(key, label, glyph)
+        .size(ButtonSize::Compact)
+        .disabled(disabled)
+        .on_press(action)
+        .build(cx)
 }
 
 /// A bar for how loud the microphone hears, 0 to 1, as a recording runs. It is a progress bar for
@@ -497,31 +666,14 @@ impl LevelMeter {
 
     /// Builds the level meter element.
     pub fn build<S>(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let tone = if self.level >= 0.9 {
-            Tone::Warning
-        } else {
-            Tone::Success
-        };
-        let color = look::tone_color(t, tone);
-        let level = self.level;
-        row()
-            .key(self.key.clone())
-            .role(Role::ProgressBar)
-            .label(self.label)
-            .range(f64::from(level) * 100.0, 0.0, 100.0, 1.0)
-            .h(8.0)
+        LinearGauge::new(self.label, self.level)
+            .key(self.key)
+            .thresholds(0.9, 1.01)
+            .readout(format!("{:.0}%", self.level * 100.0))
+            .height(8.0)
+            .bar_only(true)
+            .animated(false)
+            .build(cx)
             .min_w(48.0)
-            .radius(t.radii.pill)
-            .fill(t.colors.line)
-            .clip()
-            // No `animate`: the bar is where the level is, at each frame.
-            .child(
-                el().key(format!("{}:fill", self.key))
-                    .grow(level)
-                    .radius(t.radii.pill)
-                    .fill(color),
-            )
-            .child(el().grow(1.0 - level))
     }
 }

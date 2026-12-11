@@ -1,0 +1,295 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,610
+   navigation #nav @21,133,230,1356 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,746
+     generic #nav:group:content:body @21,275,230,746
+      link #nav:/content/heading @21,275,230,32 lb="Heading" tab
+       text @47,283,194,16 t="Heading"
+      link #nav:/content/text @21,309,230,32 lb="Text" tab
+       text @47,317,194,16 t="Text"
+      link #nav:/content/block-quote @21,343,230,32 lb="BlockQuote" tab
+       text @47,351,194,16 t="BlockQuote"
+      link #nav:/content/inline-code @21,377,230,32 lb="InlineCode" tab
+       text @47,385,194,16 t="InlineCode"
+      link #nav:/content/kbd @21,411,230,32 lb="Kbd" tab
+       text @47,419,194,16 t="Kbd"
+      link #nav:/content/list @21,445,230,32 lb="List" tab
+       text @47,453,194,16 t="List"
+      link #nav:/content/table @21,479,230,32 lb="Table" tab
+       text @47,487,194,16 t="Table"
+      link #nav:/content/tree @21,513,230,32 lb="Tree" tab
+       text @47,521,194,16 t="Tree"
+      link #nav:/content/tree-table @21,547,230,32 lb="TreeTable" tab
+       text @47,555,194,16 t="TreeTable"
+      link #nav:/content/check-tree @21,581,230,32 lb="CheckTree" tab
+       text @47,589,194,16 t="CheckTree"
+      link #nav:/content/description-list @21,615,230,32 lb="DescriptionList" tab
+       text @47,623,194,16 t="DescriptionList"
+      link #nav:/content/timeline @21,649,230,32 lb="Timeline" tab
+       text @47,657,194,16 t="Timeline"
+      link #nav:/content/note @21,683,230,32 lb="Note" tab
+       text @47,691,194,16 t="Note"
+      link #nav:/content/media @21,717,230,32 lb="Media" tab
+       text @47,725,194,16 t="Media"
+      link #nav:/content/media-players @21,751,230,32 lb="MediaPlayers" tab
+       text @47,759,194,16 t="MediaPlayers"
+      link #nav:/content/compare-image @21,785,230,32 lb="CompareImage" tab
+       text @47,793,194,16 t="CompareImage"
+      link #nav:/content/image-zoom @21,819,230,32 lb="ImageZoom" tab
+       text @47,827,194,16 t="ImageZoom"
+      link #nav:/content/photo-viewer @21,853,230,32 lb="PhotoViewer" tab
+       text @47,861,194,16 t="PhotoViewer"
+      link #nav:/content/logo @21,887,230,32 lb="Logo" tab
+       text @47,895,194,16 t="Logo"
+      link #nav:/content/logo-cloud @21,921,230,32 lb="LogoCloud" tab
+       text @47,929,194,16 t="LogoCloud"
+      link #nav:/content/og-card @21,955,230,32 lb="OgCard" tab
+       text @47,963,194,16 t="OgCard"
+      link #nav:/content/spoiler @21,989,230,32 lb="Spoiler" tab
+       text @47,997,194,16 t="Spoiler"
+    button #nav:group:navigation @21,1023,230,32 lb="Navigation" tab
+     text @31,1031,188,16 t="Navigation"
+     image @227,1032,14,14 deco
+    generic #nav:group:navigation:wrap @21,1057,230,0
+    button #nav:group:overlays @21,1059,230,32 lb="Overlays" tab
+     text @31,1067,188,16 t="Overlays"
+     image @227,1068,14,14 deco
+    generic #nav:group:overlays:wrap @21,1093,230,0
+    button #nav:group:status @21,1095,230,32 lb="Status & feedback" tab
+     text @31,1103,188,16 t="Status & feedback"
+     image @227,1104,14,14 deco
+    generic #nav:group:status:wrap @21,1129,230,0
+    button #nav:group:identity @21,1131,230,32 lb="Identity" tab
+     text @31,1139,188,16 t="Identity"
+     image @227,1140,14,14 deco
+    generic #nav:group:identity:wrap @21,1165,230,0
+    button #nav:group:scrolling @21,1167,230,32 lb="Scrolling" tab
+     text @31,1175,188,16 t="Scrolling"
+     image @227,1176,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1201,230,0
+    button #nav:group:motion @21,1203,230,32 lb="Motion" tab
+     text @31,1211,188,16 t="Motion"
+     image @227,1212,14,14 deco
+    generic #nav:group:motion:wrap @21,1237,230,0
+    button #nav:group:theming @21,1239,230,32 lb="Theming" tab
+     text @31,1247,188,16 t="Theming"
+     image @227,1248,14,14 deco
+    generic #nav:group:theming:wrap @21,1273,230,0
+    button #nav:group:behaviour @21,1275,230,32 lb="Behaviour" tab
+     text @31,1283,188,16 t="Behaviour"
+     image @227,1284,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1309,230,0
+    button #nav:group:form-controls @21,1311,230,32 lb="Form controls" tab
+     text @31,1319,188,16 t="Form controls"
+     image @227,1320,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1345,230,0
+    button #nav:group:data @21,1347,230,32 lb="Data" tab
+     text @31,1355,188,16 t="Data"
+     image @227,1356,14,14 deco
+    generic #nav:group:data:wrap @21,1381,230,0
+    button #nav:group:effects @21,1383,230,32 lb="Effects" tab
+     text @31,1391,188,16 t="Effects"
+     image @227,1392,14,14 deco
+    generic #nav:group:effects:wrap @21,1417,230,0
+    button #nav:group:modules @21,1419,230,32 lb="Modules" tab
+     text @31,1427,188,16 t="Modules"
+     image @227,1428,14,14 deco
+    generic #nav:group:modules:wrap @21,1453,230,0
+    button #nav:group:blocks @21,1455,230,32 lb="Blocks" tab
+     text @31,1463,188,16 t="Blocks"
+     image @227,1464,14,14 deco
+    generic #nav:group:blocks:wrap @21,1489,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Content / PhotoViewer"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,603
+    generic #page-photo-viewer @280,68,800,587
+     generic @280,68,800,92
+      heading @280,68,800,34 t="PhotoViewer"
+      text @280,110,800,22 t="A strip of photos that opens into a lightbox."
+      generic @280,140,800,20
+       generic @280,140,59.79,20
+        text @289,143,41.79,14 t="Content"
+       text @347.79,142,112.01,16 t="weft_kit::PhotoViewer"
+     generic #photo-viewer-basic @280,184,800,471
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Strip and lightbox"
+       text @301,229,758,18 t="Pick a photo in the strip, then open it: the lightbox steps with the arrows and zooms."
+      generic @301,259,758,297
+       generic @301,259,758,297
+        generic #photo-viewer-gallery @301,259,758,267
+         generic @314,272,732,32
+          generic @314,272,604.17,32
+           text @314,272,604.17,16 t="Glasshouse"
+           text @314,290,604.17,14 t="5472 × 3648 · RAW"
+          generic @926.17,278,42.37,20
+           text @935.17,281,24.37,14 t="4 / 4"
+          button #photo-viewer-gallery:open @976.54,274,69.46,28 lb="Open" tab
+           image @984.54,281,14,14 deco
+           text @1004.54,280,33.46,16 t="Open"
+         generic @314,314,732,108
+          generic @315,315,730,106
+           image @315,315,730,106 deco trim_end=1 trim_start=0
+           image @315,315,730,106 deco trim_end=1 trim_start=0
+           generic @315,420,730,1
+           generic @315,315,730,106
+            generic @663,351,34,34
+             image @672,360,16,16 deco
+         generic @314,432,732,81
+          button #photo-viewer-gallery:strip-0 @314,432,176.75,81 lb="Harbour at dawn" tab
+           generic @319,437,166.75,52
+            generic @319,437,166.75,52
+             image @319,437,166.75,52 deco trim_end=1 trim_start=0
+             image @319,437,166.75,52 deco trim_end=1 trim_start=0
+             generic @319,488,166.75,1
+             generic @319,437,166.75,52
+              generic @385.38,446,34,34
+               image @394.38,455,16,16 deco
+           text @319,493,166.75,14 t="Harbour at dawn"
+          button #photo-viewer-gallery:strip-1 @498.75,432,176.75,81 lb="Ridge line" tab
+           generic @503.75,437,166.75,52
+            generic @503.75,437,166.75,52
+             image @503.75,437,166.75,52 deco trim_end=1 trim_start=0
+             image @503.75,437,166.75,52 deco trim_end=1 trim_start=0
+             generic @503.75,488,166.75,1
+             generic @503.75,437,166.75,52
+              generic @570.13,446,34,34
+               image @579.13,455,16,16 deco
+           text @503.75,493,166.75,14 t="Ridge line"
+          button #photo-viewer-gallery:strip-2 @683.5,432,176.75,81 lb="Night market" tab
+           generic @688.5,437,166.75,52
+            generic @688.5,437,166.75,52
+             image @688.5,437,166.75,52 deco trim_end=1 trim_start=0
+             image @688.5,437,166.75,52 deco trim_end=1 trim_start=0
+             generic @688.5,488,166.75,1
+             generic @688.5,437,166.75,52
+              generic @754.88,446,34,34
+               image @763.88,455,16,16 deco
+           text @688.5,493,166.75,14 t="Night market"
+          button #photo-viewer-gallery:strip-3 @868.25,432,177.75,81 lb="Glasshouse" tab
+           generic @873.75,437.5,166.75,52
+            generic @873.75,437.5,166.75,52
+             image @873.75,437.5,166.75,52 deco trim_end=1 trim_start=0
+             image @873.75,437.5,166.75,52 deco trim_end=1 trim_start=0
+             generic @873.75,488.5,166.75,1
+             generic @873.75,437.5,166.75,52
+              generic @940.13,446.5,34,34
+               image @949.13,455.5,16,16 deco
+           text @873.75,493.5,166.75,14 t="Glasshouse"
+        text #photo-viewer-note @301,538,758,18 t="Photo 4 of 4, in the lightbox"
+      generic @301,568,758,18
+       generic @301,568,758,18
+        text @301,568,7.31,18 t="•"
+        text @316.31,568,742.69,18 t="The lightbox is an overlay: the app lays it over the window while it is open."
+      generic #photo-viewer-basic:code @301,598,758,36
+       button #photo-viewer-basic:code:header @301,598,758,36 lb="Code" tab
+        image #photo-viewer-basic:code:header:chevron @313,609,14,14 deco
+        text @335,608,712,16 t="Code"
+       generic #photo-viewer-basic:code:wrap @301,634,758,0
+ generic #photo-viewer-gallery:scrim @0,0,1100,900 ovl
+ dialog #photo-viewer-gallery:lightbox @160,206,780,488 lb="Glasshouse (4 / 4)" ovl
+  generic @177,223,746,454
+   generic @177,223,746,24
+    generic @177,225,42.37,20
+     text @186,228,24.37,14 t="4 / 4"
+    text @227.37,225.5,541.26,19 t="Glasshouse"
+    button #photo-viewer-gallery:zoom-out @776.62,223,25.34,24 lb="Zoom out" tab
+     text @785.62,228,7.34,14 t="−"
+    button #photo-viewer-gallery:zoom-reset @809.97,223,47.69,24 lb="Reset zoom" tab
+     text @818.97,228,29.69,14 t="100%"
+    button #photo-viewer-gallery:zoom-in @865.66,223,25.34,24 lb="Zoom in" tab
+     text @874.66,228,7.34,14 t="+"
+    button #photo-viewer-gallery:close @899,223,24,24 lb="Close" foc tab
+     image @904,228,14,14 deco
+   generic @177,259,746,310
+    button #photo-viewer-gallery:prev @177,396,36,36 lb="Previous photo" tab
+     image @187,406,16,16 deco
+    generic @223,259,654,310
+     generic @280,289,540,250
+      generic @281,290,538,248
+       image @281,290,538,248 deco trim_end=1 trim_start=0
+       image @281,290,538,248 deco trim_end=1 trim_start=0
+       generic @281,537,538,1
+       generic @281,290,538,248
+        generic @533,397,34,34
+         image @542,406,16,16 deco
+    button #photo-viewer-gallery:next @887,396,36,36 lb="Next photo" tab
+     image @897,406,16,16 deco
+   generic @177,581,746,16
+    text @177,581,634.2,16 t="← → to browse, Esc to close"
+    text @821.2,582,101.8,14 t="5472 × 3648 · RAW"
+   generic @177,609,746,68
+    button #photo-viewer-gallery:thumb-0 @177,609,180.25,68 lb="Harbour at dawn" tab
+     generic @182,614,170.25,40
+      generic @182,614,170.25,40
+       image @182,614,170.25,40 deco trim_end=1 trim_start=0
+       image @182,614,170.25,40 deco trim_end=1 trim_start=0
+       generic @182,653,170.25,1
+       generic @182,614,170.25,40
+        generic @250.13,617,34,34
+         image @259.13,626,16,16 deco
+     text @182,657,170.25,14 t="Harbour at dawn"
+    button #photo-viewer-gallery:thumb-1 @365.25,609,180.25,68 lb="Ridge line" tab
+     generic @370.25,614,170.25,40
+      generic @370.25,614,170.25,40
+       image @370.25,614,170.25,40 deco trim_end=1 trim_start=0
+       image @370.25,614,170.25,40 deco trim_end=1 trim_start=0
+       generic @370.25,653,170.25,1
+       generic @370.25,614,170.25,40
+        generic @438.38,617,34,34
+         image @447.38,626,16,16 deco
+     text @370.25,657,170.25,14 t="Ridge line"
+    button #photo-viewer-gallery:thumb-2 @553.5,609,180.25,68 lb="Night market" tab
+     generic @558.5,614,170.25,40
+      generic @558.5,614,170.25,40
+       image @558.5,614,170.25,40 deco trim_end=1 trim_start=0
+       image @558.5,614,170.25,40 deco trim_end=1 trim_start=0
+       generic @558.5,653,170.25,1
+       generic @558.5,614,170.25,40
+        generic @626.63,617,34,34
+         image @635.63,626,16,16 deco
+     text @558.5,657,170.25,14 t="Night market"
+    button #photo-viewer-gallery:thumb-3 @741.75,609,181.25,68 lb="Glasshouse" tab
+     generic @747.25,614.5,170.25,40
+      generic @747.25,614.5,170.25,40
+       image @747.25,614.5,170.25,40 deco trim_end=1 trim_start=0
+       image @747.25,614.5,170.25,40 deco trim_end=1 trim_start=0
+       generic @747.25,653.5,170.25,1
+       generic @747.25,614.5,170.25,40
+        generic @815.38,617.5,34,34
+         image @824.38,626.5,16,16 deco
+     text @747.25,657.5,170.25,14 t="Glasshouse"

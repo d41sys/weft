@@ -1,14 +1,18 @@
-//! Dialogs and sheets: a panel over a dimmed window that asks for the person's attention, holds
-//! the focus until it is closed, and gives it back.
+//! Dialogs, confirmation alerts, and edge-anchored sheets: a panel over a dimmed window that asks
+//! for the person's attention, holds the focus until it is closed, and gives it back.
 
 use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Align, Builtin, Cross, Cx, El, Key, Placement, Rect, Role, Side, col, overlay, row, text,
+    Act, Align, Builtin, Cross, Cx, El, Key, Placement, Rect, Role, Side, col, el, overlay, row,
+    text,
 };
 
-use crate::look::{Action, dialog_enter, dialog_exit, gentle, icon_button, scrim_for};
+use crate::button::{Button, ButtonVariant};
+use crate::button::{ButtonSize, IconButton};
+use crate::choice::Tone;
+use crate::look::{Action, dialog_enter, dialog_exit, gentle, overlay_border, scrim_for};
 
 /// The edge of the window a sheet comes from.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -36,7 +40,10 @@ pub struct Dialog<S> {
     close_label: Option<String>,
     width: f32,
     edge: Option<Edge>,
+    grab_handle: bool,
+    scroll_body: bool,
     children: Vec<El<S>>,
+    footer: Option<El<S>>,
     initial_focus: Option<Key>,
     on_dismiss: Option<Action<S>>,
 }
@@ -51,7 +58,10 @@ impl<S: 'static> Dialog<S> {
             close_label: None,
             width: 420.0,
             edge: None,
+            grab_handle: false,
+            scroll_body: false,
             children: Vec::new(),
+            footer: None,
             initial_focus: None,
             on_dismiss: None,
         }
@@ -128,41 +138,71 @@ impl<S: 'static> Dialog<S> {
         );
         let described = self.description.clone();
         if let Some(d) = self.description {
-            title_stack = title_stack.child(text(d).font_size(t.text.sm.size).color(c.text_muted));
+            title_stack = title_stack.child(
+                text(d)
+                    .key(format!("{key}:description"))
+                    .font_size(t.text.sm.size)
+                    .color(c.text_muted),
+            );
         }
         let mut head = row()
             .align(Align::Start)
             .gap(t.spacing.s3)
             .child(title_stack);
         if let (Some(label), Some(f)) = (&self.close_label, &self.on_dismiss) {
-            head = head.child(icon_button(
-                t,
-                format!("{key}:close"),
-                label,
-                Builtin::Close,
-                c.text_muted,
-                Rc::clone(f),
-            ));
+            let f = Rc::clone(f);
+            head = head.child(
+                IconButton::new(format!("{key}:close"), label.clone(), Builtin::Close)
+                    .size(ButtonSize::XSmall)
+                    .tone(Tone::Neutral)
+                    .on_press(move |s, a| f(s, a))
+                    .build(cx),
+            );
         }
-        let body = col().gap(t.spacing.s4).child(head).children(self.children);
+        let mut body = col().gap(t.spacing.s4);
+        if self.scroll_body || self.footer.is_some() {
+            body = body.w_full().h_full();
+        }
+        if self.grab_handle {
+            let handle = row().w_full().center().pad_xy(0.0, 2.0).child(
+                el().size(48.0, 5.0)
+                    .radius(2.5)
+                    .fill(c.line_strong)
+                    .shrink(0.0),
+            );
+            body = body.child(handle);
+        }
+        body = body.child(head);
+        if self.scroll_body {
+            body = body.child(
+                col()
+                    .w_full()
+                    .grow(1.0)
+                    .gap(t.spacing.s3)
+                    .scroll_y()
+                    .children(self.children),
+            );
+        } else {
+            body = body.children(self.children);
+        }
+        if let Some(foot) = self.footer {
+            body = body.child(foot);
+        }
 
         let sheet = self.edge;
-        let border_col = if t.scheme.is_dark() {
-            c.line_strong
-        } else {
-            c.line
-        };
+        let border_col = overlay_border(t);
         let mut panel = overlay()
             .key(self.key.clone())
             .role(Role::Dialog)
             .label(self.title)
+            .labelled_by(format!("{key}:title"))
             .modal()
             .pad(t.spacing.s5)
             .fill(c.raised)
             .border(1.0, border_col)
             .child(body);
         if let Some(d) = described {
-            panel = panel.describe(d);
+            panel = panel.describe(d).described_by(format!("{key}:description"));
         }
         let travel = 24.0;
         panel = match sheet {
@@ -173,30 +213,35 @@ impl<S: 'static> Dialog<S> {
                 .enter(dialog_enter(t))
                 .exit(dialog_exit(t)),
             Some(edge) => {
-                let (anchor, side, size, away) = match edge {
+                let r = t.radii.large;
+                let (anchor, side, size, away, corners) = match edge {
                     Edge::Right => (
                         Rect::new(w, 0.0, 0.0, h),
                         Side::Left,
                         (self.width, h),
                         (travel, 0.0),
+                        [r, 0.0, 0.0, r],
                     ),
                     Edge::Left => (
                         Rect::new(0.0, 0.0, 0.0, h),
                         Side::Right,
                         (self.width, h),
                         (-travel, 0.0),
+                        [0.0, r, r, 0.0],
                     ),
                     Edge::Bottom => (
                         Rect::new(0.0, h, w, 0.0),
                         Side::Top,
-                        (w, self.width),
+                        (w, self.width.min((h - 40.0).max(120.0))),
                         (0.0, travel),
+                        [r, r, 0.0, 0.0],
                     ),
                     Edge::Top => (
                         Rect::new(0.0, 0.0, w, 0.0),
                         Side::Bottom,
-                        (w, self.width),
+                        (w, self.width.min((h - 40.0).max(120.0))),
                         (0.0, -travel),
+                        [0.0, 0.0, r, r],
                     ),
                 };
                 panel
@@ -209,6 +254,7 @@ impl<S: 'static> Dialog<S> {
                             .margin(0.0),
                     )
                     .size(size.0, size.1)
+                    .radius_corners(corners)
                     .enter(Transition::fade(spring).offset(away.0, away.1))
                     .exit(Transition::fade(Motion::ease(t.motion.fast)).offset(away.0, away.1))
             }
@@ -261,6 +307,24 @@ impl<S: 'static> Sheet<S> {
         Sheet(self.0.children(children))
     }
 
+    /// Shows or hides a centered drag-handle pill above the header (typically used on bottom sheets).
+    pub fn grab_handle(mut self, on: bool) -> Self {
+        self.0.grab_handle = on;
+        self
+    }
+
+    /// Makes the sheet body vertically scrollable inside a full-height flex slot.
+    pub fn scroll_body(mut self, on: bool) -> Self {
+        self.0.scroll_body = on;
+        self
+    }
+
+    /// Pins an optional footer element beneath the sheet body.
+    pub fn footer(mut self, footer: El<S>) -> Self {
+        self.0.footer = Some(footer);
+        self
+    }
+
     /// Sets the key of the element that receives focus when the sheet opens.
     pub fn initial_focus(self, key: impl Into<Key>) -> Self {
         Sheet(self.0.initial_focus(key))
@@ -274,5 +338,110 @@ impl<S: 'static> Sheet<S> {
     /// Builds the scrim and sheet overlay elements.
     pub fn build(self, cx: &Cx) -> [El<S>; 2] {
         self.0.build(cx)
+    }
+}
+
+/// Modal confirmation dialog with dedicated Cancel + Confirm/Destructive footer actions.
+///
+/// Built on [`Dialog`] with initial focus placed on the Cancel button (`{key}:cancel`).
+pub struct AlertDialog<S> {
+    key: Key,
+    title: String,
+    description: String,
+    cancel_label: String,
+    confirm_label: String,
+    destructive: bool,
+    width: f32,
+    on_cancel: Option<Action<S>>,
+    on_confirm: Option<Action<S>>,
+}
+
+impl<S: 'static> AlertDialog<S> {
+    /// Creates an alert dialog with `title` and explanatory `description`.
+    pub fn new(
+        key: impl Into<Key>,
+        title: impl Into<String>,
+        description: impl Into<String>,
+    ) -> AlertDialog<S> {
+        AlertDialog {
+            key: key.into(),
+            title: title.into(),
+            description: description.into(),
+            cancel_label: "Cancel".to_string(),
+            confirm_label: "Continue".to_string(),
+            destructive: false,
+            width: 440.0,
+            on_cancel: None,
+            on_confirm: None,
+        }
+    }
+
+    /// Sets custom labels for the Cancel and Confirm buttons.
+    pub fn labels(mut self, cancel: impl Into<String>, confirm: impl Into<String>) -> Self {
+        self.cancel_label = cancel.into();
+        self.confirm_label = confirm.into();
+        self
+    }
+
+    /// Styles the confirm button as destructive danger when `true`.
+    pub fn destructive(mut self, on: bool) -> Self {
+        self.destructive = on;
+        self
+    }
+
+    /// Sets the dialog width in logical px (default `440.0`).
+    pub fn width(mut self, px: f32) -> Self {
+        self.width = px.max(280.0);
+        self
+    }
+
+    /// Called when Cancel is pressed or Escape is hit.
+    pub fn on_cancel(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.on_cancel = Some(Rc::new(f));
+        self
+    }
+
+    /// Called when the Confirm action button is pressed.
+    pub fn on_confirm(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.on_confirm = Some(Rc::new(f));
+        self
+    }
+
+    /// Builds `[scrim, dialog]` overlays to append at the end of the root view.
+    pub fn build(self, cx: &Cx) -> [El<S>; 2] {
+        let key = self.key.as_str().to_string();
+
+        let mut cancel_btn =
+            Button::new(format!("{key}:cancel"), self.cancel_label).variant(ButtonVariant::Outline);
+        if let Some(cb) = &self.on_cancel {
+            let cb = Rc::clone(cb);
+            cancel_btn = cancel_btn.on_press(move |s, a| cb(s, a));
+        }
+
+        let mut confirm_btn = Button::new(format!("{key}:confirm"), self.confirm_label)
+            .variant(ButtonVariant::Primary)
+            .danger(self.destructive);
+        if let Some(cb) = &self.on_confirm {
+            let cb = Rc::clone(cb);
+            confirm_btn = confirm_btn.on_press(move |s, a| cb(s, a));
+        }
+
+        let footer = row()
+            .w_full()
+            .gap(cx.theme().spacing.s2)
+            .align(Align::Center)
+            .child(el().grow(1.0))
+            .child(cancel_btn.build(cx))
+            .child(confirm_btn.build(cx));
+
+        let mut dlg = Dialog::new(self.key, self.title)
+            .description(self.description)
+            .size(self.width)
+            .initial_focus(format!("{key}:cancel"))
+            .child(footer);
+        if let Some(cb) = self.on_cancel {
+            dlg = dlg.on_dismiss(move |s, a| cb(s, a));
+        }
+        dlg.build(cx)
     }
 }

@@ -1,0 +1,341 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,576
+   navigation #nav @21,133,230,1322 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,712
+     generic #nav:group:effects:body @21,671,230,712
+      link #nav:/effects/effect @21,671,230,32 lb="Effect" tab
+       text @47,679,194,16 t="Effect"
+      link #nav:/effects/blob-fx @21,705,230,32 lb="BlobFx" tab
+       text @47,713,194,16 t="BlobFx"
+      link #nav:/effects/celebration-fx @21,739,230,32 lb="CelebrationFx" tab
+       text @47,747,194,16 t="CelebrationFx"
+      link #nav:/effects/count-fx @21,773,230,32 lb="CountFx" tab
+       text @47,781,194,16 t="CountFx"
+      link #nav:/effects/countdown-fx @21,807,230,32 lb="CountdownFx" tab
+       text @47,815,194,16 t="CountdownFx"
+      link #nav:/effects/flip-fx @21,841,230,32 lb="FlipFx" tab
+       text @47,849,194,16 t="FlipFx"
+      link #nav:/effects/glitch-fx @21,875,230,32 lb="GlitchFx" tab
+       text @47,883,194,16 t="GlitchFx"
+      link #nav:/effects/gradient-fx @21,909,230,32 lb="GradientFx" tab
+       text @47,917,194,16 t="GradientFx"
+      link #nav:/effects/holo-fx @21,943,230,32 lb="HoloFx" tab
+       text @47,951,194,16 t="HoloFx"
+      link #nav:/effects/letter-fx @21,977,230,32 lb="LetterFx" tab
+       text @47,985,194,16 t="LetterFx"
+      link #nav:/effects/matrix-fx @21,1011,230,32 lb="MatrixFx" tab
+       text @47,1019,194,16 t="MatrixFx"
+      link #nav:/effects/particle-fx @21,1045,230,32 lb="ParticleFx" tab
+       text @47,1053,194,16 t="ParticleFx"
+      link #nav:/effects/shine-fx @21,1079,230,32 lb="ShineFx" tab
+       text @47,1087,194,16 t="ShineFx"
+      link #nav:/effects/tilt-fx @21,1113,230,32 lb="TiltFx" tab
+       text @47,1121,194,16 t="TiltFx"
+      link #nav:/effects/type-fx @21,1147,230,32 lb="TypeFx" tab
+       text @47,1155,194,16 t="TypeFx"
+      link #nav:/effects/weather-fx @21,1181,230,32 lb="WeatherFx" tab
+       text @47,1189,194,16 t="WeatherFx"
+      link #nav:/effects/shader-backdrop @21,1215,230,32 lb="ShaderBackdrop" tab
+       text @47,1223,194,16 t="ShaderBackdrop"
+      link #nav:/effects/border-beam-card @21,1249,230,32 lb="BorderBeamCard" tab
+       text @47,1257,194,16 t="BorderBeamCard"
+      link #nav:/effects/animated-beam @21,1283,230,32 lb="AnimatedBeam" tab
+       text @47,1291,194,16 t="AnimatedBeam"
+      link #nav:/effects/interactive-grid @21,1317,230,32 lb="InteractiveGrid" tab
+       text @47,1325,194,16 t="InteractiveGrid"
+      link #nav:/effects/shader-studio @21,1351,230,32 lb="ShaderStudio" tab
+       text @47,1359,194,16 t="ShaderStudio"
+    button #nav:group:modules @21,1385,230,32 lb="Modules" tab
+     text @31,1393,188,16 t="Modules"
+     image @227,1394,14,14 deco
+    generic #nav:group:modules:wrap @21,1419,230,0
+    button #nav:group:blocks @21,1421,230,32 lb="Blocks" tab
+     text @31,1429,188,16 t="Blocks"
+     image @227,1430,14,14 deco
+    generic #nav:group:blocks:wrap @21,1455,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Effects / CelebrationFx"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,224
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1052
+    generic #page-celebration-fx @280,68,800,1036
+     generic @280,68,800,92
+      heading @280,68,800,34 t="CelebrationFx"
+      text @280,110,800,22 t="A burst of confetti or a show of fireworks over an area."
+      generic @280,140,800,20
+       generic @280,140,56.03,20
+        text @289,143.5,38.03,13 t="Effects"
+       text @344.03,142,156.4,16 t="weft_kit::CelebrationFx"
+     generic #celebration-fx-confetti @280,184,800,458
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Confetti"
+       text @301,229,758,18 t="A burst plays once each time the app starts its clock."
+      generic @301,259,758,284
+       generic @301,259,758,284
+        generic #celebration-fx-demo @301,259,758,240
+         generic @301,259,758,240
+          generic @597.13,351,165.74,56
+           heading @597.13,351,165.74,34 t="You shipped it"
+           text @597.13,389,165.74,18 t="Press Replay for a burst."
+         generic @301,259,758,240
+          generic @680,259,0,0
+           generic @350.75,378.55,6.54,5.72
+           generic @998.08,418.9,1.69,7.94
+           generic @281.01,469.7,11.53,10.24
+           generic @981.2,335.89,7.91,7.94
+           generic @327.38,356.87,16.99,10.65
+           generic @1084.32,460.34,6.43,5.98
+           generic @393.93,368.6,2.57,5.13
+           generic @1007.76,388.64,9.29,9.16
+           generic @266.61,470.29,6.78,7.46
+           generic @981.97,328.47,7.98,7.42
+           generic @334.83,374.06,14.36,8.16
+           generic @1102.7,472.32,6.22,6.04
+           generic @341.05,361.27,2.08,5.61
+           generic @1051.06,419.41,16.37,6.86
+           generic @256.35,478.07,4.96,5.34
+           generic @941.68,396.02,2.54,13.15
+           generic @352.41,392.68,7.49,7.63
+           generic @1098.65,478.31,6.08,5.95
+           generic @433.67,397.22,5.54,5.58
+           generic @1036.07,395.95,9.55,9.67
+           generic @262.05,465.89,7.89,6.79
+           generic @933.39,411.98,4.89,5.41
+           generic @358.22,382.22,8.71,16.76
+           generic @1084.97,472.57,8.76,8.72
+           generic @314.72,359.56,6.23,7.11
+           generic @1067.84,390.23,6.51,18.21
+           generic @235.05,476.98,15.95,13.15
+           generic @963.53,351.45,5.08,5.4
+           generic @279.44,405.9,15.2,8.5
+           generic @1083.94,476.33,5.5,7.01
+           generic @324.06,357.38,8.41,8.34
+           generic @1057.81,407.75,6.56,6.38
+           generic @267.47,483.72,5.17,2.96
+           generic @1043.01,340.89,8.27,8.19
+           generic @352.61,401.96,5.66,7.77
+           generic @1085.29,461.72,5.64,4.58
+           generic @306.95,402.57,2.65,4.76
+           generic @1001.02,430.21,10.29,8.15
+           generic @248.55,465.92,17.16,3.92
+           generic @972.26,374.52,8.24,8.6
+           generic @369.72,391.85,8,7.82
+           generic @1081.2,457.66,8.68,9.23
+           generic @424.24,415.15,6.31,6.33
+           generic @987.93,396.04,8.31,7.98
+           generic @257.62,483.87,5.38,5.26
+           generic @972.88,372.05,3.55,6.27
+           generic @394.32,391.74,14.14,6.53
+           generic @1101.92,463.88,2.96,4.12
+           generic @362.28,389.94,6.41,6.41
+           generic @1002.28,438.93,6.08,5.44
+           generic @270.94,457.28,9.39,9.38
+           generic @1018.59,307.52,10.11,16.76
+           generic @326.47,396.54,7.86,6.42
+           generic @1090.04,480.67,4.19,5.78
+           generic @398.53,338.85,7.83,7.99
+           generic @1068.99,390.66,4.76,4.46
+           generic @252.57,479.19,4.43,5.01
+           generic @1050.46,394.58,3.5,4.58
+           generic @293.26,426.48,4.89,18.53
+           generic @1108.28,477.11,4.55,4.39
+           generic @319.95,413.89,9.64,6.59
+           generic @1011.63,417.71,2.38,3.73
+           generic @260.81,480.77,8.58,6.35
+           generic @943.73,358.44,5.38,4.87
+           generic @306.62,417.42,8.17,7.1
+           generic @1093.21,463.82,11.12,8.05
+           generic @324.65,380.17,7.12,9.33
+           generic @1082.99,439.07,7.85,8.01
+           generic @248.5,481.97,8.03,4.46
+           generic @988.06,338.43,15.05,4.61
+           generic @288.22,422.68,4.77,3.62
+           generic @1095.57,474.32,5.35,6.34
+           generic @466.34,396.56,3.48,14.76
+           generic @1070.83,430.99,5.5,4.1
+           generic @259.84,465.33,4.72,2.28
+           generic @1030.78,425.61,6.86,4.33
+           generic @276.5,407.24,7.01,7
+           generic @1088.58,473.3,7.38,6.54
+           generic @336.92,315.88,8.3,9.32
+           generic @1064.04,397.44,6.1,5.79
+           generic @239.6,486.53,5.99,5.33
+           generic @1014.25,427,5.68,4.28
+           generic @274.26,394.73,5.4,3.87
+           generic @1081.84,462.03,4.99,6.46
+           generic @301.79,379.09,6.93,8.4
+           generic @1050.14,375.36,10.77,2.39
+           generic @258.5,465.93,6.98,6.93
+           generic @938.06,420.1,10.37,9.47
+           generic @328.75,439.98,4.59,1.38
+           generic @1102.17,485.77,9.66,7.67
+           generic @483.8,375.19,5.7,5.15
+           generic @1012.35,382.73,5.62,4.32
+           generic @257.48,467.73,10.25,10.35
+           generic @897.49,342.81,7.82,3.08
+           generic @375.23,404.45,4.58,3.2
+           generic @1109.45,477.86,5.45,7.57
+           generic @317.07,375.91,10.26,10.54
+           generic @1037.52,440.17,3.8,4.26
+           generic @265.83,471.4,9.98,10.2
+           generic @1040.83,341.88,6.18,6.93
+           generic @345.89,401.69,13.58,4.09
+           generic @1113.09,483.11,4.71,6.82
+           generic @338.21,403.54,7.49,7.21
+           generic @1025.5,387.37,8.42,8.68
+           generic @267.62,471.93,7.58,9.7
+           generic @979.39,416.58,4.46,6.81
+           generic @335.3,382.85,5.74,5.68
+           generic @1100.07,478.92,5.44,5.4
+           generic @411.7,385.32,10.44,11.59
+           generic @1051.06,408.78,5.77,6.71
+           generic @261,486.26,6.78,6.39
+           generic @933.55,410.91,8.16,6.35
+           generic @333.37,411.79,9.5,10.88
+           generic @1113.33,469.53,8.78,9.93
+           generic @387.89,401.96,8.53,6.51
+           generic @1096.07,417.76,2.86,6.11
+           generic @266.75,479.37,3.94,6.73
+           generic @923.92,412.42,9.3,9.86
+           generic @293.04,402.81,1.01,6.22
+           generic @1106.83,479.19,6.02,6.3
+           generic @435.33,380.28,15.32,15.28
+           generic @1049.91,438.93,6.86,6.87
+           generic @258.1,474.56,4.8,3.67
+           generic @908.37,342.9,14.02,3.16
+           generic @363.93,405.78,5.01,2.35
+           generic @1106.4,471.01,2.47,6.17
+           generic @397.05,367.65,3.92,4.77
+           generic @1032.6,448.17,2.18,5.01
+           generic @242.54,478.36,2.22,5.52
+           generic @1050.49,365.55,7.62,7.26
+           generic @289.55,424.8,6.43,6.48
+           generic @1101.95,486.64,8.27,6.94
+           generic @464.08,357.08,8.83,6.9
+           generic @1043.69,447.21,5.62,5.65
+           generic @246.25,472.89,5.83,7.87
+           generic @980.31,415.26,5.64,2.24
+           generic @287.21,434.63,11.11,4.07
+           generic @1110.14,470.85,3.65,4.62
+           generic @309.27,342.36,10.14,8.48
+           generic @1012.17,381.41,10.2,8.23
+        generic @301,511,758,32
+         button #celebration-fx-replay @301,511,85.63,32 lb="Replay" tab
+          image @313,520,14,14 deco
+          text @333,519,41.63,16 t="Replay"
+      generic @301,555,758,18
+       generic @301,555,758,18
+        text @301,555,6.06,18 t="•"
+        text @315.06,555,743.94,18 t="The pieces fly over the content laid in with child."
+      generic #celebration-fx-confetti:code @301,585,758,36
+       button #celebration-fx-confetti:code:header @301,585,758,36 lb="Code" tab
+        image #celebration-fx-confetti:code:header:chevron @313,596,14,14 deco
+        text @335,595,712,16 t="Code"
+       generic #celebration-fx-confetti:code:wrap @301,621,758,0
+     generic #celebration-fx-fireworks @280,666,800,438
+      generic @301,687,758,22
+       heading @301,687,758,22 t="Fireworks"
+      generic @301,721,758,284
+       generic @301,721,758,284
+        generic #celebration-fx-show @301,721,758,240
+         generic @301,721,758,240
+          generic @603.28,813,153.44,56
+           heading @603.28,813,153.44,34 t="Launch night"
+           text @603.28,851,153.44,18 t="Press Replay for a show."
+         generic @301,721,758,240
+          generic @680,721,0,0
+           generic @487.68,816.7,4,4
+           generic @488,821.52,3.36,3.36
+           generic @488.32,827.12,2.72,2.72
+           generic @488.64,833.54,2.08,2.08
+           generic @488.96,840.86,1.44,1.44
+        generic @301,973,758,32
+         button #celebration-fx-fireworks-replay @301,973,85.63,32 lb="Replay" tab
+          image @313,982,14,14 deco
+          text @333,981,41.63,16 t="Replay"
+      generic @301,1017,758,18
+       generic @301,1017,758,18
+        text @301,1017,6.06,18 t="•"
+        text @315.06,1017,743.94,18 t="looping(true) plays round and round once started."
+      generic #celebration-fx-fireworks:code @301,1047,758,36
+       button #celebration-fx-fireworks:code:header @301,1047,758,36 lb="Code" tab
+        image #celebration-fx-fireworks:code:header:chevron @313,1058,14,14 deco
+        text @335,1057,712,16 t="Code"
+       generic #celebration-fx-fireworks:code:wrap @301,1083,758,0

@@ -1,0 +1,473 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1290
+   navigation #nav @21,133,230,2036 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,1426
+     generic #nav:group:data:body @21,635,230,1426
+      link #nav:/data/bar-chart @21,635,230,32 lb="BarChart" tab
+       text @47,643,194,16 t="BarChart"
+      link #nav:/data/line-chart @21,669,230,32 lb="LineChart" tab
+       text @47,677,194,16 t="LineChart"
+      link #nav:/data/line-bar-chart @21,703,230,32 lb="LineBarChart" tab
+       text @47,711,194,16 t="LineBarChart"
+      link #nav:/data/pie-chart @21,737,230,32 lb="PieChart" tab
+       text @47,745,194,16 t="PieChart"
+      link #nav:/data/radar-chart @21,771,230,32 lb="RadarChart" tab
+       text @47,779,194,16 t="RadarChart"
+      link #nav:/data/funnel-chart @21,805,230,32 lb="FunnelChart" tab
+       text @47,813,194,16 t="FunnelChart"
+      link #nav:/data/candlestick-chart @21,839,230,32 lb="CandlestickChart" tab
+       text @47,847,194,16 t="CandlestickChart"
+      link #nav:/data/stacked-bar-chart @21,873,230,32 lb="StackedBarChart" tab
+       text @47,881,194,16 t="StackedBarChart"
+      link #nav:/data/diverging-bars @21,907,230,32 lb="DivergingBars" tab
+       text @47,915,194,16 t="DivergingBars"
+      link #nav:/data/treemap @21,941,230,32 lb="Treemap" tab
+       text @47,949,194,16 t="Treemap"
+      link #nav:/data/heatmap @21,975,230,32 lb="Heatmap" tab
+       text @47,983,194,16 t="Heatmap"
+      link #nav:/data/contribution-calendar @21,1009,230,32 lb="ContributionCalendar" tab
+       text @47,1017,194,16 t="ContributionCalendar"
+      link #nav:/data/gantt-chart @21,1043,230,32 lb="GanttChart" tab
+       text @47,1051,194,16 t="GanttChart"
+      link #nav:/data/calendar-schedule @21,1077,230,32 lb="CalendarSchedule" tab
+       text @47,1085,194,16 t="CalendarSchedule"
+      link #nav:/data/gauge @21,1111,230,32 lb="Gauge" tab
+       text @47,1119,194,16 t="Gauge"
+      link #nav:/data/linear-gauge @21,1145,230,32 lb="LinearGauge" tab
+       text @47,1153,194,16 t="LinearGauge"
+      link #nav:/data/sparkline @21,1179,230,32 lb="Sparkline" tab
+       text @47,1187,194,16 t="Sparkline"
+      link #nav:/data/breakdown-list @21,1213,230,32 lb="BreakdownList" tab
+       text @47,1221,194,16 t="BreakdownList"
+      link #nav:/data/bridge-waterfall @21,1247,230,32 lb="BridgeWaterfall" tab
+       text @47,1255,194,16 t="BridgeWaterfall"
+      link #nav:/data/slope-chart @21,1281,230,32 lb="SlopeChart" tab
+       text @47,1289,194,16 t="SlopeChart"
+      link #nav:/data/category-bar @21,1315,230,32 lb="CategoryBar" tab
+       text @47,1323,194,16 t="CategoryBar"
+      link #nav:/data/delta-bar @21,1349,230,32 lb="DeltaBar" tab
+       text @47,1357,194,16 t="DeltaBar"
+      link #nav:/data/tracker @21,1383,230,32 lb="Tracker" tab
+       text @47,1391,194,16 t="Tracker"
+      link #nav:/data/petal-chart @21,1417,230,32 lb="PetalChart" tab
+       text @47,1425,194,16 t="PetalChart"
+      link #nav:/data/token-usage-chart @21,1451,230,32 lb="TokenUsageChart" tab
+       text @47,1459,194,16 t="TokenUsageChart"
+      link #nav:/data/api-health-monitor @21,1485,230,32 lb="ApiHealthMonitor" tab
+       text @47,1493,194,16 t="ApiHealthMonitor"
+      link #nav:/data/rotation-ruler @21,1519,230,32 lb="RotationRuler" tab
+       text @47,1527,194,16 t="RotationRuler"
+      link #nav:/data/section-preview @21,1553,230,32 lb="SectionPreview" tab
+       text @47,1561,194,16 t="SectionPreview"
+      link #nav:/data/geo-map @21,1587,230,32 lb="GeoMap" tab
+       text @47,1595,194,16 t="GeoMap"
+      link #nav:/data/org-chart @21,1621,230,32 lb="OrgChart" tab
+       text @47,1629,194,16 t="OrgChart"
+      link #nav:/data/trace-waterfall @21,1655,230,32 lb="TraceWaterfall" tab
+       text @47,1663,194,16 t="TraceWaterfall"
+      link #nav:/data/stat-card @21,1689,230,32 lb="StatCard" tab
+       text @47,1697,194,16 t="StatCard"
+      link #nav:/data/level-meter @21,1723,230,32 lb="LevelMeter" tab
+       text @47,1731,194,16 t="LevelMeter"
+      link #nav:/data/usage-meter @21,1757,230,32 lb="UsageMeter" tab
+       text @47,1765,194,16 t="UsageMeter"
+      link #nav:/data/context-meter @21,1791,230,32 lb="ContextMeter" tab
+       text @47,1799,194,16 t="ContextMeter"
+      link #nav:/data/ranking-chart @21,1825,230,32 lb="RankingChart" tab
+       text @47,1833,194,16 t="RankingChart"
+      link #nav:/data/cost-waterfall @21,1859,230,32 lb="CostWaterfall" tab
+       text @47,1867,194,16 t="CostWaterfall"
+      link #nav:/data/guardrail-funnel @21,1893,230,32 lb="GuardrailFunnel" tab
+       text @47,1901,194,16 t="GuardrailFunnel"
+      link #nav:/data/json-viewer @21,1927,230,32 lb="JsonViewer" tab
+       text @47,1935,194,16 t="JsonViewer"
+      link #nav:/data/log-viewer @21,1961,230,32 lb="LogViewer" tab
+       text @47,1969,194,16 t="LogViewer"
+      link #nav:/data/diff @21,1995,230,32 lb="Diff" tab
+       text @47,2003,194,16 t="Diff"
+      link #nav:/data/chart-parts @21,2029,230,32 lb="ChartParts" tab
+       text @47,2037,194,16 t="ChartParts"
+    button #nav:group:effects @21,2063,230,32 lb="Effects" tab
+     text @31,2071,188,16 t="Effects"
+     image @227,2072,14,14 deco
+    generic #nav:group:effects:wrap @21,2097,230,0
+    button #nav:group:modules @21,2099,230,32 lb="Modules" tab
+     text @31,2107,188,16 t="Modules"
+     image @227,2108,14,14 deco
+    generic #nav:group:modules:wrap @21,2133,230,0
+    button #nav:group:blocks @21,2135,230,32 lb="Blocks" tab
+     text @31,2143,188,16 t="Blocks"
+     image @227,2144,14,14 deco
+    generic #nav:group:blocks:wrap @21,2169,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Data / BarChart"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,976
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1804
+    generic #page-bar-chart @280,68,800,1788
+     generic @280,68,800,92
+      heading @280,68,800,34 t="BarChart"
+      text @280,110,800,22 t="Vertical bars by category, with gridlines, hover and a bar to select."
+      generic @280,140,800,20
+       generic @280,140,42.95,20
+        text @289,143.5,24.95,13 t="Data"
+       text @330.95,142,122.4,16 t="weft_kit::BarChart"
+     generic #bar-chart-basic @280,184,800,431
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="One value per category; hovering lights a bar, clicking selects it."
+      generic @301,259,758,257
+       generic @301,259,758,257
+        image #bar-chart-demo @301,259,758,227 lb="GPU scroll p99 latency"
+         generic @314,272,732,201
+          generic @314,272,732,180
+           generic @314,272,732,180
+            generic @314,272,732,1
+            generic @314,331.67,732,1
+            generic @314,391.33,732,1
+            generic @314,451,732,1
+           generic @314,272,732,180
+            generic #bar-chart-demo:col0 @322,272,134.96,180
+             generic @389.48,272,0,114.24
+             text @369.08,390.24,40.8,13 t="2.39ms"
+             generic #bar-chart-demo:b0 @367.48,407.24,44,44.76
+            generic #bar-chart-demo:col1 @468.96,272,134.96,180
+             generic @536.44,272,0,74.91
+             text @516.04,350.91,40.8,13 t="4.49ms"
+             generic #bar-chart-demo:b1 @514.44,367.91,44,84.09
+            generic #bar-chart-demo:col2 @615.92,272,134.96,180
+             generic @683.4,272,0,100.57
+             text @663,376.57,40.8,13 t="3.12ms"
+             generic #bar-chart-demo:b2 @661.4,393.57,44,58.43
+            generic #bar-chart-demo:col3 @762.88,272,128.16,180
+             generic @826.96,272,0,31.65
+             text @809.96,307.65,34,13 t="6.8ms"
+             generic #bar-chart-demo:b3 @804.96,324.65,44,127.35
+            generic #bar-chart-demo:col4 @903.04,272,134.96,180
+             generic @970.52,272,0,3
+             text @950.12,279,40.8,13 t="8.33ms"
+             generic #bar-chart-demo:b4 @948.52,296,44,156
+          generic @314,460,732,13
+           generic @322,460,133.7,13
+            text @374.31,460,29.07,13 t="Metal"
+           generic @467.7,460,133.03,13
+            text @520.01,460,28.4,13 t="wgpu"
+           generic @612.72,460,139.66,13
+            text @665.04,460,35.03,13 t="Vulkan"
+           generic @764.38,460,119.22,13
+            text @816.69,460,14.59,13 t="GL"
+           generic @895.6,460,142.4,13
+            text @947.91,460,37.77,13 t="Budget"
+        text #bar-chart-note @301,498,758,18 t="Selected bar 2"
+      generic @301,528,758,18
+       generic @301,528,758,18
+        text @301,528,6.06,18 t="•"
+        text @315.06,528,743.94,18 t="The keyboard moves between bars with the arrow keys; the selection is announced."
+      generic #bar-chart-basic:code @301,558,758,36
+       button #bar-chart-basic:code:header @301,558,758,36 lb="Code" tab
+        image #bar-chart-basic:code:header:chevron @313,569,14,14 deco
+        text @335,568,712,16 t="Code"
+       generic #bar-chart-basic:code:wrap @301,594,758,0
+     generic #bar-chart-tones @280,639,800,355
+      generic @301,660,758,42
+       heading @301,660,758,22 t="Tones and values"
+       text @301,684,758,18 t="A tone colours every bar; show_values writes each value over its bar."
+      generic @301,714,758,211
+       generic @301,714,758,211
+        generic @301,714,220,211
+         image #bar-chart-accent @301,714,220,187 lb="Quarterly signups"
+          generic @314,727,194,161
+           generic @314,727,194,140
+            generic @314,727,194,140
+             generic @314,727,194,1
+             generic @314,773.33,194,1
+             generic @314,819.67,194,1
+             generic @314,866,194,1
+            generic @314,727,194,140
+             generic #bar-chart-accent:col0 @322,727,35.5,140
+              generic @339.75,727,0,73.54
+              generic #bar-chart-accent:b0 @326,804.54,27.5,62.46
+             generic #bar-chart-accent:col1 @369.5,727,35.5,140
+              generic @387.25,727,0,45.28
+              generic #bar-chart-accent:b1 @373.5,776.28,27.5,90.72
+             generic #bar-chart-accent:col2 @417,727,35.5,140
+              generic @434.75,727,0,55.69
+              generic #bar-chart-accent:b2 @421,786.69,27.5,80.31
+             generic #bar-chart-accent:col3 @464.5,727,35.5,140
+              generic @482.25,727,0,20
+              generic #bar-chart-accent:b3 @468.5,751,27.5,116
+           generic @314,875,194,13
+            generic @322,875,34.17,13
+             text @332.23,875,13.72,13 t="Q1"
+            generic @368.17,875,35.71,13
+             text @378.4,875,15.25,13 t="Q2"
+            generic @415.88,875,35.97,13
+             text @426.11,875,15.51,13 t="Q3"
+            generic @463.85,875,36.15,13
+             text @474.08,875,15.69,13 t="Q4"
+         text @370.2,909,81.6,16 t="Tone::Accent"
+        generic @537,714,220,211
+         image #bar-chart-success @537,714,220,187 lb="Quarterly signups"
+          generic @550,727,194,161
+           generic @550,727,194,140
+            generic @550,727,194,140
+             generic @550,727,194,1
+             generic @550,773.33,194,1
+             generic @550,819.67,194,1
+             generic @550,866,194,1
+            generic @550,727,194,140
+             generic #bar-chart-success:col0 @558,727,35.5,140
+              generic @575.75,727,0,56.54
+              text @565.55,787.54,20.4,13 t="420"
+              generic #bar-chart-success:b0 @562,804.54,27.5,62.46
+             generic #bar-chart-success:col1 @605.5,727,35.5,140
+              generic @623.25,727,0,28.28
+              text @613.05,759.28,20.4,13 t="610"
+              generic #bar-chart-success:b1 @609.5,776.28,27.5,90.72
+             generic #bar-chart-success:col2 @653,727,35.5,140
+              generic @670.75,727,0,38.69
+              text @660.55,769.69,20.4,13 t="540"
+              generic #bar-chart-success:b2 @657,786.69,27.5,80.31
+             generic #bar-chart-success:col3 @700.5,727,35.5,140
+              generic @718.25,727,0,3
+              text @708.05,734,20.4,13 t="780"
+              generic #bar-chart-success:b3 @704.5,751,27.5,116
+           generic @550,875,194,13
+            generic @558,875,34.17,13
+             text @568.23,875,13.72,13 t="Q1"
+            generic @604.17,875,35.71,13
+             text @614.4,875,15.25,13 t="Q2"
+            generic @651.88,875,35.97,13
+             text @662.11,875,15.51,13 t="Q3"
+            generic @699.85,875,36.15,13
+             text @710.08,875,15.69,13 t="Q4"
+         text @572.2,909,149.6,16 t="Tone::Success + values"
+        generic @773,714,220,211
+         image #bar-chart-warning @773,714,220,187 lb="Quarterly signups"
+          generic @786,727,194,161
+           generic @786,727,194,140
+            generic @786,727,194,140
+             generic @786,727,194,1
+             generic @786,773.33,194,1
+             generic @786,819.67,194,1
+             generic @786,866,194,1
+            generic @786,727,194,140
+             generic #bar-chart-warning:col0 @794,727,35.5,140
+              generic @811.75,727,0,56.54
+              text @801.55,787.54,20.4,13 t="420"
+              generic #bar-chart-warning:b0 @798,804.54,27.5,62.46
+             generic #bar-chart-warning:col1 @841.5,727,35.5,140
+              generic @859.25,727,0,28.28
+              text @849.05,759.28,20.4,13 t="610"
+              generic #bar-chart-warning:b1 @845.5,776.28,27.5,90.72
+             generic #bar-chart-warning:col2 @889,727,35.5,140
+              generic @906.75,727,0,38.69
+              text @896.55,769.69,20.4,13 t="540"
+              generic #bar-chart-warning:b2 @893,786.69,27.5,80.31
+             generic #bar-chart-warning:col3 @936.5,727,35.5,140
+              generic @954.25,727,0,3
+              text @944.05,734,20.4,13 t="780"
+              generic #bar-chart-warning:b3 @940.5,751,27.5,116
+           generic @786,875,194,13
+            generic @794,875,34.17,13
+             text @804.23,875,13.72,13 t="Q1"
+            generic @840.17,875,35.71,13
+             text @850.4,875,15.25,13 t="Q2"
+            generic @887.88,875,35.97,13
+             text @898.11,875,15.51,13 t="Q3"
+            generic @935.85,875,36.15,13
+             text @946.08,875,15.69,13 t="Q4"
+         text @808.2,909,149.6,16 t="Tone::Warning + values"
+      generic #bar-chart-tones:code @301,937,758,36
+       button #bar-chart-tones:code:header @301,937,758,36 lb="Code" tab
+        image #bar-chart-tones:code:header:chevron @313,948,14,14 deco
+        text @335,947,712,16 t="Code"
+       generic #bar-chart-tones:code:wrap @301,973,758,0
+     generic #bar-chart-colors @280,1018,800,341
+      generic @301,1039,758,42
+       heading @301,1039,758,22 t="Colour per bar and a fixed scale"
+       text @301,1063,758,18 t="max_value pins the top of the scale, here the 8.33 ms of a 120 Hz frame."
+      generic @301,1093,758,197
+       image #bar-chart-budget @301,1093,758,197 lb="Frame budget"
+        generic @314,1106,732,171
+         generic @314,1106,732,150
+          generic @314,1106,732,150
+           generic @314,1106,732,1
+           generic @314,1155.67,732,1
+           generic @314,1205.33,732,1
+           generic @314,1255,732,1
+          generic @314,1106,732,150
+           generic #bar-chart-budget:col0 @322,1106,170,150
+            generic @407,1106,0,110.85
+            text @390,1220.85,34,13 t="1.2ms"
+            generic #bar-chart-budget:b0 @385,1237.85,44,18.15
+           generic #bar-chart-budget:col1 @504,1106,170,150
+            generic @589,1106,0,97.24
+            text @572,1207.24,34,13 t="2.1ms"
+            generic #bar-chart-budget:b1 @567,1224.24,44,31.76
+           generic #bar-chart-budget:col2 @686,1106,170,150
+            generic @771,1106,0,77.57
+            text @754,1187.57,34,13 t="3.4ms"
+            generic #bar-chart-budget:b2 @749,1204.57,44,51.43
+           generic #bar-chart-budget:col3 @868,1106,170,150
+            generic @953,1106,0,116.9
+            text @936,1226.9,34,13 t="0.8ms"
+            generic #bar-chart-budget:b3 @931,1243.9,44,12.1
+         generic @314,1264,732,13
+          generic @322,1264,174.25,13
+           text @391.54,1264,35.16,13 t="Layout"
+          generic @508.25,1264,161.08,13
+           text @577.79,1264,21.99,13 t="Text"
+          generic @681.32,1264,165.38,13
+           text @750.87,1264,26.3,13 t="Paint"
+          generic @858.71,1264,179.29,13
+           text @928.25,1264,40.21,13 t="Present"
+      generic #bar-chart-colors:code @301,1302,758,36
+       button #bar-chart-colors:code:header @301,1302,758,36 lb="Code" tab
+        image #bar-chart-colors:code:header:chevron @313,1313,14,14 deco
+        text @335,1312,712,16 t="Code"
+       generic #bar-chart-colors:code:wrap @301,1338,758,0
+     generic #bar-chart-states @280,1383,800,473
+      generic @301,1404,758,42
+       heading @301,1404,758,22 t="Header and states"
+       text @301,1428,758,18 t="Every chart takes a title, a description and an action, and shows loading, error and empty in place of its plot."
+      generic @301,1458,758,299
+       generic @301,1458,758,299
+        radiogroup #bar-chart-state @301,1458,758,36 lb="State"
+         radio #bar-chart-state:0 @305,1462,186.75,28 lb="Data" ck tab
+          generic #bar-chart-state:pill:0 @305,1462,186.75,28
+          text @383.69,1468,29.37,16 t="Data"
+         radio #bar-chart-state:1 @492.75,1462,186.75,28 lb="Loading" ck=false tab
+          text @561.48,1468,49.28,16 t="Loading"
+         radio #bar-chart-state:2 @680.5,1462,186.75,28 lb="Error" ck=false tab
+          text @758.45,1468,30.86,16 t="Error"
+         radio #bar-chart-state:3 @868.25,1462,186.75,28 lb="Empty" ck=false tab
+          text @941.89,1468,39.48,16 t="Empty"
+        image #bar-chart-framed @301,1506,758,251 lb="Deploys"
+         generic #bar-chart-framed:header @314,1519,732,36
+          generic @314,1519,646.09,36
+           heading #bar-chart-framed:header:title @314,1519,646.09,18 t="Deploys"
+           text #bar-chart-framed:header:description @314,1539,646.09,16 t="Per weekday, this week"
+          button #bar-chart-refresh @972.09,1519,73.91,32 lb="Refresh" tab
+           text @985.09,1527,47.91,16 t="Refresh"
+         generic @314,1563,732,181
+          generic @314,1563,732,160
+           generic @314,1563,732,160
+            generic @314,1563,732,1
+            generic @314,1616,732,1
+            generic @314,1669,732,1
+            generic @314,1722,732,1
+           generic @314,1563,732,160
+            generic #bar-chart-framed:col0 @322,1563,133.6,160
+             generic @388.8,1563,0,57.85
+             text @378.6,1624.85,20.4,13 t="182"
+             generic #bar-chart-framed:b0 @366.8,1641.85,44,81.15
+            generic #bar-chart-framed:col1 @467.6,1563,133.6,160
+             generic @534.4,1563,0,31.98
+             text @524.2,1598.98,20.4,13 t="240"
+             generic #bar-chart-framed:b1 @512.4,1615.98,44,107.02
+            generic #bar-chart-framed:col2 @613.2,1563,133.6,160
+             generic @680,1563,0,45.36
+             text @669.8,1612.36,20.4,13 t="210"
+             generic #bar-chart-framed:b2 @658,1629.36,44,93.64
+            generic #bar-chart-framed:col3 @758.8,1563,133.6,160
+             generic @825.6,1563,0,3
+             text @815.4,1570,20.4,13 t="305"
+             generic #bar-chart-framed:b3 @803.6,1587,44,136
+            generic #bar-chart-framed:col4 @904.4,1563,133.6,160
+             generic @971.2,1563,0,14.15
+             text @961,1581.15,20.4,13 t="280"
+             generic #bar-chart-framed:b4 @949.2,1598.15,44,124.85
+          generic @314,1731,732,13
+           generic @322,1731,136.61,13
+            text @378.94,1731,22.73,13 t="Mon"
+           generic @470.61,1731,132.95,13
+            text @527.55,1731,19.06,13 t="Tue"
+           generic @615.55,1731,137.23,13
+            text @672.5,1731,23.34,13 t="Wed"
+           generic @764.78,1731,133.94,13
+            text @821.72,1731,20.06,13 t="Thu"
+           generic @910.72,1731,127.28,13
+            text @967.66,1731,13.4,13 t="Fri"
+      generic @301,1769,758,18
+       generic @301,1769,758,18
+        text @301,1769,6.06,18 t="•"
+        text @315.06,1769,743.94,18 t="The states hold the plot's height, so the page does not jump when the data lands."
+      generic #bar-chart-states:code @301,1799,758,36
+       button #bar-chart-states:code:header @301,1799,758,36 lb="Code" tab
+        image #bar-chart-states:code:header:chevron @313,1810,14,14 deco
+        text @335,1809,712,16 t="Code"
+       generic #bar-chart-states:code:wrap @301,1835,758,0

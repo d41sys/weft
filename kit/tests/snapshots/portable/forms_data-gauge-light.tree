@@ -1,0 +1,293 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1290
+   navigation #nav @21,133,230,2036 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,1426
+     generic #nav:group:data:body @21,635,230,1426
+      link #nav:/data/bar-chart @21,635,230,32 lb="BarChart" tab
+       text @47,643,194,16 t="BarChart"
+      link #nav:/data/line-chart @21,669,230,32 lb="LineChart" tab
+       text @47,677,194,16 t="LineChart"
+      link #nav:/data/line-bar-chart @21,703,230,32 lb="LineBarChart" tab
+       text @47,711,194,16 t="LineBarChart"
+      link #nav:/data/pie-chart @21,737,230,32 lb="PieChart" tab
+       text @47,745,194,16 t="PieChart"
+      link #nav:/data/radar-chart @21,771,230,32 lb="RadarChart" tab
+       text @47,779,194,16 t="RadarChart"
+      link #nav:/data/funnel-chart @21,805,230,32 lb="FunnelChart" tab
+       text @47,813,194,16 t="FunnelChart"
+      link #nav:/data/candlestick-chart @21,839,230,32 lb="CandlestickChart" tab
+       text @47,847,194,16 t="CandlestickChart"
+      link #nav:/data/stacked-bar-chart @21,873,230,32 lb="StackedBarChart" tab
+       text @47,881,194,16 t="StackedBarChart"
+      link #nav:/data/diverging-bars @21,907,230,32 lb="DivergingBars" tab
+       text @47,915,194,16 t="DivergingBars"
+      link #nav:/data/treemap @21,941,230,32 lb="Treemap" tab
+       text @47,949,194,16 t="Treemap"
+      link #nav:/data/heatmap @21,975,230,32 lb="Heatmap" tab
+       text @47,983,194,16 t="Heatmap"
+      link #nav:/data/contribution-calendar @21,1009,230,32 lb="ContributionCalendar" tab
+       text @47,1017,194,16 t="ContributionCalendar"
+      link #nav:/data/gantt-chart @21,1043,230,32 lb="GanttChart" tab
+       text @47,1051,194,16 t="GanttChart"
+      link #nav:/data/calendar-schedule @21,1077,230,32 lb="CalendarSchedule" tab
+       text @47,1085,194,16 t="CalendarSchedule"
+      link #nav:/data/gauge @21,1111,230,32 lb="Gauge" tab
+       text @47,1119,194,16 t="Gauge"
+      link #nav:/data/linear-gauge @21,1145,230,32 lb="LinearGauge" tab
+       text @47,1153,194,16 t="LinearGauge"
+      link #nav:/data/sparkline @21,1179,230,32 lb="Sparkline" tab
+       text @47,1187,194,16 t="Sparkline"
+      link #nav:/data/breakdown-list @21,1213,230,32 lb="BreakdownList" tab
+       text @47,1221,194,16 t="BreakdownList"
+      link #nav:/data/bridge-waterfall @21,1247,230,32 lb="BridgeWaterfall" tab
+       text @47,1255,194,16 t="BridgeWaterfall"
+      link #nav:/data/slope-chart @21,1281,230,32 lb="SlopeChart" tab
+       text @47,1289,194,16 t="SlopeChart"
+      link #nav:/data/category-bar @21,1315,230,32 lb="CategoryBar" tab
+       text @47,1323,194,16 t="CategoryBar"
+      link #nav:/data/delta-bar @21,1349,230,32 lb="DeltaBar" tab
+       text @47,1357,194,16 t="DeltaBar"
+      link #nav:/data/tracker @21,1383,230,32 lb="Tracker" tab
+       text @47,1391,194,16 t="Tracker"
+      link #nav:/data/petal-chart @21,1417,230,32 lb="PetalChart" tab
+       text @47,1425,194,16 t="PetalChart"
+      link #nav:/data/token-usage-chart @21,1451,230,32 lb="TokenUsageChart" tab
+       text @47,1459,194,16 t="TokenUsageChart"
+      link #nav:/data/api-health-monitor @21,1485,230,32 lb="ApiHealthMonitor" tab
+       text @47,1493,194,16 t="ApiHealthMonitor"
+      link #nav:/data/rotation-ruler @21,1519,230,32 lb="RotationRuler" tab
+       text @47,1527,194,16 t="RotationRuler"
+      link #nav:/data/section-preview @21,1553,230,32 lb="SectionPreview" tab
+       text @47,1561,194,16 t="SectionPreview"
+      link #nav:/data/geo-map @21,1587,230,32 lb="GeoMap" tab
+       text @47,1595,194,16 t="GeoMap"
+      link #nav:/data/org-chart @21,1621,230,32 lb="OrgChart" tab
+       text @47,1629,194,16 t="OrgChart"
+      link #nav:/data/trace-waterfall @21,1655,230,32 lb="TraceWaterfall" tab
+       text @47,1663,194,16 t="TraceWaterfall"
+      link #nav:/data/stat-card @21,1689,230,32 lb="StatCard" tab
+       text @47,1697,194,16 t="StatCard"
+      link #nav:/data/level-meter @21,1723,230,32 lb="LevelMeter" tab
+       text @47,1731,194,16 t="LevelMeter"
+      link #nav:/data/usage-meter @21,1757,230,32 lb="UsageMeter" tab
+       text @47,1765,194,16 t="UsageMeter"
+      link #nav:/data/context-meter @21,1791,230,32 lb="ContextMeter" tab
+       text @47,1799,194,16 t="ContextMeter"
+      link #nav:/data/ranking-chart @21,1825,230,32 lb="RankingChart" tab
+       text @47,1833,194,16 t="RankingChart"
+      link #nav:/data/cost-waterfall @21,1859,230,32 lb="CostWaterfall" tab
+       text @47,1867,194,16 t="CostWaterfall"
+      link #nav:/data/guardrail-funnel @21,1893,230,32 lb="GuardrailFunnel" tab
+       text @47,1901,194,16 t="GuardrailFunnel"
+      link #nav:/data/json-viewer @21,1927,230,32 lb="JsonViewer" tab
+       text @47,1935,194,16 t="JsonViewer"
+      link #nav:/data/log-viewer @21,1961,230,32 lb="LogViewer" tab
+       text @47,1969,194,16 t="LogViewer"
+      link #nav:/data/diff @21,1995,230,32 lb="Diff" tab
+       text @47,2003,194,16 t="Diff"
+      link #nav:/data/chart-parts @21,2029,230,32 lb="ChartParts" tab
+       text @47,2037,194,16 t="ChartParts"
+    button #nav:group:effects @21,2063,230,32 lb="Effects" tab
+     text @31,2071,188,16 t="Effects"
+     image @227,2072,14,14 deco
+    generic #nav:group:effects:wrap @21,2097,230,0
+    button #nav:group:modules @21,2099,230,32 lb="Modules" tab
+     text @31,2107,188,16 t="Modules"
+     image @227,2108,14,14 deco
+    generic #nav:group:modules:wrap @21,2133,230,0
+    button #nav:group:blocks @21,2135,230,32 lb="Blocks" tab
+     text @31,2143,188,16 t="Blocks"
+     image @227,2144,14,14 deco
+    generic #nav:group:blocks:wrap @21,2169,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Data / Gauge"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,260.12
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1088.12
+    generic #page-gauge @280,68,800,1072.12
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Gauge"
+      text @280,110,800,22 t="A value on a curved scale with ticks, its bounds and a colour for its threshold."
+      generic @280,140,800,20
+       generic @280,140,42.23,20
+        text @289,143,24.23,14 t="Data"
+       text @330.23,142,80.58,16 t="weft_kit::Gauge"
+     generic #gauge-live @280,184,800,354.8
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A live value"
+       text @301,229,758,18 t="The arc fills to the value; the tone here follows thresholds of 75 and 90."
+      generic @301,259,758,180.8
+       generic @301,259,758,180.8
+        progressbar #gauge-demo @301,259,160,140.8 lb="GPU load"
+         generic @301,259,160,124.8
+          image @301,259,160,160 deco trim_end=1 trim_start=0
+          image @301,259,160,160 deco trim_end=1 trim_start=0
+          image @301,259,160,160 deco trim_end=0.1 trim_start=0
+          generic #gauge-demo:tip @310.91,334.01,5.27,5.27
+          generic @301,315,160,45
+           text @355.96,315,50.09,29 t="10%"
+           text @356.54,346,48.93,14 t="GPU load"
+         generic @313.8,385.8,134.4,14
+          text @313.8,385.8,116.05,14 t="0"
+          text @429.85,385.8,18.35,14 t="100"
+        generic @301,411.8,320,28
+         generic @301,423.8,320,4
+         generic #gauge-value:fill @301,423.8,30,4
+         slider #gauge-value @331,415.8,20,20 lb="GPU load" foc tab
+         generic @351,425.8,270,0
+      generic @301,451.8,758,18
+       generic @301,451.8,758,18
+        text @301,451.8,7.31,18 t="•"
+        text @316.31,451.8,742.69,18 t="Drag the slider or use the arrow keys on it."
+      generic #gauge-live:code @301,481.8,758,36
+       button #gauge-live:code:header @301,481.8,758,36 lb="Code" tab
+        image #gauge-live:code:header:chevron @313,492.8,14,14 deco
+        text @335,491.8,712,16 t="Code"
+       generic #gauge-live:code:wrap @301,517.8,758,0
+     generic #gauge-sizes @280,562.8,800,276.32
+      generic @301,583.8,758,22
+       heading @301,583.8,758,22 t="Sizes and tones"
+      generic @301,617.8,758,152.32
+       generic @301,617.8,758,152.32
+        generic @301,636.52,96,114.88
+         progressbar #gauge-cpu @301,636.52,96,90.88 lb="CPU"
+          generic @301,636.52,96,74.88
+           image @301,636.52,96,96 deco trim_end=1 trim_start=0
+           image @301,636.52,96,96 deco trim_end=1 trim_start=0
+           image @301,636.52,96,96 deco trim_end=0.42 trim_start=0
+           generic #gauge-cpu:tip @335.63,648.05,5.27,5.27
+           generic @301,670.12,96,36
+            text @329.73,670.12,38.53,20 t="42%"
+            text @337.37,692.12,23.27,14 t="CPU"
+          generic @308.68,713.4,80.64,14
+           text @308.68,713.4,62.29,14 t="0"
+           text @370.97,713.4,18.35,14 t="100"
+         text @327.77,735.4,42.46,16 t="size(96)"
+        generic @413,627.16,120,133.6
+         progressbar #gauge-mem @413,627.16,120,109.6 lb="Memory"
+          generic @413,627.16,120,93.6
+           image @413,627.16,120,120 deco trim_end=1 trim_start=0
+           image @413,627.16,120,120 deco trim_end=1 trim_start=0
+           image @413,627.16,120,120 deco trim_end=0.71 trim_start=0
+           generic #gauge-mem:tip @504.65,651.65,5.27,5.27
+           generic @413,669.16,120,41
+            text @451.96,669.16,42.07,25 t="71%"
+            text @451.17,696.16,43.67,14 t="Memory"
+          generic @422.6,722.76,100.8,14
+           text @422.6,722.76,82.45,14 t="0"
+           text @505.05,722.76,18.35,14 t="100"
+         text @422.77,744.76,100.46,16 t="size(120) · Success"
+        generic @549,617.8,144,152.32
+         progressbar #gauge-vram @549,617.8,144,128.32 lb="VRAM"
+          generic @549,617.8,144,112.32
+           image @549,617.8,144,144 deco trim_end=1 trim_start=0
+           image @549,617.8,144,144 deco trim_end=1 trim_start=0
+           image @549,617.8,144,144 deco trim_end=0.91 trim_start=0
+           generic #gauge-vram:tip @671,685.99,8,8
+           generic @549,668.2,144,45
+            text @596.2,668.2,49.61,29 t="91%"
+            text @604.62,699.2,32.76,14 t="VRAM"
+          generic @560.52,732.12,120.96,14
+           text @560.52,732.12,102.61,14 t="0"
+           text @663.13,732.12,18.35,14 t="100"
+         text @566.68,754.12,108.63,16 t="size(144) · stroke(14)"
+      generic #gauge-sizes:code @301,782.12,758,36
+       button #gauge-sizes:code:header @301,782.12,758,36 lb="Code" tab
+        image #gauge-sizes:code:header:chevron @313,793.12,14,14 deco
+        text @335,792.12,712,16 t="Code"
+       generic #gauge-sizes:code:wrap @301,818.12,758,0
+     generic #gauge-range @280,863.12,800,277
+      generic @301,884.12,758,42
+       heading @301,884.12,758,22 t="A range with bounds"
+       text @301,908.12,758,18 t="range maps any scale onto the arc; show_bounds writes its two ends."
+      generic @301,938.12,758,133
+       progressbar #gauge-temp @301,938.12,758,133 lb="Core temperature"
+        generic @605,938.12,150,117
+         image @605,938.12,150,150 deco trim_end=1 trim_start=0
+         image @605,938.12,150,150 deco trim_end=1 trim_start=0
+         image @605,938.12,150,150 deco trim_end=0.56 trim_start=0
+         generic #gauge-temp:tip @692.73,949.9,5.27,5.27
+         generic @605,990.62,150,45
+          text @650.6,990.62,58.8,29 t="68°C"
+          text @633.7,1021.62,92.6,14 t="Core temperature"
+        generic @617,1057.12,126,14
+         text @617,1057.12,108.06,14 t="20"
+         text @725.06,1057.12,17.94,14 t="105"
+      generic #gauge-range:code @301,1083.12,758,36
+       button #gauge-range:code:header @301,1083.12,758,36 lb="Code" tab
+        image #gauge-range:code:header:chevron @313,1094.12,14,14 deco
+        text @335,1093.12,712,16 t="Code"
+       generic #gauge-range:code:wrap @301,1119.12,758,0

@@ -29,15 +29,21 @@ pub(crate) fn text_color(n: &Node, dark: bool) -> Color {
     n.props.color.unwrap_or_else(|| ink(dark))
 }
 
-/// The fill the node's state asks for: its own, or the hover or pressed one.
+/// The fill the node's state asks for: its own, or the hover or pressed one, or, while another
+/// item of its hover group has the light, its `yield_fill` (a clear one is none, so the fill
+/// fades out in its own hue). An item of a hover group shows its hover fill only when it has
+/// the group's light.
 pub(crate) fn fill_target(n: &Node, disabled: bool) -> Option<Color> {
     let p = &n.props;
+    let over = if n.grouped { n.lit } else { n.hovered };
     if disabled {
         p.fill
     } else if n.pressed && p.pressed_fill.is_some() {
         p.pressed_fill
-    } else if n.hovered && p.hover_fill.is_some() {
+    } else if over && p.hover_fill.is_some() {
         p.hover_fill
+    } else if n.yielded {
+        p.yield_fill.filter(|c| c.a > 0.0)
     } else {
         p.fill
     }
@@ -230,6 +236,63 @@ fn translate_paint(paint: &Paint, dx: f32, dy: f32) -> Paint {
     }
 }
 
+/// `cmd` drawn with its colours at `alpha` of their opacity: what a layer of that opacity with
+/// only `cmd` in it draws, without the offscreen texture the layer costs. `None` for a command
+/// that is not one flat shape of its own colours (a gradient, a path that is filled and
+/// stroked, where the stroke over the fill would show through), which keeps its layer.
+fn faded(cmd: &Cmd, alpha: f32) -> Option<Cmd> {
+    let fade = |c: Color| c.with_alpha(c.a * alpha);
+    Some(match cmd {
+        Cmd::Rect {
+            rect,
+            radii,
+            paint: Paint::Solid(c),
+        } => Cmd::Rect {
+            rect: *rect,
+            radii: *radii,
+            paint: Paint::Solid(fade(*c)),
+        },
+        Cmd::Border {
+            rect,
+            radii,
+            widths,
+            colors,
+            kind,
+        } => Cmd::Border {
+            rect: *rect,
+            radii: *radii,
+            widths: *widths,
+            colors: colors.map(fade),
+            kind: *kind,
+        },
+        Cmd::Text {
+            origin,
+            layout,
+            colors,
+        } => Cmd::Text {
+            origin: *origin,
+            layout: Arc::clone(layout),
+            colors: colors.iter().map(|c| fade(*c)).collect(),
+        },
+        Cmd::Image {
+            rect,
+            radii,
+            image,
+            opacity,
+            tint,
+            exact,
+        } => Cmd::Image {
+            rect: *rect,
+            radii: *radii,
+            image: Arc::clone(image),
+            opacity: opacity * alpha,
+            tint: *tint,
+            exact: *exact,
+        },
+        _ => return None,
+    })
+}
+
 fn push_translated(src: &[Cmd], dx: f32, dy: f32, out: &mut Vec<Cmd>) {
     out.reserve(src.len());
     let shift = Transform::translate(dx, dy);
@@ -369,6 +432,9 @@ pub(crate) struct PaintFrame<'a> {
 struct PaintResources<'a> {
     icons: &'a mut IconCache,
     stats: &'a mut Stats,
+    /// The focus ring, held back until the siblings of its element are drawn, so that none of
+    /// them is drawn over it (a ring reaches past its element into the gap between them).
+    ring: Vec<Cmd>,
 }
 
 pub(crate) fn display_list(
@@ -403,7 +469,11 @@ pub(crate) fn display_list(
         env_hash: env_hash(theme, scale, backdrop),
     };
     let mut cmds = Vec::new();
-    let mut res = PaintResources { icons, stats };
+    let mut res = PaintResources {
+        icons,
+        stats,
+        ring: Vec::new(),
+    };
     let mut clear = paper(dark);
     if let Some(material) = backdrop.window {
         if backdrop.system {
@@ -415,11 +485,13 @@ pub(crate) fn display_list(
     }
     if !nodes.is_empty() {
         node(nodes, 0, &ctx, false, (0.0, 0.0), &mut res, &mut cmds);
+        cmds.append(&mut res.ring);
         // The overlays are drawn over all of it, where they are in the window and not where they
         // were written, the one later in the tree over the one before it.
         for i in 1..nodes.len() {
             if nodes[i].props.overlay.is_some() {
                 node(nodes, i, &ctx, false, (0.0, 0.0), &mut res, &mut cmds);
+                cmds.append(&mut res.ring);
             }
         }
         // What the pointer holds is over all of it, where the pointer has it.
@@ -427,6 +499,7 @@ pub(crate) fn display_list(
             if nodes[i].lift.is_some() && !nodes[i].leaving {
                 let off = carried_around(nodes, i);
                 node(nodes, i, &ctx, false, off, &mut res, &mut cmds);
+                cmds.append(&mut res.ring);
             }
         }
     }
@@ -444,6 +517,10 @@ const BACKDROP_LAYER: u64 = 1 << 40;
 
 /// The ids of the layers that take a material's place out of the picture.
 const MATERIAL_LAYER: u64 = 1 << 41;
+
+/// The ids of the layers that hold a text with a sheen, and of the masks of its band.
+const SHEEN_LAYER: u64 = 1 << 42;
+const SHEEN_MASK_LAYER: u64 = 1 << 43;
 
 /// The paint of a gradient over `rect`.
 pub(crate) fn gradient_paint(g: &Gradient, rect: Rect) -> Paint {
@@ -493,7 +570,7 @@ pub(crate) fn moved(r: Rect, dx: f32, dy: f32) -> Rect {
 
 /// Where the space of node `i`'s parent is in the window: the shifts and the carrying of what
 /// the node is in.
-fn carried_around(nodes: &[Node], i: usize) -> (f64, f64) {
+pub(crate) fn carried_around(nodes: &[Node], i: usize) -> (f64, f64) {
     let mut off = (0.0, 0.0);
     let mut at = nodes[i].parent;
     while let Some(a) = at {
@@ -665,6 +742,7 @@ fn node(
         let p = &n.props;
         let own_dynamic = n.anim.is_some()
             || n.ease.is_some()
+            || n.ease_w.is_some()
             || n.field.is_some()
             || matches!(p.part, Part::Text | Part::Placeholder)
             || n.video.is_some()
@@ -673,11 +751,12 @@ fn node(
             || n.lift.is_some()
             || n.nudge != 0.0
             || p.overlay.is_some()
-            || p.reveal
+            || p.reveal.is_some()
             || p.animate.is_some()
             || p.enter.is_some()
             || p.exit.is_some()
             || p.ease_height.is_some()
+            || p.ease_width.is_some()
             || ctx.ring == Some(i)
             || ctx.focus == Some(i)
             || n.selected.is_some()
@@ -705,6 +784,70 @@ fn node(
     };
 
     let start = cmds.len();
+    let open = open(nodes, i, ctx, disabled, off, res, cmds);
+    // What is kept at the top of a scroll view is drawn after what passes under it, and a
+    // z-index puts a child over or under its siblings; what the pointer holds is drawn last
+    // of all, elsewhere.
+    let order: Vec<usize> = stack(nodes, i).into_owned();
+    // A child's ring, kept from the next child's own children and drawn over all of its siblings.
+    let mut ring = Vec::new();
+    for &c in &order {
+        if nodes[c].props.overlay.is_some() || nodes[c].lift.is_some() {
+            // An overlay or lifted child is skipped here and painted in the top-level pass.
+            dynamic = true;
+            continue;
+        }
+        dynamic |= node(nodes, c, ctx, open.child_disabled, open.inner, res, cmds);
+        ring.append(&mut res.ring);
+    }
+    cmds.append(&mut ring);
+    close(nodes, i, ctx, &open, res, cmds);
+    if !dynamic && cmds.len() > start {
+        keep_paint(nodes, i, &order, ctx, disabled, off, &open, &cmds[start..]);
+    } else if dynamic {
+        nodes[i].paint = None;
+    }
+    dynamic
+}
+
+/// What `node` drew of a node before its children that it closes after them. The drawing is
+/// done out of `node` (`open`, `close`, `keep_paint`): a command is big, and a debug build keeps
+/// a slot in the frame for each one made, so `node`, which recurses, would cost kilobytes for
+/// each level of the tree.
+struct Opened {
+    child_disabled: bool,
+    /// Where the children's space is in the layer they are drawn in.
+    inner: (f64, f64),
+    rect: Rect,
+    radii: Radii,
+    radius: [f32; 4],
+    opacity: f32,
+    layer: bool,
+    fades: bool,
+    layer_at: usize,
+    eff_off: (f64, f64),
+    dx: f32,
+    dy: f32,
+    border_spec: Option<(f32, Color)>,
+    clips: bool,
+    has_clip_path: bool,
+    has_scroll: bool,
+    hovered: bool,
+    pressed: bool,
+}
+
+/// Draws what the node at `i` has under its children: its material, shadows, fill, border,
+/// picture and text, in a layer or a clip that `close` ends.
+#[inline(never)]
+fn open(
+    nodes: &[Node],
+    i: usize,
+    ctx: &Ctx,
+    disabled: bool,
+    off: (f64, f64),
+    res: &mut PaintResources<'_>,
+    cmds: &mut Vec<Cmd>,
+) -> Opened {
     let n = &nodes[i];
     let p = &n.props;
     let child_disabled = disabled || p.disabled;
@@ -713,6 +856,8 @@ fn node(
     let (cx, cy) = n.carried();
     let eff_off = (off.0 + f64::from(cx), off.1 + f64::from(cy));
     let layer = look.opacity < 1.0 || !look.xf.is_identity() || p.blend != BlendMode::Normal;
+    // A layer for opacity alone that holds one shape is that shape drawn fainter (`faded`).
+    let fades = look.xf.is_identity() && p.blend == BlendMode::Normal;
     let here = if layer { (0.0, 0.0) } else { eff_off };
     let (dx, dy) = (here.0 as f32, here.1 as f32);
     let rect = moved(look.rect, dx, dy);
@@ -767,6 +912,7 @@ fn node(
         }));
         cmds.push(Cmd::PopLayer);
     }
+    let layer_at = cmds.len();
     if layer {
         cmds.push(Cmd::PushLayer(Layer {
             id: i as u64 + 1,
@@ -885,7 +1031,7 @@ fn node(
             rect.w - n.border[1] - n.border[3] - n.padding[1] - n.padding[3],
             rect.h - n.border[0] - n.border[2] - n.padding[0] - n.padding[2],
         );
-        cmds.extend(crate::vector::command(spec, inner, look.trim));
+        path_cmd(spec, n.anim.as_ref(), inner, look.trim, cmds);
     }
     if p.image.is_some() || p.video.is_some() {
         let inner = Rect::new(
@@ -921,17 +1067,43 @@ fn node(
                 ink = ink.with_alpha(ink.a * 0.5);
             }
         }
-        let colors = match &p.para.spans {
+        let mut colors = match &p.para.spans {
             Some(spans) => rich::run_colors(spans, ink),
             None => Arc::from([ink]),
         };
         let editing = field.filter(|&(f, _)| ctx.focus == Some(f)).map(|(f, st)| {
+            let props = nodes[f].props.field.as_deref();
             (
                 st,
-                nodes[f].props.field.as_deref().is_some_and(|f| f.read_only),
+                props.is_some_and(|f| f.read_only),
+                props
+                    .and_then(|f| f.caret)
+                    .unwrap_or(ctx.theme.colors.text_strong),
             )
         });
-        if let Some((st, _)) = editing {
+        // A field whose text is drawn clear (an editor that draws its text under it) still
+        // shows what an input method composes, and the line under it: in the caret's colour,
+        // or the strongest text when that is clear too.
+        let mut composing_ink = ink;
+        if let Some((st, _, caret_ink)) = editing
+            && p.part == Part::Text
+            && ink.a == 0.0
+            && let Some(range) = st.buf.preedit_range()
+        {
+            composing_ink = if caret_ink.a > 0.0 {
+                caret_ink
+            } else {
+                ctx.theme.colors.text_strong
+            };
+            // `field::part_els` makes the composition a run of its own, after the text before
+            // it.
+            let mut runs = colors.to_vec();
+            if let Some(c) = runs.get_mut(usize::from(range.start > 0)) {
+                *c = composing_ink;
+            }
+            colors = runs.into();
+        }
+        if let Some((st, _, _)) = editing {
             selection(st, layout, origin, ctx.theme.colors.selection, cmds);
         }
         if let Some(range) = &n.selected
@@ -961,11 +1133,57 @@ fn node(
         if let Some((_, st)) = field.filter(|_| p.part == Part::Text) {
             marks(st, layout, origin, &ctx.theme.colors, cmds);
         }
+        let sheen = p.sheen.as_ref().filter(|_| !layout.glyphs.is_empty());
+        // The words lit by a band of light: drawn once in a layer of their own, which a mask
+        // of the band's opacity at its place on the laid-out lines then takes from. The layer
+        // holds the lines where they are drawn (a line aligned to the centre or the end, or
+        // right to left, starts past the layout's start).
+        let sheen_at = sheen.map(|sh| {
+            let em = layout.glyphs.iter().fold(0.0f32, |m, g| m.max(g.size));
+            let pad = 2.0 + 0.3 * em;
+            let (x0, x1) = layout.lines.iter().fold((f32::MAX, f32::MIN), |(a, b), l| {
+                (a.min(l.x), b.max(l.x + l.width))
+            });
+            let bounds = Rect::new(
+                origin.x + x0 - pad,
+                origin.y - pad,
+                (x1 - x0) + pad * 2.0,
+                layout.size.h + pad * 2.0,
+            );
+            cmds.push(Cmd::PushLayer(Layer {
+                id: SHEEN_LAYER | i as u64,
+                bounds,
+                radii: Radii::ZERO,
+                // A hair under one: a layer at one is drawn inline, and the mask would then
+                // take from what is under the words too.
+                opacity: 1.0 - f32::EPSILON,
+                transform: Transform::IDENTITY,
+                blend: BlendMode::Normal,
+                filters: Vec::new(),
+                backdrop: Vec::new(),
+            }));
+            (sh, bounds)
+        });
         cmds.push(Cmd::Text {
             origin,
             layout: Arc::clone(layout),
             colors,
         });
+        if let Some((sh, bounds)) = sheen_at {
+            cmds.push(Cmd::PushLayer(Layer {
+                id: SHEEN_MASK_LAYER | i as u64,
+                bounds,
+                radii: Radii::ZERO,
+                opacity: 1.0,
+                transform: Transform::IDENTITY,
+                blend: BlendMode::DestinationIn,
+                filters: Vec::new(),
+                backdrop: Vec::new(),
+            }));
+            sheen_mask(sh, layout, origin, bounds, n.anim.as_ref(), cmds);
+            cmds.push(Cmd::PopLayer);
+            cmds.push(Cmd::PopLayer);
+        }
         if let Some((f, st)) = field.filter(|_| p.part == Part::Text) {
             spelling(
                 st,
@@ -976,40 +1194,65 @@ fn node(
                 cmds,
             );
         }
-        if let Some((st, read_only)) = editing {
-            composition(st, layout, origin, ink, cmds);
+        if let Some((st, read_only, caret_ink)) = editing {
+            composition(st, layout, origin, composing_ink, cmds);
             if !read_only {
                 let empty = p.part == Part::Placeholder;
-                caret(
-                    st,
-                    layout,
-                    origin,
-                    empty,
-                    ctx.theme.colors.text_strong,
-                    cmds,
-                );
+                caret(st, layout, origin, empty, caret_ink, cmds);
             }
         }
         rich::paint_over(nodes, i, look.text, (dx, dy), cmds);
     }
-    let inner = (here.0 + n.shift.0, here.1 + n.shift.1);
-    let clips = n.clips();
-    let has_clip_path = p.clip_path.is_some();
-    let has_scroll = n.scroll.is_some();
-    let hovered = n.hovered;
-    let pressed = n.pressed;
-    // What is kept at the top of a scroll view is drawn after what passes under it, and a
-    // z-index puts a child over or under its siblings; what the pointer holds is drawn last
-    // of all, elsewhere.
-    let order: Vec<usize> = stack(nodes, i).into_owned();
-    for &c in &order {
-        if nodes[c].props.overlay.is_some() || nodes[c].lift.is_some() {
-            // An overlay or lifted child is skipped here and painted in the top-level pass.
-            dynamic = true;
-            continue;
-        }
-        dynamic |= node(nodes, c, ctx, child_disabled, inner, res, cmds);
+    Opened {
+        child_disabled,
+        inner: (here.0 + n.shift.0, here.1 + n.shift.1),
+        rect,
+        radii,
+        radius: look.radius,
+        opacity: look.opacity,
+        layer,
+        fades,
+        layer_at,
+        eff_off,
+        dx,
+        dy,
+        border_spec,
+        clips,
+        has_clip_path: p.clip_path.is_some(),
+        has_scroll: n.scroll.is_some(),
+        hovered: n.hovered,
+        pressed: n.pressed,
     }
+}
+
+/// Draws what the node at `i` has over its children (its scroll bars, the border of a box that
+/// clips, its focus ring) and ends what `open` began.
+#[inline(never)]
+fn close(
+    nodes: &[Node],
+    i: usize,
+    ctx: &Ctx,
+    open: &Opened,
+    res: &mut PaintResources<'_>,
+    cmds: &mut Vec<Cmd>,
+) {
+    let Opened {
+        rect,
+        radii,
+        radius,
+        opacity,
+        layer,
+        fades,
+        layer_at,
+        eff_off,
+        dx,
+        dy,
+        border_spec,
+        clips,
+        has_clip_path,
+        has_scroll,
+        ..
+    } = *open;
     if has_scroll && let Some(sc) = &nodes[i].scroll {
         bars(
             rect,
@@ -1043,6 +1286,9 @@ fn node(
                 ring_color()
             }
         });
+        // In a layer of its own (turned, sunk by a press, fading) the ring goes with the
+        // element; otherwise it waits for the element's siblings, and is drawn over them.
+        let out: &mut Vec<Cmd> = if layer { &mut *cmds } else { &mut res.ring };
         let mut draw = |around: Rect, offset: f32, radius: [f32; 4]| {
             let reach = offset + RING_WIDTH;
             let outer = Rect::new(
@@ -1051,7 +1297,7 @@ fn node(
                 around.w + 2.0 * reach,
                 around.h + 2.0 * reach,
             );
-            cmds.push(Cmd::Border {
+            out.push(Cmd::Border {
                 rect: outer,
                 radii: corners(radius.map(|r| r + reach)).clamp_to(outer.size()),
                 widths: Edges::all(RING_WIDTH),
@@ -1060,7 +1306,7 @@ fn node(
             });
         };
         if nodes[i].frags.is_empty() {
-            draw(rect, RING_OFFSET, look.radius);
+            draw(rect, RING_OFFSET, radius);
         } else {
             // A link that wraps has a ring around each of its pieces.
             for f in &nodes[i].frags {
@@ -1069,30 +1315,56 @@ fn node(
         }
     }
     if layer {
-        cmds.push(Cmd::PopLayer);
-    }
-    if !dynamic && cmds.len() > start {
-        let has_layer = cmds[start..].iter().any(|c| matches!(c, Cmd::PushLayer(_)));
-        // Free redundant caches on unkeyed/non-memo children once absorbed by this parent so
-        // deep static subtrees hold ~1x command memory rather than duplicating at every level.
-        for &c in &order {
-            if nodes[c].props.key.is_none() && nodes[c].memo_version.is_none() {
-                nodes[c].paint = None;
+        let one = (fades && cmds.len() == layer_at + 2)
+            .then(|| faded(&cmds[layer_at + 1], opacity.clamp(0.0, 1.0)))
+            .flatten();
+        match one {
+            Some(one) => {
+                // Drawn where the layer would have put it.
+                cmds.truncate(layer_at);
+                push_translated(
+                    std::slice::from_ref(&one),
+                    eff_off.0 as f32,
+                    eff_off.1 as f32,
+                    cmds,
+                );
             }
+            None => cmds.push(Cmd::PopLayer),
         }
-        nodes[i].paint = Some(Box::new(PaintCache {
-            cmds: cmds[start..].to_vec(),
-            env_hash: ctx.env_hash,
-            disabled,
-            hovered,
-            pressed,
-            off,
-            has_layer,
-        }));
-    } else if dynamic {
-        nodes[i].paint = None;
     }
-    dynamic
+}
+
+/// Keeps what the node at `i` drew, `drawn`, to be drawn again as it is while nothing about it
+/// changes.
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+fn keep_paint(
+    nodes: &mut [Node],
+    i: usize,
+    order: &[usize],
+    ctx: &Ctx,
+    disabled: bool,
+    off: (f64, f64),
+    open: &Opened,
+    drawn: &[Cmd],
+) {
+    let has_layer = drawn.iter().any(|c| matches!(c, Cmd::PushLayer(_)));
+    // Free redundant caches on unkeyed/non-memo children once absorbed by this parent so
+    // deep static subtrees hold ~1x command memory rather than duplicating at every level.
+    for &c in order {
+        if nodes[c].props.key.is_none() && nodes[c].memo_version.is_none() {
+            nodes[c].paint = None;
+        }
+    }
+    nodes[i].paint = Some(Box::new(PaintCache {
+        cmds: drawn.to_vec(),
+        env_hash: ctx.env_hash,
+        disabled,
+        hovered: open.hovered,
+        pressed: open.pressed,
+        off,
+        has_layer,
+    }));
 }
 
 /// The overlay bars of a scroll view drawn in `rect`: a track while the pointer is over a bar,
@@ -1186,6 +1458,69 @@ fn highlight(
             radii: Radii::all(2.0).clamp_to(rect.size()),
             paint: Paint::Solid(color),
         });
+    }
+}
+
+/// The command of a vector `spec` in `inner`: a line whose values changed morphs to them. Out
+/// of `node`, so the frame of its recursion keeps none of this.
+fn path_cmd(
+    spec: &crate::vector::PathSpec,
+    anim: Option<&crate::motion::Anim>,
+    inner: Rect,
+    trim: (f32, f32),
+    cmds: &mut Vec<Cmd>,
+) {
+    match anim.and_then(|a| a.morph_path()) {
+        Some(path) => {
+            let morphed = crate::vector::PathSpec {
+                path: Arc::new(path),
+                ..spec.clone()
+            };
+            cmds.extend(crate::vector::command(&morphed, inner, trim));
+        }
+        None => cmds.extend(crate::vector::command(spec, inner, trim)),
+    }
+}
+
+/// The mask of a text's sheen (`El::text_sheen`), inside the layer `bounds`: the band runs
+/// along the lines in reading order, as one line laid end to end, each line in its own
+/// direction; the node's sweep says how far along it is. Each line takes the strip of the
+/// layer down to the next line's top, so the strips meet without overlapping.
+fn sheen_mask(
+    sh: &crate::el::Sheen,
+    layout: &weft_text::TextLayout,
+    origin: Point,
+    bounds: Rect,
+    anim: Option<&crate::motion::Anim>,
+    cmds: &mut Vec<Cmd>,
+) {
+    let total: f32 = layout.lines.iter().map(|l| l.width).sum();
+    let sweep = anim.map_or(1.0, crate::motion::Anim::sweep);
+    let half = sh.band / 2.0;
+    let mut along = -half + sweep * (total + sh.band);
+    for (k, line) in layout.lines.iter().enumerate() {
+        let top = if k == 0 { bounds.y } else { origin.y + line.y };
+        let bottom = layout
+            .lines
+            .get(k + 1)
+            .map_or(bounds.y + bounds.h, |next| origin.y + next.y);
+        let centre = if line.rtl {
+            origin.x + line.x + line.width - along
+        } else {
+            origin.x + line.x + along
+        };
+        let y = origin.y + line.y + line.height / 2.0;
+        cmds.push(Cmd::Rect {
+            rect: Rect::new(bounds.x, top, bounds.w, (bottom - top).max(0.0)),
+            radii: Radii::ZERO,
+            paint: Paint::Linear {
+                start: Point::new(centre - half, y),
+                end: Point::new(centre + half, y),
+                stops: Arc::clone(&sh.stops),
+                repeat: false,
+            },
+        });
+        along -= line.width;
     }
 }
 

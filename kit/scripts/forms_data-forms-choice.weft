@@ -1,0 +1,125 @@
+# Form controls, choosing: Checkbox, RadioButton, RadioGroup, RadioCards, Switch, Select,
+# MultiSelect and Combobox.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/forms_data-forms-choice.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:form-controls
+settle
+
+# Checkbox: one child of three is on, so the parent is mixed; a press turns them all on.
+press nav:/form-controls/checkbox
+settle
+expect page-checkbox w > 600
+snapshot forms_data-checkbox-light
+expect-a11y checkbox-all states contains mixed
+press checkbox-all
+settle
+expect checkbox-1 checked = true
+expect checkbox-all checked = true
+press checkbox-all
+settle
+expect checkbox-0 checked = false
+focus checkbox-terms
+key Space
+settle
+expect checkbox-terms-readout text = "Accepted"
+expect checkbox-disabled disabled = true
+
+press nav:/form-controls/radio-button
+settle
+expect page-radio-button w > 600
+press radio-button-2
+settle
+expect radio-button-2 checked = true
+expect radio-button-readout text = "Size: Large"
+snapshot forms_data-radio-button-light
+
+# RadioGroup: the arrow keys take the choice they reach and skip the disabled one.
+press nav:/form-controls/radio-group
+settle
+expect page-radio-group w > 600
+expect-a11y radio-group-plan role = radio-group
+focus radio-group-plan:1
+key ArrowUp
+expect radio-group-plan:0 checked = true
+expect radio-group-readout text = "Plan: Free"
+key ArrowDown
+key ArrowDown
+expect radio-group-plan:0 checked = true
+press radio-group-layout:2
+settle
+expect radio-group-layout:2 checked = true
+snapshot forms_data-radio-group-light
+
+press nav:/form-controls/radio-cards
+settle
+expect page-radio-cards w > 600
+press radio-cards-plan:1
+settle
+expect radio-cards-readout text = "Chosen: Team"
+expect radio-cards-column:1 checked = true
+expect radio-cards-plan:2 disabled = true
+snapshot forms_data-radio-cards-light
+
+press nav:/form-controls/switch
+settle
+expect page-switch w > 600
+expect-a11y switch-notify role = switch
+press switch-notify
+settle
+expect switch-notify checked = false
+expect switch-readout text = "Notifications are off"
+press switch-large
+settle
+expect switch-small checked = true
+snapshot forms_data-switch-light
+dark on
+settle
+snapshot forms_data-switch-dark
+dark off
+settle
+
+# Select: open, walk with the keys, choose.
+press nav:/form-controls/select
+settle
+expect page-select w > 600
+press select-region
+settle
+expect select-region:list w > 100
+snapshot forms_data-select-open-light
+press select-region:list:2
+settle
+expect-missing select-region:list
+expect select-readout text = "Region: South America"
+
+# MultiSelect: a chip goes with its remove button; the list adds one back.
+press nav:/form-controls/multi-select
+settle
+expect page-multi-select w > 600
+press multi-select-labels:trigger
+settle
+expect multi-select-labels:opt:docs w > 50
+press multi-select-labels:opt:docs
+settle
+expect multi-select-readout text = "Selected: bug, perf, docs"
+snapshot forms_data-multi-select-open-light
+key Escape
+settle
+
+# Combobox: any text is a value; a suggestion fills it in.
+press nav:/form-controls/combobox
+settle
+expect page-combobox w > 600
+focus combobox-fruit:field
+type ap
+settle
+expect combobox-fruit:opt:0 w > 50
+snapshot forms_data-combobox-open-light
+key ArrowDown
+key Enter
+settle
+expect combobox-readout text = "Text: Apple"

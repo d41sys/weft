@@ -1,11 +1,11 @@
-//! Rotary studio [`Knob`] control (inspired by `rune-knobs`) with vector arc track, vertical
+//! Rotary studio [`Knob`] control with vector arc track, vertical
 //! pointer-drag scrubbing, `Shift` fine precision, keyboard arrow stepping, and value readout.
 
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Cap, Cursor, Cx, DragEvent, DragPhase, El, Family, Key, KeyEvent, Path, Point,
-    Rect, Role, col, el, path, text,
+    Act, Adjust, Align, Cap, Cursor, Cx, DragEvent, DragPhase, El, Family, Key, KeyEvent, Path,
+    Point, Rect, Role, col, el, path, text,
 };
 
 use crate::look::{Handler, gentle, pressable};
@@ -181,11 +181,30 @@ impl<S: 'static> Knob<S> {
         let dot_y = cy_p + inner_r * angle_rad.sin() - 2.5;
 
         let cap_d = (d - 14.0).max(20.0);
+        let min = self.min;
+        let max = self.max;
+        let step = if self.step > 0.0 {
+            self.step
+        } else {
+            span / 100.0
+        };
+        let value = self.value;
+        let formatted = if self.decimals == 0 {
+            format!("{}", self.value.round() as i64)
+        } else {
+            format!("{:.*}", self.decimals, self.value)
+        };
+        let readout = match self.unit {
+            Some(u) => format!("{formatted}{u}"),
+            None => formatted,
+        };
+
         let mut dial = el()
             .key(self.key.clone())
             .role(Role::Slider)
             .label(self.label.clone())
-            .range(self.value, self.min, self.max, self.step)
+            .range(value, min, max, step)
+            .value_text(readout.clone())
             .size(d, d)
             .shrink(0.0)
             .radius(d * 0.5)
@@ -242,10 +261,6 @@ impl<S: 'static> Knob<S> {
                     }),
             );
 
-        let min = self.min;
-        let max = self.max;
-        let step = self.step.max(span / 100.0);
-        let value = self.value;
         let key_str = self.key.as_str().to_string();
 
         if !self.disabled {
@@ -272,6 +287,18 @@ impl<S: 'static> Knob<S> {
                     DragPhase::End => {
                         get(s).end();
                     }
+                });
+            }
+
+            if let Some(cb) = self.on_change.clone() {
+                dial = dial.on_adjust_with(move |s, a, adjust| {
+                    let raw = match adjust {
+                        Adjust::Increment => value + step,
+                        Adjust::Decrement => value - step,
+                        Adjust::Set(v) if v.is_finite() => v,
+                        Adjust::Set(_) => return,
+                    };
+                    cb(s, a, snap_knob(raw, min, max, step));
                 });
             }
 
@@ -309,15 +336,6 @@ impl<S: 'static> Knob<S> {
         }
 
         let dial = pressable(t, dial, self.disabled);
-        let formatted = if self.decimals == 0 {
-            format!("{}", self.value.round() as i64)
-        } else {
-            format!("{:.*}", self.decimals, self.value)
-        };
-        let readout = match self.unit {
-            Some(u) => format!("{formatted}{u}"),
-            None => formatted,
-        };
 
         col()
             .align(Align::Center)
@@ -331,7 +349,11 @@ impl<S: 'static> Knob<S> {
                     .weight(t.text.weight.medium)
                     .color(c.text_strong),
             )
-            .child(text(self.label).font_size(11.0).color(c.text_muted))
+            .child(
+                text(self.label)
+                    .font_size(t.text.xs.size)
+                    .color(c.text_muted),
+            )
     }
 }
 

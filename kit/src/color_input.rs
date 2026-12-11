@@ -4,12 +4,13 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Color, Cross, Cx, El, Family, Key, Placement, Role, Side, col, el, overlay, row,
-    text, text_field,
+    Act, Align, Color, Cross, Cx, El, Family, Key, Placement, Role, Side, el, overlay, text_field,
 };
 
+use crate::button::{Button, ButtonVariant};
 use crate::color_picker::{ColorPicker, Hsv};
-use crate::look::{Handler, held, hover, popover_enter, popover_exit, pressable, quick};
+use crate::input_shell::{InputShell, InputSize};
+use crate::look::{Handler, Inset, Press, Pressing, overlay_surface, pressable, quick};
 
 /// Display & parse format for [`ColorInput`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -171,36 +172,41 @@ impl<S: 'static> ColorInput<S> {
         let t = cx.theme();
         let c = &t.colors;
         let anchor_key = format!("{}:shell", self.key);
-        let focused = self.model.open || cx.focus_within(self.key.as_str());
+        let input_key = format!("{}:input", self.key);
+        let focused = self.model.open || cx.is_focused(&input_key);
         let shown = self
             .model
             .draft
             .clone()
             .unwrap_or_else(|| self.model.format.format(self.value));
 
+        // The swatch and the format button are the field's action size, nested in it.
+        let size = InputSize::Medium;
+        let nest = Inset::of(t);
+        let side = size.action().height();
         let mut swatch = el()
             .key(format!("{}:swatch", self.key))
             .role(Role::Button)
             .label("Open color picker")
-            .size(22.0, 22.0)
+            .size(side, side)
             .shrink(0.0)
-            .radius(t.radii.small)
+            .radius(nest.radius)
             .fill(self.value.to_color())
             .border(1.0, c.line_strong)
-            .pressed_scale(0.92)
+            .press(t, Press::Compact)
             .animate(quick(t));
         if let Some(get) = self.get {
             swatch = swatch.on_press_with(move |s, _| get(s).toggle());
         }
-        let swatch = pressable(t, swatch, false).focus_ring(Color::TRANSPARENT);
+        let swatch = pressable(t, swatch, false);
 
-        let mut field = text_field(format!("{}:input", self.key))
+        let mut field = text_field(input_key)
             .label(self.label.clone())
             .value(&shown)
             .grow(1.0)
             .h_full()
             .align(Align::Center)
-            .font_size(t.text.sm.size)
+            .font_size(crate::look::input_font_size(t))
             .family(Family::Mono)
             .color(c.text_strong)
             .focus_ring(Color::TRANSPARENT);
@@ -218,47 +224,25 @@ impl<S: 'static> ColorInput<S> {
             field = field.on_submit(move |s, _| get(s).clear_draft());
         }
 
-        let mut fmt_pill = row()
-            .key(format!("{}:fmt", self.key))
-            .role(Role::Button)
-            .label("Switch color format")
-            .h(22.0)
-            .pad_xy(6.0, 0.0)
-            .shrink(0.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(c.sunken)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
-            .border(1.0, c.line)
-            .animate(quick(t))
-            .child(
-                text(self.model.format.tag())
-                    .font_size(10.5)
-                    .family(Family::Mono)
-                    .weight(t.text.weight.medium)
-                    .color(c.text_muted),
-            );
+        let mut fmt_pill = Button::new(format!("{}:fmt", self.key), self.model.format.tag())
+            .variant(ButtonVariant::Secondary)
+            .size(size.action());
         if let Some(get) = self.get {
-            fmt_pill = fmt_pill.on_press_with(move |s, _| get(s).cycle_format());
+            fmt_pill = fmt_pill.on_press(move |s, _| get(s).cycle_format());
         }
-        let fmt_pill = pressable(t, fmt_pill, false).focus_ring(Color::TRANSPARENT);
+        let fmt_pill = fmt_pill.build(cx).label("Switch color format");
 
-        let shell = row()
+        let shell = InputShell::new()
             .key(anchor_key.clone())
-            .w_full()
-            .h(36.0)
-            .align(Align::Center)
+            .size(size)
+            .focused(focused)
             .gap(8.0)
-            .pad_xy(7.0, 0.0)
-            .fill(c.raised)
-            .border(1.0, if focused { c.accent } else { c.line })
-            .hover_border(if focused { c.accent } else { c.line_strong })
-            .radius(t.radii.medium)
-            .animate(quick(t))
+            .pad_x(nest.pad(1.0), nest.pad(1.0))
             .child(swatch)
             .child(field)
-            .child(fmt_pill);
+            .trailing(fmt_pill)
+            .build(cx)
+            .w_full();
 
         if !self.model.open {
             return el().key(self.key).w_full().child(shell);
@@ -275,32 +259,19 @@ impl<S: 'static> ColorInput<S> {
             });
         }
 
-        let panel = col()
-            .pad(10.0)
-            .fill(c.raised)
-            .border(
-                1.0,
-                if t.scheme.is_dark() {
-                    c.line_strong
-                } else {
-                    c.line
-                },
-            )
-            .radius(t.radii.medium)
-            .child(picker.build(cx));
-
-        let mut ov = overlay()
-            .key(format!("{}:ov", self.key))
-            .anchor(anchor_key)
-            .placement(
-                Placement::default()
-                    .side(Side::Bottom)
-                    .cross(Cross::Start)
-                    .gap(4.0),
-            )
-            .enter(popover_enter(t))
-            .exit(popover_exit(t))
-            .child(panel);
+        let mut ov = overlay_surface(
+            t,
+            overlay()
+                .key(format!("{}:ov", self.key))
+                .anchor(anchor_key)
+                .placement(
+                    Placement::default()
+                        .side(Side::Bottom)
+                        .cross(Cross::Start)
+                        .gap(4.0),
+                )
+                .child(picker.framed(false).build(cx)),
+        );
         if let Some(get) = self.get {
             ov = ov.on_dismiss(move |s| get(s).close());
         }

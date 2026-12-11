@@ -19,6 +19,22 @@
 //! platform) and `Diff` (one column or two, changed words, folds, comments on lines); the rows of
 //! each are those of a `list`, so only the rows in view are built.
 //!
+//! ## Layered Architecture
+//!
+//! `weft-kit` is organized into five strict composition layers (`A < B` means `B` composes from
+//! `A`, never the reverse). Every type is available both at the crate root and under its layer
+//! namespace:
+//!
+//! 1. [`foundations`] — theme hover/surface helpers, typography, tones, choices, selection, and
+//!    headless state
+//! 2. [`primitives`] — the canonical core (buttons, cards, tags, dividers, status indicators,
+//!    option rows, segment tracks, input shells, keycaps), then overlays, dialogs, popovers,
+//!    tabs, and chrome; and
+//!    [`effects`] — the `*Fx` set: text, content and ambient effects drawn by weft
+//! 3. [`controls`] & [`dataviz`] — form inputs, pickers, sliders, charts, tables, trees, and diffs
+//! 4. [`modules`] — AI/agent workflows, chat, code editor, inspector, studio, media, and enterprise
+//! 5. [`blocks`] — composed landing heroes, CTA sections, dashboards, settings, and page templates
+//!
 //! What a part must remember between frames beyond the app's own values lives in a small model
 //! the app keeps in its state ([`SliderModel`], [`Toasts`], [`SplitModel`], ...), and a part
 //! is bound to it with a function from the state to the model (`fn(&mut S) -> &mut Model`), so
@@ -27,68 +43,132 @@
 #![forbid(unsafe_code)]
 
 mod action_bar;
+mod agent_chat;
+mod agent_studio;
 mod agent_ui;
+mod ai_mascot;
+mod ai_ops;
 mod alignment_matrix;
 mod angle_slider;
-mod badge;
+mod animation;
+mod app_patterns;
+mod arrow;
+mod avatar;
+mod background;
+mod block_quote;
+mod board;
+mod book;
+mod brand_marks;
 mod breadcrumb;
+mod breakdown_list;
+mod breakpoint;
 mod button;
+mod calendar;
+mod calendar_schedule;
+mod card;
 mod chart;
+mod chart_parts;
+mod chat_ui;
 mod check;
 mod check_tree;
 mod choice;
+mod code_block;
 mod code_editor;
-mod code_view;
+mod color_button;
 mod color_input;
 mod color_picker;
 mod color_wheel;
 mod combo;
 mod command;
+mod commerce_nav;
 mod compare_slider;
 mod composer;
 mod containers;
 mod context_menu;
 mod curve_editor;
+mod data_theme;
+mod dataviz_charts;
+mod dataviz_ext;
 mod date_picker;
 mod date_range;
 mod description_list;
+mod desktop_pro;
 mod dialog;
 mod diff;
 mod diff_view;
+mod disclosure;
+mod divider;
 mod dock;
+mod document_meta;
 mod donut_chart;
+mod dropdown;
 mod dropzone;
+pub mod effects;
+mod enterprise;
+mod fade;
 mod field;
+mod fieldset;
 mod file_kind;
 mod filter_bar;
 mod find_bar;
+mod flex;
+mod focus_trap;
+mod form;
 mod gantt;
 mod gauge;
+mod geo_map;
+mod glyphs;
 mod gradient_editor;
+mod grid;
+mod header_menu;
+mod heading_link;
 pub mod headless;
 mod heatmap;
+mod heatmap_grid;
 mod hotkey_sheet;
 mod hover;
+mod icon_provider;
 mod image_zoom;
+mod infinite_scroll;
+mod info_tip;
+mod inline_code;
 mod inline_edit;
-mod input_group;
 mod input_otp;
+mod input_shell;
 mod inspector;
 mod json_viewer;
 mod kanban;
+mod kbd;
+mod kinetic;
 mod knob;
+mod line_chart;
 mod link;
 mod log_viewer;
+mod logo;
+mod logo_loader;
 mod look;
+mod mascot_panel;
+mod mask;
+mod mdx;
 mod media;
+mod media_upload;
+mod media_view;
+mod mega_menu;
 mod menubar;
+mod meter;
+mod motion_kit;
 mod multi_select;
+mod nav;
+mod nav_icon;
 mod node_graph;
 mod notes;
-mod number;
-mod number_field;
-mod overlays_ext;
+mod number_input;
+mod og_card;
+mod ops_alarms;
+mod option_row;
+mod org_chart;
 mod page;
+mod page_tabs;
 mod pagination;
 mod persona;
 mod popconfirm;
@@ -96,179 +176,830 @@ mod popover;
 mod popup_list;
 mod progress;
 mod prompt_grid;
-mod radar;
 mod radio_cards;
 mod range_slider;
 mod result_view;
+mod rich_text_editor;
+mod router;
 mod save_bar;
+mod scene3d;
+mod schema;
+mod schematic;
 mod scroll_bar;
+mod scroll_lock;
+mod scroll_progress;
+mod scroll_to_top;
+mod scroller;
 mod search;
+mod section;
+mod segment_track;
 mod segmented;
+mod segments;
 mod select;
 mod selection;
 mod settings;
-mod shortcut;
+mod shaders;
 mod shortcut_recorder;
 mod showcase;
+mod showcase_blocks;
 mod sidebar;
 mod signature_pad;
 mod slider;
-mod snippet;
+mod slope_waterfall;
+mod social;
 mod sortable;
 mod split;
 mod split_button;
-mod split_pane;
-mod state_label;
 mod status_bar;
-mod status_dot;
+mod status_indicator;
 mod strength;
+mod studio_collab;
+mod style_overlay;
+mod style_panel;
+mod submit_button;
 mod suggest;
 mod surface;
+mod tab_bar;
 mod tab_group;
 mod table;
 mod tabs;
+mod tactile;
+mod tag;
 mod tag_input;
 mod teaching_bubble;
 mod telemetry;
+mod telemetry_deck;
+mod templates;
 mod terminal;
 mod text_input;
+mod theme_switcher;
+mod tile_map;
 mod time_field;
 mod timeline;
 mod titlebar;
 mod toast;
 mod toggle;
+mod tokens_suite;
 mod toolbar;
 mod tooltip;
 mod trace_waterfall;
 mod transfer;
 mod tree;
 mod tree_table;
+mod typography;
+mod visually_hidden;
 mod waveform;
+mod workspace;
 mod zoom_pan;
 
 pub use action_bar::{ActionBar, ActionBarItem};
-pub use agent_ui::{ReasoningCard, SourceCitation, ToolCallCard, ToolStatus};
+pub use agent_chat::{
+    AgentBody, AgentChat, AgentChatWords, AgentContext, AgentEntry, AgentOption, AgentSession,
+    AgentTool, Approval, ApprovalChoice, ContextWords, ServerState, SessionSummary, ToolServer,
+    TurnStatus,
+};
+pub use agent_studio::{
+    CoworkerQueue, CoworkerTask, GenBlock, GenUiRenderer, PlanAnnotator, PlanLine, PlanMark,
+    PrototypePinStage, ReviewPin, parse_genui_dsl,
+};
+pub use agent_ui::{
+    ReasoningCard, ReasoningStep, ReasoningStepStatus, SearchHit, SourceCitation, ToolCall,
+    ToolCallCard, ToolCallWords, ToolDetail, ToolStatus,
+};
+pub use ai_mascot::{AiMascot, MascotPose, MascotState, mascot_pose};
+pub use ai_ops::{
+    AgentHandoffCard, AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry, CitationSource,
+    ContextAttachment, ContextMeter, ContextSegment, HandoffStatus, InlineCitationCard, StackFrame,
+    TestCaseEntry, TestCaseStatus, TestResultsPanel, checkpoint_delta_summary,
+    context_utilization_pct, filter_test_cases, fmt_tokens, test_pass_rate,
+};
 pub use alignment_matrix::{AlignPos, AlignmentMatrix};
 pub use angle_slider::AngleSlider;
-pub use badge::{Avatar, Badge};
+pub use animation::{
+    Animation, AnimationModel, AnimationPreset, AnimationTiming, AnimationTrigger, SlideFrom,
+    animation_start,
+};
+pub use app_patterns::{
+    AnchorToc, BillingCycle, CommentEntry, CommentThread, CommentThreadLabels, NavigationRail,
+    NotifFilter, NotificationCenter, NotificationCenterLabels, NotificationItem, PricingTable,
+    PricingTableLabels, PricingTier, RailItem, ReactionBar, ReactionItem, SpeedDial,
+    SpeedDialAction, TocHeading,
+};
+pub use arrow::{Arrow, ArrowMotion};
+pub use avatar::Avatar;
+pub use background::{
+    Background, BackgroundVariant, DotsLayer, GradientLayer, GrainLayer, GridLayer, LinesLayer,
+    dot_centres,
+};
+pub use block_quote::{BlockQuote, QuoteAlign, QuoteStyle};
+pub use board::{
+    Board, BoardItem, BoardModel, BoardTool, CanvasBox, ResizeHandle, SnapAxis, SnapGuide,
+    SnapGuides, TransformHandles, bounds_of, grid_step, items_in_rect, resize_box, snap_canvas_box,
+};
+pub use book::{Book, BookModel, leaf_width};
+pub use brand_marks::{Brand, BrandMark, MarkInk};
 pub use breadcrumb::{Breadcrumb, Crumb};
-pub use button::{Button, ButtonSize, ButtonVariant, IconButton};
-pub use chart::{BarChart, BarPoint, LineChart, LineSeries};
+pub use breakdown_list::{
+    BreakdownItem, BreakdownLine, BreakdownList, BreakdownScale, breakdown_lines,
+};
+pub use breakpoint::Layout;
+pub use breakpoint::{Breakpoint, Responsive};
+pub use button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
+pub use calendar::{
+    Calendar, CalendarEntry, CalendarModel, CalendarTime, CalendarView, SNAP_MINUTES, days_between,
+    interval_columns, snap_minutes,
+};
+pub use calendar_schedule::{CalendarEvent, CalendarSchedule, ScheduleDay};
+pub use card::{Card, CardStyle};
+pub use chart::{BarChart, BarPoint};
+pub use chart_parts::{
+    ChartHeader, ChartLegend, ChartStatus, ChartStatusKind, ChartSwatch, LegendEntry, SwatchSize,
+    toggle_hidden,
+};
+pub use chat_ui::{
+    ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, EmojiPickerModel,
+    FormErrorItem, FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant,
+    VoiceVisualizer, WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
+};
 pub use check::{Check, Checkbox, RadioGroup, Switch, SwitchSize};
+pub use check::{RadioButton, RadioSize};
 pub use check_tree::{CheckTree, CheckTreeNode, toggle_check_node};
 pub use choice::{Choice, Tone};
+pub use code_block::{
+    CodeBlock, CodeTab, LineMark, LineNumberGutter, LineSelection, code_lines, diff_marks,
+};
 pub use code_editor::{CodeEditor, IndentStyle, matching_bracket};
-pub use code_view::{CodeView, LineMark, LineNumberGutter, LineSelection};
+pub use color_button::{ColorButton, ColorButtonModel};
 pub use color_input::{ColorFormat, ColorInput, ColorInputModel, parse_color_text};
 pub use color_picker::{ColorPicker, Hsv};
 pub use color_wheel::{ColorWheel, angle_from_point};
 pub use combo::{ComboEvent, ComboModel, Combobox};
 pub use command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};
+pub use commerce_nav::{
+    FeatureMatrix, FeatureMatrixLabels, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow,
+    MatrixTier, PaymentMethodCard, QuestionKind, QuestionStep, Questionnaire, SavedCard,
+    TeamMember, TeamRole, TeamRoster, card_chip, filter_team_members, mask_card_last4,
+    questionnaire_progress_pct,
+};
 pub use compare_slider::CompareSlider;
 pub use composer::{Attachment, Composer, ComposerEvent, ComposerModel, Outgoing};
-pub use containers::{
-    Accordion, AccordionItem, Collapsible, Divider, Grip, Keybind, KeybindVariant, List, ListItem,
-    RollingText,
-};
-pub use context_menu::{ContextMenu, ContextMenuModel};
+pub use containers::{Accordion, AccordionItem, Collapsible, Grip, List, ListItem, RollingText};
+pub use context_menu::{ContextMenu, ContextMenuModel, MenuOption};
 pub use curve_editor::{CubicBezier, CurveEditor};
+pub use data_theme::{
+    DataMode, DataTheme, DataThemeProvider, DataVariant, DateFormat, GridLines, SeriesFill,
+    ValueFormat, compact_parts, series_color,
+};
+pub use dataviz_charts::{
+    Candle, CandlestickChart, FunnelChart, FunnelStage, RadarChart, RadarSeries, StackedBar,
+    StackedBarChart, StackedSeries, funnel_conversions, radar_polygon,
+};
+pub use dataviz_ext::{
+    DivergingBars, DivergingItem, LineBarChart, LineBarPoint, Treemap, TreemapTile,
+    diverging_max_abs, squarify_tiles,
+};
 pub use date_picker::{
-    CalendarMonth, DateField, DateOrder, DatePicker, DatePickerModel, DateValue, days_in_month,
-    is_leap_year,
+    CalendarLabels, CalendarLevel, CalendarMonth, DateField, DateOrder, DatePicker,
+    DatePickerModel, DateValue, Dated, days_in_month, is_leap_year,
 };
 pub use date_range::{DateRange, DateRangeModel, DateRangePicker};
 pub use description_list::{DescriptionList, DescriptionRow};
-pub use dialog::{Dialog, Edge, Sheet};
+pub use desktop_pro::{
+    AiModelSpec, ApiKeyEntry, ApiKeyManager, BentoCell, BentoGrid, ChangeKind, ChangelogEntry,
+    ChangelogFeed, ModelSelector, UsageMeter, UsageQuota, WorkspaceOption, WorkspaceSwitcher,
+    mask_api_key, usage_ratio_and_tone,
+};
+pub use dialog::{AlertDialog, Dialog, Edge, Sheet};
 pub use diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
 pub use diff_view::{Diff, DiffLabels};
+pub use disclosure::{Disclosure, DisclosureSize};
+pub use divider::Divider;
 pub use dock::{Dock, DockItem};
-pub use donut_chart::{DonutChart, DonutSlice, slice_spans};
-pub use dropzone::{FileDropzone, UploadFile};
+pub use document_meta::DocumentMeta;
+pub use donut_chart::{PieChart, PieLabels, PieSlice, slice_spans};
+pub use dropdown::{Dropdown, DropdownModel};
+pub use dropzone::{FileDropzone, FileDropzoneLabels, UploadFile};
+pub use effects::{
+    BlobFx, CelebrationFx, CelebrationKind, CountEffect, CountFx, CountdownFx, CountdownLabels,
+    CountdownModel, Effect, EffectKind, FlipFx, FlipModel, FxClock, FxPointer, GlitchFx,
+    GradientFx, HoloFx, LETTER_CHARSET, LetterFx, LetterSpeed, LetterTrigger, MatrixFx,
+    MatrixTrigger, ParticleFx, RevealFrom, RevealFx, RevealStyle, ShineFx, TiltFx, TypeFx,
+    TypeMode, WeatherFx, WeatherKind, celebration_duration, count_value, glitch_burst,
+    letter_scramble, lightning_flash, mark_points, matrix_delay, matrix_light, particle_push,
+    reveal_stagger, split_countdown, tilt_pose,
+};
+pub use effects::{RevealModel, RevealScroll};
+pub use enterprise::{
+    CronBuilder, Currency, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder, QueryCombinator,
+    QueryRule, Wizard, WizardStep, describe_cron, format_currency, format_query,
+};
+pub use fade::{Fade, FadeEdge};
 pub use field::Field;
+pub use fieldset::Fieldset;
 pub use file_kind::FileKind;
 pub use filter_bar::{FilterBar, FilterFacet};
 pub use find_bar::{FindBar, FindBarModel};
+pub use flex::{Corner, Flex, FlexAxis, Place, Space, Surface};
+pub use focus_trap::FocusTrap;
+pub use form::{Form, FormDensity, FormField, FormModel, form_rows};
 pub use gantt::{GanttChart, GanttTask};
 pub use gauge::{Gauge, Sparkline};
+pub use geo_map::{GeoArc, GeoMap, GeoPin, GeoPoint, geo_arc_control, project_equirectangular};
 pub use gradient_editor::{GradientEditor, GradientStop};
+pub use grid::{Grid, auto_fit_columns, masonry_columns};
+pub use header_menu::{HeaderMenu, HeaderMenuModel};
+pub use heading_link::{HeadingLink, slugify};
 pub use headless::{DisclosureState, ListNav, RovingAxis, RovingFocus, RovingOutcome};
-pub use heatmap::{Heatmap, bucket_level};
+pub use heatmap::heat_level;
+pub use heatmap::{ContributionCalendar, bucket_level};
+pub use heatmap_grid::{Heatmap, HeatmapRow};
 pub use hotkey_sheet::{HotkeyBinding, HotkeyGroup, HotkeySheet, filter_hotkeys};
+pub use hover::HoverPlacement;
 pub use hover::{HoverCard, HoverModel};
+pub use icon_provider::IconProvider;
 pub use image_zoom::ImageZoom;
+pub use infinite_scroll::{InfiniteScroll, near_end};
+pub use info_tip::InfoTip;
+pub use inline_code::InlineCode;
 pub use inline_edit::{InlineEdit, InlineEditModel};
-pub use input_group::{CopyButton, InputGroup, Textarea};
 pub use input_otp::{InputOtp, InputOtpModel};
+pub use input_shell::{InputShell, InputSize};
 pub use inspector::{Inspector, InspectorRow, InspectorSection};
 pub use json_viewer::{JsonValue, JsonViewer};
 pub use kanban::{KanbanBoard, KanbanCard, KanbanColumn, KanbanMove, apply_kanban_move};
+pub use kbd::{Kbd, KbdVariant};
+pub use kinetic::{
+    AgentFleet, AnimatedBeam, BorderBeamCard, CostStage, CostWaterfall, DynamicIsland, FleetAgent,
+    FleetStatus, GuardrailFunnel, GuardrailGate, InteractiveGrid, IslandState, beam_curve_points,
+    grid_distance, total_cost_usd,
+};
 pub use knob::{Knob, KnobModel};
+pub use line_chart::{
+    ChartZoom, LineChart, LineReference, LineSeries, LineSpan, SeriesMark, TimeAxis,
+};
 pub use link::{Link, LinkUnderline, LinkVariant};
 pub use log_viewer::{LogEntry, LogLevel, LogViewer, filter_logs};
+pub use logo::{Logo, LogoSize, monogram};
+pub use logo_loader::LogoLoader;
+pub use look::hover_veil;
+pub use mascot_panel::MascotPanel;
+pub use mask::{Mask, MaskShape, mask_stops};
+pub use mdx::Mdx;
 pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
+pub use media::{MediaPlayer, stage_aspect};
+pub use media_upload::{MediaItem, MediaUpload, MediaUploadModel, grid_drop_index};
+pub use media_view::{Media, MediaShows, media_shows};
+pub use mega_menu::{MegaCard, MegaGroup, MegaLink, MegaMenu, MegaMenuModel, MegaSection};
 pub use menubar::{Menubar, MenubarMenu, MenubarModel};
-pub use multi_select::{MultiSelect, MultiSelectModel, MultiSelectOption, toggle_value};
+pub use meter::LinearGauge;
+pub use meter::{GaugeLabels, filled_ticks};
+pub use motion_kit::{
+    CardStack, DrilldownAction, DrilldownPanel, DrilldownView, ExpandableToolbar, OrbitDiagram,
+    OrbitNode, PopoverForm, PopoverFormOption, PopoverFormState, StackCardItem, ToolbarSection,
+    card_stack_offset, orbit_node_position,
+};
+pub use multi_select::{
+    MultiSelect, MultiSelectLabels, MultiSelectModel, MultiSelectOption, toggle_value,
+};
+pub use nav::{Nav, NavDensity, NavGroup, NavItem, NavModel, NavVariant, select_nav_href};
+pub use nav_icon::NavIcon;
 pub use node_graph::{GraphEdge, GraphNode, NodeGraph};
 pub use notes::{Note, NoteBlock, NoteStepStatus};
-pub use number::{NumberEvent, NumberModel, Stepper};
-pub use number_field::{NumberField, NumberFieldModel, snap_and_clamp};
-pub use overlays_ext::{AlertDialog, Drawer};
+pub use number_input::{NumberEvent, NumberInput, NumberModel, snap_and_clamp};
+pub use og_card::{OgCard, OgData, OgDirection, OgPart, OgSize, og_host};
+pub use ops_alarms::{
+    Alarm, AlarmCounts, AlarmFilter, AlarmList, AlarmMark, AlarmPriority, AlarmState, Annunciator,
+    ConfirmButton, acknowledge_alarm, count_alarms, filter_alarms, needs_acknowledge, sort_alarms,
+};
+pub use option_row::{OptionHeading, OptionRow};
+pub use org_chart::{OrgChart, OrgLabels, OrgNode, OrgNodeLayout, layout_org_tree};
 pub use page::Page;
+pub use page_tabs::{PageTab, PageTabs, PageTabsLook, PageTabsModel};
 pub use pagination::Pagination;
-pub use persona::{Persona, PersonaSize, Presence, derive_initials};
+pub use persona::{Presence, User, UserSize, derive_initials};
 pub use popconfirm::Popconfirm;
 pub use popover::Popover;
 pub use popup_list::{PopupItem, PopupList};
-pub use progress::{Loader, ProgressBar, ProgressCircle, Skeleton, Spinner};
+pub use progress::{ProgressBar, ProgressCircle, Skeleton, Spinner, SpinnerVariant};
 pub use prompt_grid::{PromptCard, PromptGrid};
-pub use radar::{Meter, Radar};
 pub use radio_cards::{RadioCard, RadioCards};
 pub use range_slider::{RangeHandle, RangeSlider, RangeSliderEvent, RangeSliderModel};
 pub use result_view::{ResultKind, ResultView};
+pub use rich_text_editor::{
+    RichAction, RichFormat, RichLayout, RichTextEditor, RichTextModel, RichTextToolbar,
+    apply_rich_action, rich_format,
+};
+pub use router::{Route, RouteTarget, Router};
 pub use save_bar::ContextualSaveBar;
+pub use scene3d::{Face, Mesh, OrbitCamera, Scene3D, Vec3, project_mesh};
+pub use schema::{Schema, SchemaKind};
+pub use schematic::{
+    PartShape, PartState, Schematic, SchematicLine, SchematicModel, SchematicPart, route_line,
+};
 pub use scroll_bar::ScrollBar;
+pub use scroll_lock::ScrollLock;
+pub use scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
+pub use scroll_to_top::ScrollToTop;
+pub use scroller::{ScrollAxis, Scroller, ScrollerModel, marquee_step, scroll_page_target};
 pub use search::{SearchBar, SearchMatch, fuzzy_match};
+pub use section::{Section, SectionLayout};
+pub use segment_track::{Segment, SegmentTrack};
 pub use segmented::Segmented;
+pub use segments::SegmentedModel;
 pub use select::Select;
 pub use selection::Selection;
-pub use settings::{Callout, SettingsCard, SettingsRow, Swatch, SwatchPicker};
-pub use shortcut::Shortcut;
+pub use settings::SettingsBlocks;
+pub use settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
+pub use shaders::{
+    ShaderBackdrop, ShaderCategory, ShaderPreset, ShaderStudio, ShaderSwatch, bayer_4x4,
+    shader_snippet,
+};
 pub use shortcut_recorder::{ShortcutChord, ShortcutRecorder, ShortcutRecorderModel};
 pub use showcase::{
     AspectRatio, AvatarGroup, Carousel, Rating, StatCard, StepItem, StepState, Steps,
 };
+pub use showcase::{CarouselMode, snap_index};
+pub use showcase_blocks::{
+    CtaBanner, CtaBannerLabels, CtaLayout, DeckSlide, DirectoryItem, FooterBlock, FooterColumn,
+    LogoCloud, ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial,
+    TestimonialGrid, filter_directory,
+};
+pub use showcase_blocks::{FamilyProduct, family_siblings};
 pub use sidebar::{Sidebar, SidebarModel, SidebarRow, SidebarSection};
 pub use signature_pad::{SignatureModel, SignaturePad};
 pub use slider::{Slider, SliderEvent, SliderModel};
-pub use snippet::Snippet;
+pub use slope_waterfall::{
+    BridgeWaterfall, SlopeChart, SlopeItem, WaterfallBar, WaterfallKind, WaterfallStep,
+    compute_bridge_steps, slope_bounds,
+};
+pub use social::{
+    ShareButton, ShareTarget, ShareVia, SocialLink, SocialLinks, encode_uri_component, share_intent,
+};
 pub use sortable::{SortableItem, SortableList, SortableMove};
-pub use split::{Split, SplitModel};
+pub use split::{Split, SplitAxis, SplitModel};
 pub use split_button::SplitButton;
-pub use split_pane::{SplitAxis, SplitPane};
-pub use state_label::{StateLabel, WorkflowState};
 pub use status_bar::{StatusBar, StatusBarItem};
-pub use status_dot::{StatusDot, StatusState};
+pub use status_indicator::{StatusIndicator, StatusSize, StatusState};
 pub use strength::{PasswordStrength, Spoiler, StrengthScore};
+pub use studio_collab::{
+    MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
+    PeerCursorStage, PhotoViewer, PhotoViewerItem, PhotoViewerLabels, Scrubber, ScrubberBlock,
+    ScrubberModel, ScrubberTrack, filter_media_assets, fmt_timecode, scrub_snap,
+};
+pub use style_overlay::StyleOverlay;
+pub use style_panel::{
+    AccentColor, BorderStyle, NeutralColor, Scaling, SolidStyle, StylePanel, StyleSettings,
+    StyleWords, Transitions,
+};
+pub use submit_button::SubmitButton;
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
-pub use surface::{Banner, Card, EmptyState};
+pub use surface::{Banner, BannerVariant, EmptyState};
+pub use tab_bar::{TabBadge, TabBar, TabBarItem};
 pub use tab_group::{GroupedTab, TabGroupSpec, TabGroups};
+pub use table::page_rows;
 pub use table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
-pub use tabs::{TabItem, Tabs, TabsModel};
-pub use tag_input::{Chip, TagInput};
+pub use tabs::{TabItem, Tabs, TabsModel, TabsVariant};
+pub use tactile::{
+    BloomMenu, BloomPetal, CardFolder, DownloadButton, DownloadState, HoldToConfirm, MicroAction,
+    MicroActionBar, RankingChart, RankingEntry, WaveSlider, WheelPicker, bloom_petal_offsets,
+    wave_track_points,
+};
+pub use tag::{Tag, TagSize, WorkflowState};
+pub use tag_input::TagInput;
 pub use teaching_bubble::TeachingBubble;
-pub use telemetry::{CategoryBar, CategorySlice, DeltaBar, Tracker, TrackerSlice};
+pub use telemetry::{
+    CategoryBar, CategorySlice, DeltaBar, Tracker, TrackerSlice, category_cap_summary,
+};
+pub use telemetry_deck::{
+    ApiHealthMonitor, HealthCheck, HealthState, NotificationStack, PetalChart, PetalSlice,
+    RotationRuler, SectionKind, SectionPreview, StackAlert, TokenDay, TokenModel, TokenUsageChart,
+    ViewportPreset, clamp_rotation, filtered_token_totals, p95_latency, petal_endpoint, uptime_pct,
+};
+pub use templates::{
+    AuthCard, AuthCardLabels, AuthMode, AuthProvider, DashboardBlock, DashboardKpi, HeroSection,
+    HeroStat, OnboardingBlock, OnboardingLabels, OnboardingRole, SettingsPageBlock, SettingsTab,
+};
 pub use terminal::{Terminal, TerminalLine, TerminalModel};
-pub use text_input::{InputSize, TextInput};
-pub use time_field::{DateTimeField, DateTimeValue, HourCycle, TimeField, TimeValue};
-pub use timeline::{Timeline, TimelineItem};
+pub use text_input::{TextInput, Textarea};
+pub use theme_switcher::ThemeSwitcher;
+pub use tile_map::{
+    BundledTiles, Cluster, MapView, TILE_SIZE, TileId, TileMap, cluster, lonlat_to_px,
+    parse_tile_name, px_to_lonlat, visible_tiles,
+};
+pub use time_field::{DateTimeField, DateTimeValue, TimeField, TimeLabels, TimeValue};
+pub use timeline::{Timeline, TimelineItem, TimelineStyle};
 pub use titlebar::WindowTitlebar;
 pub use toast::{Toast, ToastPlace, ToastStack, Toasts};
-pub use toggle::{ButtonGroup, Toggle, ToggleGroup, ToggleGroupItem, ToggleSize, ToggleVariant};
+pub use toggle::{ButtonGroup, Toggle, ToggleGroup, ToggleGroupItem};
+pub use tokens_suite::{
+    DesignSystemGallery, LedgerEntry, LedgerStatus, McpCatalogCard, McpToolSpec, SystemProfile,
+    TokenGroup, TokenParityTable, TokenVariable, TransactionLedger, ledger_net_total,
+    token_parity_counts,
+};
 pub use toolbar::{Toolbar, ToolbarItem};
 pub use tooltip::{Tooltip, TooltipModel};
-pub use trace_waterfall::{TraceSpan, TraceWaterfall, trace_total_ms};
+pub use trace_waterfall::{TraceLabels, TraceSpan, TraceWaterfall, trace_ticks, trace_total_ms};
 pub use transfer::{Transfer, TransferItem, TransferModel};
 pub use tree::{Expand, FileTree, Load, Tree, TreeModel, TreeMove, TreeNode};
 pub use tree_table::{TreeTable, TreeTableRow};
+pub use typography::{Heading, Text, TextInk, TypeSize, TypeWeight};
+pub use visually_hidden::VisuallyHidden;
 pub use waveform::{Waveform, fmt_mmss};
-pub use zoom_pan::{Canvas, ZoomPan, ZoomPanModel};
+pub use workspace::{Workspace, WorkspaceHost, WorkspaceLabels, WorkspaceModel, WorkspaceTab};
+pub use zoom_pan::{ZoomPan, ZoomPanModel};
+
+/// Layer 1 — Design-system foundations: hover/surface veils, tones, choices, selection, and
+/// headless state machines.
+pub mod foundations {
+    pub use crate::breakpoint::Layout;
+    pub use crate::breakpoint::{Breakpoint, Responsive};
+    pub use crate::choice::{Choice, Tone};
+    pub use crate::flex::{Corner, FlexAxis, Place, Space, Surface};
+    pub use crate::headless::{DisclosureState, ListNav, RovingAxis, RovingFocus, RovingOutcome};
+    pub use crate::icon_provider::IconProvider;
+    pub use crate::look::{
+        Inset, Press, Pressing, Travel, hover_veil, popover_enter, popover_exit, selection_mark,
+        switch_in, tone_ink,
+    };
+    pub use crate::selection::Selection;
+    pub use crate::typography::{Heading, Text, TextInk, TypeSize, TypeWeight};
+}
+
+/// Layer 2 — Core UI primitives, overlays, navigation chrome, feedback, and visual effects.
+pub mod primitives {
+    pub use crate::action_bar::{ActionBar, ActionBarItem};
+    pub use crate::animation::{
+        Animation, AnimationModel, AnimationPreset, AnimationTiming, AnimationTrigger, SlideFrom,
+        animation_start,
+    };
+    pub use crate::arrow::{Arrow, ArrowMotion};
+    pub use crate::avatar::Avatar;
+    pub use crate::background::{
+        Background, BackgroundVariant, DotsLayer, GradientLayer, GrainLayer, GridLayer, LinesLayer,
+        dot_centres,
+    };
+    pub use crate::block_quote::{BlockQuote, QuoteAlign, QuoteStyle};
+    pub use crate::book::{Book, BookModel, leaf_width};
+    pub use crate::brand_marks::{Brand, BrandMark, MarkInk};
+    pub use crate::breadcrumb::{Breadcrumb, Crumb};
+    pub use crate::button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
+    pub use crate::card::{Card, CardStyle};
+    pub use crate::code_block::{
+        CodeBlock, CodeTab, LineMark, LineNumberGutter, LineSelection, code_lines, diff_marks,
+    };
+    pub use crate::containers::{
+        Accordion, AccordionItem, Collapsible, Grip, List, ListItem, RollingText,
+    };
+    pub use crate::context_menu::{ContextMenu, ContextMenuModel, MenuOption};
+    pub use crate::description_list::{DescriptionList, DescriptionRow};
+    pub use crate::dialog::{AlertDialog, Dialog, Edge, Sheet};
+    pub use crate::disclosure::{Disclosure, DisclosureSize};
+    pub use crate::divider::Divider;
+    pub use crate::dock::{Dock, DockItem};
+    pub use crate::dropdown::{Dropdown, DropdownModel};
+    pub use crate::fade::{Fade, FadeEdge};
+    pub use crate::file_kind::FileKind;
+    pub use crate::flex::Flex;
+    pub use crate::focus_trap::FocusTrap;
+    pub use crate::grid::{Grid, auto_fit_columns, masonry_columns};
+    pub use crate::header_menu::{HeaderMenu, HeaderMenuModel};
+    pub use crate::heading_link::{HeadingLink, slugify};
+    pub use crate::hover::HoverPlacement;
+    pub use crate::hover::{HoverCard, HoverModel};
+    pub use crate::infinite_scroll::{InfiniteScroll, near_end};
+    pub use crate::info_tip::InfoTip;
+    pub use crate::inline_code::InlineCode;
+    pub use crate::input_shell::{InputShell, InputSize};
+    pub use crate::kbd::{Kbd, KbdVariant};
+    pub use crate::kinetic::{
+        AgentFleet, AnimatedBeam, BorderBeamCard, CostStage, CostWaterfall, DynamicIsland,
+        FleetAgent, FleetStatus, GuardrailFunnel, GuardrailGate, InteractiveGrid, IslandState,
+        beam_curve_points, grid_distance, total_cost_usd,
+    };
+    pub use crate::link::{Link, LinkUnderline, LinkVariant};
+    pub use crate::logo::{Logo, LogoSize, monogram};
+    pub use crate::logo_loader::LogoLoader;
+    pub use crate::mask::{Mask, MaskShape, mask_stops};
+    pub use crate::menubar::{Menubar, MenubarMenu, MenubarModel};
+    pub use crate::nav::{
+        Nav, NavDensity, NavGroup, NavItem, NavModel, NavVariant, select_nav_href,
+    };
+    pub use crate::nav_icon::NavIcon;
+    pub use crate::notes::{Note, NoteBlock, NoteStepStatus};
+    pub use crate::ops_alarms::{
+        Alarm, AlarmCounts, AlarmFilter, AlarmList, AlarmMark, AlarmPriority, AlarmState,
+        Annunciator, ConfirmButton, acknowledge_alarm, count_alarms, filter_alarms,
+        needs_acknowledge, sort_alarms,
+    };
+    pub use crate::option_row::{OptionHeading, OptionRow};
+    pub use crate::page_tabs::{PageTab, PageTabs, PageTabsLook, PageTabsModel};
+    pub use crate::pagination::Pagination;
+    pub use crate::persona::{Presence, User, UserSize, derive_initials};
+    pub use crate::popconfirm::Popconfirm;
+    pub use crate::popover::Popover;
+    pub use crate::popup_list::{PopupItem, PopupList};
+    pub use crate::progress::{ProgressBar, ProgressCircle, Skeleton, Spinner, SpinnerVariant};
+    pub use crate::result_view::{ResultKind, ResultView};
+    pub use crate::save_bar::ContextualSaveBar;
+    pub use crate::scroll_bar::ScrollBar;
+    pub use crate::scroll_lock::ScrollLock;
+    pub use crate::scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
+    pub use crate::scroll_to_top::ScrollToTop;
+    pub use crate::scroller::{
+        ScrollAxis, Scroller, ScrollerModel, marquee_step, scroll_page_target,
+    };
+    pub use crate::section::{Section, SectionLayout};
+    pub use crate::segment_track::{Segment, SegmentTrack};
+    pub use crate::shaders::{
+        ShaderBackdrop, ShaderCategory, ShaderPreset, ShaderStudio, ShaderSwatch, bayer_4x4,
+        shader_snippet,
+    };
+    pub use crate::showcase::{
+        AspectRatio, AvatarGroup, Carousel, Rating, StatCard, StepItem, StepState, Steps,
+    };
+    pub use crate::showcase::{CarouselMode, snap_index};
+    pub use crate::sidebar::{Sidebar, SidebarModel, SidebarRow, SidebarSection};
+    pub use crate::split::{Split, SplitAxis, SplitModel};
+    pub use crate::status_bar::{StatusBar, StatusBarItem};
+    pub use crate::status_indicator::{StatusIndicator, StatusSize, StatusState};
+    pub use crate::strength::{PasswordStrength, Spoiler, StrengthScore};
+    pub use crate::surface::{Banner, BannerVariant, EmptyState};
+    pub use crate::tab_bar::{TabBadge, TabBar, TabBarItem};
+    pub use crate::tab_group::{GroupedTab, TabGroupSpec, TabGroups};
+    pub use crate::tabs::{TabItem, Tabs, TabsModel, TabsVariant};
+    pub use crate::tactile::{
+        BloomMenu, BloomPetal, CardFolder, DownloadButton, DownloadState, HoldToConfirm,
+        MicroAction, MicroActionBar, RankingChart, RankingEntry, WaveSlider, WheelPicker,
+        bloom_petal_offsets, wave_track_points,
+    };
+    pub use crate::tag::{Tag, TagSize, WorkflowState};
+    pub use crate::teaching_bubble::TeachingBubble;
+    pub use crate::titlebar::WindowTitlebar;
+    pub use crate::toast::{Toast, ToastPlace, ToastStack, Toasts};
+    pub use crate::toolbar::{Toolbar, ToolbarItem};
+    pub use crate::tooltip::{Tooltip, TooltipModel};
+    pub use crate::visually_hidden::VisuallyHidden;
+}
+
+/// Layer 3a — Form controls, inputs, pickers, sliders, and direct-manipulation widgets.
+pub mod controls {
+    pub use crate::alignment_matrix::{AlignPos, AlignmentMatrix};
+    pub use crate::angle_slider::AngleSlider;
+    pub use crate::check::{Check, Checkbox, RadioGroup, Switch, SwitchSize};
+    pub use crate::check::{RadioButton, RadioSize};
+    pub use crate::color_button::{ColorButton, ColorButtonModel};
+    pub use crate::color_input::{ColorFormat, ColorInput, ColorInputModel, parse_color_text};
+    pub use crate::color_picker::{ColorPicker, Hsv};
+    pub use crate::color_wheel::{ColorWheel, angle_from_point};
+    pub use crate::combo::{ComboEvent, ComboModel, Combobox};
+    pub use crate::curve_editor::{CubicBezier, CurveEditor};
+    pub use crate::date_picker::{
+        CalendarLabels, CalendarLevel, CalendarMonth, DateField, DateOrder, DatePicker,
+        DatePickerModel, DateValue, Dated, days_in_month, is_leap_year,
+    };
+    pub use crate::date_range::{DateRange, DateRangeModel, DateRangePicker};
+    pub use crate::dropzone::{FileDropzone, FileDropzoneLabels, UploadFile};
+    pub use crate::field::Field;
+    pub use crate::filter_bar::{FilterBar, FilterFacet};
+    pub use crate::find_bar::{FindBar, FindBarModel};
+    pub use crate::gradient_editor::{GradientEditor, GradientStop};
+    pub use crate::inline_edit::{InlineEdit, InlineEditModel};
+    pub use crate::input_otp::{InputOtp, InputOtpModel};
+    pub use crate::knob::{Knob, KnobModel};
+    pub use crate::multi_select::{
+        MultiSelect, MultiSelectLabels, MultiSelectModel, MultiSelectOption, toggle_value,
+    };
+    pub use crate::number_input::{NumberEvent, NumberInput, NumberModel, snap_and_clamp};
+    pub use crate::radio_cards::{RadioCard, RadioCards};
+    pub use crate::range_slider::{RangeHandle, RangeSlider, RangeSliderEvent, RangeSliderModel};
+    pub use crate::search::{SearchBar, SearchMatch, fuzzy_match};
+    pub use crate::segmented::Segmented;
+    pub use crate::segments::SegmentedModel;
+    pub use crate::select::Select;
+    pub use crate::shortcut_recorder::{ShortcutChord, ShortcutRecorder, ShortcutRecorderModel};
+    pub use crate::signature_pad::{SignatureModel, SignaturePad};
+    pub use crate::slider::{Slider, SliderEvent, SliderModel};
+    pub use crate::sortable::{SortableItem, SortableList, SortableMove};
+    pub use crate::split_button::SplitButton;
+    pub use crate::tag_input::TagInput;
+    pub use crate::text_input::{TextInput, Textarea};
+    pub use crate::theme_switcher::ThemeSwitcher;
+    pub use crate::time_field::{DateTimeField, DateTimeValue, TimeField, TimeLabels, TimeValue};
+    pub use crate::toggle::{ButtonGroup, Toggle, ToggleGroup, ToggleGroupItem};
+    pub use crate::transfer::{Transfer, TransferItem, TransferModel};
+}
+
+/// Layer 3b — Data visualization, charts, tables, trees, diffs, logs, and telemetry views.
+pub mod dataviz {
+    pub use crate::breakdown_list::{
+        BreakdownItem, BreakdownLine, BreakdownList, BreakdownScale, breakdown_lines,
+    };
+    pub use crate::chart::{BarChart, BarPoint};
+    pub use crate::chart_parts::{
+        ChartHeader, ChartLegend, ChartStatus, ChartStatusKind, ChartSwatch, LegendEntry,
+        SwatchSize, toggle_hidden,
+    };
+    pub use crate::check_tree::{CheckTree, CheckTreeNode, toggle_check_node};
+    pub use crate::data_theme::{
+        DataMode, DataTheme, DataThemeProvider, DataVariant, DateFormat, GridLines, SeriesFill,
+        ValueFormat, compact_parts, series_color,
+    };
+    pub use crate::dataviz_charts::{
+        Candle, CandlestickChart, FunnelChart, FunnelStage, RadarChart, RadarSeries, StackedBar,
+        StackedBarChart, StackedSeries, funnel_conversions, radar_polygon,
+    };
+    pub use crate::dataviz_ext::{
+        DivergingBars, DivergingItem, LineBarChart, LineBarPoint, Treemap, TreemapTile,
+        diverging_max_abs, squarify_tiles,
+    };
+    pub use crate::diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
+    pub use crate::diff_view::{Diff, DiffLabels};
+    pub use crate::donut_chart::{PieChart, PieLabels, PieSlice, slice_spans};
+    pub use crate::gantt::{GanttChart, GanttTask};
+    pub use crate::gauge::{Gauge, Sparkline};
+    pub use crate::geo_map::{
+        GeoArc, GeoMap, GeoPin, GeoPoint, geo_arc_control, project_equirectangular,
+    };
+    pub use crate::heatmap::heat_level;
+    pub use crate::heatmap::{ContributionCalendar, bucket_level};
+    pub use crate::heatmap_grid::{Heatmap, HeatmapRow};
+    pub use crate::json_viewer::{JsonValue, JsonViewer};
+    pub use crate::line_chart::{
+        ChartZoom, LineChart, LineReference, LineSeries, LineSpan, SeriesMark, TimeAxis,
+    };
+    pub use crate::log_viewer::{LogEntry, LogLevel, LogViewer, filter_logs};
+    pub use crate::meter::LinearGauge;
+    pub use crate::meter::{GaugeLabels, filled_ticks};
+    pub use crate::org_chart::{OrgChart, OrgLabels, OrgNode, OrgNodeLayout, layout_org_tree};
+    pub use crate::slope_waterfall::{
+        BridgeWaterfall, SlopeChart, SlopeItem, WaterfallBar, WaterfallKind, WaterfallStep,
+        compute_bridge_steps, slope_bounds,
+    };
+    pub use crate::table::page_rows;
+    pub use crate::table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
+    pub use crate::telemetry::{
+        CategoryBar, CategorySlice, DeltaBar, Tracker, TrackerSlice, category_cap_summary,
+    };
+    pub use crate::telemetry_deck::{
+        ApiHealthMonitor, HealthCheck, HealthState, NotificationStack, PetalChart, PetalSlice,
+        RotationRuler, SectionKind, SectionPreview, StackAlert, TokenDay, TokenModel,
+        TokenUsageChart, ViewportPreset, clamp_rotation, filtered_token_totals, p95_latency,
+        petal_endpoint, uptime_pct,
+    };
+    pub use crate::timeline::{Timeline, TimelineItem, TimelineStyle};
+    pub use crate::trace_waterfall::{
+        TraceLabels, TraceSpan, TraceWaterfall, trace_ticks, trace_total_ms,
+    };
+    pub use crate::tree::{Expand, FileTree, Load, Tree, TreeModel, TreeMove, TreeNode};
+    pub use crate::tree_table::{TreeTable, TreeTableRow};
+}
+
+/// Layer 4 — Domain modules: AI & agent elements, chat, editor/studio tools, media, and enterprise
+/// workflow assemblies composed from Layers 1–3.
+pub mod modules {
+    pub use crate::agent_chat::{
+        AgentBody, AgentChat, AgentChatWords, AgentContext, AgentEntry, AgentOption, AgentSession,
+        AgentTool, Approval, ApprovalChoice, ContextWords, ServerState, SessionSummary, ToolServer,
+        TurnStatus,
+    };
+    pub use crate::agent_studio::{
+        CoworkerQueue, CoworkerTask, GenBlock, GenUiRenderer, PlanAnnotator, PlanLine, PlanMark,
+        PrototypePinStage, ReviewPin, parse_genui_dsl,
+    };
+    pub use crate::agent_ui::{
+        ReasoningCard, ReasoningStep, ReasoningStepStatus, SearchHit, SourceCitation, ToolCall,
+        ToolCallCard, ToolCallWords, ToolDetail, ToolStatus,
+    };
+    pub use crate::ai_mascot::{AiMascot, MascotPose, MascotState, mascot_pose};
+    pub use crate::ai_ops::{
+        AgentHandoffCard, AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry,
+        CitationSource, ContextAttachment, ContextMeter, ContextSegment, HandoffStatus,
+        InlineCitationCard, StackFrame, TestCaseEntry, TestCaseStatus, TestResultsPanel,
+        checkpoint_delta_summary, context_utilization_pct, filter_test_cases, fmt_tokens,
+        test_pass_rate,
+    };
+    pub use crate::app_patterns::{
+        AnchorToc, BillingCycle, CommentEntry, CommentThread, CommentThreadLabels, NavigationRail,
+        NotifFilter, NotificationCenter, NotificationCenterLabels, NotificationItem, PricingTable,
+        PricingTableLabels, PricingTier, RailItem, ReactionBar, ReactionItem, SpeedDial,
+        SpeedDialAction, TocHeading,
+    };
+    pub use crate::board::{
+        Board, BoardItem, BoardModel, BoardTool, CanvasBox, ResizeHandle, SnapAxis, SnapGuide,
+        SnapGuides, TransformHandles, bounds_of, grid_step, items_in_rect, resize_box,
+        snap_canvas_box,
+    };
+    pub use crate::calendar::{
+        Calendar, CalendarEntry, CalendarModel, CalendarTime, CalendarView, SNAP_MINUTES,
+        days_between, interval_columns, snap_minutes,
+    };
+    pub use crate::calendar_schedule::{CalendarEvent, CalendarSchedule, ScheduleDay};
+    pub use crate::chat_ui::{
+        ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, EmojiPickerModel,
+        FormErrorItem, FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant,
+        VoiceVisualizer, WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
+    };
+    pub use crate::code_editor::{CodeEditor, IndentStyle, matching_bracket};
+    pub use crate::command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};
+    pub use crate::commerce_nav::{
+        FeatureMatrix, FeatureMatrixLabels, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow,
+        MatrixTier, PaymentMethodCard, QuestionKind, QuestionStep, Questionnaire, SavedCard,
+        TeamMember, TeamRole, TeamRoster, card_chip, filter_team_members, mask_card_last4,
+        questionnaire_progress_pct,
+    };
+    pub use crate::compare_slider::CompareSlider;
+    pub use crate::composer::{Attachment, Composer, ComposerEvent, ComposerModel, Outgoing};
+    pub use crate::desktop_pro::{
+        AiModelSpec, ApiKeyEntry, ApiKeyManager, BentoCell, BentoGrid, ChangeKind, ChangelogEntry,
+        ChangelogFeed, ModelSelector, UsageMeter, UsageQuota, WorkspaceOption, WorkspaceSwitcher,
+        mask_api_key, usage_ratio_and_tone,
+    };
+    pub use crate::document_meta::DocumentMeta;
+    pub use crate::enterprise::{
+        CronBuilder, Currency, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder,
+        QueryCombinator, QueryRule, Wizard, WizardStep, describe_cron, format_currency,
+        format_query,
+    };
+    pub use crate::fieldset::Fieldset;
+    pub use crate::form::{Form, FormDensity, FormField, FormModel, form_rows};
+    pub use crate::hotkey_sheet::{HotkeyBinding, HotkeyGroup, HotkeySheet, filter_hotkeys};
+    pub use crate::image_zoom::ImageZoom;
+    pub use crate::inspector::{Inspector, InspectorRow, InspectorSection};
+    pub use crate::kanban::{KanbanBoard, KanbanCard, KanbanColumn, KanbanMove, apply_kanban_move};
+    pub use crate::mascot_panel::MascotPanel;
+    pub use crate::mdx::Mdx;
+    pub use crate::media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
+    pub use crate::media::{MediaPlayer, stage_aspect};
+    pub use crate::media_upload::{MediaItem, MediaUpload, MediaUploadModel, grid_drop_index};
+    pub use crate::media_view::{Media, MediaShows, media_shows};
+    pub use crate::mega_menu::{
+        MegaCard, MegaGroup, MegaLink, MegaMenu, MegaMenuModel, MegaSection,
+    };
+    pub use crate::motion_kit::{
+        CardStack, DrilldownAction, DrilldownPanel, DrilldownView, ExpandableToolbar, OrbitDiagram,
+        OrbitNode, PopoverForm, PopoverFormOption, PopoverFormState, StackCardItem, ToolbarSection,
+        card_stack_offset, orbit_node_position,
+    };
+    pub use crate::node_graph::{GraphEdge, GraphNode, NodeGraph};
+    pub use crate::og_card::{OgCard, OgData, OgDirection, OgPart, OgSize, og_host};
+    pub use crate::page::Page;
+    pub use crate::prompt_grid::{PromptCard, PromptGrid};
+    pub use crate::rich_text_editor::{
+        RichAction, RichFormat, RichLayout, RichTextEditor, RichTextModel, RichTextToolbar,
+        apply_rich_action, rich_format,
+    };
+    pub use crate::router::{Route, RouteTarget, Router};
+    pub use crate::scene3d::{Face, Mesh, OrbitCamera, Scene3D, Vec3, project_mesh};
+    pub use crate::schema::{Schema, SchemaKind};
+    pub use crate::schematic::{
+        PartShape, PartState, Schematic, SchematicLine, SchematicModel, SchematicPart, route_line,
+    };
+    pub use crate::settings::SettingsBlocks;
+    pub use crate::settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
+    pub use crate::social::{
+        ShareButton, ShareTarget, ShareVia, SocialLink, SocialLinks, encode_uri_component,
+        share_intent,
+    };
+    pub use crate::studio_collab::{
+        MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
+        PeerCursorStage, PhotoViewer, PhotoViewerItem, PhotoViewerLabels, Scrubber, ScrubberBlock,
+        ScrubberModel, ScrubberTrack, filter_media_assets, fmt_timecode, scrub_snap,
+    };
+    pub use crate::style_overlay::StyleOverlay;
+    pub use crate::style_panel::{
+        AccentColor, BorderStyle, NeutralColor, Scaling, SolidStyle, StylePanel, StyleSettings,
+        StyleWords, Transitions,
+    };
+    pub use crate::submit_button::SubmitButton;
+    pub use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
+    pub use crate::terminal::{Terminal, TerminalLine, TerminalModel};
+    pub use crate::tile_map::{
+        BundledTiles, Cluster, MapView, TILE_SIZE, TileId, TileMap, cluster, lonlat_to_px,
+        parse_tile_name, px_to_lonlat, visible_tiles,
+    };
+    pub use crate::tokens_suite::{
+        DesignSystemGallery, LedgerEntry, LedgerStatus, McpCatalogCard, McpToolSpec, SystemProfile,
+        TokenGroup, TokenParityTable, TokenVariable, TransactionLedger, ledger_net_total,
+        token_parity_counts,
+    };
+    pub use crate::waveform::{Waveform, fmt_mmss};
+    pub use crate::workspace::{
+        Workspace, WorkspaceHost, WorkspaceLabels, WorkspaceModel, WorkspaceTab,
+    };
+    pub use crate::zoom_pan::{ZoomPan, ZoomPanModel};
+}
+
+/// Layer 5 — Full composed page blocks and application templates built from Layers 1–4.
+pub mod blocks {
+    pub use crate::showcase_blocks::{
+        CtaBanner, CtaBannerLabels, CtaLayout, DeckSlide, DirectoryItem, FooterBlock, FooterColumn,
+        LogoCloud, ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial,
+        TestimonialGrid, filter_directory,
+    };
+    pub use crate::showcase_blocks::{FamilyProduct, family_siblings};
+    pub use crate::templates::{
+        AuthCard, AuthCardLabels, AuthMode, AuthProvider, DashboardBlock, DashboardKpi,
+        HeroSection, HeroStat, OnboardingBlock, OnboardingLabels, OnboardingRole,
+        SettingsPageBlock, SettingsTab,
+    };
+}

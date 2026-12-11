@@ -1,0 +1,540 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,202
+   navigation #nav @21,133,230,948 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,338
+     generic #nav:group:motion:body @21,491,230,338
+      link #nav:/motion/animation @21,491,230,32 lb="Animation" tab
+       text @47,499,194,16 t="Animation"
+      link #nav:/motion/reveal-fx @21,525,230,32 lb="RevealFx" tab
+       text @47,533,194,16 t="RevealFx"
+      link #nav:/motion/scrubber @21,559,230,32 lb="Scrubber" tab
+       text @47,567,194,16 t="Scrubber"
+      link #nav:/motion/card-stack @21,593,230,32 lb="CardStack" tab
+       text @47,601,194,16 t="CardStack"
+      link #nav:/motion/card-folder @21,627,230,32 lb="CardFolder" tab
+       text @47,635,194,16 t="CardFolder"
+      link #nav:/motion/dynamic-island @21,661,230,32 lb="DynamicIsland" tab
+       text @47,669,194,16 t="DynamicIsland"
+      link #nav:/motion/orbit-diagram @21,695,230,32 lb="OrbitDiagram" tab
+       text @47,703,194,16 t="OrbitDiagram"
+      link #nav:/motion/drilldown-panel @21,729,230,32 lb="DrilldownPanel" tab
+       text @47,737,194,16 t="DrilldownPanel"
+      link #nav:/motion/expandable-toolbar @21,763,230,32 lb="ExpandableToolbar" tab
+       text @47,771,194,16 t="ExpandableToolbar"
+      link #nav:/motion/rolling-text @21,797,230,32 lb="RollingText" tab
+       text @47,805,194,16 t="RollingText"
+    button #nav:group:theming @21,831,230,32 lb="Theming" tab
+     text @31,839,188,16 t="Theming"
+     image @227,840,14,14 deco
+    generic #nav:group:theming:wrap @21,865,230,0
+    button #nav:group:behaviour @21,867,230,32 lb="Behaviour" tab
+     text @31,875,188,16 t="Behaviour"
+     image @227,876,14,14 deco
+    generic #nav:group:behaviour:wrap @21,901,230,0
+    button #nav:group:form-controls @21,903,230,32 lb="Form controls" tab
+     text @31,911,188,16 t="Form controls"
+     image @227,912,14,14 deco
+    generic #nav:group:form-controls:wrap @21,937,230,0
+    button #nav:group:data @21,939,230,32 lb="Data" tab
+     text @31,947,188,16 t="Data"
+     image @227,948,14,14 deco
+    generic #nav:group:data:wrap @21,973,230,0
+    button #nav:group:effects @21,975,230,32 lb="Effects" tab
+     text @31,983,188,16 t="Effects"
+     image @227,984,14,14 deco
+    generic #nav:group:effects:wrap @21,1009,230,0
+    button #nav:group:modules @21,1011,230,32 lb="Modules" tab
+     text @31,1019,188,16 t="Modules"
+     image @227,1020,14,14 deco
+    generic #nav:group:modules:wrap @21,1045,230,0
+    button #nav:group:blocks @21,1047,230,32 lb="Blocks" tab
+     text @31,1055,188,16 t="Blocks"
+     image @227,1056,14,14 deco
+    generic #nav:group:blocks:wrap @21,1081,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Motion / RollingText"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,576
+    generic #page-rolling-text @280,68,800,560
+     generic @280,68,800,92
+      heading @280,68,800,34 t="RollingText"
+      text @280,110,800,22 t="Smooth odometer / rolling text widget."
+      generic @280,140,800,20
+       generic @280,140,55.03,20
+        text @289,143.5,37.03,13 t="Motion"
+       text @343.03,142,142.8,16 t="weft_kit::RollingText"
+     generic #rolling-text-counter @280,184,800,265
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A counter"
+       text @301,229,758,18 t="Each digit rolls to its new figure on the snappy spring."
+      generic @301,259,758,91
+       generic @301,259,758,91
+        text #rolling-text-demo @301,259,758,47 lb="$13,479"
+         generic @301,259,23.1,47
+          text @301,261,23.1,43 t="$"
+         generic #rolling-text-demo:p4:slot @324.1,259,23.1,47
+          generic #rolling-text-demo:p4 @324.1,212,23.1,517
+           generic @324.1,212,23.1,47
+            text @324.1,214,23.1,43 t="0"
+           generic @324.1,259,23.1,47
+            text @324.1,261,23.1,43 t="1"
+           generic @324.1,306,23.1,47
+            text @324.1,308,23.1,43 t="2"
+           generic @324.1,353,23.1,47
+            text @324.1,355,23.1,43 t="3"
+           generic @324.1,400,23.1,47
+            text @324.1,402,23.1,43 t="4"
+           generic @324.1,447,23.1,47
+            text @324.1,449,23.1,43 t="5"
+           generic @324.1,494,23.1,47
+            text @324.1,496,23.1,43 t="6"
+           generic @324.1,541,23.1,47
+            text @324.1,543,23.1,43 t="7"
+           generic @324.1,588,23.1,47
+            text @324.1,590,23.1,43 t="8"
+           generic @324.1,635,23.1,47
+            text @324.1,637,23.1,43 t="9"
+           generic @324.1,682,23.1,47
+            text @324.1,684,23.1,43 t="0"
+          generic @324.1,259,23.1,8
+          generic @324.1,298,23.1,8
+         generic #rolling-text-demo:p3:slot @347.2,259,23.1,47
+          generic #rolling-text-demo:p3 @347.2,118,23.1,517
+           generic @347.2,118,23.1,47
+            text @347.2,120,23.1,43 t="0"
+           generic @347.2,165,23.1,47
+            text @347.2,167,23.1,43 t="1"
+           generic @347.2,212,23.1,47
+            text @347.2,214,23.1,43 t="2"
+           generic @347.2,259,23.1,47
+            text @347.2,261,23.1,43 t="3"
+           generic @347.2,306,23.1,47
+            text @347.2,308,23.1,43 t="4"
+           generic @347.2,353,23.1,47
+            text @347.2,355,23.1,43 t="5"
+           generic @347.2,400,23.1,47
+            text @347.2,402,23.1,43 t="6"
+           generic @347.2,447,23.1,47
+            text @347.2,449,23.1,43 t="7"
+           generic @347.2,494,23.1,47
+            text @347.2,496,23.1,43 t="8"
+           generic @347.2,541,23.1,47
+            text @347.2,543,23.1,43 t="9"
+           generic @347.2,588,23.1,47
+            text @347.2,590,23.1,43 t="0"
+          generic @347.2,259,23.1,8
+          generic @347.2,298,23.1,8
+         generic @370.3,259,8.69,47
+          text @370.3,261,8.69,43 t=","
+         generic #rolling-text-demo:p2:slot @378.99,259,23.1,47
+          generic #rolling-text-demo:p2 @378.99,71,23.1,517
+           generic @378.99,71,23.1,47
+            text @378.99,73,23.1,43 t="0"
+           generic @378.99,118,23.1,47
+            text @378.99,120,23.1,43 t="1"
+           generic @378.99,165,23.1,47
+            text @378.99,167,23.1,43 t="2"
+           generic @378.99,212,23.1,47
+            text @378.99,214,23.1,43 t="3"
+           generic @378.99,259,23.1,47
+            text @378.99,261,23.1,43 t="4"
+           generic @378.99,306,23.1,47
+            text @378.99,308,23.1,43 t="5"
+           generic @378.99,353,23.1,47
+            text @378.99,355,23.1,43 t="6"
+           generic @378.99,400,23.1,47
+            text @378.99,402,23.1,43 t="7"
+           generic @378.99,447,23.1,47
+            text @378.99,449,23.1,43 t="8"
+           generic @378.99,494,23.1,47
+            text @378.99,496,23.1,43 t="9"
+           generic @378.99,541,23.1,47
+            text @378.99,543,23.1,43 t="0"
+          generic @378.99,259,23.1,8
+          generic @378.99,298,23.1,8
+         generic #rolling-text-demo:p1:slot @402.09,259,23.1,47
+          generic #rolling-text-demo:p1 @402.09,-70,23.1,517
+           generic @402.09,-70,23.1,47
+            text @402.09,-68,23.1,43 t="0"
+           generic @402.09,-23,23.1,47
+            text @402.09,-21,23.1,43 t="1"
+           generic @402.09,24,23.1,47
+            text @402.09,26,23.1,43 t="2"
+           generic @402.09,71,23.1,47
+            text @402.09,73,23.1,43 t="3"
+           generic @402.09,118,23.1,47
+            text @402.09,120,23.1,43 t="4"
+           generic @402.09,165,23.1,47
+            text @402.09,167,23.1,43 t="5"
+           generic @402.09,212,23.1,47
+            text @402.09,214,23.1,43 t="6"
+           generic @402.09,259,23.1,47
+            text @402.09,261,23.1,43 t="7"
+           generic @402.09,306,23.1,47
+            text @402.09,308,23.1,43 t="8"
+           generic @402.09,353,23.1,47
+            text @402.09,355,23.1,43 t="9"
+           generic @402.09,400,23.1,47
+            text @402.09,402,23.1,43 t="0"
+          generic @402.09,259,23.1,8
+          generic @402.09,298,23.1,8
+         generic #rolling-text-demo:p0:slot @425.19,259,23.1,47
+          generic #rolling-text-demo:p0 @425.19,-164,23.1,517
+           generic @425.19,-164,23.1,47
+            text @425.19,-162,23.1,43 t="0"
+           generic @425.19,-117,23.1,47
+            text @425.19,-115,23.1,43 t="1"
+           generic @425.19,-70,23.1,47
+            text @425.19,-68,23.1,43 t="2"
+           generic @425.19,-23,23.1,47
+            text @425.19,-21,23.1,43 t="3"
+           generic @425.19,24,23.1,47
+            text @425.19,26,23.1,43 t="4"
+           generic @425.19,71,23.1,47
+            text @425.19,73,23.1,43 t="5"
+           generic @425.19,118,23.1,47
+            text @425.19,120,23.1,43 t="6"
+           generic @425.19,165,23.1,47
+            text @425.19,167,23.1,43 t="7"
+           generic @425.19,212,23.1,47
+            text @425.19,214,23.1,43 t="8"
+           generic @425.19,259,23.1,47
+            text @425.19,261,23.1,43 t="9"
+           generic @425.19,306,23.1,47
+            text @425.19,308,23.1,43 t="0"
+          generic @425.19,259,23.1,8
+          generic @425.19,298,23.1,8
+        generic @301,318,758,32
+         button #rolling-text-1 @301,318,38.49,32 lb="+1" tab
+          text @313,326,14.49,16 t="+1"
+         button #rolling-text-25 @355.49,318,48.44,32 lb="+25" tab
+          text @367.49,326,24.44,16 t="+25"
+         button #rolling-text-999 @419.94,318,57.58,32 lb="+999" tab
+          text @431.94,326,33.58,16 t="+999"
+         text #rolling-text-note @493.52,325,48.79,18 t="$13,479"
+      generic @301,362,758,18
+       generic @301,362,758,18
+        text @301,362,6.06,18 t="•"
+        text @315.06,362,743.94,18 t="Only the digits that change roll; the rest stay still."
+      generic #rolling-text-counter:code @301,392,758,36
+       button #rolling-text-counter:code:header @301,392,758,36 lb="Code" tab
+        image #rolling-text-counter:code:header:chevron @313,403,14,14 deco
+        text @335,402,712,16 t="Code"
+       generic #rolling-text-counter:code:wrap @301,428,758,0
+     generic #rolling-text-tones @280,473,800,155
+      generic @301,494,758,22
+       heading @301,494,758,22 t="Sizes and tones"
+      generic @301,528,758,31
+       generic @301,528,758,31
+        text #rolling-text-sm @301,536,72.08,23 lb="$13,479"
+         generic @301,536,11.15,23
+          text @301,537,11.15,21 t="$"
+         generic #rolling-text-sm:p4:slot @312.15,536,11.15,23
+          generic #rolling-text-sm:p4 @312.15,513,11.15,253
+           generic @312.15,513,11.15,23
+            text @312.15,514,11.15,21 t="0"
+           generic @312.15,536,11.15,23
+            text @312.15,537,11.15,21 t="1"
+           generic @312.15,559,11.15,23
+            text @312.15,560,11.15,21 t="2"
+           generic @312.15,582,11.15,23
+            text @312.15,583,11.15,21 t="3"
+           generic @312.15,605,11.15,23
+            text @312.15,606,11.15,21 t="4"
+           generic @312.15,628,11.15,23
+            text @312.15,629,11.15,21 t="5"
+           generic @312.15,651,11.15,23
+            text @312.15,652,11.15,21 t="6"
+           generic @312.15,674,11.15,23
+            text @312.15,675,11.15,21 t="7"
+           generic @312.15,697,11.15,23
+            text @312.15,698,11.15,21 t="8"
+           generic @312.15,720,11.15,23
+            text @312.15,721,11.15,21 t="9"
+           generic @312.15,743,11.15,23
+            text @312.15,744,11.15,21 t="0"
+          generic @312.15,536,11.15,4
+          generic @312.15,555,11.15,4
+         generic #rolling-text-sm:p3:slot @323.3,536,11.15,23
+          generic #rolling-text-sm:p3 @323.3,467,11.15,253
+           generic @323.3,467,11.15,23
+            text @323.3,468,11.15,21 t="0"
+           generic @323.3,490,11.15,23
+            text @323.3,491,11.15,21 t="1"
+           generic @323.3,513,11.15,23
+            text @323.3,514,11.15,21 t="2"
+           generic @323.3,536,11.15,23
+            text @323.3,537,11.15,21 t="3"
+           generic @323.3,559,11.15,23
+            text @323.3,560,11.15,21 t="4"
+           generic @323.3,582,11.15,23
+            text @323.3,583,11.15,21 t="5"
+           generic @323.3,605,11.15,23
+            text @323.3,606,11.15,21 t="6"
+           generic @323.3,628,11.15,23
+            text @323.3,629,11.15,21 t="7"
+           generic @323.3,651,11.15,23
+            text @323.3,652,11.15,21 t="8"
+           generic @323.3,674,11.15,23
+            text @323.3,675,11.15,21 t="9"
+           generic @323.3,697,11.15,23
+            text @323.3,698,11.15,21 t="0"
+          generic @323.3,536,11.15,4
+          generic @323.3,555,11.15,4
+         generic @334.46,536,5.16,23
+          text @334.46,537,5.16,21 t=","
+         generic #rolling-text-sm:p2:slot @339.62,536,11.15,23
+          generic #rolling-text-sm:p2 @339.62,444,11.15,253
+           generic @339.62,444,11.15,23
+            text @339.62,445,11.15,21 t="0"
+           generic @339.62,467,11.15,23
+            text @339.62,468,11.15,21 t="1"
+           generic @339.62,490,11.15,23
+            text @339.62,491,11.15,21 t="2"
+           generic @339.62,513,11.15,23
+            text @339.62,514,11.15,21 t="3"
+           generic @339.62,536,11.15,23
+            text @339.62,537,11.15,21 t="4"
+           generic @339.62,559,11.15,23
+            text @339.62,560,11.15,21 t="5"
+           generic @339.62,582,11.15,23
+            text @339.62,583,11.15,21 t="6"
+           generic @339.62,605,11.15,23
+            text @339.62,606,11.15,21 t="7"
+           generic @339.62,628,11.15,23
+            text @339.62,629,11.15,21 t="8"
+           generic @339.62,651,11.15,23
+            text @339.62,652,11.15,21 t="9"
+           generic @339.62,674,11.15,23
+            text @339.62,675,11.15,21 t="0"
+          generic @339.62,536,11.15,4
+          generic @339.62,555,11.15,4
+         generic #rolling-text-sm:p1:slot @350.77,536,11.15,23
+          generic #rolling-text-sm:p1 @350.77,375,11.15,253
+           generic @350.77,375,11.15,23
+            text @350.77,376,11.15,21 t="0"
+           generic @350.77,398,11.15,23
+            text @350.77,399,11.15,21 t="1"
+           generic @350.77,421,11.15,23
+            text @350.77,422,11.15,21 t="2"
+           generic @350.77,444,11.15,23
+            text @350.77,445,11.15,21 t="3"
+           generic @350.77,467,11.15,23
+            text @350.77,468,11.15,21 t="4"
+           generic @350.77,490,11.15,23
+            text @350.77,491,11.15,21 t="5"
+           generic @350.77,513,11.15,23
+            text @350.77,514,11.15,21 t="6"
+           generic @350.77,536,11.15,23
+            text @350.77,537,11.15,21 t="7"
+           generic @350.77,559,11.15,23
+            text @350.77,560,11.15,21 t="8"
+           generic @350.77,582,11.15,23
+            text @350.77,583,11.15,21 t="9"
+           generic @350.77,605,11.15,23
+            text @350.77,606,11.15,21 t="0"
+          generic @350.77,536,11.15,4
+          generic @350.77,555,11.15,4
+         generic #rolling-text-sm:p0:slot @361.92,536,11.15,23
+          generic #rolling-text-sm:p0 @361.92,329,11.15,253
+           generic @361.92,329,11.15,23
+            text @361.92,330,11.15,21 t="0"
+           generic @361.92,352,11.15,23
+            text @361.92,353,11.15,21 t="1"
+           generic @361.92,375,11.15,23
+            text @361.92,376,11.15,21 t="2"
+           generic @361.92,398,11.15,23
+            text @361.92,399,11.15,21 t="3"
+           generic @361.92,421,11.15,23
+            text @361.92,422,11.15,21 t="4"
+           generic @361.92,444,11.15,23
+            text @361.92,445,11.15,21 t="5"
+           generic @361.92,467,11.15,23
+            text @361.92,468,11.15,21 t="6"
+           generic @361.92,490,11.15,23
+            text @361.92,491,11.15,21 t="7"
+           generic @361.92,513,11.15,23
+            text @361.92,514,11.15,21 t="8"
+           generic @361.92,536,11.15,23
+            text @361.92,537,11.15,21 t="9"
+           generic @361.92,559,11.15,23
+            text @361.92,560,11.15,21 t="0"
+          generic @361.92,536,11.15,4
+          generic @361.92,555,11.15,4
+        text #rolling-text-ok @397.08,528,65.93,31 lb="+93%"
+         generic @397.08,528,15.06,31
+          text @397.08,529.5,15.06,28 t="+"
+         generic #rolling-text-ok:p1:slot @412.14,528,15.06,31
+          generic #rolling-text-ok:p1 @412.14,249,15.06,341
+           generic @412.14,249,15.06,31
+            text @412.14,250.5,15.06,28 t="0"
+           generic @412.14,280,15.06,31
+            text @412.14,281.5,15.06,28 t="1"
+           generic @412.14,311,15.06,31
+            text @412.14,312.5,15.06,28 t="2"
+           generic @412.14,342,15.06,31
+            text @412.14,343.5,15.06,28 t="3"
+           generic @412.14,373,15.06,31
+            text @412.14,374.5,15.06,28 t="4"
+           generic @412.14,404,15.06,31
+            text @412.14,405.5,15.06,28 t="5"
+           generic @412.14,435,15.06,31
+            text @412.14,436.5,15.06,28 t="6"
+           generic @412.14,466,15.06,31
+            text @412.14,467.5,15.06,28 t="7"
+           generic @412.14,497,15.06,31
+            text @412.14,498.5,15.06,28 t="8"
+           generic @412.14,528,15.06,31
+            text @412.14,529.5,15.06,28 t="9"
+           generic @412.14,559,15.06,31
+            text @412.14,560.5,15.06,28 t="0"
+          generic @412.14,528,15.06,5
+          generic @412.14,554,15.06,5
+         generic #rolling-text-ok:p0:slot @427.2,528,15.06,31
+          generic #rolling-text-ok:p0 @427.2,435,15.06,341
+           generic @427.2,435,15.06,31
+            text @427.2,436.5,15.06,28 t="0"
+           generic @427.2,466,15.06,31
+            text @427.2,467.5,15.06,28 t="1"
+           generic @427.2,497,15.06,31
+            text @427.2,498.5,15.06,28 t="2"
+           generic @427.2,528,15.06,31
+            text @427.2,529.5,15.06,28 t="3"
+           generic @427.2,559,15.06,31
+            text @427.2,560.5,15.06,28 t="4"
+           generic @427.2,590,15.06,31
+            text @427.2,591.5,15.06,28 t="5"
+           generic @427.2,621,15.06,31
+            text @427.2,622.5,15.06,28 t="6"
+           generic @427.2,652,15.06,31
+            text @427.2,653.5,15.06,28 t="7"
+           generic @427.2,683,15.06,31
+            text @427.2,684.5,15.06,28 t="8"
+           generic @427.2,714,15.06,31
+            text @427.2,715.5,15.06,28 t="9"
+           generic @427.2,745,15.06,31
+            text @427.2,746.5,15.06,28 t="0"
+          generic @427.2,528,15.06,5
+          generic @427.2,554,15.06,5
+         generic @442.26,528,20.74,31
+          text @442.26,529.5,20.74,28 t="%"
+        text #rolling-text-bad @487,528,62.7,31 lb="-11%"
+         generic @487,528,10.73,31
+          text @487,529.5,10.73,28 t="-"
+         generic #rolling-text-bad:p1:slot @497.74,528,15.33,31
+          generic #rolling-text-bad:p1 @497.74,497,15.33,341
+           generic @497.74,497,15.33,31
+            text @497.74,498.5,15.33,28 t="0"
+           generic @497.74,528,15.33,31
+            text @497.74,529.5,15.33,28 t="1"
+           generic @497.74,559,15.33,31
+            text @497.74,560.5,15.33,28 t="2"
+           generic @497.74,590,15.33,31
+            text @497.74,591.5,15.33,28 t="3"
+           generic @497.74,621,15.33,31
+            text @497.74,622.5,15.33,28 t="4"
+           generic @497.74,652,15.33,31
+            text @497.74,653.5,15.33,28 t="5"
+           generic @497.74,683,15.33,31
+            text @497.74,684.5,15.33,28 t="6"
+           generic @497.74,714,15.33,31
+            text @497.74,715.5,15.33,28 t="7"
+           generic @497.74,745,15.33,31
+            text @497.74,746.5,15.33,28 t="8"
+           generic @497.74,776,15.33,31
+            text @497.74,777.5,15.33,28 t="9"
+           generic @497.74,807,15.33,31
+            text @497.74,808.5,15.33,28 t="0"
+          generic @497.74,528,15.33,5
+          generic @497.74,554,15.33,5
+         generic #rolling-text-bad:p0:slot @513.07,528,15.33,31
+          generic #rolling-text-bad:p0 @513.07,497,15.33,341
+           generic @513.07,497,15.33,31
+            text @513.07,498.5,15.33,28 t="0"
+           generic @513.07,528,15.33,31
+            text @513.07,529.5,15.33,28 t="1"
+           generic @513.07,559,15.33,31
+            text @513.07,560.5,15.33,28 t="2"
+           generic @513.07,590,15.33,31
+            text @513.07,591.5,15.33,28 t="3"
+           generic @513.07,621,15.33,31
+            text @513.07,622.5,15.33,28 t="4"
+           generic @513.07,652,15.33,31
+            text @513.07,653.5,15.33,28 t="5"
+           generic @513.07,683,15.33,31
+            text @513.07,684.5,15.33,28 t="6"
+           generic @513.07,714,15.33,31
+            text @513.07,715.5,15.33,28 t="7"
+           generic @513.07,745,15.33,31
+            text @513.07,746.5,15.33,28 t="8"
+           generic @513.07,776,15.33,31
+            text @513.07,777.5,15.33,28 t="9"
+           generic @513.07,807,15.33,31
+            text @513.07,808.5,15.33,28 t="0"
+          generic @513.07,528,15.33,5
+          generic @513.07,554,15.33,5
+         generic @528.4,528,21.3,31
+          text @528.4,529.5,21.3,28 t="%"
+      generic #rolling-text-tones:code @301,571,758,36
+       button #rolling-text-tones:code:header @301,571,758,36 lb="Code" tab
+        image #rolling-text-tones:code:header:chevron @313,582,14,14 deco
+        text @335,581,712,16 t="Code"
+       generic #rolling-text-tones:code:wrap @301,607,758,0

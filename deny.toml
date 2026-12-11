@@ -8,7 +8,11 @@ no-default-features = false
 [advisories]
 version = 2
 yanked = "deny"
-ignore = []
+ignore = [
+    # The portable text engine shapes with rustybuzz and there is no fixed release to move to.
+    # Remove this entry when the shaper is replaced.
+    { id = "RUSTSEC-2026-0206", reason = "rustybuzz is unmaintained; no safe upgrade exists yet" },
+]
 
 [licenses]
 version = 2

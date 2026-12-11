@@ -5,9 +5,11 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text};
 
-use crate::badge::Badge;
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::look::{Handler, held, hover, pressable, quick, slip_spring};
+use crate::divider::Divider;
+use crate::look::{Handler, disclosure_body, disclosure_chevron, held, hover, pressable, quick};
+use crate::tag::Tag;
 
 /// One hierarchical row in a [`TreeTable`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -16,7 +18,7 @@ pub struct TreeTableRow {
     pub id: String,
     /// Primary label shown in the first hierarchical column.
     pub label: String,
-    /// Optional leading Solar icon.
+    /// Optional leading vector icon.
     pub icon: Option<Builtin>,
     /// Additional column values matching the table's trailing column headers.
     pub cells: Vec<String>,
@@ -43,7 +45,7 @@ impl TreeTableRow {
         }
     }
 
-    /// Sets a leading Solar icon.
+    /// Sets a leading vector icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
         self
@@ -120,113 +122,127 @@ impl<S: 'static> TreeTable<S> {
             head = head.child(cell);
         }
 
-        let mut flat: Vec<(usize, &TreeTableRow)> = Vec::new();
-        flatten_rows(&self.rows, &self.expanded, 0, &mut flat);
-
         let mut body = col().w_full();
-        for (idx, (depth, r)) in flat.into_iter().enumerate() {
-            if idx > 0 {
-                body = body.child(el().w_full().h(1.0).fill(c.line));
-            }
-            let is_branch = !r.children.is_empty();
-            let is_open = is_branch && self.expanded.iter().any(|id| id == &r.id);
-
-            let mut first = row()
-                .grow(1.0)
-                .min_w(0.0)
-                .align(Align::Center)
-                .gap(6.0)
-                .pad_edges(weft::Edges {
-                    top: 0.0,
-                    right: 0.0,
-                    bottom: 0.0,
-                    left: (depth as f32) * 18.0,
-                });
-
-            if is_branch {
-                first = first.child(
-                    icon(Builtin::ChevronRight)
-                        .size(12.0)
-                        .color(c.text_muted)
-                        .el()
-                        .shrink(0.0)
-                        .rotate(if is_open { 90.0 } else { 0.0 })
-                        .animate(slip_spring()),
-                );
-            } else {
-                first = first.child(el().w(12.0).shrink(0.0));
-            }
-            if let Some(g) = r.icon {
-                first = first.child(icon(g).size(14.0).color(c.text_muted).el().shrink(0.0));
-            }
-            first = first.child(
-                text(r.label.clone())
-                    .font_size(t.text.sm.size)
-                    .weight(if is_branch {
-                        t.text.weight.medium
-                    } else {
-                        t.text.weight.regular
-                    })
-                    .color(c.text_strong),
-            );
-            if let Some((b_txt, tone)) = &r.badge {
-                first = first.child(Badge::new(b_txt.clone()).tone(*tone).build(cx));
-            }
-
-            let mut tr = row()
-                .key(format!("{}:r:{}", self.key, r.id))
-                .role(Role::ListItem)
-                .label(r.label.clone())
-                .w_full()
-                .h(34.0)
-                .align(Align::Center)
-                .pad_xy(12.0, 0.0)
-                .gap(12.0)
-                .fill(Color::TRANSPARENT)
-                .hover_fill(hover(t))
-                .animate(quick(t))
-                .child(first);
-
-            for cell in &r.cells {
-                tr = tr.child(
-                    text(cell.clone())
-                        .w(60.0)
-                        .shrink(0.0)
-                        .font_size(t.text.xs.size)
-                        .family(Family::Mono)
-                        .color(c.text_muted),
-                );
-            }
-
-            if is_branch && let Some(ref on_toggle) = self.on_toggle {
-                let f = Rc::clone(on_toggle);
-                let id = r.id.clone();
-                tr = pressable(
-                    t,
-                    tr.expanded(is_open)
-                        .pressed_fill(held(t))
-                        .on_press_with(move |s, a| f(s, a, id.clone())),
-                    false,
-                )
-                .focus_ring(Color::TRANSPARENT);
-            }
-            body = body.child(tr);
+        for (idx, r) in self.rows.iter().enumerate() {
+            body = body.child(self.build_row(cx, r, 0, idx > 0));
         }
 
-        col()
-            .key(self.key)
-            .role(Role::Grid)
+        card_frame(
+            t,
+            CardStyle::Panel,
+            col()
+                .key(self.key)
+                .role(Role::Grid)
+                .w_full()
+                .clip()
+                .child(head)
+                .child(Divider::horizontal().build(cx))
+                .child(body),
+        )
+    }
+
+    fn build_row(&self, cx: &Cx, r: &TreeTableRow, depth: usize, top_divider: bool) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let is_branch = !r.children.is_empty();
+        let is_open = is_branch && self.expanded.iter().any(|id| id == &r.id);
+
+        let mut first = row()
+            .grow(1.0)
+            .min_w(0.0)
+            .align(Align::Center)
+            .gap(6.0)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: 0.0,
+                bottom: 0.0,
+                left: (depth as f32) * 18.0,
+            });
+
+        if is_branch {
+            first = first.child(disclosure_chevron(is_open, 12.0, c.text_muted));
+        } else {
+            first = first.child(el().w(12.0).shrink(0.0));
+        }
+        if let Some(g) = r.icon {
+            first = first.child(icon(g).size(14.0).color(c.text_muted).el().shrink(0.0));
+        }
+        first = first.child(
+            text(r.label.clone())
+                .font_size(t.text.sm.size)
+                .weight(if is_branch {
+                    t.text.weight.medium
+                } else {
+                    t.text.weight.regular
+                })
+                .color(c.text_strong),
+        );
+        if let Some((b_txt, tone)) = &r.badge {
+            first = first.child(Tag::new(b_txt.clone()).tone(*tone).build(cx));
+        }
+
+        let mut tr = row()
+            .key(format!("{}:r:{}", self.key, r.id))
+            .role(Role::ListItem)
+            .label(r.label.clone())
             .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .clip()
-            .child(head)
-            .child(el().w_full().h(1.0).fill(c.line))
-            .child(body)
+            .h(34.0)
+            .align(Align::Center)
+            .pad_xy(12.0, 0.0)
+            .gap(12.0)
+            .fill(Color::TRANSPARENT)
+            .hover_fill(hover(t))
+            .animate(quick(t))
+            .child(first);
+
+        for cell in &r.cells {
+            tr = tr.child(
+                text(cell.clone())
+                    .w(60.0)
+                    .shrink(0.0)
+                    .font_size(t.text.xs.size)
+                    .family(Family::Mono)
+                    .color(c.text_muted),
+            );
+        }
+
+        if is_branch && let Some(ref on_toggle) = self.on_toggle {
+            let f = Rc::clone(on_toggle);
+            let id = r.id.clone();
+            tr = pressable(
+                t,
+                tr.expanded(is_open)
+                    .pressed_fill(held(t))
+                    .on_press_with(move |s, a| f(s, a, id.clone())),
+                false,
+            );
+        }
+
+        let mut node_col = col().w_full();
+        if top_divider {
+            node_col = node_col.child(Divider::horizontal().build(cx));
+        }
+        node_col = node_col.child(tr);
+
+        if is_branch {
+            let children_col = is_open.then(|| {
+                let mut kids = col().w_full();
+                for child in &r.children {
+                    kids = kids.child(self.build_row(cx, child, depth + 1, true));
+                }
+                kids
+            });
+            node_col = node_col.child(disclosure_body(
+                format!("{}:branch:{}", self.key, r.id),
+                t,
+                children_col,
+            ));
+        }
+        node_col
     }
 }
 
+#[cfg(test)]
 fn flatten_rows<'a>(
     rows: &'a [TreeTableRow],
     expanded: &[String],

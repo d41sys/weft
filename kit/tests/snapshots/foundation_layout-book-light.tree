@@ -1,0 +1,155 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,100
+   navigation #nav @21,133,230,846 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,236
+     generic #nav:group:surfaces:body @21,239,230,236
+      link #nav:/surfaces/card @21,239,230,32 lb="Card" tab
+       text @47,247,194,16 t="Card"
+      link #nav:/surfaces/background @21,273,230,32 lb="Background" tab
+       text @47,281,194,16 t="Background"
+      link #nav:/surfaces/fade @21,307,230,32 lb="Fade" tab
+       text @47,315,194,16 t="Fade"
+      link #nav:/surfaces/banner @21,341,230,32 lb="Banner" tab
+       text @47,349,194,16 t="Banner"
+      link #nav:/surfaces/book @21,375,230,32 lb="Book" tab
+       text @47,383,194,16 t="Book"
+      link #nav:/surfaces/accordion @21,409,230,32 lb="Accordion" tab
+       text @47,417,194,16 t="Accordion"
+      link #nav:/surfaces/collapsible @21,443,230,32 lb="Collapsible" tab
+       text @47,451,194,16 t="Collapsible"
+    button #nav:group:content @21,477,230,32 lb="Content" tab
+     text @31,485,188,16 t="Content"
+     image @227,486,14,14 deco
+    generic #nav:group:content:wrap @21,511,230,0
+    button #nav:group:navigation @21,513,230,32 lb="Navigation" tab
+     text @31,521,188,16 t="Navigation"
+     image @227,522,14,14 deco
+    generic #nav:group:navigation:wrap @21,547,230,0
+    button #nav:group:overlays @21,549,230,32 lb="Overlays" tab
+     text @31,557,188,16 t="Overlays"
+     image @227,558,14,14 deco
+    generic #nav:group:overlays:wrap @21,583,230,0
+    button #nav:group:status @21,585,230,32 lb="Status & feedback" tab
+     text @31,593,188,16 t="Status & feedback"
+     image @227,594,14,14 deco
+    generic #nav:group:status:wrap @21,619,230,0
+    button #nav:group:identity @21,621,230,32 lb="Identity" tab
+     text @31,629,188,16 t="Identity"
+     image @227,630,14,14 deco
+    generic #nav:group:identity:wrap @21,655,230,0
+    button #nav:group:scrolling @21,657,230,32 lb="Scrolling" tab
+     text @31,665,188,16 t="Scrolling"
+     image @227,666,14,14 deco
+    generic #nav:group:scrolling:wrap @21,691,230,0
+    button #nav:group:motion @21,693,230,32 lb="Motion" tab
+     text @31,701,188,16 t="Motion"
+     image @227,702,14,14 deco
+    generic #nav:group:motion:wrap @21,727,230,0
+    button #nav:group:theming @21,729,230,32 lb="Theming" tab
+     text @31,737,188,16 t="Theming"
+     image @227,738,14,14 deco
+    generic #nav:group:theming:wrap @21,763,230,0
+    button #nav:group:behaviour @21,765,230,32 lb="Behaviour" tab
+     text @31,773,188,16 t="Behaviour"
+     image @227,774,14,14 deco
+    generic #nav:group:behaviour:wrap @21,799,230,0
+    button #nav:group:form-controls @21,801,230,32 lb="Form controls" tab
+     text @31,809,188,16 t="Form controls"
+     image @227,810,14,14 deco
+    generic #nav:group:form-controls:wrap @21,835,230,0
+    button #nav:group:data @21,837,230,32 lb="Data" tab
+     text @31,845,188,16 t="Data"
+     image @227,846,14,14 deco
+    generic #nav:group:data:wrap @21,871,230,0
+    button #nav:group:effects @21,873,230,32 lb="Effects" tab
+     text @31,881,188,16 t="Effects"
+     image @227,882,14,14 deco
+    generic #nav:group:effects:wrap @21,907,230,0
+    button #nav:group:modules @21,909,230,32 lb="Modules" tab
+     text @31,917,188,16 t="Modules"
+     image @227,918,14,14 deco
+    generic #nav:group:modules:wrap @21,943,230,0
+    button #nav:group:blocks @21,945,230,32 lb="Blocks" tab
+     text @31,953,188,16 t="Blocks"
+     image @227,954,14,14 deco
+    generic #nav:group:blocks:wrap @21,979,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Surfaces / Book"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,674
+    generic #page-book @280,68,800,658
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Book"
+      text @280,110,800,22 t="Pages shown two at a time as an open book (a reader, a catalogue, a portfolio)."
+      generic @280,140,800,20
+       generic @280,140,65.79,20
+        text @289,143.5,47.79,13 t="Surfaces"
+       text @353.79,142,95.2,16 t="weft_kit::Book"
+     generic #book-reader @280,184,800,542
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A reader"
+       text @301,229,758,18 t="Turn a leaf with the buttons or the arrow keys; Home and End go to the first and last spread."
+      generic @301,259,758,328
+       generic @301,259,758,328
+        group #book-demo @479,259,402,302 lb="Field notes" tab
+         generic @479,259,402,262
+          generic #book-demo:spread @480,260,400,260
+           generic #book-demo:left @480,260,200,260
+            generic @480,260,200,260
+             heading @496,276,168,22 t="April"
+             text @496,306,168,174 t="Willow catkins, then the first swallows over the water meadow."
+             text @496,488,168,16 t="3"
+           generic #book-demo:right @680,260,200,260
+            generic @680,260,200,260
+             heading @696,276,168,22 t="May"
+             text @696,306,168,174 t="Cuckoo at dawn. The meadow is cut for hay in the last week."
+             text @696,488,168,16 t="4"
+           generic @679,260,2,260
+         generic @648,533,64,28
+          button #book-demo:prev @648,533,28,28 lb="Previous spread" tab
+           image @655,540,14,14 deco
+          button #book-demo:next @684,533,28,28 lb="Next spread" tab
+           image @691,540,14,14 deco
+        text #book-readout @639.04,569,81.92,18 t="Spread 2 of 3"
+      generic @301,599,758,58
+       generic @301,599,758,36
+        text @301,599,6.06,36 t="•"
+        text @315.06,599,743.94,36 t="A leaf narrows to the spine and opens on the other side with a shade on it; under reduced motion the spread changes at once."
+       generic @301,639,758,18
+        text @301,639,6.06,18 t="•"
+        text @315.06,639,743.94,18 t="duration(seconds) sets how long a leaf takes to turn (0.6 by default)."
+      generic #book-reader:code @301,669,758,36
+       button #book-reader:code:header @301,669,758,36 lb="Code" tab
+        image #book-reader:code:header:chevron @313,680,14,14 deco
+        text @335,679,712,16 t="Code"
+       generic #book-reader:code:wrap @301,705,758,0

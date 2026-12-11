@@ -1,0 +1,461 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2344
+   navigation #nav @21,133,230,3090 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,0
+    button #nav:group:modules @21,673,230,32 lb="Modules" tab
+     text @31,681,188,16 t="Modules"
+     image @227,682,14,14 deco
+    generic #nav:group:modules:wrap @21,707,230,2480
+     generic #nav:group:modules:body @21,707,230,2480
+      link #nav:/modules/code-block @21,707,230,32 lb="CodeBlock" tab
+       text @47,715,194,16 t="CodeBlock"
+      link #nav:/modules/kbar @21,741,230,32 lb="Kbar" tab
+       text @47,749,194,16 t="Kbar"
+      link #nav:/modules/mega-menu @21,775,230,32 lb="MegaMenu" tab
+       text @47,783,194,16 t="MegaMenu"
+      link #nav:/modules/heading-nav @21,809,230,32 lb="HeadingNav" tab
+       text @47,817,194,16 t="HeadingNav"
+      link #nav:/modules/heading-link @21,843,230,32 lb="HeadingLink" tab
+       text @47,851,194,16 t="HeadingLink"
+      link #nav:/modules/chat-message @21,877,230,32 lb="ChatMessage" tab
+       text @47,885,194,16 t="ChatMessage"
+      link #nav:/modules/composer @21,911,230,32 lb="Composer" tab
+       text @47,919,194,16 t="Composer"
+      link #nav:/modules/conversation-item @21,945,230,32 lb="ConversationItem" tab
+       text @47,953,194,16 t="ConversationItem"
+      link #nav:/modules/typing-indicator @21,979,230,32 lb="TypingIndicator" tab
+       text @47,987,194,16 t="TypingIndicator"
+      link #nav:/modules/workspace @21,1013,230,32 lb="Workspace" tab
+       text @47,1021,194,16 t="Workspace"
+      link #nav:/modules/ai-mascot @21,1047,230,32 lb="AiMascot" tab
+       text @47,1055,194,16 t="AiMascot"
+      link #nav:/modules/mascot-panel @21,1081,230,32 lb="MascotPanel" tab
+       text @47,1089,194,16 t="MascotPanel"
+      link #nav:/modules/working-indicator @21,1115,230,32 lb="WorkingIndicator" tab
+       text @47,1123,194,16 t="WorkingIndicator"
+      link #nav:/modules/voice-visualizer @21,1149,230,32 lb="VoiceVisualizer" tab
+       text @47,1157,194,16 t="VoiceVisualizer"
+      link #nav:/modules/reaction-bar @21,1183,230,32 lb="ReactionBar" tab
+       text @47,1191,194,16 t="ReactionBar"
+      link #nav:/modules/share-button @21,1217,230,32 lb="ShareButton" tab
+       text @47,1225,194,16 t="ShareButton"
+      link #nav:/modules/social-links @21,1251,230,32 lb="SocialLinks" tab
+       text @47,1259,194,16 t="SocialLinks"
+      link #nav:/modules/map @21,1285,230,32 lb="Map" tab
+       text @47,1293,194,16 t="Map"
+      link #nav:/modules/canvas @21,1319,230,32 lb="Canvas" tab
+       text @47,1327,194,16 t="Canvas"
+      link #nav:/modules/scene @21,1353,230,32 lb="Scene" tab
+       text @47,1361,194,16 t="Scene"
+      link #nav:/modules/calendar @21,1387,230,32 lb="Calendar" tab
+       text @47,1395,194,16 t="Calendar"
+      link #nav:/modules/rich-text-editor @21,1421,230,32 lb="RichTextEditor" tab
+       text @47,1429,194,16 t="RichTextEditor"
+      link #nav:/modules/media-library @21,1455,230,32 lb="MediaLibrary" tab
+       text @47,1463,194,16 t="MediaLibrary"
+      link #nav:/modules/media-upload @21,1489,230,32 lb="MediaUpload" tab
+       text @47,1497,194,16 t="MediaUpload"
+      link #nav:/modules/mdx @21,1523,230,32 lb="MDX" tab
+       text @47,1531,194,16 t="MDX"
+      link #nav:/modules/meta @21,1557,230,32 lb="Meta" tab
+       text @47,1565,194,16 t="Meta"
+      link #nav:/modules/schema @21,1591,230,32 lb="Schema" tab
+       text @47,1599,194,16 t="Schema"
+      link #nav:/modules/code-editor @21,1625,230,32 lb="CodeEditor" tab
+       text @47,1633,194,16 t="CodeEditor"
+      link #nav:/modules/terminal @21,1659,230,32 lb="Terminal" tab
+       text @47,1667,194,16 t="Terminal"
+      link #nav:/modules/inspector @21,1693,230,32 lb="Inspector" tab
+       text @47,1701,194,16 t="Inspector"
+      link #nav:/modules/node-graph @21,1727,230,32 lb="NodeGraph" tab
+       text @47,1735,194,16 t="NodeGraph"
+      link #nav:/modules/schematic @21,1761,230,32 lb="Schematic" tab
+       text @47,1769,194,16 t="Schematic"
+      link #nav:/modules/kanban-board @21,1795,230,32 lb="KanbanBoard" tab
+       text @47,1803,194,16 t="KanbanBoard"
+      link #nav:/modules/annunciator @21,1829,230,32 lb="Annunciator" tab
+       text @47,1837,194,16 t="Annunciator"
+      link #nav:/modules/api-key-manager @21,1863,230,32 lb="ApiKeyManager" tab
+       text @47,1871,194,16 t="ApiKeyManager"
+      link #nav:/modules/model-selector @21,1897,230,32 lb="ModelSelector" tab
+       text @47,1905,194,16 t="ModelSelector"
+      link #nav:/modules/workspace-switcher @21,1931,230,32 lb="WorkspaceSwitcher" tab
+       text @47,1939,194,16 t="WorkspaceSwitcher"
+      link #nav:/modules/changelog-feed @21,1965,230,32 lb="ChangelogFeed" tab
+       text @47,1973,194,16 t="ChangelogFeed"
+      link #nav:/modules/wizard @21,1999,230,32 lb="Wizard" tab
+       text @47,2007,194,16 t="Wizard"
+      link #nav:/modules/questionnaire @21,2033,230,32 lb="Questionnaire" tab
+       text @47,2041,194,16 t="Questionnaire"
+      link #nav:/modules/query-builder @21,2067,230,32 lb="QueryBuilder" tab
+       text @47,2075,194,16 t="QueryBuilder"
+      link #nav:/modules/cron-builder @21,2101,230,32 lb="CronBuilder" tab
+       text @47,2109,194,16 t="CronBuilder"
+      link #nav:/modules/equalizer @21,2135,230,32 lb="Equalizer" tab
+       text @47,2143,194,16 t="Equalizer"
+      link #nav:/modules/payment-method-card @21,2169,230,32 lb="PaymentMethodCard" tab
+       text @47,2177,194,16 t="PaymentMethodCard"
+      link #nav:/modules/team-roster @21,2203,230,32 lb="TeamRoster" tab
+       text @47,2211,194,16 t="TeamRoster"
+      link #nav:/modules/feature-matrix @21,2237,230,32 lb="FeatureMatrix" tab
+       text @47,2245,194,16 t="FeatureMatrix"
+      link #nav:/modules/pricing-table @21,2271,230,32 lb="PricingTable" tab
+       text @47,2279,194,16 t="PricingTable"
+      link #nav:/modules/notification-center @21,2305,230,32 lb="NotificationCenter" tab
+       text @47,2313,194,16 t="NotificationCenter"
+      link #nav:/modules/comment-thread @21,2339,230,32 lb="CommentThread" tab
+       text @47,2347,194,16 t="CommentThread"
+      link #nav:/modules/hotkey-sheet @21,2373,230,32 lb="HotkeySheet" tab
+       text @47,2381,194,16 t="HotkeySheet"
+      link #nav:/modules/zoom-pan @21,2407,230,32 lb="ZoomPan" tab
+       text @47,2415,194,16 t="ZoomPan"
+      link #nav:/modules/waveform @21,2441,230,32 lb="Waveform" tab
+       text @47,2449,194,16 t="Waveform"
+      link #nav:/modules/peer-cursor @21,2475,230,32 lb="PeerCursor" tab
+       text @47,2483,194,16 t="PeerCursor"
+      link #nav:/modules/plan-annotator @21,2509,230,32 lb="PlanAnnotator" tab
+       text @47,2517,194,16 t="PlanAnnotator"
+      link #nav:/modules/prototype-pin-stage @21,2543,230,32 lb="PrototypePinStage" tab
+       text @47,2551,194,16 t="PrototypePinStage"
+      link #nav:/modules/gen-ui-renderer @21,2577,230,32 lb="GenUiRenderer" tab
+       text @47,2585,194,16 t="GenUiRenderer"
+      link #nav:/modules/coworker-queue @21,2611,230,32 lb="CoworkerQueue" tab
+       text @47,2619,194,16 t="CoworkerQueue"
+      link #nav:/modules/reasoning-card @21,2645,230,32 lb="ReasoningCard" tab
+       text @47,2653,194,16 t="ReasoningCard"
+      link #nav:/modules/tool-call-card @21,2679,230,32 lb="ToolCallCard" tab
+       text @47,2687,194,16 t="ToolCallCard"
+      link #nav:/modules/agent-chat @21,2713,230,32 lb="AgentChat" tab
+       text @47,2721,194,16 t="AgentChat"
+      link #nav:/modules/source-citation @21,2747,230,32 lb="SourceCitation" tab
+       text @47,2755,194,16 t="SourceCitation"
+      link #nav:/modules/inline-citation-card @21,2781,230,32 lb="InlineCitationCard" tab
+       text @47,2789,194,16 t="InlineCitationCard"
+      link #nav:/modules/agent-handoff-card @21,2815,230,32 lb="AgentHandoffCard" tab
+       text @47,2823,194,16 t="AgentHandoffCard"
+      link #nav:/modules/agent-fleet @21,2849,230,32 lb="AgentFleet" tab
+       text @47,2857,194,16 t="AgentFleet"
+      link #nav:/modules/autonomy-dial @21,2883,230,32 lb="AutonomyDial" tab
+       text @47,2891,194,16 t="AutonomyDial"
+      link #nav:/modules/checkpoint-bar @21,2917,230,32 lb="CheckpointBar" tab
+       text @47,2925,194,16 t="CheckpointBar"
+      link #nav:/modules/test-results-panel @21,2951,230,32 lb="TestResultsPanel" tab
+       text @47,2959,194,16 t="TestResultsPanel"
+      link #nav:/modules/prompt-grid @21,2985,230,32 lb="PromptGrid" tab
+       text @47,2993,194,16 t="PromptGrid"
+      link #nav:/modules/mcp-catalog-card @21,3019,230,32 lb="McpCatalogCard" tab
+       text @47,3027,194,16 t="McpCatalogCard"
+      link #nav:/modules/transaction-ledger @21,3053,230,32 lb="TransactionLedger" tab
+       text @47,3061,194,16 t="TransactionLedger"
+      link #nav:/modules/status-bar @21,3087,230,32 lb="StatusBar" tab
+       text @47,3095,194,16 t="StatusBar"
+      link #nav:/modules/window-titlebar @21,3121,230,32 lb="WindowTitlebar" tab
+       text @47,3129,194,16 t="WindowTitlebar"
+      link #nav:/modules/settings-blocks @21,3155,230,32 lb="SettingsBlocks" tab
+       text @47,3163,194,16 t="SettingsBlocks"
+    button #nav:group:blocks @21,3189,230,32 lb="Blocks" tab
+     text @31,3197,188,16 t="Blocks"
+     image @227,3198,14,14 deco
+    generic #nav:group:blocks:wrap @21,3223,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Modules / Calendar"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,726
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1554
+    generic #page-calendar @280,68,800,1538
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Calendar"
+      text @280,110,800,22 t="A calendar of timed events in a month, week, day or agenda view."
+      generic @280,140,800,20
+       generic @280,140,63.26,20
+        text @289,143,45.26,14 t="Modules"
+       text @351.26,142,93.38,16 t="weft_kit::Calendar"
+     generic #calendar-views @280,184,800,678
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Month, week, day and agenda"
+       text @301,229,758,18 t="Events that overlap sit side by side; drag one to move it, or its end to resize it."
+      generic @301,259,758,482
+       generic @301,259,758,482
+        group #calendar-main @301,259,660,456 lb="Team calendar"
+         generic @314,272,634,32
+          button #calendar-main:prev @314,274,28,28 lb="Previous" tab
+           image @321,281,14,14 deco
+          button #calendar-main:next @350,274,28,28 lb="Next" tab
+           image @357,281,14,14 deco
+          button #calendar-main:today @386,272,62.02,32 lb="Today" tab
+           text @398,280,38.02,16 t="Today"
+          generic @456.02,277,221.93,22
+           heading @464.02,277,213.93,22 t="8 December 2026"
+          radiogroup #calendar-main:views @685.95,272,262.05,32 lb="Team calendar"
+           radio #calendar-main:view:0 @689.95,276,65.79,24 lb="Month" ck=false tab
+            text @702.95,280,39.79,16 t="Month"
+           radio #calendar-main:view:1 @756.74,276,60.92,24 lb="Week" ck=false tab
+            text @769.74,280,34.92,16 t="Week"
+           radio #calendar-main:view:2 @818.67,276,50.29,24 lb="Day" ck tab
+            generic #calendar-main:views:pill:2 @818.67,276,50.29,24
+            text @831.67,280,24.29,16 t="Day"
+           radio #calendar-main:view:3 @869.95,276,74.05,24 lb="Agenda" ck=false tab
+            text @882.95,280,48.05,16 t="Agenda"
+         generic #calendar-main:period:2:2026-12-08 @314,316,634,386
+          generic @314,316,634,386
+           generic @314,316,634,26
+            generic @314,316,48,26
+            generic @362,316,586,26
+             text @639.24,320,19.21,18 t="Tue"
+             text @662.44,320,8.32,18 t="8"
+           generic @314,342,634,0
+           generic @314,342,634,360 sc=0,0,0,216
+            generic @314,342,634,576
+             generic @314,342,48,576
+              generic @327.54,359,28.46,16
+               text @327.54,359,28.46,16 t="01:00"
+              generic @325.3,383,30.7,16
+               text @325.3,383,30.7,16 t="02:00"
+              generic @325.22,407,30.78,16
+               text @325.22,407,30.78,16 t="03:00"
+              generic @324.91,431,31.09,16
+               text @324.91,431,31.09,16 t="04:00"
+              generic @325.49,455,30.51,16
+               text @325.49,455,30.51,16 t="05:00"
+              generic @325.19,479,30.81,16
+               text @325.19,479,30.81,16 t="06:00"
+              generic @326.37,503,29.63,16
+               text @326.37,503,29.63,16 t="07:00"
+              generic @325.21,527,30.79,16
+               text @325.21,527,30.79,16 t="08:00"
+              generic @325.19,551,30.81,16
+               text @325.19,551,30.81,16 t="09:00"
+              generic @327.54,575,28.46,16
+               text @327.54,575,28.46,16 t="10:00"
+              generic @330,599,26,16
+               text @330,599,26,16 t="11:00"
+              generic @327.77,623,28.23,16
+               text @327.77,623,28.23,16 t="12:00"
+              generic @327.68,647,28.32,16
+               text @327.68,647,28.32,16 t="13:00"
+              generic @327.37,671,28.63,16
+               text @327.37,671,28.63,16 t="14:00"
+              generic @327.95,695,28.05,16
+               text @327.95,695,28.05,16 t="15:00"
+              generic @327.66,719,28.34,16
+               text @327.66,719,28.34,16 t="16:00"
+              generic @328.62,743,27.38,16
+               text @328.62,743,27.38,16 t="17:00"
+              generic @327.67,767,28.33,16
+               text @327.67,767,28.33,16 t="18:00"
+              generic @327.66,791,28.34,16
+               text @327.66,791,28.34,16 t="19:00"
+              generic @325.3,815,30.7,16
+               text @325.3,815,30.7,16 t="20:00"
+              generic @327.77,839,28.23,16
+               text @327.77,839,28.23,16 t="21:00"
+              generic @325.54,863,30.46,16
+               text @325.54,863,30.46,16 t="22:00"
+              generic @325.45,887,30.55,16
+               text @325.45,887,30.55,16 t="23:00"
+             generic #calendar-main:grid @362,342,586,576
+              image @362,342,588,576 deco trim_end=1 trim_start=0
+              generic @362,342,588,576
+              button #calendar-main:event:standup @364,571,582,14 lb="Standup"
+               generic @364,571,3,14
+               text @371,573,571,16 t="Standup"
+               generic #calendar-main:event:standup:end @364,579,582,6
+              button #calendar-main:event:review @364,607,582,34 lb="Design review"
+               generic @364,607,3,34
+               text @371,609,571,16 t="Design review"
+               text @371,625,571,16 t="11:00–12:30"
+               generic #calendar-main:event:review:end @364,635,582,6
+              generic #calendar-main:now @362,597,588,2
+               generic @358,594,8,8
+        text #calendar-last @301,723,758,18 t="Day view · Opened review"
+      generic @301,753,758,40
+       generic @301,753,758,18
+        text @301,753,7.31,18 t="•"
+        text @316.31,753,742.69,18 t="CalendarModel keeps the view, the day it is about and the events; every word comes from CalendarLabels."
+       generic @301,775,758,18
+        text @301,775,7.31,18 t="•"
+        text @316.31,775,742.69,18 t="An event over more days is one bar across them; the line in today's hours is the time it is now."
+      generic #calendar-views:code @301,805,758,36
+       button #calendar-views:code:header @301,805,758,36 lb="Code" tab
+        image #calendar-views:code:header:chevron @313,816,14,14 deco
+        text @335,815,712,16 t="Code"
+       generic #calendar-views:code:wrap @301,841,758,0
+     generic #calendar-compact @280,886,800,720
+      generic @301,907,758,42
+       heading @301,907,758,22 t="Narrow"
+       text @301,931,758,18 t="Below 640 px the month is a grid of days with a dot for each event, over the chosen day's list; the week shows three days."
+      generic @301,961,758,576
+       group #calendar-narrow @301,961,340,576 lb="Team calendar"
+        generic @314,974,314,72
+         generic @314,974,314,32
+          button #calendar-narrow:prev @314,976,28,28 lb="Previous" tab
+           image @321,983,14,14 deco
+          button #calendar-narrow:next @350,976,28,28 lb="Next" tab
+           image @357,983,14,14 deco
+          button #calendar-narrow:today @386,974,62.02,32 lb="Today" tab
+           text @398,982,38.02,16 t="Today"
+          generic @456.02,979,171.98,22
+           heading @464.02,979,163.98,22 t="8 December 2026"
+         radiogroup #calendar-narrow:views @314,1014,314,32 lb="Team calendar"
+          radio #calendar-narrow:view:0 @318,1018,65.79,24 lb="Month" ck=false tab
+           text @331,1022,39.79,16 t="Month"
+          radio #calendar-narrow:view:1 @384.79,1018,60.92,24 lb="Week" ck=false tab
+           text @397.79,1022,34.92,16 t="Week"
+          radio #calendar-narrow:view:2 @446.72,1018,50.29,24 lb="Day" ck tab
+           generic #calendar-narrow:views:pill:2 @446.72,1018,50.29,24
+           text @459.72,1022,24.29,16 t="Day"
+          radio #calendar-narrow:view:3 @498,1018,74.05,24 lb="Agenda" ck=false tab
+           text @511,1022,48.05,16 t="Agenda"
+        generic #calendar-narrow:period:2:2026-12-08 @314,1058,314,466
+         generic @314,1058,314,466
+          generic @314,1058,314,26
+           generic @314,1058,48,26
+           generic @362,1058,266,26
+            text @479.24,1062,19.21,18 t="Tue"
+            text @502.44,1062,8.32,18 t="8"
+          generic @314,1084,314,0
+          generic @314,1084,314,440 sc=0,0,0,136
+           generic @314,1084,314,576
+            generic @314,1084,48,576
+             generic @327.54,1101,28.46,16
+              text @327.54,1101,28.46,16 t="01:00"
+             generic @325.3,1125,30.7,16
+              text @325.3,1125,30.7,16 t="02:00"
+             generic @325.22,1149,30.78,16
+              text @325.22,1149,30.78,16 t="03:00"
+             generic @324.91,1173,31.09,16
+              text @324.91,1173,31.09,16 t="04:00"
+             generic @325.49,1197,30.51,16
+              text @325.49,1197,30.51,16 t="05:00"
+             generic @325.19,1221,30.81,16
+              text @325.19,1221,30.81,16 t="06:00"
+             generic @326.37,1245,29.63,16
+              text @326.37,1245,29.63,16 t="07:00"
+             generic @325.21,1269,30.79,16
+              text @325.21,1269,30.79,16 t="08:00"
+             generic @325.19,1293,30.81,16
+              text @325.19,1293,30.81,16 t="09:00"
+             generic @327.54,1317,28.46,16
+              text @327.54,1317,28.46,16 t="10:00"
+             generic @330,1341,26,16
+              text @330,1341,26,16 t="11:00"
+             generic @327.77,1365,28.23,16
+              text @327.77,1365,28.23,16 t="12:00"
+             generic @327.68,1389,28.32,16
+              text @327.68,1389,28.32,16 t="13:00"
+             generic @327.37,1413,28.63,16
+              text @327.37,1413,28.63,16 t="14:00"
+             generic @327.95,1437,28.05,16
+              text @327.95,1437,28.05,16 t="15:00"
+             generic @327.66,1461,28.34,16
+              text @327.66,1461,28.34,16 t="16:00"
+             generic @328.62,1485,27.38,16
+              text @328.62,1485,27.38,16 t="17:00"
+             generic @327.67,1509,28.33,16
+              text @327.67,1509,28.33,16 t="18:00"
+             generic @327.66,1533,28.34,16
+              text @327.66,1533,28.34,16 t="19:00"
+             generic @325.3,1557,30.7,16
+              text @325.3,1557,30.7,16 t="20:00"
+             generic @327.77,1581,28.23,16
+              text @327.77,1581,28.23,16 t="21:00"
+             generic @325.54,1605,30.46,16
+              text @325.54,1605,30.46,16 t="22:00"
+             generic @325.45,1629,30.55,16
+              text @325.45,1629,30.55,16 t="23:00"
+            generic #calendar-narrow:grid @362,1084,266,576
+             image @362,1084,268,576 deco trim_end=1 trim_start=0
+             generic @362,1084,268,576
+             button #calendar-narrow:event:standup @364,1313,262,14 lb="Standup"
+              generic @364,1313,3,14
+              text @371,1315,251,16 t="Standup"
+              generic #calendar-narrow:event:standup:end @364,1321,262,6
+             button #calendar-narrow:event:review @364,1349,262,34 lb="Design review"
+              generic @364,1349,3,34
+              text @371,1351,251,16 t="Design review"
+              text @371,1367,251,16 t="11:00–12:30"
+              generic #calendar-narrow:event:review:end @364,1377,262,6
+             generic #calendar-narrow:now @362,1339,268,2
+              generic @358,1336,8,8
+      generic #calendar-compact:code @301,1549,758,36
+       button #calendar-compact:code:header @301,1549,758,36 lb="Code" tab
+        image #calendar-compact:code:header:chevron @313,1560,14,14 deco
+        text @335,1559,712,16 t="Code"
+       generic #calendar-compact:code:wrap @301,1585,758,0

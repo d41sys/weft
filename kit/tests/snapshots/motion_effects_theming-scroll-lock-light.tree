@@ -1,0 +1,192 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,100
+   navigation #nav @21,133,230,846 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,236
+     generic #nav:group:scrolling:body @21,455,230,236
+      link #nav:/scrolling/scroller @21,455,230,32 lb="Scroller" tab
+       text @47,463,194,16 t="Scroller"
+      link #nav:/scrolling/carousel @21,489,230,32 lb="Carousel" tab
+       text @47,497,194,16 t="Carousel"
+      link #nav:/scrolling/marquee @21,523,230,32 lb="Marquee" tab
+       text @47,531,194,16 t="Marquee"
+      link #nav:/scrolling/infinite-scroll @21,557,230,32 lb="InfiniteScroll" tab
+       text @47,565,194,16 t="InfiniteScroll"
+      link #nav:/scrolling/scroll-lock @21,591,230,32 lb="ScrollLock" tab
+       text @47,599,194,16 t="ScrollLock"
+      link #nav:/scrolling/scroll-bar @21,625,230,32 lb="ScrollBar" tab
+       text @47,633,194,16 t="ScrollBar"
+      link #nav:/scrolling/scroll-progress @21,659,230,32 lb="ScrollProgress" tab
+       text @47,667,194,16 t="ScrollProgress"
+    button #nav:group:motion @21,693,230,32 lb="Motion" tab
+     text @31,701,188,16 t="Motion"
+     image @227,702,14,14 deco
+    generic #nav:group:motion:wrap @21,727,230,0
+    button #nav:group:theming @21,729,230,32 lb="Theming" tab
+     text @31,737,188,16 t="Theming"
+     image @227,738,14,14 deco
+    generic #nav:group:theming:wrap @21,763,230,0
+    button #nav:group:behaviour @21,765,230,32 lb="Behaviour" tab
+     text @31,773,188,16 t="Behaviour"
+     image @227,774,14,14 deco
+    generic #nav:group:behaviour:wrap @21,799,230,0
+    button #nav:group:form-controls @21,801,230,32 lb="Form controls" tab
+     text @31,809,188,16 t="Form controls"
+     image @227,810,14,14 deco
+    generic #nav:group:form-controls:wrap @21,835,230,0
+    button #nav:group:data @21,837,230,32 lb="Data" tab
+     text @31,845,188,16 t="Data"
+     image @227,846,14,14 deco
+    generic #nav:group:data:wrap @21,871,230,0
+    button #nav:group:effects @21,873,230,32 lb="Effects" tab
+     text @31,881,188,16 t="Effects"
+     image @227,882,14,14 deco
+    generic #nav:group:effects:wrap @21,907,230,0
+    button #nav:group:modules @21,909,230,32 lb="Modules" tab
+     text @31,917,188,16 t="Modules"
+     image @227,918,14,14 deco
+    generic #nav:group:modules:wrap @21,943,230,0
+    button #nav:group:blocks @21,945,230,32 lb="Blocks" tab
+     text @31,953,188,16 t="Blocks"
+     image @227,954,14,14 deco
+    generic #nav:group:blocks:wrap @21,979,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Scrolling / ScrollLock"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,560
+    generic #page-scroll-lock @280,68,800,544
+     generic @280,68,800,92
+      heading @280,68,800,34 t="ScrollLock"
+      text @280,110,800,22 t="Freezes the scrolling of the view around it while locked."
+      generic @280,140,800,20
+       generic @280,140,65.11,20
+        text @289,143.5,47.11,13 t="Scrolling"
+       text @353.11,142,136,16 t="weft_kit::ScrollLock"
+     generic #scroll-lock-basic @280,184,800,428
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Lock a view"
+       text @301,229,758,18 t="While locked the wheel and the trackpad leave the view where it is."
+      generic @301,259,758,232
+       generic @301,259,758,232
+        generic #scroll-lock-view @301,259,758,200 sc=0,60,0,416
+         generic @301,199,758,616
+          generic @301,199,758,44
+           generic @314,212,732,18
+            text @314,212,670.62,18 t="Post 1"
+            text @992.62,213,53.38,16 t="Rendering"
+          generic @301,251,758,44
+           generic @314,264,732,18
+            text @314,264,688.84,18 t="Post 2"
+            text @1010.84,265,35.16,16 t="Layout"
+          generic @301,303,758,44
+           generic @314,316,732,18
+            text @314,316,702.01,18 t="Post 3"
+            text @1024.01,317,21.99,16 t="Text"
+          generic @301,355,758,44
+           generic @314,368,732,18
+            text @314,368,687.87,18 t="Post 4"
+            text @1009.87,369,36.13,16 t="Motion"
+          generic @301,407,758,44
+           generic @314,420,732,18
+            text @314,420,682.27,18 t="Post 5"
+            text @1004.27,421,41.73,16 t="Themes"
+          generic @301,459,758,44
+           generic @314,472,732,18
+            text @314,472,695.9,18 t="Post 6"
+            text @1017.9,473,28.1,16 t="Icons"
+          generic @301,511,758,44
+           generic @314,524,732,18
+            text @314,524,697.19,18 t="Post 7"
+            text @1019.19,525,26.81,16 t="Input"
+          generic @301,563,758,44
+           generic @314,576,732,18
+            text @314,576,687.12,18 t="Post 8"
+            text @1009.12,577,36.88,16 t="Scripts"
+          generic @301,615,758,44
+           generic @314,628,732,18
+            text @314,628,689.25,18 t="Post 9"
+            text @1011.25,629,34.75,16 t="Charts"
+          generic @301,667,758,44
+           generic @314,680,732,18
+            text @314,680,692.24,18 t="Post 10"
+            text @1014.24,681,31.76,16 t="Media"
+          generic @301,719,758,44
+           generic @314,732,732,18
+            text @314,732,686.52,18 t="Post 11"
+            text @1008.52,733,37.48,16 t="Access"
+          generic @301,771,758,44
+           generic @314,784,732,18
+            text @314,784,681.12,18 t="Post 12"
+            text @1003.12,785,42.88,16 t="Shaders"
+        generic @301,471,758,20
+         switch #scroll-lock-switch @301,471,167.58,20 lb="Lock the scrolling" ck tab
+          generic @301,471,36,20
+           generic #scroll-lock-switch:pre @304,481,16,0
+           generic #scroll-lock-switch:knob @320,474,14,14
+           generic #scroll-lock-switch:post @334,481,0,0
+          text @345,472,123.58,18 t="Lock the scrolling"
+      generic @301,503,758,40
+       generic @301,503,758,18
+        text @301,503,6.06,18 t="•"
+        text @315.06,503,743.94,18 t="Wrap the content of the scroll view, not the view."
+       generic @301,525,758,18
+        text @301,525,6.06,18 t="•"
+        text @315.06,525,743.94,18 t="Lock the page while an overlay is open; the overlay itself still scrolls."
+      generic #scroll-lock-basic:code @301,555,758,36
+       button #scroll-lock-basic:code:header @301,555,758,36 lb="Code" tab
+        image #scroll-lock-basic:code:header:chevron @313,566,14,14 deco
+        text @335,565,712,16 t="Code"
+       generic #scroll-lock-basic:code:wrap @301,591,758,0

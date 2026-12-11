@@ -1,0 +1,301 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1290
+   navigation #nav @21,133,230,2036 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,1426
+     generic #nav:group:data:body @21,635,230,1426
+      link #nav:/data/bar-chart @21,635,230,32 lb="BarChart" tab
+       text @47,643,194,16 t="BarChart"
+      link #nav:/data/line-chart @21,669,230,32 lb="LineChart" tab
+       text @47,677,194,16 t="LineChart"
+      link #nav:/data/line-bar-chart @21,703,230,32 lb="LineBarChart" tab
+       text @47,711,194,16 t="LineBarChart"
+      link #nav:/data/pie-chart @21,737,230,32 lb="PieChart" tab
+       text @47,745,194,16 t="PieChart"
+      link #nav:/data/radar-chart @21,771,230,32 lb="RadarChart" tab
+       text @47,779,194,16 t="RadarChart"
+      link #nav:/data/funnel-chart @21,805,230,32 lb="FunnelChart" tab
+       text @47,813,194,16 t="FunnelChart"
+      link #nav:/data/candlestick-chart @21,839,230,32 lb="CandlestickChart" tab
+       text @47,847,194,16 t="CandlestickChart"
+      link #nav:/data/stacked-bar-chart @21,873,230,32 lb="StackedBarChart" tab
+       text @47,881,194,16 t="StackedBarChart"
+      link #nav:/data/diverging-bars @21,907,230,32 lb="DivergingBars" tab
+       text @47,915,194,16 t="DivergingBars"
+      link #nav:/data/treemap @21,941,230,32 lb="Treemap" tab
+       text @47,949,194,16 t="Treemap"
+      link #nav:/data/heatmap @21,975,230,32 lb="Heatmap" tab
+       text @47,983,194,16 t="Heatmap"
+      link #nav:/data/contribution-calendar @21,1009,230,32 lb="ContributionCalendar" tab
+       text @47,1017,194,16 t="ContributionCalendar"
+      link #nav:/data/gantt-chart @21,1043,230,32 lb="GanttChart" tab
+       text @47,1051,194,16 t="GanttChart"
+      link #nav:/data/calendar-schedule @21,1077,230,32 lb="CalendarSchedule" tab
+       text @47,1085,194,16 t="CalendarSchedule"
+      link #nav:/data/gauge @21,1111,230,32 lb="Gauge" tab
+       text @47,1119,194,16 t="Gauge"
+      link #nav:/data/linear-gauge @21,1145,230,32 lb="LinearGauge" tab
+       text @47,1153,194,16 t="LinearGauge"
+      link #nav:/data/sparkline @21,1179,230,32 lb="Sparkline" tab
+       text @47,1187,194,16 t="Sparkline"
+      link #nav:/data/breakdown-list @21,1213,230,32 lb="BreakdownList" tab
+       text @47,1221,194,16 t="BreakdownList"
+      link #nav:/data/bridge-waterfall @21,1247,230,32 lb="BridgeWaterfall" tab
+       text @47,1255,194,16 t="BridgeWaterfall"
+      link #nav:/data/slope-chart @21,1281,230,32 lb="SlopeChart" tab
+       text @47,1289,194,16 t="SlopeChart"
+      link #nav:/data/category-bar @21,1315,230,32 lb="CategoryBar" tab
+       text @47,1323,194,16 t="CategoryBar"
+      link #nav:/data/delta-bar @21,1349,230,32 lb="DeltaBar" tab
+       text @47,1357,194,16 t="DeltaBar"
+      link #nav:/data/tracker @21,1383,230,32 lb="Tracker" tab
+       text @47,1391,194,16 t="Tracker"
+      link #nav:/data/petal-chart @21,1417,230,32 lb="PetalChart" tab
+       text @47,1425,194,16 t="PetalChart"
+      link #nav:/data/token-usage-chart @21,1451,230,32 lb="TokenUsageChart" tab
+       text @47,1459,194,16 t="TokenUsageChart"
+      link #nav:/data/api-health-monitor @21,1485,230,32 lb="ApiHealthMonitor" tab
+       text @47,1493,194,16 t="ApiHealthMonitor"
+      link #nav:/data/rotation-ruler @21,1519,230,32 lb="RotationRuler" tab
+       text @47,1527,194,16 t="RotationRuler"
+      link #nav:/data/section-preview @21,1553,230,32 lb="SectionPreview" tab
+       text @47,1561,194,16 t="SectionPreview"
+      link #nav:/data/geo-map @21,1587,230,32 lb="GeoMap" tab
+       text @47,1595,194,16 t="GeoMap"
+      link #nav:/data/org-chart @21,1621,230,32 lb="OrgChart" tab
+       text @47,1629,194,16 t="OrgChart"
+      link #nav:/data/trace-waterfall @21,1655,230,32 lb="TraceWaterfall" tab
+       text @47,1663,194,16 t="TraceWaterfall"
+      link #nav:/data/stat-card @21,1689,230,32 lb="StatCard" tab
+       text @47,1697,194,16 t="StatCard"
+      link #nav:/data/level-meter @21,1723,230,32 lb="LevelMeter" tab
+       text @47,1731,194,16 t="LevelMeter"
+      link #nav:/data/usage-meter @21,1757,230,32 lb="UsageMeter" tab
+       text @47,1765,194,16 t="UsageMeter"
+      link #nav:/data/context-meter @21,1791,230,32 lb="ContextMeter" tab
+       text @47,1799,194,16 t="ContextMeter"
+      link #nav:/data/ranking-chart @21,1825,230,32 lb="RankingChart" tab
+       text @47,1833,194,16 t="RankingChart"
+      link #nav:/data/cost-waterfall @21,1859,230,32 lb="CostWaterfall" tab
+       text @47,1867,194,16 t="CostWaterfall"
+      link #nav:/data/guardrail-funnel @21,1893,230,32 lb="GuardrailFunnel" tab
+       text @47,1901,194,16 t="GuardrailFunnel"
+      link #nav:/data/json-viewer @21,1927,230,32 lb="JsonViewer" tab
+       text @47,1935,194,16 t="JsonViewer"
+      link #nav:/data/log-viewer @21,1961,230,32 lb="LogViewer" tab
+       text @47,1969,194,16 t="LogViewer"
+      link #nav:/data/diff @21,1995,230,32 lb="Diff" tab
+       text @47,2003,194,16 t="Diff"
+      link #nav:/data/chart-parts @21,2029,230,32 lb="ChartParts" tab
+       text @47,2037,194,16 t="ChartParts"
+    button #nav:group:effects @21,2063,230,32 lb="Effects" tab
+     text @31,2071,188,16 t="Effects"
+     image @227,2072,14,14 deco
+    generic #nav:group:effects:wrap @21,2097,230,0
+    button #nav:group:modules @21,2099,230,32 lb="Modules" tab
+     text @31,2107,188,16 t="Modules"
+     image @227,2108,14,14 deco
+    generic #nav:group:modules:wrap @21,2133,230,0
+    button #nav:group:blocks @21,2135,230,32 lb="Blocks" tab
+     text @31,2143,188,16 t="Blocks"
+     image @227,2144,14,14 deco
+    generic #nav:group:blocks:wrap @21,2169,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Data / BreakdownList"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,34
+   generic #content-top @272,60,816,0
+   generic @272,60,816,862
+    generic #page-breakdown-list @280,68,800,846
+     generic @280,68,800,92
+      heading @280,68,800,34 t="BreakdownList"
+      text @280,110,800,22 t="A ranked list of the parts of a whole."
+      generic @280,140,800,20
+       generic @280,140,42.95,20
+        text @289,143.5,24.95,13 t="Data"
+       text @330.95,142,156.4,16 t="weft_kit::BreakdownList"
+     generic #breakdown-list-basic @280,184,800,368
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Ranked rows"
+       text @301,229,758,18 t="A bar behind each row against the largest, with a prefix before its name."
+      generic @301,259,758,224
+       generic @301,259,758,224
+        group #breakdown-list-demo @301,259,758,194 lb="Top pages"
+         generic @314,272,732,168
+          generic @314,272,732,16
+           text @324,272,683.36,16 t="Page"
+           text @1007.36,272,28.64,16 t="Visits"
+          list #breakdown-list-demo:list @314,292,732,148 lb="Top pages"
+           generic @314,292,732,28
+            generic @314,292,732,28
+             generic @314,292,732,28
+             generic @1046,292,0,28
+            link #breakdown-list-demo:row:0 @314,292,732,28 lb="/docs" tab
+             generic @324,298,16,16
+              image @325,299,14,14 deco
+             text @348,298,636.07,16 t="/docs"
+             text @1008.07,299.5,27.93,13 t="4820"
+           generic @314,322,732,28
+            generic @314,322,732,28
+             generic @314,322,593.8,28
+             generic @907.8,322,138.2,28
+            link #breakdown-list-demo:row:1 @314,322,732,28 lb="/" tab
+             generic @324,328,16,16
+              image @325,329,14,14 deco
+             text @348,328,637.81,16 t="/"
+             text @1009.81,329.5,26.19,13 t="3910"
+           generic @314,352,732,28
+            generic @314,352,732,28
+             generic @314,352,192.87,28
+             generic @506.87,352,539.13,28
+            link #breakdown-list-demo:row:2 @314,352,732,28 lb="/pricing" tab
+             generic @324,358,16,16
+              image @325,359,14,14 deco
+             text @348,358,638.97,16 t="/pricing"
+             text @1010.97,359.5,25.03,13 t="1270"
+           generic @314,382,732,28
+            generic @314,382,732,28
+             generic @314,382,130.61,28
+             generic @444.61,382,601.39,28
+            link #breakdown-list-demo:row:3 @314,382,732,28 lb="/blog" tab
+             generic @324,388,16,16
+              image @325,389,14,14 deco
+             text @348,388,642.85,16 t="/blog"
+             text @1014.85,389.5,21.15,13 t="860"
+           generic @314,412,732,28
+            generic @314,412,732,28
+             generic @314,412,62.27,28
+             generic @376.27,412,669.73,28
+            link #breakdown-list-demo:row:4 @314,412,732,28 lb="/changelog" tab
+             generic @324,418,16,16
+              image @325,419,14,14 deco
+             text @348,418,644.8,16 t="/changelog"
+             text @1016.8,419.5,19.2,13 t="410"
+        text #breakdown-list-note @301,465,758,18 t="Opened row 2"
+      generic #breakdown-list-basic:code @301,495,758,36
+       button #breakdown-list-basic:code:header @301,495,758,36 lb="Code" tab
+        image #breakdown-list-basic:code:header:chevron @313,506,14,14 deco
+        text @335,505,712,16 t="Code"
+       generic #breakdown-list-basic:code:wrap @301,531,758,0
+     generic #breakdown-list-share @280,576,800,338
+      generic @301,597,758,42
+       heading @301,597,758,22 t="Shares, sorting and a limit"
+       text @301,621,758,18 t="Against the total, sorted, with the rows past four gathered into Other."
+      generic @301,651,758,194
+       group #breakdown-list-spend @301,651,758,194 lb="Spend by category"
+        generic @314,664,732,168
+         generic @314,664,732,16
+          text @324,664,688.69,16 t="Category"
+          text @1012.69,664,23.31,16 t="USD"
+         list #breakdown-list-spend:list @314,684,732,148 lb="Spend by category"
+          generic @314,684,732,28
+           generic @314,684,732,28
+            generic @314,684,392.45,28
+            generic @706.45,684,339.55,28
+           listitem #breakdown-list-spend:row:0 @314,684,732,28 lb="Compute"
+            text @324,690,627.71,16 t="Compute"
+            text @975.71,691.5,60.29,13 t="1840 · 54%"
+          generic @314,714,732,28
+           generic @314,714,732,28
+            generic @314,714,204.76,28
+            generic @518.76,714,527.24,28
+           listitem #breakdown-list-spend:row:2 @314,714,732,28 lb="Egress"
+            text @324,720,633.19,16 t="Egress"
+            text @981.19,721.5,54.81,13 t="960 · 28%"
+          generic @314,744,732,28
+           generic @314,744,732,28
+            generic @314,744,89.58,28
+            generic @403.58,744,642.42,28
+           listitem #breakdown-list-spend:row:1 @314,744,732,28 lb="Storage"
+            text @324,750,635.4,16 t="Storage"
+            text @983.4,751.5,52.6,13 t="420 · 12%"
+          generic @314,774,732,28
+           generic @314,774,732,28
+            generic @314,774,25.59,28
+            generic @339.59,774,706.41,28
+           listitem #breakdown-list-spend:row:3 @314,774,732,28 lb="Support"
+            text @324,780,642.29,16 t="Support"
+            text @990.29,781.5,45.71,13 t="120 · 3%"
+          generic @314,804,732,28
+           generic @314,804,732,28
+            generic @314,804,19.62,28
+            generic @333.62,804,712.38,28
+           listitem #breakdown-list-spend:other @314,804,732,28 lb="Other"
+            text @324,810,647.38,16 t="Other"
+            text @995.38,811.5,40.62,13 t="92 · 3%"
+      generic #breakdown-list-share:code @301,857,758,36
+       button #breakdown-list-share:code:header @301,857,758,36 lb="Code" tab
+        image #breakdown-list-share:code:header:chevron @313,868,14,14 deco
+        text @335,867,712,16 t="Code"
+       generic #breakdown-list-share:code:wrap @301,893,758,0

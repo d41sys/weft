@@ -1,0 +1,163 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,134
+   navigation #nav @21,133,230,880 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,270
+     generic #nav:group:basics:body @21,167,230,270
+      link #nav:/basics/structure @21,167,230,32 lb="Structure" tab
+       text @47,175,194,16 t="Structure"
+      link #nav:/basics/color @21,201,230,32 lb="Color" tab
+       text @47,209,194,16 t="Color"
+      link #nav:/basics/spacing @21,235,230,32 lb="Spacing" tab
+       text @47,243,194,16 t="Spacing"
+      link #nav:/basics/typography @21,269,230,32 lb="Typography" tab
+       text @47,277,194,16 t="Typography"
+      link #nav:/basics/border @21,303,230,32 lb="Border" tab
+       text @47,311,194,16 t="Border"
+      link #nav:/basics/icons @21,337,230,32 lb="Icons" tab
+       text @47,345,194,16 t="Icons"
+      link #nav:/basics/breakpoints @21,371,230,32 lb="Breakpoints" tab
+       text @47,379,194,16 t="Breakpoints"
+      link #nav:/basics/tokens @21,405,230,32 lb="Tokens" tab
+       text @47,413,194,16 t="Tokens"
+    button #nav:group:layout @21,439,230,32 lb="Layout" tab
+     text @31,447,188,16 t="Layout"
+     image @227,448,14,14 deco
+    generic #nav:group:layout:wrap @21,473,230,0
+    button #nav:group:surfaces @21,475,230,32 lb="Surfaces" tab
+     text @31,483,188,16 t="Surfaces"
+     image @227,484,14,14 deco
+    generic #nav:group:surfaces:wrap @21,509,230,0
+    button #nav:group:content @21,511,230,32 lb="Content" tab
+     text @31,519,188,16 t="Content"
+     image @227,520,14,14 deco
+    generic #nav:group:content:wrap @21,545,230,0
+    button #nav:group:navigation @21,547,230,32 lb="Navigation" tab
+     text @31,555,188,16 t="Navigation"
+     image @227,556,14,14 deco
+    generic #nav:group:navigation:wrap @21,581,230,0
+    button #nav:group:overlays @21,583,230,32 lb="Overlays" tab
+     text @31,591,188,16 t="Overlays"
+     image @227,592,14,14 deco
+    generic #nav:group:overlays:wrap @21,617,230,0
+    button #nav:group:status @21,619,230,32 lb="Status & feedback" tab
+     text @31,627,188,16 t="Status & feedback"
+     image @227,628,14,14 deco
+    generic #nav:group:status:wrap @21,653,230,0
+    button #nav:group:identity @21,655,230,32 lb="Identity" tab
+     text @31,663,188,16 t="Identity"
+     image @227,664,14,14 deco
+    generic #nav:group:identity:wrap @21,689,230,0
+    button #nav:group:scrolling @21,691,230,32 lb="Scrolling" tab
+     text @31,699,188,16 t="Scrolling"
+     image @227,700,14,14 deco
+    generic #nav:group:scrolling:wrap @21,725,230,0
+    button #nav:group:motion @21,727,230,32 lb="Motion" tab
+     text @31,735,188,16 t="Motion"
+     image @227,736,14,14 deco
+    generic #nav:group:motion:wrap @21,761,230,0
+    button #nav:group:theming @21,763,230,32 lb="Theming" tab
+     text @31,771,188,16 t="Theming"
+     image @227,772,14,14 deco
+    generic #nav:group:theming:wrap @21,797,230,0
+    button #nav:group:behaviour @21,799,230,32 lb="Behaviour" tab
+     text @31,807,188,16 t="Behaviour"
+     image @227,808,14,14 deco
+    generic #nav:group:behaviour:wrap @21,833,230,0
+    button #nav:group:form-controls @21,835,230,32 lb="Form controls" tab
+     text @31,843,188,16 t="Form controls"
+     image @227,844,14,14 deco
+    generic #nav:group:form-controls:wrap @21,869,230,0
+    button #nav:group:data @21,871,230,32 lb="Data" tab
+     text @31,879,188,16 t="Data"
+     image @227,880,14,14 deco
+    generic #nav:group:data:wrap @21,905,230,0
+    button #nav:group:effects @21,907,230,32 lb="Effects" tab
+     text @31,915,188,16 t="Effects"
+     image @227,916,14,14 deco
+    generic #nav:group:effects:wrap @21,941,230,0
+    button #nav:group:modules @21,943,230,32 lb="Modules" tab
+     text @31,951,188,16 t="Modules"
+     image @227,952,14,14 deco
+    generic #nav:group:modules:wrap @21,977,230,0
+    button #nav:group:blocks @21,979,230,32 lb="Blocks" tab
+     text @31,987,188,16 t="Blocks"
+     image @227,988,14,14 deco
+    generic #nav:group:blocks:wrap @21,1013,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Basics / Breakpoints"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,550
+    generic #page-breakpoints @280,68,800,534
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Breakpoints"
+      text @280,110,800,22 t="The width bands a layout answers to, and values that change per band."
+      generic @280,140,800,20
+       generic @280,140,52.44,20
+        text @289,143,34.44,14 t="Basics"
+       text @340.44,142,102.52,16 t="weft_kit::Breakpoint"
+       text @450.96,142,106.35,16 t="weft_kit::Responsive"
+       text @565.31,142,81.44,16 t="weft_kit::Layout"
+     generic #breakpoints-bands @280,184,800,252
+      generic @301,205,758,42
+       heading @301,205,758,22 t="The bands"
+       text @301,229,758,18 t="The window is 1100 px wide: the L band."
+      generic @301,259,758,108
+       generic @301,259,758,108
+        generic @301,259,758,18
+         text @301,259,48,18 t="Xs"
+         text @361,259,686,18 t="up to 480 px"
+         generic @1059,268,0,0
+        generic @301,281,758,18
+         text @301,281,48,18 t="S"
+         text @361,281,686,18 t="up to 768 px"
+         generic @1059,290,0,0
+        generic @301,303,758,18
+         text @301,303,48,18 t="M"
+         text @361,303,686,18 t="up to 1024 px"
+         generic @1059,312,0,0
+        generic @301,325,758,20
+         text @301,326,48,18 t="L"
+         text @361,326,644.1,18 t="up to 1440 px"
+         generic @1017.1,325,41.9,20
+          text @1026.1,328,23.9,14 t="Now"
+        generic @301,349,758,18
+         text @301,349,48,18 t="Xl"
+         text @361,349,686,18 t="above 1440 px"
+         generic @1059,358,0,0
+      generic #breakpoints-bands:code @301,379,758,36
+       button #breakpoints-bands:code:header @301,379,758,36 lb="Code" tab
+        image #breakpoints-bands:code:header:chevron @313,390,14,14 deco
+        text @335,389,712,16 t="Code"
+       generic #breakpoints-bands:code:wrap @301,415,758,0
+     generic #breakpoints-responsive @280,460,800,142
+      generic @301,481,758,22
+       heading @301,481,758,22 t="A value per band"
+      generic @301,515,758,18
+       text #breakpoints-columns @301,515,758,18 t="Columns here: 4 (4 wide, 2 from M down, 1 from S down)"
+      generic #breakpoints-responsive:code @301,545,758,36
+       button #breakpoints-responsive:code:header @301,545,758,36 lb="Code" tab
+        image #breakpoints-responsive:code:header:chevron @313,556,14,14 deco
+        text @335,555,712,16 t="Code"
+       generic #breakpoints-responsive:code:wrap @301,581,758,0

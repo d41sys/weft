@@ -1,11 +1,12 @@
-//! Searchable categorized keyboard shortcut cheat-sheet [`HotkeySheet`] (inspired by Palantir
-//! Blueprint `HotkeysDialog`, Linear, and VS Code).
+//! Searchable categorized keyboard shortcut cheat-sheet [`HotkeySheet`].
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text, text_field};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, row, text, text_field};
 
-use crate::containers::{Keybind, KeybindVariant};
+use crate::divider::Divider;
+use crate::input_shell::{InputShell, InputSize};
+use crate::kbd::{Kbd, KbdVariant};
 use crate::look::Handler;
 
 /// One keyboard shortcut entry inside a [`HotkeyGroup`].
@@ -127,13 +128,13 @@ impl<S: 'static> HotkeySheet<S> {
         let c = &t.colors;
         let key_str = self.key.as_str().to_string();
         let search_key = format!("{key_str}:search");
-        let focused = cx.is_focused(&search_key);
+        let focused = cx.focus_within(&search_key);
 
         let mut field = text_field(search_key)
             .label("Filter shortcuts")
             .value(&self.query)
             .placeholder("Filter shortcuts…")
-            .font_size(t.text.sm.size)
+            .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .focus_ring(Color::TRANSPARENT)
             .grow(1.0)
@@ -142,23 +143,20 @@ impl<S: 'static> HotkeySheet<S> {
             field = field.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
         }
 
-        let search_bar = row()
-            .w_full()
-            .h(34.0)
-            .pad_xy(t.spacing.s3, 0.0)
-            .gap(8.0)
-            .align(Align::Center)
-            .fill(c.sunken)
-            .border(1.0, if focused { c.accent } else { c.line })
-            .radius(t.radii.small)
-            .child(icon(Builtin::Search).size(13.0).color(c.text_muted).el())
-            .child(field);
+        let search_bar = InputShell::new()
+            .size(InputSize::Small)
+            .focused(focused)
+            .leading_icon(Builtin::Search)
+            .child(field)
+            .build(cx)
+            .w_full();
 
         let visible = filter_hotkeys(&self.groups, &self.query);
         let mut list_body = col()
             .w_full()
             .max_h(self.max_height)
             .scroll_y()
+            .hide_bar_y()
             .gap(t.spacing.s3);
 
         if visible.is_empty() {
@@ -179,7 +177,7 @@ impl<S: 'static> HotkeySheet<S> {
                 );
                 for (i, b) in grp.bindings.into_iter().enumerate() {
                     if i > 0 {
-                        g_col = g_col.child(el().w_full().h(1.0).fill(c.line.with_alpha(0.55)));
+                        g_col = g_col.child(Divider::horizontal().build(cx));
                     }
                     g_col = g_col.child(
                         row()
@@ -193,11 +191,7 @@ impl<S: 'static> HotkeySheet<S> {
                                     .color(c.text_body)
                                     .grow(1.0),
                             )
-                            .child(
-                                Keybind::new(b.keys)
-                                    .variant(KeybindVariant::Boxed)
-                                    .build(cx),
-                            ),
+                            .child(Kbd::new(b.keys).variant(KbdVariant::Boxed).build(cx)),
                     );
                 }
                 list_body = list_body.child(g_col);

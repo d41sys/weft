@@ -1,0 +1,101 @@
+# AgentChat: a scripted session plays; tool rows open, the approval answers to its keys, Enter
+# queues while a turn runs, `/` and `@` open their menus, and the transcript can be followed again.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_b-agent-chat.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:modules
+settle
+press nav:/modules/agent-chat
+settle
+expect page-agent-chat w > 600
+scroll content-scroll 360
+settle
+snapshot modules_blocks-agent-chat-light
+
+# A tool call is one row that opens on what it did: the edit's diff.
+press chat:e:edit
+settle
+expect-a11y chat:e:edit states contains expanded
+expect chat:e:edit:diff w > 300
+press chat:e:edit
+settle
+expect-missing chat:e:edit:diff
+
+# Replay plays the session until the command asks first; 2 allows it from now on.
+press agent-chat-replay
+tick 3000
+tick 3000
+tick 3000
+settle
+expect chat:approval w > 300
+expect chat:status w > 300
+expect chat:composer w > 300
+tick 400
+focus chat:approval
+key 2
+settle
+expect-missing chat:approval
+expect agent-chat-readout text = "Allowed from now on"
+
+# Enter while the turn runs queues the message over the composer.
+focus chat:composer:field
+type Update the docs too
+key Enter
+settle
+expect chat:queued:0 w > 40
+expect chat:composer:field text = ""
+
+# The turn ends: the command exited 0, and the queued message is sent.
+tick 3000
+tick 3000
+tick 3000
+settle
+expect chat:e:shell:exit w > 20
+expect-missing chat:status
+expect-missing chat:queued:0
+
+# Scrolled up, the transcript offers the way back to its end.
+scroll chat:scroll -400
+settle
+expect chat:latest w > 20
+press chat:latest
+settle
+expect-missing chat:latest
+
+# `/` at the start of a line offers commands; `@` offers files, put in as a mark.
+focus chat:composer:field
+type /
+settle
+expect chat:composer:field:suggest:popup w > 100
+snapshot modules_blocks-agent-chat-menu-light
+key Escape
+settle
+expect-missing chat:composer:field:suggest:popup
+key Backspace
+type @side
+settle
+expect chat:composer:field:suggest:0 w > 100
+key Enter
+settle
+expect-missing chat:composer:field:suggest:popup
+
+dark on
+settle
+snapshot modules_blocks-agent-chat-dark
+
+# The composer's button opens the context panel: the window's breakdown, the files, the tools
+# and servers with their switches, and the memory notes.
+press chat:context
+settle
+expect chat:context:panel w > 200
+snapshot modules_blocks-agent-chat-context-dark
+dark off
+settle
+snapshot modules_blocks-agent-chat-context-light
+press chat:context:panel:close
+settle
+expect-missing chat:context:panel

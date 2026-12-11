@@ -1,0 +1,143 @@
+# Blocks: HeroSection, CtaBanner, FamilyFooter, TestimonialGrid, SplitShowcase,
+# ResourceDirectory, SlideDeckPreview, BentoGrid, AuthCard, DashboardBlock, OnboardingBlock and
+# SettingsPageBlock.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_b-blocks.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:blocks
+settle
+
+# HeroSection: the actions report, the command is copied.
+press nav:/blocks/hero-section
+settle
+expect page-hero-section w > 600
+snapshot modules_blocks-hero-section-light
+press hero:sec
+settle
+expect hero-note text = "Secondary: Read the docs"
+press hero:snip:copy
+settle
+expect-clipboard cargo add weft weft-kit
+expect hero-note text = "Command copied"
+
+# CtaBanner: the email reaches the app, the action reads it.
+press nav:/blocks/cta-banner
+settle
+expect page-cta-banner w > 600
+snapshot modules_blocks-cta-banner-light
+press cta-split:pri
+settle
+expect cta-note text = "Joined: team@weft.dev"
+press cta-center:sec
+settle
+expect cta-note text = "Centered: View source"
+
+# FamilyFooter: a link reports its label.
+press nav:/blocks/family-footer
+settle
+expect page-family-footer w > 600
+snapshot modules_blocks-family-footer-light
+press footer-family:l:Icons
+settle
+expect footer-note text = "Link: Icons"
+
+press nav:/blocks/testimonial-grid
+settle
+expect page-testimonial-grid w > 600
+expect testimonials w > 600
+snapshot modules_blocks-testimonial-grid-light
+
+# SplitShowcase: a step is a tab.
+press nav:/blocks/split-showcase
+settle
+expect page-split-showcase w > 600
+snapshot modules_blocks-split-showcase-light
+press tour:step:2
+settle
+expect-a11y tour:step:2 states contains selected
+
+# ResourceDirectory: filter, then bookmark.
+press nav:/blocks/resource-directory
+settle
+expect page-resource-directory w > 600
+snapshot modules_blocks-resource-directory-light
+press directory:cat:Motion
+settle
+expect directory-note text = "Category: Motion"
+press directory:save:d2
+settle
+expect directory-note text = "Saved Spring physics"
+
+# SlideDeckPreview: next moves the stage.
+press nav:/blocks/slide-deck-preview
+settle
+expect page-slide-deck-preview w > 600
+snapshot modules_blocks-slide-deck-preview-light
+press deck:next
+settle
+expect-a11y deck:s:1 states contains selected
+
+press nav:/blocks/bento-grid
+settle
+expect page-bento-grid w > 600
+expect bento w > 600
+snapshot modules_blocks-bento-grid-light
+
+# AuthCard: the mode switch, the password reveal, the providers and submitting.
+press nav:/blocks/auth-card
+settle
+expect page-auth-card w > 600
+snapshot modules_blocks-auth-card-light
+press auth:mode:SignUp
+settle
+expect auth-note text = "Creating an account"
+press auth:pass:reveal
+settle
+press auth:submit
+settle
+expect auth-note text = "Submitted linh@weft.dev"
+press auth:provider:github
+settle
+expect auth-note text = "Provider: github"
+# Enter in the email field submits, as the button does.
+focus auth:email:input
+key Enter
+settle
+expect auth-note text = "Submitted linh@weft.dev"
+
+# DashboardBlock: the range is a tab.
+press nav:/blocks/dashboard-block
+settle
+expect page-dashboard-block w > 600
+snapshot modules_blocks-dashboard-block-light
+press dashboard:rng:2
+settle
+expect-a11y dashboard:rng:2 states contains selected
+
+# OnboardingBlock: pick a role, launch.
+press nav:/blocks/onboarding-block
+settle
+expect page-onboarding-block w > 600
+snapshot modules_blocks-onboarding-block-light
+press onboarding:r:2
+settle
+expect onboarding-note text = "Role: ai"
+press onboarding:launch
+settle
+expect onboarding-note text = "Launched Weft Studio"
+
+# SettingsPageBlock: a switch flips, the tab changes.
+press nav:/blocks/settings-page-block
+settle
+expect page-settings-page-block w > 600
+snapshot modules_blocks-settings-page-block-light
+press prefs:sw:telemetry
+settle
+expect prefs-note text = "Toggled telemetry"
+press prefs:tab:Billing
+settle
+expect prefs-note text = "Tab: Billing"

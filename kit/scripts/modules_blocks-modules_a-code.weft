@@ -1,0 +1,84 @@
+# Modules, code and documents: CodeBlock, MDX, Meta, Schema, CodeEditor and Terminal.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_a-code.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:modules
+settle
+press nav:/modules/code-block
+settle
+expect page-code-block w > 600
+snapshot modules_blocks-code-block-light
+# Tabs switch the source, a gutter line selects its line, the held block expands.
+press code-block-install:tab:1
+settle
+expect code-block-install:body label = "Manifest"
+press code-block-select:gutter:l:5
+settle
+expect code-block-selected text = "L5"
+press code-block-long:expand
+settle
+expect code-block-long:expand label = "Show less"
+press code-block-basic:code:header
+settle
+expect code-block-basic:code:block w > 300
+
+press nav:/modules/mdx
+settle
+expect page-mdx w > 600
+expect mdx-doc/b6:button w > 100
+snapshot modules_blocks-mdx-light
+press mdx-doc/b6:button
+settle
+expect mdx-last text = "Followed https://docs.example.com/guide"
+
+press nav:/modules/meta
+settle
+expect page-meta w > 600
+press meta-edited
+settle
+press meta-apply
+settle
+expect meta-applied text = "Window: Quarterly plan · badge 3"
+snapshot modules_blocks-meta-light
+
+press nav:/modules/schema
+settle
+expect page-schema w > 600
+expect schema-doc w > 300
+snapshot modules_blocks-schema-light
+
+press nav:/modules/code-editor
+settle
+expect page-code-editor w > 600
+focus code-editor-main:input
+key End cmd
+type // done
+settle
+expect code-editor-count text = "9 lines, 162 characters"
+# The caret beside a bracket marks its pair; the caret's line is tinted.
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key End
+key ArrowLeft
+settle
+expect code-editor-main:active w > 100
+snapshot modules_blocks-code-editor-light
+
+press nav:/modules/terminal
+settle
+expect page-terminal w > 600
+focus terminal-main:input
+type status
+key Enter
+settle
+expect terminal-count text = "5 lines"
+snapshot modules_blocks-terminal-light
+press terminal-clear
+settle
+expect terminal-count text = "0 lines"

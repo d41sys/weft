@@ -1,12 +1,14 @@
-//! Unsaved-changes [`ContextualSaveBar`] (inspired by Shopify Polaris & Discord settings):
+//! Unsaved-changes [`ContextualSaveBar`]:
 //! springs into view when a form is dirty, prompting the user to Discard or Save changes.
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Cx, El, Key, Role, el, row, text};
+use weft::{Act, Align, Cx, El, Key, KeyEvent, Role, el, row, text};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::choice::Tone;
 use crate::look::{Action, reveal_slip};
+use crate::status_indicator::StatusIndicator;
 
 /// Contextual unsaved-changes bar with Discard and Save actions.
 pub struct ContextualSaveBar<S> {
@@ -84,7 +86,7 @@ impl<S: 'static> ContextualSaveBar<S> {
             .variant(ButtonVariant::Ghost)
             .size(ButtonSize::Small)
             .disabled(self.saving);
-        if let Some(cb) = self.on_discard {
+        if let Some(cb) = self.on_discard.as_ref().map(Rc::clone) {
             discard = discard.on_press(move |s, a| cb(s, a));
         }
 
@@ -96,20 +98,31 @@ impl<S: 'static> ContextualSaveBar<S> {
             save = save.on_press(move |s, a| cb(s, a));
         }
 
-        row()
+        let mut bar = row()
             .key(self.key)
             .role(Role::Status)
             .label(self.message.clone())
+            .busy(self.saving)
             .w_full()
-            .h(48.0)
-            .pad_xy(t.spacing.s4, 0.0)
+            .h(46.0)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: 6.0,
+                bottom: 0.0,
+                left: 12.0,
+            })
             .gap(t.spacing.s2)
             .align(Align::Center)
             .fill(c.raised)
             .border(1.0, c.warning.with_alpha(0.55))
             .radius(t.radii.medium)
             .enter(reveal_slip(8.0))
-            .child(el().size(8.0, 8.0).radius(4.0).fill(c.warning).shrink(0.0))
+            .child(
+                StatusIndicator::tone(Tone::Warning)
+                    .dot_only()
+                    .build(cx)
+                    .a11y_hidden(true),
+            )
             .child(
                 text(self.message)
                     .font_size(t.text.sm.size)
@@ -118,7 +131,20 @@ impl<S: 'static> ContextualSaveBar<S> {
                     .grow(1.0),
             )
             .child(discard.build(cx))
-            .child(save.build(cx))
+            .child(save.build(cx));
+        if !self.saving
+            && let Some(cb) = self.on_discard
+        {
+            bar = bar.on_key_with(move |s, a, ev: &KeyEvent| {
+                let m = ev.mods;
+                if ev.key == "Escape" && !(m.ctrl || m.alt || m.cmd || m.shift) {
+                    cb(s, a);
+                    return true;
+                }
+                false
+            });
+        }
+        bar
     }
 }
 

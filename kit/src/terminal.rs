@@ -1,15 +1,16 @@
-//! Interactive command-line [`Terminal`] console (inspired by PrimeReact `Terminal` & Warp):
+//! Interactive command-line [`Terminal`] console:
 //! displays a scrollable command/output transcript with semantic tones, live `$` prompt input,
 //! Enter command submission, and `ArrowUp` / `ArrowDown` command history recall.
 
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Family, Key, KeyEvent, Role, col, el, icon, row, text,
+    Act, Align, Builtin, Color, Cx, El, Family, Key, KeyEvent, Role, col, icon, row, text,
     text_field,
 };
 
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::look::{Handler, tone_color};
 
 /// One entry in a [`TerminalModel`] transcript.
@@ -345,9 +346,9 @@ impl<S: 'static> Terminal<S> {
             .radius(t.radii.medium)
             .clip()
             .child(header)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(body)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(prompt_row)
     }
 }

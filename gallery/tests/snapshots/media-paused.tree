@@ -75,11 +75,15 @@ generic @0,0,1100,880
       generic @627,207,436,20
        switch #clip-loop @627,207,36,20 lb="Loop" ck=false tab
         generic @627,207,36,20
-         generic #clip-loop:knob @629,209,16,16
+         generic #clip-loop:pre @630,217,0,0
+         generic #clip-loop:knob @630,210,14,14
+         generic #clip-loop:post @644,217,16,0
        text @675,209,30.06,16 t="Loop"
        switch #clip-mute @717.06,207,36,20 lb="Mute" ck=false tab
         generic @717.06,207,36,20
-         generic #clip-mute:knob @719.06,209,16,16
+         generic #clip-mute:pre @720.06,217,0,0
+         generic #clip-mute:knob @720.06,210,14,14
+         generic #clip-mute:post @734.06,217,16,0
        text @765.06,209,30.7,16 t="Mute"
       generic @627,239,436,36
        button #clip-caption-off @627,239,108.19,36 lb="Captions off" tab

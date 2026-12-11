@@ -1,13 +1,19 @@
-//! Dual-pane [`Transfer`] shuttling list (inspired by Ant Design 5 & desktop admin consoles):
+//! Dual-pane [`Transfer`] shuttling list for desktop admin consoles:
 //! move items between an Available list and a Selected list with per-pane search filtering,
 //! multi-selection checkboxes, and `>` / `<` transfer controls.
 
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text, text_field};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, row, text_field};
 
-use crate::look::{Handler, held, hover, pressable, quick, selected_fill};
+use crate::button::{ButtonSize, ButtonVariant, IconButton};
+use crate::card::{CardStyle, card_frame};
+use crate::divider::Divider;
+use crate::input_shell::{InputShell, InputSize};
+use crate::look::{Handler, pressable};
+use crate::option_row::OptionRow;
+use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
 
 /// One item displayed inside a [`Transfer`] control.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -155,7 +161,6 @@ impl<S: 'static> Transfer<S> {
     /// Builds the dual-pane transfer element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
         let key_str = self.key.as_str().to_string();
         let target_set: BTreeSet<&str> = self.target.iter().map(String::as_str).collect();
         let (m, get) = match self.model {
@@ -202,67 +207,49 @@ impl<S: 'static> Transfer<S> {
         let can_right = !m.left_checked.is_empty();
         let can_left = !m.right_checked.is_empty();
 
-        let mut to_right = row()
-            .key(format!("{key_str}:to-right"))
-            .role(Role::Button)
-            .label("Move selected to right")
-            .size(28.0, 28.0)
-            .radius(t.radii.small)
-            .fill(if can_right { c.accent } else { c.sunken })
-            .border(1.0, if can_right { c.accent } else { c.line })
-            .hover_fill(if can_right { c.accent_hover } else { c.sunken })
-            .pressed_scale(0.95)
-            .animate(quick(t))
-            .center()
-            .child(
-                icon(Builtin::ChevronRight)
-                    .size(14.0)
-                    .color(if can_right { c.on_accent } else { c.text_muted })
-                    .el(),
-            );
-        let mut to_left = row()
-            .key(format!("{key_str}:to-left"))
-            .role(Role::Button)
-            .label("Move selected to left")
-            .size(28.0, 28.0)
-            .radius(t.radii.small)
-            .fill(if can_left { c.accent } else { c.sunken })
-            .border(1.0, if can_left { c.accent } else { c.line })
-            .hover_fill(if can_left { c.accent_hover } else { c.sunken })
-            .pressed_scale(0.95)
-            .animate(quick(t))
-            .center()
-            .child(
-                icon(Builtin::ChevronLeft)
-                    .size(14.0)
-                    .color(if can_left { c.on_accent } else { c.text_muted })
-                    .el(),
-            );
+        let mover = |side: &str, label: &str, glyph: Builtin, on: bool| {
+            IconButton::new(format!("{key_str}:{side}"), label, glyph)
+                .variant(if on {
+                    ButtonVariant::Primary
+                } else {
+                    ButtonVariant::Secondary
+                })
+                .size(ButtonSize::Compact)
+                .disabled(!on)
+        };
+        let mut to_right = mover(
+            "to-right",
+            "Move selected to right",
+            Builtin::ChevronRight,
+            can_right,
+        );
+        let mut to_left = mover(
+            "to-left",
+            "Move selected to left",
+            Builtin::ChevronLeft,
+            can_left,
+        );
 
         if let (Some(get), Some(cb)) = (get, self.on_change) {
-            if can_right {
-                let target_r = self.target.clone();
-                let cb_r = Rc::clone(&cb);
-                to_right = to_right.on_press_with(move |s, a| {
-                    let next = get(s).move_right(&target_r);
-                    cb_r(s, a, next);
-                });
-            }
-            if can_left {
-                let target_l = self.target;
-                to_left = to_left.on_press_with(move |s, a| {
-                    let next = get(s).move_left(&target_l);
-                    cb(s, a, next);
-                });
-            }
+            let target_r = self.target.clone();
+            let cb_r = Rc::clone(&cb);
+            to_right = to_right.on_press(move |s, a| {
+                let next = get(s).move_right(&target_r);
+                cb_r(s, a, next);
+            });
+            let target_l = self.target;
+            to_left = to_left.on_press(move |s, a| {
+                let next = get(s).move_left(&target_l);
+                cb(s, a, next);
+            });
         }
 
         let controls = col()
             .gap(6.0)
             .align(Align::Center)
             .shrink(0.0)
-            .child(pressable(t, to_right, !can_right))
-            .child(pressable(t, to_left, !can_left));
+            .child(to_right.build(cx))
+            .child(to_left.build(cx));
 
         row()
             .key(self.key)
@@ -291,7 +278,6 @@ fn build_pane<S: 'static>(
     is_left: bool,
 ) -> El<S> {
     let t = cx.theme();
-    let c = &t.colors;
     let q = query.trim().to_ascii_lowercase();
     let filtered: Vec<&&TransferItem> = items
         .iter()
@@ -307,18 +293,19 @@ fn build_pane<S: 'static>(
         .h(34.0)
         .pad_xy(t.spacing.s3, 0.0)
         .align(Align::Center)
-        .fill(c.sunken)
+        .fill(t.colors.sunken)
         .child(
-            text(title.to_string())
-                .font_size(t.text.xs.size)
-                .weight(t.text.weight.semibold)
-                .color(c.text_strong)
+            Text::new(title)
+                .size(TypeSize::Xs)
+                .weight(TypeWeight::Semibold)
+                .build(cx)
                 .grow(1.0),
         )
         .child(
-            text(format!("{checked_count}/{}", items.len()))
-                .font_size(t.text.xs.size)
-                .color(c.text_muted),
+            Text::new(format!("{checked_count}/{}", items.len()))
+                .size(TypeSize::Xs)
+                .ink(TextInk::Muted)
+                .build(cx),
         );
 
     let search_key = format!("{root_key}:{side}:search");
@@ -328,7 +315,7 @@ fn build_pane<S: 'static>(
         .value(query)
         .placeholder("Filter…")
         .font_size(t.text.xs.size)
-        .color(c.text_strong)
+        .color(t.colors.text_strong)
         .focus_ring(Color::TRANSPARENT)
         .grow(1.0)
         .min_w(0.0);
@@ -342,80 +329,46 @@ fn build_pane<S: 'static>(
             }
         });
     }
-    let search_row = row()
-        .w_full()
-        .h(30.0)
-        .pad_xy(t.spacing.s2, 0.0)
-        .gap(6.0)
-        .align(Align::Center)
-        .fill(c.page)
-        .border(1.0, if search_focused { c.accent } else { c.line })
-        .radius(t.radii.small)
-        .child(icon(Builtin::Search).size(12.0).color(c.text_muted).el())
-        .child(input);
+    let search_row = InputShell::new()
+        .size(InputSize::Small)
+        .focused(search_focused)
+        .leading_icon(Builtin::Search)
+        .child(input)
+        .build(cx)
+        .w_full();
 
-    let mut list_col = col().w_full().h(height).scroll_y().pad(4.0).gap(2.0);
+    let mut list_col = col()
+        .w_full()
+        .h(height)
+        .scroll_y()
+        .hide_bar_y()
+        .pad(4.0)
+        .gap(2.0);
     if filtered.is_empty() {
         list_col = list_col.child(
             row().w_full().h(height - 16.0).center().child(
-                text("No items")
-                    .font_size(t.text.xs.size)
-                    .color(c.text_muted),
+                Text::new("No items")
+                    .size(TypeSize::Xs)
+                    .ink(TextInk::Muted)
+                    .build(cx),
             ),
         );
     } else {
         for it in filtered {
             let is_on = checked.contains(it.id.as_str());
-            let box_el = el()
-                .size(14.0, 14.0)
-                .shrink(0.0)
-                .radius(3.0)
-                .fill(if is_on { c.accent } else { Color::TRANSPARENT })
-                .border(1.0, if is_on { c.accent } else { c.line_strong })
-                .center()
-                .child(if is_on {
-                    icon(Builtin::Check).size(10.0).color(c.on_accent).el()
-                } else {
-                    el()
-                });
-            let mut item_row = row()
-                .key(format!("{root_key}:{side}:{}", it.id))
-                .role(Role::Checkbox)
-                .label(it.label.clone())
-                .checked(is_on)
-                .w_full()
-                .h(30.0)
-                .pad_xy(t.spacing.s2, 0.0)
-                .gap(8.0)
-                .align(Align::Center)
-                .radius(t.radii.small)
-                .fill(if is_on {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if is_on { selected_fill(t) } else { hover(t) })
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .child(box_el)
-                .child(
-                    text(it.label.clone())
-                        .font_size(t.text.sm.size)
-                        .color(c.text_strong)
-                        .grow(1.0),
-                );
+            let mut item_row =
+                OptionRow::new(format!("{root_key}:{side}:{}", it.id), it.label.clone())
+                    .role(Role::Checkbox)
+                    .check(is_on)
+                    .lead_slot(true)
+                    .highlighted(is_on)
+                    .disabled(it.disabled);
             if let Some(det) = &it.detail {
-                item_row = item_row.child(
-                    text(det.clone())
-                        .font_size(t.text.xs.size)
-                        .color(c.text_muted),
-                );
+                item_row = item_row.hint(det.clone());
             }
-            if !it.disabled
-                && let Some(get) = get
-            {
+            if let Some(get) = get {
                 let id = it.id.clone();
-                item_row = item_row.on_press_with(move |s, _| {
+                item_row = item_row.on_press(move |s, _| {
                     if is_left {
                         get(s).toggle_left(&id);
                     } else {
@@ -423,20 +376,17 @@ fn build_pane<S: 'static>(
                     }
                 });
             }
-            list_col = list_col.child(pressable(t, item_row, it.disabled));
+            list_col = list_col.child(pressable(t, item_row.build(cx).checked(is_on), it.disabled));
         }
     }
 
-    col()
+    card_frame(t, CardStyle::Panel, col())
         .w(0.0)
         .grow(1.0)
         .min_w(140.0)
-        .fill(c.raised)
-        .border(1.0, c.line)
-        .radius(t.radii.medium)
         .clip()
         .child(header)
-        .child(el().w_full().h(1.0).fill(c.line))
+        .child(Divider::horizontal().build(cx))
         .child(col().w_full().pad(6.0).child(search_row))
         .child(list_col)
 }

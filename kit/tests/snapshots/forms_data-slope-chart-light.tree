@@ -1,0 +1,316 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1290
+   navigation #nav @21,133,230,2036 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,1426
+     generic #nav:group:data:body @21,635,230,1426
+      link #nav:/data/bar-chart @21,635,230,32 lb="BarChart" tab
+       text @47,643,194,16 t="BarChart"
+      link #nav:/data/line-chart @21,669,230,32 lb="LineChart" tab
+       text @47,677,194,16 t="LineChart"
+      link #nav:/data/line-bar-chart @21,703,230,32 lb="LineBarChart" tab
+       text @47,711,194,16 t="LineBarChart"
+      link #nav:/data/pie-chart @21,737,230,32 lb="PieChart" tab
+       text @47,745,194,16 t="PieChart"
+      link #nav:/data/radar-chart @21,771,230,32 lb="RadarChart" tab
+       text @47,779,194,16 t="RadarChart"
+      link #nav:/data/funnel-chart @21,805,230,32 lb="FunnelChart" tab
+       text @47,813,194,16 t="FunnelChart"
+      link #nav:/data/candlestick-chart @21,839,230,32 lb="CandlestickChart" tab
+       text @47,847,194,16 t="CandlestickChart"
+      link #nav:/data/stacked-bar-chart @21,873,230,32 lb="StackedBarChart" tab
+       text @47,881,194,16 t="StackedBarChart"
+      link #nav:/data/diverging-bars @21,907,230,32 lb="DivergingBars" tab
+       text @47,915,194,16 t="DivergingBars"
+      link #nav:/data/treemap @21,941,230,32 lb="Treemap" tab
+       text @47,949,194,16 t="Treemap"
+      link #nav:/data/heatmap @21,975,230,32 lb="Heatmap" tab
+       text @47,983,194,16 t="Heatmap"
+      link #nav:/data/contribution-calendar @21,1009,230,32 lb="ContributionCalendar" tab
+       text @47,1017,194,16 t="ContributionCalendar"
+      link #nav:/data/gantt-chart @21,1043,230,32 lb="GanttChart" tab
+       text @47,1051,194,16 t="GanttChart"
+      link #nav:/data/calendar-schedule @21,1077,230,32 lb="CalendarSchedule" tab
+       text @47,1085,194,16 t="CalendarSchedule"
+      link #nav:/data/gauge @21,1111,230,32 lb="Gauge" tab
+       text @47,1119,194,16 t="Gauge"
+      link #nav:/data/linear-gauge @21,1145,230,32 lb="LinearGauge" tab
+       text @47,1153,194,16 t="LinearGauge"
+      link #nav:/data/sparkline @21,1179,230,32 lb="Sparkline" tab
+       text @47,1187,194,16 t="Sparkline"
+      link #nav:/data/breakdown-list @21,1213,230,32 lb="BreakdownList" tab
+       text @47,1221,194,16 t="BreakdownList"
+      link #nav:/data/bridge-waterfall @21,1247,230,32 lb="BridgeWaterfall" tab
+       text @47,1255,194,16 t="BridgeWaterfall"
+      link #nav:/data/slope-chart @21,1281,230,32 lb="SlopeChart" tab
+       text @47,1289,194,16 t="SlopeChart"
+      link #nav:/data/category-bar @21,1315,230,32 lb="CategoryBar" tab
+       text @47,1323,194,16 t="CategoryBar"
+      link #nav:/data/delta-bar @21,1349,230,32 lb="DeltaBar" tab
+       text @47,1357,194,16 t="DeltaBar"
+      link #nav:/data/tracker @21,1383,230,32 lb="Tracker" tab
+       text @47,1391,194,16 t="Tracker"
+      link #nav:/data/petal-chart @21,1417,230,32 lb="PetalChart" tab
+       text @47,1425,194,16 t="PetalChart"
+      link #nav:/data/token-usage-chart @21,1451,230,32 lb="TokenUsageChart" tab
+       text @47,1459,194,16 t="TokenUsageChart"
+      link #nav:/data/api-health-monitor @21,1485,230,32 lb="ApiHealthMonitor" tab
+       text @47,1493,194,16 t="ApiHealthMonitor"
+      link #nav:/data/rotation-ruler @21,1519,230,32 lb="RotationRuler" tab
+       text @47,1527,194,16 t="RotationRuler"
+      link #nav:/data/section-preview @21,1553,230,32 lb="SectionPreview" tab
+       text @47,1561,194,16 t="SectionPreview"
+      link #nav:/data/geo-map @21,1587,230,32 lb="GeoMap" tab
+       text @47,1595,194,16 t="GeoMap"
+      link #nav:/data/org-chart @21,1621,230,32 lb="OrgChart" tab
+       text @47,1629,194,16 t="OrgChart"
+      link #nav:/data/trace-waterfall @21,1655,230,32 lb="TraceWaterfall" tab
+       text @47,1663,194,16 t="TraceWaterfall"
+      link #nav:/data/stat-card @21,1689,230,32 lb="StatCard" tab
+       text @47,1697,194,16 t="StatCard"
+      link #nav:/data/level-meter @21,1723,230,32 lb="LevelMeter" tab
+       text @47,1731,194,16 t="LevelMeter"
+      link #nav:/data/usage-meter @21,1757,230,32 lb="UsageMeter" tab
+       text @47,1765,194,16 t="UsageMeter"
+      link #nav:/data/context-meter @21,1791,230,32 lb="ContextMeter" tab
+       text @47,1799,194,16 t="ContextMeter"
+      link #nav:/data/ranking-chart @21,1825,230,32 lb="RankingChart" tab
+       text @47,1833,194,16 t="RankingChart"
+      link #nav:/data/cost-waterfall @21,1859,230,32 lb="CostWaterfall" tab
+       text @47,1867,194,16 t="CostWaterfall"
+      link #nav:/data/guardrail-funnel @21,1893,230,32 lb="GuardrailFunnel" tab
+       text @47,1901,194,16 t="GuardrailFunnel"
+      link #nav:/data/json-viewer @21,1927,230,32 lb="JsonViewer" tab
+       text @47,1935,194,16 t="JsonViewer"
+      link #nav:/data/log-viewer @21,1961,230,32 lb="LogViewer" tab
+       text @47,1969,194,16 t="LogViewer"
+      link #nav:/data/diff @21,1995,230,32 lb="Diff" tab
+       text @47,2003,194,16 t="Diff"
+      link #nav:/data/chart-parts @21,2029,230,32 lb="ChartParts" tab
+       text @47,2037,194,16 t="ChartParts"
+    button #nav:group:effects @21,2063,230,32 lb="Effects" tab
+     text @31,2071,188,16 t="Effects"
+     image @227,2072,14,14 deco
+    generic #nav:group:effects:wrap @21,2097,230,0
+    button #nav:group:modules @21,2099,230,32 lb="Modules" tab
+     text @31,2107,188,16 t="Modules"
+     image @227,2108,14,14 deco
+    generic #nav:group:modules:wrap @21,2133,230,0
+    button #nav:group:blocks @21,2135,230,32 lb="Blocks" tab
+     text @31,2143,188,16 t="Blocks"
+     image @227,2144,14,14 deco
+    generic #nav:group:blocks:wrap @21,2169,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Data / SlopeChart"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,196
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1024
+    generic #page-slope-chart @280,68,800,1008
+     generic @280,68,800,92
+      heading @280,68,800,34 t="SlopeChart"
+      text @280,110,800,22 t="Values before and after, joined by lines between two vertical rails."
+      generic @280,140,800,20
+       generic @280,140,42.95,20
+        text @289,143.5,24.95,13 t="Data"
+       text @330.95,142,136,16 t="weft_kit::SlopeChart"
+     generic #slope-chart-basic @280,184,800,526
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Before and after"
+       text @301,229,758,18 t="One line per item between two rails; rises are success, falls danger."
+      generic @301,259,758,308
+       generic @301,259,758,308
+        group #slope-chart-demo @301,259,758,278 lb="Retention shift"
+         generic @301,259,758,240
+          generic @301,259,124.3,240
+           generic #slope-chart-demo:start:ent @301,357.24,112.3,16
+            text @331.49,358.74,55.41,13 t="Enterprise"
+            text @392.9,358.74,20.4,13 t="64%"
+           generic #slope-chart-demo:start:team @301,399.91,112.3,16
+            text @352.18,401.41,34.72,13 t="Teams"
+            text @392.9,401.41,20.4,13 t="49%"
+           generic #slope-chart-demo:start:pro @301,422.67,112.3,16
+            text @368.69,424.17,18.21,13 t="Pro"
+            text @392.9,424.17,20.4,13 t="41%"
+           generic #slope-chart-demo:start:free @301,445.43,112.3,16
+            text @348.47,446.93,38.43,13 t="Starter"
+            text @392.9,446.93,20.4,13 t="33%"
+          generic @425.3,259,550.32,240
+           generic @425.3,283,1,210
+           generic @974.62,283,1,210
+           text @377.3,259,96,13 t="Q1"
+           text @927.62,259,96,13 t="Q4"
+           image #slope-chart-demo:line:ent @425.3,259,550.32,240 deco trim_end=1 trim_start=0
+           generic #slope-chart-demo:from:ent @421.8,361.74,7,7
+           generic #slope-chart-demo:to:ent @972.12,299.16,7,7
+           image #slope-chart-demo:line:team @425.3,259,550.32,240 deco trim_end=1 trim_start=0
+           generic #slope-chart-demo:from:team @421.8,404.41,7,7
+           generic #slope-chart-demo:to:team @972.12,370.28,7,7
+           image #slope-chart-demo:line:pro @425.3,259,550.32,240 deco trim_end=1 trim_start=0
+           generic #slope-chart-demo:from:pro @421.8,427.17,7,7
+           generic #slope-chart-demo:to:pro @972.12,418.64,7,7
+           image #slope-chart-demo:line:free @425.3,259,550.32,240 deco trim_end=1 trim_start=0
+           generic #slope-chart-demo:from:free @420.8,448.93,9,9
+           generic #slope-chart-demo:to:free @971.12,468.84,9,9
+          generic @975.62,259,83.38,240
+           generic #slope-chart-demo:end:ent @987.62,294.66,71.38,16
+            text @987.62,296.16,20.4,13 t="86%"
+            text @1014.02,296.16,27.2,13 t="+22%"
+           generic #slope-chart-demo:end:team @987.62,365.78,71.38,16
+            text @987.62,367.28,20.4,13 t="61%"
+            text @1014.02,367.28,27.2,13 t="+12%"
+           generic #slope-chart-demo:end:pro @987.62,414.14,71.38,16
+            text @987.62,415.64,20.4,13 t="44%"
+            text @1014.02,415.64,20.4,13 t="+3%"
+           generic #slope-chart-demo:end:free @987.62,465.34,71.38,16
+            text @987.62,466.84,20.4,13 t="26%"
+            text @1014.02,466.84,20.4,13 t="-7%"
+         generic @301,511,758,26
+          button #slope-chart-demo:item-ent @301,511,123.61,26 lb="Enterprise: 64% → 86% (+22%)" tab
+           generic @312,520.5,7,7
+           text @325,517.5,55.41,13 t="Enterprise"
+           text @386.41,517.5,27.2,13 t="+22%"
+          button #slope-chart-demo:item-team @430.61,511,102.92,26 lb="Teams: 49% → 61% (+12%)" tab
+           generic @441.61,520.5,7,7
+           text @454.61,517.5,34.72,13 t="Teams"
+           text @495.33,517.5,27.2,13 t="+12%"
+          button #slope-chart-demo:item-pro @539.53,511,79.61,26 lb="Pro: 41% → 44% (+3%)" tab
+           generic @550.53,520.5,7,7
+           text @563.53,517.5,18.21,13 t="Pro"
+           text @587.74,517.5,20.4,13 t="+3%"
+          button #slope-chart-demo:item-free @625.14,511,99.83,26 lb="Starter: 33% → 26% (-7%)" tab
+           generic @636.14,520.5,7,7
+           text @649.14,517.5,38.43,13 t="Starter"
+           text @693.57,517.5,20.4,13 t="-7%"
+        text #slope-chart-note @301,549,758,18 t="Selected series free"
+      generic @301,579,758,62
+       generic @301,579,758,18
+        text @301,579,6.06,18 t="•"
+        text @315.06,579,743.94,18 t="The chart fills its width; the rails sit beside the longest words."
+       generic @301,601,758,18
+        text @301,601,6.06,18 t="•"
+        text @315.06,601,743.94,18 t="Lines draw in from the first rail; the series under the pointer lights up and the others step back."
+       generic @301,623,758,18
+        text @301,623,6.06,18 t="•"
+        text @315.06,623,743.94,18 t="Labels that would collide are pushed apart along each rail."
+      generic #slope-chart-basic:code @301,653,758,36
+       button #slope-chart-basic:code:header @301,653,758,36 lb="Code" tab
+        image #slope-chart-basic:code:header:chevron @313,664,14,14 deco
+        text @335,663,712,16 t="Code"
+       generic #slope-chart-basic:code:wrap @301,689,758,0
+     generic #slope-chart-tones @280,734,800,342
+      generic @301,755,758,22
+       heading @301,755,758,22 t="Tones of their own"
+      generic @301,789,758,218
+       group #slope-chart-price @301,789,758,218 lb="Price per seat"
+        generic @301,789,758,180
+         generic @301,789,83.38,180
+          generic #slope-chart-price:start:basic @301,939.48,71.38,16
+           text @323.78,940.98,29,13 t="Basic"
+           text @358.78,940.98,13.6,13 t="$8"
+          generic #slope-chart-price:start:plus @301,840.34,71.38,16
+           text @323.1,841.84,22.88,13 t="Plus"
+           text @351.98,841.84,20.4,13 t="$18"
+         generic @384.38,789,598.06,180
+          generic @384.38,813,1,150
+          generic @981.44,813,1,150
+          text @336.38,789,96,13 t="2025"
+          text @934.44,789,96,13 t="2026"
+          image #slope-chart-price:line:basic @384.38,789,598.06,180 deco trim_end=1 trim_start=0
+          generic #slope-chart-price:from:basic @380.88,943.98,7,7
+          generic #slope-chart-price:to:basic @978.94,924.16,7,7
+          image #slope-chart-price:line:plus @384.38,789,598.06,180 deco trim_end=1 trim_start=0
+          generic #slope-chart-price:from:plus @380.88,844.84,7,7
+          generic #slope-chart-price:to:plus @978.94,825.02,7,7
+         generic @982.44,789,76.56,180
+          generic #slope-chart-price:end:basic @994.44,919.66,64.56,16
+           text @994.44,921.16,20.4,13 t="$10"
+           text @1020.84,921.16,20.4,13 t="+$2"
+          generic #slope-chart-price:end:plus @994.44,820.52,64.56,16
+           text @994.44,822.02,20.4,13 t="$20"
+           text @1020.84,822.02,20.4,13 t="+$2"
+        generic @301,981,758,26
+         button #slope-chart-price:item-basic @301,981,90.4,26 lb="Basic: $8 → $10 (+$2)" tab
+          generic @312,990.5,7,7
+          text @325,987.5,29,13 t="Basic"
+          text @360,987.5,20.4,13 t="+$2"
+         button #slope-chart-price:item-plus @397.4,981,84.28,26 lb="Plus: $18 → $20 (+$2)" tab
+          generic @408.4,990.5,7,7
+          text @421.4,987.5,22.88,13 t="Plus"
+          text @450.27,987.5,20.4,13 t="+$2"
+      generic #slope-chart-tones:code @301,1019,758,36
+       button #slope-chart-tones:code:header @301,1019,758,36 lb="Code" tab
+        image #slope-chart-tones:code:header:chevron @313,1030,14,14 deco
+        text @335,1029,712,16 t="Code"
+       generic #slope-chart-tones:code:wrap @301,1055,758,0

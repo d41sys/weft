@@ -4,12 +4,13 @@
 
 use std::rc::Rc;
 
-use weft::{
-    Act, Align, Builtin, Color, Cx, El, Key, KeyEvent, Role, el, icon, row, text, text_field,
-};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, KeyEvent, Role, text, text_field};
 
-use crate::containers::{Keybind, KeybindVariant};
-use crate::look::{Action, Handler, held, hover, pressable, quick, selected_fill, snappy};
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::choice::Tone;
+use crate::input_shell::InputShell;
+use crate::kbd::{Kbd, KbdVariant};
+use crate::look::{Action, Handler};
 
 /// A fuzzy or substring match result with a relevance score (higher is better) and matched
 /// character indices in the haystack.
@@ -84,8 +85,61 @@ pub fn fuzzy_match(query: &str, haystack: &str, case_sensitive: bool) -> Option<
     }
 }
 
+fn fold(c: char) -> char {
+    c.to_lowercase().next().unwrap_or(c)
+}
+
+/// How well `query` fits `label` and which characters (by position) it uses: the letters in
+/// order, case aside. Exact matches beat prefixes, contiguous runs at the start or after a word
+/// boundary beat mid-word runs, and runs beat letters spread over the name. `None` when the
+/// letters are not all there.
+pub(crate) fn fuzzy(query: &str, label: &str) -> Option<(i32, Vec<usize>)> {
+    let q: Vec<char> = query.chars().map(fold).collect();
+    if q.is_empty() {
+        return Some((0, Vec::new()));
+    }
+    let l: Vec<char> = label.chars().map(fold).collect();
+    // A run that is the query as written beats any spread.
+    let mut best: Option<(i32, Vec<usize>)> = None;
+    if l.len() >= q.len() {
+        for s in 0..=l.len() - q.len() {
+            if l[s..s + q.len()] == q[..] {
+                let boundary =
+                    s == 0 || !label.chars().nth(s - 1).is_some_and(char::is_alphanumeric);
+                let exact = s == 0 && l.len() == q.len();
+                let score =
+                    1000 + if boundary { 200 } else { 0 } + if exact { 100 } else { 0 } - s as i32;
+                if best.as_ref().is_none_or(|b| score > b.0) {
+                    best = Some((score, (s..s + q.len()).collect()));
+                }
+            }
+        }
+    }
+    if best.is_some() {
+        return best;
+    }
+    let mut at = Vec::with_capacity(q.len());
+    let mut from = 0;
+    for &c in &q {
+        let i = (from..l.len()).find(|&i| l[i] == c)?;
+        at.push(i);
+        from = i + 1;
+    }
+    let mut score = 500 - at[0] as i32 - (l.len() as i32) / 4;
+    for (k, &i) in at.iter().enumerate() {
+        let boundary = i == 0 || !label.chars().nth(i - 1).is_some_and(char::is_alphanumeric);
+        if boundary {
+            score += 40;
+        }
+        if k > 0 && at[k - 1] + 1 == i {
+            score += 30;
+        }
+    }
+    Some((score, at))
+}
+
 /// Interactive search bar with leading magnifier, clear button, optional match count (`3 / 12`),
-/// case-sensitivity toggle (`Aa`), Prev/Next buttons, and shortcut keybind badge.
+/// case-sensitivity toggle (`Aa`), Prev/Next buttons, and shortcut `Kbd`.
 pub struct SearchBar<S> {
     key: Key,
     label: String,
@@ -185,26 +239,13 @@ impl<S: 'static> SearchBar<S> {
         let focused = cx.focus_within(self.key.as_str());
         let input_key = format!("{}:input", self.key);
 
-        let mut bar = row()
+        let mut bar = InputShell::new()
             .key(self.key.clone())
             .role(Role::Search)
             .label(self.label.clone())
-            .w_full()
-            .h(36.0)
-            .align(Align::Center)
-            .gap(6.0)
-            .pad_xy(10.0, 0.0)
-            .fill(c.raised)
-            .border(1.0, if focused { c.accent } else { c.line })
-            .radius(t.radii.medium)
-            .animate(quick(t))
-            .child(
-                icon(Builtin::Search)
-                    .size(15.0)
-                    .color(if focused { c.text_strong } else { c.text_muted })
-                    .el()
-                    .shrink(0.0),
-            );
+            .focused(focused)
+            .gap(4.0)
+            .leading_icon(Builtin::Search);
 
         let mut field = text_field(input_key.clone())
             .label(self.label)
@@ -213,7 +254,7 @@ impl<S: 'static> SearchBar<S> {
             .grow(1.0)
             .h_full()
             .align(Align::Center)
-            .font_size(t.text.md.size)
+            .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .focus_ring(Color::TRANSPARENT);
 
@@ -279,115 +320,55 @@ impl<S: 'static> SearchBar<S> {
             let on_clear = self.on_clear;
             let on_change = self.on_change;
             let focus_back = input_key;
-            bar = bar.child(pressable(
-                t,
-                el().key(format!("{}:clear", self.key))
-                    .role(Role::Button)
-                    .label("Clear search")
-                    .size(20.0, 20.0)
-                    .shrink(0.0)
-                    .center()
-                    .radius(10.0)
-                    .fill(Color::TRANSPARENT)
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
-                    .pressed_scale(0.90)
-                    .animate(snappy(t))
-                    .child(icon(Builtin::Close).size(12.0).color(c.text_muted).el())
-                    .on_press_with(move |s, a| {
-                        if let Some(ref f) = on_clear {
-                            f(s, a);
-                        } else if let Some(ref f) = on_change {
-                            f(s, a, String::new());
-                        }
-                        a.focus(focus_back.clone());
-                    }),
-                false,
-            ));
+            bar = bar.trailing(
+                IconButton::new(
+                    format!("{}:clear", self.key),
+                    "Clear search",
+                    Builtin::Close,
+                )
+                .size(ButtonSize::Compact)
+                .tone(Tone::Neutral)
+                .on_press(move |s, a| {
+                    if let Some(f) = &on_clear {
+                        f(s, a);
+                    } else if let Some(f) = &on_change {
+                        f(s, a, String::new());
+                    }
+                    a.focus(focus_back.clone());
+                })
+                .build(cx),
+            );
         } else if let Some(keys) = self.shortcut {
-            bar = bar.child(Keybind::new(keys).variant(KeybindVariant::Subtle).build(cx));
+            bar = bar.child(Kbd::new(keys).variant(KbdVariant::Subtle).build(cx));
         }
 
         if let Some(cs) = self.case_sensitive {
-            let mut aa = row()
-                .key(format!("{}:case", self.key))
-                .role(Role::Button)
-                .label("Match case")
-                .checked(cs)
-                .h(22.0)
-                .pad_xy(6.0, 0.0)
-                .shrink(0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(if cs {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if cs { selected_fill(t) } else { hover(t) })
-                .pressed_fill(held(t))
-                .pressed_scale(0.94)
-                .animate(quick(t))
-                .child(
-                    text("Aa")
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(if cs { c.text_strong } else { c.text_muted }),
-                );
+            let mut aa = Button::new(format!("{}:case", self.key), "Aa")
+                .variant(ButtonVariant::Ghost)
+                .size(ButtonSize::Compact)
+                .selected(cs);
             if let Some(f) = self.on_toggle_case {
-                aa = aa.on_press_with(move |s, a| f(s, a));
+                aa = aa.on_press(move |s, a| f(s, a));
             }
-            bar = bar.child(pressable(t, aa, false));
+            bar = bar.trailing(aa.build(cx).label("Match case"));
         }
 
-        if let Some(prev) = self.on_prev {
-            bar = bar.child(pressable(
-                t,
-                el().key(format!("{}:prev", self.key))
-                    .role(Role::Button)
-                    .label("Previous match")
-                    .size(22.0, 22.0)
-                    .shrink(0.0)
-                    .center()
-                    .radius(t.radii.small)
-                    .fill(Color::TRANSPARENT)
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
-                    .pressed_scale(0.92)
-                    .animate(quick(t))
-                    .child(icon(Builtin::ChevronUp).size(13.0).color(c.text_muted).el())
-                    .on_press_with(move |s, a| prev(s, a)),
-                false,
-            ));
+        for (suffix, name, glyph, f) in [
+            ("prev", "Previous match", Builtin::ChevronUp, self.on_prev),
+            ("next", "Next match", Builtin::ChevronDown, self.on_next),
+        ] {
+            if let Some(f) = f {
+                bar = bar.trailing(
+                    IconButton::new(format!("{}:{suffix}", self.key), name, glyph)
+                        .size(ButtonSize::Compact)
+                        .tone(Tone::Neutral)
+                        .on_press(move |s, a| f(s, a))
+                        .build(cx),
+                );
+            }
         }
 
-        if let Some(next) = self.on_next {
-            bar = bar.child(pressable(
-                t,
-                el().key(format!("{}:next", self.key))
-                    .role(Role::Button)
-                    .label("Next match")
-                    .size(22.0, 22.0)
-                    .shrink(0.0)
-                    .center()
-                    .radius(t.radii.small)
-                    .fill(Color::TRANSPARENT)
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
-                    .pressed_scale(0.92)
-                    .animate(quick(t))
-                    .child(
-                        icon(Builtin::ChevronDown)
-                            .size(13.0)
-                            .color(c.text_muted)
-                            .el(),
-                    )
-                    .on_press_with(move |s, a| next(s, a)),
-                false,
-            ));
-        }
-
-        bar
+        bar.build(cx).w_full()
     }
 }
 

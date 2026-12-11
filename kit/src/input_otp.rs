@@ -1,10 +1,17 @@
-//! Multi-slot one-time passcode input [`InputOtp`] / [`InputOtpModel`] modeled on shadcn/ui v4.
+//! Multi-slot one-time passcode input [`InputOtp`] / [`InputOtpModel`].
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Cx, El, Family, Key, KeyEvent, Role, col, el, row, text};
+use weft::{Act, Align, Color, Cx, El, Family, Key, KeyEvent, Role, col, el, row, text};
 
-use crate::look::{Handler, hover, pressable, quick};
+use crate::divider::Divider;
+use crate::input_shell::{InputShell, InputSize};
+use crate::look::{Handler, Press, Pressing, mask_dots, pressable, quick};
+
+/// The width of one cell of the code; its height is the frame's, a large field's.
+const CELL_W: f32 = 38.0;
+/// The accent line along the foot of the active cell.
+const MARK_H: f32 = 2.0;
 
 /// State for an [`InputOtp`] verification code field.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -204,40 +211,34 @@ impl<S: 'static> InputOtp<S> {
                         .shrink(0.0),
                 );
             }
-            let mut strip = row()
-                .align(Align::Center)
-                .fill(c.raised)
-                .border(1.0, c.line)
-                .radius(t.radii.medium)
-                .clip();
+            // A group of cells is one field: one frame, a rule between its cells. The frame
+            // deepens under the pointer and while a cell of it has the focus, and draws no ring:
+            // the active cell shows where the focus is.
+            let group_focused = (start..end).any(|i| cx.is_focused(&format!("{}:s{i}", self.key)));
+            let mut strip = InputShell::new()
+                .size(InputSize::Large)
+                .focused(group_focused)
+                .inner_focus(true)
+                .gap(0.0)
+                .pad_x(0.0, 0.0);
 
             for i in start..end {
                 if i > start {
-                    strip = strip.child(el().w(1.0).h(38.0).fill(c.line));
+                    strip = strip.child(Divider::vertical().build(cx));
                 }
                 let slot_key = format!("{}:s{i}", self.key);
                 let focused = cx.is_focused(&slot_key);
                 let ch = self.model.digits.get(i).copied();
-                let glyph = match (ch, self.masked) {
-                    (Some(_), true) => "•".to_string(),
-                    (Some(c), false) => c.to_string(),
-                    (None, _) => String::new(),
-                };
                 let key_prefix = self.key.clone();
                 let complete = on_complete.clone();
                 let mut cell = col()
                     .key(slot_key.clone())
                     .role(Role::Button)
+                    .press(t, Press::Standard)
                     .label(format!("Digit {}", i + 1))
-                    .size(36.0, 38.0)
-                    .align(Align::Center)
-                    .fill(if focused {
-                        hover(t)
-                    } else {
-                        weft::Color::TRANSPARENT
-                    })
-                    .hover_fill(hover(t))
-                    .animate(quick(t))
+                    .w(CELL_W)
+                    .h_full()
+                    .center()
                     .on_press_with(move |s, a| {
                         get(s).select(i);
                         a.focus(slot_key.clone());
@@ -261,28 +262,59 @@ impl<S: 'static> InputOtp<S> {
                         true
                     });
 
-                let mut body = row().grow(1.0).w_full().center();
-                if !glyph.is_empty() {
-                    body = body.child(
-                        text(glyph)
+                // A hidden digit is a drawn dot, on the middle of the cell like a digit.
+                cell = match (ch, self.masked) {
+                    (Some(_), true) => cell.child(mask_dots(t, 1, 8.0, c.text_strong)),
+                    (Some(ch), false) => cell.child(
+                        text(ch.to_string())
                             .family(Family::Mono)
-                            .font_size(t.text.md.size)
+                            .font_size(t.text.lg.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
-                    );
-                } else if focused {
-                    body = body.child(el().w(1.5).h(16.0).radius(1.0).fill(c.accent));
-                }
-                cell = cell
-                    .child(body)
-                    .child(el().w_full().h(2.0).fill(if focused {
-                        c.accent
-                    } else {
-                        weft::Color::TRANSPARENT
-                    }));
-                strip = strip.child(pressable(t, cell, false).focus_ring(weft::Color::TRANSPARENT));
+                    ),
+                    (None, _) if focused => {
+                        cell.child(el().w(1.5).h(16.0).radius(1.0).fill(c.accent))
+                    }
+                    (None, _) => cell,
+                };
+                strip = strip.child(pressable(t, cell, false).focus_ring(Color::TRANSPARENT));
             }
-            root = root.child(strip);
+            // The active cell's foot turns the accent, a line thicker than the frame's: drawn
+            // after the frame, it covers the frame's bottom line under that cell, and the clip
+            // to the frame's corners bends it round them at an end of the strip. The cell's other
+            // edges keep the frame's line.
+            let mut field = row()
+                .shrink(0.0)
+                .clip()
+                .radius(t.radii.medium)
+                .child(strip.build(cx).clip());
+            for i in start..end {
+                let at = (i - start) as f32;
+                let first = i == start;
+                let last = i + 1 == end;
+                let x = if first {
+                    0.0
+                } else {
+                    1.0 + at * (CELL_W + 1.0)
+                };
+                let w = CELL_W + if first { 1.0 } else { 0.0 } + if last { 1.0 } else { 0.0 };
+                let focused = cx.is_focused(&format!("{}:s{i}", self.key));
+                field = field.child(
+                    el().key(format!("{}:s{i}:line", self.key))
+                        .absolute()
+                        .start(x)
+                        .bottom(0.0)
+                        .w(w)
+                        .h(MARK_H)
+                        .fill(if focused {
+                            c.accent
+                        } else {
+                            Color::TRANSPARENT
+                        })
+                        .animate(quick(t)),
+                );
+            }
+            root = root.child(field);
             start = end;
         }
         root

@@ -1,0 +1,211 @@
+generic @0,0,420,900
+ generic #content @12,12,396,876
+  generic #top-bar @12,12,396,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,206,18 t="Basics / Structure"
+   radiogroup #theme @270,14,94,32 lb="Appearance"
+    radio #theme:0 @274,18,28,24 lb="Light" ck=false tab
+     image @282,24,12,12 deco
+    radio #theme:1 @303,18,28,24 lb="Dark" ck=false tab
+     image @311,24,12,12 deco
+    radio #theme:2 @332,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @332,18,28,24
+     image @340,24,12,12 deco
+   button #style-toggle @372,12,36,36 lb="Style" ck=false tab
+    image @382,22,16,16 deco
+  generic #content-scroll @12,60,396,828 sc=0,0,0,134
+   generic #content-top @12,60,396,0
+   generic @12,60,396,962
+    generic #page-structure @20,68,380,946
+     generic @20,68,380,114
+      heading @20,68,380,34 t="Structure"
+      text @20,110,380,44 t="How a page is put together: rows and columns, spacing from gaps, and the layers of the kit."
+      generic @20,162,380,20
+       generic @20,162,52.44,20
+        text @29,165,34.44,14 t="Basics"
+     generic #structure-rows @20,206,380,328
+      generic @41,227,338,60
+       heading @41,227,338,22 t="Rows and columns"
+       text @41,251,338,36 t="A page is columns of rows; the room between things is the gap of what holds them."
+      generic @41,299,338,78
+       generic @41,299,338,78
+        heading @41,299,338,22 t="A title"
+        generic @41,333,338,44
+         generic @41,333,85,44
+          text @54,346,59,18 t="One"
+         generic @138,333,85,44
+          text @151,346,59,18 t="Two"
+         generic @235,333,144,44
+          text @248,346,118,18 t="Three"
+      generic @41,389,338,76
+       generic @41,389,338,36
+        text @41,389,7.31,36 t="•"
+        text @56.31,389,322.69,36 t="Space comes from gap and pad on the container, never from margins on the children."
+       generic @41,429,338,36
+        text @41,429,7.31,36 t="•"
+        text @56.31,429,322.69,36 t="grow shares the free width; w(0.0) first makes the shares exact."
+      generic #structure-rows:code @41,477,338,36
+       button #structure-rows:code:header @41,477,338,36 lb="Code" tab
+        image #structure-rows:code:header:chevron @53,488,14,14 deco
+        text @75,487,292,16 t="Code"
+       generic #structure-rows:code:wrap @41,513,338,0
+     generic #structure-layers @20,558,380,258
+      generic @41,579,338,60
+       heading @41,579,338,22 t="The layers of the kit"
+       text @41,603,338,36 t="Each layer is built from the ones before it, never the reverse."
+      generic @41,651,338,48
+       generic @41,651,338,48
+        generic @41,651,90.21,20
+         text @50,654,72.21,14 t="1 Foundations"
+        generic @139.21,651,125.26,20
+         text @148.21,654,107.26,14 t="2 Primitives · Effects"
+        generic @272.47,651,105.72,20
+         text @281.47,654,87.72,14 t="3 Controls · Data"
+        generic @41,679,73.41,20
+         text @50,682,55.41,14 t="4 Modules"
+        generic @122.41,679,62.63,20
+         text @131.41,682,44.63,14 t="5 Blocks"
+      generic @41,711,338,36
+       generic @41,711,338,36
+        text @41,711,7.31,36 t="•"
+        text @56.31,711,322.69,36 t="A control calls Button, InputShell and OptionRow; it never draws its own."
+      generic #structure-layers:code @41,759,338,36
+       button #structure-layers:code:header @41,759,338,36 lb="Code" tab
+        image #structure-layers:code:header:chevron @53,770,14,14 deco
+        text @75,769,292,16 t="Code"
+       generic #structure-layers:code:wrap @41,795,338,0
+     generic #structure-disclosure @20,840,380,174
+      generic @41,861,338,22
+       heading @41,861,338,22 t="Disclosure"
+      generic @41,895,338,50
+       generic #foundations-disclosure @41,895,338,50
+        button #foundations-disclosure:header @42,896,336,48 lb="Shared disclosure motion" tab
+         image #foundations-disclosure:header:chevron @54,913,14,14 deco
+         generic @76,904,290,32
+          text @76,904,290,16 t="Shared disclosure motion"
+          text @76,922,290,14 t="Chevron, height and reveal on one spring"
+        generic #foundations-disclosure:wrap @42,944,336,0
+      generic #structure-disclosure:code @41,957,338,36
+       button #structure-disclosure:code:header @41,957,338,36 lb="Code" tab
+        image #structure-disclosure:code:header:chevron @53,968,14,14 deco
+        text @75,967,292,16 t="Code"
+       generic #structure-disclosure:code:wrap @41,993,338,0
+ generic #nav-drawer:scrim @0,0,420,900 ovl
+ dialog #nav-drawer @0,0,280,900 lb="weft kit" ovl side="right"
+  generic @25,25,230,850
+   generic @25,25,230,43
+    generic @25,25,194,43
+     heading #nav-drawer:title @25,25,194,21 t="weft kit"
+     text #nav-drawer:description @25,52,194,16 t="333 components"
+    button #nav-drawer:close @231,25,24,24 lb="Close" tab
+     image @236,30,14,14 deco
+   generic @25,84,230,791 sc=0,0,0,441
+    search #search @25,84,230,36 lb="Search components"
+     image @37,94.5,15,15 deco
+     textbox #search:input @56,85,187,34 lb="Search components" v="" ph="Search components" foc tab sc=0,0,0,0 end
+    navigation #nav @25,132,230,1184 lb="Components"
+     button #nav:group:basics @25,132,230,32 lb="Basics" tab
+      text @35,140,188,16 t="Basics"
+      image @231,141,14,14 deco
+     generic #nav:group:basics:wrap @25,166,230,270
+      generic #nav:group:basics:body @25,166,230,270
+       link #nav:/basics/structure @25,166,230,32 lb="Structure" tab
+        text @51,174,194,16 t="Structure"
+       link #nav:/basics/color @25,200,230,32 lb="Color" tab
+        text @51,208,194,16 t="Color"
+       link #nav:/basics/spacing @25,234,230,32 lb="Spacing" tab
+        text @51,242,194,16 t="Spacing"
+       link #nav:/basics/typography @25,268,230,32 lb="Typography" tab
+        text @51,276,194,16 t="Typography"
+       link #nav:/basics/border @25,302,230,32 lb="Border" tab
+        text @51,310,194,16 t="Border"
+       link #nav:/basics/icons @25,336,230,32 lb="Icons" tab
+        text @51,344,194,16 t="Icons"
+       link #nav:/basics/breakpoints @25,370,230,32 lb="Breakpoints" tab
+        text @51,378,194,16 t="Breakpoints"
+       link #nav:/basics/tokens @25,404,230,32 lb="Tokens" tab
+        text @51,412,194,16 t="Tokens"
+     button #nav:group:layout @25,438,230,32 lb="Layout" tab
+      text @35,446,188,16 t="Layout"
+      image @231,447,14,14 deco
+     generic #nav:group:layout:wrap @25,472,230,304
+      generic #nav:group:layout:body @25,472,230,304
+       link #nav:/layout/flex @25,472,230,32 lb="Flex" tab
+        text @51,480,194,16 t="Flex"
+       link #nav:/layout/grid @25,506,230,32 lb="Grid" tab
+        text @51,514,194,16 t="Grid"
+       link #nav:/layout/split-view @25,540,230,32 lb="SplitView" tab
+        text @51,548,194,16 t="SplitView"
+       link #nav:/layout/line @25,574,230,32 lb="Line" tab
+        text @51,582,194,16 t="Line"
+       link #nav:/layout/mask @25,608,230,32 lb="Mask" tab
+        text @51,616,194,16 t="Mask"
+       link #nav:/layout/section @25,642,230,32 lb="Section" tab
+        text @51,650,194,16 t="Section"
+       link #nav:/layout/aspect-ratio @25,676,230,32 lb="AspectRatio" tab
+        text @51,684,194,16 t="AspectRatio"
+       link #nav:/layout/page @25,710,230,32 lb="Page" tab
+        text @51,718,194,16 t="Page"
+       link #nav:/layout/grip @25,744,230,32 lb="Grip" tab
+        text @51,752,194,16 t="Grip"
+     button #nav:group:surfaces @25,778,230,32 lb="Surfaces" tab
+      text @35,786,188,16 t="Surfaces"
+      image @231,787,14,14 deco
+     generic #nav:group:surfaces:wrap @25,812,230,0
+     button #nav:group:content @25,814,230,32 lb="Content" tab
+      text @35,822,188,16 t="Content"
+      image @231,823,14,14 deco
+     generic #nav:group:content:wrap @25,848,230,0
+     button #nav:group:navigation @25,850,230,32 lb="Navigation" tab
+      text @35,858,188,16 t="Navigation"
+      image @231,859,14,14 deco
+     generic #nav:group:navigation:wrap @25,884,230,0
+     button #nav:group:overlays @25,886,230,32 lb="Overlays" tab
+      text @35,894,188,16 t="Overlays"
+      image @231,895,14,14 deco
+     generic #nav:group:overlays:wrap @25,920,230,0
+     button #nav:group:status @25,922,230,32 lb="Status & feedback" tab
+      text @35,930,188,16 t="Status & feedback"
+      image @231,931,14,14 deco
+     generic #nav:group:status:wrap @25,956,230,0
+     button #nav:group:identity @25,958,230,32 lb="Identity" tab
+      text @35,966,188,16 t="Identity"
+      image @231,967,14,14 deco
+     generic #nav:group:identity:wrap @25,992,230,0
+     button #nav:group:scrolling @25,994,230,32 lb="Scrolling" tab
+      text @35,1002,188,16 t="Scrolling"
+      image @231,1003,14,14 deco
+     generic #nav:group:scrolling:wrap @25,1028,230,0
+     button #nav:group:motion @25,1030,230,32 lb="Motion" tab
+      text @35,1038,188,16 t="Motion"
+      image @231,1039,14,14 deco
+     generic #nav:group:motion:wrap @25,1064,230,0
+     button #nav:group:theming @25,1066,230,32 lb="Theming" tab
+      text @35,1074,188,16 t="Theming"
+      image @231,1075,14,14 deco
+     generic #nav:group:theming:wrap @25,1100,230,0
+     button #nav:group:behaviour @25,1102,230,32 lb="Behaviour" tab
+      text @35,1110,188,16 t="Behaviour"
+      image @231,1111,14,14 deco
+     generic #nav:group:behaviour:wrap @25,1136,230,0
+     button #nav:group:form-controls @25,1138,230,32 lb="Form controls" tab
+      text @35,1146,188,16 t="Form controls"
+      image @231,1147,14,14 deco
+     generic #nav:group:form-controls:wrap @25,1172,230,0
+     button #nav:group:data @25,1174,230,32 lb="Data" tab
+      text @35,1182,188,16 t="Data"
+      image @231,1183,14,14 deco
+     generic #nav:group:data:wrap @25,1208,230,0
+     button #nav:group:effects @25,1210,230,32 lb="Effects" tab
+      text @35,1218,188,16 t="Effects"
+      image @231,1219,14,14 deco
+     generic #nav:group:effects:wrap @25,1244,230,0
+     button #nav:group:modules @25,1246,230,32 lb="Modules" tab
+      text @35,1254,188,16 t="Modules"
+      image @231,1255,14,14 deco
+     generic #nav:group:modules:wrap @25,1280,230,0
+     button #nav:group:blocks @25,1282,230,32 lb="Blocks" tab
+      text @35,1290,188,16 t="Blocks"
+      image @231,1291,14,14 deco
+     generic #nav:group:blocks:wrap @25,1316,230,0

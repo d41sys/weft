@@ -1,0 +1,73 @@
+# Modules, space and graphs: Map, Canvas, Scene, NodeGraph and Schematic.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_a-spatial.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:modules
+settle
+press nav:/modules/map
+settle
+expect page-map w > 600
+snapshot modules_blocks-map-light
+# The bubble zooms onto its pins; a pin opens its popup, which closes again.
+press map-world:cluster:paris
+tick 600
+expect map-world:pin:london w > 4
+press map-world:pin:london
+settle
+expect map-chosen text = "Chose london"
+expect map-world:popup w > 40
+snapshot modules_blocks-map-popup-light
+press map-world:popup:close
+settle
+expect map-chosen text = "No pin chosen"
+
+press nav:/modules/canvas
+settle
+expect page-canvas w > 600
+press-at 712 387
+settle
+expect canvas-chosen text = "Chosen: photo"
+expect canvas-board-main:handle:se w > 2
+expect canvas-board-main:minimap w = 152
+snapshot modules_blocks-canvas-light
+press canvas-transform-stage:rot-knob
+settle
+expect canvas-transform-box text = "x 144 y 70 · 160 × 100 · 15°"
+
+press nav:/modules/scene
+settle
+expect page-scene w > 600
+press scene-mesh:1
+settle
+expect scene-info text = "Sphere · 320 triangles · yaw 35° pitch 25°"
+focus scene-view
+key ArrowRight
+settle
+expect scene-info text = "Sphere · 320 triangles · yaw 45° pitch 25°"
+snapshot modules_blocks-scene-light
+press scene-reset
+settle
+expect scene-info text = "Sphere · 320 triangles · yaw 35° pitch 25°"
+
+press nav:/modules/node-graph
+settle
+expect page-node-graph w > 600
+press node-graph-main:node:store
+settle
+expect node-graph-selected text = "Selected: store"
+snapshot modules_blocks-node-graph-light
+
+press nav:/modules/schematic
+settle
+expect page-schematic w > 600
+press schematic-main:part:hx
+settle
+expect schematic-selected text = "Selected: hx"
+press-with schematic-main:part:pump shift
+settle
+expect schematic-selected text = "Selected: hx, pump"
+snapshot modules_blocks-schematic-light

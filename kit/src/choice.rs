@@ -1,6 +1,6 @@
 //! What a group of choices shares: a choice, a tone, and the keys that walk a group.
 
-use weft::{Builtin, KeyEvent};
+use weft::{Act, Builtin, Cx, El, KeyEvent};
 
 /// How serious a notice, a badge or a status is.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -24,7 +24,7 @@ pub enum Tone {
 pub struct Choice {
     /// Visible and accessible label for this choice.
     pub label: String,
-    /// Optional leading Solar icon (rendered by controls like [`Segmented`](crate::Segmented)).
+    /// Optional leading vector icon (rendered by controls like [`Segmented`](crate::Segmented)).
     pub icon: Option<Builtin>,
     /// Whether this choice cannot be selected.
     pub disabled: bool,
@@ -40,7 +40,7 @@ impl Choice {
         }
     }
 
-    /// Sets an optional leading Solar icon for rich segmented controls.
+    /// Sets an optional leading vector icon for rich segmented controls.
     pub fn icon(mut self, glyph: Builtin) -> Choice {
         self.icon = Some(glyph);
         self
@@ -75,6 +75,8 @@ impl From<&String> for Choice {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Axis {
     Horizontal,
+    /// Up and Down: a list stacked top to bottom.
+    Vertical,
     /// Both: a radio group is walked by any arrow.
     Both,
 }
@@ -95,10 +97,11 @@ pub(crate) fn key_move(ev: &KeyEvent, axis: Axis, rtl: bool) -> Option<Move> {
     if m.cmd || m.ctrl || m.alt {
         return None;
     }
-    let down = axis == Axis::Both;
+    let across = axis != Axis::Vertical;
+    let down = axis != Axis::Horizontal;
     match ev.key.as_str() {
-        "ArrowLeft" => Some(if rtl { Move::Next } else { Move::Previous }),
-        "ArrowRight" => Some(if rtl { Move::Previous } else { Move::Next }),
+        "ArrowLeft" if across => Some(if rtl { Move::Next } else { Move::Previous }),
+        "ArrowRight" if across => Some(if rtl { Move::Previous } else { Move::Next }),
         "ArrowUp" if down => Some(Move::Previous),
         "ArrowDown" if down => Some(Move::Next),
         "Home" => Some(Move::First),
@@ -127,6 +130,50 @@ pub(crate) fn reach(choices: &[Choice], from: Option<usize>, mv: Move) -> Option
             (1..=n).map(|k| (start + n - k % n) % n).find(open)
         }
     }
+}
+
+/// The Tab stop of a single-select list of `count` options keyed by `key_of`: `current`, else
+/// the option in focus, else the first. Only the stop takes the focus by Tab; the arrows walk
+/// the rest ([`roving_keys`]), and the option they pick becomes `current`, so the focus they
+/// ask for lands once the view runs again.
+pub(crate) fn roving_stop(
+    cx: &Cx,
+    count: usize,
+    key_of: impl Fn(usize) -> String,
+    current: Option<usize>,
+) -> usize {
+    current
+        .filter(|&i| i < count)
+        .or_else(|| (0..count).find(|&i| cx.is_focused(&key_of(i))))
+        .unwrap_or(0)
+}
+
+/// Up and Down, Home and End on `list` walk its `count` options from the Tab stop `from`, the
+/// ends joined: `pick` gets the option reached, and that option takes the focus.
+pub(crate) fn roving_keys<S: 'static>(
+    list: El<S>,
+    count: usize,
+    from: usize,
+    key_of: impl Fn(usize) -> String + 'static,
+    pick: impl Fn(&mut S, &mut Act, usize) + 'static,
+) -> El<S> {
+    if count == 0 {
+        return list;
+    }
+    list.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+        let Some(mv) = key_move(ev, Axis::Vertical, a.rtl()) else {
+            return false;
+        };
+        let to = match mv {
+            Move::First => 0,
+            Move::Last => count - 1,
+            Move::Next => (from + 1) % count,
+            Move::Previous => (from + count - 1) % count,
+        };
+        pick(s, a, to);
+        a.focus(key_of(to));
+        true
+    })
 }
 
 #[cfg(test)]

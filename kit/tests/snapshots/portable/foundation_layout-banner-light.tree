@@ -1,0 +1,226 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,100
+   navigation #nav @21,133,230,846 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,236
+     generic #nav:group:surfaces:body @21,239,230,236
+      link #nav:/surfaces/card @21,239,230,32 lb="Card" tab
+       text @47,247,194,16 t="Card"
+      link #nav:/surfaces/background @21,273,230,32 lb="Background" tab
+       text @47,281,194,16 t="Background"
+      link #nav:/surfaces/fade @21,307,230,32 lb="Fade" tab
+       text @47,315,194,16 t="Fade"
+      link #nav:/surfaces/banner @21,341,230,32 lb="Banner" tab
+       text @47,349,194,16 t="Banner"
+      link #nav:/surfaces/book @21,375,230,32 lb="Book" tab
+       text @47,383,194,16 t="Book"
+      link #nav:/surfaces/accordion @21,409,230,32 lb="Accordion" tab
+       text @47,417,194,16 t="Accordion"
+      link #nav:/surfaces/collapsible @21,443,230,32 lb="Collapsible" tab
+       text @47,451,194,16 t="Collapsible"
+    button #nav:group:content @21,477,230,32 lb="Content" tab
+     text @31,485,188,16 t="Content"
+     image @227,486,14,14 deco
+    generic #nav:group:content:wrap @21,511,230,0
+    button #nav:group:navigation @21,513,230,32 lb="Navigation" tab
+     text @31,521,188,16 t="Navigation"
+     image @227,522,14,14 deco
+    generic #nav:group:navigation:wrap @21,547,230,0
+    button #nav:group:overlays @21,549,230,32 lb="Overlays" tab
+     text @31,557,188,16 t="Overlays"
+     image @227,558,14,14 deco
+    generic #nav:group:overlays:wrap @21,583,230,0
+    button #nav:group:status @21,585,230,32 lb="Status & feedback" tab
+     text @31,593,188,16 t="Status & feedback"
+     image @227,594,14,14 deco
+    generic #nav:group:status:wrap @21,619,230,0
+    button #nav:group:identity @21,621,230,32 lb="Identity" tab
+     text @31,629,188,16 t="Identity"
+     image @227,630,14,14 deco
+    generic #nav:group:identity:wrap @21,655,230,0
+    button #nav:group:scrolling @21,657,230,32 lb="Scrolling" tab
+     text @31,665,188,16 t="Scrolling"
+     image @227,666,14,14 deco
+    generic #nav:group:scrolling:wrap @21,691,230,0
+    button #nav:group:motion @21,693,230,32 lb="Motion" tab
+     text @31,701,188,16 t="Motion"
+     image @227,702,14,14 deco
+    generic #nav:group:motion:wrap @21,727,230,0
+    button #nav:group:theming @21,729,230,32 lb="Theming" tab
+     text @31,737,188,16 t="Theming"
+     image @227,738,14,14 deco
+    generic #nav:group:theming:wrap @21,763,230,0
+    button #nav:group:behaviour @21,765,230,32 lb="Behaviour" tab
+     text @31,773,188,16 t="Behaviour"
+     image @227,774,14,14 deco
+    generic #nav:group:behaviour:wrap @21,799,230,0
+    button #nav:group:form-controls @21,801,230,32 lb="Form controls" tab
+     text @31,809,188,16 t="Form controls"
+     image @227,810,14,14 deco
+    generic #nav:group:form-controls:wrap @21,835,230,0
+    button #nav:group:data @21,837,230,32 lb="Data" tab
+     text @31,845,188,16 t="Data"
+     image @227,846,14,14 deco
+    generic #nav:group:data:wrap @21,871,230,0
+    button #nav:group:effects @21,873,230,32 lb="Effects" tab
+     text @31,881,188,16 t="Effects"
+     image @227,882,14,14 deco
+    generic #nav:group:effects:wrap @21,907,230,0
+    button #nav:group:modules @21,909,230,32 lb="Modules" tab
+     text @31,917,188,16 t="Modules"
+     image @227,918,14,14 deco
+    generic #nav:group:modules:wrap @21,943,230,0
+    button #nav:group:blocks @21,945,230,32 lb="Blocks" tab
+     text @31,953,188,16 t="Blocks"
+     image @227,954,14,14 deco
+    generic #nav:group:blocks:wrap @21,979,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Surfaces / Banner"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,528
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1356
+    generic #page-banner @280,68,800,1340
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Banner"
+      text @280,110,800,22 t="An inline message of a severity: info, success, warning or danger."
+      generic @280,140,800,20
+       generic @280,140,65.13,20
+        text @289,143,47.13,14 t="Surfaces"
+       text @353.13,142,83.46,16 t="weft_kit::Banner"
+     generic #banner-tones @280,184,800,406
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Severities"
+       text @301,229,758,18 t="The tone is the severity: accent or neutral is information, then success, warning and danger."
+      generic @301,259,758,232
+       generic @301,259,758,232
+        status #banner-info @301,259,758,44
+         generic @318,272,16,18
+          image @318,273,16,16 deco
+         generic @346,273,696,16
+          text @346,273,696,16 t="Builds now run on the new runners."
+        status #banner-success @301,311,758,44
+         generic @318,324,16,18
+          image @318,325,16,16 deco
+         generic @346,325,696,16
+          text @346,325,696,16 t="Your changes were published."
+        alert #banner-warning @301,363,758,60
+         generic @318,384,16,18
+          image @318,385,16,16 deco
+         generic @346,376,696,34
+          text @346,376,696,16 t="Trial ending"
+          text @346,394,696,16 t="Your trial ends in 3 days."
+        alert #banner-danger @301,431,758,60
+         generic @318,452,16,18
+          image @318,453,16,16 deco
+         generic @346,444,696,34
+          text @346,444,696,16 t="Deploy failed"
+          text @346,462,696,16 t="The last deploy failed at the build step."
+      generic @301,503,758,18
+       generic @301,503,758,18
+        text @301,503,7.31,18 t="•"
+        text @316.31,503,742.69,18 t="Warning and danger are alerts for tools, which read them out at once; the others are a status."
+      generic #banner-tones:code @301,533,758,36
+       button #banner-tones:code:header @301,533,758,36 lb="Code" tab
+        image #banner-tones:code:header:chevron @313,544,14,14 deco
+        text @335,543,712,16 t="Code"
+       generic #banner-tones:code:wrap @301,569,758,0
+     generic #banner-callout @280,614,800,272
+      generic @301,635,758,42
+       heading @301,635,758,22 t="Callout"
+       text @301,659,758,18 t="A raised card with a rule of its tone at the start: a note in a page of text."
+      generic @301,689,758,128
+       generic @301,689,758,128
+        status #banner-callout-tip @301,689,758,60
+         generic @314,702,2,34
+         generic @328,702,718,34
+          generic @328,702,718,16
+           generic @328,702,718,16
+            image @328,702.5,15,15 deco
+            text @351,702,20.1,16 t="Tip"
+          text @328,722,718,14 t="A Flex with fill_width takes the whole row."
+        alert #banner-callout-warn @301,757,758,60
+         generic @314,770,2,34
+         generic @328,770,718,34
+          generic @328,770,718,16
+           generic @328,770,718,16
+            image @328,770.5,15,15 deco
+            text @351,770,73.18,16 t="Deprecated"
+          text @328,790,718,14 t="This API is going away in the next release."
+      generic #banner-callout:code @301,829,758,36
+       button #banner-callout:code:header @301,829,758,36 lb="Code" tab
+        image #banner-callout:code:header:chevron @313,840,14,14 deco
+        text @335,839,712,16 t="Code"
+       generic #banner-callout:code:wrap @301,865,758,0
+     generic #banner-actions @280,910,800,240
+      generic @301,931,758,22
+       heading @301,931,758,22 t="Action and dismiss"
+      generic @301,965,758,86
+       generic @301,965,758,86
+        status #banner-update @301,965,758,60
+         generic @318,986,16,18
+          image @318,987,16,16 deco
+         generic @346,978,595.57,34
+          text @346,978,595.57,16 t="An update is ready"
+          text @346,996,595.57,16 t="Restart to use version 0.4."
+         generic @953.57,981,88.43,28
+          button #banner-update:action @953.57,981,60.43,28 lb="Restart" tab
+           text @961.57,987,44.43,16 t="Restart"
+          button #banner-update:dismiss @1018,983,24,24 lb="Dismiss" tab
+           image @1023,988,14,14 deco
+        text #banner-note @301,1033,758,18 t="Shown again"
+      generic @301,1063,758,18
+       generic @301,1063,758,18
+        text @301,1063,7.31,18 t="•"
+        text @316.31,1063,742.69,18 t="The app keeps whether the banner is closed: dismiss only asks."
+      generic #banner-actions:code @301,1093,758,36
+       button #banner-actions:code:header @301,1093,758,36 lb="Code" tab
+        image #banner-actions:code:header:chevron @313,1104,14,14 deco
+        text @335,1103,712,16 t="Code"
+       generic #banner-actions:code:wrap @301,1129,758,0
+     generic #banner-icons @280,1174,800,234
+      generic @301,1195,758,22
+       heading @301,1195,758,22 t="Icon and extra lines"
+      generic @301,1229,758,110
+       generic @301,1229,758,110
+        status #banner-rocket @301,1229,758,60
+         generic @318,1250,16,18
+          image @318,1251,16,16 deco
+         generic @346,1242,696,34
+          text @346,1242,696,16 t="Version 0.4 is out."
+          text @346,1260,696,16 t="Read the release notes for what changed."
+        status #banner-plain @301,1297,758,42
+         generic @318,1310,724,16
+          text @318,1310,724,16 t="Maintenance is planned for Sunday at 02:00 UTC."
+      generic #banner-icons:code @301,1351,758,36
+       button #banner-icons:code:header @301,1351,758,36 lb="Code" tab
+        image #banner-icons:code:header:chevron @313,1362,14,14 deco
+        text @335,1361,712,16 t="Code"
+       generic #banner-icons:code:wrap @301,1387,758,0

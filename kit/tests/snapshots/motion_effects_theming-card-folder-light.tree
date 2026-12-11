@@ -1,0 +1,179 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,202
+   navigation #nav @21,133,230,948 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,338
+     generic #nav:group:motion:body @21,491,230,338
+      link #nav:/motion/animation @21,491,230,32 lb="Animation" tab
+       text @47,499,194,16 t="Animation"
+      link #nav:/motion/reveal-fx @21,525,230,32 lb="RevealFx" tab
+       text @47,533,194,16 t="RevealFx"
+      link #nav:/motion/scrubber @21,559,230,32 lb="Scrubber" tab
+       text @47,567,194,16 t="Scrubber"
+      link #nav:/motion/card-stack @21,593,230,32 lb="CardStack" tab
+       text @47,601,194,16 t="CardStack"
+      link #nav:/motion/card-folder @21,627,230,32 lb="CardFolder" tab
+       text @47,635,194,16 t="CardFolder"
+      link #nav:/motion/dynamic-island @21,661,230,32 lb="DynamicIsland" tab
+       text @47,669,194,16 t="DynamicIsland"
+      link #nav:/motion/orbit-diagram @21,695,230,32 lb="OrbitDiagram" tab
+       text @47,703,194,16 t="OrbitDiagram"
+      link #nav:/motion/drilldown-panel @21,729,230,32 lb="DrilldownPanel" tab
+       text @47,737,194,16 t="DrilldownPanel"
+      link #nav:/motion/expandable-toolbar @21,763,230,32 lb="ExpandableToolbar" tab
+       text @47,771,194,16 t="ExpandableToolbar"
+      link #nav:/motion/rolling-text @21,797,230,32 lb="RollingText" tab
+       text @47,805,194,16 t="RollingText"
+    button #nav:group:theming @21,831,230,32 lb="Theming" tab
+     text @31,839,188,16 t="Theming"
+     image @227,840,14,14 deco
+    generic #nav:group:theming:wrap @21,865,230,0
+    button #nav:group:behaviour @21,867,230,32 lb="Behaviour" tab
+     text @31,875,188,16 t="Behaviour"
+     image @227,876,14,14 deco
+    generic #nav:group:behaviour:wrap @21,901,230,0
+    button #nav:group:form-controls @21,903,230,32 lb="Form controls" tab
+     text @31,911,188,16 t="Form controls"
+     image @227,912,14,14 deco
+    generic #nav:group:form-controls:wrap @21,937,230,0
+    button #nav:group:data @21,939,230,32 lb="Data" tab
+     text @31,947,188,16 t="Data"
+     image @227,948,14,14 deco
+    generic #nav:group:data:wrap @21,973,230,0
+    button #nav:group:effects @21,975,230,32 lb="Effects" tab
+     text @31,983,188,16 t="Effects"
+     image @227,984,14,14 deco
+    generic #nav:group:effects:wrap @21,1009,230,0
+    button #nav:group:modules @21,1011,230,32 lb="Modules" tab
+     text @31,1019,188,16 t="Modules"
+     image @227,1020,14,14 deco
+    generic #nav:group:modules:wrap @21,1045,230,0
+    button #nav:group:blocks @21,1047,230,32 lb="Blocks" tab
+     text @31,1055,188,16 t="Blocks"
+     image @227,1056,14,14 deco
+    generic #nav:group:blocks:wrap @21,1081,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Motion / CardFolder"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,454
+    generic #page-card-folder @280,68,800,438
+     generic @280,68,800,92
+      heading @280,68,800,34 t="CardFolder"
+      text @280,110,800,22 t="A folder that opens on a press and fans out the cards inside it."
+      generic @280,140,800,20
+       generic @280,140,55.03,20
+        text @289,143.5,37.03,13 t="Motion"
+       text @343.03,142,136,16 t="weft_kit::CardFolder"
+     generic #card-folder-basic @280,184,800,322
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Open and close"
+       text @301,229,758,18 t="A press opens the pocket and fans three cards up out of it."
+      generic @301,259,758,148
+       generic @301,259,758,148
+        generic @301,259,758,118
+         button #card-folder-0 @301,259,200,118 lb="Design files folder" tab
+          generic @313,285,56,18
+          generic @313,297,176,70
+          generic @305.62,266.3,64.76,53.4
+           text @313.56,273.42,45.59,20.44 t="ui.rs"
+           generic @316.33,291.61,30.07,8.16
+           generic @317.38,299.26,20.22,6.43
+          generic @372,263,58,44
+           text @379,269,44,13 t="kit.rs"
+           generic @379,285,30,3
+           generic @379,291,20,3
+          generic @431.62,266.3,64.76,53.4
+           text @442.86,273.42,45.59,20.44 t="gpu.rs"
+           generic @441.81,289.18,30.07,8.16
+           generic @440.77,295.09,20.22,6.43
+          generic @313,315,176,52
+           generic @324,326,154,0
+           text @324,328,154,16 t="Design files"
+           text @324,346,154,13 t="12 files"
+         button #card-folder-1 @533,259,200,118 lb="Releases folder" tab
+          generic @545,285,56,18
+          generic @545,297,176,70
+          generic @541.89,286.51,60.22,46.98
+           text @549.19,292.87,44.62,15.28 t="ui.rs"
+           generic @550.03,309.58,30.12,4.57
+           generic @550.34,316.1,20.13,4.04
+          generic @604,283,58,44
+           text @611,289,44,13 t="kit.rs"
+           generic @611,305,30,3
+           generic @611,311,20,3
+          generic @663.89,286.51,60.22,46.98
+           text @672.19,292.87,44.62,15.28 t="gpu.rs"
+           generic @671.87,308.85,30.12,4.57
+           generic @671.56,314.84,20.13,4.04
+          generic @545,309,176,58
+           generic @556,320,154,3
+           text @556,325,154,16 t="Releases"
+           text @556,343,154,13 t="4 files"
+        generic @301,389,758,18
+         text #card-folder-note @301,389,209.47,18 t="Design files open, Releases closed"
+      generic @301,419,758,18
+       generic @301,419,758,18
+        text @301,419,6.06,18 t="•"
+        text @315.06,419,743.94,18 t="The tone colours the pocket."
+      generic #card-folder-basic:code @301,449,758,36
+       button #card-folder-basic:code:header @301,449,758,36 lb="Code" tab
+        image #card-folder-basic:code:header:chevron @313,460,14,14 deco
+        text @335,459,712,16 t="Code"
+       generic #card-folder-basic:code:wrap @301,485,758,0

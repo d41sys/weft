@@ -6,11 +6,20 @@ use std::collections::{HashMap, HashSet};
 
 use super::RuntimeCore;
 use super::scrolling::ReqKind;
-use crate::cx::Cx;
+use crate::cx::{Cx, PhaseAsk};
 use crate::el::{Align, Dir, Justify, Key, Len, Props, RawEl, el};
 use crate::keep::{self, NodeId};
 use crate::list::{ListSpec, ListState, MAX_BUILT};
 use crate::scroll::into_view;
+
+/// What a row of a list asked of `Cx::phase` or `Cx::phased`, and which row of which list asked
+/// it: a step of it builds that list's rows again, and the ask goes when the row does.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct RowAsk {
+    pub list: NodeId,
+    pub row: usize,
+    pub ask: PhaseAsk,
+}
 
 /// The most times `finish_rows` goes round: rows built and measured move the view, which asks
 /// for others, but it holds still within a few.
@@ -343,10 +352,14 @@ impl RuntimeCore {
     /// were built.
     pub(super) fn sync_rows(&mut self) -> bool {
         let force = std::mem::take(&mut self.rows_force);
+        let redo = std::mem::take(&mut self.rows_redo);
         self.rows_wanted = false;
         let lists: Vec<usize> = (0..self.nodes.len())
             .filter(|&i| self.nodes[i].list.is_some())
             .collect();
+        // A list that is gone takes what its rows asked with it.
+        let alive: HashSet<NodeId> = lists.iter().map(|&li| self.nodes[li].id).collect();
+        self.row_asks.retain(|a| alive.contains(&a.list));
         let mut allow = self.row_budget.allowance(self.stats.texts_shaped);
         let mut plans = Vec::new();
         for li in lists {
@@ -355,8 +368,15 @@ impl RuntimeCore {
             };
             let moved = self.sync_structure(li, &spec);
             let all = force || moved;
-            if let Some(plan) = self.plan_rows(li, &spec, all, allow > 0) {
-                plans.push((spec, plan, all));
+            // The rows a step of their own asks to build again; the list's other rows stay.
+            let id = self.nodes[li].id;
+            let again: HashSet<usize> = redo
+                .iter()
+                .filter(|&&(list, _)| list == id)
+                .map(|&(_, row)| row)
+                .collect();
+            if let Some(plan) = self.plan_rows(li, &spec, all || !again.is_empty(), allow > 0) {
+                plans.push((spec, plan, all, again));
             }
         }
         if plans.is_empty() {
@@ -364,18 +384,16 @@ impl RuntimeCore {
             return false;
         }
 
-        let scrolls = self.scroll_snapshot();
-        let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced)
-            .with_window(self.window_info(), self.titlebar_inset())
-            .with_system(self.sys.settings)
-            .with_tuning(self.sys.file.as_ref().map(|f| &f.tune))
-            .with_locale(&self.strings, &self.formats, self.direction)
-            .with_focus(self.focus_path())
-            .with_scrolls(&scrolls);
+        view_cx!(self, cx, _drag);
+        // Which row asked which of the `Cx::phase` asks the rows made, by their place in them.
+        let mut asked: Vec<(NodeId, usize, usize)> = Vec::new();
         let mut jobs: HashMap<NodeId, Vec<RawEl>> = HashMap::new();
+        // The view ran: rows that are new beside rows already built came with the state, and
+        // play their `enter`.
+        let mut entering = HashSet::new();
         let mut keys: Vec<Vec<Key>> = Vec::new();
         let mut holders: Vec<HashSet<usize>> = Vec::new();
-        for (spec, plan, all) in &plans {
+        for (spec, plan, all, again) in &plans {
             let rows = plan.rows();
             let li = self.nodes.iter().position(|n| n.id == plan.id);
             // The rows that are built, not placeholders.
@@ -395,6 +413,9 @@ impl RuntimeCore {
                 .copied()
                 .filter(|r| !real.contains(r) && plan.pinned != Some(*r) && plan.header != Some(*r))
                 .collect();
+            if force && !real.is_empty() {
+                entering.insert(plan.id);
+            }
             let chosen = match li {
                 Some(li) => self.pick_rows(li, &fresh, allow),
                 None => HashSet::new(),
@@ -402,14 +423,17 @@ impl RuntimeCore {
             allow = allow.saturating_sub(chosen.len());
             self.row_budget.built += chosen.len();
             let mut holder = HashSet::new();
+            // The rows that stay built (kept or built again); what any other row asked goes.
+            let mut standing = HashSet::new();
             let mut els = Vec::with_capacity(rows.len());
             let mut row_keys = Vec::with_capacity(rows.len());
             let mut built = 0;
             for idx in rows {
                 let key = (spec.key)(idx);
                 let is_real = real.contains(&idx);
-                let el = if is_real && !all {
+                let el = if is_real && !all && !again.contains(&idx) {
                     // What the rows say has not changed: the rows that are built stay as they are.
+                    standing.insert(idx);
                     keep::kept(key.clone())
                 } else if is_real
                     || chosen.contains(&idx)
@@ -417,20 +441,67 @@ impl RuntimeCore {
                     || plan.header == Some(idx)
                 {
                     built += 1;
+                    // The row holds its own asks: one it shared with a row before it would go
+                    // when that row is built again or dropped, and leave this one still.
+                    let from = cx.own_phases();
                     let mut el = (spec.row)(&*self.state, &cx, idx);
                     el.props.key = Some(key.clone());
+                    // The row is built again: what it asked before is replaced by what it asks
+                    // now.
+                    self.row_asks
+                        .retain(|a| !(a.list == plan.id && a.row == idx));
+                    asked.extend((from..cx.phased_len()).map(|k| (plan.id, idx, k)));
                     el
                 } else {
                     holder.insert(idx);
                     self.placeholder(&cx, li.expect("a list"), idx, key.clone())
                 };
+                if !holder.contains(&idx) {
+                    standing.insert(idx);
+                }
                 els.push(el);
                 row_keys.push(key);
             }
             self.stats.rows_built += built;
+            self.row_asks
+                .retain(|a| a.list != plan.id || standing.contains(&a.row));
             jobs.insert(plan.id, els);
             keys.push(row_keys);
             holders.push(holder);
+        }
+        let phased = cx.take_phased();
+        self.next_ask += phased.len() as u64;
+        for (list, row, k) in asked {
+            self.row_asks.push(RowAsk {
+                list,
+                row,
+                ask: phased[k],
+            });
+        }
+        // What the rows asked of selections, compositions, pictures and media is answered as
+        // the view's asks are, until the view runs again and asks them all anew.
+        for ask in cx.take_selection_asked() {
+            if !self.selection_asks.contains(&ask) {
+                self.selection_asks.push(ask);
+            }
+        }
+        for ask in cx.take_composition_asked() {
+            if !self.composition_asks.contains(&ask) {
+                self.composition_asks.push(ask);
+            }
+        }
+        for ask in cx.take_picture_asked() {
+            if !self.pictures.holds(ask.picture.key()) {
+                self.layout_stale = true;
+            }
+            if !self.picture_asks.contains(&ask) {
+                self.picture_asks.push(ask);
+            }
+        }
+        for ask in cx.take_media_asked() {
+            if !self.media.asks.contains(&ask) {
+                self.media.asks.push(ask);
+            }
         }
         self.view_reads |= cx.reads();
         for ask in cx.take_asked() {
@@ -445,8 +516,10 @@ impl RuntimeCore {
         }
 
         let old = std::mem::take(&mut self.nodes);
-        let (nodes, changed) = keep::reconcile_rows(old, jobs, &mut self.next_id, &mut self.stats);
+        let (nodes, changed) =
+            keep::reconcile_rows(old, jobs, &entering, &mut self.next_id, &mut self.stats);
         self.nodes = nodes;
+        self.relight();
         self.sel_stale = true;
         self.layout_stale |= changed;
         self.settle_stale = true;
@@ -454,7 +527,7 @@ impl RuntimeCore {
         self.list = None;
         self.prune();
 
-        for (((_, plan, _), row_keys), holder) in plans.iter().zip(keys).zip(holders) {
+        for (((_, plan, _, _), row_keys), holder) in plans.iter().zip(keys).zip(holders) {
             let Some(li) = self.nodes.iter().position(|n| n.id == plan.id) else {
                 continue;
             };
@@ -551,6 +624,7 @@ impl RuntimeCore {
                 return false;
             }
             self.layout_stale = true;
+            self.probe_stale = true;
         }
         relayout
     }
@@ -620,7 +694,7 @@ impl RuntimeCore {
         match built {
             Some(c) => {
                 if align == Align::Stretch {
-                    self.bring_into_view(c);
+                    self.bring_into_view(c, false);
                 }
                 false
             }
@@ -631,5 +705,56 @@ impl RuntimeCore {
     /// Asks for row `row` of the list with this key to be shown (`Act::scroll_to_row`).
     pub(super) fn request_row(&mut self, key: Key, row: usize, align: Align) {
         self.request_scroll(ReqKind::Row(key, row, align, 0));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::media::Video;
+    use crate::{Cx, El, Runtime, col, el, list};
+
+    struct Clip(Video);
+
+    /// Every row asks the same video and steps on a clock, so its rows are built again and again
+    /// without the view running.
+    fn view(_: &Clip, _: &Cx) -> El<Clip> {
+        col().size(200.0, 200.0).child(
+            list(
+                "clips",
+                4,
+                |i| format!("c{i}"),
+                |s: &Clip, cx: &Cx, _| {
+                    cx.video(&s.0);
+                    cx.phase(0.1);
+                    el().h(40.0).w(200.0)
+                },
+            )
+            .w(200.0)
+            .estimate(|_| 40.0),
+        )
+    }
+
+    #[test]
+    fn rows_built_again_ask_a_video_once_between_view_runs() {
+        let mut rt = Runtime::new(
+            Clip(Video::from_bytes(vec![0; 4], "mp4")),
+            view,
+            (200.0, 200.0),
+            1.0,
+            false,
+        );
+        rt.frame();
+        rt.frame();
+        let views = rt.stats().views_run;
+        for _ in 0..10 {
+            rt.advance(0.1);
+            rt.frame();
+        }
+        assert_eq!(rt.stats().views_run, views, "only the rows were built");
+        assert_eq!(
+            rt.core.media.asks.len(),
+            1,
+            "one question, however often the rows ask it"
+        );
     }
 }

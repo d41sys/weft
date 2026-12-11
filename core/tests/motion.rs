@@ -4,7 +4,7 @@
 use serde_json::Value;
 use weft_core::motion::Motion;
 use weft_core::{
-    Align, Color, Cx, El, Justify, Runtime, Scheme, Theme, Transition, col, el, row, text,
+    Align, Color, Cx, El, Justify, Repeat, Runtime, Scheme, Theme, Transition, col, el, row, text,
 };
 use weft_gfx::{Cmd, Paint};
 
@@ -455,16 +455,28 @@ fn an_element_that_goes_stays_leaving_until_its_exit_ends() {
     assert!(!rt.is_animating());
 }
 
-/// The opacity of the one layer that is not the whole.
+/// How faint a command is drawn, where it is under 1: a layer's opacity, or the colour of a
+/// shape drawn fainter in place of a layer that would hold only it.
+fn faint(c: &Cmd) -> Option<f32> {
+    let a = match c {
+        Cmd::PushLayer(l) => l.opacity,
+        Cmd::Rect {
+            paint: Paint::Solid(c),
+            ..
+        } => c.a,
+        Cmd::Text { colors, .. } => colors.iter().map(|c| c.a).fold(1.0, f32::min),
+        _ => 1.0,
+    };
+    (a < 1.0).then_some(a)
+}
+
+/// The opacity of the one thing drawn part transparent.
 fn leaf_opacity<S: 'static>(rt: &mut Runtime<S>) -> f32 {
     rt.frame()
         .cmds
         .iter()
-        .find_map(|c| match c {
-            Cmd::PushLayer(l) if l.opacity < 1.0 => Some(l.opacity),
-            _ => None,
-        })
-        .expect("a layer with an opacity under 1")
+        .find_map(faint)
+        .expect("something drawn with an opacity under 1")
 }
 
 #[test]
@@ -533,6 +545,38 @@ fn a_new_element_fades_in_but_the_first_frame_does_not() {
     );
     let end = rt.rect_of("4").unwrap();
     assert_eq!(end.y, 3.0 * 24.0);
+}
+
+struct Breath;
+
+fn breath_view(_: &Breath, _: &Cx) -> El<Breath> {
+    el().child(
+        el().key("dot")
+            .w(20.0)
+            .h(20.0)
+            .fill(RED)
+            .enter(Transition::fade(
+                Motion::linear(1.0).repeat(Repeat::Forever, true),
+            )),
+    )
+}
+
+#[test]
+fn a_looping_enter_plays_from_the_first_frame() {
+    let mut rt = Runtime::new(Breath, breath_view, (100.0, 100.0), 1.0, false);
+    rt.advance(0.0);
+    assert!(rt.is_animating(), "a loop is not an entrance");
+    rt.advance(0.5);
+    let a = leaf_opacity(&mut rt);
+    rt.advance(0.3);
+    let b = leaf_opacity(&mut rt);
+    assert!(
+        a > 0.0 && a < 1.0 && (a - b).abs() > 0.05,
+        "it breathes: {a} then {b}"
+    );
+    rt.set_reduced_motion(true);
+    rt.advance(FRAME);
+    assert!(!rt.is_animating(), "reduced motion holds the loop still");
 }
 
 // ---- reduced motion ----
@@ -816,4 +860,208 @@ fn a_hover_fill_fades_in_and_out() {
     assert!(back.r > BLUE.r && back.r < RED.r, "{back:?}");
     settle(&mut rt, 1.0);
     assert_eq!(tile(&mut rt), RED);
+}
+
+// ---- a mark shared by the items it moves between ----
+
+struct Marked {
+    at: usize,
+    shared: bool,
+}
+
+/// Three tabs of different widths; the chosen one has the mark under it, which is a new
+/// element each time the choice moves.
+fn marked_view(s: &Marked, _: &Cx) -> El<Marked> {
+    let m = Theme::for_scheme(Scheme::Light).motion;
+    let mut tabs = row().key("tabs").gap(10.0);
+    for (i, w) in [40.0, 120.0, 60.0].into_iter().enumerate() {
+        let mut tab = col().key(format!("tab:{i}")).w(w).h(30.0);
+        if i == s.at {
+            let mut mark = el()
+                .key(format!("mark:{i}"))
+                .h(2.0)
+                .w_full()
+                .fill(BLUE)
+                .animate(m.spring_snappy);
+            if s.shared {
+                mark = mark.shared("mark");
+            }
+            tab = tab.child(mark);
+        }
+        tabs = tabs.child(tab);
+    }
+    col()
+        .pad(20.0)
+        .child(tabs)
+        .child(control("last", |s: &mut Marked| s.at = 2))
+}
+
+fn marked(shared: bool) -> Runtime<Marked> {
+    let mut rt = Runtime::new(
+        Marked { at: 0, shared },
+        marked_view,
+        (400.0, 200.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+    rt
+}
+
+#[test]
+fn a_shared_mark_slides_and_stretches_from_the_item_it_left() {
+    let mut rt = marked(true);
+    let first = rt
+        .rect_of("mark:0")
+        .expect("the mark is under the first tab");
+    let last_tab = rt.rect_of("tab:2").expect("the last tab");
+    act(&mut rt, "last");
+    rt.frame();
+    let start = rt
+        .rect_of("mark:2")
+        .expect("the mark moved to the last tab");
+    assert!(
+        (start.x - first.x).abs() < 1.0 && (start.w - first.w).abs() < 1.0,
+        "it starts where the old mark was drawn: {start:?} vs {first:?}"
+    );
+    rt.advance(0.08);
+    let mid = rt.rect_of("mark:2").unwrap();
+    assert!(
+        mid.x > first.x + 5.0 && mid.x < last_tab.x - 5.0,
+        "on its way: {mid:?}"
+    );
+    assert!(settle(&mut rt, 2.0) < 2.0, "it settles");
+    let end = rt.rect_of("mark:2").unwrap();
+    assert!(
+        (end.x - last_tab.x).abs() < 0.5 && (end.w - last_tab.w).abs() < 0.5,
+        "it ends under the last tab, as wide: {end:?} vs {last_tab:?}"
+    );
+}
+
+#[test]
+fn a_mark_that_is_not_shared_and_reduced_motion_land_at_once() {
+    let mut rt = marked(false);
+    act(&mut rt, "last");
+    rt.frame();
+    let tab = rt.rect_of("tab:2").unwrap();
+    let mark = rt.rect_of("mark:2").unwrap();
+    assert!(
+        (mark.x - tab.x).abs() < 0.5,
+        "a new mark is where it is laid out"
+    );
+
+    let mut rt = marked(true);
+    rt.set_reduced_motion(true);
+    act(&mut rt, "last");
+    rt.frame();
+    let mark = rt.rect_of("mark:2").unwrap();
+    assert!(
+        (mark.x - tab.x).abs() < 0.5 && (mark.w - tab.w).abs() < 0.5,
+        "reduced motion puts the shared mark in its place: {mark:?}"
+    );
+}
+
+// ---- rows of a virtual list that come with the state, and rows that come into view ----
+
+struct Rows {
+    count: usize,
+}
+
+fn rows_view(s: &Rows, _: &Cx) -> El<Rows> {
+    col()
+        .child(
+            col()
+                .key("view")
+                .size(200.0, 100.0)
+                .scroll_y()
+                .child(weft_core::list(
+                    "rows",
+                    s.count,
+                    |i| format!("row{i}"),
+                    |_: &Rows, _: &Cx, i| {
+                        text(format!("row {i}"))
+                            .h(20.0)
+                            .enter(Transition::fade(Motion::ease(0.2)))
+                    },
+                )),
+        )
+        .child(control("more", |s: &mut Rows| s.count += 1).left(0.0))
+}
+
+/// Whether a row is drawn part transparent, as a layer or as its text drawn fainter: a row
+/// playing its fade. (The bars of the scroll view are drawn see-through at any time.)
+fn row_fading(rt: &mut Runtime<Rows>) -> bool {
+    rt.frame()
+        .cmds
+        .iter()
+        .any(|c| matches!(c, Cmd::PushLayer(_) | Cmd::Text { .. }) && faint(c).is_some())
+}
+
+#[test]
+fn a_row_the_state_adds_plays_its_enter_but_a_row_scrolled_into_view_does_not() {
+    let mut rt = Runtime::new(Rows { count: 3 }, rows_view, (300.0, 300.0), 1.0, false);
+    rt.frame();
+    assert!(!row_fading(&mut rt), "the first rows are just there");
+    act(&mut rt, "more");
+    rt.frame();
+    rt.advance(0.05);
+    assert!(row_fading(&mut rt), "the row the state added fades in");
+    settle(&mut rt, 1.0);
+
+    let mut rt = Runtime::new(Rows { count: 40 }, rows_view, (300.0, 300.0), 1.0, false);
+    rt.frame();
+    rt.wheel(50.0, 50.0, 0.0, -400.0);
+    rt.frame();
+    rt.advance(0.05);
+    assert!(
+        !row_fading(&mut rt),
+        "rows that scroll into view do not play their enter"
+    );
+}
+
+// ---- an offset along the line ----
+
+struct Shown {
+    on: bool,
+}
+
+fn along_view(s: &Shown, _: &Cx) -> El<Shown> {
+    let mut root = el().child(control("show", |s: &mut Shown| s.on = true));
+    if s.on {
+        root = root.child(
+            el().key("panel")
+                .size(40.0, 20.0)
+                .top(40.0)
+                .absolute()
+                .enter(
+                    Transition::fade(Motion::ease(0.2))
+                        .offset(24.0, 0.0)
+                        .along_line(),
+                ),
+        );
+    }
+    root
+}
+
+/// How far the drawn panel is from its place along x, a little after it starts to come in.
+fn along_shift(rtl: bool) -> f32 {
+    let mut rt = Runtime::new(Shown { on: false }, along_view, (200.0, 200.0), 1.0, false);
+    if rtl {
+        rt.set_direction(weft_core::Direction::Rtl);
+    }
+    rt.frame();
+    act(&mut rt, "show");
+    rt.frame();
+    rt.advance(0.02);
+    let drawn = rt.rect_of("panel").expect("the panel").x;
+    settle(&mut rt, 1.0);
+    drawn - rt.rect_of("panel").expect("the panel").x
+}
+
+#[test]
+fn an_offset_along_the_line_comes_from_the_end_side_in_either_direction() {
+    let ltr = along_shift(false);
+    let rtl = along_shift(true);
+    assert!(ltr > 1.0, "left to right it starts to the right: {ltr}");
+    assert!(rtl < -1.0, "right to left it starts to the left: {rtl}");
 }

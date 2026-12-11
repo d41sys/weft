@@ -1,0 +1,435 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2344
+   navigation #nav @21,133,230,3090 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,0
+    button #nav:group:modules @21,673,230,32 lb="Modules" tab
+     text @31,681,188,16 t="Modules"
+     image @227,682,14,14 deco
+    generic #nav:group:modules:wrap @21,707,230,2480
+     generic #nav:group:modules:body @21,707,230,2480
+      link #nav:/modules/code-block @21,707,230,32 lb="CodeBlock" tab
+       text @47,715,194,16 t="CodeBlock"
+      link #nav:/modules/kbar @21,741,230,32 lb="Kbar" tab
+       text @47,749,194,16 t="Kbar"
+      link #nav:/modules/mega-menu @21,775,230,32 lb="MegaMenu" tab
+       text @47,783,194,16 t="MegaMenu"
+      link #nav:/modules/heading-nav @21,809,230,32 lb="HeadingNav" tab
+       text @47,817,194,16 t="HeadingNav"
+      link #nav:/modules/heading-link @21,843,230,32 lb="HeadingLink" tab
+       text @47,851,194,16 t="HeadingLink"
+      link #nav:/modules/chat-message @21,877,230,32 lb="ChatMessage" tab
+       text @47,885,194,16 t="ChatMessage"
+      link #nav:/modules/composer @21,911,230,32 lb="Composer" tab
+       text @47,919,194,16 t="Composer"
+      link #nav:/modules/conversation-item @21,945,230,32 lb="ConversationItem" tab
+       text @47,953,194,16 t="ConversationItem"
+      link #nav:/modules/typing-indicator @21,979,230,32 lb="TypingIndicator" tab
+       text @47,987,194,16 t="TypingIndicator"
+      link #nav:/modules/workspace @21,1013,230,32 lb="Workspace" tab
+       text @47,1021,194,16 t="Workspace"
+      link #nav:/modules/ai-mascot @21,1047,230,32 lb="AiMascot" tab
+       text @47,1055,194,16 t="AiMascot"
+      link #nav:/modules/mascot-panel @21,1081,230,32 lb="MascotPanel" tab
+       text @47,1089,194,16 t="MascotPanel"
+      link #nav:/modules/working-indicator @21,1115,230,32 lb="WorkingIndicator" tab
+       text @47,1123,194,16 t="WorkingIndicator"
+      link #nav:/modules/voice-visualizer @21,1149,230,32 lb="VoiceVisualizer" tab
+       text @47,1157,194,16 t="VoiceVisualizer"
+      link #nav:/modules/reaction-bar @21,1183,230,32 lb="ReactionBar" tab
+       text @47,1191,194,16 t="ReactionBar"
+      link #nav:/modules/share-button @21,1217,230,32 lb="ShareButton" tab
+       text @47,1225,194,16 t="ShareButton"
+      link #nav:/modules/social-links @21,1251,230,32 lb="SocialLinks" tab
+       text @47,1259,194,16 t="SocialLinks"
+      link #nav:/modules/map @21,1285,230,32 lb="Map" tab
+       text @47,1293,194,16 t="Map"
+      link #nav:/modules/canvas @21,1319,230,32 lb="Canvas" tab
+       text @47,1327,194,16 t="Canvas"
+      link #nav:/modules/scene @21,1353,230,32 lb="Scene" tab
+       text @47,1361,194,16 t="Scene"
+      link #nav:/modules/calendar @21,1387,230,32 lb="Calendar" tab
+       text @47,1395,194,16 t="Calendar"
+      link #nav:/modules/rich-text-editor @21,1421,230,32 lb="RichTextEditor" tab
+       text @47,1429,194,16 t="RichTextEditor"
+      link #nav:/modules/media-library @21,1455,230,32 lb="MediaLibrary" tab
+       text @47,1463,194,16 t="MediaLibrary"
+      link #nav:/modules/media-upload @21,1489,230,32 lb="MediaUpload" tab
+       text @47,1497,194,16 t="MediaUpload"
+      link #nav:/modules/mdx @21,1523,230,32 lb="MDX" tab
+       text @47,1531,194,16 t="MDX"
+      link #nav:/modules/meta @21,1557,230,32 lb="Meta" tab
+       text @47,1565,194,16 t="Meta"
+      link #nav:/modules/schema @21,1591,230,32 lb="Schema" tab
+       text @47,1599,194,16 t="Schema"
+      link #nav:/modules/code-editor @21,1625,230,32 lb="CodeEditor" tab
+       text @47,1633,194,16 t="CodeEditor"
+      link #nav:/modules/terminal @21,1659,230,32 lb="Terminal" tab
+       text @47,1667,194,16 t="Terminal"
+      link #nav:/modules/inspector @21,1693,230,32 lb="Inspector" tab
+       text @47,1701,194,16 t="Inspector"
+      link #nav:/modules/node-graph @21,1727,230,32 lb="NodeGraph" tab
+       text @47,1735,194,16 t="NodeGraph"
+      link #nav:/modules/schematic @21,1761,230,32 lb="Schematic" tab
+       text @47,1769,194,16 t="Schematic"
+      link #nav:/modules/kanban-board @21,1795,230,32 lb="KanbanBoard" tab
+       text @47,1803,194,16 t="KanbanBoard"
+      link #nav:/modules/annunciator @21,1829,230,32 lb="Annunciator" tab
+       text @47,1837,194,16 t="Annunciator"
+      link #nav:/modules/api-key-manager @21,1863,230,32 lb="ApiKeyManager" tab
+       text @47,1871,194,16 t="ApiKeyManager"
+      link #nav:/modules/model-selector @21,1897,230,32 lb="ModelSelector" tab
+       text @47,1905,194,16 t="ModelSelector"
+      link #nav:/modules/workspace-switcher @21,1931,230,32 lb="WorkspaceSwitcher" tab
+       text @47,1939,194,16 t="WorkspaceSwitcher"
+      link #nav:/modules/changelog-feed @21,1965,230,32 lb="ChangelogFeed" tab
+       text @47,1973,194,16 t="ChangelogFeed"
+      link #nav:/modules/wizard @21,1999,230,32 lb="Wizard" tab
+       text @47,2007,194,16 t="Wizard"
+      link #nav:/modules/questionnaire @21,2033,230,32 lb="Questionnaire" tab
+       text @47,2041,194,16 t="Questionnaire"
+      link #nav:/modules/query-builder @21,2067,230,32 lb="QueryBuilder" tab
+       text @47,2075,194,16 t="QueryBuilder"
+      link #nav:/modules/cron-builder @21,2101,230,32 lb="CronBuilder" tab
+       text @47,2109,194,16 t="CronBuilder"
+      link #nav:/modules/equalizer @21,2135,230,32 lb="Equalizer" tab
+       text @47,2143,194,16 t="Equalizer"
+      link #nav:/modules/payment-method-card @21,2169,230,32 lb="PaymentMethodCard" tab
+       text @47,2177,194,16 t="PaymentMethodCard"
+      link #nav:/modules/team-roster @21,2203,230,32 lb="TeamRoster" tab
+       text @47,2211,194,16 t="TeamRoster"
+      link #nav:/modules/feature-matrix @21,2237,230,32 lb="FeatureMatrix" tab
+       text @47,2245,194,16 t="FeatureMatrix"
+      link #nav:/modules/pricing-table @21,2271,230,32 lb="PricingTable" tab
+       text @47,2279,194,16 t="PricingTable"
+      link #nav:/modules/notification-center @21,2305,230,32 lb="NotificationCenter" tab
+       text @47,2313,194,16 t="NotificationCenter"
+      link #nav:/modules/comment-thread @21,2339,230,32 lb="CommentThread" tab
+       text @47,2347,194,16 t="CommentThread"
+      link #nav:/modules/hotkey-sheet @21,2373,230,32 lb="HotkeySheet" tab
+       text @47,2381,194,16 t="HotkeySheet"
+      link #nav:/modules/zoom-pan @21,2407,230,32 lb="ZoomPan" tab
+       text @47,2415,194,16 t="ZoomPan"
+      link #nav:/modules/waveform @21,2441,230,32 lb="Waveform" tab
+       text @47,2449,194,16 t="Waveform"
+      link #nav:/modules/peer-cursor @21,2475,230,32 lb="PeerCursor" tab
+       text @47,2483,194,16 t="PeerCursor"
+      link #nav:/modules/plan-annotator @21,2509,230,32 lb="PlanAnnotator" tab
+       text @47,2517,194,16 t="PlanAnnotator"
+      link #nav:/modules/prototype-pin-stage @21,2543,230,32 lb="PrototypePinStage" tab
+       text @47,2551,194,16 t="PrototypePinStage"
+      link #nav:/modules/gen-ui-renderer @21,2577,230,32 lb="GenUiRenderer" tab
+       text @47,2585,194,16 t="GenUiRenderer"
+      link #nav:/modules/coworker-queue @21,2611,230,32 lb="CoworkerQueue" tab
+       text @47,2619,194,16 t="CoworkerQueue"
+      link #nav:/modules/reasoning-card @21,2645,230,32 lb="ReasoningCard" tab
+       text @47,2653,194,16 t="ReasoningCard"
+      link #nav:/modules/tool-call-card @21,2679,230,32 lb="ToolCallCard" tab
+       text @47,2687,194,16 t="ToolCallCard"
+      link #nav:/modules/agent-chat @21,2713,230,32 lb="AgentChat" tab
+       text @47,2721,194,16 t="AgentChat"
+      link #nav:/modules/source-citation @21,2747,230,32 lb="SourceCitation" tab
+       text @47,2755,194,16 t="SourceCitation"
+      link #nav:/modules/inline-citation-card @21,2781,230,32 lb="InlineCitationCard" tab
+       text @47,2789,194,16 t="InlineCitationCard"
+      link #nav:/modules/agent-handoff-card @21,2815,230,32 lb="AgentHandoffCard" tab
+       text @47,2823,194,16 t="AgentHandoffCard"
+      link #nav:/modules/agent-fleet @21,2849,230,32 lb="AgentFleet" tab
+       text @47,2857,194,16 t="AgentFleet"
+      link #nav:/modules/autonomy-dial @21,2883,230,32 lb="AutonomyDial" tab
+       text @47,2891,194,16 t="AutonomyDial"
+      link #nav:/modules/checkpoint-bar @21,2917,230,32 lb="CheckpointBar" tab
+       text @47,2925,194,16 t="CheckpointBar"
+      link #nav:/modules/test-results-panel @21,2951,230,32 lb="TestResultsPanel" tab
+       text @47,2959,194,16 t="TestResultsPanel"
+      link #nav:/modules/prompt-grid @21,2985,230,32 lb="PromptGrid" tab
+       text @47,2993,194,16 t="PromptGrid"
+      link #nav:/modules/mcp-catalog-card @21,3019,230,32 lb="McpCatalogCard" tab
+       text @47,3027,194,16 t="McpCatalogCard"
+      link #nav:/modules/transaction-ledger @21,3053,230,32 lb="TransactionLedger" tab
+       text @47,3061,194,16 t="TransactionLedger"
+      link #nav:/modules/status-bar @21,3087,230,32 lb="StatusBar" tab
+       text @47,3095,194,16 t="StatusBar"
+      link #nav:/modules/window-titlebar @21,3121,230,32 lb="WindowTitlebar" tab
+       text @47,3129,194,16 t="WindowTitlebar"
+      link #nav:/modules/settings-blocks @21,3155,230,32 lb="SettingsBlocks" tab
+       text @47,3163,194,16 t="SettingsBlocks"
+    button #nav:group:blocks @21,3189,230,32 lb="Blocks" tab
+     text @31,3197,188,16 t="Blocks"
+     image @227,3198,14,14 deco
+    generic #nav:group:blocks:wrap @21,3223,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Modules / AgentChat"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,238,0,238 end
+   generic #content-top @272,-178,816,0
+   generic @272,-178,816,1066
+    generic #page-agent-chat @280,-170,800,1050
+     generic @280,-170,800,114
+      heading @280,-170,800,34 t="AgentChat"
+      text @280,-128,800,44 t="A coding agent's chat: the transcript streaming in, tool calls as rows that open, the plan, approvals, the turn's status with Stop, and the composer with its pickers and menus."
+      generic @280,-76,800,20
+       generic @280,-76,63.26,20
+        text @289,-73,45.26,14 t="Modules"
+       text @351.26,-74,101.7,16 t="weft_kit::AgentChat"
+     generic #agent-chat-live @280,-32,800,912
+      generic @301,-11,758,78
+       heading @301,-11,758,22 t="A live session"
+       text @301,13,758,54 t="Replay plays a session: the prompt, the thinking, a search, a read, an edit with its diff, the plan ticking off, a command that asks first and streams its output, and the answer streaming in. Each tool call is one row that opens; Enter while a turn runs queues the message."
+      generic @301,79,758,644
+       generic @301,79,758,644
+        generic @301,79,758,32
+         button #agent-chat-replay @301,79,85.85,32 lb="Replay" tab
+          image @313,88,14,14 deco
+          text @333,87,41.85,16 t="Replay"
+         text #agent-chat-readout @402.85,86,129.77,18 t="Allowed from now on"
+        generic #agent-chat-frame @301,123,758,600
+         generic #chat @302,124,756,598
+          generic #chat:sessions:wrap @302,124,249,598
+           generic @302,124,249,598
+            generic #chat:sessions @302,124,248,598
+             generic @310,132,232,32
+              heading @320,141,185,14 t="Sessions"
+              button #chat:new-session @513,136,24,24 lb="New session" tab
+               image @518,141,14,14 deco
+             generic @310,168,232,546 sc=0,0,0,0 end
+              list #chat:sessions:list @310,168,232,140 lb="Sessions" ls=4,0,3
+               listitem #chat:session:fold @310,168,232,32 lb="Fold the sidebar on narrow windows, now" i=0 tab
+                generic #chat:session:fold:mark @310,168,232,32
+                generic @320,176,212,16
+                 generic @320,176,212,16
+                  text @320,176,184.1,16 t="Fold the sidebar on narrow windows"
+                  text @510.1,177,21.9,14 t="now"
+               listitem #chat:session:cache @310,204,232,32 lb="Cache the font atlas between runs, 2h" i=1 tab
+                generic @320,212,212,16
+                 generic @320,212,212,16
+                  text @320,212,192.79,16 t="Cache the font atlas between runs"
+                  text @518.79,213,13.21,14 t="2h"
+               listitem #chat:session:flaky @310,240,232,32 lb="Find the flaky resize test, yesterday" i=2 tab
+                generic @320,248,212,16
+                 generic @320,248,212,16
+                  text @320,248,155.02,16 t="Find the flaky resize test"
+                  text @481.02,249,50.98,14 t="yesterday"
+               listitem #chat:session:docs @310,276,232,32 lb="Write the theming guide, Mon" i=3 tab
+                generic @320,284,212,16
+                 generic @320,284,212,16
+                  text @320,284,182.97,16 t="Write the theming guide"
+                  text @508.97,285,23.03,14 t="Mon"
+            generic @550,124,1,598
+          generic #chat:main @551,124,507,598
+           generic #chat:transcript @551,124,507,516
+            generic #chat:scroll @551,124,507,516 sc=0,607,0,607 end
+             feed #chat:log:0 @563,-471,483,1099 lb="Conversation" ls=10,5,9
+              generic #chat:row:5 @563,-127,483,34 i=5
+               generic @563,-127,483,34
+                button #chat:e:edit @563,-127,483,34 lb="Edited src/sidebar.rs" tab
+                 image #chat:e:edit:chevron @575,-117,14,14 deco
+                 image @597,-117,14,14 deco
+                 text @619,-118,39.65,16 t="Edited"
+                 text @666.65,-117,312.61,14 t="src/sidebar.rs"
+                 text #chat:e:edit:elapsed @987.26,-117,22.74,14 t="0.4s"
+                 generic #chat:e:edit:mark:Done @1018,-118,16,16
+                  image @1018.5,-117.5,15,15 deco
+                generic #chat:e:edit:wrap @563,-93,483,0
+              generic #chat:row:6 @563,-93,483,329 i=6
+               generic @563,-93,483,329
+                button #chat:e:shell @563,-93,483,34 lb="Ran cargo test -p app sidebar" tab
+                 image #chat:e:shell:chevron @575,-83,14,14 deco
+                 image @597,-83,14,14 deco
+                 text @619,-84,23.84,16 t="Ran"
+                 text @650.84,-83,331.93,14 t="cargo test -p app sidebar"
+                 text #chat:e:shell:elapsed @990.77,-83,19.23,14 t="4.1s"
+                 generic #chat:e:shell:mark:Done @1018,-84,16,16
+                  image @1018.5,-83.5,15,15 deco
+                generic #chat:e:shell:wrap @563,-59,483,295
+                 generic #chat:e:shell:body @563,-59,483,295
+                  generic @619,-55,415,283
+                   group #chat:e:shell:out @619,-55,415,255 lb="cargo test -p app sidebar"
+                    generic @620,-54,413,36
+                     image @630,-43,14,14 deco
+                     generic @652,-36,341,0
+                     button #chat:e:shell:out:copy @1001,-50,28,28 lb="Copy output" tab
+                      image @1008,-43,14,14 deco
+                    generic @620,-18,413,1
+                    generic #chat:e:shell:out:body @620,-17,413,216
+                     generic @620,-17,413,216
+                      generic @620,-17,413,216 sc=0,0,0,0 end
+                       generic @620,-17,413,216
+                        generic #chat:e:shell:out:line:1 @620,-9,413,20
+                         text @632,-7,167.73,16 t="$ cargo test -p app sidebar"
+                        generic #chat:e:shell:out:line:2 @620,11,413,20
+                         text @632,13,141.79,16 t="   Compiling app v0.4.2"
+                        generic #chat:e:shell:out:line:3 @620,31,413,20
+                         text @632,33,185.14,16 t="    Finished test profile in 3.81s"
+                        generic #chat:e:shell:out:line:4 @620,51,413,20
+                         text @632,53,166.91,16 t="     Running tests/sidebar.rs"
+                        generic #chat:e:shell:out:line:5 @620,71,413,20
+                         text @632,73,92.01,16 t="running 4 tests"
+                        generic #chat:e:shell:out:line:6 @620,91,413,20
+                         text @632,93,196.98,16 t="test folds_below_threshold ... ok"
+                        generic #chat:e:shell:out:line:7 @620,111,413,20
+                         text @632,113,220.37,16 t="test keeps_icons_when_folded ... ok"
+                        generic #chat:e:shell:out:line:8 @620,131,413,20
+                         text @632,133,202.52,16 t="test eases_between_widths ... ok"
+                        generic #chat:e:shell:out:line:9 @620,151,413,20
+                         text @632,153,230.74,16 t="test wide_window_shows_labels ... ok"
+                        generic #chat:e:shell:out:line:10 @620,171,413,20
+                         text @632,173,200.49,16 t="test result: ok. 4 passed; 0 failed"
+                   generic @619,208,415,20
+                    generic #chat:e:shell:exit @619,208,46.9,20
+                     text @628,211,28.9,14 t="exit 0"
+              generic #chat:row:7 @563,236,483,270 i=7
+               article #chat:e:answer @563,236,483,270 lb="Reply"
+                generic #answer:md @575,244,459,254
+                 text #answer:md/b1 @575,244,459,22 t="The sidebar now folds to its icons below 720 px."
+                 list #answer:md/b2 @575,278,459,96
+                  generic @575,278,8,96
+                  generic #answer:md/b2/items @583,278,451,96
+                   listitem #answer:md/b2/i0 @583,278,451,22
+                    generic @583,278,22,22
+                     text #answer:md/b2/i0/m @583,278,22,22 t="•"
+                    generic #answer:md/b2/i0/body @613,278,421,22
+                     text #answer:md/b2/i0/0 @613,278,421,22 t="FOLD_AT holds the threshold, so it is set in one place."
+                   listitem #answer:md/b2/i1 @583,304,451,22
+                    generic @583,304,22,22
+                     text #answer:md/b2/i1/m @583,304,22,22 t="•"
+                    generic #answer:md/b2/i1/body @613,304,421,22
+                     text #answer:md/b2/i1/0 @613,304,421,22 t="The rail eases between its widths instead of jumping."
+                   listitem #answer:md/b2/i2 @583,330,451,44
+                    generic @583,330,22,44
+                     text #answer:md/b2/i2/m @583,330,22,22 t="•"
+                    generic #answer:md/b2/i2/body @613,330,421,44
+                     text #answer:md/b2/i2/0 @613,330,421,44 t="A new test, folds_below_threshold, covers the narrow window."
+                 text #answer:md/b3 @575,386,459,22 t="All four sidebar tests pass:"
+                 generic #answer:md/b4 @575,420,459,78
+                  generic #answer:md/b4/strip @576,421,457,32
+                   text #answer:md/b4/label @588,430,12.54,14 t="sh"
+                   button #answer:md/b4/copy @960.37,425,60.63,24 lb="Copy code" tab
+                    image @968.37,430.5,13,13 deco
+                    text @985.37,430,27.63,14 t="Copy"
+                  generic #answer:md/b4/body @576,453,457,44 sc=0,0,0,0 end
+                   text #answer:md/b4/code @588,465,155.73,20 t="cargo test -p app sidebar"
+              generic #chat:row:8 @563,506,483,62 i=8
+               article #chat:e:sent-1 @563,522,483,38 lb="You said"
+                text @575,530,459,22 t="Update the docs too"
+              generic #chat:row:9 @563,568,483,60 i=9
+               article #chat:e:reply-1 @563,568,483,60 lb="Reply"
+                generic #reply-1:md @575,576,459,44
+                 text #reply-1:md/b1 @575,576,459,44 t="This page plays a script, so it cannot act on that, but the message is in the transcript."
+           generic #chat:dock @551,640,507,82
+            status #chat:announce:2 @551,640,1,1 lb="Reply finished"
+             generic @551,640,1,0
+            group #chat:composer @563,640,483,70 lb="Message"
+             generic @567,644,475,30
+              textbox #chat:composer:field @567,644,475,30 lb="Message" v="@src/sidebar.rs" ph="Ask, or type / for commands and @ for files" sel=[15,15] caret=15 multi foc tab sc=0,0,0,0 end marks=[{"from":0,"kind":"file","name":"src/sidebar.rs","payload":"src/sidebar.rs","to":15}]
+             generic #chat:composer:toolbar @567,678,475,28
+              generic @567,678,439,28
+               button #chat:attach @567,678,28,28 lb="Attach a file" tab
+                image @574,685,14,14 deco
+               generic @599,678,88.82,28
+                button #chat:model @599,678,88.82,28 lb="Opus" tab
+                 image @607,685,14,14 deco
+                 text @627,684,32.82,16 t="Opus"
+                 image @665.82,685,14,14 deco
+               generic @691.82,678,123.8,28
+                button #chat:effort @691.82,678,123.8,28 lb="Medium effort" tab
+                 text @699.82,684,87.8,16 t="Medium effort"
+                 image @793.62,685,14,14 deco
+               generic @819.62,692,52.47,0
+               generic #chat:usage @876.1,684,97.9,16
+                progressbar #chat:usage:ring @876.1,684,16,16 lb="Context"
+                 image @876.1,684,16,16 deco trim_end=1 trim_start=0
+                 image #chat:usage:ring:arc @876.1,684,16,16 deco trim_end=0.24 trim_start=0
+                text @898.1,685,75.9,14 t="48.2k / 200.0k"
+               button #chat:context @978,678,28,28 lb="Context" ck=false tab
+                image @985,685,14,14 deco
+              button #chat:composer:send @1014,678,28,28 lb="Send" tab
+               image #chat:composer:send:glyph:send @1021,685,14,14 deco
+          generic #chat:context:wrap @1058,124,0,598
+      generic @301,735,758,76
+       generic @301,735,758,54
+        text @301,735,7.31,54 t="•"
+        text @316.31,735,742.69,54 t="The approval shows over the composer, which keeps the focus; Shift+Tab from the composer goes back to the prompt, where 1, 2 and 3 answer it and Escape denies. A key in the prompt's first moment is dropped. Escape elsewhere in the chat stops the turn."
+       generic @301,793,758,18
+        text @301,793,7.31,18 t="•"
+        text @316.31,793,742.69,18 t="The transcript is a virtual list of keyed rows: a long session costs what the rows in view cost."
+      generic #agent-chat-live:code @301,823,758,36
+       button #agent-chat-live:code:header @301,823,758,36 lb="Code" tab
+        image #agent-chat-live:code:header:chevron @313,834,14,14 deco
+        text @335,833,712,16 t="Code"
+       generic #agent-chat-live:code:wrap @301,859,758,0

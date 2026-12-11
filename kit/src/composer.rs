@@ -1,17 +1,25 @@
 //! A composer: the box a chat message is written in. A growing text area with a send button at
 //! the end of its last line, a row of attached files above it, and suggestions for `@` and `/`.
 //! Enter sends and Shift+Enter starts a new line, and what is sent is the text, the marks in it
-//! (mentions, files) and the attachments.
+//! (mentions, files) and the attachments. The box eases to its new height as it grows; while
+//! the reply is being written ([`Composer::stop`]) the send button turns into a stop button.
 
 use std::ops::Range;
 use std::rc::Rc;
 
+use weft::motion::Transition;
 use weft::{
-    Act, Align, Builtin, Cx, El, Key, Mark, Role, col, icon, row, text, text_area, wrap_row,
+    Act, Align, Builtin, Cx, El, Key, Mark, Role, Side, col, icon, row, text, text_area, wrap_row,
 };
 
-use crate::look::{Action, Handler, icon_button};
+use crate::button::{ButtonSize, ButtonVariant, IconButton};
+use crate::choice::Tone;
+use crate::look::{Action, FieldLine, Handler, Inset, eased_height, pop_spring, quick};
 use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
+
+/// The height of an attachment's chip, and of the remove button in it.
+const CHIP_H: f32 = 26.0;
+const CHIP_BUTTON: f32 = 20.0;
 
 /// A file attached to a message: an id the app knows it by, and the name shown.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -56,6 +64,9 @@ pub enum ComposerEvent {
     Suggest(SuggestEvent),
     /// The message was sent (it passed `before_send`): the composer is empty after it.
     Send(Outgoing),
+    /// The message was written while a reply was being written, and Enter queued it
+    /// ([`Composer::on_queue`]): the composer is empty after it.
+    Queue(Outgoing),
 }
 
 /// What a composer needs the app to keep. Keep one in the state and bind the composer to it
@@ -104,8 +115,14 @@ impl ComposerModel {
     /// Updates the model state from a composer event.
     pub fn apply(&mut self, ev: ComposerEvent) {
         match ev {
-            ComposerEvent::Edit(text) => self.text = text,
-            ComposerEvent::Marks(marks) => self.marks = marks,
+            ComposerEvent::Edit(text) => {
+                self.text = text;
+                self.prune_invalid_marks();
+            }
+            ComposerEvent::Marks(marks) => {
+                self.marks = marks;
+                self.prune_invalid_marks();
+            }
             ComposerEvent::Remove(id) => self.attachments.retain(|a| a.id != id),
             ComposerEvent::Suggest(ev) => {
                 if let SuggestEvent::Replace { range, with } = &ev {
@@ -113,7 +130,7 @@ impl ComposerModel {
                 }
                 self.suggest.apply(ev);
             }
-            ComposerEvent::Send(_) => {
+            ComposerEvent::Send(_) | ComposerEvent::Queue(_) => {
                 self.text.clear();
                 self.marks.clear();
                 self.attachments.clear();
@@ -122,21 +139,49 @@ impl ComposerModel {
         }
     }
 
-    /// Words put in the place of `range`: the marks after it move with the text.
+    /// Drops any mark whose byte range is inverted, out of bounds, or off a UTF-8 char boundary.
+    fn prune_invalid_marks(&mut self) {
+        let text = &self.text;
+        self.marks.retain(|m| {
+            m.range.start <= m.range.end
+                && m.range.end <= text.len()
+                && text.is_char_boundary(m.range.start)
+                && text.is_char_boundary(m.range.end)
+        });
+    }
+
+    /// Words put in the place of `range`: overlapping marks are dropped and marks after it move
+    /// with the text.
     fn replace(&mut self, range: Range<usize>, with: &str) {
-        if range.end > self.text.len()
+        if range.start > range.end
+            || range.end > self.text.len()
             || !self.text.is_char_boundary(range.start)
             || !self.text.is_char_boundary(range.end)
         {
             return;
         }
+        let old_text_len = self.text.len();
+        let old_len = range.len();
+        let new_len = with.len();
         self.text.replace_range(range.clone(), with);
-        for m in &mut self.marks {
-            if m.range.start >= range.end {
-                m.range = (m.range.start + with.len() - range.len())
-                    ..(m.range.end + with.len() - range.len());
+        self.marks.retain_mut(|m| {
+            if m.range.start > m.range.end || m.range.end > old_text_len {
+                return false;
             }
-        }
+            if m.range.end <= range.start {
+                // Strictly before the replaced range; keep unchanged.
+            } else if m.range.start >= range.end {
+                let start = (m.range.start - old_len) + new_len;
+                let end = (m.range.end - old_len) + new_len;
+                m.range = start..end;
+            } else {
+                // Overlaps `range` (including zero-width marks strictly inside `(start, end)`).
+                return false;
+            }
+            m.range.end <= self.text.len()
+                && self.text.is_char_boundary(m.range.start)
+                && self.text.is_char_boundary(m.range.end)
+        });
     }
 }
 
@@ -156,11 +201,15 @@ pub struct Composer<S> {
     attachments: Vec<Attachment>,
     suggest_state: SuggestModel,
     suggest: Option<SuggestSpec>,
+    suggest_side: Side,
     min_rows: u32,
     max_rows: u32,
     paste: Option<PasteFilter>,
     before_send: Option<SendGuard>,
     disabled: bool,
+    stop: Option<(String, Action<S>)>,
+    queue: Option<Handler<S, Outgoing>>,
+    toolbar: Option<El<S>>,
     on_event: Option<Handler<S, ComposerEvent>>,
     on_send: Option<Handler<S, Outgoing>>,
 }
@@ -190,11 +239,15 @@ impl<S: 'static> Composer<S> {
             attachments: Vec::new(),
             suggest_state: SuggestModel::new(),
             suggest: None,
+            suggest_side: Side::Bottom,
             min_rows: 1,
             max_rows: 8,
             paste: None,
             before_send: None,
             disabled: false,
+            stop: None,
+            queue: None,
+            toolbar: None,
             on_event: None,
             on_send: None,
         }
@@ -270,9 +323,44 @@ impl<S: 'static> Composer<S> {
         self
     }
 
+    /// The side of the caret the suggestions open on: under it (the default), or
+    /// [`Side::Top`] for a composer docked at the bottom of its window, so the list covers the
+    /// conversation and not the composer's own controls.
+    pub fn suggest_side(mut self, side: Side) -> Self {
+        self.suggest_side = side;
+        self
+    }
+
     /// Disables the composer when `true`.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
+        self
+    }
+
+    /// The reply is being written: the send button turns into a stop button named `label`
+    /// that runs `f` (the same button, keyed `{key}:send`, so the focus stays on it; a press
+    /// on Stop gives the focus back to the text), and Enter sends nothing until the app stops
+    /// passing this. The text area stays open, so the next message can be written meanwhile.
+    pub fn stop(
+        mut self,
+        label: impl Into<String>,
+        f: impl Fn(&mut S, &mut Act) + 'static,
+    ) -> Self {
+        self.stop = Some((label.into(), Rc::new(f)));
+        self
+    }
+
+    /// While the reply is being written ([`Composer::stop`]), Enter queues the message instead
+    /// of sending nothing: `f` hears it, and the composer empties for the next one.
+    pub fn on_queue(mut self, f: impl Fn(&mut S, &mut Act, Outgoing) + 'static) -> Self {
+        self.queue = Some(Rc::new(f));
+        self
+    }
+
+    /// A row of controls under the text (a model picker, an attach button, a meter), with the
+    /// send button at its end: the text then has the whole width of the box.
+    pub fn toolbar(mut self, controls: El<S>) -> Self {
+        self.toolbar = Some(controls);
         self
     }
 
@@ -289,7 +377,11 @@ impl<S: 'static> Composer<S> {
     }
 
     /// The composer shows and changes the model `get` finds in the state.
-    pub fn bind(mut self, model: &ComposerModel, get: fn(&mut S) -> &mut ComposerModel) -> Self {
+    pub fn bind(
+        mut self,
+        model: &ComposerModel,
+        get: impl Fn(&mut S) -> &mut ComposerModel + 'static,
+    ) -> Self {
         self.text = model.text.clone();
         self.marks = model.marks.clone();
         self.attachments = model.attachments.clone();
@@ -313,7 +405,12 @@ impl<S: 'static> Composer<S> {
             attachments: self.attachments.clone(),
         };
         let empty = self.text.trim().is_empty() && self.attachments.is_empty();
-        let can_send = !empty && !self.disabled;
+        let busy = self.stop.is_some();
+        let can_send = !empty && !self.disabled && !busy;
+        let queue = self
+            .queue
+            .clone()
+            .filter(|_| busy && !empty && !self.disabled);
         let send: Action<S> = {
             let (before, on_send, emit, fkey) = (
                 self.before_send.clone(),
@@ -322,7 +419,18 @@ impl<S: 'static> Composer<S> {
                 field_key.clone(),
             );
             Rc::new(move |s, a| {
-                if empty || before.as_ref().is_some_and(|f| !f(&outgoing)) {
+                if let Some(q) = &queue {
+                    if before.as_ref().is_some_and(|f| !f(&outgoing)) {
+                        return;
+                    }
+                    q(s, a, outgoing.clone());
+                    if let Some(h) = &emit {
+                        h(s, a, ComposerEvent::Queue(outgoing.clone()));
+                    }
+                    a.set_caret(fkey.as_str(), 0);
+                    return;
+                }
+                if !can_send || before.as_ref().is_some_and(|f| !f(&outgoing)) {
                     return;
                 }
                 if let Some(h) = &on_send {
@@ -335,31 +443,69 @@ impl<S: 'static> Composer<S> {
             })
         };
 
-        let send_btn = {
-            let b = icon_button(
-                t,
-                format!("{key}:send"),
-                &self.send_label,
-                Builtin::Send,
-                if can_send { c.on_accent } else { c.text_faint },
-                Rc::clone(&send),
-            )
-            .size(28.0, 28.0)
-            .radius(t.radii.pill)
-            .fill(if can_send {
-                c.accent
-            } else {
-                weft::Color::TRANSPARENT
-            })
-            .disabled(!can_send);
-            if can_send {
-                b.hover_fill(c.accent_hover)
-            } else {
-                b
+        // One button that morphs: it keeps its key (and the focus a key press left on it) while
+        // its picture, name and handler swap between send and stop.
+        let action_btn = match &self.stop {
+            Some((label, stop)) => {
+                let (stop, fkey) = (Rc::clone(stop), field_key.clone());
+                IconButton::new(format!("{key}:send"), label.clone(), Builtin::Stop)
+                    .swap("stop")
+                    .variant(ButtonVariant::Primary)
+                    .disabled(self.disabled)
+                    .on_press(move |s, a| {
+                        stop(s, a);
+                        // Send has nothing to send now and cannot hold the focus: it goes
+                        // back to the words.
+                        a.focus(fkey.as_str());
+                    })
+            }
+            None => {
+                let send = Rc::clone(&send);
+                IconButton::new(
+                    format!("{key}:send"),
+                    self.send_label.clone(),
+                    Builtin::Send,
+                )
+                .swap("send")
+                .variant(if can_send {
+                    ButtonVariant::Primary
+                } else {
+                    ButtonVariant::Ghost
+                })
+                .disabled(!can_send)
+                .on_press(move |s, a| send(s, a))
             }
         };
+        let send_btn = action_btn.size(ButtonSize::Compact).build(cx).shrink(0.0);
 
-        let focused = cx.focus_within(&key);
+        // The frame's line is the kit's field focus, for the words only: a button of the
+        // toolbar shows its own ring, and the frame stays as it is.
+        let typing = cx.focus_within(&field_key);
+        let line = FieldLine::new(
+            t,
+            !self.disabled,
+            typing,
+            typing && cx.focus_visible(),
+            false,
+        )
+        // The box eases to its height on its own motion; its line only changes colour.
+        .stepped();
+        // What the box holds (the send button, the attachments, the toolbar) sits the kit's one
+        // inset in from the frame on every side, the frame's corners their radius plus the
+        // inset; a chip's remove button sits concentric in its chip. A wider line takes its
+        // room from that padding.
+        let nest = Inset::of(t);
+        let edge = nest.pad(1.0) - line.give();
+        // The words are the size of a message's, and start `s3` in from the frame: where the
+        // text of a message laid out above the box starts. Beside the send button their line
+        // is centred on it.
+        let body = t.text.md;
+        let text_x = (t.spacing.s3 - nest.gap).max(0.0);
+        let text_y = if self.toolbar.is_some() {
+            t.spacing.s1
+        } else {
+            ((ButtonSize::Compact.height() - body.line) / 2.0).max(0.0)
+        };
         let mut field = text_area(field_key.as_str())
             .label(self.label.clone())
             .value(&self.text)
@@ -367,8 +513,9 @@ impl<S: 'static> Composer<S> {
             .plain()
             .focus_ring(weft::Color::TRANSPARENT)
             .grow(1.0)
-            .pad_xy(t.spacing.s2, 5.0)
-            .font_size(t.text.sm.size)
+            .pad_xy(text_x, text_y)
+            .font_size(body.size)
+            .line_height(body.line)
             .color(c.text_strong)
             .min_rows(self.min_rows)
             .max_rows(self.max_rows)
@@ -405,7 +552,8 @@ impl<S: 'static> Composer<S> {
             )
             .text(&self.text)
             .marks(&self.marks)
-            .state(&self.suggest_state);
+            .state(&self.suggest_state)
+            .side(self.suggest_side);
             if let Some(h) = &emit {
                 let h = Rc::clone(h);
                 sg = sg.on_event(move |s, a, ev| h(s, a, ComposerEvent::Suggest(ev)));
@@ -413,29 +561,31 @@ impl<S: 'static> Composer<S> {
             field = sg.wrap(field, cx);
         }
 
-        let mut shell = col()
-            .key(key.clone())
-            .role(Role::Group)
-            .label(self.label.clone())
-            .fill(c.raised)
-            .border(1.0, if focused { c.accent } else { c.line })
-            .hover_border(if focused { c.accent } else { c.line_strong })
-            .radius(t.radii.large)
-            .clip();
+        let chip_nest = Inset::at(nest.radius, (CHIP_H - CHIP_BUTTON) / 2.0);
+        let mut shell = line.on(
+            t,
+            col()
+                .key(key.clone())
+                .role(Role::Group)
+                .label(self.label.clone())
+                .fill(c.raised)
+                .radius(nest.outer())
+                .pad(edge)
+                .gap(t.spacing.s1)
+                .clip(),
+        );
         if !self.attachments.is_empty() {
             let mut chips = wrap_row()
                 .key(format!("{key}:attachments"))
-                .gap(t.spacing.s1 + 2.0)
-                .pad_edges(weft::Edges {
-                    top: t.spacing.s2,
-                    right: t.spacing.s3,
-                    bottom: 0.0,
-                    left: t.spacing.s3,
-                });
+                .gap(t.spacing.s2);
             for att in &self.attachments {
+                let disabled = self.disabled;
                 let remove: Action<S> = {
                     let (emit, id) = (emit.clone(), att.id.clone());
                     Rc::new(move |s, a| {
+                        if disabled {
+                            return;
+                        }
                         if let Some(h) = &emit {
                             h(s, a, ComposerEvent::Remove(id.clone()));
                         }
@@ -443,21 +593,19 @@ impl<S: 'static> Composer<S> {
                 };
                 chips = chips.child(
                     row()
+                        .enter(Transition::fade(pop_spring()).scale(0.8))
+                        .exit(Transition::fade(quick(t)).scale(0.8))
                         .key(format!("{key}:att:{}", att.id))
                         .role(Role::Group)
                         .label(att.name.clone())
-                        .h(26.0)
+                        .h(CHIP_H)
                         .align(Align::Center)
-                        .gap(5.0)
-                        .pad_edges(weft::Edges {
-                            top: 0.0,
-                            right: 3.0,
-                            bottom: 0.0,
-                            left: 9.0,
-                        })
+                        .gap(t.spacing.s1)
+                        .pad_start(t.spacing.s2)
+                        .pad_end(chip_nest.pad(1.0))
                         .fill(c.sunken)
                         .border(1.0, c.line)
-                        .radius(t.radii.pill)
+                        .radius(nest.radius)
                         .child(icon(Builtin::File).size(13.0).color(c.text_muted).el())
                         .child(
                             text(att.name.clone())
@@ -465,34 +613,43 @@ impl<S: 'static> Composer<S> {
                                 .color(c.text_body),
                         )
                         .child(
-                            icon_button(
-                                t,
+                            IconButton::new(
                                 format!("{key}:att:{}:remove", att.id),
-                                &format!("{} {}", self.remove_label, att.name),
+                                format!("{} {}", self.remove_label, att.name),
                                 Builtin::Close,
-                                c.text_muted,
-                                remove,
                             )
-                            .size(20.0, 20.0)
-                            .radius(t.radii.pill),
+                            .size(ButtonSize::XSmall)
+                            .tone(Tone::Neutral)
+                            .disabled(self.disabled)
+                            .on_press(move |s, a| remove(s, a))
+                            .build(cx)
+                            .size(CHIP_BUTTON, CHIP_BUTTON)
+                            .radius(chip_nest.radius),
                         ),
                 );
             }
             shell = shell.child(chips);
         }
-        shell.child(
-            row()
-                .w_full()
-                .align(Align::End)
-                .gap(t.spacing.s2)
-                .pad_edges(weft::Edges {
-                    top: 6.0,
-                    right: 8.0,
-                    bottom: 6.0,
-                    left: 6.0,
-                })
-                .child(field)
-                .child(send_btn),
-        )
+        let shell = match self.toolbar {
+            // The text across the whole box, and under it the controls with send at their end.
+            Some(controls) => shell.child(row().w_full().child(field)).child(
+                row()
+                    .key(format!("{key}:toolbar"))
+                    .w_full()
+                    .align(Align::Center)
+                    .gap(t.spacing.s2)
+                    .child(controls.grow(1.0).min_w(0.0))
+                    .child(send_btn.radius(nest.radius)),
+            ),
+            None => shell.child(
+                row()
+                    .w_full()
+                    .align(Align::End)
+                    .gap(t.spacing.s2)
+                    .child(field)
+                    .child(send_btn.radius(nest.radius)),
+            ),
+        };
+        eased_height(shell)
     }
 }

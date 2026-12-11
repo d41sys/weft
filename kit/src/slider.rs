@@ -6,7 +6,7 @@ use weft::{
     Act, Adjust, Align, Cursor, Cx, DragEvent, DragPhase, El, Key, KeyEvent, Role, el, row,
 };
 
-use crate::look::{Handler, pressable, snap};
+use crate::look::{Handler, pressable, slip_spring, snap};
 
 /// The thumb's width: the track's ends are half of it in from the slider's own.
 const THUMB: f32 = 20.0;
@@ -169,7 +169,12 @@ impl<S: 'static> Slider<S> {
         let t = cx.theme();
         let c = &t.colors;
         let (min, max, step) = (self.min, self.max, self.step);
-        let value = snap(self.value, min, max, step);
+        let raw = if self.value.is_finite() {
+            self.value
+        } else {
+            min
+        };
+        let value = snap(raw, min, max, step);
         let span = (max - min).max(f64::EPSILON);
         let frac = ((value - min) / span).clamp(0.0, 1.0) as f32;
         let key = self.key.clone();
@@ -220,19 +225,28 @@ impl<S: 'static> Slider<S> {
                     let to = match adjust {
                         Adjust::Increment => value + step,
                         Adjust::Decrement => value - step,
-                        Adjust::Set(v) => v,
+                        Adjust::Set(v) => {
+                            if !v.is_finite() {
+                                return;
+                            }
+                            v
+                        }
                     };
                     adjust_h(s, a, SliderEvent::Step(snap(to, min, max, step)));
                 });
         }
-        // No `animate`: the thumb is where the pointer is, not behind it.
+        // Smooth spring slide on click / keyboard steps; instant 1:1 tracking while dragging.
         thumb = pressable(t, thumb, self.disabled).cursor(Cursor::Grab);
-        let fill = el()
+        let mut fill = el()
             .key(format!("{key}:fill"))
             .grow(frac)
             .h(4.0)
-            .radius(2.0)
+            .radius(t.radii.pill)
             .fill(c.accent);
+        if !self.dragging {
+            thumb = thumb.animate(slip_spring());
+            fill = fill.animate(slip_spring());
+        }
 
         let mut root = row()
             .min_w(96.0)
@@ -249,7 +263,7 @@ impl<S: 'static> Slider<S> {
                     .right(0.0)
                     .top(12.0)
                     .h(4.0)
-                    .radius(2.0)
+                    .radius(t.radii.pill)
                     .fill(c.line_strong),
             )
             .child(fill)

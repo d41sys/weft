@@ -1,0 +1,182 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,236
+   navigation #nav @21,133,230,982 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,372
+     generic #nav:group:status:body @21,383,230,372
+      link #nav:/status/spinner @21,383,230,32 lb="Spinner" tab
+       text @47,391,194,16 t="Spinner"
+      link #nav:/status/skeleton @21,417,230,32 lb="Skeleton" tab
+       text @47,425,194,16 t="Skeleton"
+      link #nav:/status/progress-bar @21,451,230,32 lb="ProgressBar" tab
+       text @47,459,194,16 t="ProgressBar"
+      link #nav:/status/progress-circle @21,485,230,32 lb="ProgressCircle" tab
+       text @47,493,194,16 t="ProgressCircle"
+      link #nav:/status/status-indicator @21,519,230,32 lb="StatusIndicator" tab
+       text @47,527,194,16 t="StatusIndicator"
+      link #nav:/status/tag @21,553,230,32 lb="Tag" tab
+       text @47,561,194,16 t="Tag"
+      link #nav:/status/empty-state @21,587,230,32 lb="EmptyState" tab
+       text @47,595,194,16 t="EmptyState"
+      link #nav:/status/result-view @21,621,230,32 lb="ResultView" tab
+       text @47,629,194,16 t="ResultView"
+      link #nav:/status/contextual-save-bar @21,655,230,32 lb="ContextualSaveBar" tab
+       text @47,663,194,16 t="ContextualSaveBar"
+      link #nav:/status/notification-stack @21,689,230,32 lb="NotificationStack" tab
+       text @47,697,194,16 t="NotificationStack"
+      link #nav:/status/logo-loader @21,723,230,32 lb="LogoLoader" tab
+       text @47,731,194,16 t="LogoLoader"
+    button #nav:group:identity @21,757,230,32 lb="Identity" tab
+     text @31,765,188,16 t="Identity"
+     image @227,766,14,14 deco
+    generic #nav:group:identity:wrap @21,791,230,0
+    button #nav:group:scrolling @21,793,230,32 lb="Scrolling" tab
+     text @31,801,188,16 t="Scrolling"
+     image @227,802,14,14 deco
+    generic #nav:group:scrolling:wrap @21,827,230,0
+    button #nav:group:motion @21,829,230,32 lb="Motion" tab
+     text @31,837,188,16 t="Motion"
+     image @227,838,14,14 deco
+    generic #nav:group:motion:wrap @21,863,230,0
+    button #nav:group:theming @21,865,230,32 lb="Theming" tab
+     text @31,873,188,16 t="Theming"
+     image @227,874,14,14 deco
+    generic #nav:group:theming:wrap @21,899,230,0
+    button #nav:group:behaviour @21,901,230,32 lb="Behaviour" tab
+     text @31,909,188,16 t="Behaviour"
+     image @227,910,14,14 deco
+    generic #nav:group:behaviour:wrap @21,935,230,0
+    button #nav:group:form-controls @21,937,230,32 lb="Form controls" tab
+     text @31,945,188,16 t="Form controls"
+     image @227,946,14,14 deco
+    generic #nav:group:form-controls:wrap @21,971,230,0
+    button #nav:group:data @21,973,230,32 lb="Data" tab
+     text @31,981,188,16 t="Data"
+     image @227,982,14,14 deco
+    generic #nav:group:data:wrap @21,1007,230,0
+    button #nav:group:effects @21,1009,230,32 lb="Effects" tab
+     text @31,1017,188,16 t="Effects"
+     image @227,1018,14,14 deco
+    generic #nav:group:effects:wrap @21,1043,230,0
+    button #nav:group:modules @21,1045,230,32 lb="Modules" tab
+     text @31,1053,188,16 t="Modules"
+     image @227,1054,14,14 deco
+    generic #nav:group:modules:wrap @21,1079,230,0
+    button #nav:group:blocks @21,1081,230,32 lb="Blocks" tab
+     text @31,1089,188,16 t="Blocks"
+     image @227,1090,14,14 deco
+    generic #nav:group:blocks:wrap @21,1115,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Status & feedback / ProgressCircle"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,598
+    generic #page-progress-circle @280,68,800,582
+     generic @280,68,800,92
+      heading @280,68,800,34 t="ProgressCircle"
+      text @280,110,800,22 t="A circular vector progress ring (0.0..=1.0 determinate, or None for an indeterminate arc)."
+      generic @280,140,800,20
+       generic @280,140,113.74,20
+        text @289,143,95.74,14 t="Status & feedback"
+       text @401.74,142,122.86,16 t="weft_kit::ProgressCircle"
+     generic #progress-circle-value @280,184,800,208
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A value"
+       text @301,229,758,18 t="A ring that fills from the top; show_value puts the percentage inside."
+      generic @301,259,758,64
+       generic @301,259,758,64
+        progressbar #progress-circle-live @301,259,64,64 lb="Exporting"
+         image @301,259,64,64 deco trim_end=1 trim_start=0
+         image #progress-circle-live:arc @301,259,64,64 deco trim_end=0.6 trim_start=0
+         generic @301,259,64,64
+          text @318.03,283,29.95,16 t="60%"
+        generic @381,275,126.75,32
+         button #progress-circle-less @381,275,59.38,32 lb="−10%" tab
+          text @393,283,35.38,16 t="−10%"
+         button #progress-circle-more @448.38,275,59.38,32 lb="+10%" tab
+          text @460.38,283,35.38,16 t="+10%"
+      generic #progress-circle-value:code @301,335,758,36
+       button #progress-circle-value:code:header @301,335,758,36 lb="Code" tab
+        image #progress-circle-value:code:header:chevron @313,346,14,14 deco
+        text @335,345,712,16 t="Code"
+       generic #progress-circle-value:code:wrap @301,371,758,0
+     generic #progress-circle-sizes @280,416,800,234
+      generic @301,437,758,22
+       heading @301,437,758,22 t="Sizes, strokes and tones"
+      generic @301,471,758,80
+       generic @301,471,758,80
+        generic @301,487,29.23,48
+         progressbar #progress-circle-24 @303.61,487,24,24 lb="Small"
+          image @303.61,487,24,24 deco trim_end=1 trim_start=0
+          image #progress-circle-24:arc @303.61,487,24,24 deco trim_end=0.3 trim_start=0
+         text @301,519,29.23,16 t="24 px"
+        generic @346.23,479,81.89,64
+         progressbar #progress-circle-40 @367.18,479,40,40 lb="Done"
+          image @367.18,479,40,40 deco trim_end=1 trim_start=0
+          image #progress-circle-40:arc @367.18,479,40,40 deco trim_end=1 trim_start=0
+         text @346.23,527,81.89,16 t="40 px · success"
+        generic @444.12,471,80.19,80
+         progressbar #progress-circle-56 @456.22,471,56,56 lb="Quota"
+          image @456.22,471,56,56 deco trim_end=1 trim_start=0
+          image #progress-circle-56:arc @456.22,471,56,56 deco trim_end=0.85 trim_start=0
+          generic @456.22,471,56,56
+           text @469.55,491,29.34,16 t="85%"
+         text @444.12,535,80.19,16 t="56 px · warning"
+        generic @540.31,479,45.86,64
+         progressbar #progress-circle-busy @543.24,479,40,40 lb="Working"
+          image @543.24,479,40,40 deco trim_end=1 trim_start=0
+          image #progress-circle-busy:arc @543.24,479,40,40 deco trim_end=0.3 trim_start=0
+         text @540.31,527,45.86,16 t="No value"
+      generic @301,563,758,18
+       generic @301,563,758,18
+        text @301,563,7.31,18 t="•"
+        text @316.31,563,742.69,18 t="With no value it is an arc that spins."
+      generic #progress-circle-sizes:code @301,593,758,36
+       button #progress-circle-sizes:code:header @301,593,758,36 lb="Code" tab
+        image #progress-circle-sizes:code:header:chevron @313,604,14,14 deco
+        text @335,603,712,16 t="Code"
+       generic #progress-circle-sizes:code:wrap @301,629,758,0

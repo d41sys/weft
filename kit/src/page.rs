@@ -1,6 +1,8 @@
 //! A page: a title with a toolbar beside it, over content that scrolls.
 
-use weft::{Align, Cx, El, Key, Role, col, el, row, text};
+use weft::{Align, Cx, El, Key, Nav, Role, col, row, text};
+
+use crate::divider::Divider;
 
 /// A page of an app: a header with the page's title (and a line under it that says more), the
 /// toolbar to the end of the header, a line, and the content, which scrolls when it is taller
@@ -73,11 +75,12 @@ impl<S: 'static> Page<S> {
         let mut words = col().grow(1.0).min_w(0.0).gap(t.spacing.s1).child(
             text(self.title.clone())
                 .key(format!("{key}:title"))
-                .role(Role::Heading)
+                .heading_level(1)
                 .font_size(t.text.xl.size)
                 .weight(t.text.weight.semibold)
                 .color(c.text_strong),
         );
+        let described = self.description.clone();
         if let Some(d) = self.description {
             words = words.child(
                 text(d)
@@ -97,6 +100,7 @@ impl<S: 'static> Page<S> {
                     .key(format!("{key}:tools"))
                     .role(Role::Toolbar)
                     .label(self.title.clone())
+                    .arrow_nav(Nav::Horizontal)
                     .shrink(0.0)
                     .align(Align::Center)
                     .gap(t.spacing.s2)
@@ -113,13 +117,17 @@ impl<S: 'static> Page<S> {
         if self.scrolls {
             body = body.scroll_y();
         }
-        col()
+        let mut page = col()
             .key(self.key)
             .min_h(0.0)
             .role(Role::Region)
             .label(self.title)
             .child(head)
-            .child(el().h(1.0).fill(c.line))
-            .child(body)
+            .child(Divider::horizontal().build(cx))
+            .child(body);
+        if let Some(d) = described {
+            page = page.describe(d);
+        }
+        page
     }
 }

@@ -3,10 +3,11 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Key, col, el, icon, row, text};
 
+use crate::button::{Button, ButtonSize, ButtonVariant, skin};
 use crate::choice::Tone;
-use crate::look::{Action, gentle, held, hover, pressable, quick, tone_color};
+use crate::look::{Action, gentle, mask_dots, tone_color};
 
 /// Evaluated password strength summary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -109,7 +110,7 @@ impl PasswordStrength {
                 el().w(0.0)
                     .grow(1.0)
                     .h_full()
-                    .radius(2.5)
+                    .radius(t.radii.pill)
                     .fill(if i <= eval.score {
                         active_color
                     } else {
@@ -161,7 +162,7 @@ impl PasswordStrength {
                         .el()
                         .shrink(0.0),
                     )
-                    .child(text(label).font_size(11.5).color(if ok {
+                    .child(text(label).font_size(t.text.xs.size).color(if ok {
                         c.text_strong
                     } else {
                         c.text_muted
@@ -194,9 +195,14 @@ impl PasswordStrength {
     }
 }
 
-/// Click-to-reveal redacted text or secret token pill (`Spoiler`).
+/// How many dots stand for a hidden secret, whatever its length.
+const MASK_DOTS: usize = 12;
+
+/// Click-to-reveal redacted text or secret token pill (`Spoiler`): a toggle named by its label,
+/// on while the secret shows.
 pub struct Spoiler<S> {
     key: Key,
+    label: String,
     secret: String,
     revealed: bool,
     mono: bool,
@@ -204,10 +210,16 @@ pub struct Spoiler<S> {
 }
 
 impl<S: 'static> Spoiler<S> {
-    /// Creates a click-to-reveal spoiler pill for `secret`.
-    pub fn new(key: impl Into<Key>, secret: impl Into<String>, revealed: bool) -> Spoiler<S> {
+    /// Creates a click-to-reveal spoiler pill for `secret`, named `label` ("API key").
+    pub fn new(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        secret: impl Into<String>,
+        revealed: bool,
+    ) -> Spoiler<S> {
         Spoiler {
             key: key.into(),
+            label: label.into(),
             secret: secret.into(),
             revealed,
             mono: true,
@@ -230,61 +242,36 @@ impl<S: 'static> Spoiler<S> {
     /// Builds the spoiler pill element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
-
-        let shown = if self.revealed {
-            self.secret
+        let size = ButtonSize::Small;
+        let mut pill = if self.revealed {
+            Button::new(self.key, self.secret)
+                .variant(ButtonVariant::Outline)
+                .icon(Builtin::EyeOff)
+                .mono(self.mono)
         } else {
-            "••••••••••••".to_string()
-        };
-        let mut lbl = text(shown)
-            .font_size(t.text.sm.size)
-            .color(if self.revealed {
-                c.text_strong
-            } else {
-                c.text_muted
-            });
-        if self.mono {
-            lbl = lbl.family(Family::Mono);
-        }
-
-        let mut pill = row()
-            .key(self.key)
-            .role(Role::Button)
-            .label(if self.revealed {
-                "Hide secret"
-            } else {
-                "Reveal secret"
-            })
-            .h(30.0)
-            .shrink(0.0)
-            .align(Align::Center)
-            .gap(7.0)
-            .pad_xy(10.0, 0.0)
-            .radius(t.radii.small)
-            .fill(if self.revealed { c.raised } else { c.sunken })
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
-            .pressed_scale(0.98)
-            .border(1.0, c.line)
-            .animate(quick(t))
-            .child(
-                icon(if self.revealed {
-                    Builtin::EyeOff
-                } else {
-                    Builtin::Eye
-                })
-                .size(13.0)
-                .color(c.text_muted)
+            // The mask is drawn, not typed, so it sits on the middle of the line, level with
+            // the eye.
+            let variant = ButtonVariant::Secondary;
+            let ink = skin(t, variant, false).ink;
+            let dots = mask_dots(t, MASK_DOTS, 5.0, ink).key(format!("{}:mask", self.key));
+            let eye = icon(Builtin::Eye)
+                .size(size.glyph())
+                .color(ink)
                 .el()
-                .shrink(0.0),
+                .key(format!("{}:eye", self.key));
+            Button::new(self.key, "").variant(variant).lead(
+                row()
+                    .align(Align::Center)
+                    .gap(size.gap(t))
+                    .child(eye)
+                    .child(dots),
             )
-            .child(lbl);
-
-        if let Some(f) = self.on_toggle {
-            pill = pill.on_press_with(move |s, a| f(s, a));
         }
-        pressable(t, pill, false).focus_ring(Color::TRANSPARENT)
+        .size(size);
+        if let Some(f) = self.on_toggle {
+            pill = pill.on_press(move |s, a| f(s, a));
+        }
+        pill.build(cx).label(self.label).checked(self.revealed)
     }
 }
 

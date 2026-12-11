@@ -1,0 +1,253 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,202
+   navigation #nav @21,133,230,948 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,338
+     generic #nav:group:motion:body @21,491,230,338
+      link #nav:/motion/animation @21,491,230,32 lb="Animation" tab
+       text @47,499,194,16 t="Animation"
+      link #nav:/motion/reveal-fx @21,525,230,32 lb="RevealFx" tab
+       text @47,533,194,16 t="RevealFx"
+      link #nav:/motion/scrubber @21,559,230,32 lb="Scrubber" tab
+       text @47,567,194,16 t="Scrubber"
+      link #nav:/motion/card-stack @21,593,230,32 lb="CardStack" tab
+       text @47,601,194,16 t="CardStack"
+      link #nav:/motion/card-folder @21,627,230,32 lb="CardFolder" tab
+       text @47,635,194,16 t="CardFolder"
+      link #nav:/motion/dynamic-island @21,661,230,32 lb="DynamicIsland" tab
+       text @47,669,194,16 t="DynamicIsland"
+      link #nav:/motion/orbit-diagram @21,695,230,32 lb="OrbitDiagram" tab
+       text @47,703,194,16 t="OrbitDiagram"
+      link #nav:/motion/drilldown-panel @21,729,230,32 lb="DrilldownPanel" tab
+       text @47,737,194,16 t="DrilldownPanel"
+      link #nav:/motion/expandable-toolbar @21,763,230,32 lb="ExpandableToolbar" tab
+       text @47,771,194,16 t="ExpandableToolbar"
+      link #nav:/motion/rolling-text @21,797,230,32 lb="RollingText" tab
+       text @47,805,194,16 t="RollingText"
+    button #nav:group:theming @21,831,230,32 lb="Theming" tab
+     text @31,839,188,16 t="Theming"
+     image @227,840,14,14 deco
+    generic #nav:group:theming:wrap @21,865,230,0
+    button #nav:group:behaviour @21,867,230,32 lb="Behaviour" tab
+     text @31,875,188,16 t="Behaviour"
+     image @227,876,14,14 deco
+    generic #nav:group:behaviour:wrap @21,901,230,0
+    button #nav:group:form-controls @21,903,230,32 lb="Form controls" tab
+     text @31,911,188,16 t="Form controls"
+     image @227,912,14,14 deco
+    generic #nav:group:form-controls:wrap @21,937,230,0
+    button #nav:group:data @21,939,230,32 lb="Data" tab
+     text @31,947,188,16 t="Data"
+     image @227,948,14,14 deco
+    generic #nav:group:data:wrap @21,973,230,0
+    button #nav:group:effects @21,975,230,32 lb="Effects" tab
+     text @31,983,188,16 t="Effects"
+     image @227,984,14,14 deco
+    generic #nav:group:effects:wrap @21,1009,230,0
+    button #nav:group:modules @21,1011,230,32 lb="Modules" tab
+     text @31,1019,188,16 t="Modules"
+     image @227,1020,14,14 deco
+    generic #nav:group:modules:wrap @21,1045,230,0
+    button #nav:group:blocks @21,1047,230,32 lb="Blocks" tab
+     text @31,1055,188,16 t="Blocks"
+     image @227,1056,14,14 deco
+    generic #nav:group:blocks:wrap @21,1081,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Motion / Animation"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,540
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1368
+    generic #page-animation @280,68,800,1352
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Animation"
+      text @280,110,800,22 t="Content that plays in from a preset look."
+      generic @280,140,800,20
+       generic @280,140,55.03,20
+        text @289,143.5,37.03,13 t="Motion"
+       text @343.03,142,129.2,16 t="weft_kit::Animation"
+     generic #animation-presets @280,184,800,286
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Presets"
+       text @301,229,758,18 t="A fade, a scale, a slide and a blur, played each time the key changes."
+      generic @301,259,758,112
+       generic @301,259,758,112
+        generic @301,259,758,68
+         generic #animation-preset-0 @301,259,150,68
+          generic #animation-preset-0:1 @301,259,150,68
+           generic @301,259,150,68
+            generic @314,272,124,42
+             heading @314,272,124,22 t="Fade"
+             text @314,298,124,16 t="Plays in on replay"
+         generic #animation-preset-1 @463,259,150,68
+          generic #animation-preset-1:1 @463,259,150,68
+           generic @463,259,150,68
+            generic @476,272,124,42
+             heading @476,272,124,22 t="Scale"
+             text @476,298,124,16 t="Plays in on replay"
+         generic #animation-preset-2 @625,259,150,68
+          generic #animation-preset-2:1 @625,259,150,68
+           generic @625,259,150,68
+            generic @638,272,124,42
+             heading @638,272,124,22 t="Slide"
+             text @638,298,124,16 t="Plays in on replay"
+         generic #animation-preset-3 @787,259,150,68
+          generic #animation-preset-3:1 @787,259,150,68
+           generic @787,259,150,68
+            generic @800,272,124,42
+             heading @800,272,124,22 t="Blur"
+             text @800,298,124,16 t="Plays in on replay"
+        generic @301,339,758,32
+         button #animation-replay @301,339,85.63,32 lb="Replay" tab
+          image @313,348,14,14 deco
+          text @333,347,41.63,16 t="Replay"
+      generic @301,383,758,18
+       generic @301,383,758,18
+        text @301,383,6.06,18 t="•"
+        text @315.06,383,743.94,18 t="Under reduced motion it rests where it ends."
+      generic #animation-presets:code @301,413,758,36
+       button #animation-presets:code:header @301,413,758,36 lb="Code" tab
+        image #animation-presets:code:header:chevron @313,424,14,14 deco
+        text @335,423,712,16 t="Code"
+       generic #animation-presets:code:wrap @301,449,758,0
+     generic #animation-stagger @280,494,800,272
+      generic @301,515,758,42
+       heading @301,515,758,22 t="Spring, delay and distance"
+       text @301,539,758,18 t="A spring with a little bounce, each card a beat after the one before."
+      generic @301,569,758,128
+       generic @301,569,758,128
+        generic @301,569,758,84
+         generic #animation-stagger-0 @301,569,150,84
+          generic #animation-stagger-0:1 @301,569,150,84
+           generic @301,569,150,84
+            generic @314,582,124,58
+             heading @314,582,124,22 t="First"
+             text @314,608,124,32 t="0.12 s after the one before"
+         generic #animation-stagger-1 @463,569,150,84
+          generic #animation-stagger-1:1 @463,569,150,84
+           generic @463,569,150,84
+            generic @476,582,124,58
+             heading @476,582,124,22 t="Second"
+             text @476,608,124,32 t="0.12 s after the one before"
+         generic #animation-stagger-2 @625,569,150,84
+          generic #animation-stagger-2:1 @625,569,150,84
+           generic @625,569,150,84
+            generic @638,582,124,58
+             heading @638,582,124,22 t="Third"
+             text @638,608,124,32 t="0.12 s after the one before"
+        generic @301,665,758,32
+         button #animation-stagger-replay @301,665,85.63,32 lb="Replay" tab
+          image @313,674,14,14 deco
+          text @333,673,41.63,16 t="Replay"
+      generic #animation-stagger:code @301,709,758,36
+       button #animation-stagger:code:header @301,709,758,36 lb="Code" tab
+        image #animation-stagger:code:header:chevron @313,720,14,14 deco
+        text @335,719,712,16 t="Code"
+       generic #animation-stagger:code:wrap @301,745,758,0
+     generic #animation-hover @280,790,800,278
+      generic @301,811,758,42
+       heading @301,811,758,22 t="On hover"
+       text @301,835,758,18 t="Plays in while the pointer is over it, and back out as it leaves."
+      generic @301,865,758,134
+       generic @301,865,758,134
+        generic @314,878,732,108
+         text @314,878,732,16 t="Point at the space below"
+         generic #animation-hover-demo @314,902,732,84
+          generic #animation-hover-demo:0 @350.6,906.2,658.8,75.6
+           generic @350.6,906.2,135,75.6
+            generic @362.3,917.9,111.6,52.2
+             heading @362.3,917.9,111.6,19.8 t="Hello"
+             text @362.3,941.3,111.6,28.8 t="Scales in while the pointer is over it"
+      generic #animation-hover:code @301,1011,758,36
+       button #animation-hover:code:header @301,1011,758,36 lb="Code" tab
+        image #animation-hover:code:header:chevron @313,1022,14,14 deco
+        text @335,1021,712,16 t="Code"
+       generic #animation-hover:code:wrap @301,1047,758,0
+     generic #animation-switch @280,1092,800,328
+      generic @301,1113,758,42
+       heading @301,1113,758,22 t="Selection change"
+       text @301,1137,758,18 t="The mark slides and stretches to the chosen item, and the content comes in from the side the choice went."
+      generic @301,1167,758,154
+       generic @301,1167,758,154
+        generic @301,1167,758,36
+         generic @301,1167,81.91,36
+          button #animation-switch:0 @301,1167,81.91,32 lb="Overview" ck=false tab
+           text @313,1175,57.91,16 t="Overview"
+          generic @301,1201,81.91,2
+         generic @386.91,1167,70.84,36
+          button #animation-switch:1 @386.91,1167,70.84,32 lb="Activity" ck=false tab
+           text @398.91,1175,46.84,16 t="Activity"
+          generic @386.91,1201,70.84,2
+         generic @461.75,1167,142.98,36
+          button #animation-switch:2 @461.75,1167,142.98,32 lb="Settings and billing" ck tab
+           text @473.75,1175,118.98,16 t="Settings and billing"
+          generic #animation-switch:2:mark @461.75,1201,142.98,2
+        generic @301,1215,758,106
+         generic #animation-switch:panel:2 @301,1215,150,106
+          generic @314,1228,124,80
+           heading @314,1228,124,44 t="Settings and billing"
+           text @314,1276,124,32 t="Plan, seats and invoices"
+      generic @301,1333,758,18
+       generic @301,1333,758,18
+        text @301,1333,6.06,18 t="•"
+        text @315.06,1333,743.94,18 t="Under reduced motion both land at once."
+      generic #animation-switch:code @301,1363,758,36
+       button #animation-switch:code:header @301,1363,758,36 lb="Code" tab
+        image #animation-switch:code:header:chevron @313,1374,14,14 deco
+        text @335,1373,712,16 t="Code"
+       generic #animation-switch:code:wrap @301,1399,758,0

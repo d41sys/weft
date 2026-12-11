@@ -2,9 +2,11 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Nav, Role, el, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Key, Nav, Role, el, row};
 
-use crate::look::{Action, held, hover, pressable, quick, selected_fill};
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::divider::Divider;
+use crate::look::{Action, Inset};
 
 enum Kind<S> {
     Button {
@@ -13,6 +15,7 @@ enum Kind<S> {
         glyph: Option<Builtin>,
         show_label: bool,
         toggled: Option<bool>,
+        primary: bool,
         disabled: bool,
         on_press: Option<Action<S>>,
     },
@@ -33,6 +36,35 @@ impl<S: 'static> ToolbarItem<S> {
             glyph: None,
             show_label: true,
             toggled: None,
+            primary: false,
+            disabled: false,
+            on_press: None,
+        })
+    }
+
+    /// An icon-only toggle button (`show_label(false)` + `toggled(active)`), ideal for compact
+    /// selection or formatting toolbars.
+    pub fn toggle(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        glyph: Builtin,
+        active: bool,
+    ) -> ToolbarItem<S> {
+        ToolbarItem::button(key, label)
+            .icon(glyph)
+            .show_label(false)
+            .toggled(active)
+    }
+
+    /// A prominent accent-filled primary action button inside a toolbar (e.g. `"Ask AI"`).
+    pub fn primary(key: impl Into<Key>, label: impl Into<String>) -> ToolbarItem<S> {
+        ToolbarItem(Kind::Button {
+            key: key.into(),
+            label: label.into(),
+            glyph: None,
+            show_label: true,
+            toggled: None,
+            primary: true,
             disabled: false,
             on_press: None,
         })
@@ -96,6 +128,7 @@ pub struct Toolbar<S> {
     key: Key,
     label: String,
     items: Vec<ToolbarItem<S>>,
+    bordered: bool,
 }
 
 impl<S: 'static> Toolbar<S> {
@@ -109,27 +142,46 @@ impl<S: 'static> Toolbar<S> {
             key: key.into(),
             label: label.into(),
             items: items.into_iter().collect(),
+            bordered: true,
         }
+    }
+
+    /// Shows (`true`, default) or hides (`false`) the outer 1 px toolbar border.
+    pub fn bordered(mut self, on: bool) -> Self {
+        self.bordered = on;
+        self
     }
 
     /// Builds the toolbar element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
+        // The buttons sit the kit's one inset in from the bar's outer edge, its line included,
+        // on every side and as far apart; the bar's corners are their radius plus the inset.
+        let line = if self.bordered { 1.0 } else { 0.0 };
+        let nest = Inset::of(t);
         let mut bar = row()
             .key(self.key)
             .role(Role::Toolbar)
             .label(self.label)
+            .hover_group()
+            .vertical(false)
             .align(Align::Center)
-            .gap(t.spacing.s1)
-            .pad(t.spacing.s1)
+            .gap(nest.pad(line))
+            .pad(nest.pad(line))
             .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
+            .radius(nest.outer())
             .arrow_nav(Nav::Horizontal);
+        if self.bordered {
+            bar = bar.border(line, c.line);
+        }
         for item in self.items {
             bar = bar.child(match item.0 {
-                Kind::Separator => el().role(Role::Separator).w(1.0).h(18.0).fill(c.line),
+                Kind::Separator => Divider::vertical()
+                    .build(cx)
+                    .role(Role::Separator)
+                    .vertical(true)
+                    .h(18.0),
                 Kind::Spacer => el().grow(1.0),
                 Kind::Button {
                     key,
@@ -137,46 +189,46 @@ impl<S: 'static> Toolbar<S> {
                     glyph,
                     show_label,
                     toggled,
+                    primary,
                     disabled,
                     on_press,
                 } => {
-                    let on = toggled == Some(true);
-                    let ink = if on { c.text_strong } else { c.text_muted };
-                    let mut b = row()
-                        .key(key)
-                        .role(Role::Button)
-                        .label(label.clone())
-                        .align(Align::Center)
-                        .gap(6.0)
-                        .pad_xy(t.spacing.s2, t.spacing.s1 + 2.0)
-                        .radius(t.radii.small)
-                        .fill(if on {
-                            selected_fill(t)
-                        } else {
-                            weft::Color::TRANSPARENT
-                        })
-                        .hover_fill(if on { selected_fill(t) } else { hover(t) })
-                        .pressed_fill(held(t))
-                        .pressed_scale(0.96)
-                        .animate(quick(t));
-                    if let Some(on) = toggled {
-                        b = b.checked(on);
+                    let variant = if primary {
+                        ButtonVariant::Primary
+                    } else {
+                        ButtonVariant::Ghost
+                    };
+                    match glyph.filter(|_| !show_label) {
+                        Some(g) => {
+                            let mut b = IconButton::new(key, label, g)
+                                .variant(variant)
+                                .size(ButtonSize::Compact)
+                                .disabled(disabled);
+                            if let Some(on) = toggled {
+                                b = b.selected(on);
+                            }
+                            if let Some(f) = on_press {
+                                b = b.on_press(move |s, a| f(s, a));
+                            }
+                            b.build(cx).radius(nest.radius)
+                        }
+                        None => {
+                            let mut b = Button::new(key, label)
+                                .variant(variant)
+                                .size(ButtonSize::Compact)
+                                .disabled(disabled);
+                            if let Some(g) = glyph {
+                                b = b.icon(g);
+                            }
+                            if let Some(on) = toggled {
+                                b = b.selected(on);
+                            }
+                            if let Some(f) = on_press {
+                                b = b.on_press(move |s, a| f(s, a));
+                            }
+                            b.build(cx).radius(nest.radius)
+                        }
                     }
-                    if let Some(g) = glyph {
-                        b = b.child(icon(g).size(15.0).color(ink).el());
-                    }
-                    if show_label || glyph.is_none() {
-                        b = b.child(
-                            text(label)
-                                .font_size(t.text.sm.size)
-                                .weight(t.text.weight.medium)
-                                .color(ink),
-                        );
-                    }
-                    if let Some(f) = on_press {
-                        b = b.on_press_with(move |s, a| f(s, a));
-                    }
-                    pressable(t, b, disabled)
                 }
             });
         }

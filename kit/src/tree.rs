@@ -9,12 +9,10 @@
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
-use weft::{
-    Act, Align, Builtin, Color, Cx, El, Icon, Key, KeyEvent, Mods, Role, el, icon, list, row, text,
-};
+use weft::{Act, Align, Cx, El, Icon, Key, KeyEvent, Mods, Role, el, icon, list, row, text};
 
 use crate::file_kind::FileKind;
-use crate::look::{Handler, hover, quick, selected_fill};
+use crate::look::{Handler, disclosure_chevron, expand_row, hover, selected_fill};
 use crate::progress::Spinner;
 use crate::selection::Selection;
 
@@ -178,6 +176,12 @@ pub struct TreeModel {
     index: HashMap<Rc<str>, usize>,
     roots: Vec<usize>,
     expanded: HashSet<usize>,
+    /// The branch opened last whose rows are not shown yet (they may still be loading).
+    opened: Option<usize>,
+    /// The branch whose rows the last change of the rows showed, and its row: those rows
+    /// unfold from it (`look::expand_row`). Only that change: a row added under it later
+    /// just comes in.
+    opened_row: Option<(usize, usize)>,
     selection: Selection<String>,
     active: Option<String>,
     rows: Vec<Row>,
@@ -194,6 +198,8 @@ impl TreeModel {
             index: HashMap::new(),
             roots: Vec::new(),
             expanded: HashSet::new(),
+            opened: None,
+            opened_row: None,
             selection: Selection::new(multi),
             active: None,
             rows: Vec::new(),
@@ -403,6 +409,7 @@ impl TreeModel {
         if !self.expanded.insert(ix) {
             return Expand::Already;
         }
+        self.opened = Some(ix);
         let out = if matches!(self.entries[ix].children, Children::Unloaded) {
             self.entries[ix].children = Children::Loading;
             Expand::Load
@@ -421,6 +428,7 @@ impl TreeModel {
         if !self.expanded.remove(&ix) {
             return false;
         }
+        self.opened = None;
         // A shut item the keys were on a row inside of takes them.
         if let Some(a) = self.active.clone()
             && self.is_inside(&a, ix)
@@ -443,7 +451,14 @@ impl TreeModel {
 
     /// Whether the item `id` is under (not the same as) the item `ancestor`.
     fn is_inside(&self, id: &str, ancestor: usize) -> bool {
-        let mut at = self.index.get(id).and_then(|&i| self.entries[i].parent);
+        self.index
+            .get(id)
+            .is_some_and(|&ix| self.is_under(ix, ancestor))
+    }
+
+    /// Whether the entry `ix` is under (not the same as) the entry `ancestor`.
+    fn is_under(&self, ix: usize, ancestor: usize) -> bool {
+        let mut at = self.entries[ix].parent;
         while let Some(p) = at {
             if p == ancestor {
                 return true;
@@ -459,6 +474,7 @@ impl TreeModel {
         let Some(&root) = self.index.get(id) else {
             return;
         };
+        self.opened = Some(root);
         let mut stack = vec![root];
         while let Some(ix) = stack.pop() {
             if !self.entries[ix].node.branch {
@@ -481,6 +497,7 @@ impl TreeModel {
         let Some(&root) = self.index.get(id) else {
             return;
         };
+        self.opened = None;
         let mut stack = vec![root];
         while let Some(ix) = stack.pop() {
             self.expanded.remove(&ix);
@@ -571,6 +588,13 @@ impl TreeModel {
             {
                 stack.push((Some(ix), 0));
             }
+        }
+        self.opened_row = self
+            .opened
+            .filter(|&o| matches!(self.entries[o].children, Children::Loaded(_)))
+            .and_then(|o| Some((o, rows.iter().position(|r| r.ix == o)?)));
+        if self.opened_row.is_some() {
+            self.opened = None;
         }
         self.row_ids = Rc::new(
             rows.iter()
@@ -884,11 +908,17 @@ impl<S: 'static> Shared<S> {
                     self.open(s, a, &id, true);
                     true
                 } else {
-                    // Open: the first child, which is the next row.
+                    // Open: the first child, which is the next row only when deeper.
+                    let has_child = at.is_some_and(|p| {
+                        let model = (self.get)(s);
+                        model.is_expanded(&id)
+                            && model
+                                .rows
+                                .get(p + 1)
+                                .is_some_and(|next| next.depth > model.rows[p].depth)
+                    });
                     match at {
-                        Some(p) if (self.get)(s).is_expanded(&id) && p < last => {
-                            go(s, a, p + 1, how)
-                        }
+                        Some(p) if has_child => go(s, a, p + 1, how),
                         _ => false,
                     }
                 }
@@ -1049,8 +1079,17 @@ impl<S: 'static> Shared<S> {
         if node.branch {
             line = line.expanded(open);
         }
+        if loading {
+            line = line.busy(true);
+        }
         if highlighted {
             line = line.fill(selected_fill(t));
+            if !m.selection.is_multi() || !chosen {
+                // The tree's one light: the row under the pointer or the keyboard takes it
+                // from the chosen row or the keyboard's cursor. Rows of a choice of many keep
+                // their fill, so the choice never looks undone.
+                line = line.yield_fill(weft::Color::TRANSPARENT);
+            }
         }
         // The disclosure triangle, or a spinner while the children come, or room for one.
         let slot = if loading {
@@ -1058,13 +1097,7 @@ impl<S: 'static> Shared<S> {
                 .size(12.0)
                 .build::<S>(cx)
         } else if node.branch {
-            icon(Builtin::ChevronRight)
-                .size(12.0)
-                .color(c.text_muted)
-                .el()
-                .rotate(if open { 90.0 } else { 0.0 })
-                .animate(quick(t))
-                .a11y_hidden(true)
+            disclosure_chevron(open, 12.0, c.text_muted).a11y_hidden(true)
         } else {
             el()
         };
@@ -1077,7 +1110,14 @@ impl<S: 'static> Shared<S> {
         .or_else(|| node.icon.clone())
         .or_else(|| files.then(|| FileKind::Other.icon(false)));
         if let Some(i) = picture {
-            line = line.child(icon(i).size(15.0).color(c.text_muted).el().shrink(0.0));
+            line = line.child(
+                icon(i)
+                    .size(15.0)
+                    .color(c.text_muted)
+                    .el()
+                    .shrink(0.0)
+                    .a11y_hidden(true),
+            );
         }
         line = line.child(
             text(node.label.clone())
@@ -1125,7 +1165,7 @@ impl<S: 'static> Shared<S> {
                             .top(-1.0)
                             .h(2.0)
                             .fill(c.accent)
-                            .radius(1.0),
+                            .radius(t.radii.pill),
                     ),
                     Place::After(_) => line.child(
                         el().key(format!("{key}:line"))
@@ -1135,7 +1175,7 @@ impl<S: 'static> Shared<S> {
                             .bottom(-1.0)
                             .h(2.0)
                             .fill(c.accent)
-                            .radius(1.0),
+                            .radius(t.radii.pill),
                     ),
                 };
             }
@@ -1166,6 +1206,11 @@ impl<S: 'static> Shared<S> {
         let at = node.id.to_string();
         let again = node.id.to_string();
         let is_branch = node.branch;
+        let unfold = m
+            .opened_row
+            .filter(|&(o, at)| pos > at && m.is_under(r.ix, o))
+            .map(|(_, at)| (pos - at - 1) as f32 * self.row_h);
+        let line = expand_row(line, unfold);
         line.on_press_with(move |s, a| {
             let before = (press.get)(s).revision;
             let mods: Mods = a.mods();
@@ -1370,11 +1415,13 @@ impl<S: 'static> Tree<S> {
             move |s: &S, cx: &Cx, i| rows_shared.body_row(s, cx, i, files),
         )
         .role(Role::Tree)
+        .vertical(true)
         .label(self.label)
+        .hover_group()
         .estimate(move |_| row_h)
         .scroll_y()
         .focusable()
-        .focus_ring(Color::TRANSPARENT)
+        .focus_ring(t.colors.focus_ring)
         .on_key_with(move |s, a: &mut Act, ev: &KeyEvent| key_shared.key(s, a, ev));
         if self.multi {
             tree = tree.multiselectable();

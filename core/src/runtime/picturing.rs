@@ -12,9 +12,9 @@ impl RuntimeCore {
         self.pictures.states()
     }
 
-    /// Makes the pictures the nodes show the ones that are kept and decoded: sends the new ones
-    /// to a worker, with the size each is wanted at, drops the ones no node shows, and gives each
-    /// node the size of its picture.
+    /// Makes the pictures the nodes show and the views asked about the ones that are kept and
+    /// decoded: sends the new ones to a worker, with the size each is wanted at, drops the ones
+    /// neither shows, and gives each node the size of its picture.
     pub(super) fn sync_pictures(&mut self) {
         // A picture not laid out yet is wanted at the size of the window, which no box of it
         // is larger than; one that was laid out, at the box it had. `fit_pictures` says what it
@@ -34,6 +34,13 @@ impl RuntimeCore {
                 };
                 Some((&spec.picture, want.max(1)))
             })
+            // A picture a view asked about but does not show (yet) is wanted at the window's
+            // size, as one not laid out is.
+            .chain(
+                self.picture_asks
+                    .iter()
+                    .map(|a| (&a.picture, window.max(1))),
+            )
             .collect();
         self.pictures.show(shown.into_iter());
         self.refresh_pictures();
@@ -41,12 +48,18 @@ impl RuntimeCore {
 
     /// Tells the cache how large each picture is drawn, now that the layout is made: a picture
     /// drawn larger than the pixels it has is decoded again at the size, and the pixels a drawing
-    /// does not use are let go.
+    /// does not use are let go. A picture the views only ask about keeps its smallest level: its
+    /// answer is its size, which that does not change, and showing it decodes it again.
     pub(super) fn fit_pictures(&mut self) {
         let mut wants: std::collections::HashMap<PictureKey, (f32, f32)> =
             std::collections::HashMap::new();
+        let mut shown_keys = std::collections::HashSet::new();
         for n in self.nodes.iter().filter(|n| !n.leaving) {
-            let (Some(spec), Some(shown)) = (n.props.image.as_deref(), n.picture.as_ref()) else {
+            let Some(spec) = n.props.image.as_deref() else {
+                continue;
+            };
+            shown_keys.insert(spec.picture.key());
+            let Some(shown) = n.picture.as_ref() else {
                 continue;
             };
             let at = self.drawn_picture(n, shown);
@@ -55,6 +68,12 @@ impl RuntimeCore {
                 .entry(spec.picture.key().clone())
                 .or_insert((0.0, 0.0));
             *e = (e.0.max(w), e.1.max(h));
+        }
+        for ask in &self.picture_asks {
+            let key = ask.picture.key();
+            if !shown_keys.contains(key) {
+                wants.insert(key.clone(), (1.0, 1.0));
+            }
         }
         if self.pictures.fit(&wants) {
             self.refresh_pictures();
@@ -185,11 +204,12 @@ impl RuntimeCore {
             return false;
         }
         self.layout_stale = true;
+        self.probe_stale = true;
         self.list = None;
         if self
             .picture_asks
             .iter()
-            .any(|a| self.pictures.state(&a.key) != a.answer)
+            .any(|a| self.pictures.state(a.picture.key()) != a.answer)
         {
             self.state_changed();
         }

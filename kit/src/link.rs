@@ -4,7 +4,8 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text};
 
-use crate::look::{Action, pressable, quick};
+use crate::look::{Action, Press, Pressing, pressable, quick};
+use crate::typography::TypeSize;
 
 /// Visual tone of a [`Link`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -42,6 +43,7 @@ pub struct Link<S> {
     leading: Option<Builtin>,
     external: bool,
     disabled: bool,
+    size: TypeSize,
     on_press: Option<Action<S>>,
 }
 
@@ -56,6 +58,7 @@ impl<S: 'static> Link<S> {
             leading: None,
             external: false,
             disabled: false,
+            size: TypeSize::Md,
             on_press: None,
         }
     }
@@ -72,7 +75,7 @@ impl<S: 'static> Link<S> {
         self
     }
 
-    /// Sets an optional leading Solar icon.
+    /// Sets an optional leading vector icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.leading = Some(glyph);
         self
@@ -87,6 +90,13 @@ impl<S: 'static> Link<S> {
     /// Disables pointer and keyboard activation when `true`.
     pub fn disabled(mut self, on: bool) -> Self {
         self.disabled = on;
+        self
+    }
+
+    /// Sets the step of the text scale the words are in ([`TypeSize::Md`] unless told
+    /// otherwise): a link in a caption, a crumb of a path.
+    pub fn size(mut self, size: TypeSize) -> Self {
+        self.size = size;
         self
     }
 
@@ -120,19 +130,13 @@ impl<S: 'static> Link<S> {
             base_ink
         };
 
-        let show_rule = match self.underline {
-            LinkUnderline::Always => true,
-            LinkUnderline::Hover => focused,
-            LinkUnderline::None => false,
-        };
-
         let mut content = row().align(Align::Center).gap(5.0);
         if let Some(glyph) = self.leading {
             content = content.child(icon(glyph).size(14.0).color(ink).el());
         }
         content = content.child(
             text(self.label.clone())
-                .font_size(t.text.md.size)
+                .font_size(self.size.of(t).size)
                 .weight(t.text.weight.medium)
                 .color(ink),
         );
@@ -146,17 +150,26 @@ impl<S: 'static> Link<S> {
             );
         }
 
-        let rule_color = if show_rule {
-            ink.with_alpha(if self.disabled { 0.35 } else { 0.72 })
-        } else {
-            Color::TRANSPARENT
-        };
-        let hover_rule = match self.underline {
-            LinkUnderline::None => Color::TRANSPARENT,
-            LinkUnderline::Hover | LinkUnderline::Always => {
-                ink.with_alpha(if self.disabled { 0.35 } else { 0.80 })
+        let mut rule = el().w_full().h(1.0);
+        match self.underline {
+            LinkUnderline::Always => {
+                rule = rule
+                    .fill(ink.with_alpha(if self.disabled { 0.35 } else { 0.72 }))
+                    .animate(quick(t));
             }
-        };
+            LinkUnderline::Hover if !self.disabled && !focused => {
+                rule = rule
+                    .fill(ink.with_alpha(0.75))
+                    .show_on_hover()
+                    .animate(quick(t));
+            }
+            LinkUnderline::Hover if !self.disabled => {
+                rule = rule.fill(ink.with_alpha(0.72)).animate(quick(t));
+            }
+            LinkUnderline::Hover | LinkUnderline::None => {
+                rule = rule.fill(Color::TRANSPARENT);
+            }
+        }
 
         let mut node = col()
             .key(self.key)
@@ -167,17 +180,15 @@ impl<S: 'static> Link<S> {
             .pad_xy(2.0, 1.0)
             .radius(t.radii.small)
             .child(content)
-            .child(
-                el().w_full()
-                    .h(1.0)
-                    .fill(rule_color)
-                    .hover_fill(hover_rule)
-                    .animate(quick(t)),
-            )
+            .child(rule)
             .animate(quick(t));
 
+        if self.external {
+            node = node.describe("Opens externally");
+        }
+
         if !self.disabled {
-            node = node.pressed_scale(0.98);
+            node = node.press(t, Press::Standard);
             if let Some(f) = self.on_press {
                 node = node.on_press_with(move |s, a| f(s, a));
             }

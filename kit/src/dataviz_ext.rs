@@ -1,0 +1,1127 @@
+//! Extended GPU data visualization components: [`Treemap`], [`LineBarChart`], and
+//! [`DivergingBars`].
+
+use std::rc::Rc;
+
+use weft::{
+    Act, Align, Color, ColorExt, Cursor, Cx, El, Family, Justify, Key, KeyEvent, Rect, Role,
+    TextAlign, col, el, row, text,
+};
+
+use crate::card::{CardStyle, card_frame};
+use crate::chart_parts::{ChartBase, LegendEntry, chart_builders};
+use crate::choice::{Tone, roving_keys, roving_stop};
+use crate::line_chart::{LineChart, LineSeries};
+use crate::look::{
+    Handler, Press, Pressing, gentle, held, held_surface, hover, hover_selected, hover_surface,
+    mark_in, pressable, quick, selected_fill, tone_color, tone_ink,
+};
+use crate::tag::Tag;
+
+/// Sanitizes an `f64` so non-finite values (`NaN`, `inf`, `-inf`) safely become `0.0`.
+#[inline]
+fn finite_f64(v: f64) -> f64 {
+    if v.is_finite() { v } else { 0.0 }
+}
+
+/// Formats a numeric value compactly (`142.8k`, `4.2M`, `84`, `12.5`).
+fn fmt_compact(v: f64) -> String {
+    let v = finite_f64(v);
+    let abs = v.abs();
+    if abs >= 1_000_000.0 {
+        format!("{:.1}M", v / 1_000_000.0)
+    } else if abs >= 1_000.0 {
+        format!("{:.1}k", v / 1_000.0)
+    } else if (v.round() - v).abs() < 1e-3 {
+        format!("{v:.0}")
+    } else {
+        format!("{v:.1}")
+    }
+}
+
+/// Formats a signed percentage delta (`+4.2%`, `-1.8%`, `0.0%`).
+fn fmt_signed_pct(delta: f64) -> String {
+    let d = finite_f64(delta);
+    if d.abs() < 0.05 {
+        "0.0%".to_string()
+    } else if d > 0.0 {
+        format!("+{d:.1}%")
+    } else {
+        format!("{d:.1}%")
+    }
+}
+
+/// Formats a signed numeric value with an optional unit suffix (`+14.2%`, `-8.5ms`).
+fn fmt_signed_unit(value: f64, unit: &str) -> String {
+    let v = finite_f64(value);
+    let body = if (v.round() - v).abs() < 1e-3 {
+        format!("{:.0}", v.abs())
+    } else {
+        format!("{:.1}", v.abs())
+    };
+    if v.abs() < 1e-6 {
+        format!("0{unit}")
+    } else if v > 0.0 {
+        format!("+{body}{unit}")
+    } else {
+        format!("-{body}{unit}")
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 1. Treemap (Squarified area-proportional tile map)
+// ---------------------------------------------------------------------------
+
+/// One data tile in a [`Treemap`].
+#[derive(Clone, Debug, PartialEq)]
+pub struct TreemapTile {
+    /// Stable identifier passed back to `on_select`.
+    pub id: String,
+    /// Display label inside the tile.
+    pub label: String,
+    /// Non-negative weight determining tile area.
+    pub value: f64,
+    /// Signed percentage delta (e.g. `+4.2` or `-1.8`) driving semantic color.
+    pub delta_pct: f64,
+    /// Optional category or subtitle shown in the detail summary footer.
+    pub category: Option<String>,
+}
+
+impl TreemapTile {
+    /// Creates a treemap tile with finite-guarded `value` (`>= 0.0`) and signed `delta_pct`.
+    pub fn new(
+        id: impl Into<String>,
+        label: impl Into<String>,
+        value: f64,
+        delta_pct: f64,
+    ) -> TreemapTile {
+        TreemapTile {
+            id: id.into(),
+            label: label.into(),
+            value: finite_f64(value).max(0.0),
+            delta_pct: finite_f64(delta_pct),
+            category: None,
+        }
+    }
+
+    /// Sets an optional category or secondary note displayed in the summary footer.
+    pub fn category(mut self, category: impl Into<String>) -> Self {
+        self.category = Some(category.into());
+        self
+    }
+
+    /// Maps the signed `delta_pct` to its semantic [`Tone`].
+    pub fn tone(&self) -> Tone {
+        if self.delta_pct > 0.05 {
+            Tone::Success
+        } else if self.delta_pct < -0.05 {
+            Tone::Danger
+        } else {
+            Tone::Neutral
+        }
+    }
+}
+
+/// Computes the worst (maximum) aspect ratio of a candidate treemap strip of `areas` laid along
+/// a side of length `side`.
+fn worst_aspect_ratio(areas: &[f64], side: f64) -> f64 {
+    if areas.is_empty() || side <= 0.0 {
+        return f64::INFINITY;
+    }
+    let sum: f64 = areas.iter().sum();
+    if sum <= 0.0 {
+        return f64::INFINITY;
+    }
+    let min_a = areas.iter().copied().fold(f64::INFINITY, f64::min);
+    let max_a = areas.iter().copied().fold(0.0_f64, f64::max);
+    if min_a <= 0.0 {
+        return f64::INFINITY;
+    }
+    let s2 = side * side;
+    let sum2 = sum * sum;
+    ((s2 * max_a) / sum2).max(sum2 / (s2 * min_a))
+}
+
+/// Computes squarified, area-proportional tile rectangles within `bounds` using the
+/// Bruls–Huizing–van Wijk squarified treemap algorithm.
+///
+/// Returns `(original_index, Rect)` pairs sorted descending by weight. Non-finite, zero, or
+/// negative weights are ignored; returns an empty vector if no positive finite weights exist or
+/// if `bounds` has non-positive or non-finite dimensions.
+pub fn squarify_tiles(weights: &[f64], bounds: Rect) -> Vec<(usize, Rect)> {
+    if !bounds.x.is_finite()
+        || !bounds.y.is_finite()
+        || !bounds.w.is_finite()
+        || !bounds.h.is_finite()
+        || bounds.w <= 0.0
+        || bounds.h <= 0.0
+    {
+        return Vec::new();
+    }
+
+    let mut items: Vec<(usize, f64)> = weights
+        .iter()
+        .enumerate()
+        .filter_map(|(i, &w)| {
+            if w.is_finite() && w > 0.0 {
+                Some((i, w))
+            } else {
+                None
+            }
+        })
+        .collect();
+    if items.is_empty() {
+        return Vec::new();
+    }
+
+    // Descending by weight, stable tie-break by original index.
+    items.sort_by(|a, b| {
+        b.1.partial_cmp(&a.1)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then_with(|| a.0.cmp(&b.0))
+    });
+
+    let total_weight: f64 = items.iter().map(|&(_, w)| w).sum();
+    if total_weight <= 0.0 || !total_weight.is_finite() {
+        return Vec::new();
+    }
+
+    let total_area = f64::from(bounds.w) * f64::from(bounds.h);
+    let scaled: Vec<(usize, f64)> = items
+        .into_iter()
+        .map(|(idx, w)| (idx, (w / total_weight) * total_area))
+        .collect();
+
+    let mut out = Vec::with_capacity(scaled.len());
+    let mut rx = f64::from(bounds.x);
+    let mut ry = f64::from(bounds.y);
+    let mut rw = f64::from(bounds.w);
+    let mut rh = f64::from(bounds.h);
+
+    let mut pos = 0usize;
+    while pos < scaled.len() {
+        let short_side = rw.min(rh);
+        if short_side <= 1e-9 {
+            break;
+        }
+        let mut row_items: Vec<(usize, f64)> = vec![scaled[pos]];
+        let mut row_areas: Vec<f64> = vec![scaled[pos].1];
+        pos += 1;
+
+        while pos < scaled.len() {
+            let cur_worst = worst_aspect_ratio(&row_areas, short_side);
+            row_areas.push(scaled[pos].1);
+            let next_worst = worst_aspect_ratio(&row_areas, short_side);
+            if next_worst <= cur_worst {
+                row_items.push(scaled[pos]);
+                pos += 1;
+            } else {
+                row_areas.pop();
+                break;
+            }
+        }
+
+        let row_sum: f64 = row_areas.iter().sum();
+        let is_last = pos >= scaled.len();
+
+        if rw >= rh {
+            // Vertical strip along the left edge (height = rh).
+            let strip_w = if is_last { rw } else { (row_sum / rh).min(rw) };
+            let mut cursor_y = ry;
+            let count = row_items.len();
+            for (k, (orig_idx, area)) in row_items.into_iter().enumerate() {
+                let h = if k + 1 == count {
+                    (ry + rh - cursor_y).max(0.0)
+                } else if strip_w > 1e-9 {
+                    (area / strip_w).min((ry + rh - cursor_y).max(0.0))
+                } else {
+                    0.0
+                };
+                out.push((
+                    orig_idx,
+                    Rect::new(rx as f32, cursor_y as f32, strip_w as f32, h as f32),
+                ));
+                cursor_y += h;
+            }
+            rx += strip_w;
+            rw = (rw - strip_w).max(0.0);
+        } else {
+            // Horizontal strip along the top edge (width = rw).
+            let strip_h = if is_last { rh } else { (row_sum / rw).min(rh) };
+            let mut cursor_x = rx;
+            let count = row_items.len();
+            for (k, (orig_idx, area)) in row_items.into_iter().enumerate() {
+                let w = if k + 1 == count {
+                    (rx + rw - cursor_x).max(0.0)
+                } else if strip_h > 1e-9 {
+                    (area / strip_h).min((rx + rw - cursor_x).max(0.0))
+                } else {
+                    0.0
+                };
+                out.push((
+                    orig_idx,
+                    Rect::new(cursor_x as f32, ry as f32, w as f32, strip_h as f32),
+                ));
+                cursor_x += w;
+            }
+            ry += strip_h;
+            rh = (rh - strip_h).max(0.0);
+        }
+    }
+
+    out
+}
+
+/// Interactive squarified [`Treemap`] showing area-proportional tiles colored by signed
+/// performance delta, with keyboard & pointer tile selection and a live detail footer.
+pub struct Treemap<S> {
+    key: Key,
+    label: String,
+    tiles: Vec<TreemapTile>,
+    width: f32,
+    height: f32,
+    value_prefix: String,
+    selected: Option<String>,
+    on_select: Option<Handler<S, String>>,
+    base: ChartBase<S>,
+}
+
+impl<S: 'static> Treemap<S> {
+    /// Creates a treemap with accessible `label` and `tiles`.
+    pub fn new(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        tiles: impl IntoIterator<Item = TreemapTile>,
+    ) -> Treemap<S> {
+        Treemap {
+            key: key.into(),
+            label: label.into(),
+            tiles: tiles.into_iter().collect(),
+            width: 540.0,
+            height: 224.0,
+            value_prefix: String::new(),
+            selected: None,
+            on_select: None,
+            base: ChartBase::default(),
+        }
+    }
+
+    chart_builders!();
+
+    /// Sets the canvas dimensions in logical px (default `540.0 × 224.0`).
+    pub fn size(mut self, width: f32, height: f32) -> Self {
+        let w = if width.is_finite() { width } else { 540.0 };
+        let h = if height.is_finite() { height } else { 224.0 };
+        self.width = w.clamp(200.0, 1200.0);
+        self.height = h.clamp(120.0, 600.0);
+        self
+    }
+
+    /// Sets an optional prefix prepended to formatted values (e.g. `"$"`).
+    pub fn value_prefix(mut self, prefix: impl Into<String>) -> Self {
+        self.value_prefix = prefix.into();
+        self
+    }
+
+    /// Highlights the currently selected tile by `id`.
+    pub fn selected(mut self, id: Option<impl Into<String>>) -> Self {
+        self.selected = id.map(Into::into);
+        self
+    }
+
+    /// Called with the tile's `id` when a tile is clicked or navigated via keyboard.
+    pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
+        self.on_select = Some(Rc::new(f));
+        self
+    }
+
+    /// Builds the treemap element.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let dark = t.scheme.is_dark();
+        let k = self.key.as_str().to_owned();
+        let weights: Vec<f64> = self.tiles.iter().map(|tile| tile.value).collect();
+        let total_val: f64 = weights.iter().sum();
+        let layout = squarify_tiles(&weights, Rect::new(0.0, 0.0, self.width, self.height));
+        let ordered_ids: Vec<String> = layout
+            .iter()
+            .map(|&(idx, _)| self.tiles[idx].id.clone())
+            .collect();
+
+        let mut canvas = el()
+            .w(self.width)
+            .h(self.height)
+            .shrink(0.0)
+            .radius(t.radii.medium)
+            .fill(c.sunken)
+            .clip();
+
+        for (order_pos, (orig_idx, rect)) in layout.into_iter().enumerate() {
+            let tile = &self.tiles[orig_idx];
+            let is_sel = self.selected.as_deref() == Some(tile.id.as_str());
+            let tone = tile.tone();
+            let base_col = tone_color(t, tone);
+            let mag = (tile.delta_pct.abs() / 10.0).clamp(0.25, 1.0) as f32;
+            let mix_amt = if tone == Tone::Neutral {
+                0.0
+            } else if dark {
+                0.12 + mag * 0.14
+            } else {
+                0.07 + mag * 0.11
+            };
+            let rest_fill = if tone == Tone::Neutral {
+                c.raised
+            } else {
+                c.raised.mix(base_col, mix_amt)
+            };
+            let border_col = if is_sel {
+                c.accent
+            } else if tone == Tone::Neutral {
+                c.line_strong
+            } else {
+                base_col.with_alpha(if dark { 0.48 } else { 0.36 })
+            };
+
+            let gap = 2.0f32;
+            let tw = (rect.w - gap * 2.0).max(0.0);
+            let th = (rect.h - gap * 2.0).max(0.0);
+            if tw < 4.0 || th < 4.0 {
+                continue;
+            }
+
+            let val_str = format!("{}{}", self.value_prefix, fmt_compact(tile.value));
+            let delta_str = fmt_signed_pct(tile.delta_pct);
+            let ink = tone_ink(t, tone);
+
+            let mut inner = col()
+                .w_full()
+                .h_full()
+                .pad_xy(if tw >= 90.0 { 8.0 } else { 5.0 }, 6.0)
+                .gap(2.0)
+                .justify(Justify::SpaceBetween)
+                .clip();
+
+            if tw >= 44.0 && th >= 22.0 {
+                let mut top_row = row().w_full().align(Align::Center).gap(4.0);
+                top_row = top_row.child(
+                    text(tile.label.clone())
+                        .grow(1.0)
+                        .min_w(0.0)
+                        .font_size(if tw >= 110.0 { 12.0 } else { 11.0 })
+                        .weight(t.text.weight.semibold)
+                        .color(c.text_strong)
+                        .wrap(false),
+                );
+                if tw >= 120.0 && (38.0..62.0).contains(&th) {
+                    top_row = top_row.child(
+                        text(delta_str.clone())
+                            .shrink(0.0)
+                            .family(Family::Mono)
+                            .font_size(t.text.xs.size)
+                            .weight(t.text.weight.semibold)
+                            .color(ink)
+                            .wrap(false),
+                    );
+                }
+                inner = inner.child(top_row);
+            }
+
+            if tw >= 56.0 && th >= 42.0 {
+                let mut bot = col().w_full().gap(1.0);
+                bot = bot.child(
+                    text(val_str.clone())
+                        .family(Family::Mono)
+                        .font_size(if tw >= 110.0 { 12.0 } else { 11.0 })
+                        .weight(t.text.weight.medium)
+                        .color(c.text_body)
+                        .wrap(false),
+                );
+                if th >= 62.0 && tw >= 64.0 {
+                    bot = bot.child(
+                        text(delta_str.clone())
+                            .family(Family::Mono)
+                            .font_size(t.text.xs.size)
+                            .weight(t.text.weight.semibold)
+                            .color(ink)
+                            .wrap(false),
+                    );
+                }
+                inner = inner.child(bot);
+            }
+
+            let tile_id = tile.id.clone();
+            let mut btn = el()
+                .key(format!("{k}:tile-{}", tile.id))
+                .role(Role::Button)
+                .press(t, Press::Standard)
+                .label(format!("{}, {}, {}", tile.label, val_str, delta_str))
+                .selected(is_sel)
+                .absolute()
+                .left(rect.x + gap)
+                .top(rect.y + gap)
+                .size(tw, th)
+                .radius(t.radii.small)
+                .fill(rest_fill)
+                .hover_fill(hover_surface(t, rest_fill))
+                .pressed_fill(held_surface(t, rest_fill))
+                .border(if is_sel { 2.0 } else { 1.0 }, border_col)
+                .clip()
+                .animate(quick(t))
+                .child(inner);
+
+            if let Some(ref on_sel) = self.on_select {
+                let f = Rc::clone(on_sel);
+                let id_click = tile_id.clone();
+                btn = btn.on_press_with(move |s, a| f(s, a, id_click.clone()));
+
+                let f_key = Rc::clone(on_sel);
+                let ids = ordered_ids.clone();
+                let k_prefix = k.clone();
+                btn = btn.on_key_with(move |s, a, ev: &KeyEvent| {
+                    if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt || ids.is_empty() {
+                        return false;
+                    }
+                    let next_pos = match ev.key.as_str() {
+                        "ArrowRight" | "ArrowDown" => (order_pos + 1) % ids.len(),
+                        "ArrowLeft" | "ArrowUp" => (order_pos + ids.len() - 1) % ids.len(),
+                        _ => return false,
+                    };
+                    let target_id = ids[next_pos].clone();
+                    a.focus(Key::from(format!("{k_prefix}:tile-{target_id}")));
+                    f_key(s, a, target_id);
+                    true
+                });
+            }
+
+            canvas = canvas.child(pressable(t, btn, false));
+        }
+
+        // Detail summary footer
+        let sel_tile = self
+            .selected
+            .as_deref()
+            .and_then(|sid| self.tiles.iter().find(|tile| tile.id == sid));
+
+        let footer = match sel_tile {
+            Some(tile) => {
+                let share = if total_val > 0.0 {
+                    (tile.value / total_val * 100.0).clamp(0.0, 100.0)
+                } else {
+                    0.0
+                };
+                let tone = tile.tone();
+                let mut frow = card_frame(t, CardStyle::Sunken, row())
+                    .w_full()
+                    .align(Align::Center)
+                    .gap(8.0)
+                    .pad_xy(10.0, 7.0)
+                    .child(
+                        text(tile.label.clone())
+                            .font_size(t.text.sm.size)
+                            .weight(t.text.weight.semibold)
+                            .color(c.text_strong),
+                    );
+                if let Some(ref cat) = tile.category {
+                    frow = frow.child(
+                        text(cat.clone())
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted),
+                    );
+                }
+                frow.child(el().grow(1.0))
+                    .child(
+                        text(format!(
+                            "{}{} · {:.1}% share",
+                            self.value_prefix,
+                            fmt_compact(tile.value),
+                            share
+                        ))
+                        .family(Family::Mono)
+                        .font_size(t.text.xs.size)
+                        .color(c.text_body),
+                    )
+                    .child(
+                        Tag::new(fmt_signed_pct(tile.delta_pct))
+                            .tone(tone)
+                            .build(cx),
+                    )
+            }
+            None => card_frame(t, CardStyle::Sunken, row())
+                .w_full()
+                .align(Align::Center)
+                .gap(8.0)
+                .pad_xy(10.0, 7.0)
+                .child(
+                    text(format!("{} tiles", self.tiles.len()))
+                        .font_size(t.text.sm.size)
+                        .weight(t.text.weight.medium)
+                        .color(c.text_strong),
+                )
+                .child(el().grow(1.0))
+                .child(
+                    text(format!(
+                        "Total {}{}",
+                        self.value_prefix,
+                        fmt_compact(total_val)
+                    ))
+                    .family(Family::Mono)
+                    .font_size(t.text.xs.size)
+                    .color(c.text_muted),
+                ),
+        };
+
+        let no_data = self.tiles.is_empty();
+        let height = self.height;
+        self.base.frame(
+            cx,
+            self.key,
+            self.label,
+            Role::Group,
+            no_data,
+            height,
+            move || {
+                col()
+                    .w_full()
+                    .gap(t.spacing.s2)
+                    .child(row().w_full().justify(Justify::Center).child(canvas))
+                    .child(footer)
+            },
+        )
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 2. LineBarChart (bars and a line on two value axes, a LineChart underneath)
+// ---------------------------------------------------------------------------
+
+/// One aligned dual-metric sample point in a [`LineBarChart`].
+#[derive(Clone, Debug, PartialEq)]
+pub struct LineBarPoint {
+    /// X-axis category label (e.g. `"Mon"`, `"Q1"`).
+    pub label: String,
+    /// Primary volume value plotted as a vertical bar (`>= 0.0`).
+    pub bar_value: f64,
+    /// Secondary rate or latency value plotted on the line, on its own axis.
+    pub line_value: f64,
+}
+
+impl LineBarPoint {
+    /// Creates a dual-metric point; a bar value under zero is zero, and a value that is not a
+    /// number is a gap.
+    pub fn new(label: impl Into<String>, bar_value: f64, line_value: f64) -> LineBarPoint {
+        LineBarPoint {
+            label: label.into(),
+            bar_value: bar_value.max(0.0),
+            line_value,
+        }
+    }
+}
+
+/// Two measures over one category axis: a volume as bars on the first value axis and a rate as
+/// a line on a second axis at the end side, each with its unit above its axis. It is a
+/// [`LineChart`] with a bar series and an [`end_axis`](crate::LineSeries::end_axis) line, so
+/// it hovers, reads out, toggles and lights its series the same way. Keys: `{key}:hit:{i}` per
+/// category.
+pub struct LineBarChart<S> {
+    key: Key,
+    label: String,
+    points: Vec<LineBarPoint>,
+    bar_name: String,
+    line_name: String,
+    bar_unit: String,
+    line_unit: String,
+    bar_tone: Tone,
+    line_tone: Tone,
+    height: Option<f32>,
+    active: Option<usize>,
+    on_hover: Option<Handler<S, Option<usize>>>,
+    on_select: Option<Handler<S, usize>>,
+    base: ChartBase<S>,
+}
+
+impl<S: 'static> LineBarChart<S> {
+    /// Creates a combo chart with accessible `label`, the names of the bar series and of the
+    /// line series (in the legend and what tools hear of each month), and dual-metric `points`.
+    pub fn new(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        bar_name: impl Into<String>,
+        line_name: impl Into<String>,
+        points: impl IntoIterator<Item = LineBarPoint>,
+    ) -> LineBarChart<S> {
+        LineBarChart {
+            key: key.into(),
+            label: label.into(),
+            points: points.into_iter().collect(),
+            bar_name: bar_name.into(),
+            line_name: line_name.into(),
+            bar_unit: String::new(),
+            line_unit: String::new(),
+            bar_tone: Tone::Accent,
+            line_tone: Tone::Warning,
+            height: None,
+            active: None,
+            on_hover: None,
+            on_select: None,
+            base: ChartBase::default(),
+        }
+    }
+
+    chart_builders!();
+
+    /// Names the units of the bars and of the line (`"req"`, `"ms"`): after the values, and
+    /// above each axis.
+    pub fn units(mut self, bar_unit: impl Into<String>, line_unit: impl Into<String>) -> Self {
+        self.bar_unit = bar_unit.into();
+        self.line_unit = line_unit.into();
+        self
+    }
+
+    /// Sets semantic tones for the bars and the line.
+    pub fn tones(mut self, bar_tone: Tone, line_tone: Tone) -> Self {
+        self.bar_tone = bar_tone;
+        self.line_tone = line_tone;
+        self
+    }
+
+    /// Sets the plot's height in logical px (the data theme's otherwise); the chart takes the
+    /// width it is given.
+    pub fn height(mut self, px: f32) -> Self {
+        self.height = Some(px);
+        self
+    }
+
+    /// Sets the hovered category: the crosshair, the readout and the legend follow it.
+    pub fn active(mut self, idx: Option<usize>) -> Self {
+        self.active = idx;
+        self
+    }
+
+    /// Called with `Some(index)` while hovering a category and `None` on leave.
+    pub fn on_hover(mut self, f: impl Fn(&mut S, &mut Act, Option<usize>) + 'static) -> Self {
+        self.on_hover = Some(Rc::new(f));
+        self
+    }
+
+    /// Called with `index` when a category is clicked.
+    pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, usize) + 'static) -> Self {
+        self.on_select = Some(Rc::new(f));
+        self
+    }
+
+    /// Builds the combo chart: a [`LineChart`] of bars by category and a line on the end axis.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let unit = |u: String| (!u.is_empty()).then_some(u);
+        let mut bars = LineSeries::new(self.bar_name, self.points.iter().map(|p| p.bar_value))
+            .bars(true)
+            .color(tone_color(t, self.bar_tone));
+        if let Some(u) = unit(self.bar_unit) {
+            bars = bars.unit(u);
+        }
+        let mut line = LineSeries::new(self.line_name, self.points.iter().map(|p| p.line_value))
+            .color(tone_color(t, self.line_tone))
+            .end_axis(true);
+        if let Some(u) = unit(self.line_unit) {
+            line = line.unit(u);
+        }
+        let mut chart = LineChart::new(self.key, self.label, [bars, line])
+            .x_labels(self.points.into_iter().map(|p| p.label))
+            .bands(true)
+            .active(self.active);
+        chart.base = self.base;
+        if let Some(h) = self.height {
+            chart = chart.height(h);
+        }
+        if let Some(f) = self.on_hover {
+            chart = chart.on_hover(move |s, a, i| f(s, a, i));
+        }
+        if let Some(f) = self.on_select {
+            chart = chart.on_select(move |s, a, i| f(s, a, i));
+        }
+        chart.build(cx)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 3. DivergingBars (Signed horizontal gain/loss bars around vertical 0-axis)
+// ---------------------------------------------------------------------------
+
+/// One signed gain/loss row in [`DivergingBars`].
+#[derive(Clone, Debug, PartialEq)]
+pub struct DivergingItem {
+    /// Stable identifier passed back to `on_select`.
+    pub id: String,
+    /// Row category label displayed on the left.
+    pub label: String,
+    /// Signed numeric delta: positive extends right (`Success`), negative extends left (`Danger`).
+    pub value: f64,
+    /// Optional detail string shown in the accessible name.
+    pub detail: Option<String>,
+}
+
+impl DivergingItem {
+    /// Creates a diverging bar row with finite-guarded signed `value`.
+    pub fn new(id: impl Into<String>, label: impl Into<String>, value: f64) -> DivergingItem {
+        DivergingItem {
+            id: id.into(),
+            label: label.into(),
+            value: finite_f64(value),
+            detail: None,
+        }
+    }
+
+    /// Sets optional secondary detail context.
+    pub fn detail(mut self, detail: impl Into<String>) -> Self {
+        self.detail = Some(detail.into());
+        self
+    }
+}
+
+/// Computes the symmetric maximum absolute magnitude across `items` (clamped to `>= 1e-6`).
+pub fn diverging_max_abs(items: &[DivergingItem]) -> f64 {
+    items
+        .iter()
+        .map(|it| finite_f64(it.value).abs())
+        .fold(0.0_f64, f64::max)
+        .max(1e-6)
+}
+
+/// Multi-row horizontal signed gain/loss bar chart sharing a vertical zero centerline:
+/// positive values extend right in `Success`, negative values extend left in `Danger`.
+pub struct DivergingBars<S> {
+    key: Key,
+    label: String,
+    items: Vec<DivergingItem>,
+    unit: String,
+    sides: Option<(String, String)>,
+    selected: Option<String>,
+    on_select: Option<Handler<S, String>>,
+    base: ChartBase<S>,
+}
+
+impl<S: 'static> DivergingBars<S> {
+    /// Creates a diverging bar chart with accessible `label` and signed `items`.
+    pub fn new(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        items: impl IntoIterator<Item = DivergingItem>,
+    ) -> DivergingBars<S> {
+        DivergingBars {
+            key: key.into(),
+            label: label.into(),
+            items: items.into_iter().collect(),
+            unit: "%".to_string(),
+            sides: None,
+            selected: None,
+            on_select: None,
+            base: ChartBase::default(),
+        }
+    }
+
+    chart_builders!();
+
+    /// Sets the unit suffix appended to numeric readouts (default `"%"`).
+    pub fn unit(mut self, unit: impl Into<String>) -> Self {
+        self.unit = unit.into();
+        self
+    }
+
+    /// Names the negative (left) and positive (right) sides in a legend above the rows.
+    pub fn side_labels(
+        mut self,
+        negative_label: impl Into<String>,
+        positive_label: impl Into<String>,
+    ) -> Self {
+        self.sides = Some((negative_label.into(), positive_label.into()));
+        self
+    }
+
+    /// Marks the row with `id` as selected.
+    pub fn selected(mut self, id: Option<impl Into<String>>) -> Self {
+        self.selected = id.map(Into::into);
+        self
+    }
+
+    /// Called with the row's `id` when clicked or activated via keyboard.
+    pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
+        self.on_select = Some(Rc::new(f));
+        self
+    }
+
+    /// Builds the diverging bars element.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let k = self.key.as_str().to_owned();
+        let max_abs = diverging_max_abs(&self.items);
+        let no_data = self.items.is_empty();
+        let height = self.items.len().max(3) as f32 * 30.0;
+        // The label, the track and the value line up in every row, and the axis and the scale
+        // are laid out in the same three columns, so the zero is one line down the middle.
+        let (label_w, value_w, gap, pad_x) = (112.0, 64.0, 10.0, 8.0);
+        let columns = |middle: El<S>| {
+            row()
+                .w_full()
+                .pad_xy(pad_x, 0.0)
+                .gap(gap)
+                .child(el().w(label_w).shrink(0.0))
+                .child(middle.w(0.0).grow(1.0).min_w(100.0))
+                .child(el().w(value_w).shrink(0.0))
+        };
+
+        let legend = self.sides.map(|(negative, positive)| {
+            crate::chart_parts::ChartLegend::new(
+                format!("{k}:legend"),
+                [
+                    LegendEntry::new(negative, c.danger),
+                    LegendEntry::new(positive, c.success),
+                ],
+            )
+            .build(cx)
+        });
+
+        // The rows are a list of options, not buttons: they never zoom on press. The list is one
+        // Tab stop, and the arrows walk its rows and select the one they reach.
+        let ids: Vec<String> = self.items.iter().map(|it| it.id.clone()).collect();
+        let row_key = {
+            let (k, ids) = (k.clone(), ids.clone());
+            move |i: usize| format!("{k}:row-{}", ids[i])
+        };
+        let current = ids
+            .iter()
+            .position(|id| self.selected.as_deref() == Some(id.as_str()));
+        let stop = roving_stop(cx, ids.len(), &row_key, current);
+        let mut rows = col().w_full().gap(2.0).role(Role::ListBox);
+        for (i, item) in self.items.into_iter().enumerate() {
+            let is_sel = self.selected.as_deref() == Some(item.id.as_str());
+            let frac = (item.value.abs() / max_abs).clamp(0.0, 1.0) as f32;
+            let (neg, pos) = (item.value < -1e-6, item.value > 1e-6);
+            let val_txt = fmt_signed_unit(item.value, &self.unit);
+            let bar = |color: Color, from: f32| {
+                el().w(0.0)
+                    .min_w(3.0)
+                    .grow(frac)
+                    .h(14.0)
+                    .radius(t.radii.small.min(3.0))
+                    .fill(color.with_alpha(if is_sel { 1.0 } else { 0.82 }))
+                    .animate(gentle(t))
+                    .enter(mark_in(t, i, from, 0.0))
+            };
+            let rest = |on: bool| {
+                el().w(0.0)
+                    .grow(if on { (1.0 - frac).max(0.0) } else { 1.0 })
+            };
+
+            let mut neg_half = row()
+                .w(0.0)
+                .grow(1.0)
+                .h(18.0)
+                .align(Align::Center)
+                .child(rest(neg));
+            if neg {
+                neg_half = neg_half.child(bar(c.danger, 10.0));
+            }
+            let mut pos_half = row().w(0.0).grow(1.0).h(18.0).align(Align::Center);
+            if pos {
+                pos_half = pos_half.child(bar(c.success, -10.0));
+            }
+            pos_half = pos_half.child(rest(pos));
+            let track = row()
+                .w(0.0)
+                .grow(1.0)
+                .min_w(100.0)
+                .h(22.0)
+                .align(Align::Center)
+                .gap(3.0)
+                .child(neg_half)
+                .child(pos_half);
+
+            let a11y_lbl = match &item.detail {
+                Some(d) => format!("{} ({}): {}", item.label, d, val_txt),
+                None => format!("{}: {}", item.label, val_txt),
+            };
+            let item_id = item.id.clone();
+
+            let mut r = row()
+                .key(row_key(i))
+                .role(Role::Option)
+                .label(a11y_lbl)
+                .selected(is_sel)
+                .w_full()
+                .align(Align::Center)
+                .gap(gap)
+                .pad_xy(pad_x, 4.0)
+                .radius(t.radii.small)
+                .fill(if is_sel {
+                    selected_fill(t)
+                } else {
+                    Color::TRANSPARENT
+                })
+                .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
+                .pressed_fill(held(t))
+                .animate(quick(t))
+                .child(
+                    text(item.label)
+                        .w(label_w)
+                        .shrink(0.0)
+                        .font_size(t.text.sm.size)
+                        .weight(if is_sel {
+                            t.text.weight.semibold
+                        } else {
+                            t.text.weight.medium
+                        })
+                        .color(if is_sel { c.text_strong } else { c.text_body })
+                        .wrap(false),
+                )
+                .child(track)
+                .child(
+                    text(val_txt)
+                        .w(value_w)
+                        .shrink(0.0)
+                        .text_align(TextAlign::End)
+                        .family(Family::Mono)
+                        .font_size(t.text.xs.size)
+                        .weight(if is_sel {
+                            t.text.weight.semibold
+                        } else {
+                            t.text.weight.medium
+                        })
+                        .color(if is_sel { c.text_strong } else { c.text_body })
+                        .wrap(false),
+                );
+
+            if let Some(on_sel) = &self.on_select {
+                let f = Rc::clone(on_sel);
+                r = r
+                    .cursor(Cursor::Pointer)
+                    .focus_ring(c.focus_ring)
+                    .on_press_with({
+                        let me = row_key(i);
+                        move |s, a| {
+                            f(s, a, item_id.clone());
+                            a.focus(me.clone());
+                        }
+                    });
+                if i == stop {
+                    r = r.focusable();
+                }
+            }
+            rows = rows.child(r);
+        }
+        if let Some(on_sel) = self.on_select.clone() {
+            rows = roving_keys(rows, ids.len(), stop, row_key, move |s, a, to| {
+                on_sel(s, a, ids[to].clone());
+            });
+        }
+
+        // One zero line from the first row to the last, under the rows' hover fills.
+        let axis = columns(
+            row()
+                .h_full()
+                .justify(Justify::Center)
+                .child(el().w(1.0).h_full().fill(c.line_strong)),
+        )
+        .absolute()
+        .left(0.0)
+        .right(0.0)
+        .top(0.0)
+        .bottom(0.0)
+        .a11y_hidden(true);
+        let tick = |words: String| {
+            text(words)
+                .family(Family::Mono)
+                .font_size(t.text.xs.size)
+                .color(c.text_muted)
+                .wrap(false)
+        };
+        let scale = columns(
+            row()
+                .justify(Justify::SpaceBetween)
+                .child(tick(format!("-{}{}", fmt_compact(max_abs), self.unit)))
+                .child(tick("0".to_string()))
+                .child(tick(format!("+{}{}", fmt_compact(max_abs), self.unit))),
+        )
+        .a11y_hidden(true);
+
+        self.base.frame(
+            cx,
+            self.key,
+            self.label,
+            Role::Group,
+            no_data,
+            height,
+            move || {
+                let mut body = col().w_full().gap(t.spacing.s2);
+                if let Some(legend) = legend {
+                    body = body.child(row().w_full().pad_xy(pad_x, 0.0).child(legend));
+                }
+                body.child(el().w_full().child(axis).child(rows))
+                    .child(scale)
+            },
+        )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn squarify_handles_empty_and_invalid_weights() {
+        let b = Rect::new(0.0, 0.0, 400.0, 200.0);
+        assert!(squarify_tiles(&[], b).is_empty());
+        assert!(squarify_tiles(&[0.0, -5.0, f64::NAN, f64::INFINITY], b).is_empty());
+        assert!(squarify_tiles(&[10.0, 20.0], Rect::new(0.0, 0.0, 0.0, 200.0)).is_empty());
+        assert!(squarify_tiles(&[10.0], Rect::new(0.0, 0.0, f32::NAN, 100.0)).is_empty());
+    }
+
+    #[test]
+    fn squarify_conserves_exact_area_and_bounds() {
+        let bounds = Rect::new(10.0, 20.0, 500.0, 250.0);
+        let weights = [60.0, 40.0, 25.0, 15.0, 10.0, 0.0, -4.0, f64::NAN];
+        let rects = squarify_tiles(&weights, bounds);
+        assert_eq!(rects.len(), 5);
+
+        let expected_area = f64::from(bounds.w) * f64::from(bounds.h);
+        let mut sum_area = 0.0_f64;
+        for &(_, r) in &rects {
+            assert!(r.w > 0.0 && r.h > 0.0);
+            assert!(r.x >= bounds.x - 1e-3);
+            assert!(r.y >= bounds.y - 1e-3);
+            assert!(r.x + r.w <= bounds.x + bounds.w + 1e-2);
+            assert!(r.y + r.h <= bounds.y + bounds.h + 1e-2);
+            sum_area += f64::from(r.w) * f64::from(r.h);
+        }
+        assert!(
+            (sum_area - expected_area).abs() < 1.0,
+            "area drift: {sum_area} vs {expected_area}"
+        );
+
+        // Verify largest weight came first and got proportional area (60 / 150 = 40%)
+        assert_eq!(rects[0].0, 0);
+        let first_area = f64::from(rects[0].1.w) * f64::from(rects[0].1.h);
+        let ratio = first_area / expected_area;
+        assert!((ratio - 0.4).abs() < 1e-3, "ratio={ratio}");
+    }
+
+    #[test]
+    fn diverging_max_abs_guards_empty_and_nan() {
+        assert!(diverging_max_abs(&[]) > 0.0);
+        let items = [
+            DivergingItem::new("a", "A", -18.5),
+            DivergingItem::new("b", "B", f64::NAN),
+            DivergingItem::new("c", "C", 12.0),
+        ];
+        assert!((diverging_max_abs(&items) - 18.5).abs() < 1e-6);
+    }
+
+    #[test]
+    fn treemap_tile_tone_maps_signed_delta() {
+        assert_eq!(TreemapTile::new("a", "A", 10.0, 4.2).tone(), Tone::Success);
+        assert_eq!(TreemapTile::new("b", "B", 10.0, -1.8).tone(), Tone::Danger);
+        assert_eq!(TreemapTile::new("c", "C", 10.0, 0.01).tone(), Tone::Neutral);
+        assert_eq!(TreemapTile::new("d", "D", f64::NAN, f64::NAN).value, 0.0);
+    }
+}

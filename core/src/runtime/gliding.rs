@@ -2,7 +2,7 @@
 //! speed when the place changes, what the wheel does when it is set to glide, and the requests
 //! to bring an element or a row to the middle of its view (`Act::scroll_center`).
 
-use weft_base::Point;
+use weft_base::{Point, Size};
 use weft_platform::WheelDelta;
 
 use super::RuntimeCore;
@@ -87,7 +87,15 @@ impl RuntimeCore {
                 .filter(|_| claimed.is_some() || p.wheel_claim.is_none());
             if let Some(handler) = handler {
                 self.pointer = Some(at);
-                self.act(|s, a| handler(s, a, WheelEvent { dx, dy, mods }));
+                let r = self.on_screen(i);
+                let ev = WheelEvent {
+                    dx,
+                    dy,
+                    mods,
+                    at: Point::new(at.x - r.x, at.y - r.y),
+                    size: Size::new(r.w, r.h),
+                };
+                self.act(|s, a| handler(s, a, ev));
                 self.settle_focus();
                 return true;
             }

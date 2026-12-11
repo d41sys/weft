@@ -1,9 +1,14 @@
 //! Desktop application [`Menubar`] (`File`, `Edit`, `View`, `Help`) with hover-switching when a
 //! top-level menu is open and keyboard Left/Right menu traversal.
 
-use weft::{Align, Color, Cx, El, Key, KeyEvent, MenuItem, Popup, Role, menu, row, text};
+use std::rc::Rc;
 
-use crate::look::{held, hover, pressable, quick, selected_fill};
+use weft::{Align, Cx, El, Key, KeyEvent, Popup, Role, row};
+
+use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::card::{CardStyle, card_frame};
+use crate::context_menu::{MenuOption, dropdown_menu};
+use crate::look::{Action, Inset, selected_fill};
 
 /// Open-menu index state for a [`Menubar`] stored in application state `S`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -65,12 +70,12 @@ pub struct MenubarMenu<S> {
     /// Visible top-level trigger label (e.g. `"File"`).
     pub label: String,
     /// Items shown inside the menu when open.
-    pub items: Vec<MenuItem<S>>,
+    pub items: Vec<MenuOption<S>>,
 }
 
 impl<S> MenubarMenu<S> {
     /// Creates a top-level menubar entry.
-    pub fn new(label: impl Into<String>, items: Vec<MenuItem<S>>) -> MenubarMenu<S> {
+    pub fn new(label: impl Into<String>, items: Vec<MenuOption<S>>) -> MenubarMenu<S> {
         MenubarMenu {
             label: label.into(),
             items,
@@ -80,8 +85,8 @@ impl<S> MenubarMenu<S> {
 
 type MenubarGetter<S> = fn(&mut S) -> &mut MenubarModel;
 
-/// A horizontal desktop application menu bar (`File`, `Edit`, `View`, `Help`) built on Weft's
-/// shadow-free [`weft::menu`].
+/// A horizontal desktop application menu bar (`File`, `Edit`, `View`, `Help`) whose menus are
+/// lists of [`MenuOption`]s.
 pub struct Menubar<S> {
     key: Key,
     menus: Vec<MenubarMenu<S>>,
@@ -110,84 +115,161 @@ impl<S: 'static> Menubar<S> {
     /// Builds the menubar element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
         let count = self.menus.len();
+        let base = self.key.as_str().to_string();
 
-        let mut bar = row()
-            .key(self.key.clone())
-            .role(Role::Toolbar)
-            .label("Menu bar")
-            .h(34.0)
-            .shrink(0.0)
-            .align(Align::Center)
-            .gap(2.0)
-            .pad_xy(4.0, 0.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium);
+        // The menus sit the kit's one inset in from the bar on every side and as far apart, the
+        // bar's corners their radius plus the inset.
+        let nest = Inset::of(t);
+        let bar = card_frame(
+            t,
+            CardStyle::Panel,
+            row()
+                .key(self.key.clone())
+                .role(Role::Toolbar)
+                .label("Menu bar")
+                .hover_group()
+                .h(nest.frame(ButtonSize::Compact.height()))
+                .shrink(0.0)
+                .align(Align::Center)
+                .gap(nest.pad(1.0))
+                .pad_xy(nest.pad(1.0), 0.0),
+        );
+        let mut bar = bar.radius(nest.outer());
 
         for (i, entry) in self.menus.into_iter().enumerate() {
             let is_open = self.open == Some(i);
             let trig_key = format!("{}:m:{i}", self.key);
             let list_key = format!("{}:list:{i}", self.key);
 
-            let mut trig = row()
-                .key(trig_key.clone())
-                .role(Role::Button)
-                .label(entry.label.clone())
-                .has_popup(Popup::Menu)
-                .expanded(is_open)
-                .h(26.0)
-                .pad_xy(10.0, 0.0)
-                .align(Align::Center)
-                .radius(t.radii.small)
-                .fill(if is_open {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if is_open { selected_fill(t) } else { hover(t) })
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .child(
-                    text(entry.label)
-                        .font_size(t.text.sm.size)
-                        .weight(t.text.weight.medium)
-                        .color(if is_open { c.text_strong } else { c.text_body }),
-                );
-
+            let mut button = Button::new(trig_key.clone(), entry.label)
+                .variant(ButtonVariant::Ghost)
+                .size(ButtonSize::Compact);
             if let Some(get) = self.get {
+                button = button.on_press(move |s, _| get(s).toggle(i));
+            }
+            let mut trig = button
+                .build(cx)
+                .radius(nest.radius)
+                .has_popup(Popup::Menu)
+                .expanded(is_open);
+            if is_open {
                 trig = trig
-                    .on_press_with(move |s, _| get(s).toggle(i))
-                    .on_hover_with(move |s, _, on| {
-                        if on {
-                            get(s).hover(i);
-                        }
-                    })
-                    .on_key_with(move |s, _, ev: &KeyEvent| match ev.key.as_str() {
-                        "ArrowRight" => {
-                            get(s).step(1, count);
-                            true
-                        }
-                        "ArrowLeft" => {
-                            get(s).step(-1, count);
-                            true
-                        }
-                        "Escape" => {
-                            get(s).close();
-                            true
-                        }
-                        _ => false,
-                    });
+                    .fill(selected_fill(t))
+                    .yield_fill(weft::Color::TRANSPARENT);
+            }
+            if let Some(get) = self.get {
+                trig = trig.on_hover_with(move |s, _, on| {
+                    if on {
+                        get(s).hover(i);
+                    }
+                });
             }
 
-            let mut trig = pressable(t, trig, false).focus_ring(Color::TRANSPARENT);
+            let get_opt = self.get;
+            let key_base = base.clone();
+            trig = trig.on_key_with(move |s, a, ev: &KeyEvent| {
+                if ev.mods.ctrl || ev.mods.alt || ev.mods.cmd || count == 0 {
+                    return false;
+                }
+                match ev.key.as_str() {
+                    "ArrowRight" => {
+                        let next = (i + 1) % count;
+                        a.focus(format!("{key_base}:m:{next}"));
+                        if let Some(get) = get_opt {
+                            let m = get(s);
+                            if m.open_index().is_some() {
+                                m.step(1, count);
+                            }
+                        }
+                        true
+                    }
+                    "ArrowLeft" => {
+                        let prev = (i + count - 1) % count;
+                        a.focus(format!("{key_base}:m:{prev}"));
+                        if let Some(get) = get_opt {
+                            let m = get(s);
+                            if m.open_index().is_some() {
+                                m.step(-1, count);
+                            }
+                        }
+                        true
+                    }
+                    "Home" => {
+                        a.focus(format!("{key_base}:m:0"));
+                        if let Some(get) = get_opt {
+                            let m = get(s);
+                            if m.open_index().is_some() {
+                                m.open(0);
+                            }
+                        }
+                        true
+                    }
+                    "End" => {
+                        let last = count - 1;
+                        a.focus(format!("{key_base}:m:{last}"));
+                        if let Some(get) = get_opt {
+                            let m = get(s);
+                            if m.open_index().is_some() {
+                                m.open(last);
+                            }
+                        }
+                        true
+                    }
+                    "ArrowDown" => {
+                        if let Some(get) = get_opt {
+                            get(s).open(i);
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    "Escape" => {
+                        if let Some(get) = get_opt {
+                            let m = get(s);
+                            if m.open_index().is_some() {
+                                m.close();
+                                return true;
+                            }
+                        }
+                        false
+                    }
+                    _ => false,
+                }
+            });
+
             if is_open {
-                let close_fn: Box<dyn Fn(&mut S)> = match self.get {
-                    Some(get) => Box::new(move |s| get(s).close()),
-                    None => Box::new(|_| {}),
+                let close_fn: Action<S> = match self.get {
+                    Some(get) => Rc::new(move |s, _| get(s).close()),
+                    None => Rc::new(|_, _| {}),
                 };
-                trig = trig.child(menu(cx, list_key, trig_key, entry.items, close_fn));
+                // The pointer going over another button of the bar opens that one's menu.
+                let mut popup = dropdown_menu(cx, &list_key, &trig_key, entry.items, close_fn)
+                    .hover_through(self.key.clone());
+                if let Some(get) = self.get {
+                    let menu_base = base.clone();
+                    popup = popup.on_key_with(move |s, a, ev: &KeyEvent| {
+                        if ev.mods.ctrl || ev.mods.alt || ev.mods.cmd || count == 0 {
+                            return false;
+                        }
+                        match ev.key.as_str() {
+                            "ArrowRight" => {
+                                let next = (i + 1) % count;
+                                a.focus(format!("{menu_base}:m:{next}"));
+                                get(s).step(1, count);
+                                true
+                            }
+                            "ArrowLeft" => {
+                                let prev = (i + count - 1) % count;
+                                a.focus(format!("{menu_base}:m:{prev}"));
+                                get(s).step(-1, count);
+                                true
+                            }
+                            _ => false,
+                        }
+                    });
+                }
+                trig = trig.child(popup);
             }
             bar = bar.child(trig);
         }

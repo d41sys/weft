@@ -40,6 +40,8 @@ pub(crate) enum WindowCommand {
     Front(WindowId),
     /// The badge on the Dock icon.
     Badge(Option<String>),
+    /// The window's title.
+    Title(WindowId, String),
     RepresentedFile(WindowId, Option<PathBuf>, bool),
     AppIcon(Option<RgbaImage>),
     /// Ends the run, when the first scene lets it.
@@ -102,6 +104,14 @@ impl Windows {
     /// Puts `label` on the application's Dock icon; `None` takes it off.
     pub fn set_badge(&self, label: Option<String>) {
         self.queue.borrow_mut().push(WindowCommand::Badge(label));
+    }
+
+    /// Names a window: its title bar, the system's window list, and the page's title on the
+    /// web. An id the host has no window for is ignored.
+    pub fn set_title(&self, id: WindowId, title: String) {
+        self.queue
+            .borrow_mut()
+            .push(WindowCommand::Title(id, title));
     }
 
     /// Sets the file shown in a window's title bar and whether it has unsaved changes.

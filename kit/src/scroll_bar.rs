@@ -35,7 +35,11 @@ impl ScrollBar {
 
     /// Sets the thumb thickness in logical px (default `6.0`).
     pub fn thickness(mut self, px: f32) -> Self {
-        self.thickness = px.clamp(3.0, 14.0);
+        self.thickness = if px.is_finite() {
+            px.clamp(3.0, 14.0)
+        } else {
+            6.0
+        };
         self
     }
 
@@ -56,8 +60,13 @@ impl ScrollBar {
                 self.state.offset.y,
             )
         };
-        if content <= view + 0.5 || view <= 0.0 {
-            return el().key(self.key);
+        if !view.is_finite()
+            || !content.is_finite()
+            || !offset.is_finite()
+            || content <= view + 0.5
+            || view <= 0.0
+        {
+            return el().key(self.key).a11y_hidden(true);
         }
         let max_scroll = (content - view).max(1.0);
         let frac = (view / content).clamp(0.08, 1.0);
@@ -69,6 +78,7 @@ impl ScrollBar {
 
         if self.horizontal {
             el().key(self.key)
+                .a11y_hidden(true)
                 .w(view)
                 .h(self.thickness + 4.0)
                 .shrink(0.0)
@@ -84,6 +94,7 @@ impl ScrollBar {
                 )
         } else {
             el().key(self.key)
+                .a11y_hidden(true)
                 .w(self.thickness + 4.0)
                 .h(view)
                 .shrink(0.0)

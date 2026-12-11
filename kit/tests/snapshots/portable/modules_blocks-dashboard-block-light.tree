@@ -1,0 +1,454 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,270
+   navigation #nav @21,133,230,1016 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,0
+    button #nav:group:modules @21,673,230,32 lb="Modules" tab
+     text @31,681,188,16 t="Modules"
+     image @227,682,14,14 deco
+    generic #nav:group:modules:wrap @21,707,230,0
+    button #nav:group:blocks @21,709,230,32 lb="Blocks" tab
+     text @31,717,188,16 t="Blocks"
+     image @227,718,14,14 deco
+    generic #nav:group:blocks:wrap @21,743,230,406
+     generic #nav:group:blocks:body @21,743,230,406
+      link #nav:/blocks/hero-section @21,743,230,32 lb="HeroSection" tab
+       text @47,751,194,16 t="HeroSection"
+      link #nav:/blocks/cta-banner @21,777,230,32 lb="CtaBanner" tab
+       text @47,785,194,16 t="CtaBanner"
+      link #nav:/blocks/family-footer @21,811,230,32 lb="FamilyFooter" tab
+       text @47,819,194,16 t="FamilyFooter"
+      link #nav:/blocks/testimonial-grid @21,845,230,32 lb="TestimonialGrid" tab
+       text @47,853,194,16 t="TestimonialGrid"
+      link #nav:/blocks/split-showcase @21,879,230,32 lb="SplitShowcase" tab
+       text @47,887,194,16 t="SplitShowcase"
+      link #nav:/blocks/resource-directory @21,913,230,32 lb="ResourceDirectory" tab
+       text @47,921,194,16 t="ResourceDirectory"
+      link #nav:/blocks/slide-deck-preview @21,947,230,32 lb="SlideDeckPreview" tab
+       text @47,955,194,16 t="SlideDeckPreview"
+      link #nav:/blocks/bento-grid @21,981,230,32 lb="BentoGrid" tab
+       text @47,989,194,16 t="BentoGrid"
+      link #nav:/blocks/auth-card @21,1015,230,32 lb="AuthCard" tab
+       text @47,1023,194,16 t="AuthCard"
+      link #nav:/blocks/dashboard-block @21,1049,230,32 lb="DashboardBlock" tab
+       text @47,1057,194,16 t="DashboardBlock"
+      link #nav:/blocks/onboarding-block @21,1083,230,32 lb="OnboardingBlock" tab
+       text @47,1091,194,16 t="OnboardingBlock"
+      link #nav:/blocks/settings-page-block @21,1117,230,32 lb="SettingsPageBlock" tab
+       text @47,1125,194,16 t="SettingsPageBlock"
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Blocks / DashboardBlock"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,684
+    generic #page-dashboard-block @280,68,800,668
+     generic @280,68,800,92
+      heading @280,68,800,34 t="DashboardBlock"
+      text @280,110,800,22 t="An analytics dashboard: a header with a time range, four figures, a line chart and a pie chart."
+      generic @280,140,800,20
+       generic @280,140,53.06,20
+        text @289,143,35.06,14 t="Blocks"
+       text @341.06,142,132.05,16 t="weft_kit::DashboardBlock"
+     generic #dashboard-block-basic @280,184,800,552
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Analytics"
+       text @301,229,758,18 t="A header with a live dot and a 7d / 30d / 90d switch, four KPI cards, a line chart and a pie."
+      generic @301,259,758,378
+       region #dashboard @301,259,758,378 lb="Analytics dashboard"
+        generic @316,274,728,37
+         generic @316,274,540,37
+          text @316,274,540,19 t="Cloud telemetry"
+          status @316,295,540,16 lb="Live telemetry · 120 Hz Metal"
+           generic @316,296,14,14
+            generic @319,299,8,8
+           text @334,295,179.31,16 t="Live telemetry · 120 Hz Metal"
+         tablist #dashboard:rng @866,278.5,178,28 lb="Time range"
+          tab #dashboard:rng:0 @870,282.5,56,20 lb="7d" tab
+           generic #dashboard:rng:pill:0 @870,282.5,56,20
+           text @890.53,284.5,14.94,16 t="7d"
+          tab #dashboard:rng:1 @927,282.5,56,20 lb="30d" tab
+           text @942.71,284.5,24.58,16 t="30d"
+          tab #dashboard:rng:2 @984,282.5,56,20 lb="90d" tab
+           text @999.69,284.5,24.62,16 t="90d"
+        generic @316,323,728,61
+         generic @316,323,176,61
+          text @327,334,154,14 t="Active seats"
+          generic @327,352,154,21
+           text @327,352,89.93,21 t="14,280"
+           generic @422.93,352.5,58.07,20
+            text @431.93,355.5,40.07,14 t="+18.4%"
+         generic @500,323,176,61
+          text @511,334,154,14 t="Frame p99"
+          generic @511,352,154,21
+           text @511,352,94.74,21 t="2.39 ms"
+           generic @611.74,352.5,53.26,20
+            text @620.74,355.5,35.26,14 t="-11.2%"
+         generic @684,323,176,61
+          text @695,334,154,14 t="Builds / day"
+          generic @695,352,154,21
+           text @695,352,98.24,21 t="4,912"
+           generic @799.24,352.5,49.76,20
+            text @808.24,355.5,31.76,14 t="+6.1%"
+         generic @868,323,176,61
+          text @879,334,154,14 t="Crash rate"
+          generic @879,352,154,21
+           text @879,352,72.06,21 t="0.01%"
+           generic @957.06,352.5,75.94,20
+            text @966.06,355.5,57.94,14 t="Within SLO"
+        generic @316,396,728,226
+         generic @316,396,397.53,226
+          image #dashboard:line @316,396,397.53,226 lb="Throughput"
+           generic @329,409,371.53,200
+            list #dashboard:line:legend @329,409,371.53,16
+             listitem #dashboard:line:legend:0 @329,409,108.53,16 lb="Requests (k)"
+              generic @329,413,8,8
+              text @343,409,66.07,16 t="Requests (k)"
+              generic @415.07,409,22.46,16
+               generic @415.07,409,22.46,16
+                text @426.53,409,11,16 t="—"
+             listitem #dashboard:line:legend:1 @449.53,409,105.03,16 lb="GPU hits (k)"
+              generic @449.53,413,8,8
+              text @463.53,409,62.57,16 t="GPU hits (k)"
+              generic @532.1,409,22.46,16
+               generic @532.1,409,22.46,16
+                text @543.56,409,11,16 t="—"
+            generic @329,433,371.53,148
+             generic @329,433,22.46,148
+              text @329,567,22.46,14 t="20"
+              text @329,533.47,22.46,14 t="40"
+              text @329,499.94,22.46,14 t="60"
+              text @329,466.41,22.46,14 t="80"
+              text @329,432.88,22.46,14 t="100"
+             generic #dashboard:line:plot @359.46,433,341.07,148
+              image #dashboard:line:grid @359.46,433,341.07,148 deco trim_end=1 trim_start=0
+              generic #dashboard:line:zero @359.46,575,341.07,1
+              image #dashboard:line:area:0:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
+              image #dashboard:line:line:0:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
+              image #dashboard:line:area:1:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
+              image #dashboard:line:line:1:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
+              generic @359.46,433,341.07,148
+               generic @359.46,433,341.07,148
+               generic @700.53,433,0,148
+                generic #dashboard:line:end:0 @697.03,444.08,7,7
+               generic @700.53,433,0,148
+              generic @359.46,433,341.07,148
+               generic @359.46,433,341.07,148
+               generic @700.53,433,0,148
+                generic #dashboard:line:end:1 @697.03,517.85,7,7
+               generic @700.53,433,0,148
+            generic @329,589,371.53,20
+             generic @329,589,30.46,20
+             generic @359.46,589,341.07,20
+              generic @359.46,589,341.07,20
+               generic @359.46,589,0,20
+               generic @359.46,589,0,20
+                generic @359.46,589,112,20
+                 text @359.46,592,23.03,14 t="Mon"
+               generic @359.46,589,341.07,20
+              generic @359.46,589,341.07,20
+               generic @359.46,589,56.85,20
+               generic @416.31,589,0,20
+                generic @360.31,589,112,20
+                 text @406.7,592,19.21,14 t="Tue"
+               generic @416.31,589,284.23,20
+              generic @359.46,589,341.07,20
+               generic @359.46,589,113.69,20
+               generic @473.15,589,0,20
+                generic @417.15,589,112,20
+                 text @461.44,592,23.43,14 t="Wed"
+               generic @473.15,589,227.38,20
+              generic @359.46,589,341.07,20
+               generic @359.46,589,170.54,20
+               generic @530,589,0,20
+                generic @474,589,112,20
+                 text @519.94,592,20.11,14 t="Thu"
+               generic @530,589,170.54,20
+              generic @359.46,589,341.07,20
+               generic @359.46,589,227.38,20
+               generic @586.84,589,0,20
+                generic @530.84,589,112,20
+                 text @580.3,592,13.08,14 t="Fri"
+               generic @586.84,589,113.69,20
+              generic @359.46,589,341.07,20
+               generic @359.46,589,284.23,20
+               generic @643.69,589,0,20
+                generic @587.69,589,112,20
+                 text @635.27,592,16.83,14 t="Sat"
+               generic @643.69,589,56.85,20
+              generic @359.46,589,341.07,20
+               generic @359.46,589,341.07,20
+               generic @700.53,589,0,20
+                generic @588.53,589,112,20
+                 text @680.47,592,20.06,14 t="Sun"
+               generic @700.53,589,0,20
+         generic @723.53,396,320.47,226
+          group #dashboard:donut @736.53,450,294.47,118 lb="Runtime share"
+           generic @736.53,450,294.47,118
+            image #dashboard:donut:pie @736.53,450,118,118 lb="Runtime share"
+             image @736.53,450,118,118 deco trim_end=1 trim_start=0
+             image #dashboard:donut:s:0 @736.53,450,118,118 deco trim_end=0.57 trim_start=0
+             image #dashboard:donut:s:1 @736.53,450,118,118 deco trim_end=0.84 trim_start=0.58
+             image #dashboard:donut:s:2 @736.53,450,118,118 deco trim_end=0.99 trim_start=0.85
+             generic @766.52,491,58.03,36
+              text @766.52,491,58.03,21 t="99.9%"
+              text @777.76,513,35.55,14 t="uptime"
+            list #dashboard:donut:legend @872.53,471,158.47,76
+             listitem #dashboard:donut:legend:0 @872.53,471,158.47,24 lb="macOS"
+              generic @878.53,479,8,8
+              text @892.53,474,101.29,18 t="macOS"
+              text #dashboard:donut:legend:0:value @999.82,476,25.18,14 lb="58%"
+               generic #dashboard:donut:legend:0:value:p1:slot @999.82,476,7.13,14
+                generic #dashboard:donut:legend:0:value:p1 @999.82,406,7.13,154
+                 generic @999.82,406,7.13,14
+                  text @999.82,406,7.13,14 t="0"
+                 generic @999.82,420,7.13,14
+                  text @999.82,420,7.13,14 t="1"
+                 generic @999.82,434,7.13,14
+                  text @999.82,434,7.13,14 t="2"
+                 generic @999.82,448,7.13,14
+                  text @999.82,448,7.13,14 t="3"
+                 generic @999.82,462,7.13,14
+                  text @999.82,462,7.13,14 t="4"
+                 generic @999.82,476,7.13,14
+                  text @999.82,476,7.13,14 t="5"
+                 generic @999.82,490,7.13,14
+                  text @999.82,490,7.13,14 t="6"
+                 generic @999.82,504,7.13,14
+                  text @999.82,504,7.13,14 t="7"
+                 generic @999.82,518,7.13,14
+                  text @999.82,518,7.13,14 t="8"
+                 generic @999.82,532,7.13,14
+                  text @999.82,532,7.13,14 t="9"
+                 generic @999.82,546,7.13,14
+                  text @999.82,546,7.13,14 t="0"
+                generic @999.82,476,7.13,2
+                generic @999.82,488,7.13,2
+               generic #dashboard:donut:legend:0:value:p0:slot @1006.95,476,7.13,14
+                generic #dashboard:donut:legend:0:value:p0 @1006.95,364,7.13,154
+                 generic @1006.95,364,7.13,14
+                  text @1006.95,364,7.13,14 t="0"
+                 generic @1006.95,378,7.13,14
+                  text @1006.95,378,7.13,14 t="1"
+                 generic @1006.95,392,7.13,14
+                  text @1006.95,392,7.13,14 t="2"
+                 generic @1006.95,406,7.13,14
+                  text @1006.95,406,7.13,14 t="3"
+                 generic @1006.95,420,7.13,14
+                  text @1006.95,420,7.13,14 t="4"
+                 generic @1006.95,434,7.13,14
+                  text @1006.95,434,7.13,14 t="5"
+                 generic @1006.95,448,7.13,14
+                  text @1006.95,448,7.13,14 t="6"
+                 generic @1006.95,462,7.13,14
+                  text @1006.95,462,7.13,14 t="7"
+                 generic @1006.95,476,7.13,14
+                  text @1006.95,476,7.13,14 t="8"
+                 generic @1006.95,490,7.13,14
+                  text @1006.95,490,7.13,14 t="9"
+                 generic @1006.95,504,7.13,14
+                  text @1006.95,504,7.13,14 t="0"
+                generic @1006.95,476,7.13,2
+                generic @1006.95,488,7.13,2
+               generic @1014.08,476,10.92,14
+                text @1014.08,476,10.92,14 t="%"
+             listitem #dashboard:donut:legend:1 @872.53,497,158.47,24 lb="Linux"
+              generic @878.53,505,8,8
+              text @892.53,500,101.29,18 t="Linux"
+              text #dashboard:donut:legend:1:value @999.82,502,25.18,14 lb="27%"
+               generic #dashboard:donut:legend:1:value:p1:slot @999.82,502,7.13,14
+                generic #dashboard:donut:legend:1:value:p1 @999.82,474,7.13,154
+                 generic @999.82,474,7.13,14
+                  text @999.82,474,7.13,14 t="0"
+                 generic @999.82,488,7.13,14
+                  text @999.82,488,7.13,14 t="1"
+                 generic @999.82,502,7.13,14
+                  text @999.82,502,7.13,14 t="2"
+                 generic @999.82,516,7.13,14
+                  text @999.82,516,7.13,14 t="3"
+                 generic @999.82,530,7.13,14
+                  text @999.82,530,7.13,14 t="4"
+                 generic @999.82,544,7.13,14
+                  text @999.82,544,7.13,14 t="5"
+                 generic @999.82,558,7.13,14
+                  text @999.82,558,7.13,14 t="6"
+                 generic @999.82,572,7.13,14
+                  text @999.82,572,7.13,14 t="7"
+                 generic @999.82,586,7.13,14
+                  text @999.82,586,7.13,14 t="8"
+                 generic @999.82,600,7.13,14
+                  text @999.82,600,7.13,14 t="9"
+                 generic @999.82,614,7.13,14
+                  text @999.82,614,7.13,14 t="0"
+                generic @999.82,502,7.13,2
+                generic @999.82,514,7.13,2
+               generic #dashboard:donut:legend:1:value:p0:slot @1006.95,502,7.13,14
+                generic #dashboard:donut:legend:1:value:p0 @1006.95,404,7.13,154
+                 generic @1006.95,404,7.13,14
+                  text @1006.95,404,7.13,14 t="0"
+                 generic @1006.95,418,7.13,14
+                  text @1006.95,418,7.13,14 t="1"
+                 generic @1006.95,432,7.13,14
+                  text @1006.95,432,7.13,14 t="2"
+                 generic @1006.95,446,7.13,14
+                  text @1006.95,446,7.13,14 t="3"
+                 generic @1006.95,460,7.13,14
+                  text @1006.95,460,7.13,14 t="4"
+                 generic @1006.95,474,7.13,14
+                  text @1006.95,474,7.13,14 t="5"
+                 generic @1006.95,488,7.13,14
+                  text @1006.95,488,7.13,14 t="6"
+                 generic @1006.95,502,7.13,14
+                  text @1006.95,502,7.13,14 t="7"
+                 generic @1006.95,516,7.13,14
+                  text @1006.95,516,7.13,14 t="8"
+                 generic @1006.95,530,7.13,14
+                  text @1006.95,530,7.13,14 t="9"
+                 generic @1006.95,544,7.13,14
+                  text @1006.95,544,7.13,14 t="0"
+                generic @1006.95,502,7.13,2
+                generic @1006.95,514,7.13,2
+               generic @1014.08,502,10.92,14
+                text @1014.08,502,10.92,14 t="%"
+             listitem #dashboard:donut:legend:2 @872.53,523,158.47,24 lb="Windows"
+              generic @878.53,531,8,8
+              text @892.53,526,101.29,18 t="Windows"
+              text #dashboard:donut:legend:2:value @999.82,528,25.18,14 lb="15%"
+               generic #dashboard:donut:legend:2:value:p1:slot @999.82,528,7.13,14
+                generic #dashboard:donut:legend:2:value:p1 @999.82,514,7.13,154
+                 generic @999.82,514,7.13,14
+                  text @999.82,514,7.13,14 t="0"
+                 generic @999.82,528,7.13,14
+                  text @999.82,528,7.13,14 t="1"
+                 generic @999.82,542,7.13,14
+                  text @999.82,542,7.13,14 t="2"
+                 generic @999.82,556,7.13,14
+                  text @999.82,556,7.13,14 t="3"
+                 generic @999.82,570,7.13,14
+                  text @999.82,570,7.13,14 t="4"
+                 generic @999.82,584,7.13,14
+                  text @999.82,584,7.13,14 t="5"
+                 generic @999.82,598,7.13,14
+                  text @999.82,598,7.13,14 t="6"
+                 generic @999.82,612,7.13,14
+                  text @999.82,612,7.13,14 t="7"
+                 generic @999.82,626,7.13,14
+                  text @999.82,626,7.13,14 t="8"
+                 generic @999.82,640,7.13,14
+                  text @999.82,640,7.13,14 t="9"
+                 generic @999.82,654,7.13,14
+                  text @999.82,654,7.13,14 t="0"
+                generic @999.82,528,7.13,2
+                generic @999.82,540,7.13,2
+               generic #dashboard:donut:legend:2:value:p0:slot @1006.95,528,7.13,14
+                generic #dashboard:donut:legend:2:value:p0 @1006.95,458,7.13,154
+                 generic @1006.95,458,7.13,14
+                  text @1006.95,458,7.13,14 t="0"
+                 generic @1006.95,472,7.13,14
+                  text @1006.95,472,7.13,14 t="1"
+                 generic @1006.95,486,7.13,14
+                  text @1006.95,486,7.13,14 t="2"
+                 generic @1006.95,500,7.13,14
+                  text @1006.95,500,7.13,14 t="3"
+                 generic @1006.95,514,7.13,14
+                  text @1006.95,514,7.13,14 t="4"
+                 generic @1006.95,528,7.13,14
+                  text @1006.95,528,7.13,14 t="5"
+                 generic @1006.95,542,7.13,14
+                  text @1006.95,542,7.13,14 t="6"
+                 generic @1006.95,556,7.13,14
+                  text @1006.95,556,7.13,14 t="7"
+                 generic @1006.95,570,7.13,14
+                  text @1006.95,570,7.13,14 t="8"
+                 generic @1006.95,584,7.13,14
+                  text @1006.95,584,7.13,14 t="9"
+                 generic @1006.95,598,7.13,14
+                  text @1006.95,598,7.13,14 t="0"
+                generic @1006.95,528,7.13,2
+                generic @1006.95,540,7.13,2
+               generic @1014.08,528,10.92,14
+                text @1014.08,528,10.92,14 t="%"
+      generic @301,649,758,18
+       generic @301,649,758,18
+        text @301,649,7.31,18 t="•"
+        text @316.31,649,742.69,18 t="The range is an index; the app supplies the series for it."
+      generic #dashboard-block-basic:code @301,679,758,36
+       button #dashboard-block-basic:code:header @301,679,758,36 lb="Code" tab
+        image #dashboard-block-basic:code:header:chevron @313,690,14,14 deco
+        text @335,689,712,16 t="Code"
+       generic #dashboard-block-basic:code:wrap @301,715,758,0

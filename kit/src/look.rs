@@ -3,27 +3,64 @@
 use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
-use weft::{Act, Align, Builtin, Color, ColorExt, Cursor, Cx, El, Role, Theme, icon, row, text};
+use weft::{
+    Act, Builtin, Color, ColorExt, Cursor, Cx, El, Family, Key, Repeat, Theme, col, icon, text,
+};
 
 use crate::choice::Tone;
 
-/// What a part tells the app: the state, the window, and what happened.
-pub(crate) type Handler<S, T> = Rc<dyn Fn(&mut S, &mut Act, T)>;
+/// How far a standalone pressable sinks while it is held ([`Pressing::press`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Press {
+    /// A button, a pill, a tag, a trigger: `0.97`.
+    Standard,
+    /// A small square (an icon button, a switch, a checkbox): `0.95`, the Toolbar's press.
+    Compact,
+    /// A large card or tile: `0.99`.
+    Card,
+}
 
-/// What a part runs when it is pressed.
-pub(crate) type Action<S> = Rc<dyn Fn(&mut S, &mut Act)>;
-
-/// The fill of a quiet thing under the pointer (shadcn `--accent`: zinc-100 / zinc-800).
-pub(crate) fn hover(t: &Theme) -> Color {
-    if t.scheme.is_dark() {
-        t.colors.overlay
-    } else {
-        t.colors.sunken
+impl Press {
+    /// The scale a held element is drawn at, about its centre.
+    pub const fn scale(self) -> f32 {
+        match self {
+            Press::Standard => 0.97,
+            Press::Compact => 0.95,
+            Press::Card => 0.99,
+        }
     }
 }
 
-/// The fill of a thing that is held down (tactile active step: zinc-200 / zinc-700).
-pub(crate) fn held(t: &Theme) -> Color {
+/// The one press feedback of the kit, the Toolbar's: held, the element sinks to the scale of
+/// its [`Press`] over the theme's quick time, and comes back when it is let go. For a thing
+/// pressed on its own (a button, a tag, a card, a cell). Never for a row that opens a section
+/// or sits in a menu, a list or a tree: a [`Disclosure`](crate::Disclosure), an
+/// [`OptionRow`](crate::OptionRow), a tree item. Those only highlight, and an expandable moves
+/// with [`disclosure_body`].
+pub trait Pressing {
+    /// Sinks the element as `kind` says while it is held. It sets the element's `animate` to the
+    /// quick time, so an `animate` that the element needs to be other goes after it.
+    fn press(self, t: &Theme, kind: Press) -> Self;
+
+    /// Sinks the element as `kind` says while it is held, and sets no `animate`: for a handle
+    /// the pointer drags (a gradient stop, an event on a calendar), whose place has to follow
+    /// the pointer at once rather than ease after it, and for an element whose motion is the
+    /// app's (a custom trigger).
+    fn press_in_place(self, kind: Press) -> Self;
+}
+
+impl<S> Pressing for El<S> {
+    fn press(self, t: &Theme, kind: Press) -> Self {
+        self.pressed_scale(kind.scale()).animate(quick(t))
+    }
+
+    fn press_in_place(self, kind: Press) -> Self {
+        self.pressed_scale(kind.scale())
+    }
+}
+
+/// Canonical floating overlay border color (`line_strong` in dark, `line` in light).
+pub(crate) fn overlay_border(t: &Theme) -> Color {
     if t.scheme.is_dark() {
         t.colors.line_strong
     } else {
@@ -31,60 +68,523 @@ pub(crate) fn held(t: &Theme) -> Color {
     }
 }
 
-/// Subtle neutral fill for a selected row or item (shadcn active sidebar/list look).
-pub(crate) fn selected_fill(t: &Theme) -> Color {
-    if t.scheme.is_dark() {
-        t.colors.overlay
-    } else {
-        t.colors.sunken
+/// The corner of every floating surface: a menu panel's, a popover's, a picker's. It is the
+/// frame of the kit's one inset ([`Inset::of`]), so the rows a menu holds at that inset are
+/// concentric with it, and a floating surface rounds like a field or a bar.
+pub(crate) fn overlay_radius(t: &Theme) -> f32 {
+    Inset::of(t).outer()
+}
+
+/// Applies the canonical floating overlay surface (`c.raised`, theme overlay border,
+/// [`overlay_radius`], and standard popover enter/exit transitions). What sits inside takes its
+/// corners from the surface's by [`Inset`].
+pub(crate) fn overlay_surface<S>(t: &Theme, el: El<S>) -> El<S> {
+    el.fill(t.colors.raised)
+        .border(1.0, overlay_border(t))
+        .radius(overlay_radius(t))
+        .enter(popover_enter(t))
+        .exit(popover_exit(t))
+}
+
+/// The chevron of everything that opens and closes, the [`Nav`](crate::Nav) group's:
+/// `Builtin::ChevronRight` turning `0° -> 90°` on [`slip_spring`].
+pub(crate) fn disclosure_chevron<S>(open: bool, size: f32, color: Color) -> El<S> {
+    icon(Builtin::ChevronRight)
+        .size(size)
+        .color(color)
+        .el()
+        .shrink(0.0)
+        .rotate(if open { 90.0 } else { 0.0 })
+        .animate(slip_spring())
+}
+
+/// The one expand and collapse of the kit, the [`Nav`](crate::Nav) group's: a clipped wrapper
+/// keyed `<key>:wrap` whose height eases on [`expand_spring`] (what is below moves with it),
+/// and while open (`Some`) the `body`, keyed `<key>:body`, which slips in from 4 px up as it
+/// fades in and fades back up as it goes. Every section that opens and closes is drawn through
+/// it, or through [`expand_body`] when its parts have keys of their own. A closed section's body
+/// is `None`, so a caller does not build what it would not show.
+pub(crate) fn disclosure_body<S>(key: impl Into<Key>, t: &Theme, body: Option<El<S>>) -> El<S> {
+    let key = key.into();
+    expand_body(
+        col().key(format!("{key}:wrap")).w_full(),
+        body.map(|body| body.key(format!("{key}:body"))),
+        t,
+    )
+}
+
+/// [`disclosure_body`] for parts the caller keys: `wrap` (keyed, and laid out from its top)
+/// clips and eases its height, and `body`, shown while it is `Some`, slips in and out.
+pub(crate) fn expand_body<S>(wrap: El<S>, body: Option<El<S>>, t: &Theme) -> El<S> {
+    let wrap = eased_height(wrap.clip());
+    match body {
+        Some(body) => wrap.child(body.enter(reveal_slip(-4.0)).exit(collapse_exit(t))),
+        None => wrap,
     }
 }
 
-/// shadcn `animate-in fade-in-0 zoom-in-95 slide-in-from-top-2` for popovers and menus.
-pub(crate) fn popover_enter(t: &Theme) -> Transition {
+/// A box whose height eases to what its content asks for on [`expand_spring`], the motion of
+/// [`disclosure_body`], for content that grows or shrinks in place without a section that
+/// opens (a code block shown whole, a stack of alerts, a form that becomes its result). The
+/// box must be keyed or stay at its place in the tree.
+pub(crate) fn eased_height<S>(e: El<S>) -> El<S> {
+    e.ease_height(expand_spring())
+}
+
+/// [`eased_height`] along the width: a box whose width eases to what it asks for on
+/// [`expand_spring`] (its own `w`, or what its content takes up), and what is after it in its
+/// row moves with it. What is in it is laid out at the width it is held to, so give what must
+/// not reflow a width of its own (a pane that becomes a rail). The box must be keyed or stay
+/// at its place in the tree.
+pub(crate) fn eased_width<S>(e: El<S>) -> El<S> {
+    e.ease_width(expand_spring())
+}
+
+/// [`expand_body`] along a row: `wrap` (keyed) eases its width, clipping what is in it while it
+/// is on its way (at rest it does not, so the focus rings of what is in it show whole), and
+/// `body`, shown while it is `Some`, slips in from 4 px toward the start as it fades in and
+/// slips back as it goes (the tabs of a group in a strip that folds).
+pub(crate) fn expand_along<S>(wrap: El<S>, body: Option<El<S>>, t: &Theme) -> El<S> {
+    let wrap = eased_width(wrap);
+    match body {
+        Some(body) => wrap.child(
+            body.enter(
+                Transition::fade(expand_spring())
+                    .offset(-4.0, 0.0)
+                    .along_line(),
+            )
+            .exit(Transition::fade(quick(t)).offset(-4.0, 0.0).along_line()),
+        ),
+        None => wrap,
+    }
+}
+
+/// A row of a flat list that opens and closes its rows in place (a [`Tree`](crate::Tree)): it
+/// moves to its place on [`expand_spring`], so the rows below an opened item slide down to make
+/// room as [`disclosure_body`] pushes what is below it. A row shown because an item above it
+/// was just opened starts `unfold` px up, in the place of the item's first row (never over the
+/// item, so a press on the item still reaches it), and fades in on the same spring: the rows
+/// unfold in order and never cross the ones sliding down.
+pub(crate) fn expand_row<S>(row: El<S>, unfold: Option<f32>) -> El<S> {
+    let row = row.animate(expand_spring());
+    match unfold {
+        Some(dy) => row.enter(Transition::fade(expand_spring()).offset(0.0, -dy)),
+        None => row,
+    }
+}
+
+/// The one rule for a button, pill or cell nested in a framed container (a field's trailing
+/// button, a segment in its track, a menu in its bar, a send button in its composer): it sits
+/// [`Inset::gap`] px in from the frame's outer edge, its line included, on every side it is
+/// near (top, bottom, start and end), and the frame's corners are the nested element's
+/// [`Inset::radius`] plus that gap ([`Inset::outer`]), so the two curves share a centre and the
+/// inner one keeps a real radius.
+///
+/// The kit nests at one gap, [`Inset::GAP`], everywhere: a frame takes its radius and its
+/// height from what it holds ([`Inset::of`], [`Inset::around`]), never the other way round.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Inset {
+    /// From the frame's outer edge, its line included, to the nested element, on every side.
+    pub gap: f32,
+    /// The corner radius of the nested element.
+    pub radius: f32,
+}
+
+impl Inset {
+    /// The gap of every nested bar, track, group and field: from the frame's outer edge, its
+    /// line included, to what it holds.
+    pub const GAP: f32 = 4.0;
+
+    /// The kit's nesting: a box rounded by the theme's small radius, [`Inset::GAP`] in from a
+    /// frame rounded by [`Inset::outer`].
+    pub fn of(t: &Theme) -> Inset {
+        Inset::around(t.radii.small)
+    }
+
+    /// A box rounded by `radius` (half its height for a pill), [`Inset::GAP`] in from its frame.
+    pub const fn around(radius: f32) -> Inset {
+        Inset {
+            gap: Inset::GAP,
+            radius,
+        }
+    }
+
+    /// A box `gap` px in from a frame whose corners something else fixes (an overlay's
+    /// surface): the frame's radius less the gap, so the two stay concentric. Prefer
+    /// [`Inset::of`], which keeps the inner radius real.
+    pub fn at(frame_r: f32, gap: f32) -> Inset {
+        Inset {
+            gap,
+            radius: (frame_r - gap).max(0.0),
+        }
+    }
+
+    /// The corner radius of the frame: the nested element's plus the gap. A square element
+    /// (a theme with no rounding) sits in a square frame.
+    pub fn outer(self) -> f32 {
+        if self.radius > 0.0 {
+            self.radius + self.gap
+        } else {
+            0.0
+        }
+    }
+
+    /// The height of a frame that holds an element `inner` px high.
+    pub fn frame(self, inner: f32) -> f32 {
+        inner + 2.0 * self.gap
+    }
+
+    /// The height of what fills a frame `frame` px high.
+    pub fn inner(self, frame: f32) -> f32 {
+        (frame - 2.0 * self.gap).max(0.0)
+    }
+
+    /// The padding a frame with a `line` px line puts inside it, so what it holds sits at the
+    /// gap; nested siblings sit this far apart, so the room round each is the same.
+    pub fn pad(self, line: f32) -> f32 {
+        (self.gap - line).max(0.0)
+    }
+}
+
+/// The mark of what is chosen in a row of items (the pill of a segmented control, the line
+/// under a tab, the bar beside a nav link), drawn inside the chosen item only. It slides and
+/// stretches from the item it left to the one it is in on [`slip_spring`]: every mark given the
+/// same `group` is one mark on the screen (`El::shared`). `group` names the whole strip, as
+/// `<strip key>:mark`; the mark's own key can name the item.
+pub fn selection_mark<S>(group: impl Into<Key>, mark: El<S>) -> El<S> {
+    mark.shared(group).animate(slip_spring())
+}
+
+/// Which way a selection went, for [`switch_in`]: the new content comes in from that side.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Travel {
+    /// No side: it rises 5 px as it fades in (a tab panel).
+    #[default]
+    Fade,
+    /// To a later item: it comes from the end side.
+    Forward,
+    /// To an earlier item: it comes from the start side.
+    Back,
+    /// No side, between the levels of one thing (a calendar's days, months and years): it
+    /// grows in from a little smaller as it fades in.
+    Zoom,
+}
+
+impl Travel {
+    /// The way from item `from` to item `to`; [`Travel::Fade`] when there was none before or it
+    /// is the same.
+    pub fn between(from: Option<usize>, to: usize) -> Travel {
+        match from {
+            Some(f) if to > f => Travel::Forward,
+            Some(f) if to < f => Travel::Back,
+            _ => Travel::Fade,
+        }
+    }
+}
+
+/// The one switch of the kit: content that takes the place of other content when a selection
+/// changes (a tab panel, a slide, a step). Give it a `key` of its own per selection, as
+/// `<panel>:<selected id>`: the new content slips in from the side `travel` says (mirrored where
+/// the layout runs right to left) while the content it replaces fades out where it was.
+pub fn switch_in<S>(key: impl Into<Key>, travel: Travel, t: &Theme, content: El<S>) -> El<S> {
+    let enter = match travel {
+        Travel::Fade => reveal_slip(5.0),
+        Travel::Forward => Transition::fade(expand_spring())
+            .offset(24.0, 0.0)
+            .along_line()
+            .scale(0.98),
+        Travel::Back => Transition::fade(expand_spring())
+            .offset(-24.0, 0.0)
+            .along_line()
+            .scale(0.98),
+        Travel::Zoom => Transition::fade(expand_spring()).scale(0.94),
+    };
+    content
+        .key(key)
+        .enter(enter)
+        .exit(Transition::fade(quick(t)).scale(0.98))
+}
+
+/// What a part tells the app: the state, the window, and what happened.
+pub(crate) type Handler<S, T> = Rc<dyn Fn(&mut S, &mut Act, T)>;
+
+/// What a part runs when it is pressed.
+pub(crate) type Action<S> = Rc<dyn Fn(&mut S, &mut Act)>;
+
+/// Translucent hover veil for transparent / ghost controls (rows, icon buttons, tabs, menus).
+/// Composites cleanly over any parent surface (`page`, `raised`, `sunken`, `overlay`) so hover
+/// never duplicates the background color.
+pub fn hover_veil(t: &Theme) -> Color {
+    hover(t)
+}
+
+/// Translucent hover veil for transparent / ghost controls (rows, icon buttons, tabs, menus).
+/// Composites cleanly over any parent surface (`page`, `raised`, `sunken`, `overlay`) so hover
+/// never duplicates the background color.
+pub(crate) fn hover(t: &Theme) -> Color {
+    if t.scheme.is_dark() {
+        Color::WHITE.with_alpha(0.07)
+    } else {
+        Color::BLACK.with_alpha(0.05)
+    }
+}
+
+/// Translucent pressed veil for transparent / ghost controls.
+pub(crate) fn held(t: &Theme) -> Color {
+    if t.scheme.is_dark() {
+        Color::WHITE.with_alpha(0.13)
+    } else {
+        Color::BLACK.with_alpha(0.10)
+    }
+}
+
+/// Translucent active/selected fill for list, sidebar, tab, and menu items.
+/// Clearly stronger than [`hover`] and distinct on every parent surface.
+pub(crate) fn selected_fill(t: &Theme) -> Color {
+    if t.scheme.is_dark() {
+        Color::WHITE.with_alpha(0.11)
+    } else {
+        Color::BLACK.with_alpha(0.085)
+    }
+}
+
+/// Hover fill for an already-selected item (steps noticeably above [`selected_fill`]).
+pub(crate) fn hover_selected(t: &Theme) -> Color {
+    if t.scheme.is_dark() {
+        Color::WHITE.with_alpha(0.15)
+    } else {
+        Color::BLACK.with_alpha(0.115)
+    }
+}
+
+/// Opaque hover fill shifted cleanly away from an opaque resting `base` surface (`c.raised`,
+/// `c.sunken`, `c.overlay`, etc.) so hover never duplicates the resting fill or swallows child
+/// badges and dividers.
+pub(crate) fn hover_surface(t: &Theme, base: Color) -> Color {
+    if t.scheme.is_dark() {
+        base.mix(Color::WHITE, 0.065)
+    } else {
+        base.mix(Color::BLACK, 0.055)
+    }
+}
+
+/// Opaque pressed fill shifted cleanly further than [`hover_surface`] from an opaque `base`.
+pub(crate) fn held_surface(t: &Theme, base: Color) -> Color {
+    if t.scheme.is_dark() {
+        base.mix(Color::WHITE, 0.12)
+    } else {
+        base.mix(Color::BLACK, 0.10)
+    }
+}
+
+/// Returns the theme's text scale factor relative to the `13.0 px` baseline `sm` token,
+/// clamped to `[0.5, 4.0]` with a `1.0` fallback for non-finite or non-positive sizes.
+pub(crate) fn text_scale(t: &Theme) -> f32 {
+    let s = t.text.sm.size / 13.0;
+    if s.is_finite() && s > 0.0 {
+        s.clamp(0.5, 4.0)
+    } else {
+        1.0
+    }
+}
+
+/// Scales a `1.0x` pixel font size proportionally with [`Theme::with_text_scale`] (relative to
+/// the `13.0 px` baseline `sm` token) so widgets honor WCAG 2.2 SC 1.4.4 with zero 1.0x drift.
+pub(crate) fn scaled(t: &Theme, px: f32) -> f32 {
+    if !px.is_finite() || px <= 0.0 {
+        return 0.0;
+    }
+    px * text_scale(t)
+}
+
+/// Crisp input typography size inside text boxes, pickers, steppers, and editable fields
+/// (`12 px` on the default `13 px` `sm` scale — 1–2 px tighter than body copy).
+pub(crate) fn input_font_size(t: &Theme) -> f32 {
+    (t.text.sm.size - 1.0).max(11.0)
+}
+
+/// High-contrast resting border for interactive form controls (`Checkbox`, `Radio`, `Switch`,
+/// inputs) guaranteeing >= 3:1 edge contrast against `c.raised` in both dark and light schemes.
+pub(crate) fn control_border(t: &Theme) -> Color {
+    if t.scheme.is_dark() {
+        t.colors.text_faint
+    } else {
+        t.colors.line_strong
+    }
+}
+
+/// The border of a form control under the pointer (or pressed into): one step deeper than
+/// [`control_border`], at the same width.
+pub(crate) fn control_border_hover(t: &Theme) -> Color {
+    if t.scheme.is_dark() {
+        t.colors.text_muted
+    } else {
+        t.colors.text_faint
+    }
+}
+
+/// The line round a field's frame, the kit's one field focus: reached from the keyboard
+/// (`ring`), a 2 px accent line drawn at once; pressed into or typed in (`focused`), the line
+/// deepens one step at its width; under the pointer it deepens the same step. An `invalid`
+/// value keeps the danger line in every state. The extra width of the ring is taken from the
+/// frame's padding ([`FieldLine::give`]), so nothing inside moves.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct FieldLine {
+    color: Color,
+    width: f32,
+    ring: bool,
+    hover: Option<Color>,
+    eased: bool,
+}
+
+impl FieldLine {
+    /// The line of a field that is `live` (not disabled).
+    pub(crate) fn new(t: &Theme, live: bool, focused: bool, ring: bool, invalid: bool) -> Self {
+        let ring = ring && live;
+        let deep = control_border_hover(t);
+        let (color, width) = if invalid {
+            (t.colors.danger, if ring { 2.0 } else { 1.0 })
+        } else if ring {
+            (t.colors.accent, 2.0)
+        } else if live && focused {
+            (deep, 1.0)
+        } else {
+            (control_border(t), 1.0)
+        };
+        FieldLine {
+            color,
+            width,
+            ring,
+            hover: (live && !invalid && !ring).then_some(deep),
+            eased: true,
+        }
+    }
+
+    /// The line changes colour in one step: for a frame whose size moves on its own motion
+    /// (a box that eases to its height), which an `animate` would make trail its content.
+    pub(crate) fn stepped(mut self) -> Self {
+        self.eased = false;
+        self
+    }
+
+    /// What the line takes from the frame's padding past one pixel.
+    pub(crate) fn give(self) -> f32 {
+        self.width - 1.0
+    }
+
+    /// `frame` with the line: the ring arrives at once, the other lines ease between colours
+    /// unless [`FieldLine::stepped`].
+    pub(crate) fn on<S>(self, t: &Theme, frame: El<S>) -> El<S> {
+        let mut frame = frame.border(self.width, self.color);
+        if self.eased && !self.ring {
+            frame = frame.animate(quick(t));
+        }
+        match self.hover {
+            Some(deep) => frame.hover_border(deep),
+            None => frame,
+        }
+    }
+}
+
+/// Hidden characters as `count` drawn dots `size` px across in `ink`. A font's bullet sits on its
+/// baseline, below the middle of the line; these sit on the middle, level with an icon or a
+/// caret beside them.
+pub fn mask_dots<S>(t: &Theme, count: usize, size: f32, ink: Color) -> El<S> {
+    let dot = || {
+        weft::el()
+            .size(size, size)
+            .shrink(0.0)
+            .radius(t.radii.pill)
+            .fill(ink)
+    };
+    (0..count).fold(
+        weft::row()
+            .gap((size * 0.6).round())
+            .align(weft::Align::Center)
+            .shrink(0.0),
+        |dots, _| dots.child(dot()),
+    )
+}
+
+/// Subtle fade-and-zoom entrance animation for popovers and menus.
+pub fn popover_enter(t: &Theme) -> Transition {
     Transition::fade(snappy(t)).scale(0.95).offset(0.0, 4.0)
 }
 
-/// shadcn `animate-out fade-out-0 zoom-out-95` for popovers and menus.
-pub(crate) fn popover_exit(t: &Theme) -> Transition {
+/// Subtle fade-and-zoom exit animation for popovers and menus.
+pub fn popover_exit(t: &Theme) -> Transition {
     Transition::fade(quick(t)).scale(0.95)
 }
 
-/// shadcn modal dialog zoom-in + fade entrance.
+/// Modal dialog zoom-in + fade entrance.
 pub(crate) fn dialog_enter(t: &Theme) -> Transition {
     Transition::fade(gentle(t)).scale(0.95).offset(0.0, 6.0)
 }
 
-/// shadcn modal dialog zoom-out + fade exit.
+/// Modal dialog zoom-out + fade exit.
 pub(crate) fn dialog_exit(t: &Theme) -> Transition {
     Transition::fade(quick(t)).scale(0.95)
 }
 
-/// Crisp physical spring for gliding pill indicators, tabs, and rotating chevrons.
+/// Crisp physical spring for gliding pill indicators, tabs, sliders, and rotating chevrons.
 pub(crate) fn slip_spring() -> Motion {
-    Motion::spring_bouncy(0.28, 0.14)
+    Motion::spring_bouncy(0.19, 0.02)
 }
 
-/// Tactile physical spring with light bounce for switch thumbs.
+/// Tactile physical spring for switch thumbs (tight deceleration, never overshoots track).
 pub(crate) fn switch_spring() -> Motion {
-    Motion::spring_bouncy(0.24, 0.22)
+    Motion::spring_bouncy(0.18, 0.04)
+}
+
+/// Critically damped zero-overshoot spring for smooth `ease_height` expand/collapse animations.
+pub(crate) fn expand_spring() -> Motion {
+    Motion::spring_bouncy(0.24, 0.0)
 }
 
 /// Lively spring for checkmark, radio dot, and star pops.
 pub(crate) fn pop_spring() -> Motion {
-    Motion::spring_bouncy(0.22, 0.26)
+    Motion::spring_bouncy(0.20, 0.22)
 }
 
 /// Smooth slip-and-fade entrance for tab panels, pages, and collapsible reveals.
 pub(crate) fn reveal_slip(dy: f32) -> Transition {
-    Transition::fade(Motion::spring_bouncy(0.24, 0.06)).offset(0.0, dy)
+    Transition::fade(Motion::spring_bouncy(0.22, 0.0)).offset(0.0, dy)
 }
 
-/// Crisp horizontal slip-and-fade entrance for carousel slides.
-pub(crate) fn slide_slip() -> Transition {
-    Transition::fade(Motion::spring_bouncy(0.28, 0.10))
-        .offset(22.0, 0.0)
-        .scale(0.98)
+/// How a chart's line comes in: drawn from its start in 240 ms, `order` lines a little later
+/// each.
+pub(crate) fn draw_in(t: &Theme, order: usize) -> Transition {
+    Transition::new(Motion::ease(
+        0.24 + t.motion.fast * 0.5 * order.min(6) as f32,
+    ))
+    .draw(0.0)
+}
+
+/// How a mark of a sequence comes in (a chart's bar, a timeline's entry): it fades in from
+/// `(dx, dy)` away, where it grows from, and the `order`-th mark settles a little after the one
+/// before, so a row of bars sweeps in.
+pub(crate) fn mark_in(t: &Theme, order: usize, dx: f32, dy: f32) -> Transition {
+    Transition::fade(Motion::ease(
+        t.motion.normal * 1.5 + t.motion.fast * 0.5 * order.min(16) as f32,
+    ))
+    .offset(dx, dy)
+}
+
+/// Crisp exit transition paired with [`reveal_slip`] for switching & collapsing panels.
+pub(crate) fn collapse_exit(t: &Theme) -> Transition {
+    Transition::fade(Motion::ease(t.motion.fast)).offset(0.0, -4.0)
+}
+
+/// How a notice (a toast, an alert of a stack) comes in: it fades in a little small, `dy` away
+/// from its place on the side it comes from, and settles on the gentle spring. Pair it with
+/// [`notice_exit`] and `animate(gentle(t))`, so the others glide into the room it makes or leaves.
+pub(crate) fn notice_enter(t: &Theme, dy: f32) -> Transition {
+    Transition::fade(gentle(t)).scale(0.96).offset(0.0, dy)
+}
+
+/// How a notice goes: quickly, a little small, half of `dy` toward the side it came from.
+pub(crate) fn notice_exit(t: &Theme, dy: f32) -> Transition {
+    Transition::fade(quick(t)).scale(0.96).offset(0.0, dy * 0.5)
 }
 
 /// How a colour or a place changes: over the theme's quick time (reduced motion shortens it).
@@ -140,12 +640,52 @@ pub(crate) fn tone_color(t: &Theme, tone: Tone) -> Color {
 
 /// The text of a tone on its own tint: the tone moved towards the strong text colour until
 /// it reads on either scheme.
-pub(crate) fn tone_ink(t: &Theme, tone: Tone) -> Color {
+pub fn tone_ink(t: &Theme, tone: Tone) -> Color {
     let base = tone_color(t, tone);
     if tone == Tone::Neutral {
         return t.colors.text_body;
     }
     base.mix(t.colors.text_strong, 0.55)
+}
+
+/// A tone that reads on `surface`, a fill the theme does not own: the tone moved towards white
+/// or black, whichever stands out from `surface` more, until it reaches `4.5:1` against it.
+pub(crate) fn tone_on_surface(t: &Theme, tone: Tone, surface: Color) -> Color {
+    let base = tone_color(t, tone).with_alpha(1.0);
+    let toward = if surface.contrast(Color::WHITE) >= surface.contrast(Color::BLACK) {
+        Color::WHITE
+    } else {
+        Color::BLACK
+    };
+    (0..=20)
+        .map(|step| base.mix(toward, step as f32 / 20.0))
+        .find(|c| c.contrast(surface) >= 4.5)
+        .unwrap_or(toward)
+}
+
+/// The text on a solid `fill`: near black or white, whichever stands out more.
+pub(crate) fn ink_on_fill(fill: Color) -> Color {
+    let dark = Color::hex(0x09090B);
+    if fill.contrast(dark) >= fill.contrast(Color::WHITE) {
+        dark
+    } else {
+        Color::WHITE
+    }
+}
+
+/// A count as a badge writes it: the number, or `99+` past 99.
+pub(crate) fn count_words(n: u32) -> String {
+    if n > 99 { "99+".into() } else { n.to_string() }
+}
+
+/// High-contrast solid danger fill preserving `>= 4.5:1` WCAG 2.1 AA contrast with
+/// [`Color::WHITE`] ink across all light and dark themes.
+pub(crate) fn solid_danger_fill(t: &Theme) -> Color {
+    if t.scheme.is_dark() {
+        t.colors.danger.mix(Color::BLACK, 0.25)
+    } else {
+        t.colors.danger
+    }
 }
 
 /// The faint wash of a tone behind its text.
@@ -182,58 +722,92 @@ pub(crate) fn snap(v: f64, min: f64, max: f64, step: f64) -> f64 {
     (snapped * 1e9).round() / 1e9
 }
 
-/// A quiet button with words, as a banner or a toast has: hover and press shown, the ring for
-/// the keyboard.
-pub(crate) fn text_button<S: 'static>(
-    t: &Theme,
-    key: String,
-    label: &str,
-    ink: Color,
-    action: Action<S>,
+/// Words a soft band of light crosses over and over: the AI kit's "working on it" (a step being
+/// thought through, the output of a tool while it runs, a reply that has not begun). The words
+/// are drawn once, in `light` at about two thirds of its strength, and the band
+/// (`El::text_sheen`) lights them to full as it passes, measured on the laid-out line; it moves
+/// on the renderer's clock from the first frame, so the view does not run for it, and rests
+/// before the start between passes.
+/// One line, cut with an ellipsis where the box ends; under reduced motion the words are
+/// still, in `light`.
+pub(crate) fn shimmer_text<S>(
+    cx: &Cx,
+    key: Key,
+    words: &str,
+    family: Family,
+    size: f32,
+    weight: u16,
+    light: Color,
 ) -> El<S> {
-    let b = row()
+    let key = key.as_str();
+    let line = text(words.to_string())
+        .key(format!("{key}:words"))
+        .family(family)
+        .font_size(size)
+        .weight(weight)
+        .color(light)
+        .max_lines(1);
+    if cx.reduced_motion() || words.is_empty() {
+        return col().key(key).min_w(0.0).child(line);
+    }
+    let band = (size * 5.0).max(40.0);
+    // The pace is about even whatever the length: only how long a pass takes is guessed from
+    // the words, never where the light is.
+    let across = words.chars().count() as f32 * size * 0.55 + band;
+    let secs = (across * 1.5 / 130.0).clamp(1.8, 4.5);
+    col()
         .key(key)
-        .role(Role::Button)
-        .label(label.to_string())
-        .pad_xy(t.spacing.s2, t.spacing.s1)
-        .radius(t.radii.small)
-        .hover_fill(hover(t))
-        .pressed_fill(held(t))
-        .pressed_scale(0.97)
-        .animate(quick(t))
-        .align(Align::Center)
-        .child(
-            text(label.to_string())
-                .font_size(t.text.sm.size)
-                .weight(t.text.weight.medium)
-                .color(ink),
-        )
-        .on_press_with(move |s, a| action(s, a));
-    pressable(t, b, false)
+        .min_w(0.0)
+        .child(sheen(line, 0.65, band, secs))
 }
 
-/// A square button with a picture and a name (which is all a tool has of it).
-pub(crate) fn icon_button<S: 'static>(
-    t: &Theme,
-    key: String,
-    label: &str,
-    glyph: Builtin,
-    ink: Color,
-    action: Action<S>,
-) -> El<S> {
-    let b = row()
-        .key(key)
-        .role(Role::Button)
-        .label(label.to_string())
-        .size(24.0, 24.0)
-        .shrink(0.0)
-        .radius(t.radii.small)
-        .hover_fill(hover(t))
-        .pressed_fill(held(t))
-        .pressed_scale(0.97)
-        .animate(quick(t))
-        .center()
-        .child(icon(glyph).size(14.0).color(ink).el())
-        .on_press_with(move |s, a| action(s, a));
-    pressable(t, b, false)
+/// The kit's one sheen: the text `line`, drawn once at `rest` opacity, lit to full by a band
+/// `band` px wide that crosses it every `secs`, the third of each pass before the start being
+/// the rest. It runs on the renderer's clock; a caller under reduced motion shows the line
+/// without it.
+pub(crate) fn sheen<S>(line: El<S>, rest: f32, band: f32, secs: f32) -> El<S> {
+    line.text_sheen(rest, band)
+        .enter(Transition::new(Motion::linear(secs).repeat(Repeat::Forever, false)).sweep(-0.5))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn text_scale_and_scaled_guard_non_finite_and_extreme_values() {
+        let base = Theme::penta_dark();
+        assert_eq!(text_scale(&base), 1.0);
+        assert_eq!(scaled(&base, 12.0), 12.0);
+
+        let doubled = Theme::penta_dark().with_text_scale(2.0);
+        assert_eq!(text_scale(&doubled), 2.0);
+        assert_eq!(scaled(&doubled, 12.0), 24.0);
+
+        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 0.0, -5.0] {
+            let mut t = Theme::penta_dark();
+            t.text.sm.size = bad;
+            assert_eq!(text_scale(&t), 1.0, "text_scale for sm.size={bad}");
+            assert_eq!(scaled(&t, 12.0), 12.0, "scaled for sm.size={bad}");
+        }
+
+        let mut tiny = Theme::penta_dark();
+        tiny.text.sm.size = 0.01;
+        assert_eq!(text_scale(&tiny), 0.5);
+        assert_eq!(scaled(&tiny, 12.0), 6.0);
+
+        let mut huge = Theme::penta_dark();
+        huge.text.sm.size = 1000.0;
+        assert_eq!(text_scale(&huge), 4.0);
+        assert_eq!(scaled(&huge, 12.0), 48.0);
+
+        for bad_px in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 0.0, -8.0] {
+            assert_eq!(scaled(&base, bad_px), 0.0, "scaled for px={bad_px}");
+            assert_eq!(scaled(&doubled, bad_px), 0.0, "scaled(2x) for px={bad_px}");
+        }
+
+        assert_eq!(scaled(&base, 1000.0), 1000.0);
+        assert_eq!(scaled(&doubled, 1000.0), 2000.0);
+        assert_eq!(scaled(&huge, 1000.0), 4000.0);
+    }
 }

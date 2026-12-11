@@ -2,8 +2,11 @@
 //! should be. Springs and easings step in seconds the caller hands to `Runtime::advance`;
 //! nothing here reads a clock.
 
+use std::sync::Arc;
 use weft_anim::{Spring, ease, spring_duration};
+
 use weft_base::{Color, Easing, Point, Size, Transform};
+use weft_gfx::Path;
 
 /// Reduced motion fades no longer than this.
 const REDUCED_FADE: f32 = 0.12;
@@ -22,6 +25,8 @@ const EPS_UNIT: f32 = 0.001;
 pub struct Motion {
     kind: Kind,
     repeat: Option<(Repeat, bool)>,
+    /// Seconds it holds still before it moves, once.
+    delay: f32,
 }
 
 /// How many times a repeating motion plays.
@@ -48,6 +53,16 @@ impl Motion {
         })
     }
 
+    /// Over `seconds`, slow out of the start and slow into the target. The motion of a value
+    /// that goes back and forth on its own (`repeat` with `alternate`: a drift, a sway, a
+    /// breath): it turns round gently instead of at full speed.
+    pub fn ease_in_out(seconds: f32) -> Motion {
+        Motion::of(Kind::Ease {
+            seconds,
+            easing: Easing::CubicBezier(0.45, 0.0, 0.55, 1.0),
+        })
+    }
+
     /// Over `seconds`, at a constant speed.
     pub fn linear(seconds: f32) -> Motion {
         Motion::of(Kind::Ease {
@@ -70,7 +85,11 @@ impl Motion {
     }
 
     fn of(kind: Kind) -> Motion {
-        Motion { kind, repeat: None }
+        Motion {
+            kind,
+            repeat: None,
+            delay: 0.0,
+        }
     }
 
     /// Plays again after it ends, `times` plays in all. A value that is moved by it (an
@@ -92,14 +111,31 @@ impl Motion {
         self
     }
 
+    /// Holds the value where it is for `seconds` before it moves, the first play only: the
+    /// pieces of a stagger (the words of a line, the items of a list that come in together)
+    /// start one after another on the same motion. Reduced motion does not wait.
+    pub fn delay(mut self, seconds: f32) -> Motion {
+        self.delay = if seconds.is_finite() {
+            seconds.max(0.0)
+        } else {
+            0.0
+        };
+        self
+    }
+
     /// Whether it plays more than once.
     fn loops(self) -> bool {
         self.repeat.is_some()
     }
 
+    /// Whether it plays until the target changes (`Repeat::Forever`).
+    pub(crate) fn forever(self) -> bool {
+        matches!(self.repeat, Some((Repeat::Forever, _)))
+    }
+
     /// The motion at its start, `None` when there is nothing to move over (no time, or a
     /// spring that cannot be made sense of).
-    fn start(self, from: f32, fade_cap: bool) -> Option<Run> {
+    fn start(self, from: f32, fade_cap: bool, wait: f32) -> Option<Run> {
         match self.kind {
             Kind::Ease { seconds, easing } => {
                 let dur = if fade_cap {
@@ -109,7 +145,7 @@ impl Motion {
                 };
                 (dur > 0.0 && dur.is_finite()).then_some(Run::Ease {
                     from,
-                    t: 0.0,
+                    t: -wait,
                     dur,
                     easing,
                 })
@@ -137,7 +173,7 @@ impl Motion {
                 Some(Run::Spring {
                     response,
                     damping: ratio,
-                    age: 0.0,
+                    age: -wait,
                 })
             }
         }
@@ -158,6 +194,11 @@ pub struct Transition {
     pub(crate) opacity: f32,
     pub(crate) offset: Point,
     pub(crate) scale: f32,
+    pub(crate) along_line: bool,
+    pub(crate) draw: f32,
+    /// Radians, clockwise.
+    pub(crate) turn: f32,
+    pub(crate) sweep: f32,
 }
 
 impl Transition {
@@ -168,6 +209,10 @@ impl Transition {
             opacity: 1.0,
             offset: Point::ZERO,
             scale: 1.0,
+            along_line: false,
+            draw: 1.0,
+            turn: 0.0,
+            sweep: 1.0,
         }
     }
 
@@ -191,6 +236,41 @@ impl Transition {
     /// The scale, about the centre, while away.
     pub fn scale(mut self, scale: f32) -> Transition {
         self.scale = scale;
+        self
+    }
+
+    /// The x of the offset runs along the line, from the start side to the end side: an element
+    /// laid out right to left is offset the other way (a slide from the end side comes from the
+    /// left there).
+    pub fn along_line(mut self) -> Transition {
+        self.along_line = true;
+        self
+    }
+
+    /// How much of a path's line is drawn while away, 0 to 1, from its start (see
+    /// `El::trim`): an `enter` of `draw(0.0)` draws the line in as it comes, an `exit` of it
+    /// takes the line back.
+    pub fn draw(mut self, share: f32) -> Transition {
+        self.draw = share;
+        self
+    }
+
+    /// How far, in degrees clockwise, the element is turned about its centre while away. A
+    /// turn of a whole `-360.0` on a motion that repeats for ever (`Motion::linear(…)
+    /// .repeat(Repeat::Forever, false)`) spins the element at an even speed on the renderer's
+    /// clock, with no view run. Under reduced motion the element is not turned.
+    pub fn turn(mut self, degrees: f32) -> Transition {
+        self.turn = degrees.to_radians();
+        self
+    }
+
+    /// Where the band of a text's sheen (`El::text_sheen`) is while away: 0 just before the
+    /// words' start, 1 just past their end, on the screen 1. An `enter` of `sweep(-0.5)` on a
+    /// motion that repeats for ever (`Motion::linear(…).repeat(Repeat::Forever, false)`) runs
+    /// the band along the words over and over on the renderer's clock, with no view run, and
+    /// rests a third of each pass before the start. Under reduced motion it does not move.
+    pub fn sweep(mut self, at: f32) -> Transition {
+        self.sweep = at;
         self
     }
 }
@@ -308,7 +388,7 @@ impl Chan {
             }
         }
         self.vel = 0.0;
-        match l.motion.start(self.value, false) {
+        match l.motion.start(self.value, false, 0.0) {
             Some(run) => {
                 self.run = Some(run);
                 self.lp = Some(Box::new(l));
@@ -333,6 +413,20 @@ impl Chan {
         self.lp = None;
     }
 
+    /// Moves the value, and the way it is going, by as much as its target moved to `to`: what
+    /// it was doing it goes on doing from there. A repeating motion is left to `go`.
+    fn carry(&mut self, to: f32) {
+        let by = to - self.target;
+        if by == 0.0 || !by.is_finite() || self.lp.is_some() {
+            return;
+        }
+        self.value += by;
+        self.target = to;
+        if let Some(Run::Ease { from, .. }) = &mut self.run {
+            *from += by;
+        }
+    }
+
     /// Aims at `to`, from the value and speed it has now. `motion` `None` jumps.
     fn go(&mut self, to: f32, motion: Option<Motion>, class: Class, reduced: bool) {
         if !to.is_finite() {
@@ -348,7 +442,7 @@ impl Chan {
                     return;
                 }
                 l.back = false;
-                match l.motion.start(self.value, false) {
+                match l.motion.start(self.value, false, 0.0) {
                     Some(run) => {
                         self.run = Some(run);
                         self.lp = Some(Box::new(l));
@@ -376,7 +470,10 @@ impl Chan {
         }
         let run = match (motion, class, reduced) {
             (None, ..) | (_, Class::Move, true) => None,
-            (Some(m), class, reduced) => m.start(self.value, reduced && class == Class::Fade),
+            (Some(m), class, reduced) => {
+                let wait = if reduced { 0.0 } else { m.delay };
+                m.start(self.value, reduced && class == Class::Fade, wait)
+            }
         };
         match run {
             None => self.snap(to),
@@ -442,6 +539,17 @@ impl Chan {
                 if t >= dur {
                     return self.play_over();
                 }
+                if t < 0.0 {
+                    // Still waiting out its delay.
+                    self.vel = 0.0;
+                    self.run = Some(Run::Ease {
+                        from,
+                        t,
+                        dur,
+                        easing,
+                    });
+                    return true;
+                }
                 let before = self.value;
                 self.value = from + (self.dest() - from) * ease(&easing, t / dur);
                 self.vel = (self.value - before) / dt;
@@ -458,6 +566,16 @@ impl Chan {
                 damping,
                 age,
             }) => {
+                if age < 0.0 {
+                    // Still waiting out its delay.
+                    self.vel = 0.0;
+                    self.run = Some(Run::Spring {
+                        response,
+                        damping,
+                        age: age + dt,
+                    });
+                    return true;
+                }
                 let mut s = Spring {
                     value: self.value,
                     velocity: self.vel,
@@ -602,13 +720,22 @@ pub(crate) struct Targets {
     pub text: Option<Color>,
     /// The part of the length of a path's line that is drawn: start and end, 0 to 1.
     pub trim: (f32, f32),
+    /// The path a vector node draws, and the token it morphs under (`path_morph`).
+    pub path: Option<(Arc<Path>, Option<u64>)>,
 }
 
 /// What a node looks like away from the screen, as numbers.
+#[derive(Clone, Copy)]
 pub(crate) struct Away {
     pub opacity: f32,
     pub offset: Point,
     pub scale: f32,
+    /// The share of a path's line that is drawn.
+    pub draw: f32,
+    /// Radians, clockwise.
+    pub turn: f32,
+    /// Where a text's sheen band is.
+    pub sweep: f32,
 }
 
 impl Away {
@@ -616,15 +743,61 @@ impl Away {
         opacity: 1.0,
         offset: Point::ZERO,
         scale: 1.0,
+        draw: 1.0,
+        turn: 0.0,
+        sweep: 1.0,
     };
 
-    /// The look `t` names. Under reduced motion only the fade is kept: an element that comes
-    /// or goes stays where it is, at its size.
-    pub fn of(t: &Transition, reduced: bool) -> Away {
+    /// The look `t` names, for an element laid out right to left when `rtl`. Under reduced
+    /// motion only the fade is kept: an element that comes or goes stays where it is, at its
+    /// size, with its line drawn whole.
+    pub fn of(t: &Transition, reduced: bool, rtl: bool) -> Away {
+        let flip = if t.along_line && rtl { -1.0 } else { 1.0 };
         Away {
             opacity: t.opacity.clamp(0.0, 1.0),
-            offset: if reduced { Point::ZERO } else { t.offset },
+            offset: if reduced {
+                Point::ZERO
+            } else {
+                Point::new(t.offset.x * flip, t.offset.y)
+            },
             scale: if reduced { 1.0 } else { t.scale.max(0.0) },
+            draw: if reduced { 1.0 } else { t.draw.clamp(0.0, 1.0) },
+            turn: if reduced { 0.0 } else { t.turn },
+            sweep: if reduced { 1.0 } else { t.sweep },
+        }
+    }
+}
+
+/// How an element looks until the element around it is reached, and while a press on that
+/// element is held (`El::show_on_hover`, `El::until_reached`, `El::while_held`). The looks are
+/// those a [`Transition`] names away from the screen, put on the element's own.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Reveal {
+    /// The look until it is reached.
+    pub rest: Transition,
+    /// The look while the press around it is held, if it has one.
+    pub held: Option<Transition>,
+    /// The motion between the looks: the element's own `animate` when `None`.
+    pub motion: Option<Motion>,
+}
+
+/// The repeating motions of a node that are held where they are instead of played.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Held {
+    /// Every motion plays.
+    None,
+    /// The motions that repeat for ever, which never end: the node cannot be seen.
+    Forever,
+    /// Every repeating motion: the window is hidden.
+    Loops,
+}
+
+impl Held {
+    fn holds(self, c: &Chan) -> bool {
+        match self {
+            Held::None => false,
+            Held::Forever => c.looping() && c.forever(),
+            Held::Loops => c.looping(),
         }
     }
 }
@@ -649,11 +822,19 @@ pub(crate) struct Anim {
     text: ColorChan,
     trim_start: Chan,
     trim_end: Chan,
+    /// How far a path has morphed from `path_from` to `path_to`, 0 to 1.
+    morph: Chan,
+    path_from: Option<Arc<Path>>,
+    path_to: Option<Arc<Path>>,
+    path_token: Option<u64>,
     /// The look of being away from the screen, which a node entering or leaving moves between.
     away_opacity: Chan,
     away_dx: Chan,
     away_dy: Chan,
     away_scale: Chan,
+    away_draw: Chan,
+    away_turn: Chan,
+    away_sweep: Chan,
 }
 
 impl Anim {
@@ -676,11 +857,27 @@ impl Anim {
             text: ColorChan::new(t.text),
             trim_start: Chan::new(t.trim.0, EPS_UNIT),
             trim_end: Chan::new(t.trim.1, EPS_UNIT),
+            morph: Chan::new(1.0, EPS_UNIT),
+            path_from: None,
+            path_to: t.path.as_ref().map(|(p, _)| Arc::clone(p)),
+            path_token: t.path.as_ref().and_then(|(_, k)| *k),
             away_opacity: Chan::new(away.opacity, EPS_UNIT),
             away_dx: Chan::new(away.offset.x, EPS_PX),
             away_dy: Chan::new(away.offset.y, EPS_PX),
             away_scale: Chan::new(away.scale, EPS_UNIT),
+            away_draw: Chan::new(away.draw, EPS_UNIT),
+            away_turn: Chan::new(away.turn, EPS_UNIT),
+            away_sweep: Chan::new(away.sweep, EPS_UNIT),
         }
+    }
+
+    /// The place and size the layout gives moved because sizes that ease moved on: they are
+    /// taken as they are, and what was moving goes on from there, instead of chasing them.
+    pub fn carry(&mut self, t: &Targets) {
+        self.x.carry(t.pos.x);
+        self.y.carry(t.pos.y);
+        self.w.carry(t.size.w);
+        self.h.carry(t.size.h);
     }
 
     /// Moves every value toward its target; `None` jumps to it.
@@ -704,6 +901,58 @@ impl Anim {
         self.text.go(t.text, motion, reduced);
         self.trim_start.go(t.trim.0, motion, Fade, reduced);
         self.trim_end.go(t.trim.1, motion, Fade, reduced);
+        self.go_path(t.path.as_ref(), motion, reduced);
+    }
+
+    /// A path whose points moved morphs to them from where it is drawn now, when it asks to
+    /// (`path_morph`) with the token it had and is made of the same pieces (a line whose values
+    /// changed); any other new path is drawn at once.
+    fn go_path(
+        &mut self,
+        to: Option<&(Arc<Path>, Option<u64>)>,
+        motion: Option<Motion>,
+        reduced: bool,
+    ) {
+        let Some((to, token)) = to else {
+            self.path_to = None;
+            self.path_from = None;
+            self.path_token = None;
+            self.morph.snap(1.0);
+            return;
+        };
+        let changed = self
+            .path_to
+            .as_ref()
+            .is_some_and(|old| !Arc::ptr_eq(old, to) && old.segments() != to.segments());
+        let same_token = token.is_some() && *token == self.path_token;
+        self.path_token = *token;
+        if changed {
+            let drawn = self
+                .morph_path()
+                .map(Arc::new)
+                .or_else(|| self.path_to.clone());
+            match drawn.filter(|d| same_token && motion.is_some() && d.same_shape(to)) {
+                Some(from) => {
+                    self.path_from = Some(from);
+                    self.morph.snap(0.0);
+                    self.morph.go(1.0, motion, Class::Move, reduced);
+                }
+                None => {
+                    self.path_from = None;
+                    self.morph.snap(1.0);
+                }
+            }
+        }
+        self.path_to = Some(Arc::clone(to));
+    }
+
+    /// The path as drawn while it morphs; `None` when it is drawn as the view gave it.
+    pub fn morph_path(&self) -> Option<Path> {
+        let from = self.path_from.as_ref()?;
+        if !self.morph.running() {
+            return None;
+        }
+        from.lerp(self.path_to.as_ref()?, self.morph.value)
     }
 
     /// Moves the look of being away from the screen toward `away`.
@@ -713,6 +962,9 @@ impl Anim {
         self.away_dx.go(away.offset.x, motion, Move, reduced);
         self.away_dy.go(away.offset.y, motion, Move, reduced);
         self.away_scale.go(away.scale, motion, Move, reduced);
+        self.away_draw.go(away.draw, motion, Fade, reduced);
+        self.away_turn.go(away.turn, motion, Move, reduced);
+        self.away_sweep.go(away.sweep, motion, Move, reduced);
     }
 
     /// Reduced motion was switched on: what moves jumps, what fades is shortened.
@@ -737,6 +989,9 @@ impl Anim {
             &mut self.away_dx,
             &mut self.away_dy,
             &mut self.away_scale,
+            &mut self.away_turn,
+            &mut self.away_sweep,
+            &mut self.morph,
         ]
         .into_iter()
         .chain(&mut self.radius)
@@ -748,6 +1003,7 @@ impl Anim {
             &mut self.away_opacity,
             &mut self.trim_start,
             &mut self.trim_end,
+            &mut self.away_draw,
         ] {
             f(c, Class::Fade);
         }
@@ -759,11 +1015,11 @@ impl Anim {
     }
 
     /// Moves every value `dt` seconds on; true while any is still moving. A repeating motion
-    /// that is `paused` does not move, and does not count.
-    pub fn step(&mut self, dt: f32, paused: bool) -> bool {
+    /// that `held` holds does not move, and does not count.
+    pub fn step(&mut self, dt: f32, held: Held) -> bool {
         let mut any = false;
         self.each_mut(|c, _| {
-            if paused && c.looping() {
+            if held.holds(c) {
                 return;
             }
             any |= c.step(dt);
@@ -771,15 +1027,21 @@ impl Anim {
         any
     }
 
-    /// Whether anything moves that is not a repeating motion held by `paused`.
-    pub fn moving(&self, paused: bool) -> bool {
-        self.running_where(|c| !(paused && c.looping()))
+    /// Whether anything moves that is not a repeating motion `held` holds.
+    pub fn moving(&self, held: Held) -> bool {
+        self.running_where(|c| !held.holds(c))
     }
 
     /// Whether anything moves that comes to an end: `moving` without the motions that repeat
     /// for ever, which never do.
     pub fn settling(&self) -> bool {
         self.running_where(|c| !c.forever())
+    }
+
+    /// Whether a motion that repeats for ever is playing: what is held while the node cannot
+    /// be seen.
+    pub fn plays_forever(&self) -> bool {
+        self.running_where(|c| c.looping() && c.forever())
     }
 
     /// Whether any value that is moving is one `f` says yes to.
@@ -800,10 +1062,14 @@ impl Anim {
             &self.opacity,
             &self.trim_start,
             &self.trim_end,
+            &self.morph,
             &self.away_opacity,
             &self.away_dx,
             &self.away_dy,
             &self.away_scale,
+            &self.away_draw,
+            &self.away_turn,
+            &self.away_sweep,
         ]
         .into_iter()
         .chain(&self.radius)
@@ -818,6 +1084,9 @@ impl Anim {
             &self.away_dx,
             &self.away_dy,
             &self.away_scale,
+            &self.away_draw,
+            &self.away_turn,
+            &self.away_sweep,
         ]
         .iter()
         .any(|c| c.running())
@@ -835,7 +1104,44 @@ impl Anim {
         );
         let s = self.away_scale.value;
         let scale = Point::new((self.sx.value * s).max(0.0), (self.sy.value * s).max(0.0));
-        (r, transform(r, t, scale, self.rot.value))
+        (
+            r,
+            transform(r, t, scale, self.rot.value + self.away_turn.value),
+        )
+    }
+
+    /// `drawn`, the box as it is drawn now, grown to every place a motion that repeats for ever
+    /// moves it to: a loop that takes it out of where it can be seen brings it back.
+    pub fn roamed(&self, drawn: weft_base::Rect) -> weft_base::Rect {
+        let span = |chans: [&Chan; 3]| {
+            chans
+                .iter()
+                .fold((0.0f32, 0.0f32), |(lo, hi), c| match c.lp.as_deref() {
+                    Some(l) if l.plays.is_none() => (
+                        lo + (l.home.min(c.target) - c.value).min(0.0),
+                        hi + (l.home.max(c.target) - c.value).max(0.0),
+                    ),
+                    _ => (lo, hi),
+                })
+        };
+        let (left, right) = span([&self.x, &self.tx, &self.away_dx]);
+        let (up, down) = span([&self.y, &self.ty, &self.away_dy]);
+        weft_base::Rect::new(
+            drawn.x + left,
+            drawn.y + up,
+            drawn.w + right - left,
+            drawn.h + down - up,
+        )
+    }
+
+    /// The box as it is drawn now, for a node laid out at `rect`, in the same space as `rect`.
+    pub fn drawn(&self, rect: weft_base::Rect) -> weft_base::Rect {
+        weft_base::Rect::new(
+            rect.x + self.x.value - self.x.target,
+            rect.y + self.y.value - self.y.target,
+            self.w.value.max(0.0),
+            self.h.value.max(0.0),
+        )
     }
 
     pub fn opacity(&self) -> f32 {
@@ -859,9 +1165,16 @@ impl Anim {
         self.text.get()
     }
 
-    /// The part of the length of a path's line that is drawn, as it is moving.
+    /// The part of the length of a path's line that is drawn, as it is moving: the share an
+    /// entering or leaving node has drawn is taken from its start.
     pub fn trim(&self) -> (f32, f32) {
-        (self.trim_start.value, self.trim_end.value)
+        let (start, end) = (self.trim_start.value, self.trim_end.value);
+        (start, start + (end - start) * self.away_draw.value)
+    }
+
+    /// Where a text's sheen band is, as it is moving (see `Transition::sweep`).
+    pub fn sweep(&self) -> f32 {
+        self.away_sweep.value
     }
 }
 

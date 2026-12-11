@@ -114,7 +114,9 @@ generic @0,0,1100,1500 hov
      generic @737,131,326,20
       switch #notify @737,131,36,20 lb="Notifications are on" ck tab
        generic @737,131,36,20
-        generic #notify:knob @755,133,16,16
+        generic #notify:pre @740,141,16,0
+        generic #notify:knob @756,134,14,14
+        generic #notify:post @770,141,0,0
       text #notify-state @785,132,133.28,18 t="Notifications are on"
     generic @720,184,360,100
      heading @737,201,326,18 t="Counter"

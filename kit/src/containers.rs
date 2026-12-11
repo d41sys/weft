@@ -1,77 +1,23 @@
-//! Clean layout, display, and disclosure containers: [`Divider`], [`Grip`], [`Keybind`],
-//! [`Collapsible`], [`Accordion`], [`List`], and [`RollingText`].
+//! Clean layout, display, and disclosure containers: [`Grip`], [`Collapsible`], [`Accordion`],
+//! [`List`], and [`RollingText`].
 
 use std::rc::Rc;
 
-use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text};
-
-use crate::badge::Badge;
-use crate::choice::Tone;
-use crate::look::{
-    Action, Handler, held, hover, pressable, quick, reveal_slip, selected_fill, slip_spring,
-    snappy, tone_ink,
+use weft::motion::Motion;
+use weft::{
+    Align, BlendMode, Builtin, Color, Cx, Direction, El, Key, KeyEvent, Role, col, el, icon, row,
+    text,
 };
 
-// ---- Divider ----
-
-/// A 1 px hairline divider, horizontal (default) or vertical, with an optional subtle label.
-pub struct Divider {
-    vertical: bool,
-    label: Option<String>,
-}
-
-impl Divider {
-    /// Creates a horizontal hairline divider.
-    pub fn horizontal() -> Divider {
-        Divider {
-            vertical: false,
-            label: None,
-        }
-    }
-
-    /// Creates a vertical hairline divider.
-    pub fn vertical() -> Divider {
-        Divider {
-            vertical: true,
-            label: None,
-        }
-    }
-
-    /// Adds a subtle centered text label along a horizontal divider.
-    pub fn label(mut self, words: impl Into<String>) -> Self {
-        self.label = Some(words.into());
-        self
-    }
-
-    /// Builds the divider element.
-    pub fn build<S>(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let line_color = t.colors.line;
-        if self.vertical {
-            return el()
-                .w(1.0)
-                .h_full()
-                .min_h(16.0)
-                .shrink(0.0)
-                .fill(line_color);
-        }
-        match self.label {
-            Some(words) => row()
-                .w_full()
-                .align(Align::Center)
-                .gap(t.spacing.s3)
-                .child(el().h(1.0).grow(1.0).fill(line_color))
-                .child(
-                    text(words)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(t.colors.text_muted),
-                )
-                .child(el().h(1.0).grow(1.0).fill(line_color)),
-            None => el().w_full().h(1.0).shrink(0.0).fill(line_color),
-        }
-    }
-}
+use crate::card::{CardStyle, card_frame};
+use crate::choice::Tone;
+use crate::disclosure::Disclosure;
+use crate::divider::Divider;
+use crate::kbd::{Kbd, KbdVariant};
+use crate::look::{
+    Action, Handler, disclosure_body, held, hover, pressable, quick, selected_fill, tone_ink,
+};
+use crate::tag::Tag;
 
 // ---- Grip ----
 
@@ -113,93 +59,9 @@ impl Grip {
     }
 }
 
-// ---- Keybind ----
-
-/// Visual appearance of a [`Keybind`] hint.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum KeybindVariant {
-    /// Individual raised keycap pills with a subtle border (default).
-    #[default]
-    Boxed,
-    /// Quiet tinted keycap pills with no border.
-    Subtle,
-    /// Compact monospace text with no keycap chrome.
-    Inline,
-}
-
-/// Clean keyboard shortcut hint rendered as keycaps or inline text.
-pub struct Keybind {
-    keys: Vec<String>,
-    variant: KeybindVariant,
-    label: Option<String>,
-}
-
-impl Keybind {
-    /// Creates a keybind display from keycap strings (e.g. `["⌘", "K"]`).
-    pub fn new(keys: impl IntoIterator<Item = impl Into<String>>) -> Keybind {
-        Keybind {
-            keys: keys.into_iter().map(Into::into).collect(),
-            variant: KeybindVariant::Boxed,
-            label: None,
-        }
-    }
-
-    /// Sets the visual variant (`Boxed`, `Subtle`, or `Inline`).
-    pub fn variant(mut self, variant: KeybindVariant) -> Self {
-        self.variant = variant;
-        self
-    }
-
-    /// Sets the spoken label for assistive tools.
-    pub fn label(mut self, words: impl Into<String>) -> Self {
-        self.label = Some(words.into());
-        self
-    }
-
-    /// Builds the keybind element.
-    pub fn build<S>(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let c = &t.colors;
-        let a11y = self.label.unwrap_or_else(|| self.keys.join(" "));
-        if self.variant == KeybindVariant::Inline {
-            return text(self.keys.join(" "))
-                .role(Role::Group)
-                .label(a11y)
-                .font_size(t.text.xs.size)
-                .weight(t.text.weight.medium)
-                .color(c.text_muted);
-        }
-        let mut out = row()
-            .role(Role::Group)
-            .label(a11y)
-            .shrink(0.0)
-            .align(Align::Center)
-            .gap(3.0);
-        for k in self.keys {
-            let mut cap = row()
-                .min_w(20.0)
-                .h(20.0)
-                .pad_xy(5.0, 0.0)
-                .radius(t.radii.small)
-                .center()
-                .child(
-                    text(k)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_muted),
-                );
-            cap = match self.variant {
-                KeybindVariant::Boxed => cap.fill(c.raised).border(1.0, c.line),
-                KeybindVariant::Subtle => cap.fill(c.sunken),
-                KeybindVariant::Inline => cap,
-            };
-            out = out.child(cap);
-        }
-        out
-    }
-}
-
 // ---- Collapsible ----
+
+type HeaderKeyHandler<S> = Rc<dyn Fn(&mut S, &mut weft::Act, &KeyEvent) -> bool>;
 
 /// A clean expandable section with a clickable header, chevron indicator, and hidden body.
 pub struct Collapsible<S> {
@@ -212,6 +74,7 @@ pub struct Collapsible<S> {
     bordered: bool,
     body: Option<El<S>>,
     on_toggle: Option<Handler<S, bool>>,
+    on_header_key: Option<HeaderKeyHandler<S>>,
 }
 
 impl<S: 'static> Collapsible<S> {
@@ -227,6 +90,7 @@ impl<S: 'static> Collapsible<S> {
             bordered: true,
             body: None,
             on_toggle: None,
+            on_header_key: None,
         }
     }
 
@@ -266,82 +130,63 @@ impl<S: 'static> Collapsible<S> {
         self
     }
 
+    pub(crate) fn on_header_key(
+        mut self,
+        f: impl Fn(&mut S, &mut weft::Act, &KeyEvent) -> bool + 'static,
+    ) -> Self {
+        self.on_header_key = Some(Rc::new(f));
+        self
+    }
+
     /// Builds the collapsible element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
         let next = !self.open;
-        let mut title_col = col().grow(1.0).gap(2.0).child(
-            text(self.title.clone())
-                .font_size(t.text.sm.size)
-                .weight(t.text.weight.semibold)
-                .color(c.text_strong),
-        );
-        if let Some(sub) = self.subtitle {
-            title_col = title_col.child(text(sub).font_size(t.text.xs.size).color(c.text_muted));
-        }
-
-        let mut header = row()
-            .key(format!("{}:header", self.key))
-            .role(Role::Button)
-            .label(self.title)
-            .expanded(self.open)
-            .w_full()
-            .align(Align::Center)
-            .gap(t.spacing.s2)
-            .pad_xy(t.spacing.s3, t.spacing.s2 + 2.0)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
-            .animate(quick(t))
-            .child(
-                icon(Builtin::ChevronRight)
-                    .size(14.0)
-                    .color(c.text_muted)
-                    .el()
-                    .key(format!("{}:chevron", self.key))
-                    .rotate(if self.open { 90.0 } else { 0.0 })
-                    .animate(slip_spring()),
-            )
-            .child(title_col);
-
-        if let Some((words, tone)) = self.badge {
-            header = header.child(Badge::new(words).tone(tone).build(cx));
-        }
-
-        if let Some(cb) = self.on_toggle
-            && !self.disabled
-        {
-            header = header.on_press_with(move |s, a| cb(s, a, next));
-        }
-        let header = pressable(t, header, self.disabled);
-
         let body_key = format!("{}:body", self.key);
+        let mut header = Disclosure::new(format!("{}:header", self.key), self.title, self.open)
+            .disabled(self.disabled);
+        if let Some(sub) = self.subtitle {
+            header = header.subtitle(sub);
+        }
+        if let Some((words, tone)) = self.badge {
+            header = header.trailing(Tag::new(words).tone(tone).build(cx));
+        }
+        if let Some(cb) = self.on_toggle {
+            header = header.on_press(move |s, a| cb(s, a, next));
+        }
+        let mut header = header.build(cx);
+        if self.open && self.body.is_some() {
+            header = header.controls(body_key);
+        }
+        if let Some(kh) = self.on_header_key {
+            header = header.on_key_with(move |s, a, k| kh(s, a, k));
+        }
+
+        let key_str = self.key.as_str().to_string();
         let mut root = col().key(self.key).w_full();
         if self.bordered {
-            root = root
-                .fill(c.raised)
-                .border(1.0, c.line)
-                .radius(t.radii.medium)
-                .clip();
+            root = card_frame(t, CardStyle::Panel, root).clip();
         }
         root = root.child(header);
-        if self.open
-            && let Some(body) = self.body
-        {
-            root = root.child(el().w_full().h(1.0).fill(c.line)).child(
+        let body_el = match self.body {
+            Some(body) if self.open => Some(
                 col()
-                    .key(body_key)
                     .w_full()
-                    .pad(t.spacing.s3)
-                    .enter(reveal_slip(-6.0))
-                    .child(body),
-            );
-        }
-        root
+                    .child(Divider::horizontal().build(cx))
+                    .child(col().w_full().pad(t.spacing.s3).child(body)),
+            ),
+            _ => None,
+        };
+        root.child(disclosure_body(key_str, t, body_el))
     }
 }
 
 // ---- Accordion ----
+
+enum AccordionBody<S> {
+    El(Box<El<S>>),
+    Text(String),
+}
 
 /// One entry inside an [`Accordion`].
 pub struct AccordionItem<S> {
@@ -349,7 +194,7 @@ pub struct AccordionItem<S> {
     title: String,
     subtitle: Option<String>,
     badge: Option<(String, Tone)>,
-    body: El<S>,
+    body: AccordionBody<S>,
 }
 
 impl<S> AccordionItem<S> {
@@ -360,7 +205,22 @@ impl<S> AccordionItem<S> {
             title: title.into(),
             subtitle: None,
             badge: None,
-            body,
+            body: AccordionBody::El(Box::new(body)),
+        }
+    }
+
+    /// Creates an accordion section whose expandable body is a themed text paragraph.
+    pub fn text(
+        id: impl Into<String>,
+        title: impl Into<String>,
+        body: impl Into<String>,
+    ) -> AccordionItem<S> {
+        AccordionItem {
+            id: id.into(),
+            title: title.into(),
+            subtitle: None,
+            badge: None,
+            body: AccordionBody::Text(body.into()),
         }
     }
 
@@ -422,27 +282,30 @@ impl<S: 'static> Accordion<S> {
             .collect();
         let count = self.items.len();
 
-        let mut stack = col()
+        let mut stack = card_frame(t, CardStyle::Panel, col())
             .key(self.key.clone())
             .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .clip();
 
         for (idx, item) in self.items.into_iter().enumerate() {
             if idx > 0 {
-                stack = stack.child(el().w_full().h(1.0).fill(c.line));
+                stack = stack.child(Divider::horizontal().build(cx));
             }
             let is_open = self.open.iter().any(|o| o == &item.id);
             let item_id = item.id.clone();
             let cb = self.on_toggle.clone();
             let nav_ids = ids.clone();
 
+            let body_el = match item.body {
+                AccordionBody::El(e) => *e,
+                AccordionBody::Text(words) => {
+                    text(words).font_size(t.text.sm.size).color(c.text_muted)
+                }
+            };
             let mut sec =
                 Collapsible::new(format!("{}:{}", self.key, item.id), item.title, is_open)
                     .borderless()
-                    .body(item.body);
+                    .body(body_el);
             if let Some(sub) = item.subtitle {
                 sec = sec.subtitle(sub);
             }
@@ -452,21 +315,26 @@ impl<S: 'static> Accordion<S> {
             if let Some(cb) = cb {
                 sec = sec.on_toggle(move |s, a, _| cb(s, a, item_id.clone()));
             }
-            let built = sec.build(cx).on_key_with(move |_, a, k: &KeyEvent| {
-                let target = match k.key.as_str() {
-                    "ArrowDown" => Some((idx + 1) % count),
-                    "ArrowUp" => Some((idx + count - 1) % count),
-                    "Home" => Some(0),
-                    "End" => Some(count.saturating_sub(1)),
-                    _ => None,
-                };
-                if let Some(next_i) = target {
-                    a.focus(nav_ids[next_i].clone());
-                    true
-                } else {
-                    false
-                }
-            });
+            let built = sec
+                .on_header_key(move |_, a, k: &KeyEvent| {
+                    if k.mods.ctrl || k.mods.alt || k.mods.cmd {
+                        return false;
+                    }
+                    let target = match k.key.as_str() {
+                        "ArrowDown" => Some((idx + 1) % count),
+                        "ArrowUp" => Some((idx + count - 1) % count),
+                        "Home" => Some(0),
+                        "End" => Some(count.saturating_sub(1)),
+                        _ => None,
+                    };
+                    if let Some(next_i) = target {
+                        a.focus(nav_ids[next_i].clone());
+                        true
+                    } else {
+                        false
+                    }
+                })
+                .build(cx);
             stack = stack.child(built);
         }
         stack
@@ -512,7 +380,7 @@ impl<S: 'static> ListItem<S> {
         self
     }
 
-    /// Sets a leading Lucide icon.
+    /// Sets a leading vector icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.leading = Some(glyph);
         self
@@ -596,20 +464,19 @@ impl<S: 'static> List<S> {
             .map(|it| format!("{}:{}", self.key, it.key))
             .collect();
         let count = self.items.len();
+        let any_shortcut = self.items.iter().any(|it| it.shortcut.is_some());
+        let any_chevron = self.items.iter().any(|it| it.chevron);
 
-        let mut container = col()
+        let mut container = card_frame(t, CardStyle::Panel, col())
             .key(self.key.clone())
             .role(Role::List)
             .label(self.label)
             .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .clip();
 
         for (idx, item) in self.items.into_iter().enumerate() {
             if self.divided && idx > 0 {
-                container = container.child(el().w_full().h(1.0).fill(c.line));
+                container = container.child(Divider::horizontal().build(cx));
             }
             let row_key = keys[idx].clone();
             let nav_keys = keys.clone();
@@ -640,10 +507,10 @@ impl<S: 'static> List<S> {
                 .fill(if item.selected {
                     selected_fill(t)
                 } else {
-                    c.raised
+                    weft::Color::TRANSPARENT
                 })
                 .hover_fill(if item.selected {
-                    selected_fill(t)
+                    crate::look::hover_selected(t)
                 } else {
                     hover(t)
                 })
@@ -664,18 +531,35 @@ impl<S: 'static> List<S> {
             }
             line = line.child(text_col);
             if let Some((w, tone)) = item.badge {
-                line = line.child(Badge::new(w).tone(tone).build(cx));
+                line = line.child(Tag::new(w).tone(tone).build(cx));
             }
-            if let Some(sc) = item.shortcut {
-                line = line.child(Keybind::new(sc).variant(KeybindVariant::Subtle).build(cx));
+            if any_shortcut {
+                let mut sc_slot = row()
+                    .w(44.0)
+                    .shrink(0.0)
+                    .justify(weft::Justify::End)
+                    .align(Align::Center);
+                if let Some(sc) = item.shortcut {
+                    let variant = if item.selected {
+                        KbdVariant::Boxed
+                    } else {
+                        KbdVariant::Subtle
+                    };
+                    sc_slot = sc_slot.child(Kbd::new(sc).variant(variant).build(cx));
+                }
+                line = line.child(sc_slot);
             }
-            if item.chevron {
-                line = line.child(
-                    icon(Builtin::ChevronRight)
-                        .size(14.0)
-                        .color(c.text_muted)
-                        .el(),
-                );
+            if any_chevron {
+                let mut chev_slot = row().w(14.0).shrink(0.0).center();
+                if item.chevron {
+                    chev_slot = chev_slot.child(
+                        icon(Builtin::ChevronRight)
+                            .size(14.0)
+                            .color(c.text_muted)
+                            .el(),
+                    );
+                }
+                line = line.child(chev_slot);
             }
             if let Some(cb) = item.on_press
                 && !item.disabled
@@ -705,14 +589,18 @@ impl<S: 'static> List<S> {
 
 // ---- RollingText ----
 
-/// Smooth odometer / rolling text widget: numeric digits roll vertically inside clipped slots
-/// using Weft's snappy spring whenever the value changes.
+/// Smooth odometer / rolling text widget: each digit rolls on its own wheel to its new figure
+/// whenever the value changes, slowing onto it with no overshoot. The wheels are keyed by place
+/// from the last digit, so a number that grows a digit rolls the ones it had and not their
+/// neighbours, and the last digit starts first, the ones before it a beat later. The figures
+/// are of one width, so the number never shifts what is beside it.
 pub struct RollingText {
     key: Key,
     value: String,
     font_size: Option<f32>,
     bold: bool,
     tone: Option<Tone>,
+    color: Option<Color>,
 }
 
 impl RollingText {
@@ -724,6 +612,7 @@ impl RollingText {
             font_size: None,
             bold: false,
             tone: None,
+            color: None,
         }
     }
 
@@ -739,6 +628,12 @@ impl RollingText {
         self
     }
 
+    /// Draws the text in `color`, over any tone: a series' colour in a chart's legend.
+    pub fn color(mut self, color: Color) -> Self {
+        self.color = Some(color);
+        self
+    }
+
     /// Tints the text with a semantic tone.
     pub fn tone(mut self, tone: Tone) -> Self {
         self.tone = Some(tone);
@@ -749,52 +644,98 @@ impl RollingText {
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let sz = self.font_size.unwrap_or(t.text.lg.size);
-        let cell_h = (sz * 1.3).round();
+        let cell = (sz * 1.3).round();
         let weight = if self.bold {
             t.text.weight.semibold
         } else {
             t.text.weight.medium
         };
-        let color = self
-            .tone
-            .map_or(t.colors.text_strong, |tone| tone_ink(t, tone));
+        let color = self.color.unwrap_or_else(|| {
+            self.tone
+                .map_or(t.colors.text_strong, |tone| tone_ink(t, tone))
+        });
+        // The row's label carries the value; the wheels and the other glyphs are only its
+        // picture.
+        let glyph = |s: String| {
+            text(s)
+                .font_size(sz)
+                .weight(weight)
+                .color(color)
+                .tabular_nums()
+                .a11y_hidden(true)
+        };
 
+        // Figures run left to right in any window.
         let mut out = row()
             .key(self.key.clone())
             .role(Role::Text)
             .label(self.value.clone())
+            .dir(Direction::Ltr)
             .align(Align::Center)
             .shrink(0.0);
-
-        for (i, ch) in self.value.chars().enumerate() {
-            if let Some(d) = ch.to_digit(10) {
-                let mut strip = col()
-                    .key(format!("{}:d{i}", self.key))
-                    .translate(0.0, -(d as f32) * cell_h)
-                    .animate(snappy(t));
-                for digit in 0..10u32 {
-                    strip = strip.child(
-                        el().h(cell_h).center().child(
-                            text(digit.to_string())
-                                .font_size(sz)
-                                .weight(weight)
-                                .color(color),
-                        ),
-                    );
+        let mut place = self.value.chars().filter(char::is_ascii_digit).count();
+        for ch in self.value.chars() {
+            out = out.child(match ch.to_digit(10) {
+                Some(d) => {
+                    place -= 1;
+                    digit_wheel(
+                        format!("{}:p{place}", self.key),
+                        d as f32,
+                        cell,
+                        // It slows onto its figure: no overshoot on a value.
+                        Some(Motion::ease(0.42).delay(place as f32 * 0.035)),
+                        &|d| glyph(d.to_string()),
+                    )
                 }
-                let slot = el().h(cell_h).min_w((sz * 0.62).ceil()).clip().child(strip);
-                out = out.child(slot);
-            } else {
-                out = out.child(
-                    el().h(cell_h).center().child(
-                        text(ch.to_string())
-                            .font_size(sz)
-                            .weight(weight)
-                            .color(color),
-                    ),
-                );
-            }
+                None => el().h(cell).center().child(glyph(ch.to_string())),
+            });
         }
         out
     }
+}
+
+/// One wheel of the figures `0` to `9`, and `0` again after them for a wheel that rolls over,
+/// in a slot `cell` px tall that shows the one at `at` (`0.0..=10.0`; a fraction is part way to
+/// the next). [`RollingText`] eases it to a figure on `motion`; a counter sets it each frame.
+/// The slot is keyed `<key>:slot`, so a wheel that moves among its neighbours (a sign or a
+/// prefix that comes before it) is the same wheel and rolls.
+pub(crate) fn digit_wheel<S>(
+    key: String,
+    at: f32,
+    cell: f32,
+    motion: Option<Motion>,
+    glyph: &dyn Fn(u32) -> El<S>,
+) -> El<S> {
+    let slot = format!("{key}:slot");
+    let mut strip = col().key(key).translate(0.0, -at * cell);
+    if let Some(m) = motion {
+        strip = strip.animate(m);
+    }
+    for d in 0..=10 {
+        strip = strip.child(el().h(cell).center().child(glyph(d % 10)));
+    }
+    // The figures fade out at the edges of the slot as they roll past them: the slot is a layer
+    // of its own (an opacity a hair under one makes it) and its edges are worn away.
+    let edge = |top: bool| {
+        let e = el()
+            .absolute()
+            .left(0.0)
+            .right(0.0)
+            .h((cell * 0.16).round())
+            .blend(BlendMode::DestinationOut);
+        let (from, to) = if top {
+            (Color::WHITE, Color::TRANSPARENT)
+        } else {
+            (Color::TRANSPARENT, Color::WHITE)
+        };
+        let e = e.linear_gradient(180.0, [(0.0, from), (1.0, to)]);
+        if top { e.top(0.0) } else { e.bottom(0.0) }
+    };
+    el().key(slot)
+        .h(cell)
+        .clip()
+        .opacity(0.999)
+        .child(strip)
+        .child(edge(true))
+        .child(edge(false))
 }

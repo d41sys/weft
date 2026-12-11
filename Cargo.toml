@@ -34,17 +34,17 @@ missing_docs = "warn"
 [workspace.lints.clippy]
 
 [workspace.dependencies]
-weft-base = { path = "base" }
-weft-catalog = { path = "catalog" }
-weft-text = { path = "text" }
-weft-gfx = { path = "gfx" }
-weft-anim = { path = "anim" }
-weft-edit = { path = "edit" }
-weft-platform = { path = "platform" }
-weft-core = { path = "core" }
-weft = { path = "weft" }
-weft-md = { path = "md" }
-weft-kit = { path = "kit" }
+weft-base = { version = "0.1.0", path = "base" }
+weft-catalog = { version = "0.1.0", path = "catalog" }
+weft-text = { version = "0.1.0", path = "text" }
+weft-gfx = { version = "0.1.0", path = "gfx" }
+weft-anim = { version = "0.1.0", path = "anim" }
+weft-edit = { version = "0.1.0", path = "edit" }
+weft-platform = { version = "0.1.0", path = "platform" }
+weft-core = { version = "0.1.0", path = "core" }
+weft = { version = "0.1.0", path = "weft" }
+weft-md = { version = "0.1.0", path = "md" }
+weft-kit = { version = "0.1.0", path = "kit" }
 
 accesskit = "0.25"
 arboard = { version = "3.7", default-features = false, features = ["image-data"] }

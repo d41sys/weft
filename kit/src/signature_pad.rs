@@ -1,14 +1,16 @@
-//! Freehand vector [`SignaturePad`] (inspired by ReUI, Preview.app & DocuSign): captures smooth
+//! Freehand vector [`SignaturePad`]: captures smooth
 //! multi-stroke GPU vector paths via pointer dragging, with undo and clear controls.
 
 use std::rc::Rc;
 
 use weft::{
     Act, Align, Builtin, Cap, Cursor, Cx, DragEvent, DragPhase, El, Key, Path, Point, Rect, Role,
-    col, el, icon, path, row, text,
+    col, el, path, row, text,
 };
 
-use crate::look::{Action, held, hover, pressable, quick};
+use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::card::{CardStyle, card_frame};
+use crate::look::Action;
 
 /// Persistent multi-stroke vector ink state for [`SignaturePad`].
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -145,32 +147,37 @@ impl<S: 'static> SignaturePad<S> {
             }
         }
 
-        let baseline_y = h - 30.0;
-        let mut canvas = el()
-            .key(format!("{key_str}:canvas"))
-            .size(w, h)
-            .shrink(0.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .clip()
-            .cursor(Cursor::Crosshair)
-            .child(
-                el().absolute()
-                    .left(16.0)
-                    .right(16.0)
-                    .top(baseline_y)
-                    .h(1.0)
-                    .fill(c.line_strong.with_alpha(0.6)),
-            )
-            .child(
-                text("Sign above line")
-                    .font_size(10.0)
-                    .color(c.text_faint)
-                    .absolute()
-                    .left(16.0)
-                    .top(baseline_y + 6.0),
-            );
+        let scale = crate::look::text_scale(t);
+        let baseline_y = if scale > 1.0 {
+            h - (30.0 * scale).min(h * 0.45)
+        } else {
+            h - 30.0
+        };
+        let mut canvas = card_frame(
+            t,
+            CardStyle::Sunken,
+            el().key(format!("{key_str}:canvas"))
+                .size(w, h)
+                .shrink(0.0)
+                .clip()
+                .cursor(Cursor::Crosshair)
+                .child(
+                    el().absolute()
+                        .left(16.0)
+                        .right(16.0)
+                        .top(baseline_y)
+                        .h(1.0)
+                        .fill(c.line_strong.with_alpha(0.6)),
+                )
+                .child(
+                    text("Sign above line")
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted)
+                        .absolute()
+                        .left(16.0)
+                        .top(baseline_y + 6.0),
+                ),
+        );
 
         if !m.strokes.is_empty() {
             canvas = canvas.child(
@@ -202,50 +209,27 @@ impl<S: 'static> SignaturePad<S> {
         }
 
         let empty = m.is_empty();
-        let mut undo_btn = row()
-            .key(format!("{key_str}:undo"))
-            .role(Role::Button)
-            .label("Undo stroke")
-            .h(26.0)
-            .pad_xy(8.0, 0.0)
-            .gap(5.0)
-            .align(Align::Center)
-            .radius(4.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
-            .animate(quick(t))
-            .child(icon(Builtin::RotateCcw).size(12.0).color(c.text_body).el())
-            .child(text("Undo").font_size(t.text.xs.size).color(c.text_body));
-        let mut clear_btn = row()
-            .key(format!("{key_str}:clear"))
-            .role(Role::Button)
-            .label("Clear signature")
-            .h(26.0)
-            .pad_xy(8.0, 0.0)
-            .gap(5.0)
-            .align(Align::Center)
-            .radius(4.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
-            .animate(quick(t))
-            .child(icon(Builtin::Trash).size(12.0).color(c.text_muted).el())
-            .child(text("Clear").font_size(t.text.xs.size).color(c.text_body));
+        let tool = |suffix: &str, words: &str, glyph: Builtin| {
+            Button::new(format!("{key_str}:{suffix}"), words)
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::XSmall)
+                .icon(glyph)
+                .disabled(empty)
+        };
+        let mut undo_btn = tool("undo", "Undo", Builtin::RotateCcw);
+        let mut clear_btn = tool("clear", "Clear", Builtin::Trash);
 
         if let Some(get) = get {
             let cb_u = self.on_change.clone();
             let cb_c = self.on_change;
-            undo_btn = undo_btn.on_press_with(move |s, a| {
+            undo_btn = undo_btn.on_press(move |s, a| {
                 if get(s).undo()
                     && let Some(cb) = &cb_u
                 {
                     cb(s, a);
                 }
             });
-            clear_btn = clear_btn.on_press_with(move |s, a| {
+            clear_btn = clear_btn.on_press(move |s, a| {
                 get(s).clear();
                 if let Some(cb) = &cb_c {
                     cb(s, a);
@@ -258,13 +242,21 @@ impl<S: 'static> SignaturePad<S> {
             .align(Align::Center)
             .gap(6.0)
             .child(
-                text(format!("{} strokes", m.strokes.len()))
-                    .font_size(t.text.xs.size)
-                    .color(c.text_muted)
-                    .grow(1.0),
+                text(format!(
+                    "{} {}",
+                    m.strokes.len(),
+                    if m.strokes.len() == 1 {
+                        "stroke"
+                    } else {
+                        "strokes"
+                    }
+                ))
+                .font_size(t.text.xs.size)
+                .color(c.text_muted)
+                .grow(1.0),
             )
-            .child(pressable(t, undo_btn, empty))
-            .child(pressable(t, clear_btn, empty));
+            .child(undo_btn.build(cx).label("Undo stroke"))
+            .child(clear_btn.build(cx).label("Clear signature"));
 
         col()
             .key(self.key)

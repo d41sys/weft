@@ -1,11 +1,15 @@
-//! AI starter [`PromptGrid`] tiles (inspired by Ant Design X `Prompts` & ChatGPT/Claude
-//! empty-state starter cards).
+//! AI starter [`PromptGrid`] tiles for empty-state prompt selection.
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, el, icon, row, text, wrap_row};
+use weft::{Act, Align, Builtin, Cx, El, Key, Role, el, icon, row};
 
-use crate::look::{Handler, held, hover, pressable, quick};
+use crate::breakpoint::Breakpoint;
+use crate::card::{Card, CardStyle};
+use crate::flex::Space;
+use crate::grid::Grid;
+use crate::look::{Handler, quick};
+use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
 
 /// One clickable prompt starter card in a [`PromptGrid`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -16,7 +20,7 @@ pub struct PromptCard {
     pub title: String,
     /// Short prompt preview description.
     pub description: String,
-    /// Leading Solar Linear icon.
+    /// Leading vector icon.
     pub icon: Builtin,
 }
 
@@ -37,11 +41,14 @@ impl PromptCard {
     }
 }
 
-/// Grid of clickable starter prompt tiles.
+/// Grid of clickable starter prompt tiles on the kit's [`Grid`]: equal columns that fill the
+/// width, tiles of a row as tall as each other, one column in a phone-wide box. A tile reached
+/// by the pointer or the keyboard shows an arrow at its top end.
 pub struct PromptGrid<S> {
     key: Key,
     cards: Vec<PromptCard>,
-    card_width: f32,
+    columns: usize,
+    width_hint: Option<f32>,
     on_select: Option<Handler<S, String>>,
 }
 
@@ -51,14 +58,22 @@ impl<S: 'static> PromptGrid<S> {
         PromptGrid {
             key: key.into(),
             cards: cards.into_iter().collect(),
-            card_width: 184.0,
+            columns: 2,
+            width_hint: None,
             on_select: None,
         }
     }
 
-    /// Sets each tile's width in logical px (default `184.0`).
-    pub fn card_width(mut self, px: f32) -> Self {
-        self.card_width = px.max(130.0);
+    /// How many columns the tiles fill (2 by default); a phone-wide box shows one.
+    pub fn columns(mut self, n: usize) -> Self {
+        self.columns = n.clamp(1, 6);
+        self
+    }
+
+    /// The width of the pane the grid is in, in logical px, when it is not the window's (a
+    /// chat pane beside a list): the columns follow it ([`Grid::width_hint`]).
+    pub fn width_hint(mut self, px: f32) -> Self {
+        self.width_hint = Some(px);
         self
     }
 
@@ -74,58 +89,79 @@ impl<S: 'static> PromptGrid<S> {
         let c = &t.colors;
         let key_str = self.key.as_str().to_string();
 
-        let mut grid = wrap_row()
+        let mut grid = Grid::new()
             .key(self.key)
             .role(Role::Group)
             .label("Starter prompts")
-            .w_full()
-            .gap(t.spacing.s2 + 2.0);
+            .columns(self.columns)
+            .columns_at(Breakpoint::Xs, 1)
+            .gap(Space::S3);
+        if let Some(px) = self.width_hint {
+            grid = grid.width_hint(px);
+        }
 
         for card in self.cards {
-            let mut tile = col()
+            let pressable = self.on_select.is_some();
+            let mut tile = Card::new()
                 .key(format!("{key_str}:{}", card.id))
-                .role(Role::Button)
-                .label(card.title.clone())
-                .w(self.card_width)
+                .style(CardStyle::Sunken)
                 .pad(t.spacing.s3)
-                .gap(6.0)
-                .fill(c.sunken)
-                .border(1.0, c.line)
-                .hover_fill(hover(t))
-                .hover_border(c.line_strong)
-                .pressed_fill(held(t))
-                .pressed_scale(0.98)
-                .animate(quick(t))
-                .radius(t.radii.medium)
                 .child(
                     row()
                         .align(Align::Center)
-                        .gap(6.0)
+                        .gap(t.spacing.s2)
+                        .pad_end(if pressable { 18.0 } else { 0.0 })
                         .child(
                             el().size(22.0, 22.0)
-                                .radius(6.0)
+                                .shrink(0.0)
+                                .radius(t.radii.small)
                                 .fill(c.raised)
                                 .border(1.0, c.line)
                                 .center()
                                 .child(icon(card.icon).size(12.0).color(c.accent).el()),
                         )
                         .child(
-                            text(card.title)
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.semibold)
-                                .color(c.text_strong),
+                            Text::new(card.title.clone())
+                                .size(TypeSize::Xs)
+                                .weight(TypeWeight::Semibold)
+                                .ink(TextInk::Strong)
+                                .build(cx),
                         ),
                 )
-                .child(text(card.description).font_size(11.0).color(c.text_muted));
+                .child(
+                    Text::new(card.description)
+                        .size(TypeSize::Xs)
+                        .ink(TextInk::Muted)
+                        .wrap(true)
+                        .build(cx),
+                );
             if let Some(cb) = &self.on_select {
                 let cb = Rc::clone(cb);
                 let id = card.id;
-                tile = tile.on_press_with(move |s, a| cb(s, a, id.clone()));
+                tile = tile.on_press(card.title, move |s, a| cb(s, a, id.clone()));
             }
-            grid = grid.child(pressable(t, tile, false));
+            let mut tile = tile.build(cx).gap(6.0).min_w(0.0);
+            if pressable {
+                tile = tile.hover_border(c.accent.with_alpha(0.5)).child(
+                    el().absolute()
+                        .top(t.spacing.s3 + 3.0)
+                        .end(t.spacing.s3)
+                        .a11y_hidden(true)
+                        .show_on_hover()
+                        .animate(quick(t))
+                        .child(
+                            icon(Builtin::ArrowUpRight)
+                                .size(14.0)
+                                .color(c.accent)
+                                .mirrored()
+                                .el(),
+                        ),
+                );
+            }
+            grid = grid.child(tile);
         }
 
-        grid
+        grid.build(cx)
     }
 }
 

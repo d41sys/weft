@@ -1,9 +1,11 @@
 //! Structured key-value metadata panel: [`DescriptionList`] and [`DescriptionRow`].
 
-use weft::{Align, Cx, El, Family, Key, Role, col, el, row, text};
+use weft::{Align, Cx, El, Family, Key, Role, col, row, text};
 
-use crate::badge::Badge;
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::divider::Divider;
+use crate::tag::Tag;
 
 /// One key-value metadata row inside a [`DescriptionList`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -14,7 +16,7 @@ pub struct DescriptionRow {
     pub value: String,
     /// Uses monospace typography for the value when `true`.
     pub mono: bool,
-    /// Renders the value as a semantic [`Badge`] pill when set.
+    /// Renders the value as a semantic [`Tag`](crate::Tag) pill when set.
     pub badge_tone: Option<Tone>,
 }
 
@@ -35,7 +37,7 @@ impl DescriptionRow {
         self
     }
 
-    /// Displays the value inside a semantic [`Badge`] pill.
+    /// Displays the value inside a semantic [`Tag`](crate::Tag) pill.
     pub fn badge(mut self, tone: Tone) -> Self {
         self.badge_tone = Some(tone);
         self
@@ -65,23 +67,23 @@ impl DescriptionList {
         self
     }
 
-    /// Sets the fixed width of the muted key label column (default `120.0`).
+    /// Sets the fixed width of the muted key label column (default `120.0`, clamped to at least
+    /// `64.0`; non-finite values are ignored).
     pub fn label_width(mut self, px: f32) -> Self {
-        self.label_width = px.max(64.0);
+        if px.is_finite() {
+            self.label_width = px.max(64.0);
+        }
         self
     }
 
     /// Builds the description list element.
-    pub fn build<S>(self, cx: &Cx) -> El<S> {
+    pub fn build<S: 'static>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let mut list = col()
+        let mut list = card_frame(t, CardStyle::Panel, col())
             .w_full()
             .role(Role::List)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .clip();
         if let Some(k) = self.key {
             list = list.key(k);
@@ -89,10 +91,10 @@ impl DescriptionList {
 
         for (i, item) in self.rows.into_iter().enumerate() {
             if i > 0 {
-                list = list.child(el().w_full().h(1.0).fill(c.line));
+                list = list.child(Divider::horizontal().build(cx));
             }
             let val_el: El<S> = if let Some(tone) = item.badge_tone {
-                Badge::new(item.value).tone(tone).build(cx)
+                Tag::new(item.value).tone(tone).build(cx)
             } else {
                 let mut v = text(item.value)
                     .font_size(t.text.sm.size)

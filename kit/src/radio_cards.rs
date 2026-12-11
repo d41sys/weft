@@ -1,5 +1,5 @@
-//! Selectable card-surface radio group ([`RadioCards`] and [`RadioCard`]), matching Rune's
-//! `RadioSurface` and modern plan/mode picker cards.
+//! Selectable card-surface radio group ([`RadioCards`] and [`RadioCard`]) for plan and mode
+//! pickers.
 
 use std::rc::Rc;
 
@@ -7,9 +7,11 @@ use weft::{
     Act, Align, Builtin, Color, Cx, El, Key, KeyEvent, Role, Transition, col, el, icon, row, text,
 };
 
-use crate::badge::Badge;
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
-use crate::look::{Handler, held, hover, pop_spring, pressable, quick, snappy};
+use crate::look::{
+    Handler, Press, Pressing, held_surface, hover_surface, pop_spring, pressable, quick, snappy,
+};
+use crate::tag::Tag;
 
 /// One selectable option inside a [`RadioCards`] group.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -18,7 +20,7 @@ pub struct RadioCard {
     pub title: String,
     /// Optional supporting description below the title.
     pub description: Option<String>,
-    /// Optional leading Solar icon.
+    /// Optional leading vector icon.
     pub icon: Option<Builtin>,
     /// Optional trailing badge text and semantic tone.
     pub badge: Option<(String, Tone)>,
@@ -44,7 +46,7 @@ impl RadioCard {
         self
     }
 
-    /// Sets a leading Solar icon.
+    /// Sets a leading vector icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
         self
@@ -154,7 +156,7 @@ impl<S: 'static> RadioCards<S> {
             let mut dot = el()
                 .size(16.0, 16.0)
                 .shrink(0.0)
-                .radius(8.0)
+                .radius(t.radii.pill)
                 .border(
                     if on { 1.5 } else { 1.0 },
                     if on { c.accent } else { c.line_strong },
@@ -166,7 +168,7 @@ impl<S: 'static> RadioCards<S> {
                 dot = dot.child(
                     el().key(format!("{key}:{i}:dot"))
                         .size(6.0, 6.0)
-                        .radius(3.0)
+                        .radius(t.radii.pill)
                         .fill(c.on_accent)
                         .enter(Transition::fade(pop_spring()).scale(0.35)),
                 );
@@ -190,7 +192,7 @@ impl<S: 'static> RadioCards<S> {
                     .color(if off { c.text_muted } else { c.text_strong }),
             );
             if let Some((badge_text, tone)) = card.badge {
-                head = head.child(Badge::new(badge_text).tone(tone).build(cx));
+                head = head.child(Tag::new(badge_text).tone(tone).build(cx));
             }
             head = head.child(dot);
 
@@ -204,7 +206,11 @@ impl<S: 'static> RadioCards<S> {
                 .radius(t.radii.medium)
                 .fill(fill)
                 .border(if on { 1.5 } else { 1.0 }, border)
-                .hover_fill(if off || on { fill } else { hover(t) })
+                .hover_fill(if off || on {
+                    fill
+                } else {
+                    hover_surface(t, fill)
+                })
                 .hover_border(if off {
                     border
                 } else if on {
@@ -212,7 +218,7 @@ impl<S: 'static> RadioCards<S> {
                 } else {
                     c.line_strong
                 })
-                .pressed_fill(if off { fill } else { held(t) })
+                .pressed_fill(if off { fill } else { held_surface(t, fill) })
                 .animate(quick(t))
                 .child(head);
 
@@ -223,11 +229,13 @@ impl<S: 'static> RadioCards<S> {
             }
 
             if let Some(desc) = card.description {
-                item = item.child(text(desc).font_size(t.text.sm.size).color(c.text_muted));
+                item = item
+                    .describe(desc.clone())
+                    .child(text(desc).font_size(t.text.sm.size).color(c.text_muted));
             }
 
             if !off {
-                item = item.pressed_scale(0.99);
+                item = item.press(t, Press::Card);
                 if let Some(ref f) = self.on_select {
                     let f = Rc::clone(f);
                     item = item.on_press_with(move |s, a| f(s, a, i));

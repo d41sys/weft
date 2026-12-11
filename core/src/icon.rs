@@ -8,13 +8,13 @@
 //! are kept by icon and device size, up to a byte budget; the least recently used go first.
 //! [`IconEl::original_colors`] draws the SVG's own colours instead (such a bitmap has no tint).
 //!
-//! A built-in set of icons from [Solar Icons](https://solar-icons.dev) (Linear, CC BY 4.0),
-//! drawn on a 24 by 24 grid with 1.5 px strokes and soft rounded geometry, is [`Builtin`].
+//! A built-in set of vector icons, drawn on a 24 by 24 grid with 1.5 px strokes and soft rounded
+//! geometry, is [`Builtin`].
 
 use std::collections::HashMap;
 use std::fmt;
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, LazyLock};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, LazyLock, RwLock};
 
 use resvg::{tiny_skia, usvg};
 use weft_base::{Color, Radii, Rect};
@@ -506,12 +506,12 @@ pub(crate) fn draw(
 
 macro_rules! builtins {
     ($($variant:ident, $name:literal, $body:literal;)*) => {
-        /// Built-in icons from [Solar Icons](https://solar-icons.dev) (Linear, CC BY 4.0): 24 by 24
-        /// stroked drawings with 1.5 px strokes and soft rounded corners.
+        /// Built-in vector icons: 24 by 24 stroked drawings with 1.5 px strokes and soft rounded
+        /// corners.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
         pub enum Builtin {
             $(
-                #[doc = concat!("The `", $name, "` built-in Solar icon.")]
+                #[doc = concat!("The `", $name, "` built-in vector icon.")]
                 $variant
             ),*
         }
@@ -527,7 +527,7 @@ macro_rules! builtins {
                 }
             }
 
-            /// Looks up a built-in icon by kebab-case name or Solar/alias slug (for example `"close"`
+            /// Looks up a built-in icon by kebab-case name or alias slug (for example `"close"`
             /// or `"x"`, `"search"` or `"magnifier"`, `"warning"` or `"danger-triangle"`).
             pub fn from_name(name: &str) -> Option<Builtin> {
                 match name {
@@ -643,11 +643,96 @@ builtins! {
     SquareTerminal, "square-terminal", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5"><path d="M15.5 9L15.6716 9.17157C17.0049 10.5049 17.6716 11.1716 17.6716 12C17.6716 12.8284 17.0049 13.4951 15.6716 14.8284L15.5 15"/><path d="M13.2939 7.17038L11.9998 12L10.7058 16.8296"/><path d="M8.4997 9L8.32813 9.17157C6.99479 10.5049 6.32812 11.1716 6.32812 12C6.32812 12.8284 6.99479 13.4951 8.32813 14.8284L8.4997 15"/><path d="M12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C22 4.92893 22 7.28595 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22Z"/></g>"###;
     Wrench, "wrench", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M17.7418 9.01595L19.5304 7.22725C19.805 6.95275 20.2136 6.86185 20.5786 6.99435C20.9436 7.12675 21.1989 7.45855 21.2335 7.84525C21.3995 9.70145 20.6313 11.5185 19.1842 12.6927C17.7371 13.8669 15.8007 14.2443 14.0185 13.6994C13.6052 13.506 12.6506 13.6828 11.5192 14.8141C10.5293 15.8041 11.3424 16.6172 10.3525 17.6072L7.52407 20.4356C6.43057 21.5291 4.65767 21.5291 3.56427 20.4356C2.47077 19.3422 2.47077 17.5693 3.56427 16.4758L6.39267 13.6474C7.38267 12.6575 8.19577 13.4706 9.18577 12.4807C10.3171 11.3493 10.4939 10.3947 10.3005 9.98145C9.75557 8.19925 10.133 6.26285 11.3072 4.81575C12.4814 3.36865 14.2985 2.60045 16.1547 2.76645C16.5414 2.80105 16.8732 3.05635 17.0056 3.42135C17.1381 3.78635 17.0472 4.19495 16.7727 4.46955L14.984 6.25815C14.2225 7.01975 14.2225 8.25435 14.984 9.01595C15.7456 9.77745 16.9802 9.77745 17.7418 9.01595Z"/><path d="M5.54395 18.4558H5.54405"/></g>"###;
     Zap, "zap", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5" d="M8.73167 5.77133L5.66953 9.91436C4.3848 11.6526 3.74244 12.5217 4.09639 13.205C4.10225 13.2164 4.10829 13.2276 4.1145 13.2387C4.48945 13.9117 5.59888 13.9117 7.81775 13.9117C9.05079 13.9117 9.6673 13.9117 10.054 14.2754L10.074 14.2946C10.4526 14.6662 10.4526 15.2585 10.4526 16.4433L10.4525 16.7528C10.4525 20.0375 10.4525 21.6798 11.3758 21.9628C12.2992 22.2458 13.2889 20.9067 15.2683 18.2287L18.3304 14.0857C19.6152 12.3475 20.2576 11.4784 19.9036 10.795C19.8977 10.7837 19.8917 10.7724 19.8855 10.7613C19.5106 10.0884 18.4011 10.0884 16.1822 10.0884C14.9492 10.0884 14.3327 10.0884 13.946 9.72466L13.926 9.70541C13.5474 9.33386 13.5474 8.74151 13.5474 7.55682V7.24712C13.5474 3.96249 13.5474 2.32018 12.6241 2.03721C11.7007 1.75425 10.711 3.09327 8.73167 5.77133Z"/>"###;
+    Menu, "menu", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5" d="M4 6H20M4 12H20M4 18H20"/>"###;
+    Info, "info", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 11V17"/><path stroke-linejoin="round" d="M12 7.5H12.0001"/></g>"###;
+    HelpCircle, "help-circle", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M9.5 9.5C9.5 8.1 10.6 7 12 7C13.4 7 14.5 8.1 14.5 9.5C14.5 10.6 13.8 11.3 13 11.8C12.4 12.2 12 12.7 12 13.5V14"/><path stroke-linejoin="round" d="M12 17H12.0001"/></g>"###;
+    CircleX, "circle-x", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M15 9L9 15M9 9L15 15"/></g>"###;
+    CirclePlus, "circle-plus", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8V16M8 12H16"/></g>"###;
+    CircleMinus, "circle-minus", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 12H16"/></g>"###;
+    Minus, "minus", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5" d="M4 12H20"/>"###;
+    Home, "home", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M3 10.5L12 3L21 10.5"/><path d="M5 9V19C5 20.1 5.9 21 7 21H17C18.1 21 19 20.1 19 19V9"/><path d="M10 21V15H14V21"/></g>"###;
+    Bell, "bell", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M6 9C6 5.7 8.7 3 12 3C15.3 3 18 5.7 18 9V13L20 16H4L6 13Z"/><path d="M10 19C10 20.1 10.9 21 12 21C13.1 21 14 20.1 14 19"/></g>"###;
+    User, "user", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21C4 17 7.6 14 12 14C16.4 14 20 17 20 21"/></g>"###;
+    Users, "users", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5"><circle cx="9" cy="8" r="3.5"/><path d="M2 20C2 16.5 5 14 9 14C13 14 16 16.5 16 20"/><path d="M16 4.5C17.9 4.5 19.5 6.1 19.5 8C19.5 9.9 17.9 11.5 16 11.5"/><path d="M18 14C20.4 14.6 22 16.9 22 20"/></g>"###;
+    Heart, "heart", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 20C12 20 3 15.2 3 9.2C3 6.3 5.2 4 8 4C9.7 4 11.2 4.9 12 6.3C12.8 4.9 14.3 4 16 4C18.8 4 21 6.3 21 9.2C21 15.2 12 20 12 20Z"/>"###;
+    Star, "star", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 3L14.7 8.6L20.8 9.5L16.4 13.8L17.4 19.9L12 17L6.6 19.9L7.6 13.8L3.2 9.5L9.3 8.6Z"/>"###;
+    Link, "link", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M10 14C11.6 15.6 14.1 15.6 15.7 14L18.7 11C20.3 9.4 20.3 6.9 18.7 5.3C17.1 3.7 14.6 3.7 13 5.3L12 6.3"/><path d="M14 10C12.4 8.4 9.9 8.4 8.3 10L5.3 13C3.7 14.6 3.7 17.1 5.3 18.7C6.9 20.3 9.4 20.3 11 18.7L12 17.7"/></g>"###;
+    ExternalLink, "external-link", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M14 4H20V10"/><path d="M20 4L11 13"/><path d="M18 14V18C18 19.1 17.1 20 16 20H6C4.9 20 4 19.1 4 18V8C4 6.9 4.9 6 6 6H10"/></g>"###;
+    ArrowUpRight, "arrow-up-right", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M8 6H18V16"/>"###;
+    LogOut, "log-out", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M9 20H6C4.9 20 4 19.1 4 18V6C4 4.9 4.9 4 6 4H9"/><path d="M16 16L20 12L16 8"/><path d="M20 12H9"/></g>"###;
+    LogIn, "log-in", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M15 4H18C19.1 4 20 4.9 20 6V18C20 19.1 19.1 20 18 20H15"/><path d="M10 16L14 12L10 8"/><path d="M14 12H3"/></g>"###;
+    Monitor, "monitor", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21H16M12 17V21"/></g>"###;
+    Smile, "smile", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 14C9 15.5 10.4 16 12 16C13.6 16 15 15.5 16 14"/><path stroke-width="2" d="M9 9.5H9.0001M15 9.5H15.0001"/></g>"###;
+    Upload, "upload", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M12 15V3M7 8L12 3L17 8"/><path d="M4 15V19C4 20.1 4.9 21 6 21H18C19.1 21 20 20.1 20 19V15"/></g>"###;
+    Download, "download", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M12 3V15M7 10L12 15L17 10"/><path d="M4 15V19C4 20.1 4.9 21 6 21H18C19.1 21 20 20.1 20 19V15"/></g>"###;
+    Filter, "filter", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 5H21L14 13V19L10 21V13Z"/>"###;
+    Grid, "grid", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></g>"###;
+    List, "list", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5"><path d="M9 6H20M9 12H20M9 18H20"/><path stroke-width="2.5" d="M4.5 6H4.5001M4.5 12H4.5001M4.5 18H4.5001"/></g>"###;
+    Lock, "lock", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7C8 4.8 9.8 3 12 3C14.2 3 16 4.8 16 7V10"/></g>"###;
+    Unlock, "unlock", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7C8 4.8 9.8 3 12 3C13.6 3 14.9 3.9 15.6 5.2"/></g>"###;
+    Refresh, "refresh", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M20 11C19.5 7 16.1 4 12 4C9.1 4 6.6 5.5 5.2 7.8M4 4V8H8"/><path d="M4 13C4.5 17 7.9 20 12 20C14.9 20 17.4 18.5 18.8 16.2M20 20V16H16"/></g>"###;
+    Share, "share", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5L15.4 17.5M15.4 6.5L8.6 10.5"/></g>"###;
+    Bookmark, "bookmark", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 5C6 3.9 6.9 3 8 3H16C17.1 3 18 3.9 18 5V21L12 17L6 21Z"/>"###;
+    TagIcon, "tag", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M3 12V4C3 3.4 3.4 3 4 3H12L21 12L12 21Z"/><circle cx="7.5" cy="7.5" r="1.5"/></g>"###;
+    Image, "image", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15L16 10L5 21"/></g>"###;
+    Video, "video", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10L22 7V17L16 14"/></g>"###;
+    Phone, "phone", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 4H9L11 9L8.5 10.5C9.6 12.7 11.3 14.4 13.5 15.5L15 13L20 15V19C20 20.1 19.1 21 18 21C9.7 21 3 14.3 3 6C3 4.9 3.9 4 5 4Z"/>"###;
+    MapPin, "map-pin", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M12 21C12 21 5 14.9 5 10C5 6.1 8.1 3 12 3C15.9 3 19 6.1 19 10C19 14.9 12 21 12 21Z"/><circle cx="12" cy="10" r="2.5"/></g>"###;
+    Palette, "palette", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M12 3C7 3 3 7 3 12C3 17 7 21 12 21C13 21 13.5 20.3 13.5 19.5C13.5 19.1 13.3 18.7 13.1 18.4C12.8 18.1 12.7 17.7 12.7 17.3C12.7 16.5 13.4 15.8 14.2 15.8H16C18.8 15.8 21 13.6 21 10.8C21 6.4 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></g>"###;
+    Sparkle, "sparkle", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M11 3C11.6 8 13 9.4 18 10C13 10.6 11.6 12 11 17C10.4 12 9 10.6 4 10C9 9.4 10.4 8 11 3Z"/><path d="M19 15V21M16 18H22"/></g>"###;
+    Cloud, "cloud", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 19C4.2 19 2 16.8 2 14C2 11.4 4 9.3 6.5 9C7.4 6.1 10 4 13 4C16.9 4 20 7.1 20 11C21.2 11.7 22 13.1 22 14.5C22 17 20 19 17.5 19Z"/>"###;
+    DotsVertical, "dots-vertical", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></g>"###;
+    ChevronsUpDown, "chevrons-up-down", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 15L12 20L17 15M7 9L12 4L17 9"/>"###;
+    ArrowUpDown, "arrow-up-down", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 4V20M3 8L7 4L11 8M17 20V4M13 16L17 20L21 16"/>"###;
+    Building, "building", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M4 21V5C4 3.9 4.9 3 6 3H14C15.1 3 16 3.9 16 5V21"/><path d="M16 9H18C19.1 9 20 9.9 20 11V21"/><path d="M2 21H22M8 7H12M8 11H12M8 15H12"/></g>"###;
+    CreditCard, "credit-card", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10H22M6 15H10"/></g>"###;
+    ShoppingCart, "shopping-cart", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M3 4H5L7.5 15H18L20.5 7H6"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></g>"###;
+    Store, "store", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M4 11V20H20V11"/><path d="M3 7L5 3H19L21 7V8C21 9.7 19.7 11 18 11C16.3 11 15 9.7 15 8C15 9.7 13.7 11 12 11C10.3 11 9 9.7 9 8C9 9.7 7.7 11 6 11C4.3 11 3 9.7 3 8Z"/><path d="M10 20V15H14V20"/></g>"###;
+    Layers, "layers", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 3L21 8L12 13L3 8ZM3 12L12 17L21 12M3 16L12 21L21 16"/>"###;
+    Layout, "layout", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9H21M9 9V21"/></g>"###;
+    Hash, "hash", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5" d="M5 9H19M5 15H19M10 4L8 20M16 4L14 20"/>"###;
+    AtSign, "at-sign", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M16 8V13C16 14.7 17.3 16 19 16C20.7 16 22 14.7 22 13V12C22 6.5 17.5 2 12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22C14.1 22 16.1 21.3 17.7 20.2"/></g>"###;
+    Flag, "flag", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 21V4M5 4H18L15.5 8.5L18 13H5"/>"###;
+    Gift, "gift", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12V20H19V12M12 8V20"/><path d="M12 8C10 8 7.5 7 7.5 5C7.5 3.9 8.4 3 9.5 3C11 3 12 5 12 8C12 5 13 3 14.5 3C15.6 3 16.5 3.9 16.5 5C16.5 7 14 8 12 8Z"/></g>"###;
+    ThumbsUp, "thumbs-up", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M7 10V21H4V10Z"/><path d="M7 10L11 3C12.4 3 13.5 4.1 13.5 5.5V9H19C20.2 9 21.2 10.1 21 11.3L19.6 18.8C19.4 20 18.3 21 17.1 21H7"/></g>"###;
+    Message, "message", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6C4 4.9 4.9 4 6 4H18C19.1 4 20 4.9 20 6V15C20 16.1 19.1 17 18 17H9L4 21Z"/>"###;
+    Sliders, "sliders", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5"><path d="M4 6H14M18 6H20M4 12H8M12 12H20M4 18H12M16 18H20"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></g>"###;
+    Contrast, "contrast", r###"<g stroke="#000" stroke-width="1.5"><circle cx="12" cy="12" r="9" fill="none"/><path d="M12 3C17 3 21 7 21 12C21 17 17 21 12 21Z" fill="#000"/></g>"###;
+    TrendingUp, "trending-up", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 17L9 11L13 15L21 7M15 7H21V13"/>"###;
+    TrendingDown, "trending-down", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 7L9 13L13 9L21 17M15 17H21V11"/>"###;
+    Save, "save", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M5 3H16L21 8V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V5C3 3.9 3.9 3 5 3Z"/><path d="M7 3V8H15V3M7 21V14H17V21"/></g>"###;
+    CommandKey, "command", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 9V6C9 4.3 7.7 3 6 3C4.3 3 3 4.3 3 6C3 7.7 4.3 9 6 9H18C19.7 9 21 7.7 21 6C21 4.3 19.7 3 18 3C16.3 3 15 4.3 15 6V18C15 19.7 16.3 21 18 21C19.7 21 21 19.7 21 18C21 16.3 19.7 15 18 15H6C4.3 15 3 16.3 3 18C3 19.7 4.3 21 6 21C7.7 21 9 19.7 9 18Z"/>"###;
+    TypeIcon, "type", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 7V4H20V7M12 4V20M9 20H15"/>"###;
+    Cube, "cube", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 2L21 7V17L12 22L3 17V7ZM3 7L12 12L21 7M12 12V22"/>"###;
+    Target, "target", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></g>"###;
+    ZoomIn, "zoom-in", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><circle cx="11.5" cy="11.5" r="9.5"/><path d="M18.2168 18.2178L21.9994 22.0004"/><path d="M8.5 11.5H14.5M11.5 8.5V14.5"/></g>"###;
+    ZoomOut, "zoom-out", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><circle cx="11.5" cy="11.5" r="9.5"/><path d="M18.2168 18.2178L21.9994 22.0004"/><path d="M8.5 11.5H14.5"/></g>"###;
+    ChevronsLeft, "chevrons-left", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M18 5L12 12L18 19M12 5L6 12L12 19"/></g>"###;
+    ChevronsRight, "chevrons-right", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M6 5L12 12L6 19M12 5L18 12L12 19"/></g>"###;
+    ArrowUpLeft, "arrow-up-left", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M18 18L6 6M6 15V6H15"/></g>"###;
+    ArrowDownLeft, "arrow-down-left", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M18 6L6 18M6 9V18H15"/></g>"###;
+    ArrowDownRight, "arrow-down-right", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M6 6L18 18M18 9V18H9"/></g>"###;
+    AlignLeft, "align-left", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M3 6H21M3 10H15M3 14H21M3 18H15"/></g>"###;
+    AlignCenter, "align-center", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M3 6H21M6 10H18M3 14H21M6 18H18"/></g>"###;
+    AlignRight, "align-right", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M3 6H21M9 10H21M3 14H21M9 18H21"/></g>"###;
+    Undo, "undo", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M9 14L4 9L9 4"/><path d="M4 9H14.5C17.5376 9 20 11.4624 20 14.5C20 17.5376 17.5376 20 14.5 20H11"/></g>"###;
+    Redo, "redo", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M15 14L20 9L15 4"/><path d="M20 9H9.5C6.46243 9 4 11.4624 4 14.5C4 17.5376 6.46243 20 9.5 20H13"/></g>"###;
+    Clipboard, "clipboard", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M16 4H17C18.6569 4 20 5.34315 20 7V19C20 20.6569 18.6569 22 17 22H7C5.34315 22 4 20.6569 4 19V7C4 5.34315 5.34315 4 7 4H8"/><path d="M9 2H15C15.5523 2 16 2.44772 16 3V5C16 5.55228 15.5523 6 15 6H9C8.44772 6 8 5.55228 8 5V3C8 2.44772 8.44772 2 9 2Z"/></g>"###;
+    Wifi, "wifi", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M2 8.5C7.5 3.83 16.5 3.83 22 8.5"/><path d="M5 12C9 8.67 15 8.67 19 12"/><path d="M8.5 15.5C10.5 13.83 13.5 13.83 15.5 15.5"/><path d="M12 19.5H12.0001"/></g>"###;
+    Battery, "battery", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M6 7H15C16.6569 7 18 8.34315 18 10V14C18 15.6569 16.6569 17 15 17H6C4.34315 17 3 15.6569 3 14V10C3 8.34315 4.34315 7 6 7Z"/><path d="M21 10.5V13.5"/><path d="M6.5 10.5V13.5M9.5 10.5V13.5"/></g>"###;
+    Printer, "printer", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M7 9V3H17V9"/><path d="M7 18H5C3.89543 18 3 17.1046 3 16V11C3 9.89543 3.89543 9 5 9H19C20.1046 9 21 9.89543 21 11V16C21 17.1046 20.1046 18 19 18H17"/><path d="M7 14H17V21H7V14Z"/></g>"###;
+    Move, "move", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M12 2V22M2 12H22"/><path d="M9 5L12 2L15 5M9 19L12 22L15 19M5 9L2 12L5 15M19 9L22 12L19 15"/></g>"###;
+    Bold, "bold", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M6 4H13C15.2091 4 17 5.79086 17 8C17 10.2091 15.2091 12 13 12H6V4Z"/><path d="M6 12H14C16.2091 12 18 13.7909 18 16C18 18.2091 16.2091 20 14 20H6V12Z"/></g>"###;
+    Italic, "italic", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M10 4H19M5 20H14M15 4L9 20"/></g>"###;
+    Underline, "underline", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M6 4V10C6 13.3137 8.68629 16 12 16C15.3137 16 18 13.3137 18 10V4"/><path d="M4 20H20"/></g>"###;
+    Strikethrough, "strikethrough", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M4 12H20"/><path d="M17 7.5C16.5 5.5 14.5 4 12 4C9.23858 4 7 5.79086 7 8C7 9.6 8 10.8 10 11.5M8 16.5C8.5 18.5 10.5 20 12.5 20C15.2614 20 17.5 18.2091 17.5 16C17.5 15 17.2 14.2 16.6 13.5"/></g>"###;
+    Unlink, "unlink", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M9.5 6.5L10.8 5.2C12.9 3.1 16.4 3.1 18.5 5.2C20.6 7.3 20.6 10.8 18.5 12.9L17.2 14.2"/><path d="M14.5 17.5L13.2 18.8C11.1 20.9 7.6 20.9 5.5 18.8C3.4 16.7 3.4 13.2 5.5 11.1L6.8 9.8"/><path d="M3 3L21 21"/></g>"###;
 }
 
 impl Builtin {
     /// The drawing points a way along the line of text, so that it is turned about in an
-    /// element laid out right to left: the arrows and chevrons that go left and right, and Send.
+    /// element laid out right to left: the arrows and chevrons that go left and right, Send, log
+    /// in and out, and undo and redo.
     pub fn points(self) -> bool {
         matches!(
             self,
@@ -656,10 +741,16 @@ impl Builtin {
                 | Builtin::ArrowLeft
                 | Builtin::ArrowRight
                 | Builtin::Send
+                | Builtin::LogIn
+                | Builtin::LogOut
+                | Builtin::ChevronsLeft
+                | Builtin::ChevronsRight
+                | Builtin::Undo
+                | Builtin::Redo
         )
     }
 
-    /// The drawing as SVG source (Solar Linear 24×24 grid, 1.5 px strokes, with subtle
+    /// The drawing as SVG source (24×24 grid, 1.5 px strokes, with subtle
     /// optical padding so strokes never clip at small sizes like 12 px).
     pub fn svg(self) -> String {
         format!(
@@ -668,7 +759,8 @@ impl Builtin {
         )
     }
 
-    /// The parsed icon, made the first time it is asked for and shared after.
+    /// The parsed icon, made the first time it is asked for and shared after. An icon the app
+    /// gave under this one's name ([`provide_icons`]) is drawn in its place.
     pub fn icon(self) -> Icon {
         static SET: LazyLock<Vec<Icon>> = LazyLock::new(|| {
             Builtin::ALL
@@ -680,12 +772,58 @@ impl Builtin {
                 })
                 .collect()
         });
+        if let Some(own) = provided_icon(self.name()) {
+            return own;
+        }
         SET[Builtin::ALL
             .iter()
             .position(|b| *b == self)
             .expect("every built-in is in ALL")]
         .clone()
     }
+}
+
+/// The icons the app gave by name, over the built-in set; `None` until it gives some, so the
+/// built-ins cost one atomic read.
+static PROVIDED: RwLock<Option<HashMap<String, Icon>>> = RwLock::new(None);
+static ANY_PROVIDED: AtomicBool = AtomicBool::new(false);
+
+/// Gives the app's own icons by name, in place of the ones given before. A name a [`Builtin`]
+/// has (`"close"`, `"menu"`) replaces that built-in wherever it is drawn, in the kit's parts
+/// too; another name adds an icon that [`named_icon`] finds. An empty list goes back to the
+/// built-in set. The views that run after it draw the new icons. An icon that stands in for a
+/// built-in that points a way (an arrow, a chevron) is turned about in right-to-left layouts as
+/// that built-in is ([`Icon::mirrorable`]).
+pub fn provide_icons(icons: impl IntoIterator<Item = (String, Icon)>) {
+    let map: HashMap<String, Icon> = icons
+        .into_iter()
+        .map(|(name, icon)| {
+            let points = !icon.mirrors() && Builtin::from_name(&name).is_some_and(Builtin::points);
+            let icon = if points { icon.mirrorable() } else { icon };
+            (name, icon)
+        })
+        .collect();
+    let any = !map.is_empty();
+    *PROVIDED.write().unwrap_or_else(|e| e.into_inner()) = any.then_some(map);
+    ANY_PROVIDED.store(any, Ordering::Release);
+}
+
+/// The icon the app gave under `name`, if it gave one.
+pub fn provided_icon(name: &str) -> Option<Icon> {
+    if !ANY_PROVIDED.load(Ordering::Acquire) {
+        return None;
+    }
+    PROVIDED
+        .read()
+        .unwrap_or_else(|e| e.into_inner())
+        .as_ref()
+        .and_then(|m| m.get(name).cloned())
+}
+
+/// The icon called `name`: the app's own ([`provide_icons`]) first, then the built-in of that
+/// name or alias ([`Builtin::from_name`]).
+pub fn named_icon(name: &str) -> Option<Icon> {
+    provided_icon(name).or_else(|| Builtin::from_name(name).map(Builtin::icon))
 }
 
 impl From<Builtin> for Icon {

@@ -2,9 +2,16 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Role, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, Edges, El, Key, Role, icon, row, text};
 
-use crate::look::{Handler, held, hover, pressable, quick};
+use crate::link::{Link, LinkUnderline, LinkVariant};
+use crate::look::{Handler, hover};
+use crate::typography::TypeSize;
+
+/// The room round a crumb's words, at rest and under the pointer alike.
+const CRUMB_PAD: (f32, f32) = (8.0, 4.0);
+/// The room a [`Link`] keeps under its words for its underline: a 1 px gap and a 1 px rule.
+const LINK_FOOT: f32 = 2.0;
 
 /// One step of the path: its words, the app's.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -70,49 +77,66 @@ impl<S: 'static> Breadcrumb<S> {
         let c = &t.colors;
         let key = self.key.as_str().to_string();
         let last = self.crumbs.len().saturating_sub(1);
+        // The crumbs carry their own room, so the path needs no gap of its own.
         let mut path = row()
             .key(self.key)
             .role(Role::Navigation)
             .label(self.label)
-            .align(Align::Center)
-            .gap(6.0);
+            .align(Align::Center);
+        // The first crumb's padding spills into the gutter, so its words line up with the
+        // text above the path.
+        let lead = |i: usize| if i == 0 { -CRUMB_PAD.0 } else { 0.0 };
         for (i, crumb) in self.crumbs.into_iter().enumerate() {
             if i > 0 {
                 path = path.child(
                     icon(Builtin::ChevronRight)
                         .size(12.0)
                         .color(c.text_faint)
-                        .el(),
+                        .el()
+                        .a11y_hidden(true),
                 );
             }
-            let words = text(crumb.label.clone()).font_size(t.text.sm.size);
             if i == last {
+                let words = text(crumb.label.clone())
+                    .font_size(t.text.sm.size)
+                    .weight(t.text.weight.medium)
+                    .color(c.text_strong);
                 path = path.child(
                     row()
                         .key(format!("{key}:{i}"))
                         .role(Role::Text)
                         .label(crumb.label)
                         .current()
-                        .pad_xy(t.spacing.s1, 2.0)
-                        .child(words.weight(t.text.weight.medium).color(c.text_strong)),
+                        .align(Align::Center)
+                        .pad_xy(CRUMB_PAD.0, CRUMB_PAD.1)
+                        .margin_start(lead(i))
+                        .child(words),
                 );
                 continue;
             }
-            let mut link = row()
-                .key(format!("{key}:{i}"))
-                .role(Role::Link)
-                .label(crumb.label)
-                .pad_xy(t.spacing.s1 + 2.0, 2.0)
-                .radius(t.radii.small)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .child(words.color(c.text_muted));
+            let mut link = Link::new(format!("{key}:{i}"), crumb.label)
+                .variant(LinkVariant::Muted)
+                .underline(LinkUnderline::None)
+                .size(TypeSize::Sm);
             if let Some(h) = &self.on_select {
                 let h = Rc::clone(h);
-                link = link.on_press_with(move |s, a| h(s, a, i));
+                link = link.on_press(move |s, a| h(s, a, i));
             }
-            path = path.child(pressable(t, link, false));
+            // No underline: the crumb under the pointer takes the hover wash instead, with
+            // room round its words that it has at rest too, so nothing moves. A link keeps the
+            // room of its (clear) underline under its words, which the padding under it gives
+            // back, so the words sit in the middle of the wash and level with the last crumb.
+            path = path.child(
+                link.build(cx)
+                    .pad_edges(Edges {
+                        top: CRUMB_PAD.1,
+                        right: CRUMB_PAD.0,
+                        bottom: CRUMB_PAD.1 - LINK_FOOT,
+                        left: CRUMB_PAD.0,
+                    })
+                    .margin_start(lead(i))
+                    .hover_fill(hover(cx.theme())),
+            );
         }
         path
     }

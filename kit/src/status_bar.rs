@@ -2,10 +2,16 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, el, icon, row, text};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, el, icon, row};
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::look::{Action, held, hover, pressable, quick, tone_color};
+use crate::look::{Action, Inset, Press, Pressing, held, hover, pressable};
+use crate::status_indicator::{StatusIndicator, StatusSize};
+use crate::typography::{Text, TextInk, TypeSize};
+
+/// The height of an item in the bar, which holds it at the kit's one inset: a 28 px strip.
+const ITEM_H: f32 = 20.0;
 
 /// One item displayed on the leading or trailing side of a [`StatusBar`].
 pub struct StatusBarItem<S> {
@@ -36,7 +42,7 @@ impl<S: 'static> StatusBarItem<S> {
         self
     }
 
-    /// Sets a leading Solar icon.
+    /// Sets a leading vector icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
         self
@@ -64,34 +70,39 @@ impl<S: 'static> StatusBarItem<S> {
         let t = cx.theme();
         let c = &t.colors;
 
+        // As far in from the bar's ends as from its top and bottom, concentric with it.
+        let nest = Inset::of(t);
         let mut item = row()
-            .h(22.0)
+            .min_h(ITEM_H)
             .shrink(0.0)
             .align(Align::Center)
             .gap(5.0)
             .pad_xy(6.0, 0.0)
-            .radius(t.radii.small);
+            .radius(nest.radius);
 
         if let Some(k) = self.key {
             item = item.key(k);
         }
         if let Some(tone) = self.dot {
             item = item.child(
-                el().size(6.0, 6.0)
-                    .shrink(0.0)
-                    .radius(3.0)
-                    .fill(tone_color(t, tone)),
+                StatusIndicator::tone(tone)
+                    .dot_only()
+                    .size(StatusSize::Small)
+                    .build(cx)
+                    .a11y_hidden(true),
             );
         }
         if let Some(g) = self.icon {
             item = item.child(icon(g).size(12.0).color(c.text_muted).el().shrink(0.0));
         }
 
-        let mut lbl = text(self.label.clone()).font_size(11.5).color(c.text_muted);
-        if self.mono {
-            lbl = lbl.family(Family::Mono);
-        }
-        item = item.child(lbl);
+        item = item.child(
+            Text::new(self.label.clone())
+                .size(TypeSize::Xs)
+                .ink(TextInk::Muted)
+                .mono(self.mono)
+                .build(cx),
+        );
 
         if let Some(f) = self.on_press {
             item = pressable(
@@ -101,7 +112,7 @@ impl<S: 'static> StatusBarItem<S> {
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
-                    .animate(quick(t))
+                    .press(t, Press::Standard)
                     .on_press_with(move |s, a| f(s, a)),
                 false,
             )
@@ -156,31 +167,33 @@ impl<S: 'static> StatusBar<S> {
     /// Builds the status bar element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
 
-        let mut left = row().align(Align::Center).gap(2.0);
+        let nest = Inset::of(t);
+        let mut left = row().align(Align::Center).gap(nest.pad(1.0));
         for item in self.leading {
             left = left.child(item.build(cx));
         }
 
-        let mut right = row().align(Align::Center).gap(2.0);
+        let mut right = row().align(Align::Center).gap(nest.pad(1.0));
         for item in self.trailing {
             right = right.child(item.build(cx));
         }
 
-        let mut bar = row()
-            .w_full()
-            .h(28.0)
-            .shrink(0.0)
-            .align(Align::Center)
-            .pad_xy(6.0, 0.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .role(Role::ContentInfo)
-            .child(left)
-            .child(el().grow(1.0))
-            .child(right);
+        let mut bar = card_frame(
+            t,
+            CardStyle::Sunken,
+            row()
+                .w_full()
+                .min_h(nest.frame(ITEM_H))
+                .shrink(0.0)
+                .align(Align::Center)
+                .pad_xy(nest.pad(1.0), 0.0)
+                .role(Role::ContentInfo)
+                .child(left)
+                .child(el().grow(1.0))
+                .child(right),
+        );
+        bar = bar.radius(nest.outer());
         if let Some(k) = self.key {
             bar = bar.key(k);
         }

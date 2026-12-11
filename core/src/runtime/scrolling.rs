@@ -15,8 +15,8 @@ pub(crate) struct ScrollReq {
 }
 
 pub(crate) enum ReqKind {
-    /// Bring the element with this key into view.
-    Into(Key),
+    /// Bring the element with this key into view, gliding when `.1`.
+    Into(Key, bool),
     /// Bring this node into view (the focus moved to it).
     IntoNode(NodeId),
     /// Take the scroll view with this key to its end; `.1` is how many layouts it has had to get
@@ -172,7 +172,7 @@ impl RuntimeCore {
     pub(super) fn after_scroll(&mut self) {
         self.ensure_layout();
         if let Some(p) = self.pointer {
-            let path = self.path_at(p);
+            let path = self.hover_path_at(p);
             self.follow(&path);
         }
     }
@@ -317,29 +317,42 @@ impl RuntimeCore {
         changed
     }
 
-    /// Tells `on_visible_rows` which rows its list has built, where that is not what it was last
-    /// told. A list whose rows are not built yet is not told. True when a handler ran.
+    /// Tells `on_visible_rows` which rows its list has built, and `on_rows_in_view` which rows
+    /// show in its view, where that is not what it was last told. A list whose rows are not
+    /// built yet, or whose view is not laid out yet, is not told. True when a handler ran.
     fn report_rows(&mut self) -> bool {
         let mut told = Vec::new();
-        for n in &mut self.nodes {
+        for li in 0..self.nodes.len() {
+            let n = &self.nodes[li];
             if n.leaving {
                 continue;
             }
-            let (Some(spec), Some(st)) = (n.props.list.as_ref(), n.list.as_deref_mut()) else {
+            let (Some(spec), Some(st)) = (n.props.list.as_ref(), n.list.as_deref()) else {
                 continue;
             };
-            let Some(h) = spec.on_rows.clone() else {
+            if spec.on_rows.is_none() && spec.on_shown.is_none() {
                 continue;
-            };
-            let now = if spec.count == 0 {
-                (0, 0)
+            }
+            let (built, shown) = if spec.count == 0 {
+                ((0, 0), Some((0, 0)))
             } else if st.idx.is_empty() {
                 continue;
             } else {
-                (st.first, st.last.min(spec.count))
+                let shown = spec.on_shown.as_ref().and_then(|_| self.rows_shown(li));
+                ((st.first, st.last.min(spec.count)), shown)
             };
-            if st.told != Some(now) {
-                st.told = Some(now);
+            let (on_rows, on_shown) = (spec.on_rows.clone(), spec.on_shown.clone());
+            let st = self.nodes[li].list.as_deref_mut().expect("a list");
+            if let Some(h) = on_rows
+                && st.told != Some(built)
+            {
+                st.told = Some(built);
+                told.push((h, built));
+            }
+            if let (Some(h), Some(now)) = (on_shown, shown)
+                && st.shown_told != Some(now)
+            {
+                st.shown_told = Some(now);
                 told.push((h, now));
             }
         }
@@ -348,6 +361,30 @@ impl RuntimeCore {
             self.act(|s, a| h(s, a, first..last));
         }
         changed
+    }
+
+    /// The rows of the list `li` that intersect its view, by where they are laid
+    /// out; `None` while the scroll view it is in has no height yet.
+    fn rows_shown(&self, li: usize) -> Option<(usize, usize)> {
+        if let Some(si) = self.scroller_at_or_above(li) {
+            let sc = self.nodes[si].scroll.as_deref()?;
+            if sc.view.1 <= 0.0 {
+                return None;
+            }
+        }
+        let st = self.nodes[li].list.as_deref()?;
+        let h = &st.heights;
+        let (v0, v1) = self.view_span(li);
+        if v1 <= 0.0 || v0 >= h.total() {
+            return Some((0, 0));
+        }
+        let mut first = h.row_at(v0);
+        if h.offset(first) + h.height(first) <= v0 {
+            first += 1;
+        }
+        let edge = h.row_at(v1);
+        let last = edge + usize::from(h.offset(edge) < v1);
+        Some(if first < last { (first, last) } else { (0, 0) })
     }
 
     /// Where the scroll view with this key is, `(x, y)` from the top left of its content.
@@ -375,13 +412,20 @@ impl RuntimeCore {
     }
 
     /// Scrolls every view around node `i` as little as it takes to bring it into view, with a
-    /// margin of the theme's `s2` at the edge it comes in by.
-    pub(super) fn bring_into_view(&mut self, i: usize) {
+    /// margin of the theme's `s2` at the edge it comes in by. With `glide` the views glide there
+    /// (`glide_to`); an outer view aims at where the node will be once the views inside it
+    /// have arrived.
+    pub(super) fn bring_into_view(&mut self, i: usize, glide: bool) {
+        // Under reduced motion a glide is a jump (`glide_to`), already seen by the views out.
+        let glide = glide && !self.reduced;
         let margin = f64::from(self.theme.spacing.s2);
         let (w, h) = (
             f64::from(self.nodes[i].rect.w),
             f64::from(self.nodes[i].rect.h),
         );
+        // How far the node will still move in the content of the next view out, as the views
+        // inside it glide to where they are going.
+        let mut ahead = (0.0, 0.0);
         let mut at = self.frame_parent(i);
         while let Some(si) = at {
             at = self.frame_parent(si);
@@ -390,6 +434,7 @@ impl RuntimeCore {
                 continue;
             };
             let (cx, cy) = self.content_pos(i, si);
+            let (cx, cy) = (cx + ahead.0, cy + ahead.1);
             let x = if props.x {
                 into_view(sc.x, f64::from(sc.view.0), cx, w, margin)
             } else {
@@ -400,7 +445,14 @@ impl RuntimeCore {
             } else {
                 sc.y
             };
-            self.set_offset(si, x, y);
+            if glide {
+                let (x, y) = (x.clamp(0.0, sc.max_x), y.clamp(0.0, sc.max_y));
+                ahead.0 -= x - sc.x;
+                ahead.1 -= y - sc.y;
+                self.glide_to(si, x, y);
+            } else {
+                self.set_offset(si, x, y);
+            }
         }
     }
 
@@ -413,15 +465,15 @@ impl RuntimeCore {
         let mut waiting = Vec::new();
         for req in std::mem::take(&mut self.scroll_reqs) {
             match req.kind {
-                ReqKind::Into(key) => {
+                ReqKind::Into(key, glide) => {
                     // The view has run since the request: an element it has not is not coming.
                     if let Some(i) = self.find_key(key.as_str()) {
-                        self.bring_into_view(i);
+                        self.bring_into_view(i, glide);
                     }
                 }
                 ReqKind::IntoNode(id) => {
                     if let Some(i) = self.index_of(id) {
-                        self.bring_into_view(i);
+                        self.bring_into_view(i, false);
                     }
                 }
                 ReqKind::End(key, tries, seen) => {

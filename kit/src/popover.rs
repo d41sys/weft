@@ -6,7 +6,9 @@ use weft::{
     Act, Align, Builtin, Cross, Cx, El, Key, Placement, Role, Side, col, overlay, row, text,
 };
 
-use crate::look::{Action, icon_button, popover_enter, popover_exit};
+use crate::button::{ButtonSize, IconButton};
+use crate::choice::Tone;
+use crate::look::{Action, overlay_surface};
 
 /// A card of content that opens against the element keyed `anchor` (a button the app draws, which
 /// has its `expanded` state to say so), with a title, a few words, and what the app puts in it.
@@ -19,6 +21,7 @@ pub struct Popover<S> {
     anchor: Key,
     title: String,
     description: Option<String>,
+    leading: Option<El<S>>,
     side: Side,
     cross: Cross,
     width: f32,
@@ -40,6 +43,7 @@ impl<S: 'static> Popover<S> {
             anchor: anchor.into(),
             title: title.into(),
             description: None,
+            leading: None,
             side: Side::Bottom,
             cross: Cross::Start,
             width: 280.0,
@@ -53,6 +57,12 @@ impl<S: 'static> Popover<S> {
     /// Sets descriptive text shown beneath the popover title.
     pub fn description(mut self, words: impl Into<String>) -> Self {
         self.description = Some(words.into());
+        self
+    }
+
+    /// Places a leading visual element (such as a status or warning icon) beside the header.
+    pub fn leading(mut self, el: El<S>) -> Self {
+        self.leading = Some(el);
         self
     }
 
@@ -115,52 +125,50 @@ impl<S: 'static> Popover<S> {
         );
         let described = self.description.clone();
         if let Some(d) = self.description {
-            header_text = header_text.child(text(d).font_size(t.text.sm.size).color(c.text_muted));
+            header_text = header_text.child(
+                text(d)
+                    .key(format!("{key}:description"))
+                    .font_size(t.text.sm.size)
+                    .color(c.text_muted),
+            );
         }
-        let mut head = row()
-            .align(Align::Start)
-            .gap(t.spacing.s2)
-            .child(header_text);
+        let mut head = row().align(Align::Start).gap(t.spacing.s2);
+        if let Some(lead) = self.leading {
+            head = head.child(lead);
+        }
+        head = head.child(header_text);
         if let (Some(label), Some(f)) = (&self.close_label, &self.on_dismiss) {
-            head = head.child(icon_button(
-                t,
-                format!("{key}:close"),
-                label,
-                Builtin::Close,
-                c.text_muted,
-                Rc::clone(f),
-            ));
+            let f = Rc::clone(f);
+            head = head.child(
+                IconButton::new(format!("{key}:close"), label.clone(), Builtin::Close)
+                    .size(ButtonSize::XSmall)
+                    .tone(Tone::Neutral)
+                    .on_press(move |s, a| f(s, a))
+                    .build(cx),
+            );
         }
         let body = col().gap(t.spacing.s3).child(head).children(self.children);
-        let mut card = overlay()
-            .key(self.key)
-            .role(Role::Dialog)
-            .label(self.title)
-            .anchor(self.anchor)
-            .placement(
-                Placement::default()
-                    .side(self.side)
-                    .cross(self.cross)
-                    .gap(4.0),
-            )
-            .press_through(true)
-            .w(self.width)
-            .pad(t.spacing.s4)
-            .fill(c.raised)
-            .border(
-                1.0,
-                if t.scheme.is_dark() {
-                    c.line_strong
-                } else {
-                    c.line
-                },
-            )
-            .radius(t.radii.medium)
-            .enter(popover_enter(t))
-            .exit(popover_exit(t))
-            .child(body);
+        let mut card = overlay_surface(
+            t,
+            overlay()
+                .key(self.key)
+                .role(Role::Dialog)
+                .label(self.title)
+                .labelled_by(format!("{key}:title"))
+                .anchor(self.anchor)
+                .placement(
+                    Placement::default()
+                        .side(self.side)
+                        .cross(self.cross)
+                        .gap(4.0),
+                )
+                .press_through(true)
+                .w(self.width)
+                .pad(t.spacing.s4)
+                .child(body),
+        );
         if let Some(d) = described {
-            card = card.describe(d);
+            card = card.describe(d).described_by(format!("{key}:description"));
         }
         if let Some(k) = self.initial_focus {
             card = card.initial_focus(k);

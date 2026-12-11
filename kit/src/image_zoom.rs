@@ -3,9 +3,10 @@
 
 use std::rc::Rc;
 
-use weft::{Align, Builtin, Cx, El, ImageFit, Key, Picture, Role, col, icon, image, row, text};
+use weft::{Align, Builtin, Cx, El, ImageFit, Key, Picture, col, image, row, text};
 
-use crate::look::{hover, pressable, quick};
+use crate::button::{ButtonSize, IconButton};
+use crate::choice::Tone;
 use crate::zoom_pan::{ZoomPan, ZoomPanModel};
 
 type Callback<S> = Rc<dyn Fn(&mut S)>;
@@ -46,9 +47,11 @@ impl<S: 'static> ImageZoom<S> {
         self
     }
 
-    /// Sets the stage height in logical px.
+    /// Sets the stage height in logical px (clamped to at least 120; non-finite values are ignored).
     pub fn height(mut self, px: f32) -> Self {
-        self.height = px.max(120.0);
+        if px.is_finite() {
+            self.height = px.max(120.0);
+        }
         self
     }
 
@@ -93,18 +96,17 @@ impl<S: 'static> ImageZoom<S> {
                     .grow(1.0),
             );
         if let Some(close) = self.on_close {
-            let btn = row()
-                .key(format!("{}:close", self.key))
-                .role(Role::Button)
-                .label("Close preview")
-                .size(26.0, 26.0)
-                .radius(t.radii.small)
-                .hover_fill(hover(t))
-                .animate(quick(t))
-                .center()
-                .child(icon(Builtin::Close).size(14.0).color(c.text_muted).el())
-                .on_press_with(move |s, _| close(s));
-            header = header.child(pressable(t, btn, false));
+            header = header.child(
+                IconButton::new(
+                    format!("{}:close", self.key),
+                    "Close preview",
+                    Builtin::Close,
+                )
+                .size(ButtonSize::Compact)
+                .tone(Tone::Neutral)
+                .on_press(move |s, _| close(s))
+                .build(cx),
+            );
         }
 
         col()

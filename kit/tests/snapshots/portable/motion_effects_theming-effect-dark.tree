@@ -1,0 +1,214 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,576
+   navigation #nav @21,133,230,1322 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,712
+     generic #nav:group:effects:body @21,671,230,712
+      link #nav:/effects/effect @21,671,230,32 lb="Effect" tab
+       text @47,679,194,16 t="Effect"
+      link #nav:/effects/blob-fx @21,705,230,32 lb="BlobFx" tab
+       text @47,713,194,16 t="BlobFx"
+      link #nav:/effects/celebration-fx @21,739,230,32 lb="CelebrationFx" tab
+       text @47,747,194,16 t="CelebrationFx"
+      link #nav:/effects/count-fx @21,773,230,32 lb="CountFx" tab
+       text @47,781,194,16 t="CountFx"
+      link #nav:/effects/countdown-fx @21,807,230,32 lb="CountdownFx" tab
+       text @47,815,194,16 t="CountdownFx"
+      link #nav:/effects/flip-fx @21,841,230,32 lb="FlipFx" tab
+       text @47,849,194,16 t="FlipFx"
+      link #nav:/effects/glitch-fx @21,875,230,32 lb="GlitchFx" tab
+       text @47,883,194,16 t="GlitchFx"
+      link #nav:/effects/gradient-fx @21,909,230,32 lb="GradientFx" tab
+       text @47,917,194,16 t="GradientFx"
+      link #nav:/effects/holo-fx @21,943,230,32 lb="HoloFx" tab
+       text @47,951,194,16 t="HoloFx"
+      link #nav:/effects/letter-fx @21,977,230,32 lb="LetterFx" tab
+       text @47,985,194,16 t="LetterFx"
+      link #nav:/effects/matrix-fx @21,1011,230,32 lb="MatrixFx" tab
+       text @47,1019,194,16 t="MatrixFx"
+      link #nav:/effects/particle-fx @21,1045,230,32 lb="ParticleFx" tab
+       text @47,1053,194,16 t="ParticleFx"
+      link #nav:/effects/shine-fx @21,1079,230,32 lb="ShineFx" tab
+       text @47,1087,194,16 t="ShineFx"
+      link #nav:/effects/tilt-fx @21,1113,230,32 lb="TiltFx" tab
+       text @47,1121,194,16 t="TiltFx"
+      link #nav:/effects/type-fx @21,1147,230,32 lb="TypeFx" tab
+       text @47,1155,194,16 t="TypeFx"
+      link #nav:/effects/weather-fx @21,1181,230,32 lb="WeatherFx" tab
+       text @47,1189,194,16 t="WeatherFx"
+      link #nav:/effects/shader-backdrop @21,1215,230,32 lb="ShaderBackdrop" tab
+       text @47,1223,194,16 t="ShaderBackdrop"
+      link #nav:/effects/border-beam-card @21,1249,230,32 lb="BorderBeamCard" tab
+       text @47,1257,194,16 t="BorderBeamCard"
+      link #nav:/effects/animated-beam @21,1283,230,32 lb="AnimatedBeam" tab
+       text @47,1291,194,16 t="AnimatedBeam"
+      link #nav:/effects/interactive-grid @21,1317,230,32 lb="InteractiveGrid" tab
+       text @47,1325,194,16 t="InteractiveGrid"
+      link #nav:/effects/shader-studio @21,1351,230,32 lb="ShaderStudio" tab
+       text @47,1359,194,16 t="ShaderStudio"
+    button #nav:group:modules @21,1385,230,32 lb="Modules" tab
+     text @31,1393,188,16 t="Modules"
+     image @227,1394,14,14 deco
+    generic #nav:group:modules:wrap @21,1419,230,0
+    button #nav:group:blocks @21,1421,230,32 lb="Blocks" tab
+     text @31,1429,188,16 t="Blocks"
+     image @227,1430,14,14 deco
+    generic #nav:group:blocks:wrap @21,1455,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Effects / Effect"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,648
+    generic #page-effect @280,68,800,632
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Effect"
+      text @280,110,800,22 t="One slot for the interchangeable ambient effects."
+      generic @280,140,800,20
+       generic @280,140,54.63,20
+        text @289,143,36.63,14 t="Effects"
+       text @342.63,142,76.83,16 t="weft_kit::Effect"
+     generic #effect-kinds @280,184,800,516
+      generic @301,205,758,42
+       heading @301,205,758,22 t="One slot, any effect"
+       text @301,229,758,18 t="The template keeps its area, colours and content; the effect is one setting."
+      generic @301,259,758,320
+       generic @301,259,758,320
+        generic #effect-demo @301,259,758,220
+         generic @301,259,758,220
+          generic @301,259,758,220
+           generic @680,259,0,0
+            image @130,259,1100,220 deco trim_end=1 trim_start=0
+            image @130,259,1100,220 deco trim_end=1 trim_start=0
+            image @130,259,1100,220 deco trim_end=1 trim_start=0
+          generic @301,259,758,220
+         generic @301,259,758,220
+          generic @593.28,341,173.44,56
+           heading @593.28,341,173.44,34 t="Same content"
+           text @593.28,379,173.44,18 t="Matrix"
+        generic @301,491,758,88
+         button #effect-play @301,491,70.27,32 lb="Play" tab
+          image @313,500,14,14 deco
+          text @333,499,26.27,16 t="Play"
+         generic @301,535,758,44
+          button #effect-kind-0 @301,535,46.04,20 lb="None" ck=false tab
+           text @310,538,28.04,14 t="None"
+          button #effect-kind-1 @351.04,535,63.07,20 lb="Gradient" ck=false tab
+           text @360.04,538,45.07,14 t="Gradient"
+          button #effect-kind-2 @418.11,535,41.44,20 lb="Blob" ck=false tab
+           text @427.11,538,23.44,14 t="Blob"
+          button #effect-kind-3 @463.55,535,51.27,20 lb="Matrix" ck tab
+           text @472.55,538,33.27,14 t="Matrix"
+          button #effect-kind-4 @518.82,535,63.72,20 lb="Particles" ck=false tab
+           text @527.82,538,45.72,14 t="Particles"
+          button #effect-kind-5 @586.54,535,40.71,20 lb="Rain" ck=false tab
+           text @595.54,538,22.71,14 t="Rain"
+          button #effect-kind-6 @631.25,535,47.3,20 lb="Snow" ck=false tab
+           text @640.25,538,29.3,14 t="Snow"
+          button #effect-kind-7 @682.55,535,55.36,20 lb="Leaves" ck=false tab
+           text @691.55,538,37.36,14 t="Leaves"
+          button #effect-kind-8 @741.91,535,49.55,20 lb="Storm" ck=false tab
+           text @750.91,538,31.55,14 t="Storm"
+          button #effect-kind-9 @795.46,535,60.2,20 lb="Borealis" ck=false tab
+           text @804.46,538,42.2,14 t="Borealis"
+          button #effect-kind-10 @859.66,535,68.77,20 lb="Silk Mesh" ck=false tab
+           text @868.66,538,50.77,14 t="Silk Mesh"
+          button #effect-kind-11 @932.43,535,62.26,20 lb="Mercury" ck=false tab
+           text @941.43,538,44.26,14 t="Mercury"
+          button #effect-kind-12 @301,559,86.49,20 lb="Sunset Glass" ck=false tab
+           text @310,562,68.49,14 t="Sunset Glass"
+          button #effect-kind-13 @391.49,559,60.48,20 lb="Contour" ck=false tab
+           text @400.49,562,42.48,14 t="Contour"
+          button #effect-kind-14 @455.97,559,56.62,20 lb="Iris Orb" ck=false tab
+           text @464.97,562,38.62,14 t="Iris Orb"
+          button #effect-kind-15 @516.6,559,73.63,20 lb="Bayer Drift" ck=false tab
+           text @525.6,562,55.63,14 t="Bayer Drift"
+          button #effect-kind-16 @594.23,559,87.9,20 lb="Ember Bloom" ck=false tab
+           text @603.23,562,69.9,14 t="Ember Bloom"
+      generic @301,591,758,40
+       generic @301,591,758,18
+        text @301,591,7.31,18 t="•"
+        text @316.31,591,742.69,18 t="EffectKind::all() lists every kind for a picker, with name() for its words."
+       generic @301,613,758,18
+        text @301,613,7.31,18 t="•"
+        text @316.31,613,742.69,18 t="For the settings a kind has of its own, use that effect directly."
+      generic #effect-kinds:code @301,643,758,36
+       button #effect-kinds:code:header @301,643,758,36 lb="Code" tab
+        image #effect-kinds:code:header:chevron @313,654,14,14 deco
+        text @335,653,712,16 t="Code"
+       generic #effect-kinds:code:wrap @301,679,758,0

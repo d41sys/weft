@@ -1,0 +1,655 @@
+//! [`CalendarSchedule`]: a day or a week of timed events on an hour grid.
+
+use std::rc::Rc;
+
+use weft::{
+    Act, Align, Color, ColorExt, Cx, Direction, El, Family, Justify, Key, Role, TextAlign, col, el,
+    row, text,
+};
+
+use crate::calendar::interval_columns;
+use crate::card::{CardStyle, card_frame};
+use crate::choice::Tone;
+use crate::look::{
+    Handler, Press, Pressing, hover_surface, pressable, solid_danger_fill, tone_color, tone_ink,
+    tone_tint,
+};
+
+/// A column of a [`CalendarSchedule`]: one day, headed by its weekday and its date, both written
+/// by the app.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ScheduleDay {
+    /// The weekday, short (`"Mon"`).
+    pub weekday: String,
+    /// The date in the month (`"7"`).
+    pub date: String,
+    /// Whether this is today: its date is marked and its column tinted.
+    pub today: bool,
+}
+
+impl ScheduleDay {
+    /// A day headed `weekday` over `date`.
+    pub fn new(weekday: impl Into<String>, date: impl Into<String>) -> ScheduleDay {
+        ScheduleDay {
+            weekday: weekday.into(),
+            date: date.into(),
+            today: false,
+        }
+    }
+
+    /// Marks the day as today.
+    pub fn today(mut self, on: bool) -> Self {
+        self.today = on;
+        self
+    }
+}
+
+/// One timed event on a [`CalendarSchedule`].
+#[derive(Clone, Debug, PartialEq)]
+pub struct CalendarEvent {
+    /// What the app knows the event by; [`CalendarSchedule::on_select`] gives it back.
+    pub id: String,
+    /// The column of the event's day, from 0.
+    pub day: usize,
+    /// When it starts, in hours from midnight (`9.5` is 09:30).
+    pub start: f32,
+    /// When it ends, in hours from midnight.
+    pub end: f32,
+    /// Its title.
+    pub title: String,
+    /// A second line under the time (a room, a call link), when there is room for it.
+    pub detail: Option<String>,
+    /// The colour of its bar and its tint.
+    pub tone: Tone,
+}
+
+impl CalendarEvent {
+    /// An event `id` on column `day` from `start` to `end` (hours from midnight).
+    pub fn new(
+        id: impl Into<String>,
+        day: usize,
+        start: f32,
+        end: f32,
+        title: impl Into<String>,
+    ) -> CalendarEvent {
+        let start = if start.is_finite() {
+            start.clamp(0.0, 24.0)
+        } else {
+            0.0
+        };
+        let end = if end.is_finite() {
+            end.clamp(start, 24.0)
+        } else {
+            start
+        };
+        CalendarEvent {
+            id: id.into(),
+            day,
+            start,
+            end,
+            title: title.into(),
+            detail: None,
+            tone: Tone::Accent,
+        }
+    }
+
+    /// Sets the colour of the event.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
+        self
+    }
+
+    /// Sets the line under the time.
+    pub fn detail(mut self, words: impl Into<String>) -> Self {
+        self.detail = Some(words.into());
+        self
+    }
+}
+
+/// A time as a 24-hour clock writes it: `9.5` is `09:30`.
+fn clock(hours: f32) -> String {
+    let minutes = (hours * 60.0).round() as i32;
+    format!(
+        "{:02}:{:02}",
+        minutes.div_euclid(60),
+        minutes.rem_euclid(60)
+    )
+}
+
+type TimeFormat = Rc<dyn Fn(f32) -> String>;
+
+/// How wide the hour column is.
+const GUTTER_W: f32 = 56.0;
+/// The narrowest a day column gets before the days scroll sideways.
+const MIN_DAY_W: f32 = 96.0;
+/// The narrowest an event gets beside the others it overlaps: a day with more of them side by
+/// side is wider, so their titles stay readable.
+const MIN_LANE_W: f32 = 72.0;
+/// Room above the first hour line, for its label.
+const TOP_PAD: f32 = 10.0;
+
+/// The widths of the days, from the least each needs: what the room has, shared as evenly as
+/// those least widths let it be; the least widths when the room has less than they add up to.
+fn day_widths(least: &[f32], room: f32) -> Vec<f32> {
+    let mut wide = vec![false; least.len()];
+    loop {
+        let (mut left, mut free) = (room, 0usize);
+        for (w, &is) in least.iter().zip(&wide) {
+            if is {
+                left -= w;
+            } else {
+                free += 1;
+            }
+        }
+        if free == 0 {
+            break;
+        }
+        let share = left / free as f32;
+        let mut more = false;
+        for (w, is) in least.iter().zip(wide.iter_mut()) {
+            if !*is && *w > share {
+                *is = true;
+                more = true;
+            }
+        }
+        if !more {
+            return least
+                .iter()
+                .zip(&wide)
+                .map(|(&w, &is)| if is { w } else { share.floor() })
+                .collect();
+        }
+    }
+    least.to_vec()
+}
+
+/// A day or a week of timed events on an hour grid: a column per day under a header of
+/// weekdays and dates, the hours down the side, and each event a block from its start to its
+/// end with a bar of its colour, its title and its time. Events that overlap sit side by side ([`interval_columns`](crate::interval_columns)).
+/// The grid scrolls up and down; when the days do not fit they scroll sideways and the hours
+/// stay. A line marks the time now. A press on an event selects it.
+pub struct CalendarSchedule<S> {
+    key: Key,
+    label: String,
+    days: Vec<ScheduleDay>,
+    events: Vec<CalendarEvent>,
+    hours: (u8, u8),
+    hour_h: f32,
+    height: f32,
+    now: Option<(usize, f32)>,
+    selected: Option<String>,
+    time_format: Option<TimeFormat>,
+    on_select: Option<Handler<S, String>>,
+}
+
+impl<S: 'static> CalendarSchedule<S> {
+    /// A schedule named `label` (for tools) of `days`, with `events` placed on them.
+    pub fn new(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        days: impl IntoIterator<Item = ScheduleDay>,
+        events: impl IntoIterator<Item = CalendarEvent>,
+    ) -> CalendarSchedule<S> {
+        CalendarSchedule {
+            key: key.into(),
+            label: label.into(),
+            days: days.into_iter().collect(),
+            events: events.into_iter().collect(),
+            hours: (8, 18),
+            hour_h: 52.0,
+            height: 440.0,
+            now: None,
+            selected: None,
+            time_format: None,
+            on_select: None,
+        }
+    }
+
+    /// The hours shown, from `first` to `last` (`8, 18` unless told otherwise).
+    pub fn hours(mut self, first: u8, last: u8) -> Self {
+        let first = first.min(23);
+        self.hours = (first, last.clamp(first + 1, 24));
+        self
+    }
+
+    /// How tall an hour is, px (52 unless told otherwise).
+    pub fn hour_height(mut self, px: f32) -> Self {
+        if px.is_finite() {
+            self.hour_h = px.clamp(24.0, 160.0);
+        }
+        self
+    }
+
+    /// How tall the schedule is, px; the hours scroll inside it (440 unless told otherwise).
+    pub fn height(mut self, px: f32) -> Self {
+        if px.is_finite() {
+            self.height = px.max(160.0);
+        }
+        self
+    }
+
+    /// Draws the line of the time now across column `day`, at `hours` from midnight.
+    pub fn now(mut self, day: usize, hours: f32) -> Self {
+        self.now = hours.is_finite().then_some((day, hours));
+        self
+    }
+
+    /// The event shown as selected.
+    pub fn selected(mut self, id: Option<impl Into<String>>) -> Self {
+        self.selected = id.map(Into::into);
+        self
+    }
+
+    /// How a time is written (`09:30` unless told otherwise): `hours` is from midnight.
+    pub fn time_format(mut self, f: impl Fn(f32) -> String + 'static) -> Self {
+        self.time_format = Some(Rc::new(f));
+        self
+    }
+
+    /// Runs with the id of an event when it is pressed.
+    pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
+        self.on_select = Some(Rc::new(f));
+        self
+    }
+
+    /// Builds the schedule element.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let key = self.key.as_str().to_string();
+        let scroll_key = format!("{key}:scroll");
+        let fmt = |h: f32| match &self.time_format {
+            Some(f) => f(h),
+            None => clock(h),
+        };
+        let (first, last) = (f32::from(self.hours.0), f32::from(self.hours.1));
+        let hour_h = self.hour_h;
+        let body_h = (last - first) * hour_h + TOP_PAD * 2.0;
+        let y_of = |h: f32| TOP_PAD + (h.clamp(first, last) - first) * hour_h;
+        // Where the events of each day go: their lane and how many lanes their group has.
+        let placed: Vec<Vec<(&CalendarEvent, usize, usize)>> = (0..self.days.len())
+            .map(|d| {
+                let on_day: Vec<&CalendarEvent> = self
+                    .events
+                    .iter()
+                    .filter(|e| e.day == d && e.end > first && e.start < last)
+                    .collect();
+                let spans: Vec<(u32, u32)> = on_day
+                    .iter()
+                    .map(|e| ((e.start * 60.0) as u32, (e.end * 60.0) as u32))
+                    .collect();
+                on_day
+                    .into_iter()
+                    .zip(interval_columns(&spans))
+                    .map(|(e, (lane, lanes))| (e, lane, lanes))
+                    .collect()
+            })
+            .collect();
+        // The days share the width the view has, a day with events side by side getting room
+        // for each, and scroll sideways under the hours, which stay at the start, when they do
+        // not fit.
+        let (offset, view_w) = cx.horizontal_viewport(&scroll_key).unwrap_or((0.0, 0.0));
+        let least: Vec<f32> = placed
+            .iter()
+            .map(|p| {
+                let lanes = p.iter().map(|&(_, _, n)| n).max().unwrap_or(1);
+                (lanes as f32 * MIN_LANE_W).max(MIN_DAY_W)
+            })
+            .collect();
+        let day_ws = day_widths(&least, view_w - GUTTER_W);
+        let content_w = GUTTER_W + day_ws.iter().sum::<f32>();
+        let pin = match cx.direction() {
+            Some(Direction::Rtl) => -offset,
+            _ => offset,
+        };
+
+        let surface = c.raised;
+        let line = c.line;
+        let soft_line = c.line.with_alpha(c.line.a * 0.5);
+
+        // The header: a blank corner over the hours, then each day.
+        let mut header = row()
+            .key(format!("{key}:head"))
+            .w(content_w)
+            .h(48.0)
+            .fill(surface)
+            .child(
+                el().w(GUTTER_W)
+                    .h_full()
+                    .shrink(0.0)
+                    .fill(surface)
+                    .translate(pin, 0.0)
+                    .z_index(2),
+            );
+        for (i, day) in self.days.iter().enumerate() {
+            let date = if day.today {
+                row()
+                    .h(24.0)
+                    .min_w(24.0)
+                    .pad_xy(6.0, 0.0)
+                    .radius(t.radii.pill)
+                    .fill(c.accent)
+                    .center()
+                    .child(
+                        text(day.date.clone())
+                            .font_size(t.text.sm.size)
+                            .weight(t.text.weight.semibold)
+                            .color(c.on_accent)
+                            .tabular_nums(),
+                    )
+            } else {
+                row().h(24.0).center().child(
+                    text(day.date.clone())
+                        .font_size(t.text.sm.size)
+                        .weight(t.text.weight.semibold)
+                        .color(c.text_strong)
+                        .tabular_nums(),
+                )
+            };
+            header = header.child(
+                row()
+                    .key(format!("{key}:day{i}"))
+                    .w(day_ws[i])
+                    .shrink(0.0)
+                    .h_full()
+                    .gap(6.0)
+                    .align(Align::Center)
+                    .justify(Justify::Center)
+                    .child(
+                        text(day.weekday.clone())
+                            .font_size(t.text.xs.size)
+                            .weight(t.text.weight.medium)
+                            .color(if day.today {
+                                c.text_strong
+                            } else {
+                                c.text_muted
+                            }),
+                    )
+                    .child(date),
+            );
+        }
+        let header = col()
+            .w(content_w)
+            .sticky_top()
+            .fill(surface)
+            .child(header)
+            .child(el().w_full().h(1.0).fill(line));
+
+        // The hours down the side.
+        let mut gutter = el()
+            .w(GUTTER_W)
+            .h(body_h)
+            .shrink(0.0)
+            .fill(surface)
+            .translate(pin, 0.0)
+            .z_index(1);
+        for h in self.hours.0..=self.hours.1 {
+            // The hour the time now covers is not written under it.
+            if self
+                .now
+                .is_some_and(|(_, now)| (now - f32::from(h)).abs() < 0.3)
+            {
+                continue;
+            }
+            let y = y_of(f32::from(h));
+            gutter = gutter.child(
+                text(fmt(f32::from(h)))
+                    .absolute()
+                    .start(0.0)
+                    .end(10.0)
+                    .top(y - t.text.xs.line * 0.5)
+                    .text_align(TextAlign::End)
+                    .family(Family::Mono)
+                    .font_size(t.text.xs.size)
+                    .color(c.text_muted)
+                    .tabular_nums()
+                    .unselectable(),
+            );
+        }
+
+        // Each day: its column of lines, its events and, on its day, the line of now.
+        let mut days = row().h(body_h);
+        for (d, (day, placed)) in self.days.iter().zip(placed).enumerate() {
+            let day_w = day_ws[d];
+            let mut column = el().w(day_w).shrink(0.0).h_full();
+            if day.today {
+                column = column.fill(c.accent.with_alpha(0.035));
+            }
+            column = column.child(
+                el().absolute()
+                    .start(0.0)
+                    .top(0.0)
+                    .bottom(0.0)
+                    .w(1.0)
+                    .fill(line),
+            );
+            for h in self.hours.0..=self.hours.1 {
+                let y = y_of(f32::from(h));
+                column = column.child(el().absolute().start(0.0).end(0.0).top(y).h(1.0).fill(line));
+                if h < self.hours.1 {
+                    column = column.child(
+                        el().absolute()
+                            .start(0.0)
+                            .end(0.0)
+                            .top(y + hour_h * 0.5)
+                            .h(1.0)
+                            .fill(soft_line),
+                    );
+                }
+            }
+            for (ev, lane, lanes) in placed {
+                let top = y_of(ev.start);
+                let h = (y_of(ev.end) - top).max(18.0);
+                // A block beside others has room for its title only.
+                let narrow = lanes > 1 && day_w / (lanes as f32) < 84.0;
+                let block = self.event(cx, &key, ev, h, narrow, &fmt);
+                let mut slot = row()
+                    .absolute()
+                    .start(2.0)
+                    .end(3.0)
+                    .top(top + 1.0)
+                    .h(h - 2.0)
+                    .gap(2.0);
+                if lane > 0 {
+                    slot = slot.child(el().w(0.0).grow(lane as f32));
+                }
+                slot = slot.child(block);
+                if lane + 1 < lanes {
+                    slot = slot.child(el().w(0.0).grow((lanes - lane - 1) as f32));
+                }
+                column = column.child(slot);
+            }
+            if let Some((now_day, now_h)) = self.now
+                && now_day == d
+                && now_h >= first
+                && now_h <= last
+            {
+                let y = y_of(now_h);
+                column = column
+                    .child(
+                        el().key(format!("{key}:now"))
+                            .absolute()
+                            .start(0.0)
+                            .end(0.0)
+                            .top(y - 1.0)
+                            .h(2.0)
+                            .fill(c.danger)
+                            .z_index(1),
+                    )
+                    .child(
+                        el().absolute()
+                            .start(-5.0)
+                            .top(y - 5.0)
+                            .size(10.0, 10.0)
+                            .radius(5.0)
+                            .fill(c.danger)
+                            .z_index(1),
+                    );
+            }
+            days = days.child(column);
+        }
+        let mut body = row().w(content_w).h(body_h).child(gutter).child(days);
+        if let Some((_, now_h)) = self.now
+            && now_h >= first
+            && now_h <= last
+        {
+            // The time now, in the hours, over the hour it falls in.
+            body = body.child(
+                row()
+                    .absolute()
+                    .start(offset)
+                    .top(y_of(now_h) - 9.0)
+                    .w(GUTTER_W - 4.0)
+                    .h(18.0)
+                    .justify(Justify::End)
+                    .z_index(2)
+                    .child(
+                        row()
+                            .h(18.0)
+                            .pad_xy(5.0, 0.0)
+                            .radius(t.radii.pill)
+                            .fill(solid_danger_fill(t))
+                            .center()
+                            .child(
+                                text(fmt(now_h))
+                                    .family(Family::Mono)
+                                    .font_size(t.text.xs.size)
+                                    .weight(t.text.weight.semibold)
+                                    .color(Color::WHITE)
+                                    .tabular_nums()
+                                    .unselectable(),
+                            ),
+                    ),
+            );
+        }
+
+        let grid = col()
+            .key(scroll_key)
+            .w_full()
+            .h(self.height)
+            .scroll()
+            .child(col().w(content_w).child(header).child(body));
+        card_frame(t, CardStyle::Panel, col())
+            .key(self.key)
+            .role(Role::Region)
+            .label(self.label)
+            .w_full()
+            .fill(surface)
+            .clip()
+            .child(grid)
+    }
+
+    /// The block of an event `h` px tall: a bar of its colour at its start, its title, and its
+    /// time and detail when there is room (a `narrow` block, beside others, has only its title,
+    /// on as many lines as it has room for).
+    fn event(
+        &self,
+        cx: &Cx,
+        key: &str,
+        ev: &CalendarEvent,
+        h: f32,
+        narrow: bool,
+        fmt: &dyn Fn(f32) -> String,
+    ) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let is_sel = self.selected.as_deref() == Some(ev.id.as_str());
+        let tone = tone_color(t, ev.tone);
+        let tint = c.raised.mix(
+            tone_tint(t, ev.tone).with_alpha(1.0),
+            tone_tint(t, ev.tone).a,
+        );
+        let fill = if is_sel { tint.mix(tone, 0.22) } else { tint };
+        let when = format!("{}–{}", fmt(ev.start), fmt(ev.end));
+        let line_h = t.text.xs.line;
+        // Rows of text the block has room for, under 4 px of padding top and bottom.
+        let rows = ((h - 8.0) / line_h).floor().max(1.0) as u32;
+        let mut words = col().w(0.0).grow(1.0).min_w(0.0).gap(0.0).child(
+            text(ev.title.clone())
+                .font_size(t.text.xs.size)
+                .weight(t.text.weight.semibold)
+                .color(c.text_strong)
+                // A title breaks between its words, on the lines the block has room for.
+                .max_lines(if narrow {
+                    rows.min(3)
+                } else if rows < 3 {
+                    1
+                } else {
+                    2
+                }),
+        );
+        if rows >= 2 && !narrow {
+            words = words.child(
+                text(when.clone())
+                    .font_size(t.text.xs.size)
+                    .color(tone_ink(t, ev.tone))
+                    .tabular_nums()
+                    .max_lines(1),
+            );
+        }
+        if rows >= 4
+            && !narrow
+            && let Some(detail) = &ev.detail
+        {
+            words = words.child(
+                text(detail.clone())
+                    .font_size(t.text.xs.size)
+                    .color(c.text_muted)
+                    .max_lines(1),
+            );
+        }
+        let mut block = row()
+            .key(format!("{key}:ev:{}", ev.id))
+            .role(Role::Button)
+            .label(format!("{}, {when}", ev.title))
+            .selected(is_sel)
+            .w(0.0)
+            .grow(1.0)
+            .min_w(0.0)
+            .h_full()
+            .radius(t.radii.small)
+            .fill(fill)
+            .hover_fill(hover_surface(t, fill))
+            .border(1.0, if is_sel { tone } else { tone.with_alpha(0.0) })
+            .clip()
+            .gap(if narrow { 4.0 } else { 6.0 })
+            .pad_end(if narrow { 3.0 } else { 6.0 })
+            .press(t, Press::Card)
+            .child(el().w(3.0).h_full().shrink(0.0).fill(tone))
+            .child(words.pad_xy(0.0, 3.0));
+        if narrow {
+            // What the block has no room for shows when the pointer rests on it.
+            block = block.tooltip(format!("{} · {when}", ev.title));
+        }
+        if let Some(f) = &self.on_select {
+            let f = Rc::clone(f);
+            let id = ev.id.clone();
+            block = block.on_press_with(move |s, a| f(s, a, id.clone()));
+        }
+        pressable(t, block, false)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_clock_writes_hours_and_minutes() {
+        assert_eq!(clock(9.5), "09:30");
+        assert_eq!(clock(13.25), "13:15");
+        assert_eq!(clock(24.0), "24:00");
+    }
+
+    #[test]
+    fn a_day_with_events_side_by_side_is_as_wide_as_their_lanes_need() {
+        let least = [2.0 * MIN_LANE_W, MIN_DAY_W, MIN_DAY_W];
+        // Room for more: the days without lanes share what the wide one leaves.
+        let room = 2.0 * MIN_LANE_W + 200.0;
+        assert_eq!(day_widths(&least, room), [2.0 * MIN_LANE_W, 100.0, 100.0]);
+        // Room for every day to be equal and wider than it needs.
+        assert_eq!(day_widths(&least, 600.0), [200.0, 200.0, 200.0]);
+        // Too little room: each day at its least, and the days scroll.
+        assert_eq!(day_widths(&least, 100.0), least);
+    }
+}

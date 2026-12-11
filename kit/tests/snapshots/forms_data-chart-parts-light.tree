@@ -1,0 +1,590 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1290
+   navigation #nav @21,133,230,2036 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,1426
+     generic #nav:group:data:body @21,635,230,1426
+      link #nav:/data/bar-chart @21,635,230,32 lb="BarChart" tab
+       text @47,643,194,16 t="BarChart"
+      link #nav:/data/line-chart @21,669,230,32 lb="LineChart" tab
+       text @47,677,194,16 t="LineChart"
+      link #nav:/data/line-bar-chart @21,703,230,32 lb="LineBarChart" tab
+       text @47,711,194,16 t="LineBarChart"
+      link #nav:/data/pie-chart @21,737,230,32 lb="PieChart" tab
+       text @47,745,194,16 t="PieChart"
+      link #nav:/data/radar-chart @21,771,230,32 lb="RadarChart" tab
+       text @47,779,194,16 t="RadarChart"
+      link #nav:/data/funnel-chart @21,805,230,32 lb="FunnelChart" tab
+       text @47,813,194,16 t="FunnelChart"
+      link #nav:/data/candlestick-chart @21,839,230,32 lb="CandlestickChart" tab
+       text @47,847,194,16 t="CandlestickChart"
+      link #nav:/data/stacked-bar-chart @21,873,230,32 lb="StackedBarChart" tab
+       text @47,881,194,16 t="StackedBarChart"
+      link #nav:/data/diverging-bars @21,907,230,32 lb="DivergingBars" tab
+       text @47,915,194,16 t="DivergingBars"
+      link #nav:/data/treemap @21,941,230,32 lb="Treemap" tab
+       text @47,949,194,16 t="Treemap"
+      link #nav:/data/heatmap @21,975,230,32 lb="Heatmap" tab
+       text @47,983,194,16 t="Heatmap"
+      link #nav:/data/contribution-calendar @21,1009,230,32 lb="ContributionCalendar" tab
+       text @47,1017,194,16 t="ContributionCalendar"
+      link #nav:/data/gantt-chart @21,1043,230,32 lb="GanttChart" tab
+       text @47,1051,194,16 t="GanttChart"
+      link #nav:/data/calendar-schedule @21,1077,230,32 lb="CalendarSchedule" tab
+       text @47,1085,194,16 t="CalendarSchedule"
+      link #nav:/data/gauge @21,1111,230,32 lb="Gauge" tab
+       text @47,1119,194,16 t="Gauge"
+      link #nav:/data/linear-gauge @21,1145,230,32 lb="LinearGauge" tab
+       text @47,1153,194,16 t="LinearGauge"
+      link #nav:/data/sparkline @21,1179,230,32 lb="Sparkline" tab
+       text @47,1187,194,16 t="Sparkline"
+      link #nav:/data/breakdown-list @21,1213,230,32 lb="BreakdownList" tab
+       text @47,1221,194,16 t="BreakdownList"
+      link #nav:/data/bridge-waterfall @21,1247,230,32 lb="BridgeWaterfall" tab
+       text @47,1255,194,16 t="BridgeWaterfall"
+      link #nav:/data/slope-chart @21,1281,230,32 lb="SlopeChart" tab
+       text @47,1289,194,16 t="SlopeChart"
+      link #nav:/data/category-bar @21,1315,230,32 lb="CategoryBar" tab
+       text @47,1323,194,16 t="CategoryBar"
+      link #nav:/data/delta-bar @21,1349,230,32 lb="DeltaBar" tab
+       text @47,1357,194,16 t="DeltaBar"
+      link #nav:/data/tracker @21,1383,230,32 lb="Tracker" tab
+       text @47,1391,194,16 t="Tracker"
+      link #nav:/data/petal-chart @21,1417,230,32 lb="PetalChart" tab
+       text @47,1425,194,16 t="PetalChart"
+      link #nav:/data/token-usage-chart @21,1451,230,32 lb="TokenUsageChart" tab
+       text @47,1459,194,16 t="TokenUsageChart"
+      link #nav:/data/api-health-monitor @21,1485,230,32 lb="ApiHealthMonitor" tab
+       text @47,1493,194,16 t="ApiHealthMonitor"
+      link #nav:/data/rotation-ruler @21,1519,230,32 lb="RotationRuler" tab
+       text @47,1527,194,16 t="RotationRuler"
+      link #nav:/data/section-preview @21,1553,230,32 lb="SectionPreview" tab
+       text @47,1561,194,16 t="SectionPreview"
+      link #nav:/data/geo-map @21,1587,230,32 lb="GeoMap" tab
+       text @47,1595,194,16 t="GeoMap"
+      link #nav:/data/org-chart @21,1621,230,32 lb="OrgChart" tab
+       text @47,1629,194,16 t="OrgChart"
+      link #nav:/data/trace-waterfall @21,1655,230,32 lb="TraceWaterfall" tab
+       text @47,1663,194,16 t="TraceWaterfall"
+      link #nav:/data/stat-card @21,1689,230,32 lb="StatCard" tab
+       text @47,1697,194,16 t="StatCard"
+      link #nav:/data/level-meter @21,1723,230,32 lb="LevelMeter" tab
+       text @47,1731,194,16 t="LevelMeter"
+      link #nav:/data/usage-meter @21,1757,230,32 lb="UsageMeter" tab
+       text @47,1765,194,16 t="UsageMeter"
+      link #nav:/data/context-meter @21,1791,230,32 lb="ContextMeter" tab
+       text @47,1799,194,16 t="ContextMeter"
+      link #nav:/data/ranking-chart @21,1825,230,32 lb="RankingChart" tab
+       text @47,1833,194,16 t="RankingChart"
+      link #nav:/data/cost-waterfall @21,1859,230,32 lb="CostWaterfall" tab
+       text @47,1867,194,16 t="CostWaterfall"
+      link #nav:/data/guardrail-funnel @21,1893,230,32 lb="GuardrailFunnel" tab
+       text @47,1901,194,16 t="GuardrailFunnel"
+      link #nav:/data/json-viewer @21,1927,230,32 lb="JsonViewer" tab
+       text @47,1935,194,16 t="JsonViewer"
+      link #nav:/data/log-viewer @21,1961,230,32 lb="LogViewer" tab
+       text @47,1969,194,16 t="LogViewer"
+      link #nav:/data/diff @21,1995,230,32 lb="Diff" tab
+       text @47,2003,194,16 t="Diff"
+      link #nav:/data/chart-parts @21,2029,230,32 lb="ChartParts" tab
+       text @47,2037,194,16 t="ChartParts"
+    button #nav:group:effects @21,2063,230,32 lb="Effects" tab
+     text @31,2071,188,16 t="Effects"
+     image @227,2072,14,14 deco
+    generic #nav:group:effects:wrap @21,2097,230,0
+    button #nav:group:modules @21,2099,230,32 lb="Modules" tab
+     text @31,2107,188,16 t="Modules"
+     image @227,2108,14,14 deco
+    generic #nav:group:modules:wrap @21,2133,230,0
+    button #nav:group:blocks @21,2135,230,32 lb="Blocks" tab
+     text @31,2143,188,16 t="Blocks"
+     image @227,2144,14,14 deco
+    generic #nav:group:blocks:wrap @21,2169,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Data / ChartParts"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,394
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1222
+    generic #page-chart-parts @280,68,800,1206
+     generic @280,68,800,92
+      heading @280,68,800,34 t="ChartParts"
+      text @280,110,800,22 t="The header, legend, status and swatches charts are built from."
+      generic @280,140,800,20
+       generic @280,140,42.95,20
+        text @289,143.5,24.95,13 t="Data"
+       text @330.95,142,142.8,16 t="weft_kit::ChartHeader"
+       text @481.75,142,142.8,16 t="weft_kit::ChartLegend"
+       text @632.54,142,142.8,16 t="weft_kit::ChartStatus"
+       text @783.34,142,142.8,16 t="weft_kit::ChartSwatch"
+     generic #chart-parts-header-example @280,184,800,210
+      generic @301,205,758,42
+       heading @301,205,758,22 t="ChartHeader"
+       text @301,229,758,18 t="A title, a line under it and an action on the right, as every chart in the kit has."
+      generic @301,259,758,66
+       generic @301,259,758,66
+        generic #chart-parts-header @301,259,758,36
+         generic @301,259,679.27,36
+          heading #chart-parts-header:title @301,259,679.27,18 t="Traffic"
+          text #chart-parts-header:description @301,279,679.27,16 t="Requests per minute, last 24 hours"
+         button #chart-parts-export @992.27,259,66.73,32 lb="Export" tab
+          text @1005.27,267,40.73,16 t="Export"
+        text #chart-parts-note @301,307,758,18 t="State: Error"
+      generic #chart-parts-header-example:code @301,337,758,36
+       button #chart-parts-header-example:code:header @301,337,758,36 lb="Code" tab
+        image #chart-parts-header-example:code:header:chevron @313,348,14,14 deco
+        text @335,347,712,16 t="Code"
+       generic #chart-parts-header-example:code:wrap @301,373,758,0
+     generic #chart-parts-legend-example @280,418,800,286
+      generic @301,439,758,42
+       heading @301,439,758,22 t="ChartLegend"
+       text @301,463,758,18 t="With on_toggle each entry hides and shows its series; column with values reads as a key."
+      generic @301,493,758,142
+       generic @301,493,758,142
+        list #chart-parts-legend @301,493,758,24
+         listitem @301,493,79.88,24
+          button #chart-parts-legend:0 @301,493,79.88,24 lb="Requests" ck tab
+           generic @309,501,8,8
+           text @323,497,49.88,16 t="Requests"
+         listitem @392.88,493,62.63,24
+          button #chart-parts-legend:1 @392.88,493,62.63,24 lb="Errors" ck=false tab
+           generic @400.88,501,8,8
+           text @414.88,497,32.63,16 t="Errors"
+         listitem @467.52,493,86.73,24
+          button #chart-parts-legend:2 @467.52,493,86.73,24 lb="Cache hits" ck tab
+           generic @475.52,501,8,8
+           text @489.52,497,56.73,16 t="Cache hits"
+         listitem @566.24,493,67.85,24
+          button #chart-parts-legend:3 @566.24,493,67.85,24 lb="Retries" ck tab
+           generic @574.24,501,8,8
+           text @588.24,497,37.85,16 t="Retries"
+        list #chart-parts-values @301,533,758,102
+         listitem #chart-parts-values:0 @301,533,758,24 lb="Requests"
+          generic @307,541,8,8
+          text @321,536,697.36,18 t="Requests"
+          text #chart-parts-values:0:value @1024.36,538,28.64,14 lb="1 204"
+           generic #chart-parts-values:0:value:p3:slot @1024.36,538,7.16,14
+            generic #chart-parts-values:0:value:p3 @1024.36,524,7.16,154
+             generic @1024.36,524,7.16,14
+              text @1024.36,524.5,7.16,13 t="0"
+             generic @1024.36,538,7.16,14
+              text @1024.36,538.5,7.16,13 t="1"
+             generic @1024.36,552,7.16,14
+              text @1024.36,552.5,7.16,13 t="2"
+             generic @1024.36,566,7.16,14
+              text @1024.36,566.5,7.16,13 t="3"
+             generic @1024.36,580,7.16,14
+              text @1024.36,580.5,7.16,13 t="4"
+             generic @1024.36,594,7.16,14
+              text @1024.36,594.5,7.16,13 t="5"
+             generic @1024.36,608,7.16,14
+              text @1024.36,608.5,7.16,13 t="6"
+             generic @1024.36,622,7.16,14
+              text @1024.36,622.5,7.16,13 t="7"
+             generic @1024.36,636,7.16,14
+              text @1024.36,636.5,7.16,13 t="8"
+             generic @1024.36,650,7.16,14
+              text @1024.36,650.5,7.16,13 t="9"
+             generic @1024.36,664,7.16,14
+              text @1024.36,664.5,7.16,13 t="0"
+            generic @1024.36,538,7.16,2
+            generic @1024.36,550,7.16,2
+           generic @1031.52,538,0,14
+            text @1031.52,538.5,0,13 t=" "
+           generic #chart-parts-values:0:value:p2:slot @1031.52,538,7.16,14
+            generic #chart-parts-values:0:value:p2 @1031.52,510,7.16,154
+             generic @1031.52,510,7.16,14
+              text @1031.52,510.5,7.16,13 t="0"
+             generic @1031.52,524,7.16,14
+              text @1031.52,524.5,7.16,13 t="1"
+             generic @1031.52,538,7.16,14
+              text @1031.52,538.5,7.16,13 t="2"
+             generic @1031.52,552,7.16,14
+              text @1031.52,552.5,7.16,13 t="3"
+             generic @1031.52,566,7.16,14
+              text @1031.52,566.5,7.16,13 t="4"
+             generic @1031.52,580,7.16,14
+              text @1031.52,580.5,7.16,13 t="5"
+             generic @1031.52,594,7.16,14
+              text @1031.52,594.5,7.16,13 t="6"
+             generic @1031.52,608,7.16,14
+              text @1031.52,608.5,7.16,13 t="7"
+             generic @1031.52,622,7.16,14
+              text @1031.52,622.5,7.16,13 t="8"
+             generic @1031.52,636,7.16,14
+              text @1031.52,636.5,7.16,13 t="9"
+             generic @1031.52,650,7.16,14
+              text @1031.52,650.5,7.16,13 t="0"
+            generic @1031.52,538,7.16,2
+            generic @1031.52,550,7.16,2
+           generic #chart-parts-values:0:value:p1:slot @1038.68,538,7.16,14
+            generic #chart-parts-values:0:value:p1 @1038.68,538,7.16,154
+             generic @1038.68,538,7.16,14
+              text @1038.68,538.5,7.16,13 t="0"
+             generic @1038.68,552,7.16,14
+              text @1038.68,552.5,7.16,13 t="1"
+             generic @1038.68,566,7.16,14
+              text @1038.68,566.5,7.16,13 t="2"
+             generic @1038.68,580,7.16,14
+              text @1038.68,580.5,7.16,13 t="3"
+             generic @1038.68,594,7.16,14
+              text @1038.68,594.5,7.16,13 t="4"
+             generic @1038.68,608,7.16,14
+              text @1038.68,608.5,7.16,13 t="5"
+             generic @1038.68,622,7.16,14
+              text @1038.68,622.5,7.16,13 t="6"
+             generic @1038.68,636,7.16,14
+              text @1038.68,636.5,7.16,13 t="7"
+             generic @1038.68,650,7.16,14
+              text @1038.68,650.5,7.16,13 t="8"
+             generic @1038.68,664,7.16,14
+              text @1038.68,664.5,7.16,13 t="9"
+             generic @1038.68,678,7.16,14
+              text @1038.68,678.5,7.16,13 t="0"
+            generic @1038.68,538,7.16,2
+            generic @1038.68,550,7.16,2
+           generic #chart-parts-values:0:value:p0:slot @1045.84,538,7.16,14
+            generic #chart-parts-values:0:value:p0 @1045.84,482,7.16,154
+             generic @1045.84,482,7.16,14
+              text @1045.84,482.5,7.16,13 t="0"
+             generic @1045.84,496,7.16,14
+              text @1045.84,496.5,7.16,13 t="1"
+             generic @1045.84,510,7.16,14
+              text @1045.84,510.5,7.16,13 t="2"
+             generic @1045.84,524,7.16,14
+              text @1045.84,524.5,7.16,13 t="3"
+             generic @1045.84,538,7.16,14
+              text @1045.84,538.5,7.16,13 t="4"
+             generic @1045.84,552,7.16,14
+              text @1045.84,552.5,7.16,13 t="5"
+             generic @1045.84,566,7.16,14
+              text @1045.84,566.5,7.16,13 t="6"
+             generic @1045.84,580,7.16,14
+              text @1045.84,580.5,7.16,13 t="7"
+             generic @1045.84,594,7.16,14
+              text @1045.84,594.5,7.16,13 t="8"
+             generic @1045.84,608,7.16,14
+              text @1045.84,608.5,7.16,13 t="9"
+             generic @1045.84,622,7.16,14
+              text @1045.84,622.5,7.16,13 t="0"
+            generic @1045.84,538,7.16,2
+            generic @1045.84,550,7.16,2
+         listitem #chart-parts-values:1 @301,559,758,24 lb="Errors"
+          generic @307,567,8,8
+          text @321,562,711.68,18 t="Errors"
+          text #chart-parts-values:1:value @1038.68,564,14.32,14 lb="18"
+           generic #chart-parts-values:1:value:p1:slot @1038.68,564,7.16,14
+            generic #chart-parts-values:1:value:p1 @1038.68,550,7.16,154
+             generic @1038.68,550,7.16,14
+              text @1038.68,550.5,7.16,13 t="0"
+             generic @1038.68,564,7.16,14
+              text @1038.68,564.5,7.16,13 t="1"
+             generic @1038.68,578,7.16,14
+              text @1038.68,578.5,7.16,13 t="2"
+             generic @1038.68,592,7.16,14
+              text @1038.68,592.5,7.16,13 t="3"
+             generic @1038.68,606,7.16,14
+              text @1038.68,606.5,7.16,13 t="4"
+             generic @1038.68,620,7.16,14
+              text @1038.68,620.5,7.16,13 t="5"
+             generic @1038.68,634,7.16,14
+              text @1038.68,634.5,7.16,13 t="6"
+             generic @1038.68,648,7.16,14
+              text @1038.68,648.5,7.16,13 t="7"
+             generic @1038.68,662,7.16,14
+              text @1038.68,662.5,7.16,13 t="8"
+             generic @1038.68,676,7.16,14
+              text @1038.68,676.5,7.16,13 t="9"
+             generic @1038.68,690,7.16,14
+              text @1038.68,690.5,7.16,13 t="0"
+            generic @1038.68,564,7.16,2
+            generic @1038.68,576,7.16,2
+           generic #chart-parts-values:1:value:p0:slot @1045.84,564,7.16,14
+            generic #chart-parts-values:1:value:p0 @1045.84,452,7.16,154
+             generic @1045.84,452,7.16,14
+              text @1045.84,452.5,7.16,13 t="0"
+             generic @1045.84,466,7.16,14
+              text @1045.84,466.5,7.16,13 t="1"
+             generic @1045.84,480,7.16,14
+              text @1045.84,480.5,7.16,13 t="2"
+             generic @1045.84,494,7.16,14
+              text @1045.84,494.5,7.16,13 t="3"
+             generic @1045.84,508,7.16,14
+              text @1045.84,508.5,7.16,13 t="4"
+             generic @1045.84,522,7.16,14
+              text @1045.84,522.5,7.16,13 t="5"
+             generic @1045.84,536,7.16,14
+              text @1045.84,536.5,7.16,13 t="6"
+             generic @1045.84,550,7.16,14
+              text @1045.84,550.5,7.16,13 t="7"
+             generic @1045.84,564,7.16,14
+              text @1045.84,564.5,7.16,13 t="8"
+             generic @1045.84,578,7.16,14
+              text @1045.84,578.5,7.16,13 t="9"
+             generic @1045.84,592,7.16,14
+              text @1045.84,592.5,7.16,13 t="0"
+            generic @1045.84,564,7.16,2
+            generic @1045.84,576,7.16,2
+         listitem #chart-parts-values:2 @301,585,758,24 lb="Cache hits"
+          generic @307,593,8,8
+          text @321,588,704.52,18 t="Cache hits"
+          text #chart-parts-values:2:value @1031.52,590,21.48,14 lb="932"
+           generic #chart-parts-values:2:value:p2:slot @1031.52,590,7.16,14
+            generic #chart-parts-values:2:value:p2 @1031.52,464,7.16,154
+             generic @1031.52,464,7.16,14
+              text @1031.52,464.5,7.16,13 t="0"
+             generic @1031.52,478,7.16,14
+              text @1031.52,478.5,7.16,13 t="1"
+             generic @1031.52,492,7.16,14
+              text @1031.52,492.5,7.16,13 t="2"
+             generic @1031.52,506,7.16,14
+              text @1031.52,506.5,7.16,13 t="3"
+             generic @1031.52,520,7.16,14
+              text @1031.52,520.5,7.16,13 t="4"
+             generic @1031.52,534,7.16,14
+              text @1031.52,534.5,7.16,13 t="5"
+             generic @1031.52,548,7.16,14
+              text @1031.52,548.5,7.16,13 t="6"
+             generic @1031.52,562,7.16,14
+              text @1031.52,562.5,7.16,13 t="7"
+             generic @1031.52,576,7.16,14
+              text @1031.52,576.5,7.16,13 t="8"
+             generic @1031.52,590,7.16,14
+              text @1031.52,590.5,7.16,13 t="9"
+             generic @1031.52,604,7.16,14
+              text @1031.52,604.5,7.16,13 t="0"
+            generic @1031.52,590,7.16,2
+            generic @1031.52,602,7.16,2
+           generic #chart-parts-values:2:value:p1:slot @1038.68,590,7.16,14
+            generic #chart-parts-values:2:value:p1 @1038.68,548,7.16,154
+             generic @1038.68,548,7.16,14
+              text @1038.68,548.5,7.16,13 t="0"
+             generic @1038.68,562,7.16,14
+              text @1038.68,562.5,7.16,13 t="1"
+             generic @1038.68,576,7.16,14
+              text @1038.68,576.5,7.16,13 t="2"
+             generic @1038.68,590,7.16,14
+              text @1038.68,590.5,7.16,13 t="3"
+             generic @1038.68,604,7.16,14
+              text @1038.68,604.5,7.16,13 t="4"
+             generic @1038.68,618,7.16,14
+              text @1038.68,618.5,7.16,13 t="5"
+             generic @1038.68,632,7.16,14
+              text @1038.68,632.5,7.16,13 t="6"
+             generic @1038.68,646,7.16,14
+              text @1038.68,646.5,7.16,13 t="7"
+             generic @1038.68,660,7.16,14
+              text @1038.68,660.5,7.16,13 t="8"
+             generic @1038.68,674,7.16,14
+              text @1038.68,674.5,7.16,13 t="9"
+             generic @1038.68,688,7.16,14
+              text @1038.68,688.5,7.16,13 t="0"
+            generic @1038.68,590,7.16,2
+            generic @1038.68,602,7.16,2
+           generic #chart-parts-values:2:value:p0:slot @1045.84,590,7.16,14
+            generic #chart-parts-values:2:value:p0 @1045.84,562,7.16,154
+             generic @1045.84,562,7.16,14
+              text @1045.84,562.5,7.16,13 t="0"
+             generic @1045.84,576,7.16,14
+              text @1045.84,576.5,7.16,13 t="1"
+             generic @1045.84,590,7.16,14
+              text @1045.84,590.5,7.16,13 t="2"
+             generic @1045.84,604,7.16,14
+              text @1045.84,604.5,7.16,13 t="3"
+             generic @1045.84,618,7.16,14
+              text @1045.84,618.5,7.16,13 t="4"
+             generic @1045.84,632,7.16,14
+              text @1045.84,632.5,7.16,13 t="5"
+             generic @1045.84,646,7.16,14
+              text @1045.84,646.5,7.16,13 t="6"
+             generic @1045.84,660,7.16,14
+              text @1045.84,660.5,7.16,13 t="7"
+             generic @1045.84,674,7.16,14
+              text @1045.84,674.5,7.16,13 t="8"
+             generic @1045.84,688,7.16,14
+              text @1045.84,688.5,7.16,13 t="9"
+             generic @1045.84,702,7.16,14
+              text @1045.84,702.5,7.16,13 t="0"
+            generic @1045.84,590,7.16,2
+            generic @1045.84,602,7.16,2
+         listitem #chart-parts-values:3 @301,611,758,24 lb="Retries"
+          generic @307,619,8,8
+          text @321,614,711.68,18 t="Retries"
+          text #chart-parts-values:3:value @1038.68,616,14.32,14 lb="41"
+           generic #chart-parts-values:3:value:p1:slot @1038.68,616,7.16,14
+            generic #chart-parts-values:3:value:p1 @1038.68,560,7.16,154
+             generic @1038.68,560,7.16,14
+              text @1038.68,560.5,7.16,13 t="0"
+             generic @1038.68,574,7.16,14
+              text @1038.68,574.5,7.16,13 t="1"
+             generic @1038.68,588,7.16,14
+              text @1038.68,588.5,7.16,13 t="2"
+             generic @1038.68,602,7.16,14
+              text @1038.68,602.5,7.16,13 t="3"
+             generic @1038.68,616,7.16,14
+              text @1038.68,616.5,7.16,13 t="4"
+             generic @1038.68,630,7.16,14
+              text @1038.68,630.5,7.16,13 t="5"
+             generic @1038.68,644,7.16,14
+              text @1038.68,644.5,7.16,13 t="6"
+             generic @1038.68,658,7.16,14
+              text @1038.68,658.5,7.16,13 t="7"
+             generic @1038.68,672,7.16,14
+              text @1038.68,672.5,7.16,13 t="8"
+             generic @1038.68,686,7.16,14
+              text @1038.68,686.5,7.16,13 t="9"
+             generic @1038.68,700,7.16,14
+              text @1038.68,700.5,7.16,13 t="0"
+            generic @1038.68,616,7.16,2
+            generic @1038.68,628,7.16,2
+           generic #chart-parts-values:3:value:p0:slot @1045.84,616,7.16,14
+            generic #chart-parts-values:3:value:p0 @1045.84,602,7.16,154
+             generic @1045.84,602,7.16,14
+              text @1045.84,602.5,7.16,13 t="0"
+             generic @1045.84,616,7.16,14
+              text @1045.84,616.5,7.16,13 t="1"
+             generic @1045.84,630,7.16,14
+              text @1045.84,630.5,7.16,13 t="2"
+             generic @1045.84,644,7.16,14
+              text @1045.84,644.5,7.16,13 t="3"
+             generic @1045.84,658,7.16,14
+              text @1045.84,658.5,7.16,13 t="4"
+             generic @1045.84,672,7.16,14
+              text @1045.84,672.5,7.16,13 t="5"
+             generic @1045.84,686,7.16,14
+              text @1045.84,686.5,7.16,13 t="6"
+             generic @1045.84,700,7.16,14
+              text @1045.84,700.5,7.16,13 t="7"
+             generic @1045.84,714,7.16,14
+              text @1045.84,714.5,7.16,13 t="8"
+             generic @1045.84,728,7.16,14
+              text @1045.84,728.5,7.16,13 t="9"
+             generic @1045.84,742,7.16,14
+              text @1045.84,742.5,7.16,13 t="0"
+            generic @1045.84,616,7.16,2
+            generic @1045.84,628,7.16,2
+      generic #chart-parts-legend-example:code @301,647,758,36
+       button #chart-parts-legend-example:code:header @301,647,758,36 lb="Code" tab
+        image #chart-parts-legend-example:code:header:chevron @313,658,14,14 deco
+        text @335,657,712,16 t="Code"
+       generic #chart-parts-legend-example:code:wrap @301,683,758,0
+     generic #chart-parts-status-example @280,728,800,362
+      generic @301,749,758,42
+       heading @301,749,758,22 t="ChartStatus"
+       text @301,773,758,18 t="Loading, error and empty, centred at the height the plot will take."
+      generic @301,803,758,188
+       generic @301,803,758,188
+        radiogroup #chart-parts-state @301,803,758,36 lb="State"
+         radio #chart-parts-state:0 @305,807,249.33,28 lb="Empty" ck=false tab
+          text @409.93,813,39.48,16 t="Empty"
+         radio #chart-parts-state:1 @555.33,807,249.33,28 lb="Error" ck tab
+          generic #chart-parts-state:pill:1 @555.33,807,249.33,28
+          text @664.2,813,31.6,16 t="Error"
+         radio #chart-parts-state:2 @805.67,807,249.33,28 lb="Loading" ck=false tab
+          text @905.69,813,49.28,16 t="Loading"
+        alert #chart-parts-status @301,851,758,140 lb="The metrics service did not answer. Try again in a minute."
+         image @672,900,16,16 deco
+         text @506.43,924,347.14,18 t="The metrics service did not answer. Try again in a minute."
+      generic @301,1003,758,18
+       generic @301,1003,758,18
+        text @301,1003,6.06,18 t="•"
+        text @315.06,1003,743.94,18 t="Loading wins over an error, and an error over empty."
+      generic #chart-parts-status-example:code @301,1033,758,36
+       button #chart-parts-status-example:code:header @301,1033,758,36 lb="Code" tab
+        image #chart-parts-status-example:code:header:chevron @313,1044,14,14 deco
+        text @335,1043,712,16 t="Code"
+       generic #chart-parts-status-example:code:wrap @301,1069,758,0
+     generic #chart-parts-swatch-example @280,1114,800,160
+      generic @301,1135,758,42
+       heading @301,1135,758,22 t="ChartSwatch"
+       text @301,1159,758,18 t="The colour sample of a legend or a tooltip, in the data theme's variant."
+      generic @301,1189,758,16
+       generic @301,1189,758,16
+        generic @301,1189,61.16,16
+         generic @301,1193,8,8
+         text @317,1189,45.16,16 t="Gradient"
+        generic @378.16,1189,39.4,16
+         generic @378.16,1191,12,12
+         text @398.16,1189,19.4,16 t="Flat"
+        generic @433.56,1189,57.55,16
+         generic @433.56,1191,12,12
+         text @453.56,1189,37.55,16 t="Outline"
+        generic @507.12,1189,62.04,16
+         generic @507.12,1191,12,12
+         text @527.12,1189,42.04,16 t="dimmed"
+      generic #chart-parts-swatch-example:code @301,1217,758,36
+       button #chart-parts-swatch-example:code:header @301,1217,758,36 lb="Code" tab
+        image #chart-parts-swatch-example:code:header:chevron @313,1228,14,14 deco
+        text @335,1227,712,16 t="Code"
+       generic #chart-parts-swatch-example:code:wrap @301,1253,758,0

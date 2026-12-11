@@ -85,7 +85,9 @@ generic @0,0,1100,760
       generic @257,543,450,20
        switch #reduce @257,543,36,20 lb="Reduce motion" ck=false tab
         generic @257,543,36,20
-         generic #reduce:knob @259,545,16,16
+         generic #reduce:pre @260,553,0,0
+         generic #reduce:knob @260,546,14,14
+         generic #reduce:post @274,553,16,0
        text @305,544,102.93,18 t="Reduce motion"
       text #motion-state @257,575,450,16 t="Full: things ease and spring to where they are going."
       text @257,603,450,16 t="The system has no wish for less motion."

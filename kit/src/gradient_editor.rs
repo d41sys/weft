@@ -1,12 +1,16 @@
-//! Multi-stop [`GradientEditor`] (inspired by Blender Shader Color Ramp & Figma gradient stops):
+//! Multi-stop [`GradientEditor`]:
 //! renders a live GPU linear gradient bar with draggable stop pins along `0..100%`, active stop
 //! selection, stop position readout, and palette presets.
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Color, Cursor, Cx, DragEvent, El, Family, Key, Role, col, el, row, text};
+use weft::{
+    Act, Adjust, Align, Color, Cursor, Cx, DragEvent, El, Family, Key, KeyEvent, Role, col, el,
+    row, text,
+};
 
-use crate::look::{Handler, held, hover, pressable, quick};
+use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::look::{Handler, Press, Pressing, pressable};
 
 /// One color stop in a [`GradientEditor`].
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -119,13 +123,16 @@ impl<S: 'static> GradientEditor<S> {
             let x = (st.pos * (w - pin_w)).clamp(0.0, w - pin_w);
             let mut pin = el()
                 .key(format!("{key_str}:stop:{i}"))
-                .role(Role::Button)
-                .label(format!("Stop {} at {:.0}%", i + 1, st.pos * 100.0))
+                .role(Role::Slider)
+                .press_in_place(Press::Standard)
+                .label(format!("Stop {} position", i + 1))
+                .range(f64::from(st.pos), 0.0, 1.0, 0.05)
+                .value_text(format!("{:.0}%", st.pos * 100.0))
                 .absolute()
                 .left(x)
                 .top(3.0)
                 .size(pin_w, 16.0)
-                .radius(4.0)
+                .radius(t.radii.small)
                 .fill(st.color)
                 .border(
                     if active { 2.0 } else { 1.0 },
@@ -134,6 +141,58 @@ impl<S: 'static> GradientEditor<S> {
             if let Some(sel_cb) = &self.on_select {
                 let sel_cb = Rc::clone(sel_cb);
                 pin = pin.on_press_with(move |s, a| sel_cb(s, a, i));
+            }
+            if let Some(cb) = &self.on_change {
+                let cb_key = Rc::clone(cb);
+                let sel_key = self.on_select.clone();
+                let stops_key = stops_orig.clone();
+                let pos = st.pos;
+                pin = pin.on_key_with(move |s, a, ev: &KeyEvent| {
+                    if ev.mods.ctrl || ev.mods.alt || ev.mods.cmd {
+                        return false;
+                    }
+                    let step = if ev.mods.shift { 0.01 } else { 0.05 };
+                    let next_pos = match ev.key.as_str() {
+                        "ArrowLeft" | "ArrowDown" => (pos - step).clamp(0.0, 1.0),
+                        "ArrowRight" | "ArrowUp" => (pos + step).clamp(0.0, 1.0),
+                        "Home" => 0.0,
+                        "End" => 1.0,
+                        _ => return false,
+                    };
+                    if let Some(sel) = &sel_key {
+                        sel(s, a, i);
+                    }
+                    let mut next = stops_key.clone();
+                    if let Some(stop) = next.get_mut(i) {
+                        stop.pos = next_pos;
+                    }
+                    cb_key(s, a, next);
+                    true
+                });
+
+                let cb_adj = Rc::clone(cb);
+                let sel_adj = self.on_select.clone();
+                let stops_adj = stops_orig.clone();
+                pin = pin.on_adjust_with(move |s, a, adjust| {
+                    let next_pos = match adjust {
+                        Adjust::Increment => (pos + 0.05).clamp(0.0, 1.0),
+                        Adjust::Decrement => (pos - 0.05).clamp(0.0, 1.0),
+                        Adjust::Set(v) => {
+                            if !v.is_finite() {
+                                return;
+                            }
+                            (v as f32).clamp(0.0, 1.0)
+                        }
+                    };
+                    if let Some(sel) = &sel_adj {
+                        sel(s, a, i);
+                    }
+                    let mut next = stops_adj.clone();
+                    if let Some(stop) = next.get_mut(i) {
+                        stop.pos = next_pos;
+                    }
+                    cb_adj(s, a, next);
+                });
             }
             track = track.child(pressable(t, pin, false));
         }
@@ -153,8 +212,8 @@ impl<S: 'static> GradientEditor<S> {
                 "Sunset",
                 vec![
                     GradientStop::new(0.0, Color::rgba8(245, 158, 11, 255)),
-                    GradientStop::new(0.5, Color::rgba8(236, 72, 153, 255)),
-                    GradientStop::new(1.0, Color::rgba8(139, 92, 246, 255)),
+                    GradientStop::new(0.5, Color::rgba8(234, 88, 12, 255)),
+                    GradientStop::new(1.0, Color::rgba8(185, 28, 28, 255)),
                 ],
             ),
             (
@@ -168,31 +227,14 @@ impl<S: 'static> GradientEditor<S> {
         ];
         let mut preset_row = row().w_full().gap(6.0).align(Align::Center);
         for (i, (name, ramp)) in presets.into_iter().enumerate() {
-            let mut chip = row()
-                .key(format!("{key_str}:pre:{i}"))
-                .role(Role::Button)
-                .label(name)
-                .h(24.0)
-                .pad_xy(8.0, 0.0)
-                .align(Align::Center)
-                .radius(4.0)
-                .fill(c.sunken)
-                .border(1.0, c.line)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .child(
-                    text(name)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_body)
-                        .wrap(false),
-                );
+            let mut chip = Button::new(format!("{key_str}:pre:{i}"), name)
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::XSmall);
             if let Some(cb) = &self.on_change {
                 let cb = Rc::clone(cb);
-                chip = chip.on_press_with(move |s, a| cb(s, a, ramp.clone()));
+                chip = chip.on_press(move |s, a| cb(s, a, ramp.clone()));
             }
-            preset_row = preset_row.child(pressable(t, chip, false));
+            preset_row = preset_row.child(chip.build(cx));
         }
 
         col()

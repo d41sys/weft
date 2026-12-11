@@ -1,0 +1,273 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,0 end
+   navigation #nav @21,133,230,710 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,100
+     generic #nav:group:identity:body @21,419,230,100
+      link #nav:/identity/avatar @21,419,230,32 lb="Avatar" tab
+       text @47,427,194,16 t="Avatar"
+      link #nav:/identity/avatar-group @21,453,230,32 lb="AvatarGroup" tab
+       text @47,461,194,16 t="AvatarGroup"
+      link #nav:/identity/user @21,487,230,32 lb="User" tab
+       text @47,495,194,16 t="User"
+    button #nav:group:scrolling @21,521,230,32 lb="Scrolling" tab
+     text @31,529,188,16 t="Scrolling"
+     image @227,530,14,14 deco
+    generic #nav:group:scrolling:wrap @21,555,230,0
+    button #nav:group:motion @21,557,230,32 lb="Motion" tab
+     text @31,565,188,16 t="Motion"
+     image @227,566,14,14 deco
+    generic #nav:group:motion:wrap @21,591,230,0
+    button #nav:group:theming @21,593,230,32 lb="Theming" tab
+     text @31,601,188,16 t="Theming"
+     image @227,602,14,14 deco
+    generic #nav:group:theming:wrap @21,627,230,0
+    button #nav:group:behaviour @21,629,230,32 lb="Behaviour" tab
+     text @31,637,188,16 t="Behaviour"
+     image @227,638,14,14 deco
+    generic #nav:group:behaviour:wrap @21,663,230,0
+    button #nav:group:form-controls @21,665,230,32 lb="Form controls" tab
+     text @31,673,188,16 t="Form controls"
+     image @227,674,14,14 deco
+    generic #nav:group:form-controls:wrap @21,699,230,0
+    button #nav:group:data @21,701,230,32 lb="Data" tab
+     text @31,709,188,16 t="Data"
+     image @227,710,14,14 deco
+    generic #nav:group:data:wrap @21,735,230,0
+    button #nav:group:effects @21,737,230,32 lb="Effects" tab
+     text @31,745,188,16 t="Effects"
+     image @227,746,14,14 deco
+    generic #nav:group:effects:wrap @21,771,230,0
+    button #nav:group:modules @21,773,230,32 lb="Modules" tab
+     text @31,781,188,16 t="Modules"
+     image @227,782,14,14 deco
+    generic #nav:group:modules:wrap @21,807,230,0
+    button #nav:group:blocks @21,809,230,32 lb="Blocks" tab
+     text @31,817,188,16 t="Blocks"
+     image @227,818,14,14 deco
+    generic #nav:group:blocks:wrap @21,843,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Identity / User"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,470
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1298
+    generic #page-user @280,68,800,1282
+     generic @280,68,800,92
+      heading @280,68,800,34 t="User"
+      text @280,110,800,22 t="Who someone is at a glance."
+      generic @280,140,800,20
+       generic @280,140,59.03,20
+        text @289,143.5,41.03,13 t="Identity"
+       text @347.03,142,95.2,16 t="weft_kit::User"
+     generic #user-menu @280,184,800,218
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Account menu"
+       text @301,229,758,18 t="With a menu the whole row is a button that opens it."
+      generic @301,259,758,74
+       generic @301,259,758,74
+        generic @301,259,758,44
+         button #user-account @301,259,758,44 lb="Ada Lovelace, Available" tab
+          image @309,263,36,36 lb="Ada Lovelace, Available"
+           generic @309,263,36,36
+            text @318.26,273,17.49,16 t="AL"
+           generic @334,288,13,13
+            generic @336,290,9,9
+          generic @355,266,696,30
+           generic @355,266,696,16
+            text @355,266,81.91,16 t="Ada Lovelace"
+           text @355,283,696,13 t="ada@weft.dev"
+        text #user-note @301,315,113.89,18 t="Nothing picked yet"
+      generic #user-menu:code @301,345,758,36
+       button #user-menu:code:header @301,345,758,36 lb="Code" tab
+        image #user-menu:code:header:chevron @313,356,14,14 deco
+        text @335,355,712,16 t="Code"
+       generic #user-menu:code:wrap @301,381,758,0
+     generic #user-sizes @280,426,800,276
+      generic @301,447,758,42
+       heading @301,447,758,22 t="Sizes"
+       text @301,471,758,18 t="An avatar, the name and a line under it, as one unit."
+      generic @301,501,758,132
+       generic @301,501,758,132
+        group @301,501,758,28 lb="Ada Lovelace"
+         image @301,501,28,28 lb="Ada Lovelace"
+          generic @301,501,28,28
+           text @307.81,508.5,14.38,13 t="AL"
+         generic @339,501.5,720,27
+          generic @339,501.5,720,13
+           text @339,501.5,70.85,13 t="Ada Lovelace"
+          text @339,515.5,720,13 t="Small"
+        group @301,541,758,36 lb="Ada Lovelace"
+         image @301,541,36,36 lb="Ada Lovelace"
+          generic @301,541,36,36
+           text @310.26,551,17.49,16 t="AL"
+         generic @347,544,712,30
+          generic @347,544,712,16
+           text @347,544,81.91,16 t="Ada Lovelace"
+          text @347,561,712,13 t="Medium"
+        group @301,589,758,44 lb="Ada Lovelace"
+         image @301,589,44,44 lb="Ada Lovelace"
+          generic @301,589,44,44
+           text @312.56,601,20.88,20 t="AL"
+         generic @355,595,704,32
+          generic @355,595,704,18
+           text @355,595,92.75,18 t="Ada Lovelace"
+          text @355,614,704,13 t="Large"
+      generic #user-sizes:code @301,645,758,36
+       button #user-sizes:code:header @301,645,758,36 lb="Code" tab
+        image #user-sizes:code:header:chevron @313,656,14,14 deco
+        text @335,655,712,16 t="Code"
+       generic #user-sizes:code:wrap @301,681,758,0
+     generic #user-presence @280,726,800,372
+      generic @301,747,758,42
+       heading @301,747,758,22 t="Presence"
+       text @301,771,758,18 t="A badge on the avatar says whether they are there."
+      generic @301,801,758,228
+       generic @301,801,758,228
+        group @301,801,758,36 lb="Ada Lovelace, Available"
+         image @301,801,36,36 lb="Ada Lovelace, Available"
+          generic @301,801,36,36
+           text @310.26,811,17.49,16 t="AL"
+          generic @326,826,13,13
+           generic @328,828,9,9
+         generic @347,804,712,30
+          generic @347,804,712,16
+           text @347,804,81.91,16 t="Ada Lovelace"
+          text @347,821,712,13 t="Available"
+        group @301,849,758,36 lb="Grace Hopper, Busy"
+         image @301,849,36,36 lb="Grace Hopper, Busy"
+          generic @301,849,36,36
+           text @308.7,859,20.6,16 t="GH"
+          generic @326,874,13,13
+           generic @328,876,9,9
+         generic @347,852,712,30
+          generic @347,852,712,16
+           text @347,852,86.55,16 t="Grace Hopper"
+          text @347,869,712,13 t="Busy"
+        group @301,897,758,36 lb="Alan Turing, Away"
+         image @301,897,36,36 lb="Alan Turing, Away"
+          generic @301,897,36,36
+           text @310.34,907,17.31,16 t="AT"
+          generic @326,922,13,13
+           generic @328,924,9,9
+         generic @347,900,712,30
+          generic @347,900,712,16
+           text @347,900,70.19,16 t="Alan Turing"
+          text @347,917,712,13 t="Away"
+        group @301,945,758,36 lb="Katherine Johnson, Do not disturb"
+         image @301,945,36,36 lb="Katherine Johnson, Do not disturb"
+          generic @301,945,36,36
+           text @310.44,955,17.11,16 t="KJ"
+          generic @326,970,13,13
+           generic @328,972,9,9
+            generic @330.25,975.75,4.5,1.5
+         generic @347,948,712,30
+          generic @347,948,712,16
+           text @347,948,115.91,16 t="Katherine Johnson"
+          text @347,965,712,13 t="Do not disturb"
+        group @301,993,758,36 lb="Edsger Dijkstra, Offline"
+         image @301,993,36,36 lb="Edsger Dijkstra, Offline"
+          generic @301,993,36,36
+           text @309.87,1003,18.25,16 t="ED"
+          generic @326,1018,13,13
+           generic @328,1020,9,9
+         generic @347,996,712,30
+          generic @347,996,712,16
+           text @347,996,94.16,16 t="Edsger Dijkstra"
+          text @347,1013,712,13 t="Offline"
+      generic #user-presence:code @301,1041,758,36
+       button #user-presence:code:header @301,1041,758,36 lb="Code" tab
+        image #user-presence:code:header:chevron @313,1052,14,14 deco
+        text @335,1051,712,16 t="Code"
+       generic #user-presence:code:wrap @301,1077,758,0
+     generic #user-tag @280,1122,800,228
+      generic @301,1143,758,42
+       heading @301,1143,758,22 t="Tag, trailing and loading"
+       text @301,1167,758,18 t="tag sits beside the name; trailing goes at the end of the row; loading shows placeholders."
+      generic @301,1197,758,84
+       generic @301,1197,758,84
+        group @301,1197,758,36 lb="Grace Hopper, Owner"
+         image @301,1197,36,36 lb="Grace Hopper"
+          generic @301,1197,36,36
+           text @308.7,1207,20.6,16 t="GH"
+         generic @347,1198,622.54,34
+          generic @347,1198,622.54,20
+           text @347,1200,86.55,16 t="Grace Hopper"
+           generic @441.55,1198,53.09,20
+            text @450.55,1201.5,35.09,13 t="Owner"
+          text @347,1219,622.54,13 t="grace@weft.dev"
+         button #user-tag-message @979.54,1199,79.46,32 lb="Message" tab
+          text @991.54,1207,55.46,16 t="Message"
+        group @301,1245,758,36 lb="Loading"
+         generic @301,1245,36,36
+         generic @347,1249,712,28
+          generic @347,1249,108,13
+          generic @347,1266,72,11
+      generic #user-tag:code @301,1293,758,36
+       button #user-tag:code:header @301,1293,758,36 lb="Code" tab
+        image #user-tag:code:header:chevron @313,1304,14,14 deco
+        text @335,1303,712,16 t="Code"
+       generic #user-tag:code:wrap @301,1329,758,0
+ menu #user-account:menu @301,307,160,101 ovl side="bottom"
+  generic @305,311,152,93
+   menuitem #user-account:menu:0 @305,311,152,28 lb="Profile" foc tab
+    generic @315,317,16,16
+     image @316,318,14,14 deco
+    text @339,317,108,16 t="Profile"
+   menuitem #user-account:menu:1 @305,339,152,28 lb="Settings" tab
+    generic @315,345,16,16
+     image @316,346,14,14 deco
+    text @339,345,108,16 t="Settings"
+   generic @305,367,152,9
+    separator @305,371,152,1
+   menuitem #user-account:menu:3 @305,376,152,28 lb="Sign out" tab
+    generic @315,382,16,16
+     image @316,383,14,14 deco
+    text @339,382,108,16 t="Sign out"

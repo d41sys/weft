@@ -1,0 +1,176 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,236
+   navigation #nav @21,133,230,982 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,372
+     generic #nav:group:status:body @21,383,230,372
+      link #nav:/status/spinner @21,383,230,32 lb="Spinner" tab
+       text @47,391,194,16 t="Spinner"
+      link #nav:/status/skeleton @21,417,230,32 lb="Skeleton" tab
+       text @47,425,194,16 t="Skeleton"
+      link #nav:/status/progress-bar @21,451,230,32 lb="ProgressBar" tab
+       text @47,459,194,16 t="ProgressBar"
+      link #nav:/status/progress-circle @21,485,230,32 lb="ProgressCircle" tab
+       text @47,493,194,16 t="ProgressCircle"
+      link #nav:/status/status-indicator @21,519,230,32 lb="StatusIndicator" tab
+       text @47,527,194,16 t="StatusIndicator"
+      link #nav:/status/tag @21,553,230,32 lb="Tag" tab
+       text @47,561,194,16 t="Tag"
+      link #nav:/status/empty-state @21,587,230,32 lb="EmptyState" tab
+       text @47,595,194,16 t="EmptyState"
+      link #nav:/status/result-view @21,621,230,32 lb="ResultView" tab
+       text @47,629,194,16 t="ResultView"
+      link #nav:/status/contextual-save-bar @21,655,230,32 lb="ContextualSaveBar" tab
+       text @47,663,194,16 t="ContextualSaveBar"
+      link #nav:/status/notification-stack @21,689,230,32 lb="NotificationStack" tab
+       text @47,697,194,16 t="NotificationStack"
+      link #nav:/status/logo-loader @21,723,230,32 lb="LogoLoader" tab
+       text @47,731,194,16 t="LogoLoader"
+    button #nav:group:identity @21,757,230,32 lb="Identity" tab
+     text @31,765,188,16 t="Identity"
+     image @227,766,14,14 deco
+    generic #nav:group:identity:wrap @21,791,230,0
+    button #nav:group:scrolling @21,793,230,32 lb="Scrolling" tab
+     text @31,801,188,16 t="Scrolling"
+     image @227,802,14,14 deco
+    generic #nav:group:scrolling:wrap @21,827,230,0
+    button #nav:group:motion @21,829,230,32 lb="Motion" tab
+     text @31,837,188,16 t="Motion"
+     image @227,838,14,14 deco
+    generic #nav:group:motion:wrap @21,863,230,0
+    button #nav:group:theming @21,865,230,32 lb="Theming" tab
+     text @31,873,188,16 t="Theming"
+     image @227,874,14,14 deco
+    generic #nav:group:theming:wrap @21,899,230,0
+    button #nav:group:behaviour @21,901,230,32 lb="Behaviour" tab
+     text @31,909,188,16 t="Behaviour"
+     image @227,910,14,14 deco
+    generic #nav:group:behaviour:wrap @21,935,230,0
+    button #nav:group:form-controls @21,937,230,32 lb="Form controls" tab
+     text @31,945,188,16 t="Form controls"
+     image @227,946,14,14 deco
+    generic #nav:group:form-controls:wrap @21,971,230,0
+    button #nav:group:data @21,973,230,32 lb="Data" tab
+     text @31,981,188,16 t="Data"
+     image @227,982,14,14 deco
+    generic #nav:group:data:wrap @21,1007,230,0
+    button #nav:group:effects @21,1009,230,32 lb="Effects" tab
+     text @31,1017,188,16 t="Effects"
+     image @227,1018,14,14 deco
+    generic #nav:group:effects:wrap @21,1043,230,0
+    button #nav:group:modules @21,1045,230,32 lb="Modules" tab
+     text @31,1053,188,16 t="Modules"
+     image @227,1054,14,14 deco
+    generic #nav:group:modules:wrap @21,1079,230,0
+    button #nav:group:blocks @21,1081,230,32 lb="Blocks" tab
+     text @31,1089,188,16 t="Blocks"
+     image @227,1090,14,14 deco
+    generic #nav:group:blocks:wrap @21,1115,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Status & feedback / ResultView"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,150
+   generic #content-top @272,60,816,0
+   generic @272,60,816,978
+    generic #page-result-view @280,68,800,962
+     generic @280,68,800,92
+      heading @280,68,800,34 t="ResultView"
+      text @280,110,800,22 t="A panel that says how something ended: done, a warning or an error, with what to do next."
+      generic @280,140,800,20
+       generic @280,140,113.74,20
+        text @289,143,95.74,14 t="Status & feedback"
+       text @401.74,142,103.96,16 t="weft_kit::ResultView"
+     generic #result-view-kinds @280,184,800,441
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Kinds"
+       text @301,229,758,18 t="A centred outcome: its icon and tone come from the kind."
+      generic @301,259,758,297
+       generic @301,259,758,297
+        radiogroup #result-view-kind @301,259,758,32 lb="Result"
+         radio #result-view-kind:0 @305,263,186.75,24 lb="Success" ck=false tab
+          text @371.94,267,52.86,16 t="Success"
+         radio #result-view-kind:1 @492.75,263,186.75,24 lb="Info" ck=false tab
+          text @574.23,267,23.8,16 t="Info"
+         radio #result-view-kind:2 @680.5,263,186.75,24 lb="Warning" ck=false tab
+          text @747.93,267,51.89,16 t="Warning"
+         radio #result-view-kind:3 @868.25,263,186.75,24 lb="Error" ck tab
+          generic #result-view-kind:pill:3 @868.25,263,186.75,24
+          text @946.07,267,31.11,16 t="Error"
+        region #result-view-live @301,307,758,215 lb="Deploy failed"
+         generic @656,332,48,48
+          image @668,344,24,24 deco
+         text @623.18,392,113.64,21 t="Deploy failed"
+         text @580.08,425,199.85,16 t="The build stopped at step 4 of 6."
+         generic @578.28,457,203.43,36
+          button #result-view-primary @578.28,457,88.18,36 lb="Continue" tab
+           text @594.28,467,56.18,16 t="Continue"
+          button #result-view-secondary @674.47,457,107.25,36 lb="View details" tab
+           text @690.47,467,75.25,16 t="View details"
+        text #result-view-note @301,538,758,18 t="Nothing done yet"
+      generic #result-view-kinds:code @301,568,758,36
+       button #result-view-kinds:code:header @301,568,758,36 lb="Code" tab
+        image #result-view-kinds:code:header:chevron @313,579,14,14 deco
+        text @335,578,712,16 t="Code"
+       generic #result-view-kinds:code:wrap @301,604,758,0
+     generic #result-view-detail @280,649,800,381
+      generic @301,670,758,42
+       heading @301,670,758,22 t="Detail and icon"
+       text @301,694,758,18 t="detail adds a recessed block between the subtitle and the actions."
+      generic @301,724,758,237
+       region #result-view-error @301,724,758,237 lb="Access denied"
+        generic @656,749,48,48
+         image @668,761,24,24 deco
+        text @615.89,809,128.22,21 t="Access denied"
+        text @590.37,842,179.26,16 t="Your role cannot open billing."
+        generic @460,870,440,66
+         generic @473,883,414,40
+          text @473,883,414,18 t="Request id: 7f3a-91c2"
+          text @473,905,414,18 t="Ask an owner of the workspace for access."
+      generic #result-view-detail:code @301,973,758,36
+       button #result-view-detail:code:header @301,973,758,36 lb="Code" tab
+        image #result-view-detail:code:header:chevron @313,984,14,14 deco
+        text @335,983,712,16 t="Code"
+       generic #result-view-detail:code:wrap @301,1009,758,0

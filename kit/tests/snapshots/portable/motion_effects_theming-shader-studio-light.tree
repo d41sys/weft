@@ -1,0 +1,408 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,576
+   navigation #nav @21,133,230,1322 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,712
+     generic #nav:group:effects:body @21,671,230,712
+      link #nav:/effects/effect @21,671,230,32 lb="Effect" tab
+       text @47,679,194,16 t="Effect"
+      link #nav:/effects/blob-fx @21,705,230,32 lb="BlobFx" tab
+       text @47,713,194,16 t="BlobFx"
+      link #nav:/effects/celebration-fx @21,739,230,32 lb="CelebrationFx" tab
+       text @47,747,194,16 t="CelebrationFx"
+      link #nav:/effects/count-fx @21,773,230,32 lb="CountFx" tab
+       text @47,781,194,16 t="CountFx"
+      link #nav:/effects/countdown-fx @21,807,230,32 lb="CountdownFx" tab
+       text @47,815,194,16 t="CountdownFx"
+      link #nav:/effects/flip-fx @21,841,230,32 lb="FlipFx" tab
+       text @47,849,194,16 t="FlipFx"
+      link #nav:/effects/glitch-fx @21,875,230,32 lb="GlitchFx" tab
+       text @47,883,194,16 t="GlitchFx"
+      link #nav:/effects/gradient-fx @21,909,230,32 lb="GradientFx" tab
+       text @47,917,194,16 t="GradientFx"
+      link #nav:/effects/holo-fx @21,943,230,32 lb="HoloFx" tab
+       text @47,951,194,16 t="HoloFx"
+      link #nav:/effects/letter-fx @21,977,230,32 lb="LetterFx" tab
+       text @47,985,194,16 t="LetterFx"
+      link #nav:/effects/matrix-fx @21,1011,230,32 lb="MatrixFx" tab
+       text @47,1019,194,16 t="MatrixFx"
+      link #nav:/effects/particle-fx @21,1045,230,32 lb="ParticleFx" tab
+       text @47,1053,194,16 t="ParticleFx"
+      link #nav:/effects/shine-fx @21,1079,230,32 lb="ShineFx" tab
+       text @47,1087,194,16 t="ShineFx"
+      link #nav:/effects/tilt-fx @21,1113,230,32 lb="TiltFx" tab
+       text @47,1121,194,16 t="TiltFx"
+      link #nav:/effects/type-fx @21,1147,230,32 lb="TypeFx" tab
+       text @47,1155,194,16 t="TypeFx"
+      link #nav:/effects/weather-fx @21,1181,230,32 lb="WeatherFx" tab
+       text @47,1189,194,16 t="WeatherFx"
+      link #nav:/effects/shader-backdrop @21,1215,230,32 lb="ShaderBackdrop" tab
+       text @47,1223,194,16 t="ShaderBackdrop"
+      link #nav:/effects/border-beam-card @21,1249,230,32 lb="BorderBeamCard" tab
+       text @47,1257,194,16 t="BorderBeamCard"
+      link #nav:/effects/animated-beam @21,1283,230,32 lb="AnimatedBeam" tab
+       text @47,1291,194,16 t="AnimatedBeam"
+      link #nav:/effects/interactive-grid @21,1317,230,32 lb="InteractiveGrid" tab
+       text @47,1325,194,16 t="InteractiveGrid"
+      link #nav:/effects/shader-studio @21,1351,230,32 lb="ShaderStudio" tab
+       text @47,1359,194,16 t="ShaderStudio"
+    button #nav:group:modules @21,1385,230,32 lb="Modules" tab
+     text @31,1393,188,16 t="Modules"
+     image @227,1394,14,14 deco
+    generic #nav:group:modules:wrap @21,1419,230,0
+    button #nav:group:blocks @21,1421,230,32 lb="Blocks" tab
+     text @31,1429,188,16 t="Blocks"
+     image @227,1430,14,14 deco
+    generic #nav:group:blocks:wrap @21,1455,230,0
+ generic #content @272,12,816,876 hov
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Effects / ShaderStudio"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,1296
+   generic #content-top @272,60,816,0
+   generic @272,60,816,2124 hov
+    generic #page-shader-studio @280,68,800,2108 hov
+     generic @280,68,800,92
+      heading @280,68,800,34 t="ShaderStudio"
+      text @280,110,800,22 t="A live shader stage with presets and swatches."
+      generic @280,140,800,20
+       generic @280,140,54.63,20
+        text @289,143,36.63,14 t="Effects"
+       text @342.63,142,116.72,16 t="weft_kit::ShaderStudio"
+       text @467.34,142,122.08,16 t="weft_kit::ShaderSwatch"
+     generic #shader-studio-full @280,184,800,769 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="The studio"
+       text @301,229,758,18 t="A live stage, play and pause, phase, frost, intensity, the presets and the code."
+      generic @301,259,758,595 hov
+       generic @301,259,758,595 hov
+        region #shader-studio-demo @301,259,758,565 lb="GPU Shader Studio" hov
+         region #shader-studio-demo:stage @301,259,758,210 lb="Borealis shader backdrop"
+          generic @302,260,756,208
+           generic @302,260,756,208
+           generic @302,260,756,208
+           generic @302,260,756,208
+           generic @302,260,756,208
+           image @302,260,480,91.81 deco trim_end=1 trim_start=0
+          generic @302,260,756,208
+           generic @477.56,305.5,404.88,117
+            generic @594.02,322.5,171.97,20
+             text @602.02,325.5,155.97,14 t="Aurora & Mesh · Metal 120 Hz"
+            text @628.7,350.5,102.59,31 t="Borealis"
+            text @498.56,389.5,362.88,16 t="Polar emerald & violet curtains with sweeping light ribbons."
+         generic @301,481,758,28
+          button #shader-studio-demo:play @301,481,87.17,28 lb="Play shader" tab
+           image @309,488,14,14 deco
+           text @329,487,51.17,16 t="Animate"
+          button #shader-studio-demo:step @396.17,481,106.79,28 lb="Advance phase" tab
+           image @404.17,488,14,14 deco
+           text @424.17,487,70.79,16 t="Phase 50%"
+          button #shader-studio-demo:frost @510.96,481,74.1,28 lb="Toggle glass frost" ck=false tab
+           text @518.96,487,58.1,16 t="Frost: Off"
+          generic @593.06,495,223.54,0
+          tablist #shader-studio-demo:int @824.6,481,234.4,28 lb="Intensity"
+           tab #shader-studio-demo:int:Subtle @828.6,485,74.8,20 lb="Subtle" tab
+            text @846.2,487,39.6,16 t="Subtle"
+           tab #shader-studio-demo:int:Vivid @904.4,485,74.8,20 lb="Vivid" tab
+            generic #shader-studio-demo:int:pill:1 @904.4,485,74.8,20
+            text @925.8,487,32,16 t="Vivid"
+           tab #shader-studio-demo:int:Neon @980.2,485,74.8,20 lb="Neon" tab
+            text @1001.03,487,33.14,16 t="Neon"
+         generic @301,521,758,251
+          generic @301,521,758,122
+           generic @301,521,183.5,122
+            option #shader-studio-demo:sw:Borealis @301,521,183.5,122 lb="Borealis" tab
+             generic @302.5,522.5,180.5,68
+              generic @302.5,522.5,180.5,68
+               generic @302.5,522.5,180.5,68
+               generic @302.5,522.5,180.5,68
+               generic @302.5,522.5,180.5,68
+               generic @302.5,522.5,180.5,68
+               image @302.5,522.5,480,91.95 deco trim_end=1 trim_start=0
+             generic @302.5,590.5,180.5,51
+              generic @311.5,599.5,162.5,16
+               text @311.5,599.5,143.5,16 t="Borealis"
+               image @461,601,13,13 deco
+              text @311.5,618.5,162.5,14 t="Aurora & Mesh"
+           generic @492.5,521,183.5,122
+            option #shader-studio-demo:sw:SilkMesh @492.5,521,183.5,121 lb="Silk Mesh" tab
+             generic @493.5,522,181.5,68
+              generic @493.5,522,181.5,68
+               generic @493.5,522,181.5,68
+               generic @493.5,522,181.5,68
+               generic @493.5,522,181.5,68
+               generic @493.5,522,181.5,68
+             generic @493.5,590,181.5,51
+              generic @502.5,599,163.5,16
+               text @502.5,599,157.5,16 t="Silk Mesh"
+               generic @666,607,0,0
+              text @502.5,618,163.5,14 t="Aurora & Mesh"
+           generic @684,521,183.5,122
+            option #shader-studio-demo:sw:Mercury @684,521,183.5,121 lb="Mercury" tab
+             generic @685,522,181.5,68
+              generic @685,522,181.5,68
+               generic @685,522,181.5,68
+               generic @685,522,181.5,68
+             generic @685,590,181.5,51
+              generic @694,599,163.5,16
+               text @694,599,157.5,16 t="Mercury"
+               generic @857.5,607,0,0
+              text @694,618,163.5,14 t="Liquid & Glass"
+           generic @875.5,521,183.5,122
+            option #shader-studio-demo:sw:SunsetGlass @875.5,521,183.5,121 lb="Sunset Glass" tab
+             generic @876.5,522,181.5,68
+              generic @876.5,522,181.5,68
+               generic @876.5,522,181.5,68
+               generic @876.5,522,181.5,68
+               generic @876.5,522,181.5,68
+             generic @876.5,590,181.5,51
+              generic @885.5,599,163.5,16
+               text @885.5,599,157.5,16 t="Sunset Glass"
+               generic @1049,607,0,0
+              text @885.5,618,163.5,14 t="Liquid & Glass"
+          generic @301,651,758,121
+           generic @301,651,183.5,121
+            option #shader-studio-demo:sw:Contour @301,651,183.5,121 lb="Contour" tab
+             generic @302,652,181.5,68
+              generic @302,652,181.5,68
+               generic @302,652,181.5,68
+               image @302,652,480,178.44 deco trim_end=1 trim_start=0
+               image @302,652,480,161.73 deco trim_end=1 trim_start=0
+             generic @302,720,181.5,51
+              generic @311,729,163.5,16
+               text @311,729,157.5,16 t="Contour"
+               generic @474.5,737,0,0
+              text @311,748,163.5,14 t="Warp & 3D"
+           generic @492.5,651,183.5,121
+            option #shader-studio-demo:sw:IrisOrb @492.5,651,183.5,121 lb="Iris Orb" tab
+             generic @493.5,652,181.5,68
+              generic @493.5,652,181.5,68
+               generic @493.5,652,181.5,68
+               generic @493.5,652,181.5,68
+               generic @493.5,652,181.5,68
+                generic @536.25,638,96,96
+             generic @493.5,720,181.5,51
+              generic @502.5,729,163.5,16
+               text @502.5,729,157.5,16 t="Iris Orb"
+               generic @666,737,0,0
+              text @502.5,748,163.5,14 t="Warp & 3D"
+           generic @684,651,183.5,121
+            option #shader-studio-demo:sw:BayerDrift @684,651,183.5,121 lb="Bayer Drift" tab
+             generic @685,652,181.5,68
+              generic @685,652,181.5,68
+               generic @685,652,181.5,68
+               image @685,652,295,135 deco trim_end=1 trim_start=0
+               image @685,652,298.4,138.4 deco trim_end=1 trim_start=0
+             generic @685,720,181.5,51
+              generic @694,729,163.5,16
+               text @694,729,157.5,16 t="Bayer Drift"
+               generic @857.5,737,0,0
+              text @694,748,163.5,14 t="Dither & Retro"
+           generic @875.5,651,183.5,121
+            option #shader-studio-demo:sw:EmberBloom @875.5,651,183.5,121 lb="Ember Bloom" tab
+             generic @876.5,652,181.5,68
+              generic @876.5,652,181.5,68
+               generic @876.5,652,181.5,68
+               generic @876.5,652,181.5,68
+               image @876.5,652,234.4,68.51 deco trim_end=1 trim_start=0
+             generic @876.5,720,181.5,51
+              generic @885.5,729,163.5,16
+               text @885.5,729,157.5,16 t="Ember Bloom"
+               generic @1049,737,0,0
+              text @885.5,748,163.5,14 t="Dither & Retro"
+         group #shader-studio-demo:code @301,784,758,40 hov
+          generic @314,796,703,16 sc=0,0,0,0 end
+           generic @314,796,703,16
+            text @314,796,11.76,16 t="rs"
+            text @333.76,796,466.1,16 t="ShaderBackdrop::new(\"hero\", ShaderPreset::Borealis).phase(0.50).build(cx)"
+          button #shader-studio-demo:code:copy @1025,790,28,28 lb="Copy snippet" tab
+           image @1032,797,14,14 deco
+        text #shader-studio-readout @301,836,758,18 t="Phase 50%, frost off"
+      generic @301,866,758,18
+       generic @301,866,758,18
+        text @301,866,7.31,18 t="•"
+        text @316.31,866,742.69,18 t="Every control reports to the app; the studio keeps nothing itself."
+      generic #shader-studio-full:code @301,896,758,36
+       button #shader-studio-full:code:header @301,896,758,36 lb="Code" tab
+        image #shader-studio-full:code:header:chevron @313,907,14,14 deco
+        text @335,906,712,16 t="Code"
+       generic #shader-studio-full:code:wrap @301,932,758,0
+     generic #shader-studio-swatches @280,977,800,1199
+      generic @301,998,758,42
+       heading @301,998,758,22 t="ShaderSwatch"
+       text @301,1022,758,18 t="A small live preview of a preset, for your own pickers."
+      generic @301,1052,758,1055
+       generic @301,1052,758,1055
+        generic @301,1052,758,1025
+         option #shader-swatch-Borealis @301,1052,758,121 lb="Borealis" tab
+          generic @302,1053,756,68
+           generic @302,1053,756,68
+            generic @302,1053,756,68
+            generic @302,1053,756,68
+            generic @302,1053,756,68
+            generic @302,1053,756,68
+            image @302,1053,480,91.95 deco trim_end=1 trim_start=0
+          generic @302,1121,756,51
+           generic @311,1130,738,16
+            text @311,1130,732,16 t="Borealis"
+            generic @1049,1138,0,0
+           text @311,1149,738,14 t="Aurora & Mesh"
+         option #shader-swatch-SilkMesh @301,1181,758,121 lb="Silk Mesh" tab
+          generic @302,1182,756,68
+           generic @302,1182,756,68
+            generic @302,1182,756,68
+            generic @302,1182,756,68
+            generic @302,1182,756,68
+            generic @302,1182,756,68
+          generic @302,1250,756,51
+           generic @311,1259,738,16
+            text @311,1259,732,16 t="Silk Mesh"
+            generic @1049,1267,0,0
+           text @311,1278,738,14 t="Aurora & Mesh"
+         option #shader-swatch-Mercury @301,1310,758,122 lb="Mercury" tab
+          generic @302.5,1311.5,755,68
+           generic @302.5,1311.5,755,68
+            generic @302.5,1311.5,755,68
+            generic @302.5,1311.5,755,68
+          generic @302.5,1379.5,755,51
+           generic @311.5,1388.5,737,16
+            text @311.5,1388.5,718,16 t="Mercury"
+            image @1035.5,1390,13,13 deco
+           text @311.5,1407.5,737,14 t="Liquid & Glass"
+         option #shader-swatch-SunsetGlass @301,1440,758,121 lb="Sunset Glass" tab
+          generic @302,1441,756,68
+           generic @302,1441,756,68
+            generic @302,1441,756,68
+            generic @302,1441,756,68
+            generic @302,1441,756,68
+          generic @302,1509,756,51
+           generic @311,1518,738,16
+            text @311,1518,732,16 t="Sunset Glass"
+            generic @1049,1526,0,0
+           text @311,1537,738,14 t="Liquid & Glass"
+         option #shader-swatch-Contour @301,1569,758,121 lb="Contour" tab
+          generic @302,1570,756,68
+           generic @302,1570,756,68
+            generic @302,1570,756,68
+            image @302,1570,480,178.44 deco trim_end=1 trim_start=0
+            image @302,1570,480,161.73 deco trim_end=1 trim_start=0
+          generic @302,1638,756,51
+           generic @311,1647,738,16
+            text @311,1647,732,16 t="Contour"
+            generic @1049,1655,0,0
+           text @311,1666,738,14 t="Warp & 3D"
+         option #shader-swatch-IrisOrb @301,1698,758,121 lb="Iris Orb" tab
+          generic @302,1699,756,68
+           generic @302,1699,756,68
+            generic @302,1699,756,68
+            generic @302,1699,756,68
+            generic @302,1699,756,68
+             generic @632,1685,96,96
+          generic @302,1767,756,51
+           generic @311,1776,738,16
+            text @311,1776,732,16 t="Iris Orb"
+            generic @1049,1784,0,0
+           text @311,1795,738,14 t="Warp & 3D"
+         option #shader-swatch-BayerDrift @301,1827,758,121 lb="Bayer Drift" tab
+          generic @302,1828,756,68
+           generic @302,1828,756,68
+            generic @302,1828,756,68
+            image @302,1828,295,135 deco trim_end=1 trim_start=0
+            image @302,1828,298.4,138.4 deco trim_end=1 trim_start=0
+          generic @302,1896,756,51
+           generic @311,1905,738,16
+            text @311,1905,732,16 t="Bayer Drift"
+            generic @1049,1913,0,0
+           text @311,1924,738,14 t="Dither & Retro"
+         option #shader-swatch-EmberBloom @301,1956,758,121 lb="Ember Bloom" tab
+          generic @302,1957,756,68
+           generic @302,1957,756,68
+            generic @302,1957,756,68
+            generic @302,1957,756,68
+            image @302,1957,234.4,68.51 deco trim_end=1 trim_start=0
+          generic @302,2025,756,51
+           generic @311,2034,738,16
+            text @311,2034,732,16 t="Ember Bloom"
+            generic @1049,2042,0,0
+           text @311,2053,738,14 t="Dither & Retro"
+        generic @301,2089,758,18
+         text #shader-swatch-note @301,2089,96.43,18 t="Picked Mercury"
+      generic #shader-studio-swatches:code @301,2119,758,36
+       button #shader-studio-swatches:code:header @301,2119,758,36 lb="Code" tab
+        image #shader-studio-swatches:code:header:chevron @313,2130,14,14 deco
+        text @335,2129,712,16 t="Code"
+       generic #shader-studio-swatches:code:wrap @301,2155,758,0

@@ -9,10 +9,12 @@ use crate::act::Act;
 use crate::cx::Cx;
 use crate::el::{Align, El, Handler, Key, KeyEvent, RawEl, Role, col, downcast_mut, el, row, text};
 use crate::icon::{Builtin, icon};
+use crate::motion::Motion;
 use crate::nav::Nav;
 use crate::overlay::overlay;
 use crate::place::{Cross, Placement, Side};
 use crate::strings::key;
+use crate::theme::ColorExt;
 use weft_base::{Color, Point, Rect};
 
 /// Type-erased menu item consumed by [`menu_at_raw`].
@@ -197,12 +199,12 @@ fn panel<S>(cx: &Cx) -> El<S> {
         .min_w(160.0)
 }
 
-/// Neutral elevated hover/focus fill for menu and select items (never clashes with `raised`).
+/// Translucent hover/focus veil for menu and select items (composites cleanly over any surface).
 fn menu_focus_fill(t: &crate::Theme) -> Color {
     if t.scheme.is_dark() {
-        t.colors.overlay
+        Color::WHITE.with_alpha(0.08)
     } else {
-        t.colors.sunken
+        Color::BLACK.with_alpha(0.06)
     }
 }
 
@@ -226,6 +228,8 @@ fn line<S>(cx: &Cx, key: &str, role: Role, label: &str) -> El<S> {
         } else {
             Color::TRANSPARENT
         })
+        .pressed_scale(0.98)
+        .animate(Motion::ease(t.motion.fast))
 }
 
 /// A menu: a list of items that opens against the element keyed `anchor`. Return it where the
@@ -291,9 +295,12 @@ pub(crate) fn menu_at_raw(
         .arrow_nav(Nav::Vertical)
         .press_through(true);
     let list = match opens {
-        Opens::Under(anchor) => list
-            .anchor(anchor)
-            .placement(Placement::default().side(Side::Bottom).cross(Cross::Start)),
+        Opens::Under(anchor) => list.anchor(anchor).placement(
+            Placement::default()
+                .side(Side::Bottom)
+                .cross(Cross::Start)
+                .gap(4.0),
+        ),
         Opens::At(at) => list.anchor_rect(Rect::new(at.x, at.y, 0.0, 0.0)).placement(
             Placement::default()
                 .side(Side::Bottom)
@@ -402,13 +409,16 @@ fn menu_panel(cx: &Cx, prefix: &str, items: Vec<RawMenuItem>, close: &Handler) -
         if let Some(badge) = item.badge {
             row = row.child(
                 text(badge)
-                    .pad_xy(6.0, 1.0)
+                    .pad_xy(6.0, 2.0)
                     .radius(t.radii.pill)
                     .font_size(t.text.xs.size)
                     .weight(t.text.weight.medium)
                     .color(t.colors.text_muted)
-                    .fill(t.colors.sunken)
-                    .border(1.0, t.colors.line),
+                    .fill(if t.scheme.is_dark() {
+                        Color::WHITE.with_alpha(0.09)
+                    } else {
+                        Color::BLACK.with_alpha(0.06)
+                    }),
             );
         }
         if let Some(chord) = item.shortcut {
@@ -624,9 +634,14 @@ pub fn select<S: 'static, O: Into<SelectOption>>(
     let toggle = Rc::clone(&on_open);
     let arrows = Rc::clone(&on_open);
     let hover_bg = if t.scheme.is_dark() {
-        t.colors.overlay
+        t.colors.raised.mix(Color::WHITE, 0.065)
     } else {
-        t.colors.sunken
+        t.colors.raised.mix(Color::BLACK, 0.055)
+    };
+    let pressed_bg = if t.scheme.is_dark() {
+        t.colors.raised.mix(Color::WHITE, 0.12)
+    } else {
+        t.colors.raised.mix(Color::BLACK, 0.10)
     };
     let mut trigger = row()
         .key(key.clone())
@@ -643,7 +658,7 @@ pub fn select<S: 'static, O: Into<SelectOption>>(
         .fill(t.colors.raised)
         .hover_fill(hover_bg)
         .hover_border(t.colors.line_strong)
-        .pressed_fill(t.colors.line)
+        .pressed_fill(pressed_bg)
         .border(1.0, t.colors.line)
         .radius(t.radii.medium)
         .animate(crate::motion::Motion::ease(t.motion.fast))
@@ -678,7 +693,12 @@ pub fn select<S: 'static, O: Into<SelectOption>>(
             .key(list_key.as_str())
             .role(Role::ListBox)
             .anchor(key.clone())
-            .placement(Placement::default().side(Side::Bottom).cross(Cross::Start))
+            .placement(
+                Placement::default()
+                    .side(Side::Bottom)
+                    .cross(Cross::Start)
+                    .gap(4.0),
+            )
             .arrow_nav(Nav::Vertical)
             .match_anchor_width()
             .on_dismiss(move |s| dismiss(s, false));

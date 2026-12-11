@@ -5,10 +5,11 @@ mod common;
 
 use std::cell::Cell;
 
-use common::{focused, has, node, rect};
+use common::{focused, has, key, list, node, rect};
 use weft::{Cx, El, Runtime, announced, col};
 use weft_kit::{
-    Avatar, Badge, Banner, ProgressBar, Spinner, Toast, ToastPlace, ToastStack, Toasts, Tone,
+    Avatar, Banner, Button, ProgressBar, Spinner, StatusIndicator, StatusState, Tag, Toast,
+    ToastPlace, ToastStack, Toasts, Tone, Tooltip, TooltipModel,
 };
 
 struct Ui {
@@ -34,8 +35,8 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
                 .build(cx),
         )
         .child(Spinner::new("sp", "Working").size(24.0).build(cx))
-        .child(Badge::new("99+").tone(Tone::Danger).key("badge").build(cx))
-        .child(Badge::dot("Online").key("dot").build(cx))
+        .child(Tag::new("99+").tone(Tone::Danger).key("badge").build(cx))
+        .child(Tag::dot("Online").key("dot").build(cx))
         .child(
             Avatar::new("Ada Lovelace", "AL")
                 .status(Tone::Success, "Online")
@@ -167,7 +168,7 @@ fn a_spinner_is_the_size_asked_for_and_is_named() {
     assert_eq!(node(&mut rt, "sp")["name"], "Working");
 }
 
-// ---- Badge, avatar, banner ----
+// ---- Tag, avatar, banner ----
 
 #[test]
 fn a_dot_has_a_name_and_no_words_and_an_avatar_names_the_person_and_the_status() {
@@ -234,6 +235,8 @@ fn a_centred_stack_is_in_the_middle_of_the_window() {
     let mut rt = runtime(Some(0.5));
     rt.update(|s, _| s.place = ToastPlace::TopCenter);
     let id = push(&mut rt, Toast::new(Tone::Neutral, "Hello"));
+    // The stack glides to its new place and the notice slides in: measure once both are over.
+    rt.advance(1.0);
     let t = rect(&mut rt, &format!("toasts:{id}"));
     assert!((t.x + t.w / 2.0 - 300.0).abs() < 1.0, "{t:?}");
 }
@@ -357,4 +360,144 @@ fn the_action_closes_the_toast_and_tells_the_app_which_one() {
     assert!(rt.press_key(&format!("toasts:{a}:close")));
     assert_eq!(rt.state().actions, [b], "close is not the action");
     assert!(rt.state().toasts.is_empty());
+}
+
+// ---- Tooltip & idle wakeups ----
+
+struct TipUi {
+    tip: TooltipModel,
+    pulse: bool,
+}
+
+fn tip_view(s: &TipUi, cx: &Cx) -> El<TipUi> {
+    col()
+        .key("root")
+        .w(500.0)
+        .pad(40.0)
+        .gap(16.0)
+        .child(
+            Tooltip::new(
+                "tip",
+                Button::new("tip-btn", "Command Palette").build(cx),
+                "Quick command palette",
+            )
+            .delay(0.4)
+            .bind(&s.tip, |u: &mut TipUi| &mut u.tip)
+            .build(cx),
+        )
+        .child(
+            StatusIndicator::state(StatusState::Online)
+                .key("st-online")
+                .pulse(s.pulse)
+                .build(cx),
+        )
+        .child(
+            StatusIndicator::tone(Tone::Success)
+                .key("rad-live")
+                .label("Live")
+                .pulse(s.pulse)
+                .dot_only()
+                .build(cx),
+        )
+}
+
+fn tip_runtime(pulse: bool) -> Runtime<TipUi> {
+    let mut rt = Runtime::new(
+        TipUi {
+            tip: TooltipModel::new(),
+            pulse,
+        },
+        tip_view,
+        (600.0, 400.0),
+        1.0,
+        false,
+    );
+    rt.advance(0.0);
+    rt
+}
+
+#[test]
+fn idle_tooltip_and_paused_status_indicators_schedule_zero_timers() {
+    let mut rt = tip_runtime(false);
+    assert!(
+        rt.timer_delay().is_none(),
+        "idle tooltip + paused StatusIndicator must not arm timers, got {:?}",
+        rt.timer_delay()
+    );
+
+    // Enabling pulse on StatusIndicator arms a phase timer again.
+    rt.update(|s, _| s.pulse = true);
+    rt.advance(0.0);
+    assert!(rt.timer_delay().is_some());
+}
+
+#[test]
+fn tooltip_arms_timer_only_while_waiting_and_dismisses_on_escape_when_hovered() {
+    let mut rt = tip_runtime(false);
+    assert!(rt.timer_delay().is_none());
+
+    // Hovering trigger arms the open-delay timer.
+    let anchor = rect(&mut rt, "tip:anchor");
+    rt.pointer_move(anchor.x + anchor.w / 2.0, anchor.y + anchor.h / 2.0);
+    rt.advance(0.0);
+    assert!(
+        rt.timer_delay().is_some(),
+        "hovering must arm the delay timer while waiting to open"
+    );
+    assert!(rt.rect_of("tip:tip").is_none());
+
+    // Advance past the 0.4s open delay so the tooltip opens and settles.
+    for _ in 0..12 {
+        rt.advance(0.05);
+    }
+    assert!(rt.rect_of("tip:tip").is_some());
+    assert!(
+        rt.timer_delay().is_none(),
+        "open stationary tooltip must disarm its timer, got {:?}",
+        rt.timer_delay()
+    );
+
+    // WCAG 1.4.13 Hoverable: crossing onto the tooltip keeps it open and returns to 0 Hz.
+    let bubble = rect(&mut rt, "tip:tip");
+    rt.pointer_move(bubble.x + bubble.w / 2.0, bubble.y + bubble.h / 2.0);
+    rt.advance(0.0);
+    for _ in 0..8 {
+        rt.advance(0.05);
+    }
+    assert!(rt.rect_of("tip:tip").is_some());
+    assert!(rt.timer_delay().is_none());
+
+    // WCAG 1.4.13 Dismissible: pressing Escape dismisses a hover-opened tooltip immediately
+    // even when focus is not on the trigger.
+    assert!(key(&mut rt, "Escape"));
+    rt.advance(1.0);
+    assert!(rt.rect_of("tip:tip").is_none());
+    assert!(rt.timer_delay().is_none());
+}
+
+#[test]
+fn focused_tooltip_exposes_described_by_and_escape_dismisses_without_moving_focus() {
+    let mut rt = tip_runtime(false);
+    assert!(rt.focus("tip:anchor"));
+    rt.advance(0.0);
+
+    // Focusing opens immediately with 0 Hz idle timer and keeps focus on the trigger.
+    assert!(rt.rect_of("tip:tip").is_some());
+    assert_eq!(focused(&rt), "tip:anchor");
+    assert!(rt.timer_delay().is_none());
+
+    // WAI-ARIA APG Tooltip: trigger exposes described_by -> "{key}:tip" and bubble has tooltip role.
+    let anchor = node(&mut rt, "tip:anchor");
+    assert_eq!(list(&anchor, "described_by"), vec!["tip:tip"]);
+    let tip = node(&mut rt, "tip:tip");
+    assert_eq!(tip["role"], "tooltip");
+    assert_eq!(tip["name"], "Quick command palette");
+
+    // WCAG 1.4.13: Escape dismisses the tooltip immediately without moving keyboard focus.
+    assert!(key(&mut rt, "Escape"));
+    rt.advance(1.0);
+    assert!(rt.rect_of("tip:tip").is_none());
+    assert_eq!(focused(&rt), "tip:anchor");
+    assert!(list(&node(&mut rt, "tip:anchor"), "described_by").is_empty());
+    assert!(rt.timer_delay().is_none());
 }

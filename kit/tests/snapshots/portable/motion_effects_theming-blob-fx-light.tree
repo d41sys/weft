@@ -1,0 +1,229 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,576
+   navigation #nav @21,133,230,1322 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,712
+     generic #nav:group:effects:body @21,671,230,712
+      link #nav:/effects/effect @21,671,230,32 lb="Effect" tab
+       text @47,679,194,16 t="Effect"
+      link #nav:/effects/blob-fx @21,705,230,32 lb="BlobFx" tab
+       text @47,713,194,16 t="BlobFx"
+      link #nav:/effects/celebration-fx @21,739,230,32 lb="CelebrationFx" tab
+       text @47,747,194,16 t="CelebrationFx"
+      link #nav:/effects/count-fx @21,773,230,32 lb="CountFx" tab
+       text @47,781,194,16 t="CountFx"
+      link #nav:/effects/countdown-fx @21,807,230,32 lb="CountdownFx" tab
+       text @47,815,194,16 t="CountdownFx"
+      link #nav:/effects/flip-fx @21,841,230,32 lb="FlipFx" tab
+       text @47,849,194,16 t="FlipFx"
+      link #nav:/effects/glitch-fx @21,875,230,32 lb="GlitchFx" tab
+       text @47,883,194,16 t="GlitchFx"
+      link #nav:/effects/gradient-fx @21,909,230,32 lb="GradientFx" tab
+       text @47,917,194,16 t="GradientFx"
+      link #nav:/effects/holo-fx @21,943,230,32 lb="HoloFx" tab
+       text @47,951,194,16 t="HoloFx"
+      link #nav:/effects/letter-fx @21,977,230,32 lb="LetterFx" tab
+       text @47,985,194,16 t="LetterFx"
+      link #nav:/effects/matrix-fx @21,1011,230,32 lb="MatrixFx" tab
+       text @47,1019,194,16 t="MatrixFx"
+      link #nav:/effects/particle-fx @21,1045,230,32 lb="ParticleFx" tab
+       text @47,1053,194,16 t="ParticleFx"
+      link #nav:/effects/shine-fx @21,1079,230,32 lb="ShineFx" tab
+       text @47,1087,194,16 t="ShineFx"
+      link #nav:/effects/tilt-fx @21,1113,230,32 lb="TiltFx" tab
+       text @47,1121,194,16 t="TiltFx"
+      link #nav:/effects/type-fx @21,1147,230,32 lb="TypeFx" tab
+       text @47,1155,194,16 t="TypeFx"
+      link #nav:/effects/weather-fx @21,1181,230,32 lb="WeatherFx" tab
+       text @47,1189,194,16 t="WeatherFx"
+      link #nav:/effects/shader-backdrop @21,1215,230,32 lb="ShaderBackdrop" tab
+       text @47,1223,194,16 t="ShaderBackdrop"
+      link #nav:/effects/border-beam-card @21,1249,230,32 lb="BorderBeamCard" tab
+       text @47,1257,194,16 t="BorderBeamCard"
+      link #nav:/effects/animated-beam @21,1283,230,32 lb="AnimatedBeam" tab
+       text @47,1291,194,16 t="AnimatedBeam"
+      link #nav:/effects/interactive-grid @21,1317,230,32 lb="InteractiveGrid" tab
+       text @47,1325,194,16 t="InteractiveGrid"
+      link #nav:/effects/shader-studio @21,1351,230,32 lb="ShaderStudio" tab
+       text @47,1359,194,16 t="ShaderStudio"
+    button #nav:group:modules @21,1385,230,32 lb="Modules" tab
+     text @31,1393,188,16 t="Modules"
+     image @227,1394,14,14 deco
+    generic #nav:group:modules:wrap @21,1419,230,0
+    button #nav:group:blocks @21,1421,230,32 lb="Blocks" tab
+     text @31,1429,188,16 t="Blocks"
+     image @227,1430,14,14 deco
+    generic #nav:group:blocks:wrap @21,1455,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Effects / BlobFx"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,70
+   generic #content-top @272,60,816,0
+   generic @272,60,816,898
+    generic #page-blob-fx @280,68,800,882
+     generic @280,68,800,92
+      heading @280,68,800,34 t="BlobFx"
+      text @280,110,800,22 t="Soft blobs of colour that wander and change shape, for a lively background."
+      generic @280,140,800,20
+       generic @280,140,54.63,20
+        text @289,143,36.63,14 t="Effects"
+       text @342.63,142,82.23,16 t="weft_kit::BlobFx"
+     generic #blob-fx-basic @280,184,800,458
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Wandering blobs"
+       text @301,229,758,18 t="Each blob wanders and swells on the renderer's clock: the view does not run while it plays."
+      generic @301,259,758,284
+       generic @301,259,758,284
+        generic #blob-fx-demo @301,259,758,240
+         generic @301,259,758,240
+          generic @680,259,0,0
+           generic #blob-fx-demo:blob-0-0-0 @286.27,337.48,167,167
+           generic #blob-fx-demo:blob-0-1-0 @273.52,357.78,103.54,103.54
+           generic #blob-fx-demo:blob-0-2-0 @301.24,336.89,83.5,83.5
+           generic #blob-fx-demo:blob-1-0-0 @410.32,296.44,158.1,158.1
+           generic #blob-fx-demo:blob-1-1-0 @402.49,347.83,98.02,98.02
+           generic #blob-fx-demo:blob-1-2-0 @495.73,347.98,79.05,79.05
+           generic #blob-fx-demo:blob-2-0-0 @459.98,314.1,178.44,178.44
+           generic #blob-fx-demo:blob-2-1-0 @445.89,358.24,110.63,110.63
+           generic #blob-fx-demo:blob-2-2-0 @557.86,353.33,89.22,89.22
+           generic #blob-fx-demo:blob-3-0-0 @565.21,315.02,139.47,139.47
+           generic #blob-fx-demo:blob-3-1-0 @553.67,346.45,86.47,86.47
+           generic #blob-fx-demo:blob-3-2-0 @615.19,310.87,69.74,69.74
+           generic #blob-fx-demo:blob-4-0-0 @640.3,268.76,172.16,172.16
+           generic #blob-fx-demo:blob-4-1-0 @677.22,348.62,106.74,106.74
+           generic #blob-fx-demo:blob-4-2-0 @722.89,278.59,86.08,86.08
+           generic #blob-fx-demo:blob-5-0-0 @741.18,276.99,173.53,173.53
+           generic #blob-fx-demo:blob-5-1-0 @729.76,292.47,107.59,107.59
+           generic #blob-fx-demo:blob-5-2-0 @805.53,368.02,86.76,86.76
+           generic #blob-fx-demo:blob-6-0-0 @849.93,318.09,174.18,174.18
+           generic #blob-fx-demo:blob-6-1-0 @929.99,341.77,107.99,107.99
+           generic #blob-fx-demo:blob-6-2-0 @944.5,350.37,87.09,87.09
+           generic #blob-fx-demo:blob-7-0-0 @827.99,307.87,141.73,141.73
+           generic #blob-fx-demo:blob-7-1-0 @815.95,334.16,87.87,87.87
+           generic #blob-fx-demo:blob-7-2-0 @867.64,385.61,70.86,70.86
+         generic @301,259,758,240
+         generic @301,259,758,240
+          generic @562.42,351,235.16,56
+           heading @562.42,351,235.16,34 t="Lively"
+           text @562.42,389,235.16,18 t="Three round parts melt into each blob."
+        generic @301,511,758,32
+         button #blob-fx-play @301,511,70.27,32 lb="Play" tab
+          image @313,520,14,14 deco
+          text @333,519,26.27,16 t="Play"
+         button #blob-fx-shuffle @387.27,511,109.7,32 lb="New blobs" tab
+          image @399.27,520,14,14 deco
+          text @419.27,519,65.7,16 t="New blobs"
+         radiogroup #blob-fx-count @512.97,511,178,32 lb="Blobs"
+          radio #blob-fx-count:0 @516.97,515,56,24 lb="3" ck=false tab
+           text @540.9,519,8.15,16 t="3"
+          radio #blob-fx-count:1 @573.97,515,56,24 lb="5" ck=false tab
+           text @598.05,519,7.84,16 t="5"
+          radio #blob-fx-count:2 @630.97,515,56,24 lb="8" ck tab
+           generic #blob-fx-count:pill:2 @630.97,515,56,24
+           text @654.81,519,8.32,16 t="8"
+      generic @301,555,758,18
+       generic @301,555,758,18
+        text @301,555,7.31,18 t="•"
+        text @316.31,555,742.69,18 t="Set playing(false) when it is out of view and the window sleeps."
+      generic #blob-fx-basic:code @301,585,758,36
+       button #blob-fx-basic:code:header @301,585,758,36 lb="Code" tab
+        image #blob-fx-basic:code:header:chevron @313,596,14,14 deco
+        text @335,595,712,16 t="Code"
+       generic #blob-fx-basic:code:wrap @301,621,758,0
+     generic #blob-fx-palette @280,666,800,284
+      generic @301,687,758,22
+       heading @301,687,758,22 t="Your palette"
+      generic @301,721,758,160
+       generic #blob-fx-warm @301,721,758,160
+        generic @301,721,758,160
+         generic @680,721,0,0
+          generic #blob-fx-warm:blob-0-0-0 @417.33,743.2,95.18,95.18
+          generic #blob-fx-warm:blob-0-1-0 @409.98,767.48,59.01,59.01
+          generic #blob-fx-warm:blob-0-2-0 @430.36,793.44,47.59,47.59
+          generic #blob-fx-warm:blob-1-0-0 @572.36,749.75,95.37,95.37
+          generic #blob-fx-warm:blob-1-1-0 @610.91,751.42,59.13,59.13
+          generic #blob-fx-warm:blob-1-2-0 @593.69,802.09,47.68,47.68
+          generic #blob-fx-warm:blob-2-0-0 @799.15,724.76,101.75,101.75
+          generic #blob-fx-warm:blob-2-1-0 @839.82,762.2,63.09,63.09
+          generic #blob-fx-warm:blob-2-2-0 @842.63,774.82,50.88,50.88
+        generic @301,721,758,160
+      generic #blob-fx-palette:code @301,893,758,36
+       button #blob-fx-palette:code:header @301,893,758,36 lb="Code" tab
+        image #blob-fx-palette:code:header:chevron @313,904,14,14 deco
+        text @335,903,712,16 t="Code"
+       generic #blob-fx-palette:code:wrap @301,929,758,0

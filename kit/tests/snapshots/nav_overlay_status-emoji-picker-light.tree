@@ -1,0 +1,212 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,304
+   navigation #nav @21,133,230,1050 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,440
+     generic #nav:group:overlays:body @21,347,230,440
+      link #nav:/overlays/dialog @21,347,230,32 lb="Dialog" tab
+       text @47,355,194,16 t="Dialog"
+      link #nav:/overlays/alert-dialog @21,381,230,32 lb="AlertDialog" tab
+       text @47,389,194,16 t="AlertDialog"
+      link #nav:/overlays/sheet @21,415,230,32 lb="Sheet" tab
+       text @47,423,194,16 t="Sheet"
+      link #nav:/overlays/tooltip @21,449,230,32 lb="Tooltip" tab
+       text @47,457,194,16 t="Tooltip"
+      link #nav:/overlays/info-tip @21,483,230,32 lb="InfoTip" tab
+       text @47,491,194,16 t="InfoTip"
+      link #nav:/overlays/hover-card @21,517,230,32 lb="HoverCard" tab
+       text @47,525,194,16 t="HoverCard"
+      link #nav:/overlays/popover @21,551,230,32 lb="Popover" tab
+       text @47,559,194,16 t="Popover"
+      link #nav:/overlays/popconfirm @21,585,230,32 lb="Popconfirm" tab
+       text @47,593,194,16 t="Popconfirm"
+      link #nav:/overlays/popover-form @21,619,230,32 lb="PopoverForm" tab
+       text @47,627,194,16 t="PopoverForm"
+      link #nav:/overlays/popup-list @21,653,230,32 lb="PopupList" tab
+       text @47,661,194,16 t="PopupList"
+      link #nav:/overlays/toast @21,687,230,32 lb="Toast" tab
+       text @47,695,194,16 t="Toast"
+      link #nav:/overlays/emoji-picker @21,721,230,32 lb="EmojiPicker" tab
+       text @47,729,194,16 t="EmojiPicker"
+      link #nav:/overlays/teaching-bubble @21,755,230,32 lb="TeachingBubble" tab
+       text @47,763,194,16 t="TeachingBubble"
+    button #nav:group:status @21,789,230,32 lb="Status & feedback" tab
+     text @31,797,188,16 t="Status & feedback"
+     image @227,798,14,14 deco
+    generic #nav:group:status:wrap @21,823,230,0
+    button #nav:group:identity @21,825,230,32 lb="Identity" tab
+     text @31,833,188,16 t="Identity"
+     image @227,834,14,14 deco
+    generic #nav:group:identity:wrap @21,859,230,0
+    button #nav:group:scrolling @21,861,230,32 lb="Scrolling" tab
+     text @31,869,188,16 t="Scrolling"
+     image @227,870,14,14 deco
+    generic #nav:group:scrolling:wrap @21,895,230,0
+    button #nav:group:motion @21,897,230,32 lb="Motion" tab
+     text @31,905,188,16 t="Motion"
+     image @227,906,14,14 deco
+    generic #nav:group:motion:wrap @21,931,230,0
+    button #nav:group:theming @21,933,230,32 lb="Theming" tab
+     text @31,941,188,16 t="Theming"
+     image @227,942,14,14 deco
+    generic #nav:group:theming:wrap @21,967,230,0
+    button #nav:group:behaviour @21,969,230,32 lb="Behaviour" tab
+     text @31,977,188,16 t="Behaviour"
+     image @227,978,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1003,230,0
+    button #nav:group:form-controls @21,1005,230,32 lb="Form controls" tab
+     text @31,1013,188,16 t="Form controls"
+     image @227,1014,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1039,230,0
+    button #nav:group:data @21,1041,230,32 lb="Data" tab
+     text @31,1049,188,16 t="Data"
+     image @227,1050,14,14 deco
+    generic #nav:group:data:wrap @21,1075,230,0
+    button #nav:group:effects @21,1077,230,32 lb="Effects" tab
+     text @31,1085,188,16 t="Effects"
+     image @227,1086,14,14 deco
+    generic #nav:group:effects:wrap @21,1111,230,0
+    button #nav:group:modules @21,1113,230,32 lb="Modules" tab
+     text @31,1121,188,16 t="Modules"
+     image @227,1122,14,14 deco
+    generic #nav:group:modules:wrap @21,1147,230,0
+    button #nav:group:blocks @21,1149,230,32 lb="Blocks" tab
+     text @31,1157,188,16 t="Blocks"
+     image @227,1158,14,14 deco
+    generic #nav:group:blocks:wrap @21,1183,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Overlays / EmojiPicker"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,5
+   generic #content-top @272,60,816,0
+   generic @272,60,816,833
+    generic #page-emoji-picker @280,68,800,817
+     generic @280,68,800,92
+      heading @280,68,800,34 t="EmojiPicker"
+      text @280,110,800,22 t="Emoji to search and pick, with the recent ones, category tabs and a grid."
+      generic @280,140,800,20
+       generic @280,140,64.71,20
+        text @289,143.5,46.71,13 t="Overlays"
+       text @352.71,142,142.8,16 t="weft_kit::EmojiPicker"
+     generic #emoji-picker-inline-example @280,184,800,437
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Inline"
+       text @301,229,758,18 t="A search field, the recent ones, category tabs and the grid."
+      generic @301,259,758,263
+       generic @301,259,758,263
+        group #emoji-picker-inline @301,259,342,233 lb="Emoji picker"
+         generic @314,272,316,32
+          image @324,281,14,14 deco
+          textbox #emoji-picker-inline:search @344,273,276,30 lb="Search emojis" v="" ph="Search emojis…" tab sc=0,0,0,0 end
+         tablist #emoji-picker-inline:cats @314,312,316,28 lb="Emoji categories"
+          tab #emoji-picker-inline:cat-smileys @318,316,60.8,20 lb="Smileys" tab
+           generic #emoji-picker-inline:cats:pill:0 @318,316,60.8,20
+           image @342.4,320,12,12 deco
+          tab #emoji-picker-inline:cat-hands @379.8,316,60.8,20 lb="Hands" tab
+           image @404.2,320,12,12 deco
+          tab #emoji-picker-inline:cat-objects @441.6,316,60.8,20 lb="Objects" tab
+           image @466,320,12,12 deco
+          tab #emoji-picker-inline:cat-symbols @503.4,316,60.8,20 lb="Symbols" tab
+           image @527.8,320,12,12 deco
+          tab #emoji-picker-inline:cat-nature @565.2,316,60.8,20 lb="Nature" tab
+           image @589.6,320,12,12 deco
+         generic @314,348,316,30
+          text @314,356.5,37.43,13 t="Recent"
+          button #emoji-picker-inline:recent-0 @359.43,348,30,30 lb="Recent emoji 🚀" tab
+           text @363.93,354,21,18 t="🚀"
+          button #emoji-picker-inline:recent-1 @393.43,348,30,30 lb="Recent emoji ✨" tab
+           text @397.93,354,21,18 t="✨"
+          button #emoji-picker-inline:recent-2 @427.43,348,30,30 lb="Recent emoji 👍" tab
+           text @431.93,354,21,18 t="👍"
+          button #emoji-picker-inline:recent-3 @461.43,348,30,30 lb="Recent emoji ⚡" tab
+           text @465.93,354,21,18 t="⚡"
+         text @314,386,316,16 t="Smileys"
+         generic #emoji-picker-inline:grid:smileys @314,410,316,34
+          button #emoji-picker-inline:em-grinning @314,410,36,34 lb="grinning" tab
+           text @320,416.5,24,21 t="😀"
+          button #emoji-picker-inline:em-smile @354,410,36,34 lb="smile" tab
+           text @360,416.5,24,21 t="😄"
+          button #emoji-picker-inline:em-blush @394,410,36,34 lb="blush" tab
+           text @400,416.5,24,21 t="😊"
+          button #emoji-picker-inline:em-party @434,410,36,34 lb="party" tab
+           text @440,416.5,24,21 t="🥳"
+          button #emoji-picker-inline:em-thinking @474,410,36,34 lb="thinking" tab
+           text @480,416.5,24,21 t="🤔"
+          button #emoji-picker-inline:em-cool @514,410,36,34 lb="cool" tab
+           text @520,416.5,24,21 t="😎"
+          button #emoji-picker-inline:em-star-struck @554,410,36,34 lb="star-struck" tab
+           text @560,416.5,24,21 t="🤩"
+          button #emoji-picker-inline:em-sweat-smile @594,410,36,34 lb="sweat-smile" tab
+           text @600,416.5,24,21 t="😅"
+         generic @314,452,316,27
+          text @323,459,126.76,13 t="Select an emoji to insert"
+        text #emoji-picker-note @301,504,758,18 t="Nothing picked yet"
+      generic @301,534,758,18
+       generic @301,534,758,18
+        text @301,534,6.06,18 t="•"
+        text @315.06,534,743.94,18 t="bind keeps the search, the category and the open state in an EmojiPickerModel; on_select tells the app the pick."
+      generic #emoji-picker-inline-example:code @301,564,758,36
+       button #emoji-picker-inline-example:code:header @301,564,758,36 lb="Code" tab
+        image #emoji-picker-inline-example:code:header:chevron @313,575,14,14 deco
+        text @335,574,712,16 t="Code"
+       generic #emoji-picker-inline-example:code:wrap @301,600,758,0
+     generic #emoji-picker-trigger @280,645,800,240
+      generic @301,666,758,42
+       heading @301,666,758,22 t="From a button"
+       text @301,690,758,18 t="trigger_button opens it in a dropdown; a pick closes it."
+      generic @301,720,758,66
+       generic @301,720,758,66
+        generic @301,720,758,36
+         generic @301,720,135.05,36
+          button #emoji-picker-react:trigger @301,720,135.05,36 lb="Add reaction" tab
+           text @317,730,79.05,16 t="Add reaction"
+           image @404.05,730,16,16 deco
+        text #emoji-picker-reaction @301,768,758,18 t="No reaction yet"
+      generic @301,798,758,18
+       generic @301,798,758,18
+        text @301,798,6.06,18 t="•"
+        text @315.06,798,743.94,18 t="trigger_icon uses a smiley icon button, and trigger the app's own element."
+      generic #emoji-picker-trigger:code @301,828,758,36
+       button #emoji-picker-trigger:code:header @301,828,758,36 lb="Code" tab
+        image #emoji-picker-trigger:code:header:chevron @313,839,14,14 deco
+        text @335,838,712,16 t="Code"
+       generic #emoji-picker-trigger:code:wrap @301,864,758,0

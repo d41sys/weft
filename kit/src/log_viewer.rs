@@ -1,15 +1,20 @@
-//! Structured streaming [`LogViewer`] (inspired by Red Hat PatternFly `LogViewer`, Datadog,
-//! and Kubernetes consoles): severity filter chips (`ALL`, `INFO`, `WARN`, `ERROR`), live text
-//! search, timestamps, line numbers, and color-coded log lines.
+//! Structured streaming [`LogViewer`]: severity filter chips, live text search, timestamps, line
+//! numbers and colour-coded lines whose text can be selected across lines and copied, with a
+//! button on each line that copies it.
 
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text, text_field,
+    Act, Align, Builtin, Color, ColorExt, CopySep, Cx, El, Family, Key, Role, col, row, text,
+    text_field,
 };
 
+use crate::button::{Button, ButtonSize, ButtonVariant, CopyButton};
 use crate::choice::Tone;
-use crate::look::{Handler, held, hover, pressable, quick, tone_color, tone_tint};
+use crate::divider::Divider;
+use crate::input_shell::{InputShell, InputSize};
+use crate::look::{Handler, hover, quick, tone_tint};
+use crate::tag::Tag;
 
 /// Severity level of a [`LogEntry`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -28,10 +33,10 @@ impl LogLevel {
     /// Compact 4–5 char severity tag.
     pub fn tag(self) -> &'static str {
         match self {
-            LogLevel::Debug => "DEBUG",
-            LogLevel::Info => "INFO",
-            LogLevel::Warn => "WARN",
-            LogLevel::Error => "ERROR",
+            LogLevel::Debug => "Debug",
+            LogLevel::Info => "Info",
+            LogLevel::Warn => "Warn",
+            LogLevel::Error => "Error",
         }
     }
 
@@ -111,6 +116,9 @@ pub struct LogViewer<S> {
     height: f32,
     on_level: Option<Handler<S, Option<LogLevel>>>,
     on_query: Option<Handler<S, String>>,
+    copy_label: Option<String>,
+    copied: Option<usize>,
+    on_copy: Option<Handler<S, usize>>,
 }
 
 impl<S: 'static> LogViewer<S> {
@@ -124,6 +132,9 @@ impl<S: 'static> LogViewer<S> {
             height: 200.0,
             on_level: None,
             on_query: None,
+            copy_label: None,
+            copied: None,
+            on_copy: None,
         }
     }
 
@@ -157,6 +168,26 @@ impl<S: 'static> LogViewer<S> {
         self
     }
 
+    /// Gives each line a button, shown while the pointer is on the line, named `words`, that
+    /// copies the line as text.
+    pub fn copy_label(mut self, words: impl Into<String>) -> Self {
+        self.copy_label = Some(words.into());
+        self
+    }
+
+    /// The entry (its place in the entries, from 0) whose line was just copied: its button
+    /// shows a check.
+    pub fn copied(mut self, entry: Option<usize>) -> Self {
+        self.copied = entry;
+        self
+    }
+
+    /// Runs with the entry's place after its line was copied.
+    pub fn on_copy(mut self, f: impl Fn(&mut S, &mut Act, usize) + 'static) -> Self {
+        self.on_copy = Some(Rc::new(f));
+        self
+    }
+
     /// Builds the log viewer element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
@@ -166,38 +197,22 @@ impl<S: 'static> LogViewer<S> {
 
         let mut chips = row().align(Align::Center).gap(4.0);
         let levels = [
-            ("all", "ALL", None),
-            ("info", "INFO", Some(LogLevel::Info)),
-            ("warn", "WARN", Some(LogLevel::Warn)),
-            ("err", "ERROR", Some(LogLevel::Error)),
+            ("all", "All", None),
+            ("info", "Info", Some(LogLevel::Info)),
+            ("warn", "Warn", Some(LogLevel::Warn)),
+            ("err", "Error", Some(LogLevel::Error)),
         ];
         for (slug, lbl, opt) in levels {
             let active = self.level == opt;
-            let mut chip = row()
-                .key(format!("{key_str}:lvl:{slug}"))
-                .role(Role::Button)
-                .label(format!("Filter {lbl}"))
-                .h(22.0)
-                .pad_xy(7.0, 0.0)
-                .align(Align::Center)
-                .radius(4.0)
-                .fill(if active { c.accent } else { c.raised })
-                .border(1.0, if active { c.accent } else { c.line })
-                .hover_fill(if active { c.accent_hover } else { hover(t) })
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .child(
-                    text(lbl)
-                        .family(Family::Mono)
-                        .font_size(10.0)
-                        .weight(t.text.weight.semibold)
-                        .color(if active { c.on_accent } else { c.text_muted }),
-                );
+            let mut chip = Button::new(format!("{key_str}:lvl:{slug}"), lbl)
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::XSmall)
+                .selected(active);
             if let Some(cb) = &self.on_level {
                 let cb = Rc::clone(cb);
-                chip = chip.on_press_with(move |s, a| cb(s, a, opt));
+                chip = chip.on_press(move |s, a| cb(s, a, opt));
             }
-            chips = chips.child(pressable(t, chip, false));
+            chips = chips.child(chip.build(cx).label(format!("Filter {lbl}")));
         }
 
         let search_key = format!("{key_str}:search");
@@ -210,6 +225,7 @@ impl<S: 'static> LogViewer<S> {
             .color(c.text_strong)
             .focus_ring(Color::TRANSPARENT)
             .grow(1.0)
+            .h_full()
             .min_w(0.0);
         if let Some(cb) = self.on_query {
             input = input.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
@@ -217,38 +233,37 @@ impl<S: 'static> LogViewer<S> {
 
         let toolbar = row()
             .w_full()
-            .h(38.0)
-            .pad_xy(t.spacing.s3, 0.0)
-            .gap(8.0)
+            .h(36.0)
+            .pad_xy(t.spacing.s1, 0.0)
+            .gap(t.spacing.s2)
             .align(Align::Center)
             .fill(c.sunken)
             .child(chips)
             .child(
-                row()
+                InputShell::new()
+                    .size(InputSize::Small)
+                    .focused(focused)
+                    .leading_icon(Builtin::Search)
+                    .child(input)
+                    .build(cx)
                     .grow(1.0)
-                    .min_w(100.0)
-                    .h(26.0)
-                    .pad_xy(8.0, 0.0)
-                    .gap(6.0)
-                    .align(Align::Center)
-                    .fill(c.page)
-                    .border(1.0, if focused { c.accent } else { c.line })
-                    .radius(4.0)
-                    .child(icon(Builtin::Search).size(11.0).color(c.text_muted).el())
-                    .child(input),
+                    .min_w(100.0),
             )
             .child(
                 text(format!("{}/{}", matched.len(), self.entries.len()))
                     .family(Family::Mono)
-                    .font_size(10.0)
+                    .font_size(t.text.xs.size)
                     .color(c.text_muted)
                     .shrink(0.0),
             );
 
+        // The text of the lines can be selected across lines with the pointer and copied
+        // (Cmd/Ctrl+C), a line to a line.
         let mut list_body = col()
             .w_full()
             .h(self.height)
             .scroll_y()
+            .selectable()
             .pad_xy(t.spacing.s2, t.spacing.s2)
             .gap(3.0);
 
@@ -263,65 +278,90 @@ impl<S: 'static> LogViewer<S> {
         } else {
             for (idx, e) in matched {
                 let tone = e.level.tone();
-                let lvl_col = tone_color(t, tone);
-                list_body = list_body.child(
-                    row()
-                        .w_full()
-                        .pad_xy(6.0, 3.0)
-                        .gap(8.0)
-                        .align(Align::Center)
-                        .radius(4.0)
-                        .fill(if e.level == LogLevel::Error {
-                            tone_tint(t, Tone::Danger)
-                        } else {
-                            Color::TRANSPARENT
-                        })
-                        .child(
-                            text(format!("{:>3}", idx + 1))
-                                .family(Family::Mono)
-                                .font_size(10.0)
-                                .color(c.text_faint)
-                                .w(22.0)
-                                .shrink(0.0),
-                        )
-                        .child(
-                            text(e.timestamp.clone())
-                                .family(Family::Mono)
-                                .font_size(10.0)
-                                .color(c.text_muted)
-                                .shrink(0.0),
-                        )
-                        .child(
-                            row()
-                                .w(42.0)
-                                .h(18.0)
-                                .shrink(0.0)
-                                .radius(3.0)
-                                .fill(tone_tint(t, tone))
-                                .center()
-                                .child(
-                                    text(e.level.tag())
-                                        .family(Family::Mono)
-                                        .font_size(9.5)
-                                        .weight(t.text.weight.semibold)
-                                        .color(lvl_col),
-                                ),
-                        )
-                        .child(
-                            text(e.target.clone())
-                                .family(Family::Mono)
-                                .font_size(11.0)
-                                .color(c.text_muted)
-                                .shrink(0.0),
-                        )
-                        .child(
-                            text(e.message.clone())
-                                .family(Family::Mono)
-                                .font_size(11.0)
-                                .color(c.text_strong)
-                                .grow(1.0),
-                        ),
-                );
+                let rest = if e.level == LogLevel::Error {
+                    tone_tint(t, Tone::Danger)
+                } else {
+                    Color::TRANSPARENT
+                };
+                let mut line = row()
+                    .key(format!("{key_str}:line:{idx}"))
+                    .w_full()
+                    .min_h(28.0)
+                    .pad_xy(6.0, 2.0)
+                    .gap(t.spacing.s2)
+                    .align(Align::Center)
+                    .radius(t.radii.small)
+                    .fill(rest)
+                    .hover_fill(if e.level == LogLevel::Error {
+                        tone_tint(t, Tone::Danger).mix(c.danger, 0.06)
+                    } else {
+                        hover(t)
+                    })
+                    .copy_after(CopySep::Line)
+                    .child(
+                        text(format!("{:>3}", idx + 1))
+                            .family(Family::Mono)
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted)
+                            .w(22.0)
+                            .shrink(0.0)
+                            .unselectable(),
+                    )
+                    .child(
+                        text(e.timestamp.clone())
+                            .family(Family::Mono)
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted)
+                            .shrink(0.0),
+                    )
+                    .child(
+                        Tag::new(e.level.tag())
+                            .tone(tone)
+                            .build(cx)
+                            .w(44.0)
+                            .justify(weft::Justify::Center),
+                    )
+                    .child(
+                        text(e.target.clone())
+                            .family(Family::Mono)
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted)
+                            .shrink(0.0),
+                    )
+                    .child(
+                        text(e.message.clone())
+                            .family(Family::Mono)
+                            .font_size(t.text.xs.size)
+                            .color(c.text_strong)
+                            .grow(1.0),
+                    );
+                if let Some(words) = &self.copy_label {
+                    let payload = format!(
+                        "{} {} {} {}",
+                        e.timestamp,
+                        e.level.tag(),
+                        e.target,
+                        e.message
+                    );
+                    let mut copy = CopyButton::new(
+                        format!("{key_str}:copy:{idx}"),
+                        words.clone(),
+                        payload,
+                        self.copied == Some(idx),
+                    )
+                    .size(ButtonSize::XSmall);
+                    if let Some(f) = &self.on_copy {
+                        let f = Rc::clone(f);
+                        copy = copy.on_copy(move |s, a| f(s, a, idx));
+                    }
+                    let copy = copy.build(cx).unselectable();
+                    line = line.child(if self.copied == Some(idx) {
+                        copy
+                    } else {
+                        copy.show_on_hover().animate(quick(t))
+                    });
+                }
+                list_body = list_body.child(line);
             }
         }
 
@@ -335,7 +375,7 @@ impl<S: 'static> LogViewer<S> {
             .radius(t.radii.medium)
             .clip()
             .child(toolbar)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(list_body)
     }
 }

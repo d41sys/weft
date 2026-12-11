@@ -1,0 +1,320 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1290
+   navigation #nav @21,133,230,2036 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,1426
+     generic #nav:group:data:body @21,635,230,1426
+      link #nav:/data/bar-chart @21,635,230,32 lb="BarChart" tab
+       text @47,643,194,16 t="BarChart"
+      link #nav:/data/line-chart @21,669,230,32 lb="LineChart" tab
+       text @47,677,194,16 t="LineChart"
+      link #nav:/data/line-bar-chart @21,703,230,32 lb="LineBarChart" tab
+       text @47,711,194,16 t="LineBarChart"
+      link #nav:/data/pie-chart @21,737,230,32 lb="PieChart" tab
+       text @47,745,194,16 t="PieChart"
+      link #nav:/data/radar-chart @21,771,230,32 lb="RadarChart" tab
+       text @47,779,194,16 t="RadarChart"
+      link #nav:/data/funnel-chart @21,805,230,32 lb="FunnelChart" tab
+       text @47,813,194,16 t="FunnelChart"
+      link #nav:/data/candlestick-chart @21,839,230,32 lb="CandlestickChart" tab
+       text @47,847,194,16 t="CandlestickChart"
+      link #nav:/data/stacked-bar-chart @21,873,230,32 lb="StackedBarChart" tab
+       text @47,881,194,16 t="StackedBarChart"
+      link #nav:/data/diverging-bars @21,907,230,32 lb="DivergingBars" tab
+       text @47,915,194,16 t="DivergingBars"
+      link #nav:/data/treemap @21,941,230,32 lb="Treemap" tab
+       text @47,949,194,16 t="Treemap"
+      link #nav:/data/heatmap @21,975,230,32 lb="Heatmap" tab
+       text @47,983,194,16 t="Heatmap"
+      link #nav:/data/contribution-calendar @21,1009,230,32 lb="ContributionCalendar" tab
+       text @47,1017,194,16 t="ContributionCalendar"
+      link #nav:/data/gantt-chart @21,1043,230,32 lb="GanttChart" tab
+       text @47,1051,194,16 t="GanttChart"
+      link #nav:/data/calendar-schedule @21,1077,230,32 lb="CalendarSchedule" tab
+       text @47,1085,194,16 t="CalendarSchedule"
+      link #nav:/data/gauge @21,1111,230,32 lb="Gauge" tab
+       text @47,1119,194,16 t="Gauge"
+      link #nav:/data/linear-gauge @21,1145,230,32 lb="LinearGauge" tab
+       text @47,1153,194,16 t="LinearGauge"
+      link #nav:/data/sparkline @21,1179,230,32 lb="Sparkline" tab
+       text @47,1187,194,16 t="Sparkline"
+      link #nav:/data/breakdown-list @21,1213,230,32 lb="BreakdownList" tab
+       text @47,1221,194,16 t="BreakdownList"
+      link #nav:/data/bridge-waterfall @21,1247,230,32 lb="BridgeWaterfall" tab
+       text @47,1255,194,16 t="BridgeWaterfall"
+      link #nav:/data/slope-chart @21,1281,230,32 lb="SlopeChart" tab
+       text @47,1289,194,16 t="SlopeChart"
+      link #nav:/data/category-bar @21,1315,230,32 lb="CategoryBar" tab
+       text @47,1323,194,16 t="CategoryBar"
+      link #nav:/data/delta-bar @21,1349,230,32 lb="DeltaBar" tab
+       text @47,1357,194,16 t="DeltaBar"
+      link #nav:/data/tracker @21,1383,230,32 lb="Tracker" tab
+       text @47,1391,194,16 t="Tracker"
+      link #nav:/data/petal-chart @21,1417,230,32 lb="PetalChart" tab
+       text @47,1425,194,16 t="PetalChart"
+      link #nav:/data/token-usage-chart @21,1451,230,32 lb="TokenUsageChart" tab
+       text @47,1459,194,16 t="TokenUsageChart"
+      link #nav:/data/api-health-monitor @21,1485,230,32 lb="ApiHealthMonitor" tab
+       text @47,1493,194,16 t="ApiHealthMonitor"
+      link #nav:/data/rotation-ruler @21,1519,230,32 lb="RotationRuler" tab
+       text @47,1527,194,16 t="RotationRuler"
+      link #nav:/data/section-preview @21,1553,230,32 lb="SectionPreview" tab
+       text @47,1561,194,16 t="SectionPreview"
+      link #nav:/data/geo-map @21,1587,230,32 lb="GeoMap" tab
+       text @47,1595,194,16 t="GeoMap"
+      link #nav:/data/org-chart @21,1621,230,32 lb="OrgChart" tab
+       text @47,1629,194,16 t="OrgChart"
+      link #nav:/data/trace-waterfall @21,1655,230,32 lb="TraceWaterfall" tab
+       text @47,1663,194,16 t="TraceWaterfall"
+      link #nav:/data/stat-card @21,1689,230,32 lb="StatCard" tab
+       text @47,1697,194,16 t="StatCard"
+      link #nav:/data/level-meter @21,1723,230,32 lb="LevelMeter" tab
+       text @47,1731,194,16 t="LevelMeter"
+      link #nav:/data/usage-meter @21,1757,230,32 lb="UsageMeter" tab
+       text @47,1765,194,16 t="UsageMeter"
+      link #nav:/data/context-meter @21,1791,230,32 lb="ContextMeter" tab
+       text @47,1799,194,16 t="ContextMeter"
+      link #nav:/data/ranking-chart @21,1825,230,32 lb="RankingChart" tab
+       text @47,1833,194,16 t="RankingChart"
+      link #nav:/data/cost-waterfall @21,1859,230,32 lb="CostWaterfall" tab
+       text @47,1867,194,16 t="CostWaterfall"
+      link #nav:/data/guardrail-funnel @21,1893,230,32 lb="GuardrailFunnel" tab
+       text @47,1901,194,16 t="GuardrailFunnel"
+      link #nav:/data/json-viewer @21,1927,230,32 lb="JsonViewer" tab
+       text @47,1935,194,16 t="JsonViewer"
+      link #nav:/data/log-viewer @21,1961,230,32 lb="LogViewer" tab
+       text @47,1969,194,16 t="LogViewer"
+      link #nav:/data/diff @21,1995,230,32 lb="Diff" tab
+       text @47,2003,194,16 t="Diff"
+      link #nav:/data/chart-parts @21,2029,230,32 lb="ChartParts" tab
+       text @47,2037,194,16 t="ChartParts"
+    button #nav:group:effects @21,2063,230,32 lb="Effects" tab
+     text @31,2071,188,16 t="Effects"
+     image @227,2072,14,14 deco
+    generic #nav:group:effects:wrap @21,2097,230,0
+    button #nav:group:modules @21,2099,230,32 lb="Modules" tab
+     text @31,2107,188,16 t="Modules"
+     image @227,2108,14,14 deco
+    generic #nav:group:modules:wrap @21,2133,230,0
+    button #nav:group:blocks @21,2135,230,32 lb="Blocks" tab
+     text @31,2143,188,16 t="Blocks"
+     image @227,2144,14,14 deco
+    generic #nav:group:blocks:wrap @21,2169,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Data / GanttChart"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,486
+    generic #page-gantt-chart @280,68,800,470
+     generic @280,68,800,92
+      heading @280,68,800,34 t="GanttChart"
+      text @280,110,800,22 t="Tasks as bars on a timeline, for planning a project."
+      generic @280,140,800,20
+       generic @280,140,42.95,20
+        text @289,143.5,24.95,13 t="Data"
+       text @330.95,142,136,16 t="weft_kit::GanttChart"
+     generic #gantt-chart-basic @280,184,800,354
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Tasks, progress and a milestone"
+       text @301,229,758,18 t="Bars run from start to end in bucket units, filled to their progress; the line is today."
+      generic @301,259,758,210
+       generic @301,259,758,210
+        region #gantt-chart-demo @301,259,758,180 lb="Project roadmap"
+         generic @302,260,756,30
+          text @314,268.5,152,13 t="Milestone"
+          generic @474,260,572,30
+           generic @474,260,143,30
+            generic @474,260,1,30
+            text @481,268.5,13.6,13 t="W1"
+           generic @617,260,143,30
+            generic @617,260,1,30
+            text @624,268.5,13.6,13 t="W2"
+           generic @760,260,143,30
+            generic @760,260,1,30
+            text @767,268.5,13.6,13 t="W3"
+           generic @903,260,143,30
+            generic @903,260,1,30
+            text @910,268.5,13.6,13 t="W4"
+           generic @474,282,572,8
+            generic @474,290,374.98,0
+            generic @848.97,284,6,6
+            generic @854.97,290,191.02,0
+         generic @302,290,756,1
+         generic @302,291,756,147
+          listitem #gantt-chart-demo:task:core @302,291,756,36 lb="Core and layout (100%)" tab
+           generic @314,295.5,152,27
+            text @314,295.5,152,13 t="Core and layout"
+            text @314,309.5,152,13 t="Engine"
+           generic @474,291,572,36
+            generic @474,291,572,36
+             generic @474,291,143,36
+              generic @474,291,1,36
+             generic @617,291,143,36
+              generic @617,291,1,36
+             generic @760,291,143,36
+              generic @760,291,1,36
+             generic @903,291,143,36
+              generic @903,291,1,36
+            generic @474,291,572,36
+             generic @474,291,377.96,36
+             generic @851.96,291,1.5,36
+             generic @853.46,291,192.54,36
+            generic @474,309,0,0
+            generic @474,299,258.5,20
+             generic @475,300,256.5,18
+             generic @731.5,309,0,0
+             generic @481,300,27.2,18
+              text @481,302.5,27.2,13 t="100%"
+            generic @732.5,309,313.5,0
+          generic @302,327,756,1
+          listitem #gantt-chart-demo:task:kit @302,328,756,36 lb="Kit components (82%)" tab
+           generic @314,332.5,152,27
+            text @314,332.5,152,13 t="Kit components"
+            text @314,346.5,152,13 t="Design"
+           generic @474,328,572,36
+            generic @474,328,572,36
+             generic @474,328,143,36
+              generic @474,328,1,36
+             generic @617,328,143,36
+              generic @617,328,1,36
+             generic @760,328,143,36
+              generic @760,328,1,36
+             generic @903,328,143,36
+              generic @903,328,1,36
+            generic @474,328,572,36
+             generic @474,328,377.96,36
+             generic @851.96,328,1.5,36
+             generic @853.46,328,192.54,36
+            generic @474,346,156.75,0
+            generic @630.75,336,301.25,20
+             generic @631.75,337,245.38,18
+             generic @877.14,346,53.87,0
+             generic @637.75,337,20.4,18
+              text @637.75,339.5,20.4,13 t="82%"
+            generic @932,346,114,0
+          generic @302,364,756,1
+          listitem #gantt-chart-demo:task:audit @302,365,756,36 lb="Visual QA (45%)" tab
+           generic @314,369.5,152,27
+            text @314,369.5,152,13 t="Visual QA"
+            text @314,383.5,152,13 t="Perf"
+           generic @474,365,572,36
+            generic @474,365,572,36
+             generic @474,365,143,36
+              generic @474,365,1,36
+             generic @617,365,143,36
+              generic @617,365,1,36
+             generic @760,365,143,36
+              generic @760,365,1,36
+             generic @903,365,143,36
+              generic @903,365,1,36
+            generic @474,365,572,36
+             generic @474,365,377.96,36
+             generic @851.96,365,1.5,36
+             generic @853.46,365,192.54,36
+            generic @474,383,342,0
+            generic @816,373,215.75,20
+             generic @817,374,96.19,18
+             generic @913.19,383,117.56,0
+             generic @823,374,20.4,18
+              text @823,376.5,20.4,13 t="45%"
+            generic @1031.75,383,14.25,0
+          generic @302,401,756,1
+          listitem #gantt-chart-demo:task:ship @302,402,756,36 lb="v1.0 release (100%)" tab
+           generic @314,406.5,152,27
+            text @314,406.5,152,13 t="v1.0 release"
+            text @314,420.5,152,13 t="Release"
+           generic @474,402,572,36
+            generic @474,402,572,36
+             generic @474,402,143,36
+              generic @474,402,1,36
+             generic @617,402,143,36
+              generic @617,402,1,36
+             generic @760,402,143,36
+              generic @760,402,1,36
+             generic @903,402,143,36
+              generic @903,402,1,36
+            generic @474,402,572,36
+             generic @474,402,377.96,36
+             generic @851.96,402,1.5,36
+             generic @853.46,402,192.54,36
+            generic @474,420,538.56,0
+            generic @1010.28,412.22,15.56,15.56
+            generic @1023.56,420,22.44,0
+        text #gantt-chart-note @301,451,758,18 t="Selected task kit"
+      generic #gantt-chart-basic:code @301,481,758,36
+       button #gantt-chart-basic:code:header @301,481,758,36 lb="Code" tab
+        image #gantt-chart-basic:code:header:chevron @313,492,14,14 deco
+        text @335,491,712,16 t="Code"
+       generic #gantt-chart-basic:code:wrap @301,517,758,0

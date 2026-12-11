@@ -1,0 +1,382 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2344
+   navigation #nav @21,133,230,3090 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,0
+    button #nav:group:modules @21,673,230,32 lb="Modules" tab
+     text @31,681,188,16 t="Modules"
+     image @227,682,14,14 deco
+    generic #nav:group:modules:wrap @21,707,230,2480
+     generic #nav:group:modules:body @21,707,230,2480
+      link #nav:/modules/code-block @21,707,230,32 lb="CodeBlock" tab
+       text @47,715,194,16 t="CodeBlock"
+      link #nav:/modules/kbar @21,741,230,32 lb="Kbar" tab
+       text @47,749,194,16 t="Kbar"
+      link #nav:/modules/mega-menu @21,775,230,32 lb="MegaMenu" tab
+       text @47,783,194,16 t="MegaMenu"
+      link #nav:/modules/heading-nav @21,809,230,32 lb="HeadingNav" tab
+       text @47,817,194,16 t="HeadingNav"
+      link #nav:/modules/heading-link @21,843,230,32 lb="HeadingLink" tab
+       text @47,851,194,16 t="HeadingLink"
+      link #nav:/modules/chat-message @21,877,230,32 lb="ChatMessage" tab
+       text @47,885,194,16 t="ChatMessage"
+      link #nav:/modules/composer @21,911,230,32 lb="Composer" tab
+       text @47,919,194,16 t="Composer"
+      link #nav:/modules/conversation-item @21,945,230,32 lb="ConversationItem" tab
+       text @47,953,194,16 t="ConversationItem"
+      link #nav:/modules/typing-indicator @21,979,230,32 lb="TypingIndicator" tab
+       text @47,987,194,16 t="TypingIndicator"
+      link #nav:/modules/workspace @21,1013,230,32 lb="Workspace" tab
+       text @47,1021,194,16 t="Workspace"
+      link #nav:/modules/ai-mascot @21,1047,230,32 lb="AiMascot" tab
+       text @47,1055,194,16 t="AiMascot"
+      link #nav:/modules/mascot-panel @21,1081,230,32 lb="MascotPanel" tab
+       text @47,1089,194,16 t="MascotPanel"
+      link #nav:/modules/working-indicator @21,1115,230,32 lb="WorkingIndicator" tab
+       text @47,1123,194,16 t="WorkingIndicator"
+      link #nav:/modules/voice-visualizer @21,1149,230,32 lb="VoiceVisualizer" tab
+       text @47,1157,194,16 t="VoiceVisualizer"
+      link #nav:/modules/reaction-bar @21,1183,230,32 lb="ReactionBar" tab
+       text @47,1191,194,16 t="ReactionBar"
+      link #nav:/modules/share-button @21,1217,230,32 lb="ShareButton" tab
+       text @47,1225,194,16 t="ShareButton"
+      link #nav:/modules/social-links @21,1251,230,32 lb="SocialLinks" tab
+       text @47,1259,194,16 t="SocialLinks"
+      link #nav:/modules/map @21,1285,230,32 lb="Map" tab
+       text @47,1293,194,16 t="Map"
+      link #nav:/modules/canvas @21,1319,230,32 lb="Canvas" tab
+       text @47,1327,194,16 t="Canvas"
+      link #nav:/modules/scene @21,1353,230,32 lb="Scene" tab
+       text @47,1361,194,16 t="Scene"
+      link #nav:/modules/calendar @21,1387,230,32 lb="Calendar" tab
+       text @47,1395,194,16 t="Calendar"
+      link #nav:/modules/rich-text-editor @21,1421,230,32 lb="RichTextEditor" tab
+       text @47,1429,194,16 t="RichTextEditor"
+      link #nav:/modules/media-library @21,1455,230,32 lb="MediaLibrary" tab
+       text @47,1463,194,16 t="MediaLibrary"
+      link #nav:/modules/media-upload @21,1489,230,32 lb="MediaUpload" tab
+       text @47,1497,194,16 t="MediaUpload"
+      link #nav:/modules/mdx @21,1523,230,32 lb="MDX" tab
+       text @47,1531,194,16 t="MDX"
+      link #nav:/modules/meta @21,1557,230,32 lb="Meta" tab
+       text @47,1565,194,16 t="Meta"
+      link #nav:/modules/schema @21,1591,230,32 lb="Schema" tab
+       text @47,1599,194,16 t="Schema"
+      link #nav:/modules/code-editor @21,1625,230,32 lb="CodeEditor" tab
+       text @47,1633,194,16 t="CodeEditor"
+      link #nav:/modules/terminal @21,1659,230,32 lb="Terminal" tab
+       text @47,1667,194,16 t="Terminal"
+      link #nav:/modules/inspector @21,1693,230,32 lb="Inspector" tab
+       text @47,1701,194,16 t="Inspector"
+      link #nav:/modules/node-graph @21,1727,230,32 lb="NodeGraph" tab
+       text @47,1735,194,16 t="NodeGraph"
+      link #nav:/modules/schematic @21,1761,230,32 lb="Schematic" tab
+       text @47,1769,194,16 t="Schematic"
+      link #nav:/modules/kanban-board @21,1795,230,32 lb="KanbanBoard" tab
+       text @47,1803,194,16 t="KanbanBoard"
+      link #nav:/modules/annunciator @21,1829,230,32 lb="Annunciator" tab
+       text @47,1837,194,16 t="Annunciator"
+      link #nav:/modules/api-key-manager @21,1863,230,32 lb="ApiKeyManager" tab
+       text @47,1871,194,16 t="ApiKeyManager"
+      link #nav:/modules/model-selector @21,1897,230,32 lb="ModelSelector" tab
+       text @47,1905,194,16 t="ModelSelector"
+      link #nav:/modules/workspace-switcher @21,1931,230,32 lb="WorkspaceSwitcher" tab
+       text @47,1939,194,16 t="WorkspaceSwitcher"
+      link #nav:/modules/changelog-feed @21,1965,230,32 lb="ChangelogFeed" tab
+       text @47,1973,194,16 t="ChangelogFeed"
+      link #nav:/modules/wizard @21,1999,230,32 lb="Wizard" tab
+       text @47,2007,194,16 t="Wizard"
+      link #nav:/modules/questionnaire @21,2033,230,32 lb="Questionnaire" tab
+       text @47,2041,194,16 t="Questionnaire"
+      link #nav:/modules/query-builder @21,2067,230,32 lb="QueryBuilder" tab
+       text @47,2075,194,16 t="QueryBuilder"
+      link #nav:/modules/cron-builder @21,2101,230,32 lb="CronBuilder" tab
+       text @47,2109,194,16 t="CronBuilder"
+      link #nav:/modules/equalizer @21,2135,230,32 lb="Equalizer" tab
+       text @47,2143,194,16 t="Equalizer"
+      link #nav:/modules/payment-method-card @21,2169,230,32 lb="PaymentMethodCard" tab
+       text @47,2177,194,16 t="PaymentMethodCard"
+      link #nav:/modules/team-roster @21,2203,230,32 lb="TeamRoster" tab
+       text @47,2211,194,16 t="TeamRoster"
+      link #nav:/modules/feature-matrix @21,2237,230,32 lb="FeatureMatrix" tab
+       text @47,2245,194,16 t="FeatureMatrix"
+      link #nav:/modules/pricing-table @21,2271,230,32 lb="PricingTable" tab
+       text @47,2279,194,16 t="PricingTable"
+      link #nav:/modules/notification-center @21,2305,230,32 lb="NotificationCenter" tab
+       text @47,2313,194,16 t="NotificationCenter"
+      link #nav:/modules/comment-thread @21,2339,230,32 lb="CommentThread" tab
+       text @47,2347,194,16 t="CommentThread"
+      link #nav:/modules/hotkey-sheet @21,2373,230,32 lb="HotkeySheet" tab
+       text @47,2381,194,16 t="HotkeySheet"
+      link #nav:/modules/zoom-pan @21,2407,230,32 lb="ZoomPan" tab
+       text @47,2415,194,16 t="ZoomPan"
+      link #nav:/modules/waveform @21,2441,230,32 lb="Waveform" tab
+       text @47,2449,194,16 t="Waveform"
+      link #nav:/modules/peer-cursor @21,2475,230,32 lb="PeerCursor" tab
+       text @47,2483,194,16 t="PeerCursor"
+      link #nav:/modules/plan-annotator @21,2509,230,32 lb="PlanAnnotator" tab
+       text @47,2517,194,16 t="PlanAnnotator"
+      link #nav:/modules/prototype-pin-stage @21,2543,230,32 lb="PrototypePinStage" tab
+       text @47,2551,194,16 t="PrototypePinStage"
+      link #nav:/modules/gen-ui-renderer @21,2577,230,32 lb="GenUiRenderer" tab
+       text @47,2585,194,16 t="GenUiRenderer"
+      link #nav:/modules/coworker-queue @21,2611,230,32 lb="CoworkerQueue" tab
+       text @47,2619,194,16 t="CoworkerQueue"
+      link #nav:/modules/reasoning-card @21,2645,230,32 lb="ReasoningCard" tab
+       text @47,2653,194,16 t="ReasoningCard"
+      link #nav:/modules/tool-call-card @21,2679,230,32 lb="ToolCallCard" tab
+       text @47,2687,194,16 t="ToolCallCard"
+      link #nav:/modules/agent-chat @21,2713,230,32 lb="AgentChat" tab
+       text @47,2721,194,16 t="AgentChat"
+      link #nav:/modules/source-citation @21,2747,230,32 lb="SourceCitation" tab
+       text @47,2755,194,16 t="SourceCitation"
+      link #nav:/modules/inline-citation-card @21,2781,230,32 lb="InlineCitationCard" tab
+       text @47,2789,194,16 t="InlineCitationCard"
+      link #nav:/modules/agent-handoff-card @21,2815,230,32 lb="AgentHandoffCard" tab
+       text @47,2823,194,16 t="AgentHandoffCard"
+      link #nav:/modules/agent-fleet @21,2849,230,32 lb="AgentFleet" tab
+       text @47,2857,194,16 t="AgentFleet"
+      link #nav:/modules/autonomy-dial @21,2883,230,32 lb="AutonomyDial" tab
+       text @47,2891,194,16 t="AutonomyDial"
+      link #nav:/modules/checkpoint-bar @21,2917,230,32 lb="CheckpointBar" tab
+       text @47,2925,194,16 t="CheckpointBar"
+      link #nav:/modules/test-results-panel @21,2951,230,32 lb="TestResultsPanel" tab
+       text @47,2959,194,16 t="TestResultsPanel"
+      link #nav:/modules/prompt-grid @21,2985,230,32 lb="PromptGrid" tab
+       text @47,2993,194,16 t="PromptGrid"
+      link #nav:/modules/mcp-catalog-card @21,3019,230,32 lb="McpCatalogCard" tab
+       text @47,3027,194,16 t="McpCatalogCard"
+      link #nav:/modules/transaction-ledger @21,3053,230,32 lb="TransactionLedger" tab
+       text @47,3061,194,16 t="TransactionLedger"
+      link #nav:/modules/status-bar @21,3087,230,32 lb="StatusBar" tab
+       text @47,3095,194,16 t="StatusBar"
+      link #nav:/modules/window-titlebar @21,3121,230,32 lb="WindowTitlebar" tab
+       text @47,3129,194,16 t="WindowTitlebar"
+      link #nav:/modules/settings-blocks @21,3155,230,32 lb="SettingsBlocks" tab
+       text @47,3163,194,16 t="SettingsBlocks"
+    button #nav:group:blocks @21,3189,230,32 lb="Blocks" tab
+     text @31,3197,188,16 t="Blocks"
+     image @227,3198,14,14 deco
+    generic #nav:group:blocks:wrap @21,3223,230,0
+ generic #content @272,12,816,876 hov
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Modules / Canvas"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,830
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1658 hov
+    generic #page-canvas @280,68,800,1642 hov
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Canvas"
+      text @280,110,800,22 t="An infinite canvas: pan and zoom, place, select, resize and snap items."
+      generic @280,140,800,20
+       generic @280,140,63.6,20
+        text @289,143.5,45.6,13 t="Modules"
+       text @351.6,142,102,16 t="weft_kit::Board"
+       text @461.6,142,136,16 t="weft_kit::SnapGuides"
+       text @605.59,142,176.79,16 t="weft_kit::TransformHandles"
+     generic #canvas-board @280,184,800,624 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Board"
+       text @301,229,758,18 t="Drag on the empty board for a marquee, drag an item to move it; it snaps to the others' edges."
+      generic @301,259,758,366 hov
+       generic @301,259,758,366 hov
+        group #canvas-board-main @301,259,660,340 lb="Artboard" foc hov tab
+         image @302,260,660,340 deco trim_end=1 trim_start=0
+         image @302,260,660,340 deco trim_end=1 trim_start=0
+         button #canvas-board-main:item:title @362,320,200,64 lb="Title"
+          generic @362,320,200,64
+           text @371,329,182,16 t="Title"
+         button #canvas-board-main:item:photo @622,320,180,130 lb="Photo" hov
+          generic @623.5,321.5,177,127 hov
+           text @632.5,330.5,159,16 t="Photo"
+         button #canvas-board-main:item:note @362,430,160,90 lb="Note"
+          generic @362,430,160,90
+           text @371,439,142,16 t="Note"
+         generic #canvas-board-main:handle:nw @617,315,10,10
+         generic #canvas-board-main:handle:n @707,315,10,10
+         generic #canvas-board-main:handle:ne @797,315,10,10
+         generic #canvas-board-main:handle:e @797,380,10,10
+         generic #canvas-board-main:handle:se @797,445,10,10
+         generic #canvas-board-main:handle:s @707,445,10,10
+         generic #canvas-board-main:handle:sw @617,445,10,10
+         generic #canvas-board-main:handle:w @617,380,10,10
+         group #canvas-board-main:minimap @800,494,152,96 lb="Overview"
+          image @801,495,152,96 deco trim_end=1 trim_start=0
+          image @801,495,152,96 deco trim_end=1 trim_start=0
+          generic @809,507.97,136,70.06
+         generic @310,268,102.17,30
+          button #canvas-board-main:tool:select @313,271,49.86,24 lb="Select" ck tab
+           text @321,276.5,33.86,13 t="Select"
+          button #canvas-board-main:tool:hand @364.86,271,44.31,24 lb="Hand" ck=false tab
+           text @372.86,276.5,28.31,13 t="Hand"
+        text #canvas-chosen @301,607,758,18 t="Chosen: photo"
+      generic @301,637,758,102
+       generic @301,637,758,18
+        text @301,637,6.06,18 t="•"
+        text @315.06,637,743.94,18 t="Shift and a press add an item to the choice; the one chosen item has eight resize handles."
+       generic @301,659,758,18
+        text @301,659,6.06,18 t="•"
+        text @315.06,659,743.94,18 t="item_view draws what an item shows; without it an item is a card with its label."
+       generic @301,681,758,36
+        text @301,681,6.06,36 t="•"
+        text @315.06,681,743.94,36 t="Cmd or Ctrl with the wheel zooms about the pointer in a glide, as + / - and 0 do; the dots between the grid's dots fade in as it zooms, so the grid never jumps."
+       generic @301,721,758,18
+        text @301,721,6.06,18 t="•"
+        text @315.06,721,743.94,18 t="The overview shows every item and the part in view; drag in it to move about."
+      generic #canvas-board:code @301,751,758,36
+       button #canvas-board:code:header @301,751,758,36 lb="Code" tab
+        image #canvas-board:code:header:chevron @313,762,14,14 deco
+        text @335,761,712,16 t="Code"
+       generic #canvas-board:code:wrap @301,787,758,0
+     generic #canvas-transform @280,832,800,550
+      generic @301,853,758,42
+       heading @301,853,758,22 t="TransformHandles"
+       text @301,877,758,18 t="Eight handles, a rotation knob, a size readout and snapping to the targets."
+      generic @301,907,758,376
+       generic @301,907,758,376
+        generic #canvas-transform-stage @301,907,758,350
+         generic @314,920,732,16
+          text @314,920,516.2,16 t="Artboard"
+          text @838.2,921.5,207.8,13 t="Arrow keys nudge · Click handles resize"
+         group #canvas-transform-stage:stage @314,946,660,260 lb="Artboard (160x100 at 140,70)" tab
+          image @315,947,660,260 deco trim_end=1 trim_start=0
+          generic #canvas-transform-stage:target-0 @339,987,120,80
+           text @348,996,102,13 t="Nav"
+           text @348,1013,102,13 t="120 × 80"
+          generic #canvas-transform-stage:target-1 @795,987,150,120
+           text @804,996,132,13 t="Panel"
+           text @804,1013,132,13 t="150 × 120"
+          generic @315,947,660,260
+           image @315,947,660,260 deco trim_end=1 trim_start=0
+           image @315,947,660,260 deco trim_end=1 trim_start=0
+          image @315,947,660,260 deco trim_end=1 trim_start=0
+          generic #canvas-transform-stage:box @455,1017,160,100
+           text @519.75,1051.5,30.5,16 t="Hero"
+           text @501,1069.5,68,13 t="x:140 y:70"
+          button #canvas-transform-stage:rot-knob @528,995,14,14 lb="Rotate selection +15 degrees" tab
+          button #canvas-transform-stage:h-nw @450.5,1012.5,9,9 lb="Resize north-west" tab
+          button #canvas-transform-stage:h-n @530.5,1012.5,9,9 lb="Resize north" tab
+          button #canvas-transform-stage:h-ne @610.5,1012.5,9,9 lb="Resize north-east" tab
+          button #canvas-transform-stage:h-e @610.5,1062.5,9,9 lb="Resize east" tab
+          button #canvas-transform-stage:h-se @610.5,1112.5,9,9 lb="Resize south-east" tab
+          button #canvas-transform-stage:h-s @530.5,1112.5,9,9 lb="Resize south" tab
+          button #canvas-transform-stage:h-sw @450.5,1112.5,9,9 lb="Resize south-west" tab
+          button #canvas-transform-stage:h-w @450.5,1062.5,9,9 lb="Resize west" tab
+          generic #canvas-transform-stage:hud @478,1125,93,20
+           text @487,1128.5,75,13 t="160 × 100 · 0°"
+         generic @314,1216,732,28
+          button #canvas-transform-stage:nudge-left @314,1216,28,28 lb="Nudge left" tab
+           image @321,1223,14,14 deco
+          button #canvas-transform-stage:nudge-right @348,1216,28,28 lb="Nudge right" tab
+           image @355,1223,14,14 deco
+          button #canvas-transform-stage:nudge-up @382,1216,28,28 lb="Nudge up" tab
+           image @389,1223,14,14 deco
+          button #canvas-transform-stage:nudge-down @416,1216,28,28 lb="Nudge down" tab
+           image @423,1223,14,14 deco
+          button #canvas-transform-stage:rot-ccw @450,1216,28,28 lb="Rotate -15 degrees" tab
+           image @457,1223,14,14 deco
+          generic @484,1230,327.71,0
+          generic @817.71,1220,52.29,20
+           text @826.71,1223.5,34.29,13 t="1 snap"
+          text @876,1223.5,170,13 t="X 140  Y 70  W 160  H 100"
+        text #canvas-transform-box @301,1265,758,18 t="x 140 y 70 · 160 × 100 · 0°"
+      generic @301,1295,758,18
+       generic @301,1295,758,18
+        text @301,1295,6.06,18 t="•"
+        text @315.06,1295,743.94,18 t="The arrow keys nudge the selection while the stage has the focus."
+      generic #canvas-transform:code @301,1325,758,36
+       button #canvas-transform:code:header @301,1325,758,36 lb="Code" tab
+        image #canvas-transform:code:header:chevron @313,1336,14,14 deco
+        text @335,1335,712,16 t="Code"
+       generic #canvas-transform:code:wrap @301,1361,758,0
+     generic #canvas-guides @280,1406,800,304
+      generic @301,1427,758,42
+       heading @301,1427,758,22 t="SnapGuides"
+       text @301,1451,758,18 t="The guides alone, over an editor that does its own layout."
+      generic @301,1481,758,160
+       generic @301,1481,660,160
+        generic @301,1481,660,160
+         generic @589,1539,44,18
+          text @594,1541.5,34,13 t="24 px"
+         image @301,1481,660,160 deco trim_end=1 trim_start=0
+         image @301,1481,660,160 deco trim_end=1 trim_start=0
+      generic #canvas-guides:code @301,1653,758,36
+       button #canvas-guides:code:header @301,1653,758,36 lb="Code" tab
+        image #canvas-guides:code:header:chevron @313,1664,14,14 deco
+        text @335,1663,712,16 t="Code"
+       generic #canvas-guides:code:wrap @301,1689,758,0

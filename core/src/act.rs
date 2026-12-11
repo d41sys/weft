@@ -14,7 +14,7 @@ use crate::shell::{CredentialCall, CredentialKind, Notification, WindowRequest};
 use crate::strings::Strings;
 use crate::theme::{SchemeChoice, Theme};
 use crate::window::{Opening, Window};
-use weft_base::Direction;
+use weft_base::{Direction, Point};
 use weft_platform::{ClipboardItem, EditCommand, Mods, WindowId};
 
 /// One thing a handler asked for, in the order it asked.
@@ -26,6 +26,7 @@ pub(crate) enum Request {
     FocusPrev,
     Scheme(SchemeChoice),
     Theme(Box<Theme>),
+    Themes(Box<(Theme, Theme)>),
     ReducedMotion(bool),
     CaretBrowsing(bool),
     Direction(Direction),
@@ -33,6 +34,7 @@ pub(crate) enum Request {
     Formats(Box<Formats>),
     Locales(Option<Vec<String>>),
     ScrollIntoView(Key),
+    GlideIntoView(Key),
     ScrollToEnd(Key),
     ScrollToRow(Key, usize, Align),
     ScrollCentre(Key),
@@ -64,6 +66,8 @@ pub(crate) enum Request {
     ShowMain,
     BringForward(WindowId),
     Badge(Option<String>),
+    Title(String),
+    RepresentedFile(Option<PathBuf>, bool),
     Announce(String, Live),
     Notify(Box<Notification>),
     Video(Box<crate::media::VideoCall>),
@@ -84,6 +88,7 @@ pub(crate) enum Request {
     MenuHover(Key, bool),
     MenuOpen(Key, Option<Key>),
     MenuClose(Key, bool),
+    CancelPress,
     Frame,
 }
 
@@ -120,6 +125,8 @@ pub struct Act {
     rtl: bool,
     mods: Mods,
     apple: bool,
+    pointer: Option<Point>,
+    kept: bool,
 }
 
 impl Default for Act {
@@ -137,6 +144,8 @@ impl Act {
             rtl: false,
             mods: Mods::default(),
             apple: false,
+            pointer: None,
+            kept: false,
         }
     }
 
@@ -174,8 +183,9 @@ impl Act {
         self.clicks
     }
 
-    /// The keys held when the click that ran this handler began (Shift and the shortcut key
-    /// choose more rows of a table); none for a handler that was not run by the pointer.
+    /// The keys held when the click or the drag (`on_drag`) that ran this handler began (Shift
+    /// and the shortcut key choose more rows of a table); none for a handler that was not run
+    /// by the pointer.
     pub fn mods(&self) -> Mods {
         self.mods
     }
@@ -185,6 +195,34 @@ impl Act {
     /// have `*` and `+`. A runtime says so with `Runtime::set_apple_keys`; the default is no.
     pub fn apple_keys(&self) -> bool {
         self.apple
+    }
+
+    /// In an `on_pointer_move_with` handler: where the pointer is in the window, in logical
+    /// px from the window's top left (the handler's own point is in the element's box). An
+    /// overlay that follows the pointer is anchored here (`anchor_rect`). `None` in any other
+    /// handler.
+    pub fn pointer(&self) -> Option<Point> {
+        self.pointer
+    }
+
+    /// Says that the handler changed nothing the view reads (a pointer that moved within the
+    /// zone it was already in), so the view does not run again for it. What the handler asked
+    /// of the window is still done. Call it only when that is true: a change the view reads
+    /// that is said to be none is not drawn, and the screen stays stale until something else
+    /// runs the view.
+    pub fn view_unchanged(&mut self) {
+        self.kept = true;
+    }
+
+    /// Whether the handler that just ran said it changed nothing the view reads
+    /// (`view_unchanged`), cleared for the next handler that shares this `Act`.
+    pub(crate) fn take_kept(&mut self) -> bool {
+        std::mem::take(&mut self.kept)
+    }
+
+    /// Notes where the pointer is in the window, for a pointer move handler.
+    pub(crate) fn set_pointer(&mut self, at: Point) {
+        self.pointer = Some(at);
     }
 
     /// Notes what a handler is run with.
@@ -217,6 +255,12 @@ impl Act {
         self.requests.push(Request::Focus(key.into()));
     }
 
+    /// Cancels the pending click on release. A drag handler calls this once the gesture
+    /// has moved something instead of clicking it.
+    pub fn cancel_press(&mut self) {
+        self.requests.push(Request::CancelPress);
+    }
+
     /// Takes the focus from whatever has it.
     pub fn blur(&mut self) {
         self.requests.push(Request::Blur);
@@ -241,6 +285,13 @@ impl Act {
     /// Replaces the tokens the view reads (see `Runtime::set_theme`).
     pub fn set_theme(&mut self, theme: Theme) {
         self.requests.push(Request::Theme(Box::new(theme)));
+    }
+
+    /// Gives the themes the scheme picks from, light and dark (see `Runtime::set_themes`): the
+    /// view gets the one of the current scheme at once, and the other when the scheme changes,
+    /// whether the app or the system changes it.
+    pub fn set_themes(&mut self, light: Theme, dark: Theme) {
+        self.requests.push(Request::Themes(Box::new((light, dark))));
     }
 
     /// Turns reduced motion on or off (see `Runtime::set_reduced_motion`). The system's
@@ -282,6 +333,15 @@ impl Act {
     /// that is not built has no element: use `scroll_to_row`.
     pub fn scroll_into_view(&mut self, key: impl Into<Key>) {
         self.requests.push(Request::ScrollIntoView(key.into()));
+    }
+
+    /// `scroll_into_view` on a glide: the views ease there on the theme's gentle spring, as
+    /// `scroll_center` does, instead of jumping. For a move the person asked for and watches
+    /// (back to the top, the next item of a scroller); the focus walking a list keeps the jump.
+    /// Under reduced motion the views go there at once. A scroll by the person, or
+    /// `stop_scroll`, ends the glide where it is.
+    pub fn glide_into_view(&mut self, key: impl Into<Key>) {
+        self.requests.push(Request::GlideIntoView(key.into()));
     }
 
     /// Scrolls the scroll view with this key to its end, and, if it sticks to its end
@@ -574,6 +634,21 @@ impl Act {
             .push(Request::Badge((!label.is_empty()).then_some(label)));
     }
 
+    /// Names the window this handler belongs to: the words in its title bar, and what the
+    /// system's window list and switcher show. On the web it is the page's title; a system that
+    /// shows no window title (a phone) keeps it and shows nothing.
+    pub fn set_title(&mut self, title: impl Into<String>) {
+        self.requests.push(Request::Title(title.into()));
+    }
+
+    /// Shows `path` as the file of the window this handler belongs to, and whether it has
+    /// changes that are not saved: `Runtime::set_represented_file`, from a handler. macOS draws
+    /// the file's icon and the edited dot in the title bar; other systems keep it and show
+    /// nothing.
+    pub fn set_represented_file(&mut self, path: Option<PathBuf>, edited: bool) {
+        self.requests.push(Request::RepresentedFile(path, edited));
+    }
+
     /// Tells an assistive tool `text`, as a live region would when it changed, and shows
     /// nothing: for what happened that no element says ("Message sent", "3 results"). `Live::Off`
     /// says nothing. Told only to a tool that is attached; nothing waits for one that is not.
@@ -858,21 +933,23 @@ impl Act {
     /// The pointer is on the item of a menu with this key, which has a submenu or not: the item
     /// takes the focus, the submenu of another item is closed, and the submenu of this one opens
     /// when the pointer has rested (see `Motion::submenu_delay`); an open submenu the pointer is
-    /// on its way to is not left for another item.
-    pub(crate) fn menu_hover(&mut self, item: impl Into<Key>, has_submenu: bool) {
+    /// on its way to is not left for another item. A menu item calls it from its `on_hover_with`
+    /// when the pointer comes onto it.
+    pub fn menu_hover(&mut self, item: impl Into<Key>, has_submenu: bool) {
         self.requests
             .push(Request::MenuHover(item.into(), has_submenu));
     }
 
     /// Opens the submenu of the menu item with this key; from the keyboard (Right, Enter) the
-    /// focus goes to `first`, the first item in it.
-    pub(crate) fn menu_open(&mut self, item: impl Into<Key>, first: Option<Key>) {
+    /// focus goes to `first`, the first item in it. The submenu is the overlay marked
+    /// [`submenu_of`](crate::El::submenu_of) the item.
+    pub fn menu_open(&mut self, item: impl Into<Key>, first: Option<Key>) {
         self.requests.push(Request::MenuOpen(item.into(), first));
     }
 
     /// Closes the submenu of the menu item with this key, and those inside it; with `back` the
-    /// focus goes to the item.
-    pub(crate) fn menu_close(&mut self, item: impl Into<Key>, back: bool) {
+    /// focus goes to the item (Left or Escape in the submenu).
+    pub fn menu_close(&mut self, item: impl Into<Key>, back: bool) {
         self.requests.push(Request::MenuClose(item.into(), back));
     }
 

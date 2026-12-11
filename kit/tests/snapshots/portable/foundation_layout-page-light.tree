@@ -1,0 +1,200 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,168
+   navigation #nav @21,133,230,914 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,304
+     generic #nav:group:layout:body @21,203,230,304
+      link #nav:/layout/flex @21,203,230,32 lb="Flex" tab
+       text @47,211,194,16 t="Flex"
+      link #nav:/layout/grid @21,237,230,32 lb="Grid" tab
+       text @47,245,194,16 t="Grid"
+      link #nav:/layout/split-view @21,271,230,32 lb="SplitView" tab
+       text @47,279,194,16 t="SplitView"
+      link #nav:/layout/line @21,305,230,32 lb="Line" tab
+       text @47,313,194,16 t="Line"
+      link #nav:/layout/mask @21,339,230,32 lb="Mask" tab
+       text @47,347,194,16 t="Mask"
+      link #nav:/layout/section @21,373,230,32 lb="Section" tab
+       text @47,381,194,16 t="Section"
+      link #nav:/layout/aspect-ratio @21,407,230,32 lb="AspectRatio" tab
+       text @47,415,194,16 t="AspectRatio"
+      link #nav:/layout/page @21,441,230,32 lb="Page" tab
+       text @47,449,194,16 t="Page"
+      link #nav:/layout/grip @21,475,230,32 lb="Grip" tab
+       text @47,483,194,16 t="Grip"
+    button #nav:group:surfaces @21,509,230,32 lb="Surfaces" tab
+     text @31,517,188,16 t="Surfaces"
+     image @227,518,14,14 deco
+    generic #nav:group:surfaces:wrap @21,543,230,0
+    button #nav:group:content @21,545,230,32 lb="Content" tab
+     text @31,553,188,16 t="Content"
+     image @227,554,14,14 deco
+    generic #nav:group:content:wrap @21,579,230,0
+    button #nav:group:navigation @21,581,230,32 lb="Navigation" tab
+     text @31,589,188,16 t="Navigation"
+     image @227,590,14,14 deco
+    generic #nav:group:navigation:wrap @21,615,230,0
+    button #nav:group:overlays @21,617,230,32 lb="Overlays" tab
+     text @31,625,188,16 t="Overlays"
+     image @227,626,14,14 deco
+    generic #nav:group:overlays:wrap @21,651,230,0
+    button #nav:group:status @21,653,230,32 lb="Status & feedback" tab
+     text @31,661,188,16 t="Status & feedback"
+     image @227,662,14,14 deco
+    generic #nav:group:status:wrap @21,687,230,0
+    button #nav:group:identity @21,689,230,32 lb="Identity" tab
+     text @31,697,188,16 t="Identity"
+     image @227,698,14,14 deco
+    generic #nav:group:identity:wrap @21,723,230,0
+    button #nav:group:scrolling @21,725,230,32 lb="Scrolling" tab
+     text @31,733,188,16 t="Scrolling"
+     image @227,734,14,14 deco
+    generic #nav:group:scrolling:wrap @21,759,230,0
+    button #nav:group:motion @21,761,230,32 lb="Motion" tab
+     text @31,769,188,16 t="Motion"
+     image @227,770,14,14 deco
+    generic #nav:group:motion:wrap @21,795,230,0
+    button #nav:group:theming @21,797,230,32 lb="Theming" tab
+     text @31,805,188,16 t="Theming"
+     image @227,806,14,14 deco
+    generic #nav:group:theming:wrap @21,831,230,0
+    button #nav:group:behaviour @21,833,230,32 lb="Behaviour" tab
+     text @31,841,188,16 t="Behaviour"
+     image @227,842,14,14 deco
+    generic #nav:group:behaviour:wrap @21,867,230,0
+    button #nav:group:form-controls @21,869,230,32 lb="Form controls" tab
+     text @31,877,188,16 t="Form controls"
+     image @227,878,14,14 deco
+    generic #nav:group:form-controls:wrap @21,903,230,0
+    button #nav:group:data @21,905,230,32 lb="Data" tab
+     text @31,913,188,16 t="Data"
+     image @227,914,14,14 deco
+    generic #nav:group:data:wrap @21,939,230,0
+    button #nav:group:effects @21,941,230,32 lb="Effects" tab
+     text @31,949,188,16 t="Effects"
+     image @227,950,14,14 deco
+    generic #nav:group:effects:wrap @21,975,230,0
+    button #nav:group:modules @21,977,230,32 lb="Modules" tab
+     text @31,985,188,16 t="Modules"
+     image @227,986,14,14 deco
+    generic #nav:group:modules:wrap @21,1011,230,0
+    button #nav:group:blocks @21,1013,230,32 lb="Blocks" tab
+     text @31,1021,188,16 t="Blocks"
+     image @227,1022,14,14 deco
+    generic #nav:group:blocks:wrap @21,1047,230,0
+ generic #content @272,12,816,876 hov
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Layout / Page"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,718 hov
+    generic #page-page @280,68,800,702 hov
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Page"
+      text @280,110,800,22 t="A region of an app with a title and a toolbar."
+      generic @280,140,800,20
+       generic @280,140,53.42,20
+        text @289,143,35.42,14 t="Layout"
+       text @341.42,142,72.9,16 t="weft_kit::Page"
+     generic #page-basic @280,184,800,586 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A region with a toolbar"
+       text @301,229,758,18 t="A title, a line under it, the toolbar at the end of the header, and content that scrolls when it is taller than the room left."
+      generic @301,259,758,368
+       generic @301,259,758,368
+        generic @301,259,758,342
+         region #page-demo @302,260,756,340 lb="Deployments"
+          generic @302,260,756,86
+           generic @326,276,521.22,54
+            heading #page-demo:title @326,276,521.22,31 t="Deployments"
+            text #page-demo:description @326,311,521.22,19 t="Every build of the main branch."
+           toolbar #page-demo:tools @863.22,287,170.78,32 lb="Deployments"
+            button #page-demo-filter @863.22,287,75.36,32 lb="Filter" tab
+             image @875.22,296,14,14 deco
+             text @895.22,295,31.36,16 t="Filter"
+            button #page-demo-deploy @946.59,287,87.41,32 lb="Deploy" tab
+             image @958.59,296,14,14 deco
+             text @978.59,295,43.41,16 t="Deploy"
+          generic @302,346,756,1
+          generic #page-demo:content @302,347,756,253 sc=0,0,0,213
+           generic @326,371,708,46
+            generic @339,384,682,20
+             text @339,386,41.33,16 t="a3f9c21"
+             text @392.33,385,565.67,18 t="Fix the toast's focus ring"
+             generic @970.01,384,50.99,20
+              text @979.01,387,32.99,14 t="Ready"
+           generic @326,433,708,46
+            generic @339,446,682,20
+             text @339,448,46.96,16 t="7be04d8"
+             text @397.96,447,560.05,18 t="Bump the font cache"
+             generic @970.01,446,50.99,20
+              text @979.01,449,32.99,14 t="Ready"
+           generic @326,495,708,46
+            generic @339,508,682,20
+             text @339,510,43.56,16 t="c19a6e0"
+             text @394.56,509,554.05,18 t="Add the Section layouts"
+             generic @960.61,508,60.39,20
+              text @969.61,511,42.39,14 t="Building"
+           generic @326,557,708,46
+            generic @339,570,682,20
+             text @339,572,43.81,16 t="52d8b7f"
+             text @394.81,571,564.9,18 t="Drop the old pages"
+             generic @971.71,570,49.29,20
+              text @980.71,573,31.29,14 t="Failed"
+           generic @326,619,708,46
+            generic @339,632,682,20
+             text @339,634,45.89,16 t="e04c3aa"
+             text @396.89,633,561.11,18 t="Theme the Banner"
+             generic @970.01,632,50.99,20
+              text @979.01,635,32.99,14 t="Ready"
+           generic @326,681,708,46
+            generic @339,694,682,20
+             text @339,696,42.37,16 t="91f2d6b"
+             text @393.37,695,564.64,18 t="Split folds into tabs"
+             generic @970.01,694,50.99,20
+              text @979.01,697,32.99,14 t="Ready"
+           generic @326,743,708,46
+            generic @339,756,682,20
+             text @339,758,45.67,16 t="0d7e5c4"
+             text @396.67,757,561.33,18 t="Mask follows the pointer"
+             generic @970.01,756,50.99,20
+              text @979.01,759,32.99,14 t="Ready"
+        text #page-note @301,609,758,18 t="Deploy pressed"
+      generic @301,639,758,62
+       generic @301,639,758,18
+        text @301,639,7.31,18 t="•"
+        text @316.31,639,742.69,18 t="Give a page a height, or a parent that lets it grow; its content scrolls inside."
+       generic @301,661,758,18
+        text @301,661,7.31,18 t="•"
+        text @316.31,661,742.69,18 t="scrolls(false) is for content that scrolls by itself, as a long virtual list does."
+       generic @301,683,758,18
+        text @301,683,7.31,18 t="•"
+        text @316.31,683,742.69,18 t="The toolbar is one stop for Tab; the arrow keys move inside it."
+      generic #page-basic:code @301,713,758,36
+       button #page-basic:code:header @301,713,758,36 lb="Code" tab
+        image #page-basic:code:header:chevron @313,724,14,14 deco
+        text @335,723,712,16 t="Code"
+       generic #page-basic:code:wrap @301,749,758,0

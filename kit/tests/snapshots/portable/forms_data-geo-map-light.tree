@@ -1,0 +1,275 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1290
+   navigation #nav @21,133,230,2036 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,1426
+     generic #nav:group:data:body @21,635,230,1426
+      link #nav:/data/bar-chart @21,635,230,32 lb="BarChart" tab
+       text @47,643,194,16 t="BarChart"
+      link #nav:/data/line-chart @21,669,230,32 lb="LineChart" tab
+       text @47,677,194,16 t="LineChart"
+      link #nav:/data/line-bar-chart @21,703,230,32 lb="LineBarChart" tab
+       text @47,711,194,16 t="LineBarChart"
+      link #nav:/data/pie-chart @21,737,230,32 lb="PieChart" tab
+       text @47,745,194,16 t="PieChart"
+      link #nav:/data/radar-chart @21,771,230,32 lb="RadarChart" tab
+       text @47,779,194,16 t="RadarChart"
+      link #nav:/data/funnel-chart @21,805,230,32 lb="FunnelChart" tab
+       text @47,813,194,16 t="FunnelChart"
+      link #nav:/data/candlestick-chart @21,839,230,32 lb="CandlestickChart" tab
+       text @47,847,194,16 t="CandlestickChart"
+      link #nav:/data/stacked-bar-chart @21,873,230,32 lb="StackedBarChart" tab
+       text @47,881,194,16 t="StackedBarChart"
+      link #nav:/data/diverging-bars @21,907,230,32 lb="DivergingBars" tab
+       text @47,915,194,16 t="DivergingBars"
+      link #nav:/data/treemap @21,941,230,32 lb="Treemap" tab
+       text @47,949,194,16 t="Treemap"
+      link #nav:/data/heatmap @21,975,230,32 lb="Heatmap" tab
+       text @47,983,194,16 t="Heatmap"
+      link #nav:/data/contribution-calendar @21,1009,230,32 lb="ContributionCalendar" tab
+       text @47,1017,194,16 t="ContributionCalendar"
+      link #nav:/data/gantt-chart @21,1043,230,32 lb="GanttChart" tab
+       text @47,1051,194,16 t="GanttChart"
+      link #nav:/data/calendar-schedule @21,1077,230,32 lb="CalendarSchedule" tab
+       text @47,1085,194,16 t="CalendarSchedule"
+      link #nav:/data/gauge @21,1111,230,32 lb="Gauge" tab
+       text @47,1119,194,16 t="Gauge"
+      link #nav:/data/linear-gauge @21,1145,230,32 lb="LinearGauge" tab
+       text @47,1153,194,16 t="LinearGauge"
+      link #nav:/data/sparkline @21,1179,230,32 lb="Sparkline" tab
+       text @47,1187,194,16 t="Sparkline"
+      link #nav:/data/breakdown-list @21,1213,230,32 lb="BreakdownList" tab
+       text @47,1221,194,16 t="BreakdownList"
+      link #nav:/data/bridge-waterfall @21,1247,230,32 lb="BridgeWaterfall" tab
+       text @47,1255,194,16 t="BridgeWaterfall"
+      link #nav:/data/slope-chart @21,1281,230,32 lb="SlopeChart" tab
+       text @47,1289,194,16 t="SlopeChart"
+      link #nav:/data/category-bar @21,1315,230,32 lb="CategoryBar" tab
+       text @47,1323,194,16 t="CategoryBar"
+      link #nav:/data/delta-bar @21,1349,230,32 lb="DeltaBar" tab
+       text @47,1357,194,16 t="DeltaBar"
+      link #nav:/data/tracker @21,1383,230,32 lb="Tracker" tab
+       text @47,1391,194,16 t="Tracker"
+      link #nav:/data/petal-chart @21,1417,230,32 lb="PetalChart" tab
+       text @47,1425,194,16 t="PetalChart"
+      link #nav:/data/token-usage-chart @21,1451,230,32 lb="TokenUsageChart" tab
+       text @47,1459,194,16 t="TokenUsageChart"
+      link #nav:/data/api-health-monitor @21,1485,230,32 lb="ApiHealthMonitor" tab
+       text @47,1493,194,16 t="ApiHealthMonitor"
+      link #nav:/data/rotation-ruler @21,1519,230,32 lb="RotationRuler" tab
+       text @47,1527,194,16 t="RotationRuler"
+      link #nav:/data/section-preview @21,1553,230,32 lb="SectionPreview" tab
+       text @47,1561,194,16 t="SectionPreview"
+      link #nav:/data/geo-map @21,1587,230,32 lb="GeoMap" tab
+       text @47,1595,194,16 t="GeoMap"
+      link #nav:/data/org-chart @21,1621,230,32 lb="OrgChart" tab
+       text @47,1629,194,16 t="OrgChart"
+      link #nav:/data/trace-waterfall @21,1655,230,32 lb="TraceWaterfall" tab
+       text @47,1663,194,16 t="TraceWaterfall"
+      link #nav:/data/stat-card @21,1689,230,32 lb="StatCard" tab
+       text @47,1697,194,16 t="StatCard"
+      link #nav:/data/level-meter @21,1723,230,32 lb="LevelMeter" tab
+       text @47,1731,194,16 t="LevelMeter"
+      link #nav:/data/usage-meter @21,1757,230,32 lb="UsageMeter" tab
+       text @47,1765,194,16 t="UsageMeter"
+      link #nav:/data/context-meter @21,1791,230,32 lb="ContextMeter" tab
+       text @47,1799,194,16 t="ContextMeter"
+      link #nav:/data/ranking-chart @21,1825,230,32 lb="RankingChart" tab
+       text @47,1833,194,16 t="RankingChart"
+      link #nav:/data/cost-waterfall @21,1859,230,32 lb="CostWaterfall" tab
+       text @47,1867,194,16 t="CostWaterfall"
+      link #nav:/data/guardrail-funnel @21,1893,230,32 lb="GuardrailFunnel" tab
+       text @47,1901,194,16 t="GuardrailFunnel"
+      link #nav:/data/json-viewer @21,1927,230,32 lb="JsonViewer" tab
+       text @47,1935,194,16 t="JsonViewer"
+      link #nav:/data/log-viewer @21,1961,230,32 lb="LogViewer" tab
+       text @47,1969,194,16 t="LogViewer"
+      link #nav:/data/diff @21,1995,230,32 lb="Diff" tab
+       text @47,2003,194,16 t="Diff"
+      link #nav:/data/chart-parts @21,2029,230,32 lb="ChartParts" tab
+       text @47,2037,194,16 t="ChartParts"
+    button #nav:group:effects @21,2063,230,32 lb="Effects" tab
+     text @31,2071,188,16 t="Effects"
+     image @227,2072,14,14 deco
+    generic #nav:group:effects:wrap @21,2097,230,0
+    button #nav:group:modules @21,2099,230,32 lb="Modules" tab
+     text @31,2107,188,16 t="Modules"
+     image @227,2108,14,14 deco
+    generic #nav:group:modules:wrap @21,2133,230,0
+    button #nav:group:blocks @21,2135,230,32 lb="Blocks" tab
+     text @31,2143,188,16 t="Blocks"
+     image @227,2144,14,14 deco
+    generic #nav:group:blocks:wrap @21,2169,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Data / GeoMap"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,206
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1034
+    generic #page-geo-map @280,68,800,1018
+     generic @280,68,800,92
+      heading @280,68,800,34 t="GeoMap"
+      text @280,110,800,22 t="A dotted world map with pins and the routes between them."
+      generic @280,140,800,20
+       generic @280,140,42.23,20
+        text @289,143,24.23,14 t="Data"
+       text @330.23,142,90.6,16 t="weft_kit::GeoMap"
+     generic #geo-map-basic @280,184,800,504
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Pins and routes"
+       text @301,229,758,18 t="A dotted world with a pin per place and curved arcs between them."
+      generic @301,259,758,360
+       generic @301,259,758,360
+        group #geo-map-demo @301,259,758,330 lb="Edge regions"
+         generic @301,259,758,14
+          text @301,259,180.23,14 t="Singapore (1.4°N, 103.8°E) · 22 ms"
+          text @1026.86,259,32.14,14 t="6 arcs"
+         generic @301,281,758,280 sc=0,0,0,0 end
+          generic @340,281,680,280
+           image @341,282,680,280 deco trim_end=1 trim_start=0
+           image @341,282,680,280 deco trim_end=1 trim_start=0
+           image @341,282,680,280 deco trim_end=1 trim_start=0
+           image @341,282,680,280 deco trim_end=1 trim_start=0
+           image @341,282,680,280 deco trim_end=1 trim_start=0
+           image @341,282,680,280 deco trim_end=1 trim_start=0
+           image @341,282,680,280 deco trim_end=1 trim_start=0
+           image @341,282,680,280 deco trim_end=1 trim_start=0
+           button #geo-map-demo:pin-sfo @448,355,20,20 lb="San Francisco, 11 ms (37.8°N, 122.4°W)" tab
+            generic @454,361,8,8
+           button #geo-map-demo:pin-nyc @536,349,20,20 lb="New York, 9 ms (40.7°N, 74.0°W)" tab
+            generic @542,355,8,8
+           button #geo-map-demo:pin-fra @687,331,20,20 lb="Frankfurt, 14 ms (50.1°N, 8.7°E)" tab
+            generic @693,337,8,8
+           generic @861,425,18,18
+           button #geo-map-demo:pin-sin @860,424,20,20 lb="Singapore, 22 ms (1.4°N, 103.8°E)" tab
+            generic @865,429,10,10
+           button #geo-map-demo:pin-nrt @926,359,20,20 lb="Tokyo, 18 ms (35.7°N, 139.7°E)" tab
+            generic @932,365,8,8
+           button #geo-map-demo:pin-syd @947,490,20,20 lb="Sydney, 26 ms (33.9°S, 151.2°E)" tab
+            generic @953,496,8,8
+           generic @808,402,113.63,22
+            text @817,406,95.63,14 t="Singapore · 22 ms"
+         generic @301,569,758,20
+          button #geo-map-demo:chip-sfo @301,569,124.69,20 lb="Select San Francisco" ck=false tab
+           text @310,572,74.21,14 t="San Francisco"
+           text @389.21,572,27.48,14 t="11 ms"
+          button #geo-map-demo:chip-nyc @431.69,569,98.93,20 lb="Select New York" ck=false tab
+           text @440.69,572,50.57,14 t="New York"
+           text @496.26,572,25.36,14 t="9 ms"
+          button #geo-map-demo:chip-fra @536.62,569,101.51,20 lb="Select Frankfurt" ck=false tab
+           text @545.62,572,48.39,14 t="Frankfurt"
+           text @599.01,572,30.12,14 t="14 ms"
+          button #geo-map-demo:chip-sin @644.13,569,108.46,20 lb="Select Singapore" ck tab
+           text @653.13,572,53.51,14 t="Singapore"
+           text @711.63,572,31.95,14 t="22 ms"
+          button #geo-map-demo:chip-nrt @758.59,569,84.72,20 lb="Select Tokyo" ck=false tab
+           text @767.59,572,31.9,14 t="Tokyo"
+           text @804.49,572,29.81,14 t="18 ms"
+          button #geo-map-demo:chip-syd @849.3,569,94.29,20 lb="Select Sydney" ck=false tab
+           text @858.3,572,39.22,14 t="Sydney"
+           text @902.52,572,32.07,14 t="26 ms"
+        text #geo-map-note @301,601,758,18 t="Selected region sin"
+      generic #geo-map-basic:code @301,631,758,36
+       button #geo-map-basic:code:header @301,631,758,36 lb="Code" tab
+        image #geo-map-basic:code:header:chevron @313,642,14,14 deco
+        text @335,641,712,16 t="Code"
+       generic #geo-map-basic:code:wrap @301,667,758,0
+     generic #geo-map-graticule @280,712,800,374
+      generic @301,733,758,22
+       heading @301,733,758,22 t="With a graticule"
+      generic @301,767,758,250
+       group #geo-map-grid @301,767,758,250 lb="Offices"
+        generic @301,767,758,14
+         text @301,767,101.55,14 t="2 regions · 0 routes"
+         text @1026.74,767,32.26,14 t="0 arcs"
+        generic @301,789,758,200 sc=0,0,0,0 end
+         generic @440,789,480,200
+          image @441,790,480,200 deco trim_end=1 trim_start=0
+          image @441,790,480,200 deco trim_end=1 trim_start=0
+          button #geo-map-grid:pin-lon @671,823,20,20 lb="London, HQ (51.5°N, 0.1°W)" tab
+           generic @677,829,8,8
+          button #geo-map-grid:pin-syd @863,934,20,20 lb="Sydney, APAC (33.9°S, 151.2°E)" tab
+           generic @869,940,8,8
+        generic @301,997,758,20
+         generic #geo-map-grid:chip-lon @301,997,79.13,20 lb="Select London"
+          text @310,1000,39.54,14 t="London"
+          text @354.54,1000,16.59,14 t="HQ"
+         generic #geo-map-grid:chip-syd @386.13,997,91.27,20 lb="Select Sydney"
+          text @395.13,1000,39.22,14 t="Sydney"
+          text @439.35,1000,29.05,14 t="APAC"
+      generic #geo-map-graticule:code @301,1029,758,36
+       button #geo-map-graticule:code:header @301,1029,758,36 lb="Code" tab
+        image #geo-map-graticule:code:header:chevron @313,1040,14,14 deco
+        text @335,1039,712,16 t="Code"
+       generic #geo-map-graticule:code:wrap @301,1065,758,0

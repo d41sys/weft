@@ -135,6 +135,20 @@ pub fn encode(tree: &Value) -> String {
 }
 
 fn write_node(node: &Map<String, Value>, depth: usize, out: &mut String) {
+    write_line(node, depth, out);
+    if let Some(kids) = node.get("children").and_then(Value::as_array) {
+        for kid in kids {
+            if let Value::Object(k) = kid {
+                write_node(k, depth + 1, out);
+            }
+        }
+    }
+}
+
+/// The line of one node, without its children. Out of `write_node`, which recurses: a debug
+/// build keeps a slot in the frame for every value made here.
+#[inline(never)]
+fn write_line(node: &Map<String, Value>, depth: usize, out: &mut String) {
     out.extend(std::iter::repeat_n(' ', depth));
     out.push_str(
         node.get("role")
@@ -221,13 +235,6 @@ fn write_node(node: &Map<String, Value>, depth: usize, out: &mut String) {
         }
     }
     out.push('\n');
-    if let Some(kids) = node.get("children").and_then(Value::as_array) {
-        for kid in kids {
-            if let Value::Object(k) = kid {
-                write_node(k, depth + 1, out);
-            }
-        }
-    }
 }
 
 fn field(name: &str, value: &Value, out: &mut String) {

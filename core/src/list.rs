@@ -134,6 +134,8 @@ pub(crate) struct ListSpec {
     pub items: Option<(usize, ItemIndexFn)>,
     /// Told the range of rows that are built, when it changes.
     pub on_rows: Option<RowsHandler>,
+    /// Told the range of rows that show in the view, when it changes.
+    pub on_shown: Option<RowsHandler>,
     /// The rows that stay at the top of the view while their section goes by.
     pub headers: Option<Rc<Headers>>,
 }
@@ -149,6 +151,7 @@ impl Clone for ListSpec {
             row_text: self.row_text.clone(),
             items: self.items.clone(),
             on_rows: self.on_rows.clone(),
+            on_shown: self.on_shown.clone(),
             headers: self.headers.clone(),
         }
     }
@@ -207,6 +210,7 @@ pub fn list<S: 'static, K: Into<Key>>(
         row_text: None,
         items: None,
         on_rows: None,
+        on_shown: None,
         headers: None,
     });
     e
@@ -307,6 +311,20 @@ impl<S: 'static> El<S> {
     ) -> Self {
         self.list_spec().on_rows = Some(Rc::new(move |s, a, r| {
             handler(crate::el::downcast_mut::<S>(s), a, r)
+        }));
+        self
+    }
+
+    /// Runs with the range of rows of a `list` that show in its view (`first..last`, each with
+    /// at least a px of it in view, by where the rows are laid out), when it is not the range it
+    /// was last told: once the list is laid out with rows, and after each frame that changed
+    /// it. Not the rows built around them (`on_visible_rows`), and not every frame of a scroll
+    /// (`on_scroll`): for content that plays as its row comes into view. Empty for a list with
+    /// no rows.
+    #[track_caller]
+    pub fn on_rows_in_view(mut self, handler: impl Fn(&mut S, Range<usize>) + 'static) -> Self {
+        self.list_spec().on_shown = Some(Rc::new(move |s, _, r| {
+            handler(crate::el::downcast_mut::<S>(s), r)
         }));
         self
     }
@@ -600,6 +618,8 @@ pub(crate) struct ListState {
     pub header_id: Option<NodeId>,
     /// The range of rows `on_visible_rows` was last told.
     pub told: Option<(usize, usize)>,
+    /// The range of rows `on_rows_in_view` was last told.
+    pub shown_told: Option<(usize, usize)>,
     /// The row of each child of the node, in order.
     pub idx: Vec<usize>,
     /// The rows among `idx` that are placeholders: they take the height the list guesses for them

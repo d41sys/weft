@@ -1,0 +1,175 @@
+# Business modules: WorkspaceSwitcher, ChangelogFeed, Wizard, Questionnaire, QueryBuilder,
+# CronBuilder, Equalizer, PaymentMethodCard, TeamRoster, FeatureMatrix, PricingTable,
+# NotificationCenter and CommentThread.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_b-business.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:modules
+settle
+
+# WorkspaceSwitcher: the trigger opens the list, the code shows on demand.
+press nav:/modules/workspace-switcher
+settle
+expect page-workspace-switcher w > 600
+snapshot modules_blocks-workspace-switcher-light
+press ws-switch:trigger
+settle
+snapshot modules_blocks-workspace-switcher-open-light
+press ws-switch:trigger
+settle
+press workspace-switcher-basic:code:header
+settle
+expect workspace-switcher-basic:code:block w > 300
+press workspace-switcher-basic:code:header
+settle
+expect-missing workspace-switcher-basic:code:block
+
+press nav:/modules/changelog-feed
+settle
+expect page-changelog-feed w > 600
+snapshot modules_blocks-changelog-feed-light
+
+# Wizard: Next moves a step on, Back one back.
+press nav:/modules/wizard
+settle
+expect page-wizard w > 600
+snapshot modules_blocks-wizard-light
+press wizard:next
+settle
+expect wizard-note text = "Step 3 of 3"
+press wizard:back
+settle
+expect wizard-note text = "Step 2 of 3"
+
+# Questionnaire: picking an answer and moving to the second question.
+press nav:/modules/questionnaire
+settle
+expect page-questionnaire w > 600
+snapshot modules_blocks-questionnaire-light
+press quiz-opt-1
+settle
+press quiz-next
+settle
+expect quiz-note text = "Question 2 of 2"
+
+# QueryBuilder: the combinator flips, a rule is added and one removed.
+press nav:/modules/query-builder
+settle
+expect page-query-builder w > 600
+snapshot modules_blocks-query-builder-light
+press qb:comb
+settle
+expect qb-note text = "2 rules, OR"
+press qb:add
+settle
+expect qb-note text = "3 rules, OR"
+press qb:rm0
+settle
+expect qb-note text = "2 rules, OR"
+press qb:op0
+settle
+expect qb-note text contains "Rule 1 uses"
+press qb-empty:add
+settle
+expect qb-empty:rm0 w > 0
+
+# CronBuilder: a preset replaces the expression.
+press nav:/modules/cron-builder
+settle
+expect page-cron-builder w > 600
+snapshot modules_blocks-cron-builder-light
+# The minutes roll from 0 to 5.
+press cron:p0
+tick 120
+snapshot modules_blocks-cron-builder-rolling-light
+settle
+expect cron-note text contains "Expression:"
+expect-a11y cron:f0 name = "*/5"
+
+# Equalizer: a preset sets every band.
+press nav:/modules/equalizer
+settle
+expect page-equalizer w > 600
+snapshot modules_blocks-equalizer-light
+press eq:pre1
+settle
+expect eq-note text = "Preset applied"
+
+# PaymentMethodCard: the cards are radios; Add opens the form.
+press nav:/modules/payment-method-card
+settle
+expect page-payment-method-card w > 600
+expect-a11y pay-group role = radio-group
+expect-a11y pay-card-pm-visa states contains checked
+snapshot modules_blocks-payment-method-card-light
+press pay-card-pm-mc
+settle
+expect pay-note text = "Default: pm-mc"
+expect-a11y pay-card-pm-mc states contains checked
+press pay-add
+settle
+expect pay-note text = "Adding a card"
+
+# TeamRoster: filter by role, select a member.
+press nav:/modules/team-roster
+settle
+expect page-team-roster w > 600
+snapshot modules_blocks-team-roster-light
+press roster-role-eng
+settle
+expect roster-note text = "Filter: Engineering"
+press roster-member-m-4
+settle
+expect roster-note text = "Selected m-4"
+
+# FeatureMatrix: a column is highlighted on press; the mark slides to it.
+press nav:/modules/feature-matrix
+settle
+expect page-feature-matrix w > 600
+snapshot modules_blocks-feature-matrix-light
+press matrix-tier-2
+settle
+expect matrix-note text = "Highlighted: Enterprise"
+
+# PricingTable: the cycle and the plan.
+press nav:/modules/pricing-table
+settle
+expect page-pricing-table w > 600
+snapshot modules_blocks-pricing-table-light
+press pricing:cyc:Monthly
+settle
+expect pricing-note text = "Plan: pro, billed Monthly"
+expect pricing:billed:pro text = "Billed monthly"
+press pricing:pick:scale
+settle
+expect pricing-note text = "Plan: scale, billed Monthly"
+# The chosen plan wears the accent frame; the popular one keeps only its tint.
+snapshot modules_blocks-pricing-table-picked-light
+
+# NotificationCenter: Unread filter, then Mark all read.
+press nav:/modules/notification-center
+settle
+expect page-notification-center w > 600
+snapshot modules_blocks-notification-center-light
+press notifs:tab:Unread
+settle
+press notifs:mark-all
+settle
+expect notifs-note text = "0 unread"
+press notifs:tab:All
+settle
+
+# CommentThread: resolve, react, reply.
+press nav:/modules/comment-thread
+settle
+expect page-comment-thread w > 600
+snapshot modules_blocks-comment-thread-light
+press thread:resolve
+settle
+press thread:rx:zap
+settle
+expect thread:rx:zap label contains "4"

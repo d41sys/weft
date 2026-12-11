@@ -1000,6 +1000,26 @@ pub(crate) fn dump(
         let Some(node) = sent.get(&id) else {
             return Value::Null;
         };
+        let mut o = fields(id, node, keys, focus, scale);
+        let mut kids = Vec::with_capacity(node.children().len());
+        for &c in node.children() {
+            kids.push(go(c, sent, keys, focus, scale));
+        }
+        if !kids.is_empty() {
+            o.insert("children".into(), Value::Array(kids));
+        }
+        Value::Object(o)
+    }
+    /// What `go` writes of the node `id` but its children. Out of `go`, which recurses: a debug
+    /// build keeps a slot in the frame for every value made here.
+    #[inline(never)]
+    fn fields(
+        id: NodeId,
+        node: &Node,
+        keys: &HashMap<NodeId, String>,
+        focus: NodeId,
+        scale: f64,
+    ) -> Map<String, Value> {
         let mut o = Map::new();
         o.insert("id".into(), json!(id.0));
         o.insert("role".into(), json!(kebab(node.role())));
@@ -1132,15 +1152,7 @@ pub(crate) fn dump(
                 json!({ "anchor": at(&s.anchor), "focus": at(&s.focus) }),
             );
         }
-        let kids: Vec<Value> = node
-            .children()
-            .iter()
-            .map(|&c| go(c, sent, keys, focus, scale))
-            .collect();
-        if !kids.is_empty() {
-            o.insert("children".into(), Value::Array(kids));
-        }
-        Value::Object(o)
+        o
     }
     go(ROOT, sent, keys, focus, f64::from(scale))
 }

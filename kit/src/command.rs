@@ -1,17 +1,18 @@
-//! Searchable [`Command`] box and `⌘K` [`CommandPalette`] modeled on shadcn/ui v4 `command.tsx`.
+//! Searchable [`Command`] box and `⌘K` [`CommandPalette`].
 
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cx, El, Key, KeyEvent, Placement, Role, col, el, icon, overlay, row, text,
-    text_field,
+    Act, Align, Builtin, Cx, El, Key, KeyEvent, Placement, Popup, Role, col, icon, overlay, row,
+    text, text_field,
 };
 
-use crate::containers::{Keybind, KeybindVariant};
+use crate::card::{CardStyle, card_frame};
+use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, dialog_enter, dialog_exit, held, hover, pressable, quick, scrim_for,
-    selected_fill,
+    Action, Handler, Inset, dialog_enter, dialog_exit, overlay_border, overlay_radius, scrim_for,
 };
+use crate::option_row::{OptionHeading, OptionRow, menu_inset};
 
 /// State for a [`Command`] box or [`CommandPalette`].
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -80,7 +81,7 @@ pub struct CommandItem {
     pub label: String,
     /// Optional search keywords (matched in addition to `label`).
     pub keywords: Vec<String>,
-    /// Optional leading Solar icon.
+    /// Optional leading vector icon.
     pub icon: Option<Builtin>,
     /// Optional trailing keyboard shortcut keycaps.
     pub shortcut: Option<Vec<String>>,
@@ -101,7 +102,7 @@ impl CommandItem {
         }
     }
 
-    /// Sets a leading Solar icon.
+    /// Sets a leading vector icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
         self
@@ -166,6 +167,7 @@ pub struct Command<S> {
     empty_text: String,
     groups: Vec<CommandGroup>,
     max_height: f32,
+    floating: bool,
     model: CommandModel,
     get: fn(&mut S) -> &mut CommandModel,
     on_select: Option<Handler<S, String>>,
@@ -184,6 +186,7 @@ impl<S: 'static> Command<S> {
             empty_text: "No results found.".to_string(),
             groups: Vec::new(),
             max_height: 280.0,
+            floating: false,
             model: model.clone(),
             get,
             on_select: None,
@@ -249,42 +252,80 @@ impl<S: 'static> Command<S> {
             self.model.active.min(count - 1)
         };
 
+        let search_key = format!("{}:search", self.key);
+        let list_key = format!("{}:list", self.key);
+        let item_prefix = format!("{}:item:", self.key);
+        let active_item_key = visible_ids
+            .get(active)
+            .filter(|(_, disabled)| !*disabled)
+            .map(|(id, _)| format!("{item_prefix}{id}"));
+
+        let focused = cx.focus_within(&search_key);
         let on_select = self.on_select.clone();
         let nav_ids = visible_ids.clone();
-        let focused = cx.focus_within(self.key.as_str());
-        let search_input = text_field(format!("{}:search", self.key))
+        let mut search_input = text_field(search_key)
+            .role(Role::ComboBox)
             .label("Command search")
             .placeholder(&self.placeholder)
             .value(&self.model.query)
+            .expanded(true)
+            .has_popup(Popup::ListBox)
+            .controls(list_key.clone())
             .focus_ring(weft::Color::TRANSPARENT)
             .grow(1.0)
             .h_full()
             .min_w(0.0)
-            .font_size(t.text.sm.size)
+            .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .on_change(move |s, _, v: &str| get(s).set_query(v))
-            .on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
-                "ArrowDown" => {
-                    get(s).step(1, count);
-                    true
-                }
-                "ArrowUp" => {
-                    get(s).step(-1, count);
-                    true
-                }
-                "Enter" => {
-                    let idx = get(s).active();
-                    if let Some((id, disabled)) = nav_ids.get(idx)
-                        && !*disabled
-                        && let Some(cb) = &on_select
-                    {
-                        cb(s, a, id.clone());
-                        return true;
+            .on_key_with(move |s, a, ev: &KeyEvent| {
+                let plain = !(ev.mods.ctrl || ev.mods.alt || ev.mods.cmd || ev.mods.shift);
+                match ev.key.as_str() {
+                    "ArrowDown" if plain => {
+                        get(s).step(1, count);
+                        if let Some((id, _)) = nav_ids.get(get(s).active()) {
+                            a.scroll_into_view(format!("{item_prefix}{id}"));
+                        }
+                        true
                     }
-                    false
+                    "ArrowUp" if plain => {
+                        get(s).step(-1, count);
+                        if let Some((id, _)) = nav_ids.get(get(s).active()) {
+                            a.scroll_into_view(format!("{item_prefix}{id}"));
+                        }
+                        true
+                    }
+                    "Home" if plain && count > 0 => {
+                        get(s).active = 0;
+                        if let Some((id, _)) = nav_ids.first() {
+                            a.scroll_into_view(format!("{item_prefix}{id}"));
+                        }
+                        true
+                    }
+                    "End" if plain && count > 0 => {
+                        get(s).active = count - 1;
+                        if let Some((id, _)) = nav_ids.last() {
+                            a.scroll_into_view(format!("{item_prefix}{id}"));
+                        }
+                        true
+                    }
+                    "Enter" => {
+                        let idx = get(s).active();
+                        if let Some((id, disabled)) = nav_ids.get(idx)
+                            && !*disabled
+                            && let Some(cb) = &on_select
+                        {
+                            cb(s, a, id.clone());
+                            return true;
+                        }
+                        false
+                    }
+                    _ => false,
                 }
-                _ => false,
             });
+        if let Some(active_key) = active_item_key {
+            search_input = search_input.active_descendant(active_key);
+        }
 
         let header = row()
             .w_full()
@@ -296,11 +337,13 @@ impl<S: 'static> Command<S> {
             .child(search_input);
 
         let mut list = col()
+            .key(list_key)
+            .role(Role::ListBox)
             .w_full()
             .max_h(self.max_height)
             .scroll_y()
-            .pad(t.spacing.s1)
-            .gap(t.spacing.s1);
+            .pad(menu_inset(t))
+            .hover_group();
 
         if filtered.is_empty() {
             list = list.child(
@@ -311,90 +354,57 @@ impl<S: 'static> Command<S> {
                 ),
             );
         } else {
+            let any_icon = filtered
+                .iter()
+                .any(|(_, items)| items.iter().any(|(_, it)| it.icon.is_some()));
             for (gi, (heading, items)) in filtered.into_iter().enumerate() {
                 if gi > 0 {
-                    list = list.child(el().w_full().h(1.0).fill(c.line).margin_xy(0.0, 2.0));
+                    list = list.child(Divider::horizontal().build(cx).margin_xy(0.0, 2.0));
                 }
                 if !heading.is_empty() {
-                    list = list.child(
-                        row().pad_xy(t.spacing.s2, t.spacing.s1).child(
-                            text(heading)
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.medium)
-                                .color(c.text_muted),
-                        ),
-                    );
+                    list = list.child(OptionHeading::new(heading).lead_slot(any_icon).build(cx));
                 }
                 for (idx, item) in items {
                     let is_active = idx == active && !item.disabled;
-                    let mut opt = row()
-                        .key(format!("{}:item:{}", self.key, item.id))
-                        .role(Role::ListItem)
-                        .label(item.label.clone())
-                        .selected(is_active)
-                        .w_full()
-                        .h(34.0)
-                        .pad_xy(t.spacing.s2, 0.0)
-                        .gap(t.spacing.s2)
-                        .align(Align::Center)
-                        .radius(t.radii.small)
-                        .fill(if is_active {
-                            selected_fill(t)
-                        } else {
-                            weft::Color::TRANSPARENT
-                        })
-                        .hover_fill(hover(t))
-                        .pressed_fill(held(t))
-                        .animate(quick(t));
+                    let mut opt =
+                        OptionRow::new(format!("{}:item:{}", self.key, item.id), item.label)
+                            .selected(is_active)
+                            .highlighted(is_active)
+                            .lead_slot(any_icon)
+                            .focusable(true)
+                            .in_menu(true)
+                            .disabled(item.disabled);
                     if let Some(g) = item.icon {
-                        opt = opt.child(
-                            icon(g)
-                                .size(15.0)
-                                .color(if is_active {
-                                    c.text_strong
-                                } else {
-                                    c.text_muted
-                                })
-                                .el(),
-                        );
+                        opt = opt.icon(g);
                     }
-                    opt = opt.child(
-                        text(item.label)
-                            .grow(1.0)
-                            .font_size(t.text.sm.size)
-                            .weight(if is_active {
-                                t.text.weight.medium
-                            } else {
-                                t.text.weight.regular
-                            })
-                            .color(c.text_strong),
-                    );
                     if let Some(sc) = item.shortcut {
-                        opt = opt.child(Keybind::new(sc).variant(KeybindVariant::Inline).build(cx));
+                        opt = opt.shortcut(sc);
                     }
-                    if let Some(cb) = &self.on_select
-                        && !item.disabled
-                    {
+                    if let Some(cb) = &self.on_select {
                         let cb = Rc::clone(cb);
                         let id = item.id;
-                        opt = opt.on_press_with(move |s, a| cb(s, a, id.clone()));
+                        opt = opt.on_press(move |s, a| cb(s, a, id.clone()));
                     }
-                    list = list.child(pressable(t, opt, item.disabled));
+                    list = list.child(opt.build(cx));
                 }
             }
         }
 
-        col()
-            .key(self.key)
+        // The card holds its rows at the kit's one inset, so it rounds by the inset's frame.
+        let mut card = card_frame(t, CardStyle::Raised, col()).radius(Inset::of(t).outer());
+        if focused {
+            card = card.border(1.0, c.accent);
+        } else if self.floating {
+            card = card.border(1.0, overlay_border(t));
+        }
+
+        card.key(self.key)
             .role(Role::Group)
             .label("Command menu")
             .w_full()
-            .fill(c.raised)
-            .border(1.0, if focused { c.accent } else { c.line })
-            .radius(t.radii.large)
             .clip()
             .child(header)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(list)
     }
 }
@@ -431,10 +441,11 @@ impl<S: 'static> CommandPalette<S> {
     }
 
     /// Builds `[scrim, palette_dialog]` overlays to append at the end of the root view.
-    pub fn build(self, cx: &Cx) -> [El<S>; 2] {
+    pub fn build(mut self, cx: &Cx) -> [El<S>; 2] {
         let t = cx.theme();
         let (w, h) = cx.size();
         let search_key = format!("{}:search", self.command.key);
+        self.command.floating = true;
 
         let dim = overlay()
             .key(format!("{}:scrim", self.key))
@@ -456,7 +467,7 @@ impl<S: 'static> CommandPalette<S> {
             .modal()
             .w(self.width)
             .max_w((w - 32.0).max(200.0))
-            .radius(t.radii.large)
+            .radius(overlay_radius(t))
             .initial_focus(search_key)
             .enter(dialog_enter(t))
             .exit(dialog_exit(t))

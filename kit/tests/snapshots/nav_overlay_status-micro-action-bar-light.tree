@@ -1,0 +1,201 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1086
+   navigation #nav @21,133,230,1832 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,1222
+     generic #nav:group:navigation:body @21,311,230,1222
+      link #nav:/navigation/smart-link @21,311,230,32 lb="SmartLink" tab
+       text @47,319,194,16 t="SmartLink"
+      link #nav:/navigation/button @21,345,230,32 lb="Button" tab
+       text @47,353,194,16 t="Button"
+      link #nav:/navigation/icon-button @21,379,230,32 lb="IconButton" tab
+       text @47,387,194,16 t="IconButton"
+      link #nav:/navigation/toggle-button @21,413,230,32 lb="ToggleButton" tab
+       text @47,421,194,16 t="ToggleButton"
+      link #nav:/navigation/button-group @21,447,230,32 lb="ButtonGroup" tab
+       text @47,455,194,16 t="ButtonGroup"
+      link #nav:/navigation/toggle-group @21,481,230,32 lb="ToggleGroup" tab
+       text @47,489,194,16 t="ToggleGroup"
+      link #nav:/navigation/split-button @21,515,230,32 lb="SplitButton" tab
+       text @47,523,194,16 t="SplitButton"
+      link #nav:/navigation/copy-button @21,549,230,32 lb="CopyButton" tab
+       text @47,557,194,16 t="CopyButton"
+      link #nav:/navigation/confirm-button @21,583,230,32 lb="ConfirmButton" tab
+       text @47,591,194,16 t="ConfirmButton"
+      link #nav:/navigation/hold-to-confirm @21,617,230,32 lb="HoldToConfirm" tab
+       text @47,625,194,16 t="HoldToConfirm"
+      link #nav:/navigation/download-button @21,651,230,32 lb="DownloadButton" tab
+       text @47,659,194,16 t="DownloadButton"
+      link #nav:/navigation/arrow @21,685,230,32 lb="Arrow" tab
+       text @47,693,194,16 t="Arrow"
+      link #nav:/navigation/segmented-control @21,719,230,32 lb="SegmentedControl" tab
+       text @47,727,194,16 t="SegmentedControl"
+      link #nav:/navigation/dropdown @21,753,230,32 lb="Dropdown" tab
+       text @47,761,194,16 t="Dropdown"
+      link #nav:/navigation/option @21,787,230,32 lb="Option" tab
+       text @47,795,194,16 t="Option"
+      link #nav:/navigation/context-menu @21,821,230,32 lb="ContextMenu" tab
+       text @47,829,194,16 t="ContextMenu"
+      link #nav:/navigation/menubar @21,855,230,32 lb="Menubar" tab
+       text @47,863,194,16 t="Menubar"
+      link #nav:/navigation/nav-icon @21,889,230,32 lb="NavIcon" tab
+       text @47,897,194,16 t="NavIcon"
+      link #nav:/navigation/scroll-to-top @21,923,230,32 lb="ScrollToTop" tab
+       text @47,931,194,16 t="ScrollToTop"
+      link #nav:/navigation/nav @21,957,230,32 lb="Nav" tab
+       text @47,965,194,16 t="Nav"
+      link #nav:/navigation/sidebar @21,991,230,32 lb="Sidebar" tab
+       text @47,999,194,16 t="Sidebar"
+      link #nav:/navigation/navigation-rail @21,1025,230,32 lb="NavigationRail" tab
+       text @47,1033,194,16 t="NavigationRail"
+      link #nav:/navigation/header-menu @21,1059,230,32 lb="HeaderMenu" tab
+       text @47,1067,194,16 t="HeaderMenu"
+      link #nav:/navigation/breadcrumbs @21,1093,230,32 lb="Breadcrumbs" tab
+       text @47,1101,194,16 t="Breadcrumbs"
+      link #nav:/navigation/pagination @21,1127,230,32 lb="Pagination" tab
+       text @47,1135,194,16 t="Pagination"
+      link #nav:/navigation/tabs @21,1161,230,32 lb="Tabs" tab
+       text @47,1169,194,16 t="Tabs"
+      link #nav:/navigation/page-tabs @21,1195,230,32 lb="PageTabs" tab
+       text @47,1203,194,16 t="PageTabs"
+      link #nav:/navigation/tab-bar @21,1229,230,32 lb="TabBar" tab
+       text @47,1237,194,16 t="TabBar"
+      link #nav:/navigation/tab-groups @21,1263,230,32 lb="TabGroups" tab
+       text @47,1271,194,16 t="TabGroups"
+      link #nav:/navigation/steps @21,1297,230,32 lb="Steps" tab
+       text @47,1305,194,16 t="Steps"
+      link #nav:/navigation/toolbar @21,1331,230,32 lb="Toolbar" tab
+       text @47,1339,194,16 t="Toolbar"
+      link #nav:/navigation/action-bar @21,1365,230,32 lb="ActionBar" tab
+       text @47,1373,194,16 t="ActionBar"
+      link #nav:/navigation/micro-action-bar @21,1399,230,32 lb="MicroActionBar" tab
+       text @47,1407,194,16 t="MicroActionBar"
+      link #nav:/navigation/speed-dial @21,1433,230,32 lb="SpeedDial" tab
+       text @47,1441,194,16 t="SpeedDial"
+      link #nav:/navigation/bloom-menu @21,1467,230,32 lb="BloomMenu" tab
+       text @47,1475,194,16 t="BloomMenu"
+      link #nav:/navigation/dock @21,1501,230,32 lb="Dock" tab
+       text @47,1509,194,16 t="Dock"
+    button #nav:group:overlays @21,1535,230,32 lb="Overlays" tab
+     text @31,1543,188,16 t="Overlays"
+     image @227,1544,14,14 deco
+    generic #nav:group:overlays:wrap @21,1569,230,0
+    button #nav:group:status @21,1571,230,32 lb="Status & feedback" tab
+     text @31,1579,188,16 t="Status & feedback"
+     image @227,1580,14,14 deco
+    generic #nav:group:status:wrap @21,1605,230,0
+    button #nav:group:identity @21,1607,230,32 lb="Identity" tab
+     text @31,1615,188,16 t="Identity"
+     image @227,1616,14,14 deco
+    generic #nav:group:identity:wrap @21,1641,230,0
+    button #nav:group:scrolling @21,1643,230,32 lb="Scrolling" tab
+     text @31,1651,188,16 t="Scrolling"
+     image @227,1652,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1677,230,0
+    button #nav:group:motion @21,1679,230,32 lb="Motion" tab
+     text @31,1687,188,16 t="Motion"
+     image @227,1688,14,14 deco
+    generic #nav:group:motion:wrap @21,1713,230,0
+    button #nav:group:theming @21,1715,230,32 lb="Theming" tab
+     text @31,1723,188,16 t="Theming"
+     image @227,1724,14,14 deco
+    generic #nav:group:theming:wrap @21,1749,230,0
+    button #nav:group:behaviour @21,1751,230,32 lb="Behaviour" tab
+     text @31,1759,188,16 t="Behaviour"
+     image @227,1760,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1785,230,0
+    button #nav:group:form-controls @21,1787,230,32 lb="Form controls" tab
+     text @31,1795,188,16 t="Form controls"
+     image @227,1796,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1821,230,0
+    button #nav:group:data @21,1823,230,32 lb="Data" tab
+     text @31,1831,188,16 t="Data"
+     image @227,1832,14,14 deco
+    generic #nav:group:data:wrap @21,1857,230,0
+    button #nav:group:effects @21,1859,230,32 lb="Effects" tab
+     text @31,1867,188,16 t="Effects"
+     image @227,1868,14,14 deco
+    generic #nav:group:effects:wrap @21,1893,230,0
+    button #nav:group:modules @21,1895,230,32 lb="Modules" tab
+     text @31,1903,188,16 t="Modules"
+     image @227,1904,14,14 deco
+    generic #nav:group:modules:wrap @21,1929,230,0
+    button #nav:group:blocks @21,1931,230,32 lb="Blocks" tab
+     text @31,1939,188,16 t="Blocks"
+     image @227,1940,14,14 deco
+    generic #nav:group:blocks:wrap @21,1965,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Navigation / MicroActionBar"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,376
+    generic #page-micro-action-bar @280,68,800,360
+     generic @280,68,800,92
+      heading @280,68,800,34 t="MicroActionBar"
+      text @280,110,800,22 t="A cluster of small action pills (like, save, share), each lit in its own tone when on."
+      generic @280,140,800,20
+       generic @280,140,75.3,20
+        text @289,143.5,57.3,13 t="Navigation"
+       text @363.3,142,163.2,16 t="weft_kit::MicroActionBar"
+     generic #micro-action-bar-basic @280,184,800,244
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Like, save, share"
+       text @301,229,758,18 t="Pills of small actions, each with its own tone when on."
+      generic @301,259,758,70
+       generic @301,259,758,70
+        toolbar #micro-action-bar-post @301,259,220.4,40 lb="Post actions"
+         button #micro-action-bar-post:like @306,264,58.4,30 lb="Like" tab
+          image @316,272.5,13,13 deco
+          text @334,272.5,20.4,13 t="129"
+         button #micro-action-bar-post:save @368.4,264,72,30 lb="Save" tab
+          image @378.4,272.5,13,13 deco
+          text @396.4,272.5,34,13 t="Saved"
+         button #micro-action-bar-post:share @444.4,264,72,30 lb="Share" tab
+          image @454.4,272.5,13,13 deco
+          text @472.4,272.5,34,13 t="Share"
+        text #micro-action-bar-note @301,311,37.03,18 t="Saved"
+      generic @301,341,758,18
+       generic @301,341,758,18
+        text @301,341,6.06,18 t="•"
+        text @315.06,341,743.94,18 t="Each pill is keyed <key>:<id>; the app keeps the counts and the on states."
+      generic #micro-action-bar-basic:code @301,371,758,36
+       button #micro-action-bar-basic:code:header @301,371,758,36 lb="Code" tab
+        image #micro-action-bar-basic:code:header:chevron @313,382,14,14 deco
+        text @335,381,712,16 t="Code"
+       generic #micro-action-bar-basic:code:wrap @301,407,758,0

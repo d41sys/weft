@@ -1,0 +1,273 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,610
+   navigation #nav @21,133,230,1356 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,746
+     generic #nav:group:content:body @21,275,230,746
+      link #nav:/content/heading @21,275,230,32 lb="Heading" tab
+       text @47,283,194,16 t="Heading"
+      link #nav:/content/text @21,309,230,32 lb="Text" tab
+       text @47,317,194,16 t="Text"
+      link #nav:/content/block-quote @21,343,230,32 lb="BlockQuote" tab
+       text @47,351,194,16 t="BlockQuote"
+      link #nav:/content/inline-code @21,377,230,32 lb="InlineCode" tab
+       text @47,385,194,16 t="InlineCode"
+      link #nav:/content/kbd @21,411,230,32 lb="Kbd" tab
+       text @47,419,194,16 t="Kbd"
+      link #nav:/content/list @21,445,230,32 lb="List" tab
+       text @47,453,194,16 t="List"
+      link #nav:/content/table @21,479,230,32 lb="Table" tab
+       text @47,487,194,16 t="Table"
+      link #nav:/content/tree @21,513,230,32 lb="Tree" tab
+       text @47,521,194,16 t="Tree"
+      link #nav:/content/tree-table @21,547,230,32 lb="TreeTable" tab
+       text @47,555,194,16 t="TreeTable"
+      link #nav:/content/check-tree @21,581,230,32 lb="CheckTree" tab
+       text @47,589,194,16 t="CheckTree"
+      link #nav:/content/description-list @21,615,230,32 lb="DescriptionList" tab
+       text @47,623,194,16 t="DescriptionList"
+      link #nav:/content/timeline @21,649,230,32 lb="Timeline" tab
+       text @47,657,194,16 t="Timeline"
+      link #nav:/content/note @21,683,230,32 lb="Note" tab
+       text @47,691,194,16 t="Note"
+      link #nav:/content/media @21,717,230,32 lb="Media" tab
+       text @47,725,194,16 t="Media"
+      link #nav:/content/media-players @21,751,230,32 lb="MediaPlayers" tab
+       text @47,759,194,16 t="MediaPlayers"
+      link #nav:/content/compare-image @21,785,230,32 lb="CompareImage" tab
+       text @47,793,194,16 t="CompareImage"
+      link #nav:/content/image-zoom @21,819,230,32 lb="ImageZoom" tab
+       text @47,827,194,16 t="ImageZoom"
+      link #nav:/content/photo-viewer @21,853,230,32 lb="PhotoViewer" tab
+       text @47,861,194,16 t="PhotoViewer"
+      link #nav:/content/logo @21,887,230,32 lb="Logo" tab
+       text @47,895,194,16 t="Logo"
+      link #nav:/content/logo-cloud @21,921,230,32 lb="LogoCloud" tab
+       text @47,929,194,16 t="LogoCloud"
+      link #nav:/content/og-card @21,955,230,32 lb="OgCard" tab
+       text @47,963,194,16 t="OgCard"
+      link #nav:/content/spoiler @21,989,230,32 lb="Spoiler" tab
+       text @47,997,194,16 t="Spoiler"
+    button #nav:group:navigation @21,1023,230,32 lb="Navigation" tab
+     text @31,1031,188,16 t="Navigation"
+     image @227,1032,14,14 deco
+    generic #nav:group:navigation:wrap @21,1057,230,0
+    button #nav:group:overlays @21,1059,230,32 lb="Overlays" tab
+     text @31,1067,188,16 t="Overlays"
+     image @227,1068,14,14 deco
+    generic #nav:group:overlays:wrap @21,1093,230,0
+    button #nav:group:status @21,1095,230,32 lb="Status & feedback" tab
+     text @31,1103,188,16 t="Status & feedback"
+     image @227,1104,14,14 deco
+    generic #nav:group:status:wrap @21,1129,230,0
+    button #nav:group:identity @21,1131,230,32 lb="Identity" tab
+     text @31,1139,188,16 t="Identity"
+     image @227,1140,14,14 deco
+    generic #nav:group:identity:wrap @21,1165,230,0
+    button #nav:group:scrolling @21,1167,230,32 lb="Scrolling" tab
+     text @31,1175,188,16 t="Scrolling"
+     image @227,1176,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1201,230,0
+    button #nav:group:motion @21,1203,230,32 lb="Motion" tab
+     text @31,1211,188,16 t="Motion"
+     image @227,1212,14,14 deco
+    generic #nav:group:motion:wrap @21,1237,230,0
+    button #nav:group:theming @21,1239,230,32 lb="Theming" tab
+     text @31,1247,188,16 t="Theming"
+     image @227,1248,14,14 deco
+    generic #nav:group:theming:wrap @21,1273,230,0
+    button #nav:group:behaviour @21,1275,230,32 lb="Behaviour" tab
+     text @31,1283,188,16 t="Behaviour"
+     image @227,1284,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1309,230,0
+    button #nav:group:form-controls @21,1311,230,32 lb="Form controls" tab
+     text @31,1319,188,16 t="Form controls"
+     image @227,1320,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1345,230,0
+    button #nav:group:data @21,1347,230,32 lb="Data" tab
+     text @31,1355,188,16 t="Data"
+     image @227,1356,14,14 deco
+    generic #nav:group:data:wrap @21,1381,230,0
+    button #nav:group:effects @21,1383,230,32 lb="Effects" tab
+     text @31,1391,188,16 t="Effects"
+     image @227,1392,14,14 deco
+    generic #nav:group:effects:wrap @21,1417,230,0
+    button #nav:group:modules @21,1419,230,32 lb="Modules" tab
+     text @31,1427,188,16 t="Modules"
+     image @227,1428,14,14 deco
+    generic #nav:group:modules:wrap @21,1453,230,0
+    button #nav:group:blocks @21,1455,230,32 lb="Blocks" tab
+     text @31,1463,188,16 t="Blocks"
+     image @227,1464,14,14 deco
+    generic #nav:group:blocks:wrap @21,1489,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Content / Tree"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,208
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1036
+    generic #page-tree @280,68,800,1020
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Tree"
+      text @280,110,800,22 t="A tree of items with lazy children and moving by dragging; FileTree for files."
+      generic @280,140,800,20
+       generic @280,140,60.96,20
+        text @289,143.5,42.96,13 t="Content"
+       text @348.96,142,95.2,16 t="weft_kit::Tree"
+       text @452.16,142,122.4,16 t="weft_kit::FileTree"
+     generic #tree-outline @280,184,800,466
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Tree"
+       text @301,229,758,18 t="Branches open on a press or Right; \"Later chapters\" asks the app for its items the first time."
+      generic @301,259,758,270
+       generic @301,259,758,270
+        tree #tree-outline-tree @301,259,758,240 lb="Outline" tab sc=0,0,0,60 ls=10,0,9
+         treeitem #tree-outline-tree:intro @301,259,758,30 lb="Introduction" i=0
+          image @309,267,14,14 deco
+          text @329,266,73.49,16 t="Introduction"
+          text @416.49,267.5,6.7,13 t="2"
+         treeitem #tree-outline-tree:parts @301,289,758,30 lb="Parts" i=1
+          image @309,297,14,14 deco
+          text @329,296,31.27,16 t="Parts"
+          text @374.27,297.5,6.96,13 t="3"
+         treeitem #tree-outline-tree:parts/one @301,319,758,30 lb="Part one" i=2
+          image @325,327,14,14 deco
+          text @345,326,50.72,16 t="Part one"
+         treeitem #tree-outline-tree:parts/two @301,349,758,30 lb="Part two" i=3
+          generic @325,357,14,14
+          text @345,356,50.24,16 t="Part two"
+         treeitem #tree-outline-tree:parts/three @301,379,758,30 lb="Part three" i=4
+          generic @325,387,14,14
+          text @345,386,59.86,16 t="Part three"
+         treeitem #tree-outline-tree:later @301,409,758,30 lb="Later chapters" i=5
+          image @309,417,14,14 deco
+          text @329,416,90.25,16 t="Later chapters"
+          text @433.25,417.5,28.19,13 t="loads"
+         treeitem #tree-outline-tree:later/a @301,439,758,30 lb="Seven" i=6
+          generic @325,447,14,14
+          text @345,446,37.01,16 t="Seven"
+         treeitem #tree-outline-tree:later/b @301,469,758,30 lb="Eight" i=7
+          generic @325,477,14,14
+          text @345,476,30.87,16 t="Eight"
+         treeitem #tree-outline-tree:later/c @301,499,758,30 lb="Nine" i=8
+          generic @325,507,14,14
+          text @345,506,27.57,16 t="Nine"
+         treeitem #tree-outline-tree:index @301,529,758,30 lb="Index" i=9
+          generic @309,537,14,14
+          text @329,536,32.66,16 t="Index"
+        text #tree-note @301,511,758,18 t="Files chosen: 1"
+      generic @301,541,758,40
+       generic @301,541,758,18
+        text @301,541,6.06,18 t="•"
+        text @315.06,541,743.94,18 t="on_load may answer later: the branch shows a spinner until set_children gives it items."
+       generic @301,563,758,18
+        text @301,563,6.06,18 t="•"
+        text @315.06,563,743.94,18 t="Drag a row, or Alt with Up and Down, to move it."
+      generic #tree-outline:code @301,593,758,36
+       button #tree-outline:code:header @301,593,758,36 lb="Code" tab
+        image #tree-outline:code:header:chevron @313,604,14,14 deco
+        text @335,603,712,16 t="Code"
+       generic #tree-outline:code:wrap @301,629,758,0
+     generic #tree-files @280,674,800,414
+      generic @301,695,758,42
+       heading @301,695,758,22 t="FileTree"
+       text @301,719,758,18 t="A tree that draws its items as files and folders, with several chosen at once."
+      generic @301,749,758,240
+       tree #tree-files-tree @301,749,758,240 lb="Project files" foc tab sc=0,0,0,120 ls=12,0,11
+        treeitem #tree-files-tree:assets @301,749,758,30 lb="assets" i=0
+         image @309,757,14,14 deco
+         image @329,756.5,15,15 deco
+         text @350,756,40.22,16 t="assets"
+        treeitem #tree-files-tree:assets/chime.wav @301,779,758,30 lb="chime.wav" i=1
+         generic @325,787,14,14
+         image @345,786.5,15,15 deco
+         text @366,786,62.94,16 t="chime.wav"
+         text @442.94,787.5,38.16,13 t="220 KB"
+        treeitem #tree-files-tree:assets/intro.mp4 @301,809,758,30 lb="intro.mp4" i=2
+         generic @325,817,14,14
+         image @345,816.5,15,15 deco
+         text @366,816,58.62,16 t="intro.mp4"
+         text @438.62,817.5,36.82,13 t="2.4 MB"
+        treeitem #tree-files-tree:assets/logo.png @301,839,758,30 lb="logo.png" i=3
+         generic @325,847,14,14
+         image @345,846.5,15,15 deco
+         text @366,846,53.14,16 t="logo.png"
+         text @433.14,847.5,30.02,13 t="18 KB"
+        treeitem #tree-files-tree:assets/theme.toml @301,869,758,30 lb="theme.toml" i=4
+         generic @325,877,14,14
+         image @345,876.5,15,15 deco
+         text @366,876,68.29,16 t="theme.toml"
+         text @448.29,877.5,22.93,13 t="1 KB"
+        treeitem #tree-files-tree:src @301,899,758,30 lb="src" i=5
+         image @309,907,14,14 deco
+         image @329,906.5,15,15 deco
+         text @350,906,18.61,16 t="src"
+        treeitem #tree-files-tree:src/ui @301,929,758,30 lb="ui" i=6
+         image @325,937,14,14 deco
+         image @345,936.5,15,15 deco
+         text @366,936,10.65,16 t="ui"
+        treeitem #tree-files-tree:src/data.json @301,959,758,30 lb="data.json" i=7
+         generic @325,967,14,14
+         image @345,966.5,15,15 deco
+         text @366,966,55.5,16 t="data.json"
+         text @435.5,967.5,32,13 t="48 KB"
+        treeitem #tree-files-tree:src/lib.rs @301,989,758,30 lb="lib.rs" i=8
+         generic @325,997,14,14
+         image @345,996.5,15,15 deco
+         text @366,996,29.39,16 t="lib.rs"
+         text @409.39,997.5,29.63,13 t="12 KB"
+        treeitem #tree-files-tree:src/main.rs @301,1019,758,30 lb="main.rs" i=9
+         generic @325,1027,14,14
+         image @345,1026.5,15,15 deco
+         text @366,1026,44.24,16 t="main.rs"
+         text @424.24,1027.5,24.72,13 t="3 KB"
+        treeitem #tree-files-tree:Cargo.toml @301,1049,758,30 lb="Cargo.toml" i=10
+         generic @309,1057,14,14
+         image @329,1056.5,15,15 deco
+         text @350,1056,66.47,16 t="Cargo.toml"
+         text @430.47,1057.5,22.93,13 t="1 KB"
+        treeitem #tree-files-tree:README.md @301,1079,758,30 lb="README.md" i=11
+         generic @309,1087,14,14
+         image @329,1086.5,15,15 deco
+         text @350,1086,76.02,16 t="README.md"
+         text @440.02,1087.5,24.91,13 t="4 KB"
+      generic @301,1001,758,18
+       generic @301,1001,758,18
+        text @301,1001,6.06,18 t="•"
+        text @315.06,1001,743.94,18 t="FileTree::sort puts folders first and orders names as people read them."
+      generic #tree-files:code @301,1031,758,36
+       button #tree-files:code:header @301,1031,758,36 lb="Code" tab
+        image #tree-files:code:header:chevron @313,1042,14,14 deco
+        text @335,1041,712,16 t="Code"
+       generic #tree-files:code:wrap @301,1067,758,0

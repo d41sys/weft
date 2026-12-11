@@ -1,0 +1,158 @@
+# Agent modules: CoworkerQueue, ReasoningCard, ToolCallCard, SourceCitation,
+# InlineCitationCard, AgentHandoffCard, AgentFleet, AutonomyDial, CheckpointBar,
+# TestResultsPanel, PromptGrid and McpCatalogCard.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_b-agents.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:modules
+settle
+
+# CoworkerQueue: Grant starts the paused task.
+press nav:/modules/coworker-queue
+settle
+expect page-coworker-queue w > 600
+snapshot modules_blocks-coworker-queue-light
+press cowork:t:cw2
+settle
+expect cowork-note text = "2 of 2 running"
+
+# ReasoningCard: the steps open on press.
+press nav:/modules/reasoning-card
+settle
+expect page-reasoning-card w > 600
+snapshot modules_blocks-reasoning-card-light
+press reason:toggle
+settle
+expect-a11y reason:toggle states contains expanded
+# The live card moves on a step at a time.
+press reason-next
+settle
+expect reason-readout text = "2 of 3 done"
+
+# ToolCallCard: Approve settles the call; the buttons go.
+press nav:/modules/tool-call-card
+settle
+expect page-tool-call-card w > 600
+snapshot modules_blocks-tool-call-card-light
+press tool:approve
+settle
+expect-missing tool:approve
+
+# SourceCitation: a press makes a source the active one.
+press nav:/modules/source-citation
+settle
+expect page-source-citation w > 600
+snapshot modules_blocks-source-citation-light
+press cite-3
+settle
+expect cite-note text = "Source [3]"
+# Resting on a chip previews its source.
+hover cite-2
+tick 1000
+settle
+expect cite-2:preview:card w > 200
+# Park the pointer where nothing is, so no later page is caught hovered.
+move 0 0
+settle
+
+# InlineCitationCard: chips and arrows page through the sources.
+press nav:/modules/inline-citation-card
+settle
+expect page-inline-citation-card w > 600
+snapshot modules_blocks-inline-citation-card-light
+press inline-cite-cite-2
+settle
+expect inline-cite-note text = "Source 3 of 3"
+press inline-cite-prev
+settle
+expect inline-cite-note text = "Source 2 of 3"
+
+# AgentHandoffCard: Accept decides it.
+press nav:/modules/agent-handoff-card
+settle
+expect page-agent-handoff-card w > 600
+snapshot modules_blocks-agent-handoff-card-light
+expect handoff-readout text = "Decision: Pending"
+# From the keyboard: the button goes, and the focus moves to the decision, a status.
+focus handoff-accept
+key Enter
+settle
+expect handoff-readout text = "Decision: Accepted"
+expect-missing handoff-accept
+expect handoff:footer:1 focused = true
+expect handoff:footer:1 role = "status"
+press handoff-reset
+settle
+expect handoff-accept w > 10
+
+# AgentFleet: a row is watched on press.
+press nav:/modules/agent-fleet
+settle
+expect page-agent-fleet w > 600
+snapshot modules_blocks-agent-fleet-light
+press fleet:ag:ver
+settle
+expect fleet-note text = "Watching ver"
+
+# AutonomyDial: a level is a radio.
+press nav:/modules/autonomy-dial
+settle
+expect page-autonomy-dial w > 600
+snapshot modules_blocks-autonomy-dial-light
+press autonomy-lvl-3
+settle
+expect-a11y autonomy-lvl-3 states contains checked
+expect autonomy-note text contains "Level:"
+
+# CheckpointBar: choose a revision, then restore it.
+press nav:/modules/checkpoint-bar
+settle
+expect page-checkpoint-bar w > 600
+snapshot modules_blocks-checkpoint-bar-light
+press checkpoints-cp-cp-1
+settle
+expect checkpoints-note text = "Looking at cp-1"
+press checkpoints-restore
+settle
+expect checkpoints-note text = "Restored cp-1"
+
+# TestResultsPanel: filter the failures, fold the trace.
+press nav:/modules/test-results-panel
+settle
+expect page-test-results-panel w > 600
+snapshot modules_blocks-test-results-panel-light
+press tests-flt-failed
+settle
+expect tests-note text = "Filter: Failed"
+expect-missing tests-row-tc-1
+press tests-row-tc-2
+settle
+press tests-flt-all
+settle
+expect tests-row-tc-1 w > 0
+
+# PromptGrid: a tile reports its id.
+press nav:/modules/prompt-grid
+settle
+expect page-prompt-grid w > 600
+snapshot modules_blocks-prompt-grid-light
+press prompts:docs
+settle
+expect prompts-note text = "Prompt: docs"
+
+# McpCatalogCard: pick a tool, verify it.
+press nav:/modules/mcp-catalog-card
+settle
+expect page-mcp-catalog-card w > 600
+snapshot modules_blocks-mcp-catalog-card-light
+press mcp-tool-1
+settle
+expect mcp-tool-1 checked = true
+expect mcp-readout text = "Tool 2, not verified"
+press mcp-verify
+settle
+expect mcp-readout text = "Tool 2, verified"

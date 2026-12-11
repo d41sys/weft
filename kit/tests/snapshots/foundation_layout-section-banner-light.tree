@@ -1,0 +1,165 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,168
+   navigation #nav @21,133,230,914 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,304
+     generic #nav:group:layout:body @21,203,230,304
+      link #nav:/layout/flex @21,203,230,32 lb="Flex" tab
+       text @47,211,194,16 t="Flex"
+      link #nav:/layout/grid @21,237,230,32 lb="Grid" tab
+       text @47,245,194,16 t="Grid"
+      link #nav:/layout/split-view @21,271,230,32 lb="SplitView" tab
+       text @47,279,194,16 t="SplitView"
+      link #nav:/layout/line @21,305,230,32 lb="Line" tab
+       text @47,313,194,16 t="Line"
+      link #nav:/layout/mask @21,339,230,32 lb="Mask" tab
+       text @47,347,194,16 t="Mask"
+      link #nav:/layout/section @21,373,230,32 lb="Section" tab
+       text @47,381,194,16 t="Section"
+      link #nav:/layout/aspect-ratio @21,407,230,32 lb="AspectRatio" tab
+       text @47,415,194,16 t="AspectRatio"
+      link #nav:/layout/page @21,441,230,32 lb="Page" tab
+       text @47,449,194,16 t="Page"
+      link #nav:/layout/grip @21,475,230,32 lb="Grip" tab
+       text @47,483,194,16 t="Grip"
+    button #nav:group:surfaces @21,509,230,32 lb="Surfaces" tab
+     text @31,517,188,16 t="Surfaces"
+     image @227,518,14,14 deco
+    generic #nav:group:surfaces:wrap @21,543,230,0
+    button #nav:group:content @21,545,230,32 lb="Content" tab
+     text @31,553,188,16 t="Content"
+     image @227,554,14,14 deco
+    generic #nav:group:content:wrap @21,579,230,0
+    button #nav:group:navigation @21,581,230,32 lb="Navigation" tab
+     text @31,589,188,16 t="Navigation"
+     image @227,590,14,14 deco
+    generic #nav:group:navigation:wrap @21,615,230,0
+    button #nav:group:overlays @21,617,230,32 lb="Overlays" tab
+     text @31,625,188,16 t="Overlays"
+     image @227,626,14,14 deco
+    generic #nav:group:overlays:wrap @21,651,230,0
+    button #nav:group:status @21,653,230,32 lb="Status & feedback" tab
+     text @31,661,188,16 t="Status & feedback"
+     image @227,662,14,14 deco
+    generic #nav:group:status:wrap @21,687,230,0
+    button #nav:group:identity @21,689,230,32 lb="Identity" tab
+     text @31,697,188,16 t="Identity"
+     image @227,698,14,14 deco
+    generic #nav:group:identity:wrap @21,723,230,0
+    button #nav:group:scrolling @21,725,230,32 lb="Scrolling" tab
+     text @31,733,188,16 t="Scrolling"
+     image @227,734,14,14 deco
+    generic #nav:group:scrolling:wrap @21,759,230,0
+    button #nav:group:motion @21,761,230,32 lb="Motion" tab
+     text @31,769,188,16 t="Motion"
+     image @227,770,14,14 deco
+    generic #nav:group:motion:wrap @21,795,230,0
+    button #nav:group:theming @21,797,230,32 lb="Theming" tab
+     text @31,805,188,16 t="Theming"
+     image @227,806,14,14 deco
+    generic #nav:group:theming:wrap @21,831,230,0
+    button #nav:group:behaviour @21,833,230,32 lb="Behaviour" tab
+     text @31,841,188,16 t="Behaviour"
+     image @227,842,14,14 deco
+    generic #nav:group:behaviour:wrap @21,867,230,0
+    button #nav:group:form-controls @21,869,230,32 lb="Form controls" tab
+     text @31,877,188,16 t="Form controls"
+     image @227,878,14,14 deco
+    generic #nav:group:form-controls:wrap @21,903,230,0
+    button #nav:group:data @21,905,230,32 lb="Data" tab
+     text @31,913,188,16 t="Data"
+     image @227,914,14,14 deco
+    generic #nav:group:data:wrap @21,939,230,0
+    button #nav:group:effects @21,941,230,32 lb="Effects" tab
+     text @31,949,188,16 t="Effects"
+     image @227,950,14,14 deco
+    generic #nav:group:effects:wrap @21,975,230,0
+    button #nav:group:modules @21,977,230,32 lb="Modules" tab
+     text @31,985,188,16 t="Modules"
+     image @227,986,14,14 deco
+    generic #nav:group:modules:wrap @21,1011,230,0
+    button #nav:group:blocks @21,1013,230,32 lb="Blocks" tab
+     text @31,1021,188,16 t="Blocks"
+     image @227,1022,14,14 deco
+    generic #nav:group:blocks:wrap @21,1047,230,0
+ generic #content @272,12,816,876 hov
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Layout / Section"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,566
+    generic #page-section @280,68,800,550
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Section"
+      text @280,110,800,22 t="One band of a landing page, laid out by its layout."
+      generic @280,140,800,20
+       generic @280,140,54.14,20
+        text @289,143.5,36.14,13 t="Layout"
+       text @342.14,142,115.6,16 t="weft_kit::Section"
+     generic #section-layouts @280,184,800,434
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Layouts"
+       text @301,229,758,18 t="A heading, words, actions, media and content, arranged by one SectionLayout."
+      generic @301,259,758,238
+       generic @301,259,758,238
+        radiogroup #section-layout @301,259,758,32 lb="Layout"
+         radio #section-layout:0 @305,263,149.2,24 lb="Stack" ck=false tab
+          text @362.03,267,35.14,16 t="Stack"
+         radio #section-layout:1 @455.2,263,149.2,24 lb="Split" ck=false tab
+          text @515.78,267,28.04,16 t="Split"
+         radio #section-layout:2 @605.4,263,149.2,24 lb="SplitReverse" ck=false tab
+          text @641.2,267,77.6,16 t="SplitReverse"
+         radio #section-layout:3 @755.6,263,149.2,24 lb="Grid(3)" ck=false tab
+          text @807.83,267,44.74,16 t="Grid(3)"
+         radio #section-layout:4 @905.8,263,149.2,24 lb="Banner" ck tab
+          generic #section-layout:pill:4 @905.8,263,149.2,24
+          text @957.99,267,44.83,16 t="Banner"
+        region #section-demo @301,307,758,156 lb="Ship the interface, not the plumbing"
+         generic @333,339,694,92
+          generic #section-demo:words @333,339,428.7,92
+           generic @333,339,41.64,20
+            generic @333,339,41.64,20
+             text @342,342.5,23.64,13 t="New"
+           heading @333,371,300.47,26 t="Ship the interface, not the plumbing"
+           text @333,409,428.7,22 t="One band of a landing page: the same parts, laid out five ways."
+          generic #section-demo:actions @796.32,367,230.68,36
+           button #section-start @796.32,367,102.23,36 lb="Get started" tab
+            text @812.32,377,70.23,16 t="Get started"
+           button #section-docs @906.55,367,120.45,36 lb="Read the docs" tab
+            text @922.55,377,88.45,16 t="Read the docs"
+        text #section-layout-readout @301,479,758,18 t="SectionLayout::Banner"
+      generic @301,509,758,40
+       generic @301,509,758,18
+        text @301,509,6.06,18 t="•"
+        text @315.06,509,743.94,18 t="Split and SplitReverse stack from the M breakpoint down; Grid(n) drops to two columns at M and one at S."
+       generic @301,531,758,18
+        text @301,531,6.06,18 t="•"
+        text @315.06,531,743.94,18 t="A section is a region for tools, named by its heading."
+      generic #section-layouts:code @301,561,758,36
+       button #section-layouts:code:header @301,561,758,36 lb="Code" tab
+        image #section-layouts:code:header:chevron @313,572,14,14 deco
+        text @335,571,712,16 t="Code"
+       generic #section-layouts:code:wrap @301,597,758,0
