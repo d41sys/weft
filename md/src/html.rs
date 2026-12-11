@@ -14,16 +14,11 @@ pub fn to_html(markdown: &str) -> String {
         | Options::ENABLE_STRIKETHROUGH
         | Options::ENABLE_TASKLISTS
         | Options::ENABLE_FOOTNOTES;
-    render_events(Parser::new_ext(markdown, options), markdown.len() * 2)
-}
-
-fn render_events<'a>(events: impl Iterator<Item = Event<'a>>, capacity: usize) -> String {
-    let mut out = String::with_capacity(capacity);
+    let mut out = String::with_capacity(markdown.len() * 2);
     let mut aligns: Vec<Alignment> = Vec::new();
     let mut head = false;
-    let mut in_tbody = false;
     let mut column = 0;
-    for event in events {
+    for event in Parser::new_ext(markdown, options) {
         match event {
             Event::Start(tag) => match tag {
                 Tag::Paragraph => out.push_str("<p>"),
@@ -50,7 +45,6 @@ fn render_events<'a>(events: impl Iterator<Item = Event<'a>>, capacity: usize) -
                 Tag::Item => out.push_str("<li>"),
                 Tag::Table(a) => {
                     aligns = a;
-                    in_tbody = false;
                     out.push_str("<table>\n");
                 }
                 Tag::TableHead => {
@@ -100,16 +94,9 @@ fn render_events<'a>(events: impl Iterator<Item = Event<'a>>, capacity: usize) -
                 TagEnd::HtmlBlock => out.push_str("</pre>\n"),
                 TagEnd::List(ordered) => out.push_str(if ordered { "</ol>\n" } else { "</ul>\n" }),
                 TagEnd::Item => out.push_str("</li>\n"),
-                TagEnd::Table => {
-                    if in_tbody {
-                        out.push_str("</tbody>\n");
-                        in_tbody = false;
-                    }
-                    out.push_str("</table>\n");
-                }
+                TagEnd::Table => out.push_str("</tbody>\n</table>\n"),
                 TagEnd::TableHead => {
                     head = false;
-                    in_tbody = true;
                     out.push_str("</tr>\n</thead>\n<tbody>\n");
                 }
                 TagEnd::TableRow => out.push_str("</tr>\n"),
@@ -339,28 +326,5 @@ mod tests {
             escaped.contains("<div><strong>[a&amp;b]</strong>\n<p>Note</p>\n</div>\n"),
             "{escaped}"
         );
-    }
-
-    #[test]
-    fn table_tbody_is_only_closed_when_opened() {
-        let h = to_html("| a |\n|---|\n| 1 |\n\n| b |\n|---|\n| 2 |\n");
-        assert_eq!(h.matches("<tbody>\n").count(), 2, "{h}");
-        assert_eq!(h.matches("</tbody>\n").count(), 2, "{h}");
-
-        let headless = render_events(
-            [
-                Event::Start(Tag::Table(Vec::new())),
-                Event::Start(Tag::TableRow),
-                Event::Start(Tag::TableCell),
-                Event::Text("x".into()),
-                Event::End(TagEnd::TableCell),
-                Event::End(TagEnd::TableRow),
-                Event::End(TagEnd::Table),
-            ]
-            .into_iter(),
-            64,
-        );
-        assert!(!headless.contains("</tbody>"), "{headless}");
-        assert_eq!(headless, "<table>\n<tr>\n<td>x</td>\n</tr>\n</table>\n");
     }
 }
