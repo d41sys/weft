@@ -1259,3 +1259,118 @@ fn a_field_that_sets_things_moving_has_no_blink_delay() {
     rt.frame();
     assert!(rt.blink_delay().is_some());
 }
+
+#[test]
+fn disabled_and_ancestor_disabled_fields_block_edit_commands_and_ime() {
+    use weft_core::EditCommand;
+
+    #[derive(Default)]
+    struct LockForm {
+        direct: String,
+        nested: String,
+        direct_disabled: bool,
+        ancestor_disabled: bool,
+        changes: usize,
+    }
+
+    fn lock_view(s: &LockForm, _: &Cx) -> El<LockForm> {
+        col()
+            .pad(12.0)
+            .gap(8.0)
+            .child(
+                text_field("direct")
+                    .w(200.0)
+                    .disabled(s.direct_disabled)
+                    .focus_when_disabled()
+                    .value(&s.direct)
+                    .on_change(|s: &mut LockForm, _, v| {
+                        s.direct = v.to_string();
+                        s.changes += 1;
+                    }),
+            )
+            .child(col().disabled(s.ancestor_disabled).child(
+                text_field("nested").w(200.0).value(&s.nested).on_change(
+                    |s: &mut LockForm, _, v| {
+                        s.nested = v.to_string();
+                        s.changes += 1;
+                    },
+                ),
+            ))
+    }
+
+    let mut rt = Runtime::new(LockForm::default(), lock_view, (320.0, 240.0), 1.0, false);
+    rt.frame();
+
+    // Seed undo history and selection on `direct`, then disable it while still focused via
+    // `focus_when_disabled`.
+    assert!(rt.focus("direct"));
+    assert!(rt.type_text("hello"));
+    rt.select_range("direct", 0, 5);
+    let changes_before = rt.state().changes;
+    rt.update(|s, _| s.direct_disabled = true);
+    rt.frame();
+
+    for cmd in [
+        EditCommand::Cut,
+        EditCommand::Paste,
+        EditCommand::Undo,
+        EditCommand::Redo,
+        EditCommand::Copy,
+        EditCommand::SelectAll,
+    ] {
+        assert!(
+            !rt.can_edit(cmd),
+            "disabled field must reject can_edit({cmd:?})"
+        );
+        assert!(!rt.edit(cmd), "disabled field must reject edit({cmd:?})");
+    }
+    assert!(!rt.select_all());
+    rt.type_text("nope");
+    rt.paste_text("nope");
+    assert!(rt.ime_cursor_rect().is_none());
+    assert!(!rt.ime_preedit("nope", None));
+    assert!(
+        rt.blink_delay().is_none(),
+        "disabled field must stay 0 Hz idle"
+    );
+    assert_eq!(rt.state().direct, "hello");
+    assert_eq!(rt.state().changes, changes_before);
+    assert!(rt.clipboard().is_none());
+
+    // Now test ancestor-disabled field: focus and seed history while enabled, then disable the
+    // ancestor container. Focus is pruned, and mutating edit commands / IME / blink all refuse.
+    rt.update(|s, _| s.direct_disabled = false);
+    rt.frame();
+    assert!(rt.focus("nested"));
+    assert!(rt.type_text("world"));
+    rt.select_range("nested", 0, 5);
+    let changes_before = rt.state().changes;
+    rt.update(|s, _| s.ancestor_disabled = true);
+    rt.frame();
+    assert!(rt.focused().is_none());
+
+    for cmd in [
+        EditCommand::Cut,
+        EditCommand::Paste,
+        EditCommand::Undo,
+        EditCommand::Redo,
+        EditCommand::Copy,
+    ] {
+        assert!(
+            !rt.can_edit(cmd),
+            "ancestor-disabled field must reject can_edit({cmd:?})"
+        );
+        assert!(
+            !rt.edit(cmd),
+            "ancestor-disabled field must reject edit({cmd:?})"
+        );
+    }
+    assert!(!rt.select_all());
+    rt.type_text("nope");
+    rt.paste_text("nope");
+    assert!(rt.ime_cursor_rect().is_none());
+    assert!(!rt.ime_preedit("nope", None));
+    assert!(rt.blink_delay().is_none());
+    assert_eq!(rt.state().nested, "world");
+    assert_eq!(rt.state().changes, changes_before);
+}

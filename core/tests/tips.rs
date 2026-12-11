@@ -114,3 +114,170 @@ fn something_in_a_disabled_group_shows_the_tooltip_of_the_group() {
         "The whole group is off"
     );
 }
+
+#[test]
+fn non_finite_or_negative_tooltip_delay_and_width_settle_to_idle_and_valid_bounds() {
+    use weft_core::Theme;
+    use weft_platform::Scene;
+
+    fn bad_width_view(_: &(), _: &Cx) -> El<()> {
+        col()
+            .pad(20.0)
+            .gap(20.0)
+            .child(
+                el().key("nan-w")
+                    .size(80.0, 24.0)
+                    .tooltip(LONG)
+                    .tooltip_max_width(f32::NAN),
+            )
+            .child(
+                el().key("neg-w")
+                    .size(80.0, 24.0)
+                    .tooltip(LONG)
+                    .tooltip_max_width(-40.0),
+            )
+            .child(
+                el().key("zero-w")
+                    .size(80.0, 24.0)
+                    .tooltip(LONG)
+                    .tooltip_max_width(0.0),
+            )
+            .child(
+                el().key("inf-w")
+                    .size(80.0, 24.0)
+                    .tooltip(LONG)
+                    .tooltip_max_width(f32::INFINITY),
+            )
+    }
+
+    for delay in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, -1.0] {
+        let mut rt = rt();
+        let mut theme = Theme::light();
+        theme.motion.tooltip_delay = delay;
+        rt.set_theme(theme);
+        let r = rt.rect_of("short").unwrap();
+        rt.pointer_move(r.center().x, r.center().y);
+        rt.advance(1.0 / 60.0);
+        assert!(rt.tooltip_shown(), "delay {delay}: tooltip should show");
+        assert_eq!(
+            Scene::wake_delay(&rt),
+            None,
+            "delay {delay}: wake_delay must settle to None (0 Hz idle)"
+        );
+    }
+
+    let mut rt = Runtime::new((), bad_width_view, (500.0, 400.0), 1.0, false);
+    for key in ["nan-w", "neg-w", "zero-w", "inf-w"] {
+        rt.pointer_move(480.0, 380.0);
+        rt.advance(1.0);
+        let r = rt.rect_of(key).unwrap();
+        rt.pointer_move(r.center().x, r.center().y);
+        rt.advance(1.0);
+        assert!(rt.tooltip_shown(), "{key} shown");
+        let tip = rt.rect_of("weft-tooltip").expect("tooltip placed");
+        assert!(
+            tip.w.is_finite() && tip.h.is_finite() && tip.w > 200.0 && tip.w <= 280.0,
+            "{key}: fallback width {tip:?}"
+        );
+    }
+}
+
+#[test]
+fn empty_deleted_and_leaving_tooltip_targets_never_wake_or_render() {
+    use weft_core::Transition;
+    use weft_core::motion::Motion;
+    use weft_platform::Scene;
+
+    struct State {
+        present: bool,
+        leaving_present: bool,
+        text: String,
+    }
+
+    fn dyn_view(s: &State, _: &Cx) -> El<State> {
+        let mut root = col()
+            .pad(20.0)
+            .gap(20.0)
+            .child(el().key("empty").size(80.0, 24.0).tooltip(""))
+            .child(el().key("blank").size(80.0, 24.0).tooltip("   \t\n "))
+            .child(el().key("dyn").size(80.0, 24.0).tooltip(s.text.clone()));
+        if s.leaving_present {
+            root = root.child(
+                el().key("fading")
+                    .size(80.0, 24.0)
+                    .tooltip("Fading out")
+                    .exit(Transition::fade(Motion::ease(0.5))),
+            );
+        }
+        if s.present {
+            root = root.child(el().key("vanish").size(80.0, 24.0).tooltip("Temporary"));
+        }
+        root
+    }
+
+    let mut rt = Runtime::new(
+        State {
+            present: true,
+            leaving_present: true,
+            text: "Ready".into(),
+        },
+        dyn_view,
+        (400.0, 300.0),
+        1.0,
+        false,
+    );
+
+    // Empty and whitespace-only tooltips never schedule a wakeup or render.
+    for key in ["empty", "blank"] {
+        let r = rt.rect_of(key).unwrap();
+        rt.pointer_move(r.center().x, r.center().y);
+        assert_eq!(Scene::wake_delay(&rt), None, "{key}: no wakeup");
+        rt.advance(1.0);
+        assert!(!rt.tooltip_shown(), "{key}: never shown");
+        assert!(rt.rect_of("weft-tooltip").is_none(), "{key}: no box");
+    }
+
+    // Deleted target while waiting: clears wake_delay and never shows.
+    let r = rt.rect_of("vanish").unwrap();
+    rt.pointer_move(r.center().x, r.center().y);
+    assert!(Scene::wake_delay(&rt).is_some());
+    rt.update(|s, _| s.present = false);
+    rt.tree();
+    assert_eq!(
+        Scene::wake_delay(&rt),
+        None,
+        "deleted target must not leak wakeups"
+    );
+    rt.advance(1.0);
+    assert!(!rt.tooltip_shown());
+    assert!(rt.rect_of("weft-tooltip").is_none());
+
+    // Leaving target while waiting: clears wake_delay and never shows.
+    let r = rt.rect_of("fading").unwrap();
+    rt.pointer_move(r.center().x, r.center().y);
+    assert!(Scene::wake_delay(&rt).is_some());
+    rt.update(|s, _| s.leaving_present = false);
+    rt.tree();
+    assert_eq!(
+        Scene::wake_delay(&rt),
+        None,
+        "leaving target must not leak wakeups"
+    );
+    rt.advance(0.1);
+    assert!(!rt.tooltip_shown());
+    assert!(rt.rect_of("weft-tooltip").is_none());
+
+    // Live tooltip whose text becomes whitespace while shown clears cleanly.
+    let r = rt.rect_of("dyn").unwrap();
+    rt.pointer_move(r.center().x, r.center().y);
+    rt.advance(1.0);
+    assert!(rt.tooltip_shown());
+    assert!(rt.rect_of("weft-tooltip").is_some());
+    rt.update(|s, _| s.text = "   ".into());
+    rt.tree();
+    assert!(!rt.tooltip_shown());
+    rt.advance(1.0);
+    rt.advance(1.0);
+    assert!(rt.rect_of("weft-tooltip").is_none());
+    assert_eq!(Scene::wake_delay(&rt), None);
+}

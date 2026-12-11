@@ -710,7 +710,7 @@ impl RuntimeCore {
                 .as_deref()
                 .and_then(|t| t.get(*lo..*hi))
                 .unwrap_or("")
-                .to_string(),
+                .replace(crate::rich::OBJECT, ""),
             Item::Rows {
                 list,
                 rows,
@@ -771,18 +771,21 @@ impl RuntimeCore {
             return whole_src.to_string();
         }
         // The text of the block in order, and where in it the selection is, in characters.
+        // Leave out inline object placeholders (and a thin space directly after one, as emitted
+        // beside a link favicon) so alignment against Markdown source stays in sync.
         let mut plain = String::new();
         let mut chars_before = HashMap::new();
         let mut count = 0;
         for &u in &units {
             chars_before.insert(u, count);
             let t = self.nodes[u].props.text.as_deref().unwrap_or("");
-            plain.push_str(t);
-            count += t.chars().count();
+            let before = plain.len();
+            plain.extend(align_chars(t));
+            count += plain[before..].chars().count();
         }
         let char_at = |n: usize, byte: usize| {
             let t = self.nodes[n].props.text.as_deref().unwrap_or("");
-            chars_before[&n] + t[..byte.min(t.len())].chars().count()
+            chars_before[&n] + align_chars(&t[..byte.min(t.len())]).count()
         };
         let (from, to) = (char_at(*n0, *lo0), char_at(*n1, *hi1));
         let at = align(whole_src, &plain);
@@ -1292,4 +1295,16 @@ impl RuntimeCore {
             }
         }
     }
+}
+
+/// The characters of `text` that Markdown source has: inline object placeholders (`OBJECT`, and
+/// a thin space directly after one, as emitted beside a link favicon) are left out.
+fn align_chars(text: &str) -> impl Iterator<Item = char> + '_ {
+    let mut after_object = false;
+    text.chars().filter(move |&c| {
+        let object = c == crate::rich::OBJECT;
+        let keep = !(object || after_object && c == '\u{2009}');
+        after_object = object;
+        keep
+    })
 }

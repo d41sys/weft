@@ -37,7 +37,6 @@ mod icc;
 mod jpeg;
 
 use std::collections::{HashMap, VecDeque};
-use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
@@ -194,6 +193,10 @@ impl Picture {
         &self.key
     }
 
+    pub(crate) fn has_bytes(&self, bytes: &[u8]) -> bool {
+        matches!(&self.source, Source::Bytes(b) if b.as_ref() == bytes)
+    }
+
     /// The picture as the bytes of a PNG: its own file when that is one, else the picture
     /// decoded at its full size and written. Reads and decodes on the calling thread, which
     /// is for what a person asked for (a copy).
@@ -268,6 +271,13 @@ impl<S> El<S> {
 /// Where the picture of `fit` goes in `content`, and the part of that to show: the box it is
 /// drawn in, which may be larger than `content` (`Cover`), and whether it needs a clip.
 pub(crate) fn placed(fit: ImageFit, content: Rect, w: u32, h: u32) -> (Rect, bool) {
+    if !content.x.is_finite()
+        || !content.y.is_finite()
+        || !content.w.is_finite()
+        || !content.h.is_finite()
+    {
+        return (Rect::ZERO, false);
+    }
     if w == 0 || h == 0 || content.w <= 0.0 || content.h <= 0.0 {
         return (content, false);
     }
@@ -284,6 +294,9 @@ pub(crate) fn placed(fit: ImageFit, content: Rect, w: u32, h: u32) -> (Rect, boo
         dw,
         dh,
     );
+    if !at.x.is_finite() || !at.y.is_finite() || !at.w.is_finite() || !at.h.is_finite() {
+        return (Rect::ZERO, false);
+    }
     (at, fit == ImageFit::Cover)
 }
 
@@ -465,10 +478,14 @@ impl Pictures {
             let Slot::Ready(p) = &mut e.slot else {
                 continue;
             };
+            if w.is_nan() || h.is_nan() || w <= 0.0 || h <= 0.0 {
+                continue;
+            }
             if !p.decoded.covers(w, h) && !p.decoded.is_whole() {
                 // Sizes in steps of two, so that a pinch asks for a decode at each of a few sizes
                 // and not each of a hundred.
-                let side = (w.max(h).ceil() as u32)
+                let side = (w.max(h).min(decode::MAX_SIDE as f32).ceil() as u32)
+                    .clamp(1, decode::MAX_SIDE)
                     .next_power_of_two()
                     .min(decode::MAX_SIDE);
                 if !e.stuck && e.inflight.is_none_or(|asked| asked < side) {
@@ -661,6 +678,7 @@ impl Pictures {
 
 #[cfg(not(target_family = "wasm"))]
 fn read_file_into(path: &Path, buf: &mut Vec<u8>) -> Result<(), String> {
+    use std::io::Read;
     buf.clear();
     let mut file =
         std::fs::File::open(path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;
@@ -767,5 +785,94 @@ fn work(shared: &Shared) {
         if let Some(wake) = waker {
             wake();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ready_pictures(id: u64, full: (u32, u32), kept: (u32, u32)) -> (Pictures, PictureKey) {
+        let mut pics = Pictures::default();
+        let key = PictureKey::Bytes(id);
+        let decoded = Decoded::still(
+            full,
+            kept,
+            vec![255u8; (kept.0 as usize) * (kept.1 as usize) * 4],
+        );
+        pics.slots.insert(
+            key.clone(),
+            Entry {
+                slot: Slot::Ready(Playing {
+                    decoded: Arc::new(decoded),
+                    t: 0.0,
+                    frame: 0,
+                    done: false,
+                }),
+                used: 0,
+                source: Source::Bytes(Arc::from([])),
+                inflight: None,
+                stuck: false,
+            },
+        );
+        (pics, key)
+    }
+
+    #[test]
+    fn pictures_fit_clamps_overflowing_and_infinite_wants_and_ignores_invalid() {
+        // NaN and non-positive wants are ignored without panicking or requesting a decode.
+        let (mut pics, key) = ready_pictures(1, (4096, 4096), (64, 64));
+        for want in [
+            (f32::NAN, 100.0),
+            (100.0, f32::NAN),
+            (f32::NAN, f32::NAN),
+            (0.0, 0.0),
+            (-10.0, 100.0),
+            (f32::NEG_INFINITY, 100.0),
+        ] {
+            let mut wants = HashMap::new();
+            wants.insert(key.clone(), want);
+            assert!(!pics.fit(&wants));
+            assert_eq!(pics.slots[&key].inflight, None);
+        }
+
+        // Values above 2^31 clamp to MAX_SIDE before next_power_of_two (no overflow/wrap).
+        let (mut pics, key) = ready_pictures(2, (4096, 4096), (64, 64));
+        let mut wants = HashMap::new();
+        wants.insert(key.clone(), (2_147_483_649.0, 100.0));
+        assert!(!pics.fit(&wants));
+        assert_eq!(pics.slots[&key].inflight, Some(decode::MAX_SIDE));
+
+        // +Infinity clamps cleanly to MAX_SIDE.
+        let (mut pics, key) = ready_pictures(3, (4096, 4096), (64, 64));
+        let mut wants = HashMap::new();
+        wants.insert(key.clone(), (f32::INFINITY, 100.0));
+        assert!(!pics.fit(&wants));
+        assert_eq!(pics.slots[&key].inflight, Some(decode::MAX_SIDE));
+    }
+
+    #[test]
+    fn placed_guards_non_finite_content_dimensions() {
+        for fit in [ImageFit::Contain, ImageFit::Cover, ImageFit::Fill] {
+            for rect in [
+                Rect::new(0.0, 0.0, f32::NAN, 100.0),
+                Rect::new(0.0, 0.0, 100.0, f32::NAN),
+                Rect::new(f32::NAN, 0.0, 100.0, 100.0),
+                Rect::new(0.0, f32::NEG_INFINITY, 100.0, 100.0),
+                Rect::new(0.0, 0.0, f32::INFINITY, 100.0),
+            ] {
+                let (at, clip) = placed(fit, rect, 16, 8);
+                assert_eq!(at, Rect::ZERO);
+                assert!(!clip);
+            }
+        }
+        let (at, clip) = placed(
+            ImageFit::Contain,
+            Rect::new(10.0, 20.0, 100.0, 100.0),
+            16,
+            8,
+        );
+        assert_eq!(at, Rect::new(10.0, 45.0, 100.0, 50.0));
+        assert!(!clip);
     }
 }

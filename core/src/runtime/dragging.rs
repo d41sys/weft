@@ -237,7 +237,20 @@ impl RuntimeCore {
         let Some((min, max)) = self.nodes[i].props.field.as_deref().and_then(|f| f.resize) else {
             return;
         };
-        let h = (g.start_h + (p.y - g.start_y)).clamp(min, max);
+        if !(min.is_finite()
+            && max.is_finite()
+            && min <= max
+            && g.start_h.is_finite()
+            && g.start_y.is_finite()
+            && p.y.is_finite())
+        {
+            return;
+        }
+        let raw_h = g.start_h + (p.y - g.start_y);
+        if !raw_h.is_finite() {
+            return;
+        }
+        let h = raw_h.clamp(min, max);
         let Some(state) = self.nodes[i].field.as_deref_mut() else {
             return;
         };

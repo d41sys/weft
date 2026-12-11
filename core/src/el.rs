@@ -68,16 +68,18 @@ pub(crate) struct Interval {
 }
 
 impl Interval {
+    /// A timer every `seconds`, from a thousandth of a second to some thirty years; none for a
+    /// time that is no number.
     fn new<S: 'static>(
         seconds: f32,
         seen_only: bool,
         handler: impl Fn(&mut S, &mut Act) + 'static,
-    ) -> Interval {
-        Interval {
-            seconds: seconds.max(0.001),
+    ) -> Option<Interval> {
+        seconds.is_finite().then(|| Interval {
+            seconds: seconds.clamp(0.001, crate::cx::MAX_PERIOD),
             handler: Rc::new(move |s, a| handler(downcast_mut::<S>(s), a)),
             seen_only,
-        }
+        })
     }
 }
 
@@ -667,6 +669,7 @@ pub(crate) struct Props {
     /// For which modifiers the element's `on_wheel` takes the wheel from what is inside it.
     pub wheel_claim: Option<Rc<dyn Fn(Mods) -> bool>>,
     pub on_key: Option<KeyHandler>,
+    pub shortcuts: Option<Box<crate::shortcuts::RawShortcuts>>,
     pub on_context_menu: Option<ContextHandler>,
     pub hover_fill: Option<Color>,
     pub pressed_fill: Option<Color>,
@@ -882,6 +885,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             on_wheel: None,
             wheel_claim: None,
             on_key: None,
+            shortcuts: None,
             on_context_menu: None,
             hover_fill: None,
             pressed_fill: None,
@@ -1995,6 +1999,8 @@ impl<S: 'static> El<S> {
     /// window that is otherwise still draws a frame only when one is due. The clock is the one
     /// `Runtime::advance` moves, so a script's `tick` runs it. A timer that is to wait for a
     /// pointer or a state is an element that the view has only while it waits.
+    /// `seconds` is held between a thousandth of a second and some thirty years; a time that is
+    /// no number (NaN, infinite) sets no timer.
     #[track_caller]
     pub fn on_interval(self, seconds: f32, handler: impl Fn(&mut S) + 'static) -> Self {
         self.on_interval_with(seconds, move |s, _| handler(s))
@@ -2007,7 +2013,7 @@ impl<S: 'static> El<S> {
         seconds: f32,
         handler: impl Fn(&mut S, &mut Act) + 'static,
     ) -> Self {
-        self.p().interval = Some(Interval::new(seconds, false, handler));
+        self.p().interval = Interval::new(seconds, false, handler);
         self
     }
 
@@ -2023,7 +2029,7 @@ impl<S: 'static> El<S> {
         seconds: f32,
         handler: impl Fn(&mut S, &mut Act) + 'static,
     ) -> Self {
-        self.p().interval = Some(Interval::new(seconds, true, handler));
+        self.p().interval = Interval::new(seconds, true, handler);
         self
     }
 

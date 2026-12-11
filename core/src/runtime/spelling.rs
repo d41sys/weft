@@ -94,7 +94,7 @@ impl RuntimeCore {
                 .props
                 .field
                 .as_deref()
-                .is_some_and(|f| f.checks_spelling(self.nodes[fi].props.disabled))
+                .is_some_and(|f| f.checks_spelling(self.is_disabled(fi)))
     }
 
     /// The text of field `fi` changed: its marks follow, and the pause starts.
@@ -180,10 +180,13 @@ impl RuntimeCore {
     }
 
     fn spell_apply(&mut self, done: Done) {
-        let Some(st) = self
-            .index_of(done.field)
-            .and_then(|i| self.nodes[i].field.as_deref_mut())
-        else {
+        let Some(fi) = self.index_of(done.field) else {
+            return;
+        };
+        if !self.spell_on(fi) {
+            return;
+        }
+        let Some(st) = self.nodes[fi].field.as_deref_mut() else {
             return;
         };
         if st.spell.apply(done.rev, done.found) {
@@ -219,6 +222,9 @@ impl RuntimeCore {
         let Some(fi) = self.spelled_field(key) else {
             return Vec::new();
         };
+        if !self.spell_on(fi) {
+            return Vec::new();
+        }
         let focused = self.focus == Some(self.nodes[fi].id);
         self.nodes[fi]
             .field
@@ -248,6 +254,9 @@ impl RuntimeCore {
     /// is not marked yet.
     pub fn misspelling_at(&mut self, key: &str, caret: usize) -> Option<Range<usize>> {
         let fi = self.spelled_field(key)?;
+        if !self.spell_on(fi) {
+            return None;
+        }
         let st = self.nodes[fi].field.as_deref()?;
         st.spell.at(&st.buf, caret)
     }
@@ -296,7 +305,7 @@ impl RuntimeCore {
             .field
             .as_deref()
             .is_some_and(|f| !f.read_only)
-            && !self.nodes[fi].props.disabled;
+            && !self.is_disabled(fi);
         if !marked || !editable {
             return false;
         }

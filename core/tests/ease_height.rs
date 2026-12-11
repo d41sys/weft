@@ -403,3 +403,36 @@ fn reduced_motion_that_comes_while_it_moves_takes_it_to_its_end() {
     assert_eq!(height(&mut rt), h(6));
     assert!(!rt.is_animating());
 }
+
+#[test]
+fn ease_height_respects_max_h_and_settles_to_idle() {
+    fn capped(s: &Ui, _: &Cx) -> El<Ui> {
+        col().child(message(s).max_h(100.0))
+    }
+
+    let mut rt = runtime(capped, Ui::new(2));
+    assert_eq!(height(&mut rt), h(2));
+    rt.update(|s, _| s.lines = 10);
+    rt.frame();
+    assert!(rt.is_animating());
+    let took = settle(&mut rt, 3.0);
+    assert!(took < 1.0, "did not settle: {took}");
+    assert_eq!(height(&mut rt), 100.0);
+    assert!(!rt.is_animating());
+    assert!(!rt.is_dirty());
+}
+
+#[test]
+fn ease_height_handles_max_h_below_min_h_without_panicking() {
+    fn inverted(s: &Ui, _: &Cx) -> El<Ui> {
+        col().child(message(s).min_h(120.0).max_h(80.0))
+    }
+
+    let mut rt = runtime(inverted, Ui::new(2));
+    assert_eq!(height(&mut rt), 120.0);
+    rt.update(|s, _| s.lines = 8);
+    rt.frame();
+    settle(&mut rt, 3.0);
+    assert_eq!(height(&mut rt), 120.0);
+    assert!(!rt.is_animating());
+}

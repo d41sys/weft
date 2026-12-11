@@ -146,3 +146,123 @@ fn a_drag_says_where_in_the_element_the_pointer_is() {
     assert_eq!((size.w, size.h), (120.0, 40.0));
     assert_eq!(drags.last().unwrap().0, DragPhase::End);
 }
+
+#[test]
+fn non_finite_and_extreme_phase_periods_keep_wake_delay_safe() {
+    use weft_platform::Scene as _;
+
+    for period in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+        let mut rt = Runtime::new(
+            (period, Cell::new(0u32)),
+            |s: &(f32, Cell<u32>), cx: &Cx| {
+                s.1.set(s.1.get() + 1);
+                assert_eq!(cx.phase(s.0), 0);
+                el().size(10.0, 10.0)
+            },
+            (100.0, 100.0),
+            1.0,
+            false,
+        );
+        rt.advance(0.0);
+        assert_eq!(
+            rt.wake_delay(),
+            None,
+            "period {period} must not schedule a wake"
+        );
+        let views = rt.state().1.get();
+        rt.advance(1.0);
+        assert_eq!(
+            rt.state().1.get(),
+            views,
+            "period {period} must not spin views"
+        );
+    }
+
+    let mut rt = Runtime::new(
+        (),
+        |_: &(), cx: &Cx| {
+            assert_eq!(cx.phase(f32::MAX), 0);
+            el().size(10.0, 10.0)
+        },
+        (100.0, 100.0),
+        1.0,
+        false,
+    );
+    rt.advance(0.0);
+    let delay = rt.wake_delay().expect("clamped finite period wakes");
+    assert!(delay.is_finite() && delay > 0.0 && delay <= 1.0e9);
+    let _ = std::time::Duration::from_secs_f32(delay);
+}
+
+#[test]
+fn non_finite_interval_and_phase_never_yield_infinite_delay() {
+    use weft_platform::Scene;
+
+    fn view(_: &u32, cx: &Cx) -> El<u32> {
+        let _ = cx.phase(f32::INFINITY);
+        col().child(el().key("inf").on_interval(f32::INFINITY, |s: &mut u32| {
+            *s += 1;
+        }))
+    }
+    let mut rt = Runtime::new(0u32, view, (100.0, 100.0), 1.0, false);
+    rt.advance(0.0);
+    assert_eq!(Scene::wake_delay(&*rt), None);
+    rt.advance(10.0);
+    assert_eq!(*rt.state(), 0);
+    assert_eq!(Scene::wake_delay(&*rt), None);
+}
+
+#[test]
+fn timer_inside_leaving_container_stops_firing_and_scheduling() {
+    use weft_core::Transition;
+    use weft_core::motion::Motion;
+    use weft_platform::Scene;
+
+    struct Panel {
+        show: bool,
+        ticks: u32,
+    }
+
+    fn view(s: &Panel, _: &Cx) -> El<Panel> {
+        let mut root = col().key("root");
+        if s.show {
+            root = root.child(
+                col()
+                    .key("panel")
+                    .exit(Transition::fade(Motion::ease(1.0)))
+                    .child(
+                        el().key("ticker")
+                            .size(10.0, 10.0)
+                            .on_interval(0.1, |s: &mut Panel| s.ticks += 1),
+                    ),
+            );
+        }
+        root
+    }
+
+    let mut rt = Runtime::new(
+        Panel {
+            show: true,
+            ticks: 0,
+        },
+        view,
+        (100.0, 100.0),
+        1.0,
+        false,
+    );
+    rt.advance(0.0);
+    assert!(Scene::wake_delay(&*rt).is_some());
+    rt.advance(0.15);
+    assert_eq!(rt.state().ticks, 1);
+
+    // Unmount the parent container: it stays in the tree while exiting, but its child timer must
+    // neither fire nor schedule wakeups.
+    rt.update(|s, _| s.show = false);
+    rt.advance(0.05);
+    assert_eq!(Scene::wake_delay(&*rt), None);
+    for _ in 0..5 {
+        rt.advance(0.1);
+    }
+    assert_eq!(rt.state().ticks, 1);
+    assert_eq!(Scene::wake_delay(&*rt), None);
+}

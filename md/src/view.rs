@@ -93,6 +93,8 @@ pub(crate) struct Words {
     pub image: String,
     pub image_alt: String,
     pub callouts: [String; 5],
+    pub task_done: String,
+    pub task_todo: String,
     /// How the numbers of an ordered list are written.
     pub formats: weft::Formats,
 }
@@ -116,6 +118,8 @@ impl Words {
                 key::CALLOUT_CAUTION,
             ]
             .map(|k| strings.get(k).to_string()),
+            task_done: strings.get(key::TASK_DONE).to_string(),
+            task_todo: strings.get(key::TASK_TODO).to_string(),
         }
     }
 
@@ -604,7 +608,7 @@ fn list_item<S: 'static>(
         .child(col().w(width).shrink(0.0).align(Align::Stretch).child(mark))
         .child(body);
     if item.task == Some(true) {
-        r = r.label("done");
+        r = r.label(&cx.w.task_done);
     }
     r
 }
@@ -636,7 +640,11 @@ fn task_box<S: 'static>(done: bool, at: Option<&Range<usize>>, key: String, cx: 
     let b = el()
         .key(key)
         .role(Role::Checkbox)
-        .label(if done { "done" } else { "to do" })
+        .label(if done {
+            &cx.w.task_done
+        } else {
+            &cx.w.task_todo
+        })
         .checked(done)
         .size(side, side)
         .shrink(0.0)

@@ -711,3 +711,68 @@ fn a_jump_with_no_limit_builds_the_view_in_one_frame() {
     rt.frame();
     assert_eq!(placeholders(&mut rt), 0);
 }
+
+#[test]
+fn removing_many_rows_from_the_front_keeps_built_window_bounded_and_drops_removed_pinned_row() {
+    let mut rt = runtime(3_000);
+    rt.finish_rows();
+    assert!(rt.focus("b2"), "focus row 2 before scrolling away");
+    rt.scroll_by("sc", 0.0, 60_000.0);
+    rt.finish_rows();
+
+    let tree = rt.tree();
+    let l = find(&tree, "l").unwrap();
+    let before_first = l["list"]["first"].as_u64().unwrap();
+    assert!(before_first > 1_400, "scrolled past 1400: {before_first}");
+    assert_eq!(l["list"]["pinned"], 2, "row 2 is pinned while focused");
+
+    // Remove 1400 rows from the front (including the pinned row 2).
+    rt.update(|s, _| {
+        s.count -= 1_400;
+        s.origin += 1_400;
+    });
+    rt.finish_rows();
+
+    let tree = rt.tree();
+    let l = find(&tree, "l").unwrap();
+    let first = l["list"]["first"].as_u64().unwrap();
+    let last = l["list"]["last"].as_u64().unwrap();
+    let span = last - first + 1;
+    assert!(span < 100, "built window stayed bounded: {first}..={last}");
+    assert_eq!(
+        l["list"]["pinned"],
+        Value::Null,
+        "removed pinned row was dropped, not saturated to 0"
+    );
+    assert!(
+        l["children"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|c| c["index"].as_u64() != Some(0)),
+        "no stale row collided at index 0"
+    );
+    assert!(alive(&mut rt) < 300);
+}
+
+#[test]
+fn prepending_rows_shifts_built_range_without_dropping_rows() {
+    let mut rt = runtime(1_000);
+    rt.scroll_by("sc", 0.0, 2_000.0);
+    rt.finish_rows();
+    let (key, y) = first_in_view(&mut rt);
+    let before = find(&rt.tree(), "l").unwrap()["list"].clone();
+    let before_first = before["first"].as_u64().unwrap();
+    let before_last = before["last"].as_u64().unwrap();
+
+    rt.press_key("prepend");
+    rt.finish_rows();
+
+    let after = find(&rt.tree(), "l").unwrap()["list"].clone();
+    assert_eq!(after["first"].as_u64().unwrap(), before_first + 50);
+    assert_eq!(after["last"].as_u64().unwrap(), before_last + 50);
+    assert!(
+        (y_of(&mut rt, &key) - y).abs() < 0.05,
+        "visible row stayed put after prepend"
+    );
+}

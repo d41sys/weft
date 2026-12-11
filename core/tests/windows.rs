@@ -400,3 +400,375 @@ fn a_window_has_a_scheme_of_its_own() {
     // Following the system leaves the frame to the system.
     assert_eq!(Scene::appearance(&*palette().runtime()), None);
 }
+
+// ---- Shared FontSystem across windows ----
+
+const FEATURES_FONT: &[u8] = include_bytes!("../../text/tests/fixtures/features.ttf");
+
+struct FontProbe {
+    label: String,
+}
+
+fn font_probe_view(s: &FontProbe, _: &Cx) -> El<FontProbe> {
+    col().align(weft_core::Align::Start).child(
+        text(s.label.clone())
+            .font_size(20.0)
+            .shrink(0.0)
+            .key("sample"),
+    )
+}
+
+fn features_theme() -> weft_core::Theme {
+    let mut theme = weft_core::Theme::for_scheme(weft_core::Scheme::Light);
+    theme.text.family_text = "Weft Features";
+    theme
+}
+
+fn first_text_layout(rt: &mut weft_core::RuntimeCore) -> std::sync::Arc<weft_text::TextLayout> {
+    rt.frame()
+        .cmds
+        .iter()
+        .find_map(|c| match c {
+            weft_gfx::Cmd::Text { layout, .. } => Some(std::sync::Arc::clone(layout)),
+            _ => None,
+        })
+        .expect("display list contains a text command")
+}
+
+#[test]
+fn secondary_window_opened_from_main_shares_font_system() {
+    let mut main = main_rt();
+    let window = palette();
+    let via_handler = Rc::new(palette());
+    let grandchild = palette();
+    let unrelated = main_rt();
+
+    assert!(!main.shares_fonts_with(&unrelated));
+
+    // Direct Runtime::open_window shares main's FontSystem.
+    main.open_window(&window);
+    assert!(main.shares_fonts_with(&window.runtime()));
+    assert!(main.fonts().ptr_eq(&window.runtime().fonts()));
+
+    // Act::open_window from a handler also shares main's FontSystem.
+    let w = Rc::clone(&via_handler);
+    main.update(move |_, act| act.open_window(&w));
+    assert!(main.shares_fonts_with(&via_handler.runtime()));
+    assert!(main.fonts().ptr_eq(&via_handler.runtime().fonts()));
+
+    // Transitive sharing: a window opened from a secondary window gets the same FontSystem.
+    window.runtime().open_window(&grandchild);
+    assert!(main.shares_fonts_with(&grandchild.runtime()));
+    assert!(window.runtime().shares_fonts_with(&grandchild.runtime()));
+
+    // Both windows shape identical text through the shared LayoutCache and get the same Arc.
+    let mut probe_main = Runtime::new(
+        FontProbe {
+            label: "shared layout cache".into(),
+        },
+        font_probe_view,
+        (320.0, 200.0),
+        1.0,
+        false,
+    );
+    let probe_child = Window::new(
+        "Probe",
+        (320.0, 200.0),
+        FontProbe {
+            label: "shared layout cache".into(),
+        },
+        font_probe_view,
+    );
+    probe_main.open_window(&probe_child);
+
+    let layout_main = first_text_layout(&mut probe_main);
+    let layout_child = first_text_layout(&mut probe_child.runtime());
+    assert!(
+        std::sync::Arc::ptr_eq(&layout_main, &layout_child),
+        "identical text shaped in sibling windows hits the shared LayoutCache"
+    );
+    assert_eq!(layout_main.glyphs, layout_child.glyphs);
+}
+
+#[test]
+fn custom_font_registered_in_one_window_is_immediately_usable_in_sibling_window() {
+    let mut main = Runtime::new(
+        FontProbe { label: "fi".into() },
+        font_probe_view,
+        (320.0, 200.0),
+        1.0,
+        false,
+    );
+    main.set_theme(features_theme());
+
+    let child = Window::new(
+        "Child",
+        (320.0, 200.0),
+        FontProbe { label: "fi".into() },
+        font_probe_view,
+    );
+    child.runtime().set_theme(features_theme());
+    main.open_window(&child);
+
+    // Lay out both windows before the custom font is registered (both fall back).
+    let before_main = first_text_layout(&mut main);
+    let before_child = first_text_layout(&mut child.runtime());
+    assert!(std::sync::Arc::ptr_eq(&before_main, &before_child));
+    assert!(!child.runtime().is_dirty());
+    {
+        let fonts = main.fonts();
+        assert_ne!(
+            fonts.font_family(before_main.glyphs[0].font),
+            Some("Weft Features")
+        );
+    }
+
+    // Register the custom font ONLY on main; child must detect the update without re-registering.
+    let added = main
+        .register_font(FEATURES_FONT.to_vec())
+        .expect("custom font registers");
+    assert!(added.iter().any(|f| f == "Weft Features"));
+    assert!(
+        child.runtime().is_dirty(),
+        "sibling window notices the shared FontSystem generation bump"
+    );
+
+    let after_main = first_text_layout(&mut main);
+    let after_child = first_text_layout(&mut child.runtime());
+    assert!(
+        std::sync::Arc::ptr_eq(&after_main, &after_child),
+        "both windows shape the custom font through the same shared cache"
+    );
+    assert!(
+        (after_main.size.w - 13.0).abs() < 0.1,
+        "expected Weft Features `fi` ligature width 13.0, got {}",
+        after_main.size.w
+    );
+    assert!(
+        (after_child.size.w - 13.0).abs() < 0.1,
+        "expected sibling width 13.0, got {}",
+        after_child.size.w
+    );
+    let fonts = child.runtime().fonts();
+    assert_eq!(
+        fonts.font_family(after_child.glyphs[0].font),
+        Some("Weft Features")
+    );
+}
+
+#[test]
+fn runtime_new_with_fonts_shares_font_system_and_survives_dropping_one_window() {
+    let mut first = Runtime::new(
+        FontProbe {
+            label: "fi 11".into(),
+        },
+        font_probe_view,
+        (320.0, 200.0),
+        1.0,
+        false,
+    );
+    let shared = first.fonts();
+    let mut second = Runtime::new_with_fonts(
+        FontProbe {
+            label: "fi 11".into(),
+        },
+        font_probe_view,
+        (320.0, 200.0),
+        1.0,
+        false,
+        shared,
+    );
+    first.set_theme(features_theme());
+    second.set_theme(features_theme());
+
+    assert!(first.shares_fonts_with(&second));
+    assert!(first.fonts().ptr_eq(&second.fonts()));
+
+    first
+        .register_font(FEATURES_FONT.to_vec())
+        .expect("font registers on first");
+    let first_layout = first_text_layout(&mut first);
+    let second_layout = first_text_layout(&mut second);
+    assert!(std::sync::Arc::ptr_eq(&first_layout, &second_layout));
+
+    // Drop the first window completely; the second window keeps using the shared FontSystem.
+    drop(first);
+
+    second.update(|s, _| s.label = "fi".into());
+    let survived_layout = first_text_layout(&mut second);
+    assert!(
+        (survived_layout.size.w - 13.0).abs() < 0.1,
+        "surviving window still resolves registered font after sibling dropped: {}",
+        survived_layout.size.w
+    );
+    let (_, fonts) = second.parts();
+    let glyph = survived_layout.glyphs[0];
+    assert_eq!(fonts.font_family(glyph.font), Some("Weft Features"));
+    let bitmap = fonts.rasterize(weft_text::GlyphRasterKey {
+        font: glyph.font,
+        id: glyph.id,
+        size_64: (glyph.size * 64.0) as u32,
+        subpixel: 0,
+    });
+    assert!(bitmap.is_some(), "rasterization still succeeds after drop");
+}
+
+#[test]
+fn interleaved_layout_paint_and_measure_across_shared_windows_does_not_deadlock() {
+    let mut w1 = Runtime::new(
+        FontProbe {
+            label: "Window one text".into(),
+        },
+        font_probe_view,
+        (300.0, 180.0),
+        1.0,
+        false,
+    );
+    let w2 = Window::new(
+        "Window two",
+        (300.0, 180.0),
+        FontProbe {
+            label: "Window two text".into(),
+        },
+        font_probe_view,
+    );
+    w1.open_window(&w2);
+    assert!(w1.shares_fonts_with(&w2.runtime()));
+
+    // Concurrent background worker exercising the same shared FontSystem clone while both windows
+    // interleave layout, painting, parts(), and glyph rasterization on the main thread.
+    let mut bg_fonts = w1.fonts();
+    let worker = std::thread::spawn(move || {
+        let style = weft_text::TextStyle::default();
+        let runs = [weft_text::TextRun {
+            range: 0..17,
+            style: style.clone(),
+        }];
+        for width in [120.0_f32, 180.0, 240.0, 300.0] {
+            let layout = bg_fonts.layout(
+                "concurrent window",
+                &runs,
+                &weft_text::LayoutOptions {
+                    max_width: Some(width),
+                    ..weft_text::LayoutOptions::default()
+                },
+            );
+            let _ = bg_fonts.metrics(&style);
+            if let Some(g) = layout.glyphs.first() {
+                let _ = bg_fonts.rasterize(weft_text::GlyphRasterKey {
+                    font: g.font,
+                    id: g.id,
+                    size_64: (g.size * 64.0) as u32,
+                    subpixel: 0,
+                });
+            }
+        }
+    });
+
+    for step in 0..8u32 {
+        let width = 200.0 + (step as f32) * 15.0;
+        w1.resize((width, 180.0), 1.0);
+        w2.runtime().resize((width + 10.0, 180.0), 1.0);
+
+        w1.update(|s, _| s.label = format!("Window one step {step}"));
+        w2.runtime()
+            .update(|s, _| s.label = format!("Window two step {step}"));
+
+        // Hold parts() on w1 while w2 also lays out, paints, and rasterizes.
+        let (list1, fonts1) = w1.parts();
+        let g1 = list1
+            .cmds
+            .iter()
+            .find_map(|c| match c {
+                weft_gfx::Cmd::Text { layout, .. } => layout.glyphs.first().copied(),
+                _ => None,
+            })
+            .expect("w1 glyph");
+        let _ = fonts1.rasterize(weft_text::GlyphRasterKey {
+            font: g1.font,
+            id: g1.id,
+            size_64: (g1.size * 64.0) as u32,
+            subpixel: 0,
+        });
+
+        let mut rt2 = w2.runtime();
+        let (list2, fonts2) = rt2.parts();
+        let g2 = list2
+            .cmds
+            .iter()
+            .find_map(|c| match c {
+                weft_gfx::Cmd::Text { layout, .. } => layout.glyphs.first().copied(),
+                _ => None,
+            })
+            .expect("w2 glyph");
+        assert!(fonts1.ptr_eq(fonts2));
+        let _ = fonts2.rasterize(weft_text::GlyphRasterKey {
+            font: g2.font,
+            id: g2.id,
+            size_64: (g2.size * 64.0) as u32,
+            subpixel: 0,
+        });
+    }
+
+    worker
+        .join()
+        .expect("background FontSystem thread finished");
+}
+
+#[test]
+fn window_laid_out_before_opening_adopts_parent_fonts_and_invalidates_stale_keys() {
+    let mut main = Runtime::new(
+        FontProbe { label: "fi".into() },
+        font_probe_view,
+        (320.0, 200.0),
+        1.0,
+        false,
+    );
+    main.set_theme(features_theme());
+    main.register_font(FEATURES_FONT.to_vec())
+        .expect("custom font registers on main");
+
+    // Create a window and lay it out BEFORE opening it on main, forcing its own lazy FontSystem.
+    let child = Window::new(
+        "Early",
+        (320.0, 200.0),
+        FontProbe { label: "fi".into() },
+        font_probe_view,
+    );
+    child.runtime().set_theme(features_theme());
+    let early_layout = first_text_layout(&mut child.runtime());
+    assert!(!main.shares_fonts_with(&child.runtime()));
+    assert_ne!(
+        child
+            .runtime()
+            .fonts()
+            .font_family(early_layout.glyphs[0].font),
+        Some("Weft Features")
+    );
+
+    // Opening on main switches child to main's shared FontSystem and invalidates stale caches.
+    main.open_window(&child);
+    assert!(main.shares_fonts_with(&child.runtime()));
+    assert!(child.runtime().is_dirty());
+
+    let adopted_layout = first_text_layout(&mut child.runtime());
+    assert!(
+        (adopted_layout.size.w - 13.0).abs() < 0.1,
+        "expected adopted custom font width 13.0, got {}",
+        adopted_layout.size.w
+    );
+    let mut rt = child.runtime();
+    let (_, fonts) = rt.parts();
+    let g = adopted_layout.glyphs[0];
+    assert_eq!(fonts.font_family(g.font), Some("Weft Features"));
+    assert!(
+        fonts
+            .rasterize(weft_text::GlyphRasterKey {
+                font: g.font,
+                id: g.id,
+                size_64: (g.size * 64.0) as u32,
+                subpixel: 0,
+            })
+            .is_some()
+    );
+}

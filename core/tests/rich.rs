@@ -717,3 +717,90 @@ fn a_rich_paragraph_is_shaped_once_while_nothing_in_it_changes() {
     rt.frame();
     assert_eq!(rt.stats().texts_shaped, at_220);
 }
+
+#[test]
+fn inline_favicon_link_omits_object_replacement_from_a11y_and_hover_label() {
+    use weft_core::{LinkHover, Picture, inline_image};
+
+    struct State {
+        pic: Picture,
+        hovered: Option<LinkHover>,
+    }
+
+    fn v(s: &State, _: &Cx) -> El<State> {
+        let url = "https://example.org/docs";
+        col().pad(10.0).child(
+            rich([
+                span("Read "),
+                inline_image(&s.pic, 14.0, 14.0).link(url),
+                span("Docs").link(url),
+            ])
+            .key("p")
+            .on_link_hover(|s: &mut State, _, h| s.hovered = h.cloned()),
+        )
+    }
+
+    let mut rt = Runtime::new(
+        State {
+            pic: Picture::from_bytes(vec![0u8; 4]),
+            hovered: None,
+        },
+        v,
+        (400.0, 200.0),
+        1.0,
+        false,
+    );
+    rt.set_a11y_active(true);
+    let tree = rt.tree();
+    let link = find(&tree, "p/link-0").expect("link");
+    assert_eq!(link["label"], "Docs");
+
+    let update = rt.a11y_update().expect("a11y tree");
+    let ak_link = update
+        .nodes
+        .iter()
+        .find(|(_, n)| n.role() == accesskit::Role::Link)
+        .map(|(_, n)| n)
+        .expect("a11y link node");
+    assert_eq!(ak_link.label(), Some("Docs"));
+
+    let f = rects(link, "fragments")[0];
+    rt.pointer_move(f.0 + f.2 / 2.0, f.1 + f.3 / 2.0);
+    let hovered = rt.state().hovered.as_ref().expect("link hovered");
+    assert_eq!(hovered.label, "Docs");
+    assert_eq!(hovered.url, "https://example.org/docs");
+}
+
+#[test]
+fn non_finite_and_negative_inline_box_dimensions_layout_finitely() {
+    use weft_core::inline_box;
+
+    struct State;
+    fn v(_: &State, _: &Cx) -> El<State> {
+        col().pad(10.0).child(
+            rich([
+                span("start "),
+                inline_box(f32::NAN, f32::INFINITY),
+                inline_box(-10.0, -5.0),
+                span(" end"),
+            ])
+            .key("p"),
+        )
+    }
+
+    let mut rt = Runtime::new(State, v, (400.0, 200.0), 1.0, false);
+    let layout = rt
+        .frame()
+        .cmds
+        .iter()
+        .find_map(|c| match c {
+            Cmd::Text { layout, .. } => Some(Arc::clone(layout)),
+            _ => None,
+        })
+        .expect("text layout");
+    assert!(layout.size.w.is_finite() && layout.size.w > 0.0);
+    assert!(layout.size.h.is_finite() && layout.size.h > 0.0);
+    for g in &layout.glyphs {
+        assert!(g.x.is_finite() && g.y.is_finite() && g.advance.is_finite());
+    }
+}

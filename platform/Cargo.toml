@@ -18,6 +18,7 @@ media = [
 accesskit.workspace = true
 accesskit_winit.workspace = true
 weft-base.workspace = true
+weft-catalog.workspace = true
 weft-gfx.workspace = true
 weft-text.workspace = true
 web-time.workspace = true
@@ -69,7 +70,7 @@ wgpu = { workspace = true, features = ["dx12", "vulkan"] }
 muda.workspace = true
 windows-core.workspace = true
 windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Registry", "Win32_Security_Credentials", "Win32_System_LibraryLoader", "Win32_Globalization"] }
-windows = { workspace = true, features = ["std", "UI_Notifications", "UI_ViewManagement", "Data_Xml_Dom", "Foundation", "Foundation_Collections", "Win32_Foundation", "Win32_System_Com", "Win32_System_Ole", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_Graphics_Gdi", "Win32_Storage_FileSystem", "Win32_UI_WindowsAndMessaging", "Win32_Media_MediaFoundation", "Win32_Media_Audio", "Win32_System_Com_StructuredStorage", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D10", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common"] }
+windows = { workspace = true, features = ["std", "UI_Notifications", "UI_ViewManagement", "Data_Xml_Dom", "Foundation", "Foundation_Collections", "Win32_Foundation", "Win32_System_Com", "Win32_System_Ole", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_SystemServices", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_HiDpi", "Win32_Graphics_Gdi", "Win32_Storage_FileSystem", "Win32_UI_WindowsAndMessaging", "Win32_Media_MediaFoundation", "Win32_Media_Audio", "Win32_System_Com_StructuredStorage", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D10", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common"] }
 
 [target.'cfg(not(any(target_os = "macos", target_os = "windows", target_os = "ios", target_os = "android", target_family = "wasm")))'.dependencies]
 wgpu = { workspace = true, features = ["vulkan", "gles"] }

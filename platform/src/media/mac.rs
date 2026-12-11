@@ -57,6 +57,8 @@ unsafe extern "C" {
 
 static FILES: AtomicU64 = AtomicU64::new(0);
 
+const TEMP_ATTEMPTS: usize = 16;
+
 /// A file the bytes of a source were written to, so that the system can open them; removed
 /// when the player that read it is dropped.
 struct TempFile(PathBuf);
@@ -65,6 +67,159 @@ impl Drop for TempFile {
     fn drop(&mut self) {
         let _ = std::fs::remove_file(&self.0);
     }
+}
+
+/// A private temporary directory for recordings; removed along with its contents on drop.
+struct TempDir(PathBuf);
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn random_token() -> u128 {
+    use std::collections::hash_map::RandomState;
+    use std::hash::{BuildHasher, Hasher};
+
+    let seq = FILES.fetch_add(1, Ordering::Relaxed);
+    let pid = std::process::id();
+    let mut h1 = RandomState::new().build_hasher();
+    h1.write_u32(pid);
+    h1.write_u64(seq);
+    let mut h2 = RandomState::new().build_hasher();
+    h2.write_u64(seq.wrapping_add(1));
+    h2.write_u32(pid);
+    (u128::from(h1.finish()) << 64) | u128::from(h2.finish())
+}
+
+fn sanitize_extension(ext: &str) -> String {
+    let trimmed = ext.trim_start_matches('.');
+    if trimmed.is_empty()
+        || trimmed.len() > 16
+        || !trimmed.bytes().all(|b| b.is_ascii_alphanumeric())
+    {
+        return "bin".to_string();
+    }
+    trimmed.to_ascii_lowercase()
+}
+
+fn validate_url(u: &str) -> Result<(), MediaError> {
+    let has_http_scheme = u
+        .get(..7)
+        .is_some_and(|p| p.eq_ignore_ascii_case("http://"))
+        || u.get(..8)
+            .is_some_and(|p| p.eq_ignore_ascii_case("https://"));
+    if !has_http_scheme || u.bytes().any(|b| b.is_ascii_control()) {
+        return Err(MediaError::Failed(
+            "only http:// and https:// URLs are allowed".into(),
+        ));
+    }
+    Ok(())
+}
+
+fn create_temp_file(bytes: &[u8], ext: &str) -> Result<TempFile, MediaError> {
+    use std::io::Write;
+    let base = std::env::temp_dir();
+    for _ in 0..TEMP_ATTEMPTS {
+        let path = base.join(format!("weft-media-{:032x}.{ext}", random_token()));
+        let mut opts = std::fs::OpenOptions::new();
+        opts.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(0o600);
+        }
+        match opts.open(&path) {
+            Ok(mut file) => {
+                let temp = TempFile(path);
+                file.write_all(bytes)
+                    .map_err(|e| MediaError::Failed(e.to_string()))?;
+                return Ok(temp);
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(MediaError::Failed(e.to_string())),
+        }
+    }
+    Err(MediaError::Failed(
+        "could not allocate temporary media file".into(),
+    ))
+}
+
+fn create_temp_dir() -> Result<TempDir, MediaError> {
+    let base = std::env::temp_dir();
+    for _ in 0..TEMP_ATTEMPTS {
+        let dir = base.join(format!("weft-media-{:032x}", random_token()));
+        let mut builder = std::fs::DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        match builder.create(&dir) {
+            Ok(()) => return Ok(TempDir(dir)),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(MediaError::Failed(e.to_string())),
+        }
+    }
+    Err(MediaError::Failed(
+        "could not allocate temporary recording directory".into(),
+    ))
+}
+
+fn sanitize_volume(volume: f32) -> f32 {
+    if volume.is_finite() {
+        volume.clamp(0.0, 1.0)
+    } else {
+        0.0
+    }
+}
+
+fn sanitize_seek(seconds: f64) -> f64 {
+    if seconds.is_finite() {
+        seconds.max(0.0)
+    } else {
+        0.0
+    }
+}
+
+fn sanitize_level(level: f32) -> f32 {
+    if level.is_finite() {
+        level.clamp(0.0, 1.0)
+    } else {
+        0.0
+    }
+}
+
+fn meter_level_from_db(db: f32) -> f32 {
+    if !db.is_finite() {
+        return 0.0;
+    }
+    sanitize_level((db - FLOOR_DB) / -FLOOR_DB)
+}
+
+/// Validates BGRA pixel-buffer readback geometry and returns `(row_bytes, total_bytes)`.
+fn checked_readback_layout(w: usize, h: usize, stride: usize) -> Option<(usize, usize)> {
+    if w == 0 || h == 0 {
+        return None;
+    }
+    let row = w.checked_mul(4)?;
+    if stride < row {
+        return None;
+    }
+    let total = row.checked_mul(h)?;
+    let span = (h - 1).checked_mul(stride)?.checked_add(row)?;
+    if span > isize::MAX as usize {
+        return None;
+    }
+    Some((row, total))
+}
+
+/// Validates CoreVideo pixel-buffer dimensions for Metal texture import.
+fn checked_import_dims(w: usize, h: usize) -> Option<(u32, u32)> {
+    let width = u32::try_from(w).ok().filter(|&n| n > 0)?;
+    let height = u32::try_from(h).ok().filter(|&n| n > 0)?;
+    Some((width, height))
 }
 
 /// The URL to open for `source`, and the file to remove afterwards when it was made for it.
@@ -77,23 +232,20 @@ fn locate(source: &Source) -> Result<(Retained<NSURL>, Option<TempFile>), MediaE
             let s = NSString::from_str(&p.to_string_lossy());
             Ok((NSURL::fileURLWithPath(&s), None))
         }
-        Source::Url(u) => NSURL::URLWithString(&NSString::from_str(u))
-            .map(|url| (url, None))
-            .ok_or_else(|| MediaError::Failed(format!("{u} is not an address"))),
+        Source::Url(u) => {
+            validate_url(u)?;
+            NSURL::URLWithString(&NSString::from_str(u))
+                .map(|url| (url, None))
+                .ok_or_else(|| MediaError::Failed(format!("{u} is not an address")))
+        }
         Source::Bytes(bytes, ext) => {
             if bytes.is_empty() {
                 return Err(MediaError::Failed("no bytes".into()));
             }
-            let name = format!(
-                "weft-media-{}-{}.{}",
-                std::process::id(),
-                FILES.fetch_add(1, Ordering::Relaxed),
-                if ext.is_empty() { "bin" } else { ext.as_str() }
-            );
-            let path = std::env::temp_dir().join(name);
-            std::fs::write(&path, bytes).map_err(|e| MediaError::Failed(e.to_string()))?;
-            let url = NSURL::fileURLWithPath(&NSString::from_str(&path.to_string_lossy()));
-            Ok((url, Some(TempFile(path))))
+            let ext = sanitize_extension(ext);
+            let temp = create_temp_file(bytes, &ext)?;
+            let url = NSURL::fileURLWithPath(&NSString::from_str(&temp.0.to_string_lossy()));
+            Ok((url, Some(temp)))
         }
     }
 }
@@ -163,6 +315,7 @@ impl NativeTexture for Surface {
             CVPixelBufferGetWidth(&self.buffer),
             CVPixelBufferGetHeight(&self.buffer),
         );
+        let (width, height) = checked_import_dims(w, h)?;
         let texture = {
             let mut slot = CACHE.lock().unwrap_or_else(PoisonError::into_inner);
             if slot.as_ref().is_none_or(|(k, _)| *k != key) {
@@ -182,6 +335,7 @@ impl NativeTexture for Surface {
                 *slot = Some((key, Cache(unsafe { Retained::from_raw(cache.as_ptr())? })));
             }
             let (_, cache) = slot.as_ref()?;
+            cache.0.flush(0);
             let mut out: *mut CVMetalTexture = std::ptr::null_mut();
             // SAFETY: `cache.0` and `self.buffer` are valid retained CoreVideo objects and `out`
             // is a valid out-pointer for the +1 retained `CVMetalTexture`.
@@ -207,8 +361,8 @@ impl NativeTexture for Surface {
         let mtl = CVMetalTextureGetTexture(&texture)?;
         let held = Held(texture);
         let extent = wgpu::hal::CopyExtent {
-            width: w as u32,
-            height: h as u32,
+            width,
+            height,
             depth: 1,
         };
         // SAFETY: `mtl` is a valid 2D BGRA8Unorm Metal texture of size `w x h`; `held` keeps
@@ -227,8 +381,8 @@ impl NativeTexture for Surface {
         let desc = wgpu::TextureDescriptor {
             label: Some("weft video frame"),
             size: wgpu::Extent3d {
-                width: w as u32,
-                height: h as u32,
+                width,
+                height,
                 depth_or_array_layers: 1,
             },
             mip_level_count: 1,
@@ -247,6 +401,9 @@ impl NativeTexture for Surface {
     fn copy(&self) -> Option<Vec<u8>> {
         let b = &self.buffer;
         let (w, h) = (CVPixelBufferGetWidth(b), CVPixelBufferGetHeight(b));
+        if w == 0 || h == 0 {
+            return None;
+        }
         let flags = CVPixelBufferLockFlags::ReadOnly;
         // SAFETY: `b` is a valid retained `CVPixelBuffer`; we pair lock with unlock below.
         if unsafe { CVPixelBufferLockBaseAddress(b, flags) } != 0 {
@@ -254,18 +411,23 @@ impl NativeTexture for Surface {
         }
         let base = CVPixelBufferGetBaseAddress(b) as *const u8;
         let stride = CVPixelBufferGetBytesPerRow(b);
-        let mut out = Vec::with_capacity(w * h * 4);
-        if !base.is_null() {
-            for y in 0..h {
-                // SAFETY: the buffer is locked, and a row of it is `w * 4` bytes at `y * stride`.
-                out.extend_from_slice(unsafe {
-                    std::slice::from_raw_parts(base.add(y * stride), w * 4)
-                });
-            }
-        }
+        let out = (!base.is_null())
+            .then(|| checked_readback_layout(w, h, stride))
+            .flatten()
+            .map(|(row, total)| {
+                let mut buf = Vec::with_capacity(total);
+                for y in 0..h {
+                    // SAFETY: the buffer is locked, `base` is non-null, `stride >= row`, and
+                    // `(h - 1) * stride + row <= isize::MAX`, so each row slice is in bounds.
+                    buf.extend_from_slice(unsafe {
+                        std::slice::from_raw_parts(base.add(y * stride), row)
+                    });
+                }
+                buf
+            });
         // SAFETY: unlocks the matching `ReadOnly` lock acquired above.
         unsafe { CVPixelBufferUnlockBaseAddress(b, flags) };
-        (out.len() == w * h * 4).then_some(out)
+        out
     }
 }
 
@@ -318,8 +480,9 @@ struct Video {
     caption: Arc<Mutex<Option<String>>>,
     playing: bool,
     ended: bool,
-    /// A seek asks for the frame at the new place even when the player is paused.
-    seeked: bool,
+    /// Monotonic counter of seeks started; a seek is in flight while `seek_done < seek_gen`.
+    seek_gen: u64,
+    seek_done: Arc<AtomicU64>,
     sized: Option<(u32, u32)>,
     options_read: bool,
     _file: Option<TempFile>,
@@ -373,11 +536,36 @@ impl Video {
                 caption,
                 playing: false,
                 ended: false,
-                seeked: true,
+                seek_gen: 0,
+                seek_done: Arc::new(AtomicU64::new(0)),
                 sized: None,
                 options_read: false,
                 _file: file,
             })
+        }
+    }
+
+    fn seeking(&self) -> bool {
+        self.seek_done.load(Ordering::Acquire) < self.seek_gen
+    }
+
+    fn start_seek(&mut self, to: f64) {
+        self.seek_gen += 1;
+        let ticket = self.seek_gen;
+        let done = Arc::clone(&self.seek_done);
+        let block = RcBlock::new(move |_finished: Bool| {
+            done.fetch_max(ticket, Ordering::Release);
+        });
+        // SAFETY: `self.player` is a live `AVPlayer`; `at` produces valid `CMTime` values and
+        // `block` is copied by AVFoundation for asynchronous completion.
+        unsafe {
+            self.player
+                .seekToTime_toleranceBefore_toleranceAfter_completionHandler(
+                    at(to),
+                    at(0.0),
+                    at(0.0),
+                    &block,
+                );
         }
     }
 
@@ -419,17 +607,13 @@ impl Video {
 
 impl VideoDecoder for Video {
     fn play(&mut self, _: f64) {
-        // SAFETY: `self.player` is a live `AVPlayer` owned by this decoder.
-        unsafe {
-            if self.ended {
-                self.player
-                    .seekToTime_toleranceBefore_toleranceAfter(at(0.0), at(0.0), at(0.0));
-                self.ended = false;
-                self.seeked = true;
-            }
-            self.playing = true;
-            self.player.play();
+        if self.ended {
+            self.ended = false;
+            self.start_seek(0.0);
         }
+        self.playing = true;
+        // SAFETY: `self.player` is a live `AVPlayer` owned by this decoder.
+        unsafe { self.player.play() };
     }
 
     fn pause(&mut self, _: f64) {
@@ -440,20 +624,13 @@ impl VideoDecoder for Video {
 
     fn seek(&mut self, to: f64, _: f64) {
         self.ended = false;
-        self.seeked = true;
-        // SAFETY: `self.player` is a live `AVPlayer`; `at` produces valid `CMTime` values.
-        unsafe {
-            self.player.seekToTime_toleranceBefore_toleranceAfter(
-                at(to.max(0.0)),
-                at(0.0),
-                at(0.0),
-            );
-        }
+        self.start_seek(sanitize_seek(to));
     }
 
     fn set_volume(&mut self, volume: f32) {
-        // SAFETY: `self.player` is a live `AVPlayer` and volume is clamped to 0..=1.
-        unsafe { self.player.setVolume(volume.clamp(0.0, 1.0)) };
+        let vol = sanitize_volume(volume);
+        // SAFETY: `self.player` is a live `AVPlayer` and volume is finite and clamped to 0..=1.
+        unsafe { self.player.setVolume(vol) };
     }
 
     fn set_muted(&mut self, muted: bool) {
@@ -480,6 +657,7 @@ impl VideoDecoder for Video {
             }
             if self.playing
                 && self.ready()
+                && !self.seeking()
                 && self.player.rate() == 0.0
                 && duration.is_some_and(|d| position >= d - 0.05)
             {
@@ -510,7 +688,7 @@ impl VideoDecoder for Video {
         // SAFETY: `self.player` and `self.output` are live retained AVFoundation objects; null
         // `itemTimeForDisplay` is documented as optional.
         unsafe {
-            if !self.ready() {
+            if !self.ready() || self.seeking() {
                 return None;
             }
             let t = if self.playing && self.player.rate() != 0.0 {
@@ -519,17 +697,15 @@ impl VideoDecoder for Video {
                 self.player.currentTime()
             };
             if !self.output.hasNewPixelBufferForItemTime(t) {
-                self.seeked = false;
                 return None;
             }
             let buffer = self
                 .output
                 .copyPixelBufferForItemTime_itemTimeForDisplay(t, std::ptr::null_mut())?;
-            self.seeked = false;
-            let (width, height) = (
-                CVPixelBufferGetWidth(&buffer) as u32,
-                CVPixelBufferGetHeight(&buffer) as u32,
-            );
+            let (width, height) = checked_import_dims(
+                CVPixelBufferGetWidth(&buffer),
+                CVPixelBufferGetHeight(&buffer),
+            )?;
             Some(Frame {
                 width,
                 height,
@@ -616,8 +792,9 @@ impl AudioPlayer for Sound {
     }
 
     fn set_volume(&mut self, volume: f32) {
+        let vol = sanitize_volume(volume);
         // SAFETY: `self.player` is a live retained `AVAudioPlayer`.
-        unsafe { self.player.setVolume(volume.clamp(0.0, 1.0)) };
+        unsafe { self.player.setVolume(vol) };
     }
 
     fn set_looping(&mut self, looping: bool) {
@@ -643,12 +820,7 @@ impl AudioPlayer for Sound {
 struct Mic {
     recorder: Retained<AVAudioRecorder>,
     path: PathBuf,
-}
-
-impl Drop for Mic {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.path);
-    }
+    _dir: TempDir,
 }
 
 /// The range of decibels a meter shows: quieter than this is no level.
@@ -661,12 +833,13 @@ impl Recorder for Mic {
             self.recorder.updateMeters();
             self.recorder.peakPowerForChannel(0)
         };
-        ((db - FLOOR_DB) / -FLOOR_DB).clamp(0.0, 1.0)
+        meter_level_from_db(db)
     }
 
     fn elapsed(&mut self, _: f64) -> f64 {
         // SAFETY: `self.recorder` is a live retained `AVAudioRecorder`.
-        unsafe { self.recorder.currentTime() }
+        let t = unsafe { self.recorder.currentTime() };
+        if t.is_finite() { t.max(0.0) } else { 0.0 }
     }
 
     fn finish(self: Box<Self>, _: f64) -> Result<Recording, MediaError> {
@@ -674,7 +847,7 @@ impl Recorder for Mic {
         let duration = unsafe {
             let d = self.recorder.currentTime();
             self.recorder.stop();
-            d
+            if d.is_finite() { d.max(0.0) } else { 0.0 }
         };
         let data = std::fs::read(&self.path).map_err(|e| MediaError::Failed(e.to_string()))?;
         Ok(Recording {
@@ -779,11 +952,8 @@ impl Backend for Mac {
             Permission::Unsupported => return Err(MediaError::Unsupported),
             _ => return Err(MediaError::Denied),
         }
-        let path = std::env::temp_dir().join(format!(
-            "weft-media-{}-{}.m4a",
-            std::process::id(),
-            FILES.fetch_add(1, Ordering::Relaxed)
-        ));
+        let dir = create_temp_dir()?;
+        let path = dir.0.join("recording.m4a");
         // SAFETY: `url` and `settings` contain valid Foundation objects for `AVAudioRecorder`.
         unsafe {
             let url = NSURL::fileURLWithPath(&NSString::from_str(&path.to_string_lossy()));
@@ -811,7 +981,123 @@ impl Backend for Mac {
             if !recorder.prepareToRecord() || !recorder.record() {
                 return Err(MediaError::Failed("the microphone cannot be opened".into()));
             }
-            Ok(Box::new(Mic { recorder, path }))
+            Ok(Box::new(Mic {
+                recorder,
+                path,
+                _dir: dir,
+            }))
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt;
+
+    #[test]
+    fn extension_sanitization_rejects_traversal_and_non_alnum() {
+        assert_eq!(sanitize_extension("mp4"), "mp4");
+        assert_eq!(sanitize_extension(".WAV"), "wav");
+        assert_eq!(sanitize_extension("m4a"), "m4a");
+        assert_eq!(sanitize_extension(""), "bin");
+        assert_eq!(sanitize_extension(".."), "bin");
+        assert_eq!(sanitize_extension("/../../tmp/victim"), "bin");
+        assert_eq!(sanitize_extension("..\\victim"), "bin");
+        assert_eq!(sanitize_extension("mp4\0evil"), "bin");
+        assert_eq!(sanitize_extension(&"a".repeat(16)), "a".repeat(16));
+        assert_eq!(sanitize_extension(&"a".repeat(17)), "bin");
+    }
+
+    #[test]
+    fn locate_bytes_uses_private_unpredictable_temp_file_and_cleans_up() {
+        let src = Source::Bytes(Arc::from(&b"hello"[..]), "/../../tmp/victim".into());
+        let (_url, temp) = locate(&src).expect("bytes source creates temp file");
+        let temp = temp.expect("temp file guard");
+        let path = temp.0.clone();
+        assert!(path.starts_with(std::env::temp_dir()));
+        assert_eq!(path.extension().and_then(|e| e.to_str()), Some("bin"));
+        let mode = std::fs::metadata(&path).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o600);
+        assert_eq!(std::fs::read(&path).unwrap(), b"hello");
+        drop(temp);
+        assert!(!path.exists());
+    }
+
+    #[test]
+    fn create_temp_dir_sets_owner_only_permissions_and_cleans_up() {
+        let dir = create_temp_dir().expect("private temp dir");
+        let path = dir.0.clone();
+        assert!(path.starts_with(std::env::temp_dir()));
+        let mode = std::fs::metadata(&path).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o700);
+        std::fs::write(path.join("recording.m4a"), b"abc").unwrap();
+        drop(dir);
+        assert!(!path.exists());
+    }
+
+    #[test]
+    fn url_allowlist_permits_http_https_and_rejects_other_schemes_and_controls() {
+        assert!(validate_url("http://example.com/a.mp4").is_ok());
+        assert!(validate_url("HTTPS://example.com/a.mp4?x=1").is_ok());
+        assert!(matches!(
+            locate(&Source::Url("file:///etc/passwd".into())),
+            Err(MediaError::Failed(_))
+        ));
+        assert!(matches!(
+            locate(&Source::Url("smb://server/share/a.mp4".into())),
+            Err(MediaError::Failed(_))
+        ));
+        assert!(matches!(
+            locate(&Source::Url("\\\\server\\share\\a.mp4".into())),
+            Err(MediaError::Failed(_))
+        ));
+        assert!(matches!(
+            locate(&Source::Url("https://example.com/a\r\nb".into())),
+            Err(MediaError::Failed(_))
+        ));
+        assert!(matches!(
+            locate(&Source::Url("https://example.com/a\0b".into())),
+            Err(MediaError::Failed(_))
+        ));
+    }
+
+    #[test]
+    fn readback_and_import_bounds_reject_zero_stride_and_overflow() {
+        assert_eq!(checked_readback_layout(4, 2, 16), Some((16, 32)));
+        assert_eq!(checked_readback_layout(4, 2, 24), Some((16, 32)));
+        assert_eq!(checked_readback_layout(0, 2, 16), None);
+        assert_eq!(checked_readback_layout(4, 0, 16), None);
+        assert_eq!(checked_readback_layout(4, 2, 12), None);
+        assert_eq!(checked_readback_layout(usize::MAX, 2, usize::MAX), None);
+        assert_eq!(checked_readback_layout(1, isize::MAX as usize, 4), None);
+
+        assert_eq!(checked_import_dims(192, 108), Some((192, 108)));
+        assert_eq!(checked_import_dims(0, 108), None);
+        assert_eq!(checked_import_dims(192, 0), None);
+        assert_eq!(checked_import_dims(u32::MAX as usize + 1, 1), None);
+    }
+
+    #[test]
+    fn non_finite_volume_seek_and_meter_values_are_guarded() {
+        assert_eq!(sanitize_volume(f32::NAN), 0.0);
+        assert_eq!(sanitize_volume(f32::INFINITY), 0.0);
+        assert_eq!(sanitize_volume(f32::NEG_INFINITY), 0.0);
+        assert_eq!(sanitize_volume(-0.5), 0.0);
+        assert_eq!(sanitize_volume(0.4), 0.4);
+        assert_eq!(sanitize_volume(2.5), 1.0);
+
+        assert_eq!(sanitize_seek(f64::NAN), 0.0);
+        assert_eq!(sanitize_seek(f64::INFINITY), 0.0);
+        assert_eq!(sanitize_seek(f64::NEG_INFINITY), 0.0);
+        assert_eq!(sanitize_seek(-3.0), 0.0);
+        assert_eq!(sanitize_seek(12.5), 12.5);
+
+        assert_eq!(meter_level_from_db(f32::NAN), 0.0);
+        assert_eq!(meter_level_from_db(f32::NEG_INFINITY), 0.0);
+        assert_eq!(meter_level_from_db(f32::INFINITY), 0.0);
+        assert_eq!(meter_level_from_db(-160.0), 0.0);
+        assert!((meter_level_from_db(-30.0) - 0.5).abs() < 1e-6);
+        assert_eq!(meter_level_from_db(0.0), 1.0);
     }
 }

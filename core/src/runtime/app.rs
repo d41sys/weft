@@ -16,6 +16,7 @@ use crate::act::Act;
 use crate::el::{AnyState, Handler, downcast_mut, downcast_ref};
 use crate::menubar::{self, Actions, Menu, MenuBar, Tray};
 use crate::shortcuts::RawShortcuts;
+use crate::strings::Strings;
 
 /// What a handler asked of the application as a whole.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -30,9 +31,12 @@ pub enum AppRequest {
     Badge(Option<String>),
 }
 
-type BarBuilder = Box<dyn Fn(&AnyState, Option<&RawShortcuts>, &mut Actions) -> pf::MenuBar>;
-type TrayBuilder = Box<dyn Fn(&AnyState, Option<&RawShortcuts>, &mut Actions) -> pf::Tray>;
-type DockBuilder = Box<dyn Fn(&AnyState, Option<&RawShortcuts>, &mut Actions) -> pf::Menu>;
+type BarBuilder =
+    Box<dyn Fn(&AnyState, Option<&RawShortcuts>, &Strings, &mut Actions) -> pf::MenuBar>;
+type TrayBuilder =
+    Box<dyn Fn(&AnyState, Option<&RawShortcuts>, &Strings, &mut Actions) -> pf::Tray>;
+type DockBuilder =
+    Box<dyn Fn(&AnyState, Option<&RawShortcuts>, &Strings, &mut Actions) -> pf::Menu>;
 
 pub(crate) struct App {
     bar: Option<BarBuilder>,
@@ -85,8 +89,8 @@ impl<S: 'static> Runtime<S> {
     /// Gives the application a menu bar, made from the state by `bar` after every change of it.
     /// Only the runtime of the first window is asked for it.
     pub fn set_menu_bar(&mut self, bar: fn(&S) -> MenuBar<S>) {
-        self.core.app.bar = Some(Box::new(move |s, sc, actions| {
-            menubar::lower_bar(bar(downcast_ref::<S>(s)), sc, actions)
+        self.core.app.bar = Some(Box::new(move |s, sc, strings, actions| {
+            menubar::lower_bar(bar(downcast_ref::<S>(s)), sc, strings, actions)
         }));
         self.core.app.stale = true;
     }
@@ -95,8 +99,8 @@ impl<S: 'static> Runtime<S> {
     /// after every change of it (`Tray::hidden` for none). Only the runtime of the first window is
     /// asked for it.
     pub fn set_tray(&mut self, tray: fn(&S) -> Tray<S>) {
-        self.core.app.tray = Some(Box::new(move |s, sc, actions| {
-            menubar::lower_tray(tray(downcast_ref::<S>(s)), sc, actions)
+        self.core.app.tray = Some(Box::new(move |s, sc, strings, actions| {
+            menubar::lower_tray(tray(downcast_ref::<S>(s)), sc, strings, actions)
         }));
         self.core.app.stale = true;
     }
@@ -106,8 +110,8 @@ impl<S: 'static> Runtime<S> {
     /// of the first window is asked for it. macOS has such a menu; the jump list of Windows and the
     /// desktop actions of other desktops are not set by it.
     pub fn set_dock_menu(&mut self, dock: fn(&S) -> Menu<S>) {
-        self.core.app.dock = Some(Box::new(move |s, sc, actions| {
-            menubar::lower_dock(dock(downcast_ref::<S>(s)), sc, actions)
+        self.core.app.dock = Some(Box::new(move |s, sc, strings, actions| {
+            menubar::lower_dock(dock(downcast_ref::<S>(s)), sc, strings, actions)
         }));
         self.core.app.stale = true;
     }
@@ -131,21 +135,22 @@ impl RuntimeCore {
         self.app.stale = false;
         let mut actions = Actions::new();
         let shortcuts = self.shortcuts.as_ref();
+        let strings = &self.strings;
         let bar = self
             .app
             .bar
             .as_ref()
-            .map(|f| f(&*self.state, shortcuts, &mut actions));
+            .map(|f| f(&*self.state, shortcuts, strings, &mut actions));
         let tray = self
             .app
             .tray
             .as_ref()
-            .map(|f| f(&*self.state, shortcuts, &mut actions));
+            .map(|f| f(&*self.state, shortcuts, strings, &mut actions));
         let dock = self
             .app
             .dock
             .as_ref()
-            .map(|f| f(&*self.state, shortcuts, &mut actions));
+            .map(|f| f(&*self.state, shortcuts, strings, &mut actions));
         self.app.actions = actions;
         if dock != self.app.dock_model {
             self.app.dock_new = dock.is_some();
@@ -226,9 +231,26 @@ impl RuntimeCore {
         }
     }
 
-    /// An item the app made was chosen: runs what it stands for, as a handler runs.
+    /// An item the app made was chosen: runs what it stands for, as a handler runs. An item that
+    /// shows a chord stands for that chord, so an `El::shortcuts` table from the focus outward
+    /// that binds it answers first, as the key press would.
     pub(crate) fn menu_chosen(&mut self, id: u32) {
         self.refresh_app();
+        let chord = self
+            .app
+            .bar_model
+            .as_ref()
+            .and_then(|bar| bar.chord_of(id))
+            .cloned();
+        if let Some(chord) = chord {
+            self.ensure_layout();
+            let focus = self.focus.and_then(|id| self.index_of(id));
+            if let Some(action) = self.scoped_shortcut_action(focus, &chord) {
+                self.act(|s, a| action(s, a));
+                self.settle_focus();
+                return;
+            }
+        }
         let action = self.app.actions.get(id as usize).cloned().flatten();
         if let Some(action) = action {
             self.act(|s, a| action(s, a));
@@ -239,10 +261,13 @@ impl RuntimeCore {
     /// not the first, has the keys: runs this window's own shortcut for the chord, as a key press
     /// in it would. `false` when it has none, and nothing ran.
     pub(crate) fn shortcut_chosen(&mut self, chord: &weft_platform::KeyEvent) -> bool {
-        let Some(action) = self.shortcut_action(chord) else {
+        self.ensure_layout();
+        let focus = self.focus.and_then(|id| self.index_of(id));
+        let Some(action) = self.shortcut_action(focus, chord) else {
             return false;
         };
         self.act(|s, a| action(s, a));
+        self.settle_focus();
         true
     }
 

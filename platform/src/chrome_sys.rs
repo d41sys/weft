@@ -6,16 +6,55 @@
 //! `NSGlassEffectView`) and Windows 11 (`DWMWA_SYSTEMBACKDROP_TYPE` Mica / Acrylic / Mica Alt)
 //! provide translucent window materials, while other platforms paint opaque fallbacks.
 
+use weft_base::Rect;
 use winit::window::Window;
 
 use crate::chrome::{Inset, MaterialRegion};
 use crate::panel::WindowOptions;
 
+/// Keeps a window aspect ratio only when it is finite and strictly positive.
+fn valid_aspect(aspect: Option<f32>) -> Option<f32> {
+    aspect.filter(|a| a.is_finite() && *a > 0.0)
+}
+
+/// Keeps a traffic-light offset only when both coordinates are finite and non-negative.
+fn valid_traffic_lights(pos: Option<(f32, f32)>) -> Option<(f32, f32)> {
+    pos.filter(|(x, y)| x.is_finite() && y.is_finite() && *x >= 0.0 && *y >= 0.0)
+}
+
+/// Returns `Some(rect)` when all coordinates are finite and dimensions are finite and non-negative.
+fn sanitize_material_rect(rect: Rect) -> Option<Rect> {
+    if rect.x.is_finite()
+        && rect.y.is_finite()
+        && rect.w.is_finite()
+        && rect.h.is_finite()
+        && rect.w >= 0.0
+        && rect.h >= 0.0
+    {
+        Some(rect)
+    } else {
+        None
+    }
+}
+
+/// Whether the window surface needs transparency for system materials to show through.
+/// Always `false` when materials are unsupported or Reduce Transparency is enabled.
+fn needs_transparent_surface(
+    materials: bool,
+    reduced: bool,
+    backdrop: bool,
+    has_regions: bool,
+) -> bool {
+    materials && !reduced && (backdrop || has_regions)
+}
+
 /// Moves the window's three buttons so that the first is at `at` (logical px from the window's
 /// top left) when the options ask for it, and gives the title bar the height that leaves. Done
 /// again whenever the system lays the title bar out (a resize, leaving full screen).
 pub(crate) fn place_buttons(window: &Window, options: &WindowOptions) {
-    imp::place_buttons(window, options);
+    if let Some(pos) = valid_traffic_lights(options.traffic_lights) {
+        imp::place_buttons(window, pos);
+    }
 }
 
 /// The room the window's buttons take over a full-size content.
@@ -26,7 +65,7 @@ pub(crate) fn inset(window: &Window, options: &WindowOptions) -> Inset {
 /// Makes the window keep `aspect` (width over height) while it is resized, or not. False when
 /// the system has no way and the host keeps the shape itself.
 pub(crate) fn set_aspect(window: &Window, aspect: Option<f32>) -> bool {
-    imp::set_aspect(window, aspect)
+    imp::set_aspect(window, valid_aspect(aspect))
 }
 
 /// Whether the system has translucent materials to put under a region.
@@ -76,10 +115,7 @@ mod imp {
         Some([get(BUTTONS[0])?, get(BUTTONS[1])?, get(BUTTONS[2])?])
     }
 
-    pub(super) fn place_buttons(window: &Window, options: &WindowOptions) {
-        let Some((x, y)) = options.traffic_lights else {
-            return;
-        };
+    pub(super) fn place_buttons(window: &Window, (x, y): (f32, f32)) {
         let Some(win) = ns_window(window) else {
             return;
         };
@@ -150,7 +186,7 @@ mod imp {
         };
         // SAFETY: plain setters of the window. A size of zero by zero takes the shape away.
         unsafe {
-            match aspect.filter(|a| *a > 0.0) {
+            match super::valid_aspect(aspect) {
                 Some(a) => {
                     let _: () =
                         msg_send![&*win, setContentAspectRatio: NSSize::new(f64::from(a), 1.0)];
@@ -209,10 +245,16 @@ mod imp {
             };
             let visual_class = AnyClass::get(c"NSVisualEffectView");
             let glass_class = AnyClass::get(c"NSGlassEffectView");
-            if visual_class.is_none() && glass_class.is_none() {
+            let supported = visual_class.is_some() || glass_class.is_some();
+            if !supported {
                 return false;
             }
-            if regions.is_empty() && self.views.is_empty() {
+            let has_valid_regions = regions
+                .iter()
+                .any(|region| super::sanitize_material_rect(region.rect).is_some());
+            let want_transparent =
+                super::needs_transparent_surface(supported, reduced, false, has_valid_regions);
+            if !want_transparent && self.views.is_empty() && !self.transparent {
                 return false;
             }
             // SAFETY: plain getters and setters of the window, its views and the effect views
@@ -227,11 +269,17 @@ mod imp {
                 let Some(parent) = parent else {
                     return false;
                 };
-                if !regions.is_empty() && !self.transparent {
+                if want_transparent && !self.transparent {
                     self.transparent = true;
                     let _: () = msg_send![&*win, setOpaque: Bool::NO];
                     let clear: Retained<AnyObject> = msg_send![objc2::class!(NSColor), clearColor];
                     let _: () = msg_send![&*win, setBackgroundColor: &*clear];
+                } else if !want_transparent && self.transparent {
+                    self.transparent = false;
+                    let _: () = msg_send![&*win, setOpaque: Bool::YES];
+                    let bg: Retained<AnyObject> =
+                        msg_send![objc2::class!(NSColor), windowBackgroundColor];
+                    let _: () = msg_send![&*win, setBackgroundColor: &*bg];
                 }
                 let bounds: NSRect = msg_send![&*content, frame];
                 let make_view = |want_glass: bool| -> Option<EffectView> {
@@ -266,36 +314,49 @@ mod imp {
                     Some(EffectView { view, is_glass })
                 };
 
-                for (i, region) in regions.iter().enumerate() {
-                    let want_glass = region.material == Material::Glass && glass_class.is_some();
-                    if self.views.len() <= i {
-                        let Some(entry) = make_view(want_glass) else {
+                let mut used = 0usize;
+                if want_transparent {
+                    for region in regions {
+                        let Some(r) = super::sanitize_material_rect(region.rect) else {
                             continue;
                         };
-                        self.views.push(entry);
-                    } else if self.views[i].is_glass != want_glass {
-                        let _: () = msg_send![&*self.views[i].view, removeFromSuperview];
-                        if let Some(entry) = make_view(want_glass) {
-                            self.views[i] = entry;
+                        let want_glass =
+                            region.material == Material::Glass && glass_class.is_some();
+                        if self.views.len() <= used {
+                            let Some(entry) = make_view(want_glass) else {
+                                continue;
+                            };
+                            self.views.push(entry);
+                        } else if self.views[used].is_glass != want_glass {
+                            let _: () = msg_send![&*self.views[used].view, removeFromSuperview];
+                            if let Some(entry) = make_view(want_glass) {
+                                self.views[used] = entry;
+                            } else {
+                                self.views.remove(used);
+                                continue;
+                            }
                         }
+                        let entry = &self.views[used];
+                        let frame = NSRect::new(
+                            NSPoint::new(
+                                bounds.origin.x + f64::from(r.x),
+                                bounds.origin.y + bounds.size.height
+                                    - (f64::from(r.y) + f64::from(r.h)),
+                            ),
+                            NSSize::new(f64::from(r.w), f64::from(r.h)),
+                        );
+                        if !entry.is_glass {
+                            let _: () = msg_send![
+                                &*entry.view,
+                                setMaterial: material_code(region.material)
+                            ];
+                        }
+                        let _: () = msg_send![&*entry.view, setFrame: frame];
+                        let _: () = msg_send![&*entry.view, setHidden: Bool::NO];
+                        used += 1;
                     }
-                    let entry = &self.views[i];
-                    let r = region.rect;
-                    let frame = NSRect::new(
-                        NSPoint::new(
-                            bounds.origin.x + f64::from(r.x),
-                            bounds.origin.y + bounds.size.height - f64::from(r.y + r.h),
-                        ),
-                        NSSize::new(f64::from(r.w), f64::from(r.h)),
-                    );
-                    if !entry.is_glass {
-                        let _: () =
-                            msg_send![&*entry.view, setMaterial: material_code(region.material)];
-                    }
-                    let _: () = msg_send![&*entry.view, setFrame: frame];
-                    let _: () = msg_send![&*entry.view, setHidden: Bool::new(reduced)];
                 }
-                for entry in self.views.iter().skip(regions.len()) {
+                for entry in self.views.iter().skip(used) {
                     let _: () = msg_send![&*entry.view, setHidden: Bool::YES];
                 }
             }
@@ -325,8 +386,10 @@ mod imp {
     use std::ffi::c_void;
     use std::sync::OnceLock;
 
-    use windows_sys::Win32::Foundation::HWND;
-    use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryA};
+    use windows_sys::Win32::Foundation::{FreeLibrary, HWND};
+    use windows_sys::Win32::System::LibraryLoader::{
+        GetProcAddress, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExA,
+    };
     use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
     use winit::window::Window;
 
@@ -345,14 +408,25 @@ mod imp {
     fn dwm_set_window_attribute() -> Option<DwmSetWindowAttributeFn> {
         static FN: OnceLock<Option<DwmSetWindowAttributeFn>> = OnceLock::new();
         *FN.get_or_init(|| {
-            // SAFETY: Loading `dwmapi.dll` and resolving `DwmSetWindowAttribute` with its
-            // documented Win32 ABI (`HRESULT (HWND, DWORD, LPCVOID, DWORD)`).
+            // SAFETY: Loading `dwmapi.dll` strictly from System32 (`LOAD_LIBRARY_SEARCH_SYSTEM32`)
+            // and resolving `DwmSetWindowAttribute` with its documented Win32 ABI
+            // (`HRESULT (HWND, DWORD, LPCVOID, DWORD)`). On failure, `FreeLibrary` releases the
+            // handle; on success, the module stays pinned for the process lifetime because the
+            // resolved pointer is cached in `FN`.
             unsafe {
-                let module = LoadLibraryA(c"dwmapi.dll".as_ptr().cast());
+                let module = LoadLibraryExA(
+                    c"dwmapi.dll".as_ptr().cast(),
+                    std::ptr::null_mut(),
+                    LOAD_LIBRARY_SEARCH_SYSTEM32,
+                );
                 if module.is_null() {
                     return None;
                 }
-                let proc = GetProcAddress(module, c"DwmSetWindowAttribute".as_ptr().cast())?;
+                let Some(proc) = GetProcAddress(module, c"DwmSetWindowAttribute".as_ptr().cast())
+                else {
+                    FreeLibrary(module);
+                    return None;
+                };
                 Some(std::mem::transmute::<
                     unsafe extern "system" fn() -> isize,
                     DwmSetWindowAttributeFn,
@@ -369,7 +443,7 @@ mod imp {
         }
     }
 
-    pub(super) fn place_buttons(_: &Window, _: &WindowOptions) {}
+    pub(super) fn place_buttons(_: &Window, _: (f32, f32)) {}
 
     pub(super) fn inset(_: &Window, _: &WindowOptions) -> Inset {
         Inset::default()
@@ -402,13 +476,19 @@ mod imp {
                 Some(RawWindowHandle::Win32(h)) => h.hwnd.get() as HWND,
                 _ => return false,
             };
-            let want = if reduced || regions.is_empty() {
+            let first_valid = regions
+                .iter()
+                .find(|region| super::sanitize_material_rect(region.rect).is_some());
+            let want = if reduced {
                 DWMSBT_NONE
+            } else if let Some(region) = first_valid {
+                backdrop_code(region.material)
             } else {
-                backdrop_code(regions[0].material)
+                DWMSBT_NONE
             };
+            let backdrop = want != DWMSBT_NONE;
             if self.applied == Some(want) {
-                return want != DWMSBT_NONE;
+                return super::needs_transparent_surface(true, reduced, backdrop, false);
             }
             // SAFETY: `hwnd` is a valid live Win32 window handle from `winit`, and `&want`
             // points to a 4-byte `i32` matching `DWMWA_SYSTEMBACKDROP_TYPE`.
@@ -422,7 +502,7 @@ mod imp {
             };
             if hr >= 0 {
                 self.applied = Some(want);
-                want != DWMSBT_NONE
+                super::needs_transparent_surface(true, reduced, backdrop, false)
             } else {
                 false
             }
@@ -437,7 +517,7 @@ mod imp {
     use crate::chrome::{Inset, MaterialRegion};
     use crate::panel::WindowOptions;
 
-    pub(super) fn place_buttons(_: &Window, _: &WindowOptions) {}
+    pub(super) fn place_buttons(_: &Window, _: (f32, f32)) {}
 
     pub(super) fn inset(_: &Window, _: &WindowOptions) -> Inset {
         Inset::default()
@@ -455,8 +535,88 @@ mod imp {
     pub(super) struct Views;
 
     impl Views {
-        pub(super) fn apply(&mut self, _: &Window, _: &[MaterialRegion], _: bool) -> bool {
-            false
+        pub(super) fn apply(
+            &mut self,
+            _: &Window,
+            regions: &[MaterialRegion],
+            reduced: bool,
+        ) -> bool {
+            let has_regions = regions
+                .iter()
+                .any(|region| super::sanitize_material_rect(region.rect).is_some());
+            super::needs_transparent_surface(false, reduced, false, has_regions)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn valid_aspect_rejects_non_finite_and_non_positive() {
+        assert_eq!(valid_aspect(Some(1.5)), Some(1.5));
+        assert_eq!(valid_aspect(None), None);
+        assert_eq!(valid_aspect(Some(0.0)), None);
+        assert_eq!(valid_aspect(Some(-0.0)), None);
+        assert_eq!(valid_aspect(Some(-2.0)), None);
+        assert_eq!(valid_aspect(Some(f32::NAN)), None);
+        assert_eq!(valid_aspect(Some(f32::INFINITY)), None);
+        assert_eq!(valid_aspect(Some(f32::NEG_INFINITY)), None);
+    }
+
+    #[test]
+    fn valid_traffic_lights_rejects_negative_and_non_finite() {
+        assert_eq!(valid_traffic_lights(Some((0.0, 0.0))), Some((0.0, 0.0)));
+        assert_eq!(valid_traffic_lights(Some((14.0, 18.0))), Some((14.0, 18.0)));
+        assert_eq!(valid_traffic_lights(None), None);
+        assert_eq!(valid_traffic_lights(Some((-1.0, 10.0))), None);
+        assert_eq!(valid_traffic_lights(Some((10.0, -0.5))), None);
+        assert_eq!(valid_traffic_lights(Some((f32::NAN, 10.0))), None);
+        assert_eq!(valid_traffic_lights(Some((10.0, f32::INFINITY))), None);
+        assert_eq!(valid_traffic_lights(Some((f32::NEG_INFINITY, 0.0))), None);
+    }
+
+    #[test]
+    fn sanitize_material_rect_rejects_non_finite_and_negative_size() {
+        let ok = Rect::new(10.0, 20.0, 300.0, 200.0);
+        assert_eq!(sanitize_material_rect(ok), Some(ok));
+        let zero = Rect::new(0.0, 0.0, 0.0, 0.0);
+        assert_eq!(sanitize_material_rect(zero), Some(zero));
+        assert_eq!(
+            sanitize_material_rect(Rect::new(f32::NAN, 0.0, 10.0, 10.0)),
+            None
+        );
+        assert_eq!(
+            sanitize_material_rect(Rect::new(0.0, f32::INFINITY, 10.0, 10.0)),
+            None
+        );
+        assert_eq!(
+            sanitize_material_rect(Rect::new(0.0, 0.0, f32::NEG_INFINITY, 10.0)),
+            None
+        );
+        assert_eq!(
+            sanitize_material_rect(Rect::new(0.0, 0.0, 10.0, f32::NAN)),
+            None
+        );
+        assert_eq!(
+            sanitize_material_rect(Rect::new(0.0, 0.0, -1.0, 10.0)),
+            None
+        );
+        assert_eq!(
+            sanitize_material_rect(Rect::new(0.0, 0.0, 10.0, -0.1)),
+            None
+        );
+    }
+
+    #[test]
+    fn reduce_transparency_keeps_surface_opaque() {
+        assert!(!needs_transparent_surface(true, true, false, true));
+        assert!(!needs_transparent_surface(true, true, true, true));
+        assert!(!needs_transparent_surface(true, true, true, false));
+        assert!(!needs_transparent_surface(false, false, true, true));
+        assert!(!needs_transparent_surface(true, false, false, false));
+        assert!(needs_transparent_surface(true, false, false, true));
+        assert!(needs_transparent_surface(true, false, true, false));
     }
 }

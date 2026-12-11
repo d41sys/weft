@@ -29,7 +29,7 @@ impl RuntimeCore {
     pub(super) fn editable_field(&self) -> Option<usize> {
         let i = self.focused_field()?;
         let f = self.nodes[i].props.field.as_deref()?;
-        (!f.read_only).then_some(i)
+        (!f.read_only && !self.is_disabled(i)).then_some(i)
     }
 
     /// The viewport of field `fi` and the text in it.
@@ -195,6 +195,9 @@ impl RuntimeCore {
     }
 
     pub(super) fn field_intent(&mut self, fi: usize, intent: Intent) -> bool {
+        if self.is_disabled(fi) {
+            return false;
+        }
         let read_only = self.nodes[fi]
             .props
             .field
@@ -307,7 +310,7 @@ impl RuntimeCore {
         let Some(buf) = self.nodes[fi].field.as_deref().map(|f| &f.buf) else {
             return false;
         };
-        if buf.is_composing() {
+        if buf.is_composing() || self.is_disabled(fi) {
             return false;
         }
         let editable = self.nodes[fi]
@@ -367,6 +370,10 @@ impl RuntimeCore {
         let Some(fi) = self.focused_field() else {
             return false;
         };
+        if self.is_disabled(fi) {
+            self.settle_focus();
+            return false;
+        }
         self.cancel_composition(fi);
         self.edit_field(fi, |b, _, _| b.select_all());
         self.settle_focus();
@@ -423,11 +430,12 @@ impl RuntimeCore {
         else {
             return false;
         };
-        if self.nodes[fi]
-            .props
-            .field
-            .as_deref()
-            .is_some_and(|f| f.read_only)
+        if self.is_disabled(fi)
+            || self.nodes[fi]
+                .props
+                .field
+                .as_deref()
+                .is_some_and(|f| f.read_only)
         {
             return false;
         }

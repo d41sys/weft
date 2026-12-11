@@ -155,9 +155,11 @@ impl RuntimeCore {
         }
     }
 
-    /// The focus moved: the submenus that it is not in, and not on the item of, close.
+    /// The focus moved: the submenus that it is not in, and not on the item of, close, and any
+    /// pending hover timer for an item it is not under is cancelled.
     pub(super) fn subs_focus_moved(&mut self) {
-        if self.subs.open.is_empty() {
+        if self.subs.open.is_empty() && self.subs.pending.is_none() && self.subs.deferred.is_none()
+        {
             return;
         }
         let now = self
@@ -165,6 +167,22 @@ impl RuntimeCore {
             .and_then(|id| self.index_of(id))
             .and_then(|i| self.nodes[i].props.key.clone());
         let at = now.as_ref().map_or("", |k| k.as_str());
+        if self
+            .subs
+            .pending
+            .as_ref()
+            .is_some_and(|(k, _)| !under(at, k.as_str()))
+        {
+            self.subs.pending = None;
+        }
+        if self
+            .subs
+            .deferred
+            .as_ref()
+            .is_some_and(|(k, ..)| !under(at, k.as_str()))
+        {
+            self.subs.deferred = None;
+        }
         let before = self.subs.open.len();
         self.subs.open.retain(|e| under(at, e.as_str()));
         if self.subs.open.len() != before {
@@ -213,7 +231,12 @@ impl RuntimeCore {
             && clock - since >= delay
         {
             self.subs.pending = None;
-            self.open_sub(&k);
+            if self
+                .find_key(k.as_str())
+                .is_some_and(|i| self.nodes[i].hovered)
+            {
+                self.open_sub(&k);
+            }
         }
         if let Some((k, has_sub, since)) = self.subs.deferred.clone()
             && clock - since >= delay

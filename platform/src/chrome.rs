@@ -20,7 +20,7 @@
 //! - A window with a name is saved where it was left, on which display, and put back there when
 //!   it opens, if that display is still there.
 
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 use weft_base::{Point, Rect, Size};
 
@@ -73,17 +73,31 @@ impl Limits {
     /// A size held to the limits: its aspect first (the height follows the width), then the least
     /// and the most.
     pub fn fit(&self, size: Size) -> Size {
-        let mut size = size;
-        if let Some(aspect) = self.aspect.filter(|a| *a > 0.0) {
-            size.h = size.w / aspect;
+        let mut size = Size::new(
+            if size.w.is_finite() { size.w } else { 0.0 },
+            if size.h.is_finite() { size.h } else { 0.0 },
+        );
+        if let Some(aspect) = self.aspect.filter(|a| a.is_finite() && *a > 0.0) {
+            let h = size.w / aspect;
+            if h.is_finite() {
+                size.h = h;
+            }
         }
         if let Some(min) = self.min {
-            size.w = size.w.max(min.w);
-            size.h = size.h.max(min.h);
+            if min.w.is_finite() {
+                size.w = size.w.max(min.w);
+            }
+            if min.h.is_finite() {
+                size.h = size.h.max(min.h);
+            }
         }
         if let Some(max) = self.max {
-            size.w = size.w.min(max.w);
-            size.h = size.h.min(max.h);
+            if max.w.is_finite() {
+                size.w = size.w.min(max.w);
+            }
+            if max.h.is_finite() {
+                size.h = size.h.min(max.h);
+            }
         }
         size
     }
@@ -204,37 +218,69 @@ pub fn place_saved(saved: &Saved, displays: &[Display]) -> Option<Placement> {
         .iter()
         .find(|d| d.name == saved.display)
         .or_else(|| displays.first())?;
-    let scale = display.scale.max(0.1);
+    let scale = if display.scale.is_finite() && display.scale > 0.0 {
+        display.scale.max(0.1)
+    } else {
+        1.0
+    };
     let (width, height) = (
         f64::from(display.size.0) / scale,
         f64::from(display.size.1) / scale,
     );
     // The size is kept inside the display too: a window saved on a larger one must not be larger
     // than this.
-    let w = f64::from(saved.w).min(width).max(1.0);
-    let h = f64::from(saved.h).min(height).max(1.0);
-    let x = f64::from(saved.x).clamp(0.0, (width - REACH).max(0.0));
-    let y = f64::from(saved.y).clamp(0.0, (height - REACH).max(0.0));
+    let clamp_dim = |v: f32, limit: f64| -> f32 {
+        let v = f64::from(v);
+        if v.is_finite() && v > 0.0 {
+            v.min(limit).max(1.0) as f32
+        } else {
+            1.0
+        }
+    };
+    let clamp_pos = |v: f32, limit: f64| -> f64 {
+        let v = f64::from(v);
+        let max = (limit - REACH).max(0.0);
+        if v.is_finite() {
+            v.clamp(0.0, max)
+        } else {
+            0.0
+        }
+    };
+    let offset = |logical: f64| -> i32 {
+        let px = (logical * scale).round();
+        if px.is_finite() {
+            px.clamp(f64::from(i32::MIN), f64::from(i32::MAX)) as i32
+        } else {
+            0
+        }
+    };
+    let w = clamp_dim(saved.w, width);
+    let h = clamp_dim(saved.h, height);
+    let x = clamp_pos(saved.x, width);
+    let y = clamp_pos(saved.y, height);
     Some(Placement {
         position: (
-            display.origin.0 + (x * scale).round() as i32,
-            display.origin.1 + (y * scale).round() as i32,
+            display.origin.0.saturating_add(offset(x)),
+            display.origin.1.saturating_add(offset(y)),
         ),
-        size: (w as f32, h as f32),
+        size: (w, h),
         zoomed: saved.zoomed,
     })
 }
 
+fn clean_field(s: &str) -> String {
+    s.replace(['\t', '\n', '\r'], " ")
+}
+
 /// The tab separated lines of `saved` for a file.
 pub fn encode(saved: &[Saved]) -> String {
-    let clean = |s: &str| s.replace(['\t', '\n', '\r'], " ");
     saved
         .iter()
         .map(|s| {
             format!(
                 "{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
-                clean(&s.name),
-                clean(&s.display),
+                clean_field(&s.name),
+                clean_field(&s.display),
                 s.x,
                 s.y,
                 s.w,
@@ -268,8 +314,28 @@ pub fn decode(text: &str) -> Vec<Saved> {
         .collect()
 }
 
+fn is_valid_app_name(app: &str) -> bool {
+    if app.is_empty()
+        || app == "."
+        || app == ".."
+        || app
+            .chars()
+            .any(|c| matches!(c, '/' | '\\' | '\0') || c.is_control())
+    {
+        return false;
+    }
+    let mut components = Path::new(app).components();
+    matches!(
+        (components.next(), components.next()),
+        (Some(Component::Normal(_)), None)
+    )
+}
+
 /// Where the saved places of the application's windows are kept.
 pub fn store_path(app: &str) -> Option<PathBuf> {
+    if !is_valid_app_name(app) {
+        return None;
+    }
     #[cfg(target_os = "macos")]
     let base = std::env::var_os("HOME").map(|h| Path::new(&h).join("Library/Application Support"));
     #[cfg(target_os = "windows")]
@@ -284,13 +350,16 @@ pub fn store_path(app: &str) -> Option<PathBuf> {
 
 /// The saved place of the window `name`, from the file at `path`.
 pub fn load(path: &Path, name: &str) -> Option<Saved> {
+    let name = clean_field(name);
     decode(&std::fs::read_to_string(path).ok()?)
         .into_iter()
         .find(|s| s.name == name)
 }
 
 /// Saves `saved` in the file at `path`, replacing what the window of its name had.
-pub fn store(path: &Path, saved: Saved) -> Result<(), String> {
+pub fn store(path: &Path, mut saved: Saved) -> Result<(), String> {
+    saved.name = clean_field(&saved.name);
+    saved.display = clean_field(&saved.display);
     let mut all = std::fs::read_to_string(path)
         .map(|t| decode(&t))
         .unwrap_or_default();
@@ -413,5 +482,153 @@ mod tests {
             Limits::default().fit(Size::new(7.0, 9.0)),
             Size::new(7.0, 9.0)
         );
+    }
+
+    #[test]
+    fn store_path_rejects_traversal_and_control_chars_and_keeps_valid_names() {
+        for bad in [
+            "",
+            ".",
+            "..",
+            "../evil",
+            "../../evil",
+            "a/b",
+            "a\\b",
+            "..\\evil",
+            "/tmp/pwn",
+            "\\tmp\\pwn",
+            "weft\0evil",
+            "weft\nevil",
+            "weft\revil",
+            "weft\tevil",
+            "weft\x7f",
+        ] {
+            assert_eq!(store_path(bad), None, "expected None for {bad:?}");
+        }
+        for good in ["weft", "My App", "com.example.weft"] {
+            assert!(is_valid_app_name(good), "expected valid for {good:?}");
+            if let Some(path) = store_path(good) {
+                assert!(
+                    path.ends_with(Path::new(good).join("windows.tsv")),
+                    "unexpected path {path:?} for {good:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn place_saved_handles_origin_overflow_and_non_finite_inputs() {
+        let overflow_display = [Display {
+            name: "Edge".into(),
+            origin: (i32::MAX, i32::MAX),
+            size: (1920, 1080),
+            scale: 2.0,
+        }];
+        let p = place_saved(&saved("Edge", 200.0, 100.0), &overflow_display).unwrap();
+        assert_eq!(p.position, (i32::MAX, i32::MAX));
+        assert!(p.size.0.is_finite() && p.size.1.is_finite());
+
+        // Huge display where (x * scale).round() exceeds i32::MAX.
+        let huge_display = [Display {
+            name: "Huge".into(),
+            origin: (100, -100),
+            size: (u32::MAX, u32::MAX),
+            scale: 1.0,
+        }];
+        let far = saved("Huge", 3_000_000_000.0, 3_000_000_000.0);
+        let p = place_saved(&far, &huge_display).unwrap();
+        assert_eq!(p.position, (i32::MAX, i32::MAX - 100));
+
+        // Non-finite / non-positive display scale falls back to 1.0 (no 0.0 * inf = NaN).
+        for bad_scale in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN, 0.0, -2.0] {
+            let d = [display("BadScale", 10, 1000, 800, bad_scale)];
+            let p = place_saved(&saved("BadScale", 50.0, 40.0), &d).unwrap();
+            assert_eq!(p.position, (60, 40));
+            assert_eq!(p.size, (900.0, 600.0));
+        }
+
+        // Non-finite or non-positive saved geometry never panics or yields NaN.
+        let d = [display("A", 10, 1000, 800, 2.0)];
+        let bad_saved = Saved {
+            name: "main".into(),
+            display: "A".into(),
+            x: f32::NAN,
+            y: f32::INFINITY,
+            w: f32::NAN,
+            h: -10.0,
+            zoomed: false,
+        };
+        let p = place_saved(&bad_saved, &d).unwrap();
+        assert_eq!(p.position, (10, 0));
+        assert_eq!(p.size, (1.0, 1.0));
+    }
+
+    #[test]
+    fn limits_fit_ignores_non_finite_aspect_and_bounds() {
+        let inf_aspect = Limits {
+            min: None,
+            max: None,
+            aspect: Some(f32::INFINITY),
+        };
+        assert_eq!(
+            inf_aspect.fit(Size::new(1000.0, 600.0)),
+            Size::new(1000.0, 600.0)
+        );
+        let nan_aspect = Limits {
+            min: None,
+            max: None,
+            aspect: Some(f32::NAN),
+        };
+        assert_eq!(
+            nan_aspect.fit(Size::new(1000.0, 600.0)),
+            Size::new(1000.0, 600.0)
+        );
+        let overflow_aspect = Limits {
+            min: None,
+            max: None,
+            aspect: Some(f32::MIN_POSITIVE),
+        };
+        let fitted = overflow_aspect.fit(Size::new(f32::MAX, 600.0));
+        assert!(fitted.w.is_finite() && fitted.h.is_finite());
+
+        let non_finite_bounds = Limits {
+            min: Some(Size::new(f32::INFINITY, f32::NAN)),
+            max: Some(Size::new(f32::NEG_INFINITY, f32::NAN)),
+            aspect: Some(2.0),
+        };
+        assert_eq!(
+            non_finite_bounds.fit(Size::new(800.0, 600.0)),
+            Size::new(800.0, 400.0)
+        );
+
+        let finite_bounds = Limits {
+            min: Some(Size::new(400.0, 300.0)),
+            max: Some(Size::new(1200.0, 800.0)),
+            aspect: Some(2.0),
+        };
+        let from_nan = finite_bounds.fit(Size::new(f32::NAN, f32::INFINITY));
+        assert_eq!(from_nan, Size::new(400.0, 300.0));
+    }
+
+    #[test]
+    fn store_and_load_normalize_control_whitespace_without_duplicating_rows() {
+        let dir = std::env::temp_dir().join(format!("weft-chrome-clean-{}", std::process::id()));
+        let path = dir.join("app/windows.tsv");
+        let mut first = saved("disp\t1\nline", 10.0, 20.0);
+        first.name = "a\tb\nc\rd".into();
+        store(&path, first).unwrap();
+
+        let mut second = saved("disp\t1\nline", 55.0, 66.0);
+        second.name = "a\tb\nc\rd".into();
+        second.w = 700.0;
+        store(&path, second).unwrap();
+
+        let rows = decode(&std::fs::read_to_string(&path).unwrap());
+        assert_eq!(rows.len(), 1);
+        let loaded = load(&path, "a\tb\nc\rd").unwrap();
+        assert_eq!(loaded.name, "a b c d");
+        assert_eq!(loaded.display, "disp 1 line");
+        assert_eq!((loaded.x, loaded.y, loaded.w), (55.0, 66.0, 700.0));
+        std::fs::remove_dir_all(dir).ok();
     }
 }

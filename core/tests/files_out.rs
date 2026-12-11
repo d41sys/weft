@@ -10,6 +10,7 @@ use weft_core::{
 };
 use weft_gfx::encode_png;
 use weft_platform::DragItem;
+use weft_platform::Scene;
 
 #[derive(Default)]
 struct App {
@@ -36,7 +37,14 @@ fn view(s: &App, _: &Cx) -> El<App> {
             // Takes pictures as links, text as moves, and png files as copies; refuses the rest.
             el().key("zone")
                 .size(200.0, 60.0)
-                .on_drop(|s: &mut App, ev| s.log.push(describe(ev)))
+                .on_drop_with(|s: &mut App, act, ev| {
+                    if let (DropPhase::Drop, DropPayload::Picture(picture)) =
+                        (ev.phase, &ev.payload)
+                    {
+                        act.copy_picture(picture);
+                    }
+                    s.log.push(describe(ev));
+                })
                 .accepts_drop(|p| match p {
                     DropPayload::Picture(_) => Some(DropAction::Link),
                     DropPayload::Text(_) => Some(DropAction::Move),
@@ -101,7 +109,9 @@ fn a_drag_says_what_it_carries_and_the_action_the_element_gives_it() {
     let (x, y) = centre(&mut rt, "zone");
     assert!(rt.drop_payload(Dragged::Text("hello".into()), x, y));
     assert!(!rt.drop_payload(Dragged::Url("https://example.com".into()), x, y));
-    assert!(rt.drop_payload(Dragged::Image(png()), x, y));
+    let bytes = png();
+    assert!(rt.drop_payload(Dragged::Image(bytes.clone()), x, y));
+    assert_eq!(rt.clipboard_item().image.unwrap().data, bytes);
     assert!(rt.drop_files(vec![PathBuf::from("/tmp/a.png")], x, y));
     assert_eq!(
         log(&mut rt),
@@ -118,7 +128,60 @@ fn a_drag_says_what_it_carries_and_the_action_the_element_gives_it() {
         ]
     );
     assert_eq!(DropPayload::Text(String::new()).kind(), DropKind::Text);
-    assert_eq!(DropPhase::Drop, DropPhase::Drop);
+}
+
+#[test]
+fn an_image_offer_keeps_its_file_path_for_a_handler_that_does_not_ask_for_pictures() {
+    let mut rt = app();
+    let picture = Dragged::Image(Vec::new());
+    let files = Dragged::Files(vec![PathBuf::from("a.png")]);
+    let (x, y) = centre(&mut rt, "any");
+    assert!(!Scene::prefers_drop(
+        &mut rt,
+        &picture,
+        &files,
+        weft_core::Point::new(x, y)
+    ));
+    let (x, y) = centre(&mut rt, "zone");
+    assert!(Scene::prefers_drop(
+        &mut rt,
+        &picture,
+        &files,
+        weft_core::Point::new(x, y)
+    ));
+    assert!(log(&mut rt).is_empty());
+}
+
+#[test]
+fn a_drop_completes_the_hover_with_the_text_the_host_could_not_read_until_release() {
+    let mut rt = app();
+    let (x, y) = centre(&mut rt, "zone");
+    rt.drop_payload_over(&Dragged::Text(String::new()), x, y);
+    assert_eq!(rt.drop_action(), Some(DropAction::Move));
+    assert!(rt.drop_payload(Dragged::Text("hello".into()), x, y));
+    assert_eq!(
+        log(&mut rt),
+        [
+            "Enter text  as Move",
+            "Drop text hello as Move",
+            "Leave text hello as Move",
+        ]
+    );
+    assert_eq!(rt.drop_action(), None);
+}
+
+#[test]
+fn a_target_that_rejects_the_final_content_still_hears_the_hover_leave() {
+    let mut rt = app();
+    let (x, y) = centre(&mut rt, "zone");
+    rt.drop_over(&[PathBuf::from("preview.png")], x, y);
+    assert_eq!(rt.drop_action(), Some(DropAction::Copy));
+    assert!(!rt.drop_files(vec![PathBuf::from("actual.txt")], x, y));
+    assert_eq!(
+        log(&mut rt),
+        ["Enter files 1 as Copy", "Leave files 1 as Copy"]
+    );
+    assert_eq!(rt.drop_action(), None);
 }
 
 #[test]
@@ -228,6 +291,86 @@ fn the_file_manager_is_asked_to_show_a_file_and_open_a_folder() {
             (FileAction::Reveal, PathBuf::from("/tmp/report.pdf")),
             (FileAction::OpenFolder, PathBuf::from("/tmp")),
             (FileAction::Preview, PathBuf::from("/tmp/report.pdf")),
+        ]
+    );
+}
+
+#[test]
+fn drop_payload_over_with_new_payload_sends_leave_to_previous_target() {
+    let mut rt = app();
+    let (zx, zy) = centre(&mut rt, "zone");
+    let (ax, ay) = centre(&mut rt, "any");
+
+    rt.drop_payload_over(&Dragged::Text("first".into()), zx, zy);
+    rt.drop_payload_over(&Dragged::Text("second".into()), ax, ay);
+    rt.drop_leave();
+    assert_eq!(
+        log(&mut rt),
+        [
+            "Enter text first as Move",
+            "Leave text first as Move",
+            "any: Enter text second as Copy",
+            "any: Leave text second as Copy",
+        ]
+    );
+
+    // Switching to a refused payload on the same target still sends Leave for the prior drag.
+    rt.drop_payload_over(&Dragged::Text("keep".into()), zx, zy);
+    rt.drop_payload_over(&Dragged::Url("https://example.com".into()), zx, zy);
+    rt.drop_leave();
+    assert_eq!(
+        log(&mut rt),
+        ["Enter text keep as Move", "Leave text keep as Move"]
+    );
+}
+
+#[test]
+fn drop_over_then_drop_on_different_target_fires_leave_on_prior_target() {
+    let mut rt = app();
+    let (zx, zy) = centre(&mut rt, "zone");
+    let (ax, ay) = centre(&mut rt, "any");
+    let a = PathBuf::from("/tmp/a.png");
+
+    rt.drop_over(std::slice::from_ref(&a), zx, zy);
+    assert!(rt.drop_files(vec![a], ax, ay));
+    assert_eq!(
+        log(&mut rt),
+        [
+            "Enter files 1 as Copy",
+            "Leave files 1 as Copy",
+            "any: Enter files 1 as Copy",
+            "any: Drop files 1 as Copy",
+            "any: Leave files 1 as Copy",
+        ]
+    );
+}
+
+#[test]
+fn drop_over_then_drop_on_same_target_fires_enter_only_once() {
+    let mut rt = app();
+    let (zx, zy) = centre(&mut rt, "zone");
+    let a = PathBuf::from("/tmp/a.png");
+
+    rt.drop_over(std::slice::from_ref(&a), zx, zy);
+    assert!(rt.drop_files(vec![a], zx, zy));
+    assert_eq!(
+        log(&mut rt),
+        [
+            "Enter files 1 as Copy",
+            "Drop files 1 as Copy",
+            "Leave files 1 as Copy",
+        ]
+    );
+
+    // Web-style preview over (empty text) followed by drop with actual content fires Enter once.
+    rt.drop_payload_over(&Dragged::Text(String::new()), zx, zy);
+    assert!(rt.drop_payload(Dragged::Text("real".into()), zx, zy));
+    assert_eq!(
+        log(&mut rt),
+        [
+            "Enter text  as Move",
+            "Drop text real as Move",
+            "Leave text real as Move",
         ]
     );
 }

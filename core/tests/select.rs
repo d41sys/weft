@@ -557,3 +557,185 @@ fn a_selection_stays_on_the_same_rows_when_rows_are_added_in_front_of_them() {
     assert!(rt.rect_of("t3").is_some());
     assert_eq!(rt.selected_text().as_deref(), Some(want.as_str()));
 }
+
+#[test]
+fn copy_selection_strips_object_placeholder_from_plain_text_and_html() {
+    use weft_core::{Picture, inline_box, inline_image, rich, span};
+
+    struct InlineUi {
+        pic: Picture,
+    }
+    fn v(s: &InlineUi, _: &Cx) -> El<InlineUi> {
+        col().w(360.0).pad(10.0).selectable().child(
+            rich([
+                span("See "),
+                inline_box(16.0, 12.0),
+                inline_image(&s.pic, 14.0, 14.0),
+                span("docs"),
+            ])
+            .key("p"),
+        )
+    }
+
+    let mut rt = Runtime::new(
+        InlineUi {
+            pic: Picture::from_bytes(vec![0u8; 4]),
+        },
+        v,
+        (400.0, 200.0),
+        1.0,
+        false,
+    );
+    assert!(rt.select_all_content());
+    assert_eq!(rt.selected_text().as_deref(), Some("See docs"));
+    assert!(rt.copy_selection());
+    let item = rt.clipboard_item();
+    assert_eq!(item.text.as_deref(), Some("See docs"));
+    let html = item.html.expect("html copied");
+    assert!(!html.contains('\u{FFFC}'), "{html:?}");
+    assert!(html.contains("<p>See docs</p>"), "{html:?}");
+
+    // A paragraph with only an inline box copies nothing.
+    struct OnlyBox;
+    fn v_only(_: &OnlyBox, _: &Cx) -> El<OnlyBox> {
+        col()
+            .w(360.0)
+            .pad(10.0)
+            .selectable()
+            .child(rich([inline_box(16.0, 12.0)]).key("p"))
+    }
+    let mut rt_only = Runtime::new(OnlyBox, v_only, (400.0, 200.0), 1.0, false);
+    assert!(rt_only.select_all_content());
+    assert_eq!(rt_only.selected_text().as_deref(), Some(""));
+    assert!(!rt_only.copy_selection());
+}
+
+#[test]
+fn copy_selection_markdown_aligns_past_favicon_object_placeholder() {
+    use std::rc::Rc;
+    use weft_core::{Picture, inline_image, rich, span};
+
+    struct MdUi {
+        pic: Picture,
+    }
+    fn v(s: &MdUi, _: &Cx) -> El<MdUi> {
+        let src_fav = Rc::new("See [docs](https://x.test) now".to_string());
+        let src_plain = Rc::new("Plain **bold** tail".to_string());
+        col()
+            .w(400.0)
+            .pad(10.0)
+            .gap(12.0)
+            .selectable()
+            .child(
+                rich([
+                    span("See "),
+                    inline_image(&s.pic, 14.0, 14.0).link("https://x.test"),
+                    span("\u{2009}"),
+                    span("docs").link("https://x.test"),
+                    span(" now"),
+                ])
+                .key("fav")
+                .markdown_source(Rc::clone(&src_fav), 0..src_fav.len(), |s| {
+                    format!("<p>{s}</p>")
+                }),
+            )
+            .child(
+                rich([span("Plain "), span("bold").weight(700), span(" tail")])
+                    .key("plain")
+                    .markdown_source(Rc::clone(&src_plain), 0..src_plain.len(), |s| {
+                        format!("<p>{s}</p>")
+                    }),
+            )
+    }
+
+    let mut rt = Runtime::new(
+        MdUi {
+            pic: Picture::from_bytes(vec![0u8; 4]),
+        },
+        v,
+        (420.0, 200.0),
+        1.0,
+        false,
+    );
+    let fav = rt.rect_of("fav").expect("fav built");
+    let mut selected_now = false;
+    for step in 0..80 {
+        let x = fav.x + step as f32 * 2.0;
+        if x >= fav.right() {
+            break;
+        }
+        rt.press_at_with(x, fav.y + fav.h / 2.0, 2, SHORT);
+        if rt.selected_text().as_deref() == Some("now") {
+            selected_now = true;
+            break;
+        }
+    }
+    assert!(selected_now, "could double-click 'now'");
+    assert!(rt.copy_selection_markdown());
+    assert_eq!(rt.clipboard().as_deref(), Some("now"));
+
+    let mut selected_docs = false;
+    for step in 0..80 {
+        let x = fav.x + step as f32 * 2.0;
+        if x >= fav.right() {
+            break;
+        }
+        rt.press_at_with(x, fav.y + fav.h / 2.0, 2, SHORT);
+        if rt.selected_text().as_deref() == Some("docs") {
+            selected_docs = true;
+            break;
+        }
+    }
+    assert!(selected_docs, "could double-click 'docs'");
+    assert!(rt.copy_selection_markdown());
+    assert_eq!(rt.clipboard().as_deref(), Some("docs"));
+
+    // Normal blocks without OBJECT remain identical.
+    let plain = rt.rect_of("plain").expect("plain built");
+    let mut selected_tail = false;
+    for step in 0..80 {
+        let x = plain.x + step as f32 * 2.0;
+        if x >= plain.right() {
+            break;
+        }
+        rt.press_at_with(x, plain.y + plain.h / 2.0, 2, SHORT);
+        if rt.selected_text().as_deref() == Some("tail") {
+            selected_tail = true;
+            break;
+        }
+    }
+    assert!(selected_tail, "could double-click 'tail'");
+    assert!(rt.copy_selection_markdown());
+    assert_eq!(rt.clipboard().as_deref(), Some("tail"));
+}
+
+#[test]
+fn selecting_ascii_crlf_text_preserves_whole_crlf_sequence() {
+    fn crlf_view(_: &Ui, _: &Cx) -> El<Ui> {
+        col()
+            .w(200.0)
+            .pad(10.0)
+            .selectable()
+            .child(text("a\r\nb").key("crlf"))
+    }
+
+    let mut rt = runtime(crlf_view);
+    let r = rt.rect_of("crlf").expect("crlf is built");
+    // Drag from the first line ("a") to the end of the second line ("b").
+    drag(
+        &mut rt,
+        (r.x + 0.5, r.y + 4.0),
+        (r.right() - 0.5, r.bottom() - 4.0),
+    );
+    assert_eq!(rt.selected_text().as_deref(), Some("a\r\nb"));
+
+    // Selecting only "b" on the second line must anchor at grapheme offset 2 ("a" + "\r\n"),
+    // not byte offset 3.
+    drag(
+        &mut rt,
+        (r.x + 0.5, r.bottom() - 4.0),
+        (r.right() - 0.5, r.bottom() - 4.0),
+    );
+    assert_eq!(rt.selected_text().as_deref(), Some("b"));
+    assert_eq!(rt.tree()["selection"]["anchor"]["offset"].as_u64(), Some(2));
+}

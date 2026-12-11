@@ -108,7 +108,9 @@ mod menu;
 #[macro_export]
 macro_rules! mobile_main {
     ($run:path) => {
+        /// Android activity entry point called by the host to start the app.
         #[cfg(target_os = "android")]
+        /// Android activity entry point invoked by `android-activity`.
         #[unsafe(no_mangle)]
         pub fn android_main(app: $crate::mobile::android::AndroidApp) {
             $crate::mobile::android::set_app(app);
@@ -197,7 +199,7 @@ pub use gesture::{GestureEvent, GestureKind, GesturePhase};
 pub use hotkey::{HotKey, HotKeyEvent, register_hotkey, register_hotkey_events};
 pub use insets::{AndroidInsets, Insets};
 pub use lifetime::{Lifetime, QuitReason};
-pub use menu::{Entry, Found, Item, Menu, MenuBar, Standard, Tray};
+pub use menu::{Entry, Found, Item, Menu, MenuBar, Standard, StandardTitles, Tray};
 pub use panel::{
     Anchor, Area, Screen, WindowLevel, WindowOptions, WindowPlace, place_anchored, place_in,
     screen_under,
@@ -205,8 +207,8 @@ pub use panel::{
 #[cfg(not(target_family = "wasm"))]
 pub use scene::OffscreenRenderer;
 pub use scene::{
-    Cursor, DrawReport, EditCommand, KeyEvent, Mods, Scene, Waker, WheelDelta, render_image,
-    run_scene,
+    Cursor, DrawReport, EditCommand, KeyEvent, Mods, PreeditClause, Scene, Waker, WheelDelta,
+    render_image, run_scene,
 };
 pub use settings::{SystemSettings, TEXT_SCALE_RANGE};
 pub use spell::{spell_check, spell_suggest};

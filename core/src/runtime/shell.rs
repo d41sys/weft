@@ -255,16 +255,25 @@ impl RuntimeCore {
     /// (`Err` says so). A link of the scheme in the arguments of a launch is a link for
     /// `on_open`.
     pub fn claim_scheme(&mut self, scheme: &str) -> Result<(), String> {
-        let scheme = scheme.trim_end_matches(':').to_ascii_lowercase();
+        self.claim_scheme_with(scheme, weft_platform::launch::claim_scheme)
+    }
+
+    fn claim_scheme_with(
+        &mut self,
+        scheme: &str,
+        register: impl FnOnce(&str, &str, &std::path::Path) -> Result<(), String>,
+    ) -> Result<(), String> {
+        let scheme = normalize_scheme(scheme)?;
+        if self.shell.system {
+            let id = self.shell.app_id.clone().ok_or("set_app_id comes first")?;
+            let exe =
+                std::env::current_exe().map_err(|e| format!("cannot find the program: {e}"))?;
+            register(&id, &scheme, &exe)?;
+        }
         if !self.shell.schemes.contains(&scheme) {
-            self.shell.schemes.push(scheme.clone());
+            self.shell.schemes.push(scheme);
         }
-        if !self.shell.system {
-            return Ok(());
-        }
-        let id = self.shell.app_id.clone().ok_or("set_app_id comes first")?;
-        let exe = std::env::current_exe().map_err(|e| format!("cannot find the program: {e}"))?;
-        weft_platform::launch::claim_scheme(&id, &scheme, &exe)
+        Ok(())
     }
 
     /// Whether the application starts when the person signs in. Without a system it is what
@@ -606,9 +615,12 @@ impl RuntimeCore {
             Some(info) => info.inset,
             None if self.app.options.title_bar.is_full_size() => {
                 let mut inset = crate::shell::DEFAULT_INSET;
-                if let Some((x, y)) = self.app.options.traffic_lights {
-                    inset.leading += x - 7.0;
-                    inset.height += y - 6.0;
+                if let Some((x, y)) = self.app.options.traffic_lights
+                    && x.is_finite()
+                    && y.is_finite()
+                {
+                    inset.leading = (inset.leading + (x - 7.0)).max(0.0);
+                    inset.height = (inset.height + (y - 6.0)).max(0.0);
                 }
                 inset
             }
@@ -644,7 +656,7 @@ impl RuntimeCore {
     /// The parts of the window that are a system material, in logical px: what the host puts a
     /// material under. Empty when the system has none to draw or less transparency was asked for.
     pub(crate) fn material_regions(&mut self) -> Vec<weft_platform::MaterialRegion> {
-        if !self.shell.materials {
+        if !self.shell.materials || self.shell.transparency_reduced {
             return Vec::new();
         }
         self.ensure_layout();
@@ -656,7 +668,9 @@ impl RuntimeCore {
             });
         }
         for i in 0..self.nodes.len() {
-            if let Some(material) = self.nodes[i].props.material {
+            if let Some(material) = self.nodes[i].props.material
+                && !self.is_leaving(i)
+            {
                 regions.push(weft_platform::MaterialRegion {
                     rect: self.on_screen(i),
                     material,
@@ -808,4 +822,89 @@ fn perform(call: CredentialCall) -> CredentialAnswer {
         }
     };
     answer(&call, result)
+}
+
+/// Normalizes and validates a URI scheme per RFC 3986 §3.1:
+/// `ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )`, with an optional single trailing `:`.
+fn normalize_scheme(raw: &str) -> Result<String, String> {
+    let scheme = raw.strip_suffix(':').unwrap_or(raw).to_ascii_lowercase();
+    let mut bytes = scheme.bytes();
+    let valid = bytes.next().is_some_and(|b| b.is_ascii_alphabetic())
+        && bytes.all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'-' | b'.'));
+    if !valid {
+        return Err(format!("invalid link scheme `{raw}`"));
+    }
+    Ok(scheme)
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{Cx, El, Runtime, col};
+
+    fn headless() -> Runtime<()> {
+        fn view(_: &(), _: &Cx) -> El<()> {
+            col()
+        }
+        Runtime::new((), view, (200.0, 120.0), 1.0, false)
+    }
+
+    #[test]
+    fn claim_scheme_validates_rfc3986_and_normalizes() {
+        let mut rt = headless();
+        for bad in [
+            "",
+            ":",
+            "notes::",
+            "1abc",
+            "+abc",
+            "-abc",
+            ".abc",
+            "my_app",
+            "notes/open",
+            "notes\nexec=evil",
+            "notes ",
+        ] {
+            assert!(rt.claim_scheme(bad).is_err(), "expected error for {bad:?}");
+        }
+        assert!(rt.core.shell.schemes.is_empty());
+
+        rt.claim_scheme("Notes:").unwrap();
+        rt.claim_scheme("notes").unwrap();
+        rt.claim_scheme("my+app-1.0").unwrap();
+        rt.claim_scheme("a").unwrap();
+        assert_eq!(rt.core.shell.schemes, ["notes", "my+app-1.0", "a"]);
+    }
+
+    #[test]
+    fn claim_scheme_does_not_mutate_schemes_on_system_error() {
+        let mut rt = headless();
+        rt.core.shell.system = true;
+        assert!(rt.claim_scheme("notes").is_err());
+        assert!(rt.core.shell.schemes.is_empty());
+
+        rt.core.shell.app_id = Some("com.example.test".into());
+        let mut seen = None;
+        let err = rt
+            .core
+            .claim_scheme_with("Notes:", |id, scheme, _| {
+                seen = Some((id.to_string(), scheme.to_string()));
+                Err("registration failed".into())
+            })
+            .unwrap_err();
+        assert_eq!(err, "registration failed");
+        assert_eq!(seen, Some(("com.example.test".into(), "notes".into())));
+        assert!(rt.core.shell.schemes.is_empty());
+
+        rt.core
+            .claim_scheme_with("Notes:", |id, scheme, _| {
+                assert_eq!(id, "com.example.test");
+                assert_eq!(scheme, "notes");
+                Ok(())
+            })
+            .unwrap();
+        rt.core
+            .claim_scheme_with("notes", |_, _, _| Ok(()))
+            .unwrap();
+        assert_eq!(rt.core.shell.schemes, ["notes"]);
+    }
 }

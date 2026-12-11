@@ -292,7 +292,7 @@ fn locale_date(d: &Data, pattern: &str, date: Date) -> String {
         .replace("{d}", &date.day.to_string())
         .replace("{mm}", &format!("{:02}", date.month))
         .replace("{m}", &date.month.to_string())
-        .replace("{y}", &(date.year + d.year_offset).to_string());
+        .replace("{y}", &date.year.saturating_add(d.year_offset).to_string());
     // The name goes in last: it has no digits to turn into Arabic ones.
     if d.arabic_digits {
         arabic_digits(&out).replace("{M}", month_name)
@@ -304,22 +304,44 @@ fn locale_date(d: &Data, pattern: &str, date: Date) -> String {
 /// Whether Spanish says `e` and not `y` before `word`: it starts with the sound of `i`.
 fn spanish_i(word: &str) -> bool {
     let w = word.trim_start().to_lowercase();
-    (w.starts_with('i')
-        && !w.starts_with("ie")
-        && !w.starts_with("ia")
-        && !w.starts_with("io")
-        && !w.starts_with("iu"))
-        || (w.starts_with("hi")
-            && !w.starts_with("hie")
-            && !w.starts_with("hia")
-            && !w.starts_with("hio")
-            && !w.starts_with("hiu"))
+    let rest = w.strip_prefix('h').unwrap_or(&w);
+    if rest.starts_with('í') {
+        return true;
+    }
+    let Some(after_i) = rest.strip_prefix('i') else {
+        return false;
+    };
+    !after_i.starts_with(['a', 'e', 'o', 'u', 'á', 'é', 'ó', 'ú'])
 }
 
 /// Whether Spanish says `u` and not `o` before `word`: it starts with the sound of `o`.
 fn spanish_o(word: &str) -> bool {
     let w = word.trim_start().to_lowercase();
-    w.starts_with('o') || w.starts_with("ho") || w.starts_with('8')
+    let rest = w.strip_prefix('h').unwrap_or(&w);
+    rest.starts_with(['o', 'ó']) || w.starts_with('8')
+}
+
+/// Substitutes `{0}` with `a` and `{1}` with `b` in a single pass over `pattern` so literal
+/// placeholders inside `a` or `b` are never re-scanned.
+fn substitute_pair(pattern: &str, a: &str, b: &str) -> String {
+    let mut out = String::with_capacity(pattern.len() + a.len() + b.len());
+    let mut rest = pattern;
+    while let Some(brace) = rest.find('{') {
+        out.push_str(&rest[..brace]);
+        rest = &rest[brace..];
+        if let Some(after) = rest.strip_prefix("{0}") {
+            out.push_str(a);
+            rest = after;
+        } else if let Some(after) = rest.strip_prefix("{1}") {
+            out.push_str(b);
+            rest = after;
+        } else {
+            out.push('{');
+            rest = &rest[1..];
+        }
+    }
+    out.push_str(rest);
+    out
 }
 
 fn join<S: AsRef<str>>(lang: &str, kind: ListKind, p: &data::ListPattern, items: &[S]) -> String {
@@ -331,23 +353,22 @@ fn join<S: AsRef<str>>(lang: &str, kind: ListKind, p: &data::ListPattern, items:
             _ => pattern.to_string(),
         }
     };
-    let put = |pattern: &str, a: &str, b: &str| pattern.replace("{0}", a).replace("{1}", b);
     match items {
         [] => String::new(),
         [one] => one.as_ref().to_string(),
-        [a, b] => put(&last_join(p.two, b.as_ref()), a.as_ref(), b.as_ref()),
+        [a, b] => substitute_pair(&last_join(p.two, b.as_ref()), a.as_ref(), b.as_ref()),
         [first, middle @ .., last] => {
             // From the end: the last two, then each before them, then the first.
             let (second_last, between) = middle.split_last().expect("three or more items");
-            let mut tail = put(
+            let mut tail = substitute_pair(
                 &last_join(p.end, last.as_ref()),
                 second_last.as_ref(),
                 last.as_ref(),
             );
             for item in between.iter().rev() {
-                tail = put(p.middle, item.as_ref(), &tail);
+                tail = substitute_pair(p.middle, item.as_ref(), &tail);
             }
-            put(p.start, first.as_ref(), &tail)
+            substitute_pair(p.start, first.as_ref(), &tail)
         }
     }
 }
@@ -360,5 +381,112 @@ mod tests {
     fn plain_numbers_have_no_negative_zero() {
         assert_eq!(Formats::new().number(-0.001, 1), "0.0");
         assert_eq!(Formats::new().number(-2.5, 1), "-2.5");
+    }
+
+    #[test]
+    fn list_preserves_literal_placeholders_in_items() {
+        let en = Formats::for_locale("en-US");
+        assert_eq!(
+            en.list(&["item {1}", "next"], ListKind::And),
+            "item {1} and next"
+        );
+        assert_eq!(
+            en.list(&["a {1}", "b {0}", "c {1}"], ListKind::And),
+            "a {1}, b {0}, and c {1}"
+        );
+        assert_eq!(
+            en.list(&["a {1}", "b {1}", "c {0}", "d {1}"], ListKind::Or),
+            "a {1}, b {1}, c {0}, or d {1}"
+        );
+        let ja = Formats::for_locale("ja-JP");
+        assert_eq!(
+            ja.list(&["{1}あ", "{0}い", "{1}う"], ListKind::And),
+            "{1}あ、{0}い、{1}う"
+        );
+    }
+
+    #[test]
+    fn join_handles_reversed_placeholders_without_rescanning() {
+        let reversed = data::ListPattern {
+            two: "{1} then {0}",
+            start: "{1}; {0}",
+            middle: "{1}; {0}",
+            end: "{1} & {0}",
+        };
+        assert_eq!(
+            join("en", ListKind::And, &reversed, &["first {1}", "second {0}"]),
+            "second {0} then first {1}"
+        );
+        assert_eq!(
+            join("en", ListKind::And, &reversed, &["a {1}", "b {0}", "c {1}"]),
+            "c {1} & b {0}; a {1}"
+        );
+        assert_eq!(
+            substitute_pair("{{0}} {2} {1} {", "A {1}", "B {0}"),
+            "{A {1}} {2} B {0} {"
+        );
+    }
+
+    #[test]
+    fn locale_date_saturates_extreme_year_offset() {
+        let th = Formats::for_locale("th-TH");
+        assert_eq!(
+            th.date(Date::new(i32::MAX, 1, 1)),
+            format!("1/1/{}", i32::MAX)
+        );
+        assert_eq!(
+            th.date_long(Date::new(i32::MAX, 1, 1)),
+            format!("1 มกราคม {}", i32::MAX)
+        );
+        assert_eq!(th.date(Date::new(2026, 3, 9)), "9/3/2569");
+    }
+
+    #[test]
+    fn spanish_euphony_handles_accented_i_and_o() {
+        let es = Formats::for_locale("es-ES");
+        // Accented í / hí start with /i/ and take "e".
+        assert_eq!(es.list(&["oro", "ídolo"], ListKind::And), "oro e ídolo");
+        assert_eq!(es.list(&["agua", "hígado"], ListKind::And), "agua e hígado");
+        assert_eq!(
+            es.list(&["uno", "dos", "Íñigo"], ListKind::And),
+            "uno, dos e Íñigo"
+        );
+        assert_eq!(
+            es.list(&["uno", "dos", "Híbrido"], ListKind::And),
+            "uno, dos e Híbrido"
+        );
+        // Diphthongs keep "y".
+        assert_eq!(es.list(&["agua", "hielo"], ListKind::And), "agua y hielo");
+        assert_eq!(es.list(&["oro", "hierro"], ListKind::And), "oro y hierro");
+        assert_eq!(
+            es.list(&["átomos", "iones"], ListKind::And),
+            "átomos y iones"
+        );
+        assert_eq!(es.list(&["átomos", "ión"], ListKind::And), "átomos y ión");
+        assert_eq!(
+            es.list(&["sílaba", "hiato"], ListKind::And),
+            "sílaba y hiato"
+        );
+        // Accented ó / hó and 8 start with /o/ and take "u".
+        assert_eq!(
+            es.list(&["música", "ópera"], ListKind::Or),
+            "música u ópera"
+        );
+        assert_eq!(
+            es.list(&["teatro", "Ópera"], ListKind::Or),
+            "teatro u Ópera"
+        );
+        assert_eq!(es.list(&["casa", "hórreo"], ListKind::Or), "casa u hórreo");
+        assert_eq!(
+            es.list(&["casa", "Hóspede"], ListKind::Or),
+            "casa u Hóspede"
+        );
+        assert_eq!(
+            es.list(&["abeja", "hormiga"], ListKind::Or),
+            "abeja u hormiga"
+        );
+        assert_eq!(es.list(&["siete", "ocho"], ListKind::Or), "siete u ocho");
+        assert_eq!(es.list(&["7", "8"], ListKind::Or), "7 u 8");
+        assert_eq!(es.list(&["uno", "dos"], ListKind::Or), "uno o dos");
     }
 }

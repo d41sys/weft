@@ -137,6 +137,14 @@ const DROPPED: &[&str] = &[
     "script", "style", "head", "title", "template", "noscript", "svg",
 ];
 
+/// Elements in `DROPPED` that are foreign XML elements and may self-close (`<svg/>`). HTML
+/// elements (including raw-text elements like `script`, `style`, `title`, and `noscript`) never
+/// self-close under HTML5 parsing rules.
+const SELF_CLOSING_DROPPED: &[&str] = &["svg"];
+
+/// Elements in `DROPPED` that may legitimately nest inside themselves.
+const NESTABLE_DROPPED: &[&str] = &["svg", "template"];
+
 /// Elements that are a paragraph apart from what is around them.
 const PARAGRAPH: &[&str] = &[
     "p",
@@ -321,7 +329,10 @@ fn tag(html: &str, i: usize, gap: &mut Gap, pre: &mut u32) -> usize {
     let name = &html[name_start..name_end];
     let after = end_of_tag(b, name_end);
     let is = |list: &[&str]| list.iter().any(|n| n.eq_ignore_ascii_case(name));
-    let self_closing = after >= 2 && b[after - 2] == b'/';
+    let self_closing = is(SELF_CLOSING_DROPPED)
+        && after >= name_end + 2
+        && b[after - 1] == b'>'
+        && b[after - 2] == b'/';
     if !closing && !self_closing && is(DROPPED) {
         return skip_to_close(html, after, name);
     }
@@ -371,22 +382,56 @@ fn end_of_tag(b: &[u8], from: usize) -> usize {
     b.len()
 }
 
+fn is_tag_name_end(b: Option<&u8>) -> bool {
+    b.is_none_or(|&c| c.is_ascii_whitespace() || matches!(c, b'>' | b'/'))
+}
+
 /// The place after the end tag of `name`, searched from `from`; the end of the text when there
 /// is none (an element left open drops what follows, as it would hide it).
 fn skip_to_close(html: &str, from: usize, name: &str) -> usize {
     let b = html.as_bytes();
+    let name_bytes = name.as_bytes();
+    let nestable = NESTABLE_DROPPED
+        .iter()
+        .any(|n| n.eq_ignore_ascii_case(name));
+    let can_self_close = SELF_CLOSING_DROPPED
+        .iter()
+        .any(|n| n.eq_ignore_ascii_case(name));
+    let mut depth = 1usize;
     let mut at = from;
     while let Some(p) = b[at..].iter().position(|&c| c == b'<') {
         let start = at + p;
-        let rest = &b[start + 2..];
-        if b.get(start + 1) == Some(&b'/')
-            && rest.len() >= name.len()
-            && rest[..name.len()].eq_ignore_ascii_case(name.as_bytes())
-            && rest
-                .get(name.len())
-                .is_none_or(|c| !c.is_ascii_alphanumeric())
+        if b.get(start + 1) == Some(&b'/') {
+            if let Some(rest) = b.get(start + 2..)
+                && rest.len() >= name_bytes.len()
+                && rest[..name_bytes.len()].eq_ignore_ascii_case(name_bytes)
+                && is_tag_name_end(rest.get(name_bytes.len()))
+            {
+                let next = end_of_tag(b, start + 2 + name_bytes.len());
+                depth -= 1;
+                if depth == 0 {
+                    return next;
+                }
+                at = next;
+                continue;
+            }
+        } else if nestable
+            && let Some(rest) = b.get(start + 1..)
+            && rest.len() >= name_bytes.len()
+            && rest[..name_bytes.len()].eq_ignore_ascii_case(name_bytes)
+            && is_tag_name_end(rest.get(name_bytes.len()))
         {
-            return end_of_tag(b, start + 2 + name.len());
+            let name_end = start + 1 + name_bytes.len();
+            let next = end_of_tag(b, name_end);
+            let self_closing = can_self_close
+                && next >= name_end + 2
+                && b[next - 1] == b'>'
+                && b[next - 2] == b'/';
+            if !self_closing {
+                depth = depth.saturating_add(1);
+            }
+            at = next;
+            continue;
         }
         at = start + 1;
     }
@@ -502,6 +547,7 @@ pub fn rtf_to_text(rtf: &str) -> String {
                     break;
                 }
                 stack.push(cur);
+                high = None;
                 i += 1;
             }
             b'}' => {
@@ -509,6 +555,7 @@ pub fn rtf_to_text(rtf: &str) -> String {
                     Some(g) => cur = g,
                     None => break,
                 }
+                high = None;
                 i += 1;
             }
             b'\\' => {
@@ -517,7 +564,7 @@ pub fn rtf_to_text(rtf: &str) -> String {
                 match c {
                     b'\\' | b'{' | b'}' => {
                         i += 1;
-                        rtf_char(&mut out, cur.skip, &mut pass, char::from(c));
+                        rtf_char(&mut out, cur.skip, &mut pass, &mut high, char::from(c));
                     }
                     b'\'' => {
                         let hex = rtf
@@ -529,7 +576,7 @@ pub fn rtf_to_text(rtf: &str) -> String {
                                 0x80..=0x9f => CP1252[usize::from(v - 0x80)],
                                 v => char::from(v),
                             };
-                            rtf_char(&mut out, cur.skip, &mut pass, ch);
+                            rtf_char(&mut out, cur.skip, &mut pass, &mut high, ch);
                         } else {
                             i += 1;
                         }
@@ -541,15 +588,15 @@ pub fn rtf_to_text(rtf: &str) -> String {
                     }
                     b'~' => {
                         i += 1;
-                        rtf_char(&mut out, cur.skip, &mut pass, ' ');
+                        rtf_char(&mut out, cur.skip, &mut pass, &mut high, ' ');
                     }
                     b'_' => {
                         i += 1;
-                        rtf_char(&mut out, cur.skip, &mut pass, '-');
+                        rtf_char(&mut out, cur.skip, &mut pass, &mut high, '-');
                     }
                     b'\n' | b'\r' => {
                         i += 1;
-                        rtf_char(&mut out, cur.skip, &mut pass, '\n');
+                        rtf_char(&mut out, cur.skip, &mut pass, &mut high, '\n');
                     }
                     c if c.is_ascii_alphabetic() => {
                         let end = i + b[i..]
@@ -590,11 +637,12 @@ pub fn rtf_to_text(rtf: &str) -> String {
                             _ => None,
                         };
                         if let Some(ch) = literal {
-                            rtf_char(&mut out, cur.skip, &mut pass, ch);
+                            rtf_char(&mut out, cur.skip, &mut pass, &mut high, ch);
                         } else if word == "uc" {
                             cur.fallback =
                                 param.map_or(1, |n| (n.max(0) as usize).min(RTF_MAX_FALLBACK));
                         } else if word == "u"
+                            && !cur.skip
                             && let Some(n) = param
                         {
                             let unit = (n & 0xffff) as u16;
@@ -606,14 +654,13 @@ pub fn rtf_to_text(rtf: &str) -> String {
                                     high = Some(h);
                                     None
                                 }
+                                (_, 0) => None,
                                 (_, u) => char::from_u32(u32::from(u)),
                             };
-                            if !cur.skip {
-                                if let Some(ch) = ch {
-                                    out.push(ch);
-                                }
-                                pass = cur.fallback;
+                            if let Some(ch) = ch {
+                                out.push(ch);
                             }
+                            pass = cur.fallback;
                         }
                     }
                     _ => {
@@ -625,7 +672,7 @@ pub fn rtf_to_text(rtf: &str) -> String {
             _ => {
                 let ch = rtf[i..].chars().next().unwrap_or('\u{fffd}');
                 i += ch.len_utf8();
-                rtf_char(&mut out, cur.skip, &mut pass, ch);
+                rtf_char(&mut out, cur.skip, &mut pass, &mut high, ch);
             }
         }
     }
@@ -633,8 +680,8 @@ pub fn rtf_to_text(rtf: &str) -> String {
     out
 }
 
-/// Adds `c` unless the group is dropped or it is a stand-in for a `\uN`.
-fn rtf_char(out: &mut String, skip: bool, pass: &mut usize, c: char) {
+/// Adds `c` unless the group is dropped, it is a stand-in for a `\uN`, or it is NUL.
+fn rtf_char(out: &mut String, skip: bool, pass: &mut usize, high: &mut Option<u16>, c: char) {
     if skip {
         return;
     }
@@ -642,19 +689,25 @@ fn rtf_char(out: &mut String, skip: bool, pass: &mut usize, c: char) {
         *pass -= 1;
         return;
     }
-    out.push(c);
+    *high = None;
+    if c != '\0' {
+        out.push(c);
+    }
 }
 
 // ---- Files ----
 
-/// The path a `file://` address names; `None` for another address, or one that names a file by
-/// number (which only the system can resolve).
+/// The path a `file://` address names; `None` for another address, one with embedded NUL bytes,
+/// or one that names a file by number (which only the system can resolve).
 #[cfg(any(target_os = "macos", test))]
 pub fn path_of_file_url(url: &str) -> Option<PathBuf> {
-    let rest = url.strip_prefix("file://")?;
-    let path = match rest.strip_prefix("localhost") {
-        Some(p) => p,
-        None => rest,
+    let rest = url
+        .get(..7)
+        .filter(|s| s.eq_ignore_ascii_case("file://"))
+        .map(|_| &url[7..])?;
+    let path = match rest.get(..9) {
+        Some(host) if host.eq_ignore_ascii_case("localhost") => &rest[9..],
+        _ => rest,
     };
     if !path.starts_with('/') || path.starts_with("/.file/") {
         return None;
@@ -663,16 +716,21 @@ pub fn path_of_file_url(url: &str) -> Option<PathBuf> {
     let mut bytes = Vec::with_capacity(b.len());
     let mut i = 0;
     while i < b.len() {
-        if b[i] == b'%' {
+        let byte = if b[i] == b'%' {
             let v = path
                 .get(i + 1..i + 3)
                 .and_then(|h| u8::from_str_radix(h, 16).ok())?;
-            bytes.push(v);
             i += 3;
+            v
         } else {
-            bytes.push(b[i]);
+            let v = b[i];
             i += 1;
+            v
+        };
+        if byte == 0 {
+            return None;
         }
+        bytes.push(byte);
     }
     #[cfg(unix)]
     {
@@ -924,5 +982,111 @@ mod tests {
             rtf_to_text(r"{\rtf1 \uc999999999 \u65?12345678901234567890}"),
             "A67890"
         );
+    }
+
+    #[test]
+    fn skip_to_close_handles_trailing_open_angle_without_panicking() {
+        for input in [
+            "<script><",
+            "<style><",
+            "<svg><",
+            "<title><",
+            "<template><",
+            "<noscript><",
+            "<head><",
+            "<script></",
+            "<svg></",
+        ] {
+            assert_eq!(html_to_text(input), "", "{input:?}");
+        }
+        assert_eq!(html_to_text("ok<script><"), "ok");
+        assert_eq!(html_to_text("ok<svg><"), "ok");
+        assert_eq!(html_to_text("ok<script></"), "ok");
+    }
+
+    #[test]
+    fn raw_text_elements_never_self_close_and_nested_svg_template_skip_cleanly() {
+        // HTML5 raw-text / HTML dropped elements cannot self-close with `/>`.
+        assert_eq!(html_to_text("<script/>alert(1)</script>"), "");
+        assert_eq!(
+            html_to_text("<script src=//evil/>alert(1)</script>after"),
+            "after"
+        );
+        assert_eq!(
+            html_to_text("<style/>body{display:none}</style>after"),
+            "after"
+        );
+        assert_eq!(html_to_text("<title/>secret</title>after"), "after");
+        assert_eq!(html_to_text("<noscript/>hidden</noscript>after"), "after");
+        assert_eq!(html_to_text("<head/>meta</head>after"), "after");
+        assert_eq!(html_to_text("<template/>hidden</template>after"), "after");
+
+        // Foreign `<svg/>` may self-close only when properly terminated by `/>`.
+        assert_eq!(html_to_text("<svg/>visible"), "visible");
+        assert_eq!(html_to_text("<svg width=\"10\" />visible"), "visible");
+        assert_eq!(html_to_text("a<svg /"), "a");
+        assert_eq!(html_to_text("a<svg /x"), "a");
+
+        // Nested `<svg>` and `<template>` track depth to the matching outer end tag.
+        assert_eq!(html_to_text("<svg><svg>a</svg>LEAK</svg>after"), "after");
+        assert_eq!(html_to_text("<svg><SVG>a</SVG>LEAK</svg>after"), "after");
+        assert_eq!(html_to_text("<svg><svg/>a</svg>after"), "after");
+        assert_eq!(
+            html_to_text("<svg><svg-icon>a</svg-icon>b</svg>after"),
+            "after"
+        );
+        assert_eq!(
+            html_to_text("<template><template>a</template>LEAK</template>after"),
+            "after"
+        );
+        assert_eq!(
+            html_to_text("<template><template/>a</template>LEAK</template>after"),
+            "after"
+        );
+        // Raw-text `<script>` does not nest: string literals inside script do not swallow text.
+        assert_eq!(
+            html_to_text("<script>let s = \"<script>\";</script>after"),
+            "after"
+        );
+        assert_eq!(html_to_text(&"<svg>".repeat(50_000)), "");
+    }
+
+    #[test]
+    fn rtf_drops_nul_and_isolates_surrogates_across_groups() {
+        // NUL escapes and literal NUL bytes are never emitted.
+        assert_eq!(rtf_to_text(r"{\rtf1 a\u0?b}"), "ab");
+        assert_eq!(rtf_to_text(r"{\rtf1 a\u65536?b}"), "ab");
+        assert_eq!(rtf_to_text(r"{\rtf1 a\'00b}"), "ab");
+        assert_eq!(rtf_to_text("{\\rtf1 a\0b}"), "ab");
+
+        // High surrogate inside a skipped or separate group must never leak out.
+        assert_eq!(rtf_to_text(r"{\rtf1{\*\ignored \u-10179?}a\u-8704?}"), "a");
+        assert_eq!(rtf_to_text(r"{\rtf1{\*\ignored \u-10179?}\u-8704?}"), "");
+        assert_eq!(rtf_to_text(r"{\rtf1{\u-10179?}\u-8704?}"), "");
+        assert_eq!(rtf_to_text(r"{\rtf1 \u-10179?a\u-8704?}"), "a");
+
+        // A valid adjacent surrogate pair in the same active group still decodes.
+        assert_eq!(rtf_to_text(r"{\rtf1 \u-10179?\u-8704?}"), "😀");
+    }
+
+    #[test]
+    fn file_urls_reject_nul_and_match_localhost_case_insensitively() {
+        assert_eq!(
+            path_of_file_url("file://LOCALHOST/tmp/a").as_deref(),
+            Some(Path::new("/tmp/a"))
+        );
+        assert_eq!(
+            path_of_file_url("file://LocalHost/tmp/a").as_deref(),
+            Some(Path::new("/tmp/a"))
+        );
+        assert_eq!(
+            path_of_file_url("FILE://LOCALHOST/tmp/a").as_deref(),
+            Some(Path::new("/tmp/a"))
+        );
+        assert_eq!(path_of_file_url("file://localhost.evil/tmp/a"), None);
+        assert_eq!(path_of_file_url("file:///tmp/a%00b"), None);
+        assert_eq!(path_of_file_url("file:///tmp/a\0b"), None);
+        assert_eq!(path_of_file_url("file://localhost/tmp/%00"), None);
+        assert_eq!(path_of_file_url("file://ééééé/a"), None);
     }
 }

@@ -1,6 +1,8 @@
 //! Hosts anything that can say what to draw and take pointer, key and text input, in a window or
 //! offscreen.
 
+#[cfg(target_family = "wasm")]
+use std::cell::Cell;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::ops::Range;
@@ -152,6 +154,18 @@ impl KeyEvent {
     }
 }
 
+/// One segment (clause) of an active IME composition, with its UTF-8 byte range inside the
+/// marked text and whether it is the currently selected/active clause.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PreeditClause {
+    /// UTF-8 byte range inside the marked text (`start <= end <= text.len()`), always on valid
+    /// UTF-8 character boundaries.
+    pub range: Range<usize>,
+    /// True when this clause is the active/selected conversion clause (e.g. macOS
+    /// `NSUnderlineStyleThick`), drawn with a thicker underline.
+    pub selected: bool,
+}
+
 /// What the person asked of the text that has the keys, from the menu: the edits every text
 /// control has.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -171,7 +185,7 @@ pub enum EditCommand {
 }
 
 /// What drawing a frame cost and left on the GPU: told to the scene after each frame it drew.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct DrawReport {
     /// Milliseconds the window took to draw and present the frame: encoding, submitting and
     /// the wait of the present, which is where a slow GPU shows. It is the time on the thread of
@@ -179,6 +193,8 @@ pub struct DrawReport {
     pub ms: f32,
     /// What the renderer holds on the GPU after it.
     pub gpu: weft_gfx::GpuUse,
+    /// The GPU time of this frame, if sampled. Read the result after a later frame.
+    pub gpu_timing: Option<weft_gfx::GpuTiming>,
 }
 
 /// Wakes the window's event loop from any thread: what a scene calls when something it waits
@@ -204,6 +220,11 @@ pub trait Scene {
 
     /// A frame was drawn and presented (not one the system could not take): what it cost.
     fn drawn(&mut self, _report: DrawReport) {}
+
+    /// Whether to sample the GPU time of the next frame, when the device can do so.
+    fn wants_gpu_timing(&self) -> bool {
+        false
+    }
 
     /// The window's loop has ended and the application is about to (the windows were closed,
     /// or the system quits it): the last call the main scene gets. Not called in a page, which
@@ -303,8 +324,7 @@ pub trait Scene {
         false
     }
 
-    /// `files_over` for whatever is dragged over the window, which on a page is also text, an
-    /// address or a picture. Files go to `files_over`.
+    /// `files_over` for whatever is dragged over the window. Files go to `files_over`.
     fn payload_over(&mut self, dragged: &Dragged, at: Point) {
         if let Dragged::Files(paths) = dragged {
             self.files_over(paths, at);
@@ -320,9 +340,15 @@ pub trait Scene {
     }
 
     /// What a drop of the drag that is over the window would be: `None` when the element under
-    /// the pointer refuses it. A page shows it as the pointer of the drag.
+    /// the pointer refuses it. Hosts with typed drags use it for the drag's pointer.
     fn drop_action(&self) -> Option<DropAction> {
         Some(DropAction::Copy)
+    }
+
+    /// When a source gives the same drop in two forms, whether the target asks for `preferred`
+    /// instead of `fallback`. A handler that does not filter drops keeps the fallback.
+    fn prefers_drop(&mut self, _preferred: &Dragged, _fallback: &Dragged, _at: Point) -> bool {
+        false
     }
 
     /// The person took something out of the window: what and where, once. The window starts the
@@ -404,6 +430,15 @@ pub trait Scene {
     fn add_font(&mut self, _data: Vec<u8>) -> Result<Vec<String>, String> {
         Err("this scene takes no fonts".to_string())
     }
+
+    /// A shared handle to this scene's `FontSystem`, if it has one, so secondary windows opened
+    /// on the same host share one font database, shape cache, and registered custom fonts.
+    fn shared_fonts(&mut self) -> Option<FontSystem> {
+        None
+    }
+
+    /// Adopts a shared `FontSystem` from the host or parent window.
+    fn share_fonts(&mut self, _fonts: FontSystem) {}
 
     /// The scene's own choice of appearance for its window: `Some(true)` dark, `Some(false)`
     /// light, `None` to follow the system. Looked at after every input; the window's frame and
@@ -551,6 +586,20 @@ pub trait Scene {
     /// `selected` is the input method's own caret or highlighted part, in UTF-16 units of
     /// `text`. An empty `text` ends the marking.
     fn ime_marked(&mut self, _text: &str, _selected: Range<usize>, _replace: Option<Range<usize>>) {
+    }
+
+    /// Like [`Scene::ime_marked`], carrying explicit composition clauses parsed from the
+    /// platform's attributed marked string (e.g. macOS multi-clause Japanese/Chinese conversion).
+    /// Each clause's `range` is a UTF-8 byte range inside `text`. When `clauses` is empty, the
+    /// scene falls back to [`Scene::ime_marked`].
+    fn ime_marked_with_clauses(
+        &mut self,
+        text: &str,
+        selected: Range<usize>,
+        replace: Option<Range<usize>>,
+        _clauses: &[PreeditClause],
+    ) {
+        self.ime_marked(text, selected, replace);
     }
 
     /// The input method puts `text` in the text, in the place of `replace`, or, with none, of
@@ -720,6 +769,9 @@ struct Win {
     /// Shared with the text input of the window view, which the system calls between the
     /// events of the loop.
     scene: SharedScene,
+    /// OLE must release its drop target before the surface gives back the window.
+    #[cfg(target_os = "windows")]
+    win_drop: crate::desktop::win_drop::Registration,
     surf: Surf,
     scale: f32,
     /// The adapter for assistive tools.
@@ -841,9 +893,8 @@ struct Host {
     /// The canvas of the page and the surface made for it, until the window takes them.
     #[cfg(target_family = "wasm")]
     canvas: Option<WebCanvas>,
-    /// A page said its device was lost.
     #[cfg(target_family = "wasm")]
-    said_lost: bool,
+    recovery: WebRecovery,
 }
 
 /// What a page's one window is made on.
@@ -851,6 +902,25 @@ struct Host {
 struct WebCanvas {
     canvas: web_sys::HtmlCanvasElement,
     surface: Option<wgpu::Surface<'static>>,
+}
+
+#[cfg(target_family = "wasm")]
+type WebGpu = Result<(Gpu, wgpu::Surface<'static>), String>;
+
+/// Whether the page can ask for a new device after a loss. The result stays on the page's
+/// thread: the event proxy only tells the host when to look for it.
+#[cfg(target_family = "wasm")]
+#[derive(Default)]
+enum WebRecovery {
+    #[default]
+    Ready,
+    Pending(Rc<Cell<Option<WebGpu>>>),
+    Failed,
+}
+
+#[cfg(target_family = "wasm")]
+fn web_gpu_wake(proxy: EventLoopProxy<HostEvent>) -> impl Fn() + Clone + Send {
+    move || drop(proxy.send_event(HostEvent::GpuChanged))
 }
 
 /// A drag of files from another program that is over the window.
@@ -1216,6 +1286,14 @@ impl Win {
             .resize(Size::new(pw as f32 / scale, ph as f32 / scale), scale);
     }
 
+    /// Restarts frame timing after the old renderer was replaced.
+    fn gpu_rebuilt(&mut self) {
+        self.released = false;
+        self.last_tick = None;
+        self.clock.reset_phase();
+        self.sync_pacing();
+    }
+
     fn redraw(&mut self) {
         // A phone's app that is in the background draws nothing: its GPU work is refused.
         #[cfg(mobile)]
@@ -1247,13 +1325,9 @@ impl Win {
         self.released = false;
         let (animating, delay) = {
             let mut scene = self.scene.borrow_mut();
+            let time_gpu = scene.wants_gpu_timing();
             let (list, fonts) = scene.frame();
-            let started = Instant::now();
-            if self.surf.draw(fonts, list).is_some() {
-                let report = DrawReport {
-                    ms: started.elapsed().as_secs_f32() * 1e3,
-                    gpu: self.surf.renderer.usage(),
-                };
+            if let Some(report) = self.surf.draw(fonts, list, time_gpu) {
                 scene.drawn(report);
             }
             (scene.is_animating(), scene.frame_delay())
@@ -1494,14 +1568,18 @@ impl Win {
         clicks
     }
 
-    /// The earliest moment the window is to be woken for: its blink or what the scene waits for,
-    /// or its idle trim.
-    fn deadline(&self) -> Option<Instant> {
+    /// The earliest moment the window is to be woken, for a frame it can draw or its idle trim.
+    fn deadline(&self, can_draw: bool) -> Option<Instant> {
+        let (wake, frame) = if can_draw {
+            (self.wake_at, self.frame_at)
+        } else {
+            (None, None)
+        };
         #[cfg(mobile)]
         let touch = self.touch_at;
         #[cfg(not(mobile))]
         let touch = None;
-        [self.wake_at, self.frame_at, self.trim.deadline(), touch]
+        [wake, frame, self.trim.deadline(), touch]
             .into_iter()
             .flatten()
             .min()
@@ -1569,6 +1647,11 @@ impl Host {
                 .with_title_hidden(bar != chrome::TitleBar::Standard)
                 .with_fullsize_content_view(bar.is_full_size())
         };
+        #[cfg(target_os = "windows")]
+        let attrs = {
+            use winit::platform::windows::WindowAttributesExtWindows;
+            attrs.with_drag_and_drop(false)
+        };
         #[cfg(target_family = "wasm")]
         let _ = size;
         #[cfg(target_family = "wasm")]
@@ -1621,9 +1704,21 @@ impl Host {
             window.set_theme(Some(if d { Theme::Dark } else { Theme::Light }));
         }
         let dark_now = window_dark(&window);
+        let shared_fonts = (id != WindowId::MAIN)
+            .then(|| {
+                self.main
+                    .scene
+                    .try_borrow_mut()
+                    .ok()
+                    .and_then(|mut main| main.shared_fonts())
+            })
+            .flatten();
         {
             let proxy = self.proxy.clone();
             let mut scene = scene.borrow_mut();
+            if let Some(fonts) = shared_fonts {
+                scene.share_fonts(fonts);
+            }
             scene.attach(Arc::new(move || {
                 drop(proxy.send_event(HostEvent::Wake(id)));
             }));
@@ -1648,9 +1743,19 @@ impl Host {
                 None
             }
         };
+        #[cfg(target_os = "windows")]
+        let win_drop = {
+            let proxy = self.proxy.clone();
+            crate::desktop::win_drop::Registration::new(&window, Rc::clone(scene), move || {
+                drop(proxy.send_event(HostEvent::Wake(id)));
+            })
+            .map_err(|e| format!("cannot register the window for drag and drop: {e}"))?
+        };
         let mut win = Win {
             id,
             scene: Rc::clone(scene),
+            #[cfg(target_os = "windows")]
+            win_drop,
             surf,
             scale,
             tool,
@@ -1746,11 +1851,15 @@ impl Host {
         }
         let Win {
             scene,
+            #[cfg(target_os = "windows")]
+            win_drop,
             surf,
             tool,
             view,
             ..
         } = win;
+        #[cfg(target_os = "windows")]
+        drop(win_drop);
         if let Some(view) = view {
             input::uninstall(view);
         }
@@ -2041,7 +2150,6 @@ impl Host {
     #[cfg(target_family = "wasm")]
     fn page_event(&mut self, el: &ActiveEventLoop, event: web::PageEvent) {
         use web::PageEvent;
-        use web::files::Drag;
         let Some(id) = self.ids.get(&WindowId::MAIN).copied() else {
             return;
         };
@@ -2056,42 +2164,6 @@ impl Host {
                 win.after_input();
             }
             PageEvent::Media => win.sync_scheme(),
-            PageEvent::Files(Drag::Over { count, at }) => {
-                // The canvas hears nothing of a drag that began elsewhere, but the drag says where it is.
-                win.pointer = at;
-                if !win.hovering.active {
-                    win.hovering = Hovering {
-                        active: true,
-                        ..Hovering::default()
-                    };
-                }
-                if win.hovering.paths.len() != count {
-                    win.hovering.paths = web::files::placeholders(count);
-                    win.hovering.fresh = true;
-                }
-            }
-            PageEvent::Files(Drag::Left) => {
-                if win.hovering.active {
-                    win.hovering = Hovering::default();
-                }
-                // Also for a drag of text or an address, which `hovering` does not hold.
-                win.scene.borrow_mut().files_left();
-                win.after_input();
-            }
-            PageEvent::Files(Drag::Kind { dragged, at }) => {
-                win.pointer = at;
-                win.scene.borrow_mut().payload_over(&dragged, at);
-                win.after_input();
-            }
-            PageEvent::Files(Drag::Typed { dragged, at }) => {
-                win.pointer = at;
-                win.scene.borrow_mut().payload_dropped(dragged, at);
-                win.after_input();
-            }
-            PageEvent::Files(Drag::Drop { paths, at }) => {
-                win.pointer = at;
-                win.dropped = paths;
-            }
         }
     }
 
@@ -2100,13 +2172,10 @@ impl Host {
     /// the scenes hold is not touched, so the windows come back as they were. A device that
     /// cannot be made again ends the run with that said.
     #[cfg(not(target_family = "wasm"))]
-    fn recover_gpu(&mut self, el: &ActiveEventLoop) {
-        let Some(gpu) = self.gpu.as_mut() else {
-            return;
+    fn recover_gpu(&mut self, el: &ActiveEventLoop) -> bool {
+        let Some(gpu) = self.gpu.as_mut().filter(|gpu| gpu.is_lost()) else {
+            return true;
         };
-        if !gpu.is_lost() {
-            return;
-        }
         let probe = self
             .wins
             .values()
@@ -2115,7 +2184,7 @@ impl Host {
         if let Err(e) = gpu.recover(probe.as_ref()) {
             self.error = Some(format!("the GPU was lost and cannot be made again: {e}"));
             el.exit();
-            return;
+            return false;
         }
         for win in self.wins.values_mut() {
             if let Err(e) = win.surf.rebuild(gpu) {
@@ -2123,22 +2192,70 @@ impl Host {
                     "the GPU was lost and the window cannot be drawn on the new one: {e}"
                 ));
                 el.exit();
-                return;
+                return false;
             }
-            win.released = false;
-            win.last_tick = None;
-            win.clock.reset_phase();
-            win.sync_pacing();
+            win.gpu_rebuilt();
         }
+        true
     }
 
-    /// A page cannot make its device again from inside an event (the browser answers with
-    /// `await`), so a lost device is the end of its drawing, which is said.
+    /// Starts one request for a lost device. No frame can be drawn while the browser answers.
     #[cfg(target_family = "wasm")]
-    fn recover_gpu(&mut self, _el: &ActiveEventLoop) {
-        if self.gpu.as_ref().is_some_and(|g| g.is_lost()) && !self.said_lost {
-            self.said_lost = true;
-            web::warn("weft: the GPU device was lost; reload the page to draw again");
+    fn recover_gpu(&mut self, _el: &ActiveEventLoop) -> bool {
+        use winit::platform::web::WindowExtWebSys;
+
+        if !matches!(self.recovery, WebRecovery::Ready) {
+            return false;
+        }
+        let Some(gpu) = self.gpu.as_ref().filter(|gpu| gpu.is_lost()) else {
+            return true;
+        };
+        if let Some(win) = self.wins.values().next() {
+            let canvas = win
+                .surf
+                .window
+                .canvas()
+                .expect("the page's window has a canvas");
+            let proxy = self.proxy.clone();
+            let request = gpu.recover_canvas(canvas, web_gpu_wake(proxy.clone()));
+            let result = Rc::new(Cell::new(None));
+            self.recovery = WebRecovery::Pending(result.clone());
+            wasm_bindgen_futures::spawn_local(async move {
+                result.set(Some(request.await));
+                drop(proxy.send_event(HostEvent::GpuChanged));
+            });
+        }
+        false
+    }
+
+    /// Keeps the scene and replaces everything the canvas drew with.
+    #[cfg(target_family = "wasm")]
+    fn finish_gpu_recovery(&mut self) {
+        let WebRecovery::Pending(result) = &self.recovery else {
+            return;
+        };
+        let Some(result) = result.take() else {
+            return;
+        };
+        match result.and_then(|(gpu, surface)| {
+            if gpu.is_lost() {
+                return Err("the replacement device was lost".into());
+            }
+            if let Some(win) = self.wins.values_mut().next() {
+                win.surf.rebuild_on(&gpu, surface)?;
+                win.gpu_rebuilt();
+                win.surf.window.request_redraw();
+            }
+            self.gpu = Some(gpu);
+            Ok(())
+        }) {
+            Ok(()) => self.recovery = WebRecovery::Ready,
+            Err(e) => {
+                self.recovery = WebRecovery::Failed;
+                web::warn(&format!(
+                    "weft: the GPU device was lost and could not be made again; reload the page to draw again: {e}"
+                ));
+            }
         }
     }
 
@@ -2171,7 +2288,9 @@ impl Host {
 
     /// Draws the window and lets the self-drive know when it is the main window.
     fn redraw(&mut self, el: &ActiveEventLoop, winit_id: WinitId) {
-        self.recover_gpu(el);
+        if !self.recover_gpu(el) {
+            return;
+        }
         let Some(win) = self.wins.get_mut(&winit_id) else {
             return;
         };
@@ -2261,6 +2380,8 @@ impl ApplicationHandler<HostEvent> for Host {
             }
             #[cfg(target_family = "wasm")]
             HostEvent::Page(event) => self.page_event(el, event),
+            #[cfg(target_family = "wasm")]
+            HostEvent::GpuChanged => self.finish_gpu_recovery(),
         }
         self.apply_windows(el);
     }
@@ -2291,7 +2412,7 @@ impl ApplicationHandler<HostEvent> for Host {
     /// windows is first.
     fn about_to_wait(&mut self, el: &ActiveEventLoop) {
         self.apply_windows(el);
-        self.recover_gpu(el);
+        let can_draw = self.recover_gpu(el);
         self.sync_app();
         self.drive_turn(el);
         // What a phone does not tell the window: the room at its edges (Android's change with
@@ -2319,7 +2440,11 @@ impl ApplicationHandler<HostEvent> for Host {
             el.set_control_flow(ControlFlow::Poll);
             return;
         }
-        let mut deadline = self.wins.values().filter_map(Win::deadline).min();
+        let mut deadline = self
+            .wins
+            .values()
+            .filter_map(|win| win.deadline(can_draw))
+            .min();
         if polling {
             let at = Instant::now() + DRAG_POLL;
             deadline = Some(deadline.map_or(at, |d| d.min(at)));
@@ -2734,7 +2859,7 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
         #[cfg(target_family = "wasm")]
         canvas: None,
         #[cfg(target_family = "wasm")]
-        said_lost: false,
+        recovery: WebRecovery::default(),
     };
     #[cfg(not(target_family = "wasm"))]
     {
@@ -2748,7 +2873,7 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
         use winit::platform::web::EventLoopExtWebSys;
         // A page's GPU is asked for with `await`, so the loop starts when it has answered.
         wasm_bindgen_futures::spawn_local(async move {
-            match Gpu::for_canvas(&canvas).await {
+            match Gpu::for_canvas(&canvas, web_gpu_wake(host.proxy.clone())).await {
                 Ok((gpu, surface)) => {
                     for data in web::fetch_fonts(&canvas).await {
                         if let Err(e) = host.main.scene.borrow_mut().add_font(data) {

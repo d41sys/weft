@@ -1,5 +1,4 @@
-# What an assistive tool is given by the gallery: names, roles and states of the sidebar and the
-# buttons, the text of a field, and the place of a row of the long list.
+# What an assistive tool is given by the gallery, including the examples on Accessibility.
 #
 #   cargo run -p weft-gallery -- --script gallery/scripts/a11y.weft
 a11y on
@@ -30,3 +29,55 @@ expect-a11y row-0 role = list-item
 expect-a11y row-0 position = 1
 expect-a11y row-0 set_size = 10000
 expect-a11y rows set_size = 10000
+
+expect-a11y nav-accessibility role = list-item
+expect-a11y nav-accessibility name = Accessibility
+press nav-accessibility
+settle
+expect-a11y a11y-receipts role = switch
+expect-a11y a11y-receipts name = Read receipts
+expect-a11y a11y-receipts states contains checked
+press a11y-receipts
+expect-a11y a11y-receipts states contains unchecked
+expect-a11y a11y-reset role = button
+expect-a11y a11y-reset states contains disabled
+
+expect-a11y a11y-paragraph role = label
+expect-a11y a11y-paragraph name = A screen reader reads this paragraph as one node. The line can wrap and some words can be bold, but the sentence is still read in order.
+
+press a11y-next
+expect-a11y a11y-reply name = The report is ready.
+press a11y-next
+expect-a11y a11y-reply name = The report is ready. Two files were checked.
+press a11y-connection
+expect-a11y a11y-status name = Connection lost.
+tick 700
+
+expect-a11y a11y-rows role = list
+expect-a11y a11y-rows set_size = 10000
+expect-a11y a11y-row-1 role = list-item
+expect-a11y a11y-row-1 name = Sample row 1
+expect-a11y a11y-row-1 position = 1
+press a11y-jump
+settle
+expect-missing a11y-row-1
+expect-a11y a11y-row-7001 role = list-item
+expect-a11y a11y-row-7001 name = Sample row 7001
+expect-a11y a11y-row-7001 position = 7001
+expect-a11y a11y-row-7001 set_size = 10000
+
+press a11y-select
+expect-a11y a11y-name role = text-input
+expect-a11y a11y-name name = Contact name
+expect-a11y a11y-name value = Ada Lovelace
+expect-a11y a11y-name states contains focused
+expect a11y-name selection = 4,12
+move 700 745
+settle
+snapshot accessibility-light
+dark on
+settle
+snapshot accessibility-dark
+
+type Nguyễn
+expect-a11y a11y-name value = Ada Nguyễn

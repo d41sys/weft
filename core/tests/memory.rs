@@ -133,7 +133,14 @@ fn the_gpu_is_known_after_a_window_drew_and_not_before() {
         buffer_bytes: 8192,
     };
     Scene::frame(&mut rt);
-    Scene::drawn(&mut rt, DrawReport { ms: 1.0, gpu });
+    Scene::drawn(
+        &mut rt,
+        DrawReport {
+            ms: 1.0,
+            gpu,
+            gpu_timing: None,
+        },
+    );
     let json = rt.memory().to_json();
     assert_eq!(
         json["atlas"],

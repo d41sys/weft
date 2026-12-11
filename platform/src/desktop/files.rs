@@ -243,14 +243,62 @@ fn spawn(mut command: std::process::Command) -> bool {
         .is_ok()
 }
 
+/// Formats the `/select,"..."` raw argument for Windows Explorer, returning `None` if `path`
+/// is empty or contains `"`, `\r`, `\n`, or `\0`.
+#[cfg(any(windows, test))]
+fn explorer_select_arg(path: &Path) -> Option<String> {
+    let raw = path.display().to_string();
+    if raw.is_empty() || raw.contains(['"', '\r', '\n', '\0']) {
+        return None;
+    }
+    Some(format!("/select,\"{raw}\""))
+}
+
+/// Neutralizes a leading `-` on a relative path so CLI tools like `sushi` cannot parse it as an
+/// option flag.
+#[cfg(any(desktop_unix, all(test, unix)))]
+fn sushi_arg(path: &Path) -> std::ffi::OsString {
+    use std::os::unix::ffi::OsStrExt;
+    let bytes = path.as_os_str().as_bytes();
+    if bytes.starts_with(b"-") {
+        let mut out = std::ffi::OsString::with_capacity(bytes.len() + 2);
+        out.push("./");
+        out.push(path);
+        out
+    } else {
+        path.as_os_str().to_os_string()
+    }
+}
+
+/// Maximum width or height (in pixels) accepted for a shell icon bitmap.
+#[cfg(any(windows, test))]
+const MAX_ICON_SIDE: i32 = 4096;
+
+/// Computes the BGRA pixel buffer size in bytes for an icon bitmap of dimensions `w` x `h`,
+/// returning `None` if either dimension is non-positive, exceeds `MAX_ICON_SIDE`, or overflows
+/// `usize`.
+#[cfg(any(windows, test))]
+fn icon_buffer_bytes(w: i32, h: i32) -> Option<usize> {
+    if w <= 0 || h <= 0 || w > MAX_ICON_SIDE || h > MAX_ICON_SIDE {
+        return None;
+    }
+    usize::try_from(w)
+        .ok()?
+        .checked_mul(usize::try_from(h).ok()?)?
+        .checked_mul(4)
+}
+
 /// The file manager with `path` selected: Explorer's `/select,` on Windows; on Linux the file
 /// manager's own D-Bus interface, and the folder that holds it opened when there is none.
 pub(crate) fn reveal_in_file_manager(path: &Path) -> bool {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
+        let Some(arg) = explorer_select_arg(path) else {
+            return false;
+        };
         let mut command = std::process::Command::new("explorer.exe");
-        command.raw_arg(format!("/select,\"{}\"", path.display()));
+        command.raw_arg(arg);
         // Explorer answers 1 for what it showed, so only a failure to start is a failure.
         spawn(command)
     }
@@ -290,7 +338,7 @@ pub(crate) fn preview_file(path: &Path) -> bool {
     #[cfg(not(windows))]
     {
         let mut command = std::process::Command::new("sushi");
-        command.arg(path);
+        command.arg(sushi_arg(path));
         spawn(command)
     }
 }
@@ -333,7 +381,9 @@ pub(crate) fn file_icon(path: &Path, _side: u32) -> Option<Vec<u8>> {
                 std::mem::size_of::<BITMAP>() as i32,
                 Some((&mut bitmap as *mut BITMAP).cast()),
             );
-            if read != 0 && bitmap.bmWidth > 0 && bitmap.bmHeight > 0 {
+            if read != 0
+                && let Some(bytes) = icon_buffer_bytes(bitmap.bmWidth, bitmap.bmHeight)
+            {
                 let (w, h) = (bitmap.bmWidth, bitmap.bmHeight);
                 let mut header = BITMAPINFO {
                     bmiHeader: BITMAPINFOHEADER {
@@ -348,7 +398,7 @@ pub(crate) fn file_icon(path: &Path, _side: u32) -> Option<Vec<u8>> {
                     },
                     ..Default::default()
                 };
-                let mut pixels = vec![0u8; (w * h * 4) as usize];
+                let mut pixels = vec![0u8; bytes];
                 let dc = GetDC(None);
                 let lines = GetDIBits(
                     dc,
@@ -419,6 +469,72 @@ mod tests {
     #[test]
     fn a_path_is_made_into_the_address_the_file_manager_takes() {
         assert_eq!(percent_encode("/home/a b/ü.png"), "/home/a%20b/%C3%BC.png");
+    }
+
+    #[test]
+    fn explorer_select_arg_rejects_quotes_and_control_chars() {
+        assert_eq!(
+            explorer_select_arg(Path::new("C:\\Users\\alice\\doc.txt")).as_deref(),
+            Some("/select,\"C:\\Users\\alice\\doc.txt\"")
+        );
+        for bad in [
+            "",
+            "C:\\a\" /e,calc.exe",
+            "C:\\a\rb.txt",
+            "C:\\a\nb.txt",
+            "C:\\a\0b.txt",
+        ] {
+            assert_eq!(
+                explorer_select_arg(Path::new(bad)),
+                None,
+                "should reject {bad:?}"
+            );
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn sushi_arg_prefixes_leading_dash_relative_paths() {
+        assert_eq!(sushi_arg(Path::new("-rf")), std::ffi::OsStr::new("./-rf"));
+        assert_eq!(
+            sushi_arg(Path::new("--help")),
+            std::ffi::OsStr::new("./--help")
+        );
+        assert_eq!(
+            sushi_arg(Path::new("/tmp/-rf")),
+            std::ffi::OsStr::new("/tmp/-rf")
+        );
+        assert_eq!(
+            sushi_arg(Path::new("notes.txt")),
+            std::ffi::OsStr::new("notes.txt")
+        );
+    }
+
+    #[test]
+    fn icon_buffer_bytes_bounds_dimensions_and_prevents_overflow() {
+        assert_eq!(icon_buffer_bytes(32, 32), Some(32 * 32 * 4));
+        assert_eq!(
+            icon_buffer_bytes(MAX_ICON_SIDE, MAX_ICON_SIDE),
+            Some((MAX_ICON_SIDE as usize) * (MAX_ICON_SIDE as usize) * 4)
+        );
+        for (w, h) in [
+            (0, 32),
+            (32, 0),
+            (-1, 32),
+            (32, -1),
+            (i32::MIN, 1),
+            (MAX_ICON_SIDE + 1, 32),
+            (32, MAX_ICON_SIDE + 1),
+            (32768, 32768),
+            (65536, 16385),
+            (i32::MAX, i32::MAX),
+        ] {
+            assert_eq!(
+                icon_buffer_bytes(w, h),
+                None,
+                "should reject icon dimensions {w}x{h}"
+            );
+        }
     }
 
     #[test]

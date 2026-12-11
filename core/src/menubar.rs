@@ -365,9 +365,14 @@ impl<S> Default for Tray<S> {
 /// status item, which are made together.
 pub(crate) type Actions = Vec<Option<Handler>>;
 
+fn standard_titles(strings: &Strings) -> pf::StandardTitles {
+    pf::StandardTitles::from_lookup(|k| Some(strings.get(k)))
+}
+
 fn lower_menu<S>(
     menu: Menu<S>,
     shortcuts: Option<&crate::shortcuts::RawShortcuts>,
+    standard_titles: pf::StandardTitles,
     actions: &mut Actions,
 ) -> pf::Menu {
     let entries = menu
@@ -388,24 +393,31 @@ fn lower_menu<S>(
                     enabled: c.enabled && action.is_some(),
                     checked: c.checked,
                 };
-                actions.push(action);
+                actions.push(action.filter(|_| c.enabled));
                 pf::Entry::Item(item)
             }
             MenuEntry::Standard(s) => pf::Entry::Standard(s),
             MenuEntry::Separator => pf::Entry::Separator,
-            MenuEntry::Menu(m) => pf::Entry::Submenu(lower_menu(m, shortcuts, actions)),
+            MenuEntry::Menu(m) => pf::Entry::Submenu(lower_menu(
+                m,
+                shortcuts,
+                pf::StandardTitles::default(),
+                actions,
+            )),
             MenuEntry::Windows => pf::Entry::Windows,
         })
         .collect();
     pf::Menu {
         title: menu.title,
         entries,
+        standard_titles,
     }
 }
 
 pub(crate) fn lower_bar<S>(
     bar: MenuBar<S>,
     shortcuts: Option<&crate::shortcuts::RawShortcuts>,
+    strings: &Strings,
     actions: &mut Actions,
 ) -> pf::MenuBar {
     pf::MenuBar {
@@ -413,22 +425,25 @@ pub(crate) fn lower_bar<S>(
         menus: bar
             .menus
             .into_iter()
-            .map(|m| lower_menu(m, shortcuts, actions))
+            .map(|m| lower_menu(m, shortcuts, pf::StandardTitles::default(), actions))
             .collect(),
+        standard_titles: standard_titles(strings),
     }
 }
 
 pub(crate) fn lower_dock<S>(
     menu: Menu<S>,
     shortcuts: Option<&crate::shortcuts::RawShortcuts>,
+    strings: &Strings,
     actions: &mut Actions,
 ) -> pf::Menu {
-    lower_menu(menu, shortcuts, actions)
+    lower_menu(menu, shortcuts, standard_titles(strings), actions)
 }
 
 pub(crate) fn lower_tray<S>(
     tray: Tray<S>,
     shortcuts: Option<&crate::shortcuts::RawShortcuts>,
+    strings: &Strings,
     actions: &mut Actions,
 ) -> pf::Tray {
     pf::Tray {
@@ -436,6 +451,60 @@ pub(crate) fn lower_tray<S>(
         title: tray.title,
         icon: tray.icon,
         tooltip: tray.tooltip,
-        menu: lower_menu(tray.menu, shortcuts, actions),
+        menu: lower_menu(tray.menu, shortcuts, standard_titles(strings), actions),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn disabled_commands_keep_ids_but_drop_actions_at_every_level() {
+        let bar = MenuBar::<()>::new("App").menu(
+            Menu::new("File")
+                .command(Command::new("Enabled").action(|_, _| {}))
+                .command(Command::new("Disabled").enabled(false).action(|_, _| {}))
+                .command(
+                    Command::new("DisabledChecked")
+                        .checked(true)
+                        .enabled(false)
+                        .action(|_, _| {}),
+                )
+                .entry(
+                    Menu::new("Sub")
+                        .command(Command::new("SubDisabled").enabled(false).action(|_, _| {}))
+                        .command(Command::new("SubEnabled").action(|_, _| {})),
+                ),
+        );
+        let mut actions = Actions::new();
+        let lowered = lower_bar(bar, None, &Strings::new(), &mut actions);
+        assert_eq!(actions.len(), 5);
+        assert!(actions[0].is_some());
+        assert!(actions[1].is_none());
+        assert!(actions[2].is_none());
+        assert!(actions[3].is_none());
+        assert!(actions[4].is_some());
+
+        let entries = &lowered.menus[0].entries;
+        let ids: Vec<(u32, bool)> = entries
+            .iter()
+            .flat_map(|e| match e {
+                pf::Entry::Item(i) => vec![(i.id, i.enabled)],
+                pf::Entry::Submenu(m) => m
+                    .entries
+                    .iter()
+                    .filter_map(|se| match se {
+                        pf::Entry::Item(i) => Some((i.id, i.enabled)),
+                        _ => None,
+                    })
+                    .collect(),
+                _ => vec![],
+            })
+            .collect();
+        assert_eq!(
+            ids,
+            vec![(0, true), (1, false), (2, false), (3, false), (4, true)]
+        );
     }
 }

@@ -45,6 +45,8 @@ const STOP_SPEED: f32 = 12.0;
 pub(crate) const FRICTION: f32 = 0.35;
 /// How far back the speed of a finger is measured, in seconds.
 const VELOCITY_WINDOW: f64 = 0.1;
+/// Minimum sample span (seconds) used to estimate fling velocity.
+const MIN_VELOCITY_DT: f64 = 1e-6;
 /// The fastest a fling may start, px/s: a flick of the whole screen is not a jump of the whole
 /// list.
 const MAX_FLING: f32 = 8000.0;
@@ -115,7 +117,6 @@ enum Mode {
 pub(crate) struct Panel {
     mode: Mode,
     fingers: Touches,
-    down: usize,
     last_tap: Option<(f64, Point, u8)>,
 }
 
@@ -124,10 +125,13 @@ impl Default for Panel {
         Panel {
             mode: Mode::Idle,
             fingers: Touches::default(),
-            down: 0,
             last_tap: None,
         }
     }
+}
+
+fn is_finite_point(p: Point) -> bool {
+    p.x.is_finite() && p.y.is_finite()
 }
 
 fn distance(a: Point, b: Point) -> f32 {
@@ -146,13 +150,11 @@ impl Panel {
         now: f64,
         drags: impl FnOnce(Point) -> bool,
     ) -> Vec<Action> {
-        let mut out = Vec::new();
-        let first = phase == TouchPhase::Started && self.down == 0;
-        match phase {
-            TouchPhase::Started => self.down += 1,
-            TouchPhase::Ended | TouchPhase::Cancelled => self.down = self.down.saturating_sub(1),
-            TouchPhase::Moved => {}
+        if !is_finite_point(at) || !now.is_finite() {
+            return Vec::new();
         }
+        let mut out = Vec::new();
+        let first = phase == TouchPhase::Started && self.fingers.is_empty();
         let pair = self.fingers.touch(id, phase, at);
         if pair.first().is_some_and(|e| e.phase == GesturePhase::Begin) {
             self.begin_gesture(&mut out);
@@ -170,7 +172,7 @@ impl Panel {
             TouchPhase::Ended => self.lifted(&mut out, id, at, now, true),
             TouchPhase::Cancelled => self.lifted(&mut out, id, at, now, false),
         }
-        if self.down == 0 && matches!(self.mode, Mode::Spent | Mode::Gesture) {
+        if self.fingers.is_empty() && matches!(self.mode, Mode::Spent | Mode::Gesture) {
             self.mode = Mode::Idle;
         }
         out
@@ -236,16 +238,15 @@ impl Panel {
             Mode::Pending { id: i, start, .. } if *i == id => {
                 if distance(*start, at) > SLOP {
                     let from = *start;
-                    self.mode = Mode::Panning {
-                        id,
-                        at,
-                        samples: vec![(now, from), (now, at)],
-                    };
-                    out.push(Action::Scroll {
-                        at,
-                        dx: at.x - from.x,
-                        dy: at.y - from.y,
-                    });
+                    let (dx, dy) = (at.x - from.x, at.y - from.y);
+                    if dx.is_finite() && dy.is_finite() {
+                        self.mode = Mode::Panning {
+                            id,
+                            at,
+                            samples: vec![(now, from), (now, at)],
+                        };
+                        out.push(Action::Scroll { at, dx, dy });
+                    }
                 }
             }
             Mode::Dragging {
@@ -268,7 +269,7 @@ impl Panel {
                 *last = at;
                 samples.push((now, at));
                 samples.retain(|(t, _)| now - t <= VELOCITY_WINDOW);
-                if dx != 0.0 || dy != 0.0 {
+                if dx.is_finite() && dy.is_finite() && (dx != 0.0 || dy != 0.0) {
                     out.push(Action::Scroll { at, dx, dy });
                 }
             }
@@ -321,14 +322,23 @@ impl Panel {
                     (0.0, 0.0)
                 };
                 let speed = vx.hypot(vy);
-                if speed >= MIN_FLING {
-                    let k = (MAX_FLING / speed).min(1.0);
-                    self.mode = Mode::Fling {
-                        at: last,
-                        vx: vx * k,
-                        vy: vy * k,
-                        last: now,
+                if speed.is_finite() && speed >= MIN_FLING {
+                    let k = if speed > MAX_FLING {
+                        MAX_FLING / speed
+                    } else {
+                        1.0
                     };
+                    let (vx, vy) = (vx * k, vy * k);
+                    if vx.is_finite() && vy.is_finite() && vx.hypot(vy) >= STOP_SPEED {
+                        self.mode = Mode::Fling {
+                            at: last,
+                            vx,
+                            vy,
+                            last: now,
+                        };
+                    } else {
+                        out.push(Action::Leave);
+                    }
                 } else {
                     out.push(Action::Leave);
                 }
@@ -341,6 +351,9 @@ impl Panel {
 
     /// The clock moved on to `now`: a long press that is due, and the next step of a fling.
     pub(crate) fn tick(&mut self, now: f64) -> Vec<Action> {
+        if !now.is_finite() {
+            return Vec::new();
+        }
         let mut out = Vec::new();
         match &mut self.mode {
             Mode::Pending {
@@ -371,21 +384,39 @@ impl Panel {
                 out.push(Action::Haptic);
             }
             Mode::Fling { at, vx, vy, last } => {
-                let dt = (now - *last).max(0.0) as f32;
+                let dt_f64 = now - *last;
                 *last = now;
-                if dt > 0.0 {
-                    // Exponential slowing: the step is the integral of the speed over `dt`, so
-                    // frames of any length cover the same distance.
-                    let decay = (-dt / FRICTION).exp();
-                    let k = FRICTION * (1.0 - decay);
-                    let (dx, dy) = (*vx * k, *vy * k);
-                    *vx *= decay;
-                    *vy *= decay;
-                    out.push(Action::Scroll { at: *at, dx, dy });
-                }
-                if vx.hypot(*vy) < STOP_SPEED {
+                if !vx.is_finite() || !vy.is_finite() || !dt_f64.is_finite() {
                     self.mode = Mode::Idle;
                     out.push(Action::Leave);
+                } else {
+                    let dt = dt_f64.max(0.0) as f32;
+                    if !dt.is_finite() {
+                        self.mode = Mode::Idle;
+                        out.push(Action::Leave);
+                    } else {
+                        if dt > 0.0 {
+                            // Exponential slowing: the step is the integral of the speed over `dt`, so
+                            // frames of any length cover the same distance.
+                            let decay = (-dt / FRICTION).exp();
+                            let k = FRICTION * (1.0 - decay);
+                            let (dx, dy) = (*vx * k, *vy * k);
+                            *vx *= decay;
+                            *vy *= decay;
+                            if dx.is_finite() && dy.is_finite() {
+                                out.push(Action::Scroll { at: *at, dx, dy });
+                            }
+                        }
+                        let speed = vx.hypot(*vy);
+                        if !vx.is_finite()
+                            || !vy.is_finite()
+                            || !speed.is_finite()
+                            || speed < STOP_SPEED
+                        {
+                            self.mode = Mode::Idle;
+                            out.push(Action::Leave);
+                        }
+                    }
                 }
             }
             _ => {}
@@ -396,6 +427,9 @@ impl Panel {
     /// Whether the panel wants the clock: a long press to time, or a fling to step. For a fling
     /// the next frame is due at once; for a long press when it is.
     pub(crate) fn wake(&self, now: f64) -> Option<f64> {
+        if !now.is_finite() {
+            return None;
+        }
         match &self.mode {
             Mode::Pending {
                 since,
@@ -406,8 +440,11 @@ impl Panel {
                 since,
                 wandered: false,
                 ..
-            } => Some((since + LONG_PRESS - now).max(0.0)),
-            Mode::Fling { .. } => Some(0.0),
+            } => {
+                let wait = since + LONG_PRESS - now;
+                wait.is_finite().then(|| wait.max(0.0))
+            }
+            Mode::Fling { vx, vy, .. } => (vx.is_finite() && vy.is_finite()).then_some(0.0),
             _ => None,
         }
     }
@@ -429,19 +466,42 @@ impl Panel {
 
 /// The velocity of a finger, px/s, from the steps of the last `VELOCITY_WINDOW`.
 fn velocity(samples: &[(f64, Point)], now: f64) -> (f32, f32) {
+    if !now.is_finite() {
+        return (0.0, 0.0);
+    }
     let recent: Vec<&(f64, Point)> = samples
         .iter()
-        .filter(|(t, _)| now - t <= VELOCITY_WINDOW)
+        .filter(|(t, p)| {
+            t.is_finite()
+                && is_finite_point(*p)
+                && (now - t).is_finite()
+                && now - t <= VELOCITY_WINDOW
+        })
         .collect();
     let (Some(first), Some(last)) = (recent.first(), recent.last()) else {
         return (0.0, 0.0);
     };
-    let dt = (last.0 - first.0) as f32;
+    let dt_f64 = last.0 - first.0;
+    let since_last = now - last.0;
     // A finger that stopped before it lifted has no speed to leave with.
-    if dt <= 0.0 || now - last.0 > VELOCITY_WINDOW / 2.0 {
+    if !dt_f64.is_finite()
+        || dt_f64 < MIN_VELOCITY_DT
+        || !since_last.is_finite()
+        || since_last > VELOCITY_WINDOW / 2.0
+    {
         return (0.0, 0.0);
     }
-    ((last.1.x - first.1.x) / dt, (last.1.y - first.1.y) / dt)
+    let dx = f64::from(last.1.x) - f64::from(first.1.x);
+    let dy = f64::from(last.1.y) - f64::from(first.1.y);
+    if !dx.is_finite() || !dy.is_finite() {
+        return (0.0, 0.0);
+    }
+    let vx = (dx / dt_f64) as f32;
+    let vy = (dy / dt_f64) as f32;
+    if !vx.is_finite() || !vy.is_finite() {
+        return (0.0, 0.0);
+    }
+    (vx, vy)
 }
 
 #[cfg(test)]
@@ -782,5 +842,112 @@ mod tests {
         t.touch(2, Started, p(9.0, 9.0), 1.0, |_| true);
         let a = plain(&mut t, 2, TouchPhase::Cancelled, p(70.0, 9.0), 1.1);
         assert_eq!(a, vec![Action::Up(p(9.0, 9.0)), Action::Leave]);
+    }
+
+    #[test]
+    fn duplicate_started_and_unknown_lifts_never_lock_out_touch_input() {
+        let mut t = Panel::default();
+        // Duplicate Started for the same finger ID followed by a single Ended must return to 0 down.
+        plain(&mut t, 1, Started, p(20.0, 20.0), 0.0);
+        assert!(plain(&mut t, 1, Started, p(20.0, 20.0), 0.01).is_empty());
+        let first_end = plain(&mut t, 1, Ended, p(20.0, 20.0), 0.05);
+        assert!(first_end.iter().any(|a| matches!(a, Action::Down { .. })));
+
+        // The next finger starts cleanly as first_down.
+        plain(&mut t, 2, Started, p(30.0, 30.0), 0.5);
+        let second_end = plain(&mut t, 2, Ended, p(30.0, 30.0), 0.55);
+        assert!(second_end.iter().any(|a| matches!(a, Action::Down { .. })));
+
+        // Duplicate Started during a pinch still clears Mode::Spent when all fingers lift.
+        plain(&mut t, 10, Started, p(100.0, 100.0), 1.0);
+        plain(&mut t, 11, Started, p(200.0, 100.0), 1.02);
+        assert!(plain(&mut t, 11, Started, p(200.0, 100.0), 1.03).is_empty());
+        let end_pinch = plain(&mut t, 11, Ended, p(200.0, 100.0), 1.05);
+        assert!(
+            end_pinch
+                .iter()
+                .any(|a| matches!(a, Action::Gesture(g) if g.phase == GesturePhase::End))
+        );
+        assert!(plain(&mut t, 10, Ended, p(100.0, 100.0), 1.08).is_empty());
+        plain(&mut t, 12, Started, p(40.0, 40.0), 2.0);
+        let after_pinch = plain(&mut t, 12, Ended, p(40.0, 40.0), 2.05);
+        assert!(after_pinch.iter().any(|a| matches!(a, Action::Down { .. })));
+
+        // Unknown Ended / Cancelled IDs neither underflow nor disturb an active finger.
+        assert!(plain(&mut t, 99, Ended, p(0.0, 0.0), 2.5).is_empty());
+        assert!(plain(&mut t, 99, TouchPhase::Cancelled, p(0.0, 0.0), 2.6).is_empty());
+        plain(&mut t, 20, Started, p(50.0, 50.0), 3.0);
+        assert!(plain(&mut t, 99, Ended, p(0.0, 0.0), 3.02).is_empty());
+        let tap = plain(&mut t, 20, Ended, p(50.0, 50.0), 3.05);
+        assert!(tap.iter().any(|a| matches!(a, Action::Down { .. })));
+    }
+
+    #[test]
+    fn sub_microsecond_and_extreme_pans_never_enter_nan_fling_loop() {
+        // Exact finite-input repro from #332: dt = 1e-40 previously produced vy = INF -> vy * 0 = NaN.
+        let mut t = Panel::default();
+        plain(&mut t, 1, Started, p(100.0, 100.0), 0.0);
+        plain(&mut t, 1, Moved, p(100.0, 120.0), 0.0);
+        plain(&mut t, 1, Moved, p(100.0, 140.0), 1e-40);
+        let end = plain(&mut t, 1, Ended, p(100.0, 140.0), 1e-40);
+        assert_eq!(end, vec![Action::Leave]);
+        assert!(!t.flinging());
+        assert_eq!(t.wake(1e-40), None);
+        assert!(t.tick(1.0).is_empty());
+
+        // Huge finite displacement over dt = 1e-5 where dy / dt overflows f32.
+        let mut t = Panel::default();
+        plain(&mut t, 1, Started, p(0.0, 0.0), 0.0);
+        plain(&mut t, 1, Moved, p(0.0, 100.0), 0.0);
+        plain(&mut t, 1, Moved, p(0.0, 1e36), 1e-5);
+        let end = plain(&mut t, 1, Ended, p(0.0, 1e36), 1e-5);
+        assert_eq!(end, vec![Action::Leave]);
+        assert!(!t.flinging());
+        assert_eq!(t.wake(1e-5), None);
+
+        // Two finite components whose hypot overflows f32 to INFINITY.
+        let mut t = Panel::default();
+        plain(&mut t, 1, Started, p(0.0, 0.0), 0.0);
+        plain(&mut t, 1, Moved, p(20.0, 20.0), 0.0);
+        plain(&mut t, 1, Moved, p(3e33, 3e33), 1e-5);
+        let end = plain(&mut t, 1, Ended, p(3e33, 3e33), 1e-5);
+        assert_eq!(end, vec![Action::Leave]);
+        assert!(!t.flinging());
+        assert_eq!(t.wake(1e-5), None);
+    }
+
+    #[test]
+    fn non_finite_inputs_are_rejected_and_corrupt_fling_settles_to_idle() {
+        let mut t = Panel::default();
+        for (at, now) in [
+            (p(f32::NAN, 0.0), 0.0),
+            (p(0.0, f32::INFINITY), 0.0),
+            (p(0.0, f32::NEG_INFINITY), 0.0),
+            (p(10.0, 10.0), f64::NAN),
+            (p(10.0, 10.0), f64::INFINITY),
+            (p(10.0, 10.0), f64::NEG_INFINITY),
+        ] {
+            let actions = t.touch(1, Started, at, now, |_| {
+                panic!("drags must not be queried for non-finite input")
+            });
+            assert!(actions.is_empty());
+        }
+        assert!(t.tick(f64::NAN).is_empty());
+        assert!(t.tick(f64::INFINITY).is_empty());
+        assert_eq!(t.wake(f64::NAN), None);
+        assert_eq!(t.wake(f64::INFINITY), None);
+
+        // Defense in depth: even if Mode::Fling held non-finite velocity, wake() stays idle and
+        // tick() immediately exits to Mode::Idle.
+        t.mode = Mode::Fling {
+            at: p(0.0, 0.0),
+            vx: 0.0,
+            vy: f32::NAN,
+            last: 0.0,
+        };
+        assert_eq!(t.wake(0.1), None);
+        assert_eq!(t.tick(0.1), vec![Action::Leave]);
+        assert!(!t.flinging());
+        assert_eq!(t.wake(0.2), None);
     }
 }

@@ -18,22 +18,35 @@ impl RuntimeCore {
     pub fn gesture(&mut self, ev: &GestureEvent) -> bool {
         self.note(crate::trace::Why::Input);
         self.ensure_layout();
+        if ev.kind != GestureKind::SmartZoom && ev.phase == GesturePhase::Begin {
+            self.gesturing = None;
+        }
         let held = self
             .gesturing
             .filter(|_| ev.kind != GestureKind::SmartZoom)
-            .and_then(|id| self.index_of(id));
+            .and_then(|id| self.index_of(id))
+            .filter(|&i| {
+                !self.is_disabled(i)
+                    && !self.is_leaving(i)
+                    && self.top_overlay().is_none_or(|top| self.within(i, top))
+                    && (self.nodes[i].props.on_gesture.is_some()
+                        || self.nodes[i].props.zoom.is_some())
+            });
+        if ev.kind != GestureKind::SmartZoom && held.is_none() {
+            self.gesturing = None;
+        }
         let target = held.or_else(|| {
             self.path_at(ev.at).into_iter().rev().find(|&i| {
                 let p = &self.nodes[i].props;
-                !p.disabled
-                    && !self.nodes[i].leaving
+                !self.is_disabled(i)
+                    && !self.is_leaving(i)
                     && (p.on_gesture.is_some() || p.zoom.is_some())
             })
         });
         if ev.kind != GestureKind::SmartZoom {
             self.gesturing = match ev.phase {
                 GesturePhase::End => None,
-                _ => target.map(|i| self.nodes[i].id).or(self.gesturing),
+                _ => target.map(|i| self.nodes[i].id),
             };
         }
         let Some(i) = target else {
@@ -134,7 +147,9 @@ impl RuntimeCore {
         path.iter()
             .rev()
             .copied()
-            .find(|&i| self.nodes[i].props.zoom.is_some())
+            .find(|&i| {
+                self.nodes[i].props.zoom.is_some() && !self.is_disabled(i) && !self.is_leaving(i)
+            })
             .map(|i| dragging::Pan {
                 id: self.nodes[i].id,
                 last: at,
@@ -149,7 +164,10 @@ impl RuntimeCore {
         };
         let (id, last) = (pan.id, pan.last);
         pan.last = to;
-        if let Some(i) = self.index_of(id) {
+        if let Some(i) = self.index_of(id)
+            && !self.is_disabled(i)
+            && !self.is_leaving(i)
+        {
             let (dx, dy) = (to.x - last.x, to.y - last.y);
             self.zoom_to(i, |z, _, _, _| ZoomView {
                 x: z.x + dx,
@@ -161,14 +179,21 @@ impl RuntimeCore {
 
     /// The second press of a double click let go on `picture_view` node `id`.
     pub(super) fn zoom_double(&mut self, id: NodeId, at: Point) {
-        if let Some(i) = self.index_of(id) {
+        if let Some(i) = self.index_of(id)
+            && !self.is_disabled(i)
+            && !self.is_leaving(i)
+        {
             self.zoom_to(i, |z, a, inner, range| z.smart(at, a, inner, range));
         }
     }
 
     /// The wheel over `picture_view` node `i`: moves the picture while it is zoomed.
     pub(super) fn zoom_wheel(&mut self, i: usize, dx: f32, dy: f32) -> bool {
-        if self.nodes[i].props.zoom.is_none() || self.nodes[i].zoom.is_fit() {
+        if self.nodes[i].props.zoom.is_none()
+            || self.is_disabled(i)
+            || self.is_leaving(i)
+            || self.nodes[i].zoom.is_fit()
+        {
             return false;
         }
         self.zoom_to(i, |z, _, _, _| ZoomView {
@@ -180,7 +205,7 @@ impl RuntimeCore {
 
     /// A key at `picture_view` node `i` that zooms or moves its picture, or copies it.
     pub(super) fn zoom_key(&mut self, i: usize, ev: &KeyEvent) -> bool {
-        if self.nodes[i].props.zoom.is_none() {
+        if self.nodes[i].props.zoom.is_none() || self.is_disabled(i) || self.is_leaving(i) {
             return false;
         }
         let Mods { cmd, ctrl, alt, .. } = ev.mods;

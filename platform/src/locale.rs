@@ -43,7 +43,11 @@ fn clean(tags: Vec<String>) -> Vec<String> {
             .unwrap_or("")
             .trim()
             .replace('_', "-");
-        if tag.is_empty() || tag == "C" || tag == "POSIX" || out.contains(&tag) {
+        if tag.is_empty()
+            || tag == "C"
+            || tag == "POSIX"
+            || out.iter().any(|x| x.eq_ignore_ascii_case(&tag))
+        {
             continue;
         }
         out.push(tag);
@@ -66,7 +70,8 @@ pub fn from_environment(
     let Some(main) = set(lc_all).or(set(lc_messages)).or(set(lang)) else {
         return Vec::new();
     };
-    if main == "C" || main == "POSIX" {
+    let main_base = main.split(['.', '@']).next().unwrap_or("").trim();
+    if main_base == "C" || main_base == "POSIX" {
         return Vec::new();
     }
     let mut out: Vec<String> = set(language)
@@ -237,6 +242,10 @@ mod tests {
     fn the_c_locale_and_no_variables_say_nothing() {
         assert!(from_environment(Some("vi"), None, None, Some("C")).is_empty());
         assert!(from_environment(Some("vi"), Some("POSIX"), None, None).is_empty());
+        assert!(from_environment(Some("vi:fr"), None, None, Some("C.UTF-8")).is_empty());
+        assert!(from_environment(Some("vi"), Some("POSIX.UTF-8"), None, None).is_empty());
+        assert!(from_environment(Some("vi"), None, Some("C@euro"), None).is_empty());
+        assert!(from_environment(Some("vi"), None, None, Some(" C.UTF-8 ")).is_empty());
         assert!(from_environment(None, Some(""), None, None).is_empty());
     }
 
@@ -246,7 +255,11 @@ mod tests {
             clean(vec![
                 "en_US.UTF-8".into(),
                 "en-US".into(),
+                "en-us".into(),
+                "EN_us@euro".into(),
                 "C".into(),
+                "C.UTF-8".into(),
+                "POSIX.UTF-8".into(),
                 "".into()
             ]),
             ["en-US"]

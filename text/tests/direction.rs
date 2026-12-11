@@ -279,3 +279,31 @@ fn non_finite_max_width_keeps_aligned_lines_and_glyphs_finite() {
         }
     }
 }
+
+#[test]
+fn caret_stops_ascend_across_ltr_word_in_rtl_paragraph() {
+    let text = "\u{5E9}\u{5DC}\u{5D5}\u{5DD} hi";
+    let l = lay(text, with(Direction::Rtl, TextAlign::Start, None));
+    let stops = l.caret_stops(0);
+    let x_of = |offset: usize| {
+        stops
+            .iter()
+            .find(|s| s.0 == offset)
+            .unwrap_or_else(|| panic!("missing stop for offset {offset} in {stops:?}"))
+            .1
+    };
+    let space = text.find(' ').unwrap();
+    let h = text.find('h').unwrap();
+    let i = text.find('i').unwrap();
+    let end = text.len();
+    let (xh, xi, xend) = (x_of(h), x_of(i), x_of(end));
+    assert!(
+        xh < xi && xi < xend,
+        "expected strictly ascending caret stops for \"hi\" in RTL paragraph: h={xh}, i={xi}, end={xend}, stops={stops:?}"
+    );
+    // Visual order from left to right: h(9), i(10), end(11), space(8), ם(6), ו(4), ל(2), ש(0).
+    assert_eq!(walk_right(&l, h), [h, i, end, space, 6, 4, 2, 0]);
+    assert_eq!(l.move_visual(end, false), Some(i));
+    assert_eq!(l.move_visual(i, false), Some(h));
+    assert_eq!(l.move_visual(h, false), None);
+}

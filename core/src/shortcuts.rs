@@ -22,7 +22,7 @@ use std::fmt;
 use std::rc::Rc;
 
 use crate::act::Act;
-use crate::el::{KeyEvent, Mods};
+use crate::el::{El, KeyEvent, Mods};
 
 /// One key with the modifier keys that are held with it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -66,11 +66,7 @@ impl Chord {
 
     /// The chord a key event is: for showing it as a menu does.
     pub(crate) fn of(ev: &KeyEvent) -> Chord {
-        let key = if ev.key.chars().count() == 1 {
-            ev.key.to_lowercase()
-        } else {
-            ev.key.clone()
-        };
+        let (key, _) = normalize_event_key(&ev.key);
         Chord { key, mods: ev.mods }
     }
 
@@ -85,12 +81,7 @@ impl Chord {
     /// Whether this key event is the chord. Modifiers must be the same; a symbol typed with
     /// Shift (`?`) already says it, so Shift is not asked for those.
     pub fn matches(&self, ev: &KeyEvent) -> bool {
-        let named = ev.key.chars().count() != 1;
-        let key = if named {
-            ev.key.clone()
-        } else {
-            ev.key.to_lowercase()
-        };
+        let (key, named) = normalize_event_key(&ev.key);
         if key != self.key {
             return false;
         }
@@ -103,6 +94,20 @@ impl Chord {
         };
         shift_ok && m.cmd == self.mods.cmd && m.ctrl == self.mods.ctrl && m.alt == self.mods.alt
     }
+}
+
+/// Normalizes a `KeyEvent` key string to the form stored in `Chord`:
+/// W3C UI Events Space (`" "`) becomes `"Space"`, and single characters are lower-cased.
+/// Returns `(key, named)` where `named` is `true` for named keys (including Space).
+fn normalize_event_key(raw: &str) -> (String, bool) {
+    let raw = if raw == " " { "Space" } else { raw };
+    let named = raw.chars().count() != 1;
+    let key = if named {
+        raw.to_string()
+    } else {
+        raw.to_lowercase()
+    };
+    (key, named)
 }
 
 /// The key as a `KeyEvent` names it, from a lower case word.
@@ -175,18 +180,22 @@ impl fmt::Display for Chord {
     }
 }
 
+#[derive(Clone)]
 struct Entry {
     chord: Chord,
     id: String,
     action: crate::el::Handler,
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(crate) struct RawShortcuts {
     entries: Vec<Entry>,
 }
 
 impl RawShortcuts {
+    pub(crate) fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+    }
     pub(crate) fn label(&self, id: &str) -> Option<String> {
         self.entries
             .iter()
@@ -227,14 +236,25 @@ impl RawShortcuts {
     }
 }
 
-/// The app's shortcuts: each a chord, a name for what it does, and the action. Give it to
-/// the runtime with `Runtime::set_shortcuts`; a key that no focused element took and that is a
-/// chord of the table runs its action (with the state and an `Act`, as a handler does) before
-/// the keys the window itself has (Tab, Escape closing an overlay, the scroll keys). A menu
-/// item shows the chord of the name it is given (`Cx::shortcut`).
+/// A table of shortcuts: each a chord, a name for what it does, and the action. Give it to the
+/// runtime with `Runtime::set_shortcuts` for window-wide chords, or attach it to a subtree with
+/// [`El::shortcuts`] for chords that apply only while focus is inside that subtree. A key that no
+/// focused element took checks scoped tables from the focused element outward (stopping at an
+/// open overlay or modal barrier) and then the window's table, before the keys the window itself
+/// has (Tab, Escape closing an overlay, the scroll keys). A menu item shows the chord of the name
+/// it is given (`Cx::shortcut`).
 pub struct Shortcuts<S> {
     pub(crate) raw: RawShortcuts,
     _state: std::marker::PhantomData<fn(&mut S)>,
+}
+
+impl<S> Clone for Shortcuts<S> {
+    fn clone(&self) -> Self {
+        Shortcuts {
+            raw: self.raw.clone(),
+            _state: std::marker::PhantomData,
+        }
+    }
 }
 
 impl<S> Default for Shortcuts<S> {
@@ -299,6 +319,26 @@ impl<S: 'static> Shortcuts<S> {
     }
 }
 
+impl<S> El<S> {
+    /// Attaches a table of shortcuts scoped to this element and its descendants.
+    ///
+    /// While focus is on this element or inside it (and no input-taking overlay or modal element
+    /// sits between the focus and this element), a key event that no `on_key`, field edit or
+    /// `arrow_nav` handled checks scoped tables from the focused element outward before falling
+    /// back to the window's `Runtime::set_shortcuts` table. While a focused text field is
+    /// composing with an input method, scoped shortcuts do not fire. Calling `shortcuts` again on
+    /// the same element replaces its earlier table.
+    #[track_caller]
+    pub fn shortcuts(mut self, table: Shortcuts<S>) -> Self {
+        self.p().shortcuts = if table.raw.is_empty() {
+            None
+        } else {
+            Some(Box::new(table.raw))
+        };
+        self
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -357,5 +397,27 @@ mod tests {
         assert_eq!(t.label("b").as_deref(), Some("⌘K"));
         assert!(t.action_for(&KeyEvent::new("k").cmd()).is_some());
         assert!(t.try_bind("nope+", "c", |_, _| {}).is_err());
+    }
+
+    #[test]
+    fn w3c_space_character_matches_and_formats_as_space() {
+        let mod_space = chord("mod+space");
+        let w3c_ev = KeyEvent::new(" ").cmd();
+        assert!(mod_space.matches(&w3c_ev));
+        assert!(mod_space.matches(&KeyEvent::new("Space").cmd()));
+        assert!(
+            !mod_space.matches(&KeyEvent::new(" ").cmd().shift()),
+            "Space is a named key so Shift must match"
+        );
+        assert!(chord("mod+shift+space").matches(&KeyEvent::new(" ").cmd().shift()));
+
+        let from_w3c = Chord::of(&w3c_ev);
+        assert_eq!(from_w3c, mod_space);
+        assert_eq!(from_w3c.to_string(), "⌘␣");
+        assert_eq!(Chord::of(&KeyEvent::new(" ").ctrl()).to_string(), "⌃␣");
+
+        let t: Shortcuts<()> = Shortcuts::new().bind("mod+space", "play", |_, _| {});
+        assert!(t.action_for(&w3c_ev).is_some());
+        assert_eq!(t.label("play").as_deref(), Some("⌘␣"));
     }
 }

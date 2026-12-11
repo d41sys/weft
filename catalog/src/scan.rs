@@ -108,20 +108,30 @@ pub(crate) fn literals(src: &str) -> Vec<Literal> {
                 ));
             }
             b'\'' => {
-                // A character (`'x'`, `'\n'`, `'"'`) or a lifetime (`'a`).
+                // A character (`'x'`, `'\''`, `'\n'`, `'\x27'`, `'\u{27}'`, `'"'`) or a lifetime (`'a`).
                 if b.get(i + 1) == Some(&b'\\') {
-                    i += 2;
-                    while i < b.len() && b[i] != b'\'' {
-                        i += 1;
+                    // Skip `\` and the first escaped byte so `'\''` does not stop on the escaped
+                    // quote, then advance to the closing quote on the same line.
+                    let mut j = i + 2;
+                    if j < b.len() && b[j] != b'\n' {
+                        j += 1;
                     }
-                    i += 1;
-                } else {
-                    let width = src[i + 1..].chars().next().map_or(1, char::len_utf8);
-                    if b.get(i + 1 + width) == Some(&b'\'') {
-                        i += 2 + width;
+                    while j < b.len() && b[j] != b'\'' && b[j] != b'\n' {
+                        j += 1;
+                    }
+                    if b.get(j) == Some(&b'\'') {
+                        i = j + 1;
                     } else {
                         i += 1;
                     }
+                } else if let Some(ch) = src[i + 1..].chars().next()
+                    && ch != '\n'
+                    && ch != '\''
+                    && b.get(i + 1 + ch.len_utf8()) == Some(&b'\'')
+                {
+                    i += 2 + ch.len_utf8();
+                } else {
+                    i += 1;
                 }
             }
             _ => i += 1,
@@ -221,6 +231,64 @@ mod tests {
                 ("not.a.key", false),
                 ("x.y", false)
             ]
+        );
+    }
+
+    #[test]
+    fn escaped_char_literals_and_lifetimes_do_not_invert_string_scanning() {
+        let cases = [
+            (r#"('\'', '"'); cx.text("a.b");"#, "a.b"),
+            (r#"('\'','"'); cx.text("a.b");"#, "a.b"),
+            (r#"matches!(c, '\''|'"'); cx.text("a.b");"#, "a.b"),
+            (r#"(b'\'',b'"'); cx.text("b.quote");"#, "b.quote"),
+            (r#"('\\','"'); cx.text("esc.slash");"#, "esc.slash"),
+            (
+                r#"('\n','"'); ('\r','"'); ('\t','"'); ('\0','"'); cx.text("esc.ctrl");"#,
+                "esc.ctrl",
+            ),
+            (
+                r#"('\x27','"'); ('\x7f','"'); cx.text("esc.hex");"#,
+                "esc.hex",
+            ),
+            (
+                r#"('\u{27}','"'); ('\u{1F600}','"'); cx.text("esc.uni");"#,
+                "esc.uni",
+            ),
+            (
+                r#"('é','"'); ('a','"'); (b'a',b'"'); cx.text("plain.char");"#,
+                "plain.char",
+            ),
+            (
+                r#"fn f<'a, 'b: 'a>(_: &'a str, _: &'static str, _: &'_ str) { let _ = ('\'','"'); cx.text("life.key"); }"#,
+                "life.key",
+            ),
+        ];
+        for (src, expected) in cases {
+            let found = literals(src);
+            assert_eq!(
+                found,
+                vec![Literal {
+                    text: expected.to_string(),
+                    line: 1,
+                    as_key: true,
+                }],
+                "failed for source: {src}"
+            );
+        }
+    }
+
+    #[test]
+    fn unterminated_char_escapes_preserve_lines_and_do_not_panic() {
+        assert!(literals("'").is_empty());
+        assert!(literals(r"'\").is_empty());
+        let found = literals("'\\\ncx.text(\"next.line\");");
+        assert_eq!(
+            found,
+            vec![Literal {
+                text: "next.line".to_string(),
+                line: 2,
+                as_key: true,
+            }]
         );
     }
 

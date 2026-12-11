@@ -306,3 +306,174 @@ fn a_report_has_a_line_for_each_problem_with_the_file_and_the_key() {
     let report = check(&dir).run().unwrap_err().to_string();
     assert!(report.contains("fr.json: \"a\": is missing"), "{report}");
 }
+
+#[test]
+fn base_overrides_of_engine_keys_are_validated_against_engine_schema() {
+    let mut fr_map: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_str(weft_catalog::ENGINE_ENGLISH).expect("engine english is a map");
+    fr_map.insert("a".into(), serde_json::Value::String("A".into()));
+    fr_map.insert(
+        "menu.look_up".into(),
+        serde_json::Value::String("Rechercher « {text} »".into()),
+    );
+    fr_map.insert(
+        "edit.copy".into(),
+        serde_json::Value::String("Copier".into()),
+    );
+    let fr_json = serde_json::to_string(&fr_map).expect("serialize fr");
+
+    let dir = project(
+        "engine-override",
+        &[
+            ("src/main.rs", "fn v(cx: &Cx) { cx.text(\"a\"); }"),
+            (
+                "locales/en.json",
+                r#"{
+                    "a": "A",
+                    "menu.look_up": "Look Up {wrong}",
+                    "edit.copy": {"other": "Copy"}
+                }"#,
+            ),
+            ("locales/fr.json", &fr_json),
+        ],
+    );
+
+    let got = kinds(&Check::new(dir.join("locales")).source(dir.join("src")));
+    assert_eq!(
+        got,
+        vec![
+            (
+                "en.json".into(),
+                Some("edit.copy".into()),
+                Kind::Shape {
+                    expected_forms: false
+                }
+            ),
+            (
+                "en.json".into(),
+                Some("menu.look_up".into()),
+                Kind::Placeholders {
+                    expected: vec!["text".into()],
+                    found: vec!["wrong".into()],
+                }
+            ),
+        ],
+        "broken engine overrides must be reported on en.json and valid fr.json must pass: {got:?}"
+    );
+
+    // Same validation holds even when `without_engine_words()` is enabled.
+    let dir_no_engine = project(
+        "engine-override-no-engine",
+        &[
+            ("src/main.rs", "fn v(cx: &Cx) { cx.text(\"a\"); }"),
+            (
+                "locales/en.json",
+                r#"{
+                    "a": "A",
+                    "menu.look_up": "Look Up {wrong}",
+                    "edit.copy": {"one": "Copy", "other": "Copies"}
+                }"#,
+            ),
+            (
+                "locales/fr.json",
+                r#"{
+                    "a": "A",
+                    "menu.look_up": "Rechercher {text}",
+                    "edit.copy": "Copier"
+                }"#,
+            ),
+        ],
+    );
+    let got_no_engine = kinds(&check(&dir_no_engine));
+    assert_eq!(got_no_engine, got);
+}
+
+#[test]
+fn base_bad_braces_does_not_suppress_missing_plural_forms_in_other_languages() {
+    let dir = project(
+        "bad-braces-forms",
+        &[
+            (
+                "src/main.rs",
+                "fn v(cx: &Cx) { cx.plural(\"n\", 1.0, &[]); }",
+            ),
+            (
+                "locales/en.json",
+                r#"{"n": {"one": "{count", "other": "{count} files"}}"#,
+            ),
+            (
+                "locales/ru.json",
+                r#"{"n": {"one": "{count} файл", "other": "{count} файла"}}"#,
+            ),
+        ],
+    );
+    let got = kinds(&check(&dir));
+    assert!(
+        got.iter().any(|g| g.0 == "en.json"
+            && g.1.as_deref() == Some("n")
+            && matches!(g.2, Kind::BadBraces(_))),
+        "{got:?}"
+    );
+    assert!(
+        got.contains(&(
+            "ru.json".into(),
+            Some("n".into()),
+            Kind::MissingForm(Plural::Few)
+        )),
+        "{got:?}"
+    );
+    assert!(
+        got.contains(&(
+            "ru.json".into(),
+            Some("n".into()),
+            Kind::MissingForm(Plural::Many)
+        )),
+        "{got:?}"
+    );
+    assert!(
+        !got.iter()
+            .any(|g| g.0 == "ru.json" && matches!(g.2, Kind::Placeholders { .. })),
+        "{got:?}"
+    );
+}
+
+#[test]
+fn corrupt_base_catalog_reports_invalid_without_no_base() {
+    let dir = project(
+        "corrupt-base",
+        &[
+            ("src/main.rs", "fn v(cx: &Cx) { cx.text(\"a\"); }"),
+            ("locales/en.json", "{not json"),
+            ("locales/fr.json", "{}"),
+        ],
+    );
+    let got = kinds(&check(&dir));
+    assert!(
+        got.iter()
+            .any(|g| g.0 == "en.json" && g.1.is_none() && matches!(g.2, Kind::Invalid(_))),
+        "{got:?}"
+    );
+    assert!(
+        !got.iter().any(|g| matches!(g.2, Kind::NoBase(_))),
+        "corrupt en.json must not emit contradictory NoBase: {got:?}"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn cyclic_symlink_in_source_tree_terminates_cleanly() {
+    let dir = project(
+        "symlink-loop",
+        &[
+            ("src/main.rs", "fn v(cx: &Cx) { cx.text(\"greeting\"); }"),
+            ("locales/en.json", r#"{"greeting": "Hello"}"#),
+        ],
+    );
+    std::os::unix::fs::symlink("..", dir.join("src/loop")).expect("create cyclic dir symlink");
+    std::os::unix::fs::symlink("..", dir.join("src/loop.rs")).expect("create cyclic .rs symlink");
+
+    let checked = check(&dir)
+        .run()
+        .expect("check should ignore cyclic symlinks and succeed");
+    assert_eq!(checked.catalogs.len(), 1);
+}

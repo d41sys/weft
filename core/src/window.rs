@@ -56,6 +56,7 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use weft_platform::{SharedScene, WindowId, WindowLevel, WindowPlace, Windows};
+use weft_text::FontSystem;
 
 use crate::act::Act;
 use crate::cx::Cx;
@@ -79,15 +80,25 @@ pub struct Window<T> {
 
 impl<T: 'static> Window<T> {
     /// A window of logical `size` that will show `view` over `state`. It is not open yet.
+    ///
+    /// Its font system is initialized lazily and automatically adopts the opening window's
+    /// shared [`FontSystem`] when opened via `Act::open_window` or `Runtime::open_window`.
     pub fn new(
         title: impl Into<String>,
         size: (f32, f32),
         state: T,
         view: fn(&T, &Cx) -> El<T>,
     ) -> Window<T> {
+        Self::build(
+            title,
+            size,
+            Runtime::new_lazy_fonts(state, view, size, 1.0, false),
+        )
+    }
+
+    fn build(title: impl Into<String>, size: (f32, f32), mut runtime: Runtime<T>) -> Window<T> {
         let id = WindowId(NEXT.fetch_add(1, Ordering::Relaxed));
         let open = Rc::new(Cell::new(false));
-        let mut runtime = Runtime::new(state, view, size, 1.0, false);
         runtime.set_caret_browsing_key(weft_platform::F7_CARET_BROWSING);
         runtime.set_apple_keys(weft_platform::apple_keys());
         runtime.belong_to(id, Rc::clone(&open));
@@ -299,14 +310,19 @@ pub(crate) struct Children {
 
 impl Children {
     /// Opens the window, once: asking again for one that is open does nothing.
-    pub fn open(&mut self, opening: Opening) {
+    pub fn open(&mut self, opening: Opening, fonts: FontSystem) {
         self.forget_closed();
         if opening.open.get() || self.open.iter().any(|o| o.id == opening.id) {
             return;
         }
         opening.open.set(true);
+        if let Ok(mut scene) = opening.scene.try_borrow_mut() {
+            scene.share_fonts(fonts);
+            if let Some(host) = &self.host {
+                scene.attach_windows(host.clone());
+            }
+        }
         if let Some(host) = &self.host {
-            opening.scene.borrow_mut().attach_windows(host.clone());
             host.open(
                 opening.id,
                 opening.title.clone(),

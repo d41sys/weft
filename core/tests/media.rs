@@ -545,3 +545,153 @@ fn the_poster_is_drawn_until_the_first_frame_and_then_the_video() {
     assert_ne!(after[0].1.stream, 0);
     assert_eq!((after[0].1.width, after[0].1.height), (64, 36));
 }
+
+#[test]
+fn video_with_nan_volume_settles_to_idle_with_finite_volume() {
+    let mut rt = Runtime::new(
+        App {
+            clip: Video::from_bytes(vec![0; 4], "mp4").volume(f32::NAN),
+            sound: Sound::from_bytes(vec![0; 4], "wav"),
+            show: true,
+            captions: false,
+            size: None,
+            heard: Vec::new(),
+            recording: None,
+            poster: None,
+        },
+        view,
+        (400.0, 400.0),
+        1.0,
+        false,
+    );
+    rt.advance(0.0);
+    run(&mut rt, 1.5);
+    let clip = rt.update(|s, _| s.clip.clone());
+    let st = rt.video_state(&clip).expect("opened");
+    assert_eq!(st.volume, 1.0);
+    assert!(st.progress().is_finite());
+    // Must reach 0 Hz idle rather than looping forever on NaN != NaN state diffs.
+    run(&mut rt, 1.5);
+    assert!(!rt.is_animating());
+}
+
+#[test]
+fn video_inside_leaving_container_is_closed_immediately() {
+    use weft_core::Transition;
+    use weft_core::motion::Motion;
+
+    struct Card {
+        clip: Video,
+        show: bool,
+    }
+
+    fn card_view(s: &Card, _: &Cx) -> El<Card> {
+        let mut root = col().key("root");
+        if s.show {
+            root = root.child(
+                col()
+                    .key("panel")
+                    .exit(Transition::fade(Motion::ease(1.0)))
+                    .child(video::<Card>(&s.clip).key("vid")),
+            );
+        }
+        root
+    }
+
+    let clip = Video::from_bytes(vec![9; 4], "mp4");
+    let mut rt = Runtime::new(
+        Card {
+            clip: clip.clone(),
+            show: true,
+        },
+        card_view,
+        (200.0, 200.0),
+        1.0,
+        false,
+    );
+    rt.advance(0.0);
+    assert!(rt.video_state(&clip).is_some());
+
+    // Removing the container leaves it exiting for 1s, but the video inside it closes immediately.
+    rt.update(|s, _| s.show = false);
+    rt.advance(0.05);
+    assert!(rt.video_state(&clip).is_none());
+}
+
+#[test]
+fn closing_video_or_releasing_sound_reruns_views_that_asked() {
+    struct AudioVideo {
+        clip: Video,
+        sound: Sound,
+    }
+
+    fn av_view(s: &AudioVideo, cx: &Cx) -> El<AudioVideo> {
+        let vs = cx.video(&s.clip);
+        let cap = cx.video_caption(&s.clip).unwrap_or_default();
+        let ss = cx.sound(&s.sound);
+        col()
+            .child(text(format!("{:?} {:.1}", vs.phase, vs.position)).key("vstate"))
+            .child(text(cap).key("cap"))
+            .child(text(format!("{:?} {:.2}", ss.phase, ss.volume)).key("sstate"))
+    }
+
+    fn find_text(rt: &mut Runtime<AudioVideo>, key: &str) -> String {
+        fn find(n: &serde_json::Value, key: &str) -> Option<String> {
+            if n["key"] == key {
+                return n["text"].as_str().map(str::to_string);
+            }
+            n["children"].as_array()?.iter().find_map(|c| find(c, key))
+        }
+        find(&rt.tree(), key).unwrap()
+    }
+
+    let clip = Video::from_bytes(vec![7; 4], "mp4");
+    let sound = Sound::from_bytes(vec![7; 4], "wav");
+    let mut rt = Runtime::new(
+        AudioVideo {
+            clip: clip.clone(),
+            sound: sound.clone(),
+        },
+        av_view,
+        (200.0, 200.0),
+        1.0,
+        false,
+    );
+    rt.fake_media().unwrap().set_clip(Clip {
+        captions: vec![Captions {
+            label: "English".into(),
+            language: Some("en".into()),
+            cues: vec![(0.0, 3.0, "Hello caption".into())],
+        }],
+        ..Clip::default()
+    });
+    rt.advance(0.0);
+
+    // Open video (with caption) and sound via commands, without mounting a <video> element.
+    rt.update(|s, a| {
+        a.video_play(&s.clip);
+        a.video_caption(&s.clip, Some(0));
+        a.sound_set_volume(&s.sound, 0.5);
+        a.sound_play(&s.sound);
+    });
+    rt.advance(0.1);
+    assert!(find_text(&mut rt, "vstate").starts_with("Playing"));
+    assert_eq!(find_text(&mut rt, "cap"), "Hello caption");
+    assert_eq!(find_text(&mut rt, "sstate"), "Playing 0.50");
+
+    // Closing the video and releasing the sound (without mutating app state) must re-run the view.
+    rt.update(|s, a| {
+        a.video_close(&s.clip);
+        a.sound_release(&s.sound);
+    });
+    rt.advance(0.05);
+    assert_eq!(find_text(&mut rt, "vstate"), "Loading 0.0");
+    assert_eq!(find_text(&mut rt, "cap"), "");
+    assert_eq!(find_text(&mut rt, "sstate"), "Idle 1.00");
+
+    // Once closed and updated, advancing further must not spuriously re-run the view.
+    let views_after = rt.stats().views_run;
+    rt.advance(0.05);
+    rt.advance(0.05);
+    assert_eq!(rt.stats().views_run, views_after);
+}

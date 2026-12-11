@@ -67,6 +67,10 @@ expect nav-media focused = true
 key ArrowDown
 expect nav-rtl focused = true
 key ArrowDown
+expect nav-accessibility focused = true
+settle
+expect page-accessibility w = 856
+key ArrowDown
 expect nav-settings focused = true
 key ArrowDown
 expect nav-settings focused = true
@@ -100,6 +104,7 @@ expect nav-settings focused = false
 expect accent-button focused = true
 key Tab shift
 expect nav-settings focused = true
+key ArrowUp
 key ArrowUp
 key ArrowUp
 key ArrowUp

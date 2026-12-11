@@ -546,6 +546,75 @@ fn choosing_by_the_number_the_host_was_given_runs_the_item() {
 }
 
 #[test]
+fn choosing_a_disabled_item_by_id_does_not_run_its_action() {
+    fn bar_with_sub(s: &App) -> MenuBar<App> {
+        bar(s).menu(
+            Menu::new("Tools")
+                .command(
+                    Command::new("Disabled Shortcut")
+                        .shortcut("settings")
+                        .enabled(false),
+                )
+                .entry(
+                    Menu::new("Sub").command(
+                        Command::new("Disabled Sub")
+                            .enabled(s.notes > 0)
+                            .checked(true)
+                            .action(|s: &mut App, _| s.log.push("sub")),
+                    ),
+                ),
+        )
+    }
+    let mut rt = runtime();
+    rt.set_menu_bar(bar_with_sub);
+    rt.set_tray(tray);
+    let menu = Scene::app_menu(&mut rt).unwrap();
+    let tray_model = Scene::tray(&mut rt).unwrap();
+
+    let Some(Found::Item(new)) = menu.find(&["File", "New Note"]) else {
+        panic!("New Note item");
+    };
+    let Some(Found::Item(delete)) = menu.find(&["File", "Delete Note"]) else {
+        panic!("Delete Note item");
+    };
+    let Some(Found::Item(disabled_sc)) = menu.find(&["Tools", "Disabled Shortcut"]) else {
+        panic!("Disabled Shortcut item");
+    };
+    let Some(Found::Item(disabled_sub)) = menu.find(&["Tools", "Sub", "Disabled Sub"]) else {
+        panic!("Disabled Sub item");
+    };
+    let Some(Found::Item(tray_delete)) = tray_model.menu.find("Notes", &["Delete Note"]) else {
+        panic!("tray Delete Note item");
+    };
+
+    assert!(!delete.enabled);
+    assert!(!disabled_sc.enabled);
+    assert!(!disabled_sub.enabled);
+    assert!(!tray_delete.enabled);
+
+    // Invoking disabled items directly through `Scene::menu_chosen` must be a no-op (and not
+    // underflow `s.notes -= 1`).
+    Scene::menu_chosen(&mut rt, delete.id);
+    Scene::menu_chosen(&mut rt, disabled_sc.id);
+    Scene::menu_chosen(&mut rt, disabled_sub.id);
+    Scene::menu_chosen(&mut rt, tray_delete.id);
+    assert_eq!(rt.state().notes, 0);
+    assert!(rt.state().log.is_empty());
+
+    // Once enabled, the same IDs invoke their actions normally; when disabled again, they stop.
+    Scene::menu_chosen(&mut rt, new.id);
+    assert_eq!(rt.state().notes, 1);
+    Scene::menu_chosen(&mut rt, disabled_sub.id);
+    assert_eq!(rt.state().log, ["sub"]);
+    Scene::menu_chosen(&mut rt, delete.id);
+    assert_eq!(rt.state().notes, 0);
+    assert_eq!(rt.state().log, ["sub", "delete"]);
+    Scene::menu_chosen(&mut rt, delete.id);
+    assert_eq!(rt.state().notes, 0);
+    assert_eq!(rt.state().log, ["sub", "delete"]);
+}
+
+#[test]
 fn the_edits_reach_the_scene_as_the_view_of_the_window_sends_them() {
     let mut rt = runtime();
     focus(&mut rt, "name");
@@ -689,4 +758,98 @@ fn a_handler_asks_for_the_badge_the_main_window_and_to_quit() {
         ]
     );
     assert!(rt.take_app_requests().is_empty(), "taken once");
+}
+
+#[test]
+fn standard_menu_items_localize_through_runtime_strings_and_fall_back_to_english() {
+    use weft_core::strings::key;
+
+    let mut rt = runtime();
+    rt.set_tray(tray);
+    rt.set_dock_menu(|_| Menu::new("").standard(Standard::Quit));
+
+    // Drain initial English menus so we also verify set_strings refreshes them.
+    let _ = Scene::app_menu(&mut rt);
+    let _ = Scene::tray(&mut rt);
+    let _ = Scene::dock_menu(&mut rt);
+
+    let de = Strings::new()
+        .with_language("de")
+        .with(key::MENU_ABOUT, "Über {app}")
+        .with(key::MENU_SERVICES, "Dienste")
+        .with(key::MENU_HIDE, "{app} ausblenden")
+        .with(key::MENU_HIDE_OTHERS, "Andere ausblenden")
+        .with(key::MENU_SHOW_ALL, "Alle einblenden")
+        .with(key::MENU_QUIT, "{app} beenden")
+        .with(key::EDIT_UNDO, "Widerrufen")
+        .with(key::EDIT_REDO, "Wiederholen")
+        .with(key::EDIT_CUT, "Ausschneiden")
+        .with(key::EDIT_COPY, "Kopieren")
+        .with(key::EDIT_PASTE, "Einsetzen")
+        .with(key::EDIT_SELECT_ALL, "Alles auswählen")
+        .with(key::MENU_ENTER_FULL_SCREEN, "Vollbild ein")
+        .with(key::MENU_MINIMISE, "Im Dock ablegen")
+        .with(key::MENU_ZOOM, "Zoomen")
+        .with(key::MENU_CLOSE_WINDOW, "Fenster schließen")
+        .with(key::MENU_BRING_ALL_TO_FRONT, "Alle nach vorne bringen");
+    rt.set_strings(de);
+
+    // Changing Strings marks app menus stale and delivers updated menus to the host.
+    let bar = Scene::app_menu(&mut rt).expect("updated bar after set_strings");
+    let tray_model = Scene::tray(&mut rt).expect("updated tray after set_strings");
+    let dock_model = Scene::dock_menu(&mut rt).expect("updated dock after set_strings");
+
+    for (item, want) in [
+        (Standard::About, "Über Notes"),
+        (Standard::Services, "Dienste"),
+        (Standard::Hide, "Notes ausblenden"),
+        (Standard::HideOthers, "Andere ausblenden"),
+        (Standard::ShowAll, "Alle einblenden"),
+        (Standard::Quit, "Notes beenden"),
+        (Standard::Undo, "Widerrufen"),
+        (Standard::Redo, "Wiederholen"),
+        (Standard::Cut, "Ausschneiden"),
+        (Standard::Copy, "Kopieren"),
+        (Standard::Paste, "Einsetzen"),
+        (Standard::SelectAll, "Alles auswählen"),
+        (Standard::EnterFullScreen, "Vollbild ein"),
+        (Standard::Minimise, "Im Dock ablegen"),
+        (Standard::Zoom, "Zoomen"),
+        (Standard::CloseWindow, "Fenster schließen"),
+        (Standard::BringAllToFront, "Alle nach vorne bringen"),
+    ] {
+        assert_eq!(bar.title_of(item), want, "{item:?}");
+    }
+
+    assert_eq!(
+        bar.find(&["Notes", "Notes beenden"]),
+        Some(Found::Standard(Standard::Quit))
+    );
+    assert_eq!(bar.find(&["Notes", "Quit Notes"]), None);
+    assert_eq!(
+        rt.menu_item_chord(&["Edit", "Kopieren"]).as_deref(),
+        Some("⌘C")
+    );
+    assert_eq!(
+        tray_model.menu.find("Notes", &["Notes beenden"]),
+        Some(Found::Standard(Standard::Quit))
+    );
+    assert_eq!(
+        dock_model.find("Notes", &["Notes beenden"]),
+        Some(Found::Standard(Standard::Quit))
+    );
+    assert!(rt.press_tray_item(&["Notes beenden"]));
+    assert_eq!(rt.take_app_requests(), [AppRequest::Quit]);
+
+    // A partial catalog translates overridden items and falls back cleanly to English for the rest.
+    rt.set_strings(
+        Strings::new()
+            .with_language("fr")
+            .with(key::MENU_QUIT, "Quitter {app}"),
+    );
+    let partial_bar = rt.menu_bar().unwrap().clone();
+    assert_eq!(partial_bar.title_of(Standard::Quit), "Quitter Notes");
+    assert_eq!(partial_bar.title_of(Standard::About), "About Notes");
+    assert_eq!(partial_bar.title_of(Standard::Copy), "Copy");
+    assert_eq!(partial_bar.title_of(Standard::CloseWindow), "Close Window");
 }

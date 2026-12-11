@@ -383,3 +383,107 @@ fn a_paragraph_that_wraps_is_shaped_once_when_its_text_changes() {
     }
     assert!(wrapped, "the text reached a second line");
 }
+
+#[test]
+fn remounted_leaving_keyed_memo_reenters_layout_and_hit_testing() {
+    use weft_core::Transition;
+    use weft_core::motion::Motion;
+
+    struct Card {
+        show: bool,
+        clicks: u32,
+        built: Rc<Cell<u32>>,
+    }
+
+    fn view(s: &Card, _: &Cx) -> El<Card> {
+        let mut root = col().key("root");
+        if s.show {
+            let built = Rc::clone(&s.built);
+            root = root.child(memo("card", 1, move || {
+                built.set(built.get() + 1);
+                el().size(80.0, 40.0)
+                    .exit(Transition::fade(Motion::ease(0.5)))
+                    .on_press(|s: &mut Card| s.clicks += 1)
+            }));
+        }
+        root.child(el().key("below").size(80.0, 20.0))
+    }
+
+    let built = Rc::new(Cell::new(0));
+    let mut rt = Runtime::new(
+        Card {
+            show: true,
+            clicks: 0,
+            built: Rc::clone(&built),
+        },
+        view,
+        (200.0, 200.0),
+        1.0,
+        false,
+    );
+    rt.advance(0.0);
+    assert_eq!(rt.rect_of("below").unwrap().y, 40.0);
+
+    // Unmount so the keyed memo starts its exit transition (`leaving = true`).
+    rt.update(|s, _| s.show = false);
+    rt.advance(0.1);
+    assert_eq!(
+        rt.rect_of("below").unwrap().y,
+        0.0,
+        "leaving memo is out of layout"
+    );
+
+    // Re-mount the same keyed memo with the same version while it is still leaving.
+    rt.update(|s, _| s.show = true);
+    rt.advance(0.05);
+    assert_eq!(built.get(), 1, "memo reused without rebuilding");
+    assert_eq!(
+        rt.rect_of("below").unwrap().y,
+        40.0,
+        "re-mounted memo re-entered layout"
+    );
+
+    // Let the original exit duration elapse: the re-mounted memo must remain alive and clickable.
+    rt.advance(1.0);
+    assert!(rt.rect_of("card").is_some(), "memo was not dropped");
+    assert_eq!(rt.rect_of("below").unwrap().y, 40.0);
+    assert!(rt.press_key("card"), "re-mounted memo is hit-testable");
+    assert_eq!(rt.state().clicks, 1);
+}
+
+#[test]
+fn toggling_sticky_top_triggers_relayout_and_updates_position() {
+    struct Sticky {
+        pinned: bool,
+    }
+
+    fn view(s: &Sticky, _: &Cx) -> El<Sticky> {
+        let mut head = el().key("head").h(20.0).fill(RED);
+        if s.pinned {
+            head = head.sticky_top();
+        }
+        col()
+            .w(200.0)
+            .h(100.0)
+            .key("s")
+            .scroll_y()
+            .children([head, el().key("body").h(300.0)])
+    }
+
+    let mut rt = Runtime::new(Sticky { pinned: false }, view, (200.0, 100.0), 1.0, false);
+    rt.frame();
+    assert!(rt.wheel(50.0, 50.0, 0.0, -40.0));
+    assert_eq!(rt.rect_of("head").unwrap().y, -40.0);
+
+    let before = rt.stats().layouts_run;
+    rt.update(|s, _| s.pinned = true);
+    rt.frame();
+    assert_eq!(rt.stats().layouts_run, before + 1);
+    assert_eq!(rt.rect_of("head").unwrap().y, 0.0);
+
+    let before = rt.stats().layouts_run;
+    rt.update(|s, _| s.pinned = false);
+    rt.frame();
+    assert_eq!(rt.stats().layouts_run, before + 1);
+    assert_eq!(rt.rect_of("head").unwrap().y, -40.0);
+}

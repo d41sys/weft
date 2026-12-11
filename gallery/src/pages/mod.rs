@@ -1,5 +1,6 @@
 //! One function for each page of the gallery; each returns the body under the page's title.
 
+mod accessibility;
 mod buttons;
 mod files;
 mod icons;
@@ -23,6 +24,7 @@ mod text_fields;
 mod tokens;
 mod typography;
 
+pub(crate) use accessibility::{Accessibility, accessibility};
 pub use buttons::buttons;
 pub use files::files;
 pub use icons::icons;
