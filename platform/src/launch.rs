@@ -137,6 +137,9 @@ pub(crate) fn deliver(targets: Vec<OpenTarget>) {
     }
 }
 
+#[cfg(target_os = "macos")]
+pub(crate) use imp::announce_launch;
+
 /// How long a second launch waits for the system to hand it what it was opened with.
 #[cfg(target_os = "macos")]
 const PENDING_WAIT: std::time::Duration = std::time::Duration::from_millis(300);
@@ -276,6 +279,7 @@ pub(crate) fn desktop_entry(
 
 #[cfg(target_os = "macos")]
 mod imp {
+    use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::{Arc, LazyLock, Mutex};
     use std::time::Duration;
 
@@ -383,6 +387,9 @@ mod imp {
         (at != 0).then(|| unsafe { &*(at as *const AnyObject) })
     }
 
+    /// Whether `pending` finished the application's launch, which its loop then does not again.
+    static LAUNCHED: AtomicBool = AtomicBool::new(false);
+
     /// What the system hands a starting application as events, before its loop runs: the
     /// application finishes launching with a delegate that takes them, and its loop runs until
     /// they come or `wait` passes. The events are answered, which the launching program waits
@@ -411,6 +418,7 @@ mod imp {
         unsafe {
             let _: () = msg_send![&*app, setDelegate: catcher];
             let _: () = msg_send![&*app, finishLaunching];
+            LAUNCHED.store(true, Ordering::Relaxed);
         }
         let found = gather(wait, |slice| {
             // SAFETY: as above; an event that comes is dispatched as the loop would.
@@ -437,6 +445,36 @@ mod imp {
         }
         *OPEN.lock().unwrap_or_else(|e| e.into_inner()) = before;
         found
+    }
+
+    /// Says again that the application finished launching, once its loop runs, when `pending`
+    /// did it before the window library set its delegate: the running copy did not take the
+    /// launch, and this one opens its own window. An application posts
+    /// `applicationDidFinishLaunching:` once, on the first `finishLaunching`; `run` does not post
+    /// it again, and the window library starts on it.
+    pub(crate) fn announce_launch() {
+        if !LAUNCHED.swap(false, Ordering::Relaxed) {
+            return;
+        }
+        let Some(mtm) = MainThreadMarker::new() else {
+            return;
+        };
+        let app = NSApplication::sharedApplication(mtm);
+        let name = NSString::from_str("NSApplicationDidFinishLaunchingNotification");
+        // SAFETY: plain constructors and a delayed post on the main thread's loop, with the
+        // types the methods take; the loop keeps the notification until it is posted.
+        unsafe {
+            let note: Retained<AnyObject> =
+                msg_send![class!(NSNotification), notificationWithName: &*name, object: &*app];
+            let center: Retained<AnyObject> =
+                msg_send![class!(NSNotificationCenter), defaultCenter];
+            let _: () = msg_send![
+                &*center,
+                performSelector: sel!(postNotification:),
+                withObject: &*note,
+                afterDelay: 0.0f64
+            ];
+        }
     }
 
     /// A program cannot claim a scheme on macOS: the `Info.plist` of its bundle does, and this

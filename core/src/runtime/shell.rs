@@ -302,15 +302,26 @@ impl RuntimeCore {
     /// wants them, hands this launch to a running copy when it is a second one (then `false`:
     /// the application is to end), and makes what the arguments say a link or a file to open.
     pub(crate) fn start_shell(&mut self, args: &[String]) -> bool {
+        self.start_shell_with(args, weft_platform::launch::handoff_args)
+    }
+
+    /// `start_shell`, with `handoff` making what a second copy hands over from its arguments.
+    /// When the running copy does not take it, this copy runs and opens what was caught.
+    fn start_shell_with(
+        &mut self,
+        args: &[String],
+        handoff: impl FnOnce(&[String]) -> Vec<String>,
+    ) -> bool {
         if self.shell.on_power.is_some() {
             let events = Arc::clone(&self.shell.events);
             weft_platform::power::on_power(move |p| events.send(Event::Power(p)));
         }
+        let mut caught = None;
         if self.shell.single {
             match self.shell.app_id.clone() {
                 None => eprintln!("weft: single_instance needs set_app_id; running as it is"),
                 Some(id) => match weft_platform::instance::acquire(&id, || {
-                    weft_platform::launch::handoff_args(args)
+                    caught.insert(handoff(args)).clone()
                 }) {
                     Ok(weft_platform::instance::Instance::Handed) => return false,
                     Ok(weft_platform::instance::Instance::First(primary)) => {
@@ -328,6 +339,7 @@ impl RuntimeCore {
                 },
             }
         }
+        let args = caught.as_deref().unwrap_or(args);
         let targets = weft_platform::launch::targets_from_args(args, &self.shell.schemes);
         if !targets.is_empty() {
             self.shell.events.send(Event::Open(targets));
@@ -898,6 +910,40 @@ mod tests {
         second.frame();
         assert!(second.state().is_empty(), "the second copy keeps nothing");
         // The first copy's listener lives as long as the process; its files go now.
+        let lock =
+            weft_platform::instance::runtime_dir().join(weft_platform::instance::file_name(&id));
+        std::fs::remove_file(lock.with_extension("addr")).ok();
+        std::fs::remove_file(lock).ok();
+    }
+
+    #[test]
+    fn a_launch_the_running_copy_does_not_take_opens_what_it_caught_itself() {
+        let id = format!("dev.weft.test.untaken-{}", std::process::id());
+        let mut first = launched(&id);
+        assert!(first.core.start_shell(&[]));
+
+        // What was caught as events comes with an argument too long to hand over, so the
+        // handoff fails: the copy runs, with the caught link as well as its own.
+        let mut second = launched(&id);
+        let runs = second
+            .core
+            .start_shell_with(&["notes://argv".into()], |args| {
+                let mut out = args.to_vec();
+                out.push("notes://caught".into());
+                out.push(format!("-{}", "x".repeat(70_000)));
+                out
+            });
+        assert!(runs);
+        second.frame();
+        assert_eq!(
+            second.state(),
+            &[
+                OpenTarget::Url("notes://argv".into()),
+                OpenTarget::Url("notes://caught".into())
+            ]
+        );
+        first.frame();
+        assert!(first.state().is_empty(), "nothing reached the first copy");
         let lock =
             weft_platform::instance::runtime_dir().join(weft_platform::instance::file_name(&id));
         std::fs::remove_file(lock.with_extension("addr")).ok();

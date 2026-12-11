@@ -2800,6 +2800,10 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
     // The loop made the application's delegate: the methods asked for before it, which answer
     // the system's open events and the Dock menu, are added to it now.
     lifetime::flush_delegate();
+    // A launch that finished before the delegate was there (a second copy the running one did
+    // not take) says so again, once the loop runs.
+    #[cfg(target_os = "macos")]
+    crate::launch::announce_launch();
     let scene: SharedScene = Rc::new(RefCell::new(scene));
     let proxy = event_loop.create_proxy();
     {
