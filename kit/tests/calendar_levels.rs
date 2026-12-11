@@ -199,7 +199,7 @@ fn the_title_climbs_to_months_and_years_and_a_pick_comes_back_down() {
         rt.state().dp.is_open(),
         "a month picked is not a day picked"
     );
-    assert_eq!(rt.state().dp.selected(), Some(DateValue::new(2026, 3, 24)));
+    assert_eq!(rt.state().dp.value(), DateValue::new(2026, 3, 24));
 }
 
 #[test]

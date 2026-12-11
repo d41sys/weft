@@ -1,0 +1,333 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1596
+   navigation #nav @21,133,230,2342 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,1732
+     generic #nav:group:form-controls:body @21,599,230,1732
+      link #nav:/form-controls/input @37,599,214,32 lb="Input" tab
+       text @47,607,194,16 t="Input"
+      link #nav:/form-controls/textarea @37,633,214,32 lb="Textarea" tab
+       text @47,641,194,16 t="Textarea"
+      link #nav:/form-controls/input-shell @37,667,214,32 lb="InputShell" tab
+       text @47,675,194,16 t="InputShell"
+      link #nav:/form-controls/field @37,701,214,32 lb="Field" tab
+       text @47,709,194,16 t="Field"
+      link #nav:/form-controls/fieldset @37,735,214,32 lb="Fieldset" tab
+       text @47,743,194,16 t="Fieldset"
+      link #nav:/form-controls/form @37,769,214,32 lb="Form" tab
+       text @47,777,194,16 t="Form"
+      link #nav:/form-controls/form-error-summary @37,803,214,32 lb="FormErrorSummary" tab
+       text @47,811,194,16 t="FormErrorSummary"
+      link #nav:/form-controls/submit-button @37,837,214,32 lb="SubmitButton" tab
+       text @47,845,194,16 t="SubmitButton"
+      link #nav:/form-controls/checkbox @37,871,214,32 lb="Checkbox" tab
+       text @47,879,194,16 t="Checkbox"
+      link #nav:/form-controls/radio-button @37,905,214,32 lb="RadioButton" tab
+       text @47,913,194,16 t="RadioButton"
+      link #nav:/form-controls/radio-group @37,939,214,32 lb="RadioGroup" tab
+       text @47,947,194,16 t="RadioGroup"
+      link #nav:/form-controls/radio-cards @37,973,214,32 lb="RadioCards" tab
+       text @47,981,194,16 t="RadioCards"
+      link #nav:/form-controls/switch @37,1007,214,32 lb="Switch" tab
+       text @47,1015,194,16 t="Switch"
+      link #nav:/form-controls/select @37,1041,214,32 lb="Select" tab
+       text @47,1049,194,16 t="Select"
+      link #nav:/form-controls/multi-select @37,1075,214,32 lb="MultiSelect" tab
+       text @47,1083,194,16 t="MultiSelect"
+      link #nav:/form-controls/combobox @37,1109,214,32 lb="Combobox" tab
+       text @47,1117,194,16 t="Combobox"
+      link #nav:/form-controls/tag-input @37,1143,214,32 lb="TagInput" tab
+       text @47,1151,194,16 t="TagInput"
+      link #nav:/form-controls/number-input @37,1177,214,32 lb="NumberInput" tab
+       text @47,1185,194,16 t="NumberInput"
+      link #nav:/form-controls/currency-input @37,1211,214,32 lb="CurrencyInput" tab
+       text @47,1219,194,16 t="CurrencyInput"
+      link #nav:/form-controls/otp-input @37,1245,214,32 lb="OTPInput" tab
+       text @47,1253,194,16 t="OTPInput"
+      link #nav:/form-controls/pin-pad @37,1279,214,32 lb="PinPad" tab
+       text @47,1287,194,16 t="PinPad"
+      link #nav:/form-controls/inline-edit @37,1313,214,32 lb="InlineEdit" tab
+       text @47,1321,194,16 t="InlineEdit"
+      link #nav:/form-controls/search-bar @37,1347,214,32 lb="SearchBar" tab
+       text @47,1355,194,16 t="SearchBar"
+      link #nav:/form-controls/find-bar @37,1381,214,32 lb="FindBar" tab
+       text @47,1389,194,16 t="FindBar"
+      link #nav:/form-controls/filter-bar @37,1415,214,32 lb="FilterBar" tab
+       text @47,1423,194,16 t="FilterBar"
+      link #nav:/form-controls/date-input @37,1449,214,32 lb="DateInput" tab
+       text @47,1457,194,16 t="DateInput"
+      link #nav:/form-controls/date-picker @37,1483,214,32 lb="DatePicker" tab
+       text @47,1491,194,16 t="DatePicker"
+      link #nav:/form-controls/date-range-picker @37,1517,214,32 lb="DateRangePicker" tab
+       text @47,1525,194,16 t="DateRangePicker"
+      link #nav:/form-controls/time-field @37,1551,214,32 lb="TimeField" tab
+       text @47,1559,194,16 t="TimeField"
+      link #nav:/form-controls/date-time-field @37,1585,214,32 lb="DateTimeField" tab
+       text @47,1593,194,16 t="DateTimeField"
+      link #nav:/form-controls/color-button @37,1619,214,32 lb="ColorButton" tab
+       text @47,1627,194,16 t="ColorButton"
+      link #nav:/form-controls/color-input @37,1653,214,32 lb="ColorInput" tab
+       text @47,1661,194,16 t="ColorInput"
+      link #nav:/form-controls/color-picker @37,1687,214,32 lb="ColorPicker" tab
+       text @47,1695,194,16 t="ColorPicker"
+      link #nav:/form-controls/color-wheel @37,1721,214,32 lb="ColorWheel" tab
+       text @47,1729,194,16 t="ColorWheel"
+      link #nav:/form-controls/swatch-picker @37,1755,214,32 lb="SwatchPicker" tab
+       text @47,1763,194,16 t="SwatchPicker"
+      link #nav:/form-controls/gradient-editor @37,1789,214,32 lb="GradientEditor" tab
+       text @47,1797,194,16 t="GradientEditor"
+      link #nav:/form-controls/curve-editor @37,1823,214,32 lb="CurveEditor" tab
+       text @47,1831,194,16 t="CurveEditor"
+      link #nav:/form-controls/slider @37,1857,214,32 lb="Slider" tab
+       text @47,1865,194,16 t="Slider"
+      link #nav:/form-controls/range-slider @37,1891,214,32 lb="RangeSlider" tab
+       text @47,1899,194,16 t="RangeSlider"
+      link #nav:/form-controls/angle-slider @37,1925,214,32 lb="AngleSlider" tab
+       text @47,1933,194,16 t="AngleSlider"
+      link #nav:/form-controls/knob @37,1959,214,32 lb="Knob" tab
+       text @47,1967,194,16 t="Knob"
+      link #nav:/form-controls/wave-slider @37,1993,214,32 lb="WaveSlider" tab
+       text @47,2001,194,16 t="WaveSlider"
+      link #nav:/form-controls/wheel-picker @37,2027,214,32 lb="WheelPicker" tab
+       text @47,2035,194,16 t="WheelPicker"
+      link #nav:/form-controls/rating @37,2061,214,32 lb="Rating" tab
+       text @47,2069,194,16 t="Rating"
+      link #nav:/form-controls/password-strength @37,2095,214,32 lb="PasswordStrength" tab
+       text @47,2103,194,16 t="PasswordStrength"
+      link #nav:/form-controls/shortcut-recorder @37,2129,214,32 lb="ShortcutRecorder" tab
+       text @47,2137,194,16 t="ShortcutRecorder"
+      link #nav:/form-controls/signature-pad @37,2163,214,32 lb="SignaturePad" tab
+       text @47,2171,194,16 t="SignaturePad"
+      link #nav:/form-controls/file-dropzone @37,2197,214,32 lb="FileDropzone" tab
+       text @47,2205,194,16 t="FileDropzone"
+      link #nav:/form-controls/alignment-matrix @37,2231,214,32 lb="AlignmentMatrix" tab
+       text @47,2239,194,16 t="AlignmentMatrix"
+      link #nav:/form-controls/transfer @37,2265,214,32 lb="Transfer" tab
+       text @47,2273,194,16 t="Transfer"
+      link #nav:/form-controls/sortable-list @37,2299,214,32 lb="SortableList" tab
+       text @47,2307,194,16 t="SortableList"
+    button #nav:group:data @21,2333,230,32 lb="Data" tab
+     text @31,2341,188,16 t="Data"
+     image @227,2342,14,14 deco
+    generic #nav:group:data:wrap @21,2367,230,0
+    button #nav:group:effects @21,2369,230,32 lb="Effects" tab
+     text @31,2377,188,16 t="Effects"
+     image @227,2378,14,14 deco
+    generic #nav:group:effects:wrap @21,2403,230,0
+    button #nav:group:modules @21,2405,230,32 lb="Modules" tab
+     text @31,2413,188,16 t="Modules"
+     image @227,2414,14,14 deco
+    generic #nav:group:modules:wrap @21,2439,230,0
+    button #nav:group:blocks @21,2441,230,32 lb="Blocks" tab
+     text @31,2449,188,16 t="Blocks"
+     image @227,2450,14,14 deco
+    generic #nav:group:blocks:wrap @21,2475,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Form controls / DateInput"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,15,0,302
+   generic #content-top @272,45,816,0
+   generic @272,45,816,1130
+    generic #page-date-input @280,53,800,1114
+     generic @280,53,800,92
+      heading @280,53,800,34 t="DateInput"
+      text @280,95,800,22 t="A date typed in segments."
+      generic @280,125,800,20
+       generic @280,125,92.59,20
+        text @289,128.5,74.59,13 t="Form controls"
+       text @380.59,127,129.2,16 t="weft_kit::DateField"
+     generic #date-input-basic @280,169,800,346
+      generic @301,190,758,60
+       heading @301,190,758,22 t="Typed in segments"
+       text @301,214,758,36 t="Year, month and day are separate segments: type the digits and the focus moves on by itself, or step a segment with the up and down arrows."
+      generic @301,262,758,66
+       generic @301,262,758,66
+        group #date-input-release @301,262,758,36 lb="Release date"
+         image @312,272.5,15,15 deco
+         generic @329,280,4,0
+         slider #date-input-release:seg:0 @335,266,41.67,28 lb="Year" tab
+          text @341,272.5,29.67,15 t="2026"
+         text @378.67,272.5,7.42,15 t="/"
+         slider #date-input-release:seg:1 @388.09,266,26.84,28 lb="Month" tab
+          text @394.09,272.5,14.84,15 t="11"
+         text @416.93,272.5,7.42,15 t="/"
+         slider #date-input-release:seg:2 @426.34,266,26.84,28 lb="Day" tab
+          text @432.34,272.5,14.84,15 t="30"
+        text #date-input-readout @301,310,758,18 t="Release: 2026-11-30"
+      generic @301,340,758,106
+       generic @301,340,758,18
+        text @301,340,6.06,18 t="•"
+        text @315.06,340,743.94,18 t="A month of 4 is complete at once; 1 waits for a second digit."
+       generic @301,362,758,18
+        text @301,362,6.06,18 t="•"
+        text @315.06,362,743.94,18 t="A digit that makes no date (00) is refused; a day past the end of the month is pulled back."
+       generic @301,384,758,18
+        text @301,384,6.06,18 t="•"
+        text @315.06,384,743.94,18 t="Backspace drops a digit; leaving a segment keeps what its digits make."
+       generic @301,406,758,18
+        text @301,406,6.06,18 t="•"
+        text @315.06,406,743.94,18 t="A separator typed after the digits (3/) ends the segment early."
+       generic @301,428,758,18
+        text @301,428,6.06,18 t="•"
+        text @315.06,428,743.94,18 t="Pasting a whole date (2026-05-01, or in the field's order) fills every segment."
+      generic #date-input-basic:code @301,458,758,36
+       button #date-input-basic:code:header @301,458,758,36 lb="Code" tab
+        image #date-input-basic:code:header:chevron @313,469,14,14 deco
+        text @335,468,712,16 t="Code"
+       generic #date-input-basic:code:wrap @301,494,758,0
+     generic #date-input-bounds @280,539,800,210
+      generic @301,560,758,42
+       heading @301,560,758,22 t="Bounds"
+       text @301,584,758,18 t="The first and the last date the field takes: a date typed, stepped or pasted past one is held to it."
+      generic @301,614,758,66
+       generic @301,614,758,66
+        group #date-input-window @301,614,758,36 lb="Booking date"
+         image @312,624.5,15,15 deco
+         generic @329,632,4,0
+         slider #date-input-window:seg:0 @335,618,41.67,28 lb="Year" tab
+          text @341,624.5,29.67,15 t="2026"
+         text @378.67,624.5,7.42,15 t="/"
+         slider #date-input-window:seg:1 @388.09,618,26.84,28 lb="Month" foc tab
+          text @394.09,624.5,14.84,15 t="03"
+         text @416.93,624.5,7.42,15 t="/"
+         slider #date-input-window:seg:2 @426.34,618,26.84,28 lb="Day" tab
+          text @432.34,624.5,14.84,15 t="18"
+        text #date-input-window-readout @301,662,758,18 t="Booking: 2026-03-18"
+      generic #date-input-bounds:code @301,692,758,36
+       button #date-input-bounds:code:header @301,692,758,36 lb="Code" tab
+        image #date-input-bounds:code:header:chevron @313,703,14,14 deco
+        text @335,702,712,16 t="Code"
+       generic #date-input-bounds:code:wrap @301,728,758,0
+     generic #date-input-validation @280,773,800,210
+      generic @301,794,758,42
+       heading @301,794,758,22 t="Validation"
+       text @301,818,758,18 t="The app checks the date it is given and marks the field invalid."
+      generic @301,848,758,66
+       generic @301,848,758,66
+        group #date-input-due @301,848,758,36 lb="Due date"
+         image @312,858.5,15,15 deco
+         generic @329,866,4,0
+         slider #date-input-due:seg:0 @335,852,41.67,28 lb="Year" tab
+          text @341,858.5,29.67,15 t="2026"
+         text @378.67,858.5,7.42,15 t="/"
+         slider #date-input-due:seg:1 @388.09,852,26.84,28 lb="Month" tab
+          text @394.09,858.5,14.84,15 t="04"
+         text @416.93,858.5,7.42,15 t="/"
+         slider #date-input-due:seg:2 @426.34,852,26.84,28 lb="Day" tab
+          text @432.34,858.5,14.84,15 t="02"
+        text #date-input-due-readout @301,896,758,18 t="Due 2026-04-02"
+      generic #date-input-validation:code @301,926,758,36
+       button #date-input-validation:code:header @301,926,758,36 lb="Code" tab
+        image #date-input-validation:code:header:chevron @313,937,14,14 deco
+        text @335,936,712,16 t="Code"
+       generic #date-input-validation:code:wrap @301,962,758,0
+     generic #date-input-orders @280,1007,800,160
+      generic @301,1028,758,22
+       heading @301,1028,758,22 t="Orders"
+      generic @301,1062,758,36
+       generic @301,1062,758,36
+        group #date-input-mdy @301,1062,156.18,36 lb="US order"
+         image @312,1072.5,15,15 deco
+         generic @329,1080,4,0
+         slider #date-input-mdy:seg:0 @335,1066,26.84,28 lb="Month" tab
+          text @341,1072.5,14.84,15 t="11"
+         text @363.84,1072.5,7.42,15 t="/"
+         slider #date-input-mdy:seg:1 @373.25,1066,26.84,28 lb="Day" tab
+          text @379.25,1072.5,14.84,15 t="30"
+         text @402.09,1072.5,7.42,15 t="/"
+         slider #date-input-mdy:seg:2 @411.51,1066,41.67,28 lb="Year" tab
+          text @417.51,1072.5,29.67,15 t="2026"
+        group #date-input-dmy @473.18,1062,156.18,36 lb="European order"
+         image @484.18,1072.5,15,15 deco
+         generic @501.18,1080,4,0
+         slider #date-input-dmy:seg:0 @507.18,1066,26.84,28 lb="Day" tab
+          text @513.18,1072.5,14.84,15 t="30"
+         text @536.02,1072.5,7.42,15 t="/"
+         slider #date-input-dmy:seg:1 @545.43,1066,26.84,28 lb="Month" tab
+          text @551.43,1072.5,14.84,15 t="11"
+         text @574.27,1072.5,7.42,15 t="/"
+         slider #date-input-dmy:seg:2 @583.69,1066,41.67,28 lb="Year" tab
+          text @589.69,1072.5,29.67,15 t="2026"
+        group #date-input-disabled @645.36,1062,156.18,36 lb="Disabled" dis
+         image @656.36,1072.5,15,15 deco dis
+         generic @673.36,1080,4,0 dis
+         slider #date-input-disabled:seg:0 @679.36,1066,41.67,28 lb="Year" dis
+          text @685.36,1072.5,29.67,15 t="2026" dis
+         text @723.03,1072.5,7.42,15 t="/" dis
+         slider #date-input-disabled:seg:1 @732.45,1066,26.84,28 lb="Month" dis
+          text @738.45,1072.5,14.84,15 t="11" dis
+         text @761.29,1072.5,7.42,15 t="/" dis
+         slider #date-input-disabled:seg:2 @770.7,1066,26.84,28 lb="Day" dis
+          text @776.7,1072.5,14.84,15 t="30" dis
+      generic #date-input-orders:code @301,1110,758,36
+       button #date-input-orders:code:header @301,1110,758,36 lb="Code" tab
+        image #date-input-orders:code:header:chevron @313,1121,14,14 deco
+        text @335,1120,712,16 t="Code"
+       generic #date-input-orders:code:wrap @301,1146,758,0

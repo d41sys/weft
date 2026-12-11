@@ -194,8 +194,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,556
-    generic #page-time-field @280,68,800,540
+   generic @272,60,816,812
+    generic #page-time-field @280,68,800,796
      generic @280,68,800,92
       heading @280,68,800,34 t="TimeField"
       text @280,110,800,22 t="A time of day typed in segments."
@@ -222,7 +222,7 @@ generic @0,0,1100,900
         image #time-field-basic:code:header:chevron @313,348,14,14 deco
         text @335,347,712,16 t="Code"
        generic #time-field-basic:code:wrap @301,373,758,0
-     generic #time-field-12h @280,418,800,190
+     generic #time-field-12h @280,418,800,212
       generic @301,439,758,22
        heading @301,439,758,22 t="12-hour clock with seconds"
       generic @301,473,758,36
@@ -238,12 +238,34 @@ generic @0,0,1100,900
          text @411.51,483.5,14.84,15 t="15"
         button #time-field-alarm:ampm @434.34,477,26.84,28 lb="Period" tab
          text @440.34,483.5,14.84,15 t="PM"
-      generic @301,521,758,18
+      generic @301,521,758,40
        generic @301,521,758,18
         text @301,521,6.06,18 t="•"
         text @315.06,521,743.94,18 t="The AM/PM segment flips with the arrows, A or P."
-      generic #time-field-12h:code @301,551,758,36
-       button #time-field-12h:code:header @301,551,758,36 lb="Code" tab
-        image #time-field-12h:code:header:chevron @313,562,14,14 deco
-        text @335,561,712,16 t="Code"
-       generic #time-field-12h:code:wrap @301,587,758,0
+       generic @301,543,758,18
+        text @301,543,6.06,18 t="•"
+        text @315.06,543,743.94,18 t="Pasting a whole time (2:30 PM, 14:30:15) fills every segment."
+      generic #time-field-12h:code @301,573,758,36
+       button #time-field-12h:code:header @301,573,758,36 lb="Code" tab
+        image #time-field-12h:code:header:chevron @313,584,14,14 deco
+        text @335,583,712,16 t="Code"
+       generic #time-field-12h:code:wrap @301,609,758,0
+     generic #time-field-bounds @280,654,800,210
+      generic @301,675,758,42
+       heading @301,675,758,22 t="Bounds"
+       text @301,699,758,18 t="The earliest and the latest time the field takes: a time past one is held to it."
+      generic @301,729,758,66
+       generic @301,729,758,66
+        group #time-field-shift @301,729,758,36 lb="Shift start"
+         image @312,739.5,15,15 deco
+         slider #time-field-shift:hh @329,733,26.84,28 lb="Hour" tab
+          text @335,739.5,14.84,15 t="09"
+         text @357.84,739.5,7.42,15 t=":"
+         slider #time-field-shift:mm @367.25,733,26.84,28 lb="Minute" tab
+          text @373.25,739.5,14.84,15 t="00"
+        text #time-field-shift-readout @301,777,758,18 t="Shift starts at 09:00:00"
+      generic #time-field-bounds:code @301,807,758,36
+       button #time-field-bounds:code:header @301,807,758,36 lb="Code" tab
+        image #time-field-bounds:code:header:chevron @313,818,14,14 deco
+        text @335,817,712,16 t="Code"
+       generic #time-field-bounds:code:wrap @301,843,758,0

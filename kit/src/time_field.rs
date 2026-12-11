@@ -3,11 +3,14 @@
 use std::fmt;
 use std::rc::Rc;
 
-use weft::{Align, Builtin, Cx, El, Key, Role, row};
+use weft::{Act, Align, Builtin, Cx, El, Key, Role, row};
 
-use crate::date_picker::{DateOrder, DateValue, date_segments, separator};
+use crate::date_picker::{
+    CalendarLabels, CalendarPopover, DateOrder, DatePickerModel, DateValue, Dated,
+    date_from_numbers, date_segments, separator,
+};
 use crate::input_shell::{InputShell, InputSize};
-use crate::segments::{Seg, SegmentedModel, Segments};
+use crate::segments::{Parse, Seg, SegmentedModel, Segments, getter, pasted_numbers};
 
 /// 12-hour or 24-hour clock display.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -115,6 +118,16 @@ impl DateTimeValue {
     }
 }
 
+impl Dated for DateTimeValue {
+    fn date(self) -> DateValue {
+        self.date
+    }
+
+    fn with_date(self, date: DateValue) -> DateTimeValue {
+        DateTimeValue { date, ..self }
+    }
+}
+
 impl fmt::Display for DateTimeValue {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
@@ -123,6 +136,46 @@ impl fmt::Display for DateTimeValue {
             self.date, self.time.hour, self.time.minute
         )
     }
+}
+
+/// The time `nums` spell (hours and minutes, and seconds when there are three), on a 12-hour
+/// clock when `pm` says which half of the day; `None` for a time that does not exist.
+fn time_from_numbers(nums: &[u32], pm: Option<bool>) -> Option<TimeValue> {
+    let (h, m, sec) = match *nums {
+        [h, m] => (h, m, 0),
+        [h, m, sec] => (h, m, sec),
+        _ => return None,
+    };
+    let hour = match pm {
+        Some(pm) if (1..=12).contains(&h) => h % 12 + if pm { 12 } else { 0 },
+        Some(_) => return None,
+        None => h,
+    };
+    (hour < 24 && m < 60 && sec < 60).then(|| TimeValue::new(hour as u8, m as u8, sec as u8))
+}
+
+/// Reads a whole time pasted into a field: `14:30`, `2:30 PM`, `14:30:15`.
+fn paste_time() -> Parse<TimeValue> {
+    Rc::new(|_, words| {
+        let (nums, pm) = pasted_numbers(words)?;
+        time_from_numbers(&nums, pm)
+    })
+}
+
+/// Reads a whole date and time pasted into a field (`2026-03-20 14:00`,
+/// `2026-03-20T14:00:00`), or a date alone, which keeps the time.
+fn paste_date_time() -> Parse<DateTimeValue> {
+    Rc::new(|now: DateTimeValue, words| {
+        let (nums, pm) = pasted_numbers(words)?;
+        let (date, time) = nums.split_at_checked(3)?;
+        let date = date_from_numbers(date, DateOrder::Ymd)?;
+        let time = if time.is_empty() {
+            now.time
+        } else {
+            time_from_numbers(time, pm)?
+        };
+        Some(DateTimeValue { date, time })
+    })
 }
 
 /// The hour, minute, optional second and (12-hour) period segments of a field whose value `V`
@@ -255,8 +308,10 @@ fn time_shell<S: 'static>(
 /// Segmented wall-clock time input (`HH:MM`, optional `:SS` and 12-hour AM/PM).
 ///
 /// Bound to a [`SegmentedModel`], it is typed in like a [`DateField`](crate::DateField): digits
-/// fill a segment and move on when it is complete, `a` and `p` set the period. Arrow Up/Down
-/// step a segment; Arrow Left/Right move between segments.
+/// fill a segment and move on when it is complete (or at a `:` typed after them), Backspace
+/// drops a digit, `a` and `p` set the period. Arrow Up/Down step a segment; Arrow Left/Right
+/// move between segments, mirrored right to left. A whole time pasted (`14:30`, `2:30 PM`) is
+/// taken at once, and every time is held between [`TimeField::bounds`].
 pub struct TimeField<S> {
     key: Key,
     label: String,
@@ -268,10 +323,12 @@ pub struct TimeField<S> {
 impl<S: 'static> TimeField<S> {
     /// Creates a time field displaying `value`.
     pub fn new(key: impl Into<Key>, label: impl Into<String>, value: TimeValue) -> TimeField<S> {
+        let mut segments = Segments::new(value);
+        segments.parse = Some(paste_time());
         TimeField {
             key: key.into(),
             label: label.into(),
-            segments: Segments::new(value),
+            segments,
             hour_cycle: HourCycle::H24,
             show_seconds: false,
         }
@@ -284,7 +341,7 @@ impl<S: 'static> TimeField<S> {
         model: &SegmentedModel<TimeValue>,
         get: fn(&mut S) -> &mut SegmentedModel<TimeValue>,
     ) -> Self {
-        self.segments.bind(model, get);
+        self.segments.bind(model, getter(get));
         self
     }
 
@@ -300,8 +357,21 @@ impl<S: 'static> TimeField<S> {
         self
     }
 
-    /// Called with each new time: a step, an adjustment, or a segment typed in.
-    pub fn on_change(mut self, f: impl Fn(&mut S, &mut weft::Act, TimeValue) + 'static) -> Self {
+    /// The earliest and the latest time the field takes (`None`: no bound); a time typed,
+    /// stepped or pasted past one is held to it.
+    pub fn bounds(mut self, min: Option<TimeValue>, max: Option<TimeValue>) -> Self {
+        self.segments.bounds = (min, max);
+        self
+    }
+
+    /// Disables user interaction when `true`.
+    pub fn disabled(mut self, on: bool) -> Self {
+        self.segments.disabled = on;
+        self
+    }
+
+    /// Called with each new time: a step, an adjustment, a paste, or a segment typed in.
+    pub fn on_change(mut self, f: impl Fn(&mut S, &mut Act, TimeValue) + 'static) -> Self {
         self.segments.on_change = Some(Rc::new(f));
         self
     }
@@ -317,12 +387,14 @@ impl<S: 'static> TimeField<S> {
             |_, t| t,
         );
         let size = InputSize::Medium;
+        let disabled = self.segments.disabled;
         let shell = InputShell::new()
             .key(self.key.clone())
             .role(Role::Group)
             .label(self.label)
-            .focused(cx.focus_within(self.key.as_str()))
+            .focused(!disabled && cx.focus_within(self.key.as_str()))
             .inner_focus(true)
+            .disabled(disabled)
             .gap(2.0)
             .size(size)
             .pad_x(10.0, size.inset(cx.theme()).pad(1.0))
@@ -339,13 +411,23 @@ impl<S: 'static> TimeField<S> {
 }
 
 /// Combined segmented date and time field (`YYYY-MM-DD  HH:MM`): one value, one row of
-/// segments over two frames. Typing, stepping and Left/Right run across both.
+/// segments over two frames. Typing, stepping and Left/Right run across both, and a whole
+/// date and time (or a date alone) can be pasted. Bound to a [`DatePickerModel`], the date
+/// frame ends in a button that opens a [`CalendarMonth`](crate::CalendarMonth) with its months
+/// and years levels, as a [`DatePicker`](crate::DatePicker) does: a day picked there keeps the
+/// time.
 pub struct DateTimeField<S> {
     key: Key,
     label: String,
     segments: Segments<S, DateTimeValue>,
     hour_cycle: HourCycle,
+    picker: Option<(DatePickerModel<DateTimeValue>, PickerGet<S>)>,
+    labels: CalendarLabels,
+    today: Option<DateValue>,
 }
+
+/// Where a [`DateTimeField`] keeps its model.
+type PickerGet<S> = fn(&mut S) -> &mut DatePickerModel<DateTimeValue>;
 
 impl<S: 'static> DateTimeField<S> {
     /// Creates a date-time field displaying `value`.
@@ -354,22 +436,24 @@ impl<S: 'static> DateTimeField<S> {
         label: impl Into<String>,
         value: DateTimeValue,
     ) -> DateTimeField<S> {
+        let mut segments = Segments::new(value);
+        segments.parse = Some(paste_date_time());
         DateTimeField {
             key: key.into(),
             label: label.into(),
-            segments: Segments::new(value),
+            segments,
             hour_cycle: HourCycle::H24,
+            picker: None,
+            labels: CalendarLabels::default(),
+            today: None,
         }
     }
 
-    /// Shows `model` and keeps it: what is typed, and the value once a segment is complete.
-    /// [`DateTimeField::on_change`] still hears every new value.
-    pub fn bind(
-        mut self,
-        model: &SegmentedModel<DateTimeValue>,
-        get: fn(&mut S) -> &mut SegmentedModel<DateTimeValue>,
-    ) -> Self {
-        self.segments.bind(model, get);
+    /// Shows `model` and keeps it: the value, what is typed, and the calendar the date frame
+    /// opens. [`DateTimeField::on_change`] still hears every new value.
+    pub fn bind(mut self, model: &DatePickerModel<DateTimeValue>, get: PickerGet<S>) -> Self {
+        self.segments.value = model.value();
+        self.picker = Some((*model, get));
         self
     }
 
@@ -379,7 +463,29 @@ impl<S: 'static> DateTimeField<S> {
         self
     }
 
-    /// Called with each new value: a step, an adjustment, or a segment typed in.
+    /// The earliest and the latest value the field takes (`None`: no bound); a value typed,
+    /// stepped, pasted or picked past one is held to it, and the calendar dims the days past
+    /// them.
+    pub fn bounds(mut self, min: Option<DateTimeValue>, max: Option<DateTimeValue>) -> Self {
+        self.segments.bounds = (min, max);
+        self
+    }
+
+    /// The month and weekday names and button names of its calendar;
+    /// [`CalendarLabels::calendar`] names the button that opens it.
+    pub fn labels(mut self, labels: &CalendarLabels) -> Self {
+        self.labels = labels.clone();
+        self
+    }
+
+    /// Marks `today` on the calendar.
+    pub fn today(mut self, date: DateValue) -> Self {
+        self.today = Some(date);
+        self
+    }
+
+    /// Called with each new value: a step, an adjustment, a paste, a segment typed in, or a
+    /// day picked.
     pub fn on_change(
         mut self,
         f: impl Fn(&mut S, &mut weft::Act, DateTimeValue) + 'static,
@@ -391,10 +497,33 @@ impl<S: 'static> DateTimeField<S> {
     /// Builds the combined date-time field element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let v = self.segments.value;
+        let mut segments = self.segments;
+        let v = segments.value;
         let key = self.key.as_str();
         let date_key = format!("{key}:date");
         let time_key = format!("{key}:time");
+        let size = InputSize::Medium;
+        let (lo, hi) = segments.bounds;
+        let popover = self.picker.as_ref().map(|(model, get)| {
+            let get = getter(*get);
+            CalendarPopover {
+                key,
+                anchor: date_key.clone(),
+                model,
+                get: Some(get),
+                labels: &self.labels,
+                today: self.today,
+                bounds: (lo.map(|x| x.date), hi.map(|x| x.date)),
+                size,
+                disabled: segments.disabled,
+                on_change: segments.on_change.clone(),
+            }
+        });
+        if let (Some((model, _)), Some(p)) = (&self.picker, &popover) {
+            let get = p.get.clone().expect("a bound field has its model");
+            segments.bind(model.field(), getter(move |s| get(s).field_mut()));
+            segments.on_change = p.follow();
+        }
         let mut segs = date_segments(
             v.date,
             DateOrder::Ymd,
@@ -410,8 +539,7 @@ impl<S: 'static> DateTimeField<S> {
             |x: DateTimeValue| x.time,
             |x, time| DateTimeValue { time, ..x },
         ));
-        let size = InputSize::Medium;
-        let mut pills = self.segments.pills(cx, segs, size);
+        let mut pills = segments.pills(cx, segs, size);
         let time_pills = pills.split_off(3);
 
         let mut date = InputShell::new()
@@ -419,13 +547,25 @@ impl<S: 'static> DateTimeField<S> {
             .inner_focus(true)
             .gap(2.0)
             .size(size)
-            .pad_x(10.0, size.inset(cx.theme()).pad(1.0))
-            .leading_icon(Builtin::CalendarClock);
+            .pad_x(10.0, size.inset(t).pad(1.0));
+        if popover.is_none() {
+            date = date.leading_icon(Builtin::CalendarClock);
+        }
         for (i, pill) in pills.into_iter().enumerate() {
             if i > 0 {
                 date = date.child(separator(t, "-"));
             }
             date = date.child(pill);
+        }
+        let mut ov = None;
+        if let Some(p) = &popover {
+            let (button, o) = p.build(cx);
+            date = date.trailing(button);
+            ov = o;
+        }
+        let mut date = date.build(cx).key(date_key.as_str());
+        if let Some(p) = &popover {
+            date = p.field_keys(date);
         }
         let time = InputShell::new()
             .key(time_key.clone())
@@ -435,22 +575,26 @@ impl<S: 'static> DateTimeField<S> {
             .inner_focus(true)
             .gap(2.0)
             .size(size)
-            .pad_x(10.0, size.inset(cx.theme()).pad(1.0))
+            .pad_x(10.0, size.inset(t).pad(1.0))
             .leading_icon(Builtin::Clock);
 
-        row()
+        let field = row()
             .key(self.key.clone())
             .role(Role::Group)
             .label(self.label)
             .align(Align::Center)
             .gap(t.spacing.s2)
             .shrink(0.0)
-            .child(date.build(cx).key(date_key.as_str()))
+            .child(date)
             .child(
                 time_shell(cx, time, time_pills, self.hour_cycle)
                     .build(cx)
                     .shrink(0.0),
-            )
+            );
+        match ov {
+            Some(ov) => field.child(ov),
+            None => field,
+        }
     }
 }
 
@@ -465,5 +609,20 @@ mod tests {
         assert_eq!(t.step_minute(1), TimeValue::new(23, 0, 0));
         assert_eq!(t.toggle_period(), TimeValue::new(11, 59, 0));
         assert!(TimeValue::parse_iso("25:00").is_none());
+    }
+
+    #[test]
+    fn a_pasted_time_reads_a_12_hour_period_and_refuses_what_is_no_time() {
+        let read = |text: &str| {
+            let (nums, pm) = crate::segments::pasted_numbers(text)?;
+            time_from_numbers(&nums, pm)
+        };
+        assert_eq!(read("14:30"), Some(TimeValue::new(14, 30, 0)));
+        assert_eq!(read("2:30 PM"), Some(TimeValue::new(14, 30, 0)));
+        assert_eq!(read("12:05am"), Some(TimeValue::new(0, 5, 0)));
+        assert_eq!(read("09:15:45"), Some(TimeValue::new(9, 15, 45)));
+        assert_eq!(read("13:00 PM"), None);
+        assert_eq!(read("24:00"), None);
+        assert_eq!(read("9"), None);
     }
 }

@@ -1,8 +1,10 @@
 //! The one engine of the segmented fields: [`DateField`](crate::DateField),
-//! [`TimeField`](crate::TimeField) and [`DateTimeField`](crate::DateTimeField). Each field
-//! describes its segments ([`Seg`]); the engine draws them and runs their keys: digits typed
-//! into a segment, Backspace, the arrows, letters for a word segment (AM/PM), and the
-//! assistive adjustments. What is typed and not yet a value lives in a [`SegmentedModel`].
+//! [`DatePicker`](crate::DatePicker), [`TimeField`](crate::TimeField) and
+//! [`DateTimeField`](crate::DateTimeField). Each field describes its segments ([`Seg`]); the
+//! engine draws them and runs their keys: digits typed into a segment, Backspace, the arrows,
+//! letters for a word segment (AM/PM), a whole value pasted, and the assistive adjustments,
+//! and it holds every value between the field's bounds. What is typed and not yet a value
+//! lives in a [`SegmentedModel`].
 
 use std::rc::Rc;
 
@@ -148,16 +150,59 @@ fn typed_number<V>(typing: Option<Typing>, slot: usize, seg: &Seg<V>) -> Option<
         .filter(|n| (seg.min..=seg.cap).contains(n))
 }
 
+/// Where a bound field keeps its model, from the app's state.
+pub(crate) type Getter<S, M> = Rc<dyn Fn(&mut S) -> &mut M>;
+
+/// A [`Getter`] from a closure; the closure's signature is taken from the bound, which plain
+/// `Rc::new` cannot do for one that returns a borrow of its argument.
+pub(crate) fn getter<S, M>(f: impl Fn(&mut S) -> &mut M + 'static) -> Getter<S, M> {
+    Rc::new(f)
+}
+
+/// What a whole value pasted into a field makes of the value it holds, if the text is one.
+pub(crate) type Parse<V> = Rc<dyn Fn(V, &str) -> Option<V>>;
+
+/// The numbers in `text`, in order, as runs of ASCII digits (`2026-05-01T09:30` is 2026, 5, 1,
+/// 9, 30), and whether the text names the afternoon (a `p` or `P` after a digit, as in
+/// `9:30 PM`) or the morning (`a`). `None` for a run too long for a `u32`.
+pub(crate) fn pasted_numbers(text: &str) -> Option<(Vec<u32>, Option<bool>)> {
+    let mut nums = Vec::new();
+    let mut run: Option<u32> = None;
+    let mut period = None;
+    for ch in text.chars() {
+        if let Some(d) = ch.to_digit(10) {
+            run = Some(run.unwrap_or(0).checked_mul(10)?.checked_add(d)?);
+            continue;
+        }
+        if let Some(n) = run.take() {
+            nums.push(n);
+        }
+        if !nums.is_empty() && period.is_none() {
+            match ch.to_ascii_lowercase() {
+                'a' => period = Some(false),
+                'p' => period = Some(true),
+                _ => {}
+            }
+        }
+    }
+    nums.extend(run);
+    Some((nums, period))
+}
+
 /// The segments of one field: its value, what is typed, and where it goes.
 pub(crate) struct Segments<S, V> {
     pub value: V,
     pub typing: Option<Typing>,
-    pub get: Option<fn(&mut S) -> &mut SegmentedModel<V>>,
+    pub get: Option<Getter<S, SegmentedModel<V>>>,
     pub on_change: Option<Handler<S, V>>,
     pub disabled: bool,
+    /// The least and the most value the field takes; a value past one is held to it.
+    pub bounds: (Option<V>, Option<V>),
+    /// Reads a whole value pasted into the field.
+    pub parse: Option<Parse<V>>,
 }
 
-impl<S: 'static, V: Copy + PartialEq + 'static> Segments<S, V> {
+impl<S: 'static, V: Copy + Ord + 'static> Segments<S, V> {
     /// The segments of a field showing `value`, unbound.
     pub fn new(value: V) -> Segments<S, V> {
         Segments {
@@ -166,18 +211,23 @@ impl<S: 'static, V: Copy + PartialEq + 'static> Segments<S, V> {
             get: None,
             on_change: None,
             disabled: false,
+            bounds: (None, None),
+            parse: None,
         }
     }
 
     /// Shows `model` and keeps it.
-    pub fn bind(&mut self, model: &SegmentedModel<V>, get: fn(&mut S) -> &mut SegmentedModel<V>) {
+    pub fn bind(&mut self, model: &SegmentedModel<V>, get: Getter<S, SegmentedModel<V>>) {
         self.value = model.value;
         self.typing = model.typing;
         self.get = Some(get);
     }
 
-    /// Draws `segs`, in order, with their keys, as pills in a field of `size`. Left and Right,
-    /// and a complete segment, move the focus along this order.
+    /// Draws `segs`, in order, with their keys, as pills in a field of `size`. The arrows
+    /// across the field (mirrored right to left), a separator typed after digits, and a
+    /// complete segment move the focus along this order; Backspace in an empty segment goes
+    /// back one. Every value is held between the bounds, and a whole value pasted into any
+    /// segment is read by `parse`.
     pub fn pills(self, cx: &Cx, segs: Vec<Seg<V>>, size: InputSize) -> Vec<El<S>> {
         let t = cx.theme();
         let c = &t.colors;
@@ -187,26 +237,46 @@ impl<S: 'static, V: Copy + PartialEq + 'static> Segments<S, V> {
         let pill_h = size.action().height();
         let keys: Rc<[String]> = segs.iter().map(|s| s.key.clone()).collect();
         let segs: Vec<Rc<Seg<V>>> = segs.into_iter().map(Rc::new).collect();
-        let (value, typing, get, disabled) = (self.value, self.typing, self.get, self.disabled);
+        let (value, typing, disabled) = (self.value, self.typing, self.disabled);
+        let get = self.get;
         let on_change = self.on_change;
+        let parse = self.parse;
+        let (min, max) = self.bounds;
         let adjustable = get.is_some() || on_change.is_some();
-        // Keeps the new state in the model, and tells the app when the value changed.
-        let commit = Rc::new(
-            move |s: &mut S, a: &mut Act, next: V, typing: Option<Typing>| {
-                let was = get.map_or(value, |get| {
-                    let m = get(s);
-                    let was = m.value;
-                    m.value = next;
-                    m.typing = typing;
-                    was
-                });
-                if next != was
-                    && let Some(f) = &on_change
-                {
-                    f(s, a, next);
-                }
-            },
-        );
+        // Keeps the new state, between the bounds, in the model, and tells the app when the
+        // value changed.
+        let commit = {
+            let get = get.clone();
+            Rc::new(
+                move |s: &mut S, a: &mut Act, next: V, typing: Option<Typing>| {
+                    let next = min.map_or(next, |lo| next.max(lo));
+                    let next = max.map_or(next, |hi| next.min(hi));
+                    let was = get.as_ref().map_or(value, |get| {
+                        let m = get(s);
+                        let was = m.value;
+                        m.value = next;
+                        m.typing = typing;
+                        was
+                    });
+                    if next != was
+                        && let Some(f) = &on_change
+                    {
+                        f(s, a, next);
+                    }
+                },
+            )
+        };
+        // Keys can come faster than the view is built: the model is the truth.
+        let now = {
+            let get = get.clone();
+            Rc::new(move |s: &mut S| {
+                get.as_ref().map_or((value, typing), |g| {
+                    let m = g(s);
+                    (m.value, m.typing)
+                })
+            })
+        };
+        let typed_in = get.is_some();
 
         segs.iter()
             .enumerate()
@@ -276,24 +346,22 @@ impl<S: 'static, V: Copy + PartialEq + 'static> Segments<S, V> {
                     return pill;
                 }
 
-                // Keys can come faster than the view is built: the model is the truth.
-                let now = move |s: &mut S| {
-                    get.map_or((value, typing), |g| {
-                        let m = g(s);
-                        (m.value, m.typing)
-                    })
-                };
                 let focus_self = seg.key.clone();
-                let (press_seg, press_commit) = (Rc::clone(seg), Rc::clone(&commit));
-                let (key_seg, key_commit, keys) =
-                    (Rc::clone(seg), Rc::clone(&commit), Rc::clone(&keys));
-                let (blur_seg, blur_commit) = (Rc::clone(seg), Rc::clone(&commit));
-                let (adj_seg, adj_commit) = (Rc::clone(seg), Rc::clone(&commit));
+                let (press_seg, press_commit, press_now) =
+                    (Rc::clone(seg), Rc::clone(&commit), Rc::clone(&now));
+                let (key_seg, key_commit, key_now, keys) = (
+                    Rc::clone(seg),
+                    Rc::clone(&commit),
+                    Rc::clone(&now),
+                    Rc::clone(&keys),
+                );
+                let (blur_seg, blur_commit, blur_get) =
+                    (Rc::clone(seg), Rc::clone(&commit), get.clone());
                 pill = pill
                     .on_press_with(move |s, a| {
                         // A word segment flips with a press, as a button does.
                         if !number {
-                            let (v, _) = now(s);
+                            let (v, _) = press_now(s);
                             press_commit(s, a, (press_seg.step)(v, 1), None);
                         }
                         a.focus(focus_self.clone());
@@ -304,7 +372,7 @@ impl<S: 'static, V: Copy + PartialEq + 'static> Segments<S, V> {
                             return false;
                         }
                         let seg = &key_seg;
-                        let (v, typing) = now(s);
+                        let (v, typing) = key_now(s);
                         let mut chars = ev.key.chars();
                         let single = chars.next().filter(|_| chars.next().is_none());
                         let delta = match ev.key.as_str() {
@@ -320,22 +388,36 @@ impl<S: 'static, V: Copy + PartialEq + 'static> Segments<S, V> {
                             key_commit(s, a, (seg.step)(from, delta), None);
                             return true;
                         }
+                        let move_to =
+                            |a: &mut Act, to: Option<usize>| match to.and_then(|i| keys.get(i)) {
+                                Some(k) => {
+                                    a.focus(k.clone());
+                                    true
+                                }
+                                None => false,
+                            };
                         match ev.key.as_str() {
                             "ArrowLeft" | "ArrowRight" => {
-                                let to = if ev.key == "ArrowLeft" {
-                                    slot.checked_sub(1)
-                                } else {
-                                    Some(slot + 1)
-                                };
-                                match to.and_then(|i| keys.get(i)) {
-                                    Some(k) => {
-                                        a.focus(k.clone());
-                                        true
-                                    }
-                                    None => false,
-                                }
+                                // The segments read along the line: the arrow toward its
+                                // start goes back, mirrored right to left.
+                                let back = (ev.key == "ArrowLeft") != a.rtl();
+                                move_to(
+                                    a,
+                                    if back {
+                                        slot.checked_sub(1)
+                                    } else {
+                                        Some(slot + 1)
+                                    },
+                                )
                             }
-                            "Backspace" if number && get.is_some() => {
+                            "Backspace" if number && typed_in => {
+                                // An emptied segment hands Backspace to the one before it.
+                                if typing.is_some_and(|tp| tp.slot == slot && tp.count == 0) {
+                                    return move_to(a, slot.checked_sub(1)) || {
+                                        a.view_unchanged();
+                                        true
+                                    };
+                                }
                                 key_commit(s, a, v, Some(erase_digit(typing, slot, seg.now)));
                                 true
                             }
@@ -343,17 +425,26 @@ impl<S: 'static, V: Copy + PartialEq + 'static> Segments<S, V> {
                                 let Some(ch) = single else {
                                     return false;
                                 };
-                                if let (true, Some(d)) = (number && get.is_some(), ch.to_digit(10))
-                                {
+                                if let (true, Some(d)) = (number && typed_in, ch.to_digit(10)) {
                                     match type_digit(typing, slot, seg.width, seg.min, seg.cap, d) {
-                                        Typed::Refused => {}
+                                        Typed::Refused => a.view_unchanged(),
                                         Typed::Pending(tp) => key_commit(s, a, v, Some(tp)),
                                         Typed::Done(n) => {
                                             key_commit(s, a, (seg.set)(v, n), None);
-                                            if let Some(k) = keys.get(slot + 1) {
-                                                a.focus(k.clone());
-                                            }
+                                            move_to(a, Some(slot + 1));
                                         }
+                                    }
+                                    return true;
+                                }
+                                // A separator after digits ends the segment early: `3/` is
+                                // March, and the focus moves on.
+                                if number && matches!(ch, '/' | '-' | '.' | ':' | ' ' | ',') {
+                                    match typed_number(typing, slot, seg) {
+                                        Some(n) => {
+                                            key_commit(s, a, (seg.set)(v, n), None);
+                                            move_to(a, Some(slot + 1));
+                                        }
+                                        None => a.view_unchanged(),
                                     }
                                     return true;
                                 }
@@ -369,7 +460,7 @@ impl<S: 'static, V: Copy + PartialEq + 'static> Segments<S, V> {
                     })
                     .on_focus_change_with(move |s, a, has| {
                         // Leaving a segment keeps what its digits make, or puts the value back.
-                        let Some(get) = get.filter(|_| !has) else {
+                        let Some(get) = blur_get.as_ref().filter(|_| !has) else {
                             return;
                         };
                         let m = *get(s);
@@ -379,9 +470,21 @@ impl<S: 'static, V: Copy + PartialEq + 'static> Segments<S, V> {
                             blur_commit(s, a, next, None);
                         }
                     });
+                if let Some(parse) = parse.clone().filter(|_| adjustable) {
+                    let (paste_commit, paste_now) = (Rc::clone(&commit), Rc::clone(&now));
+                    pill = pill.on_text_paste(move |s, a, words| {
+                        let (v, _) = paste_now(s);
+                        match parse(v, words) {
+                            Some(next) => paste_commit(s, a, next, None),
+                            None => a.view_unchanged(),
+                        }
+                    });
+                }
                 if adjustable {
+                    let (adj_seg, adj_commit, adj_now) =
+                        (Rc::clone(seg), Rc::clone(&commit), Rc::clone(&now));
                     pill = pill.on_adjust_with(move |s, a, adjust| {
-                        let (v, _) = now(s);
+                        let (v, _) = adj_now(s);
                         let seg = &adj_seg;
                         let next = match adjust {
                             Adjust::Increment => (seg.step)(v, 1),

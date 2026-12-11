@@ -1503,7 +1503,7 @@ pub static ENTRIES: &[Entry] = &[
         "date-picker",
         "DatePicker",
         Group::FormControls,
-        "A date picked from a month.",
+        "A date typed, or picked from a month.",
         "calendar date",
         &["DatePicker", "CalendarMonth"],
     ),

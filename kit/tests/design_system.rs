@@ -148,7 +148,7 @@ fn view(s: &State, cx: &Cx) -> El<State> {
         )
         .child(
             CalendarMonth::new("cal", 2026, 12)
-                .selected(s.date.selected())
+                .selected(Some(s.date.value()))
                 .today(Some(DateValue::new(2026, 12, 4)))
                 .on_select(|st: &mut State, _, d| st.date.select(d))
                 .build(cx),
@@ -450,10 +450,7 @@ fn every_design_system_component_mounts_and_interacts_cleanly() {
     assert!(rt.state().date.is_open());
     let _ = rt.frame();
     assert!(rt.press_key("dp:cal:2026-12-10"));
-    assert_eq!(
-        rt.state().date.selected(),
-        Some(DateValue::new(2026, 12, 10))
-    );
+    assert_eq!(rt.state().date.value(), DateValue::new(2026, 12, 10));
     assert!(!rt.state().date.is_open());
 
     // Step ratio Split divider via keyboard
