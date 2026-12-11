@@ -15,6 +15,12 @@ expect scoped-last text = "Last: nothing"
 # budget is loose; it is the check that is shown, not a goal for the frame time.
 budget 200
 
+# Outside the list, before anything ran, ⌘K is nobody's.
+focus outside-button
+key k cmd
+expect scoped-last text = "Last: nothing"
+expect window-last text = "Last: nothing"
+
 # In the list, its ⌘N and ⌘K run, and the window's New does not.
 focus list-row-1
 key n cmd
