@@ -19,6 +19,10 @@ const BUNDLED: &[u8] = include_bytes!("../../fonts/Inter-subset.ttf");
 /// Largest cache of resolved styles before it is dropped wholesale.
 const RESOLVED_CAP: usize = 1024;
 
+/// Largest cache of character fallbacks before it is dropped wholesale: room for the
+/// characters of a long CJK document.
+const FALLBACK_CAP: usize = 65_536;
+
 /// Horizontal slope of synthetic oblique (fonts without a real italic).
 pub(crate) const OBLIQUE_SKEW: f32 = 0.25;
 
@@ -76,6 +80,8 @@ pub(crate) struct Face {
     name: String,
     family: String,
     units_per_em: f32,
+    /// The largest glyph edge in ems, from the font's bounding box; infinite when unknown.
+    pub(crate) extent_em: f32,
     unit: UnitMetrics,
 }
 
@@ -328,8 +334,7 @@ impl Fonts {
             .filter(|n| !n.starts_with('.'))
             .map(str::to_string)
             .collect();
-        names.sort_by_key(|n| n.to_lowercase());
-        names.dedup();
+        sort_and_dedup_families(&mut names);
         names
     }
 
@@ -479,6 +484,18 @@ impl Fonts {
             || tables.sbix.is_some()
             || tables.cbdt.is_some()
             || tables.svg.is_some();
+        // The largest glyph edge in ems, from the font's bounding box (slanted when oblique);
+        // infinite when the font gives no box, so the rasterizer measures every glyph.
+        let bbox = hb.global_bounding_box();
+        let (bw, bh) = (
+            f32::from(bbox.x_max) - f32::from(bbox.x_min),
+            f32::from(bbox.y_max) - f32::from(bbox.y_min),
+        );
+        let extent_em = if bw > 0.0 && bh > 0.0 {
+            (bw + if oblique { OBLIQUE_SKEW * bh } else { 0.0 }).max(bh) / upem
+        } else {
+            f32::INFINITY
+        };
         let swash_font = swash::FontRef::from_index((*data).as_ref(), info.index as usize)?;
         let name = info.post_script_name.clone();
         let family = info
@@ -498,6 +515,7 @@ impl Fonts {
             name,
             family,
             units_per_em: upem,
+            extent_em,
             unit,
         });
         self.face_index.insert(key, index);
@@ -562,6 +580,9 @@ impl Fonts {
         if found.is_none() {
             found = self.scan_for(c, weight, italic);
         }
+        if self.fallbacks.len() >= FALLBACK_CAP {
+            self.fallbacks.clear();
+        }
         self.fallbacks.insert(key, found);
         found
     }
@@ -594,5 +615,64 @@ impl Fonts {
         }
         let (set, info) = hit?;
         self.face_of(set, &info, weight, italic)
+    }
+}
+
+/// Sorts family names case-insensitively with an exact tie-breaker so `dedup` collapses all
+/// exact duplicates even when case variants appear between them.
+fn sort_and_dedup_families(names: &mut Vec<String>) {
+    names.sort_by_cached_key(|n| (n.to_lowercase(), n.clone()));
+    names.dedup();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sort_and_dedup_families_collapses_duplicates_across_case_variants() {
+        let mut names = vec![
+            "Arial".to_string(),
+            "arial".to_string(),
+            "Arial".to_string(),
+            "beta".to_string(),
+            "Beta".to_string(),
+            "beta".to_string(),
+        ];
+        sort_and_dedup_families(&mut names);
+        assert_eq!(names, ["Arial", "arial", "Beta", "beta"]);
+    }
+
+    #[test]
+    fn families_deduplicates_across_registered_and_bundled_catalogs() {
+        let mut fonts = Fonts::new(true);
+        fonts.register(BUNDLED.to_vec()).unwrap();
+        let names = fonts.families();
+        assert_eq!(names, ["Inter"]);
+    }
+
+    #[test]
+    fn fallbacks_cache_is_bounded() {
+        let mut fonts = Fonts::new(true);
+        let mut evicted = false;
+        let mut prev_len = 0;
+
+        for i in 0..(FALLBACK_CAP + 64) {
+            let c = char::from_u32(0x1_0000 + i as u32).unwrap();
+            let _ = fonts.fallback(c, 400, false, false);
+            let len = fonts.fallbacks.len();
+            assert!(
+                len <= FALLBACK_CAP,
+                "fallbacks exceeded FALLBACK_CAP ({FALLBACK_CAP}): {len}"
+            );
+            if len < prev_len {
+                evicted = true;
+            }
+            prev_len = len;
+        }
+        assert!(
+            evicted,
+            "expected fallbacks cache to clear once it reached FALLBACK_CAP"
+        );
     }
 }

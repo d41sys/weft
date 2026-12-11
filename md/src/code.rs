@@ -140,7 +140,11 @@ pub(crate) fn code_block<S: 'static>(c: &CodeBlock, key: String, cx: &Ctx<S>) ->
         .key(format!("{key}/body"))
         .pad_xy(p.code_pad_x, p.code_pad_y)
         .child(body);
-    if let Some(max) = cx.opts.code_max_height {
+    if let Some(max) = cx
+        .opts
+        .code_max_height
+        .filter(|m| m.is_finite() && *m > 0.0)
+    {
         let lines = c.text.split('\n').count().max(1) as f32;
         if lines * line + 2.0 * p.code_pad_y > max {
             body = body.h(max).scroll_y();

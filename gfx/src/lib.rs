@@ -611,7 +611,7 @@ impl Renderer {
         if let Some((rects, full)) = &dmg {
             let (root, ..) = self.retained.expect("retained frame");
             self.set_layers(list);
-            let s = 1.0 / list.scale.max(f32::EPSILON);
+            let s = safe_inv_scale(list.scale);
             let mut bound: Option<IRect> = None;
             let last = rects.len().saturating_sub(1);
             // Each rectangle has a pass of its own, submitted before the next is planned: what a
@@ -701,8 +701,7 @@ impl Renderer {
         list: &DisplayList,
     ) -> RgbaImage {
         let t0 = Instant::now();
-        let w = (list.size.w * list.scale).round().max(1.0) as u32;
-        let h = (list.size.h * list.scale).round().max(1.0) as u32;
+        let (w, h) = image_target_dims(list.size, list.scale, self.gpu.max_dim);
         self.frame += 1;
         self.set_layers(list);
         let root = self.pool.alloc(device, &self.gpu, w, h, self.frame);
@@ -1173,5 +1172,110 @@ impl Renderer {
         pass.set_pipeline(self.gpu.blit_pipe(device));
         pass.set_bind_group(0, &self.pool.get(root).bind, &[]);
         pass.draw(0..3, 0..1);
+    }
+}
+
+/// Returns `1.0 / scale` for positive finite scales whose reciprocal is finite, else `1.0`.
+fn safe_inv_scale(scale: f32) -> f32 {
+    if scale.is_finite() && scale > 0.0 {
+        let inv = 1.0 / scale;
+        if inv.is_finite() {
+            return inv;
+        }
+    }
+    1.0
+}
+
+/// Computes safe offscreen target dimensions `(w, h)` from logical `size` and `scale`,
+/// guarding non-finite/non-positive inputs and clamping to `1..=max_dim` (and within `i32::MAX`
+/// and RGBA readback row-stride limits).
+fn image_target_dims(size: Size, scale: f32, max_dim: u32) -> (u32, u32) {
+    const MAX_READBACK_DIM: u32 = (u32::MAX - (wgpu::COPY_BYTES_PER_ROW_ALIGNMENT - 1)) / 4;
+    let cap = max_dim.min(i32::MAX as u32).clamp(1, MAX_READBACK_DIM);
+    let scale = if scale.is_finite() && scale > 0.0 {
+        scale
+    } else {
+        1.0
+    };
+    let axis = |v: f32| -> u32 {
+        if !v.is_finite() || v <= 0.0 {
+            return 1;
+        }
+        let scaled = (f64::from(v) * f64::from(scale)).round();
+        if !scaled.is_finite() || scaled <= 1.0 {
+            return 1;
+        }
+        (scaled.min(f64::from(cap)) as u32).clamp(1, cap)
+    };
+    (axis(size.w), axis(size.h))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn image_target_dims_clamps_non_finite_non_positive_and_oversized() {
+        assert_eq!(
+            image_target_dims(Size::new(100.0, 200.0), 2.0, 8192),
+            (200, 400)
+        );
+        assert_eq!(
+            image_target_dims(Size::new(10.4, 10.6), 1.0, 8192),
+            (10, 11)
+        );
+        assert_eq!(image_target_dims(Size::new(0.0, -50.0), 2.0, 8192), (1, 1));
+        assert_eq!(
+            image_target_dims(Size::new(f32::NAN, 50.0), 2.0, 8192),
+            (1, 100)
+        );
+        assert_eq!(
+            image_target_dims(Size::new(f32::INFINITY, f32::NEG_INFINITY), 2.0, 8192),
+            (1, 1)
+        );
+        for bad_scale in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 0.0, -2.0] {
+            assert_eq!(
+                image_target_dims(Size::new(100.0, 200.0), bad_scale, 8192),
+                (100, 200),
+                "bad_scale={bad_scale}"
+            );
+        }
+        assert_eq!(
+            image_target_dims(Size::new(100_000.0, 50_000.0), 2.0, 8192),
+            (8192, 8192)
+        );
+        assert_eq!(
+            image_target_dims(Size::new(f32::MAX, f32::MAX), f32::MAX, 16_384),
+            (16_384, 16_384)
+        );
+        // Even with max_dim == u32::MAX, w * 4 and COPY_BYTES_PER_ROW_ALIGNMENT never overflow
+        // u32 and w/h never wrap i32.
+        let (w, h) = image_target_dims(Size::new(1e20, 1e20), 1.0, u32::MAX);
+        assert!(w >= 1 && w <= i32::MAX as u32);
+        assert!(h >= 1 && h <= i32::MAX as u32);
+        assert!(
+            w.checked_mul(4)
+                .and_then(|b| b.checked_next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT))
+                .is_some()
+        );
+        assert_eq!(image_target_dims(Size::new(100.0, 100.0), 1.0, 0), (1, 1));
+    }
+
+    #[test]
+    fn safe_inv_scale_guards_non_finite_and_non_positive() {
+        assert_eq!(safe_inv_scale(2.0), 0.5);
+        assert_eq!(safe_inv_scale(1.0), 1.0);
+        assert_eq!(safe_inv_scale(0.5), 2.0);
+        for bad in [
+            f32::NAN,
+            0.0,
+            -0.0,
+            -1.0,
+            f32::INFINITY,
+            f32::NEG_INFINITY,
+            f32::from_bits(1),
+        ] {
+            assert_eq!(safe_inv_scale(bad), 1.0, "bad={bad:?}");
+        }
     }
 }

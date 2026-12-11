@@ -360,7 +360,7 @@ struct Builder<'c, 'f> {
     inline: Vec<Run>,
     flags: [u32; 3],
     links: Vec<Rc<str>>,
-    image: Option<(String, Rc<str>)>,
+    image: Option<(String, Rc<str>, usize)>,
     /// The pictures of the paragraph being made: what each says, where it is, and the link
     /// that holds it.
     images: Vec<(String, Rc<str>, Option<Rc<str>>)>,
@@ -491,6 +491,28 @@ impl<'c, 'f> Builder<'c, 'f> {
         true
     }
 
+    fn push_math_inline(&mut self, t: &str) {
+        if let Some((alt, _, _)) = &mut self.image {
+            match crate::math::inline(t) {
+                Some(pieces) => {
+                    for (text, _) in pieces {
+                        alt.push_str(&text);
+                    }
+                }
+                None => alt.push_str(t),
+            }
+        } else {
+            match crate::math::inline(t) {
+                Some(pieces) => {
+                    for (text, italic) in pieces {
+                        self.text(&text, MATH | if italic { ITALIC } else { 0 });
+                    }
+                }
+                None => self.text(t, 0),
+            }
+        }
+    }
+
     fn event(&mut self, event: Event<'_>, range: Range<usize>) {
         match event {
             Event::Start(tag) => self.start(tag, range),
@@ -500,14 +522,14 @@ impl<'c, 'f> Builder<'c, 'f> {
                     code.push_str(&t);
                 } else if let Some(html) = &mut self.html {
                     html.push_str(&t);
-                } else if let Some((alt, _)) = &mut self.image {
+                } else if let Some((alt, _, _)) = &mut self.image {
                     alt.push_str(&t);
                 } else {
                     self.text(&t, 0);
                 }
             }
             Event::Code(t) => {
-                if let Some((alt, _)) = &mut self.image {
+                if let Some((alt, _, _)) = &mut self.image {
                     alt.push_str(&t);
                 } else {
                     self.text(&t, CODE);
@@ -516,15 +538,38 @@ impl<'c, 'f> Builder<'c, 'f> {
             Event::Html(t) => {
                 if let Some(html) = &mut self.html {
                     html.push_str(&t);
+                } else if let Some((alt, _, _)) = &mut self.image {
+                    alt.push_str(&t);
                 } else {
                     self.text(&t, 0);
                 }
             }
-            Event::InlineHtml(t) => self.text(&t, 0),
-            Event::SoftBreak => self.text(if self.soft_breaks { "\n" } else { " " }, 0),
-            Event::HardBreak => self.text("\n", 0),
+            Event::InlineHtml(t) => {
+                if let Some((alt, _, _)) = &mut self.image {
+                    alt.push_str(&t);
+                } else {
+                    self.text(&t, 0);
+                }
+            }
+            Event::SoftBreak => {
+                if let Some((alt, _, _)) = &mut self.image {
+                    alt.push(' ');
+                } else {
+                    self.text(if self.soft_breaks { "\n" } else { " " }, 0);
+                }
+            }
+            Event::HardBreak => {
+                if let Some((alt, _, _)) = &mut self.image {
+                    alt.push(' ');
+                } else {
+                    self.text("\n", 0);
+                }
+            }
             Event::Rule => {
                 self.flush();
+                if self.depth == 0 {
+                    self.cur = range;
+                }
                 self.put(Block::Rule);
             }
             Event::TaskListMarker(done) => {
@@ -542,16 +587,13 @@ impl<'c, 'f> Builder<'c, 'f> {
                     && self.src.get(range.clone()).is_some() =>
             {
                 let source = self.src[range.clone()].to_string();
-                self.text(&source, 0);
-            }
-            Event::InlineMath(t) => match crate::math::inline(&t) {
-                Some(pieces) => {
-                    for (text, italic) in pieces {
-                        self.text(&text, MATH | if italic { ITALIC } else { 0 });
-                    }
+                if let Some((alt, _, _)) = &mut self.image {
+                    alt.push_str(&source);
+                } else {
+                    self.text(&source, 0);
                 }
-                None => self.text(&t, 0),
-            },
+            }
+            Event::InlineMath(t) => self.push_math_inline(&t),
             Event::DisplayMath(t) => {
                 if self.code.is_some()
                     || self.html.is_some()
@@ -560,26 +602,52 @@ impl<'c, 'f> Builder<'c, 'f> {
                     || self.table.is_some()
                 {
                     // Where a block cannot be, the formula is a line of text.
-                    match crate::math::inline(&t) {
-                        Some(pieces) => {
-                            for (text, italic) in pieces {
-                                self.text(&text, MATH | if italic { ITALIC } else { 0 });
-                            }
-                        }
-                        None => self.text(&t, 0),
-                    }
+                    self.push_math_inline(&t);
                 } else {
-                    // The line break before the formula is not text.
+                    // Trim whitespace around a split formula so each paragraph piece stands alone.
+                    if self.split
+                        && let Some(first) = self.inline.first_mut()
+                    {
+                        first.text = first.text.trim_start().to_string();
+                    }
                     if let Some(last) = self.inline.last_mut() {
                         last.text.truncate(last.text.trim_end().len());
                     }
                     self.inline.retain(|r| !r.text.is_empty());
-                    self.flush();
-                    self.split = true;
-                    self.put(Block::Math(t.trim().to_string()));
+                    if self.frames.is_empty() {
+                        if self.depth == 0 {
+                            self.flush();
+                            self.split = true;
+                            self.cur = range;
+                            self.put(Block::Math(t.trim().to_string()));
+                        } else {
+                            let para_end = self.cur.end.max(range.end);
+                            let math_start = range.start.clamp(self.cur.start, para_end);
+                            let math_end = range.end.clamp(math_start, para_end);
+                            self.cur.end = math_start;
+                            self.flush();
+                            self.split = true;
+                            self.cur = math_start..math_end;
+                            self.put(Block::Math(t.trim().to_string()));
+                            let tail = self.src.get(math_end..para_end).unwrap_or("");
+                            let lead = tail.len() - tail.trim_start().len();
+                            self.cur = (math_end + lead)..para_end;
+                        }
+                    } else {
+                        self.flush();
+                        self.split = true;
+                        self.put(Block::Math(t.trim().to_string()));
+                    }
                 }
             }
-            Event::FootnoteReference(t) => self.text(&footnote_mark(&t), FOOTNOTE),
+            Event::FootnoteReference(t) => {
+                let mark = footnote_mark(&t);
+                if let Some((alt, _, _)) = &mut self.image {
+                    alt.push_str(&mark);
+                } else {
+                    self.text(&mark, FOOTNOTE);
+                }
+            }
         }
     }
 
@@ -683,7 +751,11 @@ impl<'c, 'f> Builder<'c, 'f> {
                 self.links.push(Rc::from(url));
             }
             Tag::Image { dest_url, .. } => {
-                self.image = Some((String::new(), Rc::from(dest_url.as_ref())));
+                if let Some((_, _, depth)) = &mut self.image {
+                    *depth += 1;
+                } else {
+                    self.image = Some((String::new(), Rc::from(dest_url.as_ref()), 0));
+                }
             }
             Tag::FootnoteDefinition(label) => {
                 self.flush();
@@ -860,7 +932,13 @@ impl<'c, 'f> Builder<'c, 'f> {
                 self.links.pop();
             }
             TagEnd::Image => {
-                if let Some((alt, url)) = self.image.take() {
+                if let Some((_, _, depth)) = &mut self.image
+                    && *depth > 0
+                {
+                    *depth -= 1;
+                    return;
+                }
+                if let Some((alt, url, _)) = self.image.take() {
                     // The run holds the description; what it is shown as is the view's.
                     let label = alt.trim().to_string();
                     self.images.push((
@@ -891,6 +969,139 @@ impl<'c, 'f> Builder<'c, 'f> {
             | TagEnd::MetadataBlock(_)
             | TagEnd::Superscript
             | TagEnd::Subscript => {}
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parse_blocks(src: &str, soft_breaks: bool) -> Vec<(Range<usize>, Block)> {
+        let mut refs = Refs::default();
+        let mut colour = |_: Option<Lang>, _: &str| Vec::new();
+        parse(src, &mut refs, &mut colour, soft_breaks)
+    }
+
+    #[test]
+    fn rule_records_its_own_source_span() {
+        let src = "Hello\n\n---\n\nWorld";
+        let blocks = parse_blocks(src, false);
+        assert_eq!(blocks.len(), 3);
+        assert!(matches!(blocks[0].1, Block::Para(_)));
+        assert_eq!(src[blocks[0].0.clone()].trim_end(), "Hello");
+        assert!(matches!(blocks[1].1, Block::Rule));
+        assert_eq!(src[blocks[1].0.clone()].trim_end(), "---");
+        assert!(matches!(blocks[2].1, Block::Para(_)));
+        assert_eq!(src[blocks[2].0.clone()].trim_end(), "World");
+
+        let leading = "---\n\nWorld";
+        let blocks = parse_blocks(leading, false);
+        assert_eq!(blocks.len(), 2);
+        assert!(matches!(blocks[0].1, Block::Rule));
+        assert_eq!(leading[blocks[0].0.clone()].trim_end(), "---");
+        assert!(matches!(blocks[1].1, Block::Para(_)));
+        assert_eq!(leading[blocks[1].0.clone()].trim_end(), "World");
+    }
+
+    #[test]
+    fn display_math_splits_top_level_paragraph_with_disjoint_utf8_spans() {
+        for src in [
+            "Before\n$$x^2$$\nAfter",
+            "Before $$x^2$$ After",
+            "é\n$$x^2$$\n日",
+        ] {
+            let blocks = parse_blocks(src, false);
+            assert_eq!(blocks.len(), 3, "{src:?}: {blocks:?}");
+            assert!(matches!(blocks[0].1, Block::Para(_)));
+            assert_eq!(blocks[1].1, Block::Math("x^2".into()));
+            assert!(matches!(blocks[2].1, Block::Para(_)));
+            for (range, _) in &blocks {
+                assert!(range.start <= range.end, "{src:?}: {range:?}");
+                assert!(src.is_char_boundary(range.start), "{src:?}: {range:?}");
+                assert!(src.is_char_boundary(range.end), "{src:?}: {range:?}");
+            }
+            assert!(blocks[0].0.end <= blocks[1].0.start, "{blocks:?}");
+            assert!(blocks[1].0.end <= blocks[2].0.start, "{blocks:?}");
+            assert_eq!(&src[blocks[1].0.clone()], "$$x^2$$");
+        }
+        let multi = "A $$x^2$$ B $$y^2$$ C";
+        let blocks = parse_blocks(multi, false);
+        assert_eq!(blocks.len(), 5, "{blocks:?}");
+        assert_eq!(multi[blocks[0].0.clone()].trim(), "A");
+        assert_eq!(&multi[blocks[1].0.clone()], "$$x^2$$");
+        assert_eq!(multi[blocks[2].0.clone()].trim(), "B");
+        assert_eq!(&multi[blocks[3].0.clone()], "$$y^2$$");
+        assert_eq!(multi[blocks[4].0.clone()].trim(), "C");
+    }
+
+    #[test]
+    fn image_alt_text_routes_breaks_and_rich_inlines_into_standalone_image() {
+        let cases = [
+            ("![a\nb](https://example.org/x.png)", "a b", false),
+            ("![a\nb](https://example.org/x.png)", "a b", true),
+            ("![a\\\nb](https://example.org/x.png)", "a b", false),
+            ("![a  \nb](https://example.org/x.png)", "a b", false),
+            ("![plot $x^2$](https://example.org/x.png)", "plot x²", false),
+            (
+                "![costs $5-$10](https://example.org/x.png)",
+                "costs $5-$10",
+                false,
+            ),
+            (
+                "![formula $$x^2$$](https://example.org/x.png)",
+                "formula x²",
+                false,
+            ),
+            (
+                "![a<span>b</span>c](https://example.org/x.png)",
+                "a<span>b</span>c",
+                false,
+            ),
+            (
+                "![outer ![inner](https://example.org/b.png)](https://example.org/x.png)",
+                "outer inner",
+                false,
+            ),
+        ];
+        for (src, want_alt, soft_breaks) in cases {
+            let blocks = parse_blocks(src, soft_breaks);
+            assert_eq!(blocks.len(), 1, "{src:?} (soft_breaks={soft_breaks})");
+            match &blocks[0].1 {
+                Block::Image(img) => {
+                    assert_eq!(img.alt, want_alt, "{src:?}");
+                    assert_eq!(&*img.src, "https://example.org/x.png", "{src:?}");
+                }
+                other => panic!("expected Block::Image for {src:?}, got {other:?}"),
+            }
+        }
+
+        // Direct Builder check for Event::FootnoteReference inside Tag::Image.
+        let mut colour = |_: Option<Lang>, _: &str| Vec::new();
+        let src = "![note[^1]](https://example.org/x.png)";
+        let mut b = Builder::new(&mut colour, false, src);
+        b.event(Event::Start(Tag::Paragraph), 0..src.len());
+        b.event(
+            Event::Start(Tag::Image {
+                link_type: LinkType::Inline,
+                dest_url: CowStr::from("https://example.org/x.png"),
+                title: CowStr::from(""),
+                id: CowStr::from(""),
+            }),
+            0..src.len(),
+        );
+        b.event(Event::Text(CowStr::from("note")), 2..6);
+        b.event(Event::FootnoteReference(CowStr::from("1")), 6..10);
+        b.event(Event::End(TagEnd::Image), 0..src.len());
+        b.event(Event::End(TagEnd::Paragraph), 0..src.len());
+        let blocks = b.finish();
+        assert_eq!(blocks.len(), 1, "{blocks:?}");
+        match &blocks[0].1 {
+            Block::Image(img) => {
+                assert_eq!(img.alt, "note¹");
+                assert_eq!(&*img.src, "https://example.org/x.png");
+            }
+            other => panic!("expected Block::Image for footnote alt, got {other:?}"),
         }
     }
 }

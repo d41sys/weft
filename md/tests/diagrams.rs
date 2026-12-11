@@ -613,3 +613,49 @@ fn extra_diagram_geometry_uses_values_dates_and_sequence() {
     let t = tree_of("stateDiagram-v2\n  A --> B: go");
     assert!(el(&t, "md/b1/node1").0 > el(&t, "md/b1/node0").0);
 }
+
+#[test]
+fn extra_diagram_upward_cross_row_edge_legs_connect_source_to_target() {
+    // 4 nodes in a 3-column grid puts A, B, C on row 0 and D on row 1.
+    // D --> A is an upward cross-row edge (ay > by).
+    let t = tree_of("classDiagram\n  class A\n  class B\n  class C\n  class D\n  D --> A");
+    let a = el(&t, "md/b1/node0");
+    let d = el(&t, "md/b1/node3");
+    assert!(d.1 > a.1, "D is below A: d={d:?} a={a:?}");
+
+    let y1 = d.1 + 36.0;
+    let y2 = a.1;
+    let mid = (y1 + y2) / 2.0;
+
+    // Collect vertical connector legs (width == 2, height > 2) inside the diagram canvas.
+    let diag = find(&t, "md/b1").unwrap();
+    let mut vlegs: Vec<B> = all(diag)
+        .into_iter()
+        .filter(|n| n["role"] == "generic" && n["children"].as_array().is_none_or(Vec::is_empty))
+        .map(bounds)
+        .filter(|b| (b.2 - 2.0).abs() < 0.5 && b.3 > 4.0)
+        .collect();
+    vlegs.sort_by(|l, r| l.1.total_cmp(&r.1));
+    assert_eq!(vlegs.len(), 2, "expected 2 vertical legs: {vlegs:?}");
+
+    // Upper leg: connects target top (y2) to mid, starting at y2.min(mid).
+    let upper = vlegs[0];
+    assert!(
+        (upper.1 - y2.min(mid)).abs() < 1.0 && (upper.3 - (y2 - mid).abs()).abs() < 1.0,
+        "upper leg {upper:?} should start at {} with height {}",
+        y2.min(mid),
+        (y2 - mid).abs()
+    );
+    // Lower leg: connects mid to source bottom (y1), starting at y1.min(mid).
+    let lower = vlegs[1];
+    assert!(
+        (lower.1 - y1.min(mid)).abs() < 1.0 && (lower.3 - (mid - y1).abs()).abs() < 1.0,
+        "lower leg {lower:?} should start at {} with height {}",
+        y1.min(mid),
+        (mid - y1).abs()
+    );
+    assert!(
+        bottom(lower) <= y1 + 1.0,
+        "lower leg must not dangle below source y1={y1}: {lower:?}"
+    );
+}

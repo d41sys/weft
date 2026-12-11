@@ -204,7 +204,7 @@ pub(crate) fn spans<S>(runs: &[Run], size: f32, cx: &Ctx<S>) -> Vec<Span> {
             && let Some(pic) = cx.favicons.get(url)
         {
             out.push(inline_image(pic, FAVICON, FAVICON).link(url.as_ref()));
-            out.push(span("\u{2009}"));
+            out.push(span("\u{2009}").link(url.as_ref()));
         }
         last = r.link.as_ref();
         let fade = (r.flags & FADE) >> FADE_SHIFT;
@@ -237,7 +237,7 @@ pub(crate) fn spans<S>(runs: &[Run], size: f32, cx: &Ctx<S>) -> Vec<Span> {
         if r.flags & CODE != 0 {
             s = s
                 .mono()
-                .size(size - 1.0)
+                .size((size - 1.0).max(1.0))
                 .color(part(t.code.plain))
                 .background(part(t.code.surface));
         }
@@ -371,10 +371,11 @@ fn picture_block<S: 'static>(i: &ImageBlock, key: String, cx: &Ctx<S>) -> El<S> 
     if matches!(state, PictureState::Failed(_)) {
         return runs_el(&i.fallback, t.text.md.size, t.text.md.line, cx, key);
     }
-    let label = if i.alt.is_empty() {
+    let alt = i.alt.trim();
+    let label = if alt.is_empty() {
         cx.w.image.as_str()
     } else {
-        i.alt.as_str()
+        alt
     };
     let mut pic = image::<S>(picture)
         .key(key.clone())
@@ -384,17 +385,24 @@ fn picture_block<S: 'static>(i: &ImageBlock, key: String, cx: &Ctx<S>) -> El<S> 
     // While it is read the picture has a height of a few lines, as wide as the message: the
     // quiet fill an image shows until it has its pixels is drawn there, so the text under it
     // does not jump up and down when it arrives. When its size is known the box is its own.
+    let max_h = cx
+        .opts
+        .image_max_height
+        .filter(|h| h.is_finite() && *h > 0.0);
     if matches!(state, PictureState::Loading) {
-        let h = (t.text.md.line * STAND_IN_LINES).min(cx.opts.image_max_height.unwrap_or(f32::MAX));
+        let h = (t.text.md.line * STAND_IN_LINES).min(max_h.unwrap_or(f32::MAX));
         pic = pic.h(h);
     }
-    if let Some(max) = cx.opts.image_max_height {
+    if let Some(max) = max_h {
         pic = pic.max_h(max);
     }
     match (&i.link, &cx.opts.on_link) {
         (Some(url), Some(h)) => {
             let (url, h) = (Rc::clone(url), Rc::clone(h));
-            pic.on_press_with(move |s: &mut S, a: &mut Act| h(s, a, url.as_ref()))
+            pic.cursor(Cursor::Pointer)
+                .focusable()
+                .focus_ring(t.colors.focus_ring)
+                .on_press_with(move |s: &mut S, a: &mut Act| h(s, a, url.as_ref()))
         }
         _ => pic,
     }

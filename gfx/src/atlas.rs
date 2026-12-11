@@ -37,25 +37,32 @@ struct Shelf {
     x: u32,
 }
 
-pub(crate) struct Page {
-    texture: wgpu::Texture,
-    pub bind: wgpu::BindGroup,
-    pub color: bool,
+struct ShelfPacker {
     size: u32,
     shelves: Vec<Shelf>,
     next_y: u32,
-    /// Frame number of the last glyph fetched from this page.
-    last_used: u64,
 }
 
-impl Page {
+impl ShelfPacker {
+    fn new(size: u32) -> Self {
+        Self {
+            size,
+            shelves: Vec::new(),
+            next_y: 0,
+        }
+    }
+
     /// Finds room for a `w`×`h` glyph on an existing shelf or a new one.
     fn pack(&mut self, w: u32, h: u32) -> Option<(u32, u32)> {
+        if w == 0 || h == 0 || w > self.size || h > self.size {
+            return None;
+        }
+        let max_shelf_h = h.saturating_mul(2);
         let mut best: Option<usize> = None;
         for (i, s) in self.shelves.iter().enumerate() {
             if s.h >= h
-                && s.h <= h * 2
-                && s.x + w <= self.size
+                && s.h <= max_shelf_h
+                && s.x.checked_add(w).is_some_and(|end| end <= self.size)
                 && best.is_none_or(|b| s.h < self.shelves[b].h)
             {
                 best = Some(i);
@@ -67,10 +74,11 @@ impl Page {
             s.x += w;
             return Some(pos);
         }
-        let sh = h.div_ceil(4) * 4;
-        if self.next_y + sh <= self.size {
+        let sh = h.div_ceil(4).checked_mul(4)?;
+        let next_y = self.next_y.checked_add(sh)?;
+        if next_y <= self.size {
             let y = self.next_y;
-            self.next_y += sh;
+            self.next_y = next_y;
             self.shelves.push(Shelf { y, h: sh, x: w });
             return Some((0, y));
         }
@@ -81,6 +89,57 @@ impl Page {
         self.shelves.clear();
         self.next_y = 0;
     }
+}
+
+pub(crate) struct Page {
+    texture: wgpu::Texture,
+    pub bind: wgpu::BindGroup,
+    pub color: bool,
+    packer: ShelfPacker,
+    /// Frame number of the last glyph fetched from this page.
+    last_used: u64,
+}
+
+impl Page {
+    fn size(&self) -> u32 {
+        self.packer.size
+    }
+
+    /// Finds room for a `w`×`h` glyph on an existing shelf or a new one.
+    fn pack(&mut self, w: u32, h: u32) -> Option<(u32, u32)> {
+        self.packer.pack(w, h)
+    }
+
+    fn reset(&mut self) {
+        self.packer.reset();
+    }
+}
+
+/// Returns `w * h * bpp` as `usize`, or `None` on overflow.
+fn checked_bitmap_bytes(w: u32, h: u32, bpp: u32) -> Option<usize> {
+    usize::try_from(w)
+        .ok()?
+        .checked_mul(usize::try_from(h).ok()?)?
+        .checked_mul(usize::try_from(bpp).ok()?)
+}
+
+/// Validates a monochrome glyph bitmap for SDF generation and returns its padded `(sw, sh)`
+/// dimensions if `data_len` covers `w × h` and the padded glyph fits inside an atlas page.
+fn sdf_dimensions(w: u32, h: u32, pad: u32, data_len: usize) -> Option<(u32, u32)> {
+    if w == 0 || h == 0 {
+        return None;
+    }
+    let need = checked_bitmap_bytes(w, h, 1)?;
+    if data_len < need {
+        return None;
+    }
+    let pad2 = pad.checked_mul(2)?;
+    let sw = w.checked_add(pad2)?;
+    let sh = h.checked_add(pad2)?;
+    if sw > PAGE || sh > PAGE {
+        return None;
+    }
+    Some((sw, sh))
 }
 
 pub(crate) struct Atlas {
@@ -105,7 +164,7 @@ impl Atlas {
         let bytes = self
             .pages
             .iter()
-            .map(|p| u64::from(p.size) * u64::from(p.size) * if p.color { 4 } else { 1 })
+            .map(|p| u64::from(p.size()) * u64::from(p.size()) * if p.color { 4 } else { 1 })
             .sum();
         (self.pages.len(), bytes)
     }
@@ -146,9 +205,7 @@ impl Atlas {
             texture,
             bind,
             color,
-            size,
-            shelves: Vec::new(),
-            next_y: 0,
+            packer: ShelfPacker::new(size),
             last_used: frame,
         });
         self.pages.len() - 1
@@ -165,7 +222,7 @@ impl Atlas {
         color: bool,
         frame: u64,
     ) -> Option<(usize, u32, u32)> {
-        if w > PAGE || h > PAGE {
+        if w == 0 || h == 0 || w > PAGE || h > PAGE {
             return None;
         }
         for i in 0..self.pages.len() {
@@ -193,8 +250,8 @@ impl Atlas {
                 .filter(|&i| {
                     self.pages[i].color == color
                         && self.pages[i].last_used < frame
-                        && w <= self.pages[i].size
-                        && h <= self.pages[i].size
+                        && w <= self.pages[i].size()
+                        && h <= self.pages[i].size()
                 })
                 .min_by_key(|&i| self.pages[i].last_used);
             match lru {
@@ -232,10 +289,11 @@ impl Atlas {
             return None;
         };
         let bpp = if bmp.color { 4 } else { 1 };
-        if bmp.width == 0
-            || bmp.height == 0
-            || bmp.data.len() < (bmp.width * bmp.height * bpp) as usize
-        {
+        let Some(need) = checked_bitmap_bytes(bmp.width, bmp.height, bpp) else {
+            self.map.insert(key, None);
+            return None;
+        };
+        if bmp.width == 0 || bmp.height == 0 || bmp.data.len() < need {
             self.map.insert(key, None);
             return None;
         }
@@ -296,13 +354,15 @@ impl Atlas {
             self.sdf_map.insert(key, None);
             return None;
         };
-        if bmp.color || bmp.width == 0 || bmp.height == 0 {
+        if bmp.color {
             self.sdf_map.insert(key, None);
             return None;
         }
         let pad = SDF_PAD;
-        let sw = bmp.width + pad * 2;
-        let sh = bmp.height + pad * 2;
+        let Some((sw, sh)) = sdf_dimensions(bmp.width, bmp.height, pad, bmp.data.len()) else {
+            self.sdf_map.insert(key, None);
+            return None;
+        };
         let sdf = bitmap_to_sdf(
             &bmp.data,
             bmp.width as usize,
@@ -321,8 +381,8 @@ impl Atlas {
             y,
             w: sw,
             h: sh,
-            left: bmp.left - pad as i32,
-            top: bmp.top + pad as i32,
+            left: bmp.left.saturating_sub(pad as i32),
+            top: bmp.top.saturating_add(pad as i32),
         };
         self.sdf_map.insert(key, Some(entry));
         Some(entry)
@@ -422,9 +482,18 @@ fn edt_2d(grid: &mut [f32], w: usize, h: usize) {
 /// `[0, 255]`.
 pub(crate) fn bitmap_to_sdf(src: &[u8], w: usize, h: usize, pad: usize) -> Vec<u8> {
     const INF: f32 = 1e10;
-    let sw = w + pad * 2;
-    let sh = h + pad * 2;
-    let n = sw * sh;
+    if w == 0 || h == 0 || w.checked_mul(h).is_none_or(|need| src.len() < need) {
+        return Vec::new();
+    }
+    let Some(pad2) = pad.checked_mul(2) else {
+        return Vec::new();
+    };
+    let (Some(sw), Some(sh)) = (w.checked_add(pad2), h.checked_add(pad2)) else {
+        return Vec::new();
+    };
+    let Some(n) = sw.checked_mul(sh) else {
+        return Vec::new();
+    };
     let mut outside = vec![INF; n];
     let mut inside = vec![0.0f32; n];
     for y in 0..h {
@@ -507,7 +576,7 @@ impl Images {
                 && img.native.is_none()
                 && t.size == (w, h)
                 && t.bgra == img.bgra
-                && img.rgba.len() >= (w as usize) * (h as usize) * 4
+                && checked_bitmap_bytes(w, h, 4).is_some_and(|need| img.rgba.len() >= need)
             {
                 staging.stage_texture(texture, 0, 0, w, h, 4, &img.rgba);
                 t.id = img.id;
@@ -534,7 +603,10 @@ impl Images {
                 }
                 None => (&img.rgba[..], img.bgra),
             };
-            if bytes.len() < (w as usize) * (h as usize) * 4 {
+            let Some(need) = checked_bitmap_bytes(w, h, 4) else {
+                return false;
+            };
+            if bytes.len() < need {
                 return false;
             }
             let texture = device.create_texture(&wgpu::TextureDescriptor {
@@ -588,8 +660,141 @@ impl Images {
 }
 
 #[cfg(test)]
-mod sdf_tests {
+mod tests {
     use super::*;
+    use std::pin::pin;
+    use std::task::{Context, Poll, Waker};
+
+    fn poll_ready<F: Future>(fut: F) -> Option<F::Output> {
+        let mut fut = pin!(fut);
+        let mut cx = Context::from_waker(Waker::noop());
+        match fut.as_mut().poll(&mut cx) {
+            Poll::Ready(out) => Some(out),
+            Poll::Pending => None,
+        }
+    }
+
+    fn test_gpu() -> Option<(wgpu::Device, wgpu::Queue, Gpu)> {
+        let instance = wgpu::Instance::default();
+        let adapter = poll_ready(instance.request_adapter(&wgpu::RequestAdapterOptions {
+            power_preference: wgpu::PowerPreference::LowPower,
+            compatible_surface: None,
+            force_fallback_adapter: false,
+            ..Default::default()
+        }))?
+        .ok()?;
+        let (device, queue) =
+            poll_ready(adapter.request_device(&wgpu::DeviceDescriptor::default()))?.ok()?;
+        let gpu = Gpu::new(&device, wgpu::TextureFormat::Bgra8UnormSrgb);
+        Some((device, queue, gpu))
+    }
+
+    #[test]
+    fn shelf_packer_rejects_zero_and_oversized_glyphs() {
+        let mut p = ShelfPacker::new(FIRST_PAGE);
+        assert_eq!(p.pack(0, 20), None);
+        assert_eq!(p.pack(20, 0), None);
+        assert_eq!(p.pack(600, 20), None);
+        assert_eq!(p.pack(20, 600), None);
+        assert_eq!(p.pack(u32::MAX, 20), None);
+        assert_eq!(p.pack(20, u32::MAX), None);
+
+        // Packing a valid glyph does not allow a subsequent oversized glyph to sneak in.
+        assert_eq!(p.pack(100, 20), Some((0, 0)));
+        assert_eq!(p.pack(600, 20), None);
+        // Remaining space on the first shelf is 412; a 413-wide glyph opens a new shelf.
+        assert_eq!(p.pack(413, 20), Some((0, 20)));
+
+        // A 1024 page accepts 600x20 cleanly.
+        let mut large = ShelfPacker::new(PAGE);
+        assert_eq!(large.pack(600, 20), Some((0, 0)));
+    }
+
+    #[test]
+    fn atlas_alloc_promotes_wide_glyph_to_1024_page_after_512_page() {
+        let Some((device, _queue, gpu)) = test_gpu() else {
+            return;
+        };
+        let mut atlas = Atlas::new();
+        // First small glyph creates a 512x512 Page 0.
+        let (p0, x0, y0) = atlas
+            .alloc(&device, &gpu, 32, 32, false, 1)
+            .expect("small glyph fits on first page");
+        assert_eq!((p0, x0, y0), (0, 0, 0));
+        assert_eq!(atlas.pages[0].size(), FIRST_PAGE);
+
+        // A 600x20 glyph must NOT pack into Page 0 (512x512); it allocates a 1024x1024 Page 1.
+        let (p1, x1, y1) = atlas
+            .alloc(&device, &gpu, 600, 20, false, 1)
+            .expect("600x20 glyph fits on 1024 page");
+        assert_eq!((p1, x1, y1), (1, 0, 0));
+        assert_eq!(atlas.pages.len(), 2);
+        assert_eq!(atlas.pages[1].size(), PAGE);
+
+        // Zero and > PAGE glyphs are rejected without allocating extra pages.
+        assert_eq!(atlas.alloc(&device, &gpu, 0, 20, false, 1), None);
+        assert_eq!(atlas.alloc(&device, &gpu, 20, 0, false, 1), None);
+        assert_eq!(atlas.alloc(&device, &gpu, PAGE + 1, 20, false, 1), None);
+        assert_eq!(atlas.alloc(&device, &gpu, 20, PAGE + 1, false, 1), None);
+        assert_eq!(atlas.pages.len(), 2);
+    }
+
+    #[test]
+    fn checked_bitmap_bytes_avoids_u32_wrap_to_zero() {
+        assert_eq!(checked_bitmap_bytes(64, 64, 4), Some(16_384));
+        assert_eq!(checked_bitmap_bytes(0, 64, 4), Some(0));
+
+        // 65536 * 65536 overflows u32 to 0 if multiplied in u32; checked_bitmap_bytes must
+        // either return None (32-bit usize) or the true 64-bit product, never Some(0).
+        let huge_r8 = checked_bitmap_bytes(65_536, 65_536, 1);
+        assert_ne!(huge_r8, Some(0));
+        if usize::BITS >= 64 {
+            assert_eq!(huge_r8, Some(1usize << 32));
+        } else {
+            assert_eq!(huge_r8, None);
+        }
+
+        let huge_rgba = checked_bitmap_bytes(65_536, 65_536, 4);
+        assert_ne!(huge_rgba, Some(0));
+        if usize::BITS >= 64 {
+            assert_eq!(huge_rgba, Some(4usize << 32));
+        } else {
+            assert_eq!(huge_rgba, None);
+        }
+    }
+
+    #[test]
+    fn sdf_dimensions_rejects_short_zero_and_oversized_bitmaps() {
+        assert_eq!(sdf_dimensions(0, 10, SDF_PAD, 100), None);
+        assert_eq!(sdf_dimensions(10, 0, SDF_PAD, 100), None);
+        // Short buffer rejected before EDT.
+        assert_eq!(sdf_dimensions(10, 10, SDF_PAD, 99), None);
+        // Valid bitmap fits with padding.
+        assert_eq!(
+            sdf_dimensions(10, 10, SDF_PAD, 100),
+            Some((10 + SDF_PAD * 2, 10 + SDF_PAD * 2))
+        );
+        // Exact PAGE fit succeeds; one pixel larger is rejected before EDT.
+        let max_src = PAGE - SDF_PAD * 2;
+        assert_eq!(
+            sdf_dimensions(max_src, max_src, SDF_PAD, (max_src * max_src) as usize),
+            Some((PAGE, PAGE))
+        );
+        assert_eq!(
+            sdf_dimensions(max_src + 1, 10, SDF_PAD, ((max_src + 1) * 10) as usize),
+            None
+        );
+        // Arithmetic overflow in w + pad * 2 is rejected.
+        assert_eq!(sdf_dimensions(u32::MAX, 10, SDF_PAD, usize::MAX), None);
+    }
+
+    #[test]
+    fn bitmap_to_sdf_handles_short_and_zero_buffers_without_panic() {
+        assert!(bitmap_to_sdf(&[255; 99], 10, 10, 6).is_empty());
+        assert!(bitmap_to_sdf(&[], 0, 10, 6).is_empty());
+        assert!(bitmap_to_sdf(&[], 10, 0, 6).is_empty());
+        assert!(bitmap_to_sdf(&[255; 4], usize::MAX, 2, 6).is_empty());
+    }
 
     #[test]
     fn bitmap_to_sdf_produces_monotonic_signed_distances() {

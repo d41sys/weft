@@ -1627,7 +1627,8 @@ fn make_text(lx: &mut Lexer) {
                 lx.push(at, lx.i, Kind::Type);
             }
             b'$' => {
-                lx.i = (lx.i + 2).min(lx.b.len());
+                lx.i += 1;
+                lx.advance_char();
                 lx.push(at, lx.i, Kind::Type);
             }
             b':' | b'=' | b'|' | b'\\' => {
@@ -1637,7 +1638,7 @@ fn make_text(lx: &mut Lexer) {
             b'"' | b'\'' => {
                 lx.string(Close::Quote, at, false);
             }
-            _ => lx.i += 1,
+            _ => lx.advance_char(),
         }
     }
 }
@@ -3328,9 +3329,7 @@ pub(super) fn latex(lx: &mut Lexer, _state: State) -> State {
                     lx.push(at, lx.i, Kind::Keyword);
                 } else {
                     // `\\`, `\%`, `\{`: one character after the slash.
-                    if !lx.done() {
-                        lx.i += 1;
-                    }
+                    lx.advance_char();
                     lx.push(at, lx.i, Kind::Punct);
                 }
             }
@@ -3349,7 +3348,7 @@ pub(super) fn latex(lx: &mut Lexer, _state: State) -> State {
                 let r = lx.number();
                 lx.push(r.start, r.end, Kind::Number);
             }
-            _ => lx.i += 1,
+            _ => lx.advance_char(),
         }
     }
     State::Normal
@@ -3410,7 +3409,7 @@ pub(super) fn http(lx: &mut Lexer, state: State) -> State {
                     let r = lx.number();
                     lx.push(r.start, r.end, Kind::Number);
                 } else {
-                    lx.i += 1;
+                    lx.advance_char();
                 }
             }
         }

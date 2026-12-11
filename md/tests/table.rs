@@ -212,3 +212,29 @@ fn a_table_that_must_narrow_takes_the_room_from_its_widest_column_first() {
     assert!(less.1 < some.1 && less.1 <= less.2 + 40.0, "{less:?}");
     assert!(less.2 < wide.2, "{less:?}");
 }
+
+#[test]
+fn a_sparse_wide_table_builds_at_most_the_cell_cap() {
+    // 5_000 columns over 15_000 one-cell rows: each row is padded to 5_000 cells, so the
+    // table is bounded by the cell cap (20_000: the header and three rows), and the rows after
+    // the parser ends the table are a paragraph.
+    let cols = 5_000;
+    let mut text = format!("|{}\n|{}\n", "a|".repeat(cols), "-|".repeat(cols));
+    text.push_str(&"|x|\n".repeat(15_000));
+    let t0 = std::time::Instant::now();
+    let mut rt = from_text(&text, 600.0);
+    let tree = rt.tree();
+    let grids: Vec<_> = all(&tree)
+        .into_iter()
+        .filter(|n| n["key"].as_str().is_some_and(|k| k.ends_with("/grid")))
+        .collect();
+    assert_eq!(grids.len(), 1);
+    let cells = grids[0]["children"].as_array().map_or(0, Vec::len);
+    assert!(
+        cells > 0 && cells <= 20_000,
+        "{cells} cells, more than the cap"
+    );
+    // A backstop only: the bound is the count above. Laying out 20_000 cells takes about 2 s
+    // in a debug build here and three times that on a slow CI runner.
+    assert!(t0.elapsed().as_secs() < 30, "took {:?}", t0.elapsed());
+}

@@ -44,6 +44,10 @@ const MAX_EDGES: usize = 400;
 const MAX_LEN: usize = 12_000;
 /// Groups inside one another, deepest.
 const MAX_GROUPS: usize = 40;
+/// Dash elements emitted for one dashed segment, most.
+const MAX_DASHES_PER_SEG: usize = 128;
+/// Dash elements emitted across an entire diagram, most.
+const MAX_TOTAL_DASHES: usize = 2_048;
 
 // ---- The model ----
 
@@ -2366,6 +2370,13 @@ fn emit<S: 'static>(scene: &Scene, t: &Theme, m: Metrics, key: &str) -> (El<S>, 
             None => e,
         }
     };
+    let dashed_segs = scene
+        .prims
+        .iter()
+        .filter(|p| matches!(p, Prim::Seg { dash: true, .. }))
+        .count();
+    let per_seg_cap = (MAX_TOTAL_DASHES / dashed_segs.max(1)).min(MAX_DASHES_PER_SEG);
+    let mut total_dashes = 0usize;
     for p in &scene.prims {
         match p {
             Prim::Box {
@@ -2402,7 +2413,9 @@ fn emit<S: 'static>(scene: &Scene, t: &Theme, m: Metrics, key: &str) -> (El<S>, 
                 let (len_x, len_y) = ((x2 - x1).abs(), (y2 - y1).abs());
                 let horizontal = len_x >= len_y;
                 let len = if horizontal { len_x } else { len_y };
-                if !dash {
+                let remaining = MAX_TOTAL_DASHES.saturating_sub(total_dashes);
+                let cap = per_seg_cap.min(remaining);
+                if !dash || cap < 2 {
                     let (w, h) = if horizontal {
                         (len + thick, *thick)
                     } else {
@@ -2410,11 +2423,21 @@ fn emit<S: 'static>(scene: &Scene, t: &Theme, m: Metrics, key: &str) -> (El<S>, 
                     };
                     let (px, py) = (ax - thick / 2.0, ay - thick / 2.0);
                     kids.push(place(el().size(w, h).fill(c), k, px, py));
-                } else {
-                    let (on, off) = (4.0f32, 3.0f32);
-                    let mut at = 0.0;
-                    let mut j = 0;
-                    while at < len {
+                } else if len.is_finite() && len > 0.0 {
+                    const BASE_ON: f32 = 4.0;
+                    const BASE_OFF: f32 = 3.0;
+                    const BASE_STEP: f32 = BASE_ON + BASE_OFF;
+                    let (on, step) = if len > BASE_STEP * cap as f32 {
+                        let step = len / cap as f32;
+                        (step * (BASE_ON / BASE_STEP), step)
+                    } else {
+                        (BASE_ON, BASE_STEP)
+                    };
+                    for j in 0..cap {
+                        let at = j as f32 * step;
+                        if at >= len {
+                            break;
+                        }
                         let d = on.min(len - at);
                         let (w, h) = if horizontal { (d, *thick) } else { (*thick, d) };
                         let (px, py) = if horizontal {
@@ -2424,8 +2447,7 @@ fn emit<S: 'static>(scene: &Scene, t: &Theme, m: Metrics, key: &str) -> (El<S>, 
                         };
                         let kk = if j == 0 { k.clone() } else { None };
                         kids.push(place(el().size(w, h).fill(c), &kk, px, py));
-                        at += on + off;
-                        j += 1;
+                        total_dashes += 1;
                     }
                 }
             }
@@ -2542,4 +2564,59 @@ pub(crate) fn view<S: 'static>(d: &Diagram, source: &str, key: String, cx: &Ctx<
         .pad(t.spacing.s3)
         .scroll_x()
         .child(body)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::Instant;
+
+    #[test]
+    fn dashed_segment_emission_is_bounded_for_wide_sequence_diagram() {
+        let mut src = format!("sequenceDiagram\nparticipant A as {}\n", "a".repeat(8_000));
+        for _ in 0..390 {
+            src.push_str("A-->>B:x\n");
+        }
+        assert!(src.len() <= MAX_LEN, "len={}", src.len());
+
+        let Some(Diagram::Sequence(seq)) = parse(&src) else {
+            panic!("expected wide sequence diagram to parse");
+        };
+        let t = Theme::light();
+        let m = Metrics {
+            size: t.text.sm.size,
+            line: t.text.sm.line,
+        };
+        let t0 = Instant::now();
+        let scene = sequence_scene(&seq, m);
+        let (_canvas, w, h) = emit::<()>(&scene, &t, m, "diag");
+        assert!(
+            t0.elapsed().as_secs() < 2,
+            "wide dashed sequence diagram emit took {:?}",
+            t0.elapsed()
+        );
+        assert!(w > 1000.0 && h > 100.0);
+    }
+
+    #[test]
+    fn normal_dashed_segments_keep_crisp_dash_count() {
+        let mut scene = Scene { prims: Vec::new() };
+        scene.prims.push(Prim::Seg {
+            key: Some("seg".into()),
+            x1: 0.0,
+            y1: 0.0,
+            x2: 70.0,
+            y2: 0.0,
+            thick: 1.0,
+            dash: true,
+            paint: Paint::LineStrong,
+        });
+        let t = Theme::light();
+        let m = Metrics {
+            size: t.text.sm.size,
+            line: t.text.sm.line,
+        };
+        let (_canvas, w, h) = emit::<()>(&scene, &t, m, "diag");
+        assert!(w >= 70.0 && h >= 20.0);
+    }
 }

@@ -78,6 +78,11 @@ pub fn to_html(markdown: &str) -> String {
                         out.push_str("<a>");
                     }
                 }
+                Tag::FootnoteDefinition(label) => {
+                    out.push_str("<div><strong>[");
+                    escape(&mut out, &label);
+                    out.push_str("]</strong>\n");
+                }
                 // The label of a picture comes as its text events; the picture is not fetched.
                 _ => {}
             },
@@ -103,6 +108,7 @@ pub fn to_html(markdown: &str) -> String {
                 TagEnd::Strong => out.push_str("</strong>"),
                 TagEnd::Strikethrough => out.push_str("</del>"),
                 TagEnd::Link => out.push_str("</a>"),
+                TagEnd::FootnoteDefinition => out.push_str("</div>\n"),
                 _ => {}
             },
             Event::Text(t) | Event::Html(t) | Event::InlineHtml(t) => escape(&mut out, &t),
@@ -125,16 +131,25 @@ pub fn to_html(markdown: &str) -> String {
     out
 }
 
-/// Whether a link's address may be written: a web or mail address, or one with no scheme
-/// (relative, or within the page). The scheme is read as a browser reads it, with white space
-/// and control characters inside it ignored and no regard for case.
+/// Whether a link's address may be written: a web or mail address, or a non-empty relative or
+/// same-page reference (never a protocol-relative `//`, `\\`, `/\`, or `\/` network-path URL).
+/// The scheme is read as a browser reads it, with white space and control characters inside it
+/// ignored and no regard for case.
 fn safe_address(url: &str) -> bool {
     let cleaned: String = url
         .chars()
         .filter(|c| !c.is_whitespace() && !c.is_control())
         .collect::<String>()
         .to_ascii_lowercase();
-    match cleaned.find([':', '/', '?', '#']) {
+    if cleaned.is_empty()
+        || cleaned.starts_with("//")
+        || cleaned.starts_with("\\\\")
+        || cleaned.starts_with("/\\")
+        || cleaned.starts_with("\\/")
+    {
+        return false;
+    }
+    match cleaned.find([':', '/', '\\', '?', '#']) {
         Some(p) if cleaned.as_bytes()[p] == b':' => {
             matches!(&cleaned[..p], "http" | "https" | "mailto")
         }
@@ -233,5 +248,83 @@ mod tests {
         assert!(!h.contains("<div"), "{h}");
         // A picture is its label.
         assert_eq!(to_html("![a cat](http://x/cat.png)"), "<p>a cat</p>\n");
+    }
+
+    #[test]
+    fn protocol_relative_and_empty_urls_are_blocked() {
+        for bad in [
+            "//evil.example/x",
+            "\\\\evil.example/x",
+            "/\\evil.example/x",
+            "\\/evil.example/x",
+            "  //evil.example/x",
+            "/\t/evil.example/x",
+            "",
+            "   ",
+        ] {
+            assert!(
+                !safe_address(bad),
+                "expected safe_address({bad:?}) == false"
+            );
+        }
+        for md in [
+            "[x](//evil.example/x)",
+            "[x](  //evil.example/x)",
+            "[x](<\\\\\\\\evil.example/x>)",
+            "[x](</\\\\evil.example/x>)",
+            "[x](<\\\\/evil.example/x>)",
+            "[x]()",
+            "[x](   )",
+        ] {
+            let h = to_html(md);
+            assert!(!h.contains("href"), "{md}: {h}");
+            assert_eq!(h, "<p><a>x</a></p>\n", "{md}: {h}");
+        }
+    }
+
+    #[test]
+    fn legitimate_relative_and_allowed_scheme_urls_keep_href() {
+        for good in [
+            "/docs/guide.md",
+            "docs/a.md#top",
+            "#section",
+            "./foo",
+            "../bar",
+            "http://example.com/a",
+            "https://example.com/a",
+            "mailto:user@example.com",
+        ] {
+            assert!(
+                safe_address(good),
+                "expected safe_address({good:?}) == true"
+            );
+            let h = to_html(&format!("[x]({good})"));
+            assert_eq!(
+                h,
+                format!("<p><a href=\"{good}\">x</a></p>\n"),
+                "{good}: {h}"
+            );
+        }
+        // Backslash before colon acts as a path separator, not a scheme delimiter.
+        assert!(safe_address("foo\\bar:baz"));
+        assert!(!safe_address("javascript:alert(1)"));
+        assert!(!safe_address("javascript:\\foo"));
+    }
+
+    #[test]
+    fn footnote_definition_preserves_label_in_valid_html() {
+        let h = to_html("Body[^1].\n\n[^1]: Footnote body\n");
+        assert!(h.contains("<p>Body[1].</p>\n"), "{h}");
+        assert!(
+            h.contains("<div><strong>[1]</strong>\n<p>Footnote body</p>\n</div>\n"),
+            "{h}"
+        );
+        assert!(!h.contains("<p><p>"), "{h}");
+
+        let escaped = to_html("Ref[^a&b].\n\n[^a&b]: Note\n");
+        assert!(
+            escaped.contains("<div><strong>[a&amp;b]</strong>\n<p>Note</p>\n</div>\n"),
+            "{escaped}"
+        );
     }
 }

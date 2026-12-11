@@ -217,3 +217,97 @@ fn a_reply_that_streams_eases_its_height_and_shapes_and_places_only_its_tail() {
     );
     assert_eq!(long.shaped, at_once.shaped);
 }
+
+#[test]
+fn streaming_a_thematic_break_does_not_duplicate_preceding_blocks() {
+    let chunks = vec!["Hello\n\n---\n\n".to_string(), "World".to_string()];
+    let mut rt = runtime(Doc::new(markdown()).with_chunks(chunks), 600.0);
+    rt.tree();
+    assert!(rt.press_key("append"));
+    let tree = rt.tree();
+    assert_eq!(rt.state().md.finished_blocks(), 1);
+    assert_eq!(texts(&tree), ["Hello"]);
+
+    assert!(rt.press_key("append"));
+    let tree = rt.tree();
+    assert_eq!(rt.state().md.finished_blocks(), 2);
+    assert_eq!(texts(&tree), ["Hello", "World"]);
+}
+
+#[test]
+fn streaming_display_math_in_a_paragraph_never_duplicates_blocks() {
+    // Multiline paragraph split by display math
+    let chunks = vec!["Before\n$$x^2$$\n".to_string(), "After".to_string()];
+    let mut rt = runtime(Doc::new(markdown()).with_chunks(chunks), 600.0);
+    rt.tree();
+    assert!(rt.press_key("append"));
+    rt.tree();
+    assert!(rt.press_key("append"));
+    let tree = rt.tree();
+    let got = texts(&tree);
+    assert_eq!(
+        got.iter().filter(|t| t.as_str() == "Before").count(),
+        1,
+        "{got:?}"
+    );
+    assert_eq!(
+        got.iter().filter(|t| t.as_str() == "After").count(),
+        1,
+        "{got:?}"
+    );
+    assert_eq!(by_role(&tree, "image").len(), 1, "{tree}");
+
+    // Same-line paragraph split by display math
+    let chunks = vec![
+        "Before $$x^2$$".to_string(),
+        " After".to_string(),
+        " more".to_string(),
+    ];
+    let mut rt = runtime(Doc::new(markdown()).with_chunks(chunks), 600.0);
+    rt.tree();
+    for _ in 0..3 {
+        assert!(rt.press_key("append"));
+        rt.tree();
+    }
+    let tree = rt.tree();
+    let got = texts(&tree);
+    assert_eq!(
+        got.iter().filter(|t| t.as_str() == "Before").count(),
+        1,
+        "{got:?}"
+    );
+    assert_eq!(
+        got.iter().filter(|t| t.as_str() == "After more").count(),
+        1,
+        "{got:?}"
+    );
+    assert_eq!(by_role(&tree, "image").len(), 1, "{tree}");
+
+    // Character-by-character streaming of multiline display math
+    let src = "Before\n$$x^2$$\nAfter\n\nTail";
+    let chunks: Vec<String> = src.chars().map(String::from).collect();
+    let n = chunks.len();
+    let mut rt = runtime(Doc::new(markdown()).with_chunks(chunks), 600.0);
+    for _ in 0..n {
+        assert!(rt.press_key("append"));
+        rt.tree();
+    }
+    let tree = rt.tree();
+    let got = texts(&tree);
+    assert_eq!(
+        got.iter().filter(|t| t.as_str() == "Before").count(),
+        1,
+        "{got:?}"
+    );
+    assert_eq!(
+        got.iter().filter(|t| t.as_str() == "After").count(),
+        1,
+        "{got:?}"
+    );
+    assert_eq!(
+        got.iter().filter(|t| t.as_str() == "Tail").count(),
+        1,
+        "{got:?}"
+    );
+    assert_eq!(by_role(&tree, "image").len(), 1, "{tree}");
+}

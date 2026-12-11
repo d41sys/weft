@@ -25,6 +25,24 @@ const OBLIQUE_SKEW: f64 = 0.25;
 /// Largest cache of resolved styles before it is dropped wholesale.
 const RESOLVED_CAP: usize = 1024;
 
+/// Largest cache of derived sizes per face before it is dropped wholesale.
+const SIZES_CAP: usize = 128;
+
+/// Smallest quantized font size (in 1/64 px) accepted by CoreText; strictly positive so
+/// CoreText's `0.0` "keep current size" sentinel is never passed.
+const MIN_SIZE_64: u32 = 1;
+
+/// Largest quantized font size (in 1/64 px) accepted by CoreText (4096 px).
+const MAX_SIZE_64: u32 = 4096 * 64;
+
+const MIN_FONT_SIZE: f64 = MIN_SIZE_64 as f64 / 64.0;
+const MAX_FONT_SIZE: f64 = MAX_SIZE_64 as f64 / 64.0;
+
+fn ct_font_size(font: &CTFont) -> f64 {
+    // SAFETY: `font` is a valid retained `CTFont`; `CTFontGetSize` is a read-only getter.
+    unsafe { font.size() }
+}
+
 /// CoreText's `kCTFontWeightTrait` (-1..1) for a CSS weight, interpolating between the AppKit anchors.
 pub(crate) fn ct_weight(css: u16) -> f64 {
     let w = (f64::from(css.clamp(100, 900)) - 100.0) / 100.0;
@@ -160,9 +178,9 @@ impl Fonts {
             return font.clone();
         }
         let size = if style.size.is_finite() && style.size > 0.0 {
-            f64::from(style.size)
+            f64::from(style.size).clamp(MIN_FONT_SIZE, MAX_FONT_SIZE)
         } else {
-            0.01
+            MIN_FONT_SIZE
         };
         let mut found: Vec<CFRetained<CTFont>> = Vec::new();
         for family in style.families.iter() {
@@ -397,20 +415,29 @@ impl Fonts {
 
     /// The face at `size` px (variation and optical size as first laid out).
     pub(crate) fn face_font(&mut self, key: FontKey, size: f64) -> Option<CFRetained<CTFont>> {
+        if !size.is_finite() || size <= 0.0 {
+            return None;
+        }
         let face = self.faces.get_mut(key.0 as usize)?;
-        let q = (size * 64.0).round() as u32;
-        // SAFETY: `face.base` is a valid retained `CTFont`.
-        if (unsafe { face.base.size() } * 64.0).round() as u32 == q {
+        let q = (size * 64.0)
+            .round()
+            .clamp(f64::from(MIN_SIZE_64), f64::from(MAX_SIZE_64)) as u32;
+        if (ct_font_size(&face.base) * 64.0).round() as u32 == q {
             return Some(face.base.clone());
         }
         if let Some(font) = face.sizes.get(&q) {
             return Some(font.clone());
         }
-        // SAFETY: `face.base` and optional `face.pin` are valid retained CoreText objects.
+        // SAFETY: `face.base` and optional `face.pin` are valid retained CoreText objects;
+        // `q >= MIN_SIZE_64` ensures the size is strictly positive (never CoreText's `0.0`
+        // "keep base size" sentinel).
         let font = unsafe {
             face.base
                 .copy_with_attributes(f64::from(q) / 64.0, ptr::null(), face.pin.as_deref())
         };
+        if face.sizes.len() >= SIZES_CAP {
+            face.sizes.clear();
+        }
         face.sizes.insert(q, font.clone());
         Some(font)
     }
@@ -700,4 +727,93 @@ fn feature_settings(settings: &[Setting]) -> CFRetained<CFArray<Dict>> {
         ]));
     }
     CFArray::from_retained_objects(&dicts)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn base_face(fonts: &mut Fonts, size: f32) -> FontKey {
+        let style = TextStyle {
+            size,
+            ..TextStyle::default()
+        };
+        let font = fonts.resolve(&style);
+        fonts.key_for(&font)
+    }
+
+    #[test]
+    fn face_font_rejects_non_finite_and_non_positive_sizes() {
+        let mut fonts = Fonts::new();
+        let key = base_face(&mut fonts, 16.0);
+        for bad in [0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert!(
+                fonts.face_font(key, bad).is_none(),
+                "expected None for size={bad}"
+            );
+        }
+    }
+
+    #[test]
+    fn face_font_sub_quantum_size_never_triggers_zero_sentinel() {
+        let mut fonts = Fonts::new();
+        let key = base_face(&mut fonts, 16.0);
+
+        let tiny = fonts
+            .face_font(key, 0.005)
+            .expect("positive sub-quantum size derives a tiny font");
+        let tiny_px = ct_font_size(&tiny);
+        assert!(
+            (tiny_px - MIN_FONT_SIZE).abs() < 1e-6,
+            "expected {MIN_FONT_SIZE} px, got {tiny_px} px (must not fall back to 16 px base)"
+        );
+
+        let huge = fonts
+            .face_font(key, 100_000.0)
+            .expect("oversized request clamps to MAX_FONT_SIZE");
+        assert!((ct_font_size(&huge) - MAX_FONT_SIZE).abs() < 1e-6);
+    }
+
+    #[test]
+    fn resolve_clamps_extreme_and_non_finite_sizes() {
+        let mut fonts = Fonts::new();
+        for bad in [0.0_f32, -8.0, f32::NAN, f32::INFINITY, 0.001] {
+            let font = fonts.resolve(&TextStyle {
+                size: bad,
+                ..TextStyle::default()
+            });
+            assert!((ct_font_size(&font) - MIN_FONT_SIZE).abs() < 1e-6);
+        }
+        let huge = fonts.resolve(&TextStyle {
+            size: 100_000.0,
+            ..TextStyle::default()
+        });
+        assert!((ct_font_size(&huge) - MAX_FONT_SIZE).abs() < 1e-6);
+    }
+
+    #[test]
+    fn face_sizes_cache_is_bounded_during_smooth_zoom() {
+        let mut fonts = Fonts::new();
+        let key = base_face(&mut fonts, 16.0);
+        let mut evicted = false;
+        let mut prev_len = 0;
+
+        for i in 0..(SIZES_CAP + 40) {
+            let size = 8.0 + (i as f64) * 0.25;
+            assert!(fonts.face_font(key, size).is_some());
+            let len = fonts.faces[key.0 as usize].sizes.len();
+            assert!(
+                len <= SIZES_CAP,
+                "face.sizes exceeded SIZES_CAP ({SIZES_CAP}): {len}"
+            );
+            if len < prev_len {
+                evicted = true;
+            }
+            prev_len = len;
+        }
+        assert!(
+            evicted,
+            "expected face.sizes to clear once it reached SIZES_CAP"
+        );
+    }
 }

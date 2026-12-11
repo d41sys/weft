@@ -95,11 +95,11 @@ pub struct Markdown<S> {
     src: Rc<String>,
     refs: Refs,
     done: Vec<Done>,
-    /// Where the open block starts in `src`.
+    /// Where the open tail starts in `src`.
     tail_start: usize,
-    /// The name the block at `tail_start` has, or will have.
-    open_id: u64,
-    open: Option<Open>,
+    /// The names the open tail blocks have, or will have.
+    open_ids: Vec<u64>,
+    open: Vec<Open>,
     next_id: u64,
     /// The colours of the code blocks of the open region, kept between parses so that a block of
     /// code that grows is coloured from its new lines. In the order the blocks are read.
@@ -145,8 +145,8 @@ impl<S> Markdown<S> {
             refs: Refs::default(),
             done: Vec::new(),
             tail_start: 0,
-            open_id: 0,
-            open: None,
+            open_ids: Vec::new(),
+            open: Vec::new(),
             next_id: 1,
             hls: Vec::new(),
             blocks_parsed: 0,
@@ -447,11 +447,9 @@ impl<S> Markdown<S> {
         for (d, k) in self.done.iter_mut().zip(keys) {
             d.key = k;
         }
-        if let Some(o) = &self.open {
-            let k = self.key_of(o.id);
-            if let Some(o) = &mut self.open {
-                o.key = k;
-            }
+        let keys: Vec<Key> = self.open.iter().map(|o| self.key_of(o.id)).collect();
+        for (o, k) in self.open.iter_mut().zip(keys) {
+            o.key = k;
         }
     }
 
@@ -482,9 +480,9 @@ impl<S> Markdown<S> {
         self.done.len()
     }
 
-    /// Whether the last block is shown and may still change.
+    /// Whether any open block is shown and may still change.
     pub fn has_open_block(&self) -> bool {
-        self.open.is_some()
+        !self.open.is_empty()
     }
 
     /// Replaces the text. When the new text begins with the old, this is `push_str` of the rest.
@@ -515,10 +513,10 @@ impl<S> Markdown<S> {
         self.refs = Refs::default();
         self.done.clear();
         self.tail_start = 0;
-        self.open = None;
+        self.open.clear();
+        self.open_ids.clear();
         self.hls.clear();
         self.fading.get_mut().clear();
-        self.open_id = self.alloc();
     }
 
     /// Adds to the end of the text, as a reply does while it streams. Only the block that was
@@ -534,9 +532,6 @@ impl<S> Markdown<S> {
         let more = block::clamp_utf8(more, remaining);
         if more.is_empty() {
             return;
-        }
-        if self.open_id == 0 {
-            self.open_id = self.alloc();
         }
         Rc::make_mut(&mut self.src).push_str(more);
         self.parse_tail();
@@ -602,14 +597,45 @@ impl<S> Markdown<S> {
         let hidden = parsed.last().is_some_and(|(range, b)| {
             matches!(b, Block::Para(_)) && shown[range.clone()].trim_start().starts_with('|')
         });
-        let tail_shift = parsed
-            .last()
-            .map(|(range, _)| shown[..range.start].rfind('\n').map_or(0, |p| p + 1));
+        // Only commit a prefix whose spans end at or before a line boundary `tail_shift` that
+        // precedes every remaining open block, so a subsequent tail re-parse never duplicates
+        // committed blocks or slices an open block in half.
+        let (commit, tail_shift) = if n > 1 {
+            let mut max_end = vec![0usize; n];
+            let mut cur_max = 0usize;
+            for (k, (range, _)) in parsed.iter().enumerate() {
+                max_end[k] = cur_max;
+                cur_max = cur_max.max(range.end);
+            }
+            let mut min_start = usize::MAX;
+            let mut found = (0, 0);
+            for split in (1..n).rev() {
+                min_start = min_start.min(parsed[split].0.start);
+                let start = min_start.min(shown.len());
+                let shift = shown[..start]
+                    .rfind('\n')
+                    .map_or(0, |p| p + 1)
+                    .min(tail.len());
+                // `min_start` only falls as `split` does, so no later split has a line boundary.
+                if shift == 0 {
+                    break;
+                }
+                if max_end[split] <= shift && min_start >= shift {
+                    found = (split, shift);
+                    break;
+                }
+            }
+            found
+        } else {
+            (0, 0)
+        };
+        let prev_ids = std::mem::take(&mut self.open_ids);
         let mut finished_code = 0;
-        self.open = None;
+        self.open.clear();
+        let mut bumped_rev = false;
         for (k, (_, b)) in parsed.into_iter().enumerate() {
-            let id = if k == 0 { self.open_id } else { self.alloc() };
-            if k + 1 < n {
+            let id = prev_ids.get(k).copied().unwrap_or_else(|| self.alloc());
+            if k < commit {
                 finished_code += count_code(&b);
                 self.done.push(Done {
                     id,
@@ -619,10 +645,13 @@ impl<S> Markdown<S> {
                     rev: 0,
                 });
             } else {
-                self.open_id = id;
-                if !hidden {
-                    self.rev = self.rev.wrapping_add(1);
-                    self.open = Some(Open {
+                self.open_ids.push(id);
+                if !(k + 1 == n && hidden) {
+                    if !bumped_rev {
+                        self.rev = self.rev.wrapping_add(1);
+                        bumped_rev = true;
+                    }
+                    self.open.push(Open {
                         id,
                         key: self.key_of(id),
                         block: Rc::new(b),
@@ -632,8 +661,8 @@ impl<S> Markdown<S> {
                 }
             }
         }
-        if n > 1 {
-            self.tail_start += tail_shift.unwrap_or(0);
+        if commit > 0 {
+            self.tail_start += tail_shift;
             self.hls.drain(..finished_code.min(self.hls.len()));
         }
     }
@@ -844,5 +873,159 @@ impl<S: 'static> Markdown<S> {
                         .child(card),
                 ),
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn snapshot(md: &Markdown<()>) -> Vec<(String, Block)> {
+        md.done
+            .iter()
+            .map(|d| (md.src[d.range.clone()].to_string(), (*d.block).clone()))
+            .chain(
+                md.open
+                    .iter()
+                    .map(|o| (md.src[o.range.clone()].to_string(), (*o.block).clone())),
+            )
+            .collect()
+    }
+
+    fn assert_streaming_invariants(md: &Markdown<()>) {
+        assert!(md.src.is_char_boundary(md.tail_start));
+        for d in &md.done {
+            assert!(
+                d.range.end <= md.tail_start,
+                "done block {:?} extends past tail_start {}",
+                d.range,
+                md.tail_start
+            );
+        }
+        for o in &md.open {
+            assert!(
+                o.range.start >= md.tail_start,
+                "open block {:?} starts before tail_start {}",
+                o.range,
+                md.tail_start
+            );
+        }
+    }
+
+    #[test]
+    fn streaming_rule_does_not_duplicate_preceding_block_and_keeps_rule_span() {
+        let mut md: Markdown<()> = Markdown::new();
+        md.push_str("Hello\n\n---\n\n");
+        assert_streaming_invariants(&md);
+        assert_eq!(md.finished_blocks(), 1);
+        assert_eq!(md.done[0].range, 0..5);
+        assert_eq!(md.open.len(), 1);
+        assert!(matches!(*md.open[0].block, Block::Rule));
+        assert_eq!(&md.src[md.open[0].range.clone()], "---");
+
+        md.push_str("World");
+        assert_streaming_invariants(&md);
+        assert_eq!(md.finished_blocks(), 2);
+        let got = snapshot(&md);
+        assert_eq!(got.len(), 3);
+        assert_eq!(got[0].0, "Hello");
+        assert_eq!(got[1].0, "---");
+        assert!(matches!(got[1].1, Block::Rule));
+        assert_eq!(got[2].0, "World");
+
+        let mut whole: Markdown<()> = Markdown::new();
+        whole.set("Hello\n\n---\n\nWorld");
+        assert_eq!(got, snapshot(&whole));
+    }
+
+    #[test]
+    fn non_streaming_rule_spans_are_exact() {
+        let mut md: Markdown<()> = Markdown::new();
+        md.set("---\n\nWorld");
+        assert_streaming_invariants(&md);
+        let got = snapshot(&md);
+        assert_eq!(got.len(), 2);
+        assert_eq!(got[0].0, "---");
+        assert!(matches!(got[0].1, Block::Rule));
+        assert_eq!(got[1].0, "World");
+    }
+
+    #[test]
+    fn streaming_display_math_multiline_and_same_line_never_duplicates() {
+        // Multiline split
+        let mut md: Markdown<()> = Markdown::new();
+        md.push_str("Before\n$$x^2$$\n");
+        assert_streaming_invariants(&md);
+        assert_eq!(md.finished_blocks(), 1);
+        md.push_str("After");
+        assert_streaming_invariants(&md);
+        assert_eq!(md.finished_blocks(), 2);
+        let mut whole: Markdown<()> = Markdown::new();
+        whole.set("Before\n$$x^2$$\nAfter");
+        assert_eq!(snapshot(&md), snapshot(&whole));
+
+        // Same-line split stays in open until a later newline advances tail_start
+        let mut same: Markdown<()> = Markdown::new();
+        same.push_str("Before $$x^2$$");
+        assert_streaming_invariants(&same);
+        assert_eq!(same.finished_blocks(), 0);
+        assert_eq!(same.open.len(), 2);
+        let id0 = same.open[0].id;
+        let id1 = same.open[1].id;
+
+        same.push_str(" After");
+        assert_streaming_invariants(&same);
+        assert_eq!(same.finished_blocks(), 0);
+        assert_eq!(same.open.len(), 3);
+        assert_eq!((same.open[0].id, same.open[1].id), (id0, id1));
+
+        same.push_str("\n\nNext");
+        assert_streaming_invariants(&same);
+        assert_eq!(same.finished_blocks(), 3);
+        assert_eq!((same.done[0].id, same.done[1].id), (id0, id1));
+        assert_eq!(same.open.len(), 1);
+        let mut whole_same: Markdown<()> = Markdown::new();
+        whole_same.set("Before $$x^2$$ After\n\nNext");
+        assert_eq!(snapshot(&same), snapshot(&whole_same));
+    }
+
+    #[test]
+    fn streaming_multiline_para_followed_by_same_line_math_preserves_open_prefix() {
+        let mut md: Markdown<()> = Markdown::new();
+        md.push_str("A\n\nB\nC $$x$$");
+        assert_streaming_invariants(&md);
+        assert_eq!(md.finished_blocks(), 1);
+        assert_eq!(md.open.len(), 2);
+        md.push_str(" after");
+        assert_streaming_invariants(&md);
+        let mut whole: Markdown<()> = Markdown::new();
+        whole.set("A\n\nB\nC $$x$$ after");
+        assert_eq!(snapshot(&md), snapshot(&whole));
+    }
+
+    #[test]
+    fn char_by_char_streaming_matches_whole_parse_for_rules_and_display_math() {
+        for src in [
+            "Hello\n\n---\n\nWorld",
+            "Before\n$$x^2$$\nAfter",
+            "Before\n$$x^2$$\nAfter\n\nTail",
+            "Before $$x^2$$ After",
+            "Before $$x^2$$ After\n\nTail",
+            "A\n\nB\nC $$x^2$$ D\n\nE",
+        ] {
+            let mut streamed: Markdown<()> = Markdown::new();
+            for ch in src.chars() {
+                let mut buf = [0u8; 4];
+                streamed.push_str(ch.encode_utf8(&mut buf));
+                assert_streaming_invariants(&streamed);
+            }
+            let mut whole: Markdown<()> = Markdown::new();
+            whole.set(src);
+            assert_eq!(
+                snapshot(&streamed),
+                snapshot(&whole),
+                "mismatch for {src:?}"
+            );
+        }
     }
 }

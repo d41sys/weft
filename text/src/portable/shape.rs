@@ -356,8 +356,9 @@ pub(crate) fn shape_chars(
         buffer.set_script(script);
     }
     buffer.guess_segment_properties();
+    let spaced = style.letter_spacing.is_finite() && style.letter_spacing != 0.0;
     let mut features: Vec<rustybuzz::Feature> = Vec::new();
-    for s in style.features.settings(style.letter_spacing != 0.0) {
+    for s in style.features.settings(spaced) {
         features.push(rustybuzz::Feature::new(
             Tag::from_bytes(&s.tag),
             s.value,
@@ -389,9 +390,7 @@ pub(crate) fn shape_chars(
             advance += a;
             j += 1;
         }
-        if style.letter_spacing != 0.0
-            && let Some(last) = store.last_mut()
-        {
+        if spaced && let Some(last) = store.last_mut() {
             last.advance += style.letter_spacing;
             advance += style.letter_spacing;
         }

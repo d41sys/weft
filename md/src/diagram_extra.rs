@@ -189,6 +189,9 @@ pub(crate) fn parse(head: &str, lines: &[&str]) -> Option<Extra> {
                     && bounded(member)
                 {
                     let i = node(&mut nodes, id.trim())?;
+                    if nodes[i].members.len() >= 30 {
+                        return None;
+                    }
                     nodes[i].members.push(member.trim().into());
                     continue;
                 }
@@ -434,8 +437,8 @@ pub(crate) fn view<S: 'static>(d: &Extra, source: &str, key: String, cx: &Ctx<S>
                 } else {
                     let mid = (y1 + y2) / 2.0;
                     kids.push(line(x1.min(x2), mid, (x2 - x1).abs(), 2.0, t));
-                    kids.push(line(x1, y1, 2.0, (mid - y1).abs(), t));
-                    kids.push(line(x2, mid, 2.0, (y2 - mid).abs(), t));
+                    kids.push(line(x1, y1.min(mid), 2.0, (mid - y1).abs(), t));
+                    kids.push(line(x2, y2.min(mid), 2.0, (y2 - mid).abs(), t));
                 }
                 kids.push(dot(x2, y2, t));
                 let caption = if e.label.is_empty() {
@@ -615,5 +618,36 @@ mod tests {
         assert_eq!(n.len(), 3);
         assert_eq!(e.len(), 3);
         assert_eq!(e[1].label, "go");
+    }
+
+    #[test]
+    fn class_diagram_inline_members_respect_30_member_cap() {
+        let ok_lines: Vec<String> = (0..30).map(|i| format!("A: m{i}")).collect();
+        let ok_refs: Vec<&str> = ok_lines.iter().map(String::as_str).collect();
+        let Extra::Graph(_, nodes, _) = parse("classDiagram", &ok_refs).expect("30 inline members")
+        else {
+            panic!("expected graph");
+        };
+        assert_eq!(nodes[0].members.len(), 30);
+
+        let over_lines: Vec<String> = (0..31).map(|i| format!("A: m{i}")).collect();
+        let over_refs: Vec<&str> = over_lines.iter().map(String::as_str).collect();
+        assert!(parse("classDiagram", &over_refs).is_none());
+
+        let spam_lines: Vec<String> = (0..500).map(|_| "A: m".to_string()).collect();
+        let spam_refs: Vec<&str> = spam_lines.iter().map(String::as_str).collect();
+        assert!(parse("classDiagram", &spam_refs).is_none());
+
+        // Block + inline combined also respects the 30-member cap.
+        let mut mixed = vec!["class A {".to_string()];
+        for i in 0..20 {
+            mixed.push(format!("b{i}"));
+        }
+        mixed.push("}".to_string());
+        for i in 0..11 {
+            mixed.push(format!("A: in{i}"));
+        }
+        let mixed_refs: Vec<&str> = mixed.iter().map(String::as_str).collect();
+        assert!(parse("classDiagram", &mixed_refs).is_none());
     }
 }

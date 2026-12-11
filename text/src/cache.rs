@@ -7,13 +7,125 @@ use std::sync::Arc;
 
 use weft_base::Direction;
 
-use crate::{LayoutOptions, TextLayout, TextRun};
+use crate::{LayoutOptions, TextLayout, TextRun, TextStyle};
 
 /// Layouts kept; the least recently used quarter goes when this is exceeded.
 const CAPACITY: usize = 2048;
 /// Width-independent shaped paragraphs kept for fast rewrapping across Taffy measure passes
 /// and window resizes without inflating memory on long virtualized scrolls.
 const SHAPE_CAPACITY: usize = 96;
+
+/// Canonical bit representation for `f32` cache keys: all `NaN` payloads collapse to one value
+/// and `-0.0` collapses to `+0.0`, keeping hashing and key equality strictly consistent.
+fn f32_key(v: f32) -> u32 {
+    if v.is_nan() {
+        f32::NAN.to_bits()
+    } else if v == 0.0 {
+        0.0f32.to_bits()
+    } else {
+        v.to_bits()
+    }
+}
+
+fn opt_f32_key(v: Option<f32>) -> Option<u32> {
+    v.map(f32_key)
+}
+
+fn hash_runs(runs: &[TextRun], h: &mut impl Hasher) {
+    runs.len().hash(h);
+    for TextRun {
+        range,
+        style:
+            TextStyle {
+                families,
+                size,
+                weight,
+                italic,
+                letter_spacing,
+                line_height,
+                features,
+                no_break,
+            },
+    } in runs
+    {
+        range.start.hash(h);
+        range.end.hash(h);
+        families.hash(h);
+        f32_key(*size).hash(h);
+        weight.hash(h);
+        italic.hash(h);
+        f32_key(*letter_spacing).hash(h);
+        opt_f32_key(*line_height).hash(h);
+        features.hash(h);
+        no_break.hash(h);
+    }
+}
+
+fn style_eq(a: &TextStyle, b: &TextStyle) -> bool {
+    let TextStyle {
+        families: a_families,
+        size: a_size,
+        weight: a_weight,
+        italic: a_italic,
+        letter_spacing: a_letter_spacing,
+        line_height: a_line_height,
+        features: a_features,
+        no_break: a_no_break,
+    } = a;
+    let TextStyle {
+        families: b_families,
+        size: b_size,
+        weight: b_weight,
+        italic: b_italic,
+        letter_spacing: b_letter_spacing,
+        line_height: b_line_height,
+        features: b_features,
+        no_break: b_no_break,
+    } = b;
+    a_families == b_families
+        && f32_key(*a_size) == f32_key(*b_size)
+        && a_weight == b_weight
+        && a_italic == b_italic
+        && f32_key(*a_letter_spacing) == f32_key(*b_letter_spacing)
+        && opt_f32_key(*a_line_height) == opt_f32_key(*b_line_height)
+        && a_features == b_features
+        && a_no_break == b_no_break
+}
+
+fn runs_eq(a: &[TextRun], b: &[TextRun]) -> bool {
+    a.len() == b.len()
+        && a.iter()
+            .zip(b.iter())
+            .all(|(ra, rb)| ra.range == rb.range && style_eq(&ra.style, &rb.style))
+}
+
+fn opts_eq(a: &LayoutOptions, b: &LayoutOptions) -> bool {
+    let LayoutOptions {
+        max_width: a_max_width,
+        wrap: a_wrap,
+        align: a_align,
+        direction: a_direction,
+        max_lines: a_max_lines,
+        ellipsis: a_ellipsis,
+        end_reserve: a_end_reserve,
+    } = a;
+    let LayoutOptions {
+        max_width: b_max_width,
+        wrap: b_wrap,
+        align: b_align,
+        direction: b_direction,
+        max_lines: b_max_lines,
+        ellipsis: b_ellipsis,
+        end_reserve: b_end_reserve,
+    } = b;
+    opt_f32_key(*a_max_width) == opt_f32_key(*b_max_width)
+        && a_wrap == b_wrap
+        && a_align == b_align
+        && a_direction == b_direction
+        && a_max_lines == b_max_lines
+        && a_ellipsis == b_ellipsis
+        && f32_key(*a_end_reserve) == f32_key(*b_end_reserve)
+}
 
 struct Entry {
     text: Box<str>,
@@ -31,28 +143,25 @@ pub(crate) struct LayoutCache {
 }
 
 fn hash_key(text: &str, runs: &[TextRun], opts: &LayoutOptions) -> u64 {
+    let LayoutOptions {
+        max_width,
+        wrap,
+        align,
+        direction,
+        max_lines,
+        ellipsis,
+        end_reserve,
+    } = opts;
     let mut h = DefaultHasher::new();
     text.hash(&mut h);
-    runs.len().hash(&mut h);
-    for r in runs {
-        r.range.start.hash(&mut h);
-        r.range.end.hash(&mut h);
-        r.style.families.hash(&mut h);
-        r.style.size.to_bits().hash(&mut h);
-        r.style.weight.hash(&mut h);
-        r.style.italic.hash(&mut h);
-        r.style.letter_spacing.to_bits().hash(&mut h);
-        r.style.line_height.map(f32::to_bits).hash(&mut h);
-        r.style.features.hash(&mut h);
-        r.style.no_break.hash(&mut h);
-    }
-    opts.max_width.map(f32::to_bits).hash(&mut h);
-    opts.wrap.hash(&mut h);
-    opts.align.hash(&mut h);
-    opts.direction.hash(&mut h);
-    opts.max_lines.hash(&mut h);
-    opts.ellipsis.hash(&mut h);
-    opts.end_reserve.to_bits().hash(&mut h);
+    hash_runs(runs, &mut h);
+    opt_f32_key(*max_width).hash(&mut h);
+    wrap.hash(&mut h);
+    align.hash(&mut h);
+    direction.hash(&mut h);
+    max_lines.hash(&mut h);
+    ellipsis.hash(&mut h);
+    f32_key(*end_reserve).hash(&mut h);
     h.finish()
 }
 
@@ -69,7 +178,7 @@ impl LayoutCache {
             .buckets
             .get_mut(&hash_key(text, runs, opts))?
             .iter_mut()
-            .find(|e| &*e.text == text && e.runs == runs && e.opts == *opts)?;
+            .find(|e| &*e.text == text && runs_eq(&e.runs, runs) && opts_eq(&e.opts, opts))?;
         entry.used = tick;
         Some(entry.layout.clone())
     }
@@ -81,20 +190,28 @@ impl LayoutCache {
         opts: &LayoutOptions,
         layout: Arc<TextLayout>,
     ) {
+        let hash = hash_key(text, runs, opts);
+        if let Some(bucket) = self.buckets.get_mut(&hash)
+            && let Some(entry) = bucket
+                .iter_mut()
+                .find(|e| &*e.text == text && runs_eq(&e.runs, runs) && opts_eq(&e.opts, opts))
+        {
+            self.tick += 1;
+            entry.layout = layout;
+            entry.used = self.tick;
+            return;
+        }
         if self.len >= CAPACITY {
             self.evict();
         }
         self.tick += 1;
-        self.buckets
-            .entry(hash_key(text, runs, opts))
-            .or_default()
-            .push(Entry {
-                text: text.into(),
-                runs: runs.to_vec(),
-                opts: opts.clone(),
-                layout,
-                used: self.tick,
-            });
+        self.buckets.entry(hash).or_default().push(Entry {
+            text: text.into(),
+            runs: runs.to_vec(),
+            opts: opts.clone(),
+            layout,
+            used: self.tick,
+        });
         self.len += 1;
     }
 
@@ -118,19 +235,7 @@ impl LayoutCache {
 fn hash_shape_key(text: &str, runs: &[TextRun], direction: Direction) -> u64 {
     let mut h = DefaultHasher::new();
     text.hash(&mut h);
-    runs.len().hash(&mut h);
-    for r in runs {
-        r.range.start.hash(&mut h);
-        r.range.end.hash(&mut h);
-        r.style.families.hash(&mut h);
-        r.style.size.to_bits().hash(&mut h);
-        r.style.weight.hash(&mut h);
-        r.style.italic.hash(&mut h);
-        r.style.letter_spacing.to_bits().hash(&mut h);
-        r.style.line_height.map(f32::to_bits).hash(&mut h);
-        r.style.features.hash(&mut h);
-        r.style.no_break.hash(&mut h);
-    }
+    hash_runs(runs, &mut h);
     direction.hash(&mut h);
     h.finish()
 }
@@ -175,9 +280,9 @@ impl<T> ShapeCache<T> {
     ) -> &T {
         let key = hash_shape_key(text, runs, direction);
         if let Some(bucket) = self.buckets.get(&key)
-            && let Some(idx) = bucket
-                .iter()
-                .position(|e| &*e.text == text && e.direction == direction && e.runs == runs)
+            && let Some(idx) = bucket.iter().position(|e| {
+                &*e.text == text && e.direction == direction && runs_eq(&e.runs, runs)
+            })
         {
             self.tick += 1;
             let tick = self.tick;
@@ -226,5 +331,181 @@ impl<T> ShapeCache<T> {
     #[cfg(test)]
     pub(crate) fn hits(&self) -> u64 {
         self.hits
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use weft_base::Size;
+
+    fn dummy_layout(w: f32) -> Arc<TextLayout> {
+        Arc::new(TextLayout {
+            size: Size::new(w, 16.0),
+            lines: Vec::new(),
+            glyphs: Vec::new(),
+            text_len: 4,
+            truncated: false,
+        })
+    }
+
+    #[test]
+    fn layout_cache_deduplicates_nan_keys_and_preserves_healthy_entries() {
+        let mut cache = LayoutCache::default();
+        let healthy_runs = [TextRun {
+            range: 0..4,
+            style: TextStyle::default(),
+        }];
+        let healthy_opts = LayoutOptions {
+            max_width: Some(120.0),
+            ..LayoutOptions::default()
+        };
+        let healthy = dummy_layout(120.0);
+        cache.insert("good", &healthy_runs, &healthy_opts, healthy.clone());
+
+        let nan_runs = [TextRun {
+            range: 0..4,
+            style: TextStyle {
+                size: f32::NAN,
+                letter_spacing: f32::NAN,
+                line_height: Some(f32::NAN),
+                ..TextStyle::default()
+            },
+        }];
+        let nan_opts = LayoutOptions {
+            max_width: Some(f32::NAN),
+            end_reserve: f32::NAN,
+            ..LayoutOptions::default()
+        };
+        let nan_layout = dummy_layout(0.0);
+
+        for _ in 0..CAPACITY {
+            if cache.get("nan!", &nan_runs, &nan_opts).is_none() {
+                cache.insert("nan!", &nan_runs, &nan_opts, nan_layout.clone());
+            }
+        }
+
+        // Only 1 entry for the NaN key + 1 healthy entry: zero duplication or eviction.
+        assert_eq!(cache.len, 2);
+        let nan_bucket = &cache.buckets[&hash_key("nan!", &nan_runs, &nan_opts)];
+        assert_eq!(nan_bucket.len(), 1);
+        assert!(cache.get("good", &healthy_runs, &healthy_opts).is_some());
+
+        // Alternate NaN bit pattern (-NaN) also hits the same cached entry.
+        let neg_nan_runs = [TextRun {
+            range: 0..4,
+            style: TextStyle {
+                size: -f32::NAN,
+                letter_spacing: -f32::NAN,
+                line_height: Some(-f32::NAN),
+                ..TextStyle::default()
+            },
+        }];
+        let neg_nan_opts = LayoutOptions {
+            max_width: Some(-f32::NAN),
+            end_reserve: -f32::NAN,
+            ..LayoutOptions::default()
+        };
+        assert!(cache.get("nan!", &neg_nan_runs, &neg_nan_opts).is_some());
+
+        // Signed zeros (-0.0 vs +0.0) hash and compare identically.
+        let neg_zero_opts = LayoutOptions {
+            max_width: Some(-0.0),
+            end_reserve: -0.0,
+            ..LayoutOptions::default()
+        };
+        let pos_zero_opts = LayoutOptions {
+            max_width: Some(0.0),
+            end_reserve: 0.0,
+            ..LayoutOptions::default()
+        };
+        cache.insert("zero", &healthy_runs, &neg_zero_opts, dummy_layout(1.0));
+        assert!(cache.get("zero", &healthy_runs, &pos_zero_opts).is_some());
+    }
+
+    #[test]
+    fn shape_cache_deduplicates_nan_keys_and_preserves_healthy_entries() {
+        let mut cache = ShapeCache::<u32>::default();
+        let healthy_runs = [TextRun {
+            range: 0..4,
+            style: TextStyle::default(),
+        }];
+        assert_eq!(
+            *cache.get_or_insert_with("good", &healthy_runs, Direction::Ltr, || 42),
+            42
+        );
+
+        let nan_runs = [TextRun {
+            range: 0..4,
+            style: TextStyle {
+                size: f32::NAN,
+                letter_spacing: f32::NAN,
+                line_height: Some(f32::NAN),
+                ..TextStyle::default()
+            },
+        }];
+        let mut builds = 0u32;
+        for _ in 0..CAPACITY {
+            let v = *cache.get_or_insert_with("nan!", &nan_runs, Direction::Auto, || {
+                builds += 1;
+                99
+            });
+            assert_eq!(v, 99);
+        }
+
+        assert_eq!(builds, 1);
+        assert_eq!(cache.len, 2);
+        assert_eq!(cache.hits(), (CAPACITY - 1) as u64);
+
+        // Healthy entry was never evicted.
+        let mut rebuilt_healthy = false;
+        assert_eq!(
+            *cache.get_or_insert_with("good", &healthy_runs, Direction::Ltr, || {
+                rebuilt_healthy = true;
+                0
+            }),
+            42
+        );
+        assert!(!rebuilt_healthy);
+
+        // Alternate NaN bit pattern and signed zeros hit the same entries.
+        let neg_nan_runs = [TextRun {
+            range: 0..4,
+            style: TextStyle {
+                size: -f32::NAN,
+                letter_spacing: -f32::NAN,
+                line_height: Some(-f32::NAN),
+                ..TextStyle::default()
+            },
+        }];
+        assert_eq!(
+            *cache.get_or_insert_with("nan!", &neg_nan_runs, Direction::Auto, || 0),
+            99
+        );
+
+        let neg_zero_runs = [TextRun {
+            range: 0..4,
+            style: TextStyle {
+                letter_spacing: -0.0,
+                line_height: Some(-0.0),
+                ..TextStyle::default()
+            },
+        }];
+        let pos_zero_runs = [TextRun {
+            range: 0..4,
+            style: TextStyle {
+                letter_spacing: 0.0,
+                line_height: Some(0.0),
+                ..TextStyle::default()
+            },
+        }];
+        assert_eq!(
+            *cache.get_or_insert_with("zero", &neg_zero_runs, Direction::Ltr, || 7),
+            7
+        );
+        assert_eq!(
+            *cache.get_or_insert_with("zero", &pos_zero_runs, Direction::Ltr, || 0),
+            7
+        );
     }
 }

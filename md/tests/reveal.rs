@@ -207,6 +207,42 @@ fn what_the_message_held_when_first_drawn_and_what_set_puts_in_place_is_whole() 
 }
 
 #[test]
+fn static_reveal_content_wakes_nothing_on_first_frame_or_after_set() {
+    let mut md = markdown().reveal(true);
+    md.set("Hello world");
+    let mut rt = runtime(Doc::new(md).with_chunks([" streaming".to_string()]), 700.0);
+    rt.tree();
+    let views = rt.stats().views_run;
+    rt.advance(ONE_STEP);
+    rt.tree();
+    rt.advance(1.0);
+    rt.tree();
+    assert_eq!(
+        rt.stats().views_run,
+        views,
+        "initial static content with reveal(true) must stay at 0 Hz idle"
+    );
+    // Subsequent streaming still fades in and wakes the clock.
+    append(&mut rt);
+    expect(&mut rt, P, &[1.0, 1.0, 0.25]);
+    step(&mut rt);
+    expect(&mut rt, P, &[1.0, 1.0, 0.5]);
+    // Replacing content with set() returns to 0 Hz idle immediately.
+    rt.update(|s, _| s.md.set("Static replacement"));
+    rt.tree();
+    let views = rt.stats().views_run;
+    rt.advance(ONE_STEP);
+    rt.tree();
+    rt.advance(1.0);
+    rt.tree();
+    assert_eq!(
+        rt.stats().views_run,
+        views,
+        "set() replacement with reveal(true) must stay at 0 Hz idle"
+    );
+}
+
+#[test]
 fn reduced_motion_shows_every_word_whole_and_wakes_nothing() {
     let mut rt = streaming(&["Hello world", " and more"]);
     rt.set_reduced_motion(true);
