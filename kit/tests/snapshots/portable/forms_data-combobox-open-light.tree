@@ -4,8 +4,10 @@ generic @0,0,1100,900
    heading @29,25,214,26 t="weft kit"
    text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
-   image @33,95.5,15,15 deco
-   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1596
    navigation #nav @21,133,230,2342 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -210,7 +212,8 @@ generic @0,0,1100,900
       generic @301,259,758,66
        generic @301,259,758,66
         combobox #combobox-fruit @301,259,320,36 lb="Fruit"
-         textbox #combobox-fruit:field @302,260,283,34 lb="Fruit" v="ap" ph="Type a fruit" sel=[2,2] caret=2 foc tab sc=0,0,0,0 end
+         generic #combobox-fruit:body @313,260,274,34
+          textbox #combobox-fruit:field @313,260,274,34 lb="Fruit" v="ap" ph="Type a fruit" sel=[2,2] caret=2 foc tab sc=0,0,0,0 end
          generic #combobox-fruit:chevron @589,263,28,28
           image @596,270,14,14 deco
         text #combobox-readout @301,307,758,18 t="Text: ap"
@@ -228,7 +231,8 @@ generic @0,0,1100,900
        heading @301,469,758,22 t="Disabled"
       generic @301,503,758,36
        combobox #combobox-off @301,503,320,36 lb="Fruit" dis
-        textbox #combobox-off:field @302,504,283,34 lb="Fruit" v="Mango" sel=[5,5] caret=5 dis sc=0,0,0,0 end
+        generic #combobox-off:body @313,504,274,34 dis
+         textbox #combobox-off:field @313,504,274,34 lb="Fruit" v="Mango" sel=[5,5] caret=5 dis sc=0,0,0,0 end
         generic #combobox-off:chevron @589,507,28,28 dis
          image @596,514,14,14 deco dis
       generic #combobox-disabled:code @301,551,758,36

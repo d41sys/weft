@@ -4,8 +4,10 @@ generic @0,0,1100,900
    heading @29,25,214,26 t="weft kit"
    text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
-   image @33,95.5,15,15 deco
-   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,304
    navigation #nav @21,133,230,1050 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -167,7 +169,6 @@ generic @0,0,1100,900
      heading #alert-delete:title @355,402.5,390,21 t="Delete weft-kit?"
      text #alert-delete:description @355,429.5,390,16 t="The repository, its issues and its releases go for good."
    generic @355,461.5,390,36
-    generic @355,479.5,224.94,0
     button #alert-delete:cancel @587.94,461.5,76.9,36 lb="Keep it" foc tab
      text @604.94,471.5,42.9,16 t="Keep it"
     button #alert-delete:confirm @672.84,461.5,72.16,36 lb="Delete" tab

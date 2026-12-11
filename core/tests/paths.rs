@@ -197,12 +197,14 @@ fn a_stretched_view_box_fills_each_axis_and_keeps_the_line_width_in_px() {
     else {
         unreachable!()
     };
+    // Stretched point by point (so not scaled by the transform, which would scale the line),
+    // then moved to the box.
     assert_eq!(
         transform.m,
-        [1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
+        [1.0, 0.0, 0.0, 1.0, 20.0, 20.0],
         "moved point by point"
     );
-    assert_eq!(path.bounds(), Rect::new(20.0, 20.0, 100.0, 50.0));
+    assert_eq!(path.bounds(), Rect::new(0.0, 0.0, 100.0, 50.0));
     assert_eq!(stroke.as_ref().unwrap().stroke.width, 2.0, "in px");
 }
 

@@ -241,6 +241,10 @@ pub struct RuntimeCore {
     choice: SchemeChoice,
     /// Where the pointer last was in the window; `None` before it has moved in and after it left.
     pointer: Option<Point>,
+    /// What each element under the pointer that hears it (`on_pointer_move_with`) was last
+    /// told; a layout that moves its box under a pointer at rest, or a view that changes what
+    /// it reads there (`El::pointer_reads`), tells it again.
+    pointer_told: Vec<Told>,
     /// A focus request that could not be met yet: tried again when the view next runs.
     pending_focus: Option<Key>,
     /// Carets and selections handlers asked for, put where they say once the view has run with
@@ -719,6 +723,7 @@ impl RuntimeCore {
             system_dark: dark,
             choice: SchemeChoice::System,
             pointer: None,
+            pointer_told: Vec::new(),
             pending_focus: None,
             pending_selects: Vec::new(),
             pending_marks: Vec::new(),
@@ -1684,7 +1689,10 @@ impl RuntimeCore {
         self.out_move(p);
         let path = self.hover_path_at(p);
         self.follow(&path);
-        self.pointer_moved(&path, p);
+        // Tells the elements under the pointer that asked (`on_pointer_move_with`) where it is.
+        // A move to where it already was (a duplicate event) is not a move: keys the box took
+        // since keep what they said.
+        self.tell_pointer(&path, p, self.subs.prev != Some(p));
         self.bar_hover(&path, p);
         self.drag(p, DragPhase::Move);
         self.zoom_drag(p);
@@ -1700,6 +1708,7 @@ impl RuntimeCore {
         self.note(Why::Input);
         self.ensure_layout();
         self.pointer = None;
+        self.pointer_told.clear();
         self.follow(&[]);
         self.bar_hover(&[], Point::ZERO);
         self.settle_focus();
@@ -2014,6 +2023,7 @@ impl RuntimeCore {
                 let done = h(&mut *self.state, &mut act, ev);
                 changed |= !act.take_kept();
                 if done {
+                    self.keys_heard(i);
                     handled = true;
                     break;
                 }
@@ -2525,22 +2535,55 @@ impl RuntimeCore {
             .collect()
     }
 
-    /// Tells the elements under the pointer that asked (`on_pointer_move_with`) where it is in
-    /// each one's box, and in the window (`Act::pointer`).
-    fn pointer_moved(&mut self, path: &[usize], p: Point) {
+    /// Tells the elements on `path` that hear the pointer where it is in their boxes: all of
+    /// them when it moved (`moved`) or a view ran since they were last told, else those whose
+    /// box moved or changed size under it (a layout under a pointer at rest).
+    fn tell_pointer(&mut self, path: &[usize], p: Point, moved: bool) {
         let mut told = Vec::new();
         for &i in path {
-            if let Some(h) = &self.nodes[i].props.on_pointer_move {
-                told.push((h.clone(), i));
+            let n = &self.nodes[i];
+            if let Some(h) = &n.props.on_pointer_move {
+                let (h, id, reads) = (h.clone(), n.id, n.props.pointer_reads);
+                let r = self.on_screen(i);
+                told.push((
+                    h,
+                    id,
+                    Point::new(p.x - r.x, p.y - r.y),
+                    Size::new(r.w, r.h),
+                    reads,
+                ));
             }
         }
-        for (h, i) in told {
-            let r = self.on_screen(i);
-            let at = Point::new(p.x - r.x, p.y - r.y);
+        let before = std::mem::take(&mut self.pointer_told);
+        for (h, id, at, size, reads) in told {
+            let last = before.iter().find(|t| t.id == id);
+            // An element whose keys moved on from what the pointer read keeps what they said
+            // until the pointer moves.
+            let keyed = !moved && last.is_some_and(|t| t.keyed);
+            self.pointer_told.push(Told {
+                id,
+                at,
+                size,
+                reads,
+                keyed,
+            });
+            let same = last.is_some_and(|t| (t.at, t.size, t.reads) == (at, size, reads));
+            if !moved && (keyed || same) {
+                continue;
+            }
             self.act(|s, a| {
-                a.set_pointer(p);
+                a.set_pointer(p, size);
                 h(s, a, at)
             });
+        }
+    }
+
+    /// The keys went to element `i`, which took them: under a pointer at rest, it is not told
+    /// the pointer again until it moves.
+    fn keys_heard(&mut self, i: usize) {
+        let id = self.nodes[i].id;
+        if let Some(t) = self.pointer_told.iter_mut().find(|t| t.id == id) {
+            t.keyed = true;
         }
     }
 
@@ -3159,10 +3202,17 @@ impl RuntimeCore {
     /// not hold the runtime in a loop; what is left is done by the next call).
     fn ensure_layout(&mut self) {
         for _ in 0..SETTLE_PASSES {
+            let views = self.stats.views_run;
             let relaid = self.refresh();
-            if relaid && let Some(p) = self.pointer {
+            let viewed = self.stats.views_run > views;
+            if let Some(p) = self.pointer
+                && (relaid || viewed)
+            {
                 let path = self.hover_path_at(p);
-                self.follow(&path);
+                if relaid {
+                    self.follow(&path);
+                }
+                self.tell_pointer(&path, p, false);
             }
             let stale = self.view_stale
                 || self.layout_stale
@@ -3970,16 +4020,22 @@ fn style_of(p: &Props, root: Option<(f32, f32)>, rtl: bool, outer_rtl: bool) -> 
         // From the left and the right of the box it is in, as it is drawn: `start` and `end`
         // are the left and the right for a box laid out left to right, and the right and the
         // left for one laid out right to left.
-        let left = p.left.or(if rtl { p.inset_end } else { p.inset_start });
-        let right = p.right.or(if rtl { p.inset_start } else { p.inset_end });
+        let start = match p.inset_start_frac {
+            Some(f) => tf::LengthPercentageAuto::percent(f),
+            None => inset(p.inset_start),
+        };
+        let end = inset(p.inset_end);
+        let (from_left, from_right) = if rtl { (end, start) } else { (start, end) };
+        let left = p.left.map_or(from_left, tf::LengthPercentageAuto::length);
+        let right = p.right.map_or(from_right, tf::LengthPercentageAuto::length);
         let (left, right) = if outer_rtl {
             (right, left)
         } else {
             (left, right)
         };
         st.inset = taffy::geometry::Rect {
-            left: inset(left),
-            right: inset(right),
+            left,
+            right,
             top: inset(p.top),
             bottom: inset(p.bottom),
         };
@@ -3992,6 +4048,18 @@ fn style_of(p: &Props, root: Option<(f32, f32)>, rtl: bool, outer_rtl: bool) -> 
         st.position = tf::Position::Relative;
     }
     st
+}
+
+/// What an element that hears the pointer (`on_pointer_move_with`) was last told.
+struct Told {
+    id: NodeId,
+    /// Where the pointer was in its box, and the box's size.
+    at: Point,
+    size: Size,
+    /// What it said it reads at a point (`El::pointer_reads`).
+    reads: u64,
+    /// Its keys took over from the pointer since (`keys_heard`).
+    keyed: bool,
 }
 
 /// The heights an area's viewport is held to: at least `.0` and, if it has one, at most `.1`.

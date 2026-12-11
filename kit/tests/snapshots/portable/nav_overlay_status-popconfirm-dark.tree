@@ -1,0 +1,174 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,304
+   navigation #nav @21,133,230,1050 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,440
+     generic #nav:group:overlays:body @21,347,230,440
+      link #nav:/overlays/dialog @21,347,230,32 lb="Dialog" tab
+       text @47,355,194,16 t="Dialog"
+      link #nav:/overlays/alert-dialog @21,381,230,32 lb="AlertDialog" tab
+       text @47,389,194,16 t="AlertDialog"
+      link #nav:/overlays/sheet @21,415,230,32 lb="Sheet" tab
+       text @47,423,194,16 t="Sheet"
+      link #nav:/overlays/tooltip @21,449,230,32 lb="Tooltip" tab
+       text @47,457,194,16 t="Tooltip"
+      link #nav:/overlays/info-tip @21,483,230,32 lb="InfoTip" tab
+       text @47,491,194,16 t="InfoTip"
+      link #nav:/overlays/hover-card @21,517,230,32 lb="HoverCard" tab
+       text @47,525,194,16 t="HoverCard"
+      link #nav:/overlays/popover @21,551,230,32 lb="Popover" tab
+       text @47,559,194,16 t="Popover"
+      link #nav:/overlays/popconfirm @21,585,230,32 lb="Popconfirm" tab
+       text @47,593,194,16 t="Popconfirm"
+      link #nav:/overlays/popover-form @21,619,230,32 lb="PopoverForm" tab
+       text @47,627,194,16 t="PopoverForm"
+      link #nav:/overlays/popup-list @21,653,230,32 lb="PopupList" tab
+       text @47,661,194,16 t="PopupList"
+      link #nav:/overlays/toast @21,687,230,32 lb="Toast" tab
+       text @47,695,194,16 t="Toast"
+      link #nav:/overlays/emoji-picker @21,721,230,32 lb="EmojiPicker" tab
+       text @47,729,194,16 t="EmojiPicker"
+      link #nav:/overlays/teaching-bubble @21,755,230,32 lb="TeachingBubble" tab
+       text @47,763,194,16 t="TeachingBubble"
+    button #nav:group:status @21,789,230,32 lb="Status & feedback" tab
+     text @31,797,188,16 t="Status & feedback"
+     image @227,798,14,14 deco
+    generic #nav:group:status:wrap @21,823,230,0
+    button #nav:group:identity @21,825,230,32 lb="Identity" tab
+     text @31,833,188,16 t="Identity"
+     image @227,834,14,14 deco
+    generic #nav:group:identity:wrap @21,859,230,0
+    button #nav:group:scrolling @21,861,230,32 lb="Scrolling" tab
+     text @31,869,188,16 t="Scrolling"
+     image @227,870,14,14 deco
+    generic #nav:group:scrolling:wrap @21,895,230,0
+    button #nav:group:motion @21,897,230,32 lb="Motion" tab
+     text @31,905,188,16 t="Motion"
+     image @227,906,14,14 deco
+    generic #nav:group:motion:wrap @21,931,230,0
+    button #nav:group:theming @21,933,230,32 lb="Theming" tab
+     text @31,941,188,16 t="Theming"
+     image @227,942,14,14 deco
+    generic #nav:group:theming:wrap @21,967,230,0
+    button #nav:group:behaviour @21,969,230,32 lb="Behaviour" tab
+     text @31,977,188,16 t="Behaviour"
+     image @227,978,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1003,230,0
+    button #nav:group:form-controls @21,1005,230,32 lb="Form controls" tab
+     text @31,1013,188,16 t="Form controls"
+     image @227,1014,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1039,230,0
+    button #nav:group:data @21,1041,230,32 lb="Data" tab
+     text @31,1049,188,16 t="Data"
+     image @227,1050,14,14 deco
+    generic #nav:group:data:wrap @21,1075,230,0
+    button #nav:group:effects @21,1077,230,32 lb="Effects" tab
+     text @31,1085,188,16 t="Effects"
+     image @227,1086,14,14 deco
+    generic #nav:group:effects:wrap @21,1111,230,0
+    button #nav:group:modules @21,1113,230,32 lb="Modules" tab
+     text @31,1121,188,16 t="Modules"
+     image @227,1122,14,14 deco
+    generic #nav:group:modules:wrap @21,1147,230,0
+    button #nav:group:blocks @21,1149,230,32 lb="Blocks" tab
+     text @31,1157,188,16 t="Blocks"
+     image @227,1158,14,14 deco
+    generic #nav:group:blocks:wrap @21,1183,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Overlays / Popconfirm"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,642
+    generic #page-popconfirm @280,68,800,626
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Popconfirm"
+      text @280,110,800,22 t="A compact confirmation popover anchored to an element (anchor)."
+      generic @280,140,800,20
+       generic @280,140,64.53,20
+        text @289,143,46.53,14 t="Overlays"
+       text @352.53,142,106.9,16 t="weft_kit::Popconfirm"
+     generic #popconfirm-danger-example @280,184,800,306
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Danger"
+       text @301,229,758,18 t="A question beside the button, without dimming the window. It is danger unless told otherwise."
+      generic @301,259,758,162
+       generic @301,259,758,162
+        generic @301,259,758,132
+         button #popconfirm-revoke @301,307,128.63,36 lb="Revoke key" tab
+          image @318,317,16,16 deco
+          text @342,317,70.63,16 t="Revoke key"
+        text #popconfirm-note @301,403,758,18 t="Nothing done yet"
+      generic #popconfirm-danger-example:code @301,433,758,36
+       button #popconfirm-danger-example:code:header @301,433,758,36 lb="Code" tab
+        image #popconfirm-danger-example:code:header:chevron @313,444,14,14 deco
+        text @335,443,712,16 t="Code"
+       generic #popconfirm-danger-example:code:wrap @301,469,758,0
+     generic #popconfirm-neutral-example @280,514,800,180
+      generic @301,535,758,42
+       heading @301,535,758,22 t="Neutral, on a side"
+       text @301,559,758,18 t="danger(false) for a step that can be undone; side places it."
+      generic @301,589,758,36
+       generic @301,589,758,36
+        button #popconfirm-archive @301,589,103.46,36 lb="Archive" tab
+         image @317,599,16,16 deco
+         text @341,599,47.46,16 t="Archive"
+      generic #popconfirm-neutral-example:code @301,637,758,36
+       button #popconfirm-neutral-example:code:header @301,637,758,36 lb="Code" tab
+        image #popconfirm-neutral-example:code:header:chevron @313,648,14,14 deco
+        text @335,647,712,16 t="Code"
+       generic #popconfirm-neutral-example:code:wrap @301,673,758,0
+ dialog #popconfirm-danger @301,165,280,138 lb="Revoke the production key?" ovl side="top"
+  generic @322,186,238,96
+   generic @322,186,238,44
+    generic #popconfirm-danger:leading @322,186,16,22
+     image #popconfirm-danger:icon @322,189,16,16 deco
+    generic @346,186,214,44
+     heading #popconfirm-danger:title @346,186,214,22 t="Revoke the production key?"
+     text #popconfirm-danger:description @346,212,214,18 t="Clients using it get 401 at once."
+   generic @322,246,238,36
+    button #popconfirm-danger:cancel @397.53,246,77.15,36 lb="Cancel" foc tab
+     text @414.53,256,43.15,16 t="Cancel"
+    button #popconfirm-danger:confirm @482.68,246,77.32,36 lb="Revoke" tab
+     text @498.68,256,45.32,16 t="Revoke"

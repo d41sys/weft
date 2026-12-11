@@ -10,7 +10,6 @@ use crate::date_picker::{
     date_from_numbers, date_segments, separator,
 };
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::Inset;
 use crate::segments::{
     Parse, Seg, SegmentedModel, Segments, fit_between, getter, out_of, pasted_numbers,
 };
@@ -479,7 +478,7 @@ impl<S: 'static> TimeField<S> {
             .disabled(disabled)
             .gap(2.0)
             .size(size)
-            .pad_x(10.0, Inset::of(cx.theme()).pad(1.0))
+            .segments()
             .leading_icon(Builtin::Clock);
         let (pills, group) = segments.pills(cx, segs, size);
         group
@@ -647,13 +646,14 @@ impl<S: 'static> DateTimeField<S> {
 
         let open = popover.as_ref().is_some_and(|p| p.model.is_open());
         let mut date = InputShell::new()
+            .key(date_key.clone())
             .focused(!disabled && (open || cx.focus_within(&date_key)))
             .inner_focus(true)
             .invalid(invalid)
             .disabled(disabled)
             .gap(2.0)
             .size(size)
-            .pad_x(10.0, Inset::of(t).pad(1.0));
+            .segments();
         if popover.is_none() {
             date = date.leading_icon(Builtin::CalendarClock);
         }
@@ -669,7 +669,7 @@ impl<S: 'static> DateTimeField<S> {
             date = date.trailing(button);
             ov = o;
         }
-        let date = date.build(cx).key(date_key.as_str()).invalid(invalid);
+        let date = date.build(cx).invalid(invalid);
         let time = InputShell::new()
             .key(time_key.clone())
             .role(Role::Group)
@@ -680,7 +680,7 @@ impl<S: 'static> DateTimeField<S> {
             .disabled(disabled)
             .gap(2.0)
             .size(size)
-            .pad_x(10.0, Inset::of(t).pad(1.0))
+            .segments()
             .leading_icon(Builtin::Clock);
 
         // Alt+Down opens the calendar from any segment, the time's too.

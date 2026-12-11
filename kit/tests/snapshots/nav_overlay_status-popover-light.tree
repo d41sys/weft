@@ -4,8 +4,10 @@ generic @0,0,1100,900
    heading @29,25,214,26 t="weft kit"
    text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
-   image @33,95.5,15,15 deco
-   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,304
    navigation #nav @21,133,230,1050 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -161,17 +163,17 @@ generic @0,0,1100,900
         image #popover-placement:code:header:chevron @313,582,14,14 deco
         text @335,581,712,16 t="Code"
        generic #popover-placement:code:wrap @301,607,758,0
- dialog #popover-share-card @301,299,280,116 lb="Share this page" ovl side="bottom"
-  generic @318,316,246,82
-   generic @318,316,246,38
-    generic @318,316,214,38
-     heading #popover-share-card:title @318,316,214,18 t="Share this page"
-     text #popover-share-card:description @318,338,214,16 t="Anyone with the link can read it."
+ dialog #popover-share-card @301,299,280,120 lb="Share this page" ovl side="bottom"
+  generic @318,316,246,86
+   generic @318,316,246,42
+    generic @318,316,214,42
+     heading #popover-share-card:title @318,316,214,22 t="Share this page"
+     text #popover-share-card:description @318,342,214,16 t="Anyone with the link can read it."
     button #popover-share-card:close @540,316,24,24 lb="Close" foc tab
      image @545,321,14,14 deco
-   generic @318,366,246,32
-    button #popover-copy @318,366,101.29,32 lb="Copy link" tab
-     image @330,375,14,14 deco
-     text @350,374,57.29,16 t="Copy link"
-    generic @427.29,372,51.13,20
-     text @436.29,375.5,33.13,13 t="Public"
+   generic @318,370,246,32
+    button #popover-copy @318,370,101.29,32 lb="Copy link" tab
+     image @330,379,14,14 deco
+     text @350,378,57.29,16 t="Copy link"
+    generic @427.29,376,51.13,20
+     text @436.29,379.5,33.13,13 t="Public"

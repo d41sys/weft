@@ -262,6 +262,15 @@ fn pv_kw(hour: usize) -> f64 {
     round1(480.0 * peak * elevation * cloud)
 }
 
+/// The sample year's load and solar, hour by hour, worked out once: a view does not work out
+/// 17,520 values again.
+static YEAR: std::sync::LazyLock<[Vec<f64>; 2]> = std::sync::LazyLock::new(|| {
+    [
+        (0..YEAR_HOURS).map(load_kw).collect(),
+        (0..YEAR_HOURS).map(pv_kw).collect(),
+    ]
+});
+
 /// The state of charge in % of a 250 kWh battery over `hours`: it charges from the panels'
 /// surplus and covers part of the load from late afternoon to dawn, between 10% and 95%.
 fn soc_percent(hours: std::ops::Range<usize>) -> Vec<f64> {
@@ -563,10 +572,10 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
         "line-chart-year",
         "Load and solar, 2026, hourly",
         [
-            LineSeries::new("Load", (0..YEAR_HOURS).map(load_kw))
+            LineSeries::new("Load", YEAR[0].iter().copied())
                 .color(load_c)
                 .unit("kW"),
-            LineSeries::new("Solar", (0..YEAR_HOURS).map(pv_kw))
+            LineSeries::new("Solar", YEAR[1].iter().copied())
                 .color(pv_c)
                 .unit("kW"),
         ],

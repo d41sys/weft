@@ -4,8 +4,10 @@ generic @0,0,1100,900
    heading @29,25,214,26 t="weft kit"
    text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
-   image @33,95.5,15,15 deco
-   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1596
    navigation #nav @21,133,230,2342 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -210,18 +212,19 @@ generic @0,0,1100,900
        text @301,229,758,36 t="A date typed in segments, with a button that opens a month. The two stay in step: a typed date turns the calendar to it, and a day picked fills the segments."
       generic @301,277,758,66
        generic @301,277,758,66
-        generic #date-picker-due @301,277,156.39,36
-         group #date-picker-due:field @301,277,156.39,36 lb="Due date"
-          spinbutton #date-picker-due:seg:0 @312,281,41.65,28 lb="Year" tab
-           text @318,287.5,29.65,15 t="2026"
-          text @355.65,287.5,4.32,15 t="/"
-          spinbutton #date-picker-due:seg:1 @361.97,281,26.98,28 lb="Month" tab
-           text @367.97,287.5,14.98,15 t="03"
-          text @390.96,287.5,4.32,15 t="/"
-          spinbutton #date-picker-due:seg:2 @397.28,281,26.11,28 lb="Day" tab
-           text @403.28,287.5,14.11,15 t="27"
-          button #date-picker-due:trigger @425.39,281,28,28 lb="Calendar" tab
-           image @432.39,288,14,14 deco
+        generic #date-picker-due @301,277,145.39,36
+         group #date-picker-due:field @301,277,145.39,36 lb="Due date"
+          generic #date-picker-due:field:body @311,278,99.39,34
+           spinbutton #date-picker-due:seg:0 @311,281,37.65,28 lb="Year" tab
+            text @315,287.5,29.65,15 t="2026"
+           text @350.65,287.5,4.32,15 t="/"
+           spinbutton #date-picker-due:seg:1 @356.97,281,22.98,28 lb="Month" tab
+            text @360.97,287.5,14.98,15 t="03"
+           text @381.96,287.5,4.32,15 t="/"
+           spinbutton #date-picker-due:seg:2 @388.28,281,22.11,28 lb="Day" tab
+            text @392.28,287.5,14.11,15 t="27"
+          button #date-picker-due:trigger @414.39,281,28,28 lb="Calendar" tab
+           image @421.39,288,14,14 deco
         text #date-picker-readout @301,325,758,18 t="Due: 2026-03-27"
       generic @301,355,758,62
        generic @301,355,758,18

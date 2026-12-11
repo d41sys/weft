@@ -39,6 +39,17 @@ fn view(app: &App, _: &Cx) -> El<App> {
         ),
     )
     .child(
+        col().key("frac").w(400.0).h(50.0).child(
+            el().key("at")
+                .absolute()
+                .start_frac(0.25)
+                .margin_start(-10.0)
+                .top(0.0)
+                .w(20.0)
+                .h(20.0),
+        ),
+    )
+    .child(
         col().key("left").w(400.0).h(50.0).child(
             el().key("phys")
                 .absolute()
@@ -527,4 +538,21 @@ mod words {
         rt.update(|s, _| s.files = 3.0);
         assert_eq!(texts(&mut rt, "count"), "<3> fichiers");
     }
+}
+
+#[test]
+fn a_share_across_is_from_the_start_edge_and_mirrors_right_to_left() {
+    let mut r = rt(Some(Direction::Ltr));
+    let (frac, at) = (r.rect_of("frac").unwrap(), r.rect_of("at").unwrap());
+    assert!(
+        (at.x - (frac.x + 100.0 - 10.0)).abs() < 0.01,
+        "{at:?} in {frac:?}"
+    );
+    let mut r = rt(Some(Direction::Rtl));
+    let (frac, at) = (r.rect_of("frac").unwrap(), r.rect_of("at").unwrap());
+    let end = at.x + at.w;
+    assert!(
+        (end - (frac.x + 300.0 + 10.0)).abs() < 0.01,
+        "{at:?} in {frac:?}"
+    );
 }

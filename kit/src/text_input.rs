@@ -5,7 +5,7 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text, text_area, text_field,
+    Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, row, text, text_area, text_field,
 };
 
 use crate::button::{CopyButton, IconButton};
@@ -316,15 +316,9 @@ impl<S: 'static> TextInput<S> {
         }
 
         if let Some(glyph) = self.trailing {
-            let side = action.height();
-            shell = shell.trailing(
-                el().size(side, side).shrink(0.0).center().child(
-                    icon(glyph)
-                        .size(action.glyph())
-                        .color(if self.invalid { c.danger } else { c.text_muted })
-                        .el(),
-                ),
-            );
+            let color = if self.invalid { c.danger } else { c.text_muted };
+            let picture = self.size.adornment(glyph, color);
+            shell = shell.trailing(picture.key(format!("{}:trailing", self.key)));
         }
         shell.build(cx).w_full()
     }

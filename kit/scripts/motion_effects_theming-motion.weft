@@ -98,6 +98,11 @@ settle
 expect orbit-diagram-demo-insp-3 w > 100
 expect-missing orbit-diagram-demo-insp-0
 snapshot motion_effects_theming-orbit-diagram-light
+dark on
+settle
+snapshot motion_effects_theming-orbit-diagram-dark
+dark off
+settle
 
 # DrilldownPanel: in and back out.
 press nav:/motion/drilldown-panel

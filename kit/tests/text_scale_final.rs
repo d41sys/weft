@@ -309,7 +309,7 @@ fn scaled_containers_expand_to_avoid_clipping_at_2x() {
     // DateRangePicker's segments grow along the line at 2.0x, so their digits do not clip.
     let mut dr = Runtime::new(trip(), view_date_range, (800.0, 900.0), 2.0, false);
     dr.frame();
-    let dr_w1 = dr.rect_of("dr").expect("date range rect at 1x").w;
+    let dr_w1 = dr.rect_of("dr:start").expect("date range start at 1x").w;
     dr.set_system(SystemSettings {
         text_scale: 2.0,
         ..SystemSettings::default()
@@ -317,7 +317,7 @@ fn scaled_containers_expand_to_avoid_clipping_at_2x() {
     dr.frame();
     dr.advance(1.0);
     dr.frame();
-    let dr_w2 = dr.rect_of("dr").expect("date range rect at 2x").w;
+    let dr_w2 = dr.rect_of("dr:start").expect("date range start at 2x").w;
     assert!(
         dr_w2 > dr_w1,
         "date_range width must expand at 2.0x (1x={dr_w1:.1}, 2x={dr_w2:.1})"
