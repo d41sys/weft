@@ -20,6 +20,8 @@ use crate::act::Act;
 use crate::el::{Cursor, El, Role};
 use crate::image::{Picture, image};
 
+/// The least a `picture_view` may zoom out to when `zoom_range` says so.
+const MIN_ZOOM: f32 = 0.01;
 /// The most a `picture_view` zooms in unless `zoom_range` says another.
 const MAX_ZOOM: f32 = 8.0;
 /// What one key press or one step of the buttons zooms by.
@@ -71,7 +73,24 @@ impl ZoomView {
     /// This with the picture kept on the element: as far from the middle as the zoomed picture
     /// is wider (taller) than `inner`, and not at all along a side it does not fill.
     pub(crate) fn within(mut self, at: Rect, inner: Rect) -> ZoomView {
-        let room = |picture: f32, view: f32| ((picture * self.scale - view) / 2.0).max(0.0);
+        if !self.scale.is_finite() || self.scale <= 0.0 {
+            self.scale = ZoomView::FIT.scale;
+        }
+        if !self.x.is_finite() {
+            self.x = 0.0;
+        }
+        if !self.y.is_finite() {
+            self.y = 0.0;
+        }
+        if !rect_is_finite(at) || !rect_is_finite(inner) {
+            self.x = 0.0;
+            self.y = 0.0;
+            return self;
+        }
+        let room = |picture: f32, view: f32| {
+            let r = (picture.max(0.0) * self.scale - view.max(0.0)) / 2.0;
+            if r.is_finite() && r > 0.0 { r } else { 0.0 }
+        };
         let (rx, ry) = (room(at.w, inner.w), room(at.h, inner.h));
         self.x = self.x.clamp(-rx, rx);
         self.y = self.y.clamp(-ry, ry);
@@ -88,15 +107,32 @@ impl ZoomView {
         inner: Rect,
         range: (f32, f32),
     ) -> ZoomView {
-        let to = scale.clamp(range.0, range.1);
-        let (cx, cy) = (inner.x + inner.w / 2.0, inner.y + inner.h / 2.0);
-        let k = 1.0 - to / self.scale;
-        ZoomView {
-            scale: to,
-            x: self.x + (focus.x - cx - self.x) * k,
-            y: self.y + (focus.y - cy - self.y) * k,
+        let base = self.within(at, inner);
+        let (min, max) = range;
+        if !scale.is_finite()
+            || scale <= 0.0
+            || !min.is_finite()
+            || !max.is_finite()
+            || min <= 0.0
+            || max < min
+        {
+            return base;
         }
-        .within(at, inner)
+        let to = scale.clamp(min, max);
+        let (cx, cy) = (inner.x + inner.w / 2.0, inner.y + inner.h / 2.0);
+        let fx = if focus.x.is_finite() { focus.x } else { cx };
+        let fy = if focus.y.is_finite() { focus.y } else { cy };
+        let ratio = to / base.scale;
+        let (x, y) = if ratio.is_finite() && cx.is_finite() && cy.is_finite() {
+            let k = 1.0 - ratio;
+            (
+                base.x + (fx - cx - base.x) * k,
+                base.y + (fy - cy - base.y) * k,
+            )
+        } else {
+            (base.x, base.y)
+        };
+        ZoomView { scale: to, x, y }.within(at, inner)
     }
 
     /// What a smart zoom or a double click does at `focus`: from the fit, in to `SMART` (or as far
@@ -155,12 +191,19 @@ pub fn picture_view<S>(picture: &Picture) -> El<S> {
 impl<S> El<S> {
     /// For a `picture_view`: the least and the most it zooms, as a multiple of the fit (`1` and
     /// `8` unless said). A least under 1 lets the picture be made smaller than the element.
+    /// Non-finite or non-positive bounds are ignored.
     #[track_caller]
     pub fn zoom_range(mut self, min: f32, max: f32) -> Self {
         match self.p().zoom.as_deref_mut() {
             Some(z) => {
-                z.min = min.max(0.01);
-                z.max = max.max(z.min);
+                if min.is_finite() && min > 0.0 {
+                    z.min = min.max(MIN_ZOOM);
+                }
+                if max.is_finite() && max > 0.0 {
+                    z.max = max.max(z.min);
+                } else if z.max < z.min {
+                    z.max = z.min;
+                }
             }
             None => panic!("`zoom_range` is for a `picture_view`"),
         }
@@ -213,9 +256,17 @@ impl<S: 'static> El<S> {
     }
 }
 
+fn rect_is_finite(r: Rect) -> bool {
+    r.x.is_finite() && r.y.is_finite() && r.w.is_finite() && r.h.is_finite()
+}
+
 /// Whether the step of a gesture is a change of zoom, and by how much.
 pub(crate) fn pinch_step(ev: &GestureEvent) -> Option<f32> {
-    (ev.kind == GestureKind::Pinch && ev.phase != GesturePhase::End).then_some(ev.scale)
+    (ev.kind == GestureKind::Pinch
+        && ev.phase != GesturePhase::End
+        && ev.scale.is_finite()
+        && ev.scale > 0.0)
+        .then_some(ev.scale)
 }
 
 #[cfg(test)]
@@ -284,5 +335,168 @@ mod tests {
             z.smart(Point::new(300.0, 150.0), INNER, INNER, (1.0, 8.0)),
             ZoomView::FIT
         );
+    }
+
+    fn is_finite_view(z: ZoomView) -> bool {
+        z.scale.is_finite() && z.scale > 0.0 && z.x.is_finite() && z.y.is_finite()
+    }
+
+    #[test]
+    fn within_sanitizes_non_finite_state_and_rects() {
+        let poisoned = ZoomView {
+            scale: f32::NAN,
+            x: f32::NAN,
+            y: f32::INFINITY,
+        };
+        assert_eq!(poisoned.within(INNER, INNER), ZoomView::FIT);
+
+        let zero_scale = ZoomView {
+            scale: 0.0,
+            x: 100.0,
+            y: -100.0,
+        };
+        assert_eq!(zero_scale.within(INNER, INNER), ZoomView::FIT);
+
+        let neg_scale = ZoomView {
+            scale: -2.0,
+            x: 50.0,
+            y: 50.0,
+        };
+        assert_eq!(neg_scale.within(INNER, INNER), ZoomView::FIT);
+
+        let bad_rect = Rect::new(f32::NAN, 0.0, f32::INFINITY, 300.0);
+        let z = ZoomView {
+            scale: 2.0,
+            x: 40.0,
+            y: -20.0,
+        };
+        assert_eq!(
+            z.within(bad_rect, INNER),
+            ZoomView {
+                scale: 2.0,
+                x: 0.0,
+                y: 0.0,
+            }
+        );
+        assert_eq!(
+            z.within(INNER, bad_rect),
+            ZoomView {
+                scale: 2.0,
+                x: 0.0,
+                y: 0.0,
+            }
+        );
+    }
+
+    #[test]
+    fn zoomed_rejects_bad_scale_range_and_recovers_from_zero_or_nan_base() {
+        let current = ZoomView {
+            scale: 2.0,
+            x: 50.0,
+            y: -25.0,
+        };
+        let center = Point::new(200.0, 150.0);
+
+        for bad_scale in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 0.0, -3.0] {
+            let next = current.zoomed(bad_scale, center, INNER, INNER, (1.0, 8.0));
+            assert_eq!(next, current, "bad scale {bad_scale:?} should be a no-op");
+        }
+
+        for bad_range in [
+            (f32::INFINITY, f32::INFINITY),
+            (f32::NAN, 8.0),
+            (1.0, f32::NAN),
+            (0.0, 8.0),
+            (-1.0, 8.0),
+            (8.0, 1.0),
+        ] {
+            let next = current.zoomed(3.0, center, INNER, INNER, bad_range);
+            assert_eq!(next, current, "bad range {bad_range:?} should be a no-op");
+        }
+
+        // Division by zero / NaN base scale must never yield INF or NaN.
+        for bad_base in [
+            ZoomView {
+                scale: 0.0,
+                x: 0.0,
+                y: 0.0,
+            },
+            ZoomView {
+                scale: -1.0,
+                x: 10.0,
+                y: -10.0,
+            },
+            ZoomView {
+                scale: f32::NAN,
+                x: f32::NAN,
+                y: f32::NAN,
+            },
+            ZoomView {
+                scale: f32::INFINITY,
+                x: f32::NEG_INFINITY,
+                y: 0.0,
+            },
+        ] {
+            let next = bad_base.zoomed(2.0, center, INNER, INNER, (1.0, 8.0));
+            assert!(is_finite_view(next), "{bad_base:?} -> {next:?}");
+            assert_eq!(next.scale, 2.0);
+        }
+
+        // Non-finite focus falls back to viewport center.
+        let z = ZoomView::FIT.zoomed(
+            2.0,
+            Point::new(f32::NAN, f32::INFINITY),
+            INNER,
+            INNER,
+            (1.0, 8.0),
+        );
+        assert_eq!(
+            z,
+            ZoomView {
+                scale: 2.0,
+                x: 0.0,
+                y: 0.0,
+            }
+        );
+    }
+
+    #[test]
+    fn pinch_step_rejects_non_finite_and_non_positive_scales() {
+        let at = Point::new(100.0, 100.0);
+        assert_eq!(
+            pinch_step(&GestureEvent::pinch(GesturePhase::Update, at, 1.5)),
+            Some(1.5)
+        );
+        for bad in [0.0, -0.0, -1.0, f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            assert_eq!(
+                pinch_step(&GestureEvent::pinch(GesturePhase::Update, at, bad)),
+                None,
+                "{bad:?}"
+            );
+        }
+        assert_eq!(
+            pinch_step(&GestureEvent::pinch(GesturePhase::End, at, 2.0)),
+            None
+        );
+    }
+
+    #[test]
+    fn zoom_range_ignores_non_finite_and_non_positive_bounds() {
+        let pic = Picture::from_bytes(Vec::new());
+        let range_of = |min: f32, max: f32| {
+            let e = picture_view::<()>(&pic).zoom_range(min, max);
+            e.raw.props.zoom.as_deref().unwrap().range()
+        };
+
+        assert_eq!(range_of(0.5, 4.0), (0.5, 4.0));
+        assert_eq!(range_of(0.001, 4.0), (MIN_ZOOM, 4.0));
+        assert_eq!(range_of(5.0, 2.0), (5.0, 5.0));
+        assert_eq!(range_of(f32::INFINITY, f32::INFINITY), (1.0, MAX_ZOOM));
+        assert_eq!(range_of(f32::NAN, f32::NAN), (1.0, MAX_ZOOM));
+        assert_eq!(range_of(0.0, 0.0), (1.0, MAX_ZOOM));
+        assert_eq!(range_of(-2.0, -1.0), (1.0, MAX_ZOOM));
+        assert_eq!(range_of(0.5, f32::INFINITY), (0.5, MAX_ZOOM));
+        assert_eq!(range_of(20.0, f32::NAN), (20.0, 20.0));
+        assert_eq!(range_of(f32::NAN, 4.0), (1.0, 4.0));
     }
 }
