@@ -45,7 +45,7 @@ pub enum CardStyle {
 }
 
 impl CardStyle {
-    fn fill(self, t: &Theme) -> Color {
+    pub(crate) fn fill(self, t: &Theme) -> Color {
         let c = &t.colors;
         match self {
             CardStyle::Raised | CardStyle::Panel => c.raised,
