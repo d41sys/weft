@@ -384,6 +384,7 @@ fn paint_eq(a: &Props, b: &Props) -> bool {
         && a.backdrop_blur == b.backdrop_blur
         && a.material == b.material
         && a.reveal == b.reveal
+        && a.mirror == b.mirror
         && a.clip == b.clip
         && a.path == b.path
         && a.clip_path == b.clip_path

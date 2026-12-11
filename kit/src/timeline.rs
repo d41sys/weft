@@ -63,7 +63,9 @@ impl TimelineItem {
 
     /// Names the entry for its key, `<key>:<id>` (`timeline:<id>` when the timeline has no
     /// key; its place in the list otherwise): an event added at the top of an activity comes in,
-    /// and the others stay where they are.
+    /// and the others stay where they are. Give a timeline whose entries have ids a key of its
+    /// own: two unkeyed ones with the same id key two entries alike, and a lookup by key (a
+    /// script, `rect_of`) finds the first.
     pub fn id(mut self, id: impl Into<String>) -> Self {
         self.id = Some(id.into());
         self

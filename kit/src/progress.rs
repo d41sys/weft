@@ -929,19 +929,24 @@ fn infinity_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Optio
 }
 
 /// A lemniscate of Bernoulli `a` from its middle at (`mid`, `mid`), gone round `rounds` times,
-/// for a spinner `side` px square. Made once for each size and kept: the spinner asks for it at
-/// every step.
+/// for a spinner `side` px square. Made once for each size (to a quarter px) and kept, the last
+/// eight used: the spinner asks for it at every step.
 fn lemniscate(side: f32, a: f32, mid: f32, rounds: u64) -> Arc<Path> {
     const POINTS: u64 = 48;
+    /// The figures kept: a spinner whose size keeps changing does not keep one for each.
+    const KEPT: usize = 8;
     thread_local! {
         static MADE: RefCell<Vec<(u32, u64, Arc<Path>)>> = const { RefCell::new(Vec::new()) };
     }
+    // Sizes a quarter px apart share a figure.
+    let size = (side * 4.0).round() as u32;
     MADE.with_borrow_mut(|made| {
-        if let Some((_, _, p)) = made
-            .iter()
-            .find(|(s, r, _)| *s == side.to_bits() && *r == rounds)
-        {
-            return Arc::clone(p);
+        if let Some(at) = made.iter().position(|(s, r, _)| *s == size && *r == rounds) {
+            // The last used goes to the end, so the one let go is the longest unused.
+            let kept = made.remove(at);
+            let figure = Arc::clone(&kept.2);
+            made.push(kept);
+            return figure;
         }
         let mut figure = Path::new();
         for i in 0..=POINTS * rounds {
@@ -956,7 +961,10 @@ fn lemniscate(side: f32, a: f32, mid: f32, rounds: u64) -> Arc<Path> {
             }
         }
         let figure = Arc::new(figure);
-        made.push((side.to_bits(), rounds, Arc::clone(&figure)));
+        if made.len() == KEPT {
+            made.remove(0);
+        }
+        made.push((size, rounds, Arc::clone(&figure)));
         figure
     })
 }

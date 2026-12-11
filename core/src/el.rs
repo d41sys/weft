@@ -1442,8 +1442,9 @@ impl<S> El<S> {
     /// Where the element is laid out right to left (its own `dir`, one around it, or the
     /// window's), it and everything in it are drawn turned about, left for right, about its
     /// middle, motion and all: a drawing that points a way, made once for left to right (an
-    /// arrow of paths, as a mirrorable icon is). Only the drawing turns; the box, and what the
-    /// pointer finds, stay. Not for words, whose letters it would turn about too.
+    /// arrow of paths, as a mirrorable icon is). The element's own box stays, as it is turned
+    /// about its own middle; what is in it is drawn, found by the pointer and told to tools
+    /// where it is turned to. Not for words, whose letters it would turn about too.
     #[track_caller]
     pub fn mirror_rtl(mut self) -> Self {
         self.p().mirror = true;
