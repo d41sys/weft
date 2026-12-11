@@ -622,8 +622,8 @@ const DECIMATE_AT: usize = 1200;
 /// The buckets a long line is drawn from.
 const BUCKETS: usize = 500;
 
-/// The most pointer columns across the plot; past that a column stands for the sample at its
-/// middle. Over buckets there is a column a bucket.
+/// The most pointer columns across the plot, where the samples are pressable buttons; past
+/// that a column stands for the sample at its middle. Over buckets there is a column a bucket.
 const MAX_COLUMNS: usize = 240;
 
 /// How strongly a series shows while another is lit.
@@ -700,6 +700,19 @@ impl XMap {
         } else {
             1.0 / (self.len().max(2) - 1) as f32
         }
+    }
+}
+
+/// The sample the pointer `f` of the way across from the start edge reads in `xm`: the one under
+/// it, or past `DECIMATE_AT` samples in view the first of the bucket it is in (`BucketPlan`).
+fn sample_under(xm: XMap, f: f32, time: Option<&TimeAxis>) -> usize {
+    let i = xm.index_at(f);
+    if xm.len() > DECIMATE_AT {
+        BucketPlan::new(xm.len(), BUCKETS, time)
+            .span(i, &(xm.from..xm.to + 1))
+            .start
+    } else {
+        i
     }
 }
 
@@ -1215,9 +1228,11 @@ type ZoomBinding<S> = (ChartZoom, fn(&mut S) -> &mut ChartZoom, String);
 /// - **Zoom.** Bound to a [`ChartZoom`] ([`LineChart::zoom`]), a drag across the plot brushes a
 ///   stretch and shows it, and a navigator under the plot moves and resizes the window.
 /// - **Size.** Past 1,200 samples in view a line is drawn through the lowest and highest value
-///   of each of 500 buckets (on a time axis, round times on the reader's clock), with a pointer
-///   column a bucket that reads out its means, so a year of hourly values stays light and every
-///   peak still shows.
+///   of each of 500 buckets (on a time axis, round times on the reader's clock), and the pointer
+///   reads out the means of the bucket it is over, so a year of hourly values stays light and
+///   every peak still shows. The plot reads the pointer on one strip (`{key}:hits`) whatever
+///   the length; only a chart whose samples are drawn one by one and pressed
+///   ([`LineChart::on_select`]) has a column a sample (`{key}:hit:{i}`), a button tools list.
 /// - **States.** Loading, an error (with [`LineChart::on_retry`]) and empty take the chart's
 ///   place at its height, so the card does not move when the data lands.
 /// - **Motion.** A line created after the first frame (on a page the app opens) draws itself in
@@ -1362,13 +1377,15 @@ impl<S: 'static> LineChart<S> {
         self
     }
 
-    /// Called with `Some(index)` while hovering sample columns and `None` on pointer leave.
+    /// Called with `Some(index)` when the pointer comes over another sample (over buckets, a
+    /// bucket's first sample) and `None` when it leaves the plot.
     pub fn on_hover(mut self, f: impl Fn(&mut S, &mut Act, Option<usize>) + 'static) -> Self {
         self.on_hover = Some(Rc::new(f));
         self
     }
 
-    /// Called with `index` when a sample column is clicked.
+    /// Called with `index` when a sample is clicked (over buckets, the bucket's first sample);
+    /// a press let go over another sample selects nothing.
     pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, usize) + 'static) -> Self {
         self.on_select = Some(Rc::new(f));
         self
@@ -2309,8 +2326,12 @@ impl<S: 'static> LineChart<S> {
                     }
                 }
 
-                // Pointer columns, each over its sample, at most `MAX_COLUMNS` of them; with a zoom
-                // the strip brushes too.
+                // The strip over the plot that the pointer reads: it finds the sample under the
+                // pointer from where it is across, a bucket's first sample over buckets, so a
+                // chart of any length is one element. Pressable samples that tools list (a select
+                // over samples drawn one by one), or a select with no hover to read the sample
+                // from, take a column each instead, at most `MAX_COLUMNS` of them. With a zoom the
+                // strip brushes too.
                 let zoom_get = zoom.as_ref().map(|(_, get, _)| *get);
                 if (on_hover.is_some() || on_select.is_some() || zoom_get.is_some()) && max_len >= 2
                 {
@@ -2326,50 +2347,57 @@ impl<S: 'static> LineChart<S> {
                         } else {
                             Cursor::Pointer
                         });
-                    let n = xm.len();
-                    let columns = n.min(MAX_COLUMNS);
                     let view = from..to + 1;
-                    // Over buckets, a column a bucket, which stands for its first sample, so
-                    // every bucket drawn can be pointed at.
-                    let mut next_bucket = from;
-                    let count = if decimated { usize::MAX } else { columns };
-                    for col_i in 0..count {
-                        let (i, share) = if decimated {
-                            if next_bucket > to {
-                                break;
-                            }
-                            let span = plan.span(next_bucket, &view);
-                            next_bucket = span.end;
-                            let edges = if xm.bands {
-                                0
-                            } else {
-                                usize::from(span.start == from) + usize::from(span.end == to + 1)
-                            };
-                            (span.start, span.len() as f32 - 0.5 * edges as f32)
-                        } else if columns == n {
-                            let i = from + col_i;
-                            let edge = !xm.bands && (col_i == 0 || col_i + 1 == n);
-                            (i, if edge { 0.5 } else { 1.0 })
-                        } else {
-                            (from + (col_i * 2 + 1) * n / (columns * 2), 1.0)
-                        };
-                        let mut col_hit = el()
-                            .key(format!("{key}:hit:{i}"))
-                            .w(0.0)
-                            .grow(share)
-                            .h_full();
-                        if let Some(name) = column_names.get(i - from) {
-                            col_hit = col_hit.role(Role::Button).label(name.clone());
-                        }
-                        if let Some(on_h) = &on_hover {
-                            let f = Rc::clone(on_h);
-                            col_hit = col_hit.on_hover_with(move |s, a, over| {
-                                if over {
-                                    f(s, a, Some(i));
+                    // The sample `f` of the way across from the start edge stands for.
+                    let sample_at: Rc<dyn Fn(f32) -> usize> = {
+                        let time = time.clone();
+                        Rc::new(move |f| sample_under(xm, f, time.as_ref()))
+                    };
+                    let columns_wanted = on_select.is_some() && (!decimated || on_hover.is_none());
+                    if columns_wanted {
+                        let n = xm.len();
+                        let columns = n.min(MAX_COLUMNS);
+                        // Over buckets, a column a bucket, which stands for its first sample, so
+                        // every bucket drawn can be pointed at.
+                        let mut next_bucket = from;
+                        let count = if decimated { usize::MAX } else { columns };
+                        for col_i in 0..count {
+                            let (i, share) = if decimated {
+                                if next_bucket > to {
+                                    break;
                                 }
-                            });
-                        }
-                        if on_select.is_some() || zoom_get.is_some() {
+                                let span = plan.span(next_bucket, &view);
+                                next_bucket = span.end;
+                                let edges = if xm.bands {
+                                    0
+                                } else {
+                                    usize::from(span.start == from)
+                                        + usize::from(span.end == to + 1)
+                                };
+                                (span.start, span.len() as f32 - 0.5 * edges as f32)
+                            } else if columns == n {
+                                let i = from + col_i;
+                                let edge = !xm.bands && (col_i == 0 || col_i + 1 == n);
+                                (i, if edge { 0.5 } else { 1.0 })
+                            } else {
+                                (from + (col_i * 2 + 1) * n / (columns * 2), 1.0)
+                            };
+                            let mut col_hit = el()
+                                .key(format!("{key}:hit:{i}"))
+                                .w(0.0)
+                                .grow(share)
+                                .h_full();
+                            if let Some(name) = column_names.get(i - from) {
+                                col_hit = col_hit.role(Role::Button).label(name.clone());
+                            }
+                            if let Some(on_h) = &on_hover {
+                                let f = Rc::clone(on_h);
+                                col_hit = col_hit.on_hover_with(move |s, a, over| {
+                                    if over {
+                                        f(s, a, Some(i));
+                                    }
+                                });
+                            }
                             let sel = on_select.clone();
                             col_hit = col_hit.on_press_with(move |s, a| match zoom_get {
                                 Some(get) if a.clicks() >= 2 => get(s).reset(),
@@ -2378,18 +2406,82 @@ impl<S: 'static> LineChart<S> {
                                     None => a.view_unchanged(),
                                 },
                             });
+                            hit_strip = hit_strip.child(col_hit);
                         }
-                        hit_strip = hit_strip.child(col_hit);
+                    } else {
+                        if let Some(on_h) = &on_hover {
+                            let (f, sample_at, now) =
+                                (Rc::clone(on_h), Rc::clone(&sample_at), active_idx);
+                            hit_strip = hit_strip.on_pointer_move_with(move |s, a, at| {
+                                let w = a.box_size().map_or(0.0, |b| b.w);
+                                let f_at = if w > 0.0 { at.x / w } else { 0.0 };
+                                let i = sample_at(if xm.rtl { 1.0 - f_at } else { f_at });
+                                if now == Some(i) {
+                                    a.view_unchanged();
+                                } else {
+                                    f(s, a, Some(i));
+                                }
+                            });
+                        }
+                        if let Some(get) = zoom_get {
+                            // Everything shows again under a pointer that has not moved: the
+                            // sample it was on is not where it was, so the next move reads it.
+                            let f = on_hover.clone();
+                            hit_strip = hit_strip.on_press_with(move |s, a| {
+                                if a.clicks() >= 2 {
+                                    get(s).reset();
+                                    if let Some(f) = &f {
+                                        f(s, a, None);
+                                    }
+                                } else {
+                                    a.view_unchanged();
+                                }
+                            });
+                        }
                     }
-                    if let Some(get) = zoom_get {
+                    // A click on the strip selects where it is let go, as long as it did not
+                    // move off its sample (then it brushed). A brush that zooms reads the sample
+                    // under the pointer again in the window it shows.
+                    let strip_select = on_select.clone().filter(|_| !columns_wanted);
+                    let strip_hover = on_hover.clone().filter(|_| !columns_wanted);
+                    if zoom_get.is_some() || strip_select.is_some() {
+                        let time = time.clone();
                         hit_strip = hit_strip.on_drag_with(move |s, a, e: DragEvent| {
-                            let f = if e.size.w > 0.0 {
-                                e.at.x / e.size.w
-                            } else {
-                                0.0
+                            let across = |x: f32| {
+                                let f = if e.size.w > 0.0 { x / e.size.w } else { 0.0 };
+                                if e.rtl { 1.0 - f } else { f }
                             };
-                            let f = if e.rtl { 1.0 - f } else { f };
-                            if !get(s).brush_drag(e.phase, xm.index_at(f), max_len) {
+                            let f = across(e.at.x);
+                            let mut changed = match zoom_get {
+                                Some(get) => {
+                                    let brushed =
+                                        get(s).brush_drag(e.phase, xm.index_at(f), max_len);
+                                    let (a0, b0) = get(s).span(max_len);
+                                    if let Some(on_h) = &strip_hover
+                                        && brushed
+                                        && (a0, b0) != (from, to)
+                                    {
+                                        let shown = XMap {
+                                            from: a0,
+                                            to: b0,
+                                            ..xm
+                                        };
+                                        on_h(s, a, Some(sample_under(shown, f, time.as_ref())));
+                                    }
+                                    brushed
+                                }
+                                None => false,
+                            };
+                            if let Some(sel) = &strip_select
+                                && e.phase == DragPhase::End
+                            {
+                                let i = sample_at(f);
+                                if sample_at(across(e.at.x - e.dx)) == i {
+                                    sel(s, a, i);
+                                    changed = true;
+                                }
+                            }
+                            if !changed {
                                 a.view_unchanged();
                             }
                         });

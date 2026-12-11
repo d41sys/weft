@@ -33,6 +33,8 @@ struct Energy {
     loading: bool,
     stepped: bool,
     bars: bool,
+    /// No select: the samples are only read by the pointer and the keys.
+    hover_only: bool,
 }
 
 /// Load and solar in kW and a charge in % on the end axis, hour by hour from midnight.
@@ -41,37 +43,39 @@ fn chart(s: &Energy, cx: &Cx) -> El<Energy> {
     let load = (0..n).map(|i| 100.0 + (i % 24) as f64 * 2.5);
     let solar = (0..n).map(|i| ((i % 24) as f64 - 6.0).max(0.0) * 10.0);
     let charge = (0..n).map(|i| 20.0 + (i % 24) as f64 * 3.0);
-    col().size(900.0, 600.0).child(
-        LineChart::new(
-            "ec",
-            "Energy",
-            [
-                LineSeries::new("Load", load).color(colors()[0]).unit("kW"),
-                LineSeries::new("Solar", solar)
-                    .color(colors()[1])
-                    .unit("kW")
-                    .bars(s.bars),
-                LineSeries::new("Charge", charge)
-                    .color(colors()[2])
-                    .unit("%")
-                    .end_axis(true),
-            ],
-        )
-        .time_axis(TimeAxis::new(20_454 * 86_400, 3600))
-        .height(300.0)
-        .stepped(s.stepped)
-        .tooltip(s.card)
-        .loading(s.loading, "Loading")
-        .hidden(s.hidden.iter().copied())
-        .on_toggle(|s: &mut Energy, _, i| weft_kit::toggle_hidden(&mut s.hidden, i))
-        .emphasis(s.lit)
-        .on_emphasis(|s: &mut Energy, _, i| s.lit = i)
-        .zoom(&s.zoom, |s: &mut Energy| &mut s.zoom, "Hours shown")
-        .active(s.hover)
-        .on_hover(|s: &mut Energy, _, i| s.hover = i)
-        .on_select(|s: &mut Energy, _, i| s.picked = Some(i))
-        .build(cx),
+    let chart = LineChart::new(
+        "ec",
+        "Energy",
+        [
+            LineSeries::new("Load", load).color(colors()[0]).unit("kW"),
+            LineSeries::new("Solar", solar)
+                .color(colors()[1])
+                .unit("kW")
+                .bars(s.bars),
+            LineSeries::new("Charge", charge)
+                .color(colors()[2])
+                .unit("%")
+                .end_axis(true),
+        ],
     )
+    .time_axis(TimeAxis::new(20_454 * 86_400, 3600))
+    .height(300.0)
+    .stepped(s.stepped)
+    .tooltip(s.card)
+    .loading(s.loading, "Loading")
+    .hidden(s.hidden.iter().copied())
+    .on_toggle(|s: &mut Energy, _, i| weft_kit::toggle_hidden(&mut s.hidden, i))
+    .emphasis(s.lit)
+    .on_emphasis(|s: &mut Energy, _, i| s.lit = i)
+    .zoom(&s.zoom, |s: &mut Energy| &mut s.zoom, "Hours shown")
+    .active(s.hover)
+    .on_hover(|s: &mut Energy, _, i| s.hover = i);
+    let chart = if s.hover_only {
+        chart
+    } else {
+        chart.on_select(|s: &mut Energy, _, i| s.picked = Some(i))
+    };
+    col().size(900.0, 600.0).child(chart.build(cx))
 }
 
 fn runtime(samples: usize) -> Runtime<Energy> {
@@ -141,6 +145,16 @@ fn text_of(rt: &mut Runtime<Energy>, key: &str) -> Option<String> {
 fn point_at(rt: &mut Runtime<Energy>, key: &str) {
     let r = rect(rt, key);
     rt.pointer_move(r.x + r.w / 2.0, r.y + r.h / 2.0);
+    rt.frame();
+}
+
+/// The pointer rests over sample `i` of the samples `from..=to` the plot shows, on the strip
+/// the pointer is read on, mirrored right to left.
+fn point_at_sample(rt: &mut Runtime<Energy>, i: usize, (from, to): (usize, usize), rtl: bool) {
+    let r = rect(rt, "ec:hits");
+    let f = (i - from) as f32 / (to - from) as f32;
+    let f = if rtl { 1.0 - f } else { f };
+    rt.pointer_move(r.x + r.w * f, r.y + r.h / 2.0);
     rt.frame();
 }
 
@@ -439,16 +453,11 @@ fn a_year_of_hours_is_drawn_in_buckets_and_whole_when_zoomed() {
     assert_eq!(line.len(), 1);
     // A day a bucket, through its low and its high: 730 points, not 8,760.
     assert!(line[0].1 <= 800, "{} pieces", line[0].1);
-    // A pointer column a day, each for the day's first hour: every day can be pointed at.
-    let mut hits = Vec::new();
-    keys(&rt.tree(), "ec:hit:", &mut hits);
-    let starts: Vec<usize> = hits
-        .iter()
-        .map(|k| k.rsplit(':').next().unwrap().parse().unwrap())
-        .collect();
-    assert_eq!(starts, (0..365).map(|d| d * 24).collect::<Vec<_>>());
-    point_at(&mut rt, &hits[100]);
+    // The pointer reads a day as its first hour: every day can be pointed at.
+    point_at_sample(&mut rt, 2412, (0, 8759), false);
     assert_eq!(rt.state().hover, Some(2400));
+    point_at_sample(&mut rt, 23, (0, 8759), false);
+    assert_eq!(rt.state().hover, Some(0));
 
     rt.update(|s, _| s.zoom.show(0, 47));
     let zoomed = strokes(&mut rt, colors()[0]);
@@ -548,9 +557,7 @@ fn right_to_left_steps_are_the_mirror_of_left_to_right() {
 #[test]
 fn over_a_year_the_readout_is_the_mean_of_the_hovered_bucket() {
     let mut rt = runtime(8760);
-    let mut hits = Vec::new();
-    keys(&rt.tree(), "ec:hit:", &mut hits);
-    point_at(&mut rt, &hits[100]);
+    point_at_sample(&mut rt, 2412, (0, 8759), false);
     // The load runs 100 to 157.5 every day; a day's bucket averages 128.75.
     let load: f64 = label_of(&mut rt, "ec:legend:0:value")
         .unwrap()
@@ -584,4 +591,75 @@ fn with_only_end_axis_series_shown_the_end_axis_leads() {
     assert_eq!(units(&mut rt, "kW"), kw - 1);
     assert_eq!(units(&mut rt, "%"), percent);
     assert_eq!(strokes(&mut rt, colors()[2]).len(), 1);
+}
+
+#[test]
+fn the_pointer_is_read_on_one_strip_however_many_samples_there_are() {
+    let elements = |samples: usize| {
+        let mut rt = runtime_with(Energy {
+            samples,
+            hover_only: true,
+            ..Energy::default()
+        });
+        let mut hits = Vec::new();
+        keys(&rt.tree(), "ec:hit:", &mut hits);
+        assert!(hits.is_empty(), "no element a sample: {hits:?}");
+        rt.memory().elements
+    };
+    // A plot of 1,000 samples is built of no more elements than one of 48 (its axis writes
+    // other ticks, so not exactly as many).
+    assert!(elements(1000) <= elements(48));
+
+    // Every sample can be pointed at, not one in a few, and right to left from the right.
+    let mut rt = runtime_with(Energy {
+        samples: 1000,
+        hover_only: true,
+        ..Energy::default()
+    });
+    point_at_sample(&mut rt, 333, (0, 999), false);
+    assert_eq!(rt.state().hover, Some(333));
+    point_at_sample(&mut rt, 334, (0, 999), false);
+    assert_eq!(rt.state().hover, Some(334));
+    rt.set_direction(Direction::Rtl);
+    rt.frame();
+    point_at_sample(&mut rt, 333, (0, 999), true);
+    assert_eq!(rt.state().hover, Some(333));
+    // Moving within the sample keeps the view.
+    let runs = rt.stats().views_run;
+    let r = rect(&mut rt, "ec:hits");
+    let p = r.x + r.w * (1.0 - 333.1 / 999.0);
+    rt.pointer_move(p, r.y + r.h / 2.0);
+    rt.frame();
+    assert_eq!(rt.stats().views_run, runs);
+}
+
+#[test]
+fn over_a_year_a_click_selects_its_day_and_a_brush_does_not() {
+    let mut rt = runtime(8760);
+    let r = rect(&mut rt, "ec:hits");
+    let x = |i: f32| r.x + r.w * i / 8759.0;
+    let y = r.y + r.h / 2.0;
+    rt.pointer_move(x(2412.0), y);
+    rt.frame();
+    rt.press_at_with(x(2412.0), y, 1, Mods::default());
+    rt.frame();
+    assert_eq!(rt.state().picked, Some(2400));
+    assert_eq!(rt.state().zoom.window(), None);
+
+    rt.update(|s, _| s.picked = None);
+    rt.pointer_down(x(1000.0), y);
+    for step in 1..=8 {
+        rt.pointer_move(x(1000.0 + 300.0 * step as f32), y);
+        rt.frame();
+    }
+    rt.pointer_up(x(3400.0), y);
+    rt.frame();
+    assert_eq!(rt.state().picked, None, "a brush is not a click");
+    assert!(rt.state().zoom.window().is_some());
+    // The crosshair is on the sample under the pointer in the window it zoomed to.
+    let read = rt.state().hover;
+    assert!(read.is_some_and(|i| i > 1000 && i < 3400), "{read:?}");
+    rt.pointer_move(x(3400.0) + 0.5, y);
+    rt.frame();
+    assert_eq!(rt.state().hover, read);
 }

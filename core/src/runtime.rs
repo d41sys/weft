@@ -2538,7 +2538,7 @@ impl RuntimeCore {
             let r = self.on_screen(i);
             let at = Point::new(p.x - r.x, p.y - r.y);
             self.act(|s, a| {
-                a.set_pointer(p);
+                a.set_pointer(p, Size::new(r.w, r.h));
                 h(s, a, at)
             });
         }

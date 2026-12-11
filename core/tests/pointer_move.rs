@@ -1,13 +1,15 @@
 //! `on_pointer_move_with`: the element hears where the pointer is in its own box, and in the
-//! window through `Act::pointer`.
+//! window through `Act::pointer`, with the size of its box through `Act::box_size`.
 
-use weft_core::{Cx, El, Point, Runtime, col, el};
+use weft_core::{Cx, El, Point, Runtime, Size, col, el};
 
 #[derive(Default)]
 struct Track {
     seen: Vec<Point>,
     window: Vec<Option<Point>>,
+    boxes: Vec<Option<Size>>,
     outer: u32,
+    pressed: Option<(Option<Point>, Option<Size>)>,
 }
 
 fn view(_: &Track, _: &Cx) -> El<Track> {
@@ -21,7 +23,9 @@ fn view(_: &Track, _: &Cx) -> El<Track> {
                 .on_pointer_move_with(|s: &mut Track, a, at| {
                     s.seen.push(at);
                     s.window.push(a.pointer());
-                }),
+                    s.boxes.push(a.box_size());
+                })
+                .on_press_with(|s: &mut Track, a| s.pressed = Some((a.pointer(), a.box_size()))),
         )
 }
 
@@ -43,10 +47,14 @@ fn the_point_is_in_the_elements_own_box_and_only_while_over_it() {
             Some(Point::new(r.x + 30.0, r.y + 20.0))
         ]
     );
+    assert_eq!(rt.state().boxes, vec![Some(Size::new(100.0, 50.0)); 2]);
     // Off the pad but still on the column: the column hears it, the pad does not.
     rt.pointer_move(r.x + r.w + 20.0, r.y);
     assert_eq!(rt.state().seen.len(), 2);
     assert_eq!(rt.state().outer, 3);
+    // Neither is told in a handler that is not a pointer move.
+    assert!(rt.press_key("pad"));
+    assert_eq!(rt.state().pressed, Some((None, None)));
 }
 
 #[derive(Default)]

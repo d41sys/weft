@@ -14,7 +14,7 @@ use crate::shell::{CredentialCall, CredentialKind, Notification, WindowRequest};
 use crate::strings::Strings;
 use crate::theme::{SchemeChoice, Theme};
 use crate::window::{Opening, Window};
-use weft_base::{Direction, Point};
+use weft_base::{Direction, Point, Size};
 use weft_platform::{ClipboardItem, EditCommand, Mods, WindowId};
 
 /// One thing a handler asked for, in the order it asked.
@@ -127,6 +127,7 @@ pub struct Act {
     mods: Mods,
     apple: bool,
     pointer: Option<Point>,
+    box_size: Option<Size>,
     kept: bool,
 }
 
@@ -146,6 +147,7 @@ impl Act {
             mods: Mods::default(),
             apple: false,
             pointer: None,
+            box_size: None,
             kept: false,
         }
     }
@@ -206,6 +208,13 @@ impl Act {
         self.pointer
     }
 
+    /// In an `on_pointer_move_with` handler: the size of the box of the element whose handler
+    /// runs, in logical px, so the handler's own point can be taken as a share of it (a plot
+    /// that finds the sample under the pointer). `None` in any other handler.
+    pub fn box_size(&self) -> Option<Size> {
+        self.box_size
+    }
+
     /// Says that the handler changed nothing the view reads (a pointer that moved within the
     /// zone it was already in), so the view does not run again for it. What the handler asked
     /// of the window is still done. Call it only when that is true: a change the view reads
@@ -221,9 +230,11 @@ impl Act {
         std::mem::take(&mut self.kept)
     }
 
-    /// Notes where the pointer is in the window, for a pointer move handler.
-    pub(crate) fn set_pointer(&mut self, at: Point) {
+    /// Notes where the pointer is in the window and the size of the box of the element told,
+    /// for a pointer move handler.
+    pub(crate) fn set_pointer(&mut self, at: Point, size: Size) {
         self.pointer = Some(at);
+        self.box_size = Some(size);
     }
 
     /// Notes what a handler is run with.
