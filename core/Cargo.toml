@@ -20,7 +20,7 @@ weft-anim.workspace = true
 weft-text.workspace = true
 weft-edit.workspace = true
 weft-gfx.workspace = true
-weft-platform = { path = "../platform", default-features = false }
+weft-platform = { version = "0.1.0", path = "../platform", default-features = false }
 gif.workspace = true
 image-webp.workspace = true
 png.workspace = true

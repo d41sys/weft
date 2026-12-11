@@ -5,7 +5,7 @@ set -euo pipefail
 # 1. No `[patch.crates-io]` in Cargo.toml
 # 2. Native release dependency closure strictly under 250 crates
 # 3. Unified objc2 0.6 workspace dependencies (no objc6/foundation6/metal6 split)
-# 4. `cargo-deny` and `cargo-audit` when installed
+# 4. `cargo deny check`: advisories, yanked crates, bans, licences and sources (deny.toml)
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -40,14 +40,10 @@ if [ "$CRATES" -ge 250 ]; then
     exit 1
 fi
 
-if command -v cargo-deny >/dev/null 2>&1; then
-    cargo deny check
-else
-    echo "WARN: cargo-deny not installed locally (enforced in CI)"
+# The same tool here and in CI: a check that runs only where it happens to be installed is
+# not a check.
+if ! command -v cargo-deny >/dev/null 2>&1; then
+    echo "ERROR: cargo-deny is not installed (cargo install cargo-deny --locked, or brew install cargo-deny)" >&2
+    exit 1
 fi
-
-if command -v cargo-audit >/dev/null 2>&1; then
-    cargo audit
-else
-    echo "WARN: cargo-audit not installed locally (enforced in CI)"
-fi
+cargo deny check

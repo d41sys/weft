@@ -67,16 +67,16 @@ generic @0,0,1100,760
      generic @257,408,378,179
       generic @257,408,378,22
        text #contrast-body @257,408,260,22 t="Body, a line of text"
-       text @529,411,44.2,16 t="10.4 : 1"
+       text @529,411,44.23,16 t="14.9 : 1"
       generic @257,438,378,22
        text #contrast-muted @257,438,260,22 t="Muted, a line of text"
-       text @529,441,36.77,16 t="5.7 : 1"
+       text @529,441,35.09,16 t="7.7 : 1"
       generic @257,468,378,22
        text #contrast-faint @257,468,260,22 t="Faint, a line of text"
-       text @529,471,37.7,16 t="2.6 : 1"
+       text @529,471,37.98,16 t="3.4 : 1"
       generic @257,498,378,16
        generic #contrast-line @257,505,260,2
-       text @529,498,35.49,16 t="1.5 : 1"
+       text @529,498,34.78,16 t="1.7 : 1"
       text #contrast-state @257,522,378,19 t="Increased contrast is off"
       text @257,549,378,38 t="On, text is raised to 7 : 1 against its surface, and lines to 4.5. A colour that is above that is left alone."
     generic @240,620,412,251

@@ -188,7 +188,9 @@ generic @0,0,1100,2300
      generic @257,2218,806,20
       switch #unsaved @257,2218,36,20 lb="Unsaved work" ck=false tab
        generic @257,2218,36,20
-        generic #unsaved:knob @259,2220,16,16
+        generic #unsaved:pre @260,2228,0,0
+        generic #unsaved:knob @260,2220,16,16
+        generic #unsaved:post @276,2228,14,0
       text @305,2220,85.34,16 t="Unsaved work"
      text @257,2250,806,32 t="With unsaved work the window keeps itself open when it is closed, and the app does not quit when the person quits it; a logout or a shutdown is not asked."
      text #lifecycle-note @257,2294,806,16 t="Nothing refused yet"
@@ -197,7 +199,9 @@ generic @0,0,1100,2300
      generic @257,2378,806,20
       switch #login @257,2378,36,20 lb="Launch at login" ck=false tab
        generic @257,2378,36,20
-        generic #login:knob @259,2380,16,16
+        generic #login:pre @260,2388,0,0
+        generic #login:knob @260,2380,16,16
+        generic #login:post @276,2388,14,0
       text @305,2380,92.4,16 t="Launch at login"
      text #dock-note @257,2410,806,16 t="Dock menu: New Note"
    generic @240,2459,840,326
