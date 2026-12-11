@@ -4,8 +4,10 @@ generic @0,0,1100,900
    heading @29,25,214,26 t="weft kit"
    text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
-   image @33,95.5,15,15 deco
-   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1290
    navigation #nav @21,133,230,2036 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -203,8 +205,10 @@ generic @0,0,1100,900
            button #log-viewer-demo:lvl:err @428.1,284,42.76,24 lb="Filter Error" ck=false tab
             text @436.1,289.5,26.76,13 t="Error"
           generic @478.85,280,546.75,32
-           image @488.85,289,14,14 deco
-           textbox #log-viewer-demo:search @508.85,281,506.75,30 lb="Filter logs" v="retry" ph="Search logs…" sel=[5,5] caret=5 foc tab sc=0,0,0,0 end
+           generic @482.85,284,24,24
+            image @487.85,289,14,14 deco
+           generic @508.85,281,506.75,30
+            textbox #log-viewer-demo:search @508.85,281,506.75,30 lb="Filter logs" v="retry" ph="Search logs…" sel=[5,5] caret=5 foc tab sc=0,0,0,0 end
           text @1033.6,289.5,20.4,13 t="1/7"
          generic @302,314,756,1
          generic @302,315,756,240 sc=0,0,0,0 end

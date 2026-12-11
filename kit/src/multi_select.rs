@@ -3,13 +3,13 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cross, Cx, El, Key, KeyEvent, Placement, Role, Side, col, el, icon,
-    overlay, row, text, text_field, wrap_row,
+    Act, Align, Builtin, Color, Cross, Cx, El, FIELD_TEXT_INSET, Key, KeyEvent, Placement, Role,
+    Side, col, el, overlay, row, text, text_field, wrap_row,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::divider::Divider;
-use crate::input_shell::InputShell;
+use crate::input_shell::{InputShell, InputSize, content_gap};
 use crate::look::{Handler, Inset, pressable, quick};
 use crate::option_row::{OptionRow, menu_row_radius, menu_surface};
 use crate::search::fuzzy_match;
@@ -257,13 +257,13 @@ impl<S: 'static> MultiSelect<S> {
             .role(Role::ComboBox)
             .label(self.labels.name.clone())
             .focused(focused)
-            .multiline(true);
-        let start = if self.selected.is_empty() {
-            10.0
-        } else {
-            nest.pad(1.0)
-        };
-        trig = trig.pad_x(start, nest.pad(1.0)).pad_y(nest.pad(1.0));
+            .multiline(true)
+            .text_inset(0.0)
+            .pad_y(nest.pad(1.0));
+        // Chips sit at the inset, like nested boxes; the placeholder where typed text starts.
+        if !self.selected.is_empty() {
+            trig = trig.pad_x(nest.pad(1.0), nest.pad(1.0));
+        }
         let mut trig = trig
             .child(chips)
             .chevron()
@@ -301,7 +301,6 @@ impl<S: 'static> MultiSelect<S> {
             .w_full()
             .h(30.0)
             .align(Align::Center)
-            .pad_xy(8.0, 0.0)
             .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .focus_ring(Color::TRANSPARENT);
@@ -401,8 +400,11 @@ impl<S: 'static> MultiSelect<S> {
                     .key(format!("{}:search-box", self.key))
                     .w_full()
                     .align(Align::Center)
-                    .gap(6.0)
-                    .pad_xy(8.0, 4.0)
+                    // The field's rule: the picture at the inset, the text as far from it.
+                    .gap(content_gap(FIELD_TEXT_INSET))
+                    .pad_xy(0.0, 4.0)
+                    .pad_start(Inset::GAP - 1.0)
+                    .pad_end(Inset::GAP - 1.0)
                     // At the panel's inset, like its rows, so concentric with it.
                     .radius(menu_row_radius(t))
                     .border(
@@ -414,7 +416,11 @@ impl<S: 'static> MultiSelect<S> {
                         },
                     )
                     .animate(quick(t))
-                    .child(icon(Builtin::Search).size(13.0).color(c.text_muted).el())
+                    .child(
+                        InputSize::Small
+                            .adornment(Builtin::Search, c.text_muted)
+                            .key(format!("{}:search-icon", self.key)),
+                    )
                     .child(search),
             )
             .child(Divider::horizontal().build(cx))

@@ -96,6 +96,7 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
         .child(
             DateRangePicker::new("dr", "Trip", &s.range, |st: &mut Ui| &mut st.range)
                 .labels(&labels().range_names("Start", "End"))
+                .length(|n| format!("{n}d"))
                 .build(cx),
         )
 }
@@ -489,7 +490,7 @@ fn the_date_time_calendar_picks_the_day_and_keeps_the_time() {
 fn a_range_is_typed_pasted_and_picked() {
     let mut rt = runtime();
     assert_eq!(node(&mut rt, "dr:end")["name"], "End");
-    assert_eq!(node(&mut rt, "dr:trigger")["name"], "Choose a date");
+    assert_eq!(node(&mut rt, "dr:field")["name"], "Trip");
     focus(&mut rt, "dr:end:seg:2");
     typed(&mut rt, "01");
     assert_eq!(
@@ -515,10 +516,10 @@ fn a_range_is_typed_pasted_and_picked() {
         DateRange::new(day(2026, 5, 1), day(2026, 5, 9))
     );
 
-    // One calendar: the first press starts the range, the second ends it.
+    // The month under the field: Alt+Down moves into it on the start; the first press starts
+    // the range, the second ends it, and the focus stays in the month.
     assert!(alt(&mut rt, "ArrowDown"));
     rt.advance(1.0);
-    assert!(rt.state().range.is_open());
     assert_eq!(focused(&rt), "dr:cal:2026-05-01");
     press(&mut rt, "dr:cal:2026-05-20");
     assert_eq!(rt.state().range.pending(), Some(day(2026, 5, 20)));
@@ -527,8 +528,70 @@ fn a_range_is_typed_pasted_and_picked() {
         rt.state().range.value(),
         DateRange::new(day(2026, 5, 12), day(2026, 5, 20))
     );
-    assert!(!rt.state().range.is_open());
-    assert_eq!(focused(&rt), "dr:trigger");
+    assert_eq!(rt.state().range.pending(), None);
+    assert!(focused(&rt).starts_with("dr:cal:"), "{}", focused(&rt));
+}
+
+#[test]
+fn a_range_ended_in_a_later_month_stays_on_that_month_with_the_focus() {
+    let mut rt = runtime();
+    focus(&mut rt, "dr:cal:2026-03-10");
+    assert!(key(&mut rt, "Enter"));
+    rt.advance(1.0);
+    assert_eq!(rt.state().range.pending(), Some(day(2026, 3, 10)));
+    press(&mut rt, "dr:cal:next");
+    assert_eq!(rt.state().range.visible(), (2026, 4));
+    focus(&mut rt, "dr:cal:2026-04-10");
+    assert!(key(&mut rt, "Enter"));
+    rt.advance(1.0);
+    assert_eq!(
+        rt.state().range.value(),
+        DateRange::new(day(2026, 3, 10), day(2026, 4, 10))
+    );
+    assert_eq!(
+        rt.state().range.visible(),
+        (2026, 4),
+        "the month of the end"
+    );
+    assert_eq!(focused(&rt), "dr:cal:2026-04-10");
+}
+
+#[test]
+fn clicking_into_the_range_keeps_a_half_picked_range() {
+    let mut rt = runtime();
+    press(&mut rt, "dr:cal:2026-03-20");
+    let seg = rt
+        .rect_of("dr:end:seg:2")
+        .expect("the end's day is laid out");
+    rt.press_at(seg.center().x, seg.center().y);
+    rt.advance(1.0);
+    assert_eq!(focused(&rt), "dr:end:seg:2");
+    assert_eq!(rt.state().range.pending(), Some(day(2026, 3, 20)));
+}
+
+#[test]
+fn typing_into_the_range_drops_a_half_picked_range() {
+    let mut rt = runtime();
+    press(&mut rt, "dr:cal:2026-03-20");
+    assert_eq!(rt.state().range.pending(), Some(day(2026, 3, 20)));
+    focus(&mut rt, "dr:end:seg:2");
+    typed(&mut rt, "09");
+    assert_eq!(rt.state().range.value().end, day(2026, 3, 9));
+    assert_eq!(rt.state().range.pending(), None);
+}
+
+#[test]
+fn a_range_that_ends_before_it_starts_shows_no_length() {
+    let mut rt = runtime();
+    assert!(rt.rect_of("dr:length").is_some());
+    focus(&mut rt, "dr:end:seg:2");
+    typed(&mut rt, "01");
+    rt.advance(1.0);
+    assert!(invalid(&mut rt, "dr:end"));
+    assert!(
+        rt.rect_of("dr:length").is_none(),
+        "no length for an end before the start"
+    );
 }
 
 #[test]

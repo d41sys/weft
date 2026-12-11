@@ -235,39 +235,32 @@ press date-picker-month:month:2
 settle
 expect date-picker-month:2022-02-14 w > 10
 
-# DateRangePicker: typed in two frames, or picked in one calendar: two presses make a range;
-# a preset sets one.
+# DateRangePicker: one field typed in, and the month under it: two presses make a range; a
+# preset sets one.
 press nav:/form-controls/date-range-picker
 settle
 expect page-date-range-picker w > 600
 expect-a11y date-range-picker-trip:end name = "End date"
-press date-range-picker-trip:trigger
-settle
 press date-range-picker-trip:cal:2026-03-02
 settle
+press date-range-picker-trip:cal:2026-03-05
+settle
+expect date-range-picker-readout text = "2026-03-02 → 2026-03-05 (4 days)"
 snapshot forms_data-date-range-picker-light
 dark on
 settle
 snapshot forms_data-date-range-picker-dark
 dark off
 settle
-press date-range-picker-trip:cal:2026-03-05
-settle
-expect date-range-picker-readout text = "2026-03-02 → 2026-03-05 (4 days)"
-expect-missing date-range-picker-trip:ov
 focus date-range-picker-trip:end:seg:2
 type 09
 settle
 expect date-range-picker-readout text = "2026-03-02 → 2026-03-09 (8 days)"
-press date-range-picker-trip:trigger
-settle
 press date-range-picker-trip:preset:0
 settle
 expect date-range-picker-readout text = "2026-03-12 → 2026-03-18 (7 days)"
 
 # DateRangePicker months: the range's month is marked like its days; a month goes back to them.
-press date-range-picker-trip:trigger
-settle
 press date-range-picker-trip:cal:title
 settle
 expect-a11y date-range-picker-trip:cal:month:3 states contains selected

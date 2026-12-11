@@ -4,8 +4,10 @@ generic @0,0,1100,900
    heading @29,25,214,26 t="weft kit"
    text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
-   image @33,95.5,15,15 deco
-   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,270
    navigation #nav @21,133,230,1016 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -138,8 +140,10 @@ generic @0,0,1100,900
            text @318,296,657.75,13 t="Tailor default shortcuts, layout density, and starter panels."
           text @983.75,286,58.25,13 t="Step 2 of 2"
          generic #onboarding:ws @318,321,724,36
-          image @330,331.5,15,15 deco
-          textbox #onboarding:ws:input @351,322,679,34 lb="Workspace name" v="Weft Studio" ph="Workspace name" sel=[11,11] caret=11 tab sc=0,0,0,0 end
+          generic #onboarding:ws:leading @322,325,28,28
+           image @329,332,14,14 deco
+          generic #onboarding:ws:body @352,322,678,34
+           textbox #onboarding:ws:input @352,322,678,34 lb="Workspace name" v="Weft Studio" ph="Workspace name" sel=[11,11] caret=11 tab sc=0,0,0,0 end
          radiogroup #onboarding:r @318,369,724,71 lb="Workspace role"
           radio #onboarding:r:0 @318,369,234,71 lb="Product engineering" ck tab
            generic @333.5,384.5,203,18
