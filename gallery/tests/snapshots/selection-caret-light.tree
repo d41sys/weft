@@ -3,7 +3,7 @@ generic @0,0,1100,800 sel={"anchor":{"offset":6,"path":"page-selection > #1 > #1
   generic @21,21,190,72
    text @33,33,166,30 t="weft"
    text @33,65,166,16 t="gallery"
-  generic #pages @21,95,190,653 sc=0,0,0,25
+  generic #pages @21,95,190,653 sc=0,0,0,59
    listitem #nav-layout @21,95,190,32 lb="Layout" tab
     text @33,102.5,43.35,17 t="Layout"
    listitem #nav-text @21,129,190,32 lb="Text" tab
@@ -42,8 +42,10 @@ generic @0,0,1100,800 sel={"anchor":{"offset":6,"path":"page-selection > #1 > #1
     text @33,680.5,108.41,17 t="Video and sound"
    listitem #nav-rtl @21,707,190,32 lb="Right to left" tab
     text @33,714.5,75.33,17 t="Right to left"
-   listitem #nav-settings @21,741,190,32 lb="System settings" tab
-    text @33,748.5,103.41,17 t="System settings"
+   listitem #nav-accessibility @21,741,190,32 lb="Accessibility" tab
+    text @33,748.5,80.46,17 t="Accessibility"
+   listitem #nav-settings @21,775,190,32 lb="System settings" tab
+    text @33,782.5,103.41,17 t="System settings"
   text @21,750,190,29 t="Tab, then the arrow keys"
  generic #page-selection @232,12,856,776 hov
   generic @240,20,840,48
@@ -61,7 +63,9 @@ generic @0,0,1100,800 sel={"anchor":{"offset":6,"path":"page-selection > #1 > #1
      generic @904.41,139,158.59,20
       switch #sel-caret @904.41,139,36,20 lb="Caret browsing" ck tab
        generic @904.41,139,36,20
-        generic #sel-caret:knob @922.41,141,16,16
+        generic #sel-caret:pre @907.41,149,16,0
+        generic #sel-caret:knob @923.41,142,14,14
+        generic #sel-caret:post @937.41,149,0,0
       text @948.41,141,91.55,16 t="Caret browsing"
       text #sel-caret-state @1047.97,142.5,15.03,13 t="On"
     generic #talk @257,179,806,513 hov
