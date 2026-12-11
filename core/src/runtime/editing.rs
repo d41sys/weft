@@ -276,6 +276,7 @@ impl RuntimeCore {
             None => match command {
                 EditCommand::Copy => self.copy_selected(false),
                 EditCommand::SelectAll => self.select_all_content(),
+                EditCommand::Paste => self.paste_outside_fields(None),
                 _ => false,
             },
         };
@@ -284,15 +285,17 @@ impl RuntimeCore {
     }
 
     /// Whether `edit` would do something: what enables the item of a menu. Undo and Redo ask
-    /// for a history to go back or forward in, Cut and Paste for a field that can be changed, Cut
-    /// and Copy for text selected (a secret is never copied), Select All for a field or text
-    /// that can be selected.
+    /// for a history to go back or forward in, Cut and Paste for a field that can be changed
+    /// (Paste also for an element that takes a paste, `El::on_text_paste`), Cut and Copy for
+    /// text selected (a secret is never copied), Select All for a field or text that can be
+    /// selected.
     pub fn can_edit(&mut self, command: EditCommand) -> bool {
         self.ensure_layout();
         let Some(fi) = self.focused_field() else {
             return match command {
                 EditCommand::Copy => self.selection.as_ref().is_some_and(|s| !s.is_empty()),
                 EditCommand::SelectAll => true,
+                EditCommand::Paste => self.text_paste_target().is_some(),
                 _ => false,
             };
         };
@@ -340,12 +343,13 @@ impl RuntimeCore {
     }
 
     /// Pastes `text` into the field that has the focus, as one change (newlines become spaces
-    /// in a field of one line). False when no field has the focus.
+    /// in a field of one line), or into the element around the focus that takes a paste
+    /// (`El::on_text_paste`). False when neither has the focus.
     pub fn paste_text(&mut self, text: &str) -> bool {
         self.note(Why::Input);
         self.ensure_layout();
         let Some(fi) = self.focused_field() else {
-            return false;
+            return self.paste_outside_fields(Some(text));
         };
         if self.editable_field() == Some(fi) {
             self.cancel_composition(fi);

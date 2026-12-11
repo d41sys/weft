@@ -4,23 +4,71 @@
 //! of RTF (cleaned, never interpreted: `weft_platform::html_to_text`). A picture or files go to
 //! the field's `on_paste` when it has one, and are dropped when it has not. A paste with a form
 //! over the limit (`CLIPBOARD_LIMIT`) is refused whole.
+//!
+//! With the focus in no field, the text goes to the nearest element around the focus that
+//! takes it (`El::on_text_paste`).
 
 use weft_platform::ClipboardItem;
 
 use super::RuntimeCore;
 
 impl RuntimeCore {
-    /// Pastes what the clipboard holds into the field that has the focus, as Cmd+V does. False
-    /// when no field has the focus.
+    /// Pastes what the clipboard holds into the field that has the focus, as Cmd+V does, or its
+    /// text into the element around the focus that takes a paste. False when neither has it.
     pub fn paste(&mut self) -> bool {
         self.ensure_layout();
         let Some(fi) = self.focused_field() else {
-            return false;
+            return self.paste_outside_fields(None);
         };
         if self.editable_field() == Some(fi) {
             self.cancel_composition(fi);
             self.paste_clipboard(fi);
         }
+        self.settle_focus();
+        true
+    }
+
+    /// The nearest element from the focus outward that takes a paste (`El::on_text_paste`),
+    /// when no text field has the focus; a disabled one takes none.
+    pub(super) fn text_paste_target(&self) -> Option<usize> {
+        let mut at = self.focus.and_then(|id| self.index_of(id));
+        while let Some(i) = at {
+            if self.nodes[i].props.disabled {
+                return None;
+            }
+            if self.nodes[i].props.on_text_paste.is_some() {
+                return Some(i);
+            }
+            at = self.key_parent(i);
+        }
+        None
+    }
+
+    /// Gives `text` (the clipboard's when `None`) to the element that takes a paste outside
+    /// fields. False when there is none.
+    pub(super) fn paste_outside_fields(&mut self, text: Option<&str>) -> bool {
+        let Some(h) = self
+            .text_paste_target()
+            .and_then(|i| self.nodes[i].props.on_text_paste.clone())
+        else {
+            return false;
+        };
+        let owned;
+        let text = match text {
+            Some(t) => t,
+            None => {
+                let item = self.clipboard_item_without_picture();
+                if item.is_oversized() {
+                    return true;
+                }
+                let Some(t) = item.plain_text() else {
+                    return true;
+                };
+                owned = t;
+                &owned
+            }
+        };
+        self.act(|s, a| h(s, a, text));
         self.settle_focus();
         true
     }

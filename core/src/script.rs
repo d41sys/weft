@@ -58,7 +58,8 @@
 //! click-letter 3 left       # a click on the left (or `right`) part of the letter at this place
 //!                           # (UTF-16 units) of the text of the focused field, wherever the line
 //!                           # draws it: on either text engine, with Arabic and Latin mixed
-//! paste some text           # puts the text into the focused field, as a paste does
+//! paste some text           # puts the text into the focused field, as a paste does (or into
+//!                           # the element around the focus that takes a paste)
 //! paste-html <p>Hi</p>      # the clipboard holds only this HTML, and it is pasted: a field takes
 //!                           # its text
 //! select-all                # selects all the text of the focused field; with none, all the
@@ -1835,7 +1836,7 @@ fn execute(
         }
         Cmd::Paste(text) => {
             if !rt.paste_text(text) {
-                return Err("no text field has the focus".into());
+                return Err("nothing that takes a paste has the focus".into());
             }
         }
         Cmd::PasteHtml(html) => {
@@ -1844,7 +1845,7 @@ fn execute(
                 ..Default::default()
             });
             if !rt.paste() {
-                return Err("no text field has the focus".into());
+                return Err("nothing that takes a paste has the focus".into());
             }
         }
         Cmd::SelectAll => {
