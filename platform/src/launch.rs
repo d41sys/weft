@@ -40,15 +40,35 @@ fn hex(b: u8) -> Option<u8> {
     char::from(b).to_digit(16).map(|d| d as u8)
 }
 
-/// The path a `file:` link names, with its percent escapes undone.
+/// The path a `file:` link names, parsed per RFC 8089 with its percent escapes undone.
+///
+/// Only local `file://` links with an empty host (`file:///...`) or `localhost`
+/// (`file://localhost/...`, case-insensitive) are accepted. Bare `file:...` links without `//`,
+/// remote hosts, leading `//` or `/\` (UNC/network) paths, and NUL bytes (literal or `%00`) are
+/// rejected. Any `?query` or `#fragment` is stripped before percent-decoding.
 fn path_of_file_link(link: &str) -> Option<PathBuf> {
-    let rest = link.get(5..).filter(|_| scheme_of(link).is_some())?;
-    let mut path = rest.trim_start_matches("//");
-    // `file://host/path` and `file:///path`: the host, when there is one, is this machine's.
-    if !path.starts_with('/')
-        && let Some(slash) = path.find('/')
-    {
-        path = &path[slash..];
+    if link.contains('\0') {
+        return None;
+    }
+    let (scheme, rest) = link.split_once(':')?;
+    if !scheme.eq_ignore_ascii_case("file") {
+        return None;
+    }
+    let after_slashes = rest.strip_prefix("//")?;
+    let before_qf = match after_slashes.find(['?', '#']) {
+        Some(i) => &after_slashes[..i],
+        None => after_slashes,
+    };
+    let slash = before_qf.find('/')?;
+    let host = &before_qf[..slash];
+    if !host.is_empty() && !host.eq_ignore_ascii_case("localhost") {
+        return None;
+    }
+    let path = &before_qf[slash..];
+    // RFC 8089 `path-absolute` cannot start with `//` (which would represent a UNC/network path
+    // or malformed `file:////...`); `/\` also normalizes to a UNC path on Windows.
+    if path.starts_with("//") || path.starts_with("/\\") {
+        return None;
     }
     let bytes = path.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
@@ -60,6 +80,9 @@ fn path_of_file_link(link: &str) -> Option<PathBuf> {
                 .zip(hex(bytes[i + 2]))
                 .map(|(h, l)| h * 16 + l)
         {
+            if v == 0 {
+                return None;
+            }
             out.push(v);
             i += 3;
         } else {
@@ -67,7 +90,11 @@ fn path_of_file_link(link: &str) -> Option<PathBuf> {
             i += 1;
         }
     }
-    String::from_utf8(out).ok().map(PathBuf::from)
+    let decoded = String::from_utf8(out).ok()?;
+    if decoded.starts_with("//") || decoded.starts_with("/\\") {
+        return None;
+    }
+    Some(PathBuf::from(decoded))
 }
 
 /// The targets an argument list hands over: an argument that begins with a scheme in `schemes`
@@ -110,29 +137,91 @@ pub(crate) fn deliver(targets: Vec<OpenTarget>) {
     }
 }
 
+/// Validates `scheme` per RFC 3986 (`[a-zA-Z][a-zA-Z0-9+.-]*`).
+fn check_scheme(scheme: &str) -> Result<(), String> {
+    let mut chars = scheme.chars();
+    let valid = chars.next().is_some_and(|c| c.is_ascii_alphabetic())
+        && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'));
+    if valid {
+        Ok(())
+    } else {
+        Err(format!(
+            "{scheme:?} is not a valid URL scheme (ASCII letter followed by letters, digits, +, -, .)"
+        ))
+    }
+}
+
+/// Escapes `raw` for placement inside a double-quoted argument of a Freedesktop `.desktop`
+/// `Exec=` key: first per the `Exec` quoting and field-code rules (`\`, `"`, `` ` ``, `$`
+/// prefixed with `\`, `%` doubled to `%%`), then per the `.desktop` string-value rule (`\` -> `\\`).
+#[cfg(any(desktop_unix, test))]
+pub(crate) fn escape_desktop_exec(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    for c in raw.chars() {
+        match c {
+            '\\' => out.push_str("\\\\\\\\"),
+            '"' => out.push_str("\\\\\""),
+            '`' => out.push_str("\\\\`"),
+            '$' => out.push_str("\\\\$"),
+            '%' => out.push_str("%%"),
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
+/// Formats the Windows `shell\open\command` value for `exe`, refusing characters that would
+/// break out of the double-quoted command string or inject control bytes.
+#[cfg(any(target_os = "windows", test))]
+fn windows_scheme_command(exe: &std::path::Path) -> Result<String, String> {
+    let raw = exe.display().to_string();
+    if raw.is_empty() || raw.contains(['"', '\r', '\n', '\0']) || raw.ends_with('\\') {
+        return Err(format!(
+            "{exe:?} cannot be placed in a Windows scheme command"
+        ));
+    }
+    Ok(format!("\"{raw}\" \"%1\""))
+}
+
 /// Makes this application the one the system opens links of `scheme` with, where the program can
 /// say so itself: Windows (the current user's registry) and Linux (a desktop entry and
 /// `xdg-mime`). `exe` is what runs, `id` names the entry. On macOS a scheme is claimed in the
 /// bundle's `Info.plist` (`CFBundleURLTypes`) and `Err` says so; a page has none.
 pub fn claim_scheme(id: &str, scheme: &str, exe: &std::path::Path) -> Result<(), String> {
+    crate::login::check_id(id)?;
+    check_scheme(scheme)?;
+    let raw_exe = exe.display().to_string();
+    if raw_exe.is_empty() || raw_exe.contains(['\r', '\n', '\0']) {
+        return Err(format!("{exe:?} cannot be registered as a scheme handler"));
+    }
     imp::claim_scheme(id, scheme, exe)
 }
 
 /// The text of the desktop entry that claims `schemes` for `exe`.
 #[cfg(any(desktop_unix, test))]
-pub(crate) fn desktop_entry(name: &str, exe: &std::path::Path, schemes: &[&str]) -> String {
-    let mimes: String = schemes
-        .iter()
-        .map(|s| format!("x-scheme-handler/{s};"))
-        .collect();
-    let exec = exe
-        .display()
-        .to_string()
-        .replace('\\', "\\\\")
-        .replace('"', "\\\"");
-    format!(
+pub(crate) fn desktop_entry(
+    name: &str,
+    exe: &std::path::Path,
+    schemes: &[&str],
+) -> Result<String, String> {
+    if name.is_empty() || name.contains(['\r', '\n', '\0']) {
+        return Err(format!("{name:?} cannot be placed in a desktop entry Name"));
+    }
+    let raw_exe = exe.display().to_string();
+    if raw_exe.is_empty() || raw_exe.contains(['\r', '\n', '\0']) {
+        return Err(format!("{exe:?} cannot be placed in a desktop entry Exec"));
+    }
+    let mut mimes = String::new();
+    for s in schemes {
+        check_scheme(s)?;
+        mimes.push_str("x-scheme-handler/");
+        mimes.push_str(s);
+        mimes.push(';');
+    }
+    let exec = escape_desktop_exec(&raw_exe);
+    Ok(format!(
         "[Desktop Entry]\nType=Application\nName={name}\nExec=\"{exec}\" %U\nNoDisplay=true\nMimeType={mimes}\n"
-    )
+    ))
 }
 
 #[cfg(target_os = "macos")]
@@ -229,14 +318,11 @@ mod imp {
     pub(super) fn install() {}
 
     pub(super) fn claim_scheme(_: &str, scheme: &str, exe: &std::path::Path) -> Result<(), String> {
+        let command = super::windows_scheme_command(exe)?;
         let root = format!("Software\\Classes\\{scheme}");
         registry::set_string(&root, "", &format!("URL:{scheme}"))?;
         registry::set_string(&root, "URL Protocol", "")?;
-        registry::set_string(
-            &format!("{root}\\shell\\open\\command"),
-            "",
-            &format!("\"{}\" \"%1\"", exe.display()),
-        )
+        registry::set_string(&format!("{root}\\shell\\open\\command"), "", &command)
     }
 }
 
@@ -260,8 +346,8 @@ mod imp {
         std::fs::create_dir_all(&dir).map_err(|e| format!("cannot make {}: {e}", dir.display()))?;
         let file = format!("{id}.desktop");
         let path = dir.join(&file);
-        std::fs::write(&path, super::desktop_entry(id, exe, &[scheme]))
-            .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
+        let text = super::desktop_entry(id, exe, &[scheme])?;
+        std::fs::write(&path, text).map_err(|e| format!("cannot write {}: {e}", path.display()))?;
         let status = std::process::Command::new("xdg-mime")
             .args(["default", &file, &format!("x-scheme-handler/{scheme}")])
             .status()
@@ -336,15 +422,92 @@ mod tests {
     #[test]
     fn a_file_link_is_the_file_it_names() {
         let got = targets_from_args(
-            &args(&["file:///tmp/a%20b.txt", "file://localhost/x/y"]),
+            &args(&[
+                "file:///tmp/a.txt",
+                "file:///tmp/a%20b.txt",
+                "file://localhost/x/y",
+                "FILE://LOCALHOST/x/z",
+                "file:///C:/Users/a.txt",
+                "file:///C:/Users/a%20b.txt",
+            ]),
             &[],
         );
         assert_eq!(
             got,
             [
+                OpenTarget::File("/tmp/a.txt".into()),
                 OpenTarget::File("/tmp/a b.txt".into()),
-                OpenTarget::File("/x/y".into())
+                OpenTarget::File("/x/y".into()),
+                OpenTarget::File("/x/z".into()),
+                OpenTarget::File("/C:/Users/a.txt".into()),
+                OpenTarget::File("/C:/Users/a b.txt".into()),
             ]
+        );
+    }
+
+    #[test]
+    fn file_links_strip_query_and_fragment_before_percent_decoding() {
+        assert_eq!(
+            path_of_file_link("file:///tmp/a%20b.txt?foo=bar#sec"),
+            Some(PathBuf::from("/tmp/a b.txt"))
+        );
+        assert_eq!(
+            path_of_file_link("file:///tmp/a%3Fb%23c.txt?q=1#f"),
+            Some(PathBuf::from("/tmp/a?b#c.txt"))
+        );
+        assert_eq!(
+            path_of_file_link("file://localhost/x/y#frag?notquery"),
+            Some(PathBuf::from("/x/y"))
+        );
+    }
+
+    #[test]
+    fn file_links_reject_remote_hosts_bare_paths_unc_and_nuls() {
+        for bad in [
+            "file://evil.com/etc/passwd",
+            "file://127.0.0.1/etc/passwd",
+            "file://user@localhost/etc/passwd",
+            "file://localhost:80/etc/passwd",
+            "file:relative/path",
+            "file:/etc/passwd",
+            "file://",
+            "file://localhost",
+            "file://localhost?q=/etc/passwd",
+            "file:////tmp/a.txt",
+            "file:////evil.com/share/a.txt",
+            "file://localhost//tmp/a.txt",
+            "file:///%2Ftmp/a.txt",
+            "file://localhost/%2fevil.com/share/a.txt",
+            "file:///%5Cevil.com/share/a.txt",
+            "file:///%5cevil.com/share/a.txt",
+            "file:///\\evil.com/share/a.txt",
+            "file:///\\\\evil.com/share/a.txt",
+            "file:///%5C%5Cevil.com/share/a.txt",
+            "file://localhost/%5Cevil.com/share/a.txt",
+            "file://localhost/\\evil.com/share/a.txt",
+            "file://\\evil.com/share/a.txt",
+            "file:///\\?\\C:\\Users\\a.txt",
+            "file:///%5C.%5Cpipe%5Cevil",
+            "file:///tmp/a%00b.txt",
+            "file:///tmp/a\0b.txt",
+            "http://localhost/etc/passwd",
+        ] {
+            assert_eq!(path_of_file_link(bad), None, "should reject {bad:?}");
+        }
+        // Foreign/invalid `file:` links are dropped rather than falling through as raw paths.
+        assert!(
+            targets_from_args(
+                &args(&[
+                    "file://evil.com/etc/passwd",
+                    "file:////tmp/a.txt",
+                    "file:///%5Cevil.com/share/a.txt",
+                    "file:///\\evil.com/share/a.txt",
+                    "file:relative/path",
+                    "file:///tmp/a%00b.txt",
+                ]),
+                &[],
+            )
+            .is_empty()
         );
     }
 
@@ -354,8 +517,91 @@ mod tests {
             "app.one",
             std::path::Path::new("/opt/my app/bin"),
             &["bate", "bt"],
-        );
+        )
+        .unwrap();
         assert!(text.contains("Exec=\"/opt/my app/bin\" %U\n"));
         assert!(text.contains("MimeType=x-scheme-handler/bate;x-scheme-handler/bt;\n"));
+    }
+
+    #[test]
+    fn desktop_entry_escapes_exec_specials_and_rejects_injection() {
+        let text = desktop_entry(
+            "app.one",
+            std::path::Path::new("/opt/a\"b`c$d%U\\e"),
+            &["my+scheme-1.0"],
+        )
+        .unwrap();
+        assert!(text.contains("Exec=\"/opt/a\\\\\"b\\\\`c\\\\$d%%U\\\\\\\\e\" %U\n"));
+
+        // Reject control characters / INI injection in name, exe, and schemes.
+        let ok_exe = std::path::Path::new("/opt/app/bin");
+        assert!(desktop_entry("", ok_exe, &["bate"]).is_err());
+        assert!(desktop_entry("app\nExec=evil", ok_exe, &["bate"]).is_err());
+        assert!(desktop_entry("app\rExec=evil", ok_exe, &["bate"]).is_err());
+        assert!(desktop_entry("app\0", ok_exe, &["bate"]).is_err());
+        assert!(desktop_entry("app", std::path::Path::new("/opt/a\nb"), &["bate"]).is_err());
+        assert!(desktop_entry("app", std::path::Path::new("/opt/a\rb"), &["bate"]).is_err());
+        assert!(desktop_entry("app", std::path::Path::new("/opt/a\0b"), &["bate"]).is_err());
+        assert!(desktop_entry("app", std::path::Path::new(""), &["bate"]).is_err());
+        assert!(desktop_entry("app", ok_exe, &["bate\nExec=evil"]).is_err());
+        assert!(desktop_entry("app", ok_exe, &["bate;text/plain"]).is_err());
+    }
+
+    #[test]
+    fn claim_scheme_and_scheme_validation_reject_traversal_and_injection() {
+        for bad_scheme in [
+            "",
+            "1abc",
+            "-abc",
+            ".abc",
+            "+abc",
+            "a\\..\\evil",
+            "a/b",
+            "a b",
+            "a\nb",
+            "a\rb",
+            "a\0b",
+            "a:b",
+            "a;b",
+        ] {
+            assert!(
+                check_scheme(bad_scheme).is_err(),
+                "should reject scheme {bad_scheme:?}"
+            );
+        }
+        for good_scheme in ["a", "bate", "my+app-1.0", "HTTP"] {
+            assert!(
+                check_scheme(good_scheme).is_ok(),
+                "should accept scheme {good_scheme:?}"
+            );
+        }
+
+        let ok_exe = std::path::Path::new("/opt/app/bin");
+        assert!(claim_scheme("../../.config/autostart/evil", "bate", ok_exe).is_err());
+        assert!(claim_scheme(".evil", "bate", ok_exe).is_err());
+        assert!(claim_scheme("..", "bate", ok_exe).is_err());
+        assert!(claim_scheme("app.one", "bad\\scheme", ok_exe).is_err());
+        assert!(claim_scheme("app.one", "bate", std::path::Path::new("/opt/a\nb")).is_err());
+    }
+
+    #[test]
+    fn windows_scheme_command_rejects_quotes_and_control_chars() {
+        assert_eq!(
+            windows_scheme_command(std::path::Path::new("C:\\Program Files\\App\\app.exe"))
+                .unwrap(),
+            "\"C:\\Program Files\\App\\app.exe\" \"%1\""
+        );
+        for bad in [
+            "",
+            "C:\\app\" /c calc.exe",
+            "C:\\app\r\n.exe",
+            "C:\\app\0.exe",
+            "C:\\dir\\",
+        ] {
+            assert!(
+                windows_scheme_command(std::path::Path::new(bad)).is_err(),
+                "should reject {bad:?}"
+            );
+        }
     }
 }
