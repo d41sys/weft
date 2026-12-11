@@ -62,7 +62,7 @@ mod desktop {
     }
 
     /// A name for the app's lock file: its id and the user, hashed so that any id is a name.
-    pub(super) fn file_name(id: &str) -> String {
+    pub fn file_name(id: &str) -> String {
         let user = std::env::var("USER")
             .or_else(|_| std::env::var("USERNAME"))
             .unwrap_or_default();
@@ -75,14 +75,18 @@ mod desktop {
         format!("weft-{h:016x}.lock")
     }
 
-    /// Makes the first copy, or hands `args` to the one that runs, with the lock file in the
-    /// current user's runtime directory.
-    pub fn acquire(id: &str, args: &[String]) -> Result<Instance, String> {
+    /// Makes the first copy, or hands what `args` makes to the one that runs, with the lock file
+    /// in the current user's runtime directory. `args` is called only for a second copy.
+    pub fn acquire(id: &str, args: impl FnOnce() -> Vec<String>) -> Result<Instance, String> {
         acquire_in(&runtime_dir(), id, args)
     }
 
     /// `acquire` with the lock file in `dir`.
-    pub fn acquire_in(dir: &Path, id: &str, args: &[String]) -> Result<Instance, String> {
+    pub fn acquire_in(
+        dir: &Path,
+        id: &str,
+        args: impl FnOnce() -> Vec<String>,
+    ) -> Result<Instance, String> {
         let path = dir.join(file_name(id));
         let address = path.with_extension("addr");
         match std::fs::symlink_metadata(&path) {
@@ -127,7 +131,7 @@ mod desktop {
         match lock.try_lock() {
             Ok(()) => first(lock, &address),
             Err(std::fs::TryLockError::WouldBlock) => {
-                hand_over(&address, args)?;
+                hand_over(&address, &args())?;
                 Ok(Instance::Handed)
             }
             Err(std::fs::TryLockError::Error(e)) => {
@@ -508,11 +512,11 @@ mod desktop {
 }
 
 #[cfg(not(target_family = "wasm"))]
-pub use desktop::{Instance, Primary, acquire, acquire_in, runtime_dir};
+pub use desktop::{Instance, Primary, acquire, acquire_in, file_name, runtime_dir};
 
 /// What a page answers: it is the only copy there is.
 #[cfg(target_family = "wasm")]
-pub fn acquire(_: &str, _: &[String]) -> Result<Instance, String> {
+pub fn acquire(_: &str, _: impl FnOnce() -> Vec<String>) -> Result<Instance, String> {
     Err("a page is one copy: there is no second launch to hand over".to_string())
 }
 
@@ -554,13 +558,15 @@ mod tests {
     #[test]
     fn a_second_launch_hands_its_arguments_to_the_first_and_is_told_to_end() {
         let dir = dir("handoff");
-        let Instance::First(first) = acquire_in(&dir, "app.one", &args(&["first"])).unwrap() else {
+        let Instance::First(first) = acquire_in(&dir, "app.one", || args(&["first"])).unwrap()
+        else {
             panic!("nothing was running: this is the first copy");
         };
         let (tx, rx) = mpsc::channel();
         first.listen(move |a| tx.send(a).unwrap());
 
-        let second = acquire_in(&dir, "app.one", &args(&["bate://chat/7", "notes ü.txt"])).unwrap();
+        let second =
+            acquire_in(&dir, "app.one", || args(&["bate://chat/7", "notes ü.txt"])).unwrap();
         assert!(matches!(second, Instance::Handed));
         assert_eq!(
             rx.recv_timeout(Duration::from_secs(3)).unwrap(),
@@ -568,7 +574,7 @@ mod tests {
         );
         // And a third, with no arguments at all, still reaches the first.
         assert!(matches!(
-            acquire_in(&dir, "app.one", &[]).unwrap(),
+            acquire_in(&dir, "app.one", Vec::new).unwrap(),
             Instance::Handed
         ));
         assert_eq!(
@@ -581,8 +587,11 @@ mod tests {
     #[test]
     fn two_apps_do_not_share_a_copy() {
         let dir = dir("apps");
-        let a = acquire_in(&dir, "app.a", &[]).unwrap();
-        let b = acquire_in(&dir, "app.b", &[]).unwrap();
+        let a = acquire_in(&dir, "app.a", || {
+            unreachable!("a first copy hands nothing over")
+        })
+        .unwrap();
+        let b = acquire_in(&dir, "app.b", Vec::new).unwrap();
         assert!(matches!(a, Instance::First(_)));
         assert!(matches!(b, Instance::First(_)));
         std::fs::remove_dir_all(dir).ok();
@@ -591,10 +600,10 @@ mod tests {
     #[test]
     fn the_name_comes_free_when_the_first_copy_ends() {
         let dir = dir("free");
-        let first = acquire_in(&dir, "app.free", &[]).unwrap();
+        let first = acquire_in(&dir, "app.free", Vec::new).unwrap();
         drop(first);
         assert!(matches!(
-            acquire_in(&dir, "app.free", &[]).unwrap(),
+            acquire_in(&dir, "app.free", Vec::new).unwrap(),
             Instance::First(_)
         ));
         std::fs::remove_dir_all(dir).ok();
@@ -605,7 +614,7 @@ mod tests {
         use std::io::{Read, Write};
         use std::net::TcpStream;
         let dir = dir("token");
-        let Instance::First(first) = acquire_in(&dir, "app.token", &[]).unwrap() else {
+        let Instance::First(first) = acquire_in(&dir, "app.token", Vec::new).unwrap() else {
             panic!("first copy");
         };
         let (tx, rx) = mpsc::channel();
@@ -643,14 +652,14 @@ mod tests {
         let lock_path = dir.join(desktop::file_name("app.sym"));
         symlink(&target, &lock_path).unwrap();
         assert!(
-            acquire_in(&dir, "app.sym", &[]).is_err(),
+            acquire_in(&dir, "app.sym", Vec::new).is_err(),
             "symlink lock must be rejected"
         );
 
         let perm_lock = dir.join(desktop::file_name("app.perm"));
         std::fs::write(&perm_lock, b"").unwrap();
         std::fs::set_permissions(&perm_lock, std::fs::Permissions::from_mode(0o644)).unwrap();
-        let first = acquire_in(&dir, "app.perm", &[]).unwrap();
+        let first = acquire_in(&dir, "app.perm", Vec::new).unwrap();
         assert!(matches!(first, Instance::First(_)));
         let lock_mode = std::fs::symlink_metadata(&perm_lock)
             .unwrap()
@@ -760,7 +769,7 @@ mod tests {
         use std::time::Instant;
 
         let dir = dir("slowloris");
-        let Instance::First(first) = acquire_in(&dir, "app.slow", &[]).unwrap() else {
+        let Instance::First(first) = acquire_in(&dir, "app.slow", Vec::new).unwrap() else {
             panic!("first copy");
         };
         let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();

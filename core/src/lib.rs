@@ -901,6 +901,20 @@ pub fn run_with<S: 'static>(
     view: fn(&S, &Cx) -> El<S>,
     setup: impl FnOnce(&mut Runtime<S>),
 ) -> Result<(), String> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    run_opening(title, size, state, view, setup, &args)
+}
+
+/// `run_with`, handing the app `targets`, the arguments of the launch that are links and files
+/// (see `launch::targets_from_args`), and nothing else of the command line.
+pub(crate) fn run_opening<S: 'static>(
+    title: &str,
+    size: (f32, f32),
+    state: S,
+    view: fn(&S, &Cx) -> El<S>,
+    setup: impl FnOnce(&mut Runtime<S>),
+    targets: &[String],
+) -> Result<(), String> {
     let mut runtime = Runtime::new(state, view, size, 1.0, false);
     runtime.set_caret_browsing_key(weft_platform::F7_CARET_BROWSING);
     runtime.set_apple_keys(weft_platform::apple_keys());
@@ -909,8 +923,7 @@ pub fn run_with<S: 'static>(
     runtime.use_system_files();
     runtime.use_system_shell();
     setup(&mut runtime);
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    if !runtime.start_shell(&args) {
+    if !runtime.start_shell(targets) {
         // A copy of the application is running: it has this launch's arguments, and comes forward.
         return Ok(());
     }

@@ -725,7 +725,8 @@ static ALLOC: weft::CountingAlloc = weft::CountingAlloc;
 
 fn main() -> Result<(), String> {
     let args = Args::from_env()?;
-    // A chord of the system is for a window, not for a script or a picture.
+    // A chord of the system, one running copy and the links of the app are for a window, not
+    // for a script or a picture.
     let windowed = !args.headless();
     args.launch_with(
         "weft gallery",
@@ -736,9 +737,23 @@ fn main() -> Result<(), String> {
             setup(rt);
             if windowed {
                 hotkey(rt);
+                one_copy(rt);
             }
         },
     )
+}
+
+/// The link scheme of the gallery: `weft-gallery://anything` opens it.
+const SCHEME: &str = "weft-gallery";
+
+/// A second launch hands its links and files to the running copy, whose System page lists them.
+fn one_copy(rt: &mut weft::Runtime<Gallery>) {
+    rt.single_instance();
+    // A copy that is not in its bundle on macOS has no Info.plist to claim the scheme with; its
+    // links still reach it from the arguments of a launch.
+    if let Err(e) = rt.claim_scheme(SCHEME) {
+        eprintln!("weft gallery: the system was not told of {SCHEME} links: {e}");
+    }
 }
 
 /// The menu bar: the app's own items sit among the ones the system has, and the check mark on

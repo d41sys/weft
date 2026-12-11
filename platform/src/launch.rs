@@ -137,6 +137,58 @@ pub(crate) fn deliver(targets: Vec<OpenTarget>) {
     }
 }
 
+#[cfg(target_os = "macos")]
+pub(crate) use imp::announce_launch;
+
+/// How long a second launch waits for the system to hand it what it was opened with.
+#[cfg(target_os = "macos")]
+const PENDING_WAIT: std::time::Duration = std::time::Duration::from_millis(300);
+
+/// What a second launch hands the running copy: its arguments, then what the system handed it
+/// as it started, each once. macOS gives a starting application its links and files as events
+/// (`application:openURLs:`), not as arguments, so they are waited for here, a short while.
+pub fn handoff_args(args: &[String]) -> Vec<String> {
+    #[cfg(target_os = "macos")]
+    let pending = imp::pending(PENDING_WAIT);
+    #[cfg(not(target_os = "macos"))]
+    let pending = Vec::new();
+    merge(args, pending)
+}
+
+/// `args`, then each of `targets` as an argument that `targets_from_args` reads back, when it
+/// is not one of them already.
+fn merge(args: &[String], targets: Vec<OpenTarget>) -> Vec<String> {
+    let mut out = args.to_vec();
+    for target in targets {
+        let arg = match target {
+            OpenTarget::Url(url) => url,
+            OpenTarget::File(path) => path.to_string_lossy().into_owned(),
+        };
+        if !out.contains(&arg) {
+            out.push(arg);
+        }
+    }
+    out
+}
+
+/// Calls `step` with what is left of `wait`, a slice of it at a time, until it gives targets or
+/// the time is up.
+#[cfg(any(target_os = "macos", test))]
+fn gather(
+    wait: std::time::Duration,
+    mut step: impl FnMut(std::time::Duration) -> Vec<OpenTarget>,
+) -> Vec<OpenTarget> {
+    const SLICE: std::time::Duration = std::time::Duration::from_millis(50);
+    let until = std::time::Instant::now() + wait;
+    loop {
+        let left = until.saturating_duration_since(std::time::Instant::now());
+        let got = step(left.min(SLICE));
+        if !got.is_empty() || left.is_zero() {
+            return got;
+        }
+    }
+}
+
 /// Validates `scheme` per RFC 3986 (`[a-zA-Z][a-zA-Z0-9+.-]*`).
 fn check_scheme(scheme: &str) -> Result<(), String> {
     let mut chars = scheme.chars();
@@ -186,7 +238,8 @@ fn windows_scheme_command(exe: &std::path::Path) -> Result<String, String> {
 /// Makes this application the one the system opens links of `scheme` with, where the program can
 /// say so itself: Windows (the current user's registry) and Linux (a desktop entry and
 /// `xdg-mime`). `exe` is what runs, `id` names the entry. On macOS a scheme is claimed in the
-/// bundle's `Info.plist` (`CFBundleURLTypes`) and `Err` says so; a page has none.
+/// bundle's `Info.plist` (`CFBundleURLTypes`): `Ok` when the running bundle's has it, else `Err`
+/// says so; a page has none.
 pub fn claim_scheme(id: &str, scheme: &str, exe: &std::path::Path) -> Result<(), String> {
     crate::login::check_id(id)?;
     check_scheme(scheme)?;
@@ -226,11 +279,18 @@ pub(crate) fn desktop_entry(
 
 #[cfg(target_os = "macos")]
 mod imp {
-    use objc2::runtime::{AnyObject, Sel};
-    use objc2::sel;
-    use objc2_foundation::{NSArray, NSString, NSURL};
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::{Arc, LazyLock, Mutex};
+    use std::time::Duration;
 
-    use super::{OpenTarget, deliver};
+    use objc2::declare::ClassBuilder;
+    use objc2::rc::Retained;
+    use objc2::runtime::{AnyClass, AnyObject, Sel};
+    use objc2::{class, msg_send, sel};
+    use objc2_app_kit::NSApplication;
+    use objc2_foundation::{MainThreadMarker, NSArray, NSBundle, NSDictionary, NSString, NSURL};
+
+    use super::{OPEN, OpenTarget, deliver, gather};
     use crate::delegate::{self, Method};
 
     /// `application:openURLs:`: links and files of the system's open events.
@@ -304,10 +364,148 @@ mod imp {
         ]);
     }
 
+    /// An object that answers the two open methods, for a launch that has no delegate yet. It is
+    /// made once and kept for the life of the program, as the application does not own its
+    /// delegate.
+    fn catcher() -> Option<&'static AnyObject> {
+        static CATCHER: LazyLock<usize> = LazyLock::new(|| {
+            let Some(mut builder) = ClassBuilder::new(c"WeftOpenCatcher", class!(NSObject)) else {
+                return 0;
+            };
+            // SAFETY: the functions have the arguments and result their selectors' encodings say.
+            unsafe {
+                builder.add_method(sel!(application:openURLs:), open_urls as Open);
+                builder.add_method(sel!(application:openFiles:), open_files as Open);
+            }
+            let class: &'static AnyClass = builder.register();
+            // SAFETY: a plain `new` of an `NSObject` subclass; the object is leaked on purpose.
+            let object: Retained<AnyObject> = unsafe { msg_send![class, new] };
+            Retained::into_raw(object) as usize
+        });
+        let at = *CATCHER;
+        // SAFETY: `at` is zero or a leaked, never freed object.
+        (at != 0).then(|| unsafe { &*(at as *const AnyObject) })
+    }
+
+    /// Whether `pending` finished the application's launch, which its loop then does not again.
+    static LAUNCHED: AtomicBool = AtomicBool::new(false);
+
+    /// What the system hands a starting application as events, before its loop runs: the
+    /// application finishes launching with a delegate that takes them, and its loop runs until
+    /// they come or `wait` passes. The events are answered, which the launching program waits
+    /// for. Off the main thread there is no application to ask, and nothing comes.
+    pub(super) fn pending(wait: Duration) -> Vec<OpenTarget> {
+        let Some(mtm) = MainThreadMarker::new() else {
+            return Vec::new();
+        };
+        let Some(catcher) = catcher() else {
+            return Vec::new();
+        };
+        let got: Arc<Mutex<Vec<OpenTarget>>> = Arc::default();
+        let into = Arc::clone(&got);
+        let before = OPEN
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .replace(Arc::new(move |targets: Vec<OpenTarget>| {
+                into.lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .extend(targets);
+            }));
+        let app = NSApplication::sharedApplication(mtm);
+        let mode = NSString::from_str("kCFRunLoopDefaultMode");
+        // SAFETY: setters and the documented way to run the loop by hand, on the main thread,
+        // with the types the methods take. The delegate is kept for the life of the program.
+        unsafe {
+            let _: () = msg_send![&*app, setDelegate: catcher];
+            let _: () = msg_send![&*app, finishLaunching];
+            LAUNCHED.store(true, Ordering::Relaxed);
+        }
+        let found = gather(wait, |slice| {
+            // SAFETY: as above; an event that comes is dispatched as the loop would.
+            unsafe {
+                let until: Retained<AnyObject> =
+                    msg_send![class!(NSDate), dateWithTimeIntervalSinceNow: slice.as_secs_f64()];
+                let event: Option<Retained<AnyObject>> = msg_send![
+                    &*app,
+                    nextEventMatchingMask: usize::MAX,
+                    untilDate: &*until,
+                    inMode: &*mode,
+                    dequeue: true
+                ];
+                if let Some(event) = event {
+                    let _: () = msg_send![&*app, sendEvent: &*event];
+                }
+            }
+            std::mem::take(&mut *got.lock().unwrap_or_else(|e| e.into_inner()))
+        });
+        // SAFETY: a setter of the application, on the main thread.
+        unsafe {
+            let none: *const AnyObject = std::ptr::null();
+            let _: () = msg_send![&*app, setDelegate: none];
+        }
+        *OPEN.lock().unwrap_or_else(|e| e.into_inner()) = before;
+        found
+    }
+
+    /// Says again that the application finished launching, once its loop runs, when `pending`
+    /// did it before the window library set its delegate: the running copy did not take the
+    /// launch, and this one opens its own window. An application posts
+    /// `applicationDidFinishLaunching:` once, on the first `finishLaunching`; `run` does not post
+    /// it again, and the window library starts on it.
+    pub(crate) fn announce_launch() {
+        if !LAUNCHED.swap(false, Ordering::Relaxed) {
+            return;
+        }
+        let Some(mtm) = MainThreadMarker::new() else {
+            return;
+        };
+        let app = NSApplication::sharedApplication(mtm);
+        let name = NSString::from_str("NSApplicationDidFinishLaunchingNotification");
+        // SAFETY: plain constructors and a delayed post on the main thread's loop, with the
+        // types the methods take; the loop keeps the notification until it is posted.
+        unsafe {
+            let note: Retained<AnyObject> =
+                msg_send![class!(NSNotification), notificationWithName: &*name, object: &*app];
+            let center: Retained<AnyObject> =
+                msg_send![class!(NSNotificationCenter), defaultCenter];
+            let _: () = msg_send![
+                &*center,
+                performSelector: sel!(postNotification:),
+                withObject: &*note,
+                afterDelay: 0.0f64
+            ];
+        }
+    }
+
+    /// A program cannot claim a scheme on macOS: the `Info.plist` of its bundle does, and this
+    /// says whether it has.
     pub(super) fn claim_scheme(_: &str, scheme: &str, _: &std::path::Path) -> Result<(), String> {
-        Err(format!(
-            "a link scheme is claimed in the bundle's Info.plist (CFBundleURLTypes, `{scheme}`)"
-        ))
+        let bundle = NSBundle::mainBundle();
+        let claimed = bundle
+            .objectForInfoDictionaryKey(&NSString::from_str("CFBundleURLTypes"))
+            .and_then(|types| types.downcast::<NSArray>().ok())
+            .is_some_and(|types| {
+                types.iter().any(|kind| {
+                    kind.downcast_ref::<NSDictionary>()
+                        .and_then(|kind| {
+                            kind.objectForKey(&NSString::from_str("CFBundleURLSchemes"))
+                        })
+                        .and_then(|schemes| schemes.downcast::<NSArray>().ok())
+                        .is_some_and(|schemes| {
+                            schemes.iter().any(|s| {
+                                s.downcast_ref::<NSString>()
+                                    .is_some_and(|s| s.to_string().eq_ignore_ascii_case(scheme))
+                            })
+                        })
+                })
+            });
+        if claimed {
+            Ok(())
+        } else {
+            Err(format!(
+                "a link scheme is claimed in the bundle's Info.plist (CFBundleURLTypes, `{scheme}`)"
+            ))
+        }
     }
 }
 
@@ -384,6 +582,63 @@ mod tests {
 
     fn args(a: &[&str]) -> Vec<String> {
         a.iter().map(|s| (*s).to_string()).collect()
+    }
+
+    #[test]
+    fn a_handoff_is_the_arguments_then_what_came_as_events_each_once() {
+        let merged = merge(
+            &args(&["bate://chat/1", "--dark"]),
+            vec![
+                OpenTarget::Url("bate://chat/1".into()),
+                OpenTarget::Url("bate://chat/2".into()),
+                OpenTarget::File("/tmp/notes ü.txt".into()),
+            ],
+        );
+        assert_eq!(
+            merged,
+            args(&[
+                "bate://chat/1",
+                "--dark",
+                "bate://chat/2",
+                "/tmp/notes ü.txt"
+            ])
+        );
+        assert_eq!(
+            targets_from_args(&merged, &["bate".into()])[1..],
+            [
+                OpenTarget::Url("bate://chat/2".into()),
+                OpenTarget::File("/tmp/notes ü.txt".into())
+            ]
+        );
+        assert_eq!(merge(&args(&["a"]), Vec::new()), args(&["a"]));
+    }
+
+    #[test]
+    fn waiting_for_events_ends_with_what_came_or_with_nothing_when_the_time_is_up() {
+        let wait = std::time::Duration::from_millis(60);
+        let start = std::time::Instant::now();
+        let mut steps = 0;
+        let none = gather(wait, |slice| {
+            assert!(slice <= wait);
+            steps += 1;
+            std::thread::sleep(slice);
+            Vec::new()
+        });
+        assert!(none.is_empty());
+        assert!(start.elapsed() >= wait);
+        assert!(steps >= 2, "the wait is run in slices");
+
+        let mut calls = 0;
+        let got = gather(std::time::Duration::from_secs(10), |_| {
+            calls += 1;
+            if calls == 2 {
+                vec![OpenTarget::Url("bate://x".into())]
+            } else {
+                Vec::new()
+            }
+        });
+        assert_eq!(got, [OpenTarget::Url("bate://x".into())]);
+        assert_eq!(calls, 2);
     }
 
     #[test]

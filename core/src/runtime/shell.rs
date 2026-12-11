@@ -252,8 +252,8 @@ impl RuntimeCore {
     /// Makes the application the one the system opens links of `scheme` with (`notes:` for
     /// `notes:new`): Windows writes the registry, other desktops a desktop entry, and macOS
     /// needs the scheme in the application's `Info.plist`, which a program cannot add to itself
-    /// (`Err` says so). A link of the scheme in the arguments of a launch is a link for
-    /// `on_open`.
+    /// (`Err` says when the bundle's has not got it). A link of the scheme in the arguments of a
+    /// launch is a link for `on_open`, also when the system could not be told (`Err`).
     pub fn claim_scheme(&mut self, scheme: &str) -> Result<(), String> {
         self.claim_scheme_with(scheme, weft_platform::launch::claim_scheme)
     }
@@ -264,14 +264,14 @@ impl RuntimeCore {
         register: impl FnOnce(&str, &str, &std::path::Path) -> Result<(), String>,
     ) -> Result<(), String> {
         let scheme = normalize_scheme(scheme)?;
+        if !self.shell.schemes.contains(&scheme) {
+            self.shell.schemes.push(scheme.clone());
+        }
         if self.shell.system {
             let id = self.shell.app_id.clone().ok_or("set_app_id comes first")?;
             let exe =
                 std::env::current_exe().map_err(|e| format!("cannot find the program: {e}"))?;
             register(&id, &scheme, &exe)?;
-        }
-        if !self.shell.schemes.contains(&scheme) {
-            self.shell.schemes.push(scheme);
         }
         Ok(())
     }
@@ -302,14 +302,27 @@ impl RuntimeCore {
     /// wants them, hands this launch to a running copy when it is a second one (then `false`:
     /// the application is to end), and makes what the arguments say a link or a file to open.
     pub(crate) fn start_shell(&mut self, args: &[String]) -> bool {
+        self.start_shell_with(args, weft_platform::launch::handoff_args)
+    }
+
+    /// `start_shell`, with `handoff` making what a second copy hands over from its arguments.
+    /// When the running copy does not take it, this copy runs and opens what was caught.
+    fn start_shell_with(
+        &mut self,
+        args: &[String],
+        handoff: impl FnOnce(&[String]) -> Vec<String>,
+    ) -> bool {
         if self.shell.on_power.is_some() {
             let events = Arc::clone(&self.shell.events);
             weft_platform::power::on_power(move |p| events.send(Event::Power(p)));
         }
+        let mut caught = None;
         if self.shell.single {
             match self.shell.app_id.clone() {
                 None => eprintln!("weft: single_instance needs set_app_id; running as it is"),
-                Some(id) => match weft_platform::instance::acquire(&id, args) {
+                Some(id) => match weft_platform::instance::acquire(&id, || {
+                    caught.insert(handoff(args)).clone()
+                }) {
                     Ok(weft_platform::instance::Instance::Handed) => return false,
                     Ok(weft_platform::instance::Instance::First(primary)) => {
                         let events = Arc::clone(&self.shell.events);
@@ -326,6 +339,7 @@ impl RuntimeCore {
                 },
             }
         }
+        let args = caught.as_deref().unwrap_or(args);
         let targets = weft_platform::launch::targets_from_args(args, &self.shell.schemes);
         if !targets.is_empty() {
             self.shell.events.send(Event::Open(targets));
@@ -839,13 +853,116 @@ fn normalize_scheme(raw: &str) -> Result<String, String> {
 
 #[cfg(test)]
 mod tests {
-    use crate::{Cx, El, Runtime, col};
+    use crate::{Cx, El, OpenTarget, Runtime, col};
 
     fn headless() -> Runtime<()> {
         fn view(_: &(), _: &Cx) -> El<()> {
             col()
         }
         Runtime::new((), view, (200.0, 120.0), 1.0, false)
+    }
+
+    /// An app that keeps what it is handed to open.
+    fn opener() -> Runtime<Vec<OpenTarget>> {
+        fn view(_: &Vec<OpenTarget>, _: &Cx) -> El<Vec<OpenTarget>> {
+            col()
+        }
+        let mut rt = Runtime::new(Vec::new(), view, (200.0, 120.0), 1.0, false);
+        rt.on_open(|s: &mut Vec<OpenTarget>, _, t| s.push(t.clone()));
+        rt
+    }
+
+    /// A copy of the app that claims `notes` and keeps one running copy, as a launch makes it.
+    fn launched(id: &str) -> Runtime<Vec<OpenTarget>> {
+        let mut rt = opener();
+        rt.core.shell.app_id = Some(id.into());
+        rt.single_instance();
+        rt.claim_scheme("notes").unwrap();
+        rt
+    }
+
+    #[test]
+    fn a_second_launch_hands_its_links_to_the_first_and_ends() {
+        let id = format!("dev.weft.test.handoff-{}", std::process::id());
+        let mut first = launched(&id);
+        assert!(first.core.start_shell(&["notes://first".into()]));
+        first.frame();
+        assert_eq!(first.state(), &[OpenTarget::Url("notes://first".into())]);
+
+        let mut second = launched(&id);
+        assert!(
+            !second
+                .core
+                .start_shell(&["notes://second".into(), "--dark".into()])
+        );
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(3);
+        while first.state().len() < 2 && std::time::Instant::now() < until {
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            first.frame();
+        }
+        assert_eq!(
+            first.state(),
+            &[
+                OpenTarget::Url("notes://first".into()),
+                OpenTarget::Url("notes://second".into())
+            ]
+        );
+        second.frame();
+        assert!(second.state().is_empty(), "the second copy keeps nothing");
+        // The first copy's listener lives as long as the process; its files go now.
+        let lock =
+            weft_platform::instance::runtime_dir().join(weft_platform::instance::file_name(&id));
+        std::fs::remove_file(lock.with_extension("addr")).ok();
+        std::fs::remove_file(lock).ok();
+    }
+
+    #[test]
+    fn a_launch_the_running_copy_does_not_take_opens_what_it_caught_itself() {
+        let id = format!("dev.weft.test.untaken-{}", std::process::id());
+        let mut first = launched(&id);
+        assert!(first.core.start_shell(&[]));
+
+        // What was caught as events comes with an argument too long to hand over, so the
+        // handoff fails: the copy runs, with the caught link as well as its own.
+        let mut second = launched(&id);
+        let runs = second
+            .core
+            .start_shell_with(&["notes://argv".into()], |args| {
+                let mut out = args.to_vec();
+                out.push("notes://caught".into());
+                out.push(format!("-{}", "x".repeat(70_000)));
+                out
+            });
+        assert!(runs);
+        second.frame();
+        assert_eq!(
+            second.state(),
+            &[
+                OpenTarget::Url("notes://argv".into()),
+                OpenTarget::Url("notes://caught".into())
+            ]
+        );
+        first.frame();
+        assert!(first.state().is_empty(), "nothing reached the first copy");
+        let lock =
+            weft_platform::instance::runtime_dir().join(weft_platform::instance::file_name(&id));
+        std::fs::remove_file(lock.with_extension("addr")).ok();
+        std::fs::remove_file(lock).ok();
+    }
+
+    #[test]
+    fn a_scheme_the_system_was_not_told_of_is_still_read_from_launches() {
+        let mut rt = opener();
+        rt.core.shell.system = true;
+        rt.core.shell.app_id = Some("com.example.test".into());
+        let err = rt
+            .core
+            .claim_scheme_with("Notes:", |_, _, _| Err("not in the bundle".into()))
+            .unwrap_err();
+        assert_eq!(err, "not in the bundle");
+        assert!(rt.core.start_shell(&["notes://new".into()]));
+        rt.frame();
+        assert_eq!(rt.state(), &[OpenTarget::Url("notes://new".into())]);
     }
 
     #[test]
@@ -876,11 +993,11 @@ mod tests {
     }
 
     #[test]
-    fn claim_scheme_does_not_mutate_schemes_on_system_error() {
+    fn claim_scheme_keeps_the_scheme_once_when_the_system_refuses_it() {
         let mut rt = headless();
         rt.core.shell.system = true;
-        assert!(rt.claim_scheme("notes").is_err());
-        assert!(rt.core.shell.schemes.is_empty());
+        assert!(rt.claim_scheme("notes").is_err(), "set_app_id comes first");
+        assert_eq!(rt.core.shell.schemes, ["notes"]);
 
         rt.core.shell.app_id = Some("com.example.test".into());
         let mut seen = None;
@@ -893,7 +1010,7 @@ mod tests {
             .unwrap_err();
         assert_eq!(err, "registration failed");
         assert_eq!(seen, Some(("com.example.test".into(), "notes".into())));
-        assert!(rt.core.shell.schemes.is_empty());
+        assert_eq!(rt.core.shell.schemes, ["notes"]);
 
         rt.core
             .claim_scheme_with("Notes:", |id, scheme, _| {
