@@ -213,6 +213,7 @@ pub use weft_edit::Cursor as EditCursor;
 pub use weft_edit::Mark;
 pub use weft_gfx::{Cap, FillRule, Join, Path, Seg};
 pub use weft_gfx::{DisplayList, GradientStop, ImageData, RgbaImage};
+#[cfg(not(target_family = "wasm"))]
 pub use weft_platform::OffscreenRenderer;
 pub use weft_platform::metal;
 pub use weft_platform::{

@@ -712,32 +712,6 @@ impl OffscreenRenderer {
     }
 }
 
-/// Persistent offscreen `wgpu` renderer (unavailable on wasm targets).
-#[cfg(target_family = "wasm")]
-pub struct OffscreenRenderer;
-
-#[cfg(target_family = "wasm")]
-impl OffscreenRenderer {
-    /// Returns an error because headless offscreen rendering is unavailable on wasm.
-    pub fn new() -> Result<Self, String> {
-        Err("offscreen wgpu renderer is not available on wasm".to_string())
-    }
-
-    /// Renders `list` into the offscreen target.
-    pub fn render_frame(
-        &mut self,
-        _fonts: &mut FontSystem,
-        _list: &DisplayList,
-    ) -> weft_gfx::FrameStats {
-        weft_gfx::FrameStats::default()
-    }
-
-    /// GPU memory currently allocated by the underlying renderer.
-    pub fn usage(&self) -> weft_gfx::GpuUse {
-        weft_gfx::GpuUse::default()
-    }
-}
-
 /// What the host keeps of one window: everything that is its own. The host holds one for each
 /// window that is open, under the name the system gives the window.
 struct Win {
