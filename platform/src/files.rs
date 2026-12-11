@@ -162,9 +162,13 @@ pub fn read_file(path: &Path) -> std::io::Result<Vec<u8>> {
     }
 }
 
+/// Schemes refused by `url_is_openable`: local-filesystem access (`file:`) and scriptable or
+/// inline-payload schemes that execute code or bypass origin isolation when passed to a handler.
+const BLOCKED_SCHEMES: &[&str] = &["file", "javascript", "data", "vbscript", "blob"];
+
 /// Whether `url` is one `open_url` will pass on: it has a scheme (`https:`, `mailto:`), has no
-/// space or control character, and is not a `file:` address, which names something on this
-/// machine and would start a program as readily as show a page.
+/// space or control character, and is not a `file:`, `javascript:`, `data:`, `vbscript:`, or
+/// `blob:` address.
 pub fn url_is_openable(url: &str) -> bool {
     let Some((scheme, rest)) = url.split_once(':') else {
         return false;
@@ -172,10 +176,27 @@ pub fn url_is_openable(url: &str) -> bool {
     let mut chars = scheme.chars();
     let scheme_ok = chars.next().is_some_and(|c| c.is_ascii_alphabetic())
         && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'));
+    let blocked = BLOCKED_SCHEMES
+        .iter()
+        .any(|s| scheme.eq_ignore_ascii_case(s));
     scheme_ok
-        && !scheme.eq_ignore_ascii_case("file")
+        && !blocked
         && !rest.is_empty()
         && !url.chars().any(|c| c.is_control() || c.is_whitespace())
+}
+
+/// Normalizes a filesystem path before passing it as a CLI argument so a relative path beginning
+/// with `-` cannot be interpreted as a command-line option by tools such as `/usr/bin/open` or
+/// `/usr/bin/qlmanage`.
+#[cfg(any(target_os = "macos", all(test, unix)))]
+fn safe_cli_path(path: &Path) -> std::ffi::OsString {
+    if path.is_relative() && path.as_os_str().as_encoded_bytes().starts_with(b"-") {
+        let mut out = std::ffi::OsString::from("./");
+        out.push(path.as_os_str());
+        out
+    } else {
+        path.as_os_str().to_os_string()
+    }
 }
 
 /// Opens `url` in the person's default handler for it (the browser for `https:`, the mail
@@ -440,15 +461,18 @@ mod imp {
     }
 
     pub fn reveal_in_file_manager(path: &std::path::Path) -> bool {
-        run("/usr/bin/open", &["-R".as_ref(), path.as_os_str()])
+        let arg = super::safe_cli_path(path);
+        run("/usr/bin/open", &["-R".as_ref(), arg.as_os_str()])
     }
 
     pub fn open_folder(path: &std::path::Path) -> bool {
-        run("/usr/bin/open", &[path.as_os_str()])
+        let arg = super::safe_cli_path(path);
+        run("/usr/bin/open", &[arg.as_os_str()])
     }
 
     pub fn preview_file(path: &std::path::Path) -> bool {
-        run("/usr/bin/qlmanage", &["-p".as_ref(), path.as_os_str()])
+        let arg = super::safe_cli_path(path);
+        run("/usr/bin/qlmanage", &["-p".as_ref(), arg.as_os_str()])
     }
 
     pub fn file_icon(path: &std::path::Path, side: u32) -> Option<Vec<u8>> {
@@ -606,6 +630,8 @@ mod tests {
             "https://example.com/a?b=c#d",
             "http://localhost:8080",
             "mailto:me@example.com",
+            "tel:+15551234567",
+            "dict://weft",
             "x-apple.systempreferences:com.apple.preference.security",
         ] {
             assert!(url_is_openable(ok), "{ok}");
@@ -616,13 +642,49 @@ mod tests {
             "/Applications/Calculator.app",
             "file:///Applications/Calculator.app",
             "FILE:///etc/passwd",
+            "javascript:alert(1)",
+            "JavaScript:alert(1)",
+            "JAVASCRIPT:void(0)",
+            "data:text/html,<script>alert(1)</script>",
+            "DATA:text/plain,hi",
+            "vbscript:msgbox(1)",
+            "VbScript:x",
+            "blob:https://example.com/123",
+            "BLOB:null/123",
             "https://exa mple.com",
             "https://example.com\n",
+            "https://example.com/\0",
+            "https://example.com/\t",
             "1http://x",
             "https:",
             ":x",
         ] {
             assert!(!url_is_openable(bad), "{bad:?}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn safe_cli_path_prefixes_leading_dash_relative_paths() {
+        use std::ffi::OsStr;
+
+        for (input, expected) in [
+            ("-a", "./-a"),
+            ("-R", "./-R"),
+            ("--args", "./--args"),
+            ("-", "./-"),
+            ("-dir/file.txt", "./-dir/file.txt"),
+            ("/-a", "/-a"),
+            ("/tmp/-a", "/tmp/-a"),
+            ("./-a", "./-a"),
+            ("normal.txt", "normal.txt"),
+            ("dir/-a", "dir/-a"),
+        ] {
+            assert_eq!(
+                safe_cli_path(Path::new(input)),
+                OsStr::new(expected),
+                "input={input:?}"
+            );
         }
     }
 }
