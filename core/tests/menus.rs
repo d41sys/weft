@@ -546,6 +546,75 @@ fn choosing_by_the_number_the_host_was_given_runs_the_item() {
 }
 
 #[test]
+fn choosing_a_disabled_item_by_id_does_not_run_its_action() {
+    fn bar_with_sub(s: &App) -> MenuBar<App> {
+        bar(s).menu(
+            Menu::new("Tools")
+                .command(
+                    Command::new("Disabled Shortcut")
+                        .shortcut("settings")
+                        .enabled(false),
+                )
+                .entry(
+                    Menu::new("Sub").command(
+                        Command::new("Disabled Sub")
+                            .enabled(s.notes > 0)
+                            .checked(true)
+                            .action(|s: &mut App, _| s.log.push("sub")),
+                    ),
+                ),
+        )
+    }
+    let mut rt = runtime();
+    rt.set_menu_bar(bar_with_sub);
+    rt.set_tray(tray);
+    let menu = Scene::app_menu(&mut rt).unwrap();
+    let tray_model = Scene::tray(&mut rt).unwrap();
+
+    let Some(Found::Item(new)) = menu.find(&["File", "New Note"]) else {
+        panic!("New Note item");
+    };
+    let Some(Found::Item(delete)) = menu.find(&["File", "Delete Note"]) else {
+        panic!("Delete Note item");
+    };
+    let Some(Found::Item(disabled_sc)) = menu.find(&["Tools", "Disabled Shortcut"]) else {
+        panic!("Disabled Shortcut item");
+    };
+    let Some(Found::Item(disabled_sub)) = menu.find(&["Tools", "Sub", "Disabled Sub"]) else {
+        panic!("Disabled Sub item");
+    };
+    let Some(Found::Item(tray_delete)) = tray_model.menu.find("Notes", &["Delete Note"]) else {
+        panic!("tray Delete Note item");
+    };
+
+    assert!(!delete.enabled);
+    assert!(!disabled_sc.enabled);
+    assert!(!disabled_sub.enabled);
+    assert!(!tray_delete.enabled);
+
+    // Invoking disabled items directly through `Scene::menu_chosen` must be a no-op (and not
+    // underflow `s.notes -= 1`).
+    Scene::menu_chosen(&mut rt, delete.id);
+    Scene::menu_chosen(&mut rt, disabled_sc.id);
+    Scene::menu_chosen(&mut rt, disabled_sub.id);
+    Scene::menu_chosen(&mut rt, tray_delete.id);
+    assert_eq!(rt.state().notes, 0);
+    assert!(rt.state().log.is_empty());
+
+    // Once enabled, the same IDs invoke their actions normally; when disabled again, they stop.
+    Scene::menu_chosen(&mut rt, new.id);
+    assert_eq!(rt.state().notes, 1);
+    Scene::menu_chosen(&mut rt, disabled_sub.id);
+    assert_eq!(rt.state().log, ["sub"]);
+    Scene::menu_chosen(&mut rt, delete.id);
+    assert_eq!(rt.state().notes, 0);
+    assert_eq!(rt.state().log, ["sub", "delete"]);
+    Scene::menu_chosen(&mut rt, delete.id);
+    assert_eq!(rt.state().notes, 0);
+    assert_eq!(rt.state().log, ["sub", "delete"]);
+}
+
+#[test]
 fn the_edits_reach_the_scene_as_the_view_of_the_window_sends_them() {
     let mut rt = runtime();
     focus(&mut rt, "name");

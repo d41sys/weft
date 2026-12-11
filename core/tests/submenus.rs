@@ -223,6 +223,80 @@ fn the_pointer_opens_a_submenu_when_it_has_rested_on_its_item_and_not_before() {
 }
 
 #[test]
+fn leaving_the_menu_before_the_delay_cancels_the_pending_submenu() {
+    // Moving the pointer off the menu onto the page before `submenu_delay` expires must not open
+    // the submenu.
+    let mut rt = opened();
+    let a = centre(&mut rt, "m:1");
+    let page = rt.rect_of("page").unwrap();
+    rt.pointer_move(a.x, a.y);
+    wait(&mut rt, delay() * 0.5);
+    assert!(!present(&mut rt, "m:1:sub"));
+    rt.pointer_move(page.right() - 5.0, page.bottom() - 5.0);
+    wait(&mut rt, delay() * 2.0);
+    assert!(!present(&mut rt, "m:1:sub"), "did not open after leaving");
+    assert!(!rt.submenu_open("m:1"));
+    assert!(!rt.is_animating(), "settled to 0 Hz idle");
+
+    // Leaving the window altogether also prevents the pending submenu from opening.
+    let mut rt = opened();
+    let a = centre(&mut rt, "m:1");
+    rt.pointer_move(a.x, a.y);
+    wait(&mut rt, delay() * 0.5);
+    rt.pointer_leave();
+    wait(&mut rt, delay() * 2.0);
+    assert!(
+        !present(&mut rt, "m:1:sub"),
+        "did not open after pointer_leave"
+    );
+    assert!(!rt.submenu_open("m:1"));
+    assert!(!rt.is_animating(), "settled to 0 Hz idle");
+}
+
+#[test]
+fn moving_focus_with_the_keyboard_before_the_delay_cancels_stale_hover_timers() {
+    // Hovering an item with a submenu (when no submenu is open yet) and then moving focus away
+    // with ArrowDown must cancel the pending submenu even though the pointer stays parked on it.
+    let mut rt = opened();
+    let a = centre(&mut rt, "m:1");
+    rt.pointer_move(a.x, a.y);
+    assert_eq!(focused(&rt), "m:1");
+    wait(&mut rt, delay() * 0.5);
+    key(&mut rt, "ArrowDown");
+    assert_eq!(focused(&rt), "m:2");
+    wait(&mut rt, delay() * 2.0);
+    assert!(
+        !present(&mut rt, "m:1:sub"),
+        "pending submenu was cancelled when keyboard focus moved away"
+    );
+    assert!(!rt.submenu_open("m:1"));
+    assert_eq!(focused(&rt), "m:2");
+    assert!(!rt.is_animating(), "settled to 0 Hz idle");
+
+    // A deferred hover timer (pointer resting on another item inside the safe triangle) is also
+    // cancelled when keyboard focus moves elsewhere.
+    let mut rt = opened();
+    let item = rt.rect_of("m:1").unwrap();
+    rt.pointer_move(item.right() - 12.0, item.center().y);
+    wait(&mut rt, delay() * 1.5);
+    let sub = rt.rect_of("m:1:sub").expect("submenu open");
+    let below = rt.rect_of("m:2").unwrap();
+    rt.pointer_move(sub.x - 8.0, below.y + 4.0);
+    wait(&mut rt, delay() * 0.5);
+    assert!(present(&mut rt, "m:1:sub"));
+    key(&mut rt, "ArrowUp");
+    assert_eq!(focused(&rt), "m:0");
+    assert!(!present(&mut rt, "m:1:sub"));
+    wait(&mut rt, delay() * 2.0);
+    assert_eq!(
+        focused(&rt),
+        "m:0",
+        "deferred hover item did not steal focus after keyboard moved away"
+    );
+    assert!(!rt.is_animating(), "settled to 0 Hz idle");
+}
+
+#[test]
 fn the_pointer_moving_to_another_item_closes_the_submenu_of_the_one_it_left() {
     let mut rt = opened();
     let a = centre(&mut rt, "m:1");

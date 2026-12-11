@@ -500,6 +500,7 @@ impl RuntimeCore {
             return false;
         }
         let mut waiting = Vec::new();
+        let mut again = false;
         for req in std::mem::take(&mut self.scroll_reqs) {
             match req.kind {
                 ReqKind::Into(key, glide) => {
@@ -525,19 +526,25 @@ impl RuntimeCore {
                             waiting.push(ScrollReq {
                                 kind: ReqKind::End(key, tries + 1, max),
                             });
+                            again = true;
                         }
                     }
                 }
                 ReqKind::Match(tries) => {
                     match self.reveal_match_step() {
-                        // Its row comes with a later frame: asked again then.
-                        None => waiting.push(ScrollReq {
+                        // Its row is a placeholder that comes with a later frame: keep the
+                        // request only while placeholders are pending, without forcing extra
+                        // settle passes after the frame's row budget is spent.
+                        None if self.rows_pending => waiting.push(ScrollReq {
                             kind: ReqKind::Match(tries),
                         }),
-                        Some(true) if tries < ROW_TRIES => waiting.push(ScrollReq {
-                            kind: ReqKind::Match(tries + 1),
-                        }),
-                        Some(_) => {}
+                        Some(true) if tries < ROW_TRIES => {
+                            waiting.push(ScrollReq {
+                                kind: ReqKind::Match(tries + 1),
+                            });
+                            again = true;
+                        }
+                        None | Some(_) => {}
                     }
                 }
                 ReqKind::Centre(what) => self.start_centre(what),
@@ -546,11 +553,11 @@ impl RuntimeCore {
                         waiting.push(ScrollReq {
                             kind: ReqKind::Row(key, row, align, tries + 1),
                         });
+                        again = true;
                     }
                 }
             }
         }
-        let again = !waiting.is_empty();
         self.scroll_reqs.extend(waiting);
         again
     }

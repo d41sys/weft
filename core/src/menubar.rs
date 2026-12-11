@@ -388,7 +388,7 @@ fn lower_menu<S>(
                     enabled: c.enabled && action.is_some(),
                     checked: c.checked,
                 };
-                actions.push(action);
+                actions.push(action.filter(|_| c.enabled));
                 pf::Entry::Item(item)
             }
             MenuEntry::Standard(s) => pf::Entry::Standard(s),
@@ -437,5 +437,59 @@ pub(crate) fn lower_tray<S>(
         icon: tray.icon,
         tooltip: tray.tooltip,
         menu: lower_menu(tray.menu, shortcuts, actions),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn disabled_commands_keep_ids_but_drop_actions_at_every_level() {
+        let bar = MenuBar::<()>::new("App").menu(
+            Menu::new("File")
+                .command(Command::new("Enabled").action(|_, _| {}))
+                .command(Command::new("Disabled").enabled(false).action(|_, _| {}))
+                .command(
+                    Command::new("DisabledChecked")
+                        .checked(true)
+                        .enabled(false)
+                        .action(|_, _| {}),
+                )
+                .entry(
+                    Menu::new("Sub")
+                        .command(Command::new("SubDisabled").enabled(false).action(|_, _| {}))
+                        .command(Command::new("SubEnabled").action(|_, _| {})),
+                ),
+        );
+        let mut actions = Actions::new();
+        let lowered = lower_bar(bar, None, &mut actions);
+        assert_eq!(actions.len(), 5);
+        assert!(actions[0].is_some());
+        assert!(actions[1].is_none());
+        assert!(actions[2].is_none());
+        assert!(actions[3].is_none());
+        assert!(actions[4].is_some());
+
+        let entries = &lowered.menus[0].entries;
+        let ids: Vec<(u32, bool)> = entries
+            .iter()
+            .flat_map(|e| match e {
+                pf::Entry::Item(i) => vec![(i.id, i.enabled)],
+                pf::Entry::Submenu(m) => m
+                    .entries
+                    .iter()
+                    .filter_map(|se| match se {
+                        pf::Entry::Item(i) => Some((i.id, i.enabled)),
+                        _ => None,
+                    })
+                    .collect(),
+                _ => vec![],
+            })
+            .collect();
+        assert_eq!(
+            ids,
+            vec![(0, true), (1, false), (2, false), (3, false), (4, true)]
+        );
     }
 }

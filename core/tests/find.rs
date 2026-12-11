@@ -463,3 +463,366 @@ fn a_long_conversation_costs_a_frame_what_the_rows_in_view_cost() {
     );
     assert!(with_search.0 <= 60, "rows built: {}", with_search.0);
 }
+
+#[test]
+fn row_text_match_with_no_selectable_built_text_settles_idle() {
+    // Row 0's `row_text` contains metadata ("needle") that does not appear in any selectable
+    // built text node inside the row: `reveal_match_step` must settle cleanly without retrying
+    // forever.
+    let mut rt = Runtime::new(
+        (),
+        |_: &(), _: &Cx| {
+            col().w(300.0).h(200.0).selectable().child(
+                col()
+                    .key("sc")
+                    .w(300.0)
+                    .h(200.0)
+                    .scroll_y()
+                    .align(Align::Start)
+                    .child(
+                        list(
+                            "l",
+                            20,
+                            |i| format!("r{i}"),
+                            |_: &(), _: &Cx, i| {
+                                row()
+                                    .h(30.0)
+                                    .child(text(format!("visible row {i}")).key(format!("t{i}")))
+                            },
+                        )
+                        .row_text(|_: &(), i| {
+                            if i == 0 {
+                                "metadata needle".into()
+                            } else {
+                                format!("visible row {i}")
+                            }
+                        }),
+                    ),
+            )
+        },
+        (300.0, 200.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+    assert!(rt.rect_of("t0").is_some(), "row 0 is already built");
+    let found = rt.find("needle", &plain());
+    assert_eq!(found.len(), 1);
+    rt.frame();
+    assert!(
+        !rt.is_animating(),
+        "metadata-only row match must settle to 0 Hz idle"
+    );
+
+    // An unbuilt row match in a list with no surrounding scroll view also settles cleanly.
+    let mut no_scroll = Runtime::new(
+        (),
+        |_: &(), _: &Cx| {
+            col().w(300.0).h(200.0).selectable().child(
+                list(
+                    "l",
+                    500,
+                    |i| format!("r{i}"),
+                    |_: &(), _: &Cx, i| row().h(30.0).child(text(format!("row {i}"))),
+                )
+                .row_text(|_: &(), i| {
+                    if i == 450 {
+                        "far needle".into()
+                    } else {
+                        format!("row {i}")
+                    }
+                }),
+            )
+        },
+        (300.0, 200.0),
+        1.0,
+        false,
+    );
+    no_scroll.frame();
+    assert_eq!(no_scroll.find("needle", &plain()).len(), 1);
+    no_scroll.frame();
+    assert!(
+        !no_scroll.is_animating(),
+        "unbuilt row without scroller must settle to 0 Hz idle"
+    );
+}
+
+#[test]
+fn matches_appearing_after_zero_match_search_select_the_first_and_highlight_it() {
+    let mut rt = chat(20, &[]);
+    let seen = Rc::new(RefCell::new(Vec::new()));
+    let log = seen.clone();
+    rt.on_find(move |s: &mut Chat, st: &FindStatus| {
+        s.status = Some(st.clone());
+        log.borrow_mut().push((st.count, st.current));
+    });
+
+    assert!(rt.find("zebra", &plain()).is_empty());
+    rt.frame();
+    assert_eq!(
+        rt.find_status(),
+        Some(FindStatus {
+            query: "zebra".into(),
+            count: 0,
+            current: None,
+        })
+    );
+    assert_eq!(seen.borrow().last(), Some(&(0, None)));
+    assert!(marks(&mut rt).is_empty());
+
+    // A match appears while the search is active: index 0 becomes current and is highlighted.
+    rt.update(|s, _| {
+        s.special.push((2, "a zebra appears".into()));
+    });
+    rt.frame();
+    assert_eq!(
+        rt.find_status(),
+        Some(FindStatus {
+            query: "zebra".into(),
+            count: 1,
+            current: Some(0),
+        })
+    );
+    assert_eq!(seen.borrow().last(), Some(&(1, Some(0))));
+    let boxes = marks(&mut rt);
+    assert_eq!(boxes.len(), 1, "one match is drawn");
+    assert!(boxes[0].1, "the newly appearing match is marked current");
+    assert!(rt.tree().to_string().contains(r#""current""#));
+
+    // Matches disappear -> current becomes None; new matches appear -> current resets to Some(0).
+    rt.update(|s, _| s.special.clear());
+    rt.frame();
+    assert_eq!(seen.borrow().last(), Some(&(0, None)));
+
+    rt.update(|s, _| {
+        s.special.push((1, "first zebra".into()));
+        s.special.push((3, "second zebra".into()));
+    });
+    rt.frame();
+    assert_eq!(
+        rt.find_status(),
+        Some(FindStatus {
+            query: "zebra".into(),
+            count: 2,
+            current: Some(0),
+        })
+    );
+    assert_eq!(seen.borrow().last(), Some(&(2, Some(0))));
+    let boxes = marks(&mut rt);
+    assert_eq!(boxes.len(), 2);
+    assert_eq!(boxes.iter().filter(|(_, current)| *current).count(), 1);
+}
+
+#[test]
+fn unbuilt_row_match_in_scroll_x_clamped_or_capped_list_settles_idle() {
+    // 1. Virtual list inside a horizontal-only `.scroll_x()` container (`max_y == 0`):
+    //    unbuilt row 450 cannot be scrolled into view, so find must settle cleanly to 0 Hz idle.
+    let mut scroll_x_rt = Runtime::new(
+        (),
+        |_: &(), _: &Cx| {
+            col().w(300.0).h(200.0).selectable().child(
+                col()
+                    .key("scx")
+                    .w(300.0)
+                    .h(200.0)
+                    .scroll_x()
+                    .align(Align::Start)
+                    .child(
+                        list(
+                            "l",
+                            500,
+                            |i| format!("r{i}"),
+                            |_: &(), _: &Cx, i| row().h(30.0).child(text(format!("row {i}"))),
+                        )
+                        .row_text(|_: &(), i| {
+                            if i == 450 {
+                                "horizontal needle".into()
+                            } else {
+                                format!("row {i}")
+                            }
+                        }),
+                    ),
+            )
+        },
+        (300.0, 200.0),
+        1.0,
+        false,
+    );
+    scroll_x_rt.frame();
+    assert!(scroll_x_rt.rect_of("r450").is_none(), "row 450 is unbuilt");
+    assert_eq!(scroll_x_rt.find("needle", &plain()).len(), 1);
+    scroll_x_rt.frame();
+    assert!(
+        scroll_x_rt.rect_of("r450").is_none(),
+        "row 450 remains unbuilt in `.scroll_x()` container"
+    );
+    assert!(
+        !scroll_x_rt.is_animating(),
+        "unbuilt row in `.scroll_x()` container must settle to 0 Hz idle"
+    );
+
+    // 2. Vertically clamped scroll region where `max_y` stops well before the matching row:
+    //    the scroll view moves as far as it can and then settles to 0 Hz idle.
+    let mut clamped_rt = Runtime::new(
+        (),
+        |_: &(), _: &Cx| {
+            col().w(300.0).h(200.0).selectable().child(
+                col()
+                    .key("sc_clamped")
+                    .w(300.0)
+                    .h(200.0)
+                    .scroll_y()
+                    .align(Align::Start)
+                    .child(
+                        col().w(300.0).h(320.0).child(
+                            list(
+                                "l",
+                                500,
+                                |i| format!("r{i}"),
+                                |_: &(), _: &Cx, i| row().h(30.0).child(text(format!("row {i}"))),
+                            )
+                            .h(320.0)
+                            .row_text(|_: &(), i| {
+                                if i == 450 {
+                                    "clamped needle".into()
+                                } else {
+                                    format!("row {i}")
+                                }
+                            }),
+                        ),
+                    ),
+            )
+        },
+        (300.0, 200.0),
+        1.0,
+        false,
+    );
+    clamped_rt.frame();
+    assert!(clamped_rt.rect_of("r450").is_none(), "row 450 is unbuilt");
+    assert_eq!(clamped_rt.find("needle", &plain()).len(), 1);
+    for _ in 0..180 {
+        clamped_rt.advance(1.0 / 30.0);
+        if !clamped_rt.is_animating() {
+            break;
+        }
+    }
+    assert!(
+        clamped_rt.rect_of("r450").is_none(),
+        "row 450 remains unbuilt in clamped scroller"
+    );
+    assert!(
+        !clamped_rt.is_animating(),
+        "unbuilt row in vertically clamped scroller must settle to 0 Hz idle"
+    );
+
+    // 3. `MAX_BUILT`-capped virtual list (zero-height rows hit the 1024-row cap):
+    //    unbuilt row 1500 beyond the cap cannot be built, so find must settle to 0 Hz idle.
+    let mut capped_rt = Runtime::new(
+        (),
+        |_: &(), _: &Cx| {
+            col().w(300.0).h(200.0).selectable().child(
+                col()
+                    .key("sc_capped")
+                    .w(300.0)
+                    .h(200.0)
+                    .scroll_y()
+                    .align(Align::Start)
+                    .child(
+                        list(
+                            "l",
+                            2000,
+                            |i| format!("r{i}"),
+                            |_: &(), _: &Cx, _| row().h(0.0),
+                        )
+                        .row_text(|_: &(), i| {
+                            if i == 1500 {
+                                "capped needle".into()
+                            } else {
+                                format!("row {i}")
+                            }
+                        }),
+                    ),
+            )
+        },
+        (300.0, 200.0),
+        1.0,
+        false,
+    );
+    capped_rt.set_row_budget(usize::MAX);
+    capped_rt.frame();
+    assert!(
+        capped_rt.rect_of("r1023").is_some() && capped_rt.rect_of("r1500").is_none(),
+        "list hit MAX_BUILT (1024) cap while row 1500 remains unbuilt"
+    );
+    assert_eq!(capped_rt.find("needle", &plain()).len(), 1);
+    for _ in 0..180 {
+        capped_rt.advance(1.0 / 30.0);
+        if !capped_rt.is_animating() {
+            break;
+        }
+    }
+    assert!(
+        capped_rt.rect_of("r1500").is_none(),
+        "row 1500 remains unbuilt past MAX_BUILT cap"
+    );
+    assert!(
+        !capped_rt.is_animating(),
+        "unbuilt row past MAX_BUILT cap must settle to 0 Hz idle"
+    );
+}
+
+#[test]
+fn low_row_budget_placeholder_match_still_reveals_and_settles() {
+    let mut rt = chat(
+        1000,
+        &[
+            (750, "The budgeted needle is here"),
+            (999, "The bottom placeholder needle"),
+        ],
+    );
+    rt.set_row_budget(1);
+    rt.frame();
+    assert!(rt.rect_of("t750").is_none(), "row 750 starts unbuilt");
+
+    let found = rt.find("needle", &plain());
+    assert_eq!(found.len(), 2);
+    until_built(&mut rt, "t750");
+
+    let sc = rt.rect_of("sc").unwrap();
+    let boxes = marks(&mut rt);
+    let (word, _) = boxes
+        .iter()
+        .find(|(_, c)| *c)
+        .expect("the current match is drawn once built");
+    let mid = word.y + word.h / 2.0;
+    assert!(
+        (mid - (sc.y + sc.h / 2.0)).abs() <= 1.0,
+        "match at {mid}, middle of view is {}",
+        sc.y + sc.h / 2.0
+    );
+
+    // Jump to the last row (off-center at the bottom edge), which stays a placeholder across
+    // multiple frames under `set_row_budget(1)` before being built and revealed.
+    assert_eq!(rt.find_next(), Some(1));
+    assert!(
+        rt.rect_of("t999").is_none(),
+        "row 999 starts as a placeholder on the first frame under a tight row budget"
+    );
+    until_built(&mut rt, "t999");
+    let t = rt.rect_of("t999").unwrap();
+    assert!(
+        t.y + t.h <= sc.y + sc.h + 0.5 && t.y >= sc.y - 0.5,
+        "last row is revealed inside the viewport: {t:?} in {sc:?}"
+    );
+
+    for _ in 0..240 {
+        rt.advance(1.0 / 30.0);
+        if !rt.is_animating() {
+            break;
+        }
+    }
+    assert!(
+        !rt.is_animating(),
+        "budgeted virtual list match must settle cleanly to 0 Hz idle"
+    );
+}
