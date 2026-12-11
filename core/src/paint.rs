@@ -1629,7 +1629,9 @@ fn spelling(
     }
 }
 
-/// A line under the composition in a field, thicker under the part the input method marks.
+/// A line under the composition in a field, thicker under the active clause or part the input
+/// method marks. Multi-clause compositions draw segmented underlines with a small visual gap
+/// between clauses so clause boundaries remain legible.
 fn composition(
     st: &FieldState,
     layout: &weft_text::TextLayout,
@@ -1640,19 +1642,34 @@ fn composition(
     let Some(range) = st.buf.preedit_range() else {
         return;
     };
-    let mut line = |range: std::ops::Range<usize>, thickness: f32| {
+    let mut line = |range: std::ops::Range<usize>, thickness: f32, gap: f32| {
         for r in layout.selection_rects(range) {
             let r = moved(r, origin.x, origin.y);
+            let inset = (gap * 0.5).min((r.w - 1.0).max(0.0) * 0.5);
             cmds.push(Cmd::Rect {
-                rect: Rect::new(r.x, r.bottom() - thickness - 1.0, r.w, thickness),
+                rect: Rect::new(
+                    r.x + inset,
+                    r.bottom() - thickness - 1.0,
+                    (r.w - 2.0 * inset).max(0.0),
+                    thickness,
+                ),
                 radii: Radii::ZERO,
                 paint: Paint::Solid(color),
             });
         }
     };
-    line(range, 1.0);
-    if let Some(marked) = st.buf.preedit_cursor().filter(|c| !c.is_empty()) {
-        line(marked, 2.0);
+    let clauses = st.buf.preedit_clauses();
+    if clauses.is_empty() {
+        line(range, 1.0, 0.0);
+        if let Some(marked) = st.buf.preedit_cursor().filter(|c| !c.is_empty()) {
+            line(marked, 2.0, 0.0);
+        }
+    } else {
+        let gap = if clauses.len() > 1 { 2.0 } else { 0.0 };
+        for clause in clauses {
+            let thickness = if clause.selected { 2.0 } else { 1.0 };
+            line(clause.range, thickness, gap);
+        }
     }
 }
 

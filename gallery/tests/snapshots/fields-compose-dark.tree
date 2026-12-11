@@ -1,0 +1,118 @@
+generic @0,0,1100,760 hov
+ list #sidebar @12,12,208,736 lb="Pages"
+  generic @21,21,190,72
+   text @33,33,166,30 t="weft"
+   text @33,65,166,16 t="gallery"
+  generic #pages @21,95,190,613 sc=0,0,0,65
+   listitem #nav-layout @21,95,190,32 lb="Layout" tab
+    text @33,102.5,43.35,17 t="Layout"
+   listitem #nav-text @21,129,190,32 lb="Text" tab
+    text @33,136.5,27.06,17 t="Text"
+   listitem #nav-surfaces @21,163,190,32 lb="Surfaces" tab
+    text @33,170.5,57.37,17 t="Surfaces"
+   listitem #nav-buttons @21,197,190,32 lb="Buttons and states" tab
+    text @33,204.5,121.25,17 t="Buttons and states"
+   listitem #nav-motion @21,231,190,32 lb="Motion" tab
+    text @33,238.5,44.59,17 t="Motion"
+   listitem #nav-scrolling @21,265,190,32 lb="Scrolling" tab
+    text @33,272.5,56.04,17 t="Scrolling"
+   listitem #nav-long @21,299,190,32 lb="Long list" tab
+    text @33,306.5,54.51,17 t="Long list"
+   listitem #nav-tokens @21,333,190,32 lb="Tokens" tab
+    text @33,340.5,45.63,17 t="Tokens"
+   listitem #nav-icons @21,367,190,32 lb="Icons" tab
+    text @33,374.5,34.6,17 t="Icons"
+   listitem #nav-rich @21,401,190,32 lb="Rich text" tab
+    text @33,408.5,56.4,17 t="Rich text"
+   listitem #nav-markdown @21,435,190,32 lb="Markdown" tab
+    text @33,442.5,66.96,17 t="Markdown"
+   listitem #nav-streaming @21,469,190,32 lb="Streaming" tab
+    text @33,476.5,65.84,17 t="Streaming"
+   listitem #nav-selection @21,503,190,32 lb="Selection" tab
+    text @33,510.5,60.06,17 t="Selection"
+   listitem #nav-fields @21,537,190,32 lb="Text fields" tab
+    text @33,544.5,69.29,17 t="Text fields"
+   listitem #nav-spelling @21,571,190,32 lb="Spelling" tab
+    text @33,578.5,51.5,17 t="Spelling"
+   listitem #nav-overlays @21,605,190,32 lb="Overlays" tab
+    text @33,612.5,55.96,17 t="Overlays"
+   listitem #nav-files @21,639,190,32 lb="Files" tab
+    text @33,646.5,29.59,17 t="Files"
+   listitem #nav-media @21,673,190,32 lb="Video and sound" tab
+    text @33,680.5,108.41,17 t="Video and sound"
+   listitem #nav-rtl @21,707,190,32 lb="Right to left" tab
+    text @33,714.5,75.33,17 t="Right to left"
+   listitem #nav-settings @21,741,190,32 lb="System settings" tab
+    text @33,748.5,103.41,17 t="System settings"
+  text @21,710,190,29 t="Tab, then the arrow keys"
+ generic #page-fields @232,12,856,736 hov
+  generic @240,20,840,48
+   heading @240,20,840,30 t="Text fields"
+   text @240,50,840,18 t="Fields of one line and of many, a placeholder, read-only and disabled, a message box."
+  generic @240,84,840,832 hov
+   generic @240,84,412,832 hov
+    generic @240,84,412,448 hov
+     heading @257,101,378,18 t="One line"
+     generic @257,131,378,384 hov
+      generic @257,131,378,53 hov
+       textbox #name @257,131,378,36 v="tiếng " ph="Your name" sel=[6,6] caret=6 hov tab sc=0,0,0,0 end
+       text @257,171,378,13 t="text_field with a placeholder; Enter submits"
+      text #greeting @257,196,378,16 t="Hello, Ada Lovelace."
+      generic @257,224,378,53
+       textbox #read-only @257,224,378,36 v="tiếng Việt, 日本語 and 👍🏽" sel=[0,21] caret=21 ro tab sc=0,0,0,0 end
+       text @257,264,378,13 t="read_only: selects and copies"
+      generic @257,289,378,53
+       textbox #off @257,289,378,36 v="Not for editing" sel=[15,15] caret=15 dis sc=0,0,0,0 end
+       text @257,329,378,13 t="disabled"
+      generic @257,354,378,53
+       textbox #short @257,354,378,36 v="tiếng Việt, " ph="At most twelve" sel=[12,12] caret=12 tab sc=0,0,0,0 end
+       text @257,394,378,13 t="max_len(12), counted in graphemes"
+      generic @257,419,378,36
+       button #fill-end @257,419,155.08,36 lb="Fill, caret at the end" tab
+        text @273,429,123.08,16 t="Fill, caret at the end"
+       button #fill-surname @420.08,419,175.77,36 lb="Fill, select the surname" tab
+        text @436.08,429,143.77,16 t="Fill, select the surname"
+      text @257,467,378,48 t="Act::set_caret and set_selection place the caret after the text is set, and leave the focus where it is unless the handler asks for it."
+    generic @240,548,412,140
+     heading @257,565,378,18 t="A secret"
+     generic @257,595,378,76
+      generic @257,595,378,36
+       password #password @257,595,304.02,36 mask len=15 ph="Password" sel=[0,15] caret=15 tab sc=0,0,0,0 end
+       button #show-password @569.02,595,65.98,36 lb="Show" tab
+        text @585.02,605,33.98,16 t="Show"
+      text @257,639,378,32 t="masked: dots, no copy or cut, no input method. The app drives the toggle."
+    generic @240,704,412,212
+     heading @257,721,378,18 t="Marks"
+     generic @257,751,378,148
+      generic @257,751,378,84
+       textbox #marked @257,751,378,54 v="Ask {user:7} about the docs, and see the report." sel=[48,48] caret=48 multi tab sc=0,0,0,0 end marks=[{"from":4,"kind":"mention","name":"Ada Lovelace","payload":"7","shown":"@Ada Lovelace","to":12},{"from":23,"kind":"link","payload":"https://example.org/docs","to":27}]
+       text @257,809,378,26 t="marks: a mention (shown as a name) and a link; the caret goes over each"
+      text #marks-readout @257,843,378,16 t="Nothing pressed yet."
+      text @257,867,378,32 t="Backspace takes a mark whole, and Copy gives what the text says."
+   generic @668,84,412,637
+    generic @668,84,412,213
+     heading @685,101,378,18 t="Many lines"
+     generic @685,131,378,149
+      generic @685,131,378,125
+       textbox #bio @685,131,378,108 v="Writes small tools.\nLikes plain text.\nthird\nfourth\nfifth\nsixth\nseventh" ph="A few words about you" sel=[70,70] caret=70 multi tab sc=0,36,0,36 end
+       text @685,243,378,13 t="text_area: two rows to five, then it scrolls"
+      text @685,264,378,16 t="Enter starts a line; Cmd+Enter submits. Undo is Cmd+Z."
+    generic @668,313,412,156
+     heading @685,330,378,18 t="A message box"
+     generic @685,360,378,92
+      generic @685,360,378,36
+       textbox #message @685,360,306.32,36 v="" ph="Write a message" multi pre="tiến" foc tab sc=0,0,0,0 end
+       button #send @999.32,360,63.68,36 lb="Send" dis
+        text @1015.32,370,31.68,16 t="Send" dis
+      text @685,408,378,16 t="Enter sends; Shift+Enter starts a new line."
+      text #sent-log @685,436,378,16 t="Nothing sent yet."
+    generic @668,485,412,236
+     heading @685,502,378,18 t="Caret read-back and a resizable area"
+     generic @685,532,378,172
+      generic @685,532,378,53
+       textbox #probe @685,532,378,36 v="Move the caret here" sel=[19,19] caret=19 tab sc=0,0,0,0 end
+       text @685,572,378,13 t="on_select: the caret and the selection"
+      text #caret-readout @685,593,378,16 t="Focus the field to see its caret."
+      generic @685,617,378,87
+       textbox #resizable @685,617,378,70 v="" ph="Drag the corner handle" multi tab sc=0,0,0,0 end
+       text @685,691,378,13 t="resizable: drag the corner, between 70 and 160 px"

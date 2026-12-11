@@ -530,6 +530,19 @@ impl<S> Runtime<S> {
         self.core.ime_marked(text, selected, replace)
     }
 
+    /// Sets marked (in-progress IME) text with explicit multi-clause spans in the focused field.
+    #[inline(always)]
+    pub fn ime_marked_with_clauses(
+        &mut self,
+        text: &str,
+        selected: std::ops::Range<usize>,
+        replace: Option<std::ops::Range<usize>>,
+        clauses: &[weft_platform::PreeditClause],
+    ) -> bool {
+        self.core
+            .ime_marked_with_clauses(text, selected, replace, clauses)
+    }
+
     /// Commits text from the input method into the focused field.
     #[inline(always)]
     pub fn ime_insert(&mut self, text: &str, replace: Option<std::ops::Range<usize>>) -> bool {

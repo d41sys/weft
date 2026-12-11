@@ -152,6 +152,18 @@ impl KeyEvent {
     }
 }
 
+/// One segment (clause) of an active IME composition, with its UTF-8 byte range inside the
+/// marked text and whether it is the currently selected/active clause.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PreeditClause {
+    /// UTF-8 byte range inside the marked text (`start <= end <= text.len()`), always on valid
+    /// UTF-8 character boundaries.
+    pub range: Range<usize>,
+    /// True when this clause is the active/selected conversion clause (e.g. macOS
+    /// `NSUnderlineStyleThick`), drawn with a thicker underline.
+    pub selected: bool,
+}
+
 /// What the person asked of the text that has the keys, from the menu: the edits every text
 /// control has.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -551,6 +563,20 @@ pub trait Scene {
     /// `selected` is the input method's own caret or highlighted part, in UTF-16 units of
     /// `text`. An empty `text` ends the marking.
     fn ime_marked(&mut self, _text: &str, _selected: Range<usize>, _replace: Option<Range<usize>>) {
+    }
+
+    /// Like [`Scene::ime_marked`], carrying explicit composition clauses parsed from the
+    /// platform's attributed marked string (e.g. macOS multi-clause Japanese/Chinese conversion).
+    /// Each clause's `range` is a UTF-8 byte range inside `text`. When `clauses` is empty, the
+    /// scene falls back to [`Scene::ime_marked`].
+    fn ime_marked_with_clauses(
+        &mut self,
+        text: &str,
+        selected: Range<usize>,
+        replace: Option<Range<usize>>,
+        _clauses: &[PreeditClause],
+    ) {
+        self.ime_marked(text, selected, replace);
     }
 
     /// The input method puts `text` in the text, in the place of `replace`, or, with none, of

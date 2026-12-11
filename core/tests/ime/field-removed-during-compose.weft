@@ -1,0 +1,21 @@
+# The focused field is removed while an input method is composing in it (for example a reply
+# arrives or a timer runs out). The composition does not stay stranded and Return reaches the
+# app instead of being swallowed or submitting a gone field. A field of the same key that comes
+# back starts clean.
+size 320 200
+focus line
+ime-preedit にほん
+expect line preedit = にほん
+
+press remove-line
+expect-missing line
+expect enters text = 0
+
+key Enter
+expect enters text = 1
+expect submits text = 0
+
+press restore-line
+focus line
+expect line preedit = ""
+expect line value = ""

@@ -207,8 +207,8 @@ pub use panel::{
 #[cfg(not(target_family = "wasm"))]
 pub use scene::OffscreenRenderer;
 pub use scene::{
-    Cursor, DrawReport, EditCommand, KeyEvent, Mods, Scene, Waker, WheelDelta, render_image,
-    run_scene,
+    Cursor, DrawReport, EditCommand, KeyEvent, Mods, PreeditClause, Scene, Waker, WheelDelta,
+    render_image, run_scene,
 };
 pub use settings::{SystemSettings, TEXT_SCALE_RANGE};
 pub use spell::{spell_check, spell_suggest};

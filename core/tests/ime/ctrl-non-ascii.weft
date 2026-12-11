@@ -1,0 +1,23 @@
+# Ctrl or Cmd held with a letter of another script (e.g. Cyrillic я or ж): shortcut chords
+# never type text into the field. When the host maps the physical key to its Latin counterpart
+# (Cmd+Z for undo), that chord runs as a shortcut.
+size 320 200
+focus line
+
+type до
+expect line value = до
+
+key я cmd
+expect line value = до
+key я ctrl
+expect line value = до
+key я cmd shift
+expect line value = до
+key ж cmd
+expect line value = до
+key ж alt cmd
+expect line value = до
+
+# The physical Latin shortcut chord (Cmd+Z) undoes the typed text.
+key z cmd
+expect line value = ""
