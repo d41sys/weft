@@ -453,7 +453,8 @@ impl<S: 'static> InputShell<S> {
             frame = frame.key(k);
         }
         if let Some(r) = self.role {
-            frame = frame.role(r);
+            // A shell with a role is the control tools see: it tells them its value is refused.
+            frame = frame.role(r).invalid(self.invalid);
         }
         if let Some(l) = self.label {
             frame = frame.label(l);

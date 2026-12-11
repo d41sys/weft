@@ -8,10 +8,10 @@
 use weft::{Builtin, Cx, El, Runtime, SystemSettings, col};
 use weft_gfx::{Cmd, DisplayList};
 use weft_kit::{
-    ContributionCalendar, DateRange, DateRangePicker, DateValue, GanttChart, GanttTask, Gauge,
-    GraphEdge, GraphNode, KanbanBoard, KanbanCard, KanbanColumn, LineChart, LineSeries, NodeGraph,
-    PasswordStrength, PieChart, PieSlice, PromptCard, PromptGrid, SignatureModel, SignaturePad,
-    Spoiler, StatusBar, StatusBarItem, Tone,
+    ContributionCalendar, DateRange, DateRangeModel, DateRangePicker, DateValue, GanttChart,
+    GanttTask, Gauge, GraphEdge, GraphNode, KanbanBoard, KanbanCard, KanbanColumn, LineChart,
+    LineSeries, NodeGraph, PasswordStrength, PieChart, PieSlice, PromptCard, PromptGrid,
+    SignatureModel, SignaturePad, Spoiler, StatusBar, StatusBarItem, Tone,
 };
 
 struct SigState {
@@ -217,11 +217,17 @@ fn view_prompt_grid(_: &(), cx: &Cx) -> El<()> {
     )
 }
 
-fn view_date_range(_: &(), cx: &Cx) -> El<()> {
-    let range = DateRange::new(DateValue::new(2026, 12, 1), DateValue::new(2026, 12, 7));
+fn trip() -> DateRangeModel {
+    DateRangeModel::new(DateRange::new(
+        DateValue::new(2026, 12, 1),
+        DateValue::new(2026, 12, 7),
+    ))
+}
+
+fn view_date_range(m: &DateRangeModel, cx: &Cx) -> El<DateRangeModel> {
     col()
         .w_full()
-        .child(DateRangePicker::new("dr", range).build(cx))
+        .child(DateRangePicker::new("dr", "Range", m, |m: &mut DateRangeModel| m).build(cx))
 }
 
 #[test]
@@ -244,7 +250,7 @@ fn all_twelve_final_modules_scale_text_and_stay_idle() {
     assert_scales_text("status_bar", (), view_status_bar, false);
     assert_scales_text("strength", (), view_strength, false);
     assert_scales_text("prompt_grid", (), view_prompt_grid, false);
-    assert_scales_text("date_range", (), view_date_range, false);
+    assert_scales_text("date_range", trip(), view_date_range, false);
 }
 
 #[test]
@@ -300,10 +306,10 @@ fn scaled_containers_expand_to_avoid_clipping_at_2x() {
         "node_graph card height must expand at 2.0x (1x={ng_h1:.1}, 2x={ng_h2:.1})"
     );
 
-    // DateRangePicker expands vertically at 2.0x so summary + calendar cells do not clip.
-    let mut dr = Runtime::new((), view_date_range, (800.0, 900.0), 2.0, false);
+    // DateRangePicker's segments grow along the line at 2.0x, so their digits do not clip.
+    let mut dr = Runtime::new(trip(), view_date_range, (800.0, 900.0), 2.0, false);
     dr.frame();
-    let dr_h1 = dr.rect_of("dr").expect("date range rect at 1x").h;
+    let dr_w1 = dr.rect_of("dr").expect("date range rect at 1x").w;
     dr.set_system(SystemSettings {
         text_scale: 2.0,
         ..SystemSettings::default()
@@ -311,9 +317,9 @@ fn scaled_containers_expand_to_avoid_clipping_at_2x() {
     dr.frame();
     dr.advance(1.0);
     dr.frame();
-    let dr_h2 = dr.rect_of("dr").expect("date range rect at 2x").h;
+    let dr_w2 = dr.rect_of("dr").expect("date range rect at 2x").w;
     assert!(
-        dr_h2 > dr_h1,
-        "date_range height must expand at 2.0x (1x={dr_h1:.1}, 2x={dr_h2:.1})"
+        dr_w2 > dr_w1,
+        "date_range width must expand at 2.0x (1x={dr_w1:.1}, 2x={dr_w2:.1})"
     );
 }

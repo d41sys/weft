@@ -9,8 +9,8 @@ use accesskit::{Action, ActionData, ActionRequest, NodeId, TreeId};
 use common::{has, list, node};
 use weft::{Cx, El, Runtime, col};
 use weft_kit::{
-    DateField, DateOrder, DateTimeField, DateTimeValue, DateValue, HourCycle, NumberEvent,
-    NumberInput, NumberModel, TimeField, TimeValue, Waveform,
+    DateField, DateOrder, DateTimeField, DateTimeValue, DateValue, NumberEvent, NumberInput,
+    NumberModel, TimeField, TimeValue, Waveform,
 };
 
 struct Ui {
@@ -66,14 +66,13 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
         )
         .child(
             TimeField::new("tf24", "Clock 24h", s.time24)
-                .hour_cycle(HourCycle::H24)
                 .show_seconds(true)
                 .on_change(|st: &mut Ui, _, t| st.time24 = t)
                 .build(cx),
         )
         .child(
             TimeField::new("tf12", "Clock 12h", s.time12)
-                .hour_cycle(HourCycle::H12)
+                .twelve_hour("AM", "PM")
                 .on_change(|st: &mut Ui, _, t| st.time12 = t)
                 .build(cx),
         )
@@ -200,7 +199,7 @@ fn date_field_segments_expose_ranges_and_respond_to_accesskit_adjust() {
     let y = node(&mut rt, "df:seg:0");
     let m = node(&mut rt, "df:seg:1");
     let d = node(&mut rt, "df:seg:2");
-    assert_eq!(y["role"], "slider");
+    assert_eq!(y["role"], "spin-button");
     assert_eq!(
         (y["now"].as_f64(), y["min"].as_f64(), y["max"].as_f64()),
         (Some(2024.0), Some(1.0), Some(9999.0))
@@ -251,16 +250,16 @@ fn date_field_segments_expose_ranges_and_respond_to_accesskit_adjust() {
 }
 
 #[test]
-fn time_and_datetime_fields_expose_slider_ranges_and_respond_to_adjust() {
+fn time_and_datetime_fields_expose_spin_button_ranges_and_respond_to_adjust() {
     let mut rt = runtime();
 
     // 24-hour TimeField with seconds.
     let hh = node(&mut rt, "tf24:hh");
     let mm = node(&mut rt, "tf24:mm");
     let ss = node(&mut rt, "tf24:ss");
-    assert_eq!(hh["role"], "slider");
-    assert_eq!(mm["role"], "slider");
-    assert_eq!(ss["role"], "slider");
+    assert_eq!(hh["role"], "spin-button");
+    assert_eq!(mm["role"], "spin-button");
+    assert_eq!(ss["role"], "spin-button");
     assert_eq!(
         (hh["now"].as_f64(), hh["min"].as_f64(), hh["max"].as_f64()),
         (Some(23.0), Some(0.0), Some(23.0))
@@ -290,7 +289,7 @@ fn time_and_datetime_fields_expose_slider_ranges_and_respond_to_adjust() {
 
     // 12-hour TimeField preserves PM when setting hour in 1..=12.
     let h12 = node(&mut rt, "tf12:hh");
-    assert_eq!(h12["role"], "slider");
+    assert_eq!(h12["role"], "spin-button");
     assert_eq!(
         (
             h12["now"].as_f64(),
@@ -318,9 +317,9 @@ fn time_and_datetime_fields_expose_slider_ranges_and_respond_to_adjust() {
     let dy = node(&mut rt, "dtf:yyyy");
     let dm = node(&mut rt, "dtf:mo");
     let dd = node(&mut rt, "dtf:dd");
-    assert_eq!(dy["role"], "slider");
-    assert_eq!(dm["role"], "slider");
-    assert_eq!(dd["role"], "slider");
+    assert_eq!(dy["role"], "spin-button");
+    assert_eq!(dm["role"], "spin-button");
+    assert_eq!(dd["role"], "spin-button");
     assert_eq!(dd["max"].as_f64(), Some(29.0));
 
     assert!(ask(&mut rt, "dtf:yyyy", Action::Increment, None));

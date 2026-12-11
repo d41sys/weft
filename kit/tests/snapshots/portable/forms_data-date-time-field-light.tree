@@ -194,8 +194,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,526
-    generic #page-date-time-field @280,68,800,510
+   generic @272,60,816,574
+    generic #page-date-time-field @280,68,800,558
      generic @280,68,800,92
       heading @280,68,800,34 t="DateTimeField"
       text @280,110,800,22 t="A date and a time in one field."
@@ -203,62 +203,70 @@ generic @0,0,1100,900
        generic @280,140,90.56,20
         text @289,143,72.56,14 t="Form controls"
        text @378.56,142,120.48,16 t="weft_kit::DateTimeField"
-     generic #date-time-field-basic @280,184,800,210
-      generic @301,205,758,42
+     generic #date-time-field-basic @280,184,800,258
+      generic @301,205,758,60
        heading @301,205,758,22 t="Date and time"
-       text @301,229,758,18 t="A date's segments then a time's, one value for both. Typing runs on from the day into the hour."
-      generic @301,259,758,66
-       generic @301,259,758,66
-        group #date-time-field-meeting @301,259,758,36 lb="Meeting"
-         generic #date-time-field-meeting:date @301,259,146.56,36
-          image @312,269.5,15,15 deco
-          slider #date-time-field-meeting:yyyy @329,263,41.65,28 lb="Year" tab
-           text @335,269.5,29.65,15 t="2026"
-          text @372.65,269.5,5.52,15 t="-"
-          slider #date-time-field-meeting:mo @380.17,263,26.98,28 lb="Month" tab
-           text @386.17,269.5,14.98,15 t="03"
-          text @409.15,269.5,5.52,15 t="-"
-          slider #date-time-field-meeting:dd @416.67,263,26.89,28 lb="Day" tab
-           text @422.67,269.5,14.89,15 t="20"
-         group #date-time-field-meeting:time @455.56,259,90.81,36 lb="Time"
-          image @466.56,269.5,15,15 deco
-          slider #date-time-field-meeting:time:hh @483.56,263,24.22,28 lb="Hour" foc tab
-           text @489.56,269.5,12.22,15 t="15"
-          text @509.78,269.5,3.46,15 t=":"
-          slider #date-time-field-meeting:time:mm @515.23,263,27.14,28 lb="Minute" tab
-           text @521.23,269.5,15.14,15 t="00"
-        text #date-time-field-readout @301,307,758,18 t="Meeting: 2026-03-20 15:00"
-      generic #date-time-field-basic:code @301,337,758,36
-       button #date-time-field-basic:code:header @301,337,758,36 lb="Code" tab
-        image #date-time-field-basic:code:header:chevron @313,348,14,14 deco
-        text @335,347,712,16 t="Code"
-       generic #date-time-field-basic:code:wrap @301,373,758,0
-     generic #date-time-field-12h @280,418,800,160
-      generic @301,439,758,22
-       heading @301,439,758,22 t="12-hour clock"
-      generic @301,473,758,36
-       group #date-time-field-12 @301,473,758,36 lb="Meeting"
-        generic #date-time-field-12:date @301,473,146.56,36
-         image @312,483.5,15,15 deco
-         slider #date-time-field-12:yyyy @329,477,41.65,28 lb="Year" tab
-          text @335,483.5,29.65,15 t="2026"
-         text @372.65,483.5,5.52,15 t="-"
-         slider #date-time-field-12:mo @380.17,477,26.98,28 lb="Month" tab
-          text @386.17,483.5,14.98,15 t="03"
-         text @409.15,483.5,5.52,15 t="-"
-         slider #date-time-field-12:dd @416.67,477,26.89,28 lb="Day" tab
-          text @422.67,483.5,14.89,15 t="20"
-        group #date-time-field-12:time @455.56,473,126.08,36 lb="Time"
-         image @466.56,483.5,15,15 deco
-         slider #date-time-field-12:time:hh @483.56,477,26.98,28 lb="Hour" tab
-          text @489.56,483.5,14.98,15 t="03"
-         text @512.54,483.5,3.46,15 t=":"
-         slider #date-time-field-12:time:mm @518,477,27.14,28 lb="Minute" tab
-          text @524,483.5,15.14,15 t="00"
-         button #date-time-field-12:time:ampm @547.14,477,30.5,28 lb="Period" tab
-          text @553.14,483.5,18.5,15 t="PM"
-      generic #date-time-field-12h:code @301,521,758,36
-       button #date-time-field-12h:code:header @301,521,758,36 lb="Code" tab
-        image #date-time-field-12h:code:header:chevron @313,532,14,14 deco
-        text @335,531,712,16 t="Code"
-       generic #date-time-field-12h:code:wrap @301,557,758,0
+       text @301,229,758,36 t="A date's segments then a time's, one value for both. Typing runs on from the day into the hour; the calendar button picks the day and keeps the time."
+      generic @301,277,758,66
+       generic @301,277,758,66
+        group #date-time-field-meeting @301,277,255.98,36 lb="Meeting"
+         generic @301,277,255.98,36
+          generic #date-time-field-meeting:date @301,277,157.17,36
+           spinbutton #date-time-field-meeting:yyyy @312,281,41.65,28 lb="Year" tab
+            text @318,287.5,29.65,15 t="2026"
+           text @355.65,287.5,4.32,15 t="/"
+           spinbutton #date-time-field-meeting:mo @361.97,281,26.98,28 lb="Month" tab
+            text @367.97,287.5,14.98,15 t="03"
+           text @390.96,287.5,4.32,15 t="/"
+           spinbutton #date-time-field-meeting:dd @397.28,281,26.89,28 lb="Day" tab
+            text @403.28,287.5,14.89,15 t="20"
+           button #date-time-field-meeting:trigger @426.17,281,28,28 lb="Calendar" tab
+            image @433.17,288,14,14 deco
+          group #date-time-field-meeting:time @466.17,277,90.81,36 lb="Time"
+           image @477.17,287.5,15,15 deco
+           spinbutton #date-time-field-meeting:time:hh @494.17,281,24.22,28 lb="Hour" foc tab
+            text @500.17,287.5,12.22,15 t="15"
+           text @520.38,287.5,3.46,15 t=":"
+           spinbutton #date-time-field-meeting:time:mm @525.84,281,27.14,28 lb="Minute" tab
+            text @531.84,287.5,15.14,15 t="00"
+        text #date-time-field-readout @301,325,758,18 t="Meeting: 2026-03-20 15:00"
+      generic @301,355,758,18
+       generic @301,355,758,18
+        text @301,355,7.31,18 t="•"
+        text @316.31,355,742.69,18 t="Pasting a date and a time (2026-03-20 14:00), or either alone, fills the segments."
+      generic #date-time-field-basic:code @301,385,758,36
+       button #date-time-field-basic:code:header @301,385,758,36 lb="Code" tab
+        image #date-time-field-basic:code:header:chevron @313,396,14,14 deco
+        text @335,395,712,16 t="Code"
+       generic #date-time-field-basic:code:wrap @301,421,758,0
+     generic #date-time-field-12h @280,466,800,160
+      generic @301,487,758,22
+       heading @301,487,758,22 t="12-hour clock"
+      generic @301,521,758,36
+       group #date-time-field-12 @301,521,291.28,36 lb="Call"
+        generic @301,521,291.28,36
+         generic #date-time-field-12:date @301,521,157.01,36
+          spinbutton #date-time-field-12:yyyy @312,525,41.65,28 lb="Year" tab
+           text @318,531.5,29.65,15 t="2026"
+          text @355.65,531.5,4.32,15 t="/"
+          spinbutton #date-time-field-12:mo @361.97,525,26.98,28 lb="Month" tab
+           text @367.97,531.5,14.98,15 t="03"
+          text @390.96,531.5,4.32,15 t="/"
+          spinbutton #date-time-field-12:dd @397.28,525,26.73,28 lb="Day" tab
+           text @403.28,531.5,14.73,15 t="23"
+          button #date-time-field-12:trigger @426.01,525,28,28 lb="Calendar" tab
+           image @433.01,532,14,14 deco
+         group #date-time-field-12:time @466.01,521,126.27,36 lb="Time"
+          image @477.01,531.5,15,15 deco
+          spinbutton #date-time-field-12:time:hh @494.01,525,27.32,28 lb="Hour" tab
+           text @500.01,531.5,15.32,15 t="04"
+          text @523.33,531.5,3.46,15 t=":"
+          spinbutton #date-time-field-12:time:mm @528.79,525,26.98,28 lb="Minute" tab
+           text @534.79,531.5,14.98,15 t="30"
+          spinbutton #date-time-field-12:time:ampm @557.77,525,30.5,28 lb="Period" tab
+           text @563.77,531.5,18.5,15 t="PM"
+      generic #date-time-field-12h:code @301,569,758,36
+       button #date-time-field-12h:code:header @301,569,758,36 lb="Code" tab
+        image #date-time-field-12h:code:header:chevron @313,580,14,14 deco
+        text @335,579,712,16 t="Code"
+       generic #date-time-field-12h:code:wrap @301,605,758,0

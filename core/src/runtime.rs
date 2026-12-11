@@ -1914,8 +1914,8 @@ impl RuntimeCore {
         self.act(|s, a| h(s, a, ev))
     }
 
-    /// What a key does that no `on_key` took: copy, select all, Tab, Enter and Space on a
-    /// button, the scroll keys.
+    /// What a key does that no `on_key` took: copy, select all, paste into an element that
+    /// takes one (`El::on_text_paste`), Tab, Enter and Space on a button, the scroll keys.
     fn default_key(&mut self, focus: Option<usize>, ev: &KeyEvent) -> bool {
         if context::is_context_key(ev) {
             return self.context_key(focus);
@@ -1936,6 +1936,7 @@ impl RuntimeCore {
             match ev.key.to_ascii_lowercase().as_str() {
                 "c" => return self.copy_selected(false),
                 "a" => return self.select_all_content(),
+                "v" if self.focused_field().is_none() => return self.paste_outside_fields(None),
                 _ => {}
             }
         }

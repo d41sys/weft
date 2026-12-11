@@ -56,6 +56,7 @@ pub(crate) type ItemDropHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &ItemDrop)>
 pub(crate) type ContextHandler = Rc<dyn Fn(&mut AnyState, &mut Act, ContextEvent)>;
 pub(crate) type AdjustHandler = Rc<dyn Fn(&mut AnyState, &mut Act, Adjust)>;
 pub(crate) type ExpandHandler = Rc<dyn Fn(&mut AnyState, &mut Act, bool)>;
+pub(crate) type TextPasteHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &str)>;
 
 /// The timer of `on_interval`.
 #[derive(Clone)]
@@ -244,6 +245,9 @@ pub enum Role {
     Summary,
     /// A control that takes a value from a range: a slider.
     Slider,
+    /// A value stepped up and down by keys and typed in: a segment of a date or a time, a
+    /// number field. Its range and value are told like a slider's.
+    SpinButton,
     /// One choice of a radio group (or a segmented control); `checked` says which is taken.
     Radio,
     /// A set of choices of which one is taken.
@@ -336,6 +340,7 @@ impl Role {
             Role::Disclosure => "disclosure",
             Role::Summary => "summary",
             Role::Slider => "slider",
+            Role::SpinButton => "spinbutton",
             Role::Radio => "radio",
             Role::RadioGroup => "radiogroup",
             Role::Tab => "tab",
@@ -729,6 +734,8 @@ pub(crate) struct Props {
     pub on_focus: Option<HoverHandler>,
     /// What an assistive tool's increment, decrement and set-value do.
     pub on_adjust: Option<AdjustHandler>,
+    /// What text pasted while the focus is in the element, and in no text field, does.
+    pub on_text_paste: Option<TextPasteHandler>,
     /// What an assistive tool's expand and collapse do, when a press does something else.
     pub on_expand: Option<ExpandHandler>,
     /// What each of the custom actions (`a11y_action`) does, in the order they were added.
@@ -902,6 +909,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             phased: None,
             on_focus: None,
             on_adjust: None,
+            on_text_paste: None,
             on_expand: None,
             on_custom: Vec::new(),
         },
@@ -1828,6 +1836,18 @@ impl<S: 'static> El<S> {
     ) -> Self {
         self.p().on_key = Some(Rc::new(move |s, a, ev| {
             handler(downcast_mut::<S>(s), a, ev)
+        }));
+        self
+    }
+
+    /// Runs with the text of a paste (Cmd+V, the Paste item of a menu) while this element or
+    /// something inside it has the focus and no text field does: a control made of parts that
+    /// are not fields (a date typed in segments) takes a whole value pasted at once. The
+    /// nearest such element around the focus gets it.
+    #[track_caller]
+    pub fn on_text_paste(mut self, handler: impl Fn(&mut S, &mut Act, &str) + 'static) -> Self {
+        self.p().on_text_paste = Some(Rc::new(move |s, a, text| {
+            handler(downcast_mut::<S>(s), a, text)
         }));
         self
     }

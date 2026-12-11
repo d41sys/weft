@@ -9,15 +9,14 @@ use weft_kit::{
     Accordion, AccordionItem, AlertDialog, AspectRatio, AvatarGroup, Banner, BarChart, BarPoint,
     ButtonGroup, CalendarMonth, Carousel, CodeEditor, Collapsible, ColorPicker, Command,
     CommandGroup, CommandItem, CommandModel, CopyButton, DatePicker, DatePickerModel,
-    DateTimeField, DateTimeValue, DateValue, DisclosureState, Divider, Edge, Grip, HourCycle, Hsv,
-    ImageZoom, IndentStyle, InputOtp, InputOtpModel, Kbd, KbdVariant, LineChart, LineSeries, List,
-    ListItem, ListNav, Note, NoteStepStatus, Pagination, PopupItem, PopupList, ProgressCircle,
-    RangeSlider, RangeSliderModel, Rating, RollingText, RovingAxis, RovingFocus, RovingOutcome,
-    ScrollBar, SettingsCard, SettingsRow, Sheet, ShortcutChord, ShortcutRecorder,
-    ShortcutRecorderModel, Skeleton, SortableItem, SortableList, Spinner, Split, SplitAxis,
-    StatCard, StepItem, StepState, Steps, Swatch, SwatchPicker, TextInput, Textarea, TimeField,
-    TimeValue, Toggle, ToggleGroup, ToggleGroupItem, Tone, Tooltip, TooltipModel, WindowTitlebar,
-    ZoomPan, ZoomPanModel,
+    DateTimeField, DateTimeValue, DateValue, DisclosureState, Divider, Edge, Grip, Hsv, ImageZoom,
+    IndentStyle, InputOtp, InputOtpModel, Kbd, KbdVariant, LineChart, LineSeries, List, ListItem,
+    ListNav, Note, NoteStepStatus, Pagination, PopupItem, PopupList, ProgressCircle, RangeSlider,
+    RangeSliderModel, Rating, RollingText, RovingAxis, RovingFocus, RovingOutcome, ScrollBar,
+    SettingsCard, SettingsRow, Sheet, ShortcutChord, ShortcutRecorder, ShortcutRecorderModel,
+    Skeleton, SortableItem, SortableList, Spinner, Split, SplitAxis, StatCard, StepItem, StepState,
+    Steps, Swatch, SwatchPicker, TextInput, Textarea, TimeField, TimeValue, Toggle, ToggleGroup,
+    ToggleGroupItem, Tone, Tooltip, TooltipModel, WindowTitlebar, ZoomPan, ZoomPanModel,
 };
 
 struct State {
@@ -148,7 +147,7 @@ fn view(s: &State, cx: &Cx) -> El<State> {
         )
         .child(
             CalendarMonth::new("cal", 2026, 12)
-                .selected(s.date.selected())
+                .selected(Some(s.date.value()))
                 .today(Some(DateValue::new(2026, 12, 4)))
                 .on_select(|st: &mut State, _, d| st.date.select(d))
                 .build(cx),
@@ -160,7 +159,7 @@ fn view(s: &State, cx: &Cx) -> El<State> {
         )
         .child(
             TimeField::new("tf", "Time", s.time)
-                .hour_cycle(HourCycle::H12)
+                .twelve_hour("AM", "PM")
                 .show_seconds(true)
                 .on_change(|st: &mut State, _, t| st.time = t)
                 .build(cx),
@@ -450,10 +449,7 @@ fn every_design_system_component_mounts_and_interacts_cleanly() {
     assert!(rt.state().date.is_open());
     let _ = rt.frame();
     assert!(rt.press_key("dp:cal:2026-12-10"));
-    assert_eq!(
-        rt.state().date.selected(),
-        Some(DateValue::new(2026, 12, 10))
-    );
+    assert_eq!(rt.state().date.value(), DateValue::new(2026, 12, 10));
     assert!(!rt.state().date.is_open());
 
     // Step ratio Split divider via keyboard

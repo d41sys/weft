@@ -54,17 +54,86 @@ type 4
 settle
 expect date-input-due-readout text = "Due 2026-04-02"
 
-# DatePicker: the trigger opens a month; picking a day closes it.
+# DateInput: a separator ends a segment early; a whole date pasted fills every segment; the
+# bounds hold a date past them.
+focus date-input-release:seg:1
+type 1/
+settle
+expect date-input-release:seg:2 focused = true
+expect date-input-readout text = "Release: 2027-01-02"
+paste 2026-11-30
+settle
+expect date-input-readout text = "Release: 2026-11-30"
+paste 2026-02-30
+settle
+expect date-input-readout text = "Release: 2026-11-30"
+focus date-input-window:seg:0
+type 2027
+settle
+expect date-input-window-readout text = "Booking: 2027-03-18"
+expect-a11y date-input-window states contains invalid
+snapshot forms_data-date-input-bounds-light
+dark on
+settle
+snapshot forms_data-date-input-bounds-dark
+dark off
+settle
+focus date-input-window:seg:1
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+settle
+expect date-input-window-readout text = "Booking: 2026-03-18"
+
+# DatePicker: a field typed in segments; its button opens a month on the field's day, and
+# picking a day closes it.
 press nav:/form-controls/date-picker
 settle
 expect page-date-picker w > 600
+expect-a11y date-picker-due:field role = "group"
 press date-picker-due:trigger
 settle
 expect date-picker-due:cal w > 200
+expect date-picker-due:cal:2026-03-24 focused = true
+expect-a11y date-picker-due:trigger states contains expanded
 snapshot forms_data-date-picker-open-light
+dark on
+settle
+snapshot forms_data-date-picker-open-dark
+dark off
+settle
 press date-picker-due:cal:2026-03-27
 settle
 expect-missing date-picker-due:cal
+expect date-picker-readout text = "Due: 2026-03-27"
+expect date-picker-due:trigger focused = true
+expect-a11y date-picker-due:seg:2 value = "27"
+
+# DatePicker typing: the field takes digits and a pasted date; the calendar opens on the typed
+# month, and Alt+Down opens it from the field.
+focus date-picker-due:seg:0
+type 2028
+type 7
+settle
+expect date-picker-readout text = "Due: 2028-07-27"
+snapshot forms_data-date-picker-typed-light
+dark on
+settle
+snapshot forms_data-date-picker-typed-dark
+dark off
+settle
+focus date-picker-due:seg:1
+key ArrowDown alt
+settle
+expect date-picker-due:cal:2028-07-27 focused = true
+expect date-picker-due:cal:title label = "July 2028"
+key Escape
+settle
+expect-missing date-picker-due:cal
+focus date-picker-due:seg:0
+paste 2026-03-27
+settle
 expect date-picker-readout text = "Due: 2026-03-27"
 press date-picker-month:2026-03-12
 settle
@@ -166,20 +235,39 @@ press date-picker-month:month:2
 settle
 expect date-picker-month:2022-02-14 w > 10
 
-# DateRangePicker: two presses make a range; a preset jumps to one.
+# DateRangePicker: typed in two frames, or picked in one calendar: two presses make a range;
+# a preset sets one.
 press nav:/form-controls/date-range-picker
 settle
 expect page-date-range-picker w > 600
+expect-a11y date-range-picker-trip:end name = "End date"
+press date-range-picker-trip:trigger
+settle
 press date-range-picker-trip:cal:2026-03-02
+settle
+snapshot forms_data-date-range-picker-light
+dark on
+settle
+snapshot forms_data-date-range-picker-dark
+dark off
+settle
 press date-range-picker-trip:cal:2026-03-05
 settle
 expect date-range-picker-readout text = "2026-03-02 → 2026-03-05 (4 days)"
-snapshot forms_data-date-range-picker-light
+expect-missing date-range-picker-trip:ov
+focus date-range-picker-trip:end:seg:2
+type 09
+settle
+expect date-range-picker-readout text = "2026-03-02 → 2026-03-09 (8 days)"
+press date-range-picker-trip:trigger
+settle
 press date-range-picker-trip:preset:0
 settle
 expect date-range-picker-readout text = "2026-03-12 → 2026-03-18 (7 days)"
 
 # DateRangePicker months: the range's month is marked like its days; a month goes back to them.
+press date-range-picker-trip:trigger
+settle
 press date-range-picker-trip:cal:title
 settle
 expect-a11y date-range-picker-trip:cal:month:3 states contains selected
@@ -211,6 +299,27 @@ settle
 expect-a11y time-field-alarm:hh value = "10"
 expect-a11y time-field-alarm:ampm value = "AM"
 
+# TimeField: a whole time pasted; a time typed past the bounds is kept invalid, a step is held.
+focus time-field-start:mm
+paste 2:15 PM
+settle
+expect time-field-readout text = "Starts at 14:15:00"
+focus time-field-shift:hh
+type 6
+settle
+expect time-field-shift-readout text = "Shift starts at 06:00:00"
+expect-a11y time-field-shift states contains invalid
+snapshot forms_data-time-field-bounds-light
+dark on
+settle
+snapshot forms_data-time-field-bounds-dark
+dark off
+settle
+focus time-field-shift:mm
+key ArrowUp
+settle
+expect time-field-shift-readout text = "Shift starts at 08:00:00"
+
 press nav:/form-controls/date-time-field
 settle
 expect page-date-time-field w > 600
@@ -224,3 +333,28 @@ type 25
 type 9
 settle
 expect date-time-field-readout text = "Meeting: 2026-03-25 09:00"
+
+# DateTimeField: the date frame's button opens a calendar with its months and years; a day
+# picked keeps the time, and a whole date and time can be pasted.
+press date-time-field-meeting:trigger
+settle
+expect date-time-field-meeting:cal:2026-03-25 focused = true
+press date-time-field-meeting:cal:title
+settle
+expect date-time-field-meeting:cal:month:3 w > 40
+snapshot forms_data-date-time-field-months-light
+dark on
+settle
+snapshot forms_data-date-time-field-months-dark
+dark off
+settle
+press date-time-field-meeting:cal:month:4
+settle
+press date-time-field-meeting:cal:2026-04-07
+settle
+expect-missing date-time-field-meeting:cal
+expect date-time-field-readout text = "Meeting: 2026-04-07 09:00"
+focus date-time-field-meeting:time:mm
+paste 2026-05-12 16:45
+settle
+expect date-time-field-readout text = "Meeting: 2026-05-12 16:45"
