@@ -95,11 +95,7 @@ fn time(s: &str) -> Option<f64> {
         return None;
     }
     let frac = format!("0.{millis}").parse::<f64>().ok()?;
-    if !frac.is_finite() {
-        return None;
-    }
-    let total = f64::from(h) * 3600.0 + f64::from(m) * 60.0 + f64::from(sec) + frac;
-    total.is_finite().then_some(total)
+    Some(f64::from(h) * 3600.0 + f64::from(m) * 60.0 + f64::from(sec) + frac)
 }
 
 /// The words of a cue: tags dropped, W3C WebVTT §6.2 character references decoded in one pass.
