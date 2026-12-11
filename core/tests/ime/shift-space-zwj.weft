@@ -1,0 +1,24 @@
+# A keyboard layout whose Shift+Space types a zero-width joiner (U+200D, Persian/Arabic): the
+# host sends the joiner character with Shift held, and the field inserts the joiner with no
+# stray space. Backspace takes the following letter and then the joiner together with its
+# preceding letter. A named Space with Shift still types a space.
+size 320 200
+focus line
+
+type می
+# Shift+Space on a Persian layout delivers U+200D (zero-width joiner) rather than Space.
+key ‍ shift
+expect line value = می‍
+expect line caret = 2
+
+type ن
+expect line value = می‍ن
+
+# Backspace removes ن, then ی+ZWJ as one grapheme: no stray space remains.
+key Backspace
+key Backspace
+expect line value = م
+
+# Named Space with Shift still inserts a space.
+key Space shift
+expect line value = "م "

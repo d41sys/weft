@@ -669,6 +669,7 @@ pub(crate) struct Props {
     /// For which modifiers the element's `on_wheel` takes the wheel from what is inside it.
     pub wheel_claim: Option<Rc<dyn Fn(Mods) -> bool>>,
     pub on_key: Option<KeyHandler>,
+    pub shortcuts: Option<Box<crate::shortcuts::RawShortcuts>>,
     pub on_context_menu: Option<ContextHandler>,
     pub hover_fill: Option<Color>,
     pub pressed_fill: Option<Color>,
@@ -884,6 +885,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             on_wheel: None,
             wheel_claim: None,
             on_key: None,
+            shortcuts: None,
             on_context_menu: None,
             hover_fill: None,
             pressed_fill: None,

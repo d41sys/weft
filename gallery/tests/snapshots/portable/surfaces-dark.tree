@@ -42,8 +42,10 @@ generic @0,0,1100,900
     text @33,681.5,111.67,17 t="Video and sound"
    listitem #nav-rtl @21,708,190,32 lb="Right to left" tab
     text @33,715.5,75.39,17 t="Right to left"
-   listitem #nav-settings @21,742,190,32 lb="System settings" tab
-    text @33,749.5,105.4,17 t="System settings"
+   listitem #nav-accessibility @21,742,190,32 lb="Accessibility" tab
+    text @33,749.5,83.45,17 t="Accessibility"
+   listitem #nav-settings @21,776,190,32 lb="System settings" tab
+    text @33,783.5,105.4,17 t="System settings"
   text @21,849,190,30 t="Tab, then the arrow keys"
  generic #page-surfaces @232,12,856,876
   generic @240,20,840,50

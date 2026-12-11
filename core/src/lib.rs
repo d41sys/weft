@@ -78,7 +78,8 @@
 //! file panels and the answer comes to `Runtime::on_file_choice`; `El::on_drop` hears files
 //! dragged onto the window (a script or test sends them with `Runtime::drop_files`);
 //! `Act::open_url` opens a link in the person's default handler; `Shortcuts` is a table of chords
-//! and actions, set with `Runtime::set_shortcuts`, whose chords a menu shows.
+//! and actions, set for the window with `Runtime::set_shortcuts` (whose chords a menu shows) or
+//! attached to a focused subtree with `El::shortcuts`.
 //!
 //! A scroll view says where it is: `El::on_scroll` and `Cx::scroll` give a [`ScrollState`] (offset,
 //! content, viewport, at the end), and `Act::scroll_to_row` takes an [`Align`]. `Act::set_caret`
@@ -217,17 +218,16 @@ pub use weft_platform::OffscreenRenderer;
 pub use weft_platform::metal;
 pub use weft_platform::{
     Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, HotKeyEvent, ImageFormat, Insets,
-    Lifetime, Pacing, SystemSettings, Vsync, WheelDelta, WindowId, WindowLevel, WindowOptions,
-    WindowPlace,
+    Lifetime, Pacing, PreeditClause, SystemSettings, Vsync, WheelDelta, WindowId, WindowLevel,
+    WindowOptions, WindowPlace,
 };
 pub use weft_platform::{CountingAlloc, Dragged, HeapUse, ProcessMemory, heap_use, process_memory};
 pub use weft_platform::{GestureEvent, GestureKind, GesturePhase};
-pub use weft_text::{FontFeatures, Ligatures, SmallCaps, first_strong};
+pub use weft_text::{FontFeatures, FontSystem, Ligatures, SmallCaps, first_strong};
 pub use window::Window;
 pub use zoom::{ZoomView, picture_view};
 
 use weft_platform::Scene;
-use weft_text::FontSystem;
 
 impl Scene for RuntimeCore {
     fn resize(&mut self, size: Size, scale: f32) {
@@ -350,6 +350,16 @@ impl Scene for RuntimeCore {
         RuntimeCore::ime_marked(self, text, selected, replace);
     }
 
+    fn ime_marked_with_clauses(
+        &mut self,
+        text: &str,
+        selected: std::ops::Range<usize>,
+        replace: Option<std::ops::Range<usize>>,
+        clauses: &[weft_platform::PreeditClause],
+    ) {
+        RuntimeCore::ime_marked_with_clauses(self, text, selected, replace, clauses);
+    }
+
     fn ime_insert(&mut self, text: &str, replace: Option<std::ops::Range<usize>>) {
         RuntimeCore::ime_insert(self, text, replace);
     }
@@ -376,6 +386,10 @@ impl Scene for RuntimeCore {
 
     fn drawn(&mut self, report: weft_platform::DrawReport) {
         RuntimeCore::frame_drawn(self, report);
+    }
+
+    fn wants_gpu_timing(&self) -> bool {
+        RuntimeCore::wants_gpu_timing(self)
     }
 
     fn finished(&mut self) {
@@ -437,6 +451,10 @@ impl Scene for RuntimeCore {
 
     fn drop_action(&self) -> Option<DropAction> {
         RuntimeCore::drop_action(self)
+    }
+
+    fn prefers_drop(&mut self, preferred: &Dragged, fallback: &Dragged, at: Point) -> bool {
+        RuntimeCore::prefers_drop(self, preferred, fallback, at)
     }
 
     fn drag_out(&mut self) -> Option<weft_platform::DragOut> {
@@ -530,6 +548,14 @@ impl Scene for RuntimeCore {
 
     fn add_font(&mut self, data: Vec<u8>) -> Result<Vec<String>, String> {
         RuntimeCore::register_font(self, data)
+    }
+
+    fn shared_fonts(&mut self) -> Option<FontSystem> {
+        Some(RuntimeCore::fonts(self))
+    }
+
+    fn share_fonts(&mut self, fonts: FontSystem) {
+        RuntimeCore::set_fonts(self, fonts);
     }
 
     fn close_requested(&mut self) -> bool {
@@ -658,6 +684,16 @@ impl<S: 'static> Scene for Runtime<S> {
     ) {
         self.core.ime_marked(text, selected, replace);
     }
+    fn ime_marked_with_clauses(
+        &mut self,
+        text: &str,
+        selected: std::ops::Range<usize>,
+        replace: Option<std::ops::Range<usize>>,
+        clauses: &[weft_platform::PreeditClause],
+    ) {
+        self.core
+            .ime_marked_with_clauses(text, selected, replace, clauses);
+    }
     fn ime_insert(&mut self, text: &str, replace: Option<std::ops::Range<usize>>) {
         self.core.ime_insert(text, replace);
     }
@@ -678,6 +714,9 @@ impl<S: 'static> Scene for Runtime<S> {
     }
     fn drawn(&mut self, report: weft_platform::DrawReport) {
         Scene::drawn(&mut self.core, report);
+    }
+    fn wants_gpu_timing(&self) -> bool {
+        Scene::wants_gpu_timing(&self.core)
     }
     fn finished(&mut self) {
         Scene::finished(&mut self.core);
@@ -717,6 +756,9 @@ impl<S: 'static> Scene for Runtime<S> {
     }
     fn drop_action(&self) -> Option<DropAction> {
         Scene::drop_action(&self.core)
+    }
+    fn prefers_drop(&mut self, preferred: &Dragged, fallback: &Dragged, at: Point) -> bool {
+        Scene::prefers_drop(&mut self.core, preferred, fallback, at)
     }
     fn drag_out(&mut self) -> Option<weft_platform::DragOut> {
         Scene::drag_out(&mut self.core)
@@ -780,6 +822,12 @@ impl<S: 'static> Scene for Runtime<S> {
     }
     fn add_font(&mut self, data: Vec<u8>) -> Result<Vec<String>, String> {
         Scene::add_font(&mut self.core, data)
+    }
+    fn shared_fonts(&mut self) -> Option<FontSystem> {
+        Scene::shared_fonts(&mut self.core)
+    }
+    fn share_fonts(&mut self, fonts: FontSystem) {
+        Scene::share_fonts(&mut self.core, fonts);
     }
     fn close_requested(&mut self) -> bool {
         Scene::close_requested(&mut self.core)

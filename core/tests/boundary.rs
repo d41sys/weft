@@ -16,14 +16,40 @@ fn sources(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
+const NON_HOST_CRATES: &[&str] = &[
+    "base",
+    "anim",
+    "edit",
+    "gfx",
+    "md",
+    "kit",
+    "core",
+    "catalog",
+    "gallery",
+    "weft",
+    "cli",
+    "examples/hello",
+    "mobile",
+];
+
 #[test]
 fn no_crate_but_the_platform_and_the_text_engine_names_a_system_api() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let banned = ["objc2", "core_foundation", "core_text", "target_os"];
+    let banned = [
+        "objc2",
+        "core_foundation",
+        "core_text",
+        "target_os",
+        "windows_sys",
+        "web_sys",
+        "js_sys",
+        "wasm_bindgen",
+        "zbus",
+        "jni",
+        "ndk_context",
+    ];
     let mut found = Vec::new();
-    for krate in [
-        "base", "anim", "edit", "gfx", "md", "kit", "core", "catalog", "gallery", "weft", "cli",
-    ] {
+    for krate in NON_HOST_CRATES {
         let mut files = Vec::new();
         sources(&root.join(krate).join("src"), &mut files);
         for file in files {
@@ -39,27 +65,57 @@ fn no_crate_but_the_platform_and_the_text_engine_names_a_system_api() {
 }
 
 #[test]
-fn core_manifest_has_no_system_objc_dependencies() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let manifest = std::fs::read_to_string(root.join("Cargo.toml")).unwrap();
-    assert!(
-        !manifest.contains("objc2"),
-        "core/Cargo.toml must not depend directly on objc2 crates"
-    );
+fn non_host_manifests_have_no_system_host_dependencies() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let banned = [
+        "objc2",
+        "windows-sys",
+        "web-sys",
+        "js-sys",
+        "wasm-bindgen",
+        "jni",
+        "ndk-context",
+        "zbus",
+    ];
+    let mut found = Vec::new();
+    for krate in NON_HOST_CRATES {
+        let path = root.join(krate).join("Cargo.toml");
+        let manifest = std::fs::read_to_string(&path).unwrap();
+        for dep in banned {
+            if manifest.contains(dep) {
+                found.push(format!("{} depends on `{dep}`", path.display()));
+            }
+        }
+    }
+    assert!(found.is_empty(), "{found:#?}");
 }
 
 #[test]
 fn all_non_host_crates_forbid_unsafe_code() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    for krate in [
-        "base", "anim", "edit", "md", "kit", "core", "gfx", "catalog", "weft", "cli",
-    ] {
-        let lib = root.join(krate).join("src/lib.rs");
-        let text = std::fs::read_to_string(&lib).unwrap();
+    // `mobile/src/lib.rs` expands `#[unsafe(no_mangle)]` via `weft_platform::mobile_main!`.
+    let roots = [
+        "base/src/lib.rs",
+        "anim/src/lib.rs",
+        "edit/src/lib.rs",
+        "md/src/lib.rs",
+        "kit/src/lib.rs",
+        "core/src/lib.rs",
+        "gfx/src/lib.rs",
+        "catalog/src/lib.rs",
+        "weft/src/lib.rs",
+        "cli/src/lib.rs",
+        "cli/src/main.rs",
+        "gallery/src/main.rs",
+        "examples/hello/src/main.rs",
+    ];
+    for rel in roots {
+        let path = root.join(rel);
+        let text = std::fs::read_to_string(&path).unwrap();
         assert!(
             text.contains("#![forbid(unsafe_code)]"),
             "{} must declare #![forbid(unsafe_code)]",
-            lib.display()
+            path.display()
         );
     }
 }

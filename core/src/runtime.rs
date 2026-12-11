@@ -52,6 +52,7 @@ macro_rules! view_cx {
         let pictures = $rt.picture_snapshot();
         let media = $rt.media_snapshot();
         let $drag = $rt.drag_view();
+        let drop_rejections = $rt.drop_rejections();
         let $cx = Cx::new(&$rt.theme, $rt.size, $rt.scale, $rt.reduced)
             .with_focus($rt.focus_path())
             .with_scrolls(&scrolls)
@@ -60,6 +61,7 @@ macro_rules! view_cx {
             .with_pictures(&pictures)
             .with_media(&media)
             .with_drag($drag.clone())
+            .with_drop_rejections(&drop_rejections)
             .with_clock($rt.clock, $rt.next_ask)
             .with_locale(&$rt.strings, &$rt.formats, $rt.direction)
             .with_window($rt.window_info(), $rt.titlebar_inset())
@@ -199,7 +201,9 @@ pub struct RuntimeCore {
     /// Which of size, scale and reduced motion the last run of the view read: a change of one
     /// of these runs the view again, a change of one it did not read does not.
     view_reads: u8,
-    fonts: FontSystem,
+    fonts: Option<FontSystem>,
+    /// Last `FontSystem::generation()` seen by this runtime; mismatch triggers re-shaping.
+    font_generation: u64,
     pub(crate) nodes: Vec<Node>,
     next_id: NodeId,
     stats: Stats,
@@ -530,6 +534,19 @@ impl<S> Runtime<S> {
         self.core.ime_marked(text, selected, replace)
     }
 
+    /// Sets marked (in-progress IME) text with explicit multi-clause spans in the focused field.
+    #[inline(always)]
+    pub fn ime_marked_with_clauses(
+        &mut self,
+        text: &str,
+        selected: std::ops::Range<usize>,
+        replace: Option<std::ops::Range<usize>>,
+        clauses: &[weft_platform::PreeditClause],
+    ) -> bool {
+        self.core
+            .ime_marked_with_clauses(text, selected, replace, clauses)
+    }
+
     /// Commits text from the input method into the focused field.
     #[inline(always)]
     pub fn ime_insert(&mut self, text: &str, replace: Option<std::ops::Range<usize>>) -> bool {
@@ -577,12 +594,51 @@ impl<S: 'static> Runtime<S> {
         scale: f32,
         dark: bool,
     ) -> Runtime<S> {
-        let core = RuntimeCore::new_raw(
+        Self::new_with_fonts(state, view, size, scale, dark, FontSystem::new())
+    }
+
+    /// Like [`Runtime::new`], sharing an existing [`FontSystem`] handle (e.g. from
+    /// [`RuntimeCore::fonts`]) so multiple windows share one font database, registered custom
+    /// fonts, layout/shape caches, and glyph rasterizer.
+    pub fn new_with_fonts(
+        state: S,
+        view: fn(&S, &Cx) -> El<S>,
+        size: (f32, f32),
+        scale: f32,
+        dark: bool,
+        fonts: FontSystem,
+    ) -> Runtime<S> {
+        let core = RuntimeCore::new_raw_with_fonts(
             Box::new(state),
             Box::new(move |s, cx| view(downcast_ref::<S>(s), cx).into_raw()),
             size,
             scale,
             dark,
+            Some(fonts),
+        );
+        Runtime {
+            core,
+            _state: PhantomData,
+        }
+    }
+
+    /// Creates a runtime whose [`FontSystem`] is initialized lazily on first use, so a secondary
+    /// [`Window`](crate::Window) constructed before `open_window` can adopt its parent's shared
+    /// `FontSystem` without allocating a throwaway instance.
+    pub(crate) fn new_lazy_fonts(
+        state: S,
+        view: fn(&S, &Cx) -> El<S>,
+        size: (f32, f32),
+        scale: f32,
+        dark: bool,
+    ) -> Runtime<S> {
+        let core = RuntimeCore::new_raw_with_fonts(
+            Box::new(state),
+            Box::new(move |s, cx| view(downcast_ref::<S>(s), cx).into_raw()),
+            size,
+            scale,
+            dark,
+            None,
         );
         Runtime {
             core,
@@ -623,13 +679,15 @@ impl<S: 'static> Runtime<S> {
 }
 
 impl RuntimeCore {
-    pub(crate) fn new_raw(
+    pub(crate) fn new_raw_with_fonts(
         state: Box<AnyState>,
         view: ViewFn,
         size: (f32, f32),
         scale: f32,
         dark: bool,
+        fonts: Option<FontSystem>,
     ) -> RuntimeCore {
+        let font_generation = fonts.as_ref().map_or(0, FontSystem::generation);
         RuntimeCore {
             state,
             view,
@@ -637,7 +695,8 @@ impl RuntimeCore {
             scale,
             theme: Theme::for_scheme(Scheme::from_dark(dark)),
             view_reads: 0,
-            fonts: FontSystem::new(),
+            fonts,
+            font_generation,
             nodes: Vec::new(),
             next_id: 1,
             stats: Stats::default(),
@@ -799,9 +858,10 @@ impl RuntimeCore {
     /// Each line also has `why` (what happened since the last frame: `start`, `state`, `input`,
     /// `motion`, `resize`, `settings`, `tokens`, `pictures`, `events`), `awake` (what still asks
     /// for a frame when it ends: `motion`, `placing`, `blink`, `autoscroll`, `glide`, `pictures`,
-    /// `pending`) and `draw_ms` (what the window took to draw and present it; `null` where no
-    /// window did). A frame of a window is written when the window has drawn it, or with the
-    /// next frame.
+    /// `pending`), `draw_ms` (time the window thread spent drawing and presenting), and `gpu_ms`
+    /// (time on the GPU from the first render pass to the end of the final blit). `draw_ms` is
+    /// `null` when no window drew the frame. `gpu_ms` is `null` when timestamps are unsupported
+    /// or unavailable. A window's trace line can wait for a later frame to read the GPU timing.
     pub fn trace_frames(&mut self, sink: Option<Box<dyn std::io::Write>>) {
         let stats = self.stats();
         self.put_trace(sink.map(|s| Trace::new(s, stats)));
@@ -902,8 +962,12 @@ impl RuntimeCore {
     pub(crate) fn frame_drawn(&mut self, report: weft_platform::DrawReport) {
         self.gpu_use = Some(report.gpu);
         if let Some(t) = self.trace.as_mut() {
-            t.drawn(report.ms);
+            t.drawn(report);
         }
+    }
+
+    pub(crate) fn wants_gpu_timing(&self) -> bool {
+        self.trace.as_ref().is_some_and(Trace::writes)
     }
 
     /// What the runtime has done so far: views run, texts shaped, layouts made, rows built.
@@ -926,6 +990,7 @@ impl RuntimeCore {
             || self.shell.events.pending()
             || self.live.pending()
             || self.overlays_stale
+            || self.fonts_stale()
     }
 
     /// Whether anything moves with time: `advance`, then `frame` again. Input that changed
@@ -1088,6 +1153,7 @@ impl RuntimeCore {
         if self.strings != strings {
             self.strings = strings;
             self.view_stale = true;
+            self.app.stale = true;
             self.list = None;
         }
     }
@@ -1263,17 +1329,80 @@ impl RuntimeCore {
         self.put_theme(self.theme_for(self.sys.base.scheme));
     }
 
+    /// Returns a shared handle to this runtime's [`FontSystem`]. Clones share the same font
+    /// database, registered custom fonts, layout/shape caches, and glyph rasterizer across windows.
+    pub fn fonts(&mut self) -> FontSystem {
+        self.fonts_mut().clone()
+    }
+
+    /// Adopts a shared [`FontSystem`] handle (e.g. from a parent window or another [`Runtime`]).
+    ///
+    /// If this runtime already shares the same underlying `FontSystem`, this is a no-op.
+    /// Otherwise any cached text layouts are cleared so subsequent frames shape and rasterize
+    /// against the shared `FontSystem`.
+    pub fn set_fonts(&mut self, fonts: FontSystem) {
+        if self.fonts.as_ref().is_some_and(|cur| cur.ptr_eq(&fonts)) {
+            return;
+        }
+        let had_fonts = self.fonts.is_some();
+        self.font_generation = fonts.generation();
+        self.fonts = Some(fonts);
+        if had_fonts || !self.nodes.is_empty() {
+            self.invalidate_text_caches();
+        }
+    }
+
+    /// Whether this runtime and `other` share the exact same underlying [`FontSystem`].
+    pub fn shares_fonts_with(&self, other: &RuntimeCore) -> bool {
+        matches!((&self.fonts, &other.fonts), (Some(a), Some(b)) if a.ptr_eq(b))
+    }
+
+    fn fonts_mut(&mut self) -> &mut FontSystem {
+        if self.fonts.is_none() {
+            let fresh = FontSystem::new();
+            self.font_generation = fresh.generation();
+            self.fonts = Some(fresh);
+        }
+        self.fonts.as_mut().expect("initialized above")
+    }
+
+    fn fonts_stale(&self) -> bool {
+        self.fonts
+            .as_ref()
+            .is_some_and(|f| f.generation() != self.font_generation)
+    }
+
+    fn sync_font_generation(&mut self) {
+        if let Some(current) = self.fonts.as_ref().map(FontSystem::generation)
+            && current != self.font_generation
+        {
+            self.font_generation = current;
+            self.invalidate_text_caches();
+        }
+    }
+
+    fn invalidate_text_caches(&mut self) {
+        for n in &mut self.nodes {
+            n.text = None;
+            n.cache.clear();
+            n.paint = None;
+            n.relayout = true;
+        }
+        self.layout_stale = true;
+        self.probe_stale = true;
+        self.targets_stale = true;
+        self.list = None;
+    }
+
     /// Adds a font file (TTF, OTF or a collection) to the fonts this runtime's text is set in,
     /// and returns the family names it brings; the text already shaped is shaped again. Where
     /// the system has no font files to read (the web) this, with the font that ships with
     /// `weft-text`, is where the fonts come from.
     pub fn register_font(&mut self, data: Vec<u8>) -> Result<Vec<String>, String> {
-        let families = self.fonts.register_font(data)?;
+        let families = self.fonts_mut().register_font(data)?;
+        self.font_generation = self.fonts.as_ref().expect("initialized above").generation();
+        self.invalidate_text_caches();
         self.view_stale = true;
-        self.layout_stale = true;
-        self.probe_stale = true;
-        self.targets_stale = true;
-        self.list = None;
         Ok(families)
     }
 
@@ -1458,6 +1587,7 @@ impl RuntimeCore {
             }
         }
         let RuntimeCore { list, fonts, .. } = self;
+        let fonts = fonts.get_or_insert_with(FontSystem::new);
         (list.as_ref().expect("list built above"), fonts)
     }
 
@@ -1833,7 +1963,9 @@ impl RuntimeCore {
     }
 
     /// A key went down. It goes to the `on_key` of the element in focus, then of each element
-    /// around it outward, until one returns true. Unhandled, Tab and Shift+Tab move the focus
+    /// around it outward, until one returns true. Unhandled, matching `El::shortcuts` tables run
+    /// from the focused element outward (stopping at an open overlay or modal barrier), then the
+    /// window's `Runtime::set_shortcuts` table. After shortcuts, Tab and Shift+Tab move the focus
     /// through the focusable elements in tree order, wrapping at the ends; Space and Enter
     /// press the focused element when it has `on_press`; and when the focus is in a scroll
     /// view that can move that way, the arrow keys, Page Up and Down, Home and End, and Space
@@ -1902,7 +2034,7 @@ impl RuntimeCore {
             }
             self.apply(act);
         }
-        if !handled && let Some(h) = self.shortcut_action(ev) {
+        if !handled && let Some(h) = self.shortcut_action(focus, ev) {
             self.act(|s, a| h(s, a));
             return true;
         }
@@ -2073,6 +2205,9 @@ impl RuntimeCore {
                 Request::ScrollCentre(key) => self.request_centre(gliding::Centre::Element(key)),
                 Request::ScrollCentreRow(key, row) => {
                     self.request_centre(gliding::Centre::Row(key, row));
+                }
+                Request::ScrollCentreInRow(list, row, target) => {
+                    self.request_centre(gliding::Centre::RowElement(list, row, target));
                 }
                 Request::StopScroll(key) => self.stop_glide(&key),
                 Request::Wheel(settings) => self.set_wheel(settings),
@@ -3048,6 +3183,7 @@ impl RuntimeCore {
 
     /// One pass of `ensure_layout`. True when the nodes were placed again.
     fn refresh(&mut self) -> bool {
+        self.sync_font_generation();
         let mut relaid = false;
         if self.view_stale && self.eased_only && self.layout_stale {
             // The view is made again in a frame whose sizes that ease moved on: what they moved
@@ -3424,6 +3560,7 @@ impl RuntimeCore {
             direction,
             ..
         } = self;
+        let fonts = fonts.get_or_insert_with(FontSystem::new);
         crate::direction::resolve(nodes, *direction);
         let mono = rich::Families::of(&theme.text);
         let limits = row_limits(nodes, fonts);

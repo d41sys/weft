@@ -10,10 +10,10 @@ use crate::image::Picture;
 use weft_platform::Dragged;
 pub use weft_platform::DropAction;
 
-/// Which part of a file drag an event is.
+/// Which part of a drag from outside the window an event is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DropPhase {
-    /// Files being dragged came over the element (or something in it).
+    /// The drag came over the element (or something in it).
     Enter,
     /// They left it, were dropped elsewhere, or the drag was cancelled.
     Leave,
@@ -34,8 +34,7 @@ pub enum DropKind {
     Picture,
 }
 
-/// What is dragged over the window or dropped on it. A desktop's window library names files
-/// only; a page is also given text, addresses and pictures.
+/// What is dragged over the window or dropped on it. Some hosts only give file paths.
 #[derive(Clone, Debug, PartialEq)]
 pub enum DropPayload {
     /// Files, as the system names them. Nothing is opened or read.
@@ -59,12 +58,21 @@ impl DropPayload {
         }
     }
 
-    pub(crate) fn from_dragged(d: &Dragged) -> DropPayload {
+    pub(crate) fn from_dragged(d: Dragged) -> DropPayload {
         match d {
-            Dragged::Files(p) => DropPayload::Files(p.clone()),
-            Dragged::Text(t) => DropPayload::Text(t.clone()),
-            Dragged::Url(u) => DropPayload::Url(u.clone()),
-            Dragged::Image(bytes) => DropPayload::Picture(Picture::from_bytes(bytes.clone())),
+            Dragged::Files(p) => DropPayload::Files(p),
+            Dragged::Text(t) => DropPayload::Text(t),
+            Dragged::Url(u) => DropPayload::Url(u),
+            Dragged::Image(bytes) => DropPayload::Picture(Picture::from_bytes(bytes)),
+        }
+    }
+
+    pub(crate) fn matches_dragged(&self, d: &Dragged) -> bool {
+        match (self, d) {
+            (Self::Files(a), Dragged::Files(b)) => a == b,
+            (Self::Text(a), Dragged::Text(b)) | (Self::Url(a), Dragged::Url(b)) => a == b,
+            (Self::Picture(a), Dragged::Image(b)) => a.has_bytes(b),
+            _ => false,
         }
     }
 }
@@ -74,7 +82,7 @@ impl DropPayload {
 pub struct DropEvent {
     /// The drag phase (enter, leave, or drop).
     pub phase: DropPhase,
-    /// What is dragged.
+    /// What is dragged. A page may only know the kind, not the content, until `Drop`.
     pub payload: DropPayload,
     /// What the element does with it: what `accepts_drop` said for this payload (`Copy` when the
     /// element does not say).
@@ -95,11 +103,10 @@ pub(crate) enum OutSpec {
 }
 
 impl<S: 'static> El<S> {
-    /// Runs when files are dragged over the element or something in it (`Enter`, with their
-    /// paths and where the pointer is), when they leave (`Leave`: the drag went elsewhere, was
-    /// cancelled, or ended in a drop), and when they are let go on it (`Drop`). `Enter` and
-    /// `Leave` go to every element with a handler that the pointer is in, as `on_hover` does;
-    /// `Drop` goes to the deepest one, and is followed by `Leave` for all that had `Enter`.
+    /// Runs when a drag enters the element or something in it (`Enter`), when it leaves
+    /// (`Leave`: it went elsewhere, was cancelled, or ended in a drop), and when it is let go
+    /// (`Drop`). `Enter` and `Leave` go to the elements that take the drag, as `on_hover` does;
+    /// `Drop` goes to the deepest one, then `Leave` goes to all that had `Enter`.
     /// The files are only named: nothing is opened or read.
     #[track_caller]
     pub fn on_drop(self, handler: impl Fn(&mut S, &DropEvent) + 'static) -> Self {
@@ -123,8 +130,8 @@ impl<S> El<S> {
     /// Says what the element takes of a drag: `Some(action)` for the payloads it takes (the
     /// action is what the drop does, which `DropEvent::action` tells `on_drop`) and `None` for
     /// the ones it refuses. A drag the element refuses does not enter it, a drop on it is not
-    /// taken, and while the pointer is over it the tree says `drop_rejected` for the element
-    /// to show; an `on_drop` element that says nothing takes everything as a copy. Pure: it is
+    /// taken, and the view can show the refusal with `Cx::drop_rejected`. An `on_drop` element
+    /// that says nothing takes everything as a copy. Pure: it is
     /// asked at every move of the pointer.
     #[track_caller]
     pub fn accepts_drop(

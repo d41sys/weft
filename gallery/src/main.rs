@@ -9,6 +9,8 @@
 //! Each entry of the sidebar takes the focus like a list item: Tab walks them, the arrow keys,
 //! Home and End move the focus (and the page with it), and a ring shows where it is.
 
+#![forbid(unsafe_code)]
+
 mod chrome;
 mod kit;
 mod notes;
@@ -45,11 +47,12 @@ pub(crate) enum Page {
     Files,
     Media,
     Rtl,
+    Accessibility,
     Settings,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 20] = [
+    pub(crate) const ALL: [Page; 21] = [
         Page::Layout,
         Page::Text,
         Page::Surfaces,
@@ -69,6 +72,7 @@ impl Page {
         Page::Files,
         Page::Media,
         Page::Rtl,
+        Page::Accessibility,
         Page::Settings,
     ];
 
@@ -93,6 +97,7 @@ impl Page {
             Page::Files => "Files",
             Page::Media => "Video and sound",
             Page::Rtl => "Right to left",
+            Page::Accessibility => "Accessibility",
             Page::Settings => "System settings",
         }
     }
@@ -120,6 +125,7 @@ impl Page {
             Page::Files => "files",
             Page::Media => "media",
             Page::Rtl => "rtl",
+            Page::Accessibility => "accessibility",
             Page::Settings => "settings",
         }
     }
@@ -159,7 +165,7 @@ impl Page {
                 "A reply that arrives in pieces: only its last block is parsed and shaped again."
             }
             Page::Selection => {
-                "Drag over a conversation, double-click a word, copy as text or as Markdown."
+                "Drag over a conversation, browse with the caret, copy as text or as Markdown."
             }
             Page::TextFields => {
                 "Fields of one line and of many, a placeholder, read-only and disabled, a message box."
@@ -178,6 +184,9 @@ impl Page {
             }
             Page::Rtl => {
                 "Arabic and Hebrew: a mirrored layout, paragraphs from their first letter, carets that follow what is seen, the language of a window (its words from catalogs, its digits, dates and lists) can swap."
+            }
+            Page::Accessibility => {
+                "What a screen reader gets from controls, text, live messages and a long list."
             }
             Page::Settings => {
                 "What the person set in the system: the accent, more contrast, less transparency, larger text, wide colour."
@@ -226,8 +235,11 @@ pub(crate) struct Gallery {
     pub note_marks: Vec<weft::Mark>,
     pub note_log: String,
     pub area: String,
-    /// Files: the picture that is previewed.
+    /// Files: the pictures that are previewed across supported formats.
     pub swatch: weft::Picture,
+    pub jpeg_sample: weft::Picture,
+    pub gif_sample: weft::Picture,
+    pub webp_sample: weft::Picture,
     /// Motion: where the balls are, the rows of the list, and the app's own wish for less
     /// movement (the system's reaches the view through `Cx`).
     pub far: bool,
@@ -261,8 +273,9 @@ pub(crate) struct Gallery {
     /// Streaming: the reply so far, and how many of its pieces have come.
     pub stream: Markdown<Gallery>,
     pub sent: usize,
-    /// Selection: the bot's reply in a short conversation.
+    /// Selection: the bot's reply in a short conversation, and whether caret browsing is on.
     pub chat: Markdown<Gallery>,
+    pub caret_browsing: bool,
     /// Text fields: what each holds, and the messages sent.
     pub name: String,
     pub greeting: Option<String>,
@@ -326,6 +339,8 @@ pub(crate) struct Gallery {
     pub power_note: String,
     pub login: bool,
     pub dock_note: String,
+    /// Accessibility: the controls, the field and the announcements on the demo page.
+    a11y: pages::Accessibility,
     /// Files: the chrome window.
     pub chrome: weft::Window<chrome::Chrome>,
     /// Media: the clip and the tone, which are bundled with the gallery, and what the last
@@ -364,6 +379,11 @@ impl Gallery {
             note_log: "Nothing pressed yet.".into(),
             area: String::new(),
             swatch: weft::Picture::from_bytes(include_bytes!("../assets/swatch.png").to_vec()),
+            jpeg_sample: weft::Picture::from_bytes(include_bytes!("../assets/swatch.jpg").to_vec()),
+            gif_sample: weft::Picture::from_bytes(include_bytes!("../assets/swatch.gif").to_vec()),
+            webp_sample: weft::Picture::from_bytes(
+                include_bytes!("../assets/swatch.webp").to_vec(),
+            ),
             far: false,
             rows: vec![1, 2, 3],
             next_row: 4,
@@ -454,6 +474,7 @@ impl Gallery {
                 reply.set(pages::CHAT_REPLY);
                 reply
             },
+            caret_browsing: false,
             name: String::new(),
             greeting: None,
             short: String::new(),
@@ -497,6 +518,7 @@ impl Gallery {
             power_note: "No sleep or wake yet".into(),
             login: false,
             dock_note: "Dock menu: New Note".into(),
+            a11y: pages::Accessibility::default(),
             chrome: chrome::window(),
             clip: weft::Video::from_bytes(include_bytes!("../assets/sample.mp4").to_vec(), "mp4")
                 .captions("Tiếng Việt", "vi", pages::VIETNAMESE_CAPTIONS),
@@ -642,6 +664,7 @@ fn content(s: &Gallery, cx: &Cx) -> View {
         Page::Files => pages::files(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Rtl => pages::rtl(s, cx),
+        Page::Accessibility => pages::accessibility(s, cx),
         Page::Settings => pages::settings(cx),
     };
     col()

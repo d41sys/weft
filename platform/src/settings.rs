@@ -76,19 +76,35 @@ impl SystemSettings {
 /// first three numbers. `None` for anything else.
 pub fn parse_css_rgb(css: &str) -> Option<[u8; 3]> {
     let css = css.trim();
-    let inner = css
-        .strip_prefix("rgba(")
-        .or_else(|| css.strip_prefix("rgb("))?
-        .strip_suffix(')')?;
-    let mut numbers = inner
+    let inner = if css
+        .get(..5)
+        .is_some_and(|p| p.eq_ignore_ascii_case("rgba("))
+    {
+        css.get(5..)?.strip_suffix(')')?
+    } else if css.get(..4).is_some_and(|p| p.eq_ignore_ascii_case("rgb(")) {
+        css.get(4..)?.strip_suffix(')')?
+    } else {
+        return None;
+    };
+    let mut parts = inner
         .split(|c: char| c == ',' || c == '/' || c.is_whitespace())
-        .filter(|s| !s.is_empty())
-        .map(|s| {
-            s.parse::<f32>()
-                .ok()
-                .map(|v| v.round().clamp(0.0, 255.0) as u8)
-        });
-    Some([numbers.next()??, numbers.next()??, numbers.next()??])
+        .filter(|s| !s.is_empty());
+    let mut channel = || -> Option<u8> {
+        let v = parts.next()?.parse::<f32>().ok()?;
+        v.is_finite().then(|| v.round().clamp(0.0, 255.0) as u8)
+    };
+    let rgb = [channel()?, channel()?, channel()?];
+    if let Some(alpha) = parts.next() {
+        let alpha = alpha.strip_suffix('%').unwrap_or(alpha);
+        let v = alpha.parse::<f32>().ok()?;
+        if !v.is_finite() {
+            return None;
+        }
+    }
+    if parts.next().is_some() {
+        return None;
+    }
+    Some(rgb)
 }
 
 /// What a portal says of the accent colour: three numbers from 0 to 1 (red, green, blue). A
@@ -126,7 +142,11 @@ pub fn text_scale_from_content_size(category: &str) -> Option<f32> {
 
 /// A double click time in milliseconds as seconds, `None` when it is not a time.
 pub fn seconds_from_millis(ms: f64) -> Option<f32> {
-    (ms.is_finite() && ms > 0.0).then(|| (ms / 1000.0) as f32)
+    if !ms.is_finite() || ms <= 0.0 {
+        return None;
+    }
+    let secs = (ms / 1000.0) as f32;
+    (secs.is_finite() && secs > 0.0).then_some(secs)
 }
 
 /// A function the system's changes call, on a thread of its choosing.
@@ -413,6 +433,41 @@ mod tests {
         assert_eq!(parse_css_rgb("AccentColor"), None);
         assert_eq!(parse_css_rgb("rgb(1, 2)"), None);
         assert_eq!(parse_css_rgb("rgb(a, b, c)"), None);
+    }
+
+    #[test]
+    fn css_colours_handle_case_alpha_and_reject_non_finite_or_trailing_tokens() {
+        assert_eq!(parse_css_rgb("RGB(10, 132, 255)"), Some([10, 132, 255]));
+        assert_eq!(
+            parse_css_rgb("RgBa(10 132 255 / 50%)"),
+            Some([10, 132, 255])
+        );
+        assert_eq!(
+            parse_css_rgb("rgba(10, 132, 255, 100%)"),
+            Some([10, 132, 255])
+        );
+        assert_eq!(parse_css_rgb("rgb(NaN, 0, 0)"), None);
+        assert_eq!(parse_css_rgb("rgb(0, inf, 0)"), None);
+        assert_eq!(parse_css_rgb("rgb(0, 0, -inf)"), None);
+        assert_eq!(parse_css_rgb("rgb(0, 0, infinity)"), None);
+        assert_eq!(parse_css_rgb("rgba(10, 20, 30, NaN)"), None);
+        assert_eq!(parse_css_rgb("rgba(10, 20, 30, inf%)"), None);
+        assert_eq!(parse_css_rgb("rgba(10, 20, 30, bogus)"), None);
+        assert_eq!(parse_css_rgb("rgba(10, 20, 30, 50%%)"), None);
+        assert_eq!(parse_css_rgb("rgba(10, 20, 30, 0.5, extra)"), None);
+        assert_eq!(parse_css_rgb("rgb(10, 20, 30, 40, 50)"), None);
+        assert_eq!(parse_css_rgb("🔥"), None);
+    }
+
+    #[test]
+    fn seconds_from_millis_rejects_underflow_and_overflow() {
+        assert_eq!(seconds_from_millis(0.0), None);
+        assert_eq!(seconds_from_millis(f64::NAN), None);
+        assert_eq!(seconds_from_millis(f64::INFINITY), None);
+        assert_eq!(seconds_from_millis(f64::NEG_INFINITY), None);
+        assert_eq!(seconds_from_millis(1e-300), None);
+        assert_eq!(seconds_from_millis(1e45), None);
+        assert_eq!(seconds_from_millis(f64::MAX), None);
     }
 
     #[test]

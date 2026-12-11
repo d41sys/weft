@@ -568,6 +568,9 @@ impl RuntimeCore {
         // What was asked for is met against a layout that has the rows as they are measured.
         if !stale {
             again |= self.resolve_requests();
+            if self.reduced && !self.centres.is_empty() {
+                again |= self.update_centres();
+            }
         }
         for &si in &views {
             self.pick_anchor(si);
@@ -649,6 +652,7 @@ impl RuntimeCore {
         let reach = if stale { f64::INFINITY } else { max_y };
         let (mut x, mut y) = (sc.x.clamp(0.0, max_x), sc.y.clamp(0.0, reach));
         let mut stuck = sc.stuck;
+        let mut shift_y = 0.0;
         if props.stick && stuck {
             y = max_y;
         } else if y > 0.0
@@ -667,10 +671,9 @@ impl RuntimeCore {
                 && a.y.is_finite()
                 && (now - a.y).abs() > 1e-4
             {
-                let next = y + now - a.y;
-                if next.is_finite() {
-                    y = next.clamp(0.0, reach);
-                }
+                let old = y;
+                y = (y + now - a.y).clamp(0.0, reach);
+                shift_y = y - old;
             }
         }
         if props.stick && !stale && max_y - y < 0.5 {
@@ -683,6 +686,11 @@ impl RuntimeCore {
             x = max_x;
         }
         let sc = self.nodes[si].scroll.as_deref_mut().expect("a view");
+        if shift_y != 0.0
+            && let Some(g) = sc.glide.as_mut()
+        {
+            g.to.1 = (g.to.1 + shift_y).clamp(0.0, reach);
+        }
         let changed = sc.x != x
             || sc.y != y
             || sc.max_y != max_y

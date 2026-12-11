@@ -162,9 +162,13 @@ pub fn read_file(path: &Path) -> std::io::Result<Vec<u8>> {
     }
 }
 
+/// Schemes refused by `url_is_openable`: local-filesystem access (`file:`) and scriptable or
+/// inline-payload schemes that execute code or bypass origin isolation when passed to a handler.
+const BLOCKED_SCHEMES: &[&str] = &["file", "javascript", "data", "vbscript", "blob"];
+
 /// Whether `url` is one `open_url` will pass on: it has a scheme (`https:`, `mailto:`), has no
-/// space or control character, and is not a `file:` address, which names something on this
-/// machine and would start a program as readily as show a page.
+/// space or control character, and is not a `file:`, `javascript:`, `data:`, `vbscript:`, or
+/// `blob:` address.
 pub fn url_is_openable(url: &str) -> bool {
     let Some((scheme, rest)) = url.split_once(':') else {
         return false;
@@ -172,10 +176,27 @@ pub fn url_is_openable(url: &str) -> bool {
     let mut chars = scheme.chars();
     let scheme_ok = chars.next().is_some_and(|c| c.is_ascii_alphabetic())
         && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'));
+    let blocked = BLOCKED_SCHEMES
+        .iter()
+        .any(|s| scheme.eq_ignore_ascii_case(s));
     scheme_ok
-        && !scheme.eq_ignore_ascii_case("file")
+        && !blocked
         && !rest.is_empty()
         && !url.chars().any(|c| c.is_control() || c.is_whitespace())
+}
+
+/// Normalizes a filesystem path before passing it as a CLI argument so a relative path beginning
+/// with `-` cannot be interpreted as a command-line option by tools such as `/usr/bin/open` or
+/// `/usr/bin/qlmanage`.
+#[cfg(any(target_os = "macos", all(test, unix)))]
+fn safe_cli_path(path: &Path) -> std::ffi::OsString {
+    if path.is_relative() && path.as_os_str().as_encoded_bytes().starts_with(b"-") {
+        let mut out = std::ffi::OsString::from("./");
+        out.push(path.as_os_str());
+        out
+    } else {
+        path.as_os_str().to_os_string()
+    }
 }
 
 /// Opens `url` in the person's default handler for it (the browser for `https:`, the mail
@@ -264,6 +285,18 @@ pub(crate) fn pointer_in(window: &Window) -> Option<Point> {
     imp::pointer_in(window)
 }
 
+/// An explicit folder wins; a panel kept off recents otherwise opens in the home folder.
+#[cfg(any(target_os = "macos", test))]
+fn start_folder(
+    start: Option<&Path>,
+    without_recent: bool,
+    home: impl FnOnce() -> Option<PathBuf>,
+) -> Option<PathBuf> {
+    start
+        .map(Path::to_path_buf)
+        .or_else(|| if without_recent { home() } else { None })
+}
+
 #[cfg(target_os = "macos")]
 mod imp {
     use std::cell::RefCell;
@@ -334,14 +367,8 @@ mod imp {
         }
     }
 
-    /// Where a panel opens: the folder it was given, else the home folder when the panel is to
-    /// stay off the list of recent files, else the system's choice (which may be that list).
-    fn start_folder(start: Option<&std::path::Path>, without_recent: bool) -> Option<PathBuf> {
-        match start {
-            Some(p) => Some(p.to_path_buf()),
-            None if without_recent => std::env::var_os("HOME").map(PathBuf::from),
-            None => None,
-        }
+    fn home_folder() -> Option<PathBuf> {
+        std::env::var_os("HOME").map(PathBuf::from)
     }
 
     pub fn open_panel(options: &OpenOptions, done: Box<dyn FnOnce(Vec<PathBuf>) + Send>) {
@@ -361,9 +388,13 @@ mod imp {
             if let Some(types) = extension_list(&options.extensions) {
                 let _: () = msg_send![&*panel, setAllowedFileTypes: &*types];
             }
-            if let Some(url) = start_folder(options.start.as_deref(), options.without_recent)
-                .as_deref()
-                .and_then(url_of_path)
+            if let Some(url) = super::start_folder(
+                options.start.as_deref(),
+                options.without_recent,
+                home_folder,
+            )
+            .as_deref()
+            .and_then(url_of_path)
             {
                 let _: () = msg_send![&*panel, setDirectoryURL: &*url];
             }
@@ -405,9 +436,13 @@ mod imp {
             if let Some(types) = extension_list(&options.extensions) {
                 let _: () = msg_send![&*panel, setAllowedFileTypes: &*types];
             }
-            if let Some(url) = start_folder(options.start.as_deref(), options.without_recent)
-                .as_deref()
-                .and_then(url_of_path)
+            if let Some(url) = super::start_folder(
+                options.start.as_deref(),
+                options.without_recent,
+                home_folder,
+            )
+            .as_deref()
+            .and_then(url_of_path)
             {
                 let _: () = msg_send![&*panel, setDirectoryURL: &*url];
             }
@@ -440,15 +475,18 @@ mod imp {
     }
 
     pub fn reveal_in_file_manager(path: &std::path::Path) -> bool {
-        run("/usr/bin/open", &["-R".as_ref(), path.as_os_str()])
+        let arg = super::safe_cli_path(path);
+        run("/usr/bin/open", &["-R".as_ref(), arg.as_os_str()])
     }
 
     pub fn open_folder(path: &std::path::Path) -> bool {
-        run("/usr/bin/open", &[path.as_os_str()])
+        let arg = super::safe_cli_path(path);
+        run("/usr/bin/open", &[arg.as_os_str()])
     }
 
     pub fn preview_file(path: &std::path::Path) -> bool {
-        run("/usr/bin/qlmanage", &["-p".as_ref(), path.as_os_str()])
+        let arg = super::safe_cli_path(path);
+        run("/usr/bin/qlmanage", &["-p".as_ref(), arg.as_os_str()])
     }
 
     pub fn file_icon(path: &std::path::Path, side: u32) -> Option<Vec<u8>> {
@@ -601,11 +639,49 @@ mod tests {
     use super::*;
 
     #[test]
+    fn open_panel_recents_default_to_on_and_can_be_turned_back_on() {
+        let open = OpenOptions::new();
+        assert!(!open.without_recent);
+        let open = open.recent(false);
+        assert!(open.without_recent);
+        assert!(!open.recent(true).without_recent);
+    }
+
+    #[test]
+    fn save_panel_recents_default_to_on_and_can_be_turned_back_on() {
+        let save = SaveOptions::new();
+        assert!(!save.without_recent);
+        let save = save.recent(false);
+        assert!(save.without_recent);
+        assert!(!save.recent(true).without_recent);
+    }
+
+    #[test]
+    fn a_panel_without_recents_starts_at_home_unless_given_a_folder() {
+        let chosen = Path::new("chosen");
+        let home = || Some(PathBuf::from("home"));
+        for without_recent in [false, true] {
+            assert_eq!(
+                start_folder(Some(chosen), without_recent, home).as_deref(),
+                Some(chosen)
+            );
+        }
+        assert_eq!(
+            start_folder(None, true, home).as_deref(),
+            Some(Path::new("home"))
+        );
+        assert_eq!(start_folder(None, true, || None), None);
+        assert_eq!(start_folder(None, false, home), None);
+    }
+
+    #[test]
     fn only_addresses_with_a_scheme_and_no_files_are_opened() {
         for ok in [
             "https://example.com/a?b=c#d",
             "http://localhost:8080",
             "mailto:me@example.com",
+            "tel:+15551234567",
+            "dict://weft",
             "x-apple.systempreferences:com.apple.preference.security",
         ] {
             assert!(url_is_openable(ok), "{ok}");
@@ -616,13 +692,49 @@ mod tests {
             "/Applications/Calculator.app",
             "file:///Applications/Calculator.app",
             "FILE:///etc/passwd",
+            "javascript:alert(1)",
+            "JavaScript:alert(1)",
+            "JAVASCRIPT:void(0)",
+            "data:text/html,<script>alert(1)</script>",
+            "DATA:text/plain,hi",
+            "vbscript:msgbox(1)",
+            "VbScript:x",
+            "blob:https://example.com/123",
+            "BLOB:null/123",
             "https://exa mple.com",
             "https://example.com\n",
+            "https://example.com/\0",
+            "https://example.com/\t",
             "1http://x",
             "https:",
             ":x",
         ] {
             assert!(!url_is_openable(bad), "{bad:?}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn safe_cli_path_prefixes_leading_dash_relative_paths() {
+        use std::ffi::OsStr;
+
+        for (input, expected) in [
+            ("-a", "./-a"),
+            ("-R", "./-R"),
+            ("--args", "./--args"),
+            ("-", "./-"),
+            ("-dir/file.txt", "./-dir/file.txt"),
+            ("/-a", "/-a"),
+            ("/tmp/-a", "/tmp/-a"),
+            ("./-a", "./-a"),
+            ("normal.txt", "normal.txt"),
+            ("dir/-a", "dir/-a"),
+        ] {
+            assert_eq!(
+                safe_cli_path(Path::new(input)),
+                OsStr::new(expected),
+                "input={input:?}"
+            );
         }
     }
 }

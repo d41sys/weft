@@ -191,6 +191,7 @@ pub struct Cx<'a> {
     scroll_asked: RefCell<Vec<ScrollAsk>>,
     shortcuts: &'a [(String, String)],
     drag: Option<DragView>,
+    drop_rejections: &'a [Key],
     selections: &'a [(Key, FieldSelection)],
     selection_asked: RefCell<Vec<SelectionAsk>>,
     compositions: &'a [(Key, FieldComposition)],
@@ -237,6 +238,7 @@ impl<'a> Cx<'a> {
             scroll_asked: RefCell::new(Vec::new()),
             shortcuts: &[],
             drag: None,
+            drop_rejections: &[],
             selections: &[],
             selection_asked: RefCell::new(Vec::new()),
             compositions: &[],
@@ -564,6 +566,17 @@ impl<'a> Cx<'a> {
     pub(crate) fn with_drag(mut self, drag: Option<DragView>) -> Cx<'a> {
         self.drag = drag;
         self
+    }
+
+    pub(crate) fn with_drop_rejections(mut self, keys: &'a [Key]) -> Self {
+        self.drop_rejections = keys;
+        self
+    }
+
+    /// Whether a drag from outside the window is over this element and no element there takes it.
+    /// Use it to draw a refused drop differently. The view runs again when the drag moves away.
+    pub fn drop_rejected(&self, key: &str) -> bool {
+        self.drop_rejections.iter().any(|k| k.as_str() == key)
     }
 
     /// What the keyed text fields held selected when the last frame was laid out.

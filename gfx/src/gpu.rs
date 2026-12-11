@@ -2,8 +2,13 @@
 //! layouts, the texture pool and grow-only buffers.
 
 use std::num::NonZeroU64;
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, OnceLock};
+
+#[cfg(not(target_family = "wasm"))]
+type Shared<T> = std::sync::Arc<T>;
+#[cfg(target_family = "wasm")]
+type Shared<T> = std::rc::Rc<T>;
 
 use bytemuck::{Pod, Zeroable};
 
@@ -406,7 +411,7 @@ pub(crate) struct Gpu {
     layout_blit: wgpu::PipelineLayout,
     blit_format: wgpu::TextureFormat,
     pub sampler: wgpu::Sampler,
-    bank: Arc<PipelineBank>,
+    bank: Shared<PipelineBank>,
     blit: OnceLock<wgpu::RenderPipeline>,
     /// Stride of per-pass uniform slots.
     pub uniform_stride: u64,
@@ -514,7 +519,7 @@ impl Gpu {
             immediate_size: 0,
         });
 
-        let bank = Arc::new(PipelineBank {
+        let bank = Shared::new(PipelineBank {
             layout_prim,
             layout_tex,
             layout_adv,
@@ -596,7 +601,7 @@ impl Gpu {
         }
         #[cfg(not(target_family = "wasm"))]
         {
-            let bank = Arc::clone(&self.bank);
+            let bank = Shared::clone(&self.bank);
             let device = device.clone();
             let _ = std::thread::Builder::new()
                 .name("weft-gpu-prewarm".into())

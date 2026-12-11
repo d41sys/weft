@@ -264,10 +264,23 @@ struct Edit {
     marks_after: Vec<Mark>,
 }
 
+/// One clause (segment) inside an active IME preedit, with its byte range inside the preedit
+/// (or inside `display_text()` when returned from [`EditBuffer::preedit_clauses`]) and whether
+/// it is the currently selected/active clause.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PreeditClause {
+    /// Byte range on valid UTF-8 character boundaries.
+    pub range: Range<usize>,
+    /// True when this clause is the active conversion clause (drawn with a thicker underline).
+    pub selected: bool,
+}
+
 #[derive(Clone, Debug)]
 struct Preedit {
     text: String,
     cursor: Option<Range<usize>>,
+    /// Clauses inside `text` (byte ranges relative to `text`); empty for single-clause preedits.
+    clauses: Vec<PreeditClause>,
     /// The bytes of `text()` the composition stands in for: the selection when it began, or
     /// what the input method asked to replace.
     over: Range<usize>,
@@ -1330,6 +1343,18 @@ impl EditBuffer {
         preedit: &str,
         cursor: Option<Range<usize>>,
     ) {
+        self.set_preedit_over_with_clauses(over, preedit, cursor, &[]);
+    }
+
+    /// As `set_preedit_over`, with explicit composition clauses (`range` in UTF-8 bytes of
+    /// `preedit`, clamped to character boundaries; empty clauses are dropped).
+    pub fn set_preedit_over_with_clauses(
+        &mut self,
+        over: Range<usize>,
+        preedit: &str,
+        cursor: Option<Range<usize>>,
+        clauses: &[PreeditClause],
+    ) {
         if preedit.is_empty() {
             self.preedit = None;
             return;
@@ -1342,10 +1367,22 @@ impl EditBuffer {
             i
         };
         let cursor = cursor.map(|r| clamp(r.start)..clamp(r.end).max(clamp(r.start)));
+        let clauses: Vec<PreeditClause> = clauses
+            .iter()
+            .filter_map(|c| {
+                let start = clamp(c.range.start);
+                let end = clamp(c.range.end);
+                (start < end).then_some(PreeditClause {
+                    range: start..end,
+                    selected: c.selected,
+                })
+            })
+            .collect();
         let over = self.clamp_range(over);
         self.preedit = Some(Preedit {
             text: preedit.to_string(),
             cursor,
+            clauses,
             over,
         });
     }
@@ -1407,6 +1444,28 @@ impl EditBuffer {
             .start
             .saturating_add_signed(self.conceal_shift(p.over.start));
         Some(start + c.start..start + c.end)
+    }
+
+    /// Explicit composition clauses inside the preedit, shifted into `display_text()` bytes.
+    /// Empty when no composition is active or when the input method did not supply clause spans.
+    pub fn preedit_clauses(&self) -> Vec<PreeditClause> {
+        let Some(p) = self.preedit.as_ref() else {
+            return Vec::new();
+        };
+        if p.clauses.is_empty() {
+            return Vec::new();
+        }
+        let start = p
+            .over
+            .start
+            .saturating_add_signed(self.conceal_shift(p.over.start));
+        p.clauses
+            .iter()
+            .map(|c| PreeditClause {
+                range: start + c.range.start..start + c.range.end,
+                selected: c.selected,
+            })
+            .collect()
     }
 
     /// Maps an offset in `text()` to `display_text()`: what lies after a place that is drawn as

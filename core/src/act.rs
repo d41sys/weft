@@ -39,6 +39,7 @@ pub(crate) enum Request {
     ScrollToRow(Key, usize, Align),
     ScrollCentre(Key),
     ScrollCentreRow(Key, usize),
+    ScrollCentreInRow(Key, usize, Key),
     StopScroll(Key),
     Wheel(crate::scroll::WheelSettings),
     DoubleClick(Option<f32>),
@@ -378,6 +379,21 @@ impl Act {
     pub fn scroll_center_row(&mut self, list: impl Into<Key>, index: usize) {
         self.requests
             .push(Request::ScrollCentreRow(list.into(), index));
+    }
+
+    /// `scroll_center` for the element with key `target` inside row `row` of the list with key
+    /// `list`. When `row` is not built yet, the list glides toward it until it is built, then
+    /// aims the glide at `target` inside it so `target` lands in the middle of the view. A view
+    /// that is gliding keeps its speed; under reduced motion the view goes there at once.
+    /// Dropped when `row` is out of bounds or `target` is not in the built row.
+    pub fn scroll_center_in_row(
+        &mut self,
+        list: impl Into<Key>,
+        row: usize,
+        target: impl Into<Key>,
+    ) {
+        self.requests
+            .push(Request::ScrollCentreInRow(list.into(), row, target.into()));
     }
 
     /// Stops the glide of the view around the element with this key where it is.

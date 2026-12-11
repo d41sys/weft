@@ -7,7 +7,10 @@
 
 use serde_json::Value;
 use weft_core::script::{self, Options};
-use weft_core::{Color, Cx, El, KeyEvent, Point, Runtime, col, el, text, text_area, text_field};
+use weft_core::{
+    Color, Cx, El, KeyEvent, Point, PreeditClause, Runtime, col, el, text, text_area, text_field,
+};
+use weft_gfx::Cmd;
 
 #[derive(Default)]
 struct Form {
@@ -60,6 +63,16 @@ fn view(s: &Form, _: &Cx) -> El<Form> {
         .child(text(s.submits.to_string()).key("submits"))
         .child(text(s.enters.to_string()).key("enters"))
         .child(el().key("reset").size(60.0, 24.0).focusable())
+        .child(
+            el().key("remove-line")
+                .size(60.0, 24.0)
+                .on_press(|s: &mut Form| s.gone = true),
+        )
+        .child(
+            el().key("restore-line")
+                .size(60.0, 24.0)
+                .on_press(|s: &mut Form| s.gone = false),
+        )
 }
 
 fn rt() -> Runtime<Form> {
@@ -554,83 +567,185 @@ fn an_input_source_change_keeps_the_conversion_that_was_on_screen() {
 
 #[test]
 fn return_reaches_the_app_when_the_focused_field_is_removed_during_a_composition() {
-    let mut rt = rt();
-    let opts = Options::new("field-removed", "tests/snapshots");
-    script::run(
-        &mut rt,
-        "size 320 200\nfocus line\nime-preedit にほん\nexpect line preedit = にほん\n",
-        &opts,
-    )
-    .unwrap();
-    // The app takes the field away while the input method composes in it: a reply arrives, a
-    // timer runs out. It is not a key of the person's.
+    let mut rt = session(
+        "field-removed-during-compose",
+        include_str!("ime/field-removed-during-compose.weft"),
+    );
+    assert_eq!(rt.state().enters, 1);
+    assert_eq!(rt.state().submits, 0);
+    assert_eq!(preedit(&mut rt, "line"), None);
+    assert_eq!(value(&mut rt, "line"), "");
+
+    // Also verify protocol queries while the field is absent during an active composition.
+    assert!(rt.ime_preedit("にほん", Some(9..9)));
     rt.proxy().send(|s: &mut Form, _| s.gone = true);
-    script::run(
-        &mut rt,
-        "expect-missing line\n\
-         expect enters text = 0\n\
-         key Enter\n\
-         expect enters text = 1\n\
-         expect submits text = 0\n",
-        &opts,
-    )
-    .unwrap();
+    rt.frame();
     assert_eq!(rt.ime_marked_range(), None, "nothing is marked in no field");
     assert!(
         !rt.ime_marked("に", 1..1, None),
         "the input method is told there is no field to compose in"
     );
-    // A field of the same key that comes back starts clean.
-    rt.proxy().send(|s: &mut Form, _| s.gone = false);
-    rt.frame();
-    focus(&mut rt, "line");
-    assert_eq!(preedit(&mut rt, "line"), None);
-    assert_eq!(value(&mut rt, "line"), "");
 }
 
 #[test]
 fn shift_space_that_types_a_zero_width_joiner_types_it_and_no_space() {
-    let mut rt = rt();
-    focus(&mut rt, "line");
-    typed(&mut rt, "\u{645}\u{6CC}");
-    // A layout whose Shift+Space is the joiner: the host sends the character it made.
-    assert!(rt.key_down(&KeyEvent::new("\u{200D}").shift()));
-    assert_eq!(value(&mut rt, "line"), "\u{645}\u{6CC}\u{200D}");
+    let mut run = session("shift-space-zwj", include_str!("ime/shift-space-zwj.weft"));
+    assert_eq!(value(&mut run, "line"), "\u{645} ");
+    // Verify intermediate ZWJ state has zero ASCII spaces and joins with the preceding letter.
+    let mut fresh = rt();
+    focus(&mut fresh, "line");
+    typed(&mut fresh, "\u{645}\u{6CC}");
+    assert!(fresh.key_down(&KeyEvent::new("\u{200D}").shift()));
+    assert_eq!(value(&mut fresh, "line"), "\u{645}\u{6CC}\u{200D}");
     assert_eq!(
-        caret(&mut rt, "line"),
+        caret(&mut fresh, "line"),
         2,
         "the joiner is one grapheme with the letter before it"
     );
-    typed(&mut rt, "\u{646}");
-    assert_eq!(value(&mut rt, "line"), "\u{645}\u{6CC}\u{200D}\u{646}");
-    // Backspace takes the letter and then the joiner with its letter: no stray space is left.
-    rt.key_down(&KeyEvent::new("Backspace"));
-    rt.key_down(&KeyEvent::new("Backspace"));
-    assert_eq!(value(&mut rt, "line"), "\u{645}");
-    assert!(!value(&mut rt, "line").contains(' '));
-    // The same joiner pressed with Shift and Space as a named key is a space: not what that
-    // layout means, and the host does not send it (the window library's space bar names that character).
-    rt.key_down(&KeyEvent::new("Space").shift());
-    assert_eq!(value(&mut rt, "line"), "\u{645} ");
+    assert!(!value(&mut fresh, "line").contains(' '));
 }
 
 #[test]
 fn a_shortcut_chord_with_a_letter_of_another_script_types_nothing() {
-    let mut rt = rt();
-    focus(&mut rt, "line");
-    typed(&mut rt, "до");
-    for chord in [
-        KeyEvent::new("я").cmd(),
-        KeyEvent::new("я").ctrl(),
-        KeyEvent::new("я").cmd().shift(),
-        KeyEvent::new("ж").cmd(),
-        KeyEvent::new("ж").alt().cmd(),
-    ] {
-        rt.key_down(&chord);
-        assert_eq!(value(&mut rt, "line"), "до", "{chord:?}");
-    }
-    // What the host sends for Ctrl+Я on a Russian layout is the key of the same place on a
-    // Latin one, and that is the chord: undo.
-    assert!(rt.key_down(&KeyEvent::new("z").cmd()));
+    let mut rt = session("ctrl-non-ascii", include_str!("ime/ctrl-non-ascii.weft"));
     assert_eq!(value(&mut rt, "line"), "");
+}
+
+#[test]
+fn every_ime_script_in_the_folder_is_run() {
+    let mut names: Vec<String> = std::fs::read_dir("tests/ime")
+        .expect("tests/ime folder")
+        .map(|e| e.expect("entry").path())
+        .filter(|p| p.extension().is_some_and(|e| e == "weft"))
+        .map(|p| p.file_stem().unwrap().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    let mut expected = vec![
+        "chinese-punctuation",
+        "ctrl-non-ascii",
+        "field-removed-during-compose",
+        "input-source-change",
+        "japanese",
+        "pinyin",
+        "shift-space-zwj",
+        "telex",
+    ];
+    expected.sort();
+    assert_eq!(names, expected);
+}
+
+#[test]
+fn multi_clause_composition_tracks_clauses_and_draws_distinct_underlines() {
+    let mut rt = rt_with_text("先頭");
+    let before = rt.state().changes.len();
+    // "今日は" (0..9), "いい" (9..15, active), "天気" (15..21).
+    let clauses = [
+        PreeditClause {
+            range: 0..9,
+            selected: false,
+        },
+        PreeditClause {
+            range: 9..15,
+            selected: true,
+        },
+        PreeditClause {
+            range: 15..21,
+            selected: false,
+        },
+    ];
+    assert!(rt.ime_marked_with_clauses("今日はいい天気", 3..5, None, &clauses));
+    assert_eq!(rt.ime_marked_range(), Some(2..9));
+    assert_eq!(rt.ime_selected_range(), Some(5..7));
+    assert_eq!(preedit(&mut rt, "line").as_deref(), Some("今日はいい天気"));
+    assert_eq!(value(&mut rt, "line"), "先頭");
+    assert_eq!(rt.state().changes.len(), before);
+
+    // Inspect painted underline rects inside the field bounds: two thin (h=1.0) and one thick (h=2.0).
+    let field = rt.rect_of("line").unwrap();
+    let list = rt.frame();
+    let underlines: Vec<(f32, f32, f32)> = list
+        .cmds
+        .iter()
+        .filter_map(|cmd| match cmd {
+            Cmd::Rect { rect, .. }
+                if rect.x >= field.x
+                    && rect.right() <= field.right()
+                    && rect.y >= field.y
+                    && rect.bottom() <= field.bottom()
+                    && rect.w > 4.0
+                    && (rect.h == 1.0 || rect.h == 2.0) =>
+            {
+                Some((rect.x, rect.w, rect.h))
+            }
+            _ => None,
+        })
+        .collect();
+    let thin: Vec<_> = underlines.iter().filter(|u| u.2 == 1.0).collect();
+    let thick: Vec<_> = underlines.iter().filter(|u| u.2 == 2.0).collect();
+    assert_eq!(thin.len(), 2, "two unselected clauses: {underlines:?}");
+    assert_eq!(thick.len(), 1, "one selected clause: {underlines:?}");
+    // Clauses are ordered left-to-right with visual separation between adjacent segments.
+    assert!(
+        thin[0].0 + thin[0].1 < thick[0].0,
+        "gap before active clause"
+    );
+    assert!(
+        thick[0].0 + thick[0].1 < thin[1].0,
+        "gap after active clause"
+    );
+
+    // Switching active clause to the third segment updates selected range and commits cleanly.
+    let clauses_last = [
+        PreeditClause {
+            range: 0..9,
+            selected: false,
+        },
+        PreeditClause {
+            range: 9..15,
+            selected: false,
+        },
+        PreeditClause {
+            range: 15..21,
+            selected: true,
+        },
+    ];
+    assert!(rt.ime_marked_with_clauses("今日はいい天気", 5..7, None, &clauses_last));
+    assert_eq!(rt.ime_selected_range(), Some(7..9));
+    assert!(rt.ime_insert("今日はいい天気", None));
+    assert_eq!(value(&mut rt, "line"), "先頭今日はいい天気");
+    assert_eq!(rt.state().changes.len(), before + 1);
+    assert!(rt.key_down(&KeyEvent::new("z").cmd()));
+    assert_eq!(value(&mut rt, "line"), "先頭");
+}
+
+#[test]
+fn multi_clause_emoji_undo_during_compose_and_cancel() {
+    let mut rt = rt_with_text("keep");
+    let before = rt.state().changes.len();
+    // Emoji surrogate-pair clauses: "😀" (0..4) selected, "日本" (4..10) unselected.
+    let clauses = [
+        PreeditClause {
+            range: 0..4,
+            selected: true,
+        },
+        PreeditClause {
+            range: 4..10,
+            selected: false,
+        },
+    ];
+    assert!(rt.ime_marked_with_clauses("😀日本", 0..2, None, &clauses));
+    assert_eq!(rt.ime_marked_range(), Some(4..8));
+    assert_eq!(rt.ime_selected_range(), Some(4..6));
+
+    // Undo shortcut during an active composition must not corrupt committed text.
+    rt.key_down(&KeyEvent::new("z").cmd());
+    assert_eq!(value(&mut rt, "line"), "keep");
+    assert_eq!(preedit(&mut rt, "line").as_deref(), Some("😀日本"));
+    assert_eq!(rt.state().changes.len(), before);
+
+    // Cancelling composition clears preedit and leaves committed text intact.
+    assert!(rt.ime_cancel());
+    assert_eq!(preedit(&mut rt, "line"), None);
+    assert_eq!(value(&mut rt, "line"), "keep");
+    assert_eq!(rt.state().changes.len(), before);
 }

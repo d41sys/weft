@@ -3,7 +3,7 @@ generic @0,0,1100,800 sel={"anchor":{"offset":0,"path":"page-selection > #1 > #1
   generic @21,21,190,72
    text @33,33,166,30 t="weft"
    text @33,65,166,16 t="gallery"
-  generic #pages @21,95,190,653 sc=0,0,0,25
+  generic #pages @21,95,190,653 sc=0,0,0,59
    listitem #nav-layout @21,95,190,32 lb="Layout" tab
     text @33,102.5,43.35,17 t="Layout"
    listitem #nav-text @21,129,190,32 lb="Text" tab
@@ -42,21 +42,32 @@ generic @0,0,1100,800 sel={"anchor":{"offset":0,"path":"page-selection > #1 > #1
     text @33,680.5,108.41,17 t="Video and sound"
    listitem #nav-rtl @21,707,190,32 lb="Right to left" tab
     text @33,714.5,75.33,17 t="Right to left"
-   listitem #nav-settings @21,741,190,32 lb="System settings" tab
-    text @33,748.5,103.41,17 t="System settings"
+   listitem #nav-accessibility @21,741,190,32 lb="Accessibility" tab
+    text @33,748.5,80.46,17 t="Accessibility"
+   listitem #nav-settings @21,775,190,32 lb="System settings" tab
+    text @33,782.5,103.41,17 t="System settings"
   text @21,750,190,29 t="Tab, then the arrow keys"
  generic #page-selection @232,12,856,776 hov
   generic @240,20,840,48
    heading @240,20,840,30 t="Selection"
-   text @240,50,840,18 t="Drag over a conversation, double-click a word, copy as text or as Markdown."
-  generic @240,84,840,653
+   text @240,50,840,18 t="Drag over a conversation, browse with the caret, copy as text or as Markdown."
+  generic @240,84,840,669
    heading @257,101,806,18 t="A conversation"
-   generic @257,131,806,589
+   generic @257,131,806,605
     generic @257,131,806,36
      button #sel-copy @257,131,64.1,36 lb="Copy" tab
       text @273,141,32.1,16 t="Copy"
      button #sel-copy-md @329.1,131,149.63,36 lb="Copy as Markdown" tab
       text @345.1,141,117.63,16 t="Copy as Markdown"
+     generic @486.73,149,408.08,0
+     generic @902.81,139,160.19,20
+      switch #sel-caret @902.81,139,36,20 lb="Caret browsing" ck=false tab
+       generic @902.81,139,36,20
+        generic #sel-caret:pre @905.81,149,0,0
+        generic #sel-caret:knob @905.81,142,14,14
+        generic #sel-caret:post @919.81,149,16,0
+      text @946.81,141,91.55,16 t="Caret browsing"
+      text #sel-caret-state @1046.36,142.5,16.64,13 t="Off"
     generic #talk @257,179,806,513
      generic @257,179,806,50
       generic @663,179,400,50
@@ -119,4 +130,4 @@ generic @0,0,1100,800 sel={"anchor":{"offset":0,"path":"page-selection > #1 > #1
      generic @257,659,806,33
       generic @663,659,400,33
        text #talk-q2 @675,667,376,17 t="Thanks, that is what I needed to know."
-    text @257,704,806,16 t="Drag across messages, double-click a word, triple-click a paragraph, Shift+click to extend, Cmd+A for all of it, Cmd+C to copy."
+    text @257,704,806,32 t="Drag across messages, double-click a word, triple-click a paragraph, Shift+click to extend, Cmd+A for all of it, Cmd+C to copy. Turn on Caret browsing to move and select with the arrow keys."

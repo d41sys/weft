@@ -37,7 +37,6 @@ mod icc;
 mod jpeg;
 
 use std::collections::{HashMap, VecDeque};
-use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
@@ -192,6 +191,10 @@ impl Picture {
 
     pub(crate) fn key(&self) -> &PictureKey {
         &self.key
+    }
+
+    pub(crate) fn has_bytes(&self, bytes: &[u8]) -> bool {
+        matches!(&self.source, Source::Bytes(b) if b.as_ref() == bytes)
     }
 
     /// The picture as the bytes of a PNG: its own file when that is one, else the picture
@@ -675,6 +678,7 @@ impl Pictures {
 
 #[cfg(not(target_family = "wasm"))]
 fn read_file_into(path: &Path, buf: &mut Vec<u8>) -> Result<(), String> {
+    use std::io::Read;
     buf.clear();
     let mut file =
         std::fs::File::open(path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;

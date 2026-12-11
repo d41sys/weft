@@ -1,13 +1,28 @@
 //! Files and links: a place to drop files from the system, its open and save panels, a link
 //! handed to the default handler, and the app's shortcuts.
 
+use std::sync::LazyLock;
+
 use weft::{
-    Align, Cx, ImageFit, Justify, OpenOptions, PictureState, Role, SaveOptions, Theme, col, image,
-    row, text,
+    Align, Cx, Icon, ImageFit, Justify, OpenOptions, Picture, PictureState, Role, SaveOptions,
+    Theme, col, el, icon, image, row, text,
 };
 
 use crate::Gallery;
 use crate::kit::{Kind, View, button, caption, section, tag};
+
+/// A compact multi-colour vector emblem rendered via `Icon::from_svg` alongside the raster formats.
+static SVG_SAMPLE: LazyLock<Icon> = LazyLock::new(|| {
+    Icon::from_svg(
+        "format-svg",
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+            <rect x="4" y="4" width="40" height="40" rx="10" fill="#3E63DD"/>
+            <circle cx="19" cy="20" r="7" fill="#F5A524"/>
+            <path d="M9 36l11-11 7 7 6-6 6 10z" fill="#30A46C"/>
+        </svg>"##,
+    )
+    .expect("the SVG format sample is valid SVG")
+});
 
 fn drop_zone(s: &Gallery, t: &Theme) -> View {
     let c = &t.colors;
@@ -229,7 +244,8 @@ fn shortcuts(s: &Gallery, cx: &Cx) -> View {
     )
 }
 
-/// A picture decoded off the main thread, placed three ways in a square box.
+/// A picture decoded off the main thread, placed three ways in a square box, alongside samples
+/// in PNG, JPEG, GIF, WebP and vector SVG.
 fn preview(s: &Gallery, cx: &Cx) -> View {
     let t = cx.theme();
     let c = &t.colors;
@@ -253,24 +269,102 @@ fn preview(s: &Gallery, cx: &Cx) -> View {
             )
             .child(tag(t, name))
     };
+    let format_dims = |pic: &Picture| match cx.picture(pic) {
+        PictureState::Loading => "…".to_string(),
+        PictureState::Ready { width, height } => format!("{width} x {height}"),
+        PictureState::Failed(_) => "failed".to_string(),
+    };
+    let raster_tile = |id: &str, badge: &str, pic: &Picture| {
+        col()
+            .gap(2.0)
+            .align(Align::Start)
+            .child(
+                image(pic)
+                    .key(format!("format-{id}"))
+                    .label(format!("{badge} sample"))
+                    .size(78.0, 72.0)
+                    .fit(ImageFit::Cover)
+                    .radius(t.radii.medium)
+                    .border(1.0, c.line),
+            )
+            .child(
+                text(badge)
+                    .font_size(t.text.xs.size)
+                    .weight(t.text.weight.semibold)
+                    .color(c.text_strong),
+            )
+            .child(tag(t, format_dims(pic)).key(format!("format-{id}-state")))
+    };
+    let svg_tile = col()
+        .gap(2.0)
+        .align(Align::Start)
+        .child(
+            el().key("format-svg")
+                .role(Role::Image)
+                .label("SVG sample")
+                .size(78.0, 72.0)
+                .fill(c.sunken)
+                .radius(t.radii.medium)
+                .border(1.0, c.line)
+                .center()
+                .child(
+                    icon(SVG_SAMPLE.clone())
+                        .size(48.0)
+                        .original_colors()
+                        .key("format-svg-icon")
+                        .el(),
+                ),
+        )
+        .child(
+            text("SVG")
+                .font_size(t.text.xs.size)
+                .weight(t.text.weight.semibold)
+                .color(c.text_strong),
+        )
+        .child(tag(t, "48 x 48").key("format-svg-state"));
+    let fits = col()
+        .gap(t.spacing.s3)
+        .child(
+            row()
+                .gap(t.spacing.s4)
+                .child(boxed("image-contain", "contain", ImageFit::Contain))
+                .child(boxed("image-cover", "cover", ImageFit::Cover))
+                .child(boxed("image-fill", "fill", ImageFit::Fill)),
+        )
+        .child(caption(t, said).key("image-state"));
+    let formats = col()
+        .gap(t.spacing.s3)
+        .grow(1.0)
+        .w(0.0)
+        .child(
+            row()
+                .gap(t.spacing.s3)
+                .child(raster_tile("png", "PNG", &s.swatch))
+                .child(raster_tile("jpeg", "JPEG", &s.jpeg_sample))
+                .child(raster_tile("gif", "GIF", &s.gif_sample))
+                .child(raster_tile("webp", "WebP", &s.webp_sample))
+                .child(svg_tile),
+        )
+        .child(caption(
+            t,
+            "Formats: PNG, JPEG, GIF, WebP (off-thread) and vector SVG.",
+        ));
     section(
         t,
         "Images",
-        col()
-            .gap(t.spacing.s3)
-            .child(
-                row()
-                    .gap(t.spacing.s4)
-                    .child(boxed("image-contain", "contain", ImageFit::Contain))
-                    .child(boxed("image-cover", "cover", ImageFit::Cover))
-                    .child(boxed("image-fill", "fill", ImageFit::Fill)),
-            )
-            .child(caption(t, said).key("image-state")),
+        row()
+            .gap(t.spacing.s4)
+            .align(Align::Stretch)
+            .child(fits)
+            .child(el().w(1.0).fill(c.line))
+            .child(formats),
     )
 }
 
 /// A zone that takes pictures and text and refuses the rest, and what it is given.
-fn typed_drop(s: &Gallery, t: &Theme) -> View {
+fn typed_drop(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
+    let rejected = cx.drop_rejected("typed-zone");
     let c = &t.colors;
     let zone = col()
         .key("typed-zone")
@@ -280,7 +374,7 @@ fn typed_drop(s: &Gallery, t: &Theme) -> View {
         .align(Align::Center)
         .justify(Justify::Center)
         .radius(t.radii.large)
-        .border(2.0, c.line_strong)
+        .border(2.0, if rejected { c.danger } else { c.line_strong })
         .fill(c.sunken)
         .accepts_drop(|p| match p {
             weft::DropPayload::Text(_) => Some(weft::DropAction::Copy),
@@ -305,7 +399,11 @@ fn typed_drop(s: &Gallery, t: &Theme) -> View {
             }
         })
         .child(text("Pictures and text go here").color(c.text_strong))
-        .child(tag(t, "an address or another kind of file is refused"));
+        .child(if rejected {
+            tag(t, "This drop is not accepted").key("typed-drop-hint")
+        } else {
+            tag(t, "an address or another kind of file is refused")
+        });
     section(
         t,
         "Typed drops",
@@ -432,7 +530,7 @@ pub fn files(s: &Gallery, cx: &Cx) -> View {
         .child(drop_zone(s, t))
         .child(panels(s, cx))
         .child(preview(s, cx))
-        .child(typed_drop(s, t))
+        .child(typed_drop(s, cx))
         .child(taking_out(s, cx))
         .child(zooming(s, cx))
         .child(
@@ -452,4 +550,96 @@ pub fn files(s: &Gallery, cx: &Cx) -> View {
         .child(super::secrets(s, cx))
         .child(super::lifecycle(s, cx))
         .child(super::chrome(s, cx))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use serde_json::Value;
+    use weft::{PictureState, Runtime};
+
+    use crate::{Gallery, Page, view};
+
+    fn find<'a>(tree: &'a Value, key: &str) -> Option<&'a Value> {
+        if tree["key"] == key {
+            return Some(tree);
+        }
+        tree["children"]
+            .as_array()?
+            .iter()
+            .find_map(|child| find(child, key))
+    }
+
+    #[test]
+    fn all_five_picture_formats_decode_and_render_in_files_page() {
+        let mut state = Gallery::new();
+        state.page = Page::Files;
+        let png = state.swatch.clone();
+        let jpeg = state.jpeg_sample.clone();
+        let gif = state.gif_sample.clone();
+        let webp = state.webp_sample.clone();
+
+        let mut rt = Runtime::new(state, view, (1100.0, 1500.0), 1.0, false);
+        rt.frame();
+        assert!(
+            rt.wait_for_pictures(Duration::from_secs(10)),
+            "all gallery picture formats decode within timeout"
+        );
+        rt.frame();
+
+        assert_eq!(
+            rt.picture_state(&png),
+            PictureState::Ready {
+                width: 96,
+                height: 48
+            }
+        );
+        assert_eq!(
+            rt.picture_state(&jpeg),
+            PictureState::Ready {
+                width: 64,
+                height: 48
+            }
+        );
+        assert_eq!(
+            rt.picture_state(&gif),
+            PictureState::Ready {
+                width: 48,
+                height: 36
+            }
+        );
+        assert_eq!(
+            rt.picture_state(&webp),
+            PictureState::Ready {
+                width: 64,
+                height: 48
+            }
+        );
+
+        let tree = rt.tree();
+        for (key, state_key, expected_dims) in [
+            ("format-png", "format-png-state", "96 x 48"),
+            ("format-jpeg", "format-jpeg-state", "64 x 48"),
+            ("format-gif", "format-gif-state", "48 x 36"),
+            ("format-webp", "format-webp-state", "64 x 48"),
+            ("format-svg", "format-svg-state", "48 x 48"),
+        ] {
+            let box_node = find(&tree, key).unwrap_or_else(|| panic!("missing `{key}` in tree"));
+            let w = box_node["bounds"]["w"].as_f64().unwrap_or(0.0);
+            let h = box_node["bounds"]["h"].as_f64().unwrap_or(0.0);
+            assert!(w > 0.0 && h > 0.0, "{key} has non-zero bounds: {w}x{h}");
+
+            let label =
+                find(&tree, state_key).unwrap_or_else(|| panic!("missing `{state_key}` in tree"));
+            assert_eq!(
+                label["text"].as_str(),
+                Some(expected_dims),
+                "{state_key} reports decoded dimensions"
+            );
+        }
+        let svg_icon = find(&tree, "format-svg-icon").expect("SVG icon node is rendered");
+        assert!(svg_icon["bounds"]["w"].as_f64().unwrap_or(0.0) > 0.0);
+        assert!(svg_icon["bounds"]["h"].as_f64().unwrap_or(0.0) > 0.0);
+    }
 }

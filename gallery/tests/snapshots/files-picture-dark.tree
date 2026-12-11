@@ -42,8 +42,10 @@ generic @0,0,1100,1500 hov
     text @33,680.5,108.41,17 t="Video and sound"
    listitem #nav-rtl @21,707,190,32 lb="Right to left" tab
     text @33,714.5,75.33,17 t="Right to left"
-   listitem #nav-settings @21,741,190,32 lb="System settings" tab
-    text @33,748.5,103.41,17 t="System settings"
+   listitem #nav-accessibility @21,741,190,32 lb="Accessibility" tab
+    text @33,748.5,80.46,17 t="Accessibility"
+   listitem #nav-settings @21,775,190,32 lb="System settings" tab
+    text @33,782.5,103.41,17 t="System settings"
   text @21,1450,190,29 t="Tab, then the arrow keys"
  generic #page-files @232,12,856,1476 hov
   generic @240,20,840,48
@@ -70,17 +72,43 @@ generic @0,0,1100,1500 hov
    generic @240,484,840,205
     heading @257,501,806,18 t="Images"
     generic @257,531,806,141
-     generic @257,531,806,113
-      generic @257,531,96,113
-       image #image-contain @257,531,96,96 lb="A colour swatch"
-       text @257,631,38.73,13 t="contain"
-      generic @369,531,96,113
-       image #image-cover @369,531,96,96 lb="A colour swatch"
-       text @369,631,28.98,13 t="cover"
-      generic @481,531,96,113
-       image #image-fill @481,531,96,96 lb="A colour swatch"
-       text @481,631,12.52,13 t="fill"
-     text #image-state @257,656,806,16 t="Decoded: 96 x 48 px"
+     generic @257,531,320,141
+      generic @257,531,320,113
+       generic @257,531,96,113
+        image #image-contain @257,531,96,96 lb="A colour swatch"
+        text @257,631,38.73,13 t="contain"
+       generic @369,531,96,113
+        image #image-cover @369,531,96,96 lb="A colour swatch"
+        text @369,631,28.98,13 t="cover"
+       generic @481,531,96,113
+        image #image-fill @481,531,96,96 lb="A colour swatch"
+        text @481,631,12.52,13 t="fill"
+      text #image-state @257,656,320,16 t="Decoded: 96 x 48 px"
+     generic @593,531,1,141
+     generic @610,531,453,141
+      generic @610,531,453,102
+       generic @610,531,78,102
+        image #format-png @610,531,78,72 lb="PNG sample"
+        text @610,605,24.1,13 t="PNG"
+        text #format-png-state @610,620,40.52,13 t="96 x 48"
+       generic @700,531,78,102
+        image #format-jpeg @700,531,78,72 lb="JPEG sample"
+        text @700,605,28.91,13 t="JPEG"
+        text #format-jpeg-state @700,620,40.59,13 t="64 x 48"
+       generic @790,531,78,102
+        image #format-gif @790,531,78,72 lb="GIF sample"
+        text @790,605,18.27,13 t="GIF"
+        text #format-gif-state @790,620,40.41,13 t="48 x 36"
+       generic @880,531,78,102
+        image #format-webp @880,531,78,72 lb="WebP sample"
+        text @880,605,31.35,13 t="WebP"
+        text #format-webp-state @880,620,40.59,13 t="64 x 48"
+       generic @970,531,78,102
+        image #format-svg @970,531,78,72 lb="SVG sample"
+         image #format-svg-icon @985,543,48,48 deco
+        text @970,605,23.14,13 t="SVG"
+        text #format-svg-state @970,620,40.62,13 t="48 x 48"
+      text @610,645,453,16 t="Formats: PNG, JPEG, GIF, WebP (off-thread) and vector SVG."
    generic @240,705,840,216
     heading @257,722,806,18 t="Typed drops"
     generic @257,752,806,152

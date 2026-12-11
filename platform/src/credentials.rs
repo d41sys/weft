@@ -172,6 +172,22 @@ pub fn delete(service: &str, account: &str, options: &Options) -> Result<(), Cre
     imp::delete(service, account, options)
 }
 
+/// Converts raw secret bytes into a `Secret` without cloning the buffer, wiping the bytes before
+/// returning an error if they are not valid UTF-8.
+#[cfg(any(target_os = "macos", target_os = "windows", desktop_unix, test))]
+fn secret_from_bytes(bytes: Vec<u8>) -> Result<Secret, CredentialError> {
+    match String::from_utf8(bytes) {
+        Ok(text) => Ok(Secret::from(text)),
+        Err(err) => {
+            let mut bad = err.into_bytes();
+            wipe_bytes(&mut bad);
+            Err(CredentialError::Failed(
+                "the secret is not text".to_string(),
+            ))
+        }
+    }
+}
+
 /// Whether this is a build that has a store to call. (It does not say the store is there: a
 /// desktop with no Secret Service answers a call with `Failed`.)
 pub fn available() -> bool {
@@ -400,13 +416,27 @@ mod imp {
                 return Err(error(status));
             }
             let found = Owned(found);
-            let len = CFDataGetLength(found.0).max(0) as usize;
-            let bytes = std::slice::from_raw_parts(CFDataGetBytePtr(found.0), len);
-            let mut owned = bytes.to_vec();
-            let text = String::from_utf8(owned.clone());
-            super::wipe_bytes(&mut owned);
-            text.map(Secret::from)
-                .map_err(|_| CredentialError::Failed("the secret is not text".to_string()))
+            if found.0.is_null() {
+                return Err(CredentialError::Failed(
+                    "Security.framework returned no data".to_string(),
+                ));
+            }
+            let len = CFDataGetLength(found.0);
+            let owned = if len <= 0 {
+                Vec::new()
+            } else {
+                let ptr = CFDataGetBytePtr(found.0);
+                if ptr.is_null() {
+                    return Err(CredentialError::Failed(
+                        "Security.framework returned null data pointer".to_string(),
+                    ));
+                }
+                // SAFETY: `found.0` is a non-null `CFData` owned for this scope, `len > 0`, and
+                // `ptr` is non-null and points to `len` readable bytes owned by `found`.
+                std::slice::from_raw_parts(ptr, len as usize).to_vec()
+            };
+            drop(found);
+            super::secret_from_bytes(owned)
         }
     }
 
@@ -508,23 +538,36 @@ mod imp {
         let mut found: *mut CREDENTIALW = std::ptr::null_mut();
         // SAFETY: `found` is where the system puts a credential it allocated, which is freed
         // below once its blob is copied out.
-        unsafe {
+        let owned = unsafe {
             if CredReadW(name.as_ptr(), CRED_TYPE_GENERIC, 0, &mut found) == 0 {
                 return Err(error(last_error()));
             }
-            let blob = std::slice::from_raw_parts(
-                (*found).CredentialBlob,
-                (*found).CredentialBlobSize as usize,
-            );
-            let mut owned = blob.to_vec();
-            // The system's copy is zeroed before it is given back.
-            std::ptr::write_bytes((*found).CredentialBlob, 0, blob.len());
+            if found.is_null() {
+                return Err(CredentialError::Failed(
+                    "Credential Manager returned no data".to_string(),
+                ));
+            }
+            let blob_ptr = (*found).CredentialBlob;
+            let len = (*found).CredentialBlobSize as usize;
+            let owned = if len == 0 {
+                Ok(Vec::new())
+            } else if blob_ptr.is_null() {
+                Err(CredentialError::Failed(
+                    "Credential Manager returned null blob pointer".to_string(),
+                ))
+            } else {
+                // SAFETY: `found` is a valid `CREDENTIALW` allocated by `CredReadW`, `len > 0`,
+                // and `blob_ptr` is non-null and points to `len` readable and writable bytes
+                // owned by `found` until `CredFree`.
+                let bytes = std::slice::from_raw_parts(blob_ptr, len).to_vec();
+                // The system's copy is zeroed before it is given back.
+                std::ptr::write_bytes(blob_ptr, 0, len);
+                Ok(bytes)
+            };
             CredFree(found.cast());
-            let text = String::from_utf8(owned.clone());
-            super::wipe_bytes(&mut owned);
-            text.map(Secret::from)
-                .map_err(|_| CredentialError::Failed("the secret is not text".to_string()))
-        }
+            owned?
+        };
+        super::secret_from_bytes(owned)
     }
 
     pub(super) fn delete(service: &str, account: &str, _: &Options) -> Result<(), CredentialError> {
@@ -665,6 +708,16 @@ mod imp {
         ])
     }
 
+    struct SecretTuple<'a> {
+        inner: (OwnedObjectPath, Vec<u8>, Vec<u8>, &'a str),
+    }
+
+    impl Drop for SecretTuple<'_> {
+        fn drop(&mut self) {
+            super::wipe_bytes(&mut self.inner.2);
+        }
+    }
+
     pub(super) fn set(
         service: &str,
         account: &str,
@@ -683,20 +736,19 @@ mod imp {
                 Value::new(attributes(service, account)),
             ),
         ]);
-        let mut bytes = secret.expose().as_bytes().to_vec();
-        let wrapped = (
-            session.path.clone(),
-            Vec::<u8>::new(),
-            bytes.clone(),
-            "text/plain",
-        );
-        super::wipe_bytes(&mut bytes);
+        let wrapped = SecretTuple {
+            inner: (
+                session.path.clone(),
+                Vec::<u8>::new(),
+                secret.expose().as_bytes().to_vec(),
+                "text/plain",
+            ),
+        };
         let (_, prompt): (OwnedObjectPath, OwnedObjectPath) = session
             .proxy(collection.as_str(), COLLECTION)?
-            .call("CreateItem", &(properties, &wrapped, true))
+            .call("CreateItem", &(properties, &wrapped.inner, true))
             .map_err(failed)?;
-        let mut sent = wrapped;
-        super::wipe_bytes(&mut sent.2);
+        drop(wrapped);
         session.prompt(&prompt)
     }
 
@@ -707,14 +759,11 @@ mod imp {
     ) -> Result<Secret, CredentialError> {
         let session = Session::open()?;
         let item = session.find(service, account)?;
-        let (_, _, mut value, _): (OwnedObjectPath, Vec<u8>, Vec<u8>, String) = session
+        let (_, _, value, _): (OwnedObjectPath, Vec<u8>, Vec<u8>, String) = session
             .proxy(item.as_str(), ITEM)?
             .call("GetSecret", &(session.path.clone(),))
             .map_err(failed)?;
-        let text = String::from_utf8(value.clone());
-        super::wipe_bytes(&mut value);
-        text.map(Secret::from)
-            .map_err(|_| CredentialError::Failed("the secret is not text".to_string()))
+        super::secret_from_bytes(value)
     }
 
     pub(super) fn delete(service: &str, account: &str, _: &Options) -> Result<(), CredentialError> {
@@ -770,6 +819,28 @@ mod tests {
         // SAFETY: the vector still owns its 64 bytes; they were written, so they are readable.
         let room = unsafe { std::slice::from_raw_parts(ptr, 8) };
         assert!(room.iter().all(|&b| b == 0), "{room:?}");
+    }
+
+    #[test]
+    fn wiping_empty_bytes_is_safe() {
+        let mut empty = Vec::new();
+        wipe_bytes(&mut empty);
+        assert!(empty.is_empty());
+    }
+
+    #[test]
+    fn secret_from_bytes_moves_valid_utf8_and_rejects_invalid_without_cloning() {
+        let raw = b"top-secret-token".to_vec();
+        let raw_ptr = raw.as_ptr();
+        let secret = secret_from_bytes(raw).expect("valid UTF-8");
+        assert_eq!(secret.expose(), "top-secret-token");
+        assert_eq!(secret.expose().as_ptr(), raw_ptr);
+
+        let empty = secret_from_bytes(Vec::new()).expect("empty secret");
+        assert!(empty.is_empty());
+
+        let err = secret_from_bytes(vec![b's', b'e', b'c', 0xff]).unwrap_err();
+        assert!(matches!(err, CredentialError::Failed(_)));
     }
 
     #[test]

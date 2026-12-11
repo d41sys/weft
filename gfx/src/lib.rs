@@ -20,6 +20,7 @@ mod masks;
 mod path;
 mod plan;
 pub mod raster;
+mod timing;
 
 use std::num::NonZeroU64;
 use std::sync::Arc;
@@ -30,6 +31,7 @@ use weft_base::{BlendMode, Color, Edges, Filter, Point, Radii, Rect, Size, Trans
 use weft_text::{FontSystem, TextLayout};
 
 pub use crate::path::{Cap, Dash, FillRule, Join, Path, Seg, Stroke, Trim};
+pub use crate::timing::{FrameTimer, GpuTiming};
 
 use crate::atlas::{Atlas, Images};
 use crate::gpu::{DataTex, Gpu, GrowBuf, Pool, StagingPool};
@@ -586,14 +588,37 @@ impl Renderer {
         width: u32,
         height: u32,
     ) -> FrameStats {
+        self.render_with_timing(device, queue, fonts, list, target, width, height, None)
+            .0
+    }
+
+    /// Like [`Self::render`], with an optional timer that samples from the first render pass
+    /// through the final blit. A busy timer returns no sample without delaying the draw.
+    #[allow(clippy::too_many_arguments)]
+    pub fn render_with_timing(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        fonts: &mut FontSystem,
+        list: &DisplayList,
+        target: &wgpu::TextureView,
+        width: u32,
+        height: u32,
+        timer: Option<&mut FrameTimer>,
+    ) -> (FrameStats, Option<GpuTiming>) {
         let t0 = Instant::now();
         if width == 0 || height == 0 {
             self.stats = FrameStats {
                 cmds: list.cmds.len() as u32,
                 ..FrameStats::default()
             };
-            return self.stats;
+            return (self.stats, None);
         }
+        let (timer, timing) = match timer.and_then(|timer| timer.begin().map(|t| (&*timer, t))) {
+            Some((timer, timing)) => (Some(timer), Some(timing)),
+            None => (None, None),
+        };
+        let mut start = timer.map(|timer| &timer.queries);
         self.frame += 1;
         let recreated = self.ensure_retained(device, width, height);
         let viewport = IRect {
@@ -633,9 +658,10 @@ impl Renderer {
                     d,
                     *full,
                     &mut encoder,
+                    &mut start,
                 );
                 if idx == last {
-                    self.blit(device, &mut encoder, target);
+                    self.blit(device, &mut encoder, target, timer, start.is_some());
                     draw_calls += 1;
                     blitted = true;
                 }
@@ -666,7 +692,7 @@ impl Renderer {
             let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
                 label: Some("weft blit"),
             });
-            self.blit(device, &mut encoder, target);
+            self.blit(device, &mut encoder, target, timer, start.is_some());
             draw_calls += 1;
             queue.submit(Some(encoder.finish()));
         }
@@ -688,7 +714,7 @@ impl Renderer {
             damage_rects,
             cpu_ms: t0.elapsed().as_secs_f32() * 1000.0,
         };
-        self.stats
+        (self.stats, timing)
     }
 
     /// Draws `list` offscreen at `list.size × list.scale` and reads it back.
@@ -725,6 +751,7 @@ impl Renderer {
             full,
             true,
             &mut encoder,
+            &mut None,
         );
 
         let row = (w * 4).next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
@@ -963,6 +990,7 @@ impl Renderer {
         damage: IRect,
         full: bool,
         encoder: &mut wgpu::CommandEncoder,
+        start: &mut Option<&wgpu::QuerySet>,
     ) -> u32 {
         self.scratch.reset();
         {
@@ -983,7 +1011,7 @@ impl Renderer {
             );
             planner.run(root, w, h, damage, full);
         }
-        self.encode(device, queue, encoder)
+        self.encode(device, queue, encoder, start)
     }
 
     /// Uploads the staged data and records every planned step.
@@ -992,6 +1020,7 @@ impl Renderer {
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         encoder: &mut wgpu::CommandEncoder,
+        start: &mut Option<&wgpu::QuerySet>,
     ) -> u32 {
         self.staging.flush(device, queue, encoder);
         let stride = self.gpu.uniform_stride as usize;
@@ -1098,7 +1127,13 @@ impl Renderer {
                             },
                         })],
                         depth_stencil_attachment: None,
-                        timestamp_writes: None,
+                        timestamp_writes: start.take().map(|query_set| {
+                            wgpu::RenderPassTimestampWrites {
+                                query_set,
+                                beginning_of_pass_write_index: Some(0),
+                                end_of_pass_write_index: None,
+                            }
+                        }),
                         occlusion_query_set: None,
                         multiview_mask: None,
                     });
@@ -1151,6 +1186,8 @@ impl Renderer {
         device: &wgpu::Device,
         encoder: &mut wgpu::CommandEncoder,
         target: &wgpu::TextureView,
+        timer: Option<&FrameTimer>,
+        first_pass: bool,
     ) {
         let (root, ..) = self.retained.expect("retained frame");
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
@@ -1165,13 +1202,20 @@ impl Renderer {
                 },
             })],
             depth_stencil_attachment: None,
-            timestamp_writes: None,
+            timestamp_writes: timer.map(|timer| wgpu::RenderPassTimestampWrites {
+                query_set: &timer.queries,
+                beginning_of_pass_write_index: first_pass.then_some(0),
+                end_of_pass_write_index: Some(1),
+            }),
             occlusion_query_set: None,
             multiview_mask: None,
         });
         pass.set_pipeline(self.gpu.blit_pipe(device));
         pass.set_bind_group(0, &self.pool.get(root).bind, &[]);
         pass.draw(0..3, 0..1);
+        if let Some(timer) = timer {
+            timer.sampled_after(&pass);
+        }
     }
 }
 

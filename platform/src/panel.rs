@@ -245,8 +245,25 @@ impl Area {
         Area { x, y, w, h }
     }
 
+    fn is_valid(&self) -> bool {
+        self.x.is_finite()
+            && self.y.is_finite()
+            && self.w.is_finite()
+            && self.h.is_finite()
+            && self.w >= 0.0
+            && self.h >= 0.0
+            && (self.x + self.w).is_finite()
+            && (self.y + self.h).is_finite()
+    }
+
     fn contains(&self, (x, y): (f64, f64)) -> bool {
-        x >= self.x && x < self.x + self.w && y >= self.y && y < self.y + self.h
+        self.is_valid()
+            && x.is_finite()
+            && y.is_finite()
+            && x >= self.x
+            && x < self.x + self.w
+            && y >= self.y
+            && y < self.y + self.h
     }
 
     /// The square of the distance from the point to the nearest point of the area.
@@ -267,13 +284,18 @@ pub struct Screen {
 }
 
 /// The screen the pointer is on; when it is on none (between two that do not touch), the nearest.
-/// `None` when there are no screens.
+/// `None` when there are no valid screens or the pointer is non-finite.
 pub fn screen_under(screens: &[Screen], pointer: (f64, f64)) -> Option<&Screen> {
+    if !pointer.0.is_finite() || !pointer.1.is_finite() {
+        return None;
+    }
+    let valid = |s: &&Screen| s.frame.is_valid() && s.visible.is_valid();
     screens
         .iter()
+        .filter(valid)
         .find(|s| s.frame.contains(pointer))
         .or_else(|| {
-            screens.iter().min_by(|a, b| {
+            screens.iter().filter(valid).min_by(|a, b| {
                 a.frame
                     .distance2(pointer)
                     .total_cmp(&b.frame.distance2(pointer))
@@ -291,7 +313,8 @@ pub fn place_in(area: Area, size: (f64, f64), fx: f64, fy: f64) -> (f64, f64) {
 /// The bottom left corner of a window of `size` whose `anchor` point is at `(fx, fy)` of `area`,
 /// each from 0 to 1 from the left and from the top (a fraction beyond is held to the edge), moved
 /// the least that keeps the window inside `area`. A window too big for the area is put at its
-/// left and its top.
+/// left and its top. Non-finite fractions/anchors default to `0.5`, negative or non-finite sizes
+/// clamp to `0.0`, and malformed areas return a finite fallback origin.
 pub fn place_anchored(
     area: Area,
     size: (f64, f64),
@@ -299,17 +322,32 @@ pub fn place_anchored(
     fx: f64,
     fy: f64,
 ) -> (f64, f64) {
-    let (fx, fy) = (fx.clamp(0.0, 1.0), fy.clamp(0.0, 1.0));
-    let (ax, ay) = (
-        f64::from(anchor.x).clamp(0.0, 1.0),
-        f64::from(anchor.y).clamp(0.0, 1.0),
-    );
+    if !area.is_valid() {
+        return (
+            if area.x.is_finite() { area.x } else { 0.0 },
+            if area.y.is_finite() { area.y } else { 0.0 },
+        );
+    }
+    let unit = |v: f64| {
+        if v.is_finite() {
+            v.clamp(0.0, 1.0)
+        } else {
+            0.5
+        }
+    };
+    let non_neg = |v: f64| if v.is_finite() { v.max(0.0) } else { 0.0 };
+    let (fx, fy) = (unit(fx), unit(fy));
+    let (ax, ay) = (unit(f64::from(anchor.x)), unit(f64::from(anchor.y)));
+    let (w, h) = (non_neg(size.0), non_neg(size.1));
     // The y of the system goes up: the window's bottom is its height under the anchor's row.
-    let x = area.x + fx * area.w - ax * size.0;
-    let y = area.y + (1.0 - fy) * area.h - (1.0 - ay) * size.1;
-    let x = x.min(area.x + area.w - size.0).max(area.x);
-    let y = y.max(area.y).min(area.y + area.h - size.1);
-    (x, y)
+    let x = area.x + fx * area.w - ax * w;
+    let y = area.y + (1.0 - fy) * area.h - (1.0 - ay) * h;
+    let x = x.min(area.x + area.w - w).max(area.x);
+    let y = y.max(area.y).min(area.y + area.h - h);
+    (
+        if x.is_finite() { x } else { area.x },
+        if y.is_finite() { y } else { area.y },
+    )
 }
 
 /// The system's window of `window`.
@@ -329,8 +367,15 @@ pub(crate) fn prepare(window: &Window, options: &WindowOptions) {
     represented_file(window, options.represented_file.as_deref(), options.edited);
 }
 
+/// Filters out empty paths so system file-URL builders never resolve `""` to the current working
+/// directory.
+fn non_empty_path(path: Option<&std::path::Path>) -> Option<&std::path::Path> {
+    path.filter(|p| !p.as_os_str().is_empty())
+}
+
 /// Updates the title bar's file proxy and edited mark where the system has them.
 pub(crate) fn represented_file(window: &Window, path: Option<&std::path::Path>, edited: bool) {
+    let path = non_empty_path(path);
     #[cfg(target_os = "macos")]
     if let Some(win) = ns_window(window) {
         use objc2::msg_send;
@@ -719,5 +764,76 @@ mod tests {
         assert_eq!((x, y), (0.0, 875.0 - 100.0));
         let (x, y) = place_anchored(area, (2000.0, 1000.0), Anchor::TOP, 0.5, 0.2);
         assert_eq!((x, y), (0.0, 875.0 - 1000.0));
+    }
+
+    #[test]
+    fn place_anchored_sanitizes_non_finite_and_negative_inputs() {
+        let area = Area::new(0.0, 0.0, 1000.0, 800.0);
+        // Non-finite fx/fy/anchor fall back to 0.5 (centered).
+        assert_eq!(
+            place_anchored(
+                area,
+                (400.0, 200.0),
+                Anchor::new(f32::NAN, f32::INFINITY),
+                f64::NAN,
+                f64::NEG_INFINITY,
+            ),
+            (300.0, 300.0)
+        );
+        // Negative or non-finite window sizes clamp to 0.0.
+        assert_eq!(
+            place_anchored(area, (-50.0, f64::NAN), Anchor::CENTER, 0.5, 0.5),
+            (500.0, 400.0)
+        );
+        assert_eq!(
+            place_anchored(area, (f64::INFINITY, -1.0), Anchor::TOP_LEFT, 0.0, 0.0),
+            (0.0, 800.0)
+        );
+        // Non-finite or negative area dimensions return a finite fallback.
+        for bad_area in [
+            Area::new(f64::NAN, 0.0, 1000.0, 800.0),
+            Area::new(10.0, 20.0, f64::INFINITY, 800.0),
+            Area::new(10.0, 20.0, -100.0, 800.0),
+            Area::new(1e308, 0.0, 1e308, 800.0),
+        ] {
+            let (x, y) = place_anchored(bad_area, (400.0, 200.0), Anchor::CENTER, 0.5, 0.5);
+            assert!(x.is_finite() && y.is_finite(), "got ({x}, {y})");
+        }
+    }
+
+    #[test]
+    fn screen_under_rejects_non_finite_pointer_and_skips_malformed_screens() {
+        let valid = screen(100.0, 0.0, 1440.0, 900.0, 25.0);
+        let malformed = [
+            Screen {
+                frame: Area::new(f64::NAN, 0.0, 100.0, 100.0),
+                visible: Area::new(0.0, 0.0, 100.0, 100.0),
+            },
+            Screen {
+                frame: Area::new(0.0, 0.0, -100.0, 100.0),
+                visible: Area::new(0.0, 0.0, 100.0, 100.0),
+            },
+            Screen {
+                frame: Area::new(0.0, 0.0, 100.0, 100.0),
+                visible: Area::new(0.0, 0.0, 100.0, f64::INFINITY),
+            },
+        ];
+        // Non-finite pointer always yields None.
+        assert_eq!(screen_under(&[valid], (f64::NAN, 10.0)), None);
+        assert_eq!(screen_under(&[valid], (10.0, f64::INFINITY)), None);
+        assert_eq!(screen_under(&[valid], (f64::NEG_INFINITY, 10.0)), None);
+        // Only malformed screens yields None.
+        assert_eq!(screen_under(&malformed, (10.0, 10.0)), None);
+        // Mixed list skips malformed screens and picks the valid one.
+        let mixed = [malformed[0], malformed[1], malformed[2], valid];
+        assert_eq!(screen_under(&mixed, (10.0, 10.0)), Some(&valid));
+    }
+
+    #[test]
+    fn empty_represented_file_path_is_ignored() {
+        assert_eq!(non_empty_path(None), None);
+        assert_eq!(non_empty_path(Some(std::path::Path::new(""))), None);
+        let p = std::path::Path::new("/tmp/doc.txt");
+        assert_eq!(non_empty_path(Some(p)), Some(p));
     }
 }

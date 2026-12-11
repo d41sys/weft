@@ -617,3 +617,252 @@ fn glide_with_non_finite_or_non_positive_stiffness_settles_to_idle() {
         );
     }
 }
+
+// ---- Centring a child element inside an initially unbuilt virtual list row ----
+
+const TALL_ROW: f32 = 600.0;
+const MARK_TOP: f32 = 480.0;
+const MARK_H: f32 = 20.0;
+
+struct TallList {
+    count: usize,
+}
+
+fn tall_list_view(s: &TallList, _: &Cx) -> El<TallList> {
+    let rows = list(
+        "l",
+        s.count,
+        |i| format!("r{i}"),
+        |_: &TallList, _: &Cx, i| {
+            if i == 5000 || i == 7000 || i == 9999 {
+                col()
+                    .h(TALL_ROW)
+                    .child(el().h(MARK_TOP))
+                    .child(el().key(format!("m-{i}")).h(MARK_H))
+            } else {
+                col().h(ROW).child(text(format!("row {i}")))
+            }
+        },
+    );
+    col()
+        .child(col().key("sc").size(300.0, VIEW).scroll_y().child(rows))
+        .child(
+            el().key("mark 5000")
+                .size(10.0, 10.0)
+                .on_press_with(|_, a| a.scroll_center_in_row("l", 5000, "m-5000")),
+        )
+        .child(
+            el().key("mark 7000")
+                .size(10.0, 10.0)
+                .on_press_with(|_, a| a.scroll_center_in_row("l", 7000, "m-7000")),
+        )
+        .child(
+            el().key("mark 9999")
+                .size(10.0, 10.0)
+                .on_press_with(|_, a| a.scroll_center_in_row("l", 9999, "m-9999")),
+        )
+        .child(
+            el().key("row 5000")
+                .size(10.0, 10.0)
+                .on_press_with(|_, a| a.scroll_center_row("l", 5000)),
+        )
+        .child(
+            el().key("oob row")
+                .size(10.0, 10.0)
+                .on_press_with(|_, a| a.scroll_center_in_row("l", 20_000, "m-20000")),
+        )
+        .child(
+            el().key("missing built")
+                .size(10.0, 10.0)
+                .on_press_with(|_, a| a.scroll_center_in_row("l", 2, "no-such-mark")),
+        )
+        .child(
+            el().key("missing unbuilt")
+                .size(10.0, 10.0)
+                .on_press_with(|_, a| a.scroll_center_in_row("l", 5000, "no-such-mark")),
+        )
+}
+
+fn tall_runtime(count: usize) -> Runtime<TallList> {
+    let mut rt = Runtime::new(
+        TallList { count },
+        tall_list_view,
+        (400.0, 600.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+    rt
+}
+
+fn settle_tall(rt: &mut Runtime<TallList>) -> usize {
+    let mut frames = 0;
+    while rt.is_animating() && frames < 600 {
+        rt.advance(FRAME);
+        rt.frame();
+        frames += 1;
+    }
+    frames
+}
+
+#[test]
+fn a_mark_inside_an_unbuilt_tall_row_is_materialized_and_centred_at_viewport_midpoint() {
+    let mut rt = tall_runtime(10_000);
+    assert!(rt.rect_of("r5000").is_none());
+    assert!(rt.rect_of("m-5000").is_none());
+
+    assert!(rt.press_key("mark 5000"));
+    rt.frame();
+    assert!(rt.is_animating(), "it glides rather than jumping");
+
+    let frames = settle_tall(&mut rt);
+    assert!(frames > 5 && frames < 600, "settled in {frames} frames");
+    assert!(!rt.is_animating(), "settled to 0 Hz idle");
+
+    let sc = rt.rect_of("sc").unwrap();
+    let row = rt.rect_of("r5000").expect("tall row 5000 is materialized");
+    let mark = rt
+        .rect_of("m-5000")
+        .expect("target mark inside row 5000 is materialized");
+    let mark_mid = mark.y + mark.h / 2.0 - sc.y;
+    let row_mid = row.y + row.h / 2.0 - sc.y;
+
+    assert!(
+        (mark_mid - VIEW / 2.0).abs() < 1.0,
+        "mark midpoint {mark_mid} should be at viewport midpoint {}: mark={mark:?} row={row:?} sc={sc:?}",
+        VIEW / 2.0
+    );
+
+    // Compare directly against centring row 5000 itself: the row midpoint is at 300 px while
+    // the mark midpoint is at 490 px, so the two placements differ by ~190 px.
+    let mut row_only = tall_runtime(10_000);
+    assert!(row_only.press_key("row 5000"));
+    row_only.frame();
+    settle_tall(&mut row_only);
+    let row_only_mark = row_only.rect_of("m-5000").unwrap();
+    let row_only_sc = row_only.rect_of("sc").unwrap();
+    let row_only_mark_mid = row_only_mark.y + row_only_mark.h / 2.0 - row_only_sc.y;
+    assert!(
+        (row_mid - VIEW / 2.0).abs() > 150.0 && (row_only_mark_mid - mark_mid).abs() > 150.0,
+        "centring the child mark must differ observably from centring the tall row itself: row_mid={row_mid} mark_mid={mark_mid} row_only_mark_mid={row_only_mark_mid}"
+    );
+}
+
+#[test]
+fn retargeting_scroll_center_in_row_mid_glide_keeps_velocity_and_lands_on_new_mark() {
+    let mut rt = tall_runtime(10_000);
+    assert!(rt.press_key("mark 5000"));
+    let mut seen = Vec::new();
+    for _ in 0..12 {
+        rt.advance(FRAME);
+        rt.frame();
+        seen.push(rt.scroll_offset("sc").unwrap().1);
+    }
+    assert!(
+        seen.windows(2).all(|w| w[1] > w[0]),
+        "glides forward on every frame: {seen:?}"
+    );
+    let step = seen[11] - seen[10];
+
+    assert!(rt.press_key("mark 7000"));
+    rt.advance(FRAME);
+    rt.frame();
+    let after = rt.scroll_offset("sc").unwrap().1 - seen[11];
+    assert!(
+        after > step * 0.8,
+        "velocity carries over on retarget: {after} after {step}"
+    );
+
+    let frames = settle_tall(&mut rt);
+    assert!(frames < 600, "retargeted glide settled in {frames} frames");
+    assert!(!rt.is_animating(), "settled to 0 Hz idle");
+
+    let sc = rt.rect_of("sc").unwrap();
+    let mark = rt.rect_of("m-7000").expect("retargeted mark is built");
+    let mark_mid = mark.y + mark.h / 2.0 - sc.y;
+    assert!(
+        (mark_mid - VIEW / 2.0).abs() < 1.0,
+        "retargeted mark midpoint {mark_mid} should land at {}: {mark:?} in {sc:?}",
+        VIEW / 2.0
+    );
+
+    // Retargeting to an earlier unbuilt row drops the superseded target and settles there.
+    let mut back = tall_runtime(10_000);
+    assert!(back.press_key("mark 7000"));
+    for _ in 0..5 {
+        back.advance(FRAME);
+        back.frame();
+    }
+    assert!(back.press_key("mark 5000"));
+    let frames = settle_tall(&mut back);
+    assert!(frames < 600, "earlier retarget settled in {frames} frames");
+    assert!(!back.is_animating(), "settled to 0 Hz idle");
+    let back_sc = back.rect_of("sc").unwrap();
+    let back_mark = back.rect_of("m-5000").expect("earlier mark is built");
+    let back_mid = back_mark.y + back_mark.h / 2.0 - back_sc.y;
+    assert!(
+        (back_mid - VIEW / 2.0).abs() < 1.0,
+        "earlier retarget midpoint {back_mid} should land at {}",
+        VIEW / 2.0
+    );
+}
+
+#[test]
+fn reduced_motion_centres_a_mark_inside_an_unbuilt_tall_row_at_once() {
+    let mut rt = tall_runtime(10_000);
+    rt.set_reduced_motion(true);
+    assert!(rt.press_key("mark 5000"));
+    rt.frame();
+
+    let sc = rt.rect_of("sc").unwrap();
+    let mark = rt.rect_of("m-5000").expect("mark is materialized at once");
+    let mark_mid = mark.y + mark.h / 2.0 - sc.y;
+    assert!(
+        (mark_mid - VIEW / 2.0).abs() < 1.0,
+        "mark midpoint {mark_mid} should land at {} under reduced motion: {mark:?} in {sc:?}",
+        VIEW / 2.0
+    );
+}
+
+#[test]
+fn out_of_bounds_row_and_missing_target_terminate_cleanly_without_looping() {
+    // 1. Out-of-bounds row on a populated list.
+    let mut rt = tall_runtime(10_000);
+    assert!(rt.press_key("oob row"));
+    rt.frame();
+    assert_eq!(rt.scroll_offset("sc").unwrap().1, 0.0);
+    assert!(!rt.is_animating());
+
+    // 2. Out-of-bounds row on an empty list.
+    let mut empty = tall_runtime(0);
+    assert!(empty.press_key("mark 5000"));
+    empty.frame();
+    assert_eq!(empty.scroll_offset("sc").unwrap().1, 0.0);
+    assert!(!empty.is_animating());
+
+    // 3. Missing child target inside an already-built row.
+    assert!(rt.press_key("missing built"));
+    rt.frame();
+    assert_eq!(rt.scroll_offset("sc").unwrap().1, 0.0);
+    assert!(!rt.is_animating());
+
+    // 4. Missing child target inside an initially unbuilt row: materializes row, drops target,
+    //    and settles to 0 Hz idle without panicking or animating forever.
+    assert!(rt.press_key("missing unbuilt"));
+    rt.frame();
+    let frames = settle_tall(&mut rt);
+    assert!(frames < 600, "missing target settled in {frames} frames");
+    assert!(!rt.is_animating(), "settled to 0 Hz idle");
+    assert!(rt.rect_of("r5000").is_some());
+
+    // 5. Mark near the bottom of the final row clamps cleanly to the end of the list and settles.
+    let mut tail = tall_runtime(10_000);
+    assert!(tail.press_key("mark 9999"));
+    tail.frame();
+    let frames = settle_tall(&mut tail);
+    assert!(frames < 600, "tail mark settled in {frames} frames");
+    assert!(!tail.is_animating(), "settled to 0 Hz idle");
+    assert!(tail.rect_of("m-9999").is_some());
+    let sc = tail.scroll_state("sc").unwrap();
+    assert!(sc.at_end, "clamped cleanly at list end: {sc:?}");
+}

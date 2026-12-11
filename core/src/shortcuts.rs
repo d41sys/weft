@@ -22,7 +22,7 @@ use std::fmt;
 use std::rc::Rc;
 
 use crate::act::Act;
-use crate::el::{KeyEvent, Mods};
+use crate::el::{El, KeyEvent, Mods};
 
 /// One key with the modifier keys that are held with it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -180,18 +180,22 @@ impl fmt::Display for Chord {
     }
 }
 
+#[derive(Clone)]
 struct Entry {
     chord: Chord,
     id: String,
     action: crate::el::Handler,
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(crate) struct RawShortcuts {
     entries: Vec<Entry>,
 }
 
 impl RawShortcuts {
+    pub(crate) fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+    }
     pub(crate) fn label(&self, id: &str) -> Option<String> {
         self.entries
             .iter()
@@ -232,14 +236,25 @@ impl RawShortcuts {
     }
 }
 
-/// The app's shortcuts: each a chord, a name for what it does, and the action. Give it to
-/// the runtime with `Runtime::set_shortcuts`; a key that no focused element took and that is a
-/// chord of the table runs its action (with the state and an `Act`, as a handler does) before
-/// the keys the window itself has (Tab, Escape closing an overlay, the scroll keys). A menu
-/// item shows the chord of the name it is given (`Cx::shortcut`).
+/// A table of shortcuts: each a chord, a name for what it does, and the action. Give it to the
+/// runtime with `Runtime::set_shortcuts` for window-wide chords, or attach it to a subtree with
+/// [`El::shortcuts`] for chords that apply only while focus is inside that subtree. A key that no
+/// focused element took checks scoped tables from the focused element outward (stopping at an
+/// open overlay or modal barrier) and then the window's table, before the keys the window itself
+/// has (Tab, Escape closing an overlay, the scroll keys). A menu item shows the chord of the name
+/// it is given (`Cx::shortcut`).
 pub struct Shortcuts<S> {
     pub(crate) raw: RawShortcuts,
     _state: std::marker::PhantomData<fn(&mut S)>,
+}
+
+impl<S> Clone for Shortcuts<S> {
+    fn clone(&self) -> Self {
+        Shortcuts {
+            raw: self.raw.clone(),
+            _state: std::marker::PhantomData,
+        }
+    }
 }
 
 impl<S> Default for Shortcuts<S> {
@@ -301,6 +316,26 @@ impl<S: 'static> Shortcuts<S> {
             action: Rc::new(move |s, a| action(crate::el::downcast_mut::<S>(s), a)),
         });
         Ok(self)
+    }
+}
+
+impl<S> El<S> {
+    /// Attaches a table of shortcuts scoped to this element and its descendants.
+    ///
+    /// While focus is on this element or inside it (and no input-taking overlay or modal element
+    /// sits between the focus and this element), a key event that no `on_key`, field edit or
+    /// `arrow_nav` handled checks scoped tables from the focused element outward before falling
+    /// back to the window's `Runtime::set_shortcuts` table. While a focused text field is
+    /// composing with an input method, scoped shortcuts do not fire. Calling `shortcuts` again on
+    /// the same element replaces its earlier table.
+    #[track_caller]
+    pub fn shortcuts(mut self, table: Shortcuts<S>) -> Self {
+        self.p().shortcuts = if table.raw.is_empty() {
+            None
+        } else {
+            Some(Box::new(table.raw))
+        };
+        self
     }
 }
 

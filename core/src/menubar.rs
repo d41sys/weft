@@ -365,9 +365,14 @@ impl<S> Default for Tray<S> {
 /// status item, which are made together.
 pub(crate) type Actions = Vec<Option<Handler>>;
 
+fn standard_titles(strings: &Strings) -> pf::StandardTitles {
+    pf::StandardTitles::from_lookup(|k| Some(strings.get(k)))
+}
+
 fn lower_menu<S>(
     menu: Menu<S>,
     shortcuts: Option<&crate::shortcuts::RawShortcuts>,
+    standard_titles: pf::StandardTitles,
     actions: &mut Actions,
 ) -> pf::Menu {
     let entries = menu
@@ -393,19 +398,26 @@ fn lower_menu<S>(
             }
             MenuEntry::Standard(s) => pf::Entry::Standard(s),
             MenuEntry::Separator => pf::Entry::Separator,
-            MenuEntry::Menu(m) => pf::Entry::Submenu(lower_menu(m, shortcuts, actions)),
+            MenuEntry::Menu(m) => pf::Entry::Submenu(lower_menu(
+                m,
+                shortcuts,
+                pf::StandardTitles::default(),
+                actions,
+            )),
             MenuEntry::Windows => pf::Entry::Windows,
         })
         .collect();
     pf::Menu {
         title: menu.title,
         entries,
+        standard_titles,
     }
 }
 
 pub(crate) fn lower_bar<S>(
     bar: MenuBar<S>,
     shortcuts: Option<&crate::shortcuts::RawShortcuts>,
+    strings: &Strings,
     actions: &mut Actions,
 ) -> pf::MenuBar {
     pf::MenuBar {
@@ -413,22 +425,25 @@ pub(crate) fn lower_bar<S>(
         menus: bar
             .menus
             .into_iter()
-            .map(|m| lower_menu(m, shortcuts, actions))
+            .map(|m| lower_menu(m, shortcuts, pf::StandardTitles::default(), actions))
             .collect(),
+        standard_titles: standard_titles(strings),
     }
 }
 
 pub(crate) fn lower_dock<S>(
     menu: Menu<S>,
     shortcuts: Option<&crate::shortcuts::RawShortcuts>,
+    strings: &Strings,
     actions: &mut Actions,
 ) -> pf::Menu {
-    lower_menu(menu, shortcuts, actions)
+    lower_menu(menu, shortcuts, standard_titles(strings), actions)
 }
 
 pub(crate) fn lower_tray<S>(
     tray: Tray<S>,
     shortcuts: Option<&crate::shortcuts::RawShortcuts>,
+    strings: &Strings,
     actions: &mut Actions,
 ) -> pf::Tray {
     pf::Tray {
@@ -436,7 +451,7 @@ pub(crate) fn lower_tray<S>(
         title: tray.title,
         icon: tray.icon,
         tooltip: tray.tooltip,
-        menu: lower_menu(tray.menu, shortcuts, actions),
+        menu: lower_menu(tray.menu, shortcuts, standard_titles(strings), actions),
     }
 }
 
@@ -463,7 +478,7 @@ mod tests {
                 ),
         );
         let mut actions = Actions::new();
-        let lowered = lower_bar(bar, None, &mut actions);
+        let lowered = lower_bar(bar, None, &Strings::new(), &mut actions);
         assert_eq!(actions.len(), 5);
         assert!(actions[0].is_some());
         assert!(actions[1].is_none());
