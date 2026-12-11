@@ -122,12 +122,24 @@ pub mod key {
     pub const TASK_DONE: &str = "markdown.task_done";
     /// Accessible label for an incomplete markdown task list checkbox.
     pub const TASK_TODO: &str = "markdown.task_todo";
+    /// The heading of a Markdown state diagram, which says no title of its own.
+    pub const DIAGRAM_STATE: &str = "markdown.diagram_state";
+    /// The heading of a Markdown class diagram.
+    pub const DIAGRAM_CLASS: &str = "markdown.diagram_class";
+    /// The heading of a Markdown entity diagram.
+    pub const DIAGRAM_ENTITY: &str = "markdown.diagram_entity";
+    /// The heading of a Markdown pie chart that has no title.
+    pub const DIAGRAM_PIE: &str = "markdown.diagram_pie";
+    /// The heading of a Markdown schedule chart that has no title.
+    pub const DIAGRAM_GANTT: &str = "markdown.diagram_gantt";
+    /// The heading of a Markdown timeline that has no title.
+    pub const DIAGRAM_TIMELINE: &str = "markdown.diagram_timeline";
     /// A label and its state read together: `{label}` and `{status}`.
     pub const LABEL_STATUS: &str = "kit.label_status";
 }
 
 /// Every key the toolkit says, so that a catalog of the app can be checked against them.
-pub const ALL_KEYS: [&str; 44] = [
+pub const ALL_KEYS: [&str; 50] = [
     key::EDIT_UNDO,
     key::EDIT_REDO,
     key::EDIT_CUT,
@@ -171,6 +183,12 @@ pub const ALL_KEYS: [&str; 44] = [
     key::CALLOUT_CAUTION,
     key::TASK_DONE,
     key::TASK_TODO,
+    key::DIAGRAM_STATE,
+    key::DIAGRAM_CLASS,
+    key::DIAGRAM_ENTITY,
+    key::DIAGRAM_PIE,
+    key::DIAGRAM_GANTT,
+    key::DIAGRAM_TIMELINE,
     key::LABEL_STATUS,
 ];
 

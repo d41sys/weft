@@ -3,7 +3,7 @@ generic @0,0,1100,800
   generic @21,21,190,73
    text @33,33,166,31 t="weft"
    text @33,66,166,16 t="gallery"
-  generic #pages @21,96,190,651 sc=0,0,0,61
+  generic #pages @21,96,190,651 sc=0,0,0,95
    listitem #nav-layout @21,96,190,32 lb="Layout" tab
     text @33,103.5,44.42,17 t="Layout"
    listitem #nav-text @21,130,190,32 lb="Text" tab
@@ -38,14 +38,16 @@ generic @0,0,1100,800
     text @33,613.5,58.26,17 t="Overlays"
    listitem #nav-files @21,640,190,32 lb="Files" tab
     text @33,647.5,30.6,17 t="Files"
-   listitem #nav-media @21,674,190,32 lb="Video and sound" tab
-    text @33,681.5,111.67,17 t="Video and sound"
-   listitem #nav-rtl @21,708,190,32 lb="Right to left" tab
-    text @33,715.5,75.39,17 t="Right to left"
-   listitem #nav-accessibility @21,742,190,32 lb="Accessibility" tab
-    text @33,749.5,83.45,17 t="Accessibility"
-   listitem #nav-settings @21,776,190,32 lb="System settings" tab
-    text @33,783.5,105.4,17 t="System settings"
+   listitem #nav-shortcuts @21,674,190,32 lb="Shortcuts" tab
+    text @33,681.5,63.7,17 t="Shortcuts"
+   listitem #nav-media @21,708,190,32 lb="Video and sound" tab
+    text @33,715.5,111.67,17 t="Video and sound"
+   listitem #nav-rtl @21,742,190,32 lb="Right to left" tab
+    text @33,749.5,75.39,17 t="Right to left"
+   listitem #nav-accessibility @21,776,190,32 lb="Accessibility" tab
+    text @33,783.5,83.45,17 t="Accessibility"
+   listitem #nav-settings @21,810,190,32 lb="System settings" tab
+    text @33,817.5,105.4,17 t="System settings"
   text @21,749,190,30 t="Tab, then the arrow keys"
  generic #page-streaming @232,12,856,776
   generic @240,20,840,50

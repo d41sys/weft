@@ -49,5 +49,11 @@
   "markdown.caution": "Thận trọng",
   "markdown.task_done": "đã xong",
   "markdown.task_todo": "chưa xong",
+  "markdown.diagram_state": "Trạng thái",
+  "markdown.diagram_class": "Lớp",
+  "markdown.diagram_entity": "Thực thể",
+  "markdown.diagram_pie": "Biểu đồ tròn",
+  "markdown.diagram_gantt": "Biểu đồ tiến độ",
+  "markdown.diagram_timeline": "Dòng thời gian",
   "kit.label_status": "{label}, {status}"
 }

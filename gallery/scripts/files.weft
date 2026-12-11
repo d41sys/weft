@@ -73,8 +73,9 @@ settle
 snapshot files-dark
 
 # A picture is decoded off the main thread; `settle` waits for it. The three boxes are the
-# same size whatever the fit, and every supported format (PNG, JPEG, GIF, WebP and SVG) renders
-# with its decoded size.
+# same size whatever the fit, and every supported format (PNG, JPEG, GIF, WebP, HEIC and SVG)
+# renders with its decoded size. HEIC is decoded by the system: macOS has the decoder, and the
+# gate runs there.
 dark off
 size 1100 1500
 settle
@@ -82,23 +83,30 @@ expect image-state text = Decoded: 96 x 48 px
 expect image-contain w = 96
 expect image-cover w = 96
 expect image-fill h = 96
-expect format-png w = 78
+expect format-png w = 66
 expect format-png h = 72
 expect format-png-state text = 96 x 48
-expect format-jpeg w = 78
+expect format-jpeg w = 66
 expect format-jpeg h = 72
 expect format-jpeg-state text = 64 x 48
-expect format-gif w = 78
+expect format-gif w = 66
 expect format-gif h = 72
 expect format-gif-state text = 48 x 36
-expect format-webp w = 78
+expect format-webp w = 66
 expect format-webp h = 72
 expect format-webp-state text = 64 x 48
-expect format-svg w = 78
+expect format-heic w = 66
+expect format-heic h = 72
+expect format-heic-state text = 64 x 48
+expect format-svg w = 66
 expect format-svg h = 72
 expect format-svg-state text = 48 x 48
 snapshot files-image-light
-
+dark on
+settle
+snapshot files-image-dark
+dark off
+settle
 
 # Typed drops: the zone takes text, pictures and png files and refuses an address. The refusal
 # shows while the address is over it and clears when it leaves.

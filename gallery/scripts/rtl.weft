@@ -26,6 +26,12 @@ expect ltr-chevron x = 270
 expect rtl-chevron x = 1034
 coretext: snapshot rtl-light
 portable: snapshot rtl-light
+dark on
+settle
+coretext: snapshot rtl-dark
+portable: snapshot rtl-dark
+dark off
+settle
 
 # A scroll view in the second box keeps its bar at the left (see the picture).
 scroll rtl-scroll 12
@@ -119,6 +125,12 @@ expect rtl-files text = ١١ ملفا
 press files-1
 coretext: snapshot rtl-window-light
 portable: snapshot rtl-window-light
+dark on
+settle
+coretext: snapshot rtl-window-dark
+portable: snapshot rtl-window-dark
+dark off
+settle
 
 # The menu of a field has the words of the table, to tools as well.
 a11y on
@@ -132,6 +144,12 @@ expect-a11y weft-field-menu role = menu
 expect-a11y weft-field-menu name = تحرير
 coretext: snapshot rtl-menu-light
 portable: snapshot rtl-menu-light
+dark on
+settle
+coretext: snapshot rtl-menu-dark
+portable: snapshot rtl-menu-dark
+dark off
+settle
 key Escape
 
 # And back.

@@ -54,5 +54,11 @@
   "markdown.caution": "احذر",
   "markdown.task_done": "منجز",
   "markdown.task_todo": "قيد الإنجاز",
+  "markdown.diagram_state": "الحالة",
+  "markdown.diagram_class": "الصنف",
+  "markdown.diagram_entity": "الكيان",
+  "markdown.diagram_pie": "مخطط دائري",
+  "markdown.diagram_gantt": "مخطط زمني للمهام",
+  "markdown.diagram_timeline": "الخط الزمني",
   "kit.label_status": "{label}، {status}"
 }

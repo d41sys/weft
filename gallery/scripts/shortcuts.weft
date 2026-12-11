@@ -1,0 +1,50 @@
+# The Shortcuts page: the window's chords run with the focus anywhere; the list has chords of its
+# own, which run only while the focus is inside it, and its ⌘N comes before the window's. The
+# goldens are gallery/tests/snapshots/shortcuts-*; WEFT_UPDATE_SNAPSHOTS=1 writes them again.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/shortcuts.weft
+size 1100 760
+press nav-shortcuts
+settle
+expect page-shortcuts w = 856
+expect window-last text = "Last: nothing"
+expect scoped-last text = "Last: nothing"
+
+# Every frame from here to `budget off` is checked against a budget: one that takes longer fails
+# the step after which it was drawn. The gate runs a debug build next to other scripts, so the
+# budget is loose; it is the check that is shown, not a goal for the frame time.
+budget 200
+
+# In the list, its ⌘N and ⌘K run, and the window's New does not.
+focus list-row-1
+key n cmd
+expect scoped-last text = "Last: New row"
+expect window-last text = "Last: nothing"
+key k cmd
+expect scoped-last text = "Last: Find in the list"
+# A chord the list has not got goes on to the window's.
+key g cmd
+expect window-last text = "Last: Grid"
+expect scoped-last text = "Last: Find in the list"
+
+# Outside the list, ⌘N is the window's New and ⌘K is nobody's.
+focus outside-button
+key n cmd
+expect window-last text = "Last: New"
+expect scoped-last text = "Last: Find in the list"
+key k cmd
+expect scoped-last text = "Last: Find in the list"
+expect window-last text = "Last: New"
+
+# Back in the list, ⌘N is the list's again.
+focus list-row-2
+key n cmd
+expect scoped-last text = "Last: New row"
+expect window-last text = "Last: New"
+budget off
+
+settle
+snapshot shortcuts-light
+dark on
+settle
+snapshot shortcuts-dark

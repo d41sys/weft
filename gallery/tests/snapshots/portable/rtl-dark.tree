@@ -1,0 +1,145 @@
+generic @0,0,1100,1300
+ list #sidebar @12,12,208,1276 lb="Pages"
+  generic @21,21,190,73
+   text @33,33,166,31 t="weft"
+   text @33,66,166,16 t="gallery"
+  generic #pages @21,96,190,1151 sc=0,0,0,0 end
+   listitem #nav-layout @21,96,190,32 lb="Layout" tab
+    text @33,103.5,44.42,17 t="Layout"
+   listitem #nav-text @21,130,190,32 lb="Text" tab
+    text @33,137.5,28.29,17 t="Text"
+   listitem #nav-surfaces @21,164,190,32 lb="Surfaces" tab
+    text @33,171.5,59.12,17 t="Surfaces"
+   listitem #nav-buttons @21,198,190,32 lb="Buttons and states" tab
+    text @33,205.5,122.99,17 t="Buttons and states"
+   listitem #nav-motion @21,232,190,32 lb="Motion" tab
+    text @33,239.5,45.68,17 t="Motion"
+   listitem #nav-scrolling @21,266,190,32 lb="Scrolling" tab
+    text @33,273.5,57.44,17 t="Scrolling"
+   listitem #nav-long @21,300,190,32 lb="Long list" tab
+    text @33,307.5,55.86,17 t="Long list"
+   listitem #nav-tokens @21,334,190,32 lb="Tokens" tab
+    text @33,341.5,47.53,17 t="Tokens"
+   listitem #nav-icons @21,368,190,32 lb="Icons" tab
+    text @33,375.5,35.81,17 t="Icons"
+   listitem #nav-rich @21,402,190,32 lb="Rich text" tab
+    text @33,409.5,57.4,17 t="Rich text"
+   listitem #nav-markdown @21,436,190,32 lb="Markdown" tab
+    text @33,443.5,69.81,17 t="Markdown"
+   listitem #nav-streaming @21,470,190,32 lb="Streaming" tab
+    text @33,477.5,67.27,17 t="Streaming"
+   listitem #nav-selection @21,504,190,32 lb="Selection" tab
+    text @33,511.5,61.33,17 t="Selection"
+   listitem #nav-fields @21,538,190,32 lb="Text fields" tab
+    text @33,545.5,68.31,17 t="Text fields"
+   listitem #nav-spelling @21,572,190,32 lb="Spelling" tab
+    text @33,579.5,52.75,17 t="Spelling"
+   listitem #nav-overlays @21,606,190,32 lb="Overlays" tab
+    text @33,613.5,58.26,17 t="Overlays"
+   listitem #nav-files @21,640,190,32 lb="Files" tab
+    text @33,647.5,30.6,17 t="Files"
+   listitem #nav-shortcuts @21,674,190,32 lb="Shortcuts" tab
+    text @33,681.5,63.7,17 t="Shortcuts"
+   listitem #nav-media @21,708,190,32 lb="Video and sound" tab
+    text @33,715.5,111.67,17 t="Video and sound"
+   listitem #nav-rtl @21,742,190,32 lb="Right to left" tab
+    text @33,749.5,77.25,17 t="Right to left"
+   listitem #nav-accessibility @21,776,190,32 lb="Accessibility" tab
+    text @33,783.5,83.45,17 t="Accessibility"
+   listitem #nav-settings @21,810,190,32 lb="System settings" tab
+    text @33,817.5,105.4,17 t="System settings"
+  text @21,1249,190,30 t="Tab, then the arrow keys"
+ generic #page-rtl @232,12,856,1276
+  generic @240,20,840,69
+   heading @240,20,840,31 t="Right to left"
+   text @240,51,840,38 t="Arabic and Hebrew: a mirrored layout, paragraphs from their first letter, carets that follow what is seen, the language of a window (its words from catalogs, its digits, dates and lists) can swap."
+  generic @240,105,840,1201
+   generic @240,105,840,330
+    heading @257,122,806,19 t="Mirrored layout"
+    generic @257,153,806,265
+     text @257,153,806,32 t="The same code twice, with dir(Ltr) and dir(Rtl) on the box. The row runs from the right, its start padding is on the right, the pin sits start(8) from the right, the chevron points the other way and the scroll bar is at the left."
+     generic @257,197,806,221
+      generic #ltr @257,197,397,221
+       generic #ltr-tiles @270,210,371,36
+        generic #ltr-tile-1 @294,210,56,36
+         text @319.72,221,4.57,14 t="1"
+        generic #ltr-tile-2 @358,210,56,36
+         text @382.61,221,6.78,14 t="2"
+        generic #ltr-tile-3 @422,210,56,36
+         text @446.55,221,6.9,14 t="3"
+       generic #ltr-next @270,258,371,19
+        image #ltr-chevron @270,259.5,16,16 deco
+        text @294,258,33.1,19 t="Next"
+       generic #ltr-pin-box @270,289,371,40
+        generic #ltr-pin @279,298,24,24
+       generic #ltr-scroll @270,341,371,64 sc=0,0,0,50
+        text @279,350,353,16 t="First line"
+        text @279,366,353,16 t="Second line"
+        text @279,382,353,16 t="Third line"
+        text @279,398,353,16 t="Fourth line"
+        text @279,414,353,16 t="Fifth line"
+        text @279,430,353,16 t="Sixth line"
+      generic #rtl @666,197,397,221
+       generic #rtl-tiles @679,210,371,36
+        generic #rtl-tile-1 @970,210,56,36
+         text @995.72,221,4.57,14 t="1"
+        generic #rtl-tile-2 @906,210,56,36
+         text @930.61,221,6.78,14 t="2"
+        generic #rtl-tile-3 @842,210,56,36
+         text @866.55,221,6.9,14 t="3"
+       generic #rtl-next @679,258,371,19
+        image #rtl-chevron @1034,259.5,16,16 deco
+        text @966.94,258,59.06,19 t="التالي"
+       generic #rtl-pin-box @679,289,371,40
+        generic #rtl-pin @1017,298,24,24
+       generic #rtl-scroll @679,341,371,64 sc=0,0,0,50
+        text @688,350,353,16 t="السطر الأول"
+        text @688,366,353,16 t="السطر الثاني"
+        text @688,382,353,16 t="السطر الثالث"
+        text @688,398,353,16 t="السطر الرابع"
+        text @688,414,353,16 t="السطر الخامس"
+        text @688,430,353,16 t="السطر السادس"
+   generic @240,451,840,293
+    heading @257,468,806,19 t="Paragraphs"
+    generic @257,499,806,228
+     text @257,499,806,32 t="A window that was not told a direction sets each paragraph from its first strong letter: Arabic and Hebrew start at the right, a number or a mark in front is passed over."
+     text #para-ar @257,543,806,22 t="مرحبا بالعالم، هذه فقرة كتبت من اليمين إلى اليسار وفيها كلمة weft وعدد 2026."
+     text #para-he @257,577,806,22 t="שלום עולם, זו פסקה שנכתבת מימין לשמאל ובה המילה weft והמספר 2026."
+     text #para-numbers @257,611,806,22 t="2026 — العنوان يبدأ بعدد"
+     text @257,645,806,14 t="dir(Ltr) and dir(Rtl) say it instead, and the other script reads in its own order inside"
+     text #para-ltr @257,671,806,22 t="A paragraph in English that mentions مرحبا and שלום in the middle of it."
+     text #para-rtl @257,705,806,22 t="A paragraph in English that mentions مرحبا and שלום in the middle of it."
+   generic @240,760,840,164
+    heading @257,777,806,19 t="Carets"
+    generic @257,808,806,99
+     text @257,808,806,32 t="The arrow keys go the way they point on the screen: in the Arabic the left arrow moves on through the letters, and across a run of English the caret follows what is seen."
+     textbox #rtl-field @257,848,806,37 v="مرحبا بالعالم, hello world 123" sel=[30,30] caret=30 tab sc=0,0,0,0 end
+     text @257,893,806,14 t="text_field"
+   generic @240,940,840,366
+    heading @257,957,806,19 t="The whole window"
+    generic @257,988,806,301
+     text @257,988,806,48 t="One call chooses the language of the window (the system's, until the app says): the words come from that language's catalog (open the menu of a field with a secondary click), and numbers, dates and lists are written as its speakers write them. The direction is the app's to set."
+     generic @257,1048,806,36
+      button #window-ltr @257,1048,77.09,36 lb="English" tab
+       text @273,1058,45.09,16 t="English"
+      button #window-vi @342.09,1048,95.29,36 lb="Tiếng Việt" tab
+       text @358.09,1058,63.29,16 t="Tiếng Việt"
+      button #window-rtl @445.38,1048,91.72,36 lb="العربية" tab
+       text @461.38,1058,59.72,16 t="العربية"
+     text #rtl-greeting @257,1096,806,21 t="Hello, weft"
+     text #rtl-number @257,1129,806,19 t="1234567.5"
+     text #rtl-percent @257,1160,806,19 t="26%"
+     text #rtl-date @257,1191,806,19 t="2026-03-09"
+     text #rtl-list @257,1222,806,19 t="apples, pears, and oranges"
+     generic @257,1253,806,36
+      button #files-0 @257,1253,40.39,36 lb="0" tab
+       text @273,1263,8.39,16 t="0"
+      button #files-1 @305.39,1253,37.4,36 lb="1" tab
+       text @321.39,1263,5.4,16 t="1"
+      button #files-2 @350.79,1253,40.01,36 lb="2" tab
+       text @366.79,1263,8.01,16 t="2"
+      button #files-5 @398.8,1253,39.84,36 lb="5" tab
+       text @414.8,1263,7.84,16 t="5"
+      button #files-11 @446.64,1253,42.79,36 lb="11" tab
+       text @462.64,1263,10.79,16 t="11"
+      text #rtl-files @497.43,1261.5,31.88,19 t="1 file"
