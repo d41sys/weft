@@ -65,7 +65,7 @@ pub(crate) fn rasterize(
         return None;
     }
     let size = key.size_64 as f32 / 64.0;
-    if !size.is_finite() || size <= 0.0 || size > MAX_RASTER_SIZE {
+    if size > MAX_RASTER_SIZE {
         return None;
     }
     let face = fonts.face(key.font.0);
