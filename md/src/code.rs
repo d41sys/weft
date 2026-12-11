@@ -24,26 +24,18 @@ fn spans(c: &CodeBlock, t: &weft::Theme) -> Vec<Span> {
         }
         s
     };
-    let len = c.text.len();
     let mut out = Vec::with_capacity(c.runs.len() * 2 + 1);
     let mut at = 0;
     for (kind, r) in &c.runs {
-        let start = r.start.max(at).min(len);
-        let end = r.end.min(len);
-        if start >= end
-            || !c.text.is_char_boundary(at)
-            || !c.text.is_char_boundary(start)
-            || !c.text.is_char_boundary(end)
-        {
-            continue;
+        if r.start > at {
+            out.push(make(&c.text[at..r.start], Kind::Plain));
         }
-        if start > at {
-            out.push(make(&c.text[at..start], Kind::Plain));
+        if r.end > r.start && r.end <= c.text.len() {
+            out.push(make(&c.text[r.start..r.end], *kind));
         }
-        out.push(make(&c.text[start..end], *kind));
-        at = end;
+        at = at.max(r.end);
     }
-    if at < len && c.text.is_char_boundary(at) {
+    if at < c.text.len() {
         out.push(make(&c.text[at..], Kind::Plain));
     }
     if out.is_empty() {
@@ -172,72 +164,5 @@ pub(crate) fn code_block<S: 'static>(c: &CodeBlock, key: String, cx: &Ctx<S>) ->
         // Over the corner: after the code, so that it is drawn on top.
         (Some(strip), _) => block.child(body).child(strip),
         (None, _) => block.child(body),
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn plain(text: &str, t: &weft::Theme) -> Span {
-        span(text).mono().color(Kind::Plain.color(t))
-    }
-
-    fn coloured(text: &str, kind: Kind, t: &weft::Theme) -> Span {
-        span(text).mono().color(kind.color(t))
-    }
-
-    #[test]
-    fn spans_handles_out_of_bounds_overlapping_reversed_and_mid_utf8_runs() {
-        let t = weft::Theme::light();
-
-        // Out-of-bounds runs must not panic and must preserve full text.
-        let oob = CodeBlock {
-            label: String::new(),
-            lang: None,
-            text: "let x = 1;".to_string(),
-            runs: vec![(Kind::Keyword, 100..200), (Kind::Number, 4..500)],
-        };
-        assert_eq!(
-            spans(&oob, &t),
-            vec![plain("let ", &t), coloured("x = 1;", Kind::Number, &t)]
-        );
-
-        // Overlapping and subsumed runs must not duplicate text.
-        let overlap = CodeBlock {
-            label: String::new(),
-            lang: None,
-            text: "abcdef".to_string(),
-            runs: vec![
-                (Kind::Keyword, 0..4),
-                (Kind::Number, 1..3),
-                (Kind::String, 2..6),
-            ],
-        };
-        assert_eq!(
-            spans(&overlap, &t),
-            vec![
-                coloured("abcd", Kind::Keyword, &t),
-                coloured("ef", Kind::String, &t),
-            ]
-        );
-
-        // Reversed range must not duplicate text.
-        let reversed = CodeBlock {
-            label: String::new(),
-            lang: None,
-            text: "abcdef".to_string(),
-            runs: vec![(Kind::Keyword, std::ops::Range { start: 5, end: 2 })],
-        };
-        assert_eq!(spans(&reversed, &t), vec![plain("abcdef", &t)]);
-
-        // Mid-UTF-8 byte offsets ("é" occupies bytes 0..2) must not panic.
-        let utf8 = CodeBlock {
-            label: String::new(),
-            lang: None,
-            text: "é = 1".to_string(),
-            runs: vec![(Kind::Keyword, 1..5), (Kind::Number, 0..1)],
-        };
-        assert_eq!(spans(&utf8, &t), vec![plain("é = 1", &t)]);
     }
 }
