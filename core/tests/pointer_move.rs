@@ -202,3 +202,25 @@ fn keys_the_box_takes_win_over_a_pointer_at_rest() {
     rt.frame();
     assert_eq!(rt.state().read, vec![0, 1]);
 }
+
+#[test]
+fn a_duplicate_move_at_the_same_point_does_not_undo_the_keys() {
+    let mut rt = Runtime::new(Shift::default(), shifted, (300.0, 300.0), 1.0, false);
+    rt.frame();
+    rt.pointer_move(50.0, 50.0);
+    rt.frame();
+    assert!(rt.focus("pad"));
+    rt.key_down(&weft_core::KeyEvent::new("ArrowRight"));
+    rt.frame();
+    rt.update(|s, _| s.reading = 1);
+    rt.frame();
+    assert_eq!(rt.state().read, vec![0]);
+    // The platform sends the same point again: the keys still win.
+    rt.pointer_move(50.0, 50.0);
+    rt.frame();
+    assert_eq!(rt.state().read, vec![0]);
+    // A real move tells it.
+    rt.pointer_move(51.0, 50.0);
+    rt.frame();
+    assert_eq!(rt.state().read, vec![0, 1]);
+}

@@ -1689,7 +1689,10 @@ impl RuntimeCore {
         self.out_move(p);
         let path = self.hover_path_at(p);
         self.follow(&path);
-        self.pointer_moved(&path, p);
+        // Tells the elements under the pointer that asked (`on_pointer_move_with`) where it is.
+        // A move to where it already was (a duplicate event) is not a move: keys the box took
+        // since keep what they said.
+        self.tell_pointer(&path, p, self.subs.prev != Some(p));
         self.bar_hover(&path, p);
         self.drag(p, DragPhase::Move);
         self.zoom_drag(p);
@@ -2530,12 +2533,6 @@ impl RuntimeCore {
         (0..self.nodes.len())
             .filter(|&i| self.nodes[i].hovered)
             .collect()
-    }
-
-    /// Tells the elements under the pointer that asked (`on_pointer_move_with`) where it is in
-    /// each one's box, and in the window (`Act::pointer`).
-    fn pointer_moved(&mut self, path: &[usize], p: Point) {
-        self.tell_pointer(path, p, true);
     }
 
     /// Tells the elements on `path` that hear the pointer where it is in their boxes: all of
