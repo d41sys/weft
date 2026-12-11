@@ -417,6 +417,15 @@ pub trait Scene {
         Err("this scene takes no fonts".to_string())
     }
 
+    /// A shared handle to this scene's `FontSystem`, if it has one, so secondary windows opened
+    /// on the same host share one font database, shape cache, and registered custom fonts.
+    fn shared_fonts(&mut self) -> Option<FontSystem> {
+        None
+    }
+
+    /// Adopts a shared `FontSystem` from the host or parent window.
+    fn share_fonts(&mut self, _fonts: FontSystem) {}
+
     /// The scene's own choice of appearance for its window: `Some(true)` dark, `Some(false)`
     /// light, `None` to follow the system. Looked at after every input; the window's frame and
     /// controls follow it.
@@ -1647,9 +1656,21 @@ impl Host {
             window.set_theme(Some(if d { Theme::Dark } else { Theme::Light }));
         }
         let dark_now = window_dark(&window);
+        let shared_fonts = (id != WindowId::MAIN)
+            .then(|| {
+                self.main
+                    .scene
+                    .try_borrow_mut()
+                    .ok()
+                    .and_then(|mut main| main.shared_fonts())
+            })
+            .flatten();
         {
             let proxy = self.proxy.clone();
             let mut scene = scene.borrow_mut();
+            if let Some(fonts) = shared_fonts {
+                scene.share_fonts(fonts);
+            }
             scene.attach(Arc::new(move || {
                 drop(proxy.send_event(HostEvent::Wake(id)));
             }));

@@ -223,12 +223,11 @@ pub use weft_platform::{
 };
 pub use weft_platform::{CountingAlloc, Dragged, HeapUse, ProcessMemory, heap_use, process_memory};
 pub use weft_platform::{GestureEvent, GestureKind, GesturePhase};
-pub use weft_text::{FontFeatures, Ligatures, SmallCaps, first_strong};
+pub use weft_text::{FontFeatures, FontSystem, Ligatures, SmallCaps, first_strong};
 pub use window::Window;
 pub use zoom::{ZoomView, picture_view};
 
 use weft_platform::Scene;
-use weft_text::FontSystem;
 
 impl Scene for RuntimeCore {
     fn resize(&mut self, size: Size, scale: f32) {
@@ -543,6 +542,14 @@ impl Scene for RuntimeCore {
         RuntimeCore::register_font(self, data)
     }
 
+    fn shared_fonts(&mut self) -> Option<FontSystem> {
+        Some(RuntimeCore::fonts(self))
+    }
+
+    fn share_fonts(&mut self, fonts: FontSystem) {
+        RuntimeCore::set_fonts(self, fonts);
+    }
+
     fn close_requested(&mut self) -> bool {
         RuntimeCore::request_close(self)
     }
@@ -801,6 +808,12 @@ impl<S: 'static> Scene for Runtime<S> {
     }
     fn add_font(&mut self, data: Vec<u8>) -> Result<Vec<String>, String> {
         Scene::add_font(&mut self.core, data)
+    }
+    fn shared_fonts(&mut self) -> Option<FontSystem> {
+        Scene::shared_fonts(&mut self.core)
+    }
+    fn share_fonts(&mut self, fonts: FontSystem) {
+        Scene::share_fonts(&mut self.core, fonts);
     }
     fn close_requested(&mut self) -> bool {
         Scene::close_requested(&mut self.core)
