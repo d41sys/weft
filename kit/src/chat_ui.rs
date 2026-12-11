@@ -1057,7 +1057,6 @@ impl<S: 'static> ChatMessage<S> {
                     Family::Text,
                     size,
                     t.text.weight.medium,
-                    c.text_muted,
                     c.text_strong,
                 )
                 .enter(Transition::fade(quick(t))),
@@ -1643,7 +1642,6 @@ impl WorkingIndicator {
                         weft::Family::Text,
                         t.text.sm.size,
                         t.text.weight.medium,
-                        c.text_muted,
                         c.text_strong,
                     )
                     .shrink(0.0)

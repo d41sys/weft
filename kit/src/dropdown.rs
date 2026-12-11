@@ -3,7 +3,7 @@
 
 use std::rc::Rc;
 
-use weft::{Align, Builtin, Cross, Cx, El, Key, Placement, Popup, Role, Side, overlay, row};
+use weft::{Align, Builtin, Cross, Cx, El, Icon, Key, Placement, Popup, Role, Side, overlay, row};
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::context_menu::{MenuOption, dropdown_menu};
@@ -52,7 +52,7 @@ impl DropdownModel {
 pub(crate) type OnOpen<S> = Rc<dyn Fn(&mut S, bool)>;
 
 enum Trigger<S> {
-    Button(Option<Builtin>),
+    Button(Option<Icon>),
     Icon(Builtin),
     Custom(Box<El<S>>),
 }
@@ -138,10 +138,11 @@ impl<S: 'static> Dropdown<S> {
         )
     }
 
-    /// A picture before the words of a [`Dropdown::new`] button.
-    pub fn leading_icon(mut self, glyph: Builtin) -> Self {
+    /// A picture before the words of a [`Dropdown::new`] button: a glyph, or a mark such as a
+    /// [`Brand`](crate::Brand)'s.
+    pub fn leading_icon(mut self, glyph: impl Into<Icon>) -> Self {
         if let Trigger::Button(g) = &mut self.trigger {
-            *g = Some(glyph);
+            *g = Some(glyph.into());
         }
         self
     }

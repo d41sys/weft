@@ -32,6 +32,8 @@ pub struct Disclosure<S> {
     glyph: Option<Builtin>,
     subtitle: Option<String>,
     detail: Option<String>,
+    detail_family: Family,
+    single_line: bool,
     live: bool,
     trailing: Vec<El<S>>,
     disabled: bool,
@@ -60,6 +62,8 @@ impl<S: 'static> Disclosure<S> {
             glyph: None,
             subtitle: None,
             detail: None,
+            detail_family: Family::Mono,
+            single_line: false,
             live: false,
             trailing: Vec::new(),
             disabled: false,
@@ -92,7 +96,20 @@ impl<S: 'static> Disclosure<S> {
         self
     }
 
-    /// The title is being worked on: a band of light crosses it, over and over.
+    /// The type of the [`Disclosure::detail`]: the code type unless told otherwise, the body
+    /// type for words (the step being worked on).
+    pub fn detail_family(mut self, family: Family) -> Self {
+        self.detail_family = family;
+        self
+    }
+
+    /// The title on one line, cut with an ellipsis where the row ends: a summary.
+    pub fn single_line(mut self, on: bool) -> Self {
+        self.single_line = on;
+        self
+    }
+
+    /// The title is being worked on: a band of light crosses it, over and over, on one line.
     pub fn live(mut self, on: bool) -> Self {
         self.live = on;
         self
@@ -162,14 +179,18 @@ impl<S: 'static> Disclosure<S> {
                 Family::Text,
                 title_size,
                 t.text.weight.semibold,
-                c.text_muted,
                 title_ink,
             )
         } else {
-            text(self.title)
+            let title = text(self.title)
                 .font_size(title_size)
                 .weight(t.text.weight.semibold)
-                .color(title_ink)
+                .color(title_ink);
+            if self.single_line {
+                title.max_lines(1).min_w(0.0)
+            } else {
+                title
+            }
         };
         head = match (self.subtitle, self.detail) {
             (Some(sub), _) => head.child(
@@ -181,7 +202,7 @@ impl<S: 'static> Disclosure<S> {
             ),
             (None, Some(detail)) => head.child(title.shrink(0.0)).child(
                 text(detail)
-                    .family(Family::Mono)
+                    .family(self.detail_family)
                     .font_size(t.text.xs.size)
                     .color(c.text_muted)
                     .max_lines(1)

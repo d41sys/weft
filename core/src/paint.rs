@@ -512,6 +512,10 @@ const BACKDROP_LAYER: u64 = 1 << 40;
 /// The ids of the layers that take a material's place out of the picture.
 const MATERIAL_LAYER: u64 = 1 << 41;
 
+/// The ids of the layers that hold a text with a sheen, and of the masks of its band.
+const SHEEN_LAYER: u64 = 1 << 42;
+const SHEEN_MASK_LAYER: u64 = 1 << 43;
+
 /// The paint of a gradient over `rect`.
 pub(crate) fn gradient_paint(g: &Gradient, rect: Rect) -> Paint {
     match g {
@@ -1059,11 +1063,70 @@ fn node(
         if let Some((_, st)) = field.filter(|_| p.part == Part::Text) {
             marks(st, layout, origin, &ctx.theme.colors, cmds);
         }
+        let sheen = p.sheen.as_ref().filter(|_| !layout.glyphs.is_empty());
+        // The words lit by a band of light: drawn once in a layer of their own, which a mask
+        // of the band's opacity at its place on the measured line then takes from.
+        let sheen_at = sheen.map(|sh| {
+            let em = layout.glyphs.iter().fold(0.0f32, |m, g| m.max(g.size));
+            let pad = 2.0 + 0.3 * em;
+            let bounds = Rect::new(
+                origin.x - pad,
+                origin.y - pad,
+                layout.size.w + pad * 2.0,
+                layout.size.h + pad * 2.0,
+            );
+            let sweep = n.anim.as_ref().map_or(1.0, |a| a.sweep());
+            let along = -sh.band / 2.0 + sweep * (layout.size.w + sh.band);
+            let centre = if n.rtl {
+                origin.x + layout.size.w - along
+            } else {
+                origin.x + along
+            };
+            let y = origin.y + layout.size.h / 2.0;
+            cmds.push(Cmd::PushLayer(Layer {
+                id: SHEEN_LAYER | i as u64,
+                bounds,
+                radii: Radii::ZERO,
+                // A hair under one: a layer at one is drawn inline, and the mask would then
+                // take from what is under the words too.
+                opacity: 1.0 - f32::EPSILON,
+                transform: Transform::IDENTITY,
+                blend: BlendMode::Normal,
+                filters: Vec::new(),
+                backdrop: Vec::new(),
+            }));
+            (sh, bounds, centre, y)
+        });
         cmds.push(Cmd::Text {
             origin,
             layout: Arc::clone(layout),
             colors,
         });
+        if let Some((sh, bounds, centre, y)) = sheen_at {
+            cmds.push(Cmd::PushLayer(Layer {
+                id: SHEEN_MASK_LAYER | i as u64,
+                bounds,
+                radii: Radii::ZERO,
+                opacity: 1.0,
+                transform: Transform::IDENTITY,
+                blend: BlendMode::DestinationIn,
+                filters: Vec::new(),
+                backdrop: Vec::new(),
+            }));
+            let half = sh.band / 2.0;
+            cmds.push(Cmd::Rect {
+                rect: bounds,
+                radii: Radii::ZERO,
+                paint: Paint::Linear {
+                    start: Point::new(centre - half, y),
+                    end: Point::new(centre + half, y),
+                    stops: Arc::clone(&sh.stops),
+                    repeat: false,
+                },
+            });
+            cmds.push(Cmd::PopLayer);
+            cmds.push(Cmd::PopLayer);
+        }
         if let Some((f, st)) = field.filter(|_| p.part == Part::Text) {
             spelling(
                 st,

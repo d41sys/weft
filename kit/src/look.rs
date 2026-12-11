@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Builtin, Color, ColorExt, Cursor, Cx, El, Family, Key, Repeat, Theme, col, el, icon, text,
+    Act, Builtin, Color, ColorExt, Cursor, Cx, El, Family, Key, Repeat, Theme, col, icon, text,
 };
 
 use crate::choice::Tone;
@@ -618,14 +618,13 @@ pub(crate) fn snap(v: f64, min: f64, max: f64, step: f64) -> f64 {
     (snapped * 1e9).round() / 1e9
 }
 
-/// Words a band of light crosses over and over: the AI kit's "working on it" (a step being
-/// thought through, the output of a tool while it runs, a reply that has not begun). The band is
-/// the words again in `light`, inside a window that slides across them while the copy inside it
-/// slides back the same way, so only the letters light up. Both move on the renderer's clock
-/// from the moment they are in the view (the first frame too), so the view does not run for it.
-/// The words read in `base` on one line, cut with an ellipsis where the box ends; under reduced
-/// motion they are still, in `light`.
-#[allow(clippy::too_many_arguments)]
+/// Words a soft band of light crosses over and over: the AI kit's "working on it" (a step being
+/// thought through, the output of a tool while it runs, a reply that has not begun). The words
+/// are drawn once, in `light` at half strength, and the band (`El::text_sheen`) lights them to
+/// full as it passes, measured on the laid-out line; it moves on the renderer's clock from the
+/// first frame, so the view does not run for it, and rests before the start between passes.
+/// One line, cut with an ellipsis where the box ends; under reduced motion the words are
+/// still, in `light`.
 pub(crate) fn shimmer_text<S>(
     cx: &Cx,
     key: Key,
@@ -633,66 +632,29 @@ pub(crate) fn shimmer_text<S>(
     family: Family,
     size: f32,
     weight: u16,
-    base: Color,
     light: Color,
 ) -> El<S> {
     let key = key.as_str();
-    let line = |color: Color| {
-        text(words.to_string())
-            .family(family)
-            .font_size(size)
-            .weight(weight)
-            .color(color)
-    };
+    let line = text(words.to_string())
+        .key(format!("{key}:words"))
+        .family(family)
+        .font_size(size)
+        .weight(weight)
+        .color(light)
+        .max_lines(1);
     if cx.reduced_motion() || words.is_empty() {
-        return col().key(key).child(line(light).max_lines(1));
+        return col().key(key).min_w(0.0).child(line);
     }
-    // A pass is the band crossing the words plus a rest after them; the words' width is a
-    // guess from their length, so a long rest hides how good the guess is.
-    let width = (words.chars().count() as f32 * size * 0.56).max(size);
-    let band = (size * 3.0).max(24.0);
-    let rest = width * 0.5 + 48.0;
-    let travel = width + rest + band;
-    let secs = (travel / 170.0).clamp(1.2, 4.0);
-    let sign = if cx.direction() == Some(weft::Direction::Rtl) {
-        -1.0
-    } else {
-        1.0
-    };
-    let sweep = |dx: f32| {
-        Transition::new(Motion::linear(secs).repeat(Repeat::Forever, false)).offset(sign * dx, 0.0)
-    };
-    // A wide faint band round a narrow bright one: the light has soft edges.
-    let window = |name: &str, w: f32, color: Color| {
-        let at = width + rest - (w - band) / 2.0;
-        el().key(format!("{key}:{name}"))
-            .absolute()
-            .start(0.0)
-            .top(0.0)
-            .bottom(0.0)
-            .w(w)
-            .clip()
-            .a11y_hidden(true)
-            .translate(sign * at, 0.0)
-            .enter(sweep(-travel))
-            .child(
-                line(color)
-                    .wrap(false)
-                    .key(format!("{key}:{name}:words"))
-                    .absolute()
-                    .start(0.0)
-                    .top(0.0)
-                    .translate(-sign * at, 0.0)
-                    .enter(sweep(travel)),
-            )
-    };
-    // The lit copies are not cut where the words are: the box clips them instead.
-    col()
-        .key(key)
-        .clip()
-        .child(line(base).max_lines(1))
-        .child(window("glow", band * 2.0, base.mix(light, 0.5)))
-        .child(window("band", band, light))
+    let band = (size * 5.0).max(40.0);
+    // The pace is about even whatever the length: only how long a pass takes is guessed from
+    // the words, never where the light is.
+    let across = words.chars().count() as f32 * size * 0.55 + band;
+    let secs = (across * 1.5 / 130.0).clamp(1.8, 4.5);
+    col().key(key).min_w(0.0).child(
+        line.text_sheen(0.5, band).enter(
+            Transition::new(Motion::linear(secs).repeat(Repeat::Forever, false)).sweep(-0.5),
+        ),
+    )
 }
 
 #[cfg(test)]

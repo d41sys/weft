@@ -26,6 +26,8 @@ pub struct AgentsState {
     pub cite_hover: [HoverModel; 3],
     /// How many steps of the live reasoning example are done.
     pub reason_step: usize,
+    /// Whether the live reasoning example shows its steps.
+    pub reason_live_open: bool,
     pub inline_cite: usize,
     pub inline_note: String,
     pub handoff: HandoffStatus,
@@ -67,6 +69,7 @@ impl Default for AgentsState {
             cite_note: "Source [1]".into(),
             cite_hover: [HoverModel::new(); 3],
             reason_step: 1,
+            reason_live_open: true,
             inline_cite: 0,
             inline_note: "Source 1 of 3".into(),
             handoff: HandoffStatus::Pending,
@@ -177,7 +180,7 @@ pub fn reasoning_card(s: &App, cx: &Cx) -> El<App> {
                 "Collapsible reasoning",
                 ReasoningCard::new(
                     "reason",
-                    "Thought for 1.8s · 3 steps",
+                    "Thought for 1.8s",
                     "Audited the layout, checked the GPU paths and measured the pacing.",
                 )
                 .steps(reasoning_steps())
@@ -190,7 +193,7 @@ pub fn reasoning_card(s: &App, cx: &Cx) -> El<App> {
             )
             .description("Closed it is one line and a summary; open it lists the steps on one rail, with their times. It opens and closes with the kit's expand motion.")
             .code(
-                r#"ReasoningCard::new("reason", "Thought for 1.8s · 3 steps", "Audited the layout, …")
+                r#"ReasoningCard::new("reason", "Thought for 1.8s", "Audited the layout, …")
     .steps([
         ReasoningStep::done("Audited spacing and borders on every page").duration("0.5s"),
         ReasoningStep::done("Checked the GPU path for unsafe code").duration("0.7s"),
@@ -212,12 +215,22 @@ pub fn reasoning_card(s: &App, cx: &Cx) -> El<App> {
                             let thinking = a.reason_step < LIVE_STEPS.len();
                             let card = ReasoningCard::<App>::new(
                                 "reason-live",
-                                if thinking { "Thinking…" } else { "Thought for 2.1s · 3 steps" },
+                                if thinking { "Thinking" } else { "Thought for 9s" },
                                 "Reading the layout module.",
                             )
                             .steps(live_steps(a.reason_step))
-                            .open(true);
-                            if thinking { card.thinking("Thinking") } else { card }.build(cx)
+                            .open(a.reason_live_open)
+                            .on_toggle(|s: &mut App, _| {
+                                let a = ag(s);
+                                a.reason_live_open = !a.reason_live_open;
+                            });
+                            if thinking {
+                                card.thinking("Thinking")
+                                    .elapsed(format!("{}s", 2 + a.reason_step * 3))
+                            } else {
+                                card
+                            }
+                            .build(cx)
                         },
                         demos(cx).children([
                             Button::new(
@@ -244,16 +257,18 @@ pub fn reasoning_card(s: &App, cx: &Cx) -> El<App> {
                     ],
                 ),
             )
-            .description("While the model works the header has a live dot and the count done, a status named by the app's words; the active step shimmers, and a step that finishes pops its check and tints the rail.")
+            .description("While the model works the header is one calm line: a soft sheen crosses the title, the step under way follows it, and the time so far and a small live dot end it. The steps open and close with the expand motion; a step that finishes pops its check and tints the rail. Done, the header is the one-line summary.")
             .code(
-                r#"ReasoningCard::new("reason-live", "Thinking…", "Reading the layout module.")
+                r#"ReasoningCard::new("reason-live", "Thinking", "Reading the layout module.")
     .steps([
         ReasoningStep::done("Listed the pages").duration("0.2s"),
-        ReasoningStep::active("Reading the layout module"),
-        ReasoningStep::pending("Write the fix"),
+        ReasoningStep::active("Read the layout module"),
+        ReasoningStep::pending("Wrote the fix"),
     ])
     .thinking("Thinking")
-    .open(true)
+    .elapsed("5s")
+    .open(s.open)
+    .on_toggle(|s: &mut App, _| s.open = !s.open)
     .build(cx)"#,
             ),
         )

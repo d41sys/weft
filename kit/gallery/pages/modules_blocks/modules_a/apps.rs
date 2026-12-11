@@ -4,7 +4,7 @@
 use weft::{Align, Cx, El, Picture, col, row};
 use weft_kit::{
     AiModelSpec, AlarmFilter, AlarmList, AlarmMark, AlarmPriority, AlarmState, Annunciator,
-    ApiKeyEntry, ApiKeyManager, Button, ButtonSize, ButtonVariant, Calendar, CalendarLabels,
+    ApiKeyEntry, ApiKeyManager, Brand, Button, ButtonSize, ButtonVariant, Calendar, CalendarLabels,
     CalendarTime, CalendarView, DateValue, Inspector, InspectorRow, InspectorSection, KanbanBoard,
     KanbanCard, KanbanColumn, MediaAsset, MediaItem, MediaKind, MediaLibrary, MediaUpload,
     ModelSelector, RichAction, RichLayout, RichTextEditor, RichTextToolbar, Segmented, Slider,
@@ -737,21 +737,50 @@ pub fn model_selector(s: &App, cx: &Cx) -> El<App> {
                                     "200K context",
                                     ["Reasoning", "Vision"],
                                     Tone::Accent,
-                                ),
+                                )
+                                .mark(Brand::Anthropic),
                                 AiModelSpec::new(
-                                    "sonnet",
-                                    "Sonnet",
-                                    "Anthropic",
-                                    "200K context",
-                                    ["Fast", "Tools"],
+                                    "gpt",
+                                    "GPT",
+                                    "OpenAI",
+                                    "128K context",
+                                    ["Vision", "Tools"],
                                     Tone::Success,
-                                ),
+                                )
+                                .mark(Brand::OpenAi),
+                                AiModelSpec::new(
+                                    "gemini",
+                                    "Gemini Pro",
+                                    "Google",
+                                    "1M context",
+                                    ["Long context"],
+                                    Tone::Accent,
+                                )
+                                .mark(Brand::GoogleGemini),
+                                AiModelSpec::new(
+                                    "mistral",
+                                    "Mistral Large",
+                                    "Mistral",
+                                    "128K context",
+                                    ["Tools"],
+                                    Tone::Warning,
+                                )
+                                .mark(Brand::MistralAi),
                                 AiModelSpec::new(
                                     "local",
                                     "Llama 8B",
                                     "Local",
                                     "8K context",
                                     ["Offline"],
+                                    Tone::Neutral,
+                                )
+                                .mark(Brand::Ollama),
+                                AiModelSpec::new(
+                                    "custom",
+                                    "House model",
+                                    "Self-hosted",
+                                    "32K context",
+                                    ["Private"],
                                     Tone::Neutral,
                                 ),
                             ],
@@ -762,11 +791,13 @@ pub fn model_selector(s: &App, cx: &Cx) -> El<App> {
                     )
                     .child(readout(cx, "model-selector-chosen", format!("Model: {}", m.model))),
             )
-            .description("A provider dot, the context window and capability chips per model.")
+            .description("Each model shows its maker's mark on a neutral tile, the context window and capability chips; a model with no mark keeps a generic picture.")
             .code(
                 r#"ModelSelector::new("models", [
-    AiModelSpec::new("opus", "Opus", "Anthropic", "200K context", ["Reasoning", "Vision"], Tone::Accent),
-    AiModelSpec::new("sonnet", "Sonnet", "Anthropic", "200K context", ["Fast", "Tools"], Tone::Success),
+    AiModelSpec::new("opus", "Opus", "Anthropic", "200K context", ["Reasoning", "Vision"], Tone::Accent)
+        .mark(Brand::Anthropic),
+    AiModelSpec::new("local", "Llama 8B", "Local", "8K context", ["Offline"], Tone::Neutral)
+        .mark(Brand::Ollama),
 ], s.model.clone())
 .on_select(|s: &mut App, _, id| s.model = id)
 .build(cx)"#,

@@ -488,6 +488,14 @@ fn stops_of(stops: impl IntoIterator<Item = (f32, Color)>) -> Arc<[GradientStop]
         .collect()
 }
 
+/// A text's sheen (`El::text_sheen`): the opacity of the words across a band of light, as
+/// stops from 0 to 1 over the band, which is `band` px wide.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Sheen {
+    pub band: f32,
+    pub stops: Arc<[GradientStop]>,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Len {
     Auto,
@@ -596,6 +604,8 @@ pub(crate) struct Props {
     pub aspect: Option<f32>,
     pub fill: Option<Color>,
     pub gradient: Option<Gradient>,
+    /// A band of light along the text's line (`El::text_sheen`).
+    pub sheen: Option<Sheen>,
     pub border: Option<(f32, Color)>,
     /// The radius of each corner: top left, top right, bottom right, bottom left.
     pub radii: [f32; 4],
@@ -817,6 +827,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             aspect: None,
             fill: None,
             gradient: None,
+            sheen: None,
             border: None,
             radii: [0.0; 4],
             shadows: Vec::new(),
@@ -1287,6 +1298,35 @@ impl<S> El<S> {
             center: Point::new(x, y),
             angle,
             stops: stops_of(stops),
+        });
+        self
+    }
+
+    /// The words drawn once, at `rest` opacity (0 to 1), lit to full by a soft band `band` px
+    /// wide across the line: a "working on it" sheen with no second copy of the words. The band
+    /// sits where the node's sweep puts it, 0 just before the line's start and 1 just past its
+    /// end (the start is on the right in a line laid out right to left); an `enter` of
+    /// `Transition::sweep` on a motion that repeats for ever moves it on the renderer's clock.
+    /// The band is measured against the laid-out line, so it crosses the words exactly. A node
+    /// that does not move rests at 1, with the words at `rest`.
+    #[track_caller]
+    pub fn text_sheen(mut self, rest: f32, band: f32) -> Self {
+        let rest = rest.clamp(0.0, 1.0);
+        // A bell, sin² across the band: the light has no edge.
+        let bell = [
+            (0.0, 0.0),
+            (0.2, 0.35),
+            (0.35, 0.79),
+            (0.5, 1.0),
+            (0.65, 0.79),
+            (0.8, 0.35),
+            (1.0, 0.0),
+        ];
+        self.p().sheen = Some(Sheen {
+            band: band.max(1.0),
+            stops: stops_of(
+                bell.map(|(at, lit)| (at, Color::WHITE.with_alpha(rest + (1.0 - rest) * lit))),
+            ),
         });
         self
     }

@@ -399,22 +399,26 @@ generic @0,0,1100,900
               generic @570,675,433,28
                button #chat:attach @570,675,28,28 lb="Attach a file" tab
                 image @577,682,14,14 deco
-               generic @602,675,71.17,28
-                button #chat:model @602,675,71.17,28 lb="Large" tab
-                 text @610,681,35.17,16 t="Large"
-                 image @651.17,682,14,14 deco
-               generic @677.17,675,123.9,28
-                button #chat:effort @677.17,675,123.9,28 lb="Medium effort" tab
-                 text @685.17,681,87.9,16 t="Medium effort"
-                 image @779.07,682,14,14 deco
-               generic @805.07,689,76.73,0
-               generic #chat:usage @885.8,681,117.2,16
-                progressbar #chat:usage:ring @885.8,681,16,16 lb="Context"
-                 image @885.8,681,16,16 deco trim_end=1 trim_start=0
-                 image #chat:usage:ring:arc @885.8,681,16,16 deco trim_end=0.24 trim_start=0
-                text @907.8,682.5,95.2,13 t="48.2k / 200.0k"
+               generic @602,675,88.71,28
+                button #chat:model @602,675,88.71,28 lb="Opus" tab
+                 image @610,682,14,14 deco
+                 text @630,681,32.71,16 t="Opus"
+                 image @668.71,682,14,14 deco
+               generic @694.71,675,123.9,28
+                button #chat:effort @694.71,675,123.9,28 lb="Medium effort" tab
+                 text @702.71,681,87.9,16 t="Medium effort"
+                 image @796.61,682,14,14 deco
+               generic @822.61,689,27.2,0
+               generic #chat:usage @853.8,681,117.2,16
+                progressbar #chat:usage:ring @853.8,681,16,16 lb="Context"
+                 image @853.8,681,16,16 deco trim_end=1 trim_start=0
+                 image #chat:usage:ring:arc @853.8,681,16,16 deco trim_end=0.24 trim_start=0
+                text @875.8,682.5,95.2,13 t="48.2k / 200.0k"
+               button #chat:context @975,675,28,28 lb="Context" ck=false tab
+                image @982,682,14,14 deco
               button #chat:composer:send @1011,675,28,28 lb="Send" tab
                image #chat:composer:send:glyph:send @1018,682,14,14 deco
+          generic #chat:context:wrap @1058,124,0,598
       generic @301,735,758,76
        generic @301,735,758,54
         text @301,735,6.06,54 t="•"

@@ -28,10 +28,12 @@ use crate::agent_ui::{
     ReasoningCard, ReasoningStep, ReasoningStepStatus, ToolCall, ToolCallCard, ToolCallWords,
     ToolDetail, ToolStatus, timeline,
 };
-use crate::ai_ops::{ContextMeter, ContextSegment};
+use crate::ai_ops::{ContextAttachment, ContextMeter, ContextSegment, fmt_tokens};
+use crate::brand_marks::Brand;
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::chat_ui::{ConversationItem, ITEM_PAD_X, WorkingIndicator};
+use crate::check::{Switch, SwitchSize};
 use crate::choice::Tone;
 use crate::composer::{Composer, ComposerModel, Outgoing};
 use crate::context_menu::MenuOption;
@@ -40,11 +42,12 @@ use crate::divider::Divider;
 use crate::dropdown::{Dropdown, DropdownModel};
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{
-    Action, Handler, Inset, collapse_exit, notice_enter, notice_exit, pop_spring, quick,
-    reveal_slip,
+    Action, Handler, Inset, collapse_exit, expand_along, notice_enter, notice_exit, pop_spring,
+    quick, reveal_slip, tone_color, tone_ink,
 };
 use crate::suggest::{Suggestion, Trigger};
 use crate::tag::{Tag, TagSize};
+use crate::telemetry::{CategoryBar, CategorySlice};
 use crate::visually_hidden::VisuallyHidden;
 
 /// The widest the transcript and the composer are: lines of prose stay readable.
@@ -52,6 +55,9 @@ const READABLE: f32 = 820.0;
 
 /// The width of the session list.
 const SESSIONS_W: f32 = 248.0;
+
+/// The width of the context panel.
+const CONTEXT_W: f32 = 300.0;
 
 /// How long the approval's keys wait after it shows, s: a key pressed for something else as
 /// it comes in does not answer it.
@@ -76,7 +82,7 @@ pub struct AgentChatWords {
     pub queued: String,
     /// The name of the button that takes away an attachment or a queued message.
     pub remove: String,
-    /// The name of the `/` and `@` menu, and what it says when nothing fits.
+    /// The name of the `/` and `@` menu.
     pub suggestions: String,
     /// What the menu says when nothing fits.
     pub no_match: String,
@@ -106,6 +112,66 @@ pub struct AgentChatWords {
     pub replied: String,
     /// What a tool call says: its statuses, its exit code, its diff.
     pub tool: ToolCallWords,
+    /// What the context panel says.
+    pub context: ContextWords,
+}
+
+/// Every word of the context panel of an [`AgentChat`]. The app passes all of them.
+#[derive(Clone)]
+pub struct ContextWords {
+    /// The name of the composer's button that opens and closes the panel, and the panel's
+    /// heading ("Context").
+    pub title: String,
+    /// The name of the button that closes the panel ("Close").
+    pub close: String,
+    /// The heading of the context window's breakdown ("Context window").
+    pub window: String,
+    /// The heading of the attached files.
+    pub files: String,
+    /// The heading of the tools.
+    pub tools: String,
+    /// The heading of the servers.
+    pub servers: String,
+    /// The heading of the memory notes.
+    pub memory: String,
+    /// What a section with nothing in it says ("None yet").
+    pub empty: String,
+    /// A server's states.
+    pub connected: String,
+    /// See [`ContextWords::connected`].
+    pub connecting: String,
+    /// See [`ContextWords::connected`].
+    pub disconnected: String,
+    /// See [`ContextWords::connected`].
+    pub failed: String,
+    /// The button that connects a server that is off or failed.
+    pub connect: String,
+    /// The button that disconnects a server that is on.
+    pub disconnect: String,
+    /// How many tools a server offers ("12 tools").
+    pub tool_count: Rc<dyn Fn(u32) -> String>,
+}
+
+impl Default for ContextWords {
+    fn default() -> ContextWords {
+        ContextWords {
+            title: String::new(),
+            close: String::new(),
+            window: String::new(),
+            files: String::new(),
+            tools: String::new(),
+            servers: String::new(),
+            memory: String::new(),
+            empty: String::new(),
+            connected: String::new(),
+            connecting: String::new(),
+            disconnected: String::new(),
+            failed: String::new(),
+            connect: String::new(),
+            disconnect: String::new(),
+            tool_count: Rc::new(|n| n.to_string()),
+        }
+    }
 }
 
 /// What an entry of the transcript is.
@@ -243,6 +309,116 @@ impl SessionSummary {
     }
 }
 
+/// What the context panel of an [`AgentChat`] lists: what the context window is made of, the
+/// files in it, the tools the agent may call, the servers that offer more, and what it keeps in
+/// memory. An app that keeps it in an `Rc` passes it without a copy.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AgentContext {
+    /// What the used tokens are made of, in the order the bar shows them. With none, the bar
+    /// is the one figure of [`AgentChat::usage`].
+    pub parts: Vec<ContextSegment>,
+    /// The files in the context, with what each costs.
+    pub files: Vec<ContextAttachment>,
+    /// The tools, each on or off.
+    pub tools: Vec<AgentTool>,
+    /// The servers that offer tools, each with its state.
+    pub servers: Vec<ToolServer>,
+    /// What the agent keeps from one session to the next, a note a line.
+    pub notes: Vec<String>,
+}
+
+/// A tool of the agent in the context panel, which the person turns on or off.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AgentTool {
+    /// The app's id of the tool.
+    pub id: String,
+    /// What it is called.
+    pub name: String,
+    /// What it does, or where it comes from, under its name.
+    pub detail: Option<String>,
+    /// Whether the agent may call it.
+    pub enabled: bool,
+}
+
+impl AgentTool {
+    /// A tool `id` called `name`, on.
+    pub fn new(id: impl Into<String>, name: impl Into<String>) -> AgentTool {
+        AgentTool {
+            id: id.into(),
+            name: name.into(),
+            detail: None,
+            enabled: true,
+        }
+    }
+
+    /// What it does, under its name.
+    pub fn detail(mut self, words: impl Into<String>) -> Self {
+        self.detail = Some(words.into());
+        self
+    }
+
+    /// Whether the agent may call it.
+    pub fn enabled(mut self, on: bool) -> Self {
+        self.enabled = on;
+        self
+    }
+}
+
+/// Where a [`ToolServer`]'s connection is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ServerState {
+    /// Connected: its tools can be called.
+    Connected,
+    /// On its way.
+    Connecting,
+    /// Not connected, as asked.
+    #[default]
+    Disconnected,
+    /// The connection failed.
+    Failed,
+}
+
+/// A server that offers the agent tools (a model context protocol server), in the context
+/// panel: its state, how many tools it offers, a button that connects or disconnects it, and a
+/// switch that turns it on or off.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ToolServer {
+    /// The app's id of the server.
+    pub id: String,
+    /// What it is called.
+    pub name: String,
+    /// Where its connection is.
+    pub state: ServerState,
+    /// How many tools it offers.
+    pub tools: u32,
+    /// Whether the agent may use it.
+    pub enabled: bool,
+}
+
+impl ToolServer {
+    /// A server `id` called `name`, on, in `state`, with `tools` tools.
+    pub fn new(
+        id: impl Into<String>,
+        name: impl Into<String>,
+        state: ServerState,
+        tools: u32,
+    ) -> ToolServer {
+        ToolServer {
+            id: id.into(),
+            name: name.into(),
+            state,
+            tools,
+            enabled: true,
+        }
+    }
+
+    /// Whether the agent may use it.
+    pub fn enabled(mut self, on: bool) -> Self {
+        self.enabled = on;
+        self
+    }
+}
+
 /// A choice of a picker of the composer (a model, an effort).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AgentOption {
@@ -252,6 +428,8 @@ pub struct AgentOption {
     pub label: String,
     /// A word after it in the menu.
     pub detail: Option<String>,
+    /// The maker's mark before it, in the menu and on the picker: a model's provider.
+    pub mark: Option<Brand>,
 }
 
 impl AgentOption {
@@ -261,12 +439,19 @@ impl AgentOption {
             id: id.into(),
             label: label.into(),
             detail: None,
+            mark: None,
         }
     }
 
     /// A word after the choice in the menu.
     pub fn detail(mut self, words: impl Into<String>) -> Self {
         self.detail = Some(words.into());
+        self
+    }
+
+    /// The maker's mark before the choice, drawn in the text's colour.
+    pub fn mark(mut self, brand: Brand) -> Self {
+        self.mark = Some(brand);
         self
     }
 }
@@ -310,6 +495,7 @@ pub struct AgentSession<S> {
     at_end: bool,
     /// What a fold of a diff that is no longer in the transcript opens: nothing.
     spare: DiffModel,
+    context_open: bool,
 }
 
 impl<S> Default for AgentSession<S> {
@@ -341,6 +527,7 @@ impl<S> AgentSession<S> {
             effort_menu: DropdownModel::new(),
             at_end: true,
             spare: DiffModel::new("", ""),
+            context_open: false,
         }
     }
 
@@ -557,6 +744,16 @@ impl<S> AgentSession<S> {
         self.effort = id.into();
     }
 
+    /// Whether the context panel is open.
+    pub fn context_open(&self) -> bool {
+        self.context_open
+    }
+
+    /// Opens or closes the context panel.
+    pub fn set_context_open(&mut self, open: bool) {
+        self.context_open = open;
+    }
+
     /// Whether the transcript shows its end (it then follows what streams in).
     pub fn at_end(&self) -> bool {
         self.at_end
@@ -608,6 +805,9 @@ type Write<S> = fn(&mut S) -> &mut AgentSession<S>;
 /// Hears an answer to an approval.
 type OnApproval<S> = Rc<dyn Fn(&mut S, &mut Act, Approval, ApprovalChoice)>;
 
+/// What runs with an id and an on or off: a tool's or a server's switch, a server's button.
+type Toggle<S> = Rc<dyn Fn(&mut S, &mut Act, String, bool)>;
+
 /// What the rows of the transcript share.
 struct Rows<S> {
     key: String,
@@ -631,6 +831,9 @@ struct Rows<S> {
 /// - `<key>:status` is the status line, `<key>:approval` the prompt (`:once`, `:always`,
 ///   `:deny`), `<key>:queued:<n>` the message queued `n`th (from 0), `<key>:composer` the
 ///   composer (`:field` its text), `<key>:model` and `<key>:effort` the pickers.
+/// - `<key>:context` is the composer's button that opens the context panel `<key>:context:panel`
+///   (`:close` its close button); in it a tool `id` is `<key>:tool:<id>`, a server's switch
+///   `<key>:server:<id>` and its connect button `<key>:server:<id>:connect`.
 /// - `<key>:new-session` and `<key>:session:<id>` are the session list's.
 /// - `<key>:announce:<n>` is the status region that tells tools, once, of an answer that is
 ///   whole and of an error; `n` counts the tellings, so each is a new region.
@@ -655,6 +858,10 @@ pub struct AgentChat<S> {
     on_effort: Option<Handler<S, String>>,
     on_session: Option<Handler<S, String>>,
     on_new_session: Option<Action<S>>,
+    context: Option<Rc<AgentContext>>,
+    on_tool: Option<Toggle<S>>,
+    on_server: Option<Toggle<S>>,
+    on_connect: Option<Toggle<S>>,
 }
 
 impl<S: 'static> AgentChat<S> {
@@ -687,6 +894,10 @@ impl<S: 'static> AgentChat<S> {
             on_effort: None,
             on_session: None,
             on_new_session: None,
+            context: None,
+            on_tool: None,
+            on_server: None,
+            on_connect: None,
         }
     }
 
@@ -794,6 +1005,33 @@ impl<S: 'static> AgentChat<S> {
         self
     }
 
+    /// What the context panel lists. With it, the composer has a button that opens the panel
+    /// at the chat's end.
+    pub fn context(mut self, context: impl Into<Rc<AgentContext>>) -> Self {
+        self.context = Some(context.into());
+        self
+    }
+
+    /// Runs with the id of a tool the person turned on (`true`) or off in the context panel.
+    /// Without it the tools' switches are shown but cannot be changed.
+    pub fn on_tool(mut self, f: impl Fn(&mut S, &mut Act, String, bool) + 'static) -> Self {
+        self.on_tool = Some(Rc::new(f));
+        self
+    }
+
+    /// Runs with the id of a server the person turned on (`true`) or off in the context panel.
+    pub fn on_server(mut self, f: impl Fn(&mut S, &mut Act, String, bool) + 'static) -> Self {
+        self.on_server = Some(Rc::new(f));
+        self
+    }
+
+    /// Runs with the id of a server whose button was pressed: `true` to connect it (it was off
+    /// or failed), `false` to disconnect it. Without it the servers have no button.
+    pub fn on_connect(mut self, f: impl Fn(&mut S, &mut Act, String, bool) + 'static) -> Self {
+        self.on_connect = Some(Rc::new(f));
+        self
+    }
+
     /// Builds the chat from the session in `s`.
     pub fn build(self, s: &S, cx: &Cx) -> El<S> {
         let t = cx.theme();
@@ -822,6 +1060,24 @@ impl<S: 'static> AgentChat<S> {
                 .child(Divider::vertical().build(cx));
         }
         root = root.child(main);
+        if let Some(context) = &self.context {
+            // The panel eases its width in at the end, pushing the transcript over; what is in
+            // it is laid out at its own width, so nothing in it reflows on the way.
+            let panel = session.context_open.then(|| {
+                row()
+                    .h_full()
+                    .child(Divider::vertical().build(cx))
+                    .child(self.context_panel(context, cx))
+            });
+            root = root.child(expand_along(
+                row()
+                    .key(format!("{key}:context:wrap"))
+                    .h_full()
+                    .shrink(0.0),
+                panel,
+                t,
+            ));
+        }
         // Escape stops the turn from anywhere in the chat; what is deeper (a menu, the
         // approval) hears it first.
         match self.on_stop.clone().filter(|_| running) {
@@ -834,6 +1090,326 @@ impl<S: 'static> AgentChat<S> {
             }),
             None => root,
         }
+    }
+
+    /// The context panel: the context window's breakdown, the files in it, the tools with their
+    /// switches, the servers with their state, button and switch, and the memory notes.
+    fn context_panel(&self, ctx: &AgentContext, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let key = &self.key;
+        let words = &self.words.context;
+        let write = self.write;
+        let pk = format!("{key}:context:panel");
+        let heading = |words: &str| {
+            text(words.to_string())
+                .font_size(t.text.xs.size)
+                .weight(t.text.weight.semibold)
+                .color(c.text_muted)
+                .role(Role::Heading)
+        };
+        let empty = || {
+            text(words.empty.clone())
+                .font_size(t.text.sm.size)
+                .color(c.text_muted)
+        };
+        let section = |part: &str, title: &str| {
+            col()
+                .key(format!("{pk}:{part}"))
+                .role(Role::Group)
+                .label(title.to_string())
+                .w_full()
+                .gap(t.spacing.s2)
+                .child(heading(title))
+        };
+        // One row shape for every item: what it is, grown, then its controls at the end.
+        let item = |name: String, muted: bool| {
+            text(name)
+                .font_size(t.text.sm.size)
+                .color(if muted { c.text_muted } else { c.text_body })
+                .max_lines(1)
+                .min_w(0.0)
+        };
+
+        // The window: what is used of it, then what that is made of.
+        let (used, capacity) = self
+            .usage
+            .as_ref()
+            .map_or((0, 0), |(_, used, capacity)| (*used, *capacity));
+        let slices: Vec<CategorySlice> = if ctx.parts.is_empty() {
+            let label = self.usage.as_ref().map_or("", |(l, _, _)| l.as_str());
+            vec![CategorySlice::new(label, f64::from(used)).detail(fmt_tokens(used))]
+        } else {
+            ctx.parts
+                .iter()
+                .map(|part| {
+                    let slice = CategorySlice::new(part.label.clone(), f64::from(part.tokens))
+                        .detail(fmt_tokens(part.tokens));
+                    if part.tone == Tone::Neutral {
+                        slice.color(c.text_muted.with_alpha(0.55))
+                    } else {
+                        slice.tone(part.tone)
+                    }
+                })
+                .collect()
+        };
+        let window = section("window", &words.window)
+            .child(
+                text(format!("{} / {}", fmt_tokens(used), fmt_tokens(capacity)))
+                    .key(format!("{pk}:used"))
+                    .family(Family::Mono)
+                    .font_size(t.text.xs.size)
+                    .color(c.text_body)
+                    .wrap(false),
+            )
+            .child(
+                CategoryBar::new(format!("{pk}:bar"), words.window.clone(), slices)
+                    .height(6.0)
+                    .total(f64::from(capacity.max(1)))
+                    .build(cx),
+            );
+
+        let mut files = section("files", &words.files);
+        if ctx.files.is_empty() {
+            files = files.child(empty());
+        }
+        for file in &ctx.files {
+            files = files.child(
+                row()
+                    .key(format!("{pk}:file:{}", file.id))
+                    .w_full()
+                    .min_h(24.0)
+                    .gap(t.spacing.s2)
+                    .align(Align::Center)
+                    .child(
+                        icon(Builtin::File)
+                            .size(14.0)
+                            .color(c.text_muted)
+                            .el()
+                            .shrink(0.0),
+                    )
+                    .child(item(file.name.clone(), false).grow(1.0))
+                    .child(
+                        text(fmt_tokens(file.tokens))
+                            .family(Family::Mono)
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted)
+                            .wrap(false),
+                    ),
+            );
+        }
+
+        let mut tools = section("tools", &words.tools);
+        if ctx.tools.is_empty() {
+            tools = tools.child(empty());
+        }
+        for tool in &ctx.tools {
+            let mut about = col()
+                .grow(1.0)
+                .min_w(0.0)
+                .child(item(tool.name.clone(), !tool.enabled));
+            if let Some(detail) = &tool.detail {
+                about = about.child(
+                    text(detail.clone())
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted)
+                        .max_lines(1)
+                        .min_w(0.0),
+                );
+            }
+            let mut switch = Switch::new(format!("{key}:tool:{}", tool.id), tool.name.clone())
+                .size(SwitchSize::Small)
+                .hide_label()
+                .on(tool.enabled)
+                .disabled(self.on_tool.is_none());
+            if let Some(f) = self.on_tool.clone() {
+                let id = tool.id.clone();
+                switch = switch.on_change(move |s, a, on| f(s, a, id.clone(), on));
+            }
+            tools = tools.child(
+                row()
+                    .w_full()
+                    .min_h(32.0)
+                    .gap(t.spacing.s3)
+                    .align(Align::Center)
+                    .child(about)
+                    .child(switch.build(cx)),
+            );
+        }
+
+        let mut servers = section("servers", &words.servers);
+        if ctx.servers.is_empty() {
+            servers = servers.child(empty());
+        }
+        for server in &ctx.servers {
+            let (tone, state) = match server.state {
+                ServerState::Connected => (Tone::Success, &words.connected),
+                ServerState::Connecting => (Tone::Warning, &words.connecting),
+                ServerState::Disconnected => (Tone::Neutral, &words.disconnected),
+                ServerState::Failed => (Tone::Danger, &words.failed),
+            };
+            let sk = format!("{key}:server:{}", server.id);
+            // The state is said in words, in its tone; the dot beside them is for the eye
+            // that scans the list.
+            let status = row()
+                .key(format!("{sk}:state"))
+                .gap(t.spacing.s1 + 2.0)
+                .align(Align::Center)
+                .child(
+                    el().size(6.0, 6.0)
+                        .radius(3.0)
+                        .fill(tone_color(t, tone))
+                        .animate(quick(t)),
+                )
+                .child(
+                    text(state.clone())
+                        .font_size(t.text.xs.size)
+                        .color(tone_ink(t, tone))
+                        .wrap(false),
+                )
+                .child(
+                    text((words.tool_count)(server.tools))
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted)
+                        .wrap(false)
+                        .pad_start(t.spacing.s1),
+                );
+            let about = col()
+                .grow(1.0)
+                .min_w(0.0)
+                .gap(2.0)
+                .child(item(server.name.clone(), !server.enabled))
+                .child(status);
+            let mut line = row()
+                .key(format!("{sk}:row"))
+                .role(Role::Group)
+                .label(server.name.clone())
+                .value_text(state.clone())
+                .w_full()
+                .min_h(40.0)
+                .gap(t.spacing.s2)
+                .align(Align::Center)
+                .child(about);
+            if let Some(f) = self.on_connect.clone() {
+                let connect = matches!(
+                    server.state,
+                    ServerState::Disconnected | ServerState::Failed
+                );
+                let id = server.id.clone();
+                line = line.child(
+                    Button::new(
+                        format!("{sk}:connect"),
+                        if connect {
+                            words.connect.clone()
+                        } else {
+                            words.disconnect.clone()
+                        },
+                    )
+                    .variant(ButtonVariant::Ghost)
+                    .size(ButtonSize::XSmall)
+                    .disabled(!server.enabled)
+                    .on_press(move |s, a| f(s, a, id.clone(), connect))
+                    .build(cx),
+                );
+            }
+            let mut switch = Switch::new(sk, server.name.clone())
+                .size(SwitchSize::Small)
+                .hide_label()
+                .on(server.enabled)
+                .disabled(self.on_server.is_none());
+            if let Some(f) = self.on_server.clone() {
+                let id = server.id.clone();
+                switch = switch.on_change(move |s, a, on| f(s, a, id.clone(), on));
+            }
+            servers = servers.child(line.child(switch.build(cx)));
+        }
+
+        let mut memory = section("memory", &words.memory);
+        if ctx.notes.is_empty() {
+            memory = memory.child(empty());
+        }
+        for (i, note) in ctx.notes.iter().enumerate() {
+            memory = memory.child(
+                text(note.clone())
+                    .key(format!("{pk}:note:{i}"))
+                    .font_size(t.text.sm.size)
+                    .color(c.text_body)
+                    .w_full()
+                    .pad_start(t.spacing.s2),
+            );
+        }
+
+        let button = ButtonSize::XSmall;
+        let glyph_inset = (button.height() - button.glyph()) / 2.0;
+        let toggle = format!("{key}:context");
+        let head = row()
+            .w_full()
+            .h(32.0)
+            .align(Align::Center)
+            .pad_start(t.spacing.s3)
+            .pad_end((t.spacing.s3 - glyph_inset).max(0.0))
+            .gap(t.spacing.s2)
+            .child(
+                text(words.title.clone())
+                    .font_size(t.text.sm.size)
+                    .weight(t.text.weight.semibold)
+                    .color(c.text_strong)
+                    .role(Role::Heading)
+                    .grow(1.0),
+            )
+            .child(
+                IconButton::new(format!("{pk}:close"), words.close.clone(), Builtin::Close)
+                    .size(button)
+                    .tone(Tone::Neutral)
+                    .on_press({
+                        let toggle = toggle.clone();
+                        move |s, a| {
+                            write(s).context_open = false;
+                            a.focus(toggle.as_str());
+                        }
+                    })
+                    .build(cx),
+            );
+        col()
+            .key(pk)
+            .role(Role::Complementary)
+            .label(words.title.clone())
+            .w(CONTEXT_W)
+            .h_full()
+            .pad_edges(weft::Edges {
+                top: t.spacing.s2,
+                right: 0.0,
+                bottom: 0.0,
+                left: 0.0,
+            })
+            .on_key_with(move |s, a, ev| {
+                if ev.key != "Escape" {
+                    return false;
+                }
+                write(s).context_open = false;
+                a.focus(toggle.as_str());
+                true
+            })
+            .child(head)
+            .child(
+                col()
+                    .w_full()
+                    .grow(1.0)
+                    .min_h(0.0)
+                    .scroll_y()
+                    .pad_edges(weft::Edges {
+                        top: t.spacing.s2,
+                        right: t.spacing.s3,
+                        bottom: t.spacing.s4,
+                        left: t.spacing.s3,
+                    })
+                    .gap(t.spacing.s5)
+                    .child(window)
+                    .child(files)
+                    .child(tools)
+                    .child(servers)
+                    .child(memory),
+            )
     }
 
     /// The transcript: a list of keyed rows in a view that follows its end, and the button
@@ -1168,12 +1744,8 @@ impl<S: 'static> AgentChat<S> {
                       get: fn(&mut AgentSession<S>) -> &mut DropdownModel,
                       set: fn(&mut AgentSession<S>, String),
                       heard: Option<Handler<S, String>>| {
-            let current = options
-                .iter()
-                .find(|o| o.id == chosen)
-                .or(options.first())
-                .map(|o| o.label.clone())
-                .unwrap_or_default();
+            let chosen_option = options.iter().find(|o| o.id == chosen).or(options.first());
+            let current = chosen_option.map(|o| o.label.clone()).unwrap_or_default();
             let items = options
                 .iter()
                 .map(|o| {
@@ -1189,12 +1761,19 @@ impl<S: 'static> AgentChat<S> {
                     if let Some(d) = &o.detail {
                         item = item.hint(d.clone());
                     }
+                    if let Some(brand) = o.mark {
+                        item = item.icon(brand);
+                    }
                     item
                 })
                 .collect();
-            Dropdown::new(format!("{key}:{part}"), current)
+            let mut trigger = Dropdown::new(format!("{key}:{part}"), current)
                 .variant(ButtonVariant::Ghost)
-                .size(ButtonSize::Compact)
+                .size(ButtonSize::Compact);
+            if let Some(brand) = chosen_option.and_then(|o| o.mark) {
+                trigger = trigger.leading_icon(brand);
+            }
+            trigger
                 .items(items)
                 .placement(Side::Top, Cross::Start)
                 .bind(menu, move |s: &mut S| get(write(s)))
@@ -1232,6 +1811,23 @@ impl<S: 'static> AgentChat<S> {
                     [ContextSegment::new(label.clone(), *used, Tone::Neutral)],
                 )
                 .compact(true)
+                .build(cx),
+            );
+        }
+        if self.context.is_some() {
+            let open = session.context_open;
+            controls = controls.child(
+                IconButton::new(
+                    format!("{key}:context"),
+                    self.words.context.title.clone(),
+                    Builtin::Sidebar,
+                )
+                .size(ButtonSize::Compact)
+                .selected(open)
+                .on_press(move |s, _| {
+                    let ses = write(s);
+                    ses.context_open = !ses.context_open;
+                })
                 .build(cx),
             );
         }

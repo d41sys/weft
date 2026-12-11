@@ -195,6 +195,7 @@ pub struct Transition {
     pub(crate) draw: f32,
     /// Radians, clockwise.
     pub(crate) turn: f32,
+    pub(crate) sweep: f32,
 }
 
 impl Transition {
@@ -208,6 +209,7 @@ impl Transition {
             along_line: false,
             draw: 1.0,
             turn: 0.0,
+            sweep: 1.0,
         }
     }
 
@@ -256,6 +258,16 @@ impl Transition {
     /// clock, with no view run. Under reduced motion the element is not turned.
     pub fn turn(mut self, degrees: f32) -> Transition {
         self.turn = degrees.to_radians();
+        self
+    }
+
+    /// Where the band of a text's sheen (`El::text_sheen`) is while away: 0 just before the
+    /// line's start, 1 just past its end, on the screen 1. An `enter` of `sweep(-0.5)` on a
+    /// motion that repeats for ever (`Motion::linear(…).repeat(Repeat::Forever, false)`) runs
+    /// the band along the words over and over on the renderer's clock, with no view run, and
+    /// rests a third of each pass before the start. Under reduced motion it does not move.
+    pub fn sweep(mut self, at: f32) -> Transition {
+        self.sweep = at;
         self
     }
 }
@@ -716,6 +728,8 @@ pub(crate) struct Away {
     pub draw: f32,
     /// Radians, clockwise.
     pub turn: f32,
+    /// Where a text's sheen band is.
+    pub sweep: f32,
 }
 
 impl Away {
@@ -725,6 +739,7 @@ impl Away {
         scale: 1.0,
         draw: 1.0,
         turn: 0.0,
+        sweep: 1.0,
     };
 
     /// The look `t` names, for an element laid out right to left when `rtl`. Under reduced
@@ -742,6 +757,7 @@ impl Away {
             scale: if reduced { 1.0 } else { t.scale.max(0.0) },
             draw: if reduced { 1.0 } else { t.draw.clamp(0.0, 1.0) },
             turn: if reduced { 0.0 } else { t.turn },
+            sweep: if reduced { 1.0 } else { t.sweep },
         }
     }
 }
@@ -794,6 +810,7 @@ pub(crate) struct Anim {
     away_scale: Chan,
     away_draw: Chan,
     away_turn: Chan,
+    away_sweep: Chan,
 }
 
 impl Anim {
@@ -822,6 +839,7 @@ impl Anim {
             away_scale: Chan::new(away.scale, EPS_UNIT),
             away_draw: Chan::new(away.draw, EPS_UNIT),
             away_turn: Chan::new(away.turn, EPS_UNIT),
+            away_sweep: Chan::new(away.sweep, EPS_UNIT),
         }
     }
 
@@ -866,6 +884,7 @@ impl Anim {
         self.away_scale.go(away.scale, motion, Move, reduced);
         self.away_draw.go(away.draw, motion, Fade, reduced);
         self.away_turn.go(away.turn, motion, Move, reduced);
+        self.away_sweep.go(away.sweep, motion, Move, reduced);
     }
 
     /// Reduced motion was switched on: what moves jumps, what fades is shortened.
@@ -891,6 +910,7 @@ impl Anim {
             &mut self.away_dy,
             &mut self.away_scale,
             &mut self.away_turn,
+            &mut self.away_sweep,
         ]
         .into_iter()
         .chain(&mut self.radius)
@@ -967,6 +987,7 @@ impl Anim {
             &self.away_scale,
             &self.away_draw,
             &self.away_turn,
+            &self.away_sweep,
         ]
         .into_iter()
         .chain(&self.radius)
@@ -983,6 +1004,7 @@ impl Anim {
             &self.away_scale,
             &self.away_draw,
             &self.away_turn,
+            &self.away_sweep,
         ]
         .iter()
         .any(|c| c.running())
@@ -1066,6 +1088,11 @@ impl Anim {
     pub fn trim(&self) -> (f32, f32) {
         let (start, end) = (self.trim_start.value, self.trim_end.value);
         (start, start + (end - start) * self.away_draw.value)
+    }
+
+    /// Where a text's sheen band is, as it is moving (see `Transition::sweep`).
+    pub fn sweep(&self) -> f32 {
+        self.away_sweep.value
     }
 }
 

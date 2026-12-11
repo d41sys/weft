@@ -11,8 +11,9 @@ use std::rc::Rc;
 use common::{has, key, node};
 use weft::{Cx, El, KeyEvent, Runtime, col};
 use weft_kit::{
-    AgentBody, AgentChat, AgentChatWords, AgentSession, Approval, ApprovalChoice, Outgoing,
-    Suggestion, ToolCall, ToolCallWords, ToolDetail, ToolStatus, TurnStatus,
+    AgentBody, AgentChat, AgentChatWords, AgentContext, AgentSession, AgentTool, Approval,
+    ApprovalChoice, ContextWords, Outgoing, ServerState, Suggestion, ToolCall, ToolCallWords,
+    ToolDetail, ToolServer, ToolStatus, TurnStatus,
 };
 
 struct App {
@@ -20,6 +21,7 @@ struct App {
     sent: Vec<String>,
     answers: Vec<(String, ApprovalChoice)>,
     stops: usize,
+    toggled: Vec<(String, bool)>,
 }
 
 fn read(s: &App) -> &AgentSession<App> {
@@ -66,6 +68,11 @@ fn words() -> AgentChatWords {
             earlier: Rc::new(|n| format!("{n} earlier lines")),
             ..ToolCallWords::default()
         },
+        context: ContextWords {
+            title: w("Context"),
+            close: w("Close"),
+            ..ContextWords::default()
+        },
     }
 }
 
@@ -83,6 +90,16 @@ fn view(s: &App, cx: &Cx) -> El<App> {
             .on_send(|s: &mut App, _, m| s.sent.push(m.text))
             .on_stop(|s: &mut App, _| s.stops += 1)
             .on_approval(|s: &mut App, _, asked, choice| s.answers.push((asked.tool, choice)))
+            .usage("Context", 40_000, 200_000)
+            .context(AgentContext {
+                tools: vec![AgentTool::new("read", "Read")],
+                servers: vec![ToolServer::new("git", "Git", ServerState::Failed, 4)],
+                notes: vec!["Prefers small commits".into()],
+                ..AgentContext::default()
+            })
+            .on_tool(|s: &mut App, _, id, on| s.toggled.push((format!("tool:{id}"), on)))
+            .on_server(|s: &mut App, _, id, on| s.toggled.push((format!("server:{id}"), on)))
+            .on_connect(|s: &mut App, _, id, on| s.toggled.push((format!("connect:{id}"), on)))
             .build(s, cx),
     )
 }
@@ -94,6 +111,7 @@ fn app(chat: AgentSession<App>) -> Runtime<App> {
             sent: Vec::new(),
             answers: Vec::new(),
             stops: 0,
+            toggled: Vec::new(),
         },
         view,
         (900.0, 700.0),
@@ -118,6 +136,43 @@ fn message(text: &str) -> Outgoing {
         marks: Vec::new(),
         attachments: Vec::new(),
     }
+}
+
+/// The composer's button opens the context panel, whose switches and connect button say which
+/// tool or server and what the person asked, and its close button closes it.
+#[test]
+fn context_panel_opens_and_its_controls_answer() {
+    let mut rt = app(AgentSession::new());
+    assert!(
+        rt.rect_of("chat:context:panel").is_none(),
+        "closed at first"
+    );
+    assert!(rt.press_key("chat:context"));
+    settle(&mut rt);
+    assert!(rt.state().chat.context_open());
+    assert!(
+        rt.rect_of("chat:context:panel").is_some(),
+        "the panel shows"
+    );
+    assert!(rt.press_key("chat:tool:read"));
+    assert!(rt.press_key("chat:server:git"));
+    assert!(rt.press_key("chat:server:git:connect"));
+    settle(&mut rt);
+    assert_eq!(
+        rt.state().toggled,
+        [
+            ("tool:read".to_string(), false),
+            ("server:git".to_string(), false),
+            ("connect:git".to_string(), true),
+        ]
+    );
+    assert!(rt.press_key("chat:context:panel:close"));
+    settle(&mut rt);
+    assert!(!rt.state().chat.context_open());
+    assert!(
+        rt.rect_of("chat:context:panel").is_none(),
+        "the panel is gone"
+    );
 }
 
 /// A session of `turns` questions and answers, the last answer streaming.
