@@ -2244,6 +2244,7 @@ impl Host {
             if let Some(win) = self.wins.values_mut().next() {
                 win.surf.rebuild_on(&gpu, surface)?;
                 win.gpu_rebuilt();
+                win.surf.window.request_redraw();
             }
             self.gpu = Some(gpu);
             Ok(())
