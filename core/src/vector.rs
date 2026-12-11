@@ -33,6 +33,8 @@ pub(crate) struct PathSpec {
     pub stroke: Option<StrokeSpec>,
     /// The part of the line's length that is drawn, from 0 to 1 (see `Trim`).
     pub trim: (f32, f32),
+    /// Builds with the same token morph from one path to the next (`path_morph`).
+    pub morph: Option<u64>,
 }
 
 /// What a fill or a line is painted with.
@@ -291,6 +293,7 @@ pub fn path<S>(path: Path) -> El<S> {
         trim: (0.0, 1.0),
         stretch: false,
         round: 0.0,
+        morph: None,
     }));
     e
 }
@@ -301,6 +304,15 @@ impl<S> El<S> {
             .path
             .as_deref_mut()
             .expect("a path builder is called on an element made by `path`")
+    }
+
+    /// Morphs the path to its new points, with the element's `animate` motion, when the
+    /// element is built again with the same `token` and a path of the same pieces: a line whose
+    /// values changed. A new token (the samples in view moved along) draws the new path at once.
+    #[track_caller]
+    pub fn path_morph(mut self, token: u64) -> Self {
+        self.path_spec().morph = Some(token);
+        self
     }
 
     /// Fills the inside of the path with `color`.

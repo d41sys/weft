@@ -476,6 +476,22 @@ impl Path {
         p
     }
 
+    /// Whether the two paths are made of the same pieces in the same order, so one can morph
+    /// into the other ([`Path::lerp`]).
+    pub fn same_shape(&self, other: &Path) -> bool {
+        self.segs.len() == other.segs.len()
+            && self.segs.iter().zip(&other.segs).all(|pair| {
+                matches!(
+                    pair,
+                    (Seg::Move(_), Seg::Move(_))
+                        | (Seg::Line(_), Seg::Line(_))
+                        | (Seg::Quad(..), Seg::Quad(..))
+                        | (Seg::Cubic(..), Seg::Cubic(..))
+                        | (Seg::Close, Seg::Close)
+                )
+            })
+    }
+
     /// The path `t` of the way (`0` to `1`) from this one to `to`, point by point, when the two
     /// are made of the same pieces in the same order (a line whose values changed); `None`
     /// when they are not, which a morph cannot cross.
