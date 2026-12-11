@@ -46,7 +46,7 @@ fn steppers(cx: &Cx, key: &str) -> El<App> {
 
 /// Every style of the Spinner, with the name its caption shows and its size: a dot's diameter
 /// for Dots, the side of its square for the others.
-const SPINNER_STYLES: [(SpinnerVariant, &str, f32); 13] = [
+const SPINNER_STYLES: [(SpinnerVariant, &str, f32); 18] = [
     (SpinnerVariant::Ring, "Ring", 32.0),
     (SpinnerVariant::Dots, "Dots", 6.0),
     (SpinnerVariant::Arc, "Arc", 32.0),
@@ -60,6 +60,11 @@ const SPINNER_STYLES: [(SpinnerVariant, &str, f32); 13] = [
     (SpinnerVariant::Helix, "Helix", 32.0),
     (SpinnerVariant::Ripple, "Ripple", 32.0),
     (SpinnerVariant::Comet, "Comet", 32.0),
+    (SpinnerVariant::Duo, "Duo", 32.0),
+    (SpinnerVariant::Clock, "Clock", 32.0),
+    (SpinnerVariant::Infinity, "Infinity", 32.0),
+    (SpinnerVariant::Flip, "Flip", 32.0),
+    (SpinnerVariant::Track, "Track", 32.0),
 ];
 
 /// The app's own brand colour, which the model-at-work spinners take with `ink`.
@@ -107,7 +112,7 @@ pub fn spinner(s: &App, cx: &Cx) -> El<App> {
                     )
                 })),
             )
-            .description("One Spinner in thirteen styles: pick the one that suits the wait.")
+            .description("One Spinner in eighteen styles: pick the one that suits the wait.")
             .code(
                 r#"Spinner::new("loading", "Loading")
     .variant(SpinnerVariant::Orbit)
@@ -116,6 +121,8 @@ pub fn spinner(s: &App, cx: &Cx) -> El<App> {
             )
             .note("Arc, Bars and Grid are quiet, modern defaults for a panel or a page.")
             .note("Orbit swings three dots round tilted orbits, nearer and brighter in front.")
+            .note("Duo turns two arcs against each other; Clock sweeps a long hand round a face; Infinity runs a dot and its tail round a figure of eight.")
+            .note("Flip turns a square over, one axis and then the other; Track glides a pill along a slot, for a line or a button.")
             .note("Thinking and Shimmer are for a model at work: the tone and its neighbouring hues, or the theme's chart hues for a grey tone.")
             .note("Each is a few shapes moved by transform, opacity, corner radius or trim; reduced motion holds them still and asks for no frames."),
         )

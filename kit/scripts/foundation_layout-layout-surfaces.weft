@@ -21,6 +21,11 @@ settle
 press card-press
 settle
 expect card-press-readout text = "Opened 2 times"
+# A card that lifts by tone is pressable too.
+expect-a11y card-lift-elevated role = button
+press card-lift-elevated
+settle
+expect card-press-readout text = "Opened 3 times"
 expect card-plan-readout text = "Chosen: Pro"
 press card-plan-2
 settle

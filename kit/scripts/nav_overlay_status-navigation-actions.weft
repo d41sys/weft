@@ -174,7 +174,9 @@ snapshot nav_overlay_status-download-button-light
 press nav:/navigation/arrow
 settle
 expect page-arrow w > 600
-press arrow-card-blog
+# Each card answers the pointer with its own arrow motion; a press opens it.
+expect-a11y arrow-card-draw role = button
+press arrow-card-nudge
 settle
 expect arrow-note text = "Opened Latest post"
 press arrow-toggle

@@ -612,8 +612,9 @@ pub(crate) struct Props {
     /// A press on the element (where nothing in it takes the press) drags the window, and a
     /// double click zooms it.
     pub titlebar: bool,
-    /// Drawn only while the pointer is over the element around it, or the focus is in it.
-    pub reveal: bool,
+    /// How the element looks until the element around it is reached, and while a press on it
+    /// is held.
+    pub reveal: Option<crate::motion::Reveal>,
     /// While the focus is in the element, Tab and Shift+Tab go round what is in it only.
     pub focus_scope: bool,
     pub clip: bool,
@@ -825,7 +826,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             backdrop_blur: 0.0,
             material: None,
             titlebar: false,
-            reveal: false,
+            reveal: None,
             focus_scope: false,
             clip: false,
             path: None,
@@ -1367,14 +1368,54 @@ impl<S> El<S> {
         self
     }
 
-    /// The element, and what is in it, is drawn only while the pointer is over the element
-    /// around it (its parent, or the nearest pressable element it is in) or the focus is in
-    /// it or on that pressable element: a button that shows when its row is reached, the shaft
-    /// of an arrow in a card. It keeps its place in the layout and can be found by the
-    /// keyboard; with `animate` it fades.
+    /// The element, and what is in it, is drawn only while the element around it is reached:
+    /// the pointer is over that element (its parent, or the nearest pressable element it is
+    /// in) or the focus is in it or on that pressable element: a button that shows when its row
+    /// is reached, the shaft of an arrow in a card. It keeps its place in the layout and can be
+    /// found by the keyboard; with `animate` it fades.
     #[track_caller]
     pub fn show_on_hover(mut self) -> Self {
-        self.p().reveal = true;
+        let r = self.p().reveal.get_or_insert(crate::motion::Reveal {
+            rest: Transition::new(Motion::ease(0.0)),
+            held: None,
+            motion: None,
+        });
+        r.rest = Transition::fade(Motion::ease(0.0));
+        r.motion = None;
+        self
+    }
+
+    /// Until the element around it is reached (as [`El::show_on_hover`] says), the element is
+    /// drawn as `rest` names it away from the screen (moved by its offset, scaled, turned, its
+    /// line drawn in part, faded), and it moves to its own look on `rest`'s motion when that
+    /// element is reached, and back when it is left: the head of an arrow that steps forward
+    /// while its card is hovered, a shaft that draws itself in. The renderer does it alone,
+    /// with no view run. Under reduced motion only the fade is kept.
+    #[track_caller]
+    pub fn until_reached(mut self, rest: Transition) -> Self {
+        let r = self.p().reveal.get_or_insert(crate::motion::Reveal {
+            rest,
+            held: None,
+            motion: None,
+        });
+        r.rest = rest;
+        r.motion = Some(rest.motion);
+        self
+    }
+
+    /// While a press on the element around it (the nearest pressable element it is in) is held,
+    /// the element is drawn as `pose` names it away from the screen, and it moves there and back
+    /// on `pose`'s motion: an arrow that steps further on while its card is held. It goes with
+    /// [`El::until_reached`], whose look it takes the place of while the press is held. Under
+    /// reduced motion only the fade is kept.
+    #[track_caller]
+    pub fn while_held(mut self, pose: Transition) -> Self {
+        let r = self.p().reveal.get_or_insert(crate::motion::Reveal {
+            rest: Transition::new(pose.motion),
+            held: None,
+            motion: Some(pose.motion),
+        });
+        r.held = Some(pose);
         self
     }
 

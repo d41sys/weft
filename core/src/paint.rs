@@ -741,7 +741,7 @@ fn node(
             || n.lift.is_some()
             || n.nudge != 0.0
             || p.overlay.is_some()
-            || p.reveal
+            || p.reveal.is_some()
             || p.animate.is_some()
             || p.enter.is_some()
             || p.exit.is_some()

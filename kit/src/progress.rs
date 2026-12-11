@@ -178,6 +178,16 @@ pub enum SpinnerVariant {
     Ripple,
     /// An arc turning round, from a faint tail to a bright round head.
     Comet,
+    /// Two arcs on two rings, the outer turning one way and the inner the other, slower.
+    Duo,
+    /// A clock face whose long hand sweeps round once a second and whose short hand creeps after it.
+    Clock,
+    /// A short line running round a faint figure of eight.
+    Infinity,
+    /// A rounded square that flips over, on one axis and then the other, darker edge on.
+    Flip,
+    /// A short pill gliding back and forth in a faint slot: a loader for a line or a button.
+    Track,
 }
 
 /// A spinner in one of the [`SpinnerVariant`] styles: eight dots round a ring by default, or
@@ -287,6 +297,11 @@ impl Spinner {
             SpinnerVariant::Helix => helix_spinner(root, &key, s, color, step),
             SpinnerVariant::Ripple => ripple_spinner(root, &key, s, color, step),
             SpinnerVariant::Comet => comet_spinner(root, &key, s, color, step),
+            SpinnerVariant::Duo => duo_spinner(root, &key, s, color, step),
+            SpinnerVariant::Clock => clock_spinner(root, &key, s, color, step),
+            SpinnerVariant::Infinity => infinity_spinner(root, &key, s, color, step),
+            SpinnerVariant::Flip => flip_spinner(root, t, &key, s, color, step),
+            SpinnerVariant::Track => track_spinner(root, &key, s, color, step),
         }
     }
 }
@@ -338,7 +353,7 @@ fn turn(step: Option<u64>, per_step: f32) -> (f32, u64) {
 }
 
 /// Steps of the clock before a part that turns starts again from nought: a whole number of
-/// turns of every style (10 steps a turn for Arc, 40 for Thinking).
+/// turns of every style (10 steps a turn for Arc, 40 for Thinking, 100 for the short hand of Clock).
 const TURN_RUN: u64 = 1000;
 
 /// Three hues for the model-at-work styles: `color` and its neighbours on the colour wheel
@@ -805,6 +820,185 @@ fn comet_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u
                     .fill(color),
             ),
     )
+}
+
+fn duo_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64>) -> El<S> {
+    let sw = (s / 11.0).clamp(1.5, 3.0);
+    let mid = s * 0.5;
+    let view = Rect::new(0.0, 0.0, s, s);
+    // The outer arc turns a whole turn a second; the inner one, the other way, three quarters.
+    // Still, they face each other across the middle.
+    let (outer, run) = turn(step, 36.0);
+    let (inner, _) = turn(step, 27.0);
+    let arc = |name: &str, r: f32, deg: f32, ink: Color| {
+        let mut ring = Path::new();
+        ring.arc(Point::new(mid, mid), r, r, -FRAC_PI_2, TAU);
+        at(path(ring), 0.0, 0.0)
+            .key(format!("{key}:{name}:{run}"))
+            .view_box(view)
+            .size(s, s)
+            .path_stroke(ink, sw)
+            .stroke_cap(Cap::Round)
+            .trim(0.0, 0.3)
+            .rotate(deg)
+            .glide_on(step)
+    };
+    root.size(s, s)
+        .child(arc("outer", (s - sw) * 0.5, outer, color))
+        .child(arc(
+            "inner",
+            (s - sw) * 0.5 - sw * 2.2,
+            180.0 - inner,
+            color.with_alpha(0.55),
+        ))
+}
+
+fn clock_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64>) -> El<S> {
+    let sw = (s / 14.0).clamp(1.25, 2.5);
+    let mid = s * 0.5;
+    let mut face = Path::new();
+    face.arc(
+        Point::new(mid, mid),
+        mid - sw * 0.5,
+        mid - sw * 0.5,
+        -FRAC_PI_2,
+        TAU,
+    );
+    // The long hand a turn a second, the short one a turn in ten; still, it is ten o'clock.
+    let (long, run) = turn(step, 36.0);
+    let (short, _) = turn(step, 3.6);
+    let short = if step.is_some() { short } else { 300.0 };
+    // A hand is a bar up from the middle of a box the size of the face, which turns about it.
+    let hand = |name: &str, reach: f32, deg: f32| {
+        at(el(), 0.0, 0.0)
+            .key(format!("{key}:{name}:{run}"))
+            .size(s, s)
+            .rotate(deg)
+            .glide_on(step)
+            .child(
+                at(el(), mid - sw * 0.5, mid - reach)
+                    .size(sw, reach + sw * 0.5)
+                    .radius(sw * 0.5)
+                    .fill(color),
+            )
+    };
+    root.size(s, s)
+        .child(
+            at(path(face), 0.0, 0.0)
+                .key(format!("{key}:face"))
+                .view_box(Rect::new(0.0, 0.0, s, s))
+                .size(s, s)
+                .path_stroke(color.with_alpha(0.3), sw),
+        )
+        .child(hand("short", s * 0.22, short))
+        .child(hand("long", s * 0.34, long))
+}
+
+fn infinity_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64>) -> El<S> {
+    /// Steps of one run round the figure, and the share of it the line covers.
+    const RUN: u64 = 20;
+    const LENGTH: f32 = 0.3;
+    let sw = (s / 10.0).clamp(1.5, 4.0);
+    let (a, mid) = ((s - sw) * 0.5, s * 0.5);
+    // A lemniscate of Bernoulli as wide as the box, gone round twice, so the part that is drawn
+    // runs on past the end of one round without a seam: it starts again a round back, as a part
+    // of its own.
+    let mut figure = Path::new();
+    for i in 0..=96 {
+        let p = i as f32 / 48.0 * TAU;
+        let (sin, cos) = p.sin_cos();
+        let d = 1.0 + sin * sin;
+        let at = Point::new(mid + a * cos / d, mid + a * sin * cos / d);
+        if i == 0 {
+            figure.move_to(at);
+        } else {
+            figure.line_to(at);
+        }
+    }
+    let (from, run) = step.map_or((0.0, 0), |k| ((k % RUN) as f32 / RUN as f32 * 0.5, k / RUN));
+    let line = |name: String, ink: Color| {
+        at(path(figure.clone()), 0.0, 0.0)
+            .key(name)
+            .view_box(Rect::new(0.0, 0.0, s, s))
+            .size(s, s)
+            .path_stroke(ink, sw)
+            .stroke_cap(Cap::Round)
+            .stroke_join(weft::Join::Round)
+    };
+    root.size(s, s)
+        .child(line(format!("{key}:figure"), color.with_alpha(0.16)))
+        .child(
+            line(format!("{key}:run:{run}"), color)
+                .trim(from, from + LENGTH * 0.5)
+                .glide_on(step),
+        )
+}
+
+fn flip_spinner<S>(
+    root: El<S>,
+    t: &Theme,
+    key: &str,
+    s: f32,
+    color: Color,
+    step: Option<u64>,
+) -> El<S> {
+    /// Steps of one flip; a flip down and one across make a round.
+    const FLIP: u64 = 8;
+    let d = s * 0.62;
+    let inset = (s - d) * 0.5;
+    // Each flip turns one axis over, as the cosine of a half turn seen from the front: the axes
+    // take turns, so every step joins on.
+    let (sx, sy) = step.map_or((1.0, 1.0), |k| {
+        let k = k % (FLIP * 2);
+        let c = ((k % FLIP) as f32 / FLIP as f32 * std::f32::consts::PI)
+            .cos()
+            .abs();
+        if k < FLIP { (1.0, c) } else { (c, 1.0) }
+    });
+    // Edge on, the square is in shade.
+    let face = sx.min(sy);
+    root.size(s, s).child(
+        at(el(), inset, inset)
+            .key(format!("{key}:flip"))
+            .size(d, d)
+            .radius((d * 0.22).min(t.radii.medium))
+            .fill(color)
+            .scale_xy(sx, sy)
+            .opacity(0.45 + 0.55 * face)
+            .glide_on(step),
+    )
+}
+
+fn track_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64>) -> El<S> {
+    let h = (s / 6.0).max(3.0);
+    let pill = s * 0.42;
+    let top = (s - h) * 0.5;
+    // Back and forth once in 16 steps, eased at the ends, a little longer in the middle where
+    // it runs fastest; still, in the middle.
+    let v = wave(step, 0, 16);
+    let speed = if step.is_some() {
+        4.0 * v * (1.0 - v)
+    } else {
+        0.0
+    };
+    root.size(s, s)
+        .child(
+            at(el(), 0.0, top)
+                .key(format!("{key}:slot"))
+                .size(s, h)
+                .radius(h * 0.5)
+                .fill(color.with_alpha(0.16)),
+        )
+        .child(
+            at(el(), 0.0, top)
+                .key(format!("{key}:pill"))
+                .size(pill, h)
+                .radius(h * 0.5)
+                .fill(color)
+                .translate((s - pill) * v, 0.0)
+                .scale_xy(1.0 + 0.25 * speed, 1.0)
+                .glide_on(step),
+        )
 }
 
 /// A circular vector progress ring (`0.0..=1.0` determinate, or `None` for an indeterminate arc).

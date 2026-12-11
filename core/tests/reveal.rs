@@ -2,7 +2,8 @@
 //! nearest pressable element it is in, or while that pressable element has the focus from the
 //! keyboard, and not for a pressable element further out or after a click has left.
 
-use weft_core::{Color, Cx, El, KeyEvent, Runtime, col, el, row};
+use weft_core::motion::Motion;
+use weft_core::{Color, Cx, El, KeyEvent, Runtime, Transition, col, el, row};
 use weft_gfx::{Cmd, Paint};
 
 const MARK: Color = Color::new(0.1, 0.2, 0.9, 1.0);
@@ -127,4 +128,79 @@ fn only_the_nearest_pressable_reveals() {
         !mark_shows(&mut rt),
         "a pressable further out than the card does not reveal it"
     );
+}
+
+struct Arrowed;
+
+/// A card holding a head that sits 10 px back until the card is reached, and steps 6 px on
+/// while the card is held.
+fn arrowed(_: &Arrowed, _: &Cx) -> El<Arrowed> {
+    col().pad(20.0).child(
+        col()
+            .key("card")
+            .size(200.0, 100.0)
+            .on_press(|_: &mut Arrowed| {})
+            .child(
+                el().key("head")
+                    .size(20.0, 20.0)
+                    .fill(MARK)
+                    .until_reached(Transition::new(Motion::linear(0.1)).offset(-10.0, 0.0))
+                    .while_held(Transition::new(Motion::linear(0.1)).offset(6.0, 0.0)),
+            ),
+    )
+}
+
+/// How far the head is drawn from its place along x: the sum of the moves of the layers it is in.
+fn head_dx(rt: &mut Runtime<Arrowed>) -> f32 {
+    let mut dx = vec![0.0_f32];
+    for c in &rt.frame().cmds {
+        match c {
+            Cmd::PushLayer(l) => dx.push(dx.last().copied().unwrap_or(0.0) + l.transform.m[4]),
+            Cmd::PopLayer => {
+                dx.pop();
+            }
+            Cmd::Rect {
+                paint: Paint::Solid(c),
+                ..
+            } if *c == MARK => return dx.last().copied().unwrap_or(0.0),
+            _ => {}
+        }
+    }
+    panic!("the head is drawn");
+}
+
+#[test]
+fn a_pose_until_reached_moves_on_hover_and_on_a_held_press() {
+    let mut rt = Runtime::new(Arrowed, arrowed, (400.0, 300.0), 1.0, false);
+    rt.frame();
+    assert!((head_dx(&mut rt) + 10.0).abs() < 0.01, "back at rest");
+    let card = rt.rect_of("card").expect("the card");
+    let (x, y) = (card.x + 150.0, card.y + 80.0);
+    rt.pointer_move(x, y);
+    rt.advance(0.5);
+    assert!(head_dx(&mut rt).abs() < 0.01, "at its place while reached");
+    rt.pointer_down(x, y);
+    rt.advance(0.5);
+    assert!((head_dx(&mut rt) - 6.0).abs() < 0.01, "on while held");
+    rt.pointer_up(x, y);
+    rt.advance(0.5);
+    assert!(head_dx(&mut rt).abs() < 0.01, "back when let go");
+    rt.pointer_leave();
+    rt.advance(0.5);
+    assert!(
+        (head_dx(&mut rt) + 10.0).abs() < 0.01,
+        "back at rest when left"
+    );
+}
+
+#[test]
+fn a_pose_does_not_move_under_reduced_motion() {
+    let mut rt = Runtime::new(Arrowed, arrowed, (400.0, 300.0), 1.0, false);
+    rt.set_reduced_motion(true);
+    rt.frame();
+    assert!(head_dx(&mut rt).abs() < 0.01, "still at its place");
+    let card = rt.rect_of("card").expect("the card");
+    rt.pointer_move(card.x + 150.0, card.y + 80.0);
+    rt.advance(0.5);
+    assert!(head_dx(&mut rt).abs() < 0.01);
 }

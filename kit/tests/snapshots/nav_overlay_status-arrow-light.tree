@@ -162,10 +162,10 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,168
    generic #content-top @272,60,816,0
-   generic @272,60,816,746
-    generic #page-arrow @280,68,800,730
+   generic @272,60,816,996
+    generic #page-arrow @280,68,800,980
      generic @280,68,800,92
       heading @280,68,800,34 t="Arrow"
       text @280,110,800,22 t="A decorative arrow."
@@ -173,70 +173,147 @@ generic @0,0,1100,900 hov
        generic @280,140,75.3,20
         text @289,143.5,57.3,13 t="Navigation"
        text @363.3,142,102,16 t="weft_kit::Arrow"
-     generic #arrow-hover @280,184,800,234
+     generic #arrow-hover @280,184,800,472
       generic @301,205,758,42
-       heading @301,205,758,22 t="Follows the pointer"
-       text @301,229,758,18 t="A chevron at rest; its shaft grows in while the card around it is hovered or focused."
-      generic @301,259,758,90
-       generic @301,259,758,90
-        generic @301,259,758,60
-         button #arrow-card-docs @301,259,240,60 lb="Read the docs" tab
-          generic @322,280,198,18
-           text @322,280,174,18 t="Read the docs"
-           generic @504,281,16,16
-            image @504,281,16,16 deco
-            generic @507.33,288.5,6.67,1
-         button #arrow-card-blog @557,259,240,60 lb="Latest post" tab
-          generic @578,280,198,18
-           text @578,280,174,18 t="Latest post"
-           generic @760,281,16,16
-            image @760,281,16,16 deco
-            generic @763.33,288.5,6.67,1
-        text #arrow-note @301,331,758,18 t="Opened Latest post"
-      generic #arrow-hover:code @301,361,758,36
-       button #arrow-hover:code:header @301,361,758,36 lb="Code" tab
-        image #arrow-hover:code:header:chevron @313,372,14,14 deco
-        text @335,371,712,16 t="Code"
-       generic #arrow-hover:code:wrap @301,397,758,0
-     generic #arrow-active @280,442,800,190
-      generic @301,463,758,22
-       heading @301,463,758,22 t="Driven by the app"
-      generic @301,497,758,36
-       generic @301,497,758,36
-        button #arrow-toggle @301,497,85.87,36 lb="Reached" ck tab
-         text @317,507,53.87,16 t="Reached"
-        generic @402.87,507,16,16
-         image @404.87,507,16,16 deco
-         generic @406.2,514.5,8.67,1
-        generic @434.87,503,24,24
-         image @437.87,503,24,24 deco
-         generic @439.87,514.25,13,1.5
-        generic @474.87,499,32,32
-         image @478.87,499,32,32 deco
-         generic @481.54,514,17.33,2
-        generic @522.87,503,24,24
-         image @525.87,503,24,24 deco
-         generic @527.87,514.25,13,1.5
-      generic @301,545,758,18
-       generic @301,545,758,18
-        text @301,545,6.06,18 t="•"
-        text @315.06,545,743.94,18 t="active takes over from the pointer; scale multiplies its 16 px."
-      generic #arrow-active:code @301,575,758,36
-       button #arrow-active:code:header @301,575,758,36 lb="Code" tab
-        image #arrow-active:code:header:chevron @313,586,14,14 deco
-        text @335,585,712,16 t="Code"
-       generic #arrow-active:code:wrap @301,611,758,0
-     generic #arrow-text @280,656,800,142
-      generic @301,677,758,22
-       heading @301,677,758,22 t="In a line of text"
-      generic @301,711,758,18
-       generic @301,711,758,18
-        text @301,711,107.05,18 t="See every release"
-        generic @412.05,712,16,16
-         image @414.05,712,16,16 deco
-         generic @415.39,719.5,8.67,1
-      generic #arrow-text:code @301,741,758,36
-       button #arrow-text:code:header @301,741,758,36 lb="Code" tab
-        image #arrow-text:code:header:chevron @313,752,14,14 deco
-        text @335,751,712,16 t="Code"
-       generic #arrow-text:code:wrap @301,777,758,0
+       heading @301,205,758,22 t="Motions"
+       text @301,229,758,18 t="Each motion follows the card around it: reached by the pointer or the focus, and a step further while a press is held."
+      generic @301,259,758,210
+       generic @301,259,758,210
+        generic @301,259,758,180
+         generic @301,259,758,84
+          generic @301,259,244.67,84
+           button #arrow-card-slide @301,259,244.67,60 lb="Read the docs" tab
+            generic @322,280,202.67,18
+             text @322,280,178.67,18 t="Read the docs"
+             generic @508.67,281,16,16
+              image @508.67,281,16,16 deco trim_end=1 trim_start=0
+              image @508.67,281,16,16 deco trim_end=1 trim_start=0
+           text @301,327,244.67,16 t="Slide"
+          generic @557.67,259,244.67,84
+           button #arrow-card-nudge @557.67,259,244.67,60 lb="Latest post" tab
+            generic @578.67,280,202.67,18
+             text @578.67,280,178.67,18 t="Latest post"
+             generic @765.33,281,16,16
+              image @765.33,281,16,16 deco trim_end=1 trim_start=0
+           text @557.67,327,244.67,16 t="Nudge"
+          generic @814.33,259,244.67,84
+           button #arrow-card-draw @814.33,259,244.67,60 lb="See the changelog" tab
+            generic @835.33,280,202.67,18
+             text @835.33,280,178.67,18 t="See the changelog"
+             generic @1022,281,16,16
+              image @1022,281,16,16 deco trim_end=0 trim_start=0
+              image @1022,281,16,16 deco trim_end=1 trim_start=0
+           text @814.33,327,244.67,16 t="Draw"
+         generic @301,355,758,84
+          generic @301,355,244.67,84
+           button #arrow-card-morph @301,355,244.67,60 lb="Open the guide" tab
+            generic @322,376,202.67,18
+             text @322,376,178.67,18 t="Open the guide"
+             generic @508.67,377,16,16
+              image @508.67,377,16,16 deco trim_end=0 trim_start=0
+              image @512.67,379,12,12 deco trim_end=1 trim_start=0
+              image @512.67,379,12,12 deco trim_end=1 trim_start=0
+           text @301,423,244.67,16 t="Morph"
+          generic @557.67,355,244.67,84
+           button #arrow-card-loop @557.67,355,244.67,60 lb="Get started" tab
+            generic @578.67,376,202.67,18
+             text @578.67,376,178.67,18 t="Get started"
+             generic @765.33,377,16,16
+              image @765.33,377,16,16 deco trim_end=1 trim_start=0
+              image @749.33,377,16,16 deco trim_end=1 trim_start=0
+           text @557.67,423,244.67,16 t="Loop"
+          generic @814.33,355,244.67,84
+           button #arrow-card-spring @814.33,355,244.67,60 lb="View the source" tab
+            generic @835.33,376,202.67,18
+             text @835.33,376,178.67,18 t="View the source"
+             generic @1022,377,16,16
+              image @1022,377,16,16 deco trim_end=1 trim_start=0
+              image @1022,377,16,16 deco trim_end=1 trim_start=0
+           text @814.33,423,244.67,16 t="Spring"
+        text #arrow-note @301,451,758,18 t="Opened Latest post"
+      generic @301,481,758,106
+       generic @301,481,758,18
+        text @301,481,6.06,18 t="•"
+        text @315.06,481,743.94,18 t="Slide steps the chevron on and fades the shaft in; Draw draws the shaft from its tail."
+       generic @301,503,758,18
+        text @301,503,6.06,18 t="•"
+        text @315.06,503,743.94,18 t="Morph closes the chevron into a point as the shaft grows back out of it."
+       generic @301,525,758,18
+        text @301,525,6.06,18 t="•"
+        text @315.06,525,743.94,18 t="Loop sends the arrow out by its point as another comes in: a go."
+       generic @301,547,758,18
+        text @301,547,6.06,18 t="•"
+        text @315.06,547,743.94,18 t="Spring settles on a spring with no bounce. The renderer moves every one alone, with no view run."
+       generic @301,569,758,18
+        text @301,569,6.06,18 t="•"
+        text @315.06,569,743.94,18 t="Under reduced motion none of them moves: the arrow shows as reached, and only a shaft that fades in still fades."
+      generic #arrow-hover:code @301,599,758,36
+       button #arrow-hover:code:header @301,599,758,36 lb="Code" tab
+        image #arrow-hover:code:header:chevron @313,610,14,14 deco
+        text @335,609,712,16 t="Code"
+       generic #arrow-hover:code:wrap @301,635,758,0
+     generic #arrow-active @280,680,800,202
+      generic @301,701,758,22
+       heading @301,701,758,22 t="Driven by the app"
+      generic @301,735,758,48
+       generic @301,735,758,48
+        button #arrow-toggle @301,741,85.87,36 lb="Reached" ck tab
+         text @317,751,53.87,16 t="Reached"
+        generic @402.87,735,34,48
+         generic @407.87,735,24,24
+          image @407.87,735,24,24 deco trim_end=1 trim_start=0
+          image @410.87,735,24,24 deco trim_end=1 trim_start=0
+         text @402.87,767,34,16 t="Slide"
+        generic @452.87,735,34,48
+         generic @457.87,735,24,24
+          image @460.37,735,24,24 deco trim_end=1 trim_start=0
+         text @452.87,767,34,16 t="Nudge"
+        generic @502.87,735,27.2,48
+         generic @504.47,735,24,24
+          image @504.47,735,24,24 deco trim_end=1 trim_start=0
+          image @507.47,735,24,24 deco trim_end=1 trim_start=0
+         text @502.87,767,27.2,16 t="Draw"
+        generic @546.07,735,34,48
+         generic @551.07,735,24,24
+          image @551.07,735,24,24 deco trim_end=1 trim_start=0
+          image @558.98,736.92,20.17,20.17 deco trim_end=1 trim_start=0
+          image @558.98,736.92,20.17,20.17 deco trim_end=1 trim_start=0
+         text @546.07,767,34,16 t="Morph"
+        generic @596.06,735,27.2,48
+         generic @597.66,735,24,24
+          image @621.66,735,24,24 deco trim_end=1 trim_start=0
+          image @597.66,735,24,24 deco trim_end=1 trim_start=0
+         text @596.06,767,27.2,16 t="Loop"
+        generic @639.26,735,40.8,48
+         generic @647.66,735,24,24
+          image @647.66,735,24,24 deco trim_end=1 trim_start=0
+          image @650.66,735,24,24 deco trim_end=1 trim_start=0
+         text @639.26,767,40.8,16 t="Spring"
+        generic @696.06,735,40.8,48
+         generic @704.46,735,24,24
+          image @704.46,735,24,24 deco trim_end=1 trim_start=0
+          image @707.46,735,24,24 deco trim_end=1 trim_start=0
+         text @696.06,767,40.8,16 t="Accent"
+      generic @301,795,758,18
+       generic @301,795,758,18
+        text @301,795,6.06,18 t="•"
+        text @315.06,795,743.94,18 t="active takes over from the pointer; scale multiplies its 16 px."
+      generic #arrow-active:code @301,825,758,36
+       button #arrow-active:code:header @301,825,758,36 lb="Code" tab
+        image #arrow-active:code:header:chevron @313,836,14,14 deco
+        text @335,835,712,16 t="Code"
+       generic #arrow-active:code:wrap @301,861,758,0
+     generic #arrow-text @280,906,800,142
+      generic @301,927,758,22
+       heading @301,927,758,22 t="In a line of text"
+      generic @301,961,758,18
+       generic @301,961,758,18
+        text @301,961,107.05,18 t="See every release"
+        generic @412.05,962,16,16
+         image @412.05,962,16,16 deco trim_end=1 trim_start=0
+         image @414.05,962,16,16 deco trim_end=1 trim_start=0
+      generic #arrow-text:code @301,991,758,36
+       button #arrow-text:code:header @301,991,758,36 lb="Code" tab
+        image #arrow-text:code:header:chevron @313,1002,14,14 deco
+        text @335,1001,712,16 t="Code"
+       generic #arrow-text:code:wrap @301,1027,758,0

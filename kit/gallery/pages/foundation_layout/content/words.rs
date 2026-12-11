@@ -1,11 +1,11 @@
 //! The Content pages made of words: Heading, Text, BlockQuote, InlineCode, Kbd, List,
 //! DescriptionList, Timeline, Note and Spoiler.
 
-use weft::{Align, Builtin, Cx, El, col, row, wrap_row};
+use weft::{Align, Builtin, Cx, Direction, El, col, row, wrap_row};
 use weft_kit::{
     BlockQuote, DescriptionList, DescriptionRow, Heading, InlineCode, Kbd, KbdVariant, List,
-    ListItem, Note, NoteStepStatus, QuoteAlign, Spoiler, Text, TextInk, Timeline, TimelineItem,
-    Tone, TypeSize, TypeWeight,
+    ListItem, Note, NoteStepStatus, QuoteAlign, QuoteStyle, Spoiler, Text, TextInk, Timeline,
+    TimelineItem, TimelineStyle, Tone, TypeSize, TypeWeight,
 };
 
 use crate::App;
@@ -259,7 +259,7 @@ pub fn block_quote(s: &App, cx: &Cx) -> El<App> {
         .example(
             Example::new(
                 "block-quote-basic",
-                "Basic",
+                "Bar",
                 BlockQuote::new(
                     "block-quote-basic-quote",
                     "Simplicity is prerequisite for reliability.",
@@ -268,6 +268,7 @@ pub fn block_quote(s: &App, cx: &Cx) -> El<App> {
                 .source("How do we tell truths that might hurt?")
                 .build(cx),
             )
+            .description("A bar at the start edge, for a quote in running text.")
             .code(
                 r#"BlockQuote::new("quote", "Simplicity is prerequisite for reliability.")
     .author("Edsger W. Dijkstra")
@@ -277,30 +278,35 @@ pub fn block_quote(s: &App, cx: &Cx) -> El<App> {
         )
         .example(
             Example::new(
-                "block-quote-framed",
-                "Preline, subline and picture",
+                "block-quote-pull",
+                "Pull quote",
                 BlockQuote::new(
-                    "block-quote-framed-quote",
-                    "We moved the whole design system over in a week, and the app got faster.",
+                    "block-quote-pull-quote",
+                    "The details are not the details. They make the design.",
                 )
-                .preline("Customer story")
-                .author_picture("Ana Ruiz", st.mark.clone())
-                .subline("Design lead, Northwind")
+                .style(QuoteStyle::Pull)
+                .author("Charles Eames")
+                .author_role("Designer and architect")
+                .source_link("Read the interview", |s: &mut App, _| {
+                    s.foundation_layout.content.quote_note = "Opened the interview".into();
+                })
                 .build(cx),
             )
-            .description("A line above the quote, a picture beside the author and a line under.")
+            .description("A large quote mark hung in the margin, the quote in the serif face at a display size.")
             .code(
-                r#"BlockQuote::new("quote", "We moved the whole design system over in a week…")
-    .preline("Customer story")
-    .author_picture("Ana Ruiz", picture)
-    .subline("Design lead, Northwind")
+                r#"BlockQuote::new("quote", "The details are not the details. They make the design.")
+    .style(QuoteStyle::Pull)
+    .author("Charles Eames")
+    .author_role("Designer and architect")
+    .source_link("Read the interview", |s: &mut App, _| s.open_interview())
     .build(cx)"#,
-            ),
+            )
+            .note("The mark hangs before the first line, so the words line up with the text around them."),
         )
         .example(
             Example::new(
                 "block-quote-centered",
-                "Centered, with a source link",
+                "Centered, with a citation link",
                 col()
                     .w_full()
                     .gap(t.spacing.s3)
@@ -309,6 +315,7 @@ pub fn block_quote(s: &App, cx: &Cx) -> El<App> {
                             "block-quote-centered-quote",
                             "Make it work, make it right, make it fast.",
                         )
+                        .style(QuoteStyle::Pull)
                         .author("Kent Beck")
                         .source_link("Read the essay", |s: &mut App, _| {
                             s.foundation_layout.content.quote_note = "Opened the essay".into();
@@ -320,12 +327,85 @@ pub fn block_quote(s: &App, cx: &Cx) -> El<App> {
             )
             .code(
                 r#"BlockQuote::new("quote", "Make it work, make it right, make it fast.")
+    .style(QuoteStyle::Pull)
     .author("Kent Beck")
     .source_link("Read the essay", |s: &mut App, _| s.open_essay())
     .align(QuoteAlign::Center)
     .build(cx)"#,
             )
-            .note("The source link is keyed `<key>:source`."),
+            .note("The source link is keyed `<key>:source`; a hairline parts it from the author."),
+        )
+        .example(
+            Example::new(
+                "block-quote-accent",
+                "Accent, with a role",
+                BlockQuote::new(
+                    "block-quote-accent-quote",
+                    "We moved the whole design system over in a week, and the app got faster.",
+                )
+                .style(QuoteStyle::Accent)
+                .author_picture("Ana Ruiz", st.mark.clone())
+                .author_role("Design lead, Northwind")
+                .build(cx),
+            )
+            .description("A frame on a faint wash of the accent, an accent edge at its start: a testimonial.")
+            .code(
+                r#"BlockQuote::new("quote", "We moved the whole design system over in a week…")
+    .style(QuoteStyle::Accent)
+    .author_picture("Ana Ruiz", picture)
+    .author_role("Design lead, Northwind")
+    .build(cx)"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "block-quote-framed",
+                "Preline and subline",
+                BlockQuote::new(
+                    "block-quote-framed-quote",
+                    "Ship the smallest thing that teaches you something.",
+                )
+                .preline("Customer story")
+                .subline("From the launch notes, spring edition")
+                .author("Ana Ruiz")
+                .build(cx),
+            )
+            .description("A line above the quote and a line under it.")
+            .code(
+                r#"BlockQuote::new("quote", "Ship the smallest thing that teaches you something.")
+    .preline("Customer story")
+    .subline("From the launch notes, spring edition")
+    .author("Ana Ruiz")
+    .build(cx)"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "block-quote-rtl",
+                "Right to left",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s4)
+                    .dir(Direction::Rtl)
+                    .child(
+                        BlockQuote::new("block-quote-rtl-bar", "Simplicity is prerequisite for reliability")
+                            .author("Edsger W. Dijkstra")
+                            .build(cx),
+                    )
+                    .child(
+                        BlockQuote::new(
+                            "block-quote-rtl-accent",
+                            "The details are not the details, they make the design",
+                        )
+                        .style(QuoteStyle::Accent)
+                        .author("Charles Eames")
+                        .author_role("Designer and architect")
+                        .build(cx),
+                    ),
+            )
+            .description("In a layout that runs right to left, the bar, the mark and the accent edge go to the right.")
+            .code(r#"col().dir(Direction::Rtl).child(BlockQuote::new("quote", words).style(QuoteStyle::Accent).build(cx))"#)
+            .note("The words here are in English so every font draws them; Arabic or Hebrew words line up the same way."),
         )
         .build(s, cx)
 }
@@ -709,6 +789,132 @@ pub fn timeline(s: &App, cx: &Cx) -> El<App> {
     .icon(Builtin::CircleCheck)"#,
             )
             .note("Newest first reads best for activity; oldest first for a process."),
+        )
+        .example(
+            Example::new(
+                "timeline-numbered",
+                "Numbered steps",
+                Timeline::new([
+                    TimelineItem::new("Create the project")
+                        .detail("Pick a name and a template")
+                        .tone(Tone::Success),
+                    TimelineItem::new("Connect the repository")
+                        .detail("Every push builds a preview")
+                        .tone(Tone::Success),
+                    TimelineItem::new("Add a domain")
+                        .detail("Point it at the project")
+                        .tone(Tone::Accent),
+                    TimelineItem::new("Go live").detail("Ship it to everyone"),
+                ])
+                .key("timeline-numbered-list")
+                .style(TimelineStyle::Numbered)
+                .build(cx),
+            )
+            .description("Steps of a process: a step with a status colour is filled in it, and so is the line on from it.")
+            .code(
+                r#"Timeline::new([
+    TimelineItem::new("Create the project").tone(Tone::Success),
+    TimelineItem::new("Add a domain").tone(Tone::Accent),
+    TimelineItem::new("Go live"),
+])
+.style(TimelineStyle::Numbered)
+.build(cx)"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "timeline-gutter",
+                "Times in a gutter",
+                Timeline::new([
+                    TimelineItem::new("Stand-up")
+                        .detail("Fifteen minutes, cameras optional")
+                        .time("09:00"),
+                    TimelineItem::new("Design review")
+                        .detail("The new settings screens")
+                        .time("10:30")
+                        .tone(Tone::Accent),
+                    TimelineItem::new("Lunch").time("12:15"),
+                    TimelineItem::new("Release")
+                        .detail("Version 0.4 to everyone")
+                        .time("16:00")
+                        .tone(Tone::Success),
+                ])
+                .key("timeline-gutter-list")
+                .gutter(48.0)
+                .build(cx),
+            )
+            .description("The times line up on their end edge before the rail, each on the line of its title.")
+            .code(r#"Timeline::new(items).gutter(48.0).build(cx)"#),
+        )
+        .example(
+            Example::new(
+                "timeline-cards",
+                "Cards",
+                Timeline::new([
+                    TimelineItem::new("Payment received")
+                        .detail("Paid by card, ending 4242")
+                        .time("10:42")
+                        .tone(Tone::Success)
+                        .icon(Builtin::CircleCheck),
+                    TimelineItem::new("Invoice sent")
+                        .detail("Emailed to the billing contact")
+                        .time("09:15")
+                        .icon(Builtin::Mail),
+                    TimelineItem::new("Order created")
+                        .detail("Three items, delivery on Friday")
+                        .time("Yesterday"),
+                ])
+                .key("timeline-cards-list")
+                .style(TimelineStyle::Cards)
+                .build(cx),
+            )
+            .description("Each entry on a card of its own beside the rail, its marker on the line of its title.")
+            .code(r#"Timeline::new(items).style(TimelineStyle::Cards).build(cx)"#),
+        )
+        .example(
+            Example::new(
+                "timeline-alternating",
+                "Alternating",
+                Timeline::new([
+                    TimelineItem::new("Founded")
+                        .detail("Two people and a spare room")
+                        .time("2019")
+                        .tone(Tone::Accent),
+                    TimelineItem::new("First release")
+                        .detail("Open to everyone")
+                        .time("2021"),
+                    TimelineItem::new("A team of twenty")
+                        .detail("Offices in two cities")
+                        .time("2023"),
+                    TimelineItem::new("Version 1.0")
+                        .detail("Stable, and here to stay")
+                        .time("2025")
+                        .tone(Tone::Success),
+                ])
+                .key("timeline-alternating-list")
+                .style(TimelineStyle::Alternating)
+                .build(cx),
+            )
+            .description("A line down the middle, the entries on either side in turn, each year across from its entry.")
+            .code(r#"Timeline::new(items).style(TimelineStyle::Alternating).build(cx)"#),
+        )
+        .example(
+            Example::new(
+                "timeline-horizontal",
+                "Horizontal",
+                Timeline::new([
+                    TimelineItem::new("Ordered").time("Mon").tone(Tone::Success),
+                    TimelineItem::new("Packed").time("Tue").tone(Tone::Success),
+                    TimelineItem::new("Shipped").time("Wed").tone(Tone::Accent),
+                    TimelineItem::new("Delivered").time("Fri"),
+                ])
+                .key("timeline-horizontal-list")
+                .style(TimelineStyle::Horizontal)
+                .build(cx),
+            )
+            .description("A line across, the words under each marker; it runs from the end edge in a right-to-left layout.")
+            .code(r#"Timeline::new(items).style(TimelineStyle::Horizontal).build(cx)"#)
+            .note("The entries come in one after another when a timeline is first shown; under reduced motion they only fade."),
         )
         .build(s, cx)
 }

@@ -283,13 +283,13 @@ pub use app_patterns::{
     PricingTableLabels, PricingTier, RailItem, ReactionBar, ReactionItem, SpeedDial,
     SpeedDialAction, TocHeading,
 };
-pub use arrow::Arrow;
+pub use arrow::{Arrow, ArrowMotion};
 pub use avatar::Avatar;
 pub use background::{
     Background, BackgroundVariant, DotsLayer, GradientLayer, GrainLayer, GridLayer, LinesLayer,
     dot_centres,
 };
-pub use block_quote::{BlockQuote, QuoteAlign};
+pub use block_quote::{BlockQuote, QuoteAlign, QuoteStyle};
 pub use board::{
     Board, BoardItem, BoardModel, BoardTool, CanvasBox, ResizeHandle, SnapAxis, SnapGuide,
     SnapGuides, TransformHandles, bounds_of, grid_step, items_in_rect, resize_box, snap_canvas_box,
@@ -582,7 +582,7 @@ pub use tile_map::{
     parse_tile_name, px_to_lonlat, visible_tiles,
 };
 pub use time_field::{DateTimeField, DateTimeValue, HourCycle, TimeField, TimeValue};
-pub use timeline::{Timeline, TimelineItem};
+pub use timeline::{Timeline, TimelineItem, TimelineStyle};
 pub use titlebar::WindowTitlebar;
 pub use toast::{Toast, ToastPlace, ToastStack, Toasts};
 pub use toggle::{ButtonGroup, Toggle, ToggleGroup, ToggleGroupItem};
@@ -627,13 +627,13 @@ pub mod primitives {
         Animation, AnimationModel, AnimationPreset, AnimationTiming, AnimationTrigger, SlideFrom,
         animation_start,
     };
-    pub use crate::arrow::Arrow;
+    pub use crate::arrow::{Arrow, ArrowMotion};
     pub use crate::avatar::Avatar;
     pub use crate::background::{
         Background, BackgroundVariant, DotsLayer, GradientLayer, GrainLayer, GridLayer, LinesLayer,
         dot_centres,
     };
-    pub use crate::block_quote::{BlockQuote, QuoteAlign};
+    pub use crate::block_quote::{BlockQuote, QuoteAlign, QuoteStyle};
     pub use crate::book::{Book, BookModel, leaf_width};
     pub use crate::brand_marks::{Brand, BrandMark, MarkInk};
     pub use crate::breadcrumb::{Breadcrumb, Crumb};
@@ -838,7 +838,7 @@ pub mod dataviz {
         TokenUsageChart, ViewportPreset, clamp_rotation, filtered_token_totals, p95_latency,
         petal_endpoint, uptime_pct,
     };
-    pub use crate::timeline::{Timeline, TimelineItem};
+    pub use crate::timeline::{Timeline, TimelineItem, TimelineStyle};
     pub use crate::trace_waterfall::{
         TraceLabels, TraceSpan, TraceWaterfall, trace_ticks, trace_total_ms,
     };
