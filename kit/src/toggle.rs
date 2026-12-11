@@ -356,7 +356,8 @@ impl<S: 'static> ButtonGroup<S> {
     }
 
     /// Appends one interactive element (a button, a text segment) to the strip; the strip makes
-    /// it as high as its buttons and rounds it like them.
+    /// it as high as its buttons and rounds it like them, and keeps a square one (an
+    /// [`IconButton`] of the group's size) square.
     pub fn child(mut self, item: El<S>) -> Self {
         self.items.push(item);
         self
@@ -391,13 +392,11 @@ impl<S: 'static> ButtonGroup<S> {
         glyph: Builtin,
         on_press: impl Fn(&mut S, &mut Act) + 'static,
     ) -> Self {
-        let side = Inset::of(cx.theme()).inner(self.size.height());
         let el = IconButton::new(key, label, glyph)
             .variant(ButtonVariant::Ghost)
             .size(self.size)
             .on_press(on_press)
-            .build(cx)
-            .w(side);
+            .build(cx);
         self.child(el)
     }
 
@@ -416,6 +415,10 @@ impl<S: 'static> ButtonGroup<S> {
             if i > 0 {
                 out = out.child(seam(cx, nest, inner_h));
             }
+            let square = item
+                .fixed_width()
+                .is_some_and(|w| (w - self.size.height()).abs() < 0.5);
+            let item = if square { item.w(inner_h) } else { item };
             out = out.child(item.h(inner_h).radius(nest.radius));
         }
         attach(t, nest, out)

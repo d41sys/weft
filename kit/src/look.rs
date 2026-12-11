@@ -68,14 +68,15 @@ pub(crate) fn overlay_border(t: &Theme) -> Color {
     }
 }
 
-/// The corner of every floating surface: rounder than the controls under it, so what sits
-/// inside at a small inset still has room to curve with it.
+/// The corner of every floating surface: a menu panel's, a popover's, a picker's. It is the
+/// frame of the kit's one inset ([`Inset::of`]), so the rows a menu holds at that inset are
+/// concentric with it, and a floating surface rounds like a field or a bar.
 pub(crate) fn overlay_radius(t: &Theme) -> f32 {
-    t.radii.large
+    Inset::of(t).outer()
 }
 
 /// Applies the canonical floating overlay surface (`c.raised`, theme overlay border,
-/// `radii.large`, and standard popover enter/exit transitions). What sits inside takes its
+/// [`overlay_radius`], and standard popover enter/exit transitions). What sits inside takes its
 /// corners from the surface's by [`Inset`].
 pub(crate) fn overlay_surface<S>(t: &Theme, el: El<S>) -> El<S> {
     el.fill(t.colors.raised)
@@ -218,9 +219,14 @@ impl Inset {
         }
     }
 
-    /// The corner radius of the frame: the nested element's plus the gap.
+    /// The corner radius of the frame: the nested element's plus the gap. A square element
+    /// (a theme with no rounding) sits in a square frame.
     pub fn outer(self) -> f32 {
-        self.radius + self.gap
+        if self.radius > 0.0 {
+            self.radius + self.gap
+        } else {
+            0.0
+        }
     }
 
     /// The height of a frame that holds an element `inner` px high.

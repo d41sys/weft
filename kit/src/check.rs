@@ -8,8 +8,8 @@ use weft::{Act, Align, Builtin, ColorExt, Cx, El, Key, KeyEvent, Role, col, el, 
 
 use crate::choice::{Axis, Choice, key_move, reach};
 use crate::look::{
-    Handler, Press, Pressing, control_border, held_surface, hover_surface, pop_spring, pressable,
-    quick, snappy, switch_spring,
+    Handler, Inset, Press, Pressing, control_border, held_surface, hover_surface, pop_spring,
+    pressable, quick, snappy, switch_spring,
 };
 
 /// What a checkbox shows.
@@ -206,8 +206,13 @@ impl SwitchSize {
     }
 }
 
-/// The room between a switch's knob and the edge of its track, on every side.
-const SWITCH_GAP: f32 = 3.0;
+/// The room between a switch's knob and the edge of its track, on every side: the room the
+/// kit's one inset leaves inside a 1 px line, as round a segment in its track.
+const SWITCH_GAP: f32 = Inset::GAP - 1.0;
+
+/// The contrast under which a knob of the off colour would vanish into the lit track (an
+/// accent of the same colour), and takes the accent's ink instead.
+const KNOB_VANISHES: f32 = 1.25;
 
 /// An on/off switch: a track that takes the accent and a knob that slides with a spring (a
 /// reduced-motion window moves it at once).
@@ -270,9 +275,9 @@ impl<S: 'static> Switch<S> {
         let t = cx.theme();
         let c = &t.colors;
         // The track is one fill with no line round it, on and off, so the knob sits the same
-        // gap from the track's edge either way. The knob keeps its light off colour when that
-        // stands out on the lit track (a coloured accent), so the gap reads the same in both
-        // states; on a track it would vanish into, it takes the accent's ink.
+        // gap from the track's edge either way. The knob keeps its off colour on the lit track,
+        // so the gap reads the same in both states; only on a track of its own colour, where it
+        // would vanish, does it take the accent's ink.
         let (track, hover_track) = if self.on {
             (c.accent, c.accent_hover)
         } else {
@@ -284,7 +289,7 @@ impl<S: 'static> Switch<S> {
         } else {
             c.raised
         };
-        let knob_fill = if !self.on || knob_off.contrast(c.accent) >= 3.0 {
+        let knob_fill = if !self.on || knob_off.contrast(c.accent) >= KNOB_VANISHES {
             knob_off
         } else {
             c.on_accent

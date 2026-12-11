@@ -9,7 +9,7 @@ use weft::{
 };
 
 use crate::card::{CardStyle, card_frame};
-use crate::look::{Handler, Inset, Press, Pressing, overlay_radius, pressable};
+use crate::look::{Handler, Inset, Press, Pressing, pressable};
 
 /// Color represented in Hue (`0..360`), Saturation (`0..=1`), Value (`0..=1`), and Alpha (`0..=1`).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -168,12 +168,12 @@ impl<S: 'static> ColorPicker<S> {
         let pure_hue = Hsv::new(hsv.h, 1.0, 1.0, 1.0).to_color();
         let current = hsv.to_color();
         // Framed, the picker is a card of its own; in a floating surface the surface is its
-        // frame, and the parts in its corners are concentric with it.
+        // frame (rounded by the one inset's outer corner), and the parts sit at that inset.
         let (pad, inner_r) = if self.framed {
             (t.spacing.s3, t.radii.small)
         } else {
-            let pad = t.spacing.s2;
-            (pad, Inset::at(overlay_radius(t), pad + 1.0).radius)
+            let nest = Inset::of(t);
+            (nest.pad(1.0), nest.radius)
         };
         let pad_w = self.width - pad * 2.0;
         let pad_h = (pad_w * 0.65).round();

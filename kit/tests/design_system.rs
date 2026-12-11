@@ -3619,8 +3619,8 @@ enum Nest {
     One,
     /// The one inset around a box that draws nothing (a chevron's): the gaps only.
     Bare,
-    /// A frame whose radius something else fixes (a split button's halves inside its line, a
-    /// menu's rows in its overlay): one gap on every side, the frame's radius its radius plus it.
+    /// A frame whose radius something else fixes (a split button's halves inside its line): one
+    /// gap on every side, the frame's radius its radius plus it.
     Fixed,
 }
 
@@ -3634,27 +3634,34 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
     use weft::row;
     use weft_kit::foundations::Inset;
     use weft_kit::{
-        ActionBar, ActionBarItem, Breadcrumb, Button, ButtonVariant, ColorInput, Combobox,
-        Composer, DateField, DateValue, Dock, DockItem, InputShell, InputSize, MenuOption, Menubar,
-        MenubarMenu, MultiSelect, MultiSelectLabels, MultiSelectOption, NumberInput, SearchBar,
-        Segment, SegmentTrack, Select, SplitButton, Spoiler, StatusBar, StatusBarItem, TagInput,
-        TimeField, TimeValue, Toolbar, ToolbarItem,
+        ActionBar, ActionBarItem, Breadcrumb, Button, ButtonSize, ButtonVariant, ColorInput,
+        Combobox, Composer, DateField, DateValue, Dock, DockItem, IconButton, InputShell,
+        InputSize, MenuOption, Menubar, MenubarMenu, MultiSelect, MultiSelectLabels,
+        MultiSelectOption, NumberInput, SearchBar, Segment, SegmentTrack, Select, SplitButton,
+        Spoiler, StatusBar, StatusBarItem, TagInput, TimeField, TimeValue, Toolbar, ToolbarItem,
     };
 
-    fn view(_: &(), cx: &Cx) -> El<()> {
-        let line = |child: El<()>| row().child(child);
+    fn view(size: &InputSize, cx: &Cx) -> El<InputSize> {
+        let size = *size;
+        let bsize = match size {
+            InputSize::Small => ButtonSize::Small,
+            InputSize::Medium => ButtonSize::Medium,
+            InputSize::Large => ButtonSize::Large,
+        };
+        let line = |child: El<InputSize>| row().child(child);
         col()
             .gap(16.0)
             .pad(16.0)
             .w(560.0)
             .child(line(
                 InputShell::new()
+                    .size(size)
                     .key("shell")
                     .child(text("weft.dev/").grow(1.0))
                     .trailing(
                         Button::new("shell:go", "Shorten")
                             .variant(ButtonVariant::Secondary)
-                            .size(InputSize::Medium.action())
+                            .size(size.action())
                             .build(cx),
                     )
                     .build(cx)
@@ -3662,10 +3669,17 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
             ))
             .child(
                 TextInput::new("ti", "Name", "weft")
+                    .size(size)
                     .clearable(true)
                     .on_change(|_, _, _| {})
                     .build(cx),
             )
+            .child(line(
+                Button::new("btn", "Save")
+                    .variant(ButtonVariant::Secondary)
+                    .size(bsize)
+                    .build(cx),
+            ))
             .child(
                 SearchBar::new("srch", "Find", "weft")
                     .on_change(|_, _, _| {})
@@ -3674,6 +3688,7 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
             )
             .child(line(
                 NumberInput::new("num", "Count")
+                    .size(size)
                     .steppers("Less", "More")
                     .build(cx)
                     .w(200.0),
@@ -3776,14 +3791,20 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
             ))
             .child(
                 ButtonGroup::new("joined", "Actions")
+                    .size(bsize)
                     .button(cx, "joined:1", "One", None, |_, _| {})
                     .button(cx, "joined:2", "Two", None, |_, _| {})
                     .build(cx),
             )
             .child(
                 ButtonGroup::new("icons", "Zoom")
+                    .size(bsize)
                     .icon_button(cx, "icons:out", "Out", Builtin::ZoomOut, |_, _| {})
-                    .icon_button(cx, "icons:in", "In", Builtin::ZoomIn, |_, _| {})
+                    .child(
+                        IconButton::new("icons:in", "In", Builtin::ZoomIn)
+                            .size(bsize)
+                            .build(cx),
+                    )
                     .build(cx),
             )
             .child(
@@ -3820,286 +3841,331 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
                 Breadcrumb::new("crumbs", "Path", ["Home", "Docs", "Inset"]).build(cx),
             ))
     }
-    let mut rt = Runtime::new((), view, (640.0, 2000.0), 1.0, false);
-    rt.frame();
+    // Every corner preset at every density, a theme with no rounding at all, and every field
+    // size.
+    let mut square = Theme::light();
+    square.radii.small = 0.0;
+    square.radii.medium = 0.0;
+    square.radii.large = 0.0;
+    let mut configs = vec![("square".to_string(), square, InputSize::Medium)];
+    for corners in [CornerStyle::Sharp, CornerStyle::Soft, CornerStyle::Round] {
+        for density in [Density::Compact, Density::Default, Density::Comfortable] {
+            configs.push((
+                format!("{corners:?} {density:?}"),
+                Theme::light().with_corners(corners).with_density(density),
+                InputSize::Medium,
+            ));
+        }
+    }
+    for size in [InputSize::Small, InputSize::Large] {
+        configs.push((format!("{size:?} fields"), Theme::light(), size));
+    }
+    for (config, theme, size) in configs {
+        let round = theme.radii.small > 0.0;
+        let mut rt = Runtime::new(size, view, (640.0, 2200.0), 1.0, false);
+        rt.set_theme(theme);
+        rt.frame();
 
-    // (name, frame, nested element, the sides of the frame it is near, what it is held to)
-    let cases: &[(&str, &str, &str, &[Side], Nest)] = &[
-        (
-            "InputShell button",
-            "shell",
-            "shell:go",
-            &[Top, Bottom, End],
-            Nest::One,
-        ),
-        (
-            "TextInput clear",
-            "ti",
-            "ti:clear",
-            &[Top, Bottom, End],
-            Nest::One,
-        ),
-        (
-            "SearchBar next",
-            "srch",
-            "srch:next",
-            &[Top, Bottom, End],
-            Nest::One,
-        ),
-        (
-            "NumberInput step",
-            "num",
-            "num:inc",
-            &[Top, Bottom, End],
-            Nest::One,
-        ),
-        (
-            "NumberInput step",
-            "num",
-            "num:dec",
-            &[Top, Bottom],
-            Nest::One,
-        ),
-        (
-            "ColorInput format",
-            "col:shell",
-            "col:fmt",
-            &[Top, Bottom, End],
-            Nest::One,
-        ),
-        (
-            "ColorInput swatch",
-            "col:shell",
-            "col:swatch",
-            &[Top, Bottom, Start],
-            Nest::One,
-        ),
-        (
-            "TagInput tag",
-            "tags",
-            "tags:tag:0",
-            &[Top, Bottom, Start],
-            Nest::One,
-        ),
-        (
-            "Select chevron",
-            "sel",
-            "sel:chevron",
-            &[Top, Bottom, End],
-            Nest::Bare,
-        ),
-        (
-            "Combobox chevron",
-            "cb",
-            "cb:chevron",
-            &[Top, Bottom, End],
-            Nest::Bare,
-        ),
-        (
-            "SegmentTrack pill",
-            "track",
-            "track:pill:0",
-            &[Top, Bottom, Start],
-            Nest::One,
-        ),
-        (
-            "Menubar menu",
-            "mb",
-            "mb:m:0",
-            &[Top, Bottom, Start],
-            Nest::One,
-        ),
-        (
-            "Toolbar button",
-            "tb",
-            "tb:bold",
-            &[Top, Bottom, Start],
-            Nest::One,
-        ),
-        (
-            "StatusBar item",
-            "sb",
-            "sb-branch",
-            &[Top, Bottom, Start],
-            Nest::One,
-        ),
-        (
-            "Dock tile",
-            "dock",
-            "dock:a",
-            &[Top, Bottom, Start],
-            Nest::One,
-        ),
-        (
-            "ActionBar clear",
-            "bar",
-            "bar:clear",
-            &[Top, Bottom, End],
-            Nest::One,
-        ),
-        (
-            "ActionBar action",
-            "bar",
-            "bar:act:archive",
-            &[Top, Bottom],
-            Nest::One,
-        ),
-        (
-            "Composer send",
-            "comp",
-            "comp:send",
-            &[Bottom, End],
-            Nest::One,
-        ),
-        (
-            "ButtonGroup button",
-            "joined",
-            "joined:1",
-            &[Top, Bottom, Start],
-            Nest::One,
-        ),
-        (
-            "ButtonGroup icon button",
-            "icons",
-            "icons:in",
-            &[Top, Bottom, End],
-            Nest::One,
-        ),
-        (
-            "ToggleGroup item",
-            "tg",
-            "tg:l",
-            &[Top, Bottom, Start],
-            Nest::One,
-        ),
-        (
-            "SplitButton half",
-            "split:group",
-            "split",
-            &[Top, Bottom, Start],
-            Nest::Fixed,
-        ),
-        (
-            "SplitButton menu row",
-            "split:menu",
-            "split:menu:0",
-            &[Top, Start, End],
-            Nest::Fixed,
-        ),
-        (
-            "MultiSelect chip",
-            "ms:trigger",
-            "ms:chip:rust",
-            &[Top, Bottom, Start],
-            Nest::One,
-        ),
-        (
-            "MultiSelect chevron",
-            "ms:trigger",
-            "ms:trigger:chevron",
-            &[Top, Bottom, End],
-            Nest::Bare,
-        ),
-        (
-            "DateField day",
-            "df",
-            "df:seg:2",
-            &[Top, Bottom, End],
-            Nest::One,
-        ),
-        (
-            "DateField year",
-            "df",
-            "df:seg:0",
-            &[Top, Bottom],
-            Nest::One,
-        ),
-        (
-            "TimeField minute",
-            "tf",
-            "tf:mm",
-            &[Top, Bottom, End],
-            Nest::One,
-        ),
-    ];
-    for &(name, outer_key, inner_key, sides, nest) in cases {
-        let outer = rt
-            .rect_of(outer_key)
-            .unwrap_or_else(|| panic!("{name}: {outer_key} laid out"));
-        let inner = rt
-            .rect_of(inner_key)
-            .unwrap_or_else(|| panic!("{name}: {inner_key} laid out"));
-        // Under the pointer, a quiet element draws its box too.
-        rt.pointer_move(inner.x + inner.w / 2.0, inner.y + inner.h / 2.0);
-        for _ in 0..240 {
-            if !rt.is_animating() {
-                break;
+        // (name, frame, nested element, the sides of the frame it is near, what it is held to)
+        let cases: &[(&str, &str, &str, &[Side], Nest)] = &[
+            (
+                "InputShell button",
+                "shell",
+                "shell:go",
+                &[Top, Bottom, End],
+                Nest::One,
+            ),
+            (
+                "TextInput clear",
+                "ti",
+                "ti:clear",
+                &[Top, Bottom, End],
+                Nest::One,
+            ),
+            (
+                "SearchBar next",
+                "srch",
+                "srch:next",
+                &[Top, Bottom, End],
+                Nest::One,
+            ),
+            (
+                "NumberInput step",
+                "num",
+                "num:inc",
+                &[Top, Bottom, End],
+                Nest::One,
+            ),
+            (
+                "NumberInput step",
+                "num",
+                "num:dec",
+                &[Top, Bottom],
+                Nest::One,
+            ),
+            (
+                "ColorInput format",
+                "col:shell",
+                "col:fmt",
+                &[Top, Bottom, End],
+                Nest::One,
+            ),
+            (
+                "ColorInput swatch",
+                "col:shell",
+                "col:swatch",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "TagInput tag",
+                "tags",
+                "tags:tag:0",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "Select chevron",
+                "sel",
+                "sel:chevron",
+                &[Top, Bottom, End],
+                Nest::Bare,
+            ),
+            (
+                "Combobox chevron",
+                "cb",
+                "cb:chevron",
+                &[Top, Bottom, End],
+                Nest::Bare,
+            ),
+            (
+                "SegmentTrack pill",
+                "track",
+                "track:pill:0",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "Menubar menu",
+                "mb",
+                "mb:m:0",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "Toolbar button",
+                "tb",
+                "tb:bold",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "StatusBar item",
+                "sb",
+                "sb-branch",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "Dock tile",
+                "dock",
+                "dock:a",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "ActionBar clear",
+                "bar",
+                "bar:clear",
+                &[Top, Bottom, End],
+                Nest::One,
+            ),
+            (
+                "ActionBar action",
+                "bar",
+                "bar:act:archive",
+                &[Top, Bottom],
+                Nest::One,
+            ),
+            (
+                "Composer send",
+                "comp",
+                "comp:send",
+                &[Bottom, End],
+                Nest::One,
+            ),
+            (
+                "ButtonGroup button",
+                "joined",
+                "joined:1",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "ButtonGroup icon button",
+                "icons",
+                "icons:in",
+                &[Top, Bottom, End],
+                Nest::One,
+            ),
+            (
+                "ToggleGroup item",
+                "tg",
+                "tg:l",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "SplitButton half",
+                "split:group",
+                "split",
+                &[Top, Bottom, Start],
+                Nest::Fixed,
+            ),
+            (
+                "SplitButton menu row",
+                "split:menu",
+                "split:menu:0",
+                &[Top, Start, End],
+                Nest::One,
+            ),
+            (
+                "MultiSelect chip",
+                "ms:trigger",
+                "ms:chip:rust",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "MultiSelect chevron",
+                "ms:trigger",
+                "ms:trigger:chevron",
+                &[Top, Bottom, End],
+                Nest::Bare,
+            ),
+            (
+                "DateField day",
+                "df",
+                "df:seg:2",
+                &[Top, Bottom, End],
+                Nest::One,
+            ),
+            (
+                "DateField year",
+                "df",
+                "df:seg:0",
+                &[Top, Bottom],
+                Nest::One,
+            ),
+            (
+                "TimeField minute",
+                "tf",
+                "tf:mm",
+                &[Top, Bottom, End],
+                Nest::One,
+            ),
+        ];
+        for &(name, outer_key, inner_key, sides, nest) in cases {
+            let outer = rt
+                .rect_of(outer_key)
+                .unwrap_or_else(|| panic!("{config}, {name}: {outer_key} laid out"));
+            let inner = rt
+                .rect_of(inner_key)
+                .unwrap_or_else(|| panic!("{config}, {name}: {inner_key} laid out"));
+            // Under the pointer, a quiet element draws its box too.
+            rt.pointer_move(inner.x + inner.w / 2.0, inner.y + inner.h / 2.0);
+            for _ in 0..240 {
+                if !rt.is_animating() {
+                    break;
+                }
+                rt.advance(1.0 / 60.0);
             }
-            rt.advance(1.0 / 60.0);
+            let cmds = rt.frame().cmds.clone();
+            let gap_of = |side: Side| match side {
+                Top => inner.y - outer.y,
+                Bottom => outer.y + outer.h - inner.y - inner.h,
+                Start => inner.x - outer.x,
+                End => outer.x + outer.w - inner.x - inner.w,
+            };
+            let gap = gap_of(sides[0]);
+            for &side in sides {
+                assert!(
+                    (gap_of(side) - gap).abs() < 0.5,
+                    "{config}, {name}: {side:?} gap {} is not the {:?} gap {gap} ({inner_key} in {outer_key})",
+                    gap_of(side),
+                    sides[0]
+                );
+            }
+            if nest != Nest::Fixed {
+                assert!(
+                    (gap - Inset::GAP).abs() < 0.5,
+                    "{config}, {name}: gap {gap} is not the kit's one inset {}",
+                    Inset::GAP
+                );
+            }
+            if nest == Nest::Bare {
+                continue;
+            }
+            let outer_r = drawn_radius(&cmds, outer)
+                .unwrap_or_else(|| panic!("{config}, {name}: the frame {outer_key} is drawn"));
+            let inner_r = drawn_radius(&cmds, inner)
+                .unwrap_or_else(|| panic!("{config}, {name}: the box of {inner_key} is drawn"));
+            // A square box sits in a square frame; a round one in a frame its radius plus the gap.
+            let want = if inner_r > 0.0 { inner_r + gap } else { 0.0 };
+            assert!(
+                (outer_r - want).abs() < 0.5,
+                "{config}, {name}: the frame's radius {outer_r} is not {want}, the radius \
+             {inner_r} plus the gap {gap}"
+            );
+            assert!(
+                !round || inner_r >= 2.0,
+                "{config}, {name}: radius {inner_r} is too square to sit in a round frame"
+            );
         }
+
+        // A button on its own as high as a field rounds like the field.
         let cmds = rt.frame().cmds.clone();
-        let gap_of = |side: Side| match side {
-            Top => inner.y - outer.y,
-            Bottom => outer.y + outer.h - inner.y - inner.h,
-            Start => inner.x - outer.x,
-            End => outer.x + outer.w - inner.x - inner.w,
-        };
-        let gap = gap_of(sides[0]);
-        for &side in sides {
+        let field_r = drawn_radius(&cmds, rt.rect_of("ti").unwrap()).expect("the field is drawn");
+        let button_r =
+            drawn_radius(&cmds, rt.rect_of("btn").unwrap()).expect("the button is drawn");
+        assert!(
+            (field_r - button_r).abs() < 0.5,
+            "{config}: a button rounds at {button_r} beside a field of its height at {field_r}"
+        );
+        assert!(
+            round || field_r == 0.0,
+            "{config}: a theme with no rounding draws a field at {field_r}"
+        );
+
+        // Buttons after one another in a field or a bar sit as far apart as from the frame's line,
+        // so the room round each is the same on every side.
+        for (name, first, second) in [
+            ("NumberInput steppers", "num:dec", "num:inc"),
+            ("Toolbar buttons", "tb:bold", "tb:italic"),
+            ("Menubar menus", "mb:m:0", "mb:m:1"),
+        ] {
+            let a = rt.rect_of(first).expect("first laid out");
+            let b = rt.rect_of(second).expect("second laid out");
+            let apart = b.x - (a.x + a.w);
             assert!(
-                (gap_of(side) - gap).abs() < 0.5,
-                "{name}: {side:?} gap {} is not the {:?} gap {gap} ({inner_key} in {outer_key})",
-                gap_of(side),
-                sides[0]
+                (apart - (Inset::GAP - 1.0)).abs() < 0.5,
+                "{config}, {name}: {apart} apart, not the {} of room inside the frame's line",
+                Inset::GAP - 1.0
             );
         }
-        if nest != Nest::Fixed {
+
+        // Icon buttons of a group are square, whether added by `icon_button` or as a child.
+        for key in ["icons:out", "icons:in"] {
+            let icon = rt.rect_of(key).expect("the icon button is laid out");
             assert!(
-                (gap - Inset::GAP).abs() < 0.5,
-                "{name}: gap {gap} is not the kit's one inset {}",
-                Inset::GAP
+                (icon.w - icon.h).abs() < 0.5,
+                "{config}: ButtonGroup icon button {key} {icon:?} is not square"
             );
         }
-        if nest == Nest::Bare {
-            continue;
-        }
-        let outer_r = drawn_radius(&cmds, outer)
-            .unwrap_or_else(|| panic!("{name}: the frame {outer_key} is drawn"));
-        let inner_r = drawn_radius(&cmds, inner)
-            .unwrap_or_else(|| panic!("{name}: the box of {inner_key} is drawn"));
-        assert!(
-            (outer_r - (inner_r + gap)).abs() < 0.5,
-            "{name}: the frame's radius {outer_r} is not the radius {inner_r} plus the gap {gap}"
-        );
-        assert!(
-            inner_r >= 2.0,
-            "{name}: radius {inner_r} is too square to sit in a round frame"
-        );
     }
 
-    // Buttons after one another in a field or a bar sit as far apart as from the frame's line,
-    // so the room round each is the same on every side.
-    for (name, first, second) in [
-        ("NumberInput steppers", "num:dec", "num:inc"),
-        ("Toolbar buttons", "tb:bold", "tb:italic"),
-        ("Menubar menus", "mb:m:0", "mb:m:1"),
-    ] {
-        let a = rt.rect_of(first).expect("first laid out");
-        let b = rt.rect_of(second).expect("second laid out");
-        let apart = b.x - (a.x + a.w);
-        assert!(
-            (apart - (Inset::GAP - 1.0)).abs() < 0.5,
-            "{name}: {apart} apart, not the {} of room inside the frame's line",
-            Inset::GAP - 1.0
-        );
-    }
-
-    // An icon button of a group is square.
-    let icon = rt.rect_of("icons:in").expect("the icon button is laid out");
-    assert!(
-        (icon.w - icon.h).abs() < 0.5,
-        "ButtonGroup icon button {icon:?} is not square"
-    );
+    let mut rt = Runtime::new(InputSize::Medium, view, (640.0, 2200.0), 1.0, false);
+    rt.frame();
 
     // MultiSelect's chevron is level with its chips.
     let chip = rt.rect_of("ms:chip:rust").unwrap();
@@ -4230,6 +4296,84 @@ fn a_switch_knob_keeps_one_gap_on_and_off_at_every_size() {
         gaps.iter().all(|g| (g - gaps[0]).abs() < 0.5),
         "the knob's gap differs across sizes and states: {gaps:?}"
     );
+}
+
+/// A switch's knob is the same colour on and off on every coloured accent, light and dark, so
+/// the gap round it reads the same in both states; only on a track of its own colour does it
+/// take the accent's ink, and then it still stands out.
+#[test]
+fn a_switch_knob_keeps_its_colour_on_every_accent() {
+    use weft::row;
+    use weft_gfx::{Cmd, Paint};
+    use weft_kit::{AccentColor, Switch};
+
+    fn view(_: &(), cx: &Cx) -> El<()> {
+        row()
+            .gap(12.0)
+            .pad(12.0)
+            .child(Switch::new("off", "Off").hide_label().build(cx))
+            .child(Switch::new("on", "On").on(true).hide_label().build(cx))
+    }
+    let fill_of = |cmds: &[Cmd], rect: weft::Rect| {
+        cmds.iter()
+            .rev()
+            .find_map(|c| match c {
+                Cmd::Rect {
+                    rect: r,
+                    paint: Paint::Solid(col),
+                    ..
+                } if (r.x - rect.x).abs() < 0.5
+                    && (r.y - rect.y).abs() < 0.5
+                    && (r.w - rect.w).abs() < 0.5
+                    && (r.h - rect.h).abs() < 0.5 =>
+                {
+                    Some(*col)
+                }
+                _ => None,
+            })
+            .expect("the knob is drawn")
+    };
+    for base in [
+        Theme::light(),
+        Theme::dark(),
+        Theme::classic_light(),
+        Theme::classic_dark(),
+        Theme::penta_light(),
+        Theme::penta_dark(),
+    ] {
+        for accent in AccentColor::ALL {
+            let theme = match accent.color(base.scheme) {
+                Some(color) => base.clone().with_accent(color),
+                None => base.clone(),
+            };
+            let track = theme.colors.accent;
+            let mut rt = Runtime::new((), view, (200.0, 80.0), 1.0, false);
+            rt.set_theme(theme);
+            rt.frame();
+            for _ in 0..240 {
+                if !rt.is_animating() {
+                    break;
+                }
+                rt.advance(1.0 / 60.0);
+            }
+            let cmds = rt.frame().cmds.clone();
+            let off = fill_of(&cmds, rt.rect_of("off:knob").unwrap());
+            let on = fill_of(&cmds, rt.rect_of("on:knob").unwrap());
+            let name = accent.name();
+            if accent.color(base.scheme).is_some() {
+                assert_eq!(
+                    on, off,
+                    "{name} accent ({:?}): the knob turns {on:?} on, {off:?} off",
+                    base.scheme
+                );
+            }
+            assert!(
+                on.contrast(track) >= 1.25,
+                "{name} accent ({:?}): the knob {on:?} vanishes into the track {track:?}",
+                base.scheme
+            );
+        }
+    }
 }
 
 /// Names of other design systems, docs sites and design guides, compacted (see

@@ -8,9 +8,9 @@ use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, Press, Pressing, held_surface, hover_surface, pressable, quick,
+    Action, Handler, Inset, Press, Pressing, held_surface, hover_surface, pressable, quick,
 };
-use crate::tag::Tag;
+use crate::tag::{Tag, TagSize};
 
 /// One interactive filter facet pill inside a [`FilterBar`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -84,6 +84,10 @@ impl<S: 'static> FilterBar<S> {
         let t = cx.theme();
         let c = &t.colors;
         let any_active = self.facets.iter().any(|f| !f.selected.is_empty());
+        // A facet holds its chosen values in a tag at the kit's one inset: as far from its end as
+        // from its top and bottom, the facet's corners the tag's plus the gap.
+        let nest = Inset::of(t);
+        let tag = TagSize::Medium;
 
         let mut bar = wrap_row()
             .key(self.key.clone())
@@ -101,17 +105,17 @@ impl<S: 'static> FilterBar<S> {
                 .key(format!("{}:f:{}", self.key, facet.id))
                 .role(Role::Button)
                 .label(facet.label.clone())
-                .h(30.0)
+                .h(nest.frame(tag.height()))
                 .shrink(0.0)
                 .align(Align::Center)
                 .gap(7.0)
                 .pad_edges(weft::Edges {
                     top: 0.0,
-                    right: if active { 4.0 } else { 10.0 },
+                    right: if active { nest.pad(1.0) } else { 10.0 },
                     bottom: 0.0,
                     left: 10.0,
                 })
-                .radius(t.radii.medium)
+                .radius(nest.outer())
                 .fill(c.raised)
                 .hover_fill(hover_surface(t, c.raised))
                 .pressed_fill(held_surface(t, c.raised))
@@ -145,7 +149,13 @@ impl<S: 'static> FilterBar<S> {
                 } else {
                     format!("{} selected", facet.selected.len())
                 };
-                pill = pill.child(Tag::new(summary).tone(Tone::Accent).build(cx));
+                pill = pill.child(
+                    Tag::new(summary)
+                        .tone(Tone::Accent)
+                        .size(tag)
+                        .radius(nest.radius)
+                        .build(cx),
+                );
             }
 
             if let Some(on_toggle) = &self.on_toggle {

@@ -12,6 +12,9 @@ use crate::look::{
 };
 use crate::tag::Tag;
 
+/// The share of a tile its picture fills.
+const GLYPH: f32 = 0.45;
+
 /// One icon tile or separator inside a [`Dock`].
 pub struct DockItem<S> {
     id: String,
@@ -139,7 +142,7 @@ impl<S: 'static> Dock<S> {
                 .animate(slip_spring())
                 .child(
                     icon(glyph)
-                        .size(self.tile_size * 0.45)
+                        .size(self.tile_size * GLYPH)
                         .color(if item.active {
                             c.text_strong
                         } else {
@@ -149,25 +152,29 @@ impl<S: 'static> Dock<S> {
                 );
 
             if let Some(badge) = item.badge {
+                // Over the tile's corner, out by the dock's padding: up to the dock's line and
+                // the next tile's edge, never over them.
                 tile = tile.child(
                     Tag::new(badge)
                         .tone(Tone::Danger)
                         .build(cx)
                         .absolute()
-                        .top(-7.0)
-                        .right(-7.0),
+                        .top(-nest.pad(1.0))
+                        .end(-nest.pad(1.0)),
                 );
             }
 
-            // The dot of an open app sits inside its tile, under the picture, so the tile stays
-            // as far in from the dock's bottom as from its other sides.
+            // The dot of an open app sits inside its tile, centred in the room under the
+            // picture, so the tile stays as far in from the dock's bottom as from its other
+            // sides.
             let dot = 4.0;
+            let under = (self.tile_size * (1.0 - GLYPH) / 2.0 - dot) / 2.0;
             tile = tile.child(
                 row()
                     .absolute()
                     .start(0.0)
                     .end(0.0)
-                    .bottom(nest.pad(1.0))
+                    .bottom(under)
                     .h(dot)
                     .center()
                     .a11y_hidden(true)

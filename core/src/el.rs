@@ -993,6 +993,15 @@ impl<S> El<S> {
         self
     }
 
+    /// The width set by [`El::w`] (or [`El::size`]), if any: what a container that resizes its
+    /// children reads to keep a square one square.
+    pub fn fixed_width(&self) -> Option<f32> {
+        match self.raw.props.width {
+            Len::Px(w) => Some(w),
+            _ => None,
+        }
+    }
+
     /// Sets an explicit width in logical px.
     #[track_caller]
     pub fn w(mut self, w: f32) -> Self {
