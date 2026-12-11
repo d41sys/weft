@@ -9,6 +9,8 @@
 //! Each entry of the sidebar takes the focus like a list item: Tab walks them, the arrow keys,
 //! Home and End move the focus (and the page with it), and a ring shows where it is.
 
+#![forbid(unsafe_code)]
+
 mod chrome;
 mod kit;
 mod notes;
