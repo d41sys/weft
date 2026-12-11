@@ -50,6 +50,25 @@ struct Walk<'a> {
     caret: Option<((usize, usize), (usize, usize))>,
 }
 
+/// What `Walk::open` made of a node before its children: nothing more to do, a node that is
+/// not exposed and stands for its children, or a tree node to end after them.
+enum Opened {
+    Done(Vec<AkId>),
+    Through { inner: Transform, disabled: bool },
+    Node(Open),
+}
+
+/// A tree node `Walk::open` began: `inner` is what is around its children, and its children are
+/// left out when it is `read_whole`.
+struct Open {
+    node: Node,
+    inner: Transform,
+    disabled: bool,
+    r: Rect,
+    ak_role: AkRole,
+    read_whole: bool,
+}
+
 /// The box and the transforms of a node as the layout leaves it: motion that is on its way
 /// does not move what the tools see, which would send the node on every frame of it.
 fn laid(n: &Kept, acc: &Transform) -> (Rect, Transform, Transform) {
@@ -181,11 +200,35 @@ impl Walk<'_> {
         disabled: bool,
         row: Option<(usize, usize, bool)>,
     ) -> Vec<AkId> {
+        match self.open(i, acc, disabled, row) {
+            Opened::Done(ids) => ids,
+            Opened::Through { inner, disabled } => self.children(i, &inner, disabled),
+            Opened::Node(o) => {
+                let kids = if o.read_whole {
+                    Vec::new()
+                } else {
+                    self.children(i, &o.inner, o.disabled)
+                };
+                self.close(i, o, kids)
+            }
+        }
+    }
+
+    /// What `walk` makes of node `i` before its children. Out of `walk`, which recurses: a
+    /// debug build keeps a slot in the frame for every value made here.
+    #[inline(never)]
+    fn open(
+        &mut self,
+        i: usize,
+        acc: &Transform,
+        disabled: bool,
+        row: Option<(usize, usize, bool)>,
+    ) -> Opened {
         let rt = self.rt;
         let n = &rt.nodes[i];
         let p = &n.props;
         if n.leaving {
-            return Vec::new();
+            return Opened::Done(Vec::new());
         }
         let disabled = disabled || p.disabled;
         let (r, _, inner) = laid(n, acc);
@@ -201,7 +244,7 @@ impl Walk<'_> {
         }
         if n.field.is_some() {
             let id = self.field(i, acc, r, disabled);
-            return vec![id];
+            return Opened::Done(vec![id]);
         }
 
         let pressable = RuntimeCore::presses(n);
@@ -218,7 +261,7 @@ impl Walk<'_> {
             || p.a11y != Default::default()
             || (text.is_some() && p.role.is_none());
         if !exposed {
-            return self.children(i, &inner, disabled);
+            return Opened::Through { inner, disabled };
         }
         let ak_role = match role {
             Role::Button => AkRole::Button,
@@ -458,11 +501,29 @@ impl Walk<'_> {
         }
         // A thing that is read whole has its subtree left out, unless something in it is
         // for the person to reach.
-        let mut kids = if p.a11y.hidden || (whole && !self.interactive_inside(i)) {
-            Vec::new()
-        } else {
-            self.children(i, &inner, disabled)
-        };
+        let read_whole = p.a11y.hidden || (whole && !self.interactive_inside(i));
+        Opened::Node(Open {
+            node,
+            inner,
+            disabled,
+            r,
+            ak_role,
+            read_whole,
+        })
+    }
+
+    /// Ends the tree node `open` began for node `i`, with the nodes its children made, `kids`.
+    #[inline(never)]
+    fn close(&mut self, i: usize, open: Open, mut kids: Vec<AkId>) -> Vec<AkId> {
+        let Open {
+            mut node,
+            r,
+            ak_role,
+            ..
+        } = open;
+        let rt = self.rt;
+        let n = &rt.nodes[i];
+        let p = &n.props;
         if let Some(sc) = n.scroll.as_deref()
             && !p.a11y.hidden
         {

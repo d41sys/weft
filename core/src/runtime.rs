@@ -3000,19 +3000,16 @@ impl RuntimeCore {
                 Transform::translate(n.shift.0 as f32, n.shift.1 as f32).then(&to_window)
             };
             let rows = n.list.as_deref().map(|l| &l.idx);
-            let kids: Vec<Value> = n
-                .children
-                .iter()
-                .enumerate()
-                .map(|(k, &c)| {
-                    let row = rows.and_then(|r| r.get(k).copied());
-                    let mut kid = self.node_json(c, row, disabled, leaving, &inner);
-                    if n.list.as_deref().is_some_and(|l| l.is_placeholder(k)) {
-                        kid["placeholder"] = json!(true);
-                    }
-                    kid
-                })
-                .collect();
+            // A loop, not an iterator: each adapter would be a frame of its own at every level.
+            let mut kids = Vec::with_capacity(n.children.len());
+            for (k, &c) in n.children.iter().enumerate() {
+                let row = rows.and_then(|r| r.get(k).copied());
+                let mut kid = self.node_json(c, row, disabled, leaving, &inner);
+                if n.list.as_deref().is_some_and(|l| l.is_placeholder(k)) {
+                    kid["placeholder"] = json!(true);
+                }
+                kids.push(kid);
+            }
             obj.insert("children".into(), Value::Array(kids));
         }
         Value::Object(obj)
@@ -3999,23 +3996,44 @@ fn build(
     limits: &[RowLimit],
     outer_rtl: bool,
 ) -> taffy::NodeId {
+    let kids: Vec<taffy::NodeId> = if nodes[i].props.text.is_some() {
+        Vec::new()
+    } else {
+        let mut kids = Vec::with_capacity(nodes[i].children.len());
+        for &c in &nodes[i].children {
+            if !nodes[c].leaving && nodes[c].props.overlay.is_none() {
+                kids.push(build(tree, nodes, c, viewport, ids, limits, nodes[i].rtl));
+            }
+        }
+        kids
+    };
+    let id = flex_node(tree, nodes, i, viewport, limits, outer_rtl, &kids);
+    ids[i] = id;
+    id
+}
+
+/// The flex node of the node at `i`, over the flex nodes of its children, `kids`. Out of
+/// `build`, which recurses: a style is big, and a debug build keeps every copy of it in the
+/// frame.
+#[inline(never)]
+fn flex_node(
+    tree: &mut TaffyTree<usize>,
+    nodes: &[Node],
+    i: usize,
+    viewport: (f32, f32),
+    limits: &[RowLimit],
+    outer_rtl: bool,
+    kids: &[taffy::NodeId],
+) -> taffy::NodeId {
     let root = (i == 0).then_some(viewport);
     let mut style = style_of(&nodes[i].props, root, nodes[i].rtl, outer_rtl);
     adjust_style(nodes, i, &mut style, limits);
-    let id = if nodes[i].props.text.is_some() {
+    if nodes[i].props.text.is_some() {
         tree.new_leaf_with_context(style, i)
     } else {
-        let kids: Vec<taffy::NodeId> = nodes[i]
-            .children
-            .iter()
-            .filter(|&&c| !nodes[c].leaving && nodes[c].props.overlay.is_none())
-            .map(|&c| build(tree, nodes, c, viewport, ids, limits, nodes[i].rtl))
-            .collect();
-        tree.new_with_children(style, &kids)
+        tree.new_with_children(style, kids)
     }
-    .expect("taffy accepts a new node");
-    ids[i] = id;
-    id
+    .expect("taffy accepts a new node")
 }
 
 /// Copies the placed boxes into the nodes and shapes the text to its final width. `flip` is
@@ -4030,6 +4048,47 @@ fn collect(
     origin: Point,
     flip: Option<f32>,
 ) {
+    match place(ct, nodes, env, i, origin, flip) {
+        Next::Done => {}
+        Next::Trail(c, from) => {
+            let trails = ct.trails;
+            let trail_ct = CollectTree {
+                tree: &trails.tree,
+                ids: &trails.ids,
+                touched: None,
+                trails,
+            };
+            collect(&trail_ct, nodes, env, c, from, None);
+        }
+        Next::Kids(kids, origin, about) => {
+            for c in kids {
+                collect(ct, nodes, env, c, origin, about);
+            }
+        }
+    }
+}
+
+/// What `collect` goes on to after `place`: nothing, the element at the end of a text, placed
+/// at a point in the trails' own layout, or the children of a box, placed from its origin and
+/// turned about a width when it is laid out right to left.
+enum Next {
+    Done,
+    Trail(usize, Point),
+    Kids(Vec<usize>, Point, Option<f32>),
+}
+
+/// Places the node at `i` and shapes its text, and says which nodes are placed next. Out of
+/// `collect`, which recurses: a layout and the text shaped in it are big, and a debug build
+/// keeps every copy of them in the frame.
+#[inline(never)]
+fn place(
+    ct: &CollectTree<'_>,
+    nodes: &mut [Node],
+    env: &mut ShapeEnv<'_>,
+    i: usize,
+    origin: Point,
+    flip: Option<f32>,
+) -> Next {
     let CollectTree {
         tree,
         ids,
@@ -4072,7 +4131,7 @@ fn collect(
     {
         if nodes[i].rect == rect {
             // Nothing in this subtree changed and it is where it was: what it holds is as it was.
-            return;
+            return Next::Done;
         }
         if nodes[i].rect.w == rect.w && nodes[i].rect.h == rect.h {
             // Subtree is untouched and kept its exact size/padding/border; only its position
@@ -4084,7 +4143,7 @@ fn collect(
             if let Some(p) = nodes[i].parent {
                 keep::invalidate_paint(nodes, p);
             }
-            return;
+            return Next::Done;
         }
     }
     let text = nodes[i].props.text.is_some().then(|| {
@@ -4152,6 +4211,7 @@ fn collect(
             k.frags.clear();
             k.marks.clear();
         }
+        let mut trail = None;
         if let Some(c) = trailing {
             let layout = nodes[i].text.clone();
             if let (Some(layout), Some(tr)) = (layout, nodes[i].trail) {
@@ -4166,14 +4226,10 @@ fn collect(
                     .tree
                     .layout(trails.ids[c])
                     .expect("the element was placed");
-                let from = Point::new(at.x - held.location.x, at.y - held.location.y);
-                let trail_ct = CollectTree {
-                    tree: &trails.tree,
-                    ids: &trails.ids,
-                    touched: None,
-                    trails,
-                };
-                collect(&trail_ct, nodes, env, c, from, None);
+                trail = Some((
+                    c,
+                    Point::new(at.x - held.location.x, at.y - held.location.y),
+                ));
             }
         }
         for c in kids {
@@ -4193,7 +4249,10 @@ fn collect(
             k.frags = link.frags;
             k.marks = link.marks;
         }
-        return;
+        return match trail {
+            Some((c, from)) => Next::Trail(c, from),
+            None => Next::Done,
+        };
     }
     // What a box laid out right to left turns its children about: its own width, or, for a
     // view that scrolls sideways, the width of its content when that is more, so that the
@@ -4214,9 +4273,7 @@ fn collect(
             .fold(0.0, f32::max);
         l.size.width.max(reach + l.padding.right + l.border.right)
     });
-    for c in kids {
-        collect(ct, nodes, env, c, rect.origin(), about);
-    }
+    Next::Kids(kids, rect.origin(), about)
 }
 
 /// Shifts a static, untouched subtree by `(dx, dy)` in window space, keeping its shaped text,

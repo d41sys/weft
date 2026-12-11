@@ -784,6 +784,70 @@ fn node(
     };
 
     let start = cmds.len();
+    let open = open(nodes, i, ctx, disabled, off, res, cmds);
+    // What is kept at the top of a scroll view is drawn after what passes under it, and a
+    // z-index puts a child over or under its siblings; what the pointer holds is drawn last
+    // of all, elsewhere.
+    let order: Vec<usize> = stack(nodes, i).into_owned();
+    // A child's ring, kept from the next child's own children and drawn over all of its siblings.
+    let mut ring = Vec::new();
+    for &c in &order {
+        if nodes[c].props.overlay.is_some() || nodes[c].lift.is_some() {
+            // An overlay or lifted child is skipped here and painted in the top-level pass.
+            dynamic = true;
+            continue;
+        }
+        dynamic |= node(nodes, c, ctx, open.child_disabled, open.inner, res, cmds);
+        ring.append(&mut res.ring);
+    }
+    cmds.append(&mut ring);
+    close(nodes, i, ctx, &open, res, cmds);
+    if !dynamic && cmds.len() > start {
+        keep_paint(nodes, i, &order, ctx, disabled, off, &open, &cmds[start..]);
+    } else if dynamic {
+        nodes[i].paint = None;
+    }
+    dynamic
+}
+
+/// What `node` drew of a node before its children that it closes after them. The drawing is
+/// done out of `node` (`open`, `close`, `keep_paint`): a command is big, and a debug build keeps
+/// a slot in the frame for each one made, so `node`, which recurses, would cost kilobytes for
+/// each level of the tree.
+struct Opened {
+    child_disabled: bool,
+    /// Where the children's space is in the layer they are drawn in.
+    inner: (f64, f64),
+    rect: Rect,
+    radii: Radii,
+    radius: [f32; 4],
+    opacity: f32,
+    layer: bool,
+    fades: bool,
+    layer_at: usize,
+    eff_off: (f64, f64),
+    dx: f32,
+    dy: f32,
+    border_spec: Option<(f32, Color)>,
+    clips: bool,
+    has_clip_path: bool,
+    has_scroll: bool,
+    hovered: bool,
+    pressed: bool,
+}
+
+/// Draws what the node at `i` has under its children: its material, shadows, fill, border,
+/// picture and text, in a layer or a clip that `close` ends.
+#[inline(never)]
+fn open(
+    nodes: &[Node],
+    i: usize,
+    ctx: &Ctx,
+    disabled: bool,
+    off: (f64, f64),
+    res: &mut PaintResources<'_>,
+    cmds: &mut Vec<Cmd>,
+) -> Opened {
     let n = &nodes[i];
     let p = &n.props;
     let child_disabled = disabled || p.disabled;
@@ -1139,28 +1203,56 @@ fn node(
         }
         rich::paint_over(nodes, i, look.text, (dx, dy), cmds);
     }
-    let inner = (here.0 + n.shift.0, here.1 + n.shift.1);
-    let clips = n.clips();
-    let has_clip_path = p.clip_path.is_some();
-    let has_scroll = n.scroll.is_some();
-    let hovered = n.hovered;
-    let pressed = n.pressed;
-    // What is kept at the top of a scroll view is drawn after what passes under it, and a
-    // z-index puts a child over or under its siblings; what the pointer holds is drawn last
-    // of all, elsewhere.
-    let order: Vec<usize> = stack(nodes, i).into_owned();
-    // A child's ring, kept from the next child's own children and drawn over all of its siblings.
-    let mut ring = Vec::new();
-    for &c in &order {
-        if nodes[c].props.overlay.is_some() || nodes[c].lift.is_some() {
-            // An overlay or lifted child is skipped here and painted in the top-level pass.
-            dynamic = true;
-            continue;
-        }
-        dynamic |= node(nodes, c, ctx, child_disabled, inner, res, cmds);
-        ring.append(&mut res.ring);
+    Opened {
+        child_disabled,
+        inner: (here.0 + n.shift.0, here.1 + n.shift.1),
+        rect,
+        radii,
+        radius: look.radius,
+        opacity: look.opacity,
+        layer,
+        fades,
+        layer_at,
+        eff_off,
+        dx,
+        dy,
+        border_spec,
+        clips,
+        has_clip_path: p.clip_path.is_some(),
+        has_scroll: n.scroll.is_some(),
+        hovered: n.hovered,
+        pressed: n.pressed,
     }
-    cmds.append(&mut ring);
+}
+
+/// Draws what the node at `i` has over its children (its scroll bars, the border of a box that
+/// clips, its focus ring) and ends what `open` began.
+#[inline(never)]
+fn close(
+    nodes: &[Node],
+    i: usize,
+    ctx: &Ctx,
+    open: &Opened,
+    res: &mut PaintResources<'_>,
+    cmds: &mut Vec<Cmd>,
+) {
+    let Opened {
+        rect,
+        radii,
+        radius,
+        opacity,
+        layer,
+        fades,
+        layer_at,
+        eff_off,
+        dx,
+        dy,
+        border_spec,
+        clips,
+        has_clip_path,
+        has_scroll,
+        ..
+    } = *open;
     if has_scroll && let Some(sc) = &nodes[i].scroll {
         bars(
             rect,
@@ -1214,7 +1306,7 @@ fn node(
             });
         };
         if nodes[i].frags.is_empty() {
-            draw(rect, RING_OFFSET, look.radius);
+            draw(rect, RING_OFFSET, radius);
         } else {
             // A link that wraps has a ring around each of its pieces.
             for f in &nodes[i].frags {
@@ -1224,7 +1316,7 @@ fn node(
     }
     if layer {
         let one = (fades && cmds.len() == layer_at + 2)
-            .then(|| faded(&cmds[layer_at + 1], look.opacity.clamp(0.0, 1.0)))
+            .then(|| faded(&cmds[layer_at + 1], opacity.clamp(0.0, 1.0)))
             .flatten();
         match one {
             Some(one) => {
@@ -1240,28 +1332,39 @@ fn node(
             None => cmds.push(Cmd::PopLayer),
         }
     }
-    if !dynamic && cmds.len() > start {
-        let has_layer = cmds[start..].iter().any(|c| matches!(c, Cmd::PushLayer(_)));
-        // Free redundant caches on unkeyed/non-memo children once absorbed by this parent so
-        // deep static subtrees hold ~1x command memory rather than duplicating at every level.
-        for &c in &order {
-            if nodes[c].props.key.is_none() && nodes[c].memo_version.is_none() {
-                nodes[c].paint = None;
-            }
+}
+
+/// Keeps what the node at `i` drew, `drawn`, to be drawn again as it is while nothing about it
+/// changes.
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+fn keep_paint(
+    nodes: &mut [Node],
+    i: usize,
+    order: &[usize],
+    ctx: &Ctx,
+    disabled: bool,
+    off: (f64, f64),
+    open: &Opened,
+    drawn: &[Cmd],
+) {
+    let has_layer = drawn.iter().any(|c| matches!(c, Cmd::PushLayer(_)));
+    // Free redundant caches on unkeyed/non-memo children once absorbed by this parent so
+    // deep static subtrees hold ~1x command memory rather than duplicating at every level.
+    for &c in order {
+        if nodes[c].props.key.is_none() && nodes[c].memo_version.is_none() {
+            nodes[c].paint = None;
         }
-        nodes[i].paint = Some(Box::new(PaintCache {
-            cmds: cmds[start..].to_vec(),
-            env_hash: ctx.env_hash,
-            disabled,
-            hovered,
-            pressed,
-            off,
-            has_layer,
-        }));
-    } else if dynamic {
-        nodes[i].paint = None;
     }
-    dynamic
+    nodes[i].paint = Some(Box::new(PaintCache {
+        cmds: drawn.to_vec(),
+        env_hash: ctx.env_hash,
+        disabled,
+        hovered: open.hovered,
+        pressed: open.pressed,
+        off,
+        has_layer,
+    }));
 }
 
 /// The overlay bars of a scroll view drawn in `rect`: a track while the pointer is over a bar,
