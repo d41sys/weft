@@ -189,12 +189,18 @@ fn context_panel_opens_and_its_controls_answer() {
     );
 }
 
-/// With the session list and the context panel open, nothing is cut: where all three fit, the
-/// panel stands beside the transcript; where they do not, it lies over it, and the transcript
-/// and its composer keep their width.
+/// With the session list and the context panel open, nothing is cut. Where all three fit, the
+/// panel stands beside the transcript; where they do not, the session list folds away while
+/// the panel is open; where even that does not fit, the panel lies over the transcript. The
+/// transcript and its composer keep their width, and their controls are all inside it.
 #[test]
-fn a_narrow_chat_lays_the_context_panel_over_the_transcript() {
-    for (width, beside) in [(1300.0, true), (760.0, false)] {
+fn a_narrow_chat_folds_the_sessions_then_lays_the_panel_over() {
+    // (width, the list shows, the panel is beside the transcript)
+    for (width, list, beside) in [
+        (1300.0, true, true),
+        (760.0, false, true),
+        (600.0, true, false),
+    ] {
         let mut rt = app(AgentSession::new());
         rt.update(|s, _| s.width = Some(width));
         settle(&mut rt);
@@ -202,9 +208,10 @@ fn a_narrow_chat_lays_the_context_panel_over_the_transcript() {
         settle(&mut rt);
         let main = rt.rect_of("chat:main").expect("the transcript");
         let panel = rt.rect_of("chat:context:panel").expect("the panel");
-        assert!(
-            main.w >= 360.0,
-            "{width}: the transcript keeps its room: {main:?}"
+        assert_eq!(
+            rt.rect_of("chat:sessions").is_some(),
+            list,
+            "{width}: the session list shows: {list}"
         );
         assert!(
             panel.x + panel.w <= width + 0.5,
@@ -212,30 +219,73 @@ fn a_narrow_chat_lays_the_context_panel_over_the_transcript() {
         );
         if beside {
             assert!(
+                main.w >= 360.0,
+                "{width}: the transcript keeps its room: {main:?}"
+            );
+            assert!(
                 main.x + main.w <= panel.x + 0.5,
                 "{width}: the panel is beside the transcript"
             );
+            for k in ["chat:composer:send", "chat:context", "chat:effort"] {
+                let r = rt.rect_of(k).expect("the control");
+                assert!(
+                    r.x + r.w <= main.x + main.w + 0.5,
+                    "{width}: {k} is not cut: {r:?} in {main:?}"
+                );
+            }
         } else {
             assert!(
                 panel.x < main.x + main.w,
                 "{width}: the panel lies over the transcript"
             );
         }
-        // Every control of the composer is inside the transcript's column.
-        for k in [
-            "chat:send",
-            "chat:composer:send",
-            "chat:context",
-            "chat:effort",
-        ] {
-            if let Some(r) = rt.rect_of(k) {
-                assert!(
-                    r.x + r.w <= main.x + main.w + 0.5,
-                    "{width}: {k} is not cut: {r:?} in {main:?}"
-                );
-            }
-        }
+        assert!(rt.press_key("chat:context:panel:close"));
+        settle(&mut rt);
+        assert!(
+            rt.rect_of("chat:sessions").is_some(),
+            "{width}: the list is back once the panel closes"
+        );
     }
+}
+
+/// Over the transcript the panel takes the focus from its button, which it covers; Tab stays
+/// in it and never reaches what it covers; closed, the focus is on the button again.
+#[test]
+fn a_panel_over_the_transcript_holds_the_focus_and_gives_it_back() {
+    let mut rt = app(AgentSession::new());
+    rt.update(|s, _| s.width = Some(600.0));
+    settle(&mut rt);
+    rt.focus("chat:context");
+    assert!(key(&mut rt, "Enter"));
+    settle(&mut rt);
+    assert!(rt.state().chat.context_open());
+    assert_eq!(common::focused(&rt), "chat:context:panel:close");
+    for _ in 0..12 {
+        assert!(rt.key_down(&KeyEvent::new("Tab")));
+        rt.frame();
+        let at = common::focused(&rt);
+        assert!(
+            at.starts_with("chat:context:panel")
+                || at.starts_with("chat:tool:")
+                || at.starts_with("chat:server:"),
+            "Tab stays in the panel, not on {at}"
+        );
+    }
+    rt.focus("chat:composer:field");
+    rt.frame();
+    assert_ne!(
+        common::focused(&rt),
+        "chat:composer:field",
+        "the covered composer takes no focus"
+    );
+    assert!(rt.press_key("chat:context:panel:close"));
+    settle(&mut rt);
+    assert!(!rt.state().chat.context_open());
+    assert_eq!(
+        common::focused(&rt),
+        "chat:context",
+        "the focus is back on the button"
+    );
 }
 
 /// A session of `turns` questions and answers, the last answer streaming.

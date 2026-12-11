@@ -242,7 +242,7 @@ generic @0,0,1100,900
     generic #page-reasoning-card @280,68,800,699
      generic @280,68,800,92
       heading @280,68,800,34 t="ReasoningCard"
-      text @280,110,800,22 t="Collapsible Chain-of-Thought reasoning block (\"Thought for 1.8s · 3 steps\")."
+      text @280,110,800,22 t="What the model thought, on one line that opens on its steps; while it thinks, a sheen crosses the title."
       generic @280,140,800,20
        generic @280,140,63.26,20
         text @289,143,45.26,14 t="Modules"

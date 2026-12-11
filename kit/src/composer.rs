@@ -487,7 +487,9 @@ impl<S: 'static> Composer<S> {
             typing,
             typing && cx.focus_visible(),
             false,
-        );
+        )
+        // The box eases to its height on its own motion; its line only changes colour.
+        .stepped();
         // What the box holds (the send button, the attachments, the toolbar) sits `s2` in from
         // the frame on every side, its corners concentric with it; a wider line takes its room
         // from that padding.

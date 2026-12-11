@@ -260,35 +260,37 @@ generic @0,0,1100,900
          text #agent-chat-readout @402.63,86,77.6,18 t="Press Replay"
         generic #agent-chat-frame @301,123,758,600
          generic #chat @302,124,756,598
-          generic #chat:sessions @302,124,248,598
-           generic @310,132,232,32
-            heading @320,141.5,185,13 t="Sessions"
-            button #chat:new-session @513,136,24,24 lb="New session" tab
-             image @518,141,14,14 deco
-           generic @310,168,232,546 sc=0,0,0,0 end
-            list #chat:sessions:list @310,168,232,140 lb="Sessions" ls=4,0,3
-             listitem #chat:session:fold @310,168,232,32 lb="Fold the sidebar on narrow windows, now" i=0 tab
-              generic #chat:session:fold:mark @310,168,232,32
-              generic @320,176,212,16
-               generic @320,176,212,16
-                text @320,176,184.59,16 t="Fold the sidebar on narrow windows"
-                text @510.59,177.5,21.41,13 t="now"
-             listitem #chat:session:cache @310,204,232,32 lb="Cache the font atlas between runs, 2h" i=1 tab
-              generic @320,212,212,16
-               generic @320,212,212,16
-                text @320,212,192.76,16 t="Cache the font atlas between runs"
-                text @518.76,213.5,13.24,13 t="2h"
-             listitem #chat:session:flaky @310,240,232,32 lb="Find the flaky resize test, yesterday" i=2 tab
-              generic @320,248,212,16
-               generic @320,248,212,16
-                text @320,248,154.86,16 t="Find the flaky resize test"
-                text @480.86,249.5,51.14,13 t="yesterday"
-             listitem #chat:session:docs @310,276,232,32 lb="Write the theming guide, Mon" i=3 tab
-              generic @320,284,212,16
-               generic @320,284,212,16
-                text @320,284,183.27,16 t="Write the theming guide"
-                text @509.27,285.5,22.73,13 t="Mon"
-          generic @550,124,1,598
+          generic #chat:sessions:wrap @302,124,249,598
+           generic @302,124,249,598
+            generic #chat:sessions @302,124,248,598
+             generic @310,132,232,32
+              heading @320,141.5,185,13 t="Sessions"
+              button #chat:new-session @513,136,24,24 lb="New session" tab
+               image @518,141,14,14 deco
+             generic @310,168,232,546 sc=0,0,0,0 end
+              list #chat:sessions:list @310,168,232,140 lb="Sessions" ls=4,0,3
+               listitem #chat:session:fold @310,168,232,32 lb="Fold the sidebar on narrow windows, now" i=0 tab
+                generic #chat:session:fold:mark @310,168,232,32
+                generic @320,176,212,16
+                 generic @320,176,212,16
+                  text @320,176,184.59,16 t="Fold the sidebar on narrow windows"
+                  text @510.59,177.5,21.41,13 t="now"
+               listitem #chat:session:cache @310,204,232,32 lb="Cache the font atlas between runs, 2h" i=1 tab
+                generic @320,212,212,16
+                 generic @320,212,212,16
+                  text @320,212,192.76,16 t="Cache the font atlas between runs"
+                  text @518.76,213.5,13.24,13 t="2h"
+               listitem #chat:session:flaky @310,240,232,32 lb="Find the flaky resize test, yesterday" i=2 tab
+                generic @320,248,212,16
+                 generic @320,248,212,16
+                  text @320,248,154.86,16 t="Find the flaky resize test"
+                  text @480.86,249.5,51.14,13 t="yesterday"
+               listitem #chat:session:docs @310,276,232,32 lb="Write the theming guide, Mon" i=3 tab
+                generic @320,284,212,16
+                 generic @320,284,212,16
+                  text @320,284,183.27,16 t="Write the theming guide"
+                  text @509.27,285.5,22.73,13 t="Mon"
+            generic @550,124,1,598
           generic #chat:main @551,124,507,598
            generic #chat:transcript @551,124,507,508
             generic #chat:scroll @551,124,507,508 sc=0,495,0,495 end
@@ -486,6 +488,7 @@ generic @0,0,1100,900
                 image @981,681,14,14 deco
               button #chat:composer:send @1010,674,28,28 lb="Send" dis
                image #chat:composer:send:glyph:send @1017,681,14,14 deco dis
+          generic #chat:context:wrap @1058,124,0,598
       generic @301,735,758,76
        generic @301,735,758,54
         text @301,735,6.06,54 t="•"

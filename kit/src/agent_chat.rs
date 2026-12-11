@@ -1044,9 +1044,11 @@ impl<S: 'static> AgentChat<S> {
         self
     }
 
-    /// The width the chat is laid out in, logical px, when it is not the window's: a chat in
-    /// a pane passes the pane's. Where the session list, the transcript and the context panel
-    /// do not all fit, the panel lies over the transcript; a narrow composer leaves out the
+    /// The width the chat is laid out in, logical px. Without it the chat takes the window's
+    /// width, so a chat in a pane narrower than the window must pass the pane's, or the context
+    /// panel can squeeze its transcript. Where the session list, the transcript and the panel
+    /// do not all fit, the session list folds away while the panel is open; where even that
+    /// does not fit, the panel lies over the transcript. A narrow composer leaves out the
     /// context meter.
     pub fn width_hint(mut self, px: f32) -> Self {
         self.width_hint = Some(px);
@@ -1062,25 +1064,34 @@ impl<S: 'static> AgentChat<S> {
         let running = session.status.is_some();
 
         // What fits beside what: the session list and the context panel take their widths,
-        // and the transcript keeps at least `MAIN_MIN`; where the panel would take that, it
-        // lies over the transcript at the end instead.
+        // and the transcript keeps at least `MAIN_MIN`. Where the panel does not fit beside
+        // the list and the transcript, the list folds away while the panel is open; where it
+        // does not fit beside the transcript alone, it lies over the transcript, which then
+        // takes no press and no focus until the panel closes.
         let width = Layout::of_hint(cx, self.width_hint).width();
         let sessions_w = if self.sessions.is_empty() {
             0.0
         } else {
             SESSIONS_W + 1.0
         };
-        let over = width - sessions_w - (CONTEXT_W + 1.0) < MAIN_MIN;
-        let beside = session.context_open && !over && self.context.is_some();
-        let main_w = width - sessions_w - if beside { CONTEXT_W + 1.0 } else { 0.0 };
+        let fits = |beside: f32| width - beside - (CONTEXT_W + 1.0) >= MAIN_MIN;
+        let over = self.context.is_some() && !fits(0.0);
+        let open = session.context_open && self.context.is_some();
+        let fold = open && !over && !fits(sessions_w);
+        let list_w = if fold { 0.0 } else { sessions_w };
+        let main_w = width - list_w - if open && !over { CONTEXT_W + 1.0 } else { 0.0 };
+        let covered = open && over;
 
         let mut main = col()
             .key(format!("{key}:main"))
             .grow(1.0)
             .min_w(0.0)
             .h_full()
-            .child(self.transcript(session, cx));
-        main = main.child(self.dock(session, main_w >= TOOLBAR_FULL, cx));
+            .child(self.transcript(session, cx))
+            .child(self.dock(session, main_w >= TOOLBAR_FULL, over, cx));
+        if covered {
+            main = main.disabled(true).a11y_hidden(true);
+        }
 
         let mut root = row()
             .key(key.clone())
@@ -1089,16 +1100,29 @@ impl<S: 'static> AgentChat<S> {
             .min_h(0.0)
             .fill(c.page);
         if !self.sessions.is_empty() {
-            root = root
-                .child(self.session_list(cx))
-                .child(Divider::vertical().build(cx));
+            // The list folds its width away while the panel needs the room, and comes back as
+            // the panel closes.
+            let list = (!fold).then(|| {
+                row()
+                    .h_full()
+                    .child(self.session_list(cx))
+                    .child(Divider::vertical().build(cx))
+            });
+            root = root.child(expand_along(
+                row()
+                    .key(format!("{key}:sessions:wrap"))
+                    .h_full()
+                    .shrink(0.0),
+                list,
+                t,
+            ));
         }
         root = root.child(main);
         match &self.context {
             Some(context) if over => {
                 // Over the transcript, from the top to the bottom of the chat, with a line at
-                // its start; it fades in place.
-                if session.context_open {
+                // its start; it fades in place, and Tab goes round what is in it.
+                if open {
                     root = root.child(
                         row()
                             .key(format!("{key}:context:over"))
@@ -1107,6 +1131,7 @@ impl<S: 'static> AgentChat<S> {
                             .bottom(0.0)
                             .end(0.0)
                             .fill(c.page)
+                            .focus_scope(true)
                             .child(Divider::vertical().build(cx))
                             .child(self.context_panel(context, cx))
                             .enter(weft::motion::Transition::fade(quick(t)))
@@ -1117,7 +1142,7 @@ impl<S: 'static> AgentChat<S> {
             Some(context) => {
                 // The panel eases its width in at the end, pushing the transcript over; what
                 // is in it is laid out at its own width, so nothing in it reflows on the way.
-                let panel = session.context_open.then(|| {
+                let panel = open.then(|| {
                     row()
                         .h_full()
                         .child(Divider::vertical().build(cx))
@@ -1555,8 +1580,9 @@ impl<S: 'static> AgentChat<S> {
     }
 
     /// Under the transcript: the status line of the turn, then the approval that waits or the
-    /// queued messages and the composer, whose toolbar has the context meter when `roomy`.
-    fn dock(&self, session: &AgentSession<S>, roomy: bool, cx: &Cx) -> El<S> {
+    /// queued messages and the composer, whose toolbar has the context meter when `roomy`;
+    /// `over` says the context panel opens over the transcript.
+    fn dock(&self, session: &AgentSession<S>, roomy: bool, over: bool, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let key = &self.key;
         let mut dock = col()
@@ -1596,7 +1622,7 @@ impl<S: 'static> AgentChat<S> {
                 .role(Role::Status)
                 .label(notice),
         )
-        .child(self.composer(session, roomy, cx))
+        .child(self.composer(session, roomy, over, cx))
     }
 
     /// The status of the turn: the kit's working indicator as a quiet line, its verb
@@ -1775,7 +1801,7 @@ impl<S: 'static> AgentChat<S> {
 
     /// The composer: the text with `/` and `@` menus, and under it the attach button, the
     /// pickers and the context meter, with send (or Stop while the turn runs) at the end.
-    fn composer(&self, session: &AgentSession<S>, roomy: bool, cx: &Cx) -> El<S> {
+    fn composer(&self, session: &AgentSession<S>, roomy: bool, over: bool, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let key = &self.key;
         let write = self.write;
@@ -1879,9 +1905,17 @@ impl<S: 'static> AgentChat<S> {
                 )
                 .size(ButtonSize::Compact)
                 .selected(open)
-                .on_press(move |s, _| {
-                    let ses = write(s);
-                    ses.context_open = !ses.context_open;
+                .on_press({
+                    // A panel over the transcript covers this button: the focus goes to the
+                    // panel's close button, and comes back here as the panel closes.
+                    let close = format!("{key}:context:panel:close");
+                    move |s, a| {
+                        let ses = write(s);
+                        ses.context_open = !ses.context_open;
+                        if over && ses.context_open {
+                            a.focus(close.as_str());
+                        }
+                    }
                 })
                 .build(cx),
             );

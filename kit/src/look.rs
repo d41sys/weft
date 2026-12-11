@@ -395,6 +395,7 @@ pub(crate) struct FieldLine {
     width: f32,
     ring: bool,
     hover: Option<Color>,
+    eased: bool,
 }
 
 impl FieldLine {
@@ -416,7 +417,15 @@ impl FieldLine {
             width,
             ring,
             hover: (live && !invalid && !ring).then_some(deep),
+            eased: true,
         }
+    }
+
+    /// The line changes colour in one step: for a frame whose size moves on its own motion
+    /// (a box that eases to its height), which an `animate` would make trail its content.
+    pub(crate) fn stepped(mut self) -> Self {
+        self.eased = false;
+        self
     }
 
     /// What the line takes from the frame's padding past one pixel.
@@ -424,10 +433,11 @@ impl FieldLine {
         self.width - 1.0
     }
 
-    /// `frame` with the line: the ring arrives at once, the other lines ease between colours.
+    /// `frame` with the line: the ring arrives at once, the other lines ease between colours
+    /// unless [`FieldLine::stepped`].
     pub(crate) fn on<S>(self, t: &Theme, frame: El<S>) -> El<S> {
         let mut frame = frame.border(self.width, self.color);
-        if !self.ring {
+        if self.eased && !self.ring {
             frame = frame.animate(quick(t));
         }
         match self.hover {

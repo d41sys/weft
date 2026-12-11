@@ -308,3 +308,55 @@ fn wrapped_words_are_lit_one_line_after_the_other() {
         "the first line before the second: {on:?}"
     );
 }
+
+#[test]
+fn wrapped_right_to_left_words_are_lit_from_the_right_one_line_after_the_other() {
+    let mut rt = runtime(
+        Ui {
+            words: "שלום עולם, עובדים על הפריסה של שורה ארוכה שנשברת",
+            width: 140.0,
+            ..Ui::default()
+        },
+        false,
+    );
+    let d = drawn(&mut rt);
+    assert!(d.lines.len() >= 2, "the words wrap: {:?}", d.lines);
+    assert_eq!(d.texts, 1);
+    assert_eq!(d.bands.len(), d.lines.len(), "a band's place on every line");
+    holds_the_words(&d);
+    // Where the band is on each line it lights, frame by frame.
+    let mut on: Vec<(usize, f32)> = Vec::new();
+    for _ in 0..40 {
+        step(&mut rt, 0.025);
+        let d = drawn(&mut rt);
+        if let Some((line, &b)) = d
+            .bands
+            .iter()
+            .enumerate()
+            .find(|&(i, &b)| b > d.lines[i].0 && b < d.lines[i].1)
+        {
+            on.push((line, b));
+        }
+    }
+    assert!(
+        on.iter().any(|&(l, _)| l == 0) && on.iter().any(|&(l, _)| l == 1),
+        "both lines are crossed: {on:?}"
+    );
+    let first_second = on.iter().position(|&(l, _)| l == 1).unwrap();
+    assert!(
+        on[..first_second].iter().any(|&(l, _)| l == 0),
+        "the first line before the second: {on:?}"
+    );
+    // On each line the band moves from the right to the left.
+    for line in [0, 1] {
+        let xs: Vec<f32> = on
+            .iter()
+            .filter(|&&(l, _)| l == line)
+            .map(|&(_, b)| b)
+            .collect();
+        assert!(
+            xs.windows(2).all(|w| w[1] <= w[0]),
+            "line {line} is crossed from its right: {xs:?}"
+        );
+    }
+}

@@ -2666,7 +2666,7 @@ pub static ENTRIES: &[Entry] = &[
         "reasoning-card",
         "ReasoningCard",
         Group::Modules,
-        "Collapsible Chain-of-Thought reasoning block (\"Thought for 1.8s · 3 steps\").",
+        "What the model thought, on one line that opens on its steps; while it thinks, a sheen crosses the title.",
         "reasoning steps",
         &["ReasoningCard"],
     ),
