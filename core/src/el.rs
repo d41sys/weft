@@ -525,6 +525,21 @@ impl Edges {
         }
     }
 
+    /// `px` at the top and none on the other sides.
+    pub const fn top(px: f32) -> Edges {
+        Edges::vertical(px, 0.0)
+    }
+
+    /// `top` at the top and `bottom` at the bottom, and none at the sides.
+    pub const fn vertical(top: f32, bottom: f32) -> Edges {
+        Edges {
+            top,
+            right: 0.0,
+            bottom,
+            left: 0.0,
+        }
+    }
+
     /// Left plus right.
     pub fn x(&self) -> f32 {
         self.left + self.right
@@ -1404,8 +1419,9 @@ impl<S> El<S> {
     }
 
     /// While a press on the element around it (the nearest pressable element it is in) is held,
-    /// the element is drawn as `pose` names it away from the screen, and it moves there and back
-    /// on `pose`'s motion: an arrow that steps further on while its card is held. It goes with
+    /// the element is drawn as `pose` names it away from the screen, and it moves there on
+    /// `pose`'s own motion (back on the motion of [`El::until_reached`], or its own when there
+    /// is none): an arrow that steps further on while its card is held. It goes with
     /// [`El::until_reached`], whose look it takes the place of while the press is held. Under
     /// reduced motion only the fade is kept.
     #[track_caller]

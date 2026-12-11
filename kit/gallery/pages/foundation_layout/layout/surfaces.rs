@@ -63,7 +63,7 @@ pub fn card(s: &App, cx: &Cx) -> El<App> {
         (
             "Elevated",
             CardStyle::Elevated,
-            "One tone up, lit from the top.",
+            "One tone up, with a firmer line.",
         ),
     ];
     let style_row = grid(

@@ -34,12 +34,12 @@ pub enum CardStyle {
     /// A quiet wash of the text colour and no line, with the large radius: a filled card that
     /// keeps its voice down, on any surface.
     Soft,
-    /// The deeper of the page and sunken surfaces, a hairline a shade darker round it and a
-    /// shade falling in from its top edge, with the medium radius: a well cut into what holds it.
+    /// The deeper of the page and sunken surfaces and a hairline a shade darker round it, with
+    /// the medium radius: a well cut into what holds it.
     Well,
-    /// One tone up the theme's ladder of surfaces (from raised towards the overlay), lit a little
-    /// from the top (a light rim on a dark page, a faint shade at its foot on a light one), with
-    /// the large radius. Pressable, it lifts one tone more while hovered.
+    /// One tone up the theme's ladder of surfaces (from raised towards the overlay), with a rim
+    /// of light on a dark page and a firmer hairline on a light one, and the large radius.
+    /// Pressable, it lifts one tone more while hovered.
     Elevated,
 }
 
@@ -79,8 +79,9 @@ impl CardStyle {
                 c.text_strong
                     .with_alpha(if t.scheme.is_dark() { 0.075 } else { 0.06 })
             }
-            // Lifted: the next tone up, the overlay's.
-            CardStyle::Elevated => c.overlay,
+            // Lifted: the next tone up, the overlay's on a dark page; on a light one, whose
+            // raised and overlay surfaces are alike, a step off its own.
+            CardStyle::Elevated if t.scheme.is_dark() => c.overlay,
             _ => hover_surface(t, fill),
         }
     }
@@ -89,7 +90,7 @@ impl CardStyle {
     fn held_fill(self, t: &Theme, fill: Color) -> Color {
         match self {
             CardStyle::Ghost | CardStyle::Outline | CardStyle::Soft => held(t),
-            CardStyle::Elevated => hover_surface(t, t.colors.overlay),
+            CardStyle::Elevated if t.scheme.is_dark() => hover_surface(t, t.colors.overlay),
             _ => held_surface(t, fill),
         }
     }
@@ -98,40 +99,8 @@ impl CardStyle {
 /// The frame of a card in `style` put on `el`: its fill, its line and its radius. The parts that
 /// are framed as a card (an inspector, a collapsible, a callout) use it.
 pub(crate) fn card_frame<S>(t: &Theme, style: CardStyle, el: El<S>) -> El<S> {
-    let c = &t.colors;
-    let dark = t.scheme.is_dark();
     let (line, radius) = card_line(t, style);
-    let el = el.fill(style.fill(t)).border(1.0, line).radius(radius);
-    match style {
-        // A shade falls in from the top edge, as into a cut.
-        CardStyle::Well => el.linear_gradient(
-            180.0,
-            [
-                (
-                    0.0,
-                    Color::BLACK.with_alpha(if dark { 0.22 } else { 0.035 }),
-                ),
-                (0.22, Color::BLACK.with_alpha(0.0)),
-            ],
-        ),
-        // Lit from the top: on a dark page a little light at the top, on a light page (whose
-        // raised surface is already the lightest) a little shade at the foot.
-        CardStyle::Elevated if dark => el.linear_gradient(
-            180.0,
-            [
-                (0.0, c.text_strong.with_alpha(0.035)),
-                (0.5, c.text_strong.with_alpha(0.0)),
-            ],
-        ),
-        CardStyle::Elevated => el.linear_gradient(
-            180.0,
-            [
-                (0.6, Color::BLACK.with_alpha(0.0)),
-                (1.0, Color::BLACK.with_alpha(0.02)),
-            ],
-        ),
-        _ => el,
-    }
+    el.fill(style.fill(t)).border(1.0, line).radius(radius)
 }
 
 /// The line round a card in `style`, and its corner radius.
@@ -153,12 +122,12 @@ fn card_line(t: &Theme, style: CardStyle) -> (Color, f32) {
             Color::BLACK.with_alpha(if dark { 0.45 } else { 0.06 }),
             t.radii.medium,
         ),
-        // A rim of light on a dark page; the page's line on a light one.
+        // A rim of light on a dark page; a firmer hairline on a light one.
         CardStyle::Elevated => (
             if dark {
                 c.text_strong.with_alpha(0.08)
             } else {
-                c.line
+                c.line.mix(c.line_strong, 0.5)
             },
             t.radii.large,
         ),
@@ -305,7 +274,8 @@ impl<S: 'static> Card<S> {
         } else {
             // The parts run edge to edge; each brings the card's room, so every inset is even.
             let (_, radius) = card_line(t, self.style);
-            let inside = Radii::nested(radius, 1.0);
+            // Inside the line, which is thicker on a chosen card.
+            let inside = Radii::nested(radius, if on { 1.5 } else { 1.0 });
             let rule = || el().w_full().h(1.0).fill(c.line);
             let mut parts = col();
             if let Some(media) = self.media {

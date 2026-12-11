@@ -184,7 +184,8 @@ pub enum SpinnerVariant {
     Clock,
     /// A short line running round a faint figure of eight.
     Infinity,
-    /// A rounded square that flips over, on one axis and then the other, darker edge on.
+    /// A rounded square that flips over, on one axis and then the other, fainter as it turns
+    /// edge on (an edge of it always stays); still, it is held part way over.
     Flip,
     /// A short pill gliding back and forth in a faint slot: a loader for a line or a button.
     Track,
@@ -900,12 +901,14 @@ fn infinity_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Optio
     const LENGTH: f32 = 0.3;
     let sw = (s / 10.0).clamp(1.5, 4.0);
     let (a, mid) = ((s - sw) * 0.5, s * 0.5);
-    // A lemniscate of Bernoulli as wide as the box, gone round twice, so the part that is drawn
-    // runs on past the end of one round without a seam: it starts again a round back, as a part
-    // of its own.
+    // A lemniscate of Bernoulli as wide as the box, gone round as many times as the line runs
+    // round it between two keys (and once more, for the line to run on into), so it starts
+    // again as a part of its own only where every turning style does.
+    const ROUNDS: u64 = TURN_RUN / RUN + 1;
+    const POINTS: u64 = 48;
     let mut figure = Path::new();
-    for i in 0..=96 {
-        let p = i as f32 / 48.0 * TAU;
+    for i in 0..=POINTS * ROUNDS {
+        let p = (i % POINTS) as f32 / POINTS as f32 * TAU;
         let (sin, cos) = p.sin_cos();
         let d = 1.0 + sin * sin;
         let at = Point::new(mid + a * cos / d, mid + a * sin * cos / d);
@@ -915,7 +918,10 @@ fn infinity_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Optio
             figure.line_to(at);
         }
     }
-    let (from, run) = step.map_or((0.0, 0), |k| ((k % RUN) as f32 / RUN as f32 * 0.5, k / RUN));
+    let share = 1.0 / ROUNDS as f32;
+    let (from, run) = step.map_or((0.0, 0), |k| {
+        ((k % TURN_RUN) as f32 / RUN as f32 * share, k / TURN_RUN)
+    });
     let line = |name: String, ink: Color| {
         at(path(figure.clone()), 0.0, 0.0)
             .key(name)
@@ -929,7 +935,7 @@ fn infinity_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Optio
         .child(line(format!("{key}:figure"), color.with_alpha(0.16)))
         .child(
             line(format!("{key}:run:{run}"), color)
-                .trim(from, from + LENGTH * 0.5)
+                .trim(from, from + LENGTH * share)
                 .glide_on(step),
         )
 }
@@ -948,11 +954,13 @@ fn flip_spinner<S>(
     let inset = (s - d) * 0.5;
     // Each flip turns one axis over, as the cosine of a half turn seen from the front: the axes
     // take turns, so every step joins on.
-    let (sx, sy) = step.map_or((1.0, 1.0), |k| {
+    // It never goes quite edge on, so an edge of it stays; still, it is held part way over.
+    let (sx, sy) = step.map_or((1.0, 0.6), |k| {
         let k = k % (FLIP * 2);
         let c = ((k % FLIP) as f32 / FLIP as f32 * std::f32::consts::PI)
             .cos()
-            .abs();
+            .abs()
+            .max(0.08);
         if k < FLIP { (1.0, c) } else { (c, 1.0) }
     });
     // Edge on, the square is in shade.

@@ -262,17 +262,17 @@ pub fn block_quote(s: &App, cx: &Cx) -> El<App> {
                 "Bar",
                 BlockQuote::new(
                     "block-quote-basic-quote",
-                    "Simplicity is prerequisite for reliability.",
+                    "Simple tools are the ones people come back to.",
                 )
-                .author("Edsger W. Dijkstra")
-                .source("How do we tell truths that might hurt?")
+                .author("Ines Okafor")
+                .source("Notes on calm software")
                 .build(cx),
             )
             .description("A bar at the start edge, for a quote in running text.")
             .code(
-                r#"BlockQuote::new("quote", "Simplicity is prerequisite for reliability.")
-    .author("Edsger W. Dijkstra")
-    .source("How do we tell truths that might hurt?")
+                r#"BlockQuote::new("quote", "Simple tools are the ones people come back to.")
+    .author("Ines Okafor")
+    .source("Notes on calm software")
     .build(cx)"#,
             ),
         )
@@ -280,28 +280,31 @@ pub fn block_quote(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "block-quote-pull",
                 "Pull quote",
+                // The mark hangs in the margin before the quote: room for it here.
+                col().w_full().pad_start(48.0).child(
                 BlockQuote::new(
                     "block-quote-pull-quote",
-                    "The details are not the details. They make the design.",
+                    "Every detail is a promise about how the rest was made.",
                 )
                 .style(QuoteStyle::Pull)
-                .author("Charles Eames")
-                .author_role("Designer and architect")
+                .author("Mara Lindqvist")
+                .author_role("Type designer")
                 .source_link("Read the interview", |s: &mut App, _| {
                     s.foundation_layout.content.quote_note = "Opened the interview".into();
                 })
-                .build(cx),
+                .build(cx)
+                ),
             )
             .description("A large quote mark hung in the margin, the quote in the serif face at a display size.")
             .code(
-                r#"BlockQuote::new("quote", "The details are not the details. They make the design.")
+                r#"BlockQuote::new("quote", "Every detail is a promise about how the rest was made.")
     .style(QuoteStyle::Pull)
-    .author("Charles Eames")
-    .author_role("Designer and architect")
+    .author("Mara Lindqvist")
+    .author_role("Type designer")
     .source_link("Read the interview", |s: &mut App, _| s.open_interview())
     .build(cx)"#,
             )
-            .note("The mark hangs before the first line, so the words line up with the text around them."),
+            .note("The mark hangs in the margin before the first line, so the words keep to the column of the text around them; leave the margin room for it."),
         )
         .example(
             Example::new(
@@ -313,10 +316,10 @@ pub fn block_quote(s: &App, cx: &Cx) -> El<App> {
                     .child(
                         BlockQuote::new(
                             "block-quote-centered-quote",
-                            "Make it work, make it right, make it fast.",
+                            "Make it work, then make it clear, then make it quick.",
                         )
                         .style(QuoteStyle::Pull)
-                        .author("Kent Beck")
+                        .author("Theo Varga")
                         .source_link("Read the essay", |s: &mut App, _| {
                             s.foundation_layout.content.quote_note = "Opened the essay".into();
                         })
@@ -326,9 +329,9 @@ pub fn block_quote(s: &App, cx: &Cx) -> El<App> {
                     .child(readout(cx, "block-quote-note", st.quote_note.clone())),
             )
             .code(
-                r#"BlockQuote::new("quote", "Make it work, make it right, make it fast.")
+                r#"BlockQuote::new("quote", "Make it work, then make it clear, then make it quick.")
     .style(QuoteStyle::Pull)
-    .author("Kent Beck")
+    .author("Theo Varga")
     .source_link("Read the essay", |s: &mut App, _| s.open_essay())
     .align(QuoteAlign::Center)
     .build(cx)"#,
@@ -345,7 +348,7 @@ pub fn block_quote(s: &App, cx: &Cx) -> El<App> {
                 )
                 .style(QuoteStyle::Accent)
                 .author_picture("Ana Ruiz", st.mark.clone())
-                .author_role("Design lead, Northwind")
+                .author_role("Design lead, Harbor & Pine")
                 .build(cx),
             )
             .description("A frame on a faint wash of the accent, an accent edge at its start: a testimonial.")
@@ -353,7 +356,7 @@ pub fn block_quote(s: &App, cx: &Cx) -> El<App> {
                 r#"BlockQuote::new("quote", "We moved the whole design system over in a week…")
     .style(QuoteStyle::Accent)
     .author_picture("Ana Ruiz", picture)
-    .author_role("Design lead, Northwind")
+    .author_role("Design lead, Harbor & Pine")
     .build(cx)"#,
             ),
         )
@@ -388,23 +391,35 @@ pub fn block_quote(s: &App, cx: &Cx) -> El<App> {
                     .gap(t.spacing.s4)
                     .dir(Direction::Rtl)
                     .child(
-                        BlockQuote::new("block-quote-rtl-bar", "Simplicity is prerequisite for reliability")
-                            .author("Edsger W. Dijkstra")
+                        BlockQuote::new("block-quote-rtl-bar", "Simple tools are the ones people come back to")
+                            .author("Ines Okafor")
                             .build(cx),
+                    )
+                    .child(
+                        col().w_full().pad_start(48.0).child(
+                            BlockQuote::new(
+                                "block-quote-rtl-pull",
+                                "Make it work, then make it clear, then make it quick",
+                            )
+                            .style(QuoteStyle::Pull)
+                            .author("Theo Varga")
+                            .build(cx),
+                        ),
                     )
                     .child(
                         BlockQuote::new(
                             "block-quote-rtl-accent",
-                            "The details are not the details, they make the design",
+                            "Every detail is a promise about how the rest was made",
                         )
                         .style(QuoteStyle::Accent)
-                        .author("Charles Eames")
-                        .author_role("Designer and architect")
+                        .author("Mara Lindqvist")
+                        .author_role("Type designer")
                         .build(cx),
                     ),
             )
             .description("In a layout that runs right to left, the bar, the mark and the accent edge go to the right.")
             .code(r#"col().dir(Direction::Rtl).child(BlockQuote::new("quote", words).style(QuoteStyle::Accent).build(cx))"#)
+            .note("The quote mark is turned about, and hangs in the margin on the right.")
             .note("The words here are in English so every font draws them; Arabic or Hebrew words line up the same way."),
         )
         .build(s, cx)
@@ -760,31 +775,36 @@ pub fn timeline(s: &App, cx: &Cx) -> El<App> {
                 "Details, times, tones and icons",
                 Timeline::new([
                     TimelineItem::new("Release 0.4 published")
+                        .id("release")
                         .detail("Tagged and uploaded to crates.io")
                         .time("just now")
                         .tone(Tone::Success)
                         .icon(Builtin::CircleCheck),
                     TimelineItem::new("Visual checks passed")
+                        .id("checks")
                         .detail("212 pictures compared on three systems")
                         .time("12 min ago")
                         .tone(Tone::Accent)
                         .icon(Builtin::Rocket),
                     TimelineItem::new("A flaky test was retried")
+                        .id("retry")
                         .detail("scripts::gallery_shell, passed the second time")
                         .time("40 min ago")
                         .tone(Tone::Warning),
                     TimelineItem::new("Branch opened")
+                        .id("branch")
                         .detail("feat/kit-gallery")
                         .time("2 h ago"),
                 ])
                 .key("timeline-rich-list")
                 .build(cx),
             )
-            .description("A tone colours the dot; an icon takes its place.")
+            .description("A tone colours the dot; an icon takes its place. Each entry has an id for its key, so one added at the top is the one that comes in.")
             .code(
                 r#"TimelineItem::new("Release 0.4 published")
     .detail("Tagged and uploaded to crates.io")
     .time("just now")
+    .id("release")
     .tone(Tone::Success)
     .icon(Builtin::CircleCheck)"#,
             )

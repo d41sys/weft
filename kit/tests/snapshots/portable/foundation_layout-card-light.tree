@@ -158,7 +158,7 @@ generic @0,0,1100,900
          generic #card-style-elevated @814.33,407,244.67,72
           generic @831.33,424,210.67,38
            text @831.33,424,210.67,18 t="Elevated"
-           text @831.33,446,210.67,16 t="One tone up, lit from the top."
+           text @831.33,446,210.67,16 t="One tone up, with a firmer line."
       generic @301,491,758,40
        generic @301,491,758,18
         text @301,491,7.31,18 t="•"

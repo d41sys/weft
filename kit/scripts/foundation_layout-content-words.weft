@@ -40,6 +40,11 @@ settle
 expect block-quote-note text = "Opened the interview"
 expect-a11y block-quote-accent-quote role = group
 snapshot foundation_layout-block-quote-light
+dark on
+settle
+snapshot foundation_layout-block-quote-dark
+dark off
+settle
 
 press nav:/content/inline-code
 settle
@@ -74,7 +79,14 @@ expect page-timeline w > 600
 expect-a11y timeline-numbered-list:0 role = list-item
 expect timeline-alternating-list:3 w > 600
 expect timeline-horizontal-list:1 w < 300
+# An entry with an id is keyed by it.
+expect-a11y timeline-rich-list:release role = list-item
 snapshot foundation_layout-timeline-light
+dark on
+settle
+snapshot foundation_layout-timeline-dark
+dark off
+settle
 
 press nav:/content/note
 settle

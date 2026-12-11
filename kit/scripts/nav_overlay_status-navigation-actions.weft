@@ -183,3 +183,8 @@ press arrow-toggle
 settle
 expect-a11y arrow-toggle states contains checked
 snapshot nav_overlay_status-arrow-light
+dark on
+settle
+snapshot nav_overlay_status-arrow-dark
+dark off
+settle

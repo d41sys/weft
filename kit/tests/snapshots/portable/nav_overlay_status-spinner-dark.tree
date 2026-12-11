@@ -334,12 +334,12 @@ generic @0,0,1100,900
          generic @302.67,597,32,32
           progressbar #spinner-style-infinity @302.67,597,32,32 lb="Loading"
            image #spinner-style-infinity:figure @302.67,597,32,32 deco trim_end=1 trim_start=0
-           image #spinner-style-infinity:run:0 @302.67,597,32,32 deco trim_end=0.15 trim_start=0
+           image #spinner-style-infinity:run:0 @302.67,597,32,32 deco trim_end=0.01 trim_start=0
          text @301,637,35.35,16 t="Infinity"
         generic @352.35,597,32,56
          generic @352.35,597,32,32
           progressbar #spinner-style-flip @352.35,597,32,32 lb="Loading"
-           generic #spinner-style-flip:flip @358.43,603.08,19.84,19.84
+           generic #spinner-style-flip:flip @358.43,607.05,19.84,11.9
          text @359.07,637,18.56,16 t="Flip"
         generic @400.35,597,32,56
          generic @400.35,597,32,32

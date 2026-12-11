@@ -2445,11 +2445,8 @@ impl RuntimeCore {
 
     fn set_pressed(&mut self, i: usize, on: bool) {
         if self.nodes[i].pressed != on {
-            // What looks otherwise while the press around it is held changes too.
-            let poses = self
-                .nodes
-                .iter()
-                .any(|n| n.props.reveal.is_some_and(|r| r.held.is_some()));
+            // What looks otherwise while this press is held changes too.
+            let poses = self.holds_poses(i);
             let n = &mut self.nodes[i];
             n.pressed = on;
             if n.props.pressed_fill.is_some()
@@ -2599,6 +2596,16 @@ impl RuntimeCore {
         false
     }
 
+    /// Whether a node under pressable node `i` takes a pose while its press is held: one whose
+    /// nearest pressable element is `i`, not one deeper in.
+    fn holds_poses(&self, i: usize) -> bool {
+        self.nodes[i].children.iter().any(|&c| {
+            let n = &self.nodes[c];
+            n.props.reveal.is_some_and(|r| r.held.is_some())
+                || (n.props.on_press.is_none() && self.holds_poses(c))
+        })
+    }
+
     /// Whether a press on what is around node `i` (its nearest pressable element) is held.
     fn held(&self, i: usize) -> bool {
         let mut up = self.nodes[i].parent;
@@ -2616,12 +2623,13 @@ impl RuntimeCore {
     fn pose(&self, i: usize, reduced: bool) -> Option<(Away, Option<Motion>)> {
         let n = &self.nodes[i];
         let r = n.props.reveal?;
-        let look = match r.held {
-            Some(h) if self.held(i) => Away::of(&h, reduced, n.rtl),
-            _ if self.shown(i) => Away::PRESENT,
-            _ => Away::of(&r.rest, reduced, n.rtl),
-        };
-        Some((look, r.motion.or(n.props.animate)))
+        let motion = r.motion.or(n.props.animate);
+        Some(match r.held {
+            // The held look comes on its own motion.
+            Some(h) if self.held(i) => (Away::of(&h, reduced, n.rtl), Some(h.motion)),
+            _ if self.shown(i) => (Away::PRESENT, motion),
+            _ => (Away::of(&r.rest, reduced, n.rtl), motion),
+        })
     }
 
     /// Nodes that can take the focus, in tree order. While an overlay is open, those in it: the

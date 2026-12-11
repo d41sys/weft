@@ -24,6 +24,9 @@ pub struct TimelineItem {
     pub tone: Tone,
     /// Optional vector icon rendered inside the marker node.
     pub icon: Option<Builtin>,
+    /// What the entry is, for its key: an entry put in before the others is the one that comes
+    /// in, not the last. Its place in the list when `None`.
+    pub id: Option<String>,
 }
 
 impl TimelineItem {
@@ -35,6 +38,7 @@ impl TimelineItem {
             time: None,
             tone: Tone::Neutral,
             icon: None,
+            id: None,
         }
     }
 
@@ -54,6 +58,13 @@ impl TimelineItem {
     /// line on to the next entry too, so what is done reads as one run.
     pub fn tone(mut self, tone: Tone) -> Self {
         self.tone = tone;
+        self
+    }
+
+    /// Names the entry for its key, `<key>:<id>` (its place in the list otherwise): an event
+    /// added at the top of an activity comes in, and the others stay where they are.
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.id = Some(id.into());
         self
     }
 
@@ -105,7 +116,8 @@ impl Timeline {
         }
     }
 
-    /// Sets an element key; entry `i` is keyed `<key>:<i>`.
+    /// Sets an element key; each entry is keyed `<key>:<id>` by its [`TimelineItem::id`], or
+    /// `<key>:<i>` by its place when it has none.
     pub fn key(mut self, key: impl Into<Key>) -> Self {
         self.key = Some(key.into());
         self
@@ -139,6 +151,10 @@ impl Timeline {
         }
         for (i, item) in self.items.into_iter().enumerate() {
             let last = i + 1 == len;
+            let id = key.as_ref().map(|k| match &item.id {
+                Some(id) => format!("{k}:{id}"),
+                None => format!("{k}:{i}"),
+            });
             let mut entry = match self.style {
                 TimelineStyle::Rail | TimelineStyle::Numbered | TimelineStyle::Cards => {
                     railed(cx, &item, i, last, self.style, self.gutter)
@@ -152,8 +168,8 @@ impl Timeline {
             } else {
                 mark_in(t, i, 0.0, 8.0)
             });
-            if let Some(k) = &key {
-                entry = entry.key(format!("{k}:{i}"));
+            if let Some(id) = id {
+                entry = entry.key(id);
             }
             list = list.child(entry);
         }
@@ -251,7 +267,7 @@ fn link<S: 'static>(t: &Theme, item: &TimelineItem, numbered: bool) -> El<S> {
     el().w(1.0)
         .grow(1.0)
         .min_h(t.spacing.s3)
-        .margin_edges(edges(clear, clear))
+        .margin_edges(Edges::vertical(clear, clear))
         .fill(link_color(t, item))
 }
 
@@ -294,16 +310,6 @@ fn detail<S: 'static>(cx: &Cx, words: &str) -> El<S> {
         .color(t.colors.text_muted)
 }
 
-/// Room on one side only.
-fn edges(top: f32, bottom: f32) -> Edges {
-    Edges {
-        top,
-        right: 0.0,
-        bottom,
-        left: 0.0,
-    }
-}
-
 /// An entry of the rail styles: the time in its gutter, the rail with the marker and the line on,
 /// and the words (on a card for [`TimelineStyle::Cards`]).
 fn railed<S: 'static>(
@@ -319,7 +325,8 @@ fn railed<S: 'static>(
     // Between entries; the line runs on through it. The marker sits on the title's line: a
     // card's title is its room further in.
     let after = if cards { t.spacing.s3 } else { t.spacing.s5 };
-    let inset = if cards { t.spacing.s3 } else { 0.0 };
+    // A card's title is its room further in, and its line's.
+    let inset = if cards { t.spacing.s3 + 1.0 } else { 0.0 };
     // The marker and the title share a centre line: whichever is shorter moves down.
     let numbered = style == TimelineStyle::Numbered;
     let title_top = inset + (t.text.sm.line - NODE) * 0.5;
@@ -328,14 +335,14 @@ fn railed<S: 'static>(
         .w(NODE)
         .shrink(0.0)
         .align(Align::Center)
-        .pad_edges(edges(title_top.max(0.0), 0.0))
+        .pad_edges(Edges::vertical(title_top.max(0.0), 0.0))
         .child(marker(cx, item, i, numbered));
     if !last {
         rail = rail.child(link(t, item, numbered));
     }
     let mut words = col()
         .gap(2.0)
-        .pad_edges(edges(if cards { 0.0 } else { words_top }, 0.0))
+        .pad_edges(Edges::vertical(if cards { 0.0 } else { words_top }, 0.0))
         .child(heading(cx, item, gutter.is_none()));
     if let Some(d) = &item.detail {
         words = words.child(detail(cx, d));
@@ -343,7 +350,7 @@ fn railed<S: 'static>(
     let body = if cards {
         Card::new()
             .style(CardStyle::Panel)
-            .pad(inset)
+            .pad(t.spacing.s3)
             .child(words)
             .build(cx)
     } else {
@@ -351,7 +358,7 @@ fn railed<S: 'static>(
     }
     .grow(1.0)
     .min_w(0.0)
-    .margin_edges(edges(0.0, if last { 0.0 } else { after }));
+    .margin_edges(Edges::vertical(0.0, if last { 0.0 } else { after }));
     let mut entry = row().w_full().gap(t.spacing.s3);
     if let Some(w) = gutter {
         let time = match &item.time {
@@ -362,7 +369,7 @@ fn railed<S: 'static>(
             col()
                 .w(w)
                 .shrink(0.0)
-                .pad_edges(edges(inset + words_top, 0.0))
+                .pad_edges(Edges::vertical(inset + words_top, 0.0))
                 .child(time),
         );
     }
@@ -379,7 +386,7 @@ fn alternating<S: 'static>(cx: &Cx, item: &TimelineItem, i: usize, last: bool) -
         .w(NODE)
         .shrink(0.0)
         .align(Align::Center)
-        .pad_edges(edges(title_top.max(0.0), 0.0))
+        .pad_edges(Edges::vertical(title_top.max(0.0), 0.0))
         .child(marker(cx, item, i, false));
     if !last {
         rail = rail.child(link(t, item, false));
@@ -394,7 +401,7 @@ fn alternating<S: 'static>(cx: &Cx, item: &TimelineItem, i: usize, last: bool) -
             } else {
                 Align::Start
             })
-            .pad_edges(edges(
+            .pad_edges(Edges::vertical(
                 (-title_top).max(0.0),
                 if last { 0.0 } else { t.spacing.s5 },
             ))
@@ -439,22 +446,24 @@ fn alternating<S: 'static>(cx: &Cx, item: &TimelineItem, i: usize, last: bool) -
 /// An entry of [`TimelineStyle::Horizontal`]: the marker on the line across, the words under it.
 fn across<S: 'static>(cx: &Cx, item: &TimelineItem, i: usize, last: bool) -> El<S> {
     let t = cx.theme();
+    // The line keeps as clear of the next marker as of this one: a full circle needs room, a
+    // dot has its own round it.
+    let clear = if item.icon.is_some() { 4.0 } else { 0.0 };
     let mut line = row()
         .w_full()
         .align(Align::Center)
-        .gap(4.0)
         .child(marker(cx, item, i, false));
     if !last {
-        line = line.child(el().h(1.0).grow(1.0).fill(link_color(t, item)));
+        line = line.child(
+            el().h(1.0)
+                .grow(1.0)
+                .margin_xy(clear, 0.0)
+                .fill(link_color(t, item)),
+        );
     }
     let mut words = col()
         .gap(2.0)
-        .pad_edges(Edges {
-            top: t.spacing.s3,
-            right: 0.0,
-            bottom: 0.0,
-            left: 0.0,
-        })
+        .pad_edges(Edges::top(t.spacing.s3))
         .child(heading(cx, item, false));
     if let Some(ts) = &item.time {
         words = words.child(stamp(cx, ts));

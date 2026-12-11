@@ -34,6 +34,11 @@ expect-a11y card-plan-2 states contains selected
 press card-plan-1
 settle
 snapshot foundation_layout-card-light
+dark on
+settle
+snapshot foundation_layout-card-dark
+dark off
+settle
 
 # Background: the layers with and without their mask.
 press nav:/surfaces/background

@@ -132,8 +132,8 @@ fn only_the_nearest_pressable_reveals() {
 
 struct Arrowed;
 
-/// A card holding a head that sits 10 px back until the card is reached, and steps 6 px on
-/// while the card is held.
+/// A card holding a head that sits 10 px back until the card is reached (over a slow second),
+/// and steps 6 px on while the card is held (in a quick tenth of one).
 fn arrowed(_: &Arrowed, _: &Cx) -> El<Arrowed> {
     col().pad(20.0).child(
         col()
@@ -144,7 +144,7 @@ fn arrowed(_: &Arrowed, _: &Cx) -> El<Arrowed> {
                 el().key("head")
                     .size(20.0, 20.0)
                     .fill(MARK)
-                    .until_reached(Transition::new(Motion::linear(0.1)).offset(-10.0, 0.0))
+                    .until_reached(Transition::new(Motion::linear(1.0)).offset(-10.0, 0.0))
                     .while_held(Transition::new(Motion::linear(0.1)).offset(6.0, 0.0)),
             ),
     )
@@ -178,15 +178,24 @@ fn a_pose_until_reached_moves_on_hover_and_on_a_held_press() {
     let (x, y) = (card.x + 150.0, card.y + 80.0);
     rt.pointer_move(x, y);
     rt.advance(0.5);
+    let halfway = head_dx(&mut rt);
+    assert!(
+        halfway < -1.0 && halfway > -9.0,
+        "on its way on the slow motion: {halfway}"
+    );
+    rt.advance(1.0);
     assert!(head_dx(&mut rt).abs() < 0.01, "at its place while reached");
     rt.pointer_down(x, y);
-    rt.advance(0.5);
-    assert!((head_dx(&mut rt) - 6.0).abs() < 0.01, "on while held");
+    rt.advance(0.15);
+    assert!(
+        (head_dx(&mut rt) - 6.0).abs() < 0.01,
+        "on while held, on the held pose's own quick motion"
+    );
     rt.pointer_up(x, y);
-    rt.advance(0.5);
+    rt.advance(1.5);
     assert!(head_dx(&mut rt).abs() < 0.01, "back when let go");
     rt.pointer_leave();
-    rt.advance(0.5);
+    rt.advance(1.5);
     assert!(
         (head_dx(&mut rt) + 10.0).abs() < 0.01,
         "back at rest when left"

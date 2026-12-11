@@ -331,18 +331,14 @@ impl Arrow {
                         .rotate(-rest.turn * ahead)
                         .until_reached(
                             Transition::new(motion)
-                                .offset(-rest.back * unit, 0.0)
-                                .along_line()
+                                .offset(-rest.back * unit * ahead, 0.0)
                                 .turn(rest.turn * ahead)
                                 .draw(rest.draw)
                                 .opacity(rest.opacity),
                         );
                     if s.held != 0.0 {
-                        part = part.while_held(
-                            Transition::new(press)
-                                .offset(s.held * unit, 0.0)
-                                .along_line(),
-                        );
+                        part = part
+                            .while_held(Transition::new(press).offset(s.held * unit * ahead, 0.0));
                     }
                 }
             }

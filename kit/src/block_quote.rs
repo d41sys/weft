@@ -5,12 +5,12 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Color, ColorExt, Cx, Edges, El, Family, Justify, Key, Path, Picture, Point, Rect,
-    Role, col, el, path, row,
+    Act, Align, ColorExt, Cx, Edges, El, Family, Justify, Key, Picture, Role, col, el, icon, row,
 };
 
 use crate::avatar::Avatar;
 use crate::choice::Tone;
+use crate::glyphs::Glyph;
 use crate::link::{Link, LinkVariant};
 use crate::look::{Action, tone_tint};
 use crate::persona::derive_initials;
@@ -35,8 +35,8 @@ pub enum QuoteStyle {
     /// A pull quote: a large quote mark hung at the start edge (over the quote when centred),
     /// and the quote in the theme's serif face at a display size, set tight.
     Pull,
-    /// A framed quote on a faint wash of the accent, an accent edge at its start: a testimonial
-    /// or a callout.
+    /// A quote on a faint wash of the accent, an accent edge at its start: a testimonial or a
+    /// callout.
     Accent,
 }
 
@@ -97,7 +97,7 @@ impl<S: 'static> BlockQuote<S> {
         self
     }
 
-    /// What the author does ("Design lead, Northwind"), under their name, beside a larger
+    /// What the author does ("Design lead, Harbor & Pine"), under their name, beside a larger
     /// avatar.
     pub fn author_role(mut self, role: impl Into<String>) -> Self {
         self.author_role = Some(role.into());
@@ -197,7 +197,7 @@ impl<S: 'static> BlockQuote<S> {
         if self.author.is_some() || self.source.is_some() {
             body = body.child(
                 attribution(cx, &k, self.author, self.author_role, self.source).margin_edges(
-                    above(if self.style == QuoteStyle::Pull {
+                    Edges::top(if self.style == QuoteStyle::Pull {
                         t.spacing.s3
                     } else {
                         t.spacing.s1
@@ -228,7 +228,12 @@ impl<S: 'static> BlockQuote<S> {
                 }
             }
             QuoteStyle::Pull => {
-                let mark = quote_mark(cx, c.text_faint);
+                let side = (t.text.xl.size * 1.3).round();
+                let mark = icon(Glyph::QuoteMark)
+                    .size(side)
+                    .color(c.text_faint)
+                    .el()
+                    .a11y_hidden(true);
                 if centred {
                     out.justify(Justify::Center)
                         .pad_xy(p.quote_pad_x, p.quote_pad_y)
@@ -240,33 +245,37 @@ impl<S: 'static> BlockQuote<S> {
                                 .child(body),
                         )
                 } else {
-                    // The mark hangs in the margin before the quote, its top on the first line.
-                    out.align(Align::Start)
-                        .gap(t.spacing.s3)
-                        .pad_xy(0.0, p.quote_pad_y)
-                        .child(mark.margin_edges(above(t.spacing.s1)))
+                    // The mark hangs in the margin before the quote, its top on the first line,
+                    // so the words keep to the column of the text around them.
+                    out.pad_xy(0.0, p.quote_pad_y)
+                        .child(
+                            mark.absolute()
+                                .start(-(side + t.spacing.s3))
+                                .top(p.quote_pad_y + t.spacing.s1),
+                        )
                         .child(body)
                 }
             }
             QuoteStyle::Accent => {
-                // The frame clips the edge, so the edge follows its corners on either side.
+                // A wash with no line round it: the edge sits flush at its start, and the frame
+                // clips it, so it follows the corners on either side.
+                let bar = p.quote_bar.max(3.0);
                 let edge = el()
-                    .w(p.quote_bar.max(3.0))
-                    .align_self(Align::Stretch)
+                    .absolute()
+                    .start(0.0)
+                    .top(0.0)
+                    .bottom(0.0)
+                    .w(bar)
                     .fill(c.accent);
-                let frame = out
-                    .clip()
-                    .radius(t.radii.large)
-                    .fill(c.raised.mix(
-                        tone_tint(t, Tone::Accent).with_alpha(1.0),
-                        0.5 * tone_tint(t, Tone::Accent).a,
-                    ))
-                    .border(1.0, c.line);
+                let frame = out.clip().radius(t.radii.large).fill(c.raised.mix(
+                    tone_tint(t, Tone::Accent).with_alpha(1.0),
+                    0.5 * tone_tint(t, Tone::Accent).a,
+                ));
                 let inner = row().grow(1.0).min_w(0.0).pad(t.spacing.s5).child(body);
                 if centred {
                     frame.child(inner.justify(Justify::Center))
                 } else {
-                    frame.child(edge).child(inner)
+                    frame.child(inner).child(edge)
                 }
             }
         }
@@ -327,49 +336,4 @@ fn attribution<S: 'static>(
         });
     }
     by
-}
-
-/// Room above a part, and none round the rest of it.
-fn above(px: f32) -> Edges {
-    Edges {
-        top: px,
-        right: 0.0,
-        bottom: 0.0,
-        left: 0.0,
-    }
-}
-
-/// A large opening quote mark, drawn: two round heads with tails that rise to the start edge.
-fn quote_mark<S>(cx: &Cx, ink: Color) -> El<S> {
-    let t = cx.theme();
-    let side = (t.text.xl.size * 1.3).round();
-    let u = side / 24.0;
-    let mut mark = Path::new();
-    // Each comma: a round head of radius 4.5 at the foot, and a tail from its top curving up
-    // and back to the start, as a filled shape.
-    for x in [6.0_f32, 17.0] {
-        let (cx0, cy0, r) = (x * u, 15.0 * u, 4.5 * u);
-        mark.arc(Point::new(cx0, cy0), r, r, 0.0, std::f32::consts::TAU);
-        // The tail, wound the same way round as the head so the two fill as one: up the
-        // outside from the head's start side to its tip, and back down the inside.
-        mark.move_to(Point::new(cx0 - r, cy0));
-        mark.cubic_to(
-            Point::new(cx0 - r, cy0 - 4.0 * u),
-            Point::new(cx0 - 5.5 * u, cy0 - 10.0 * u),
-            Point::new(cx0 + 2.0 * u, cy0 - 13.0 * u),
-        );
-        mark.line_to(Point::new(cx0 + 3.0 * u, cy0 - 12.0 * u));
-        mark.cubic_to(
-            Point::new(cx0 - r * 0.2, cy0 - 10.5 * u),
-            Point::new(cx0 + r, cy0 - 7.0 * u),
-            Point::new(cx0 + r, cy0),
-        );
-        mark.close();
-    }
-    path(mark)
-        .view_box(Rect::new(0.0, 0.0, side, side))
-        .size(side, side)
-        .shrink(0.0)
-        .path_fill(ink)
-        .a11y_hidden(true)
 }
