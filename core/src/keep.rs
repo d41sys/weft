@@ -662,8 +662,10 @@ impl Recon<'_> {
         };
         node.parent = parent;
         node.memo_version = version;
-        let effective_disabled = node.props.disabled || self.ancestor_disabled(parent);
-        node.sync_state(effective_disabled);
+        // Only a field reads it: whether it or what it is in is disabled.
+        let disabled =
+            node.props.field.is_some() && (node.props.disabled || self.ancestor_disabled(parent));
+        node.sync_state(disabled);
         let is_text = node.props.text.is_some();
         let is_list = node.props.list.is_some();
         let at = self.out.len();

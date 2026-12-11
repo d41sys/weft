@@ -668,10 +668,9 @@ impl RuntimeCore {
             });
         }
         for i in 0..self.nodes.len() {
-            if self.is_leaving(i) {
-                continue;
-            }
-            if let Some(material) = self.nodes[i].props.material {
+            if let Some(material) = self.nodes[i].props.material
+                && !self.is_leaving(i)
+            {
                 regions.push(weft_platform::MaterialRegion {
                     rect: self.on_screen(i),
                     material,
