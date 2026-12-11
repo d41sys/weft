@@ -1,5 +1,6 @@
-//! LineChart at run time: the readout card, the lit series, the legend's toggle, the zoom by
-//! brush, navigator and keys, a year of hourly samples, and a right-to-left window.
+//! LineChart at run time: the legend as the readout and the readout card, the lit series, the
+//! legend's toggle, lines that morph, the states' height, the zoom by brush, navigator and
+//! keys, a year of hourly samples, and a right-to-left window.
 
 mod common;
 
@@ -28,6 +29,8 @@ struct Energy {
     zoom: ChartZoom,
     picked: Option<usize>,
     samples: usize,
+    card: bool,
+    loading: bool,
 }
 
 /// Load and solar in kW and a charge in % on the end axis, hour by hour from midnight.
@@ -53,6 +56,8 @@ fn chart(s: &Energy, cx: &Cx) -> El<Energy> {
         )
         .time_axis(TimeAxis::new(20_454 * 86_400, 3600))
         .height(300.0)
+        .tooltip(s.card)
+        .loading(s.loading, "Loading")
         .hidden(s.hidden.iter().copied())
         .on_toggle(|s: &mut Energy, _, i| weft_kit::toggle_hidden(&mut s.hidden, i))
         .emphasis(s.lit)
@@ -66,10 +71,22 @@ fn chart(s: &Energy, cx: &Cx) -> El<Energy> {
 }
 
 fn runtime(samples: usize) -> Runtime<Energy> {
-    let state = Energy {
+    runtime_with(Energy {
         samples,
         ..Energy::default()
-    };
+    })
+}
+
+/// The chart with the readout card beside the crosshair.
+fn with_card(samples: usize) -> Runtime<Energy> {
+    runtime_with(Energy {
+        samples,
+        card: true,
+        ..Energy::default()
+    })
+}
+
+fn runtime_with(state: Energy) -> Runtime<Energy> {
     let mut rt = Runtime::new(state, chart, (900.0, 600.0), 1.0, false);
     rt.frame();
     rt
@@ -103,6 +120,11 @@ fn texts(n: &Value, out: &mut Vec<String>) {
     for c in n["children"].as_array().into_iter().flatten() {
         texts(c, out);
     }
+}
+
+/// What tools hear the node with `key` called.
+fn label_of(rt: &mut Runtime<Energy>, key: &str) -> Option<String> {
+    find(&rt.tree(), key)?["label"].as_str().map(str::to_string)
 }
 
 fn text_of(rt: &mut Runtime<Energy>, key: &str) -> Option<String> {
@@ -149,9 +171,107 @@ fn strokes(rt: &mut Runtime<Energy>, color: Color) -> Vec<(f32, usize)> {
     out
 }
 
+/// The path of the solid line drawn in `color`.
+fn line_path(rt: &mut Runtime<Energy>, color: Color) -> weft::Path {
+    rt.frame()
+        .cmds
+        .iter()
+        .find_map(|cmd| match cmd {
+            Cmd::Path {
+                path,
+                stroke: Some(st),
+                ..
+            } => match st.paint {
+                Paint::Solid(c) if c == color => Some((**path).clone()),
+                _ => None,
+            },
+            _ => None,
+        })
+        .expect("the line is drawn")
+}
+
+#[test]
+fn the_legend_reads_out_the_hovered_values_under_a_time_badge() {
+    let mut rt = runtime(48);
+    // Idle, the legend writes each series' latest value.
+    assert_eq!(
+        label_of(&mut rt, "ec:legend:0:value").as_deref(),
+        Some("157.5")
+    );
+    assert!(rt.rect_of("ec:badge").is_none());
+    point_at(&mut rt, "ec:hit:7");
+    assert_eq!(rt.state().hover, Some(7));
+    assert_eq!(
+        label_of(&mut rt, "ec:legend:0:value").as_deref(),
+        Some("117.5")
+    );
+    assert_eq!(
+        label_of(&mut rt, "ec:legend:1:value").as_deref(),
+        Some("10")
+    );
+    assert_eq!(
+        label_of(&mut rt, "ec:legend:2:value").as_deref(),
+        Some("41")
+    );
+    let badge = text_of(&mut rt, "ec:badge").unwrap();
+    assert!(badge.ends_with("07:00"), "{badge}");
+    // No card: the legend is the readout.
+    assert!(rt.rect_of("ec:tip").is_none());
+    // The badge sits under the plot.
+    let (plot, badge) = (rect(&mut rt, "ec:plot"), rect(&mut rt, "ec:badge"));
+    assert!(badge.y >= plot.y + plot.h, "{badge:?} under {plot:?}");
+}
+
+#[test]
+fn a_focused_legend_entry_lights_its_series() {
+    let mut rt = runtime(48);
+    assert!(rt.focus("ec:legend:2"));
+    rt.frame();
+    assert_eq!(rt.state().lit, Some(2));
+    assert!(rt.focus("ec:hits"));
+    rt.frame();
+    assert_eq!(rt.state().lit, None);
+}
+
+#[test]
+fn a_line_morphs_to_new_values() {
+    let mut rt = runtime(48);
+    rt.advance(1.0);
+    let before = line_path(&mut rt, colors()[0]);
+    // Hiding the solar rescales the first axis, which moves the load line.
+    assert!(rt.press_key("ec:legend:1"));
+    rt.frame();
+    rt.advance(0.08);
+    let mid = line_path(&mut rt, colors()[0]);
+    rt.advance(1.0);
+    let after = line_path(&mut rt, colors()[0]);
+    assert_ne!(before, after, "the axis moved the line");
+    assert_eq!(mid.segments().len(), after.segments().len());
+    assert!(
+        mid != before && mid != after,
+        "part way, it is between the two"
+    );
+}
+
+#[test]
+fn a_state_holds_the_chart_at_its_height() {
+    let mut rt = runtime(48);
+    let data = rect(&mut rt, "ec");
+    rt.update(|s, _| s.loading = true);
+    rt.frame();
+    assert!(rt.rect_of("ec:status:skeleton").is_some());
+    let loading = rect(&mut rt, "ec");
+    assert!(
+        (loading.h - data.h).abs() < 1.0,
+        "{} vs {}",
+        loading.h,
+        data.h
+    );
+}
+
 #[test]
 fn the_readout_lists_each_shown_series_with_its_value_and_unit() {
-    let mut rt = runtime(48);
+    let mut rt = with_card(48);
     point_at(&mut rt, "ec:hit:7");
     assert_eq!(rt.state().hover, Some(7));
     let title = text_of(&mut rt, "ec:tip:title").unwrap();
@@ -178,7 +298,7 @@ fn the_readout_lists_each_shown_series_with_its_value_and_unit() {
 
 #[test]
 fn the_keyboard_steps_the_crosshair_like_the_pointer() {
-    let mut rt = runtime(48);
+    let mut rt = with_card(48);
     assert!(rt.focus("ec:hits"));
     key(&mut rt, "ArrowRight");
     assert_eq!(rt.state().hover, Some(0));
@@ -305,7 +425,7 @@ fn a_year_of_hours_is_drawn_in_buckets_and_whole_when_zoomed() {
 
 #[test]
 fn right_to_left_the_samples_run_from_the_right() {
-    let mut rt = runtime(48);
+    let mut rt = with_card(48);
     rt.set_direction(Direction::Rtl);
     rt.frame();
     let (first, last) = (rect(&mut rt, "ec:hit:0"), rect(&mut rt, "ec:hit:47"));

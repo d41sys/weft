@@ -385,9 +385,11 @@ impl DataTheme {
         }
     }
 
-    /// The fill under a line in this variant: solid alpha at the line, and what it fades to.
-    pub fn area_of(&self, t: &Theme, color: Color) -> (Color, Color) {
-        let top = color.with_alpha(if t.scheme.is_dark() { 0.22 } else { 0.16 });
+    /// The fill under a line in this variant: its alpha at the line, and what it fades to. It
+    /// is as strong as the line is `high` in the plot (`0` to `1`), at most `0.25` and never
+    /// under a third of that, so a low line keeps a quiet fill and a high one a full one.
+    pub fn area_of(&self, color: Color, high: f32) -> (Color, Color) {
+        let top = color.with_alpha(0.25 * high.clamp(0.35, 1.0));
         match self.variant {
             DataVariant::Gradient => (top, color.with_alpha(0.0)),
             DataVariant::Flat => (top, top),

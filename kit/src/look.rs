@@ -449,10 +449,11 @@ pub(crate) fn reveal_slip(dy: f32) -> Transition {
     Transition::fade(Motion::spring_bouncy(0.22, 0.0)).offset(0.0, dy)
 }
 
-/// How a chart's line comes in: drawn from its start, `order` lines a little later each.
+/// How a chart's line comes in: drawn from its start in 240 ms, `order` lines a little later
+/// each.
 pub(crate) fn draw_in(t: &Theme, order: usize) -> Transition {
     Transition::new(Motion::ease(
-        t.motion.slow * 2.0 + t.motion.fast * order.min(6) as f32,
+        0.24 + t.motion.fast * 0.5 * order.min(6) as f32,
     ))
     .draw(0.0)
 }
