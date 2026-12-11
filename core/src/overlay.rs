@@ -68,6 +68,9 @@ pub(crate) struct OverlaySpec {
     /// The overlay is the submenu of the menu item with this key: it is there only while the
     /// runtime has that submenu open (see `menus`).
     pub submenu: Option<Key>,
+    /// The element with this key, and what is in it, still answers the pointer while the
+    /// overlay is open: the bar a menu drops from, whose other buttons open their menus on hover.
+    pub hover_through: Option<Key>,
 }
 
 /// Where an overlay was put: the side of its anchor it is on, and where the anchor was.
@@ -132,6 +135,7 @@ pub fn overlay<S>() -> El<S> {
         match_width: false,
         press_through: false,
         submenu: None,
+        hover_through: None,
     }));
     e
 }
@@ -209,6 +213,16 @@ impl<S> El<S> {
     #[track_caller]
     pub fn press_through(mut self, on: bool) -> Self {
         self.spec().press_through = on;
+        self
+    }
+
+    /// The element with this key, and what is in it, still answers the pointer while the
+    /// overlay is open, where everything else under it does not: the bar a menu drops from, so
+    /// that the pointer going over another of its buttons can open that one's menu in its place.
+    /// Only the pointer's hover goes through; a press outside the overlay closes it as before.
+    #[track_caller]
+    pub fn hover_through(mut self, key: impl Into<Key>) -> Self {
+        self.spec().hover_through = Some(key.into());
         self
     }
 

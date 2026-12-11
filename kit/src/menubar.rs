@@ -243,7 +243,9 @@ impl<S: 'static> Menubar<S> {
                     Some(get) => Rc::new(move |s, _| get(s).close()),
                     None => Rc::new(|_, _| {}),
                 };
-                let mut popup = dropdown_menu(cx, &list_key, &trig_key, entry.items, close_fn);
+                // The pointer going over another button of the bar opens that one's menu.
+                let mut popup = dropdown_menu(cx, &list_key, &trig_key, entry.items, close_fn)
+                    .hover_through(self.key.clone());
                 if let Some(get) = self.get {
                     let menu_base = base.clone();
                     popup = popup.on_key_with(move |s, a, ev: &KeyEvent| {

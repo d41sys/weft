@@ -1551,7 +1551,7 @@ impl RuntimeCore {
         self.pointer = Some(p);
         self.dnd_move(p);
         self.out_move(p);
-        let path = self.path_at(p);
+        let path = self.hover_path_at(p);
         self.follow(&path);
         self.pointer_moved(&path, p);
         self.bar_hover(&path, p);
@@ -2286,6 +2286,19 @@ impl RuntimeCore {
         // What is under an open overlay does not answer: only the window is where the pointer is.
         if let Some(o) = self.top_overlay()
             && !self.in_top(&path, o)
+        {
+            path.truncate(1);
+        }
+        path
+    }
+
+    /// What the pointer's hover is on at `p`: [`path_at`](Self::path_at), and also the element
+    /// an open overlay lets the hover through to (`El::hover_through`).
+    fn hover_path_at(&self, p: Point) -> Vec<usize> {
+        let mut path = self.path_through(p);
+        if let Some(o) = self.top_overlay()
+            && !self.in_top(&path, o)
+            && !self.hovers_through(&path, o)
         {
             path.truncate(1);
         }

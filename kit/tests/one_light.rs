@@ -448,13 +448,22 @@ fn switching_menus_along_the_bar_moves_neither_the_bar_nor_the_menu() {
     let r = rect(&mut rt, "mb:m:0");
     rt.press_at(r.x + r.w / 2.0, r.y + r.h / 2.0);
     rt.advance(1.0);
-    // What is under an open menu does not answer the pointer, so the keys switch menus.
-    key(&mut rt, "ArrowRight");
+    // With a menu open, the pointer going over another button of the bar opens its menu.
+    hover(&mut rt, "mb:m:1");
     for _ in 0..30 {
         rt.advance(1.0 / 60.0);
         assert_eq!(boxes(&mut rt, &bar), at_rest, "switching moved the bar");
     }
+    assert!(rt.rect_of("mb:list:0").is_none(), "the first menu closed");
     rt.pointer_leave();
     rt.advance(1.0);
     assert_eq!(boxes(&mut rt, &["mb:m:0", "mb:m:1", "mb:list:1"]), want);
+    // Under the open menu, what is not the bar still does not answer the pointer.
+    let page = rect(&mut rt, "more");
+    rt.pointer_move(page.x + page.w / 2.0, page.y + page.h / 2.0);
+    rt.advance(1.0);
+    assert!(
+        rt.rect_of("mb:list:1").is_some(),
+        "hovering the page leaves the menu open"
+    );
 }
