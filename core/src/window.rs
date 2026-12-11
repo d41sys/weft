@@ -96,22 +96,6 @@ impl<T: 'static> Window<T> {
         )
     }
 
-    /// Like [`Window::new`], starting with a shared [`FontSystem`] immediately (before the
-    /// window is opened).
-    pub fn new_with_fonts(
-        title: impl Into<String>,
-        size: (f32, f32),
-        state: T,
-        view: fn(&T, &Cx) -> El<T>,
-        fonts: FontSystem,
-    ) -> Window<T> {
-        Self::build(
-            title,
-            size,
-            Runtime::new_with_fonts(state, view, size, 1.0, false, fonts),
-        )
-    }
-
     fn build(title: impl Into<String>, size: (f32, f32), mut runtime: Runtime<T>) -> Window<T> {
         let id = WindowId(NEXT.fetch_add(1, Ordering::Relaxed));
         let open = Rc::new(Cell::new(false));

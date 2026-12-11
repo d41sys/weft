@@ -624,17 +624,16 @@ fn interleaved_layout_paint_and_measure_across_shared_windows_does_not_deadlock(
         1.0,
         false,
     );
-    let w2 = Window::new_with_fonts(
+    let w2 = Window::new(
         "Window two",
         (300.0, 180.0),
         FontProbe {
             label: "Window two text".into(),
         },
         font_probe_view,
-        w1.fonts(),
     );
-    assert!(w1.shares_fonts_with(&w2.runtime()));
     w1.open_window(&w2);
+    assert!(w1.shares_fonts_with(&w2.runtime()));
 
     // Concurrent background worker exercising the same shared FontSystem clone while both windows
     // interleave layout, painting, parts(), and glyph rasterization on the main thread.
