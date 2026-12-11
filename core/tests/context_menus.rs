@@ -632,3 +632,61 @@ fn run_field_edit_re_resolves_field_when_set_focus_shifts_its_index() {
         "Select All applied to re-indexed field b"
     );
 }
+
+#[test]
+fn context_menu_items_disable_when_field_or_ancestor_becomes_disabled() {
+    #[derive(Default)]
+    struct Wrap {
+        text: String,
+        container_disabled: bool,
+    }
+
+    fn wrap_view(s: &Wrap, _: &Cx) -> El<Wrap> {
+        col().size(360.0, 240.0).fill(Color::WHITE).pad(12.0).child(
+            col().disabled(s.container_disabled).child(
+                text_field("nested")
+                    .w(240.0)
+                    .value(&s.text)
+                    .on_change(|s: &mut Wrap, _, v| s.text = v.to_string()),
+            ),
+        )
+    }
+
+    // 1. Field menu rebuilt while an ancestor container is disabled has every edit item disabled.
+    let mut rt = Runtime::new(Wrap::default(), wrap_view, (360.0, 240.0), 1.0, false);
+    rt.frame();
+    assert!(rt.focus("nested"));
+    rt.type_text("hello world");
+    rt.select_range("nested", 0, 5);
+    let r = rt.rect_of("nested").unwrap();
+    rt.context_click(r.x + 4.0, r.y + r.h / 2.0);
+    assert!(rt.field_menu_open());
+    rt.update(|s, _| s.container_disabled = true);
+    rt.frame();
+    // Rebuild the overlay against the reconciled disabled tree.
+    rt.update(|_, _| {});
+    rt.frame();
+    assert!(rt.field_menu_open());
+    assert!(!rt.press_key("weft-field-menu:0"), "Cut is disabled");
+    assert!(!rt.press_key("weft-field-menu:1"), "Copy is disabled");
+    assert!(!rt.press_key("weft-field-menu:2"), "Paste is disabled");
+    assert!(!rt.press_key("weft-field-menu:3"), "Select All is disabled");
+    assert_eq!(rt.state().text, "hello world");
+    assert!(rt.clipboard().is_none());
+
+    // 2. Even on the very first frame after disabling the ancestor, field_edit refuses to mutate.
+    let mut rt = Runtime::new(Wrap::default(), wrap_view, (360.0, 240.0), 1.0, false);
+    rt.frame();
+    assert!(rt.focus("nested"));
+    rt.type_text("hello world");
+    rt.select_range("nested", 0, 5);
+    let r = rt.rect_of("nested").unwrap();
+    rt.context_click(r.x + 4.0, r.y + r.h / 2.0);
+    assert!(rt.field_menu_open());
+    rt.update(|s, _| s.container_disabled = true);
+    rt.frame();
+    let _ = rt.press_key("weft-field-menu:0");
+    rt.frame();
+    assert_eq!(rt.state().text, "hello world");
+    assert!(rt.clipboard().is_none());
+}
