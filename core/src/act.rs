@@ -406,9 +406,10 @@ impl Act {
         self.requests.push(Request::Wheel(settings));
     }
 
-    /// How this window paces its frames: whether they wait for the display (`Vsync`), and the
-    /// most frames a second for motion that nobody is steering (60 by default; `None` lets it
-    /// run at the display's rate).
+    /// How this window paces its frames: whether they wait for the display (`Vsync`), the most
+    /// frames a second for motion that nobody is steering (60 by default; `None` lets it run at
+    /// the display's rate), and the most frames a second at all (`max_fps`: `None` by default,
+    /// the display's top rate).
     pub fn set_pacing(&mut self, pacing: weft_platform::Pacing) {
         self.requests.push(Request::Pacing(pacing));
     }

@@ -1,14 +1,16 @@
-//! When frames are drawn: the display's refresh, the choice of vsync, and the cap on motion
-//! nobody is steering.
+//! When frames are drawn: the display's refresh, the choice of vsync, the ceiling an app sets,
+//! and the cap on motion nobody is steering.
 //!
 //! A window that is animating draws frame after frame. What paces them is the display: a
 //! surface that presents in step with it (`Vsync::On`) makes the present wait for the next
 //! refresh, so the loop asks for the next frame at once; one that does not (`Vsync::Off`)
-//! would draw as fast as it can, so the loop waits for the next refresh itself. Motion that
-//! nobody is steering (a spinner, a looping animation: no input for a moment) needs no more than
-//! `Pacing::unsteered_fps` frames a second, whatever the display can show, and spends the rest
-//! of the time asleep. Input (the pointer, the keys, the wheel) lifts the cap at once, so
-//! dragging and scrolling follow the display.
+//! would draw as fast as it can, so the loop waits for the next refresh itself. The refresh is
+//! the most the screen can show (`display_millihertz`): 120 Hz on a ProMotion screen, 144 or
+//! 240 on a fast external one. `Pacing::max_fps` brings every frame down to a lower rate, to
+//! save power or to measure. Motion that nobody is steering (a spinner, a looping animation: no
+//! input for a moment) needs no more than `Pacing::unsteered_fps` frames a second, whatever the
+//! display can show, and spends the rest of the time asleep. Input (the pointer, the keys, the
+//! wheel) lifts that cap at once, so dragging and scrolling follow the display.
 
 use web_time::{Duration, Instant};
 
@@ -35,6 +37,9 @@ pub struct Pacing {
     /// the display's rate. 60 by default: on a display that refreshes faster the spinner of a
     /// 120 Hz screen costs half of what it would.
     pub unsteered_fps: Option<u16>,
+    /// The most frames a second drawn at all, steered or not; `None` (the default) is the
+    /// display's top rate. A ceiling above the display's rate changes nothing.
+    pub max_fps: Option<u16>,
 }
 
 impl Default for Pacing {
@@ -42,40 +47,52 @@ impl Default for Pacing {
         Pacing {
             vsync: Vsync::On,
             unsteered_fps: Some(60),
+            max_fps: None,
         }
     }
 }
 
 impl Pacing {
-    /// This pacing, changed by the environment: `WEFT_VSYNC` (`on`, `off`, `adaptive`) and
-    /// `WEFT_FRAME_CAP` (`off` or a number of frames a second), which are for measuring and are read in
-    /// debug builds only (`weft_base::dev`).
+    /// This pacing, changed by the environment: `WEFT_VSYNC` (`on`, `off`, `adaptive`),
+    /// `WEFT_FRAME_CAP` (`off` or a number of frames a second, for motion nobody steers) and
+    /// `WEFT_MAX_FPS` (`off` or a number of frames a second, for every frame), which are for
+    /// measuring and are read in debug builds only (`weft_base::dev`).
     pub fn with_env(self) -> Pacing {
         self.with_overrides(
             weft_base::dev::var("WEFT_VSYNC").as_deref(),
             weft_base::dev::var("WEFT_FRAME_CAP").as_deref(),
+            weft_base::dev::var("WEFT_MAX_FPS").as_deref(),
         )
     }
 
-    fn with_overrides(mut self, vsync: Option<&str>, cap: Option<&str>) -> Pacing {
+    fn with_overrides(
+        mut self,
+        vsync: Option<&str>,
+        cap: Option<&str>,
+        max: Option<&str>,
+    ) -> Pacing {
         match vsync.map(str::trim) {
             Some("on") => self.vsync = Vsync::On,
             Some("off") => self.vsync = Vsync::Off,
             Some("adaptive") => self.vsync = Vsync::Adaptive,
             _ => {}
         }
-        match cap.map(str::trim) {
-            Some("off") => self.unsteered_fps = None,
-            Some(n) => {
-                if let Ok(n) = n.parse::<u16>()
-                    && n > 0
-                {
-                    self.unsteered_fps = Some(n);
-                }
-            }
-            None => {}
+        if let Some(fps) = cap.and_then(fps_override) {
+            self.unsteered_fps = fps;
+        }
+        if let Some(fps) = max.and_then(fps_override) {
+            self.max_fps = fps;
         }
         self
+    }
+}
+
+/// A rate the environment gives: `off` is no limit, a positive number is that many frames a
+/// second, anything else is not an override.
+fn fps_override(text: &str) -> Option<Option<u16>> {
+    match text.trim() {
+        "off" => Some(None),
+        n => n.parse::<u16>().ok().filter(|n| *n > 0).map(Some),
     }
 }
 
@@ -85,12 +102,14 @@ pub(crate) const STEER_WINDOW: Duration = Duration::from_millis(250);
 /// The refresh rate assumed when the system does not say.
 const DEFAULT_MILLIHERTZ: u32 = 60_000;
 
-/// The pace of one window's frames: what the display refreshes at, the cap, when the last
-/// input was, and a phase anchor so software-paced frames do not drift with OS timer jitter.
+/// The pace of one window's frames: what the display refreshes at, the ceiling, the cap, when
+/// the last input was, and a phase anchor so software-paced frames do not drift with OS timer
+/// jitter.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct FrameClock {
     /// Seconds between refreshes of the display the window is on.
     refresh: Duration,
+    max: Option<u16>,
     cap: Option<u16>,
     steered_at: Option<Instant>,
     /// Start of the current paced run; ticks snap to `phase + k * interval`.
@@ -101,6 +120,7 @@ impl Default for FrameClock {
     fn default() -> FrameClock {
         let mut clock = FrameClock {
             refresh: Duration::ZERO,
+            max: None,
             cap: None,
             steered_at: None,
             phase: None,
@@ -132,6 +152,14 @@ impl FrameClock {
         }
     }
 
+    pub(crate) fn set_max(&mut self, fps: Option<u16>) {
+        let next = fps.filter(|f| *f > 0);
+        if self.max != next {
+            self.max = next;
+            self.phase = None;
+        }
+    }
+
     /// Clears the display-sync phase anchor when an animation stops or the device recovers.
     pub(crate) fn reset_phase(&mut self) {
         self.phase = None;
@@ -147,14 +175,14 @@ impl FrameClock {
             .is_some_and(|at| now.saturating_duration_since(at) < STEER_WINDOW)
     }
 
-    /// Seconds between the frames of motion now: the display's refresh while steered, the cap's
-    /// (when slower) while not.
+    /// Seconds between the frames of motion now: the display's refresh, or the ceiling's when
+    /// slower; and while not steered, the cap's when slower still.
     pub(crate) fn interval(&self, now: Instant) -> Duration {
+        let per = |fps: u16| Duration::from_secs_f64(1.0 / f64::from(fps));
+        let steady = self.max.map_or(self.refresh, |fps| self.refresh.max(per(fps)));
         match self.cap {
-            Some(fps) if !self.steered(now) => self
-                .refresh
-                .max(Duration::from_secs_f64(1.0 / f64::from(fps))),
-            _ => self.refresh,
+            Some(fps) if !self.steered(now) => steady.max(per(fps)),
+            _ => steady,
         }
     }
 
@@ -193,6 +221,42 @@ impl FrameClock {
         self.phase = Some(prev_tick);
         target.max(now)
     }
+}
+
+/// The refresh of the display `window` is on, in millihertz, when the system says. On macOS it
+/// is the screen's `maximumFramesPerSecond`, the top rate a ProMotion or fast external screen
+/// can show and the one its own animation asks for; elsewhere, and where the screen does not
+/// say, the rate the window library reports for the window's monitor.
+pub(crate) fn display_millihertz(window: &winit::window::Window) -> Option<u32> {
+    #[cfg(target_os = "macos")]
+    if let Some(fps) = screen_top_fps(window) {
+        return Some(fps.saturating_mul(1000));
+    }
+    window
+        .current_monitor()
+        .and_then(|m| m.refresh_rate_millihertz())
+}
+
+/// `maximumFramesPerSecond` of the screen `window` is on (macOS 12 and later).
+#[cfg(target_os = "macos")]
+fn screen_top_fps(window: &winit::window::Window) -> Option<u32> {
+    use objc2::rc::Retained;
+    use objc2::runtime::AnyObject;
+    use objc2::{msg_send, sel};
+    let win = crate::panel::ns_window(window)?;
+    // SAFETY: `screen` is an NSWindow getter answering an NSScreen or nil; the screen is asked
+    // for its top rate only when it has the method, and it answers an NSInteger. On the main
+    // thread, where the window's events are.
+    let fps: isize = unsafe {
+        let screen: Option<Retained<AnyObject>> = msg_send![&*win, screen];
+        let screen = screen?;
+        let has: bool = msg_send![&*screen, respondsToSelector: sel!(maximumFramesPerSecond)];
+        if !has {
+            return None;
+        }
+        msg_send![&*screen, maximumFramesPerSecond]
+    };
+    u32::try_from(fps).ok().filter(|f| *f > 0)
 }
 
 /// The present mode a choice of vsync comes to among the modes the surface offers.
@@ -261,6 +325,39 @@ mod tests {
     }
 
     #[test]
+    fn the_ceiling_holds_every_frame_down_steered_or_not() {
+        let mut clock = FrameClock::default();
+        clock.set_refresh(Some(120_000));
+        clock.set_cap(Some(60));
+        clock.set_max(Some(30));
+        let t0 = Instant::now();
+        // Steered: input lifts the cap but not the ceiling.
+        clock.steer(t0);
+        assert_eq!(clock.interval(t0 + ms(10)).as_micros(), 33_333);
+        // Not steered: the ceiling is below the cap, so it is the ceiling.
+        assert_eq!(
+            clock.interval(t0 + STEER_WINDOW + ms(1)).as_micros(),
+            33_333
+        );
+        // A ceiling between the cap and the display: steered motion runs at the ceiling, the
+        // rest at the cap.
+        clock.set_max(Some(90));
+        assert_eq!(clock.interval(t0 + ms(10)).as_micros(), 11_111);
+        assert_eq!(
+            clock.interval(t0 + STEER_WINDOW + ms(1)).as_micros(),
+            16_666
+        );
+        // A ceiling above the display changes nothing.
+        clock.set_max(Some(240));
+        assert_eq!(clock.interval(t0 + ms(10)).as_micros(), 8_333);
+        // With the present waiting for a 120 Hz display, a 30 fps ceiling still holds the next
+        // frame back rather than asking for it at once.
+        clock.set_max(Some(30));
+        let due = clock.next_frame(t0, t0 + ms(2), true);
+        assert_eq!(due.duration_since(t0).as_micros(), 33_333);
+    }
+
+    #[test]
     fn a_present_that_waits_for_the_display_is_not_waited_for_twice() {
         let mut clock = FrameClock::default();
         let t0 = Instant::now();
@@ -321,13 +418,20 @@ mod tests {
     #[test]
     fn the_environment_changes_the_pacing_for_measuring() {
         let base = Pacing::default();
-        assert_eq!(base.with_overrides(None, None), base);
-        let p = base.with_overrides(Some("off"), Some("30"));
+        assert_eq!(base.with_overrides(None, None, None), base);
+        let p = base.with_overrides(Some("off"), Some("30"), None);
         assert_eq!((p.vsync, p.unsteered_fps), (Vsync::Off, Some(30)));
-        let p = base.with_overrides(Some("adaptive"), Some("off"));
+        let p = base.with_overrides(Some("adaptive"), Some("off"), None);
         assert_eq!((p.vsync, p.unsteered_fps), (Vsync::Adaptive, None));
+        let p = base.with_overrides(None, None, Some("45"));
+        assert_eq!((p.unsteered_fps, p.max_fps), (Some(60), Some(45)));
+        let capped = Pacing {
+            max_fps: Some(30),
+            ..base
+        };
+        assert_eq!(capped.with_overrides(None, None, Some("off")), base);
         // Nonsense changes nothing.
-        assert_eq!(base.with_overrides(Some("maybe"), Some("0")), base);
-        assert_eq!(base.with_overrides(None, Some("fast")), base);
+        assert_eq!(base.with_overrides(Some("maybe"), Some("0"), Some("-1")), base);
+        assert_eq!(base.with_overrides(None, Some("fast"), Some("fast")), base);
     }
 }

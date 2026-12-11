@@ -1131,13 +1131,10 @@ impl Win {
                 self.surf.renderer.invalidate();
             }
             self.clock.set_cap(pacing.unsteered_fps);
+            self.clock.set_max(pacing.max_fps);
         }
-        let mhz = self
-            .surf
-            .window
-            .current_monitor()
-            .and_then(|m| m.refresh_rate_millihertz());
-        self.clock.set_refresh(mhz);
+        self.clock
+            .set_refresh(crate::frames::display_millihertz(&self.surf.window));
     }
 
     /// Tells the scene the languages the person prefers when they are not the ones it was last
