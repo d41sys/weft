@@ -168,7 +168,7 @@ generic @0,0,1100,900 hov
     generic #page-navigation-rail @280,68,800,1160
      generic @280,68,800,92
       heading @280,68,800,34 t="NavigationRail"
-      text @280,110,800,22 t="A vertical rail of destinations as rounded tiles with a sliding mark, or a compact 44 px strip of icons."
+      text @280,110,800,22 t="A vertical rail of destinations as rounded tiles with a sliding mark, or a compact 40 px strip of icons."
       generic @280,140,800,20
        generic @280,140,74.33,20
         text @289,143,56.33,14 t="Navigation"
@@ -250,7 +250,7 @@ generic @0,0,1100,900 hov
       generic @301,1141,758,18
        generic @301,1141,758,18
         text @301,1141,7.31,18 t="•"
-        text @316.31,1141,742.69,18 t="Compact is a 44 px strip of icons; their names are kept for tools."
+        text @316.31,1141,742.69,18 t="Compact is a 40 px strip of icons; their names are kept for tools."
       generic #navigation-rail-compact:code @301,1171,758,36
        button #navigation-rail-compact:code:header @301,1171,758,36 lb="Code" tab
         image #navigation-rail-compact:code:header:chevron @313,1182,14,14 deco

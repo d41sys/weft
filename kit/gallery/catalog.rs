@@ -751,7 +751,7 @@ pub static ENTRIES: &[Entry] = &[
         "navigation-rail",
         "NavigationRail",
         Group::Navigation,
-        "A vertical rail of destinations as rounded tiles with a sliding mark, or a compact 44 px strip of icons.",
+        "A vertical rail of destinations as rounded tiles with a sliding mark, or a compact 40 px strip of icons.",
         "rail icons navigation",
         &["NavigationRail"],
     ),

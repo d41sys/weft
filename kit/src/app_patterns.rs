@@ -1150,7 +1150,7 @@ impl RailItem {
 const RAIL_PAD: f32 = 6.0;
 
 /// Compact vertical icon rail: each destination a rounded tile of its icon over its label,
-/// concentric with the rail, and a mark that slides to the chosen one (or a compact 44 px
+/// concentric with the rail, and a mark that slides to the chosen one (or a compact 40 px
 /// icon-only strip with a left accent bar that slides), badge dots, and optional bottom-pinned
 /// utility items.
 pub struct NavigationRail<S> {
@@ -1183,7 +1183,7 @@ impl<S: 'static> NavigationRail<S> {
         }
     }
 
-    /// Switches to a slim `44 px` icon-only activity strip with a 2.5 px left
+    /// Switches to a slim `40 px` icon-only activity strip with a 2.5 px left
     /// accent indicator bar.
     pub fn compact(mut self, on: bool) -> Self {
         self.compact = on;
