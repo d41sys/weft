@@ -217,7 +217,16 @@ impl VideoDecoder for Video {
 
     fn seek(&mut self, seconds: f64, now: f64) {
         self.fake.note(format!("video-seek {seconds:.2}"));
-        let at = seconds.clamp(0.0, self.clip.duration);
+        let end = if self.clip.duration.is_finite() {
+            self.clip.duration.max(0.0)
+        } else {
+            0.0
+        };
+        let at = if seconds.is_finite() {
+            seconds.clamp(0.0, end)
+        } else {
+            0.0
+        };
         let running = self.clock.since.is_some();
         self.clock = Clock {
             position: at,
@@ -276,7 +285,7 @@ impl VideoDecoder for Video {
         }
         self.given = Some(index);
         let (w, h) = self.clip.size;
-        let progress = if self.clip.duration > 0.0 {
+        let progress = if self.clip.duration.is_finite() && self.clip.duration > 0.0 {
             self.at / self.clip.duration
         } else {
             0.0
@@ -440,16 +449,23 @@ struct Mic {
 
 impl Recorder for Mic {
     fn level(&mut self, _now: f64) -> f32 {
-        self.fake.state.borrow().level.clamp(0.0, 1.0)
+        let level = self.fake.state.borrow().level;
+        if level.is_finite() {
+            level.clamp(0.0, 1.0)
+        } else {
+            0.0
+        }
     }
 
     fn elapsed(&mut self, now: f64) -> f64 {
-        (now - self.began).max(0.0)
+        let dt = now - self.began;
+        if dt.is_finite() { dt.max(0.0) } else { 0.0 }
     }
 
     fn finish(self: Box<Self>, now: f64) -> Result<Recording, MediaError> {
         self.fake.note("record-finish");
-        let seconds = (now - self.began).max(0.0);
+        let dt = now - self.began;
+        let seconds = if dt.is_finite() { dt.max(0.0) } else { 0.0 };
         Ok(Recording {
             data: silence_wav(seconds),
             extension: "wav".into(),
@@ -458,10 +474,24 @@ impl Recorder for Mic {
     }
 }
 
+/// Cap synthetic silence WAV output at 10 minutes (4.8 MiB) so `36 + samples` cannot overflow
+/// and pathological durations cannot OOM.
+const MAX_SILENCE_SECONDS: f64 = 600.0;
+const MAX_SILENCE_SAMPLES: u32 = 8000 * 600;
+
+/// Cap synthetic colour-bar frame allocations at 64 MiB (16M RGBA pixels).
+const MAX_BARS_BYTES: usize = 64 * 1024 * 1024;
+
 /// A WAV of `seconds` of silence, 8 kHz, 8 bits, one channel.
 fn silence_wav(seconds: f64) -> Vec<u8> {
     const RATE: u32 = 8000;
-    let samples = (seconds * f64::from(RATE)).round() as u32;
+    let samples = if seconds.is_finite() && seconds > 0.0 {
+        (seconds.min(MAX_SILENCE_SECONDS) * f64::from(RATE))
+            .round()
+            .min(f64::from(MAX_SILENCE_SAMPLES)) as u32
+    } else {
+        0
+    };
     let mut out = Vec::with_capacity(44 + samples as usize);
     out.extend_from_slice(b"RIFF");
     out.extend_from_slice(&(36 + samples).to_le_bytes());
@@ -482,13 +512,31 @@ fn silence_wav(seconds: f64) -> Vec<u8> {
 /// The colour bars of frame `index` of a clip `w` x `h`: eight bars whose colours turn with
 /// the frame, and a white line that grows along the bottom with the position.
 pub fn bars(w: u32, h: u32, index: u64, progress: f64) -> Vec<u8> {
-    let mut px = vec![255u8; (w * h * 4) as usize];
-    let line = ((f64::from(w) * progress.clamp(0.0, 1.0)).round()) as u32;
+    if w == 0 || h == 0 {
+        return Vec::new();
+    }
+    let Some(len) = (w as usize)
+        .checked_mul(h as usize)
+        .and_then(|px| px.checked_mul(4))
+        .filter(|&bytes| bytes <= MAX_BARS_BYTES)
+    else {
+        return Vec::new();
+    };
+    let mut px = vec![255u8; len];
+    let p = if progress.is_finite() {
+        progress.clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let line = (f64::from(w) * p).round() as u32;
+    let phase = (index % 24) * 15;
     for y in 0..h {
+        let bottom_bar = h.saturating_sub(y) <= 4;
+        let row_offset = y as usize * w as usize;
         for x in 0..w {
-            let bar = (x * 8 / w.max(1)) as u64;
-            let hue = ((bar * 45 + index * 15) % 360) as f32;
-            let (r, g, b) = if y + 4 >= h {
+            let bar = u64::from(x) * 8 / u64::from(w);
+            let hue = ((bar * 45 + phase) % 360) as f32;
+            let (r, g, b) = if bottom_bar {
                 if x < line {
                     (255, 255, 255)
                 } else {
@@ -497,7 +545,7 @@ pub fn bars(w: u32, h: u32, index: u64, progress: f64) -> Vec<u8> {
             } else {
                 hsv(hue)
             };
-            let i = ((y * w + x) * 4) as usize;
+            let i = (row_offset + x as usize) * 4;
             px[i..i + 4].copy_from_slice(&[r, g, b, 255]);
         }
     }
@@ -565,5 +613,73 @@ mod tests {
         let px = bars(16, 9, 3, 0.5);
         assert_eq!(px.len(), 16 * 9 * 4);
         assert!(px.chunks(4).all(|p| p[3] == 255));
+    }
+
+    #[test]
+    fn seek_handles_negative_nan_duration_and_non_finite_seconds() {
+        for duration in [-5.0, f64::NAN, f64::NEG_INFINITY, f64::INFINITY] {
+            let fake = Fake::new();
+            fake.set_clip(Clip {
+                duration,
+                ..Clip::default()
+            });
+            let mut v = fake.open_video(&bytes()).unwrap();
+            v.seek(1.0, 0.0);
+            assert_eq!(v.poll(0.0).position, 0.0);
+            v.seek(f64::NAN, 0.0);
+            assert_eq!(v.poll(0.0).position, 0.0);
+            v.seek(f64::INFINITY, 0.0);
+            assert_eq!(v.poll(0.0).position, 0.0);
+        }
+
+        let fake = Fake::new();
+        let mut v = fake.open_video(&bytes()).unwrap();
+        v.seek(f64::NAN, 0.0);
+        assert_eq!(v.poll(0.0).position, 0.0);
+        v.seek(f64::INFINITY, 0.0);
+        assert_eq!(v.poll(0.0).position, 0.0);
+        v.seek(-2.0, 0.0);
+        assert_eq!(v.poll(0.0).position, 0.0);
+    }
+
+    #[test]
+    fn silence_wav_handles_non_finite_negative_and_huge_durations() {
+        for bad in [-1.0, 0.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            let wav = silence_wav(bad);
+            assert_eq!(wav.len(), 44);
+            assert_eq!(u32::from_le_bytes(wav[4..8].try_into().unwrap()), 36);
+            assert_eq!(u32::from_le_bytes(wav[40..44].try_into().unwrap()), 0);
+        }
+
+        let capped = silence_wav(1e12);
+        assert_eq!(capped.len(), 44 + MAX_SILENCE_SAMPLES as usize);
+        assert_eq!(
+            u32::from_le_bytes(capped[4..8].try_into().unwrap()),
+            36 + MAX_SILENCE_SAMPLES
+        );
+        assert_eq!(
+            u32::from_le_bytes(capped[40..44].try_into().unwrap()),
+            MAX_SILENCE_SAMPLES
+        );
+    }
+
+    #[test]
+    fn bars_rejects_zero_overflow_and_huge_dimensions() {
+        assert!(bars(0, 10, 0, 0.5).is_empty());
+        assert!(bars(10, 0, 0, 0.5).is_empty());
+        assert!(bars(u32::MAX, u32::MAX, 0, 0.5).is_empty());
+        assert!(bars(100_000, 100_000, 0, 0.5).is_empty());
+        assert_eq!(bars(4, 4, u64::MAX, f64::NAN).len(), 4 * 4 * 4);
+    }
+
+    #[test]
+    fn mic_level_guards_non_finite_values() {
+        let fake = Fake::new();
+        fake.set_permission(Permission::Granted);
+        fake.set_level(f32::NAN);
+        let mut rec = fake.start_recording(0.0).unwrap();
+        assert_eq!(rec.level(0.0), 0.0);
+        fake.set_level(f32::INFINITY);
+        assert_eq!(rec.level(0.0), 0.0);
     }
 }

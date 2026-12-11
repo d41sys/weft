@@ -49,6 +49,8 @@ pub(super) struct Windows;
 
 static FILES: AtomicU64 = AtomicU64::new(0);
 
+const TEMP_ATTEMPTS: usize = 16;
+
 /// A file the bytes of a source were written to, so that the engine can open them; removed when
 /// the player that read it is dropped.
 struct TempFile(PathBuf);
@@ -56,6 +58,156 @@ struct TempFile(PathBuf);
 impl Drop for TempFile {
     fn drop(&mut self) {
         let _ = std::fs::remove_file(&self.0);
+    }
+}
+
+fn random_token() -> u128 {
+    use std::collections::hash_map::RandomState;
+    use std::hash::{BuildHasher, Hasher};
+
+    let seq = FILES.fetch_add(1, Ordering::Relaxed);
+    let pid = std::process::id();
+    let mut h1 = RandomState::new().build_hasher();
+    h1.write_u32(pid);
+    h1.write_u64(seq);
+    let mut h2 = RandomState::new().build_hasher();
+    h2.write_u64(seq.wrapping_add(1));
+    h2.write_u32(pid);
+    (u128::from(h1.finish()) << 64) | u128::from(h2.finish())
+}
+
+fn sanitize_extension(ext: &str) -> String {
+    let trimmed = ext.trim_start_matches('.');
+    if trimmed.is_empty()
+        || trimmed.len() > 16
+        || !trimmed.bytes().all(|b| b.is_ascii_alphanumeric())
+    {
+        return "bin".to_string();
+    }
+    trimmed.to_ascii_lowercase()
+}
+
+fn validate_url(u: &str) -> Result<(), MediaError> {
+    let has_http_scheme = u
+        .get(..7)
+        .is_some_and(|p| p.eq_ignore_ascii_case("http://"))
+        || u.get(..8)
+            .is_some_and(|p| p.eq_ignore_ascii_case("https://"));
+    if !has_http_scheme || u.bytes().any(|b| b.is_ascii_control()) {
+        return Err(MediaError::Failed(
+            "only http:// and https:// URLs are allowed".into(),
+        ));
+    }
+    Ok(())
+}
+
+fn create_temp_file(bytes: &[u8], ext: &str) -> Result<TempFile, MediaError> {
+    use std::io::Write;
+    let base = std::env::temp_dir();
+    for _ in 0..TEMP_ATTEMPTS {
+        let path = base.join(format!("weft-media-{:032x}.{ext}", random_token()));
+        match std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)
+        {
+            Ok(mut file) => {
+                let temp = TempFile(path);
+                file.write_all(bytes)
+                    .map_err(|e| MediaError::Failed(e.to_string()))?;
+                return Ok(temp);
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(MediaError::Failed(e.to_string())),
+        }
+    }
+    Err(MediaError::Failed(
+        "could not allocate temporary media file".into(),
+    ))
+}
+
+fn sanitize_volume(volume: f32) -> f32 {
+    if volume.is_finite() {
+        volume.clamp(0.0, 1.0)
+    } else {
+        0.0
+    }
+}
+
+fn sanitize_seek(seconds: f64) -> f64 {
+    if seconds.is_finite() {
+        seconds.max(0.0)
+    } else {
+        0.0
+    }
+}
+
+fn sanitize_level(level: f32) -> f32 {
+    if level.is_finite() {
+        level.clamp(0.0, 1.0)
+    } else {
+        0.0
+    }
+}
+
+/// Validates D3D11 video frame dimensions fit in positive `i32` coordinates for `RECT`.
+fn checked_frame_dims(size: (u32, u32)) -> Option<(i32, i32)> {
+    if size.0 == 0 || size.1 == 0 {
+        return None;
+    }
+    Some((i32::try_from(size.0).ok()?, i32::try_from(size.1).ok()?))
+}
+
+/// Validates BGRA mapped-texture readback geometry and returns `(row_bytes, total_bytes)`.
+fn checked_readback_layout(w: usize, h: usize, pitch: usize) -> Option<(usize, usize)> {
+    if w == 0 || h == 0 {
+        return None;
+    }
+    let row = w.checked_mul(4)?;
+    if pitch < row {
+        return None;
+    }
+    let total = row.checked_mul(h)?;
+    let span = (h - 1).checked_mul(pitch)?.checked_add(row)?;
+    if span > isize::MAX as usize {
+        return None;
+    }
+    Some((row, total))
+}
+
+/// Downmixes interleaved native-endian PCM bytes (`f32` when `float`, `i16` otherwise)
+/// into mono `f32` samples without requiring sample alignment on `bytes`.
+fn downmix_pcm_bytes(bytes: &[u8], channels: usize, float: bool, out: &mut Vec<f32>) {
+    if channels == 0 {
+        return;
+    }
+    if float {
+        let Some(frame_bytes) = channels.checked_mul(4) else {
+            return;
+        };
+        let denom = channels as f32;
+        out.extend(bytes.chunks_exact(frame_bytes).map(|frame| {
+            let sum: f32 = frame
+                .chunks_exact(4)
+                .map(|b| {
+                    let s = f32::from_ne_bytes([b[0], b[1], b[2], b[3]]);
+                    if s.is_finite() { s } else { 0.0 }
+                })
+                .sum();
+            sum / denom
+        }));
+    } else {
+        let Some(frame_bytes) = channels.checked_mul(2) else {
+            return;
+        };
+        let denom = channels as f32 * f32::from(i16::MAX);
+        out.extend(bytes.chunks_exact(frame_bytes).map(|frame| {
+            let sum: f32 = frame
+                .chunks_exact(2)
+                .map(|b| f32::from(i16::from_ne_bytes([b[0], b[1]])))
+                .sum();
+            sum / denom
+        }));
     }
 }
 
@@ -72,16 +224,18 @@ fn locate(source: &Source) -> Result<(String, Option<TempFile>), MediaError> {
             }
             Ok((p.to_string_lossy().into_owned(), None))
         }
-        Source::Url(u) => Ok((u.clone(), None)),
-        Source::Bytes(bytes, _) => {
-            let ext = source.extension().unwrap_or_else(|| "bin".to_string());
-            let path = std::env::temp_dir().join(format!(
-                "weft-media-{}-{}.{ext}",
-                std::process::id(),
-                FILES.fetch_add(1, Ordering::Relaxed)
-            ));
-            std::fs::write(&path, bytes).map_err(|e| MediaError::Failed(e.to_string()))?;
-            Ok((path.to_string_lossy().into_owned(), Some(TempFile(path))))
+        Source::Url(u) => {
+            validate_url(u)?;
+            Ok((u.clone(), None))
+        }
+        Source::Bytes(bytes, ext) => {
+            if bytes.is_empty() {
+                return Err(MediaError::Failed("no bytes".into()));
+            }
+            let ext = sanitize_extension(ext);
+            let temp = create_temp_file(bytes, &ext)?;
+            let location = temp.0.to_string_lossy().into_owned();
+            Ok((location, Some(temp)))
         }
     }
 }
@@ -309,14 +463,16 @@ impl VideoDecoder for Video {
     }
 
     fn seek(&mut self, seconds: f64, _: f64) {
+        let pos = sanitize_seek(seconds);
         // SAFETY: as above.
-        let _ = unsafe { self.engine.SetCurrentTime(seconds) };
+        let _ = unsafe { self.engine.SetCurrentTime(pos) };
         self.sent = None;
     }
 
     fn set_volume(&mut self, volume: f32) {
+        let vol = f64::from(sanitize_volume(volume));
         // SAFETY: as above.
-        let _ = unsafe { self.engine.SetVolume(f64::from(volume)) };
+        let _ = unsafe { self.engine.SetVolume(vol) };
     }
 
     fn set_muted(&mut self, muted: bool) {
@@ -330,7 +486,7 @@ impl VideoDecoder for Video {
         unsafe {
             let duration = self.engine.GetDuration();
             Poll {
-                position: self.engine.GetCurrentTime(),
+                position: sanitize_seek(self.engine.GetCurrentTime()),
                 duration: (duration.is_finite() && duration > 0.0).then_some(duration),
                 size,
                 // Enough is loaded for the frame at the position.
@@ -344,8 +500,9 @@ impl VideoDecoder for Video {
 
     fn frame(&mut self) -> Option<Frame> {
         let size = self.size()?;
+        let (right, bottom) = checked_frame_dims(size)?;
         // SAFETY: calls on a live engine and the device it writes to; the mapped memory is read
-        // inside the rows it describes and let go before the function ends.
+        // inside the validated row bounds and always unmapped before the function ends.
         unsafe {
             if self.engine.IsSeeking().as_bool() {
                 return None;
@@ -365,8 +522,8 @@ impl VideoDecoder for Video {
             let area = RECT {
                 left: 0,
                 top: 0,
-                right: size.0 as i32,
-                bottom: size.1 as i32,
+                right,
+                bottom,
             };
             self.engine
                 .TransferVideoFrame(&target.draw, None, &area, None)
@@ -377,13 +534,26 @@ impl VideoDecoder for Video {
                 .context
                 .Map(&target.staging, 0, D3D11_MAP_READ, 0, Some(&mut mapped))
                 .ok()?;
-            let row = size.0 as usize * 4;
-            let mut pixels = Vec::with_capacity(row * size.1 as usize);
-            for y in 0..size.1 as usize {
-                let line = (mapped.pData as *const u8).add(y * mapped.RowPitch as usize);
-                pixels.extend_from_slice(std::slice::from_raw_parts(line, row));
-            }
+            let pixels = (!mapped.pData.is_null())
+                .then(|| {
+                    checked_readback_layout(
+                        size.0 as usize,
+                        size.1 as usize,
+                        mapped.RowPitch as usize,
+                    )
+                })
+                .flatten()
+                .map(|(row, total)| {
+                    let pitch = mapped.RowPitch as usize;
+                    let mut out = Vec::with_capacity(total);
+                    for y in 0..size.1 as usize {
+                        let line = (mapped.pData as *const u8).add(y * pitch);
+                        out.extend_from_slice(std::slice::from_raw_parts(line, row));
+                    }
+                    out
+                });
             self.gpu.context.Unmap(&target.staging, 0);
+            let pixels = pixels?;
             self.sent = Some(time);
             Some(Frame {
                 width: size.0,
@@ -454,8 +624,9 @@ impl AudioPlayer for Sound {
     }
 
     fn set_volume(&mut self, volume: f32) {
+        let vol = f64::from(sanitize_volume(volume));
         // SAFETY: as above.
-        let _ = unsafe { self.engine.SetVolume(f64::from(volume)) };
+        let _ = unsafe { self.engine.SetVolume(vol) };
     }
 
     fn set_looping(&mut self, looping: bool) {
@@ -468,7 +639,7 @@ impl AudioPlayer for Sound {
         unsafe {
             let duration = self.engine.GetDuration();
             AudioPoll {
-                position: self.engine.GetCurrentTime(),
+                position: sanitize_seek(self.engine.GetCurrentTime()),
                 duration: (duration.is_finite() && duration > 0.0).then_some(duration),
                 playing: !self.engine.IsPaused().as_bool() && !self.engine.IsEnded().as_bool(),
                 error: engine_error(&self.engine),
@@ -557,27 +728,24 @@ impl Capture {
                     return;
                 }
                 let frames_n = frames as usize;
-                let mut mono = Vec::with_capacity(frames_n);
+                let mut mono = Vec::new();
                 if flags & (AUDCLNT_BUFFERFLAGS_SILENT.0 as u32) != 0 || data.is_null() {
                     mono.resize(frames_n, 0.0f32);
-                } else if self.float {
-                    let all =
-                        std::slice::from_raw_parts(data as *const f32, frames_n * self.channels);
-                    mono.extend(
-                        all.chunks_exact(self.channels)
-                            .map(|c| c.iter().sum::<f32>() / self.channels as f32),
-                    );
                 } else {
-                    let all =
-                        std::slice::from_raw_parts(data as *const i16, frames_n * self.channels);
-                    mono.extend(all.chunks_exact(self.channels).map(|c| {
-                        c.iter().map(|s| f32::from(*s)).sum::<f32>()
-                            / (self.channels as f32 * f32::from(i16::MAX))
-                    }));
+                    let sample_bytes = if self.float { 4usize } else { 2usize };
+                    if let Some(byte_len) = frames_n
+                        .checked_mul(self.channels)
+                        .and_then(|n| n.checked_mul(sample_bytes))
+                        .filter(|&n| n <= isize::MAX as usize)
+                    {
+                        mono.reserve(frames_n);
+                        let raw = std::slice::from_raw_parts(data, byte_len);
+                        downmix_pcm_bytes(raw, self.channels, self.float, &mut mono);
+                    }
                 }
                 let _ = self.reader.ReleaseBuffer(frames);
                 if !mono.is_empty() {
-                    self.level = level_of(&mono);
+                    self.level = sanitize_level(level_of(&mono));
                     self.samples.extend(
                         mono.iter()
                             .map(|s| (s.clamp(-1.0, 1.0) * f32::from(i16::MAX)) as i16),
@@ -591,7 +759,7 @@ impl Capture {
 impl Recorder for Capture {
     fn level(&mut self, _: f64) -> f32 {
         self.drain();
-        self.level
+        sanitize_level(self.level)
     }
 
     fn elapsed(&mut self, _: f64) -> f64 {
@@ -611,5 +779,128 @@ impl Recorder for Capture {
             data: wav_16(self.rate, &self.samples),
             extension: "wav".to_string(),
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use super::*;
+
+    #[test]
+    fn extension_sanitization_and_empty_bytes_rejection() {
+        assert_eq!(sanitize_extension("mp4"), "mp4");
+        assert_eq!(sanitize_extension(".WAV"), "wav");
+        assert_eq!(sanitize_extension(""), "bin");
+        assert_eq!(sanitize_extension("/../../tmp/victim"), "bin");
+        assert_eq!(sanitize_extension("..\\..\\victim"), "bin");
+        assert_eq!(sanitize_extension(&"x".repeat(17)), "bin");
+
+        assert!(matches!(
+            locate(&Source::Bytes(Arc::from(&b""[..]), "wav".into())),
+            Err(MediaError::Failed(_))
+        ));
+
+        let (loc, temp) = locate(&Source::Bytes(
+            Arc::from(&b"data"[..]),
+            "/../../tmp/victim".into(),
+        ))
+        .expect("non-empty bytes create temp file");
+        let temp = temp.expect("temp file guard");
+        assert_eq!(loc, temp.0.to_string_lossy());
+        assert!(temp.0.starts_with(std::env::temp_dir()));
+        assert_eq!(temp.0.extension().and_then(|e| e.to_str()), Some("bin"));
+        let path = temp.0.clone();
+        drop(temp);
+        assert!(!path.exists());
+    }
+
+    #[test]
+    fn url_allowlist_permits_http_https_and_rejects_other_schemes_and_controls() {
+        assert!(locate(&Source::Url("http://example.com/v.mp4".into())).is_ok());
+        assert!(locate(&Source::Url("HTTPS://example.com/v.mp4".into())).is_ok());
+        assert!(matches!(
+            locate(&Source::Url("file:///C:/Windows/win.ini".into())),
+            Err(MediaError::Failed(_))
+        ));
+        assert!(matches!(
+            locate(&Source::Url("smb://server/share/v.mp4".into())),
+            Err(MediaError::Failed(_))
+        ));
+        assert!(matches!(
+            locate(&Source::Url("\\\\server\\share\\v.mp4".into())),
+            Err(MediaError::Failed(_))
+        ));
+        assert!(matches!(
+            locate(&Source::Url("https://example.com/v\r\n.mp4".into())),
+            Err(MediaError::Failed(_))
+        ));
+    }
+
+    #[test]
+    fn d3d11_dims_and_readback_bounds_reject_invalid_layouts() {
+        assert_eq!(checked_frame_dims((1920, 1080)), Some((1920, 1080)));
+        assert_eq!(checked_frame_dims((0, 1080)), None);
+        assert_eq!(checked_frame_dims((1920, 0)), None);
+        assert_eq!(checked_frame_dims((i32::MAX as u32 + 1, 1)), None);
+
+        assert_eq!(checked_readback_layout(4, 2, 16), Some((16, 32)));
+        assert_eq!(checked_readback_layout(4, 2, 32), Some((16, 32)));
+        assert_eq!(checked_readback_layout(0, 2, 16), None);
+        assert_eq!(checked_readback_layout(4, 0, 16), None);
+        assert_eq!(checked_readback_layout(4, 2, 12), None);
+        assert_eq!(checked_readback_layout(usize::MAX, 2, usize::MAX), None);
+    }
+
+    #[test]
+    fn downmix_pcm_bytes_handles_unaligned_f32_and_i16_buffers() {
+        // Offset by 1 byte to guarantee misaligned input for both f32 and i16.
+        let mut f32_buf = vec![0xAAu8];
+        for sample in [0.5f32, -0.5, 1.0, f32::NAN] {
+            f32_buf.extend_from_slice(&sample.to_ne_bytes());
+        }
+        let mut mono = Vec::new();
+        downmix_pcm_bytes(&f32_buf[1..], 2, true, &mut mono);
+        assert_eq!(mono.len(), 2);
+        assert!((mono[0] - 0.0).abs() < 1e-6);
+        assert!((mono[1] - 0.5).abs() < 1e-6);
+
+        let mut i16_buf = vec![0xBBu8];
+        for sample in [i16::MAX, i16::MAX, 0i16, i16::MAX] {
+            i16_buf.extend_from_slice(&sample.to_ne_bytes());
+        }
+        let mut mono_i16 = Vec::new();
+        downmix_pcm_bytes(&i16_buf[1..], 2, false, &mut mono_i16);
+        assert_eq!(mono_i16.len(), 2);
+        assert!((mono_i16[0] - 1.0).abs() < 1e-5);
+        assert!((mono_i16[1] - 0.5).abs() < 1e-5);
+
+        let mut empty = Vec::new();
+        downmix_pcm_bytes(&f32_buf[1..], 0, true, &mut empty);
+        assert!(empty.is_empty());
+    }
+
+    #[test]
+    fn non_finite_volume_seek_and_level_values_are_guarded() {
+        assert_eq!(sanitize_volume(f32::NAN), 0.0);
+        assert_eq!(sanitize_volume(f32::INFINITY), 0.0);
+        assert_eq!(sanitize_volume(f32::NEG_INFINITY), 0.0);
+        assert_eq!(sanitize_volume(-1.0), 0.0);
+        assert_eq!(sanitize_volume(0.25), 0.25);
+        assert_eq!(sanitize_volume(2.0), 1.0);
+
+        assert_eq!(sanitize_seek(f64::NAN), 0.0);
+        assert_eq!(sanitize_seek(f64::INFINITY), 0.0);
+        assert_eq!(sanitize_seek(f64::NEG_INFINITY), 0.0);
+        assert_eq!(sanitize_seek(-1.0), 0.0);
+        assert_eq!(sanitize_seek(3.5), 3.5);
+
+        assert_eq!(sanitize_level(f32::NAN), 0.0);
+        assert_eq!(sanitize_level(f32::INFINITY), 0.0);
+        assert_eq!(sanitize_level(f32::NEG_INFINITY), 0.0);
+        assert_eq!(sanitize_level(-0.1), 0.0);
+        assert_eq!(sanitize_level(0.75), 0.75);
+        assert_eq!(sanitize_level(1.5), 1.0);
     }
 }
