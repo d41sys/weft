@@ -223,6 +223,80 @@ fn the_pointer_opens_a_submenu_when_it_has_rested_on_its_item_and_not_before() {
 }
 
 #[test]
+fn leaving_the_menu_before_the_delay_cancels_the_pending_submenu() {
+    // Moving the pointer off the menu onto the page before `submenu_delay` expires must not open
+    // the submenu.
+    let mut rt = opened();
+    let a = centre(&mut rt, "m:1");
+    let page = rt.rect_of("page").unwrap();
+    rt.pointer_move(a.x, a.y);
+    wait(&mut rt, delay() * 0.5);
+    assert!(!present(&mut rt, "m:1:sub"));
+    rt.pointer_move(page.right() - 5.0, page.bottom() - 5.0);
+    wait(&mut rt, delay() * 2.0);
+    assert!(!present(&mut rt, "m:1:sub"), "did not open after leaving");
+    assert!(!rt.submenu_open("m:1"));
+    assert!(!rt.is_animating(), "settled to 0 Hz idle");
+
+    // Leaving the window altogether also prevents the pending submenu from opening.
+    let mut rt = opened();
+    let a = centre(&mut rt, "m:1");
+    rt.pointer_move(a.x, a.y);
+    wait(&mut rt, delay() * 0.5);
+    rt.pointer_leave();
+    wait(&mut rt, delay() * 2.0);
+    assert!(
+        !present(&mut rt, "m:1:sub"),
+        "did not open after pointer_leave"
+    );
+    assert!(!rt.submenu_open("m:1"));
+    assert!(!rt.is_animating(), "settled to 0 Hz idle");
+}
+
+#[test]
+fn moving_focus_with_the_keyboard_before_the_delay_cancels_stale_hover_timers() {
+    // Hovering an item with a submenu (when no submenu is open yet) and then moving focus away
+    // with ArrowDown must cancel the pending submenu even though the pointer stays parked on it.
+    let mut rt = opened();
+    let a = centre(&mut rt, "m:1");
+    rt.pointer_move(a.x, a.y);
+    assert_eq!(focused(&rt), "m:1");
+    wait(&mut rt, delay() * 0.5);
+    key(&mut rt, "ArrowDown");
+    assert_eq!(focused(&rt), "m:2");
+    wait(&mut rt, delay() * 2.0);
+    assert!(
+        !present(&mut rt, "m:1:sub"),
+        "pending submenu was cancelled when keyboard focus moved away"
+    );
+    assert!(!rt.submenu_open("m:1"));
+    assert_eq!(focused(&rt), "m:2");
+    assert!(!rt.is_animating(), "settled to 0 Hz idle");
+
+    // A deferred hover timer (pointer resting on another item inside the safe triangle) is also
+    // cancelled when keyboard focus moves elsewhere.
+    let mut rt = opened();
+    let item = rt.rect_of("m:1").unwrap();
+    rt.pointer_move(item.right() - 12.0, item.center().y);
+    wait(&mut rt, delay() * 1.5);
+    let sub = rt.rect_of("m:1:sub").expect("submenu open");
+    let below = rt.rect_of("m:2").unwrap();
+    rt.pointer_move(sub.x - 8.0, below.y + 4.0);
+    wait(&mut rt, delay() * 0.5);
+    assert!(present(&mut rt, "m:1:sub"));
+    key(&mut rt, "ArrowUp");
+    assert_eq!(focused(&rt), "m:0");
+    assert!(!present(&mut rt, "m:1:sub"));
+    wait(&mut rt, delay() * 2.0);
+    assert_eq!(
+        focused(&rt),
+        "m:0",
+        "deferred hover item did not steal focus after keyboard moved away"
+    );
+    assert!(!rt.is_animating(), "settled to 0 Hz idle");
+}
+
+#[test]
 fn the_pointer_moving_to_another_item_closes_the_submenu_of_the_one_it_left() {
     let mut rt = opened();
     let a = centre(&mut rt, "m:1");
@@ -423,4 +497,70 @@ fn the_item_that_opens_a_submenu_says_so_to_tools() {
         find(&tree, "m:1:sub").is_some(),
         "the submenu is in the tree"
     );
+}
+
+#[test]
+fn a_modal_above_a_menu_closes_its_open_submenu_and_blocks_it() {
+    use weft_core::{Role, overlay};
+
+    #[derive(Default)]
+    struct Layered {
+        menu: bool,
+        modal: bool,
+        log: Vec<String>,
+    }
+
+    fn layered_view(s: &Layered, cx: &Cx) -> El<Layered> {
+        let mut root = col().size(600.0, 400.0).pad(10.0).child(
+            el().key("trigger")
+                .size(80.0, 24.0)
+                .focusable()
+                .on_press(|s: &mut Layered| s.menu = true),
+        );
+        if s.menu {
+            let items = vec![
+                MenuItem::new("New").on_press(|s: &mut Layered| s.log.push("New".into())),
+                MenuItem::new("Share").submenu(vec![
+                    MenuItem::new("Mail").on_press(|s: &mut Layered| s.log.push("Mail".into())),
+                ]),
+            ];
+            root = root.child(menu(cx, "m", "trigger", items, |s: &mut Layered| {
+                s.menu = false
+            }));
+        }
+        if s.modal {
+            root = root.child(
+                overlay()
+                    .key("modal")
+                    .role(Role::Dialog)
+                    .size(120.0, 60.0)
+                    .child(el().key("modal-body").size(80.0, 24.0)),
+            );
+        }
+        root
+    }
+
+    let mut rt = Runtime::new(Layered::default(), layered_view, (600.0, 400.0), 1.0, false);
+    rt.press_key("trigger");
+    rt.frame();
+    let share = rt.rect_of("m:1").unwrap().center();
+    rt.pointer_move(share.x, share.y);
+    let mut left = delay() * 1.5;
+    while left > 1e-4 {
+        let step = left.min(1.0 / 60.0);
+        rt.advance(step);
+        rt.frame();
+        left -= step;
+    }
+    let mail = rt.rect_of("m:1:sub:0").expect("submenu opened").center();
+
+    // Open an unfocusable modal dialog on top of the menu: focus clears, submenu closes,
+    // and clicking where the submenu was cannot pierce through.
+    rt.update(|s, _| s.modal = true);
+    rt.frame();
+    assert!(!rt.submenu_open("m:1"), "modal focus change closes submenu");
+    assert!(rt.rect_of("m:1:sub:0").is_none());
+    rt.press_at(mail.x, mail.y);
+    rt.frame();
+    assert!(rt.state().log.is_empty());
 }

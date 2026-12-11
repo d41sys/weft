@@ -273,19 +273,33 @@ impl RuntimeCore {
         }
     }
 
+    /// Whether the line of node `i` holding `byte` reads right to left.
+    fn is_rtl(&self, i: usize, byte: usize) -> bool {
+        self.nodes[i]
+            .text
+            .as_deref()
+            .and_then(|l| l.lines.get(l.line_of(byte.min(l.text_len))))
+            .map_or(self.nodes[i].rtl, |line| line.rtl)
+    }
+
     /// The end of the selection a Left or Right goes to: the earlier for Left, the later for
     /// Right (on the screen: for a right-to-left paragraph it is the other, as in a field).
     fn collapse_to(&self, sel: &Selection, step: Step, flags: &Flags) -> Option<At> {
         let (a, b) = sel.ordered();
         let right = step == Step::In(Motion::VisualRight);
-        let pos = if right { b } else { a };
-        match self.resolve(pos) {
+        let at_of = |pos: &crate::select::Pos| match self.resolve(pos) {
             Resolved::Unit(i) if flags.unit[i] => {
                 let text = self.nodes[i].props.text.as_deref()?;
                 Some((i, byte_of_grapheme(text, pos.offset)))
             }
             _ => None,
-        }
+        };
+        let rtl = at_of(&sel.focus)
+            .or_else(|| at_of(a))
+            .or_else(|| at_of(b))
+            .is_some_and(|(i, byte)| self.is_rtl(i, byte));
+        let pos = if right != rtl { b } else { a };
+        at_of(pos)
     }
 
     /// The text of node `i` as a buffer with its lines, to move in by the rules of a field.
@@ -338,13 +352,13 @@ impl RuntimeCore {
                 }
                 // At the end of a text the key goes on to the next, at its start to the one
                 // before, by a letter or a word, a line or a paragraph the way it was going.
-                let forward = matches!(
-                    motion,
-                    Motion::VisualRight
-                        | Motion::VisualWordRight
-                        | Motion::LineRight
-                        | Motion::LineEnd
-                );
+                let rtl = weft_edit::LineNav::rtl_at(&lines, byte);
+                let forward = match motion {
+                    Motion::VisualRight | Motion::VisualWordRight | Motion::LineRight => !rtl,
+                    Motion::VisualLeft | Motion::VisualWordLeft | Motion::LineLeft => rtl,
+                    Motion::LineEnd | Motion::Right | Motion::WordRight => true,
+                    _ => false,
+                };
                 let crossing = matches!(
                     motion,
                     Motion::VisualLeft

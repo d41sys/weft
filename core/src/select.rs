@@ -237,7 +237,7 @@ impl Selection {
 /// How many graphemes `text` has before byte `at`.
 pub(crate) fn graphemes_before(text: &str, at: usize) -> usize {
     let at = at.min(text.len());
-    if text.is_ascii() {
+    if text.is_ascii() && !text.as_bytes().contains(&b'\r') {
         return at;
     }
     let (mut n, mut i) = (0, 0);
@@ -253,7 +253,7 @@ pub(crate) fn byte_of_grapheme(text: &str, n: usize) -> usize {
     if n == END {
         return text.len();
     }
-    if text.is_ascii() {
+    if text.is_ascii() && !text.as_bytes().contains(&b'\r') {
         return n.min(text.len());
     }
     let mut i = 0;
@@ -344,6 +344,38 @@ mod tests {
         assert_eq!(byte_of_grapheme(t, 99), t.len());
         assert_eq!(byte_of_grapheme(t, END), t.len());
         assert_eq!(byte_of_grapheme("abc", 2), 2);
+    }
+
+    #[test]
+    fn ascii_crlf_keeps_cr_and_lf_as_one_grapheme() {
+        // UAX #29 GB3: CR × LF must be one grapheme cluster even in pure-ASCII text.
+        assert_eq!(graphemes_before("a\r\nb", 0), 0);
+        assert_eq!(graphemes_before("a\r\nb", 1), 1);
+        assert_eq!(graphemes_before("a\r\nb", 3), 2);
+        assert_eq!(graphemes_before("a\r\nb", 4), 3);
+        assert_eq!(
+            graphemes_before("a\r\nb", 3),
+            graphemes_before("a\r\né", 3),
+            "ASCII fast path must match Unicode path for CRLF"
+        );
+
+        assert_eq!(byte_of_grapheme("a\r\nb", 0), 0);
+        assert_eq!(byte_of_grapheme("a\r\nb", 1), 1);
+        assert_eq!(byte_of_grapheme("a\r\nb", 2), 3);
+        assert_eq!(byte_of_grapheme("a\r\nb", 3), 4);
+        assert_eq!(
+            byte_of_grapheme("a\r\nb", 2),
+            byte_of_grapheme("a\r\né", 2),
+            "ASCII fast path must not split CRLF"
+        );
+
+        assert_eq!(graphemes_before("\r\n", 2), 1);
+        assert_eq!(byte_of_grapheme("\r\n", 1), 2);
+        assert_eq!(graphemes_before("a\r\n\r\nb", 6), 4);
+        assert_eq!(byte_of_grapheme("a\r\n\r\nb", 3), 5);
+        // Standalone CR is still one grapheme.
+        assert_eq!(graphemes_before("a\rb", 2), 2);
+        assert_eq!(byte_of_grapheme("a\rb", 2), 2);
     }
 
     #[test]

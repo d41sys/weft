@@ -93,12 +93,21 @@ impl RuntimeCore {
         done
     }
 
+    fn resolve_path(&self, ids: &[NodeId]) -> Vec<usize> {
+        ids.iter().filter_map(|&id| self.index_of(id)).collect()
+    }
+
     fn secondary(&mut self, x: f32, y: f32) -> bool {
         self.ensure_layout();
         let p = Point::new(x, y);
         self.pointer = Some(p);
         let mut path = self.path_at(p);
+        let mut path_ids: Vec<NodeId> = path
+            .iter()
+            .filter_map(|&i| self.nodes.get(i).map(|n| n.id))
+            .collect();
         self.set_hover(&path);
+        path = self.resolve_path(&path_ids);
         self.tip_hide();
         self.keyboard = false;
         if let Some(o) = self.top_overlay()
@@ -110,7 +119,12 @@ impl RuntimeCore {
             }
             self.ensure_layout();
             path = self.path_at(p);
+            path_ids = path
+                .iter()
+                .filter_map(|&i| self.nodes.get(i).map(|n| n.id))
+                .collect();
             self.set_hover(&path);
+            path = self.resolve_path(&path_ids);
             if let Some(o) = self.top_overlay()
                 && !self.in_top(&path, o)
             {
@@ -118,6 +132,7 @@ impl RuntimeCore {
             }
         }
         self.dismiss_quiet(&path);
+        path = self.resolve_path(&path_ids);
         if path.iter().any(|&i| self.nodes[i].props.disabled) {
             return false;
         }
@@ -135,6 +150,10 @@ impl RuntimeCore {
                 .find(|&&i| self.nodes[i].props.focusable)
                 .map(|&i| self.nodes[i].id);
             self.set_focus(focus, false);
+            path = self.resolve_path(&path_ids);
+            if path.iter().any(|&i| self.nodes[i].props.disabled) {
+                return false;
+            }
         }
         // A mark of a field that has a menu of its own for marks.
         if let Some(fi) = path
@@ -268,9 +287,13 @@ impl RuntimeCore {
                 None => false,
             };
         }
+        let focus_id = self.nodes[f].id;
         if let Some(c) = self.ime_cursor_rect() {
             at = Point::new(c.x, c.bottom());
         }
+        let Some(f) = self.index_of(focus_id) else {
+            return false;
+        };
         let head = self.nodes[f]
             .field
             .as_deref()
@@ -471,15 +494,17 @@ impl RuntimeCore {
 
     /// Does what an item of the menu of a field chose, to that field, which has the focus again.
     pub(super) fn run_field_edit(&mut self, id: NodeId, command: EditCommand) {
-        let Some(fi) = self.index_of(id) else { return };
+        if self.index_of(id).is_none() {
+            return;
+        }
         if self.focus != Some(id) {
             self.set_focus(Some(id), false);
         }
-        let composing = self.nodes[fi]
-            .field
-            .as_deref()
-            .is_some_and(|f| f.buf.is_composing());
-        if composing {
+        let Some(fi) = self.index_of(id) else { return };
+        let Some(field) = self.nodes[fi].field.as_deref() else {
+            return;
+        };
+        if field.buf.is_composing() {
             return;
         }
         self.field_intent(

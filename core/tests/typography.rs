@@ -153,3 +153,74 @@ fn each_style_of_line_is_drawn_as_its_shapes_in_its_colour_and_thickness() {
         .expect("the wave");
     assert_eq!(wave.stroke.width, 2.0);
 }
+
+#[test]
+fn degenerate_decoration_thickness_stays_bounded_and_finite() {
+    let mut rt = runtime(|_, _| {
+        col().child(
+            rich([
+                span("aaaaaaaaaa").underline_with(Line::dotted().thickness(1e-20)),
+                span(" "),
+                span("aaaaaaaaaa").underline_with(Line::dashed().thickness(1e-20)),
+                span(" "),
+                span("aaaaaaaaaa").underline_with(Line::wavy().thickness(1e-20)),
+                span(" "),
+                span("aaaaaaaaaa").underline_with(Line::solid().thickness(f32::NAN)),
+                span(" "),
+                span("aaaaaaaaaa").underline_with(Line::double().thickness(-2.0)),
+            ])
+            .font_size(14.0),
+        )
+    });
+    let list = rt.frame().clone();
+    assert!(
+        list.cmds.len() < 10_000,
+        "commands stay bounded: {}",
+        list.cmds.len()
+    );
+    for cmd in &list.cmds {
+        match cmd {
+            Cmd::Rect { rect, .. } => {
+                assert!(
+                    rect.x.is_finite()
+                        && rect.y.is_finite()
+                        && rect.w.is_finite()
+                        && rect.h.is_finite(),
+                    "non-finite rect {rect:?}"
+                );
+            }
+            Cmd::Path { path, stroke, .. } => {
+                if let Some(s) = stroke {
+                    assert!(s.stroke.width.is_finite() && s.stroke.width > 0.0);
+                }
+                for seg in path.segments() {
+                    match *seg {
+                        weft_gfx::Seg::Move(p) | weft_gfx::Seg::Line(p) => {
+                            assert!(p.x.is_finite() && p.y.is_finite());
+                        }
+                        weft_gfx::Seg::Quad(c, p) => {
+                            assert!(
+                                c.x.is_finite()
+                                    && c.y.is_finite()
+                                    && p.x.is_finite()
+                                    && p.y.is_finite()
+                            );
+                        }
+                        weft_gfx::Seg::Cubic(c1, c2, p) => {
+                            assert!(
+                                c1.x.is_finite()
+                                    && c1.y.is_finite()
+                                    && c2.x.is_finite()
+                                    && c2.y.is_finite()
+                                    && p.x.is_finite()
+                                    && p.y.is_finite()
+                            );
+                        }
+                        weft_gfx::Seg::Close => {}
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+}

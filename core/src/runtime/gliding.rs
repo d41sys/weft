@@ -39,11 +39,14 @@ impl RuntimeCore {
     pub fn notch_px(&self) -> f32 {
         self.wheel_settings
             .notch
+            .filter(|n| n.is_finite() && *n > 0.0)
             .or_else(|| {
                 self.sys
                     .settings
                     .wheel_lines
+                    .filter(|lines| lines.is_finite() && *lines > 0.0)
                     .map(|lines| lines * LINE as f32)
+                    .filter(|px| px.is_finite() && *px > 0.0)
             })
             .unwrap_or(NOTCH)
     }
@@ -67,7 +70,9 @@ impl RuntimeCore {
     pub fn wheel_with(&mut self, at: Point, delta: WheelDelta, mods: Mods) -> bool {
         self.note(Why::Input);
         self.ensure_layout();
-        let (dx, dy) = delta.px(self.notch_px());
+        let (raw_dx, raw_dy) = delta.px(self.notch_px());
+        let dx = if raw_dx.is_finite() { raw_dx } else { 0.0 };
+        let dy = if raw_dy.is_finite() { raw_dy } else { 0.0 };
         let smooth =
             self.wheel_settings.glide && !self.reduced && matches!(delta, WheelDelta::Notches(..));
         let path = self.path_at(at);
@@ -126,7 +131,11 @@ impl RuntimeCore {
         let Some(sc) = self.nodes[si].scroll.as_deref_mut() else {
             return;
         };
-        let to = (x.clamp(0.0, sc.max_x), y.clamp(0.0, sc.max_y));
+        // A place that is no number keeps the view where it is.
+        let to = (
+            if x.is_finite() { x } else { sc.x }.clamp(0.0, sc.max_x),
+            if y.is_finite() { y } else { sc.y }.clamp(0.0, sc.max_y),
+        );
         let vel = sc.glide.map_or((0.0, 0.0), |g| g.vel);
         let near = (to.0 - sc.x).abs() < GLIDE_NEAR && (to.1 - sc.y).abs() < GLIDE_NEAR;
         sc.glide = if near && vel == (0.0, 0.0) {
@@ -143,7 +152,8 @@ impl RuntimeCore {
             return;
         }
         self.update_centres();
-        let omega = f64::from(self.theme.motion.spring_gentle.stiffness).sqrt();
+        let stiffness = self.theme.motion.spring_gentle.stiffness;
+        let omega = (stiffness.is_finite() && stiffness > 0.0).then(|| f64::from(stiffness).sqrt());
         let dt = f64::from(seconds.min(MAX_STEP));
         let mut moved = false;
         let mut any = false;
@@ -156,10 +166,15 @@ impl RuntimeCore {
             };
             // The content may have become shorter than the place it was going to.
             let to = (g.to.0.min(sc.max_x), g.to.1.min(sc.max_y));
-            let (x, vx) = spring_step(sc.x, g.vel.0, to.0, omega, dt);
-            let (y, vy) = spring_step(sc.y, g.vel.1, to.1, omega, dt);
-            let done = (x, y) == to;
-            sc.glide = (!done).then_some(Glide { to, vel: (vx, vy) });
+            // A spring with no stiffness to pull is there at once.
+            let (x, y, done, next_vel) = if let Some(omega) = omega {
+                let (x, vx) = spring_step(sc.x, g.vel.0, to.0, omega, dt);
+                let (y, vy) = spring_step(sc.y, g.vel.1, to.1, omega, dt);
+                (x, y, (x, y) == to, (vx, vy))
+            } else {
+                (to.0, to.1, true, (0.0, 0.0))
+            };
+            sc.glide = (!done).then_some(Glide { to, vel: next_vel });
             any |= !done;
             self.gliding = true;
             moved |= self.set_offset(si, x, y);
@@ -268,5 +283,90 @@ impl RuntimeCore {
                 Some((si, sc.x, y, built.is_some()))
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::scroll::{NOTCH, WheelSettings};
+    use crate::{Cx, El, Runtime, SystemSettings, col, el};
+
+    fn glide_runtime() -> Runtime<()> {
+        fn view(_: &(), _: &Cx) -> El<()> {
+            col()
+                .key("s")
+                .size(200.0, 100.0)
+                .scroll_y()
+                .child(el().size(200.0, 600.0))
+        }
+        let mut rt = Runtime::new((), view, (400.0, 300.0), 1.0, false);
+        rt.frame();
+        rt
+    }
+
+    #[test]
+    fn notch_px_rejects_non_finite_and_non_positive_values() {
+        let mut rt = glide_runtime();
+        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 0.0, -40.0] {
+            rt.set_wheel(WheelSettings {
+                notch: Some(bad),
+                glide: true,
+            });
+            assert_eq!(rt.notch_px(), NOTCH, "bad notch {bad} must fall back");
+        }
+        rt.set_wheel(WheelSettings {
+            notch: None,
+            glide: true,
+        });
+        for bad_lines in [
+            f32::NAN,
+            f32::INFINITY,
+            f32::NEG_INFINITY,
+            0.0,
+            -3.0,
+            f32::MAX,
+        ] {
+            rt.set_system(SystemSettings {
+                wheel_lines: Some(bad_lines),
+                ..Default::default()
+            });
+            assert_eq!(
+                rt.notch_px(),
+                NOTCH,
+                "bad wheel_lines {bad_lines} must fall back"
+            );
+        }
+    }
+
+    #[test]
+    fn glides_settle_at_once_on_invalid_stiffness_or_no_number() {
+        for bad_stiffness in [
+            f32::NAN,
+            f32::INFINITY,
+            f32::NEG_INFINITY,
+            0.0,
+            -50.0,
+            f32::MAX,
+        ] {
+            let mut rt = glide_runtime();
+            rt.core.theme.motion.spring_gentle.stiffness = bad_stiffness;
+            let si = rt.core.find_key("s").expect("scroller");
+            rt.core.glide_to(si, 0.0, 150.0);
+            assert!(rt.core.is_gliding());
+            rt.core.step_glides(1.0 / 60.0);
+            assert!(
+                !rt.core.is_gliding(),
+                "stiffness {bad_stiffness} must settle to 0 Hz idle"
+            );
+            let sc = rt.core.nodes[si].scroll.as_deref().unwrap();
+            assert!(sc.glide.is_none());
+            assert_eq!(sc.y, 150.0);
+        }
+
+        // A place that is no number starts no glide.
+        let mut rt = glide_runtime();
+        let si = rt.core.find_key("s").expect("scroller");
+        rt.core.glide_to(si, f64::NAN, f64::NAN);
+        assert!(!rt.core.is_gliding());
     }
 }

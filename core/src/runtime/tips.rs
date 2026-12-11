@@ -25,7 +25,36 @@ pub(super) struct Tip {
     dismissed: bool,
 }
 
+/// Sanitizes `Motion::tooltip_delay` so non-finite or negative delays do not spin `tip_delay`.
+fn tip_wait(delay: f32) -> f64 {
+    let d = f64::from(delay);
+    if d.is_finite() { d.max(0.0) } else { 0.0 }
+}
+
+/// Sanitizes `El::tooltip_max_width`, falling back to `TIP_WIDTH` for non-positive or non-finite values.
+fn tip_width(width: Option<f32>) -> f32 {
+    match width {
+        Some(w) if w.is_finite() && w > 0.0 => w,
+        _ => TIP_WIDTH,
+    }
+}
+
 impl RuntimeCore {
+    /// Whether node `i` is not leaving and has non-empty tooltip text.
+    fn has_live_tip(&self, i: usize) -> bool {
+        !self.is_leaving(i)
+            && self.nodes[i]
+                .props
+                .tooltip
+                .as_deref()
+                .is_some_and(|s| !s.trim().is_empty())
+    }
+
+    /// Resolves `id` to a live, non-leaving node index with non-empty tooltip text.
+    fn live_tip(&self, id: NodeId) -> Option<usize> {
+        self.index_of(id).filter(|&i| self.has_live_tip(i))
+    }
+
     /// The pointer is on the nodes of `path` (root first): starts the wait for the innermost
     /// one that has a tooltip, or ends the tooltip when there is none.
     pub(super) fn tip_follow(&mut self, path: &[usize]) {
@@ -33,7 +62,7 @@ impl RuntimeCore {
             .iter()
             .rev()
             .copied()
-            .find(|&i| self.nodes[i].props.tooltip.is_some())
+            .find(|&i| self.has_live_tip(i))
             .map(|i| self.nodes[i].id);
         if self.tip.as_ref().map(|t| t.id) == target {
             return;
@@ -61,7 +90,17 @@ impl RuntimeCore {
 
     /// Shows the tooltip when the pointer has waited long enough.
     pub(super) fn tip_tick(&mut self) {
-        let delay = f64::from(self.theme.motion.tooltip_delay);
+        let Some(id) = self.tip.as_ref().map(|t| t.id) else {
+            return;
+        };
+        if self.live_tip(id).is_none() {
+            let was_shown = self.tip.take().is_some_and(|t| t.shown);
+            if was_shown {
+                self.state_changed();
+            }
+            return;
+        }
+        let delay = tip_wait(self.theme.motion.tooltip_delay);
         let clock = self.clock;
         let Some(t) = &mut self.tip else { return };
         if !t.shown && !t.dismissed && clock - t.since >= delay {
@@ -72,22 +111,27 @@ impl RuntimeCore {
 
     /// Seconds until the tooltip shows, when the pointer is waiting for one.
     pub(crate) fn tip_delay(&self) -> Option<f32> {
-        let t = self.tip.as_ref().filter(|t| !t.shown && !t.dismissed)?;
-        let left = f64::from(self.theme.motion.tooltip_delay) - (self.clock - t.since);
+        let t = self
+            .tip
+            .as_ref()
+            .filter(|t| !t.shown && !t.dismissed && self.live_tip(t.id).is_some())?;
+        let left = tip_wait(self.theme.motion.tooltip_delay) - (self.clock - t.since);
         Some(left.max(0.0) as f32)
     }
 
     /// Whether a tooltip is on screen.
     pub fn tooltip_shown(&self) -> bool {
-        self.tip.as_ref().is_some_and(|t| t.shown)
+        self.tip
+            .as_ref()
+            .is_some_and(|t| t.shown && self.live_tip(t.id).is_some())
     }
 
     /// The overlay of the tooltip, when it is time for it.
     pub(super) fn tip_el(&self) -> Option<RawEl> {
         let t = self.tip.as_ref().filter(|t| t.shown)?;
-        let i = self.index_of(t.id)?;
+        let i = self.live_tip(t.id)?;
         let words = self.nodes[i].props.tooltip.clone()?;
-        let width = self.nodes[i].props.tooltip_w.unwrap_or(TIP_WIDTH);
+        let width = tip_width(self.nodes[i].props.tooltip_w);
         let th = &self.theme;
         let mut tip = overlay::<()>()
             .key(KEY)

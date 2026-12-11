@@ -47,6 +47,14 @@ pub(crate) struct Grab {
 /// A scroll view settles in at most this many layouts that ask for the next.
 const ROW_TRIES: u8 = 8;
 
+pub(super) fn finite_non_neg(v: f64) -> f64 {
+    if v.is_finite() && v > 0.0 { v } else { 0.0 }
+}
+
+fn finite_non_neg_f32(v: f32) -> f32 {
+    if v.is_finite() && v > 0.0 { v } else { 0.0 }
+}
+
 impl RuntimeCore {
     // ---- What there is ----
 
@@ -119,7 +127,9 @@ impl RuntimeCore {
         let Some(sc) = n.scroll.as_mut() else {
             return false;
         };
-        let (nx, ny) = (x.clamp(0.0, sc.max_x), y.clamp(0.0, sc.max_y));
+        // An offset that is no number keeps the one there is.
+        let nx = if x.is_finite() { x } else { sc.x }.clamp(0.0, sc.max_x);
+        let ny = if y.is_finite() { y } else { sc.y }.clamp(0.0, sc.max_y);
         if (nx - sc.x).abs() < 1e-9 && (ny - sc.y).abs() < 1e-9 {
             return false;
         }
@@ -144,6 +154,8 @@ impl RuntimeCore {
     /// The wheel scrolled by `(dx, dy)` over the view `i`: along the axes it scrolls, as far as
     /// it can. False when it could not move at all, so the wheel goes to the view around it.
     pub(super) fn wheel_scroll(&mut self, i: usize, dx: f32, dy: f32, smooth: bool) -> bool {
+        let dx = if dx.is_finite() { f64::from(dx) } else { 0.0 };
+        let dy = if dy.is_finite() { f64::from(dy) } else { 0.0 };
         let props = self.nodes[i].props.scroll;
         let Some(sc) = self.nodes[i].scroll.as_deref() else {
             return false;
@@ -154,8 +166,8 @@ impl RuntimeCore {
             None => (sc.x, sc.y),
         };
         // The wheel counts in how far the content moves; the offset goes the other way.
-        let x = if props.x { bx - f64::from(dx) } else { bx };
-        let y = if props.y { by - f64::from(dy) } else { by };
+        let x = if props.x { bx - dx } else { bx };
+        let y = if props.y { by - dy } else { by };
         if !smooth {
             return self.set_offset(i, x, y);
         }
@@ -225,8 +237,10 @@ impl RuntimeCore {
         else {
             return false;
         };
+        let dx = if dx.is_finite() { f64::from(dx) } else { 0.0 };
+        let dy = if dy.is_finite() { f64::from(dy) } else { 0.0 };
         let sc = self.nodes[i].scroll.as_deref().expect("a view");
-        let moved = self.set_offset(i, sc.x + f64::from(dx), sc.y + f64::from(dy));
+        let moved = self.set_offset(i, sc.x + dx, sc.y + dy);
         self.after_scroll();
         moved
     }
@@ -463,6 +477,7 @@ impl RuntimeCore {
             return false;
         }
         let mut waiting = Vec::new();
+        let mut again = false;
         for req in std::mem::take(&mut self.scroll_reqs) {
             match req.kind {
                 ReqKind::Into(key, glide) => {
@@ -488,19 +503,25 @@ impl RuntimeCore {
                             waiting.push(ScrollReq {
                                 kind: ReqKind::End(key, tries + 1, max),
                             });
+                            again = true;
                         }
                     }
                 }
                 ReqKind::Match(tries) => {
                     match self.reveal_match_step() {
-                        // Its row comes with a later frame: asked again then.
-                        None => waiting.push(ScrollReq {
+                        // Its row is a placeholder that comes with a later frame: keep the
+                        // request only while placeholders are pending, without forcing extra
+                        // settle passes after the frame's row budget is spent.
+                        None if self.rows_pending => waiting.push(ScrollReq {
                             kind: ReqKind::Match(tries),
                         }),
-                        Some(true) if tries < ROW_TRIES => waiting.push(ScrollReq {
-                            kind: ReqKind::Match(tries + 1),
-                        }),
-                        Some(_) => {}
+                        Some(true) if tries < ROW_TRIES => {
+                            waiting.push(ScrollReq {
+                                kind: ReqKind::Match(tries + 1),
+                            });
+                            again = true;
+                        }
+                        None | Some(_) => {}
                     }
                 }
                 ReqKind::Centre(what) => self.start_centre(what),
@@ -509,11 +530,11 @@ impl RuntimeCore {
                         waiting.push(ScrollReq {
                             kind: ReqKind::Row(key, row, align, tries + 1),
                         });
+                        again = true;
                     }
                 }
             }
         }
-        let again = !waiting.is_empty();
         self.scroll_reqs.extend(waiting);
         again
     }
@@ -566,17 +587,24 @@ impl RuntimeCore {
         let n = &self.nodes[si];
         let (r, b, p) = (n.rect, n.border, n.padding);
         let props = n.props.scroll;
-        let view = ((r.w - b[1] - b[3]).max(0.0), (r.h - b[0] - b[2]).max(0.0));
+        let view = (
+            finite_non_neg_f32(r.w - b[1] - b[3]),
+            finite_non_neg_f32(r.h - b[0] - b[2]),
+        );
         let by_rows = n.list.as_ref().filter(|_| props.y);
-        let mut content = (0.0_f64, by_rows.map_or(0.0, |l| l.heights.total()));
+        let mut content = (
+            0.0_f64,
+            by_rows.map_or(0.0, |l| finite_non_neg(l.heights.total())),
+        );
         for &c in &n.children {
             let cn = &self.nodes[c];
             if cn.leaving || cn.props.overlay.is_some() {
                 continue;
             }
-            content.0 = content
-                .0
-                .max(f64::from(cn.rect.right() + cn.margin.right) - ox);
+            let right = f64::from(cn.rect.right() + cn.margin.right) - ox;
+            if right.is_finite() {
+                content.0 = content.0.max(right);
+            }
             if by_rows.is_none() {
                 // A list is as long as its rows are together, which is not the length it was laid
                 // out with when a row was measured since: what is read goes by the length it has.
@@ -591,22 +619,28 @@ impl RuntimeCore {
                     }
                     None => f64::from(cn.rect.bottom()),
                 };
-                content.1 = content.1.max(bottom + f64::from(cn.margin.bottom) - oy);
+                let end = bottom + f64::from(cn.margin.bottom) - oy;
+                if end.is_finite() {
+                    content.1 = content.1.max(end);
+                }
             }
         }
-        content.0 += f64::from(p[1]);
-        content.1 += if by_rows.is_some() {
-            f64::from(p[0] + p[2])
-        } else {
-            f64::from(p[2])
-        };
+        content.0 = finite_non_neg(content.0 + f64::from(p[1]));
+        content.1 = finite_non_neg(
+            content.1
+                + if by_rows.is_some() {
+                    f64::from(p[0] + p[2])
+                } else {
+                    f64::from(p[2])
+                },
+        );
         let max_x = if props.x {
-            (content.0 - f64::from(view.0)).max(0.0)
+            finite_non_neg(content.0 - f64::from(view.0))
         } else {
             0.0
         };
         let max_y = if props.y {
-            (content.1 - f64::from(view.1)).max(0.0)
+            finite_non_neg(content.1 - f64::from(view.1))
         } else {
             0.0
         };
@@ -629,9 +663,14 @@ impl RuntimeCore {
             });
             let now = by_list.or_else(|| self.index_of(a.id).map(|ci| self.content_pos(ci, si).1));
             if let Some(now) = now
+                && now.is_finite()
+                && a.y.is_finite()
                 && (now - a.y).abs() > 1e-4
             {
-                y = (y + now - a.y).clamp(0.0, reach);
+                let next = y + now - a.y;
+                if next.is_finite() {
+                    y = next.clamp(0.0, reach);
+                }
             }
         }
         if props.stick && !stale && max_y - y < 0.5 {
@@ -881,5 +920,36 @@ impl RuntimeCore {
             any |= sc.fading(tb);
         }
         any
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{Cx, El, Runtime, col, el};
+
+    fn scroll_runtime() -> Runtime<()> {
+        fn view(_: &(), _: &Cx) -> El<()> {
+            col()
+                .key("s")
+                .size(200.0, 100.0)
+                .scroll()
+                .child(el().size(500.0, 400.0))
+        }
+        let mut rt = Runtime::new((), view, (400.0, 300.0), 1.0, false);
+        rt.frame();
+        rt
+    }
+
+    #[test]
+    fn set_offset_keeps_the_offset_for_no_number() {
+        let mut rt = scroll_runtime();
+        let si = rt.core.find_key("s").expect("scroller");
+        assert!(rt.core.set_offset(si, 40.0, 60.0));
+        assert!(!rt.core.set_offset(si, f64::NAN, 60.0));
+        assert!(!rt.core.set_offset(si, 40.0, f64::INFINITY));
+        assert!(!rt.core.set_offset(si, f64::NEG_INFINITY, f64::NAN));
+        let sc = rt.core.nodes[si].scroll.as_deref().unwrap();
+        assert_eq!((sc.x, sc.y), (40.0, 60.0));
+        assert_eq!(rt.core.nodes[si].shift, (-40.0, -60.0));
     }
 }

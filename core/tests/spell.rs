@@ -818,3 +818,112 @@ fn a_script_says_what_was_marked_when_it_is_not_what_it_wanted() {
     assert!(run("speller en the").contains("speller"));
     assert!(run("expect-misspelled area").contains("needs"));
 }
+
+#[test]
+fn ancestor_disabled_field_skips_spellcheck_and_rejects_replace_word() {
+    #[derive(Default)]
+    struct NestedForm {
+        text: String,
+        ancestor_disabled: bool,
+        changes: usize,
+    }
+
+    fn nested_view(s: &NestedForm, _: &Cx) -> El<NestedForm> {
+        col().pad(16.0).fill(Color::WHITE).child(
+            col().disabled(s.ancestor_disabled).child(
+                text_area("nested")
+                    .w(260.0)
+                    .pad(8.0)
+                    .value(&s.text)
+                    .on_change(|s: &mut NestedForm, _, v| {
+                        s.text = v.to_string();
+                        s.changes += 1;
+                    }),
+            ),
+        )
+    }
+
+    // 1. Field starting inside a disabled ancestor never runs spellcheck and has 0 Hz idle delay.
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let mut rt = Runtime::new(
+        NestedForm {
+            text: "the teh cat ".into(),
+            ancestor_disabled: true,
+            changes: 0,
+        },
+        nested_view,
+        (360.0, 240.0),
+        1.0,
+        false,
+    );
+    rt.use_speller(Arc::new(Spy {
+        inner: words(),
+        seen: Arc::clone(&seen),
+    }));
+    rt.frame();
+    assert_eq!(
+        rt.spell_delay(),
+        None,
+        "ancestor-disabled field must not schedule spellcheck"
+    );
+    for _ in 0..60 {
+        rt.advance(1.0 / 60.0);
+    }
+    assert!(seen.lock().unwrap().is_empty());
+    assert!(rt.misspellings("nested").is_empty());
+    assert!(!rt.replace_word("nested", 4..7, "the"));
+    assert_eq!(rt.state().text, "the teh cat ");
+    assert_eq!(rt.state().changes, 0);
+
+    // 2. Field marked while enabled cannot be mutated via replace_word once ancestor disables.
+    let mut rt = Runtime::new(
+        NestedForm {
+            text: "the teh cat ".into(),
+            ancestor_disabled: false,
+            changes: 0,
+        },
+        nested_view,
+        (360.0, 240.0),
+        1.0,
+        false,
+    );
+    rt.use_speller(Arc::new(words()));
+    rt.frame();
+    for _ in 0..40 {
+        rt.advance(1.0 / 60.0);
+    }
+    assert_eq!(rt.misspellings("nested"), one(4..7));
+
+    rt.update(|s, _| s.ancestor_disabled = true);
+    rt.frame();
+    // Even before the next spell_tick runs, misspellings/replace_word honor ancestor disabled.
+    assert!(rt.misspellings("nested").is_empty());
+    assert_eq!(rt.misspelling_at("nested", 5), None);
+    assert_eq!(rt.spell_delay(), None);
+    assert!(!rt.replace_word("nested", 4..7, "the"));
+    assert_eq!(rt.state().text, "the teh cat ");
+    assert_eq!(rt.state().changes, 0);
+
+    // 3. Deferred result arriving after ancestor becomes disabled does not re-mark the field.
+    let mut rt = Runtime::new(
+        NestedForm {
+            text: "the teh cat ".into(),
+            ancestor_disabled: false,
+            changes: 0,
+        },
+        nested_view,
+        (360.0, 240.0),
+        1.0,
+        false,
+    );
+    rt.use_speller_deferred(Arc::new(words()));
+    rt.frame();
+    for _ in 0..40 {
+        rt.advance(1.0 / 60.0);
+    }
+    rt.update(|s, _| s.ancestor_disabled = true);
+    rt.frame();
+    rt.finish_spelling();
+    assert!(rt.misspellings("nested").is_empty());
+    assert!(!rt.replace_word("nested", 4..7, "the"));
+}

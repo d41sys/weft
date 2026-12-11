@@ -324,6 +324,19 @@ fn wipe(text: &mut String) {
     text.zeroize();
 }
 
+fn take_graphemes(s: &str, max: usize) -> (&str, usize) {
+    let mut end = 0;
+    let mut count = 0;
+    for g in s.graphemes(true) {
+        if count == max {
+            return (&s[..end], count);
+        }
+        end += g.len();
+        count += 1;
+    }
+    (s, count)
+}
+
 impl EditBuffer {
     /// Overwrites the text, what undo and redo hold of it and a composition with zeros. A secure
     /// buffer does it when it is dropped, so a password does not outlive its field in memory it
@@ -757,6 +770,11 @@ impl EditBuffer {
             }
         };
         let (anchor, head) = (map(self.anchor), map(self.head));
+        let mapped_extras: Vec<(usize, usize)> = self
+            .extra_cursors
+            .iter()
+            .map(|c| (map(c.anchor), map(c.head)))
+            .collect();
         let delta = new_end as isize - old_end as isize;
         self.marks.retain_mut(|m| {
             if m.range.end <= prefix {
@@ -773,12 +791,27 @@ impl EditBuffer {
             .undo
             .back()
             .is_some_and(|e| e.pos <= prefix && old_end <= e.pos + e.inserted.len());
+        self.text = new;
+        self.preedit = None;
+        let (anchor, head) = self.snap_pair(anchor, head);
+        self.anchor = anchor;
+        self.head = head;
+        self.extra_cursors = mapped_extras
+            .into_iter()
+            .map(|(a, h)| {
+                let (anchor, head) = self.snap_pair(a, h);
+                Cursor { anchor, head }
+            })
+            .collect();
+        self.normalize_cursors();
         if inside_last {
             if let Some(e) = self.undo.back_mut() {
                 let from = prefix - e.pos;
                 let to = old_end - e.pos;
-                e.inserted.replace_range(from..to, &new[prefix..new_end]);
-                e.after = (head, head);
+                e.inserted
+                    .replace_range(from..to, &self.text[prefix..new_end]);
+                e.after = (self.anchor, self.head);
+                e.extra_after.clone_from(&self.extra_cursors);
                 e.marks_after.clone_from(&self.marks);
             }
             if self
@@ -792,10 +825,6 @@ impl EditBuffer {
             self.undo.clear();
         }
         self.redo.clear();
-        self.text = new;
-        self.preedit = None;
-        self.anchor = self.snap(anchor);
-        self.head = self.snap(head);
         self.reset_goal();
         self.revision += 1;
         true
@@ -1508,17 +1537,9 @@ impl EditBuffer {
         let Some(max) = self.max_len else {
             return s;
         };
-        let used = self.text.graphemes(true).count()
-            - self.text[replacing.clone()].graphemes(true).count();
-        let allowed = max.saturating_sub(used);
-        let mut end = 0;
-        for (n, g) in s.graphemes(true).enumerate() {
-            if n == allowed {
-                return &s[..end];
-            }
-            end += g.len();
-        }
-        s
+        let used = self.text[..replacing.start].graphemes(true).count()
+            + self.text[replacing.end..].graphemes(true).count();
+        take_graphemes(s, max.saturating_sub(used)).0
     }
 
     /// Applies an edit across all active cursors in one atomic undoable transaction.
@@ -1555,6 +1576,24 @@ impl EditBuffer {
                 continue;
             }
             clean.push((r, s, is_primary));
+        }
+        if let Some(max) = self.max_len {
+            let mut kept = 0;
+            let mut pos = 0;
+            for (r, _, _) in &clean {
+                kept += self.text[pos..r.start].graphemes(true).count();
+                pos = r.end;
+            }
+            kept += self.text[pos..].graphemes(true).count();
+            let mut remaining = max.saturating_sub(kept);
+            for (_, s, _) in &mut clean {
+                if !s.is_empty() {
+                    let (prefix, used) = take_graphemes(s, remaining);
+                    let keep_len = prefix.len();
+                    s.truncate(keep_len);
+                    remaining -= used;
+                }
+            }
         }
         if clean.iter().all(|(r, s, _)| r.is_empty() && s.is_empty()) {
             return;

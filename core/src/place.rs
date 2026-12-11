@@ -149,6 +149,14 @@ pub struct Placed {
     pub room: Size,
 }
 
+fn non_neg_finite(v: f32) -> f32 {
+    if v.is_finite() && v > 0.0 { v } else { 0.0 }
+}
+
+fn finite_or_zero(v: f32) -> f32 {
+    if v.is_finite() { v } else { 0.0 }
+}
+
 /// Places a box of `size` against `anchor` inside a window of `window`.
 ///
 /// The box goes on `p.side` when the room there is as big as it is along that axis. Otherwise
@@ -156,15 +164,32 @@ pub struct Placed {
 /// with more room, and `fits` says it is cut. Across the axis it lines up as `p.cross` says and
 /// is then moved as little as it takes to be inside the window's margin.
 pub fn place(anchor: Rect, size: Size, window: Size, p: &Placement) -> Placed {
-    let (x0, y0) = (p.margin, p.margin);
-    let (x1, y1) = (window.w - p.margin, window.h - p.margin);
+    let win_w = f64::from(non_neg_finite(window.w));
+    let win_h = f64::from(non_neg_finite(window.h));
+    let size_w = f64::from(non_neg_finite(size.w));
+    let size_h = f64::from(non_neg_finite(size.h));
+    let margin = f64::from(non_neg_finite(p.margin));
+    let gap = f64::from(non_neg_finite(p.gap));
+    let ax = f64::from(finite_or_zero(anchor.x));
+    let ay = f64::from(finite_or_zero(anchor.y));
+    let aw = f64::from(non_neg_finite(anchor.w));
+    let ah = f64::from(non_neg_finite(anchor.h));
+    let a_right = ax + aw;
+    let a_bottom = ay + ah;
+
+    let mx = margin.min(win_w * 0.5);
+    let my = margin.min(win_h * 0.5);
+    let (x0, y0) = (mx, my);
+    let (x1, y1) = (win_w - mx, win_h - my);
+    let span_x = (x1 - x0).max(0.0);
+    let span_y = (y1 - y0).max(0.0);
     let room_of = |side: Side| match side {
-        Side::Bottom => y1 - (anchor.bottom() + p.gap),
-        Side::Top => (anchor.y - p.gap) - y0,
-        Side::Right | Side::End => x1 - (anchor.right() + p.gap),
-        Side::Left | Side::Start => (anchor.x - p.gap) - x0,
+        Side::Bottom => y1 - (a_bottom + gap),
+        Side::Top => (ay - gap) - y0,
+        Side::Right | Side::End => x1 - (a_right + gap),
+        Side::Left | Side::Start => (ax - gap) - x0,
     };
-    let need = |side: Side| if side.vertical() { size.h } else { size.w };
+    let need = |side: Side| if side.vertical() { size_h } else { size_w };
     let first = p.side.physical(p.rtl);
     let second = first.opposite();
     let side = if room_of(first) >= need(first) {
@@ -175,9 +200,10 @@ pub fn place(anchor: Rect, size: Size, window: Size, p: &Placement) -> Placed {
     } else {
         first
     };
-    let main_room = room_of(side).max(0.0);
-    let across_room = if side.vertical() { x1 - x0 } else { y1 - y0 }.max(0.0);
-    let (mut w, mut h) = (size.w, size.h);
+    let max_main = if side.vertical() { span_y } else { span_x };
+    let main_room = room_of(side).clamp(0.0, max_main);
+    let across_room = if side.vertical() { span_x } else { span_y };
+    let (mut w, mut h) = (size_w, size_h);
     if side.vertical() {
         h = h.min(main_room);
         w = w.min(across_room);
@@ -185,33 +211,33 @@ pub fn place(anchor: Rect, size: Size, window: Size, p: &Placement) -> Placed {
         w = w.min(main_room);
         h = h.min(across_room);
     }
-    let fits = (w - size.w).abs() < 1e-3 && (h - size.h).abs() < 1e-3;
+    let fits = (w - size_w).abs() < 1e-3 && (h - size_h).abs() < 1e-3;
     // Along the page, `Start` is the right edge in a right-to-left placement.
     let cross = match p.cross {
         Cross::Start if p.rtl && side.vertical() => Cross::End,
         Cross::End if p.rtl && side.vertical() => Cross::Start,
         c => c,
     };
-    let line_up = |start: f32, len: f32, own: f32| match cross {
+    let line_up = |start: f64, len: f64, own: f64| match cross {
         Cross::Start => start,
         Cross::Center => start + (len - own) * 0.5,
         Cross::End => start + len - own,
     };
     let (mut x, mut y) = match side {
-        Side::Bottom => (line_up(anchor.x, anchor.w, w), anchor.bottom() + p.gap),
-        Side::Top => (line_up(anchor.x, anchor.w, w), anchor.y - p.gap - h),
-        Side::Right | Side::End => (anchor.right() + p.gap, line_up(anchor.y, anchor.h, h)),
-        Side::Left | Side::Start => (anchor.x - p.gap - w, line_up(anchor.y, anchor.h, h)),
+        Side::Bottom => (line_up(ax, aw, w), a_bottom + gap),
+        Side::Top => (line_up(ax, aw, w), ay - gap - h),
+        Side::Right | Side::End => (a_right + gap, line_up(ay, ah, h)),
+        Side::Left | Side::Start => (ax - gap - w, line_up(ay, ah, h)),
     };
     x = x.min(x1 - w).max(x0);
     y = y.min(y1 - h).max(y0);
     let room = if side.vertical() {
-        Size::new(across_room, main_room)
+        Size::new(across_room as f32, main_room as f32)
     } else {
-        Size::new(main_room, across_room)
+        Size::new(main_room as f32, across_room as f32)
     };
     Placed {
-        rect: Rect::new(x, y, w, h),
+        rect: Rect::new(x as f32, y as f32, w as f32, h as f32),
         side,
         fits,
         room,
@@ -220,11 +246,16 @@ pub fn place(anchor: Rect, size: Size, window: Size, p: &Placement) -> Placed {
 
 /// A box of `size` in the middle of the window, inside its margin.
 pub fn centered(size: Size, window: Size, margin: f32) -> Rect {
-    let w = size.w.min((window.w - 2.0 * margin).max(0.0));
-    let h = size.h.min((window.h - 2.0 * margin).max(0.0));
+    let win_w = f64::from(non_neg_finite(window.w));
+    let win_h = f64::from(non_neg_finite(window.h));
+    let size_w = f64::from(non_neg_finite(size.w));
+    let size_h = f64::from(non_neg_finite(size.h));
+    let margin = f64::from(non_neg_finite(margin));
+    let w = size_w.min((win_w - 2.0 * margin).max(0.0));
+    let h = size_h.min((win_h - 2.0 * margin).max(0.0));
     Rect::from_origin_size(
-        Point::new((window.w - w) * 0.5, (window.h - h) * 0.5),
-        Size::new(w, h),
+        Point::new(((win_w - w) * 0.5) as f32, ((win_h - h) * 0.5) as f32),
+        Size::new(w as f32, h as f32),
     )
 }
 
@@ -342,5 +373,118 @@ mod tests {
         assert_eq!(r, Rect::new(150.0, 120.0, 100.0, 60.0));
         let r = centered(Size::new(900.0, 900.0), WINDOW, 8.0);
         assert_eq!(r, Rect::new(8.0, 8.0, 384.0, 284.0));
+    }
+
+    fn assert_finite_non_neg_rect(r: Rect) {
+        assert!(r.x.is_finite(), "x must be finite: {r:?}");
+        assert!(r.y.is_finite(), "y must be finite: {r:?}");
+        assert!(
+            r.w.is_finite() && r.w >= 0.0,
+            "w must be finite >= 0: {r:?}"
+        );
+        assert!(
+            r.h.is_finite() && r.h >= 0.0,
+            "h must be finite >= 0: {r:?}"
+        );
+    }
+
+    #[test]
+    fn place_sanitizes_non_finite_and_negative_inputs() {
+        let bad_vals = [
+            f32::NAN,
+            f32::INFINITY,
+            f32::NEG_INFINITY,
+            -50.0,
+            0.0,
+            500.0,
+            f32::MAX,
+            -f32::MAX,
+        ];
+        for &v in &bad_vals {
+            let cases = [
+                (
+                    Rect::new(v, v, v, v),
+                    Size::new(120.0, 80.0),
+                    WINDOW,
+                    Placement::default(),
+                ),
+                (
+                    anchor(20.0, 20.0),
+                    Size::new(v, v),
+                    WINDOW,
+                    Placement::default(),
+                ),
+                (
+                    anchor(20.0, 20.0),
+                    Size::new(120.0, 80.0),
+                    Size::new(v, v),
+                    Placement::default(),
+                ),
+                (
+                    anchor(20.0, 20.0),
+                    Size::new(120.0, 80.0),
+                    WINDOW,
+                    Placement::default().margin(v).gap(v),
+                ),
+                (
+                    anchor(20.0, 20.0),
+                    Size::new(120.0, 80.0),
+                    WINDOW,
+                    Placement::default().side(Side::Right).margin(v).gap(v),
+                ),
+            ];
+            for (a, sz, win, pl) in cases {
+                let placed = place(a, sz, win, &pl);
+                assert_finite_non_neg_rect(placed.rect);
+                assert!(
+                    placed.room.w.is_finite() && placed.room.w >= 0.0,
+                    "room.w invalid: {placed:?}"
+                );
+                assert!(
+                    placed.room.h.is_finite() && placed.room.h >= 0.0,
+                    "room.h invalid: {placed:?}"
+                );
+            }
+        }
+        // Oversized margin in a valid window must stay inside the window with zero dimensions.
+        let p = place(
+            anchor(20.0, 20.0),
+            Size::new(100.0, 50.0),
+            WINDOW,
+            &Placement::default().margin(500.0),
+        );
+        assert_eq!(p.rect, Rect::new(200.0, 150.0, 0.0, 0.0));
+        assert_eq!(p.room, Size::new(0.0, 0.0));
+        assert!(!p.fits);
+    }
+
+    #[test]
+    fn centered_sanitizes_non_finite_and_negative_inputs() {
+        let bad_vals = [
+            f32::NAN,
+            f32::INFINITY,
+            f32::NEG_INFINITY,
+            -50.0,
+            0.0,
+            500.0,
+            f32::MAX,
+        ];
+        for &v in &bad_vals {
+            assert_finite_non_neg_rect(centered(Size::new(v, v), WINDOW, 8.0));
+            assert_finite_non_neg_rect(centered(Size::new(100.0, 60.0), Size::new(v, v), 8.0));
+            assert_finite_non_neg_rect(centered(Size::new(100.0, 60.0), WINDOW, v));
+        }
+        assert_eq!(
+            centered(Size::new(-20.0, -30.0), WINDOW, 8.0),
+            Rect::new(200.0, 150.0, 0.0, 0.0)
+        );
+        assert_eq!(
+            centered(Size::new(100.0, 60.0), WINDOW, f32::NAN),
+            Rect::new(150.0, 120.0, 100.0, 60.0)
+        );
+        assert_eq!(
+            centered(Size::new(100.0, 60.0), WINDOW, f32::MAX),
+            Rect::new(200.0, 150.0, 0.0, 0.0)
+        );
     }
 }

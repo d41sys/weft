@@ -84,12 +84,20 @@ impl Query {
             lowered = text.to_ascii_lowercase();
             &lowered
         };
+        let bytes = hay.as_bytes();
         let mut out = Vec::new();
         let mut from = 0;
         while let Some(p) = hay[from..].find(&self.folded) {
             let (s, e) = (from + p, from + p + self.folded.len());
-            out.push(s..e);
-            from = e;
+            // UAX #29 GB3: `\r\n` is one grapheme cluster, so reject any match that splits it.
+            let splits_crlf = (s > 0 && bytes[s - 1] == b'\r' && bytes[s] == b'\n')
+                || (e < bytes.len() && bytes[e - 1] == b'\r' && bytes[e] == b'\n');
+            if splits_crlf {
+                from = s + 1;
+            } else {
+                out.push(s..e);
+                from = e;
+            }
         }
         out
     }
@@ -99,14 +107,20 @@ impl Query {
 /// of `text` it is for.
 fn fold(text: &str, options: FindOptions, out: &mut String, mut origin: Option<&mut Vec<u32>>) {
     if text.is_ascii() {
-        for (i, b) in text.bytes().enumerate() {
+        let bytes = text.as_bytes();
+        let mut index = 0u32;
+        for (i, &b) in bytes.iter().enumerate() {
             out.push(if options.case_sensitive {
                 b as char
             } else {
                 b.to_ascii_lowercase() as char
             });
             if let Some(o) = origin.as_deref_mut() {
-                o.push(i as u32);
+                o.push(index);
+            }
+            // UAX #29 GB3: keep `\r\n` under one grapheme index, matching `grapheme_after`.
+            if !(b == b'\r' && bytes.get(i + 1) == Some(&b'\n')) {
+                index += 1;
             }
         }
         return;
@@ -244,5 +258,103 @@ mod tests {
         assert_eq!(all("aa", "aaaaa").len(), 2);
         assert!(Query::new("", FindOptions::default()).is_none());
         assert!(Query::new("\u{301}", FindOptions::default()).is_none());
+    }
+
+    #[test]
+    fn ascii_search_does_not_split_crlf_grapheme_clusters() {
+        let opts = FindOptions::default();
+        let lf = Query::new("\n", opts).unwrap();
+        let cr = Query::new("\r", opts).unwrap();
+        let crlf = Query::new("\r\n", opts).unwrap();
+
+        // Parity between ASCII and non-ASCII paths: neither `\n` nor `\r` splits `\r\n`.
+        assert_eq!(lf.search("a\r\nb"), Vec::<Range<usize>>::new());
+        assert_eq!(lf.search("a\r\nbé"), Vec::<Range<usize>>::new());
+        assert_eq!(cr.search("a\r\nb"), Vec::<Range<usize>>::new());
+        assert_eq!(cr.search("a\r\nbé"), Vec::<Range<usize>>::new());
+
+        // Multi-byte ASCII queries that start or end inside `\r\n` are also rejected.
+        assert_eq!(
+            Query::new("\nb", opts).unwrap().search("a\r\nb"),
+            Vec::<Range<usize>>::new()
+        );
+        assert_eq!(
+            Query::new("a\r", opts).unwrap().search("a\r\nb"),
+            Vec::<Range<usize>>::new()
+        );
+
+        // Full `\r\n`, standalone `\n`, standalone `\r`, and a standalone `\n` or `\r` after
+        // `\r\n` still match cleanly.
+        assert_eq!(crlf.search("a\r\nb"), vec![1..3]);
+        assert_eq!(lf.search("a\nb"), vec![1..2]);
+        assert_eq!(cr.search("a\rb"), vec![1..2]);
+        assert_eq!(lf.search("a\r\n\nb"), vec![3..4]);
+        assert_eq!(cr.search("a\r\n\rb"), vec![3..4]);
+        assert_eq!(cr.search("a\r\r\nb"), vec![1..2]);
+        assert_eq!(cr.search("\r\n\r"), vec![2..3]);
+        // Advancing by one byte on a split preserves overlapping later valid matches.
+        assert_eq!(
+            Query::new("\n\n", opts).unwrap().search("a\r\n\n\nb"),
+            vec![3..5]
+        );
+
+        // Case-sensitive ASCII path obeys the same boundary rule.
+        let case = FindOptions {
+            case_sensitive: true,
+            ..opts
+        };
+        assert_eq!(
+            Query::new("\n", case).unwrap().search("A\r\nB"),
+            Vec::<Range<usize>>::new()
+        );
+        assert_eq!(
+            Query::new("\r", case).unwrap().search("A\r\nB"),
+            Vec::<Range<usize>>::new()
+        );
+        assert_eq!(
+            Query::new("\r\n", case).unwrap().search("A\r\nB"),
+            vec![1..3]
+        );
+    }
+
+    #[test]
+    fn ascii_fold_assigns_crlf_to_a_single_grapheme_origin() {
+        let text = "a\r\nb";
+        let mut folded = String::new();
+        let mut origin = Vec::new();
+        fold(text, FindOptions::default(), &mut folded, Some(&mut origin));
+
+        let mut starts = Vec::new();
+        let mut at = 0;
+        while at < text.len() {
+            starts.push(at);
+            at = grapheme_after(text, at);
+        }
+        starts.push(text.len());
+
+        assert_eq!(folded, "a\r\nb");
+        assert_eq!(starts, vec![0, 1, 3, 4]);
+        assert_eq!(origin, vec![0, 1, 1, 2]);
+
+        // Consecutive CR/CRLF/LF clusters also match `grapheme_after`.
+        let mixed = "\r\r\n\r\n\n";
+        let mut mixed_folded = String::new();
+        let mut mixed_origin = Vec::new();
+        fold(
+            mixed,
+            FindOptions::default(),
+            &mut mixed_folded,
+            Some(&mut mixed_origin),
+        );
+        let mut mixed_starts = Vec::new();
+        let mut at = 0;
+        while at < mixed.len() {
+            mixed_starts.push(at);
+            at = grapheme_after(mixed, at);
+        }
+        mixed_starts.push(mixed.len());
+        assert_eq!(mixed_folded, mixed);
+        assert_eq!(mixed_starts, vec![0, 1, 3, 5, 6]);
+        assert_eq!(mixed_origin, vec![0, 1, 1, 2, 2, 3]);
     }
 }

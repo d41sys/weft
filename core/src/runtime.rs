@@ -981,14 +981,15 @@ impl RuntimeCore {
     /// a leaving element whose exit is over is dropped. Nothing else reads time, so a test
     /// steps a screen with a fixed `advance(1.0 / 60.0)`. When nothing moves it does no work
     /// beyond what changed input left to do: the view and layout do not run. The caret of a
-    /// focused field blinks with this time, and the undo of typing is grouped by it.
+    /// focused field blinks with this time, and the undo of typing is grouped by it. A time
+    /// that is no number (NaN, infinite) or not after now moves nothing.
     pub fn advance(&mut self, seconds: f32) {
         self.run_proxied();
         if seconds > 0.0 {
             self.row_budget.begin(self.stats.texts_shaped);
         }
         self.ensure_layout();
-        if seconds.is_nan() || seconds <= 0.0 {
+        if !seconds.is_finite() || seconds <= 0.0 {
             return;
         }
         self.see();

@@ -166,13 +166,12 @@ impl Decoded {
             return (0, 0.0, true);
         }
         let last = self.frames.len() - 1;
-        let laps = (t / lap).floor();
         if let Loops::Times(n) = self.loops
-            && laps >= f64::from(n)
+            && (t / lap).floor() >= f64::from(n)
         {
             return (last, 0.0, true);
         }
-        let into = t - laps * lap;
+        let into = t % lap;
         // A boundary reached to within a rounding is reached.
         let frame = self.ends.partition_point(|&e| e <= into + 1e-6).min(last);
         let start = if frame == 0 {
@@ -186,12 +185,11 @@ impl Decoded {
     /// The seconds from `t` to the next frame.
     pub fn until_next(&self, t: f64) -> f64 {
         let lap = self.lap();
-        if lap <= 0.0 {
+        let (frame, _, done) = self.at(t);
+        if done {
             return f64::INFINITY;
         }
-        let into = t - (t / lap).floor() * lap;
-        let (frame, ..) = self.at(t);
-        (self.ends[frame] - into).max(0.001)
+        (self.ends[frame] - t % lap).max(0.001)
     }
 
     /// The pixels to draw `frame` in a box `w` x `h` device px: the smallest level that is
@@ -243,4 +241,34 @@ fn halve(from: &ImageData) -> Arc<ImageData> {
         }
     }
     ImageData::new(nw as u32, nh as u32, out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn anim(loops: Loops) -> Decoded {
+        let px = vec![255u8; 4 * 4 * 4];
+        Decoded::build(
+            (4, 4),
+            (4, 4),
+            vec![(px.clone(), 100), (px.clone(), 100), (px, 100)],
+            loops,
+        )
+    }
+
+    #[test]
+    fn until_next_returns_infinity_for_finished_or_zero_loops() {
+        let once = anim(Loops::Times(1));
+        assert_eq!(once.at(0.0), (0, 0.0, false));
+        assert!((once.until_next(0.0) - 0.1).abs() < 1e-6);
+        let done_t = once.lap();
+        assert_eq!(once.at(done_t), (2, 0.0, true));
+        assert_eq!(once.until_next(done_t), f64::INFINITY);
+        assert_eq!(once.until_next(10.0), f64::INFINITY);
+
+        let zero = anim(Loops::Times(0));
+        assert_eq!(zero.at(0.0), (2, 0.0, true));
+        assert_eq!(zero.until_next(0.0), f64::INFINITY);
+    }
 }

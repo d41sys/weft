@@ -125,9 +125,9 @@ impl Rect {
         Point::new(self.x + self.w * 0.5, self.y + self.h * 0.5)
     }
 
-    /// Returns `true` if width or height is less than or equal to zero.
+    /// Returns `true` if width or height is not positive, or if any coordinate is `NaN`.
     pub fn is_empty(&self) -> bool {
-        self.w <= 0.0 || self.h <= 0.0
+        self.x.is_nan() || self.y.is_nan() || !(self.w > 0.0 && self.h > 0.0)
     }
 
     /// Returns `true` if `p` lies within `[x, right) × [y, bottom)`.
@@ -140,13 +140,33 @@ impl Rect {
         self.x < o.right() && o.x < self.right() && self.y < o.bottom() && o.y < self.bottom()
     }
 
-    /// The overlap, or an empty rect at `self`'s origin when there is none.
+    /// The overlap, or an empty rect at `self`'s origin (or [`Rect::ZERO`] if any coordinate is
+    /// `NaN`) when there is none.
     pub fn intersect(&self, o: &Rect) -> Rect {
+        let sr = self.right();
+        let sb = self.bottom();
+        let or = o.right();
+        let ob = o.bottom();
+        if self.x.is_nan()
+            || self.y.is_nan()
+            || self.w.is_nan()
+            || self.h.is_nan()
+            || o.x.is_nan()
+            || o.y.is_nan()
+            || o.w.is_nan()
+            || o.h.is_nan()
+            || sr.is_nan()
+            || sb.is_nan()
+            || or.is_nan()
+            || ob.is_nan()
+        {
+            return Rect::ZERO;
+        }
         let x = self.x.max(o.x);
         let y = self.y.max(o.y);
-        let r = self.right().min(o.right());
-        let b = self.bottom().min(o.bottom());
-        if r <= x || b <= y {
+        let r = sr.min(or);
+        let b = sb.min(ob);
+        if !(r > x && b > y) {
             Rect::new(self.x, self.y, 0.0, 0.0)
         } else {
             Rect::new(x, y, r - x, b - y)
@@ -293,24 +313,45 @@ impl Radii {
         self.tl <= 0.0 && self.tr <= 0.0 && self.br <= 0.0 && self.bl <= 0.0
     }
     /// Scales the radii down so adjacent ones never overlap on a `size` box (CSS rule).
+    ///
+    /// Non-finite or non-positive box dimensions yield [`Radii::ZERO`]; negative or `NaN`
+    /// corner radii are clamped to `0.0`.
     pub fn clamp_to(&self, size: Size) -> Radii {
-        let mut f: f32 = 1.0;
-        let pairs = [
-            (self.tl + self.tr, size.w),
-            (self.bl + self.br, size.w),
-            (self.tl + self.bl, size.h),
-            (self.tr + self.br, size.h),
-        ];
+        if !size.w.is_finite() || !size.h.is_finite() || size.w <= 0.0 || size.h <= 0.0 {
+            return Radii::ZERO;
+        }
+        // 2^254: exact power of two well above f32::MAX and below f64::MAX / 2, so `+inf`
+        // dominates finite radii and divides/multiplies without mantissa rounding loss.
+        const INF_CAP: f64 = ((1u128 << 127) as f64) * ((1u128 << 127) as f64);
+        let sanitize = |r: f32| -> f64 {
+            if r.is_nan() || r <= 0.0 {
+                0.0
+            } else if r.is_infinite() {
+                INF_CAP
+            } else {
+                f64::from(r)
+            }
+        };
+        let (tl, tr, br, bl) = (
+            sanitize(self.tl),
+            sanitize(self.tr),
+            sanitize(self.br),
+            sanitize(self.bl),
+        );
+        let w = f64::from(size.w);
+        let h = f64::from(size.h);
+        let mut f: f64 = 1.0;
+        let pairs = [(tl + tr, w), (bl + br, w), (tl + bl, h), (tr + br, h)];
         for (sum, side) in pairs {
             if sum > side && sum > 0.0 {
                 f = f.min(side / sum);
             }
         }
         Radii {
-            tl: self.tl * f,
-            tr: self.tr * f,
-            br: self.br * f,
-            bl: self.bl * f,
+            tl: (tl * f) as f32,
+            tr: (tr * f) as f32,
+            br: (br * f) as f32,
+            bl: (bl * f) as f32,
         }
     }
     /// Radii of the box shrunk by `e` (CSS inner border radius).
@@ -398,22 +439,27 @@ impl Color {
         [self.r * self.a, self.g * self.a, self.b * self.a, self.a]
     }
 
-    /// Linear-light components (for sRGB render targets), straight alpha.
+    /// Linear-light components (for extended sRGB render targets, IEC 61966-2-1 odd symmetry),
+    /// straight alpha.
     pub fn linear(&self) -> [f32; 4] {
-        fn f(c: f32) -> f32 {
-            if c <= 0.04045 {
-                c / 12.92
-            } else {
-                ((c + 0.055) / 1.055).powf(2.4)
-            }
-        }
-        [f(self.r), f(self.g), f(self.b), self.a]
+        [
+            gamut::decode(self.r),
+            gamut::decode(self.g),
+            gamut::decode(self.b),
+            self.a,
+        ]
     }
 
     /// Interpolates in premultiplied space, as CSS transitions do.
     pub fn lerp(self, o: Color, t: f32) -> Color {
+        if t.is_nan() || t <= 0.0 {
+            return self;
+        }
+        if t >= 1.0 {
+            return o;
+        }
         let a = self.a + (o.a - self.a) * t;
-        if a <= 0.0 {
+        if !a.is_finite() || a <= 0.0 {
             return Color::TRANSPARENT;
         }
         let p = self.premul();
@@ -497,24 +543,28 @@ impl Transform {
         let [a, b, c, d, e, f] = self.m;
         Point::new(a * p.x + c * p.y + e, b * p.x + d * p.y + f)
     }
-    /// Returns the inverse transform, or `None` if singular.
+    /// Returns the inverse transform, or `None` if singular or non-finite.
     pub fn invert(&self) -> Option<Transform> {
-        let [a, b, c, d, e, f] = self.m;
-        let det = a * d - b * c;
-        if det.abs() < 1e-12 {
+        if !self.m.iter().all(|v| v.is_finite()) {
             return None;
         }
-        let i = 1.0 / det;
-        Some(Transform {
-            m: [
-                d * i,
-                -b * i,
-                -c * i,
-                a * i,
-                (c * f - d * e) * i,
-                (b * e - a * f) * i,
-            ],
-        })
+        let [a, b, c, d, e, f] = self.m.map(f64::from);
+        let det = a * d - b * c;
+        if !det.is_finite() || det.abs() < 1e-12 {
+            return None;
+        }
+        let m = [
+            (d / det) as f32,
+            (-b / det) as f32,
+            (-c / det) as f32,
+            (a / det) as f32,
+            ((c * f - d * e) / det) as f32,
+            ((b * e - a * f) / det) as f32,
+        ];
+        if !m.iter().all(|v| v.is_finite()) {
+            return None;
+        }
+        Some(Transform { m })
     }
     /// Bounding box of the transformed rect.
     pub fn map_rect(&self, r: &Rect) -> Rect {
@@ -766,5 +816,231 @@ impl Modifiers {
     /// Returns `true` if no modifier keys are pressed.
     pub fn none(&self) -> bool {
         !(self.shift || self.ctrl || self.alt || self.meta)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn color_linear_extended_srgb_odd_symmetry() {
+        let p3_green = Color::display_p3(0.0, 1.0, 0.0, 1.0);
+        let lin = p3_green.linear();
+        let want = [-0.224_940, 1.042_057, -0.078_636, 1.0];
+        for (got, expected) in lin.iter().zip(want.iter()) {
+            assert!(
+                (got - expected).abs() < 1e-4,
+                "got {lin:?}, expected {want:?}"
+            );
+        }
+
+        // Exact odd symmetry on both linear and gamma segments.
+        for v in [0.01_f32, 0.04045, 0.25, 0.5, 1.0, 1.25] {
+            let pos = Color::new(v, v, v, 0.75).linear();
+            let neg = Color::new(-v, -v, -v, 0.75).linear();
+            assert_eq!(neg[0], -pos[0]);
+            assert_eq!(neg[1], -pos[1]);
+            assert_eq!(neg[2], -pos[2]);
+            assert_eq!(neg[3], 0.75);
+        }
+
+        // Exact values for [0, 1] sRGB inputs.
+        assert_eq!(Color::BLACK.linear(), [0.0, 0.0, 0.0, 1.0]);
+        assert_eq!(Color::WHITE.linear(), [1.0, 1.0, 1.0, 1.0]);
+        let mid = Color::new(0.02, 0.04045, 0.5, 0.4).linear();
+        assert_eq!(mid[0], 0.02_f32 / 12.92);
+        assert_eq!(mid[1], 0.04045_f32 / 12.92);
+        assert_eq!(mid[2], ((0.5_f32 + 0.055) / 1.055).powf(2.4));
+        assert_eq!(mid[3], 0.4);
+    }
+
+    #[test]
+    fn radii_clamp_to_sanitizes_box_and_corners() {
+        // Non-finite or non-positive box dimensions yield ZERO.
+        for size in [
+            Size::new(-20.0, 100.0),
+            Size::new(100.0, -20.0),
+            Size::new(0.0, 100.0),
+            Size::new(100.0, 0.0),
+            Size::new(f32::NAN, 100.0),
+            Size::new(100.0, f32::NAN),
+            Size::new(f32::INFINITY, 100.0),
+            Size::new(100.0, f32::NEG_INFINITY),
+        ] {
+            assert_eq!(Radii::all(10.0).clamp_to(size), Radii::ZERO);
+        }
+
+        // Negative, NaN, and -Inf corner radii clamp to 0.0 without corrupting valid corners.
+        let mixed = Radii {
+            tl: -5.0,
+            tr: f32::NAN,
+            br: f32::NEG_INFINITY,
+            bl: 12.0,
+        };
+        assert_eq!(
+            mixed.clamp_to(Size::new(100.0, 100.0)),
+            Radii {
+                tl: 0.0,
+                tr: 0.0,
+                br: 0.0,
+                bl: 12.0,
+            }
+        );
+
+        // +Inf radii match CSS B&B L3 §5.5 limit behavior without Inf * 0.0 = NaN.
+        assert_eq!(
+            Radii::all(f32::INFINITY).clamp_to(Size::new(100.0, 100.0)),
+            Radii::all(50.0)
+        );
+        assert_eq!(
+            Radii::all(f32::INFINITY).clamp_to(Size::new(100.0, 40.0)),
+            Radii::all(20.0)
+        );
+        let single_inf = Radii {
+            tl: f32::INFINITY,
+            tr: 0.0,
+            br: 0.0,
+            bl: 0.0,
+        };
+        assert_eq!(
+            single_inf.clamp_to(Size::new(100.0, 100.0)),
+            Radii {
+                tl: 100.0,
+                tr: 0.0,
+                br: 0.0,
+                bl: 0.0,
+            }
+        );
+        assert_eq!(
+            single_inf.clamp_to(Size::new(100.0, 50.0)),
+            Radii {
+                tl: 50.0,
+                tr: 0.0,
+                br: 0.0,
+                bl: 0.0,
+            }
+        );
+
+        // Finite unequal radii preserve CSS proportional scaling.
+        let unequal = Radii {
+            tl: 1000.0,
+            tr: 2000.0,
+            br: 0.0,
+            bl: 0.0,
+        };
+        assert_eq!(
+            unequal.clamp_to(Size::new(300.0, 300.0)),
+            Radii {
+                tl: 100.0,
+                tr: 200.0,
+                br: 0.0,
+                bl: 0.0,
+            }
+        );
+
+        // f32::MAX radii on f32::MAX box do not overflow sum in f64.
+        let huge = Radii::all(f32::MAX).clamp_to(Size::new(f32::MAX, f32::MAX));
+        assert_eq!(huge, Radii::all(f32::MAX * 0.5));
+    }
+
+    #[test]
+    fn transform_invert_handles_overflow_nan_and_singular() {
+        // Large scale whose f32 determinant overflows (1e20^2 > f32::MAX) succeeds via f64.
+        let big = Transform::scale(1e20, 1e20);
+        let inv = big.invert().expect("1e20 scale should be invertible");
+        assert_eq!(inv, Transform::scale(1e-20, 1e-20));
+
+        // NaN or Inf in any entry returns None.
+        for bad in [
+            Transform {
+                m: [f32::NAN, 0.0, 0.0, 1.0, 0.0, 0.0],
+            },
+            Transform {
+                m: [1.0, 0.0, 0.0, 1.0, f32::NAN, 0.0],
+            },
+            Transform {
+                m: [f32::INFINITY, 0.0, 0.0, 1.0, 0.0, 0.0],
+            },
+            Transform {
+                m: [1.0, 0.0, 0.0, 1.0, 0.0, f32::NEG_INFINITY],
+            },
+            Transform::scale(0.0, 1.0),
+            Transform::scale(1e-7, 1e-7),
+            // Invertible determinant, but translation overflows f32 on inversion.
+            Transform {
+                m: [1e-6, 0.0, 0.0, 1e-6, 1e35, 0.0],
+            },
+        ] {
+            assert_eq!(bad.invert(), None, "expected None for {bad:?}");
+        }
+
+        // General affine round-trip.
+        let xf = Transform::translate(12.0, -7.5)
+            .then(&Transform::rotate(0.7))
+            .then(&Transform::scale(2.5, 0.5));
+        let inv = xf.invert().expect("general affine should invert");
+        let id = xf.then(&inv);
+        for (got, want) in id.m.iter().zip(Transform::IDENTITY.m.iter()) {
+            assert!((got - want).abs() < 1e-5, "{id:?}");
+        }
+    }
+
+    #[test]
+    fn rect_is_empty_and_intersect_handle_nan() {
+        let normal = Rect::new(0.0, 0.0, 20.0, 20.0);
+        for nan_rect in [
+            Rect::new(0.0, 0.0, f32::NAN, 10.0),
+            Rect::new(0.0, 0.0, 10.0, f32::NAN),
+            Rect::new(f32::NAN, 0.0, 10.0, 10.0),
+            Rect::new(0.0, f32::NAN, 10.0, 10.0),
+        ] {
+            assert!(nan_rect.is_empty(), "{nan_rect:?} should be empty");
+            assert_eq!(nan_rect.intersect(&normal), Rect::ZERO);
+            assert_eq!(normal.intersect(&nan_rect), Rect::ZERO);
+            assert!(nan_rect.intersect(&normal).is_empty());
+        }
+
+        // -Inf + Inf produces NaN right edge; must return Rect::ZERO.
+        let degenerated = Rect::new(f32::NEG_INFINITY, 0.0, f32::INFINITY, 10.0);
+        assert_eq!(degenerated.intersect(&normal), Rect::ZERO);
+
+        // Positive infinite clip rect remains non-empty and intersects cleanly.
+        let inf_clip = Rect::new(0.0, 0.0, f32::INFINITY, f32::INFINITY);
+        assert!(!inf_clip.is_empty());
+        assert_eq!(inf_clip.intersect(&normal), normal);
+        assert_eq!(normal.intersect(&inf_clip), normal);
+
+        // Standard empty/overlap/disjoint cases preserved.
+        assert!(Rect::new(0.0, 0.0, 0.0, 10.0).is_empty());
+        assert!(Rect::new(0.0, 0.0, -5.0, 10.0).is_empty());
+        assert_eq!(
+            Rect::new(0.0, 0.0, 10.0, 10.0).intersect(&Rect::new(5.0, 5.0, 10.0, 10.0)),
+            Rect::new(5.0, 5.0, 5.0, 5.0)
+        );
+        let disjoint = Rect::new(2.0, 3.0, 5.0, 5.0).intersect(&Rect::new(20.0, 20.0, 5.0, 5.0));
+        assert!(disjoint.is_empty());
+        assert_eq!(disjoint, Rect::new(2.0, 3.0, 0.0, 0.0));
+    }
+
+    #[test]
+    fn color_lerp_guards_non_finite_t_and_alpha() {
+        assert_eq!(Color::BLACK.lerp(Color::WHITE, f32::NAN), Color::BLACK);
+        assert_eq!(
+            Color::BLACK.lerp(Color::WHITE, f32::NEG_INFINITY),
+            Color::BLACK
+        );
+        assert_eq!(Color::BLACK.lerp(Color::WHITE, -0.5), Color::BLACK);
+        assert_eq!(Color::BLACK.lerp(Color::WHITE, 0.0), Color::BLACK);
+        assert_eq!(Color::BLACK.lerp(Color::WHITE, 1.0), Color::WHITE);
+        assert_eq!(Color::BLACK.lerp(Color::WHITE, 1.5), Color::WHITE);
+        assert_eq!(Color::BLACK.lerp(Color::WHITE, f32::INFINITY), Color::WHITE);
+        assert_eq!(
+            Color::BLACK.lerp(Color::WHITE, 0.5),
+            Color::new(0.5, 0.5, 0.5, 1.0)
+        );
+
+        let nan_alpha = Color::new(1.0, 0.0, 0.0, f32::NAN);
+        assert_eq!(nan_alpha.lerp(Color::WHITE, 0.5), Color::TRANSPARENT);
     }
 }

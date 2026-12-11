@@ -524,11 +524,12 @@ const SHEEN_MASK_LAYER: u64 = 1 << 43;
 
 /// The paint of a gradient over `rect`.
 pub(crate) fn gradient_paint(g: &Gradient, rect: Rect) -> Paint {
+    let finite = |v: f32, fallback: f32| if v.is_finite() { v } else { fallback };
     match g {
         Gradient::Linear { angle, stops } => {
             // The line goes through the middle of the box and is long enough that the corners
             // are on its ends' perpendiculars.
-            let (s, c) = angle.to_radians().sin_cos();
+            let (s, c) = finite(*angle, 0.0).to_radians().sin_cos();
             let half = (rect.w * s.abs() + rect.h * c.abs()) / 2.0;
             let mid = rect.center();
             Paint::Linear {
@@ -539,11 +540,13 @@ pub(crate) fn gradient_paint(g: &Gradient, rect: Rect) -> Paint {
             }
         }
         Gradient::Radial { center, stops } => {
-            let at = Point::new(rect.x + center.x * rect.w, rect.y + center.y * rect.h);
+            let cx = finite(center.x, 0.5);
+            let cy = finite(center.y, 0.5);
+            let at = Point::new(rect.x + cx * rect.w, rect.y + cy * rect.h);
             // The ellipse that reaches the farthest corner, with the box's proportions about `at`.
             let reach = std::f32::consts::SQRT_2;
-            let rx = center.x.max(1.0 - center.x) * rect.w * reach;
-            let ry = center.y.max(1.0 - center.y) * rect.h * reach;
+            let rx = cx.max(1.0 - cx) * rect.w * reach;
+            let ry = cy.max(1.0 - cy) * rect.h * reach;
             Paint::Radial {
                 center: at,
                 radius: Size::new(rx.max(0.01), ry.max(0.01)),
@@ -555,17 +558,41 @@ pub(crate) fn gradient_paint(g: &Gradient, rect: Rect) -> Paint {
             center,
             angle,
             stops,
-        } => Paint::Conic {
-            center: Point::new(rect.x + center.x * rect.w, rect.y + center.y * rect.h),
-            start: angle.to_radians(),
-            stops: Arc::clone(stops),
-            repeat: false,
-        },
+        } => {
+            let cx = finite(center.x, 0.5);
+            let cy = finite(center.y, 0.5);
+            Paint::Conic {
+                center: Point::new(rect.x + cx * rect.w, rect.y + cy * rect.h),
+                start: finite(*angle, 0.0).to_radians(),
+                stops: Arc::clone(stops),
+                repeat: false,
+            }
+        }
     }
 }
 
 pub(crate) fn moved(r: Rect, dx: f32, dy: f32) -> Rect {
     Rect::new(r.x + dx, r.y + dy, r.w, r.h)
+}
+
+/// The content box inside a node's border and padding, with non-negative finite dimensions.
+fn inner_rect(rect: Rect, border: [f32; 4], padding: [f32; 4]) -> Rect {
+    let inset = |b: f32, p: f32| {
+        let s = (if b.is_finite() { b } else { 0.0 }) + (if p.is_finite() { p } else { 0.0 });
+        if s.is_finite() { s } else { 0.0 }
+    };
+    let top = inset(border[0], padding[0]);
+    let right = inset(border[1], padding[1]);
+    let bottom = inset(border[2], padding[2]);
+    let left = inset(border[3], padding[3]);
+    let w = rect.w - right - left;
+    let h = rect.h - top - bottom;
+    Rect::new(
+        rect.x + left,
+        rect.y + top,
+        if w.is_finite() { w.max(0.0) } else { 0.0 },
+        if h.is_finite() { h.max(0.0) } else { 0.0 },
+    )
 }
 
 /// Where the space of node `i`'s parent is in the window: the shifts and the carrying of what
@@ -855,7 +882,12 @@ fn open(
     // Where the pointer has the node, or the scrolling keeps it, carries what it draws.
     let (cx, cy) = n.carried();
     let eff_off = (off.0 + f64::from(cx), off.1 + f64::from(cy));
-    let layer = look.opacity < 1.0 || !look.xf.is_identity() || p.blend != BlendMode::Normal;
+    let opacity = if look.opacity.is_finite() {
+        look.opacity.clamp(0.0, 1.0)
+    } else {
+        1.0
+    };
+    let layer = opacity < 1.0 || !look.xf.is_identity() || p.blend != BlendMode::Normal;
     // A layer for opacity alone that holds one shape is that shape drawn fainter (`faded`).
     let fades = look.xf.is_identity() && p.blend == BlendMode::Normal;
     let here = if layer { (0.0, 0.0) } else { eff_off };
@@ -897,7 +929,7 @@ fn open(
             });
         }
     }
-    if p.backdrop_blur > 0.0 && look.opacity > 0.0 && !ctx.opaque {
+    if p.backdrop_blur > 0.0 && opacity > 0.0 && !ctx.opaque {
         // The blurred copy of what is behind the box goes in before the box, shadow and all:
         // a layer of the box's own size that holds no commands.
         cmds.push(Cmd::PushLayer(Layer {
@@ -918,7 +950,7 @@ fn open(
             id: i as u64 + 1,
             bounds: visual_bounds(nodes, i),
             radii: Radii::ZERO,
-            opacity: look.opacity.clamp(0.0, 1.0),
+            opacity,
             transform: xf,
             blend: p.blend,
             filters: Vec::new(),
@@ -1016,30 +1048,15 @@ fn open(
         });
     }
     if let Some(paint) = &p.icon {
-        let inner = Rect::new(
-            rect.x + n.border[3] + n.padding[3],
-            rect.y + n.border[0] + n.padding[0],
-            rect.w - n.border[1] - n.border[3] - n.padding[1] - n.padding[3],
-            rect.h - n.border[0] - n.border[2] - n.padding[0] - n.padding[2],
-        );
+        let inner = inner_rect(rect, n.border, n.padding);
         icon::draw(paint, inner, look.text, n.rtl, ctx.scale, res.icons, cmds);
     }
     if let Some(spec) = p.path.as_deref() {
-        let inner = Rect::new(
-            rect.x + n.border[3] + n.padding[3],
-            rect.y + n.border[0] + n.padding[0],
-            rect.w - n.border[1] - n.border[3] - n.padding[1] - n.padding[3],
-            rect.h - n.border[0] - n.border[2] - n.padding[0] - n.padding[2],
-        );
+        let inner = inner_rect(rect, n.border, n.padding);
         path_cmd(spec, n.anim.as_ref(), inner, look.trim, cmds);
     }
     if p.image.is_some() || p.video.is_some() {
-        let inner = Rect::new(
-            rect.x + n.border[3] + n.padding[3],
-            rect.y + n.border[0] + n.padding[0],
-            rect.w - n.border[1] - n.border[3] - n.padding[1] - n.padding[3],
-            rect.h - n.border[0] - n.border[2] - n.padding[0] - n.padding[2],
-        );
+        let inner = inner_rect(rect, n.border, n.padding);
         // A video shows its poster until its first frame comes.
         let frame = n.video.as_ref().and_then(|v| v.frame.as_ref());
         if let Some(frame) = frame {
@@ -1209,7 +1226,7 @@ fn open(
         rect,
         radii,
         radius: look.radius,
-        opacity: look.opacity,
+        opacity,
         layer,
         fades,
         layer_at,
@@ -1593,6 +1610,41 @@ fn marks(
     }
 }
 
+/// Upper bound on wave dots emitted for a single spelling-underline rect so huge spans cannot OOM.
+const MAX_SPELLING_DOTS: usize = 4096;
+
+/// Emits the dotted wave under a single misspelled text rect.
+fn spelling_dots(r: Rect, color: Color, cmds: &mut Vec<Cmd>) {
+    const DOT: f32 = 1.5;
+    const STEP: f32 = 2.5;
+    let right = r.right();
+    let bottom = r.bottom();
+    if !r.x.is_finite()
+        || !r.y.is_finite()
+        || !r.w.is_finite()
+        || !r.h.is_finite()
+        || !right.is_finite()
+        || !bottom.is_finite()
+        || r.w <= 0.0
+    {
+        return;
+    }
+    let steps = ((r.w / STEP).ceil() as usize).min(MAX_SPELLING_DOTS);
+    for i in 0..steps {
+        let x = r.x + i as f32 * STEP;
+        if x >= right {
+            break;
+        }
+        let w = DOT.min(right - x);
+        let y = bottom - DOT - 0.5 - if i % 2 == 1 { 0.0 } else { 1.5 };
+        cmds.push(Cmd::Rect {
+            rect: Rect::new(x, y, w, DOT),
+            radii: Radii::ZERO,
+            paint: Paint::Solid(color),
+        });
+    }
+}
+
 /// The line under each word of a field that a spelling checker says is wrong: dots, every
 /// other one a little lower, so that it reads as a wave at the size of text. The word the caret is
 /// in is left alone while the field has the focus.
@@ -1604,27 +1656,15 @@ fn spelling(
     color: Color,
     cmds: &mut Vec<Cmd>,
 ) {
-    const DOT: f32 = 1.5;
-    const STEP: f32 = 2.5;
-    if layout.text_len != st.buf.display_text().len() {
+    if layout.text_len != st.buf.display_text().len()
+        || !origin.x.is_finite()
+        || !origin.y.is_finite()
+    {
         return;
     }
     for range in st.spell.shown(&st.buf, focused) {
         for r in layout.selection_rects(range) {
-            let r = moved(r, origin.x, origin.y);
-            let mut x = r.x;
-            let mut low = false;
-            while x < r.right() {
-                let w = DOT.min(r.right() - x);
-                let y = r.bottom() - DOT - 0.5 - if low { 0.0 } else { 1.5 };
-                cmds.push(Cmd::Rect {
-                    rect: Rect::new(x, y, w, DOT),
-                    radii: Radii::ZERO,
-                    paint: Paint::Solid(color),
-                });
-                x += STEP;
-                low = !low;
-            }
+            spelling_dots(moved(r, origin.x, origin.y), color, cmds);
         }
     }
 }
@@ -1688,4 +1728,123 @@ fn caret(
         radii: Radii::ZERO,
         paint: Paint::Solid(color),
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use weft_gfx::GradientStop;
+
+    fn stops() -> Arc<[GradientStop]> {
+        Arc::from([
+            GradientStop {
+                offset: 0.0,
+                color: Color::BLACK,
+            },
+            GradientStop {
+                offset: 1.0,
+                color: Color::WHITE,
+            },
+        ])
+    }
+
+    #[test]
+    fn spelling_dots_terminates_and_stays_bounded_on_extreme_rects() {
+        let mut cmds = Vec::new();
+        // Normal word rect produces alternating wave dots.
+        spelling_dots(Rect::new(10.0, 20.0, 10.0, 16.0), Color::BLACK, &mut cmds);
+        assert_eq!(cmds.len(), 4);
+
+        // Large x where x + 2.5 == x in f32 must terminate without hanging or OOMing.
+        cmds.clear();
+        spelling_dots(Rect::new(1e8, 0.0, 20.0, 16.0), Color::BLACK, &mut cmds);
+        assert!(cmds.len() <= 8, "expected bounded dots, got {}", cmds.len());
+
+        // Non-finite dimensions or bounds must emit nothing.
+        for bad in [
+            Rect::new(0.0, 0.0, f32::INFINITY, 16.0),
+            Rect::new(0.0, 0.0, f32::NAN, 16.0),
+            Rect::new(f32::NAN, 0.0, 20.0, 16.0),
+            Rect::new(0.0, f32::INFINITY, 20.0, 16.0),
+            Rect::new(f32::MAX, 0.0, f32::MAX, 16.0),
+            Rect::new(0.0, 0.0, 0.0, 16.0),
+            Rect::new(0.0, 0.0, -5.0, 16.0),
+        ] {
+            cmds.clear();
+            spelling_dots(bad, Color::BLACK, &mut cmds);
+            assert!(cmds.is_empty(), "expected no dots for {bad:?}");
+        }
+
+        // Huge finite width is capped at MAX_SPELLING_DOTS.
+        cmds.clear();
+        spelling_dots(Rect::new(0.0, 0.0, 1e6, 16.0), Color::BLACK, &mut cmds);
+        assert_eq!(cmds.len(), MAX_SPELLING_DOTS);
+    }
+
+    #[test]
+    fn inner_rect_clamps_negative_dimensions_and_sanitizes_non_finite_insets() {
+        let clamped = inner_rect(
+            Rect::new(10.0, 20.0, 12.0, 8.0),
+            [4.0, 4.0, 4.0, 4.0],
+            [10.0, 10.0, 10.0, 10.0],
+        );
+        assert_eq!(clamped, Rect::new(24.0, 34.0, 0.0, 0.0));
+
+        let sanitized = inner_rect(
+            Rect::new(0.0, 0.0, 40.0, 30.0),
+            [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 2.0],
+            [3.0, f32::NAN, 1.0, 4.0],
+        );
+        assert_eq!(sanitized, Rect::new(6.0, 3.0, 34.0, 26.0));
+    }
+
+    #[test]
+    fn gradient_paint_sanitizes_non_finite_angles_and_centers() {
+        let rect = Rect::new(10.0, 20.0, 100.0, 50.0);
+        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            match gradient_paint(
+                &Gradient::Linear {
+                    angle: bad,
+                    stops: stops(),
+                },
+                rect,
+            ) {
+                Paint::Linear { start, end, .. } => {
+                    assert!(start.x.is_finite() && start.y.is_finite());
+                    assert!(end.x.is_finite() && end.y.is_finite());
+                }
+                other => panic!("expected linear paint, got {other:?}"),
+            }
+
+            match gradient_paint(
+                &Gradient::Radial {
+                    center: Point::new(bad, bad),
+                    stops: stops(),
+                },
+                rect,
+            ) {
+                Paint::Radial { center, radius, .. } => {
+                    assert!(center.x.is_finite() && center.y.is_finite());
+                    assert!(radius.w.is_finite() && radius.h.is_finite());
+                    assert!(radius.w >= 0.01 && radius.h >= 0.01);
+                }
+                other => panic!("expected radial paint, got {other:?}"),
+            }
+
+            match gradient_paint(
+                &Gradient::Conic {
+                    center: Point::new(bad, bad),
+                    angle: bad,
+                    stops: stops(),
+                },
+                rect,
+            ) {
+                Paint::Conic { center, start, .. } => {
+                    assert!(center.x.is_finite() && center.y.is_finite());
+                    assert!(start.is_finite());
+                }
+                other => panic!("expected conic paint, got {other:?}"),
+            }
+        }
+    }
 }

@@ -46,16 +46,17 @@ fn only_drawn(n: &Node) -> bool {
         || n.anim.as_ref().is_some_and(|a| a.plays_forever())
 }
 
-/// The timer of the node that runs: none while it leaves, nor while it is out of sight and only
-/// moves what is drawn.
-fn ticking(n: &Node) -> Option<&Interval> {
-    n.props
-        .interval
-        .as_ref()
-        .filter(|t| !(n.leaving || t.seen_only && n.unseen))
-}
-
 impl RuntimeCore {
+    /// The timer of node `i` that runs: none while it or what it is in leaves, nor while it is
+    /// out of sight and only moves what is drawn.
+    fn ticking(&self, i: usize) -> Option<&Interval> {
+        let n = &self.nodes[i];
+        n.props
+            .interval
+            .as_ref()
+            .filter(|t| !(t.seen_only && n.unseen || self.is_leaving(i)))
+    }
+
     /// Whether a motion is still to be played, with what is held held.
     pub(super) fn any_moving(&self) -> bool {
         let hidden = self.hidden;
@@ -199,8 +200,9 @@ impl RuntimeCore {
         }
         self.redo_stepped_rows();
         let mut due = Vec::new();
-        for n in &self.nodes {
-            let Some(t) = ticking(n) else {
+        for i in 0..self.nodes.len() {
+            let n = &self.nodes[i];
+            let Some(t) = self.ticking(i) else {
                 // A timer out of sight starts its wait again when it comes back.
                 n.timer.set(None);
                 continue;
@@ -231,8 +233,9 @@ impl RuntimeCore {
         let clock = self.clock;
         let mut least: Option<f64> = None;
         let mut note = |left: f64| least = Some(least.map_or(left, |l| l.min(left)));
-        for n in &self.nodes {
-            let Some(t) = ticking(n) else {
+        for i in 0..self.nodes.len() {
+            let n = &self.nodes[i];
+            let Some(t) = self.ticking(i) else {
                 continue;
             };
             let last = n.timer.get().unwrap_or_else(|| {

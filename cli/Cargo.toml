@@ -11,6 +11,7 @@ path = "src/main.rs"
 doc = false
 
 [dependencies]
+toml_edit.workspace = true
 
 [lints]
 workspace = true

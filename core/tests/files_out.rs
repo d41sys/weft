@@ -231,3 +231,83 @@ fn the_file_manager_is_asked_to_show_a_file_and_open_a_folder() {
         ]
     );
 }
+
+#[test]
+fn drop_payload_over_with_new_payload_sends_leave_to_previous_target() {
+    let mut rt = app();
+    let (zx, zy) = centre(&mut rt, "zone");
+    let (ax, ay) = centre(&mut rt, "any");
+
+    rt.drop_payload_over(&Dragged::Text("first".into()), zx, zy);
+    rt.drop_payload_over(&Dragged::Text("second".into()), ax, ay);
+    rt.drop_leave();
+    assert_eq!(
+        log(&mut rt),
+        [
+            "Enter text first as Move",
+            "Leave text first as Move",
+            "any: Enter text second as Copy",
+            "any: Leave text second as Copy",
+        ]
+    );
+
+    // Switching to a refused payload on the same target still sends Leave for the prior drag.
+    rt.drop_payload_over(&Dragged::Text("keep".into()), zx, zy);
+    rt.drop_payload_over(&Dragged::Url("https://example.com".into()), zx, zy);
+    rt.drop_leave();
+    assert_eq!(
+        log(&mut rt),
+        ["Enter text keep as Move", "Leave text keep as Move"]
+    );
+}
+
+#[test]
+fn drop_over_then_drop_on_different_target_fires_leave_on_prior_target() {
+    let mut rt = app();
+    let (zx, zy) = centre(&mut rt, "zone");
+    let (ax, ay) = centre(&mut rt, "any");
+    let a = PathBuf::from("/tmp/a.png");
+
+    rt.drop_over(std::slice::from_ref(&a), zx, zy);
+    assert!(rt.drop_files(vec![a], ax, ay));
+    assert_eq!(
+        log(&mut rt),
+        [
+            "Enter files 1 as Copy",
+            "Leave files 1 as Copy",
+            "any: Enter files 1 as Copy",
+            "any: Drop files 1 as Copy",
+            "any: Leave files 1 as Copy",
+        ]
+    );
+}
+
+#[test]
+fn drop_over_then_drop_on_same_target_fires_enter_only_once() {
+    let mut rt = app();
+    let (zx, zy) = centre(&mut rt, "zone");
+    let a = PathBuf::from("/tmp/a.png");
+
+    rt.drop_over(std::slice::from_ref(&a), zx, zy);
+    assert!(rt.drop_files(vec![a], zx, zy));
+    assert_eq!(
+        log(&mut rt),
+        [
+            "Enter files 1 as Copy",
+            "Drop files 1 as Copy",
+            "Leave files 1 as Copy",
+        ]
+    );
+
+    // Web-style preview over (empty text) followed by drop with actual content fires Enter once.
+    rt.drop_payload_over(&Dragged::Text(String::new()), zx, zy);
+    assert!(rt.drop_payload(Dragged::Text("real".into()), zx, zy));
+    assert_eq!(
+        log(&mut rt),
+        [
+            "Enter text  as Move",
+            "Drop text real as Move",
+            "Leave text real as Move",
+        ]
+    );
+}

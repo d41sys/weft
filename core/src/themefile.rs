@@ -14,12 +14,13 @@
 //! card.fill = rgba(124, 58, 237, 0.2)
 //! ```
 //!
-//! A colour is `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb(r, g, b)` or `rgba(r, g, b, a)` (`a` from 0
-//! to 1), or one of the wide gamut of Display P3 screens, `color(display-p3 r g b)` or
-//! `color(display-p3 r g b / a)` (each from 0 to 1; one sRGB cannot show is drawn as the nearest
-//! it can). A number is what Rust reads as an `f32`. The names of the tokens are the fields of
-//! [`Theme`], with a dot between a group and its field: `colors.page`, `spacing.s1` to `s8`,
-//! `radii.small`, `text.xs.size` and `.line` (`xs sm md lg xl`), `text.menu`, `motion.fast`,
+//! A colour is `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb(r, g, b)`, `rgba(r, g, b, a)`,
+//! `rgb(r g b)` or `rgb(r g b / a)` (`a` from 0 to 1), or one of the wide gamut of Display P3
+//! screens, `color(display-p3 r g b)` or `color(display-p3 r g b / a)` (each from 0 to 1; one sRGB
+//! cannot show is drawn as the nearest it can). Functional colour names are matched ASCII
+//! case-insensitively. A number is what Rust reads as an `f32`. The names of the tokens are the
+//! fields of [`Theme`], with a dot between a group and its field: `colors.page`, `spacing.s1` to
+//! `s8`, `radii.small`, `text.xs.size` and `.line` (`xs sm md lg xl`), `text.menu`, `motion.fast`,
 //! `shadows.low.blur`, `scrollbar.width`, `prose.gap`, `prose.h1.size`, `code.keyword`; a token
 //! that does not exist is an error with its line. `colors.accent` sets what follows the accent
 //! (the text on it, its hover colour, the ring and the selection), and a later line may set
@@ -191,15 +192,36 @@ fn number(value: &str) -> Result<f32, String> {
         .ok_or_else(|| format!("`{value}` is not a number"))
 }
 
+fn non_negative(value: &str) -> Result<f32, String> {
+    let n = number(value)?;
+    if n < 0.0 {
+        return Err(format!("`{value}` must be zero or greater"));
+    }
+    Ok(n)
+}
+
+fn positive(value: &str) -> Result<f32, String> {
+    let n = number(value)?;
+    if n <= 0.0 {
+        return Err(format!("`{value}` must be greater than zero"));
+    }
+    Ok(n)
+}
+
+fn strip_prefix_ignore_ascii_case<'a>(s: &'a str, prefix: &str) -> Option<&'a str> {
+    s.get(..prefix.len())
+        .filter(|head| head.eq_ignore_ascii_case(prefix))
+        .and_then(|_| s.get(prefix.len()..))
+}
+
 pub(crate) fn color(value: &str) -> Result<Color, String> {
     let bad = || {
         format!(
-            "`{value}` is not a colour (`#rrggbb`, `#rrggbbaa`, `rgb(…)`, `rgba(…)` or \
-             `color(display-p3 r g b)`)"
+            "`{value}` is not a colour (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb(…)`, \
+             `rgba(…)` or `color(display-p3 r g b)`)"
         )
     };
-    if let Some(inner) = value
-        .strip_prefix("color(display-p3")
+    if let Some(inner) = strip_prefix_ignore_ascii_case(value, "color(display-p3")
         .and_then(|i| i.strip_suffix(')'))
         .filter(|i| i.starts_with(char::is_whitespace))
     {
@@ -232,6 +254,7 @@ pub(crate) fn color(value: &str) -> Result<Color, String> {
         let d = digits.ok_or_else(bad)?;
         return match d.len() {
             3 => Ok(Color::rgba8(d[0] * 17, d[1] * 17, d[2] * 17, 255)),
+            4 => Ok(Color::rgba8(d[0] * 17, d[1] * 17, d[2] * 17, d[3] * 17)),
             6 => Ok(Color::rgba8(
                 d[0] * 16 + d[1],
                 d[2] * 16 + d[3],
@@ -247,28 +270,63 @@ pub(crate) fn color(value: &str) -> Result<Color, String> {
             _ => Err(bad()),
         };
     }
-    let (inner, with_alpha) = if let Some(i) = value.strip_prefix("rgba(") {
+    let (inner, legacy_alpha) = if let Some(i) = strip_prefix_ignore_ascii_case(value, "rgba(") {
         (i, true)
-    } else if let Some(i) = value.strip_prefix("rgb(") {
+    } else if let Some(i) = strip_prefix_ignore_ascii_case(value, "rgb(") {
         (i, false)
     } else {
         return Err(bad());
     };
     let inner = inner.strip_suffix(')').ok_or_else(bad)?;
-    let parts: Vec<f32> = inner
-        .split(',')
-        .map(|p| p.trim().parse::<f32>().ok().filter(|n| n.is_finite()))
-        .collect::<Option<_>>()
-        .ok_or_else(bad)?;
-    let want = if with_alpha { 4 } else { 3 };
-    if parts.len() != want || parts[..3].iter().any(|c| !(0.0..=255.0).contains(c)) {
+    let (channels, alpha) = if inner.contains(',') {
+        if inner.contains('/') {
+            return Err(bad());
+        }
+        let parts: Vec<f32> = inner
+            .split(',')
+            .map(|p| p.trim().parse::<f32>().ok().filter(|n| n.is_finite()))
+            .collect::<Option<_>>()
+            .ok_or_else(bad)?;
+        let want = if legacy_alpha { 4 } else { 3 };
+        if parts.len() != want {
+            return Err(bad());
+        }
+        let alpha = if legacy_alpha { parts[3] } else { 1.0 };
+        ([parts[0], parts[1], parts[2]], alpha)
+    } else {
+        let (rgb_part, alpha_part) = match inner.split_once('/') {
+            Some((p, a)) => (p, Some(a)),
+            None => (inner, None),
+        };
+        let parts: Vec<f32> = rgb_part
+            .split_whitespace()
+            .map(|p| p.parse::<f32>().ok().filter(|n| n.is_finite()))
+            .collect::<Option<_>>()
+            .ok_or_else(bad)?;
+        let [r, g, b] = parts[..] else {
+            return Err(bad());
+        };
+        let alpha = match alpha_part {
+            Some(a) => a
+                .trim()
+                .parse::<f32>()
+                .ok()
+                .filter(|n| n.is_finite())
+                .ok_or_else(bad)?,
+            None => 1.0,
+        };
+        ([r, g, b], alpha)
+    };
+    if channels.iter().any(|c| !(0.0..=255.0).contains(c)) || !(0.0..=1.0).contains(&alpha) {
         return Err(bad());
     }
-    let alpha = if with_alpha { parts[3] } else { 1.0 };
-    if !(0.0..=1.0).contains(&alpha) {
-        return Err(bad());
-    }
-    Ok(Color::rgba8(parts[0] as u8, parts[1] as u8, parts[2] as u8, 255).with_alpha(alpha))
+    Ok(Color::rgba8(
+        channels[0].round() as u8,
+        channels[1].round() as u8,
+        channels[2].round() as u8,
+        255,
+    )
+    .with_alpha(alpha))
 }
 
 fn text_size<'a>(t: &'a mut TextSize, field: &str) -> Option<&'a mut f32> {
@@ -281,9 +339,14 @@ fn text_size<'a>(t: &'a mut TextSize, field: &str) -> Option<&'a mut f32> {
 
 /// Sets the token `path` of `theme` to the text `value`.
 fn set(theme: &mut Theme, path: &str, value: &str) -> Result<(), String> {
-    macro_rules! num {
+    macro_rules! non_neg {
         ($place:expr) => {{
-            $place = number(value)?;
+            $place = non_negative(value)?;
+        }};
+    }
+    macro_rules! pos {
+        ($place:expr) => {{
+            $place = positive(value)?;
         }};
     }
     macro_rules! col {
@@ -315,48 +378,48 @@ fn set(theme: &mut Theme, path: &str, value: &str) -> Result<(), String> {
         "colors.focus_ring" => col!(t.colors.focus_ring),
         "colors.selection" => col!(t.colors.selection),
         "colors.misspelled" => col!(t.colors.misspelled),
-        "spacing.s1" => num!(t.spacing.s1),
-        "spacing.s2" => num!(t.spacing.s2),
-        "spacing.s3" => num!(t.spacing.s3),
-        "spacing.s4" => num!(t.spacing.s4),
-        "spacing.s5" => num!(t.spacing.s5),
-        "spacing.s6" => num!(t.spacing.s6),
-        "spacing.s7" => num!(t.spacing.s7),
-        "spacing.s8" => num!(t.spacing.s8),
-        "radii.small" => num!(t.radii.small),
-        "radii.medium" => num!(t.radii.medium),
-        "radii.large" => num!(t.radii.large),
-        "radii.pill" => num!(t.radii.pill),
-        "text.menu" => num!(t.text.menu),
-        "text.select" => num!(t.text.select),
-        "text.tooltip" => num!(t.text.tooltip),
+        "spacing.s1" => non_neg!(t.spacing.s1),
+        "spacing.s2" => non_neg!(t.spacing.s2),
+        "spacing.s3" => non_neg!(t.spacing.s3),
+        "spacing.s4" => non_neg!(t.spacing.s4),
+        "spacing.s5" => non_neg!(t.spacing.s5),
+        "spacing.s6" => non_neg!(t.spacing.s6),
+        "spacing.s7" => non_neg!(t.spacing.s7),
+        "spacing.s8" => non_neg!(t.spacing.s8),
+        "radii.small" => non_neg!(t.radii.small),
+        "radii.medium" => non_neg!(t.radii.medium),
+        "radii.large" => non_neg!(t.radii.large),
+        "radii.pill" => non_neg!(t.radii.pill),
+        "text.menu" => pos!(t.text.menu),
+        "text.select" => pos!(t.text.select),
+        "text.tooltip" => pos!(t.text.tooltip),
         "text.weight.regular" => t.text.weight.regular = weight(value)?,
         "text.weight.medium" => t.text.weight.medium = weight(value)?,
         "text.weight.semibold" => t.text.weight.semibold = weight(value)?,
         "text.weight.bold" => t.text.weight.bold = weight(value)?,
-        "motion.fast" => num!(t.motion.fast),
-        "motion.normal" => num!(t.motion.normal),
-        "motion.slow" => num!(t.motion.slow),
-        "motion.tooltip_delay" => num!(t.motion.tooltip_delay),
-        "motion.submenu_delay" => num!(t.motion.submenu_delay),
-        "scrollbar.width" => num!(t.scrollbar.width),
-        "scrollbar.width_active" => num!(t.scrollbar.width_active),
-        "scrollbar.inset" => num!(t.scrollbar.inset),
-        "scrollbar.min_thumb" => num!(t.scrollbar.min_thumb),
-        "scrollbar.hold" => num!(t.scrollbar.hold),
-        "scrollbar.fade" => num!(t.scrollbar.fade),
+        "motion.fast" => non_neg!(t.motion.fast),
+        "motion.normal" => non_neg!(t.motion.normal),
+        "motion.slow" => non_neg!(t.motion.slow),
+        "motion.tooltip_delay" => non_neg!(t.motion.tooltip_delay),
+        "motion.submenu_delay" => non_neg!(t.motion.submenu_delay),
+        "scrollbar.width" => non_neg!(t.scrollbar.width),
+        "scrollbar.width_active" => non_neg!(t.scrollbar.width_active),
+        "scrollbar.inset" => non_neg!(t.scrollbar.inset),
+        "scrollbar.min_thumb" => non_neg!(t.scrollbar.min_thumb),
+        "scrollbar.hold" => non_neg!(t.scrollbar.hold),
+        "scrollbar.fade" => non_neg!(t.scrollbar.fade),
         "scrollbar.thumb" => col!(t.scrollbar.thumb),
         "scrollbar.thumb_active" => col!(t.scrollbar.thumb_active),
         "scrollbar.track" => col!(t.scrollbar.track),
-        "prose.gap" => num!(t.prose.gap),
-        "prose.gap_tight" => num!(t.prose.gap_tight),
-        "prose.indent" => num!(t.prose.indent),
-        "prose.marker_w" => num!(t.prose.marker_w),
-        "prose.quote_bar" => num!(t.prose.quote_bar),
-        "prose.quote_pad_x" => num!(t.prose.quote_pad_x),
-        "prose.quote_pad_y" => num!(t.prose.quote_pad_y),
-        "prose.code_pad_x" => num!(t.prose.code_pad_x),
-        "prose.code_pad_y" => num!(t.prose.code_pad_y),
+        "prose.gap" => non_neg!(t.prose.gap),
+        "prose.gap_tight" => non_neg!(t.prose.gap_tight),
+        "prose.indent" => non_neg!(t.prose.indent),
+        "prose.marker_w" => non_neg!(t.prose.marker_w),
+        "prose.quote_bar" => non_neg!(t.prose.quote_bar),
+        "prose.quote_pad_x" => non_neg!(t.prose.quote_pad_x),
+        "prose.quote_pad_y" => non_neg!(t.prose.quote_pad_y),
+        "prose.code_pad_x" => non_neg!(t.prose.code_pad_x),
+        "prose.code_pad_y" => non_neg!(t.prose.code_pad_y),
         "code.surface" => col!(t.code.surface),
         "code.strip" => col!(t.code.strip),
         "code.plain" => col!(t.code.plain),
@@ -386,10 +449,11 @@ fn weight(value: &str) -> Result<u16, String> {
 fn set_nested(t: &mut Theme, path: &str, value: &str) -> Result<(), String> {
     let parts: Vec<&str> = path.split('.').collect();
     let unknown = || format!("no token `{path}` (see the module `themefile`)");
-    let num_into = |place: Option<&mut f32>| -> Result<(), String> {
-        *place.ok_or_else(unknown)? = number(value)?;
-        Ok(())
-    };
+    let assign =
+        |place: Option<&mut f32>, parse: fn(&str) -> Result<f32, String>| -> Result<(), String> {
+            *place.ok_or_else(unknown)? = parse(value)?;
+            Ok(())
+        };
     match parts.as_slice() {
         ["text", size, field] => {
             let ty = &mut t.text;
@@ -401,7 +465,7 @@ fn set_nested(t: &mut Theme, path: &str, value: &str) -> Result<(), String> {
                 "xl" => &mut ty.xl,
                 _ => return Err(unknown()),
             };
-            num_into(text_size(slot, field))
+            assign(text_size(slot, field), positive)
         }
         ["prose", level, field] => {
             let p = &mut t.prose;
@@ -414,7 +478,7 @@ fn set_nested(t: &mut Theme, path: &str, value: &str) -> Result<(), String> {
                 "h6" => &mut p.h6,
                 _ => return Err(unknown()),
             };
-            num_into(text_size(slot, field))
+            assign(text_size(slot, field), positive)
         }
         ["motion", spring, field] => {
             let m = &mut t.motion;
@@ -424,11 +488,14 @@ fn set_nested(t: &mut Theme, path: &str, value: &str) -> Result<(), String> {
                 "spring_bouncy" => &mut m.spring_bouncy,
                 _ => return Err(unknown()),
             };
-            num_into(match *field {
-                "stiffness" => Some(&mut slot.stiffness),
-                "damping" => Some(&mut slot.damping),
-                _ => None,
-            })
+            assign(
+                match *field {
+                    "stiffness" => Some(&mut slot.stiffness),
+                    "damping" => Some(&mut slot.damping),
+                    _ => None,
+                },
+                non_negative,
+            )
         }
         ["shadows", which, field] => {
             let s = &mut t.shadows;
@@ -438,17 +505,15 @@ fn set_nested(t: &mut Theme, path: &str, value: &str) -> Result<(), String> {
                 "high" => &mut s.high,
                 _ => return Err(unknown()),
             };
-            if *field == "color" {
-                slot.color = color(value)?;
-                return Ok(());
+            match *field {
+                "color" => slot.color = color(value)?,
+                "x" => slot.offset.x = number(value)?,
+                "y" => slot.offset.y = number(value)?,
+                "blur" => slot.blur = non_negative(value)?,
+                "spread" => slot.spread = number(value)?,
+                _ => return Err(unknown()),
             }
-            num_into(match *field {
-                "x" => Some(&mut slot.offset.x),
-                "y" => Some(&mut slot.offset.y),
-                "blur" => Some(&mut slot.blur),
-                "spread" => Some(&mut slot.spread),
-                _ => None,
-            })
+            Ok(())
         }
         _ => Err(unknown()),
     }
@@ -552,5 +617,167 @@ mod tests {
         assert_eq!(t.prose.h2.size, 22.0);
         assert!(ThemeFile::parse("text.huge.size = 1").is_err());
         assert!(ThemeFile::parse("text.md.height = 1").is_err());
+    }
+
+    #[test]
+    fn css_color_4_hex4_case_insensitive_space_syntax_and_rounding() {
+        // 4-digit #rgba hex (CSS Color 4 §5.2)
+        assert_eq!(color("#f0a8"), Ok(Color::rgba8(0xff, 0x00, 0xaa, 0x88)));
+        assert_eq!(color("#F0A8"), Ok(Color::rgba8(0xff, 0x00, 0xaa, 0x88)));
+        assert_eq!(color("#0000"), Ok(Color::rgba8(0, 0, 0, 0)));
+
+        // ASCII case-insensitive functional color notations (CSS Color 4 §4.1)
+        assert_eq!(color("RGB(10, 20, 30)"), Ok(Color::rgba8(10, 20, 30, 255)));
+        assert_eq!(
+            color("RGBA(10, 20, 30, 0.5)"),
+            Ok(Color::rgba8(10, 20, 30, 255).with_alpha(0.5))
+        );
+        assert_eq!(color("Rgb(10, 20, 30)"), Ok(Color::rgba8(10, 20, 30, 255)));
+        assert_eq!(
+            color("COLOR(DISPLAY-P3 0.5 0.5 0.5 / 0.5)"),
+            Ok(Color::display_p3(0.5, 0.5, 0.5, 0.5))
+        );
+        assert_eq!(
+            color("Color(Display-P3 0 1 0)"),
+            Ok(Color::display_p3(0.0, 1.0, 0.0, 1.0))
+        );
+
+        // CSS Color 4 space-separated rgb/rgba syntax (§5.1)
+        assert_eq!(color("rgb(255 0 128)"), Ok(Color::rgba8(255, 0, 128, 255)));
+        assert_eq!(
+            color("rgb(255 0 128 / 0.5)"),
+            Ok(Color::rgba8(255, 0, 128, 255).with_alpha(0.5))
+        );
+        assert_eq!(
+            color("rgba(255 0 128 / 0.5)"),
+            Ok(Color::rgba8(255, 0, 128, 255).with_alpha(0.5))
+        );
+        assert_eq!(
+            color("RGB(255 0 128 / 0.25)"),
+            Ok(Color::rgba8(255, 0, 128, 255).with_alpha(0.25))
+        );
+        assert_eq!(color("rgba(255 0 128)"), Ok(Color::rgba8(255, 0, 128, 255)));
+
+        // Channel rounding instead of truncation
+        assert_eq!(
+            color("rgb(127.6, 0.4, 254.8)"),
+            Ok(Color::rgba8(128, 0, 255, 255))
+        );
+        assert_eq!(
+            color("rgb(127.6 0.4 254.8 / 0.5)"),
+            Ok(Color::rgba8(128, 0, 255, 255).with_alpha(0.5))
+        );
+
+        // Ambiguous / invalid forms must still be rejected cleanly (including non-ASCII)
+        for bad in [
+            "rgb(255, 0, 128 / 0.5)",
+            "rgba(255, 0, 128 / 0.5)",
+            "rgb(255, 0 128)",
+            "rgb(255 0 128 0.5)",
+            "rgb(255 0 128 /)",
+            "rgb(255 0 128 / 0.5 / 0.2)",
+            "rgb(255 0 128 / 1.5)",
+            "rgb(-1 0 0)",
+            "rgb(256 0 0)",
+            "rgba(10, 20, 30)",
+            "rgb(10, 20, 30, 0.5)",
+            "COLOR(DISPLAY-P30 1 0)",
+            "éééé(1, 2, 3)",
+            "🎨(1, 2, 3)",
+        ] {
+            assert!(color(bad).is_err(), "expected error for `{bad}`");
+        }
+    }
+
+    #[test]
+    fn numeric_token_ranges_are_validated() {
+        // Non-negative tokens reject negatives with a descriptive message
+        for (line, val) in [
+            ("spacing.s1 = -1", "-1"),
+            ("spacing.s8 = -0.5", "-0.5"),
+            ("radii.small = -2", "-2"),
+            ("radii.pill = -0.1", "-0.1"),
+            ("motion.fast = -0.1", "-0.1"),
+            ("motion.tooltip_delay = -1", "-1"),
+            ("motion.spring_snappy.stiffness = -10", "-10"),
+            ("motion.spring_gentle.damping = -1", "-1"),
+            ("prose.gap = -4", "-4"),
+            ("scrollbar.width = -1", "-1"),
+            ("scrollbar.fade = -0.5", "-0.5"),
+            ("shadows.mid.blur = -1", "-1"),
+        ] {
+            let err = ThemeFile::parse(line).unwrap_err();
+            assert_eq!(err.line, 1, "{line}");
+            assert!(
+                err.message.contains(val) && err.message.contains("zero or greater"),
+                "{line}: {err}"
+            );
+        }
+
+        // Positive tokens reject zero and negatives with a descriptive message
+        for (line, val) in [
+            ("text.md.size = 0", "0"),
+            ("text.md.size = -12", "-12"),
+            ("text.md.line = 0", "0"),
+            ("text.md.line = -4", "-4"),
+            ("text.menu = 0", "0"),
+            ("text.select = -1", "-1"),
+            ("text.tooltip = 0", "0"),
+            ("prose.h1.size = 0", "0"),
+            ("prose.h1.line = -2", "-2"),
+        ] {
+            let err = ThemeFile::parse(line).unwrap_err();
+            assert_eq!(err.line, 1, "{line}");
+            assert!(
+                err.message.contains(val) && err.message.contains("greater than zero"),
+                "{line}: {err}"
+            );
+        }
+
+        // Font weights outside 1..=1000 are rejected
+        for (line, val) in [
+            ("text.weight.regular = 0", "0"),
+            ("text.weight.bold = 1001", "1001"),
+            ("text.weight.medium = -400", "-400"),
+        ] {
+            let err = ThemeFile::parse(line).unwrap_err();
+            assert_eq!(err.line, 1, "{line}");
+            assert!(
+                err.message.contains(val) && err.message.contains("font weight"),
+                "{line}: {err}"
+            );
+        }
+
+        // Valid boundary values must be accepted
+        let file = ThemeFile::parse(
+            "spacing.s1 = 0\n\
+             radii.small = 0\n\
+             motion.fast = 0\n\
+             motion.spring_gentle.stiffness = 0\n\
+             scrollbar.inset = 0\n\
+             prose.gap = 0\n\
+             shadows.mid.x = -4\n\
+             shadows.mid.y = -2\n\
+             shadows.mid.blur = 0\n\
+             shadows.mid.spread = -2\n\
+             text.md.size = 0.5\n\
+             text.md.line = 1\n\
+             text.menu = 12\n\
+             text.weight.regular = 1\n\
+             text.weight.bold = 1000\n\
+             [tune]\n\
+             offset = -12.5\n",
+        )
+        .unwrap();
+        let t = file.apply(&Theme::light());
+        assert_eq!(t.spacing.s1, 0.0);
+        assert_eq!(t.radii.small, 0.0);
+        assert_eq!(t.motion.fast, 0.0);
+        assert_eq!(t.shadows.mid.offset.x, -4.0);
+        assert_eq!(t.shadows.mid.spread, -2.0);
+        assert_eq!(t.text.md.size, 0.5);
+        assert_eq!(t.text.weight.regular, 1);
+        assert_eq!(t.text.weight.bold, 1000);
+        assert_eq!(file.tune["offset"], Tuned::Number(-12.5));
     }
 }

@@ -16,8 +16,23 @@ use super::{Phase, Sidecar, SoundPhase, SoundState, Video, VideoState, vtt};
 /// nothing plays: the frame at the new place arrives a little later.
 const SETTLE: f64 = 1.0;
 
-/// How far from the end counts as the end, in seconds.
-const END_SLACK: f64 = 0.001;
+/// Longest remaining sound duration reported to wake timers (one day), keeping delays safely
+/// inside `Duration::from_secs_f32`.
+const MAX_REMAINING: f64 = 86_400.0;
+
+fn sanitize_duration(duration: Option<f64>) -> Option<f64> {
+    duration.filter(|d| d.is_finite() && *d >= 0.0)
+}
+
+fn sanitize_position(position: f64, fallback: f64) -> f64 {
+    if position.is_finite() {
+        position.max(0.0)
+    } else if fallback.is_finite() {
+        fallback.max(0.0)
+    } else {
+        0.0
+    }
+}
 
 pub(crate) struct Player {
     decoder: Option<Box<dyn VideoDecoder>>,
@@ -58,6 +73,7 @@ impl Player {
                 None
             }
         };
+        let opened = decoder.is_some();
         Player {
             decoder,
             state,
@@ -68,7 +84,7 @@ impl Player {
             ended: false,
             want_play: false,
             by_autoplay: false,
-            autoplay_pending: video.autoplay,
+            autoplay_pending: opened && video.autoplay,
             suspended: false,
             settle_until: now + SETTLE,
             frame: None,
@@ -140,7 +156,7 @@ impl Player {
             return;
         };
         let to = if to.is_finite() { to.max(0.0) } else { 0.0 };
-        let to = self.state.duration.map_or(to, |dur| to.min(dur));
+        let to = sanitize_duration(self.state.duration).map_or(to, |dur| to.min(dur));
         d.seek(to, now);
         self.ended = false;
         self.state.position = to;
@@ -232,15 +248,20 @@ impl Player {
         };
         let before = self.state.clone();
         let p = d.poll(now);
-        let mut frame_changed = false;
-
-        self.state.duration = p.duration;
-        if p.size.is_some() {
-            self.state.size = p.size;
-        }
         if let Some(e) = p.error {
             self.state.error = Some(e);
             self.want_play = false;
+            self.by_autoplay = false;
+            self.autoplay_pending = false;
+            self.settle();
+            return self.state != before;
+        }
+        let mut frame_changed = false;
+
+        let duration = sanitize_duration(p.duration);
+        self.state.duration = duration;
+        if p.size.is_some() {
+            self.state.size = p.size;
         }
         if p.ready && !self.ready {
             self.ready = true;
@@ -276,16 +297,14 @@ impl Player {
                 self.ended = true;
             }
         }
+        let pos = sanitize_position(p.position, self.state.position);
         self.state.position = if self.ended {
-            p.duration.unwrap_or(p.position)
+            duration.unwrap_or(pos)
         } else if p.ended && self.state.looping && self.want_play {
             0.0
         } else {
-            p.position
+            pos
         };
-        if self.state.position + END_SLACK < 0.0 {
-            self.state.position = 0.0;
-        }
         self.state.caption_text = self.caption_at(self.state.position, p.caption);
         if self.ready
             && let Some(f) = d.frame()
@@ -339,8 +358,15 @@ impl SoundSlot {
         };
         let player = match backend.open_audio(&sound.source) {
             Ok(mut p) => {
-                state.duration = p.poll(0.0).duration;
-                Some(p)
+                let poll = p.poll(0.0);
+                if let Some(e) = poll.error {
+                    state.phase = SoundPhase::Failed;
+                    state.error = Some(e);
+                    None
+                } else {
+                    state.duration = sanitize_duration(poll.duration);
+                    Some(p)
+                }
             }
             Err(e) => {
                 state.phase = SoundPhase::Failed;
@@ -397,13 +423,13 @@ impl SoundSlot {
 
     /// Seconds until a sound that is playing and does not loop ends.
     pub fn remaining(&self) -> Option<f64> {
-        (self.is_playing() && !self.state.looping)
-            .then(|| {
-                self.state
-                    .duration
-                    .map(|d| (d - self.state.position).max(0.0))
-            })
-            .flatten()
+        if !self.is_playing() || self.state.looping {
+            return None;
+        }
+        let duration = sanitize_duration(self.state.duration)?;
+        let position = sanitize_position(self.state.position, 0.0);
+        let left = (duration - position).max(0.0);
+        left.is_finite().then(|| left.min(MAX_REMAINING))
     }
 
     /// Asks the player where it is; true when that is not what the state said.
@@ -416,14 +442,17 @@ impl SoundSlot {
         };
         let before = self.state.clone();
         let poll = p.poll(now);
-        self.state.position = poll.position;
-        if poll.duration.is_some() {
-            self.state.duration = poll.duration;
-        }
         if let Some(e) = poll.error {
+            self.player = None;
             self.state.phase = SoundPhase::Failed;
             self.state.error = Some(e);
-        } else if !poll.playing {
+            return self.state != before;
+        }
+        self.state.position = sanitize_position(poll.position, self.state.position);
+        if poll.duration.is_some() {
+            self.state.duration = sanitize_duration(poll.duration);
+        }
+        if !poll.playing {
             self.state.phase = SoundPhase::Idle;
         }
         self.state != before
@@ -702,5 +731,288 @@ mod tests {
         assert_eq!(s.remaining(), None);
         s.stop();
         assert_eq!(s.state.phase, SoundPhase::Idle);
+    }
+
+    struct StubVideo {
+        polls: std::collections::VecDeque<weft_platform::media::Poll>,
+        dropped: Arc<std::sync::atomic::AtomicBool>,
+    }
+
+    impl Drop for StubVideo {
+        fn drop(&mut self) {
+            self.dropped
+                .store(true, std::sync::atomic::Ordering::SeqCst);
+        }
+    }
+
+    impl VideoDecoder for StubVideo {
+        fn play(&mut self, _now: f64) {}
+        fn pause(&mut self, _now: f64) {}
+        fn seek(&mut self, _seconds: f64, _now: f64) {}
+        fn set_volume(&mut self, _volume: f32) {}
+        fn set_muted(&mut self, _muted: bool) {}
+        fn poll(&mut self, _now: f64) -> weft_platform::media::Poll {
+            self.polls.pop_front().unwrap_or_default()
+        }
+        fn frame(&mut self) -> Option<weft_platform::media::Frame> {
+            None
+        }
+        fn captions(&self) -> Vec<CaptionTrack> {
+            Vec::new()
+        }
+        fn select_caption(&mut self, _track: Option<usize>) {}
+    }
+
+    struct StubAudio {
+        polls: std::collections::VecDeque<weft_platform::media::AudioPoll>,
+        dropped: Arc<std::sync::atomic::AtomicBool>,
+    }
+
+    impl Drop for StubAudio {
+        fn drop(&mut self) {
+            self.dropped
+                .store(true, std::sync::atomic::Ordering::SeqCst);
+        }
+    }
+
+    impl AudioPlayer for StubAudio {
+        fn play(&mut self, _now: f64) {}
+        fn pause(&mut self, _now: f64) {}
+        fn stop(&mut self) {}
+        fn set_volume(&mut self, _volume: f32) {}
+        fn set_looping(&mut self, _looping: bool) {}
+        fn poll(&mut self, _now: f64) -> weft_platform::media::AudioPoll {
+            self.polls.pop_front().unwrap_or_default()
+        }
+    }
+
+    struct StubBackend {
+        video_polls: std::cell::RefCell<std::collections::VecDeque<weft_platform::media::Poll>>,
+        audio_polls:
+            std::cell::RefCell<std::collections::VecDeque<weft_platform::media::AudioPoll>>,
+        video_dropped: Arc<std::sync::atomic::AtomicBool>,
+        audio_dropped: Arc<std::sync::atomic::AtomicBool>,
+    }
+
+    impl StubBackend {
+        fn new(
+            video_polls: Vec<weft_platform::media::Poll>,
+            audio_polls: Vec<weft_platform::media::AudioPoll>,
+        ) -> Self {
+            Self {
+                video_polls: std::cell::RefCell::new(video_polls.into()),
+                audio_polls: std::cell::RefCell::new(audio_polls.into()),
+                video_dropped: Arc::new(std::sync::atomic::AtomicBool::new(false)),
+                audio_dropped: Arc::new(std::sync::atomic::AtomicBool::new(false)),
+            }
+        }
+    }
+
+    impl Backend for StubBackend {
+        fn open_video(
+            &self,
+            _source: &weft_platform::media::Source,
+        ) -> Result<Box<dyn VideoDecoder>, weft_platform::media::MediaError> {
+            Ok(Box::new(StubVideo {
+                polls: std::mem::take(&mut *self.video_polls.borrow_mut()),
+                dropped: Arc::clone(&self.video_dropped),
+            }))
+        }
+
+        fn open_audio(
+            &self,
+            _source: &weft_platform::media::Source,
+        ) -> Result<Box<dyn AudioPlayer>, weft_platform::media::MediaError> {
+            Ok(Box::new(StubAudio {
+                polls: std::mem::take(&mut *self.audio_polls.borrow_mut()),
+                dropped: Arc::clone(&self.audio_dropped),
+            }))
+        }
+
+        fn microphone_permission(&self) -> weft_platform::media::Permission {
+            weft_platform::media::Permission::Unsupported
+        }
+
+        fn request_microphone(
+            &self,
+            done: Box<dyn FnOnce(weft_platform::media::Permission) + Send>,
+        ) {
+            done(weft_platform::media::Permission::Unsupported);
+        }
+
+        fn start_recording(
+            &self,
+            _now: f64,
+        ) -> Result<Box<dyn weft_platform::media::Recorder>, weft_platform::media::MediaError>
+        {
+            Err(weft_platform::media::MediaError::Unsupported)
+        }
+    }
+
+    #[test]
+    fn async_video_decode_error_drops_decoder_and_settles_idle() {
+        let backend = StubBackend::new(
+            vec![weft_platform::media::Poll {
+                error: Some("decode failed".into()),
+                ..Default::default()
+            }],
+            vec![],
+        );
+        let mut p = Player::open(&backend, &video().autoplay(true), 9, 0.0);
+        assert!(p.busy(0.0));
+        assert!(p.tick(0.1, false, false));
+        assert_eq!(p.state.phase, Phase::Failed);
+        assert_eq!(p.state.error.as_deref(), Some("decode failed"));
+        assert!(
+            backend
+                .video_dropped
+                .load(std::sync::atomic::Ordering::SeqCst),
+            "decoder is dropped on async error"
+        );
+        assert!(
+            !p.busy(0.1),
+            "a failed player immediately settles to 0 Hz idle"
+        );
+
+        // Post-failure commands must not re-arm busy() or leave Phase::Failed.
+        p.play(0.2);
+        p.seek(1.0, 0.2);
+        p.toggle(0.2);
+        p.context(false, false, 0.2);
+        assert!(!p.busy(0.2));
+        assert_eq!(p.state.phase, Phase::Failed);
+        assert!(!p.tick(0.3, false, false));
+    }
+
+    #[test]
+    fn video_sanitizes_non_finite_and_negative_position_and_duration() {
+        let backend = StubBackend::new(
+            vec![
+                weft_platform::media::Poll {
+                    ready: true,
+                    position: 1.5,
+                    duration: Some(10.0),
+                    ..Default::default()
+                },
+                weft_platform::media::Poll {
+                    ready: true,
+                    position: f64::NAN,
+                    duration: Some(f64::NAN),
+                    ..Default::default()
+                },
+                weft_platform::media::Poll {
+                    ready: true,
+                    position: -0.0005,
+                    duration: Some(-2.0),
+                    ..Default::default()
+                },
+                weft_platform::media::Poll {
+                    ready: true,
+                    position: f64::INFINITY,
+                    duration: Some(f64::INFINITY),
+                    ..Default::default()
+                },
+            ],
+            vec![],
+        );
+        let mut p = Player::open(&backend, &video(), 10, 0.0);
+        p.tick(0.0, false, false);
+        assert_eq!(p.state.position, 1.5);
+        assert_eq!(p.state.duration, Some(10.0));
+
+        // NaN position falls back to previous finite position; NaN duration becomes None.
+        p.tick(0.1, false, false);
+        assert_eq!(p.state.position, 1.5);
+        assert_eq!(p.state.duration, None);
+
+        // Negative position (even smaller than 1ms) clamps to 0.0; negative duration becomes None.
+        p.tick(0.2, false, false);
+        assert_eq!(p.state.position, 0.0);
+        assert_eq!(p.state.duration, None);
+
+        // Infinite position and duration are sanitized.
+        p.tick(0.3, false, false);
+        assert_eq!(p.state.position, 0.0);
+        assert_eq!(p.state.duration, None);
+
+        // Seeking with non-finite or negative targets never produces negative/NaN positions.
+        p.seek(f64::NAN, 0.4);
+        assert_eq!(p.state.position, 0.0);
+        p.seek(-3.0, 0.4);
+        assert_eq!(p.state.position, 0.0);
+        p.seek(f64::INFINITY, 0.4);
+        assert_eq!(p.state.position, 0.0);
+    }
+
+    #[test]
+    fn sound_slot_drops_player_on_async_error_and_sanitizes_remaining() {
+        let backend = StubBackend::new(
+            vec![],
+            vec![
+                // Poll during open: infinite duration must be sanitized to None.
+                weft_platform::media::AudioPoll {
+                    position: 0.0,
+                    duration: Some(f64::INFINITY),
+                    playing: false,
+                    error: None,
+                },
+                // Huge finite duration + NaN position: remaining must be finite & safe for f32 Duration.
+                weft_platform::media::AudioPoll {
+                    position: f64::NAN,
+                    duration: Some(1e40),
+                    playing: true,
+                    error: None,
+                },
+                // Negative position + NaN duration: sanitized to 0.0 and None.
+                weft_platform::media::AudioPoll {
+                    position: -0.5,
+                    duration: Some(f64::NAN),
+                    playing: true,
+                    error: None,
+                },
+                // Async audio error: drops player and transitions to Failed.
+                weft_platform::media::AudioPoll {
+                    position: 0.0,
+                    duration: Some(2.0),
+                    playing: false,
+                    error: Some("audio device lost".into()),
+                },
+            ],
+        );
+        let sound = super::super::Sound::from_bytes(Arc::<[u8]>::from(&b"x"[..]), "wav");
+        let mut s = SoundSlot::open(&backend, &sound);
+        assert_eq!(s.state.duration, None);
+        assert_eq!(s.remaining(), None);
+
+        s.play(0.0);
+        assert!(s.tick(0.1));
+        assert_eq!(s.state.position, 0.0);
+        let rem = s.remaining().expect("finite capped remaining duration");
+        assert!(rem.is_finite() && (0.0..=MAX_REMAINING).contains(&rem));
+        let _ = std::time::Duration::from_secs_f32((rem + 0.02) as f32);
+
+        assert!(s.tick(0.2));
+        assert_eq!(s.state.position, 0.0);
+        assert_eq!(s.state.duration, None);
+        assert_eq!(s.remaining(), None);
+
+        assert!(s.tick(0.3));
+        assert_eq!(s.state.phase, SoundPhase::Failed);
+        assert_eq!(s.state.error.as_deref(), Some("audio device lost"));
+        assert!(
+            backend
+                .audio_dropped
+                .load(std::sync::atomic::Ordering::SeqCst),
+            "audio player is dropped on async error"
+        );
+        assert!(!s.is_playing());
+        assert_eq!(s.remaining(), None);
+
+        // Post-failure play/tick must not re-arm playing.
+        s.play(0.4);
+        assert!(!s.is_playing());
+        assert_eq!(s.state.phase, SoundPhase::Failed);
+        assert!(!s.tick(0.5));
+        assert_eq!(s.remaining(), None);
     }
 }

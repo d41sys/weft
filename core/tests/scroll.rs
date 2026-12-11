@@ -806,3 +806,34 @@ fn content_that_shrinks_pulls_the_offset_back_into_range() {
     rt.press_key("cut");
     assert_eq!(rt.scroll_offset("s").unwrap().1, 0.0);
 }
+
+#[test]
+fn non_finite_scroll_by_and_wheel_never_poison_scroll_offset() {
+    let mut rt = runtime(10);
+    let (x, y) = center(rt.rect_of("s").unwrap());
+    assert!(rt.scroll_by("s", 0.0, 50.0));
+    assert_eq!(rt.scroll_offset("s"), Some((0.0, 50.0)));
+
+    for (dx, dy) in [
+        (f32::NAN, 0.0),
+        (0.0, f32::NAN),
+        (f32::NAN, f32::NAN),
+        (f32::INFINITY, 0.0),
+        (0.0, f32::INFINITY),
+        (f32::NEG_INFINITY, f32::NEG_INFINITY),
+    ] {
+        assert!(!rt.scroll_by("s", dx, dy));
+        assert_eq!(rt.scroll_offset("s"), Some((0.0, 50.0)));
+        assert!(!rt.wheel(x, y, dx, dy));
+        assert_eq!(rt.scroll_offset("s"), Some((0.0, 50.0)));
+    }
+
+    // Subsequent finite scrolling and layout remain intact.
+    assert!(rt.scroll_by("s", 0.0, 25.0));
+    assert_eq!(rt.scroll_offset("s"), Some((0.0, 75.0)));
+    assert!(rt.wheel(x, y, 0.0, -25.0));
+    assert_eq!(rt.scroll_offset("s"), Some((0.0, 100.0)));
+    rt.frame();
+    let item = rt.rect_of("item 4").unwrap();
+    assert!(item.x.is_finite() && item.y.is_finite());
+}

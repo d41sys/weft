@@ -541,3 +541,79 @@ fn glide_into_view_eases_every_view_to_where_scroll_into_view_jumps() {
         "under reduced motion it jumps: {reduced:?}"
     );
 }
+
+#[test]
+fn smooth_wheel_nan_notch_stays_put_and_invalid_notch_settings_fall_back() {
+    let mut rt = plain();
+    rt.set_wheel(WheelSettings {
+        notch: Some(100.0),
+        glide: true,
+    });
+    for delta in [
+        WheelDelta::Notches(0.0, f32::NAN),
+        WheelDelta::Notches(f32::NAN, f32::NAN),
+        WheelDelta::Notches(0.0, f32::INFINITY),
+        WheelDelta::Notches(0.0, f32::NEG_INFINITY),
+    ] {
+        assert!(!rt.wheel_with(AT, delta, Mods::default()));
+        assert!(!rt.is_animating());
+        for _ in 0..10 {
+            rt.advance(FRAME);
+            rt.frame();
+        }
+        assert_eq!(
+            rt.scroll_offset("inner"),
+            Some((0.0, 0.0)),
+            "non-finite notch {delta:?} must not jump viewport"
+        );
+    }
+
+    // Invalid WheelSettings::notch falls back to default 120 px and glides cleanly.
+    for bad_notch in [f32::NAN, f32::INFINITY, 0.0, -80.0] {
+        let mut rt = plain();
+        rt.set_wheel(WheelSettings {
+            notch: Some(bad_notch),
+            glide: true,
+        });
+        assert_eq!(rt.notch_px(), 120.0);
+        assert!(rt.wheel_with(AT, WheelDelta::Notches(0.0, -1.0), Mods::default()));
+        for _ in 0..300 {
+            if !rt.is_animating() {
+                break;
+            }
+            rt.advance(FRAME);
+            rt.frame();
+        }
+        assert!(!rt.is_animating());
+        assert_eq!(rt.scroll_offset("inner"), Some((0.0, 120.0)));
+    }
+}
+
+#[test]
+fn glide_with_non_finite_or_non_positive_stiffness_settles_to_idle() {
+    for bad_stiffness in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 0.0, -100.0] {
+        let mut rt = plain();
+        let mut theme = rt.theme().clone();
+        theme.motion.spring_gentle.stiffness = bad_stiffness;
+        rt.set_theme(theme);
+        rt.set_wheel(WheelSettings {
+            notch: Some(100.0),
+            glide: true,
+        });
+        assert!(rt.wheel_with(AT, WheelDelta::Notches(0.0, -1.0), Mods::default()));
+        rt.advance(FRAME);
+        rt.frame();
+        assert_eq!(
+            rt.scroll_offset("inner"),
+            Some((0.0, 100.0)),
+            "stiffness {bad_stiffness} should settle at target"
+        );
+        // Advance past scrollbar fade to verify full 0 Hz idle.
+        rt.advance(5.0);
+        rt.frame();
+        assert!(
+            !rt.is_animating(),
+            "must reach 0 Hz idle for stiffness {bad_stiffness}"
+        );
+    }
+}

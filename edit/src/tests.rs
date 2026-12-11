@@ -1406,3 +1406,82 @@ fn atomic_inline_pills_display_skip_copy_delete_and_undo() {
     assert_eq!(b.display_text(), "Send to @Ada now");
     assert_eq!(b.pills().count(), 1);
 }
+
+#[test]
+fn adopt_remaps_and_clamps_extra_cursors_without_panicking() {
+    let mut b = EditBuffer::new("hello world foo", false);
+    b.set_selection(0, 5);
+    b.add_selection(6, 11);
+    b.add_selection(12, 15);
+    assert!(b.adopt("hi"));
+    for c in b.cursors() {
+        assert!(c.anchor <= b.text().len() && c.head <= b.text().len());
+        assert!(b.text().is_char_boundary(c.anchor) && b.text().is_char_boundary(c.head));
+    }
+    b.move_caret(Motion::WordLeft, false, None);
+    b.move_caret(Motion::Left, false, None);
+    b.delete_backward(Unit::Grapheme, None);
+
+    let mut b = EditBuffer::new("a\u{1F389}b\u{1F389}c", false);
+    b.set_selection(0, 0);
+    b.add_caret(1 + "\u{1F389}".len() + 1);
+    b.add_caret(b.text().len());
+    assert!(b.adopt("e\u{0301}x"));
+    for c in b.cursors() {
+        assert!(c.anchor <= b.text().len() && c.head <= b.text().len());
+        assert!(b.text().is_char_boundary(c.anchor) && b.text().is_char_boundary(c.head));
+    }
+    b.move_caret(Motion::WordLeft, false, None);
+    b.delete_backward(Unit::Grapheme, None);
+
+    let mut b = EditBuffer::new("foo bar foo", false);
+    b.set_selection(0, 3);
+    b.add_selection(8, 11);
+    b.insert("ab", 0.0);
+    assert_eq!(b.text(), "ab bar ab");
+    assert!(b.adopt("AB bar AB"));
+    assert!(b.undo());
+    assert_eq!(b.text(), "foo bar foo");
+    assert!(b.redo());
+    assert_eq!(b.text(), "AB bar AB");
+    b.move_caret(Motion::Left, false, None);
+}
+
+#[test]
+fn fit_does_not_underflow_when_replacing_inside_zwj_cluster() {
+    let mut b = EditBuffer::new("\u{1F468}\u{200D}\u{1F469}", false);
+    b.set_max_len(Some(10));
+    b.replace_range(4..11, "x", 0.0);
+    assert_eq!(b.text(), "\u{1F468}x");
+    assert!(b.text().graphemes(true).count() <= 10);
+
+    let mut b = EditBuffer::new("\u{1F468}\u{200D}\u{1F469}", false);
+    b.set_max_len(Some(2));
+    b.replace_range(4..7, "x", 0.0);
+    assert_eq!(b.text(), "\u{1F468}\u{1F469}");
+    assert_eq!(b.text().graphemes(true).count(), 2);
+}
+
+#[test]
+fn multi_caret_insert_enforces_max_len() {
+    let mut b = EditBuffer::new("ab", false);
+    b.set_max_len(Some(4));
+    b.set_selection(0, 0);
+    b.add_caret(2);
+    b.insert("XYZ", 0.0);
+    assert_eq!(b.text().graphemes(true).count(), 4);
+
+    let rev = b.revision();
+    b.insert("!", 1.0);
+    assert_eq!(b.text().graphemes(true).count(), 4);
+    assert_eq!(b.revision(), rev);
+
+    let mut b = EditBuffer::new("foo bar foo", false);
+    b.set_max_len(Some(9));
+    b.set_selection(0, 3);
+    b.add_selection(8, 11);
+    b.insert(&format!("{FAMILY}{FLAG}{THUMB}"), 0.0);
+    assert!(b.text().graphemes(true).count() <= 9);
+    assert!(b.undo());
+    assert_eq!(b.text(), "foo bar foo");
+}

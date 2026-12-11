@@ -250,23 +250,26 @@ impl RuntimeCore {
         if !self.nodes.is_empty() {
             self.find_scan(0, &query, &flags, &mut hits);
         }
-        let cur = before.as_ref().and_then(|b| {
-            let same = |h: &Hit| {
-                same_way(&h.pos.path, &b.pos.path)
-                    && match (h.ordinal, b.ordinal) {
-                        (Some(x), Some(y)) => x == y,
-                        _ => h.pos.offset == b.pos.offset,
-                    }
-            };
-            hits.iter()
-                .position(same)
-                // The one it was is gone: the one that follows its place.
-                .or_else(|| {
-                    hits.iter()
-                        .position(|h| h.pos.order(&b.pos) != std::cmp::Ordering::Less)
-                })
-                .or(hits.len().checked_sub(1))
-        });
+        let cur = match before.as_ref() {
+            Some(b) => {
+                let same = |h: &Hit| {
+                    same_way(&h.pos.path, &b.pos.path)
+                        && match (h.ordinal, b.ordinal) {
+                            (Some(x), Some(y)) => x == y,
+                            _ => h.pos.offset == b.pos.offset,
+                        }
+                };
+                hits.iter()
+                    .position(same)
+                    // The one it was is gone: the one that follows its place.
+                    .or_else(|| {
+                        hits.iter()
+                            .position(|h| h.pos.order(&b.pos) != std::cmp::Ordering::Less)
+                    })
+                    .or(hits.len().checked_sub(1))
+            }
+            None => (!hits.is_empty()).then_some(0),
+        };
         let Some(f) = self.find.as_deref_mut() else {
             return;
         };
@@ -446,9 +449,9 @@ impl RuntimeCore {
     }
 
     /// One step toward showing the current match in the middle of the views around it. `None`
-    /// when its row is not built yet (rows come a few to a frame: the step is made again when
-    /// they have), `Some(true)` when a view moved, which moves the rows built and measured under
-    /// it, so another step is needed.
+    /// when its row is currently a placeholder waiting to be built on a later frame, `Some(true)`
+    /// when a view moved or the list now wants rows built for the moved view, and `Some(false)`
+    /// when it is settled or cannot be revealed further.
     pub(super) fn reveal_match_step(&mut self) -> Option<bool> {
         self.rescan_if_dirty();
         let Some(hit) = self
@@ -469,9 +472,19 @@ impl RuntimeCore {
         };
         match at {
             Resolved::Row(li, row, _) => {
-                let key = self.nodes[li].props.key.clone()?;
+                let Some(key) = self.nodes[li].props.key.clone() else {
+                    return Some(false);
+                };
                 self.scroll_to_row_step(&key, row, Align::Center);
-                None
+                if self.nodes[li]
+                    .list
+                    .as_deref()
+                    .is_some_and(|st| st.placeholders.contains(&row))
+                {
+                    None
+                } else {
+                    Some(self.wants_rows(li))
+                }
             }
             Resolved::Unit(i) => {
                 let text = self.nodes[i].props.text.as_deref().unwrap_or("");
@@ -482,7 +495,9 @@ impl RuntimeCore {
             Resolved::Node(c) => {
                 // A row that is built, by the text of its row: the k-th match inside it.
                 let k = hit.ordinal.unwrap_or(0);
-                let (i, r) = self.nth_found_in(c, k)?;
+                let Some((i, r)) = self.nth_found_in(c, k) else {
+                    return Some(false);
+                };
                 Some(self.centre_range(i, r))
             }
             Resolved::Gone => Some(false),
@@ -553,5 +568,60 @@ impl RuntimeCore {
             }
         }
         moved
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Cx, col, list, row, text};
+
+    #[test]
+    fn unkeyed_list_row_match_settles_without_retrying() {
+        let mut rt = Runtime::new(
+            (),
+            |_: &(), _: &Cx| {
+                col().w(300.0).h(200.0).selectable().child(
+                    col()
+                        .key("sc")
+                        .w(300.0)
+                        .h(200.0)
+                        .scroll_y()
+                        .align(Align::Start)
+                        .child(
+                            list(
+                                "l",
+                                2000,
+                                |i| format!("r{i}"),
+                                |_: &(), _: &Cx, i| row().h(30.0).child(text(format!("item {i}"))),
+                            )
+                            .row_text(|_: &(), i| {
+                                if i == 1500 {
+                                    "needle in unbuilt row".into()
+                                } else {
+                                    format!("item {i}")
+                                }
+                            }),
+                        ),
+                )
+            },
+            (300.0, 200.0),
+            1.0,
+            false,
+        );
+        rt.frame();
+        // Strip the list node's key so `Resolved::Row` hits an unkeyed list.
+        let li = rt.core.find_key("l").expect("virtual list node is present");
+        rt.core.nodes[li].props.key = None;
+
+        let found = rt.find("needle", &FindOptions::default());
+        assert_eq!(found.len(), 1);
+        assert_eq!(rt.core.reveal_match_step(), Some(false));
+        assert!(
+            rt.core.scroll_reqs.is_empty(),
+            "match scroll request drained instead of re-queueing forever"
+        );
+        rt.frame();
+        assert!(!rt.is_animating(), "runtime returns to 0 Hz idle");
     }
 }

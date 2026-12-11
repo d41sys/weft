@@ -55,7 +55,8 @@ macro_rules! include_catalogs {
 /// region `TW`. Not every tag a system gives is well formed; what cannot be told is left out.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Tag {
-    /// Lower case; `iw` is `he` and `in` is `id`, as the system's older code says them.
+    /// Lower case; deprecated IANA codes `iw`, `in`, `ji`, and `mo` map to `he`, `id`, `yi`, and
+    /// `ro`.
     pub language: String,
     /// Title case, four letters.
     pub script: Option<String>,
@@ -63,28 +64,51 @@ pub struct Tag {
     pub region: Option<String>,
 }
 
+fn is_variant(part: &str, char_count: usize) -> bool {
+    let bytes = part.as_bytes();
+    ((5..=8).contains(&char_count) && bytes.iter().all(u8::is_ascii_alphanumeric))
+        || (char_count == 4
+            && bytes.first().is_some_and(u8::is_ascii_digit)
+            && bytes.iter().all(u8::is_ascii_alphanumeric))
+}
+
 impl Tag {
     /// The tag `text` says (`_` and `-` both part the subtags; case is not significant;
-    /// extensions such as `-u-nu-latn` and a `@calendar=..` suffix are ignored).
+    /// leading/trailing whitespace, extensions such as `-u-nu-latn`, and `@calendar=..` or
+    /// `.UTF-8` suffixes are ignored).
     pub fn parse(text: &str) -> Tag {
-        let text = text.split(['@', '.']).next().unwrap_or("");
+        let text = text.trim().split(['@', '.']).next().unwrap_or("").trim();
         let mut parts = text.split(['-', '_']);
         let mut tag = Tag::default();
-        let Some(language) = parts.next().filter(|l| !l.is_empty()) else {
+        let Some(language) = parts.next() else {
             return tag;
         };
+        if !(2..=8).contains(&language.len()) || !language.bytes().all(|b| b.is_ascii_alphabetic())
+        {
+            return tag;
+        }
         tag.language = match language.to_ascii_lowercase().as_str() {
             "iw" => "he".to_string(),
             "in" => "id".to_string(),
+            "ji" => "yi".to_string(),
+            "mo" => "ro".to_string(),
             other => other.to_string(),
         };
         for part in parts {
+            if part.is_empty() {
+                continue;
+            }
             let n = part.chars().count();
-            if part.len() == 1 {
-                // An extension begins: nothing after it is a script or a region.
+            if n == 1 {
+                // An extension or private-use singleton begins: nothing after it is a script or a
+                // region.
                 break;
             }
-            if n == 4 && part.chars().all(|c| c.is_ascii_alphabetic()) && tag.script.is_none() {
+            if tag.script.is_none()
+                && tag.region.is_none()
+                && n == 4
+                && part.bytes().all(|b| b.is_ascii_alphabetic())
+            {
                 let mut chars = part.chars();
                 let first = chars
                     .next()
@@ -96,10 +120,15 @@ impl Tag {
                         .collect(),
                 );
             } else if tag.region.is_none()
-                && ((n == 2 && part.chars().all(|c| c.is_ascii_alphabetic()))
-                    || (n == 3 && part.chars().all(|c| c.is_ascii_digit())))
+                && ((n == 2 && part.bytes().all(|b| b.is_ascii_alphabetic()))
+                    || (n == 3 && part.bytes().all(|b| b.is_ascii_digit())))
             {
                 tag.region = Some(part.to_ascii_uppercase());
+                // BCP 47 places region after script; nothing after region is a script or region.
+                break;
+            } else if is_variant(part, n) {
+                // Variants follow script and region in BCP 47.
+                break;
             }
         }
         tag
@@ -118,6 +147,9 @@ impl Tag {
 
     /// The tag written out, as BCP 47 has it.
     pub fn to_tag(&self) -> String {
+        if self.language.is_empty() {
+            return String::new();
+        }
         let mut out = self.language.clone();
         for part in [&self.script, &self.region].into_iter().flatten() {
             out.push('-');
@@ -129,6 +161,9 @@ impl Tag {
     /// The tags this one can be answered with, from the most to the least exact:
     /// `zh-TW` is looked for as `zh-TW`, `zh-Hant-TW`, `zh-Hant` and `zh`.
     fn candidates(&self) -> Vec<String> {
+        if self.language.is_empty() {
+            return Vec::new();
+        }
         let mut out = Vec::new();
         let script = self.script_or_likely();
         let mut push = |t: String| {
@@ -268,7 +303,96 @@ mod tests {
         assert_eq!(Tag::parse("iw-IL").language, "he");
         assert_eq!(Tag::parse("es-419").region.as_deref(), Some("419"));
         assert_eq!(Tag::parse("").to_tag(), "");
-        assert_eq!(Tag::parse("C").language, "c");
+        assert_eq!(Tag::parse("C"), Tag::default());
+    }
+
+    #[test]
+    fn tag_parse_trims_whitespace_and_validates_primary_language() {
+        let trimmed = Tag::parse("  en-US  ");
+        assert_eq!(trimmed.language, "en");
+        assert_eq!(trimmed.script, None);
+        assert_eq!(trimmed.region.as_deref(), Some("US"));
+        assert_eq!(trimmed.to_tag(), "en-US");
+
+        assert_eq!(Tag::parse("  pt_BR.UTF-8  ").to_tag(), "pt-BR");
+        assert_eq!(Tag::parse("  en-US @euro ").to_tag(), "en-US");
+        assert_eq!(Tag::parse("   "), Tag::default());
+
+        // BCP 47 §2.2.1: primary language must be 2–8 ASCII letters.
+        assert_eq!(Tag::parse("123-US"), Tag::default());
+        assert_eq!(Tag::parse("x-private"), Tag::default());
+        assert_eq!(Tag::parse("toolonglang-US"), Tag::default());
+        assert_eq!(Tag::parse("en1-US"), Tag::default());
+        assert_eq!(Tag::parse("éé-US"), Tag::default());
+        assert_eq!(Tag::parse("C"), Tag::default());
+        assert_eq!(Tag::parse("abcdefgh").language, "abcdefgh");
+    }
+
+    #[test]
+    fn tag_parse_enforces_script_before_region_and_extension_boundaries() {
+        // Script cannot follow region (or a variant).
+        let after_region = Tag::parse("en-US-Latn");
+        assert_eq!(after_region.language, "en");
+        assert_eq!(after_region.script, None);
+        assert_eq!(after_region.region.as_deref(), Some("US"));
+
+        let after_numeric_region = Tag::parse("es-419-Latn");
+        assert_eq!(after_numeric_region.language, "es");
+        assert_eq!(after_numeric_region.script, None);
+        assert_eq!(after_numeric_region.region.as_deref(), Some("419"));
+
+        let numeric_variant = Tag::parse("de-CH-1901");
+        assert_eq!(numeric_variant.language, "de");
+        assert_eq!(numeric_variant.script, None);
+        assert_eq!(numeric_variant.region.as_deref(), Some("CH"));
+
+        let alpha_variant = Tag::parse("sl-SI-nedis");
+        assert_eq!(alpha_variant.language, "sl");
+        assert_eq!(alpha_variant.script, None);
+        assert_eq!(alpha_variant.region.as_deref(), Some("SI"));
+
+        let script_after_variant = Tag::parse("de-1901-Latn");
+        assert_eq!(script_after_variant.language, "de");
+        assert_eq!(script_after_variant.script, None);
+        assert_eq!(script_after_variant.region, None);
+
+        let region_after_variant = Tag::parse("en-nedis-US");
+        assert_eq!(region_after_variant.language, "en");
+        assert_eq!(region_after_variant.script, None);
+        assert_eq!(region_after_variant.region, None);
+
+        // 1-char non-ASCII subtag has char count 1 (2 UTF-8 bytes) and stops parsing.
+        let non_ascii_singleton = Tag::parse("en-é-US");
+        assert_eq!(non_ascii_singleton.language, "en");
+        assert_eq!(non_ascii_singleton.script, None);
+        assert_eq!(non_ascii_singleton.region, None);
+
+        // Empty subtag is skipped without corrupting later valid subtags.
+        let empty_subtag = Tag::parse("en--US");
+        assert_eq!(empty_subtag.language, "en");
+        assert_eq!(empty_subtag.script, None);
+        assert_eq!(empty_subtag.region.as_deref(), Some("US"));
+
+        // Extlang (3 ASCII letters) before script and region still parses cleanly.
+        assert_eq!(Tag::parse("zh-cmn-Hans-CN").to_tag(), "zh-Hans-CN");
+    }
+
+    #[test]
+    fn tag_parse_canonicalizes_deprecated_iana_codes_and_to_tag_handles_empty() {
+        assert_eq!(Tag::parse("iw-IL").to_tag(), "he-IL");
+        assert_eq!(Tag::parse("in-ID").to_tag(), "id-ID");
+        assert_eq!(Tag::parse("ji-US").to_tag(), "yi-US");
+        assert_eq!(Tag::parse("mo-MD").to_tag(), "ro-MD");
+        assert_eq!(pick(&["ji"], &["en", "yi"]).as_deref(), Some("yi"));
+        assert_eq!(pick(&["mo"], &["en", "ro"]).as_deref(), Some("ro"));
+
+        assert_eq!(Tag::default().to_tag(), "");
+        let malformed = Tag {
+            language: String::new(),
+            script: Some("Latn".to_string()),
+            region: Some("US".to_string()),
+        };
+        assert_eq!(malformed.to_tag(), "");
     }
 
     #[test]
