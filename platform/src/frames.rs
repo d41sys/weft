@@ -179,7 +179,9 @@ impl FrameClock {
     /// slower; and while not steered, the cap's when slower still.
     pub(crate) fn interval(&self, now: Instant) -> Duration {
         let per = |fps: u16| Duration::from_secs_f64(1.0 / f64::from(fps));
-        let steady = self.max.map_or(self.refresh, |fps| self.refresh.max(per(fps)));
+        let steady = self
+            .max
+            .map_or(self.refresh, |fps| self.refresh.max(per(fps)));
         match self.cap {
             Some(fps) if !self.steered(now) => steady.max(per(fps)),
             _ => steady,
@@ -431,7 +433,10 @@ mod tests {
         };
         assert_eq!(capped.with_overrides(None, None, Some("off")), base);
         // Nonsense changes nothing.
-        assert_eq!(base.with_overrides(Some("maybe"), Some("0"), Some("-1")), base);
+        assert_eq!(
+            base.with_overrides(Some("maybe"), Some("0"), Some("-1")),
+            base
+        );
         assert_eq!(base.with_overrides(None, Some("fast"), Some("fast")), base);
     }
 }
