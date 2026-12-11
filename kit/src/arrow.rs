@@ -31,7 +31,7 @@ pub enum ArrowMotion {
 /// Without [`Arrow::active`] it follows the element around it: the pointer over it, or the focus
 /// in it, and the renderer moves it alone. With it, the app says when (from a
 /// [`HoverModel`](crate::HoverModel), say). It points to the end of the line, so it turns round
-/// where the layout runs right to left. Tools do not hear it.
+/// where its box is laid out right to left (its own direction, one around it, or the window's). Tools do not hear it.
 #[derive(Clone, Copy, Debug)]
 pub struct Arrow {
     scale: f32,
@@ -265,26 +265,27 @@ impl Arrow {
         let side = self.side();
         let ink = self.color.unwrap_or(t.colors.text_body);
         let unit = side / 24.0;
-        let rtl = cx.direction() == Some(weft::Direction::Rtl);
-        // Forward is toward the end of the line.
-        let ahead = if rtl { -1.0 } else { 1.0 };
+        // Drawn pointing right; the box turns it about where it is laid out right to left (its
+        // own direction, one around it or the window's), motion and all.
         let motion = self.motion.motion(cx);
         let press = quick(t);
-        let mut out = el().size(side, side).shrink(0.0).a11y_hidden(true);
+        let mut out = el()
+            .size(side, side)
+            .shrink(0.0)
+            .mirror_rtl()
+            .a11y_hidden(true);
         if self.motion == ArrowMotion::Loop {
             out = out.clip();
         }
         for s in self.motion.strokes() {
             let (x0, y0, box_side) = s.frame;
-            // The stroke's own box, from the arrow's start edge (the points mirrored for a
-            // layout right to left, whose start edge is on the right).
+            // The stroke's own box, from the arrow's left edge.
             let view = Rect::new(0.0, 0.0, box_side * unit, box_side * unit);
             let mut line = Path::new();
             let mut pen_up = true;
             for p in s.points {
                 match p {
                     Some((x, y)) => {
-                        let x = if rtl { box_side - x } else { *x };
                         let at = Point::new(x * unit, y * unit);
                         if pen_up {
                             line.move_to(at);
@@ -296,17 +297,16 @@ impl Arrow {
                     None => pen_up = true,
                 }
             }
-            let start = if rtl { 24.0 - x0 - box_side } else { x0 };
             let mut part = path(line)
                 .view_box(view)
                 .size(box_side * unit, box_side * unit)
                 .absolute()
-                .left(start * unit)
+                .left(x0 * unit)
                 .top(y0 * unit)
                 .path_stroke(ink, 1.5 * unit)
                 .stroke_cap(Cap::Round)
                 .stroke_join(Join::Round);
-            let reach = s.reach * unit * ahead;
+            let reach = s.reach * unit;
             let rest = s.rest;
             match self.active {
                 Some(on) => {
@@ -314,9 +314,9 @@ impl Arrow {
                     // moves, turns nor draws, and only fades.
                     let still = on || cx.reduced_motion();
                     let (back, turn, draw) = if still {
-                        (0.0, -rest.turn * ahead, 1.0)
+                        (0.0, -rest.turn, 1.0)
                     } else {
-                        (rest.back * unit * ahead, 0.0, rest.draw)
+                        (rest.back * unit, 0.0, rest.draw)
                     };
                     part = part
                         .translate(reach - back, 0.0)
@@ -326,19 +326,15 @@ impl Arrow {
                         .animate(motion);
                 }
                 None => {
-                    part = part
-                        .translate(reach, 0.0)
-                        .rotate(-rest.turn * ahead)
-                        .until_reached(
-                            Transition::new(motion)
-                                .offset(-rest.back * unit * ahead, 0.0)
-                                .turn(rest.turn * ahead)
-                                .draw(rest.draw)
-                                .opacity(rest.opacity),
-                        );
+                    part = part.translate(reach, 0.0).rotate(-rest.turn).until_reached(
+                        Transition::new(motion)
+                            .offset(-rest.back * unit, 0.0)
+                            .turn(rest.turn)
+                            .draw(rest.draw)
+                            .opacity(rest.opacity),
+                    );
                     if s.held != 0.0 {
-                        part = part
-                            .while_held(Transition::new(press).offset(s.held * unit * ahead, 0.0));
+                        part = part.while_held(Transition::new(press).offset(s.held * unit, 0.0));
                     }
                 }
             }

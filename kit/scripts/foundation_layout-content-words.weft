@@ -45,6 +45,25 @@ settle
 snapshot foundation_layout-block-quote-dark
 dark off
 settle
+# Below the fold: the pull quotes, the accent quote and the quotes right to left.
+scroll content-scroll 700
+settle
+snapshot foundation_layout-block-quote-lower-light
+dark on
+settle
+snapshot foundation_layout-block-quote-lower-dark
+dark off
+settle
+scroll content-scroll 800
+settle
+snapshot foundation_layout-block-quote-rtl-light
+dark on
+settle
+snapshot foundation_layout-block-quote-rtl-dark
+dark off
+settle
+scroll content-scroll -1500
+settle
 
 press nav:/content/inline-code
 settle
@@ -86,6 +105,25 @@ dark on
 settle
 snapshot foundation_layout-timeline-dark
 dark off
+settle
+# Below the fold: numbered, gutter, cards, alternating and horizontal.
+scroll content-scroll 800
+settle
+snapshot foundation_layout-timeline-lower-light
+dark on
+settle
+snapshot foundation_layout-timeline-lower-dark
+dark off
+settle
+scroll content-scroll 1400
+settle
+snapshot foundation_layout-timeline-end-light
+dark on
+settle
+snapshot foundation_layout-timeline-end-dark
+dark off
+settle
+scroll content-scroll -2200
 settle
 
 press nav:/content/note

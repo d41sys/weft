@@ -275,15 +275,17 @@ fn rounded(path: &Path, r: f32) -> Path {
 /// space that `view_box` names (the path's own box by default), which is also the size the
 /// element has until `size` says otherwise. It draws nothing until it is given a `path_fill` or a
 /// `path_stroke`. It is an image for assistive tools, with the `label` the element gets, and
-/// decoration without one.
-pub fn path<S>(path: Path) -> El<S> {
+/// decoration without one. A path shared by many elements (made once and kept) is given as an
+/// `Arc<Path>`, and is not copied.
+pub fn path<S>(path: impl Into<Arc<Path>>) -> El<S> {
+    let path = path.into();
     let b = path.bounds();
     let mut e = el()
         .role(Role::Image)
         .size(b.w.max(1.0), b.h.max(1.0))
         .shrink(0.0);
     e.raw.props.path = Some(Box::new(PathSpec {
-        path: Arc::new(path),
+        path,
         view: None,
         fill: None,
         rule: FillRule::NonZero,

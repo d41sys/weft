@@ -134,10 +134,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,1364
+  generic #content-scroll @272,60,816,828 sc=0,0,0,1489
    generic #content-top @272,60,816,0
-   generic @272,60,816,2192
-    generic #page-block-quote @280,68,800,2176
+   generic @272,60,816,2317
+    generic #page-block-quote @280,68,800,2301
      generic @280,68,800,92
       heading @280,68,800,34 t="BlockQuote"
       text @280,110,800,22 t="A pulled quotation."
@@ -167,161 +167,174 @@ generic @0,0,1100,900
         image #block-quote-basic:code:header:chevron @313,367,14,14 deco
         text @335,366,712,16 t="Code"
        generic #block-quote-basic:code:wrap @301,392,758,0
-     generic #block-quote-pull @280,437,800,305
+     generic #block-quote-pull @280,437,800,430
       generic @301,458,758,42
        heading @301,458,758,22 t="Pull quote"
-       text @301,482,758,18 t="A large quote mark hung in the margin, the quote in the serif face at a display size."
-      generic @301,512,758,113
-       generic @301,512,758,113
-        group #block-quote-pull-quote @349,512,710,113 lb="Every detail is a promise about how the rest was made."
-         image @303,528,34,34 deco
-         generic @349,524,710,89
-          text @349,524,622.06,33 t="Every detail is a promise about how the rest was made."
-          generic @349,577,302.28,36
-           image @349,577,36,36 lb="Mara Lindqvist"
-            generic @349,577,36,36
-             text @357,587,20,16 t="ML"
-           generic @397,578,93.1,34
-            text @397,578,93.1,18 t="Mara Lindqvist"
-            text @397,596,74.29,16 t="Type designer"
-           generic @502.1,586,1,18
-           link #block-quote-pull-quote:source @515.1,585,136.19,20 lb="Read the interview" tab
-            generic @517.1,586,132.19,16
-             text @517.1,586,115.19,16 t="Read the interview"
-             image @634.8,585.51,16.97,16.97 deco
-            generic @517.1,603,132.19,1
-      generic @301,637,758,36
-       generic @301,637,758,36
-        text @301,637,6.06,36 t="•"
-        text @315.06,637,743.94,36 t="The mark hangs in the margin before the first line, so the words keep to the column of the text around them; leave the margin room for it."
-      generic #block-quote-pull:code @301,685,758,36
-       button #block-quote-pull:code:header @301,685,758,36 lb="Code" tab
-        image #block-quote-pull:code:header:chevron @313,696,14,14 deco
-        text @335,695,712,16 t="Code"
-       generic #block-quote-pull:code:wrap @301,721,758,0
-     generic #block-quote-centered @280,766,800,327
-      generic @301,787,758,22
-       heading @301,787,758,22 t="Centered, with a citation link"
-      generic @301,821,758,173
-       generic @301,821,758,173
-        group #block-quote-centered-quote @301,821,758,143 lb="Make it work, then make it clear, then make it quick."
-         generic @385.65,833,588.7,119
-          image @663,833,34,34 deco
-          generic @385.65,875,588.7,77
-           text @385.65,875,588.7,33 t="Make it work, then make it clear, then make it quick."
-           generic @556.27,928,247.46,24
-            image @556.27,928,24,24 lb="Theo Varga"
-             generic @556.27,928,24,24
-              text @560.76,933.5,15.03,13 t="TV"
-            generic @592.27,931,71.58,18
-             text @592.27,931,71.58,18 t="Theo Varga"
-            generic @675.85,931,1,18
-            link #block-quote-centered-quote:source @688.85,930,114.87,20 lb="Read the essay" tab
-             generic @690.85,931,110.87,16
-              text @690.85,931,93.87,16 t="Read the essay"
-              image @787.24,930.51,16.97,16.97 deco
-             generic @690.85,948,110.87,1
-        text #block-quote-note @301,976,758,18 t="Opened the interview"
-      generic @301,1006,758,18
-       generic @301,1006,758,18
-        text @301,1006,6.06,18 t="•"
-        text @315.06,1006,743.94,18 t="The source link is keyed `<key>:source`; a hairline parts it from the author."
-      generic #block-quote-centered:code @301,1036,758,36
-       button #block-quote-centered:code:header @301,1036,758,36 lb="Code" tab
-        image #block-quote-centered:code:header:chevron @313,1047,14,14 deco
-        text @335,1046,712,16 t="Code"
-       generic #block-quote-centered:code:wrap @301,1072,758,0
-     generic #block-quote-accent @280,1117,800,265
-      generic @301,1138,758,42
-       heading @301,1138,758,22 t="Accent, with a role"
-       text @301,1162,758,18 t="A frame on a faint wash of the accent, an accent edge at its start: a testimonial."
-      generic @301,1192,758,121
-       group #block-quote-accent-quote @301,1192,758,121 lb="We moved the whole design system over in a week, and the app got faster."
-        generic @301,1192,758,121
-         generic @325,1216,710,73
-          text @325,1216,603.93,25 t="We moved the whole design system over in a week, and the app got faster."
-          generic @325,1253,189.18,36
-           image @325,1253,36,36 lb="Ana Ruiz"
-            image @325,1253,36,36
-           generic @373,1254,141.18,34
-            text @373,1254,55.08,18 t="Ana Ruiz"
-            text @373,1272,141.18,16 t="Design lead, Harbor & Pine"
-        generic @301,1192,3,121
-      generic #block-quote-accent:code @301,1325,758,36
-       button #block-quote-accent:code:header @301,1325,758,36 lb="Code" tab
-        image #block-quote-accent:code:header:chevron @313,1336,14,14 deco
-        text @335,1335,712,16 t="Code"
-       generic #block-quote-accent:code:wrap @301,1361,758,0
-     generic #block-quote-framed @280,1406,800,279
-      generic @301,1427,758,42
-       heading @301,1427,758,22 t="Preline and subline"
-       text @301,1451,758,18 t="A line above the quote and a line under it."
-      generic @301,1481,758,135
-       group #block-quote-framed-quote @301,1481,758,135 lb="Ship the smallest thing that teaches you something."
-        generic @313,1493,3,111
-        generic @328,1493,719,111
-         text @328,1493,83.04,16 t="Customer story"
-         text @328,1517,420.9,25 t="Ship the smallest thing that teaches you something."
-         text @328,1550,225.23,18 t="From the launch notes, spring edition"
-         generic @328,1580,91.08,24
-          image @328,1580,24,24 lb="Ana Ruiz"
-           generic @328,1580,24,24
-            text @332.29,1585.5,15.42,13 t="AR"
-          generic @364,1583,55.08,18
-           text @364,1583,55.08,18 t="Ana Ruiz"
-      generic #block-quote-framed:code @301,1628,758,36
-       button #block-quote-framed:code:header @301,1628,758,36 lb="Code" tab
-        image #block-quote-framed:code:header:chevron @313,1639,14,14 deco
-        text @335,1638,712,16 t="Code"
-       generic #block-quote-framed:code:wrap @301,1664,758,0
-     generic #block-quote-rtl @280,1709,800,535
-      generic @301,1730,758,42
-       heading @301,1730,758,22 t="Right to left"
-       text @301,1754,758,18 t="In a layout that runs right to left, the bar, the mark and the accent edge go to the right."
-      generic @301,1784,758,339
-       generic @301,1784,758,339
-        group #block-quote-rtl-bar @301,1784,758,85 lb="Simple tools are the ones people come back to"
-         generic @1044,1796,3,61
-         generic @313,1796,719,61
-          text @652.91,1796,379.09,25 t="Simple tools are the ones people come back to"
-          generic @923.62,1833,108.38,24
-           image @1008,1833,24,24 lb="Ines Okafor"
-            generic @1008,1833,24,24
-             text @1013.99,1838.5,12.02,13 t="IO"
-           generic @923.62,1836,72.38,18
-            text @923.62,1836,72.38,18 t="Ines Okafor"
-        generic @301,1885,758,101
-         group #block-quote-rtl-pull @301,1885,710,101 lb="Make it work, then make it clear, then make it quick"
-          image @1023,1901,34,34 deco
-          generic @301,1897,710,77
-           text @428.44,1897,582.56,33 t="Make it work, then make it clear, then make it quick"
-           generic @903.42,1950,107.58,24
-            image @987,1950,24,24 lb="Theo Varga"
-             generic @987,1950,24,24
-              text @991.49,1955.5,15.03,13 t="TV"
-            generic @903.42,1953,71.58,18
-             text @903.42,1953,71.58,18 t="Theo Varga"
-        group #block-quote-rtl-accent @301,2002,758,121 lb="Every detail is a promise about how the rest was made"
-         generic @301,2002,758,121
-          generic @325,2026,710,73
-           text @595.1,2026,439.9,25 t="Every detail is a promise about how the rest was made"
-           generic @893.9,2063,141.1,36
-            image @999,2063,36,36 lb="Mara Lindqvist"
-             generic @999,2063,36,36
-              text @1007,2073,20,16 t="ML"
-            generic @893.9,2064,93.1,34
-             text @893.9,2064,93.1,18 t="Mara Lindqvist"
-             text @912.71,2082,74.29,16 t="Type designer"
-         generic @1056,2002,3,121
-      generic @301,2135,758,40
-       generic @301,2135,758,18
-        text @301,2135,6.06,18 t="•"
-        text @315.06,2135,743.94,18 t="The quote mark is turned about, and hangs in the margin on the right."
-       generic @301,2157,758,18
-        text @301,2157,6.06,18 t="•"
-        text @315.06,2157,743.94,18 t="The words here are in English so every font draws them; Arabic or Hebrew words line up the same way."
-      generic #block-quote-rtl:code @301,2187,758,36
-       button #block-quote-rtl:code:header @301,2187,758,36 lb="Code" tab
-        image #block-quote-rtl:code:header:chevron @313,2198,14,14 deco
-        text @335,2197,712,16 t="Code"
-       generic #block-quote-rtl:code:wrap @301,2223,758,0
+       text @301,482,758,18 t="A large quote mark before the quote, the quote in the serif face at a display size; hung in the margin, the second."
+      generic @301,512,758,238
+       generic @301,512,758,238
+        group #block-quote-pull-quote @301,512,758,113 lb="Every detail is a promise about how the rest was made."
+         image @301,528,34,34 deco
+         generic @347,524,712,89
+          text @347,524,622.06,33 t="Every detail is a promise about how the rest was made."
+          generic @347,577,302.28,36
+           image @347,577,36,36 lb="Mara Lindqvist"
+            generic @347,577,36,36
+             text @355,587,20,16 t="ML"
+           generic @395,578,93.1,34
+            text @395,578,93.1,18 t="Mara Lindqvist"
+            text @395,596,74.29,16 t="Type designer"
+           generic @500.1,586,1,18
+           link #block-quote-pull-quote:source @513.1,585,136.19,20 lb="Read the interview" tab
+            generic @515.1,586,132.19,16
+             text @515.1,586,115.19,16 t="Read the interview"
+             image @632.8,585.51,16.97,16.97 deco
+            generic @515.1,603,132.19,1
+        generic @301,649,758,101
+         group #block-quote-hung-quote @349,649,710,101 lb="Good defaults are a kindness to everyone who comes later."
+          image @303,665,34,34 deco
+          generic @349,661,710,77
+           text @349,661,665.79,33 t="Good defaults are a kindness to everyone who comes later."
+           generic @349,714,108.38,24
+            image @349,714,24,24 lb="Ines Okafor"
+             generic @349,714,24,24
+              text @354.99,719.5,12.02,13 t="IO"
+            generic @385,717,72.38,18
+             text @385,717,72.38,18 t="Ines Okafor"
+      generic @301,762,758,36
+       generic @301,762,758,36
+        text @301,762,6.06,36 t="•"
+        text @315.06,762,743.94,36 t="With hang the mark sits in the margin before the first line, so the words keep to the column of the text around them; leave the margin room for it. Without it the mark sits in the box, before the words."
+      generic #block-quote-pull:code @301,810,758,36
+       button #block-quote-pull:code:header @301,810,758,36 lb="Code" tab
+        image #block-quote-pull:code:header:chevron @313,821,14,14 deco
+        text @335,820,712,16 t="Code"
+       generic #block-quote-pull:code:wrap @301,846,758,0
+     generic #block-quote-centered @280,891,800,327
+      generic @301,912,758,22
+       heading @301,912,758,22 t="Centered, with a citation link"
+      generic @301,946,758,173
+       generic @301,946,758,173
+        group #block-quote-centered-quote @301,946,758,143 lb="Make it work, then make it clear, then make it quick."
+         generic @385.65,958,588.7,119
+          image @663,958,34,34 deco
+          generic @385.65,1000,588.7,77
+           text @385.65,1000,588.7,33 t="Make it work, then make it clear, then make it quick."
+           generic @556.27,1053,247.46,24
+            image @556.27,1053,24,24 lb="Theo Varga"
+             generic @556.27,1053,24,24
+              text @560.76,1058.5,15.03,13 t="TV"
+            generic @592.27,1056,71.58,18
+             text @592.27,1056,71.58,18 t="Theo Varga"
+            generic @675.85,1056,1,18
+            link #block-quote-centered-quote:source @688.85,1055,114.87,20 lb="Read the essay" tab
+             generic @690.85,1056,110.87,16
+              text @690.85,1056,93.87,16 t="Read the essay"
+              image @787.24,1055.51,16.97,16.97 deco
+             generic @690.85,1073,110.87,1
+        text #block-quote-note @301,1101,758,18 t="Opened the interview"
+      generic @301,1131,758,18
+       generic @301,1131,758,18
+        text @301,1131,6.06,18 t="•"
+        text @315.06,1131,743.94,18 t="The source link is keyed `<key>:source`; a hairline parts it from the author."
+      generic #block-quote-centered:code @301,1161,758,36
+       button #block-quote-centered:code:header @301,1161,758,36 lb="Code" tab
+        image #block-quote-centered:code:header:chevron @313,1172,14,14 deco
+        text @335,1171,712,16 t="Code"
+       generic #block-quote-centered:code:wrap @301,1197,758,0
+     generic #block-quote-accent @280,1242,800,265
+      generic @301,1263,758,42
+       heading @301,1263,758,22 t="Accent, with a role"
+       text @301,1287,758,18 t="A frame on a faint wash of the accent, an accent edge at its start: a testimonial."
+      generic @301,1317,758,121
+       group #block-quote-accent-quote @301,1317,758,121 lb="We moved the whole design system over in a week, and the app got faster."
+        generic @301,1317,758,121
+        generic @301,1317,758,121
+         generic @325,1341,710,73
+          text @325,1341,603.93,25 t="We moved the whole design system over in a week, and the app got faster."
+          generic @325,1378,189.18,36
+           image @325,1378,36,36 lb="Ana Ruiz"
+            image @325,1378,36,36
+           generic @373,1379,141.18,34
+            text @373,1379,55.08,18 t="Ana Ruiz"
+            text @373,1397,141.18,16 t="Design lead, Harbor & Pine"
+        generic @301,1317,3,121
+      generic #block-quote-accent:code @301,1450,758,36
+       button #block-quote-accent:code:header @301,1450,758,36 lb="Code" tab
+        image #block-quote-accent:code:header:chevron @313,1461,14,14 deco
+        text @335,1460,712,16 t="Code"
+       generic #block-quote-accent:code:wrap @301,1486,758,0
+     generic #block-quote-framed @280,1531,800,279
+      generic @301,1552,758,42
+       heading @301,1552,758,22 t="Preline and subline"
+       text @301,1576,758,18 t="A line above the quote and a line under it."
+      generic @301,1606,758,135
+       group #block-quote-framed-quote @301,1606,758,135 lb="Ship the smallest thing that teaches you something."
+        generic @313,1618,3,111
+        generic @328,1618,719,111
+         text @328,1618,83.04,16 t="Customer story"
+         text @328,1642,420.9,25 t="Ship the smallest thing that teaches you something."
+         text @328,1675,225.23,18 t="From the launch notes, spring edition"
+         generic @328,1705,91.08,24
+          image @328,1705,24,24 lb="Ana Ruiz"
+           generic @328,1705,24,24
+            text @332.29,1710.5,15.42,13 t="AR"
+          generic @364,1708,55.08,18
+           text @364,1708,55.08,18 t="Ana Ruiz"
+      generic #block-quote-framed:code @301,1753,758,36
+       button #block-quote-framed:code:header @301,1753,758,36 lb="Code" tab
+        image #block-quote-framed:code:header:chevron @313,1764,14,14 deco
+        text @335,1763,712,16 t="Code"
+       generic #block-quote-framed:code:wrap @301,1789,758,0
+     generic #block-quote-rtl @280,1834,800,535
+      generic @301,1855,758,42
+       heading @301,1855,758,22 t="Right to left"
+       text @301,1879,758,18 t="In a layout that runs right to left, the bar, the mark and the accent edge go to the right."
+      generic @301,1909,758,339
+       generic @301,1909,758,339
+        group #block-quote-rtl-bar @301,1909,758,85 lb="Simple tools are the ones people come back to"
+         generic @1044,1921,3,61
+         generic @313,1921,719,61
+          text @652.91,1921,379.09,25 t="Simple tools are the ones people come back to"
+          generic @923.62,1958,108.38,24
+           image @1008,1958,24,24 lb="Ines Okafor"
+            generic @1008,1958,24,24
+             text @1013.99,1963.5,12.02,13 t="IO"
+           generic @923.62,1961,72.38,18
+            text @923.62,1961,72.38,18 t="Ines Okafor"
+        generic @301,2010,758,101
+         group #block-quote-rtl-pull @301,2010,710,101 lb="Make it work, then make it clear, then make it quick"
+          image @1023,2026,34,34 deco
+          generic @301,2022,710,77
+           text @428.44,2022,582.56,33 t="Make it work, then make it clear, then make it quick"
+           generic @903.42,2075,107.58,24
+            image @987,2075,24,24 lb="Theo Varga"
+             generic @987,2075,24,24
+              text @991.49,2080.5,15.03,13 t="TV"
+            generic @903.42,2078,71.58,18
+             text @903.42,2078,71.58,18 t="Theo Varga"
+        group #block-quote-rtl-accent @301,2127,758,121 lb="Every detail is a promise about how the rest was made"
+         generic @301,2127,758,121
+         generic @301,2127,758,121
+          generic @325,2151,710,73
+           text @595.1,2151,439.9,25 t="Every detail is a promise about how the rest was made"
+           generic @893.9,2188,141.1,36
+            image @999,2188,36,36 lb="Mara Lindqvist"
+             generic @999,2188,36,36
+              text @1007,2198,20,16 t="ML"
+            generic @893.9,2189,93.1,34
+             text @893.9,2189,93.1,18 t="Mara Lindqvist"
+             text @912.71,2207,74.29,16 t="Type designer"
+         generic @1056,2127,3,121
+      generic @301,2260,758,40
+       generic @301,2260,758,18
+        text @301,2260,6.06,18 t="•"
+        text @315.06,2260,743.94,18 t="The quote mark is turned about, and hangs in the margin on the right."
+       generic @301,2282,758,18
+        text @301,2282,6.06,18 t="•"
+        text @315.06,2282,743.94,18 t="The words here are in English so every font draws them; Arabic or Hebrew words line up the same way."
+      generic #block-quote-rtl:code @301,2312,758,36
+       button #block-quote-rtl:code:header @301,2312,758,36 lb="Code" tab
+        image #block-quote-rtl:code:header:chevron @313,2323,14,14 deco
+        text @335,2322,712,16 t="Code"
+       generic #block-quote-rtl:code:wrap @301,2348,758,0

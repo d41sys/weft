@@ -63,9 +63,18 @@ pub fn card(s: &App, cx: &Cx) -> El<App> {
         (
             "Elevated",
             CardStyle::Elevated,
-            "One tone up, with a firmer line.",
+            "One tone up from the page.",
         ),
     ];
+    // On the page's own tone, where each surface shows for what it is.
+    let backdrop = |cards: El<App>| {
+        col()
+            .w_full()
+            .pad(t.spacing.s4)
+            .radius(t.radii.large)
+            .fill(t.colors.page)
+            .child(cards)
+    };
     let style_row = grid(
         styles
             .iter()
@@ -79,6 +88,7 @@ pub fn card(s: &App, cx: &Cx) -> El<App> {
             })
             .collect(),
     );
+    let style_row = backdrop(style_row);
 
     let lifts = [
         ("Elevated", CardStyle::Elevated, "Lifts one tone more."),
@@ -101,6 +111,7 @@ pub fn card(s: &App, cx: &Cx) -> El<App> {
             })
             .collect(),
     );
+    let lift_row = backdrop(lift_row);
 
     let media = Card::new()
         .key("card-media")

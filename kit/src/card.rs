@@ -37,8 +37,9 @@ pub enum CardStyle {
     /// The deeper of the page and sunken surfaces and a hairline a shade darker round it, with
     /// the medium radius: a well cut into what holds it.
     Well,
-    /// One tone up the theme's ladder of surfaces (from raised towards the overlay), with a rim
-    /// of light on a dark page and a firmer hairline on a light one, and the large radius.
+    /// One tone up the theme's ladder of surfaces (from raised towards the overlay) with a rim
+    /// of light, and the large radius. A light theme's ladder tops out at its raised surface,
+    /// so there it is a raised card with the large radius, and its tone shows against the page.
     /// Pressable, it lifts one tone more while hovered.
     Elevated,
 }
@@ -122,12 +123,12 @@ fn card_line(t: &Theme, style: CardStyle) -> (Color, f32) {
             Color::BLACK.with_alpha(if dark { 0.45 } else { 0.06 }),
             t.radii.medium,
         ),
-        // A rim of light on a dark page; a firmer hairline on a light one.
+        // A rim of light on a dark page; the raised card's line on a light one.
         CardStyle::Elevated => (
             if dark {
                 c.text_strong.with_alpha(0.08)
             } else {
-                c.line.mix(c.line_strong, 0.5)
+                c.line
             },
             t.radii.large,
         ),

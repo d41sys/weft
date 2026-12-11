@@ -1,5 +1,6 @@
 //! How things are going: progress bars, circular progress rings, spinners, and skeletons.
 
+use std::cell::RefCell;
 use std::f32::consts::{FRAC_PI_2, TAU};
 use std::sync::Arc;
 
@@ -901,29 +902,16 @@ fn infinity_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Optio
     const LENGTH: f32 = 0.3;
     let sw = (s / 10.0).clamp(1.5, 4.0);
     let (a, mid) = ((s - sw) * 0.5, s * 0.5);
-    // A lemniscate of Bernoulli as wide as the box, gone round as many times as the line runs
-    // round it between two keys (and once more, for the line to run on into), so it starts
-    // again as a part of its own only where every turning style does.
+    // The line runs round a figure gone round as many times as it runs round between two keys
+    // (and once more, for it to run on into), so it starts again as a part of its own only
+    // where every turning style does; the faint figure under it goes round once.
     const ROUNDS: u64 = TURN_RUN / RUN + 1;
-    const POINTS: u64 = 48;
-    let mut figure = Path::new();
-    for i in 0..=POINTS * ROUNDS {
-        let p = (i % POINTS) as f32 / POINTS as f32 * TAU;
-        let (sin, cos) = p.sin_cos();
-        let d = 1.0 + sin * sin;
-        let at = Point::new(mid + a * cos / d, mid + a * sin * cos / d);
-        if i == 0 {
-            figure.move_to(at);
-        } else {
-            figure.line_to(at);
-        }
-    }
     let share = 1.0 / ROUNDS as f32;
     let (from, run) = step.map_or((0.0, 0), |k| {
         ((k % TURN_RUN) as f32 / RUN as f32 * share, k / TURN_RUN)
     });
-    let line = |name: String, ink: Color| {
-        at(path(figure.clone()), 0.0, 0.0)
+    let line = |name: String, ink: Color, rounds: u64| {
+        at(path(lemniscate(s, a, mid, rounds)), 0.0, 0.0)
             .key(name)
             .view_box(Rect::new(0.0, 0.0, s, s))
             .size(s, s)
@@ -932,12 +920,45 @@ fn infinity_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Optio
             .stroke_join(weft::Join::Round)
     };
     root.size(s, s)
-        .child(line(format!("{key}:figure"), color.with_alpha(0.16)))
+        .child(line(format!("{key}:figure"), color.with_alpha(0.16), 1))
         .child(
-            line(format!("{key}:run:{run}"), color)
+            line(format!("{key}:run:{run}"), color, ROUNDS)
                 .trim(from, from + LENGTH * share)
                 .glide_on(step),
         )
+}
+
+/// A lemniscate of Bernoulli `a` from its middle at (`mid`, `mid`), gone round `rounds` times,
+/// for a spinner `side` px square. Made once for each size and kept: the spinner asks for it at
+/// every step.
+fn lemniscate(side: f32, a: f32, mid: f32, rounds: u64) -> Arc<Path> {
+    const POINTS: u64 = 48;
+    thread_local! {
+        static MADE: RefCell<Vec<(u32, u64, Arc<Path>)>> = const { RefCell::new(Vec::new()) };
+    }
+    MADE.with_borrow_mut(|made| {
+        if let Some((_, _, p)) = made
+            .iter()
+            .find(|(s, r, _)| *s == side.to_bits() && *r == rounds)
+        {
+            return Arc::clone(p);
+        }
+        let mut figure = Path::new();
+        for i in 0..=POINTS * rounds {
+            let p = (i % POINTS) as f32 / POINTS as f32 * TAU;
+            let (sin, cos) = p.sin_cos();
+            let d = 1.0 + sin * sin;
+            let at = Point::new(mid + a * cos / d, mid + a * sin * cos / d);
+            if i == 0 {
+                figure.move_to(at);
+            } else {
+                figure.line_to(at);
+            }
+        }
+        let figure = Arc::new(figure);
+        made.push((side.to_bits(), rounds, Arc::clone(&figure)));
+        figure
+    })
 }
 
 fn flip_spinner<S>(

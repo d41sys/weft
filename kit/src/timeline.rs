@@ -61,8 +61,9 @@ impl TimelineItem {
         self
     }
 
-    /// Names the entry for its key, `<key>:<id>` (its place in the list otherwise): an event
-    /// added at the top of an activity comes in, and the others stay where they are.
+    /// Names the entry for its key, `<key>:<id>` (`timeline:<id>` when the timeline has no
+    /// key; its place in the list otherwise): an event added at the top of an activity comes in,
+    /// and the others stay where they are.
     pub fn id(mut self, id: impl Into<String>) -> Self {
         self.id = Some(id.into());
         self
@@ -151,10 +152,13 @@ impl Timeline {
         }
         for (i, item) in self.items.into_iter().enumerate() {
             let last = i + 1 == len;
-            let id = key.as_ref().map(|k| match &item.id {
-                Some(id) => format!("{k}:{id}"),
-                None => format!("{k}:{i}"),
-            });
+            // Keys are matched among the entries only, so an entry with an id is keyed even when
+            // the timeline is not.
+            let k = key.as_deref().unwrap_or("timeline");
+            let id = match &item.id {
+                Some(id) => Some(format!("{k}:{id}")),
+                None => key.as_ref().map(|_| format!("{k}:{i}")),
+            };
             let mut entry = match self.style {
                 TimelineStyle::Rail | TimelineStyle::Numbered | TimelineStyle::Cards => {
                     railed(cx, &item, i, last, self.style, self.gutter)

@@ -104,10 +104,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,1045
+  generic #content-scroll @272,60,816,828 sc=0,0,0,1109
    generic #content-top @272,60,816,0
-   generic @272,60,816,1873
-    generic #page-card @280,68,800,1857
+   generic @272,60,816,1937
+    generic #page-card @280,68,800,1921
      generic @280,68,800,92
       heading @280,68,800,34 t="Card"
       text @280,110,800,22 t="A surface that holds content, raised, as a panel or sunken, and pressable or selectable."
@@ -115,188 +115,190 @@ generic @0,0,1100,900
        generic @280,140,65.13,20
         text @289,143,47.13,14 t="Surfaces"
        text @353.13,142,71.44,16 t="weft_kit::Card"
-     generic #card-styles @280,184,800,416
+     generic #card-styles @280,184,800,448
       generic @301,205,758,22
        heading @301,205,758,22 t="Styles"
-      generic @301,239,758,240
-       generic @301,239,758,240
-        generic @301,239,758,72
-         generic #card-style-raised @301,239,244.67,72
-          generic @318,256,210.67,38
-           text @318,256,210.67,18 t="Raised"
-           text @318,278,210.67,16 t="A card on a page."
-         generic #card-style-panel @557.67,239,244.67,72
-          generic @574.67,256,210.67,38
-           text @574.67,256,210.67,18 t="Panel"
-           text @574.67,278,210.67,16 t="A section of a form."
-         generic #card-style-sunken @814.33,239,244.67,72
-          generic @831.33,256,210.67,38
-           text @831.33,256,210.67,18 t="Sunken"
-           text @831.33,278,210.67,16 t="A step down inside a card."
-        generic @301,323,758,72
-         generic #"card-style-tone(success)" @301,323,244.67,72
-          generic @318,340,210.67,38
-           text @318,340,210.67,18 t="Tone(Success)"
-           text @318,362,210.67,16 t="Says how something is."
-         generic #card-style-ghost @557.67,323,244.67,72
-          generic @574.67,340,210.67,38
-           text @574.67,340,210.67,18 t="Ghost"
-           text @574.67,362,210.67,16 t="Framed when hovered."
-         generic #card-style-outline @814.33,323,244.67,72
-          generic @831.33,340,210.67,38
-           text @831.33,340,210.67,18 t="Outline"
-           text @831.33,362,210.67,16 t="A frame on any surface."
-        generic @301,407,758,72
-         generic #card-style-soft @301,407,244.67,72
-          generic @318,424,210.67,38
-           text @318,424,210.67,18 t="Soft"
-           text @318,446,210.67,16 t="Filled, and quiet about it."
-         generic #card-style-well @557.67,407,244.67,72
-          generic @574.67,424,210.67,38
-           text @574.67,424,210.67,18 t="Well"
-           text @574.67,446,210.67,16 t="Cut into what holds it."
-         generic #card-style-elevated @814.33,407,244.67,72
-          generic @831.33,424,210.67,38
-           text @831.33,424,210.67,18 t="Elevated"
-           text @831.33,446,210.67,16 t="One tone up, with a firmer line."
-      generic @301,491,758,40
-       generic @301,491,758,18
-        text @301,491,7.31,18 t="•"
-        text @316.31,491,742.69,18 t="Cards share the raised surface of dialogs and menus; there are no shadows."
-       generic @301,513,758,18
-        text @301,513,7.31,18 t="•"
-        text @316.31,513,742.69,18 t="Outline, Soft, Well and Elevated climb the theme's own surfaces and lines: depth is tone and a hairline."
-      generic #card-styles:code @301,543,758,36
-       button #card-styles:code:header @301,543,758,36 lb="Code" tab
-        image #card-styles:code:header:chevron @313,554,14,14 deco
-        text @335,553,712,16 t="Code"
-       generic #card-styles:code:wrap @301,579,758,0
-     generic #card-lift @280,624,800,216
-      generic @301,645,758,42
-       heading @301,645,758,22 t="Lift by tone"
-       text @301,669,758,18 t="Pressable, each style answers the pointer in its own way, without a shadow."
-      generic @301,699,758,72
-       generic @301,699,758,72
-        generic @301,699,758,72
-         button #card-lift-elevated @301,699,244.67,72 lb="Elevated card" tab
-          generic @318,716,210.67,38
-           text @318,716,210.67,18 t="Elevated"
-           text @318,738,210.67,16 t="Lifts one tone more."
-         button #card-lift-soft @557.67,699,244.67,72 lb="Soft card" tab
-          generic @574.67,716,210.67,38
-           text @574.67,716,210.67,18 t="Soft"
-           text @574.67,738,210.67,16 t="Its wash deepens."
-         button #card-lift-outline @814.33,699,244.67,72 lb="Outline card" tab
-          generic @831.33,716,210.67,38
-           text @831.33,716,210.67,18 t="Outline"
-           text @831.33,738,210.67,16 t="Its line firms up."
-      generic #card-lift:code @301,783,758,36
-       button #card-lift:code:header @301,783,758,36 lb="Code" tab
-        image #card-lift:code:header:chevron @313,794,14,14 deco
-        text @335,793,712,16 t="Code"
-       generic #card-lift:code:wrap @301,819,758,0
-     generic #card-media-example @280,864,800,426
-      generic @301,885,758,42
-       heading @301,885,758,22 t="Media"
-       text @301,909,758,18 t="A picture flush with the top edge, and a header and footer parted by hairlines."
-      generic @301,939,758,252
-       generic @301,939,758,252
-        generic #card-media @301,939,320,252
-         generic @302,940,318,132
-          generic #card-media-art @302,940,318,132
-           generic @302,940,1100,132
-            generic @302,940,1100,132
-             generic @302,940,1100,132
-             generic @302,940,1100,132
-             generic @302,940,1100,132
-             generic @302,940,1100,132
-           generic @302,940,318,132
-         generic @302,1072,318,118
-          generic @318,1088,286,54
-           text @318,1088,286,18 t="Field notes"
-           text @318,1110,286,32 t="Twelve short essays on building interfaces that feel quick."
-          generic @318,1154,286,20
-           generic @318,1154,54.81,20
-            text @327,1157,36.81,14 t="Essays"
-           generic @380.81,1154,51.44,20
-            text @389.81,1157,33.44,14 t="12 min"
-        generic #card-divided @637,939,420,188
-         generic @638,940,418,52
-          generic @654,956,386,20
-           text @654,957,302.71,18 t="Deploy settings"
-           generic @964.71,956,75.29,20
-            text @973.71,959,57.29,14 t="Production"
-         generic @638,992,418,1
-         generic @638,993,418,68
-          text @654,1009,386,36 t="Every push to the main branch builds and ships to the production site once its checks pass."
-         generic @638,1061,418,1
-         generic @638,1062,418,64
-          generic @654,1078,386,32
-           button #card-divided-cancel @910.41,1078,67.15,32 lb="Cancel" tab
-            text @922.41,1086,43.15,16 t="Cancel"
-           button #card-divided-save @985.56,1078,54.44,32 lb="Save" tab
-            text @997.56,1086,30.44,16 t="Save"
-      generic @301,1203,758,18
-       generic @301,1203,758,18
-        text @301,1203,7.31,18 t="•"
-        text @316.31,1203,742.69,18 t="The media's top corners curve inside the card's; the header and footer take the card's room on every side."
-      generic #card-media-example:code @301,1233,758,36
-       button #card-media-example:code:header @301,1233,758,36 lb="Code" tab
-        image #card-media-example:code:header:chevron @313,1244,14,14 deco
-        text @335,1243,712,16 t="Code"
-       generic #card-media-example:code:wrap @301,1269,758,0
-     generic #card-pressable @280,1314,800,280
-      generic @301,1335,758,42
-       heading @301,1335,758,22 t="Pressable"
-       text @301,1359,758,18 t="Given a press, the whole card is one button: it shows hover, press and the focus ring."
-      generic @301,1389,758,106
-       generic @301,1389,758,106
-        button #card-press @301,1389,360,80 lb="Open the weft project" tab
-         generic @322,1410,318,38
-          generic @322,1419,41.41,20
-           text @331,1422,23.41,14 t="Rust"
-          generic @375.41,1410,264.59,38
-           text @375.41,1410,264.59,18 t="weft"
-           text @375.41,1432,264.59,16 t="A native UI toolkit. Press the card to open it."
-        text #card-press-readout @301,1477,758,18 t="Opened 3 times"
-      generic @301,1507,758,18
-       generic @301,1507,758,18
-        text @301,1507,7.31,18 t="•"
-        text @316.31,1507,742.69,18 t="The label names the card for tools, since its content is read as one button."
-      generic #card-pressable:code @301,1537,758,36
-       button #card-pressable:code:header @301,1537,758,36 lb="Code" tab
-        image #card-pressable:code:header:chevron @313,1548,14,14 deco
-        text @335,1547,712,16 t="Code"
-       generic #card-pressable:code:wrap @301,1573,758,0
-     generic #card-selectable @280,1618,800,307
-      generic @301,1639,758,42
-       heading @301,1639,758,22 t="Selected"
-       text @301,1663,758,18 t="The chosen card of a set has an accent line round it on a wash of the accent."
-      generic @301,1693,758,133
-       generic @301,1693,758,133
-        generic @301,1693,758,107
-         button #card-plan-0 @301,1693,244.33,107 lb="Hobby plan" tab
-          generic @322,1714,202.33,64
-           text @322,1714,202.33,18 t="Hobby"
-           heading @322,1736,202.33,22 t="$0 a month"
-           text @322,1762,202.33,16 t="One project, community help."
-         button #card-plan-1 @557.33,1693,245.33,107 lb="Pro plan" tab
-          generic @578.83,1714.5,202.33,64
-           text @578.83,1714.5,202.33,18 t="Pro"
-           heading @578.83,1736.5,202.33,22 t="$12 a month"
-           text @578.83,1762.5,202.33,16 t="Every project, email help."
-         button #card-plan-2 @814.67,1693,244.33,107 lb="Team plan" tab
-          generic @835.67,1714,202.33,64
-           text @835.67,1714,202.33,18 t="Team"
-           heading @835.67,1736,202.33,22 t="$40 a month"
-           text @835.67,1762,202.33,16 t="Seats, roles and an audit log."
-        text #card-plan-readout @301,1808,758,18 t="Chosen: Pro"
-      generic @301,1838,758,18
-       generic @301,1838,758,18
-        text @301,1838,7.31,18 t="•"
-        text @316.31,1838,742.69,18 t="A card that stands for a radio or a check adds that role and its checked state itself."
-      generic #card-selectable:code @301,1868,758,36
-       button #card-selectable:code:header @301,1868,758,36 lb="Code" tab
-        image #card-selectable:code:header:chevron @313,1879,14,14 deco
-        text @335,1878,712,16 t="Code"
-       generic #card-selectable:code:wrap @301,1904,758,0
+      generic @301,239,758,272
+       generic @301,239,758,272
+        generic @317,255,726,240
+         generic @317,255,726,72
+          generic #card-style-raised @317,255,234,72
+           generic @334,272,200,38
+            text @334,272,200,18 t="Raised"
+            text @334,294,200,16 t="A card on a page."
+          generic #card-style-panel @563,255,234,72
+           generic @580,272,200,38
+            text @580,272,200,18 t="Panel"
+            text @580,294,200,16 t="A section of a form."
+          generic #card-style-sunken @809,255,234,72
+           generic @826,272,200,38
+            text @826,272,200,18 t="Sunken"
+            text @826,294,200,16 t="A step down inside a card."
+         generic @317,339,726,72
+          generic #"card-style-tone(success)" @317,339,234,72
+           generic @334,356,200,38
+            text @334,356,200,18 t="Tone(Success)"
+            text @334,378,200,16 t="Says how something is."
+          generic #card-style-ghost @563,339,234,72
+           generic @580,356,200,38
+            text @580,356,200,18 t="Ghost"
+            text @580,378,200,16 t="Framed when hovered."
+          generic #card-style-outline @809,339,234,72
+           generic @826,356,200,38
+            text @826,356,200,18 t="Outline"
+            text @826,378,200,16 t="A frame on any surface."
+         generic @317,423,726,72
+          generic #card-style-soft @317,423,234,72
+           generic @334,440,200,38
+            text @334,440,200,18 t="Soft"
+            text @334,462,200,16 t="Filled, and quiet about it."
+          generic #card-style-well @563,423,234,72
+           generic @580,440,200,38
+            text @580,440,200,18 t="Well"
+            text @580,462,200,16 t="Cut into what holds it."
+          generic #card-style-elevated @809,423,234,72
+           generic @826,440,200,38
+            text @826,440,200,18 t="Elevated"
+            text @826,462,200,16 t="One tone up from the page."
+      generic @301,523,758,40
+       generic @301,523,758,18
+        text @301,523,7.31,18 t="•"
+        text @316.31,523,742.69,18 t="Cards share the raised surface of dialogs and menus; there are no shadows."
+       generic @301,545,758,18
+        text @301,545,7.31,18 t="•"
+        text @316.31,545,742.69,18 t="Outline, Soft, Well and Elevated climb the theme's own surfaces and lines: depth is tone and a hairline."
+      generic #card-styles:code @301,575,758,36
+       button #card-styles:code:header @301,575,758,36 lb="Code" tab
+        image #card-styles:code:header:chevron @313,586,14,14 deco
+        text @335,585,712,16 t="Code"
+       generic #card-styles:code:wrap @301,611,758,0
+     generic #card-lift @280,656,800,248
+      generic @301,677,758,42
+       heading @301,677,758,22 t="Lift by tone"
+       text @301,701,758,18 t="Pressable, each style answers the pointer in its own way, without a shadow."
+      generic @301,731,758,104
+       generic @301,731,758,104
+        generic @317,747,726,72
+         generic @317,747,726,72
+          button #card-lift-elevated @317,747,234,72 lb="Elevated card" tab
+           generic @334,764,200,38
+            text @334,764,200,18 t="Elevated"
+            text @334,786,200,16 t="Lifts one tone more."
+          button #card-lift-soft @563,747,234,72 lb="Soft card" tab
+           generic @580,764,200,38
+            text @580,764,200,18 t="Soft"
+            text @580,786,200,16 t="Its wash deepens."
+          button #card-lift-outline @809,747,234,72 lb="Outline card" tab
+           generic @826,764,200,38
+            text @826,764,200,18 t="Outline"
+            text @826,786,200,16 t="Its line firms up."
+      generic #card-lift:code @301,847,758,36
+       button #card-lift:code:header @301,847,758,36 lb="Code" tab
+        image #card-lift:code:header:chevron @313,858,14,14 deco
+        text @335,857,712,16 t="Code"
+       generic #card-lift:code:wrap @301,883,758,0
+     generic #card-media-example @280,928,800,426
+      generic @301,949,758,42
+       heading @301,949,758,22 t="Media"
+       text @301,973,758,18 t="A picture flush with the top edge, and a header and footer parted by hairlines."
+      generic @301,1003,758,252
+       generic @301,1003,758,252
+        generic #card-media @301,1003,320,252
+         generic @302,1004,318,132
+          generic #card-media-art @302,1004,318,132
+           generic @302,1004,1100,132
+            generic @302,1004,1100,132
+             generic @302,1004,1100,132
+             generic @302,1004,1100,132
+             generic @302,1004,1100,132
+             generic @302,1004,1100,132
+           generic @302,1004,318,132
+         generic @302,1136,318,118
+          generic @318,1152,286,54
+           text @318,1152,286,18 t="Field notes"
+           text @318,1174,286,32 t="Twelve short essays on building interfaces that feel quick."
+          generic @318,1218,286,20
+           generic @318,1218,54.81,20
+            text @327,1221,36.81,14 t="Essays"
+           generic @380.81,1218,51.44,20
+            text @389.81,1221,33.44,14 t="12 min"
+        generic #card-divided @637,1003,420,188
+         generic @638,1004,418,52
+          generic @654,1020,386,20
+           text @654,1021,302.71,18 t="Deploy settings"
+           generic @964.71,1020,75.29,20
+            text @973.71,1023,57.29,14 t="Production"
+         generic @638,1056,418,1
+         generic @638,1057,418,68
+          text @654,1073,386,36 t="Every push to the main branch builds and ships to the production site once its checks pass."
+         generic @638,1125,418,1
+         generic @638,1126,418,64
+          generic @654,1142,386,32
+           button #card-divided-cancel @910.41,1142,67.15,32 lb="Cancel" tab
+            text @922.41,1150,43.15,16 t="Cancel"
+           button #card-divided-save @985.56,1142,54.44,32 lb="Save" tab
+            text @997.56,1150,30.44,16 t="Save"
+      generic @301,1267,758,18
+       generic @301,1267,758,18
+        text @301,1267,7.31,18 t="•"
+        text @316.31,1267,742.69,18 t="The media's top corners curve inside the card's; the header and footer take the card's room on every side."
+      generic #card-media-example:code @301,1297,758,36
+       button #card-media-example:code:header @301,1297,758,36 lb="Code" tab
+        image #card-media-example:code:header:chevron @313,1308,14,14 deco
+        text @335,1307,712,16 t="Code"
+       generic #card-media-example:code:wrap @301,1333,758,0
+     generic #card-pressable @280,1378,800,280
+      generic @301,1399,758,42
+       heading @301,1399,758,22 t="Pressable"
+       text @301,1423,758,18 t="Given a press, the whole card is one button: it shows hover, press and the focus ring."
+      generic @301,1453,758,106
+       generic @301,1453,758,106
+        button #card-press @301,1453,360,80 lb="Open the weft project" tab
+         generic @322,1474,318,38
+          generic @322,1483,41.41,20
+           text @331,1486,23.41,14 t="Rust"
+          generic @375.41,1474,264.59,38
+           text @375.41,1474,264.59,18 t="weft"
+           text @375.41,1496,264.59,16 t="A native UI toolkit. Press the card to open it."
+        text #card-press-readout @301,1541,758,18 t="Opened 3 times"
+      generic @301,1571,758,18
+       generic @301,1571,758,18
+        text @301,1571,7.31,18 t="•"
+        text @316.31,1571,742.69,18 t="The label names the card for tools, since its content is read as one button."
+      generic #card-pressable:code @301,1601,758,36
+       button #card-pressable:code:header @301,1601,758,36 lb="Code" tab
+        image #card-pressable:code:header:chevron @313,1612,14,14 deco
+        text @335,1611,712,16 t="Code"
+       generic #card-pressable:code:wrap @301,1637,758,0
+     generic #card-selectable @280,1682,800,307
+      generic @301,1703,758,42
+       heading @301,1703,758,22 t="Selected"
+       text @301,1727,758,18 t="The chosen card of a set has an accent line round it on a wash of the accent."
+      generic @301,1757,758,133
+       generic @301,1757,758,133
+        generic @301,1757,758,107
+         button #card-plan-0 @301,1757,244.33,107 lb="Hobby plan" tab
+          generic @322,1778,202.33,64
+           text @322,1778,202.33,18 t="Hobby"
+           heading @322,1800,202.33,22 t="$0 a month"
+           text @322,1826,202.33,16 t="One project, community help."
+         button #card-plan-1 @557.33,1757,245.33,107 lb="Pro plan" tab
+          generic @578.83,1778.5,202.33,64
+           text @578.83,1778.5,202.33,18 t="Pro"
+           heading @578.83,1800.5,202.33,22 t="$12 a month"
+           text @578.83,1826.5,202.33,16 t="Every project, email help."
+         button #card-plan-2 @814.67,1757,244.33,107 lb="Team plan" tab
+          generic @835.67,1778,202.33,64
+           text @835.67,1778,202.33,18 t="Team"
+           heading @835.67,1800,202.33,22 t="$40 a month"
+           text @835.67,1826,202.33,16 t="Seats, roles and an audit log."
+        text #card-plan-readout @301,1872,758,18 t="Chosen: Pro"
+      generic @301,1902,758,18
+       generic @301,1902,758,18
+        text @301,1902,7.31,18 t="•"
+        text @316.31,1902,742.69,18 t="A card that stands for a radio or a check adds that role and its checked state itself."
+      generic #card-selectable:code @301,1932,758,36
+       button #card-selectable:code:header @301,1932,758,36 lb="Code" tab
+        image #card-selectable:code:header:chevron @313,1943,14,14 deco
+        text @335,1942,712,16 t="Code"
+       generic #card-selectable:code:wrap @301,1968,758,0

@@ -280,31 +280,51 @@ pub fn block_quote(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "block-quote-pull",
                 "Pull quote",
-                // The mark hangs in the margin before the quote: room for it here.
-                col().w_full().pad_start(48.0).child(
-                BlockQuote::new(
-                    "block-quote-pull-quote",
-                    "Every detail is a promise about how the rest was made.",
-                )
-                .style(QuoteStyle::Pull)
-                .author("Mara Lindqvist")
-                .author_role("Type designer")
-                .source_link("Read the interview", |s: &mut App, _| {
-                    s.foundation_layout.content.quote_note = "Opened the interview".into();
-                })
-                .build(cx)
-                ),
+                col()
+                    .w_full()
+                    .gap(t.spacing.s5)
+                    .child(
+                        BlockQuote::new(
+                            "block-quote-pull-quote",
+                            "Every detail is a promise about how the rest was made.",
+                        )
+                        .style(QuoteStyle::Pull)
+                        .author("Mara Lindqvist")
+                        .author_role("Type designer")
+                        .source_link("Read the interview", |s: &mut App, _| {
+                            s.foundation_layout.content.quote_note = "Opened the interview".into();
+                        })
+                        .build(cx),
+                    )
+                    // A hung mark sits in the margin before the quote: room for it here.
+                    .child(
+                        col().w_full().pad_start(48.0).child(
+                            BlockQuote::new(
+                                "block-quote-hung-quote",
+                                "Good defaults are a kindness to everyone who comes later.",
+                            )
+                            .style(QuoteStyle::Pull)
+                            .hang(true)
+                            .author("Ines Okafor")
+                            .build(cx),
+                        ),
+                    ),
             )
-            .description("A large quote mark hung in the margin, the quote in the serif face at a display size.")
+            .description("A large quote mark before the quote, the quote in the serif face at a display size; hung in the margin, the second.")
             .code(
                 r#"BlockQuote::new("quote", "Every detail is a promise about how the rest was made.")
     .style(QuoteStyle::Pull)
     .author("Mara Lindqvist")
     .author_role("Type designer")
     .source_link("Read the interview", |s: &mut App, _| s.open_interview())
+    .build(cx);
+BlockQuote::new("hung", "Good defaults are a kindness to everyone who comes later.")
+    .style(QuoteStyle::Pull)
+    .hang(true)
+    .author("Ines Okafor")
     .build(cx)"#,
             )
-            .note("The mark hangs in the margin before the first line, so the words keep to the column of the text around them; leave the margin room for it."),
+            .note("With hang the mark sits in the margin before the first line, so the words keep to the column of the text around them; leave the margin room for it. Without it the mark sits in the box, before the words."),
         )
         .example(
             Example::new(
@@ -402,6 +422,7 @@ pub fn block_quote(s: &App, cx: &Cx) -> El<App> {
                                 "Make it work, then make it clear, then make it quick",
                             )
                             .style(QuoteStyle::Pull)
+                            .hang(true)
                             .author("Theo Varga")
                             .build(cx),
                         ),

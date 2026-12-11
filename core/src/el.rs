@@ -630,6 +630,9 @@ pub(crate) struct Props {
     /// How the element looks until the element around it is reached, and while a press on it
     /// is held.
     pub reveal: Option<crate::motion::Reveal>,
+    /// The element and what is in it are drawn turned about, left for right, where it is laid
+    /// out right to left (`mirror_rtl`).
+    pub mirror: bool,
     /// While the focus is in the element, Tab and Shift+Tab go round what is in it only.
     pub focus_scope: bool,
     pub clip: bool,
@@ -842,6 +845,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             material: None,
             titlebar: false,
             reveal: None,
+            mirror: false,
             focus_scope: false,
             clip: false,
             path: None,
@@ -1432,6 +1436,17 @@ impl<S> El<S> {
             motion: Some(pose.motion),
         });
         r.held = Some(pose);
+        self
+    }
+
+    /// Where the element is laid out right to left (its own `dir`, one around it, or the
+    /// window's), it and everything in it are drawn turned about, left for right, about its
+    /// middle, motion and all: a drawing that points a way, made once for left to right (an
+    /// arrow of paths, as a mirrorable icon is). Only the drawing turns; the box, and what the
+    /// pointer finds, stay. Not for words, whose letters it would turn about too.
+    #[track_caller]
+    pub fn mirror_rtl(mut self) -> Self {
+        self.p().mirror = true;
         self
     }
 

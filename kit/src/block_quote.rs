@@ -32,11 +32,12 @@ pub enum QuoteStyle {
     /// A bar at the start edge beside the quote, in the reading size: a quote in running text.
     #[default]
     Bar,
-    /// A pull quote: a large quote mark hung at the start edge (over the quote when centred),
-    /// and the quote in the theme's serif face at a display size, set tight.
+    /// A pull quote: a large quote mark before the quote at the start edge (over it when
+    /// centred), and the quote in the theme's serif face at a display size, set tight. With
+    /// [`BlockQuote::hang`] the mark hangs in the margin outside the quote's box instead.
     Pull,
-    /// A quote on a faint wash of the accent, an accent edge at its start: a testimonial or a
-    /// callout.
+    /// A framed quote on a faint wash of the accent, an accent edge at its start: a testimonial
+    /// or a callout.
     Accent,
 }
 
@@ -55,6 +56,7 @@ pub struct BlockQuote<S> {
     source: Option<(String, Option<Action<S>>)>,
     align: QuoteAlign,
     style: QuoteStyle,
+    hang: bool,
 }
 
 impl<S: 'static> BlockQuote<S> {
@@ -70,6 +72,7 @@ impl<S: 'static> BlockQuote<S> {
             source: None,
             align: QuoteAlign::Start,
             style: QuoteStyle::Bar,
+            hang: false,
         }
     }
 
@@ -130,6 +133,16 @@ impl<S: 'static> BlockQuote<S> {
     /// How it is set ([`QuoteStyle::Bar`] unless told otherwise).
     pub fn style(mut self, style: QuoteStyle) -> Self {
         self.style = style;
+        self
+    }
+
+    /// A start-aligned [`QuoteStyle::Pull`] quote hangs its mark in the margin before its box,
+    /// so the words keep to the column of the text around them (`false`, the default, sets the
+    /// mark in the box, before the words). The mark is as wide as the theme's largest text
+    /// size and a third again, and as far again as the third spacing step from the words: the
+    /// margin must have that room.
+    pub fn hang(mut self, on: bool) -> Self {
+        self.hang = on;
         self
     }
 
@@ -244,7 +257,7 @@ impl<S: 'static> BlockQuote<S> {
                                 .child(mark)
                                 .child(body),
                         )
-                } else {
+                } else if self.hang {
                     // The mark hangs in the margin before the quote, its top on the first line,
                     // so the words keep to the column of the text around them.
                     out.pad_xy(0.0, p.quote_pad_y)
@@ -254,11 +267,27 @@ impl<S: 'static> BlockQuote<S> {
                                 .top(p.quote_pad_y + t.spacing.s1),
                         )
                         .child(body)
+                } else {
+                    // The mark before the words, its top on the first line.
+                    out.align(Align::Start)
+                        .gap(t.spacing.s3)
+                        .pad_xy(0.0, p.quote_pad_y)
+                        .child(mark.margin_edges(Edges::top(t.spacing.s1)))
+                        .child(body)
                 }
             }
             QuoteStyle::Accent => {
-                // A wash with no line round it: the edge sits flush at its start, and the frame
-                // clips it, so it follows the corners on either side.
+                // The line round the wash and the edge over it at the start are laid over the
+                // frame, so neither takes room and the edge covers the line where they meet; the
+                // frame clips the edge, so it follows the corners on either side.
+                let line = el()
+                    .absolute()
+                    .start(0.0)
+                    .end(0.0)
+                    .top(0.0)
+                    .bottom(0.0)
+                    .radius(t.radii.large)
+                    .border(1.0, c.line);
                 let bar = p.quote_bar.max(3.0);
                 let edge = el()
                     .absolute()
@@ -272,6 +301,7 @@ impl<S: 'static> BlockQuote<S> {
                     0.5 * tone_tint(t, Tone::Accent).a,
                 ));
                 let inner = row().grow(1.0).min_w(0.0).pad(t.spacing.s5).child(body);
+                let frame = frame.child(line);
                 if centred {
                     frame.child(inner.justify(Justify::Center))
                 } else {
