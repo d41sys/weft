@@ -264,7 +264,6 @@ fn the_keys_move_pick_turn_pages_and_go_back_a_level() {
 #[test]
 fn a_range_marks_its_months_and_years_like_its_days() {
     let mut rt = runtime();
-    press(&mut rt, "dr:trigger");
     press(&mut rt, "dr:cal:title");
     assert_eq!(rt.state().rm.level(), CalendarLevel::Months);
     assert!(selected(&mut rt, "dr:cal:month:2"), "the start's month");
@@ -291,8 +290,6 @@ fn month_in(reduced: bool) -> (weft::Rect, weft::Rect) {
     let mut rt = runtime();
     rt.set_reduced_motion(reduced);
     rt.frame();
-    assert!(rt.press_key("dr:trigger"));
-    rt.advance(1.0);
     assert!(rt.press_key("dr:cal:title"));
     rt.advance(0.0);
     rt.advance(0.03);

@@ -489,7 +489,7 @@ fn the_date_time_calendar_picks_the_day_and_keeps_the_time() {
 fn a_range_is_typed_pasted_and_picked() {
     let mut rt = runtime();
     assert_eq!(node(&mut rt, "dr:end")["name"], "End");
-    assert_eq!(node(&mut rt, "dr:trigger")["name"], "Choose a date");
+    assert_eq!(node(&mut rt, "dr:field")["name"], "Trip");
     focus(&mut rt, "dr:end:seg:2");
     typed(&mut rt, "01");
     assert_eq!(
@@ -515,10 +515,10 @@ fn a_range_is_typed_pasted_and_picked() {
         DateRange::new(day(2026, 5, 1), day(2026, 5, 9))
     );
 
-    // One calendar: the first press starts the range, the second ends it.
+    // The month under the field: Alt+Down moves into it on the start; the first press starts
+    // the range, the second ends it, and the focus stays in the month.
     assert!(alt(&mut rt, "ArrowDown"));
     rt.advance(1.0);
-    assert!(rt.state().range.is_open());
     assert_eq!(focused(&rt), "dr:cal:2026-05-01");
     press(&mut rt, "dr:cal:2026-05-20");
     assert_eq!(rt.state().range.pending(), Some(day(2026, 5, 20)));
@@ -527,8 +527,8 @@ fn a_range_is_typed_pasted_and_picked() {
         rt.state().range.value(),
         DateRange::new(day(2026, 5, 12), day(2026, 5, 20))
     );
-    assert!(!rt.state().range.is_open());
-    assert_eq!(focused(&rt), "dr:trigger");
+    assert_eq!(rt.state().range.pending(), None);
+    assert!(focused(&rt).starts_with("dr:cal:"), "{}", focused(&rt));
 }
 
 #[test]

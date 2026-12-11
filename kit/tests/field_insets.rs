@@ -8,13 +8,14 @@
 use weft::{Builtin, Cx, Direction, El, Rect, Runtime, col, row};
 use weft_gfx::Cmd;
 use weft_kit::{
-    ColorInput, Combobox, DateField, DatePicker, DatePickerModel, DateTimeField, DateTimeValue,
-    DateValue, Hsv, MultiSelect, MultiSelectLabels, MultiSelectOption, NumberInput, SearchBar,
-    Select, TextInput, TimeField, TimeValue,
+    ColorInput, Combobox, DateField, DatePicker, DatePickerModel, DateRange, DateRangeModel,
+    DateRangePicker, DateTimeField, DateTimeValue, DateValue, Hsv, MultiSelect, MultiSelectLabels,
+    MultiSelectOption, NumberInput, SearchBar, Select, TextInput, TimeField, TimeValue,
 };
 
 struct Ui {
     dp: DatePickerModel,
+    range: DateRangeModel,
 }
 
 fn view(s: &Ui, cx: &Cx) -> El<Ui> {
@@ -39,6 +40,11 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
             )
             .build(cx),
         ))
+        .child(
+            DateRangePicker::new("dr", "Trip", &s.range, |s: &mut Ui| &mut s.range)
+                .length(|n| n.to_string())
+                .build(cx),
+        )
         .child(
             TextInput::new("ti", "Email", "a@weft.dev")
                 .leading_icon(Builtin::Mail)
@@ -148,6 +154,14 @@ const CASES: &[(&str, &str, &str, End, &str, &str)] = &[
         End::Start,
         "dt:time:leading",
         "dt:time:leading",
+    ),
+    (
+        "DateRangePicker calendar",
+        "dr:field",
+        "dr:field:body",
+        End::Start,
+        "dr:field:leading",
+        "dr:field:leading",
     ),
     (
         "TextInput leading icon",
@@ -274,9 +288,13 @@ fn a_picture_in_a_field_is_as_far_from_the_edge_as_from_what_is_typed() {
         let mut rt = Runtime::new(
             Ui {
                 dp: DatePickerModel::new(DateValue::new(2026, 3, 24)),
+                range: DateRangeModel::new(DateRange::new(
+                    DateValue::new(2026, 3, 9),
+                    DateValue::new(2026, 3, 15),
+                )),
             },
             view,
-            (640.0, 1200.0),
+            (640.0, 1800.0),
             1.0,
             false,
         );
@@ -308,5 +326,52 @@ fn a_picture_in_a_field_is_as_far_from_the_edge_as_from_what_is_typed() {
                  what is typed"
             );
         }
+    }
+}
+
+/// The date range is one field: its calendar picture at the start and its length at the end
+/// are the same distance in from their edges, and both dates sit in it, in either direction.
+#[test]
+fn the_date_range_field_is_even_at_both_ends() {
+    for rtl in [false, true] {
+        let mut rt = Runtime::new(
+            Ui {
+                dp: DatePickerModel::new(DateValue::new(2026, 3, 24)),
+                range: DateRangeModel::new(DateRange::new(
+                    DateValue::new(2026, 3, 9),
+                    DateValue::new(2026, 3, 15),
+                )),
+            },
+            view,
+            (640.0, 1800.0),
+            1.0,
+            false,
+        );
+        if rtl {
+            rt.set_direction(Direction::Rtl);
+        }
+        rt.frame();
+        let mut rect = |key: &str| {
+            rt.rect_of(key)
+                .unwrap_or_else(|| panic!("rtl={rtl}: {key} is laid out"))
+        };
+        let f = rect("dr:field");
+        let leading = along(rect("dr:field:leading"), f, rtl);
+        let length = along(rect("dr:length"), f, rtl);
+        let (start, end) = (
+            along(rect("dr:start"), f, rtl),
+            along(rect("dr:end"), f, rtl),
+        );
+        assert!(
+            (leading.0 - (f.w - length.1)).abs() < 0.5,
+            "rtl={rtl}: the picture is {} in from the start, the length {} from the end",
+            leading.0,
+            f.w - length.1
+        );
+        assert!(
+            leading.1 < start.0 && start.1 < end.0 && end.1 < length.0,
+            "rtl={rtl}: picture, start, end and length are in that order: {leading:?} \
+             {start:?} {end:?} {length:?}"
+        );
     }
 }

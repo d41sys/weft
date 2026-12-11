@@ -1,17 +1,17 @@
-//! [`DateRangePicker`]: a start and an end date typed in segments, or picked in one calendar
-//! popover with two presses, with optional quick presets.
+//! [`DateRangePicker`]: a start and an end date typed in one field, or picked in the month under
+//! it with two presses, with optional quick presets.
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Cx, El, Key, Role, col, el, row};
+use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, el, icon, row};
 
+use crate::card::{CardStyle, card_frame};
 use crate::date_picker::{
     CalendarLabels, CalendarLevel, CalendarMonth, DATE_SEPARATOR, DateOrder, DateValue,
-    calendar_button, calendar_overlay, date_from_numbers, date_segments, focus_day, open_keys,
-    separator,
+    date_from_numbers, date_segments, focus_day, open_keys, separator,
 };
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Action, Handler, Inset};
+use crate::look::{Action, Inset};
 use crate::segments::{Fit, Parse, SegmentedModel, Segments, getter, out_of, pasted_numbers};
 use crate::tag::{Tag, TagSize};
 
@@ -53,7 +53,7 @@ impl DateRange {
 }
 
 /// What a [`DateRangePicker`] keeps: its range and what is being typed into it, and its
-/// popover's page, level, whether it is open, and the start of a range being picked.
+/// calendar's page, level and the start of a range being picked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DateRangeModel {
     field: SegmentedModel<DateRange>,
@@ -61,11 +61,10 @@ pub struct DateRangeModel {
     view_month: u8,
     level: CalendarLevel,
     pending_start: Option<DateValue>,
-    open: bool,
 }
 
 impl DateRangeModel {
-    /// A closed picker holding `range`, its calendar on the start's month.
+    /// A picker holding `range`, its calendar on the start's month.
     pub fn new(range: DateRange) -> DateRangeModel {
         DateRangeModel {
             field: SegmentedModel::new(range),
@@ -73,7 +72,6 @@ impl DateRangeModel {
             view_month: range.start.month,
             level: CalendarLevel::Days,
             pending_start: None,
-            open: false,
         }
     }
 
@@ -82,35 +80,13 @@ impl DateRangeModel {
         self.field.value()
     }
 
-    /// Sets the range, drops what was being typed or picked, and turns the calendar to its
-    /// start.
+    /// Sets the range, drops what was being typed or picked, and turns the calendar to the
+    /// days of its start.
     pub fn set(&mut self, range: DateRange) {
         self.field.set(range);
         self.pending_start = None;
-        self.navigate(range.start.year, range.start.month);
-    }
-
-    /// Whether the calendar popover is open.
-    pub fn is_open(&self) -> bool {
-        self.open
-    }
-
-    /// Opens the popover on the days of the start's month, or closes it.
-    pub fn toggle(&mut self) {
-        if self.open {
-            self.close();
-        } else {
-            self.open = true;
-            let start = self.value().start;
-            self.navigate(start.year, start.month);
-        }
-    }
-
-    /// Closes the popover and drops a half-picked range.
-    pub fn close(&mut self) {
-        self.open = false;
         self.level = CalendarLevel::Days;
-        self.pending_start = None;
+        self.navigate(range.start.year, range.start.month);
     }
 
     /// What the calendar shows: the days, the months or the years.
@@ -140,14 +116,13 @@ impl DateRangeModel {
     }
 
     /// A day picked in the calendar: the first starts a range, the second completes it, sets
-    /// it, closes the popover and returns it.
+    /// it and returns it.
     pub fn pick_day(&mut self, day: DateValue) -> Option<DateRange> {
         self.navigate(day.year, day.month);
         match self.pending_start.take() {
             Some(first) => {
                 let range = DateRange::new(first, day);
                 self.set(range);
-                self.close();
                 Some(range)
             }
             None => {
@@ -165,6 +140,9 @@ impl DateRangeModel {
 
 type RangeGetter<S> = fn(&mut S) -> &mut DateRangeModel;
 
+/// Words for the length of a range, from its count of days.
+type Length = Rc<dyn Fn(u32) -> String>;
+
 /// Reads a whole range pasted into the field: two dates in the field's order, or each with
 /// its year first (`2026-03-02 – 2026-03-05`).
 fn paste_range(order: DateOrder) -> Parse<DateRange> {
@@ -178,12 +156,12 @@ fn paste_range(order: DateOrder) -> Parse<DateRange> {
     })
 }
 
-/// A start and an end date typed in segments, as two [`DateField`](crate::DateField)s are,
-/// with a button at the end that opens one calendar in a popover: the first day pressed there
-/// starts the range and the second ends it; a preset under the calendar sets one at once.
-/// Alt+Down opens it from the keys. A whole range pasted (two dates) is taken. A range that
-/// ends before it starts, or passes the bounds, is kept and shown invalid; a step is held to
-/// the bounds.
+/// A panel holding one field with the start and the end typed in segments, as a
+/// [`DateField`](crate::DateField) is, and under it a month where the first day pressed starts
+/// the range and the second ends it; presets under the month set one at once. Alt+Down moves
+/// the focus from the field into the month, on the range's start held to the bounds. A whole
+/// range pasted (two dates) is taken. A range that ends before it starts, or passes the
+/// bounds, is kept and shown invalid; a step is held to the bounds.
 pub struct DateRangePicker<S> {
     key: Key,
     label: String,
@@ -195,11 +173,12 @@ pub struct DateRangePicker<S> {
     order: DateOrder,
     disabled: bool,
     presets: Vec<(String, DateRange)>,
-    on_change: Option<Handler<S, DateRange>>,
+    length: Option<Length>,
+    on_change: Option<crate::look::Handler<S, DateRange>>,
 }
 
 impl<S: 'static> DateRangePicker<S> {
-    /// Creates a date range picker bound to `model`: the range, what is typed, and the popover.
+    /// Creates a date range picker bound to `model`: the range, what is typed, and the month.
     pub fn new(
         key: impl Into<Key>,
         label: impl Into<String>,
@@ -217,6 +196,7 @@ impl<S: 'static> DateRangePicker<S> {
             order: DateOrder::Ymd,
             disabled: false,
             presets: Vec::new(),
+            length: None,
             on_change: None,
         }
     }
@@ -255,6 +235,13 @@ impl<S: 'static> DateRangePicker<S> {
         self
     }
 
+    /// Shows the length of the range at the end of the field, in the app's words for its count
+    /// of days (`|n| format!("{n}d")`); none unless told.
+    pub fn length(mut self, words: impl Fn(u32) -> String + 'static) -> Self {
+        self.length = Some(Rc::new(words));
+        self
+    }
+
     /// Adds preset ranges under the calendar, as chips with the app's names.
     pub fn presets(
         mut self,
@@ -270,17 +257,17 @@ impl<S: 'static> DateRangePicker<S> {
         self
     }
 
-    /// Builds the two frames, the button and, while open, the popover.
+    /// Builds the panel: the field, the month and the presets.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
+        let c = &t.colors;
         let key = self.key.as_str();
         let size = InputSize::Medium;
         let disabled = self.disabled;
         let (m, get) = (self.model, self.get);
         let value = m.value();
-        let open = !disabled && m.open;
         let cal_key = format!("{key}:cal");
-        let trigger = format!("{key}:trigger");
+        let field_key = format!("{key}:field");
         let start_key = format!("{key}:start");
         let end_key = format!("{key}:end");
 
@@ -334,82 +321,71 @@ impl<S: 'static> DateRangePicker<S> {
         let (mut start_pills, group) = segments.pills(cx, segs, size);
         let end_pills = start_pills.split_off(3);
 
-        let frame = |frame_key: &String, name: &String, pills: Vec<El<S>>| {
-            let mut shell = InputShell::new()
-                .key(frame_key.clone())
+        // Each end is a group of its own for tools, named by the app.
+        let end_group = |group_key: String, name: &String, pills: Vec<El<S>>| {
+            let mut date = row()
+                .key(group_key)
                 .role(Role::Group)
                 .label(name.clone())
-                .focused(!disabled && cx.focus_within(frame_key))
-                .inner_focus(true)
                 .invalid(invalid)
-                .disabled(disabled)
+                .align(Align::Center)
                 .gap(2.0)
-                .size(size)
-                .pad_x(Inset::of(t).pad(1.0), Inset::of(t).pad(1.0));
+                .shrink(0.0);
             for (i, pill) in pills.into_iter().enumerate() {
                 if i > 0 {
-                    shell = shell.child(separator(t, DATE_SEPARATOR));
+                    date = date.child(separator(t, DATE_SEPARATOR));
                 }
-                shell = shell.child(pill);
+                date = date.child(pill);
             }
-            shell
+            date
         };
         let [start_name, end_name] = &self.labels.range_ends;
-        let start = frame(&start_key, start_name, start_pills)
-            .focused(!disabled && (open || cx.focus_within(&start_key)));
-
-        // Opens the calendar (or, from the button, closes it) and puts the focus on the
-        // range's start, held to the bounds.
-        let opening = |flip: bool| {
-            let cal = cal_key.clone();
-            let bounds = self.bounds;
-            let f: Action<S> = Rc::new(move |s: &mut S, a: &mut Act| {
-                let m = get(s);
-                if flip || !m.open {
-                    m.toggle();
-                }
-                if m.open {
-                    let d = focus_day(a, &cal, m.value().start, bounds);
-                    m.navigate(d.year, d.month);
-                }
-            });
-            f
-        };
-        let (opener, toggle) = if disabled {
-            (None, None)
-        } else {
-            (Some(opening(false)), Some(opening(true)))
-        };
-        let button = calendar_button(
-            cx,
-            trigger.clone(),
-            (&self.labels.calendar, &self.label),
-            size,
-            (open, disabled),
-            toggle,
-        );
-        let end = frame(&end_key, end_name, end_pills).trailing(button);
-
-        let mut fields = row()
-            .align(Align::Center)
-            .gap(t.spacing.s2)
-            .child(start.build(cx).shrink(0.0))
-            .child(el().w(8.0).h(1.0).fill(t.colors.line).shrink(0.0))
-            .child(end.build(cx).shrink(0.0));
-        if let Some(open) = opener {
-            fields = open_keys(fields, open);
-        }
-        let mut picker = group.on(row()
-            .key(self.key.clone())
+        let inset = Inset::of(t).pad(1.0);
+        let pending = m.pending_start.is_some();
+        let mut shell = InputShell::new()
+            .key(field_key.clone())
             .role(Role::Group)
             .label(self.label.clone())
-            .align_self(Align::Start)
-            .shrink(0.0)
-            .child(fields));
-        if !open {
-            return picker;
+            // A range half picked keeps the field's focus look until its end is picked.
+            .focused(!disabled && (pending || cx.focus_within(&field_key)))
+            .inner_focus(true)
+            .invalid(invalid)
+            .disabled(disabled)
+            .gap(t.spacing.s2)
+            .size(size)
+            .pad_x(inset, inset)
+            .leading_icon(Builtin::Calendar)
+            .child(end_group(start_key, start_name, start_pills))
+            .child(
+                icon(Builtin::ArrowRight)
+                    .size(t.text.xs.size)
+                    .color(c.text_muted)
+                    .el()
+                    .shrink(0.0),
+            )
+            .child(end_group(end_key, end_name, end_pills));
+        if let Some(words) = &self.length {
+            shell = shell.child(el().grow(1.0)).child(
+                Tag::new(words(value.len_days()))
+                    .key(format!("{key}:length"))
+                    .size(TagSize::Small)
+                    .build(cx)
+                    .shrink(0.0),
+            );
         }
-        let g = get;
+        let mut field = group.on(shell.build(cx).w_full());
+        if !disabled {
+            // Alt+Down puts the focus on the range's start in the month, held to the bounds.
+            let cal = cal_key.clone();
+            let bounds = self.bounds;
+            let into_month: Action<S> = Rc::new(move |s: &mut S, a: &mut Act| {
+                let m = get(s);
+                m.set_level(CalendarLevel::Days);
+                let d = focus_day(a, &cal, m.value().start, bounds);
+                m.navigate(d.year, d.month);
+            });
+            field = open_keys(field, into_month);
+        }
 
         let mut cal = CalendarMonth::new(cal_key, m.view_year, m.view_month)
             .embedded(true)
@@ -421,59 +397,56 @@ impl<S: 'static> DateRangePicker<S> {
             Some(first) => cal.selected(Some(first)),
             None => cal.range(Some((value.start, value.end))),
         };
-        let pick_change = self.on_change.clone();
-        let pick_trigger = trigger.clone();
-        cal = cal
-            .on_select(move |s, a, day| {
-                let was = g(s).value();
-                if let Some(range) = g(s).pick_day(day) {
-                    a.focus(pick_trigger.clone());
-                    if range != was
+        if !disabled {
+            let pick_change = self.on_change.clone();
+            cal = cal
+                .on_select(move |s, a, day| {
+                    let was = get(s).value();
+                    if let Some(range) = get(s).pick_day(day)
+                        && range != was
                         && let Some(f) = &pick_change
                     {
                         f(s, a, range);
                     }
-                }
-            })
-            .on_navigate(move |s, _, (y, mo)| g(s).navigate(y, mo))
-            .on_level(move |s, _, level| g(s).set_level(level));
-        let mut body = col()
+                })
+                .on_navigate(move |s, _, (y, mo)| get(s).navigate(y, mo))
+                .on_level(move |s, _, level| get(s).set_level(level));
+        }
+
+        let mut panel = card_frame(t, CardStyle::Panel, col())
+            .key(self.key.clone())
+            .role(Role::Group)
+            .label(self.label.clone())
+            .w_full()
             .pad(t.spacing.s3)
             .gap(t.spacing.s2)
+            .child(field)
             .child(cal.build(cx));
         if !self.presets.is_empty() {
             let mut chips = row().gap(6.0);
             for (i, (name, range)) in self.presets.into_iter().enumerate() {
-                let (on_change, trigger) = (self.on_change.clone(), trigger.clone());
-                let chip = Tag::new(name)
+                let mut chip = Tag::new(name)
                     .key(format!("{key}:preset:{i}"))
                     .size(TagSize::Medium)
-                    .selected(value == range)
-                    .on_press(move |s, a| {
-                        let m = g(s);
+                    .selected(value == range);
+                if !disabled {
+                    let on_change = self.on_change.clone();
+                    chip = chip.on_press(move |s, a| {
+                        let m = get(s);
                         let was = m.value();
                         m.set(range);
-                        m.close();
-                        a.focus(trigger.clone());
                         if range != was
                             && let Some(f) = &on_change
                         {
                             f(s, a, range);
                         }
                     });
+                }
                 chips = chips.child(chip.build(cx));
             }
-            body = body.child(chips);
+            panel = panel.child(chips);
         }
-        let ov = calendar_overlay(
-            cx,
-            format!("{key}:ov"),
-            start_key,
-            body,
-            Some(Rc::new(move |s: &mut S| g(s).close())),
-        );
-        picker = picker.child(ov);
-        picker
+        panel
     }
 }
 
