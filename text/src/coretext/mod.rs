@@ -64,6 +64,17 @@ impl Engine {
     }
 }
 
+fn normalize_families(names: impl IntoIterator<Item = String>) -> Vec<String> {
+    let mut out: Vec<String> = names.into_iter().filter(|n| !n.starts_with('.')).collect();
+    out.sort_by(|a, b| {
+        a.to_lowercase()
+            .cmp(&b.to_lowercase())
+            .then_with(|| a.cmp(b))
+    });
+    out.dedup();
+    out
+}
+
 impl Backend for Engine {
     fn register_font(&mut self, data: Vec<u8>) -> Result<Vec<String>, String> {
         let families = self.fonts.register(&data)?;
@@ -99,15 +110,12 @@ impl Backend for Engine {
         // SAFETY: CTFontManagerCopyAvailableFontFamilyNames returns an array of CFStrings.
         let installed =
             cf::typed_array::<CFString>(unsafe { CTFontManagerCopyAvailableFontFamilyNames() });
-        let mut names: Vec<String> = installed
-            .iter()
-            .map(|n| n.to_string())
-            .chain(self.fonts.registered_families().map(str::to_string))
-            .filter(|n| !n.starts_with('.'))
-            .collect();
-        names.sort_by_key(|n| n.to_lowercase());
-        names.dedup();
-        names
+        normalize_families(
+            installed
+                .iter()
+                .map(|n| n.to_string())
+                .chain(self.fonts.registered_families().map(str::to_string)),
+        )
     }
 
     fn trim(&mut self) {
@@ -126,5 +134,35 @@ impl Backend for Engine {
     #[cfg(test)]
     fn shape_cache_hits(&self) -> u64 {
         self.shaped.hits()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::normalize_families;
+
+    #[test]
+    fn families_sort_deterministically_and_dedup_across_case_variants() {
+        let got = normalize_families(
+            ["Inter", "inter", "Inter", "Arial"]
+                .into_iter()
+                .map(str::to_string),
+        );
+        assert_eq!(got, vec!["Arial", "Inter", "inter"]);
+
+        let permuted = normalize_families(
+            [
+                ".SF NS",
+                "inter",
+                "Inter",
+                "Arial",
+                "Inter",
+                "arial",
+                ".LastResort",
+            ]
+            .into_iter()
+            .map(str::to_string),
+        );
+        assert_eq!(permuted, vec!["Arial", "arial", "Inter", "inter"]);
     }
 }
