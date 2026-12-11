@@ -48,5 +48,6 @@
   "markdown.diagram_pie": "Pie",
   "markdown.diagram_gantt": "Gantt",
   "markdown.diagram_timeline": "Timeline",
+  "files.filter": "Files",
   "kit.label_status": "{label}, {status}"
 }

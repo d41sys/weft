@@ -109,7 +109,14 @@ impl RuntimeCore {
         &self.opened
     }
 
-    pub(super) fn show_panel(&mut self, asked: PanelRequest) {
+    pub(super) fn show_panel(&mut self, mut asked: PanelRequest) {
+        let (PanelOptions::Open(crate::files::OpenOptions { filter_name, .. })
+        | PanelOptions::Save(SaveOptions { filter_name, .. })) = &mut asked.options;
+        filter_name.get_or_insert_with(|| {
+            self.strings
+                .get(crate::strings::key::FILES_FILTER)
+                .to_string()
+        });
         if !self.system_files {
             self.panels.push(asked);
             return;

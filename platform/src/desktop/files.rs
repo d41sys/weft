@@ -25,7 +25,8 @@ pub(crate) fn open_panel(options: &OpenOptions, done: Box<dyn FnOnce(Vec<PathBuf
             dialog = dialog.set_directory(start);
         }
         if !options.extensions.is_empty() && !options.directories {
-            dialog = dialog.add_filter("Files", &options.extensions);
+            let name = filter_name(options.filter_name.as_deref(), &options.extensions);
+            dialog = dialog.add_filter(name, &options.extensions);
         }
         let chosen = match (options.directories, options.multiple) {
             (true, true) => dialog.pick_folders(),
@@ -57,7 +58,8 @@ pub(crate) fn save_panel(options: &SaveOptions, done: Box<dyn FnOnce(Option<Path
             dialog = dialog.set_file_name(name);
         }
         if !options.extensions.is_empty() {
-            dialog = dialog.add_filter("Files", &options.extensions);
+            let name = filter_name(options.filter_name.as_deref(), &options.extensions);
+            dialog = dialog.add_filter(name, &options.extensions);
         }
         let chosen = dialog
             .save_file()
@@ -102,6 +104,7 @@ mod recentless {
         title: Option<&str>,
         start: Option<&Path>,
         extensions: &[String],
+        filter: Option<&str>,
     ) -> windows::core::Result<()> {
         // SAFETY: calls on a dialog that was just made, with strings that live through them.
         unsafe {
@@ -120,7 +123,7 @@ mod recentless {
                 }
             }
             if !extensions.is_empty() {
-                let name = wide("Files");
+                let name = wide(&filter_name(filter, extensions));
                 let spec = wide(
                     &extensions
                         .iter()
@@ -173,6 +176,7 @@ mod recentless {
                 options.title.as_deref(),
                 options.start.as_deref(),
                 extensions,
+                options.filter_name.as_deref(),
             )
             .ok()?;
             if dialog.Show(None).is_err() {
@@ -203,6 +207,7 @@ mod recentless {
                 options.title.as_deref(),
                 options.start.as_deref(),
                 &options.extensions,
+                options.filter_name.as_deref(),
             )
             .ok()?;
             if let Some(name) = &options.name {
@@ -219,6 +224,19 @@ mod recentless {
             let item = dialog.GetResult().ok()?;
             Some(path_of(&item))
         }
+    }
+}
+
+/// What the filter of `extensions` is called: `name`, which the runtime fills from its table of
+/// words, or the patterns themselves when the options came without one.
+fn filter_name(name: Option<&str>, extensions: &[String]) -> String {
+    match name {
+        Some(name) => name.to_string(),
+        None => extensions
+            .iter()
+            .map(|e| format!("*.{e}"))
+            .collect::<Vec<_>>()
+            .join(";"),
     }
 }
 
