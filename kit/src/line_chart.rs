@@ -615,15 +615,15 @@ const LONE: f32 = 1.5;
 /// The corner of a stepped line, in px on the screen.
 const STEP_CORNER: f32 = 6.0;
 
-/// Past this many samples in view, a line is drawn through the means of `BUCKETS` buckets over
-/// the band of their extremes: a plot is not wide enough to show more, and the paths stay small.
+/// Past this many samples in view, a line is drawn through the lowest and highest value of each
+/// of `BUCKETS` buckets: a plot is not wide enough to show more, and the paths stay small.
 const DECIMATE_AT: usize = 1200;
 
 /// The buckets a long line is drawn from.
 const BUCKETS: usize = 500;
 
 /// The most pointer columns across the plot; past that a column stands for the sample at its
-/// middle.
+/// middle. Over buckets there is a column a bucket.
 const MAX_COLUMNS: usize = 240;
 
 /// How strongly a series shows while another is lit.
@@ -803,79 +803,130 @@ fn runs(range: Range<usize>, ok: impl Fn(usize) -> bool) -> Vec<Range<usize>> {
     out
 }
 
-/// A stretch of samples a long series is drawn from: where its middle is, in samples, and its
-/// smallest, largest and mean value.
+/// A stretch of samples a long series is drawn from: where its middle is, in samples, and
+/// its smallest and largest values with the samples they are at.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Bucket {
     at: f64,
-    lo: f64,
-    hi: f64,
-    mean: f64,
+    lo: (usize, f64),
+    hi: (usize, f64),
 }
 
-/// Which value of a [`Bucket`] a path goes through.
+/// What a path draws of each [`Bucket`]: its lowest or its highest value at its middle (a
+/// band's bounds), or both where they are, in order, so every peak and dip is drawn.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Pick {
     Lo,
-    Mean,
     Hi,
+    Both,
 }
 
-impl Bucket {
-    fn pick(self, pick: Pick) -> f64 {
-        match pick {
-            Pick::Lo => self.lo,
-            Pick::Mean => self.mean,
-            Pick::Hi => self.hi,
+/// How a long series is cut into buckets: `per` samples each, or on a time axis a round time
+/// on the reader's clock (an hour, six hours, a day) that starts on such a time, so a day's
+/// cycle never beats against the buckets and a change of clocks moves no boundary.
+#[derive(Clone, Debug)]
+struct BucketPlan {
+    per: usize,
+    clock: Option<(i64, TimeAxis)>,
+}
+
+impl BucketPlan {
+    /// Buckets for about `target` across `n` samples.
+    fn new(n: usize, target: usize, time: Option<&TimeAxis>) -> BucketPlan {
+        let per = n.div_ceil(target.max(1)).max(1);
+        let Some(axis) = time else {
+            return BucketPlan { per, clock: None };
+        };
+        let secs = per as i64 * axis.step;
+        let round = TIME_STEPS
+            .into_iter()
+            .find(|s| *s >= secs)
+            .unwrap_or_else(|| (secs + 86_399) / 86_400 * 86_400);
+        if round % axis.step != 0 {
+            return BucketPlan { per, clock: None };
+        }
+        BucketPlan {
+            per: (round / axis.step) as usize,
+            clock: Some((round, axis.clone())),
         }
     }
-}
 
-/// How many samples a bucket of `n` holds so there are about `target` of them, and where the
-/// first one starts: on a time axis a bucket is a round time (an hour, six hours, a day) that
-/// starts on such a time, so a day's cycle never beats against the buckets.
-fn bucket_plan(n: usize, target: usize, time: Option<&TimeAxis>) -> (usize, usize) {
-    let per = n.div_ceil(target.max(1)).max(1);
-    let Some(axis) = time else {
-        return (per, 0);
-    };
-    let secs = per as i64 * axis.step;
-    let round = TIME_STEPS
-        .into_iter()
-        .find(|s| *s >= secs)
-        .unwrap_or_else(|| (secs + 86_399) / 86_400 * 86_400);
-    let first = axis.at(0);
-    if round % axis.step != 0 || first % axis.step != 0 {
-        return (per, 0);
+    /// Whether a bucket is a day or more on the reader's clock.
+    fn whole_days(&self) -> bool {
+        self.clock
+            .as_ref()
+            .is_some_and(|(round, _)| *round >= 86_400)
     }
-    let per = (round / axis.step) as usize;
-    (per, (first / axis.step).rem_euclid(per as i64) as usize)
+
+    /// The samples of the bucket sample `i` is in, cut to `run`: never empty, and never
+    /// before `i` further than the run.
+    fn span(&self, i: usize, run: &Range<usize>) -> Range<usize> {
+        let (a, b) = match &self.clock {
+            Some((round, axis)) => {
+                let start = axis.at(i).div_euclid(*round) * round;
+                (axis.sample_at(start), axis.sample_at(start + round))
+            }
+            None => {
+                let a = i / self.per * self.per;
+                (a, a + self.per)
+            }
+        };
+        a.max(run.start)..b.min(run.end).max(i + 1)
+    }
 }
 
-/// `run` cut into buckets of `per` samples, in order, each starting where the sample's index
-/// plus `phase` is a whole number of buckets (the ones at the run's ends may be shorter). A
-/// long line is drawn through their means over the band between their extremes, so every peak
-/// and every dip is still drawn and the paths stay as small as the plot is wide.
-fn buckets(run: Range<usize>, per: usize, phase: usize, v: impl Fn(usize) -> f64) -> Vec<Bucket> {
-    let per = per.max(1);
-    let mut out = Vec::with_capacity(run.len() / per + 2);
+/// `run` cut into the buckets of `plan`, in order (the ones at the run's ends may be shorter).
+/// A long line is drawn through each one's lowest and highest value, so every peak and every
+/// dip is still drawn and the paths stay as small as the plot is wide.
+fn buckets(run: Range<usize>, plan: &BucketPlan, v: impl Fn(usize) -> f64) -> Vec<Bucket> {
+    let mut out = Vec::with_capacity(run.len() / plan.per.max(1) + 2);
     let mut s = run.start;
     while s < run.end {
-        let e = (((s + phase) / per + 1) * per - phase).min(run.end);
-        let (mut lo, mut hi, mut sum) = (f64::INFINITY, f64::NEG_INFINITY, 0.0);
+        let e = plan.span(s, &run).end;
+        let (mut lo, mut hi) = ((s, f64::INFINITY), (s, f64::NEG_INFINITY));
         for i in s..e {
             let x = v(i);
-            lo = lo.min(x);
-            hi = hi.max(x);
-            sum += x;
+            if x < lo.1 {
+                lo = (i, x);
+            }
+            if x > hi.1 {
+                hi = (i, x);
+            }
         }
         out.push(Bucket {
             at: (s + e - 1) as f64 / 2.0,
             lo,
             hi,
-            mean: sum / (e - s) as f64,
         });
         s = e;
+    }
+    out
+}
+
+/// The points of `buckets` as `pick` draws them, with `x` of a sample and `y` of a value.
+fn bucket_points(
+    buckets: &[Bucket],
+    pick: Pick,
+    x: impl Fn(f64) -> f32,
+    y: impl Fn(f64) -> f32,
+) -> Vec<Point> {
+    let mut out = Vec::with_capacity(buckets.len() * 2);
+    for b in buckets {
+        match pick {
+            Pick::Lo => out.push(Point::new(x(b.at), y(b.lo.1))),
+            Pick::Hi => out.push(Point::new(x(b.at), y(b.hi.1))),
+            Pick::Both => {
+                let (first, last) = if b.lo.0 <= b.hi.0 {
+                    (b.lo, b.hi)
+                } else {
+                    (b.hi, b.lo)
+                };
+                out.push(Point::new(x(first.0 as f64), y(first.1)));
+                if last.0 != first.0 {
+                    out.push(Point::new(x(last.0 as f64), y(last.1)));
+                }
+            }
+        }
     }
     out
 }
@@ -1156,16 +1207,17 @@ type ZoomBinding<S> = (ChartZoom, fn(&mut S) -> &mut ChartZoom, String);
 ///   series' value on it, writes its x label in a badge under the plot and the values in the
 ///   legend, whose figures roll to each one in a slot as wide as its widest value, so the
 ///   legend never moves. [`LineChart::tooltip`] adds a readout card beside the crosshair,
-///   which keeps to the side with room. Idle, the legend shows each series' latest value,
-///   marked by a dot at the end of its line. A bar series lights the hovered sample's bar.
+///   which keeps to the side with room. Idle, the legend shows a dash in each value's place,
+///   and a dot marks where each line ends. A bar series lights the hovered sample's bar.
 /// - **Legend.** With [`LineChart::on_toggle`] each entry hides and shows its series, and the
 ///   value axes rescale to what is left; with [`LineChart::on_emphasis`] the pointer on an
 ///   entry, or the focus, lights its series and fades the others.
 /// - **Zoom.** Bound to a [`ChartZoom`] ([`LineChart::zoom`]), a drag across the plot brushes a
 ///   stretch and shows it, and a navigator under the plot moves and resizes the window.
-/// - **Size.** Past 1,200 samples in view a line is drawn through the means of 500 buckets over
-///   the band of their extremes, and the pointer columns are capped, so a year of hourly values
-///   stays light and every peak still shows.
+/// - **Size.** Past 1,200 samples in view a line is drawn through the lowest and highest value
+///   of each of 500 buckets (on a time axis, round times on the reader's clock), with a pointer
+///   column a bucket that reads out its means, so a year of hourly values stays light and every
+///   peak still shows.
 /// - **States.** Loading, an error (with [`LineChart::on_retry`]) and empty take the chart's
 ///   place at its height, so the card does not move when the data lands.
 /// - **Motion.** A line created after the first frame (on a page the app opens) draws itself in
@@ -1380,11 +1432,10 @@ impl<S: 'static> LineChart<S> {
         // Past `DECIMATE_AT` samples in view the lines run through buckets, and the hovered
         // sample reads out its bucket, where the line is drawn.
         let decimated = xm.len() > DECIMATE_AT;
-        let (per, phase) = bucket_plan(xm.len(), BUCKETS, self.time.as_ref());
+        let plan = BucketPlan::new(xm.len(), BUCKETS, self.time.as_ref());
         let active_span = active_idx.map(|i| {
             if decimated {
-                let start = ((i + phase) / per * per).saturating_sub(phase).max(from);
-                start..(start + per).min(to + 1).max(start + 1)
+                plan.span(i, &(from..to + 1))
             } else {
                 i..i + 1
             }
@@ -1449,11 +1500,7 @@ impl<S: 'static> LineChart<S> {
         };
         let x_ticks = x_words.ticks(cx, &theme, xm);
         // A bucket of a day or more is written as its first sample's date.
-        let whole_days = decimated
-            && self
-                .time
-                .as_ref()
-                .is_some_and(|axis| per as i64 * axis.step >= 86_400);
+        let whole_days = decimated && plan.whole_days();
         let hover_words = active_span.clone().and_then(|span| {
             if whole_days && let Some(axis) = &self.time {
                 Some(theme.format_date(cx, civil(axis.at(span.start).div_euclid(86_400))))
@@ -1850,10 +1897,12 @@ impl<S: 'static> LineChart<S> {
                 // sample, or past `DECIMATE_AT` the `pick` of each bucket.
                 let points = |vals: &dyn Fn(usize) -> f64, run: &Range<usize>, sc: &Scale, pick| {
                     let mut pts: Vec<Point> = if decimated {
-                        buckets(run.clone(), per, phase, vals)
-                            .into_iter()
-                            .map(|b| Point::new(xm.x_at(b.at), sc.y(b.pick(pick), pad_y, inner_h)))
-                            .collect()
+                        bucket_points(
+                            &buckets(run.clone(), &plan, vals),
+                            pick,
+                            |i| xm.x_at(i),
+                            |v| sc.y(v, pad_y, inner_h),
+                        )
                     } else {
                         run.clone()
                             .map(|i| Point::new(xm.x(i), sc.y(vals(i), pad_y, inner_h)))
@@ -1982,7 +2031,7 @@ impl<S: 'static> LineChart<S> {
                     }
 
                     let last = ser.values.len() - 1;
-                    // A decimated line ends on its last bucket's mean, not on the last value.
+                    // A decimated line ends on its last bucket's extreme, not on the last value.
                     if ser.present(last) && last == to && !decimated {
                         ends.push((
                             si,
@@ -1993,7 +2042,7 @@ impl<S: 'static> LineChart<S> {
                     }
                     let (mut line, mut area) = (Path::new(), Path::new());
                     for run in &pieces {
-                        let pts = points(&|i| ser.values[i], run, sc, Pick::Mean);
+                        let pts = points(&|i| ser.values[i], run, sc, Pick::Both);
                         if pts.len() == 1 {
                             let p = pts[0];
                             line.move_to(Point::new(p.x - LONE, p.y));
@@ -2239,7 +2288,7 @@ impl<S: 'static> LineChart<S> {
                             ));
                         }
                     }
-                    // Idle: a dot marks where each line ends, the value the legend writes.
+                    // Idle: a dot marks where each line ends.
                     _ => {
                         let r = 3.5f32;
                         for (si, f, y, color) in ends {
@@ -2279,8 +2328,25 @@ impl<S: 'static> LineChart<S> {
                         });
                     let n = xm.len();
                     let columns = n.min(MAX_COLUMNS);
-                    for col_i in 0..columns {
-                        let (i, share) = if columns == n {
+                    let view = from..to + 1;
+                    // Over buckets, a column a bucket, which stands for its first sample, so
+                    // every bucket drawn can be pointed at.
+                    let mut next_bucket = from;
+                    let count = if decimated { usize::MAX } else { columns };
+                    for col_i in 0..count {
+                        let (i, share) = if decimated {
+                            if next_bucket > to {
+                                break;
+                            }
+                            let span = plan.span(next_bucket, &view);
+                            next_bucket = span.end;
+                            let edges = if xm.bands {
+                                0
+                            } else {
+                                usize::from(span.start == from) + usize::from(span.end == to + 1)
+                            };
+                            (span.start, span.len() as f32 - 0.5 * edges as f32)
+                        } else if columns == n {
                             let i = from + col_i;
                             let edge = !xm.bands && (col_i == 0 || col_i + 1 == n);
                             (i, if edge { 0.5 } else { 1.0 })
@@ -2333,8 +2399,9 @@ impl<S: 'static> LineChart<S> {
                         // crosshair, Home and End go to the ends of the view, Escape lets go.
                         let f = Rc::clone(&on_h);
                         let now = active_idx;
-                        // Over buckets the arrows step a bucket at a time.
-                        let stride = if decimated { per } else { 1 };
+                        // Over buckets the arrows step a bucket at a time, to its first sample.
+                        let step_plan = decimated.then(|| plan.clone());
+                        let view = from..to + 1;
                         hit_strip = hit_strip
                             .on_hover_with(move |s, a, over| {
                                 if !over {
@@ -2355,8 +2422,19 @@ impl<S: 'static> LineChart<S> {
                                         let forward = (ev.key == "ArrowRight") != a.rtl();
                                         match now {
                                             None => from,
-                                            Some(i) if forward => (i + stride).min(to),
-                                            Some(i) => i.saturating_sub(stride).max(from),
+                                            Some(i) => match &step_plan {
+                                                Some(p) if forward => p.span(i, &view).end.min(to),
+                                                Some(p) => {
+                                                    let here = p.span(i, &view).start;
+                                                    if here > from {
+                                                        p.span(here - 1, &view).start
+                                                    } else {
+                                                        from
+                                                    }
+                                                }
+                                                None if forward => (i + 1).min(to),
+                                                None => i.saturating_sub(1).max(from),
+                                            },
                                         }
                                     }
                                     "Home" => from,
@@ -2661,7 +2739,7 @@ fn navigator<S: 'static>(
         rtl,
     };
     let view = Rect::new(0.0, 0.0, VIEW_W, NAV_H);
-    let (per, phase) = bucket_plan(n, BUCKETS / 2, time);
+    let plan = BucketPlan::new(n, BUCKETS / 2, time);
     let mut track = el()
         .key(format!("{key}:zoom"))
         .role(Role::Slider)
@@ -2686,10 +2764,12 @@ fn navigator<S: 'static>(
             |v: f64| 4.0 + (1.0 - ((v - lo) / (hi - lo)).clamp(0.0, 1.0) as f32) * (NAV_H - 8.0);
         let mut line = Path::new();
         for run in runs(0..ser.values.len(), |i| ser.present(i)) {
-            let mut pts: Vec<Point> = buckets(run, per, phase, |i| ser.values[i])
-                .into_iter()
-                .map(|b| Point::new(full.x_at(b.at), y(b.mean)))
-                .collect();
+            let mut pts = bucket_points(
+                &buckets(run, &plan, |i| ser.values[i]),
+                Pick::Both,
+                |i| full.x_at(i),
+                y,
+            );
             if rtl {
                 pts.reverse();
             }
@@ -2898,35 +2978,54 @@ mod tests {
                 _ => (i % 7) as f64,
             })
             .collect();
-        let b = buckets(0..v.len(), 100, 0, |i| v[i]);
+        let plan = |per| BucketPlan { per, clock: None };
+        let b = buckets(0..v.len(), &plan(100), |i| v[i]);
         assert_eq!(b.len(), 100);
         assert!(b.windows(2).all(|w| w[0].at < w[1].at), "in order");
-        assert!(b.iter().any(|b| b.hi == 99.0) && b.iter().any(|b| b.lo == -50.0));
-        assert!(b.iter().all(|b| b.lo <= b.mean && b.mean <= b.hi));
+        assert!(b.iter().any(|b| b.hi == (4321, 99.0)) && b.iter().any(|b| b.lo == (777, -50.0)));
         assert_eq!((b[0].at, b[99].at), (49.5, 9_949.5));
+        // Both ends of a bucket are drawn where they are, the earlier first.
+        let pts = bucket_points(&b[7..8], Pick::Both, |i| i as f32, |v| v as f32);
+        assert_eq!(pts, [Point::new(706.0, 6.0), Point::new(777.0, -50.0)]);
+        let pts = bucket_points(&b[43..44], Pick::Both, |i| i as f32, |v| v as f32);
+        assert_eq!(pts[pts.len() - 1], Point::new(4321.0, 99.0));
         // A short run is a bucket a sample.
-        let short = buckets(10..20, 1, 0, |i| v[i]);
+        let short = buckets(10..20, &plan(1), |i| v[i]);
         assert_eq!(short.len(), 10);
-        assert!(short.iter().all(|b| b.lo == b.hi && b.hi == b.mean));
+        assert!(short.iter().all(|b| b.lo == b.hi));
         assert_eq!(short[3].at, 13.0);
-        // A phase starts the buckets on its boundaries: here every 24 from 22.
-        let day = buckets(10..60, 24, 2, |i| v[i]);
-        assert_eq!(
-            day.iter().map(|b| b.at).collect::<Vec<_>>(),
-            vec![15.5, 33.5, 52.5]
-        );
         // A year of hours in about 500 buckets: a day each, from midnight.
         let year = TimeAxis::new(20_454 * 86_400, 3600);
-        assert_eq!(bucket_plan(8760, 500, Some(&year)), (24, 0));
-        assert_eq!(
-            bucket_plan(
-                8760,
-                500,
-                Some(&TimeAxis::new(20_454 * 86_400 + 5 * 3600, 3600))
-            ),
-            (24, 5)
-        );
-        assert_eq!(bucket_plan(1000, 500, None), (2, 0));
+        let day = BucketPlan::new(8760, 500, Some(&year));
+        assert_eq!((day.per, day.whole_days()), (24, true));
+        assert_eq!(day.span(30, &(0..8760)), 24..48);
+        // The first bucket in view starts where the view does.
+        assert_eq!(day.span(30, &(26..8760)), 26..48);
+        let late = TimeAxis::new(20_454 * 86_400 + 5 * 3600, 3600);
+        let late = BucketPlan::new(8760, 500, Some(&late));
+        assert_eq!(late.span(0, &(0..8760)), 0..19);
+        assert_eq!(BucketPlan::new(1000, 500, None).per, 2);
+    }
+
+    #[test]
+    fn buckets_keep_to_the_wall_clock_across_a_change_of_clocks() {
+        // A day of hours a bucket, on a clock an hour ahead in winter and two in summer.
+        let axis = TimeAxis::new(20_454 * 86_400 - 3600, 3600).offsets([
+            (i64::MIN, 3600),
+            (20_541 * 86_400 + 3600, 7200),
+            (20_751 * 86_400 + 3600, 3600),
+        ]);
+        let plan = BucketPlan::new(8760, 500, Some(&axis));
+        let all = 0..8760;
+        let day = |d: i64| plan.span(axis.sample_at((20_454 + d) * 86_400), &all);
+        // 29 March is 23 hours, a June day 24 from midnight, 25 October 25.
+        assert_eq!(day(87).len(), 23);
+        let june = day(165);
+        assert_eq!(june.len(), 24);
+        assert_eq!(axis.at(june.start).rem_euclid(86_400), 0, "from midnight");
+        assert_eq!(day(297).len(), 25);
+        let b = buckets(all, &plan, |i| i as f64);
+        assert_eq!(b.len(), 365);
     }
 
     #[test]

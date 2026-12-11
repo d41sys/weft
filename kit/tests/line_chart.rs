@@ -437,15 +437,18 @@ fn a_year_of_hours_is_drawn_in_buckets_and_whole_when_zoomed() {
     let mut rt = runtime(8760);
     let line = strokes(&mut rt, colors()[0]);
     assert_eq!(line.len(), 1);
-    // A day a bucket: 365 points, not 8,760.
-    assert!(line[0].1 <= 400, "{} pieces", line[0].1);
+    // A day a bucket, through its low and its high: 730 points, not 8,760.
+    assert!(line[0].1 <= 800, "{} pieces", line[0].1);
+    // A pointer column a day, each for the day's first hour: every day can be pointed at.
     let mut hits = Vec::new();
     keys(&rt.tree(), "ec:hit:", &mut hits);
-    assert!(hits.len() <= 240, "{} pointer columns", hits.len());
-    // A pointer column still reads its own sample.
+    let starts: Vec<usize> = hits
+        .iter()
+        .map(|k| k.rsplit(':').next().unwrap().parse().unwrap())
+        .collect();
+    assert_eq!(starts, (0..365).map(|d| d * 24).collect::<Vec<_>>());
     point_at(&mut rt, &hits[100]);
-    let i: usize = hits[100].rsplit(':').next().unwrap().parse().unwrap();
-    assert_eq!(rt.state().hover, Some(i));
+    assert_eq!(rt.state().hover, Some(2400));
 
     rt.update(|s, _| s.zoom.show(0, 47));
     let zoomed = strokes(&mut rt, colors()[0]);
@@ -548,12 +551,19 @@ fn over_a_year_the_readout_is_the_mean_of_the_hovered_bucket() {
     let mut hits = Vec::new();
     keys(&rt.tree(), "ec:hit:", &mut hits);
     point_at(&mut rt, &hits[100]);
-    // The load runs 100 to 157.5 every day; a bucket of whole days averages 128.75.
+    // The load runs 100 to 157.5 every day; a day's bucket averages 128.75.
     let load: f64 = label_of(&mut rt, "ec:legend:0:value")
         .unwrap()
         .parse()
         .unwrap();
     assert!((load - 128.75).abs() < 0.1, "{load}");
+    // The arrows step a day at a time, to its first hour.
+    assert!(rt.focus("ec:hits"));
+    key(&mut rt, "ArrowRight");
+    assert_eq!(rt.state().hover, Some(2424));
+    key(&mut rt, "ArrowLeft");
+    key(&mut rt, "ArrowLeft");
+    assert_eq!(rt.state().hover, Some(2376));
 }
 
 #[test]

@@ -499,8 +499,8 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
     .on_hover(|s: &mut App, _, idx| st(s).price_hover = idx)
     .build(cx);
 
-    // A year of hourly load and solar: 8,760 samples a series, drawn through the means of
-    // buckets. The switch zooms to a day and back, the arrows step a day, and a click on the
+    // A year of hourly load and solar: 8,760 samples a series, drawn through the extremes of
+    // each day. The switch zooms to a day and back, the arrows step a day, and a click on the
     // year opens its day. The switch picks neither while the zoom is not a day.
     let axis = year_axis();
     let shown_day = day_shown(&axis, d.year_zoom.window());
@@ -722,7 +722,7 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
                     .child(year_controls)
                     .child(year),
             )
-                .description("8,760 samples a series: past 1,200 in view a line runs through the means of 500 buckets, so the paths stay small, and hovering reads out a bucket's means. Click a day, or switch to Day, to zoom in; the arrows step a day.")
+                .description("8,760 samples a series: past 1,200 in view a line runs through the lowest and highest value of each day, so every peak shows and the paths stay small, and hovering reads out a day's means. Click a day, or switch to Day, to zoom in; the arrows step a day.")
                 .code(
                     r#"// Hours in universal time on a clock that changes in March and October.
 let axis = TimeAxis::new(jan_1_utc, 3600).offsets([
