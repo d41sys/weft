@@ -476,6 +476,32 @@ impl Path {
         p
     }
 
+    /// The path `t` of the way (`0` to `1`) from this one to `to`, point by point, when the two
+    /// are made of the same pieces in the same order (a line whose values changed); `None`
+    /// when they are not, which a morph cannot cross.
+    pub fn lerp(&self, to: &Path, t: f32) -> Option<Path> {
+        if self.segs.len() != to.segs.len() {
+            return None;
+        }
+        let at = |a: Point, b: Point| Point::new(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
+        let segs = self
+            .segs
+            .iter()
+            .zip(&to.segs)
+            .map(|pair| match (*pair.0, *pair.1) {
+                (Seg::Move(a), Seg::Move(b)) => Some(Seg::Move(at(a, b))),
+                (Seg::Line(a), Seg::Line(b)) => Some(Seg::Line(at(a, b))),
+                (Seg::Quad(a, p), Seg::Quad(b, q)) => Some(Seg::Quad(at(a, b), at(p, q))),
+                (Seg::Cubic(a, c, p), Seg::Cubic(b, d, q)) => {
+                    Some(Seg::Cubic(at(a, b), at(c, d), at(p, q)))
+                }
+                (Seg::Close, Seg::Close) => Some(Seg::Close),
+                _ => None,
+            })
+            .collect::<Option<Vec<Seg>>>()?;
+        Some(Path { segs })
+    }
+
     /// The path with every point moved by `xf`.
     pub fn transformed(&self, xf: &Transform) -> Path {
         let segs = self

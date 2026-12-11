@@ -957,7 +957,17 @@ fn node(
             rect.w - n.border[1] - n.border[3] - n.padding[1] - n.padding[3],
             rect.h - n.border[0] - n.border[2] - n.padding[0] - n.padding[2],
         );
-        cmds.extend(crate::vector::command(spec, inner, look.trim));
+        // A line whose values changed morphs to them.
+        match n.anim.as_ref().and_then(|a| a.morph_path()) {
+            Some(path) => {
+                let morphed = crate::vector::PathSpec {
+                    path: std::sync::Arc::new(path),
+                    ..spec.clone()
+                };
+                cmds.extend(crate::vector::command(&morphed, inner, look.trim));
+            }
+            None => cmds.extend(crate::vector::command(spec, inner, look.trim)),
+        }
     }
     if p.image.is_some() || p.video.is_some() {
         let inner = Rect::new(
