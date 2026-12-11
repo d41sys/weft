@@ -273,3 +273,41 @@ fn a_file_with_an_error_at_the_start_is_watched_and_the_one_that_mends_it_is_tak
     std::fs::write(&missing, "[tune]\ncard.w = 66\n").unwrap();
     assert!(until(&mut rt, |rt| width_of_card(rt) == 66.0));
 }
+
+#[test]
+fn load_theme_file_records_io_size_type_and_utf8_errors_with_cannot_read_prefix() {
+    let dir = Dir::new();
+    let mut rt = runtime(tuned);
+    rt.set_theme_source("[tune]\ncard.w = 77\n").unwrap();
+    rt.frame();
+    assert_eq!(width_of_card(&mut rt), 77.0);
+
+    // Missing file records file_error with "cannot read" prefix.
+    let missing = dir.0.join("missing.theme");
+    let err = rt.load_theme_file(&missing).unwrap_err();
+    assert_eq!(err.line, 0);
+    assert!(err.message.starts_with("cannot read "), "{err}");
+    assert_eq!(rt.theme_file_error(), Some(&err));
+    assert_eq!(width_of_card(&mut rt), 77.0);
+
+    // Directory is rejected as not a regular file.
+    let err = rt.load_theme_file(&dir.0).unwrap_err();
+    assert!(err.message.starts_with("cannot read "), "{err}");
+    assert_eq!(rt.theme_file_error(), Some(&err));
+
+    // Oversized file (> 1 MiB) is rejected and recorded.
+    let big = dir.0.join("big.theme");
+    std::fs::write(&big, vec![b'#'; 1024 * 1024 + 1]).unwrap();
+    let err = rt.load_theme_file(&big).unwrap_err();
+    assert!(err.message.starts_with("cannot read "), "{err}");
+    assert_eq!(rt.theme_file_error(), Some(&err));
+    assert_eq!(width_of_card(&mut rt), 77.0);
+
+    // Non-UTF-8 file is rejected and recorded.
+    let bad_utf8 = dir.0.join("bad.theme");
+    std::fs::write(&bad_utf8, [0xff_u8, 0xfe, 0xfd]).unwrap();
+    let err = rt.load_theme_file(&bad_utf8).unwrap_err();
+    assert!(err.message.starts_with("cannot read "), "{err}");
+    assert_eq!(rt.theme_file_error(), Some(&err));
+    assert_eq!(width_of_card(&mut rt), 77.0);
+}

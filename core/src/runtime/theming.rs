@@ -1,6 +1,7 @@
 //! A theme file (see `themefile`): read once, or watched while the app runs so that a saved
 //! change is on the screen at the next frame, with no rebuild.
 
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -11,6 +12,9 @@ use super::RuntimeCore;
 use crate::cx::READ_TUNE;
 use crate::themefile::{ThemeFile, ThemeFileError};
 use crate::trace::Why;
+
+/// Maximum size of a theme file in bytes (1 MiB).
+const MAX_THEME_BYTES: u64 = 1024 * 1024;
 
 /// How often a watched file is looked at.
 #[cfg(not(target_family = "wasm"))]
@@ -38,9 +42,20 @@ impl Live {
         lock(&self.inbox).take()
     }
 
+    fn clear(&self) {
+        let mut inbox = lock(&self.inbox);
+        self.watch.fetch_add(1, Ordering::SeqCst);
+        *inbox = None;
+    }
+
     #[cfg(not(target_family = "wasm"))]
-    fn send(&self, text: String) {
-        *lock(&self.inbox) = Some(text);
+    fn send(&self, id: u64, text: String) {
+        let mut inbox = lock(&self.inbox);
+        if self.watch.load(Ordering::SeqCst) != id {
+            return;
+        }
+        *inbox = Some(text);
+        drop(inbox);
         let waker = lock(&self.waker).clone();
         if let Some(wake) = waker {
             wake();
@@ -55,10 +70,37 @@ impl Live {
     }
 }
 
+/// Reads a regular UTF-8 theme file up to `MAX_THEME_BYTES`.
+fn read_theme_file(path: &Path) -> Result<String, ThemeFileError> {
+    let err = |msg: String| ThemeFileError {
+        line: 0,
+        message: format!("cannot read {}: {msg}", path.display()),
+    };
+    let file = std::fs::File::open(path).map_err(|e| err(e.to_string()))?;
+    let meta = file.metadata().map_err(|e| err(e.to_string()))?;
+    if !meta.is_file() {
+        return Err(err("not a regular file".into()));
+    }
+    if meta.len() > MAX_THEME_BYTES {
+        return Err(err(format!("file exceeds {MAX_THEME_BYTES} bytes")));
+    }
+    let mut bytes = Vec::new();
+    file.take(MAX_THEME_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| err(e.to_string()))?;
+    if bytes.len() as u64 > MAX_THEME_BYTES {
+        return Err(err(format!("file exceeds {MAX_THEME_BYTES} bytes")));
+    }
+    String::from_utf8(bytes).map_err(|e| err(e.to_string()))
+}
+
 /// What tells that a file was written again.
 #[cfg(not(target_family = "wasm"))]
 fn stamp(path: &Path) -> Option<(std::time::SystemTime, u64)> {
     let meta = std::fs::metadata(path).ok()?;
+    if !meta.is_file() {
+        return None;
+    }
     Some((meta.modified().ok()?, meta.len()))
 }
 
@@ -82,8 +124,8 @@ fn spawn_watch(path: PathBuf, live: &Arc<Live>) {
                     seen = now;
                     // A file in the middle of being saved is read again when it is done: its
                     // stamp changes again.
-                    if let Ok(text) = std::fs::read_to_string(&path) {
-                        live.send(text);
+                    if let Ok(text) = read_theme_file(&path) {
+                        live.send(id, text);
                     }
                 }
             }
@@ -120,11 +162,13 @@ impl RuntimeCore {
 
     /// `set_theme_source` with the text of the file at `path`.
     pub fn load_theme_file(&mut self, path: impl AsRef<Path>) -> Result<(), ThemeFileError> {
-        let path = path.as_ref();
-        let text = std::fs::read_to_string(path).map_err(|e| ThemeFileError {
-            line: 0,
-            message: format!("cannot read {}: {e}", path.display()),
-        })?;
+        let text = match read_theme_file(path.as_ref()) {
+            Ok(text) => text,
+            Err(e) => {
+                self.sys.file_error = Some(e.clone());
+                return Err(e);
+            }
+        };
         self.set_theme_source(&text)
     }
 
@@ -146,7 +190,7 @@ impl RuntimeCore {
 
     /// Stops watching the theme file and puts the theme back to what it was without one.
     pub fn clear_theme_file(&mut self) {
-        self.live.watch.fetch_add(1, Ordering::SeqCst);
+        self.live.clear();
         self.watched = None;
         self.sys.file_error = None;
         if self.sys.file.take().is_some() {
@@ -174,5 +218,52 @@ impl RuntimeCore {
             eprintln!("weft: {name}: {e} (the theme file is not applied)");
         }
         true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Color, Cx, El, Runtime, Theme, col};
+
+    fn headless() -> Runtime<()> {
+        fn view(_: &(), _: &Cx) -> El<()> {
+            col()
+        }
+        let mut rt = Runtime::new((), view, (200.0, 120.0), 1.0, false);
+        rt.frame();
+        rt
+    }
+
+    #[cfg(not(target_family = "wasm"))]
+    #[test]
+    fn clear_theme_file_drains_queued_inbox_and_blocks_stale_watcher_send() {
+        let mut rt = headless();
+        rt.set_theme_source("colors.accent = #7c3aed\n").unwrap();
+        let watch_id = rt.core.live.watch.load(Ordering::SeqCst);
+        rt.core
+            .live
+            .send(watch_id, "colors.accent = #00ff00\n".into());
+        assert!(rt.core.live.pending());
+
+        rt.clear_theme_file();
+        assert!(!rt.core.live.pending());
+        assert!(!rt.core.take_live());
+        assert_eq!(*rt.theme(), Theme::light());
+
+        // A stale watcher thread sending with its old id cannot resurrect the cleared theme.
+        rt.core
+            .live
+            .send(watch_id, "colors.accent = #ff0000\n".into());
+        assert!(!rt.core.live.pending());
+        assert!(!rt.core.take_live());
+        assert_ne!(rt.theme().colors.accent, Color::rgba8(255, 0, 0, 255));
+    }
+
+    #[cfg(not(target_family = "wasm"))]
+    #[test]
+    fn stamp_rejects_directories() {
+        let dir = std::env::temp_dir();
+        assert_eq!(stamp(&dir), None);
     }
 }

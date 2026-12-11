@@ -54,8 +54,12 @@ impl RuntimeCore {
             .in_flow(i)
             .map(|c| c.rect.bottom() + c.props.margin.bottom)
             .fold(top, f32::max);
-        let h = bottom - n.rect.y + n.padding[2] + n.border[2];
-        h.max(n.props.min_h.unwrap_or(0.0))
+        // The element's own least and most hold its content as layout holds its box, the least
+        // winning; a bound that is no number is none.
+        let bound = |v: Option<f32>| v.filter(|v| v.is_finite());
+        let least = bound(n.props.min_h).unwrap_or(0.0);
+        let h = (bottom - n.rect.y + n.padding[2] + n.border[2]).max(least);
+        bound(n.props.max_h).map_or(h, |most| h.min(most.max(least)))
     }
 
     /// Lays the nodes out with every held width let go, and eases each to the width it gets
@@ -188,5 +192,56 @@ impl RuntimeCore {
             self.eased_only = true;
         }
         moved
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::motion::Motion;
+    use crate::{Cx, El, Runtime, col, el};
+
+    struct Ui {
+        lines: usize,
+    }
+
+    fn view(s: &Ui, _: &Cx) -> El<Ui> {
+        let mut box_el = col().key("msg").ease_height(Motion::ease(0.3));
+        for i in 0..s.lines {
+            box_el = box_el.child(el().key(format!("l{i}")).h(20.0).shrink(0.0));
+        }
+        col().child(box_el)
+    }
+
+    fn msg_index(rt: &Runtime<Ui>) -> usize {
+        rt.core
+            .nodes
+            .iter()
+            .position(|n| n.props.key.as_ref().is_some_and(|k| k.as_str() == "msg"))
+            .expect("msg node")
+    }
+
+    #[test]
+    fn content_height_holds_to_the_least_and_most_height() {
+        let mut rt = Runtime::new(Ui { lines: 4 }, view, (300.0, 400.0), 1.0, false);
+        rt.frame();
+        let idx = msg_index(&rt);
+
+        // Normal max_h clamp (4 * 20 = 80 -> clamped to 50).
+        rt.core.nodes[idx].props.min_h = Some(10.0);
+        rt.core.nodes[idx].props.max_h = Some(50.0);
+        assert_eq!(rt.core.content_height(idx), 50.0);
+
+        // Inverted max_h < min_h does not panic and respects min_h.
+        rt.core.nodes[idx].props.min_h = Some(90.0);
+        rt.core.nodes[idx].props.max_h = Some(50.0);
+        assert_eq!(rt.core.content_height(idx), 90.0);
+
+        // Non-finite min_h / max_h are ignored.
+        rt.core.nodes[idx].props.min_h = Some(-20.0);
+        rt.core.nodes[idx].props.max_h = Some(f32::NAN);
+        assert_eq!(rt.core.content_height(idx), 80.0);
+        rt.core.nodes[idx].props.min_h = Some(f32::INFINITY);
+        rt.core.nodes[idx].props.max_h = Some(f32::NEG_INFINITY);
+        assert_eq!(rt.core.content_height(idx), 80.0);
     }
 }
