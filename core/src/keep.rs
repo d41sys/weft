@@ -149,6 +149,8 @@ pub(crate) struct Node {
     pub unseen: bool,
     /// Cached display commands for this subtree when static and unchanged.
     pub paint: Option<Box<PaintCache>>,
+    /// The element's path as last shaped for its box (`vector::command`).
+    pub shaped: crate::vector::ShapedCell,
 }
 
 impl Node {
@@ -205,6 +207,7 @@ impl Node {
             timer: std::cell::Cell::new(None),
             unseen: false,
             paint: None,
+            shaped: Default::default(),
         }
     }
 
@@ -346,6 +349,7 @@ fn layout_eq(a: &Props, b: &Props) -> bool {
         && a.margin_end == b.margin_end
         && a.inset_start == b.inset_start
         && a.inset_end == b.inset_end
+        && a.inset_start_frac == b.inset_start_frac
         && a.bidi == b.bidi
         && a.align == b.align
         && a.align_self == b.align_self

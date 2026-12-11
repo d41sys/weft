@@ -361,6 +361,7 @@ pub fn date_range_picker(s: &App, cx: &Cx) -> El<App> {
                             |s: &mut App| &mut ds(s).range_model,
                         )
                             .today(t)
+                            .length(|n| format!("{n}d"))
                             .labels(&english())
                             .presets([
                                 ("Last 7 days", DateRange::new(t.add_days(-6), t)),
@@ -383,12 +384,13 @@ pub fn date_range_picker(s: &App, cx: &Cx) -> El<App> {
                 ),
             )
             .description(
-                "A start and an end typed in segments; the button opens a month where the first press starts the range and the second ends it, or a preset sets one.",
+                "A start and an end typed in one field, or picked in the month under it: the first press starts the range and the second ends it; a preset sets one.",
             )
             .code(
                 r#"// s.model: DateRangeModel
 DateRangePicker::new("trip", "Trip", &s.model, |s: &mut App| &mut s.model)
     .today(today)
+    .length(|n| format!("{n}d"))
     .labels(&labels)
     .presets([
         ("Last 7 days", DateRange::new(today.add_days(-6), today)),

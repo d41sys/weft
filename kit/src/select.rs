@@ -140,7 +140,7 @@ impl<S: 'static> Select<S> {
             .label(shown.unwrap_or(&self.placeholder))
             .focused(open)
             .gap(t.spacing.s2)
-            .pad_x(t.spacing.s3, t.spacing.s3)
+            .text_inset(0.0)
             .child(
                 text(shown.unwrap_or(&self.placeholder))
                     .font_size(input_font_size(t))

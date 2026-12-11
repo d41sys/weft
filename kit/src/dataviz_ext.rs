@@ -621,8 +621,8 @@ impl LineBarPoint {
 /// Two measures over one category axis: a volume as bars on the first value axis and a rate as
 /// a line on a second axis at the end side, each with its unit above its axis. It is a
 /// [`LineChart`] with a bar series and an [`end_axis`](crate::LineSeries::end_axis) line, so
-/// it hovers, reads out, toggles and lights its series the same way. Keys: `{key}:hit:{i}` per
-/// category.
+/// it hovers, reads out, toggles and lights its series the same way. Keys: `{key}:hits`, the
+/// strip the pointer is read on, and with an `on_select` a `{key}:hit:{i}` button per category.
 pub struct LineBarChart<S> {
     key: Key,
     label: String,

@@ -4,8 +4,10 @@ generic @0,0,1100,900
    heading @29,25,214,26 t="weft kit"
    text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
-   image @33,95.5,15,15 deco
-   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,2344
    navigation #nav @21,133,230,3090 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -292,7 +294,8 @@ generic @0,0,1100,900
            generic @441.18,389.5,7.32,15
             text #thread:rx:check:words:4 @441.18,390.5,7.32,13 t="4"
          generic @314,419,494,36
-          textbox #thread:reply @326,420,444,34 lb="Reply" v="" ph="Write a reply…" tab sc=0,0,0,0 end
+          generic @326,420,448,34
+           textbox #thread:reply @326,420,448,34 lb="Reply" v="" ph="Write a reply…" tab sc=0,0,0,0 end
           button #thread:send @776,423,28,28 lb="Send" dis
            image @783,430,14,14 deco dis
       generic @301,480,758,18
@@ -327,7 +330,8 @@ generic @0,0,1100,900
             text @375.04,716,36.09,13 t="2d ago"
            text @348,731,460,13 t="Fixed in #212."
          generic @314,754,494,36
-          textbox #thread-resolved:reply @326,755,444,34 lb="Reply" v="" ph="Write a reply…" tab sc=0,0,0,0 end
+          generic @326,755,448,34
+           textbox #thread-resolved:reply @326,755,448,34 lb="Reply" v="" ph="Write a reply…" tab sc=0,0,0,0 end
           button #thread-resolved:send @776,758,28,28 lb="Send" dis
            image @783,765,14,14 deco dis
       generic #comment-thread-resolved:code @301,815,758,36

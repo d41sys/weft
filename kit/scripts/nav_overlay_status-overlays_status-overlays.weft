@@ -177,6 +177,12 @@ settle
 expect popconfirm-danger overlay = true
 expect popconfirm-danger:cancel focused = true
 snapshot nav_overlay_status-popconfirm-light
+dark on
+settle
+expect popconfirm-danger overlay = true
+snapshot nav_overlay_status-popconfirm-dark
+dark off
+settle
 press popconfirm-danger:confirm
 settle
 expect-missing popconfirm-danger

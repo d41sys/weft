@@ -12,7 +12,9 @@ use weft::{
 use crate::button::{Button, ButtonVariant};
 use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
-use crate::look::{Action, dialog_enter, dialog_exit, gentle, overlay_border, scrim_for};
+use crate::look::{
+    Action, action_row, dialog_enter, dialog_exit, gentle, overlay_border, scrim_for,
+};
 
 /// The edge of the window a sheet comes from.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -426,13 +428,7 @@ impl<S: 'static> AlertDialog<S> {
             confirm_btn = confirm_btn.on_press(move |s, a| cb(s, a));
         }
 
-        let footer = row()
-            .w_full()
-            .gap(cx.theme().spacing.s2)
-            .align(Align::Center)
-            .child(el().grow(1.0))
-            .child(cancel_btn.build(cx))
-            .child(confirm_btn.build(cx));
+        let footer = action_row(cx.theme(), [cancel_btn.build(cx), confirm_btn.build(cx)]);
 
         let mut dlg = Dialog::new(self.key, self.title)
             .description(self.description)

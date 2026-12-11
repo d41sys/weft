@@ -1053,7 +1053,7 @@ fn open(
     }
     if let Some(spec) = p.path.as_deref() {
         let inner = inner_rect(rect, n.border, n.padding);
-        path_cmd(spec, n.anim.as_ref(), inner, look.trim, cmds);
+        path_cmd(spec, n.anim.as_ref(), &n.shaped, inner, look.trim, cmds);
     }
     if p.image.is_some() || p.video.is_some() {
         let inner = inner_rect(rect, n.border, n.padding);
@@ -1483,6 +1483,7 @@ fn highlight(
 fn path_cmd(
     spec: &crate::vector::PathSpec,
     anim: Option<&crate::motion::Anim>,
+    shaped: &crate::vector::ShapedCell,
     inner: Rect,
     trim: (f32, f32),
     cmds: &mut Vec<Cmd>,
@@ -1493,9 +1494,9 @@ fn path_cmd(
                 path: Arc::new(path),
                 ..spec.clone()
             };
-            cmds.extend(crate::vector::command(&morphed, inner, trim));
+            cmds.extend(crate::vector::command(&morphed, inner, trim, shaped));
         }
-        None => cmds.extend(crate::vector::command(spec, inner, trim)),
+        None => cmds.extend(crate::vector::command(spec, inner, trim, shaped)),
     }
 }
 

@@ -812,6 +812,23 @@ pub fn orbit_node_position(cx: f32, cy: f32, radius: f32, angle_deg: f32) -> Poi
     Point::new(cx + radius * rad.cos(), cy + radius * rad.sin())
 }
 
+/// Diameter of the hub disc in the middle of an [`OrbitDiagram`].
+const ORBIT_HUB: f32 = 56.0;
+/// Diameter of every satellite node of an [`OrbitDiagram`].
+const ORBIT_NODE: f32 = 34.0;
+
+/// The ends of the spoke from a hub of radius `hub_r` at `hub` to a node of radius `node_r` at
+/// `node`: on the hub's rim and on the node's, so neither disc is crossed.
+fn orbit_spoke(hub: Point, hub_r: f32, node: Point, node_r: f32) -> (Point, Point) {
+    let (dx, dy) = (node.x - hub.x, node.y - hub.y);
+    let len = dx.hypot(dy).max(f32::EPSILON);
+    let (ux, uy) = (dx / len, dy / len);
+    (
+        Point::new(hub.x + ux * hub_r, hub.y + uy * hub_r),
+        Point::new(node.x - ux * node_r, node.y - uy * node_r),
+    )
+}
+
 fn circle_ring_path(cx: f32, cy: f32, radius: f32, steps: usize) -> Path {
     let mut p = Path::new();
     let n = steps.max(16);
@@ -883,11 +900,18 @@ impl<S: 'static> OrbitDiagram<S> {
         let inner_ring = circle_ring_path(center_x, center_y, inner_r, 48);
         let outer_ring = circle_ring_path(center_x, center_y, outer_r, 64);
 
+        // Drawn before the hub and the nodes, from rim to rim, so it never crosses either disc.
         let mut spoke = Path::new();
         if let Some(sel_node) = self.nodes.get(sel_idx) {
             let r = if sel_node.ring == 0 { inner_r } else { outer_r };
             let pt = orbit_node_position(center_x, center_y, r, sel_node.angle_deg);
-            spoke.move_to(Point::new(center_x, center_y)).line_to(pt);
+            let (from, to) = orbit_spoke(
+                Point::new(center_x, center_y),
+                ORBIT_HUB * 0.5,
+                pt,
+                ORBIT_NODE * 0.5,
+            );
+            spoke.move_to(from).line_to(to);
         }
 
         let mut stage = el()
@@ -922,14 +946,16 @@ impl<S: 'static> OrbitDiagram<S> {
             )
             .child(
                 col()
+                    .key(format!("{k}-hub"))
                     .absolute()
-                    .left(center_x - 28.0)
-                    .top(center_y - 28.0)
-                    .size(56.0, 56.0)
+                    .left(center_x - ORBIT_HUB * 0.5)
+                    .top(center_y - ORBIT_HUB * 0.5)
+                    .size(ORBIT_HUB, ORBIT_HUB)
                     .center()
                     .gap(2.0)
                     .radius(t.radii.pill)
-                    .fill(tone_tint(t, Tone::Accent))
+                    // Opaque, so the rings and the spoke stay under it.
+                    .fill(CardStyle::Tone(Tone::Accent).fill(t))
                     .border(1.5, c.accent)
                     .child(icon(Builtin::Blocks).size(15.0).color(c.accent).el())
                     .child(
@@ -951,9 +977,9 @@ impl<S: 'static> OrbitDiagram<S> {
                 .press(t, Press::Standard)
                 .label(node.name.clone())
                 .absolute()
-                .left(pt.x - 17.0)
-                .top(pt.y - 17.0)
-                .size(34.0, 34.0)
+                .left(pt.x - ORBIT_NODE * 0.5)
+                .top(pt.y - ORBIT_NODE * 0.5)
+                .size(ORBIT_NODE, ORBIT_NODE)
                 .center()
                 .radius(t.radii.pill)
                 .fill(if is_sel { c.accent } else { c.raised })

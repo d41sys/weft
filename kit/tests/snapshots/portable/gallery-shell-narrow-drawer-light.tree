@@ -102,8 +102,10 @@ generic @0,0,420,900
      image @236,30,14,14 deco
    generic @25,84,230,791 sc=0,0,0,441
     search #search @25,84,230,36 lb="Search components"
-     image @37,94.5,15,15 deco
-     textbox #search:input @56,85,187,34 lb="Search components" v="" ph="Search components" foc tab sc=0,0,0,0 end
+     generic #search:leading @29,88,28,28
+      image @36,95,14,14 deco
+     generic #search:body @59,85,184,34
+      textbox #search:input @59,85,184,34 lb="Search components" v="" ph="Search components" foc tab sc=0,0,0,0 end
     navigation #nav @25,132,230,1184 lb="Components"
      button #nav:group:basics @25,132,230,32 lb="Basics" tab
       text @35,140,188,16 t="Basics"

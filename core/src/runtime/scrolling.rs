@@ -186,6 +186,7 @@ impl RuntimeCore {
         if let Some(p) = self.pointer {
             let path = self.hover_path_at(p);
             self.follow(&path);
+            self.tell_pointer(&path, p, false);
         }
     }
 

@@ -209,7 +209,6 @@ impl<S: 'static> Combobox<S> {
             .focus_ring(weft::Color::TRANSPARENT)
             .grow(1.0)
             .h_full()
-            .pad_xy(t.spacing.s3, 0.0)
             .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .disabled(self.disabled);
@@ -282,7 +281,6 @@ impl<S: 'static> Combobox<S> {
             .focused(focused)
             .disabled(self.disabled)
             .gap(t.spacing.s1)
-            .pad_x(0.0, t.spacing.s3)
             .child(field)
             .chevron()
             .build(cx)

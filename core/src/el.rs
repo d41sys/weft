@@ -605,6 +605,9 @@ pub(crate) struct Props {
     /// Where an absolute element is from the start and the end edge of its parent.
     pub inset_start: Option<f32>,
     pub inset_end: Option<f32>,
+    /// Where an absolute element's start edge is, as a share of its parent's width from the
+    /// parent's start edge (`start_frac`).
+    pub inset_start_frac: Option<f32>,
     /// The direction this element and what is in it is laid out and set in; `None` follows the
     /// element around it, and the window.
     pub bidi: Option<Direction>,
@@ -665,6 +668,8 @@ pub(crate) struct Props {
     pub on_drag: Option<DragHandler>,
     /// Runs as the pointer moves over the element, with the point in its own box.
     pub on_pointer_move: Option<PointerMoveHandler>,
+    /// What `on_pointer_move` reads at a point (`pointer_reads`).
+    pub pointer_reads: u64,
     pub on_wheel: Option<WheelHandler>,
     /// For which modifiers the element's `on_wheel` takes the wheel from what is inside it.
     pub wheel_claim: Option<Rc<dyn Fn(Mods) -> bool>>,
@@ -844,6 +849,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             margin_end: None,
             inset_start: None,
             inset_end: None,
+            inset_start_frac: None,
             bidi: None,
             align: None,
             align_self: None,
@@ -882,6 +888,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             on_hover: None,
             on_drag: None,
             on_pointer_move: None,
+            pointer_reads: 0,
             on_wheel: None,
             wheel_claim: None,
             on_key: None,
@@ -1187,6 +1194,16 @@ impl<S> El<S> {
     #[track_caller]
     pub fn end(mut self, v: f32) -> Self {
         self.p().inset_end = Some(v);
+        self
+    }
+
+    /// Where an absolute element's start edge is, as a share `f` (0 to 1) of its parent's width
+    /// from the parent's start edge, whatever that width turns out to be: a mark at a place on a
+    /// plot. `margin_start` moves it from there in px (a dot centred on the place). It takes the
+    /// place of `start`.
+    #[track_caller]
+    pub fn start_frac(mut self, f: f32) -> Self {
+        self.p().inset_start_frac = Some(f);
         self
     }
 
@@ -1920,6 +1937,17 @@ impl<S: 'static> El<S> {
         self.p().on_pointer_move = Some(Rc::new(move |s, a, at| {
             handler(downcast_mut::<S>(s), a, at)
         }));
+        self
+    }
+
+    /// What the element's `on_pointer_move_with` reads at a point, as a version: when a view
+    /// changes it while the pointer rests on the element (other data under it, another window
+    /// of it), the handler is told the point again. A box that moves or changes size under a
+    /// resting pointer is told again without it. Keys the element takes (`on_key`) win over a
+    /// resting pointer: it is not told again until the pointer moves.
+    #[track_caller]
+    pub fn pointer_reads(mut self, version: u64) -> Self {
+        self.p().pointer_reads = version;
         self
     }
 
