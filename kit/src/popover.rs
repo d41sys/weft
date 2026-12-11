@@ -7,8 +7,10 @@ use weft::{
 };
 
 use crate::button::{ButtonSize, IconButton};
+use crate::card::{CARD_PAD, CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::look::{Action, overlay_surface};
+use crate::look::{Action, overlay_surface, popover_enter, popover_exit};
+use crate::typography::{Heading, Text, TextInk, TypeSize};
 
 /// A card of content that opens against the element keyed `anchor` (a button the app draws, which
 /// has its `expanded` state to say so), with a title, a few words, and what the app puts in it.
@@ -29,6 +31,7 @@ pub struct Popover<S> {
     children: Vec<El<S>>,
     on_dismiss: Option<Action<S>>,
     initial_focus: Option<Key>,
+    card: bool,
 }
 
 impl<S: 'static> Popover<S> {
@@ -51,6 +54,7 @@ impl<S: 'static> Popover<S> {
             children: Vec::new(),
             on_dismiss: None,
             initial_focus: None,
+            card: false,
         }
     }
 
@@ -111,28 +115,41 @@ impl<S: 'static> Popover<S> {
         self
     }
 
+    /// Draws it as a raised card (the card's frame, room and header type) instead of the
+    /// floating surface: for a panel that stands beside the cards of a page.
+    pub(crate) fn framed_as_card(mut self) -> Self {
+        self.card = true;
+        self
+    }
+
     /// Builds the popover overlay element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key = self.key.as_str().to_string();
-        let mut header_text = col().grow(1.0).gap(t.spacing.s1).child(
+        let title = if self.card {
+            Heading::new(self.title.clone())
+                .size(TypeSize::Md)
+                .build(cx)
+                .key(format!("{key}:title"))
+        } else {
             text(self.title.clone())
                 .key(format!("{key}:title"))
                 .role(Role::Heading)
                 .font_size(t.text.md.size)
                 .line_height(t.text.md.line)
                 .weight(t.text.weight.medium)
-                .color(c.text_strong),
-        );
+                .color(c.text_strong)
+        };
+        let mut header_text = col().grow(1.0).gap(t.spacing.s1).child(title);
         let described = self.description.clone();
         if let Some(d) = self.description {
-            header_text = header_text.child(
-                text(d)
-                    .key(format!("{key}:description"))
-                    .font_size(t.text.sm.size)
-                    .color(c.text_muted),
-            );
+            let words = if self.card {
+                Text::new(d).ink(TextInk::Muted).build(cx)
+            } else {
+                text(d).font_size(t.text.sm.size).color(c.text_muted)
+            };
+            header_text = header_text.child(words.key(format!("{key}:description")));
         }
         let mut head = row().align(Align::Start).gap(t.spacing.s2);
         if let Some(lead) = self.leading {
@@ -157,26 +174,38 @@ impl<S: 'static> Popover<S> {
                     .build(cx),
             );
         }
-        let body = col().gap(t.spacing.s3).child(head).children(self.children);
-        let mut card = overlay_surface(
-            t,
-            overlay()
-                .key(self.key)
-                .role(Role::Dialog)
-                .label(self.title)
-                .labelled_by(format!("{key}:title"))
-                .anchor(self.anchor)
-                .placement(
-                    Placement::default()
-                        .side(self.side)
-                        .cross(self.cross)
-                        .gap(4.0),
-                )
-                .press_through(true)
-                .w(self.width)
-                .pad(t.spacing.s4)
-                .child(body),
-        );
+        let (room, gap) = if self.card {
+            (CARD_PAD, t.spacing.s4)
+        } else {
+            (t.spacing.s4, t.spacing.s3)
+        };
+        let body = col().gap(gap).child(head).children(self.children);
+        // The overlay itself carries the frame and the popover's enter and exit.
+        let shell = if self.card {
+            card_frame(
+                t,
+                CardStyle::Raised,
+                overlay().enter(popover_enter(t)).exit(popover_exit(t)),
+            )
+        } else {
+            overlay_surface(t, overlay())
+        };
+        let mut card = shell
+            .key(self.key)
+            .role(Role::Dialog)
+            .label(self.title)
+            .labelled_by(format!("{key}:title"))
+            .anchor(self.anchor)
+            .placement(
+                Placement::default()
+                    .side(self.side)
+                    .cross(self.cross)
+                    .gap(4.0),
+            )
+            .press_through(true)
+            .w(self.width)
+            .pad(room)
+            .child(body);
         if let Some(d) = described {
             card = card.describe(d).described_by(format!("{key}:description"));
         }

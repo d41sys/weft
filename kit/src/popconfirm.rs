@@ -6,7 +6,7 @@ use std::rc::Rc;
 
 use weft::{Act, Cross, Cx, El, Key, Side};
 
-use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::button::{Button, ButtonVariant};
 use crate::choice::Tone;
 use crate::look::{Action, action_row, tone_ink};
 use crate::popover::Popover;
@@ -90,8 +90,9 @@ impl<S: 'static> Popconfirm<S> {
         self
     }
 
-    /// Builds the popconfirm overlay element: a [`Popover`] with the tone's mark on the title's
-    /// line and the card's compact actions at the end of the row.
+    /// Builds the popconfirm overlay element: a [`Popover`] framed as a raised card, with the
+    /// tone's mark on the title's line and the actions of a card's body at the end of the row.
+    /// It lines up with the anchor's start edge, so it never reaches back past the anchor.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let key_str = self.key.as_str().to_string();
@@ -102,22 +103,21 @@ impl<S: 'static> Popconfirm<S> {
         };
 
         let mut cancel_btn = Button::new(format!("{key_str}:cancel"), self.cancel_label)
-            .variant(ButtonVariant::Outline)
-            .size(ButtonSize::Compact);
+            .variant(ButtonVariant::Outline);
         if let Some(cb) = self.on_cancel.clone() {
             cancel_btn = cancel_btn.on_press(move |s, a| cb(s, a));
         }
 
         let mut ok_btn = Button::new(format!("{key_str}:confirm"), self.confirm_label)
             .variant(ButtonVariant::Primary)
-            .danger(self.danger)
-            .size(ButtonSize::Compact);
+            .danger(self.danger);
         if let Some(cb) = self.on_confirm {
             ok_btn = ok_btn.on_press(move |s, a| cb(s, a));
         }
 
         let mut pop = Popover::new(self.key, self.anchor, self.title)
-            .placement(self.side, Cross::Center)
+            .framed_as_card()
+            .placement(self.side, Cross::Start)
             .leading(tone_mark(tone_glyph(tone), tone_ink(t, tone)).key(format!("{key_str}:icon")))
             .initial_focus(format!("{key_str}:cancel"))
             .child(action_row(t, [cancel_btn.build(cx), ok_btn.build(cx)]));
