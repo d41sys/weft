@@ -81,6 +81,7 @@ mod filing;
 mod finding;
 mod gliding;
 mod ime;
+mod lighting;
 mod mediating;
 mod memory;
 mod menus;
@@ -211,6 +212,11 @@ pub struct RuntimeCore {
     focus: Option<NodeId>,
     /// The focus got there from the keyboard, so it is drawn.
     focus_visible: bool,
+    /// Scratch lists of `relight`, kept so moving the light allocates nothing: the hover group
+    /// of each node, who has the light of each group, and which nodes are disabled or leaving.
+    light_group: Vec<u32>,
+    light_hot: Vec<u32>,
+    light_off: Vec<bool>,
     /// The last input was a key (not the pointer).
     keyboard: bool,
     press: Option<Press>,
@@ -636,6 +642,9 @@ impl RuntimeCore {
             list: None,
             focus: None,
             focus_visible: false,
+            light_group: Vec::new(),
+            light_hot: Vec::new(),
+            light_off: Vec::new(),
             keyboard: false,
             press: None,
             reduced: false,
@@ -2421,6 +2430,9 @@ impl RuntimeCore {
         for i in invalidated {
             keep::invalidate_paint(&mut self.nodes, i);
         }
+        if changed {
+            self.relight();
+        }
         // Something that shows on hover shows or goes.
         if changed && self.nodes.iter().any(|n| n.props.reveal) {
             self.list = None;
@@ -2515,6 +2527,7 @@ impl RuntimeCore {
             self.focus_visible = visible;
             self.list = None;
             self.a11y.stale = true;
+            self.relight();
             if old != id {
                 self.field_focus_changed(old, id);
                 self.focus_moved();
@@ -3006,6 +3019,7 @@ impl RuntimeCore {
             let old = std::mem::take(&mut self.nodes);
             let (nodes, changed) = keep::reconcile(old, root, &mut self.next_id, &mut self.stats);
             self.nodes = nodes;
+            self.relight();
             self.view_stale = false;
             self.eased_only = false;
             self.targets_stale = true;
