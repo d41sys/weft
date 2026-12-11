@@ -600,6 +600,7 @@ pub struct RollingText {
     font_size: Option<f32>,
     bold: bool,
     tone: Option<Tone>,
+    color: Option<Color>,
 }
 
 impl RollingText {
@@ -611,6 +612,7 @@ impl RollingText {
             font_size: None,
             bold: false,
             tone: None,
+            color: None,
         }
     }
 
@@ -623,6 +625,12 @@ impl RollingText {
     /// Renders digits in semibold weight.
     pub fn bold(mut self) -> Self {
         self.bold = true;
+        self
+    }
+
+    /// Draws the text in `color`, over any tone: a series' colour in a chart's legend.
+    pub fn color(mut self, color: Color) -> Self {
+        self.color = Some(color);
         self
     }
 
@@ -642,9 +650,10 @@ impl RollingText {
         } else {
             t.text.weight.medium
         };
-        let color = self
-            .tone
-            .map_or(t.colors.text_strong, |tone| tone_ink(t, tone));
+        let color = self.color.unwrap_or_else(|| {
+            self.tone
+                .map_or(t.colors.text_strong, |tone| tone_ink(t, tone))
+        });
         // The row's label carries the value; the wheels and the other glyphs are only its
         // picture.
         let glyph = |s: String| {

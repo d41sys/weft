@@ -227,15 +227,119 @@ generic @0,0,1100,900 hov
             text @549.66,444.5,24.27,13 t="A11y"
            generic #radar-chart-demo:ax5 @517.93,338,60,18
             text @539.46,340.5,34.47,13 t="Safety"
-          list #radar-chart-demo:legend @601.71,547,156.58,16
-           listitem #radar-chart-demo:legend:0 @601.71,547,63.44,16 lb="Metal"
-            generic @601.71,551,8,8
-            text @615.71,547,29.84,16 t="Metal"
-            text @651.55,547,13.6,16 t="92"
-           listitem #radar-chart-demo:legend:1 @677.15,547,81.15,16 lb="WebGPU"
+          list #radar-chart-demo:legend @600.99,547,158.03,16
+           listitem #radar-chart-demo:legend:0 @600.99,547,64.16,16 lb="Metal"
+            generic @600.99,551,8,8
+            text @614.99,547,29.84,16 t="Metal"
+            text #radar-chart-demo:legend:0:value @650.83,548,14.32,14 lb="92"
+             generic #radar-chart-demo:legend:0:value:p1:slot @650.83,548,7.16,14
+              generic #radar-chart-demo:legend:0:value:p1 @650.83,422,7.16,154
+               generic @650.83,422,7.16,14
+                text @650.83,422.5,7.16,13 t="0"
+               generic @650.83,436,7.16,14
+                text @650.83,436.5,7.16,13 t="1"
+               generic @650.83,450,7.16,14
+                text @650.83,450.5,7.16,13 t="2"
+               generic @650.83,464,7.16,14
+                text @650.83,464.5,7.16,13 t="3"
+               generic @650.83,478,7.16,14
+                text @650.83,478.5,7.16,13 t="4"
+               generic @650.83,492,7.16,14
+                text @650.83,492.5,7.16,13 t="5"
+               generic @650.83,506,7.16,14
+                text @650.83,506.5,7.16,13 t="6"
+               generic @650.83,520,7.16,14
+                text @650.83,520.5,7.16,13 t="7"
+               generic @650.83,534,7.16,14
+                text @650.83,534.5,7.16,13 t="8"
+               generic @650.83,548,7.16,14
+                text @650.83,548.5,7.16,13 t="9"
+               generic @650.83,562,7.16,14
+                text @650.83,562.5,7.16,13 t="0"
+              generic @650.83,548,7.16,2
+              generic @650.83,560,7.16,2
+             generic #radar-chart-demo:legend:0:value:p0:slot @657.99,548,7.16,14
+              generic #radar-chart-demo:legend:0:value:p0 @657.99,520,7.16,154
+               generic @657.99,520,7.16,14
+                text @657.99,520.5,7.16,13 t="0"
+               generic @657.99,534,7.16,14
+                text @657.99,534.5,7.16,13 t="1"
+               generic @657.99,548,7.16,14
+                text @657.99,548.5,7.16,13 t="2"
+               generic @657.99,562,7.16,14
+                text @657.99,562.5,7.16,13 t="3"
+               generic @657.99,576,7.16,14
+                text @657.99,576.5,7.16,13 t="4"
+               generic @657.99,590,7.16,14
+                text @657.99,590.5,7.16,13 t="5"
+               generic @657.99,604,7.16,14
+                text @657.99,604.5,7.16,13 t="6"
+               generic @657.99,618,7.16,14
+                text @657.99,618.5,7.16,13 t="7"
+               generic @657.99,632,7.16,14
+                text @657.99,632.5,7.16,13 t="8"
+               generic @657.99,646,7.16,14
+                text @657.99,646.5,7.16,13 t="9"
+               generic @657.99,660,7.16,14
+                text @657.99,660.5,7.16,13 t="0"
+              generic @657.99,548,7.16,2
+              generic @657.99,560,7.16,2
+           listitem #radar-chart-demo:legend:1 @677.15,547,81.87,16 lb="WebGPU"
             generic @677.15,551,8,8
             text @691.15,547,47.55,16 t="WebGPU"
-            text @744.69,547,13.6,16 t="80"
+            text #radar-chart-demo:legend:1:value @744.69,548,14.32,14 lb="80"
+             generic #radar-chart-demo:legend:1:value:p1:slot @744.69,548,7.16,14
+              generic #radar-chart-demo:legend:1:value:p1 @744.69,436,7.16,154
+               generic @744.69,436,7.16,14
+                text @744.69,436.5,7.16,13 t="0"
+               generic @744.69,450,7.16,14
+                text @744.69,450.5,7.16,13 t="1"
+               generic @744.69,464,7.16,14
+                text @744.69,464.5,7.16,13 t="2"
+               generic @744.69,478,7.16,14
+                text @744.69,478.5,7.16,13 t="3"
+               generic @744.69,492,7.16,14
+                text @744.69,492.5,7.16,13 t="4"
+               generic @744.69,506,7.16,14
+                text @744.69,506.5,7.16,13 t="5"
+               generic @744.69,520,7.16,14
+                text @744.69,520.5,7.16,13 t="6"
+               generic @744.69,534,7.16,14
+                text @744.69,534.5,7.16,13 t="7"
+               generic @744.69,548,7.16,14
+                text @744.69,548.5,7.16,13 t="8"
+               generic @744.69,562,7.16,14
+                text @744.69,562.5,7.16,13 t="9"
+               generic @744.69,576,7.16,14
+                text @744.69,576.5,7.16,13 t="0"
+              generic @744.69,548,7.16,2
+              generic @744.69,560,7.16,2
+             generic #radar-chart-demo:legend:1:value:p0:slot @751.85,548,7.16,14
+              generic #radar-chart-demo:legend:1:value:p0 @751.85,548,7.16,154
+               generic @751.85,548,7.16,14
+                text @751.85,548.5,7.16,13 t="0"
+               generic @751.85,562,7.16,14
+                text @751.85,562.5,7.16,13 t="1"
+               generic @751.85,576,7.16,14
+                text @751.85,576.5,7.16,13 t="2"
+               generic @751.85,590,7.16,14
+                text @751.85,590.5,7.16,13 t="3"
+               generic @751.85,604,7.16,14
+                text @751.85,604.5,7.16,13 t="4"
+               generic @751.85,618,7.16,14
+                text @751.85,618.5,7.16,13 t="5"
+               generic @751.85,632,7.16,14
+                text @751.85,632.5,7.16,13 t="6"
+               generic @751.85,646,7.16,14
+                text @751.85,646.5,7.16,13 t="7"
+               generic @751.85,660,7.16,14
+                text @751.85,660.5,7.16,13 t="8"
+               generic @751.85,674,7.16,14
+                text @751.85,674.5,7.16,13 t="9"
+               generic @751.85,688,7.16,14
+                text @751.85,688.5,7.16,13 t="0"
+              generic @751.85,548,7.16,2
+              generic @751.85,560,7.16,2
         text #radar-chart-note @301,575,758,18 t="Axis 3"
       generic #radar-chart-basic:code @301,605,758,36
        button #radar-chart-basic:code:header @301,605,758,36 lb="Code" tab

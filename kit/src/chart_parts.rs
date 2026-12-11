@@ -8,14 +8,18 @@
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Justify, Key, Role, col, el, icon, row, wrap_row};
+use weft::{
+    Act, Align, Builtin, Color, Cx, El, Justify, Key, Path, Point, Rect, Role, col, el, icon, path,
+    row, wrap_row,
+};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::containers::RollingText;
 use crate::data_theme::{DataTheme, DataVariant, ValueFormat};
-use crate::look::{Handler, hover, quick};
-use crate::progress::Spinner;
+use crate::look::{Handler, Press, Pressing, hover, pressable, quick};
+use crate::progress::Skeleton;
 use crate::typography::{Heading, Text, TextInk, TypeSize, TypeWeight};
 
 /// The title, the line under it and an action (a date-range picker, a menu) on top of a chart.
@@ -135,7 +139,7 @@ impl ChartStatus {
         }
     }
 
-    /// Shows the spinner.
+    /// Shows the loading state: bars that pulse where the plot will be.
     pub fn loading(mut self, on: bool) -> Self {
         self.loading = on;
         self
@@ -190,9 +194,15 @@ impl ChartStatus {
         }
     }
 
-    /// Builds the state: a busy status with a spinner, an alert with the error, or a status with
-    /// the empty message. An empty element when no state is set.
+    /// Builds the state: a busy status drawn as a row of pulsing bars, an alert with the error,
+    /// or a status with the empty message inside a dashed outline. An empty element when no
+    /// state is set.
     pub fn build<S: 'static>(self, cx: &Cx) -> El<S> {
+        self.build_with(cx, None)
+    }
+
+    /// [`ChartStatus::build`], with `action` (a retry button) under the error.
+    pub(crate) fn build_with<S: 'static>(self, cx: &Cx, action: Option<El<S>>) -> El<S> {
         let key = self
             .key
             .clone()
@@ -212,37 +222,87 @@ impl ChartStatus {
             body = body.h(h);
         }
         match kind {
-            ChartStatusKind::Loading => body
-                .role(Role::Status)
-                .label(self.loading_label.clone())
-                .busy(true)
-                .child(Spinner::new(format!("{k}:spinner"), self.loading_label).build(cx)),
-            ChartStatusKind::Error => body
-                .role(Role::Alert)
-                .label(self.error_state.clone())
-                .child(
-                    icon(Builtin::CircleAlert)
-                        .size(16.0)
-                        .color(t.colors.danger)
-                        .el(),
-                )
-                .child(
-                    Text::new(self.error_state)
-                        .size(TypeSize::Sm)
-                        .tone(Tone::Danger)
-                        .wrap(true)
-                        .build(cx),
-                ),
-            ChartStatusKind::Empty => body
-                .role(Role::Status)
-                .label(self.empty_state.clone())
-                .child(
-                    Text::new(self.empty_state)
-                        .size(TypeSize::Sm)
-                        .ink(TextInk::Muted)
-                        .wrap(true)
-                        .build(cx),
-                ),
+            ChartStatusKind::Loading => {
+                // Bars of the plot's rough shape pulse where it will be.
+                const SHAPE: [f32; 12] = [
+                    0.45, 0.62, 0.38, 0.7, 0.55, 0.82, 0.5, 0.66, 0.42, 0.74, 0.58, 0.48,
+                ];
+                let tall = (self.height.unwrap_or(120.0) - t.spacing.s4 * 2.0).max(24.0);
+                let mut bars = row()
+                    .key(format!("{k}:skeleton"))
+                    .w_full()
+                    .h(tall)
+                    .gap(t.spacing.s2)
+                    .align(Align::End)
+                    .a11y_hidden(true);
+                for share in SHAPE {
+                    let bar = tall * share;
+                    bars = bars.child(
+                        el().w(0.0)
+                            .grow(1.0)
+                            .h(bar)
+                            .child(Skeleton::rect(bar).radius(2.0).build(cx)),
+                    );
+                }
+                body.role(Role::Status)
+                    .label(self.loading_label)
+                    .busy(true)
+                    .child(bars)
+            }
+            ChartStatusKind::Error => {
+                let mut body = body
+                    .role(Role::Alert)
+                    .label(self.error_state.clone())
+                    .child(
+                        icon(Builtin::CircleAlert)
+                            .size(16.0)
+                            .color(t.colors.danger)
+                            .el(),
+                    )
+                    .child(
+                        Text::new(self.error_state)
+                            .size(TypeSize::Sm)
+                            .tone(Tone::Danger)
+                            .wrap(true)
+                            .build(cx),
+                    );
+                if let Some(a) = action {
+                    body = body.child(a);
+                }
+                body
+            }
+            ChartStatusKind::Empty => {
+                // A dashed outline where the plot would be, over the whole box at any size.
+                let view = Rect::new(0.0, 0.0, 1000.0, 1000.0);
+                let mut outline = Path::new();
+                outline.move_to(Point::new(0.5, 0.5));
+                outline.line_to(Point::new(999.5, 0.5));
+                outline.line_to(Point::new(999.5, 999.5));
+                outline.line_to(Point::new(0.5, 999.5));
+                outline.close();
+                body.role(Role::Status)
+                    .label(self.empty_state.clone())
+                    .child(
+                        path(outline)
+                            .view_box_stretched(view)
+                            .path_round_corners(t.radii.medium)
+                            .path_stroke(t.colors.line_strong, 1.0)
+                            .stroke_dash([4.0, 3.0])
+                            .absolute()
+                            .left(0.0)
+                            .top(0.0)
+                            .w_full()
+                            .h_full()
+                            .a11y_hidden(true),
+                    )
+                    .child(
+                        Text::new(self.empty_state)
+                            .size(TypeSize::Sm)
+                            .ink(TextInk::Muted)
+                            .wrap(true)
+                            .build(cx),
+                    )
+            }
         }
     }
 }
@@ -380,15 +440,17 @@ impl LegendEntry {
 }
 
 /// The series of a chart with their colours. With [`ChartLegend::on_toggle`] each entry is a
-/// toggle [`Button`] that hides and shows its series (pressed while shown); with
-/// [`ChartLegend::on_hover`] the entries report the pointer, for a chart that lights the series
-/// under it. Keys: `{key}:{i}` per entry.
+/// quiet toggle button that hides and shows its series (pressed while shown, faded while
+/// hidden); with [`ChartLegend::on_hover`] the entries report the pointer and the focus, for a
+/// chart that lights the series under it. Keys: `{key}:{i}` per entry, `{key}:{i}:value` on its
+/// value.
 pub struct ChartLegend<S> {
     key: Key,
     entries: Vec<LegendEntry>,
     hidden: BTreeSet<usize>,
     active: Option<usize>,
     column: bool,
+    series_ink: bool,
     on_toggle: Option<Handler<S, usize>>,
     on_hover: Option<Handler<S, Option<usize>>>,
 }
@@ -402,9 +464,17 @@ impl<S: 'static> ChartLegend<S> {
             hidden: BTreeSet::new(),
             active: None,
             column: false,
+            series_ink: false,
             on_toggle: None,
             on_hover: None,
         }
+    }
+
+    /// Writes each entry's name and value in its series' colour, so the legend reads as a key
+    /// of the lines beside it.
+    pub fn series_ink(mut self, on: bool) -> Self {
+        self.series_ink = on;
+        self
     }
 
     /// The entries whose series are hidden.
@@ -452,24 +522,47 @@ impl<S: 'static> ChartLegend<S> {
         for (i, entry) in self.entries.into_iter().enumerate() {
             let hidden = self.hidden.contains(&i);
             let lit = self.active == Some(i);
-            let swatch = ChartSwatch::new(entry.color).dimmed(hidden).build(cx);
-            let value = legend_value(cx, &entry, lit);
+            let ink = self.series_ink.then_some(entry.color);
+            let value = legend_value(cx, &format!("{key}:{i}:value"), &entry, lit, ink);
+            let name_ink = |e: El<S>| match ink {
+                Some(c) => e.color(c),
+                None => e,
+            };
             let mut item = if let Some(toggle) = &self.on_toggle {
+                // A quiet toggle: the swatch, the name and its value in one press target that
+                // tools hear as pressed while the series shows; a hidden series' entry fades.
                 let f = Rc::clone(toggle);
-                let mut b = row().align(Align::Center).gap(t.spacing.s1).child(
-                    Button::new(format!("{key}:{i}"), entry.label)
-                        .variant(ButtonVariant::Ghost)
-                        .size(ButtonSize::XSmall)
-                        .selected(!hidden)
-                        .lead(swatch)
-                        .on_press(move |s, a| f(s, a, i))
-                        .build(cx),
-                );
+                let swatch = ChartSwatch::new(entry.color).build(cx);
+                let mut b = row()
+                    .key(format!("{key}:{i}"))
+                    .role(Role::Button)
+                    .label(entry.label.clone())
+                    .checked(!hidden)
+                    .align(Align::Center)
+                    .gap(6.0)
+                    .h(ButtonSize::XSmall.resolved_height(t))
+                    .pad_xy(t.spacing.s2, 0.0)
+                    .radius(t.radii.small)
+                    .fill(if lit { hover(t) } else { Color::TRANSPARENT })
+                    .hover_fill(hover(t))
+                    .opacity(if hidden { 0.4 } else { 1.0 })
+                    .animate(quick(t))
+                    .press(t, Press::Standard)
+                    .on_press_with(move |s, a| f(s, a, i))
+                    .child(swatch)
+                    .child(name_ink(
+                        Text::new(entry.label)
+                            .size(TypeSize::Xs)
+                            .weight(TypeWeight::Medium)
+                            .ink(if lit { TextInk::Strong } else { TextInk::Body })
+                            .build(cx),
+                    ));
                 if let Some(v) = value {
                     b = b.child(v);
                 }
-                b
+                pressable(t, b, false)
             } else {
+                let swatch = ChartSwatch::new(entry.color).dimmed(hidden).build(cx);
                 let mut r = row()
                     .key(format!("{key}:{i}"))
                     .align(Align::Center)
@@ -477,7 +570,7 @@ impl<S: 'static> ChartLegend<S> {
                     .radius(t.radii.small)
                     .label(entry.label.clone())
                     .child(swatch)
-                    .child(
+                    .child(name_ink(
                         Text::new(entry.label)
                             .size(if self.column {
                                 TypeSize::Sm
@@ -492,7 +585,7 @@ impl<S: 'static> ChartLegend<S> {
                             .ink(if lit { TextInk::Strong } else { TextInk::Body })
                             .build(cx)
                             .grow(if self.column { 1.0 } else { 0.0 }),
-                    );
+                    ));
                 if let Some(v) = value {
                     r = r.child(v);
                 }
@@ -505,16 +598,25 @@ impl<S: 'static> ChartLegend<S> {
                 }
                 r
             };
-            item = item.role(Role::ListItem);
             if let Some(h) = &self.on_hover {
-                let f = Rc::clone(h);
-                item = item.on_hover_with(move |s, a, over| {
-                    if over {
-                        f(s, a, Some(i));
-                    }
-                });
+                // The keyboard lights an entry's series as the pointer does.
+                let (f, g) = (Rc::clone(h), Rc::clone(h));
+                item = item
+                    .on_hover_with(move |s, a, over| {
+                        if over {
+                            f(s, a, Some(i));
+                        }
+                    })
+                    .on_focus_change_with(move |s, a, within| {
+                        g(s, a, within.then_some(i));
+                    });
             }
-            list = list.child(item);
+            // A toggle is a button, so the list item is the row round it.
+            list = list.child(if self.on_toggle.is_some() {
+                row().role(Role::ListItem).child(item)
+            } else {
+                item.role(Role::ListItem)
+            });
         }
         if let Some(h) = self.on_hover {
             list = list.on_hover_with(move |s, a, over| {
@@ -527,30 +629,37 @@ impl<S: 'static> ChartLegend<S> {
     }
 }
 
-/// What a legend entry writes after its name: its value, at the end of a slot as wide as the
-/// widest it can be when the entry has one (a dash while it has none), then its unit.
-fn legend_value<S: 'static>(cx: &Cx, entry: &LegendEntry, lit: bool) -> Option<El<S>> {
+/// What a legend entry writes after its name: its value, its figures rolling to a new one, at
+/// the end of a slot as wide as the widest it can be when the entry has one (a dash while it
+/// has none), then its unit, muted.
+fn legend_value<S: 'static>(
+    cx: &Cx,
+    key: &str,
+    entry: &LegendEntry,
+    lit: bool,
+    ink: Option<Color>,
+) -> Option<El<S>> {
     if entry.value.is_none() && entry.slot == 0 && entry.unit.is_none() {
         return None;
     }
     let t = cx.theme();
-    let (words, ink) = match &entry.value {
-        Some(v) => (
-            v.clone(),
-            if lit { TextInk::Strong } else { TextInk::Muted },
-        ),
-        None => ("—".to_string(), TextInk::Muted),
+    let value = match &entry.value {
+        Some(v) => {
+            let mut roll = RollingText::new(key.to_string(), v.clone()).font_size(t.text.xs.size);
+            if lit {
+                roll = roll.bold();
+            }
+            if let Some(c) = ink {
+                roll = roll.color(c);
+            }
+            roll.build(cx)
+        }
+        None => Text::new("—")
+            .size(TypeSize::Xs)
+            .mono(true)
+            .ink(TextInk::Muted)
+            .build(cx),
     };
-    let value = Text::new(words)
-        .size(TypeSize::Xs)
-        .mono(true)
-        .weight(if lit {
-            TypeWeight::Semibold
-        } else {
-            TypeWeight::Medium
-        })
-        .ink(ink)
-        .build(cx);
     if entry.slot == 0 && entry.unit.is_none() {
         return Some(value);
     }
@@ -585,6 +694,8 @@ pub(crate) struct ChartBase<S> {
     pub(crate) value_format: Option<ValueFormat>,
     pub(crate) hidden: BTreeSet<usize>,
     pub(crate) on_toggle: Option<Handler<S, usize>>,
+    /// The error state's retry button: its words and what it runs.
+    pub(crate) retry: Option<(String, Handler<S, ()>)>,
     pub(crate) framed: bool,
 }
 
@@ -607,6 +718,7 @@ impl<S> ChartBase<S> {
             value_format: None,
             hidden: BTreeSet::new(),
             on_toggle: None,
+            retry: None,
             framed,
         }
     }
@@ -680,11 +792,21 @@ impl<S: 'static> ChartBase<S> {
         if !header.is_empty() {
             card = card.child(header.build(cx));
         }
-        if status.kind().is_some() {
+        if let Some(kind) = status.kind() {
+            let retry = self
+                .retry
+                .filter(|_| kind == ChartStatusKind::Error)
+                .map(|(words, f)| {
+                    Button::new(format!("{k}:retry"), words)
+                        .variant(ButtonVariant::Outline)
+                        .size(ButtonSize::Small)
+                        .on_press(move |s, a| f(s, a, ()))
+                        .build(cx)
+                });
             return card
                 .role(Role::Group)
                 .label(label)
-                .child(status.height(height).build(cx));
+                .child(status.height(height).build_with(cx, retry));
         }
         let name = match self.summary {
             Some(summary) => format!("{label}. {summary}"),
@@ -762,6 +884,16 @@ macro_rules! chart_builders {
         /// are framed by default; the radar, funnel, candlestick and stacked bar charts are bare.
         pub fn framed(mut self, on: bool) -> Self {
             self.base.framed = on;
+            self
+        }
+
+        /// Puts a button with `words` under the error state, which runs `f`: load again.
+        pub fn on_retry(
+            mut self,
+            words: impl Into<String>,
+            f: impl Fn(&mut S, &mut weft::Act) + 'static,
+        ) -> Self {
+            self.base.retry = Some((words.into(), std::rc::Rc::new(move |s, a, ()| f(s, a))));
             self
         }
 

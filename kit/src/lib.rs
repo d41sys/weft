@@ -141,6 +141,7 @@ mod kanban;
 mod kbd;
 mod kinetic;
 mod knob;
+mod line_chart;
 mod link;
 mod log_viewer;
 mod logo;
@@ -310,7 +311,7 @@ pub use calendar::{
 };
 pub use calendar_schedule::{CalendarEvent, CalendarSchedule, ScheduleDay};
 pub use card::{Card, CardStyle};
-pub use chart::{BarChart, BarPoint, LineChart, LineReference, LineSeries, LineSpan};
+pub use chart::{BarChart, BarPoint};
 pub use chart_parts::{
     ChartHeader, ChartLegend, ChartStatus, ChartStatusKind, ChartSwatch, LegendEntry, SwatchSize,
     toggle_hidden,
@@ -355,7 +356,7 @@ pub use dataviz_charts::{
 };
 pub use dataviz_ext::{
     DivergingBars, DivergingItem, LineBarChart, LineBarPoint, Treemap, TreemapTile,
-    diverging_max_abs, line_bar_bounds, squarify_tiles,
+    diverging_max_abs, squarify_tiles,
 };
 pub use date_picker::{
     CalendarLabels, CalendarLevel, CalendarMonth, DateField, DateOrder, DatePicker,
@@ -433,6 +434,9 @@ pub use kinetic::{
     grid_distance, total_cost_usd,
 };
 pub use knob::{Knob, KnobModel};
+pub use line_chart::{
+    ChartZoom, LineChart, LineReference, LineSeries, LineSpan, SeriesMark, TimeAxis,
+};
 pub use link::{Link, LinkUnderline, LinkVariant};
 pub use log_viewer::{LogEntry, LogLevel, LogViewer, filter_logs};
 pub use logo::{Logo, LogoSize, monogram};
@@ -790,7 +794,7 @@ pub mod dataviz {
     pub use crate::breakdown_list::{
         BreakdownItem, BreakdownLine, BreakdownList, BreakdownScale, breakdown_lines,
     };
-    pub use crate::chart::{BarChart, BarPoint, LineChart, LineReference, LineSeries, LineSpan};
+    pub use crate::chart::{BarChart, BarPoint};
     pub use crate::chart_parts::{
         ChartHeader, ChartLegend, ChartStatus, ChartStatusKind, ChartSwatch, LegendEntry,
         SwatchSize, toggle_hidden,
@@ -806,7 +810,7 @@ pub mod dataviz {
     };
     pub use crate::dataviz_ext::{
         DivergingBars, DivergingItem, LineBarChart, LineBarPoint, Treemap, TreemapTile,
-        diverging_max_abs, line_bar_bounds, squarify_tiles,
+        diverging_max_abs, squarify_tiles,
     };
     pub use crate::diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
     pub use crate::diff_view::{Diff, DiffLabels};
@@ -820,6 +824,9 @@ pub mod dataviz {
     pub use crate::heatmap::{ContributionCalendar, bucket_level};
     pub use crate::heatmap_grid::{Heatmap, HeatmapRow};
     pub use crate::json_viewer::{JsonValue, JsonViewer};
+    pub use crate::line_chart::{
+        ChartZoom, LineChart, LineReference, LineSeries, LineSpan, SeriesMark, TimeAxis,
+    };
     pub use crate::log_viewer::{LogEntry, LogLevel, LogViewer, filter_logs};
     pub use crate::meter::LinearGauge;
     pub use crate::meter::{GaugeLabels, filled_ticks};

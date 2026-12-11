@@ -1,13 +1,16 @@
 //! Charts: bars, lines, pies, radars, funnels, candles, stacks, diverging bars, treemaps,
 //! heatmaps, contribution calendars and Gantt charts.
 
-use weft::{Cx, El, col};
+use std::rc::Rc;
+
+use weft::{Builtin, Color, Cx, Date, El, col, row};
 use weft_kit::{
     BarChart, BarPoint, Button, ButtonSize, ButtonVariant, Candle, CandlestickChart,
-    ContributionCalendar, DivergingBars, DivergingItem, FunnelChart, FunnelStage, GanttChart,
-    GanttTask, Heatmap, HeatmapRow, LineBarChart, LineBarPoint, LineChart, LineSeries, LineSpan,
-    PieChart, PieLabels, PieSlice, RadarChart, RadarSeries, Segmented, StackedBar, StackedBarChart,
-    StackedSeries, Tone, Treemap, TreemapTile, ValueFormat, toggle_hidden,
+    ContributionCalendar, DataTheme, DateFormat, DivergingBars, DivergingItem, FunnelChart,
+    FunnelStage, GanttChart, GanttTask, Heatmap, HeatmapRow, IconButton, LineBarChart,
+    LineBarPoint, LineChart, LineReference, LineSeries, LineSpan, PieChart, PieLabels, PieSlice,
+    RadarChart, RadarSeries, Segmented, SeriesMark, StackedBar, StackedBarChart, StackedSeries,
+    TimeAxis, Tone, Treemap, TreemapTile, ValueFormat, toggle_hidden,
 };
 
 use super::{st, variants};
@@ -182,8 +185,200 @@ pub fn bar_chart(s: &App, cx: &Cx) -> El<App> {
         .build(s, cx)
 }
 
+/// Days from 1970-01-01 to 2026-01-01, a Thursday: the first hour of the sample year.
+const YEAR_START_DAY: i64 = 20_454;
+/// Hours in the sample year.
+const YEAR_HOURS: usize = 8760;
+/// The first hour of the sample week, Monday 15 June.
+const WEEK_FROM: usize = 165 * 24;
+
+/// The sample year's hours in universal time, read on a clock one hour ahead in winter and two
+/// in summer: the clocks go forward at 01:00 on 29 March and back at 01:00 on 25 October.
+fn year_axis() -> TimeAxis {
+    TimeAxis::new(YEAR_START_DAY * 86_400 - 3600, 3600).offsets([
+        (i64::MIN, 3600),
+        (20_541 * 86_400 + 3600, 7200),
+        (20_751 * 86_400 + 3600, 3600),
+    ])
+}
+
+/// The first and last samples of day `day` of the year (0 is 1 January) on the wall clock:
+/// 23 or 25 of them on the days the clocks change.
+fn day_window(axis: &TimeAxis, day: i64) -> (usize, usize) {
+    let at = |d: i64| axis.sample_at((YEAR_START_DAY + d) * 86_400);
+    (at(day), at(day + 1).saturating_sub(1).min(YEAR_HOURS - 1))
+}
+
+/// The day of the year sample `i` falls on.
+fn day_of(axis: &TimeAxis, i: usize) -> i64 {
+    let guess = (i as i64 + 2) / 24;
+    (guess - 1..=guess + 1)
+        .find(|&d| {
+            let (a, b) = day_window(axis, d);
+            (a..=b).contains(&i)
+        })
+        .unwrap_or(guess)
+        .clamp(0, 364)
+}
+
+/// The day the zoom shows, when it shows one whole day and nothing else.
+fn day_shown(axis: &TimeAxis, window: Option<(usize, usize)>) -> Option<i64> {
+    let (a, b) = window?;
+    let d = day_of(axis, a);
+    (day_window(axis, d) == (a, b)).then_some(d)
+}
+
+/// `v` to one place.
+fn round1(v: f64) -> f64 {
+    (v * 10.0).round() / 10.0
+}
+
+/// The community's electric load in kW at `hour` of the year: higher in winter, an evening
+/// peak, a little more on weekdays.
+fn load_kw(hour: usize) -> f64 {
+    let (day, h) = ((hour / 24) as f64, (hour % 24) as f64);
+    let tau = std::f64::consts::TAU;
+    let seasonal = 1.0 + 0.35 * (tau * (day - 15.0) / 365.0).cos();
+    let diurnal = 0.55
+        + 0.25 * (std::f64::consts::PI * (h - 6.0) / 12.0).sin()
+        + 0.45 * (-(h - 19.0).powi(2) / 6.0).exp();
+    // 2026 starts on a Thursday, the fourth day of a week from Monday.
+    let weekday = if (hour / 24 + 3) % 7 < 5 { 1.05 } else { 0.92 };
+    round1(310.0 * seasonal * diurnal * weekday)
+}
+
+/// What 480 kWp of rooftop panels at 52° north give in kW at `hour` of the year.
+fn pv_kw(hour: usize) -> f64 {
+    let (day, h) = ((hour / 24) as f64, (hour % 24) as f64);
+    let tau = std::f64::consts::TAU;
+    let length = 12.0 + 4.3 * (tau * (day - 80.0) / 365.0).sin();
+    let (rise, set) = (12.5 - length / 2.0, 12.5 + length / 2.0);
+    if h < rise || h > set {
+        return 0.0;
+    }
+    let elevation = (std::f64::consts::PI * (h - rise) / length).sin();
+    let peak = 0.45 + 0.35 * (tau * (day - 80.0) / 365.0).sin();
+    let cloud = 0.7 + 0.3 * (day * 1.7).sin().abs();
+    round1(480.0 * peak * elevation * cloud)
+}
+
+/// The state of charge in % of a 250 kWh battery over `hours`: it charges from the panels'
+/// surplus and covers part of the load from late afternoon to dawn, between 10% and 95%.
+fn soc_percent(hours: std::ops::Range<usize>) -> Vec<f64> {
+    let capacity = 250.0;
+    let mut energy = 0.4 * capacity;
+    hours
+        .map(|h| {
+            let surplus = pv_kw(h) - load_kw(h) * 0.8;
+            let evening = !(6..17).contains(&(h % 24));
+            energy = if surplus > 0.0 {
+                (energy + surplus.min(30.0) * 0.95).min(capacity * 0.95)
+            } else if evening {
+                (energy - 12.0).max(capacity * 0.10)
+            } else {
+                energy
+            };
+            round1(energy / capacity * 100.0)
+        })
+        .collect()
+}
+
+/// The day-ahead price in EUR/kWh on 16 June, quarter hour by quarter hour: dear in the
+/// evening, cheap at midday when the panels flood the market.
+fn price_eur_kwh(quarter: usize) -> f64 {
+    let h = quarter as f64 / 4.0;
+    let evening = 0.055 * (-(h - 19.5).powi(2) / 4.0).exp();
+    let morning = 0.022 * (-(h - 8.0).powi(2) / 2.0).exp();
+    let midday = -0.052 * (-(h - 13.0).powi(2) / 5.0).exp();
+    let ripple = 0.004 * (quarter as f64 * 1.3).sin();
+    ((0.098 + evening + morning + midday + ripple) * 1000.0).round() / 1000.0
+}
+
+/// The gallery writes dates on time axes as `Jun 16`.
+fn short_date() -> DataTheme {
+    const MONTHS: [&str; 12] = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+    DataTheme::current().date_format(DateFormat::Custom(Rc::new(|d: Date| {
+        format!("{} {}", MONTHS[usize::from(d.month) - 1], d.day)
+    })))
+}
+
+/// The energy series' colours, one hue each and lighter on a dark ground: load, panels, battery.
+fn energy_colors(cx: &Cx) -> [Color; 3] {
+    if cx.theme().scheme.is_dark() {
+        [
+            Color::rgba8(129, 140, 248, 255),
+            Color::rgba8(251, 191, 36, 255),
+            Color::rgba8(52, 211, 153, 255),
+        ]
+    } else {
+        [
+            Color::rgba8(79, 70, 229, 255),
+            Color::rgba8(217, 119, 6, 255),
+            Color::rgba8(5, 150, 105, 255),
+        ]
+    }
+}
+
 pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
     let d = &s.forms_data.data;
+    let t = cx.theme();
+    let c = &t.colors;
+    let [load_c, pv_c, soc_c] = energy_colors(cx);
+    let hour = 3600;
+
+    // A week of the community's energy: the hero.
+    let week = WEEK_FROM..WEEK_FROM + 7 * 24;
+    let zoomed = d.energy_zoom.window().is_some();
+    let show_all = Button::new("line-chart-energy-all", "Show the week")
+        .variant(ButtonVariant::Outline)
+        .size(ButtonSize::Small)
+        .disabled(!zoomed)
+        .on_press(|s: &mut App, _| st(s).energy_zoom.reset())
+        .build(cx);
+    let energy = LineChart::new(
+        "line-chart-energy",
+        "Community energy, one week",
+        [
+            LineSeries::new("Load", week.clone().map(load_kw))
+                .color(load_c)
+                .area(true)
+                .unit("kW")
+                .format(ValueFormat::Number(1)),
+            LineSeries::new("Solar", week.clone().map(pv_kw))
+                .color(pv_c)
+                .area(true)
+                .unit("kW")
+                .format(ValueFormat::Number(1)),
+            LineSeries::new("Battery", soc_percent(week.clone()))
+                .color(soc_c)
+                .unit("%")
+                .end_axis(true),
+        ],
+    )
+    .title("Community energy")
+    .description("Load, solar and battery charge, 15 to 21 June, hourly")
+    .header_action(show_all)
+    .data_theme(short_date())
+    .value_format(ValueFormat::Number(0))
+    .time_axis(TimeAxis::new((YEAR_START_DAY + 165) * 86_400, hour))
+    .reference(LineReference::new(20.0, "Reserve").end_axis(true))
+    .height(260.0)
+    .hidden(d.energy_hidden.iter().copied())
+    .on_toggle(|s: &mut App, _, i| toggle_hidden(&mut st(s).energy_hidden, i))
+    .emphasis(d.energy_lit)
+    .on_emphasis(|s: &mut App, _, i| st(s).energy_lit = i)
+    .zoom(
+        &d.energy_zoom,
+        |s: &mut App| &mut st(s).energy_zoom,
+        "Days shown",
+    )
+    .active(d.energy_hover)
+    .on_hover(|s: &mut App, _, idx| st(s).energy_hover = idx)
+    .build(cx);
+
+    // A day of load and solar, to compare the curves.
     const CURVES: [&str; 3] = ["Smooth", "Straight", "Stepped"];
     let curve = Segmented::new("line-chart-curve", "Curve", CURVES)
         .selected(Some(d.line_curve))
@@ -192,30 +387,24 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
             say(s, "line-chart", format!("Curve: {}", CURVES[i]));
         })
         .build(cx);
+    let day = WEEK_FROM + 24..WEEK_FROM + 48;
     let chart = LineChart::new(
         "line-chart-demo",
-        "Frame throughput",
+        "Load and solar, 16 June",
         [
-            LineSeries::new(
-                "Metal FPS",
-                [
-                    104.0, 112.0, 118.0, 120.0, 116.0, 119.8, 120.0, 117.0, 109.0, 114.0, 119.0,
-                    120.0,
-                ],
-            )
-            .area(true),
-            LineSeries::new(
-                "CPU headroom",
-                [
-                    72.0, 84.0, 90.0, 96.0, 88.0, 97.0, 98.0, 92.0, 80.0, 86.0, 94.0, 99.0,
-                ],
-            ),
+            LineSeries::new("Load", day.clone().map(load_kw))
+                .color(load_c)
+                .unit("kW"),
+            LineSeries::new("Solar", day.map(pv_kw))
+                .color(pv_c)
+                .area(true)
+                .unit("kW"),
         ],
     )
-    .x_labels([
-        "0s", "5s", "10s", "15s", "20s", "25s", "30s", "35s", "40s", "45s", "50s", "55s",
-    ])
-    .height(220.0)
+    .value_format(ValueFormat::Number(0))
+    .data_theme(short_date())
+    .time_axis(TimeAxis::new((YEAR_START_DAY + 166) * 86_400, hour))
+    .height(200.0)
     .smooth(d.line_curve == 0)
     .stepped(d.line_curve == 2)
     .hidden(d.line_hidden.iter().copied())
@@ -227,8 +416,7 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
     .on_hover(|s: &mut App, _, idx| st(s).line_hover = idx)
     .on_select(|s: &mut App, _, idx| say(s, "line-chart", format!("Selected point {idx}")))
     .build(cx);
-    let t = cx.theme();
-    let c = &t.colors;
+
     // A day of solar output in kW, hour by hour: the forecast with its P10–P90 interval, and
     // what was measured up to 15:00 (the 09:00 reading is missing).
     let hours: Vec<String> = (0..24).map(|h| format!("{h:02}:00")).collect();
@@ -257,16 +445,14 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
         "line-chart-forecast",
         "Solar output, forecast and measured",
         [
-            LineSeries::new("Measured", actual)
-                .color(c.accent)
-                .unit("kW"),
+            LineSeries::new("Measured", actual).color(load_c).unit("kW"),
             LineSeries::new("Forecast", forecast)
-                .color(c.warning)
+                .color(pv_c)
                 .dashed(true)
                 .unit("kW"),
             LineSeries::new("P10–P90", p90)
                 .band(p10)
-                .color(c.warning)
+                .color(pv_c)
                 .unit("kW"),
             LineSeries::new("Error", error)
                 .bars(true)
@@ -279,41 +465,199 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
     .title("Solar output")
     .description("Today, hourly")
     .value_format(ValueFormat::Number(1))
-    .x_labels(hours.clone())
+    .x_labels(hours)
     .span(LineSpan::new(0, 12, "Training").color(c.text_muted))
-    .span(LineSpan::new(12, 15, "Test"))
-    .reference(6.0, "Export limit")
+    .span(LineSpan::new(12, 14, "Test"))
+    .span(LineSpan::new(15, 15, "Now"))
+    .reference(LineReference::new(6.0, "Export limit"))
     .height(240.0)
     .hidden(d.forecast_hidden.iter().copied())
     .on_toggle(|s: &mut App, _, i| toggle_hidden(&mut st(s).forecast_hidden, i))
+    .tooltip(true)
     .active(d.forecast_hover)
     .on_hover(|s: &mut App, _, idx| st(s).forecast_hover = idx)
     .build(cx);
-    let prices = [
-        0.212, 0.198, 0.187, 0.181, 0.184, 0.203, 0.246, 0.291, 0.274, 0.231, 0.189, 0.152, 0.138,
-        0.141, 0.167, 0.205, 0.262, 0.316, 0.341, 0.307, 0.268, 0.241, 0.226, 0.219,
-    ];
-    let mean = prices.iter().sum::<f64>() / prices.len() as f64;
+
+    // A day of quarter-hour prices, stepped, with its low, high and mean.
     let price_chart = LineChart::new(
         "line-chart-price-demo",
-        "Day-ahead price",
-        [LineSeries::new("Price", prices)
+        "Day-ahead price, 16 June",
+        [LineSeries::new("Price", (0..96).map(price_eur_kwh))
+            .color(load_c)
             .unit("EUR/kWh")
             .format(ValueFormat::Number(3))
-            .area(true)],
+            .area(true)
+            .mark(SeriesMark::Min, "Low")
+            .mark(SeriesMark::Max, "High")
+            .mark(SeriesMark::Mean, "Mean")],
     )
-    .x_labels(hours)
+    .data_theme(short_date())
+    .time_axis(TimeAxis::new((YEAR_START_DAY + 166) * 86_400, 900))
     .stepped(true)
-    .reference((mean * 1000.0).round() / 1000.0, "Mean")
-    .height(180.0)
+    .height(200.0)
     .active(d.price_hover)
     .on_hover(|s: &mut App, _, idx| st(s).price_hover = idx)
     .build(cx);
+
+    // A year of hourly load and solar: 8,760 samples a series, drawn through the extremes of
+    // each day. The switch zooms to a day and back, the arrows step a day, and a click on the
+    // year opens its day. The switch picks neither while the zoom is not a day.
+    let axis = year_axis();
+    let shown_day = day_shown(&axis, d.year_zoom.window());
+    let view = match (d.year_zoom.window(), shown_day) {
+        (None, _) => Some(0),
+        (_, Some(_)) => Some(1),
+        _ => None,
+    };
+    let view_pick = Segmented::new("line-chart-view", "View", ["Year", "Day"])
+        .selected(view)
+        .on_select(|s: &mut App, _, i| {
+            let d = st(s);
+            if i == 1 {
+                let axis = year_axis();
+                let day = day_of(&axis, d.year_hover.unwrap_or(WEEK_FROM + 24));
+                let (a, b) = day_window(&axis, day);
+                d.year_zoom.show(a, b);
+            } else {
+                d.year_zoom.reset();
+            }
+        })
+        .build(cx);
+    let step_day = |by: i64| {
+        move |s: &mut App, _: &mut weft::Act| {
+            let d = st(s);
+            let axis = year_axis();
+            if let Some(day) = day_shown(&axis, d.year_zoom.window()) {
+                let (a, b) = day_window(&axis, (day + by).clamp(0, 364));
+                d.year_zoom.show(a, b);
+            }
+        }
+    };
+    let stepper = |key: &str, words: &str, glyph: Builtin, by: i64, at_end: bool| {
+        IconButton::new(key, words, glyph)
+            .variant(ButtonVariant::Outline)
+            .size(ButtonSize::Small)
+            .disabled(shown_day.is_none() || at_end)
+            .on_press(step_day(by))
+            .build(cx)
+    };
+    let year_controls = row()
+        .w_full()
+        .gap(t.spacing.s2)
+        .child(view_pick.grow(1.0))
+        .child(stepper(
+            "line-chart-day-prev",
+            "Previous day",
+            Builtin::ChevronLeft,
+            -1,
+            shown_day == Some(0),
+        ))
+        .child(stepper(
+            "line-chart-day-next",
+            "Next day",
+            Builtin::ChevronRight,
+            1,
+            shown_day == Some(364),
+        ));
+    let year = LineChart::new(
+        "line-chart-year",
+        "Load and solar, 2026, hourly",
+        [
+            LineSeries::new("Load", (0..YEAR_HOURS).map(load_kw))
+                .color(load_c)
+                .unit("kW"),
+            LineSeries::new("Solar", (0..YEAR_HOURS).map(pv_kw))
+                .color(pv_c)
+                .unit("kW"),
+        ],
+    )
+    .data_theme(short_date())
+    .value_format(ValueFormat::Number(0))
+    .time_axis(axis.clone())
+    .height(200.0)
+    .zoom(
+        &d.year_zoom,
+        |s: &mut App| &mut st(s).year_zoom,
+        "Hours shown",
+    )
+    .active(d.year_hover)
+    .on_hover(|s: &mut App, _, idx| st(s).year_hover = idx)
+    .on_select(|s: &mut App, a, idx| {
+        let d = st(s);
+        if d.year_zoom.window().is_some() {
+            a.view_unchanged();
+        } else {
+            let axis = year_axis();
+            let (from, to) = day_window(&axis, day_of(&axis, idx));
+            d.year_zoom.show(from, to);
+        }
+    })
+    .build(cx);
+
+    // The states, which keep the plot's height.
+    let states = ["Data", "Loading", "Error", "Empty"];
+    let state_pick = Segmented::new("line-chart-state", "State", states)
+        .selected(Some(d.line_state))
+        .on_select(|s: &mut App, _, i| st(s).line_state = i)
+        .build(cx);
+    let state_values: Vec<f64> = if d.line_state == 3 {
+        Vec::new()
+    } else {
+        (WEEK_FROM..WEEK_FROM + 24).map(load_kw).collect()
+    };
+    let framed = LineChart::new(
+        "line-chart-framed",
+        "Load, 15 June",
+        [LineSeries::new("Load", state_values)
+            .color(load_c)
+            .area(true)
+            .unit("kW")],
+    )
+    .title("Load")
+    .description("15 June, hourly")
+    .data_theme(short_date())
+    .value_format(ValueFormat::Number(0))
+    .time_axis(TimeAxis::new((YEAR_START_DAY + 165) * 86_400, hour))
+    .loading(d.line_state == 1, "Loading the load")
+    .error(d.line_state == 2, "The meter did not answer.")
+    .on_retry("Try again", |s: &mut App, _| st(s).line_state = 0)
+    .empty_state("No readings for this day")
+    .height(160.0)
+    .build(cx);
+
     DocPage::of("line-chart")
+        .example(
+            Example::new("line-chart-week", "Energy over a week", energy)
+                .description("Load and solar in kW with the battery's charge in % on a second axis. Hover and the legend reads out each value under a badge with the time; point at or tab to a legend entry to light its series, press one to hide it, and drag across the plot or the strip under it to zoom.")
+                .code(
+                    r#"LineChart::new("energy", "Community energy, one week", [
+    LineSeries::new("Load", load).area(true).unit("kW")
+        .format(ValueFormat::Number(1)),
+    LineSeries::new("Solar", solar).area(true).unit("kW")
+        .format(ValueFormat::Number(1)),
+    LineSeries::new("Battery", soc).unit("%").end_axis(true),
+])
+.reference(LineReference::new(20.0, "Reserve").end_axis(true))
+.time_axis(TimeAxis::new(start_secs, 3600))
+.hidden(s.hidden.iter().copied())
+.on_toggle(|s: &mut App, _, i| toggle_hidden(&mut s.hidden, i))
+.emphasis(s.lit)
+.on_emphasis(|s: &mut App, _, i| s.lit = i)
+.zoom(&s.zoom, |s: &mut App| &mut s.zoom, "Days shown")
+.active(s.hover)
+.on_hover(|s: &mut App, _, idx| s.hover = idx)
+.build(cx)"#,
+                )
+                .note("The time axis ticks on round times, every three hours to every four weeks, and writes the date at midnight.")
+                .note("The legend is the readout: its figures roll to each value in a slot that never moves, and a hidden series' entry fades. on_emphasis fades every other series while an entry is pointed at or focused.")
+                .note("A fill is as strong as it is high on the axis, so equal heights fill alike; lines morph to new values, as when a series is hidden and the axes change, and redraw at once when the window moves.")
+                .note("The second axis' ticks fall on the first one's gridlines, and each axis names its units once above it.")
+                .note("A double click on the plot or Escape on the strip shows everything again; the strip takes the arrows, Home, End, + and −."),
+        )
         .example(
             Example::new(
                 "line-chart-basic",
-                "Series and curves",
+                "Curves",
                 col()
                     .w_full()
                     .gap(t.spacing.s3)
@@ -321,26 +665,20 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
                     .child(chart)
                     .child(note(s, cx, "line-chart", "Pick a curve, or hover and click the plot.")),
             )
-            .description("One line per series over shared x labels; a series can fill the area under it.")
+            .description("A smooth curve never overshoots its values, so a peak stays a peak; steps hold each value until the next.")
             .code(
-                r#"LineChart::new("fps", "Frame throughput", [
-    LineSeries::new("Metal FPS", [104.0, 112.0, 118.0, 120.0]).area(true),
-    LineSeries::new("CPU headroom", [72.0, 84.0, 90.0, 96.0]),
+                r#"LineChart::new("day", "Load and solar, 16 June", [
+    LineSeries::new("Load", load).unit("kW"),
+    LineSeries::new("Solar", solar).area(true).unit("kW"),
 ])
-.x_labels(["0s", "5s", "10s", "15s"])
-.height(220.0)
+.time_axis(TimeAxis::new(start_secs, 3600))
 .smooth(true) // the default; .smooth(false) is straight, .stepped(true) steps
-.active(s.hover)
-.on_hover(|s: &mut App, _, idx| s.hover = idx)
+.on_select(|s: &mut App, _, idx| s.picked = Some(idx))
 .build(cx)"#,
-            )
-            .note("The chart fills the width it is given; the height is the data theme's unless set.")
-            .note("The crosshair glides between samples and the legend writes every series' value under it; idle, it writes the latest.")
-            .note("Smooth curves never overshoot their values, so a peak stays a peak.")
-            .note("With on_toggle each legend entry hides and shows its series; toggle_hidden flips one in a set."),
+            ),
         )
         .example(
-            Example::new("line-chart-energy", "Forecast against measured", forecast_chart)
+            Example::new("line-chart-solar", "Forecast against measured", forecast_chart)
                 .description("A dashed forecast with its P10–P90 band, the measured line with a gap where a reading is missing, the error as bars, a training and a test window, and a limit.")
                 .code(
                     r#"LineChart::new("solar", "Solar output, forecast and measured", [
@@ -353,81 +691,112 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
         .format(ValueFormat::Number(2))
         .unit("kW"),
 ])
-.value_format(ValueFormat::Number(1))
 .x_labels(hours)
 .span(LineSpan::new(0, 12, "Training").color(c.text_muted))
-.span(LineSpan::new(12, 15, "Test"))
-.reference(6.0, "Export limit")
+.span(LineSpan::new(12, 14, "Test"))
+.span(LineSpan::new(15, 15, "Now")) // one sample
+.reference(LineReference::new(6.0, "Export limit"))
 .build(cx)"#,
                 )
-                .note("A value that is not a number is a gap: the line breaks there and the legend writes a dash.")
-                .note("Each legend value sits in a slot as wide as the series' widest value, so hovering never moves the legend.")
-                .note("The units of the shown series are named once above the value axis."),
+                .note("tooltip(true) adds a readout card beside the crosshair, which keeps to the side with room."),
         )
         .example(
-            Example::new("line-chart-price", "A format per series", price_chart)
-                .description("Prices in three places, stepped, against their mean.")
+            Example::new("line-chart-price", "Marks and a format per series", price_chart)
+                .description("Quarter-hour prices in three places, stepped, with the day's low, high and mean marked.")
                 .code(
-                    r#"LineChart::new("price", "Day-ahead price", [
-    LineSeries::new("Price", prices)
-        .unit("EUR/kWh")
-        .format(ValueFormat::Number(3)),
-])
-.stepped(true)
-.reference(mean, "Mean")
-.build(cx)"#,
+                    r#"LineSeries::new("Price", prices)
+    .unit("EUR/kWh")
+    .format(ValueFormat::Number(3))
+    .mark(SeriesMark::Min, "Low")
+    .mark(SeriesMark::Max, "High")
+    .mark(SeriesMark::Mean, "Mean")"#,
                 ),
         )
         .example(
             Example::new(
-                "line-chart-single",
-                "One series in a card",
-                LineChart::new(
-                    "line-chart-stroke",
-                    "Active users",
-                    [LineSeries::new("Users", [12.0, 18.0, 15.0, 24.0, 31.0, 29.0, 38.0])
-                        .area(true)],
-                )
-                .title("Active users")
-                .description("Last seven days")
-                .x_labels(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
-                .height(160.0)
-                .stroke_width(2.5)
-                .build(cx),
+                "line-chart-hourly",
+                "A year of hourly values",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s3)
+                    .child(year_controls)
+                    .child(year),
             )
-            .code(r#"LineChart::new("users", "Active users", [
-    LineSeries::new("Users", values).area(true),
+                .description("8,760 samples a series: past 1,200 in view a line runs through the lowest and highest value of each day, so every peak shows and the paths stay small, and hovering reads out a day's means. Click a day, or switch to Day, to zoom in; the arrows step a day.")
+                .code(
+                    r#"// Hours in universal time on a clock that changes in March and October.
+let axis = TimeAxis::new(jan_1_utc, 3600).offsets([
+    (i64::MIN, 3600),
+    (mar_29_0100_utc, 7200),
+    (oct_25_0100_utc, 3600),
+]);
+// The samples of a day on the wall clock: 23 or 25 when the clocks change.
+let day = |d: i64| (axis.sample_at(midnight(d)), axis.sample_at(midnight(d + 1)) - 1);
+LineChart::new("year", "Load and solar, 2026, hourly", [
+    LineSeries::new("Load", load).unit("kW"),   // 8,760 values
+    LineSeries::new("Solar", solar).unit("kW"),
 ])
-.title("Active users")
-.description("Last seven days")
-.height(160.0)
-.stroke_width(2.5)
-.build(cx)"#),
+.time_axis(axis)
+.zoom(&s.zoom, |s: &mut App| &mut s.zoom, "Hours shown")
+.build(cx)"#,
+                )
+                .note("On a time axis with offsets, the labels and ticks keep to the wall clock across a change of clocks: 29 March has 23 hours and 25 October 25."),
+        )
+        .example(
+            Example::new(
+                "line-chart-states",
+                "Header and states",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s3)
+                    .child(state_pick)
+                    .child(framed),
+            )
+            .description("Loading pulses where the plot will be, an error offers to try again, and empty is a dashed outline: each takes the chart's place at its height, so the card never jumps.")
+            .code(r#"LineChart::new("load", "Load, 15 June", [LineSeries::new("Load", values)])
+    .title("Load")
+    .loading(s.loading, "Loading the load")
+    .error(s.failed, "The meter did not answer.")
+    .on_retry("Try again", |s: &mut App, _| s.failed = false)
+    .empty_state("No readings for this day") // shown when values is empty
+    .build(cx)"#),
         )
         .build(s, cx)
 }
 
 pub fn line_bar_chart(s: &App, cx: &Cx) -> El<App> {
     let d = &s.forms_data.data;
+    // Energy delivered per month in MWh, and the average price paid in EUR/MWh.
     let points = || {
         [
-            LineBarPoint::new("Jan", 2_400.0, 48.0),
-            LineBarPoint::new("Feb", 3_100.0, 44.0),
-            LineBarPoint::new("Mar", 4_800.0, 52.0),
-            LineBarPoint::new("Apr", 4_200.0, 39.0),
-            LineBarPoint::new("May", 5_600.0, 34.0),
-            LineBarPoint::new("Jun", 6_100.0, 31.0),
+            LineBarPoint::new("Jan", 142.0, 118.0),
+            LineBarPoint::new("Feb", 128.0, 109.0),
+            LineBarPoint::new("Mar", 121.0, 94.0),
+            LineBarPoint::new("Apr", 104.0, 81.0),
+            LineBarPoint::new("May", 96.0, 72.0),
+            LineBarPoint::new("Jun", 91.0, 69.0),
+            LineBarPoint::new("Jul", 93.0, 74.0),
+            LineBarPoint::new("Aug", 95.0, 78.0),
+            LineBarPoint::new("Sep", 103.0, 88.0),
+            LineBarPoint::new("Oct", 117.0, 99.0),
+            LineBarPoint::new("Nov", 131.0, 112.0),
+            LineBarPoint::new("Dec", 145.0, 124.0),
         ]
     };
-    let chart = LineBarChart::new("line-bar-chart-demo", "Requests and p95 latency", points())
-        .series_names("Requests", "p95 latency")
-        .units("", "ms")
-        .tones(Tone::Accent, Tone::Warning)
-        .size(640.0, 200.0)
-        .active(d.line_bar)
-        .on_hover(|s: &mut App, _, idx| st(s).line_bar = idx)
-        .on_select(|s: &mut App, _, idx| say(s, "line-bar-chart", format!("Selected month {idx}")))
-        .build(cx);
+    let chart = LineBarChart::new(
+        "line-bar-chart-demo",
+        "Energy and price by month",
+        "Energy",
+        "Price",
+        points(),
+    )
+    .units("MWh", "EUR/MWh")
+    .tones(Tone::Success, Tone::Warning)
+    .height(220.0)
+    .active(d.line_bar)
+    .on_hover(|s: &mut App, _, idx| st(s).line_bar = idx)
+    .on_select(|s: &mut App, _, idx| say(s, "line-bar-chart", format!("Selected month {idx}")))
+    .build(cx);
     DocPage::of("line-bar-chart")
         .example(
             Example::new(
@@ -440,36 +809,41 @@ pub fn line_bar_chart(s: &App, cx: &Cx) -> El<App> {
                 ),
             )
             .description(
-                "Volume as bars and a rate as a line, each on its own scale, over one x axis.",
+                "Volume as bars and a rate as a line, each on its own axis and with its unit above it, over one x axis.",
             )
             .code(
-                r#"LineBarChart::new("traffic", "Requests and p95 latency", [
-    LineBarPoint::new("Jan", 2_400.0, 48.0),
-    LineBarPoint::new("Feb", 3_100.0, 44.0),
+                r#"LineBarChart::new("energy", "Energy and price by month", "Energy", "Price", [
+    LineBarPoint::new("Jan", 142.0, 118.0),
+    LineBarPoint::new("Feb", 128.0, 109.0),
 ])
-.series_names("Requests", "p95 latency")
-.units("", "ms")
-.tones(Tone::Accent, Tone::Warning)
-.size(640.0, 200.0)
+.units("MWh", "EUR/MWh")
+.tones(Tone::Success, Tone::Warning)
+.height(220.0)
 .on_select(|s: &mut App, _, idx| s.month = Some(idx))
 .build(cx)"#,
-            ),
+            )
+            .note("It is a LineChart with a bar series and a line on the end axis, so it hovers and reads out the same way."),
         )
         .example(
             Example::new(
                 "line-bar-chart-tones",
                 "Other tones",
-                LineBarChart::new("line-bar-chart-alt", "Budget and spend", points())
-                    .series_names("Budget", "Spend")
-                    .units("$", "k")
-                    .tones(Tone::Success, Tone::Danger)
-                    .size(640.0, 160.0)
+                LineBarChart::new(
+                    "line-bar-chart-alt",
+                    "Budget and spend by month",
+                    "Budget",
+                    "Spend",
+                    points(),
+                )
+                .units("kEUR", "kEUR")
+                    .tones(Tone::Accent, Tone::Danger)
+                    .height(160.0)
                     .build(cx),
             )
             .code(
-                r#".series_names("Budget", "Spend")
-.units("$", "k")
-.tones(Tone::Success, Tone::Danger)"#,
+                r#"LineBarChart::new("spend", "Budget and spend by month", "Budget", "Spend", points)
+.units("kEUR", "kEUR")
+.tones(Tone::Accent, Tone::Danger)"#,
             ),
         )
         .build(s, cx)

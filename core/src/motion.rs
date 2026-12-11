@@ -2,8 +2,11 @@
 //! should be. Springs and easings step in seconds the caller hands to `Runtime::advance`;
 //! nothing here reads a clock.
 
+use std::sync::Arc;
 use weft_anim::{Spring, ease, spring_duration};
+
 use weft_base::{Color, Easing, Point, Size, Transform};
+use weft_gfx::Path;
 
 /// Reduced motion fades no longer than this.
 const REDUCED_FADE: f32 = 0.12;
@@ -717,6 +720,8 @@ pub(crate) struct Targets {
     pub text: Option<Color>,
     /// The part of the length of a path's line that is drawn: start and end, 0 to 1.
     pub trim: (f32, f32),
+    /// The path a vector node draws, and the token it morphs under (`path_morph`).
+    pub path: Option<(Arc<Path>, Option<u64>)>,
 }
 
 /// What a node looks like away from the screen, as numbers.
@@ -817,6 +822,11 @@ pub(crate) struct Anim {
     text: ColorChan,
     trim_start: Chan,
     trim_end: Chan,
+    /// How far a path has morphed from `path_from` to `path_to`, 0 to 1.
+    morph: Chan,
+    path_from: Option<Arc<Path>>,
+    path_to: Option<Arc<Path>>,
+    path_token: Option<u64>,
     /// The look of being away from the screen, which a node entering or leaving moves between.
     away_opacity: Chan,
     away_dx: Chan,
@@ -847,6 +857,10 @@ impl Anim {
             text: ColorChan::new(t.text),
             trim_start: Chan::new(t.trim.0, EPS_UNIT),
             trim_end: Chan::new(t.trim.1, EPS_UNIT),
+            morph: Chan::new(1.0, EPS_UNIT),
+            path_from: None,
+            path_to: t.path.as_ref().map(|(p, _)| Arc::clone(p)),
+            path_token: t.path.as_ref().and_then(|(_, k)| *k),
             away_opacity: Chan::new(away.opacity, EPS_UNIT),
             away_dx: Chan::new(away.offset.x, EPS_PX),
             away_dy: Chan::new(away.offset.y, EPS_PX),
@@ -887,6 +901,58 @@ impl Anim {
         self.text.go(t.text, motion, reduced);
         self.trim_start.go(t.trim.0, motion, Fade, reduced);
         self.trim_end.go(t.trim.1, motion, Fade, reduced);
+        self.go_path(t.path.as_ref(), motion, reduced);
+    }
+
+    /// A path whose points moved morphs to them from where it is drawn now, when it asks to
+    /// (`path_morph`) with the token it had and is made of the same pieces (a line whose values
+    /// changed); any other new path is drawn at once.
+    fn go_path(
+        &mut self,
+        to: Option<&(Arc<Path>, Option<u64>)>,
+        motion: Option<Motion>,
+        reduced: bool,
+    ) {
+        let Some((to, token)) = to else {
+            self.path_to = None;
+            self.path_from = None;
+            self.path_token = None;
+            self.morph.snap(1.0);
+            return;
+        };
+        let changed = self
+            .path_to
+            .as_ref()
+            .is_some_and(|old| !Arc::ptr_eq(old, to) && old.segments() != to.segments());
+        let same_token = token.is_some() && *token == self.path_token;
+        self.path_token = *token;
+        if changed {
+            let drawn = self
+                .morph_path()
+                .map(Arc::new)
+                .or_else(|| self.path_to.clone());
+            match drawn.filter(|d| same_token && motion.is_some() && d.same_shape(to)) {
+                Some(from) => {
+                    self.path_from = Some(from);
+                    self.morph.snap(0.0);
+                    self.morph.go(1.0, motion, Class::Move, reduced);
+                }
+                None => {
+                    self.path_from = None;
+                    self.morph.snap(1.0);
+                }
+            }
+        }
+        self.path_to = Some(Arc::clone(to));
+    }
+
+    /// The path as drawn while it morphs; `None` when it is drawn as the view gave it.
+    pub fn morph_path(&self) -> Option<Path> {
+        let from = self.path_from.as_ref()?;
+        if !self.morph.running() {
+            return None;
+        }
+        from.lerp(self.path_to.as_ref()?, self.morph.value)
     }
 
     /// Moves the look of being away from the screen toward `away`.
@@ -925,6 +991,7 @@ impl Anim {
             &mut self.away_scale,
             &mut self.away_turn,
             &mut self.away_sweep,
+            &mut self.morph,
         ]
         .into_iter()
         .chain(&mut self.radius)
@@ -995,6 +1062,7 @@ impl Anim {
             &self.opacity,
             &self.trim_start,
             &self.trim_end,
+            &self.morph,
             &self.away_opacity,
             &self.away_dx,
             &self.away_dy,

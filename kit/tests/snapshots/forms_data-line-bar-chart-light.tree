@@ -174,10 +174,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,140
+  generic #content-scroll @272,60,816,828 sc=0,0,0,240
    generic #content-top @272,60,816,0
-   generic @272,60,816,968
-    generic #page-line-bar-chart @280,68,800,952
+   generic @272,60,816,1068
+    generic #page-line-bar-chart @280,68,800,1052
      generic @280,68,800,92
       heading @280,68,800,34 t="LineBarChart"
       text @280,110,800,22 t="Two measures over one x axis: volume as bars and a rate as a line, each on its own scale."
@@ -185,130 +185,205 @@ generic @0,0,1100,900
        generic @280,140,42.95,20
         text @289,143.5,24.95,13 t="Data"
        text @330.95,142,149.6,16 t="weft_kit::LineBarChart"
-     generic #line-bar-chart-basic @280,184,800,451
+     generic #line-bar-chart-basic @280,184,800,526
       generic @301,205,758,42
        heading @301,205,758,22 t="Bars and a line"
-       text @301,229,758,18 t="Volume as bars and a rate as a line, each on its own scale, over one x axis."
-      generic @301,259,758,307
-       generic @301,259,758,307
-        group #line-bar-chart-demo @301,259,758,277 lb="Requests and p95 latency"
-         generic @314,272,732,251
-          generic @314,272,732,21
-           list #line-bar-chart-demo:legend @314,274.5,153.36,16
-            listitem #line-bar-chart-demo:legend:0 @314,274.5,63.88,16 lb="Requests"
-             generic @314,278.5,8,8
-             text @328,274.5,49.88,16 t="Requests"
-            listitem #line-bar-chart-demo:legend:1 @389.88,274.5,77.47,16 lb="p95 latency"
-             generic @389.88,278.5,8,8
-             text @403.88,274.5,63.47,16 t="p95 latency"
-           generic @479.36,282.5,446.25,0
-           generic @937.6,272,108.4,21
-            text @946.6,276,20,13 t="Jun"
-            text @974.6,276,27.2,13 t="6.1k"
-            text @1009.8,276,27.2,13 t="31ms"
-          generic @314,301,732,222
-           generic @360,301,640,200
-            generic @360,315,640,1
-            generic @360,374.33,640,1
-            generic @360,433.67,640,1
-            generic @360,493,640,1
-            button #line-bar-chart-demo:col0 @371,311,101.33,186 lb="Jan: 2.4k, 48ms" tab
-            generic #line-bar-chart-demo:bar0 @404.67,422.97,34,70.03
-            button #line-bar-chart-demo:col1 @474.33,311,101.33,186 lb="Feb: 3.1k, 44ms" tab
-            generic #line-bar-chart-demo:bar1 @508,402.54,34,90.46
-            button #line-bar-chart-demo:col2 @577.67,311,101.33,186 lb="Mar: 4.8k, 52ms" tab
-            generic #line-bar-chart-demo:bar2 @611.33,352.93,34,140.07
-            button #line-bar-chart-demo:col3 @681,311,101.33,186 lb="Apr: 4.2k, 39ms" tab
-            generic #line-bar-chart-demo:bar3 @714.67,370.44,34,122.56
-            button #line-bar-chart-demo:col4 @784.33,311,101.33,186 lb="May: 5.6k, 34ms" tab
-            generic #line-bar-chart-demo:bar4 @818,329.59,34,163.41
-            button #line-bar-chart-demo:col5 @887.67,311,101.33,186 lb="Jun: 6.1k, 31ms" tab
-            generic #line-bar-chart-demo:bar5 @921.33,315,34,178
-            image @360,301,640,200 deco trim_end=1 trim_start=0
-            generic #line-bar-chart-demo:dot0 @418.42,356.32,6.5,6.5
-            generic #line-bar-chart-demo:dot1 @521.75,383.66,6.5,6.5
-            generic #line-bar-chart-demo:dot2 @625.08,328.98,6.5,6.5
-            generic #line-bar-chart-demo:dot3 @728.42,417.84,6.5,6.5
-            generic #line-bar-chart-demo:dot4 @831.75,452.02,6.5,6.5
-            generic #line-bar-chart-demo:dot5 @935.08,472.52,6.5,6.5
-           generic @360,505,640,18
-            generic @370,505,103.33,18
-             text @411.47,507.5,20.4,13 t="Jan"
-            generic @473.33,505,103.33,18
-             text @514.8,507.5,20.4,13 t="Feb"
-            generic @576.67,505,103.33,18
-             text @618.13,507.5,20.4,13 t="Mar"
-            generic @680,505,103.33,18
-             text @721.47,507.5,20.4,13 t="Apr"
-            generic @783.33,505,103.33,18
-             text @824.8,507.5,20.4,13 t="May"
-            generic @886.67,505,103.33,18
-             text @928.13,507.5,20.4,13 t="Jun"
-        text #line-bar-chart-note @301,548,758,18 t="Selected month 4"
-      generic #line-bar-chart-basic:code @301,578,758,36
-       button #line-bar-chart-basic:code:header @301,578,758,36 lb="Code" tab
-        image #line-bar-chart-basic:code:header:chevron @313,589,14,14 deco
-        text @335,588,712,16 t="Code"
-       generic #line-bar-chart-basic:code:wrap @301,614,758,0
-     generic #line-bar-chart-tones @280,659,800,361
-      generic @301,680,758,22
-       heading @301,680,758,22 t="Other tones"
-      generic @301,714,758,237
-       group #line-bar-chart-alt @301,714,758,237 lb="Budget and spend"
-        generic @314,727,732,211
-         generic @314,727,732,21
-          list #line-bar-chart-alt:legend @314,729.5,112.96,16
-           listitem #line-bar-chart-alt:legend:0 @314,729.5,52.71,16 lb="Budget"
-            generic @314,733.5,8,8
-            text @328,729.5,38.71,16 t="Budget"
-           listitem #line-bar-chart-alt:legend:1 @378.71,729.5,48.25,16 lb="Spend"
-            generic @378.71,733.5,8,8
-            text @392.71,729.5,34.25,16 t="Spend"
-          generic @438.96,737.5,486.64,0
-          generic @937.6,727,108.4,21
-           text @946.6,731,20,13 t="Jun"
-           text @974.6,731,34,13 t="6.1k$"
-           text @1016.6,731,20.4,13 t="31k"
-         generic @314,756,732,182
-          generic @360,756,640,160
-           generic @360,770,640,1
-           generic @360,816,640,1
-           generic @360,862,640,1
-           generic @360,908,640,1
-           button #line-bar-chart-alt:col0 @371,766,101.33,146 lb="Jan: 2.4k$, 48k" tab
-           generic #line-bar-chart-alt:bar0 @404.67,853.7,34,54.3
-           button #line-bar-chart-alt:col1 @474.33,766,101.33,146 lb="Feb: 3.1k$, 44k" tab
-           generic #line-bar-chart-alt:bar1 @508,837.87,34,70.13
-           button #line-bar-chart-alt:col2 @577.67,766,101.33,146 lb="Mar: 4.8k$, 52k" tab
-           generic #line-bar-chart-alt:bar2 @611.33,799.41,34,108.59
-           button #line-bar-chart-alt:col3 @681,766,101.33,146 lb="Apr: 4.2k$, 39k" tab
-           generic #line-bar-chart-alt:bar3 @714.67,812.98,34,95.02
-           button #line-bar-chart-alt:col4 @784.33,766,101.33,146 lb="May: 5.6k$, 34k" tab
-           generic #line-bar-chart-alt:bar4 @818,781.31,34,126.69
-           button #line-bar-chart-alt:col5 @887.67,766,101.33,146 lb="Jun: 6.1k$, 31k" tab
-           generic #line-bar-chart-alt:bar5 @921.33,770,34,138
-           image @360,756,640,160 deco trim_end=1 trim_start=0
-           generic #line-bar-chart-alt:dot0 @418.42,801.3,6.5,6.5
-           generic #line-bar-chart-alt:dot1 @521.75,822.5,6.5,6.5
-           generic #line-bar-chart-alt:dot2 @625.08,780.1,6.5,6.5
-           generic #line-bar-chart-alt:dot3 @728.42,849,6.5,6.5
-           generic #line-bar-chart-alt:dot4 @831.75,875.5,6.5,6.5
-           generic #line-bar-chart-alt:dot5 @935.08,891.4,6.5,6.5
-          generic @360,920,640,18
-           generic @370,920,103.33,18
-            text @411.47,922.5,20.4,13 t="Jan"
-           generic @473.33,920,103.33,18
-            text @514.8,922.5,20.4,13 t="Feb"
-           generic @576.67,920,103.33,18
-            text @618.13,922.5,20.4,13 t="Mar"
-           generic @680,920,103.33,18
-            text @721.47,922.5,20.4,13 t="Apr"
-           generic @783.33,920,103.33,18
-            text @824.8,922.5,20.4,13 t="May"
-           generic @886.67,920,103.33,18
-            text @928.13,922.5,20.4,13 t="Jun"
-      generic #line-bar-chart-tones:code @301,963,758,36
-       button #line-bar-chart-tones:code:header @301,963,758,36 lb="Code" tab
-        image #line-bar-chart-tones:code:header:chevron @313,974,14,14 deco
-        text @335,973,712,16 t="Code"
-       generic #line-bar-chart-tones:code:wrap @301,999,758,0
+       text @301,229,758,18 t="Volume as bars and a rate as a line, each on its own axis and with its unit above it, over one x axis."
+      generic @301,259,758,352
+       generic @301,259,758,352
+        group #line-bar-chart-demo @301,259,758,322 lb="Energy and price by month"
+         generic @314,272,732,296
+          list #line-bar-chart-demo:legend @314,272,732,16
+           listitem #line-bar-chart-demo:legend:0 @314,272,109.72,16 lb="Energy"
+            generic @314,276,8,8
+            text @328,272,37.34,16 t="Energy"
+            generic @371.34,272,52.39,16
+             generic @371.34,272,22.46,16
+              text @387,272,6.8,16 t="—"
+             text @396.8,272,26.93,16 t="MWh"
+           listitem #line-bar-chart-demo:legend:1 @435.72,272,125.27,16 lb="Price"
+            generic @435.72,276,8,8
+            text @449.72,272,27.42,16 t="Price"
+            generic @483.15,272,77.84,16
+             generic @483.15,272,22.46,16
+              text @498.81,272,6.8,16 t="—"
+             text @508.61,272,52.38,16 t="EUR/MWh"
+          generic @314,296,732,16
+           text @314,299,22.46,13 t="MWh"
+           generic @336.46,312,659.8,0
+           text @996.26,299,49.74,13 t="EUR/MWh"
+          generic @314,320,732,220
+           generic @314,320,22.46,220
+            text @314,526,22.46,13 t="0"
+            text @314,459.59,22.46,13 t="50"
+            text @314,393.18,22.46,13 t="100"
+            text @314,326.77,22.46,13 t="150"
+           generic #line-bar-chart-demo:plot @344.46,320,643.8,220
+            image #line-bar-chart-demo:grid @344.46,320,643.8,220 deco trim_end=1 trim_start=0
+            generic #line-bar-chart-demo:zero @344.46,534,643.8,1
+            image #line-bar-chart-demo:bars:0:Smooth @344.46,320,643.8,220 deco trim_end=1 trim_start=0
+            image #line-bar-chart-demo:line:1:Smooth @344.46,320,643.8,220 deco trim_end=1 trim_start=0
+            generic @344.46,320,643.8,220
+             generic @344.46,320,616.97,220
+             generic @961.43,320,0,220
+              generic #line-bar-chart-demo:end:1 @957.93,333.92,7,7
+             generic @961.43,320,26.83,220
+            slider #line-bar-chart-demo:hits @344.46,320,643.8,220 lb="Energy and price by month" tab
+             button #line-bar-chart-demo:hit:0 @344.46,320,53.65,220 lb="Jan, Energy 142 MWh, Price 118 EUR/MWh"
+             button #line-bar-chart-demo:hit:1 @398.11,320,53.65,220 lb="Feb, Energy 128 MWh, Price 109 EUR/MWh"
+             button #line-bar-chart-demo:hit:2 @451.76,320,53.65,220 lb="Mar, Energy 121 MWh, Price 94 EUR/MWh"
+             button #line-bar-chart-demo:hit:3 @505.41,320,53.65,220 lb="Apr, Energy 104 MWh, Price 81 EUR/MWh"
+             button #line-bar-chart-demo:hit:4 @559.06,320,53.65,220 lb="May, Energy 96 MWh, Price 72 EUR/MWh"
+             button #line-bar-chart-demo:hit:5 @612.71,320,53.65,220 lb="Jun, Energy 91 MWh, Price 69 EUR/MWh"
+             button #line-bar-chart-demo:hit:6 @666.36,320,53.65,220 lb="Jul, Energy 93 MWh, Price 74 EUR/MWh"
+             button #line-bar-chart-demo:hit:7 @720.01,320,53.65,220 lb="Aug, Energy 95 MWh, Price 78 EUR/MWh"
+             button #line-bar-chart-demo:hit:8 @773.66,320,53.65,220 lb="Sep, Energy 103 MWh, Price 88 EUR/MWh"
+             button #line-bar-chart-demo:hit:9 @827.31,320,53.65,220 lb="Oct, Energy 117 MWh, Price 99 EUR/MWh"
+             button #line-bar-chart-demo:hit:10 @880.96,320,53.65,220 lb="Nov, Energy 131 MWh, Price 112 EUR/MWh"
+             button #line-bar-chart-demo:hit:11 @934.61,320,53.65,220 lb="Dec, Energy 145 MWh, Price 124 EUR/MWh"
+           generic @996.26,320,49.74,220
+            text @996.26,526,49.74,13 t="50"
+            text @996.26,459.59,49.74,13 t="75"
+            text @996.26,393.18,49.74,13 t="100"
+            text @996.26,326.77,49.74,13 t="125"
+          generic @314,548,732,20
+           generic @314,548,30.46,20
+           generic @344.46,548,643.8,20
+            generic @344.46,548,643.8,20
+             generic @344.46,548,26.83,20
+             generic @371.29,548,0,20
+              generic @315.29,548,112,20
+               text @361.09,551.5,20.4,13 t="Jan"
+             generic @371.29,548,616.97,20
+            generic @344.46,548,643.8,20
+             generic @344.46,548,134.13,20
+             generic @478.58,548,0,20
+              generic @422.58,548,112,20
+               text @468.39,551.5,20.4,13 t="Mar"
+             generic @478.58,548,509.68,20
+            generic @344.46,548,643.8,20
+             generic @344.46,548,241.42,20
+             generic @585.89,548,0,20
+              generic @529.89,548,112,20
+               text @575.69,551.5,20.4,13 t="May"
+             generic @585.89,548,402.38,20
+            generic @344.46,548,643.8,20
+             generic @344.46,548,348.73,20
+             generic @693.18,548,0,20
+              generic @637.18,548,112,20
+               text @682.99,551.5,20.4,13 t="Jul"
+             generic @693.18,548,295.07,20
+            generic @344.46,548,643.8,20
+             generic @344.46,548,456.02,20
+             generic @800.48,548,0,20
+              generic @744.48,548,112,20
+               text @790.29,551.5,20.4,13 t="Sep"
+             generic @800.48,548,187.78,20
+            generic @344.46,548,643.8,20
+             generic @344.46,548,563.33,20
+             generic @907.79,548,0,20
+              generic @851.79,548,112,20
+               text @897.59,551.5,20.4,13 t="Nov"
+             generic @907.79,548,80.47,20
+           generic @988.26,548,57.74,20
+        text #line-bar-chart-note @301,593,758,18 t="Selected month 4"
+      generic @301,623,758,18
+       generic @301,623,758,18
+        text @301,623,6.06,18 t="•"
+        text @315.06,623,743.94,18 t="It is a LineChart with a bar series and a line on the end axis, so it hovers and reads out the same way."
+      generic #line-bar-chart-basic:code @301,653,758,36
+       button #line-bar-chart-basic:code:header @301,653,758,36 lb="Code" tab
+        image #line-bar-chart-basic:code:header:chevron @313,664,14,14 deco
+        text @335,663,712,16 t="Code"
+       generic #line-bar-chart-basic:code:wrap @301,689,758,0
+     generic #line-bar-chart-tones @280,734,800,386
+      generic @301,755,758,22
+       heading @301,755,758,22 t="Other tones"
+      generic @301,789,758,262
+       image #line-bar-chart-alt @301,789,758,262 lb="Budget and spend by month"
+        generic @314,802,732,236
+         list #line-bar-chart-alt:legend @314,802,732,16
+          listitem #line-bar-chart-alt:legend:0 @314,802,112.25,16 lb="Budget"
+           generic @314,806,8,8
+           text @328,802,38.71,16 t="Budget"
+           generic @372.71,802,53.54,16
+            generic @372.71,802,22.46,16
+             text @388.37,802,6.8,16 t="—"
+            text @398.17,802,28.08,16 t="kEUR"
+          listitem #line-bar-chart-alt:legend:1 @438.25,802,107.79,16 lb="Spend"
+           generic @438.25,806,8,8
+           text @452.25,802,34.25,16 t="Spend"
+           generic @492.5,802,53.54,16
+            generic @492.5,802,22.46,16
+             text @508.16,802,6.8,16 t="—"
+            text @517.96,802,28.08,16 t="kEUR"
+         generic @314,826,732,16
+          text @314,829,29.28,13 t="kEUR"
+          generic @343.28,842,673.44,0
+          text @1016.72,829,29.28,13 t="kEUR"
+         generic @314,850,732,160
+          generic @314,850,29.28,160
+           text @314,996,29.28,13 t="0"
+           text @314,948.75,29.28,13 t="50"
+           text @314,901.49,29.28,13 t="100"
+           text @314,854.24,29.28,13 t="150"
+          generic #line-bar-chart-alt:plot @351.28,850,657.44,160
+           image #line-bar-chart-alt:grid @351.28,850,657.44,160 deco trim_end=1 trim_start=0
+           generic #line-bar-chart-alt:zero @351.28,1004,657.44,1
+           image #line-bar-chart-alt:bars:0:Smooth @351.28,850,657.44,160 deco trim_end=1 trim_start=0
+           image #line-bar-chart-alt:line:1:Smooth @351.28,850,657.44,160 deco trim_end=1 trim_start=0
+           generic @351.28,850,657.44,160
+            generic @351.28,850,630.05,160
+            generic @981.33,850,0,160
+             generic #line-bar-chart-alt:end:1 @977.83,860.63,7,7
+            generic @981.33,850,27.39,160
+          generic @1016.72,850,29.28,160
+           text @1016.72,996,29.28,13 t="50"
+           text @1016.72,948.75,29.28,13 t="75"
+           text @1016.72,901.49,29.28,13 t="100"
+           text @1016.72,854.24,29.28,13 t="125"
+         generic @314,1018,732,20
+          generic @314,1018,37.28,20
+          generic @351.28,1018,657.44,20
+           generic @351.28,1018,657.44,20
+            generic @351.28,1018,27.39,20
+            generic @378.67,1018,0,20
+             generic @322.67,1018,112,20
+              text @368.47,1021.5,20.4,13 t="Jan"
+            generic @378.67,1018,630.05,20
+           generic @351.28,1018,657.44,20
+            generic @351.28,1018,136.97,20
+            generic @488.25,1018,0,20
+             generic @432.25,1018,112,20
+              text @478.05,1021.5,20.4,13 t="Mar"
+            generic @488.25,1018,520.47,20
+           generic @351.28,1018,657.44,20
+            generic @351.28,1018,246.54,20
+            generic @597.82,1018,0,20
+             generic @541.82,1018,112,20
+              text @587.62,1021.5,20.4,13 t="May"
+            generic @597.82,1018,410.9,20
+           generic @351.28,1018,657.44,20
+            generic @351.28,1018,356.11,20
+            generic @707.39,1018,0,20
+             generic @651.39,1018,112,20
+              text @697.19,1021.5,20.4,13 t="Jul"
+            generic @707.39,1018,301.33,20
+           generic @351.28,1018,657.44,20
+            generic @351.28,1018,465.69,20
+            generic @816.97,1018,0,20
+             generic @760.97,1018,112,20
+              text @806.77,1021.5,20.4,13 t="Sep"
+            generic @816.97,1018,191.75,20
+           generic @351.28,1018,657.44,20
+            generic @351.28,1018,575.26,20
+            generic @926.54,1018,0,20
+             generic @870.54,1018,112,20
+              text @916.34,1021.5,20.4,13 t="Nov"
+            generic @926.54,1018,82.18,20
+          generic @1008.72,1018,37.28,20
+      generic #line-bar-chart-tones:code @301,1063,758,36
+       button #line-bar-chart-tones:code:header @301,1063,758,36 lb="Code" tab
+        image #line-bar-chart-tones:code:header:chevron @313,1074,14,14 deco
+        text @335,1073,712,16 t="Code"
+       generic #line-bar-chart-tones:code:wrap @301,1099,758,0

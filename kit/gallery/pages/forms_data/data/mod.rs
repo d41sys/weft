@@ -12,8 +12,8 @@ use std::collections::BTreeSet;
 
 use weft::{Cx, El};
 use weft_kit::{
-    Comment, ContextAttachment, DiffModel, HealthCheck, HealthState, LogLevel, SectionKind, Side,
-    SliderModel, ViewportPreset,
+    ChartZoom, Comment, ContextAttachment, DiffModel, HealthCheck, HealthState, LogLevel,
+    SectionKind, Side, SliderModel, ViewportPreset,
 };
 
 use crate::App;
@@ -29,6 +29,13 @@ pub struct DataState {
     pub forecast_hover: Option<usize>,
     pub forecast_hidden: BTreeSet<usize>,
     pub price_hover: Option<usize>,
+    pub energy_hover: Option<usize>,
+    pub energy_hidden: BTreeSet<usize>,
+    pub energy_lit: Option<usize>,
+    pub energy_zoom: ChartZoom,
+    pub year_hover: Option<usize>,
+    pub year_zoom: ChartZoom,
+    pub line_state: usize,
     pub line_bar: Option<usize>,
     pub pie_hover: Option<usize>,
     pub radar_axis: Option<usize>,
@@ -102,6 +109,13 @@ impl Default for DataState {
             forecast_hover: None,
             forecast_hidden: BTreeSet::new(),
             price_hover: None,
+            energy_hover: None,
+            energy_hidden: BTreeSet::new(),
+            energy_lit: None,
+            energy_zoom: ChartZoom::default(),
+            year_hover: None,
+            year_zoom: ChartZoom::default(),
+            line_state: 0,
             line_bar: None,
             pie_hover: None,
             radar_axis: None,

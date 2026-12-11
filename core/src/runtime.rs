@@ -3210,6 +3210,7 @@ impl RuntimeCore {
                 .is_some()
                 .then(|| paint::text_color(n, self.theme.scheme.is_dark())),
             trim: p.path.as_deref().map_or((0.0, 1.0), |s| s.trim),
+            path: p.path.as_deref().map(|s| (Arc::clone(&s.path), s.morph)),
         }
     }
 
