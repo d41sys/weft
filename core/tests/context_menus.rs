@@ -433,3 +433,202 @@ fn the_menu_key_in_a_field_opens_its_menu_at_the_caret() {
     rt.frame();
     assert!(!rt.field_menu_open());
 }
+
+#[derive(Default)]
+struct RebuildApp {
+    a: String,
+    b: String,
+    show_filler: bool,
+    show_b: bool,
+    quiet_open: bool,
+    drop_b_on_blur: bool,
+    drop_filler_on_blur: bool,
+    drop_b_on_refocus: bool,
+    drop_filler_on_refocus: bool,
+    heard_b: usize,
+}
+
+fn rebuild_view(s: &RebuildApp, _: &Cx) -> El<RebuildApp> {
+    let mut root = col().size(400.0, 300.0).pad(8.0).gap(6.0).child(
+        text_field("a")
+            .w(200.0)
+            .value(&s.a)
+            .on_change(|s: &mut RebuildApp, _, v| s.a = v.to_string())
+            .on_focus_change_with(|s: &mut RebuildApp, a, on| {
+                if !on {
+                    if s.drop_b_on_blur {
+                        s.show_b = false;
+                        s.show_filler = false;
+                        a.reset_zoom("missing-pic");
+                    } else if s.drop_filler_on_blur {
+                        s.show_filler = false;
+                        a.reset_zoom("missing-pic");
+                    }
+                }
+            }),
+    );
+    if s.show_filler {
+        for i in 0..8 {
+            root = root.child(el().key(format!("pad{i}")).size(100.0, 4.0));
+        }
+    }
+    if s.show_b {
+        root = root.child(
+            text_field("b")
+                .w(200.0)
+                .value(&s.b)
+                .on_change(|s: &mut RebuildApp, _, v| s.b = v.to_string())
+                .on_focus_change_with(|s: &mut RebuildApp, a, on| {
+                    if on {
+                        if s.drop_b_on_refocus {
+                            s.show_b = false;
+                            s.show_filler = false;
+                            a.reset_zoom("missing-pic");
+                        } else if s.drop_filler_on_refocus {
+                            s.show_filler = false;
+                            a.reset_zoom("missing-pic");
+                        }
+                    }
+                }),
+        );
+        root = root.child(
+            el().key("card_b")
+                .size(200.0, 30.0)
+                .focusable()
+                .on_context_menu(|s: &mut RebuildApp, _| s.heard_b += 1),
+        );
+    }
+    if s.quiet_open {
+        root = root.child(
+            weft_core::overlay()
+                .key("quiet")
+                .no_focus()
+                .size(40.0, 20.0)
+                .on_dismiss_with(|s: &mut RebuildApp, a| {
+                    s.quiet_open = false;
+                    s.show_filler = false;
+                    s.show_b = false;
+                    a.reset_zoom("missing-pic");
+                }),
+        );
+    }
+    root
+}
+
+#[test]
+fn context_click_survives_blur_rebuilding_and_removing_target() {
+    let mut rt = Runtime::new(
+        RebuildApp {
+            show_filler: true,
+            show_b: true,
+            drop_b_on_blur: true,
+            ..RebuildApp::default()
+        },
+        rebuild_view,
+        (400.0, 300.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+    assert!(rt.focus("a"));
+    let r = rt.rect_of("b").unwrap();
+    assert!(!rt.context_click(r.x + 8.0, r.y + r.h / 2.0));
+    assert!(!rt.field_menu_open());
+    assert!(!rt.state().show_b);
+}
+
+#[test]
+fn context_click_re_resolves_target_when_blur_shifts_its_index() {
+    let mut rt = Runtime::new(
+        RebuildApp {
+            show_filler: true,
+            show_b: true,
+            drop_filler_on_blur: true,
+            ..RebuildApp::default()
+        },
+        rebuild_view,
+        (400.0, 300.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+    assert!(rt.focus("a"));
+    let r = rt.rect_of("card_b").unwrap();
+    assert!(rt.context_click(r.x + 8.0, r.y + r.h / 2.0));
+    assert_eq!(rt.state().heard_b, 1);
+}
+
+#[test]
+fn context_click_survives_dismiss_quiet_rebuilding_and_removing_target() {
+    let mut rt = Runtime::new(
+        RebuildApp {
+            show_filler: true,
+            show_b: true,
+            quiet_open: true,
+            ..RebuildApp::default()
+        },
+        rebuild_view,
+        (400.0, 300.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+    let r = rt.rect_of("card_b").unwrap();
+    assert!(!rt.context_click(r.x + 8.0, r.y + r.h / 2.0));
+    assert!(!rt.state().quiet_open);
+    assert!(!rt.state().show_b);
+    assert_eq!(rt.state().heard_b, 0);
+}
+
+#[test]
+fn run_field_edit_survives_set_focus_removing_field() {
+    let mut rt = Runtime::new(
+        RebuildApp {
+            b: "hello".into(),
+            show_filler: true,
+            show_b: true,
+            ..RebuildApp::default()
+        },
+        rebuild_view,
+        (400.0, 300.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+    let r = rt.rect_of("b").unwrap();
+    assert!(rt.context_click(r.x + 8.0, r.y + r.h / 2.0));
+    assert!(rt.field_menu_open());
+    rt.update(|s, _| s.drop_b_on_refocus = true);
+    assert!(rt.press_key("weft-field-menu:4"));
+    rt.frame();
+    assert!(!rt.state().show_b);
+}
+
+#[test]
+fn run_field_edit_re_resolves_field_when_set_focus_shifts_its_index() {
+    let mut rt = Runtime::new(
+        RebuildApp {
+            b: "hello".into(),
+            show_filler: true,
+            show_b: true,
+            ..RebuildApp::default()
+        },
+        rebuild_view,
+        (400.0, 300.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+    let r = rt.rect_of("b").unwrap();
+    assert!(rt.context_click(r.x + 8.0, r.y + r.h / 2.0));
+    assert!(rt.field_menu_open());
+    rt.update(|s, _| s.drop_filler_on_refocus = true);
+    assert!(rt.press_key("weft-field-menu:4"));
+    rt.frame();
+    rt.type_text("z");
+    assert_eq!(
+        rt.state().b,
+        "z",
+        "Select All applied to re-indexed field b"
+    );
+}
