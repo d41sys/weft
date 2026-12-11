@@ -252,3 +252,30 @@ fn pathological_lines_cost_no_more_than_their_length() {
         assert_eq!(md.source().len(), text.len() + 1);
     }
 }
+
+#[test]
+fn adversarial_code_fences_render_without_panics_or_hangs() {
+    let rust_256 = format!("```rust\nr{}\"\n```\n", "#".repeat(256));
+    let rust_260 = format!("```rust\nbr{}\"x\"\n```\n", "#".repeat(260));
+    let makefile_utf8 = "```makefile\n$é\n\techo $é\n```\n";
+    let latex_utf8 = "```latex\n\\é\n\\🦀\n```\n";
+    for doc in [
+        rust_256.as_str(),
+        rust_260.as_str(),
+        makefile_utf8,
+        latex_utf8,
+    ] {
+        draw(doc);
+    }
+
+    // Every registered language renders tricky multi-byte UTF-8 and raw-string inputs safely.
+    let body = format!(
+        "$é \\é \"\\é\" 'é' `é` r{}\"x\" /*é*/ <!--é--> ${{é}} $(é) #é %é @é :é\n",
+        "#".repeat(260)
+    );
+    for &lang in weft_md::highlight::Lang::ALL {
+        let name = lang.names()[0];
+        let fenced = format!("```{name}\n{body}```\n");
+        draw(&fenced);
+    }
+}
