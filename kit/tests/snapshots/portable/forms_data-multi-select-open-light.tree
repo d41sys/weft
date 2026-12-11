@@ -211,26 +211,27 @@ generic @0,0,1100,900
        generic @301,259,758,66
         generic #multi-select-labels @301,259,420,36
          combobox #multi-select-labels:trigger @301,259,420,36 lb="Labels" tab
-          generic @305,263,385,28
+          generic @305,263,378,28
            generic #multi-select-labels:chip:bug @305,263,61.66,28
             text @317,270,20.66,14 t="Bug"
             button #multi-select-labels:chip:bug:remove @342.66,267,20,20 lb="Remove Bug" tab
              image @345.66,270,14,14 deco
              generic @342.66,267,20,20
               image @345.66,270,14,14 deco
-           generic #multi-select-labels:chip:perf @370.66,263,109.25,28
-            text @382.66,270,68.25,14 t="Performance"
-            button #multi-select-labels:chip:perf:remove @455.91,267,20,20 lb="Remove Performance" tab
-             image @458.91,270,14,14 deco
-             generic @455.91,267,20,20
-              image @458.91,270,14,14 deco
-           generic #multi-select-labels:chip:docs @483.91,263,67.86,28
-            text @495.91,270,26.86,14 t="Docs"
-            button #multi-select-labels:chip:docs:remove @527.76,267,20,20 lb="Remove Docs" tab
-             image @530.76,270,14,14 deco
-             generic @527.76,267,20,20
-              image @530.76,270,14,14 deco
-          image @696,263,14,14 deco
+           generic #multi-select-labels:chip:perf @369.66,263,109.25,28
+            text @381.66,270,68.25,14 t="Performance"
+            button #multi-select-labels:chip:perf:remove @454.91,267,20,20 lb="Remove Performance" tab
+             image @457.91,270,14,14 deco
+             generic @454.91,267,20,20
+              image @457.91,270,14,14 deco
+           generic #multi-select-labels:chip:docs @481.91,263,67.86,28
+            text @493.91,270,26.86,14 t="Docs"
+            button #multi-select-labels:chip:docs:remove @525.76,267,20,20 lb="Remove Docs" tab
+             image @528.76,270,14,14 deco
+             generic @525.76,267,20,20
+              image @528.76,270,14,14 deco
+          generic #multi-select-labels:trigger:chevron @689,263,28,28
+           image @696,270,14,14 deco
         text #multi-select-readout @301,307,758,18 t="Selected: bug, perf, docs"
       generic @301,337,758,18
        generic @301,337,758,18

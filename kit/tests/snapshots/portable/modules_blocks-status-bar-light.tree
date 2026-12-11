@@ -254,26 +254,26 @@ generic @0,0,1100,900
       generic @301,259,758,58
        generic @301,259,758,58
         contentinfo #statusbar @301,259,758,28
-         generic @304,262,126.24,22
-          button #statusbar-branch @304,262,53.98,22 lb="main" tab
-           image @310,267,12,12 deco
-           text @327,265,24.98,16 t="main"
-          button #statusbar-errors @359.98,262,70.26,22 lb="0 errors" tab
-           status @365.98,267,12,12 lb="Success"
-            generic @365.98,267,12,12
-             generic @368.98,270,6,6
-           text @382.98,265,41.26,16 t="0 errors"
-         generic @430.24,273,432.1,0
-         generic @862.33,262,193.67,22
-          generic @862.33,262,79.56,22
-           text @868.33,265,67.56,16 t="Ln 42, Col 18"
-          generic @943.89,262,45.64,22
-           text @949.89,265,33.64,16 t="UTF-8"
-          button #statusbar-fps @991.53,262,64.47,22 lb="120 Hz" tab
-           status @997.53,267,12,12 lb="Info"
-            generic @997.53,267,12,12
-             generic @1000.53,270,6,6
-           text @1014.53,265,35.47,16 t="120 Hz"
+         generic @305,263,127.24,20
+          button #statusbar-branch @305,263,53.98,20 lb="main" tab
+           image @311,267,12,12 deco
+           text @328,265,24.98,16 t="main"
+          button #statusbar-errors @361.98,263,70.26,20 lb="0 errors" tab
+           status @367.98,267,12,12 lb="Success"
+            generic @367.98,267,12,12
+             generic @370.98,270,6,6
+           text @384.98,265,41.26,16 t="0 errors"
+         generic @432.24,273,427.1,0
+         generic @859.33,263,195.67,20
+          generic @859.33,263,79.56,20
+           text @865.33,265,67.56,16 t="Ln 42, Col 18"
+          generic @941.89,263,45.64,20
+           text @947.89,265,33.64,16 t="UTF-8"
+          button #statusbar-fps @990.53,263,64.47,20 lb="120 Hz" tab
+           status @996.53,267,12,12 lb="Info"
+            generic @996.53,267,12,12
+             generic @999.53,270,6,6
+           text @1013.53,265,35.47,16 t="120 Hz"
         text #statusbar-note @301,299,758,18 t="Press an item"
       generic @301,329,758,18
        generic @301,329,758,18

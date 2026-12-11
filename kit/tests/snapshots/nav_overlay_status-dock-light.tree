@@ -164,8 +164,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,634
-    generic #page-dock @280,68,800,618
+   generic @272,60,816,614
+    generic #page-dock @280,68,800,598
      generic @280,68,800,92
       heading @280,68,800,34 t="Dock"
       text @280,110,800,22 t="A floating bar of app icons that grow under the pointer, with dots for the running ones and badges."
@@ -173,105 +173,105 @@ generic @0,0,1100,900
        generic @280,140,75.3,20
         text @289,143.5,57.3,13 t="Navigation"
        text @363.3,142,95.2,16 t="weft_kit::Dock"
-     generic #dock-basic @280,184,800,264
+     generic #dock-basic @280,184,800,254
       generic @301,205,758,42
        heading @301,205,758,22 t="Basic"
        text @301,229,758,18 t="App tiles that spring under the pointer, with a dot under the running one and unread badges."
-      generic @301,259,758,90
-       generic @301,259,758,90
-        navigation #dock-apps @550.5,259,259,60 lb="Application dock"
-         button #dock-apps:code @559.5,268,42,42 lb="Editor" tab
-          image @571.05,279.55,18.9,18.9 deco
-          generic @560.5,311,40,4
-           generic @578.5,311,4,4
-         button #dock-apps:term @607.5,268,42,42 lb="Terminal" tab
-          image @619.05,279.55,18.9,18.9 deco
-          generic @608.5,311,40,4
-           generic @626.5,311,4,4
-         button #dock-apps:inbox @655.5,268,42,42 lb="Inbox" tab
-          image @667.05,279.55,18.9,18.9 deco
-          generic @678.37,262,25.13,20
-           text @687.37,265.5,7.13,13 t="3"
-          generic @656.5,311,40,4
-           generic @674.5,311,4,4
-         generic @703.5,268,1,42
-         button #dock-apps:bot @710.5,268,42,42 lb="Assistant" tab
-          image @722.05,279.55,18.9,18.9 deco
-          generic @711.5,311,40,4
-           generic @729.5,311,4,4
-         button #dock-apps:cfg @758.5,268,42,42 lb="Settings" tab
-          image @770.05,279.55,18.9,18.9 deco
-          generic @759.5,311,40,4
-           generic @777.5,311,4,4
-        text #dock-note @626.45,331,107.1,18 t="Opened Assistant"
-      generic @301,361,758,18
-       generic @301,361,758,18
-        text @301,361,6.06,18 t="•"
-        text @315.06,361,743.94,18 t="Each tile is keyed <key>:<id>."
-      generic #dock-basic:code @301,391,758,36
-       button #dock-basic:code:header @301,391,758,36 lb="Code" tab
-        image #dock-basic:code:header:chevron @313,402,14,14 deco
-        text @335,401,712,16 t="Code"
-       generic #dock-basic:code:wrap @301,427,758,0
-     generic #dock-sizes @280,472,800,214
-      generic @301,493,758,22
-       heading @301,493,758,22 t="Tile size"
-      generic @301,527,758,90
-       generic @301,527,758,90
-        generic @301,537,209,70
-         text @301,537,209,16 t="tile_size(32.0)"
-         navigation #dock-small @301,557,209,50 lb="Application dock"
-          button #dock-small:code @310,566,32,32 lb="Editor" tab
-           image @318.8,574.8,14.4,14.4 deco
-           generic @311,599,30,4
-            generic @324,599,4,4
-          button #dock-small:term @348,566,32,32 lb="Terminal" tab
-           image @356.8,574.8,14.4,14.4 deco
-           generic @349,599,30,4
-            generic @362,599,4,4
-          button #dock-small:inbox @386,566,32,32 lb="Inbox" tab
-           image @394.8,574.8,14.4,14.4 deco
-           generic @398.87,560,25.13,20
-            text @407.87,563.5,7.13,13 t="3"
-           generic @387,599,30,4
-            generic @400,599,4,4
-          generic @424,566,1,32
-          button #dock-small:bot @431,566,32,32 lb="Assistant" tab
-           image @439.8,574.8,14.4,14.4 deco
-           generic @432,599,30,4
-            generic @445,599,4,4
-          button #dock-small:cfg @469,566,32,32 lb="Settings" tab
-           image @477.8,574.8,14.4,14.4 deco
-           generic @470,599,30,4
-            generic @483,599,4,4
-        generic @526,527,309,90
-         text @526,527,309,16 t="tile_size(52.0)"
-         navigation #dock-large @526,547,309,70 lb="Application dock"
-          button #dock-large:code @535,556,52,52 lb="Editor" tab
-           image @549.3,570.3,23.4,23.4 deco
-           generic @536,609,50,4
-            generic @559,609,4,4
-          button #dock-large:term @593,556,52,52 lb="Terminal" tab
-           image @607.3,570.3,23.4,23.4 deco
-           generic @594,609,50,4
-            generic @617,609,4,4
-          button #dock-large:inbox @651,556,52,52 lb="Inbox" tab
-           image @665.3,570.3,23.4,23.4 deco
-           generic @683.87,550,25.13,20
-            text @692.87,553.5,7.13,13 t="3"
-           generic @652,609,50,4
-            generic @675,609,4,4
-          generic @709,556,1,52
-          button #dock-large:bot @716,556,52,52 lb="Assistant" tab
-           image @730.3,570.3,23.4,23.4 deco
-           generic @717,609,50,4
-            generic @740,609,4,4
-          button #dock-large:cfg @774,556,52,52 lb="Settings" tab
-           image @788.3,570.3,23.4,23.4 deco
-           generic @775,609,50,4
-            generic @798,609,4,4
-      generic #dock-sizes:code @301,629,758,36
-       button #dock-sizes:code:header @301,629,758,36 lb="Code" tab
-        image #dock-sizes:code:header:chevron @313,640,14,14 deco
-        text @335,639,712,16 t="Code"
-       generic #dock-sizes:code:wrap @301,665,758,0
+      generic @301,259,758,80
+       generic @301,259,758,80
+        navigation #dock-apps @563,259,234,50 lb="Application dock"
+         button #dock-apps:code @567,263,42,42 lb="Editor" tab
+          image @578.55,274.55,18.9,18.9 deco
+          generic @568,297,40,4
+           generic @586,297,4,4
+         button #dock-apps:term @612,263,42,42 lb="Terminal" tab
+          image @623.55,274.55,18.9,18.9 deco
+          generic @613,297,40,4
+           generic @631,297,4,4
+         button #dock-apps:inbox @657,263,42,42 lb="Inbox" tab
+          image @668.55,274.55,18.9,18.9 deco
+          generic @679.87,257,25.13,20
+           text @688.87,260.5,7.13,13 t="3"
+          generic @658,297,40,4
+           generic @676,297,4,4
+         generic @702,263,1,42
+         button #dock-apps:bot @706,263,42,42 lb="Assistant" tab
+          image @717.55,274.55,18.9,18.9 deco
+          generic @707,297,40,4
+           generic @725,297,4,4
+         button #dock-apps:cfg @751,263,42,42 lb="Settings" tab
+          image @762.55,274.55,18.9,18.9 deco
+          generic @752,297,40,4
+           generic @770,297,4,4
+        text #dock-note @626.45,321,107.1,18 t="Opened Assistant"
+      generic @301,351,758,18
+       generic @301,351,758,18
+        text @301,351,6.06,18 t="•"
+        text @315.06,351,743.94,18 t="Each tile is keyed <key>:<id>."
+      generic #dock-basic:code @301,381,758,36
+       button #dock-basic:code:header @301,381,758,36 lb="Code" tab
+        image #dock-basic:code:header:chevron @313,392,14,14 deco
+        text @335,391,712,16 t="Code"
+       generic #dock-basic:code:wrap @301,417,758,0
+     generic #dock-sizes @280,462,800,204
+      generic @301,483,758,22
+       heading @301,483,758,22 t="Tile size"
+      generic @301,517,758,80
+       generic @301,517,758,80
+        generic @301,527,184,60
+         text @301,527,184,16 t="tile_size(32.0)"
+         navigation #dock-small @301,547,184,40 lb="Application dock"
+          button #dock-small:code @305,551,32,32 lb="Editor" tab
+           image @313.8,559.8,14.4,14.4 deco
+           generic @306,575,30,4
+            generic @319,575,4,4
+          button #dock-small:term @340,551,32,32 lb="Terminal" tab
+           image @348.8,559.8,14.4,14.4 deco
+           generic @341,575,30,4
+            generic @354,575,4,4
+          button #dock-small:inbox @375,551,32,32 lb="Inbox" tab
+           image @383.8,559.8,14.4,14.4 deco
+           generic @387.87,545,25.13,20
+            text @396.87,548.5,7.13,13 t="3"
+           generic @376,575,30,4
+            generic @389,575,4,4
+          generic @410,551,1,32
+          button #dock-small:bot @414,551,32,32 lb="Assistant" tab
+           image @422.8,559.8,14.4,14.4 deco
+           generic @415,575,30,4
+            generic @428,575,4,4
+          button #dock-small:cfg @449,551,32,32 lb="Settings" tab
+           image @457.8,559.8,14.4,14.4 deco
+           generic @450,575,30,4
+            generic @463,575,4,4
+        generic @501,517,284,80
+         text @501,517,284,16 t="tile_size(52.0)"
+         navigation #dock-large @501,537,284,60 lb="Application dock"
+          button #dock-large:code @505,541,52,52 lb="Editor" tab
+           image @519.3,555.3,23.4,23.4 deco
+           generic @506,585,50,4
+            generic @529,585,4,4
+          button #dock-large:term @560,541,52,52 lb="Terminal" tab
+           image @574.3,555.3,23.4,23.4 deco
+           generic @561,585,50,4
+            generic @584,585,4,4
+          button #dock-large:inbox @615,541,52,52 lb="Inbox" tab
+           image @629.3,555.3,23.4,23.4 deco
+           generic @647.87,535,25.13,20
+            text @656.87,538.5,7.13,13 t="3"
+           generic @616,585,50,4
+            generic @639,585,4,4
+          generic @670,541,1,52
+          button #dock-large:bot @674,541,52,52 lb="Assistant" tab
+           image @688.3,555.3,23.4,23.4 deco
+           generic @675,585,50,4
+            generic @698,585,4,4
+          button #dock-large:cfg @729,541,52,52 lb="Settings" tab
+           image @743.3,555.3,23.4,23.4 deco
+           generic @730,585,50,4
+            generic @753,585,4,4
+      generic #dock-sizes:code @301,609,758,36
+       button #dock-sizes:code:header @301,609,758,36 lb="Code" tab
+        image #dock-sizes:code:header:chevron @313,620,14,14 deco
+        text @335,619,712,16 t="Code"
+       generic #dock-sizes:code:wrap @301,645,758,0

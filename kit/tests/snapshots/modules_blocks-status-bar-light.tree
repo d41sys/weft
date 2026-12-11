@@ -254,26 +254,26 @@ generic @0,0,1100,900
       generic @301,259,758,58
        generic @301,259,758,58
         contentinfo #statusbar @301,259,758,28
-         generic @304,262,128.69,22
-          button #statusbar-branch @304,262,56.2,22 lb="main" tab
-           image @310,267,12,12 deco
-           text @327,265,27.2,16 t="main"
-          button #statusbar-errors @362.2,262,70.49,22 lb="0 errors" tab
-           status @368.2,267,12,12 lb="Success"
-            generic @368.2,267,12,12
-             generic @371.2,270,6,6
-           text @385.2,265,41.49,16 t="0 errors"
-         generic @432.69,273,403.12,0
-         generic @835.8,262,220.2,22
-          generic @835.8,262,100.4,22
-           text @841.8,265,88.4,16 t="Ln 42, Col 18"
-          generic @938.2,262,46,22
-           text @944.2,265,34,16 t="UTF-8"
-          button #statusbar-fps @986.2,262,69.8,22 lb="120 Hz" tab
-           status @992.2,267,12,12 lb="Info"
-            generic @992.2,267,12,12
-             generic @995.2,270,6,6
-           text @1009.2,265,40.8,16 t="120 Hz"
+         generic @305,263,129.69,20
+          button #statusbar-branch @305,263,56.2,20 lb="main" tab
+           image @311,267,12,12 deco
+           text @328,265,27.2,16 t="main"
+          button #statusbar-errors @364.2,263,70.49,20 lb="0 errors" tab
+           status @370.2,267,12,12 lb="Success"
+            generic @370.2,267,12,12
+             generic @373.2,270,6,6
+           text @387.2,265,41.49,16 t="0 errors"
+         generic @434.69,273,398.12,0
+         generic @832.8,263,222.2,20
+          generic @832.8,263,100.4,20
+           text @838.8,265,88.4,16 t="Ln 42, Col 18"
+          generic @936.2,263,46,20
+           text @942.2,265,34,16 t="UTF-8"
+          button #statusbar-fps @985.2,263,69.8,20 lb="120 Hz" tab
+           status @991.2,267,12,12 lb="Info"
+            generic @991.2,267,12,12
+             generic @994.2,270,6,6
+           text @1008.2,265,40.8,16 t="120 Hz"
         text #statusbar-note @301,299,758,18 t="Press an item"
       generic @301,329,758,18
        generic @301,329,758,18

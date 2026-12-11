@@ -164,8 +164,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,730
-    generic #page-action-bar @280,68,800,714
+   generic @272,60,816,718
+    generic #page-action-bar @280,68,800,702
      generic @280,68,800,92
       heading @280,68,800,34 t="ActionBar"
       text @280,110,800,22 t="Floating contextual bulk-selection command bar (\"3 selected | Archive · Delete | ×\")."
@@ -173,12 +173,12 @@ generic @0,0,1100,900
        generic @280,140,74.33,20
         text @289,143,56.33,14 t="Navigation"
        text @362.33,142,97.28,16 t="weft_kit::ActionBar"
-     generic #action-bar-basic @280,184,800,408
+     generic #action-bar-basic @280,184,800,402
       generic @301,205,758,42
        heading @301,205,758,22 t="On a selection"
        text @301,229,758,18 t="The count, the actions on the selection and a clear button, while anything is selected."
-      generic @301,259,758,212
-       generic @301,259,758,212
+      generic @301,259,758,206
+       generic @301,259,758,206
         generic @301,259,360,128
          generic @306,264,350,118
           option #action-bar-row-0 @306,264,350,28 lb="Q3 report.pdf" tab
@@ -197,51 +197,51 @@ generic @0,0,1100,900
            generic @316,360,16,16
             image @317,361,14,14 deco
            text @340,360,306,16 t="Budget.xlsx"
-        toolbar #action-bar-files @301,399,758,42 lb="Selection actions: 3 selected"
-         generic @308,406,78.69,28
-          text @320,413,54.69,14 t="3 selected"
-         generic @394.69,400,1,40
-         button #action-bar-files:act:move @403.69,406,70.33,28 lb="Move" tab
-          image @411.69,413,14,14 deco
-          text @431.69,412,34.33,16 t="Move"
-         button #action-bar-files:act:share @482.02,406,72.02,28 lb="Share" tab
-          image @490.02,413,14,14 deco
-          text @510.02,412,36.02,16 t="Share"
-         button #action-bar-files:act:delete @562.04,406,75.86,28 lb="Delete" tab
-          image @570.04,413,14,14 deco
-          text @590.04,412,39.86,16 t="Delete"
-         generic @645.9,400,1,40
-         button #action-bar-files:clear @654.9,406,28,28 lb="Clear selection" tab
-          image @661.9,413,14,14 deco
-        text #action-bar-note @301,453,758,18 t="Move: 3 files"
-      generic @301,483,758,40
-       generic @301,483,758,18
-        text @301,483,7.31,18 t="•"
-        text @316.31,483,742.69,18 t="Actions are keyed <key>:act:<id> and the clear button <key>:clear."
-       generic @301,505,758,18
-        text @301,505,7.31,18 t="•"
-        text @316.31,505,742.69,18 t="The app shows it only while the count is above zero, floating over its list."
-      generic #action-bar-basic:code @301,535,758,36
-       button #action-bar-basic:code:header @301,535,758,36 lb="Code" tab
-        image #action-bar-basic:code:header:chevron @313,546,14,14 deco
-        text @335,545,712,16 t="Code"
-       generic #action-bar-basic:code:wrap @301,571,758,0
-     generic #action-bar-label @280,616,800,166
-      generic @301,637,758,22
-       heading @301,637,758,22 t="Own count label"
-      generic @301,671,758,42
-       toolbar #action-bar-rows @301,671,758,42 lb="Selection actions: 12 rows"
-        generic @308,678,63.83,28
-         text @320,685,39.83,14 t="12 rows"
-        generic @379.83,672,1,40
-        button #action-bar-rows:act:export @388.83,678,76.64,28 lb="Export" tab
-         image @396.83,685,14,14 deco
-         text @416.83,684,40.64,16 t="Export"
-        button #action-bar-rows:act:archive @473.47,678,83.46,28 lb="Archive" dis
-         image @481.47,685,14,14 deco dis
-         text @501.47,684,47.46,16 t="Archive" dis
-      generic #action-bar-label:code @301,725,758,36
-       button #action-bar-label:code:header @301,725,758,36 lb="Code" tab
-        image #action-bar-label:code:header:chevron @313,736,14,14 deco
-        text @335,735,712,16 t="Code"
-       generic #action-bar-label:code:wrap @301,761,758,0
+        toolbar #action-bar-files @301,399,758,36 lb="Selection actions: 3 selected"
+         generic @305,403,78.69,28
+          text @317,410,54.69,14 t="3 selected"
+         generic @391.69,400,1,34
+         button #action-bar-files:act:move @400.69,403,70.33,28 lb="Move" tab
+          image @408.69,410,14,14 deco
+          text @428.69,409,34.33,16 t="Move"
+         button #action-bar-files:act:share @479.02,403,72.02,28 lb="Share" tab
+          image @487.02,410,14,14 deco
+          text @507.02,409,36.02,16 t="Share"
+         button #action-bar-files:act:delete @559.04,403,75.86,28 lb="Delete" tab
+          image @567.04,410,14,14 deco
+          text @587.04,409,39.86,16 t="Delete"
+         generic @642.9,400,1,34
+         button #action-bar-files:clear @651.9,403,28,28 lb="Clear selection" tab
+          image @658.9,410,14,14 deco
+        text #action-bar-note @301,447,758,18 t="Move: 3 files"
+      generic @301,477,758,40
+       generic @301,477,758,18
+        text @301,477,7.31,18 t="•"
+        text @316.31,477,742.69,18 t="Actions are keyed <key>:act:<id> and the clear button <key>:clear."
+       generic @301,499,758,18
+        text @301,499,7.31,18 t="•"
+        text @316.31,499,742.69,18 t="The app shows it only while the count is above zero, floating over its list."
+      generic #action-bar-basic:code @301,529,758,36
+       button #action-bar-basic:code:header @301,529,758,36 lb="Code" tab
+        image #action-bar-basic:code:header:chevron @313,540,14,14 deco
+        text @335,539,712,16 t="Code"
+       generic #action-bar-basic:code:wrap @301,565,758,0
+     generic #action-bar-label @280,610,800,160
+      generic @301,631,758,22
+       heading @301,631,758,22 t="Own count label"
+      generic @301,665,758,36
+       toolbar #action-bar-rows @301,665,758,36 lb="Selection actions: 12 rows"
+        generic @305,669,63.83,28
+         text @317,676,39.83,14 t="12 rows"
+        generic @376.83,666,1,34
+        button #action-bar-rows:act:export @385.83,669,76.64,28 lb="Export" tab
+         image @393.83,676,14,14 deco
+         text @413.83,675,40.64,16 t="Export"
+        button #action-bar-rows:act:archive @470.47,669,83.46,28 lb="Archive" dis
+         image @478.47,676,14,14 deco dis
+         text @498.47,675,47.46,16 t="Archive" dis
+      generic #action-bar-label:code @301,713,758,36
+       button #action-bar-label:code:header @301,713,758,36 lb="Code" tab
+        image #action-bar-label:code:header:chevron @313,724,14,14 deco
+        text @335,723,712,16 t="Code"
+       generic #action-bar-label:code:wrap @301,749,758,0

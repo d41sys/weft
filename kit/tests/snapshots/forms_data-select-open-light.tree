@@ -210,8 +210,9 @@ generic @0,0,1100,900
       generic @301,259,758,66
        generic @301,259,758,66
         combobox #select-region @301,259,280,36 lb="Choose a region" tab
-         text @314,269.5,232,15 t="Choose a region"
-         image @554,270,14,14 deco
+         text @314,269.5,227,15 t="Choose a region"
+         generic #select-region:chevron @549,263,28,28
+          image @556,270,14,14 deco
         text #select-readout @301,307,758,18 t="Region: none"
       generic #select-basic:code @301,337,758,36
        button #select-basic:code:header @301,337,758,36 lb="Code" tab
@@ -223,8 +224,9 @@ generic @0,0,1100,900
        heading @301,439,758,22 t="Groups, separators and disabled options"
       generic @301,473,758,36
        combobox #select-theme @301,473,280,36 lb="System" tab
-        text @314,483.5,232,15 t="System"
-        image @554,484,14,14 deco
+        text @314,483.5,227,15 t="System"
+        generic #select-theme:chevron @549,477,28,28
+         image @556,484,14,14 deco
       generic @301,521,758,18
        generic @301,521,758,18
         text @301,521,6.06,18 t="•"
