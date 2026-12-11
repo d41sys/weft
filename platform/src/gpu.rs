@@ -33,19 +33,20 @@ pub struct Gpu {
     #[cfg_attr(target_family = "wasm", allow(dead_code))]
     instance: wgpu::Instance,
     /// Set when the device is lost (the driver reset, the GPU was removed, the system took it
-    /// back): everything made with it is gone, and `recover` makes it again.
+    /// back): everything made with it is gone and has to be made again.
     lost: Arc<AtomicBool>,
 }
 
-/// Has `lost` set when `device` is lost, and keeps the device's errors from ending the process
-/// while it is: a device that is gone answers every call with an error, and the window is
-/// about to make a new one. Any other error ends the process as wgpu's own handler does.
-fn watch_loss(device: &wgpu::Device) -> Arc<AtomicBool> {
+/// Records device loss and wakes the host when the browser tells it between turns. A lost
+/// device answers every call with an error; other errors still end the run as wgpu's own
+/// handler does.
+fn watch_loss(device: &wgpu::Device, wake: impl Fn() + Send + 'static) -> Arc<AtomicBool> {
     let lost = Arc::new(AtomicBool::new(false));
     let flag = lost.clone();
     device.set_device_lost_callback(move |reason, message| {
         eprintln!("weft: the GPU device was lost ({reason:?}): {message}");
         flag.store(true, Ordering::Release);
+        wake();
     });
     let flag = lost.clone();
     device.on_uncaptured_error(Arc::new(move |error: wgpu::Error| {
@@ -77,9 +78,24 @@ fn device_description(adapter: &wgpu::Adapter) -> wgpu::DeviceDescriptor<'static
     }
 }
 
-#[cfg(not(target_family = "wasm"))]
-fn request_device(adapter: &wgpu::Adapter) -> Result<(wgpu::Device, wgpu::Queue), String> {
-    pollster::block_on(adapter.request_device(&device_description(adapter)))
+async fn request_adapter(
+    instance: &wgpu::Instance,
+    surface: Option<&wgpu::Surface<'_>>,
+) -> Result<wgpu::Adapter, String> {
+    instance
+        .request_adapter(&wgpu::RequestAdapterOptions {
+            power_preference: wgpu::PowerPreference::HighPerformance,
+            compatible_surface: surface,
+            ..Default::default()
+        })
+        .await
+        .map_err(|e| format!("no GPU adapter: {e}"))
+}
+
+async fn request_device(adapter: &wgpu::Adapter) -> Result<(wgpu::Device, wgpu::Queue), String> {
+    adapter
+        .request_device(&device_description(adapter))
+        .await
         .map_err(|e| format!("no GPU device: {e}"))
 }
 
@@ -91,16 +107,11 @@ impl Gpu {
         let surface = instance
             .create_surface(window.clone())
             .map_err(|e| format!("cannot create the surface: {e}"))?;
-        let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
-            power_preference: wgpu::PowerPreference::HighPerformance,
-            compatible_surface: Some(&surface),
-            ..Default::default()
-        }))
-        .map_err(|e| format!("no GPU adapter: {e}"))?;
-        let (device, queue) = request_device(&adapter)?;
+        let adapter = pollster::block_on(request_adapter(&instance, Some(&surface)))?;
+        let (device, queue) = pollster::block_on(request_device(&adapter))?;
         Ok((
             Gpu {
-                lost: watch_loss(&device),
+                lost: watch_loss(&device, || {}),
                 adapter,
                 device,
                 queue,
@@ -126,21 +137,16 @@ impl Gpu {
     /// was made with the old device (surfaces configured with it, renderers, textures) is to be
     /// made again by their owners (`Surf::rebuild`).
     pub fn recover(&mut self, compatible: Option<&wgpu::Surface<'_>>) -> Result<(), String> {
-        let (device, queue) = match request_device(&self.adapter) {
-            Ok(made) => made,
-            Err(_) => {
-                self.adapter = pollster::block_on(self.instance.request_adapter(
-                    &wgpu::RequestAdapterOptions {
-                        power_preference: wgpu::PowerPreference::HighPerformance,
-                        compatible_surface: compatible,
-                        ..Default::default()
-                    },
-                ))
-                .map_err(|e| format!("no GPU adapter: {e}"))?;
-                request_device(&self.adapter)?
+        let (device, queue) = pollster::block_on(async {
+            match request_device(&self.adapter).await {
+                Ok(made) => Ok(made),
+                Err(_) => {
+                    self.adapter = request_adapter(&self.instance, compatible).await?;
+                    request_device(&self.adapter).await
+                }
             }
-        };
-        self.lost = watch_loss(&device);
+        })?;
+        self.lost = watch_loss(&device, || {});
         self.device = device;
         self.queue = queue;
         Ok(())
@@ -176,14 +182,10 @@ impl Gpu {
         static INIT: std::sync::Mutex<()> = std::sync::Mutex::new(());
         let _guard = INIT.lock().unwrap_or_else(|e| e.into_inner());
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
-        let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
-            power_preference: wgpu::PowerPreference::HighPerformance,
-            ..Default::default()
-        }))
-        .map_err(|e| format!("no GPU adapter: {e}"))?;
-        let (device, queue) = request_device(&adapter)?;
+        let adapter = pollster::block_on(request_adapter(&instance, None))?;
+        let (device, queue) = pollster::block_on(request_device(&adapter))?;
         Ok(Gpu {
-            lost: watch_loss(&device),
+            lost: watch_loss(&device, || {}),
             adapter,
             device,
             queue,
@@ -192,8 +194,7 @@ impl Gpu {
     }
 }
 
-/// The device of the page, made once for its canvas. A browser has no blocking calls, so it is
-/// asked for with `await`.
+/// Browser GPU requests must finish outside the event callback that started them.
 #[cfg(target_family = "wasm")]
 impl Gpu {
     /// The device for `canvas` and the surface that presents to it: WebGPU where the browser has
@@ -202,12 +203,19 @@ impl Gpu {
     /// meets a canvas no one has taken.
     pub async fn for_canvas(
         canvas: &web_sys::HtmlCanvasElement,
+        wake: impl Fn() + Clone + Send + 'static,
     ) -> Result<(Gpu, wgpu::Surface<'static>), String> {
-        match Gpu::webgpu(canvas).await {
+        let instance = Gpu::instance(wgpu::Backends::BROWSER_WEBGPU);
+        match Gpu::canvas_device(instance, canvas, true, wake.clone()).await {
             Ok(found) => Ok(found),
-            Err(webgpu) => Gpu::webgl(canvas).await.map_err(|webgl| {
-                format!("this browser has neither WebGPU ({webgpu}) nor WebGL2 ({webgl})")
-            }),
+            Err(webgpu) => {
+                let instance = Gpu::instance(wgpu::Backends::GL);
+                Gpu::canvas_device(instance, canvas, false, wake)
+                    .await
+                    .map_err(|webgl| {
+                        format!("this browser has neither WebGPU ({webgpu}) nor WebGL2 ({webgl})")
+                    })
+            }
         }
     }
 
@@ -218,57 +226,42 @@ impl Gpu {
         })
     }
 
-    async fn request(
-        instance: &wgpu::Instance,
-        surface: Option<&wgpu::Surface<'_>>,
-    ) -> Result<(wgpu::Adapter, wgpu::Device, wgpu::Queue), String> {
-        let adapter = instance
-            .request_adapter(&wgpu::RequestAdapterOptions {
-                power_preference: wgpu::PowerPreference::HighPerformance,
-                compatible_surface: surface,
-                ..Default::default()
-            })
-            .await
-            .map_err(|e| format!("no GPU adapter: {e}"))?;
-        let (device, queue) = adapter
-            .request_device(&device_description(&adapter))
-            .await
-            .map_err(|e| format!("no GPU device: {e}"))?;
-        Ok((adapter, device, queue))
+    /// Asks for another adapter and device without changing the canvas's kind of context.
+    pub(crate) fn recover_canvas<F: Fn() + Send + 'static>(
+        &self,
+        canvas: web_sys::HtmlCanvasElement,
+        wake: F,
+    ) -> impl Future<Output = Result<(Gpu, wgpu::Surface<'static>), String>> + use<F> {
+        let instance = self.instance.clone();
+        let webgpu = self.adapter.get_info().backend == wgpu::Backend::BrowserWebGpu;
+        async move { Gpu::canvas_device(instance, &canvas, webgpu, wake).await }
     }
 
-    async fn webgpu(
+    async fn canvas_device(
+        instance: wgpu::Instance,
         canvas: &web_sys::HtmlCanvasElement,
+        webgpu: bool,
+        wake: impl Fn() + Send + 'static,
     ) -> Result<(Gpu, wgpu::Surface<'static>), String> {
-        let instance = Gpu::instance(wgpu::Backends::BROWSER_WEBGPU);
-        let (adapter, device, queue) = Gpu::request(&instance, None).await?;
-        let surface = instance
-            .create_surface(wgpu::SurfaceTarget::Canvas(canvas.clone()))
-            .map_err(|e| format!("cannot create the surface: {e}"))?;
+        let surface = || {
+            instance
+                .create_surface(wgpu::SurfaceTarget::Canvas(canvas.clone()))
+                .map_err(|e| format!("cannot create the surface: {e}"))
+        };
+        let (adapter, device, queue, surface) = if webgpu {
+            let adapter = request_adapter(&instance, None).await?;
+            let (device, queue) = request_device(&adapter).await?;
+            (adapter, device, queue, surface()?)
+        } else {
+            // WebGL2 makes the adapter from the canvas's own context.
+            let surface = surface()?;
+            let adapter = request_adapter(&instance, Some(&surface)).await?;
+            let (device, queue) = request_device(&adapter).await?;
+            (adapter, device, queue, surface)
+        };
         Ok((
             Gpu {
-                lost: watch_loss(&device),
-                adapter,
-                device,
-                queue,
-                instance,
-            },
-            surface,
-        ))
-    }
-
-    async fn webgl(
-        canvas: &web_sys::HtmlCanvasElement,
-    ) -> Result<(Gpu, wgpu::Surface<'static>), String> {
-        let instance = Gpu::instance(wgpu::Backends::GL);
-        // WebGL2 makes the adapter from the canvas's own context.
-        let surface = instance
-            .create_surface(wgpu::SurfaceTarget::Canvas(canvas.clone()))
-            .map_err(|e| format!("cannot create the surface: {e}"))?;
-        let (adapter, device, queue) = Gpu::request(&instance, Some(&surface)).await?;
-        Ok((
-            Gpu {
-                lost: watch_loss(&device),
+                lost: watch_loss(&device, wake),
                 adapter,
                 device,
                 queue,
@@ -289,6 +282,7 @@ pub struct Surf {
     device: wgpu::Device,
     queue: wgpu::Queue,
     pub renderer: Renderer,
+    lost: Arc<AtomicBool>,
     /// The ways the surface can be composited with what is behind the window.
     alpha_modes: Vec<wgpu::CompositeAlphaMode>,
     /// The ways it can present, and the choice of vsync the present mode is made from.
@@ -342,6 +336,7 @@ impl Surf {
             config,
             device: gpu.device.clone(),
             queue: gpu.queue.clone(),
+            lost: gpu.lost.clone(),
             renderer,
             timer: None,
             alpha_modes: caps.alpha_modes,
@@ -368,7 +363,7 @@ impl Surf {
             OutputSpace::DisplayP3 => space.surface(),
             OutputSpace::Srgb => wgpu::SurfaceColorSpace::Auto,
         };
-        self.surface.configure(&self.device, &self.config);
+        self.configure();
         self.renderer.set_output_space(space);
         true
     }
@@ -382,7 +377,7 @@ impl Surf {
             return false;
         }
         self.config.present_mode = mode;
-        self.surface.configure(&self.device, &self.config);
+        self.configure();
         true
     }
 
@@ -395,7 +390,15 @@ impl Surf {
     /// after the old one was lost. The next frame is drawn whole.
     #[cfg(not(target_family = "wasm"))]
     pub fn rebuild(&mut self, gpu: &Gpu) -> Result<(), String> {
-        let surface = gpu.surface(&self.window)?;
+        self.rebuild_on(gpu, gpu.surface(&self.window)?)
+    }
+
+    /// Gives the window a surface and renderer made with the replacement device.
+    pub(crate) fn rebuild_on(
+        &mut self,
+        gpu: &Gpu,
+        surface: wgpu::Surface<'static>,
+    ) -> Result<(), String> {
         let caps = surface.get_capabilities(&gpu.adapter);
         if !caps.formats.contains(&self.config.format) {
             self.config.format = caps
@@ -425,6 +428,7 @@ impl Surf {
         self.surface = surface;
         self.device = gpu.device.clone();
         self.queue = gpu.queue.clone();
+        self.lost = gpu.lost.clone();
         self.renderer = Renderer::new(&gpu.device, &gpu.queue, self.config.format);
         self.renderer.prewarm(&gpu.device);
         if self.config.color_space == wgpu::SurfaceColorSpace::DisplayP3 {
@@ -462,7 +466,7 @@ impl Surf {
         };
         if self.config.alpha_mode != mode {
             self.config.alpha_mode = mode;
-            self.surface.configure(&self.device, &self.config);
+            self.configure();
             self.renderer.invalidate();
         }
         transparent
@@ -487,9 +491,16 @@ impl Surf {
         }
         self.config.width = width;
         self.config.height = height;
-        self.surface.configure(&self.device, &self.config);
+        self.configure();
         self.renderer.invalidate();
         true
+    }
+
+    fn configure(&self) {
+        // Keep changes to the configuration while the browser is making a new device.
+        if !self.lost.load(Ordering::Acquire) {
+            self.surface.configure(&self.device, &self.config);
+        }
     }
 
     /// Draws `list` and presents it. `None` when no frame could be acquired (occluded, or the
@@ -507,13 +518,13 @@ impl Surf {
         let frame = match self.surface.get_current_texture() {
             wgpu::CurrentSurfaceTexture::Success(frame) => frame,
             wgpu::CurrentSurfaceTexture::Suboptimal(frame) => {
-                self.surface.configure(&self.device, &self.config);
+                self.configure();
                 self.renderer.invalidate();
                 self.window.request_redraw();
                 frame
             }
             wgpu::CurrentSurfaceTexture::Outdated | wgpu::CurrentSurfaceTexture::Lost => {
-                self.surface.configure(&self.device, &self.config);
+                self.configure();
                 self.renderer.invalidate();
                 self.window.request_redraw();
                 return None;
@@ -571,6 +582,26 @@ mod tests {
             size: Size::new(96.0, 64.0),
             scale: 1.0,
         }
+    }
+
+    #[test]
+    fn device_loss_wakes_a_waiting_host_once() {
+        let Ok(mut gpu) = Gpu::headless() else {
+            eprintln!("no GPU adapter: skipped");
+            return;
+        };
+        let (wake, host) = std::sync::mpsc::channel();
+        // As `recover` does, so `Drop for Gpu` sees the loss and does not wait on a gone device.
+        gpu.lost = watch_loss(&gpu.device, move || wake.send(()).unwrap());
+        let lost = gpu.lost.clone();
+        assert!(host.try_recv().is_err(), "a live device woke the host");
+
+        gpu.device.destroy();
+        let _ = gpu.device.poll(wgpu::PollType::Poll);
+        host.try_recv().expect("device loss did not wake the host");
+        assert!(lost.load(Ordering::Acquire));
+        let _ = gpu.device.poll(wgpu::PollType::Poll);
+        assert!(host.try_recv().is_err(), "one loss woke the host twice");
     }
 
     /// A lost device is noticed, a new one is made, and what is drawn with it is the picture the

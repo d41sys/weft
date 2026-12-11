@@ -35,6 +35,9 @@ pub(crate) enum HostEvent {
     /// The page says something the window library does not (the web).
     #[cfg(target_family = "wasm")]
     Page(crate::web::PageEvent),
+    /// The page's GPU was lost or the request for its replacement answered.
+    #[cfg(target_family = "wasm")]
+    GpuChanged,
 }
 
 impl From<Event> for HostEvent {

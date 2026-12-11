@@ -207,7 +207,7 @@ macOS is the reference. Windows, Linux, the web, Android and iOS use the same en
 | The languages the person prefers (`weft_platform::locale`, `Runtime::set_system_locales`): the catalog (JSON, checked at build with `weft-catalog`) and the numbers, dates and lists of the first language with data | yes (`NSLocale.preferredLanguages`, followed live) | yes (the user's UI languages, read again on focus) | `LANGUAGE`, `LC_ALL`, `LC_MESSAGES`, `LANG` (read once) | `navigator.languages`, followed live | yes (`Configuration.getLocales`, read again on focus) | yes (`NSLocale.preferredLanguages`, followed live) |
 | Double-click time, wheel lines | yes | yes | no (0.5 s, 120 px a notch) | no (0.5 s, 120 px a notch) | no (0.5 s) | no (0.5 s) |
 | Vsync choice and 60 fps cap for motion nothing steers (`Pacing`, `WEFT_VSYNC`, `WEFT_FRAME_CAP`, the variables read by debug builds only) | yes | yes | yes | the display decides (`requestAnimationFrame`): the choice is ignored | yes | yes |
-| Device loss: the device is made again and the frame is redrawn | yes | yes | yes | no (`Unsupported`: the loss is logged) | yes | yes |
+| Device loss: the device is made again and the frame is redrawn | yes | yes | yes | WebGPU (live device-loss check pending) | yes | yes |
 | GPU memory given back while the window is hidden | yes | yes | yes | no | Vulkan (GLES) | Metal |
 | Menu bar | native | native window menu; chords handled by the host | none; chords handled by the host | none; chords handled by the host | none (`Unsupported`) | none (`Unsupported`) |
 | Window level, borderless, placement | yes | always-on-top, borderless, placement | X11 yes; Wayland: the compositor places and stacks | no | no | no |
