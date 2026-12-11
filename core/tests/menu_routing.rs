@@ -236,3 +236,41 @@ fn a_fresh_secondary_window_routes_menu_chords_to_el_shortcuts_before_first_layo
     assert!(w.logs().0.is_empty());
     assert_eq!(scoped_panel.borrow().state().log, ["panel scoped find"]);
 }
+
+#[test]
+fn in_the_main_window_a_menu_chord_runs_its_el_shortcut_before_the_window_table() {
+    let mut main = Runtime::new(
+        Main::default(),
+        |_: &Main, _: &Cx| {
+            col()
+                .shortcuts(
+                    Shortcuts::new().bind("mod+f", "scoped-find", |s: &mut Main, _| {
+                        s.log.push("scoped find")
+                    }),
+                )
+                .child(text("main"))
+        },
+        (300.0, 200.0),
+        1.0,
+        false,
+    );
+    main.set_shortcuts(
+        Shortcuts::new()
+            .bind("mod+n", "new", |s: &mut Main, _| s.log.push("main new"))
+            .bind("mod+f", "find", |s: &mut Main, _| s.log.push("main find")),
+    );
+    main.set_menu_bar(bar);
+    let main = Rc::new(RefCell::new(main));
+    let scene: SharedScene = main.clone();
+    let choose = |path: &[&str]| {
+        let (id, chord) = match main.borrow_mut().menu_bar().expect("a bar").find(path) {
+            Some(Found::Item(i)) => (i.id, i.key.clone()),
+            other => panic!("no item at {path:?}: {other:?}"),
+        };
+        route_menu(Some(&scene), &scene, id, chord.as_ref())
+    };
+    assert_eq!(choose(&["File", "Find"]), MenuTarget::Main);
+    // A chord no scoped table binds still runs the item's own action.
+    assert_eq!(choose(&["File", "New"]), MenuTarget::Main);
+    assert_eq!(main.borrow().state().log, ["scoped find", "main new"]);
+}

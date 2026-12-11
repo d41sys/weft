@@ -353,6 +353,18 @@ impl MenuBar {
         self.standard_titles.title(item, &self.app)
     }
 
+    /// The chord the item numbered `id` shows, in this bar or any menu inside it.
+    pub fn chord_of(&self, id: u32) -> Option<&KeyEvent> {
+        fn walk(menu: &Menu, id: u32) -> Option<&KeyEvent> {
+            menu.entries.iter().find_map(|entry| match entry {
+                Entry::Item(item) if item.id == id => item.key.as_ref(),
+                Entry::Submenu(sub) => walk(sub, id),
+                _ => None,
+            })
+        }
+        self.menus.iter().find_map(|menu| walk(menu, id))
+    }
+
     /// The item at `path`, the title of a menu first.
     pub fn find(&self, path: &[&str]) -> Option<Found<'_>> {
         let (first, rest) = path.split_first()?;

@@ -231,9 +231,26 @@ impl RuntimeCore {
         }
     }
 
-    /// An item the app made was chosen: runs what it stands for, as a handler runs.
+    /// An item the app made was chosen: runs what it stands for, as a handler runs. An item that
+    /// shows a chord stands for that chord, so an `El::shortcuts` table from the focus outward
+    /// that binds it answers first, as the key press would.
     pub(crate) fn menu_chosen(&mut self, id: u32) {
         self.refresh_app();
+        let chord = self
+            .app
+            .bar_model
+            .as_ref()
+            .and_then(|bar| bar.chord_of(id))
+            .cloned();
+        if let Some(chord) = chord {
+            self.ensure_layout();
+            let focus = self.focus.and_then(|id| self.index_of(id));
+            if let Some(action) = self.scoped_shortcut_action(focus, &chord) {
+                self.act(|s, a| action(s, a));
+                self.settle_focus();
+                return;
+            }
+        }
         let action = self.app.actions.get(id as usize).cloned().flatten();
         if let Some(action) = action {
             self.act(|s, a| action(s, a));

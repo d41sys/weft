@@ -240,7 +240,11 @@ impl RuntimeCore {
             .or_else(|| self.shortcuts.as_ref()?.action_for(ev))
     }
 
-    fn scoped_shortcut_action(&self, focus: Option<usize>, ev: &KeyEvent) -> Option<Handler> {
+    pub(super) fn scoped_shortcut_action(
+        &self,
+        focus: Option<usize>,
+        ev: &KeyEvent,
+    ) -> Option<Handler> {
         let mut at = if let Some(top) = self.top_overlay() {
             match focus {
                 Some(f) if self.within(f, top) => Some(f),
