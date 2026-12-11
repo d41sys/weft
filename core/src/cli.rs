@@ -22,13 +22,13 @@
 //!   in a debug build a window applies each change saved to it, with no rebuild.
 //!
 //! With none of `--snap`, `--tree` and `--script` the example opens a window. An argument that is
-//! not an option (it does not begin with `-`) is a link or a file the launch hands the app, which
-//! a window's launch gives to `on_open` (see `Runtime::claim_scheme`).
+//! not an option (it does not begin with `-`) and not the value of one is a link or a file the
+//! launch hands the app, which a window's launch gives to `on_open` (see `Runtime::claim_scheme`).
 
 use std::path::{Path, PathBuf};
 
 use crate::script::{self, Options};
-use crate::{Cx, El, Runtime, run_with};
+use crate::{Cx, El, Runtime, run_opening};
 
 /// Parsed command-line arguments accepted by examples and headless runs.
 #[derive(Clone, Debug, PartialEq)]
@@ -53,6 +53,9 @@ pub struct Args {
     pub film: Option<PathBuf>,
     /// Theme file path to load and watch (`--theme`).
     pub theme: Option<PathBuf>,
+    /// Links and files the launch hands the app: the arguments that are neither options nor
+    /// their values.
+    pub targets: Vec<String>,
 }
 
 impl Default for Args {
@@ -68,6 +71,7 @@ impl Default for Args {
             trace: None,
             film: None,
             theme: None,
+            targets: Vec::new(),
         }
     }
 }
@@ -124,8 +128,8 @@ impl Args {
                 "--trace" => out.trace = Some(PathBuf::from(value("--trace")?)),
                 "--film" => out.film = Some(PathBuf::from(value("--film")?)),
                 "--theme" => out.theme = Some(PathBuf::from(value("--theme")?)),
-                // A link or a file: the window's launch reads it for `on_open` itself.
-                other if !other.starts_with('-') => {}
+                // A link or a file: the window's launch hands it to `on_open`.
+                other if !other.starts_with('-') => out.targets.push(other.to_owned()),
                 other => return Err(format!("unknown argument `{other}`")),
             }
         }
@@ -192,7 +196,7 @@ impl Args {
             }
         };
         if windowed {
-            return run_with(title, size, state, view, setup);
+            return run_opening(title, size, state, view, setup, &self.targets);
         }
         let mut rt = Runtime::new(state, view, size, self.scale, self.dark);
         setup(&mut rt);
@@ -286,9 +290,23 @@ mod tests {
             a,
             Args {
                 dark: true,
+                targets: vec!["notes://new".into(), "draft.txt".into()],
                 ..Args::default()
             }
         );
+    }
+
+    #[test]
+    fn the_value_of_an_option_is_not_a_file_to_open() {
+        let dir = std::env::temp_dir().join(format!("weft-cli-theme-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let theme = dir.join("look.theme");
+        std::fs::write(&theme, "").unwrap();
+        let a = parse(&["--theme", theme.to_str().unwrap(), "weft-gallery://x"]).unwrap();
+        let targets =
+            weft_platform::launch::targets_from_args(&a.targets, &["weft-gallery".into()]);
+        std::fs::remove_dir_all(&dir).ok();
+        assert_eq!(targets, [crate::OpenTarget::Url("weft-gallery://x".into())]);
     }
 
     #[test]
