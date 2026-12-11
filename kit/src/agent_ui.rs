@@ -26,7 +26,7 @@ use crate::choice::Tone;
 use crate::code_block::CodeBlock;
 use crate::diff::DiffModel;
 use crate::diff_view::{Diff, DiffLabels, rows_height};
-use crate::disclosure::{Disclosure, disclosure_gutter};
+use crate::disclosure::{Disclosure, disclosure_gutter, disclosure_row_h};
 use crate::divider::Divider;
 use crate::hover::{HoverCard, HoverModel};
 use crate::look::{
@@ -215,10 +215,12 @@ impl<S: 'static> ReasoningCard<S> {
             .live(self.thinking.is_some());
         if let Some(words) = self.thinking {
             // What is being worked on now follows the title, quiet and cut to the row.
+            // Open, the step is in the list under it and the header does not say it again.
             if let Some(now) = self
                 .steps
                 .iter()
                 .find(|s| s.status == ReasoningStepStatus::Active)
+                .filter(|_| !self.open)
             {
                 trigger = trigger
                     .detail(now.label.clone())
@@ -286,7 +288,12 @@ impl<S: 'static> ReasoningCard<S> {
             return col()
                 .key(self.key)
                 .w_full()
-                .child(trigger.build(cx).radius(t.radii.medium))
+                .child(
+                    trigger
+                        .build(cx)
+                        .min_h(disclosure_row_h(t))
+                        .radius(t.radii.medium),
+                )
                 .child(disclosure_body(key_str, t, body));
         }
 
@@ -373,7 +380,8 @@ pub(crate) fn timeline<S: 'static>(cx: &Cx, key: &str, steps: Vec<ReasoningStep>
                     .animate(quick(t)),
             );
         }
-        let size = t.text.xs.size;
+        // A step reads at the size of the row titles over it; its time is a meta figure.
+        let size = t.text.sm.size;
         // The step being worked on reads strongest; its live dot says it is the one.
         let (ink, weight) = match st.status {
             ReasoningStepStatus::Active => (c.text_strong, t.text.weight.medium),
@@ -397,7 +405,7 @@ pub(crate) fn timeline<S: 'static>(cx: &Cx, key: &str, steps: Vec<ReasoningStep>
                 text(dur)
                     .shrink(0.0)
                     .family(Family::Mono)
-                    .font_size(size)
+                    .font_size(t.text.xs.size)
                     .color(c.text_muted)
                     .wrap(false),
             );
@@ -407,7 +415,7 @@ pub(crate) fn timeline<S: 'static>(cx: &Cx, key: &str, steps: Vec<ReasoningStep>
                 .key(sk)
                 .w_full()
                 .align(Align::Start)
-                .gap(t.spacing.s2 + 2.0)
+                .gap(t.spacing.s2)
                 .enter(reveal_slip(-4.0))
                 .child(rail)
                 .child(
@@ -1112,7 +1120,7 @@ fn call_row<S: 'static>(
     let head = head
         .build(cx)
         .value_text(status.to_string())
-        .min_h(32.0)
+        .min_h(disclosure_row_h(t))
         .radius(t.radii.medium);
     let body = call.open.then(|| {
         col()

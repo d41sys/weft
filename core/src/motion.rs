@@ -262,7 +262,7 @@ impl Transition {
     }
 
     /// Where the band of a text's sheen (`El::text_sheen`) is while away: 0 just before the
-    /// line's start, 1 just past its end, on the screen 1. An `enter` of `sweep(-0.5)` on a
+    /// words' start, 1 just past their end, on the screen 1. An `enter` of `sweep(-0.5)` on a
     /// motion that repeats for ever (`Motion::linear(…).repeat(Repeat::Forever, false)`) runs
     /// the band along the words over and over on the renderer's clock, with no view run, and
     /// rests a third of each pass before the start. Under reduced motion it does not move.

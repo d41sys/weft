@@ -11,9 +11,9 @@ use std::rc::Rc;
 use common::{has, key, node};
 use weft::{Cx, El, KeyEvent, Runtime, col};
 use weft_kit::{
-    AgentBody, AgentChat, AgentChatWords, AgentContext, AgentSession, AgentTool, Approval,
-    ApprovalChoice, ContextWords, Outgoing, ServerState, Suggestion, ToolCall, ToolCallWords,
-    ToolDetail, ToolServer, ToolStatus, TurnStatus,
+    AgentBody, AgentChat, AgentChatWords, AgentContext, AgentOption, AgentSession, AgentTool,
+    Approval, ApprovalChoice, ContextWords, Outgoing, ServerState, SessionSummary, Suggestion,
+    ToolCall, ToolCallWords, ToolDetail, ToolServer, ToolStatus, TurnStatus,
 };
 
 struct App {
@@ -22,6 +22,8 @@ struct App {
     answers: Vec<(String, ApprovalChoice)>,
     stops: usize,
     toggled: Vec<(String, bool)>,
+    /// The chat's width; with a width, the session list shows too.
+    width: Option<f32>,
 }
 
 fn read(s: &App) -> &AgentSession<App> {
@@ -77,9 +79,19 @@ fn words() -> AgentChatWords {
 }
 
 fn view(s: &App, cx: &Cx) -> El<App> {
-    col().w(900.0).h(700.0).child(
-        AgentChat::new("chat", words(), read, write)
-            .commands([
+    let mut chat = AgentChat::new("chat", words(), read, write);
+    if let Some(w) = s.width {
+        chat = chat
+            .width_hint(w)
+            .sessions([SessionSummary::new("a", "Fold the sidebar", "now")], "a")
+            .models([AgentOption::new("opus", "Opus")])
+            .efforts([AgentOption::new("medium", "Medium effort")])
+            .on_attach(|_: &mut App, _| {});
+    }
+    // The window's root fills the window; the chat is as wide as the box in it.
+    col().child(
+        col().w(s.width.unwrap_or(900.0)).h(700.0).child(
+            chat.commands([
                 Suggestion::new("/test").text("/test "),
                 Suggestion::new("/review").text("/review "),
             ])
@@ -101,6 +113,7 @@ fn view(s: &App, cx: &Cx) -> El<App> {
             .on_server(|s: &mut App, _, id, on| s.toggled.push((format!("server:{id}"), on)))
             .on_connect(|s: &mut App, _, id, on| s.toggled.push((format!("connect:{id}"), on)))
             .build(s, cx),
+        ),
     )
 }
 
@@ -112,9 +125,10 @@ fn app(chat: AgentSession<App>) -> Runtime<App> {
             answers: Vec::new(),
             stops: 0,
             toggled: Vec::new(),
+            width: None,
         },
         view,
-        (900.0, 700.0),
+        (1400.0, 700.0),
         1.0,
         false,
     );
@@ -173,6 +187,55 @@ fn context_panel_opens_and_its_controls_answer() {
         rt.rect_of("chat:context:panel").is_none(),
         "the panel is gone"
     );
+}
+
+/// With the session list and the context panel open, nothing is cut: where all three fit, the
+/// panel stands beside the transcript; where they do not, it lies over it, and the transcript
+/// and its composer keep their width.
+#[test]
+fn a_narrow_chat_lays_the_context_panel_over_the_transcript() {
+    for (width, beside) in [(1300.0, true), (760.0, false)] {
+        let mut rt = app(AgentSession::new());
+        rt.update(|s, _| s.width = Some(width));
+        settle(&mut rt);
+        assert!(rt.press_key("chat:context"));
+        settle(&mut rt);
+        let main = rt.rect_of("chat:main").expect("the transcript");
+        let panel = rt.rect_of("chat:context:panel").expect("the panel");
+        assert!(
+            main.w >= 360.0,
+            "{width}: the transcript keeps its room: {main:?}"
+        );
+        assert!(
+            panel.x + panel.w <= width + 0.5,
+            "{width}: the panel is in the chat: {panel:?}"
+        );
+        if beside {
+            assert!(
+                main.x + main.w <= panel.x + 0.5,
+                "{width}: the panel is beside the transcript"
+            );
+        } else {
+            assert!(
+                panel.x < main.x + main.w,
+                "{width}: the panel lies over the transcript"
+            );
+        }
+        // Every control of the composer is inside the transcript's column.
+        for k in [
+            "chat:send",
+            "chat:composer:send",
+            "chat:context",
+            "chat:effort",
+        ] {
+            if let Some(r) = rt.rect_of(k) {
+                assert!(
+                    r.x + r.w <= main.x + main.w + 0.5,
+                    "{width}: {k} is not cut: {r:?} in {main:?}"
+                );
+            }
+        }
+    }
 }
 
 /// A session of `turns` questions and answers, the last answer streaming.

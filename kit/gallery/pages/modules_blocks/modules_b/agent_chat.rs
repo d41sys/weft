@@ -21,6 +21,9 @@ use crate::doc::{DocPage, Example, demos, readout};
 /// The chat's key.
 const CHAT: &str = "chat";
 
+/// What the gallery takes from the window's width around the chat's frame.
+const CHROME: f32 = 342.0;
+
 /// How often the script steps, in seconds.
 const BEAT: f32 = 0.08;
 
@@ -681,6 +684,9 @@ pub fn agent_chat(s: &App, cx: &Cx) -> El<App> {
             st.session = String::new();
             st.note = "New session".into();
         })
+        // The frame's width: the window less the gallery's sidebar, gaps and the example's
+        // padding (a little more when the sidebar folds away, which only keeps the panel over).
+        .width_hint(cx.size().0 - CHROME)
         .build(s, cx);
     let t = cx.theme();
     let mut frame = weft::col()

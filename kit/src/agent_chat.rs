@@ -19,8 +19,8 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cross, Cx, El, Family, Justify, Key, Role, Side, col, el, icon, list, row,
-    text, wrap_row,
+    Act, Align, Builtin, Cross, Cx, El, Family, Icon, Justify, Key, Role, Side, col, el, icon,
+    list, row, text, wrap_row,
 };
 use weft_md::Markdown;
 
@@ -29,7 +29,7 @@ use crate::agent_ui::{
     ToolDetail, ToolStatus, timeline,
 };
 use crate::ai_ops::{ContextAttachment, ContextMeter, ContextSegment, fmt_tokens};
-use crate::brand_marks::Brand;
+use crate::breakpoint::Layout;
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::chat_ui::{ConversationItem, ITEM_PAD_X, WorkingIndicator};
@@ -38,6 +38,7 @@ use crate::choice::Tone;
 use crate::composer::{Composer, ComposerModel, Outgoing};
 use crate::context_menu::MenuOption;
 use crate::diff::DiffModel;
+use crate::disclosure::{disclosure_glyph_start, disclosure_gutter, disclosure_row_h};
 use crate::divider::Divider;
 use crate::dropdown::{Dropdown, DropdownModel};
 use crate::kbd::{Kbd, KbdVariant};
@@ -58,6 +59,14 @@ const SESSIONS_W: f32 = 248.0;
 
 /// The width of the context panel.
 const CONTEXT_W: f32 = 300.0;
+
+/// The narrowest the transcript and the composer get beside the panels: where there is less
+/// room the context panel lies over the transcript instead of beside it.
+const MAIN_MIN: f32 = 360.0;
+
+/// The width under which the composer's toolbar leaves out the context meter, which the
+/// context panel shows in full.
+const TOOLBAR_FULL: f32 = 480.0;
 
 /// How long the approval's keys wait after it shows, s: a key pressed for something else as
 /// it comes in does not answer it.
@@ -420,7 +429,7 @@ impl ToolServer {
 }
 
 /// A choice of a picker of the composer (a model, an effort).
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct AgentOption {
     /// The app's id of the choice.
     pub id: String,
@@ -429,7 +438,7 @@ pub struct AgentOption {
     /// A word after it in the menu.
     pub detail: Option<String>,
     /// The maker's mark before it, in the menu and on the picker: a model's provider.
-    pub mark: Option<Brand>,
+    pub mark: Option<Icon>,
 }
 
 impl AgentOption {
@@ -449,9 +458,10 @@ impl AgentOption {
         self
     }
 
-    /// The maker's mark before the choice, drawn in the text's colour.
-    pub fn mark(mut self, brand: Brand) -> Self {
-        self.mark = Some(brand);
+    /// The maker's mark before the choice, drawn in the text's colour: a [`crate::Brand`], or any
+    /// picture the app may show.
+    pub fn mark(mut self, mark: impl Into<Icon>) -> Self {
+        self.mark = Some(mark.into());
         self
     }
 }
@@ -862,6 +872,7 @@ pub struct AgentChat<S> {
     on_tool: Option<Toggle<S>>,
     on_server: Option<Toggle<S>>,
     on_connect: Option<Toggle<S>>,
+    width_hint: Option<f32>,
 }
 
 impl<S: 'static> AgentChat<S> {
@@ -898,6 +909,7 @@ impl<S: 'static> AgentChat<S> {
             on_tool: None,
             on_server: None,
             on_connect: None,
+            width_hint: None,
         }
     }
 
@@ -1032,6 +1044,15 @@ impl<S: 'static> AgentChat<S> {
         self
     }
 
+    /// The width the chat is laid out in, logical px, when it is not the window's: a chat in
+    /// a pane passes the pane's. Where the session list, the transcript and the context panel
+    /// do not all fit, the panel lies over the transcript; a narrow composer leaves out the
+    /// context meter.
+    pub fn width_hint(mut self, px: f32) -> Self {
+        self.width_hint = Some(px);
+        self
+    }
+
     /// Builds the chat from the session in `s`.
     pub fn build(self, s: &S, cx: &Cx) -> El<S> {
         let t = cx.theme();
@@ -1040,13 +1061,26 @@ impl<S: 'static> AgentChat<S> {
         let key = self.key.clone();
         let running = session.status.is_some();
 
+        // What fits beside what: the session list and the context panel take their widths,
+        // and the transcript keeps at least `MAIN_MIN`; where the panel would take that, it
+        // lies over the transcript at the end instead.
+        let width = Layout::of_hint(cx, self.width_hint).width();
+        let sessions_w = if self.sessions.is_empty() {
+            0.0
+        } else {
+            SESSIONS_W + 1.0
+        };
+        let over = width - sessions_w - (CONTEXT_W + 1.0) < MAIN_MIN;
+        let beside = session.context_open && !over && self.context.is_some();
+        let main_w = width - sessions_w - if beside { CONTEXT_W + 1.0 } else { 0.0 };
+
         let mut main = col()
             .key(format!("{key}:main"))
             .grow(1.0)
             .min_w(0.0)
             .h_full()
             .child(self.transcript(session, cx));
-        main = main.child(self.dock(session, cx));
+        main = main.child(self.dock(session, main_w >= TOOLBAR_FULL, cx));
 
         let mut root = row()
             .key(key.clone())
@@ -1060,23 +1094,45 @@ impl<S: 'static> AgentChat<S> {
                 .child(Divider::vertical().build(cx));
         }
         root = root.child(main);
-        if let Some(context) = &self.context {
-            // The panel eases its width in at the end, pushing the transcript over; what is in
-            // it is laid out at its own width, so nothing in it reflows on the way.
-            let panel = session.context_open.then(|| {
-                row()
-                    .h_full()
-                    .child(Divider::vertical().build(cx))
-                    .child(self.context_panel(context, cx))
-            });
-            root = root.child(expand_along(
-                row()
-                    .key(format!("{key}:context:wrap"))
-                    .h_full()
-                    .shrink(0.0),
-                panel,
-                t,
-            ));
+        match &self.context {
+            Some(context) if over => {
+                // Over the transcript, from the top to the bottom of the chat, with a line at
+                // its start; it fades in place.
+                if session.context_open {
+                    root = root.child(
+                        row()
+                            .key(format!("{key}:context:over"))
+                            .absolute()
+                            .top(0.0)
+                            .bottom(0.0)
+                            .end(0.0)
+                            .fill(c.page)
+                            .child(Divider::vertical().build(cx))
+                            .child(self.context_panel(context, cx))
+                            .enter(weft::motion::Transition::fade(quick(t)))
+                            .exit(weft::motion::Transition::fade(quick(t))),
+                    );
+                }
+            }
+            Some(context) => {
+                // The panel eases its width in at the end, pushing the transcript over; what
+                // is in it is laid out at its own width, so nothing in it reflows on the way.
+                let panel = session.context_open.then(|| {
+                    row()
+                        .h_full()
+                        .child(Divider::vertical().build(cx))
+                        .child(self.context_panel(context, cx))
+                });
+                root = root.child(expand_along(
+                    row()
+                        .key(format!("{key}:context:wrap"))
+                        .h_full()
+                        .shrink(0.0),
+                    panel,
+                    t,
+                ));
+            }
+            None => {}
         }
         // Escape stops the turn from anywhere in the chat; what is deeper (a menu, the
         // approval) hears it first.
@@ -1253,7 +1309,7 @@ impl<S: 'static> AgentChat<S> {
             // that scans the list.
             let status = row()
                 .key(format!("{sk}:state"))
-                .gap(t.spacing.s1 + 2.0)
+                .gap(t.spacing.s1)
                 .align(Align::Center)
                 .child(
                     el().size(6.0, 6.0)
@@ -1277,7 +1333,6 @@ impl<S: 'static> AgentChat<S> {
             let about = col()
                 .grow(1.0)
                 .min_w(0.0)
-                .gap(2.0)
                 .child(item(server.name.clone(), !server.enabled))
                 .child(status);
             let mut line = row()
@@ -1500,8 +1555,8 @@ impl<S: 'static> AgentChat<S> {
     }
 
     /// Under the transcript: the status line of the turn, then the approval that waits or the
-    /// queued messages and the composer.
-    fn dock(&self, session: &AgentSession<S>, cx: &Cx) -> El<S> {
+    /// queued messages and the composer, whose toolbar has the context meter when `roomy`.
+    fn dock(&self, session: &AgentSession<S>, roomy: bool, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let key = &self.key;
         let mut dock = col()
@@ -1541,7 +1596,7 @@ impl<S: 'static> AgentChat<S> {
                 .role(Role::Status)
                 .label(notice),
         )
-        .child(self.composer(session, cx))
+        .child(self.composer(session, roomy, cx))
     }
 
     /// The status of the turn: the kit's working indicator as a quiet line, its verb
@@ -1694,9 +1749,9 @@ impl<S: 'static> AgentChat<S> {
         let mut chips = wrap_row()
             .key(format!("{key}:queued"))
             .w_full()
-            .gap(t.spacing.s1 + 2.0)
+            .gap(t.spacing.s2)
             .align(Align::Center)
-            .pad_xy(t.spacing.s1, 0.0)
+            .pad_xy(t.spacing.s3, 0.0)
             .child(
                 text(self.words.queued.clone())
                     .font_size(t.text.xs.size)
@@ -1720,7 +1775,7 @@ impl<S: 'static> AgentChat<S> {
 
     /// The composer: the text with `/` and `@` menus, and under it the attach button, the
     /// pickers and the context meter, with send (or Stop while the turn runs) at the end.
-    fn composer(&self, session: &AgentSession<S>, cx: &Cx) -> El<S> {
+    fn composer(&self, session: &AgentSession<S>, roomy: bool, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let key = &self.key;
         let write = self.write;
@@ -1761,8 +1816,8 @@ impl<S: 'static> AgentChat<S> {
                     if let Some(d) = &o.detail {
                         item = item.hint(d.clone());
                     }
-                    if let Some(brand) = o.mark {
-                        item = item.icon(brand);
+                    if let Some(mark) = &o.mark {
+                        item = item.icon(mark.clone());
                     }
                     item
                 })
@@ -1770,8 +1825,8 @@ impl<S: 'static> AgentChat<S> {
             let mut trigger = Dropdown::new(format!("{key}:{part}"), current)
                 .variant(ButtonVariant::Ghost)
                 .size(ButtonSize::Compact);
-            if let Some(brand) = chosen_option.and_then(|o| o.mark) {
-                trigger = trigger.leading_icon(brand);
+            if let Some(mark) = chosen_option.and_then(|o| o.mark.clone()) {
+                trigger = trigger.leading_icon(mark);
             }
             trigger
                 .items(items)
@@ -1802,7 +1857,7 @@ impl<S: 'static> AgentChat<S> {
             ));
         }
         controls = controls.child(el().grow(1.0));
-        if let Some((label, used, capacity)) = &self.usage {
+        if let Some((label, used, capacity)) = self.usage.as_ref().filter(|_| roomy) {
             controls = controls.child(
                 ContextMeter::new(
                     format!("{key}:usage"),
@@ -1982,12 +2037,14 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
                 .label(rows.words.user.clone())
                 .w_full()
                 .gap(t.spacing.s2)
-                .pad_xy(t.spacing.s3, t.spacing.s2 + 2.0)
+                .pad_xy(t.spacing.s3, t.spacing.s2)
                 .fill(c.sunken)
                 .radius(t.radii.medium)
                 .child(
+                    // The body size of a reply, so the two sides of the talk read as one.
                     text(words.clone())
-                        .font_size(t.text.sm.size)
+                        .font_size(t.text.md.size)
+                        .line_height(t.text.md.line)
                         .color(c.text_strong)
                         .selectable(),
                 );
@@ -2060,15 +2117,18 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
                 .iter()
                 .filter(|s| s.status == ReasoningStepStatus::Done)
                 .count();
+            // The icon and the title in the columns of the tool rows' icons and titles, the
+            // steps under the title as under a thinking's.
             wrap.child(
                 col()
                     .key(ek.clone())
                     .w_full()
-                    .gap(t.spacing.s2)
-                    .pad_xy(t.spacing.s3, t.spacing.s2)
                     .child(
                         row()
                             .w_full()
+                            .min_h(disclosure_row_h(t))
+                            .pad_start(disclosure_glyph_start(t))
+                            .pad_end(t.spacing.s3)
                             .gap(t.spacing.s2)
                             .align(Align::Center)
                             .child(
@@ -2095,7 +2155,14 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
                     .child(
                         col()
                             .w_full()
-                            .pad_start(1.0)
+                            .pad_edges(weft::Edges {
+                                top: t.spacing.s1,
+                                right: 0.0,
+                                bottom: t.spacing.s2,
+                                left: 0.0,
+                            })
+                            .pad_start(disclosure_gutter(t))
+                            .pad_end(t.spacing.s3)
                             .child(timeline(cx, &ek, steps.clone())),
                     ),
             )
@@ -2107,10 +2174,12 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
                 .key(ek.clone())
                 .role(Role::Group)
                 .w_full()
-                .min_h(32.0)
+                .min_h(disclosure_row_h(t))
                 .gap(t.spacing.s2)
                 .align(Align::Center)
-                .pad_xy(t.spacing.s3, t.spacing.s1)
+                .pad_xy(0.0, t.spacing.s1)
+                .pad_start(disclosure_glyph_start(t))
+                .pad_end(t.spacing.s3)
                 .child(
                     icon(Builtin::CircleAlert)
                         .size(14.0)

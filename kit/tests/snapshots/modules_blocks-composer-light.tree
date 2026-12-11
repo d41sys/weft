@@ -238,8 +238,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,634
-    generic #page-composer @280,68,800,618
+   generic @272,60,816,638
+    generic #page-composer @280,68,800,622
      generic @280,68,800,92
       heading @280,68,800,34 t="Composer"
       text @280,110,800,22 t="The box a message is written in."
@@ -247,46 +247,46 @@ generic @0,0,1100,900
        generic @280,140,63.6,20
         text @289,143.5,45.6,13 t="Modules"
        text @351.6,142,122.4,16 t="weft_kit::Composer"
-     generic #composer-basic @280,184,800,312
+     generic #composer-basic @280,184,800,314
       generic @301,205,758,60
        heading @301,205,758,22 t="Send, attach and suggest"
        text @301,229,758,36 t="Enter sends, Shift+Enter breaks the line; @ and / open suggestions. While the answer is written the send button turns into Stop; the box eases to its height as it grows."
-      generic @301,277,758,98
-       generic @301,277,758,98
-        group #composer-main @301,277,758,42 lb="Message"
-         generic @302,278,756,40
-          textbox #composer-main:field @308,287,708,25 lb="Message" v="" ph="Message the team: @ mentions, / commands" multi tab sc=0,0,0,0 end
-          button #composer-main:send @1024,284,28,28 lb="Stop answering" tab
-           image #composer-main:send:glyph:stop @1031,291,14,14 deco
-        generic @301,331,758,32
-         button #composer-attach @301,331,118.05,32 lb="Attach a file" tab
-          image @313,340,14,14 deco
-          text @333,339,74.05,16 t="Attach a file"
-         text #composer-last @431.05,338,132.6,18 t="Sent: Ship it on Friday"
-        generic #composer-reply-clock @301,375,758,0
-      generic @301,387,758,40
-       generic @301,387,758,18
-        text @301,387,6.06,18 t="•"
-        text @315.06,387,743.94,18 t="ComposerModel::attach adds a file chip; each chip has a remove button."
-       generic @301,409,758,18
-        text @301,409,6.06,18 t="•"
-        text @315.06,409,743.94,18 t="before_send can refuse a message; paste_transform rewrites pasted text."
-      generic #composer-basic:code @301,439,758,36
-       button #composer-basic:code:header @301,439,758,36 lb="Code" tab
-        image #composer-basic:code:header:chevron @313,450,14,14 deco
-        text @335,449,712,16 t="Code"
-       generic #composer-basic:code:wrap @301,475,758,0
-     generic #composer-disabled @280,520,800,166
-      generic @301,541,758,22
-       heading @301,541,758,22 t="Disabled"
-      generic @301,575,758,42
-       group #composer-off @301,575,758,42 lb="Message"
-        generic @302,576,756,40
-         textbox #composer-off:field @308,585,708,25 lb="Message" v="" ph="The assistant is answering…" multi dis sc=0,0,0,0 end
-         button #composer-off:send @1024,582,28,28 lb="Send" dis
-          image #composer-off:send:glyph:send @1031,589,14,14 deco dis
-      generic #composer-disabled:code @301,629,758,36
-       button #composer-disabled:code:header @301,629,758,36 lb="Code" tab
-        image #composer-disabled:code:header:chevron @313,640,14,14 deco
-        text @335,639,712,16 t="Code"
-       generic #composer-disabled:code:wrap @301,665,758,0
+      generic @301,277,758,100
+       generic @301,277,758,100
+        group #composer-main @301,277,758,44 lb="Message"
+         generic @309,285,742,28
+          textbox #composer-main:field @309,285,706,28 lb="Message" v="" ph="Message the team: @ mentions, / commands" multi tab sc=0,0,0,0 end
+          button #composer-main:send @1023,285,28,28 lb="Stop answering" tab
+           image #composer-main:send:glyph:stop @1030,292,14,14 deco
+        generic @301,333,758,32
+         button #composer-attach @301,333,118.05,32 lb="Attach a file" tab
+          image @313,342,14,14 deco
+          text @333,341,74.05,16 t="Attach a file"
+         text #composer-last @431.05,340,132.6,18 t="Sent: Ship it on Friday"
+        generic #composer-reply-clock @301,377,758,0
+      generic @301,389,758,40
+       generic @301,389,758,18
+        text @301,389,6.06,18 t="•"
+        text @315.06,389,743.94,18 t="ComposerModel::attach adds a file chip; each chip has a remove button."
+       generic @301,411,758,18
+        text @301,411,6.06,18 t="•"
+        text @315.06,411,743.94,18 t="before_send can refuse a message; paste_transform rewrites pasted text."
+      generic #composer-basic:code @301,441,758,36
+       button #composer-basic:code:header @301,441,758,36 lb="Code" tab
+        image #composer-basic:code:header:chevron @313,452,14,14 deco
+        text @335,451,712,16 t="Code"
+       generic #composer-basic:code:wrap @301,477,758,0
+     generic #composer-disabled @280,522,800,168
+      generic @301,543,758,22
+       heading @301,543,758,22 t="Disabled"
+      generic @301,577,758,44
+       group #composer-off @301,577,758,44 lb="Message"
+        generic @309,585,742,28
+         textbox #composer-off:field @309,585,706,28 lb="Message" v="" ph="The assistant is answering…" multi dis sc=0,0,0,0 end
+         button #composer-off:send @1023,585,28,28 lb="Send" dis
+          image #composer-off:send:glyph:send @1030,592,14,14 deco dis
+      generic #composer-disabled:code @301,633,758,36
+       button #composer-disabled:code:header @301,633,758,36 lb="Code" tab
+        image #composer-disabled:code:header:chevron @313,644,14,14 deco
+        text @335,643,712,16 t="Code"
+       generic #composer-disabled:code:wrap @301,669,758,0

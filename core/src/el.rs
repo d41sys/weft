@@ -1303,12 +1303,14 @@ impl<S> El<S> {
     }
 
     /// The words drawn once, at `rest` opacity (0 to 1), lit to full by a soft band `band` px
-    /// wide across the line: a "working on it" sheen with no second copy of the words. The band
-    /// sits where the node's sweep puts it, 0 just before the line's start and 1 just past its
-    /// end (the start is on the right in a line laid out right to left); an `enter` of
-    /// `Transition::sweep` on a motion that repeats for ever moves it on the renderer's clock.
-    /// The band is measured against the laid-out line, so it crosses the words exactly. A node
-    /// that does not move rests at 1, with the words at `rest`.
+    /// wide that runs along them: a "working on it" sheen with no second copy of the words. The
+    /// band sits where the node's sweep puts it, 0 just before the first line's start and 1
+    /// just past the last line's end; over wrapped words it runs along each line in turn, in
+    /// reading order, and each line's start is on its right when it is laid out right to left.
+    /// An `enter` of `Transition::sweep` on a motion that repeats for ever moves it on the
+    /// renderer's clock. The band is measured on the laid-out lines, where they are drawn
+    /// (aligned to the centre or the end too), so it crosses the words exactly. A node that
+    /// does not move rests at 1, with the words at `rest`.
     #[track_caller]
     pub fn text_sheen(mut self, rest: f32, band: f32) -> Self {
         let rest = rest.clamp(0.0, 1.0);

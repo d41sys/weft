@@ -257,7 +257,7 @@ pub fn reasoning_card(s: &App, cx: &Cx) -> El<App> {
                     ],
                 ),
             )
-            .description("While the model works the header is one calm line: a soft sheen crosses the title, the step under way follows it, and the time so far and a small live dot end it. The steps open and close with the expand motion; a step that finishes pops its check and tints the rail. Done, the header is the one-line summary.")
+            .description("While the model works the header is one calm line: a soft sheen crosses the title, the step under way follows it while the steps are closed, and the time so far and a small live dot end it. The steps open and close with the expand motion; a step that finishes pops its check and tints the rail. Done, the header is the one-line summary.")
             .code(
                 r#"ReasoningCard::new("reason-live", "Thinking", "Reading the layout module.")
     .steps([

@@ -1535,7 +1535,8 @@ impl WorkingIndicator {
     }
 
     /// Draws the indicator as a quiet line across its box, the verb shimmering, with no pill:
-    /// the status line over a composer.
+    /// the status line over a composer, its spinner and verb in the columns of the icons and
+    /// titles of the transcript's rows above it.
     pub fn quiet(mut self, on: bool) -> Self {
         self.quiet = on;
         self
@@ -1630,7 +1631,8 @@ impl WorkingIndicator {
                 .busy(true)
                 .w_full()
                 .h(32.0)
-                .pad_xy(t.spacing.s3, 0.0)
+                .pad_start(crate::disclosure::disclosure_glyph_start(t))
+                .pad_end(t.spacing.s3)
                 .gap(t.spacing.s2)
                 .align(Align::Center)
                 .child(spinner)

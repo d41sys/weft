@@ -43,7 +43,20 @@ pub struct Disclosure<S> {
 /// Where the title of a [`DisclosureSize::Medium`] header with an icon starts, from the row's
 /// start: what sits under the header (the body of a transcript row) lines up with it there.
 pub(crate) fn disclosure_gutter(t: &weft::Theme) -> f32 {
-    t.spacing.s3 + CHEVRON + t.spacing.s2 + GLYPH + t.spacing.s2
+    disclosure_glyph_start(t) + GLYPH + t.spacing.s2
+}
+
+/// Where the icon of a [`DisclosureSize::Medium`] header starts, past the chevron: a row of
+/// the same list with no chevron (a plan, an error, a status) puts its icon here, so the icons
+/// and the titles of every row stand in two columns.
+pub(crate) fn disclosure_glyph_start(t: &weft::Theme) -> f32 {
+    t.spacing.s3 + CHEVRON + t.spacing.s2
+}
+
+/// The height of a one-line [`DisclosureSize::Medium`] header: its title's line and `s2` over
+/// and under it. A row of the same list with no chevron is as high.
+pub(crate) fn disclosure_row_h(t: &weft::Theme) -> f32 {
+    t.text.sm.line + 2.0 * t.spacing.s2
 }
 
 /// The chevron and the icon of a [`DisclosureSize::Medium`] header.

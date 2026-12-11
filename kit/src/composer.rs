@@ -14,7 +14,7 @@ use weft::{
 
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::choice::Tone;
-use crate::look::{Action, Handler, Inset, eased_height, pop_spring, quick};
+use crate::look::{Action, FieldLine, Handler, Inset, eased_height, pop_spring, quick};
 use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
 
 /// The height of an attachment's chip, and of the remove button in it.
@@ -478,16 +478,30 @@ impl<S: 'static> Composer<S> {
         };
         let send_btn = action_btn.size(ButtonSize::Compact).build(cx).shrink(0.0);
 
-        let focused = cx.focus_within(&key);
-        // The send button and the attachments sit 7 px in from the frame on every side they are
-        // near, their corners concentric with it; a chip's remove button likewise in its chip.
-        let nest = Inset::at(t.radii.large, 7.0);
-        // Over a toolbar the text spans the box, and starts `s3` in from its edge: where the
-        // text of a message laid out above it starts.
-        let text_x = if self.toolbar.is_some() {
-            (t.spacing.s3 - nest.gap).max(0.0)
+        // The frame's line is the kit's field focus, for the words only: a button of the
+        // toolbar shows its own ring, and the frame stays as it is.
+        let typing = cx.focus_within(&field_key);
+        let line = FieldLine::new(
+            t,
+            !self.disabled,
+            typing,
+            typing && cx.focus_visible(),
+            false,
+        );
+        // What the box holds (the send button, the attachments, the toolbar) sits `s2` in from
+        // the frame on every side, its corners concentric with it; a wider line takes its room
+        // from that padding.
+        let nest = Inset::at(t.radii.large, t.spacing.s2);
+        let edge = nest.pad(1.0) - line.give();
+        // The words are the size of a message's, and start `s3` in from the frame: where the
+        // text of a message laid out above the box starts. Beside the send button their line
+        // is centred on it.
+        let body = t.text.md;
+        let text_x = t.spacing.s3 - nest.gap;
+        let text_y = if self.toolbar.is_some() {
+            t.spacing.s1
         } else {
-            t.spacing.s2
+            ((ButtonSize::Compact.height() - body.line) / 2.0).max(0.0)
         };
         let mut field = text_area(field_key.as_str())
             .label(self.label.clone())
@@ -496,8 +510,9 @@ impl<S: 'static> Composer<S> {
             .plain()
             .focus_ring(weft::Color::TRANSPARENT)
             .grow(1.0)
-            .pad_xy(text_x, 5.0)
-            .font_size(crate::look::input_font_size(t))
+            .pad_xy(text_x, text_y)
+            .font_size(body.size)
+            .line_height(body.line)
             .color(c.text_strong)
             .min_rows(self.min_rows)
             .max_rows(self.max_rows)
@@ -544,25 +559,22 @@ impl<S: 'static> Composer<S> {
         }
 
         let chip_nest = Inset::fit(CHIP_H, nest.radius, CHIP_BUTTON);
-        let mut shell = col()
-            .key(key.clone())
-            .role(Role::Group)
-            .label(self.label.clone())
-            .fill(c.raised)
-            .border(1.0, if focused { c.accent } else { c.line })
-            .hover_border(if focused { c.accent } else { c.line_strong })
-            .radius(t.radii.large)
-            .clip();
+        let mut shell = line.on(
+            t,
+            col()
+                .key(key.clone())
+                .role(Role::Group)
+                .label(self.label.clone())
+                .fill(c.raised)
+                .radius(t.radii.large)
+                .pad(edge)
+                .gap(t.spacing.s1)
+                .clip(),
+        );
         if !self.attachments.is_empty() {
             let mut chips = wrap_row()
                 .key(format!("{key}:attachments"))
-                .gap(t.spacing.s1 + 2.0)
-                .pad_edges(weft::Edges {
-                    top: nest.pad(1.0),
-                    right: nest.pad(1.0),
-                    bottom: 0.0,
-                    left: nest.pad(1.0),
-                });
+                .gap(t.spacing.s2);
             for att in &self.attachments {
                 let disabled = self.disabled;
                 let remove: Action<S> = {
@@ -585,13 +597,9 @@ impl<S: 'static> Composer<S> {
                         .label(att.name.clone())
                         .h(CHIP_H)
                         .align(Align::Center)
-                        .gap(5.0)
-                        .pad_edges(weft::Edges {
-                            top: 0.0,
-                            right: chip_nest.pad(1.0),
-                            bottom: 0.0,
-                            left: 9.0,
-                        })
+                        .gap(t.spacing.s1)
+                        .pad_start(t.spacing.s2)
+                        .pad_end(chip_nest.pad(1.0))
                         .fill(c.sunken)
                         .border(1.0, c.line)
                         .radius(nest.radius)
@@ -621,34 +629,20 @@ impl<S: 'static> Composer<S> {
         }
         let shell = match self.toolbar {
             // The text across the whole box, and under it the controls with send at their end.
-            Some(controls) => shell
-                .child(
-                    row()
-                        .w_full()
-                        .pad_edges(weft::Edges {
-                            top: nest.pad(1.0),
-                            right: nest.pad(1.0),
-                            bottom: 0.0,
-                            left: nest.pad(1.0),
-                        })
-                        .child(field),
-                )
-                .child(
-                    row()
-                        .key(format!("{key}:toolbar"))
-                        .w_full()
-                        .align(Align::Center)
-                        .gap(t.spacing.s2)
-                        .pad(nest.pad(1.0))
-                        .child(controls.grow(1.0).min_w(0.0))
-                        .child(send_btn.radius(nest.radius)),
-                ),
+            Some(controls) => shell.child(row().w_full().child(field)).child(
+                row()
+                    .key(format!("{key}:toolbar"))
+                    .w_full()
+                    .align(Align::Center)
+                    .gap(t.spacing.s2)
+                    .child(controls.grow(1.0).min_w(0.0))
+                    .child(send_btn.radius(nest.radius)),
+            ),
             None => shell.child(
                 row()
                     .w_full()
                     .align(Align::End)
                     .gap(t.spacing.s2)
-                    .pad(nest.pad(1.0))
                     .child(field)
                     .child(send_btn.radius(nest.radius)),
             ),

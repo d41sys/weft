@@ -7,7 +7,7 @@
 use weft::{Align, Builtin, Cx, Edges, El, Key, Role, Theme, el, icon, row, text};
 
 use crate::button::ButtonSize;
-use crate::look::{Inset, control_border, control_border_hover, input_font_size, quick};
+use crate::look::{FieldLine, Inset, input_font_size};
 
 /// How high a field is: `32` / `36` / `40` px, the heights of the buttons of the same names.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -287,18 +287,9 @@ impl<S: 'static> InputShell<S> {
                 .key
                 .as_ref()
                 .is_none_or(|k| cx.focus_within(k.as_str()));
-        let deep = control_border_hover(t);
-        let (line, line_w) = if self.invalid {
-            (c.danger, if ring { 2.0 } else { 1.0 })
-        } else if ring {
-            (c.accent, 2.0)
-        } else if live && self.focused {
-            (deep, 1.0)
-        } else {
-            (control_border(t), 1.0)
-        };
+        let line = FieldLine::new(t, live, self.focused, ring, self.invalid);
         // A wider line takes its room from the padding, so nothing inside moves.
-        let give = line_w - 1.0;
+        let give = line.give();
         let fill = if self.disabled || self.read_only {
             c.sunken
         } else {
@@ -399,14 +390,7 @@ impl<S: 'static> InputShell<S> {
         } else {
             frame = frame.h(h);
         }
-        frame = frame.fill(fill).border(line_w, line).radius(t.radii.medium);
-        // The ring arrives at once; the other lines ease between their colours.
-        if !ring {
-            frame = frame.animate(quick(t));
-        }
-        if live && !self.invalid && !ring {
-            frame = frame.hover_border(deep);
-        }
+        frame = line.on(t, frame.fill(fill).radius(t.radii.medium));
         if let Some(k) = self.key {
             frame = frame.key(k);
         }

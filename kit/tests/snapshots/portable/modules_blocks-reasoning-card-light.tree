@@ -266,16 +266,15 @@ generic @0,0,1100,900
      generic #reasoning-card-thinking @280,408,800,359
       generic @301,429,758,78
        heading @301,429,758,22 t="Still thinking"
-       text @301,453,758,54 t="While the model works the header is one calm line: a soft sheen crosses the title, the step under way follows it, and the time so far and a small live dot end it. The steps open and close with the expand motion; a step that finishes pops its check and tints the rail. Done, the header is the one-line summary."
+       text @301,453,758,54 t="While the model works the header is one calm line: a soft sheen crosses the title, the step under way follows it while the steps are closed, and the time so far and a small live dot end it. The steps open and close with the expand motion; a step that finishes pops its check and tints the rail. Done, the header is the one-line summary."
       generic @301,519,758,179
        generic @301,519,758,179
         generic #reason-live @301,519,758,135
-         button #reason-live:toggle @302,520,756,36 lb="Thinking Read the layout module" tab
+         button #reason-live:toggle @302,520,756,36 lb="Thinking" tab
           image #reason-live:toggle:chevron @314,531,14,14 deco
           image @336,531,14,14 deco
-          generic #reason-live:toggle:title @358,530,54.79,16
-           text #reason-live:toggle:title:words @358,530,54.79,16 t="Thinking"
-          text @420.79,531,586.88,14 t="Read the layout module"
+          generic #reason-live:toggle:title @358,530,649.67,16
+           text #reason-live:toggle:title:words @358,530,649.67,16 t="Thinking"
           status #reason-live:live @1015.67,531,30.33,14 lb="Thinking"
            text #reason-live:elapsed @1015.67,531,12.33,14 t="5s"
            generic #reason-live:live:dot @1036,533,10,10
@@ -291,9 +290,9 @@ generic @0,0,1100,900
                generic #reason-live:step:0:done @314,569,16,16
                 image @317,572,10,10 deco
                generic #reason-live:step:0:line @321.25,585,1.5,12
-              generic @340,569,706,28
-               generic @340,569,706,16
-                text #reason-live:step:0:label @340,570,675.66,14 t="Listed the pages"
+              generic @338,569,708,28
+               generic @338,569,708,16
+                text #reason-live:step:0:label @338,569,677.66,16 t="Listed the pages"
                 text @1023.66,570,22.34,14 t="0.2s"
              generic #reason-live:step:1 @314,597,732,28
               generic @314,597,16,28
@@ -302,16 +301,16 @@ generic @0,0,1100,900
                  generic #reason-live:step:1:dot:halo @315.66,598.66,12.67,12.67
                  generic @318.5,601.5,7,7
                generic #reason-live:step:1:line @321.25,613,1.5,12
-              generic @340,597,706,28
-               generic @340,597,706,16
-                text #reason-live:step:1:label @340,598,706,14 t="Read the layout module"
+              generic @338,597,708,28
+               generic @338,597,708,16
+                text #reason-live:step:1:label @338,597,708,16 t="Read the layout module"
              generic #reason-live:step:2 @314,625,732,16
               generic @314,625,16,16
                generic #reason-live:step:2:pending @314,625,16,16
                 generic @318,629,8,8
-              generic @340,625,706,16
-               generic @340,625,706,16
-                text #reason-live:step:2:label @340,626,706,14 t="Wrote the fix"
+              generic @338,625,708,16
+               generic @338,625,708,16
+                text #reason-live:step:2:label @338,625,708,16 t="Wrote the fix"
         generic @301,666,758,32
          button #reason-next @301,666,83.52,32 lb="Next step" tab
           text @313,674,59.52,16 t="Next step"

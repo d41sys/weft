@@ -222,17 +222,19 @@ impl Brand {
         Color::hex(MARKS[self as usize].2)
     }
 
-    /// Whether the brand's mark is several colours (Mastercard's two circles, Google's four),
-    /// which one Simple Icons hex cannot draw as the owner's guidelines allow: it defaults to
-    /// [`MarkInk::Mono`].
+    /// Whether the brand's mark is several colours (Mastercard's two circles, Google's four,
+    /// Gemini's and Meta's gradients), which one Simple Icons hex cannot draw as the owner's
+    /// guidelines allow: it defaults to [`MarkInk::Mono`].
     pub fn many_colours(self) -> bool {
         matches!(
             self,
             Brand::Discover
                 | Brand::Google
+                | Brand::GoogleGemini
                 | Brand::GooglePay
                 | Brand::Instagram
                 | Brand::Mastercard
+                | Brand::Meta
                 | Brand::PayPal
         )
     }
