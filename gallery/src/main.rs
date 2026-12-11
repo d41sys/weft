@@ -749,9 +749,10 @@ const SCHEME: &str = "weft-gallery";
 /// A second launch hands its links and files to the running copy, whose System page lists them.
 fn one_copy(rt: &mut weft::Runtime<Gallery>) {
     rt.single_instance();
-    // A copy that is not in its bundle on macOS has no Info.plist to claim the scheme with.
+    // A copy that is not in its bundle on macOS has no Info.plist to claim the scheme with; its
+    // links still reach it from the arguments of a launch.
     if let Err(e) = rt.claim_scheme(SCHEME) {
-        eprintln!("weft gallery: {SCHEME} links are not claimed: {e}");
+        eprintln!("weft gallery: the system was not told of {SCHEME} links: {e}");
     }
 }
 

@@ -253,7 +253,7 @@ impl RuntimeCore {
     /// `notes:new`): Windows writes the registry, other desktops a desktop entry, and macOS
     /// needs the scheme in the application's `Info.plist`, which a program cannot add to itself
     /// (`Err` says when the bundle's has not got it). A link of the scheme in the arguments of a
-    /// launch is a link for `on_open`.
+    /// launch is a link for `on_open`, also when the system could not be told (`Err`).
     pub fn claim_scheme(&mut self, scheme: &str) -> Result<(), String> {
         self.claim_scheme_with(scheme, weft_platform::launch::claim_scheme)
     }
@@ -264,14 +264,14 @@ impl RuntimeCore {
         register: impl FnOnce(&str, &str, &std::path::Path) -> Result<(), String>,
     ) -> Result<(), String> {
         let scheme = normalize_scheme(scheme)?;
+        if !self.shell.schemes.contains(&scheme) {
+            self.shell.schemes.push(scheme.clone());
+        }
         if self.shell.system {
             let id = self.shell.app_id.clone().ok_or("set_app_id comes first")?;
             let exe =
                 std::env::current_exe().map_err(|e| format!("cannot find the program: {e}"))?;
             register(&id, &scheme, &exe)?;
-        }
-        if !self.shell.schemes.contains(&scheme) {
-            self.shell.schemes.push(scheme);
         }
         Ok(())
     }
@@ -309,7 +309,9 @@ impl RuntimeCore {
         if self.shell.single {
             match self.shell.app_id.clone() {
                 None => eprintln!("weft: single_instance needs set_app_id; running as it is"),
-                Some(id) => match weft_platform::instance::acquire(&id, args) {
+                Some(id) => match weft_platform::instance::acquire(&id, || {
+                    weft_platform::launch::handoff_args(args)
+                }) {
                     Ok(weft_platform::instance::Instance::Handed) => return false,
                     Ok(weft_platform::instance::Instance::First(primary)) => {
                         let events = Arc::clone(&self.shell.events);
@@ -848,16 +850,22 @@ mod tests {
         Runtime::new((), view, (200.0, 120.0), 1.0, false)
     }
 
-    /// A copy of the app that claims `notes` and keeps one running copy, as a launch makes it.
-    fn launched(id: &str) -> Runtime<Vec<OpenTarget>> {
+    /// An app that keeps what it is handed to open.
+    fn opener() -> Runtime<Vec<OpenTarget>> {
         fn view(_: &Vec<OpenTarget>, _: &Cx) -> El<Vec<OpenTarget>> {
             col()
         }
         let mut rt = Runtime::new(Vec::new(), view, (200.0, 120.0), 1.0, false);
+        rt.on_open(|s: &mut Vec<OpenTarget>, _, t| s.push(t.clone()));
+        rt
+    }
+
+    /// A copy of the app that claims `notes` and keeps one running copy, as a launch makes it.
+    fn launched(id: &str) -> Runtime<Vec<OpenTarget>> {
+        let mut rt = opener();
         rt.core.shell.app_id = Some(id.into());
         rt.single_instance();
         rt.claim_scheme("notes").unwrap();
-        rt.on_open(|s: &mut Vec<OpenTarget>, _, t| s.push(t.clone()));
         rt
     }
 
@@ -889,6 +897,26 @@ mod tests {
         );
         second.frame();
         assert!(second.state().is_empty(), "the second copy keeps nothing");
+        // The first copy's listener lives as long as the process; its files go now.
+        let lock =
+            weft_platform::instance::runtime_dir().join(weft_platform::instance::file_name(&id));
+        std::fs::remove_file(lock.with_extension("addr")).ok();
+        std::fs::remove_file(lock).ok();
+    }
+
+    #[test]
+    fn a_scheme_the_system_was_not_told_of_is_still_read_from_launches() {
+        let mut rt = opener();
+        rt.core.shell.system = true;
+        rt.core.shell.app_id = Some("com.example.test".into());
+        let err = rt
+            .core
+            .claim_scheme_with("Notes:", |_, _, _| Err("not in the bundle".into()))
+            .unwrap_err();
+        assert_eq!(err, "not in the bundle");
+        assert!(rt.core.start_shell(&["notes://new".into()]));
+        rt.frame();
+        assert_eq!(rt.state(), &[OpenTarget::Url("notes://new".into())]);
     }
 
     #[test]
@@ -919,11 +947,11 @@ mod tests {
     }
 
     #[test]
-    fn claim_scheme_does_not_mutate_schemes_on_system_error() {
+    fn claim_scheme_keeps_the_scheme_once_when_the_system_refuses_it() {
         let mut rt = headless();
         rt.core.shell.system = true;
-        assert!(rt.claim_scheme("notes").is_err());
-        assert!(rt.core.shell.schemes.is_empty());
+        assert!(rt.claim_scheme("notes").is_err(), "set_app_id comes first");
+        assert_eq!(rt.core.shell.schemes, ["notes"]);
 
         rt.core.shell.app_id = Some("com.example.test".into());
         let mut seen = None;
@@ -936,7 +964,7 @@ mod tests {
             .unwrap_err();
         assert_eq!(err, "registration failed");
         assert_eq!(seen, Some(("com.example.test".into(), "notes".into())));
-        assert!(rt.core.shell.schemes.is_empty());
+        assert_eq!(rt.core.shell.schemes, ["notes"]);
 
         rt.core
             .claim_scheme_with("Notes:", |id, scheme, _| {
