@@ -346,6 +346,7 @@ fn layout_eq(a: &Props, b: &Props) -> bool {
         && a.margin_end == b.margin_end
         && a.inset_start == b.inset_start
         && a.inset_end == b.inset_end
+        && a.inset_start_frac == b.inset_start_frac
         && a.bidi == b.bidi
         && a.align == b.align
         && a.align_self == b.align_self

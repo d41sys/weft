@@ -241,6 +241,14 @@ pub struct RuntimeCore {
     choice: SchemeChoice,
     /// Where the pointer last was in the window; `None` before it has moved in and after it left.
     pointer: Option<Point>,
+    /// What each element under the pointer that hears it (`on_pointer_move_with`) was last told:
+    /// where the pointer was in its box, and the box's size. A layout that moves the box under a
+    /// pointer at rest tells it again.
+    pointer_told: Vec<(NodeId, Point, Size)>,
+    /// The count of views run (`Stats::views_run`) once what they were last told had been
+    /// made: a view run after it, for anything else, may read the point differently (other
+    /// data under it), so it is told again.
+    pointer_told_view: u64,
     /// A focus request that could not be met yet: tried again when the view next runs.
     pending_focus: Option<Key>,
     /// Carets and selections handlers asked for, put where they say once the view has run with
@@ -719,6 +727,8 @@ impl RuntimeCore {
             system_dark: dark,
             choice: SchemeChoice::System,
             pointer: None,
+            pointer_told: Vec::new(),
+            pointer_told_view: 0,
             pending_focus: None,
             pending_selects: Vec::new(),
             pending_marks: Vec::new(),
@@ -1700,6 +1710,7 @@ impl RuntimeCore {
         self.note(Why::Input);
         self.ensure_layout();
         self.pointer = None;
+        self.pointer_told.clear();
         self.follow(&[]);
         self.bar_hover(&[], Point::ZERO);
         self.settle_focus();
@@ -2528,20 +2539,35 @@ impl RuntimeCore {
     /// Tells the elements under the pointer that asked (`on_pointer_move_with`) where it is in
     /// each one's box, and in the window (`Act::pointer`).
     fn pointer_moved(&mut self, path: &[usize], p: Point) {
+        self.tell_pointer(path, p, true);
+    }
+
+    /// Tells the elements on `path` that hear the pointer where it is in their boxes: all of
+    /// them when it moved (`moved`) or a view ran since they were last told, else those whose
+    /// box moved or changed size under it (a layout under a pointer at rest).
+    fn tell_pointer(&mut self, path: &[usize], p: Point, moved: bool) {
+        let moved = moved || self.stats.views_run > self.pointer_told_view;
         let mut told = Vec::new();
         for &i in path {
             if let Some(h) = &self.nodes[i].props.on_pointer_move {
-                told.push((h.clone(), i));
+                let r = self.on_screen(i);
+                let (at, size) = (Point::new(p.x - r.x, p.y - r.y), Size::new(r.w, r.h));
+                told.push((h.clone(), self.nodes[i].id, at, size));
             }
         }
-        for (h, i) in told {
-            let r = self.on_screen(i);
-            let at = Point::new(p.x - r.x, p.y - r.y);
+        let before = std::mem::take(&mut self.pointer_told);
+        for (h, id, at, size) in told {
+            self.pointer_told.push((id, at, size));
+            if !moved && before.contains(&(id, at, size)) {
+                continue;
+            }
             self.act(|s, a| {
-                a.set_pointer(p, Size::new(r.w, r.h));
+                a.set_pointer(p, size);
                 h(s, a, at)
             });
         }
+        // The view a handler asked for is what they were told.
+        self.pointer_told_view = self.stats.views_run + u64::from(self.view_stale);
     }
 
     /// Makes `path` (root first) the hovered nodes and tells the ones that changed.
@@ -3160,9 +3186,15 @@ impl RuntimeCore {
     fn ensure_layout(&mut self) {
         for _ in 0..SETTLE_PASSES {
             let relaid = self.refresh();
-            if relaid && let Some(p) = self.pointer {
+            let viewed = self.stats.views_run > self.pointer_told_view;
+            if let Some(p) = self.pointer
+                && (relaid || viewed)
+            {
                 let path = self.hover_path_at(p);
-                self.follow(&path);
+                if relaid {
+                    self.follow(&path);
+                }
+                self.tell_pointer(&path, p, false);
             }
             let stale = self.view_stale
                 || self.layout_stale
@@ -3970,16 +4002,22 @@ fn style_of(p: &Props, root: Option<(f32, f32)>, rtl: bool, outer_rtl: bool) -> 
         // From the left and the right of the box it is in, as it is drawn: `start` and `end`
         // are the left and the right for a box laid out left to right, and the right and the
         // left for one laid out right to left.
-        let left = p.left.or(if rtl { p.inset_end } else { p.inset_start });
-        let right = p.right.or(if rtl { p.inset_start } else { p.inset_end });
+        let start = match p.inset_start_frac {
+            Some(f) => tf::LengthPercentageAuto::percent(f),
+            None => inset(p.inset_start),
+        };
+        let end = inset(p.inset_end);
+        let (from_left, from_right) = if rtl { (end, start) } else { (start, end) };
+        let left = p.left.map_or(from_left, tf::LengthPercentageAuto::length);
+        let right = p.right.map_or(from_right, tf::LengthPercentageAuto::length);
         let (left, right) = if outer_rtl {
             (right, left)
         } else {
             (left, right)
         };
         st.inset = taffy::geometry::Rect {
-            left: inset(left),
-            right: inset(right),
+            left,
+            right,
             top: inset(p.top),
             bottom: inset(p.bottom),
         };

@@ -605,6 +605,9 @@ pub(crate) struct Props {
     /// Where an absolute element is from the start and the end edge of its parent.
     pub inset_start: Option<f32>,
     pub inset_end: Option<f32>,
+    /// Where an absolute element's start edge is, as a share of its parent's width from the
+    /// parent's start edge (`start_frac`).
+    pub inset_start_frac: Option<f32>,
     /// The direction this element and what is in it is laid out and set in; `None` follows the
     /// element around it, and the window.
     pub bidi: Option<Direction>,
@@ -844,6 +847,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             margin_end: None,
             inset_start: None,
             inset_end: None,
+            inset_start_frac: None,
             bidi: None,
             align: None,
             align_self: None,
@@ -1187,6 +1191,16 @@ impl<S> El<S> {
     #[track_caller]
     pub fn end(mut self, v: f32) -> Self {
         self.p().inset_end = Some(v);
+        self
+    }
+
+    /// Where an absolute element's start edge is, as a share `f` (0 to 1) of its parent's width
+    /// from the parent's start edge, whatever that width turns out to be: a mark at a place on a
+    /// plot. `margin_start` moves it from there in px (a dot centred on the place). It takes the
+    /// place of `start`.
+    #[track_caller]
+    pub fn start_frac(mut self, f: f32) -> Self {
+        self.p().inset_start_frac = Some(f);
         self
     }
 

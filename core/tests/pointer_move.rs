@@ -93,3 +93,73 @@ fn a_move_that_keeps_the_view_does_not_run_it_again() {
     assert_eq!(rt.state().zone, Some(1));
     assert!(rt.stats().views_run > runs);
 }
+
+#[derive(Default)]
+struct Shift {
+    /// Room above the pad, which a press elsewhere grows.
+    room: f32,
+    /// What the pad's handler is made with: what it reads at a point.
+    reading: u32,
+    seen: Vec<Point>,
+    read: Vec<u32>,
+}
+
+fn shifted(s: &Shift, _: &Cx) -> El<Shift> {
+    col()
+        .size(300.0, 300.0)
+        .child(
+            el().key("grow")
+                .size(300.0, s.room)
+                .on_press(|s: &mut Shift| s.room += 40.0),
+        )
+        .child(el().key("pad").size(300.0, 100.0).on_pointer_move_with({
+            let reading = s.reading;
+            move |s: &mut Shift, _, at| {
+                s.seen.push(at);
+                s.read.push(reading);
+            }
+        }))
+}
+
+#[test]
+fn a_box_that_moves_under_a_pointer_at_rest_hears_where_it_is_now() {
+    let mut rt = Runtime::new(
+        Shift {
+            room: 20.0,
+            ..Shift::default()
+        },
+        shifted,
+        (300.0, 300.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+    rt.pointer_move(50.0, 90.0);
+    rt.frame();
+    assert_eq!(rt.state().seen, vec![Point::new(50.0, 70.0)]);
+    // The pad moves down 40 px while the pointer rests: it is told the new point, once.
+    assert!(rt.press_key("grow"));
+    rt.frame();
+    rt.frame();
+    assert_eq!(
+        rt.state().seen,
+        vec![Point::new(50.0, 70.0), Point::new(50.0, 30.0)]
+    );
+}
+
+#[test]
+fn a_view_that_changes_what_a_box_reads_tells_it_again_once() {
+    let mut rt = Runtime::new(Shift::default(), shifted, (300.0, 300.0), 1.0, false);
+    rt.frame();
+    rt.pointer_move(50.0, 50.0);
+    rt.frame();
+    assert_eq!(rt.state().read, vec![0]);
+    // Other data under a pointer at rest: the box is told again, with what it reads now, and
+    // what that handler changed does not tell it again.
+    let views = rt.stats().views_run;
+    rt.update(|s, _| s.reading = 1);
+    rt.frame();
+    rt.frame();
+    assert_eq!(rt.state().read, vec![0, 1]);
+    assert_eq!(rt.stats().views_run, views + 2);
+}

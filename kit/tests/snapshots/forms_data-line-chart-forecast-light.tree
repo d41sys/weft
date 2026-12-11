@@ -237,30 +237,19 @@ generic @0,0,1100,900 hov
           generic #line-chart-energy:plot @344.46,-1092,671.08,260
            image #line-chart-energy:grid @344.46,-1092,671.08,260 deco trim_end=1 trim_start=0
            generic #line-chart-energy:zero @344.46,-838,671.08,1
-           image #line-chart-energy:area:0:Smooth @344.46,-1092,671.08,260 deco trim_end=1 trim_start=0
-           image #line-chart-energy:line:0:Smooth @344.46,-1092,671.08,260 deco trim_end=1 trim_start=0
-           image #line-chart-energy:area:1:Smooth @344.46,-1092,671.08,260 deco trim_end=1 trim_start=0
-           image #line-chart-energy:line:1:Smooth @344.46,-1092,671.08,260 deco trim_end=1 trim_start=0
-           image #line-chart-energy:line:2:Smooth @344.46,-1092,671.08,260 deco trim_end=1 trim_start=0
+           generic #line-chart-energy:lines @344.46,-1092,671.08,260
+            image #line-chart-energy:area:0:Smooth @344.46,-1092,671.08,260 deco trim_end=1 trim_start=0
+            image #line-chart-energy:line:0:Smooth @344.46,-1092,671.08,260 deco trim_end=1 trim_start=0
+            image #line-chart-energy:area:1:Smooth @344.46,-1092,671.08,260 deco trim_end=1 trim_start=0
+            image #line-chart-energy:line:1:Smooth @344.46,-1092,671.08,260 deco trim_end=1 trim_start=0
+            image #line-chart-energy:line:2:Smooth @344.46,-1092,671.08,260 deco trim_end=1 trim_start=0
            image #line-chart-energy:ref:0 @344.46,-1092,671.08,260 deco trim_end=1 trim_start=0
            generic #line-chart-energy:ref-label:0 @956.38,-904.14,55.16,16
             generic @956.38,-904.14,55.16,16
              text @962.38,-902.64,43.16,13 t="Reserve"
-           generic @344.46,-1092,671.08,260
-            generic @344.46,-1092,671.08,260
-            generic @1015.54,-1092,0,260
-             generic #line-chart-energy:end:0 @1012.04,-881.52,7,7
-            generic @1015.54,-1092,0,260
-           generic @344.46,-1092,671.08,260
-            generic @344.46,-1092,671.08,260
-            generic @1015.54,-1092,0,260
-             generic #line-chart-energy:end:1 @1012.04,-841.5,7,7
-            generic @1015.54,-1092,0,260
-           generic @344.46,-1092,671.08,260
-            generic @344.46,-1092,671.08,260
-            generic @1015.54,-1092,0,260
-             generic #line-chart-energy:end:2 @1012.04,-1012.4,7,7
-            generic @1015.54,-1092,0,260
+           generic #line-chart-energy:end:0 @1012.04,-881.52,7,7
+           generic #line-chart-energy:end:1 @1012.04,-841.5,7,7
+           generic #line-chart-energy:end:2 @1012.04,-1012.4,7,7
            slider #line-chart-energy:hits @344.46,-1092,671.08,260 lb="Community energy, one week" foc tab
           generic @1023.54,-1092,22.46,260
            text @1023.54,-846,22.46,13 t="0"
@@ -271,48 +260,20 @@ generic @0,0,1100,900 hov
          generic @314,-824,732,20
           generic @314,-824,30.46,20
           generic @344.46,-824,671.08,20
-           generic @344.46,-824,671.08,20
-            generic @344.46,-824,0,20
-            generic @344.46,-824,0,20
-             generic @344.46,-824,112,20
-              text @344.46,-820.5,40.8,13 t="Jun 15"
-            generic @344.46,-824,671.08,20
-           generic @344.46,-824,671.08,20
-            generic @344.46,-824,96.44,20
-            generic @440.9,-824,0,20
-             generic @384.9,-824,112,20
-              text @420.5,-820.5,40.8,13 t="Jun 16"
-            generic @440.9,-824,574.64,20
-           generic @344.46,-824,671.08,20
-            generic @344.46,-824,192.89,20
-            generic @537.35,-824,0,20
-             generic @481.35,-824,112,20
-              text @516.95,-820.5,40.8,13 t="Jun 17"
-            generic @537.35,-824,478.19,20
-           generic @344.46,-824,671.08,20
-            generic @344.46,-824,289.33,20
-            generic @633.79,-824,0,20
-             generic @577.79,-824,112,20
-              text @613.39,-820.5,40.8,13 t="Jun 18"
-            generic @633.79,-824,381.75,20
-           generic @344.46,-824,671.08,20
-            generic @344.46,-824,385.77,20
-            generic @730.23,-824,0,20
-             generic @674.23,-824,112,20
-              text @709.83,-820.5,40.8,13 t="Jun 19"
-            generic @730.23,-824,285.31,20
-           generic @344.46,-824,671.08,20
-            generic @344.46,-824,482.21,20
-            generic @826.67,-824,0,20
-             generic @770.67,-824,112,20
-              text @806.27,-820.5,40.8,13 t="Jun 20"
-            generic @826.67,-824,188.87,20
-           generic @344.46,-824,671.08,20
-            generic @344.46,-824,578.66,20
-            generic @923.12,-824,0,20
-             generic @867.12,-824,112,20
-              text @902.72,-820.5,40.8,13 t="Jun 21"
-            generic @923.12,-824,92.42,20
+           generic @344.46,-824,112,20
+            text @344.46,-820.5,40.8,13 t="Jun 15"
+           generic @384.9,-824,112,20
+            text @420.5,-820.5,40.8,13 t="Jun 16"
+           generic @481.35,-824,112,20
+            text @516.95,-820.5,40.8,13 t="Jun 17"
+           generic @577.79,-824,112,20
+            text @613.39,-820.5,40.8,13 t="Jun 18"
+           generic @674.23,-824,112,20
+            text @709.83,-820.5,40.8,13 t="Jun 19"
+           generic @770.67,-824,112,20
+            text @806.27,-820.5,40.8,13 t="Jun 20"
+           generic @867.12,-824,112,20
+            text @902.72,-820.5,40.8,13 t="Jun 21"
           generic @1015.54,-824,30.46,20
          generic @314,-796,732,32
           generic @314,-796,30.46,32
@@ -394,19 +355,12 @@ generic @0,0,1100,900 hov
            generic #line-chart-demo:plot @344.46,-312,701.54,200
             image #line-chart-demo:grid @344.46,-312,701.54,200 deco trim_end=1 trim_start=0
             generic #line-chart-demo:zero @344.46,-118,701.54,1
-            image #line-chart-demo:line:0:Smooth @344.46,-312,701.54,200 deco trim_end=1 trim_start=0
-            image #line-chart-demo:area:1:Smooth @344.46,-312,701.54,200 deco trim_end=1 trim_start=0
-            image #line-chart-demo:line:1:Smooth @344.46,-312,701.54,200 deco trim_end=1 trim_start=0
-            generic @344.46,-312,701.54,200
-             generic @344.46,-312,701.54,200
-             generic @1046,-312,0,200
-              generic #line-chart-demo:end:0 @1042.5,-157.88,7,7
-             generic @1046,-312,0,200
-            generic @344.46,-312,701.54,200
-             generic @344.46,-312,701.54,200
-             generic @1046,-312,0,200
-              generic #line-chart-demo:end:1 @1042.5,-121.5,7,7
-             generic @1046,-312,0,200
+            generic #line-chart-demo:lines @344.46,-312,701.54,200
+             image #line-chart-demo:line:0:Smooth @344.46,-312,701.54,200 deco trim_end=1 trim_start=0
+             image #line-chart-demo:area:1:Smooth @344.46,-312,701.54,200 deco trim_end=1 trim_start=0
+             image #line-chart-demo:line:1:Smooth @344.46,-312,701.54,200 deco trim_end=1 trim_start=0
+            generic #line-chart-demo:end:0 @1042.5,-157.88,7,7
+            generic #line-chart-demo:end:1 @1042.5,-121.5,7,7
             slider #line-chart-demo:hits @344.46,-312,701.54,200 lb="Load and solar, 16 June" tab
              button #line-chart-demo:hit:0 @344.46,-312,15.25,200 lb="00:00, Load 68 kW, Solar 0 kW"
              button #line-chart-demo:hit:1 @359.71,-312,30.5,200 lb="01:00, Load 70 kW, Solar 0 kW"
@@ -435,54 +389,22 @@ generic @0,0,1100,900 hov
           generic @314,-104,732,20
            generic @314,-104,30.46,20
            generic @344.46,-104,701.54,20
-            generic @344.46,-104,701.54,20
-             generic @344.46,-104,0,20
-             generic @344.46,-104,0,20
-              generic @344.46,-104,112,20
-               text @344.46,-100.5,40.8,13 t="Jun 16"
-             generic @344.46,-104,701.54,20
-            generic @344.46,-104,701.54,20
-             generic @344.46,-104,91.51,20
-             generic @435.97,-104,0,20
-              generic @379.97,-104,112,20
-               text @418.97,-100.5,34,13 t="03:00"
-             generic @435.97,-104,610.03,20
-            generic @344.46,-104,701.54,20
-             generic @344.46,-104,183.01,20
-             generic @527.47,-104,0,20
-              generic @471.47,-104,112,20
-               text @510.47,-100.5,34,13 t="06:00"
-             generic @527.47,-104,518.53,20
-            generic @344.46,-104,701.54,20
-             generic @344.46,-104,274.52,20
-             generic @618.98,-104,0,20
-              generic @562.98,-104,112,20
-               text @601.98,-100.5,34,13 t="09:00"
-             generic @618.98,-104,427.02,20
-            generic @344.46,-104,701.54,20
-             generic @344.46,-104,366.02,20
-             generic @710.48,-104,0,20
-              generic @654.48,-104,112,20
-               text @693.48,-100.5,34,13 t="12:00"
-             generic @710.48,-104,335.52,20
-            generic @344.46,-104,701.54,20
-             generic @344.46,-104,457.53,20
-             generic @801.99,-104,0,20
-              generic @745.99,-104,112,20
-               text @784.99,-100.5,34,13 t="15:00"
-             generic @801.99,-104,244.01,20
-            generic @344.46,-104,701.54,20
-             generic @344.46,-104,549.03,20
-             generic @893.49,-104,0,20
-              generic @837.49,-104,112,20
-               text @876.49,-100.5,34,13 t="18:00"
-             generic @893.49,-104,152.51,20
-            generic @344.46,-104,701.54,20
-             generic @344.46,-104,640.54,20
-             generic @985,-104,0,20
-              generic @929,-104,112,20
-               text @968,-100.5,34,13 t="21:00"
-             generic @985,-104,61,20
+            generic @344.46,-104,112,20
+             text @344.46,-100.5,40.8,13 t="Jun 16"
+            generic @379.97,-104,112,20
+             text @418.97,-100.5,34,13 t="03:00"
+            generic @471.47,-104,112,20
+             text @510.47,-100.5,34,13 t="06:00"
+            generic @562.98,-104,112,20
+             text @601.98,-100.5,34,13 t="09:00"
+            generic @654.48,-104,112,20
+             text @693.48,-100.5,34,13 t="12:00"
+            generic @745.99,-104,112,20
+             text @784.99,-100.5,34,13 t="15:00"
+            generic @837.49,-104,112,20
+             text @876.49,-100.5,34,13 t="18:00"
+            generic @929,-104,112,20
+             text @968,-100.5,34,13 t="21:00"
         text #line-chart-note @301,-59,758,18 t="Selected point 3"
       generic #line-chart-basic:code @301,-29,758,36
        button #line-chart-basic:code:header @301,-29,758,36 lb="Code" tab
@@ -864,77 +786,43 @@ generic @0,0,1100,900 hov
             generic #line-chart-forecast:span:2 @789.26,258,30.21,240
              text @792.78,260,23.16,13 t="Now"
             generic @819.46,258,226.54,240
-           image #line-chart-forecast:line:0:Smooth @351.28,258,694.72,240 deco trim_end=1 trim_start=0
-           image #line-chart-forecast:line:1:Smooth @351.28,258,694.72,240 deco trim_end=1 trim_start=0
-           image #line-chart-forecast:band:2:Smooth @351.28,258,694.72,240 deco trim_end=1 trim_start=0
-           image #line-chart-forecast:bars:3:Smooth @351.28,258,694.72,240 deco trim_end=1 trim_start=0
-           image #line-chart-forecast:bars-neg:3:Smooth @351.28,258,694.72,240 deco trim_end=1 trim_start=0
-           image #line-chart-forecast:bars-lit:3:Smooth @351.28,258,694.72,240 deco trim_end=1 trim_start=0
+           generic #line-chart-forecast:lines @351.28,258,694.72,240
+            image #line-chart-forecast:line:0:Smooth @351.28,258,694.72,240 deco trim_end=1 trim_start=0
+            image #line-chart-forecast:line:1:Smooth @351.28,258,694.72,240 deco trim_end=1 trim_start=0
+            image #line-chart-forecast:band:2:Smooth @351.28,258,694.72,240 deco trim_end=1 trim_start=0
+            image #line-chart-forecast:bars:3:Smooth @351.28,258,694.72,240 deco trim_end=1 trim_start=0
+            image #line-chart-forecast:bars-neg:3:Smooth @351.28,258,694.72,240 deco trim_end=1 trim_start=0
+            image #line-chart-forecast:bars-lit:3:Smooth @351.28,258,694.72,240 deco trim_end=1 trim_start=0
            image #line-chart-forecast:ref:0 @351.28,258,694.72,240 deco trim_end=1 trim_start=0
            generic #line-chart-forecast:ref-label:0 @968.65,291.6,73.35,16
             generic @968.65,291.6,73.35,16
              text @974.65,293.1,61.35,13 t="Export limit"
-           generic @351.28,258,694.72,240
-            generic @351.28,258,362.46,240
-            generic #line-chart-forecast:xhair @713.74,258,0,240
-             generic @713.24,264,1,228
-             generic #line-chart-forecast:dot:0:0 @711.24,314.4,5,5
-             generic #line-chart-forecast:dot:1:0 @711.24,330.36,5,5
-             generic #line-chart-forecast:dot:2:0 @711.24,305.38,5,5
-             generic #line-chart-forecast:dot:2:1 @711.24,362.15,5,5
-            generic @713.74,258,332.26,240
+           generic #line-chart-forecast:xhair @713.74,258,0,240
+            generic @713.24,264,1,228
+            generic #line-chart-forecast:dot:0:0 @711.24,314.4,5,5
+            generic #line-chart-forecast:dot:1:0 @711.24,330.36,5,5
+            generic #line-chart-forecast:dot:2:0 @711.24,305.38,5,5
+            generic #line-chart-forecast:dot:2:1 @711.24,362.15,5,5
            slider #line-chart-forecast:hits @351.28,258,694.72,240 lb="Solar output, forecast and measured" hov tab
          generic @314,506,732,20
           generic @314,506,37.28,20
           generic @351.28,506,694.72,20
-           generic @351.28,506,694.72,20
-            generic @351.28,506,0,20
-            generic @351.28,506,0,20
-             generic @351.28,506,112,20
-              text @351.28,509.5,34,13 t="00:00"
-            generic @351.28,506,694.72,20
-           generic @351.28,506,694.72,20
-            generic @351.28,506,90.62,20
-            generic @441.9,506,0,20
-             generic @385.9,506,112,20
-              text @424.9,509.5,34,13 t="03:00"
-            generic @441.9,506,604.1,20
-           generic @351.28,506,694.72,20
-            generic @351.28,506,181.23,20
-            generic @532.51,506,0,20
-             generic @476.51,506,112,20
-              text @515.51,509.5,34,13 t="06:00"
-            generic @532.51,506,513.49,20
-           generic @351.28,506,694.72,20
-            generic @351.28,506,271.85,20
-            generic @623.13,506,0,20
-             generic @567.13,506,112,20
-              text @606.13,509.5,34,13 t="09:00"
-            generic @623.13,506,422.87,20
-           generic @351.28,506,694.72,20
-            generic @351.28,506,453.08,20
-            generic @804.36,506,0,20
-             generic @748.36,506,112,20
-              text @787.36,509.5,34,13 t="15:00"
-            generic @804.36,506,241.64,20
-           generic @351.28,506,694.72,20
-            generic @351.28,506,543.69,20
-            generic @894.97,506,0,20
-             generic @838.97,506,112,20
-              text @877.97,509.5,34,13 t="18:00"
-            generic @894.97,506,151.03,20
-           generic @351.28,506,694.72,20
-            generic @351.28,506,634.31,20
-            generic @985.59,506,0,20
-             generic @929.59,506,112,20
-              text @968.59,509.5,34,13 t="21:00"
-            generic @985.59,506,60.41,20
-           generic @351.28,506,694.72,20
-            generic @351.28,506,362.46,20
-            generic #line-chart-forecast:badge-at @713.74,506,0,20
-             generic @657.74,506,112,20
-              text #line-chart-forecast:badge @689.9,505.5,47.69,21 t="12:00"
-            generic @713.74,506,332.26,20
+           generic @351.28,506,112,20
+            text @351.28,509.5,34,13 t="00:00"
+           generic @385.9,506,112,20
+            text @424.9,509.5,34,13 t="03:00"
+           generic @476.51,506,112,20
+            text @515.51,509.5,34,13 t="06:00"
+           generic @567.13,506,112,20
+            text @606.13,509.5,34,13 t="09:00"
+           generic @748.36,506,112,20
+            text @787.36,509.5,34,13 t="15:00"
+           generic @838.97,506,112,20
+            text @877.97,509.5,34,13 t="18:00"
+           generic @929.59,506,112,20
+            text @968.59,509.5,34,13 t="21:00"
+           generic #line-chart-forecast:badge-at @657.74,506,112,20
+            text #line-chart-forecast:badge @689.9,505.5,47.69,21 t="12:00"
       generic @301,551,758,18
        generic @301,551,758,18
         text @301,551,6.06,18 t="•"
@@ -972,85 +860,44 @@ generic @0,0,1100,900 hov
           generic #line-chart-price-demo:plot @371.74,798,674.26,200
            image #line-chart-price-demo:grid @371.74,798,674.26,200 deco trim_end=1 trim_start=0
            generic #line-chart-price-demo:zero @371.74,992,674.26,1
-           image #line-chart-price-demo:area:0:Stepped @371.74,798,674.26,200 deco trim_end=1 trim_start=0
-           image #line-chart-price-demo:line:0:Stepped @371.74,798,674.26,200 deco trim_end=1 trim_start=0
-           generic @371.74,798,674.26,200
-            generic @371.74,798,369.07,200
-            generic #line-chart-price-demo:mark:0:0 @740.81,798,0,200
-             generic @737.31,949.02,7,7
-             generic @660.81,959.02,160,16
-              generic @680.62,959.02,120.38,16
-               text @686.62,960.52,108.38,13 t="Low 0.042 EUR/kWh"
-            generic @740.81,798,305.19,200
-           generic @371.74,798,674.26,200
-            generic @371.74,798,553.6,200
-            generic #line-chart-price-demo:mark:0:1 @925.34,798,0,200
-             generic @921.84,841.86,7,7
-             generic @845.34,822.86,160,16
-              generic @864.25,822.86,122.18,16
-               text @870.25,824.36,110.18,13 t="High 0.156 EUR/kWh"
-            generic @925.34,798,120.66,200
+           generic #line-chart-price-demo:lines @371.74,798,674.26,200
+            image #line-chart-price-demo:area:0:Stepped @371.74,798,674.26,200 deco trim_end=1 trim_start=0
+            image #line-chart-price-demo:line:0:Stepped @371.74,798,674.26,200 deco trim_end=1 trim_start=0
+           generic #line-chart-price-demo:mark:0:0 @371.74,798,674.26,200
+            generic @737.31,949.02,7,7
+            generic @660.81,959.02,160,16
+             generic @680.62,959.02,120.38,16
+              text @686.62,960.52,108.38,13 t="Low 0.042 EUR/kWh"
+           generic #line-chart-price-demo:mark:0:1 @371.74,798,674.26,200
+            generic @921.84,841.86,7,7
+            generic @845.34,822.86,160,16
+             generic @864.25,822.86,122.18,16
+              text @870.25,824.36,110.18,13 t="High 0.156 EUR/kWh"
            image #line-chart-price-demo:mark:0:2:level @371.74,798,674.26,200 deco trim_end=1 trim_start=0
            generic #line-chart-price-demo:mark:0:2 @915.43,880.19,126.57,16
             generic @915.43,880.19,126.57,16
              text @921.43,881.69,114.57,13 t="Mean 0.100 EUR/kWh"
-           generic @371.74,798,674.26,200
-            generic @371.74,798,674.26,200
-            generic @1046,798,0,200
-             generic #line-chart-price-demo:end:0 @1042.5,899.2,7,7
-            generic @1046,798,0,200
+           generic #line-chart-price-demo:end:0 @1042.5,899.2,7,7
            slider #line-chart-price-demo:hits @371.74,798,674.26,200 lb="Day-ahead price, 16 June" tab
          generic @314,1006,732,20
           generic @314,1006,57.74,20
           generic @371.74,1006,674.26,20
-           generic @371.74,1006,674.26,20
-            generic @371.74,1006,0,20
-            generic @371.74,1006,0,20
-             generic @371.74,1006,112,20
-              text @371.74,1009.5,40.8,13 t="Jun 16"
-            generic @371.74,1006,674.26,20
-           generic @371.74,1006,674.26,20
-            generic @371.74,1006,85.17,20
-            generic @456.91,1006,0,20
-             generic @400.91,1006,112,20
-              text @439.91,1009.5,34,13 t="03:00"
-            generic @456.91,1006,589.09,20
-           generic @371.74,1006,674.26,20
-            generic @371.74,1006,170.34,20
-            generic @542.08,1006,0,20
-             generic @486.08,1006,112,20
-              text @525.08,1009.5,34,13 t="06:00"
-            generic @542.08,1006,503.92,20
-           generic @371.74,1006,674.26,20
-            generic @371.74,1006,255.51,20
-            generic @627.25,1006,0,20
-             generic @571.25,1006,112,20
-              text @610.25,1009.5,34,13 t="09:00"
-            generic @627.25,1006,418.75,20
-           generic @371.74,1006,674.26,20
-            generic @371.74,1006,340.68,20
-            generic @712.42,1006,0,20
-             generic @656.42,1006,112,20
-              text @695.42,1009.5,34,13 t="12:00"
-            generic @712.42,1006,333.58,20
-           generic @371.74,1006,674.26,20
-            generic @371.74,1006,425.85,20
-            generic @797.59,1006,0,20
-             generic @741.59,1006,112,20
-              text @780.59,1009.5,34,13 t="15:00"
-            generic @797.59,1006,248.41,20
-           generic @371.74,1006,674.26,20
-            generic @371.74,1006,511.02,20
-            generic @882.76,1006,0,20
-             generic @826.76,1006,112,20
-              text @865.76,1009.5,34,13 t="18:00"
-            generic @882.76,1006,163.24,20
-           generic @371.74,1006,674.26,20
-            generic @371.74,1006,596.19,20
-            generic @967.93,1006,0,20
-             generic @911.93,1006,112,20
-              text @950.93,1009.5,34,13 t="21:00"
-            generic @967.93,1006,78.07,20
+           generic @371.74,1006,112,20
+            text @371.74,1009.5,40.8,13 t="Jun 16"
+           generic @400.91,1006,112,20
+            text @439.91,1009.5,34,13 t="03:00"
+           generic @486.08,1006,112,20
+            text @525.08,1009.5,34,13 t="06:00"
+           generic @571.25,1006,112,20
+            text @610.25,1009.5,34,13 t="09:00"
+           generic @656.42,1006,112,20
+            text @695.42,1009.5,34,13 t="12:00"
+           generic @741.59,1006,112,20
+            text @780.59,1009.5,34,13 t="15:00"
+           generic @826.76,1006,112,20
+            text @865.76,1009.5,34,13 t="18:00"
+           generic @911.93,1006,112,20
+            text @950.93,1009.5,34,13 t="21:00"
       generic #line-chart-price:code @301,1051,758,36
        button #line-chart-price:code:header @301,1051,758,36 lb="Code" tab
         image #line-chart-price:code:header:chevron @313,1062,14,14 deco
@@ -1102,48 +949,25 @@ generic @0,0,1100,900 hov
            generic #line-chart-year:plot @344.46,1352,701.54,200
             image #line-chart-year:grid @344.46,1352,701.54,200 deco trim_end=1 trim_start=0
             generic #line-chart-year:zero @344.46,1546,701.54,1
-            image #line-chart-year:line:0:Straight @344.46,1352,701.54,200 deco trim_end=1 trim_start=0
-            image #line-chart-year:line:1:Straight @344.46,1352,701.54,200 deco trim_end=1 trim_start=0
+            generic #line-chart-year:lines @344.46,1352,701.54,200
+             image #line-chart-year:line:0:Straight @344.46,1352,701.54,200 deco trim_end=1 trim_start=0
+             image #line-chart-year:line:1:Straight @344.46,1352,701.54,200 deco trim_end=1 trim_start=0
             slider #line-chart-year:hits @344.46,1352,701.54,200 lb="Load and solar, 2026, hourly" tab
           generic @314,1560,732,20
            generic @314,1560,30.46,20
            generic @344.46,1560,701.54,20
-            generic @344.46,1560,701.54,20
-             generic @344.46,1560,0,20
-             generic @344.46,1560,0,20
-              generic @344.46,1560,112,20
-               text @344.46,1563.5,34,13 t="Jan 1"
-             generic @344.46,1560,701.54,20
-            generic @344.46,1560,701.54,20
-             generic @344.46,1560,113.41,20
-             generic @457.87,1560,0,20
-              generic @401.87,1560,112,20
-               text @440.87,1563.5,34,13 t="Mar 1"
-             generic @457.87,1560,588.13,20
-            generic @344.46,1560,701.54,20
-             generic @344.46,1560,230.59,20
-             generic @575.05,1560,0,20
-              generic @519.05,1560,112,20
-               text @558.05,1563.5,34,13 t="May 1"
-             generic @575.05,1560,470.95,20
-            generic @344.46,1560,701.54,20
-             generic @344.46,1560,347.85,20
-             generic @692.31,1560,0,20
-              generic @636.31,1560,112,20
-               text @675.31,1563.5,34,13 t="Jul 1"
-             generic @692.31,1560,353.69,20
-            generic @344.46,1560,701.54,20
-             generic @344.46,1560,467.03,20
-             generic @811.49,1560,0,20
-              generic @755.49,1560,112,20
-               text @794.49,1563.5,34,13 t="Sep 1"
-             generic @811.49,1560,234.51,20
-            generic @344.46,1560,701.54,20
-             generic @344.46,1560,584.36,20
-             generic @928.82,1560,0,20
-              generic @872.82,1560,112,20
-               text @911.82,1563.5,34,13 t="Nov 1"
-             generic @928.82,1560,117.18,20
+            generic @344.46,1560,112,20
+             text @344.46,1563.5,34,13 t="Jan 1"
+            generic @401.87,1560,112,20
+             text @440.87,1563.5,34,13 t="Mar 1"
+            generic @519.05,1560,112,20
+             text @558.05,1563.5,34,13 t="May 1"
+            generic @636.31,1560,112,20
+             text @675.31,1563.5,34,13 t="Jul 1"
+            generic @755.49,1560,112,20
+             text @794.49,1563.5,34,13 t="Sep 1"
+            generic @872.82,1560,112,20
+             text @911.82,1563.5,34,13 t="Nov 1"
           generic @314,1588,732,32
            generic @314,1588,30.46,32
            slider #line-chart-year:zoom @344.46,1588,701.54,32 lb="Hours shown" tab
@@ -1207,64 +1031,29 @@ generic @0,0,1100,900 hov
            generic #line-chart-framed:plot @344.46,2020,701.54,160
             image #line-chart-framed:grid @344.46,2020,701.54,160 deco trim_end=1 trim_start=0
             generic #line-chart-framed:zero @344.46,2174,701.54,1
-            image #line-chart-framed:area:0:Smooth @344.46,2020,701.54,160 deco trim_end=1 trim_start=0
-            image #line-chart-framed:line:0:Smooth @344.46,2020,701.54,160 deco trim_end=1 trim_start=0
-            generic @344.46,2020,701.54,160
-             generic @344.46,2020,701.54,160
-             generic @1046,2020,0,160
-              generic #line-chart-framed:end:0 @1042.5,2149.93,7,7
-             generic @1046,2020,0,160
+            generic #line-chart-framed:lines @344.46,2020,701.54,160
+             image #line-chart-framed:area:0:Smooth @344.46,2020,701.54,160 deco trim_end=1 trim_start=0
+             image #line-chart-framed:line:0:Smooth @344.46,2020,701.54,160 deco trim_end=1 trim_start=0
+            generic #line-chart-framed:end:0 @1042.5,2149.93,7,7
           generic @314,2188,732,20
            generic @314,2188,30.46,20
            generic @344.46,2188,701.54,20
-            generic @344.46,2188,701.54,20
-             generic @344.46,2188,0,20
-             generic @344.46,2188,0,20
-              generic @344.46,2188,112,20
-               text @344.46,2191.5,40.8,13 t="Jun 15"
-             generic @344.46,2188,701.54,20
-            generic @344.46,2188,701.54,20
-             generic @344.46,2188,91.51,20
-             generic @435.97,2188,0,20
-              generic @379.97,2188,112,20
-               text @418.97,2191.5,34,13 t="03:00"
-             generic @435.97,2188,610.03,20
-            generic @344.46,2188,701.54,20
-             generic @344.46,2188,183.01,20
-             generic @527.47,2188,0,20
-              generic @471.47,2188,112,20
-               text @510.47,2191.5,34,13 t="06:00"
-             generic @527.47,2188,518.53,20
-            generic @344.46,2188,701.54,20
-             generic @344.46,2188,274.52,20
-             generic @618.98,2188,0,20
-              generic @562.98,2188,112,20
-               text @601.98,2191.5,34,13 t="09:00"
-             generic @618.98,2188,427.02,20
-            generic @344.46,2188,701.54,20
-             generic @344.46,2188,366.02,20
-             generic @710.48,2188,0,20
-              generic @654.48,2188,112,20
-               text @693.48,2191.5,34,13 t="12:00"
-             generic @710.48,2188,335.52,20
-            generic @344.46,2188,701.54,20
-             generic @344.46,2188,457.53,20
-             generic @801.99,2188,0,20
-              generic @745.99,2188,112,20
-               text @784.99,2191.5,34,13 t="15:00"
-             generic @801.99,2188,244.01,20
-            generic @344.46,2188,701.54,20
-             generic @344.46,2188,549.03,20
-             generic @893.49,2188,0,20
-              generic @837.49,2188,112,20
-               text @876.49,2191.5,34,13 t="18:00"
-             generic @893.49,2188,152.51,20
-            generic @344.46,2188,701.54,20
-             generic @344.46,2188,640.54,20
-             generic @985,2188,0,20
-              generic @929,2188,112,20
-               text @968,2191.5,34,13 t="21:00"
-             generic @985,2188,61,20
+            generic @344.46,2188,112,20
+             text @344.46,2191.5,40.8,13 t="Jun 15"
+            generic @379.97,2188,112,20
+             text @418.97,2191.5,34,13 t="03:00"
+            generic @471.47,2188,112,20
+             text @510.47,2191.5,34,13 t="06:00"
+            generic @562.98,2188,112,20
+             text @601.98,2191.5,34,13 t="09:00"
+            generic @654.48,2188,112,20
+             text @693.48,2191.5,34,13 t="12:00"
+            generic @745.99,2188,112,20
+             text @784.99,2191.5,34,13 t="15:00"
+            generic @837.49,2188,112,20
+             text @876.49,2191.5,34,13 t="18:00"
+            generic @929,2188,112,20
+             text @968,2191.5,34,13 t="21:00"
       generic #line-chart-states:code @301,2233,758,36
        button #line-chart-states:code:header @301,2233,758,36 lb="Code" tab
         image #line-chart-states:code:header:chevron @313,2244,14,14 deco

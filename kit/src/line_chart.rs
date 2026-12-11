@@ -4,6 +4,8 @@
 //! and a zoom window with a brush and a navigator. Thousands of samples are drawn in buckets,
 //! so a year of hourly values costs what a plot's width of them does.
 
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
 use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -11,16 +13,18 @@ use std::sync::Arc;
 use weft::{
     Act, Align, Cap, Color, Cross, Cursor, Cx, Date, Direction, DragEvent, DragPhase, El, Gradient,
     GradientStop, Join, Justify, Key, KeyEvent, Path, Placement, Point, Rect, Role, Side,
-    TextAlign, col, el, overlay, path, row, text,
+    TextAlign, col, el, memo, overlay, path, row, text,
 };
 
-use weft::motion::Motion;
+use weft::motion::{Motion, Transition};
 
 use crate::button::ButtonSize;
 use crate::chart::smooth_step_vertices;
 use crate::chart_parts::{ChartBase, ChartSwatch, LegendEntry, chart_builders};
 use crate::data_theme::{DataTheme, ValueFormat};
-use crate::look::{Handler, draw_in, mark_in, overlay_surface, quick, scaled, slip_spring};
+use crate::look::{
+    Handler, draw_in, lands_with_line, mark_in, overlay_surface, quick, scaled, slip_spring,
+};
 use crate::tag::{Tag, TagSize};
 use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
 
@@ -337,7 +341,7 @@ impl LineSpan {
 /// the wall clock (a day of 23 or 25 samples). The ticks fall on round times (on the quarter
 /// hour, the hour, midnight, a Monday) about a dozen across, written as `HH:MM` and, at
 /// midnight or for whole days, as the data theme's date.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct TimeAxis {
     start: i64,
     step: i64,
@@ -595,7 +599,7 @@ impl ChartZoom {
 }
 
 /// How a [`LineChart`] joins its samples.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Curve {
     Straight,
     /// A monotone cubic: smooth, and never past a sample's value.
@@ -607,6 +611,9 @@ enum Curve {
 /// The width of the view a [`LineChart`] draws in: x runs from 0 to this, stretched over the
 /// plot's width however wide it is laid out.
 const VIEW_W: f32 = 1000.0;
+
+/// Room over and under the values in a plot.
+const PAD_Y: f32 = 6.0;
 
 /// How far either side of its x a lone sample (with gaps on both sides) is drawn, in view
 /// units: with the round cap it is a short dash, not lost.
@@ -1172,20 +1179,6 @@ impl XWords<'_> {
     }
 }
 
-/// `child`, an anchor of no width, at `f` of the way across a box `h` tall from its start edge.
-fn at_frac<S: 'static>(f: f32, h: f32, child: El<S>) -> El<S> {
-    let f = f.clamp(0.0, 1.0);
-    row()
-        .absolute()
-        .left(0.0)
-        .right(0.0)
-        .top(0.0)
-        .h(h)
-        .child(el().w(0.0).grow(f))
-        .child(child)
-        .child(el().w(0.0).grow(1.0 - f))
-}
-
 /// `band` across from `a` to `b` of the way over a box `h` tall from its start edge.
 fn over_frac<S: 'static>(a: f32, b: f32, h: f32, band: El<S>) -> El<S> {
     let (a, b) = (a.clamp(0.0, 1.0), b.clamp(0.0, 1.0));
@@ -1198,6 +1191,269 @@ fn over_frac<S: 'static>(a: f32, b: f32, h: f32, band: El<S>) -> El<S> {
         .child(el().w(0.0).grow(a))
         .child(band.w(0.0).grow((b - a).max(0.0)))
         .child(el().w(0.0).grow(1.0 - b))
+}
+
+/// How a series of a [`LineChart`] is drawn, worked out from the theme while the view runs.
+struct SeriesLook {
+    color: Color,
+    /// The area's colours at the top of the plot and at its foot.
+    area: (Color, Color),
+    faded: bool,
+    line_in: Transition,
+    mark_in: Transition,
+    area_in: Transition,
+}
+
+/// What a [`LineChart`]'s lines, areas, bands and bars are made from, owned, so they are made in
+/// a `memo` (`{key}:lines`) only when it changes.
+struct Drawing {
+    key: String,
+    series: Rc<[LineSeries]>,
+    shown: Vec<bool>,
+    /// Each series' value axis.
+    scales: Vec<Scale>,
+    looks: Vec<SeriesLook>,
+    xm: XMap,
+    plan: BucketPlan,
+    curve: Curve,
+    decimated: bool,
+    h: f32,
+    stroke_width: f32,
+    /// The hovered sample, whose bar is lit.
+    active_idx: Option<usize>,
+    dark: bool,
+}
+
+impl Drawing {
+    /// The layer over the plot that holds a path of each part of each shown series.
+    fn layers<S: 'static>(&self) -> El<S> {
+        let Drawing {
+            key,
+            series,
+            shown,
+            scales,
+            looks,
+            xm,
+            plan,
+            curve,
+            decimated,
+            h,
+            stroke_width,
+            active_idx,
+            dark,
+        } = self;
+        let (xm, curve, decimated, h) = (*xm, *curve, *decimated, *h);
+        let pad_y = PAD_Y;
+        let inner_h = (h - pad_y * 2.0).max(1.0);
+        let baseline = pad_y + inner_h;
+        let view = Rect::new(0.0, 0.0, VIEW_W, h);
+        let (from, to) = (xm.from, xm.to);
+        let window = |v: &[f64]| -> Range<usize> { from.min(v.len())..(to + 1).min(v.len()) };
+        // Keyed by the curve, so a new curve draws itself in again; a faded series fades
+        // to it and back. A line or an area morphs to new values over the same samples;
+        // when the window moves along, it is drawn at once.
+        let window_token = ((from as u64) << 32) | to as u64;
+        let layer = |p: Path, part: &str, si: usize, morph: bool| {
+            let mut e = path(p)
+                .key(format!("{key}:{part}:{si}:{curve:?}"))
+                .view_box_stretched(view)
+                .absolute()
+                .left(0.0)
+                .top(0.0)
+                .w_full()
+                .h(h)
+                .opacity(if looks[si].faded { FADED } else { 1.0 })
+                .animate(update_motion());
+            if morph {
+                e = e.path_morph(window_token);
+            }
+            if curve == Curve::Stepped {
+                e = e.path_round_corners(STEP_CORNER);
+            }
+            e
+        };
+        // The points of a run of `vals` on `sc`, in the order they lie across the view: each
+        // sample, or past `DECIMATE_AT` the `pick` of each bucket.
+        let points = |vals: &dyn Fn(usize) -> f64, run: &Range<usize>, sc: &Scale, pick| {
+            let mut pts: Vec<Point> = if decimated {
+                bucket_points(
+                    &buckets(run.clone(), plan, vals),
+                    pick,
+                    |i| xm.x_at(i),
+                    |v| sc.y(v, pad_y, inner_h),
+                )
+            } else {
+                run.clone()
+                    .map(|i| Point::new(xm.x(i), sc.y(vals(i), pad_y, inner_h)))
+                    .collect()
+            };
+            // Steps hold each value until the next sample, so they are built in the order
+            // of the samples, mirrored to run left to right, and turned back.
+            if curve == Curve::Stepped {
+                if xm.rtl {
+                    pts.iter_mut().for_each(|p| p.x = VIEW_W - p.x);
+                }
+                pts = smooth_step_vertices(&pts, inner_h);
+                if xm.rtl {
+                    pts.iter_mut().for_each(|p| p.x = VIEW_W - p.x);
+                }
+            }
+            if xm.rtl {
+                pts.reverse();
+            }
+            pts
+        };
+        let mut out = el()
+            .absolute()
+            .left(0.0)
+            .top(0.0)
+            .w_full()
+            .h(h)
+            .a11y_hidden(true);
+        for (si, ser) in series.iter().enumerate() {
+            if !shown[si] || ser.values.is_empty() {
+                continue;
+            }
+            let sc = &scales[si];
+            let look = &looks[si];
+            let color = look.color;
+            let pieces = runs(window(&ser.values), |i| ser.present(i));
+
+            if ser.bars {
+                // A bar per sample from the zero line, held inside the plot at its ends.
+                let half = VIEW_W * xm.step() * 0.32;
+                let zero = sc.y(0.0, pad_y, inner_h);
+                let (mut up, mut down, mut lit) = (Path::new(), Path::new(), Path::new());
+                let bar = |into: &mut Path, i: usize| {
+                    let v = ser.values[i];
+                    let x = xm.x(i);
+                    let (x0, x1) = ((x - half).max(0.0), (x + half).min(VIEW_W));
+                    let y = sc.y(v, pad_y, inner_h);
+                    let (top, bottom) = (y.min(zero), y.max(zero) + 0.5);
+                    into.move_to(Point::new(x0, top));
+                    into.line_to(Point::new(x1, top));
+                    into.line_to(Point::new(x1, bottom));
+                    into.line_to(Point::new(x0, bottom));
+                    into.close();
+                };
+                for i in pieces.iter().flat_map(Clone::clone) {
+                    bar(
+                        if ser.values[i] < 0.0 {
+                            &mut down
+                        } else {
+                            &mut up
+                        },
+                        i,
+                    );
+                }
+                // The hovered sample's bar is drawn again over the others, lit.
+                if let Some(i) = active_idx.filter(|&i| !decimated && ser.present(i)) {
+                    bar(&mut lit, i);
+                }
+                let alpha = match (active_idx.is_some(), *dark) {
+                    (false, true) => 0.62,
+                    (false, false) => 0.55,
+                    (true, _) => 0.38,
+                };
+                let lit_fill = match active_idx.map(|i| ser.values[i]) {
+                    Some(v) if v < 0.0 => ser.negative.unwrap_or(color),
+                    _ => color,
+                };
+                for (p, part, fill) in [
+                    (up, "bars", color.with_alpha(alpha)),
+                    (
+                        down,
+                        "bars-neg",
+                        ser.negative.unwrap_or(color).with_alpha(alpha),
+                    ),
+                    (lit, "bars-lit", lit_fill.with_alpha(0.9)),
+                ] {
+                    if !p.is_empty() {
+                        // Bars stay where they are: they do not morph.
+                        out = out.child(
+                            layer(p, part, si, false)
+                                .path_fill(fill)
+                                .enter(look.mark_in),
+                        );
+                    }
+                }
+                continue;
+            }
+
+            if let Some(lower) = &ser.lower {
+                // A band: the upper bound across, then the lower one back.
+                let mut band = Path::new();
+                for run in &pieces {
+                    let top = points(&|i| ser.values[i], run, sc, Pick::Hi);
+                    let mut under = points(&|i| lower[i], run, sc, Pick::Lo);
+                    under.reverse();
+                    band.move_to(top[0]);
+                    append_curve(&mut band, &top, curve);
+                    band.line_to(under[0]);
+                    append_curve(&mut band, &under, curve);
+                    band.close();
+                }
+                out = out.child(
+                    layer(band, "band", si, true)
+                        .path_fill(color.with_alpha(if *dark { 0.24 } else { 0.18 }))
+                        .enter(look.mark_in),
+                );
+                continue;
+            }
+
+            let (mut line, mut area) = (Path::new(), Path::new());
+            for run in &pieces {
+                let pts = points(&|i| ser.values[i], run, sc, Pick::Both);
+                if pts.len() == 1 {
+                    let p = pts[0];
+                    line.move_to(Point::new(p.x - LONE, p.y));
+                    line.line_to(Point::new(p.x + LONE, p.y));
+                    continue;
+                }
+                line.move_to(pts[0]);
+                append_curve(&mut line, &pts, curve);
+                area.move_to(Point::new(pts[0].x, baseline));
+                area.line_to(pts[0]);
+                append_curve(&mut area, &pts, curve);
+                area.line_to(Point::new(pts[pts.len() - 1].x, baseline));
+                area.close();
+            }
+            // The fill is as strong as it is high on the axis: full at the top of the
+            // plot and a third of that at its foot, the same for every series.
+            let (top, bottom) = look.area;
+            if ser.area && !top.is_transparent() && !area.is_empty() {
+                out = out.child(
+                    layer(area, "area", si, true)
+                        .path_fill_gradient(Gradient::Linear {
+                            angle: 180.0,
+                            stops: Arc::from([
+                                GradientStop {
+                                    offset: pad_y / h,
+                                    color: top,
+                                },
+                                GradientStop {
+                                    offset: baseline / h,
+                                    color: bottom,
+                                },
+                            ]),
+                        })
+                        .enter(look.area_in),
+                );
+            }
+            let mut stroke = layer(line, "line", si, true)
+                .path_stroke(color, *stroke_width)
+                .stroke_cap(Cap::Round)
+                .stroke_join(Join::Round)
+                .enter(look.line_in);
+            if ser.dashed {
+                stroke = stroke
+                    .stroke_cap(Cap::Butt)
+                    .stroke_dash([stroke_width * 3.0, stroke_width * 2.5]);
+            }
+            out = out.child(stroke);
+        }
+        out
+    }
 }
 
 /// A [`LineChart`]'s zoom: the window, where it is in the state, and the navigator's name.
@@ -1550,9 +1806,12 @@ impl<S: 'static> LineChart<S> {
             words
         };
         let hover_value = active_idx.map(|i| sample_words(i, hover_words.clone()));
-        // A column that does something when pressed is a button named after its sample.
+        // A column that does something when pressed is a button named after its sample; only
+        // the samples that have a column are written.
         let column_names: Vec<String> = if self.on_select.is_some() && !decimated {
-            (from..=to)
+            let n = to + 1 - from;
+            (0..n.min(MAX_COLUMNS))
+                .map(|c| column_sample(from, n, c))
                 .map(|i| sample_words(i, x_words.of(cx, &theme, i, from, to)))
                 .collect()
         } else {
@@ -1587,6 +1846,7 @@ impl<S: 'static> LineChart<S> {
             base,
             ..
         } = self;
+        let series: Rc<[LineSeries]> = series.into();
 
         // A state stands in for the legend, the units, the plot, the x axis and the navigator
         // at their height, so the card does not move when the data lands.
@@ -1623,7 +1883,7 @@ impl<S: 'static> LineChart<S> {
             state_h,
             move || {
                 let c = &t.colors;
-                let pad_y = 6.0f32;
+                let pad_y = PAD_Y;
                 let inner_h = (h - pad_y * 2.0).max(1.0);
                 let view = Rect::new(0.0, 0.0, VIEW_W, h);
                 let window =
@@ -1816,20 +2076,26 @@ impl<S: 'static> LineChart<S> {
                             .animate(update_motion()),
                     );
                 }
-                if theme.grid.vertical() {
+                if theme.grid.vertical() && !x_ticks.is_empty() {
+                    // A hairline down from each x tick, one path like the gridlines across.
+                    let mut down = Path::new();
                     for tk in &x_ticks {
-                        plot = plot.child(at_frac(
-                            tk.at,
-                            h,
-                            el().w(0.0).h(h).child(
-                                el().absolute()
-                                    .left(-0.5)
-                                    .top(pad_y)
-                                    .size(1.0, inner_h)
-                                    .fill(theme.grid_color(t)),
-                            ),
-                        ));
+                        let f = tk.at.clamp(0.0, 1.0);
+                        let x = VIEW_W * if xm.rtl { 1.0 - f } else { f };
+                        down.move_to(Point::new(x, pad_y));
+                        down.line_to(Point::new(x, pad_y + inner_h));
                     }
+                    plot = plot.child(
+                        path(down)
+                            .key(format!("{key}:grid-x"))
+                            .view_box_stretched(view)
+                            .absolute()
+                            .left(0.0)
+                            .top(0.0)
+                            .w_full()
+                            .h(h)
+                            .path_stroke(theme.grid_color(t), 1.0),
+                    );
                 }
 
                 // Shaded spans, behind everything drawn from the data.
@@ -1886,170 +2152,25 @@ impl<S: 'static> LineChart<S> {
                 } else {
                     Curve::Straight
                 };
-                let baseline = pad_y + inner_h;
-                // Keyed by the curve, so a new curve draws itself in again; a faded series fades
-                // to it and back. A line or an area morphs to new values over the same samples;
-                // when the window moves along, it is drawn at once.
-                let window_token = ((from as u64) << 32) | to as u64;
-                let layer = |p: Path, part: &str, si: usize, morph: bool| {
-                    let mut e = path(p)
-                        .key(format!("{key}:{part}:{si}:{curve:?}"))
-                        .view_box_stretched(view)
-                        .absolute()
-                        .left(0.0)
-                        .top(0.0)
-                        .w_full()
-                        .h(h)
-                        .opacity(if faded(si) { FADED } else { 1.0 })
-                        .animate(update_motion());
-                    if morph {
-                        e = e.path_morph(window_token);
-                    }
-                    if curve == Curve::Stepped {
-                        e = e.path_round_corners(STEP_CORNER);
-                    }
-                    e
-                };
-                // The points of a run of `vals` on `sc`, in the order they lie across the view: each
-                // sample, or past `DECIMATE_AT` the `pick` of each bucket.
-                let points = |vals: &dyn Fn(usize) -> f64, run: &Range<usize>, sc: &Scale, pick| {
-                    let mut pts: Vec<Point> = if decimated {
-                        bucket_points(
-                            &buckets(run.clone(), &plan, vals),
-                            pick,
-                            |i| xm.x_at(i),
-                            |v| sc.y(v, pad_y, inner_h),
-                        )
-                    } else {
-                        run.clone()
-                            .map(|i| Point::new(xm.x(i), sc.y(vals(i), pad_y, inner_h)))
-                            .collect()
-                    };
-                    // Steps hold each value until the next sample, so they are built in the order
-                    // of the samples, mirrored to run left to right, and turned back.
-                    if curve == Curve::Stepped {
-                        if xm.rtl {
-                            pts.iter_mut().for_each(|p| p.x = VIEW_W - p.x);
-                        }
-                        pts = smooth_step_vertices(&pts, inner_h);
-                        if xm.rtl {
-                            pts.iter_mut().for_each(|p| p.x = VIEW_W - p.x);
-                        }
-                    }
-                    if xm.rtl {
-                        pts.reverse();
-                    }
-                    pts
-                };
+
+                // Where each shown line ends, and its values on the hovered sample.
                 let mut ends = Vec::new();
                 let mut rings = Vec::new();
                 for (si, ser) in series.iter().enumerate() {
-                    if !shown[si] || ser.values.is_empty() {
+                    if !shown[si] || ser.values.is_empty() || ser.bars {
                         continue;
                     }
                     let sc = scale(ser.end_axis);
                     let color = colors[si];
-                    if let Some((hi, lo)) = active_span
-                        .clone()
-                        .filter(|_| !ser.bars)
-                        .and_then(|span| ser.read(span))
-                    {
+                    if let Some((hi, lo)) = active_span.clone().and_then(|span| ser.read(span)) {
                         // A band rings both of its bounds.
                         for (nth, v) in [Some(hi), lo].into_iter().flatten().enumerate() {
                             rings.push((si, nth, sc.y(v, pad_y, inner_h), color));
                         }
                     }
-                    let pieces = runs(window(&ser.values), |i| ser.present(i));
-
-                    if ser.bars {
-                        // A bar per sample from the zero line, held inside the plot at its ends.
-                        let half = VIEW_W * xm.step() * 0.32;
-                        let zero = sc.y(0.0, pad_y, inner_h);
-                        let (mut up, mut down, mut lit) = (Path::new(), Path::new(), Path::new());
-                        let bar = |into: &mut Path, i: usize| {
-                            let v = ser.values[i];
-                            let x = xm.x(i);
-                            let (x0, x1) = ((x - half).max(0.0), (x + half).min(VIEW_W));
-                            let y = sc.y(v, pad_y, inner_h);
-                            let (top, bottom) = (y.min(zero), y.max(zero) + 0.5);
-                            into.move_to(Point::new(x0, top));
-                            into.line_to(Point::new(x1, top));
-                            into.line_to(Point::new(x1, bottom));
-                            into.line_to(Point::new(x0, bottom));
-                            into.close();
-                        };
-                        for i in pieces.iter().flat_map(Clone::clone) {
-                            bar(
-                                if ser.values[i] < 0.0 {
-                                    &mut down
-                                } else {
-                                    &mut up
-                                },
-                                i,
-                            );
-                        }
-                        // The hovered sample's bar is drawn again over the others, lit.
-                        if let Some(i) = active_idx.filter(|&i| !decimated && ser.present(i)) {
-                            bar(&mut lit, i);
-                        }
-                        let alpha = match (active_idx.is_some(), t.scheme.is_dark()) {
-                            (false, true) => 0.62,
-                            (false, false) => 0.55,
-                            (true, _) => 0.38,
-                        };
-                        let lit_fill = match active_idx.map(|i| ser.values[i]) {
-                            Some(v) if v < 0.0 => ser.negative.unwrap_or(color),
-                            _ => color,
-                        };
-                        for (p, part, fill) in [
-                            (up, "bars", color.with_alpha(alpha)),
-                            (
-                                down,
-                                "bars-neg",
-                                ser.negative.unwrap_or(color).with_alpha(alpha),
-                            ),
-                            (lit, "bars-lit", lit_fill.with_alpha(0.9)),
-                        ] {
-                            if !p.is_empty() {
-                                // Bars stay where they are: they do not morph.
-                                plot = plot.child(
-                                    layer(p, part, si, false)
-                                        .path_fill(fill)
-                                        .enter(mark_in(t, si, 0.0, 0.0)),
-                                );
-                            }
-                        }
-                        continue;
-                    }
-
-                    if let Some(lower) = &ser.lower {
-                        // A band: the upper bound across, then the lower one back.
-                        let mut band = Path::new();
-                        for run in &pieces {
-                            let top = points(&|i| ser.values[i], run, sc, Pick::Hi);
-                            let mut under = points(&|i| lower[i], run, sc, Pick::Lo);
-                            under.reverse();
-                            band.move_to(top[0]);
-                            append_curve(&mut band, &top, curve);
-                            band.line_to(under[0]);
-                            append_curve(&mut band, &under, curve);
-                            band.close();
-                        }
-                        plot = plot.child(
-                            layer(band, "band", si, true)
-                                .path_fill(color.with_alpha(if t.scheme.is_dark() {
-                                    0.24
-                                } else {
-                                    0.18
-                                }))
-                                .enter(mark_in(t, si, 0.0, 0.0)),
-                        );
-                        continue;
-                    }
-
                     let last = ser.values.len() - 1;
                     // A decimated line ends on its last bucket's extreme, not on the last value.
-                    if ser.present(last) && last == to && !decimated {
+                    if ser.lower.is_none() && ser.present(last) && last == to && !decimated {
                         ends.push((
                             si,
                             xm.frac(last as f64),
@@ -2057,58 +2178,79 @@ impl<S: 'static> LineChart<S> {
                             color,
                         ));
                     }
-                    let (mut line, mut area) = (Path::new(), Path::new());
-                    for run in &pieces {
-                        let pts = points(&|i| ser.values[i], run, sc, Pick::Both);
-                        if pts.len() == 1 {
-                            let p = pts[0];
-                            line.move_to(Point::new(p.x - LONE, p.y));
-                            line.line_to(Point::new(p.x + LONE, p.y));
-                            continue;
-                        }
-                        line.move_to(pts[0]);
-                        append_curve(&mut line, &pts, curve);
-                        area.move_to(Point::new(pts[0].x, baseline));
-                        area.line_to(pts[0]);
-                        append_curve(&mut area, &pts, curve);
-                        area.line_to(Point::new(pts[pts.len() - 1].x, baseline));
-                        area.close();
-                    }
-                    // The fill is as strong as it is high on the axis: full at the top of the
-                    // plot and a third of that at its foot, the same for every series.
-                    let (top, bottom) = theme.area_of(color);
-                    if ser.area && !top.is_transparent() && !area.is_empty() {
-                        plot = plot.child(
-                            layer(area, "area", si, true)
-                                .path_fill_gradient(Gradient::Linear {
-                                    angle: 180.0,
-                                    stops: Arc::from([
-                                        GradientStop {
-                                            offset: pad_y / h,
-                                            color: top,
-                                        },
-                                        GradientStop {
-                                            offset: baseline / h,
-                                            color: bottom,
-                                        },
-                                    ]),
-                                })
-                                .enter(mark_in(t, 4, 0.0, 0.0)),
-                        );
-                    }
-                    let mut stroke = layer(line, "line", si, true)
-                        .path_stroke(color, stroke_width)
-                        .stroke_cap(Cap::Round)
-                        .stroke_join(Join::Round)
-                        .enter(draw_in(t, si));
-                    if ser.dashed {
-                        stroke = stroke
-                            .stroke_cap(Cap::Butt)
-                            .stroke_dash([stroke_width * 3.0, stroke_width * 2.5]);
-                    }
-                    plot = plot.child(stroke);
                 }
 
+                // The lines, areas, bands and bars, made again only when what they are drawn
+                // from changes: the values in view, the window, the series shown and lit, the
+                // scales and the colours, and for bars the hovered sample, whose bar is lit. A
+                // pointer moving over a line does not make its buckets again.
+                let scales: Vec<Scale> = series.iter().map(|s| scale(s.end_axis).clone()).collect();
+                let any_bars = series.iter().zip(&shown).any(|(s, on)| *on && s.bars);
+                let dark = t.scheme.is_dark();
+                let looks: Vec<SeriesLook> = (0..n_series)
+                    .map(|si| SeriesLook {
+                        color: colors[si],
+                        area: theme.area_of(colors[si]),
+                        faded: faded(si),
+                        line_in: draw_in(t, si),
+                        mark_in: mark_in(t, si, 0.0, 0.0),
+                        area_in: mark_in(t, 4, 0.0, 0.0),
+                    })
+                    .collect();
+                let version = {
+                    let mut hs = DefaultHasher::new();
+                    (from, to, curve, decimated, xm.rtl, xm.bands, dark, &shown).hash(&mut hs);
+                    (h.to_bits(), stroke_width.to_bits(), time.as_ref()).hash(&mut hs);
+                    if any_bars {
+                        active_idx.hash(&mut hs);
+                    }
+                    for (si, ser) in series.iter().enumerate() {
+                        if !shown[si] {
+                            continue;
+                        }
+                        let look = &looks[si];
+                        (ser.bars, ser.area, ser.dashed, look.faded).hash(&mut hs);
+                        for c in [
+                            Some(look.color),
+                            ser.negative,
+                            Some(look.area.0),
+                            Some(look.area.1),
+                        ]
+                        .into_iter()
+                        .flatten()
+                        {
+                            [c.r, c.g, c.b, c.a].map(f32::to_bits).hash(&mut hs);
+                        }
+                        let sc = &scales[si];
+                        for v in sc.ticks.iter().chain([&sc.top]) {
+                            hs.write_u64(v.to_bits());
+                        }
+                        for vals in std::iter::once(&ser.values).chain(ser.lower.as_ref()) {
+                            for v in &vals[window(vals)] {
+                                hs.write_u64(v.to_bits());
+                            }
+                        }
+                    }
+                    hs.finish()
+                };
+                let drawn_from = Drawing {
+                    key: key.clone(),
+                    series: Rc::clone(&series),
+                    shown: shown.clone(),
+                    scales,
+                    looks,
+                    xm,
+                    plan: plan.clone(),
+                    curve,
+                    decimated,
+                    h,
+                    stroke_width,
+                    active_idx,
+                    dark,
+                };
+                plot = plot.child(memo(format!("{key}:lines"), version, move || {
+                    drawn_from.layers()
+                }));
                 // Reference levels: a dashed hairline across, the label at its end.
                 for (i, r) in references.iter().enumerate() {
                     let y = scale(r.end_axis).y(r.value, pad_y, inner_h);
@@ -2187,30 +2329,38 @@ impl<S: 'static> LineChart<S> {
                                 let tag_top = tag_top.clamp(0.0, h - tag_h);
                                 let f = xm.frac(i as f64);
                                 let slot = 160.0f32;
-                                let anchor = el()
+                                let mark = el()
                                     .key(mark_key)
-                                    .w(0.0)
+                                    .absolute()
+                                    .left(0.0)
+                                    .top(0.0)
+                                    .w_full()
                                     .h(h)
                                     .a11y_hidden(true)
                                     .opacity(opacity)
                                     .animate(quick(t))
                                     .child(
                                         el().absolute()
-                                            .left(-r)
+                                            .start_frac(f)
+                                            .margin_start(-r)
                                             .top(y - r)
                                             .size(r * 2.0, r * 2.0)
                                             .radius(r)
                                             .fill(colors[si])
-                                            .border(1.5, c.raised),
+                                            .border(1.5, c.raised)
+                                            .animate(quick(t)),
                                     )
-                                    .child(slot_at(
-                                        f,
-                                        0.12,
-                                        -r,
-                                        row().absolute().top(tag_top).w(slot).child(tag),
-                                        slot,
-                                    ));
-                                plot = plot.child(at_frac(f, h, anchor));
+                                    .child(
+                                        slot_at(
+                                            f,
+                                            0.12,
+                                            -r,
+                                            row().top(tag_top).w(slot).child(tag),
+                                            slot,
+                                        )
+                                        .animate(quick(t)),
+                                    );
+                                plot = plot.child(mark);
                             }
                         }
                     }
@@ -2245,9 +2395,11 @@ impl<S: 'static> LineChart<S> {
                         };
                         let mut anchor = el()
                             .key(format!("{key}:xhair"))
+                            .absolute()
+                            .start_frac(f.clamp(0.0, 1.0))
+                            .top(0.0)
                             .w(0.0)
                             .h(h)
-                            .shrink(0.0)
                             .animate(slip_spring())
                             .child(
                                 el().absolute()
@@ -2270,7 +2422,7 @@ impl<S: 'static> LineChart<S> {
                                     .animate(slip_spring()),
                             );
                         }
-                        plot = plot.child(at_frac(f, h, anchor));
+                        plot = plot.child(anchor);
                         if tooltip {
                             let rows = readout(
                                 cx,
@@ -2312,7 +2464,8 @@ impl<S: 'static> LineChart<S> {
                             let dot = el()
                                 .key(format!("{key}:end:{si}"))
                                 .absolute()
-                                .left(-r)
+                                .start_frac(f.clamp(0.0, 1.0))
+                                .margin_start(-r)
                                 .top(y - r)
                                 .size(r * 2.0, r * 2.0)
                                 .radius(r)
@@ -2320,8 +2473,8 @@ impl<S: 'static> LineChart<S> {
                                 .border(1.5, c.raised)
                                 .opacity(if faded(si) { FADED } else { 1.0 })
                                 .animate(quick(t))
-                                .enter(mark_in(t, 16, 0.0, 0.0).scale(0.3));
-                            plot = plot.child(at_frac(f, h, el().w(0.0).h(h).child(dot)));
+                                .enter(lands_with_line(t, si).scale(0.3));
+                            plot = plot.child(dot);
                         }
                     }
                 }
@@ -2375,19 +2528,18 @@ impl<S: 'static> LineChart<S> {
                                         + usize::from(span.end == to + 1)
                                 };
                                 (span.start, span.len() as f32 - 0.5 * edges as f32)
-                            } else if columns == n {
-                                let i = from + col_i;
-                                let edge = !xm.bands && (col_i == 0 || col_i + 1 == n);
-                                (i, if edge { 0.5 } else { 1.0 })
                             } else {
-                                (from + (col_i * 2 + 1) * n / (columns * 2), 1.0)
+                                let i = column_sample(from, n, col_i);
+                                let edge =
+                                    columns == n && !xm.bands && (col_i == 0 || col_i + 1 == n);
+                                (i, if edge { 0.5 } else { 1.0 })
                             };
                             let mut col_hit = el()
                                 .key(format!("{key}:hit:{i}"))
                                 .w(0.0)
                                 .grow(share)
                                 .h_full();
-                            if let Some(name) = column_names.get(i - from) {
+                            if let Some(name) = column_names.get(col_i) {
                                 col_hit = col_hit.role(Role::Button).label(name.clone());
                             }
                             if let Some(on_h) = &on_hover {
@@ -2439,9 +2591,10 @@ impl<S: 'static> LineChart<S> {
                             });
                         }
                     }
-                    // A click on the strip selects where it is let go, as long as it did not
-                    // move off its sample (then it brushed). A brush that zooms reads the sample
-                    // under the pointer again in the window it shows.
+                    // A click on the strip selects where it is let go, as long as it is let go on
+                    // the strip and did not move off its sample (then it brushed). A brush that
+                    // zooms reads the sample under the pointer again in the window it shows; one
+                    // let go off the strip lets go of the sample, as the pointer is not over it.
                     let strip_select = on_select.clone().filter(|_| !columns_wanted);
                     let strip_hover = on_hover.clone().filter(|_| !columns_wanted);
                     if zoom_get.is_some() || strip_select.is_some() {
@@ -2452,6 +2605,9 @@ impl<S: 'static> LineChart<S> {
                                 if e.rtl { 1.0 - f } else { f }
                             };
                             let f = across(e.at.x);
+                            let inside = (0.0..e.size.w).contains(&e.at.x)
+                                && (0.0..e.size.h).contains(&e.at.y);
+                            let end = e.phase == DragPhase::End;
                             let mut changed = match zoom_get {
                                 Some(get) => {
                                     let brushed =
@@ -2459,6 +2615,7 @@ impl<S: 'static> LineChart<S> {
                                     let (a0, b0) = get(s).span(max_len);
                                     if let Some(on_h) = &strip_hover
                                         && brushed
+                                        && inside
                                         && (a0, b0) != (from, to)
                                     {
                                         let shown = XMap {
@@ -2472,8 +2629,16 @@ impl<S: 'static> LineChart<S> {
                                 }
                                 None => false,
                             };
+                            if let Some(on_h) = &strip_hover
+                                && end
+                                && !inside
+                            {
+                                on_h(s, a, None);
+                                changed = true;
+                            }
                             if let Some(sel) = &strip_select
-                                && e.phase == DragPhase::End
+                                && end
+                                && inside
                             {
                                 let i = sample_at(f);
                                 if sample_at(across(e.at.x - e.dx)) == i {
@@ -2606,16 +2771,30 @@ impl<S: 'static> LineChart<S> {
     }
 }
 
-/// `slot`, a row `w` wide hung from an anchor `f` of the way across: within `edge` of the start
-/// or the end edge it is held inside the plot, `inset` from its anchor and its content at that
-/// edge; elsewhere it is centred on its anchor.
+/// `slot`, a row `w` wide hung from the place `f` of the way across the box it is in, from the
+/// start edge: within `edge` of the start or the end edge it is held inside the box, `inset`
+/// from the place and its content at that edge; elsewhere it is centred on the place.
 fn slot_at<S: 'static>(f: f32, edge: f32, inset: f32, slot: El<S>, w: f32) -> El<S> {
-    if f < edge {
-        slot.start(inset).justify(Justify::Start)
+    let (shift, justify) = if f < edge {
+        (inset, Justify::Start)
     } else if f > 1.0 - edge {
-        slot.end(inset).justify(Justify::End)
+        (-w - inset, Justify::End)
     } else {
-        slot.start(-w * 0.5).justify(Justify::Center)
+        (-w * 0.5, Justify::Center)
+    };
+    slot.absolute()
+        .start_frac(f.clamp(0.0, 1.0))
+        .margin_start(shift)
+        .justify(justify)
+}
+
+/// The sample the `c`-th of the columns over `n` samples from `from` stands for: each sample
+/// while there are at most `MAX_COLUMNS`, else the middle of each `MAX_COLUMNS`-th of them.
+fn column_sample(from: usize, n: usize, c: usize) -> usize {
+    if n <= MAX_COLUMNS {
+        from + c
+    } else {
+        from + (c * 2 + 1) * n / (MAX_COLUMNS * 2)
     }
 }
 
@@ -2730,21 +2909,13 @@ fn x_axis<S: 'static>(
     } else {
         xm.step()
     };
-    let label = |f: f32, words: El<S>, anchor: El<S>| {
-        let words = row()
-            .absolute()
-            .top(0.0)
-            .w(slot)
-            .h(x_h)
-            .align(Align::Center)
-            .child(words);
-        at_frac(
+    let label = |f: f32, words: El<S>, at: El<S>| {
+        slot_at(
             f,
-            x_h,
-            anchor
-                .w(0.0)
-                .h(x_h)
-                .child(slot_at(f, 0.03, 0.0, words, slot)),
+            0.03,
+            0.0,
+            at.top(0.0).w(slot).h(x_h).align(Align::Center).child(words),
+            slot,
         )
     };
     let mut track = el().w(0.0).grow(1.0).h(x_h);
@@ -2771,7 +2942,7 @@ fn x_axis<S: 'static>(
                     theme.tick_color(t)
                 })
                 .wrap(false),
-            el(),
+            row(),
         ));
     }
     if let Some((f, words)) = hover {
@@ -2787,8 +2958,8 @@ fn x_axis<S: 'static>(
             .radius(4.0)
             .pad_xy(6.0, 3.0);
         // It glides with the crosshair.
-        let anchor = el().key(format!("{key}:badge-at")).animate(slip_spring());
-        track = track.child(label(f, badge, anchor));
+        let at = row().key(format!("{key}:badge-at")).animate(slip_spring());
+        track = track.child(label(f, badge, at));
     }
     let mut out = row()
         .w_full()

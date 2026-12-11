@@ -198,65 +198,30 @@ generic @0,0,1100,900
              generic #dashboard:line:plot @359.46,433,341.07,148
               image #dashboard:line:grid @359.46,433,341.07,148 deco trim_end=1 trim_start=0
               generic #dashboard:line:zero @359.46,575,341.07,1
-              image #dashboard:line:area:0:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
-              image #dashboard:line:line:0:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
-              image #dashboard:line:area:1:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
-              image #dashboard:line:line:1:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
-              generic @359.46,433,341.07,148
-               generic @359.46,433,341.07,148
-               generic @700.53,433,0,148
-                generic #dashboard:line:end:0 @697.03,444.08,7,7
-               generic @700.53,433,0,148
-              generic @359.46,433,341.07,148
-               generic @359.46,433,341.07,148
-               generic @700.53,433,0,148
-                generic #dashboard:line:end:1 @697.03,517.85,7,7
-               generic @700.53,433,0,148
+              generic #dashboard:line:lines @359.46,433,341.07,148
+               image #dashboard:line:area:0:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
+               image #dashboard:line:line:0:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
+               image #dashboard:line:area:1:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
+               image #dashboard:line:line:1:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
+              generic #dashboard:line:end:0 @697.03,444.08,7,7
+              generic #dashboard:line:end:1 @697.03,517.85,7,7
             generic @329,589,371.53,20
              generic @329,589,30.46,20
              generic @359.46,589,341.07,20
-              generic @359.46,589,341.07,20
-               generic @359.46,589,0,20
-               generic @359.46,589,0,20
-                generic @359.46,589,112,20
-                 text @359.46,592,23.03,14 t="Mon"
-               generic @359.46,589,341.07,20
-              generic @359.46,589,341.07,20
-               generic @359.46,589,56.85,20
-               generic @416.31,589,0,20
-                generic @360.31,589,112,20
-                 text @406.7,592,19.21,14 t="Tue"
-               generic @416.31,589,284.23,20
-              generic @359.46,589,341.07,20
-               generic @359.46,589,113.69,20
-               generic @473.15,589,0,20
-                generic @417.15,589,112,20
-                 text @461.44,592,23.43,14 t="Wed"
-               generic @473.15,589,227.38,20
-              generic @359.46,589,341.07,20
-               generic @359.46,589,170.54,20
-               generic @530,589,0,20
-                generic @474,589,112,20
-                 text @519.94,592,20.11,14 t="Thu"
-               generic @530,589,170.54,20
-              generic @359.46,589,341.07,20
-               generic @359.46,589,227.38,20
-               generic @586.84,589,0,20
-                generic @530.84,589,112,20
-                 text @580.3,592,13.08,14 t="Fri"
-               generic @586.84,589,113.69,20
-              generic @359.46,589,341.07,20
-               generic @359.46,589,284.23,20
-               generic @643.69,589,0,20
-                generic @587.69,589,112,20
-                 text @635.27,592,16.83,14 t="Sat"
-               generic @643.69,589,56.85,20
-              generic @359.46,589,341.07,20
-               generic @359.46,589,341.07,20
-               generic @700.53,589,0,20
-                generic @588.53,589,112,20
-                 text @680.47,592,20.06,14 t="Sun"
-               generic @700.53,589,0,20
+              generic @359.46,589,112,20
+               text @359.46,592,23.03,14 t="Mon"
+              generic @360.31,589,112,20
+               text @406.7,592,19.21,14 t="Tue"
+              generic @417.15,589,112,20
+               text @461.44,592,23.43,14 t="Wed"
+              generic @474,589,112,20
+               text @519.94,592,20.11,14 t="Thu"
+              generic @530.84,589,112,20
+               text @580.3,592,13.08,14 t="Fri"
+              generic @587.69,589,112,20
+               text @635.27,592,16.83,14 t="Sat"
+              generic @588.53,589,112,20
+               text @680.47,592,20.06,14 t="Sun"
          generic @723.53,396,320.47,226
           group #dashboard:donut @736.53,450,294.47,118 lb="Runtime share"
            generic @736.53,450,294.47,118
