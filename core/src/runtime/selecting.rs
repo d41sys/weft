@@ -1303,7 +1303,7 @@ fn align_chars(text: &str) -> impl Iterator<Item = char> + '_ {
     let mut after_object = false;
     text.chars().filter(move |&c| {
         let object = c == crate::rich::OBJECT;
-        let keep = !object && !(after_object && c == '\u{2009}');
+        let keep = !(object || after_object && c == '\u{2009}');
         after_object = object;
         keep
     })
