@@ -13,8 +13,8 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{
-    Action, Handler, Inset, Press, Pressing, Travel, hover, overlay_surface, pressable, quick,
-    switch_in, tone_tint,
+    Action, Handler, Press, Pressing, Travel, hover, overlay_surface, pressable, quick, switch_in,
+    tone_tint,
 };
 use crate::segments::{
     Getter, Group, Parse, Seg, SegmentedModel, Segments, fit_between, getter, out_of,
@@ -1694,7 +1694,7 @@ impl DateFrame<'_> {
             .disabled(disabled)
             .gap(2.0)
             .size(size)
-            .pad_x(Inset::of(t).pad(1.0), Inset::of(t).pad(1.0));
+            .segments();
         if let Some(glyph) = self.glyph {
             shell = shell.leading_icon(glyph);
         }

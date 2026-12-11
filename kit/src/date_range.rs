@@ -11,7 +11,7 @@ use crate::date_picker::{
     date_from_numbers, date_segments, focus_day, open_keys, separator,
 };
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Action, Inset};
+use crate::look::Action;
 use crate::segments::{Fit, Parse, SegmentedModel, Segments, getter, out_of, pasted_numbers};
 use crate::tag::{Tag, TagSize};
 
@@ -116,13 +116,13 @@ impl DateRangeModel {
     }
 
     /// A day picked in the calendar: the first starts a range, the second completes it, sets
-    /// it and returns it.
+    /// it and returns it. The calendar stays on the month of the day picked.
     pub fn pick_day(&mut self, day: DateValue) -> Option<DateRange> {
         self.navigate(day.year, day.month);
         match self.pending_start.take() {
             Some(first) => {
                 let range = DateRange::new(first, day);
-                self.set(range);
+                self.field.set(range);
                 Some(range)
             }
             None => {
@@ -132,8 +132,10 @@ impl DateRangeModel {
         }
     }
 
-    /// The value and what is being typed into it, to change.
+    /// The value and what is being typed into it, to change: typing drops a half-picked
+    /// range.
     fn field_mut(&mut self) -> &mut SegmentedModel<DateRange> {
+        self.pending_start = None;
         &mut self.field
     }
 }
@@ -340,7 +342,6 @@ impl<S: 'static> DateRangePicker<S> {
             date
         };
         let [start_name, end_name] = &self.labels.range_ends;
-        let inset = Inset::of(t).pad(1.0);
         let pending = m.pending_start.is_some();
         let mut shell = InputShell::new()
             .key(field_key.clone())
@@ -353,7 +354,7 @@ impl<S: 'static> DateRangePicker<S> {
             .disabled(disabled)
             .gap(t.spacing.s2)
             .size(size)
-            .pad_x(inset, inset)
+            .segments()
             .leading_icon(Builtin::Calendar)
             .child(end_group(start_key, start_name, start_pills))
             .child(
@@ -364,14 +365,19 @@ impl<S: 'static> DateRangePicker<S> {
                     .shrink(0.0),
             )
             .child(end_group(end_key, end_name, end_pills));
-        if let Some(words) = &self.length {
-            shell = shell.child(el().grow(1.0)).child(
-                Tag::new(words(value.len_days()))
-                    .key(format!("{key}:length"))
-                    .size(TagSize::Small)
-                    .build(cx)
-                    .shrink(0.0),
-            );
+        // The length of a range that ends before it starts means nothing: none is shown.
+        if let Some(words) = self.length.as_ref().filter(|_| value.start <= value.end) {
+            shell = shell
+                // As far in from the end as the picture is from the start.
+                .pad_x(0.0, size.pad_x() - 1.0)
+                .child(el().grow(1.0))
+                .child(
+                    Tag::new(words(value.len_days()))
+                        .key(format!("{key}:length"))
+                        .size(TagSize::Small)
+                        .build(cx)
+                        .shrink(0.0),
+                );
         }
         let mut field = group.on(shell.build(cx).w_full());
         if !disabled {

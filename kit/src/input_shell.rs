@@ -4,10 +4,14 @@
 //! fields and a [`TagInput`](crate::TagInput) sit in it, and their inner buttons are
 //! [`IconButton`](crate::IconButton)s of [`InputSize::action`], nested by the kit's one
 //! [`Inset`]. Its pictures (a leading icon, a trailing one, a chevron) sit in boxes of the
-//! same size: every adornment, at either end, is [`Inset::GAP`] from the frame's edge and
-//! [`Inset::GAP`] from what is typed, so a picture is as far from the edge as from the text.
+//! same size at the [`Inset`], and what is typed sits so that its first drawn glyph (or the box
+//! of a segment) is as far from a picture as the picture is from the frame's edge. A field
+//! with no picture starts its text where a plain text field does, so typed text lines up across
+//! fields.
 
-use weft::{Align, Builtin, Color, Cx, Edges, El, Key, Role, Theme, el, icon, row, text};
+use weft::{
+    Align, Builtin, Color, Cx, Edges, El, FIELD_TEXT_INSET, Key, Role, Theme, el, icon, row, text,
+};
 
 use crate::button::ButtonSize;
 use crate::look::{FieldLine, Inset, input_font_size};
@@ -103,6 +107,8 @@ pub struct InputShell<S> {
     pad: Option<(f32, f32)>,
     pad_y: Option<f32>,
     gap: f32,
+    text_inset: f32,
+    segments: bool,
     leading: Option<Leading<S>>,
     lead: Option<El<S>>,
     prefix: Option<String>,
@@ -136,6 +142,8 @@ impl<S: 'static> InputShell<S> {
             pad: None,
             pad_y: None,
             gap: 6.0,
+            text_inset: FIELD_TEXT_INSET,
+            segments: false,
             leading: None,
             lead: None,
             prefix: None,
@@ -209,9 +217,9 @@ impl<S: 'static> InputShell<S> {
         self
     }
 
-    /// The room before and after what is in the frame, in px (the size's room before, and the
-    /// room of the [`Inset`] after when there are buttons, unless told otherwise). An end with
-    /// an adornment (a leading picture, buttons, the chevron) always takes the [`Inset`].
+    /// The room before and after what is in the frame, in px (where a plain text field starts
+    /// its text, unless told otherwise). An end with an adornment (a leading picture, buttons,
+    /// the chevron) always takes the [`Inset`].
     pub fn pad_x(mut self, start: f32, end: f32) -> Self {
         self.pad = Some((start, end));
         self
@@ -228,6 +236,24 @@ impl<S: 'static> InputShell<S> {
     /// is [`Inset::GAP`] from them whatever this is.
     pub fn gap(mut self, px: f32) -> Self {
         self.gap = px;
+        self
+    }
+
+    /// How far in from its own box what is typed draws its first glyph:
+    /// [`FIELD_TEXT_INSET`] for a text field (unless told otherwise), `0` for words or chips
+    /// drawn at their edge. The frame moves what is typed by it, so the drawn text, not its
+    /// box, keeps the field's insets.
+    pub fn text_inset(mut self, px: f32) -> Self {
+        self.text_inset = px;
+        self
+    }
+
+    /// What is typed is a row of segments, each a box drawn round its digits at the
+    /// [`Inset`]: the first digits start where a plain field's text does, and the last box
+    /// sits at the inset at the end, like a button.
+    pub fn segments(mut self) -> Self {
+        self.text_inset = Inset::GAP;
+        self.segments = true;
         self
     }
 
@@ -323,18 +349,21 @@ impl<S: 'static> InputShell<S> {
         };
         let h = self.size.height();
         let nest = Inset::of(t);
-        let pad_x = self.size.pad_x();
+        // What is typed draws its text where a plain text field does.
+        let pad_x = (self.size.pad_x() + FIELD_TEXT_INSET - self.text_inset).max(0.0);
         let starts_nested = self.leading.is_some();
         let ends_nested = !self.trailing.is_empty() || self.chevron;
-        let (pad_start, pad_end) = self.pad.unwrap_or((pad_x, pad_x));
-        // An adornment sits at the inset whatever room the field asks for: as far from the edge
-        // as from what is typed.
+        let end = if self.segments { nest.pad(1.0) } else { pad_x };
+        let (pad_start, pad_end) = self.pad.unwrap_or((pad_x, end));
+        // An adornment sits at the inset whatever room the field asks for, and what is typed
+        // draws as far from the picture in it as the picture is from the frame's edge.
         let pad_start = if starts_nested {
             nest.pad(1.0)
         } else {
             pad_start
         };
         let pad_end = if ends_nested { nest.pad(1.0) } else { pad_end };
+        let to_content = content_gap(self.text_inset);
         let pad_y = if self.multiline {
             self.pad_y.unwrap_or(t.spacing.s1 + 2.0) - give
         } else {
@@ -359,8 +388,8 @@ impl<S: 'static> InputShell<S> {
             .pad_end((pad_end - give).max(0.0));
         let adorned = starts_nested || ends_nested;
         if adorned {
-            // Adornments are one inset from what is typed; its parts keep their own gap.
-            inner = inner.gap(nest.gap);
+            // Adornments are one inset from the drawn text; its parts keep their own gap.
+            inner = inner.gap(to_content);
             if let Some(leading) = self.leading {
                 inner = inner.child(match leading {
                     Leading::Icon(glyph) => {
@@ -480,6 +509,13 @@ impl<S: 'static> InputShell<S> {
         }
         frame
     }
+}
+
+/// The room between an adornment's box at the [`Inset`] and what is typed, which draws its text
+/// `text_inset` px into its own box: the picture is then as far from the drawn text as from
+/// the frame's edge.
+pub(crate) fn content_gap(text_inset: f32) -> f32 {
+    (Inset::GAP - text_inset).max(0.0)
 }
 
 /// What sits before what is typed: a picture of the kit's, or an element of the app's.

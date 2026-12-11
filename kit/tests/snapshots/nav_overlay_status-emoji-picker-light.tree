@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @57,86,182,34
-    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,304
    navigation #nav @21,133,230,1050 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -139,8 +139,8 @@ generic @0,0,1100,900
          generic @314,272,316,32
           generic @318,276,24,24
            image @323,281,14,14 deco
-          generic @346,273,274,30
-           textbox #emoji-picker-inline:search @346,273,274,30 lb="Search emojis" v="" ph="Search emojis…" tab sc=0,0,0,0 end
+          generic @344,273,276,30
+           textbox #emoji-picker-inline:search @344,273,276,30 lb="Search emojis" v="" ph="Search emojis…" tab sc=0,0,0,0 end
          tablist #emoji-picker-inline:cats @314,312,316,28 lb="Emoji categories"
           tab #emoji-picker-inline:cat-smileys @318,316,60.8,20 lb="Smileys" tab
            generic #emoji-picker-inline:cats:pill:0 @318,316,60.8,20

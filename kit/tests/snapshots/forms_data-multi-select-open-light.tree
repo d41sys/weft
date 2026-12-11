@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @57,86,182,34
-    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1596
    navigation #nav @21,133,230,2342 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -248,8 +248,9 @@ generic @0,0,1100,900
  generic #multi-select-labels:ov @301,299,420,226 ovl side="bottom"
   generic @305,303,412,218
    generic #multi-select-labels:search-box @305,303,412,40
-    image @314,316.5,13,13 deco
-    textbox #multi-select-labels:search @333,308,375,30 lb="Filter labels" v="" ph="Search labels" foc tab sc=0,0,0,0 end
+    generic #multi-select-labels:search-icon @309,311,24,24
+     image @314,316,14,14 deco
+    textbox #multi-select-labels:search @335,308,378,30 lb="Filter labels" v="" ph="Search labels" foc tab sc=0,0,0,0 end
    generic @305,343,412,1
    generic @305,344,412,140 sc=0,0,0,0 end
     option #multi-select-labels:opt:bug @305,344,412,28 lb="Bug" tab

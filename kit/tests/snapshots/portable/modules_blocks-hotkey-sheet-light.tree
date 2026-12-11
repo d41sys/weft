@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @57,86,182,34
-    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,2344
    navigation #nav @21,133,230,3090 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -258,8 +258,8 @@ generic @0,0,1100,900
         generic @301,259,440,32
          generic @305,263,24,24
           image @310,268,14,14 deco
-         generic @333,260,398,30
-          textbox #hotkeys:search @333,267.5,398,15 lb="Filter shortcuts" v="" ph="Filter shortcuts…" tab sc=0,0,0,0 end
+         generic @331,260,400,30
+          textbox #hotkeys:search @331,267.5,400,15 lb="Filter shortcuts" v="" ph="Filter shortcuts…" tab sc=0,0,0,0 end
         generic @301,303,440,225 sc=0,0,0,0 end
          generic @301,303,440,126
           text @301,303,440,14 t="Navigation"

@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @57,86,182,34
-    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,134
    navigation #nav @21,133,230,880 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -128,8 +128,8 @@ generic @0,0,1100,900
         search #icons-search @301,259,758,36 lb="Filter icons"
          generic #icons-search:leading @305,263,28,28
           image @312,270,14,14 deco
-         generic #icons-search:body @337,260,710,34
-          textbox #icons-search:input @337,260,710,34 lb="Filter icons" v="" ph="Filter icons by name" tab sc=0,0,0,0 end
+         generic #icons-search:body @335,260,712,34
+          textbox #icons-search:input @335,260,712,34 lb="Filter icons" v="" ph="Filter icons by name" tab sc=0,0,0,0 end
         text #icons-count @301,307,758,16 t="156 of 156 icons"
         generic #icons-grid @301,335,758,1376
          generic @301,335,92,56

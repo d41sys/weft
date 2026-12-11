@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @57,86,182,34
-    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,2344
    navigation #nav @21,133,230,3090 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -294,8 +294,8 @@ generic @0,0,1100,900
            generic @440.53,393.5,7.22,15
             text #thread:rx:check:words:4 @440.53,394,7.22,14 t="4"
          generic @314,423,494,36
-          generic @326,424,446,34
-           textbox #thread:reply @326,424,446,34 lb="Reply" v="" ph="Write a reply…" tab sc=0,0,0,0 end
+          generic @326,424,448,34
+           textbox #thread:reply @326,424,448,34 lb="Reply" v="" ph="Write a reply…" tab sc=0,0,0,0 end
           button #thread:send @776,427,28,28 lb="Send" dis
            image @783,434,14,14 deco dis
       generic @301,484,758,18
@@ -330,8 +330,8 @@ generic @0,0,1100,900
             text @375.02,720,36.06,14 t="2d ago"
            text @348,736,460,14 t="Fixed in #212."
          generic @314,760,494,36
-          generic @326,761,446,34
-           textbox #thread-resolved:reply @326,761,446,34 lb="Reply" v="" ph="Write a reply…" tab sc=0,0,0,0 end
+          generic @326,761,448,34
+           textbox #thread-resolved:reply @326,761,448,34 lb="Reply" v="" ph="Write a reply…" tab sc=0,0,0,0 end
           button #thread-resolved:send @776,764,28,28 lb="Send" dis
            image @783,771,14,14 deco dis
       generic #comment-thread-resolved:code @301,821,758,36

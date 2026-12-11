@@ -494,7 +494,7 @@ impl<S: 'static, V: Copy + PartialEq + 'static> Segments<S, V> {
                     .label(seg.name.clone())
                     .value_text(seg.shown.clone())
                     .h(pill_h)
-                    .pad_xy(6.0, 0.0)
+                    .pad_xy(Inset::GAP, 0.0)
                     .center()
                     .radius(nest.radius)
                     .fill(if focused {

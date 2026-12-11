@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @57,86,182,34
-    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1596
    navigation #nav @21,133,230,2342 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -213,9 +213,9 @@ generic @0,0,1100,900
        generic @301,259,758,98
         group #currency-input-amount @301,259,420,68 lb="Invoice amount"
          generic @301,259,420,36
-          generic @313,260,357.4,34
+          generic @313,260,359.4,34
            text @313,269,8.18,16 t="£"
-           textbox #currency-input-amount:field @327.18,260,343.22,34 lb="Invoice amount" v="100.00" ph="0.00" sel=[6,6] caret=6 tab sc=0,0,0,0 end
+           textbox #currency-input-amount:field @327.18,260,345.22,34 lb="Invoice amount" v="100.00" ph="0.00" sel=[6,6] caret=6 tab sc=0,0,0,0 end
           button #currency-input-amount:curr @674.4,263,42.6,28 lb="Switch currency" tab
            text @682.4,269,26.6,16 t="GBP"
          generic @301,303,420,24

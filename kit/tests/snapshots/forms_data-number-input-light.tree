@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @57,86,182,34
-    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1596
    navigation #nav @21,133,230,2342 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -212,8 +212,8 @@ generic @0,0,1100,900
       generic @301,259,758,66
        generic @301,259,758,66
         group #number-input-qty @301,259,200,36 lb="Quantity"
-         generic #number-input-qty:body @313,260,121,34
-          textbox #number-input-qty:field @313,260,121,34 lb="Quantity" v="10.0" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
+         generic #number-input-qty:body @313,260,123,34
+          textbox #number-input-qty:field @313,260,123,34 lb="Quantity" v="10.0" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
          generic @438,263,59,28
           button #number-input-qty:dec @438,263,28,28 lb="Fewer" tab
            image @445,270,14,14 deco
@@ -257,8 +257,8 @@ generic @0,0,1100,900
       generic @301,737,758,36
        generic @301,737,758,36
         group #number-input-small @301,739,160,32 lb="Small"
-         generic #number-input-small:body @311,740,91,30
-          textbox #number-input-small:field @311,740,91,30 lb="Small" v="4" sel=[1,1] caret=1 tab sc=0,0,0,0 end
+         generic #number-input-small:body @311,740,93,30
+          textbox #number-input-small:field @311,740,93,30 lb="Small" v="4" sel=[1,1] caret=1 tab sc=0,0,0,0 end
          generic @406,743,51,24
           button #number-input-small:dec @406,743,24,24 lb="Less" tab
            image @411,748,14,14 deco

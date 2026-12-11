@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @57,86,182,34
-    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,2344
    navigation #nav @21,133,230,3090 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -261,8 +261,8 @@ generic @0,0,1100,900
            search #media-library-main:search @314,272,658,36 lb="Assets"
             generic #media-library-main:search:leading @318,276,28,28
              image @325,283,14,14 deco
-            generic #media-library-main:search:body @350,273,610,34
-             textbox #media-library-main:search:input @350,273,610,34 lb="Assets" v="" ph="Filter assets by name or size…" tab sc=0,0,0,0 end
+            generic #media-library-main:search:body @348,273,612,34
+             textbox #media-library-main:search:input @348,273,612,34 lb="Assets" v="" ph="Filter assets by name or size…" tab sc=0,0,0,0 end
           generic @980,274,66,32
            button #media-library-main:view-grid @980,274,32,32 lb="Grid view" ck tab
             image @989,283,14,14 deco

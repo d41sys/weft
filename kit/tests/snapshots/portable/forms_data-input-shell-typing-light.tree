@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @57,86,182,34
-    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1596
    navigation #nav @21,133,230,2342 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -213,8 +213,8 @@ generic @0,0,1100,900
        generic #shell-custom @301,259,360,36
         generic #shell-custom:leading @305,263,28,28
          image @312,270,14,14 deco
-        generic #shell-custom:body @337,260,250.93,34
-         textbox #shell-custom:field @337,268.5,250.93,17 lb="Short link" v="weft.dev/abcx" ph="weft.dev/" sel=[13,13] caret=13 foc tab sc=0,0,0,0 end
+        generic #shell-custom:body @335,260,254.93,34
+         textbox #shell-custom:field @335,268.5,254.93,17 lb="Short link" v="weft.dev/abcx" ph="weft.dev/" sel=[13,13] caret=13 foc tab sc=0,0,0,0 end
         button #shell-custom:go @591.93,263,65.07,28 lb="Shorten" tab
          text @599.93,269,49.07,16 t="Shorten"
       generic @301,307,758,80
@@ -279,16 +279,16 @@ generic @0,0,1100,900
          generic @774,836,176.15,34
           generic #shell-medium:leading @777,839,28,28
            image @784,846,14,14 deco
-          generic #shell-medium:body @809,836,130.15,34
-           text @809,844,49.51,18 t="Medium"
+          generic #shell-medium:body @807,836,132.15,34
+           text @807,844,49.51,18 t="Medium"
          generic @950.15,836,1,34
          generic @951.15,836,40.85,34
           text @963.15,845.5,16.85,15 t="ms"
         group #shell-large @301,883,220,40 lb="Large"
          generic #shell-large:leading @305,887,32,32
           image @314,896,14,14 deco
-         generic #shell-large:body @341,884,166,38
-          text @341,894,34.88,18 t="Large"
+         generic #shell-large:body @339,884,168,38
+          text @339,894,34.88,18 t="Large"
       generic @301,935,758,18
        generic @301,935,758,18
         text @301,935,7.31,18 t="•"

@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @57,86,158,34
-    textbox #search:input @57,86,158,34 lb="Search components" v="segmented" ph="Search components" sel=[9,9] caret=9 foc tab sc=0,0,0,0 end
+   generic #search:body @55,86,162,34
+    textbox #search:input @55,86,162,34 lb="Search components" v="segmented" ph="Search components" sel=[9,9] caret=9 foc tab sc=0,0,0,0 end
    button #search:clear @219,89,28,28 lb="Clear search" tab
     image @226,96,14,14 deco
   generic #nav-scroll @21,133,230,746 sc=0,0,0,0 end
