@@ -190,7 +190,7 @@ fn non_finite_and_extreme_phase_periods_keep_wake_delay_safe() {
     );
     rt.advance(0.0);
     let delay = rt.wake_delay().expect("clamped finite period wakes");
-    assert!(delay.is_finite() && delay > 0.0 && delay <= 86_400.0);
+    assert!(delay.is_finite() && delay > 0.0 && delay <= 1.0e9);
     let _ = std::time::Duration::from_secs_f32(delay);
 }
 

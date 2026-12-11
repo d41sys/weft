@@ -68,15 +68,15 @@ pub(crate) struct Interval {
 }
 
 impl Interval {
-    /// A timer every `seconds`, from a thousandth of a second to a day; none for a time that
-    /// is no number.
+    /// A timer every `seconds`, from a thousandth of a second to some thirty years; none for a
+    /// time that is no number.
     fn new<S: 'static>(
         seconds: f32,
         seen_only: bool,
         handler: impl Fn(&mut S, &mut Act) + 'static,
     ) -> Option<Interval> {
         seconds.is_finite().then(|| Interval {
-            seconds: seconds.clamp(0.001, crate::cx::MAX_PHASE_PERIOD),
+            seconds: seconds.clamp(0.001, crate::cx::MAX_PERIOD),
             handler: Rc::new(move |s, a| handler(downcast_mut::<S>(s), a)),
             seen_only,
         })
@@ -1997,8 +1997,8 @@ impl<S: 'static> El<S> {
     /// window that is otherwise still draws a frame only when one is due. The clock is the one
     /// `Runtime::advance` moves, so a script's `tick` runs it. A timer that is to wait for a
     /// pointer or a state is an element that the view has only while it waits.
-    /// `seconds` is held between a thousandth of a second and a day; a time that is no number
-    /// (NaN, infinite) sets no timer.
+    /// `seconds` is held between a thousandth of a second and some thirty years; a time that is
+    /// no number (NaN, infinite) sets no timer.
     #[track_caller]
     pub fn on_interval(self, seconds: f32, handler: impl Fn(&mut S) + 'static) -> Self {
         self.on_interval_with(seconds, move |s, _| handler(s))

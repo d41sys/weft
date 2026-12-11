@@ -218,9 +218,9 @@ pub struct Cx<'a> {
 
 static ENGLISH: LazyLock<(Strings, Formats)> = LazyLock::new(Default::default);
 
-/// The longest step of `phase`, `phased` and a timer, a day, so that the wake for the next one
-/// stays a time the clock can hold.
-pub(crate) const MAX_PHASE_PERIOD: f32 = 86_400.0;
+/// The longest step of `phase`, `phased` and a timer, some thirty years, so that the wake for
+/// the next one stays a time the clock can hold.
+pub(crate) const MAX_PERIOD: f32 = 1.0e9;
 
 impl<'a> Cx<'a> {
     /// Creates a new view context with the given theme, logical size, scale factor, and reduced-motion preference.
@@ -499,7 +499,7 @@ impl<'a> Cx<'a> {
         if !period.is_finite() {
             return 0;
         }
-        let period = period.clamp(0.001, MAX_PHASE_PERIOD);
+        let period = period.clamp(0.001, MAX_PERIOD);
         let mut asked = self.phased.borrow_mut();
         let from = self.phase_from.get().min(asked.len());
         match asked[from..]
@@ -519,9 +519,9 @@ impl<'a> Cx<'a> {
     /// as `phase` does, whatever other asks of the same period do.
     pub fn phased(&self, period: f32) -> Phased {
         let period = if period.is_finite() {
-            period.clamp(0.001, MAX_PHASE_PERIOD)
+            period.clamp(0.001, MAX_PERIOD)
         } else {
-            MAX_PHASE_PERIOD
+            MAX_PERIOD
         };
         let a = self.ask_phase(&mut self.phased.borrow_mut(), period, true);
         Phased {
@@ -943,7 +943,7 @@ mod tests {
         };
         assert_eq!(cx.phase(f32::MAX), 0);
         let extreme = steps(&cx);
-        assert_eq!(extreme, [(86_400.0, 0)]);
+        assert_eq!(extreme, [(MAX_PERIOD, 0)]);
         let _ = std::time::Duration::from_secs_f32(extreme[0].0);
 
         let expected_min = (1.0 / f64::from(0.001_f32)).floor() as u64;
@@ -951,10 +951,10 @@ mod tests {
         assert_eq!(cx.phase(-1.0), expected_min);
         assert_eq!(steps(&cx), [(0.001, expected_min)]);
 
-        // An element's own clock wakes at most once a day for a period that is no number.
+        // An element's own clock wakes at the longest period for a period that is no number.
         for bad in [f32::NAN, f32::INFINITY, f32::MAX] {
             assert_eq!(cx.phased(bad).step, 0);
         }
-        assert!(steps(&cx).iter().all(|&(p, _)| p == 86_400.0));
+        assert!(steps(&cx).iter().all(|&(p, _)| p == MAX_PERIOD));
     }
 }
