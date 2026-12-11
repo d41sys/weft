@@ -498,3 +498,69 @@ fn the_item_that_opens_a_submenu_says_so_to_tools() {
         "the submenu is in the tree"
     );
 }
+
+#[test]
+fn a_modal_above_a_menu_closes_its_open_submenu_and_blocks_it() {
+    use weft_core::{Role, overlay};
+
+    #[derive(Default)]
+    struct Layered {
+        menu: bool,
+        modal: bool,
+        log: Vec<String>,
+    }
+
+    fn layered_view(s: &Layered, cx: &Cx) -> El<Layered> {
+        let mut root = col().size(600.0, 400.0).pad(10.0).child(
+            el().key("trigger")
+                .size(80.0, 24.0)
+                .focusable()
+                .on_press(|s: &mut Layered| s.menu = true),
+        );
+        if s.menu {
+            let items = vec![
+                MenuItem::new("New").on_press(|s: &mut Layered| s.log.push("New".into())),
+                MenuItem::new("Share").submenu(vec![
+                    MenuItem::new("Mail").on_press(|s: &mut Layered| s.log.push("Mail".into())),
+                ]),
+            ];
+            root = root.child(menu(cx, "m", "trigger", items, |s: &mut Layered| {
+                s.menu = false
+            }));
+        }
+        if s.modal {
+            root = root.child(
+                overlay()
+                    .key("modal")
+                    .role(Role::Dialog)
+                    .size(120.0, 60.0)
+                    .child(el().key("modal-body").size(80.0, 24.0)),
+            );
+        }
+        root
+    }
+
+    let mut rt = Runtime::new(Layered::default(), layered_view, (600.0, 400.0), 1.0, false);
+    rt.press_key("trigger");
+    rt.frame();
+    let share = rt.rect_of("m:1").unwrap().center();
+    rt.pointer_move(share.x, share.y);
+    let mut left = delay() * 1.5;
+    while left > 1e-4 {
+        let step = left.min(1.0 / 60.0);
+        rt.advance(step);
+        rt.frame();
+        left -= step;
+    }
+    let mail = rt.rect_of("m:1:sub:0").expect("submenu opened").center();
+
+    // Open an unfocusable modal dialog on top of the menu: focus clears, submenu closes,
+    // and clicking where the submenu was cannot pierce through.
+    rt.update(|s, _| s.modal = true);
+    rt.frame();
+    assert!(!rt.submenu_open("m:1"), "modal focus change closes submenu");
+    assert!(rt.rect_of("m:1:sub:0").is_none());
+    rt.press_at(mail.x, mail.y);
+    rt.frame();
+    assert!(rt.state().log.is_empty());
+}

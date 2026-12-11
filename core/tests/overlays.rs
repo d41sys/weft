@@ -664,3 +664,112 @@ fn an_overlay_follows_its_anchor_when_the_view_it_is_in_scrolls() {
     assert_eq!(after.y, before.y - 30.0, "it moved with the anchor");
     assert_eq!(after.y, rt.rect_of("anchor").unwrap().y + 20.0 + 4.0);
 }
+
+#[test]
+fn an_overlay_with_no_focusable_child_clears_background_focus_and_restores_it_on_close() {
+    #[derive(Default)]
+    struct State {
+        open: bool,
+        bg_presses: u32,
+    }
+    fn modal_view(s: &State, _: &Cx) -> El<State> {
+        let mut root = col().size(300.0, 200.0).child(
+            el().key("bg")
+                .size(80.0, 24.0)
+                .focusable()
+                .on_press(|s: &mut State| s.bg_presses += 1),
+        );
+        if s.open {
+            root = root.child(
+                overlay()
+                    .key("empty-modal")
+                    .role(Role::Dialog)
+                    .size(160.0, 80.0)
+                    .on_dismiss(|s: &mut State| s.open = false)
+                    .child(el().key("body").size(120.0, 40.0)),
+            );
+        }
+        root
+    }
+    let mut rt = Runtime::new(State::default(), modal_view, (300.0, 200.0), 1.0, false);
+    rt.focus("bg");
+    assert_eq!(rt.focused().as_ref().map(|k| k.as_str()), Some("bg"));
+
+    rt.update(|s, _| s.open = true);
+    rt.tree();
+    assert_eq!(
+        rt.focused(),
+        None,
+        "opening a modal with no focusable child must clear background focus"
+    );
+    rt.key_down(&KeyEvent::new("Enter"));
+    assert_eq!(
+        rt.state().bg_presses,
+        0,
+        "Enter must not activate the background button behind the modal"
+    );
+
+    rt.key_down(&KeyEvent::new("Escape"));
+    rt.tree();
+    assert!(!rt.state().open);
+    assert_eq!(
+        rt.focused().as_ref().map(|k| k.as_str()),
+        Some("bg"),
+        "closing the modal restores focus to the previous element"
+    );
+}
+
+#[test]
+fn invalid_anchor_rects_and_overlay_bounds_fall_back_to_finite_non_negative_layout() {
+    use weft_core::{Placement, Rect};
+
+    fn bounds_view(_: &(), _: &Cx) -> El<()> {
+        col()
+            .size(400.0, 300.0)
+            .child(
+                overlay()
+                    .key("nan-anchor")
+                    .anchor_rect(Rect::new(f32::NAN, f32::INFINITY, -10.0, f32::NAN))
+                    .size(100.0, 60.0),
+            )
+            .child(
+                overlay()
+                    .key("neg-bounds")
+                    .anchor_rect(Rect::new(20.0, 20.0, -50.0, -10.0))
+                    .match_anchor_width()
+                    .placement(Placement::default().margin(-30.0).gap(f32::NAN))
+                    .max_w(-10.0)
+                    .max_h(-5.0)
+                    .size(100.0, 60.0),
+            )
+            .child(
+                overlay()
+                    .key("nonfinite-bounds")
+                    .anchor_rect(Rect::new(20.0, 20.0, 80.0, 24.0))
+                    .placement(
+                        Placement::default()
+                            .margin(f32::INFINITY)
+                            .gap(f32::INFINITY),
+                    )
+                    .max_w(f32::NEG_INFINITY)
+                    .max_h(f32::NAN)
+                    .size(100.0, 60.0),
+            )
+    }
+    let mut rt = Runtime::new((), bounds_view, (400.0, 300.0), 1.0, false);
+    for key in ["nan-anchor", "neg-bounds", "nonfinite-bounds"] {
+        let r = rt.rect_of(key).unwrap_or_else(|| panic!("{key} placed"));
+        assert!(
+            r.x.is_finite() && r.y.is_finite() && r.w.is_finite() && r.h.is_finite(),
+            "{key}: non-finite rect {r:?}"
+        );
+        assert!(r.w >= 0.0 && r.h >= 0.0, "{key}: negative size {r:?}");
+    }
+    assert_eq!(
+        rt.rect_of("nan-anchor").unwrap(),
+        Rect::new(150.0, 120.0, 100.0, 60.0),
+        "non-finite Anchor::Rect falls back to centered placement"
+    );
+    let neg = rt.rect_of("neg-bounds").unwrap();
+    assert_eq!((neg.w, neg.h), (0.0, 0.0));
+}

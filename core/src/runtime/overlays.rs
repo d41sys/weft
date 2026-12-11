@@ -75,16 +75,42 @@ impl RuntimeCore {
         true
     }
 
-    /// Whether a path is in the overlay `top`, or in a submenu of the menu that it is.
+    /// Whether a path is in the overlay `top`, or in a submenu belonging to it.
     pub(super) fn in_top(&self, path: &[usize], top: usize) -> bool {
-        path.contains(&top)
-            || path.iter().any(|&i| {
-                self.nodes[i]
-                    .props
-                    .overlay
-                    .as_deref()
-                    .is_some_and(|o| o.submenu.is_some())
-            })
+        path.contains(&top) || path.iter().any(|&i| self.submenu_in(i, top))
+    }
+
+    /// The nearest overlay ancestor of `n`, or `n` itself when it is an overlay.
+    fn enclosing_overlay(&self, mut n: usize) -> Option<usize> {
+        loop {
+            if self.nodes[n].props.overlay.is_some() {
+                return Some(n);
+            }
+            n = self.nodes[n].parent?;
+        }
+    }
+
+    /// Whether `i` is a submenu overlay whose ownership chain reaches `top`.
+    fn submenu_in(&self, mut i: usize, top: usize) -> bool {
+        for _ in 0..self.nodes.len() {
+            let Some(item) = self.nodes[i]
+                .props
+                .overlay
+                .as_deref()
+                .and_then(|o| o.submenu.as_ref())
+                .and_then(|k| self.find_key(k.as_str()))
+            else {
+                return false;
+            };
+            if self.within(item, top) {
+                return true;
+            }
+            let Some(owner) = self.enclosing_overlay(item) else {
+                return false;
+            };
+            i = owner;
+        }
+        false
     }
 
     /// `path` is in the element the overlay `top` lets the pointer's hover through to.
@@ -157,7 +183,7 @@ impl RuntimeCore {
     }
 
     /// Whether `n` is `ancestor` or in it.
-    fn within(&self, mut n: usize, ancestor: usize) -> bool {
+    pub(super) fn within(&self, mut n: usize, ancestor: usize) -> bool {
         loop {
             if n == ancestor {
                 return true;
@@ -270,7 +296,8 @@ impl RuntimeCore {
     }
 
     /// Gives the focus to what an overlay that opened asks for, or the first thing in it that
-    /// can take it.
+    /// can take it; clears focus when the overlay has no focusable element so background controls
+    /// do not keep focus behind it.
     fn focus_into(&mut self, overlay: usize) {
         let wanted = self.nodes[overlay]
             .props
@@ -282,16 +309,13 @@ impl RuntimeCore {
                 self.within(n, overlay) && self.nodes[n].props.focusable && !self.is_disabled(n)
             });
         let target = wanted.or_else(|| self.focus_order_from(overlay).first().copied());
-        if let Some(n) = target {
-            let id = self.nodes[n].id;
-            self.set_focus(Some(id), self.keyboard);
-        }
+        self.set_focus(target.map(|n| self.nodes[n].id), self.keyboard);
     }
 
     /// What the overlay at `i` is placed against, in window space; `None` for the middle of
-    /// the window (no anchor, or no element has the key).
+    /// the window (no anchor, no element with the key, or a non-finite anchor rect).
     fn anchor_of(&self, i: usize) -> Option<Rect> {
-        match &self.nodes[i].props.overlay.as_deref()?.anchor {
+        let rect = match &self.nodes[i].props.overlay.as_deref()?.anchor {
             Anchor::Window => None,
             Anchor::Rect(r) => Some(*r),
             Anchor::Key(k) => {
@@ -302,7 +326,8 @@ impl RuntimeCore {
                 let f = self.find_key(k.as_str())?;
                 self.caret_screen_rect(f)
             }
-        }
+        }?;
+        finite_rect(rect)
     }
 
     /// Whether the element an overlay is placed against is not where the overlay was placed
@@ -369,6 +394,20 @@ impl RuntimeCore {
     }
 }
 
+/// Returns `r` with non-negative size when all components are finite, else `None`.
+fn finite_rect(r: Rect) -> Option<Rect> {
+    (r.x.is_finite() && r.y.is_finite() && r.w.is_finite() && r.h.is_finite())
+        .then(|| Rect::new(r.x, r.y, r.w.max(0.0), r.h.max(0.0)))
+}
+
+/// Clamps an optional finite bound to `[0.0, cap]`, ignoring non-finite values.
+fn clamp_max(limit: Option<f32>, cap: f32) -> f32 {
+    match limit {
+        Some(v) if v.is_finite() => v.max(0.0).min(cap),
+        _ => cap,
+    }
+}
+
 /// Lays the overlay at `i` out, puts it against `anchor` (or in the middle of the window) and
 /// writes the places into its nodes. Returns the side of the anchor it went on.
 fn place_one(
@@ -380,6 +419,15 @@ fn place_one(
     limits: &[RowLimit],
     env: &mut super::ShapeEnv<'_>,
 ) -> Option<place::Side> {
+    let mut placement = *placement;
+    placement.margin = if placement.margin.is_finite() {
+        placement.margin.max(0.0)
+    } else {
+        0.0
+    };
+    if !placement.gap.is_finite() {
+        placement.gap = 0.0;
+    }
     let cap = Size::new(
         (window.w - 2.0 * placement.margin).max(0.0),
         (window.h - 2.0 * placement.margin).max(0.0),
@@ -403,15 +451,18 @@ fn place_one(
         let trails = super::lay_trails(nodes, &texts, env, limits, (window.w, window.h));
         let mut style = tree.style(root).expect("the root has a style").clone();
         let own = &nodes[i].props;
+        let max_w = clamp_max(own.max_w, max.w);
+        let max_h = clamp_max(own.max_h, max.h);
         style.max_size = TSize {
-            width: tf::LengthPercentageAuto::length(own.max_w.map_or(max.w, |w| w.min(max.w))),
-            height: tf::LengthPercentageAuto::length(own.max_h.map_or(max.h, |h| h.min(max.h))),
+            width: tf::LengthPercentageAuto::length(max_w),
+            height: tf::LengthPercentageAuto::length(max_h),
         };
         if let (Some(a), true) = (
             anchor,
             own.overlay.as_deref().is_some_and(|o| o.match_width),
-        ) {
-            style.min_size.width = tf::LengthPercentageAuto::length(a.w.min(max.w));
+        ) && a.w.is_finite()
+        {
+            style.min_size.width = tf::LengthPercentageAuto::length(a.w.max(0.0).min(max.w));
         }
         tree.set_style(root, style).expect("the root is there");
         let open = TSize {
@@ -419,13 +470,12 @@ fn place_one(
             height: AvailableSpace::MaxContent,
         };
         solve(&mut tree, root, open, nodes, env, None);
-        let most = nodes[i].props.max_w.map_or(max.w, |w| w.min(max.w));
-        if tree.layout(root).expect("the root was placed").size.width >= most - 0.01 {
+        if tree.layout(root).expect("the root was placed").size.width >= max_w - 0.01 {
             // Held to its most width: its text was measured on one line and the height that
             // came of it is too small. Taffy sizes a box from its content before it clamps, so
             // lay it out again at the width it was held to, now definite.
             let mut style = tree.style(root).expect("the root has a style").clone();
-            style.size.width = tf::Dimension::length(most);
+            style.size.width = tf::Dimension::length(max_w);
             tree.set_style(root, style).expect("the root is there");
             solve(&mut tree, root, open, nodes, env, None);
         }
@@ -439,7 +489,7 @@ fn place_one(
                 cap,
             ),
             Some(a) => {
-                let p = place::place(a, size, window, placement);
+                let p = place::place(a, size, window, &placement);
                 (p.rect, Some(p.side), p.fits, p.room)
             }
         };
@@ -456,5 +506,155 @@ fn place_one(
         }
         // Cut to the room there is on that side: lay it out again at that size.
         max = room;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use weft_base::Rect;
+
+    use crate::{Cx, El, Placement, Runtime, col, el, overlay};
+
+    #[test]
+    fn non_finite_anchor_rect_falls_back_centered_and_settles_overlays_moved() {
+        fn view(_: &(), _: &Cx) -> El<()> {
+            col().size(400.0, 300.0).child(
+                overlay()
+                    .key("bad")
+                    .anchor_rect(Rect::new(f32::NAN, 10.0, 80.0, 24.0))
+                    .placement(Placement::default().margin(f32::NAN).gap(f32::NAN))
+                    .size(100.0, 60.0),
+            )
+        }
+        let mut rt = Runtime::new((), view, (400.0, 300.0), 1.0, false);
+        let r = rt.rect_of("bad").expect("overlay is placed");
+        assert_eq!(r, Rect::new(150.0, 120.0, 100.0, 60.0));
+        assert!(!rt.core.overlays_moved());
+    }
+
+    #[test]
+    fn non_finite_key_anchor_transform_settles_overlays_moved() {
+        fn view(_: &(), _: &Cx) -> El<()> {
+            col()
+                .size(400.0, 300.0)
+                .child(el().key("anchor").size(80.0, 24.0).translate(f32::NAN, 0.0))
+                .child(overlay().key("pop").anchor("anchor").size(100.0, 60.0))
+        }
+        let mut rt = Runtime::new((), view, (400.0, 300.0), 1.0, false);
+        let r = rt.rect_of("pop").expect("overlay is placed");
+        assert!(r.x.is_finite() && r.y.is_finite() && r.w.is_finite() && r.h.is_finite());
+        assert!(!rt.core.overlays_moved());
+    }
+
+    #[test]
+    fn in_top_walks_submenu_ownership_chain_and_blocks_foreign_or_cyclic_submenus() {
+        #[derive(Default)]
+        struct State {
+            modal: bool,
+            clicks: u32,
+        }
+        fn view(s: &State, _: &Cx) -> El<State> {
+            let mut root = col().size(500.0, 400.0).child(
+                overlay()
+                    .key("menu-a")
+                    .anchor_rect(Rect::new(10.0, 10.0, 40.0, 20.0))
+                    .size(100.0, 60.0)
+                    .child(
+                        el().key("a:0").size(80.0, 24.0).child(
+                            overlay()
+                                .key("a:0:sub")
+                                .submenu_of("a:0")
+                                .anchor_rect(Rect::new(120.0, 10.0, 40.0, 20.0))
+                                .size(100.0, 60.0)
+                                .child(
+                                    el().key("a:0:sub:0").size(80.0, 24.0).child(
+                                        overlay()
+                                            .key("a:0:sub:0:sub")
+                                            .submenu_of("a:0:sub:0")
+                                            .anchor_rect(Rect::new(240.0, 10.0, 40.0, 20.0))
+                                            .size(100.0, 60.0)
+                                            .child(
+                                                el().key("a:0:sub:0:sub:0")
+                                                    .size(80.0, 24.0)
+                                                    .on_press(|s: &mut State| s.clicks += 1),
+                                            ),
+                                    ),
+                                ),
+                        ),
+                    ),
+            );
+            if s.modal {
+                root = root.child(
+                    overlay()
+                        .key("modal")
+                        .anchor_rect(Rect::new(10.0, 200.0, 40.0, 20.0))
+                        .size(120.0, 60.0)
+                        .child(el().key("modal-ok").size(80.0, 24.0).focusable()),
+                );
+            }
+            root
+        }
+
+        let mut rt = Runtime::new(State::default(), view, (500.0, 400.0), 1.0, false);
+        rt.frame();
+        rt.update(|_, a| a.menu_open("a:0", None));
+        rt.frame();
+        rt.update(|_, a| a.menu_open("a:0:sub:0", None));
+        rt.frame();
+
+        // While menu-a is top, its 2-level nested submenu belongs to top and accepts presses.
+        let top_menu = rt.core.top_overlay().expect("menu-a is top");
+        let leaf = rt
+            .rect_of("a:0:sub:0:sub:0")
+            .expect("nested submenu shown")
+            .center();
+        let path = rt.core.path_through(leaf);
+        assert!(rt.core.in_top(&path, top_menu));
+        rt.press_at(leaf.x, leaf.y);
+        assert_eq!(rt.state().clicks, 1);
+
+        // Open modal on top, then have menu-a's submenus present in the tree under modal:
+        // in_top must reject them and pressing the foreign submenu must NOT pierce through.
+        rt.update(|s, _| s.modal = true);
+        rt.frame();
+        rt.update(|_, a| a.menu_open("a:0", None));
+        rt.frame();
+        rt.update(|_, a| a.menu_open("a:0:sub:0", None));
+        rt.frame();
+        let top_modal = rt.core.top_overlay().expect("modal is top");
+        assert_eq!(
+            rt.core.nodes[top_modal]
+                .props
+                .key
+                .as_ref()
+                .map(|k| k.as_str()),
+            Some("modal")
+        );
+        let leaf = rt
+            .rect_of("a:0:sub:0:sub:0")
+            .expect("foreign submenu still in tree")
+            .center();
+        let path = rt.core.path_through(leaf);
+        assert!(
+            !rt.core.in_top(&path, top_modal),
+            "submenu owned by menu-a must not be considered in_top of modal"
+        );
+        rt.press_at(leaf.x, leaf.y);
+        assert_eq!(
+            rt.state().clicks,
+            1,
+            "pressing foreign submenu must not pierce through modal"
+        );
+
+        // Cycle safety: a submenu referencing its own descendant terminates cleanly with false.
+        let sub1_idx = rt.core.find_key("a:0:sub").unwrap();
+        let sub2_idx = rt.core.find_key("a:0:sub:0:sub").unwrap();
+        rt.core.nodes[sub1_idx]
+            .props
+            .overlay
+            .as_deref_mut()
+            .unwrap()
+            .submenu = Some(crate::Key::from("a:0:sub:0:sub:0"));
+        assert!(!rt.core.in_top(&[0, sub2_idx], top_modal));
     }
 }
