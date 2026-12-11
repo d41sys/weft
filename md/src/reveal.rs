@@ -14,7 +14,7 @@
 
 use std::collections::HashMap;
 
-use crate::block::{Block, FADE_SHIFT, IMAGE, Item, Run};
+use crate::block::{Block, FADE, FADE_SHIFT, IMAGE, Item, Run};
 
 /// How often the words step, in seconds of the runtime's clock.
 pub const STEP: f32 = 0.05;
@@ -104,7 +104,7 @@ impl Reveal {
             .iter()
             .any(|&(id, n, _)| n > self.blocks.get(&id).map_or(0, |w| w.known));
         let stepping = self.blocks.values().any(|w| !w.arrivals.is_empty());
-        let now = if !at_once && (grew || stepping) {
+        let now = if !at_once && ((!first && grew) || stepping) {
             step()
         } else {
             0
@@ -230,7 +230,7 @@ pub fn apply(b: &Block, fades: &Fades) -> Block {
                 inside = false;
                 level = l;
                 out.push(Run {
-                    flags: r.flags | l << FADE_SHIFT,
+                    flags: (r.flags & !FADE) | (l << FADE_SHIFT),
                     ..r
                 });
                 continue;
@@ -253,7 +253,7 @@ pub fn apply(b: &Block, fades: &Fades) -> Block {
             }
             if start == 0 {
                 out.push(Run {
-                    flags: r.flags | level << FADE_SHIFT,
+                    flags: (r.flags & !FADE) | (level << FADE_SHIFT),
                     ..r
                 });
             } else {
@@ -268,7 +268,100 @@ pub fn apply(b: &Block, fades: &Fades) -> Block {
 fn piece(r: &Run, at: std::ops::Range<usize>, level: u8) -> Run {
     Run {
         text: r.text[at].to_string(),
-        flags: r.flags | level << FADE_SHIFT,
+        flags: (r.flags & !FADE) | (level << FADE_SHIFT),
         link: r.link.clone(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::block::{BOLD, ITALIC};
+
+    fn para(text: &str, flags: u8) -> Block {
+        Block::Para(vec![Run {
+            text: text.to_string(),
+            flags,
+            link: None,
+        }])
+    }
+
+    #[test]
+    fn first_static_view_does_not_call_step_while_streaming_does() {
+        let mut r = Reveal::default();
+        let initial = para("Hello world", 0);
+        let mut calls = 0u64;
+        let fades = r.view([(1, &initial, true)].into_iter(), false, || {
+            calls += 1;
+            calls
+        });
+        assert_eq!(
+            calls, 0,
+            "initial static view must not register a phase timer"
+        );
+        assert!(fades.is_empty());
+
+        let grown = para("Hello world more", 0);
+        let fades = r.view([(1, &grown, true)].into_iter(), false, || {
+            calls += 1;
+            calls
+        });
+        assert_eq!(calls, 1, "streaming chunk must step the clock");
+        assert!(fades.contains_key(&1));
+
+        r.clear();
+        let replaced = para("Fresh content", 0);
+        let fades = r.view([(1, &replaced, true)].into_iter(), false, || {
+            calls += 1;
+            calls
+        });
+        assert_eq!(calls, 1, "first view after clear must not step the clock");
+        assert!(fades.is_empty());
+    }
+
+    #[test]
+    fn apply_clears_previous_fade_bits_before_writing_new_level() {
+        let base = Block::Para(vec![
+            Run {
+                text: "alpha beta".to_string(),
+                flags: BOLD | ITALIC | (1 << FADE_SHIFT),
+                link: None,
+            },
+            Run {
+                text: "pic".to_string(),
+                flags: IMAGE | (1 << FADE_SHIFT),
+                link: None,
+            },
+        ]);
+        // Word 0 arrived at step 0 (now=1 -> level 2); word 1 arrived at step 1 (now=1 -> level 1);
+        // word 2 (image) arrived at step 0 (now=1 -> level 2).
+        let fades = Fades {
+            arrivals: vec![(0, 0), (1, 1), (2, 0)],
+            now: 1,
+        };
+        let applied = apply(&base, &fades);
+        let Block::Para(runs) = applied else {
+            panic!("expected paragraph");
+        };
+        assert_eq!(runs.len(), 3, "{runs:?}");
+        // First piece ("alpha ") had prior fade=1, must become fade=2 (not 1|2 == 3).
+        assert_eq!(runs[0].flags & FADE, 2 << FADE_SHIFT);
+        assert_eq!(runs[0].flags & !FADE, BOLD | ITALIC);
+        // Second piece ("beta") via `piece()` must have fade=1, preserving BOLD|ITALIC.
+        assert_eq!(runs[1].flags & FADE, 1 << FADE_SHIFT);
+        assert_eq!(runs[1].flags & !FADE, BOLD | ITALIC);
+        // Image run had prior fade=1, must become fade=2 (not 1|2 == 3).
+        assert_eq!(runs[2].flags & FADE, 2 << FADE_SHIFT);
+        assert_eq!(runs[2].flags & !FADE, IMAGE);
+
+        // Re-applying settled fades (level 0) clears fade bits completely.
+        let settled = Fades {
+            arrivals: vec![(0, 0)],
+            now: RAMP,
+        };
+        let Block::Para(cleared) = apply(&Block::Para(runs), &settled) else {
+            panic!("expected paragraph");
+        };
+        assert!(cleared.iter().all(|r| r.flags & FADE == 0), "{cleared:?}");
     }
 }

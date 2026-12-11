@@ -73,6 +73,37 @@ fn huge_table_is_bounded_and_does_not_oom() {
 }
 
 #[test]
+fn sparse_wide_table_is_bounded_by_max_table_cells() {
+    // 5_000 header columns + 15_000 single-cell body rows = 20_000 parsed cells,
+    // which would explode to 5_000 * 15_001 = 75_005_000 grid cells without a view cap.
+    let cols = 5_000;
+    let mut table = String::with_capacity(cols * 8 + 15_000 * 6);
+    table.push('|');
+    for _ in 0..cols {
+        table.push_str("a|");
+    }
+    table.push('\n');
+    table.push('|');
+    for _ in 0..cols {
+        table.push_str("-|");
+    }
+    table.push('\n');
+    for _ in 0..15_000 {
+        table.push_str("|x|\n");
+    }
+    let t0 = std::time::Instant::now();
+    let mut md: Markdown<State> = Markdown::new();
+    md.push_str(&table);
+    let mut rt = Runtime::new(State(md), view, (600.0, 400.0), 1.0, false);
+    let _ = rt.frame();
+    assert!(
+        t0.elapsed().as_secs() < 5,
+        "sparse wide table took {:?}",
+        t0.elapsed()
+    );
+}
+
+#[test]
 fn adversarial_math_and_diagram_fences_degrade_safely() {
     let huge_math = format!("$$\n{}\n$$\n", "\\frac{a}{b}+".repeat(2_000));
     let huge_diagram = format!(
