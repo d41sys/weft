@@ -42,8 +42,6 @@ use crate::windows::{SharedScene, WindowId};
 pub(crate) enum PageEvent {
     /// The colour scheme or the wish for less motion changed.
     Media,
-    /// Files were dragged over the canvas, away from it, or dropped on it.
-    Files(files::Drag),
     /// The page gained or lost the focus (the canvas and the text input are both a part of it).
     Focus(bool),
     /// A screen reader asked for the tree, or asked something of it, through the page's
@@ -287,17 +285,7 @@ impl Page {
             }
         }
         listeners.extend(gestures::watch(&canvas, scene, Rc::clone(&wake)));
-        listeners.extend(files::watch(
-            &canvas,
-            {
-                let proxy = proxy.clone();
-                Rc::new(move |drag| drop(proxy.send_event(HostEvent::Page(PageEvent::Files(drag)))))
-            },
-            {
-                let scene = Rc::clone(scene);
-                Rc::new(move || scene.try_borrow().ok().and_then(|s| s.drop_action()))
-            },
-        ));
+        listeners.extend(files::watch(&canvas, scene, Rc::clone(&wake)));
         listeners.extend(dragout::watch(&canvas, scene));
         Ok(Page {
             text,

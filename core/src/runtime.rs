@@ -52,6 +52,7 @@ macro_rules! view_cx {
         let pictures = $rt.picture_snapshot();
         let media = $rt.media_snapshot();
         let $drag = $rt.drag_view();
+        let drop_rejections = $rt.drop_rejections();
         let $cx = Cx::new(&$rt.theme, $rt.size, $rt.scale, $rt.reduced)
             .with_focus($rt.focus_path())
             .with_scrolls(&scrolls)
@@ -60,6 +61,7 @@ macro_rules! view_cx {
             .with_pictures(&pictures)
             .with_media(&media)
             .with_drag($drag.clone())
+            .with_drop_rejections(&drop_rejections)
             .with_clock($rt.clock, $rt.next_ask)
             .with_locale(&$rt.strings, &$rt.formats, $rt.direction)
             .with_window($rt.window_info(), $rt.titlebar_inset())

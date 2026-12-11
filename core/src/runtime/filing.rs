@@ -1,6 +1,7 @@
 //! Files and links in the runtime: file panels and their answers, links, files dragged onto the
 //! window, and the app's shortcuts.
 
+use std::borrow::Cow;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -20,7 +21,6 @@ use crate::trace::Why;
 /// A drag from another program over the window: what is dragged, the elements with an `on_drop`
 /// that take it and that the pointer is over, and the ones that refuse it.
 pub(super) struct FileDrag {
-    dragged: Dragged,
     payload: DropPayload,
     pub(super) over: Vec<NodeId>,
     /// The `on_drop` elements that refuse the drag, when no element under the pointer takes it.
@@ -28,10 +28,9 @@ pub(super) struct FileDrag {
 }
 
 impl FileDrag {
-    fn new(dragged: &Dragged) -> FileDrag {
+    fn new(payload: DropPayload) -> Self {
         FileDrag {
-            dragged: dragged.clone(),
-            payload: DropPayload::from_dragged(dragged),
+            payload,
             over: Vec::new(),
             rejected: Vec::new(),
         }
@@ -269,23 +268,40 @@ impl RuntimeCore {
     /// Call it again when the pointer moves. The `on_drop` elements under it hear
     /// `DropPhase::Enter` when it comes on them and `Leave` when it goes off.
     pub fn drop_over(&mut self, paths: &[PathBuf], x: f32, y: f32) {
-        self.drop_payload_over(&Dragged::Files(paths.to_vec()), x, y);
+        self.drag_at(Cow::Owned(Dragged::Files(paths.to_vec())), Point::new(x, y));
     }
 
-    /// `drop_over` for what a page is given as well: text, an address, a picture.
+    /// `drop_over` for text, an address or a picture as well as files.
     pub fn drop_payload_over(&mut self, dragged: &Dragged, x: f32, y: f32) {
-        self.note(Why::Input);
-        self.ensure_layout();
-        let at = Point::new(x, y);
-        let path = self.path_at(at);
-        match &mut self.file_drag {
-            Some(d) if d.dragged == *dragged => {}
-            slot => *slot = Some(FileDrag::new(dragged)),
-        }
-        self.drag_follow(&path, at);
+        self.drag_at(Cow::Borrowed(dragged), Point::new(x, y));
     }
 
-    /// The drag of files left the window or was cancelled.
+    fn drag_at(&mut self, dragged: Cow<'_, Dragged>, at: Point) {
+        self.note(Why::Input);
+        let mut previous = None;
+        if !self
+            .file_drag
+            .as_ref()
+            .is_some_and(|d| d.payload.matches_dragged(&dragged))
+        {
+            let payload = DropPayload::from_dragged(dragged.into_owned());
+            if self
+                .file_drag
+                .as_ref()
+                .is_some_and(|d| d.payload.kind() != payload.kind())
+            {
+                self.drag_end(at);
+            }
+            match &mut self.file_drag {
+                Some(drag) => previous = Some(std::mem::replace(&mut drag.payload, payload)),
+                slot => *slot = Some(FileDrag::new(payload)),
+            }
+        }
+        self.ensure_layout();
+        self.drag_follow(&self.path_at(at), at, previous.as_ref());
+    }
+
+    /// The drag left the window or was cancelled.
     pub fn drop_leave(&mut self) {
         self.note(Why::Input);
         self.drag_end(Point::ZERO);
@@ -298,21 +314,17 @@ impl RuntimeCore {
         self.drop_payload(Dragged::Files(paths), x, y)
     }
 
-    /// `drop_files` for what a page is given as well.
+    /// `drop_files` for text, an address or a picture as well as files.
     pub fn drop_payload(&mut self, dragged: Dragged, x: f32, y: f32) -> bool {
-        self.note(Why::Input);
-        self.ensure_layout();
         let at = Point::new(x, y);
-        let path = self.path_at(at);
-        self.file_drag = Some(FileDrag::new(&dragged));
-        self.drag_follow(&path, at);
+        self.drag_at(Cow::Owned(dragged), at);
         let target = self
             .file_drag
             .as_ref()
             .and_then(|d| d.over.last().copied())
             .and_then(|id| self.index_of(id));
         if let Some(i) = target {
-            self.tell_drop(&[self.nodes[i].id], DropPhase::Drop, at);
+            self.tell_drop(&[self.nodes[i].id], DropPhase::Drop, at, None);
         }
         self.drag_end(at);
         target.is_some()
@@ -326,6 +338,38 @@ impl RuntimeCore {
         self.action_of(i, &drag.payload)
     }
 
+    pub(crate) fn prefers_drop(
+        &mut self,
+        preferred: &Dragged,
+        fallback: &Dragged,
+        at: Point,
+    ) -> bool {
+        self.ensure_layout();
+        let preferred = DropPayload::from_dragged(preferred.clone());
+        let fallback = DropPayload::from_dragged(fallback.clone());
+        for i in self.path_at(at).into_iter().rev() {
+            let p = &self.nodes[i].props;
+            if p.on_drop.is_none() || self.is_disabled(i) {
+                continue;
+            }
+            match &p.drop_accepts {
+                None => return false,
+                Some(accept) if accept(&preferred).is_some() => return true,
+                Some(accept) if accept(&fallback).is_some() => return false,
+                Some(_) => {}
+            }
+        }
+        false
+    }
+
+    pub(super) fn drop_rejections(&self) -> Vec<crate::Key> {
+        self.file_drag
+            .iter()
+            .flat_map(|d| &d.rejected)
+            .filter_map(|&id| self.nodes[self.index_of(id)?].props.key.clone())
+            .collect()
+    }
+
     /// What element `i` does with `payload`: `None` when it refuses it.
     fn action_of(&self, i: usize, payload: &DropPayload) -> Option<DropAction> {
         match &self.nodes[i].props.drop_accepts {
@@ -335,7 +379,7 @@ impl RuntimeCore {
     }
 
     /// Tells the elements that the drag came on or went off them, given where it is now.
-    fn drag_follow(&mut self, path: &[usize], at: Point) {
+    fn drag_follow(&mut self, path: &[usize], at: Point, previous: Option<&DropPayload>) {
         let Some(drag) = &self.file_drag else {
             return;
         };
@@ -357,22 +401,24 @@ impl RuntimeCore {
         let Some(drag) = &mut self.file_drag else {
             return;
         };
-        let before = std::mem::replace(&mut drag.over, taking.clone());
-        let refused_before = std::mem::replace(&mut drag.rejected, refusing.clone());
+        let before = std::mem::replace(&mut drag.over, taking);
+        let rejected_changed = drag.rejected != refusing;
+        drag.rejected = refusing;
         let left: Vec<NodeId> = before
             .iter()
             .rev()
-            .filter(|id| !taking.contains(id))
+            .filter(|id| !drag.over.contains(id))
             .copied()
             .collect();
-        let entered: Vec<NodeId> = taking
+        let entered: Vec<NodeId> = drag
+            .over
             .iter()
             .filter(|id| !before.contains(id))
             .copied()
             .collect();
-        self.tell_drop(&left, DropPhase::Leave, at);
-        self.tell_drop(&entered, DropPhase::Enter, at);
-        if !(left.is_empty() && entered.is_empty()) || refused_before != refusing {
+        self.tell_drop(&left, DropPhase::Leave, at, previous);
+        self.tell_drop(&entered, DropPhase::Enter, at, None);
+        if !(left.is_empty() && entered.is_empty()) || rejected_changed {
             self.state_changed();
         }
     }
@@ -382,13 +428,19 @@ impl RuntimeCore {
             return;
         };
         let left: Vec<NodeId> = drag.over.iter().rev().copied().collect();
-        self.tell_drop(&left, DropPhase::Leave, at);
+        self.tell_drop(&left, DropPhase::Leave, at, None);
         self.file_drag = None;
         self.state_changed();
     }
 
     /// Tells `phase` to the `on_drop` of each element in `ids` that is still there.
-    fn tell_drop(&mut self, ids: &[NodeId], phase: DropPhase, at: Point) {
+    fn tell_drop(
+        &mut self,
+        ids: &[NodeId],
+        phase: DropPhase,
+        at: Point,
+        previous: Option<&DropPayload>,
+    ) {
         for &id in ids {
             let Some(i) = self.index_of(id) else {
                 continue;
@@ -398,7 +450,7 @@ impl RuntimeCore {
             else {
                 continue;
             };
-            let payload = drag.payload.clone();
+            let payload = previous.unwrap_or(&drag.payload).clone();
             let action = self.action_of(i, &payload).unwrap_or_default();
             let paths = match &payload {
                 DropPayload::Files(p) => p.clone(),

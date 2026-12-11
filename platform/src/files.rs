@@ -285,6 +285,18 @@ pub(crate) fn pointer_in(window: &Window) -> Option<Point> {
     imp::pointer_in(window)
 }
 
+/// An explicit folder wins; a panel kept off recents otherwise opens in the home folder.
+#[cfg(any(target_os = "macos", test))]
+fn start_folder(
+    start: Option<&Path>,
+    without_recent: bool,
+    home: impl FnOnce() -> Option<PathBuf>,
+) -> Option<PathBuf> {
+    start
+        .map(Path::to_path_buf)
+        .or_else(|| if without_recent { home() } else { None })
+}
+
 #[cfg(target_os = "macos")]
 mod imp {
     use std::cell::RefCell;
@@ -355,14 +367,8 @@ mod imp {
         }
     }
 
-    /// Where a panel opens: the folder it was given, else the home folder when the panel is to
-    /// stay off the list of recent files, else the system's choice (which may be that list).
-    fn start_folder(start: Option<&std::path::Path>, without_recent: bool) -> Option<PathBuf> {
-        match start {
-            Some(p) => Some(p.to_path_buf()),
-            None if without_recent => std::env::var_os("HOME").map(PathBuf::from),
-            None => None,
-        }
+    fn home_folder() -> Option<PathBuf> {
+        std::env::var_os("HOME").map(PathBuf::from)
     }
 
     pub fn open_panel(options: &OpenOptions, done: Box<dyn FnOnce(Vec<PathBuf>) + Send>) {
@@ -382,9 +388,13 @@ mod imp {
             if let Some(types) = extension_list(&options.extensions) {
                 let _: () = msg_send![&*panel, setAllowedFileTypes: &*types];
             }
-            if let Some(url) = start_folder(options.start.as_deref(), options.without_recent)
-                .as_deref()
-                .and_then(url_of_path)
+            if let Some(url) = super::start_folder(
+                options.start.as_deref(),
+                options.without_recent,
+                home_folder,
+            )
+            .as_deref()
+            .and_then(url_of_path)
             {
                 let _: () = msg_send![&*panel, setDirectoryURL: &*url];
             }
@@ -426,9 +436,13 @@ mod imp {
             if let Some(types) = extension_list(&options.extensions) {
                 let _: () = msg_send![&*panel, setAllowedFileTypes: &*types];
             }
-            if let Some(url) = start_folder(options.start.as_deref(), options.without_recent)
-                .as_deref()
-                .and_then(url_of_path)
+            if let Some(url) = super::start_folder(
+                options.start.as_deref(),
+                options.without_recent,
+                home_folder,
+            )
+            .as_deref()
+            .and_then(url_of_path)
             {
                 let _: () = msg_send![&*panel, setDirectoryURL: &*url];
             }
@@ -623,6 +637,42 @@ mod imp {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn open_panel_recents_default_to_on_and_can_be_turned_back_on() {
+        let open = OpenOptions::new();
+        assert!(!open.without_recent);
+        let open = open.recent(false);
+        assert!(open.without_recent);
+        assert!(!open.recent(true).without_recent);
+    }
+
+    #[test]
+    fn save_panel_recents_default_to_on_and_can_be_turned_back_on() {
+        let save = SaveOptions::new();
+        assert!(!save.without_recent);
+        let save = save.recent(false);
+        assert!(save.without_recent);
+        assert!(!save.recent(true).without_recent);
+    }
+
+    #[test]
+    fn a_panel_without_recents_starts_at_home_unless_given_a_folder() {
+        let chosen = Path::new("chosen");
+        let home = || Some(PathBuf::from("home"));
+        for without_recent in [false, true] {
+            assert_eq!(
+                start_folder(Some(chosen), without_recent, home).as_deref(),
+                Some(chosen)
+            );
+        }
+        assert_eq!(
+            start_folder(None, true, home).as_deref(),
+            Some(Path::new("home"))
+        );
+        assert_eq!(start_folder(None, true, || None), None);
+        assert_eq!(start_folder(None, false, home), None);
+    }
 
     #[test]
     fn only_addresses_with_a_scheme_and_no_files_are_opened() {

@@ -315,8 +315,7 @@ pub trait Scene {
         false
     }
 
-    /// `files_over` for whatever is dragged over the window, which on a page is also text, an
-    /// address or a picture. Files go to `files_over`.
+    /// `files_over` for whatever is dragged over the window. Files go to `files_over`.
     fn payload_over(&mut self, dragged: &Dragged, at: Point) {
         if let Dragged::Files(paths) = dragged {
             self.files_over(paths, at);
@@ -332,9 +331,15 @@ pub trait Scene {
     }
 
     /// What a drop of the drag that is over the window would be: `None` when the element under
-    /// the pointer refuses it. A page shows it as the pointer of the drag.
+    /// the pointer refuses it. Hosts with typed drags use it for the drag's pointer.
     fn drop_action(&self) -> Option<DropAction> {
         Some(DropAction::Copy)
+    }
+
+    /// When a source gives the same drop in two forms, whether the target asks for `preferred`
+    /// instead of `fallback`. A handler that does not filter drops keeps the fallback.
+    fn prefers_drop(&mut self, _preferred: &Dragged, _fallback: &Dragged, _at: Point) -> bool {
+        false
     }
 
     /// The person took something out of the window: what and where, once. The window starts the
@@ -755,6 +760,9 @@ struct Win {
     /// Shared with the text input of the window view, which the system calls between the
     /// events of the loop.
     scene: SharedScene,
+    /// OLE must release its drop target before the surface gives back the window.
+    #[cfg(target_os = "windows")]
+    win_drop: crate::desktop::win_drop::Registration,
     surf: Surf,
     scale: f32,
     /// The adapter for assistive tools.
@@ -1604,6 +1612,11 @@ impl Host {
                 .with_title_hidden(bar != chrome::TitleBar::Standard)
                 .with_fullsize_content_view(bar.is_full_size())
         };
+        #[cfg(target_os = "windows")]
+        let attrs = {
+            use winit::platform::windows::WindowAttributesExtWindows;
+            attrs.with_drag_and_drop(false)
+        };
         #[cfg(target_family = "wasm")]
         let _ = size;
         #[cfg(target_family = "wasm")]
@@ -1695,9 +1708,19 @@ impl Host {
                 None
             }
         };
+        #[cfg(target_os = "windows")]
+        let win_drop = {
+            let proxy = self.proxy.clone();
+            crate::desktop::win_drop::Registration::new(&window, Rc::clone(scene), move || {
+                drop(proxy.send_event(HostEvent::Wake(id)));
+            })
+            .map_err(|e| format!("cannot register the window for drag and drop: {e}"))?
+        };
         let mut win = Win {
             id,
             scene: Rc::clone(scene),
+            #[cfg(target_os = "windows")]
+            win_drop,
             surf,
             scale,
             tool,
@@ -1793,11 +1816,15 @@ impl Host {
         }
         let Win {
             scene,
+            #[cfg(target_os = "windows")]
+            win_drop,
             surf,
             tool,
             view,
             ..
         } = win;
+        #[cfg(target_os = "windows")]
+        drop(win_drop);
         if let Some(view) = view {
             input::uninstall(view);
         }
@@ -2088,7 +2115,6 @@ impl Host {
     #[cfg(target_family = "wasm")]
     fn page_event(&mut self, el: &ActiveEventLoop, event: web::PageEvent) {
         use web::PageEvent;
-        use web::files::Drag;
         let Some(id) = self.ids.get(&WindowId::MAIN).copied() else {
             return;
         };
@@ -2103,42 +2129,6 @@ impl Host {
                 win.after_input();
             }
             PageEvent::Media => win.sync_scheme(),
-            PageEvent::Files(Drag::Over { count, at }) => {
-                // The canvas hears nothing of a drag that began elsewhere, but the drag says where it is.
-                win.pointer = at;
-                if !win.hovering.active {
-                    win.hovering = Hovering {
-                        active: true,
-                        ..Hovering::default()
-                    };
-                }
-                if win.hovering.paths.len() != count {
-                    win.hovering.paths = web::files::placeholders(count);
-                    win.hovering.fresh = true;
-                }
-            }
-            PageEvent::Files(Drag::Left) => {
-                if win.hovering.active {
-                    win.hovering = Hovering::default();
-                }
-                // Also for a drag of text or an address, which `hovering` does not hold.
-                win.scene.borrow_mut().files_left();
-                win.after_input();
-            }
-            PageEvent::Files(Drag::Kind { dragged, at }) => {
-                win.pointer = at;
-                win.scene.borrow_mut().payload_over(&dragged, at);
-                win.after_input();
-            }
-            PageEvent::Files(Drag::Typed { dragged, at }) => {
-                win.pointer = at;
-                win.scene.borrow_mut().payload_dropped(dragged, at);
-                win.after_input();
-            }
-            PageEvent::Files(Drag::Drop { paths, at }) => {
-                win.pointer = at;
-                win.dropped = paths;
-            }
         }
     }
 

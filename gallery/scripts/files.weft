@@ -101,20 +101,27 @@ snapshot files-image-light
 
 
 # Typed drops: the zone takes text, pictures and png files and refuses an address. The refusal
-# shows while the address is over it, and nothing is told when it is let go.
+# shows while the address is over it and clears when it leaves.
 drop-hover-url 660 792 https://example.com
 settle
 expect typed-zone drop_rejected = true
 expect typed-zone drop_over = false
+expect typed-drop-hint text = "This drop is not accepted"
 drop-leave
 settle
 expect typed-zone drop_rejected = false
+expect-missing typed-drop-hint
 drop-text 660 792 hello there
 settle
+expect typed text = "Text (Copy): hello there"
+drop-hover-picture 660 792
+settle
+expect typed-zone drop_over = true
 expect typed text = "Text (Copy): hello there"
 drop-picture 660 792
 settle
 expect typed text = "Picture (Link)"
+expect typed-zone drop_over = false
 drop 660 792 a.png b.png
 settle
 expect typed text = "2 png file(s) (Copy)"
