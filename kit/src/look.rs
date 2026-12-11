@@ -566,10 +566,18 @@ pub(crate) fn reveal_slip(dy: f32) -> Transition {
 /// How a chart's line comes in: drawn from its start in 240 ms, `order` lines a little later
 /// each.
 pub(crate) fn draw_in(t: &Theme, order: usize) -> Transition {
-    Transition::new(Motion::ease(
-        0.24 + t.motion.fast * 0.5 * order.min(6) as f32,
-    ))
-    .draw(0.0)
+    Transition::new(drawing_in(t, order)).draw(0.0)
+}
+
+/// How long the `order`-th line of a chart takes to draw itself in (`draw_in`).
+fn drawing_in(t: &Theme, order: usize) -> Motion {
+    Motion::ease(0.24 + t.motion.fast * 0.5 * order.min(6) as f32)
+}
+
+/// How a mark at the end of the `order`-th line that draws itself in (`draw_in`) comes in: it
+/// fades in over the same time, so it is there as the line reaches it.
+pub(crate) fn lands_with_line(t: &Theme, order: usize) -> Transition {
+    Transition::fade(drawing_in(t, order))
 }
 
 /// How a mark of a sequence comes in (a chart's bar, a timeline's entry): it fades in from
