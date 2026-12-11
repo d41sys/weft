@@ -102,3 +102,154 @@ fn new_scaffolds_minimal_project_and_hygiene_check_rejects_patches() {
     assert!(check_manifest_hygiene(&created).is_err());
     let _ = fs::remove_dir_all(&tmp);
 }
+
+#[test]
+fn manifest_hygiene_rejects_toml_patch_bypasses_and_ignores_comments_and_strings() {
+    let tmp = temp_dir("hygiene-matrix");
+
+    let forbidden_manifests = [
+        "[package]\nname = \"p\"\n\n[patch.crates-io]\nfoo = { path = \"foo\" }\n",
+        "[package]\nname = \"p\"\n\n[ patch . crates-io ]\nfoo = { path = \"foo\" }\n",
+        "[package]\nname = \"p\"\n\n[patch.'crates-io']\nfoo = { path = \"foo\" }\n",
+        "[package]\nname = \"p\"\n\n[patch.\"crates-io\"]\nfoo = { path = \"foo\" }\n",
+        "[package]\nname = \"p\"\n\n[patch.\"crates\\u002dio\"]\nfoo = { path = \"foo\" }\n",
+        "[package]\nname = \"p\"\n\n[patch.crates-io.serde]\npath = \"../serde\"\n",
+        "[package]\nname = \"p\"\n\n[patch.\"https://github.com/rust-lang/crates.io-index\"]\nfoo = { path = \"foo\" }\n",
+        "[package]\nname = \"p\"\n\n[patch.'https://github.com/rust-lang/crates.io-index'.serde]\npath = \"../serde\"\n",
+        "[package]\nname = \"p\"\n\n[patch.\"sparse+https://index.crates.io/\"]\nfoo = { path = \"foo\" }\n",
+        "[package]\nname = \"p\"\n\n[patch]\ncrates-io.foo = { path = \"foo\" }\n",
+        "[package]\nname = \"p\"\n\n[patch]\n\"https://github.com/rust-lang/crates.io-index\" = { foo = { path = \"foo\" } }\n",
+        "patch.crates-io.foo = { path = \"foo\" }\n\n[package]\nname = \"p\"\n",
+        "patch = { crates-io = { foo = { path = \"foo\" } } }\n\n[package]\nname = \"p\"\n",
+        "patch = { \"https://github.com/rust-lang/crates.io-index\" = { foo = { path = \"foo\" } } }\n\n[package]\nname = \"p\"\n",
+    ];
+    for (idx, body) in forbidden_manifests.iter().enumerate() {
+        fs::write(tmp.join("Cargo.toml"), body).unwrap();
+        assert!(
+            check_manifest_hygiene(&tmp).is_err(),
+            "expected hygiene error for case {idx}:\n{body}"
+        );
+    }
+
+    let allowed_manifests = [
+        "# [patch.crates-io]\n[package]\nname = \"ok\"\n",
+        "[package]\nname = \"ok\" # [patch.crates-io]\n",
+        "[package]\nname = \"ok\"\ndescription = \"Never use [patch.crates-io]\"\n",
+        "[package]\nname = \"ok\"\ndescription = '[patch.crates-io]'\n",
+        "[package]\nname = \"ok\"\ndescription = \"\"\"\n[patch.crates-io]\nfoo = { path = \"foo\" }\n\"\"\"\n",
+        "[package]\nname = \"ok\"\ndescription = '''\n[patch.crates-io]\n'''\n",
+        "[package]\nname = \"ok\"\n\n[patch.my-private-registry]\nfoo = { path = \"foo\" }\n",
+        "[package.metadata.patch.crates-io]\nenabled = false\n",
+    ];
+    for (idx, body) in allowed_manifests.iter().enumerate() {
+        fs::write(tmp.join("Cargo.toml"), body).unwrap();
+        assert!(
+            check_manifest_hygiene(&tmp).is_ok(),
+            "unexpected hygiene error for allowed case {idx}:\n{body}"
+        );
+    }
+
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn parse_new_normalizes_trailing_separators_and_rejects_reserved_names() {
+    assert_eq!(
+        parse_args(["new", "demo/"]),
+        Ok(Cmd::New {
+            name: "demo".into(),
+            dir: None,
+            kit: false,
+            md: false,
+            weft_path: None,
+        })
+    );
+    assert_eq!(
+        parse_args(["new", "apps/demo///"]),
+        Ok(Cmd::New {
+            name: "demo".into(),
+            dir: Some(PathBuf::from("apps")),
+            kit: false,
+            md: false,
+            weft_path: None,
+        })
+    );
+    assert_eq!(
+        parse_args(["new", "--dir", "apps", "demo/"]),
+        Ok(Cmd::New {
+            name: "demo".into(),
+            dir: Some(PathBuf::from("apps")),
+            kit: false,
+            md: false,
+            weft_path: None,
+        })
+    );
+    assert!(parse_args(["new", "/"]).is_err());
+
+    for bad in [
+        "_", "match", "type", "struct", "self", "Self", "super", "crate", "async", "await", "dyn",
+        "try", "gen", "con", "CON", "prn", "aux", "nul", "Nul", "com1", "COM9", "lpt1", "Lpt9",
+    ] {
+        assert!(
+            parse_args(["new", bad]).is_err(),
+            "expected `{bad}` to be rejected"
+        );
+    }
+    for good in ["my_match", "console", "com10", "match-app", "__private"] {
+        assert!(
+            parse_args(["new", good]).is_ok(),
+            "expected `{good}` to be accepted"
+        );
+    }
+}
+
+#[test]
+fn scaffold_escapes_weft_path_as_valid_toml_v1_basic_string() {
+    let tmp = temp_dir("toml-escape");
+    let tricky_path = PathBuf::from("C:\\weft\"dev\tpath\u{0008}\u{000C}\u{001B}");
+    let created = scaffold_project(&tmp, "esc-app", true, false, Some(&tricky_path)).unwrap();
+    let manifest = fs::read_to_string(created.join("Cargo.toml")).unwrap();
+    assert!(manifest.contains(
+        "weft = { path = \"C:\\\\weft\\\"dev\\tpath\\b\\f\\u001B\", features = [\"kit\"] }"
+    ));
+    assert!(!manifest.contains("\\u{"));
+    assert!(check_manifest_hygiene(&created).is_ok());
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn cli_parsing_rejects_conflicting_flags_swallowed_values_and_bad_sizes() {
+    // Mutually exclusive --bin and --example.
+    assert!(parse_args(["dev", "--bin", "a", "--example", "b"]).is_err());
+    assert!(parse_args(["snap", "out.png", "--bin", "a", "--example", "b"]).is_err());
+
+    // Missing value must not swallow the next flag.
+    assert!(parse_args(["dev", "--bin", "--once"]).is_err());
+    assert!(parse_args(["dev", "--theme", "--"]).is_err());
+    assert!(parse_args(["new", "--dir", "--kit", "demo"]).is_err());
+    assert!(parse_args(["snap", "out.png", "--size", "--dark"]).is_err());
+    assert!(parse_args(["snap", "out.png", "-p", "--tree"]).is_err());
+    assert!(parse_args(["check", "--root", "--fast"]).is_err());
+
+    // Valid & invalid --size WxH formats.
+    assert!(parse_args(["snap", "out.png", "--size", "1x1"]).is_ok());
+    assert!(parse_args(["snap", "out.png", "--size", "1920x1080"]).is_ok());
+    for bad_size in [
+        "320",
+        "320x",
+        "x200",
+        "0x200",
+        "320x0",
+        "320X200",
+        "320x200x10",
+        "+320x200",
+        "abcx200",
+        "320.5x200",
+        "99999999999999999999x10",
+    ] {
+        assert!(
+            parse_args(["snap", "out.png", "--size", bad_size]).is_err(),
+            "expected `--size {bad_size}` to be rejected"
+        );
+    }
+}
