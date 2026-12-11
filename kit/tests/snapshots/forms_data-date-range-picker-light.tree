@@ -198,7 +198,7 @@ generic @0,0,1100,900
     generic #page-date-range-picker @280,68,800,418
      generic @280,68,800,92
       heading @280,68,800,34 t="DateRangePicker"
-      text @280,110,800,22 t="A range of dates picked from a month."
+      text @280,110,800,22 t="A range of dates typed, or picked from a month."
       generic @280,140,800,20
        generic @280,140,92.59,20
         text @289,143.5,74.59,13 t="Form controls"

@@ -7,7 +7,8 @@ use weft::{Act, Align, Cx, El, Key, Role, col, el, row};
 
 use crate::date_picker::{
     CalendarLabels, CalendarLevel, CalendarMonth, DATE_SEPARATOR, DateOrder, DateValue,
-    calendar_button, calendar_overlay, date_from_numbers, date_segments, open_keys, separator,
+    calendar_button, calendar_overlay, date_from_numbers, date_segments, focus_day, open_keys,
+    separator,
 };
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{Action, Handler};
@@ -168,7 +169,7 @@ type RangeGetter<S> = fn(&mut S) -> &mut DateRangeModel;
 /// its year first (`2026-03-02 – 2026-03-05`).
 fn paste_range(order: DateOrder) -> Parse<DateRange> {
     Rc::new(move |_, words| {
-        let (nums, _) = pasted_numbers(words)?;
+        let nums = pasted_numbers(words)?.nums;
         let (a, b) = nums.split_at_checked(3).filter(|(_, b)| b.len() == 3)?;
         Some(DateRange {
             start: date_from_numbers(a, order)?,
@@ -186,31 +187,36 @@ fn paste_range(order: DateOrder) -> Parse<DateRange> {
 pub struct DateRangePicker<S> {
     key: Key,
     label: String,
-    value: DateRange,
+    model: DateRangeModel,
+    get: RangeGetter<S>,
     today: Option<DateValue>,
     bounds: (Option<DateValue>, Option<DateValue>),
     labels: CalendarLabels,
     order: DateOrder,
     disabled: bool,
     presets: Vec<(String, DateRange)>,
-    model: Option<(DateRangeModel, RangeGetter<S>)>,
     on_change: Option<Handler<S, DateRange>>,
 }
 
 impl<S: 'static> DateRangePicker<S> {
-    /// Creates a date range picker displaying `value`.
-    pub fn new(key: impl Into<Key>, label: impl Into<String>, value: DateRange) -> Self {
+    /// Creates a date range picker bound to `model`: the range, what is typed, and the popover.
+    pub fn new(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        model: &DateRangeModel,
+        get: RangeGetter<S>,
+    ) -> Self {
         DateRangePicker {
             key: key.into(),
             label: label.into(),
-            value,
+            model: *model,
+            get,
             today: None,
             bounds: (None, None),
             labels: CalendarLabels::default(),
             order: DateOrder::Ymd,
             disabled: false,
             presets: Vec::new(),
-            model: None,
             on_change: None,
         }
     }
@@ -258,13 +264,6 @@ impl<S: 'static> DateRangePicker<S> {
         self
     }
 
-    /// Shows `model` and keeps it: the range, what is typed, and the popover.
-    pub fn bind(mut self, model: &DateRangeModel, get: RangeGetter<S>) -> Self {
-        self.value = model.value();
-        self.model = Some((*model, get));
-        self
-    }
-
     /// Called with each new range: typed, stepped, pasted, picked or a preset.
     pub fn on_change(mut self, f: impl Fn(&mut S, &mut Act, DateRange) + 'static) -> Self {
         self.on_change = Some(Rc::new(f));
@@ -277,9 +276,9 @@ impl<S: 'static> DateRangePicker<S> {
         let key = self.key.as_str();
         let size = InputSize::Medium;
         let disabled = self.disabled;
-        let value = self.value;
-        let get = self.model.map(|(_, g)| g);
-        let open = !disabled && self.model.is_some_and(|(m, _)| m.open);
+        let (m, get) = (self.model, self.get);
+        let value = m.value();
+        let open = !disabled && m.open;
         let cal_key = format!("{key}:cal");
         let trigger = format!("{key}:trigger");
         let start_key = format!("{key}:start");
@@ -287,20 +286,15 @@ impl<S: 'static> DateRangePicker<S> {
 
         let (lo, hi) = self.bounds;
         let mut segments = Segments::new(value);
-        if let Some((m, g)) = &self.model {
-            let g = *g;
-            segments.bind(&m.field, getter(move |s| g(s).field_mut()));
-            // A typed range turns the calendar to its start.
-            let app = self.on_change.clone();
-            segments.on_change = Some(Rc::new(move |s: &mut S, a: &mut Act, r: DateRange| {
-                g(s).navigate(r.start.year, r.start.month);
-                if let Some(f) = &app {
-                    f(s, a, r);
-                }
-            }));
-        } else {
-            segments.on_change = self.on_change.clone();
-        }
+        segments.bind(&m.field, getter(move |s| get(s).field_mut()));
+        // A typed range turns the calendar to its start.
+        let app = self.on_change.clone();
+        segments.on_change = Some(Rc::new(move |s: &mut S, a: &mut Act, r: DateRange| {
+            get(s).navigate(r.start.year, r.start.month);
+            if let Some(f) = &app {
+                f(s, a, r);
+            }
+        }));
         segments.disabled = disabled;
         segments.parse = Some(paste_range(self.order));
         if lo.is_some() || hi.is_some() {
@@ -364,29 +358,28 @@ impl<S: 'static> DateRangePicker<S> {
         let start = frame(&start_key, start_name, start_pills)
             .focused(!disabled && (open || cx.focus_within(&start_key)));
 
-        // Opens the calendar and puts the focus on the range's start.
-        let opener = get.filter(|_| !disabled).map(|g| {
+        // Opens the calendar (or, from the button, closes it) and puts the focus on the
+        // range's start, held to the bounds.
+        let opening = |flip: bool| {
             let cal = cal_key.clone();
+            let bounds = self.bounds;
             let f: Action<S> = Rc::new(move |s: &mut S, a: &mut Act| {
-                let m = g(s);
-                if !m.open {
+                let m = get(s);
+                if flip || !m.open {
                     m.toggle();
                 }
-                a.focus(format!("{cal}:{}", m.value().start.to_iso()));
-            });
-            f
-        });
-        let toggle = get.filter(|_| !disabled).map(|g| {
-            let cal = cal_key.clone();
-            let f: Action<S> = Rc::new(move |s: &mut S, a: &mut Act| {
-                let m = g(s);
-                m.toggle();
                 if m.open {
-                    a.focus(format!("{cal}:{}", m.value().start.to_iso()));
+                    let d = focus_day(a, &cal, m.value().start, bounds);
+                    m.navigate(d.year, d.month);
                 }
             });
             f
-        });
+        };
+        let (opener, toggle) = if disabled {
+            (None, None)
+        } else {
+            (Some(opening(false)), Some(opening(true)))
+        };
         let button = calendar_button(
             cx,
             trigger.clone(),
@@ -413,9 +406,10 @@ impl<S: 'static> DateRangePicker<S> {
             .align_self(Align::Start)
             .shrink(0.0)
             .child(fields));
-        let (Some((m, g)), true) = (self.model, open) else {
+        if !open {
             return picker;
-        };
+        }
+        let g = get;
 
         let mut cal = CalendarMonth::new(cal_key, m.view_year, m.view_month)
             .embedded(true)

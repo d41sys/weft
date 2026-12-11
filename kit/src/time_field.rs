@@ -14,15 +14,9 @@ use crate::segments::{
     Parse, Seg, SegmentedModel, Segments, fit_between, getter, out_of, pasted_numbers,
 };
 
-/// 12-hour or 24-hour clock display.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum HourCycle {
-    /// 24-hour (`00:00`–`23:59`).
-    #[default]
-    H24,
-    /// 12-hour (`12:00 AM`–`11:59 PM`).
-    H12,
-}
+/// The words of the two halves of a 12-hour day, morning first, from the app; `None` is a
+/// 24-hour clock.
+type Period = Option<[String; 2]>;
 
 /// Wall-clock time of day (`hour` `0..=23`, `minute` `0..=59`, `second` `0..=59`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -140,9 +134,9 @@ impl fmt::Display for DateTimeValue {
     }
 }
 
-/// The words of a time field, all from the app: what tools call its segments and its group,
-/// and the two halves of a 12-hour day. The kit has none of its own; the default is empty, and
-/// a 12-hour field needs `am` and `pm`.
+/// What tools call the segments and the group of a time field, all from the app; the kit has
+/// none of its own. The words a 12-hour clock shows come with it
+/// ([`TimeField::twelve_hour`], [`DateTimeField::twelve_hour`]).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct TimeLabels {
     /// The hour segment, for tools.
@@ -155,22 +149,9 @@ pub struct TimeLabels {
     pub period: String,
     /// The time frame of a [`DateTimeField`], for tools.
     pub time: String,
-    /// The morning, as the period segment shows it; its first letter, typed, sets it.
-    pub am: String,
-    /// The afternoon, as the period segment shows it; its first letter, typed, sets it.
-    pub pm: String,
 }
 
 impl TimeLabels {
-    /// Labels showing `am` and `pm` for the two halves of the day.
-    pub fn new(am: impl Into<String>, pm: impl Into<String>) -> TimeLabels {
-        TimeLabels {
-            am: am.into(),
-            pm: pm.into(),
-            ..TimeLabels::default()
-        }
-    }
-
     /// Names the segments for tools.
     pub fn segment_names(
         mut self,
@@ -209,20 +190,26 @@ fn time_from_numbers(nums: &[u32], pm: Option<bool>) -> Option<TimeValue> {
     (hour < 24 && m < 60 && sec < 60).then(|| TimeValue::new(hour as u8, m as u8, sec as u8))
 }
 
-/// Reads a whole time pasted into a field: `14:30`, `2:30 PM`, `14:30:15`.
-fn paste_time() -> Parse<TimeValue> {
-    Rc::new(|_, words| {
-        let (nums, pm) = pasted_numbers(words)?;
-        time_from_numbers(&nums, pm)
+/// Reads a whole time pasted into a field: `14:30`, `2:30 PM`, `14:30:15`, or with the field's
+/// own words for the half of the day.
+fn paste_time(period: Period) -> Parse<TimeValue> {
+    Rc::new(move |_, words| {
+        let pasted = pasted_numbers(words)?;
+        time_from_numbers(&pasted.nums, pasted.period(period.as_ref()))
     })
 }
 
 /// Reads a whole date and time pasted into a field of `order` (`2026-03-20 14:00`,
 /// `2026-03-20T14:00:00`), a date alone, which keeps the time, or a time alone, which keeps the
-/// date.
-fn paste_date_time(order: DateOrder) -> Parse<DateTimeValue> {
+/// date. Text that starts as a clock (`10:11:12`) is a time.
+fn paste_date_time(order: DateOrder, period: Period) -> Parse<DateTimeValue> {
     Rc::new(move |now: DateTimeValue, words| {
-        let (nums, pm) = pasted_numbers(words)?;
+        let pasted = pasted_numbers(words)?;
+        let (nums, pm) = (&pasted.nums, pasted.period(period.as_ref()));
+        if pasted.clock {
+            let time = time_from_numbers(nums, pm)?;
+            return Some(DateTimeValue { time, ..now });
+        }
         if let Some((date, time)) = nums.split_at_checked(3)
             && let Some(date) = date_from_numbers(date, order)
         {
@@ -233,7 +220,7 @@ fn paste_date_time(order: DateOrder) -> Parse<DateTimeValue> {
             };
             return Some(DateTimeValue { date, time });
         }
-        let time = time_from_numbers(&nums, pm)?;
+        let time = time_from_numbers(nums, pm)?;
         Some(DateTimeValue { time, ..now })
     })
 }
@@ -244,7 +231,7 @@ fn paste_date_time(order: DateOrder) -> Parse<DateTimeValue> {
 fn time_segments<V: Copy + 'static>(
     v: TimeValue,
     prefix: &str,
-    (cycle, seconds): (HourCycle, bool),
+    (period, seconds): (&Period, bool),
     labels: &TimeLabels,
     get: fn(V) -> TimeValue,
     put: fn(V, TimeValue) -> V,
@@ -271,7 +258,7 @@ fn time_segments<V: Copy + 'static>(
     let at =
         move |x: V, h: u32, m: u32, sec: u32| put(x, TimeValue::new(h as u8, m as u8, sec as u8));
     // A 12-hour clock shows 1..=12 and keeps the period when the hour is set.
-    let h12 = cycle == HourCycle::H12;
+    let h12 = period.is_some();
     let (hour, range) = match (h12, u32::from(v.hour) % 12) {
         (false, _) => (u32::from(v.hour), (0, 23)),
         (true, 0) => (12, (1, 12)),
@@ -317,19 +304,21 @@ fn time_segments<V: Copy + 'static>(
             TimeValue::step_second,
         ));
     }
-    if h12 {
-        // The first letter of each half's word sets it, and `a` and `p` always do.
+    if let Some([am, pm]) = period {
+        // The first letter of each half's word sets it, and `a` and `p` always do; when the two
+        // words start alike, their letter flips it.
         let first = |w: &str| {
             w.chars()
                 .next()
                 .map(|c| c.to_lowercase().collect::<String>())
         };
-        let (am_key, pm_key) = (first(&labels.am), first(&labels.pm));
+        let (am_key, pm_key) = (first(am), first(pm));
+        let alike = am_key == pm_key;
         segs.push(Seg {
             key: format!("{prefix}:ampm"),
             name: labels.period.clone(),
             width: 0,
-            shown: if v.hour < 12 { &labels.am } else { &labels.pm }.clone(),
+            shown: if v.hour < 12 { am } else { pm }.clone(),
             now: 0,
             min: 0,
             max: 0,
@@ -340,6 +329,9 @@ fn time_segments<V: Copy + 'static>(
             letter: Some(Rc::new(move |x: V, ch: char| {
                 let t = get(x);
                 let typed: String = ch.to_lowercase().collect();
+                if alike && am_key.as_deref() == Some(typed.as_str()) {
+                    return Some(put(x, t.toggle_period()));
+                }
                 let pm = if am_key.as_deref() == Some(typed.as_str()) || typed == "a" {
                     false
                 } else if pm_key.as_deref() == Some(typed.as_str()) || typed == "p" {
@@ -364,10 +356,10 @@ fn time_shell<S: 'static>(
     cx: &Cx,
     mut shell: InputShell<S>,
     pills: Vec<El<S>>,
-    cycle: HourCycle,
+    twelve: bool,
 ) -> InputShell<S> {
     let t = cx.theme();
-    let numbers = pills.len() - usize::from(cycle == HourCycle::H12);
+    let numbers = pills.len() - usize::from(twelve);
     for (i, pill) in pills.into_iter().enumerate() {
         if i > 0 && i < numbers {
             shell = shell.child(separator(t, ":"));
@@ -381,8 +373,8 @@ fn time_shell<S: 'static>(
 ///
 /// Bound to a [`SegmentedModel`], it is typed in like a [`DateField`](crate::DateField): digits
 /// fill a segment and move on when it is complete (or at a `:` typed after them), Backspace
-/// drops a digit, the first letters of the app's [`TimeLabels::am`] and [`TimeLabels::pm`] (and
-/// `a` and `p`) set the period. Arrow Up/Down step a segment; Arrow Left/Right move between
+/// drops a digit, and on a 12-hour clock ([`TimeField::twelve_hour`]) the first letters of its
+/// words (and `a` and `p`) set the half of the day. Arrow Up/Down step a segment; Arrow Left/Right move between
 /// segments, mirrored right to left. A whole time pasted (`14:30`, `2:30 PM`) is taken at once.
 /// A time typed or pasted past [`TimeField::bounds`] is kept and shown invalid; a step is held
 /// to them.
@@ -390,7 +382,7 @@ pub struct TimeField<S> {
     key: Key,
     label: String,
     segments: Segments<S, TimeValue>,
-    hour_cycle: HourCycle,
+    period: Period,
     show_seconds: bool,
     bounds: (Option<TimeValue>, Option<TimeValue>),
     labels: TimeLabels,
@@ -399,13 +391,11 @@ pub struct TimeField<S> {
 impl<S: 'static> TimeField<S> {
     /// Creates a time field displaying `value`.
     pub fn new(key: impl Into<Key>, label: impl Into<String>, value: TimeValue) -> TimeField<S> {
-        let mut segments = Segments::new(value);
-        segments.parse = Some(paste_time());
         TimeField {
             key: key.into(),
             label: label.into(),
-            segments,
-            hour_cycle: HourCycle::H24,
+            segments: Segments::new(value),
+            period: None,
             show_seconds: false,
             bounds: (None, None),
             labels: TimeLabels::default(),
@@ -423,9 +413,11 @@ impl<S: 'static> TimeField<S> {
         self
     }
 
-    /// Sets 12-hour or 24-hour display.
-    pub fn hour_cycle(mut self, cycle: HourCycle) -> Self {
-        self.hour_cycle = cycle;
+    /// A 12-hour clock (24-hour without), its halves of the day shown as `am` and `pm`: the
+    /// period segment shows them, their first letters set them, and a pasted time may end
+    /// with them.
+    pub fn twelve_hour(mut self, am: impl Into<String>, pm: impl Into<String>) -> Self {
+        self.period = Some([am.into(), pm.into()]);
         self
     }
 
@@ -435,7 +427,7 @@ impl<S: 'static> TimeField<S> {
         self
     }
 
-    /// The names of the segments and the words of the period.
+    /// The names of the segments, for tools.
     pub fn labels(mut self, labels: &TimeLabels) -> Self {
         self.labels = labels.clone();
         self
@@ -464,10 +456,12 @@ impl<S: 'static> TimeField<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let mut segments = self.segments;
         segments.fit = fit_between(self.bounds);
+        segments.parse = Some(paste_time(self.period.clone()));
+        let twelve = self.period.is_some();
         let segs = time_segments(
             segments.value,
             self.key.as_str(),
-            (self.hour_cycle, self.show_seconds),
+            (&self.period, self.show_seconds),
             &self.labels,
             |v| v,
             |_, t| t,
@@ -488,7 +482,7 @@ impl<S: 'static> TimeField<S> {
             .leading_icon(Builtin::Clock);
         let (pills, group) = segments.pills(cx, segs, size);
         group
-            .on(time_shell(cx, shell, pills, self.hour_cycle).build(cx))
+            .on(time_shell(cx, shell, pills, twelve).build(cx))
             .shrink(0.0)
             .align_self(Align::Start)
     }
@@ -504,7 +498,7 @@ pub struct DateTimeField<S> {
     key: Key,
     label: String,
     segments: Segments<S, DateTimeValue>,
-    hour_cycle: HourCycle,
+    period: Period,
     order: DateOrder,
     bounds: (Option<DateTimeValue>, Option<DateTimeValue>),
     picker: Option<(DatePickerModel<DateTimeValue>, PickerGet<S>)>,
@@ -527,7 +521,7 @@ impl<S: 'static> DateTimeField<S> {
             key: key.into(),
             label: label.into(),
             segments: Segments::new(value),
-            hour_cycle: HourCycle::H24,
+            period: None,
             order: DateOrder::Ymd,
             bounds: (None, None),
             picker: None,
@@ -545,9 +539,10 @@ impl<S: 'static> DateTimeField<S> {
         self
     }
 
-    /// Sets 12-hour or 24-hour clock format.
-    pub fn hour_cycle(mut self, cycle: HourCycle) -> Self {
-        self.hour_cycle = cycle;
+    /// A 12-hour clock (24-hour without), its halves of the day shown as `am` and `pm`; see
+    /// [`TimeField::twelve_hour`].
+    pub fn twelve_hour(mut self, am: impl Into<String>, pm: impl Into<String>) -> Self {
+        self.period = Some([am.into(), pm.into()]);
         self
     }
 
@@ -580,7 +575,7 @@ impl<S: 'static> DateTimeField<S> {
         self
     }
 
-    /// The names of the time's segments and frame, and the words of the period.
+    /// The names of the time's segments and frame, for tools.
     pub fn time_labels(mut self, labels: &TimeLabels) -> Self {
         self.time_labels = labels.clone();
         self
@@ -609,7 +604,7 @@ impl<S: 'static> DateTimeField<S> {
         let date_key = format!("{key}:date");
         let time_key = format!("{key}:time");
         let size = InputSize::Medium;
-        segments.parse = Some(paste_date_time(self.order));
+        segments.parse = Some(paste_date_time(self.order, self.period.clone()));
         segments.fit = fit_between(self.bounds);
         let invalid = out_of(v, self.bounds);
         let popover = self.picker.as_ref().map(|(model, get)| CalendarPopover {
@@ -641,7 +636,7 @@ impl<S: 'static> DateTimeField<S> {
         segs.extend(time_segments(
             v.time,
             &time_key,
-            (self.hour_cycle, false),
+            (&self.period, false),
             &self.time_labels,
             |x: DateTimeValue| x.time,
             |x, time| DateTimeValue { time, ..x },
@@ -673,10 +668,7 @@ impl<S: 'static> DateTimeField<S> {
             date = date.trailing(button);
             ov = o;
         }
-        let mut date = date.build(cx).key(date_key.as_str()).invalid(invalid);
-        if let Some(p) = &popover {
-            date = p.field_keys(date);
-        }
+        let date = date.build(cx).key(date_key.as_str()).invalid(invalid);
         let time = InputShell::new()
             .key(time_key.clone())
             .role(Role::Group)
@@ -690,20 +682,26 @@ impl<S: 'static> DateTimeField<S> {
             .pad_x(10.0, size.inset(t).pad(1.0))
             .leading_icon(Builtin::Clock);
 
+        // Alt+Down opens the calendar from any segment, the time's too.
+        let mut fields = row()
+            .align(Align::Center)
+            .gap(t.spacing.s2)
+            .child(date)
+            .child(
+                time_shell(cx, time, time_pills, self.period.is_some())
+                    .build(cx)
+                    .shrink(0.0),
+            );
+        if let Some(p) = &popover {
+            fields = p.field_keys(fields);
+        }
         let field = row()
             .key(self.key.clone())
             .role(Role::Group)
             .label(self.label)
-            .align(Align::Center)
             .align_self(Align::Start)
-            .gap(t.spacing.s2)
             .shrink(0.0)
-            .child(date)
-            .child(
-                time_shell(cx, time, time_pills, self.hour_cycle)
-                    .build(cx)
-                    .shrink(0.0),
-            );
+            .child(fields);
         let field = group.on(field);
         match ov {
             Some(ov) => field.child(ov),
@@ -728,13 +726,16 @@ mod tests {
     #[test]
     fn a_pasted_time_reads_a_12_hour_period_and_refuses_what_is_no_time() {
         let read = |text: &str| {
-            let (nums, pm) = crate::segments::pasted_numbers(text)?;
-            time_from_numbers(&nums, pm)
+            let pasted = crate::segments::pasted_numbers(text)?;
+            let words = ["午前".to_string(), "午後".to_string()];
+            time_from_numbers(&pasted.nums, pasted.period(Some(&words)))
         };
         assert_eq!(read("14:30"), Some(TimeValue::new(14, 30, 0)));
         assert_eq!(read("2:30 PM"), Some(TimeValue::new(14, 30, 0)));
         assert_eq!(read("12:05am"), Some(TimeValue::new(0, 5, 0)));
         assert_eq!(read("09:15:45"), Some(TimeValue::new(9, 15, 45)));
+        assert_eq!(read("2:30 午後"), Some(TimeValue::new(14, 30, 0)));
+        assert_eq!(read("2:30 Europe/Paris"), Some(TimeValue::new(2, 30, 0)));
         assert_eq!(read("13:00 PM"), None);
         assert_eq!(read("24:00"), None);
         assert_eq!(read("9"), None);

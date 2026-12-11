@@ -5,7 +5,7 @@ use weft::{Cx, El};
 use weft_kit::{
     CalendarLabels, CalendarLevel, CalendarMonth, DateField, DateOrder, DatePicker,
     DatePickerModel, DateRange, DateRangeModel, DateRangePicker, DateTimeField, DateTimeValue,
-    DateValue, HourCycle, SegmentedModel, TimeField, TimeLabels, TimeValue,
+    DateValue, SegmentedModel, TimeField, TimeLabels, TimeValue,
 };
 
 use crate::App;
@@ -44,7 +44,7 @@ fn english() -> CalendarLabels {
 
 /// The words of the time fields on these pages.
 fn clock() -> TimeLabels {
-    TimeLabels::new("AM", "PM")
+    TimeLabels::default()
         .segment_names("Hour", "Minute", "Second", "Period")
         .time("Time")
 }
@@ -354,7 +354,12 @@ pub fn date_range_picker(s: &App, cx: &Cx) -> El<App> {
                 stack(
                     cx,
                     [
-                        DateRangePicker::new("date-range-picker-trip", "Trip", st.range)
+                        DateRangePicker::new(
+                            "date-range-picker-trip",
+                            "Trip",
+                            &st.range_model,
+                            |s: &mut App| &mut ds(s).range_model,
+                        )
                             .today(t)
                             .labels(&english())
                             .presets([
@@ -362,7 +367,6 @@ pub fn date_range_picker(s: &App, cx: &Cx) -> El<App> {
                                 ("Last 30 days", DateRange::new(t.add_days(-29), t)),
                                 ("Next 7 days", DateRange::new(t, t.add_days(6))),
                             ])
-                            .bind(&st.range_model, |s: &mut App| &mut ds(s).range_model)
                             .on_change(|s: &mut App, _, r| ds(s).range = r)
                             .build(cx),
                         readout(
@@ -383,14 +387,13 @@ pub fn date_range_picker(s: &App, cx: &Cx) -> El<App> {
             )
             .code(
                 r#"// s.model: DateRangeModel
-DateRangePicker::new("trip", "Trip", s.range)
+DateRangePicker::new("trip", "Trip", &s.model, |s: &mut App| &mut s.model)
     .today(today)
     .labels(&labels)
     .presets([
         ("Last 7 days", DateRange::new(today.add_days(-6), today)),
         ("Next 7 days", DateRange::new(today, today.add_days(6))),
     ])
-    .bind(&s.model, |s: &mut App| &mut s.model)
     .on_change(|s: &mut App, _, r| s.range = r)
     .build(cx)"#,
             )
@@ -436,7 +439,7 @@ TimeField::new("start", "Start", s.time.value())
                 "time-field-12h",
                 "12-hour clock with seconds",
                 TimeField::new("time-field-alarm", "Alarm", st.alarm.value())
-                    .hour_cycle(HourCycle::H12)
+                    .twelve_hour("AM", "PM")
                     .show_seconds(true)
                     .bind(&st.alarm, |s: &mut App| &mut ds(s).alarm)
                     .labels(&clock())
@@ -445,9 +448,8 @@ TimeField::new("start", "Start", s.time.value())
             .code(
                 r#"TimeField::new("alarm", "Alarm", s.alarm.value())
     .bind(&s.alarm, |s: &mut App| &mut s.alarm)
-    .hour_cycle(HourCycle::H12)
+    .twelve_hour("AM", "PM")
     .show_seconds(true)
-    .labels(&TimeLabels::new("AM", "PM"))
     .build(cx)"#,
             )
             .note("The period segment shows the app's words, and flips with the arrows or their first letters.")
@@ -524,7 +526,7 @@ DateTimeField::new("meeting", "Meeting", s.meeting.value())
                 "date-time-field-12h",
                 "12-hour clock",
                 DateTimeField::new("date-time-field-12", "Call", st.call.value())
-                    .hour_cycle(HourCycle::H12)
+                    .twelve_hour("AM", "PM")
                     .bind(&st.call, |s: &mut App| &mut ds(s).call)
                     .labels(&english())
                     .time_labels(&clock())
@@ -532,9 +534,8 @@ DateTimeField::new("meeting", "Meeting", s.meeting.value())
             )
             .code(r#"DateTimeField::new("call", "Call", s.call.value())
     .bind(&s.call, |s: &mut App| &mut s.call)
-    .hour_cycle(HourCycle::H12)
+    .twelve_hour("AM", "PM")
     .labels(&labels)
-    .time_labels(&TimeLabels::new("AM", "PM"))
     .build(cx)"#),
         )
         .build(s, cx)

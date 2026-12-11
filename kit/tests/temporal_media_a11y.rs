@@ -9,8 +9,8 @@ use accesskit::{Action, ActionData, ActionRequest, NodeId, TreeId};
 use common::{has, list, node};
 use weft::{Cx, El, Runtime, col};
 use weft_kit::{
-    DateField, DateOrder, DateTimeField, DateTimeValue, DateValue, HourCycle, NumberEvent,
-    NumberInput, NumberModel, TimeField, TimeValue, Waveform,
+    DateField, DateOrder, DateTimeField, DateTimeValue, DateValue, NumberEvent, NumberInput,
+    NumberModel, TimeField, TimeValue, Waveform,
 };
 
 struct Ui {
@@ -66,14 +66,13 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
         )
         .child(
             TimeField::new("tf24", "Clock 24h", s.time24)
-                .hour_cycle(HourCycle::H24)
                 .show_seconds(true)
                 .on_change(|st: &mut Ui, _, t| st.time24 = t)
                 .build(cx),
         )
         .child(
             TimeField::new("tf12", "Clock 12h", s.time12)
-                .hour_cycle(HourCycle::H12)
+                .twelve_hour("AM", "PM")
                 .on_change(|st: &mut Ui, _, t| st.time12 = t)
                 .build(cx),
         )

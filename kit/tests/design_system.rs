@@ -9,15 +9,14 @@ use weft_kit::{
     Accordion, AccordionItem, AlertDialog, AspectRatio, AvatarGroup, Banner, BarChart, BarPoint,
     ButtonGroup, CalendarMonth, Carousel, CodeEditor, Collapsible, ColorPicker, Command,
     CommandGroup, CommandItem, CommandModel, CopyButton, DatePicker, DatePickerModel,
-    DateTimeField, DateTimeValue, DateValue, DisclosureState, Divider, Edge, Grip, HourCycle, Hsv,
-    ImageZoom, IndentStyle, InputOtp, InputOtpModel, Kbd, KbdVariant, LineChart, LineSeries, List,
-    ListItem, ListNav, Note, NoteStepStatus, Pagination, PopupItem, PopupList, ProgressCircle,
-    RangeSlider, RangeSliderModel, Rating, RollingText, RovingAxis, RovingFocus, RovingOutcome,
-    ScrollBar, SettingsCard, SettingsRow, Sheet, ShortcutChord, ShortcutRecorder,
-    ShortcutRecorderModel, Skeleton, SortableItem, SortableList, Spinner, Split, SplitAxis,
-    StatCard, StepItem, StepState, Steps, Swatch, SwatchPicker, TextInput, Textarea, TimeField,
-    TimeValue, Toggle, ToggleGroup, ToggleGroupItem, Tone, Tooltip, TooltipModel, WindowTitlebar,
-    ZoomPan, ZoomPanModel,
+    DateTimeField, DateTimeValue, DateValue, DisclosureState, Divider, Edge, Grip, Hsv, ImageZoom,
+    IndentStyle, InputOtp, InputOtpModel, Kbd, KbdVariant, LineChart, LineSeries, List, ListItem,
+    ListNav, Note, NoteStepStatus, Pagination, PopupItem, PopupList, ProgressCircle, RangeSlider,
+    RangeSliderModel, Rating, RollingText, RovingAxis, RovingFocus, RovingOutcome, ScrollBar,
+    SettingsCard, SettingsRow, Sheet, ShortcutChord, ShortcutRecorder, ShortcutRecorderModel,
+    Skeleton, SortableItem, SortableList, Spinner, Split, SplitAxis, StatCard, StepItem, StepState,
+    Steps, Swatch, SwatchPicker, TextInput, Textarea, TimeField, TimeValue, Toggle, ToggleGroup,
+    ToggleGroupItem, Tone, Tooltip, TooltipModel, WindowTitlebar, ZoomPan, ZoomPanModel,
 };
 
 struct State {
@@ -160,7 +159,7 @@ fn view(s: &State, cx: &Cx) -> El<State> {
         )
         .child(
             TimeField::new("tf", "Time", s.time)
-                .hour_cycle(HourCycle::H12)
+                .twelve_hour("AM", "PM")
                 .show_seconds(true)
                 .on_change(|st: &mut State, _, t| st.time = t)
                 .build(cx),

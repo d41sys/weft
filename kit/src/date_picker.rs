@@ -1215,6 +1215,21 @@ pub(crate) fn calendar_overlay<S: 'static>(
     ov
 }
 
+/// Puts the focus on `day` in the calendar keyed `cal`, held to `bounds`, and returns the day
+/// focused, whose month the calendar is to show: a value typed past the bounds opens the
+/// calendar on the nearest day it takes, which can take the focus.
+pub(crate) fn focus_day(
+    a: &mut Act,
+    cal: &str,
+    day: DateValue,
+    (min, max): (Option<DateValue>, Option<DateValue>),
+) -> DateValue {
+    let d = min.map_or(day, |lo| day.max(lo));
+    let d = max.map_or(d, |hi| d.min(hi));
+    a.focus(Spot::Day(d).key(cal));
+    d
+}
+
 /// Alt+Down on a dated `field` opens its calendar (`open`), or, when it is open, moves the
 /// focus into it; `open` says where the focus goes.
 pub(crate) fn open_keys<S: 'static>(field: El<S>, open: Action<S>) -> El<S> {
@@ -1270,13 +1285,23 @@ impl<S: 'static, V: Dated> CalendarPopover<'_, S, V> {
     fn opener(&self) -> Option<Action<S>> {
         let get = self.get.clone().filter(|_| !self.disabled)?;
         let cal = self.calendar_key();
+        let bounds = self.date_bounds();
         Some(Rc::new(move |s: &mut S, a: &mut Act| {
             let model = get(s);
             if !model.open {
                 model.toggle();
             }
-            a.focus(Spot::Day(model.value().date()).key(&cal));
+            let d = focus_day(a, &cal, model.value().date(), bounds);
+            model.show(d);
         }))
+    }
+
+    /// The first and the last day of the bounds.
+    fn date_bounds(&self) -> (Option<DateValue>, Option<DateValue>) {
+        (
+            self.bounds.0.map(Dated::date),
+            self.bounds.1.map(Dated::date),
+        )
     }
 
     /// The keys of the field: Alt+Down opens the calendar, as on a select.
@@ -1294,12 +1319,14 @@ impl<S: 'static, V: Dated> CalendarPopover<'_, S, V> {
         let button_key = format!("{}:trigger", self.key);
         let toggle = self.get.clone().map(|get| {
             let cal = cal_key.clone();
+            let bounds = self.date_bounds();
             let f: Action<S> = Rc::new(move |s: &mut S, a: &mut Act| {
                 let model = get(s);
                 model.toggle();
                 // Opened, the keys go on in the calendar, on the field's day.
                 if model.open {
-                    a.focus(Spot::Day(model.value().date()).key(&cal));
+                    let d = focus_day(a, &cal, model.value().date(), bounds);
+                    model.show(d);
                 }
             });
             f
@@ -1590,7 +1617,8 @@ pub(crate) fn date_segments<V: Copy + 'static>(
 }
 
 /// The date `nums` spell, in `order` unless the first is a whole year (`2026-03-24` in any
-/// field); `None` for a date that does not exist.
+/// field); `None` for a date that does not exist, and for a year not written whole (`24/3/26`
+/// is no date: its year could be any century's).
 pub(crate) fn date_from_numbers(nums: &[u32], order: DateOrder) -> Option<DateValue> {
     let &[a, b, c] = nums else {
         return None;
@@ -1605,7 +1633,7 @@ pub(crate) fn date_from_numbers(nums: &[u32], order: DateOrder) -> Option<DateVa
     else {
         return None;
     };
-    let ok = (1..=9999).contains(&year)
+    let ok = (1000..=9999).contains(&year)
         && (1..=12).contains(&month)
         && day >= 1
         && day <= days_in_month(year, month);
@@ -1614,10 +1642,7 @@ pub(crate) fn date_from_numbers(nums: &[u32], order: DateOrder) -> Option<DateVa
 
 /// Reads a whole date pasted into a field of `order`.
 fn paste_date(order: DateOrder) -> Parse<DateValue> {
-    Rc::new(move |_, words| {
-        let (nums, _) = pasted_numbers(words)?;
-        date_from_numbers(&nums, order)
-    })
+    Rc::new(move |_, words| date_from_numbers(&pasted_numbers(words)?.nums, order))
 }
 
 /// The frame of a date typed in segments: what [`DateField`] and [`DatePicker`] both draw.
@@ -1849,8 +1874,7 @@ mod tests {
     #[test]
     fn a_pasted_date_is_read_in_the_field_order_unless_a_year_leads() {
         let read = |text: &str, order| {
-            let (nums, _) = crate::segments::pasted_numbers(text)?;
-            date_from_numbers(&nums, order)
+            date_from_numbers(&crate::segments::pasted_numbers(text)?.nums, order)
         };
         let d = Some(DateValue::new(2026, 3, 4));
         assert_eq!(read("2026-03-04", DateOrder::Dmy), d);
@@ -1860,6 +1884,8 @@ mod tests {
         assert_eq!(read("2026-02-29", DateOrder::Ymd), None);
         assert_eq!(read("2026-03", DateOrder::Ymd), None);
         assert_eq!(read("99999999999-01-01", DateOrder::Ymd), None);
+        assert_eq!(read("24/3/26", DateOrder::Dmy), None);
+        assert_eq!(read("10:11:12", DateOrder::Ymd), None);
     }
 
     #[test]

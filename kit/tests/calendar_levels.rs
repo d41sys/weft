@@ -32,8 +32,7 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
         )
         .child(
             col().w(420.0).child(
-                DateRangePicker::new("dr", "Range", s.range)
-                    .bind(&s.rm, |st: &mut Ui| &mut st.rm)
+                DateRangePicker::new("dr", "Range", &s.rm, |st: &mut Ui| &mut st.rm)
                     .on_change(|st: &mut Ui, _, r| st.range = r)
                     .build(cx),
             ),

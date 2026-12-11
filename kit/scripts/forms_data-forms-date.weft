@@ -246,6 +246,11 @@ settle
 press date-range-picker-trip:cal:2026-03-02
 settle
 snapshot forms_data-date-range-picker-light
+dark on
+settle
+snapshot forms_data-date-range-picker-dark
+dark off
+settle
 press date-range-picker-trip:cal:2026-03-05
 settle
 expect date-range-picker-readout text = "2026-03-02 → 2026-03-05 (4 days)"

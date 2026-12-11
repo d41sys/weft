@@ -8,18 +8,20 @@
 
 mod common;
 
+use accesskit::{Action, ActionData, ActionRequest, NodeId, TreeId};
 use common::{alt, focused, has, key, node};
 use weft::{Cx, Direction, EditCommand, El, KeyEvent, Runtime, col};
 use weft_kit::{
     CalendarLabels, CalendarLevel, DateField, DateOrder, DatePicker, DatePickerModel, DateRange,
-    DateRangeModel, DateRangePicker, DateTimeField, DateTimeValue, DateValue, HourCycle,
-    SegmentedModel, TimeField, TimeLabels, TimeValue,
+    DateRangeModel, DateRangePicker, DateTimeField, DateTimeValue, DateValue, SegmentedModel,
+    TimeField, TimeLabels, TimeValue,
 };
 
 struct Ui {
     date: SegmentedModel<DateValue>,
     dp: DatePickerModel,
     time: SegmentedModel<TimeValue>,
+    clock: SegmentedModel<TimeValue>,
     dt: DatePickerModel<DateTimeValue>,
     range: DateRangeModel,
     heard: Vec<DateValue>,
@@ -63,12 +65,19 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
         .child(
             TimeField::new("tf", "Alarm", s.time.value())
                 .bind(&s.time, |st: &mut Ui| &mut st.time)
-                .hour_cycle(HourCycle::H12)
+                .twelve_hour("AM", "PM")
                 .bounds(
                     Some(TimeValue::new(8, 0, 0)),
                     Some(TimeValue::new(18, 0, 0)),
                 )
-                .labels(&TimeLabels::new("AM", "PM").segment_names("Hour", "Minute", "", ""))
+                .labels(&TimeLabels::default().segment_names("Hour", "Minute", "", ""))
+                .build(cx),
+        )
+        .child(
+            // Its two words start alike.
+            TimeField::new("tk", "Clock", s.clock.value())
+                .bind(&s.clock, |st: &mut Ui| &mut st.clock)
+                .twelve_hour("\u{c624}\u{c804}", "\u{c624}\u{d6c4}")
                 .build(cx),
         )
         .child(
@@ -85,8 +94,7 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
                 .build(cx),
         )
         .child(
-            DateRangePicker::new("dr", "Trip", s.range.value())
-                .bind(&s.range, |st: &mut Ui| &mut st.range)
+            DateRangePicker::new("dr", "Trip", &s.range, |st: &mut Ui| &mut st.range)
                 .labels(&labels().range_names("Start", "End"))
                 .build(cx),
         )
@@ -98,6 +106,7 @@ fn runtime() -> Runtime<Ui> {
             date: SegmentedModel::new(DateValue::new(2026, 4, 1)),
             dp: DatePickerModel::new(DateValue::new(2026, 3, 24)),
             time: SegmentedModel::new(TimeValue::new(9, 30, 0)),
+            clock: SegmentedModel::new(TimeValue::new(9, 30, 0)),
             dt: DatePickerModel::new(DateTimeValue::new(
                 DateValue::new(2026, 3, 20),
                 TimeValue::new(14, 0, 0),
@@ -448,23 +457,27 @@ fn the_date_time_calendar_picks_the_day_and_keeps_the_time() {
     assert!(!rt.state().dt.is_open());
 
     focus(&mut rt, "dt:mo");
-    typed(&mut rt, "9");
-    assert_eq!(rt.state().dt.value().date, DateValue::new(2026, 9, 11));
+    typed(&mut rt, "4");
+    assert_eq!(rt.state().dt.value().date, DateValue::new(2026, 4, 11));
     press(&mut rt, "dt:trigger");
     assert_eq!(
         rt.state().dt.visible(),
-        (2026, 9),
+        (2026, 4),
         "the calendar opens on the typed month"
     );
+    press(&mut rt, "dt:trigger");
+    focus(&mut rt, "dt:mo");
+    typed(&mut rt, "9");
     assert!(
         invalid(&mut rt, "dt:date"),
         "September is past the last day"
     );
     assert_eq!(node(&mut rt, "dt:trigger")["name"], "Meeting");
 
-    // A day picked is held to the bounds of the whole value: the last day ends at noon.
-    press(&mut rt, "dt:cal:title");
-    press(&mut rt, "dt:cal:month:6");
+    // Opened past the bounds, the calendar shows the last month it takes; a day picked is held
+    // to the bounds of the whole value: the last day ends at noon.
+    press(&mut rt, "dt:trigger");
+    assert_eq!(rt.state().dt.visible(), (2026, 6));
     press(&mut rt, "dt:cal:2026-06-30");
     assert_eq!(
         rt.state().dt.value(),
@@ -516,4 +529,83 @@ fn a_range_is_typed_pasted_and_picked() {
     );
     assert!(!rt.state().range.is_open());
     assert_eq!(focused(&rt), "dr:trigger");
+}
+
+#[test]
+fn a_calendar_opened_on_a_value_past_the_bounds_opens_on_the_nearest_day() {
+    let mut rt = runtime();
+    focus(&mut rt, "dp:seg:2");
+    typed(&mut rt, "2040");
+    assert_eq!(rt.state().dp.value(), day(2040, 3, 24));
+    assert!(alt(&mut rt, "ArrowDown"));
+    rt.advance(1.0);
+    assert_eq!(rt.state().dp.visible(), (2031, 6));
+    assert_eq!(focused(&rt), "dp:cal:2031-06-30");
+    assert_eq!(
+        rt.state().dp.value(),
+        day(2040, 3, 24),
+        "opening changes nothing"
+    );
+}
+
+#[test]
+fn a_pasted_clock_is_a_time_and_a_year_is_written_whole() {
+    let mut rt = runtime();
+    focus(&mut rt, "dt:yyyy");
+    assert!(rt.paste_text("10:11:12"));
+    rt.advance(1.0);
+    assert_eq!(
+        rt.state().dt.value(),
+        DateTimeValue::new(day(2026, 3, 20), TimeValue::new(10, 11, 12))
+    );
+    focus(&mut rt, "dp:seg:0");
+    assert!(rt.paste_text("24/3/26"));
+    rt.advance(1.0);
+    assert_eq!(
+        rt.state().dp.value(),
+        day(2026, 3, 24),
+        "no year of the first century"
+    );
+}
+
+#[test]
+fn period_words_that_start_alike_flip_and_are_read_in_a_paste() {
+    let mut rt = runtime();
+    focus(&mut rt, "tk:ampm");
+    typed(&mut rt, "\u{c624}");
+    assert_eq!(rt.state().clock.value(), TimeValue::new(21, 30, 0));
+    typed(&mut rt, "\u{c624}");
+    assert_eq!(rt.state().clock.value(), TimeValue::new(9, 30, 0));
+    assert!(rt.paste_text("2:30 \u{c624}\u{d6c4}"));
+    rt.advance(1.0);
+    assert_eq!(rt.state().clock.value(), TimeValue::new(14, 30, 0));
+}
+
+#[test]
+fn a_value_set_by_assistive_tools_keeps_a_held_day() {
+    let mut rt = runtime();
+    rt.update(|s, _| s.dp.set(day(2026, 2, 10)));
+    rt.advance(1.0);
+    focus(&mut rt, "dp:seg:0");
+    typed(&mut rt, "31");
+    assert_eq!(rt.state().dp.value(), day(2026, 2, 28));
+    let id = NodeId(node(&mut rt, "dp:seg:1")["id"].as_u64().unwrap());
+    assert!(rt.a11y_action(ActionRequest {
+        action: Action::SetValue,
+        target_tree: TreeId::ROOT,
+        target_node: id,
+        data: Some(ActionData::NumericValue(3.0)),
+    }));
+    rt.advance(1.0);
+    assert_eq!(rt.state().dp.value(), day(2026, 3, 31));
+}
+
+#[test]
+fn alt_down_from_the_time_opens_the_date_time_calendar() {
+    let mut rt = runtime();
+    focus(&mut rt, "dt:time:mm");
+    assert!(alt(&mut rt, "ArrowDown"));
+    rt.advance(1.0);
+    assert!(rt.state().dt.is_open());
+    assert_eq!(focused(&rt), "dt:cal:2026-03-20");
 }

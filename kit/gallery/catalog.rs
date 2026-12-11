@@ -1511,7 +1511,7 @@ pub static ENTRIES: &[Entry] = &[
         "date-range-picker",
         "DateRangePicker",
         Group::FormControls,
-        "A range of dates picked from a month.",
+        "A range of dates typed, or picked from a month.",
         "date range DateRangeInput",
         &["DateRangePicker"],
     ),

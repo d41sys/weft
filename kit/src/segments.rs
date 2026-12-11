@@ -223,22 +223,60 @@ pub(crate) fn out_of<V: Ord>(v: V, (min, max): (Option<V>, Option<V>)) -> bool {
     min.is_some_and(|lo| v < lo) || max.is_some_and(|hi| v > hi)
 }
 
-/// The numbers in `text`, in order, as runs of decimal digits of any script (`2026-05-01T09:30`
-/// is 2026, 5, 1, 9, 30), and the half of the day the text names in the letters right after
-/// its last number (`am`, `a.m.`, `a`: the morning; `pm`, `p.m.`, `p`: the afternoon; any
-/// case). `None` for a run too long for a `u32`.
-pub(crate) fn pasted_numbers(text: &str) -> Option<(Vec<u32>, Option<bool>)> {
+/// What a paste holds for a dated or timed field: its numbers, the words right after the last
+/// one, and whether it reads as a clock.
+pub(crate) struct Pasted {
+    /// The runs of decimal digits of any script, in order: `2026-05-01T09:30` is 2026, 5, 1,
+    /// 9, 30.
+    pub nums: Vec<u32>,
+    /// The letters (and dots) right after the last number, in lower case: `pm` in `2:30 PM`,
+    /// nothing in `2:30 Europe/Paris`.
+    pub tail: String,
+    /// A `:` follows the first number: `10:11:12` is a time, not a date.
+    pub clock: bool,
+}
+
+impl Pasted {
+    /// The half of the day the words after the last number name: the field's own words for
+    /// it (`words`: the morning, the afternoon), or `am`, `a.m.`, `a`, `pm`, `p.m.`, `p`.
+    pub fn period(&self, words: Option<&[String; 2]>) -> Option<bool> {
+        let tail = self.tail.as_str();
+        if tail.is_empty() {
+            return None;
+        }
+        if let Some([am, pm]) = words {
+            if am.to_lowercase() == tail {
+                return Some(false);
+            }
+            if pm.to_lowercase() == tail {
+                return Some(true);
+            }
+        }
+        match tail {
+            "a" | "am" | "a.m." | "a.m" => Some(false),
+            "p" | "pm" | "p.m." | "p.m" => Some(true),
+            _ => None,
+        }
+    }
+}
+
+/// Reads `text` for its numbers ([`Pasted`]); `None` for a run too long for a `u32`.
+pub(crate) fn pasted_numbers(text: &str) -> Option<Pasted> {
     let mut nums = Vec::new();
     let mut run: Option<u32> = None;
     // The letters after the last number, while they are one run.
     let mut tail = String::new();
     let mut tail_open = false;
+    let mut clock = false;
     for ch in text.chars() {
         if let Some(d) = decimal_digit(ch) {
             run = Some(run.unwrap_or(0).checked_mul(10)?.checked_add(d)?);
             continue;
         }
         if let Some(n) = run.take() {
+            if nums.is_empty() {
+                clock = ch == ':';
+            }
             nums.push(n);
             tail.clear();
             tail_open = true;
@@ -247,7 +285,7 @@ pub(crate) fn pasted_numbers(text: &str) -> Option<(Vec<u32>, Option<bool>)> {
             continue;
         }
         if ch.is_alphabetic() || ch == '.' {
-            tail.push(ch);
+            tail.extend(ch.to_lowercase());
         } else if !(ch.is_whitespace() && tail.is_empty()) {
             tail_open = false;
         }
@@ -256,12 +294,7 @@ pub(crate) fn pasted_numbers(text: &str) -> Option<(Vec<u32>, Option<bool>)> {
         nums.push(n);
         tail.clear();
     }
-    let period = match tail.to_lowercase().as_str() {
-        "a" | "am" | "a.m." | "a.m" => Some(false),
-        "p" | "pm" | "p.m." | "p.m" => Some(true),
-        _ => None,
-    };
-    Some((nums, period))
+    Some(Pasted { nums, tail, clock })
 }
 
 /// The value, what is typed, and a held number: what the engine reads from the model and
@@ -668,11 +701,12 @@ impl<S: 'static, V: Copy + PartialEq + 'static> Segments<S, V> {
                         }
                     });
                 if adjustable {
-                    let (adj_segs, adj_commit, adj_now, adj_step) = (
+                    let (adj_segs, adj_commit, adj_now, adj_step, adj_again) = (
                         Rc::clone(&segs),
                         Rc::clone(&commit),
                         Rc::clone(&now),
                         Rc::clone(&step_in),
+                        Rc::clone(&again),
                     );
                     let adj_fit = fit.clone();
                     pill = pill.on_adjust_with(move |s, a, adjust| {
@@ -683,11 +717,13 @@ impl<S: 'static, V: Copy + PartialEq + 'static> Segments<S, V> {
                             Adjust::Decrement => adj_step(st, slot, -1),
                             Adjust::Set(raw) if raw.is_finite() && number => {
                                 let n = raw.round().clamp(f64::from(seg.min), f64::from(seg.max));
-                                let v = (seg.set)(st.value, n as u32);
+                                // A number held in another segment stays, as for a step.
+                                let wanted = st.wanted.filter(|w| w.slot != slot);
+                                let v = adj_again((seg.set)(st.value, n as u32), wanted, slot);
                                 Now {
                                     value: adj_fit.as_ref().map_or(v, |f| f(v)),
                                     typing: None,
-                                    wanted: None,
+                                    wanted,
                                 }
                             }
                             Adjust::Set(_) => return,
