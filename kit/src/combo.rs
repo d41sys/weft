@@ -4,8 +4,7 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Builtin, Cross, Cx, El, Key, KeyEvent, Placement, Popup, Role, Side, col, icon, overlay,
-    text, text_field,
+    Act, Cross, Cx, El, Key, KeyEvent, Placement, Popup, Role, Side, col, overlay, text, text_field,
 };
 
 use crate::input_shell::InputShell;
@@ -285,12 +284,7 @@ impl<S: 'static> Combobox<S> {
             .gap(t.spacing.s1)
             .pad_x(0.0, t.spacing.s3)
             .child(field)
-            .trailing(
-                icon(Builtin::ChevronDown)
-                    .size(14.0)
-                    .color(c.text_muted)
-                    .el(),
-            )
+            .chevron()
             .build(cx)
             .expanded(open)
             .has_popup(Popup::ListBox)

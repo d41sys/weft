@@ -156,21 +156,21 @@ impl<S: 'static> Toolbar<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
+        // The buttons sit the kit's one inset in from the bar's outer edge, its line included,
+        // on every side and as far apart; the bar's corners are their radius plus the inset.
+        let line = if self.bordered { 1.0 } else { 0.0 };
+        let nest = Inset::of(t);
         let mut bar = row()
             .key(self.key)
             .role(Role::Toolbar)
             .label(self.label)
             .vertical(false)
             .align(Align::Center)
-            .gap(t.spacing.s1)
-            .pad(t.spacing.s1)
+            .gap(nest.pad(line))
+            .pad(nest.pad(line))
             .fill(c.raised)
-            .radius(t.radii.medium)
+            .radius(nest.outer())
             .arrow_nav(Nav::Horizontal);
-        // The buttons sit as far in from the bar's edge as its padding and line, every side,
-        // their corners concentric with it.
-        let line = if self.bordered { 1.0 } else { 0.0 };
-        let nest = Inset::at(t.radii.medium, t.spacing.s1 + line);
         if self.bordered {
             bar = bar.border(line, c.line);
         }

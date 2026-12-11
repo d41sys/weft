@@ -118,10 +118,11 @@ impl<S: 'static> ActionBar<S> {
             .count_label
             .unwrap_or_else(|| format!("{} selected", self.count));
 
-        // A pill bar whose count, actions and close button sit the same 7 px in from its edge
-        // on every side, so their round ends are concentric with the bar's.
-        let bar_h = 42.0;
-        let nest = Inset::fit(bar_h, bar_h / 2.0, ButtonSize::Compact.height());
+        // A pill bar whose count, actions and close button are pills at the kit's one inset
+        // from its edge on every side, so their round ends are concentric with the bar's.
+        let item_h = ButtonSize::Compact.height();
+        let nest = Inset::around(item_h / 2.0);
+        let bar_h = nest.frame(item_h);
         let badge = Tag::new(summary.clone())
             .size(TagSize::Large)
             .build(cx)
@@ -135,7 +136,7 @@ impl<S: 'static> ActionBar<S> {
             .pad_xy(nest.pad(1.0), 0.0)
             .gap(t.spacing.s2)
             .align(Align::Center)
-            .radius(t.radii.pill)
+            .radius(nest.outer())
             .fill(c.raised)
             .border(1.0, overlay_border(t))
             .enter(reveal_slip(8.0))

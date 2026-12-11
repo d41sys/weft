@@ -10,7 +10,7 @@ use weft::{Act, Adjust, Color, Cx, El, Family, KeyEvent, Role, row, text};
 
 use crate::input_shell::InputSize;
 use crate::look::{
-    Handler, Press, Pressing, hover, hover_selected, pressable, quick, selected_fill,
+    Handler, Inset, Press, Pressing, hover, hover_selected, pressable, quick, selected_fill,
 };
 
 /// The value a letter key makes in a word segment, if the letter means anything there.
@@ -183,7 +183,7 @@ impl<S: 'static, V: Copy + PartialEq + 'static> Segments<S, V> {
         let c = &t.colors;
         let font = crate::look::input_font_size(t);
         // A pill sits in its field as the field's own buttons do: at its inset, concentric.
-        let nest = size.inset(t);
+        let nest = Inset::of(t);
         let pill_h = size.action().height();
         let keys: Rc<[String]> = segs.iter().map(|s| s.key.clone()).collect();
         let segs: Vec<Rc<Seg<V>>> = segs.into_iter().map(Rc::new).collect();

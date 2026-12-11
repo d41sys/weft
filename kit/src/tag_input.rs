@@ -5,8 +5,8 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Color, Cx, El, Key, KeyEvent, text_field, wrap_row};
 
-use crate::input_shell::{InputShell, InputSize};
-use crate::look::Handler;
+use crate::input_shell::InputShell;
+use crate::look::{Handler, Inset};
 use crate::tag::{Tag, TagSize};
 
 /// Multi-tag pill input: displays existing tags as removable [`Tag`](crate::Tag) pills alongside an inline
@@ -83,11 +83,11 @@ impl<S: 'static> TagInput<S> {
         let tag_count = self.tags.len();
 
         // The tags sit as far in from the frame as a field's buttons, on every side, their
-        // corners concentric with it.
-        let size = InputSize::Medium;
-        let nest = size.inset(t);
+        // corners concentric with it, and as far apart as from its line.
+        let nest = Inset::of(t);
+        let apart = nest.pad(1.0);
         let chip_h = TagSize::Large.height();
-        let mut inner = wrap_row().w_full().align(Align::Center).gap(nest.gap);
+        let mut inner = wrap_row().w_full().align(Align::Center).gap(apart);
         for (i, tag) in self.tags.into_iter().enumerate() {
             let mut chip = Tag::new(tag)
                 .size(TagSize::Large)
@@ -109,7 +109,7 @@ impl<S: 'static> TagInput<S> {
             .min_w(84.0)
             .grow(1.0)
             .h(chip_h)
-            .pad_xy(t.spacing.s2 - nest.gap, 0.0)
+            .pad_xy(t.spacing.s2 - apart, 0.0)
             .align(Align::Center)
             .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)

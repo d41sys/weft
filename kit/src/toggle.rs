@@ -7,7 +7,7 @@ use weft::{Act, Align, Builtin, Cx, El, Key, Nav, Role, row};
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::divider::Divider;
-use crate::look::{Action, Handler};
+use crate::look::{Action, Handler, Inset};
 
 /// The button of a toggle: an [`IconButton`] when it shows its picture alone, else a [`Button`].
 #[allow(clippy::too_many_arguments)]
@@ -188,7 +188,8 @@ impl ToggleGroupItem {
 
 /// A row of related toggles ([`ToggleGroupItem`]s), one or many of which are on, walked with the
 /// arrow keys. [`ButtonVariant::Outline`] (the default) joins them in one framed strip with lines
-/// between them; any other variant spaces them apart as buttons of that variant.
+/// between them, each at the kit's one [`Inset`] in its frame; any other variant spaces them
+/// apart as buttons of that variant.
 pub struct ToggleGroup<S> {
     key: Key,
     label: String,
@@ -245,6 +246,7 @@ impl<S: 'static> ToggleGroup<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let attached = self.variant == ButtonVariant::Outline;
+        let nest = Inset::of(t);
         let mut strip = row()
             .key(self.key.clone())
             .role(Role::Group)
@@ -255,12 +257,13 @@ impl<S: 'static> ToggleGroup<S> {
         if !attached {
             strip = strip.gap(t.spacing.s1);
         }
-        let inner_h = self.size.height() - 2.0;
+        let inner_h = nest.inner(self.size.height());
         for (i, item) in self.items.into_iter().enumerate() {
             if attached && i > 0 {
-                strip = strip.child(Divider::vertical().build(cx).h(inner_h));
+                strip = strip.child(seam(cx, nest, inner_h));
             }
             let on = self.active.iter().any(|id| id == &item.id);
+            let icon_only = item.icon.is_some() && !item.show_label;
             let press = self.on_toggle.as_ref().map(|cb| {
                 let cb = Rc::clone(cb);
                 let id = item.id.clone();
@@ -283,32 +286,50 @@ impl<S: 'static> ToggleGroup<S> {
                 item.disabled,
                 press,
             );
-            strip = strip.child(if attached {
-                b.h(inner_h).min_w(inner_h).radius(0.0)
-            } else {
+            strip = strip.child(if !attached {
                 b
+            } else if icon_only {
+                b.size(inner_h, inner_h).radius(nest.radius)
+            } else {
+                b.h(inner_h).min_w(inner_h).radius(nest.radius)
             });
         }
-        if attached { attach(t, strip) } else { strip }
+        if attached {
+            attach(t, nest, strip)
+        } else {
+            strip
+        }
     }
 }
 
-/// The frame of an attached strip of buttons: raised, a line round it, its corners clipped. It
-/// is as wide as its buttons: it sits at the start of a row of its own, which a column stretches
-/// across instead of the frame, while a row places the frame on its cross axis as it would any
-/// child (`align_self` would hug too, but top-aligns it in a row that centres its children).
-fn attach<S>(t: &weft::Theme, strip: El<S>) -> El<S> {
+/// The line between two buttons of an attached strip: shorter than they are by the inset at
+/// each end, with the strip's room on either side.
+fn seam<S>(cx: &Cx, nest: Inset, inner_h: f32) -> El<S> {
+    Divider::vertical().build(cx).h(nest.inner(inner_h))
+}
+
+/// The frame of an attached strip of buttons: raised, a line round it, its buttons the kit's one
+/// [`Inset`] in from its outer edge on every side and as far apart, its corners theirs plus the
+/// inset. It is as wide as its buttons: it sits at the start of a row of its own, which a column
+/// stretches across instead of the frame, while a row places the frame on its cross axis as it
+/// would any child (`align_self` would hug too, but top-aligns it in a row that centres its
+/// children).
+fn attach<S>(t: &weft::Theme, nest: Inset, strip: El<S>) -> El<S> {
     row().shrink(0.0).child(
         strip
+            .pad(nest.pad(1.0))
+            .gap(nest.pad(1.0))
             .fill(t.colors.raised)
             .border(1.0, t.colors.line)
-            .radius(t.radii.medium)
+            .radius(nest.outer())
             .clip(),
     )
 }
 
 /// Related action buttons joined in one framed strip, with lines between them. Each is a ghost
-/// [`Button`] ([`ButtonGroup::button`]) or an element of the app's ([`ButtonGroup::child`]).
+/// [`Button`] ([`ButtonGroup::button`]), a ghost [`IconButton`] ([`ButtonGroup::icon_button`])
+/// or an element of the app's ([`ButtonGroup::child`]); each sits at the kit's one [`Inset`] in
+/// the frame, so its fill under the pointer is rounded and set in from the frame's line.
 pub struct ButtonGroup<S> {
     key: Key,
     label: String,
@@ -327,13 +348,15 @@ impl<S: 'static> ButtonGroup<S> {
         }
     }
 
-    /// Sets the size of the group's buttons (set it before [`ButtonGroup::button`]).
+    /// Sets the size of the group: its frame is as high as a button of this size, and its
+    /// buttons are as high as the frame less the inset (set it before [`ButtonGroup::button`]).
     pub fn size(mut self, size: ButtonSize) -> Self {
         self.size = size;
         self
     }
 
-    /// Appends one interactive element (a button, a text segment) to the strip.
+    /// Appends one interactive element (a button, a text segment) to the strip; the strip makes
+    /// it as high as its buttons and rounds it like them.
     pub fn child(mut self, item: El<S>) -> Self {
         self.items.push(item);
         self
@@ -355,15 +378,34 @@ impl<S: 'static> ButtonGroup<S> {
         if let Some(g) = glyph {
             b = b.icon(g);
         }
-        let inner_h = self.size.height() - 2.0;
-        let el = b.build(cx).h(inner_h).radius(0.0);
+        let el = b.build(cx);
+        self.child(el)
+    }
+
+    /// Appends a square ghost [`IconButton`] named `label`.
+    pub fn icon_button(
+        self,
+        cx: &Cx,
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        glyph: Builtin,
+        on_press: impl Fn(&mut S, &mut Act) + 'static,
+    ) -> Self {
+        let side = Inset::of(cx.theme()).inner(self.size.height());
+        let el = IconButton::new(key, label, glyph)
+            .variant(ButtonVariant::Ghost)
+            .size(self.size)
+            .on_press(on_press)
+            .build(cx)
+            .w(side);
         self.child(el)
     }
 
     /// Builds the attached button group element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let inner_h = self.size.height() - 2.0;
+        let nest = Inset::of(t);
+        let inner_h = nest.inner(self.size.height());
         let mut out = row()
             .key(self.key)
             .role(Role::Group)
@@ -372,10 +414,10 @@ impl<S: 'static> ButtonGroup<S> {
             .shrink(0.0);
         for (i, item) in self.items.into_iter().enumerate() {
             if i > 0 {
-                out = out.child(Divider::vertical().build(cx).h(inner_h));
+                out = out.child(seam(cx, nest, inner_h));
             }
-            out = out.child(item);
+            out = out.child(item.h(inner_h).radius(nest.radius));
         }
-        attach(t, out)
+        attach(t, nest, out)
     }
 }

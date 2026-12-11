@@ -479,16 +479,13 @@ impl<S: 'static> Composer<S> {
         let send_btn = action_btn.size(ButtonSize::Compact).build(cx).shrink(0.0);
 
         let focused = cx.focus_within(&key);
-        // The send button and the attachments sit 7 px in from the frame on every side they are
-        // near, their corners concentric with it; a chip's remove button likewise in its chip.
-        let nest = Inset::at(t.radii.large, 7.0);
-        // Over a toolbar the text spans the box, and starts `s3` in from its edge: where the
-        // text of a message laid out above it starts.
-        let text_x = if self.toolbar.is_some() {
-            (t.spacing.s3 - nest.gap).max(0.0)
-        } else {
-            t.spacing.s2
-        };
+        // The send button and the attachments sit the kit's one inset in from the frame on every
+        // side they are near, the frame's corners their radius plus the inset; a chip's remove
+        // button sits concentric in its chip.
+        let nest = Inset::of(t);
+        // The text starts `s3` in from the box's edge: where the text of a message laid out
+        // above it starts.
+        let text_x = (t.spacing.s3 - nest.gap).max(0.0);
         let mut field = text_area(field_key.as_str())
             .label(self.label.clone())
             .value(&self.text)
@@ -543,7 +540,7 @@ impl<S: 'static> Composer<S> {
             field = sg.wrap(field, cx);
         }
 
-        let chip_nest = Inset::fit(CHIP_H, nest.radius, CHIP_BUTTON);
+        let chip_nest = Inset::at(nest.radius, (CHIP_H - CHIP_BUTTON) / 2.0);
         let mut shell = col()
             .key(key.clone())
             .role(Role::Group)
@@ -551,7 +548,7 @@ impl<S: 'static> Composer<S> {
             .fill(c.raised)
             .border(1.0, if focused { c.accent } else { c.line })
             .hover_border(if focused { c.accent } else { c.line_strong })
-            .radius(t.radii.large)
+            .radius(nest.outer())
             .clip();
         if !self.attachments.is_empty() {
             let mut chips = wrap_row()

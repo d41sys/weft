@@ -525,26 +525,36 @@ pub fn button_group(s: &App, cx: &Cx) -> El<App> {
                 "button-group-icons",
                 "Icon buttons",
                 ButtonGroup::new("button-group-zoom", "Zoom")
-                    .child(
-                        IconButton::new("button-group-zoom-out", "Zoom out", Builtin::ZoomOut)
-                            .build(cx),
+                    .icon_button(
+                        cx,
+                        "button-group-zoom-out",
+                        "Zoom out",
+                        Builtin::ZoomOut,
+                        |s: &mut App, _| say(s, "button-group", "Zoom out"),
                     )
-                    .child(
-                        IconButton::new("button-group-zoom-fit", "Fit", Builtin::Expand).build(cx),
+                    .icon_button(
+                        cx,
+                        "button-group-zoom-fit",
+                        "Fit",
+                        Builtin::Expand,
+                        |s: &mut App, _| say(s, "button-group", "Fit"),
                     )
-                    .child(
-                        IconButton::new("button-group-zoom-in", "Zoom in", Builtin::ZoomIn)
-                            .build(cx),
+                    .icon_button(
+                        cx,
+                        "button-group-zoom-in",
+                        "Zoom in",
+                        Builtin::ZoomIn,
+                        |s: &mut App, _| say(s, "button-group", "Zoom in"),
                     )
                     .build(cx),
             )
             .code(
                 r#"ButtonGroup::new("zoom", "Zoom")
-    .child(IconButton::new("out", "Zoom out", Builtin::ZoomOut).build(cx))
-    .child(IconButton::new("in", "Zoom in", Builtin::ZoomIn).build(cx))
+    .icon_button(cx, "out", "Zoom out", Builtin::ZoomOut, |s: &mut App, _| s.zoom(-1))
+    .icon_button(cx, "in", "Zoom in", Builtin::ZoomIn, |s: &mut App, _| s.zoom(1))
     .build(cx)"#,
             )
-            .note("child takes any button: the group draws the frame and the lines between them."),
+            .note("Each button sits inset in the frame, so its fill under the pointer is rounded and clear of the frame's line."),
         )
         .build(s, cx)
 }

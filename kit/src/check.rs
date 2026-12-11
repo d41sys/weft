@@ -4,7 +4,7 @@
 use std::rc::Rc;
 
 use weft::motion::Transition;
-use weft::{Act, Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text};
+use weft::{Act, Align, Builtin, ColorExt, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text};
 
 use crate::choice::{Axis, Choice, key_move, reach};
 use crate::look::{
@@ -195,15 +195,19 @@ pub enum SwitchSize {
 
 impl SwitchSize {
     fn dims(self) -> (f32, f32, f32) {
-        // Track has 1 px border and 2 px padding -> knob_d = track_h - 6.0 yields an exact
-        // 2.0 px inset on top, bottom, left, and right.
-        match self {
-            SwitchSize::Small => (28.0, 16.0, 10.0),
-            SwitchSize::Medium => (36.0, 20.0, 14.0),
-            SwitchSize::Large => (44.0, 24.0, 18.0),
-        }
+        // The knob is the track's height less [`SWITCH_GAP`] above and below, so it sits the
+        // same gap from the track's edge on every side, on and off, at every size.
+        let (w, h) = match self {
+            SwitchSize::Small => (28.0, 16.0),
+            SwitchSize::Medium => (36.0, 20.0),
+            SwitchSize::Large => (44.0, 24.0),
+        };
+        (w, h, h - 2.0 * SWITCH_GAP)
     }
 }
+
+/// The room between a switch's knob and the edge of its track, on every side.
+const SWITCH_GAP: f32 = 3.0;
 
 /// An on/off switch: a track that takes the accent and a knob that slides with a spring (a
 /// reduced-motion window moves it at once).
@@ -266,26 +270,31 @@ impl<S: 'static> Switch<S> {
         let t = cx.theme();
         let c = &t.colors;
         // The track is one fill with no line round it, on and off, so the knob sits the same
-        // 3 px from the track's edge either way.
+        // gap from the track's edge either way. The knob keeps its light off colour when that
+        // stands out on the lit track (a coloured accent), so the gap reads the same in both
+        // states; on a track it would vanish into, it takes the accent's ink.
         let (track, hover_track) = if self.on {
             (c.accent, c.accent_hover)
         } else {
             let off = control_border(t);
             (off, hover_surface(t, off))
         };
-        let knob_fill = if self.on {
-            c.on_accent
-        } else if t.scheme.is_dark() {
+        let knob_off = if t.scheme.is_dark() {
             c.text_strong
         } else {
             c.raised
+        };
+        let knob_fill = if !self.on || knob_off.contrast(c.accent) >= 3.0 {
+            knob_off
+        } else {
+            c.on_accent
         };
         let key = self.key.clone();
         let (track_w, track_h, knob_d) = self.size.dims();
         let switch = row()
             .size(track_w, track_h)
             .shrink(0.0)
-            .pad(3.0)
+            .pad(SWITCH_GAP)
             .radius(t.radii.pill)
             .clip()
             .fill(track)

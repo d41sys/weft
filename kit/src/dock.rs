@@ -95,17 +95,17 @@ impl<S: 'static> Dock<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        // The tiles sit as far in from the dock's top and bottom as from its ends, their corners
-        // concentric with the dock's; between tiles the gap is tighter.
-        let dock_r = t.radii.large + 4.0;
-        let nest = Inset::at(dock_r, t.spacing.s2 + 1.0);
+        // The tiles sit the kit's one inset in from the dock on every side, rounded like app
+        // icons; the dock's corners are theirs plus the inset.
+        let nest = Inset::around(t.radii.large);
+        let dock_r = nest.outer();
         let mut bar = row()
             .key(self.key.clone())
             .role(Role::Navigation)
             .label("Application dock")
             .shrink(0.0)
             .align(Align::Center)
-            .gap(6.0)
+            .gap(nest.pad(1.0))
             .pad(nest.pad(1.0))
             .fill(c.raised)
             .border(1.0, c.line)
@@ -159,15 +159,15 @@ impl<S: 'static> Dock<S> {
                 );
             }
 
-            // The dot of an open app sits in the room under its tile, so the tile stays as far
-            // in from the dock's bottom as from its other sides.
+            // The dot of an open app sits inside its tile, under the picture, so the tile stays
+            // as far in from the dock's bottom as from its other sides.
             let dot = 4.0;
             tile = tile.child(
                 row()
                     .absolute()
                     .start(0.0)
                     .end(0.0)
-                    .bottom(-(nest.pad(1.0) + dot) / 2.0)
+                    .bottom(nest.pad(1.0))
                     .h(dot)
                     .center()
                     .a11y_hidden(true)

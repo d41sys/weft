@@ -10,9 +10,8 @@ use crate::look::{Action, Inset, Press, Pressing, held, hover, pressable};
 use crate::status_indicator::{StatusIndicator, StatusSize};
 use crate::typography::{Text, TextInk, TypeSize};
 
-/// The height of the bar, and of an item in it.
-const BAR_H: f32 = 28.0;
-const ITEM_H: f32 = 22.0;
+/// The height of an item in the bar, which holds it at the kit's one inset: a 28 px strip.
+const ITEM_H: f32 = 20.0;
 
 /// One item displayed on the leading or trailing side of a [`StatusBar`].
 pub struct StatusBarItem<S> {
@@ -72,7 +71,7 @@ impl<S: 'static> StatusBarItem<S> {
         let c = &t.colors;
 
         // As far in from the bar's ends as from its top and bottom, concentric with it.
-        let nest = Inset::fit(BAR_H, t.radii.medium, ITEM_H);
+        let nest = Inset::of(t);
         let mut item = row()
             .min_h(ITEM_H)
             .shrink(0.0)
@@ -169,12 +168,13 @@ impl<S: 'static> StatusBar<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
 
-        let mut left = row().align(Align::Center).gap(2.0);
+        let nest = Inset::of(t);
+        let mut left = row().align(Align::Center).gap(nest.pad(1.0));
         for item in self.leading {
             left = left.child(item.build(cx));
         }
 
-        let mut right = row().align(Align::Center).gap(2.0);
+        let mut right = row().align(Align::Center).gap(nest.pad(1.0));
         for item in self.trailing {
             right = right.child(item.build(cx));
         }
@@ -184,15 +184,16 @@ impl<S: 'static> StatusBar<S> {
             CardStyle::Sunken,
             row()
                 .w_full()
-                .min_h(BAR_H)
+                .min_h(nest.frame(ITEM_H))
                 .shrink(0.0)
                 .align(Align::Center)
-                .pad_xy(Inset::fit(BAR_H, t.radii.medium, ITEM_H).pad(1.0), 0.0)
+                .pad_xy(nest.pad(1.0), 0.0)
                 .role(Role::ContentInfo)
                 .child(left)
                 .child(el().grow(1.0))
                 .child(right),
         );
+        bar = bar.radius(nest.outer());
         if let Some(k) = self.key {
             bar = bar.key(k);
         }

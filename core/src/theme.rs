@@ -183,16 +183,6 @@ pub struct Radii {
     pub pill: f32,
 }
 
-impl Radii {
-    /// The corner radius of a box drawn `inset` px inside a box whose corners have radius
-    /// `outer` (its padding plus its border), so the two curves share a centre: `outer − inset`,
-    /// and square once the inset is as large as the outer radius. Every nested pill, track and
-    /// frame takes its inner radius from here. The `outer` of a pill is half its height.
-    pub fn nested(outer: f32, inset: f32) -> f32 {
-        (outer - inset).max(0.0)
-    }
-}
-
 /// A size of text and the height of one of its lines.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TextSize {

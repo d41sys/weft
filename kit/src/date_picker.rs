@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use weft::{
     Act, Align, Builtin, Color, Cross, Cx, El, Family, Key, KeyEvent, Placement, Role, Side, Theme,
-    col, el, icon, overlay, row, text,
+    col, el, overlay, row, text,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
@@ -13,7 +13,7 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{
-    Handler, Press, Pressing, Travel, hover, overlay_surface, pressable, quick, switch_in,
+    Handler, Inset, Press, Pressing, Travel, hover, overlay_surface, pressable, quick, switch_in,
     tone_tint,
 };
 use crate::segments::{Seg, SegmentedModel, Segments};
@@ -1164,12 +1164,7 @@ impl<S: 'static> DatePicker<S> {
                     .color(if has_val { c.text_strong } else { c.text_muted })
                     .grow(1.0),
             )
-            .trailing(
-                icon(Builtin::ChevronDown)
-                    .size(12.0)
-                    .color(c.text_muted)
-                    .el(),
-            )
+            .chevron()
             .build(cx)
             .expanded(self.model.open)
             .min_w(168.0)
@@ -1386,7 +1381,7 @@ impl<S: 'static> DateField<S> {
             .disabled(disabled)
             .gap(2.0)
             .size(size)
-            .pad_x(10.0, size.inset(t).pad(1.0))
+            .pad_x(10.0, Inset::of(t).pad(1.0))
             .leading_icon(Builtin::Calendar)
             .child(el().w(4.0).shrink(0.0));
         for (i, pill) in self.segments.pills(cx, segs, size).into_iter().enumerate() {

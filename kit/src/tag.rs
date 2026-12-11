@@ -348,17 +348,20 @@ impl<S: 'static> Tag<S> {
         // A pill unless the frame it sits in says otherwise; the remove button is concentric
         // with it either way.
         let pill_r = self.radius.unwrap_or(self.size.height() / 2.0);
-        let side = self.size.height() - 8.0;
+        let rm_nest = Inset::at(pill_r, Inset::GAP);
+        let side = rm_nest.inner(self.size.height());
         let rm_key = self
             .key
             .as_ref()
             .map(|k| format!("{k}:remove"))
             .unwrap_or_else(|| format!("tag-rm:{}", self.label));
-        let rm_r = Inset::fit(self.size.height(), pill_r, side).radius;
-        // A remove button with no room for a concentric box draws none, and the keyboard's
+        let rm_r = rm_nest.radius;
+        // A concentric box reads round only while its radius is a quarter of its side or more
+        // (a pill tag's round box); a remove button with no room for one draws none, and the keyboard's
         // ring goes round the whole tag; the wider line takes its room from the padding, so
         // nothing inside moves.
-        let ring = inner_remove && rm_r < 2.0 && cx.focus_visible() && cx.is_focused(&rm_key);
+        let boxed = rm_r * 4.0 >= side;
+        let ring = inner_remove && !boxed && cx.focus_visible() && cx.is_focused(&rm_key);
         let (line, line_w) = if ring {
             (c.focus_ring, 2.0)
         } else {
@@ -404,11 +407,11 @@ impl<S: 'static> Tag<S> {
                 Color::WHITE
             };
             let mut badge = row()
-                .h(self.size.height() - 8.0)
+                .h(side)
                 .shrink(0.0)
                 .align(Align::Center)
                 .pad_xy(7.0, 0.0)
-                .radius(Inset::fit(self.size.height(), pill_r, self.size.height() - 8.0).radius)
+                .radius(rm_r)
                 .fill(lead_fill)
                 .child(
                     text(lead)
@@ -519,7 +522,7 @@ impl<S: 'static> Tag<S> {
                 .press(t, Press::Compact)
                 .animate(snappy(t));
             let x = |color: Color| icon(Builtin::Close).size(side - 6.0).color(color).el();
-            rm = if rm_r >= 2.0 {
+            rm = if boxed {
                 // Room for a box concentric with the tag: it lights under the pointer.
                 rm.radius(rm_r)
                     .fill(Color::TRANSPARENT)
@@ -543,7 +546,7 @@ impl<S: 'static> Tag<S> {
                 )
             };
             let mut rm = pressable(t, rm.on_press_with(move |s, a| remove(s, a)), false);
-            if rm_r < 2.0 {
+            if !boxed {
                 rm = rm.focus_ring(Color::TRANSPARENT);
             }
             pill = pill.child(rm);
