@@ -59,14 +59,17 @@ settle
 expect line-chart-note text = "Selected point 3"
 snapshot forms_data-line-chart-light
 
-# The week of energy: hovering a sample opens the readout of all three series, in light and
-# dark; a drag across the plot zooms to it, and the button shows the week again.
+# The week of energy: hovering a sample reads out all three series in the legend under a time
+# badge, in light and dark; a drag across the plot zooms to it, and the button shows the week
+# again.
 scroll content-scroll 280
 settle
 hover line-chart-energy:hit:60
 settle
-expect line-chart-energy:tip:0 w > 0
-expect line-chart-energy:tip:2 w > 0
+expect line-chart-energy:badge w > 0
+expect line-chart-energy:legend:0:value w > 0
+expect line-chart-energy:legend:2:value w > 0
+expect-missing line-chart-energy:tip
 snapshot forms_data-line-chart-hover-light
 dark on
 settle
@@ -99,10 +102,36 @@ hover line-chart-forecast:hit:12
 settle
 expect line-chart-forecast:dot:0:0 w > 0
 expect line-chart-forecast:dot:2:1 w > 0
+expect line-chart-forecast:tip w > 0
 snapshot forms_data-line-chart-forecast-light
-scroll content-scroll -1500
-settle
 move -10 -10
+settle
+
+# A year: the switch zooms to a day and back. The states hold the card at its height; an error
+# offers to try again.
+scroll content-scroll 1280
+settle
+press line-chart-view:1
+settle
+expect-missing line-chart-year:hit:20
+press line-chart-view:0
+settle
+press line-chart-state:2
+settle
+expect line-chart-framed:retry w > 0
+snapshot forms_data-line-chart-states-light
+press line-chart-framed:retry
+settle
+expect-missing line-chart-framed:retry
+press line-chart-state:3
+settle
+dark on
+settle
+snapshot forms_data-line-chart-states-dark
+dark off
+press line-chart-state:0
+settle
+scroll content-scroll -2780
 settle
 
 press nav:/data/line-bar-chart

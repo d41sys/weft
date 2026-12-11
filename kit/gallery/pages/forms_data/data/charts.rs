@@ -309,12 +309,12 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
                 .color(load_c)
                 .area(true)
                 .unit("kW")
-                .mark(SeriesMark::Mean, "Mean"),
+                .format(ValueFormat::Number(1)),
             LineSeries::new("Solar", week.clone().map(pv_kw))
                 .color(pv_c)
                 .area(true)
                 .unit("kW")
-                .mark(SeriesMark::Max, "Peak"),
+                .format(ValueFormat::Number(1)),
             LineSeries::new("Battery", soc_percent(week.clone()))
                 .color(soc_c)
                 .unit("%")
@@ -435,6 +435,7 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
     .height(240.0)
     .hidden(d.forecast_hidden.iter().copied())
     .on_toggle(|s: &mut App, _, i| toggle_hidden(&mut st(s).forecast_hidden, i))
+    .tooltip(true)
     .active(d.forecast_hover)
     .on_hover(|s: &mut App, _, idx| st(s).forecast_hover = idx)
     .build(cx);
@@ -460,7 +461,26 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
     .on_hover(|s: &mut App, _, idx| st(s).price_hover = idx)
     .build(cx);
 
-    // A year of hourly load and solar: 8,760 samples a series, drawn from bucket extremes.
+    // A year of hourly load and solar: 8,760 samples a series, drawn from bucket extremes. The
+    // switch zooms to a day and back; a click on the year opens its day.
+    let shown_day = d
+        .year_zoom
+        .window()
+        .filter(|(a, b)| b - a < 24)
+        .map(|(a, _)| a / 24);
+    let views = ["Year", "Day"];
+    let view_pick = Segmented::new("line-chart-view", "View", views)
+        .selected(Some(usize::from(shown_day.is_some())))
+        .on_select(|s: &mut App, _, i| {
+            let d = st(s);
+            if i == 1 {
+                let day = d.year_hover.unwrap_or(WEEK_FROM + 24) / 24;
+                d.year_zoom.show(day * 24, day * 24 + 23);
+            } else {
+                d.year_zoom.reset();
+            }
+        })
+        .build(cx);
     let year = LineChart::new(
         "line-chart-year",
         "Load and solar, 2026, hourly",
@@ -484,6 +504,14 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
     )
     .active(d.year_hover)
     .on_hover(|s: &mut App, _, idx| st(s).year_hover = idx)
+    .on_select(|s: &mut App, a, idx| {
+        let d = st(s);
+        if d.year_zoom.window().is_some() {
+            a.view_unchanged();
+        } else {
+            d.year_zoom.show(idx / 24 * 24, idx / 24 * 24 + 23);
+        }
+    })
     .build(cx);
 
     // The states, which keep the plot's height.
@@ -511,7 +539,8 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
     .value_format(ValueFormat::Number(0))
     .time_axis(TimeAxis::new((YEAR_START_DAY + 165) * 86_400, hour))
     .loading(d.line_state == 1, "Loading the load")
-    .error(d.line_state == 2, "The meter did not answer. Try again.")
+    .error(d.line_state == 2, "The meter did not answer.")
+    .on_retry("Try again", |s: &mut App, _| st(s).line_state = 0)
     .empty_state("No readings for this day")
     .height(160.0)
     .build(cx);
@@ -519,13 +548,13 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
     DocPage::of("line-chart")
         .example(
             Example::new("line-chart-week", "Energy over a week", energy)
-                .description("Load and solar in kW with the battery's charge in % on a second axis. Hover for the readout, point at a legend entry to light its series, press one to hide it, and drag across the plot or the strip under it to zoom.")
+                .description("Load and solar in kW with the battery's charge in % on a second axis. Hover and the legend reads out each value under a badge with the time; point at or tab to a legend entry to light its series, press one to hide it, and drag across the plot or the strip under it to zoom.")
                 .code(
                     r#"LineChart::new("energy", "Community energy, one week", [
     LineSeries::new("Load", load).area(true).unit("kW")
-        .mark(SeriesMark::Mean, "Mean"),
+        .format(ValueFormat::Number(1)),
     LineSeries::new("Solar", solar).area(true).unit("kW")
-        .mark(SeriesMark::Max, "Peak"),
+        .format(ValueFormat::Number(1)),
     LineSeries::new("Battery", soc).unit("%").end_axis(true),
 ])
 .time_axis(TimeAxis::new(start_secs, 3600))
@@ -539,7 +568,8 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
 .build(cx)"#,
                 )
                 .note("The time axis ticks on round times, every three hours to every four weeks, and writes the date at midnight.")
-                .note("The readout keeps to the side of the crosshair with room; on_emphasis fades every other series while a legend entry is pointed at.")
+                .note("The legend is the readout: its figures roll to each value in a slot that never moves, and a hidden series' entry fades. on_emphasis fades every other series while an entry is pointed at or focused.")
+                .note("A fill is as strong as its line is high; lines morph to new values, as when a series is hidden and the axes change.")
                 .note("The second axis' ticks fall on the first one's gridlines, and each axis names its units once above it.")
                 .note("A double click on the plot or Escape on the strip shows everything again; the strip takes the arrows, Home, End, + and −."),
         )
@@ -586,7 +616,7 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
 .reference(6.0, "Export limit")
 .build(cx)"#,
                 )
-                .note("Each legend value sits in a slot as wide as the series' widest value, so hovering never moves the legend."),
+                .note("tooltip(true) adds a readout card beside the crosshair, which keeps to the side with room."),
         )
         .example(
             Example::new("line-chart-price", "Marks and a format per series", price_chart)
@@ -601,8 +631,16 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
                 ),
         )
         .example(
-            Example::new("line-chart-hourly", "A year of hourly values", year)
-                .description("8,760 samples a series: past 1,200 in view a line runs through the means of 500 buckets over the band of their extremes, so every peak shows and the paths stay small. Zoom in to see the days.")
+            Example::new(
+                "line-chart-hourly",
+                "A year of hourly values",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s3)
+                    .child(view_pick)
+                    .child(year),
+            )
+                .description("8,760 samples a series: past 1,200 in view a line runs through the means of 500 buckets over the band of their extremes, so every peak shows and the paths stay small. Click a day, or switch to Day, to zoom in.")
                 .code(
                     r#"LineChart::new("year", "Load and solar, 2026, hourly", [
     LineSeries::new("Load", load).unit("kW"),   // 8,760 values
@@ -610,6 +648,8 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
 ])
 .time_axis(TimeAxis::new(jan_1_secs, 3600))
 .zoom(&s.zoom, |s: &mut App| &mut s.zoom, "Hours shown")
+// A click on the year opens its day.
+.on_select(|s: &mut App, _, i| s.zoom.show(i / 24 * 24, i / 24 * 24 + 23))
 .build(cx)"#,
                 ),
         )
@@ -623,11 +663,12 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
                     .child(state_pick)
                     .child(framed),
             )
-            .description("Loading, error and empty take the plot's place at its height, so the page does not jump when the data lands.")
+            .description("Loading pulses where the plot will be, an error offers to try again, and empty is a dashed outline: each takes the chart's place at its height, so the card never jumps.")
             .code(r#"LineChart::new("load", "Load, 15 June", [LineSeries::new("Load", values)])
     .title("Load")
     .loading(s.loading, "Loading the load")
-    .error(s.failed, "The meter did not answer. Try again.")
+    .error(s.failed, "The meter did not answer.")
+    .on_retry("Try again", |s: &mut App, _| s.failed = false)
     .empty_state("No readings for this day") // shown when values is empty
     .build(cx)"#),
         )
