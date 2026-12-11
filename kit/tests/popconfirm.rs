@@ -13,6 +13,7 @@ use weft_kit::{Button, Card, Popconfirm};
 
 struct Ui {
     open: bool,
+    confirm: &'static str,
 }
 
 fn view(s: &Ui, cx: &Cx) -> El<Ui> {
@@ -36,7 +37,7 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
         root = root.child(
             Popconfirm::new("pc", "anchor", "Revoke the production key?")
                 .description("Clients using it get 401 at once.")
-                .confirm_label("Revoke")
+                .confirm_label(s.confirm)
                 .on_cancel(|s: &mut Ui, _| s.open = false)
                 .build(cx),
         );
@@ -45,7 +46,15 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
 }
 
 fn open(dark: bool) -> Runtime<Ui> {
-    let mut rt = Runtime::new(Ui { open: true }, view, (720.0, 600.0), 1.0, false);
+    open_with(dark, "Revoke")
+}
+
+fn open_with(dark: bool, confirm: &'static str) -> Runtime<Ui> {
+    let ui = Ui {
+        open: true,
+        confirm,
+    };
+    let mut rt = Runtime::new(ui, view, (720.0, 600.0), 1.0, false);
     rt.set_theme(if dark { Theme::dark() } else { Theme::light() });
     rt.frame();
     rt.advance(1.0);
@@ -194,5 +203,30 @@ fn popconfirm_insets_mark_and_actions_follow_the_card() {
             near(panel.x, anchor.x),
             "dark={dark}: start-aligned with the anchor"
         );
+    }
+}
+
+#[test]
+fn a_long_action_widens_the_panel_and_stays_inside_it() {
+    for dark in [false, true] {
+        let mut rt = open(dark);
+        let short = rect(&mut rt, "pc");
+        let mut rt = open_with(dark, "Delete the key permanently");
+        let card = rect(&mut rt, "card");
+        let room = rect(&mut rt, "card-body").x - card.x;
+        let panel = rect(&mut rt, "pc");
+        let cancel = rect(&mut rt, "pc:cancel");
+        let confirm = rect(&mut rt, "pc:confirm");
+        assert!(panel.w > short.w, "dark={dark}: wider than {short:?}");
+        assert!(panel.w <= 360.5, "dark={dark}: bounded, {panel:?}");
+        assert!(
+            cancel.x >= panel.x + room - 0.5,
+            "dark={dark}: Cancel {cancel:?} inside {panel:?}"
+        );
+        assert!(
+            near(panel.x + panel.w - (confirm.x + confirm.w), room),
+            "dark={dark}: the action {confirm:?} keeps the room at the end of {panel:?}"
+        );
+        assert!(near(cancel.y, confirm.y), "dark={dark}: one row");
     }
 }

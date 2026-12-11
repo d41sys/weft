@@ -12,6 +12,10 @@ use crate::choice::Tone;
 use crate::look::{Action, overlay_surface, popover_enter, popover_exit};
 use crate::typography::{Heading, Text, TextInk, TypeSize};
 
+/// The widest a card-framed popover grows to hold its content (a long or translated action), from
+/// its width at the least.
+const CARD_MAX_W: f32 = 360.0;
+
 /// A card of content that opens against the element keyed `anchor` (a button the app draws, which
 /// has its `expanded` state to say so), with a title, a few words, and what the app puts in it.
 /// Return it where the view has it open, at the end of the root. The focus moves into it when it
@@ -116,7 +120,8 @@ impl<S: 'static> Popover<S> {
     }
 
     /// Draws it as a raised card (the card's frame, room and header type) instead of the
-    /// floating surface: for a panel that stands beside the cards of a page.
+    /// floating surface: for a panel that stands beside the cards of a page. Its width is then
+    /// the least it takes; it grows to hold a long action, up to [`CARD_MAX_W`].
     pub(crate) fn framed_as_card(mut self) -> Self {
         self.card = true;
         self
@@ -203,9 +208,13 @@ impl<S: 'static> Popover<S> {
                     .gap(4.0),
             )
             .press_through(true)
-            .w(self.width)
             .pad(room)
             .child(body);
+        card = if self.card {
+            card.min_w(self.width).max_w(CARD_MAX_W)
+        } else {
+            card.w(self.width)
+        };
         if let Some(d) = described {
             card = card.describe(d).described_by(format!("{key}:description"));
         }
