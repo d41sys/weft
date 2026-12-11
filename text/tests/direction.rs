@@ -5,7 +5,9 @@
 use std::sync::Arc;
 
 use weft_base::{Direction, TextAlign};
-use weft_text::{FontSystem, LayoutOptions, TextLayout, TextRun, TextStyle, first_strong};
+use weft_text::{
+    FontSystem, LayoutOptions, TextLayout, TextRun, TextStyle, contains_rtl, first_strong,
+};
 
 fn lay(text: &str, opts: LayoutOptions) -> Arc<TextLayout> {
     let mut fonts = FontSystem::new();
@@ -236,4 +238,44 @@ fn a_selection_across_two_directions_is_two_boxes() {
     let covered: f32 = rects.iter().map(|r| r.w).sum();
     let all: f32 = l.selection_rects(0..text.len()).iter().map(|r| r.w).sum();
     assert!(covered > 0.0 && covered < all);
+}
+
+#[test]
+fn contains_rtl_detects_alm_and_bidi_controls() {
+    assert_eq!(first_strong("\u{061C}123"), Some(Direction::Rtl));
+    assert!(contains_rtl("\u{061C}123"));
+    assert_eq!(first_strong("\u{200F}123"), Some(Direction::Rtl));
+    assert!(contains_rtl("\u{200F}123"));
+    assert!(contains_rtl("\u{202B}a"));
+    assert!(contains_rtl("\u{202E}a"));
+    assert!(contains_rtl("\u{2067}a"));
+    assert!(!contains_rtl("plain 123"));
+}
+
+#[test]
+fn non_finite_max_width_keeps_aligned_lines_and_glyphs_finite() {
+    let cases = [
+        ("hello\nwide line", Direction::Ltr, TextAlign::Center),
+        ("hello\nwide line", Direction::Ltr, TextAlign::Right),
+        ("hello\nwide line", Direction::Ltr, TextAlign::End),
+        (HEBREW, Direction::Rtl, TextAlign::Start),
+    ];
+    for (text, dir, align) in cases {
+        for mw in [Some(f32::INFINITY), Some(f32::NAN), Some(f32::NEG_INFINITY)] {
+            let l = lay(text, with(dir, align, mw));
+            assert!(!l.lines.is_empty());
+            for line in &l.lines {
+                assert!(
+                    line.x.is_finite(),
+                    "non-finite line.x for dir={dir:?} align={align:?} mw={mw:?}: {line:?}"
+                );
+            }
+            for glyph in &l.glyphs {
+                assert!(
+                    glyph.x.is_finite(),
+                    "non-finite glyph.x for dir={dir:?} align={align:?} mw={mw:?}: {glyph:?}"
+                );
+            }
+        }
+    }
 }

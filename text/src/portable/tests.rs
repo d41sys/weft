@@ -447,3 +447,55 @@ fn caret_positions_follow_clusters() {
     assert!((stops[3].1 - l.size.w).abs() < 0.01);
     assert_eq!(l.hit_test(weft_base::Point::new(stops[2].1 + 0.2, 4.0)), 2);
 }
+
+#[test]
+fn oversized_glyph_rasterize_returns_none_without_allocating_and_normal_large_glyphs_succeed() {
+    let mut e = engine();
+    let l = lay(&mut e, "I", &LayoutOptions::default());
+    let g = &l.glyphs[0];
+
+    // Huge font size well above MAX_RASTER_SIZE: rejected instantly without OOM.
+    assert!(
+        e.rasterize(GlyphRasterKey {
+            font: g.font,
+            id: g.id,
+            size_64: 100_000 * 64,
+            subpixel: 0,
+        })
+        .is_none()
+    );
+    assert!(
+        e.rasterize(GlyphRasterKey {
+            font: g.font,
+            id: g.id,
+            size_64: u32::MAX,
+            subpixel: 0,
+        })
+        .is_none()
+    );
+
+    // Font size within MAX_RASTER_SIZE whose scaled outline still exceeds MAX_EDGE (4096 px):
+    // rejected via outline bounds pre-check before swash allocates.
+    assert!(
+        e.rasterize(GlyphRasterKey {
+            font: g.font,
+            id: g.id,
+            size_64: 10_000 * 64,
+            subpixel: 0,
+        })
+        .is_none()
+    );
+
+    // Large legitimate glyph whose bitmap fits within MAX_EDGE still rasterizes cleanly.
+    let large = e
+        .rasterize(GlyphRasterKey {
+            font: g.font,
+            id: g.id,
+            size_64: 4000 * 64,
+            subpixel: 0,
+        })
+        .expect("large glyph under MAX_EDGE must still rasterize");
+    assert!(large.height > 2000 && large.height <= 4096);
+    assert!(large.width > 0 && large.width <= 4096);
+    assert!(large.data.iter().any(|&a| a > 200));
+}
