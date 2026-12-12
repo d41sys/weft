@@ -139,8 +139,9 @@ impl RuntimeCore {
         self.sys.double_click = seconds.filter(|s| s.is_finite() && *s > 0.0);
     }
 
-    /// How frames are paced: whether they wait for the display, and the cap for motion nobody
-    /// steers (`weft_platform::Pacing`). The window asks again after each frame.
+    /// How frames are paced: whether they wait for the display, the cap for motion nobody
+    /// steers, and the ceiling on every frame (`weft_platform::Pacing`). The window asks again
+    /// after each frame.
     pub fn set_pacing(&mut self, pacing: weft_platform::Pacing) {
         self.pacing = pacing;
     }
