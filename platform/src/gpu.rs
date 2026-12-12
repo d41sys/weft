@@ -381,6 +381,17 @@ impl Surf {
         true
     }
 
+    /// Lets `frames` frames wait to be shown behind the one on screen
+    /// (`frames::frame_latency`). True when that changed.
+    pub fn set_frame_latency(&mut self, frames: u32) -> bool {
+        if self.config.desired_maximum_frame_latency == frames {
+            return false;
+        }
+        self.config.desired_maximum_frame_latency = frames;
+        self.configure();
+        true
+    }
+
     /// Whether a present waits for the display's next refresh, which then paces the frames.
     pub fn waits_at_present(&self) -> bool {
         waits_at_present(self.config.present_mode)

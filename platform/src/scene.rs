@@ -798,6 +798,8 @@ struct Win {
     frame_at: Option<Instant>,
     /// The display's refresh, the cap and the input that lifts it.
     clock: FrameClock,
+    /// Calls for the frames of motion the display paces, in step with the screen's refresh.
+    link: Option<crate::frames::DisplayLink>,
     /// How the scene asked frames to be paced, as the window was last given it.
     pacing: Pacing,
     /// The settings the scene was last told.
@@ -1133,8 +1135,17 @@ impl Win {
             self.clock.set_cap(pacing.unsteered_fps);
             self.clock.set_max(pacing.max_fps);
         }
-        self.clock
-            .set_refresh(crate::frames::display_millihertz(&self.surf.window));
+        let millihertz = crate::frames::display_millihertz(&self.surf.window);
+        self.clock.set_refresh(millihertz);
+        if self
+            .surf
+            .set_frame_latency(crate::frames::frame_latency(millihertz))
+        {
+            self.surf.renderer.invalidate();
+        }
+        if let Some(link) = &mut self.link {
+            link.follow(&self.surf.window);
+        }
     }
 
     /// Tells the scene the languages the person prefers when they are not the ones it was last
@@ -1330,27 +1341,33 @@ impl Win {
             (scene.is_animating(), scene.frame_delay())
         };
         self.trim.drawn(Instant::now());
+        let mut by_link = false;
         if animating {
             self.last_tick = Some(now);
             match delay {
                 Some(delay) => self.wake_at = Some(now + Duration::from_secs_f32(delay)),
                 None => {
-                    // The display paces the frames, or the loop does where the present does not
-                    // wait for it; motion nobody steers is held to the cap.
+                    // The display paces the frames: its link calls for the next at the next
+                    // refresh, or the present waits for it; the loop paces them where the present
+                    // does not wait. Motion nobody steers is held to the cap.
                     let later = Instant::now();
-                    let due = self
-                        .clock
-                        .next_frame(now, later, self.surf.waits_at_present());
-                    if due <= later {
-                        self.surf.window.request_redraw();
-                    } else {
+                    let in_step = self.surf.waits_at_present();
+                    let due = self.clock.next_frame(now, later, in_step);
+                    if due > later {
                         self.frame_at = Some(due);
+                    } else if in_step && self.link.is_some() {
+                        by_link = true;
+                    } else {
+                        self.surf.window.request_redraw();
                     }
                 }
             }
         } else {
             self.last_tick = None;
             self.clock.reset_phase();
+        }
+        if let Some(link) = &mut self.link {
+            link.run(by_link);
         }
         self.sync_pacing();
         self.sync_ime(false);
@@ -1466,7 +1483,10 @@ impl Win {
             if self.wake_at.is_some() {
                 self.last_tick = None;
             }
-            self.surf.window.request_redraw();
+            // While the display link calls for frames, its next tick draws this.
+            if !self.link.as_ref().is_some_and(|l| l.running()) {
+                self.surf.window.request_redraw();
+            }
         }
         self.sync_ime(true);
         self.sync_a11y();
@@ -1779,6 +1799,12 @@ impl Host {
             wake_at: None,
             frame_at: None,
             clock: FrameClock::default(),
+            link: {
+                let proxy = self.proxy.clone();
+                crate::frames::DisplayLink::new(move || {
+                    drop(proxy.send_event(HostEvent::Frame(id)));
+                })
+            },
             pacing: Pacing::default(),
             system: SystemSettings::default(),
             locales: Vec::new(),
@@ -2358,6 +2384,16 @@ impl ApplicationHandler<HostEvent> for Host {
                     let scale = f64::from(win.scale);
                     win.tool.handle(&mut *win.scene.borrow_mut(), event, scale);
                     win.after_input();
+                }
+            }
+            HostEvent::Frame(id) => {
+                if let Some(win) = self.ids.get(&id).and_then(|w| self.wins.get_mut(w))
+                    && let Some(link) = &win.link
+                {
+                    link.taken();
+                    if link.running() {
+                        win.surf.window.request_redraw();
+                    }
                 }
             }
             HostEvent::Wake(id) => {

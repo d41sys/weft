@@ -10,7 +10,6 @@ media = [
     "dep:objc2-av-foundation",
     "dep:objc2-avf-audio",
     "dep:objc2-core-media",
-    "dep:objc2-core-video",
     "dep:dispatch2",
 ]
 
@@ -36,7 +35,7 @@ objc2-metal = { workspace = true, features = ["std", "MTLDevice", "MTLTexture", 
 objc2-av-foundation = { workspace = true, optional = true, features = ["std", "AVAsset", "AVMediaFormat", "AVMediaSelection", "AVMediaSelectionGroup", "AVPlayer", "AVPlayerItem", "AVPlayerItemOutput", "AVCaptureDevice", "block2", "dispatch2", "objc2-core-media", "objc2-core-video", "objc2-core-foundation"] }
 objc2-avf-audio = { workspace = true, optional = true, features = ["std", "AVAudioPlayer", "AVAudioRecorder", "AVAudioSettings"] }
 objc2-core-media = { workspace = true, optional = true, features = ["std", "CMTime"] }
-objc2-core-video = { workspace = true, optional = true, features = ["std", "CVBase", "CVBuffer", "CVImageBuffer", "CVPixelBuffer", "CVMetalTexture", "CVMetalTextureCache", "CVReturn", "objc2", "objc2-metal"] }
+objc2-core-video = { workspace = true, features = ["std", "CVBase", "CVBuffer", "CVDisplayLink", "CVImageBuffer", "CVPixelBuffer", "CVMetalTexture", "CVMetalTextureCache", "CVReturn", "objc2", "objc2-core-graphics", "objc2-metal"] }
 dispatch2 = { workspace = true, optional = true }
 objc2-core-foundation.workspace = true
 objc2-core-graphics.workspace = true

@@ -22,6 +22,9 @@ pub(crate) enum HostEvent {
     /// Something the scene of the window waits for came in from another thread (see
     /// `Scene::attach`); the window is the app's name for it.
     Wake(crate::windows::WindowId),
+    /// The display the window is on refreshed and its motion waits for that (see
+    /// `frames::DisplayLink`); the window is the app's name for it.
+    Frame(crate::windows::WindowId),
     /// An item the app made was chosen in a menu of the system.
     Menu(u32),
     /// The system asks the application to reopen (a click on its Dock icon).
