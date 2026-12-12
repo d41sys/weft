@@ -3,17 +3,20 @@
 //!
 //! A window that is animating draws frame after frame. What paces them is the display: a
 //! surface that presents in step with it (`Vsync::On`) makes the present wait for the next
-//! refresh, so the loop asks for the next frame at once; one that does not (`Vsync::Off`)
-//! would draw as fast as it can, so the loop waits for the next refresh itself. The refresh is
-//! the most the screen can show (`display_millihertz`): 120 Hz on a ProMotion screen, 144 or
-//! 240 on a fast external one. `Pacing::max_fps` brings every frame down to a lower rate, to
-//! save power or to measure. Motion that nobody is steering (a spinner, a looping animation: no
-//! input for a moment) needs no more than `Pacing::unsteered_fps` frames a second, whatever the
-//! display can show, and spends the rest of the time asleep. Input that changes what is drawn
-//! (a drag, a scroll, a key, a hover that lights something) lifts that cap at once, so dragging
-//! and scrolling follow the display; a pointer passing over things that do not answer it does
-//! not. While motion is held to the cap or the ceiling, its frames also serve whatever else falls
-//! due between them (a caret's blink, a timer), so nothing draws between two of them.
+//! refresh; where the system has a display link (`DisplayLink`, macOS) the next frame starts
+//! at the display's next refresh, otherwise the loop asks for it at once. One that does not
+//! present in step (`Vsync::Off`) would draw as fast as it can, so the loop waits for the next
+//! refresh itself. On a fast display a second frame may wait to be shown (`frame_latency`).
+//! The refresh is the most the screen can show (`display_millihertz`): 120 Hz on a ProMotion
+//! screen, 144 or 240 on a fast external one. `Pacing::max_fps` brings every frame down to a
+//! lower rate, to save power or to measure. Motion that nobody is steering (a spinner, a
+//! looping animation: no input for a moment) needs no more than `Pacing::unsteered_fps` frames
+//! a second, whatever the display can show, and spends the rest of the time asleep. Input that
+//! changes what is drawn (a drag, a scroll, a key, a hover that lights something) lifts that
+//! cap at once, so dragging and scrolling follow the display; a pointer passing over things
+//! that do not answer it does not. While motion is held to the cap or the ceiling, its frames
+//! also serve whatever else falls due between them (a caret's blink, a timer), so nothing
+//! draws between two of them.
 
 use web_time::{Duration, Instant};
 
@@ -228,6 +231,20 @@ impl FrameClock {
     }
 }
 
+/// How many frames may wait to be shown behind the one on screen, on a display of
+/// `refresh_millihertz`. One keeps input close to what is shown. On macOS from 144 Hz a frame
+/// lasts no more than 7 ms, so a second costs less than one frame does at 70 Hz, and it is
+/// needed there: the system gives back the drawable that was shown about 2.5 ms after a
+/// refresh, so with one frame in flight each frame of 5 ms at 200 Hz waits for it and misses
+/// refreshes. Elsewhere that was not measured, and one stays.
+pub(crate) fn frame_latency(refresh_millihertz: Option<u32>) -> u32 {
+    if cfg!(target_os = "macos") && refresh_millihertz.is_some_and(|mhz| mhz >= 144_000) {
+        2
+    } else {
+        1
+    }
+}
+
 /// The refresh of the display `window` is on, in millihertz, when the system says. On macOS it
 /// is the screen's `maximumFramesPerSecond`, the top rate a ProMotion or fast external screen
 /// can show and the one its own animation asks for; elsewhere, and where the screen does not
@@ -262,6 +279,178 @@ fn screen_top_fps(window: &winit::window::Window) -> Option<u32> {
         msg_send![&*screen, maximumFramesPerSecond]
     };
     u32::try_from(fps).ok().filter(|f| *f > 0)
+}
+
+/// Calls for a frame of a window at each refresh of the display it is on, so motion that the
+/// display paces starts each frame at a refresh rather than when the last present returned
+/// (macOS; elsewhere there is none). Stopped while nothing asks for frames at the display's
+/// rate. It is CoreVideo's link: the link a view or a screen makes keeps to 120 calls a second
+/// on a faster screen.
+#[cfg(target_os = "macos")]
+pub(crate) use link::DisplayLink;
+
+#[cfg(not(target_os = "macos"))]
+pub(crate) enum DisplayLink {}
+
+#[cfg(not(target_os = "macos"))]
+impl DisplayLink {
+    pub(crate) fn new(_call: impl Fn() + Send + Sync + 'static) -> Option<DisplayLink> {
+        None
+    }
+
+    pub(crate) fn running(&self) -> bool {
+        match *self {}
+    }
+
+    pub(crate) fn run(&mut self, _on: bool) {
+        match *self {}
+    }
+
+    pub(crate) fn taken(&self) {
+        match *self {}
+    }
+
+    pub(crate) fn follow(&mut self, _window: &winit::window::Window) {
+        match *self {}
+    }
+}
+
+#[cfg(target_os = "macos")]
+// CoreVideo's link is deprecated for the view's, which keeps to 120 a second (see above).
+#[allow(deprecated)]
+mod link {
+    use std::ffi::c_void;
+    use std::ptr::NonNull;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    use objc2::msg_send;
+    use objc2::rc::Retained;
+    use objc2::runtime::AnyObject;
+    use objc2_core_foundation::CFRetained;
+    use objc2_core_video::{CVDisplayLink, CVOptionFlags, CVReturn, CVTimeStamp, kCVReturnSuccess};
+    use objc2_foundation::NSString;
+    use winit::window::Window;
+
+    /// What the link's thread shares with the window.
+    struct Shared {
+        /// A call for a frame is on its way to the loop and not taken yet: the next refresh
+        /// sends none.
+        queued: AtomicBool,
+        call: Box<dyn Fn() + Send + Sync>,
+    }
+
+    pub(crate) struct DisplayLink {
+        link: CFRetained<CVDisplayLink>,
+        /// Dropped after `link`, which `Drop` stops first: its thread reads this.
+        shared: Arc<Shared>,
+        /// The display the link follows (`CGDirectDisplayID`); 0 before it is told.
+        display: u32,
+        running: bool,
+    }
+
+    /// Runs on the link's thread at each refresh.
+    unsafe extern "C-unwind" fn output(
+        _link: NonNull<CVDisplayLink>,
+        _now: NonNull<CVTimeStamp>,
+        _out: NonNull<CVTimeStamp>,
+        _flags: CVOptionFlags,
+        _flags_out: NonNull<CVOptionFlags>,
+        info: *mut c_void,
+    ) -> CVReturn {
+        // SAFETY: `info` is the link's `Shared`, which lives until the link is stopped.
+        let shared = unsafe { &*info.cast::<Shared>() };
+        if !shared.queued.swap(true, Ordering::AcqRel) {
+            (shared.call)();
+        }
+        kCVReturnSuccess
+    }
+
+    impl DisplayLink {
+        /// A link, stopped, that calls `call` on its own thread at each refresh; `None` where
+        /// the system makes none.
+        pub(crate) fn new(call: impl Fn() + Send + Sync + 'static) -> Option<DisplayLink> {
+            let mut raw: *mut CVDisplayLink = std::ptr::null_mut();
+            // SAFETY: `raw` is a place for the link made.
+            let made =
+                unsafe { CVDisplayLink::create_with_active_cg_displays(NonNull::from(&mut raw)) };
+            if made != kCVReturnSuccess {
+                return None;
+            }
+            // SAFETY: the link was just made, and its one reference is handed over.
+            let link = unsafe { CFRetained::from_raw(NonNull::new(raw)?) };
+            let shared = Arc::new(Shared {
+                queued: AtomicBool::new(false),
+                call: Box::new(call),
+            });
+            let info = Arc::as_ptr(&shared).cast_mut().cast::<c_void>();
+            // SAFETY: `output` has the callback's signature, and the `Shared` it is given
+            // outlives the link's thread: `Drop` stops the link before `shared` is dropped.
+            let set = unsafe { link.set_output_callback(Some(output), info) };
+            (set == kCVReturnSuccess).then_some(DisplayLink {
+                link,
+                shared,
+                display: 0,
+                running: false,
+            })
+        }
+
+        /// Whether it calls for frames now.
+        pub(crate) fn running(&self) -> bool {
+            self.running
+        }
+
+        /// Calls for frames at each refresh, or stops.
+        pub(crate) fn run(&mut self, on: bool) {
+            if self.running == on {
+                return;
+            }
+            self.running = on;
+            if on {
+                self.shared.queued.store(false, Ordering::Release);
+                self.link.start();
+            } else {
+                self.link.stop();
+            }
+        }
+
+        /// The loop took the last call: the next refresh may send another.
+        pub(crate) fn taken(&self) {
+            self.shared.queued.store(false, Ordering::Release);
+        }
+
+        /// Follows the display `window` is on now.
+        pub(crate) fn follow(&mut self, window: &Window) {
+            if let Some(display) = display_of(window)
+                && display != self.display
+            {
+                self.display = display;
+                self.link.set_current_cg_display(display);
+            }
+        }
+    }
+
+    impl Drop for DisplayLink {
+        fn drop(&mut self) {
+            self.link.stop();
+        }
+    }
+
+    /// The display id (`CGDirectDisplayID`) of the screen `window` is on.
+    fn display_of(window: &Window) -> Option<u32> {
+        let win = crate::panel::ns_window(window)?;
+        let key = NSString::from_str("NSScreenNumber");
+        // SAFETY: `screen` is an NSWindow getter answering an NSScreen or nil, whose
+        // `deviceDescription` is a dictionary; under "NSScreenNumber" it holds an NSNumber, read
+        // as an unsigned int, or nothing. On the main thread, where the window's events are.
+        unsafe {
+            let screen: Option<Retained<AnyObject>> = msg_send![&*win, screen];
+            let info: Option<Retained<AnyObject>> = msg_send![&*screen?, deviceDescription];
+            let number: Option<Retained<AnyObject>> = msg_send![&*info?, objectForKey: &*key];
+            let id: u32 = msg_send![&*number?, unsignedIntValue];
+            Some(id)
+        }
+    }
 }
 
 /// The present mode a choice of vsync comes to among the modes the surface offers.
@@ -441,5 +630,16 @@ mod tests {
             base
         );
         assert_eq!(base.with_overrides(None, Some("fast"), Some("fast")), base);
+    }
+
+    #[test]
+    fn only_a_fast_display_lets_a_second_frame_wait() {
+        assert_eq!(frame_latency(None), 1);
+        assert_eq!(frame_latency(Some(60_000)), 1);
+        assert_eq!(frame_latency(Some(120_000)), 1);
+        assert_eq!(frame_latency(Some(143_856)), 1);
+        let fast = if cfg!(target_os = "macos") { 2 } else { 1 };
+        assert_eq!(frame_latency(Some(144_000)), fast);
+        assert_eq!(frame_latency(Some(200_000)), fast);
     }
 }
