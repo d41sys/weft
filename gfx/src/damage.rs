@@ -320,6 +320,12 @@ pub(crate) const MAX_RECTS: usize = 8;
 /// Two damaged rectangles are one when their union is not much larger than the two together.
 const MERGE_WASTE: f32 = 1.3;
 
+/// What a rectangle of its own costs beyond its pixels (a plan of the list, a pass, a
+/// submission: about 0.3 ms of the CPU each), as the logical area worth redrawing to save one.
+/// Changes this close are redrawn together: a row of spinners is one rectangle, two corners of
+/// a window stay two.
+const PASS_AREA: f32 = 128.0 * 128.0;
+
 fn area(r: &Rect) -> f32 {
     r.w.max(0.0) * r.h.max(0.0)
 }
@@ -422,7 +428,8 @@ fn cheap(a: &Rect, b: &Rect) -> bool {
         return false;
     }
     let ua = area(&u);
-    let limit = (area(a) + area(b)) * MERGE_WASTE;
+    let together = area(a) + area(b);
+    let limit = (together * MERGE_WASTE).max(together + PASS_AREA);
     ua.is_finite() && limit.is_finite() && ua <= limit
 }
 
@@ -589,6 +596,22 @@ mod tests {
         assert_eq!(rects.len(), 2, "{rects:?}");
         // Each holds its square and no more than a few px around it.
         assert!(rects.iter().all(|r| r.w < 30.0 && r.h < 30.0), "{rects:?}");
+    }
+
+    #[test]
+    fn a_row_of_small_changes_with_gaps_between_is_one_rectangle() {
+        // Five spinners in a row, 40 px apart: the gaps cost less to redraw than four more
+        // passes would.
+        let row = |color: Color| {
+            list(
+                (0..5)
+                    .map(|i| rect(i as f32 * 60.0, 200.0, color))
+                    .collect(),
+            )
+        };
+        let rects = damage_rects(&row(A), &row(B));
+        assert_eq!(rects.len(), 1, "{rects:?}");
+        assert!(contains(&rects[0], &Rect::new(0.0, 200.0, 260.0, 20.0)));
     }
 
     #[test]

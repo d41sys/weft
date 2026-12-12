@@ -9,8 +9,11 @@
 //! 240 on a fast external one. `Pacing::max_fps` brings every frame down to a lower rate, to
 //! save power or to measure. Motion that nobody is steering (a spinner, a looping animation: no
 //! input for a moment) needs no more than `Pacing::unsteered_fps` frames a second, whatever the
-//! display can show, and spends the rest of the time asleep. Input (the pointer, the keys, the
-//! wheel) lifts that cap at once, so dragging and scrolling follow the display.
+//! display can show, and spends the rest of the time asleep. Input that changes what is drawn
+//! (a drag, a scroll, a key, a hover that lights something) lifts that cap at once, so dragging
+//! and scrolling follow the display; a pointer passing over things that do not answer it does
+//! not. While motion is held to the cap or the ceiling, its frames also serve whatever else falls
+//! due between them (a caret's blink, a timer), so nothing draws between two of them.
 
 use web_time::{Duration, Instant};
 

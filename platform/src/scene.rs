@@ -1449,9 +1449,10 @@ impl Win {
     }
 
     /// After input: the pointer shape follows the scene, and a frame is asked for only when
-    /// the scene has something new to draw.
+    /// the scene has something new to draw. Only such input steers motion (lifts the cap on
+    /// motion nobody steers): a pointer passing over things that do not answer it is not
+    /// following anything on screen.
     fn after_input(&mut self) {
-        self.clock.steer(Instant::now());
         self.start_drag_out();
         self.sync_appearance();
         let cursor = self.scene.borrow().cursor();
@@ -1460,6 +1461,7 @@ impl Win {
             self.surf.window.set_cursor(icon(cursor));
         }
         if self.scene.borrow().is_dirty() {
+            self.clock.steer(Instant::now());
             // What came in restarts a blink: time before it does not count towards the next.
             if self.wake_at.is_some() {
                 self.last_tick = None;
@@ -1566,11 +1568,14 @@ impl Win {
     }
 
     /// The earliest moment the window is to be woken, for a frame it can draw or its idle trim.
+    /// While motion is paced (`frame_at`), its next frame serves what else falls due before it
+    /// (a blink, a timer): waking for that as well would draw a frame between two of the
+    /// motion's, past the cap.
     fn deadline(&self, can_draw: bool) -> Option<Instant> {
-        let (wake, frame) = if can_draw {
-            (self.wake_at, self.frame_at)
-        } else {
-            (None, None)
+        let (wake, frame) = match (can_draw, self.frame_at) {
+            (false, _) => (None, None),
+            (true, Some(frame)) => (None, Some(frame)),
+            (true, None) => (self.wake_at, None),
         };
         #[cfg(mobile)]
         let touch = self.touch_at;
