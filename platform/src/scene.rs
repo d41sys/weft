@@ -1568,13 +1568,20 @@ impl Win {
     }
 
     /// The earliest moment the window is to be woken, for a frame it can draw or its idle trim.
-    /// While motion is paced (`frame_at`), its next frame serves what else falls due before it
-    /// (a blink, a timer): waking for that as well would draw a frame between two of the
-    /// motion's, past the cap.
+    /// While motion is paced (`frame_at`), its next frame serves what else falls due shortly
+    /// before it (a blink, a timer): waking for that as well would draw a frame between two of
+    /// the motion's, past the cap. What falls due longer before it (under a low ceiling) is
+    /// woken for, so a tooltip's delay is not stretched by a frame of a few a second.
     fn deadline(&self, can_draw: bool) -> Option<Instant> {
+        /// The longest a wake waits for the next frame of paced motion: a frame of 30 a second.
+        const SERVED_WITHIN: Duration = Duration::from_millis(34);
         let (wake, frame) = match (can_draw, self.frame_at) {
             (false, _) => (None, None),
-            (true, Some(frame)) => (None, Some(frame)),
+            (true, Some(frame)) => (
+                self.wake_at
+                    .filter(|w| frame.saturating_duration_since(*w) > SERVED_WITHIN),
+                Some(frame),
+            ),
             (true, None) => (self.wake_at, None),
         };
         #[cfg(mobile)]
