@@ -48,6 +48,8 @@ const MAX_GROUPS: usize = 40;
 const MAX_DASHES_PER_SEG: usize = 128;
 /// Dash elements emitted across an entire diagram, most.
 const MAX_TOTAL_DASHES: usize = 2_048;
+/// Class suffixes (`:::name`) accepted on one node, most.
+const MAX_NODE_CLASSES: usize = 8;
 
 // ---- The model ----
 
@@ -198,10 +200,9 @@ pub(crate) fn parse(src: &str) -> Option<Diagram> {
         }
     }
     let head = loop {
-        match lines.next()? {
-            "" => {}
-            l if l.starts_with("%%") => {}
-            l => break l,
+        let line = strip_inline_comment(lines.next()?).trim();
+        if !line.is_empty() {
+            break line;
         }
     };
     let rest: Vec<&str> = lines.collect();
@@ -400,9 +401,21 @@ impl FlowReader {
                 break;
             }
         }
-        // A class given with `:::name` is not used.
-        if c.eat(":::") {
+        // Class suffixes (`:::c1:::c2`, with optional spaces) are read and not used.
+        let mut classes = 0usize;
+        loop {
+            let saved = c.i;
+            c.space();
+            if !c.eat(":::") {
+                c.i = saved;
+                break;
+            }
+            if classes >= MAX_NODE_CLASSES {
+                return None;
+            }
+            c.space();
             c.id()?;
+            classes += 1;
         }
         self.node(id, label)
     }
@@ -425,8 +438,13 @@ impl FlowReader {
         let mut c = Cur { s: line, i: 0 };
         let first = line.split_whitespace().next().unwrap_or("");
         match first {
-            "style" | "classDef" | "class" | "linkStyle" | "click" | "direction" | "accTitle"
-            | "accDescr" => return Some(()),
+            "style" | "classDef" | "class" | "linkStyle" | "click" | "direction" => {
+                return Some(());
+            }
+            w if is_meta_directive(w) => return Some(()),
+            "title" if !starts_like_flow_continuation(line["title".len()..].trim_start()) => {
+                return Some(());
+            }
             "subgraph" => {
                 if self.open.len() >= MAX_GROUPS || self.flow.groups.len() >= MAX_GROUPS {
                     return None;
@@ -610,6 +628,50 @@ fn link(c: &mut Cur<'_>) -> Option<(Spec, String)> {
     Some(((line, start, end.0), label))
 }
 
+/// Trims an inline `%% ...` comment from `line`, ignoring `%%` inside double-quoted strings.
+fn strip_inline_comment(line: &str) -> &str {
+    let b = line.as_bytes();
+    let mut quoted = false;
+    let mut i = 0;
+    while i < b.len() {
+        match b[i] {
+            b'"' => {
+                quoted = !quoted;
+                i += 1;
+            }
+            b'%' if !quoted && b.get(i + 1) == Some(&b'%') => {
+                return &line[..i];
+            }
+            _ => i += 1,
+        }
+    }
+    line
+}
+
+/// Whether `word` is an accessibility or title metadata directive (`accTitle`, `accDescr`,
+/// or a colon-attached `accTitle:` / `accDescr:` / `title:` prefix).
+fn is_meta_directive(word: &str) -> bool {
+    matches!(word, "accTitle" | "accDescr")
+        || word.starts_with("accTitle:")
+        || word.starts_with("accDescr:")
+        || word.starts_with("title:")
+}
+
+/// Whether `rest` after a bare `title` token looks like a flowchart node/edge continuation
+/// (e.g. `title --> body`) rather than a `title <text>` metadata directive.
+fn starts_like_flow_continuation(rest: &str) -> bool {
+    rest.is_empty()
+        || rest.starts_with([';', '&', '<'])
+        || rest.starts_with(":::")
+        || rest.starts_with("--")
+        || rest.starts_with("==")
+        || rest.starts_with("-.")
+        || ((rest.starts_with('o') || rest.starts_with('x'))
+            && (rest[1..].starts_with("--")
+                || rest[1..].starts_with("==")
+                || rest[1..].starts_with("-.")))
+}
+
 fn flow(dir: Dir, lines: &[&str]) -> Option<Flow> {
     let mut r = FlowReader {
         flow: Flow {
@@ -622,9 +684,10 @@ fn flow(dir: Dir, lines: &[&str]) -> Option<Flow> {
         open: Vec::new(),
     };
     for line in lines {
+        let line = strip_inline_comment(line);
         for stmt in split_statements(line) {
             let stmt = stmt.trim();
-            if stmt.is_empty() || stmt.starts_with("%%") {
+            if stmt.is_empty() {
                 continue;
             }
             r.statement(stmt)?;
@@ -674,8 +737,11 @@ fn sequence(lines: &[&str]) -> Option<Sequence> {
         }
     };
     for line in lines {
-        let line = line.trim_end_matches(';').trim();
-        if line.is_empty() || line.starts_with("%%") {
+        let line = strip_inline_comment(line)
+            .trim()
+            .trim_end_matches(';')
+            .trim();
+        if line.is_empty() {
             continue;
         }
         let (word, rest) = line
@@ -695,7 +761,8 @@ fn sequence(lines: &[&str]) -> Option<Sequence> {
                 seq.people[k].actor = word == "actor";
             }
             "autonumber" => seq.numbered = true,
-            "activate" | "deactivate" | "title" | "accTitle" | "accDescr" => {}
+            "activate" | "deactivate" | "title" => {}
+            w if is_meta_directive(w) => {}
             "loop" | "alt" | "opt" | "par" | "critical" | "break" => {
                 depth += 1;
                 if depth > 6 {
@@ -2618,5 +2685,113 @@ mod tests {
         };
         let (_canvas, w, h) = emit::<()>(&scene, &t, m, "diag");
         assert!(w >= 70.0 && h >= 20.0);
+    }
+
+    #[test]
+    fn flow_and_sequence_ignore_accessibility_and_title_directives() {
+        let flow_src = "\
+flowchart TD
+  accTitle: Deploy flow
+  accDescr: Release pipeline stages
+  title Release overview
+  accTitle:CompactTitle
+  accDescr:CompactDescr
+  title: Colon title
+  A[Build] --> B[Deploy]
+";
+        let Some(Diagram::Flow(f)) = parse(flow_src) else {
+            panic!("expected flowchart with accessibility and title directives to parse");
+        };
+        assert_eq!(f.nodes.len(), 2);
+        assert_eq!(f.edges.len(), 1);
+        assert_eq!(f.nodes[0].label, "Build");
+        assert_eq!(f.nodes[1].label, "Deploy");
+
+        // A node literally named `title` still links normally.
+        let Some(Diagram::Flow(named_title)) = parse("flowchart TD\n  title --> body") else {
+            panic!("expected node named `title` to remain parseable");
+        };
+        assert_eq!(named_title.nodes.len(), 2);
+        assert_eq!(named_title.nodes[0].id, "title");
+        assert_eq!(named_title.edges.len(), 1);
+
+        let seq_src = "\
+sequenceDiagram
+  accTitle: Auth handshake
+  accDescr: Token exchange between client and server
+  title Auth flow
+  accTitle:TightTitle
+  accDescr:TightDescr
+  title: Colon title
+  Alice->>Bob: Request
+  Bob-->>Alice: Token
+";
+        let Some(Diagram::Sequence(s)) = parse(seq_src) else {
+            panic!("expected sequence diagram with accessibility and title directives to parse");
+        };
+        assert_eq!(s.people.len(), 2);
+        assert_eq!(s.steps.len(), 2);
+    }
+
+    #[test]
+    fn inline_comments_are_stripped_outside_quotes_and_preserved_inside_quotes() {
+        let flow_src = "\
+flowchart LR %% main pipeline
+  A[\"100%% ok\"] --> B %% trailing; comment
+  B --> C %% simple note
+";
+        let Some(Diagram::Flow(f)) = parse(flow_src) else {
+            panic!("expected flowchart with inline comments and quoted %% to parse");
+        };
+        assert_eq!(f.nodes.len(), 3);
+        assert_eq!(f.nodes[0].label, "100%% ok");
+        assert_eq!(f.edges.len(), 2);
+
+        let seq_src = "\
+sequenceDiagram %% handshake
+  Alice->>Bob: Hello %% inline note
+  Bob-->>Alice: \"100%% ok\" %% quoted percent preserved
+  Alice->>Bob: Done; %% comment after semicolon
+";
+        let Some(Diagram::Sequence(s)) = parse(seq_src) else {
+            panic!("expected sequence diagram with inline comments to parse");
+        };
+        assert_eq!(s.steps.len(), 3);
+        match &s.steps[0] {
+            Step::Message { label, .. } => assert_eq!(label, "Hello"),
+            other => panic!("unexpected step 0: {other:?}"),
+        }
+        match &s.steps[1] {
+            Step::Message { label, .. } => assert_eq!(label, "100%% ok"),
+            other => panic!("unexpected step 1: {other:?}"),
+        }
+        match &s.steps[2] {
+            Step::Message { label, .. } => assert_eq!(label, "Done"),
+            other => panic!("unexpected step 2: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn chained_node_class_suffixes_are_accepted_up_to_bound() {
+        let chained = "\
+flowchart TD
+  A[Start]:::primary:::bold --> B[End] :::secondary :::muted
+";
+        let Some(Diagram::Flow(f)) = parse(chained) else {
+            panic!("expected chained ::: class suffixes to parse");
+        };
+        assert_eq!(f.nodes.len(), 2);
+        assert_eq!(f.nodes[0].label, "Start");
+        assert_eq!(f.nodes[1].label, "End");
+        assert_eq!(f.edges.len(), 1);
+
+        let at_limit = "flowchart TD\n  A:::c1:::c2:::c3:::c4:::c5:::c6:::c7:::c8 --> B";
+        assert!(matches!(parse(at_limit), Some(Diagram::Flow(_))));
+
+        let over_limit = "flowchart TD\n  A:::c1:::c2:::c3:::c4:::c5:::c6:::c7:::c8:::c9 --> B";
+        assert!(parse(over_limit).is_none());
+
+        let malformed = "flowchart TD\n  A::: --> B";
+        assert!(parse(malformed).is_none());
     }
 }
