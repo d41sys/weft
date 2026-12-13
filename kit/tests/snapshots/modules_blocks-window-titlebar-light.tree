@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft kit"
-   text @29,53,214,16 t="333 components"
+   text @29,53,214,16 t="339 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,2344
-   navigation #nav @21,133,230,3090 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2548
+   navigation #nav @21,133,230,3294 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -73,8 +73,8 @@ generic @0,0,1100,900
     button #nav:group:modules @21,673,230,32 lb="Modules" tab
      text @31,681,188,16 t="Modules"
      image @227,682,14,14 deco
-    generic #nav:group:modules:wrap @21,707,230,2480
-     generic #nav:group:modules:body @21,707,230,2480
+    generic #nav:group:modules:wrap @21,707,230,2684
+     generic #nav:group:modules:body @21,707,230,2684
       link #nav:/modules/code-block @21,707,230,32 lb="CodeBlock" tab
        text @47,715,194,16 t="CodeBlock"
       link #nav:/modules/kbar @21,741,230,32 lb="Kbar" tab
@@ -221,10 +221,22 @@ generic @0,0,1100,900
        text @47,3129,194,16 t="WindowTitlebar"
       link #nav:/modules/settings-blocks @21,3155,230,32 lb="SettingsBlocks" tab
        text @47,3163,194,16 t="SettingsBlocks"
-    button #nav:group:blocks @21,3189,230,32 lb="Blocks" tab
-     text @31,3197,188,16 t="Blocks"
-     image @227,3198,14,14 deco
-    generic #nav:group:blocks:wrap @21,3223,230,0
+      link #nav:/modules/trace-timeline @21,3189,230,32 lb="TraceTimeline" tab
+       text @47,3197,194,16 t="TraceTimeline"
+      link #nav:/modules/stacktrace-view @21,3223,230,32 lb="StacktraceView" tab
+       text @47,3231,194,16 t="StacktraceView"
+      link #nav:/modules/question-wizard @21,3257,230,32 lb="QuestionWizard" tab
+       text @47,3265,194,16 t="QuestionWizard"
+      link #nav:/modules/suggestion-chips @21,3291,230,32 lb="SuggestionChips" tab
+       text @47,3299,194,16 t="SuggestionChips"
+      link #nav:/modules/phased-checklist @21,3325,230,32 lb="PhasedChecklist" tab
+       text @47,3333,194,16 t="PhasedChecklist"
+      link #nav:/modules/subagent-row @21,3359,230,32 lb="SubagentRow" tab
+       text @47,3367,194,16 t="SubagentRow"
+    button #nav:group:blocks @21,3393,230,32 lb="Blocks" tab
+     text @31,3401,188,16 t="Blocks"
+     image @227,3402,14,14 deco
+    generic #nav:group:blocks:wrap @21,3427,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Modules / WindowTitlebar"
