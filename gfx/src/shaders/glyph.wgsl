@@ -47,9 +47,11 @@ fn atlas_texel(in: GO) -> vec4<f32> {
     var d = 0.0;
     if is_sdf {
         let dim = max(vec2<f32>(textureDimensions(atlas)), vec2<f32>(1.0));
-        let sw = f32(in.mt.w >> 16u);
-        let sh = f32(in.mt.w & 0xffffu);
-        let uv = (vec2<f32>(f32(in.mt.x), f32(in.mt.y)) + in.uv * vec2<f32>(sw, sh)) / dim;
+        let base = vec2<f32>(f32(in.mt.x), f32(in.mt.y));
+        let size = vec2<f32>(f32(in.mt.w >> 16u), f32(in.mt.w & 0xffffu));
+        let lo = base + vec2<f32>(0.5);
+        let hi = max(base + size - vec2<f32>(0.5), lo);
+        let uv = clamp(base + in.uv * size, lo, hi) / dim;
         d = textureSampleLevel(atlas, atlas_samp, uv, 0.0).r - 0.5;
     }
     let w = max(fwidth(d), 0.008);
