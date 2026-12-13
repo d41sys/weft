@@ -233,20 +233,25 @@ const ENTITIES: &[(&str, char)] = &[
 /// name. Nothing is run, fetched or looked up, and there is no tree: one pass over the bytes,
 /// looking ahead only for the end of what it is skipping.
 pub fn html_to_text(html: &str) -> String {
-    let html = clamp_utf8(html, CLIPBOARD_LIMIT);
+    html_to_text_with_limit(clamp_utf8(html, CLIPBOARD_LIMIT), CLIPBOARD_LIMIT)
+}
+
+fn html_to_text_with_limit(html: &str, limit: usize) -> String {
     let b = html.as_bytes();
-    let mut out = String::with_capacity(html.len().min(1 << 16));
+    let mut out = String::with_capacity(html.len().min(limit).min(1 << 16));
     let mut gap = Gap::None;
     let mut pre = 0u32;
     let mut i = 0;
-    while i < b.len() && out.len() < CLIPBOARD_LIMIT {
+    'outer: while i < b.len() && out.len() < limit {
         match b[i] {
             b'<' if is_tag_start(b, i) => {
                 i = tag(html, i, &mut gap, &mut pre);
             }
             b'&' => {
                 let (c, used) = reference(html, i);
-                put(&mut out, &mut gap, pre > 0, c);
+                if !put(&mut out, &mut gap, pre > 0, c, limit) {
+                    break;
+                }
                 i += used;
             }
             _ => {
@@ -256,10 +261,9 @@ pub fn html_to_text(html: &str) -> String {
                     .position(|&c| c == b'<' || c == b'&')
                     .map_or(b.len(), |p| i + p.max(1));
                 for c in html[i..end].chars() {
-                    if out.len() >= CLIPBOARD_LIMIT {
-                        break;
+                    if !put(&mut out, &mut gap, pre > 0, c, limit) {
+                        break 'outer;
                     }
-                    put(&mut out, &mut gap, pre > 0, c);
                 }
                 i = end;
             }
@@ -287,23 +291,43 @@ fn is_tag_start(b: &[u8], i: usize) -> bool {
 }
 
 /// Adds the character `c`: white space is a gap that the next other character settles.
-fn put(out: &mut String, gap: &mut Gap, pre: bool, c: char) {
+/// Literal NUL bytes are ignored without disturbing `gap`. Returns `false` if appending `c`
+/// (together with any pending separator) would exceed `limit`.
+fn put(out: &mut String, gap: &mut Gap, pre: bool, c: char, limit: usize) -> bool {
+    if c == '\0' {
+        return true;
+    }
     if c.is_ascii_whitespace() && !pre {
         *gap = (*gap).max(Gap::Space);
-        return;
+        return true;
     }
-    if !out.is_empty() {
+    let sep = if out.is_empty() {
+        ""
+    } else {
         match *gap {
-            Gap::None => {}
-            Gap::Space => out.push(' '),
-            Gap::Tab => out.push('\t'),
-            Gap::Line => out.push('\n'),
-            Gap::Paragraph => out.push_str("\n\n"),
+            Gap::None => "",
+            Gap::Space => " ",
+            Gap::Tab => "\t",
+            Gap::Line => "\n",
+            Gap::Paragraph => "\n\n",
         }
+    };
+    // A no-break space is a space that stays one.
+    let out_ch = if c == '\u{a0}' { ' ' } else { c };
+    if out
+        .len()
+        .saturating_add(sep.len())
+        .saturating_add(out_ch.len_utf8())
+        > limit
+    {
+        return false;
+    }
+    if !sep.is_empty() {
+        out.push_str(sep);
     }
     *gap = Gap::None;
-    // A no-break space is a space that stays one.
-    out.push(if c == '\u{a0}' { ' ' } else { c });
+    out.push(out_ch);
+    true
 }
 
 /// Handles the tag, comment or declaration that begins at `i` and returns where the text goes
@@ -522,7 +546,10 @@ pub fn rtf_to_text(rtf: &str) -> String {
     if !rtf.starts_with("{\\rtf") {
         return String::new();
     }
-    let rtf = clamp_utf8(rtf, CLIPBOARD_LIMIT);
+    rtf_to_text_with_limit(clamp_utf8(rtf, CLIPBOARD_LIMIT), CLIPBOARD_LIMIT)
+}
+
+fn rtf_to_text_with_limit(rtf: &str, limit: usize) -> String {
     #[derive(Clone, Copy)]
     struct Group {
         skip: bool,
@@ -530,7 +557,7 @@ pub fn rtf_to_text(rtf: &str) -> String {
         fallback: usize,
     }
     let b = rtf.as_bytes();
-    let mut out = String::with_capacity(rtf.len().min(1 << 16));
+    let mut out = String::with_capacity(rtf.len().min(limit).min(1 << 16));
     let mut stack: Vec<Group> = Vec::new();
     let mut cur = Group {
         skip: false,
@@ -540,7 +567,7 @@ pub fn rtf_to_text(rtf: &str) -> String {
     let mut pass = 0usize;
     let mut high: Option<u16> = None;
     let mut i = 0;
-    while i < b.len() && out.len() < CLIPBOARD_LIMIT {
+    while i < b.len() && out.len() < limit {
         match b[i] {
             b'{' => {
                 if stack.len() >= RTF_DEPTH {
@@ -564,7 +591,16 @@ pub fn rtf_to_text(rtf: &str) -> String {
                 match c {
                     b'\\' | b'{' | b'}' => {
                         i += 1;
-                        rtf_char(&mut out, cur.skip, &mut pass, &mut high, char::from(c));
+                        if !rtf_char(
+                            &mut out,
+                            cur.skip,
+                            &mut pass,
+                            &mut high,
+                            char::from(c),
+                            limit,
+                        ) {
+                            break;
+                        }
                     }
                     b'\'' => {
                         let hex = rtf
@@ -576,7 +612,9 @@ pub fn rtf_to_text(rtf: &str) -> String {
                                 0x80..=0x9f => CP1252[usize::from(v - 0x80)],
                                 v => char::from(v),
                             };
-                            rtf_char(&mut out, cur.skip, &mut pass, &mut high, ch);
+                            if !rtf_char(&mut out, cur.skip, &mut pass, &mut high, ch, limit) {
+                                break;
+                            }
                         } else {
                             i += 1;
                         }
@@ -588,15 +626,21 @@ pub fn rtf_to_text(rtf: &str) -> String {
                     }
                     b'~' => {
                         i += 1;
-                        rtf_char(&mut out, cur.skip, &mut pass, &mut high, ' ');
+                        if !rtf_char(&mut out, cur.skip, &mut pass, &mut high, ' ', limit) {
+                            break;
+                        }
                     }
                     b'_' => {
                         i += 1;
-                        rtf_char(&mut out, cur.skip, &mut pass, &mut high, '-');
+                        if !rtf_char(&mut out, cur.skip, &mut pass, &mut high, '-', limit) {
+                            break;
+                        }
                     }
                     b'\n' | b'\r' => {
                         i += 1;
-                        rtf_char(&mut out, cur.skip, &mut pass, &mut high, '\n');
+                        if !rtf_char(&mut out, cur.skip, &mut pass, &mut high, '\n', limit) {
+                            break;
+                        }
                     }
                     c if c.is_ascii_alphabetic() => {
                         let end = i + b[i..]
@@ -637,7 +681,9 @@ pub fn rtf_to_text(rtf: &str) -> String {
                             _ => None,
                         };
                         if let Some(ch) = literal {
-                            rtf_char(&mut out, cur.skip, &mut pass, &mut high, ch);
+                            if !rtf_char(&mut out, cur.skip, &mut pass, &mut high, ch, limit) {
+                                break;
+                            }
                         } else if word == "uc" {
                             cur.fallback =
                                 param.map_or(1, |n| (n.max(0) as usize).min(RTF_MAX_FALLBACK));
@@ -658,6 +704,9 @@ pub fn rtf_to_text(rtf: &str) -> String {
                                 (_, u) => char::from_u32(u32::from(u)),
                             };
                             if let Some(ch) = ch {
+                                if out.len().saturating_add(ch.len_utf8()) > limit {
+                                    break;
+                                }
                                 out.push(ch);
                             }
                             pass = cur.fallback;
@@ -672,7 +721,9 @@ pub fn rtf_to_text(rtf: &str) -> String {
             _ => {
                 let ch = rtf[i..].chars().next().unwrap_or('\u{fffd}');
                 i += ch.len_utf8();
-                rtf_char(&mut out, cur.skip, &mut pass, &mut high, ch);
+                if !rtf_char(&mut out, cur.skip, &mut pass, &mut high, ch, limit) {
+                    break;
+                }
             }
         }
     }
@@ -680,19 +731,32 @@ pub fn rtf_to_text(rtf: &str) -> String {
     out
 }
 
-/// Adds `c` unless the group is dropped, it is a stand-in for a `\uN`, or it is NUL.
-fn rtf_char(out: &mut String, skip: bool, pass: &mut usize, high: &mut Option<u16>, c: char) {
+/// Adds `c` unless the group is dropped, it is a stand-in for a `\uN`, it is NUL, or appending it
+/// would exceed `limit`. Returns `false` once `limit` would be exceeded.
+fn rtf_char(
+    out: &mut String,
+    skip: bool,
+    pass: &mut usize,
+    high: &mut Option<u16>,
+    c: char,
+    limit: usize,
+) -> bool {
     if skip {
-        return;
+        return true;
     }
     if *pass > 0 {
         *pass -= 1;
-        return;
+        return true;
     }
     *high = None;
-    if c != '\0' {
-        out.push(c);
+    if c == '\0' {
+        return true;
     }
+    if out.len().saturating_add(c.len_utf8()) > limit {
+        return false;
+    }
+    out.push(c);
+    true
 }
 
 // ---- Files ----
@@ -1088,5 +1152,78 @@ mod tests {
         assert_eq!(path_of_file_url("file:///tmp/a\0b"), None);
         assert_eq!(path_of_file_url("file://localhost/tmp/%00"), None);
         assert_eq!(path_of_file_url("file://ééééé/a"), None);
+    }
+
+    #[test]
+    fn html_drops_literal_nul_and_never_overshoots_limit_or_dangles_gap() {
+        assert_eq!(html_to_text("a\0b"), "ab");
+        assert_eq!(html_to_text("\0"), "");
+        assert_eq!(html_to_text("<pre>a\0b</pre>"), "ab");
+        assert_eq!(html_to_text("<p>a</p>\0<p>b</p>"), "a\n\nb");
+        assert_eq!(html_to_text("a \0 b"), "a b");
+
+        let cases = [
+            "a<p>😀</p>",
+            "a<p>b</p>",
+            "a<div>€</div>",
+            "<table><tr><td>a</td><td>😀</td></tr></table>",
+            "a b c 😀",
+            "<pre>a\0😀b</pre>",
+            "a<p>&euro;</p>",
+        ];
+        for html in cases {
+            let full = html_to_text(html);
+            assert!(!full.contains('\0'));
+            for limit in 0..=full.len() + 4 {
+                let capped = html_to_text_with_limit(html, limit);
+                assert!(
+                    capped.len() <= limit,
+                    "html={html:?} limit={limit} got len={} ({capped:?})",
+                    capped.len()
+                );
+                assert!(!capped.contains('\0'));
+                assert!(
+                    full.starts_with(&capped),
+                    "html={html:?} limit={limit} capped={capped:?} not prefix of full={full:?}"
+                );
+                if capped.len() < full.len() && !html.contains("<pre>") {
+                    assert!(
+                        !capped.ends_with("\n\n")
+                            && !capped.ends_with('\n')
+                            && !capped.ends_with('\t')
+                            && !capped.ends_with(' '),
+                        "dangling separator in capped={capped:?} for html={html:?} limit={limit}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn rtf_never_overshoots_limit_across_escapes_and_surrogates() {
+        let cases = [
+            r"{\rtf1 a\u-10179?\u-8704?b}",
+            r"{\rtf1 a\'80b}",
+            "{\\rtf1 a\0😀b}",
+            r"{\rtf1 a\emdash b}",
+            r"{\rtf1 a\u8212?b}",
+        ];
+        for rtf in cases {
+            let full = rtf_to_text(rtf);
+            assert!(!full.contains('\0'));
+            for limit in 0..=full.len() + 4 {
+                let capped = rtf_to_text_with_limit(rtf, limit);
+                assert!(
+                    capped.len() <= limit,
+                    "rtf={rtf:?} limit={limit} got len={} ({capped:?})",
+                    capped.len()
+                );
+                assert!(!capped.contains('\0'));
+                assert!(
+                    full.starts_with(&capped),
+                    "rtf={rtf:?} limit={limit} capped={capped:?} not prefix of full={full:?}"
+                );
+            }
+        }
     }
 }
