@@ -422,6 +422,21 @@ pub struct GpuUse {
     pub buffer_bytes: u64,
 }
 
+/// Cache and GPU memory statistics for rasterized vector path coverage masks.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct MaskCacheStats {
+    /// Number of live `1024 × 1024` R8 path-mask atlas pages.
+    pub atlas_pages: u32,
+    /// Number of cached path masks currently packed into atlas pages.
+    pub atlas_masks: u32,
+    /// Number of cached oversized or scissor-clipped path masks held in standalone R8 textures.
+    pub standalone_masks: u32,
+    /// Total GPU memory in bytes held by mask atlas pages and standalone mask textures.
+    pub bytes: u64,
+    /// Cumulative number of CPU path-mask rasterizations performed since creation or `release`.
+    pub rasterizations: u64,
+}
+
 /// The colour space the pixels of a frame are in: what the surface (or the picture read back) is
 /// told its numbers mean.
 ///
@@ -902,6 +917,11 @@ impl Renderer {
         self.stats
     }
 
+    /// Cache and GPU memory statistics for rasterized vector path masks.
+    pub fn mask_cache_stats(&self) -> MaskCacheStats {
+        self.masks.stats()
+    }
+
     /// Layers of the last frame, for inspectors: (id, bounds in window space, has backdrop).
     pub fn last_layers(&self) -> Vec<(u64, Rect, bool)> {
         self.layers.clone()
@@ -1162,6 +1182,7 @@ impl Renderer {
                                 Bind::Tex(t) => Some(&self.pool.get(t).bind),
                                 Bind::Adv(i) => Some(&self.scratch.adv[i]),
                                 Bind::Mask(k) => self.masks.bind(k),
+                                Bind::MaskAtlas(page) => self.masks.page_bind(page),
                                 Bind::None => None,
                             };
                             let Some(bg) = bg else { continue };
