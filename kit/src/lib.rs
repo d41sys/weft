@@ -45,6 +45,7 @@
 mod action_bar;
 mod agent_chat;
 mod agent_studio;
+mod agent_trace;
 mod agent_ui;
 mod ai_mascot;
 mod ai_ops;
@@ -72,6 +73,7 @@ mod chart_parts;
 mod chat_ui;
 mod check;
 mod check_tree;
+mod checklist;
 mod choice;
 mod code_block;
 mod code_editor;
@@ -177,6 +179,7 @@ mod popover;
 mod popup_list;
 mod progress;
 mod prompt_grid;
+mod question_wizard;
 mod radio_cards;
 mod range_slider;
 mod result_view;
@@ -212,6 +215,7 @@ mod social;
 mod sortable;
 mod split;
 mod split_button;
+mod stacktrace;
 mod status_bar;
 mod status_indicator;
 mod strength;
@@ -220,6 +224,7 @@ mod style_overlay;
 mod style_panel;
 mod submit_button;
 mod suggest;
+mod suggestions;
 mod surface;
 mod tab_bar;
 mod tab_group;
@@ -264,16 +269,18 @@ pub use agent_studio::{
     CoworkerQueue, CoworkerTask, GenBlock, GenUiRenderer, PlanAnnotator, PlanLine, PlanMark,
     PrototypePinStage, ReviewPin, parse_genui_dsl,
 };
+pub use agent_trace::{TraceStatus, TraceStep, TraceTimeline, TraceTimelineLabels};
 pub use agent_ui::{
-    ReasoningCard, ReasoningStep, ReasoningStepStatus, SearchHit, SourceCitation, ToolCall,
-    ToolCallCard, ToolCallWords, ToolDetail, ToolStatus,
+    ApprovalScope, ReasoningCard, ReasoningStep, ReasoningStepStatus, SearchHit, SourceCitation,
+    ToolCall, ToolCallCard, ToolCallWords, ToolDetail, ToolStatus,
 };
 pub use ai_mascot::{AiMascot, MascotPose, MascotState, mascot_pose};
 pub use ai_ops::{
     AgentHandoffCard, AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry, CitationSource,
     ContextAttachment, ContextMeter, ContextSegment, HandoffStatus, InlineCitationCard, StackFrame,
-    TestCaseEntry, TestCaseStatus, TestResultsPanel, checkpoint_delta_summary,
-    context_utilization_pct, filter_test_cases, fmt_tokens, test_pass_rate,
+    SubagentLabels, SubagentRow, SubagentStats, SubagentStatus, TestCaseEntry, TestCaseStatus,
+    TestResultsPanel, checkpoint_delta_summary, context_utilization_pct, filter_test_cases,
+    fmt_tokens, test_pass_rate,
 };
 pub use alignment_matrix::{AlignPos, AlignmentMatrix};
 pub use angle_slider::AngleSlider;
@@ -324,13 +331,17 @@ pub use chart_parts::{
     toggle_hidden,
 };
 pub use chat_ui::{
-    ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, EmojiPickerModel,
-    FormErrorItem, FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant,
-    VoiceVisualizer, WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
+    ChatMessage, ConversationItem, DeliveryStatus, EmojiCategory, EmojiItem, EmojiPicker,
+    EmojiPickerModel, FormErrorItem, FormErrorSummary, MessageRole, TypingIndicator, VoiceState,
+    VoiceVariant, VoiceVisualizer, WorkingIndicator, default_emojis, filter_emojis,
+    voice_bar_levels,
 };
 pub use check::{Check, Checkbox, RadioGroup, Switch, SwitchSize};
 pub use check::{RadioButton, RadioSize};
 pub use check_tree::{CheckTree, CheckTreeNode, toggle_check_node};
+pub use checklist::{
+    ChecklistItem, ChecklistLabels, ChecklistMode, ChecklistPhase, ChecklistState, PhasedChecklist,
+};
 pub use choice::{Choice, Tone};
 pub use code_block::{
     CodeBlock, CodeTab, LineMark, LineNumberGutter, LineSelection, code_lines, diff_marks,
@@ -489,6 +500,9 @@ pub use popover::Popover;
 pub use popup_list::{PopupItem, PopupList};
 pub use progress::{ProgressBar, ProgressCircle, Skeleton, Spinner, SpinnerVariant};
 pub use prompt_grid::{PromptCard, PromptGrid};
+pub use question_wizard::{
+    QuestionWizard, QuestionWizardLabels, WizardMode, WizardOption, WizardQuestion,
+};
 pub use radio_cards::{RadioCard, RadioCards};
 pub use range_slider::{RangeHandle, RangeSlider, RangeSliderEvent, RangeSliderModel};
 pub use result_view::{ResultKind, ResultView};
@@ -546,6 +560,7 @@ pub use social::{
 pub use sortable::{SortableItem, SortableList, SortableMove};
 pub use split::{Split, SplitAxis, SplitModel};
 pub use split_button::SplitButton;
+pub use stacktrace::{StacktraceLabels, StacktraceView, TraceFrame};
 pub use status_bar::{StatusBar, StatusBarItem};
 pub use status_indicator::{StatusIndicator, StatusSize, StatusState};
 pub use strength::{PasswordStrength, Spoiler, StrengthScore};
@@ -561,6 +576,7 @@ pub use style_panel::{
 };
 pub use submit_button::SubmitButton;
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
+pub use suggestions::{SuggestionChip, SuggestionChips, SuggestionLayout};
 pub use surface::{Banner, BannerVariant, EmptyState};
 pub use tab_bar::{TabBadge, TabBar, TabBarItem};
 pub use tab_group::{GroupedTab, TabGroupSpec, TabGroups};
@@ -874,17 +890,18 @@ pub mod modules {
         CoworkerQueue, CoworkerTask, GenBlock, GenUiRenderer, PlanAnnotator, PlanLine, PlanMark,
         PrototypePinStage, ReviewPin, parse_genui_dsl,
     };
+    pub use crate::agent_trace::{TraceStatus, TraceStep, TraceTimeline, TraceTimelineLabels};
     pub use crate::agent_ui::{
-        ReasoningCard, ReasoningStep, ReasoningStepStatus, SearchHit, SourceCitation, ToolCall,
-        ToolCallCard, ToolCallWords, ToolDetail, ToolStatus,
+        ApprovalScope, ReasoningCard, ReasoningStep, ReasoningStepStatus, SearchHit,
+        SourceCitation, ToolCall, ToolCallCard, ToolCallWords, ToolDetail, ToolStatus,
     };
     pub use crate::ai_mascot::{AiMascot, MascotPose, MascotState, mascot_pose};
     pub use crate::ai_ops::{
         AgentHandoffCard, AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry,
         CitationSource, ContextAttachment, ContextMeter, ContextSegment, HandoffStatus,
-        InlineCitationCard, StackFrame, TestCaseEntry, TestCaseStatus, TestResultsPanel,
-        checkpoint_delta_summary, context_utilization_pct, filter_test_cases, fmt_tokens,
-        test_pass_rate,
+        InlineCitationCard, StackFrame, SubagentLabels, SubagentRow, SubagentStats, SubagentStatus,
+        TestCaseEntry, TestCaseStatus, TestResultsPanel, checkpoint_delta_summary,
+        context_utilization_pct, filter_test_cases, fmt_tokens, test_pass_rate,
     };
     pub use crate::ansi_terminal::{
         AnsiTerminal, AnsiTerminalLabels, AnsiTerminalModel, CursorStyle, encode_key_event,
@@ -908,9 +925,14 @@ pub mod modules {
     };
     pub use crate::calendar_schedule::{CalendarEvent, CalendarSchedule, ScheduleDay};
     pub use crate::chat_ui::{
-        ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, EmojiPickerModel,
-        FormErrorItem, FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant,
-        VoiceVisualizer, WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
+        ChatMessage, ConversationItem, DeliveryStatus, EmojiCategory, EmojiItem, EmojiPicker,
+        EmojiPickerModel, FormErrorItem, FormErrorSummary, MessageRole, TypingIndicator,
+        VoiceState, VoiceVariant, VoiceVisualizer, WorkingIndicator, default_emojis, filter_emojis,
+        voice_bar_levels,
+    };
+    pub use crate::checklist::{
+        ChecklistItem, ChecklistLabels, ChecklistMode, ChecklistPhase, ChecklistState,
+        PhasedChecklist,
     };
     pub use crate::code_editor::{CodeEditor, IndentStyle, matching_bracket};
     pub use crate::command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};
@@ -957,6 +979,9 @@ pub mod modules {
     pub use crate::og_card::{OgCard, OgData, OgDirection, OgPart, OgSize, og_host};
     pub use crate::page::Page;
     pub use crate::prompt_grid::{PromptCard, PromptGrid};
+    pub use crate::question_wizard::{
+        QuestionWizard, QuestionWizardLabels, WizardMode, WizardOption, WizardQuestion,
+    };
     pub use crate::rich_text_editor::{
         RichAction, RichFormat, RichLayout, RichTextEditor, RichTextModel, RichTextToolbar,
         apply_rich_action, rich_format,
@@ -974,6 +999,7 @@ pub mod modules {
         ShareButton, ShareTarget, ShareVia, SocialLink, SocialLinks, encode_uri_component,
         share_intent,
     };
+    pub use crate::stacktrace::{StacktraceLabels, StacktraceView, TraceFrame};
     pub use crate::studio_collab::{
         MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
         PeerCursorStage, PhotoViewer, PhotoViewerItem, PhotoViewerLabels, Scrubber, ScrubberBlock,
@@ -986,6 +1012,7 @@ pub mod modules {
     };
     pub use crate::submit_button::SubmitButton;
     pub use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
+    pub use crate::suggestions::{SuggestionChip, SuggestionChips, SuggestionLayout};
     pub use crate::terminal::{Terminal, TerminalLine, TerminalModel};
     pub use crate::tile_map::{
         BundledTiles, Cluster, MapView, TILE_SIZE, TileId, TileMap, cluster, lonlat_to_px,

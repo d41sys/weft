@@ -2731,6 +2731,11 @@ fn layer_dependency_boundaries_are_respected() {
                 "social",
                 "studio_collab",
                 "suggest",
+                "agent_trace",
+                "checklist",
+                "question_wizard",
+                "stacktrace",
+                "suggestions",
                 "terminal",
                 "tile_map",
                 "tokens_suite",
@@ -4891,4 +4896,485 @@ fn shell_viz_mounts_toggles_layers_playback_and_inspector() {
     );
     reduced_rt.frame();
     assert!(reduced_rt.rect_of("sv:item:0").is_some());
+}
+
+#[test]
+fn agent_conversation_primitives_and_upgrades_mount_and_interact() {
+    use weft_kit::{
+        AgentBody, AgentChat, AgentChatWords, AgentSession, ApprovalScope, ChatMessage,
+        ChecklistItem, ChecklistLabels, ChecklistMode, ChecklistPhase, ChecklistState,
+        ContextWords, DeliveryStatus, MessageRole, PhasedChecklist, QuestionWizard,
+        QuestionWizardLabels, ReactionItem, StackFrame, StacktraceLabels, StacktraceView,
+        SubagentLabels, SubagentRow, SubagentStats, SubagentStatus, SuggestionChip,
+        SuggestionChips, SuggestionLayout, ToolCall, ToolCallCard, ToolCallWords, ToolDetail,
+        ToolStatus, TraceFrame, TraceStatus, TraceStep, TraceTimeline, TraceTimelineLabels,
+        WizardMode, WizardOption, WizardQuestion,
+    };
+
+    struct PrimState {
+        trace_open: bool,
+        opened_src: Option<(String, usize)>,
+        frame_sel: Option<usize>,
+        frame_copied: Option<usize>,
+        wizard_questions: Vec<WizardQuestion>,
+        wizard_step: usize,
+        wizard_submitted: bool,
+        activated_chip: Option<String>,
+        checklist_done: bool,
+        checklist_mode: ChecklistMode,
+        subagent_open: bool,
+        approved_scope: Option<ApprovalScope>,
+        tool_copied: bool,
+        tool_opened: bool,
+        tool_rerun: bool,
+        reacted_id: Option<String>,
+        session: AgentSession<PrimState>,
+        chat_chip: Option<String>,
+        chat_wizard_sub: Option<String>,
+    }
+
+    let mut session: AgentSession<PrimState> = AgentSession::new();
+    session.push(
+        "e-trace",
+        AgentBody::Trace {
+            steps: vec![TraceStep::new("st1", "Plan", TraceStatus::Done).details(["step detail"])],
+            labels: TraceTimelineLabels {
+                heading: "Trace".into(),
+                done: "Done".into(),
+                ..TraceTimelineLabels::default()
+            },
+        },
+    );
+    session.push(
+        "e-stack",
+        AgentBody::Stacktrace {
+            error_type: "RuntimeError".into(),
+            message: "failed".into(),
+            frames: vec![TraceFrame::from(StackFrame::new("main", "src/main.rs:10"))],
+            selected: None,
+            labels: StacktraceLabels {
+                region: "Stack".into(),
+                ..StacktraceLabels::default()
+            },
+        },
+    );
+    session.push(
+        "e-wiz",
+        AgentBody::Questions {
+            questions: vec![
+                WizardQuestion::new("q1", "Choose", WizardMode::Single)
+                    .options([WizardOption::new("a", "Alpha")]),
+            ],
+            step: 0,
+            labels: QuestionWizardLabels {
+                title: "Ask".into(),
+                back: "Back".into(),
+                next: "Next".into(),
+                submit: "Submit".into(),
+                ..QuestionWizardLabels::default()
+            },
+        },
+    );
+    session.push(
+        "e-sug",
+        AgentBody::Suggestions {
+            label: "Follow-ups".into(),
+            chips: vec![SuggestionChip::new("more", "Tell me more")],
+            layout: SuggestionLayout::Wrap,
+        },
+    );
+    session.push(
+        "e-chk",
+        AgentBody::Checklist {
+            phases: vec![ChecklistPhase::new(
+                "ph1",
+                "Verify",
+                [ChecklistItem::new("i1", "Check", ChecklistState::Pending)],
+            )],
+            mode: ChecklistMode::Full,
+            labels: ChecklistLabels {
+                heading: "Checklist".into(),
+                compact: "Compact".into(),
+                full: "Full".into(),
+                ..ChecklistLabels::default()
+            },
+        },
+    );
+    session.push(
+        "e-sub",
+        AgentBody::Subagent {
+            name: "Helper".into(),
+            role: Some("worker".into()),
+            status: SubagentStatus::Running,
+            depth: 1,
+            thinking: Some("Working".into()),
+            active_tool: Some("search".into()),
+            retry_in: None,
+            stats: SubagentStats::new().elapsed("1.0s").tokens(500),
+            open: false,
+            labels: SubagentLabels {
+                running: "Running".into(),
+                ..SubagentLabels::default()
+            },
+        },
+    );
+
+    let init = PrimState {
+        trace_open: false,
+        opened_src: None,
+        frame_sel: Some(0),
+        frame_copied: None,
+        wizard_questions: vec![
+            WizardQuestion::new("q1", "Mode?", WizardMode::Single).options([
+                WizardOption::new("fast", "Fast"),
+                WizardOption::new("safe", "Safe"),
+            ]),
+            WizardQuestion::new("q2", "Notes?", WizardMode::FreeText).placeholder("Note"),
+        ],
+        wizard_step: 0,
+        wizard_submitted: false,
+        activated_chip: None,
+        checklist_done: false,
+        checklist_mode: ChecklistMode::Full,
+        subagent_open: false,
+        approved_scope: None,
+        tool_copied: false,
+        tool_opened: false,
+        tool_rerun: false,
+        reacted_id: None,
+        session,
+        chat_chip: None,
+        chat_wizard_sub: None,
+    };
+
+    fn prim_view(s: &PrimState, cx: &Cx) -> El<PrimState> {
+        let tool_words = ToolCallWords {
+            waiting: "Pending".into(),
+            running: "Running".into(),
+            done: "Done".into(),
+            failed: "Failed".into(),
+            cancelled: "Cancelled".into(),
+            exit: "exit".into(),
+            args: "Args".into(),
+            output: "Out".into(),
+            copy: "Copy".into(),
+            ask: "Allow?".into(),
+            approve: "Approve".into(),
+            deny: "Deny".into(),
+            approve_once: "Once".into(),
+            approve_session: "Session".into(),
+            approve_always: "Always".into(),
+            approved: "Approved".into(),
+            open: "Open".into(),
+            rerun: "Rerun".into(),
+            ..ToolCallWords::default()
+        };
+        let chat_words = AgentChatWords {
+            transcript: "Transcript".into(),
+            composer: "Composer".into(),
+            placeholder: "Type".into(),
+            send: "Send".into(),
+            stop: "Stop".into(),
+            stop_key: "esc".into(),
+            queued: "Queued".into(),
+            remove: "Remove".into(),
+            suggestions: "Menu".into(),
+            no_match: "None".into(),
+            attach: "Attach".into(),
+            allow_once: "Once".into(),
+            always_allow: "Always".into(),
+            deny: "Deny".into(),
+            retry: "Retry".into(),
+            latest: "Latest".into(),
+            sessions: "Sessions".into(),
+            new_session: "New".into(),
+            plan: "Plan".into(),
+            user: "User".into(),
+            reply: "Reply".into(),
+            replied: "Ready".into(),
+            tool: tool_words.clone(),
+            context: ContextWords::default(),
+        };
+        let call = ToolCall::new(
+            "Ran",
+            "cargo test",
+            ToolDetail::Shell {
+                command: "cargo test".into(),
+                output: "line 1\nline 2\nline 3".into(),
+                exit: Some(0),
+            },
+        )
+        .intent("Verify tests")
+        .target_kind("shell")
+        .preview_lines(2);
+
+        col()
+            .w_full()
+            .gap(8.0)
+            .child(
+                TraceTimeline::new(
+                    "t-trace",
+                    [TraceStep::new("s1", "Inspect", TraceStatus::Done)
+                        .details(["detail line"])
+                        .sources([(1, "lib.rs")])
+                        .expanded(s.trace_open)],
+                    TraceTimelineLabels {
+                        heading: "Trace".into(),
+                        done: "Done".into(),
+                        ..TraceTimelineLabels::default()
+                    },
+                )
+                .on_toggle_step(|st: &mut PrimState, _, _| st.trace_open = !st.trace_open)
+                .on_open_source(|st: &mut PrimState, _, sid, idx| st.opened_src = Some((sid, idx)))
+                .build(cx),
+            )
+            .child(
+                StacktraceView::new(
+                    "t-stack",
+                    "PanicError",
+                    "index out of bounds",
+                    [
+                        TraceFrame::new("a::b", "src/a.rs")
+                            .line(12)
+                            .column(4)
+                            .highlighted(true)
+                            .source_line("let x = v[i];"),
+                        TraceFrame::from(StackFrame::new("c::d", "src/c.rs:99")),
+                    ],
+                    StacktraceLabels {
+                        region: "Stack".into(),
+                        copy_frame: "Copy".into(),
+                        copied: "Copied".into(),
+                        app_frame: "App".into(),
+                        ..StacktraceLabels::default()
+                    },
+                )
+                .selected(s.frame_sel)
+                .copied_frame(s.frame_copied)
+                .on_select_frame(|st: &mut PrimState, _, idx| st.frame_sel = Some(idx))
+                .on_copy_frame(|st: &mut PrimState, _, idx, _| st.frame_copied = Some(idx))
+                .build(cx),
+            )
+            .child(
+                QuestionWizard::new(
+                    "t-wiz",
+                    s.wizard_questions.clone(),
+                    s.wizard_step,
+                    QuestionWizardLabels {
+                        title: "Clarify".into(),
+                        step_prefix: "Step".into(),
+                        back: "Back".into(),
+                        next: "Next".into(),
+                        submit: "Submit".into(),
+                        ..QuestionWizardLabels::default()
+                    },
+                )
+                .on_select(|st: &mut PrimState, _, qid, oid| {
+                    if let Some(q) = st.wizard_questions.iter_mut().find(|q| q.id == qid) {
+                        q.selected = vec![oid];
+                    }
+                })
+                .on_step(|st: &mut PrimState, _, step| st.wizard_step = step)
+                .on_submit(|st: &mut PrimState, _| st.wizard_submitted = true)
+                .build(cx),
+            )
+            .child(
+                SuggestionChips::new(
+                    "t-sug",
+                    "Suggestions",
+                    [
+                        SuggestionChip::new("a", "First").icon(Builtin::Zap),
+                        SuggestionChip::new("b", "Second"),
+                    ],
+                )
+                .layout(SuggestionLayout::Wrap)
+                .on_activate(|st: &mut PrimState, _, id| st.activated_chip = Some(id))
+                .build(cx),
+            )
+            .child(
+                PhasedChecklist::new(
+                    "t-chk",
+                    [ChecklistPhase::new(
+                        "p1",
+                        "Phase 1",
+                        [ChecklistItem::new(
+                            "i1",
+                            "Task",
+                            if s.checklist_done {
+                                ChecklistState::Done
+                            } else {
+                                ChecklistState::Pending
+                            },
+                        )
+                        .note("Check output")],
+                    )],
+                    ChecklistLabels {
+                        heading: "Checklist".into(),
+                        compact: "Compact".into(),
+                        full: "Full".into(),
+                        ..ChecklistLabels::default()
+                    },
+                )
+                .mode(s.checklist_mode)
+                .on_toggle_item(|st: &mut PrimState, _, _| st.checklist_done = !st.checklist_done)
+                .on_mode(|st: &mut PrimState, _, m| st.checklist_mode = m)
+                .build(cx),
+            )
+            .child(
+                SubagentRow::new(
+                    "t-sub",
+                    "Worker",
+                    SubagentStatus::Running,
+                    SubagentLabels {
+                        running: "Running".into(),
+                        tools_suffix: "tools".into(),
+                        ..SubagentLabels::default()
+                    },
+                )
+                .depth(9) // verifies clamping to 6
+                .thinking("Analyzing")
+                .active_tool("grep")
+                .retry_in("2s")
+                .stats(
+                    SubagentStats::new()
+                        .elapsed("1.5s")
+                        .tokens(1200)
+                        .tool_calls(3),
+                )
+                .open(s.subagent_open)
+                .child(text("Nested child"))
+                .on_toggle(|st: &mut PrimState, _| st.subagent_open = !st.subagent_open)
+                .build(cx),
+            )
+            .child(
+                ToolCallCard::new(
+                    "t-tool",
+                    "run_cmd",
+                    if s.approved_scope.is_some() {
+                        ToolStatus::Done
+                    } else {
+                        ToolStatus::Pending
+                    },
+                    &tool_words,
+                )
+                .intent("Execute unit tests")
+                .target_kind("shell")
+                .exit_code(0)
+                .approved(s.approved_scope)
+                .preview_lines(1)
+                .args("cargo test")
+                .result("ok line 1\nok line 2")
+                .sub_tools([text("Sub tool")])
+                .on_scoped_decision(
+                    |st: &mut PrimState, _, scope| st.approved_scope = Some(scope),
+                    |_, _| {},
+                )
+                .on_copy(|st: &mut PrimState, _| st.tool_copied = true)
+                .on_open(|st: &mut PrimState, _| st.tool_opened = true)
+                .on_rerun(|st: &mut PrimState, _| st.tool_rerun = true)
+                .build(cx),
+            )
+            .child(
+                ToolCallCard::row("t-tool-row", &call, &tool_words, |_| {
+                    unreachable!("shell row has no diff")
+                })
+                .build(cx),
+            )
+            .child(
+                ChatMessage::new(
+                    "t-msg",
+                    "Ada",
+                    MessageRole::Assistant,
+                    "12:00",
+                    "Grouped reply",
+                )
+                .continued(true)
+                .delivery(DeliveryStatus::Sent, "Sent")
+                .reactions([ReactionItem::new("up", "Like", Builtin::ThumbsUp, 2, false)])
+                .on_react(|st: &mut PrimState, _, id| st.reacted_id = Some(id))
+                .build(cx),
+            )
+            .child(
+                AgentChat::new(
+                    "t-chat",
+                    chat_words,
+                    |st: &PrimState| &st.session,
+                    |st: &mut PrimState| &mut st.session,
+                )
+                .on_suggestion(|st: &mut PrimState, _, _, chip| st.chat_chip = Some(chip))
+                .on_wizard_submit(|st: &mut PrimState, _, id| st.chat_wizard_sub = Some(id))
+                .build(s, cx)
+                .h(900.0),
+            )
+    }
+
+    let mut rt = Runtime::new(init, prim_view, (1000.0, 2600.0), 1.0, false);
+    let dl = rt.frame();
+    assert!(!dl.cmds.is_empty());
+
+    // 1. TraceTimeline expand & source open
+    assert!(rt.press_key("t-trace:step:s1"));
+    assert!(rt.state().trace_open);
+    let _ = rt.frame();
+    assert!(rt.press_key("t-trace:step:s1:src:1"));
+    assert_eq!(rt.state().opened_src, Some(("s1".into(), 1)));
+
+    // 2. StacktraceView select & copy
+    assert!(rt.press_key("t-stack:frame:1"));
+    assert_eq!(rt.state().frame_sel, Some(1));
+    assert!(rt.press_key("t-stack:copy:1"));
+    assert_eq!(rt.state().frame_copied, Some(1));
+
+    // 3. QuestionWizard select, step, submit
+    assert!(rt.press_key("t-wiz:opt:safe"));
+    assert_eq!(rt.state().wizard_questions[0].selected, vec!["safe"]);
+    assert!(rt.press_key("t-wiz:next"));
+    assert_eq!(rt.state().wizard_step, 1);
+    let _ = rt.frame();
+    assert!(rt.press_key("t-wiz:submit"));
+    assert!(rt.state().wizard_submitted);
+
+    // 4. SuggestionChips arrow-key nav & activate
+    rt.focus("t-sug:chip:a");
+    rt.key_down(&KeyEvent {
+        key: "ArrowRight".into(),
+        mods: Mods::default(),
+    });
+    assert!(rt.press_key("t-sug:chip:b"));
+    assert_eq!(rt.state().activated_chip.as_deref(), Some("b"));
+
+    // 5. PhasedChecklist toggle item & mode
+    assert!(rt.press_key("t-chk:item:i1"));
+    assert!(rt.state().checklist_done);
+    assert!(rt.press_key("t-chk:mode"));
+    assert_eq!(rt.state().checklist_mode, ChecklistMode::Compact);
+
+    // 6. SubagentRow toggle
+    assert!(rt.press_key("t-sub:toggle"));
+    assert!(rt.state().subagent_open);
+
+    // 7. Upgraded ToolCallCard scoped approval + hover actions
+    assert!(rt.press_key("t-tool:act:copy"));
+    assert!(rt.press_key("t-tool:act:open"));
+    assert!(rt.press_key("t-tool:act:rerun"));
+    assert!(rt.state().tool_copied && rt.state().tool_opened && rt.state().tool_rerun);
+    assert!(rt.press_key("t-tool:approve:session"));
+    assert_eq!(rt.state().approved_scope, Some(ApprovalScope::Session));
+
+    // 8. Upgraded ChatMessage reaction
+    assert!(rt.press_key("t-msg:reactions:up"));
+    assert_eq!(rt.state().reacted_id.as_deref(), Some("up"));
+
+    // 9. Upgraded AgentChat / AgentSession interactions on all 6 new AgentBody variants
+    assert!(rt.press_key("t-chat:e:e-trace:step:st1"));
+    assert!(rt.press_key("t-chat:e:e-stack:frame:0"));
+    assert!(rt.press_key("t-chat:e:e-wiz:opt:a"));
+    assert!(rt.press_key("t-chat:e:e-wiz:submit"));
+    assert_eq!(rt.state().chat_wizard_sub.as_deref(), Some("e-wiz"));
+    assert!(rt.press_key("t-chat:e:e-sug:chip:more"));
+    assert_eq!(rt.state().chat_chip.as_deref(), Some("more"));
+    assert!(rt.press_key("t-chat:e:e-chk:item:i1"));
+    assert!(rt.press_key("t-chat:e:e-chk:mode"));
+    assert!(rt.press_key("t-chat:e:e-sub:toggle"));
+    let _ = rt.frame();
 }

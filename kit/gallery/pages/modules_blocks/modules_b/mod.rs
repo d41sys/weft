@@ -2,6 +2,7 @@
 //! owns the demo state of its pages, gathered here in [`ModulesBState`].
 
 mod agent_chat;
+mod agent_primitives;
 mod agents;
 mod blocks;
 mod business;
@@ -20,6 +21,7 @@ pub struct ModulesBState {
     pub studio: studio::StudioState,
     pub agents: agents::AgentsState,
     pub agent_chat: agent_chat::AgentChatState,
+    pub agent_primitives: agent_primitives::AgentPrimitivesState,
     pub chrome: chrome::ChromeState,
     pub blocks: blocks::BlocksState,
 }
@@ -64,6 +66,12 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "status-bar" => chrome::status_bar(s, cx),
         "window-titlebar" => chrome::window_titlebar(s, cx),
         "settings-blocks" => chrome::settings_blocks(s, cx),
+        "trace-timeline" => agent_primitives::trace_timeline(s, cx),
+        "stacktrace-view" => agent_primitives::stacktrace_view(s, cx),
+        "question-wizard" => agent_primitives::question_wizard(s, cx),
+        "suggestion-chips" => agent_primitives::suggestion_chips(s, cx),
+        "phased-checklist" => agent_primitives::phased_checklist(s, cx),
+        "subagent-row" => agent_primitives::subagent_row(s, cx),
         "hero-section" => blocks::hero_section(s, cx),
         "cta-banner" => blocks::cta_banner(s, cx),
         "family-footer" => blocks::family_footer(s, cx),
