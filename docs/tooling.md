@@ -1,0 +1,120 @@
+# Tooling and Testing
+
+How to run Weft apps headlessly, verify UI with scripts and snapshots, trace frame timings, iterate with live theme tokens, and package release bundles.
+
+## Running galleries and examples
+
+```sh
+cargo run -p weft-gallery                                         # open core gallery window
+cargo run -p weft-kit --bin kit-gallery                           # open 333-component kit gallery
+cargo run -p weft-kit --bin kit-gallery -- --page dashboard-block # open on a specific component page
+cargo run -p weft-gallery -- --snap out.png --size 1100x760       # render PNG headlessly (add --dark)
+cargo run -p weft-gallery -- --tree                               # dump element tree as JSON
+cargo run -p weft-gallery -- --script gallery/scripts/layout.weft # run a script headlessly
+cargo test --workspace                                            # run unit tests and script snapshots
+scripts/build-web.sh                                              # build gallery for WebGPU / WebGL2
+```
+
+`scripts/build-web.sh` outputs a static site under `target/web/gallery` (or `$CARGO_TARGET_DIR/web/gallery` when set). Serve it with any static file server, for example:
+
+```sh
+python3 -m http.server -d target/web/gallery
+```
+
+Web builds require `rustup target add wasm32-unknown-unknown` and the `wasm-bindgen` CLI version printed by the script when missing. For hosting your own web app, see [PORTING.md](../PORTING.md#the-web).
+
+## Scripts and snapshots
+
+A `.weft` script is a line-oriented sequence of test steps (`press`, `key`, `type`, `tick`, `settle`, `expect`, `snapshot`, and more); the first failing step exits with its file path and line number. The full command list lives in `weft`'s `script` module.
+
+- Prefix a script line with `coretext:` or `portable:` to run it only on that text engine.
+- `WEFT_UPDATE_SNAPSHOTS=1` updates expected snapshots instead of comparing against them.
+- `WEFT_NO_GPU=1` skips GPU rendering and checks element trees only.
+- `WEFT_FONTS=bundled` forces all text to use the font bundled in `weft-text`, producing deterministic layout across machines (used for `tests/snapshots/portable` and Linux/Windows CI).
+
+### System settings in scripts
+
+Scripts can simulate live OS accessibility and appearance settings:
+
+- `accent #rrggbb` (or `accent off`)
+- `contrast on|off`
+- `transparency on|off`
+- `text-scale <N>`
+
+See `gallery/scripts/settings.weft` and the gallery's System settings page for examples.
+
+## Development environment variables
+
+`WEFT_FONTS`, `WEFT_UPDATE_SNAPSHOTS`, `WEFT_NO_GPU`, `WEFT_FRAME_TRACE`, `WEFT_VSYNC`, `WEFT_FRAME_CAP`, `WEFT_MAX_FPS`, `WEFT_SELF_DRIVE`, and `WEFT_SELF_DRIVE_OUT` steer debug builds and are ignored in release builds.
+
+Library code reads them exclusively through `weft_base::dev::var`, which returns `None` unless `debug_assertions` is active or the `weft-base/dev-env` feature is explicitly enabled:
+
+```sh
+cargo test --release --workspace --features weft-base/dev-env
+```
+
+## Frame tracing
+
+Pass `--trace out.json` to any app launched via `Args::launch` to write a JSON report containing `frames`, `frames_total`, and `memory`:
+
+```sh
+cargo run -p weft-gallery -- --trace frames.json --script gallery/scripts/settings.weft
+```
+
+Each frame record includes:
+
+- Frame index, `total_ms`, and per-phase timings (`advance`, `view`, `rows`, `place`, `solve`, `collect`, `paint`, etc.).
+- Work counters (`views`, `layouts`, `texts_shaped`, `rows_built`, `lists_built`).
+- `why` the frame drew (`start`, `state`, `input`, `motion`, `resize`, `settings`, `tokens`, `pictures`, `events`).
+- `awake` reasons keeping the loop active (`motion`, `placing`, `blink`, `autoscroll`, `glide`, `pictures`, `pending`; empty when sleeping).
+- `draw_ms` (window thread present time; `null` in headless runs) and `gpu_ms` (GPU timestamp span from first render pass to final blit; `null` when unavailable).
+
+The `memory` section breaks down bytes held by owner: `text` layouts, decoded `pictures` (plus `gpu_bytes` after a window draws), `elements`, glyph `atlas`, offscreen `layers`, vertex/uniform `buffers`, and `heap` (when `weft::CountingAlloc` is installed as `#[global_allocator]`, as in `weft-gallery`).
+
+For streaming JSON-lines output without `--trace`, set `WEFT_FRAME_TRACE=1` (stderr) or a file path in debug builds. Programmatic APIs: `Runtime::trace_frames(sink)`, `Runtime::trace_document(sink)`, `finish_trace()`, and `Runtime::memory()`.
+
+## Frame budgets and step films
+
+- **Budgets:** `budget <ms>` inside a `.weft` script fails any step whose frame exceeds the threshold and reports the slowest phase (for example, `solve`). Lift it with `budget off`. Because timings depend on host speed, use budgets on machines with known performance (such as CI).
+- **Films:** `--film out/` with `--script` saves a PNG after each step (`0001-press-switch.png`, …). Passing a path ending in `.png` or `.apng` writes a single animated PNG at 700 ms per step. Requires GPU rendering (cannot be combined with `WEFT_NO_GPU=1`).
+
+## Live theme tokens
+
+Pass `--theme look.theme` to override theme tokens at runtime (or use the `theme-file <path>` script step):
+
+```ini
+colors.accent = #7c3aed
+spacing.s3 = 14
+text.md.size = 16
+radii.medium = 8
+
+[light]
+colors.page = #f4f4f6
+
+[dark]
+colors.page = #09090b
+
+[tune]
+card.w = 320
+```
+
+- In debug builds, saving the file hot-reloads tokens without restarting; syntax errors report their line number and leave the active theme unchanged. Release builds read the file once.
+- Views read custom `[tune]` values via `cx.tune("card.w", 320.0)` and `cx.tune_color("card.fill", Color::WHITE)` (only views that read a tune key re-run when it changes).
+- File tokens override the app theme and system accent; OS contrast and text-scale preferences still apply on top.
+
+## Release bundles
+
+Release packaging scripts output deliverables to `dist/`:
+
+| Target | Script | Output | Signing and notes |
+|---|---|---|---|
+| macOS | `scripts/bundle-macos.sh` | `Weft Gallery.app` + `.zip` | Ad-hoc signed by default. Set `WEFT_SIGN_IDENTITY="Developer ID Application: Name (TEAMID)"` for hardened runtime signing and `WEFT_NOTARY_PROFILE=<keychain profile>` (configured with `xcrun notarytool store-credentials`) to notarize and staple. |
+| Windows | `scripts/bundle-windows.ps1` | `weft-gallery-<version>-windows-x64.zip` | Embeds icon and DPI/long-path manifest via `gallery/build.rs`. Set `WEFT_SIGN_PFX` and `WEFT_SIGN_PASSWORD` to sign with `signtool`. |
+| Linux | `scripts/bundle-linux.sh` | `.tar.gz` (+ AppImage if `appimagetool` is on `PATH`) | Includes `.desktop` entry (`dev.weft.gallery`), icon, and `install.sh`. |
+| Web | `scripts/bundle-web.sh` | Static site folder | Same prerequisites as `scripts/build-web.sh`. |
+
+Each bundle script builds with `--release --locked` and runs a smoke script with `WEFT_FRAME_TRACE` set, failing if a release binary emits a trace. Icons live in `gallery/assets/icon` (generated by `scripts/make-icon.py`).
+
+## Publishing crates
+
+To stage, dry-run, or publish the `weft-ui` crate set to crates.io, see [scripts/publish-crates-readme.md](../scripts/publish-crates-readme.md) and `scripts/publish-crates.sh`.

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weft Workspace · Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f4f4f6;
+      --color-ink:     #09090b;
+      --color-muted:   #52525b;
+      --color-accent:  #b43a0a;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Weft Workspace</p>
+    <h1>Crate layers and dependency flow</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="weft-architecture-light-title weft-architecture-light-desc">
+        <title id="weft-architecture-light-title">Weft workspace crate architecture</title>
+        <desc id="weft-architecture-light-desc">Layered dependency graph of Weft crates from applications and the weft facade through weft-kit, weft-md, and weft-core down to engine crates and weft-base.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#52525b"/>
+          </marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#b43a0a"/>
+          </marker>
+        </defs>
+
+        <!-- Paper background -->
+        <rect width="100%" height="100%" fill="#f4f4f6"/>
+
+        <!-- Zone: Engine and host crates (drawn before arrows and nodes) -->
+        <rect x="40" y="268" width="880" height="112" rx="8"
+              fill="rgba(9,9,11,0.02)" stroke="rgba(9,9,11,0.12)" stroke-width="0.8"/>
+        <rect x="424" y="272" width="112" height="12" rx="2" fill="#f4f4f6"/>
+        <text x="480" y="281" fill="#63636e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.14em">ENGINE &amp; HOST</text>
+
+        <!-- Connectors (drawn before nodes) -->
+        <!-- Tier 1 to Tier 2 -->
+        <path d="M 340,68 H 172 Q 164,68 164,76 V 152"
+              fill="none" stroke="#52525b" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <line x1="480" y1="96" x2="480" y2="152"
+              stroke="#b43a0a" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <path d="M 620,68 H 788 Q 796,68 796,76 V 152"
+              fill="none" stroke="#52525b" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+
+        <!-- Tier 2 horizontal to weft-core -->
+        <line x1="272" y1="184" x2="348" y2="184"
+              stroke="#52525b" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="688" y1="184" x2="612" y2="184"
+              stroke="#52525b" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Tier 2 (weft-core) to Tier 3 engine crates (4 fanned bottom ports, zero crossings) -->
+        <path d="M 392,216 V 228 Q 392,236 384,236 H 152 Q 144,236 144,244 V 300"
+              fill="none" stroke="#52525b" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 448,216 V 244 Q 448,252 440,252 H 376 Q 368,252 368,260 V 300"
+              fill="none" stroke="#b43a0a" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+        <path d="M 512,216 V 244 Q 512,252 520,252 H 584 Q 592,252 592,260 V 300"
+              fill="none" stroke="#52525b" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 568,216 V 228 Q 568,236 576,236 H 808 Q 816,236 816,244 V 300"
+              fill="none" stroke="#52525b" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Tier 3 internal engine dependencies -->
+        <line x1="232" y1="332" x2="280" y2="332"
+              stroke="#52525b" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="456" y1="332" x2="504" y2="332"
+              stroke="#52525b" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Tier 3 zone to Tier 4 foundation -->
+        <line x1="480" y1="380" x2="480" y2="440"
+              stroke="#52525b" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Arrow labels (opaque paper masks, 6-10px clear of lines) -->
+        <rect x="220" y="48" width="64" height="12" rx="2" fill="#f4f4f6"/>
+        <text x="252" y="57" fill="#52525b" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.06em">OPT: KIT</text>
+
+        <rect x="680" y="48" width="56" height="12" rx="2" fill="#f4f4f6"/>
+        <text x="708" y="57" fill="#52525b" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.06em">OPT: MD</text>
+
+        <rect x="492" y="404" width="128" height="12" rx="2" fill="#f4f4f6"/>
+        <text x="556" y="413" fill="#52525b" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.06em">SHARED PRIMITIVES</text>
+
+        <!-- Tier 1: Apps & weft facade (input treatment) -->
+        <rect x="340" y="40" width="280" height="56" rx="6" fill="#f4f4f6"/>
+        <rect x="340" y="40" width="280" height="56" rx="6" fill="rgba(82,82,91,0.10)" stroke="#63636e" stroke-width="1"/>
+        <rect x="348" y="48" width="36" height="12" rx="2" fill="none" stroke="rgba(99,99,110,0.45)" stroke-width="0.8"/>
+        <text x="366" y="57" fill="#63636e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.08em">APP</text>
+        <text x="480" y="68" fill="#09090b" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif"
+              text-anchor="middle">Apps &amp; weft</text>
+        <text x="480" y="84" fill="#52525b" font-size="9" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle">weft facade · weft-cli · gallery</text>
+
+        <!-- Tier 2 Left: weft-kit (backend treatment) -->
+        <rect x="56" y="152" width="216" height="64" rx="6" fill="#ffffff" stroke="#09090b" stroke-width="1"/>
+        <rect x="64" y="160" width="32" height="12" rx="2" fill="none" stroke="rgba(9,9,11,0.35)" stroke-width="0.8"/>
+        <text x="80" y="169" fill="#09090b" font-size="7" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.08em">KIT</text>
+        <text x="164" y="188" fill="#09090b" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif"
+              text-anchor="middle">weft-kit</text>
+        <text x="164" y="204" fill="#52525b" font-size="9" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle">controls · data views · shell</text>
+
+        <!-- Tier 2 Center: weft-core (focal accent treatment) -->
+        <rect x="348" y="152" width="264" height="64" rx="6" fill="#f4f4f6"/>
+        <rect x="348" y="152" width="264" height="64" rx="6" fill="rgba(180,58,10,0.08)" stroke="#b43a0a" stroke-width="1.2"/>
+        <rect x="356" y="160" width="36" height="12" rx="2" fill="none" stroke="rgba(180,58,10,0.50)" stroke-width="0.8"/>
+        <text x="374" y="169" fill="#b43a0a" font-size="7" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.08em">CORE</text>
+        <text x="480" y="188" fill="#09090b" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif"
+              text-anchor="middle">weft-core</text>
+        <text x="480" y="204" fill="#52525b" font-size="9" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle">elements · layout · runtime · a11y</text>
+
+        <!-- Tier 2 Right: weft-md (backend treatment) -->
+        <rect x="688" y="152" width="216" height="64" rx="6" fill="#ffffff" stroke="#09090b" stroke-width="1"/>
+        <rect x="696" y="160" width="28" height="12" rx="2" fill="none" stroke="rgba(9,9,11,0.35)" stroke-width="0.8"/>
+        <text x="710" y="169" fill="#09090b" font-size="7" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.08em">MD</text>
+        <text x="796" y="188" fill="#09090b" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif"
+              text-anchor="middle">weft-md</text>
+        <text x="796" y="204" fill="#52525b" font-size="9" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle">streaming Markdown blocks</text>
+
+        <!-- Tier 3: Engine & Host crates -->
+        <rect x="56" y="300" width="176" height="64" rx="6" fill="#ffffff" stroke="#09090b" stroke-width="1"/>
+        <rect x="64" y="308" width="36" height="12" rx="2" fill="none" stroke="rgba(9,9,11,0.35)" stroke-width="0.8"/>
+        <text x="82" y="317" fill="#09090b" font-size="7" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.08em">HOST</text>
+        <text x="144" y="336" fill="#09090b" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif"
+              text-anchor="middle">weft-platform</text>
+        <text x="144" y="352" fill="#52525b" font-size="9" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle">winit · IME · media</text>
+
+        <rect x="280" y="300" width="176" height="64" rx="6" fill="#ffffff" stroke="#09090b" stroke-width="1"/>
+        <rect x="288" y="308" width="32" height="12" rx="2" fill="none" stroke="rgba(9,9,11,0.35)" stroke-width="0.8"/>
+        <text x="304" y="317" fill="#09090b" font-size="7" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.08em">GPU</text>
+        <text x="368" y="336" fill="#09090b" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif"
+              text-anchor="middle">weft-gfx</text>
+        <text x="368" y="352" fill="#52525b" font-size="9" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle">wgpu · SDF · atlas</text>
+
+        <rect x="504" y="300" width="176" height="64" rx="6" fill="#ffffff" stroke="#09090b" stroke-width="1"/>
+        <rect x="512" y="308" width="36" height="12" rx="2" fill="none" stroke="rgba(9,9,11,0.35)" stroke-width="0.8"/>
+        <text x="530" y="317" fill="#09090b" font-size="7" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.08em">TEXT</text>
+        <text x="592" y="336" fill="#09090b" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif"
+              text-anchor="middle">weft-text</text>
+        <text x="592" y="352" fill="#52525b" font-size="9" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle">CoreText · portable</text>
+
+        <rect x="728" y="300" width="176" height="64" rx="6" fill="#f4f4f6"/>
+        <rect x="728" y="300" width="176" height="64" rx="6" fill="rgba(9,9,11,0.05)" stroke="#52525b" stroke-width="1"/>
+        <rect x="736" y="308" width="36" height="12" rx="2" fill="none" stroke="rgba(82,82,91,0.45)" stroke-width="0.8"/>
+        <text x="754" y="317" fill="#52525b" font-size="7" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.08em">UTIL</text>
+        <text x="816" y="336" fill="#09090b" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif"
+              text-anchor="middle">Support Crates</text>
+        <text x="816" y="352" fill="#52525b" font-size="9" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle">anim · edit · catalog</text>
+
+        <!-- Tier 4: weft-base foundation (store treatment) -->
+        <rect x="280" y="440" width="400" height="56" rx="6" fill="#f4f4f6"/>
+        <rect x="280" y="440" width="400" height="56" rx="6" fill="rgba(9,9,11,0.05)" stroke="#52525b" stroke-width="1"/>
+        <rect x="288" y="448" width="36" height="12" rx="2" fill="none" stroke="rgba(82,82,91,0.45)" stroke-width="0.8"/>
+        <text x="306" y="457" fill="#52525b" font-size="7" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.08em">BASE</text>
+        <text x="480" y="468" fill="#09090b" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif"
+              text-anchor="middle">weft-base</text>
+        <text x="480" y="484" fill="#52525b" font-size="9" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle">geometry · colour · transform · filter · dev vars</text>
+
+        <!-- Legend strip (bottom 60px+) -->
+        <line x1="40" y1="524" x2="920" y2="524" stroke="rgba(9,9,11,0.12)" stroke-width="0.8"/>
+        <text x="40" y="540" fill="#52525b" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              letter-spacing="0.18em">LEGEND</text>
+
+        <rect x="40" y="556" width="14" height="10" rx="2" fill="rgba(82,82,91,0.10)" stroke="#63636e" stroke-width="1"/>
+        <text x="60" y="564" fill="#52525b" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Entry / facade</text>
+
+        <rect x="176" y="556" width="14" height="10" rx="2" fill="rgba(180,58,10,0.08)" stroke="#b43a0a" stroke-width="1.2"/>
+        <text x="196" y="564" fill="#52525b" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Core runtime</text>
+
+        <rect x="312" y="556" width="14" height="10" rx="2" fill="#ffffff" stroke="#09090b" stroke-width="1"/>
+        <text x="332" y="564" fill="#52525b" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Subsystem crate</text>
+
+        <rect x="468" y="556" width="14" height="10" rx="2" fill="rgba(9,9,11,0.05)" stroke="#52525b" stroke-width="1"/>
+        <text x="488" y="564" fill="#52525b" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Leaf / foundation</text>
+
+        <line x1="628" y1="561" x2="652" y2="561" stroke="#52525b" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="660" y="564" fill="#52525b" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Optional Cargo feature</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
