@@ -1,0 +1,8 @@
+$st = "open"
+rows = [
+  { name: "Fix shader cache", status: "open", score: 72 },
+  { name: "Add streaming parser", status: "open", score: 95 },
+  { name: "Archive old logs", status: "closed", score: 88 }
+]
+root = ListBlock(items, "Prioritized Tasks", "divided")
+items = @Each(@Sort(@Filter(rows, "status", $st), "score", "desc"), "r", ListItem(r.name, @Percent(r.score, 100)))

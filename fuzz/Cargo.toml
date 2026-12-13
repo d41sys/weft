@@ -12,6 +12,7 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 weft-core = { path = "../core", default-features = false }
+weft-genui = { path = "../genui" }
 weft-md = { path = "../md" }
 weft-platform = { path = "../platform", default-features = false }
 
@@ -39,6 +40,13 @@ bench = false
 [[bin]]
 name = "clipboard"
 path = "fuzz_targets/clipboard.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "genui_lang"
+path = "fuzz_targets/genui_lang.rs"
 test = false
 doc = false
 bench = false
