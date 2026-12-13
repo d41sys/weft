@@ -536,9 +536,10 @@ impl<'a> Planner<'a> {
         let list = self.list;
         let [r, g, b, a] = self.premul(&list.clear);
         let mut f = Frame::new(root, w, h, Point::ZERO, list.scale, damage);
+        let occ = Self::find_opaque_occluder(&list.cmds, &f);
         if full {
             f.clear = Some([r as f64, g as f64, b as f64, a as f64]);
-        } else {
+        } else if occ.is_none() {
             let rect = f.base.to_rect();
             let mut inst = PrimInst::zeroed();
             inst.quad = rect4(&rect);
@@ -556,7 +557,7 @@ impl<'a> Planner<'a> {
         self.frames.push(f);
 
         let n = list.cmds.len();
-        let mut i = 0;
+        let mut i = occ.unwrap_or(0);
         while i < n {
             match &list.cmds[i] {
                 Cmd::Rect { rect, radii, paint } => self.rect(rect, radii, paint),
@@ -595,7 +596,21 @@ impl<'a> Planner<'a> {
                     fill,
                     stroke,
                 } => self.path(path, transform, fill.as_ref(), stroke.as_ref()),
-                Cmd::PushClip { rect, radii } => self.push_clip(rect, radii),
+                Cmd::PushClip { rect, radii } => {
+                    let f = self.frames.last().expect("frame stack");
+                    let ent = Self::clip_ent(f, rect, radii);
+                    let next = f.scissor.intersect(&ent.sc);
+                    if next.is_empty()
+                        && let Some(end) = Self::matching_pop_clip(&list.cmds, i)
+                    {
+                        i = end;
+                    } else {
+                        let f = self.frames.last_mut().expect("frame stack");
+                        f.clips.push(ent);
+                        f.scissor = next;
+                        f.clip_set = None;
+                    }
+                }
                 Cmd::PopClip => self.pop_clip(),
                 Cmd::PushPathClip {
                     path,
@@ -640,6 +655,156 @@ impl<'a> Planner<'a> {
             }
         }
         cmds.len()
+    }
+
+    /// Index of the `PopClip` closing the `PushClip` at `i` when the clipped subtree has an empty
+    /// scissor. Tracks nested layers/path clips so skipping matches normal `matching_pop` flow;
+    /// returns `None` on any interleaved enclosing `PopLayer`/`PopPathClip` or unbalanced EOF.
+    fn matching_pop_clip(cmds: &[Cmd], i: usize) -> Option<usize> {
+        let mut clip_depth = 0usize;
+        let mut layer_depth = 0usize;
+        for (j, c) in cmds.iter().enumerate().skip(i) {
+            match c {
+                Cmd::PushClip { .. } if layer_depth == 0 => clip_depth += 1,
+                Cmd::PopClip if layer_depth == 0 => {
+                    clip_depth = clip_depth.checked_sub(1)?;
+                    if clip_depth == 0 {
+                        return Some(j);
+                    }
+                }
+                Cmd::PushLayer(_) | Cmd::PushPathClip { .. } => layer_depth += 1,
+                Cmd::PopLayer | Cmd::PopPathClip => {
+                    layer_depth = layer_depth.checked_sub(1)?;
+                }
+                _ => {}
+            }
+        }
+        None
+    }
+
+    /// Highest depth-0 `Cmd::Rect` index whose opaque solid interior conservatively covers
+    /// `f.base`, unless a later layer uses a backdrop filter or the clip/layer stack is
+    /// unbalanced.
+    fn find_opaque_occluder(cmds: &[Cmd], f: &Frame) -> Option<usize> {
+        if f.base.is_empty() || !f.scale.is_finite() || f.scale <= 0.0 {
+            return None;
+        }
+        let mut clip_depth = 0usize;
+        let mut layer_clips: Vec<usize> = Vec::new();
+        let mut last_occ: Option<usize> = None;
+        let mut last_backdrop: Option<usize> = None;
+
+        for (j, cmd) in cmds.iter().enumerate() {
+            match cmd {
+                Cmd::PushClip { .. } => clip_depth += 1,
+                Cmd::PopClip => {
+                    let min_clip = layer_clips.last().copied().unwrap_or(0);
+                    if clip_depth <= min_clip {
+                        return None;
+                    }
+                    clip_depth -= 1;
+                }
+                Cmd::PushLayer(l) => {
+                    if !l.backdrop.is_empty() {
+                        last_backdrop = Some(j);
+                    }
+                    layer_clips.push(clip_depth);
+                }
+                Cmd::PushPathClip { .. } => {
+                    layer_clips.push(clip_depth);
+                }
+                Cmd::PopLayer | Cmd::PopPathClip => {
+                    if layer_clips.pop() != Some(clip_depth) {
+                        return None;
+                    }
+                }
+                Cmd::Rect { rect, radii, paint }
+                    if clip_depth == 0
+                        && layer_clips.is_empty()
+                        && Self::rect_covers_base(f, rect, radii, paint) =>
+                {
+                    last_occ = Some(j);
+                }
+                _ => {}
+            }
+        }
+
+        let occ = last_occ?;
+        if last_backdrop.is_some_and(|b| b > occ) {
+            return None;
+        }
+        Some(occ)
+    }
+
+    /// True when a depth-0 solid rect overwrites every pixel of `f.base` with `alpha == 1.0`
+    /// and `cov == 1.0`.
+    fn rect_covers_base(f: &Frame, rect: &Rect, radii: &Radii, paint: &Paint) -> bool {
+        // Keep snapped coordinates within exact half-integer f32 range so shader SDF edge math
+        // never loses 0.5 px precision on extreme coordinates.
+        const MAX_COORD: f32 = 1_048_576.0;
+        let Paint::Solid(c) = paint else {
+            return false;
+        };
+        if !c.r.is_finite() || !c.g.is_finite() || !c.b.is_finite() || !c.a.is_finite() || c.a < 1.0
+        {
+            return false;
+        }
+        if !rect.x.is_finite()
+            || !rect.y.is_finite()
+            || !rect.w.is_finite()
+            || !rect.h.is_finite()
+            || rect.w <= 0.0
+            || rect.h <= 0.0
+            || !radii.tl.is_finite()
+            || !radii.tr.is_finite()
+            || !radii.br.is_finite()
+            || !radii.bl.is_finite()
+        {
+            return false;
+        }
+        let px = f.px(rect);
+        if !px.x.is_finite()
+            || !px.y.is_finite()
+            || !px.w.is_finite()
+            || !px.h.is_finite()
+            || px.w <= 0.0
+            || px.h <= 0.0
+        {
+            return false;
+        }
+        let r = snap(&px);
+        if !r.x.is_finite()
+            || !r.y.is_finite()
+            || !r.w.is_finite()
+            || !r.h.is_finite()
+            || r.is_empty()
+            || r.x.abs() > MAX_COORD
+            || r.y.abs() > MAX_COORD
+            || r.w > MAX_COORD
+            || r.h > MAX_COORD
+        {
+            return false;
+        }
+        let rr = radii_px(f.scale, radii, rect, &r);
+        let max_r = rr.tl.max(rr.tr).max(rr.br).max(rr.bl);
+        if !max_r.is_finite() || max_r < 0.0 {
+            return false;
+        }
+        let inset = if max_r > 0.0 {
+            f64::from(max_r.ceil()) + 1.0
+        } else {
+            0.0
+        };
+        let x0 = f64::from(r.x).max(f64::from(px.x).ceil()) + inset;
+        let y0 = f64::from(r.y).max(f64::from(px.y).ceil()) + inset;
+        let x1 = (f64::from(r.x) + f64::from(r.w)).min((f64::from(px.x) + f64::from(px.w)).floor())
+            - inset;
+        let y1 = (f64::from(r.y) + f64::from(r.h)).min((f64::from(px.y) + f64::from(px.h)).floor())
+            - inset;
+        x0 <= f64::from(f.base.x0)
+            && y0 <= f64::from(f.base.y0)
+            && x1 >= f64::from(f.base.x1)
+            && y1 >= f64::from(f.base.y1)
     }
 
     fn top(&mut self) -> &mut Frame {
@@ -700,8 +865,7 @@ impl<'a> Planner<'a> {
 
     // ---- clips -------------------------------------------------------------------------------
 
-    fn push_clip(&mut self, rect: &Rect, radii: &Radii) {
-        let f = self.frames.last_mut().expect("frame stack");
+    fn clip_ent(f: &Frame, rect: &Rect, radii: &Radii) -> ClipEnt {
         let r = f.px(rect);
         let rr = radii_px(f.scale, radii, rect, &r);
         let round = !rr.is_zero();
@@ -710,12 +874,19 @@ impl<'a> Planner<'a> {
         } else {
             IRect::round(&r)
         };
-        f.clips.push(ClipEnt {
+        ClipEnt {
             rect: r,
             radii: radii_arr(&rr),
             round,
             sc,
-        });
+        }
+    }
+
+    fn push_clip(&mut self, rect: &Rect, radii: &Radii) {
+        let f = self.frames.last_mut().expect("frame stack");
+        let ent = Self::clip_ent(f, rect, radii);
+        let sc = ent.sc;
+        f.clips.push(ent);
         f.scissor = f.scissor.intersect(&sc);
         f.clip_set = None;
     }
@@ -2048,6 +2219,231 @@ mod pack_tests {
         // NaN rect rounds to empty rather than fabricating a negative-to-zero span.
         assert!(IRect::round_out(&Rect::new(-10.0, 0.0, f32::NAN, 100.0)).is_empty());
         assert!(IRect::round(&Rect::new(-10.0, 0.0, f32::NAN, 100.0)).is_empty());
+    }
+
+    #[test]
+    fn matching_pop_clip_tracks_nested_layers_and_aborts_on_interleaving() {
+        let clip = || Cmd::PushClip {
+            rect: Rect::ZERO,
+            radii: Radii::ZERO,
+        };
+        let layer = || {
+            Cmd::PushLayer(Layer {
+                id: 1,
+                bounds: Rect::new(0.0, 0.0, 10.0, 10.0),
+                radii: Radii::ZERO,
+                opacity: 0.5,
+                transform: Transform::IDENTITY,
+                blend: BlendMode::Normal,
+                filters: Vec::new(),
+                backdrop: Vec::new(),
+            })
+        };
+        let path_clip = || Cmd::PushPathClip {
+            path: Arc::new(Path::new()),
+            transform: Transform::IDENTITY,
+            rule: FillRule::NonZero,
+            invert: false,
+        };
+        let rect = || Cmd::Rect {
+            rect: Rect::new(0.0, 0.0, 10.0, 10.0),
+            radii: Radii::ZERO,
+            paint: Paint::Solid(Color::WHITE),
+        };
+
+        // Balanced nested clip + layer + path clip.
+        let nested = vec![
+            clip(),
+            layer(),
+            clip(),
+            path_clip(),
+            rect(),
+            Cmd::PopPathClip,
+            Cmd::PopClip,
+            Cmd::PopLayer,
+            Cmd::PopClip,
+        ];
+        assert_eq!(Planner::matching_pop_clip(&nested, 0), Some(8));
+
+        // Interleaved enclosing PopLayer inside clip must abort.
+        let interleaved = vec![layer(), clip(), Cmd::PopLayer, Cmd::PopClip];
+        assert_eq!(Planner::matching_pop_clip(&interleaved, 1), None);
+
+        // Interleaved PopClip inside an unclosed PushLayer before EOF must abort.
+        let cross = vec![clip(), layer(), Cmd::PopClip, Cmd::PopLayer];
+        assert_eq!(Planner::matching_pop_clip(&cross, 0), None);
+
+        // Unclosed PushClip reaches EOF and aborts.
+        let unclosed = vec![clip(), rect()];
+        assert_eq!(Planner::matching_pop_clip(&unclosed, 0), None);
+
+        // Unclosed PushClip inside a nested layer (which matching_pop skips) closes at index 4.
+        let inner_unclosed = vec![
+            clip(),
+            layer(),
+            clip(),
+            Cmd::PopLayer,
+            Cmd::PopClip,
+            rect(),
+            Cmd::PopClip,
+        ];
+        assert_eq!(Planner::matching_pop_clip(&inner_unclosed, 0), Some(4));
+    }
+
+    #[test]
+    fn find_opaque_occluder_respects_depth_radii_backdrop_and_non_finite() {
+        let full = IRect {
+            x0: 0,
+            y0: 0,
+            x1: 100,
+            y1: 100,
+        };
+        let f_full = Frame::new(0, 100, 100, Point::ZERO, 1.0, full);
+        let solid = |rect, radii, color| Cmd::Rect {
+            rect,
+            radii,
+            paint: Paint::Solid(color),
+        };
+        let opaque_full = solid(Rect::new(0.0, 0.0, 100.0, 100.0), Radii::ZERO, Color::BLACK);
+
+        // Picks highest depth-0 full-coverage solid rect.
+        let basic = vec![
+            solid(Rect::new(0.0, 0.0, 50.0, 50.0), Radii::ZERO, Color::WHITE),
+            opaque_full.clone(),
+            solid(Rect::new(10.0, 10.0, 20.0, 20.0), Radii::ZERO, Color::WHITE),
+        ];
+        assert_eq!(Planner::find_opaque_occluder(&basic, &f_full), Some(1));
+
+        // Forward scan rejects a full rect after an unclosed PushClip.
+        let unclosed_clip = vec![
+            Cmd::PushClip {
+                rect: Rect::new(0.0, 0.0, 40.0, 40.0),
+                radii: Radii::ZERO,
+            },
+            opaque_full.clone(),
+        ];
+        assert_eq!(Planner::find_opaque_occluder(&unclosed_clip, &f_full), None);
+
+        // Interleaved PushClip/PushLayer/PopClip/PopLayer bails conservatively.
+        let interleaved = vec![
+            Cmd::PushClip {
+                rect: Rect::new(0.0, 0.0, 40.0, 40.0),
+                radii: Radii::ZERO,
+            },
+            Cmd::PushLayer(Layer {
+                id: 1,
+                bounds: Rect::new(0.0, 0.0, 40.0, 40.0),
+                radii: Radii::ZERO,
+                opacity: 0.5,
+                transform: Transform::IDENTITY,
+                blend: BlendMode::Normal,
+                filters: Vec::new(),
+                backdrop: Vec::new(),
+            }),
+            Cmd::PopClip,
+            Cmd::PopLayer,
+            opaque_full.clone(),
+        ];
+        assert_eq!(Planner::find_opaque_occluder(&interleaved, &f_full), None);
+
+        // Rounded corners on viewport-sized rect must NOT qualify for full viewport.
+        let rounded_full = vec![solid(
+            Rect::new(0.0, 0.0, 100.0, 100.0),
+            Radii::all(16.0),
+            Color::BLACK,
+        )];
+        assert_eq!(Planner::find_opaque_occluder(&rounded_full, &f_full), None);
+
+        // Interior partial-damage rect strictly inside the rounded inset (17 px) DOES qualify.
+        let f_inner = Frame::new(
+            0,
+            100,
+            100,
+            Point::ZERO,
+            1.0,
+            IRect {
+                x0: 20,
+                y0: 20,
+                x1: 80,
+                y1: 80,
+            },
+        );
+        assert_eq!(
+            Planner::find_opaque_occluder(&rounded_full, &f_inner),
+            Some(0)
+        );
+        // Partial-damage rect touching a corner does NOT qualify.
+        let f_corner = Frame::new(
+            0,
+            100,
+            100,
+            Point::ZERO,
+            1.0,
+            IRect {
+                x0: 0,
+                y0: 0,
+                x1: 20,
+                y1: 20,
+            },
+        );
+        assert_eq!(
+            Planner::find_opaque_occluder(&rounded_full, &f_corner),
+            None
+        );
+
+        // Alpha < 1.0, NaN, INFINITY, or > MAX_COORD must be rejected.
+        for bad in [
+            solid(
+                Rect::new(0.0, 0.0, 100.0, 100.0),
+                Radii::ZERO,
+                Color::new(0.0, 0.0, 0.0, 0.99),
+            ),
+            solid(
+                Rect::new(0.0, 0.0, f32::NAN, 100.0),
+                Radii::ZERO,
+                Color::BLACK,
+            ),
+            solid(
+                Rect::new(0.0, 0.0, f32::INFINITY, 100.0),
+                Radii::ZERO,
+                Color::BLACK,
+            ),
+            solid(
+                Rect::new(0.0, 0.0, 2_000_000.0, 100.0),
+                Radii::ZERO,
+                Color::BLACK,
+            ),
+            solid(
+                Rect::new(0.0, 0.0, 100.0, 100.0),
+                Radii::all(f32::NAN),
+                Color::BLACK,
+            ),
+        ] {
+            assert_eq!(Planner::find_opaque_occluder(&[bad], &f_full), None);
+        }
+
+        // Foreground backdrop layer disables occluder culling; earlier backdrop before occluder
+        // does not.
+        let backdrop_layer = Cmd::PushLayer(Layer {
+            id: 2,
+            bounds: Rect::new(10.0, 10.0, 40.0, 40.0),
+            radii: Radii::ZERO,
+            opacity: 0.9,
+            transform: Transform::IDENTITY,
+            blend: BlendMode::Normal,
+            filters: Vec::new(),
+            backdrop: vec![weft_base::Filter::Blur(8.0)],
+        });
+        let with_fg_backdrop = vec![opaque_full.clone(), backdrop_layer.clone(), Cmd::PopLayer];
+        assert_eq!(
+            Planner::find_opaque_occluder(&with_fg_backdrop, &f_full),
+            None
+        );
+        let with_bg_backdrop = vec![backdrop_layer, Cmd::PopLayer, opaque_full];
+        assert_eq!(
+            Planner::find_opaque_occluder(&with_bg_backdrop, &f_full),
+            Some(2)
+        );
     }
 
     #[test]
