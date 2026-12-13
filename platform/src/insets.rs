@@ -91,6 +91,7 @@ pub struct AndroidInsets {
 /// The insets of the bars and cutout, and the height of the keyboard, from Android's. Each is
 /// `[left, top, right, bottom]`; `scale` is the display's density. The keyboard is what the
 /// system's bottom inset has more than the stable one.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
 pub fn android(insets: AndroidInsets, scale: f32) -> (Insets, f32) {
     let s = if scale.is_finite() && scale > 0.0 {
         scale
@@ -118,6 +119,7 @@ pub fn android(insets: AndroidInsets, scale: f32) -> (Insets, f32) {
 /// keeps free for content (UIKit's safe area, which the window library reports as the inner
 /// rectangle) inside the whole screen: `screen` is the size of the screen, `inner_at` and `inner`
 /// the free rectangle, all logical px.
+#[cfg_attr(not(target_os = "ios"), allow(dead_code))]
 pub fn from_inner_rect(screen: Size, inner_at: Point, inner: Size) -> Insets {
     Insets::new(
         inner_at.y,
@@ -130,6 +132,7 @@ pub fn from_inner_rect(screen: Size, inner_at: Point, inner: Size) -> Insets {
 /// The height of the keyboard over a window of `screen_height`, from the frame it ends at (UIKit's
 /// `UIKeyboardFrameEndUserInfoKey`, in the window's logical px): the part of the frame that is on
 /// the screen. A keyboard that is off the screen (below it) has no height.
+#[cfg_attr(not(target_os = "ios"), allow(dead_code))]
 pub fn keyboard_over(screen_height: f32, frame_y: f32, frame_height: f32) -> f32 {
     if !screen_height.is_finite()
         || screen_height <= 0.0

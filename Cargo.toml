@@ -32,6 +32,7 @@ strip = "symbols"
 missing_docs = "warn"
 
 [workspace.lints.clippy]
+undocumented_unsafe_blocks = "deny"
 
 [workspace.dependencies]
 weft-base = { version = "0.1.0", path = "base" }
