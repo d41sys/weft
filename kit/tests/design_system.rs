@@ -2671,6 +2671,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "org_chart",
                 "slope_waterfall",
                 "table",
+                "table_cells",
                 "telemetry",
                 "telemetry_deck",
                 "timeline",
@@ -2684,13 +2685,17 @@ fn layer_dependency_boundaries_are_respected() {
             &[
                 "agent_chat",
                 "agent_studio",
+                "agent_telemetry",
                 "agent_ui",
                 "ai_mascot",
                 "ai_ops",
+                "annotated_image",
                 "app_patterns",
+                "attachment",
                 "board",
                 "calendar",
                 "calendar_schedule",
+                "catalog_picker",
                 "chat_ui",
                 "form",
                 "fieldset",
@@ -2701,6 +2706,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "compare_slider",
                 "composer",
                 "desktop_pro",
+                "doc_comments",
                 "document_meta",
                 "enterprise",
                 "hotkey_sheet",
@@ -2717,6 +2723,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "node_graph",
                 "og_card",
                 "page",
+                "prefs_tree",
                 "prompt_grid",
                 "scene3d",
                 "router",
@@ -4572,4 +4579,516 @@ fn no_third_party_brand_names() {
         "third-party names in the sources; describe the component plainly:\n{}",
         found.join("\n")
     );
+}
+
+#[test]
+fn harness_views_and_table_cells_mount_and_interact() {
+    use std::collections::BTreeSet;
+    use std::rc::Rc;
+
+    use weft::{Builtin, Cx, El, KeyEvent, Mods, Picture, Runtime, Theme, col};
+    use weft_kit::{
+        AnnotatedImage, AnnotatedImageLabels, Attachment, AttachmentCard, AttachmentCardLabels,
+        AttachmentState, CatalogEntry, CatalogGroup, CatalogPicker, CatalogPickerLabels,
+        CatalogPickerModel, CatalogScope, CommentEntry, CommentThreadLabels, DocCommentsLabels,
+        DocCommentsView, DocThread, EffortIndicator, EffortLabels, EffortLevel, ElapsedFormat,
+        ElapsedLabels, ElapsedTimer, ImageAnnotation, MeterPart, PrefsNode, PrefsSection,
+        PrefsTree, PrefsTreeLabels, PrefsValue, RateCounter, StatusBar, StatusBarItem,
+        TableCellAction, TableCellBadge, TableCellMeter, TableCellSpark, TableCellStatus, Tone,
+    };
+
+    struct S {
+        status_clicked: bool,
+        table_clicked: bool,
+        att_previewed: bool,
+        att_retried: bool,
+        att_removed: bool,
+        effort: EffortLevel,
+        picker: CatalogPickerModel,
+        picker_confirmed: Option<String>,
+        prefs_sections: Vec<PrefsSection>,
+        prefs_collapsed: BTreeSet<String>,
+        prefs_active: Option<String>,
+        prefs_reset_id: Option<String>,
+        annotations: Vec<ImageAnnotation>,
+        show_ann: bool,
+        ann_selected: Option<usize>,
+        doc_editing: bool,
+        doc_heading: String,
+        doc_resolved: bool,
+        pic: Picture,
+    }
+
+    fn view(s: &S, cx: &Cx) -> El<S> {
+        let effort_labels = EffortLabels::new(
+            "Effort",
+            [
+                "Off".into(),
+                "Min".into(),
+                "Low".into(),
+                "Normal".into(),
+                "Med".into(),
+                "High".into(),
+                "VHigh".into(),
+                "Max".into(),
+                "Auto".into(),
+            ],
+        );
+        let elapsed_labels = ElapsedLabels {
+            name: "Elapsed".into(),
+            seconds: "s".into(),
+            minutes: "m".into(),
+            hours: "h".into(),
+            negative_prefix: "-".into(),
+        };
+        let att_labels = AttachmentCardLabels {
+            remove: "Remove".into(),
+            preview: "Preview".into(),
+            retry: "Retry".into(),
+            uploading: "Uploading".into(),
+            ..AttachmentCardLabels::default()
+        }
+        .with_units("B", "KB", "MB", "GB");
+
+        let picker_labels = CatalogPickerLabels {
+            name: "Catalog".into(),
+            search_label: "Search".into(),
+            search_placeholder: "Search…".into(),
+            all_scopes: "All".into(),
+            empty: "Empty".into(),
+            confirm_prompt: "Apply".into(),
+            confirm_action: "Confirm".into(),
+            cancel_action: "Cancel".into(),
+            primary_action: "Select".into(),
+            clear_filters: "Clear".into(),
+            count: Rc::new(|n| format!("{n}")),
+        };
+
+        let prefs_labels = PrefsTreeLabels {
+            name: "Prefs".into(),
+            search_label: "Search".into(),
+            search_placeholder: "Filter…".into(),
+            empty: "Empty".into(),
+            reset: "Reset".into(),
+            decrease: "Dec".into(),
+            increase: "Inc".into(),
+            modified_badge: "Mod".into(),
+        };
+
+        let ann_labels = AnnotatedImageLabels {
+            name: "Capture".into(),
+            toggle_overlay: "Toggle".into(),
+            undo: "Undo".into(),
+            clear: "Clear".into(),
+            count: Rc::new(|n| format!("{n}")),
+        };
+
+        let doc_labels = DocCommentsLabels {
+            name: "Doc".into(),
+            outline_title: "Outline".into(),
+            comments_title: "Comments".into(),
+            edit: "Edit".into(),
+            preview: "Preview".into(),
+            editor_label: "Source".into(),
+            empty_comments: "None".into(),
+            thread: CommentThreadLabels {
+                name: "Thread".into(),
+                count: Rc::new(|n| format!("{n}")),
+                resolve: "Resolve".into(),
+                resolved: "Resolved".into(),
+                reply: "Reply".into(),
+                placeholder: "Reply…".into(),
+                send: "Send".into(),
+            },
+        };
+
+        let att = Attachment::new("a1", "notes.md");
+
+        col()
+            .w(960.0)
+            .gap(10.0)
+            .child(
+                StatusBar::new()
+                    .key("hv-sb")
+                    .leading(
+                        StatusBarItem::new("Build")
+                            .key("hv-sb-item")
+                            .icon(Builtin::Zap)
+                            .tone(Tone::Warning)
+                            .badge("2")
+                            .tooltip("Build warnings")
+                            .on_press(|st: &mut S, _| st.status_clicked = true),
+                    )
+                    .build(cx),
+            )
+            .child(
+                TableCellMeter::new("CPU", 0.65)
+                    .key("hv-tcm")
+                    .readout("65%")
+                    .build(cx),
+            )
+            .child(
+                TableCellMeter::new("Mix", 0.5)
+                    .key("hv-tcm-parts")
+                    .parts([
+                        MeterPart::new("A", 0.3, Tone::Accent),
+                        MeterPart::new("B", 0.2, Tone::Warning),
+                    ])
+                    .build(cx),
+            )
+            .child(
+                TableCellSpark::new("hv-tcs", "Trend", [10.0, 14.0, 12.0, 18.0])
+                    .delta("+8%")
+                    .build(cx),
+            )
+            .child(
+                TableCellStatus::new(Tone::Success, "Healthy")
+                    .key("hv-tcst")
+                    .detail("99.9%")
+                    .build(cx),
+            )
+            .child(
+                TableCellBadge::new("v1")
+                    .key("hv-tcb")
+                    .tone(Tone::Accent)
+                    .build(cx),
+            )
+            .child(
+                TableCellAction::new("hv-tca", "Open")
+                    .icon(Builtin::Eye)
+                    .tooltip("Open item")
+                    .on_press(|st: &mut S, _| st.table_clicked = true)
+                    .build(cx),
+            )
+            .child(
+                AttachmentCard::from_attachment("hv-att-ready", &att, att_labels.clone())
+                    .bytes(4096)
+                    .on_preview(|st: &mut S, _| st.att_previewed = true)
+                    .on_remove(|st: &mut S, _| st.att_removed = true)
+                    .build(cx),
+            )
+            .child(
+                AttachmentCard::new("hv-att-err", "data.bin", att_labels)
+                    .state(AttachmentState::Error("Failed".into()))
+                    .on_retry(|st: &mut S, _| st.att_retried = true)
+                    .build(cx),
+            )
+            .child(
+                EffortIndicator::new("hv-effort", s.effort, effort_labels)
+                    .selector(true)
+                    .on_change(|st: &mut S, _, lvl| st.effort = lvl)
+                    .build(cx),
+            )
+            .child(
+                ElapsedTimer::new("hv-timer", 75.0, elapsed_labels.clone())
+                    .format(ElapsedFormat::Short)
+                    .live(true)
+                    .build(cx),
+            )
+            .child(
+                ElapsedTimer::new("hv-countdown", -12.0, elapsed_labels)
+                    .format(ElapsedFormat::Clock)
+                    .build(cx),
+            )
+            .child(
+                RateCounter::new("hv-rate", 52.4, "tok/s")
+                    .trend(Some(1.5))
+                    .build(cx),
+            )
+            .child(
+                CatalogPicker::new("hv-cp", picker_labels, &s.picker, |st: &mut S| {
+                    &mut st.picker
+                })
+                .scopes([CatalogScope::new("ws", "Workspace")])
+                .tabs([("m", "Models"), ("t", "Tools")])
+                .filter_tags(["fast"])
+                .groups([CatalogGroup::new("g1", "Core")])
+                .entries([
+                    CatalogEntry::new("e1", "Alpha", "g1")
+                        .scope("ws")
+                        .tab("m")
+                        .tags(["fast"])
+                        .facts([("Ctx", "128k")]),
+                    CatalogEntry::new("e2", "Beta", "g1")
+                        .scope("ws")
+                        .tab("t")
+                        .tags(["fast"]),
+                ])
+                .height(140.0)
+                .require_confirm(true)
+                .on_confirm(|st: &mut S, _, id| st.picker_confirmed = Some(id))
+                .build(cx),
+            )
+            .child(
+                PrefsTree::new("hv-pt", prefs_labels, s.prefs_sections.clone())
+                    .collapsed(s.prefs_collapsed.iter().cloned())
+                    .active(s.prefs_active.clone())
+                    .on_toggle_section(|st: &mut S, _, id| {
+                        if !st.prefs_collapsed.remove(&id) {
+                            st.prefs_collapsed.insert(id);
+                        }
+                    })
+                    .on_focus_node(|st: &mut S, _, id| st.prefs_active = Some(id))
+                    .on_change(|st: &mut S, _, id, val| {
+                        for sec in &mut st.prefs_sections {
+                            if let Some(n) = sec.nodes.iter_mut().find(|n| n.id == id) {
+                                n.value = val.clone();
+                                n.modified = true;
+                            }
+                        }
+                    })
+                    .on_reset(|st: &mut S, _, id| st.prefs_reset_id = Some(id))
+                    .build(cx),
+            )
+            .child(
+                AnnotatedImage::new("hv-ai", s.pic.clone(), ann_labels.clone())
+                    .annotations(s.annotations.clone())
+                    .size(320.0, 180.0)
+                    .show_annotations(s.show_ann)
+                    .selected(s.ann_selected)
+                    .on_select(|st: &mut S, _, idx| st.ann_selected = Some(idx))
+                    .on_toggle_overlay(|st: &mut S, _| st.show_ann = !st.show_ann)
+                    .on_undo(|st: &mut S, _| {
+                        st.annotations.pop();
+                    })
+                    .build(cx),
+            )
+            .child(
+                // Zero-dimension canvas guard check (must not panic or emit NaN)
+                AnnotatedImage::new("hv-ai-zero", s.pic.clone(), ann_labels)
+                    .annotations([ImageAnnotation::Arrow {
+                        from: (f32::NAN, f32::INFINITY),
+                        to: (2.0, -1.0),
+                        tone: Tone::Danger,
+                        stroke: f32::NAN,
+                    }])
+                    .size(0.0, 0.0)
+                    .build(cx),
+            )
+            .child(
+                DocCommentsView::new(
+                    "hv-dc",
+                    doc_labels,
+                    "# Spec\n\n## Section A\n\nBody text.\n\n## Section B\n\nMore text.",
+                )
+                .editing(s.doc_editing)
+                .active_heading(s.doc_heading.clone())
+                .threads([DocThread::new(
+                    "t1",
+                    "section-a",
+                    [CommentEntry::new("Ada", "1m", "Review note", Tone::Accent)],
+                )
+                .resolved(s.doc_resolved)])
+                .on_toggle_edit(|st: &mut S, _| st.doc_editing = !st.doc_editing)
+                .on_jump_heading(|st: &mut S, _, id| st.doc_heading = id)
+                .on_toggle_resolved(|st: &mut S, _, _| st.doc_resolved = !st.doc_resolved)
+                .build(cx),
+            )
+    }
+
+    let state = S {
+        status_clicked: false,
+        table_clicked: false,
+        att_previewed: false,
+        att_retried: false,
+        att_removed: false,
+        effort: EffortLevel::Normal,
+        picker: CatalogPickerModel::new(),
+        picker_confirmed: None,
+        prefs_sections: vec![PrefsSection::new(
+            "s1",
+            "General",
+            [
+                PrefsNode::new("n-toggle", "Flag", PrefsValue::Toggle(false)).modified(true),
+                PrefsNode::new(
+                    "n-choice",
+                    "Mode",
+                    PrefsValue::Choice {
+                        selected: "a".into(),
+                        options: vec![("a".into(), "A".into()), ("b".into(), "B".into())],
+                    },
+                ),
+                PrefsNode::new(
+                    "n-multi",
+                    "Tags",
+                    PrefsValue::MultiChoice {
+                        selected: vec!["x".into()],
+                        options: vec![("x".into(), "X".into()), ("y".into(), "Y".into())],
+                    },
+                ),
+                PrefsNode::new(
+                    "n-text",
+                    "Name",
+                    PrefsValue::Text {
+                        value: "hello".into(),
+                        placeholder: String::new(),
+                    },
+                ),
+                PrefsNode::new(
+                    "n-num",
+                    "Limit",
+                    PrefsValue::Number {
+                        value: 2.0,
+                        min: 1.0,
+                        max: 4.0,
+                        step: 1.0,
+                        unit: "x".into(),
+                    },
+                ),
+            ],
+        )],
+        prefs_collapsed: BTreeSet::new(),
+        prefs_active: Some("n-toggle".into()),
+        prefs_reset_id: None,
+        annotations: vec![
+            ImageAnnotation::Pen {
+                points: vec![(0.1, 0.1), (0.2, 0.2)],
+                tone: Tone::Accent,
+                stroke: 2.0,
+            },
+            ImageAnnotation::Marker {
+                points: vec![(0.2, 0.3), (0.6, 0.3)],
+                tone: Tone::Warning,
+                stroke: 10.0,
+            },
+            ImageAnnotation::Box {
+                x: 0.1,
+                y: 0.2,
+                w: 0.3,
+                h: 0.3,
+                tone: Tone::Success,
+                stroke: 2.0,
+            },
+            ImageAnnotation::Ellipse {
+                cx: 0.5,
+                cy: 0.5,
+                rx: 0.1,
+                ry: 0.1,
+                tone: Tone::Accent,
+                stroke: 2.0,
+            },
+            ImageAnnotation::Arrow {
+                from: (0.1, 0.8),
+                to: (0.4, 0.6),
+                tone: Tone::Danger,
+                stroke: 2.0,
+            },
+            ImageAnnotation::Redact {
+                x: 0.6,
+                y: 0.6,
+                w: 0.2,
+                h: 0.1,
+            },
+            ImageAnnotation::Step {
+                x: 0.5,
+                y: 0.2,
+                number: 1,
+                tone: Tone::Accent,
+            },
+            ImageAnnotation::Text {
+                x: 0.5,
+                y: 0.4,
+                body: "Note".into(),
+                tone: Tone::Warning,
+            },
+        ],
+        show_ann: true,
+        ann_selected: None,
+        doc_editing: false,
+        doc_heading: String::new(),
+        doc_resolved: false,
+        pic: Picture::from_bytes(Vec::<u8>::new()),
+    };
+
+    for theme in [Theme::light(), Theme::dark()] {
+        let mut rt = Runtime::new(
+            S {
+                status_clicked: false,
+                table_clicked: false,
+                att_previewed: false,
+                att_retried: false,
+                att_removed: false,
+                effort: state.effort,
+                picker: state.picker.clone(),
+                picker_confirmed: None,
+                prefs_sections: state.prefs_sections.clone(),
+                prefs_collapsed: BTreeSet::new(),
+                prefs_active: state.prefs_active.clone(),
+                prefs_reset_id: None,
+                annotations: state.annotations.clone(),
+                show_ann: true,
+                ann_selected: None,
+                doc_editing: false,
+                doc_heading: String::new(),
+                doc_resolved: false,
+                pic: state.pic.clone(),
+            },
+            view,
+            (1024.0, 2600.0),
+            1.0,
+            false,
+        );
+        rt.set_theme(theme);
+        let dl = rt.frame();
+        assert!(!dl.cmds.is_empty());
+
+        // StatusBar upgraded item + TableCellAction
+        assert!(rt.press_key("hv-sb-item"));
+        assert!(rt.state().status_clicked);
+        assert!(rt.press_key("hv-tca"));
+        assert!(rt.state().table_clicked);
+
+        // AttachmentCard actions
+        assert!(rt.press_key("hv-att-ready:preview"));
+        assert!(rt.state().att_previewed);
+        assert!(rt.press_key("hv-att-ready:remove"));
+        assert!(rt.state().att_removed);
+        assert!(rt.press_key("hv-att-err:retry"));
+        assert!(rt.state().att_retried);
+
+        // EffortIndicator selector + keyboard step
+        assert!(rt.press_key("hv-effort:opt:7"));
+        assert_eq!(rt.state().effort, EffortLevel::Max);
+        rt.focus("hv-effort:cycle");
+        rt.key_down(&KeyEvent {
+            key: "ArrowRight".into(),
+            mods: Mods::default(),
+        });
+        assert_eq!(rt.state().effort, EffortLevel::Adaptive);
+
+        // CatalogPicker confirm strip flow
+        assert!(rt.press_key("hv-cp:item:e1"));
+        assert_eq!(rt.state().picker.confirming(), Some("e1"));
+        let _ = rt.frame();
+        assert!(rt.press_key("hv-cp:confirm"));
+        assert_eq!(rt.state().picker_confirmed.as_deref(), Some("e1"));
+
+        // PrefsTree interactions + keyboard nav
+        assert!(rt.press_key("hv-pt:node:n-toggle:toggle"));
+        assert!(rt.press_key("hv-pt:node:n-choice:opt:b"));
+        assert!(rt.press_key("hv-pt:node:n-multi:mopt:y"));
+        assert!(rt.press_key("hv-pt:node:n-num:inc"));
+        assert!(rt.press_key("hv-pt:node:n-toggle:reset"));
+        assert_eq!(rt.state().prefs_reset_id.as_deref(), Some("n-toggle"));
+        rt.focus("hv-pt");
+        rt.key_down(&KeyEvent {
+            key: "ArrowDown".into(),
+            mods: Mods::default(),
+        });
+        assert_eq!(rt.state().prefs_active.as_deref(), Some("n-choice"));
+
+        // AnnotatedImage select, toggle, undo
+        assert!(rt.press_key("hv-ai:ann:6"));
+        assert_eq!(rt.state().ann_selected, Some(6));
+        assert!(rt.press_key("hv-ai:toggle"));
+        assert!(!rt.state().show_ann);
+        assert!(rt.press_key("hv-ai:undo"));
+        assert_eq!(rt.state().annotations.len(), 7);
+
+        // DocCommentsView edit toggle & thread resolve
+        assert!(rt.press_key("hv-dc:mode"));
+        assert!(rt.state().doc_editing);
+        assert!(rt.press_key("hv-dc:thread:t1:resolve"));
+        assert!(rt.state().doc_resolved);
+    }
 }
