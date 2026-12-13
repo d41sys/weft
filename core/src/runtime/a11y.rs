@@ -12,6 +12,7 @@
 //! is still there is the same node to the tool.
 
 use std::collections::{HashMap, HashSet};
+use std::sync::{LazyLock, Mutex};
 
 use accesskit::{
     Action, ActionData, ActionRequest, CustomAction, Node, NodeId as AkId, Rect as AkRect,
@@ -28,6 +29,45 @@ use crate::field::Part;
 use crate::keep::{Node as Kept, NodeId};
 use crate::motion;
 use crate::scroll::{LINE, PAGE};
+
+const MAX_WARNED_KEYS: usize = 256;
+
+static WARNED_UNNAMED_INPUTS: LazyLock<Mutex<HashSet<String>>> =
+    LazyLock::new(|| Mutex::new(HashSet::new()));
+
+fn format_unnamed_input_warning(key: Option<&str>, id: NodeId) -> String {
+    match key {
+        Some(k) => format!(
+            "weft[a11y]: focusable text input `{k}` has no accessible name (set `.label(...)` or `.labelled_by(...)`)"
+        ),
+        None => format!(
+            "weft[a11y]: focusable text input (node #{id}) has no accessible name (set `.label(...)` or `.labelled_by(...)`)"
+        ),
+    }
+}
+
+fn record_warning_once(seen: &mut HashSet<String>, key: Option<&str>, id: NodeId) -> bool {
+    if seen.len() >= MAX_WARNED_KEYS {
+        return false;
+    }
+    let dedup_key = match key {
+        Some(k) => format!("key:{k}"),
+        None => format!("node:{id}"),
+    };
+    seen.insert(dedup_key)
+}
+
+fn warn_unnamed_input_once(key: Option<&str>, id: NodeId) {
+    if weft_base::dev::var("WEFT_A11Y_WARN").as_deref() != Some("1") {
+        return;
+    }
+    let Ok(mut seen) = WARNED_UNNAMED_INPUTS.lock() else {
+        return;
+    };
+    if record_warning_once(&mut seen, key, id) {
+        eprintln!("{}", format_unnamed_input_warning(key, id));
+    }
+}
 
 /// What a walk of the kept nodes makes.
 struct Built {
@@ -444,6 +484,21 @@ impl Walk<'_> {
         }
         if rt.can_focus(i) && !(p.link.is_some() && n.frags.is_empty()) {
             node.add_action(Action::Focus);
+            if matches!(
+                ak_role,
+                AkRole::TextInput | AkRole::MultilineTextInput | AkRole::PasswordInput
+            ) && !disabled
+            {
+                let has_name = p
+                    .label
+                    .as_deref()
+                    .or(p.tooltip.as_deref())
+                    .is_some_and(|s| !s.trim().is_empty())
+                    || !p.a11y.labelled_by.is_empty();
+                if !has_name {
+                    warn_unnamed_input_once(p.key.as_ref().map(|k| k.as_str()), n.id);
+                }
+            }
         }
         if let Some(spec) = &p.list {
             let n = spec.items.as_ref().map_or(spec.count, |(c, _)| *c);
@@ -768,6 +823,17 @@ impl Walk<'_> {
         }
         if rt.can_focus(i) {
             node.add_action(Action::Focus);
+            if !disabled {
+                let has_name = p
+                    .label
+                    .as_deref()
+                    .or(p.tooltip.as_deref())
+                    .is_some_and(|s| !s.trim().is_empty())
+                    || !p.a11y.labelled_by.is_empty();
+                if !has_name {
+                    warn_unnamed_input_once(p.key.as_ref().map(|k| k.as_str()), n.id);
+                }
+            }
         }
         if let Some(k) = &p.key {
             self.built.keys.push((id, k.as_str().to_string()));
@@ -1347,5 +1413,39 @@ impl RuntimeCore {
             self.after_scroll();
         }
         moved
+    }
+}
+
+#[cfg(test)]
+mod diag_tests {
+    use super::*;
+
+    #[test]
+    fn formats_unnamed_input_warning_for_keyed_and_unkeyed_nodes() {
+        let keyed = format_unnamed_input_warning(Some("search"), 42);
+        assert!(keyed.contains("weft[a11y]"));
+        assert!(keyed.contains("`search`"));
+        let unkeyed = format_unnamed_input_warning(None, 42);
+        assert!(unkeyed.contains("weft[a11y]"));
+        assert!(unkeyed.contains("node #42"));
+    }
+
+    #[test]
+    fn deduplicates_and_bounds_warning_keys() {
+        let mut seen = HashSet::new();
+        assert!(record_warning_once(&mut seen, Some("email"), 1));
+        assert!(!record_warning_once(&mut seen, Some("email"), 2));
+        assert!(record_warning_once(&mut seen, None, 7));
+        assert!(!record_warning_once(&mut seen, None, 7));
+
+        let mut capped = HashSet::new();
+        for i in 0..MAX_WARNED_KEYS as u64 {
+            assert!(record_warning_once(&mut capped, None, i));
+        }
+        assert!(!record_warning_once(
+            &mut capped,
+            None,
+            MAX_WARNED_KEYS as u64
+        ));
     }
 }

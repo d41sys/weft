@@ -189,6 +189,7 @@
 //!                           # (or `missing`)
 //! launch-at-login on        # `Act::set_launch_at_login`; `expect-launch-at-login on`
 //! shot out.png              # the picture, written to a file
+//! strip out.png 4 150 2     # a 4-frame filmstrip sampled every 150 ms in 2 columns
 //! tree out.json             # the elements, written to a file
 //! snapshot hello-light      # compared with the golden picture and tree
 //! ```
@@ -249,6 +250,7 @@
 //! `settle` also builds the rows of long lists that wait their turn, so what a script looks at
 //! after it is whole.
 
+use std::collections::HashMap;
 use std::fmt;
 use std::io::Cursor;
 use std::ops::Range;
@@ -265,6 +267,9 @@ use crate::{
 
 mod film;
 mod shell_steps;
+pub mod strip;
+
+pub use strip::StripSpec;
 
 /// The share of a picture's pixels that may differ from the golden.
 pub const PICTURE_TOLERANCE: f64 = 0.005;
@@ -371,6 +376,99 @@ impl fmt::Display for ScriptError {
 
 impl std::error::Error for ScriptError {}
 
+type CustomHandler<'a, S> = Box<dyn FnMut(&mut Runtime<S>, &[&str]) -> Result<(), String> + 'a>;
+
+/// Registry of application-defined script commands executed by [`run_with`].
+///
+/// Only verbs explicitly registered here are accepted alongside built-in verbs during parse-time
+/// validation, so unknown verbs and typos still fail before any command executes. Built-in verbs
+/// always take precedence over custom verbs.
+pub struct CustomCommands<'a, S> {
+    handlers: HashMap<&'static str, CustomHandler<'a, S>>,
+}
+
+impl<S> Default for CustomCommands<'_, S> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl<S> fmt::Debug for CustomCommands<'_, S> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let mut verbs: Vec<&str> = self.handlers.keys().copied().collect();
+        verbs.sort_unstable();
+        f.debug_struct("CustomCommands")
+            .field("verbs", &verbs)
+            .finish()
+    }
+}
+
+impl<'a, S> CustomCommands<'a, S> {
+    /// Creates an empty custom command registry.
+    pub fn new() -> Self {
+        Self {
+            handlers: HashMap::new(),
+        }
+    }
+
+    /// Registers a handler for `verb`. Replacing an already-registered verb overwrites its
+    /// previous handler.
+    pub fn register(
+        &mut self,
+        verb: &'static str,
+        handler: impl FnMut(&mut Runtime<S>, &[&str]) -> Result<(), String> + 'a,
+    ) -> &mut Self {
+        self.handlers.insert(verb, Box::new(handler));
+        self
+    }
+
+    /// Returns whether `verb` has been registered.
+    pub fn contains(&self, verb: &str) -> bool {
+        self.handlers.contains_key(verb)
+    }
+
+    /// Returns the number of registered custom verbs.
+    pub fn len(&self) -> usize {
+        self.handlers.len()
+    }
+
+    /// Returns `true` when no custom verbs are registered.
+    pub fn is_empty(&self) -> bool {
+        self.handlers.is_empty()
+    }
+
+    fn call(&mut self, verb: &str, rt: &mut Runtime<S>, args: &[&str]) -> Result<(), String> {
+        let handler = self
+            .handlers
+            .get_mut(verb)
+            .ok_or_else(|| format!("unknown command `{verb}`"))?;
+        handler(rt, args)
+    }
+}
+
+fn parse_commands<'a>(
+    source: &'a str,
+    file: &str,
+    has_custom: impl Fn(&str) -> bool,
+) -> Result<Vec<(usize, Cmd, &'a str)>, ScriptError> {
+    let mut commands = Vec::new();
+    for (i, text) in source.lines().enumerate() {
+        let (mine, text) = for_engine(text);
+        match parse_line_with(text, &has_custom) {
+            Ok(Some(c)) if mine => commands.push((i + 1, c, text.trim())),
+            Ok(_) => {}
+            Err(message) => {
+                return Err(ScriptError {
+                    file: file.to_string(),
+                    line: i + 1,
+                    message,
+                });
+            }
+        }
+    }
+    Ok(commands)
+}
+
 /// Runs the script against the runtime. Stops at the first line that fails.
 pub fn run<S: 'static>(
     rt: &mut Runtime<S>,
@@ -378,6 +476,54 @@ pub fn run<S: 'static>(
     opts: &Options,
 ) -> Result<Report, ScriptError> {
     run_core(&mut rt.core, source, opts)
+}
+
+/// Runs the script against the runtime with explicitly registered [`CustomCommands`].
+///
+/// Parse-time validation accepts built-in verbs and verbs present in `custom`; any other verb
+/// fails before the first command executes. Stops at the first line that fails.
+pub fn run_with<S: 'static>(
+    rt: &mut Runtime<S>,
+    source: &str,
+    opts: &Options,
+    custom: &mut CustomCommands<'_, S>,
+) -> Result<Report, ScriptError> {
+    let fail = |line: usize, message: String| ScriptError {
+        file: opts.name.clone(),
+        line,
+        message,
+    };
+    let commands = parse_commands(source, &opts.name, |verb| custom.contains(verb))?;
+    let last = commands.last().map_or(1, |c| c.0);
+    let mut film = match &opts.film {
+        Some(target) => Some(
+            film::Film::open(target, commands.len(), opts.pictures)
+                .map_err(|m| fail(commands.first().map_or(1, |c| c.0), m))?,
+        ),
+        None => None,
+    };
+    let mut report = Report::default();
+    for (n, (line, cmd, text)) in commands.into_iter().enumerate() {
+        match &cmd {
+            Cmd::Custom { verb, args } => {
+                let refs: Vec<&str> = args.iter().map(String::as_str).collect();
+                custom.call(verb, rt, &refs).map_err(|m| fail(line, m))?;
+            }
+            _ => execute(&mut rt.core, &cmd, opts, &mut report).map_err(|m| fail(line, m))?,
+        }
+        report.commands += 1;
+        if let Some(over) = rt.core.take_over_budget() {
+            return Err(fail(line, over.to_string()));
+        }
+        if let Some(film) = film.as_mut() {
+            film.shoot(&mut rt.core, n, text)
+                .map_err(|m| fail(line, m))?;
+        }
+    }
+    if let Some(film) = film {
+        film.finish().map_err(|m| fail(last, m))?;
+    }
+    Ok(report)
 }
 
 /// Non-generic entry point used by [`run`].
@@ -391,15 +537,7 @@ pub fn run_core(
         line,
         message,
     };
-    let mut commands = Vec::new();
-    for (i, text) in source.lines().enumerate() {
-        let (mine, text) = for_engine(text);
-        match parse_line(text) {
-            Ok(Some(c)) if mine => commands.push((i + 1, c, text.trim())),
-            Ok(_) => {}
-            Err(m) => return Err(fail(i + 1, m)),
-        }
-    }
+    let commands = parse_commands(source, &opts.name, |_| false)?;
     let last = commands.last().map_or(1, |c| c.0);
     let mut film = match &opts.film {
         Some(target) => Some(
@@ -698,8 +836,16 @@ enum Cmd {
         text: String,
     },
     Shot(PathBuf),
+    Strip {
+        path: PathBuf,
+        spec: StripSpec,
+    },
     Tree(PathBuf),
     Snapshot(String),
+    Custom {
+        verb: String,
+        args: Vec<String>,
+    },
 }
 
 /// The words of a line, one at a time; what is left is `rest`.
@@ -811,7 +957,12 @@ fn rest_text(rest: &str, command: &str) -> Result<String, String> {
     Ok(text.to_string())
 }
 
+#[cfg(test)]
 fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
+    parse_line_with(line, |_| false)
+}
+
+fn parse_line_with(line: &str, has_custom: impl Fn(&str) -> bool) -> Result<Option<Cmd>, String> {
     let line = line.trim_start();
     if line.is_empty() || line.starts_with('#') {
         return Ok(None);
@@ -1399,6 +1550,36 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
                 Cmd::Tree(PathBuf::from(file))
             }
         }
+        "strip" => {
+            let file = w.word("a file name")?;
+            let frames_word = w.word("a frame count")?;
+            let frames = frames_word
+                .parse::<u32>()
+                .map_err(|_| format!("`strip` wants a whole frame count, got `{frames_word}`"))?;
+            let every_word = w.word("milliseconds between frames")?;
+            let every_ms = every_word
+                .parse::<f64>()
+                .ok()
+                .filter(|v| v.is_finite())
+                .ok_or_else(|| {
+                    format!("`strip` wants milliseconds between frames, got `{every_word}`")
+                })?;
+            let cols_word = w.word("a column count")?;
+            let cols = cols_word
+                .parse::<u32>()
+                .map_err(|_| format!("`strip` wants a whole column count, got `{cols_word}`"))?;
+            w.end()?;
+            let spec = StripSpec {
+                frames,
+                every_secs: every_ms / 1000.0,
+                cols,
+            };
+            spec.validate()?;
+            Cmd::Strip {
+                path: PathBuf::from(file),
+                spec,
+            }
+        }
         "snapshot" => {
             let n = w.word("a name")?;
             w.end()?;
@@ -1414,6 +1595,16 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
         }
         other => match shell_steps::parse(other, &mut w) {
             Some(step) => Cmd::Shell(step?),
+            None if has_custom(other) => {
+                let mut args = Vec::new();
+                while !w.rest.trim().is_empty() {
+                    args.push(w.text("an argument")?);
+                }
+                Cmd::Custom {
+                    verb: other.to_string(),
+                    args,
+                }
+            }
             None => return Err(format!("unknown command `{other}`")),
         },
     };
@@ -2152,8 +2343,20 @@ fn execute(
                 report.pictures_skipped += 1;
             }
         }
+        Cmd::Strip { path, spec } => {
+            if opts.pictures {
+                let image = strip::capture_strip_core(rt, *spec)?;
+                write(path, &encode_png(&image))?;
+            } else {
+                for _ in 1..spec.frames {
+                    strip::advance_seconds(rt, spec.every_secs);
+                }
+                report.pictures_skipped += 1;
+            }
+        }
         Cmd::Tree(path) => write(path, pretty_tree(&rt.tree()).as_bytes())?,
         Cmd::Snapshot(name) => snapshot(rt, name, opts, report)?,
+        Cmd::Custom { verb, .. } => return Err(format!("unknown command `{verb}`")),
     }
     Ok(())
 }
