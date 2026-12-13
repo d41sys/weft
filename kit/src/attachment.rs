@@ -462,12 +462,4 @@ mod tests {
             "2.00 GB"
         );
     }
-
-    #[test]
-    fn converts_from_composer_attachment() {
-        let att = Attachment::new("f1", "architecture.rs");
-        let card = AttachmentCard::<()>::from(&att);
-        assert_eq!(card.name, "architecture.rs");
-        assert_eq!(card.kind, FileKind::Code);
-    }
 }

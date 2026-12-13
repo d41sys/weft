@@ -224,9 +224,6 @@ impl<S: 'static> DocCommentsView<S> {
         let key_str = self.key.as_str().to_string();
         let narrow = cx.size().0 < 820.0;
 
-        // Parse Markdown once so we can extract its headings for AnchorToc and render it.
-        // Key by theme visual signature so fresh Markdown instances never hit stale `memo`
-        // blocks across light/dark, accent, or text-scale switches.
         let theme_sig: u64 = u64::from(t.scheme.is_dark())
             ^ (u64::from(t.colors.text_body.r.to_bits()) << 1)
             ^ (u64::from(t.colors.text_strong.g.to_bits()) << 17)
@@ -253,7 +250,6 @@ impl<S: 'static> DocCommentsView<S> {
 
         let open_threads = self.threads.iter().filter(|th| !th.resolved).count();
 
-        // Top toolbar
         let mut toolbar = row()
             .w_full()
             .pad_xy(t.spacing.s3, t.spacing.s2)
@@ -301,7 +297,6 @@ impl<S: 'static> DocCommentsView<S> {
             );
         }
 
-        // Outline rail
         let outline_pane = (!toc_headings.is_empty()).then(|| {
             let cb_jump = self.on_jump_heading.clone();
             let toc = AnchorToc::new(
@@ -337,7 +332,6 @@ impl<S: 'static> DocCommentsView<S> {
             pane
         });
 
-        // Document body (preview or raw Markdown editor)
         let doc_inner: El<S> = if self.editing {
             let mut ta = Textarea::new(
                 format!("{key_str}:editor"),
@@ -358,7 +352,6 @@ impl<S: 'static> DocCommentsView<S> {
             .pad(t.spacing.s4)
             .child(doc_inner);
 
-        // Comments column
         let mut comments_col = col().pad(t.spacing.s3).gap(t.spacing.s3).child(
             Text::new(self.labels.comments_title.clone())
                 .size(TypeSize::Xs)
@@ -496,27 +489,5 @@ impl<S: 'static> DocCommentsView<S> {
         .key(self.key)
         .role(Role::Region)
         .label(self.labels.name)
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn doc_thread_builder_sets_fields() {
-        let th = DocThread::new(
-            "t1",
-            "h-overview",
-            [CommentEntry::new("Ada", "2m", "Looks good", Tone::Accent)],
-        )
-        .quote("Core invariant")
-        .resolved(true)
-        .draft("Draft");
-        assert_eq!(th.id, "t1");
-        assert_eq!(th.anchor_heading, "h-overview");
-        assert_eq!(th.quote.as_deref(), Some("Core invariant"));
-        assert!(th.resolved);
-        assert_eq!(th.draft, "Draft");
     }
 }

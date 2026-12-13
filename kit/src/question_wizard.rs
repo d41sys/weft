@@ -257,7 +257,6 @@ impl<S: 'static> QuestionWizard<S> {
             format!("{} {}/{total}", self.labels.step_prefix, step + 1)
         };
 
-        // Header: title + step counter + progress segments
         let mut header = row()
             .w_full()
             .align(Align::Center)
@@ -317,7 +316,6 @@ impl<S: 'static> QuestionWizard<S> {
             dots = dots.child(pressable(t, seg, false));
         }
 
-        // Question body
         let mut body = col().w_full().gap(t.spacing.s2).child(
             text(current.prompt.clone())
                 .key(format!("{k}:prompt"))
@@ -465,7 +463,6 @@ impl<S: 'static> QuestionWizard<S> {
             body = body.child(input.build(cx));
         }
 
-        // Summary of answered steps (excluding empty answers)
         let summaries: Vec<(usize, String)> = self
             .questions
             .iter()
@@ -501,7 +498,6 @@ impl<S: 'static> QuestionWizard<S> {
             body = body.child(strip.child(chips));
         }
 
-        // Footer navigation
         let is_first = step == 0;
         let is_last = step + 1 >= total;
         let mut back_btn = Button::new(format!("{k}:prev"), self.labels.back.clone())

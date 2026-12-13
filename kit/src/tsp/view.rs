@@ -738,14 +738,12 @@ fn render_node<S: 'static>(
     };
     *ctx.budget -= 1;
 
-    // 1. Optional host custom block slot override.
     if let Some(ref block_cb) = ctx.on_block
         && let Some(custom) = block_cb(ctx.surface_id(), node, cx)
     {
         return custom;
     }
 
-    // 2. Allowlisted `el` / HTML subset delegation when `props["el"]` or `props["html"]` is set.
     if let Some(el_tree) = parse_node_el(node) {
         let mut el_ctx = ElRenderCtx {
             host: ctx.host,
@@ -784,7 +782,6 @@ fn render_node<S: 'static>(
 
     let key = ctx.node_key(&node.id);
 
-    // Exhaustive 77-variant match — ZERO `_ =>` wildcard arm!
     // Every arm dispatches to an `#[inline(never)]` helper so recursive debug stack frames stay tiny.
     let built: El<S> = match node.kind {
         NodeKind::Box => render_kind_box(node, key, &css, active_form_id, depth, ctx, cx),
@@ -4193,7 +4190,6 @@ fn render_kind_image<S: 'static>(
         } else {
             node.text.as_str()
         });
-    // Strictly resolve via verified session BlobStore or explicit host callback (ZERO FS/net).
     let resolved = ctx
         .host
         .resolve_blob_picture(src)

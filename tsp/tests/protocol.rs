@@ -59,16 +59,12 @@ fn apc_splits_pty_bytes_and_handles_all_terminators_and_utf8_0x9c() {
     let mut parser = ApcParser::new();
     let mut stream = Vec::new();
     stream.extend_from_slice(b"before \x1b[31mred\x1b[0m ");
-    // Standard ESC \ terminator with UTF-8 char '✓' (0xE2 0x9C 0x93) containing 0x9C continuation byte!
     stream.extend_from_slice(b"\x1b_tsp;query;;{\"ok\":\"\xe2\x9c\x93\"}\x1b\\");
     stream.extend_from_slice(b"mid");
-    // BEL terminator
     stream.extend_from_slice(b"\x1b_tsp;open;s=main;{\"mode\":\"inline\"}\x07");
-    // 8-bit ST (0x9C) terminator
     stream.extend_from_slice(b"\x1b_tsp;close;s=main;\x9c");
     stream.extend_from_slice(b"after");
 
-    // Feed 1 byte at a time to stress streaming state transitions.
     let mut events = Vec::new();
     for chunk in stream.chunks(1) {
         events.extend(parser.feed(chunk));
@@ -98,7 +94,6 @@ fn apc_splits_pty_bytes_and_handles_all_terminators_and_utf8_0x9c() {
 fn apc_recovers_from_abort_oversized_and_unterminated_frames() {
     let mut parser = ApcParser::new();
 
-    // CAN aborts in-progress APC and resumes ground state cleanly.
     let evs = parser.feed(b"\x1b_tsp;frame;;{\"partial\x18hello");
     assert!(
         evs.iter()
@@ -109,7 +104,6 @@ fn apc_recovers_from_abort_oversized_and_unterminated_frames() {
             .any(|e| matches!(e, ApcEvent::TerminalBytes(b) if b == b"hello"))
     );
 
-    // SUB also aborts cleanly.
     let evs = parser.feed(b"\x1b_tsp;frame;;{\"partial\x1aok");
     assert!(
         evs.iter()
@@ -120,7 +114,6 @@ fn apc_recovers_from_abort_oversized_and_unterminated_frames() {
             .any(|e| matches!(e, ApcEvent::TerminalBytes(b) if b == b"ok"))
     );
 
-    // Oversized frame triggers FrameTooLarge -> ApcIgnore until ST -> recovers for next frame.
     let mut huge = Vec::new();
     huge.extend_from_slice(b"\x1b_tsp;frame;;");
     huge.resize(huge.len() + TSP_APC_LIMIT + 1024, b'x');
@@ -139,7 +132,6 @@ fn apc_recovers_from_abort_oversized_and_unterminated_frames() {
             .any(|e| matches!(e, ApcEvent::Message(m) if m.verb == "query"))
     );
 
-    // Unterminated frame followed by CSI SGR recovers cleanly without wedging.
     let evs = parser.feed(b"\x1b_tsp;frame;;broken\x1b[0mrecovered");
     assert!(
         evs.iter()
@@ -161,7 +153,6 @@ fn apc_chunk_reassembly_and_abuse_rejection() {
     let mut frames = encode_chunked("frame", &[("s", "s1")], "msg1", &payload, 64);
     assert!(frames.len() > 2);
 
-    // Deliver out-of-order (reverse) to verify order-independent reassembly and chunk-0 params.
     frames.reverse();
     let mut got = Vec::new();
     for f in frames {
@@ -180,7 +171,6 @@ fn apc_chunk_reassembly_and_abuse_rejection() {
     assert_eq!(got[0].body, payload);
     assert_eq!(parser.in_flight_chunks(), 0);
 
-    // Reject total=0, total > MAX_CHUNKS_PER_MSG, idx >= total.
     let bad_total0 = encode_reply("frame", &[("c", "x/0/0")], b"a");
     assert!(matches!(
         parser.feed(&bad_total0).first(),
@@ -201,7 +191,6 @@ fn apc_chunk_reassembly_and_abuse_rejection() {
         Some(ApcEvent::Error(ApcError::InvalidChunkHeader(_)))
     ));
 
-    // Reject duplicate idx and mismatched total.
     assert!(
         parser
             .feed(&encode_reply("frame", &[("c", "dup/0/3")], b"aa"))
@@ -217,7 +206,6 @@ fn apc_chunk_reassembly_and_abuse_rejection() {
     ));
     parser.clear_chunks();
 
-    // Reject > MAX_CONCURRENT_CHUNKS in flight.
     for i in 0..MAX_CONCURRENT_CHUNKS {
         let f = encode_reply("frame", &[("c", &format!("id{i}/0/2"))], b"x");
         assert!(parser.feed(&f).is_empty());
@@ -229,7 +217,6 @@ fn apc_chunk_reassembly_and_abuse_rejection() {
     ));
     parser.clear_chunks();
 
-    // Reject non-blob chunked payload exceeding MAX_JSON_BYTES (4 MiB).
     let chunk_body = vec![b'a'; 60_000];
     let chunks_needed = (MAX_JSON_BYTES / chunk_body.len()) + 2;
     assert!(chunks_needed <= MAX_CHUNKS_PER_MSG);
@@ -282,7 +269,6 @@ fn all_12_frame_ops_json_round_trip_and_document_lifecycle() {
     let mut doc = TspDocument::new(100, 30);
     let mut parser = ApcParser::new();
 
-    // 1. Query -> hello reply
     let q = encode_reply("query", &[], b"");
     let ApcEvent::Message(qmsg) = parser.feed(&q).remove(0) else {
         panic!("expected query");
@@ -290,7 +276,6 @@ fn all_12_frame_ops_json_round_trip_and_document_lifecycle() {
     let replies = doc.apply_message(&qmsg).unwrap();
     assert_eq!(replies.len(), 1);
 
-    // 2. Open surface
     let open = encode_reply(
         "open",
         &[("s", "app")],
@@ -302,7 +287,6 @@ fn all_12_frame_ops_json_round_trip_and_document_lifecycle() {
     doc.apply_message(&omsg).unwrap();
     assert!(doc.surfaces.contains_key("app"));
 
-    // 3. Exercise all 12 FrameOps via JSON round-trip
     let mut add_props = BTreeMap::new();
     add_props.insert("gap".to_string(), json!(8));
     let mut set_props = BTreeMap::new();
@@ -407,7 +391,6 @@ fn all_12_frame_ops_json_round_trip_and_document_lifecycle() {
     assert_eq!(surf.settled_seq, 1);
     assert_eq!(surf.credits_in_flight, 0);
 
-    // 4. Credit exhaustion after TSP_CREDITS unsettled frames
     let empty_frame = encode_reply("frame", &[("s", "app")], br#"{"seq":2,"ops":[]}"#);
     let ApcEvent::Message(efmsg) = parser.feed(&empty_frame).remove(0) else {
         panic!("expected empty frame");
@@ -425,7 +408,6 @@ fn all_12_frame_ops_json_round_trip_and_document_lifecycle() {
     assert!(matches!(credit_ev, WireEvent::Credit { granted: 1, .. }));
     doc.apply_message(&efmsg).unwrap();
 
-    // 5. Close surface
     let close = encode_reply("close", &[("s", "app")], b"");
     let ApcEvent::Message(cmsg) = parser.feed(&close).remove(0) else {
         panic!("expected close");
@@ -445,7 +427,6 @@ fn document_rejects_duplicate_ids_cycles_depth_overflow_and_text_cap() {
         rows: None,
     });
 
-    // Duplicate ID rejection
     surf.apply_op(&FrameOp::Add {
         id: "n0".into(),
         parent: None,
@@ -469,7 +450,6 @@ fn document_rejects_duplicate_ids_cycles_depth_overflow_and_text_cap() {
         Err(DocumentError::DuplicateNodeId("n0".into()))
     );
 
-    // Build chain of depth MAX_DEPTH (n0 at depth 1 ... n47 at depth 48)
     for i in 1..MAX_DEPTH {
         surf.apply_op(&FrameOp::Add {
             id: format!("n{i}"),
@@ -482,7 +462,6 @@ fn document_rejects_duplicate_ids_cycles_depth_overflow_and_text_cap() {
         })
         .unwrap();
     }
-    // Depth 49 rejected on Add
     assert_eq!(
         surf.apply_op(&FrameOp::Add {
             id: "too_deep".into(),
@@ -499,7 +478,6 @@ fn document_rejects_duplicate_ids_cycles_depth_overflow_and_text_cap() {
         })
     );
 
-    // Cycle detection on Move: self-parent and descendant-parent
     assert_eq!(
         surf.apply_op(&FrameOp::Move {
             id: "n0".into(),
@@ -523,9 +501,6 @@ fn document_rejects_duplicate_ids_cycles_depth_overflow_and_text_cap() {
         })
     );
 
-    // Move subtree-height depth overflow:
-    // Create a separate 3-node chain a -> b -> c (height = 2).
-    // Moving `a` under n45 (depth 46) produces depth 46 + 1 + 2 = 49 > 48 -> MUST fail!
     for (id, parent) in [("a", None), ("b", Some("a")), ("c", Some("b"))] {
         surf.apply_op(&FrameOp::Add {
             id: id.into(),
@@ -549,7 +524,6 @@ fn document_rejects_duplicate_ids_cycles_depth_overflow_and_text_cap() {
             limit: MAX_DEPTH
         })
     );
-    // Moving `a` under n44 (depth 45) produces depth 45 + 1 + 2 = 48 <= 48 -> MUST succeed!
     surf.apply_op(&FrameOp::Move {
         id: "a".into(),
         parent: Some(format!("n{}", MAX_DEPTH - 4)),
@@ -558,7 +532,6 @@ fn document_rejects_duplicate_ids_cycles_depth_overflow_and_text_cap() {
     .unwrap();
     assert_eq!(surf.node_depth("c"), Some(MAX_DEPTH));
 
-    // Per-node text cap enforcement on Text::Append
     let half_plus = "x".repeat(MAX_NODE_TEXT_BYTES / 2 + 10);
     surf.apply_op(&FrameOp::Text {
         id: "c".into(),
@@ -626,14 +599,12 @@ fn blob_store_verifies_sha256_and_enforces_budgets() {
     assert_eq!(store.get(&digest_hex).unwrap().bytes, payload);
     assert_eq!(store.total_bytes(), payload.len());
 
-    // Mismatched digest rejected
     let wrong_hex = sha256::digest_hex(b"different");
     assert!(matches!(
         store.insert_base64(&wrong_hex, "image/png", b64.as_bytes()),
         Err(DocumentError::BlobDigestMismatch { .. })
     ));
 
-    // > MAX_BLOB_BYTES rejected by base64 pre-allocation check
     let oversized_b64_len = ((MAX_BLOB_BYTES + 3) / 3) * 4;
     let fake_b64 = vec![b'A'; oversized_b64_len];
     assert!(matches!(
@@ -641,7 +612,6 @@ fn blob_store_verifies_sha256_and_enforces_budgets() {
         Err(Base64Error::TooLarge { max_bytes, .. }) if max_bytes == MAX_BLOB_BYTES
     ));
 
-    // Total store budget MAX_BLOBS_BYTES (64 MiB) enforced across multiple blobs
     let mut big_store = BlobStore::new();
     for i in 0..4u8 {
         let mut blob = vec![i; MAX_BLOB_BYTES];
@@ -675,7 +645,6 @@ fn stylesheet_store_enforces_limits() {
         store.upsert("extra", ".b{}".into()),
         Err(DocumentError::TooManySheets { limit: MAX_SHEETS })
     );
-    // Updating an existing sheet still succeeds at cap
     store.upsert("s0", ".updated{}".into()).unwrap();
     assert_eq!(store.get("s0"), Some(".updated{}"));
 }
@@ -717,7 +686,6 @@ fn wire_tape_recorder_and_bounded_replay() {
     assert_eq!(tape.records[1].verb.as_deref(), Some("hello"));
     assert_eq!(ReplayTape::from_jsonl_str(&tape.to_jsonl()).unwrap(), tape);
 
-    // Round-trip through an actual file via TapeRecorder::create and ReplayTape::load
     let path = std::env::temp_dir().join(format!("weft-tsp-tape-{}.jsonl", std::process::id()));
     {
         let mut file_rec = TapeRecorder::create(&path).unwrap();
@@ -729,7 +697,6 @@ fn wire_tape_recorder_and_bounded_replay() {
     let _ = std::fs::remove_file(&path);
     assert_eq!(loaded, tape);
 
-    // Oversized JSONL line rejected cleanly
     let oversized_line = "x".repeat(MAX_JSON_BYTES + 16);
     assert!(matches!(
         ReplayTape::from_jsonl_str(&oversized_line),
@@ -739,7 +706,6 @@ fn wire_tape_recorder_and_bounded_replay() {
         }) if limit == MAX_JSON_BYTES
     ));
 
-    // record_path_from_env() reads via weft_base::dev::var_os without panicking
     let _ = record_path_from_env();
     let _ = WireRecord::from_bytes(0, WireDir::In, b"ok", None);
 }
@@ -748,7 +714,6 @@ fn wire_tape_recorder_and_bounded_replay() {
 fn apc_chunked_header_params_bounded_and_cleans_up_in_flight() {
     let mut parser = ApcParser::new();
 
-    // Case A: exceeding MAX_HEADER_PARAMS across empty-body chunks with unique keys
     let total = MAX_HEADER_PARAMS + 5;
     let mut rejected_count = false;
     for idx in 0..total {
@@ -774,7 +739,6 @@ fn apc_chunked_header_params_bounded_and_cleans_up_in_flight() {
         "expected MalformedHeader when chunked params exceed MAX_HEADER_PARAMS"
     );
 
-    // Case B: exceeding MAX_ASSEMBLY_PARAM_BYTES across chunks with large values
     let val = "z".repeat(40_000);
     assert!(val.len() * 2 > MAX_ASSEMBLY_PARAM_BYTES);
     let f0 = encode_reply("frame", &[("c", "pbytes/0/3"), ("a", val.as_str())], b"");

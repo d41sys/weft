@@ -216,7 +216,6 @@ mod tests {
         assert_eq!(decode(b"===="), Err(Base64Error::InvalidPadding));
         assert_eq!(decode(b"Zg=a"), Err(Base64Error::InvalidPadding));
         assert_eq!(decode(b"Zg==Zg=="), Err(Base64Error::InvalidPadding));
-        // Non-zero trailing bits with padding
         assert_eq!(decode(b"Zh=="), Err(Base64Error::InvalidPadding));
         assert_eq!(decode(b"Zm9="), Err(Base64Error::InvalidPadding));
         assert_eq!(

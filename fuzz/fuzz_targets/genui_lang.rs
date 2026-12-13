@@ -12,7 +12,6 @@ fuzz_target!(|data: &[u8]| {
         return;
     }
 
-    // 1. Streaming DSL fuzzing with chunk size derived from first input byte.
     let chunk_size = ((data[0] as usize) % 17) + 1;
     let payload = &data[1..];
     let mut stream = GenUiStream::new();
@@ -25,7 +24,6 @@ fuzz_target!(|data: &[u8]| {
     let _tree = evaluate(&doc, &lib, &mut store, ParserLimits::default());
     let _formatted = format_document(&doc);
 
-    // 2. Bounded Thompson NFA pattern, form validators, URL sanitizer, and wire session fuzzing.
     if let Ok(text) = std::str::from_utf8(payload) {
         let _ = is_valid_http_url(text);
         let _ = is_valid_email(text);

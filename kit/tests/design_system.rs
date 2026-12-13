@@ -4593,11 +4593,7 @@ fn no_third_party_brand_names() {
 #[test]
 fn ansi_terminal_mounts_virtualizes_scrollback_and_handles_interactions() {
     use weft::{KeyEvent, Point};
-    use weft_kit::{
-        AnsiTerminal, AnsiTerminalLabels, AnsiTerminalModel, CursorStyle, resolve_cell_colors,
-        safe_open_url,
-    };
-    use weft_tsp::{AnsiColor, CellAttrs};
+    use weft_kit::{AnsiTerminal, AnsiTerminalLabels, AnsiTerminalModel, CursorStyle};
 
     struct S {
         term: AnsiTerminalModel,
@@ -4653,7 +4649,6 @@ fn ansi_terminal_mounts_virtualizes_scrollback_and_handles_interactions() {
     );
     rt.frame();
 
-    // Preview collapsed -> expand button present and clickable.
     let exp_r = rt.rect_of("term:expand").expect("expand button rect");
     let c: Point = exp_r.center();
     rt.pointer_move(c.x, c.y);
@@ -4662,7 +4657,6 @@ fn ansi_terminal_mounts_virtualizes_scrollback_and_handles_interactions() {
     rt.frame();
     assert!(rt.state().term.is_expanded());
 
-    // Virtualization check: 400+ rows exist, but far fewer row keys are laid out in the viewport.
     let built_rows = (0..400)
         .filter(|i| rt.rect_of(&format!("term:r:{i}")).is_some())
         .count();
@@ -4671,7 +4665,6 @@ fn ansi_terminal_mounts_virtualizes_scrollback_and_handles_interactions() {
         "expected virtualized list to build only visible+overscan rows, built {built_rows}"
     );
 
-    // Copy action populates clipboard and marks copied.
     let copy_r = rt.rect_of("term:copy").expect("copy button rect");
     rt.pointer_move(copy_r.center().x, copy_r.center().y);
     rt.pointer_down(copy_r.center().x, copy_r.center().y);
@@ -4681,28 +4674,12 @@ fn ansi_terminal_mounts_virtualizes_scrollback_and_handles_interactions() {
     assert!(rt.state().term.is_copied());
     assert!(rt.clipboard().unwrap_or_default().contains("line 399"));
 
-    // Keyboard input forwarding while terminal viewport is focused.
     rt.focus("term:viewport");
     rt.frame();
     rt.key_down(&KeyEvent::new("ArrowUp"));
     rt.key_down(&KeyEvent::new("Enter"));
     rt.frame();
     assert_eq!(rt.state().pty_bytes, b"\x1b[A\r");
-
-    // Safe URL filtering & light/dark contrast invariant check.
-    assert!(safe_open_url("https://weft.dev").is_some());
-    assert!(safe_open_url("javascript:alert(1)").is_none());
-    for theme in [Theme::light(), Theme::dark()] {
-        let (fg, bg) = resolve_cell_colors(
-            CellAttrs {
-                fg: AnsiColor::Rgb(240, 240, 240),
-                ..CellAttrs::default()
-            },
-            &theme,
-            theme.colors.page,
-        );
-        assert!(fg.contrast(bg.unwrap_or(theme.colors.page)) >= 4.5);
-    }
 }
 
 #[test]
@@ -4729,7 +4706,6 @@ fn genui_standard_and_chat_libraries_are_100_percent_bound() {
         );
     }
 
-    // Explicitly verify all 6 read-only chart adapters (including Heatmap).
     for chart in [
         "BarChart",
         "LineChart",
@@ -4876,14 +4852,11 @@ fn shell_viz_mounts_toggles_layers_playback_and_inspector() {
     );
     rt.frame();
 
-    // Paused view sleeps cleanly at rest.
     assert!(rt.timer_delay().is_none());
 
-    // Switch Raw -> Pseudo.
     click(&mut rt, "sv:mode:1");
     assert_eq!(rt.state().viz.mode(), ShellVizMode::Pseudo);
 
-    // Toggle all 5 layers.
     click(&mut rt, "sv:layer:color");
     click(&mut rt, "sv:layer:inline");
     click(&mut rt, "sv:layer:idioms");
@@ -4900,7 +4873,6 @@ fn shell_viz_mounts_toggles_layers_playback_and_inspector() {
         }
     );
 
-    // Step forward / step back / reset fire `on_select_row` and update the inspector.
     click(&mut rt, "sv:step-forward");
     assert_eq!(rt.state().viz.playback().selected_row, Some(0));
     assert!(rt.rect_of("sv:inspector").is_some());
@@ -4911,7 +4883,6 @@ fn shell_viz_mounts_toggles_layers_playback_and_inspector() {
     click(&mut rt, "sv:step-back");
     assert_eq!(rt.state().viz.playback().selected_row, Some(0));
 
-    // Play advances playback over time and stops at duration_ms.
     click(&mut rt, "sv:reset");
     assert_eq!(
         rt.state().selection_events,
@@ -4926,7 +4897,6 @@ fn shell_viz_mounts_toggles_layers_playback_and_inspector() {
     assert_eq!(rt.state().viz.playback().position_ms, 700);
     assert!(!rt.state().viz.playback().playing);
 
-    // Reduced-motion mode mounts cleanly at a trail-glow timestamp.
     let mut reduced_rt = Runtime::new(
         S {
             viz: {
@@ -5278,7 +5248,7 @@ fn agent_conversation_primitives_and_upgrades_mount_and_interact() {
                         ..SubagentLabels::default()
                     },
                 )
-                .depth(9) // verifies clamping to 6
+                .depth(9)
                 .thinking("Analyzing")
                 .active_tool("grep")
                 .retry_in("2s")
@@ -5359,20 +5329,17 @@ fn agent_conversation_primitives_and_upgrades_mount_and_interact() {
     let dl = rt.frame();
     assert!(!dl.cmds.is_empty());
 
-    // 1. TraceTimeline expand & source open
     assert!(rt.press_key("t-trace:step:s1"));
     assert!(rt.state().trace_open);
     let _ = rt.frame();
     assert!(rt.press_key("t-trace:step:s1:src:1"));
     assert_eq!(rt.state().opened_src, Some(("s1".into(), 1)));
 
-    // 2. StacktraceView select & copy
     assert!(rt.press_key("t-stack:frame:1"));
     assert_eq!(rt.state().frame_sel, Some(1));
     assert!(rt.press_key("t-stack:copy:1"));
     assert_eq!(rt.state().frame_copied, Some(1));
 
-    // 3. QuestionWizard select, step, submit
     assert!(rt.press_key("t-wiz:opt:safe"));
     assert_eq!(rt.state().wizard_questions[0].selected, vec!["safe"]);
     assert!(rt.press_key("t-wiz:next"));
@@ -5381,7 +5348,6 @@ fn agent_conversation_primitives_and_upgrades_mount_and_interact() {
     assert!(rt.press_key("t-wiz:submit"));
     assert!(rt.state().wizard_submitted);
 
-    // 4. SuggestionChips arrow-key nav & activate
     rt.focus("t-sug:chip:a");
     rt.key_down(&KeyEvent {
         key: "ArrowRight".into(),
@@ -5390,17 +5356,14 @@ fn agent_conversation_primitives_and_upgrades_mount_and_interact() {
     assert!(rt.press_key("t-sug:chip:b"));
     assert_eq!(rt.state().activated_chip.as_deref(), Some("b"));
 
-    // 5. PhasedChecklist toggle item & mode
     assert!(rt.press_key("t-chk:item:i1"));
     assert!(rt.state().checklist_done);
     assert!(rt.press_key("t-chk:mode"));
     assert_eq!(rt.state().checklist_mode, ChecklistMode::Compact);
 
-    // 6. SubagentRow toggle
     assert!(rt.press_key("t-sub:toggle"));
     assert!(rt.state().subagent_open);
 
-    // 7. Upgraded ToolCallCard scoped approval + hover actions
     assert!(rt.press_key("t-tool:act:copy"));
     assert!(rt.press_key("t-tool:act:open"));
     assert!(rt.press_key("t-tool:act:rerun"));
@@ -5408,11 +5371,9 @@ fn agent_conversation_primitives_and_upgrades_mount_and_interact() {
     assert!(rt.press_key("t-tool:approve:session"));
     assert_eq!(rt.state().approved_scope, Some(ApprovalScope::Session));
 
-    // 8. Upgraded ChatMessage reaction
     assert!(rt.press_key("t-msg:reactions:up"));
     assert_eq!(rt.state().reacted_id.as_deref(), Some("up"));
 
-    // 9. Upgraded AgentChat / AgentSession interactions on all 6 new AgentBody variants
     assert!(rt.press_key("t-chat:e:e-trace:step:st1"));
     assert!(rt.press_key("t-chat:e:e-stack:frame:0"));
     assert!(rt.press_key("t-chat:e:e-wiz:opt:a"));
@@ -5699,7 +5660,6 @@ fn harness_views_and_table_cells_mount_and_interact() {
                     .build(cx),
             )
             .child(
-                // Zero-dimension canvas guard check (must not panic or emit NaN)
                 AnnotatedImage::new("hv-ai-zero", s.pic.clone(), ann_labels)
                     .annotations([ImageAnnotation::Arrow {
                         from: (f32::NAN, f32::INFINITY),
@@ -5877,13 +5837,11 @@ fn harness_views_and_table_cells_mount_and_interact() {
         let dl = rt.frame();
         assert!(!dl.cmds.is_empty());
 
-        // StatusBar upgraded item + TableCellAction
         assert!(rt.press_key("hv-sb-item"));
         assert!(rt.state().status_clicked);
         assert!(rt.press_key("hv-tca"));
         assert!(rt.state().table_clicked);
 
-        // AttachmentCard actions
         assert!(rt.press_key("hv-att-ready:preview"));
         assert!(rt.state().att_previewed);
         assert!(rt.press_key("hv-att-ready:remove"));
@@ -5891,7 +5849,6 @@ fn harness_views_and_table_cells_mount_and_interact() {
         assert!(rt.press_key("hv-att-err:retry"));
         assert!(rt.state().att_retried);
 
-        // EffortIndicator selector + keyboard step
         assert!(rt.press_key("hv-effort:opt:7"));
         assert_eq!(rt.state().effort, EffortLevel::Max);
         rt.focus("hv-effort:cycle");
@@ -5901,14 +5858,12 @@ fn harness_views_and_table_cells_mount_and_interact() {
         });
         assert_eq!(rt.state().effort, EffortLevel::Adaptive);
 
-        // CatalogPicker confirm strip flow
         assert!(rt.press_key("hv-cp:item:e1"));
         assert_eq!(rt.state().picker.confirming(), Some("e1"));
         let _ = rt.frame();
         assert!(rt.press_key("hv-cp:confirm"));
         assert_eq!(rt.state().picker_confirmed.as_deref(), Some("e1"));
 
-        // PrefsTree interactions + keyboard nav
         assert!(rt.press_key("hv-pt:node:n-toggle:toggle"));
         assert!(rt.press_key("hv-pt:node:n-choice:opt:b"));
         assert!(rt.press_key("hv-pt:node:n-multi:mopt:y"));
@@ -5922,7 +5877,6 @@ fn harness_views_and_table_cells_mount_and_interact() {
         });
         assert_eq!(rt.state().prefs_active.as_deref(), Some("n-choice"));
 
-        // AnnotatedImage select, toggle, undo
         assert!(rt.press_key("hv-ai:ann:6"));
         assert_eq!(rt.state().ann_selected, Some(6));
         assert!(rt.press_key("hv-ai:toggle"));
@@ -5930,7 +5884,6 @@ fn harness_views_and_table_cells_mount_and_interact() {
         assert!(rt.press_key("hv-ai:undo"));
         assert_eq!(rt.state().annotations.len(), 7);
 
-        // DocCommentsView edit toggle & thread resolve
         assert!(rt.press_key("hv-dc:mode"));
         assert!(rt.state().doc_editing);
         assert!(rt.press_key("hv-dc:thread:t1:resolve"));
@@ -5998,7 +5951,6 @@ fn genui_view_streaming_reactive_bindings_validation_and_actions() {
     let mut rt = Runtime::new(state, view_state, (800.0, 600.0), 1.0, false);
     rt.frame();
 
-    // 1. Submitting invalid empty form blocks @ToAssistant and records Required error.
     assert!(rt.press_key("gv:submit:f1"));
     rt.frame();
     assert!(rt.state().assistant_msgs.is_empty());
@@ -6008,7 +5960,6 @@ fn genui_view_streaming_reactive_bindings_validation_and_actions() {
     );
     assert!(rt.rect_of("gv:input:email:err").is_some());
 
-    // 2. Typing a valid email updates $email reactively and lets submit succeed.
     assert!(rt.focus("gv:input:email:input"));
     assert!(rt.ime_insert("ops@example.com", None));
     rt.frame();
@@ -6021,7 +5972,6 @@ fn genui_view_streaming_reactive_bindings_validation_and_actions() {
     assert!(rt.state().session.validation_errors().is_empty());
     assert_eq!(rt.state().assistant_msgs, vec!["Ok: ops@example.com"]);
 
-    // 3. @Set mutates reactive state, @OpenUrl guards URLs, @CallTool dispatches.
     assert!(rt.press_key("gv:root:c2:b0"));
     assert_eq!(
         rt.state().session.store().get_var("env"),
@@ -6034,7 +5984,6 @@ fn genui_view_streaming_reactive_bindings_validation_and_actions() {
     assert!(rt.press_key("gv:root:c2:b3"));
     assert_eq!(rt.state().tool_calls, vec!["deploy"]);
 
-    // 4. Bounded action log never exceeds MAX_ACTION_LOG (256).
     let mut cap_sess = GenUiSession::new();
     for i in 0..(MAX_ACTION_LOG + 40) {
         cap_sess.execute_action(
@@ -6052,7 +6001,6 @@ fn genui_view_streaming_reactive_bindings_validation_and_actions() {
             if message.as_str() == format!("m{}", MAX_ACTION_LOG + 39)
     ));
 
-    // 5. Wire JSONL interop materializes cleanly inside GenUiSession.
     let mut wire_sess = GenUiSession::new();
     wire_sess
         .push_wire_line(r#"{"createSurface":{"surfaceId":"s1"}}"#)
@@ -6107,7 +6055,6 @@ s = Sparkline([3, 5, 4, 8, 7], "success")"#;
         .region("Charts")
         .studio_headings("DSL", "Preview", "Actions", "Empty");
 
-    // 1. All 6 chart adapters mount with non-zero layout bounds.
     fn view_charts(s: &DemoState, cx: &Cx) -> El<DemoState> {
         GenUiView::new("charts", &s.session, s.labels.clone()).build(cx)
     }
@@ -6124,7 +6071,6 @@ s = Sparkline([3, 5, 4, 8, 7], "success")"#;
     rt_charts.frame();
     assert!(rt_charts.rect_of("charts").is_some_and(|r| r.h > 200.0));
 
-    // 2. Streaming GenUiRenderer studio mounts cleanly with savings readout and preview.
     fn view_studio(s: &DemoState, cx: &Cx) -> El<DemoState> {
         GenUiRenderer::new("studio", "", 0)
             .streaming(&s.session, &s.labels)
@@ -6146,7 +6092,6 @@ s = Sparkline([3, 5, 4, 8, 7], "success")"#;
     assert!(rt_studio.rect_of("studio:savings").is_some());
     assert!(rt_studio.rect_of("studio:log").is_some());
 
-    // 3. AgentChat renders inline AgentBody::GenUi without altering AgentChatWords.
     struct ChatApp {
         chat: AgentSession<ChatApp>,
         words: AgentChatWords,

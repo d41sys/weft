@@ -1074,16 +1074,13 @@ mod tests {
             }
         );
 
-        // --at is also valid with plain --snap.
         assert!(parse_args(["snap", "out.png", "--at", "0"]).is_ok());
         assert!(parse_args(["snap", "out.png", "--at", "3600"]).is_ok());
 
-        // --frames / --every / --cols require --strip.
         assert!(parse_args(["snap", "out.png", "--frames", "4"]).is_err());
         assert!(parse_args(["snap", "out.png", "--every", "0.1"]).is_err());
         assert!(parse_args(["snap", "out.png", "--cols", "2"]).is_err());
 
-        // Out-of-range and non-finite values are rejected.
         for bad in [
             vec!["snap", "out.png", "--at", "3600.1"],
             vec!["snap", "out.png", "--at", "NaN"],

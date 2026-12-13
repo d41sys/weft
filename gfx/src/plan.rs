@@ -2411,7 +2411,6 @@ mod pack_tests {
             paint: Paint::Solid(Color::WHITE),
         };
 
-        // Balanced nested clip + layer + path clip.
         let nested = vec![
             clip(),
             layer(),
@@ -2425,19 +2424,15 @@ mod pack_tests {
         ];
         assert_eq!(Planner::matching_pop_clip(&nested, 0), Some(8));
 
-        // Interleaved enclosing PopLayer inside clip must abort.
         let interleaved = vec![layer(), clip(), Cmd::PopLayer, Cmd::PopClip];
         assert_eq!(Planner::matching_pop_clip(&interleaved, 1), None);
 
-        // Interleaved PopClip inside an unclosed PushLayer before EOF must abort.
         let cross = vec![clip(), layer(), Cmd::PopClip, Cmd::PopLayer];
         assert_eq!(Planner::matching_pop_clip(&cross, 0), None);
 
-        // Unclosed PushClip reaches EOF and aborts.
         let unclosed = vec![clip(), rect()];
         assert_eq!(Planner::matching_pop_clip(&unclosed, 0), None);
 
-        // Unclosed PushClip inside a nested layer (which matching_pop skips) closes at index 4.
         let inner_unclosed = vec![
             clip(),
             layer(),
@@ -2466,7 +2461,6 @@ mod pack_tests {
         };
         let opaque_full = solid(Rect::new(0.0, 0.0, 100.0, 100.0), Radii::ZERO, Color::BLACK);
 
-        // Picks highest depth-0 full-coverage solid rect.
         let basic = vec![
             solid(Rect::new(0.0, 0.0, 50.0, 50.0), Radii::ZERO, Color::WHITE),
             opaque_full.clone(),
@@ -2474,7 +2468,6 @@ mod pack_tests {
         ];
         assert_eq!(Planner::find_opaque_occluder(&basic, &f_full), Some(1));
 
-        // Forward scan rejects a full rect after an unclosed PushClip.
         let unclosed_clip = vec![
             Cmd::PushClip {
                 rect: Rect::new(0.0, 0.0, 40.0, 40.0),
@@ -2484,7 +2477,6 @@ mod pack_tests {
         ];
         assert_eq!(Planner::find_opaque_occluder(&unclosed_clip, &f_full), None);
 
-        // Interleaved PushClip/PushLayer/PopClip/PopLayer bails conservatively.
         let interleaved = vec![
             Cmd::PushClip {
                 rect: Rect::new(0.0, 0.0, 40.0, 40.0),
@@ -2506,7 +2498,6 @@ mod pack_tests {
         ];
         assert_eq!(Planner::find_opaque_occluder(&interleaved, &f_full), None);
 
-        // Rounded corners on viewport-sized rect must NOT qualify for full viewport.
         let rounded_full = vec![solid(
             Rect::new(0.0, 0.0, 100.0, 100.0),
             Radii::all(16.0),
@@ -2514,7 +2505,6 @@ mod pack_tests {
         )];
         assert_eq!(Planner::find_opaque_occluder(&rounded_full, &f_full), None);
 
-        // Interior partial-damage rect strictly inside the rounded inset (17 px) DOES qualify.
         let f_inner = Frame::new(
             0,
             100,
@@ -2532,7 +2522,6 @@ mod pack_tests {
             Planner::find_opaque_occluder(&rounded_full, &f_inner),
             Some(0)
         );
-        // Partial-damage rect touching a corner does NOT qualify.
         let f_corner = Frame::new(
             0,
             100,
@@ -2551,7 +2540,6 @@ mod pack_tests {
             None
         );
 
-        // Alpha < 1.0, NaN, INFINITY, or > MAX_COORD must be rejected.
         for bad in [
             solid(
                 Rect::new(0.0, 0.0, 100.0, 100.0),
@@ -2582,8 +2570,6 @@ mod pack_tests {
             assert_eq!(Planner::find_opaque_occluder(&[bad], &f_full), None);
         }
 
-        // Foreground backdrop layer disables occluder culling; earlier backdrop before occluder
-        // does not.
         let backdrop_layer = Cmd::PushLayer(Layer {
             id: 2,
             bounds: Rect::new(10.0, 10.0, 40.0, 40.0),
@@ -2684,14 +2670,11 @@ mod pack_tests {
         assert_eq!(split_subpixel(-0.0), Some((0, 0, 0.0)));
         assert_eq!(split_subpixel(10.5), Some((10, 128, 0.5)));
         assert_eq!(split_subpixel(-3.25), Some((-4, 192, 0.75)));
-        // Values rounding to 1.0 carry into the integer offset instead of producing bucket 256.
         assert_eq!(split_subpixel(10.9999), Some((11, 0, 0.0)));
         assert_eq!(split_subpixel(-0.0001), Some((0, 0, 0.0)));
-        // Non-finite and huge coordinates fall back to standalone clipping.
         assert_eq!(split_subpixel(f32::NAN), None);
         assert_eq!(split_subpixel(f32::INFINITY), None);
         assert_eq!(split_subpixel(-1.0e8), None);
-        // Exact 2-norm for conformal and sheared 2×2 transforms.
         assert!((linear_max_scale(1.0, 0.0, 0.0, 1.0) - 1.0).abs() < 1e-6);
         assert!((linear_max_scale(2.0, 0.0, 0.0, 2.0) - 2.0).abs() < 1e-6);
         assert!((linear_max_scale(1.0, 0.0, 1.0, 1.0) - 1.618_034).abs() < 1e-4);

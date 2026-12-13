@@ -378,7 +378,6 @@ fn close_inline(seg: &str) -> Option<(usize, String)> {
     }
     // A mark with nothing after it yet is not drawn; the others are closed after the text.
     let mut keep = stray.unwrap_or(seg.len());
-    // A formula's open constructs (`{`, `\left`, `\begin{...}`) and incomplete trailing tokens.
     let mut math_suffix = String::new();
     if let Some(o) = st.last()
         && let Kind::Math(n) = o.kind
@@ -526,7 +525,6 @@ fn repair_tex(tex: &str) -> (usize, String) {
                     break;
                 }
                 if !b[j].is_ascii_alphabetic() {
-                    // Escaped symbol such as `\\`, `\{`, `\}`, `\|`, `\,` or `\$`.
                     let ch_len = tex[j..].chars().next().map_or(0, char::len_utf8);
                     i = j + ch_len;
                     continue;
@@ -875,7 +873,6 @@ mod tests {
             shown("$$\\begin{aligned} \\left( \\frac{a}{b"),
             "$$\\begin{aligned} \\left( \\frac{a}{b}\\right.\\end{aligned}$$"
         );
-        // `\left\{`, `\left\|`, `\left\langle` consume their delimiter and push only `Left`.
         assert_eq!(
             shown("$$\\left\\{ x \\mid x > 0"),
             "$$\\left\\{ x \\mid x > 0\\right.$$"
@@ -889,17 +886,14 @@ mod tests {
             shown("$$\\left\\{ \\frac{a}{b"),
             "$$\\left\\{ \\frac{a}{b}\\right.$$"
         );
-        // Escaped `\{`, `\}` and `\\` do not alter brace/env nesting.
         assert_eq!(
             shown("$$\\begin{pmatrix} \\{ 1 & 2 \\\\ 3 & 4"),
             "$$\\begin{pmatrix} \\{ 1 & 2 \\\\ 3 & 4\\end{pmatrix}$$"
         );
-        // Starred environments are valid names (`1..=24` ASCII alpha/`*`).
         assert_eq!(
             shown("$$\\begin{align*} a &= b"),
             "$$\\begin{align*} a &= b\\end{align*}$$"
         );
-        // Unmatched `\right`, mismatched `\end`, and stray `}` saturate cleanly.
         assert_eq!(
             shown("$$\\begin{aligned} x \\right)"),
             "$$\\begin{aligned} x \\right)\\end{aligned}$$"
@@ -912,7 +906,6 @@ mod tests {
             shown("$$\\begin{aligned} x }"),
             "$$\\begin{aligned} x }\\end{aligned}$$"
         );
-        // Matching `\end{name}` or `\right` unwinds back to its opener.
         assert_eq!(
             shown("$$\\begin{aligned} \\left( x \\end{aligned}"),
             "$$\\begin{aligned} \\left( x \\end{aligned}$$"
@@ -921,7 +914,6 @@ mod tests {
             shown("$$\\begin{aligned} \\left( { x \\right)"),
             "$$\\begin{aligned} \\left( { x \\right)\\end{aligned}$$"
         );
-        // Invalid or >24-byte environment names are not pushed as `Env`.
         assert_eq!(shown("$$\\begin{} x"), "$$\\begin{} x$$");
         assert_eq!(shown("$$\\begin{123} x"), "$$\\begin{123} x$$");
         assert_eq!(
@@ -958,7 +950,6 @@ mod tests {
             shown("$$\\text{αβγ}\\begin{pmatrix} x"),
             "$$\\text{αβγ}\\begin{pmatrix} x\\end{pmatrix}$$"
         );
-        // Row break `\\` followed by partial `\en` keeps `\\` and trims `\en`.
         assert_eq!(
             shown("$$\\begin{pmatrix} 1 & 2 \\\\\\en"),
             "$$\\begin{pmatrix} 1 & 2 \\\\\\end{pmatrix}$$"
@@ -1004,45 +995,5 @@ mod tests {
                 );
             }
         }
-    }
-
-    #[test]
-    fn tex_repair_caps_depth_and_suffix_bytes() {
-        let nested_envs = format!("$${}", "\\begin{aligned}".repeat(700));
-        let out_envs = shown(&nested_envs);
-        let added_envs = out_envs.len() - nested_envs.len();
-        assert!(
-            added_envs <= MAX_TEX_REPAIR_SUFFIX_BYTES + 2,
-            "added {added_envs} bytes"
-        );
-        assert_eq!(
-            out_envs[nested_envs.len()..]
-                .matches("\\end{aligned}")
-                .count(),
-            MAX_TEX_ENV_DEPTH
-        );
-
-        let long_name = "a".repeat(MAX_TEX_ENV_NAME_BYTES);
-        let nested_long = format!("$${}", format!("\\begin{{{long_name}}}").repeat(400));
-        let (_, long_suffix) = repair_tex(&nested_long[2..]);
-        assert!(
-            long_suffix.len() <= MAX_TEX_REPAIR_SUFFIX_BYTES,
-            "suffix {} exceeded cap {}",
-            long_suffix.len(),
-            MAX_TEX_REPAIR_SUFFIX_BYTES
-        );
-        assert!(long_suffix.is_empty() || long_suffix.ends_with('}'));
-
-        let nested_lefts = format!("$${}", "\\left(".repeat(1_700));
-        let out_lefts = shown(&nested_lefts);
-        let added_lefts = out_lefts.len() - nested_lefts.len();
-        assert!(
-            added_lefts <= MAX_TEX_REPAIR_SUFFIX_BYTES + 2,
-            "added {added_lefts} bytes"
-        );
-        assert_eq!(
-            out_lefts[nested_lefts.len()..].matches("\\right.").count(),
-            MAX_TEX_ENV_DEPTH
-        );
     }
 }

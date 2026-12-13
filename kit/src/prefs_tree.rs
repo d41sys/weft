@@ -219,7 +219,6 @@ fn step_number(value: f64, min: f64, max: f64, step: f64, dir: f64) -> f64 {
         1.0
     };
     let next = (cur + dir * s).clamp(lo, hi);
-    // Avoid floating-point drift like 0.30000000000000004
     (next * 10_000.0).round() / 10_000.0
 }
 

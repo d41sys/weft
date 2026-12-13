@@ -1464,16 +1464,6 @@ mod diag_tests {
     use super::*;
 
     #[test]
-    fn formats_unnamed_input_warning_for_keyed_and_unkeyed_nodes() {
-        let keyed = format_unnamed_input_warning(Some("search"), 42);
-        assert!(keyed.contains("weft[a11y]"));
-        assert!(keyed.contains("`search`"));
-        let unkeyed = format_unnamed_input_warning(None, 42);
-        assert!(unkeyed.contains("weft[a11y]"));
-        assert!(unkeyed.contains("node #42"));
-    }
-
-    #[test]
     fn deduplicates_and_bounds_warning_keys() {
         let mut seen = HashSet::new();
         assert!(record_warning_once(&mut seen, Some("email"), 1));

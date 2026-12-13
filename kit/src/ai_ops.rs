@@ -1615,10 +1615,6 @@ impl<S: 'static> InlineCitationCard<S> {
     }
 }
 
-// ---------------------------------------------------------------------------
-// 7. SubagentRow (Hierarchical subagent row with live status, depth rails, and child slot)
-// ---------------------------------------------------------------------------
-
 /// Lifecycle state of a delegated subagent inside [`SubagentRow`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SubagentStatus {

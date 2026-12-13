@@ -186,7 +186,6 @@ fn steps_exposes_current_step_for_interactive_and_static_steppers() {
         }
     }
 
-    // Static stepper (`deploy`): only the active `Deploy` step node carries `Current::Step`.
     let deploy = find_json_key(&tree, "deploy").expect("static deploy stepper");
     let deploy_kids = deploy["children"]
         .as_array()
@@ -221,7 +220,6 @@ fn steps_exposes_current_step_for_interactive_and_static_steppers() {
         }
     }
 
-    // Selecting another step moves Current::Step to the newly active step.
     assert!(rt.press_key("wiz:st2"));
     rt.frame();
     let update = rt.a11y_tree_update();

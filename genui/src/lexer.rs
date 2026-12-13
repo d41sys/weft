@@ -137,7 +137,6 @@ pub fn lex(source: &str, streaming: bool, limits: ParserLimits) -> LexOutput {
                 }
             }
             b'/' if streaming && pos + 1 == len => {
-                // Lone `/` at EOF while streaming might be the start of a `//` comment.
                 output.incomplete = true;
                 pos += 1;
             }
@@ -427,7 +426,6 @@ fn scan_number(
                     span: Span::new(start, *pos),
                 };
             }
-            // Rewind malformed exponent if not at EOF.
             *pos = exp_start;
         }
     }
@@ -464,7 +462,7 @@ fn scan_string(
     let bytes = source.as_bytes();
     let len = bytes.len();
     let start = *pos;
-    *pos += 1; // opening quote
+    *pos += 1;
 
     let mut out = String::new();
     let mut hit_limit = false;
@@ -497,7 +495,6 @@ fn scan_string(
             };
         }
         if b == b'\n' || b == b'\r' {
-            // Do not swallow subsequent statements on unclosed/mismatched quotes.
             diagnostics.push(Diagnostic::warning(
                 DiagnosticKind::UnterminatedString,
                 Some(Span::new(start, *pos)),
@@ -513,7 +510,6 @@ fn scan_string(
             *pos += 1;
             if *pos >= len {
                 if streaming {
-                    // Strip trailing `\` at EOF during streaming.
                     *incomplete = true;
                 } else {
                     diagnostics.push(Diagnostic::warning(
@@ -556,7 +552,6 @@ fn scan_string(
                 b'u' => {
                     let avail = len - *pos;
                     if avail < 4 {
-                        // Incomplete `\u`, `\u0`, `\u00`, `\u00e` at EOF.
                         let rest = &bytes[*pos..len];
                         if streaming && rest.iter().all(|c| c.is_ascii_hexdigit()) {
                             *pos = len;
@@ -589,7 +584,6 @@ fn scan_string(
                     };
                     *pos += 4;
                     if (0xD800..=0xDBFF).contains(&code_unit) {
-                        // High surrogate: look ahead for a paired low surrogate `\uDC00..\uDFFF`.
                         if let Some(low) = try_consume_low_surrogate(bytes, pos) {
                             let scalar = 0x10000
                                 + (((code_unit as u32) - 0xD800) << 10)
@@ -598,8 +592,6 @@ fn scan_string(
                             push_char(&mut out, ch, &mut hit_limit, diagnostics, start, *pos);
                         } else if streaming && is_incomplete_low_surrogate_suffix(&bytes[*pos..len])
                         {
-                            // Strip lone high surrogate (and any partial `\u...` low surrogate
-                            // prefix) at EOF while streaming to avoid U+FFFD flicker.
                             *pos = len;
                             *incomplete = true;
                             return Token {
@@ -617,7 +609,6 @@ fn scan_string(
                             );
                         }
                     } else if (0xDC00..=0xDFFF).contains(&code_unit) {
-                        // Unpaired low surrogate.
                         push_char(
                             &mut out,
                             '\u{FFFD}',
@@ -640,7 +631,6 @@ fn scan_string(
                     }
                 }
                 _ => {
-                    // Preserve unknown escape literal cleanly instead of panicking.
                     let ch = source[esc_pos + 1..].chars().next().unwrap_or('\u{FFFD}');
                     *pos = esc_pos + 1 + ch.len_utf8();
                     push_char(&mut out, ch, &mut hit_limit, diagnostics, start, *pos);
@@ -653,7 +643,6 @@ fn scan_string(
         }
     }
 
-    // Reached EOF inside string literal.
     if streaming {
         *incomplete = true;
     } else {

@@ -261,8 +261,6 @@ fn partial_damage_scissor_shift_reuses_canonical_mask_with_zero_rerasterizations
                 20.0,
                 Color::new(0.8, 0.5, 0.1, 1.0),
             ),
-            // Small badge overlapping the right half of icon 1: changing it forces a partial
-            // damage scissor that slices straight across icon 1.
             Cmd::Rect {
                 rect: Rect::new(96.0, 24.0, 24.0, 24.0),
                 radii: Radii::ZERO,
@@ -274,7 +272,6 @@ fn partial_damage_scissor_shift_reuses_canonical_mask_with_zero_rerasterizations
         scale: 1.0,
     };
 
-    // Frame 1: full redraw populates the mask atlas with 4 masks on 1 page.
     let list1 = build_list(Color::new(0.1, 0.1, 0.1, 1.0));
     rig.renderer
         .render(rig.device, rig.queue, &mut rig.fonts, &list1, &view, w, h);
@@ -284,7 +281,6 @@ fn partial_damage_scissor_shift_reuses_canonical_mask_with_zero_rerasterizations
     assert_eq!(stats1.standalone_masks, 0, "{stats1:?}");
     assert_eq!(stats1.rasterizations, 4, "{stats1:?}");
 
-    // Frame 2: partial damage rect slicing icon 1 must reuse the cached mask with 0 misses.
     let list2 = build_list(Color::new(0.1, 0.6, 0.9, 1.0));
     let frame2 = rig
         .renderer
@@ -300,7 +296,6 @@ fn partial_damage_scissor_shift_reuses_canonical_mask_with_zero_rerasterizations
         "partial-damage scissor shift must hit existing mask cache (0 re-rasterizations): {stats2:?}"
     );
 
-    // Retained partial-damage output must match a fresh full render byte-for-byte.
     let shown = rig.read_target(&tex, w, h);
     let expected = rig
         .renderer
@@ -319,7 +314,6 @@ fn clipped_path_caches_full_mask_and_reveals_other_half_without_rerasterizing() 
     let path = Arc::new(Path::rect(Rect::new(0.0, 0.0, 40.0, 40.0)));
     let red = Color::new(1.0, 0.0, 0.0, 1.0);
 
-    // Frame 1: clip away the right half of the 40×40 path.
     let (img1, _) = rig.draw_image(
         100.0,
         100.0,
@@ -337,8 +331,6 @@ fn clipped_path_caches_full_mask_and_reveals_other_half_without_rerasterizing() 
     assert_eq!(px(&img1, 50, 40), [0, 0, 0, 0], "right half clipped");
     assert_eq!(rig.renderer.mask_cache_stats().rasterizations, 1);
 
-    // Frame 2: remove the clip so the right half is revealed. Must hit the cached full mask
-    // with 0 re-rasterizations AND render the right half accurately.
     let (img2, _) = rig.draw_image(
         100.0,
         100.0,
@@ -362,7 +354,6 @@ fn clipped_path_caches_full_mask_and_reveals_other_half_without_rerasterizing() 
 fn multiple_small_vector_icons_pack_onto_one_atlas_page_and_batch_into_one_draw_call() {
     let Some(mut rig) = rig() else { return };
 
-    // 16 distinct small vector paths arranged on a 4×4 grid (each <= 32×32 px).
     let mut cmds = Vec::with_capacity(16);
     let mut centers = Vec::with_capacity(16);
     for idx in 0..16usize {
@@ -393,8 +384,6 @@ fn multiple_small_vector_icons_pack_onto_one_atlas_page_and_batch_into_one_draw_
     assert_eq!(cache.standalone_masks, 0, "{cache:?}");
     assert_eq!(cache.rasterizations, 16, "{cache:?}");
 
-    // Every icon center is opaque, and a 2 px margin outside its top-left corner is transparent
-    // (confirming no atlas gutter bleed between neighboring entries).
     for (cx, cy, x0, y0) in centers {
         assert_eq!(px(&img, cx, cy)[3], 255, "icon center ({cx}, {cy}) missing");
         assert_eq!(
@@ -406,7 +395,6 @@ fn multiple_small_vector_icons_pack_onto_one_atlas_page_and_batch_into_one_draw_
         );
     }
 
-    // Repeated identical icons at integer-shifted positions share ONE canonical mask and 1 draw call.
     let shared_icon = Arc::new(Path::rounded_rect(
         Rect::new(0.0, 0.0, 20.0, 20.0),
         Radii::all(4.0),
@@ -441,7 +429,6 @@ fn path_clip_normal_inverted_and_partially_scissored_with_atlas_mask() {
     let red = Color::new(1.0, 0.0, 0.0, 1.0);
     let blue = Color::new(0.0, 0.0, 1.0, 1.0);
 
-    // Normal path clip (`invert = false`): paints only inside the diamond at (32, 32).
     let (normal, _) = rig.draw_image(
         128.0,
         128.0,
@@ -473,7 +460,6 @@ fn path_clip_normal_inverted_and_partially_scissored_with_atlas_mask() {
     assert_eq!(stats.standalone_masks, 0, "{stats:?}");
     assert_eq!(stats.rasterizations, 1, "{stats:?}");
 
-    // Inverted path clip (`invert = true`): reuses the same canonical atlas mask and cuts a hole.
     let (inverted, _) = rig.draw_image(
         128.0,
         128.0,
@@ -514,7 +500,6 @@ fn path_clip_normal_inverted_and_partially_scissored_with_atlas_mask() {
         "inverted path clip must reuse the cached canonical atlas mask"
     );
 
-    // Partially scissored normal path clip: outer PushClip slices the diamond in half.
     let (partial, _) = rig.draw_image(
         128.0,
         128.0,
@@ -584,7 +569,6 @@ fn subpixel_translation_and_stroked_paths_preserve_exact_aa() {
     let sq = Arc::new(Path::rect(Rect::new(0.0, 0.0, 16.0, 16.0)));
     let white = Color::WHITE;
 
-    // Two identical squares: one pixel-aligned (10.0), one half-pixel shifted (40.5).
     let (img, stats) = rig.draw_image(
         80.0,
         40.0,
@@ -616,7 +600,6 @@ fn subpixel_translation_and_stroked_paths_preserve_exact_aa() {
         "expected ~128 half-pixel right AA, got {right_half}"
     );
 
-    // Stroked small path also packs into the atlas and batches cleanly.
     let (st_img, st_stats) = rig.draw_image(
         80.0,
         40.0,

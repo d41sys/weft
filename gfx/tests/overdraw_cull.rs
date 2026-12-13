@@ -106,10 +106,6 @@ impl Rig {
     }
 }
 
-/// Appends a zero-opacity layer carrying a backdrop filter. Because `opacity == 0.0`,
-/// `push_layer` returns `false` without altering a single pixel, while `find_opaque_occluder`
-/// sees the trailing backdrop filter and disables occluder culling — yielding an exact unculled
-/// reference frame.
 fn disable_occluder_cull(cmds: &mut Vec<Cmd>) {
     cmds.push(Cmd::PushLayer(Layer {
         id: 0xfeed_face,
@@ -292,13 +288,11 @@ fn full_viewport_occluder_pixel_identity_and_draw_reduction() {
 
     for &scale in &[1.0f32, 2.0] {
         let mut cmds = heavy_background(bg_text.clone(), 160.0, 160.0);
-        // Depth-0 opaque panel completely covering the viewport.
         cmds.push(Cmd::Rect {
             rect: Rect::new(0.0, 0.0, 160.0, 160.0),
             radii: Radii::ZERO,
             paint: Paint::Solid(Color::new(0.14, 0.18, 0.24, 1.0)),
         });
-        // Foreground shadows, rounded corners, border, and text on top.
         cmds.push(Cmd::Shadow {
             rect: Rect::new(28.0, 28.0, 104.0, 96.0),
             radii: Radii::all(14.0),
@@ -399,8 +393,6 @@ fn partial_damage_occluder_skips_fill_clear_and_matches_pixels() {
     let (tex_c, view_c) = target_texture(device, w, h);
     let (tex_r, view_r) = target_texture(device, w, h);
 
-    // Build a frame with a rounded-corner full-viewport opaque panel (radii = 16.0) over bright red
-    // background + background text, plus an interior badge and a corner badge.
     let make_list = |interior_color: Color, corner_color: Color, unculled: bool| {
         let mut cmds = vec![
             Cmd::Rect {
@@ -418,13 +410,11 @@ fn partial_damage_occluder_skips_fill_clear_and_matches_pixels() {
                 radii: Radii::all(16.0),
                 paint: Paint::Solid(Color::new(0.12, 0.16, 0.22, 1.0)),
             },
-            // Interior badge strictly inside the 17 px corner inset.
             Cmd::Rect {
                 rect: Rect::new(48.0, 48.0, 48.0, 48.0),
                 radii: Radii::all(6.0),
                 paint: Paint::Solid(interior_color),
             },
-            // Badge near top-left rounded corner.
             Cmd::Rect {
                 rect: Rect::new(2.0, 2.0, 12.0, 12.0),
                 radii: Radii::ZERO,
@@ -442,7 +432,6 @@ fn partial_damage_occluder_skips_fill_clear_and_matches_pixels() {
         }
     };
 
-    // Frame 1: full redraw.
     let f1_c = make_list(
         Color::new(0.2, 0.7, 0.4, 1.0),
         Color::new(0.9, 0.8, 0.1, 1.0),
@@ -459,8 +448,6 @@ fn partial_damage_occluder_skips_fill_clear_and_matches_pixels() {
     let px1_r = read_texture(device, queue, &tex_r, w, h);
     assert_eq!(max_diff(&px1_c, &px1_r), 0, "frame 1 mismatch");
 
-    // Frame 2: partial damage strictly inside the rounded panel's opaque interior.
-    // Must skip Pipe::Fill damage clear AND background text/rect!
     let f2_c = make_list(
         Color::new(0.9, 0.4, 0.15, 1.0),
         Color::new(0.9, 0.8, 0.1, 1.0),
@@ -497,8 +484,6 @@ fn partial_damage_occluder_skips_fill_clear_and_matches_pixels() {
         "reference should draw background glyphs intersecting partial damage"
     );
 
-    // Frame 3: partial damage touching the top-left rounded corner must NOT over-cull the red
-    // corner background!
     let f3_c = make_list(
         Color::new(0.9, 0.4, 0.15, 1.0),
         Color::new(0.2, 0.9, 0.9, 1.0),
@@ -518,7 +503,6 @@ fn partial_damage_occluder_skips_fill_clear_and_matches_pixels() {
         0,
         "frame 3 rounded-corner partial-damage mismatch"
     );
-    // Pixel (0, 0) outside the rounded corner and badge must remain bright red.
     assert_eq!(&px3_c[0..4], &[255, 0, 0, 255]);
 }
 
@@ -540,8 +524,6 @@ fn empty_clip_subtree_skips_nested_clips_layers_path_clips_and_text() {
 
     let mut cmds = vec![
         bg.clone(),
-        // Offscreen clip subtree with nested clips, layers (with filters & backdrop), path clips,
-        // text, shadows, and borders.
         Cmd::PushClip {
             rect: Rect::new(240.0, 240.0, 80.0, 80.0),
             radii: Radii::all(6.0),
@@ -584,7 +566,6 @@ fn empty_clip_subtree_skips_nested_clips_layers_path_clips_and_text() {
         Cmd::PopClip,
         Cmd::PopLayer,
         Cmd::PopClip,
-        // Disjoint nested clip (outer clip is [0..60), inner clip is [80..120) -> empty!).
         Cmd::PushClip {
             rect: Rect::new(0.0, 0.0, 60.0, 60.0),
             radii: Radii::ZERO,
@@ -635,7 +616,6 @@ fn negative_cases_never_over_cull() {
     let red = Color::new(1.0, 0.0, 0.0, 1.0);
     let blue = Color::new(0.1, 0.2, 0.8, 1.0);
 
-    // 1. Rounded-corner full-viewport rect (radii = 16.0) must preserve exposed red corners.
     {
         let cmds = vec![
             Cmd::Rect {
@@ -671,7 +651,6 @@ fn negative_cases_never_over_cull() {
         );
     }
 
-    // 2. Nearly-opaque alpha = 0.99 must still blend with the red background.
     {
         let cmds = vec![
             Cmd::Rect {
@@ -706,7 +685,6 @@ fn negative_cases_never_over_cull() {
         );
     }
 
-    // 3. Full-viewport opaque rect inside a smaller PushClip must NOT cull outside the clip.
     {
         let cmds = vec![
             Cmd::Rect {
@@ -743,7 +721,6 @@ fn negative_cases_never_over_cull() {
         assert_eq!(px(&img, 75, 50), [255, 0, 0, 255]);
     }
 
-    // 4. Foreground PushLayer with non-empty backdrop blur disables occluder culling cleanly.
     {
         let bg_text = rig.text("Backdrop Check", 16.0);
         let cmds = vec![
@@ -800,8 +777,6 @@ fn negative_cases_never_over_cull() {
         );
     }
 
-    // 5. Partial-damage frame 2 with a foreground backdrop blur sampling outside the damage box
-    //    must keep pixel identity with the unculled reference.
     {
         let (w, h) = (120u32, 120u32);
         let mut culled = Renderer::new(rig.device, rig.queue, wgpu::TextureFormat::Rgba8Unorm);
@@ -811,7 +786,6 @@ fn negative_cases_never_over_cull() {
 
         let make_backdrop_frame = |badge_color: Color, unculled: bool| {
             let mut cmds = vec![
-                // Striped background outside the small opaque center card.
                 Cmd::Rect {
                     rect: Rect::new(0.0, 0.0, 60.0, 120.0),
                     radii: Radii::ZERO,
@@ -822,8 +796,6 @@ fn negative_cases_never_over_cull() {
                     radii: Radii::ZERO,
                     paint: Paint::Solid(Color::new(0.0, 1.0, 0.0, 1.0)),
                 },
-                // Small opaque rect covering only the partial-damage region [40..80), NOT the
-                // full backdrop blur reach!
                 Cmd::Rect {
                     rect: Rect::new(36.0, 36.0, 48.0, 48.0),
                     radii: Radii::ZERO,
@@ -884,8 +856,6 @@ fn unbalanced_interleaved_and_non_finite_inputs_are_safe() {
     let green = Color::new(0.0, 1.0, 0.0, 1.0);
     let blue = Color::new(0.0, 0.0, 1.0, 1.0);
 
-    // 1. Unclosed PushClip before a full-viewport opaque rect: forward scan must NOT treat the
-    //    clipped rect as depth-0 occluder!
     {
         let cmds = vec![
             Cmd::Rect {
@@ -917,8 +887,6 @@ fn unbalanced_interleaved_and_non_finite_inputs_are_safe() {
         );
     }
 
-    // 2. Interleaved PushClip -> PushLayer -> PopClip -> PopLayer -> full opaque rect:
-    //    on the root frame the outer clip is still active, so right half must stay red!
     {
         let cmds = vec![
             Cmd::Rect {
@@ -957,8 +925,6 @@ fn unbalanced_interleaved_and_non_finite_inputs_are_safe() {
         assert_eq!(px(&img, 60, 40), [255, 0, 0, 255]);
     }
 
-    // 3. Interleaved PopLayer inside an empty PushClip must abort skipping so PopLayer executes
-    //    and the subsequent rect draws cleanly on the root frame.
     {
         let cmds = vec![
             Cmd::PushLayer(Layer {
@@ -992,8 +958,6 @@ fn unbalanced_interleaved_and_non_finite_inputs_are_safe() {
         assert_eq!(px(&img, 40, 40), [0, 255, 0, 255]);
     }
 
-    // 4. Unclosed PushClip inside a nested layer under an empty PushClip: the outer clip closes
-    //    at the first PopClip after PopLayer, so the rect that follows MUST render!
     {
         let cmds = vec![
             Cmd::PushClip {
@@ -1032,7 +996,6 @@ fn unbalanced_interleaved_and_non_finite_inputs_are_safe() {
         assert_eq!(px(&img, 40, 40), [0, 255, 0, 255]);
     }
 
-    // 5. NaN / INFINITY / extreme coordinates must never panic or trigger wgpu validation errors.
     {
         let scope = rig.device.push_error_scope(wgpu::ErrorFilter::Validation);
         let cmds = vec![

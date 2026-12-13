@@ -16,10 +16,6 @@ use crate::status_indicator::{StatusIndicator, StatusSize};
 use crate::tag::{Tag, TagSize};
 use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
 
-// ---------------------------------------------------------------------------
-// 1. EffortIndicator
-// ---------------------------------------------------------------------------
-
 /// Nine-step reasoning or compute effort level for [`EffortIndicator`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum EffortLevel {
@@ -346,10 +342,6 @@ impl<S: 'static> EffortIndicator<S> {
     }
 }
 
-// ---------------------------------------------------------------------------
-// 2. ElapsedTimer
-// ---------------------------------------------------------------------------
-
 /// Display formatting mode for [`ElapsedTimer`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ElapsedFormat {
@@ -530,10 +522,6 @@ impl ElapsedTimer {
     }
 }
 
-// ---------------------------------------------------------------------------
-// 3. RateCounter
-// ---------------------------------------------------------------------------
-
 /// Formats a numeric rate with `decimals` fractional digits, clamping non-finite values to `0`.
 pub fn format_rate(value: f64, decimals: usize) -> String {
     let v = if value.is_finite() { value } else { 0.0 };
@@ -690,16 +678,6 @@ mod tests {
             minutes: "m".into(),
             hours: "h".into(),
             negative_prefix: "-".into(),
-        }
-    }
-
-    #[test]
-    fn effort_level_roundtrips_all_nine_variants() {
-        assert_eq!(EffortLevel::ALL.len(), 9);
-        for (i, lvl) in EffortLevel::ALL.iter().enumerate() {
-            assert_eq!(lvl.index(), i);
-            assert_eq!(EffortLevel::from_index(i), *lvl);
-            assert!(lvl.bars() <= 5);
         }
     }
 

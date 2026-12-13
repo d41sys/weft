@@ -188,8 +188,6 @@ impl Pattern {
                     next |= state_bit(*out);
                 }
             }
-            // Allow unanchored matches to start at any position `idx + 1`.
-            // Patterns anchored with `^` carry `AnchorStart`, which only fires when `at_start`.
             let at_end = idx + 1 == len;
             active = self.epsilon_closure(next | start_bit, false, at_end);
             if (active & accept_bit) != 0 {
@@ -304,17 +302,14 @@ impl<'a> RegexParser<'a> {
                 _ => None,
             };
             if let Some((min, max)) = quant {
-                // Optional lazy marker (`*?`, `+?`, `??`, `{m,n}?`): identical match predicate.
                 if self.peek() == Some('?') {
                     self.pos += 1;
                 }
-                // Reject ungrouped chained quantifiers such as `(){64}{64}` or `a+*`.
                 if matches!(self.peek(), Some('*' | '+' | '?' | '{')) {
                     return Err(NfaError::InvalidSyntax(
                         "chained quantifiers are not supported".to_string(),
                     ));
                 }
-                // Collapse zero-width or zero-count repeats directly to `Ast::Empty`.
                 if matches!(atom, Ast::Empty) || (min == 0 && max == Some(0)) {
                     atom = Ast::Empty;
                 } else {
@@ -330,7 +325,7 @@ impl<'a> RegexParser<'a> {
     }
 
     fn parse_bounded_quantifier(&mut self) -> Result<(usize, Option<usize>), NfaError> {
-        self.pos += 1; // consume '{'
+        self.pos += 1;
         let min = self.parse_small_uint()?;
         if min > MAX_PATTERN_STATES {
             return Err(NfaError::StateLimitExceeded);
@@ -403,7 +398,7 @@ impl<'a> RegexParser<'a> {
                     self.pos += 1;
                     match self.peek() {
                         Some(':') => {
-                            self.pos += 1; // non-capturing group (?:...)
+                            self.pos += 1;
                         }
                         _ => {
                             return Err(NfaError::UnsupportedSyntax(
@@ -466,7 +461,7 @@ impl<'a> RegexParser<'a> {
             first = false;
             let item = self.parse_class_atom()?;
             if self.peek() == Some('-') && self.chars.get(self.pos + 1).copied() != Some(']') {
-                self.pos += 1; // consume '-'
+                self.pos += 1;
                 let end_item = self.parse_class_atom()?;
                 match (item, end_item) {
                     (ClassItem::Single(a), ClassItem::Single(b)) if a <= b => {
@@ -573,10 +568,8 @@ impl Compiler {
                     return Err(NfaError::StateLimitExceeded);
                 }
 
-                // Compile tail first (from back to front).
                 let mut target = match max {
                     None => {
-                        // Unbounded tail: `*` after `min` required copies.
                         let split = self.push_state(State::Epsilon(next))?;
                         let body = self.compile(inner, split)?;
                         self.states[split as usize] = State::Split(body, next);
@@ -593,7 +586,6 @@ impl Compiler {
                     }
                 };
 
-                // Prepend `min` required copies.
                 for _ in 0..*min {
                     target = self.compile(inner, target)?;
                 }

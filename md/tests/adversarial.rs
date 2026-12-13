@@ -244,7 +244,6 @@ fn find_key<'a>(v: &'a serde_json::Value, key: &str) -> Option<&'a serde_json::V
 fn adversarial_streaming_tex_nesting_caps_depth_and_suffix_amplification() {
     let t0 = std::time::Instant::now();
 
-    // 10,000+ char unclosed nested `\begin{aligned}`, long 24-byte env names, and `\left(`.
     let nested_envs_raw = "\\begin{aligned}".repeat(700);
     assert!(nested_envs_raw.len() > 10_000);
     let long_env_name = "a".repeat(24);
@@ -254,7 +253,6 @@ fn adversarial_streaming_tex_nesting_caps_depth_and_suffix_amplification() {
     assert!(nested_lefts_raw.len() > 10_000);
 
     let long_closer = format!("\\end{{{long_env_name}}}");
-    // Oversized (> MAX_LEN) streaming blocks fall back to plain mono text holding the repaired TeX.
     for (raw, closer, max_closers) in [
         (&nested_envs_raw, "\\end{aligned}", 14usize),
         (&nested_long_envs_raw, long_closer.as_str(), 8usize),
@@ -283,8 +281,6 @@ fn adversarial_streaming_tex_nesting_caps_depth_and_suffix_amplification() {
         );
     }
 
-    // Under-MAX_LEN (~4.5 KB) streaming blocks typeset via `math::parse` and expose repaired TeX
-    // in `Role::Image`'s `label`.
     let mid_envs = "\\begin{aligned}".repeat(300);
     let mut md: Markdown<State> = Markdown::new();
     md.push_str("$$\n");

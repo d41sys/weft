@@ -220,7 +220,6 @@ pub fn evaluate_with_tools(
         hit_memory_limit: false,
     };
 
-    // Pass 1: Build hoisted symbol table (last definition wins).
     for stmt in &doc.statements {
         match &stmt.target {
             StatementTarget::Ident(name) => {
@@ -232,7 +231,6 @@ pub fn evaluate_with_tools(
         }
     }
 
-    // Pass 2: Seed `$state` defaults (without clobbering user-dirty live edits).
     let seeds: Vec<(String, Expr)> = ctx
         .state_seeds
         .iter()
@@ -253,7 +251,6 @@ pub fn evaluate_with_tools(
         }
     }
 
-    // Pass 2b: Register Query and Mutation declarations.
     let decls: Vec<(String, Expr)> = ctx
         .symbols
         .iter()
@@ -303,7 +300,6 @@ pub fn evaluate_with_tools(
         }
     }
 
-    // Pass 3: Materialize `root` if defined.
     let root = if ctx.symbols.contains_key("root") {
         let expr = ctx.symbols.get("root").cloned();
         expr.and_then(|e| {
@@ -678,14 +674,12 @@ impl<'a> EvalCtx<'a> {
             return PropValue::Value(Value::Null);
         }
 
-        // Action expressions (`@Set`, `@ToAssistant`, `Action([...])`, etc.).
         if (is_action_expr(expr) || matches!(expected, Some(PropSchema::Action)))
             && let Some(spec) = self.eval_action(expr, locals, depth)
         {
             return PropValue::Action(spec);
         }
 
-        // Reactive `$binding` preservation for `$var` / `$obj.field` expressions.
         if let Some(path) = expr.as_state_path(self.limits.max_path_depth) {
             let value = if let Some(vref) = self.store.get_ref(&path) {
                 let (nodes, bytes) = vref.estimated_stats();
@@ -709,7 +703,6 @@ impl<'a> EvalCtx<'a> {
             return PropValue::Value(value);
         }
 
-        // NodeList / `@Each` / array of components.
         if let Expr::Builtin { name, args } = expr
             && name.eq_ignore_ascii_case("each")
         {
@@ -746,15 +739,12 @@ impl<'a> EvalCtx<'a> {
             }
         }
 
-        // Single child node (component call, ref to component, or conditional returning a component).
         if self.looks_like_node_expr(expr)
             && let Some(node) = self.materialize_node(None, expr, locals, depth)
         {
             return PropValue::Node(node);
         }
 
-        // Otherwise evaluate as a runtime value (Wait: what if an identifier resolves to a node
-        // list produced by `@Each`?).
         if let Expr::Ident(sym) = expr
             && !locals.contains_key(sym)
             && let Some(target) = self.symbols.get(sym).cloned()
@@ -818,8 +808,6 @@ impl<'a> EvalCtx<'a> {
                     Some(target) => {
                         self.looks_like_node_expr_rec(&target, depth + 1, active, steps)
                     }
-                    // During streaming, forward-referenced undefined identifiers inside node slots
-                    // materialize as Pending nodes.
                     None => self.incomplete && !self.queries.contains_key(sym),
                 };
                 active.remove(sym);

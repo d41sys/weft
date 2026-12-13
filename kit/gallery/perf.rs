@@ -397,12 +397,10 @@ const MOVING: &[&str] = &[
     "skeleton",
     "spinner",
     "status-indicator",
-    // A running subagent spins and shimmers its thinking line.
     "subagent-row",
     "submit-button",
     // A running tool call shimmers.
     "tool-call-card",
-    // A running trace step spins and a pending step pulses.
     "trace-timeline",
     "typing-indicator",
     "voice-visualizer",

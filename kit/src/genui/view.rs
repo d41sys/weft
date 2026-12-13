@@ -401,7 +401,6 @@ impl GenUiSession {
                     self.tree = tree;
                 }
             } else if self.active_wire_surface.as_deref() == Some(surface_id.as_str()) {
-                // Surface was deleted or reset.
                 self.active_wire_surface = None;
                 self.tree = UiTree::default();
             }
@@ -622,7 +621,6 @@ impl GenUiSession {
             values.insert(field.clone(), val);
         }
 
-        // Clear prior errors belonging to fields in this form.
         for field in field_paths.keys() {
             self.validation_errors.remove(field);
             self.validation_custom_messages.remove(field);
@@ -828,7 +826,6 @@ fn estimate_json_node_chars(node: &UiNode, depth: usize, budget: &mut usize, cha
     *budget -= 1;
     match &node.kind {
         UiNodeKind::Component { name, props, .. } => {
-            // `{"type":"<name>","props":{...}}` overhead
             *chars = chars.saturating_add(name.len().saturating_add(28));
             for (k, v) in props {
                 *chars = chars.saturating_add(k.len().saturating_add(6));

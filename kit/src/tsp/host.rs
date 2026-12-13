@@ -232,7 +232,6 @@ impl TspHostModel {
         let key = (surface_id.to_string(), node_id.to_string());
         if !self.ui_state.contains_key(&key) {
             if self.ui_state.len() >= MAX_UI_STATE_ENTRIES {
-                // Prune stale entries first; if still full, refuse unbounded growth.
                 self.prune_all_orphans();
                 if self.ui_state.len() >= MAX_UI_STATE_ENTRIES {
                     return;
@@ -264,7 +263,6 @@ impl TspHostModel {
             if sid != surface_id {
                 return true;
             }
-            // Keep exact surface nodes plus scoped `el:` / `radio:` sub-keys owned by live nodes.
             if surface.nodes.contains_key(nid) {
                 return true;
             }
@@ -375,7 +373,6 @@ impl TspHostModel {
                 stack.push(child.clone());
             }
         }
-        // Merge any `el` form fields stored under this form node.
         if let Some(st) = self.get_state(surface_id, form_node_id) {
             for (k, v) in &st.form_values {
                 out.insert(k.clone(), v.clone());
@@ -388,7 +385,6 @@ impl TspHostModel {
     #[must_use]
     pub fn collect_el_form_values(&self, surface_id: &str, form_id: &str) -> Value {
         let mut out = Map::new();
-        // Seed defaults from the matching `<form id="form_id">` when present, else any `el` tree.
         if let Some(surface) = self.document.surfaces.get(surface_id) {
             let mut matched = false;
             for node in surface.nodes.values() {

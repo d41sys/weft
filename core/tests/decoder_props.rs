@@ -14,8 +14,6 @@ use std::time::{Duration, Instant};
 use weft_core::{Cx, Icon, Picture, PictureState, Runtime, col};
 use weft_gfx::{Cmd, ImageData};
 
-// ---- Local mirrors of decoder safety bounds (private inside `weft-core`) ----
-
 const MAX_SOURCE: usize = 128 * 1024;
 const MAX_NESTING: usize = 48;
 const MAX_USE_ELEMENTS: usize = 256;
@@ -29,8 +27,6 @@ const MAX_DIMENSION: u32 = 32_768;
 const MAX_PIXELS: u64 = 100_000_000;
 const MAX_FRAMES: usize = 512;
 const MAX_JPEG_SCANS: usize = 64;
-
-// ---- Seeded deterministic PRNG & byte mutator ----
 
 #[derive(Clone, Copy)]
 struct Rng(u64);
@@ -115,8 +111,6 @@ impl Rng {
         buf
     }
 }
-
-// ---- Shared bit-packing & checksum helpers ----
 
 struct LsbBits {
     out: Vec<u8>,
@@ -203,8 +197,6 @@ fn zlib_stored(raw: &[u8]) -> Vec<u8> {
     out
 }
 
-// ---- Format-aware PNG generator ----
-
 #[derive(Clone, Copy)]
 enum PngColor {
     Gray = 0,
@@ -245,13 +237,13 @@ fn build_png(width: u32, height: u32, color: PngColor, pixels: &[u8], sub_filter
     for y in 0..(height as usize) {
         let row = &pixels[y * row_bytes..(y + 1) * row_bytes];
         if sub_filter {
-            raw.push(1); // PNG Sub filter
+            raw.push(1);
             for i in 0..row_bytes {
                 let left = if i >= bpp { row[i - bpp] } else { 0 };
                 raw.push(row[i].wrapping_sub(left));
             }
         } else {
-            raw.push(0); // PNG None filter
+            raw.push(0);
             raw.extend_from_slice(row);
         }
     }
@@ -281,8 +273,6 @@ fn build_png_header_only(width: u32, height: u32, color_type: u8) -> Vec<u8> {
     out.extend_from_slice(&png_chunk(b"IEND", &[]));
     out
 }
-
-// ---- Format-aware JPEG generator ----
 
 struct JpegBits {
     out: Vec<u8>,
@@ -388,8 +378,6 @@ fn build_jpeg(
     }
     jpeg_segment(&mut out, 0xC0, &sof0);
 
-    // Minimal valid DC table 0 and AC table 0:
-    // code `0` (len 1) -> symbol 0x00 (DC diff 0 / AC EOB); code `10` (len 2) -> symbol 0x01.
     let mut dht = Vec::new();
     for class_id in [0x00u8, 0x10u8] {
         dht.push(class_id);
@@ -410,7 +398,6 @@ fn build_jpeg(
     let mut bits = JpegBits::new(out);
     for _ in 0..mcus {
         for _ in 0..components {
-            // Vary DC differential in {-1, 0, +1}, then AC EOB (`0`).
             match rng.next_u32() % 3 {
                 0 => bits.put(0b0, 1),
                 1 => {
@@ -460,8 +447,6 @@ fn build_jpeg_sof_bomb(width: u16, height: u16, progressive_scans: usize) -> Vec
     out
 }
 
-// ---- Format-aware GIF89a generator ----
-
 struct GifFrameSpec {
     left: u16,
     top: u16,
@@ -495,7 +480,6 @@ fn build_gif(width: u16, height: u16, frames: &[GifFrameSpec], loop_count: Optio
     let mut out = b"GIF89a".to_vec();
     out.extend_from_slice(&width.to_le_bytes());
     out.extend_from_slice(&height.to_le_bytes());
-    // Global Color Table present (0x80), 8-bit color resolution (0x70), 16 entries (exp = 3).
     out.extend_from_slice(&[0xF3, 0x00, 0x00]);
     for i in 0..16u8 {
         out.extend_from_slice(&[
@@ -514,14 +498,12 @@ fn build_gif(width: u16, height: u16, frames: &[GifFrameSpec], loop_count: Optio
     }
 
     for f in frames {
-        // Graphics Control Extension.
         let packed = ((f.disposal & 0x07) << 2) | u8::from(f.transparent.is_some());
         out.extend_from_slice(&[0x21, 0xF9, 0x04, packed]);
         out.extend_from_slice(&f.delay.to_le_bytes());
         out.push(f.transparent.unwrap_or(0));
         out.push(0x00);
 
-        // Image Descriptor.
         out.push(0x2C);
         out.extend_from_slice(&f.left.to_le_bytes());
         out.extend_from_slice(&f.top.to_le_bytes());
@@ -529,8 +511,7 @@ fn build_gif(width: u16, height: u16, frames: &[GifFrameSpec], loop_count: Optio
         out.extend_from_slice(&f.height.to_le_bytes());
         out.push(0x00);
 
-        // LZW data sub-blocks.
-        out.push(4); // min_code_size = 4
+        out.push(4);
         let lzw = gif_lzw_4bit(&f.pixels);
         for chunk in lzw.chunks(255) {
             out.push(chunk.len() as u8);
@@ -543,26 +524,23 @@ fn build_gif(width: u16, height: u16, frames: &[GifFrameSpec], loop_count: Optio
     out
 }
 
-// ---- Format-aware WebP generator ----
-
 fn build_webp_vp8l(width: u32, height: u32, rgba: [u8; 4], alpha_flag: bool) -> Vec<u8> {
     assert!((1..=16_384).contains(&width));
     assert!((1..=16_384).contains(&height));
 
     let mut bits = LsbBits::new();
-    bits.put(0x2F, 8); // VP8L signature
+    bits.put(0x2F, 8);
     bits.put(width - 1, 14);
     bits.put(height - 1, 14);
     bits.put(u32::from(alpha_flag), 1);
-    bits.put(0, 3); // version 0
-    bits.put(0, 1); // no transforms
-    bits.put(0, 1); // no color cache
-    bits.put(0, 1); // single prefix code group
-    // Five 1-symbol simple prefix codes (Green, Red, Blue, Alpha, Distance=0).
+    bits.put(0, 3);
+    bits.put(0, 1);
+    bits.put(0, 1);
+    bits.put(0, 1);
     for sym in [rgba[1], rgba[0], rgba[2], rgba[3], 0] {
-        bits.put(1, 1); // simple code
-        bits.put(0, 1); // 1 symbol
-        bits.put(1, 1); // 8-bit symbol
+        bits.put(1, 1);
+        bits.put(0, 1);
+        bits.put(1, 1);
         bits.put(u32::from(sym), 8);
     }
     let payload = bits.finish();
@@ -605,8 +583,6 @@ fn build_webp_vp8x(width: u32, height: u32, flags: u8, extra_chunks: &[u8]) -> V
     out.extend_from_slice(extra_chunks);
     out
 }
-
-// ---- Grammar-based SVG generator ----
 
 fn gen_svg(rng: &mut Rng) -> String {
     const COLORS: &[&str] = &[
@@ -720,7 +696,6 @@ fn gen_svg(rng: &mut Rng) -> String {
                 }
             }
             _ => {
-                // External/data href must be safely ignored by Icon's href resolver.
                 let href = if rng.bool() {
                     "file:///etc/passwd"
                 } else {
@@ -737,8 +712,6 @@ fn gen_svg(rng: &mut Rng) -> String {
     svg.push_str("</svg>");
     svg
 }
-
-// ---- Shared invariant assertions ----
 
 fn assert_premultiplied_rgba(rgba: &[u8], width: u32, height: u32, context: &str) {
     assert_eq!(
@@ -812,11 +785,8 @@ fn decode_via_runtime(
     (state, drawn, animating)
 }
 
-// ---- Tests ----
-
 #[test]
 fn compressed_size_cap_is_strictly_enforced() {
-    // Allocate once outside any tight loop to keep debug test runtime well under 2 seconds.
     let mut oversized = vec![0u8; MAX_COMPRESSED_BYTES + 1];
     let magics: &[(&str, &[u8])] = &[
         ("png", b"\x89PNG\r\n\x1a\n"),
@@ -846,7 +816,6 @@ fn png_property_valid_bounds_and_mutations() {
     ];
     let mut seeds = Vec::new();
 
-    // 60 valid generated PNGs across all 4 color types, filters, and 1..=32 dimensions.
     for i in 0..60usize {
         let w = rng.range_u32(1, 32);
         let h = rng.range_u32(1, 32);
@@ -865,14 +834,13 @@ fn png_property_valid_bounds_and_mutations() {
         }
     }
 
-    // Strict dimension, pixel-count, and truncated-IDAT rejections.
     let bad_dims: &[(u32, u32)] = &[
         (0, 16),
         (16, 0),
         (MAX_DIMENSION + 1, 1),
         (1, MAX_DIMENSION + 1),
-        (20_000, 20_000), // <= MAX_DIMENSION per side, 400M > MAX_PIXELS
-        (10_001, 10_000), // 100,010,000 > MAX_PIXELS
+        (20_000, 20_000),
+        (10_001, 10_000),
         (u32::MAX, 1),
     ];
     for &(w, h) in bad_dims {
@@ -883,13 +851,11 @@ fn png_property_valid_bounds_and_mutations() {
         );
     }
 
-    // Truncated IDAT at various prefix cuts must fail without panicking.
     let sample = &seeds[0];
     for cut in [8, 16, 33, 40, sample.len() - 16, sample.len() - 4] {
         let _ = Picture::validate_bytes(&sample[..cut.min(sample.len())]);
     }
 
-    // 100 mutated PNG inputs: zero panics, valid returned dims strictly within bounds.
     for i in 0..100usize {
         let mutated = rng.mutate_bytes(&seeds[i % seeds.len()], 8192);
         if let Ok((w, h)) = Picture::validate_bytes(&mutated) {
@@ -905,7 +871,6 @@ fn jpeg_property_valid_exif_bounds_and_mutations() {
     let mut rng = Rng::new(0x4A50_4547_5052_4F02);
     let mut seeds = Vec::new();
 
-    // 48 valid JPEGs covering all 8 EXIF orientations (both MM & II) and 1/3 components.
     for i in 0..48usize {
         let w = rng.range_u32(1, 32) as u16;
         let h = rng.range_u32(1, 32) as u16;
@@ -931,7 +896,6 @@ fn jpeg_property_valid_exif_bounds_and_mutations() {
         }
     }
 
-    // Strict SOF dimension, pixel-count, and progressive scan count rejections.
     let bad_cases: &[(u16, u16, usize)] = &[
         (0, 16, 0),
         (16, 0, 0),
@@ -948,7 +912,6 @@ fn jpeg_property_valid_exif_bounds_and_mutations() {
         );
     }
 
-    // 100 mutated JPEG inputs: zero panics, valid returned dims strictly within bounds.
     for i in 0..100usize {
         let mutated = rng.mutate_bytes(&seeds[i % seeds.len()], 8192);
         if let Ok((w, h)) = Picture::validate_bytes(&mutated) {
@@ -964,7 +927,6 @@ fn gif_property_valid_bounds_frame_cap_and_mutations() {
     let mut rng = Rng::new(0x4749_4638_3961_0003);
     let mut seeds = Vec::new();
 
-    // 40 valid GIF89a fixtures (single and multi-frame, transparency, disposal modes).
     for i in 0..40usize {
         let w = rng.range_u32(1, 24) as u16;
         let h = rng.range_u32(1, 24) as u16;
@@ -1000,7 +962,6 @@ fn gif_property_valid_bounds_frame_cap_and_mutations() {
         }
     }
 
-    // Strict logical-screen dimension & pixel-count rejections.
     for &(w, h) in &[
         (0u16, 16u16),
         (16, 0),
@@ -1018,7 +979,6 @@ fn gif_property_valid_bounds_frame_cap_and_mutations() {
         );
     }
 
-    // Frame count cap (> MAX_FRAMES = 512): decodes safely and degrades to a single still frame.
     let over_frames: Vec<GifFrameSpec> = (0..=MAX_FRAMES)
         .map(|idx| GifFrameSpec {
             left: 0,
@@ -1049,7 +1009,6 @@ fn gif_property_valid_bounds_frame_cap_and_mutations() {
     let img = drawn.expect("degraded GIF still draws its first frame");
     assert_premultiplied_rgba(&img.rgba, img.width, img.height, "degraded-513-frame-gif");
 
-    // 100 mutated GIF inputs: zero panics, valid returned dims strictly within bounds.
     for i in 0..100usize {
         let mutated = rng.mutate_bytes(&seeds[i % seeds.len()], 8192);
         if let Ok((w, h)) = Picture::validate_bytes(&mutated) {
@@ -1065,7 +1024,6 @@ fn webp_heic_and_unknown_property_valid_bounds_and_mutations() {
     let mut rng = Rng::new(0x5745_4250_5052_4F04);
     let mut seeds = Vec::new();
 
-    // 40 valid VP8L lossless WebP images (opaque & semi-transparent, 1..=32).
     for i in 0..40usize {
         let w = rng.range_u32(1, 32);
         let h = rng.range_u32(1, 32);
@@ -1082,7 +1040,6 @@ fn webp_heic_and_unknown_property_valid_bounds_and_mutations() {
         }
     }
 
-    // VP8X extreme dimensions and truncated ANIM chunks must be cleanly rejected.
     let anim_chunk = [
         b'A', b'N', b'I', b'M', 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, b'A', b'N', b'M', b'F', 16, 0, 0, 0,
     ];
@@ -1091,7 +1048,7 @@ fn webp_heic_and_unknown_property_valid_bounds_and_mutations() {
         build_webp_vp8x(1, MAX_DIMENSION + 1, 0, &[]),
         build_webp_vp8x(20_000, 20_000, 0, &[]),
         build_webp_vp8x(100_000, 100_000, 0x02, &anim_chunk),
-        build_webp_vp8x(16, 16, 0x02, &anim_chunk), // truncated ANMF
+        build_webp_vp8x(16, 16, 0x02, &anim_chunk),
     ];
     for (idx, bad) in bad_webps.iter().enumerate() {
         assert!(
@@ -1100,7 +1057,6 @@ fn webp_heic_and_unknown_property_valid_bounds_and_mutations() {
         );
     }
 
-    // 100 mutated WebP inputs: zero panics, valid dims strictly within bounds.
     for i in 0..100usize {
         let mutated = rng.mutate_bytes(&seeds[i % seeds.len()], 8192);
         if let Ok((w, h)) = Picture::validate_bytes(&mutated) {
@@ -1110,7 +1066,6 @@ fn webp_heic_and_unknown_property_valid_bounds_and_mutations() {
         }
     }
 
-    // 32 mutated HEIC containers and 32 arbitrary random buffers: zero panics.
     let heic_seed = b"\x00\x00\x00\x18ftypheic\x00\x00\x00\x00mif1heic\x00\x00\x00\x08meta";
     for _ in 0..32 {
         let mutated = rng.mutate_bytes(heic_seed, 1024);
@@ -1128,7 +1083,6 @@ fn svg_property_grammar_bounds_bombs_and_mutations() {
     let mut rng = Rng::new(0x5356_4750_524F_5005);
     let mut seeds = Vec::new();
 
-    // 100 valid grammar-generated SVGs: parse, finite view_size, rasterize with strict premult alpha.
     for i in 0..100usize {
         let svg = gen_svg(&mut rng);
         let icon = Icon::from_svg("gen", &svg)
@@ -1141,14 +1095,12 @@ fn svg_property_grammar_bounds_bombs_and_mutations() {
         }
     }
 
-    // Rasterize size bounds: 0 and > MAX_RASTER must return None cleanly.
     let ok_icon = Icon::from_svg("bounds", &seeds[0]).expect("seed icon valid");
     assert!(ok_icon.rasterize(0, 16).is_none());
     assert!(ok_icon.rasterize(16, 0).is_none());
     assert!(ok_icon.rasterize(MAX_RASTER + 1, 16).is_none());
     assert!(ok_icon.rasterize(16, MAX_RASTER + 1).is_none());
 
-    // Source byte length boundary: MAX_SOURCE + 1 rejected.
     let prefix = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><!--"#;
     let suffix = r#"--><rect width="12" height="12" fill="black"/></svg>"#;
     let pad_over = MAX_SOURCE + 1 - prefix.len() - suffix.len();
@@ -1156,13 +1108,11 @@ fn svg_property_grammar_bounds_bombs_and_mutations() {
     assert_eq!(over_svg.len(), MAX_SOURCE + 1);
     assert!(Icon::from_svg("over-source", &over_svg).is_err());
 
-    // Exact MAX_SOURCE boundary still parses cleanly.
     let exact_svg = format!("{prefix}{}{suffix}", "a".repeat(pad_over - 1));
     assert_eq!(exact_svg.len(), MAX_SOURCE);
     let exact_icon = Icon::from_svg("exact-source", &exact_svg).expect("exact MAX_SOURCE allowed");
     assert_valid_icon(&exact_icon, 16, 16, "exact-max-source-svg");
 
-    // Nesting depth > MAX_NESTING rejected (`<svg>` is level 1, so MAX_NESTING `<g>`s = 49 > 48).
     let deep_svg = format!(
         r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">{}{}</svg>"#,
         "<g>".repeat(MAX_NESTING),
@@ -1170,7 +1120,6 @@ fn svg_property_grammar_bounds_bombs_and_mutations() {
     );
     assert!(Icon::from_svg("too-deep", &deep_svg).is_err());
 
-    // > MAX_USE_ELEMENTS (`257` `<use>` elements) rejected for both default and prefixed tags.
     let mut too_many_uses = String::from(
         r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><rect id="r" width="1" height="1"/></defs>"##,
     );
@@ -1189,7 +1138,6 @@ fn svg_property_grammar_bounds_bombs_and_mutations() {
     too_many_prefixed_uses.push_str("</svg>");
     assert!(Icon::from_svg("too-many-prefixed-uses", &too_many_prefixed_uses).is_err());
 
-    // Billion-laughs `<use>` expansion (> MAX_TREE_NODES = 4,096) rejected quickly.
     let mut bomb =
         String::from(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs>"##);
     bomb.push_str(r##"<rect id="n0" width="1" height="1"/>"##);
@@ -1211,7 +1159,6 @@ fn svg_property_grammar_bounds_bombs_and_mutations() {
         "exponential <use> bomb must reject before tree expansion"
     );
 
-    // Cyclic `<use>`, XML entity bombs, and invalid/extreme dimensions rejected.
     let bad_svgs = [
         r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><g id="a"><use href="#b"/></g><g id="b"><use href="#a"/></g></defs><use href="#a"/></svg>"##,
         r#"<!DOCTYPE svg [<!ENTITY x "boom">]><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="1" height="1"/></svg>"#,
@@ -1228,7 +1175,6 @@ fn svg_property_grammar_bounds_bombs_and_mutations() {
         );
     }
 
-    // Zero-dimension viewBox without width/height either rejects or falls back to a safe finite size.
     if let Ok(fallback) = Icon::from_svg(
         "zero-vb",
         r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 0 24"><rect width="1" height="1"/></svg>"#,
@@ -1236,7 +1182,6 @@ fn svg_property_grammar_bounds_bombs_and_mutations() {
         assert_valid_icon(&fallback, 16, 16, "zero-viewbox-fallback");
     }
 
-    // 120 mutated SVGs: zero panics, and any surviving parse obeys view_size + premult alpha.
     for i in 0..120usize {
         let mutated = rng.mutate_bytes(seeds[i % seeds.len()].as_bytes(), 8192);
         let text = String::from_utf8_lossy(&mutated);
@@ -1248,8 +1193,6 @@ fn svg_property_grammar_bounds_bombs_and_mutations() {
 
 #[test]
 fn runtime_decoded_images_preserve_strict_premultiplied_alpha() {
-    // 1. Semi-transparent RGBA PNGs (including extreme alpha 0, 1, 127, 128, 254, 255) at full
-    //    size and downsampled mip size (32x32 drawn in an 8x8 box).
     let mut rgba_32 = Vec::with_capacity(32 * 32 * 4);
     for y in 0..32u32 {
         for x in 0..32u32 {
@@ -1283,7 +1226,6 @@ fn runtime_decoded_images_preserve_strict_premultiplied_alpha() {
         assert_premultiplied_rgba(&img.rgba, img.width, img.height, label);
     }
 
-    // 2. Semi-transparent GrayscaleAlpha PNG (Sub filter).
     let mut ga_16 = Vec::with_capacity(16 * 16 * 2);
     for i in 0..(16 * 16) {
         ga_16.push(250);
@@ -1301,7 +1243,6 @@ fn runtime_decoded_images_preserve_strict_premultiplied_alpha() {
     let img = drawn.expect("png-ga: expected Cmd::Image");
     assert_premultiplied_rgba(&img.rgba, img.width, img.height, "png-gray-alpha");
 
-    // 3. Multi-frame GIF with transparent index and Background disposal.
     let gif = build_gif(
         8,
         8,
@@ -1341,7 +1282,6 @@ fn runtime_decoded_images_preserve_strict_premultiplied_alpha() {
     let img = drawn.expect("gif: expected Cmd::Image");
     assert_premultiplied_rgba(&img.rgba, img.width, img.height, "gif-transparent");
 
-    // 4. Semi-transparent VP8L WebP decoded through Runtime.
     let webp = build_webp_vp8l(12, 10, [255, 180, 90, 100], true);
     let (state, drawn, _) = decode_via_runtime(webp, Some((12.0, 10.0)));
     assert_eq!(
@@ -1353,7 +1293,6 @@ fn runtime_decoded_images_preserve_strict_premultiplied_alpha() {
     );
     let img = drawn.expect("webp-vp8l: expected Cmd::Image");
     assert_premultiplied_rgba(&img.rgba, img.width, img.height, "webp-vp8l-alpha");
-    // Confirm the RGB channels were actually premultiplied down from (255, 180, 90) at alpha=100.
     let px = &img.rgba[0..4];
     assert_eq!(px[3], 100);
     assert_eq!(px[0], 100);

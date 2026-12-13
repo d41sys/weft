@@ -122,7 +122,6 @@ fn build_shared_components(mut b: LibraryBuilder) -> LibraryBuilder {
     use PropDef as P;
     use PropSchema as S;
 
-    // 6.1 Layout & Structural Chrome
     b = b
         .with_component(
             "Card",
@@ -286,7 +285,6 @@ fn build_shared_components(mut b: LibraryBuilder) -> LibraryBuilder {
             ],
         );
 
-    // 6.2 Content, Typography & Media
     b = b
         .with_component(
             "Text",
@@ -511,7 +509,6 @@ fn build_shared_components(mut b: LibraryBuilder) -> LibraryBuilder {
             ],
         );
 
-    // 6.3 Lists, Steps & Tables
     b = b
         .with_component(
             "ListBlock",
@@ -607,7 +604,6 @@ fn build_shared_components(mut b: LibraryBuilder) -> LibraryBuilder {
             ],
         );
 
-    // 6.4 Interactive Forms & Actions
     b = b
         .with_component(
             "Form",
@@ -825,7 +821,6 @@ fn build_shared_components(mut b: LibraryBuilder) -> LibraryBuilder {
             ],
         );
 
-    // 6.5 Read-Only Chart Adapters
     b = b
         .with_component(
             "BarChart",

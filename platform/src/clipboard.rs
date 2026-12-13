@@ -302,7 +302,6 @@ fn put(out: &mut String, gap: &mut Gap, pre: bool, c: char, limit: usize) -> boo
             Gap::Paragraph => "\n\n",
         }
     };
-    // A no-break space is a space that stays one.
     let out_ch = if c == '\u{a0}' { ' ' } else { c };
     if out
         .len()
@@ -1151,6 +1150,10 @@ mod tests {
         assert_eq!(html_to_text("<pre>a\0b</pre>"), "ab");
         assert_eq!(html_to_text("<p>a</p>\0<p>b</p>"), "a\n\nb");
         assert_eq!(html_to_text("a \0 b"), "a b");
+        assert_eq!(
+            html_to_text("<table><tr><td>a\0</td>\0<td>\0b</td></tr></table>"),
+            "a\tb"
+        );
 
         let cases = [
             "a<p>😀</p>",

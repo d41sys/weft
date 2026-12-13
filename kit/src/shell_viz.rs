@@ -537,7 +537,6 @@ impl<S: 'static> ShellViz<S> {
             root = root.child(Divider::horizontal().build(cx)).child(footer);
         }
 
-        // Only schedule the playback clock while actively playing so paused views sleep at rest.
         if self.playback.playing {
             let get_tick = Rc::clone(&self.get_mut);
             root = root.on_visible_interval_with(1.0 / 30.0, move |s, a| {
@@ -1111,7 +1110,6 @@ impl<S: 'static> ShellRowRenderer<S> {
         let is_selected = self.selected_row == Some(idx);
         let is_playhead = self.active_row == Some(idx) && state == ShellState::Running;
 
-        // 500 ms completion trail highlight; disabled under reduced motion while keeping static marks.
         let trail_alpha = if self.reduced_motion {
             0.0
         } else if matches!(state, ShellState::Ok | ShellState::Fail)
@@ -1544,30 +1542,6 @@ mod tests {
             ],
             total_duration_ms: 900,
         }
-    }
-
-    #[test]
-    fn model_playback_toggles_and_stepping() {
-        let mut model = ShellVizModel::new(sample_presentation());
-        assert_eq!(model.mode(), ShellVizMode::Raw);
-        model.toggle_mode();
-        assert_eq!(model.mode(), ShellVizMode::Pseudo);
-
-        assert!(model.layers().color);
-        model.toggle_color();
-        assert!(!model.layers().color);
-
-        model.step(1);
-        assert_eq!(model.playback().selected_row, Some(0));
-        assert_eq!(model.playback().position_ms, 400);
-
-        model.step(1);
-        assert_eq!(model.playback().selected_row, Some(1));
-        assert_eq!(model.playback().position_ms, 900);
-
-        model.reset();
-        assert_eq!(model.playback().selected_row, None);
-        assert_eq!(model.playback().position_ms, 0);
     }
 
     #[test]

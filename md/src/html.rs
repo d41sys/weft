@@ -272,10 +272,10 @@ fn escaped_len(text: &str) -> usize {
     let mut total = 0usize;
     for c in text.chars() {
         let n = match c {
-            '&' => 5,       // &amp;
-            '<' | '>' => 4, // &lt; / &gt;
-            '"' => 6,       // &quot;
-            '\'' => 5,      // &#39;
+            '&' => 5,
+            '<' | '>' => 4,
+            '"' => 6,
+            '\'' => 5,
             c => c.len_utf8(),
         };
         total = total.saturating_add(n);
@@ -482,7 +482,6 @@ mod tests {
                     full.starts_with(&capped),
                     "input={input:?} limit={limit} capped={capped:?} not prefix of {full:?}"
                 );
-                // Every '&' must begin a complete entity.
                 for (i, &b) in capped.as_bytes().iter().enumerate() {
                     if b == b'&' {
                         let tail = &capped[i..];
@@ -496,7 +495,6 @@ mod tests {
                         );
                     }
                 }
-                // Every '<' must be closed by '>' (no half-emitted tag).
                 let mut in_tag = false;
                 for b in capped.bytes() {
                     match b {

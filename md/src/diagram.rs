@@ -401,7 +401,6 @@ impl FlowReader {
                 break;
             }
         }
-        // Class suffixes (`:::c1:::c2`, with optional spaces) are read and not used.
         let mut classes = 0usize;
         loop {
             let saved = c.i;
@@ -2707,7 +2706,6 @@ flowchart TD
         assert_eq!(f.nodes[0].label, "Build");
         assert_eq!(f.nodes[1].label, "Deploy");
 
-        // A node literally named `title` still links normally.
         let Some(Diagram::Flow(named_title)) = parse("flowchart TD\n  title --> body") else {
             panic!("expected node named `title` to remain parseable");
         };

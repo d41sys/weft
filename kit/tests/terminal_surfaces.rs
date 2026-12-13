@@ -191,7 +191,6 @@ fn all_77_node_kinds_render_without_panic_and_expose_a11y() {
     rt.set_a11y_active(true);
     let _ = rt.frame();
 
-    // Spot-check rendered geometry across every taxonomy category.
     assert!(rt.rect_of("tsp:s:all77").is_some());
     assert!(rt.rect_of("tsp:s:all77:n:k-0-box").is_some());
     assert!(rt.rect_of("tsp:s:all77:n:k-38-button").is_some());
@@ -215,7 +214,6 @@ fn replay_tsp_session_fixture_and_assert_outbound_events() {
         "fixture must replay with zero errors"
     );
 
-    // Verify handshake hello + frame credit replies were queued.
     let initial_frames = host.drain_outbound();
     assert!(
         initial_frames.len() >= 3,
@@ -242,7 +240,6 @@ fn replay_tsp_session_fixture_and_assert_outbound_events() {
     assert!(saw_hello, "query must produce hello reply");
     assert!(saw_credit, "settle ops must produce credit replies");
 
-    // Verify both surfaces, scoped stylesheet, verified image blob, ANSI screen, and pruning.
     assert!(host.document.surfaces.contains_key("run-inline"));
     assert!(host.document.surfaces.contains_key("ops-screen"));
     assert_eq!(host.parsed_stylesheets().len(), 1);
@@ -255,7 +252,6 @@ fn replay_tsp_session_fixture_and_assert_outbound_events() {
         "deleted node must be absent"
     );
 
-    // Mount in Runtime, verify 4 screen regions, and interact with TSP button + `el` form submit.
     let mut rt = Runtime::new(
         HostApp {
             host,
@@ -275,11 +271,9 @@ fn replay_tsp_session_fixture_and_assert_outbound_events() {
     assert!(rt.rect_of("tsp:s:ops-screen:region:dock").is_some());
     assert!(rt.rect_of("tsp:s:ops-screen:region:layer").is_some());
 
-    // 1. Click native TSP button `run-check` on `ops-screen`.
     assert!(rt.press_key("tsp:s:ops-screen:n:run-check"));
     let _ = rt.frame();
 
-    // 2. Click allowlisted `el` `<a href="https://weft.dev/releases">` (path 0.0.5 inside el-host).
     assert!(rt.press_key("tsp:s:run-inline:n:el-host:el:0.0.5"));
     let _ = rt.frame();
     assert_eq!(
@@ -287,11 +281,9 @@ fn replay_tsp_session_fixture_and_assert_outbound_events() {
         vec!["https://weft.dev/releases".to_string()]
     );
 
-    // 3. Submit allowlisted `el` `<form id="release-form">` via `<button type="submit">` (path 0.0.7).
     assert!(rt.press_key("tsp:s:run-inline:n:el-host:el:0.0.7"));
     let _ = rt.frame();
 
-    // Verify outbound events recorded and encoded as valid TSP `e` APC frames!
     let evs = &rt.state().events;
     assert!(
         evs.iter().any(|(s, e)| s == "ops-screen"
@@ -314,7 +306,6 @@ fn replay_tsp_session_fixture_and_assert_outbound_events() {
     assert_eq!(submit_ev["dry_run"], json!(true));
     assert_eq!(submit_ev["channel"], json!("stable"));
 
-    // Verify wire frames in outbound queue decode back via ApcParser cleanly.
     let mut host_copy = rt.state().host.clone();
     let encoded = host_copy.drain_outbound();
     assert!(!encoded.is_empty());
@@ -341,14 +332,12 @@ fn replay_tsp_session_fixture_and_assert_outbound_events() {
 fn el_and_css_bounds_sanitization_and_safe_urls() {
     assert_eq!(ElTag::ALL.len(), 15);
 
-    // Pre-allocation byte cap on CSS.
     let huge_css = "a { color: #fff; }".repeat((MAX_CSS_BYTES / 18) + 8);
     assert!(matches!(
         parse_scoped_css(&huge_css),
         Err(CssParseError::InputTooLarge { .. })
     ));
 
-    // Rule count cap on CSS.
     let mut many_rules = String::new();
     for i in 0..=MAX_CSS_RULES {
         many_rules.push_str(&format!(".c{i} {{ gap: 4px; }}\n"));
@@ -360,7 +349,6 @@ fn el_and_css_bounds_sanitization_and_safe_urls() {
         })
     );
 
-    // Declaration cap per rule.
     let many_decls = "gap: 4px; ".repeat(MAX_CSS_DECLS_PER_RULE + 1);
     assert_eq!(
         parse_inline_style(&many_decls),
@@ -369,7 +357,6 @@ fn el_and_css_bounds_sanitization_and_safe_urls() {
         })
     );
 
-    // Disallowed CSS functions (`url(...)`, `expression(...)`, `@import`) stripped safely.
     let sheet = parse_scoped_css(
         "@import url(https://evil.test/x.css); .card { background: url(https://evil.test/a.png); padding: 12px; display: flex; }",
     )
@@ -380,7 +367,6 @@ fn el_and_css_bounds_sanitization_and_safe_urls() {
     assert_eq!(resolved.padding, Some(12.0));
     assert_eq!(resolved.background, None);
 
-    // Depth cap on HTML.
     let deep = format!(
         "{}{}",
         "<div>".repeat(MAX_EL_DEPTH + 1),
@@ -393,7 +379,6 @@ fn el_and_css_bounds_sanitization_and_safe_urls() {
         })
     );
 
-    // Children cap on HTML.
     let wide = format!(
         "<div>{}</div>",
         "<span>x</span>".repeat(MAX_EL_CHILDREN + 1)
@@ -405,7 +390,6 @@ fn el_and_css_bounds_sanitization_and_safe_urls() {
         })
     );
 
-    // Script/iframe stripping, on* handler stripping, and control-char / scheme rejection on href.
     let dirty = concat!(
         r#"<div onclick="alert(1)"><script>evil()</script><iframe src="https://evil.test">x</iframe>"#,
         r#"<a href="javascript:alert(1)">bad1</a>"#,
@@ -434,7 +418,6 @@ fn el_and_css_bounds_sanitization_and_safe_urls() {
         Some("https://weft.dev/ok")
     );
 
-    // Host blob lookup never resolves filesystem paths.
     let host = TspHostModel::new(80, 24);
     assert!(host.resolve_blob_picture("/etc/passwd").is_none());
     assert!(
@@ -457,7 +440,6 @@ fn host_state_pruning_and_bounded_queues() {
     host.set_state("s1", "n2", |st| st.text_value = Some("drop".into()));
     assert_eq!(host.ui_state_len(), 2);
 
-    // FrameOp::Del prunes n2's local UI state.
     host.feed_pty_bytes(&apc_frame(
         "frame",
         "s=s1",
@@ -467,11 +449,9 @@ fn host_state_pruning_and_bounded_queues() {
     assert!(host.get_state("s1", "n1").is_some());
     assert!(host.get_state("s1", "n2").is_none());
 
-    // TspVerb::Close prunes remaining surface state.
     host.feed_pty_bytes(&apc_frame("close", "s=s1", ""));
     assert_eq!(host.ui_state_len(), 0);
 
-    // Outbound event queue strictly caps at MAX_OUTBOUND_EVENTS.
     let _ = host.drain_outbound();
     for i in 0..(MAX_OUTBOUND_EVENTS + 40) {
         host.emit_event(
@@ -484,7 +464,6 @@ fn host_state_pruning_and_bounded_queues() {
     assert_eq!(host.outbound_len(), MAX_OUTBOUND_EVENTS);
     assert_eq!(host.drain_outbound_events().len(), MAX_OUTBOUND_EVENTS);
 
-    // UI state map strictly caps at MAX_UI_STATE_ENTRIES.
     host.feed_pty_bytes(&apc_frame("open", "s=cap", r#"{"mode":"inline"}"#));
     for i in 0..(MAX_UI_STATE_ENTRIES + 64) {
         host.set_state("cap", &format!("k{i}"), |st| st.bool_value = Some(true));
@@ -537,7 +516,6 @@ fn render_budget_caps_large_surface_without_panic() {
         false,
     );
     let _ = rt.frame();
-    // First nodes exist; nodes well past TSP_MAX_RENDER_NODES were capped before building.
     assert!(rt.rect_of("tsp:s:big:n:t0").is_some());
     assert!(
         rt.rect_of(&format!("tsp:s:big:n:t{}", TSP_MAX_RENDER_NODES + 100))
@@ -561,7 +539,6 @@ fn mutated_corpus_el_css_fuzz_smoke_never_panics() {
         b"<<<<<<<>>>>>>>=====\"\"\"'''<!--",
     ];
 
-    // Deterministic xorshift64 mutations across seed corpus (zero external RNG deps).
     let mut state: u64 = 0x9e37_79b9_7f4a_7c15;
     let mut next_u64 = || {
         state ^= state << 13;

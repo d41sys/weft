@@ -165,7 +165,6 @@ impl Region {
 /// Complete 77-kind node taxonomy for Terminal Surface Protocol v1 documents.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum NodeKind {
-    // --- Layout & containers (14) ---
     /// Generic styled container box.
     Box,
     /// Horizontal flex row container.
@@ -195,7 +194,6 @@ pub enum NodeKind {
     /// Expandable disclosure container.
     Collapsible,
 
-    // --- Typography & text (10) ---
     /// Plain or styled text leaf.
     Text,
     /// Hierarchical section heading.
@@ -217,7 +215,6 @@ pub enum NodeKind {
     /// Typeset mathematical expression.
     Math,
 
-    // --- Data & lists (14) ---
     /// Ordered or unordered list container.
     List,
     /// Individual item inside a list.
@@ -247,7 +244,6 @@ pub enum NodeKind {
     /// Date / schedule calendar grid.
     Calendar,
 
-    // --- Inputs & controls (15) ---
     /// Primary or secondary action button.
     Button,
     /// Compact icon-only action button.
@@ -279,7 +275,6 @@ pub enum NodeKind {
     /// Labeled form field wrapper with error text.
     FormField,
 
-    // --- Navigation & chrome (8) ---
     /// Tab strip container.
     Tabs,
     /// Individual tab item.
@@ -297,7 +292,6 @@ pub enum NodeKind {
     /// Searchable command launcher overlay.
     CommandPalette,
 
-    // --- Feedback & overlays (8) ---
     /// Compact status badge pill.
     Badge,
     /// Removable or filterable metadata tag.
@@ -315,7 +309,6 @@ pub enum NodeKind {
     /// Anchored floating popover container.
     Popover,
 
-    // --- Media, code & terminal surfaces (8) ---
     /// Named vector icon glyph.
     Icon,
     /// Raster or vector image backed by a blob or URI.

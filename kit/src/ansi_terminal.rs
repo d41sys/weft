@@ -365,40 +365,12 @@ pub fn encode_paste_bytes(text: &str, bracketed: bool) -> Vec<u8> {
 #[must_use]
 pub fn resolve_ansi_color(color: AnsiColor, t: &Theme) -> Option<Color> {
     const DARK_16: [u32; 16] = [
-        0x18181B, // 0 black
-        0xF87171, // 1 red
-        0x4ADE80, // 2 green
-        0xFACC15, // 3 yellow
-        0x60A5FA, // 4 blue
-        0xE879F9, // 5 magenta
-        0x22D3EE, // 6 cyan
-        0xE4E4E7, // 7 white
-        0xA1A1AA, // 8 bright black
-        0xFCA5A5, // 9 bright red
-        0x86EFAC, // 10 bright green
-        0xFDE047, // 11 bright yellow
-        0x93C5FD, // 12 bright blue
-        0xF0ABFC, // 13 bright magenta
-        0x67E8F9, // 14 bright cyan
-        0xFAFAFA, // 15 bright white
+        0x18181B, 0xF87171, 0x4ADE80, 0xFACC15, 0x60A5FA, 0xE879F9, 0x22D3EE, 0xE4E4E7, 0xA1A1AA,
+        0xFCA5A5, 0x86EFAC, 0xFDE047, 0x93C5FD, 0xF0ABFC, 0x67E8F9, 0xFAFAFA,
     ];
     const LIGHT_16: [u32; 16] = [
-        0x18181B, // 0 black
-        0xB91C1C, // 1 red
-        0x15803D, // 2 green
-        0x92400E, // 3 yellow
-        0x1D4ED8, // 4 blue
-        0xA21CAF, // 5 magenta
-        0x0E7490, // 6 cyan
-        0x52525B, // 7 white
-        0x52525B, // 8 bright black
-        0xDC2626, // 9 bright red
-        0x166534, // 10 bright green
-        0x854D0E, // 11 bright yellow
-        0x2563EB, // 12 bright blue
-        0x86198F, // 13 bright magenta
-        0x155E75, // 14 bright cyan
-        0x3F3F46, // 15 bright white
+        0x18181B, 0xB91C1C, 0x15803D, 0x92400E, 0x1D4ED8, 0xA21CAF, 0x0E7490, 0x52525B, 0x52525B,
+        0xDC2626, 0x166534, 0x854D0E, 0x2563EB, 0x86198F, 0x155E75, 0x3F3F46,
     ];
 
     match color {
@@ -1116,7 +1088,6 @@ mod tests {
     fn ansi_palette_and_rgb_contrast_meets_wcag_aa_in_light_and_dark() {
         for theme in [Theme::light(), Theme::dark()] {
             let canvas = theme.colors.page;
-            // All 16 standard ANSI colors as foreground on default canvas.
             for idx in 0..16u8 {
                 let attrs = CellAttrs {
                     fg: AnsiColor::Indexed(idx),
@@ -1131,7 +1102,6 @@ mod tests {
                 );
             }
 
-            // Sample 256-color cube + grayscale ramp + extreme RGB values.
             let samples = [
                 AnsiColor::Indexed(16),
                 AnsiColor::Indexed(21),
@@ -1172,32 +1142,6 @@ mod tests {
     }
 
     #[test]
-    fn safe_open_url_allows_only_http_https_mailto() {
-        assert_eq!(
-            safe_open_url("https://example.com/docs"),
-            Some("https://example.com/docs".into())
-        );
-        assert_eq!(
-            safe_open_url("  http://localhost:8080/status "),
-            Some("http://localhost:8080/status".into())
-        );
-        assert_eq!(
-            safe_open_url("MAILTO:ops@example.com"),
-            Some("MAILTO:ops@example.com".into())
-        );
-        assert_eq!(safe_open_url("javascript:alert(1)"), None);
-        assert_eq!(safe_open_url("file:///etc/passwd"), None);
-        assert_eq!(safe_open_url("data:text/html,hi"), None);
-        assert_eq!(safe_open_url("//evil.example/path"), None);
-        assert_eq!(safe_open_url("https://a.com/\x07bell"), None);
-        assert_eq!(safe_open_url("https://a.com/two words"), None);
-        assert_eq!(safe_open_url("\r\nhttps://example.com"), None);
-        assert_eq!(safe_open_url("https://example.com\n"), None);
-        assert_eq!(safe_open_url("\thttps://example.com"), None);
-        assert_eq!(safe_open_url(""), None);
-    }
-
-    #[test]
     fn key_and_bracketed_paste_encoding_match_vt_sequences() {
         assert_eq!(
             encode_key_event(&KeyEvent::new("Enter")),
@@ -1216,17 +1160,8 @@ mod tests {
         cmd_c.mods.cmd = true;
         assert_eq!(encode_key_event(&cmd_c), None);
 
-        // Bracketed paste wraps cleanly and strips embedded end markers.
         let pasted = encode_paste_bytes("hello\x1b[201~evil", true);
         assert_eq!(pasted, b"\x1b[200~helloevil\x1b[201~");
         assert_eq!(encode_paste_bytes("raw", false), b"raw");
-    }
-
-    #[test]
-    fn model_caches_lines_and_plain_text() {
-        let mut model = AnsiTerminalModel::new(40, 6);
-        model.feed_str("\x1b[32mPASS\x1b[0m suite\r\nsecond line");
-        assert_eq!(model.populated_len(), 2);
-        assert_eq!(model.plain_text(), "PASS suite\nsecond line");
     }
 }

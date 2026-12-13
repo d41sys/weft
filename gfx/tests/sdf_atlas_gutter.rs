@@ -122,9 +122,6 @@ fn px(img: &RgbaImage, x: u32, y: u32) -> [u8; 4] {
     ]
 }
 
-/// Builds a synthetic `sw × sh` R8 SDF square matching `atlas::bitmap_to_sdf`'s encoding:
-/// `0.5` (`128`) at the square contour, `> 128` inside, `< 128` outside, and `0` along the outer
-/// `pad`-pixel boundary.
 fn synthetic_square_sdf(inner: u32, pad: u32) -> Vec<u8> {
     let dim = (inner + pad * 2) as usize;
     let lo = pad as f32;
@@ -149,9 +146,6 @@ fn synthetic_square_sdf(inner: u32, pad: u32) -> Vec<u8> {
     out
 }
 
-/// Renders one `GlyphInstance` through the real `common.wgsl` + `glyph.wgsl` `fs_mask` pipeline
-/// against `atlas_texels` (`atlas_dim × atlas_dim` R8Unorm) with `FilterMode::Linear` and returns
-/// the `target_dim × target_dim` RGBA8 pixels.
 fn render_sdf_with_glyph_shader(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
@@ -476,11 +470,9 @@ fn sdf_shader_clamps_uv_against_adjacent_opaque_texels() {
     let scope = device.push_error_scope(wgpu::ErrorFilter::Validation);
 
     let atlas_dim = 64u32;
-    let sdf_dim = 20u32; // 8x8 filled square + 6 px pad on each side.
+    let sdf_dim = 20u32;
     let sdf = synthetic_square_sdf(8, 6);
 
-    // Case A: worst-case zero-gap opaque 255 texels immediately bordering the SDF slot on all 4
-    // sides — proves `glyph.wgsl`'s half-texel UV clamp prevents bilinear bleed along every edge.
     let mut atlas_zero_gap = vec![255u8; (atlas_dim * atlas_dim) as usize];
     for y in 0..sdf_dim as usize {
         for x in 0..sdf_dim as usize {
@@ -488,8 +480,6 @@ fn sdf_shader_clamps_uv_against_adjacent_opaque_texels() {
         }
     }
 
-    // Case B: polluted 255-filled page simulating LRU recycle, followed by a 1 px zeroed gutter
-    // upload around `(1, 1)` with an opaque 255 neighbor right across the gutter at `(22, 1)`.
     let mut atlas_gutter = vec![255u8; (atlas_dim * atlas_dim) as usize];
     let gutter_span = (sdf_dim + 2) as usize;
     for y in 0..gutter_span {
@@ -505,7 +495,7 @@ fn sdf_shader_clamps_uv_against_adjacent_opaque_texels() {
     let target_dim = 96u32;
     let quad_x = 8u32;
     let quad_y = 8u32;
-    let quad_s = 80u32; // 4x upscaled SDF quad.
+    let quad_s = 80u32;
     let inst = GlyphInstance {
         pos: [quad_x as f32, quad_y as f32, quad_s as f32, quad_s as f32],
         color: [1.0, 1.0, 1.0, 1.0],
@@ -523,15 +513,12 @@ fn sdf_shader_clamps_uv_against_adjacent_opaque_texels() {
             [pixels[i], pixels[i + 1], pixels[i + 2], pixels[i + 3]]
         };
 
-        // Center of the scaled SDF square must be fully opaque.
         let center = at(quad_x + quad_s / 2, quad_y + quad_s / 2);
         assert_eq!(
             center[3], 255,
             "{label}: scaled SDF center alpha missing: {center:?}"
         );
 
-        // Entire outer perimeter of the 4x scaled SDF quad (top, bottom, left, right) and the
-        // surrounding margin must have strictly zero alpha — no bright fringe from adjacent 255s.
         for x in (quad_x - 1)..=(quad_x + quad_s) {
             for y in [quad_y - 1, quad_y, quad_y + quad_s - 1, quad_y + quad_s] {
                 let p = at(x, y);
@@ -591,8 +578,6 @@ fn renderer_allocates_dedicated_sdf_pages_separate_from_mask_pages() {
     );
     assert_eq!(after_mask.atlas_bytes, 512 * 512);
 
-    // >= 96 physical px routes through `Atlas::get_sdf` and MUST allocate a dedicated SDF page
-    // rather than sharing the Mask page.
     let sdf_text = "H";
     let sdf_layout = rig.fonts.layout(
         sdf_text,
@@ -622,8 +607,6 @@ fn renderer_allocates_dedicated_sdf_pages_separate_from_mask_pages() {
     );
     assert_eq!(after_sdf.atlas_bytes, 2 * 512 * 512);
 
-    // Zooming the same glyph across multiple large sizes reuses the cached SDF entry with zero
-    // extra atlas pages and without disturbing the Mask page.
     for size in [144.0f32, 176.0, 208.0] {
         let zoomed = rig.fonts.layout(
             sdf_text,
@@ -657,8 +640,6 @@ fn renderer_sdf_glyph_adjacent_to_dense_glyphs_has_zero_edge_fringe() {
     let Some(mut fresh_rig) = rig() else { return };
     let Some(mut crowded_rig) = rig() else { return };
 
-    // Crowd `crowded_rig` with dense bitmap glyphs and dense SDF glyphs packed right before the
-    // target glyph on the SDF page.
     let dense_mask = crowded_rig.fonts.layout(
         "MWB@#0123456789",
         &[TextRun {
@@ -699,7 +680,6 @@ fn renderer_sdf_glyph_adjacent_to_dense_glyphs_has_zero_edge_fringe() {
         ],
     );
 
-    // Render the same scaled-up SDF glyph in both rigs at the exact same position.
     let target_text = "I";
     let target_style = TextStyle {
         size: 160.0,

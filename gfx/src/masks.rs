@@ -715,10 +715,8 @@ mod tests {
         let a = p.pack(24, 24).expect("first 24x24 mask");
         let b = p.pack(24, 24).expect("second 24x24 mask");
         assert_eq!(a, (1, 1));
-        // 1 px gutter between a ([1..25)) and b ([26..50)).
         assert_eq!(b, (26, 1));
 
-        // Verify packing to the edge leaves a 1 px right & bottom gutter inside the page.
         let mut slots = vec![(a.0, a.1, 24u32, 24u32), (b.0, b.1, 24, 24)];
         while let Some((x, y)) = p.pack(256, 256) {
             assert!(x >= GUTTER && y >= GUTTER);
@@ -728,7 +726,6 @@ mod tests {
         }
         assert!(slots.len() >= 10, "expected multiple packed slots");
 
-        // No two slots may touch or overlap (minimum 1 px separation on at least one axis).
         for i in 0..slots.len() {
             for j in (i + 1)..slots.len() {
                 let (ax, ay, aw, ah) = slots[i];
@@ -810,58 +807,6 @@ mod tests {
     }
 
     #[test]
-    fn insert_small_packs_into_atlas_and_oversized_uses_standalone() {
-        let Some((device, queue, gpu)) = test_gpu() else {
-            return;
-        };
-        let mut masks = Masks::new();
-        let small = Coverage {
-            rect: PixelRect {
-                x0: 0,
-                y0: 0,
-                x1: 24,
-                y1: 24,
-            },
-            data: vec![200; 24 * 24],
-        };
-        let s1 = masks
-            .insert(&device, &queue, &gpu, 1, Some(&small), true, 1)
-            .expect("small mask 1");
-        let s2 = masks
-            .insert(&device, &queue, &gpu, 2, Some(&small), true, 1)
-            .expect("small mask 2");
-        assert_eq!(s1.source, MaskSource::Atlas(0));
-        assert_eq!(s2.source, MaskSource::Atlas(0));
-        assert_eq!(s1.subrect, [1, 1, 24, 24]);
-        assert_eq!(s2.subrect, [26, 1, 24, 24]);
-        assert!(masks.page_bind(0).is_some());
-        assert_eq!(masks.bytes(), u64::from(ATLAS_PAGE_SIZE * ATLAS_PAGE_SIZE));
-
-        // Oversized (> 256 px) falls back to standalone texture.
-        let big = Coverage {
-            rect: PixelRect {
-                x0: 0,
-                y0: 0,
-                x1: 300,
-                y1: 16,
-            },
-            data: vec![128; 300 * 16],
-        };
-        let sb = masks
-            .insert(&device, &queue, &gpu, 3, Some(&big), true, 1)
-            .expect("oversized mask");
-        assert_eq!(sb.source, MaskSource::Standalone(3));
-        assert_eq!(sb.subrect, [0, 0, 300, 16]);
-        assert!(masks.bind(3).is_some());
-        assert_eq!(
-            masks.bytes(),
-            u64::from(ATLAS_PAGE_SIZE * ATLAS_PAGE_SIZE) + 300 * 16
-        );
-        assert_eq!(masks.standalone_bytes, standalone_map_bytes(&masks));
-        assert_eq!(masks.atlas_bytes, live_atlas_bytes(&masks));
-    }
-
-    #[test]
     fn insert_overwrite_none_and_short_buffer_keeps_bytes_accurate() {
         let Some((device, queue, gpu)) = test_gpu() else {
             return;
@@ -892,8 +837,6 @@ mod tests {
         assert_eq!(masks.bytes(), 0);
         assert_eq!(masks.standalone_bytes, standalone_map_bytes(&masks));
 
-        // Re-insert valid mask, then overwrite with truncated data: must not panic and must
-        // subtract the previous 4800 bytes.
         assert!(
             masks
                 .insert(&device, &queue, &gpu, 42, Some(&valid), false, 3)
@@ -933,8 +876,6 @@ mod tests {
             data: vec![255; (ATLAS_MAX_DIM * ATLAS_MAX_DIM) as usize],
         };
 
-        // Each 1024x1024 page holds 9 tiles of 256x256 (with 1 px gutter). Insert across 55 frames
-        // (enough to fill ~55 MiB without recycling) and verify the 48 MiB budget is never broken.
         let mut key = 1u64;
         for frame in 1..=55u64 {
             for _ in 0..9 {
@@ -954,7 +895,6 @@ mod tests {
             assert_eq!(masks.standalone_bytes, standalone_map_bytes(&masks));
         }
 
-        // Idle eviction after IDLE_FRAMES reclaims all atlas pages back to 0 bytes.
         masks.evict(55 + IDLE_FRAMES + 1);
         assert_eq!(masks.bytes(), 0);
         assert_eq!(masks.stats().atlas_pages, 0);

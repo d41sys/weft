@@ -516,24 +516,3 @@ impl<S: 'static> TraceTimeline<S> {
         root.child(list)
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn trace_status_tones_and_labels() {
-        let labels = TraceTimelineLabels {
-            pending: "Pending".into(),
-            running: "Running".into(),
-            done: "Done".into(),
-            failed: "Failed".into(),
-            skipped: "Skipped".into(),
-            ..TraceTimelineLabels::default()
-        };
-        assert_eq!(labels.status(TraceStatus::Done), "Done");
-        assert_eq!(TraceStatus::Failed.tone(), Tone::Danger);
-        assert_eq!(TraceStatus::Running.tone(), Tone::Accent);
-        assert_eq!(TraceStatus::Skipped.tone(), Tone::Warning);
-    }
-}

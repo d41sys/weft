@@ -274,7 +274,6 @@ pub struct AnsiScreen {
     saved_main_cursor: SavedCursor,
     links: Vec<String>,
     prompt_marks: Vec<(usize, PromptMark)>,
-    // DFA parser state
     state: DfaState,
     csi_private: Option<u8>,
     csi_params: Vec<CsiParam>,
@@ -284,7 +283,6 @@ pub struct AnsiScreen {
     osc_buf: Vec<u8>,
     osc_overflow: bool,
     osc_utf8_rem: u8,
-    // Streaming UTF-8 decoder state
     utf8_buf: [u8; 4],
     utf8_len: u8,
     utf8_expected: u8,
@@ -534,7 +532,6 @@ impl AnsiScreen {
         }
 
         if (b & 0xc0) != 0x80 {
-            // Incomplete sequence followed by a new leading byte.
             self.utf8_len = 0;
             self.utf8_expected = 0;
             self.put_char('\u{FFFD}');
@@ -688,7 +685,6 @@ impl AnsiScreen {
             0x00..=0x1f => self.execute_c0(b),
             0x20..=0x2f => {}
             0x40..=0x7e => {
-                // Sequence with intermediate bytes (e.g. DECSCUSR) ignored cleanly.
                 self.state = DfaState::Ground;
             }
             _ => self.state = DfaState::CsiIgnore,
@@ -825,23 +821,19 @@ impl AnsiScreen {
     fn execute_c0(&mut self, b: u8) {
         match b {
             0x08 => {
-                // BS
                 self.pending_wrap = false;
                 self.cursor_col = self.cursor_col.saturating_sub(1);
             }
             0x09 => {
-                // HT (8-column tab stops)
                 self.pending_wrap = false;
                 let next = ((self.cursor_col / 8) + 1) * 8;
                 self.cursor_col = next.min(self.cols - 1);
             }
             0x0a..=0x0c => {
-                // LF / VT / FF
                 self.pending_wrap = false;
                 self.line_feed();
             }
             0x0d => {
-                // CR
                 self.pending_wrap = false;
                 self.cursor_col = 0;
             }
@@ -1010,51 +1002,43 @@ impl AnsiScreen {
 
         match final_byte {
             b'A' => {
-                // CUU: cursor up
                 let n = self.param_nz(0, 1);
                 self.pending_wrap = false;
                 self.cursor_row = self.cursor_row.saturating_sub(n);
             }
             b'B' => {
-                // CUD: cursor down
                 let n = self.param_nz(0, 1);
                 self.pending_wrap = false;
                 self.cursor_row = self.cursor_row.saturating_add(n).min(self.rows - 1);
             }
             b'C' => {
-                // CUF: cursor forward
                 let n = self.param_nz(0, 1);
                 self.pending_wrap = false;
                 self.cursor_col = self.cursor_col.saturating_add(n).min(self.cols - 1);
             }
             b'D' => {
-                // CUB: cursor back
                 let n = self.param_nz(0, 1);
                 self.pending_wrap = false;
                 self.cursor_col = self.cursor_col.saturating_sub(n);
             }
             b'E' => {
-                // CNL: cursor next line
                 let n = self.param_nz(0, 1);
                 self.pending_wrap = false;
                 self.cursor_row = self.cursor_row.saturating_add(n).min(self.rows - 1);
                 self.cursor_col = 0;
             }
             b'F' => {
-                // CPL: cursor previous line
                 let n = self.param_nz(0, 1);
                 self.pending_wrap = false;
                 self.cursor_row = self.cursor_row.saturating_sub(n);
                 self.cursor_col = 0;
             }
             b'G' | b'`' => {
-                // CHA: cursor horizontal absolute
                 let col = self.param_nz(0, 1).saturating_sub(1);
                 self.pending_wrap = false;
                 self.cursor_col = col.min(self.cols - 1);
             }
             b'H' | b'f' => {
-                // CUP / HVP: cursor position (1-based row;col)
                 let row = self.param_nz(0, 1).saturating_sub(1);
                 let col = self.param_nz(1, 1).saturating_sub(1);
                 self.pending_wrap = false;
@@ -1062,7 +1046,6 @@ impl AnsiScreen {
                 self.cursor_col = col.min(self.cols - 1);
             }
             b'd' => {
-                // VPA: vertical position absolute
                 let row = self.param_nz(0, 1).saturating_sub(1);
                 self.pending_wrap = false;
                 self.cursor_row = row.min(self.rows - 1);
@@ -1340,7 +1323,6 @@ impl AnsiScreen {
         };
         match code {
             "8" => {
-                // OSC 8 ; params ; uri
                 let Some((_params, uri)) = rest.split_once(';') else {
                     return;
                 };
@@ -1351,7 +1333,6 @@ impl AnsiScreen {
                 }
             }
             "133" => {
-                // OSC 133 ; A | B | C | D [; exit_code]
                 let mark = if rest == "A" || rest.starts_with("A;") {
                     Some(PromptMark::PromptStart)
                 } else if rest == "B" || rest.starts_with("B;") {

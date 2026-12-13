@@ -300,7 +300,6 @@ fn validate_prop_value(
     incomplete: bool,
     diagnostics: &mut Vec<Diagnostic>,
 ) {
-    // Recurse into child nodes regardless of schema check result so inner errors surface too.
     match val {
         PropValue::Node(child) => validate_node(child, library, incomplete, diagnostics),
         PropValue::NodeList(children) => {

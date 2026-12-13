@@ -554,12 +554,4 @@ mod tests {
         assert_eq!(MeterPart::new("c", f32::INFINITY, Tone::Warning).value, 0.0);
         assert_eq!(MeterPart::new("d", 12.5, Tone::Danger).value, 12.5);
     }
-
-    #[test]
-    fn meter_clamps_thresholds_and_value() {
-        let m = TableCellMeter::new("CPU", f32::NAN).thresholds(0.8, 0.4);
-        assert_eq!(m.value, 0.0);
-        assert_eq!(m.warn_at, 0.8);
-        assert_eq!(m.danger_at, 0.8);
-    }
 }

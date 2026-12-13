@@ -55,7 +55,6 @@ pub fn tsp_labels() -> TerminalSurfacesLabels {
 pub fn sample_tsp_host() -> Box<TspHostModel> {
     let mut host = Box::new(TspHostModel::new(80, 18));
 
-    // 1. Handshake + scoped CSS + initial ANSI output.
     host.feed_pty_bytes(&apc("query", "", ""));
     host.feed_pty_bytes(&apc(
         "style",
@@ -66,7 +65,6 @@ pub fn sample_tsp_host() -> Box<TspHostModel> {
         b"\x1b[1;36m$\x1b[0m cargo test -p weft-tsp --locked\r\n\x1b[1;32m PASS \x1b[0m 52 protocol tests (0.4s)\r\n",
     );
 
-    // 2. Inline surface with KPIs, chart, table, host block slot, and allowlisted `el` form.
     host.feed_pty_bytes(&apc(
         "open",
         "s=inline-demo",
@@ -112,7 +110,6 @@ pub fn sample_tsp_host() -> Box<TspHostModel> {
     });
     host.feed_pty_bytes(&apc("frame", "s=inline-demo", &inline_ops.to_string()));
 
-    // 3. Screen surface exercising all 4 regions: main, aside, dock, layer.
     host.feed_pty_bytes(&apc(
         "open",
         "s=screen-demo",
@@ -145,7 +142,6 @@ pub fn sample_tsp_host() -> Box<TspHostModel> {
     });
     host.feed_pty_bytes(&apc("frame", "s=screen-demo", &screen_ops.to_string()));
 
-    // 4. Flow surface with Markdown, Diff, Code, and ShellViz.
     host.feed_pty_bytes(&apc(
         "open",
         "s=flow-demo",
@@ -175,7 +171,6 @@ pub fn sample_tsp_host() -> Box<TspHostModel> {
     });
     host.feed_pty_bytes(&apc("frame", "s=flow-demo", &flow_ops.to_string()));
 
-    // Drain initial handshake/credit replies so the demo readout highlights interactive events.
     let _ = host.drain_outbound();
     host
 }

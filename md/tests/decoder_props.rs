@@ -206,6 +206,22 @@ fn markdown_and_to_html_property_corpus_never_panics_and_preserves_invariants() 
         for h in whole.headings().iter().chain(streamed.headings().iter()) {
             assert!((1..=6).contains(&h.level), "case {case}: bad heading level");
         }
+        if case % 3 == 0 {
+            let whole_h: Vec<_> = whole
+                .headings()
+                .into_iter()
+                .map(|h| (h.level, h.text, h.slug))
+                .collect();
+            let streamed_h: Vec<_> = streamed
+                .headings()
+                .into_iter()
+                .map(|h| (h.level, h.text, h.slug))
+                .collect();
+            assert_eq!(
+                streamed_h, whole_h,
+                "case {case}: streaming heading mismatch for doc:\n{doc}"
+            );
+        }
 
         let html = to_html(&doc);
         assert!(
@@ -220,34 +236,7 @@ fn markdown_and_to_html_property_corpus_never_panics_and_preserves_invariants() 
 }
 
 #[test]
-fn streaming_and_set_preserve_headings_on_clean_documents() {
-    let mut rng = Rng::new(0x5745_4654_0D0C_0002);
-    for case in 0..120 {
-        let doc = generate_doc(&mut rng, 8, false);
-        let mut whole: Markdown<()> = Markdown::new();
-        whole.set(&doc);
-        let streamed = stream_into_markdown(&mut rng, &doc);
-
-        let whole_h: Vec<_> = whole
-            .headings()
-            .into_iter()
-            .map(|h| (h.level, h.text, h.slug))
-            .collect();
-        let streamed_h: Vec<_> = streamed
-            .headings()
-            .into_iter()
-            .map(|h| (h.level, h.text, h.slug))
-            .collect();
-        assert_eq!(
-            streamed_h, whole_h,
-            "case {case}: streaming heading mismatch for doc:\n{doc}"
-        );
-    }
-}
-
-#[test]
 fn to_html_six_x_quote_expansion_is_capped_cleanly_at_max_html_bytes() {
-    // 6 MiB of `"` expands 6x to 36 MiB of `&quot;`, exceeding MAX_HTML_BYTES (32 MiB).
     let quotes = "\"".repeat(6 * 1024 * 1024);
     let html = to_html(&quotes);
     assert!(
@@ -272,7 +261,6 @@ fn to_html_six_x_quote_expansion_is_capped_cleanly_at_max_html_bytes() {
 
 #[test]
 fn to_html_clamps_oversized_multibyte_input_at_max_source_bytes() {
-    // Shift by 1 ASCII byte so MAX_SOURCE_BYTES (16 MiB) lands inside a 4-byte emoji.
     let mut oversized = String::with_capacity(MAX_SOURCE_BYTES + 256);
     oversized.push('a');
     oversized.extend(std::iter::repeat_n('😀', MAX_SOURCE_BYTES / 4 + 32));

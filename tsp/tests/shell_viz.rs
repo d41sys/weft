@@ -114,7 +114,6 @@ fn presentation_json_round_trip_and_timeline_queries() {
     assert_eq!(decoded.active_row_at(200), Some(0));
     assert_eq!(decoded.active_row_at(500), Some(1));
 
-    // Rejects invalid state strings
     let bad = json!({"rows": [{"state": "bogus"}]});
     assert!(ShellVizPresentation::from_json(&bad).is_err());
 }
@@ -126,7 +125,6 @@ fn playback_controls_and_speed_clamping() {
     assert!(!pb.playing);
     assert_eq!(pb.position_ms, 0);
 
-    // Speed clamping (normal, too low, too high, NaN, Inf)
     pb.set_speed(2.0);
     assert!((pb.speed - 2.0).abs() < f32::EPSILON);
     pb.set_speed(0.01);
@@ -138,19 +136,16 @@ fn playback_controls_and_speed_clamping() {
     pb.set_speed(f32::INFINITY);
     assert!((pb.speed - 1.0).abs() < f32::EPSILON);
 
-    // Play & advance
     pb.set_speed(2.0);
     pb.play();
-    pb.advance(300); // 300 * 2.0 = 600 ms
+    pb.advance(300);
     assert_eq!(pb.position_ms, 600);
     assert!(pb.playing);
 
-    // Advance past end clamps to duration and pauses
     pb.advance(500);
     assert_eq!(pb.position_ms, 1_200);
     assert!(!pb.playing);
 
-    // Step forward/backward across rows
     pb.reset();
     pb.step(&pres.rows, 1);
     assert_eq!(pb.selected_row, Some(0));
@@ -161,7 +156,6 @@ fn playback_controls_and_speed_clamping() {
     pb.step(&pres.rows, -1);
     assert_eq!(pb.selected_row, Some(0));
 
-    // Seek & live mode
     pb.seek(9_999);
     assert_eq!(pb.position_ms, 1_200);
     pb.seek(250);
@@ -170,7 +164,6 @@ fn playback_controls_and_speed_clamping() {
     assert!(pb.live);
     assert_eq!(pb.position_ms, 1_200);
 
-    // Pause and select_row bounds check
     pb.pause();
     assert!(!pb.live);
     assert!(!pb.playing);

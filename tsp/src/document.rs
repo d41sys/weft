@@ -704,7 +704,6 @@ impl Surface {
                     }
                 }
 
-                // Detach from current parent or roots.
                 let old_parent = self.nodes.get(id).and_then(|n| n.parent.clone());
                 if let Some(old_p) = old_parent {
                     if let Some(p_node) = self.nodes.get_mut(&old_p) {
@@ -714,7 +713,6 @@ impl Surface {
                     self.roots.retain(|r| r != id);
                 }
 
-                // Attach to new parent or roots.
                 if let Some(new_p) = parent {
                     let p_node = self
                         .nodes
@@ -915,7 +913,6 @@ impl TspDocument {
                     }
                     Ok(None) => Ok(Vec::new()),
                     Err(err) => {
-                        // Roll back the credit consumed by a rejected atomic frame.
                         surface.credits_in_flight = surface.credits_in_flight.saturating_sub(1);
                         Err(err)
                     }

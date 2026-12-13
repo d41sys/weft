@@ -21,32 +21,26 @@ use crate::doc::{DocPage, Example, readout, stack};
 
 /// Interactive state for the harness views pages (`App::modules_blocks.modules_b.harness`).
 pub struct HarnessState {
-    // Agent telemetry
     pub effort: EffortLevel,
     pub timer_secs: f64,
     pub timer_live: bool,
     pub rate_tps: f64,
     pub telemetry_note: String,
-    // Attachments
     pub attachment_note: String,
     pub attachment_retrying: bool,
     pub attachment_removed: bool,
     pub sample_pic: Picture,
-    // Catalog picker
     pub picker_model: CatalogPickerModel,
     pub picker_note: String,
-    // Prefs tree
     pub prefs_sections: Vec<PrefsSection>,
     pub prefs_collapsed: BTreeSet<String>,
     pub prefs_active: Option<String>,
     pub prefs_query: String,
     pub prefs_note: String,
-    // Annotated image
     pub annotations: Vec<ImageAnnotation>,
     pub show_annotations: bool,
     pub selected_ann: Option<usize>,
     pub ann_note: String,
-    // Doc comments
     pub doc_markdown: String,
     pub doc_editing: bool,
     pub doc_heading: String,
@@ -309,10 +303,6 @@ fn default_doc_threads() -> Vec<DocThread> {
     ]
 }
 
-// ---------------------------------------------------------------------------
-// 1. AgentTelemetry page (EffortIndicator, ElapsedTimer, RateCounter + StatusBar upgrades)
-// ---------------------------------------------------------------------------
-
 pub fn agent_telemetry(s: &App, cx: &Cx) -> El<App> {
     let h = &s.modules_blocks.modules_b.harness;
     let labels = effort_labels();
@@ -450,10 +440,6 @@ pub fn agent_telemetry(s: &App, cx: &Cx) -> El<App> {
         .build(s, cx)
 }
 
-// ---------------------------------------------------------------------------
-// 2. AttachmentCard page
-// ---------------------------------------------------------------------------
-
 pub fn attachment_card(s: &App, cx: &Cx) -> El<App> {
     let h = &s.modules_blocks.modules_b.harness;
     let labels = attachment_labels();
@@ -519,10 +505,6 @@ pub fn attachment_card(s: &App, cx: &Cx) -> El<App> {
         )
         .build(s, cx)
 }
-
-// ---------------------------------------------------------------------------
-// 3. CatalogPicker page
-// ---------------------------------------------------------------------------
 
 fn catalog_entries() -> Vec<CatalogEntry> {
     vec![
@@ -617,10 +599,6 @@ pub fn catalog_picker(s: &App, cx: &Cx) -> El<App> {
         .build(s, cx)
 }
 
-// ---------------------------------------------------------------------------
-// 4. PrefsTree page
-// ---------------------------------------------------------------------------
-
 pub fn prefs_tree(s: &App, cx: &Cx) -> El<App> {
     let h = &s.modules_blocks.modules_b.harness;
     let labels = PrefsTreeLabels {
@@ -693,10 +671,6 @@ pub fn prefs_tree(s: &App, cx: &Cx) -> El<App> {
         )
         .build(s, cx)
 }
-
-// ---------------------------------------------------------------------------
-// 5. AnnotatedImage page
-// ---------------------------------------------------------------------------
 
 pub fn annotated_image(s: &App, cx: &Cx) -> El<App> {
     let h = &s.modules_blocks.modules_b.harness;
@@ -778,10 +752,6 @@ pub fn annotated_image(s: &App, cx: &Cx) -> El<App> {
         )
         .build(s, cx)
 }
-
-// ---------------------------------------------------------------------------
-// 6. DocCommentsView page
-// ---------------------------------------------------------------------------
 
 pub fn doc_comments(s: &App, cx: &Cx) -> El<App> {
     let h = &s.modules_blocks.modules_b.harness;

@@ -14,8 +14,6 @@ use weft_core::{
 
 const FRAME: f32 = 1.0 / 60.0;
 
-/// Recursively compares two `Runtime::tree()` JSON dumps, asserting exact 0.00 px parity
-/// (`(a - b).abs() == 0.0`) on every node's `bounds` and full structural equality.
 fn assert_exact_tree_parity(got: &Value, want: &Value, context: &str) {
     fn walk(got: &Value, want: &Value, path: &str, context: &str, checked: &mut usize) {
         assert_eq!(
@@ -68,8 +66,6 @@ fn assert_exact_tree_parity(got: &Value, want: &Value, context: &str) {
     assert_eq!(got, want, "{context}: full tree mismatch");
 }
 
-// ---- 1. 2,000-node tree single-leaf mutation ----
-
 #[derive(Clone)]
 struct LargeTree {
     items: Vec<String>,
@@ -98,7 +94,6 @@ fn large_tree_view(s: &LargeTree, _: &Cx) -> El<LargeTree> {
 
 #[test]
 fn single_leaf_mutation_in_2000_node_tree_skips_unchanged_styles_with_exact_parity() {
-    // 500 cards * 4 nodes each + 1 root = 2,001 nodes.
     let state = LargeTree {
         items: (0..500).map(|i| format!("Row item #{i}")).collect(),
     };
@@ -144,8 +139,6 @@ fn single_leaf_mutation_in_2000_node_tree_skips_unchanged_styles_with_exact_pari
     assert_exact_tree_parity(&rt.tree(), &fresh.tree(), "2000-node single-leaf mutation");
 }
 
-// ---- 2. Child add / remove / reorder / leaving / overlay toggle ----
-
 #[derive(Clone)]
 struct KidList {
     ids: Vec<u32>,
@@ -182,19 +175,16 @@ fn child_add_remove_reorder_leaving_and_overlay_toggle_keep_exact_parity() {
     let mut rt = Runtime::new(init, kid_list_view, size, 1.0, false);
     rt.frame();
 
-    // Add child.
     rt.update(|s, _| s.ids.insert(2, 5));
     rt.frame();
     let mut fresh = Runtime::new(rt.state().clone(), kid_list_view, size, 1.0, false);
     assert_exact_tree_parity(&rt.tree(), &fresh.tree(), "child add");
 
-    // Reorder children.
     rt.update(|s, _| s.ids.reverse());
     rt.frame();
     let mut fresh = Runtime::new(rt.state().clone(), kid_list_view, size, 1.0, false);
     assert_exact_tree_parity(&rt.tree(), &fresh.tree(), "child reorder");
 
-    // Remove child.
     rt.update(|s, _| {
         s.ids.remove(1);
     });
@@ -202,7 +192,6 @@ fn child_add_remove_reorder_leaving_and_overlay_toggle_keep_exact_parity() {
     let mut fresh = Runtime::new(rt.state().clone(), kid_list_view, size, 1.0, false);
     assert_exact_tree_parity(&rt.tree(), &fresh.tree(), "child remove");
 
-    // Toggle an existing keyed child into an overlay and back (does not mark parent relayout).
     rt.update(|s, _| s.overlay_id = Some(3));
     rt.frame();
     let mut fresh = Runtime::new(rt.state().clone(), kid_list_view, size, 1.0, false);
@@ -213,7 +202,6 @@ fn child_add_remove_reorder_leaving_and_overlay_toggle_keep_exact_parity() {
     let mut fresh = Runtime::new(rt.state().clone(), kid_list_view, size, 1.0, false);
     assert_exact_tree_parity(&rt.tree(), &fresh.tree(), "overlay Some -> None");
 
-    // Child leaving via exit transition: child leaves layout immediately while exit plays.
     rt.update(|s, _| s.with_exit = true);
     rt.frame();
     let removed = rt.state().ids[0];
@@ -222,7 +210,6 @@ fn child_add_remove_reorder_leaving_and_overlay_toggle_keep_exact_parity() {
         s.ids.remove(0);
     });
     rt.frame();
-    // While `removed` is leaving, `survivor` must already have shifted to the top of `box`.
     let mut fresh_without_removed =
         Runtime::new(rt.state().clone(), kid_list_view, size, 1.0, false);
     fresh_without_removed.frame();
@@ -240,7 +227,6 @@ fn child_add_remove_reorder_leaving_and_overlay_toggle_keep_exact_parity() {
         rt.rect_of(&format!("item-{removed}")).is_some(),
         "leaving child remains alive while exit animation runs"
     );
-    // Once exit finishes, full tree matches a fresh runtime.
     for _ in 0..30 {
         rt.advance(FRAME);
         rt.frame();
@@ -248,8 +234,6 @@ fn child_add_remove_reorder_leaving_and_overlay_toggle_keep_exact_parity() {
     let mut fresh = Runtime::new(rt.state().clone(), kid_list_view, size, 1.0, false);
     assert_exact_tree_parity(&rt.tree(), &fresh.tree(), "after exit animation finishes");
 }
-
-// ---- 3. Viewport resize & parent_no_shrink toggle ----
 
 #[derive(Clone)]
 struct ResizeAndScroll {
@@ -282,7 +266,6 @@ fn viewport_resize_and_parent_no_shrink_keep_exact_parity() {
     );
     rt.frame();
 
-    // Multiple viewport resizes without changing state (tests `i == 0` / `last_size`).
     for next in [(500.0, 380.0), (240.0, 180.0), (640.0, 480.0)] {
         size = next;
         rt.resize(size, 1.0);
@@ -291,7 +274,6 @@ fn viewport_resize_and_parent_no_shrink_keep_exact_parity() {
         assert_exact_tree_parity(&rt.tree(), &fresh.tree(), &format!("resize to {size:?}"));
     }
 
-    // Toggle parent `scroll_y()` -> changes child `flex_shrink = 0.0` without touching child props.
     rt.update(|s, _| s.scroll = true);
     rt.frame();
     let mut fresh = Runtime::new(rt.state().clone(), resize_scroll_view, size, 1.0, false);
@@ -302,8 +284,6 @@ fn viewport_resize_and_parent_no_shrink_keep_exact_parity() {
     let mut fresh = Runtime::new(rt.state().clone(), resize_scroll_view, size, 1.0, false);
     assert_exact_tree_parity(&rt.tree(), &fresh.tree(), "parent scroll_y off");
 }
-
-// ---- 4. RTL flip including child with explicit `bidi: Ltr` (`outer_rtl`) ----
 
 #[derive(Clone)]
 struct RtlState {
@@ -323,7 +303,6 @@ fn rtl_view(s: &RtlState, _: &Cx) -> El<RtlState> {
                 .key("row")
                 .gap(6.0)
                 .child(
-                    // Explicit LTR inside flipping parent: own `rtl` stays false while `outer_rtl` flips!
                     el().key("explicit-ltr")
                         .dir(Direction::Ltr)
                         .w(80.0)
@@ -369,8 +348,6 @@ fn rtl_flip_including_explicit_ltr_child_keeps_exact_parity() {
         assert_exact_tree_parity(&rt.tree(), &fresh.tree(), &format!("RTL flip to {dir:?}"));
     }
 }
-
-// ---- 5. Text-scale change ----
 
 #[derive(Clone)]
 struct ScaleDoc {
@@ -418,8 +395,6 @@ fn text_scale_change_keeps_exact_parity() {
     }
 }
 
-// ---- 6. Eased height & width animation (`forced: true -> false`) ----
-
 #[derive(Clone)]
 struct EasedUi {
     lines: usize,
@@ -441,10 +416,6 @@ fn eased_view(s: &EasedUi, _: &Cx) -> El<EasedUi> {
                 .ease_width(Motion::ease(0.18)),
         )
         .child(el().key("w-after").w(30.0).h(24.0).shrink(0.0));
-    // Put the static siblings in a separate top-level column beside the easing column so
-    // `translate_subtree` does not accumulate f32 delta rounding across dozens of fractional
-    // frames on untouched nested children; `below` and `w-row` sit directly under `msg` to verify
-    // exact 0.00 px sibling flow after easing finishes.
     let mut static_col = col().key("static-siblings").w(100.0).gap(2.0);
     for i in 0..40 {
         static_col = static_col.child(el().key(format!("s-{i}")).h(8.0));
@@ -507,11 +478,9 @@ fn eased_height_and_width_animation_to_rest_keeps_exact_parity() {
         "static sibling nodes must skip style recomputation during eased steps"
     );
 
-    // Once at rest (`forced: true -> false`), layout must match a fresh runtime with 0.00 px diff.
     let mut fresh = Runtime::new(rt.state().clone(), eased_view, size, 1.0, false);
     assert_exact_tree_parity(&rt.tree(), &fresh.tree(), "eased height/width at rest");
 
-    // Also test `reduced_motion` snapping mid-flight (`finish_eases` -> `forced: true -> false`).
     rt.update(|s, _| {
         s.lines = 2;
         s.box_w = 80.0;
@@ -529,8 +498,6 @@ fn eased_height_and_width_animation_to_rest_keeps_exact_parity() {
         "eased height/width snapped via reduced_motion",
     );
 }
-
-// ---- 7. Multiline field wrap & `RowLimit` change ----
 
 #[derive(Clone)]
 struct AreaUi {
@@ -572,7 +539,6 @@ fn multiline_field_wrap_and_row_limit_change_keep_exact_parity() {
     rt.frame();
     let h_short = rt.rect_of("notes").expect("notes").h;
 
-    // Wrap across multiple lines -> height grows.
     rt.update(|s, _| {
         s.value =
             "line one with enough words to wrap cleanly across multiple rows\nline two\nline three"
@@ -587,7 +553,6 @@ fn multiline_field_wrap_and_row_limit_change_keep_exact_parity() {
     let mut fresh = Runtime::new(rt.state().clone(), area_view, size, 1.0, false);
     assert_exact_tree_parity(&rt.tree(), &fresh.tree(), "multiline wrap");
 
-    // Change min_rows/max_rows and font_size (updates `limits[viewport]` directly).
     rt.update(|s, _| {
         s.min_rows = 4;
         s.max_rows = 7;
@@ -597,8 +562,6 @@ fn multiline_field_wrap_and_row_limit_change_keep_exact_parity() {
     let mut fresh = Runtime::new(rt.state().clone(), area_view, size, 1.0, false);
     assert_exact_tree_parity(&rt.tree(), &fresh.tree(), "multiline row_limit update");
 }
-
-// ---- 8. Virtual `weft_core::list` scroll, pinned focus row, and sticky header ----
 
 #[derive(Clone)]
 struct VirtualListUi {
@@ -641,8 +604,6 @@ fn virtual_list_view(s: &VirtualListUi, _: &Cx) -> El<VirtualListUi> {
 fn virtual_list_scroll_and_pinned_header_keep_exact_parity() {
     let size = (340.0, 260.0);
 
-    // Part A: uniform heights — scrolling down with sticky header + focused pinned row and back
-    // to top matches a fresh runtime with 0.00 px parity on container and every visible row.
     let mut rt = Runtime::new(
         VirtualListUi {
             count: 400,
@@ -659,7 +620,6 @@ fn virtual_list_scroll_and_pinned_header_keep_exact_parity() {
     let header_initial = rt.rect_of("r0").expect("header row 0");
     assert_eq!((header_initial.y - sc.y).abs(), 0.0);
 
-    // Focus row 2's button so scrolling past it exercises BOTH `pinned_id` and `header_id`.
     rt.focus("btn-2");
     rt.frame();
 
@@ -678,7 +638,6 @@ fn virtual_list_scroll_and_pinned_header_keep_exact_parity() {
         "focused row 2 stays built as pinned overlay"
     );
 
-    // Scroll all the way back to top: header & pinned row unpin (`was_list_overlay: true -> false`).
     for _ in 0..20 {
         rt.wheel(sc.x + 20.0, sc.y + 40.0, 0.0, 400.0);
         rt.frame();
@@ -699,8 +658,6 @@ fn virtual_list_scroll_and_pinned_header_keep_exact_parity() {
         assert_eq!((got.h - want.h).abs(), 0.0, "{key}.h mismatch");
     }
 
-    // Part B: variable heights (average 33 px vs 30 px estimate) — scrolling measures new rows
-    // and updates `sized_by_rows` container height (`node.list.is_some()` dynamic).
     let mut var_rt = Runtime::new(
         VirtualListUi {
             count: 400,

@@ -59,7 +59,6 @@ impl GenUiStream {
         if self.finished {
             return &self.doc;
         }
-        // Flush any dangling pending UTF-8 bytes as U+FFFD if a caller mixes push_bytes & push_str.
         if self.pending_len > 0 {
             self.pending_len = 0;
             self.append_bounded_str("\u{FFFD}");
@@ -80,7 +79,6 @@ impl GenUiStream {
             return &self.doc;
         }
 
-        // First resolve any pending UTF-8 prefix from a previous chunk.
         let mut rest = chunk;
         if self.pending_len > 0 {
             let mut combined = [0u8; 8];
@@ -95,8 +93,6 @@ impl GenUiStream {
             while offset < prev_pending {
                 match std::str::from_utf8(&combined[offset..total]) {
                     Ok(valid) => {
-                        // Consumed at least the pending bytes; advance `rest` by how many new bytes
-                        // were part of the completed character(s) spanning the boundary.
                         let mut char_end = 0usize;
                         for ch in valid.chars() {
                             char_end += ch.len_utf8();
@@ -130,7 +126,6 @@ impl GenUiStream {
                                 break;
                             }
                         } else {
-                            // Still incomplete UTF-8 sequence (total < 4 bytes and rest exhausted).
                             let rem = total - offset;
                             debug_assert!(rem <= 3);
                             self.pending_utf8[..rem].copy_from_slice(&combined[offset..total]);
@@ -143,7 +138,6 @@ impl GenUiStream {
             }
         }
 
-        // Now process the remaining bytes in `rest`.
         let mut cursor = 0usize;
         while cursor < rest.len() && !self.overflowed {
             match std::str::from_utf8(&rest[cursor..]) {
@@ -163,7 +157,6 @@ impl GenUiStream {
                         self.append_bounded_str("\u{FFFD}");
                         cursor += err_len;
                     } else {
-                        // Incomplete trailing UTF-8 sequence of 1..=3 bytes.
                         let rem = rest.len() - cursor;
                         let store = rem.min(3);
                         self.pending_utf8[..store].copy_from_slice(&rest[cursor..cursor + store]);
@@ -234,7 +227,6 @@ impl GenUiStream {
         if s.len() <= remaining {
             self.source.push_str(s);
         } else {
-            // Take the largest valid UTF-8 prefix that fits within `max_source_bytes`.
             let cut = s.floor_char_boundary(remaining);
             self.source.push_str(&s[..cut]);
             self.overflowed = true;

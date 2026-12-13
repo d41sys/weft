@@ -512,7 +512,6 @@ impl<S: 'static> CatalogPicker<S> {
             .cloned()
             .collect();
 
-        // Build grouped display rows in group order, preserving ungrouped entries at the end.
         let mut group_labels: BTreeMap<String, String> = BTreeMap::new();
         for g in &self.groups {
             group_labels.insert(g.id.clone(), g.label.clone());
@@ -566,7 +565,6 @@ impl<S: 'static> CatalogPicker<S> {
             .gap(t.spacing.s2)
             .fill(c.sunken);
 
-        // Scope pills + tabs row
         if !self.scopes.is_empty() || !self.tabs.is_empty() {
             let mut top_strip = wrap_row().w_full().align(Align::Center).gap(t.spacing.s2);
             if !self.scopes.is_empty() {
@@ -637,7 +635,6 @@ impl<S: 'static> CatalogPicker<S> {
             header_col = header_col.child(top_strip);
         }
 
-        // Search bar
         let search = TextInput::new(
             format!("{key_str}:search"),
             self.labels.search_label.clone(),
@@ -651,7 +648,6 @@ impl<S: 'static> CatalogPicker<S> {
         .build(cx);
         header_col = header_col.child(search);
 
-        // Filter tag chips
         if !self.filter_tags.is_empty() {
             let mut chips = wrap_row().w_full().align(Align::Center).gap(t.spacing.s1);
             for tag in &self.filter_tags {
@@ -669,7 +665,6 @@ impl<S: 'static> CatalogPicker<S> {
             header_col = header_col.child(chips);
         }
 
-        // Virtualized list body
         let body: El<S> = if rows.is_empty() {
             row().w_full().h(self.height.min(120.0)).center().child(
                 Text::new(self.labels.empty.clone())
@@ -852,7 +847,6 @@ impl<S: 'static> CatalogPicker<S> {
             vlist
         };
 
-        // Optional confirmation strip
         let confirm_strip = self.model.confirming.clone().map(|pending_id| {
             let pending_title = self
                 .entries
@@ -906,7 +900,6 @@ impl<S: 'static> CatalogPicker<S> {
             .key(format!("{key_str}:confirm-strip"))
         });
 
-        // Bottom action bar
         let mut footer = row()
             .w_full()
             .pad_xy(t.spacing.s3, t.spacing.s2)
@@ -966,7 +959,6 @@ impl<S: 'static> CatalogPicker<S> {
         right_actions = right_actions.child(apply_btn.build(cx));
         footer = footer.child(right_actions);
 
-        // Keyboard navigation wrapper
         let nav_entries = Rc::new(entry_ids);
         let cb_key_sel = self.on_select;
         let cb_key_conf = self.on_confirm;

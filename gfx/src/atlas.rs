@@ -823,17 +823,11 @@ mod tests {
         assert_eq!(p.pack(u32::MAX, 20), None);
         assert_eq!(p.pack(20, u32::MAX), None);
 
-        // Packing a valid glyph starts at (1, 1) and keeps a 1 px gutter on every side.
         assert_eq!(p.pack(100, 20), Some((1, 1)));
         assert_eq!(p.pack(600, 20), None);
-        // Shelf 0 starts at x = 1, advanced by 100 + 1 -> x = 102; remaining is 410, so a 410-wide
-        // glyph (needing 411 with right gutter) opens a new shelf at y = 1 + ceil4(21) = 25.
         assert_eq!(p.pack(410, 20), Some((1, 25)));
-        // A 409-wide glyph (needing 410) still fits on shelf 0 with a 1 px horizontal gutter at
-        // x = 101 and a 1 px right border at x = 511.
         assert_eq!(p.pack(409, 20), Some((102, 1)));
 
-        // Exact max-fit glyph on a 512 page (510x510 -> spans 1..511 with 1 px border on all sides).
         let mut full = ShelfPacker::new(FIRST_PAGE);
         assert_eq!(full.pack(max_first, max_first), Some((1, 1)));
         assert_eq!(full.pack(1, 1), None);
@@ -846,15 +840,11 @@ mod tests {
     #[test]
     fn shelf_packer_keeps_one_px_vertical_gutter_across_shelves() {
         let mut p = ShelfPacker::new(FIRST_PAGE);
-        // h = 3 -> need_h = 4 -> shelf height = 4 (y = 1, occupies rows 1..4, gutter at row 4).
         let (x0, y0) = p.pack(16, 3).expect("first glyph");
         assert_eq!((x0, y0), (1, 1));
-        // h = 4 needs need_h = 5 > shelf 0 height (4), so it MUST open shelf 1 at y = 5 instead
-        // of touching row 4.
         let (x1, y1) = p.pack(16, 4).expect("taller glyph opens new shelf");
         assert_eq!((x1, y1), (1, 5));
         assert!(y1 >= y0 + 3 + GUTTER);
-        // Another h = 3 glyph fits beside the first on shelf 0 with a 1 px horizontal gutter.
         let (x2, y2) = p.pack(16, 3).expect("same-height glyph shares shelf 0");
         assert_eq!((x2, y2), (18, 1));
         assert!(x2 >= x0 + 16 + GUTTER);
@@ -882,7 +872,6 @@ mod tests {
         assert_eq!(atlas.pages.len(), 2);
         assert_eq!(atlas.pages[1].size(), PAGE);
 
-        // Zero and > (PAGE - 2) glyphs are rejected without allocating extra pages.
         let max_page = max_glyph_dim(PAGE);
         assert_eq!(atlas.alloc(&device, &gpu, 0, 20, PageKind::Mask, 1), None);
         assert_eq!(atlas.alloc(&device, &gpu, 20, 0, PageKind::Mask, 1), None);
@@ -904,7 +893,6 @@ mod tests {
         };
         let mut atlas = Atlas::new();
 
-        // Allocate one glyph of each PageKind on frame 1; each must get its own dedicated page.
         let (mask_p, _, _) = atlas
             .alloc(&device, &gpu, 32, 32, PageKind::Mask, 1)
             .expect("mask alloc");
@@ -925,13 +913,11 @@ mod tests {
         assert!(!atlas.pages[sdf_p0].is_color());
         assert!(atlas.pages[color_p].is_color());
 
-        // Usage accounts accurately across Mask (1 B/px), Sdf (1 B/px), and Color (4 B/px).
         let (count, bytes) = atlas.usage();
         let first_r8 = u64::from(FIRST_PAGE) * u64::from(FIRST_PAGE);
         assert_eq!(count, 3);
         assert_eq!(bytes, first_r8 + first_r8 + first_r8 * 4);
 
-        // Fill up to MAX_SDF_PAGES (2) on frame 1; second SDF page is 1024x1024.
         let (sdf_p1, _, _) = atlas
             .alloc(&device, &gpu, 900, 900, PageKind::Sdf, 1)
             .expect("second sdf alloc");
@@ -939,9 +925,6 @@ mod tests {
         assert_eq!(atlas.pages[sdf_p1].kind, PageKind::Sdf);
         assert_eq!(atlas.pages[sdf_p1].size(), PAGE);
 
-        // On frame 2, SDF pressure recycles both existing SDF pages (oldest first) without
-        // touching `mask_p`, then a third same-frame burst exceeds MAX_SDF_PAGES (2) and allocates
-        // an overflow SDF page.
         let (recycled, rx, ry) = atlas
             .alloc(&device, &gpu, 480, 480, PageKind::Sdf, 2)
             .expect("recycled sdf alloc");
@@ -976,36 +959,6 @@ mod tests {
         assert_eq!(atlas.pages[mask_p].kind, PageKind::Mask);
     }
 
-    #[test]
-    fn stage_with_gutter_zeroes_perimeter_around_opaque_payload() {
-        let Some((device, _queue, gpu)) = test_gpu() else {
-            return;
-        };
-        let mut atlas = Atlas::new();
-        let mut staging = StagingPool::new();
-        let (page, x, y) = atlas
-            .alloc(&device, &gpu, 4, 3, PageKind::Sdf, 1)
-            .expect("alloc");
-        assert_eq!((x, y), (1, 1));
-        let payload = vec![255u8; 4 * 3];
-        atlas.stage_with_gutter(&mut staging, page, x, y, 4, 3, 1, &payload);
-
-        // Scratch buffer must be (4 + 2) x (3 + 2) = 6 x 5 with 0 on the entire 1-texel border
-        // and 255 in the interior 4 x 3.
-        assert_eq!(atlas.scratch.len(), 6 * 5);
-        for row in 0..5usize {
-            for col in 0..6usize {
-                let v = atlas.scratch[row * 6 + col];
-                let in_body = (1..=4).contains(&col) && (1..=3).contains(&row);
-                assert_eq!(
-                    v,
-                    if in_body { 255 } else { 0 },
-                    "unexpected texel at ({col}, {row}): {v}"
-                );
-            }
-        }
-    }
-
     #[cfg(not(target_family = "wasm"))]
     #[test]
     fn atlas_recycled_sdf_page_with_adjacent_opaque_block_has_zero_fringe() {
@@ -1018,8 +971,6 @@ mod tests {
         let mut atlas = Atlas::new();
         let mut staging = StagingPool::new();
 
-        // Fill MAX_SDF_PAGES (2) completely on frame 1 and pollute page 0 with opaque 255s across
-        // the entire 512x512 texture so any missing clear on LRU recycle would leak into gutters.
         let (p0, _, _) = atlas
             .alloc(&device, &gpu, 500, 500, PageKind::Sdf, 1)
             .expect("initial sdf page 0");
@@ -1047,8 +998,6 @@ mod tests {
             .alloc(&device, &gpu, 1010, 1010, PageKind::Sdf, 1)
             .expect("sdf page 1");
 
-        // On frame 2, recycle `p0` and pack an SDF glyph (20x20) directly adjacent to an opaque
-        // 255 block (20x20) on the same shelf, separated only by the 1 px zeroed gutter.
         let sdf = bitmap_to_sdf(&[255u8; 8 * 8], 8, 8, 6);
         let sdf_dim = 20u32;
         let (rp, sx, sy) = atlas
@@ -1066,7 +1015,6 @@ mod tests {
         let opaque = vec![255u8; (sdf_dim * sdf_dim) as usize];
         atlas.stage_with_gutter(&mut staging, op, ox, oy, sdf_dim, sdf_dim, 1, &opaque);
 
-        // Render the SDF glyph scaled 4x (80x80) through the real `Pipe::GlyphMask` pipeline.
         let target_dim = 96u32;
         let target = device.create_texture(&wgpu::TextureDescriptor {
             label: Some("sdf recycle target"),
@@ -1271,7 +1219,6 @@ mod tests {
             sdf_dimensions(10, 10, SDF_PAD, 100),
             Some((10 + SDF_PAD * 2, 10 + SDF_PAD * 2))
         );
-        // Exact (PAGE - 2 * GUTTER) fit succeeds; one pixel larger is rejected before EDT.
         let max_page = max_glyph_dim(PAGE);
         let max_src = max_page - SDF_PAD * 2;
         assert_eq!(

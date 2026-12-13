@@ -1145,10 +1145,23 @@ mod tests {
             safe_open_url("  HTTPS://weft.dev/docs  "),
             Some("HTTPS://weft.dev/docs".to_string())
         );
+        assert_eq!(
+            safe_open_url("MAILTO:ops@example.com"),
+            Some("MAILTO:ops@example.com".to_string())
+        );
         assert_eq!(safe_open_url("https://"), None);
         assert_eq!(safe_open_url("https:///etc/passwd"), None);
         assert_eq!(safe_open_url("\nhttps://weft.dev"), None);
+        assert_eq!(safe_open_url("\r\nhttps://weft.dev"), None);
+        assert_eq!(safe_open_url("\thttps://weft.dev"), None);
+        assert_eq!(safe_open_url("https://weft.dev\u{0085}"), None);
+        assert_eq!(safe_open_url("https://a.com/\x07bell"), None);
+        assert_eq!(safe_open_url("https://a.com/two words"), None);
+        assert_eq!(safe_open_url("//evil.example/path"), None);
+        assert_eq!(safe_open_url("file:///etc/passwd"), None);
+        assert_eq!(safe_open_url("data:text/html,hi"), None);
         assert_eq!(safe_open_url("javascript:alert(1)"), None);
+        assert_eq!(safe_open_url(""), None);
         assert_eq!(
             Color::parse_hex("#0f8"),
             Some(Color::rgba8(0, 255, 136, 255))

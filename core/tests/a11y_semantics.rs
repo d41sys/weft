@@ -580,8 +580,6 @@ fn a_scroll_area_with_more_to_see_has_a_scroll_bar_node_and_it_scrolls_the_area(
     );
 }
 
-// ---- Hidden leaks & typed Current ----
-
 #[test]
 fn hidden_decorative_children_do_not_leak_into_parent_name() {
     #[derive(Default)]
@@ -687,7 +685,6 @@ fn hidden_live_regions_and_hidden_live_children_do_not_announce() {
     rt.a11y_update().expect("the tree");
 
     assert!(rt.press_key("bump"));
-    // Hidden immediate alerts/statuses must stay silent right away; visible polite waits to settle.
     assert!(told(&rt.a11y_update()).is_empty());
     rt.advance(1.0);
     let said = told(&rt.a11y_update());

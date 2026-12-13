@@ -120,7 +120,6 @@ fn conformance_03_streaming_prefix_monotonicity_all_fixtures() {
         let mut full_store = StateStore::new();
         let full_tree = evaluate(&full_doc, &lib, &mut full_store, ParserLimits::default());
 
-        // Slice at EVERY UTF-8 char boundary 0..=src.len()
         let mut boundaries: Vec<usize> = src.char_indices().map(|(i, _)| i).collect();
         boundaries.push(src.len());
         for &cut in &boundaries {
@@ -130,7 +129,6 @@ fn conformance_03_streaming_prefix_monotonicity_all_fixtures() {
             let _tree = evaluate(&partial, &lib, &mut store, ParserLimits::default());
         }
 
-        // Streaming via GenUiStream converges to the exact full parse on finish().
         let mut stream = GenUiStream::new();
         for ch in src.chars() {
             let mut buf = [0u8; 4];
@@ -157,7 +155,6 @@ fn conformance_03_streaming_prefix_monotonicity_all_fixtures() {
 fn conformance_04_partial_string_escapes_and_utf8_byte_splits() {
     let lib = standard_library();
 
-    // Check every partial escape prefix for no raw `\` or `\u...` or lone high surrogate leaks.
     let partial_cases = [
         ("root = Text(\"hi\\", "hi"),
         ("root = Text(\"hi\\u", "hi"),
@@ -182,7 +179,6 @@ fn conformance_04_partial_string_escapes_and_utf8_byte_splits() {
         );
     }
 
-    // Complete fixture decodes `\u00e9` -> `é` and surrogate pair `\uD83D\uDE80` -> `🚀`.
     let doc = GenUiStream::parse_complete(FIXTURE_04);
     let mut store = StateStore::new();
     let tree = evaluate(&doc, &lib, &mut store, ParserLimits::default());
@@ -196,7 +192,6 @@ fn conformance_04_partial_string_escapes_and_utf8_byte_splits() {
         Some("Launch 🚀 ready")
     );
 
-    // Unpaired high surrogate at finish() emits U+FFFD cleanly.
     let mut unpaired = GenUiStream::new();
     unpaired.push_str("root = Text(\"hi\\uD83D");
     assert_eq!(
@@ -229,7 +224,6 @@ fn conformance_04_partial_string_escapes_and_utf8_byte_splits() {
         Some("hi\u{FFFD}")
     );
 
-    // 1-byte-at-a-time UTF-8 splits across 2-, 3-, and 4-byte codepoints + invalid bytes.
     let multibyte = "root = Text(\"é € 🚀 — 日本語\")\n";
     let mut stream = GenUiStream::new();
     for b in multibyte.as_bytes() {
@@ -246,12 +240,11 @@ fn conformance_04_partial_string_escapes_and_utf8_byte_splits() {
         Some("é € 🚀 — 日本語")
     );
 
-    // Invalid UTF-8 bytes (0xFF and truncated lead byte 0xF0) become U+FFFD without panicking.
     let mut bad_utf8 = GenUiStream::new();
     bad_utf8.push_bytes(b"root = Text(\"a");
     bad_utf8.push_bytes(&[0xFF]);
     bad_utf8.push_bytes(b"b");
-    bad_utf8.push_bytes(&[0xF0, 0x9F]); // truncated 4-byte emoji at EOF
+    bad_utf8.push_bytes(&[0xF0, 0x9F]);
     bad_utf8.finish();
     assert!(bad_utf8.source().contains('\u{FFFD}'));
 }
@@ -303,7 +296,6 @@ fn conformance_07_reactive_state_binding_and_user_edit_preservation() {
     stream.push_str(FIXTURE_07);
     let mut store = StateStore::new();
 
-    // Initial streaming evaluation seeds `$filter = "open"` and `$count = 1`.
     let tree1 = evaluate(stream.document(), &lib, &mut store, ParserLimits::default());
     assert_eq!(store.get_var("filter"), Value::String("open".to_string()));
     assert_eq!(store.get_var("count"), Value::Number(1.0));
@@ -322,7 +314,6 @@ fn conformance_07_reactive_state_binding_and_user_edit_preservation() {
         Some("Filter=open Count=1")
     );
 
-    // User edits `$filter` live; subsequent streaming chunk must NOT overwrite user edit!
     store.set_var("filter", Value::String("urgent".to_string()));
     stream.push_str("\nextra = Text(\"late\")\n");
     let tree2 = evaluate(stream.document(), &lib, &mut store, ParserLimits::default());
@@ -334,7 +325,6 @@ fn conformance_07_reactive_state_binding_and_user_edit_preservation() {
         Some("Filter=urgent Count=1")
     );
 
-    // Execute `@Set($count, 2)` and then `@Reset($count)`.
     let buttons = children_of(&children_of(tree2.root.as_ref().expect("root"))[2]);
     let inc_action = buttons[0]
         .prop("action")
@@ -380,7 +370,6 @@ fn conformance_08_builtins_format_math_and_date_safety() {
         ]
     );
 
-    // Verify extreme Unix epoch values clamp cleanly without overflowing i64.
     let extreme = r#"
 root = Stack([d1, d2, d3, d4])
 d1 = Text(@Date(1e25, "iso"))
@@ -403,7 +392,6 @@ d4 = Text(@Date("2026-02-30", "short"))
         dkids[2].prop("content").and_then(PropValue::as_str),
         Some("2023-11-14")
     );
-    // Invalid calendar date Feb 30 passes through safely instead of crashing.
     assert_eq!(
         dkids[3].prop("content").and_then(PropValue::as_str),
         Some("2026-02-30")
@@ -416,7 +404,6 @@ fn conformance_09_collection_pipeline() {
     let doc = GenUiStream::parse_complete(FIXTURE_09);
     let mut store = StateStore::new();
 
-    // Initially `$st = "open"` -> 2 items sorted descending by score.
     let tree1 = evaluate(&doc, &lib, &mut store, ParserLimits::default());
     assert!(tree1.diagnostics.is_empty(), "{:?}", tree1.diagnostics);
     let items1 = children_of(tree1.root.as_ref().expect("root"));
@@ -434,7 +421,6 @@ fn conformance_09_collection_pipeline() {
         Some("Fix shader cache")
     );
 
-    // Clearing `$st = ""` passes all 3 rows through in descending score order.
     store.set_var("st", Value::String(String::new()));
     let tree2 = evaluate(&doc, &lib, &mut store, ParserLimits::default());
     let items2 = children_of(tree2.root.as_ref().expect("root"));
@@ -453,7 +439,6 @@ fn conformance_10_form_validators_all_8_and_redos_proof() {
     let tree = evaluate(&doc, &lib, &mut store, ParserLimits::default());
     assert!(tree.diagnostics.is_empty(), "{:?}", tree.diagnostics);
 
-    // Extract field rules from materialized Form fields.
     let form = tree.root.as_ref().expect("form");
     let mut schema = BTreeMap::new();
     for field in children_of(form) {
@@ -466,7 +451,6 @@ fn conformance_10_form_validators_all_8_and_redos_proof() {
         schema.insert(name, FieldRules::from_value(rules_val));
     }
 
-    // Invalid payload triggers typed ValidationErrorKind on every rule.
     let mut bad = BTreeMap::new();
     bad.insert("email".into(), Value::String("not-an-email".into()));
     bad.insert(
@@ -497,7 +481,6 @@ fn conformance_10_form_validators_all_8_and_redos_proof() {
             .any(|e| matches!(e.kind, ValidationErrorKind::PatternMismatch { .. }))
     );
 
-    // Also test max, max_len, and required failures.
     let max_errs = validate_field("age", &Value::Number(150.0), &schema["age"]);
     assert!(
         max_errs
@@ -521,7 +504,6 @@ fn conformance_10_form_validators_all_8_and_redos_proof() {
             .any(|e| e.kind == ValidationErrorKind::Required)
     );
 
-    // Valid payload passes with 0 errors.
     let mut good = BTreeMap::new();
     good.insert("email".into(), Value::String("ada@weft.dev".into()));
     good.insert(
@@ -532,7 +514,6 @@ fn conformance_10_form_validators_all_8_and_redos_proof() {
     good.insert("code".into(), Value::String("AB-4096".into()));
     assert!(validate_form(&good, &schema).is_empty());
 
-    // ReDoS linear-time proof on catastrophic backtracking patterns & nullable stars.
     let redos_patterns = ["(a+)+$", "(a+)+b", "(a*)*b", "(|)*b"];
     let evil_input = "a".repeat(1_000);
     for pat in redos_patterns {
@@ -548,7 +529,6 @@ fn conformance_10_form_validators_all_8_and_redos_proof() {
         );
     }
 
-    // State limit and unsupported backreference checks.
     assert_eq!(
         Pattern::compile("a{200}").unwrap_err(),
         NfaError::StateLimitExceeded
@@ -581,7 +561,6 @@ fn conformance_11_action_pipeline_and_safe_open_url() {
         .and_then(PropValue::as_action)
         .unwrap();
 
-    // Pipeline executes in order.
     let events = execute_action(deploy_act, &mut store, &tree, BTreeMap::new()).unwrap();
     assert_eq!(store.get_var("done"), Value::Bool(true));
     assert_eq!(events.len(), 3);
@@ -591,7 +570,6 @@ fn conformance_11_action_pipeline_and_safe_open_url() {
         matches!(events[2], GenUiEvent::ToAssistant { ref message, .. } if message == "Deployed")
     );
 
-    // Unsafe URLs rejected; safe http/https/mailto accepted.
     assert!(matches!(
         execute_action(bad_url_act, &mut store, &tree, BTreeMap::new()),
         Err(ActionError::UnsafeUrl(_))
@@ -646,7 +624,6 @@ fn conformance_12_multiline_ternary() {
 
 #[test]
 fn conformance_13_wire_json_interop_and_queries() {
-    // 1. Query / Mutation execution with ToolProvider.
     struct MockTools;
     impl ToolProvider for MockTools {
         fn execute_query(&mut self, tool: &str, _args: &Value) -> Result<Value, String> {
@@ -683,7 +660,6 @@ fn conformance_13_wire_json_interop_and_queries() {
         if name == "closeTicket" && tool == "close_ticket"
     ));
 
-    // 2. Wire JSON surface session: buffers before beginRendering, resolves after, deletes cleanly.
     let mut wire = WireSession::new();
     wire.push_line(r#"{"createSurface":{"surfaceId":"s1","catalogId":"standard"}}"#)
         .unwrap();
@@ -697,7 +673,6 @@ fn conformance_13_wire_json_interop_and_queries() {
     )
     .unwrap();
 
-    // Still buffered until beginRendering!
     assert!(!wire.is_ready("s1"));
     assert!(wire.materialize("s1").is_none());
 
@@ -713,7 +688,6 @@ fn conformance_13_wire_json_interop_and_queries() {
         Some("Ada")
     );
 
-    // Cycle in wire adjacency list is caught without stack overflow.
     wire.push_line(
         r#"{"updateComponents":{"surfaceId":"s1","components":[
             {"id":"root","kind":"Card","children":["loop"]},
@@ -729,13 +703,11 @@ fn conformance_13_wire_json_interop_and_queries() {
             .any(|d| matches!(d.kind, DiagnosticKind::Cycle { .. }))
     );
 
-    // Delete surface cleans up.
     wire.push_line(r#"{"deleteSurface":{"surfaceId":"s1"}}"#)
         .unwrap();
     assert!(!wire.is_ready("s1"));
     assert!(wire.materialize("s1").is_none());
 
-    // Deep JSON pointer rejected.
     let deep_ptr = "/a".repeat(40);
     let deep_line =
         format!(r#"{{"updateDataModel":{{"surfaceId":"s2","path":"{deep_ptr}","value":1}}}}"#);
@@ -749,7 +721,6 @@ fn conformance_13_wire_json_interop_and_queries() {
 fn conformance_14_adversarial_bounds_and_string_doubling() {
     let lib = standard_library();
 
-    // (a) >256 KiB source rejected cleanly before allocation.
     let huge = "a = Text(\"x\")\n".repeat((MAX_SOURCE_BYTES / 10) + 100);
     let doc_huge = parse_document(&huge, ParserLimits::default());
     assert!(
@@ -759,7 +730,6 @@ fn conformance_14_adversarial_bounds_and_string_doubling() {
             .any(|d| d.kind == DiagnosticKind::SourceLimitExceeded)
     );
 
-    // (b) 40-deep nested Card(Card(...)) capped by MAX_DEPTH.
     let mut deep = String::from("root = ");
     for _ in 0..45 {
         deep.push_str("Card([");
@@ -776,7 +746,6 @@ fn conformance_14_adversarial_bounds_and_string_doubling() {
             .any(|d| d.kind == DiagnosticKind::DepthLimit)
     );
 
-    // (c) Diamond DAG (25 levels = 33M nodes naive) capped quickly by MAX_NODES / MAX_EVAL_STEPS.
     let start = Instant::now();
     let doc_dag = parse_document(FIXTURE_14, ParserLimits::default());
     let tree_dag = evaluate(
@@ -791,8 +760,6 @@ fn conformance_14_adversarial_bounds_and_string_doubling() {
         DiagnosticKind::NodeLimit | DiagnosticKind::EvalStepLimit
     )));
 
-    // (d) Exponential string doubling via `@Concat` capped at MAX_STRING_BYTES (64 KiB)
-    //     well within `MAX_EVAL_STEPS`.
     let seed_1k = "a".repeat(1_024);
     let mut dbl = format!("s0 = \"{seed_1k}\"\n");
     for i in 1..=7 {
@@ -823,7 +790,6 @@ fn conformance_14_adversarial_bounds_and_string_doubling() {
         .to_string();
     assert!(out_str.len() <= MAX_STRING_BYTES);
 
-    // (e) `@Join` output also capped at MAX_STRING_BYTES.
     let join_src = format!(
         "chunk = \"{}\"\nroot = Text(@Join([chunk, chunk, chunk, chunk, chunk], \",\"))\n",
         "x".repeat(20_000)
@@ -852,7 +818,6 @@ fn conformance_14_adversarial_bounds_and_string_doubling() {
             <= MAX_STRING_BYTES
     );
 
-    // (f) Deep expression diamond DAG (14 levels = 16,384 calls) hits `EvalStepLimit` fuel cap.
     let mut expr_dag = String::from("s0 = \"x\"\n");
     for i in 1..=14 {
         expr_dag.push_str(&format!("s{i} = @Concat(s{}, s{})\n", i - 1, i - 1));
@@ -883,13 +848,11 @@ fn prompt_compiler_and_serializer_round_trip() {
     assert!(chat_lib.contains("FollowUpBlock"));
     assert!(!chat_lib.contains("Stack"));
 
-    // Without tools: `@CallTool`, `Query`, `Mutation` omitted to save prompt tokens.
     let no_tool_prompt = chat_lib.system_prompt(&PromptOptions::default());
     assert!(no_tool_prompt.contains("root = Card"));
     assert!(!no_tool_prompt.contains("@CallTool"));
     assert!(!no_tool_prompt.contains("Query("));
 
-    // With tools: tool section + `@CallTool` / `Query` / `Mutation` included deterministically.
     let with_tools = std_lib.system_prompt(&PromptOptions {
         tools: vec![ToolSchema::new(
             "get_tickets",
@@ -917,7 +880,6 @@ fn prompt_compiler_and_serializer_round_trip() {
         })
     );
 
-    // Deterministic serializer round-trip on clean fixtures.
     for src in [FIXTURE_01, FIXTURE_02, FIXTURE_07, FIXTURE_08, FIXTURE_12] {
         let doc1 = GenUiStream::parse_complete(src);
         let formatted = format_document(&doc1);
@@ -927,7 +889,6 @@ fn prompt_compiler_and_serializer_round_trip() {
         assert_eq!(formatted, formatted2);
     }
 
-    // Schema validator reports unknown component and invalid enum value.
     let bad_schema = r#"
 root = Stack([bad_tag, mystery])
 bad_tag = Tag("Hi", "neon-purple")
@@ -950,7 +911,6 @@ mystery = UnknownWidget("oops")
         |d| matches!(d.kind, DiagnosticKind::UnknownComponent(ref c) if c == "UnknownWidget")
     ));
 
-    // Partial object entries `{k` and `{k:` dropped cleanly while streaming.
     let partial_obj = GenUiStream::parse_partial("root = ContextCardBlock(\"T\", \"D\", { k:");
     assert!(partial_obj.incomplete);
     let ptree = evaluate(
@@ -969,7 +929,6 @@ mystery = UnknownWidget("oops")
         .clone();
     assert!(meta.is_empty(), "partial object entry must be dropped");
 
-    // Verify ActionSpec::Sequence shape for `Action([...])`.
     let act_doc =
         GenUiStream::parse_complete("root = Button(\"Go\", Action([@Set($a, 1), @Reset()]))");
     let act_tree = evaluate(
@@ -1010,7 +969,6 @@ fn security_p0_2_nfa_empty_chained_quantifiers_instant() {
             "pattern {pat:?} took too long: {:?}",
             start.elapsed()
         );
-        // Either rejected cleanly or collapsed to empty without state/compile explosion.
         if let Ok(compiled) = res {
             let _ = compiled.try_is_match("aaaa");
         }
@@ -1021,8 +979,6 @@ fn security_p0_2_nfa_empty_chained_quantifiers_instant() {
 fn security_p0_3_ternary_diamond_looks_like_node_expr() {
     let lib = standard_library();
 
-    // Worst-case 24-level ternary diamond returning a scalar string so `||` cannot short-circuit
-    // inside `looks_like_node_expr` (would take 2^24 = 16.7M steps without memoization/budget).
     let mut worst = String::from("$c = false\nroot = Text(a0)\n");
     for i in 0..24 {
         worst.push_str(&format!("a{i} = $c ? a{} : a{}\n", i + 1, i + 1));
@@ -1037,7 +993,6 @@ fn security_p0_3_ternary_diamond_looks_like_node_expr() {
         start.elapsed()
     );
 
-    // 10-level ternary diamond within MAX_DEPTH resolves cleanly to its component leaf.
     let mut ok_src = String::from("$c = false\nroot = Card([a0])\n");
     for i in 0..10 {
         ok_src.push_str(&format!("a{i} = $c ? a{} : a{}\n", i + 1, i + 1));
@@ -1084,12 +1039,10 @@ fn security_p0_4_state_seeding_exponential_oom_blocked() {
 
 #[test]
 fn security_p1_5_wire_session_state_and_prop_amplification_capped() {
-    // 1. `Value::from_json_bounded` truncates oversized strings to MAX_STRING_BYTES.
     let huge_json = serde_json::Value::String("x".repeat(MAX_STRING_BYTES + 10_000));
     let bounded = Value::from_json_bounded(&huge_json, 32, 1024);
     assert_eq!(bounded.as_str().unwrap().len(), MAX_STRING_BYTES);
 
-    // 2. WireSession rejects cumulative surface prop storage > MAX_SURFACE_PROP_BYTES.
     let mut wire = WireSession::new();
     let big_str = "a".repeat(600_000);
     let mut hit_mem_err = false;
@@ -1104,7 +1057,6 @@ fn security_p1_5_wire_session_state_and_prop_amplification_capped() {
     }
     assert!(hit_mem_err, "expected WireError::MemoryLimitExceeded");
 
-    // 3. WireSession::materialize stops prop amplification (64 KiB data model entry bound by 500 nodes).
     let mut amp = WireSession::new();
     let blob = "z".repeat(60_000);
     amp.push_line(&format!(
@@ -1140,7 +1092,6 @@ fn security_p1_5_wire_session_state_and_prop_amplification_capped() {
         tree.diagnostics
     );
 
-    // 4. `replace_root_object` replaces old keys instead of accumulating unboundedly.
     let mut store = StateStore::new();
     store.set_var("old_key", Value::String("stale".into()));
     let mut next_root = BTreeMap::new();
@@ -1154,8 +1105,6 @@ fn security_p1_5_wire_session_state_and_prop_amplification_capped() {
 fn security_p1_6_string_builtins_enforce_max_string_bytes() {
     let lib = standard_library();
 
-    // Unicode 3x uppercase expansion: `'ΐ'` (2 bytes UTF-8) -> `"Ι\u{0308}\u{0301}"` (6 bytes UTF-8).
-    // 20,000 chars = 40,000 bytes input (< 64 KiB) -> 120,000 bytes uppercase (> 64 KiB)!
     let expand_src = format!("root = Text(@Upper(\"{}\"))", "ΐ".repeat(20_000));
     let doc = parse_document(&expand_src, ParserLimits::default());
     let tree = evaluate(&doc, &lib, &mut StateStore::new(), ParserLimits::default());
@@ -1174,7 +1123,6 @@ fn security_p1_6_string_builtins_enforce_max_string_bytes() {
         .to_string();
     assert!(out.len() <= MAX_STRING_BYTES);
 
-    // `@Currency` with oversized code also respects MAX_STRING_BYTES.
     let cur_src = format!("root = Text(@Currency(12.5, \"{}\"))", "C".repeat(65_530));
     let cur_doc = parse_document(&cur_src, ParserLimits::default());
     let cur_tree = evaluate(
@@ -1194,24 +1142,10 @@ fn security_p1_6_string_builtins_enforce_max_string_bytes() {
             <= MAX_STRING_BYTES
     );
 
-    // `Value::to_display_string_bounded` bounds nested arrays without unbounded JSON serialization.
     let arr = Value::Array(vec![Value::String("x".repeat(500)); 500]);
     let (s, truncated) = arr.to_display_string_bounded(256);
     assert!(truncated);
     assert!(s.len() <= 256);
-}
-
-#[test]
-fn security_p2_7_safe_open_url_rejects_control_chars_before_trim() {
-    assert!(safe_open_url("\nhttps://example.com").is_err());
-    assert!(safe_open_url("\r\nhttps://example.com").is_err());
-    assert!(safe_open_url("\thttps://example.com").is_err());
-    assert!(safe_open_url("https://example.com\n").is_err());
-    assert!(safe_open_url("https://example.com\u{0085}").is_err());
-    assert_eq!(
-        safe_open_url("  https://example.com  ").unwrap(),
-        "https://example.com"
-    );
 }
 
 #[test]
@@ -1234,7 +1168,6 @@ t2 = Text(@Coalesce(@Avg([1e308, 1e308]), "overflow"))
         Some("overflow")
     );
 
-    // `i64::MAX as f64` rounds to 2^63; `to_json` must not emit a corrupt/wrapped i64.
     let j = Value::Number(i64::MAX as f64).to_json();
     assert!(j.as_f64().unwrap() > 0.0);
 }

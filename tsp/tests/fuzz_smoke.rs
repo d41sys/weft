@@ -93,7 +93,6 @@ fn mutated_apc_and_document_corpus_never_panics() {
         let mutated = rng.mutate(base);
         let step = 1 + rng.next_usize(17);
 
-        // Whole slice
         let mut p1 = ApcParser::new();
         let mut d1 = TspDocument::new(80, 24);
         for ev in p1.feed(&mutated).into_iter().chain(p1.flush()) {
@@ -102,7 +101,6 @@ fn mutated_apc_and_document_corpus_never_panics() {
             }
         }
 
-        // Chunked slice
         let mut p2 = ApcParser::new();
         let mut d2 = TspDocument::new(80, 24);
         for chunk in mutated.chunks(step) {
@@ -156,14 +154,12 @@ fn mutated_ansi_screen_corpus_never_panics() {
 fn mutated_base64_shell_viz_and_replay_corpus_never_panics() {
     let mut rng = Rng::new(0x1337_c0de_abcd_ef01);
 
-    // Base64 decoder smoke
     let b64_seeds: &[&[u8]] = &[b"SGVsbG8=", b"Zg==", b"Zm8=", b"====", b"Zg=a"];
     for i in 0..200 {
         let m = rng.mutate(b64_seeds[i % b64_seeds.len()]);
         let _ = base64::decode_bounded(&m, 1024);
     }
 
-    // ShellViz & Playback smoke
     let sv_seed = br#"{"title":"t","mode":"pseudo","layers":{"color":true},"rows":[{"id":"r0","raw":"ls","state":"ok","started_ms":10,"completed_ms":50}]}"#;
     for _ in 0..200 {
         let m = rng.mutate(sv_seed);
@@ -179,7 +175,6 @@ fn mutated_base64_shell_viz_and_replay_corpus_never_panics() {
         }
     }
 
-    // ReplayTape JSONL smoke
     let tape_seed = b"{\"ts_ms\":1,\"dir\":\"in\",\"bytes_b64\":\"SGVsbG8=\"}\n{\"ts_ms\":2,\"dir\":\"out\",\"bytes_b64\":\"\"}\n";
     for _ in 0..200 {
         let m = rng.mutate(tape_seed);

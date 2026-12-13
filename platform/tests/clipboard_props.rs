@@ -246,7 +246,6 @@ fn rtf_property_corpus_never_panics_emits_no_nul_and_stays_within_limit() {
         let prefix = if case % 12 == 0 { "" } else { "{\\rtf1 " };
         let mut rtf = gen_from_tokens(&mut rng, RTF_TOKENS, prefix, 40);
         if case % 17 == 0 {
-            // Stress deep nesting around and past RTF_DEPTH (256).
             let depth = 250 + rng.range(30);
             rtf = format!(
                 "{{\\rtf1{}a\0😀\\u-10179?\\u-8704?{}",
@@ -281,26 +280,7 @@ fn rtf_property_corpus_never_panics_emits_no_nul_and_stays_within_limit() {
 }
 
 #[test]
-fn html_strips_literal_nul_without_breaking_gaps_or_pre() {
-    assert_eq!(html_to_text("a\0b"), "ab");
-    assert_eq!(html_to_text("\0\0\0"), "");
-    assert_eq!(html_to_text("<pre>a\0b\0c</pre>"), "abc");
-    assert_eq!(html_to_text("<p>a</p>\0<p>b</p>"), "a\n\nb");
-    assert_eq!(html_to_text("a \0 b"), "a b");
-    assert_eq!(
-        html_to_text("<table><tr><td>a\0</td>\0<td>\0b</td></tr></table>"),
-        "a\tb"
-    );
-    // Numeric NUL reference maps to U+FFFD, never literal NUL.
-    let nul_ref = html_to_text("&#0;");
-    assert_eq!(nul_ref, "\u{fffd}");
-    assert!(!nul_ref.contains('\0'));
-}
-
-#[test]
 fn html_and_rtf_exact_clipboard_limit_boundary_with_multibyte_and_nul() {
-    // Exercise every byte offset in CLIPBOARD_LIMIT - 5 ..= CLIPBOARD_LIMIT + 5 for both HTML and
-    // RTF, combining multi-byte UTF-8, separator gaps, Unicode escapes, and literal NUL bytes.
     let html_suffixes = [
         "<p>\0😀</p>",
         "<pre>\0€😀</pre>",

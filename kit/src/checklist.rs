@@ -366,7 +366,6 @@ impl<S: 'static> PhasedChecklist<S> {
                 .child(phase_head);
 
             if self.mode == ChecklistMode::Full && phase_count > 1 {
-                // Slim per-phase meter
                 phase_col = phase_col.child(
                     row()
                         .w_full()
@@ -383,7 +382,6 @@ impl<S: 'static> PhasedChecklist<S> {
                 );
             }
 
-            // In Compact mode, collapse fully complete phases to their summary header.
             if self.mode == ChecklistMode::Compact && p_complete {
                 root = root.child(phase_col);
                 continue;

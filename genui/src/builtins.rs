@@ -5,8 +5,8 @@ use std::collections::BTreeMap;
 use crate::ast::{Diagnostic, DiagnosticKind, ParserLimits, StatePath};
 use crate::store::{Value, format_plain_number};
 
-const MIN_EPOCH_SECS: i64 = -62_135_596_800; // 0001-01-01T00:00:00Z
-const MAX_EPOCH_SECS: i64 = 253_402_300_799; // 9999-12-31T23:59:59Z
+const MIN_EPOCH_SECS: i64 = -62_135_596_800;
+const MAX_EPOCH_SECS: i64 = 253_402_300_799;
 
 const MONTH_SHORT: [&str; 12] = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
@@ -501,13 +501,13 @@ fn civil_from_epoch_secs(secs: i64) -> CivilDateTime {
     // Howard Hinnant's proleptic Gregorian civil-from-days algorithm in i128 (overflow-free).
     let z = days + 719_468;
     let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
-    let doe = (z - era * 146_097) as u64; // [0, 146096]
-    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365; // [0, 399]
+    let doe = (z - era * 146_097) as u64;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
     let y = (yoe as i128) + era * 400;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100); // [0, 365]
-    let mp = (5 * doy + 2) / 153; // [0, 11]
-    let d = (doy - (153 * mp + 2) / 5 + 1) as u8; // [1, 31]
-    let m = if mp < 10 { mp + 3 } else { mp - 9 } as u8; // [1, 12]
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = (doy - (153 * mp + 2) / 5 + 1) as u8;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 } as u8;
     let year = (y + if m <= 2 { 1 } else { 0 }).clamp(1, 9999) as i32;
 
     CivilDateTime {
@@ -786,7 +786,6 @@ fn builtin_filter(
     }
     let bounded = &list[..list.len().min(limits.max_collection_len)];
 
-    // 4-arg operator form: `@Filter(rows, "score", "gte", 80)`.
     if args.len() >= 4
         && let Some(op) = args.get(2).and_then(Value::as_str)
     {
@@ -818,7 +817,6 @@ fn builtin_filter(
         return Value::Array(out);
     }
 
-    // 3-arg equality/passthrough form: null or empty string passes all rows through.
     let target = args.get(2).unwrap_or(&Value::Null);
     if matches!(target, Value::Null) || matches!(target, Value::String(s) if s.is_empty()) {
         return Value::Array(bounded.to_vec());

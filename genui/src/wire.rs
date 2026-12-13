@@ -182,7 +182,6 @@ pub fn decode_line(line: &str) -> Result<WireMessage, WireError> {
             .and_then(serde_json::Value::as_str)
             .unwrap_or("/")
             .to_string();
-        // Validate pointer syntax and depth early.
         StatePath::from_json_pointer(&path, MAX_PATH_DEPTH).map_err(WireError::InvalidPointer)?;
         let value = payload
             .get("value")
@@ -261,7 +260,6 @@ fn decode_component(entry: &serde_json::Value) -> Result<WireComponent, WireErro
     let mut children = Vec::new();
     let mut template = None;
 
-    // Extract explicit top-level `children` array if present.
     if let Some(arr) = obj.get("children").and_then(serde_json::Value::as_array) {
         for c in arr.iter().take(MAX_COLLECTION_LEN) {
             if let Some(cid) = c.as_str() {
@@ -795,7 +793,6 @@ impl<'a> WireMatCtx<'a> {
             return PropValue::Value(Value::Null);
         }
         if let Some(obj) = raw.as_object() {
-            // Standard binding wrapper `{ "path": "/user/name" }` or `{ "literalString": "..." }`.
             if let Some(ptr) = obj.get("path").and_then(serde_json::Value::as_str) {
                 let val = self.resolve_pointer(ptr, scope_item);
                 if let Ok(Some(sp)) = StatePath::from_json_pointer(ptr, MAX_PATH_DEPTH) {
@@ -829,7 +826,6 @@ impl<'a> WireMatCtx<'a> {
                 return PropValue::Value(Value::Bool(b));
             }
         }
-        // Pre-check raw JSON weight before converting into a materialized Value.
         let est_bytes = estimate_json_bytes(raw, 0);
         if est_bytes > self.limits.max_value_bytes.min(MAX_EVAL_VALUE_BYTES) {
             self.record_memory_limit();

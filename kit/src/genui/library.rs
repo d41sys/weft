@@ -55,7 +55,6 @@ pub fn is_bound_component(name: &str) -> bool {
 /// [`chat_kit_library`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum KitComponent {
-    // 6.1 Layout & Structural Chrome (15 shared + Stack + Modal)
     Stack,
     Card,
     CardHeader,
@@ -73,7 +72,6 @@ enum KitComponent {
     SnippetCardBlock,
     VisualCardBlock,
     Modal,
-    // 6.2 Content, Typography & Media (21 shared)
     Text,
     BoldText,
     TextContent,
@@ -95,7 +93,6 @@ enum KitComponent {
     ImageGallery,
     ImageText,
     ImageTextLarge,
-    // 6.3 Lists, Steps & Tables (8 shared + EditableTable)
     ListBlock,
     ListItem,
     EntityList,
@@ -105,7 +102,6 @@ enum KitComponent {
     Table,
     TableCol,
     EditableTable,
-    // 6.4 Interactive Forms & Actions (16 shared + FollowUpBlock + FollowUpItem)
     Form,
     FormControl,
     Input,
@@ -124,7 +120,6 @@ enum KitComponent {
     Buttons,
     FollowUpBlock,
     FollowUpItem,
-    // 6.5 Read-Only Chart Adapters (6 shared)
     BarChart,
     LineChart,
     PieChart,
@@ -301,10 +296,6 @@ pub(crate) fn render_component<S: 'static>(
     }
 }
 
-// ---------------------------------------------------------------------------
-// Prop Extraction Helpers (non-speaking identifiers, zero English literals)
-// ---------------------------------------------------------------------------
-
 fn prop_str(props: &BTreeMap<String, PropValue>, k: &str) -> String {
     match props.get(k).and_then(PropValue::as_value) {
         Some(Value::String(s)) => s.clone(),
@@ -441,10 +432,6 @@ fn render_field_error<S: 'static>(
             .wrap(true),
     )
 }
-
-// ---------------------------------------------------------------------------
-// 6.1 Layout & Structural Chrome
-// ---------------------------------------------------------------------------
 
 fn render_stack<S: 'static>(
     ctx: &mut RenderCtx<'_, '_, S>,
@@ -1246,10 +1233,6 @@ fn render_modal<S: 'static>(
     card
 }
 
-// ---------------------------------------------------------------------------
-// 6.2 Content, Typography & Media
-// ---------------------------------------------------------------------------
-
 fn build_text_node<S: 'static>(
     ctx: &RenderCtx<'_, '_, S>,
     props: &BTreeMap<String, PropValue>,
@@ -1993,10 +1976,6 @@ fn build_media_card<S: 'static>(
     card
 }
 
-// ---------------------------------------------------------------------------
-// 6.3 Lists, Steps & Tables
-// ---------------------------------------------------------------------------
-
 fn render_list_block<S: 'static>(
     ctx: &mut RenderCtx<'_, '_, S>,
     props: &BTreeMap<String, PropValue>,
@@ -2665,10 +2644,6 @@ fn render_editable_table<S: 'static>(
     }
     tbl
 }
-
-// ---------------------------------------------------------------------------
-// 6.4 Interactive Forms & Actions
-// ---------------------------------------------------------------------------
 
 fn collect_form_fields(
     nodes: &[UiNode],
@@ -3548,10 +3523,6 @@ fn render_follow_up_item<S: 'static>(
     }
     btn.build(ctx.cx)
 }
-
-// ---------------------------------------------------------------------------
-// 6.5 Read-Only Chart Adapters (zero changes to existing chart modules!)
-// ---------------------------------------------------------------------------
 
 fn render_bar_chart<S: 'static>(
     ctx: &RenderCtx<'_, '_, S>,

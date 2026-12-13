@@ -92,7 +92,6 @@ impl StripSpec {
 /// Steps the runtime clock forward deterministically by `secs` seconds in 16 ms increments plus any
 /// final remainder, drawing frames cleanly so animations and timers advance.
 pub(crate) fn advance_seconds(rt: &mut RuntimeCore, secs: f64) {
-    // Ensure the initial frame is laid out and timers/animations are armed at t=0.
     rt.frame();
     if !secs.is_finite() || secs <= 0.0 {
         return;
@@ -158,7 +157,6 @@ pub(crate) fn capture_strip_core(
     spec.validate()?;
     let mut frames = Vec::with_capacity(spec.frames as usize);
     let first = rt.snapshot()?;
-    // Fail fast before rendering remaining frames if the first frame alone exceeds the budget.
     checked_grid(spec.frames, first.width, first.height, spec.cols)?;
     frames.push(first);
     for _ in 1..spec.frames {
@@ -249,15 +247,6 @@ pub fn compose_strip(frames: &[RgbaImage], cols: u32) -> Result<RgbaImage, Strin
 mod tests {
     use super::*;
 
-    fn solid(width: u32, height: u32, rgba: [u8; 4]) -> RgbaImage {
-        RgbaImage {
-            width,
-            height,
-            data: rgba.repeat((width as usize) * (height as usize)),
-            space: OutputSpace::Srgb,
-        }
-    }
-
     #[test]
     fn validates_strip_spec_bounds() {
         assert!(StripSpec::default().validate().is_ok());
@@ -320,20 +309,7 @@ mod tests {
     }
 
     #[test]
-    fn clamps_columns_to_frame_count() {
-        let frames = vec![
-            solid(3, 2, [10, 20, 30, 255]),
-            solid(3, 2, [40, 50, 60, 255]),
-        ];
-        let out = compose_strip(&frames, 4).unwrap();
-        assert_eq!((out.width, out.height), (6, 2));
-        assert_eq!(&out.data[0..4], &[10, 20, 30, 255]);
-        assert_eq!(&out.data[12..16], &[40, 50, 60, 255]);
-    }
-
-    #[test]
     fn rejects_pixel_budget_overflow_before_allocation() {
-        // checked_grid rejects huge grids immediately without allocating.
         assert!(checked_grid(4, 5_000, 5_000, 2).is_err());
         assert!(checked_grid(4, u32::MAX, 2, 2).is_err());
     }

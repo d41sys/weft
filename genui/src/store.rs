@@ -720,7 +720,6 @@ impl StateStore {
             return true;
         }
 
-        // Pre-check coarse growth before mutating nested structure.
         let path_overhead: usize = path
             .segments
             .iter()

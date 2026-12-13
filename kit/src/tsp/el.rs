@@ -370,7 +370,6 @@ pub fn parse_scoped_css(input: &str) -> Result<ScopedStyleSheet, CssParseError> 
             break;
         }
 
-        // Skip at-rules (`@import`, `@media`, `@font-face`, etc.) safely.
         if bytes[i] == b'@' {
             let mut depth = 0usize;
             while i < bytes.len() {
@@ -402,7 +401,7 @@ pub fn parse_scoped_css(input: &str) -> Result<ScopedStyleSheet, CssParseError> 
             break;
         }
         let sel_raw = cleaned[sel_start..i].trim();
-        i += 1; // skip '{'
+        i += 1;
 
         let body_start = i;
         let mut depth = 1usize;
@@ -852,7 +851,6 @@ fn parse_el_json_inner(
             insert_sanitized_attr(&mut node, k, &val_str);
         }
     }
-    // Map `<input type="checkbox|radio">` to the typed tag.
     if tag == ElTag::Input
         && let Some(kind) = node.attrs.get("type")
     {
@@ -934,7 +932,6 @@ fn parse_el_html(input: &str) -> Result<ElNode, ElParseError> {
 
     while i < bytes.len() {
         if bytes[i] == b'<' {
-            // HTML comment `<!-- ... -->`.
             if input[i..].starts_with("<!--") {
                 if let Some(end) = input[i + 4..].find("-->") {
                     i = i + 4 + end + 3;
@@ -1001,7 +998,6 @@ fn parse_el_html(input: &str) -> Result<ElNode, ElParseError> {
             }
 
             let Some(mut tag) = ElTag::parse(&name_lower) else {
-                // Unknown non-dangerous tag: ignore tag wrapper cleanly.
                 continue;
             };
 
@@ -1889,7 +1885,6 @@ fn render_el_tag_img<S: 'static>(
         .filter(|s| !s.is_empty())
         .cloned()
         .unwrap_or_else(|| ctx.image_missing_label.clone());
-    // Strictly resolve via BlobStore or caller-provided callback (ZERO FS/network I/O).
     let resolved = ctx
         .host
         .resolve_blob_picture(src)

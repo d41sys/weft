@@ -309,7 +309,6 @@ pub fn sample_shell_viz_model() -> ShellVizModel {
         total_duration_ms: 1800,
     };
     let mut model = ShellVizModel::new(presentation);
-    // Pause mid-run so completed, trail-glow, running playhead, pending, and inspector are all visible.
     model.seek(1050);
     model.select_row(Some(1));
     model

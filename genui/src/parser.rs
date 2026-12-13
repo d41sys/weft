@@ -112,7 +112,6 @@ impl Parser {
             }
         };
 
-        // Partial LHS at EOF while streaming: silently omit without clobbering prior def.
         if self.is_eof() {
             if self.streaming {
                 self.incomplete = true;
@@ -144,9 +143,8 @@ impl Parser {
             self.recover_to_next_statement();
             return None;
         }
-        self.advance(); // consume '='
+        self.advance();
 
-        // Continuation allowed after '='.
         self.skip_newlines();
         if self.is_eof() {
             if self.streaming {
@@ -163,13 +161,11 @@ impl Parser {
 
         let expr = self.parse_expr(0);
         if self.streaming && matches!(expr, Expr::Pending) && self.is_eof() {
-            // Bare `foo = -` or `foo = @` at EOF: omit statement cleanly until RHS forms.
             self.incomplete = true;
             return None;
         }
         let end = self.prev_end(start_span.end);
 
-        // Consume optional semicolon or trailing newline.
         if matches!(self.peek().kind, TokenKind::Semicolon) {
             self.advance();
         }
@@ -177,7 +173,6 @@ impl Parser {
             && !matches!(self.peek().kind, TokenKind::Newline)
             && !self.starts_next_statement()
         {
-            // If unexpected tokens remain on the same line at depth 0, recover cleanly.
             if self.streaming && matches!(self.peek().kind, TokenKind::Pending) {
                 self.advance();
                 self.incomplete = true;
@@ -222,12 +217,11 @@ impl Parser {
     fn parse_ternary(&mut self, depth: usize) -> Expr {
         let cond = self.parse_postfix(depth);
 
-        // Allow `?` either immediately or on the next non-blank line.
         if !self.peek_across_newlines_is(&TokenKind::Question) {
             return cond;
         }
         self.skip_newlines();
-        self.advance(); // consume '?'
+        self.advance();
         self.skip_newlines();
 
         if self.is_eof() || self.is_expr_ender() {
@@ -266,7 +260,7 @@ impl Parser {
             };
         }
         self.skip_newlines();
-        self.advance(); // consume ':'
+        self.advance();
         self.skip_newlines();
 
         if self.is_eof() || self.is_expr_ender() {
@@ -320,7 +314,7 @@ impl Parser {
                         self.advance();
                         break;
                     }
-                    self.advance(); // consume '.'
+                    self.advance();
                     self.skip_newlines();
                     match &self.peek().kind {
                         TokenKind::Ident(f) | TokenKind::UpperIdent(f) => {
@@ -365,7 +359,7 @@ impl Parser {
                         self.advance();
                         break;
                     }
-                    self.advance(); // consume '['
+                    self.advance();
                     self.open_delims.push(Delim::Bracket);
                     self.skip_newlines();
                     if self.is_eof() {
@@ -467,7 +461,6 @@ impl Parser {
                     self.incomplete = true;
                     Expr::Pending
                 } else {
-                    // Bare UpperIdent without parens (e.g. incomplete call or string-like enum).
                     Expr::Component {
                         name,
                         args: Vec::new(),
@@ -546,7 +539,7 @@ impl Parser {
 
     fn parse_arg_list(&mut self, depth: usize) -> Vec<Expr> {
         let open_span = self.peek().span;
-        self.advance(); // consume '('
+        self.advance();
         self.open_delims.push(Delim::Paren);
         let mut args = Vec::new();
         let mut hit_limit = false;
@@ -630,7 +623,6 @@ impl Parser {
                 }
                 break;
             }
-            // Recover from missing comma / malformed arg inside parens.
             self.diagnostics.push(Diagnostic::error(
                 DiagnosticKind::SyntaxError("expected ',' or ')' in argument list".to_string()),
                 Some(self.peek().span),
@@ -643,7 +635,7 @@ impl Parser {
 
     fn parse_array(&mut self, depth: usize) -> Expr {
         let open_span = self.peek().span;
-        self.advance(); // consume '['
+        self.advance();
         self.open_delims.push(Delim::Bracket);
         let mut items = Vec::new();
         let mut hit_limit = false;
@@ -739,7 +731,7 @@ impl Parser {
 
     fn parse_object(&mut self, depth: usize) -> Expr {
         let open_span = self.peek().span;
-        self.advance(); // consume '{'
+        self.advance();
         self.open_delims.push(Delim::Brace);
         let mut entries = Vec::new();
         let mut hit_limit = false;
@@ -800,7 +792,6 @@ impl Parser {
             self.skip_newlines();
             if !matches!(self.peek().kind, TokenKind::Colon) {
                 if self.streaming && self.is_eof() {
-                    // Partial `{k` at EOF: drop incomplete entry cleanly.
                     self.open_delims.pop();
                     self.incomplete = true;
                     break;
@@ -815,12 +806,11 @@ impl Parser {
                 }
                 continue;
             }
-            self.advance(); // consume ':'
+            self.advance();
             self.skip_newlines();
 
             if self.is_eof() || matches!(self.peek().kind, TokenKind::RBrace) {
                 if self.streaming && self.is_eof() {
-                    // Partial `{k:` at EOF: drop incomplete entry cleanly (do not emit bogus null).
                     self.open_delims.pop();
                     self.incomplete = true;
                     break;
