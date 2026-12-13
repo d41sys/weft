@@ -415,31 +415,30 @@ pub(crate) fn input_font_size(t: &Theme) -> f32 {
     (t.text.sm.size - 1.0).max(11.0)
 }
 
-/// High-contrast resting border for interactive form controls (`Checkbox`, `Radio`, `Switch`,
-/// inputs) guaranteeing >= 3:1 edge contrast against `c.raised` in both dark and light schemes.
+/// Resting border for interactive form controls (`Checkbox`, `Radio`, `Switch`, inputs):
+/// `line_strong` in both light and dark schemes — a grey line one step firmer than a card's
+/// `line`, without glaring white edges on dark surfaces.
 pub(crate) fn control_border(t: &Theme) -> Color {
-    if t.scheme.is_dark() {
-        t.colors.text_faint
-    } else {
-        t.colors.line_strong
-    }
+    t.colors.line_strong
 }
 
 /// The border of a form control under the pointer (or pressed into): one step deeper than
 /// [`control_border`], at the same width.
 pub(crate) fn control_border_hover(t: &Theme) -> Color {
     if t.scheme.is_dark() {
-        t.colors.text_muted
+        t.colors.line_strong.mix(t.colors.text_faint, 0.45)
     } else {
         t.colors.text_faint
     }
 }
 
-/// The line round a field's frame, the kit's one field focus: reached from the keyboard
-/// (`ring`), a 2 px accent line drawn at once; pressed into or typed in (`focused`), the line
-/// deepens one step at its width; under the pointer it deepens the same step. An `invalid`
-/// value keeps the danger line in every state. The extra width of the ring is taken from the
-/// frame's padding ([`FieldLine::give`]), so nothing inside moves.
+/// The line round a field's frame, the kit's one field focus: while selected/focused, the line
+/// is the primary (`accent`) colour — 2 px at once when reached from the keyboard (`ring`), 1 px
+/// when pressed into or typed in. When `inner_focus` is set (an OTP cell or a date segment that
+/// shows focus inside the frame), the frame keeps a deeper grey line instead of the accent. Under
+/// the pointer at rest, the line deepens one grey step. An `invalid` value keeps the danger line
+/// in every state. The extra width of the ring is taken from the frame's padding
+/// ([`FieldLine::give`]), so nothing inside moves.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct FieldLine {
     color: Color,
@@ -451,13 +450,23 @@ pub(crate) struct FieldLine {
 
 impl FieldLine {
     /// The line of a field that is `live` (not disabled).
-    pub(crate) fn new(t: &Theme, live: bool, focused: bool, ring: bool, invalid: bool) -> Self {
-        let ring = ring && live;
+    pub(crate) fn new(
+        t: &Theme,
+        live: bool,
+        focused: bool,
+        ring: bool,
+        inner_focus: bool,
+        invalid: bool,
+    ) -> Self {
+        let ring = ring && live && !inner_focus;
+        let selected = live && focused && !inner_focus;
         let deep = control_border_hover(t);
         let (color, width) = if invalid {
             (t.colors.danger, if ring { 2.0 } else { 1.0 })
         } else if ring {
             (t.colors.accent, 2.0)
+        } else if selected {
+            (t.colors.accent, 1.0)
         } else if live && focused {
             (deep, 1.0)
         } else {
@@ -467,7 +476,7 @@ impl FieldLine {
             color,
             width,
             ring,
-            hover: (live && !invalid && !ring).then_some(deep),
+            hover: (live && !invalid && !ring && !selected).then_some(deep),
             eased: true,
         }
     }
@@ -829,5 +838,46 @@ mod tests {
         assert_eq!(scaled(&base, 1000.0), 1000.0);
         assert_eq!(scaled(&doubled, 1000.0), 2000.0);
         assert_eq!(scaled(&huge, 1000.0), 4000.0);
+    }
+
+    #[test]
+    fn control_borders_stay_grey_and_step_cleanly_across_themes() {
+        let presets = [
+            ("light", Theme::light()),
+            ("dark", Theme::dark()),
+            ("classic_light", Theme::classic_light()),
+            ("classic_dark", Theme::classic_dark()),
+            ("penta_light", Theme::penta_light()),
+            ("penta_dark", Theme::penta_dark()),
+        ];
+        for (name, t) in presets {
+            let rest = control_border(&t);
+            let over = control_border_hover(&t);
+            assert_eq!(rest, t.colors.line_strong, "{name}: resting control border");
+            assert!(
+                over.contrast(t.colors.raised) > rest.contrast(t.colors.raised),
+                "{name}: hover border must step firmer than resting border"
+            );
+            if t.scheme.is_dark() {
+                assert!(
+                    over.luminance() < t.colors.text_faint.luminance(),
+                    "{name}: dark hover border must stay darker grey than text_faint"
+                );
+            }
+            let at_rest = FieldLine::new(&t, true, false, false, false, false);
+            assert_eq!((at_rest.color, at_rest.width), (rest, 1.0));
+            assert_eq!(at_rest.hover, Some(over));
+
+            let selected = FieldLine::new(&t, true, true, false, false, false);
+            assert_eq!((selected.color, selected.width), (t.colors.accent, 1.0));
+            assert_eq!(selected.hover, None);
+
+            let tabbed = FieldLine::new(&t, true, true, true, false, false);
+            assert_eq!((tabbed.color, tabbed.width), (t.colors.accent, 2.0));
+            assert_eq!(tabbed.hover, None);
+
+            let inner = FieldLine::new(&t, true, true, true, true, false);
+            assert_eq!((inner.color, inner.width), (over, 1.0));
+        }
     }
 }

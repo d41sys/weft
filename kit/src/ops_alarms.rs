@@ -19,8 +19,8 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, Press, Pressing, held_surface, hover_surface, pressable, quick, tone_color,
-    tone_ink,
+    Action, Handler, Press, Pressing, control_border_hover, held_surface, hover_surface, pressable,
+    quick, tone_color, tone_ink,
 };
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::{Tag, TagSize};
@@ -1544,7 +1544,7 @@ impl<S: 'static> ConfirmButton<S> {
                     .hover_fill(hover_bg)
                     .pressed_fill(pressed_bg)
                     .hover_border(if self.tone == Tone::Neutral || self.tone == Tone::Accent {
-                        c.text_muted
+                        control_border_hover(t)
                     } else {
                         accent
                     })
@@ -1675,7 +1675,7 @@ impl<S: 'static> ConfirmButton<S> {
             cancel_btn = cancel_btn
                 .hover_fill(hover_surface(t, c.raised))
                 .pressed_fill(held_surface(t, c.raised))
-                .hover_border(c.text_muted)
+                .hover_border(control_border_hover(t))
                 .press(t, Press::Standard);
 
             if let Some(cb) = self.on_confirm {

@@ -9,7 +9,10 @@ use crate::button::{ButtonSize, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::file_kind::FileKind;
-use crate::look::{Action, Handler, Press, Pressing, hover_surface, pressable, quick};
+use crate::look::{
+    Action, Handler, Press, Pressing, control_border, control_border_hover, hover_surface,
+    pressable, quick,
+};
 use crate::progress::ProgressBar;
 
 type DragHandler<S> = Rc<dyn Fn(&mut S, bool)>;
@@ -156,7 +159,11 @@ impl<S: 'static> FileDropzone<S> {
         } else {
             c.sunken
         };
-        let zone_border = if self.active { c.accent } else { c.line_strong };
+        let zone_border = if self.active {
+            c.accent
+        } else {
+            control_border(t)
+        };
 
         let mut zone = col()
             .key(format!("{}:zone", self.key))
@@ -175,7 +182,11 @@ impl<S: 'static> FileDropzone<S> {
                 hover_surface(t, zone_fill)
             })
             .border(1.0, zone_border)
-            .hover_border(if self.disabled { zone_border } else { c.accent })
+            .hover_border(if self.disabled || self.active {
+                zone_border
+            } else {
+                control_border_hover(t)
+            })
             .animate(quick(t))
             .child(
                 el().size(36.0, 36.0)

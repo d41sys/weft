@@ -347,7 +347,7 @@ impl<S: 'static> InputShell<S> {
                 .key
                 .as_ref()
                 .is_none_or(|k| cx.focus_within(k.as_str()));
-        let line = FieldLine::new(t, live, self.focused, ring, self.invalid);
+        let line = FieldLine::new(t, live, self.focused, ring, self.inner_focus, self.invalid);
         // A wider line takes its room from the padding, so nothing inside moves.
         let give = line.give();
         let fill = if self.disabled || self.read_only {

@@ -487,6 +487,7 @@ impl<S: 'static> Composer<S> {
             typing,
             typing && cx.focus_visible(),
             false,
+            false,
         )
         // The box eases to its height on its own motion; its line only changes colour.
         .stepped();

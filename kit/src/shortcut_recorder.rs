@@ -8,7 +8,10 @@ use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Mods, Role, icon, row, text};
 use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
 use crate::kbd::{Kbd, KbdVariant};
-use crate::look::{Handler, Inset, Press, Pressing, pressable, quick, tone_tint};
+use crate::look::{
+    Handler, Inset, Press, Pressing, control_border, control_border_hover, pressable, quick,
+    tone_tint,
+};
 
 /// A recorded keyboard shortcut chord (`mods` + primary `key`).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -247,6 +250,8 @@ impl<S: 'static> ShortcutRecorder<S> {
         } else {
             c.raised
         };
+        let active = recording || focused;
+        let border = if active { c.accent } else { control_border(t) };
         let mut frame = row()
             .key(format!("{}:box", self.key))
             .w_full()
@@ -260,18 +265,11 @@ impl<S: 'static> ShortcutRecorder<S> {
             } else {
                 crate::look::hover_surface(t, c.raised)
             })
-            .border(
-                1.0,
-                if recording || focused {
-                    c.accent
-                } else {
-                    c.line
-                },
-            )
-            .hover_border(if recording || focused {
+            .border(1.0, border)
+            .hover_border(if active {
                 c.accent
             } else {
-                c.line_strong
+                control_border_hover(t)
             })
             .animate(quick(t))
             .child(pressable(t, pill, false).focus_ring(weft::Color::TRANSPARENT));

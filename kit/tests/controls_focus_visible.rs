@@ -451,12 +451,7 @@ fn input_otp_marks_only_the_foot_of_the_focused_cell() {
 
 /// The resting line of a form control, as the kit draws it.
 fn control_border(rt: &Runtime<State>) -> Color {
-    let t = rt.theme();
-    if t.scheme.is_dark() {
-        t.colors.text_faint
-    } else {
-        t.colors.line_strong
-    }
+    rt.theme().colors.line_strong
 }
 
 #[test]
