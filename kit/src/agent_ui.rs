@@ -20,7 +20,7 @@ use weft::{
 };
 
 use crate::ai_ops::CitationSource;
-use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::code_block::CodeBlock;
@@ -30,7 +30,7 @@ use crate::disclosure::{Disclosure, disclosure_gutter, disclosure_row_h};
 use crate::divider::Divider;
 use crate::hover::{HoverCard, HoverModel};
 use crate::look::{
-    Action, disclosure_body, eased_height, ink_on_fill, pop_spring, quick, reveal_slip,
+    Action, Handler, disclosure_body, eased_height, ink_on_fill, pop_spring, quick, reveal_slip,
     shimmer_text, tone_color,
 };
 use crate::progress::Spinner;
@@ -504,6 +504,17 @@ pub(crate) fn tool_status_mark<S>(cx: &Cx, key: &str, status: ToolStatus, words:
         .child(mark)
 }
 
+/// Scope granted when approving a pending tool call on a [`ToolCallCard`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ApprovalScope {
+    /// Approve only this single invocation.
+    Once,
+    /// Approve matching calls for the remainder of the session.
+    Session,
+    /// Persist approval for matching calls across sessions.
+    Always,
+}
+
 /// Every word a tool call says, which the app gives (the kit has none of its own): the names of
 /// the statuses, the exit code's lead, what a card's fields and its question are called, and
 /// what the diff of an edit tells tools.
@@ -538,6 +549,22 @@ pub struct ToolCallWords {
     pub deny: String,
     /// What the diff of an edit tells tools.
     pub diff: DiffLabels,
+    /// Scoped approval button label for [`ApprovalScope::Once`].
+    pub approve_once: String,
+    /// Scoped approval button label for [`ApprovalScope::Session`].
+    pub approve_session: String,
+    /// Scoped approval button label for [`ApprovalScope::Always`].
+    pub approve_always: String,
+    /// Prefix label shown on an already-approved scope pill.
+    pub approved: String,
+    /// Label for the open/inspect hover action button.
+    pub open: String,
+    /// Label for the rerun hover action button.
+    pub rerun: String,
+    /// Label for expanding truncated output.
+    pub show_more: String,
+    /// Label for collapsing expanded output.
+    pub show_less: String,
 }
 
 impl Default for ToolCallWords {
@@ -557,6 +584,14 @@ impl Default for ToolCallWords {
             approve: String::new(),
             deny: String::new(),
             diff: DiffLabels::default(),
+            approve_once: String::new(),
+            approve_session: String::new(),
+            approve_always: String::new(),
+            approved: String::new(),
+            open: String::new(),
+            rerun: String::new(),
+            show_more: String::new(),
+            show_less: String::new(),
         }
     }
 }
@@ -570,6 +605,15 @@ impl ToolCallWords {
             ToolStatus::Done => &self.done,
             ToolStatus::Error => &self.failed,
             ToolStatus::Cancelled => &self.cancelled,
+        }
+    }
+
+    /// The caller-supplied name of an [`ApprovalScope`].
+    pub fn approval_scope(&self, scope: ApprovalScope) -> &str {
+        match scope {
+            ApprovalScope::Once => &self.approve_once,
+            ApprovalScope::Session => &self.approve_session,
+            ApprovalScope::Always => &self.approve_always,
         }
     }
 }
@@ -654,6 +698,10 @@ pub struct ToolCall {
     pub verb: String,
     /// What it was on: the command, the file, the pattern.
     pub target: String,
+    /// Optional short subtitle explaining why the tool was invoked.
+    pub intent: Option<String>,
+    /// Optional short kind badge (e.g. `"shell"`, `"fs"`, `"net"`).
+    pub target_kind: Option<String>,
     /// Where the call is.
     pub status: ToolStatus,
     /// The time it took, or has taken so far ("1.2s").
@@ -662,6 +710,8 @@ pub struct ToolCall {
     pub detail: ToolDetail,
     /// The row is open.
     pub open: bool,
+    /// When `> 0` and the row is closed, shows a compact preview of up to this many lines.
+    pub preview_lines: usize,
     /// How many lines of a finished command's output come before the ones its row shows,
     /// with the output's length they were counted at: counted again only when it grows.
     earlier: Cell<(usize, usize)>,
@@ -673,12 +723,33 @@ impl ToolCall {
         ToolCall {
             verb: verb.into(),
             target: target.into(),
+            intent: None,
+            target_kind: None,
             status: ToolStatus::Running,
             elapsed: None,
             detail,
             open: false,
+            preview_lines: 0,
             earlier: Cell::new((0, 0)),
         }
+    }
+
+    /// Sets an optional intent subtitle explaining why the call is running.
+    pub fn intent(mut self, words: impl Into<String>) -> Self {
+        self.intent = Some(words.into());
+        self
+    }
+
+    /// Sets an optional target-kind badge string.
+    pub fn target_kind(mut self, kind: impl Into<String>) -> Self {
+        self.target_kind = Some(kind.into());
+        self
+    }
+
+    /// Sets how many collapsed preview lines to show when the row is closed (`0` hides preview).
+    pub fn preview_lines(mut self, lines: usize) -> Self {
+        self.preview_lines = lines;
+        self
     }
 
     /// How many lines of `output`, this call's, come before the `shown` ones at its end:
@@ -733,17 +804,34 @@ enum Form<'a, S> {
     Card {
         name: String,
         status: ToolStatus,
+        intent: Option<String>,
+        target_kind: Option<String>,
+        exit_code: Option<i32>,
+        approved: Option<ApprovalScope>,
+        preview_lines: Option<usize>,
         latency: Option<String>,
         args: Option<String>,
         result: Option<String>,
+        sub_tools: Vec<El<S>>,
         on_approve: Option<Action<S>>,
+        on_scoped_approve: Option<Handler<S, ApprovalScope>>,
         on_deny: Option<Action<S>>,
+        on_copy: Option<Action<S>>,
+        on_open: Option<Action<S>>,
+        on_rerun: Option<Action<S>>,
     },
     Row {
         call: &'a ToolCall,
         diff: DiffFn<S>,
         output: Option<CopyOutput<S>>,
+        intent: Option<String>,
+        target_kind: Option<String>,
+        preview_lines: Option<usize>,
+        sub_tools: Vec<El<S>>,
         on_toggle: Option<Action<S>>,
+        on_copy: Option<Action<S>>,
+        on_open: Option<Action<S>>,
+        on_rerun: Option<Action<S>>,
     },
 }
 
@@ -752,8 +840,9 @@ enum Form<'a, S> {
 /// - [`ToolCallCard::new`]: a card with the call's name and a status mark that moves with the
 ///   status (a breathing dot while it waits for a person, a spinner and a shimmer on the output
 ///   while it runs, a check that pops when it is done, a mark that shakes when it fails), its
-///   arguments and output, and Approve / Deny while it waits. The card's edge takes the
-///   status's tone, and the card eases to its new height when the output changes.
+///   arguments and output, and Approve / Deny (or scoped Once / Session / Always) while it waits.
+///   The card's edge takes the status's tone, and the card eases to its new height when the output
+///   changes.
 /// - [`ToolCallCard::row`]: a [`ToolCall`] as a row of a transcript: the kind of call, its
 ///   verb, what it was on, the time and the status mark, which opens with the kit's one expand
 ///   motion on what it did: a command's output and exit code, a file's lines, an edit's diff, a
@@ -781,11 +870,21 @@ impl<'a, S: 'static> ToolCallCard<'a, S> {
             form: Form::Card {
                 name: tool_name.into(),
                 status,
+                intent: None,
+                target_kind: None,
+                exit_code: None,
+                approved: None,
+                preview_lines: None,
                 latency: None,
                 args: None,
                 result: None,
+                sub_tools: Vec::new(),
                 on_approve: None,
+                on_scoped_approve: None,
                 on_deny: None,
+                on_copy: None,
+                on_open: None,
+                on_rerun: None,
             },
         }
     }
@@ -805,9 +904,71 @@ impl<'a, S: 'static> ToolCallCard<'a, S> {
                 call,
                 diff: Rc::new(diff),
                 output: None,
+                intent: None,
+                target_kind: None,
+                preview_lines: None,
+                sub_tools: Vec::new(),
                 on_toggle: None,
+                on_copy: None,
+                on_open: None,
+                on_rerun: None,
             },
         }
+    }
+
+    /// Sets an optional intent subtitle explaining why the tool call is being made.
+    pub fn intent(mut self, words: impl Into<String>) -> Self {
+        match &mut self.form {
+            Form::Card { intent, .. } | Form::Row { intent, .. } => *intent = Some(words.into()),
+        }
+        self
+    }
+
+    /// Sets an optional target-kind badge (e.g. `"shell"`, `"fs"`, `"net"`).
+    pub fn target_kind(mut self, kind: impl Into<String>) -> Self {
+        match &mut self.form {
+            Form::Card { target_kind, .. } | Form::Row { target_kind, .. } => {
+                *target_kind = Some(kind.into())
+            }
+        }
+        self
+    }
+
+    /// Shows an exit-code pill on a card (green when `0`, danger when non-zero).
+    pub fn exit_code(mut self, code: i32) -> Self {
+        if let Form::Card { exit_code, .. } = &mut self.form {
+            *exit_code = Some(code);
+        }
+        self
+    }
+
+    /// Displays the granted [`ApprovalScope`] pill on a card once approved.
+    pub fn approved(mut self, scope: Option<ApprovalScope>) -> Self {
+        if let Form::Card { approved, .. } = &mut self.form {
+            *approved = scope;
+        }
+        self
+    }
+
+    /// Clamps output preview lines (`n > 0` shows a compact preview on closed rows or clamps card
+    /// result lines to `n`).
+    pub fn preview_lines(mut self, lines: usize) -> Self {
+        match &mut self.form {
+            Form::Card { preview_lines, .. } | Form::Row { preview_lines, .. } => {
+                *preview_lines = Some(lines);
+            }
+        }
+        self
+    }
+
+    /// Attaches nested sub-tool elements rendered underneath the card or open row.
+    pub fn sub_tools(mut self, tools: impl IntoIterator<Item = El<S>>) -> Self {
+        match &mut self.form {
+            Form::Card { sub_tools, .. } | Form::Row { sub_tools, .. } => {
+                *sub_tools = tools.into_iter().collect();
+            }
+        }
+        self
     }
 
     /// Sets formatted execution latency (e.g. `"38 ms"`) on a card.
@@ -852,6 +1013,50 @@ impl<'a, S: 'static> ToolCallCard<'a, S> {
         self
     }
 
+    /// Adds scoped Once / Session / Always approve buttons plus Deny while the card waits.
+    pub fn on_scoped_decision(
+        mut self,
+        approve: impl Fn(&mut S, &mut Act, ApprovalScope) + 'static,
+        deny: impl Fn(&mut S, &mut Act) + 'static,
+    ) -> Self {
+        if let Form::Card {
+            on_scoped_approve,
+            on_deny,
+            ..
+        } = &mut self.form
+        {
+            *on_scoped_approve = Some(Rc::new(approve));
+            *on_deny = Some(Rc::new(deny));
+        }
+        self
+    }
+
+    /// Adds a hover copy action button (labelled by [`ToolCallWords::copy`]).
+    pub fn on_copy(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        match &mut self.form {
+            Form::Card { on_copy, .. } | Form::Row { on_copy, .. } => *on_copy = Some(Rc::new(f)),
+        }
+        self
+    }
+
+    /// Adds a hover open/inspect action button (labelled by [`ToolCallWords::open`]).
+    pub fn on_open(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        match &mut self.form {
+            Form::Card { on_open, .. } | Form::Row { on_open, .. } => *on_open = Some(Rc::new(f)),
+        }
+        self
+    }
+
+    /// Adds a hover rerun action button (labelled by [`ToolCallWords::rerun`]).
+    pub fn on_rerun(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        match &mut self.form {
+            Form::Card { on_rerun, .. } | Form::Row { on_rerun, .. } => {
+                *on_rerun = Some(Rc::new(f))
+            }
+        }
+        self
+    }
+
     /// Gives a row's command output a copy button (named by [`ToolCallWords::copy`]) that
     /// copies the whole output, which `f` reads from the state when it is pressed: the row
     /// shows only the end of a long one. The button shows its check while `copied`;
@@ -887,11 +1092,21 @@ impl<'a, S: 'static> ToolCallCard<'a, S> {
             Form::Card {
                 name,
                 status,
+                intent,
+                target_kind,
+                exit_code,
+                approved,
+                preview_lines,
                 latency,
                 args,
                 result,
+                sub_tools,
                 on_approve,
+                on_scoped_approve,
                 on_deny,
+                on_copy,
+                on_open,
+                on_rerun,
             } => card(
                 cx,
                 self.key,
@@ -899,19 +1114,53 @@ impl<'a, S: 'static> ToolCallCard<'a, S> {
                 CardParts {
                     name,
                     status,
+                    intent,
+                    target_kind,
+                    exit_code,
+                    approved,
+                    preview_lines,
                     latency,
                     args,
                     result,
+                    sub_tools,
                     on_approve,
+                    on_scoped_approve,
                     on_deny,
+                    on_copy,
+                    on_open,
+                    on_rerun,
                 },
             ),
             Form::Row {
                 call,
                 diff,
                 output,
+                intent,
+                target_kind,
+                preview_lines,
+                sub_tools,
                 on_toggle,
-            } => call_row(cx, &key, self.words, call, diff, output, on_toggle),
+                on_copy,
+                on_open,
+                on_rerun,
+            } => call_row(
+                cx,
+                &key,
+                self.words,
+                RowParts {
+                    call,
+                    diff,
+                    output,
+                    intent,
+                    target_kind,
+                    preview_lines,
+                    sub_tools,
+                    on_toggle,
+                    on_copy,
+                    on_open,
+                    on_rerun,
+                },
+            ),
         }
     }
 }
@@ -920,11 +1169,95 @@ impl<'a, S: 'static> ToolCallCard<'a, S> {
 struct CardParts<S> {
     name: String,
     status: ToolStatus,
+    intent: Option<String>,
+    target_kind: Option<String>,
+    exit_code: Option<i32>,
+    approved: Option<ApprovalScope>,
+    preview_lines: Option<usize>,
     latency: Option<String>,
     args: Option<String>,
     result: Option<String>,
+    sub_tools: Vec<El<S>>,
     on_approve: Option<Action<S>>,
+    on_scoped_approve: Option<Handler<S, ApprovalScope>>,
     on_deny: Option<Action<S>>,
+    on_copy: Option<Action<S>>,
+    on_open: Option<Action<S>>,
+    on_rerun: Option<Action<S>>,
+}
+
+/// What a row of a [`ToolCallCard`] shows.
+struct RowParts<'a, S> {
+    call: &'a ToolCall,
+    diff: DiffFn<S>,
+    output: Option<CopyOutput<S>>,
+    intent: Option<String>,
+    target_kind: Option<String>,
+    preview_lines: Option<usize>,
+    sub_tools: Vec<El<S>>,
+    on_toggle: Option<Action<S>>,
+    on_copy: Option<Action<S>>,
+    on_open: Option<Action<S>>,
+    on_rerun: Option<Action<S>>,
+}
+
+/// Hover action buttons (`copy`, `open`, `rerun`) attached to a card or row when configured.
+fn hover_actions<S: 'static>(
+    cx: &Cx,
+    key: &str,
+    words: &ToolCallWords,
+    on_copy: Option<Action<S>>,
+    on_open: Option<Action<S>>,
+    on_rerun: Option<Action<S>>,
+) -> Option<El<S>> {
+    if on_copy.is_none() && on_open.is_none() && on_rerun.is_none() {
+        return None;
+    }
+    let mut bar = row()
+        .key(format!("{key}:acts"))
+        .align(Align::Center)
+        .gap(2.0);
+    if let Some(f) = on_copy {
+        bar = bar.child(
+            IconButton::new(format!("{key}:act:copy"), words.copy.clone(), Builtin::Copy)
+                .size(ButtonSize::XSmall)
+                .tone(Tone::Neutral)
+                .on_press(move |s, a| f(s, a))
+                .build(cx),
+        );
+    }
+    if let Some(f) = on_open {
+        bar = bar.child(
+            IconButton::new(
+                format!("{key}:act:open"),
+                words.open.clone(),
+                Builtin::ExternalLink,
+            )
+            .size(ButtonSize::XSmall)
+            .tone(Tone::Neutral)
+            .on_press(move |s, a| f(s, a))
+            .build(cx),
+        );
+    }
+    if let Some(f) = on_rerun {
+        bar = bar.child(
+            IconButton::new(
+                format!("{key}:act:rerun"),
+                words.rerun.clone(),
+                Builtin::RotateCcw,
+            )
+            .size(ButtonSize::XSmall)
+            .tone(Tone::Neutral)
+            .on_press(move |s, a| f(s, a))
+            .build(cx),
+        );
+    }
+    Some(bar)
+}
+
+/// First `n` lines of `text`, joined with `\n`, for compact collapsed previews.
+fn first_lines(text: &str, n: usize) -> String {
+    text.lines().take(n).collect::<Vec<_>>().join("\n")
 }
 
 /// The card form of a [`ToolCallCard`].
@@ -955,6 +1288,51 @@ fn card<S: 'static>(cx: &Cx, key: Key, words: &ToolCallWords, p: CardParts<S>) -
                 .min_w(0.0)
                 .max_lines(1),
         );
+    if let Some(kind) = p.target_kind {
+        header = header.child(
+            Tag::new(kind)
+                .key(format!("{key_str}:kind"))
+                .tone(Tone::Neutral)
+                .size(TagSize::Small)
+                .build(cx),
+        );
+    }
+    if let Some(code) = p.exit_code {
+        let lbl = if words.exit.is_empty() {
+            code.to_string()
+        } else {
+            format!("{} {code}", words.exit)
+        };
+        header = header.child(
+            Tag::new(lbl)
+                .key(format!("{key_str}:exit"))
+                .tone(if code == 0 {
+                    Tone::Success
+                } else {
+                    Tone::Danger
+                })
+                .size(TagSize::Small)
+                .build(cx),
+        );
+    }
+    if let Some(scope) = p.approved {
+        let scope_word = words.approval_scope(scope);
+        let lbl = match (words.approved.is_empty(), scope_word.is_empty()) {
+            (false, false) => format!("{}: {scope_word}", words.approved),
+            (false, true) => words.approved.clone(),
+            (true, false) => scope_word.to_string(),
+            (true, true) => String::new(),
+        };
+        if !lbl.is_empty() {
+            header = header.child(
+                Tag::new(lbl)
+                    .key(format!("{key_str}:approved"))
+                    .tone(Tone::Success)
+                    .size(TagSize::Small)
+                    .build(cx),
+            );
+        }
+    }
     if let Some(lat) = p.latency {
         header = header.child(
             text(lat)
@@ -963,6 +1341,9 @@ fn card<S: 'static>(cx: &Cx, key: Key, words: &ToolCallWords, p: CardParts<S>) -
                 .color(c.text_muted)
                 .wrap(false),
         );
+    }
+    if let Some(acts) = hover_actions(cx, &key_str, words, p.on_copy, p.on_open, p.on_rerun) {
+        header = header.child(acts);
     }
     header = header.child(mark).child(
         Tag::new(status_words.to_string())
@@ -984,6 +1365,22 @@ fn card<S: 'static>(cx: &Cx, key: Key, words: &ToolCallWords, p: CardParts<S>) -
         .clip()
         .border(1.0, edge)
         .child(header);
+
+    if let Some(intent) = p.intent {
+        frame = frame.child(
+            row()
+                .key(format!("{key_str}:intent"))
+                .w_full()
+                .pad_xy(t.spacing.s3, 4.0)
+                .fill(c.sunken)
+                .child(
+                    text(intent)
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted)
+                        .max_lines(2),
+                ),
+        );
+    }
 
     if p.args.is_some() || p.result.is_some() {
         let field = |name: &str, value: El<S>| {
@@ -1017,18 +1414,22 @@ fn card<S: 'static>(cx: &Cx, key: Key, words: &ToolCallWords, p: CardParts<S>) -
             ));
         }
         if let Some(res) = p.result {
+            let shown_res = match p.preview_lines {
+                Some(n) if n > 0 => first_lines(&res, n),
+                _ => res,
+            };
             let out = if p.status == ToolStatus::Running {
                 shimmer_text(
                     cx,
                     Key::from(format!("{key_str}:out")),
-                    &res,
+                    &shown_res,
                     Family::Mono,
                     t.text.xs.size,
                     t.text.weight.regular,
                     c.text_strong,
                 )
             } else {
-                text(res)
+                text(shown_res)
                     .key(format!("{key_str}:out:{:?}", p.status))
                     .family(Family::Mono)
                     .font_size(t.text.xs.size)
@@ -1046,7 +1447,22 @@ fn card<S: 'static>(cx: &Cx, key: Key, words: &ToolCallWords, p: CardParts<S>) -
             .child(eased_height(body));
     }
 
-    if p.status == ToolStatus::Pending && (p.on_approve.is_some() || p.on_deny.is_some()) {
+    if !p.sub_tools.is_empty() {
+        let mut nested = col()
+            .key(format!("{key_str}:sub"))
+            .w_full()
+            .pad(t.spacing.s2)
+            .pad_start(t.spacing.s4)
+            .gap(t.spacing.s2);
+        for sub in p.sub_tools {
+            nested = nested.child(sub);
+        }
+        frame = frame.child(Divider::horizontal().build(cx)).child(nested);
+    }
+
+    let has_decision =
+        p.on_approve.is_some() || p.on_scoped_approve.is_some() || p.on_deny.is_some();
+    if p.status == ToolStatus::Pending && has_decision {
         let mut actions = row()
             .key(format!("{key_str}:decide"))
             .w_full()
@@ -1070,7 +1486,25 @@ fn card<S: 'static>(cx: &Cx, key: Key, words: &ToolCallWords, p: CardParts<S>) -
                     .build(cx),
             );
         }
-        if let Some(approve) = p.on_approve {
+        if let Some(scoped) = p.on_scoped_approve {
+            for (slug, scope, variant) in [
+                ("once", ApprovalScope::Once, ButtonVariant::Primary),
+                ("session", ApprovalScope::Session, ButtonVariant::Secondary),
+                ("always", ApprovalScope::Always, ButtonVariant::Outline),
+            ] {
+                let f = Rc::clone(&scoped);
+                actions = actions.child(
+                    Button::new(
+                        format!("{key_str}:approve:{slug}"),
+                        words.approval_scope(scope).to_string(),
+                    )
+                    .variant(variant)
+                    .size(ButtonSize::Small)
+                    .on_press(move |s, a| f(s, a, scope))
+                    .build(cx),
+                );
+            }
+        } else if let Some(approve) = p.on_approve {
             actions = actions.child(
                 Button::new(format!("{key_str}:approve"), words.approve.clone())
                     .variant(ButtonVariant::Primary)
@@ -1085,23 +1519,49 @@ fn card<S: 'static>(cx: &Cx, key: Key, words: &ToolCallWords, p: CardParts<S>) -
     frame
 }
 
+/// Extracts a compact collapsed preview string from `detail`, if available.
+fn collapsed_preview(detail: &ToolDetail, lines: usize) -> Option<String> {
+    if lines == 0 {
+        return None;
+    }
+    let preview = match detail {
+        ToolDetail::Shell { output, .. } if !output.is_empty() => {
+            last_lines(output, lines).to_string()
+        }
+        ToolDetail::Read { excerpt, .. } if !excerpt.is_empty() => first_lines(excerpt, lines),
+        ToolDetail::Search { hits, .. } if !hits.is_empty() => hits
+            .iter()
+            .take(lines)
+            .map(|h| format!("{}:{} {}", h.path, h.line, h.text.trim()))
+            .collect::<Vec<_>>()
+            .join("\n"),
+        _ => return None,
+    };
+    (!preview.is_empty()).then_some(preview)
+}
+
 /// The row form of a [`ToolCallCard`]: one row (the kind, the verb, what it was on, the time
 /// and the status) that opens on what the call did.
-fn call_row<S: 'static>(
-    cx: &Cx,
-    key: &str,
-    words: &ToolCallWords,
-    call: &ToolCall,
-    diff: DiffFn<S>,
-    output: Option<CopyOutput<S>>,
-    on_toggle: Option<Action<S>>,
-) -> El<S> {
+fn call_row<S: 'static>(cx: &Cx, key: &str, words: &ToolCallWords, p: RowParts<'_, S>) -> El<S> {
     let t = cx.theme();
     let c = &t.colors;
+    let call = p.call;
     let mut head = Disclosure::new(key.to_string(), call.verb.clone(), call.open)
         .icon(call.detail.glyph())
         .detail(call.target.clone())
         .live(call.status == ToolStatus::Running);
+    if let Some(intent) = p.intent.as_ref().or(call.intent.as_ref()) {
+        head = head.subtitle(intent.clone());
+    }
+    if let Some(kind) = p.target_kind.as_ref().or(call.target_kind.as_ref()) {
+        head = head.trailing(
+            Tag::new(kind.clone())
+                .key(format!("{key}:kind"))
+                .tone(Tone::Neutral)
+                .size(TagSize::Small)
+                .build(cx),
+        );
+    }
     if let Some(time) = &call.elapsed {
         head = head.trailing(
             text(time.clone())
@@ -1112,9 +1572,12 @@ fn call_row<S: 'static>(
                 .wrap(false),
         );
     }
+    if let Some(acts) = hover_actions(cx, key, words, p.on_copy, p.on_open, p.on_rerun) {
+        head = head.trailing(acts);
+    }
     let status = words.status(call.status);
     head = head.trailing(tool_status_mark(cx, key, call.status, status));
-    if let Some(f) = on_toggle {
+    if let Some(f) = p.on_toggle {
         head = head.on_press(move |s, a| f(s, a));
     }
     let head = head
@@ -1122,8 +1585,15 @@ fn call_row<S: 'static>(
         .value_text(status.to_string())
         .min_h(disclosure_row_h(t))
         .radius(t.radii.medium);
+
+    let effective_preview = p.preview_lines.unwrap_or(call.preview_lines);
+    let preview = (!call.open)
+        .then(|| collapsed_preview(&call.detail, effective_preview))
+        .flatten();
+
+    let sub_tools = p.sub_tools;
     let body = call.open.then(|| {
-        col()
+        let mut inner = col()
             .w_full()
             .gap(t.spacing.s2)
             .pad_edges(Edges {
@@ -1134,12 +1604,43 @@ fn call_row<S: 'static>(
             })
             .pad_start(disclosure_gutter(t))
             .pad_end(t.spacing.s3)
-            .child(call_detail(cx, key, words, call, diff, output))
+            .child(call_detail(cx, key, words, call, p.diff, p.output));
+        for sub in sub_tools {
+            inner = inner.child(sub);
+        }
+        inner
     });
-    col()
-        .w_full()
-        .child(head)
-        .child(disclosure_body(key.to_string(), t, body))
+
+    let mut out = col().w_full().child(head);
+    if let Some(prev) = preview {
+        out = out.child(
+            row()
+                .key(format!("{key}:preview"))
+                .w_full()
+                .pad_start(disclosure_gutter(t))
+                .pad_end(t.spacing.s3)
+                .pad_edges(Edges {
+                    top: 2.0,
+                    right: t.spacing.s3,
+                    bottom: t.spacing.s1,
+                    left: disclosure_gutter(t),
+                })
+                .child(
+                    col()
+                        .w_full()
+                        .pad_xy(t.spacing.s2, 4.0)
+                        .fill(c.sunken)
+                        .radius(t.radii.small)
+                        .child(
+                            text(prev)
+                                .family(Family::Mono)
+                                .font_size(t.text.xs.size)
+                                .color(c.text_muted),
+                        ),
+                ),
+        );
+    }
+    out.child(disclosure_body(key.to_string(), t, body))
 }
 
 /// What a call did: a command's output and exit code, a file's lines, an edit's diff, a

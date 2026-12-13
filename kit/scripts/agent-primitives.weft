@@ -1,0 +1,94 @@
+# Agent conversation primitives: TraceTimeline, StacktraceView, QuestionWizard,
+# SuggestionChips, PhasedChecklist, and SubagentRow.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/agent-primitives.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:modules
+settle
+
+# TraceTimeline: collapse/expand a step and activate a linked source citation.
+press nav:/modules/trace-timeline
+settle
+expect page-trace-timeline w > 600
+expect trace-readout text = "Step s1 expanded"
+press trace-demo:step:s1
+settle
+expect trace-readout text = "Step s1 collapsed"
+press trace-demo:step:s1
+settle
+expect trace-readout text = "Step s1 expanded"
+expect-a11y trace-demo:step:s1 states contains expanded
+press trace-demo:step:s1:src:1
+settle
+expect trace-readout text = "Opened source [1] from s1"
+
+# StacktraceView: select a frame and copy its formatted location.
+press nav:/modules/stacktrace-view
+settle
+expect page-stacktrace-view w > 600
+press stack-demo:frame:1
+settle
+expect stack-readout text = "Frame #1 selected"
+expect stack-demo:src:1 w > 100
+press stack-demo:copy:1
+settle
+expect stack-readout text contains "Copied weft_core::runtime::frame"
+
+# QuestionWizard: pick an option, advance through steps, and submit.
+press nav:/modules/question-wizard
+settle
+expect page-question-wizard w > 600
+press wiz-demo:opt:all
+settle
+expect wiz-readout text = "Selected all on scope"
+press wiz-demo:next
+settle
+expect wiz-readout text = "Step 2 of 3"
+press wiz-demo:opt:visual
+settle
+expect wiz-readout text = "Selected visual on checks"
+press wiz-demo:next
+settle
+expect wiz-readout text = "Step 3 of 3"
+press wiz-demo:submit
+settle
+expect wiz-readout text = "Submitted 2 answers"
+
+# SuggestionChips: activate a follow-up chip.
+press nav:/modules/suggestion-chips
+settle
+expect page-suggestion-chips w > 600
+press sug-wrap:chip:diff
+settle
+expect sug-readout text = "Activated: diff"
+
+# PhasedChecklist: toggle a task item and switch between Full and Compact modes.
+press nav:/modules/phased-checklist
+settle
+expect page-phased-checklist w > 600
+expect chk-readout text = "2 of 4 done"
+press chk-demo:item:c3
+settle
+expect chk-readout text = "3 of 4 done"
+press chk-demo:mode
+settle
+expect chk-readout text = "Mode: Compact"
+press chk-demo:mode
+settle
+expect chk-readout text = "Mode: Full"
+
+# SubagentRow: expand a nested child worker and collapse the root coordinator.
+press nav:/modules/subagent-row
+settle
+expect page-subagent-row w > 600
+press sub-worker-a:toggle
+settle
+expect sub-readout text = "Builder-UI expanded"
+expect sub-leaf w > 100
+press sub-root:toggle
+settle
+expect sub-readout text = "Coordinator collapsed"
