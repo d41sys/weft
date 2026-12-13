@@ -7,6 +7,7 @@ mod agents;
 mod blocks;
 mod business;
 mod chrome;
+mod genui_page;
 mod harness_views;
 mod studio;
 
@@ -20,6 +21,7 @@ use crate::App;
 pub struct ModulesBState {
     pub business: business::BusinessState,
     pub studio: studio::StudioState,
+    pub genui: genui_page::GenUiPageState,
     pub agents: agents::AgentsState,
     pub agent_chat: agent_chat::AgentChatState,
     pub agent_primitives: agent_primitives::AgentPrimitivesState,
@@ -51,6 +53,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "plan-annotator" => studio::plan_annotator(s, cx),
         "prototype-pin-stage" => studio::prototype_pin_stage(s, cx),
         "gen-ui-renderer" => studio::gen_ui_renderer(s, cx),
+        "genui-view" => genui_page::genui_view(s, cx),
         "coworker-queue" => agents::coworker_queue(s, cx),
         "reasoning-card" => agents::reasoning_card(s, cx),
         "tool-call-card" => agents::tool_call_card(s, cx),

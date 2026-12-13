@@ -48,6 +48,7 @@ use crate::diff::DiffModel;
 use crate::disclosure::{disclosure_glyph_start, disclosure_gutter, disclosure_row_h};
 use crate::divider::Divider;
 use crate::dropdown::{Dropdown, DropdownModel};
+use crate::genui::{GenUiActionEvent, GenUiLabels, GenUiSession, GenUiView};
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{
     Action, Handler, Inset, collapse_exit, expand_along, notice_enter, notice_exit, pop_spring,
@@ -302,6 +303,13 @@ pub enum AgentBody<S> {
         open: bool,
         /// Caller-supplied subagent labels.
         labels: SubagentLabels,
+    },
+    /// A streaming generative UI surface rendered inline in the transcript.
+    GenUi {
+        /// Streaming generative UI session owning the materialized tree and reactive state.
+        session: Box<GenUiSession>,
+        /// Caller-supplied localized labels for controls, validation, and fallbacks.
+        labels: Box<GenUiLabels>,
     },
 }
 
@@ -713,6 +721,30 @@ impl<S> AgentSession<S> {
         self.copied.as_deref()
     }
 
+    /// Appends or replaces an inline generative UI entry keyed by `id`.
+    pub fn push_genui(
+        &mut self,
+        id: impl Into<String>,
+        session: GenUiSession,
+        labels: GenUiLabels,
+    ) {
+        self.push(
+            id,
+            AgentBody::GenUi {
+                session: Box::new(session),
+                labels: Box::new(labels),
+            },
+        );
+    }
+
+    /// Returns mutable access to the [`GenUiSession`] of entry `id`, if present.
+    pub fn genui_mut(&mut self, id: &str) -> Option<&mut GenUiSession> {
+        match self.get_mut(id) {
+            Some(AgentBody::GenUi { session, .. }) => Some(session),
+            _ => None,
+        }
+    }
+
     /// The tool call `id`, to change.
     pub fn tool_mut(&mut self, id: &str) -> Option<&mut ToolCall> {
         match self.get_mut(id) {
@@ -841,6 +873,9 @@ impl<S> AgentSession<S> {
                 }
                 AgentBody::Reply { streaming, .. } => *streaming = false,
                 AgentBody::Thinking { running, .. } => *running = false,
+                AgentBody::GenUi { session, .. } => {
+                    session.finish();
+                }
                 _ => {}
             }
         }
@@ -981,6 +1016,14 @@ impl<S> AgentSession<S> {
             _ => String::new(),
         }
     }
+
+    /// Mutable access to the generative UI session at entry `i`, if any.
+    fn genui_at(&mut self, i: usize) -> Option<&mut GenUiSession> {
+        match self.entries.get_mut(i).map(|e| &mut e.body) {
+            Some(AgentBody::GenUi { session, .. }) => Some(session),
+            _ => None,
+        }
+    }
 }
 
 /// Finds the session in the state.
@@ -995,6 +1038,8 @@ type Toggle<S> = Rc<dyn Fn(&mut S, &mut Act, String, bool)>;
 
 /// What runs with two ids: an entry id and a chip/item id.
 type PairId<S> = Rc<dyn Fn(&mut S, &mut Act, String, String)>;
+/// Hears an interactive event from an inline [`AgentBody::GenUi`] entry `(entry_id, event)`.
+type OnGenUiEvent<S> = Rc<dyn Fn(&mut S, &mut Act, String, GenUiActionEvent)>;
 
 /// What the rows of the transcript share.
 struct Rows<S> {
@@ -1005,6 +1050,7 @@ struct Rows<S> {
     on_retry: Option<Handler<S, String>>,
     on_suggestion: Option<PairId<S>>,
     on_wizard_submit: Option<Handler<S, String>>,
+    on_genui_event: Option<OnGenUiEvent<S>>,
 }
 
 /// The chat of a coding agent: the transcript of an [`AgentSession`] with its turn's status,
@@ -1054,6 +1100,7 @@ pub struct AgentChat<S> {
     on_tool: Option<Toggle<S>>,
     on_server: Option<Toggle<S>>,
     on_connect: Option<Toggle<S>>,
+    on_genui_event: Option<OnGenUiEvent<S>>,
     width_hint: Option<f32>,
 }
 
@@ -1093,8 +1140,18 @@ impl<S: 'static> AgentChat<S> {
             on_tool: None,
             on_server: None,
             on_connect: None,
+            on_genui_event: None,
             width_hint: None,
         }
+    }
+
+    /// Called when an inline [`AgentBody::GenUi`] entry dispatches a [`GenUiActionEvent`].
+    pub fn on_genui_event(
+        mut self,
+        f: impl Fn(&mut S, &mut Act, String, GenUiActionEvent) + 'static,
+    ) -> Self {
+        self.on_genui_event = Some(Rc::new(f));
+        self
     }
 
     /// The models the composer's first picker offers; the session's [`AgentSession::model`]
@@ -1703,6 +1760,7 @@ impl<S: 'static> AgentChat<S> {
             on_retry: self.on_retry.clone(),
             on_suggestion: self.on_suggestion.clone(),
             on_wizard_submit: self.on_wizard_submit.clone(),
+            on_genui_event: self.on_genui_event.clone(),
         });
         let count = session.entries.len();
         let row_key = key.clone();
@@ -2557,6 +2615,24 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
                 sub = sub.retry_in(retry.clone());
             }
             wrap.pad_xy(0.0, t.spacing.s1).child(sub.build(cx))
+        }
+        AgentBody::GenUi { session, labels } => {
+            let entry_id = entry.id.clone();
+            let mut view = GenUiView::new(ek.clone(), session, (**labels).clone())
+                .bind_opt(move |s| write(s).genui_at(i));
+            if let Some(cb) = rows.on_genui_event.clone() {
+                view = view.on_event(move |s, a, ev| cb(s, a, entry_id.clone(), ev));
+            }
+            wrap.child(
+                col()
+                    .key(format!("{ek}:wrap"))
+                    .role(Role::Article)
+                    .label(rows.words.reply.clone())
+                    .busy(!session.is_finished() && session.tree().incomplete)
+                    .w_full()
+                    .pad_xy(t.spacing.s3, t.spacing.s2)
+                    .child(view.build(cx)),
+            )
         }
     }
 }

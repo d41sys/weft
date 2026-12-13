@@ -1,0 +1,57 @@
+# Generative UI streaming studio: incremental chunks, reactive $binding input,
+# form validation error + fix, @Set and @ToAssistant actions, and chat follow-ups.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/genui-studio.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:modules
+settle
+
+press nav:/modules/genui-view
+settle
+expect page-genui-view w > 600
+expect gv-status text = "Chunk 1/3 streamed"
+
+# 1. Incremental streaming push: chunk 2 adds the reactive form, chunk 3 adds charts.
+press gv-push
+settle
+expect gv-status text = "Chunk 2/3 streamed"
+expect gv-studio:view:input:email w > 80
+
+press gv-push
+settle
+expect gv-status text = "Chunk 3/3 streamed"
+
+# 2. @Set reactive state mutation inside the streamed card.
+press gv-studio:view:root:c0:c2:b0
+settle
+expect gv-status text = "$env = production"
+
+# 3. Form validation error when submitting empty email, then fix via $binding input edit.
+press gv-studio:view:submit:approve
+settle
+expect gv-status text = "Validation failed (1)"
+expect gv-studio:view:input:email:err text = "This field is required."
+
+focus gv-studio:view:input:email:input
+type ops@example.com
+settle
+expect gv-studio:view:input:email:input value = "ops@example.com"
+
+press gv-studio:view:submit:approve
+settle
+expect gv-status text = "ToAssistant: Approved by ops@example.com"
+snapshot genui-studio-light
+
+# 4. Conversational chat card FollowUpItem dispatches @ToAssistant.
+press gv-chat:root:c3:fu0
+settle
+expect gv-chat-note text = "Follow-up: Compare canary latency against baseline"
+
+# 5. Dark mode visual snapshot.
+scheme dark
+settle
+snapshot genui-studio-dark

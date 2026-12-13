@@ -1,16 +1,20 @@
 //! AI agent review, generative UI, and interactive prototype tools:
 //! [`PlanAnnotator`], [`GenUiRenderer`], [`CoworkerQueue`], and [`PrototypePinStage`].
 
+use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use weft::{
     Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text, wrap_row,
 };
+use weft_genui::Value;
 
+use crate::breakpoint::{Breakpoint, Layout};
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
+use crate::genui::{GenUiActionEvent, GenUiLabels, GenUiSession, GenUiView};
 use crate::look::{Action, Handler, Press, Pressing, pressable, quick, tone_color, tone_ink};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::Tag;
@@ -372,6 +376,21 @@ pub fn parse_genui_dsl(source: &str) -> Vec<GenBlock> {
     out
 }
 
+type SessionWrite<S> = Rc<dyn Fn(&mut S) -> &mut GenUiSession>;
+type ToAssistantCb<S> =
+    Rc<dyn Fn(&mut S, &mut Act, String, Option<Value>, BTreeMap<String, Value>)>;
+type ToolCallCb<S> = Rc<dyn Fn(&mut S, &mut Act, String, Value)>;
+
+struct StreamingSpec<S> {
+    session: GenUiSession,
+    labels: GenUiLabels,
+    write: Option<SessionWrite<S>>,
+    on_to_assistant: Option<ToAssistantCb<S>>,
+    on_open_url: Option<Handler<S, String>>,
+    on_tool_call: Option<ToolCallCb<S>>,
+    on_event: Option<Handler<S, GenUiActionEvent>>,
+}
+
 /// Side-by-side Generative UI studio showing a compact streaming UI DSL
 /// token stream on the left and its live native Rust GPU-rendered component tree on the right.
 pub struct GenUiRenderer<S> {
@@ -380,6 +399,7 @@ pub struct GenUiRenderer<S> {
     preset_idx: usize,
     on_preset: Option<Handler<S, usize>>,
     on_action: Option<Handler<S, String>>,
+    streaming: Option<StreamingSpec<S>>,
 }
 
 impl<S: 'static> GenUiRenderer<S> {
@@ -391,7 +411,71 @@ impl<S: 'static> GenUiRenderer<S> {
             preset_idx: preset_idx.min(2),
             on_preset: None,
             on_action: None,
+            streaming: None,
         }
+    }
+
+    /// Switches this studio renderer into live [`GenUiSession`] mode, rendering the streaming
+    /// `weft-genui` DSL pane, token-savings comparison, interactive [`GenUiView`] preview, and
+    /// bounded action log using caller-supplied `labels`.
+    pub fn streaming(mut self, session: &GenUiSession, labels: &GenUiLabels) -> Self {
+        self.streaming = Some(StreamingSpec {
+            session: session.clone(),
+            labels: labels.clone(),
+            write: None,
+            on_to_assistant: None,
+            on_open_url: None,
+            on_tool_call: None,
+            on_event: None,
+        });
+        self
+    }
+
+    /// Binds interactive preview controls in [`Self::streaming`] mode to a mutable
+    /// [`GenUiSession`] stored in `S`.
+    pub fn bind_session(mut self, write: impl Fn(&mut S) -> &mut GenUiSession + 'static) -> Self {
+        if let Some(spec) = &mut self.streaming {
+            spec.write = Some(Rc::new(write));
+        }
+        self
+    }
+
+    /// Called when the streaming preview dispatches `@ToAssistant`.
+    pub fn on_to_assistant(
+        mut self,
+        f: impl Fn(&mut S, &mut Act, String, Option<Value>, BTreeMap<String, Value>) + 'static,
+    ) -> Self {
+        if let Some(spec) = &mut self.streaming {
+            spec.on_to_assistant = Some(Rc::new(f));
+        }
+        self
+    }
+
+    /// Called when the streaming preview dispatches a safe `@OpenUrl`.
+    pub fn on_open_url(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
+        if let Some(spec) = &mut self.streaming {
+            spec.on_open_url = Some(Rc::new(f));
+        }
+        self
+    }
+
+    /// Called when the streaming preview dispatches `@CallTool` or a `Mutation`.
+    pub fn on_tool_call(mut self, f: impl Fn(&mut S, &mut Act, String, Value) + 'static) -> Self {
+        if let Some(spec) = &mut self.streaming {
+            spec.on_tool_call = Some(Rc::new(f));
+        }
+        self
+    }
+
+    /// Called for every [`GenUiActionEvent`] dispatched inside [`Self::streaming`] mode.
+    pub fn on_genui_event(
+        mut self,
+        f: impl Fn(&mut S, &mut Act, GenUiActionEvent) + 'static,
+    ) -> Self {
+        if let Some(spec) = &mut self.streaming {
+            spec.on_event = Some(Rc::new(f));
+        }
+        self
     }
 
     /// Called when switching sample streaming payloads (`0`, `1`, `2`).
@@ -408,6 +492,9 @@ impl<S: 'static> GenUiRenderer<S> {
 
     /// Builds the generative UI studio element.
     pub fn build(self, cx: &Cx) -> El<S> {
+        if let Some(spec) = self.streaming {
+            return build_streaming_studio(self.key, spec, cx);
+        }
         let t = cx.theme();
         let c = &t.colors;
         let blocks = parse_genui_dsl(&self.dsl);
@@ -586,6 +673,167 @@ impl<S: 'static> GenUiRenderer<S> {
                     .child(rendered),
             )
     }
+}
+
+fn build_streaming_studio<S: 'static>(key: Key, spec: StreamingSpec<S>, cx: &Cx) -> El<S> {
+    let t = cx.theme();
+    let c = &t.colors;
+    let labels = &spec.labels;
+    let dsl_tok = spec.session.estimated_dsl_tokens();
+    let json_tok = spec.session.estimated_json_tokens();
+    let saved_pct = spec.session.token_savings_pct();
+    let savings_str = (labels.format_token_savings)(dsl_tok, json_tok, saved_pct);
+
+    let narrow = Layout::of(cx).at_most(Breakpoint::S);
+    let mut dsl_lines = col().w_full().gap(2.0);
+    for line in spec.session.source().lines() {
+        dsl_lines = dsl_lines.child(
+            text(line.to_string())
+                .family(Family::Mono)
+                .font_size(t.text.xs.size)
+                .color(c.text_body)
+                .wrap(true),
+        );
+    }
+
+    let mut dsl_pane = card_frame(t, CardStyle::Sunken, col())
+        .key(format!("{key}:stream"))
+        .pad(t.spacing.s3)
+        .gap(t.spacing.s2)
+        .child(
+            row()
+                .w_full()
+                .align(Align::Center)
+                .gap(t.spacing.s2)
+                .child(
+                    text(labels.stream_heading.clone())
+                        .font_size(t.text.xs.size)
+                        .weight(t.text.weight.semibold)
+                        .color(c.text_muted)
+                        .grow(1.0),
+                )
+                .child(
+                    Tag::new(savings_str)
+                        .key(format!("{key}:savings"))
+                        .tone(Tone::Success)
+                        .build(cx),
+                ),
+        )
+        .child(
+            col()
+                .w_full()
+                .max_h(if narrow { 220.0 } else { 420.0 })
+                .scroll_y()
+                .child(dsl_lines),
+        );
+    dsl_pane = if narrow {
+        dsl_pane.w_full()
+    } else {
+        dsl_pane.w(0.0).grow(0.88)
+    };
+
+    let mut view = GenUiView::new(format!("{key}:view"), &spec.session, labels.clone());
+    if let Some(w) = spec.write {
+        view = view.bind(move |s| w(s));
+    }
+    if let Some(cb) = spec.on_to_assistant {
+        view = view.on_to_assistant(move |s, a, m, c_val, fv| cb(s, a, m, c_val, fv));
+    }
+    if let Some(cb) = spec.on_open_url {
+        view = view.on_open_url(move |s, a, u| cb(s, a, u));
+    }
+    if let Some(cb) = spec.on_tool_call {
+        view = view.on_tool_call(move |s, a, tool, args| cb(s, a, tool, args));
+    }
+    if let Some(cb) = spec.on_event {
+        view = view.on_event(move |s, a, ev| cb(s, a, ev));
+    }
+
+    let mut preview_pane = card_frame(t, CardStyle::Panel, col())
+        .key(format!("{key}:preview"))
+        .pad(t.spacing.s3)
+        .gap(t.spacing.s2)
+        .child(
+            text(labels.preview_heading.clone())
+                .font_size(t.text.xs.size)
+                .weight(t.text.weight.semibold)
+                .color(c.text_muted),
+        )
+        .child(view.build(cx));
+    preview_pane = if narrow {
+        preview_pane.w_full()
+    } else {
+        preview_pane.w(0.0).grow(1.32)
+    };
+
+    let mut log_pane = card_frame(t, CardStyle::Sunken, col())
+        .key(format!("{key}:log"))
+        .w_full()
+        .pad(t.spacing.s3)
+        .gap(t.spacing.s1)
+        .child(
+            row()
+                .w_full()
+                .align(Align::Center)
+                .gap(t.spacing.s2)
+                .child(
+                    text(labels.action_log_heading.clone())
+                        .font_size(t.text.xs.size)
+                        .weight(t.text.weight.semibold)
+                        .color(c.text_muted)
+                        .grow(1.0),
+                )
+                .child(
+                    text(format!("{}", spec.session.action_log().len()))
+                        .key(format!("{key}:log:count"))
+                        .family(Family::Mono)
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted),
+                ),
+        );
+    let log_entries = spec.session.action_log();
+    if log_entries.is_empty() {
+        log_pane = log_pane.child(
+            text(labels.no_actions.clone())
+                .font_size(t.text.xs.size)
+                .color(c.text_muted),
+        );
+    } else {
+        for (idx, ev) in log_entries.iter().rev().take(8).enumerate() {
+            log_pane = log_pane.child(
+                text((labels.format_action_event)(ev))
+                    .key(format!("{key}:log:{idx}"))
+                    .family(Family::Mono)
+                    .font_size(t.text.xs.size)
+                    .color(c.text_body)
+                    .wrap(true),
+            );
+        }
+    }
+
+    let split = if narrow {
+        col()
+            .w_full()
+            .gap(t.spacing.s3)
+            .child(dsl_pane)
+            .child(preview_pane)
+    } else {
+        row()
+            .w_full()
+            .align(Align::Start)
+            .gap(t.spacing.s3)
+            .child(dsl_pane)
+            .child(preview_pane)
+    };
+
+    col()
+        .key(key)
+        .role(Role::Region)
+        .label(labels.region.clone())
+        .w_full()
+        .gap(t.spacing.s3)
+        .child(split)
+        .child(log_pane)
 }
 
 // ---------------------------------------------------------------------------

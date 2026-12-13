@@ -3,9 +3,10 @@
 //! Enable optional capabilities through Cargo features:
 //! - `kit`: ready-made accessible UI components (`weft::kit`).
 //! - `md`: streaming Markdown, syntax highlighting, and diagrams (`weft::md`).
+//! - `genui`: streaming generative UI DSL, schema registry, reactive store, and wire interop (`weft::genui`).
 //! - `media`: native video, audio playback, and microphone recording (`AVFoundation` / `MediaFoundation` / Web).
 //! - `tsp`: Terminal Surface Protocol, VT500/ANSI screen, and ShellViz model (`weft::tsp`).
-//! - `full`: enables `kit`, `md`, `media`, and `tsp`.
+//! - `full`: enables `kit`, `md`, `genui`, `media`, and `tsp`.
 //!
 //! ```no_run
 //! use weft::prelude::*;
@@ -40,6 +41,11 @@ pub use weft_md as md;
 /// `tsp` feature).
 #[cfg(feature = "tsp")]
 pub use weft_tsp as tsp;
+
+/// Streaming generative UI DSL, schema registry, reactive store, and wire interop (enabled by the
+/// `genui` feature).
+#[cfg(feature = "genui")]
+pub use weft_genui as genui;
 
 /// Common types, layout builders, and widgets for everyday Weft applications.
 pub mod prelude {
