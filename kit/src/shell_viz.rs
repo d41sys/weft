@@ -760,6 +760,7 @@ impl<S: 'static> ShellViz<S> {
         .build(cx);
 
         let get_back = Rc::clone(&self.get_mut);
+        let on_sel_back = self.on_select_row.clone();
         let step_back_btn = IconButton::new(
             format!("{key_str}:step-back"),
             self.labels.step_back.clone(),
@@ -767,10 +768,21 @@ impl<S: 'static> ShellViz<S> {
         )
         .variant(ButtonVariant::Ghost)
         .size(ButtonSize::Compact)
-        .on_press(move |s, _| get_back(s).step(-1))
+        .on_press(move |s, a| {
+            let m = get_back(s);
+            let prev = m.playback().selected_row;
+            m.step(-1);
+            let next = m.playback().selected_row;
+            if next != prev
+                && let Some(cb) = &on_sel_back
+            {
+                cb(s, a, next);
+            }
+        })
         .build(cx);
 
         let get_fwd = Rc::clone(&self.get_mut);
+        let on_sel_fwd = self.on_select_row.clone();
         let step_fwd_btn = IconButton::new(
             format!("{key_str}:step-forward"),
             self.labels.step_forward.clone(),
@@ -778,10 +790,21 @@ impl<S: 'static> ShellViz<S> {
         )
         .variant(ButtonVariant::Ghost)
         .size(ButtonSize::Compact)
-        .on_press(move |s, _| get_fwd(s).step(1))
+        .on_press(move |s, a| {
+            let m = get_fwd(s);
+            let prev = m.playback().selected_row;
+            m.step(1);
+            let next = m.playback().selected_row;
+            if next != prev
+                && let Some(cb) = &on_sel_fwd
+            {
+                cb(s, a, next);
+            }
+        })
         .build(cx);
 
         let get_reset = Rc::clone(&self.get_mut);
+        let on_sel_reset = self.on_select_row.clone();
         let reset_btn = IconButton::new(
             format!("{key_str}:reset"),
             self.labels.reset.clone(),
@@ -789,7 +812,17 @@ impl<S: 'static> ShellViz<S> {
         )
         .variant(ButtonVariant::Ghost)
         .size(ButtonSize::Compact)
-        .on_press(move |s, _| get_reset(s).reset())
+        .on_press(move |s, a| {
+            let m = get_reset(s);
+            let prev = m.playback().selected_row;
+            m.reset();
+            let next = m.playback().selected_row;
+            if next != prev
+                && let Some(cb) = &on_sel_reset
+            {
+                cb(s, a, next);
+            }
+        })
         .build(cx);
 
         let get_live = Rc::clone(&self.get_mut);
@@ -916,13 +949,22 @@ impl<S: 'static> ShellViz<S> {
                     .font_size(t.text.xs.size)
                     .color(c.text_muted),
             )
-            .child(el().grow(1.0))
-            .child(
-                Tag::new(status_tag_text)
-                    .tone(tone)
-                    .size(TagSize::Small)
-                    .build(cx),
+            .child(el().grow(1.0));
+        if !self.labels.inspector_status.is_empty() {
+            head = head.child(
+                text(self.labels.inspector_status.clone())
+                    .font_size(t.text.xs.size)
+                    .weight(t.text.weight.medium)
+                    .color(c.text_muted)
+                    .shrink(0.0),
             );
+        }
+        head = head.child(
+            Tag::new(status_tag_text)
+                .tone(tone)
+                .size(TagSize::Small)
+                .build(cx),
+        );
         if let Some(dur) = row_data.duration_ms() {
             head = head.child(
                 text(fmt_ms(dur))

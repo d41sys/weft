@@ -253,22 +253,17 @@ type ModelMut<S> = Rc<dyn Fn(&mut S) -> &mut AnsiTerminalModel>;
 
 /// Validated URL filter for clickable OSC 8 terminal hyperlinks.
 ///
-/// Permits only `http://`, `https://`, and `mailto:` schemes after trimming outer whitespace,
-/// rejecting control characters, embedded whitespace, protocol-relative URLs (`//`), oversized
-/// payloads, and dangerous schemes (`javascript:`, `file:`, `data:`).
+/// Permits only `http://`, `https://`, and `mailto:` schemes after trimming outer ASCII spaces,
+/// rejecting control characters (anywhere in the raw input, including leading/trailing `\r`, `\n`,
+/// or `\t`), whitespace, protocol-relative URLs (`//`), oversized payloads, and dangerous schemes
+/// (`javascript:`, `file:`, `data:`).
 #[must_use]
 pub fn safe_open_url(raw: &str) -> Option<String> {
-    let trimmed = raw.trim();
-    if trimmed.is_empty() || trimmed.len() > MAX_SAFE_URL_BYTES {
+    if raw.len() > MAX_SAFE_URL_BYTES || raw.chars().any(char::is_control) {
         return None;
     }
-    if trimmed.starts_with("//") {
-        return None;
-    }
-    if trimmed
-        .chars()
-        .any(|c| c.is_control() || c.is_ascii_whitespace())
-    {
+    let trimmed = raw.trim_matches(' ');
+    if trimmed.is_empty() || trimmed.starts_with("//") || trimmed.chars().any(char::is_whitespace) {
         return None;
     }
     let lower_prefix: String = trimmed
@@ -1218,6 +1213,9 @@ mod tests {
         assert_eq!(safe_open_url("//evil.example/path"), None);
         assert_eq!(safe_open_url("https://a.com/\x07bell"), None);
         assert_eq!(safe_open_url("https://a.com/two words"), None);
+        assert_eq!(safe_open_url("\r\nhttps://example.com"), None);
+        assert_eq!(safe_open_url("https://example.com\n"), None);
+        assert_eq!(safe_open_url("\thttps://example.com"), None);
         assert_eq!(safe_open_url(""), None);
     }
 

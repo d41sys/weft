@@ -4701,6 +4701,7 @@ fn shell_viz_mounts_toggles_layers_playback_and_inspector() {
 
     struct S {
         viz: ShellVizModel,
+        selection_events: Vec<Option<usize>>,
     }
 
     fn labels() -> ShellVizLabels {
@@ -4795,6 +4796,7 @@ fn shell_viz_mounts_toggles_layers_playback_and_inspector() {
         col().w(620.0).pad(12.0).child(
             ShellViz::new("sv", labels(), &s.viz, |st: &mut S| &mut st.viz)
                 .height(200.0)
+                .on_select_row(|st: &mut S, _, sel| st.selection_events.push(sel))
                 .build(cx),
         )
     }
@@ -4813,6 +4815,7 @@ fn shell_viz_mounts_toggles_layers_playback_and_inspector() {
     let mut rt = Runtime::new(
         S {
             viz: ShellVizModel::new(pres),
+            selection_events: Vec::new(),
         },
         view,
         (680.0, 560.0),
@@ -4845,13 +4848,23 @@ fn shell_viz_mounts_toggles_layers_playback_and_inspector() {
         }
     );
 
-    // Step forward selects row 0 and opens the inspector.
+    // Step forward / step back / reset fire `on_select_row` and update the inspector.
     click(&mut rt, "sv:step-forward");
     assert_eq!(rt.state().viz.playback().selected_row, Some(0));
     assert!(rt.rect_of("sv:inspector").is_some());
 
+    click(&mut rt, "sv:step-forward");
+    assert_eq!(rt.state().viz.playback().selected_row, Some(1));
+
+    click(&mut rt, "sv:step-back");
+    assert_eq!(rt.state().viz.playback().selected_row, Some(0));
+
     // Play advances playback over time and stops at duration_ms.
     click(&mut rt, "sv:reset");
+    assert_eq!(
+        rt.state().selection_events,
+        vec![Some(0), Some(1), Some(0), None]
+    );
     click(&mut rt, "sv:play");
     assert!(rt.state().viz.playback().playing);
     for _ in 0..30 {
@@ -4869,6 +4882,7 @@ fn shell_viz_mounts_toggles_layers_playback_and_inspector() {
                 m.seek(400);
                 m
             },
+            selection_events: Vec::new(),
         },
         view,
         (680.0, 560.0),
