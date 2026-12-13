@@ -12,8 +12,10 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 weft-core = { path = "../core", default-features = false }
+weft-kit = { path = "../kit" }
 weft-md = { path = "../md" }
 weft-platform = { path = "../platform", default-features = false }
+weft-tsp = { path = "../tsp" }
 
 [[bin]]
 name = "markdown"
@@ -39,6 +41,27 @@ bench = false
 [[bin]]
 name = "clipboard"
 path = "fuzz_targets/clipboard.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "tsp_apc"
+path = "fuzz_targets/tsp_apc.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ansi_screen"
+path = "fuzz_targets/ansi_screen.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "tsp_el_css"
+path = "fuzz_targets/tsp_el_css.rs"
 test = false
 doc = false
 bench = false

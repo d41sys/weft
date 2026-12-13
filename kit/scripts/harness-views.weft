@@ -1,0 +1,103 @@
+# Harness telemetry, attachments, table cells, catalog picker, preferences tree,
+# annotated image overlay, and document comments workspace.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/harness-views.weft
+
+size 1100 900
+scale 1
+a11y on
+
+# 1. TableCells (Group::Data)
+press nav:group:data
+settle
+press nav:/data/table-cells
+settle
+expect page-table-cells w > 600
+press tc-act-1
+settle
+expect tc-note text = "Inspected scheduler-eu"
+
+# 2. AgentTelemetry + upgraded StatusBarItem (Group::Modules)
+press nav:group:modules
+settle
+press nav:/modules/agent-telemetry
+settle
+expect page-agent-telemetry w > 600
+press at-effort:opt:8
+settle
+expect at-note text = "Effort: Adaptive"
+press at-step-rate
+settle
+expect at-note text = "Rate: 80.9 tok/s"
+press at-sb-warn
+settle
+expect at-note text = "Opened 3 warnings"
+
+# 3. AttachmentCard
+press nav:/modules/attachment-card
+settle
+expect page-attachment-card w > 600
+press att-code:preview
+settle
+expect att-note text = "Previewed architecture.rs"
+press att-err:retry
+settle
+expect att-note text = "Retrying bundle.tar.gz"
+
+# 4. CatalogPicker (virtualized list, scope filter, confirm strip)
+press nav:/modules/catalog-picker
+settle
+expect page-catalog-picker w > 600
+press cp-demo:scope:workspace
+settle
+press cp-demo:item:tool-search
+settle
+expect cp-note text = "Pending: tool-search"
+press cp-demo:confirm
+settle
+expect cp-note text = "Confirmed: tool-search"
+
+# 5. PrefsTree (toggle, choice, number stepper, collapse)
+press nav:/modules/prefs-tree
+settle
+expect page-prefs-tree w > 600
+press pt-demo:node:auto-save:toggle
+settle
+expect pt-note text = "Updated: auto-save"
+press pt-demo:node:max-workers:inc
+settle
+expect pt-note text = "Updated: max-workers"
+press pt-demo:node:density:reset
+settle
+expect pt-note text = "Reset: density"
+
+# 6. AnnotatedImage (select step pin, toggle overlay, undo)
+press nav:/modules/annotated-image
+settle
+expect page-annotated-image w > 600
+press ai-demo:ann:7
+settle
+expect ai-note text = "Selected mark #7"
+press ai-demo:toggle
+settle
+expect ai-note text = "Overlay hidden"
+press ai-demo:toggle
+settle
+expect ai-note text = "Overlay visible"
+press ai-demo:undo
+settle
+expect ai-note text = "7 annotations"
+
+# 7. DocCommentsView (edit mode toggle, resolve thread)
+press nav:/modules/doc-comments
+settle
+expect page-doc-comments w > 600
+press dc-demo:mode
+settle
+expect dc-note text = "Edit mode"
+press dc-demo:mode
+settle
+expect dc-note text = "Preview mode"
+press dc-demo:thread:th-1:resolve
+settle
+expect dc-note text = "Thread th-1: resolved"

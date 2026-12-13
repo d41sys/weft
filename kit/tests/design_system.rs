@@ -2671,6 +2671,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "org_chart",
                 "slope_waterfall",
                 "table",
+                "table_cells",
                 "telemetry",
                 "telemetry_deck",
                 "timeline",
@@ -2684,13 +2685,18 @@ fn layer_dependency_boundaries_are_respected() {
             &[
                 "agent_chat",
                 "agent_studio",
+                "agent_telemetry",
                 "agent_ui",
                 "ai_mascot",
                 "ai_ops",
+                "annotated_image",
+                "ansi_terminal",
                 "app_patterns",
+                "attachment",
                 "board",
                 "calendar",
                 "calendar_schedule",
+                "catalog_picker",
                 "chat_ui",
                 "form",
                 "fieldset",
@@ -2701,6 +2707,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "compare_slider",
                 "composer",
                 "desktop_pro",
+                "doc_comments",
                 "document_meta",
                 "enterprise",
                 "hotkey_sheet",
@@ -2717,11 +2724,13 @@ fn layer_dependency_boundaries_are_respected() {
                 "node_graph",
                 "og_card",
                 "page",
+                "prefs_tree",
                 "prompt_grid",
                 "scene3d",
                 "router",
                 "schema",
                 "settings",
+                "shell_viz",
                 "mascot_panel",
                 "style_overlay",
                 "style_panel",
@@ -2729,9 +2738,15 @@ fn layer_dependency_boundaries_are_respected() {
                 "social",
                 "studio_collab",
                 "suggest",
+                "agent_trace",
+                "checklist",
+                "question_wizard",
+                "stacktrace",
+                "suggestions",
                 "terminal",
                 "tile_map",
                 "tokens_suite",
+                "tsp",
                 "waveform",
                 "workspace",
                 "zoom_pan",
@@ -4572,4 +4587,1314 @@ fn no_third_party_brand_names() {
         "third-party names in the sources; describe the component plainly:\n{}",
         found.join("\n")
     );
+}
+
+#[test]
+fn ansi_terminal_mounts_virtualizes_scrollback_and_handles_interactions() {
+    use weft::{KeyEvent, Point};
+    use weft_kit::{
+        AnsiTerminal, AnsiTerminalLabels, AnsiTerminalModel, CursorStyle, resolve_cell_colors,
+        safe_open_url,
+    };
+    use weft_tsp::{AnsiColor, CellAttrs};
+
+    struct S {
+        term: AnsiTerminalModel,
+        pty_bytes: Vec<u8>,
+        copied_count: usize,
+        last_link: Option<String>,
+        preview_mode: bool,
+    }
+
+    fn labels() -> AnsiTerminalLabels {
+        AnsiTerminalLabels {
+            title: "Session".into(),
+            copy: "Copy".into(),
+            copied: "Copied".into(),
+            expand: "Expand".into(),
+            collapse: "Collapse".into(),
+            jump_to_tail: "Tail".into(),
+            output_list: "Output".into(),
+        }
+    }
+
+    fn view(s: &S, cx: &Cx) -> El<S> {
+        let mut t = AnsiTerminal::new("term", labels(), &s.term, |st: &mut S| &mut st.term)
+            .height(180.0)
+            .cursor_style(CursorStyle::Bar)
+            .on_pty_input(|st: &mut S, _, bytes| st.pty_bytes.extend_from_slice(&bytes))
+            .on_open_link(|st: &mut S, _, url| st.last_link = Some(url))
+            .on_copy(|st: &mut S, _| st.copied_count += 1);
+        if s.preview_mode {
+            t = t.preview(3);
+        }
+        col().w(620.0).pad(12.0).child(t.build(cx))
+    }
+
+    let mut term = AnsiTerminalModel::new(80, 24);
+    for i in 0..400 {
+        term.feed_str(&format!("\x1b[32mline {i}\x1b[0m\r\n"));
+    }
+    assert!(term.populated_len() > 350);
+
+    let mut rt = Runtime::new(
+        S {
+            term,
+            pty_bytes: Vec::new(),
+            copied_count: 0,
+            last_link: None,
+            preview_mode: true,
+        },
+        view,
+        (680.0, 400.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+
+    // Preview collapsed -> expand button present and clickable.
+    let exp_r = rt.rect_of("term:expand").expect("expand button rect");
+    let c: Point = exp_r.center();
+    rt.pointer_move(c.x, c.y);
+    rt.pointer_down(c.x, c.y);
+    rt.pointer_up(c.x, c.y);
+    rt.frame();
+    assert!(rt.state().term.is_expanded());
+
+    // Virtualization check: 400+ rows exist, but far fewer row keys are laid out in the viewport.
+    let built_rows = (0..400)
+        .filter(|i| rt.rect_of(&format!("term:r:{i}")).is_some())
+        .count();
+    assert!(
+        built_rows > 0 && built_rows < 80,
+        "expected virtualized list to build only visible+overscan rows, built {built_rows}"
+    );
+
+    // Copy action populates clipboard and marks copied.
+    let copy_r = rt.rect_of("term:copy").expect("copy button rect");
+    rt.pointer_move(copy_r.center().x, copy_r.center().y);
+    rt.pointer_down(copy_r.center().x, copy_r.center().y);
+    rt.pointer_up(copy_r.center().x, copy_r.center().y);
+    rt.frame();
+    assert_eq!(rt.state().copied_count, 1);
+    assert!(rt.state().term.is_copied());
+    assert!(rt.clipboard().unwrap_or_default().contains("line 399"));
+
+    // Keyboard input forwarding while terminal viewport is focused.
+    rt.focus("term:viewport");
+    rt.frame();
+    rt.key_down(&KeyEvent::new("ArrowUp"));
+    rt.key_down(&KeyEvent::new("Enter"));
+    rt.frame();
+    assert_eq!(rt.state().pty_bytes, b"\x1b[A\r");
+
+    // Safe URL filtering & light/dark contrast invariant check.
+    assert!(safe_open_url("https://weft.dev").is_some());
+    assert!(safe_open_url("javascript:alert(1)").is_none());
+    for theme in [Theme::light(), Theme::dark()] {
+        let (fg, bg) = resolve_cell_colors(
+            CellAttrs {
+                fg: AnsiColor::Rgb(240, 240, 240),
+                ..CellAttrs::default()
+            },
+            &theme,
+            theme.colors.page,
+        );
+        assert!(fg.contrast(bg.unwrap_or(theme.colors.page)) >= 4.5);
+    }
+}
+
+#[test]
+fn shell_viz_mounts_toggles_layers_playback_and_inspector() {
+    use weft_kit::{ShellViz, ShellVizLabels, ShellVizModel};
+    use weft_tsp::{
+        ShellState, ShellVizEffect, ShellVizLayers, ShellVizMode, ShellVizPresentation,
+        ShellVizRow, ShellVizSegment, ShellVizWatch,
+    };
+
+    struct S {
+        viz: ShellVizModel,
+        selection_events: Vec<Option<usize>>,
+    }
+
+    fn labels() -> ShellVizLabels {
+        ShellVizLabels {
+            title: "Build".into(),
+            mode_group: "Mode".into(),
+            mode_raw: "Raw".into(),
+            mode_pseudo: "Pseudo".into(),
+            layers_group: "Layers".into(),
+            layer_color: "Color".into(),
+            layer_inline: "Inline".into(),
+            layer_idioms: "Idioms".into(),
+            layer_effects: "Effects".into(),
+            layer_unwrap: "Unwrap".into(),
+            play: "Play".into(),
+            pause: "Pause".into(),
+            step_back: "Prev".into(),
+            step_forward: "Next".into(),
+            reset: "Reset".into(),
+            live: "Live".into(),
+            scrubber: "Timeline".into(),
+            speed_group: "Speed".into(),
+            speeds: vec![(0.5, "0.5×".into()), (1.0, "1×".into()), (2.0, "2×".into())],
+            rows_list: "Steps".into(),
+            inspector_title: "Inspector".into(),
+            inspector_command: "Command".into(),
+            inspector_status: "Status".into(),
+            inspector_watches: "Watches".into(),
+            inspector_effects: "Effects".into(),
+            inspector_output: "Output".into(),
+            state_pending: "Pending".into(),
+            state_running: "Running".into(),
+            state_ok: "Ok".into(),
+            state_fail: "Fail".into(),
+            state_skipped: "Skipped".into(),
+            expand: "More".into(),
+            collapse: "Less".into(),
+        }
+    }
+
+    let pres = ShellVizPresentation {
+        title: Some("ci.sh".into()),
+        mode: ShellVizMode::Raw,
+        layers: ShellVizLayers::default(),
+        rows: vec![
+            ShellVizRow {
+                id: "s1".into(),
+                index: 0,
+                raw: "cargo check".into(),
+                pseudo: "Check workspace".into(),
+                segments: vec![ShellVizSegment {
+                    text: "cargo".into(),
+                    kind: "cmd".into(),
+                    color: None,
+                    tooltip: None,
+                }],
+                state: ShellState::Ok,
+                exit_code: Some(0),
+                started_ms: Some(0),
+                completed_ms: Some(300),
+                effects: vec![],
+                watches: vec![ShellVizWatch {
+                    name: "CRATES".into(),
+                    value: "6".into(),
+                    changed: true,
+                }],
+                output: Some("ok".into()),
+            },
+            ShellVizRow {
+                id: "s2".into(),
+                index: 1,
+                raw: "  | tee out.log".into(),
+                pseudo: "Save log".into(),
+                segments: vec![],
+                state: ShellState::Ok,
+                exit_code: Some(0),
+                started_ms: Some(300),
+                completed_ms: Some(700),
+                effects: vec![ShellVizEffect {
+                    kind: "fs_write".into(),
+                    target: "out.log".into(),
+                    detail: None,
+                }],
+                watches: vec![],
+                output: None,
+            },
+        ],
+        total_duration_ms: 700,
+    };
+
+    fn view(s: &S, cx: &Cx) -> El<S> {
+        col().w(620.0).pad(12.0).child(
+            ShellViz::new("sv", labels(), &s.viz, |st: &mut S| &mut st.viz)
+                .height(200.0)
+                .on_select_row(|st: &mut S, _, sel| st.selection_events.push(sel))
+                .build(cx),
+        )
+    }
+
+    let click = |rt: &mut Runtime<S>, key: &str| {
+        let r = rt
+            .rect_of(key)
+            .unwrap_or_else(|| panic!("missing key `{key}`"));
+        let c = r.center();
+        rt.pointer_move(c.x, c.y);
+        rt.pointer_down(c.x, c.y);
+        rt.pointer_up(c.x, c.y);
+        rt.frame();
+    };
+
+    let mut rt = Runtime::new(
+        S {
+            viz: ShellVizModel::new(pres),
+            selection_events: Vec::new(),
+        },
+        view,
+        (680.0, 560.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+
+    // Paused view sleeps cleanly at rest.
+    assert!(rt.timer_delay().is_none());
+
+    // Switch Raw -> Pseudo.
+    click(&mut rt, "sv:mode:1");
+    assert_eq!(rt.state().viz.mode(), ShellVizMode::Pseudo);
+
+    // Toggle all 5 layers.
+    click(&mut rt, "sv:layer:color");
+    click(&mut rt, "sv:layer:inline");
+    click(&mut rt, "sv:layer:idioms");
+    click(&mut rt, "sv:layer:effects");
+    click(&mut rt, "sv:layer:unwrap");
+    assert_eq!(
+        rt.state().viz.layers(),
+        ShellVizLayers {
+            color: false,
+            inline: false,
+            idioms: false,
+            effects: false,
+            unwrap: true,
+        }
+    );
+
+    // Step forward / step back / reset fire `on_select_row` and update the inspector.
+    click(&mut rt, "sv:step-forward");
+    assert_eq!(rt.state().viz.playback().selected_row, Some(0));
+    assert!(rt.rect_of("sv:inspector").is_some());
+
+    click(&mut rt, "sv:step-forward");
+    assert_eq!(rt.state().viz.playback().selected_row, Some(1));
+
+    click(&mut rt, "sv:step-back");
+    assert_eq!(rt.state().viz.playback().selected_row, Some(0));
+
+    // Play advances playback over time and stops at duration_ms.
+    click(&mut rt, "sv:reset");
+    assert_eq!(
+        rt.state().selection_events,
+        vec![Some(0), Some(1), Some(0), None]
+    );
+    click(&mut rt, "sv:play");
+    assert!(rt.state().viz.playback().playing);
+    for _ in 0..30 {
+        rt.advance(0.05);
+        rt.frame();
+    }
+    assert_eq!(rt.state().viz.playback().position_ms, 700);
+    assert!(!rt.state().viz.playback().playing);
+
+    // Reduced-motion mode mounts cleanly at a trail-glow timestamp.
+    let mut reduced_rt = Runtime::new(
+        S {
+            viz: {
+                let mut m = rt.state().viz.clone();
+                m.seek(400);
+                m
+            },
+            selection_events: Vec::new(),
+        },
+        view,
+        (680.0, 560.0),
+        1.0,
+        true,
+    );
+    reduced_rt.frame();
+    assert!(reduced_rt.rect_of("sv:item:0").is_some());
+}
+
+#[test]
+fn agent_conversation_primitives_and_upgrades_mount_and_interact() {
+    use weft_kit::{
+        AgentBody, AgentChat, AgentChatWords, AgentSession, ApprovalScope, ChatMessage,
+        ChecklistItem, ChecklistLabels, ChecklistMode, ChecklistPhase, ChecklistState,
+        ContextWords, DeliveryStatus, MessageRole, PhasedChecklist, QuestionWizard,
+        QuestionWizardLabels, ReactionItem, StackFrame, StacktraceLabels, StacktraceView,
+        SubagentLabels, SubagentRow, SubagentStats, SubagentStatus, SuggestionChip,
+        SuggestionChips, SuggestionLayout, ToolCall, ToolCallCard, ToolCallWords, ToolDetail,
+        ToolStatus, TraceFrame, TraceStatus, TraceStep, TraceTimeline, TraceTimelineLabels,
+        WizardMode, WizardOption, WizardQuestion,
+    };
+
+    struct PrimState {
+        trace_open: bool,
+        opened_src: Option<(String, usize)>,
+        frame_sel: Option<usize>,
+        frame_copied: Option<usize>,
+        wizard_questions: Vec<WizardQuestion>,
+        wizard_step: usize,
+        wizard_submitted: bool,
+        activated_chip: Option<String>,
+        checklist_done: bool,
+        checklist_mode: ChecklistMode,
+        subagent_open: bool,
+        approved_scope: Option<ApprovalScope>,
+        tool_copied: bool,
+        tool_opened: bool,
+        tool_rerun: bool,
+        reacted_id: Option<String>,
+        session: AgentSession<PrimState>,
+        chat_chip: Option<String>,
+        chat_wizard_sub: Option<String>,
+    }
+
+    let mut session: AgentSession<PrimState> = AgentSession::new();
+    session.push(
+        "e-trace",
+        AgentBody::Trace {
+            steps: vec![TraceStep::new("st1", "Plan", TraceStatus::Done).details(["step detail"])],
+            labels: TraceTimelineLabels {
+                heading: "Trace".into(),
+                done: "Done".into(),
+                ..TraceTimelineLabels::default()
+            },
+        },
+    );
+    session.push(
+        "e-stack",
+        AgentBody::Stacktrace {
+            error_type: "RuntimeError".into(),
+            message: "failed".into(),
+            frames: vec![TraceFrame::from(StackFrame::new("main", "src/main.rs:10"))],
+            selected: None,
+            labels: StacktraceLabels {
+                region: "Stack".into(),
+                ..StacktraceLabels::default()
+            },
+        },
+    );
+    session.push(
+        "e-wiz",
+        AgentBody::Questions {
+            questions: vec![
+                WizardQuestion::new("q1", "Choose", WizardMode::Single)
+                    .options([WizardOption::new("a", "Alpha")]),
+            ],
+            step: 0,
+            labels: QuestionWizardLabels {
+                title: "Ask".into(),
+                back: "Back".into(),
+                next: "Next".into(),
+                submit: "Submit".into(),
+                ..QuestionWizardLabels::default()
+            },
+        },
+    );
+    session.push(
+        "e-sug",
+        AgentBody::Suggestions {
+            label: "Follow-ups".into(),
+            chips: vec![SuggestionChip::new("more", "Tell me more")],
+            layout: SuggestionLayout::Wrap,
+        },
+    );
+    session.push(
+        "e-chk",
+        AgentBody::Checklist {
+            phases: vec![ChecklistPhase::new(
+                "ph1",
+                "Verify",
+                [ChecklistItem::new("i1", "Check", ChecklistState::Pending)],
+            )],
+            mode: ChecklistMode::Full,
+            labels: ChecklistLabels {
+                heading: "Checklist".into(),
+                compact: "Compact".into(),
+                full: "Full".into(),
+                ..ChecklistLabels::default()
+            },
+        },
+    );
+    session.push(
+        "e-sub",
+        AgentBody::Subagent {
+            name: "Helper".into(),
+            role: Some("worker".into()),
+            status: SubagentStatus::Running,
+            depth: 1,
+            thinking: Some("Working".into()),
+            active_tool: Some("search".into()),
+            retry_in: None,
+            stats: SubagentStats::new().elapsed("1.0s").tokens(500),
+            open: false,
+            labels: SubagentLabels {
+                running: "Running".into(),
+                ..SubagentLabels::default()
+            },
+        },
+    );
+
+    let init = PrimState {
+        trace_open: false,
+        opened_src: None,
+        frame_sel: Some(0),
+        frame_copied: None,
+        wizard_questions: vec![
+            WizardQuestion::new("q1", "Mode?", WizardMode::Single).options([
+                WizardOption::new("fast", "Fast"),
+                WizardOption::new("safe", "Safe"),
+            ]),
+            WizardQuestion::new("q2", "Notes?", WizardMode::FreeText).placeholder("Note"),
+        ],
+        wizard_step: 0,
+        wizard_submitted: false,
+        activated_chip: None,
+        checklist_done: false,
+        checklist_mode: ChecklistMode::Full,
+        subagent_open: false,
+        approved_scope: None,
+        tool_copied: false,
+        tool_opened: false,
+        tool_rerun: false,
+        reacted_id: None,
+        session,
+        chat_chip: None,
+        chat_wizard_sub: None,
+    };
+
+    fn prim_view(s: &PrimState, cx: &Cx) -> El<PrimState> {
+        let tool_words = ToolCallWords {
+            waiting: "Pending".into(),
+            running: "Running".into(),
+            done: "Done".into(),
+            failed: "Failed".into(),
+            cancelled: "Cancelled".into(),
+            exit: "exit".into(),
+            args: "Args".into(),
+            output: "Out".into(),
+            copy: "Copy".into(),
+            ask: "Allow?".into(),
+            approve: "Approve".into(),
+            deny: "Deny".into(),
+            approve_once: "Once".into(),
+            approve_session: "Session".into(),
+            approve_always: "Always".into(),
+            approved: "Approved".into(),
+            open: "Open".into(),
+            rerun: "Rerun".into(),
+            ..ToolCallWords::default()
+        };
+        let chat_words = AgentChatWords {
+            transcript: "Transcript".into(),
+            composer: "Composer".into(),
+            placeholder: "Type".into(),
+            send: "Send".into(),
+            stop: "Stop".into(),
+            stop_key: "esc".into(),
+            queued: "Queued".into(),
+            remove: "Remove".into(),
+            suggestions: "Menu".into(),
+            no_match: "None".into(),
+            attach: "Attach".into(),
+            allow_once: "Once".into(),
+            always_allow: "Always".into(),
+            deny: "Deny".into(),
+            retry: "Retry".into(),
+            latest: "Latest".into(),
+            sessions: "Sessions".into(),
+            new_session: "New".into(),
+            plan: "Plan".into(),
+            user: "User".into(),
+            reply: "Reply".into(),
+            replied: "Ready".into(),
+            tool: tool_words.clone(),
+            context: ContextWords::default(),
+        };
+        let call = ToolCall::new(
+            "Ran",
+            "cargo test",
+            ToolDetail::Shell {
+                command: "cargo test".into(),
+                output: "line 1\nline 2\nline 3".into(),
+                exit: Some(0),
+            },
+        )
+        .intent("Verify tests")
+        .target_kind("shell")
+        .preview_lines(2);
+
+        col()
+            .w_full()
+            .gap(8.0)
+            .child(
+                TraceTimeline::new(
+                    "t-trace",
+                    [TraceStep::new("s1", "Inspect", TraceStatus::Done)
+                        .details(["detail line"])
+                        .sources([(1, "lib.rs")])
+                        .expanded(s.trace_open)],
+                    TraceTimelineLabels {
+                        heading: "Trace".into(),
+                        done: "Done".into(),
+                        ..TraceTimelineLabels::default()
+                    },
+                )
+                .on_toggle_step(|st: &mut PrimState, _, _| st.trace_open = !st.trace_open)
+                .on_open_source(|st: &mut PrimState, _, sid, idx| st.opened_src = Some((sid, idx)))
+                .build(cx),
+            )
+            .child(
+                StacktraceView::new(
+                    "t-stack",
+                    "PanicError",
+                    "index out of bounds",
+                    [
+                        TraceFrame::new("a::b", "src/a.rs")
+                            .line(12)
+                            .column(4)
+                            .highlighted(true)
+                            .source_line("let x = v[i];"),
+                        TraceFrame::from(StackFrame::new("c::d", "src/c.rs:99")),
+                    ],
+                    StacktraceLabels {
+                        region: "Stack".into(),
+                        copy_frame: "Copy".into(),
+                        copied: "Copied".into(),
+                        app_frame: "App".into(),
+                        ..StacktraceLabels::default()
+                    },
+                )
+                .selected(s.frame_sel)
+                .copied_frame(s.frame_copied)
+                .on_select_frame(|st: &mut PrimState, _, idx| st.frame_sel = Some(idx))
+                .on_copy_frame(|st: &mut PrimState, _, idx, _| st.frame_copied = Some(idx))
+                .build(cx),
+            )
+            .child(
+                QuestionWizard::new(
+                    "t-wiz",
+                    s.wizard_questions.clone(),
+                    s.wizard_step,
+                    QuestionWizardLabels {
+                        title: "Clarify".into(),
+                        step_prefix: "Step".into(),
+                        back: "Back".into(),
+                        next: "Next".into(),
+                        submit: "Submit".into(),
+                        ..QuestionWizardLabels::default()
+                    },
+                )
+                .on_select(|st: &mut PrimState, _, qid, oid| {
+                    if let Some(q) = st.wizard_questions.iter_mut().find(|q| q.id == qid) {
+                        q.selected = vec![oid];
+                    }
+                })
+                .on_step(|st: &mut PrimState, _, step| st.wizard_step = step)
+                .on_submit(|st: &mut PrimState, _| st.wizard_submitted = true)
+                .build(cx),
+            )
+            .child(
+                SuggestionChips::new(
+                    "t-sug",
+                    "Suggestions",
+                    [
+                        SuggestionChip::new("a", "First").icon(Builtin::Zap),
+                        SuggestionChip::new("b", "Second"),
+                    ],
+                )
+                .layout(SuggestionLayout::Wrap)
+                .on_activate(|st: &mut PrimState, _, id| st.activated_chip = Some(id))
+                .build(cx),
+            )
+            .child(
+                PhasedChecklist::new(
+                    "t-chk",
+                    [ChecklistPhase::new(
+                        "p1",
+                        "Phase 1",
+                        [ChecklistItem::new(
+                            "i1",
+                            "Task",
+                            if s.checklist_done {
+                                ChecklistState::Done
+                            } else {
+                                ChecklistState::Pending
+                            },
+                        )
+                        .note("Check output")],
+                    )],
+                    ChecklistLabels {
+                        heading: "Checklist".into(),
+                        compact: "Compact".into(),
+                        full: "Full".into(),
+                        ..ChecklistLabels::default()
+                    },
+                )
+                .mode(s.checklist_mode)
+                .on_toggle_item(|st: &mut PrimState, _, _| st.checklist_done = !st.checklist_done)
+                .on_mode(|st: &mut PrimState, _, m| st.checklist_mode = m)
+                .build(cx),
+            )
+            .child(
+                SubagentRow::new(
+                    "t-sub",
+                    "Worker",
+                    SubagentStatus::Running,
+                    SubagentLabels {
+                        running: "Running".into(),
+                        tools_suffix: "tools".into(),
+                        ..SubagentLabels::default()
+                    },
+                )
+                .depth(9) // verifies clamping to 6
+                .thinking("Analyzing")
+                .active_tool("grep")
+                .retry_in("2s")
+                .stats(
+                    SubagentStats::new()
+                        .elapsed("1.5s")
+                        .tokens(1200)
+                        .tool_calls(3),
+                )
+                .open(s.subagent_open)
+                .child(text("Nested child"))
+                .on_toggle(|st: &mut PrimState, _| st.subagent_open = !st.subagent_open)
+                .build(cx),
+            )
+            .child(
+                ToolCallCard::new(
+                    "t-tool",
+                    "run_cmd",
+                    if s.approved_scope.is_some() {
+                        ToolStatus::Done
+                    } else {
+                        ToolStatus::Pending
+                    },
+                    &tool_words,
+                )
+                .intent("Execute unit tests")
+                .target_kind("shell")
+                .exit_code(0)
+                .approved(s.approved_scope)
+                .preview_lines(1)
+                .args("cargo test")
+                .result("ok line 1\nok line 2")
+                .sub_tools([text("Sub tool")])
+                .on_scoped_decision(
+                    |st: &mut PrimState, _, scope| st.approved_scope = Some(scope),
+                    |_, _| {},
+                )
+                .on_copy(|st: &mut PrimState, _| st.tool_copied = true)
+                .on_open(|st: &mut PrimState, _| st.tool_opened = true)
+                .on_rerun(|st: &mut PrimState, _| st.tool_rerun = true)
+                .build(cx),
+            )
+            .child(
+                ToolCallCard::row("t-tool-row", &call, &tool_words, |_| {
+                    unreachable!("shell row has no diff")
+                })
+                .build(cx),
+            )
+            .child(
+                ChatMessage::new(
+                    "t-msg",
+                    "Ada",
+                    MessageRole::Assistant,
+                    "12:00",
+                    "Grouped reply",
+                )
+                .continued(true)
+                .delivery(DeliveryStatus::Sent, "Sent")
+                .reactions([ReactionItem::new("up", "Like", Builtin::ThumbsUp, 2, false)])
+                .on_react(|st: &mut PrimState, _, id| st.reacted_id = Some(id))
+                .build(cx),
+            )
+            .child(
+                AgentChat::new(
+                    "t-chat",
+                    chat_words,
+                    |st: &PrimState| &st.session,
+                    |st: &mut PrimState| &mut st.session,
+                )
+                .on_suggestion(|st: &mut PrimState, _, _, chip| st.chat_chip = Some(chip))
+                .on_wizard_submit(|st: &mut PrimState, _, id| st.chat_wizard_sub = Some(id))
+                .build(s, cx)
+                .h(900.0),
+            )
+    }
+
+    let mut rt = Runtime::new(init, prim_view, (1000.0, 2600.0), 1.0, false);
+    let dl = rt.frame();
+    assert!(!dl.cmds.is_empty());
+
+    // 1. TraceTimeline expand & source open
+    assert!(rt.press_key("t-trace:step:s1"));
+    assert!(rt.state().trace_open);
+    let _ = rt.frame();
+    assert!(rt.press_key("t-trace:step:s1:src:1"));
+    assert_eq!(rt.state().opened_src, Some(("s1".into(), 1)));
+
+    // 2. StacktraceView select & copy
+    assert!(rt.press_key("t-stack:frame:1"));
+    assert_eq!(rt.state().frame_sel, Some(1));
+    assert!(rt.press_key("t-stack:copy:1"));
+    assert_eq!(rt.state().frame_copied, Some(1));
+
+    // 3. QuestionWizard select, step, submit
+    assert!(rt.press_key("t-wiz:opt:safe"));
+    assert_eq!(rt.state().wizard_questions[0].selected, vec!["safe"]);
+    assert!(rt.press_key("t-wiz:next"));
+    assert_eq!(rt.state().wizard_step, 1);
+    let _ = rt.frame();
+    assert!(rt.press_key("t-wiz:submit"));
+    assert!(rt.state().wizard_submitted);
+
+    // 4. SuggestionChips arrow-key nav & activate
+    rt.focus("t-sug:chip:a");
+    rt.key_down(&KeyEvent {
+        key: "ArrowRight".into(),
+        mods: Mods::default(),
+    });
+    assert!(rt.press_key("t-sug:chip:b"));
+    assert_eq!(rt.state().activated_chip.as_deref(), Some("b"));
+
+    // 5. PhasedChecklist toggle item & mode
+    assert!(rt.press_key("t-chk:item:i1"));
+    assert!(rt.state().checklist_done);
+    assert!(rt.press_key("t-chk:mode"));
+    assert_eq!(rt.state().checklist_mode, ChecklistMode::Compact);
+
+    // 6. SubagentRow toggle
+    assert!(rt.press_key("t-sub:toggle"));
+    assert!(rt.state().subagent_open);
+
+    // 7. Upgraded ToolCallCard scoped approval + hover actions
+    assert!(rt.press_key("t-tool:act:copy"));
+    assert!(rt.press_key("t-tool:act:open"));
+    assert!(rt.press_key("t-tool:act:rerun"));
+    assert!(rt.state().tool_copied && rt.state().tool_opened && rt.state().tool_rerun);
+    assert!(rt.press_key("t-tool:approve:session"));
+    assert_eq!(rt.state().approved_scope, Some(ApprovalScope::Session));
+
+    // 8. Upgraded ChatMessage reaction
+    assert!(rt.press_key("t-msg:reactions:up"));
+    assert_eq!(rt.state().reacted_id.as_deref(), Some("up"));
+
+    // 9. Upgraded AgentChat / AgentSession interactions on all 6 new AgentBody variants
+    assert!(rt.press_key("t-chat:e:e-trace:step:st1"));
+    assert!(rt.press_key("t-chat:e:e-stack:frame:0"));
+    assert!(rt.press_key("t-chat:e:e-wiz:opt:a"));
+    assert!(rt.press_key("t-chat:e:e-wiz:submit"));
+    assert_eq!(rt.state().chat_wizard_sub.as_deref(), Some("e-wiz"));
+    assert!(rt.press_key("t-chat:e:e-sug:chip:more"));
+    assert_eq!(rt.state().chat_chip.as_deref(), Some("more"));
+    assert!(rt.press_key("t-chat:e:e-chk:item:i1"));
+    assert!(rt.press_key("t-chat:e:e-chk:mode"));
+    assert!(rt.press_key("t-chat:e:e-sub:toggle"));
+    let _ = rt.frame();
+}
+
+#[test]
+fn harness_views_and_table_cells_mount_and_interact() {
+    use std::collections::BTreeSet;
+    use std::rc::Rc;
+
+    use weft::{Builtin, Cx, El, KeyEvent, Mods, Picture, Runtime, Theme, col};
+    use weft_kit::{
+        AnnotatedImage, AnnotatedImageLabels, Attachment, AttachmentCard, AttachmentCardLabels,
+        AttachmentState, CatalogEntry, CatalogGroup, CatalogPicker, CatalogPickerLabels,
+        CatalogPickerModel, CatalogScope, CommentEntry, CommentThreadLabels, DocCommentsLabels,
+        DocCommentsView, DocThread, EffortIndicator, EffortLabels, EffortLevel, ElapsedFormat,
+        ElapsedLabels, ElapsedTimer, ImageAnnotation, MeterPart, PrefsNode, PrefsSection,
+        PrefsTree, PrefsTreeLabels, PrefsValue, RateCounter, StatusBar, StatusBarItem,
+        TableCellAction, TableCellBadge, TableCellMeter, TableCellSpark, TableCellStatus, Tone,
+    };
+
+    struct S {
+        status_clicked: bool,
+        table_clicked: bool,
+        att_previewed: bool,
+        att_retried: bool,
+        att_removed: bool,
+        effort: EffortLevel,
+        picker: CatalogPickerModel,
+        picker_confirmed: Option<String>,
+        prefs_sections: Vec<PrefsSection>,
+        prefs_collapsed: BTreeSet<String>,
+        prefs_active: Option<String>,
+        prefs_reset_id: Option<String>,
+        annotations: Vec<ImageAnnotation>,
+        show_ann: bool,
+        ann_selected: Option<usize>,
+        doc_editing: bool,
+        doc_heading: String,
+        doc_resolved: bool,
+        pic: Picture,
+    }
+
+    fn view(s: &S, cx: &Cx) -> El<S> {
+        let effort_labels = EffortLabels::new(
+            "Effort",
+            [
+                "Off".into(),
+                "Min".into(),
+                "Low".into(),
+                "Normal".into(),
+                "Med".into(),
+                "High".into(),
+                "VHigh".into(),
+                "Max".into(),
+                "Auto".into(),
+            ],
+        );
+        let elapsed_labels = ElapsedLabels {
+            name: "Elapsed".into(),
+            seconds: "s".into(),
+            minutes: "m".into(),
+            hours: "h".into(),
+            negative_prefix: "-".into(),
+        };
+        let att_labels = AttachmentCardLabels {
+            remove: "Remove".into(),
+            preview: "Preview".into(),
+            retry: "Retry".into(),
+            uploading: "Uploading".into(),
+            ..AttachmentCardLabels::default()
+        }
+        .with_units("B", "KB", "MB", "GB");
+
+        let picker_labels = CatalogPickerLabels {
+            name: "Catalog".into(),
+            search_label: "Search".into(),
+            search_placeholder: "Search…".into(),
+            all_scopes: "All".into(),
+            empty: "Empty".into(),
+            confirm_prompt: "Apply".into(),
+            confirm_action: "Confirm".into(),
+            cancel_action: "Cancel".into(),
+            primary_action: "Select".into(),
+            clear_filters: "Clear".into(),
+            count: Rc::new(|n| format!("{n}")),
+        };
+
+        let prefs_labels = PrefsTreeLabels {
+            name: "Prefs".into(),
+            search_label: "Search".into(),
+            search_placeholder: "Filter…".into(),
+            empty: "Empty".into(),
+            reset: "Reset".into(),
+            decrease: "Dec".into(),
+            increase: "Inc".into(),
+            modified_badge: "Mod".into(),
+        };
+
+        let ann_labels = AnnotatedImageLabels {
+            name: "Capture".into(),
+            toggle_overlay: "Toggle".into(),
+            undo: "Undo".into(),
+            clear: "Clear".into(),
+            count: Rc::new(|n| format!("{n}")),
+        };
+
+        let doc_labels = DocCommentsLabels {
+            name: "Doc".into(),
+            outline_title: "Outline".into(),
+            comments_title: "Comments".into(),
+            edit: "Edit".into(),
+            preview: "Preview".into(),
+            editor_label: "Source".into(),
+            empty_comments: "None".into(),
+            thread: CommentThreadLabels {
+                name: "Thread".into(),
+                count: Rc::new(|n| format!("{n}")),
+                resolve: "Resolve".into(),
+                resolved: "Resolved".into(),
+                reply: "Reply".into(),
+                placeholder: "Reply…".into(),
+                send: "Send".into(),
+            },
+        };
+
+        let att = Attachment::new("a1", "notes.md");
+
+        col()
+            .w(960.0)
+            .gap(10.0)
+            .child(
+                StatusBar::new()
+                    .key("hv-sb")
+                    .leading(
+                        StatusBarItem::new("Build")
+                            .key("hv-sb-item")
+                            .icon(Builtin::Zap)
+                            .tone(Tone::Warning)
+                            .badge("2")
+                            .tooltip("Build warnings")
+                            .on_press(|st: &mut S, _| st.status_clicked = true),
+                    )
+                    .build(cx),
+            )
+            .child(
+                TableCellMeter::new("CPU", 0.65)
+                    .key("hv-tcm")
+                    .readout("65%")
+                    .build(cx),
+            )
+            .child(
+                TableCellMeter::new("Mix", 0.5)
+                    .key("hv-tcm-parts")
+                    .parts([
+                        MeterPart::new("A", 0.3, Tone::Accent),
+                        MeterPart::new("B", 0.2, Tone::Warning),
+                    ])
+                    .build(cx),
+            )
+            .child(
+                TableCellSpark::new("hv-tcs", "Trend", [10.0, 14.0, 12.0, 18.0])
+                    .delta("+8%")
+                    .build(cx),
+            )
+            .child(
+                TableCellStatus::new(Tone::Success, "Healthy")
+                    .key("hv-tcst")
+                    .detail("99.9%")
+                    .build(cx),
+            )
+            .child(
+                TableCellBadge::new("v1")
+                    .key("hv-tcb")
+                    .tone(Tone::Accent)
+                    .build(cx),
+            )
+            .child(
+                TableCellAction::new("hv-tca", "Open")
+                    .icon(Builtin::Eye)
+                    .tooltip("Open item")
+                    .on_press(|st: &mut S, _| st.table_clicked = true)
+                    .build(cx),
+            )
+            .child(
+                AttachmentCard::from_attachment("hv-att-ready", &att, att_labels.clone())
+                    .bytes(4096)
+                    .on_preview(|st: &mut S, _| st.att_previewed = true)
+                    .on_remove(|st: &mut S, _| st.att_removed = true)
+                    .build(cx),
+            )
+            .child(
+                AttachmentCard::new("hv-att-err", "data.bin", att_labels)
+                    .state(AttachmentState::Error("Failed".into()))
+                    .on_retry(|st: &mut S, _| st.att_retried = true)
+                    .build(cx),
+            )
+            .child(
+                EffortIndicator::new("hv-effort", s.effort, effort_labels)
+                    .selector(true)
+                    .on_change(|st: &mut S, _, lvl| st.effort = lvl)
+                    .build(cx),
+            )
+            .child(
+                ElapsedTimer::new("hv-timer", 75.0, elapsed_labels.clone())
+                    .format(ElapsedFormat::Short)
+                    .live(true)
+                    .build(cx),
+            )
+            .child(
+                ElapsedTimer::new("hv-countdown", -12.0, elapsed_labels)
+                    .format(ElapsedFormat::Clock)
+                    .build(cx),
+            )
+            .child(
+                RateCounter::new("hv-rate", 52.4, "tok/s")
+                    .trend(Some(1.5))
+                    .build(cx),
+            )
+            .child(
+                CatalogPicker::new("hv-cp", picker_labels, &s.picker, |st: &mut S| {
+                    &mut st.picker
+                })
+                .scopes([CatalogScope::new("ws", "Workspace")])
+                .tabs([("m", "Models"), ("t", "Tools")])
+                .filter_tags(["fast"])
+                .groups([CatalogGroup::new("g1", "Core")])
+                .entries([
+                    CatalogEntry::new("e1", "Alpha", "g1")
+                        .scope("ws")
+                        .tab("m")
+                        .tags(["fast"])
+                        .facts([("Ctx", "128k")]),
+                    CatalogEntry::new("e2", "Beta", "g1")
+                        .scope("ws")
+                        .tab("t")
+                        .tags(["fast"]),
+                ])
+                .height(140.0)
+                .require_confirm(true)
+                .on_confirm(|st: &mut S, _, id| st.picker_confirmed = Some(id))
+                .build(cx),
+            )
+            .child(
+                PrefsTree::new("hv-pt", prefs_labels, s.prefs_sections.clone())
+                    .collapsed(s.prefs_collapsed.iter().cloned())
+                    .active(s.prefs_active.clone())
+                    .on_toggle_section(|st: &mut S, _, id| {
+                        if !st.prefs_collapsed.remove(&id) {
+                            st.prefs_collapsed.insert(id);
+                        }
+                    })
+                    .on_focus_node(|st: &mut S, _, id| st.prefs_active = Some(id))
+                    .on_change(|st: &mut S, _, id, val| {
+                        for sec in &mut st.prefs_sections {
+                            if let Some(n) = sec.nodes.iter_mut().find(|n| n.id == id) {
+                                n.value = val.clone();
+                                n.modified = true;
+                            }
+                        }
+                    })
+                    .on_reset(|st: &mut S, _, id| st.prefs_reset_id = Some(id))
+                    .build(cx),
+            )
+            .child(
+                AnnotatedImage::new("hv-ai", s.pic.clone(), ann_labels.clone())
+                    .annotations(s.annotations.clone())
+                    .size(320.0, 180.0)
+                    .show_annotations(s.show_ann)
+                    .selected(s.ann_selected)
+                    .on_select(|st: &mut S, _, idx| st.ann_selected = Some(idx))
+                    .on_toggle_overlay(|st: &mut S, _| st.show_ann = !st.show_ann)
+                    .on_undo(|st: &mut S, _| {
+                        st.annotations.pop();
+                    })
+                    .build(cx),
+            )
+            .child(
+                // Zero-dimension canvas guard check (must not panic or emit NaN)
+                AnnotatedImage::new("hv-ai-zero", s.pic.clone(), ann_labels)
+                    .annotations([ImageAnnotation::Arrow {
+                        from: (f32::NAN, f32::INFINITY),
+                        to: (2.0, -1.0),
+                        tone: Tone::Danger,
+                        stroke: f32::NAN,
+                    }])
+                    .size(0.0, 0.0)
+                    .build(cx),
+            )
+            .child(
+                DocCommentsView::new(
+                    "hv-dc",
+                    doc_labels,
+                    "# Spec\n\n## Section A\n\nBody text.\n\n## Section B\n\nMore text.",
+                )
+                .editing(s.doc_editing)
+                .active_heading(s.doc_heading.clone())
+                .threads([DocThread::new(
+                    "t1",
+                    "section-a",
+                    [CommentEntry::new("Ada", "1m", "Review note", Tone::Accent)],
+                )
+                .resolved(s.doc_resolved)])
+                .on_toggle_edit(|st: &mut S, _| st.doc_editing = !st.doc_editing)
+                .on_jump_heading(|st: &mut S, _, id| st.doc_heading = id)
+                .on_toggle_resolved(|st: &mut S, _, _| st.doc_resolved = !st.doc_resolved)
+                .build(cx),
+            )
+    }
+
+    let state = S {
+        status_clicked: false,
+        table_clicked: false,
+        att_previewed: false,
+        att_retried: false,
+        att_removed: false,
+        effort: EffortLevel::Normal,
+        picker: CatalogPickerModel::new(),
+        picker_confirmed: None,
+        prefs_sections: vec![PrefsSection::new(
+            "s1",
+            "General",
+            [
+                PrefsNode::new("n-toggle", "Flag", PrefsValue::Toggle(false)).modified(true),
+                PrefsNode::new(
+                    "n-choice",
+                    "Mode",
+                    PrefsValue::Choice {
+                        selected: "a".into(),
+                        options: vec![("a".into(), "A".into()), ("b".into(), "B".into())],
+                    },
+                ),
+                PrefsNode::new(
+                    "n-multi",
+                    "Tags",
+                    PrefsValue::MultiChoice {
+                        selected: vec!["x".into()],
+                        options: vec![("x".into(), "X".into()), ("y".into(), "Y".into())],
+                    },
+                ),
+                PrefsNode::new(
+                    "n-text",
+                    "Name",
+                    PrefsValue::Text {
+                        value: "hello".into(),
+                        placeholder: String::new(),
+                    },
+                ),
+                PrefsNode::new(
+                    "n-num",
+                    "Limit",
+                    PrefsValue::Number {
+                        value: 2.0,
+                        min: 1.0,
+                        max: 4.0,
+                        step: 1.0,
+                        unit: "x".into(),
+                    },
+                ),
+            ],
+        )],
+        prefs_collapsed: BTreeSet::new(),
+        prefs_active: Some("n-toggle".into()),
+        prefs_reset_id: None,
+        annotations: vec![
+            ImageAnnotation::Pen {
+                points: vec![(0.1, 0.1), (0.2, 0.2)],
+                tone: Tone::Accent,
+                stroke: 2.0,
+            },
+            ImageAnnotation::Marker {
+                points: vec![(0.2, 0.3), (0.6, 0.3)],
+                tone: Tone::Warning,
+                stroke: 10.0,
+            },
+            ImageAnnotation::Box {
+                x: 0.1,
+                y: 0.2,
+                w: 0.3,
+                h: 0.3,
+                tone: Tone::Success,
+                stroke: 2.0,
+            },
+            ImageAnnotation::Ellipse {
+                cx: 0.5,
+                cy: 0.5,
+                rx: 0.1,
+                ry: 0.1,
+                tone: Tone::Accent,
+                stroke: 2.0,
+            },
+            ImageAnnotation::Arrow {
+                from: (0.1, 0.8),
+                to: (0.4, 0.6),
+                tone: Tone::Danger,
+                stroke: 2.0,
+            },
+            ImageAnnotation::Redact {
+                x: 0.6,
+                y: 0.6,
+                w: 0.2,
+                h: 0.1,
+            },
+            ImageAnnotation::Step {
+                x: 0.5,
+                y: 0.2,
+                number: 1,
+                tone: Tone::Accent,
+            },
+            ImageAnnotation::Text {
+                x: 0.5,
+                y: 0.4,
+                body: "Note".into(),
+                tone: Tone::Warning,
+            },
+        ],
+        show_ann: true,
+        ann_selected: None,
+        doc_editing: false,
+        doc_heading: String::new(),
+        doc_resolved: false,
+        pic: Picture::from_bytes(Vec::<u8>::new()),
+    };
+
+    for theme in [Theme::light(), Theme::dark()] {
+        let mut rt = Runtime::new(
+            S {
+                status_clicked: false,
+                table_clicked: false,
+                att_previewed: false,
+                att_retried: false,
+                att_removed: false,
+                effort: state.effort,
+                picker: state.picker.clone(),
+                picker_confirmed: None,
+                prefs_sections: state.prefs_sections.clone(),
+                prefs_collapsed: BTreeSet::new(),
+                prefs_active: state.prefs_active.clone(),
+                prefs_reset_id: None,
+                annotations: state.annotations.clone(),
+                show_ann: true,
+                ann_selected: None,
+                doc_editing: false,
+                doc_heading: String::new(),
+                doc_resolved: false,
+                pic: state.pic.clone(),
+            },
+            view,
+            (1024.0, 2600.0),
+            1.0,
+            false,
+        );
+        rt.set_theme(theme);
+        let dl = rt.frame();
+        assert!(!dl.cmds.is_empty());
+
+        // StatusBar upgraded item + TableCellAction
+        assert!(rt.press_key("hv-sb-item"));
+        assert!(rt.state().status_clicked);
+        assert!(rt.press_key("hv-tca"));
+        assert!(rt.state().table_clicked);
+
+        // AttachmentCard actions
+        assert!(rt.press_key("hv-att-ready:preview"));
+        assert!(rt.state().att_previewed);
+        assert!(rt.press_key("hv-att-ready:remove"));
+        assert!(rt.state().att_removed);
+        assert!(rt.press_key("hv-att-err:retry"));
+        assert!(rt.state().att_retried);
+
+        // EffortIndicator selector + keyboard step
+        assert!(rt.press_key("hv-effort:opt:7"));
+        assert_eq!(rt.state().effort, EffortLevel::Max);
+        rt.focus("hv-effort:cycle");
+        rt.key_down(&KeyEvent {
+            key: "ArrowRight".into(),
+            mods: Mods::default(),
+        });
+        assert_eq!(rt.state().effort, EffortLevel::Adaptive);
+
+        // CatalogPicker confirm strip flow
+        assert!(rt.press_key("hv-cp:item:e1"));
+        assert_eq!(rt.state().picker.confirming(), Some("e1"));
+        let _ = rt.frame();
+        assert!(rt.press_key("hv-cp:confirm"));
+        assert_eq!(rt.state().picker_confirmed.as_deref(), Some("e1"));
+
+        // PrefsTree interactions + keyboard nav
+        assert!(rt.press_key("hv-pt:node:n-toggle:toggle"));
+        assert!(rt.press_key("hv-pt:node:n-choice:opt:b"));
+        assert!(rt.press_key("hv-pt:node:n-multi:mopt:y"));
+        assert!(rt.press_key("hv-pt:node:n-num:inc"));
+        assert!(rt.press_key("hv-pt:node:n-toggle:reset"));
+        assert_eq!(rt.state().prefs_reset_id.as_deref(), Some("n-toggle"));
+        rt.focus("hv-pt");
+        rt.key_down(&KeyEvent {
+            key: "ArrowDown".into(),
+            mods: Mods::default(),
+        });
+        assert_eq!(rt.state().prefs_active.as_deref(), Some("n-choice"));
+
+        // AnnotatedImage select, toggle, undo
+        assert!(rt.press_key("hv-ai:ann:6"));
+        assert_eq!(rt.state().ann_selected, Some(6));
+        assert!(rt.press_key("hv-ai:toggle"));
+        assert!(!rt.state().show_ann);
+        assert!(rt.press_key("hv-ai:undo"));
+        assert_eq!(rt.state().annotations.len(), 7);
+
+        // DocCommentsView edit toggle & thread resolve
+        assert!(rt.press_key("hv-dc:mode"));
+        assert!(rt.state().doc_editing);
+        assert!(rt.press_key("hv-dc:thread:t1:resolve"));
+        assert!(rt.state().doc_resolved);
+    }
 }

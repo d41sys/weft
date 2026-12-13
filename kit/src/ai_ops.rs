@@ -1,12 +1,12 @@
 //! AI operations, evaluation, and citation components:
 //! [`ContextMeter`], [`CheckpointBar`], [`AutonomyDial`], [`AgentHandoffCard`],
-//! [`TestResultsPanel`], and [`InlineCitationCard`].
+//! [`TestResultsPanel`], [`InlineCitationCard`], and [`SubagentRow`].
 
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, ColorExt, Cx, El, Family, Key, KeyEvent, Role, col, el, icon, row, text,
-    wrap_row,
+    Act, Align, Builtin, Color, ColorExt, Cx, El, Family, Key, KeyEvent, Role, col, el, icon, row,
+    text, wrap_row,
 };
 
 use crate::agent_ui::SourceCitation;
@@ -15,10 +15,10 @@ use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, Travel, control_border, eased_height, reveal_slip, switch_in, tone_color,
-    tone_ink,
+    Action, Handler, Press, Pressing, Travel, control_border, disclosure_body, eased_height, held,
+    hover, pressable, quick, reveal_slip, shimmer_text, switch_in, tone_color, tone_ink,
 };
-use crate::progress::ProgressCircle;
+use crate::progress::{ProgressCircle, Spinner};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::{Tag, TagSize};
 use crate::telemetry::{CategoryBar, CategorySlice};
@@ -1612,6 +1612,452 @@ impl<S: 'static> InlineCitationCard<S> {
         }
 
         root
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 7. SubagentRow (Hierarchical subagent row with live status, depth rails, and child slot)
+// ---------------------------------------------------------------------------
+
+/// Lifecycle state of a delegated subagent inside [`SubagentRow`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SubagentStatus {
+    /// Queued and awaiting start.
+    #[default]
+    Pending,
+    /// Actively executing.
+    Running,
+    /// Completed successfully.
+    Done,
+    /// Failed with an error.
+    Failed,
+    /// Cancelled before completion.
+    Aborted,
+    /// Alive and waiting for work.
+    Idle,
+    /// Suspended/paused while another branch runs.
+    Parked,
+}
+
+impl SubagentStatus {
+    /// Semantic [`Tone`] paired with this subagent status.
+    pub fn tone(self) -> Tone {
+        match self {
+            SubagentStatus::Pending | SubagentStatus::Idle => Tone::Neutral,
+            SubagentStatus::Running => Tone::Accent,
+            SubagentStatus::Done => Tone::Success,
+            SubagentStatus::Failed => Tone::Danger,
+            SubagentStatus::Aborted | SubagentStatus::Parked => Tone::Warning,
+        }
+    }
+
+    /// Vector icon paired with this subagent status.
+    pub fn icon(self) -> Builtin {
+        match self {
+            SubagentStatus::Pending => Builtin::Clock,
+            SubagentStatus::Running => Builtin::Bot,
+            SubagentStatus::Done => Builtin::CircleCheck,
+            SubagentStatus::Failed => Builtin::CircleAlert,
+            SubagentStatus::Aborted => Builtin::CircleX,
+            SubagentStatus::Idle => Builtin::Circle,
+            SubagentStatus::Parked => Builtin::Pause,
+        }
+    }
+}
+
+/// Optional runtime counters shown on a [`SubagentRow`].
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SubagentStats {
+    /// Formatted elapsed duration (e.g. `"4.2s"`).
+    pub elapsed: Option<String>,
+    /// Tokens consumed by this subagent.
+    pub tokens: Option<u32>,
+    /// Number of tool calls made by this subagent.
+    pub tool_calls: Option<u32>,
+}
+
+impl SubagentStats {
+    /// Creates an empty stats bundle.
+    pub fn new() -> SubagentStats {
+        SubagentStats::default()
+    }
+
+    /// Sets formatted elapsed duration.
+    pub fn elapsed(mut self, duration: impl Into<String>) -> Self {
+        self.elapsed = Some(duration.into());
+        self
+    }
+
+    /// Sets token count.
+    pub fn tokens(mut self, tokens: u32) -> Self {
+        self.tokens = Some(tokens);
+        self
+    }
+
+    /// Sets tool-call count.
+    pub fn tool_calls(mut self, calls: u32) -> Self {
+        self.tool_calls = Some(calls);
+        self
+    }
+}
+
+/// Caller-supplied words for a [`SubagentRow`] (the kit carries no strings of its own).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SubagentLabels {
+    /// Word for [`SubagentStatus::Pending`].
+    pub pending: String,
+    /// Word for [`SubagentStatus::Running`].
+    pub running: String,
+    /// Word for [`SubagentStatus::Done`].
+    pub done: String,
+    /// Word for [`SubagentStatus::Failed`].
+    pub failed: String,
+    /// Word for [`SubagentStatus::Aborted`].
+    pub aborted: String,
+    /// Word for [`SubagentStatus::Idle`].
+    pub idle: String,
+    /// Word for [`SubagentStatus::Parked`].
+    pub parked: String,
+    /// Optional suffix appended after the tool-call count (e.g. `"tools"`).
+    pub tools_suffix: String,
+}
+
+impl SubagentLabels {
+    /// Returns the caller-supplied word for `status`.
+    pub fn status(&self, status: SubagentStatus) -> &str {
+        match status {
+            SubagentStatus::Pending => &self.pending,
+            SubagentStatus::Running => &self.running,
+            SubagentStatus::Done => &self.done,
+            SubagentStatus::Failed => &self.failed,
+            SubagentStatus::Aborted => &self.aborted,
+            SubagentStatus::Idle => &self.idle,
+            SubagentStatus::Parked => &self.parked,
+        }
+    }
+}
+
+/// Nested subagent execution row with depth guide rails (`0..=6`), 7-state lifecycle indicator,
+/// live thinking line, active tool badge, retry countdown, stats, and collapsible child slot.
+///
+/// Keys emitted:
+/// - `<key>` — root wrapper
+/// - `<key>:toggle` — header toggle button (when expandable or `on_toggle` is set)
+/// - `<key>:body` — collapsible child slot wrapper
+pub struct SubagentRow<S> {
+    key: Key,
+    name: String,
+    role: Option<String>,
+    status: SubagentStatus,
+    labels: SubagentLabels,
+    depth: u8,
+    thinking: Option<String>,
+    active_tool: Option<String>,
+    retry_in: Option<String>,
+    stats: SubagentStats,
+    open: bool,
+    child: Option<El<S>>,
+    on_toggle: Option<Action<S>>,
+}
+
+impl<S: 'static> SubagentRow<S> {
+    /// Creates a subagent row named `name` in `status` using caller-supplied `labels`.
+    pub fn new(
+        key: impl Into<Key>,
+        name: impl Into<String>,
+        status: SubagentStatus,
+        labels: SubagentLabels,
+    ) -> SubagentRow<S> {
+        SubagentRow {
+            key: key.into(),
+            name: name.into(),
+            role: None,
+            status,
+            labels,
+            depth: 0,
+            thinking: None,
+            active_tool: None,
+            retry_in: None,
+            stats: SubagentStats::default(),
+            open: false,
+            child: None,
+            on_toggle: None,
+        }
+    }
+
+    /// Sets an optional role or model subtitle badge.
+    pub fn role(mut self, role: impl Into<String>) -> Self {
+        self.role = Some(role.into());
+        self
+    }
+
+    /// Sets the nesting depth (`0..=6`) rendered as vertical indentation guide rails.
+    pub fn depth(mut self, depth: u8) -> Self {
+        self.depth = depth.min(6);
+        self
+    }
+
+    /// Sets a live thinking/activity line shown below the row header.
+    pub fn thinking(mut self, line: impl Into<String>) -> Self {
+        self.thinking = Some(line.into());
+        self
+    }
+
+    /// Sets an active tool badge pill.
+    pub fn active_tool(mut self, tool: impl Into<String>) -> Self {
+        self.active_tool = Some(tool.into());
+        self
+    }
+
+    /// Sets a retry countdown string (e.g. `"3s"`) shown as a warning badge.
+    pub fn retry_in(mut self, countdown: impl Into<String>) -> Self {
+        self.retry_in = Some(countdown.into());
+        self
+    }
+
+    /// Sets optional runtime counters (elapsed time, tokens, tool calls).
+    pub fn stats(mut self, stats: SubagentStats) -> Self {
+        self.stats = stats;
+        self
+    }
+
+    /// Sets whether the collapsible child slot is open.
+    pub fn open(mut self, open: bool) -> Self {
+        self.open = open;
+        self
+    }
+
+    /// Attaches a collapsible child element (for example nested subagent rows or tool calls).
+    pub fn child(mut self, child: El<S>) -> Self {
+        self.child = Some(child);
+        self
+    }
+
+    /// Invoked when the row header is pressed to expand or collapse its child slot.
+    pub fn on_toggle(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.on_toggle = Some(Rc::new(f));
+        self
+    }
+
+    /// Builds the subagent row element.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let k = self.key.as_str().to_owned();
+        let tone = self.status.tone();
+        let status_word = self.labels.status(self.status);
+        let expandable = self.child.is_some() || self.on_toggle.is_some();
+
+        let status_mark = if self.status == SubagentStatus::Running {
+            Spinner::new(format!("{k}:spin"), status_word)
+                .size(14.0)
+                .tone(Tone::Accent)
+                .build(cx)
+        } else {
+            icon(self.status.icon())
+                .size(14.0)
+                .color(tone_color(t, tone))
+                .el()
+        };
+
+        let mut head = row()
+            .w_full()
+            .align(Align::Center)
+            .gap(t.spacing.s2)
+            .child(
+                el().size(16.0, 16.0)
+                    .shrink(0.0)
+                    .center()
+                    .a11y_hidden(true)
+                    .child(status_mark),
+            )
+            .child(
+                text(self.name.clone())
+                    .font_size(t.text.sm.size)
+                    .weight(t.text.weight.semibold)
+                    .color(c.text_strong)
+                    .max_lines(1),
+            );
+
+        if let Some(role) = &self.role {
+            head = head.child(
+                Tag::new(role.clone())
+                    .tone(Tone::Neutral)
+                    .size(TagSize::Small)
+                    .build(cx),
+            );
+        }
+        if let Some(tool) = &self.active_tool {
+            head = head.child(
+                Tag::new(tool.clone())
+                    .icon(Builtin::Wrench)
+                    .tone(Tone::Accent)
+                    .size(TagSize::Small)
+                    .build(cx),
+            );
+        }
+        if let Some(retry) = &self.retry_in {
+            head = head.child(
+                Tag::new(retry.clone())
+                    .icon(Builtin::Clock)
+                    .tone(Tone::Warning)
+                    .size(TagSize::Small)
+                    .build(cx),
+            );
+        }
+
+        head = head.child(el().grow(1.0));
+
+        if let Some(calls) = self.stats.tool_calls {
+            let calls_text = if self.labels.tools_suffix.is_empty() {
+                calls.to_string()
+            } else {
+                format!("{calls} {}", self.labels.tools_suffix)
+            };
+            head = head.child(
+                text(calls_text)
+                    .family(Family::Mono)
+                    .font_size(t.text.xs.size)
+                    .color(c.text_muted)
+                    .wrap(false),
+            );
+        }
+        if let Some(tokens) = self.stats.tokens {
+            head = head.child(
+                text(fmt_tokens(tokens))
+                    .family(Family::Mono)
+                    .font_size(t.text.xs.size)
+                    .color(c.text_muted)
+                    .wrap(false),
+            );
+        }
+        if let Some(elapsed) = &self.stats.elapsed {
+            head = head.child(
+                text(elapsed.clone())
+                    .family(Family::Mono)
+                    .font_size(t.text.xs.size)
+                    .color(c.text_muted)
+                    .wrap(false),
+            );
+        }
+        if !status_word.is_empty() {
+            head = head.child(
+                Tag::new(status_word.to_string())
+                    .tone(tone)
+                    .size(TagSize::Small)
+                    .build(cx),
+            );
+        }
+        if expandable {
+            head = head.child(
+                icon(if self.open {
+                    Builtin::ChevronDown
+                } else {
+                    Builtin::ChevronRight
+                })
+                .size(13.0)
+                .color(c.text_muted)
+                .el()
+                .shrink(0.0)
+                .a11y_hidden(true),
+            );
+        }
+
+        let head_el = if expandable {
+            let mut btn = head
+                .key(format!("{k}:toggle"))
+                .role(Role::Button)
+                .label(self.name.clone())
+                .value_text(status_word.to_string())
+                .expanded(self.open)
+                .pad_xy(t.spacing.s3, t.spacing.s2)
+                .radius(t.radii.medium)
+                .fill(Color::TRANSPARENT)
+                .hover_fill(hover(t))
+                .pressed_fill(held(t))
+                .press(t, Press::Card)
+                .animate(quick(t));
+            if let Some(cb) = self.on_toggle {
+                btn = btn.on_press_with(move |s, a| cb(s, a));
+            }
+            pressable(t, btn, false)
+        } else {
+            head.pad_xy(t.spacing.s3, t.spacing.s2)
+        };
+
+        let mut card = card_frame(t, CardStyle::Panel, col())
+            .role(Role::Group)
+            .label(self.name)
+            .value_text(status_word.to_string())
+            .grow(1.0)
+            .min_w(0.0)
+            .border(
+                1.0,
+                match self.status {
+                    SubagentStatus::Running => c.accent.with_alpha(0.45),
+                    SubagentStatus::Failed => c.danger.with_alpha(0.45),
+                    _ => c.line,
+                },
+            )
+            .child(head_el);
+
+        if let Some(thought) = &self.thinking {
+            let line = if self.status == SubagentStatus::Running {
+                shimmer_text(
+                    cx,
+                    Key::from(format!("{k}:thinking")),
+                    thought,
+                    Family::Text,
+                    t.text.xs.size,
+                    t.text.weight.medium,
+                    c.text_muted,
+                )
+            } else {
+                text(thought.clone())
+                    .key(format!("{k}:thinking"))
+                    .font_size(t.text.xs.size)
+                    .color(c.text_muted)
+                    .max_lines(2)
+            };
+            card = card.child(
+                row()
+                    .w_full()
+                    .pad_edges(weft::Edges {
+                        top: 0.0,
+                        right: t.spacing.s3,
+                        bottom: t.spacing.s2,
+                        left: t.spacing.s3 + 24.0,
+                    })
+                    .child(line.grow(1.0).min_w(0.0)),
+            );
+        }
+
+        let child_body = self.open.then_some(self.child).flatten().map(|inner| {
+            col()
+                .w_full()
+                .pad_edges(weft::Edges {
+                    top: 0.0,
+                    right: t.spacing.s2,
+                    bottom: t.spacing.s2,
+                    left: t.spacing.s2,
+                })
+                .gap(t.spacing.s2)
+                .child(Divider::horizontal().build(cx))
+                .child(inner)
+        });
+        card = card.child(disclosure_body(format!("{k}:body"), t, child_body));
+
+        let mut outer = row().key(self.key).w_full().align(Align::Stretch).gap(0.0);
+        for _ in 0..self.depth {
+            outer = outer.child(
+                el().w(16.0)
+                    .shrink(0.0)
+                    .align(Align::Center)
+                    .a11y_hidden(true)
+                    .child(el().w(1.5).h_full().fill(c.line)),
+            );
+        }
+        outer.child(card)
     }
 }
 
