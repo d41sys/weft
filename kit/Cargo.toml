@@ -13,6 +13,7 @@ name = "kit-gallery"
 path = "gallery/main.rs"
 
 [dependencies]
+serde_json.workspace = true
 weft = { package = "weft-core", version = "0.1.0", path = "../core", default-features = false }
 weft-md.workspace = true
 weft-tsp.workspace = true
@@ -20,7 +21,6 @@ weft-tsp.workspace = true
 [dev-dependencies]
 accesskit.workspace = true
 weft-gfx.workspace = true
-serde_json.workspace = true
 
 [lints]
 workspace = true

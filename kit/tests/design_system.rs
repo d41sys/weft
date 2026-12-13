@@ -2746,6 +2746,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "terminal",
                 "tile_map",
                 "tokens_suite",
+                "tsp",
                 "waveform",
                 "workspace",
                 "zoom_pan",

@@ -260,6 +260,7 @@ mod trace_waterfall;
 mod transfer;
 mod tree;
 mod tree_table;
+mod tsp;
 mod typography;
 mod visually_hidden;
 mod waveform;
@@ -655,6 +656,15 @@ pub use trace_waterfall::{TraceLabels, TraceSpan, TraceWaterfall, trace_ticks, t
 pub use transfer::{Transfer, TransferItem, TransferModel};
 pub use tree::{Expand, FileTree, Load, Tree, TreeModel, TreeMove, TreeNode};
 pub use tree_table::{TreeTable, TreeTableRow};
+pub use tsp::{
+    BlockSlotFn, CssDecl, CssDisplay, CssParseError, CssRule, CssSelector, ElNode, ElParseError,
+    ElTag, MAX_CACHED_PICTURES, MAX_CACHED_SUBMODELS, MAX_CSS_BYTES, MAX_CSS_DECLS_PER_RULE,
+    MAX_CSS_RULES, MAX_EL_ATTRS, MAX_EL_BYTES, MAX_EL_CHILDREN, MAX_EL_DEPTH, MAX_EL_NODES,
+    MAX_OUTBOUND_EVENTS, MAX_RENDER_DEPTH, MAX_RENDER_NODES, MAX_UI_STATE_ENTRIES, ResolvedCss,
+    ScopedStyleSheet, TerminalSurfaces, TerminalSurfacesLabels, TspHostModel, TspNodeState,
+    parse_css_color, parse_el_json, parse_el_tree, parse_inline_style, parse_scoped_css,
+    resolve_el_css,
+};
 pub use typography::{Heading, Text, TextInk, TypeSize, TypeWeight};
 pub use visually_hidden::VisuallyHidden;
 pub use waveform::{Waveform, fmt_mmss};
@@ -939,14 +949,14 @@ pub mod modules {
         TestCaseEntry, TestCaseStatus, TestResultsPanel, checkpoint_delta_summary,
         context_utilization_pct, filter_test_cases, fmt_tokens, test_pass_rate,
     };
+    pub use crate::annotated_image::{
+        AnnotatedImage, AnnotatedImageLabels, ImageAnnotation, MAX_ANNOTATION_POINTS,
+        MAX_ANNOTATIONS, sanitize_norm,
+    };
     pub use crate::ansi_terminal::{
         AnsiTerminal, AnsiTerminalLabels, AnsiTerminalModel, CursorStyle, encode_key_event,
         encode_paste_bytes, ensure_ansi_contrast, resolve_ansi_color, resolve_cell_colors,
         safe_open_url,
-    };
-    pub use crate::annotated_image::{
-        AnnotatedImage, AnnotatedImageLabels, ImageAnnotation, MAX_ANNOTATION_POINTS,
-        MAX_ANNOTATIONS, sanitize_norm,
     };
     pub use crate::app_patterns::{
         AnchorToc, BillingCycle, CommentEntry, CommentThread, CommentThreadLabels, NavigationRail,
@@ -1073,6 +1083,15 @@ pub mod modules {
         DesignSystemGallery, LedgerEntry, LedgerStatus, McpCatalogCard, McpToolSpec, SystemProfile,
         TokenGroup, TokenParityTable, TokenVariable, TransactionLedger, ledger_net_total,
         token_parity_counts,
+    };
+    pub use crate::tsp::{
+        BlockSlotFn, CssDecl, CssDisplay, CssParseError, CssRule, CssSelector, ElNode,
+        ElParseError, ElTag, MAX_CACHED_PICTURES, MAX_CACHED_SUBMODELS, MAX_CSS_BYTES,
+        MAX_CSS_DECLS_PER_RULE, MAX_CSS_RULES, MAX_EL_ATTRS, MAX_EL_BYTES, MAX_EL_CHILDREN,
+        MAX_EL_DEPTH, MAX_EL_NODES, MAX_OUTBOUND_EVENTS, MAX_RENDER_DEPTH, MAX_RENDER_NODES,
+        MAX_UI_STATE_ENTRIES, ResolvedCss, ScopedStyleSheet, TerminalSurfaces,
+        TerminalSurfacesLabels, TspHostModel, TspNodeState, parse_css_color, parse_el_json,
+        parse_el_tree, parse_inline_style, parse_scoped_css, resolve_el_css,
     };
     pub use crate::waveform::{Waveform, fmt_mmss};
     pub use crate::workspace::{

@@ -9,6 +9,7 @@ mod live_tiles;
 mod navigation;
 mod social;
 mod spatial;
+mod terminal_surfaces;
 mod terminal_views;
 
 pub use live_tiles::go_online;
@@ -22,7 +23,7 @@ use weft_kit::{
     ComposerModel, CursorStyle, DateValue, DocumentMeta, GeoPoint, KanbanColumn, LineSelection,
     MapView, MascotState, MediaItem, MediaKind, MediaUploadModel, MediaViewMode, MegaMenuModel,
     Mesh, OrbitCamera, ReactionItem, RichTextEditor, RichTextModel, ShellVizModel, SliderModel,
-    TerminalLine, TerminalModel, Tone, VoiceState, WorkspaceModel, WorkspaceTab,
+    TerminalLine, TerminalModel, Tone, TspHostModel, VoiceState, WorkspaceModel, WorkspaceTab,
 };
 use weft_md::Markdown;
 
@@ -105,6 +106,9 @@ pub struct ModulesAState {
     pub shell_viz: ShellVizModel,
     pub shell_viz_preview: ShellVizModel,
     pub shell_viz_last: String,
+    pub tsp_host: Box<TspHostModel>,
+    pub tsp_mode: usize,
+    pub tsp_last_event: String,
     pub inspector_filter: String,
     pub inspector_closed: Vec<String>,
     pub opacity: SliderModel,
@@ -284,6 +288,9 @@ impl Default for ModulesAState {
             shell_viz: terminal_views::sample_shell_viz_model(),
             shell_viz_preview: terminal_views::sample_shell_viz_model(),
             shell_viz_last: "Step 2 selected".into(),
+            tsp_host: terminal_surfaces::sample_tsp_host(),
+            tsp_mode: 0,
+            tsp_last_event: "Inline surface ready — click Ship release or switch modes".into(),
             inspector_filter: String::new(),
             inspector_closed: Vec::new(),
             opacity: SliderModel::new(0.8),
@@ -391,6 +398,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "terminal" => code::terminal(s, cx),
         "ansi-terminal" => terminal_views::ansi_terminal(s, cx),
         "shell-viz" => terminal_views::shell_viz(s, cx),
+        "terminal-surfaces" => terminal_surfaces::terminal_surfaces(s, cx),
         "inspector" => apps::inspector(s, cx),
         "node-graph" => spatial::node_graph(s, cx),
         "schematic" => spatial::schematic(s, cx),

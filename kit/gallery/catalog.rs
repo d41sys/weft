@@ -2469,6 +2469,14 @@ pub static ENTRIES: &[Entry] = &[
         &["ShellViz"],
     ),
     e(
+        "terminal-surfaces",
+        "TerminalSurfaces",
+        Group::Modules,
+        "Complete 77-kind Terminal Surface Protocol v1 host renderer supporting inline, screen (main, aside, dock, layer), and flow surfaces plus allowlisted HTML/CSS forms.",
+        "tsp terminal surface protocol host inline screen flow el css",
+        &["TerminalSurfaces"],
+    ),
+    e(
         "inspector",
         "Inspector",
         Group::Modules,

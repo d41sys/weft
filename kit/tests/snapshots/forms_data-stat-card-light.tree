@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft kit"
-   text @29,53,214,16 t="335 components"
+   text @29,53,214,16 t="349 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,1290
-   navigation #nav @21,133,230,2036 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1324
+   navigation #nav @21,133,230,2070 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -65,8 +65,8 @@ generic @0,0,1100,900
     button #nav:group:data @21,601,230,32 lb="Data" tab
      text @31,609,188,16 t="Data"
      image @227,610,14,14 deco
-    generic #nav:group:data:wrap @21,635,230,1426
-     generic #nav:group:data:body @21,635,230,1426
+    generic #nav:group:data:wrap @21,635,230,1460
+     generic #nav:group:data:body @21,635,230,1460
       link #nav:/data/bar-chart @21,635,230,32 lb="BarChart" tab
        text @47,643,194,16 t="BarChart"
       link #nav:/data/line-chart @21,669,230,32 lb="LineChart" tab
@@ -151,18 +151,20 @@ generic @0,0,1100,900
        text @47,2003,194,16 t="Diff"
       link #nav:/data/chart-parts @21,2029,230,32 lb="ChartParts" tab
        text @47,2037,194,16 t="ChartParts"
-    button #nav:group:effects @21,2063,230,32 lb="Effects" tab
-     text @31,2071,188,16 t="Effects"
-     image @227,2072,14,14 deco
-    generic #nav:group:effects:wrap @21,2097,230,0
-    button #nav:group:modules @21,2099,230,32 lb="Modules" tab
-     text @31,2107,188,16 t="Modules"
-     image @227,2108,14,14 deco
-    generic #nav:group:modules:wrap @21,2133,230,0
-    button #nav:group:blocks @21,2135,230,32 lb="Blocks" tab
-     text @31,2143,188,16 t="Blocks"
-     image @227,2144,14,14 deco
-    generic #nav:group:blocks:wrap @21,2169,230,0
+      link #nav:/data/table-cells @21,2063,230,32 lb="TableCells" tab
+       text @47,2071,194,16 t="TableCells"
+    button #nav:group:effects @21,2097,230,32 lb="Effects" tab
+     text @31,2105,188,16 t="Effects"
+     image @227,2106,14,14 deco
+    generic #nav:group:effects:wrap @21,2131,230,0
+    button #nav:group:modules @21,2133,230,32 lb="Modules" tab
+     text @31,2141,188,16 t="Modules"
+     image @227,2142,14,14 deco
+    generic #nav:group:modules:wrap @21,2167,230,0
+    button #nav:group:blocks @21,2169,230,32 lb="Blocks" tab
+     text @31,2177,188,16 t="Blocks"
+     image @227,2178,14,14 deco
+    generic #nav:group:blocks:wrap @21,2203,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Data / StatCard"
