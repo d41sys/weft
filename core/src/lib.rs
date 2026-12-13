@@ -152,7 +152,7 @@ mod vector;
 mod window;
 mod zoom;
 
-pub use a11y::{Adjust, Autocomplete, Live, Popup, SortOrder, announced};
+pub use a11y::{Adjust, Autocomplete, Current, Live, Popup, SortOrder, announced};
 pub use act::Act;
 pub use cli::Args;
 pub use cx::{Cx, Phased};

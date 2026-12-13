@@ -94,7 +94,11 @@ struct Walk<'a> {
 /// not exposed and stands for its children, or a tree node to end after them.
 enum Opened {
     Done(Vec<AkId>),
-    Through { inner: Transform, disabled: bool },
+    Through {
+        inner: Transform,
+        disabled: bool,
+        hidden: bool,
+    },
     Node(Open),
 }
 
@@ -104,6 +108,7 @@ struct Open {
     node: Node,
     inner: Transform,
     disabled: bool,
+    hidden: bool,
     r: Rect,
     ak_role: AkRole,
     read_whole: bool,
@@ -147,7 +152,7 @@ impl Walk<'_> {
     /// The text in the node and what is in it, a space between the parts.
     fn content(&self, i: usize, out: &mut String) {
         let n = &self.rt.nodes[i];
-        if n.leaving {
+        if n.leaving || n.props.a11y.hidden {
             return;
         }
         // A text is what it says (the links in a paragraph say the same again), a label is its
@@ -173,6 +178,9 @@ impl Walk<'_> {
     /// The blocks of a live region: its text, or the text of each child.
     fn blocks(&self, i: usize) -> Vec<String> {
         let n = &self.rt.nodes[i];
+        if n.leaving || n.props.a11y.hidden {
+            return Vec::new();
+        }
         if let Some(t) = &n.props.text {
             return Some(t.trim().to_string())
                 .filter(|t| !t.is_empty())
@@ -195,6 +203,7 @@ impl Walk<'_> {
         self.rt.nodes[i].children.iter().any(|&c| {
             let n = &self.rt.nodes[c];
             !n.leaving
+                && !n.props.a11y.hidden
                 && (n.props.focusable
                     || RuntimeCore::presses(n)
                     || n.props.link.is_some()
@@ -204,7 +213,7 @@ impl Walk<'_> {
     }
 
     /// The nodes the children of `i` make, in order. The rows of a list know their place.
-    fn children(&mut self, i: usize, inner: &Transform, disabled: bool) -> Vec<AkId> {
+    fn children(&mut self, i: usize, inner: &Transform, disabled: bool, hidden: bool) -> Vec<AkId> {
         let rt = self.rt;
         let n = &rt.nodes[i];
         let rows = n.list.as_deref().map(|l| &l.idx);
@@ -225,7 +234,7 @@ impl Walk<'_> {
                 }),
                 _ => None,
             };
-            out.extend(self.walk(c, inner, disabled, row));
+            out.extend(self.walk(c, inner, disabled, hidden, row));
         }
         out
     }
@@ -238,16 +247,21 @@ impl Walk<'_> {
         i: usize,
         acc: &Transform,
         disabled: bool,
+        hidden: bool,
         row: Option<(usize, usize, bool)>,
     ) -> Vec<AkId> {
-        match self.open(i, acc, disabled, row) {
+        match self.open(i, acc, disabled, hidden, row) {
             Opened::Done(ids) => ids,
-            Opened::Through { inner, disabled } => self.children(i, &inner, disabled),
+            Opened::Through {
+                inner,
+                disabled,
+                hidden,
+            } => self.children(i, &inner, disabled, hidden),
             Opened::Node(o) => {
                 let kids = if o.read_whole {
                     Vec::new()
                 } else {
-                    self.children(i, &o.inner, o.disabled)
+                    self.children(i, &o.inner, o.disabled, o.hidden)
                 };
                 self.close(i, o, kids)
             }
@@ -262,6 +276,7 @@ impl Walk<'_> {
         i: usize,
         acc: &Transform,
         disabled: bool,
+        hidden: bool,
         row: Option<(usize, usize, bool)>,
     ) -> Opened {
         let rt = self.rt;
@@ -271,19 +286,20 @@ impl Walk<'_> {
             return Opened::Done(Vec::new());
         }
         let disabled = disabled || p.disabled;
+        let hidden = hidden || p.a11y.hidden;
         let (r, _, inner) = laid(n, acc);
         let implied = match p.role {
             Some(Role::Alert) => Some(Live::Assertive),
             Some(Role::Status) => Some(Live::Polite),
             _ => None,
         };
-        if let Some(live) = p.a11y.live.or(implied).filter(|l| *l != Live::Off) {
+        if !hidden && let Some(live) = p.a11y.live.or(implied).filter(|l| *l != Live::Off) {
             self.built
                 .lives
                 .push((n.id, live, self.blocks(i), p.a11y.live.is_none()));
         }
         if n.field.is_some() {
-            let id = self.field(i, acc, r, disabled);
+            let id = self.field(i, acc, r, disabled, hidden);
             return Opened::Done(vec![id]);
         }
 
@@ -301,7 +317,11 @@ impl Walk<'_> {
             || p.a11y != Default::default()
             || (text.is_some() && p.role.is_none());
         if !exposed {
-            return Opened::Through { inner, disabled };
+            return Opened::Through {
+                inner,
+                disabled,
+                hidden,
+            };
         }
         let ak_role = match role {
             Role::Button => AkRole::Button,
@@ -445,9 +465,6 @@ impl Walk<'_> {
         if p.a11y.modal {
             node.set_modal();
         }
-        if p.a11y.current {
-            node.set_aria_current(accesskit::AriaCurrent::Page);
-        }
         if p.a11y.busy {
             node.set_busy();
         }
@@ -461,42 +478,44 @@ impl Walk<'_> {
         if let Some(d) = &p.a11y.description {
             node.set_description(d.clone());
         }
-        self.extras(&mut node, i, node_id(n.id), disabled);
+        self.extras(&mut node, i, node_id(n.id), disabled, hidden);
         if let Some(e) = p.a11y.expanded {
             node.set_expanded(e);
-            if (pressable || p.on_expand.is_some()) && !disabled {
+            if (pressable || p.on_expand.is_some()) && !disabled && !hidden {
                 node.add_action(if e { Action::Collapse } else { Action::Expand });
             }
         }
         if let Some(s) = p.a11y.selected {
             node.set_selected(s);
         }
-        node.add_action(Action::ScrollIntoView);
-        if !disabled {
-            if pressable {
-                node.add_action(Action::Click);
+        if !hidden {
+            node.add_action(Action::ScrollIntoView);
+            if !disabled {
+                if pressable {
+                    node.add_action(Action::Click);
+                }
+                if p.on_adjust.is_some() {
+                    node.add_action(Action::Increment);
+                    node.add_action(Action::Decrement);
+                    node.add_action(Action::SetValue);
+                }
             }
-            if p.on_adjust.is_some() {
-                node.add_action(Action::Increment);
-                node.add_action(Action::Decrement);
-                node.add_action(Action::SetValue);
-            }
-        }
-        if rt.can_focus(i) && !(p.link.is_some() && n.frags.is_empty()) {
-            node.add_action(Action::Focus);
-            if matches!(
-                ak_role,
-                AkRole::TextInput | AkRole::MultilineTextInput | AkRole::PasswordInput
-            ) && !disabled
-            {
-                let has_name = p
-                    .label
-                    .as_deref()
-                    .or(p.tooltip.as_deref())
-                    .is_some_and(|s| !s.trim().is_empty())
-                    || !p.a11y.labelled_by.is_empty();
-                if !has_name {
-                    warn_unnamed_input_once(p.key.as_ref().map(|k| k.as_str()), n.id);
+            if rt.can_focus(i) && !(p.link.is_some() && n.frags.is_empty()) {
+                node.add_action(Action::Focus);
+                if matches!(
+                    ak_role,
+                    AkRole::TextInput | AkRole::MultilineTextInput | AkRole::PasswordInput
+                ) && !disabled
+                {
+                    let has_name = p
+                        .label
+                        .as_deref()
+                        .or(p.tooltip.as_deref())
+                        .is_some_and(|s| !s.trim().is_empty())
+                        || !p.a11y.labelled_by.is_empty();
+                    if !has_name {
+                        warn_unnamed_input_once(p.key.as_ref().map(|k| k.as_str()), n.id);
+                    }
                 }
             }
         }
@@ -545,22 +564,25 @@ impl Walk<'_> {
             node.set_scroll_y(sc.y * s);
             node.set_scroll_y_min(0.0);
             node.set_scroll_y_max(sc.max_y * s);
-            if sc.max_y > 0.0 {
-                node.add_action(Action::ScrollUp);
-                node.add_action(Action::ScrollDown);
-            }
-            if sc.max_x > 0.0 {
-                node.add_action(Action::ScrollLeft);
-                node.add_action(Action::ScrollRight);
+            if !hidden {
+                if sc.max_y > 0.0 {
+                    node.add_action(Action::ScrollUp);
+                    node.add_action(Action::ScrollDown);
+                }
+                if sc.max_x > 0.0 {
+                    node.add_action(Action::ScrollLeft);
+                    node.add_action(Action::ScrollRight);
+                }
             }
         }
         // A thing that is read whole has its subtree left out, unless something in it is
         // for the person to reach.
-        let read_whole = p.a11y.hidden || (whole && !self.interactive_inside(i));
+        let read_whole = hidden || (whole && !self.interactive_inside(i));
         Opened::Node(Open {
             node,
             inner,
             disabled,
+            hidden,
             r,
             ak_role,
             read_whole,
@@ -572,6 +594,7 @@ impl Walk<'_> {
     fn close(&mut self, i: usize, open: Open, mut kids: Vec<AkId>) -> Vec<AkId> {
         let Open {
             mut node,
+            hidden,
             r,
             ak_role,
             ..
@@ -580,11 +603,11 @@ impl Walk<'_> {
         let n = &rt.nodes[i];
         let p = &n.props;
         if let Some(sc) = n.scroll.as_deref()
-            && !p.a11y.hidden
+            && !hidden
         {
             self.bars(i, sc, r, &mut kids);
         }
-        if ak_role == AkRole::Label && rt.browse && kids.is_empty() {
+        if ak_role == AkRole::Label && rt.browse && !hidden && kids.is_empty() {
             kids = self.text_runs(i, r, &mut node);
         }
         if !kids.is_empty() {
@@ -661,14 +684,14 @@ impl Walk<'_> {
     }
 
     /// The node of a text field and its text runs.
-    fn field(&mut self, i: usize, acc: &Transform, r: Rect, disabled: bool) -> AkId {
+    fn field(&mut self, i: usize, acc: &Transform, r: Rect, disabled: bool, hidden: bool) -> AkId {
         let rt = self.rt;
         let n = &rt.nodes[i];
         let p: &Props = &n.props;
         let st = n.field.as_deref().expect("a field");
         let f = p.field.as_deref().expect("a field");
         let (_, _, inner) = laid(n, acc);
-        let (text, runs, runs_at) = if f.masked {
+        let (text, runs, runs_at) = if f.masked || hidden {
             (String::new(), Vec::new(), Point::ZERO)
         } else {
             rt.field_runs(i, &inner)
@@ -710,7 +733,7 @@ impl Walk<'_> {
         }
         // Each mark is a node of its own, with the name the app gave it: a mention is
         // `Ada Lovelace` to a tool, whatever is drawn.
-        if !f.masked && !st.buf.marks().is_empty() {
+        if !f.masked && !hidden && !st.buf.marks().is_empty() {
             let shown = st.shown();
             let layout = rt
                 .field_parts(i)
@@ -775,10 +798,10 @@ impl Walk<'_> {
         if let Some(d) = &p.a11y.description {
             node.set_description(d.clone());
         }
-        self.extras(&mut node, i, id, disabled);
+        self.extras(&mut node, i, id, disabled, hidden);
         if let Some(e) = p.a11y.expanded {
             node.set_expanded(e);
-            if (RuntimeCore::presses(n) || p.on_expand.is_some()) && !disabled {
+            if (RuntimeCore::presses(n) || p.on_expand.is_some()) && !disabled && !hidden {
                 node.add_action(if e { Action::Collapse } else { Action::Expand });
             }
         }
@@ -810,28 +833,32 @@ impl Walk<'_> {
                 focus: at(h),
             });
         }
-        node.set_children(run_ids);
-        node.add_action(Action::ScrollIntoView);
-        if !disabled {
-            if !f.read_only {
-                node.add_action(Action::SetValue);
-                node.add_action(Action::ReplaceSelectedText);
-            }
-            if !f.masked {
-                node.add_action(Action::SetTextSelection);
-            }
+        if !run_ids.is_empty() {
+            node.set_children(run_ids);
         }
-        if rt.can_focus(i) {
-            node.add_action(Action::Focus);
+        if !hidden {
+            node.add_action(Action::ScrollIntoView);
             if !disabled {
-                let has_name = p
-                    .label
-                    .as_deref()
-                    .or(p.tooltip.as_deref())
-                    .is_some_and(|s| !s.trim().is_empty())
-                    || !p.a11y.labelled_by.is_empty();
-                if !has_name {
-                    warn_unnamed_input_once(p.key.as_ref().map(|k| k.as_str()), n.id);
+                if !f.read_only {
+                    node.add_action(Action::SetValue);
+                    node.add_action(Action::ReplaceSelectedText);
+                }
+                if !f.masked {
+                    node.add_action(Action::SetTextSelection);
+                }
+            }
+            if rt.can_focus(i) {
+                node.add_action(Action::Focus);
+                if !disabled {
+                    let has_name = p
+                        .label
+                        .as_deref()
+                        .or(p.tooltip.as_deref())
+                        .is_some_and(|s| !s.trim().is_empty())
+                        || !p.a11y.labelled_by.is_empty();
+                    if !has_name {
+                        warn_unnamed_input_once(p.key.as_ref().map(|k| k.as_str()), n.id);
+                    }
                 }
             }
         }
@@ -900,9 +927,12 @@ impl Walk<'_> {
     /// What an element says beyond its role and name: what kind of thing it is, what it opens,
     /// how it completes, its level, its custom actions, whether it is left out, and (once every
     /// node is made) the nodes it points to.
-    fn extras(&mut self, node: &mut Node, i: usize, id: AkId, disabled: bool) {
+    fn extras(&mut self, node: &mut Node, i: usize, id: AkId, disabled: bool, hidden: bool) {
         let rt = self.rt;
         let a = &rt.nodes[i].props.a11y;
+        if let Some(current) = a.current {
+            node.set_aria_current(current.to_ak());
+        }
         if let Some(d) = &a.role_description {
             node.set_role_description(d.clone());
         }
@@ -917,7 +947,7 @@ impl Walk<'_> {
         if let Some(l) = level {
             node.set_level(usize::from(l));
         }
-        if a.hidden {
+        if hidden {
             node.set_hidden();
         }
         if !a.actions.is_empty() {
@@ -931,7 +961,7 @@ impl Walk<'_> {
                     })
                     .collect::<Vec<_>>(),
             );
-            if !disabled {
+            if !disabled && !hidden {
                 node.add_action(Action::CustomAction);
             }
         }
@@ -1038,7 +1068,7 @@ impl RuntimeCore {
         let top = if self.nodes.is_empty() {
             Vec::new()
         } else {
-            w.walk(0, &Transform::IDENTITY, false, None)
+            w.walk(0, &Transform::IDENTITY, false, false, None)
         };
         let mut root = Node::new(AkRole::Window);
         root.set_bounds(w.bounds(Rect::new(0.0, 0.0, self.size.0, self.size.1)));
@@ -1246,6 +1276,19 @@ impl RuntimeCore {
         ))
     }
 
+    /// Whether node `i` or any of its ancestors is marked `a11y_hidden`.
+    fn is_a11y_hidden(&self, mut i: usize) -> bool {
+        loop {
+            if self.nodes[i].props.a11y.hidden {
+                return true;
+            }
+            match self.nodes[i].parent {
+                Some(p) => i = p,
+                None => return false,
+            }
+        }
+    }
+
     /// Does what an assistive tool asked. The requests go where a pointer or a key would: a click
     /// is a press, a focus request moves the focus, an edit of a field is a change a person made,
     /// and a scroll moves the view. True when the request was understood and carried out.
@@ -1258,7 +1301,7 @@ impl RuntimeCore {
         let Some(i) = self.index_of(kept) else {
             return false;
         };
-        if self.is_leaving(i) {
+        if self.is_leaving(i) || self.is_a11y_hidden(i) {
             return false;
         }
         let id = self.nodes[i].id;
