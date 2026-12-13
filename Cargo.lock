@@ -3408,6 +3408,7 @@ dependencies = [
  "weft-core",
  "weft-kit",
  "weft-md",
+ "weft-tsp",
 ]
 
 [[package]]
@@ -3506,6 +3507,7 @@ dependencies = [
  "weft-core",
  "weft-gfx",
  "weft-md",
+ "weft-tsp",
 ]
 
 [[package]]
@@ -3588,6 +3590,14 @@ dependencies = [
  "unicode-linebreak",
  "unicode-script",
  "unicode-segmentation",
+ "weft-base",
+]
+
+[[package]]
+name = "weft-tsp"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
  "weft-base",
 ]
 

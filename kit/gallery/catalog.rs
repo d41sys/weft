@@ -2439,6 +2439,22 @@ pub static ENTRIES: &[Entry] = &[
         &["Terminal"],
     ),
     e(
+        "ansi-terminal",
+        "AnsiTerminal",
+        Group::Modules,
+        "VT500/ANSI GPU terminal view with virtualized scrollback, SGR color contrast guards, OSC 8 hyperlinks, cursor styles, and PTY input.",
+        "ansi vt500 pty sgr osc8 scrollback terminal console",
+        &["AnsiTerminal"],
+    ),
+    e(
+        "shell-viz",
+        "ShellViz",
+        Group::Modules,
+        "Semantic shell execution viewer with Raw/Pseudo modes, annotation layers, variable watches, effect badges, playback transport, and inspector.",
+        "shell pipeline ast playback timeline watches effects",
+        &["ShellViz"],
+    ),
+    e(
         "inspector",
         "Inspector",
         Group::Modules,

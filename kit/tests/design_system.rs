@@ -2687,6 +2687,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "agent_ui",
                 "ai_mascot",
                 "ai_ops",
+                "ansi_terminal",
                 "app_patterns",
                 "board",
                 "calendar",
@@ -2722,6 +2723,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "router",
                 "schema",
                 "settings",
+                "shell_viz",
                 "mascot_panel",
                 "style_overlay",
                 "style_panel",
@@ -4572,4 +4574,321 @@ fn no_third_party_brand_names() {
         "third-party names in the sources; describe the component plainly:\n{}",
         found.join("\n")
     );
+}
+
+#[test]
+fn ansi_terminal_mounts_virtualizes_scrollback_and_handles_interactions() {
+    use weft::{KeyEvent, Point};
+    use weft_kit::{
+        AnsiTerminal, AnsiTerminalLabels, AnsiTerminalModel, CursorStyle, resolve_cell_colors,
+        safe_open_url,
+    };
+    use weft_tsp::{AnsiColor, CellAttrs};
+
+    struct S {
+        term: AnsiTerminalModel,
+        pty_bytes: Vec<u8>,
+        copied_count: usize,
+        last_link: Option<String>,
+        preview_mode: bool,
+    }
+
+    fn labels() -> AnsiTerminalLabels {
+        AnsiTerminalLabels {
+            title: "Session".into(),
+            copy: "Copy".into(),
+            copied: "Copied".into(),
+            expand: "Expand".into(),
+            collapse: "Collapse".into(),
+            jump_to_tail: "Tail".into(),
+            output_list: "Output".into(),
+        }
+    }
+
+    fn view(s: &S, cx: &Cx) -> El<S> {
+        let mut t = AnsiTerminal::new("term", labels(), &s.term, |st: &mut S| &mut st.term)
+            .height(180.0)
+            .cursor_style(CursorStyle::Bar)
+            .on_pty_input(|st: &mut S, _, bytes| st.pty_bytes.extend_from_slice(&bytes))
+            .on_open_link(|st: &mut S, _, url| st.last_link = Some(url))
+            .on_copy(|st: &mut S, _| st.copied_count += 1);
+        if s.preview_mode {
+            t = t.preview(3);
+        }
+        col().w(620.0).pad(12.0).child(t.build(cx))
+    }
+
+    let mut term = AnsiTerminalModel::new(80, 24);
+    for i in 0..400 {
+        term.feed_str(&format!("\x1b[32mline {i}\x1b[0m\r\n"));
+    }
+    assert!(term.populated_len() > 350);
+
+    let mut rt = Runtime::new(
+        S {
+            term,
+            pty_bytes: Vec::new(),
+            copied_count: 0,
+            last_link: None,
+            preview_mode: true,
+        },
+        view,
+        (680.0, 400.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+
+    // Preview collapsed -> expand button present and clickable.
+    let exp_r = rt.rect_of("term:expand").expect("expand button rect");
+    let c: Point = exp_r.center();
+    rt.pointer_move(c.x, c.y);
+    rt.pointer_down(c.x, c.y);
+    rt.pointer_up(c.x, c.y);
+    rt.frame();
+    assert!(rt.state().term.is_expanded());
+
+    // Virtualization check: 400+ rows exist, but far fewer row keys are laid out in the viewport.
+    let built_rows = (0..400)
+        .filter(|i| rt.rect_of(&format!("term:r:{i}")).is_some())
+        .count();
+    assert!(
+        built_rows > 0 && built_rows < 80,
+        "expected virtualized list to build only visible+overscan rows, built {built_rows}"
+    );
+
+    // Copy action populates clipboard and marks copied.
+    let copy_r = rt.rect_of("term:copy").expect("copy button rect");
+    rt.pointer_move(copy_r.center().x, copy_r.center().y);
+    rt.pointer_down(copy_r.center().x, copy_r.center().y);
+    rt.pointer_up(copy_r.center().x, copy_r.center().y);
+    rt.frame();
+    assert_eq!(rt.state().copied_count, 1);
+    assert!(rt.state().term.is_copied());
+    assert!(rt.clipboard().unwrap_or_default().contains("line 399"));
+
+    // Keyboard input forwarding while terminal viewport is focused.
+    rt.focus("term:viewport");
+    rt.frame();
+    rt.key_down(&KeyEvent::new("ArrowUp"));
+    rt.key_down(&KeyEvent::new("Enter"));
+    rt.frame();
+    assert_eq!(rt.state().pty_bytes, b"\x1b[A\r");
+
+    // Safe URL filtering & light/dark contrast invariant check.
+    assert!(safe_open_url("https://weft.dev").is_some());
+    assert!(safe_open_url("javascript:alert(1)").is_none());
+    for theme in [Theme::light(), Theme::dark()] {
+        let (fg, bg) = resolve_cell_colors(
+            CellAttrs {
+                fg: AnsiColor::Rgb(240, 240, 240),
+                ..CellAttrs::default()
+            },
+            &theme,
+            theme.colors.page,
+        );
+        assert!(fg.contrast(bg.unwrap_or(theme.colors.page)) >= 4.5);
+    }
+}
+
+#[test]
+fn shell_viz_mounts_toggles_layers_playback_and_inspector() {
+    use weft_kit::{ShellViz, ShellVizLabels, ShellVizModel};
+    use weft_tsp::{
+        ShellState, ShellVizEffect, ShellVizLayers, ShellVizMode, ShellVizPresentation,
+        ShellVizRow, ShellVizSegment, ShellVizWatch,
+    };
+
+    struct S {
+        viz: ShellVizModel,
+        selection_events: Vec<Option<usize>>,
+    }
+
+    fn labels() -> ShellVizLabels {
+        ShellVizLabels {
+            title: "Build".into(),
+            mode_group: "Mode".into(),
+            mode_raw: "Raw".into(),
+            mode_pseudo: "Pseudo".into(),
+            layers_group: "Layers".into(),
+            layer_color: "Color".into(),
+            layer_inline: "Inline".into(),
+            layer_idioms: "Idioms".into(),
+            layer_effects: "Effects".into(),
+            layer_unwrap: "Unwrap".into(),
+            play: "Play".into(),
+            pause: "Pause".into(),
+            step_back: "Prev".into(),
+            step_forward: "Next".into(),
+            reset: "Reset".into(),
+            live: "Live".into(),
+            scrubber: "Timeline".into(),
+            speed_group: "Speed".into(),
+            speeds: vec![(0.5, "0.5×".into()), (1.0, "1×".into()), (2.0, "2×".into())],
+            rows_list: "Steps".into(),
+            inspector_title: "Inspector".into(),
+            inspector_command: "Command".into(),
+            inspector_status: "Status".into(),
+            inspector_watches: "Watches".into(),
+            inspector_effects: "Effects".into(),
+            inspector_output: "Output".into(),
+            state_pending: "Pending".into(),
+            state_running: "Running".into(),
+            state_ok: "Ok".into(),
+            state_fail: "Fail".into(),
+            state_skipped: "Skipped".into(),
+            expand: "More".into(),
+            collapse: "Less".into(),
+        }
+    }
+
+    let pres = ShellVizPresentation {
+        title: Some("ci.sh".into()),
+        mode: ShellVizMode::Raw,
+        layers: ShellVizLayers::default(),
+        rows: vec![
+            ShellVizRow {
+                id: "s1".into(),
+                index: 0,
+                raw: "cargo check".into(),
+                pseudo: "Check workspace".into(),
+                segments: vec![ShellVizSegment {
+                    text: "cargo".into(),
+                    kind: "cmd".into(),
+                    color: None,
+                    tooltip: None,
+                }],
+                state: ShellState::Ok,
+                exit_code: Some(0),
+                started_ms: Some(0),
+                completed_ms: Some(300),
+                effects: vec![],
+                watches: vec![ShellVizWatch {
+                    name: "CRATES".into(),
+                    value: "6".into(),
+                    changed: true,
+                }],
+                output: Some("ok".into()),
+            },
+            ShellVizRow {
+                id: "s2".into(),
+                index: 1,
+                raw: "  | tee out.log".into(),
+                pseudo: "Save log".into(),
+                segments: vec![],
+                state: ShellState::Ok,
+                exit_code: Some(0),
+                started_ms: Some(300),
+                completed_ms: Some(700),
+                effects: vec![ShellVizEffect {
+                    kind: "fs_write".into(),
+                    target: "out.log".into(),
+                    detail: None,
+                }],
+                watches: vec![],
+                output: None,
+            },
+        ],
+        total_duration_ms: 700,
+    };
+
+    fn view(s: &S, cx: &Cx) -> El<S> {
+        col().w(620.0).pad(12.0).child(
+            ShellViz::new("sv", labels(), &s.viz, |st: &mut S| &mut st.viz)
+                .height(200.0)
+                .on_select_row(|st: &mut S, _, sel| st.selection_events.push(sel))
+                .build(cx),
+        )
+    }
+
+    let click = |rt: &mut Runtime<S>, key: &str| {
+        let r = rt
+            .rect_of(key)
+            .unwrap_or_else(|| panic!("missing key `{key}`"));
+        let c = r.center();
+        rt.pointer_move(c.x, c.y);
+        rt.pointer_down(c.x, c.y);
+        rt.pointer_up(c.x, c.y);
+        rt.frame();
+    };
+
+    let mut rt = Runtime::new(
+        S {
+            viz: ShellVizModel::new(pres),
+            selection_events: Vec::new(),
+        },
+        view,
+        (680.0, 560.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+
+    // Paused view sleeps cleanly at rest.
+    assert!(rt.timer_delay().is_none());
+
+    // Switch Raw -> Pseudo.
+    click(&mut rt, "sv:mode:1");
+    assert_eq!(rt.state().viz.mode(), ShellVizMode::Pseudo);
+
+    // Toggle all 5 layers.
+    click(&mut rt, "sv:layer:color");
+    click(&mut rt, "sv:layer:inline");
+    click(&mut rt, "sv:layer:idioms");
+    click(&mut rt, "sv:layer:effects");
+    click(&mut rt, "sv:layer:unwrap");
+    assert_eq!(
+        rt.state().viz.layers(),
+        ShellVizLayers {
+            color: false,
+            inline: false,
+            idioms: false,
+            effects: false,
+            unwrap: true,
+        }
+    );
+
+    // Step forward / step back / reset fire `on_select_row` and update the inspector.
+    click(&mut rt, "sv:step-forward");
+    assert_eq!(rt.state().viz.playback().selected_row, Some(0));
+    assert!(rt.rect_of("sv:inspector").is_some());
+
+    click(&mut rt, "sv:step-forward");
+    assert_eq!(rt.state().viz.playback().selected_row, Some(1));
+
+    click(&mut rt, "sv:step-back");
+    assert_eq!(rt.state().viz.playback().selected_row, Some(0));
+
+    // Play advances playback over time and stops at duration_ms.
+    click(&mut rt, "sv:reset");
+    assert_eq!(
+        rt.state().selection_events,
+        vec![Some(0), Some(1), Some(0), None]
+    );
+    click(&mut rt, "sv:play");
+    assert!(rt.state().viz.playback().playing);
+    for _ in 0..30 {
+        rt.advance(0.05);
+        rt.frame();
+    }
+    assert_eq!(rt.state().viz.playback().position_ms, 700);
+    assert!(!rt.state().viz.playback().playing);
+
+    // Reduced-motion mode mounts cleanly at a trail-glow timestamp.
+    let mut reduced_rt = Runtime::new(
+        S {
+            viz: {
+                let mut m = rt.state().viz.clone();
+                m.seek(400);
+                m
+            },
+            selection_events: Vec::new(),
+        },
+        view,
+        (680.0, 560.0),
+        1.0,
+        true,
+    );
+    reduced_rt.frame();
+    assert!(reduced_rt.rect_of("sv:item:0").is_some());
 }
