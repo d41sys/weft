@@ -1,0 +1,41 @@
+# TerminalSurfaces live interaction checks across Inline, Screen, and Flow modes.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/terminal-surfaces.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:modules
+settle
+press nav:/modules/terminal-surfaces
+settle
+expect page-terminal-surfaces w > 600
+expect tsp-demo:s:inline-demo w > 400
+
+# Click the safe hyperlink and submit the allowlisted `el` form on the Inline surface.
+press tsp-demo:s:inline-demo:n:el-box:el:0.0.5
+settle
+expect tsp-last-event text contains "Click(notes-a)"
+
+press tsp-demo:s:inline-demo:n:el-box:el:0.0.6
+settle
+expect tsp-last-event text contains "Submit(ship-form"
+expect tsp-last-event text contains "v1.4.0"
+
+# Switch to Screen mode and verify all four regions + button click event.
+press tsp-mode-switch:1
+settle
+expect tsp-demo:s:screen-demo:region:main w > 200
+expect tsp-demo:s:screen-demo:region:aside w > 100
+expect tsp-demo:s:screen-demo:region:dock w > 200
+expect tsp-demo:s:screen-demo:region:layer w > 100
+press tsp-demo:s:screen-demo:n:run-check
+settle
+expect tsp-last-event text contains "Click(run-check)"
+
+# Switch to Flow mode and verify streaming Markdown, Diff, and ShellViz render cleanly.
+press tsp-mode-switch:2
+settle
+expect tsp-demo:s:flow-demo w > 400
+expect tsp-demo:s:flow-demo:n:fl-md w > 200

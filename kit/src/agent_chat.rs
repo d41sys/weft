@@ -24,16 +24,23 @@ use weft::{
 };
 use weft_md::Markdown;
 
+use crate::agent_trace::{TraceStep, TraceTimeline, TraceTimelineLabels};
 use crate::agent_ui::{
     ReasoningCard, ReasoningStep, ReasoningStepStatus, ToolCall, ToolCallCard, ToolCallWords,
     ToolDetail, ToolStatus, timeline,
 };
-use crate::ai_ops::{ContextAttachment, ContextMeter, ContextSegment, fmt_tokens};
+use crate::ai_ops::{
+    ContextAttachment, ContextMeter, ContextSegment, SubagentLabels, SubagentRow, SubagentStats,
+    SubagentStatus, fmt_tokens,
+};
 use crate::breakpoint::Layout;
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::chat_ui::{ConversationItem, ITEM_PAD_X, WorkingIndicator};
 use crate::check::{Switch, SwitchSize};
+use crate::checklist::{
+    ChecklistLabels, ChecklistMode, ChecklistPhase, ChecklistState, PhasedChecklist,
+};
 use crate::choice::Tone;
 use crate::composer::{Composer, ComposerModel, Outgoing};
 use crate::context_menu::MenuOption;
@@ -46,7 +53,10 @@ use crate::look::{
     Action, Handler, Inset, collapse_exit, expand_along, notice_enter, notice_exit, pop_spring,
     quick, reveal_slip, tone_color, tone_ink,
 };
+use crate::question_wizard::{QuestionWizard, QuestionWizardLabels, WizardMode, WizardQuestion};
+use crate::stacktrace::{StacktraceLabels, StacktraceView, TraceFrame};
 use crate::suggest::{Suggestion, Trigger};
+use crate::suggestions::{SuggestionChip, SuggestionChips, SuggestionLayout};
 use crate::tag::{Tag, TagSize};
 use crate::telemetry::{CategoryBar, CategorySlice};
 use crate::visually_hidden::VisuallyHidden;
@@ -222,6 +232,76 @@ pub enum AgentBody<S> {
     Error {
         /// What went wrong.
         message: String,
+    },
+    /// A collapsible agent execution trace timeline.
+    Trace {
+        /// Ordered trace steps.
+        steps: Vec<TraceStep>,
+        /// Caller-supplied timeline labels.
+        labels: TraceTimelineLabels,
+    },
+    /// A structured stacktrace block with selectable frames.
+    Stacktrace {
+        /// Error or exception type heading.
+        error_type: String,
+        /// Error summary message.
+        message: String,
+        /// Ordered stack frames.
+        frames: Vec<TraceFrame>,
+        /// Currently selected frame index.
+        selected: Option<usize>,
+        /// Caller-supplied stacktrace labels.
+        labels: StacktraceLabels,
+    },
+    /// An embedded multi-step clarification wizard.
+    Questions {
+        /// Ordered clarification questions.
+        questions: Vec<WizardQuestion>,
+        /// Active step index.
+        step: usize,
+        /// Caller-supplied wizard labels.
+        labels: QuestionWizardLabels,
+    },
+    /// Follow-up prompt suggestion chips.
+    Suggestions {
+        /// Accessible label for the suggestion strip.
+        label: String,
+        /// Clickable suggestion chips.
+        chips: Vec<SuggestionChip>,
+        /// Wrap or horizontal scroll layout.
+        layout: SuggestionLayout,
+    },
+    /// A multi-phase task checklist.
+    Checklist {
+        /// Ordered checklist phases.
+        phases: Vec<ChecklistPhase>,
+        /// Compact or Full display mode.
+        mode: ChecklistMode,
+        /// Caller-supplied checklist labels.
+        labels: ChecklistLabels,
+    },
+    /// A delegated subagent status row.
+    Subagent {
+        /// Subagent display name.
+        name: String,
+        /// Optional role or model badge.
+        role: Option<String>,
+        /// Current lifecycle state.
+        status: SubagentStatus,
+        /// Indentation depth (`0..=6`).
+        depth: u8,
+        /// Optional live thinking line.
+        thinking: Option<String>,
+        /// Optional active tool badge.
+        active_tool: Option<String>,
+        /// Optional retry countdown string.
+        retry_in: Option<String>,
+        /// Optional runtime stats.
+        stats: SubagentStats,
+        /// Whether the row is expanded.
+        open: bool,
+        /// Caller-supplied subagent labels.
+        labels: SubagentLabels,
     },
 }
 
@@ -641,12 +721,99 @@ impl<S> AgentSession<S> {
         }
     }
 
-    /// Opens a closed tool call or thinking, and closes an open one.
+    /// Opens a closed tool call, thinking, or subagent row, and closes an open one.
     pub fn toggle(&mut self, id: &str) {
         match self.get_mut(id) {
             Some(AgentBody::Tool(call)) => call.open = !call.open,
-            Some(AgentBody::Thinking { open, .. }) => *open = !*open,
+            Some(AgentBody::Thinking { open, .. }) | Some(AgentBody::Subagent { open, .. }) => {
+                *open = !*open;
+            }
             _ => {}
+        }
+    }
+
+    /// Toggles the expanded state of `step_id` inside an [`AgentBody::Trace`] entry.
+    pub fn toggle_trace_step(&mut self, entry_id: &str, step_id: &str) {
+        if let Some(AgentBody::Trace { steps, .. }) = self.get_mut(entry_id)
+            && let Some(step) = steps.iter_mut().find(|s| s.id == step_id)
+        {
+            step.expanded = !step.expanded;
+        }
+    }
+
+    /// Selects stack frame `index` inside an [`AgentBody::Stacktrace`] entry.
+    pub fn select_stack_frame(&mut self, entry_id: &str, index: usize) {
+        if let Some(AgentBody::Stacktrace {
+            frames, selected, ..
+        }) = self.get_mut(entry_id)
+            && index < frames.len()
+        {
+            *selected = Some(index);
+        }
+    }
+
+    /// Toggles `item_id` between Done and Pending inside an [`AgentBody::Checklist`] entry.
+    pub fn toggle_checklist_item(&mut self, entry_id: &str, item_id: &str) {
+        if let Some(AgentBody::Checklist { phases, .. }) = self.get_mut(entry_id) {
+            for phase in phases {
+                if let Some(item) = phase.items.iter_mut().find(|it| it.id == item_id) {
+                    item.state = if item.state == ChecklistState::Done {
+                        ChecklistState::Pending
+                    } else {
+                        ChecklistState::Done
+                    };
+                    break;
+                }
+            }
+        }
+    }
+
+    /// Updates the display mode of an [`AgentBody::Checklist`] entry.
+    pub fn set_checklist_mode(&mut self, entry_id: &str, new_mode: ChecklistMode) {
+        if let Some(AgentBody::Checklist { mode, .. }) = self.get_mut(entry_id) {
+            *mode = new_mode;
+        }
+    }
+
+    /// Applies an option selection to a [`WizardQuestion`] inside an [`AgentBody::Questions`] entry.
+    pub fn select_wizard_option(&mut self, entry_id: &str, question_id: &str, option_id: &str) {
+        if let Some(AgentBody::Questions { questions, .. }) = self.get_mut(entry_id)
+            && let Some(q) = questions.iter_mut().find(|q| q.id == question_id)
+        {
+            match q.mode {
+                WizardMode::Single => {
+                    q.selected.clear();
+                    q.selected.push(option_id.to_string());
+                }
+                WizardMode::Multi => {
+                    if let Some(pos) = q.selected.iter().position(|id| id == option_id) {
+                        q.selected.remove(pos);
+                    } else {
+                        q.selected.push(option_id.to_string());
+                    }
+                }
+                WizardMode::FreeText => {}
+            }
+        }
+    }
+
+    /// Updates the free-text value of a [`WizardQuestion`] inside an [`AgentBody::Questions`] entry.
+    pub fn set_wizard_text(&mut self, entry_id: &str, question_id: &str, value: String) {
+        if let Some(AgentBody::Questions { questions, .. }) = self.get_mut(entry_id)
+            && let Some(q) = questions.iter_mut().find(|q| q.id == question_id)
+        {
+            q.free_text = value;
+        }
+    }
+
+    /// Navigates an [`AgentBody::Questions`] entry to `target_step`.
+    pub fn set_wizard_step(&mut self, entry_id: &str, target_step: usize) {
+        if let Some(AgentBody::Questions {
+            questions, step, ..
+        }) = self.get_mut(entry_id)
+            && !questions.is_empty()
+        {
+            *step = target_step.min(questions.len() - 1);
         }
     }
 
@@ -826,6 +993,9 @@ type OnApproval<S> = Rc<dyn Fn(&mut S, &mut Act, Approval, ApprovalChoice)>;
 /// What runs with an id and an on or off: a tool's or a server's switch, a server's button.
 type Toggle<S> = Rc<dyn Fn(&mut S, &mut Act, String, bool)>;
 
+/// What runs with two ids: an entry id and a chip/item id.
+type PairId<S> = Rc<dyn Fn(&mut S, &mut Act, String, String)>;
+
 /// What the rows of the transcript share.
 struct Rows<S> {
     key: String,
@@ -833,6 +1003,8 @@ struct Rows<S> {
     read: Read<S>,
     write: Write<S>,
     on_retry: Option<Handler<S, String>>,
+    on_suggestion: Option<PairId<S>>,
+    on_wizard_submit: Option<Handler<S, String>>,
 }
 
 /// The chat of a coding agent: the transcript of an [`AgentSession`] with its turn's status,
@@ -871,6 +1043,8 @@ pub struct AgentChat<S> {
     on_stop: Option<Action<S>>,
     on_approval: Option<OnApproval<S>>,
     on_retry: Option<Handler<S, String>>,
+    on_suggestion: Option<PairId<S>>,
+    on_wizard_submit: Option<Handler<S, String>>,
     on_attach: Option<Action<S>>,
     on_model: Option<Handler<S, String>>,
     on_effort: Option<Handler<S, String>>,
@@ -908,6 +1082,8 @@ impl<S: 'static> AgentChat<S> {
             on_stop: None,
             on_approval: None,
             on_retry: None,
+            on_suggestion: None,
+            on_wizard_submit: None,
             on_attach: None,
             on_model: None,
             on_effort: None,
@@ -992,6 +1168,18 @@ impl<S: 'static> AgentChat<S> {
     /// Runs with the id of an error whose retry was pressed.
     pub fn on_retry(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
         self.on_retry = Some(Rc::new(f));
+        self
+    }
+
+    /// Runs with `(entry_id, chip_id)` when a chip in an [`AgentBody::Suggestions`] row is activated.
+    pub fn on_suggestion(mut self, f: impl Fn(&mut S, &mut Act, String, String) + 'static) -> Self {
+        self.on_suggestion = Some(Rc::new(f));
+        self
+    }
+
+    /// Runs with `entry_id` when the Submit button in an [`AgentBody::Questions`] row is pressed.
+    pub fn on_wizard_submit(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
+        self.on_wizard_submit = Some(Rc::new(f));
         self
     }
 
@@ -1513,6 +1701,8 @@ impl<S: 'static> AgentChat<S> {
             read,
             write,
             on_retry: self.on_retry.clone(),
+            on_suggestion: self.on_suggestion.clone(),
+            on_wizard_submit: self.on_wizard_submit.clone(),
         });
         let count = session.entries.len();
         let row_key = key.clone();
@@ -2251,6 +2441,122 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
                 );
             }
             wrap.child(line.enter(reveal_slip(4.0)))
+        }
+        AgentBody::Trace { steps, labels } => {
+            let id = entry.id.clone();
+            wrap.pad_xy(0.0, t.spacing.s1).child(
+                TraceTimeline::new(ek, steps.clone(), labels.clone())
+                    .on_toggle_step(move |s, _, step_id| write(s).toggle_trace_step(&id, &step_id))
+                    .build(cx),
+            )
+        }
+        AgentBody::Stacktrace {
+            error_type,
+            message,
+            frames,
+            selected,
+            labels,
+        } => {
+            let id = entry.id.clone();
+            wrap.pad_xy(0.0, t.spacing.s1).child(
+                StacktraceView::new(
+                    ek,
+                    error_type.clone(),
+                    message.clone(),
+                    frames.clone(),
+                    labels.clone(),
+                )
+                .selected(*selected)
+                .on_select_frame(move |s, _, idx| write(s).select_stack_frame(&id, idx))
+                .build(cx),
+            )
+        }
+        AgentBody::Questions {
+            questions,
+            step,
+            labels,
+        } => {
+            let id_sel = entry.id.clone();
+            let id_txt = entry.id.clone();
+            let id_step = entry.id.clone();
+            let mut wizard = QuestionWizard::new(ek, questions.clone(), *step, labels.clone())
+                .on_select(move |s, _, qid, oid| {
+                    write(s).select_wizard_option(&id_sel, &qid, &oid);
+                })
+                .on_text(move |s, _, qid, val| {
+                    write(s).set_wizard_text(&id_txt, &qid, val);
+                })
+                .on_step(move |s, _, target| {
+                    write(s).set_wizard_step(&id_step, target);
+                });
+            if let Some(cb) = rows.on_wizard_submit.clone() {
+                let id_sub = entry.id.clone();
+                wizard = wizard.on_submit(move |s, a| cb(s, a, id_sub.clone()));
+            }
+            wrap.pad_xy(0.0, t.spacing.s1).child(wizard.build(cx))
+        }
+        AgentBody::Suggestions {
+            label,
+            chips,
+            layout,
+        } => {
+            let mut strip = SuggestionChips::new(ek, label.clone(), chips.clone()).layout(*layout);
+            if let Some(cb) = rows.on_suggestion.clone() {
+                let id_sug = entry.id.clone();
+                strip = strip.on_activate(move |s, a, chip_id| cb(s, a, id_sug.clone(), chip_id));
+            }
+            wrap.pad_xy(0.0, t.spacing.s1).child(strip.build(cx))
+        }
+        AgentBody::Checklist {
+            phases,
+            mode,
+            labels,
+        } => {
+            let id_item = entry.id.clone();
+            let id_mode = entry.id.clone();
+            wrap.pad_xy(0.0, t.spacing.s1).child(
+                PhasedChecklist::new(ek, phases.clone(), labels.clone())
+                    .mode(*mode)
+                    .on_toggle_item(move |s, _, item_id| {
+                        write(s).toggle_checklist_item(&id_item, &item_id);
+                    })
+                    .on_mode(move |s, _, new_mode| {
+                        write(s).set_checklist_mode(&id_mode, new_mode);
+                    })
+                    .build(cx),
+            )
+        }
+        AgentBody::Subagent {
+            name,
+            role,
+            status,
+            depth,
+            thinking,
+            active_tool,
+            retry_in,
+            stats,
+            open,
+            labels,
+        } => {
+            let id = entry.id.clone();
+            let mut sub = SubagentRow::new(ek, name.clone(), *status, labels.clone())
+                .depth(*depth)
+                .stats(stats.clone())
+                .open(*open)
+                .on_toggle(move |s, _| write(s).toggle(&id));
+            if let Some(r) = role {
+                sub = sub.role(r.clone());
+            }
+            if let Some(th) = thinking {
+                sub = sub.thinking(th.clone());
+            }
+            if let Some(tool) = active_tool {
+                sub = sub.active_tool(tool.clone());
+            }
+            if let Some(retry) = retry_in {
+                sub = sub.retry_in(retry.clone());
+            }
+            wrap.pad_xy(0.0, t.spacing.s1).child(sub.build(cx))
         }
     }
 }

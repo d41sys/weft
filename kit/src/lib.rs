@@ -45,14 +45,19 @@
 mod action_bar;
 mod agent_chat;
 mod agent_studio;
+mod agent_telemetry;
+mod agent_trace;
 mod agent_ui;
 mod ai_mascot;
 mod ai_ops;
 mod alignment_matrix;
 mod angle_slider;
 mod animation;
+mod annotated_image;
+mod ansi_terminal;
 mod app_patterns;
 mod arrow;
+mod attachment;
 mod avatar;
 mod background;
 mod block_quote;
@@ -66,11 +71,13 @@ mod button;
 mod calendar;
 mod calendar_schedule;
 mod card;
+mod catalog_picker;
 mod chart;
 mod chart_parts;
 mod chat_ui;
 mod check;
 mod check_tree;
+mod checklist;
 mod choice;
 mod code_block;
 mod code_editor;
@@ -98,6 +105,7 @@ mod diff;
 mod diff_view;
 mod disclosure;
 mod divider;
+mod doc_comments;
 mod dock;
 mod document_meta;
 mod donut_chart;
@@ -174,8 +182,10 @@ mod persona;
 mod popconfirm;
 mod popover;
 mod popup_list;
+mod prefs_tree;
 mod progress;
 mod prompt_grid;
+mod question_wizard;
 mod radio_cards;
 mod range_slider;
 mod result_view;
@@ -199,6 +209,7 @@ mod select;
 mod selection;
 mod settings;
 mod shaders;
+mod shell_viz;
 mod shortcut_recorder;
 mod showcase;
 mod showcase_blocks;
@@ -210,6 +221,7 @@ mod social;
 mod sortable;
 mod split;
 mod split_button;
+mod stacktrace;
 mod status_bar;
 mod status_indicator;
 mod strength;
@@ -218,10 +230,12 @@ mod style_overlay;
 mod style_panel;
 mod submit_button;
 mod suggest;
+mod suggestions;
 mod surface;
 mod tab_bar;
 mod tab_group;
 mod table;
+mod table_cells;
 mod tabs;
 mod tactile;
 mod tag;
@@ -246,6 +260,7 @@ mod trace_waterfall;
 mod transfer;
 mod tree;
 mod tree_table;
+mod tsp;
 mod typography;
 mod visually_hidden;
 mod waveform;
@@ -262,22 +277,37 @@ pub use agent_studio::{
     CoworkerQueue, CoworkerTask, GenBlock, GenUiRenderer, PlanAnnotator, PlanLine, PlanMark,
     PrototypePinStage, ReviewPin, parse_genui_dsl,
 };
+pub use agent_telemetry::{
+    EffortIndicator, EffortLabels, EffortLevel, ElapsedFormat, ElapsedLabels, ElapsedTimer,
+    RateCounter, format_elapsed, format_rate,
+};
+pub use agent_trace::{TraceStatus, TraceStep, TraceTimeline, TraceTimelineLabels};
 pub use agent_ui::{
-    ReasoningCard, ReasoningStep, ReasoningStepStatus, SearchHit, SourceCitation, ToolCall,
-    ToolCallCard, ToolCallWords, ToolDetail, ToolStatus,
+    ApprovalScope, ReasoningCard, ReasoningStep, ReasoningStepStatus, SearchHit, SourceCitation,
+    ToolCall, ToolCallCard, ToolCallWords, ToolDetail, ToolStatus,
 };
 pub use ai_mascot::{AiMascot, MascotPose, MascotState, mascot_pose};
 pub use ai_ops::{
     AgentHandoffCard, AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry, CitationSource,
     ContextAttachment, ContextMeter, ContextSegment, HandoffStatus, InlineCitationCard, StackFrame,
-    TestCaseEntry, TestCaseStatus, TestResultsPanel, checkpoint_delta_summary,
-    context_utilization_pct, filter_test_cases, fmt_tokens, test_pass_rate,
+    SubagentLabels, SubagentRow, SubagentStats, SubagentStatus, TestCaseEntry, TestCaseStatus,
+    TestResultsPanel, checkpoint_delta_summary, context_utilization_pct, filter_test_cases,
+    fmt_tokens, test_pass_rate,
 };
 pub use alignment_matrix::{AlignPos, AlignmentMatrix};
 pub use angle_slider::AngleSlider;
 pub use animation::{
     Animation, AnimationModel, AnimationPreset, AnimationTiming, AnimationTrigger, SlideFrom,
     animation_start,
+};
+pub use annotated_image::{
+    AnnotatedImage, AnnotatedImageLabels, ImageAnnotation, MAX_ANNOTATION_POINTS, MAX_ANNOTATIONS,
+    sanitize_norm,
+};
+pub use ansi_terminal::{
+    AnsiTerminal, AnsiTerminalLabels, AnsiTerminalModel, CursorStyle, encode_key_event,
+    encode_paste_bytes, ensure_ansi_contrast, resolve_ansi_color, resolve_cell_colors,
+    safe_open_url,
 };
 pub use app_patterns::{
     AnchorToc, BillingCycle, CommentEntry, CommentThread, CommentThreadLabels, NavigationRail,
@@ -286,6 +316,9 @@ pub use app_patterns::{
     SpeedDialAction, TocHeading,
 };
 pub use arrow::{Arrow, ArrowMotion};
+pub use attachment::{
+    AttachmentCard, AttachmentCardLabels, AttachmentState, format_bytes_with_units,
+};
 pub use avatar::Avatar;
 pub use background::{
     Background, BackgroundVariant, DotsLayer, GradientLayer, GrainLayer, GridLayer, LinesLayer,
@@ -311,19 +344,27 @@ pub use calendar::{
 };
 pub use calendar_schedule::{CalendarEvent, CalendarSchedule, ScheduleDay};
 pub use card::{Card, CardStyle};
+pub use catalog_picker::{
+    CatalogEntry, CatalogGroup, CatalogPicker, CatalogPickerLabels, CatalogPickerModel,
+    CatalogScope, filter_catalog_entries,
+};
 pub use chart::{BarChart, BarPoint};
 pub use chart_parts::{
     ChartHeader, ChartLegend, ChartStatus, ChartStatusKind, ChartSwatch, LegendEntry, SwatchSize,
     toggle_hidden,
 };
 pub use chat_ui::{
-    ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, EmojiPickerModel,
-    FormErrorItem, FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant,
-    VoiceVisualizer, WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
+    ChatMessage, ConversationItem, DeliveryStatus, EmojiCategory, EmojiItem, EmojiPicker,
+    EmojiPickerModel, FormErrorItem, FormErrorSummary, MessageRole, TypingIndicator, VoiceState,
+    VoiceVariant, VoiceVisualizer, WorkingIndicator, default_emojis, filter_emojis,
+    voice_bar_levels,
 };
 pub use check::{Check, Checkbox, RadioGroup, Switch, SwitchSize};
 pub use check::{RadioButton, RadioSize};
 pub use check_tree::{CheckTree, CheckTreeNode, toggle_check_node};
+pub use checklist::{
+    ChecklistItem, ChecklistLabels, ChecklistMode, ChecklistPhase, ChecklistState, PhasedChecklist,
+};
 pub use choice::{Choice, Tone};
 pub use code_block::{
     CodeBlock, CodeTab, LineMark, LineNumberGutter, LineSelection, code_lines, diff_marks,
@@ -374,6 +415,7 @@ pub use diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
 pub use diff_view::{Diff, DiffLabels};
 pub use disclosure::{Disclosure, DisclosureSize};
 pub use divider::Divider;
+pub use doc_comments::{DocCommentsLabels, DocCommentsView, DocThread};
 pub use dock::{Dock, DockItem};
 pub use document_meta::DocumentMeta;
 pub use donut_chart::{PieChart, PieLabels, PieSlice, slice_spans};
@@ -480,8 +522,14 @@ pub use persona::{Presence, User, UserSize, derive_initials};
 pub use popconfirm::Popconfirm;
 pub use popover::Popover;
 pub use popup_list::{PopupItem, PopupList};
+pub use prefs_tree::{
+    PrefsNode, PrefsSection, PrefsTree, PrefsTreeLabels, PrefsValue, filter_prefs_sections,
+};
 pub use progress::{ProgressBar, ProgressCircle, Skeleton, Spinner, SpinnerVariant};
 pub use prompt_grid::{PromptCard, PromptGrid};
+pub use question_wizard::{
+    QuestionWizard, QuestionWizardLabels, WizardMode, WizardOption, WizardQuestion,
+};
 pub use radio_cards::{RadioCard, RadioCards};
 pub use range_slider::{RangeHandle, RangeSlider, RangeSliderEvent, RangeSliderModel};
 pub use result_view::{ResultKind, ResultView};
@@ -514,6 +562,7 @@ pub use shaders::{
     ShaderBackdrop, ShaderCategory, ShaderPreset, ShaderStudio, ShaderSwatch, bayer_4x4,
     shader_snippet,
 };
+pub use shell_viz::{ShellViz, ShellVizLabels, ShellVizModel, compute_indent_level};
 pub use shortcut_recorder::{ShortcutChord, ShortcutRecorder, ShortcutRecorderModel};
 pub use showcase::{
     AspectRatio, AvatarGroup, Carousel, Rating, StatCard, StepItem, StepState, Steps,
@@ -538,6 +587,7 @@ pub use social::{
 pub use sortable::{SortableItem, SortableList, SortableMove};
 pub use split::{Split, SplitAxis, SplitModel};
 pub use split_button::SplitButton;
+pub use stacktrace::{StacktraceLabels, StacktraceView, TraceFrame};
 pub use status_bar::{StatusBar, StatusBarItem};
 pub use status_indicator::{StatusIndicator, StatusSize, StatusState};
 pub use strength::{PasswordStrength, Spoiler, StrengthScore};
@@ -553,11 +603,15 @@ pub use style_panel::{
 };
 pub use submit_button::SubmitButton;
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
+pub use suggestions::{SuggestionChip, SuggestionChips, SuggestionLayout};
 pub use surface::{Banner, BannerVariant, EmptyState};
 pub use tab_bar::{TabBadge, TabBar, TabBarItem};
 pub use tab_group::{GroupedTab, TabGroupSpec, TabGroups};
 pub use table::page_rows;
 pub use table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
+pub use table_cells::{
+    MeterPart, TableCellAction, TableCellBadge, TableCellMeter, TableCellSpark, TableCellStatus,
+};
 pub use tabs::{TabItem, Tabs, TabsModel, TabsVariant};
 pub use tactile::{
     BloomMenu, BloomPetal, CardFolder, DownloadButton, DownloadState, HoldToConfirm, MicroAction,
@@ -602,6 +656,15 @@ pub use trace_waterfall::{TraceLabels, TraceSpan, TraceWaterfall, trace_ticks, t
 pub use transfer::{Transfer, TransferItem, TransferModel};
 pub use tree::{Expand, FileTree, Load, Tree, TreeModel, TreeMove, TreeNode};
 pub use tree_table::{TreeTable, TreeTableRow};
+pub use tsp::{
+    BlockSlotFn, CssDecl, CssDisplay, CssParseError, CssRule, CssSelector, ElNode, ElParseError,
+    ElTag, MAX_CACHED_PICTURES, MAX_CACHED_SUBMODELS, MAX_CSS_BYTES, MAX_CSS_DECLS_PER_RULE,
+    MAX_CSS_RULES, MAX_EL_ATTRS, MAX_EL_BYTES, MAX_EL_CHILDREN, MAX_EL_DEPTH, MAX_EL_NODES,
+    MAX_OUTBOUND_EVENTS, MAX_RENDER_DEPTH, MAX_RENDER_NODES, MAX_UI_STATE_ENTRIES, ResolvedCss,
+    ScopedStyleSheet, TerminalSurfaces, TerminalSurfacesLabels, TspHostModel, TspNodeState,
+    parse_css_color, parse_el_json, parse_el_tree, parse_inline_style, parse_scoped_css,
+    resolve_el_css,
+};
 pub use typography::{Heading, Text, TextInk, TypeSize, TypeWeight};
 pub use visually_hidden::VisuallyHidden;
 pub use waveform::{Waveform, fmt_mmss};
@@ -837,6 +900,9 @@ pub mod dataviz {
     };
     pub use crate::table::page_rows;
     pub use crate::table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
+    pub use crate::table_cells::{
+        MeterPart, TableCellAction, TableCellBadge, TableCellMeter, TableCellSpark, TableCellStatus,
+    };
     pub use crate::telemetry::{
         CategoryBar, CategorySlice, DeltaBar, Tracker, TrackerSlice, category_cap_summary,
     };
@@ -866,23 +932,40 @@ pub mod modules {
         CoworkerQueue, CoworkerTask, GenBlock, GenUiRenderer, PlanAnnotator, PlanLine, PlanMark,
         PrototypePinStage, ReviewPin, parse_genui_dsl,
     };
+    pub use crate::agent_telemetry::{
+        EffortIndicator, EffortLabels, EffortLevel, ElapsedFormat, ElapsedLabels, ElapsedTimer,
+        RateCounter, format_elapsed, format_rate,
+    };
+    pub use crate::agent_trace::{TraceStatus, TraceStep, TraceTimeline, TraceTimelineLabels};
     pub use crate::agent_ui::{
-        ReasoningCard, ReasoningStep, ReasoningStepStatus, SearchHit, SourceCitation, ToolCall,
-        ToolCallCard, ToolCallWords, ToolDetail, ToolStatus,
+        ApprovalScope, ReasoningCard, ReasoningStep, ReasoningStepStatus, SearchHit,
+        SourceCitation, ToolCall, ToolCallCard, ToolCallWords, ToolDetail, ToolStatus,
     };
     pub use crate::ai_mascot::{AiMascot, MascotPose, MascotState, mascot_pose};
     pub use crate::ai_ops::{
         AgentHandoffCard, AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry,
         CitationSource, ContextAttachment, ContextMeter, ContextSegment, HandoffStatus,
-        InlineCitationCard, StackFrame, TestCaseEntry, TestCaseStatus, TestResultsPanel,
-        checkpoint_delta_summary, context_utilization_pct, filter_test_cases, fmt_tokens,
-        test_pass_rate,
+        InlineCitationCard, StackFrame, SubagentLabels, SubagentRow, SubagentStats, SubagentStatus,
+        TestCaseEntry, TestCaseStatus, TestResultsPanel, checkpoint_delta_summary,
+        context_utilization_pct, filter_test_cases, fmt_tokens, test_pass_rate,
+    };
+    pub use crate::annotated_image::{
+        AnnotatedImage, AnnotatedImageLabels, ImageAnnotation, MAX_ANNOTATION_POINTS,
+        MAX_ANNOTATIONS, sanitize_norm,
+    };
+    pub use crate::ansi_terminal::{
+        AnsiTerminal, AnsiTerminalLabels, AnsiTerminalModel, CursorStyle, encode_key_event,
+        encode_paste_bytes, ensure_ansi_contrast, resolve_ansi_color, resolve_cell_colors,
+        safe_open_url,
     };
     pub use crate::app_patterns::{
         AnchorToc, BillingCycle, CommentEntry, CommentThread, CommentThreadLabels, NavigationRail,
         NotifFilter, NotificationCenter, NotificationCenterLabels, NotificationItem, PricingTable,
         PricingTableLabels, PricingTier, RailItem, ReactionBar, ReactionItem, SpeedDial,
         SpeedDialAction, TocHeading,
+    };
+    pub use crate::attachment::{
+        AttachmentCard, AttachmentCardLabels, AttachmentState, format_bytes_with_units,
     };
     pub use crate::board::{
         Board, BoardItem, BoardModel, BoardTool, CanvasBox, ResizeHandle, SnapAxis, SnapGuide,
@@ -894,10 +977,19 @@ pub mod modules {
         days_between, interval_columns, snap_minutes,
     };
     pub use crate::calendar_schedule::{CalendarEvent, CalendarSchedule, ScheduleDay};
+    pub use crate::catalog_picker::{
+        CatalogEntry, CatalogGroup, CatalogPicker, CatalogPickerLabels, CatalogPickerModel,
+        CatalogScope, filter_catalog_entries,
+    };
     pub use crate::chat_ui::{
-        ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, EmojiPickerModel,
-        FormErrorItem, FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant,
-        VoiceVisualizer, WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
+        ChatMessage, ConversationItem, DeliveryStatus, EmojiCategory, EmojiItem, EmojiPicker,
+        EmojiPickerModel, FormErrorItem, FormErrorSummary, MessageRole, TypingIndicator,
+        VoiceState, VoiceVariant, VoiceVisualizer, WorkingIndicator, default_emojis, filter_emojis,
+        voice_bar_levels,
+    };
+    pub use crate::checklist::{
+        ChecklistItem, ChecklistLabels, ChecklistMode, ChecklistPhase, ChecklistState,
+        PhasedChecklist,
     };
     pub use crate::code_editor::{CodeEditor, IndentStyle, matching_bracket};
     pub use crate::command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};
@@ -914,6 +1006,7 @@ pub mod modules {
         ChangelogFeed, ModelSelector, UsageMeter, UsageQuota, WorkspaceOption, WorkspaceSwitcher,
         mask_api_key, usage_ratio_and_tone,
     };
+    pub use crate::doc_comments::{DocCommentsLabels, DocCommentsView, DocThread};
     pub use crate::document_meta::DocumentMeta;
     pub use crate::enterprise::{
         CronBuilder, Currency, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder,
@@ -943,7 +1036,13 @@ pub mod modules {
     pub use crate::node_graph::{GraphEdge, GraphNode, NodeGraph};
     pub use crate::og_card::{OgCard, OgData, OgDirection, OgPart, OgSize, og_host};
     pub use crate::page::Page;
+    pub use crate::prefs_tree::{
+        PrefsNode, PrefsSection, PrefsTree, PrefsTreeLabels, PrefsValue, filter_prefs_sections,
+    };
     pub use crate::prompt_grid::{PromptCard, PromptGrid};
+    pub use crate::question_wizard::{
+        QuestionWizard, QuestionWizardLabels, WizardMode, WizardOption, WizardQuestion,
+    };
     pub use crate::rich_text_editor::{
         RichAction, RichFormat, RichLayout, RichTextEditor, RichTextModel, RichTextToolbar,
         apply_rich_action, rich_format,
@@ -956,10 +1055,12 @@ pub mod modules {
     };
     pub use crate::settings::SettingsBlocks;
     pub use crate::settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
+    pub use crate::shell_viz::{ShellViz, ShellVizLabels, ShellVizModel, compute_indent_level};
     pub use crate::social::{
         ShareButton, ShareTarget, ShareVia, SocialLink, SocialLinks, encode_uri_component,
         share_intent,
     };
+    pub use crate::stacktrace::{StacktraceLabels, StacktraceView, TraceFrame};
     pub use crate::studio_collab::{
         MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
         PeerCursorStage, PhotoViewer, PhotoViewerItem, PhotoViewerLabels, Scrubber, ScrubberBlock,
@@ -972,6 +1073,7 @@ pub mod modules {
     };
     pub use crate::submit_button::SubmitButton;
     pub use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
+    pub use crate::suggestions::{SuggestionChip, SuggestionChips, SuggestionLayout};
     pub use crate::terminal::{Terminal, TerminalLine, TerminalModel};
     pub use crate::tile_map::{
         BundledTiles, Cluster, MapView, TILE_SIZE, TileId, TileMap, cluster, lonlat_to_px,
@@ -981,6 +1083,15 @@ pub mod modules {
         DesignSystemGallery, LedgerEntry, LedgerStatus, McpCatalogCard, McpToolSpec, SystemProfile,
         TokenGroup, TokenParityTable, TokenVariable, TransactionLedger, ledger_net_total,
         token_parity_counts,
+    };
+    pub use crate::tsp::{
+        BlockSlotFn, CssDecl, CssDisplay, CssParseError, CssRule, CssSelector, ElNode,
+        ElParseError, ElTag, MAX_CACHED_PICTURES, MAX_CACHED_SUBMODELS, MAX_CSS_BYTES,
+        MAX_CSS_DECLS_PER_RULE, MAX_CSS_RULES, MAX_EL_ATTRS, MAX_EL_BYTES, MAX_EL_CHILDREN,
+        MAX_EL_DEPTH, MAX_EL_NODES, MAX_OUTBOUND_EVENTS, MAX_RENDER_DEPTH, MAX_RENDER_NODES,
+        MAX_UI_STATE_ENTRIES, ResolvedCss, ScopedStyleSheet, TerminalSurfaces,
+        TerminalSurfacesLabels, TspHostModel, TspNodeState, parse_css_color, parse_el_json,
+        parse_el_tree, parse_inline_style, parse_scoped_css, resolve_el_css,
     };
     pub use crate::waveform::{Waveform, fmt_mmss};
     pub use crate::workspace::{

@@ -3408,6 +3408,7 @@ dependencies = [
  "weft-core",
  "weft-kit",
  "weft-md",
+ "weft-tsp",
 ]
 
 [[package]]
@@ -3514,6 +3515,7 @@ dependencies = [
  "weft-core",
  "weft-gfx",
  "weft-md",
+ "weft-tsp",
 ]
 
 [[package]]

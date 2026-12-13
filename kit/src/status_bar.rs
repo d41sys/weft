@@ -6,8 +6,9 @@ use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, el, icon, row};
 
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::look::{Action, Inset, Press, Pressing, held, hover, pressable};
+use crate::look::{Action, Inset, Press, Pressing, held, hover, pressable, tone_ink};
 use crate::status_indicator::{StatusIndicator, StatusSize};
+use crate::tag::{Tag, TagSize};
 use crate::typography::{Text, TextInk, TypeSize};
 
 /// The height of an item in the bar, which holds it at the kit's one inset: a 28 px strip.
@@ -19,6 +20,9 @@ pub struct StatusBarItem<S> {
     label: String,
     icon: Option<Builtin>,
     dot: Option<Tone>,
+    tone: Option<Tone>,
+    badge: Option<String>,
+    tooltip: Option<String>,
     mono: bool,
     on_press: Option<Action<S>>,
 }
@@ -31,6 +35,9 @@ impl<S: 'static> StatusBarItem<S> {
             label: label.into(),
             icon: None,
             dot: None,
+            tone: None,
+            badge: None,
+            tooltip: None,
             mono: false,
             on_press: None,
         }
@@ -51,6 +58,24 @@ impl<S: 'static> StatusBarItem<S> {
     /// Prepends a crisp 6 px semantic status dot.
     pub fn dot(mut self, tone: Tone) -> Self {
         self.dot = Some(tone);
+        self
+    }
+
+    /// Applies a semantic [`Tone`] to the item's icon, label, and optional badge.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = Some(tone);
+        self
+    }
+
+    /// Appends a compact trailing badge pill (e.g. a warning count or build tag).
+    pub fn badge(mut self, badge: impl Into<String>) -> Self {
+        self.badge = Some(badge.into());
+        self
+    }
+
+    /// Attaches a hover tooltip explaining this status item.
+    pub fn tooltip(mut self, words: impl Into<String>) -> Self {
+        self.tooltip = Some(words.into());
         self
     }
 
@@ -92,17 +117,31 @@ impl<S: 'static> StatusBarItem<S> {
                     .a11y_hidden(true),
             );
         }
+        let icon_color = match self.tone {
+            Some(Tone::Neutral) | None => c.text_muted,
+            Some(tone) => tone_ink(t, tone),
+        };
         if let Some(g) = self.icon {
-            item = item.child(icon(g).size(12.0).color(c.text_muted).el().shrink(0.0));
+            item = item.child(icon(g).size(12.0).color(icon_color).el().shrink(0.0));
         }
 
-        item = item.child(
-            Text::new(self.label.clone())
-                .size(TypeSize::Xs)
-                .ink(TextInk::Muted)
-                .mono(self.mono)
-                .build(cx),
-        );
+        let mut label_text = Text::new(self.label.clone())
+            .size(TypeSize::Xs)
+            .mono(self.mono);
+        label_text = match self.tone {
+            Some(Tone::Neutral) | None => label_text.ink(TextInk::Muted),
+            Some(tone) => label_text.tone(tone),
+        };
+        item = item.child(label_text.build(cx));
+
+        if let Some(badge) = self.badge {
+            item = item.child(
+                Tag::new(badge)
+                    .size(TagSize::XSmall)
+                    .tone(self.tone.unwrap_or(Tone::Neutral))
+                    .build(cx),
+            );
+        }
 
         if let Some(f) = self.on_press {
             item = pressable(
@@ -117,6 +156,10 @@ impl<S: 'static> StatusBarItem<S> {
                 false,
             )
             .focus_ring(Color::TRANSPARENT);
+        }
+
+        if let Some(tip) = self.tooltip {
+            item = item.tooltip(tip);
         }
 
         item

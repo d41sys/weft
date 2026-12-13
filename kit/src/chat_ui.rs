@@ -12,6 +12,7 @@ use weft::{
     el, icon, inline_box, path, rich, row, span, text, text_field, wrap_row,
 };
 
+use crate::app_patterns::{ReactionBar, ReactionItem};
 use crate::avatar::Avatar;
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{Card, CardStyle, card_frame};
@@ -911,6 +912,36 @@ impl MessageRole {
     }
 }
 
+/// Delivery status shown on a [`ChatMessage`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DeliveryStatus {
+    /// Queued or in flight.
+    Pending,
+    /// Accepted and delivered.
+    Sent,
+    /// Delivery failed.
+    Failed,
+}
+
+impl DeliveryStatus {
+    /// Semantic [`Tone`] for this delivery status.
+    pub fn tone(self) -> Tone {
+        match self {
+            DeliveryStatus::Pending | DeliveryStatus::Sent => Tone::Neutral,
+            DeliveryStatus::Failed => Tone::Danger,
+        }
+    }
+
+    /// Vector icon paired with this delivery status.
+    pub fn icon(self) -> Builtin {
+        match self {
+            DeliveryStatus::Pending => Builtin::Clock,
+            DeliveryStatus::Sent => Builtin::Check,
+            DeliveryStatus::Failed => Builtin::CircleAlert,
+        }
+    }
+}
+
 /// Reusable chat message row/bubble composing canonical [`Avatar`], sender name, optional role
 /// badge, timestamp, wrapping message body, and optional footer/actions slot.
 ///
@@ -927,6 +958,10 @@ pub struct ChatMessage<S> {
     initials: Option<String>,
     badge_label: Option<String>,
     show_badge: bool,
+    continued: bool,
+    reactions: Vec<ReactionItem>,
+    on_react: Option<Handler<S, String>>,
+    delivery: Option<(DeliveryStatus, String)>,
     footer: Option<El<S>>,
     actions: Option<El<S>>,
     thinking: Option<String>,
@@ -951,6 +986,10 @@ impl<S: 'static> ChatMessage<S> {
             initials: None,
             badge_label: None,
             show_badge: role != MessageRole::User,
+            continued: false,
+            reactions: Vec::new(),
+            on_react: None,
+            delivery: None,
             footer: None,
             actions: None,
             thinking: None,
@@ -974,6 +1013,31 @@ impl<S: 'static> ChatMessage<S> {
     /// Controls whether the role badge is shown beside the sender name.
     pub fn show_badge(mut self, on: bool) -> Self {
         self.show_badge = on;
+        self
+    }
+
+    /// Compact grouping for consecutive messages from the same sender: hides the repeated avatar
+    /// and sender header while keeping the message body aligned with the lead message.
+    pub fn continued(mut self, on: bool) -> Self {
+        self.continued = on;
+        self
+    }
+
+    /// Attaches interactive reaction chips rendered via [`ReactionBar`] below the body.
+    pub fn reactions(mut self, items: impl IntoIterator<Item = ReactionItem>) -> Self {
+        self.reactions = items.into_iter().collect();
+        self
+    }
+
+    /// Called with the toggled reaction's `id` when a chip in [`ChatMessage::reactions`] is pressed.
+    pub fn on_react(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
+        self.on_react = Some(Rc::new(f));
+        self
+    }
+
+    /// Attaches a delivery indicator (`Pending`, `Sent`, or `Failed`) with a caller-supplied label.
+    pub fn delivery(mut self, status: DeliveryStatus, label: impl Into<String>) -> Self {
+        self.delivery = Some((status, label.into()));
         self
     }
 
@@ -1009,13 +1073,19 @@ impl<S: 'static> ChatMessage<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let letters = self
-            .initials
-            .unwrap_or_else(|| derive_initials(&self.sender));
-        let avatar = Avatar::new(self.sender.clone(), letters)
-            .size(30.0)
-            .tone(self.role.tone())
-            .build(cx);
+        let key = self.key.as_str().to_string();
+
+        let lead = if self.continued {
+            el().w(30.0).shrink(0.0).a11y_hidden(true)
+        } else {
+            let letters = self
+                .initials
+                .unwrap_or_else(|| derive_initials(&self.sender));
+            Avatar::new(self.sender.clone(), letters)
+                .size(30.0)
+                .tone(self.role.tone())
+                .build(cx)
+        };
 
         let style = match self.role {
             MessageRole::User => CardStyle::Tone(Tone::Accent),
@@ -1023,32 +1093,65 @@ impl<S: 'static> ChatMessage<S> {
             MessageRole::System => CardStyle::Sunken,
         };
 
-        let mut head = row().w_full().align(Align::Center).gap(6.0).child(
-            text(self.sender.clone())
-                .font_size(t.text.sm.size)
-                .weight(t.text.weight.semibold)
-                .color(c.text_strong),
-        );
-        if self.show_badge {
-            let lbl = self
-                .badge_label
-                .unwrap_or_else(|| self.role.label().to_string());
-            head = head.child(
-                Tag::new(lbl)
-                    .tone(self.role.tone())
-                    .size(TagSize::Small)
-                    .build(cx),
-            );
-        }
-        head = head.child(el().grow(1.0)).child(
-            text(self.timestamp.clone())
-                .font_size(t.text.xs.size)
-                .color(c.text_muted),
-        );
+        let delivery_el = self.delivery.as_ref().map(|(status, lbl)| {
+            let ink = match status {
+                DeliveryStatus::Failed => tone_ink(t, Tone::Danger),
+                DeliveryStatus::Pending | DeliveryStatus::Sent => c.text_muted,
+            };
+            let mut r = row()
+                .key(format!("{key}:delivery"))
+                .align(Align::Center)
+                .gap(3.0)
+                .child(
+                    icon(status.icon())
+                        .size(12.0)
+                        .color(ink)
+                        .el()
+                        .shrink(0.0)
+                        .a11y_hidden(true),
+                );
+            if !lbl.is_empty() {
+                r = r.child(
+                    text(lbl.clone())
+                        .font_size(t.text.xs.size)
+                        .color(ink)
+                        .wrap(false),
+                );
+            }
+            r
+        });
 
-        let key = self.key.as_str().to_string();
         let size = t.text.sm.size;
-        let mut content = col().grow(1.0).min_w(0.0).gap(5.0).child(head);
+        let mut content = col().grow(1.0).min_w(0.0).gap(5.0);
+        if !self.continued {
+            let mut head = row().w_full().align(Align::Center).gap(6.0).child(
+                text(self.sender.clone())
+                    .font_size(t.text.sm.size)
+                    .weight(t.text.weight.semibold)
+                    .color(c.text_strong),
+            );
+            if self.show_badge {
+                let lbl = self
+                    .badge_label
+                    .unwrap_or_else(|| self.role.label().to_string());
+                head = head.child(
+                    Tag::new(lbl)
+                        .tone(self.role.tone())
+                        .size(TagSize::Small)
+                        .build(cx),
+                );
+            }
+            head = head.child(el().grow(1.0));
+            if let Some(deliv) = delivery_el {
+                head = head.child(deliv);
+            }
+            head = head.child(
+                text(self.timestamp.clone())
+                    .font_size(t.text.xs.size)
+                    .color(c.text_muted),
+            );
+            content = content.child(head);
+        }
         if let Some(words) = &self.thinking {
             content = content.child(
                 crate::look::shimmer_text(
@@ -1091,11 +1194,50 @@ impl<S: 'static> ChatMessage<S> {
                     .enter(Transition::fade(quick(t))),
             );
         }
+        if self.continued
+            && let Some((status, lbl)) = &self.delivery
+        {
+            let ink = match status {
+                DeliveryStatus::Failed => tone_ink(t, Tone::Danger),
+                DeliveryStatus::Pending | DeliveryStatus::Sent => c.text_muted,
+            };
+            let mut meta = row()
+                .key(format!("{key}:delivery"))
+                .w_full()
+                .align(Align::Center)
+                .gap(4.0)
+                .child(el().grow(1.0))
+                .child(
+                    icon(status.icon())
+                        .size(12.0)
+                        .color(ink)
+                        .el()
+                        .shrink(0.0)
+                        .a11y_hidden(true),
+                );
+            if !lbl.is_empty() {
+                meta = meta.child(
+                    text(lbl.clone())
+                        .font_size(t.text.xs.size)
+                        .color(ink)
+                        .wrap(false),
+                );
+            }
+            content = content.child(meta);
+        }
+        if !self.reactions.is_empty() {
+            let mut bar = ReactionBar::new(format!("{key}:reactions"), self.reactions);
+            if let Some(cb) = self.on_react {
+                bar = bar.on_toggle(move |s, a, id| cb(s, a, id));
+            }
+            content = content.child(bar.build(cx));
+        }
         if let Some(foot) = self.footer {
             content = content.child(foot);
         }
         let content = eased_height(content.key(format!("{key}:content")));
 
+        let pad_y = if self.continued { 6.0 } else { 10.0 };
         let mut bubble = card_frame(t, style, row())
             .key(self.key)
             .role(Role::ListItem)
@@ -1103,8 +1245,8 @@ impl<S: 'static> ChatMessage<S> {
             .w_full()
             .align(Align::Start)
             .gap(10.0)
-            .pad_xy(12.0, 10.0)
-            .child(avatar)
+            .pad_xy(12.0, pad_y)
+            .child(lead)
             .child(content);
         if let Some(actions) = self.actions {
             bubble = bubble.child(
