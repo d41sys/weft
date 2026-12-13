@@ -88,7 +88,7 @@ mod idle;
 mod input;
 // Plain Rust that only a phone's host uses (Android maps its insets, iOS its rectangle); built,
 // and tested, everywhere.
-#[allow(dead_code)]
+#[cfg_attr(not(mobile), allow(dead_code))]
 mod insets;
 pub mod instance;
 pub mod launch;
@@ -137,7 +137,7 @@ pub mod settings;
 // Plain Rust that only a phone's host uses (the link between a keyboard's document and the
 // field's is Android's, the document is iOS's too); built, and tested, everywhere.
 pub mod metal;
-#[allow(dead_code)]
+#[cfg_attr(not(mobile), allow(dead_code))]
 mod softkeys;
 mod spell;
 mod system;

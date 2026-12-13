@@ -28,6 +28,7 @@ pub(crate) struct Snapshot {
 }
 
 /// UTF-16 units before byte `at` of `text`.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
 fn units(text: &str, at: usize) -> usize {
     let mut at = at.min(text.len());
     while !text.is_char_boundary(at) {
@@ -36,6 +37,7 @@ fn units(text: &str, at: usize) -> usize {
     text[..at].encode_utf16().count()
 }
 
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
 impl Snapshot {
     /// A document whose places are UTF-8 byte offsets (Android's `TextInputState`): a span with
     /// its ends the other way round is the same span, an empty composition is none, and places
@@ -79,6 +81,7 @@ impl Snapshot {
 
 /// What the keyboard did, as the scene hears it (see `Scene::ime_marked`, `ime_insert`,
 /// `ime_unmark`).
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Edit {
     /// The text is being composed: it is drawn in place and is not yet the field's. `selected` is
@@ -97,16 +100,19 @@ pub(crate) enum Edit {
     Unmark,
 }
 
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
 fn utf16(text: &str) -> Vec<u16> {
     text.encode_utf16().collect()
 }
 
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
 fn string(units: &[u16]) -> String {
     String::from_utf16_lossy(units)
 }
 
 /// The changed range of `a` between `a` and `b`: what is left when the common prefix and suffix
 /// are taken away, without cutting a surrogate pair in two.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
 fn diff_range(a: &[u16], b: &[u16]) -> Range<usize> {
     let mut start = a.iter().zip(b).take_while(|(x, y)| x == y).count();
     if start > 0 && (0xD800..0xDC00).contains(&a[start - 1]) {
@@ -128,6 +134,7 @@ fn diff_range(a: &[u16], b: &[u16]) -> Range<usize> {
 
 /// Edits that commit any active composition in `a` and leave the document equal to `target` with
 /// no composition.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
 fn commit_diff(a: &[u16], prev_compose: Option<&Range<usize>>, target: &[u16]) -> Vec<Edit> {
     if a == target {
         return if prev_compose.is_some() {
@@ -154,6 +161,7 @@ fn commit_diff(a: &[u16], prev_compose: Option<&Range<usize>>, target: &[u16]) -
 /// What the keyboard did to get from `prev`, the document it was given, to `next`, the one it
 /// reports. Nothing for a change of the selection alone: the scene has no call to move it, and a
 /// keyboard that moves the caret does it with keys.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
 pub(crate) fn edits(prev: &Snapshot, next: &Snapshot) -> Vec<Edit> {
     let (a, b) = (utf16(&prev.text), utf16(&next.text));
     // Normalize empty compositions to `None` before branching so a commit or unmark with an empty
@@ -285,12 +293,14 @@ impl Document for SceneDocument<'_> {
 }
 
 /// The keyboard's document and the scene's, kept the same.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
 #[derive(Default)]
 pub(crate) struct Link {
     /// The document the keyboard has: what it was last given or last told.
     mirror: Option<Snapshot>,
 }
 
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
 impl Link {
     /// The keyboard reports `reported`. What it did goes to the field, and the document the
     /// keyboard should have after it is returned when that is not the one it reported (the field
