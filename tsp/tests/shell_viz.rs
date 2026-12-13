@@ -190,3 +190,22 @@ fn completion_trail_alpha_decays_linearly_over_500_ms() {
     assert_eq!(PlaybackState::trail_alpha(1_000, 1_500), 0.0);
     assert_eq!(PlaybackState::trail_alpha(1_000, 5_000), 0.0);
 }
+
+#[test]
+fn playback_step_handles_extreme_isize_deltas() {
+    let pres = sample_presentation();
+    let mut pb = PlaybackState::new(pres.total_duration_ms);
+
+    pb.step(&pres.rows, isize::MAX);
+    assert_eq!(pb.selected_row, Some(pres.rows.len() - 1));
+
+    pb.step(&pres.rows, isize::MAX);
+    assert_eq!(pb.selected_row, Some(pres.rows.len() - 1));
+
+    pb.step(&pres.rows, isize::MIN);
+    assert_eq!(pb.selected_row, Some(0));
+
+    pb.reset();
+    pb.step(&pres.rows, isize::MIN);
+    assert_eq!(pb.selected_row, Some(0));
+}

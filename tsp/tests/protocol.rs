@@ -6,12 +6,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde_json::{Value, json};
 use weft_tsp::{
     ApcError, ApcEvent, ApcParser, Base64Error, BlobStore, Capability, DocumentError, FrameBatch,
-    FrameOp, HelloPayload, MAX_BLOB_BYTES, MAX_BLOBS_BYTES, MAX_CHUNKS_PER_MSG,
-    MAX_CONCURRENT_CHUNKS, MAX_DEPTH, MAX_JSON_BYTES, MAX_NODE_TEXT_BYTES, MAX_NODES,
-    MAX_SHEET_BYTES, MAX_SHEETS, NodeKind, OpenSurface, RecordError, Region, ReplayTape,
-    RevealAlign, ScrollStep, StyleSheetStore, Surface, SurfaceMode, TSP_APC_LIMIT, TSP_CREDITS,
-    TapeRecorder, TextMode, TspDocument, TspVerb, WireDir, WireEvent, WireRecord, base64,
-    encode_chunked, encode_event, encode_hello, encode_reply, record_path_from_env, sha256,
+    FrameOp, HelloPayload, MAX_ASSEMBLY_PARAM_BYTES, MAX_BLOB_BYTES, MAX_BLOBS_BYTES,
+    MAX_CHUNKS_PER_MSG, MAX_CONCURRENT_CHUNKS, MAX_DEPTH, MAX_HEADER_PARAMS, MAX_JSON_BYTES,
+    MAX_NODE_TEXT_BYTES, MAX_NODES, MAX_SHEET_BYTES, MAX_SHEETS, NodeKind, OpenSurface,
+    RecordError, Region, ReplayTape, RevealAlign, ScrollStep, StyleSheetStore, Surface,
+    SurfaceMode, TSP_APC_LIMIT, TSP_CREDITS, TapeRecorder, TextMode, TspDocument, TspVerb, WireDir,
+    WireEvent, WireRecord, base64, encode_chunked, encode_event, encode_hello, encode_reply,
+    record_path_from_env, sha256,
 };
 
 #[test]
@@ -741,4 +742,54 @@ fn wire_tape_recorder_and_bounded_replay() {
     // record_path_from_env() reads via weft_base::dev::var_os without panicking
     let _ = record_path_from_env();
     let _ = WireRecord::from_bytes(0, WireDir::In, b"ok", None);
+}
+
+#[test]
+fn apc_chunked_header_params_bounded_and_cleans_up_in_flight() {
+    let mut parser = ApcParser::new();
+
+    // Case A: exceeding MAX_HEADER_PARAMS across empty-body chunks with unique keys
+    let total = MAX_HEADER_PARAMS + 5;
+    let mut rejected_count = false;
+    for idx in 0..total {
+        let c_val = format!("pcount/{idx}/{total}");
+        let key = format!("k{idx}");
+        let frame = encode_reply("frame", &[("c", c_val.as_str()), (key.as_str(), "v")], b"");
+        let evs = parser.feed(&frame);
+        if evs
+            .iter()
+            .any(|e| matches!(e, ApcEvent::Error(ApcError::MalformedHeader(_))))
+        {
+            rejected_count = true;
+            assert_eq!(
+                parser.in_flight_chunks(),
+                0,
+                "violating assembly must be evicted from in_flight"
+            );
+            break;
+        }
+    }
+    assert!(
+        rejected_count,
+        "expected MalformedHeader when chunked params exceed MAX_HEADER_PARAMS"
+    );
+
+    // Case B: exceeding MAX_ASSEMBLY_PARAM_BYTES across chunks with large values
+    let val = "z".repeat(40_000);
+    assert!(val.len() * 2 > MAX_ASSEMBLY_PARAM_BYTES);
+    let f0 = encode_reply("frame", &[("c", "pbytes/0/3"), ("a", val.as_str())], b"");
+    assert!(parser.feed(&f0).is_empty());
+    assert_eq!(parser.in_flight_chunks(), 1);
+    let f1 = encode_reply("frame", &[("c", "pbytes/1/3"), ("b", val.as_str())], b"");
+    let evs = parser.feed(&f1);
+    assert!(
+        evs.iter()
+            .any(|e| matches!(e, ApcEvent::Error(ApcError::MalformedHeader(_)))),
+        "expected MalformedHeader when chunked param bytes exceed MAX_ASSEMBLY_PARAM_BYTES"
+    );
+    assert_eq!(
+        parser.in_flight_chunks(),
+        0,
+        "violating assembly must be evicted from in_flight"
+    );
 }

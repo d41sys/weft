@@ -18,9 +18,9 @@ pub use ansi::{
     MAX_INTERNED_LINKS, MAX_OSC_LEN, MAX_ROWS, MAX_SCROLLBACK, PromptMark, StyledLine, StyledSpan,
 };
 pub use apc::{
-    ApcError, ApcEvent, ApcParser, MAX_BLOB_BASE64_BYTES, MAX_BLOB_BYTES, MAX_CHUNKS_PER_MSG,
-    MAX_CONCURRENT_CHUNKS, MAX_JSON_BYTES, RawMessage, TSP_APC_LIMIT, encode_chunked, encode_event,
-    encode_hello, encode_reply,
+    ApcError, ApcEvent, ApcParser, MAX_ASSEMBLY_PARAM_BYTES, MAX_BLOB_BASE64_BYTES, MAX_BLOB_BYTES,
+    MAX_CHUNKS_PER_MSG, MAX_CONCURRENT_CHUNKS, MAX_HEADER_PARAMS, MAX_JSON_BYTES, RawMessage,
+    TSP_APC_LIMIT, encode_chunked, encode_event, encode_hello, encode_reply,
 };
 pub use base64::Base64Error;
 pub use document::{

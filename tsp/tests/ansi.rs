@@ -210,3 +210,38 @@ fn scrollback_is_capped_at_max_scrollback() {
     }
     assert_eq!(s.scrollback_len(), MAX_SCROLLBACK);
 }
+
+#[test]
+fn osc8_uri_preserves_utf8_containing_0x9c_continuation_byte() {
+    let mut s = AnsiScreen::new(40, 2);
+    // '✓' is UTF-8 0xE2 0x9C 0x93; its 0x9C byte must NOT terminate OSC 8 prematurely.
+    s.feed_str("\x1b]8;;https://example.org/✓/ok\x1b\\done\x1b]8;;");
+    // Standalone C1 ST (0x9C) closes the link cleanly.
+    s.feed_bytes(&[0x9c]);
+    s.feed_str(" plain");
+
+    let lines = s.styled_lines();
+    assert_eq!(lines[0].spans[0].text, "done");
+    assert_eq!(
+        lines[0].spans[0].link.as_deref(),
+        Some("https://example.org/✓/ok")
+    );
+    assert_eq!(lines[0].spans[1].text, " plain");
+    assert_eq!(lines[0].spans[1].link, None);
+}
+
+#[test]
+fn excess_csi_params_and_subparams_are_ignored_not_coalesced() {
+    let mut s = AnsiScreen::new(20, 2);
+    // 15 leading zeros + param #16 = 31 (red fg), followed by excess param #17 = 999.
+    // Excess param #17 must be ignored rather than coalesced into 31999.
+    s.feed_str("\x1b[0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;31;999mA\x1b[0m");
+    assert_eq!(s.cell(0, 0).unwrap().attrs.fg, AnsiColor::Indexed(1));
+
+    // 38:2:0:10:20:30 plus extra colon sub-parameters beyond MAX_CSI_SUBPARAMS (8),
+    // followed by a valid next ';' parameter (1 = bold).
+    s.feed_str("\x1b[38:2:0:10:20:30:0:0:0:999:888;1mB\x1b[0m");
+    let b = s.cell(0, 1).unwrap().attrs;
+    assert_eq!(b.fg, AnsiColor::Rgb(10, 20, 30));
+    assert!(b.bold);
+}

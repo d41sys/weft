@@ -33,7 +33,12 @@ pub const MAX_BLOB_BASE64_BYTES: usize = 24 * 1024 * 1024;
 /// Maximum decoded binary blob size (16 MiB).
 pub const MAX_BLOB_BYTES: usize = BASE64_MAX_BLOB_BYTES;
 
-const MAX_HEADER_PARAMS: usize = 32;
+/// Maximum number of header `key=value` parameters allowed in a single or reassembled message.
+pub const MAX_HEADER_PARAMS: usize = 32;
+
+/// Maximum combined `key + value` byte length of header parameters across a chunked assembly.
+pub const MAX_ASSEMBLY_PARAM_BYTES: usize = TSP_APC_LIMIT;
+
 const MAX_CHUNK_ID_LEN: usize = 64;
 
 /// Decoded, reassembled TSP message emitted by [`ApcParser`].
@@ -157,6 +162,7 @@ enum ParserState {
 struct ChunkAssembly {
     verb: String,
     params: BTreeMap<String, String>,
+    param_bytes: usize,
     total: usize,
     received: usize,
     total_bytes: usize,
@@ -495,6 +501,7 @@ impl ApcParser {
                     limit,
                 });
             }
+            let param_bytes = checked_params_bytes(&params)?;
             let mut chunks = vec![None; total];
             let body_len = body.len();
             chunks[idx] = Some(body);
@@ -503,6 +510,7 @@ impl ApcParser {
                 ChunkAssembly {
                     verb: verb.to_string(),
                     params,
+                    param_bytes,
                     total,
                     received: 1,
                     total_bytes: body_len,
@@ -512,7 +520,7 @@ impl ApcParser {
             return Ok(None);
         }
 
-        {
+        let merge_result: Result<bool, ApcError> = {
             let assembly = self
                 .in_flight
                 .get_mut(&id)
@@ -537,21 +545,23 @@ impl ApcParser {
                     });
                 }
             };
-            if idx == 0 {
-                for (k, v) in params {
-                    assembly.params.insert(k, v);
-                }
-            } else {
-                for (k, v) in params {
-                    assembly.params.entry(k).or_insert(v);
-                }
+            merge_assembly_params(assembly, idx, params).map(|()| {
+                assembly.chunks[idx] = Some(body);
+                assembly.received += 1;
+                assembly.total_bytes = next_total;
+                assembly.received == assembly.total
+            })
+        };
+
+        let is_complete = match merge_result {
+            Ok(done) => done,
+            Err(err) => {
+                self.in_flight.remove(&id);
+                return Err(err);
             }
-            assembly.chunks[idx] = Some(body);
-            assembly.received += 1;
-            assembly.total_bytes = next_total;
-            if assembly.received < assembly.total {
-                return Ok(None);
-            }
+        };
+        if !is_complete {
+            return Ok(None);
         }
 
         let assembly = self.in_flight.remove(&id).expect("assembly present");
@@ -578,6 +588,77 @@ impl ApcParser {
             body: assembled,
         }))
     }
+}
+
+fn checked_params_bytes(params: &BTreeMap<String, String>) -> Result<usize, ApcError> {
+    if params.len() > MAX_HEADER_PARAMS {
+        return Err(ApcError::MalformedHeader(format!(
+            "too many header parameters (limit {MAX_HEADER_PARAMS})"
+        )));
+    }
+    let mut total = 0usize;
+    for (k, v) in params {
+        total = total
+            .checked_add(k.len())
+            .and_then(|n| n.checked_add(v.len()))
+            .filter(|&n| n <= MAX_ASSEMBLY_PARAM_BYTES)
+            .ok_or_else(|| {
+                ApcError::MalformedHeader(format!(
+                    "header parameter bytes exceeded limit ({MAX_ASSEMBLY_PARAM_BYTES})"
+                ))
+            })?;
+    }
+    Ok(total)
+}
+
+fn merge_assembly_params(
+    assembly: &mut ChunkAssembly,
+    idx: usize,
+    params: BTreeMap<String, String>,
+) -> Result<(), ApcError> {
+    for (k, v) in params {
+        if let Some(existing) = assembly.params.get(&k) {
+            if idx == 0 {
+                let old_bytes = k.len().saturating_add(existing.len());
+                let new_bytes = k.len().saturating_add(v.len());
+                let next = assembly
+                    .param_bytes
+                    .saturating_sub(old_bytes)
+                    .checked_add(new_bytes)
+                    .filter(|&n| n <= MAX_ASSEMBLY_PARAM_BYTES)
+                    .ok_or_else(|| {
+                        ApcError::MalformedHeader(format!(
+                            "chunked header parameter bytes exceeded limit ({MAX_ASSEMBLY_PARAM_BYTES})"
+                        ))
+                    })?;
+                assembly.param_bytes = next;
+                assembly.params.insert(k, v);
+            }
+        } else {
+            if assembly.params.len() >= MAX_HEADER_PARAMS {
+                return Err(ApcError::MalformedHeader(format!(
+                    "chunked header parameter count exceeded limit ({MAX_HEADER_PARAMS})"
+                )));
+            }
+            let entry_bytes = k.len().checked_add(v.len()).ok_or_else(|| {
+                ApcError::MalformedHeader(format!(
+                    "chunked header parameter bytes exceeded limit ({MAX_ASSEMBLY_PARAM_BYTES})"
+                ))
+            })?;
+            let next = assembly
+                .param_bytes
+                .checked_add(entry_bytes)
+                .filter(|&n| n <= MAX_ASSEMBLY_PARAM_BYTES)
+                .ok_or_else(|| {
+                    ApcError::MalformedHeader(format!(
+                        "chunked header parameter bytes exceeded limit ({MAX_ASSEMBLY_PARAM_BYTES})"
+                    ))
+                })?;
+            assembly.param_bytes = next;
+            assembly.params.insert(k, v);
+        }
+    }
+    Ok(())
 }
 
 fn payload_limit_for_verb(verb: &str) -> usize {

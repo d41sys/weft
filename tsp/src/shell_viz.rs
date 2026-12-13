@@ -656,7 +656,7 @@ impl PlaybackState {
             .selected_row
             .map(|i| i as isize)
             .unwrap_or(if delta >= 0 { -1 } else { rows.len() as isize });
-        let next = (current + delta).clamp(0, max_idx) as usize;
+        let next = current.saturating_add(delta).clamp(0, max_idx) as usize;
         self.selected_row = Some(next);
         if let Some(ts) = rows[next].completed_ms.or(rows[next].started_ms) {
             self.position_ms = ts.min(self.duration_ms);

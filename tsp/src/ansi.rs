@@ -279,8 +279,11 @@ pub struct AnsiScreen {
     csi_private: Option<u8>,
     csi_params: Vec<CsiParam>,
     csi_in_sub: bool,
+    csi_param_overflow: bool,
+    csi_sub_overflow: bool,
     osc_buf: Vec<u8>,
     osc_overflow: bool,
+    osc_utf8_rem: u8,
     // Streaming UTF-8 decoder state
     utf8_buf: [u8; 4],
     utf8_len: u8,
@@ -312,8 +315,11 @@ impl AnsiScreen {
             csi_private: None,
             csi_params: Vec::new(),
             csi_in_sub: false,
+            csi_param_overflow: false,
+            csi_sub_overflow: false,
             osc_buf: Vec::new(),
             osc_overflow: false,
+            osc_utf8_rem: 0,
             utf8_buf: [0; 4],
             utf8_len: 0,
             utf8_expected: 0,
@@ -456,6 +462,7 @@ impl AnsiScreen {
             self.reset_csi();
             self.osc_buf.clear();
             self.osc_overflow = false;
+            self.osc_utf8_rem = 0;
             self.state = DfaState::Ground;
             return;
         }
@@ -576,6 +583,7 @@ impl AnsiScreen {
             b']' => {
                 self.osc_buf.clear();
                 self.osc_overflow = false;
+                self.osc_utf8_rem = 0;
                 self.state = DfaState::OscString;
             }
             b'P' | b'X' | b'^' | b'_' => {
@@ -635,6 +643,8 @@ impl AnsiScreen {
         self.csi_private = None;
         self.csi_params.clear();
         self.csi_in_sub = false;
+        self.csi_param_overflow = false;
+        self.csi_sub_overflow = false;
     }
 
     fn step_csi_entry(&mut self, b: u8) {
@@ -695,25 +705,38 @@ impl AnsiScreen {
     }
 
     fn push_csi_param_byte(&mut self, b: u8) {
-        if self.csi_params.is_empty() {
+        if self.csi_params.is_empty() && !self.csi_param_overflow {
             self.csi_params.push(CsiParam::default());
         }
         match b {
             b';' => {
                 if self.csi_params.len() < MAX_CSI_PARAMS {
                     self.csi_params.push(CsiParam::default());
+                    self.csi_param_overflow = false;
+                } else {
+                    self.csi_param_overflow = true;
                 }
                 self.csi_in_sub = false;
+                self.csi_sub_overflow = false;
             }
             b':' => {
-                if let Some(cur) = self.csi_params.last_mut()
-                    && cur.subs.len() < MAX_CSI_SUBPARAMS
-                {
-                    cur.subs.push(None);
+                if self.csi_param_overflow {
+                    return;
+                }
+                if let Some(cur) = self.csi_params.last_mut() {
                     self.csi_in_sub = true;
+                    if cur.subs.len() < MAX_CSI_SUBPARAMS {
+                        cur.subs.push(None);
+                        self.csi_sub_overflow = false;
+                    } else {
+                        self.csi_sub_overflow = true;
+                    }
                 }
             }
             b'0'..=b'9' => {
+                if self.csi_param_overflow || (self.csi_in_sub && self.csi_sub_overflow) {
+                    return;
+                }
                 if let Some(cur) = self.csi_params.last_mut() {
                     cur.push_digit((b - b'0') as u16, self.csi_in_sub);
                 }
@@ -723,15 +746,23 @@ impl AnsiScreen {
     }
 
     fn step_osc_string(&mut self, b: u8) {
+        if b == 0x9c && self.osc_utf8_rem == 0 {
+            self.dispatch_osc();
+            self.state = DfaState::Ground;
+            return;
+        }
         match b {
-            0x07 | 0x9c => {
+            0x07 => {
+                self.osc_utf8_rem = 0;
                 self.dispatch_osc();
                 self.state = DfaState::Ground;
             }
             0x1b => {
+                self.osc_utf8_rem = 0;
                 self.state = DfaState::OscEsc;
             }
             _ => {
+                self.update_osc_utf8_state(b);
                 if !self.osc_overflow {
                     if self.osc_buf.len() >= MAX_OSC_LEN {
                         self.osc_buf.clear();
@@ -744,13 +775,31 @@ impl AnsiScreen {
         }
     }
 
+    fn update_osc_utf8_state(&mut self, b: u8) {
+        if self.osc_utf8_rem > 0 {
+            if (b & 0xc0) == 0x80 {
+                self.osc_utf8_rem -= 1;
+                return;
+            }
+            self.osc_utf8_rem = 0;
+        }
+        self.osc_utf8_rem = match b {
+            0xc2..=0xdf => 1,
+            0xe0..=0xef => 2,
+            0xf0..=0xf4 => 3,
+            _ => 0,
+        };
+    }
+
     fn step_osc_esc(&mut self, b: u8) {
         if b == b'\\' {
+            self.osc_utf8_rem = 0;
             self.dispatch_osc();
             self.state = DfaState::Ground;
         } else {
             self.osc_buf.clear();
             self.osc_overflow = false;
+            self.osc_utf8_rem = 0;
             self.state = DfaState::Escape;
             self.step_escape(b);
         }
