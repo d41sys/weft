@@ -1027,23 +1027,6 @@ pub(crate) fn parse(src: &str) -> Option<Vec<Node>> {
     Some(Reader::new(src).seq(Stop::End))
 }
 
-/// Where a command being typed at the end of `tex` starts, when it is one that is not (yet) a
-/// command: shown, it would be the backslash and letters of the half of a name.
-pub fn partial_command(tex: &str) -> Option<usize> {
-    let b = tex.as_bytes();
-    let letters = b
-        .iter()
-        .rev()
-        .take_while(|c| c.is_ascii_alphabetic())
-        .count();
-    let at = b.len().checked_sub(letters + 1)?;
-    if b[at] != b'\\' || (at > 0 && b[at - 1] == b'\\') {
-        return None;
-    }
-    let name = &tex[at + 1..];
-    (!is_command(name)).then_some(at)
-}
-
 // ---- In a line of text ----
 
 /// A piece of the text of a line: what it says, and whether it is slanted (a variable).

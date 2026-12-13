@@ -9,8 +9,10 @@
 //!   backticks, a fence that has no newline) is left out until it is more;
 //! - an unclosed `**`, `*`, `_`, `~~`, `` ` `` or link `[text](par` is closed at the end, so
 //!   it parses as the closed form would; one that has no text after it yet is left out;
-//! - a formula that is not closed (`$x^2`, `$$` and the lines after it) is closed at the end, and a
-//!   command in it that is half typed (`\\fra`) is left out until it is a command;
+//! - a formula that is not closed (`$x^2`, `$$` and the lines after it) is closed at the end
+//!   (including open braces, `\left` delimiters and `\begin{...}` environments in reverse order),
+//!   and an incomplete trailing command, `\begin{...`, `\end{...`, `\left` or `\right` is left out
+//!   until it is complete;
 //! - an open code fence ends without its closing line, and a closing line half typed is left out.
 //!
 //! Only the open block is changed, and only at its end: what comes before is the text as written.
@@ -376,12 +378,17 @@ fn close_inline(seg: &str) -> Option<(usize, String)> {
     }
     // A mark with nothing after it yet is not drawn; the others are closed after the text.
     let mut keep = stray.unwrap_or(seg.len());
-    // A command that is half typed in a formula is not drawn until it is a command.
+    // A formula's open constructs (`{`, `\left`, `\begin{...}`) and incomplete trailing tokens.
+    let mut math_suffix = String::new();
     if let Some(o) = st.last()
-        && matches!(o.kind, Kind::Math(_))
-        && let Some(at) = crate::math::partial_command(&seg[o.end..keep])
+        && let Kind::Math(n) = o.kind
     {
-        keep = o.end + at;
+        if n == 2 && ends_with_unescaped_dollar(&seg[o.end..keep]) {
+            keep -= 1;
+        }
+        let (tex_keep, tex_suffix) = repair_tex(&seg[o.end..keep]);
+        keep = o.end + tex_keep;
+        math_suffix = tex_suffix;
     }
     loop {
         let t = seg[..keep].trim_end().len();
@@ -406,8 +413,7 @@ fn close_inline(seg: &str) -> Option<(usize, String)> {
             Kind::Mark { ch, left } => suffix.extend(std::iter::repeat_n(ch as char, left)),
             Kind::Code(n) => suffix.extend(std::iter::repeat_n('`', n)),
             Kind::Math(n) => {
-                // A formula's braces are in pairs, or it does not end where its signs are.
-                suffix.extend(std::iter::repeat_n('}', open_braces(&seg[o.end..keep])));
+                suffix.push_str(&math_suffix);
                 suffix.extend(std::iter::repeat_n('$', n));
             }
             Kind::Dest(q) => {
@@ -453,21 +459,201 @@ fn math_end(b: &[u8], from: usize, n: usize) -> Option<usize> {
     None
 }
 
-/// How many `{` of `tex` have no `}` after them.
-fn open_braces(tex: &str) -> usize {
-    let mut open = 0usize;
-    let mut chars = tex.chars();
-    while let Some(c) = chars.next() {
-        match c {
-            '\\' => {
-                chars.next();
+/// Deepest open TeX brace, `\left` or `\begin{...}` stack tracked while repairing a streaming
+/// formula.
+const MAX_TEX_ENV_DEPTH: usize = 14;
+/// Maximum byte length of a TeX environment name (`\begin{name}`) tracked by streaming repair.
+const MAX_TEX_ENV_NAME_BYTES: usize = 24;
+/// Maximum byte length of the TeX closing suffix appended to an unclosed streaming formula.
+const MAX_TEX_REPAIR_SUFFIX_BYTES: usize = 256;
+
+/// One open construct in a streaming TeX formula, closed in exact reverse order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum TexFrame<'a> {
+    /// An open `{` group.
+    Brace,
+    /// An open `\left<delim>` pair.
+    Left,
+    /// An open `\begin{name}` environment.
+    Env(&'a str),
+}
+
+/// Whether `tex` ends with a `$` that is not escaped by an odd run of preceding backslashes.
+fn ends_with_unescaped_dollar(tex: &str) -> bool {
+    let b = tex.as_bytes();
+    if b.last() != Some(&b'$') {
+        return false;
+    }
+    let backslashes = b[..b.len() - 1]
+        .iter()
+        .rev()
+        .take_while(|&&c| c == b'\\')
+        .count();
+    backslashes.is_multiple_of(2)
+}
+
+/// Repairs an unclosed streaming TeX formula in a single `O(n)` pass.
+///
+/// Returns `(keep, suffix)` where `keep <= tex.len()` is a valid UTF-8 boundary (trimming any
+/// incomplete trailing command, `\begin{...`, `\end{...`, `\left` or `\right`), and `suffix`
+/// closes open braces, `\left` delimiters and `\begin{...}` environments in LIFO order, bounded
+/// by `MAX_TEX_ENV_DEPTH` and `MAX_TEX_REPAIR_SUFFIX_BYTES`.
+fn repair_tex(tex: &str) -> (usize, String) {
+    let b = tex.as_bytes();
+    let mut stack: Vec<TexFrame<'_>> = Vec::new();
+    let mut keep = tex.len();
+    let mut i = 0;
+
+    while i < b.len() {
+        match b[i] {
+            b'{' => {
+                if stack.len() < MAX_TEX_ENV_DEPTH {
+                    stack.push(TexFrame::Brace);
+                }
+                i += 1;
             }
-            '{' => open += 1,
-            '}' => open = open.saturating_sub(1),
-            _ => {}
+            b'}' => {
+                if matches!(stack.last(), Some(TexFrame::Brace)) {
+                    stack.pop();
+                }
+                i += 1;
+            }
+            b'\\' => {
+                let cmd_start = i;
+                let j = i + 1;
+                if j == b.len() {
+                    keep = cmd_start;
+                    break;
+                }
+                if !b[j].is_ascii_alphabetic() {
+                    // Escaped symbol such as `\\`, `\{`, `\}`, `\|`, `\,` or `\$`.
+                    let ch_len = tex[j..].chars().next().map_or(0, char::len_utf8);
+                    i = j + ch_len;
+                    continue;
+                }
+                let mut k = j;
+                while k < b.len() && b[k].is_ascii_alphabetic() {
+                    k += 1;
+                }
+                let name = &tex[j..k];
+                if k == b.len() && !crate::math::is_command(name) {
+                    keep = cmd_start;
+                    break;
+                }
+                match name {
+                    "left" | "right" => {
+                        let mut d = k;
+                        while d < b.len() && b[d].is_ascii_whitespace() {
+                            d += 1;
+                        }
+                        if d == b.len() {
+                            keep = cmd_start;
+                            break;
+                        }
+                        let next_i = if b[d] == b'\\' {
+                            let dj = d + 1;
+                            if dj == b.len() {
+                                keep = cmd_start;
+                                break;
+                            }
+                            if b[dj].is_ascii_alphabetic() {
+                                let mut dk = dj;
+                                while dk < b.len() && b[dk].is_ascii_alphabetic() {
+                                    dk += 1;
+                                }
+                                if dk == b.len() && !crate::math::is_command(&tex[dj..dk]) {
+                                    keep = cmd_start;
+                                    break;
+                                }
+                                dk
+                            } else {
+                                let ch_len = tex[dj..].chars().next().map_or(0, char::len_utf8);
+                                dj + ch_len
+                            }
+                        } else {
+                            let ch_len = tex[d..].chars().next().map_or(0, char::len_utf8);
+                            d + ch_len
+                        };
+                        if name == "left" {
+                            if stack.len() < MAX_TEX_ENV_DEPTH {
+                                stack.push(TexFrame::Left);
+                            }
+                        } else if let Some(pos) =
+                            stack.iter().rposition(|f| matches!(f, TexFrame::Left))
+                        {
+                            stack.truncate(pos);
+                        }
+                        i = next_i;
+                    }
+                    "begin" | "end" => {
+                        let mut d = k;
+                        while d < b.len() && b[d].is_ascii_whitespace() {
+                            d += 1;
+                        }
+                        if d == b.len() {
+                            keep = cmd_start;
+                            break;
+                        }
+                        if b[d] == b'{' {
+                            let name_start = d + 1;
+                            let limit = b.len().min(name_start + MAX_TEX_ENV_NAME_BYTES);
+                            let mut e = name_start;
+                            while e < limit && (b[e].is_ascii_alphabetic() || b[e] == b'*') {
+                                e += 1;
+                            }
+                            if e == b.len() {
+                                keep = cmd_start;
+                                break;
+                            }
+                            if b[e] == b'}' && e > name_start {
+                                let env_name = &tex[name_start..e];
+                                if name == "begin" {
+                                    if stack.len() < MAX_TEX_ENV_DEPTH {
+                                        stack.push(TexFrame::Env(env_name));
+                                    }
+                                } else if let Some(pos) = stack
+                                    .iter()
+                                    .rposition(|f| matches!(f, TexFrame::Env(n) if *n == env_name))
+                                {
+                                    stack.truncate(pos);
+                                }
+                                i = e + 1;
+                            } else {
+                                i = d;
+                            }
+                        } else {
+                            i = k;
+                        }
+                    }
+                    _ => i = k,
+                }
+            }
+            _ => i += 1,
         }
     }
-    open
+
+    let mut suffix = String::new();
+    for frame in stack.into_iter().rev() {
+        let needed = match frame {
+            TexFrame::Brace => 1,
+            TexFrame::Left => "\\right.".len(),
+            TexFrame::Env(name) => "\\end{".len() + name.len() + 1,
+        };
+        if suffix.len() + needed > MAX_TEX_REPAIR_SUFFIX_BYTES {
+            break;
+        }
+        match frame {
+            TexFrame::Brace => suffix.push('}'),
+            TexFrame::Left => suffix.push_str("\\right."),
+            TexFrame::Env(name) => {
+                suffix.push_str("\\end{");
+                suffix.push_str(name);
+                suffix.push('}');
+            }
+        }
+    }
+
+    (keep, suffix)
 }
 
 /// What a line starts with that is not its text: how many bytes, and whether it begins a block
@@ -681,5 +867,182 @@ mod tests {
         // A matcher that looks back over every earlier run would not finish.
         let out = shown(&s);
         assert!(out.len() >= s.len());
+    }
+
+    #[test]
+    fn tex_lifo_closes_interleaved_envs_left_and_braces() {
+        assert_eq!(
+            shown("$$\\begin{aligned} \\left( \\frac{a}{b"),
+            "$$\\begin{aligned} \\left( \\frac{a}{b}\\right.\\end{aligned}$$"
+        );
+        // `\left\{`, `\left\|`, `\left\langle` consume their delimiter and push only `Left`.
+        assert_eq!(
+            shown("$$\\left\\{ x \\mid x > 0"),
+            "$$\\left\\{ x \\mid x > 0\\right.$$"
+        );
+        assert_eq!(shown("$$\\left\\| x"), "$$\\left\\| x\\right.$$");
+        assert_eq!(
+            shown("$$\\left\\langle x, y"),
+            "$$\\left\\langle x, y\\right.$$"
+        );
+        assert_eq!(
+            shown("$$\\left\\{ \\frac{a}{b"),
+            "$$\\left\\{ \\frac{a}{b}\\right.$$"
+        );
+        // Escaped `\{`, `\}` and `\\` do not alter brace/env nesting.
+        assert_eq!(
+            shown("$$\\begin{pmatrix} \\{ 1 & 2 \\\\ 3 & 4"),
+            "$$\\begin{pmatrix} \\{ 1 & 2 \\\\ 3 & 4\\end{pmatrix}$$"
+        );
+        // Starred environments are valid names (`1..=24` ASCII alpha/`*`).
+        assert_eq!(
+            shown("$$\\begin{align*} a &= b"),
+            "$$\\begin{align*} a &= b\\end{align*}$$"
+        );
+        // Unmatched `\right`, mismatched `\end`, and stray `}` saturate cleanly.
+        assert_eq!(
+            shown("$$\\begin{aligned} x \\right)"),
+            "$$\\begin{aligned} x \\right)\\end{aligned}$$"
+        );
+        assert_eq!(
+            shown("$$\\begin{aligned} x \\end{pmatrix}"),
+            "$$\\begin{aligned} x \\end{pmatrix}\\end{aligned}$$"
+        );
+        assert_eq!(
+            shown("$$\\begin{aligned} x }"),
+            "$$\\begin{aligned} x }\\end{aligned}$$"
+        );
+        // Matching `\end{name}` or `\right` unwinds back to its opener.
+        assert_eq!(
+            shown("$$\\begin{aligned} \\left( x \\end{aligned}"),
+            "$$\\begin{aligned} \\left( x \\end{aligned}$$"
+        );
+        assert_eq!(
+            shown("$$\\begin{aligned} \\left( { x \\right)"),
+            "$$\\begin{aligned} \\left( { x \\right)\\end{aligned}$$"
+        );
+        // Invalid or >24-byte environment names are not pushed as `Env`.
+        assert_eq!(shown("$$\\begin{} x"), "$$\\begin{} x$$");
+        assert_eq!(shown("$$\\begin{123} x"), "$$\\begin{123} x$$");
+        assert_eq!(
+            shown("$$\\begin{aaaaaaaaaaaaaaaaaaaaaaaaa} x"),
+            "$$\\begin{aaaaaaaaaaaaaaaaaaaaaaaaa} x$$"
+        );
+    }
+
+    #[test]
+    fn tex_trims_incomplete_streaming_tails_on_utf8_boundaries() {
+        assert_eq!(shown("$$x + \\begin{"), "$$x +$$");
+        assert_eq!(shown("$$x + \\begin{pma"), "$$x +$$");
+        assert_eq!(shown("$$x + \\begin"), "$$x +$$");
+        assert_eq!(
+            shown("$$\\begin{pmatrix} 1 \\end{pma"),
+            "$$\\begin{pmatrix} 1\\end{pmatrix}$$"
+        );
+        assert_eq!(
+            shown("$$\\begin{pmatrix} 1 \\end{"),
+            "$$\\begin{pmatrix} 1\\end{pmatrix}$$"
+        );
+        assert_eq!(
+            shown("$$\\begin{pmatrix} 1 \\end"),
+            "$$\\begin{pmatrix} 1\\end{pmatrix}$$"
+        );
+        assert_eq!(shown("$$x + \\left"), "$$x +$$");
+        assert_eq!(shown("$$x + \\left\\"), "$$x +$$");
+        assert_eq!(shown("$$x + \\left\\lang"), "$$x +$$");
+        assert_eq!(shown("$$\\left( x \\right"), "$$\\left( x\\right.$$");
+        assert_eq!(shown("$$\\left( x \\right\\"), "$$\\left( x\\right.$$");
+        assert_eq!(shown("$$\\left( x \\right\\rang"), "$$\\left( x\\right.$$");
+        assert_eq!(shown("$$\\text{αβγ}\\begin{pma"), "$$\\text{αβγ}$$");
+        assert_eq!(
+            shown("$$\\text{αβγ}\\begin{pmatrix} x"),
+            "$$\\text{αβγ}\\begin{pmatrix} x\\end{pmatrix}$$"
+        );
+        // Row break `\\` followed by partial `\en` keeps `\\` and trims `\en`.
+        assert_eq!(
+            shown("$$\\begin{pmatrix} 1 & 2 \\\\\\en"),
+            "$$\\begin{pmatrix} 1 & 2 \\\\\\end{pmatrix}$$"
+        );
+    }
+
+    #[test]
+    fn tex_char_boundary_streaming_prefixes_are_valid_and_balanced() {
+        let cases = [
+            "$$\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}$$",
+            "$$\\begin{aligned} \\left( \\frac{a}{b} \\right) \\end{aligned}$$",
+            "$$\\left\\{ x \\mid x > 0 \\right\\}$$",
+            "$$\\text{αβγ}\\begin{pmatrix} x \\end{pmatrix}$$",
+        ];
+        for full in cases {
+            let ends = full
+                .char_indices()
+                .map(|(i, c)| i + c.len_utf8())
+                .collect::<Vec<_>>();
+            for end in ends {
+                let prefix = &full[..end];
+                let out = shown(prefix);
+                if out.is_empty() {
+                    continue;
+                }
+                assert!(
+                    out.starts_with("$$") && out.ends_with("$$") && out.len() >= 4,
+                    "prefix {prefix:?} produced unclosed math {out:?}"
+                );
+                let inner = &out[2..out.len() - 2];
+                assert!(
+                    !inner.ends_with("\\left")
+                        && !inner.ends_with("\\right")
+                        && !inner.ends_with("\\left\\")
+                        && !inner.ends_with("\\right\\")
+                        && !inner.ends_with("\\begin")
+                        && !inner.ends_with("\\end"),
+                    "prefix {prefix:?} leaked incomplete tail in {out:?}"
+                );
+                assert!(
+                    crate::math::parse(inner).is_some(),
+                    "repaired formula failed to parse: {out:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn tex_repair_caps_depth_and_suffix_bytes() {
+        let nested_envs = format!("$${}", "\\begin{aligned}".repeat(700));
+        let out_envs = shown(&nested_envs);
+        let added_envs = out_envs.len() - nested_envs.len();
+        assert!(
+            added_envs <= MAX_TEX_REPAIR_SUFFIX_BYTES + 2,
+            "added {added_envs} bytes"
+        );
+        assert_eq!(
+            out_envs[nested_envs.len()..]
+                .matches("\\end{aligned}")
+                .count(),
+            MAX_TEX_ENV_DEPTH
+        );
+
+        let long_name = "a".repeat(MAX_TEX_ENV_NAME_BYTES);
+        let nested_long = format!("$${}", format!("\\begin{{{long_name}}}").repeat(400));
+        let (_, long_suffix) = repair_tex(&nested_long[2..]);
+        assert!(
+            long_suffix.len() <= MAX_TEX_REPAIR_SUFFIX_BYTES,
+            "suffix {} exceeded cap {}",
+            long_suffix.len(),
+            MAX_TEX_REPAIR_SUFFIX_BYTES
+        );
+        assert!(long_suffix.is_empty() || long_suffix.ends_with('}'));
+
+        let nested_lefts = format!("$${}", "\\left(".repeat(1_700));
+        let out_lefts = shown(&nested_lefts);
+        let added_lefts = out_lefts.len() - nested_lefts.len();
+        assert!(
+            added_lefts <= MAX_TEX_REPAIR_SUFFIX_BYTES + 2,
+            "added {added_lefts} bytes"
+        );
+        assert_eq!(
+            out_lefts[nested_lefts.len()..].matches("\\right.").count(),
+            MAX_TEX_ENV_DEPTH
+        );
     }
 }
