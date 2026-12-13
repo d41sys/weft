@@ -1,0 +1,471 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="334 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2378
+   navigation #nav @21,133,230,3124 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,0
+    button #nav:group:modules @21,673,230,32 lb="Modules" tab
+     text @31,681,188,16 t="Modules"
+     image @227,682,14,14 deco
+    generic #nav:group:modules:wrap @21,707,230,2514
+     generic #nav:group:modules:body @21,707,230,2514
+      link #nav:/modules/code-block @21,707,230,32 lb="CodeBlock" tab
+       text @47,715,194,16 t="CodeBlock"
+      link #nav:/modules/kbar @21,741,230,32 lb="Kbar" tab
+       text @47,749,194,16 t="Kbar"
+      link #nav:/modules/mega-menu @21,775,230,32 lb="MegaMenu" tab
+       text @47,783,194,16 t="MegaMenu"
+      link #nav:/modules/heading-nav @21,809,230,32 lb="HeadingNav" tab
+       text @47,817,194,16 t="HeadingNav"
+      link #nav:/modules/heading-link @21,843,230,32 lb="HeadingLink" tab
+       text @47,851,194,16 t="HeadingLink"
+      link #nav:/modules/chat-message @21,877,230,32 lb="ChatMessage" tab
+       text @47,885,194,16 t="ChatMessage"
+      link #nav:/modules/composer @21,911,230,32 lb="Composer" tab
+       text @47,919,194,16 t="Composer"
+      link #nav:/modules/conversation-item @21,945,230,32 lb="ConversationItem" tab
+       text @47,953,194,16 t="ConversationItem"
+      link #nav:/modules/typing-indicator @21,979,230,32 lb="TypingIndicator" tab
+       text @47,987,194,16 t="TypingIndicator"
+      link #nav:/modules/workspace @21,1013,230,32 lb="Workspace" tab
+       text @47,1021,194,16 t="Workspace"
+      link #nav:/modules/ai-mascot @21,1047,230,32 lb="AiMascot" tab
+       text @47,1055,194,16 t="AiMascot"
+      link #nav:/modules/mascot-panel @21,1081,230,32 lb="MascotPanel" tab
+       text @47,1089,194,16 t="MascotPanel"
+      link #nav:/modules/working-indicator @21,1115,230,32 lb="WorkingIndicator" tab
+       text @47,1123,194,16 t="WorkingIndicator"
+      link #nav:/modules/voice-visualizer @21,1149,230,32 lb="VoiceVisualizer" tab
+       text @47,1157,194,16 t="VoiceVisualizer"
+      link #nav:/modules/reaction-bar @21,1183,230,32 lb="ReactionBar" tab
+       text @47,1191,194,16 t="ReactionBar"
+      link #nav:/modules/share-button @21,1217,230,32 lb="ShareButton" tab
+       text @47,1225,194,16 t="ShareButton"
+      link #nav:/modules/social-links @21,1251,230,32 lb="SocialLinks" tab
+       text @47,1259,194,16 t="SocialLinks"
+      link #nav:/modules/map @21,1285,230,32 lb="Map" tab
+       text @47,1293,194,16 t="Map"
+      link #nav:/modules/canvas @21,1319,230,32 lb="Canvas" tab
+       text @47,1327,194,16 t="Canvas"
+      link #nav:/modules/scene @21,1353,230,32 lb="Scene" tab
+       text @47,1361,194,16 t="Scene"
+      link #nav:/modules/calendar @21,1387,230,32 lb="Calendar" tab
+       text @47,1395,194,16 t="Calendar"
+      link #nav:/modules/rich-text-editor @21,1421,230,32 lb="RichTextEditor" tab
+       text @47,1429,194,16 t="RichTextEditor"
+      link #nav:/modules/media-library @21,1455,230,32 lb="MediaLibrary" tab
+       text @47,1463,194,16 t="MediaLibrary"
+      link #nav:/modules/media-upload @21,1489,230,32 lb="MediaUpload" tab
+       text @47,1497,194,16 t="MediaUpload"
+      link #nav:/modules/mdx @21,1523,230,32 lb="MDX" tab
+       text @47,1531,194,16 t="MDX"
+      link #nav:/modules/meta @21,1557,230,32 lb="Meta" tab
+       text @47,1565,194,16 t="Meta"
+      link #nav:/modules/schema @21,1591,230,32 lb="Schema" tab
+       text @47,1599,194,16 t="Schema"
+      link #nav:/modules/code-editor @21,1625,230,32 lb="CodeEditor" tab
+       text @47,1633,194,16 t="CodeEditor"
+      link #nav:/modules/terminal @21,1659,230,32 lb="Terminal" tab
+       text @47,1667,194,16 t="Terminal"
+      link #nav:/modules/inspector @21,1693,230,32 lb="Inspector" tab
+       text @47,1701,194,16 t="Inspector"
+      link #nav:/modules/node-graph @21,1727,230,32 lb="NodeGraph" tab
+       text @47,1735,194,16 t="NodeGraph"
+      link #nav:/modules/schematic @21,1761,230,32 lb="Schematic" tab
+       text @47,1769,194,16 t="Schematic"
+      link #nav:/modules/kanban-board @21,1795,230,32 lb="KanbanBoard" tab
+       text @47,1803,194,16 t="KanbanBoard"
+      link #nav:/modules/annunciator @21,1829,230,32 lb="Annunciator" tab
+       text @47,1837,194,16 t="Annunciator"
+      link #nav:/modules/api-key-manager @21,1863,230,32 lb="ApiKeyManager" tab
+       text @47,1871,194,16 t="ApiKeyManager"
+      link #nav:/modules/model-selector @21,1897,230,32 lb="ModelSelector" tab
+       text @47,1905,194,16 t="ModelSelector"
+      link #nav:/modules/workspace-switcher @21,1931,230,32 lb="WorkspaceSwitcher" tab
+       text @47,1939,194,16 t="WorkspaceSwitcher"
+      link #nav:/modules/changelog-feed @21,1965,230,32 lb="ChangelogFeed" tab
+       text @47,1973,194,16 t="ChangelogFeed"
+      link #nav:/modules/wizard @21,1999,230,32 lb="Wizard" tab
+       text @47,2007,194,16 t="Wizard"
+      link #nav:/modules/questionnaire @21,2033,230,32 lb="Questionnaire" tab
+       text @47,2041,194,16 t="Questionnaire"
+      link #nav:/modules/query-builder @21,2067,230,32 lb="QueryBuilder" tab
+       text @47,2075,194,16 t="QueryBuilder"
+      link #nav:/modules/cron-builder @21,2101,230,32 lb="CronBuilder" tab
+       text @47,2109,194,16 t="CronBuilder"
+      link #nav:/modules/equalizer @21,2135,230,32 lb="Equalizer" tab
+       text @47,2143,194,16 t="Equalizer"
+      link #nav:/modules/payment-method-card @21,2169,230,32 lb="PaymentMethodCard" tab
+       text @47,2177,194,16 t="PaymentMethodCard"
+      link #nav:/modules/team-roster @21,2203,230,32 lb="TeamRoster" tab
+       text @47,2211,194,16 t="TeamRoster"
+      link #nav:/modules/feature-matrix @21,2237,230,32 lb="FeatureMatrix" tab
+       text @47,2245,194,16 t="FeatureMatrix"
+      link #nav:/modules/pricing-table @21,2271,230,32 lb="PricingTable" tab
+       text @47,2279,194,16 t="PricingTable"
+      link #nav:/modules/notification-center @21,2305,230,32 lb="NotificationCenter" tab
+       text @47,2313,194,16 t="NotificationCenter"
+      link #nav:/modules/comment-thread @21,2339,230,32 lb="CommentThread" tab
+       text @47,2347,194,16 t="CommentThread"
+      link #nav:/modules/hotkey-sheet @21,2373,230,32 lb="HotkeySheet" tab
+       text @47,2381,194,16 t="HotkeySheet"
+      link #nav:/modules/zoom-pan @21,2407,230,32 lb="ZoomPan" tab
+       text @47,2415,194,16 t="ZoomPan"
+      link #nav:/modules/waveform @21,2441,230,32 lb="Waveform" tab
+       text @47,2449,194,16 t="Waveform"
+      link #nav:/modules/peer-cursor @21,2475,230,32 lb="PeerCursor" tab
+       text @47,2483,194,16 t="PeerCursor"
+      link #nav:/modules/plan-annotator @21,2509,230,32 lb="PlanAnnotator" tab
+       text @47,2517,194,16 t="PlanAnnotator"
+      link #nav:/modules/prototype-pin-stage @21,2543,230,32 lb="PrototypePinStage" tab
+       text @47,2551,194,16 t="PrototypePinStage"
+      link #nav:/modules/gen-ui-renderer @21,2577,230,32 lb="GenUiRenderer" tab
+       text @47,2585,194,16 t="GenUiRenderer"
+      link #nav:/modules/genui-view @21,2611,230,32 lb="GenUiView" tab
+       text @47,2619,194,16 t="GenUiView"
+      link #nav:/modules/coworker-queue @21,2645,230,32 lb="CoworkerQueue" tab
+       text @47,2653,194,16 t="CoworkerQueue"
+      link #nav:/modules/reasoning-card @21,2679,230,32 lb="ReasoningCard" tab
+       text @47,2687,194,16 t="ReasoningCard"
+      link #nav:/modules/tool-call-card @21,2713,230,32 lb="ToolCallCard" tab
+       text @47,2721,194,16 t="ToolCallCard"
+      link #nav:/modules/agent-chat @21,2747,230,32 lb="AgentChat" tab
+       text @47,2755,194,16 t="AgentChat"
+      link #nav:/modules/source-citation @21,2781,230,32 lb="SourceCitation" tab
+       text @47,2789,194,16 t="SourceCitation"
+      link #nav:/modules/inline-citation-card @21,2815,230,32 lb="InlineCitationCard" tab
+       text @47,2823,194,16 t="InlineCitationCard"
+      link #nav:/modules/agent-handoff-card @21,2849,230,32 lb="AgentHandoffCard" tab
+       text @47,2857,194,16 t="AgentHandoffCard"
+      link #nav:/modules/agent-fleet @21,2883,230,32 lb="AgentFleet" tab
+       text @47,2891,194,16 t="AgentFleet"
+      link #nav:/modules/autonomy-dial @21,2917,230,32 lb="AutonomyDial" tab
+       text @47,2925,194,16 t="AutonomyDial"
+      link #nav:/modules/checkpoint-bar @21,2951,230,32 lb="CheckpointBar" tab
+       text @47,2959,194,16 t="CheckpointBar"
+      link #nav:/modules/test-results-panel @21,2985,230,32 lb="TestResultsPanel" tab
+       text @47,2993,194,16 t="TestResultsPanel"
+      link #nav:/modules/prompt-grid @21,3019,230,32 lb="PromptGrid" tab
+       text @47,3027,194,16 t="PromptGrid"
+      link #nav:/modules/mcp-catalog-card @21,3053,230,32 lb="McpCatalogCard" tab
+       text @47,3061,194,16 t="McpCatalogCard"
+      link #nav:/modules/transaction-ledger @21,3087,230,32 lb="TransactionLedger" tab
+       text @47,3095,194,16 t="TransactionLedger"
+      link #nav:/modules/status-bar @21,3121,230,32 lb="StatusBar" tab
+       text @47,3129,194,16 t="StatusBar"
+      link #nav:/modules/window-titlebar @21,3155,230,32 lb="WindowTitlebar" tab
+       text @47,3163,194,16 t="WindowTitlebar"
+      link #nav:/modules/settings-blocks @21,3189,230,32 lb="SettingsBlocks" tab
+       text @47,3197,194,16 t="SettingsBlocks"
+    button #nav:group:blocks @21,3223,230,32 lb="Blocks" tab
+     text @31,3231,188,16 t="Blocks"
+     image @227,3232,14,14 deco
+    generic #nav:group:blocks:wrap @21,3257,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Modules / GenUiView"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,987
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1815
+    generic #page-genui-view @280,68,800,1799
+     generic @280,68,800,114
+      heading @280,68,800,34 t="GenUiView"
+      text @280,110,800,44 t="Streaming generative UI surface binding standard and chat component libraries onto native widgets, charts, reactive forms, and guarded actions."
+      generic @280,162,800,20
+       generic @280,162,63.6,20
+        text @289,165.5,45.6,13 t="Modules"
+       text @351.6,164,129.2,16 t="weft_kit::GenUiView"
+       text @488.8,164,149.6,16 t="weft_kit::GenUiSession"
+       text @646.39,164,142.8,16 t="weft_kit::GenUiLabels"
+     generic #genui-view-streaming @280,206,800,1220
+      generic @301,227,758,60
+       heading @301,227,758,22 t="Streaming studio, reactive bindings, validation, and charts"
+       text @301,251,758,36 t="Stream compact DSL chunks incrementally into a GenUiSession, mutate reactive $state bindings, validate form fields with localized GenUiLabels copy, and dispatch guarded actions."
+      generic @301,299,758,1058
+       generic @301,299,758,1058
+        generic @301,299,758,32
+         button #gv-push @301,299,140.1,32 lb="Stream next chunk" dis
+          text @313,307,116.1,16 t="Stream next chunk" dis
+         button #gv-reset @449.1,299,105.69,32 lb="Reset stream" tab
+          text @461.1,307,81.69,16 t="Reset stream"
+        region #gv-studio @301,343,758,984 lb="Generative UI surface"
+         generic @301,343,758,848
+          generic #gv-studio:stream @301,343,303.6,474
+           generic @314,356,277.6,20
+            text @314,359.5,94.16,13 t="Streaming DSL"
+            generic #gv-studio:savings @416.16,356,175.44,20
+             text @425.16,359.5,157.44,13 t="380 tok vs 580 JSON (-34%)"
+           generic @314,384,277.6,420 sc=0,0,0,242
+            generic @314,384,277.6,662
+             text @314,384,277.6,13 t="$env = \"staging\""
+             text @314,399,277.6,13 t="$email = \"\""
+             text @314,414,277.6,26 t="root = Stack([hdr_card, form_card, chart_card], \"vertical\", \"md\")"
+             text @314,442,277.6,26 t="hdr_card = Card([hdr, kpis, env_bar], \"elevated\", \"md\")"
+             text @314,470,277.6,39 t="hdr = CardHeader(\"Release Readiness\", \"Live streamed native Weft surface\", $env)"
+             text @314,511,277.6,26 t="kpis = Stack([k1, k2], \"horizontal\", \"sm\", \"stretch\", true)"
+             text @314,539,277.6,26 t="k1 = MetricIndicator(\"Throughput\", \"14.8k/s\", \"+12%\", \"up\", \"success\")"
+             text @314,567,277.6,26 t="k2 = MetricIndicator(\"p99 Latency\", \"2.4 ms\", \"-18%\", \"down\", \"success\")"
+             text @314,595,277.6,13 t="env_bar = Buttons([btn_prod, btn_ping])"
+             text @314,610,277.6,26 t="btn_prod = Button(\"Promote to prod\", @Set($env, \"production\"), \"secondary\")"
+             text @314,638,277.6,39 t="btn_ping = Button(\"Ask assistant\", @ToAssistant(@Concat(\"Audit \", $env, \" release\")), \"primary\")"
+             text @314,679,277.6,26 t="form_card = Card([f_hdr, deploy_form], \"default\", \"md\")"
+             text @314,707,277.6,39 t="f_hdr = CardHeader(\"Approval Form\", \"Two-way reactive bindings with bounded validation\")"
+             text @314,748,277.6,52 t="deploy_form = Form(\"approve\", [fc_email], \"Approve release\", @ToAssistant(@Concat(\"Approved by \", $email)), \"Reset\")"
+             text @314,802,277.6,39 t="fc_email = FormControl(\"Reviewer email\", in_email, \"Validated before @ToAssistant dispatches\", true)"
+             text @314,843,277.6,39 t="in_email = Input(\"email\", \"ops@example.com\", \"email\", { required: true, email: true }, $email)"
+             text @314,884,277.6,26 t="chart_card = Card([ch_hdr, bar, heat], \"default\", \"md\")"
+             text @314,912,277.6,39 t="ch_hdr = CardHeader(\"Latency & Load\", \"Read-only chart adapters bound to existing kit charts\")"
+             text @314,953,277.6,52 t="bar = BarChart(\"Requests by Region\", [{ label: \"US-W\", value: 84 }, { label: \"EU-C\", value: 62 }, { label: \"AP-S\", value: 49 }], \"label\", \"value\")"
+             text @314,1007,277.6,39 t="heat = Heatmap(\"Cluster Heat\", [\"API\", \"Edge\"], [\"00h\", \"06h\", \"12h\", \"18h\"], [[12, 28, 64, 42], [8, 19, 51, 37]])"
+          generic #gv-studio:preview @616.6,343,442.4,848
+           text @629.6,356,416.4,13 t="Live Native Preview"
+           region #gv-studio:view @629.6,377,416.4,801 lb="Generative UI surface"
+            generic #gv-studio:view:root @629.6,377,416.4,801
+             generic #gv-studio:view:root:c0 @629.6,377,416.4,161
+              generic #gv-studio:view:root:c0:c0 @642.6,390,390.4,33
+               generic @642.6,390,305.88,33
+                heading @642.6,390,305.88,18 t="Release Readiness"
+                text @642.6,410,305.88,13 t="Live streamed native Weft surface"
+               generic @956.48,396.5,76.52,20
+                text @965.48,400,58.52,13 t="production"
+              generic #gv-studio:view:root:c0:c1 @642.6,431,390.4,54
+               generic #gv-studio:view:root:c0:c1:c0 @642.6,431,197.47,54
+                generic @655.6,440,99.4,36
+                 text @655.6,440,99.4,13 t="Throughput"
+                 text @655.6,455,99.4,21 t="14.8k/s"
+                generic @763,448,64.07,20
+                 image @772,452.5,11,11 deco
+                 text @788,451.5,30.07,13 t="+12%"
+               generic #gv-studio:view:root:c0:c1:c1 @848.07,431,184.93,54
+                generic @861.07,440,88.27,36
+                 text @861.07,440,88.27,13 t="p99 Latency"
+                 text @861.07,455,88.27,21 t="2.4 ms"
+                generic @957.34,448,62.66,20
+                 image @966.34,452.5,11,11 deco
+                 text @982.34,451.5,28.66,13 t="-18%"
+              generic #gv-studio:view:root:c0:c2 @642.6,493,390.4,32
+               button #gv-studio:view:root:c0:c2:b0 @642.6,493,124.93,32 lb="Promote to prod" tab
+                text @654.6,501,100.93,16 t="Promote to prod"
+               button #gv-studio:view:root:c0:c2:b1 @775.53,493,106.46,32 lb="Ask assistant" tab
+                text @787.53,501,82.46,16 t="Ask assistant"
+             generic #gv-studio:view:root:c1 @629.6,550,416.4,181
+              generic #gv-studio:view:root:c1:c0 @642.6,563,390.4,33
+               generic @642.6,563,390.4,33
+                heading @642.6,563,390.4,18 t="Approval Form"
+                text @642.6,583,390.4,13 t="Two-way reactive bindings with bounded validation"
+              generic #gv-studio:view:form:approve @642.6,604,390.4,114
+               generic #gv-studio:view:root:c1:c1:f0 @642.6,604,390.4,70
+                generic @642.6,604,390.4,13
+                 text @642.6,604,80.4,13 t="Reviewer email"
+                 text @726,604,5.25,13 t="*"
+                generic @642.6,621,390.4,36
+                 generic #gv-studio:view:input:email @642.6,621,390.4,36
+                  textbox #gv-studio:view:input:email:input @654.6,622,366.4,34 lb="email" v="ops@example.com" ph="ops@example.com" sel=[15,15] caret=15 foc tab sc=0,0,0,0 end
+                text @642.6,661,390.4,13 t="Validated before @ToAssistant dispatches"
+               generic @642.6,686,390.4,32
+                button #gv-studio:view:submit:approve @642.6,686,124.37,32 lb="Approve release" tab
+                 text @654.6,694,100.37,16 t="Approve release"
+                button #gv-studio:view:reset:approve @774.97,686,59.21,32 lb="Reset" tab
+                 text @786.97,694,35.21,16 t="Reset"
+             generic #gv-studio:view:root:c2 @629.6,743,416.4,435
+              generic #gv-studio:view:root:c2:c0 @642.6,756,390.4,33
+               generic @642.6,756,390.4,33
+                heading @642.6,756,390.4,18 t="Latency & Load"
+                text @642.6,776,390.4,13 t="Read-only chart adapters bound to existing kit charts"
+              image #gv-studio:view:root:c2:c1 @642.6,797,390.4,233 lb="Requests by Region"
+               generic #gv-studio:view:root:c2:c1:header @655.6,810,364.4,18
+                generic @655.6,810,364.4,18
+                 heading #gv-studio:view:root:c2:c1:header:title @655.6,810,364.4,18 t="Requests by Region"
+               generic @655.6,836,364.4,181
+                generic @655.6,836,364.4,160
+                 generic @655.6,836,364.4,160
+                  generic @655.6,836,364.4,1
+                  generic @655.6,889,364.4,1
+                  generic @655.6,942,364.4,1
+                  generic @655.6,995,364.4,1
+                 generic @655.6,836,364.4,160
+                  generic #gv-studio:view:root:c2:c1:col0 @663.6,836,108.13,160
+                   generic @717.67,836,0,3
+                   text @710.87,843,13.6,13 t="84"
+                   generic #gv-studio:view:root:c2:c1:b0 @695.67,860,44,136
+                  generic #gv-studio:view:root:c2:c1:col1 @783.73,836,108.13,160
+                   generic @837.8,836,0,38.62
+                   text @831,878.62,13.6,13 t="62"
+                   generic #gv-studio:view:root:c2:c1:b1 @815.8,895.62,44,100.38
+                  generic #gv-studio:view:root:c2:c1:col2 @903.87,836,108.13,160
+                   generic @957.93,836,0,59.67
+                   text @951.13,899.67,13.6,13 t="49"
+                   generic #gv-studio:view:root:c2:c1:b2 @935.93,916.67,44,79.33
+                generic @655.6,1004,364.4,13
+                 generic @663.6,1004,110.3,13
+                  text @703.41,1004,30.67,13 t="US-W"
+                 generic @785.9,1004,107.61,13
+                  text @825.72,1004,27.98,13 t="EU-C"
+                 generic @905.52,1004,106.48,13
+                  text @945.33,1004,26.86,13 t="AP-S"
+              group #gv-studio:view:root:c2:c2 @642.6,1038,390.4,127 lb="Cluster Heat"
+               generic #gv-studio:view:root:c2:c2:header @655.6,1051,364.4,18
+                generic @655.6,1051,364.4,18
+                 heading #gv-studio:view:root:c2:c2:header:title @655.6,1051,364.4,18 t="Cluster Heat"
+               generic @655.6,1077,364.4,75
+                grid #gv-studio:view:root:c2:c2:grid @655.6,1077,364.4,75 lb="Cluster Heat"
+                 row @655.6,1077,364.4,13
+                  generic @655.6,1077,33.28,13
+                  columnheader @691.88,1077,79.78,13 lb="00h"
+                   text @721.51,1077,20.52,13 t="00h"
+                  columnheader @774.66,1077,79.78,13 lb="06h"
+                   text @804.25,1077,20.6,13 t="06h"
+                  columnheader @857.44,1077,79.78,13 lb="12h"
+                   text @888.13,1077,18.41,13 t="12h"
+                  columnheader @940.22,1077,79.78,13 lb="18h"
+                   text @970.71,1077,18.79,13 t="18h"
+                 row #gv-studio:view:root:c2:c2:row:0 @655.6,1093,364.4,28
+                  rowheader @655.6,1100.5,33.28,13
+                   text @667.34,1100.5,17.54,13 t="API"
+                  cell #gv-studio:view:root:c2:c2:cell:0:0 @691.88,1093,79.78,28 lb="API, 00h: 12" tab tip="API, 00h: 12"
+                  cell #gv-studio:view:root:c2:c2:cell:0:1 @774.66,1093,79.78,28 lb="API, 06h: 28" tab tip="API, 06h: 28"
+                  cell #gv-studio:view:root:c2:c2:cell:0:2 @857.44,1093,79.78,28 lb="API, 12h: 64" tab tip="API, 12h: 64"
+                  cell #gv-studio:view:root:c2:c2:cell:0:3 @940.22,1093,79.78,28 lb="API, 18h: 42" tab tip="API, 18h: 42"
+                 row #gv-studio:view:root:c2:c2:row:1 @655.6,1124,364.4,28
+                  rowheader @655.6,1131.5,33.28,13
+                   text @658.33,1131.5,26.55,13 t="Edge"
+                  cell #gv-studio:view:root:c2:c2:cell:1:0 @691.88,1124,79.78,28 lb="Edge, 00h: 8" tab tip="Edge, 00h: 8"
+                  cell #gv-studio:view:root:c2:c2:cell:1:1 @774.66,1124,79.78,28 lb="Edge, 06h: 19" tab tip="Edge, 06h: 19"
+                  cell #gv-studio:view:root:c2:c2:cell:1:2 @857.44,1124,79.78,28 lb="Edge, 12h: 51" tab tip="Edge, 12h: 51"
+                  cell #gv-studio:view:root:c2:c2:cell:1:3 @940.22,1124,79.78,28 lb="Edge, 18h: 37" tab tip="Edge, 18h: 37"
+         generic #gv-studio:log @301,1203,758,124
+          generic @314,1216,732,13
+           text @314,1216,717.2,13 t="Action Log"
+           text #gv-studio:log:count @1039.2,1216,6.8,13 t="5"
+          text #gv-studio:log:0 @314,1233,732,13 t="@ToAssistant: Approved by ops@example.com"
+          text #gv-studio:log:1 @314,1250,732,13 t="Form submitted: approve"
+          text #gv-studio:log:2 @314,1267,732,13 t="@Set $email"
+          text #gv-studio:log:3 @314,1284,732,13 t="Form approve: 1 error(s)"
+          text #gv-studio:log:4 @314,1301,732,13 t="@Set $env"
+        text #gv-status @301,1339,758,18 t="ToAssistant: Approved by ops@example.com"
+      generic #genui-view-streaming:code @301,1369,758,36
+       button #genui-view-streaming:code:header @301,1369,758,36 lb="Code" tab
+        image #genui-view-streaming:code:header:chevron @313,1380,14,14 deco
+        text @335,1379,712,16 t="Code"
+       generic #genui-view-streaming:code:wrap @301,1405,758,0
+     generic #genui-view-chat @280,1450,800,417
+      generic @301,1471,758,42
+       heading @301,1471,758,22 t="Conversational chat library card"
+       text @301,1495,758,18 t="A chat_kit_library() response card combining OverviewCardBlock, Sparkline, and interactive FollowUpBlock chips."
+      generic @301,1525,758,321
+       generic @301,1525,758,321
+        region #gv-chat @301,1525,758,291 lb="Generative UI surface"
+         generic #gv-chat:root @301,1525,758,291
+          generic #gv-chat:root:c0 @314,1538,732,33
+           generic @314,1538,672.77,33
+            heading @314,1538,672.77,18 t="Deployment Summary"
+            text @314,1558,672.77,13 t="Rendered inline via chat_kit_library()"
+           generic @994.77,1544.5,51.23,20
+            text @1003.77,1548,33.23,13 t="Ready"
+          generic #gv-chat:root:c1 @314,1579,732,135
+           heading @327,1592,706,18 t="Rollout Metrics"
+           text @327,1622,706,13 t="Zero regressions detected across canary regions."
+           generic @327,1647,706,54
+            generic #gv-chat:root:c1:m0 @327,1647,355.06,54
+             generic @340,1656,246.73,36
+              text @340,1656,246.73,13 t="Error Rate"
+              text @340,1671,246.73,21 t="0.01%"
+             generic @594.73,1664,74.34,20
+              image @603.73,1668.5,11,11 deco
+              text @619.73,1667.5,40.34,13 t="-0.04%"
+            generic #gv-chat:root:c1:m1 @690.06,1647,342.94,54
+             generic @703.06,1656,260.52,36
+              text @703.06,1656,260.52,13 t="Active Nodes"
+              text @703.06,1671,260.52,21 t="48"
+             generic @971.58,1664,48.42,20
+              image @980.58,1668.5,11,11 deco
+              text @996.58,1667.5,14.42,13 t="+6"
+          image #gv-chat:root:c2 @314,1722,732,32 lb="Generative UI surface"
+           generic @314,1722,124,32
+            image @314,1722,124,32 deco trim_end=1 trim_start=0
+            image @314,1722,124,32 deco trim_end=1 trim_start=0
+            generic @431,1723,6,6
+          generic #gv-chat:root:c3 @314,1762,732,41
+           text @314,1762,732,13 t="Suggested follow-ups"
+           generic @314,1779,732,24
+            button #gv-chat:root:c3:fu0 @314,1779,167,24 lb="Compare canary vs baseline" tab
+             text @322,1784.5,151,13 t="Compare canary vs baseline"
+            button #gv-chat:root:c3:fu1 @485,1779,125.24,24 lb="Export rollout report" tab
+             text @493,1784.5,109.24,13 t="Export rollout report"
+        text #gv-chat-note @301,1828,758,18 t="Follow-up: Compare canary latency against baseline"

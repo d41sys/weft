@@ -2703,6 +2703,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "desktop_pro",
                 "document_meta",
                 "enterprise",
+                "genui",
                 "hotkey_sheet",
                 "image_zoom",
                 "inspector",
@@ -4572,4 +4573,303 @@ fn no_third_party_brand_names() {
         "third-party names in the sources; describe the component plainly:\n{}",
         found.join("\n")
     );
+}
+
+#[test]
+fn genui_standard_and_chat_libraries_are_100_percent_bound() {
+    use weft_kit::{chat_kit_library, is_bound_component, standard_kit_library};
+
+    let std_lib = standard_kit_library();
+    let chat_lib = chat_kit_library();
+    assert!(std_lib.len() >= 60);
+    assert!(chat_lib.len() >= 60);
+
+    for schema in std_lib.components() {
+        assert!(
+            is_bound_component(&schema.name),
+            "standard_kit_library component `{}` has no weft-kit binding",
+            schema.name
+        );
+    }
+    for schema in chat_lib.components() {
+        assert!(
+            is_bound_component(&schema.name),
+            "chat_kit_library component `{}` has no weft-kit binding",
+            schema.name
+        );
+    }
+
+    // Explicitly verify all 6 read-only chart adapters (including Heatmap).
+    for chart in [
+        "BarChart",
+        "LineChart",
+        "PieChart",
+        "RadarChart",
+        "Heatmap",
+        "Sparkline",
+    ] {
+        assert!(std_lib.contains(chart), "standard library missing {chart}");
+        assert!(is_bound_component(chart), "kit binding missing {chart}");
+    }
+}
+
+#[test]
+fn genui_view_streaming_reactive_bindings_validation_and_actions() {
+    use weft_genui::{ActionSpec, ValidationErrorKind, Value};
+    use weft_kit::{GenUiActionEvent, GenUiLabels, GenUiSession, GenUiView, MAX_ACTION_LOG};
+
+    struct State {
+        session: GenUiSession,
+        labels: GenUiLabels,
+        assistant_msgs: Vec<String>,
+        opened_urls: Vec<String>,
+        tool_calls: Vec<String>,
+    }
+
+    let labels = GenUiLabels::new()
+        .region("GenUI Test")
+        .submit("Send")
+        .reset("Clear")
+        .on_format_validation_error(|k| match k {
+            ValidationErrorKind::Required => "Required field".to_string(),
+            ValidationErrorKind::InvalidEmail => "Invalid email".to_string(),
+            _ => "Invalid".to_string(),
+        });
+
+    let mut session = GenUiSession::new();
+    session.push_str(
+        "$env = \"staging\"\n$email = \"\"\nroot = Stack([hdr, frm, acts], \"vertical\", \"sm\")\n\
+         hdr = CardHeader(\"Deploy\", \"Streaming\", $env)\n",
+    );
+    assert!(session.tree().root.is_some());
+
+    session.push_str(
+        "frm = Form(\"f1\", [fc], \"Approve\", @ToAssistant(@Concat(\"Ok: \", $email)), \"Reset\")\n\
+         fc = FormControl(\"Email\", inp, \"Work email\", true)\n\
+         inp = Input(\"email\", \"a@b.com\", \"email\", { required: true, email: true }, $email)\n\
+         acts = Buttons([b_set, b_bad_url, b_good_url, b_tool])\n\
+         b_set = Button(\"Prod\", @Set($env, \"prod\"), \"secondary\")\n\
+         b_bad_url = Button(\"Bad\", @OpenUrl(\"javascript:alert(1)\"), \"danger\")\n\
+         b_good_url = Button(\"Good\", @OpenUrl(\"https://weft.dev\"), \"secondary\")\n\
+         b_tool = Button(\"Tool\", @CallTool(\"deploy\", { env: \"prod\" }), \"primary\")\n",
+    );
+    session.finish();
+
+    let state = State {
+        session,
+        labels,
+        assistant_msgs: Vec::new(),
+        opened_urls: Vec::new(),
+        tool_calls: Vec::new(),
+    };
+    fn view_state(s: &State, cx: &Cx) -> El<State> {
+        GenUiView::new("gv", &s.session, s.labels.clone())
+            .bind(|s: &mut State| &mut s.session)
+            .on_to_assistant(|s: &mut State, _, msg, _, _| s.assistant_msgs.push(msg))
+            .on_open_url(|s: &mut State, _, url| s.opened_urls.push(url))
+            .on_tool_call(|s: &mut State, _, tool, _| s.tool_calls.push(tool))
+            .build(cx)
+    }
+    let mut rt = Runtime::new(state, view_state, (800.0, 600.0), 1.0, false);
+    rt.frame();
+
+    // 1. Submitting invalid empty form blocks @ToAssistant and records Required error.
+    assert!(rt.press_key("gv:submit:f1"));
+    rt.frame();
+    assert!(rt.state().assistant_msgs.is_empty());
+    assert_eq!(
+        rt.state().session.validation_errors().get("email"),
+        Some(&ValidationErrorKind::Required)
+    );
+    assert!(rt.rect_of("gv:input:email:err").is_some());
+
+    // 2. Typing a valid email updates $email reactively and lets submit succeed.
+    assert!(rt.focus("gv:input:email:input"));
+    assert!(rt.ime_insert("ops@example.com", None));
+    rt.frame();
+    assert_eq!(
+        rt.state().session.store().get_var("email"),
+        Value::String("ops@example.com".into())
+    );
+    assert!(rt.press_key("gv:submit:f1"));
+    rt.frame();
+    assert!(rt.state().session.validation_errors().is_empty());
+    assert_eq!(rt.state().assistant_msgs, vec!["Ok: ops@example.com"]);
+
+    // 3. @Set mutates reactive state, @OpenUrl guards URLs, @CallTool dispatches.
+    assert!(rt.press_key("gv:root:c2:b0"));
+    assert_eq!(
+        rt.state().session.store().get_var("env"),
+        Value::String("prod".into())
+    );
+    assert!(rt.press_key("gv:root:c2:b1"));
+    assert!(rt.state().opened_urls.is_empty());
+    assert!(rt.press_key("gv:root:c2:b2"));
+    assert_eq!(rt.state().opened_urls, vec!["https://weft.dev"]);
+    assert!(rt.press_key("gv:root:c2:b3"));
+    assert_eq!(rt.state().tool_calls, vec!["deploy"]);
+
+    // 4. Bounded action log never exceeds MAX_ACTION_LOG (256).
+    let mut cap_sess = GenUiSession::new();
+    for i in 0..(MAX_ACTION_LOG + 40) {
+        cap_sess.execute_action(
+            &ActionSpec::ToAssistant {
+                message: format!("m{i}"),
+                context: None,
+            },
+            Default::default(),
+        );
+    }
+    assert_eq!(cap_sess.action_log().len(), MAX_ACTION_LOG);
+    assert!(matches!(
+        cap_sess.action_log().last(),
+        Some(GenUiActionEvent::ToAssistant { message, .. })
+            if message.as_str() == format!("m{}", MAX_ACTION_LOG + 39)
+    ));
+
+    // 5. Wire JSONL interop materializes cleanly inside GenUiSession.
+    let mut wire_sess = GenUiSession::new();
+    wire_sess
+        .push_wire_line(r#"{"createSurface":{"surfaceId":"s1"}}"#)
+        .expect("createSurface");
+    wire_sess
+        .push_wire_line(
+            r#"{"updateComponents":{"surfaceId":"s1","components":[{"id":"r","kind":"Text","props":{"content":"Wire OK"}}]}}"#,
+        )
+        .expect("updateComponents");
+    wire_sess
+        .push_wire_line(r#"{"beginRendering":{"surfaceId":"s1","root":"r"}}"#)
+        .expect("beginRendering");
+    assert_eq!(
+        wire_sess
+            .tree()
+            .root
+            .as_ref()
+            .and_then(|n| n.component_name()),
+        Some("Text")
+    );
+}
+
+#[test]
+fn genui_all_charts_agent_chat_and_streaming_studio_mount_cleanly() {
+    use weft_kit::{
+        AgentChat, AgentChatWords, AgentSession, ContextWords, GenUiLabels, GenUiRenderer,
+        GenUiSession, GenUiView, ToolCallWords,
+    };
+
+    let dsl = r#"root = Stack([b, l, p, r, h, s], "vertical", "sm")
+b = BarChart("Bars", [{ label: "A", value: 10 }, { label: "B", value: 25 }])
+l = LineChart("Lines", [{ name: "S1", values: [1, 4, 2, 5] }], true)
+p = PieChart("Slices", [{ label: "X", value: 60 }, { label: "Y", value: 40 }], true)
+r = RadarChart("Radar", ["Speed", "Safety", "UX"], [{ name: "Now", values: [90, 95, 88] }])
+h = Heatmap("Heat", ["R1", "R2"], ["C1", "C2"], [[1, 4], [2, 5]])
+s = Sparkline([3, 5, 4, 8, 7], "success")"#;
+
+    let mut session = GenUiSession::new();
+    session.push_str(dsl);
+    session.finish();
+    assert!(
+        session.tree().diagnostics.is_empty(),
+        "unexpected chart DSL diagnostics: {:?}",
+        session.tree().diagnostics
+    );
+
+    struct DemoState {
+        session: GenUiSession,
+        labels: GenUiLabels,
+    }
+    let labels = GenUiLabels::new()
+        .region("Charts")
+        .studio_headings("DSL", "Preview", "Actions", "Empty");
+
+    // 1. All 6 chart adapters mount with non-zero layout bounds.
+    fn view_charts(s: &DemoState, cx: &Cx) -> El<DemoState> {
+        GenUiView::new("charts", &s.session, s.labels.clone()).build(cx)
+    }
+    let mut rt_charts = Runtime::new(
+        DemoState {
+            session: session.clone(),
+            labels: labels.clone(),
+        },
+        view_charts,
+        (900.0, 1400.0),
+        1.0,
+        false,
+    );
+    rt_charts.frame();
+    assert!(rt_charts.rect_of("charts").is_some_and(|r| r.h > 200.0));
+
+    // 2. Streaming GenUiRenderer studio mounts cleanly with savings readout and preview.
+    fn view_studio(s: &DemoState, cx: &Cx) -> El<DemoState> {
+        GenUiRenderer::new("studio", "", 0)
+            .streaming(&s.session, &s.labels)
+            .build(cx)
+    }
+    let mut rt_studio = Runtime::new(
+        DemoState {
+            session: session.clone(),
+            labels: labels.clone(),
+        },
+        view_studio,
+        (1000.0, 900.0),
+        1.0,
+        false,
+    );
+    rt_studio.frame();
+    assert!(rt_studio.rect_of("studio:stream").is_some());
+    assert!(rt_studio.rect_of("studio:preview").is_some());
+    assert!(rt_studio.rect_of("studio:savings").is_some());
+    assert!(rt_studio.rect_of("studio:log").is_some());
+
+    // 3. AgentChat renders inline AgentBody::GenUi without altering AgentChatWords.
+    struct ChatApp {
+        chat: AgentSession<ChatApp>,
+        words: AgentChatWords,
+    }
+    let mut chat = AgentSession::new();
+    chat.push_genui("g1", session, labels);
+    let words = AgentChatWords {
+        transcript: "Transcript".into(),
+        composer: "Message".into(),
+        placeholder: "Write...".into(),
+        send: "Send".into(),
+        stop: "Stop".into(),
+        stop_key: "esc".into(),
+        queued: "Queued".into(),
+        remove: "Remove".into(),
+        suggestions: "Suggestions".into(),
+        no_match: "No match".into(),
+        attach: "Attach".into(),
+        allow_once: "Allow".into(),
+        always_allow: "Always".into(),
+        deny: "Deny".into(),
+        retry: "Retry".into(),
+        latest: "Latest".into(),
+        sessions: "Sessions".into(),
+        new_session: "New".into(),
+        plan: "Plan".into(),
+        user: "User".into(),
+        reply: "Reply".into(),
+        replied: "Ready".into(),
+        tool: ToolCallWords::default(),
+        context: ContextWords::default(),
+    };
+    fn view_chat(s: &ChatApp, cx: &Cx) -> El<ChatApp> {
+        AgentChat::new(
+            "ac",
+            s.words.clone(),
+            |s: &ChatApp| &s.chat,
+            |s: &mut ChatApp| &mut s.chat,
+        )
+        .build(s, cx)
+    }
+    let mut rt_chat = Runtime::new(
+        ChatApp { chat, words },
+        view_chat,
+        (900.0, 700.0),
+        1.0,
+        false,
+    );
+    rt_chat.frame();
+    assert!(rt_chat.rect_of("ac:e:g1").is_some());
 }

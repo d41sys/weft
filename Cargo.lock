@@ -3406,6 +3406,7 @@ name = "weft"
 version = "0.1.0"
 dependencies = [
  "weft-core",
+ "weft-genui",
  "weft-kit",
  "weft-md",
 ]
@@ -3512,6 +3513,7 @@ dependencies = [
  "accesskit",
  "serde_json",
  "weft-core",
+ "weft-genui",
  "weft-gfx",
  "weft-md",
 ]

@@ -9,11 +9,13 @@ description = "Single-crate facade for Weft: core UI runtime, optional widget ki
 default = []
 kit = ["dep:weft-kit"]
 md = ["dep:weft-md"]
+genui = ["dep:weft-genui"]
 media = ["weft-core/media"]
-full = ["kit", "md", "media"]
+full = ["kit", "md", "genui", "media"]
 
 [dependencies]
 weft-core = { version = "0.1.0", path = "../core", default-features = false }
+weft-genui = { version = "0.1.0", path = "../genui", optional = true }
 weft-kit = { version = "0.1.0", path = "../kit", optional = true }
 weft-md = { version = "0.1.0", path = "../md", optional = true }
 

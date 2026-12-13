@@ -116,6 +116,7 @@ mod focus_trap;
 mod form;
 mod gantt;
 mod gauge;
+mod genui;
 mod geo_map;
 mod glyphs;
 mod gradient_editor;
@@ -404,6 +405,10 @@ pub use focus_trap::FocusTrap;
 pub use form::{Form, FormDensity, FormField, FormModel, form_rows};
 pub use gantt::{GanttChart, GanttTask};
 pub use gauge::{Gauge, Sparkline};
+pub use genui::{
+    GenUiActionEvent, GenUiLabels, GenUiSession, GenUiView, MAX_ACTION_LOG, MAX_RENDER_DEPTH,
+    MAX_RENDER_NODES, chat_kit_library, is_bound_component, standard_kit_library,
+};
 pub use geo_map::{GeoArc, GeoMap, GeoPin, GeoPoint, geo_arc_control, project_equirectangular};
 pub use gradient_editor::{GradientEditor, GradientStop};
 pub use grid::{Grid, auto_fit_columns, masonry_columns};
@@ -922,6 +927,10 @@ pub mod modules {
     };
     pub use crate::fieldset::Fieldset;
     pub use crate::form::{Form, FormDensity, FormField, FormModel, form_rows};
+    pub use crate::genui::{
+        GenUiActionEvent, GenUiLabels, GenUiSession, GenUiView, MAX_ACTION_LOG, MAX_RENDER_DEPTH,
+        MAX_RENDER_NODES, chat_kit_library, is_bound_component, standard_kit_library,
+    };
     pub use crate::hotkey_sheet::{HotkeyBinding, HotkeyGroup, HotkeySheet, filter_hotkeys};
     pub use crate::image_zoom::ImageZoom;
     pub use crate::inspector::{Inspector, InspectorRow, InspectorSection};
