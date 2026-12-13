@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, Edges, El, Key, Role, icon, row, text};
+use weft::{Act, Align, Builtin, Current, Cx, Edges, El, Key, Role, icon, row, text};
 
 use crate::link::{Link, LinkUnderline, LinkVariant};
 use crate::look::{Handler, hover};
@@ -106,7 +106,7 @@ impl<S: 'static> Breadcrumb<S> {
                         .key(format!("{key}:{i}"))
                         .role(Role::Text)
                         .label(crumb.label)
-                        .current()
+                        .current_kind(Current::Location)
                         .align(Align::Center)
                         .pad_xy(CRUMB_PAD.0, CRUMB_PAD.1)
                         .margin_start(lead(i))

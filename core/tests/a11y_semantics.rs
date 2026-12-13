@@ -3,12 +3,12 @@
 //! out, a disabled thing that can still be reached, the places of the items of a feed, scroll
 //! bars, and words told with no element.
 
-use accesskit::{Action, ActionData, ActionRequest, NodeId, TreeId, TreeUpdate};
+use accesskit::{Action, ActionData, ActionRequest, AriaCurrent, NodeId, TreeId, TreeUpdate};
 use serde_json::Value;
 use weft_core::script::{self, Options};
 use weft_core::{
-    Autocomplete, Cx, El, KeyEvent, Live, Popup, Role, Runtime, announced, col, el, list, row,
-    text, text_field,
+    Autocomplete, Current, Cx, El, KeyEvent, Live, Popup, Role, Runtime, announced, col, el, list,
+    row, text, text_field,
 };
 
 #[derive(Default)]
@@ -578,4 +578,268 @@ fn a_scroll_area_with_more_to_see_has_a_scroll_bar_node_and_it_scrolls_the_area(
             .and_then(|c| c.as_array())
             .is_none_or(|c| c.iter().all(|c| c["role"] != "scroll-bar"))
     );
+}
+
+// ---- Hidden leaks & typed Current ----
+
+#[test]
+fn hidden_decorative_children_do_not_leak_into_parent_name() {
+    #[derive(Default)]
+    struct S;
+
+    fn v(_: &S, _: &Cx) -> El<S> {
+        col()
+            .key("root")
+            .w(300.0)
+            .child(
+                row()
+                    .key("save-btn")
+                    .role(Role::Button)
+                    .on_press(|_: &mut S| {})
+                    .child(text("NEW").a11y_hidden(true))
+                    .child(row().a11y_hidden(true).child(text("99+")))
+                    .child(text("Save")),
+            )
+            .child(
+                row()
+                    .key("docs-link")
+                    .role(Role::Link)
+                    .on_press(|_: &mut S| {})
+                    .child(text("*").a11y_hidden(true))
+                    .child(text("Guide")),
+            )
+            .child(
+                row()
+                    .key("all-hidden")
+                    .role(Role::Button)
+                    .on_press(|_: &mut S| {})
+                    .child(text("Badge").a11y_hidden(true)),
+            )
+    }
+
+    let mut rt = Runtime::new(S, v, (320.0, 200.0), 1.0, false);
+    rt.set_a11y_active(true);
+    rt.a11y_update().expect("the tree");
+
+    let save = node(&mut rt, "save-btn");
+    assert_eq!(save["name"], "Save");
+    assert!(save.get("children").is_none());
+
+    let docs = node(&mut rt, "docs-link");
+    assert_eq!(docs["name"], "Guide");
+
+    let all_hidden = node(&mut rt, "all-hidden");
+    assert!(all_hidden.get("name").is_none());
+}
+
+#[test]
+fn hidden_live_regions_and_hidden_live_children_do_not_announce() {
+    #[derive(Default)]
+    struct S {
+        count: u32,
+        msg: String,
+    }
+
+    fn v(s: &S, _: &Cx) -> El<S> {
+        col()
+            .key("root")
+            .w(300.0)
+            .child(el().key("bump").size(1.0, 1.0).on_press(|s: &mut S| {
+                s.count += 1;
+                s.msg = format!("msg {}", s.count);
+            }))
+            .child(
+                text(&s.msg)
+                    .key("hidden-alert")
+                    .role(Role::Alert)
+                    .a11y_hidden(true),
+            )
+            .child(
+                text(&s.msg)
+                    .key("hidden-status")
+                    .role(Role::Status)
+                    .a11y_hidden(true),
+            )
+            .child(
+                col()
+                    .key("hidden-polite")
+                    .live(Live::Polite)
+                    .a11y_hidden(true)
+                    .child(text(&s.msg)),
+            )
+            .child(
+                col()
+                    .key("hidden-wrap")
+                    .a11y_hidden(true)
+                    .child(text(&s.msg).key("nested-alert").role(Role::Alert)),
+            )
+            .child(
+                col().key("visible-live").live(Live::Polite).child(
+                    row()
+                        .child(text("DECOR").a11y_hidden(true))
+                        .child(text(&s.msg)),
+                ),
+            )
+    }
+
+    let mut rt = Runtime::new(S::default(), v, (320.0, 200.0), 1.0, false);
+    rt.set_a11y_active(true);
+    rt.a11y_update().expect("the tree");
+
+    assert!(rt.press_key("bump"));
+    // Hidden immediate alerts/statuses must stay silent right away; visible polite waits to settle.
+    assert!(told(&rt.a11y_update()).is_empty());
+    rt.advance(1.0);
+    let said = told(&rt.a11y_update());
+    assert_eq!(said, [(Live::Polite, "msg 1".to_string())]);
+}
+
+#[test]
+fn hidden_nodes_carry_hidden_state_and_suppress_all_actions() {
+    #[derive(Default)]
+    struct S {
+        hits: u32,
+    }
+
+    fn v(_: &S, _: &Cx) -> El<S> {
+        col()
+            .key("root")
+            .w(300.0)
+            .child(
+                row()
+                    .key("hidden-btn")
+                    .role(Role::Button)
+                    .label("Hidden action")
+                    .focusable()
+                    .expanded(false)
+                    .range(1.0, 0.0, 10.0, 1.0)
+                    .on_press(|s: &mut S| s.hits += 1)
+                    .on_adjust(|s: &mut S, _| s.hits += 1)
+                    .a11y_action("Run", |s: &mut S| s.hits += 1)
+                    .a11y_hidden(true)
+                    .size(80.0, 28.0),
+            )
+            .child(
+                col()
+                    .key("hidden-scroll")
+                    .h(60.0)
+                    .scroll_y()
+                    .a11y_hidden(true)
+                    .children((0..10).map(|i| text(format!("Row {i}")).h(20.0))),
+            )
+            .child(
+                text_field("hidden-field")
+                    .w(160.0)
+                    .pad(4.0)
+                    .a11y_hidden(true),
+            )
+    }
+
+    let mut rt = Runtime::new(S::default(), v, (320.0, 260.0), 1.0, false);
+    rt.set_a11y_active(true);
+    rt.a11y_update().expect("the tree");
+
+    for key in ["hidden-btn", "hidden-scroll", "hidden-field"] {
+        let n = node(&mut rt, key);
+        assert!(has(&n, "states", "hidden"), "{key} must carry hidden state");
+        assert!(
+            names(&n, "actions").is_empty(),
+            "{key} must expose no actions, got {:?}",
+            names(&n, "actions")
+        );
+        assert!(
+            n.get("children").is_none(),
+            "{key} must not expose children"
+        );
+    }
+
+    assert!(!ask(&mut rt, Action::Click, "hidden-btn", None));
+    assert!(!ask(&mut rt, Action::Focus, "hidden-btn", None));
+    assert!(!ask(&mut rt, Action::ScrollIntoView, "hidden-btn", None));
+    assert!(!ask(&mut rt, Action::Expand, "hidden-btn", None));
+    assert!(!ask(&mut rt, Action::Increment, "hidden-btn", None));
+    assert!(!ask(
+        &mut rt,
+        Action::CustomAction,
+        "hidden-btn",
+        Some(ActionData::CustomAction(0))
+    ));
+    assert!(!ask(&mut rt, Action::ScrollDown, "hidden-scroll", None));
+    assert!(!ask(&mut rt, Action::Focus, "hidden-field", None));
+    assert!(!ask(
+        &mut rt,
+        Action::SetValue,
+        "hidden-field",
+        Some(ActionData::Value("abc".into()))
+    ));
+    assert_eq!(rt.state().hits, 0);
+}
+
+#[test]
+fn current_kind_maps_all_variants_and_preserves_current_state() {
+    #[derive(Default)]
+    struct S;
+
+    fn v(_: &S, _: &Cx) -> El<S> {
+        col()
+            .key("root")
+            .w(300.0)
+            .child(text("Default").key("cur-default").current())
+            .child(text("Page").key("cur-page").current_kind(Current::Page))
+            .child(text("Step").key("cur-step").current_kind(Current::Step))
+            .child(
+                text("Location")
+                    .key("cur-location")
+                    .current_kind(Current::Location),
+            )
+            .child(text("Date").key("cur-date").current_kind(Current::Date))
+            .child(text("Time").key("cur-time").current_kind(Current::Time))
+            .child(text("Item").key("cur-item").current_kind(Current::Item))
+            .child(text("Plain").key("cur-none"))
+    }
+
+    let mut rt = Runtime::new(S, v, (320.0, 260.0), 1.0, false);
+    let update = rt.a11y_tree_update();
+    let ak_by_id: std::collections::HashMap<u64, &accesskit::Node> =
+        update.nodes.iter().map(|(id, n)| (id.0, n)).collect();
+
+    for (key, expected_str, expected_ak) in [
+        ("cur-default", "page", AriaCurrent::Page),
+        ("cur-page", "page", AriaCurrent::Page),
+        ("cur-step", "step", AriaCurrent::Step),
+        ("cur-location", "location", AriaCurrent::Location),
+        ("cur-date", "date", AriaCurrent::Date),
+        ("cur-time", "time", AriaCurrent::Time),
+        ("cur-item", "item", AriaCurrent::True),
+    ] {
+        let n = node(&mut rt, key);
+        assert!(
+            has(&n, "states", "current"),
+            "{key} must preserve `current` in states"
+        );
+        assert_eq!(n["current"], expected_str, "{key}");
+        let id = n["id"].as_u64().unwrap();
+        assert_eq!(ak_by_id[&id].aria_current(), Some(expected_ak), "{key}");
+    }
+
+    let plain = node(&mut rt, "cur-none");
+    assert!(!has(&plain, "states", "current"));
+    assert!(plain.get("current").is_none());
+    let plain_id = plain["id"].as_u64().unwrap();
+    assert_eq!(ak_by_id[&plain_id].aria_current(), None);
+
+    let source = "\
+a11y on
+expect-a11y cur-default states contains current
+expect-a11y cur-default current = page
+expect-a11y cur-step states contains current
+expect-a11y cur-step current = step
+expect-a11y cur-location states contains current
+expect-a11y cur-location current = location
+expect-a11y cur-date current = date
+expect-a11y cur-time current = time
+expect-a11y cur-item current = item
+";
+    let opts = Options::new("current.weft", std::env::temp_dir());
+    script::run(&mut rt, source, &opts).unwrap();
 }
