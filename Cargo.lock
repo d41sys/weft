@@ -3592,6 +3592,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "weft-tsp"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "weft-base",
+]
+
+[[package]]
 name = "wgpu"
 version = "30.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
