@@ -1,9 +1,14 @@
 //! Switches for development and measuring that the environment sets: `WEFT_FRAME_TRACE`,
-//! `WEFT_UPDATE_SNAPSHOTS`, `WEFT_NO_GPU`, `WEFT_FONTS`, `WEFT_VSYNC`, `WEFT_FRAME_CAP` and
-//! `WEFT_SELF_DRIVE`. They are read through [`var`] and [`var_os`] only, and those answer in a
-//! debug build and in a build made with the `dev-env` feature, and say there is no variable in
-//! any other: a release build of an application does what its person asked of it, not what a
-//! variable left in the shell of a machine says.
+//! `WEFT_UPDATE_SNAPSHOTS`, `WEFT_NO_GPU`, `WEFT_FONTS`, `WEFT_VSYNC`, `WEFT_FRAME_CAP`,
+//! `WEFT_SELF_DRIVE`, `WEFT_A11Y_WARN` and `WEFT_PERF_WARN`. They are read through [`var`] and
+//! [`var_os`] only, and those answer in a debug build and in a build made with the `dev-env`
+//! feature, and say there is no variable in any other: a release build of an application does
+//! what its person asked of it, not what a variable left in the shell of a machine says.
+//!
+//! - `WEFT_A11Y_WARN=1`: emits a once-per-key stderr diagnostic when a focusable text input has
+//!   no accessible name.
+//! - `WEFT_PERF_WARN=1`: emits a once-per-key stderr diagnostic when a scrollable container lays
+//!   out with a 0px viewport along its scroll axis.
 
 use std::ffi::OsString;
 

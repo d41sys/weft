@@ -1,6 +1,12 @@
 //! The command line an example accepts:
 //!
 //! - `--snap out.png` draws one frame offscreen, writes it and exits.
+//! - `--at seconds` steps the runtime clock deterministically (in 16 ms increments + remainder,
+//!   `0.0..=3600.0`) before `--tree`, `--snap`, or `--strip`.
+//! - `--strip out.png` captures a multi-frame filmstrip grid offscreen, writes it and exits.
+//! - `--frames N` number of frames for `--strip` (`1..=64`, default 4).
+//! - `--every seconds` simulated seconds between `--strip` frames (`0.001..=60.0`, default 0.1).
+//! - `--cols C` maximum columns in `--strip` (`1..=16`, default 4).
 //! - `--tree` prints the elements as JSON and exits.
 //! - `--size WxH` the logical size of the window or picture.
 //! - `--scale N` physical px per logical px of the picture (2 by default).
@@ -21,7 +27,7 @@
 //! - `--theme file` reads the tokens and values of a theme file (see `Runtime::watch_theme_file`);
 //!   in a debug build a window applies each change saved to it, with no rebuild.
 //!
-//! With none of `--snap`, `--tree` and `--script` the example opens a window. An argument that is
+//! With none of `--snap`, `--strip`, `--tree` and `--script` the example opens a window. An argument that is
 //! not an option (it does not begin with `-`) and not the value of one is a link or a file the
 //! launch hands the app, which a window's launch gives to `on_open` (see `Runtime::claim_scheme`).
 
@@ -35,6 +41,16 @@ use crate::{Cx, El, Runtime, run_opening};
 pub struct Args {
     /// Offscreen snapshot output path (`--snap`).
     pub snap: Option<PathBuf>,
+    /// Simulated seconds to advance the clock before `--tree`, `--snap`, or `--strip` (`--at`).
+    pub at: Option<f64>,
+    /// Offscreen multi-frame filmstrip output path (`--strip`).
+    pub strip: Option<PathBuf>,
+    /// Number of frames captured by `--strip` (`--frames`, `1..=64`).
+    pub frames: Option<u32>,
+    /// Simulated seconds between consecutive `--strip` frames (`--every`, `0.001..=60.0`).
+    pub every: Option<f64>,
+    /// Maximum columns in the `--strip` grid (`--cols`, `1..=16`).
+    pub cols: Option<u32>,
     /// Print the element tree as JSON and exit (`--tree`).
     pub tree: bool,
     /// Logical window or picture size in px (`--size WxH`).
@@ -62,6 +78,11 @@ impl Default for Args {
     fn default() -> Args {
         Args {
             snap: None,
+            at: None,
+            strip: None,
+            frames: None,
+            every: None,
+            cols: None,
             tree: false,
             size: None,
             scale: 2.0,
@@ -112,6 +133,71 @@ impl Args {
             let mut value = |flag: &str| it.next().ok_or_else(|| format!("{flag} needs a value"));
             match a.as_str() {
                 "--snap" => out.snap = Some(PathBuf::from(value("--snap")?)),
+                "--at" => {
+                    let v = value("--at")?;
+                    out.at = Some(
+                        v.parse::<f64>()
+                            .ok()
+                            .filter(|s| {
+                                s.is_finite() && (0.0..=script::strip::MAX_AT_SECS).contains(s)
+                            })
+                            .ok_or_else(|| {
+                                format!(
+                                    "--at wants seconds between 0 and {}, got `{v}`",
+                                    script::strip::MAX_AT_SECS
+                                )
+                            })?,
+                    );
+                }
+                "--strip" => out.strip = Some(PathBuf::from(value("--strip")?)),
+                "--frames" => {
+                    let v = value("--frames")?;
+                    out.frames = Some(
+                        v.parse::<u32>()
+                            .ok()
+                            .filter(|n| (1..=script::strip::MAX_STRIP_FRAMES).contains(n))
+                            .ok_or_else(|| {
+                                format!(
+                                    "--frames wants a count between 1 and {}, got `{v}`",
+                                    script::strip::MAX_STRIP_FRAMES
+                                )
+                            })?,
+                    );
+                }
+                "--every" => {
+                    let v = value("--every")?;
+                    out.every = Some(
+                        v.parse::<f64>()
+                            .ok()
+                            .filter(|s| {
+                                s.is_finite()
+                                    && (script::strip::MIN_STRIP_EVERY_SECS
+                                        ..=script::strip::MAX_STRIP_EVERY_SECS)
+                                        .contains(s)
+                            })
+                            .ok_or_else(|| {
+                                format!(
+                                    "--every wants seconds between {} and {}, got `{v}`",
+                                    script::strip::MIN_STRIP_EVERY_SECS,
+                                    script::strip::MAX_STRIP_EVERY_SECS
+                                )
+                            })?,
+                    );
+                }
+                "--cols" => {
+                    let v = value("--cols")?;
+                    out.cols = Some(
+                        v.parse::<u32>()
+                            .ok()
+                            .filter(|c| (1..=script::strip::MAX_STRIP_COLS).contains(c))
+                            .ok_or_else(|| {
+                                format!(
+                                    "--cols wants a count between 1 and {}, got `{v}`",
+                                    script::strip::MAX_STRIP_COLS
+                                )
+                            })?,
+                    );
+                }
                 "--size" => out.size = Some(parse_size(&value("--size")?)?),
                 "--scale" => {
                     let v = value("--scale")?;
@@ -136,12 +222,17 @@ impl Args {
         if out.film.is_some() && out.script.is_none() {
             return Err("--film is the film of a script: it needs --script".to_string());
         }
+        if out.strip.is_none()
+            && (out.frames.is_some() || out.every.is_some() || out.cols.is_some())
+        {
+            return Err("--frames, --every, and --cols require --strip".to_string());
+        }
         Ok(out)
     }
 
     /// Whether the run draws and prints without a window.
     pub fn headless(&self) -> bool {
-        self.snap.is_some() || self.tree || self.script.is_some()
+        self.snap.is_some() || self.strip.is_some() || self.tree || self.script.is_some()
     }
 
     /// Does what the arguments ask: a script, a picture and/or the tree with no window, or a
@@ -215,6 +306,9 @@ impl Args {
                 std::process::exit(1);
             }
         }
+        if let Some(at) = self.at {
+            script::strip::advance_seconds(&mut rt.core, at);
+        }
         if self.tree {
             let text = serde_json::to_string_pretty(&rt.tree())
                 .map_err(|e| format!("cannot print the tree: {e}"))?;
@@ -222,6 +316,18 @@ impl Args {
         }
         if let Some(path) = &self.snap {
             let image = rt.snapshot()?;
+            std::fs::write(path, weft_gfx::encode_png(&image))
+                .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
+        }
+        if let Some(path) = &self.strip {
+            let spec = script::StripSpec {
+                frames: self.frames.unwrap_or(script::strip::DEFAULT_STRIP_FRAMES),
+                every_secs: self
+                    .every
+                    .unwrap_or(script::strip::DEFAULT_STRIP_EVERY_SECS),
+                cols: self.cols.unwrap_or(script::strip::DEFAULT_STRIP_COLS),
+            };
+            let image = script::strip::capture_strip(&mut rt, spec)?;
             std::fs::write(path, weft_gfx::encode_png(&image))
                 .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
         }

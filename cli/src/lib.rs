@@ -42,7 +42,7 @@ pub enum Cmd {
         /// Extra arguments forwarded after `--`.
         extra: Vec<String>,
     },
-    /// Render a headless PNG snapshot (and optional tree dump) of a Weft app.
+    /// Render a headless PNG snapshot or filmstrip (and optional tree dump) of a Weft app.
     Snap {
         /// Output PNG path.
         out: PathBuf,
@@ -54,6 +54,16 @@ pub enum Cmd {
         package: Option<String>,
         /// Optional `--size WxH`.
         size: Option<String>,
+        /// Optional `--at <seconds>` clock offset (`0.0..=3600.0`).
+        at: Option<String>,
+        /// Capture a multi-frame filmstrip instead of a single snapshot (`--strip`).
+        strip: bool,
+        /// Optional `--frames <N>` frame count for `--strip` (`1..=64`).
+        frames: Option<u32>,
+        /// Optional `--every <seconds>` frame interval for `--strip` (`0.001..=60.0`).
+        every: Option<String>,
+        /// Optional `--cols <C>` grid column limit for `--strip` (`1..=16`).
+        cols: Option<u32>,
         /// Render in dark scheme (`--dark`).
         dark: bool,
         /// Also print the accessibility/layout tree (`--tree`).
@@ -88,8 +98,8 @@ COMMANDS:
     dev [--bin <name> | --example <name>] [--manifest-path <path>] [--theme <file>] [--once] [-- <args>...]
         Watch src/, live-reload theme files in place, and build-before-swap on code edits.
 
-    snap <out.png> [-p <pkg>] [--bin <name> | --example <name>] [--size WxH] [--dark] [--tree] [--release]
-        Render a headless PNG snapshot of a Weft application.
+    snap <out.png> [-p <pkg>] [--bin <name> | --example <name>] [--size WxH] [--at <seconds>] [--strip [--frames <N>] [--every <seconds>] [--cols <C>]] [--dark] [--tree] [--release]
+        Render a headless PNG snapshot or multi-frame filmstrip of a Weft application.
 
     check [--root <path>] [--fast]
         Verify formatting, Clippy (-D warnings), zero [patch.crates-io], and tests.
@@ -229,6 +239,29 @@ fn validate_size(s: &str) -> Result<(), String> {
     Ok(())
 }
 
+fn validate_f64_range(flag: &str, raw: &str, min: f64, max: f64) -> Result<(), String> {
+    let val = raw
+        .parse::<f64>()
+        .ok()
+        .filter(|v| v.is_finite() && (min..=max).contains(v))
+        .ok_or_else(|| {
+            format!(
+                "invalid `{flag}` value `{raw}`: expected finite number between {min} and {max}"
+            )
+        })?;
+    let _ = val;
+    Ok(())
+}
+
+fn parse_u32_range(flag: &str, raw: &str, min: u32, max: u32) -> Result<u32, String> {
+    raw.parse::<u32>()
+        .ok()
+        .filter(|v| (min..=max).contains(v))
+        .ok_or_else(|| {
+            format!("invalid `{flag}` value `{raw}`: expected whole number between {min} and {max}")
+        })
+}
+
 fn parse_dev(it: &mut impl Iterator<Item = String>) -> Result<Cmd, String> {
     let mut bin = None;
     let mut example = None;
@@ -271,6 +304,11 @@ fn parse_snap(it: &mut impl Iterator<Item = String>) -> Result<Cmd, String> {
     let mut example = None;
     let mut package = None;
     let mut size = None;
+    let mut at = None;
+    let mut strip = false;
+    let mut frames = None;
+    let mut every = None;
+    let mut cols = None;
     let mut dark = false;
     let mut tree = false;
     let mut release = false;
@@ -283,6 +321,25 @@ fn parse_snap(it: &mut impl Iterator<Item = String>) -> Result<Cmd, String> {
                 let raw = next_value(it, "--size")?;
                 validate_size(&raw)?;
                 size = Some(raw);
+            }
+            "--at" => {
+                let raw = next_value(it, "--at")?;
+                validate_f64_range("--at", &raw, 0.0, 3600.0)?;
+                at = Some(raw);
+            }
+            "--strip" => strip = true,
+            "--frames" => {
+                let raw = next_value(it, "--frames")?;
+                frames = Some(parse_u32_range("--frames", &raw, 1, 64)?);
+            }
+            "--every" => {
+                let raw = next_value(it, "--every")?;
+                validate_f64_range("--every", &raw, 0.001, 60.0)?;
+                every = Some(raw);
+            }
+            "--cols" => {
+                let raw = next_value(it, "--cols")?;
+                cols = Some(parse_u32_range("--cols", &raw, 1, 16)?);
             }
             "--dark" => dark = true,
             "--tree" => tree = true,
@@ -299,6 +356,11 @@ fn parse_snap(it: &mut impl Iterator<Item = String>) -> Result<Cmd, String> {
     if bin.is_some() && example.is_some() {
         return Err("`--bin` and `--example` are mutually exclusive for `weft snap`".to_string());
     }
+    if !strip && (frames.is_some() || every.is_some() || cols.is_some()) {
+        return Err(
+            "`--frames`, `--every`, and `--cols` require `--strip` for `weft snap`".to_string(),
+        );
+    }
     let out = out.ok_or("`weft snap` requires an output path (e.g. `out.png`)")?;
     Ok(Cmd::Snap {
         out,
@@ -306,6 +368,11 @@ fn parse_snap(it: &mut impl Iterator<Item = String>) -> Result<Cmd, String> {
         example,
         package,
         size,
+        at,
+        strip,
+        frames,
+        every,
+        cols,
         dark,
         tree,
         release,
@@ -369,6 +436,11 @@ pub fn run(cmd: Cmd) -> Result<(), String> {
             example,
             package,
             size,
+            at,
+            strip,
+            frames,
+            every,
+            cols,
             dark,
             tree,
             release,
@@ -378,6 +450,11 @@ pub fn run(cmd: Cmd) -> Result<(), String> {
             bin.as_deref(),
             example.as_deref(),
             size.as_deref(),
+            at.as_deref(),
+            strip,
+            frames,
+            every.as_deref(),
+            cols,
             dark,
             tree,
             release,
@@ -678,41 +755,95 @@ fn run_dev(
 }
 
 #[allow(clippy::too_many_arguments)]
+fn build_snap_cargo_args(
+    out: &Path,
+    package: Option<&str>,
+    bin: Option<&str>,
+    example: Option<&str>,
+    size: Option<&str>,
+    at: Option<&str>,
+    strip: bool,
+    frames: Option<u32>,
+    every: Option<&str>,
+    cols: Option<u32>,
+    dark: bool,
+    tree: bool,
+    release: bool,
+) -> Vec<std::ffi::OsString> {
+    let mut args: Vec<std::ffi::OsString> = vec!["run".into()];
+    if release {
+        args.push("--release".into());
+    }
+    if let Some(p) = package {
+        args.push("-p".into());
+        args.push(p.into());
+    }
+    if let Some(b) = bin {
+        args.push("--bin".into());
+        args.push(b.into());
+    }
+    if let Some(e) = example {
+        args.push("--example".into());
+        args.push(e.into());
+    }
+    args.push("--".into());
+    if strip {
+        args.push("--strip".into());
+        args.push(out.as_os_str().to_os_string());
+        if let Some(n) = frames {
+            args.push("--frames".into());
+            args.push(n.to_string().into());
+        }
+        if let Some(ev) = every {
+            args.push("--every".into());
+            args.push(ev.into());
+        }
+        if let Some(c) = cols {
+            args.push("--cols".into());
+            args.push(c.to_string().into());
+        }
+    } else {
+        args.push("--snap".into());
+        args.push(out.as_os_str().to_os_string());
+    }
+    if let Some(a) = at {
+        args.push("--at".into());
+        args.push(a.into());
+    }
+    if let Some(s) = size {
+        args.push("--size".into());
+        args.push(s.into());
+    }
+    if dark {
+        args.push("--dark".into());
+    }
+    if tree {
+        args.push("--tree".into());
+    }
+    args
+}
+
+#[allow(clippy::too_many_arguments)]
 fn run_snap(
     out: &Path,
     package: Option<&str>,
     bin: Option<&str>,
     example: Option<&str>,
     size: Option<&str>,
+    at: Option<&str>,
+    strip: bool,
+    frames: Option<u32>,
+    every: Option<&str>,
+    cols: Option<u32>,
     dark: bool,
     tree: bool,
     release: bool,
 ) -> Result<(), String> {
-    let mut cmd = Command::new("cargo");
-    cmd.arg("run");
-    if release {
-        cmd.arg("--release");
-    }
-    if let Some(p) = package {
-        cmd.arg("-p").arg(p);
-    }
-    if let Some(b) = bin {
-        cmd.arg("--bin").arg(b);
-    }
-    if let Some(e) = example {
-        cmd.arg("--example").arg(e);
-    }
-    cmd.arg("--").arg("--snap").arg(out);
-    if let Some(s) = size {
-        cmd.arg("--size").arg(s);
-    }
-    if dark {
-        cmd.arg("--dark");
-    }
-    if tree {
-        cmd.arg("--tree");
-    }
-    let status = cmd
+    let args = build_snap_cargo_args(
+        out, package, bin, example, size, at, strip, frames, every, cols, dark, tree, release,
+    );
+    let status = Command::new("cargo")
+        .args(&args)
         .status()
         .map_err(|e| format!("failed to run `cargo run`: {e}"))?;
     if status.success() {
@@ -919,5 +1050,124 @@ mod tests {
         assert!(!escaped.contains("\\u{"));
         let decoded: toml_edit::Value = escaped.parse().unwrap();
         assert_eq!(decoded.as_str(), Some(raw));
+    }
+
+    #[test]
+    fn snap_parses_at_and_strip_flags_and_rejects_invalid_combinations() {
+        let parsed = parse_args([
+            "snap",
+            "strip.png",
+            "--example",
+            "hello",
+            "--at",
+            "0.5",
+            "--strip",
+            "--frames",
+            "6",
+            "--every",
+            "0.15",
+            "--cols",
+            "3",
+            "--dark",
+        ])
+        .unwrap();
+        assert_eq!(
+            parsed,
+            Cmd::Snap {
+                out: PathBuf::from("strip.png"),
+                bin: None,
+                example: Some("hello".into()),
+                package: None,
+                size: None,
+                at: Some("0.5".into()),
+                strip: true,
+                frames: Some(6),
+                every: Some("0.15".into()),
+                cols: Some(3),
+                dark: true,
+                tree: false,
+                release: false,
+            }
+        );
+
+        // --at is also valid with plain --snap.
+        assert!(parse_args(["snap", "out.png", "--at", "0"]).is_ok());
+        assert!(parse_args(["snap", "out.png", "--at", "3600"]).is_ok());
+
+        // --frames / --every / --cols require --strip.
+        assert!(parse_args(["snap", "out.png", "--frames", "4"]).is_err());
+        assert!(parse_args(["snap", "out.png", "--every", "0.1"]).is_err());
+        assert!(parse_args(["snap", "out.png", "--cols", "2"]).is_err());
+
+        // Out-of-range and non-finite values are rejected.
+        for bad in [
+            vec!["snap", "out.png", "--at", "3600.1"],
+            vec!["snap", "out.png", "--at", "NaN"],
+            vec!["snap", "out.png", "--at", "inf"],
+            vec!["snap", "out.png", "--at", "-0.5"],
+            vec!["snap", "out.png", "--strip", "--frames", "0"],
+            vec!["snap", "out.png", "--strip", "--frames", "65"],
+            vec!["snap", "out.png", "--strip", "--every", "0.0005"],
+            vec!["snap", "out.png", "--strip", "--every", "61"],
+            vec!["snap", "out.png", "--strip", "--every", "NaN"],
+            vec!["snap", "out.png", "--strip", "--cols", "0"],
+            vec!["snap", "out.png", "--strip", "--cols", "17"],
+        ] {
+            assert!(
+                parse_args(&bad).is_err(),
+                "expected `{bad:?}` to be rejected"
+            );
+        }
+    }
+
+    #[test]
+    fn snap_forwarding_switches_between_snap_and_strip_mutually_exclusively() {
+        let snap_args: Vec<String> = build_snap_cargo_args(
+            Path::new("one.png"),
+            Some("weft-core"),
+            None,
+            Some("hello"),
+            Some("640x420"),
+            Some("0.5"),
+            false,
+            None,
+            None,
+            None,
+            true,
+            false,
+            false,
+        )
+        .into_iter()
+        .map(|s| s.to_string_lossy().into_owned())
+        .collect();
+        assert!(snap_args.contains(&"--snap".to_string()));
+        assert!(!snap_args.contains(&"--strip".to_string()));
+        assert!(snap_args.windows(2).any(|w| w == ["--at", "0.5"]));
+
+        let strip_args: Vec<String> = build_snap_cargo_args(
+            Path::new("grid.png"),
+            Some("weft-core"),
+            None,
+            Some("hello"),
+            None,
+            Some("0.25"),
+            true,
+            Some(4),
+            Some("0.15"),
+            Some(2),
+            false,
+            true,
+            true,
+        )
+        .into_iter()
+        .map(|s| s.to_string_lossy().into_owned())
+        .collect();
+        assert!(strip_args.contains(&"--strip".to_string()));
+        assert!(!strip_args.contains(&"--snap".to_string()));
+        assert!(strip_args.windows(2).any(|w| w == ["--strip", "grid.png"]));
+        assert!(strip_args.windows(2).any(|w| w == ["--frames", "4"]));
+        assert!(strip_args.windows(2).any(|w| w == ["--every", "0.15"]));
+        assert!(strip_args.windows(2).any(|w| w == ["--cols", "2"]));
+        assert!(strip_args.windows(2).any(|w| w == ["--at", "0.25"]));
     }
 }
