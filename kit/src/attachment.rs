@@ -306,7 +306,7 @@ impl<S: 'static> AttachmentCard<S> {
             }
         };
 
-        let mut info = col().grow(1.0).min_w(0.0).gap(2.0).child(
+        let mut info = col().grow(1.0).min_w(0.0).gap(t.spacing.s1 * 0.5).child(
             Text::new(self.name.clone())
                 .size(if self.compact {
                     TypeSize::Xs
@@ -362,7 +362,10 @@ impl<S: 'static> AttachmentCard<S> {
             );
         }
 
-        let mut actions = row().align(Align::Center).gap(2.0).shrink(0.0);
+        let mut actions = row()
+            .align(Align::Center)
+            .gap(t.spacing.s1 * 0.5)
+            .shrink(0.0);
         if let Some(cb) = self.on_preview {
             let mut btn = IconButton::new(
                 format!("{key_str}:preview"),

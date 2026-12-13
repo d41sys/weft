@@ -224,17 +224,7 @@ pub fn parse(
     b.finish()
 }
 
-/// Truncates `s` to at most `max_bytes` on a valid UTF-8 character boundary.
-pub(crate) fn clamp_utf8(s: &str, max_bytes: usize) -> &str {
-    if s.len() <= max_bytes {
-        return s;
-    }
-    let mut end = max_bytes;
-    while end > 0 && !s.is_char_boundary(end) {
-        end -= 1;
-    }
-    &s[..end]
-}
+pub(crate) use weft::clamp_utf8;
 
 /// Whether the source of a fenced block ends with the line that closes the fence: the same mark,
 /// at least as long as the one that opened it.

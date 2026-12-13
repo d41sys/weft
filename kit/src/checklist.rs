@@ -371,7 +371,7 @@ impl<S: 'static> PhasedChecklist<S> {
                     row()
                         .w_full()
                         .h(3.0)
-                        .radius(1.5)
+                        .radius(t.radii.pill)
                         .fill(c.sunken)
                         .clip()
                         .child(
@@ -389,12 +389,12 @@ impl<S: 'static> PhasedChecklist<S> {
                 continue;
             }
 
-            let mut items_list = col().role(Role::List).w_full().gap(2.0);
+            let mut items_list = col().role(Role::List).w_full().gap(t.spacing.s1 * 0.5);
             for item in phase.items {
                 let tone = item.state.tone();
                 let state_word = self.labels.state(item.state);
                 let is_done = item.state == ChecklistState::Done;
-                let mut text_col = col().grow(1.0).min_w(0.0).gap(1.0).child(
+                let mut text_col = col().grow(1.0).min_w(0.0).gap(t.spacing.s1 * 0.25).child(
                     text(item.label.clone())
                         .font_size(t.text.sm.size)
                         .weight(if item.state == ChecklistState::Active {
@@ -432,9 +432,9 @@ impl<S: 'static> PhasedChecklist<S> {
                     .pad_xy(
                         t.spacing.s2,
                         if self.mode == ChecklistMode::Compact {
-                            4.0
+                            t.spacing.s1
                         } else {
-                            5.0
+                            t.spacing.s1 * 1.25
                         },
                     )
                     .radius(t.radii.small)
@@ -444,12 +444,16 @@ impl<S: 'static> PhasedChecklist<S> {
                     .press(t, Press::Card)
                     .animate(quick(t))
                     .child(
-                        el().h(18.0).center().shrink(0.0).a11y_hidden(true).child(
-                            icon(item.state.icon())
-                                .size(15.0)
-                                .color(tone_color(t, tone))
-                                .el(),
-                        ),
+                        el().h(t.text.sm.line)
+                            .center()
+                            .shrink(0.0)
+                            .a11y_hidden(true)
+                            .child(
+                                icon(item.state.icon())
+                                    .size(15.0)
+                                    .color(tone_color(t, tone))
+                                    .el(),
+                            ),
                     )
                     .child(text_col);
 

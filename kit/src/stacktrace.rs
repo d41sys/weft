@@ -267,7 +267,7 @@ impl<S: 'static> StacktraceView<S> {
             );
         }
 
-        let mut frame_list = col().role(Role::List).w_full().gap(2.0);
+        let mut frame_list = col().role(Role::List).w_full().gap(t.spacing.s1 * 0.5);
         for (i, frame) in self.frames.into_iter().enumerate() {
             let is_sel = self.selected == Some(i);
             let is_copied = self.copied_frame == Some(i);
@@ -279,19 +279,25 @@ impl<S: 'static> StacktraceView<S> {
                 .w_full()
                 .align(Align::Center)
                 .gap(t.spacing.s2)
-                .child(el().w(3.0).h(18.0).radius(1.5).shrink(0.0).fill(if is_sel {
-                    c.accent
-                } else if frame.highlighted {
-                    tone_color(t, Tone::Danger).with_alpha(0.75)
-                } else {
-                    Color::TRANSPARENT
-                }))
+                .child(
+                    el().w(3.0)
+                        .h(t.text.sm.line)
+                        .radius(t.radii.pill)
+                        .shrink(0.0)
+                        .fill(if is_sel {
+                            c.accent
+                        } else if frame.highlighted {
+                            tone_color(t, Tone::Danger).with_alpha(0.75)
+                        } else {
+                            Color::TRANSPARENT
+                        }),
+                )
                 .child(
                     text(format!("#{i}"))
                         .family(Family::Mono)
                         .font_size(t.text.xs.size)
                         .color(c.text_muted)
-                        .w(24.0)
+                        .w(t.spacing.s5)
                         .shrink(0.0)
                         .wrap(false),
                 )
@@ -299,7 +305,7 @@ impl<S: 'static> StacktraceView<S> {
                     col()
                         .grow(1.0)
                         .min_w(0.0)
-                        .gap(1.0)
+                        .gap(t.spacing.s1 * 0.25)
                         .child(
                             text(frame.symbol.clone())
                                 .family(Family::Mono)
@@ -422,7 +428,7 @@ impl<S: 'static> StacktraceView<S> {
                 );
             }
 
-            let mut item_col = col().w_full().gap(2.0).child(line_row);
+            let mut item_col = col().w_full().gap(t.spacing.s1 * 0.5).child(line_row);
             if is_sel && let Some(src) = &frame.source_line {
                 item_col = item_col.child(
                     row()

@@ -1213,10 +1213,11 @@ fn hover_actions<S: 'static>(
     if on_copy.is_none() && on_open.is_none() && on_rerun.is_none() {
         return None;
     }
+    let t = cx.theme();
     let mut bar = row()
         .key(format!("{key}:acts"))
         .align(Align::Center)
-        .gap(2.0);
+        .gap(t.spacing.s1 * 0.5);
     if let Some(f) = on_copy {
         bar = bar.child(
             IconButton::new(format!("{key}:act:copy"), words.copy.clone(), Builtin::Copy)

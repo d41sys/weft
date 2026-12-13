@@ -127,7 +127,7 @@ impl<S: 'static> SuggestionChips<S> {
                 .role(Role::Button)
                 .label(chip.label.clone())
                 .align(Align::Center)
-                .gap(6.0)
+                .gap((t.spacing.s1 + t.spacing.s2) * 0.5)
                 .pad_xy(t.spacing.s3, 6.0)
                 .radius(t.radii.pill)
                 .fill(c.raised)

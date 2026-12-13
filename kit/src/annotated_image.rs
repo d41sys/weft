@@ -9,8 +9,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cap, Color, ColorExt, Cx, El, Family, ImageFit, Join, Key, Path, Picture,
-    Point, Rect, Role, col, el, image, path, row, text,
+    Act, Align, Builtin, Cap, ColorExt, Cx, El, Family, ImageFit, Join, Key, Path, Picture, Point,
+    Rect, Role, col, el, image, path, row, text,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
@@ -451,7 +451,11 @@ impl<S: 'static> AnnotatedImage<S> {
                             stage = stage.child(
                                 path(p)
                                     .view_box(view)
-                                    .path_fill(Color::rgba8(16, 18, 22, 255))
+                                    .path_fill(if t.scheme.is_dark() {
+                                        c.page
+                                    } else {
+                                        c.text_strong
+                                    })
                                     .size(w, h)
                                     .absolute()
                                     .left(0.0)
@@ -510,7 +514,7 @@ impl<S: 'static> AnnotatedImage<S> {
                         let ink_col = tone_ink(t, *tone);
                         let mut callout = row()
                             .key(format!("{key_str}:ann:{idx}"))
-                            .pad_xy(7.0, 3.0)
+                            .pad_xy(t.spacing.s1 * 1.75, t.spacing.s1 * 0.75)
                             .align(Align::Center)
                             .radius(t.radii.small)
                             .fill(bg)
@@ -551,7 +555,10 @@ impl<S: 'static> AnnotatedImage<S> {
         if has_toolbar {
             let mut bar = row()
                 .w(w.max(180.0))
-                .pad_xy(10.0, 6.0)
+                .pad_xy(
+                    (t.spacing.s2 + t.spacing.s3) * 0.5,
+                    (t.spacing.s1 + t.spacing.s2) * 0.5,
+                )
                 .gap(t.spacing.s2)
                 .align(Align::Center)
                 .fill(c.sunken)

@@ -208,7 +208,10 @@ pub use theme::{
 pub use themefile::ThemeFileError;
 pub use trace::OverBudget;
 pub use vector::path;
-pub use weft_base::{BlendMode, Color, Direction, Point, Rect, Size, TextAlign};
+pub use weft_base::{
+    BlendMode, Color, Direction, MAX_SAFE_URL_BYTES, Point, Rect, Size, TextAlign, clamp_utf8,
+    safe_open_url, strip_prefix_ignore_ascii_case,
+};
 pub use weft_edit::Cursor as EditCursor;
 pub use weft_edit::Mark;
 pub use weft_gfx::{Cap, FillRule, Join, Path, Seg};

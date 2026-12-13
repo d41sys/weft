@@ -272,17 +272,7 @@ fn html_to_text_with_limit(html: &str, limit: usize) -> String {
     out
 }
 
-/// Truncates `s` to at most `max_bytes` on a UTF-8 char boundary.
-fn clamp_utf8(s: &str, max_bytes: usize) -> &str {
-    if s.len() <= max_bytes {
-        return s;
-    }
-    let mut end = max_bytes;
-    while end > 0 && !s.is_char_boundary(end) {
-        end -= 1;
-    }
-    &s[..end]
-}
+use weft_base::clamp_utf8;
 
 /// Whether the `<` at `i` begins a tag, a comment or a declaration, and is not a less-than sign.
 fn is_tag_start(b: &[u8], i: usize) -> bool {

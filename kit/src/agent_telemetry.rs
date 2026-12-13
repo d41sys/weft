@@ -202,18 +202,22 @@ impl<S: 'static> EffortIndicator<S> {
             c.line
         };
 
-        let mut glyph = row().align(Align::End).gap(2.0).h(14.0).shrink(0.0);
+        let mut glyph = row()
+            .align(Align::End)
+            .gap(t.spacing.s1 * 0.5)
+            .h(t.text.xs.size + t.spacing.s1 * 0.5)
+            .shrink(0.0);
         for i in 0..5u8 {
             let h = 4.0 + f32::from(i) * 2.2;
             let fill = if i < lit_bars { active_col } else { dim_col };
-            glyph = glyph.child(el().w(3.0).h(h).radius(1.5).fill(fill));
+            glyph = glyph.child(el().w(3.0).h(h).radius(t.radii.pill).fill(fill));
         }
 
         let current_name = self.labels.label_for(self.level).to_string();
         let mut badge = row()
             .align(Align::Center)
-            .gap(6.0)
-            .pad_xy(8.0, 4.0)
+            .gap((t.spacing.s1 + t.spacing.s2) * 0.5)
+            .pad_xy(t.spacing.s2, t.spacing.s1)
             .radius(t.radii.small)
             .child(glyph);
 
@@ -496,7 +500,7 @@ impl ElapsedTimer {
             .label(self.labels.name)
             .value_text(formatted.clone())
             .align(Align::Center)
-            .gap(6.0);
+            .gap((t.spacing.s1 + t.spacing.s2) * 0.5);
 
         if self.live {
             out = out.child(
@@ -642,7 +646,7 @@ impl RateCounter {
             .label(self.label.unwrap_or_else(|| self.unit.clone()))
             .value_text(full_val)
             .align(Align::Center)
-            .gap(4.0);
+            .gap(t.spacing.s1);
 
         if let Some(delta) = self.trend
             && delta.is_finite()

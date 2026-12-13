@@ -368,12 +368,16 @@ impl<S: 'static> PrefsTree<S> {
 
         if filtered.is_empty() {
             root_col = root_col.child(
-                row().w_full().h(84.0).center().child(
-                    Text::new(self.labels.empty.clone())
-                        .size(TypeSize::Xs)
-                        .ink(TextInk::Muted)
-                        .build(cx),
-                ),
+                row()
+                    .w_full()
+                    .h(t.spacing.s8 + t.spacing.s4 + t.spacing.s1)
+                    .center()
+                    .child(
+                        Text::new(self.labels.empty.clone())
+                            .size(TypeSize::Xs)
+                            .ink(TextInk::Muted)
+                            .build(cx),
+                    ),
             );
         } else {
             for (sec_idx, sec) in filtered.iter().enumerate() {
@@ -387,9 +391,9 @@ impl<S: 'static> PrefsTree<S> {
                     .label(sec.title.clone())
                     .expanded(is_open)
                     .w_full()
-                    .h(34.0)
-                    .pad_xy(12.0, 0.0)
-                    .gap(8.0)
+                    .h(t.spacing.s6 + t.spacing.s1 * 0.5)
+                    .pad_xy(t.spacing.s3, 0.0)
+                    .gap(t.spacing.s2)
                     .align(Align::Center)
                     .fill(c.sunken)
                     .hover_fill(hover(t))
@@ -427,13 +431,16 @@ impl<S: 'static> PrefsTree<S> {
                     let is_active = self.active.as_deref() == Some(node.id.as_str());
                     let node_key = format!("{key_str}:node:{}", node.id);
 
-                    let mut title_line = row().align(Align::Center).gap(6.0).child(
-                        Text::new(node.label.clone())
-                            .size(TypeSize::Sm)
-                            .weight(TypeWeight::Medium)
-                            .ink(TextInk::Strong)
-                            .build(cx),
-                    );
+                    let mut title_line = row()
+                        .align(Align::Center)
+                        .gap((t.spacing.s1 + t.spacing.s2) * 0.5)
+                        .child(
+                            Text::new(node.label.clone())
+                                .size(TypeSize::Sm)
+                                .weight(TypeWeight::Medium)
+                                .ink(TextInk::Strong)
+                                .build(cx),
+                        );
                     if node.modified {
                         title_line = title_line.child(
                             Tag::new(self.labels.modified_badge.clone())
@@ -443,7 +450,11 @@ impl<S: 'static> PrefsTree<S> {
                         );
                     }
 
-                    let mut left = col().grow(1.0).min_w(0.0).gap(2.0).child(title_line);
+                    let mut left = col()
+                        .grow(1.0)
+                        .min_w(0.0)
+                        .gap(t.spacing.s1 * 0.5)
+                        .child(title_line);
                     if let Some(desc) = &node.description {
                         left = left.child(
                             Text::new(desc.clone())
@@ -476,7 +487,7 @@ impl<S: 'static> PrefsTree<S> {
                                 .role(Role::RadioGroup)
                                 .label(node.label.clone())
                                 .align(Align::Center)
-                                .gap(4.0);
+                                .gap(t.spacing.s1);
                             for (oid, olbl) in options {
                                 let is_sel = oid == selected;
                                 let mut chip = Tag::new(olbl.clone())
@@ -511,7 +522,7 @@ impl<S: 'static> PrefsTree<S> {
                                 .role(Role::Group)
                                 .label(node.label.clone())
                                 .align(Align::Center)
-                                .gap(4.0);
+                                .gap(t.spacing.s1);
                             for (oid, olbl) in options {
                                 let is_sel = selected.iter().any(|x| x == oid);
                                 let mut chip = Tag::new(olbl.clone())
@@ -574,7 +585,9 @@ impl<S: 'static> PrefsTree<S> {
                                     );
                                 });
                             }
-                            el().w(180.0).shrink(0.0).child(ti.build(cx))
+                            el().w(t.spacing.s8 * 2.8125)
+                                .shrink(0.0)
+                                .child(ti.build(cx))
                         }
                         PrefsValue::Number {
                             value,
@@ -646,7 +659,7 @@ impl<S: 'static> PrefsTree<S> {
 
                             row()
                                 .align(Align::Center)
-                                .gap(6.0)
+                                .gap((t.spacing.s1 + t.spacing.s2) * 0.5)
                                 .shrink(0.0)
                                 .child(dec.build(cx))
                                 .child(
@@ -663,7 +676,7 @@ impl<S: 'static> PrefsTree<S> {
 
                     let mut right = row()
                         .align(Align::Center)
-                        .gap(6.0)
+                        .gap((t.spacing.s1 + t.spacing.s2) * 0.5)
                         .shrink(0.0)
                         .child(control);
                     if node.modified
@@ -703,8 +716,11 @@ impl<S: 'static> PrefsTree<S> {
                         .label(node.label.clone())
                         .selected(is_active)
                         .w_full()
-                        .pad_xy(14.0, 10.0)
-                        .gap(12.0)
+                        .pad_xy(
+                            (t.spacing.s3 + t.spacing.s4) * 0.5,
+                            (t.spacing.s2 + t.spacing.s3) * 0.5,
+                        )
+                        .gap(t.spacing.s3)
                         .align(Align::Center)
                         .fill(row_fill)
                         .hover_fill(row_hover)

@@ -12,8 +12,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, ColorExt, Cursor, Cx, El, Family, Justify, Key, Line, Role, Span,
-    Theme, col, el, icon, list, rich, row, span, text, wrap_row,
+    Act, Align, Builtin, Color, Cursor, Cx, El, Family, Justify, Key, Line, Role, Span, Theme, col,
+    el, icon, list, rich, row, span, text, wrap_row,
 };
 use weft_tsp::{
     PlaybackState, ShellState, ShellVizEffect, ShellVizLayers, ShellVizMode, ShellVizPresentation,
@@ -29,9 +29,6 @@ use crate::look::{
 use crate::segmented::Segmented;
 use crate::slider::{Slider, SliderEvent, SliderModel};
 use crate::tag::{Tag, TagSize};
-
-/// Minimum WCAG AA contrast ratio enforced on syntax token colors.
-const MIN_TOKEN_CONTRAST: f32 = 4.5;
 
 /// Caller-supplied visible and accessible strings for [`ShellViz`].
 ///
@@ -520,7 +517,7 @@ impl<S: 'static> ShellViz<S> {
             };
             let footer = row()
                 .w_full()
-                .min_h(30.0)
+                .min_h(t.spacing.s6 - t.spacing.s1 * 0.5)
                 .pad_xy(t.spacing.s2, t.spacing.s1)
                 .justify(Justify::Center)
                 .align(Align::Center)
@@ -659,7 +656,7 @@ impl<S: 'static> ShellViz<S> {
                 .w_full()
                 .role(Role::Group)
                 .label(self.labels.layers_group.clone())
-                .gap(6.0);
+                .gap((t.spacing.s1 + t.spacing.s2) * 0.5);
             for (slug, lbl, on, toggle_fn) in specs {
                 let get_layer = Rc::clone(&self.get_mut);
                 let on_layers = self.on_layers_change.clone();
@@ -840,7 +837,7 @@ impl<S: 'static> ShellViz<S> {
 
         let controls = row()
             .align(Align::Center)
-            .gap(4.0)
+            .gap(t.spacing.s1)
             .shrink(0.0)
             .child(play_btn)
             .child(step_back_btn)
@@ -866,13 +863,13 @@ impl<S: 'static> ShellViz<S> {
             .on_event(move |s, _, ev| get_scrub(s).apply_scrub(ev))
             .build(cx)
             .grow(1.0)
-            .min_w(120.0);
+            .min_w(t.spacing.s8 * 1.875);
 
         let scrub_row = row()
             .align(Align::Center)
             .gap(t.spacing.s2)
             .grow(1.0)
-            .min_w(180.0)
+            .min_w(t.spacing.s8 * 2.8125)
             .child(scrubber)
             .child(
                 text(time_text)
@@ -896,7 +893,7 @@ impl<S: 'static> ShellViz<S> {
                 .role(Role::Group)
                 .label(self.labels.speed_group.clone())
                 .align(Align::Center)
-                .gap(4.0)
+                .gap(t.spacing.s1)
                 .shrink(0.0);
             for (idx, (mult, lbl)) in self.labels.speeds.iter().enumerate() {
                 let mult = *mult;
@@ -985,7 +982,7 @@ impl<S: 'static> ShellViz<S> {
 
         let mut cmd_block = col()
             .w_full()
-            .gap(3.0)
+            .gap(t.spacing.s1 * 0.75)
             .child(
                 text(self.labels.inspector_command.clone())
                     .font_size(t.text.xs.size)
@@ -1008,14 +1005,14 @@ impl<S: 'static> ShellViz<S> {
         panel = panel.child(cmd_block);
 
         if !row_data.watches.is_empty() {
-            let mut pills = wrap_row().w_full().gap(6.0);
+            let mut pills = wrap_row().w_full().gap((t.spacing.s1 + t.spacing.s2) * 0.5);
             for w in &row_data.watches {
                 pills = pills.child(render_watch_pill(cx, w));
             }
             panel = panel.child(
                 col()
                     .w_full()
-                    .gap(4.0)
+                    .gap(t.spacing.s1)
                     .child(
                         text(self.labels.inspector_watches.clone())
                             .font_size(t.text.xs.size)
@@ -1027,14 +1024,14 @@ impl<S: 'static> ShellViz<S> {
         }
 
         if !row_data.effects.is_empty() {
-            let mut effs = wrap_row().w_full().gap(6.0);
+            let mut effs = wrap_row().w_full().gap((t.spacing.s1 + t.spacing.s2) * 0.5);
             for eff in &row_data.effects {
                 effs = effs.child(render_effect_badge(cx, eff));
             }
             panel = panel.child(
                 col()
                     .w_full()
-                    .gap(4.0)
+                    .gap(t.spacing.s1)
                     .child(
                         text(self.labels.inspector_effects.clone())
                             .font_size(t.text.xs.size)
@@ -1051,7 +1048,7 @@ impl<S: 'static> ShellViz<S> {
             panel = panel.child(
                 col()
                     .w_full()
-                    .gap(4.0)
+                    .gap(t.spacing.s1)
                     .child(
                         text(self.labels.inspector_output.clone())
                             .font_size(t.text.xs.size)
@@ -1147,14 +1144,14 @@ impl<S: 'static> ShellRowRenderer<S> {
 
         let mut gutter = row()
             .align(Align::Center)
-            .gap(6.0)
+            .gap((t.spacing.s1 + t.spacing.s2) * 0.5)
             .shrink(0.0)
             .child(
                 text(format!("{:>2}", row_data.index + 1))
                     .family(Family::Mono)
                     .font_size(t.text.xs.size)
                     .color(c.text_muted)
-                    .w(18.0)
+                    .w(t.text.sm.line)
                     .shrink(0.0),
             )
             .child(
@@ -1166,9 +1163,9 @@ impl<S: 'static> ShellRowRenderer<S> {
             );
 
         if indent_level > 0 {
-            let mut guides = row().align(Align::Center).gap(12.0).shrink(0.0);
+            let mut guides = row().align(Align::Center).gap(t.spacing.s3).shrink(0.0);
             for _ in 0..indent_level {
-                guides = guides.child(el().w(1.0).h(16.0).fill(c.line));
+                guides = guides.child(el().w(1.0).h(t.spacing.s4).fill(c.line));
             }
             gutter = gutter.child(guides);
         }
@@ -1177,7 +1174,7 @@ impl<S: 'static> ShellRowRenderer<S> {
 
         let mut content = wrap_row()
             .align(Align::Center)
-            .gap(6.0)
+            .gap((t.spacing.s1 + t.spacing.s2) * 0.5)
             .grow(1.0)
             .min_w(0.0)
             .child(source_el);
@@ -1203,7 +1200,7 @@ impl<S: 'static> ShellRowRenderer<S> {
 
         let accent_bar = el()
             .w(2.5)
-            .h(18.0)
+            .h(t.text.sm.line)
             .radius(t.radii.pill)
             .fill(if is_selected || is_playhead {
                 c.accent
@@ -1220,8 +1217,8 @@ impl<S: 'static> ShellRowRenderer<S> {
             .selected(is_selected)
             .w_full()
             .min_h(self.row_h)
-            .pad_xy(6.0, 4.0)
-            .gap(8.0)
+            .pad_xy((t.spacing.s1 + t.spacing.s2) * 0.5, t.spacing.s1)
+            .gap(t.spacing.s2)
             .align(Align::Center)
             .radius(t.radii.small)
             .fill(base_fill)
@@ -1327,7 +1324,7 @@ fn segment_to_span(
             .as_deref()
             .and_then(parse_hex_color)
             .unwrap_or_else(|| token_kind_color(&seg.kind, t));
-        ensure_token_contrast(raw, surface, c.text_strong)
+        crate::ansi_terminal::ensure_ansi_contrast(raw, surface, c.text_strong)
     } else {
         c.text_strong
     };
@@ -1350,24 +1347,15 @@ fn segment_to_span(
 
 fn token_kind_color(kind: &str, t: &Theme) -> Color {
     let c = &t.colors;
-    let dark = t.scheme.is_dark();
     match kind {
         "cmd" => c.accent,
         "flag" => {
-            if dark {
-                Color::hex(0x67E8F9)
-            } else {
-                Color::hex(0x0E7490)
-            }
+            crate::data_theme::series_color(t, crate::data_theme::DataMode::Categorical, 1, 6)
         }
         "pipe" | "operator" | "redirect" => tone_ink(t, Tone::Warning),
         "path" | "string" => tone_ink(t, Tone::Success),
         "var" | "idiom" => {
-            if dark {
-                Color::hex(0xE879F9)
-            } else {
-                Color::hex(0xA21CAF)
-            }
+            crate::data_theme::series_color(t, crate::data_theme::DataMode::Categorical, 4, 6)
         }
         "comment" => c.text_muted,
         _ => c.text_strong,
@@ -1375,34 +1363,11 @@ fn token_kind_color(kind: &str, t: &Theme) -> Color {
 }
 
 fn parse_hex_color(raw: &str) -> Option<Color> {
-    let hex = raw.trim().strip_prefix('#')?;
-    if hex.len() != 6 {
+    let trimmed = raw.trim();
+    if !trimmed.starts_with('#') || trimmed.len() != 7 {
         return None;
     }
-    let val = u32::from_str_radix(hex, 16).ok()?;
-    Some(Color::hex(val))
-}
-
-fn ensure_token_contrast(fg: Color, bg: Color, fallback: Color) -> Color {
-    let fg = fg.with_alpha(1.0);
-    let bg = bg.with_alpha(1.0);
-    if fg.contrast(bg) >= MIN_TOKEN_CONTRAST {
-        return fg;
-    }
-    let target = if fallback.contrast(bg) >= MIN_TOKEN_CONTRAST {
-        fallback.with_alpha(1.0)
-    } else if Color::WHITE.contrast(bg) >= Color::BLACK.contrast(bg) {
-        Color::WHITE
-    } else {
-        Color::BLACK
-    };
-    for step in 1..=20 {
-        let candidate = fg.mix(target, step as f32 / 20.0);
-        if candidate.contrast(bg) >= MIN_TOKEN_CONTRAST {
-            return candidate;
-        }
-    }
-    target
+    Color::parse_hex(trimmed)
 }
 
 fn render_watch_pill<S>(cx: &Cx, w: &ShellVizWatch) -> El<S> {
@@ -1424,7 +1389,7 @@ fn render_watch_pill<S>(cx: &Cx, w: &ShellVizWatch) -> El<S> {
         c.line
     };
     row()
-        .pad_xy(6.0, 2.0)
+        .pad_xy((t.spacing.s1 + t.spacing.s2) * 0.5, t.spacing.s1 * 0.5)
         .radius(t.radii.pill)
         .fill(bg)
         .border(1.0, border)
@@ -1448,8 +1413,8 @@ fn render_effect_badge<S>(cx: &Cx, eff: &ShellVizEffect) -> El<S> {
         .unwrap_or_else(|| format!("{} · {}", eff.kind, eff.target));
     row()
         .align(Align::Center)
-        .gap(4.0)
-        .pad_xy(6.0, 2.0)
+        .gap(t.spacing.s1)
+        .pad_xy((t.spacing.s1 + t.spacing.s2) * 0.5, t.spacing.s1 * 0.5)
         .radius(t.radii.small)
         .fill(tone_tint(t, tone))
         .border(1.0, tone_color(t, tone).with_alpha(0.35))
@@ -1519,6 +1484,7 @@ fn fmt_ms(ms: u64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use weft::ColorExt;
 
     fn sample_presentation() -> ShellVizPresentation {
         ShellVizPresentation {
@@ -1616,14 +1582,14 @@ mod tests {
             for kind in [
                 "cmd", "flag", "pipe", "path", "var", "idiom", "comment", "plain",
             ] {
-                let col = ensure_token_contrast(
+                let col = crate::ansi_terminal::ensure_ansi_contrast(
                     token_kind_color(kind, &theme),
                     bg,
                     theme.colors.text_strong,
                 );
                 assert!(
-                    col.contrast(bg) >= MIN_TOKEN_CONTRAST,
-                    "scheme={:?} kind={kind}: contrast {:.2} < {MIN_TOKEN_CONTRAST}",
+                    col.contrast(bg) >= 4.5,
+                    "scheme={:?} kind={kind}: contrast {:.2} < 4.5",
                     theme.scheme,
                     col.contrast(bg)
                 );

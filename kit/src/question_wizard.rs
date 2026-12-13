@@ -305,8 +305,8 @@ impl<S: 'static> QuestionWizard<S> {
                 .label(q.prompt.clone())
                 .selected(is_cur)
                 .grow(1.0)
-                .h(4.0)
-                .radius(2.0)
+                .h(t.spacing.s1)
+                .radius(t.radii.pill)
                 .fill(fill)
                 .press(t, Press::Card)
                 .animate(quick(t));
@@ -345,11 +345,11 @@ impl<S: 'static> QuestionWizard<S> {
                 let is_sel = current.selected.iter().any(|id| id == &opt.id);
                 let marker = if current.mode == WizardMode::Single {
                     el().size(15.0, 15.0)
-                        .radius(7.5)
+                        .radius(t.radii.pill)
                         .shrink(0.0)
                         .center()
                         .border(1.5, if is_sel { c.accent } else { c.line_strong })
-                        .child(el().size(7.0, 7.0).radius(3.5).fill(if is_sel {
+                        .child(el().size(7.0, 7.0).radius(t.radii.pill).fill(if is_sel {
                             c.accent
                         } else {
                             Color::TRANSPARENT
@@ -368,7 +368,7 @@ impl<S: 'static> QuestionWizard<S> {
                         })
                 };
 
-                let mut label_col = col().grow(1.0).min_w(0.0).gap(1.0).child(
+                let mut label_col = col().grow(1.0).min_w(0.0).gap(t.spacing.s1 * 0.25).child(
                     text(opt.label.clone())
                         .font_size(t.text.sm.size)
                         .weight(if is_sel {

@@ -2050,7 +2050,7 @@ impl<S: 'static> SubagentRow<S> {
         let mut outer = row().key(self.key).w_full().align(Align::Stretch).gap(0.0);
         for _ in 0..self.depth {
             outer = outer.child(
-                el().w(16.0)
+                el().w(t.spacing.s4)
                     .shrink(0.0)
                     .align(Align::Center)
                     .a11y_hidden(true)

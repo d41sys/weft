@@ -1075,14 +1075,15 @@ impl<S: 'static> ChatMessage<S> {
         let c = &t.colors;
         let key = self.key.as_str().to_string();
 
+        let avatar_w = t.spacing.s6 - t.spacing.s1 * 0.5;
         let lead = if self.continued {
-            el().w(30.0).shrink(0.0).a11y_hidden(true)
+            el().w(avatar_w).shrink(0.0).a11y_hidden(true)
         } else {
             let letters = self
                 .initials
                 .unwrap_or_else(|| derive_initials(&self.sender));
             Avatar::new(self.sender.clone(), letters)
-                .size(30.0)
+                .size(avatar_w)
                 .tone(self.role.tone())
                 .build(cx)
         };
@@ -1101,7 +1102,7 @@ impl<S: 'static> ChatMessage<S> {
             let mut r = row()
                 .key(format!("{key}:delivery"))
                 .align(Align::Center)
-                .gap(3.0)
+                .gap(t.spacing.s1 * 0.75)
                 .child(
                     icon(status.icon())
                         .size(12.0)
@@ -1122,14 +1123,18 @@ impl<S: 'static> ChatMessage<S> {
         });
 
         let size = t.text.sm.size;
-        let mut content = col().grow(1.0).min_w(0.0).gap(5.0);
+        let mut content = col().grow(1.0).min_w(0.0).gap(t.spacing.s1 * 1.25);
         if !self.continued {
-            let mut head = row().w_full().align(Align::Center).gap(6.0).child(
-                text(self.sender.clone())
-                    .font_size(t.text.sm.size)
-                    .weight(t.text.weight.semibold)
-                    .color(c.text_strong),
-            );
+            let mut head = row()
+                .w_full()
+                .align(Align::Center)
+                .gap((t.spacing.s1 + t.spacing.s2) * 0.5)
+                .child(
+                    text(self.sender.clone())
+                        .font_size(t.text.sm.size)
+                        .weight(t.text.weight.semibold)
+                        .color(c.text_strong),
+                );
             if self.show_badge {
                 let lbl = self
                     .badge_label
@@ -1205,7 +1210,7 @@ impl<S: 'static> ChatMessage<S> {
                 .key(format!("{key}:delivery"))
                 .w_full()
                 .align(Align::Center)
-                .gap(4.0)
+                .gap(t.spacing.s1)
                 .child(el().grow(1.0))
                 .child(
                     icon(status.icon())

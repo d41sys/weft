@@ -523,11 +523,4 @@ pub fn is_valid_http_url(s: &str) -> bool {
     host.eq_ignore_ascii_case("localhost") || host.contains('.')
 }
 
-fn strip_prefix_ignore_ascii_case<'a>(s: &'a str, prefix: &str) -> Option<&'a str> {
-    let head = s.get(..prefix.len())?;
-    if head.eq_ignore_ascii_case(prefix) {
-        s.get(prefix.len()..)
-    } else {
-        None
-    }
-}
+use weft_base::strip_prefix_ignore_ascii_case;

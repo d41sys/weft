@@ -256,7 +256,7 @@ impl<S: 'static> DocCommentsView<S> {
         // Top toolbar
         let mut toolbar = row()
             .w_full()
-            .pad_xy(12.0, 8.0)
+            .pad_xy(t.spacing.s3, t.spacing.s2)
             .gap(t.spacing.s2)
             .align(Align::Center)
             .fill(c.sunken)
@@ -330,7 +330,7 @@ impl<S: 'static> DocCommentsView<S> {
                 )
                 .child(toc);
             if !narrow {
-                pane = pane.w(176.0).shrink(0.0);
+                pane = pane.w(t.spacing.s8 * 2.75).shrink(0.0);
             } else {
                 pane = pane.w_full();
             }
@@ -367,7 +367,9 @@ impl<S: 'static> DocCommentsView<S> {
                 .build(cx),
         );
         if !narrow {
-            comments_col = comments_col.w(292.0).shrink(0.0);
+            comments_col = comments_col
+                .w(t.spacing.s8 * 4.5 + t.spacing.s1)
+                .shrink(0.0);
         } else {
             comments_col = comments_col.w_full();
         }
@@ -382,22 +384,27 @@ impl<S: 'static> DocCommentsView<S> {
         } else {
             for thread in self.threads {
                 let tid = thread.id.clone();
-                let mut block = col().w_full().gap(6.0);
+                let mut block = col().w_full().gap((t.spacing.s1 + t.spacing.s2) * 0.5);
                 if let Some(quote) = &thread.quote {
                     let is_anchor_active =
                         !active_heading.is_empty() && thread.anchor_heading == active_heading;
                     let mut quote_el = row()
                         .w_full()
-                        .pad_xy(8.0, 4.0)
-                        .gap(6.0)
+                        .pad_xy(t.spacing.s2, t.spacing.s1)
+                        .gap((t.spacing.s1 + t.spacing.s2) * 0.5)
                         .align(Align::Center)
                         .radius(t.radii.small)
                         .fill(c.sunken)
-                        .child(el().w(2.0).h(14.0).radius(1.0).fill(if is_anchor_active {
-                            c.accent
-                        } else {
-                            c.line_strong
-                        }))
+                        .child(
+                            el().w(2.0)
+                                .h(t.text.xs.size + t.spacing.s1 * 0.5)
+                                .radius(t.radii.pill)
+                                .fill(if is_anchor_active {
+                                    c.accent
+                                } else {
+                                    c.line_strong
+                                }),
+                        )
                         .child(
                             Text::new(quote.clone())
                                 .size(TypeSize::Xs)

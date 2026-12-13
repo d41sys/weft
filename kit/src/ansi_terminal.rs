@@ -27,9 +27,6 @@ const CHAR_W: f32 = 0.62;
 /// Minimum WCAG AA contrast ratio enforced on foreground text against cell backgrounds.
 const MIN_FG_CONTRAST: f32 = 4.5;
 
-/// Maximum URL length accepted for clickable OSC 8 hyperlinks.
-const MAX_SAFE_URL_BYTES: usize = 4_096;
-
 /// Visual cursor indicator drawn at the active terminal cursor position.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum CursorStyle {
@@ -259,26 +256,7 @@ type ModelMut<S> = Rc<dyn Fn(&mut S) -> &mut AnsiTerminalModel>;
 /// (`javascript:`, `file:`, `data:`).
 #[must_use]
 pub fn safe_open_url(raw: &str) -> Option<String> {
-    if raw.len() > MAX_SAFE_URL_BYTES || raw.chars().any(char::is_control) {
-        return None;
-    }
-    let trimmed = raw.trim_matches(' ');
-    if trimmed.is_empty() || trimmed.starts_with("//") || trimmed.chars().any(char::is_whitespace) {
-        return None;
-    }
-    let lower_prefix: String = trimmed
-        .chars()
-        .take(8)
-        .map(|c| c.to_ascii_lowercase())
-        .collect();
-    if lower_prefix.starts_with("http://")
-        || lower_prefix.starts_with("https://")
-        || lower_prefix.starts_with("mailto:")
-    {
-        Some(trimmed.to_string())
-    } else {
-        None
-    }
+    weft::safe_open_url(raw)
 }
 
 /// Encodes a [`KeyEvent`] into VT500/ANSI PTY input bytes.
@@ -851,7 +829,7 @@ impl<S: 'static> AnsiTerminal<S> {
 
             let header = row()
                 .w_full()
-                .min_h(34.0)
+                .min_h(t.spacing.s6 + t.spacing.s1 * 0.5)
                 .pad_xy(t.spacing.s3, t.spacing.s1)
                 .gap(t.spacing.s2)
                 .align(Align::Center)
@@ -894,7 +872,7 @@ impl<S: 'static> AnsiTerminal<S> {
             };
             let footer = row()
                 .w_full()
-                .min_h(30.0)
+                .min_h(t.spacing.s6 - t.spacing.s1 * 0.5)
                 .pad_xy(t.spacing.s2, t.spacing.s1)
                 .justify(Justify::Center)
                 .align(Align::Center)

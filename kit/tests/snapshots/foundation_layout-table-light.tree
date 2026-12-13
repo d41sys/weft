@@ -391,7 +391,7 @@ generic @0,0,1100,900
           cell #table-orders-grid:r6:cell:order @302,1138,120,38
            text @314,1148,38.48,18 t="#1007"
           cell #table-orders-grid:r6:cell:customer @422,1138,200,38
-           text @434,1148,34.09,18 t="Acme"
+           text @434,1148,68.79,18 t="Loomworks"
           cell #table-orders-grid:r6:cell:status @622,1138,140,38
            text @634,1149,47.6,16 t="Shipped"
           cell #table-orders-grid:r6:cell:total @762,1138,120,38

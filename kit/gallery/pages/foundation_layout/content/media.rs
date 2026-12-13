@@ -513,7 +513,7 @@ pub fn logo(s: &App, cx: &Cx) -> El<App> {
                             .build(cx),
                     )
                     .child(
-                        Logo::new("logo-marks-monogram", "Acme Labs")
+                        Logo::new("logo-marks-monogram", "Loomworks Lab")
                             .monogram()
                             .build(cx),
                     )
@@ -535,7 +535,7 @@ pub fn logo(s: &App, cx: &Cx) -> El<App> {
             )
             .code(
                 r#"Logo::new("brand", "Northwind").icon(Builtin::Compass).build(cx);
-Logo::new("brand", "Acme Labs").monogram().build(cx);
+Logo::new("brand", "Loomworks Lab").monogram().build(cx);
 Logo::new("brand", "weft").picture(&picture).build(cx);
 Logo::new("brand", "Initech").icon(Builtin::Zap).wordmark(false).build(cx)"#,
             ),
@@ -553,14 +553,14 @@ Logo::new("brand", "Initech").icon(Builtin::Zap).wordmark(false).build(cx)"#,
                             .gap(t.spacing.s4)
                             .child(caption(cx, name).w(40.0))
                             .child(
-                                Logo::new(format!("logo-sizes-{name}"), "Acme Labs")
+                                Logo::new(format!("logo-sizes-{name}"), "Loomworks Lab")
                                     .monogram()
                                     .size(size)
                                     .build(cx),
                             )
                     })),
             )
-            .code(r#"Logo::new("brand", "Acme Labs").monogram().size(LogoSize::L).build(cx)"#),
+            .code(r#"Logo::new("brand", "Loomworks Lab").monogram().size(LogoSize::L).build(cx)"#),
         )
         .example(
             Example::new(
@@ -602,7 +602,7 @@ pub fn logo_cloud(s: &App, cx: &Cx) -> El<App> {
                         (Builtin::Compass, "Northwind"),
                         (Builtin::Zap, "Initech"),
                         (Builtin::Globe, "Globex"),
-                        (Builtin::Blocks, "Acme"),
+                        (Builtin::Blocks, "Loomworks"),
                         (Builtin::Camera, "Hooli"),
                     ],
                 )

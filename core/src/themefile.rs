@@ -208,11 +208,7 @@ fn positive(value: &str) -> Result<f32, String> {
     Ok(n)
 }
 
-fn strip_prefix_ignore_ascii_case<'a>(s: &'a str, prefix: &str) -> Option<&'a str> {
-    s.get(..prefix.len())
-        .filter(|head| head.eq_ignore_ascii_case(prefix))
-        .and_then(|_| s.get(prefix.len()..))
-}
+use weft_base::strip_prefix_ignore_ascii_case;
 
 pub(crate) fn color(value: &str) -> Result<Color, String> {
     let bad = || {

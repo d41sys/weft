@@ -570,7 +570,7 @@ impl<S: 'static> CatalogPicker<S> {
         if !self.scopes.is_empty() || !self.tabs.is_empty() {
             let mut top_strip = wrap_row().w_full().align(Align::Center).gap(t.spacing.s2);
             if !self.scopes.is_empty() {
-                let mut scope_row = wrap_row().align(Align::Center).gap(4.0);
+                let mut scope_row = wrap_row().align(Align::Center).gap(t.spacing.s1);
                 let all_selected = self.model.scope.is_none();
                 scope_row = scope_row.child(
                     Tag::new(self.labels.all_scopes.clone())
@@ -653,7 +653,7 @@ impl<S: 'static> CatalogPicker<S> {
 
         // Filter tag chips
         if !self.filter_tags.is_empty() {
-            let mut chips = wrap_row().w_full().align(Align::Center).gap(4.0);
+            let mut chips = wrap_row().w_full().align(Align::Center).gap(t.spacing.s1);
             for tag in &self.filter_tags {
                 let on = self.model.active_tags.iter().any(|a| a == tag);
                 let tag_c = tag.clone();
@@ -701,8 +701,8 @@ impl<S: 'static> CatalogPicker<S> {
                     match &rows_view[i] {
                         DisplayRow::Header { label, .. } => row()
                             .w_full()
-                            .h(26.0)
-                            .pad_xy(12.0, 0.0)
+                            .h(t.spacing.s5 + t.spacing.s1 * 0.5)
+                            .pad_xy(t.spacing.s3, 0.0)
                             .align(Align::Center)
                             .fill(c.sunken)
                             .child(
@@ -715,20 +715,24 @@ impl<S: 'static> CatalogPicker<S> {
                         DisplayRow::Entry { entry, entry_idx } => {
                             let is_sel = selected_id.as_deref() == Some(entry.id.as_str());
                             let is_lit = is_sel || *entry_idx == focused_idx;
-                            let mut lead = col().grow(1.0).min_w(0.0).gap(2.0).child(
-                                row().align(Align::Center).gap(6.0).child(
-                                    Text::new(entry.title.clone())
-                                        .size(TypeSize::Sm)
-                                        .weight(if is_sel {
-                                            TypeWeight::Semibold
-                                        } else {
-                                            TypeWeight::Medium
-                                        })
-                                        .ink(TextInk::Strong)
-                                        .wrap(false)
-                                        .build(cx),
-                                ),
-                            );
+                            let mut lead =
+                                col().grow(1.0).min_w(0.0).gap(t.spacing.s1 * 0.5).child(
+                                    row()
+                                        .align(Align::Center)
+                                        .gap((t.spacing.s1 + t.spacing.s2) * 0.5)
+                                        .child(
+                                            Text::new(entry.title.clone())
+                                                .size(TypeSize::Sm)
+                                                .weight(if is_sel {
+                                                    TypeWeight::Semibold
+                                                } else {
+                                                    TypeWeight::Medium
+                                                })
+                                                .ink(TextInk::Strong)
+                                                .wrap(false)
+                                                .build(cx),
+                                        ),
+                                );
                             if let Some(sub) = &entry.subtitle {
                                 lead = lead.child(
                                     Text::new(sub.clone())
@@ -739,12 +743,13 @@ impl<S: 'static> CatalogPicker<S> {
                                 );
                             }
 
-                            let mut facts_row = row().align(Align::Center).gap(12.0).shrink(0.0);
+                            let mut facts_row =
+                                row().align(Align::Center).gap(t.spacing.s3).shrink(0.0);
                             for (fk, fv) in &entry.facts {
                                 facts_row = facts_row.child(
                                     col()
                                         .align(Align::End)
-                                        .gap(1.0)
+                                        .gap(t.spacing.s1 * 0.25)
                                         .child(
                                             text(fv.clone())
                                                 .family(Family::Mono)
@@ -773,9 +778,9 @@ impl<S: 'static> CatalogPicker<S> {
                                 .label(entry.title.clone())
                                 .selected(is_sel)
                                 .w_full()
-                                .min_h(44.0)
-                                .pad_xy(12.0, 6.0)
-                                .gap(10.0)
+                                .min_h(t.spacing.s7 - t.spacing.s1)
+                                .pad_xy(t.spacing.s3, (t.spacing.s1 + t.spacing.s2) * 0.5)
+                                .gap((t.spacing.s2 + t.spacing.s3) * 0.5)
                                 .align(Align::Center)
                                 .fill(fill)
                                 .hover_fill(h_fill)
@@ -884,7 +889,7 @@ impl<S: 'static> CatalogPicker<S> {
                 CardStyle::Tone(Tone::Warning),
                 row()
                     .w_full()
-                    .pad_xy(12.0, 6.0)
+                    .pad_xy(t.spacing.s3, (t.spacing.s1 + t.spacing.s2) * 0.5)
                     .gap(t.spacing.s2)
                     .align(Align::Center)
                     .child(
@@ -904,7 +909,7 @@ impl<S: 'static> CatalogPicker<S> {
         // Bottom action bar
         let mut footer = row()
             .w_full()
-            .pad_xy(12.0, 8.0)
+            .pad_xy(t.spacing.s3, t.spacing.s2)
             .gap(t.spacing.s2)
             .align(Align::Center)
             .justify(Justify::SpaceBetween)
@@ -974,9 +979,12 @@ impl<S: 'static> CatalogPicker<S> {
             .child(Divider::horizontal().build(cx))
             .child(body);
         if let Some(strip) = confirm_strip {
-            root_col = root_col
-                .child(Divider::horizontal().build(cx))
-                .child(row().w_full().pad_xy(8.0, 6.0).child(strip));
+            root_col = root_col.child(Divider::horizontal().build(cx)).child(
+                row()
+                    .w_full()
+                    .pad_xy(t.spacing.s2, (t.spacing.s1 + t.spacing.s2) * 0.5)
+                    .child(strip),
+            );
         }
         root_col = root_col
             .child(Divider::horizontal().build(cx))

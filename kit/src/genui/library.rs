@@ -528,7 +528,7 @@ fn render_card_header<S: 'static>(
     let sub = prop_opt_str(props, "subtitle");
     let badge = prop_opt_str(props, "badge");
 
-    let mut head_text = col().grow(1.0).min_w(0.0).gap(2.0).child(
+    let mut head_text = col().grow(1.0).min_w(0.0).gap(t.spacing.s1 * 0.5).child(
         text(ttl)
             .role(Role::Heading)
             .font_size(t.text.md.size)
@@ -866,11 +866,14 @@ fn render_carousel<S: 'static>(
         .child(prev_btn.build(ctx.cx));
 
     if show_dots {
-        let mut dots = row().gap(6.0).align(Align::Center);
+        let mut dots = row()
+            .gap((t.spacing.s1 + t.spacing.s2) * 0.5)
+            .align(Align::Center);
         for i in 0..len {
+            let dot_h = (t.spacing.s1 + t.spacing.s2) * 0.5;
             dots = dots.child(
-                el().size(if i == idx { 16.0 } else { 6.0 }, 6.0)
-                    .radius(3.0)
+                el().size(if i == idx { t.spacing.s4 } else { dot_h }, dot_h)
+                    .radius(t.radii.pill)
                     .fill(if i == idx { c.accent } else { c.line_strong }),
             );
         }
@@ -1337,7 +1340,7 @@ fn render_inline_header<S: 'static>(
         3 => t.text.md.size,
         _ => t.text.sm.size,
     };
-    let mut out = col().key(node_key).w_full().gap(2.0).child(
+    let mut out = col().key(node_key).w_full().gap(t.spacing.s1 * 0.5).child(
         text(ttl)
             .role(Role::Heading)
             .font_size(size)
@@ -1365,7 +1368,7 @@ fn build_label_node<S: 'static>(
     let c = &t.colors;
     let body = prop_str(props, "text");
     let req = prop_bool(props, "required", false);
-    let mut r = row().align(Align::Center).gap(3.0).child(
+    let mut r = row().align(Align::Center).gap(t.spacing.s1 * 0.75).child(
         text(body)
             .font_size(t.text.xs.size)
             .weight(t.text.weight.medium)
@@ -1378,7 +1381,7 @@ fn build_label_node<S: 'static>(
                 .color(tone_ink(t, Tone::Danger)),
         );
     }
-    let mut out = col().key(node_key).gap(2.0).child(r);
+    let mut out = col().key(node_key).gap(t.spacing.s1 * 0.5).child(r);
     if let Some(h) = prop_opt_str(props, "hint") {
         out = out.child(
             text(h)
@@ -1461,7 +1464,7 @@ fn render_callout<S: 'static>(
             col()
                 .grow(1.0)
                 .min_w(0.0)
-                .gap(2.0)
+                .gap(t.spacing.s1 * 0.5)
                 .child(
                     text(ttl)
                         .font_size(t.text.sm.size)
@@ -1528,7 +1531,7 @@ fn render_metric_indicator<S: 'static>(
 
     let mut tile = card_frame(t, CardStyle::Sunken, row())
         .key(node_key)
-        .min_w(140.0)
+        .min_w(t.spacing.s8 * 2.1875)
         .grow(1.0)
         .pad_xy(t.spacing.s3, t.spacing.s2)
         .align(Align::Center)
@@ -1537,7 +1540,7 @@ fn render_metric_indicator<S: 'static>(
             col()
                 .grow(1.0)
                 .min_w(0.0)
-                .gap(2.0)
+                .gap(t.spacing.s1 * 0.5)
                 .child(text(lbl).font_size(t.text.xs.size).color(c.text_muted))
                 .child(
                     text(val)
@@ -1897,7 +1900,7 @@ fn render_image_gallery<S: 'static>(
         let ik = format!("{node_key}:g{i}");
         grid = grid.child(
             col()
-                .min_w(140.0)
+                .min_w(t.spacing.s8 * 2.1875)
                 .grow(1.0)
                 .child(ctx.render_node(img, &ik, depth + 1)),
         );
@@ -1952,7 +1955,7 @@ fn build_media_card<S: 'static>(
             .pad(t.spacing.s2)
             .gap(t.spacing.s3)
             .align(Align::Center)
-            .child(col().w(64.0).shrink(0.0).child(render_image_frame(
+            .child(col().w(t.spacing.s8).shrink(0.0).child(render_image_frame(
                 ctx,
                 &alt,
                 52.0,
@@ -1962,7 +1965,7 @@ fn build_media_card<S: 'static>(
                 col()
                     .grow(1.0)
                     .min_w(0.0)
-                    .gap(2.0)
+                    .gap(t.spacing.s1 * 0.5)
                     .child(
                         text(ttl.clone())
                             .font_size(t.text.sm.size)
@@ -2062,7 +2065,7 @@ fn render_list_item<S: 'static>(
         );
     }
 
-    let mut text_col = col().grow(1.0).min_w(0.0).gap(1.0).child(
+    let mut text_col = col().grow(1.0).min_w(0.0).gap(t.spacing.s1 * 0.25).child(
         text(ttl.clone())
             .font_size(t.text.sm.size)
             .color(c.text_strong)
@@ -2193,8 +2196,11 @@ fn render_entity_row<S: 'static>(
     let c = &t.colors;
     let initial: String = ttl.chars().take(1).collect();
     let avatar = el()
-        .size(26.0, 26.0)
-        .radius(13.0)
+        .size(
+            t.spacing.s5 + t.spacing.s1 * 0.5,
+            t.spacing.s5 + t.spacing.s1 * 0.5,
+        )
+        .radius(t.radii.pill)
         .fill(c.sunken)
         .border(1.0, c.line)
         .align(Align::Center)
@@ -2207,7 +2213,7 @@ fn render_entity_row<S: 'static>(
                 .color(c.text_strong),
         );
 
-    let mut body = col().grow(1.0).min_w(0.0).gap(1.0).child(
+    let mut body = col().grow(1.0).min_w(0.0).gap(t.spacing.s1 * 0.25).child(
         text(ttl)
             .font_size(t.text.sm.size)
             .weight(t.text.weight.medium)
@@ -2347,8 +2353,11 @@ fn render_step_row<S: 'static>(
         _ => tone_ink(t, tone),
     };
     let marker = el()
-        .size(22.0, 22.0)
-        .radius(11.0)
+        .size(
+            t.spacing.s5 - t.spacing.s1 * 0.5,
+            t.spacing.s5 - t.spacing.s1 * 0.5,
+        )
+        .radius(t.radii.pill)
         .fill(badge_fill)
         .border(1.0, badge_ink.with_alpha(0.45))
         .align(Align::Center)
@@ -2364,7 +2373,7 @@ fn render_step_row<S: 'static>(
                 .color(badge_ink)
         });
 
-    let mut body = col().grow(1.0).min_w(0.0).gap(1.0).child(
+    let mut body = col().grow(1.0).min_w(0.0).gap(t.spacing.s1 * 0.25).child(
         text(ttl)
             .font_size(t.text.sm.size)
             .weight(t.text.weight.medium)
@@ -2834,7 +2843,7 @@ fn render_form_control<S: 'static>(
     let lbl = prop_str(props, "label");
     let req = prop_bool(props, "required", false);
 
-    let mut lbl_row = row().align(Align::Center).gap(3.0).child(
+    let mut lbl_row = row().align(Align::Center).gap(t.spacing.s1 * 0.75).child(
         text(lbl)
             .font_size(t.text.xs.size)
             .weight(t.text.weight.medium)
@@ -3337,7 +3346,7 @@ fn render_option_cards<S: 'static>(
         }
         let mut card = card_frame(t, CardStyle::Panel, col())
             .key(format!("{key}:{i}"))
-            .min_w(160.0)
+            .min_w(t.spacing.s8 * 2.5)
             .grow(1.0)
             .pad(t.spacing.s3)
             .gap(t.spacing.s1)

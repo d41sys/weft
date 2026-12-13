@@ -165,8 +165,8 @@ generic @0,0,1100,900
           image @650.55,309,14,14 deco
           text @671.55,309.5,37.9,13 t="Globex"
          generic @757.6,297,139.2,38
-          image @801.4,309,14,14 deco
-          text @822.4,309.5,30.6,13 t="Acme"
+          image @785.6,309,14,14 deco
+          text @806.6,309.5,62.2,13 t="Loomworks"
          generic @904.8,297,139.2,38
           image @949.78,309,14,14 deco
           text @970.78,309.5,28.24,13 t="Hooli"

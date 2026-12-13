@@ -473,6 +473,44 @@ impl Color {
         let q = |c: f32| (c.clamp(0.0, 1.0) * 255.0 + 0.5) as u8;
         [q(self.r), q(self.g), q(self.b), q(self.a)]
     }
+
+    /// Parses an ASCII hexadecimal sRGB color (`RGB`, `RGBA`, `RRGGBB`, or `RRGGBBAA`, with or
+    /// without a leading `#`).
+    pub fn parse_hex(raw: &str) -> Option<Color> {
+        let hex = raw.trim().strip_prefix('#').unwrap_or(raw.trim());
+        if !hex.is_ascii() {
+            return None;
+        }
+        match hex.len() {
+            3 => {
+                let r = u8::from_str_radix(&hex[0..1], 16).ok()? * 17;
+                let g = u8::from_str_radix(&hex[1..2], 16).ok()? * 17;
+                let b = u8::from_str_radix(&hex[2..3], 16).ok()? * 17;
+                Some(Color::rgba8(r, g, b, 255))
+            }
+            4 => {
+                let r = u8::from_str_radix(&hex[0..1], 16).ok()? * 17;
+                let g = u8::from_str_radix(&hex[1..2], 16).ok()? * 17;
+                let b = u8::from_str_radix(&hex[2..3], 16).ok()? * 17;
+                let a = u8::from_str_radix(&hex[3..4], 16).ok()? * 17;
+                Some(Color::rgba8(r, g, b, a))
+            }
+            6 => {
+                let r = u8::from_str_radix(&hex[0..2], 16).ok()?;
+                let g = u8::from_str_radix(&hex[2..4], 16).ok()?;
+                let b = u8::from_str_radix(&hex[4..6], 16).ok()?;
+                Some(Color::rgba8(r, g, b, 255))
+            }
+            8 => {
+                let r = u8::from_str_radix(&hex[0..2], 16).ok()?;
+                let g = u8::from_str_radix(&hex[2..4], 16).ok()?;
+                let b = u8::from_str_radix(&hex[4..6], 16).ok()?;
+                let a = u8::from_str_radix(&hex[6..8], 16).ok()?;
+                Some(Color::rgba8(r, g, b, a))
+            }
+            _ => None,
+        }
+    }
 }
 
 /// 2D affine transform `[a b c d e f]`: x' = a·x + c·y + e, y' = b·x + d·y + f.
@@ -819,6 +857,57 @@ impl Modifiers {
     }
 }
 
+/// Maximum byte length accepted by [`safe_open_url`].
+pub const MAX_SAFE_URL_BYTES: usize = 4_096;
+
+/// Truncates `s` to at most `max_bytes` on a valid UTF-8 character boundary.
+pub fn clamp_utf8(s: &str, max_bytes: usize) -> &str {
+    if s.len() <= max_bytes {
+        return s;
+    }
+    let mut end = max_bytes;
+    while end > 0 && !s.is_char_boundary(end) {
+        end -= 1;
+    }
+    &s[..end]
+}
+
+/// Strips `prefix` from the start of `s` using ASCII case-insensitive comparison.
+pub fn strip_prefix_ignore_ascii_case<'a>(s: &'a str, prefix: &str) -> Option<&'a str> {
+    let head = s.get(..prefix.len())?;
+    if head.eq_ignore_ascii_case(prefix) {
+        s.get(prefix.len()..)
+    } else {
+        None
+    }
+}
+
+/// Validates a URL for safe external opening.
+///
+/// Rejects payloads over [`MAX_SAFE_URL_BYTES`], any Unicode control character (including `\r`,
+/// `\n`, `\t`, C0, DEL, and C1) before trimming surrounding ASCII spaces, internal whitespace,
+/// protocol-relative URLs (`//`), and disallowed schemes (`javascript:`, `file:`, `data:`).
+/// Allows only `http://`, `https://`, and `mailto:` with a non-empty body that does not start
+/// with `/`.
+pub fn safe_open_url(raw: &str) -> Option<String> {
+    if raw.len() > MAX_SAFE_URL_BYTES || raw.chars().any(char::is_control) {
+        return None;
+    }
+    let trimmed = raw.trim_matches(' ');
+    if trimmed.is_empty() || trimmed.starts_with("//") || trimmed.chars().any(char::is_whitespace) {
+        return None;
+    }
+    for prefix in ["https://", "http://", "mailto:"] {
+        if let Some(rest) = strip_prefix_ignore_ascii_case(trimmed, prefix) {
+            if !rest.is_empty() && !rest.starts_with('/') {
+                return Some(trimmed.to_string());
+            }
+            return None;
+        }
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1042,5 +1131,32 @@ mod tests {
 
         let nan_alpha = Color::new(1.0, 0.0, 0.0, f32::NAN);
         assert_eq!(nan_alpha.lerp(Color::WHITE, 0.5), Color::TRANSPARENT);
+    }
+
+    #[test]
+    fn shared_text_url_and_hex_helpers() {
+        assert_eq!(clamp_utf8("héllo", 2), "h");
+        assert_eq!(clamp_utf8("héllo", 3), "hé");
+        assert_eq!(
+            strip_prefix_ignore_ascii_case("HTTPS://weft.dev", "https://"),
+            Some("weft.dev")
+        );
+        assert_eq!(
+            safe_open_url("  HTTPS://weft.dev/docs  "),
+            Some("HTTPS://weft.dev/docs".to_string())
+        );
+        assert_eq!(safe_open_url("https://"), None);
+        assert_eq!(safe_open_url("https:///etc/passwd"), None);
+        assert_eq!(safe_open_url("\nhttps://weft.dev"), None);
+        assert_eq!(safe_open_url("javascript:alert(1)"), None);
+        assert_eq!(
+            Color::parse_hex("#0f8"),
+            Some(Color::rgba8(0, 255, 136, 255))
+        );
+        assert_eq!(
+            Color::parse_hex("#10203080"),
+            Some(Color::rgba8(0x10, 0x20, 0x30, 0x80))
+        );
+        assert_eq!(Color::parse_hex("zzzzzz"), None);
     }
 }

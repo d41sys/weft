@@ -142,36 +142,7 @@ impl ToolProvider for NoopToolProvider {
 /// trimming surrounding ASCII spaces, rejects protocol-relative `//`, and allows ONLY `http://`,
 /// `https://`, and `mailto:` schemes (case-insensitive) with a non-empty body after the scheme.
 pub fn safe_open_url(raw: &str) -> Result<String, ActionError> {
-    if raw.chars().any(char::is_control) {
-        return Err(ActionError::UnsafeUrl(raw.to_string()));
-    }
-    let trimmed = raw.trim_matches(' ');
-    if trimmed.is_empty() {
-        return Err(ActionError::UnsafeUrl(raw.to_string()));
-    }
-    if trimmed.starts_with("//") {
-        return Err(ActionError::UnsafeUrl(raw.to_string()));
-    }
-
-    let allowed = [
-        ("https://", 8usize),
-        ("http://", 7usize),
-        ("mailto:", 7usize),
-    ];
-    for (prefix, plen) in allowed {
-        if trimmed.len() > plen
-            && trimmed
-                .get(..plen)
-                .is_some_and(|head| head.eq_ignore_ascii_case(prefix))
-        {
-            let rest = &trimmed[plen..];
-            if !rest.is_empty() && !rest.starts_with('/') {
-                return Ok(trimmed.to_string());
-            }
-            return Err(ActionError::UnsafeUrl(raw.to_string()));
-        }
-    }
-    Err(ActionError::UnsafeUrl(raw.to_string()))
+    weft_base::safe_open_url(raw).ok_or_else(|| ActionError::UnsafeUrl(raw.to_string()))
 }
 
 /// Returns `true` if `name` (ASCII case-insensitive) is one of the 6 interactive action builtins.

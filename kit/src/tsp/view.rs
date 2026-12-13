@@ -505,6 +505,16 @@ fn render_surface_header<S: 'static>(
     hdr
 }
 
+/// Stacking order for floating `Region::Layer` overlays inside screen surfaces.
+const Z_SURFACE_LAYER: i32 = 10;
+
+fn raised_surface<S>(box_el: El<S>, border: weft::Color, radius: f32, t: &Theme) -> El<S> {
+    box_el
+        .fill(t.colors.raised)
+        .border(1.0, border)
+        .radius(radius)
+}
+
 #[inline(never)]
 fn render_surface_screen<S: 'static>(
     surface_key: &str,
@@ -554,7 +564,7 @@ fn render_surface_screen<S: 'static>(
             .key(format!("{surface_key}:region:aside"))
             .role(Role::Complementary)
             .label(labels.region_label(Region::Aside))
-            .w(256.0)
+            .w(t.spacing.s8 * 4.0)
             .gap(t.spacing.s2)
             .pad(t.spacing.s3)
             .fill(c.sunken)
@@ -590,19 +600,24 @@ fn render_surface_screen<S: 'static>(
             .child(dock_strip);
     }
 
-    let mut frame = el()
-        .key(surface_key.to_string())
-        .role(Role::Region)
-        .label(surface_title)
-        .w_full()
-        .fill(c.raised)
-        .border(1.0, c.line)
-        .radius(t.radii.medium)
-        .clip()
-        .child(screen_col);
+    let mut frame = raised_surface(
+        el().key(surface_key.to_string())
+            .role(Role::Region)
+            .label(surface_title)
+            .w_full(),
+        c.line,
+        t.radii.medium,
+        t,
+    )
+    .clip()
+    .child(screen_col);
 
     if !layer_nodes.is_empty() {
-        let bottom_offset = if has_dock { 44.0 } else { t.spacing.s3 };
+        let bottom_offset = if has_dock {
+            t.spacing.s7 - t.spacing.s1
+        } else {
+            t.spacing.s3
+        };
         let overlay_box = col()
             .key(format!("{surface_key}:region:layer"))
             .role(Role::Dialog)
@@ -610,8 +625,8 @@ fn render_surface_screen<S: 'static>(
             .absolute()
             .bottom(bottom_offset)
             .right(t.spacing.s3)
-            .z_index(10)
-            .w(264.0)
+            .z_index(Z_SURFACE_LAYER)
+            .w(t.spacing.s8 * 4.0 + t.spacing.s2)
             .gap(t.spacing.s2)
             .children(layer_nodes);
         frame = frame.child(overlay_box);
@@ -652,15 +667,17 @@ fn render_surface_inline<S: 'static>(
         body = body.children(layer_nodes);
     }
 
-    let mut card = col()
-        .key(surface_key)
-        .role(Role::Region)
-        .label(surface_title)
-        .w_full()
-        .fill(c.raised)
-        .border(1.0, c.line)
-        .radius(t.radii.medium)
-        .clip();
+    let mut card = raised_surface(
+        col()
+            .key(surface_key)
+            .role(Role::Region)
+            .label(surface_title)
+            .w_full(),
+        c.line,
+        t.radii.medium,
+        t,
+    )
+    .clip();
     if let Some(hdr) = header_el {
         card = card.child(hdr).child(Divider::horizontal().build(cx));
     }
@@ -3058,7 +3075,7 @@ fn render_kind_combobox<S: 'static>(
                 .role(Role::ListBox)
                 .label(label)
                 .w_full()
-                .gap(2.0)
+                .gap(t.spacing.s1 * 0.5)
                 .pad(t.spacing.s1)
                 .fill(c.sunken)
                 .border(1.0, c.line)
@@ -3501,16 +3518,18 @@ fn render_kind_menu<S: 'static>(
         }
     }
     apply_node_box(
-        col()
-            .key(key)
-            .role(Role::Menu)
-            .label(prop_str(node, "label").unwrap_or(&nid))
-            .gap(2.0)
-            .pad(t.spacing.s1)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.small)
-            .children(items),
+        raised_surface(
+            col()
+                .key(key)
+                .role(Role::Menu)
+                .label(prop_str(node, "label").unwrap_or(&nid))
+                .gap(t.spacing.s1 * 0.5)
+                .pad(t.spacing.s1),
+            c.line,
+            t.radii.small,
+            t,
+        )
+        .children(items),
         node,
         css,
         t,
@@ -3765,25 +3784,27 @@ fn render_kind_command_palette<S: 'static>(
         );
     }
 
-    col()
-        .key(key)
-        .role(Role::Dialog)
-        .label(title)
-        .w_full()
-        .gap(t.spacing.s2)
-        .pad(t.spacing.s3)
-        .fill(c.raised)
-        .border(1.0, c.line_strong)
-        .radius(t.radii.medium)
-        .child(search)
-        .child(
-            col()
-                .role(Role::ListBox)
-                .label(title)
-                .w_full()
-                .gap(2.0)
-                .children(rows),
-        )
+    raised_surface(
+        col()
+            .key(key)
+            .role(Role::Dialog)
+            .label(title)
+            .w_full()
+            .gap(t.spacing.s2)
+            .pad(t.spacing.s3),
+        c.line_strong,
+        t.radii.medium,
+        t,
+    )
+    .child(search)
+    .child(
+        col()
+            .role(Role::ListBox)
+            .label(title)
+            .w_full()
+            .gap(t.spacing.s1 * 0.5)
+            .children(rows),
+    )
 }
 
 #[inline(never)]
@@ -3890,7 +3911,7 @@ fn render_kind_toast<S: 'static>(
     let (get_mut, surface_id, on_out) = ctx.emit();
     let toast_id = nid.clone();
 
-    let mut text_col = col().grow(1.0).gap(2.0);
+    let mut text_col = col().grow(1.0).gap(t.spacing.s1 * 0.5);
     if !title.is_empty() {
         text_col = text_col.child(
             text(title)
@@ -3908,37 +3929,44 @@ fn render_kind_toast<S: 'static>(
         );
     }
 
-    row()
-        .key(key.clone())
-        .role(Role::Status)
-        .label(if title.is_empty() { msg } else { title })
-        .w_full()
-        .align(Align::Center)
-        .gap(t.spacing.s2)
-        .pad_xy(t.spacing.s3, t.spacing.s2)
-        .fill(c.raised)
-        .border(1.0, accent)
-        .radius(t.radii.medium)
-        .child(el().w(8.0).h(8.0).radius(4.0).fill(accent))
-        .child(text_col)
-        .child(
-            IconButton::new(
-                format!("{key}:close"),
-                ctx.labels.close.clone(),
-                Builtin::Close,
-            )
-            .on_press(move |s, act| {
-                let host = (get_mut)(s);
-                let ev = WireEvent::Click {
-                    id: toast_id.clone(),
-                };
-                host.emit_event(&surface_id, ev.clone());
-                if let Some(ref cb) = on_out {
-                    cb(s, act, surface_id.clone(), ev);
-                }
-            })
-            .build(cx),
+    raised_surface(
+        row()
+            .key(key.clone())
+            .role(Role::Status)
+            .label(if title.is_empty() { msg } else { title })
+            .w_full()
+            .align(Align::Center)
+            .gap(t.spacing.s2)
+            .pad_xy(t.spacing.s3, t.spacing.s2),
+        accent,
+        t.radii.medium,
+        t,
+    )
+    .child(
+        el().w(t.spacing.s2)
+            .h(t.spacing.s2)
+            .radius(t.radii.pill)
+            .fill(accent),
+    )
+    .child(text_col)
+    .child(
+        IconButton::new(
+            format!("{key}:close"),
+            ctx.labels.close.clone(),
+            Builtin::Close,
         )
+        .on_press(move |s, act| {
+            let host = (get_mut)(s);
+            let ev = WireEvent::Click {
+                id: toast_id.clone(),
+            };
+            host.emit_event(&surface_id, ev.clone());
+            if let Some(ref cb) = on_out {
+                cb(s, act, surface_id.clone(), ev);
+            }
+        })
+        .build(cx),
+    )
 }
 
 #[inline(never)]
@@ -4026,47 +4054,49 @@ fn render_kind_dialog<S: 'static>(
     let (get_mut, surface_id, on_out) = ctx.emit();
     let dlg_id = nid.clone();
 
-    let mut dlg = col()
-        .key(key.clone())
-        .role(Role::Dialog)
-        .label(title)
-        .w_full()
-        .gap(t.spacing.s3)
-        .pad(t.spacing.s3)
-        .fill(c.raised)
-        .border(1.0, c.line_strong)
-        .radius(t.radii.medium)
-        .child(
-            row()
-                .w_full()
-                .align(Align::Center)
-                .justify(Justify::SpaceBetween)
-                .child(
-                    text(title)
-                        .font_size(t.text.md.size)
-                        .weight(t.text.weight.semibold)
-                        .color(c.text_strong),
+    let mut dlg = raised_surface(
+        col()
+            .key(key.clone())
+            .role(Role::Dialog)
+            .label(title)
+            .w_full()
+            .gap(t.spacing.s3)
+            .pad(t.spacing.s3),
+        c.line_strong,
+        t.radii.medium,
+        t,
+    )
+    .child(
+        row()
+            .w_full()
+            .align(Align::Center)
+            .justify(Justify::SpaceBetween)
+            .child(
+                text(title)
+                    .font_size(t.text.md.size)
+                    .weight(t.text.weight.semibold)
+                    .color(c.text_strong),
+            )
+            .child(
+                IconButton::new(
+                    format!("{key}:close"),
+                    ctx.labels.close.clone(),
+                    Builtin::Close,
                 )
-                .child(
-                    IconButton::new(
-                        format!("{key}:close"),
-                        ctx.labels.close.clone(),
-                        Builtin::Close,
-                    )
-                    .on_press(move |s, act| {
-                        let host = (get_mut)(s);
-                        host.set_state(&surface_id, &dlg_id, |st| {
-                            st.open = Some(false);
-                        });
-                        let ev = WireEvent::Click { id: dlg_id.clone() };
-                        host.emit_event(&surface_id, ev.clone());
-                        if let Some(ref cb) = on_out {
-                            cb(s, act, surface_id.clone(), ev);
-                        }
-                    })
-                    .build(cx),
-                ),
-        );
+                .on_press(move |s, act| {
+                    let host = (get_mut)(s);
+                    host.set_state(&surface_id, &dlg_id, |st| {
+                        st.open = Some(false);
+                    });
+                    let ev = WireEvent::Click { id: dlg_id.clone() };
+                    host.emit_event(&surface_id, ev.clone());
+                    if let Some(ref cb) = on_out {
+                        cb(s, act, surface_id.clone(), ev);
+                    }
+                })
+                .build(cx),
+            ),
+    );
     if !node.text.is_empty() {
         dlg = dlg.child(styled_node_text(&node.text, node, css, t).wrap(true));
     }
@@ -4100,15 +4130,17 @@ fn render_kind_popover<S: 'static>(
     let label = prop_str(node, "label")
         .filter(|s| !s.is_empty())
         .unwrap_or(ctx.labels.popover_label.as_str());
-    let mut pop = col()
-        .key(key)
-        .role(Role::Group)
-        .label(label)
-        .gap(t.spacing.s2)
-        .pad(t.spacing.s2)
-        .fill(c.raised)
-        .border(1.0, c.line_strong)
-        .radius(t.radii.medium);
+    let mut pop = raised_surface(
+        col()
+            .key(key)
+            .role(Role::Group)
+            .label(label)
+            .gap(t.spacing.s2)
+            .pad(t.spacing.s2),
+        c.line_strong,
+        t.radii.medium,
+        t,
+    );
     if !node.text.is_empty() {
         pop = pop.child(styled_node_text(&node.text, node, css, t).wrap(true));
     }

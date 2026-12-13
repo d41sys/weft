@@ -157,9 +157,9 @@ impl TableCellMeter {
             };
             let mut track = row()
                 .w(self.bar_width)
-                .h(6.0)
+                .h((t.spacing.s1 + t.spacing.s2) * 0.5)
                 .shrink(0.0)
-                .gap(1.0)
+                .gap(t.spacing.s1 * 0.25)
                 .radius(t.radii.pill)
                 .fill(track_fill)
                 .clip()

@@ -685,7 +685,7 @@ fn build_streaming_studio<S: 'static>(key: Key, spec: StreamingSpec<S>, cx: &Cx)
     let savings_str = (labels.format_token_savings)(dsl_tok, json_tok, saved_pct);
 
     let narrow = Layout::of(cx).at_most(Breakpoint::S);
-    let mut dsl_lines = col().w_full().gap(2.0);
+    let mut dsl_lines = col().w_full().gap(t.spacing.s1 * 0.5);
     for line in spec.session.source().lines() {
         dsl_lines = dsl_lines.child(
             text(line.to_string())

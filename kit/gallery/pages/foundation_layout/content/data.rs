@@ -58,7 +58,7 @@ pub fn crate_columns() -> Vec<Column> {
 
 const CUSTOMERS: [&str; 8] = [
     "Northwind",
-    "Acme",
+    "Loomworks",
     "Globex",
     "Initech",
     "Umbrella",

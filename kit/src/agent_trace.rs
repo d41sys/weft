@@ -312,33 +312,36 @@ impl<S: 'static> TraceTimeline<S> {
             };
 
             let mut rail = col()
-                .w(20.0)
+                .w(t.spacing.s4 + t.spacing.s1)
                 .shrink(0.0)
                 .align(Align::Center)
                 .pad_edges(weft::Edges {
-                    top: 6.0,
+                    top: (t.spacing.s1 + t.spacing.s2) * 0.5,
                     right: 0.0,
                     bottom: 0.0,
                     left: 0.0,
                 })
                 .child(
-                    el().size(16.0, 16.0)
+                    el().size(t.spacing.s4, t.spacing.s4)
                         .shrink(0.0)
                         .center()
                         .a11y_hidden(true)
                         .child(mark),
                 );
             if !is_last {
-                rail = rail.child(el().w(1.5).grow(1.0).min_h(10.0).fill(
-                    if step.status == TraceStatus::Done {
-                        tone_color(t, Tone::Success).with_alpha(0.35)
-                    } else {
-                        c.line
-                    },
-                ));
+                rail = rail.child(
+                    el().w(1.5)
+                        .grow(1.0)
+                        .min_h((t.spacing.s2 + t.spacing.s3) * 0.5)
+                        .fill(if step.status == TraceStatus::Done {
+                            tone_color(t, Tone::Success).with_alpha(0.35)
+                        } else {
+                            c.line
+                        }),
+                );
             }
 
-            let mut title_col = col().grow(1.0).min_w(0.0).gap(2.0).child(
+            let mut title_col = col().grow(1.0).min_w(0.0).gap(t.spacing.s1 * 0.5).child(
                 text(step.title.clone())
                     .font_size(t.text.sm.size)
                     .weight(if step.status == TraceStatus::Running {
@@ -367,7 +370,14 @@ impl<S: 'static> TraceTimeline<S> {
                 .w_full()
                 .align(Align::Center)
                 .gap(t.spacing.s2)
-                .pad_xy(t.spacing.s2, if self.compact { 4.0 } else { 6.0 })
+                .pad_xy(
+                    t.spacing.s2,
+                    if self.compact {
+                        t.spacing.s1
+                    } else {
+                        (t.spacing.s1 + t.spacing.s2) * 0.5
+                    },
+                )
                 .radius(t.radii.small)
                 .fill(if step.expanded && has_body {
                     tone_tint(t, tone)
@@ -439,7 +449,7 @@ impl<S: 'static> TraceTimeline<S> {
                 if !step.details.is_empty() {
                     let mut box_el = col()
                         .w_full()
-                        .gap(3.0)
+                        .gap(t.spacing.s1 * 0.75)
                         .pad(t.spacing.s2)
                         .fill(c.sunken)
                         .radius(t.radii.small)
