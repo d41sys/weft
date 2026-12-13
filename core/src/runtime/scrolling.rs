@@ -2,6 +2,9 @@
 //! requests of a handler ask of them, and how their offsets are settled after a layout (clamped
 //! to the content, held at the end, kept on what the person was reading).
 
+use std::collections::HashSet;
+use std::sync::{LazyLock, Mutex};
+
 use weft_base::Point;
 
 use super::{Press, RuntimeCore};
@@ -46,6 +49,50 @@ pub(crate) struct Grab {
 
 /// A scroll view settles in at most this many layouts that ask for the next.
 const ROW_TRIES: u8 = 8;
+
+const MAX_WARNED_VIEWPORTS: usize = 256;
+
+static WARNED_ZERO_VIEWPORTS: LazyLock<Mutex<HashSet<String>>> =
+    LazyLock::new(|| Mutex::new(HashSet::new()));
+
+fn format_zero_viewport_warning(key: Option<&str>, id: NodeId, axis: &str) -> String {
+    match key {
+        Some(k) => format!(
+            "weft[perf]: scrollable container `{k}` laid out with 0px viewport along its {axis} scroll axis"
+        ),
+        None => format!(
+            "weft[perf]: scrollable container (node #{id}) laid out with 0px viewport along its {axis} scroll axis"
+        ),
+    }
+}
+
+fn record_viewport_warning_once(
+    seen: &mut HashSet<String>,
+    key: Option<&str>,
+    id: NodeId,
+    axis: &str,
+) -> bool {
+    if seen.len() >= MAX_WARNED_VIEWPORTS {
+        return false;
+    }
+    let dedup_key = match key {
+        Some(k) => format!("key:{k}:{axis}"),
+        None => format!("node:{id}:{axis}"),
+    };
+    seen.insert(dedup_key)
+}
+
+fn warn_zero_viewport_once(key: Option<&str>, id: NodeId, axis: &str) {
+    if weft_base::dev::var("WEFT_PERF_WARN").as_deref() != Some("1") {
+        return;
+    }
+    let Ok(mut seen) = WARNED_ZERO_VIEWPORTS.lock() else {
+        return;
+    };
+    if record_viewport_warning_once(&mut seen, key, id, axis) {
+        eprintln!("{}", format_zero_viewport_warning(key, id, axis));
+    }
+}
 
 pub(super) fn finite_non_neg(v: f64) -> f64 {
     if v.is_finite() && v > 0.0 { v } else { 0.0 }
@@ -595,6 +642,18 @@ impl RuntimeCore {
             finite_non_neg_f32(r.w - b[1] - b[3]),
             finite_non_neg_f32(r.h - b[0] - b[2]),
         );
+        if !n.leaving
+            && n.parent
+                .is_none_or(|pi| self.nodes[pi].props.grid.is_none())
+        {
+            let key = n.props.key.as_ref().map(|k| k.as_str());
+            if props.y && view.1 <= 0.0 && n.ease.is_none() {
+                warn_zero_viewport_once(key, n.id, "vertical");
+            }
+            if props.x && view.0 <= 0.0 && n.ease_w.is_none() {
+                warn_zero_viewport_once(key, n.id, "horizontal");
+            }
+        }
         let by_rows = n.list.as_ref().filter(|_| props.y);
         let mut content = (
             0.0_f64,
@@ -960,5 +1019,57 @@ mod tests {
         let sc = rt.core.nodes[si].scroll.as_deref().unwrap();
         assert_eq!((sc.x, sc.y), (40.0, 60.0));
         assert_eq!(rt.core.nodes[si].shift, (-40.0, -60.0));
+    }
+
+    #[test]
+    fn zero_viewport_warning_formats_and_deduplicates() {
+        use super::{
+            MAX_WARNED_VIEWPORTS, format_zero_viewport_warning, record_viewport_warning_once,
+        };
+        use std::collections::HashSet;
+
+        let keyed = format_zero_viewport_warning(Some("feed"), 9, "vertical");
+        assert!(keyed.contains("weft[perf]"));
+        assert!(keyed.contains("`feed`"));
+        assert!(keyed.contains("vertical"));
+        let unkeyed = format_zero_viewport_warning(None, 9, "horizontal");
+        assert!(unkeyed.contains("node #9"));
+        assert!(unkeyed.contains("horizontal"));
+
+        let mut seen = HashSet::new();
+        assert!(record_viewport_warning_once(
+            &mut seen,
+            Some("feed"),
+            1,
+            "vertical"
+        ));
+        assert!(!record_viewport_warning_once(
+            &mut seen,
+            Some("feed"),
+            2,
+            "vertical"
+        ));
+        assert!(record_viewport_warning_once(
+            &mut seen,
+            Some("feed"),
+            1,
+            "horizontal"
+        ));
+
+        let mut capped = HashSet::new();
+        for i in 0..MAX_WARNED_VIEWPORTS as u64 {
+            assert!(record_viewport_warning_once(
+                &mut capped,
+                None,
+                i,
+                "vertical"
+            ));
+        }
+        assert!(!record_viewport_warning_once(
+            &mut capped,
+            None,
+            MAX_WARNED_VIEWPORTS as u64,
+            "vertical"
+        ));
     }
 }
