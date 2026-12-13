@@ -18,7 +18,7 @@ use crate::gpu::{
     ClipSet, CompInst, FxInst, GlyphInst, Gpu, ImageInst, MAX_CLIPS, Pipe, Pool, PrimInst,
     StagingPool,
 };
-use crate::masks::Masks;
+use crate::masks::{ATLAS_MAX_DIM, MaskSlot, MaskSource, Masks};
 use crate::path::Path;
 use crate::raster::{self, PixelRect};
 use crate::{
@@ -207,8 +207,10 @@ pub(crate) enum Bind {
     Image(u64),
     Tex(usize),
     Adv(usize),
-    /// The coverage mask of a path, by its key.
+    /// The coverage mask of a path, by its standalone key.
     Mask(u64),
+    /// A shared R8 path-mask atlas page.
+    MaskAtlas(usize),
 }
 
 pub(crate) struct Draw {
@@ -380,7 +382,9 @@ enum LayerKind {
     Offscreen(usize),
     /// Offscreen, to be cut by a path's mask when it ends.
     PathClip {
-        key: u64,
+        bind: Bind,
+        /// Atlas sub-rect `(x, y, w, h)` in texels (or `(0, 0, w, h)` for standalone).
+        subrect: [f32; 4],
         /// The pixels the mask covers, in the pixels of the target the clip is in.
         mask: IRect,
         /// Where the layer is, in the same pixels.
@@ -462,6 +466,58 @@ fn build_set(out: &mut Vec<ClipSet>, clips: &[ClipEnt], extra: Option<&ClipEnt>)
     set.n[0] = (rounded.len() - skip) as u32;
     out.push(set);
     (out.len() - 1) as u32
+}
+
+/// Subpixel quantization buckets per pixel for canonical path mask keys (`1/256 px`).
+const MASK_SUBPIXEL_BUCKETS: f32 = 256.0;
+
+/// Splits a finite pixel coordinate into `(integer_offset, quantized_subpixel_bucket, fract)`
+/// where `bucket` is in `0..256` and `fract` is in `[0.0, 1.0)`.
+fn split_subpixel(v: f32) -> Option<(i32, u16, f32)> {
+    if !v.is_finite() || v.abs() > 1.0e7 {
+        return None;
+    }
+    let fl = v.floor();
+    let mut ix = fl as i32;
+    let mut q = ((v - fl) * MASK_SUBPIXEL_BUCKETS).round() as u32;
+    if q >= MASK_SUBPIXEL_BUCKETS as u32 {
+        ix = ix.checked_add(1)?;
+        q = 0;
+    }
+    Some((ix, q as u16, q as f32 / MASK_SUBPIXEL_BUCKETS))
+}
+
+/// Normalizes `-0.0` to `+0.0` before hashing float bits.
+fn f32_hash_bits(v: f32) -> u32 {
+    if v == 0.0 {
+        0.0f32.to_bits()
+    } else {
+        v.to_bits()
+    }
+}
+
+/// Exact largest singular value (2-norm) of a 2×2 linear matrix `[a, b, c, d]`.
+fn linear_max_scale(a: f32, b: f32, c: f32, d: f32) -> f32 {
+    let s1 = a * a + b * b + c * c + d * d;
+    let det = (a * d - b * c).abs();
+    ((s1 + 2.0 * det).sqrt() + (s1 - 2.0 * det).max(0.0).sqrt()) * 0.5
+}
+
+fn mask_bind(source: MaskSource) -> Bind {
+    match source {
+        MaskSource::Atlas(page) => Bind::MaskAtlas(page),
+        MaskSource::Standalone(key) => Bind::Mask(key),
+    }
+}
+
+/// Rasterization plan for one path mask: either canonical (scissor-independent, atlas-eligible)
+/// or standalone (scissor-clipped fallback for oversized `> 256 px` paths).
+struct MaskPlan {
+    hasher: DefaultHasher,
+    px: Transform,
+    clip: IRect,
+    offset: (i32, i32),
+    allow_atlas: bool,
 }
 
 pub(crate) struct Planner<'a> {
@@ -1116,54 +1172,109 @@ impl<'a> Planner<'a> {
 
     // ---- paths -------------------------------------------------------------------------------
 
-    /// The coverage mask of `key`: held already, or made by `build` (polygons in the pixels of
-    /// the target) and the rule, within `clip`. The pixels it covers; `None` if it covers none.
+    /// Builds the cache key prefix, rasterization transform, and pixel clip box for a path mask.
+    ///
+    /// Small paths whose full unclipped pixel bounds fit within `256 × 256` px use a canonical
+    /// key independent of `f.scissor` and integer translation (keeping quantized subpixel phase
+    /// and scale) and rasterize against their full unclipped bounds so partial-damage scissor
+    /// shifts never cache half-masks and always hit the cache. Larger paths keep `f.scissor` in
+    /// their key and use standalone textures.
+    fn mask_plan(&self, tag: u8, path: &Path, xf: &Transform, pad_px: f32) -> MaskPlan {
+        let f = self.frames.last().expect("frame stack");
+        let px = self.to_px(xf);
+        let [a, b, c, d, tx, ty] = px.m;
+        if let (Some((ix, qx, fx)), Some((iy, qy, fy))) = (split_subpixel(tx), split_subpixel(ty)) {
+            let px_canon = Transform {
+                m: [a, b, c, d, fx, fy],
+            };
+            let canon_clip = IRect::round_out(&px_canon.map_rect(&path.bounds()).outset(pad_px));
+            if !canon_clip.is_empty()
+                && canon_clip.w() <= ATLAS_MAX_DIM
+                && canon_clip.h() <= ATLAS_MAX_DIM
+            {
+                let mut h = DefaultHasher::new();
+                tag.hash(&mut h);
+                0u8.hash(&mut h);
+                path.hash_into(&mut h);
+                for v in [a, b, c, d] {
+                    f32_hash_bits(v).hash(&mut h);
+                }
+                f32_hash_bits(f.scale).hash(&mut h);
+                (qx, qy).hash(&mut h);
+                return MaskPlan {
+                    hasher: h,
+                    px: px_canon,
+                    clip: canon_clip,
+                    offset: (ix, iy),
+                    allow_atlas: true,
+                };
+            }
+        }
+
+        let mut h = DefaultHasher::new();
+        tag.hash(&mut h);
+        1u8.hash(&mut h);
+        path.hash_into(&mut h);
+        for v in xf.m {
+            f32_hash_bits(v).hash(&mut h);
+        }
+        f32_hash_bits(f.origin.x).hash(&mut h);
+        f32_hash_bits(f.origin.y).hash(&mut h);
+        f32_hash_bits(f.scale).hash(&mut h);
+        let sc = f.scissor;
+        (sc.x0, sc.y0, sc.x1, sc.y1).hash(&mut h);
+        MaskPlan {
+            hasher: h,
+            px,
+            clip: sc,
+            offset: (0, 0),
+            allow_atlas: false,
+        }
+    }
+
+    /// The coverage mask of `key`: held already, or made by `build` (polygons in the mask's
+    /// rasterization pixel space) and `rule`, within `clip`. Returns its GPU slot and target
+    /// pixel rectangle; `None` if it covers nothing.
     fn mask(
         &mut self,
         key: u64,
         rule: FillRule,
         clip: IRect,
+        offset: (i32, i32),
+        allow_atlas: bool,
         build: impl FnOnce() -> Vec<Vec<Point>>,
-    ) -> Option<IRect> {
-        if let Some(r) = self.masks.get(key, self.frame) {
-            return r;
-        }
-        let cov = raster::rasterize(
-            &build(),
-            rule,
-            PixelRect {
-                x0: clip.x0,
-                y0: clip.y0,
-                x1: clip.x1,
-                y1: clip.y1,
-            },
-        );
-        self.masks.insert(
-            self.device,
-            self.queue,
-            self.gpu,
-            key,
-            cov.as_ref(),
-            self.frame,
-        )
-    }
-
-    /// What a path's mask depends on, besides what the caller adds: the path, how it is moved to
-    /// pixels, and where it may be seen.
-    fn mask_key(&self, tag: u8, path: &Path, xf: &Transform) -> DefaultHasher {
-        let f = self.frames.last().expect("frame stack");
-        let mut h = DefaultHasher::new();
-        tag.hash(&mut h);
-        path.hash_into(&mut h);
-        for v in xf.m {
-            v.to_bits().hash(&mut h);
-        }
-        f.origin.x.to_bits().hash(&mut h);
-        f.origin.y.to_bits().hash(&mut h);
-        f.scale.to_bits().hash(&mut h);
-        let sc = f.scissor;
-        (sc.x0, sc.y0, sc.x1, sc.y1).hash(&mut h);
-        h
+    ) -> Option<(MaskSlot, IRect)> {
+        let slot = match self.masks.get(key, self.frame) {
+            Some(cached) => cached?,
+            None => {
+                let cov = raster::rasterize(
+                    &build(),
+                    rule,
+                    PixelRect {
+                        x0: clip.x0,
+                        y0: clip.y0,
+                        x1: clip.x1,
+                        y1: clip.y1,
+                    },
+                );
+                self.masks.insert(
+                    self.device,
+                    self.queue,
+                    self.gpu,
+                    key,
+                    cov.as_ref(),
+                    allow_atlas,
+                    self.frame,
+                )?
+            }
+        };
+        let target_rect = IRect {
+            x0: slot.rect.x0.saturating_add(offset.0),
+            y0: slot.rect.y0.saturating_add(offset.1),
+            x1: slot.rect.x1.saturating_add(offset.0),
+            y1: slot.rect.y1.saturating_add(offset.1),
+        };
+        Some((slot, target_rect))
     }
 
     /// Takes the points of a path's space to the pixels of the target.
@@ -1202,53 +1313,72 @@ impl<'a> Planner<'a> {
             s.stroke.width * 0.5 * miter
         });
         let [a, b, c, d, ..] = xf.m;
-        let k = a.hypot(b).max(c.hypot(d));
-        let area = f
-            .px(&xf.map_rect(&path.bounds()))
-            .outset(reach * k * f.scale + 1.0);
+        let k = linear_max_scale(a, b, c, d);
+        let stroke_pad = reach * k * f.scale + 1.0;
+        let area = f.px(&xf.map_rect(&path.bounds())).outset(stroke_pad);
         if scissor.is_empty() || !self.visible(&area) {
             return;
         }
         let tol = self.tolerance(xf);
-        let px = self.to_px(xf);
         if let Some(fill) = fill {
-            let mut h = self.mask_key(0, path, xf);
-            fill.rule.hash(&mut h);
-            let key = h.finish();
+            let mut plan = self.mask_plan(0, path, xf, 1.0);
+            fill.rule.hash(&mut plan.hasher);
+            let key = plan.hasher.finish();
+            let px = plan.px;
             let polys = || {
                 path.fill_polys(tol)
                     .into_iter()
                     .map(|p| p.into_iter().map(|q| px.apply(q)).collect())
                     .collect()
             };
-            if let Some(rect) = self.mask(key, fill.rule, scissor, polys) {
-                self.paint_mask(key, rect, &fill.paint);
+            if let Some((slot, rect)) = self.mask(
+                key,
+                fill.rule,
+                plan.clip,
+                plan.offset,
+                plan.allow_atlas,
+                polys,
+            ) {
+                self.paint_mask(slot, rect, &fill.paint);
             }
         }
         if let Some(st) = stroke {
-            let mut h = self.mask_key(1, path, xf);
-            st.stroke.hash_into(&mut h);
-            let key = h.finish();
+            let mut plan = self.mask_plan(1, path, xf, stroke_pad);
+            st.stroke.hash_into(&mut plan.hasher);
+            let key = plan.hasher.finish();
+            let px = plan.px;
             let polys = || {
                 path.stroke_polys(&st.stroke, tol)
                     .into_iter()
                     .map(|p| p.into_iter().map(|q| px.apply(q)).collect())
                     .collect()
             };
-            if let Some(rect) = self.mask(key, FillRule::NonZero, scissor, polys) {
-                self.paint_mask(key, rect, &st.paint);
+            if let Some((slot, rect)) = self.mask(
+                key,
+                FillRule::NonZero,
+                plan.clip,
+                plan.offset,
+                plan.allow_atlas,
+                polys,
+            ) {
+                self.paint_mask(slot, rect, &st.paint);
             }
         }
     }
 
-    /// Paints the pixels of mask `key`, which covers `rect`.
-    fn paint_mask(&mut self, key: u64, rect: IRect, paint: &Paint) {
+    /// Paints the pixels of a cached path mask covering `rect`.
+    fn paint_mask(&mut self, slot: MaskSlot, rect: IRect, paint: &Paint) {
+        let f = self.frames.last().expect("frame stack");
+        if rect.intersect(&f.scissor).is_empty() {
+            return;
+        }
         let clip = self.clip_set();
         let mut inst = PrimInst::zeroed();
         inst.quad = rect4(&rect.to_rect());
         inst.rect = inst.quad;
+        inst.radii = slot.subrect_f32();
         if self.paint_inst(&mut inst, paint, clip) {
-            self.emit(Pipe::PathFill, Bind::Mask(key), &inst);
+            self.emit(Pipe::PathFill, mask_bind(slot.source), &inst);
         }
     }
 
@@ -1267,26 +1397,46 @@ impl<'a> Planner<'a> {
         if scissor.is_empty() {
             return false;
         }
+        let area = f.px(&xf.map_rect(&path.bounds())).outset(1.0);
+        if path.is_empty() || !self.visible(&area) {
+            if invert {
+                self.kinds.push(LayerKind::Nothing);
+                return true;
+            }
+            return false;
+        }
         let tol = self.tolerance(xf);
-        let px = self.to_px(xf);
-        let mut h = self.mask_key(2, path, xf);
-        rule.hash(&mut h);
-        let key = h.finish();
+        let mut plan = self.mask_plan(2, path, xf, 1.0);
+        rule.hash(&mut plan.hasher);
+        let key = plan.hasher.finish();
+        let px = plan.px;
         let polys = || {
             path.fill_polys(tol)
                 .into_iter()
                 .map(|p| p.into_iter().map(|q| px.apply(q)).collect())
                 .collect()
         };
-        let covered = self.mask(key, rule, scissor, polys);
-        let (region, mask) = match (covered, invert) {
+        let covered = self.mask(key, rule, plan.clip, plan.offset, plan.allow_atlas, polys);
+        let (region, mask, slot) = match (covered, invert) {
             (None, false) => return false,
             (None, true) => {
                 self.kinds.push(LayerKind::Nothing);
                 return true;
             }
-            (Some(m), false) => (m, m),
-            (Some(m), true) => (scissor, m),
+            (Some((slot, m)), false) => {
+                let vis = m.intersect(&scissor);
+                if vis.is_empty() {
+                    return false;
+                }
+                (vis, m, slot)
+            }
+            (Some((slot, m)), true) => {
+                if m.intersect(&scissor).is_empty() {
+                    self.kinds.push(LayerKind::Nothing);
+                    return true;
+                }
+                (scissor, m, slot)
+            }
         };
         let max = self.gpu.max_dim as i32;
         let (w, h) = (
@@ -1302,7 +1452,8 @@ impl<'a> Planner<'a> {
         frame.clear = Some([0.0; 4]);
         self.frames.push(frame);
         self.kinds.push(LayerKind::PathClip {
-            key,
+            bind: mask_bind(slot.source),
+            subrect: slot.subrect_f32(),
             mask,
             region,
             invert,
@@ -1310,7 +1461,14 @@ impl<'a> Planner<'a> {
         true
     }
 
-    fn pop_path_clip(&mut self, key: u64, mask: IRect, region: IRect, invert: bool) {
+    fn pop_path_clip(
+        &mut self,
+        bind: Bind,
+        subrect: [f32; 4],
+        mask: IRect,
+        region: IRect,
+        invert: bool,
+    ) {
         let mut f = self.frames.pop().expect("path clip frame");
         Self::flush(self.s, self.pool, self.frame, &mut f);
         // The layer's pixels are multiplied by the mask, which sits where it does in the target.
@@ -1323,13 +1481,14 @@ impl<'a> Planner<'a> {
             mask.w() as f32,
             mask.h() as f32,
         ];
+        inst.radii = subrect;
         inst.p[0] = [if invert { 1.0 } else { 0.0 }, 0.0, 0.0, 0.0];
         let mut draws = Vec::with_capacity(1);
         push_draw(
             &mut self.s.bytes,
             &mut draws,
             Pipe::MaskIn,
-            Bind::Mask(key),
+            bind,
             Self::full_scissor(w, h),
             &inst,
         );
@@ -1444,11 +1603,12 @@ impl<'a> Planner<'a> {
             None | Some(LayerKind::Nothing) => {}
             Some(LayerKind::Inline) => self.pop_clip(),
             Some(LayerKind::PathClip {
-                key,
+                bind,
+                subrect,
                 mask,
                 region,
                 invert,
-            }) => self.pop_path_clip(key, mask, region, invert),
+            }) => self.pop_path_clip(bind, subrect, mask, region, invert),
             Some(LayerKind::Offscreen(idx)) => {
                 let list = self.list;
                 let Cmd::PushLayer(l) = &list.cmds[idx] else {
@@ -2120,5 +2280,24 @@ mod pack_tests {
         assert_eq!(clamp_dim(f32::NAN, max_dim), 1);
         assert_eq!(clamp_dim(f32::INFINITY, max_dim), max_dim);
         assert_eq!(clamp_dim(f32::NEG_INFINITY, max_dim), 1);
+    }
+
+    #[test]
+    fn split_subpixel_preserves_phase_wraps_near_one_and_rejects_extremes() {
+        assert_eq!(split_subpixel(0.0), Some((0, 0, 0.0)));
+        assert_eq!(split_subpixel(-0.0), Some((0, 0, 0.0)));
+        assert_eq!(split_subpixel(10.5), Some((10, 128, 0.5)));
+        assert_eq!(split_subpixel(-3.25), Some((-4, 192, 0.75)));
+        // Values rounding to 1.0 carry into the integer offset instead of producing bucket 256.
+        assert_eq!(split_subpixel(10.9999), Some((11, 0, 0.0)));
+        assert_eq!(split_subpixel(-0.0001), Some((0, 0, 0.0)));
+        // Non-finite and huge coordinates fall back to standalone clipping.
+        assert_eq!(split_subpixel(f32::NAN), None);
+        assert_eq!(split_subpixel(f32::INFINITY), None);
+        assert_eq!(split_subpixel(-1.0e8), None);
+        // Exact 2-norm for conformal and sheared 2×2 transforms.
+        assert!((linear_max_scale(1.0, 0.0, 0.0, 1.0) - 1.0).abs() < 1e-6);
+        assert!((linear_max_scale(2.0, 0.0, 0.0, 2.0) - 2.0).abs() < 1e-6);
+        assert!((linear_max_scale(1.0, 0.0, 1.0, 1.0) - 1.618_034).abs() < 1e-4);
     }
 }

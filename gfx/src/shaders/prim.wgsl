@@ -8,9 +8,11 @@
 //   conic:  p0 = (centre.xy, start angle, 0), p1 as linear.
 //   Gradients are dithered: noise of one level of 8 bits, triangular, so that a slow change of
 //   colour does not show steps.
-//   path (fs_path): quad = where the coverage mask is; the paint as above, times the mask.
-//   mask in (fs_mask_in): quad = the layer; rect = where the mask is; p0.x = 1 for the part the
-//   mask leaves instead of the part it covers.
+//   path (fs_path): quad = where the coverage mask is; radii = atlas sub-rect (x, y, w, h);
+//   the paint as above, times the mask.
+//   mask in (fs_mask_in): quad = the layer; rect = where the mask is;
+//   radii = atlas sub-rect (x, y, w, h); p0.x = 1 for the part the mask leaves instead of
+//   the part it covers.
 //   border: p0 = widths (t r b l), p1 = packed f16x4 colours (top, right),
 //           p2 = packed f16x4 colours (bottom, left), p3 = inner radii.
 //   shadow: p0 = colour, p1 = (sigma, inset, 0, 0), p2 = element rect, p3 = element radii.
@@ -270,9 +272,15 @@ fn shadow_color(in: PO, p: vec2<f32>, hs: vec2<f32>, ctr: vec2<f32>) -> vec4<f32
 
 @group(1) @binding(0) var mask_tex: texture_2d<f32>;
 
-fn mask_cov(origin: vec2<f32>, p: vec2<f32>) -> f32 {
+fn mask_cov(origin: vec2<f32>, subrect: vec4<f32>, p: vec2<f32>) -> f32 {
     let dim = vec2<i32>(textureDimensions(mask_tex));
-    let t = vec2<i32>(floor(p - origin));
+    let sub_xy = vec2<i32>(subrect.xy);
+    let sub_wh = vec2<i32>(subrect.zw);
+    let rel = vec2<i32>(floor(p - origin));
+    if rel.x < 0 || rel.y < 0 || rel.x >= sub_wh.x || rel.y >= sub_wh.y {
+        return 0.0;
+    }
+    let t = sub_xy + rel;
     if t.x < 0 || t.y < 0 || t.x >= dim.x || t.y >= dim.y {
         return 0.0;
     }
@@ -282,7 +290,7 @@ fn mask_cov(origin: vec2<f32>, p: vec2<f32>) -> f32 {
 // A path: the paint where the mask says it is covered.
 @fragment fn fs_path(in: PO) -> @location(0) vec4<f32> {
     let p = in.pos.xy;
-    let cov = mask_cov(in.rect.xy, p);
+    let cov = mask_cov(in.rect.xy, in.radii, p);
     if cov <= 0.0 {
         return vec4<f32>(0.0);
     }
@@ -291,7 +299,7 @@ fn mask_cov(origin: vec2<f32>, p: vec2<f32>) -> f32 {
 
 // What a path leaves of a layer: the layer's pixels times the coverage (or what is not covered).
 @fragment fn fs_mask_in(in: PO) -> @location(0) vec4<f32> {
-    var cov = mask_cov(in.rect.xy, in.pos.xy);
+    var cov = mask_cov(in.rect.xy, in.radii, in.pos.xy);
     if in.p0.x > 0.5 {
         cov = 1.0 - cov;
     }
