@@ -6,6 +6,7 @@ mod agents;
 mod blocks;
 mod business;
 mod chrome;
+mod harness_views;
 mod studio;
 
 use weft::{Cx, El};
@@ -21,6 +22,7 @@ pub struct ModulesBState {
     pub agents: agents::AgentsState,
     pub agent_chat: agent_chat::AgentChatState,
     pub chrome: chrome::ChromeState,
+    pub harness: harness_views::HarnessState,
     pub blocks: blocks::BlocksState,
 }
 
@@ -64,6 +66,12 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "status-bar" => chrome::status_bar(s, cx),
         "window-titlebar" => chrome::window_titlebar(s, cx),
         "settings-blocks" => chrome::settings_blocks(s, cx),
+        "agent-telemetry" => harness_views::agent_telemetry(s, cx),
+        "attachment-card" => harness_views::attachment_card(s, cx),
+        "catalog-picker" => harness_views::catalog_picker(s, cx),
+        "prefs-tree" => harness_views::prefs_tree(s, cx),
+        "annotated-image" => harness_views::annotated_image(s, cx),
+        "doc-comments" => harness_views::doc_comments(s, cx),
         "hero-section" => blocks::hero_section(s, cx),
         "cta-banner" => blocks::cta_banner(s, cx),
         "family-footer" => blocks::family_footer(s, cx),

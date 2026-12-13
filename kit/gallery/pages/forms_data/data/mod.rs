@@ -6,6 +6,7 @@ mod devtools;
 mod measures;
 mod org_trace;
 mod schedule;
+mod table_cells;
 mod telemetry;
 
 use std::collections::BTreeSet;
@@ -13,7 +14,7 @@ use std::collections::BTreeSet;
 use weft::{Cx, El};
 use weft_kit::{
     ChartZoom, Comment, ContextAttachment, DiffModel, HealthCheck, HealthState, LogLevel,
-    SectionKind, Side, SliderModel, ViewportPreset,
+    SectionKind, Side, SliderModel, TableModel, ViewportPreset,
 };
 
 use crate::App;
@@ -88,6 +89,8 @@ pub struct DataState {
     pub legend_hidden: Vec<usize>,
     pub legend_active: Option<usize>,
     pub status: usize,
+    pub table_cells_model: TableModel,
+    pub table_cell_note: String,
 }
 
 impl Default for DataState {
@@ -187,6 +190,8 @@ impl Default for DataState {
             legend_hidden: Vec::new(),
             legend_active: None,
             status: 0,
+            table_cells_model: table_cells::default_table_model(),
+            table_cell_note: "Press Inspect on any row".into(),
         }
     }
 }
@@ -236,6 +241,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "log-viewer" => devtools::log_viewer(s, cx),
         "diff" => devtools::diff(s, cx),
         "chart-parts" => devtools::chart_parts(s, cx),
+        "table-cells" => table_cells::table_cells(s, cx),
         _ => return None,
     })
 }
