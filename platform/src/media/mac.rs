@@ -291,7 +291,9 @@ impl std::fmt::Debug for Surface {
 }
 
 /// What is kept until the GPU is done with a texture made from a surface.
-struct Held(#[allow(dead_code)] Retained<CVMetalTexture>);
+struct Held {
+    _texture: Retained<CVMetalTexture>,
+}
 // SAFETY: `Held` only keeps the ref-counted `CVMetalTexture` alive until wgpu drops its closure.
 unsafe impl Send for Held {}
 // SAFETY: `Held` provides no interior access or mutation to the wrapped `CVMetalTexture`.
@@ -359,7 +361,7 @@ impl NativeTexture for Surface {
             unsafe { Retained::from_raw(out)? }
         };
         let mtl = CVMetalTextureGetTexture(&texture)?;
-        let held = Held(texture);
+        let held = Held { _texture: texture };
         let extent = wgpu::hal::CopyExtent {
             width,
             height,
@@ -441,10 +443,14 @@ define_class!(
     #[ivars = Arc<Mutex<Option<String>>>]
     struct CaptionSink;
 
+    // SAFETY: `CaptionSink` inherits from `NSObject`, which implements `NSObjectProtocol`.
     unsafe impl NSObjectProtocol for CaptionSink {}
 
+    // SAFETY: `AVPlayerItemOutputPushDelegate` is a marker base protocol with no required methods.
     unsafe impl AVPlayerItemOutputPushDelegate for CaptionSink {}
 
+    // SAFETY: `legible` matches the Objective-C selector, parameter types, and thread-safety
+    // contract of `AVPlayerItemLegibleOutputPushDelegate`.
     unsafe impl AVPlayerItemLegibleOutputPushDelegate for CaptionSink {
         #[unsafe(method(legibleOutput:didOutputAttributedStrings:nativeSampleBuffers:forItemTime:))]
         fn legible(

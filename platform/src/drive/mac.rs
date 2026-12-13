@@ -43,6 +43,7 @@ use objc2_foundation::{NSPoint, NSString};
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use winit::window::Window;
 
+use super::Turn;
 use crate::input::{COMMAND, CONTROL, OPTION, SHIFT};
 
 /// The file of steps.
@@ -256,17 +257,6 @@ pub(crate) fn parse(source: &str) -> Result<Vec<Step>, String> {
         }
     }
     Ok(steps)
-}
-
-/// What the host does after asking the drive for its turn.
-pub(crate) enum Turn {
-    /// Nothing to send yet.
-    Wait,
-    /// A step went into the window: a frame is wanted.
-    Sent,
-    /// Every step was sent and its frame drawn.
-    Finished,
-    Failed(String),
 }
 
 pub(crate) struct Drive {
