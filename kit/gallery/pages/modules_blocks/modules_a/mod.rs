@@ -9,6 +9,7 @@ mod live_tiles;
 mod navigation;
 mod social;
 mod spatial;
+mod terminal_views;
 
 pub use live_tiles::go_online;
 
@@ -16,12 +17,12 @@ use std::rc::Rc;
 
 use weft::{Cx, El, Shortcuts};
 use weft_kit::{
-    Alarm, AlarmFilter, AlarmPriority, AlarmState, ApiKeyEntry, BoardItem, BoardModel,
-    BundledTiles, CalendarEntry, CalendarModel, CalendarTime, CanvasBox, CommandModel,
-    ComposerModel, DateValue, DocumentMeta, GeoPoint, KanbanColumn, LineSelection, MapView,
-    MascotState, MediaItem, MediaKind, MediaUploadModel, MediaViewMode, MegaMenuModel, Mesh,
-    OrbitCamera, ReactionItem, RichTextEditor, RichTextModel, SliderModel, TerminalLine,
-    TerminalModel, Tone, VoiceState, WorkspaceModel, WorkspaceTab,
+    Alarm, AlarmFilter, AlarmPriority, AlarmState, AnsiTerminalModel, ApiKeyEntry, BoardItem,
+    BoardModel, BundledTiles, CalendarEntry, CalendarModel, CalendarTime, CanvasBox, CommandModel,
+    ComposerModel, CursorStyle, DateValue, DocumentMeta, GeoPoint, KanbanColumn, LineSelection,
+    MapView, MascotState, MediaItem, MediaKind, MediaUploadModel, MediaViewMode, MegaMenuModel,
+    Mesh, OrbitCamera, ReactionItem, RichTextEditor, RichTextModel, ShellVizModel, SliderModel,
+    TerminalLine, TerminalModel, Tone, VoiceState, WorkspaceModel, WorkspaceTab,
 };
 use weft_md::Markdown;
 
@@ -97,6 +98,13 @@ pub struct ModulesAState {
     pub meta_applied: DocumentMeta,
     pub editor: String,
     pub terminal: TerminalModel,
+    pub ansi_term: AnsiTerminalModel,
+    pub ansi_preview: AnsiTerminalModel,
+    pub ansi_cursor: CursorStyle,
+    pub ansi_last_event: String,
+    pub shell_viz: ShellVizModel,
+    pub shell_viz_preview: ShellVizModel,
+    pub shell_viz_last: String,
     pub inspector_filter: String,
     pub inspector_closed: Vec<String>,
     pub opacity: SliderModel,
@@ -269,6 +277,13 @@ impl Default for ModulesAState {
                 TerminalLine::output("   Compiling weft-kit v0.1.0"),
                 TerminalLine::toned(Tone::Success, "    Finished dev profile in 4.2s"),
             ]),
+            ansi_term: terminal_views::sample_ansi_model(),
+            ansi_preview: terminal_views::sample_ansi_preview(),
+            ansi_cursor: CursorStyle::Block,
+            ansi_last_event: "No terminal action yet".into(),
+            shell_viz: terminal_views::sample_shell_viz_model(),
+            shell_viz_preview: terminal_views::sample_shell_viz_model(),
+            shell_viz_last: "Step 2 selected".into(),
             inspector_filter: String::new(),
             inspector_closed: Vec::new(),
             opacity: SliderModel::new(0.8),
@@ -374,6 +389,8 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "schema" => code::schema(s, cx),
         "code-editor" => code::code_editor(s, cx),
         "terminal" => code::terminal(s, cx),
+        "ansi-terminal" => terminal_views::ansi_terminal(s, cx),
+        "shell-viz" => terminal_views::shell_viz(s, cx),
         "inspector" => apps::inspector(s, cx),
         "node-graph" => spatial::node_graph(s, cx),
         "schematic" => spatial::schematic(s, cx),

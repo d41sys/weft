@@ -15,6 +15,7 @@ path = "gallery/main.rs"
 [dependencies]
 weft = { package = "weft-core", version = "0.1.0", path = "../core", default-features = false }
 weft-md.workspace = true
+weft-tsp.workspace = true
 
 [dev-dependencies]
 accesskit.workspace = true

@@ -51,6 +51,7 @@ mod ai_ops;
 mod alignment_matrix;
 mod angle_slider;
 mod animation;
+mod ansi_terminal;
 mod app_patterns;
 mod arrow;
 mod avatar;
@@ -199,6 +200,7 @@ mod select;
 mod selection;
 mod settings;
 mod shaders;
+mod shell_viz;
 mod shortcut_recorder;
 mod showcase;
 mod showcase_blocks;
@@ -278,6 +280,11 @@ pub use angle_slider::AngleSlider;
 pub use animation::{
     Animation, AnimationModel, AnimationPreset, AnimationTiming, AnimationTrigger, SlideFrom,
     animation_start,
+};
+pub use ansi_terminal::{
+    AnsiTerminal, AnsiTerminalLabels, AnsiTerminalModel, CursorStyle, encode_key_event,
+    encode_paste_bytes, ensure_ansi_contrast, resolve_ansi_color, resolve_cell_colors,
+    safe_open_url,
 };
 pub use app_patterns::{
     AnchorToc, BillingCycle, CommentEntry, CommentThread, CommentThreadLabels, NavigationRail,
@@ -514,6 +521,7 @@ pub use shaders::{
     ShaderBackdrop, ShaderCategory, ShaderPreset, ShaderStudio, ShaderSwatch, bayer_4x4,
     shader_snippet,
 };
+pub use shell_viz::{ShellViz, ShellVizLabels, ShellVizModel, compute_indent_level};
 pub use shortcut_recorder::{ShortcutChord, ShortcutRecorder, ShortcutRecorderModel};
 pub use showcase::{
     AspectRatio, AvatarGroup, Carousel, Rating, StatCard, StepItem, StepState, Steps,
@@ -878,6 +886,11 @@ pub mod modules {
         checkpoint_delta_summary, context_utilization_pct, filter_test_cases, fmt_tokens,
         test_pass_rate,
     };
+    pub use crate::ansi_terminal::{
+        AnsiTerminal, AnsiTerminalLabels, AnsiTerminalModel, CursorStyle, encode_key_event,
+        encode_paste_bytes, ensure_ansi_contrast, resolve_ansi_color, resolve_cell_colors,
+        safe_open_url,
+    };
     pub use crate::app_patterns::{
         AnchorToc, BillingCycle, CommentEntry, CommentThread, CommentThreadLabels, NavigationRail,
         NotifFilter, NotificationCenter, NotificationCenterLabels, NotificationItem, PricingTable,
@@ -956,6 +969,7 @@ pub mod modules {
     };
     pub use crate::settings::SettingsBlocks;
     pub use crate::settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
+    pub use crate::shell_viz::{ShellViz, ShellVizLabels, ShellVizModel, compute_indent_level};
     pub use crate::social::{
         ShareButton, ShareTarget, ShareVia, SocialLink, SocialLinks, encode_uri_component,
         share_intent,

@@ -4,7 +4,8 @@
 //! - `kit`: ready-made accessible UI components (`weft::kit`).
 //! - `md`: streaming Markdown, syntax highlighting, and diagrams (`weft::md`).
 //! - `media`: native video, audio playback, and microphone recording (`AVFoundation` / `MediaFoundation` / Web).
-//! - `full`: enables `kit`, `md`, and `media`.
+//! - `tsp`: Terminal Surface Protocol, VT500/ANSI screen, and ShellViz model (`weft::tsp`).
+//! - `full`: enables `kit`, `md`, `media`, and `tsp`.
 //!
 //! ```no_run
 //! use weft::prelude::*;
@@ -34,6 +35,11 @@ pub use weft_kit as kit;
 /// Streaming Markdown, syntax highlighting, and diagram rendering (enabled by the `md` feature).
 #[cfg(feature = "md")]
 pub use weft_md as md;
+
+/// Terminal Surface Protocol, VT500/ANSI screen, and ShellViz presentation model (enabled by the
+/// `tsp` feature).
+#[cfg(feature = "tsp")]
+pub use weft_tsp as tsp;
 
 /// Common types, layout builders, and widgets for everyday Weft applications.
 pub mod prelude {

@@ -1,0 +1,75 @@
+# AnsiTerminal and ShellViz live interaction checks.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/ansi-shell-viz.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:modules
+settle
+press nav:/modules/ansi-terminal
+settle
+expect page-ansi-terminal w > 600
+expect ansi-term-main w > 400
+
+# Switch cursor style and copy terminal output.
+press ansi-cursor-style:1
+settle
+press ansi-term-main:copy
+settle
+expect ansi-last-event text = "Copied terminal output"
+
+# Forward keyboard input to the focused terminal viewport.
+focus ansi-term-main:viewport
+key ArrowUp
+settle
+expect ansi-last-event text = "Sent 3 bytes to PTY"
+
+# Expand and collapse the preview disclosure.
+press ansi-term-preview:expand
+settle
+expect ansi-term-preview:expand label = "Show less"
+press ansi-term-preview:expand
+settle
+expect ansi-term-preview:expand label = "Show all lines"
+
+# Switch to ShellViz and exercise mode, layer, row selection, inspector, and playback controls.
+press nav:/modules/shell-viz
+settle
+expect page-shell-viz w > 600
+expect shell-viz-main w > 400
+expect shell-viz-main:inspector w > 300
+
+press shell-viz-main:mode:1
+settle
+expect shell-viz-last text = "Mode: pseudo"
+
+press shell-viz-main:layer:unwrap
+settle
+expect shell-viz-last text = "Layers: color=true inline=true idioms=true effects=true unwrap=true"
+
+press shell-viz-main:layer:color
+settle
+expect shell-viz-last text = "Layers: color=false inline=true idioms=true effects=true unwrap=true"
+
+press shell-viz-main:item:3
+settle
+expect shell-viz-last text = "Selected step 4"
+expect shell-viz-main:inspector w > 300
+
+press shell-viz-main:step-forward
+settle
+expect shell-viz-main:inspector w > 300
+
+press shell-viz-main:reset
+settle
+press shell-viz-main:play
+tick 250
+press shell-viz-main:play
+settle
+
+# Expand compact preview embed.
+press shell-viz-preview:expand
+settle
+expect shell-viz-preview:expand label = "Show fewer steps"
