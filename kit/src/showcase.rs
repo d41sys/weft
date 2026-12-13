@@ -5,8 +5,8 @@ use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Adjust, Align, Builtin, Cap, Cursor, Cx, El, Join, Key, KeyEvent, Path, Point, Rect, Role,
-    col, el, path, row, text,
+    Act, Adjust, Align, Builtin, Cap, Current, Cursor, Cx, El, Join, Key, KeyEvent, Path, Point,
+    Rect, Role, col, el, path, row, text,
 };
 
 use crate::avatar::Avatar;
@@ -602,6 +602,7 @@ impl<S: 'static> Steps<S> {
                     label_col.child(text(cap).font_size(t.text.xs.size).color(c.text_muted));
             }
             let item_row = row()
+                .key(format!("{key}:st{i}"))
                 .align(Align::Center)
                 .gap(8.0)
                 .child(dot)
@@ -611,7 +612,6 @@ impl<S: 'static> Steps<S> {
                 pressable(
                     t,
                     item_row
-                        .key(format!("{key}:st{i}"))
                         .role(Role::Button)
                         .press(t, Press::Standard)
                         .label(title_text)
@@ -624,6 +624,11 @@ impl<S: 'static> Steps<S> {
                 )
             } else {
                 item_row
+            };
+            let node = if step.state == StepState::Current {
+                node.current_kind(Current::Step)
+            } else {
+                node
             };
             bar = bar.child(node);
             if i + 1 < total {

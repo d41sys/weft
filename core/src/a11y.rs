@@ -122,6 +122,36 @@ impl SortOrder {
     }
 }
 
+/// Which kind of current item an element represents within a set (`El::current_kind`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Current {
+    /// The current page within a set of pages (navigation bar, pagination).
+    Page,
+    /// The current step within a multi-step process or stepper.
+    Step,
+    /// The current location within a breadcrumb or path hierarchy.
+    Location,
+    /// The current date within a calendar or date grid.
+    Date,
+    /// The current time within a schedule or time picker.
+    Time,
+    /// The current item within a general set.
+    Item,
+}
+
+impl Current {
+    pub(crate) fn to_ak(self) -> accesskit::AriaCurrent {
+        match self {
+            Current::Page => accesskit::AriaCurrent::Page,
+            Current::Step => accesskit::AriaCurrent::Step,
+            Current::Location => accesskit::AriaCurrent::Location,
+            Current::Date => accesskit::AriaCurrent::Date,
+            Current::Time => accesskit::AriaCurrent::Time,
+            Current::Item => accesskit::AriaCurrent::True,
+        }
+    }
+}
+
 /// What an element says to assistive tools beyond its role, label and handlers.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct A11yProps {
@@ -138,8 +168,9 @@ pub(crate) struct A11yProps {
     pub required: bool,
     /// Things around it are out of reach while it is there.
     pub modal: bool,
-    /// The one of its kind that is where the person is: the last crumb of a trail.
-    pub current: bool,
+    /// The one of its kind that is where the person is: the last crumb of a trail, the active
+    /// page, or the active step.
+    pub current: Option<Current>,
     pub busy: bool,
     /// The way it runs: `Some(true)` up and down, `Some(false)` left and right.
     pub vertical: Option<bool>,
@@ -254,10 +285,21 @@ impl<S> El<S> {
         self
     }
 
-    /// The one of its set that is where the person is.
+    /// The one of its set that is where the person is (defaults to [`Current::Page`]).
+    ///
+    /// Use [`El::current_kind`] when a more specific kind such as [`Current::Step`] or
+    /// [`Current::Location`] applies.
     #[track_caller]
     pub fn current(mut self) -> Self {
-        self.p().a11y.current = true;
+        self.p().a11y.current = Some(Current::Page);
+        self
+    }
+
+    /// Marks the element as the current item of `kind` within its set (for example,
+    /// [`Current::Step`] in a stepper or [`Current::Location`] in a breadcrumb trail).
+    #[track_caller]
+    pub fn current_kind(mut self, kind: Current) -> Self {
+        self.p().a11y.current = Some(kind);
         self
     }
 
@@ -950,7 +992,7 @@ fn states(node: &Node, focused: bool) -> Vec<&'static str> {
     if node.is_hidden() {
         out.push("hidden");
     }
-    if node.aria_current().is_some() {
+    if matches!(node.aria_current(), Some(c) if c != accesskit::AriaCurrent::False) {
         out.push("current");
     }
     if node.is_disabled() {
@@ -1122,6 +1164,20 @@ pub(crate) fn dump(
         {
             o.insert("active".into(), json!(k));
         }
+        if let Some(c) = node.aria_current()
+            && c != accesskit::AriaCurrent::False
+        {
+            let kind = match c {
+                accesskit::AriaCurrent::True => "item",
+                accesskit::AriaCurrent::Page => "page",
+                accesskit::AriaCurrent::Step => "step",
+                accesskit::AriaCurrent::Location => "location",
+                accesskit::AriaCurrent::Date => "date",
+                accesskit::AriaCurrent::Time => "time",
+                accesskit::AriaCurrent::False => unreachable!(),
+            };
+            o.insert("current".into(), json!(kind));
+        }
         if let Some(b) = node.bounds() {
             o.insert(
                 "bounds".into(),
@@ -1167,7 +1223,7 @@ pub(crate) fn dump(
 
 /// The fields `expect-a11y` reads.
 pub(crate) const FIELDS: &str = "role name value description states actions set_size position row_index column_index row_count column_count \
-     now min max step level x y w h role_description popup autocomplete sort active controls labelled_by described_by custom_actions";
+     now min max step level x y w h role_description popup autocomplete sort active current controls labelled_by described_by custom_actions";
 
 fn find<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
     if node.get("key").and_then(Value::as_str) == Some(key) {
@@ -1242,7 +1298,7 @@ pub(crate) fn check(
             "states" | "actions" | "controls" | "labelled_by" | "described_by"
             | "custom_actions" => (list(field).join(","), Some(list(field))),
             "role" | "name" | "value" | "description" | "role_description" | "popup"
-            | "autocomplete" | "sort" | "active" => (text(field), None),
+            | "autocomplete" | "sort" | "active" | "current" => (text(field), None),
             other => return Err(format!("`{other}` is not a field; the fields are {FIELDS}")),
         };
         let ok = match (op, &items) {

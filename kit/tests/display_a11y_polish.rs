@@ -3,12 +3,12 @@
 
 #![forbid(unsafe_code)]
 
-use accesskit::{Live as AkLive, Node, Role as AkRole};
+use accesskit::{AriaCurrent, Live as AkLive, Node, Role as AkRole};
 use serde_json::Value;
 use weft::{Builtin, Cx, El, Runtime, col};
 use weft_kit::{
-    Breadcrumb, Note, NoteStepStatus, Presence, Tag, TagSize, Timeline, TimelineItem, Tone, User,
-    UserSize, WorkflowState,
+    Breadcrumb, Note, NoteStepStatus, Presence, StepItem, StepState, Steps, Tag, TagSize, Timeline,
+    TimelineItem, Tone, User, UserSize, WorkflowState,
 };
 
 fn visible_images(nodes: &[(accesskit::NodeId, Node)]) -> Vec<&Node> {
@@ -87,6 +87,7 @@ fn breadcrumb_hides_decorative_chevron_separators_from_accesskit() {
     let home = find_json_key(&tree, "crumbs:0").expect("first crumb");
     assert_eq!(home["role"], "link");
     assert_eq!(home["name"], "Home");
+    assert!(home.get("current").is_none());
 
     let current = find_json_key(&tree, "crumbs:2").expect("current crumb");
     assert!(
@@ -95,9 +96,121 @@ fn breadcrumb_hides_decorative_chevron_separators_from_accesskit() {
             .is_some_and(|s| s.iter().any(|v| v == "current")),
         "last crumb must retain aria-current"
     );
+    assert_eq!(
+        current["current"], "location",
+        "last crumb must expose Current::Location"
+    );
+    let current_id = current["id"].as_u64().expect("current crumb node id");
+    let current_ak = update
+        .nodes
+        .iter()
+        .find(|(id, _)| id.0 == current_id)
+        .map(|(_, n)| n)
+        .expect("current crumb in AccessKit tree");
+    assert_eq!(current_ak.aria_current(), Some(AriaCurrent::Location));
 
     assert!(rt.press_key("crumbs:1"));
     assert_eq!(rt.state().path, ["Home", "Projects"]);
+}
+
+#[test]
+fn steps_exposes_current_step_for_interactive_and_static_steppers() {
+    struct State {
+        active: usize,
+    }
+
+    fn view(s: &State, cx: &Cx) -> El<State> {
+        let wizard_items = ["Account", "Team", "Plan"]
+            .into_iter()
+            .enumerate()
+            .map(|(i, title)| {
+                let st = if i < s.active {
+                    StepState::Done
+                } else if i == s.active {
+                    StepState::Current
+                } else {
+                    StepState::Upcoming
+                };
+                StepItem::new(title, st)
+            });
+        col()
+            .w(600.0)
+            .gap(16.0)
+            .child(
+                Steps::new("wiz", wizard_items)
+                    .on_select(|st: &mut State, _, i| st.active = i)
+                    .build(cx),
+            )
+            .child(
+                Steps::new(
+                    "deploy",
+                    [
+                        StepItem::new("Build", StepState::Done),
+                        StepItem::new("Test", StepState::Done),
+                        StepItem::new("Deploy", StepState::Current),
+                    ],
+                )
+                .build(cx),
+            )
+    }
+
+    let mut rt = Runtime::new(State { active: 1 }, view, (600.0, 240.0), 1.0, false);
+    rt.frame();
+
+    let update = rt.a11y_tree_update();
+    let ak_by_id: std::collections::HashMap<u64, &Node> =
+        update.nodes.iter().map(|(id, n)| (id.0, n)).collect();
+    let tree = rt.a11y_json().expect("a11y tree");
+
+    for (key, is_current) in [
+        ("wiz:st0", false),
+        ("wiz:st1", true),
+        ("wiz:st2", false),
+        ("deploy:st0", false),
+        ("deploy:st1", false),
+        ("deploy:st2", true),
+    ] {
+        let item = find_json_key(&tree, key).unwrap_or_else(|| panic!("missing step `{key}`"));
+        let has_current = item["states"]
+            .as_array()
+            .is_some_and(|s| s.iter().any(|v| v == "current"));
+        let id = item["id"].as_u64().expect("step node id");
+        if is_current {
+            assert!(has_current, "{key} must include `current` in states");
+            assert_eq!(
+                item["current"], "step",
+                "{key} must expose `current = step`"
+            );
+            assert_eq!(
+                ak_by_id[&id].aria_current(),
+                Some(AriaCurrent::Step),
+                "{key}"
+            );
+        } else {
+            assert!(!has_current, "{key} must not include `current` in states");
+            assert!(item.get("current").is_none(), "{key} must omit `current`");
+            assert_eq!(ak_by_id[&id].aria_current(), None, "{key}");
+        }
+    }
+
+    // Selecting another step moves Current::Step to the newly active step.
+    assert!(rt.press_key("wiz:st2"));
+    rt.frame();
+    let update = rt.a11y_tree_update();
+    let ak_by_id: std::collections::HashMap<u64, &Node> =
+        update.nodes.iter().map(|(id, n)| (id.0, n)).collect();
+    let tree = rt.a11y_json().expect("a11y tree");
+
+    let prev = find_json_key(&tree, "wiz:st1").expect("previous step");
+    assert!(prev.get("current").is_none());
+    assert_eq!(ak_by_id[&prev["id"].as_u64().unwrap()].aria_current(), None);
+
+    let next = find_json_key(&tree, "wiz:st2").expect("new current step");
+    assert_eq!(next["current"], "step");
+    assert_eq!(
+        ak_by_id[&next["id"].as_u64().unwrap()].aria_current(),
+        Some(AriaCurrent::Step)
+    );
 }
 
 #[test]
