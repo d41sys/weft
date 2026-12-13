@@ -1,0 +1,9 @@
+$email = ""
+$site = ""
+$age = 20
+$code = ""
+root = Form("signup", [f_email, f_site, f_age, f_code], "Create Account", @ToAssistant("Submit signup"))
+f_email = Input("email", "you@example.com", "email", { required: true, email: true, max_len: 120 }, $email)
+f_site = Input("website", "https://weft.dev", "url", { url: true }, $site)
+f_age = Input("age", "18..120", "number", { min: 18, max: 120 }, $age)
+f_code = Input("code", "AB-123", "text", { required: true, min_len: 4, max_len: 12, pattern: "^[A-Z]{2}-[0-9]+$" }, $code)

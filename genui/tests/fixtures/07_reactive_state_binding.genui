@@ -1,0 +1,8 @@
+$filter = "open"
+$count = 1
+root = Stack([field, summary, actions])
+field = Input("filter", "Search...", "text", null, $filter)
+summary = Text(@Concat("Filter=", $filter, " Count=", $count))
+actions = Buttons([inc_btn, rst_btn])
+inc_btn = Button("Set Two", @Set($count, 2), "primary")
+rst_btn = Button("Reset Count", @Reset($count), "secondary")

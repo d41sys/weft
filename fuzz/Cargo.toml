@@ -12,6 +12,7 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 weft-core = { path = "../core", default-features = false }
+weft-genui = { path = "../genui" }
 weft-md = { path = "../md" }
 weft-platform = { path = "../platform", default-features = false }
 weft-tsp = { path = "../tsp" }
@@ -54,6 +55,13 @@ bench = false
 [[bin]]
 name = "ansi_screen"
 path = "fuzz_targets/ansi_screen.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "genui_lang"
+path = "fuzz_targets/genui_lang.rs"
 test = false
 doc = false
 bench = false

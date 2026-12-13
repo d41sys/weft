@@ -1,0 +1,5 @@
+# Forward references and last-definition-wins override
+root = Stack([a, b], "vertical", "sm")
+a = Text("v1")
+a = Text("v2", "md", "info")
+b = Tag("ok", "success")

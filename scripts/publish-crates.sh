@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Stage, package, verify, and (optionally) publish Weft's 12-crate library closure
-# (`weft-ui` and eleven `weft-ui-*` internal crates) to crates.io without modifying any
+# Stage, package, verify, and (optionally) publish Weft's 13-crate library closure
+# (`weft-ui` and twelve `weft-ui-*` internal crates) to crates.io without modifying any
 # committed manifest in the repository.
 #
 # Usage:
@@ -18,9 +18,9 @@ usage() {
 Usage: scripts/publish-crates.sh --version <semver> [options]
 
 Stages a clean git archive of <rev> outside the repository, rewrites only the
-staged manifests for the 12-crate Weft library closure (`weft-ui` and eleven
+staged manifests for the 13-crate Weft library closure (`weft-ui` and twelve
 `weft-ui-*` internal crates), scans for public-repo hygiene and secrets,
-packages all 12 .crate archives in topological order, verifies an isolated
+packages all 13 .crate archives in topological order, verifies an isolated
 unpacked consumer build (including `kit`, `md`, and `weft-ui-text`), and
 publishes only when --publish is explicitly passed.
 
@@ -133,11 +133,12 @@ fi
 
 export CARGO_TARGET_DIR="$TARGET_DIR"
 
-# 12-crate library closure in topological publish order:
+# 13-crate library closure in topological publish order:
 #   folder|repo_package|published_name|lib_name|license|fallback_description
 CRATES=(
   "base|weft-base|weft-ui-base|weft_base|Apache-2.0|Geometry, color, gamut, and development environment primitives."
   "tsp|weft-tsp|weft-ui-tsp|weft_tsp|Apache-2.0|Terminal Surface Protocol v1 parser, document model, VT100/ANSI screen, and replay tape."
+  "genui|weft-genui|weft-ui-genui|weft_genui|Apache-2.0|Pure-Rust streaming generative UI DSL, schema registry, reactive store, prompt compiler, and JSON surface interop."
   "catalog|weft-catalog|weft-ui-catalog|weft_catalog|Apache-2.0|Message catalogs in JSON: reading them, and checking them when an app is built."
   "edit|weft-edit|weft-ui-edit|weft_edit|Apache-2.0|Grapheme-aware text editing buffer, undo history, selections, and marks."
   "anim|weft-anim|weft-ui-anim|weft_anim|Apache-2.0|Analytic springs, easings, and motion curves for Weft."
