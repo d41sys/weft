@@ -162,14 +162,7 @@ fn steps_exposes_current_step_for_interactive_and_static_steppers() {
         update.nodes.iter().map(|(id, n)| (id.0, n)).collect();
     let tree = rt.a11y_json().expect("a11y tree");
 
-    for (key, is_current) in [
-        ("wiz:st0", false),
-        ("wiz:st1", true),
-        ("wiz:st2", false),
-        ("deploy:st0", false),
-        ("deploy:st1", false),
-        ("deploy:st2", true),
-    ] {
+    for (key, is_current) in [("wiz:st0", false), ("wiz:st1", true), ("wiz:st2", false)] {
         let item = find_json_key(&tree, key).unwrap_or_else(|| panic!("missing step `{key}`"));
         let has_current = item["states"]
             .as_array()
@@ -190,6 +183,41 @@ fn steps_exposes_current_step_for_interactive_and_static_steppers() {
             assert!(!has_current, "{key} must not include `current` in states");
             assert!(item.get("current").is_none(), "{key} must omit `current`");
             assert_eq!(ak_by_id[&id].aria_current(), None, "{key}");
+        }
+    }
+
+    // Static stepper (`deploy`): only the active `Deploy` step node carries `Current::Step`.
+    let deploy = find_json_key(&tree, "deploy").expect("static deploy stepper");
+    let deploy_kids = deploy["children"]
+        .as_array()
+        .expect("static deploy stepper children");
+    let current_static: Vec<&Value> = deploy_kids
+        .iter()
+        .filter(|child| {
+            child["states"]
+                .as_array()
+                .is_some_and(|s| s.iter().any(|v| v == "current"))
+        })
+        .collect();
+    assert_eq!(
+        current_static.len(),
+        1,
+        "exactly one static step node must carry `current` state"
+    );
+    assert_eq!(current_static[0]["current"], "step");
+    let static_id = current_static[0]["id"].as_u64().expect("static step id");
+    assert_eq!(ak_by_id[&static_id].aria_current(), Some(AriaCurrent::Step));
+    let mut static_texts = Vec::new();
+    collect_visible_texts(current_static[0], &mut static_texts);
+    assert!(
+        static_texts.iter().any(|t| t == "Deploy"),
+        "current static step node must wrap the active step title, got {static_texts:?}"
+    );
+    for child in deploy_kids {
+        let id = child["id"].as_u64().expect("child id");
+        if id != static_id {
+            assert!(child.get("current").is_none());
+            assert_eq!(ak_by_id[&id].aria_current(), None);
         }
     }
 

@@ -602,7 +602,6 @@ impl<S: 'static> Steps<S> {
                     label_col.child(text(cap).font_size(t.text.xs.size).color(c.text_muted));
             }
             let item_row = row()
-                .key(format!("{key}:st{i}"))
                 .align(Align::Center)
                 .gap(8.0)
                 .child(dot)
@@ -612,6 +611,7 @@ impl<S: 'static> Steps<S> {
                 pressable(
                     t,
                     item_row
+                        .key(format!("{key}:st{i}"))
                         .role(Role::Button)
                         .press(t, Press::Standard)
                         .label(title_text)
