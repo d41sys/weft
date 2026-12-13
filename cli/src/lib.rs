@@ -444,21 +444,21 @@ pub fn run(cmd: Cmd) -> Result<(), String> {
             dark,
             tree,
             release,
-        } => run_snap(
-            &out,
-            package.as_deref(),
-            bin.as_deref(),
-            example.as_deref(),
-            size.as_deref(),
-            at.as_deref(),
+        } => run_snap(&SnapOpts {
+            out: &out,
+            package: package.as_deref(),
+            bin: bin.as_deref(),
+            example: example.as_deref(),
+            size: size.as_deref(),
+            at: at.as_deref(),
             strip,
             frames,
-            every.as_deref(),
+            every: every.as_deref(),
             cols,
             dark,
             tree,
             release,
-        ),
+        }),
         Cmd::Check { root, fast } => run_check(root.as_deref(), fast),
     }
 }
@@ -754,94 +754,78 @@ fn run_dev(
     }
 }
 
-#[allow(clippy::too_many_arguments)]
-fn build_snap_cargo_args(
-    out: &Path,
-    package: Option<&str>,
-    bin: Option<&str>,
-    example: Option<&str>,
-    size: Option<&str>,
-    at: Option<&str>,
+struct SnapOpts<'a> {
+    out: &'a Path,
+    package: Option<&'a str>,
+    bin: Option<&'a str>,
+    example: Option<&'a str>,
+    size: Option<&'a str>,
+    at: Option<&'a str>,
     strip: bool,
     frames: Option<u32>,
-    every: Option<&str>,
+    every: Option<&'a str>,
     cols: Option<u32>,
     dark: bool,
     tree: bool,
     release: bool,
-) -> Vec<std::ffi::OsString> {
+}
+
+fn build_snap_cargo_args(opts: &SnapOpts<'_>) -> Vec<std::ffi::OsString> {
     let mut args: Vec<std::ffi::OsString> = vec!["run".into()];
-    if release {
+    if opts.release {
         args.push("--release".into());
     }
-    if let Some(p) = package {
+    if let Some(p) = opts.package {
         args.push("-p".into());
         args.push(p.into());
     }
-    if let Some(b) = bin {
+    if let Some(b) = opts.bin {
         args.push("--bin".into());
         args.push(b.into());
     }
-    if let Some(e) = example {
+    if let Some(e) = opts.example {
         args.push("--example".into());
         args.push(e.into());
     }
     args.push("--".into());
-    if strip {
+    if opts.strip {
         args.push("--strip".into());
-        args.push(out.as_os_str().to_os_string());
-        if let Some(n) = frames {
+        args.push(opts.out.as_os_str().to_os_string());
+        if let Some(n) = opts.frames {
             args.push("--frames".into());
             args.push(n.to_string().into());
         }
-        if let Some(ev) = every {
+        if let Some(ev) = opts.every {
             args.push("--every".into());
             args.push(ev.into());
         }
-        if let Some(c) = cols {
+        if let Some(c) = opts.cols {
             args.push("--cols".into());
             args.push(c.to_string().into());
         }
     } else {
         args.push("--snap".into());
-        args.push(out.as_os_str().to_os_string());
+        args.push(opts.out.as_os_str().to_os_string());
     }
-    if let Some(a) = at {
+    if let Some(a) = opts.at {
         args.push("--at".into());
         args.push(a.into());
     }
-    if let Some(s) = size {
+    if let Some(s) = opts.size {
         args.push("--size".into());
         args.push(s.into());
     }
-    if dark {
+    if opts.dark {
         args.push("--dark".into());
     }
-    if tree {
+    if opts.tree {
         args.push("--tree".into());
     }
     args
 }
 
-#[allow(clippy::too_many_arguments)]
-fn run_snap(
-    out: &Path,
-    package: Option<&str>,
-    bin: Option<&str>,
-    example: Option<&str>,
-    size: Option<&str>,
-    at: Option<&str>,
-    strip: bool,
-    frames: Option<u32>,
-    every: Option<&str>,
-    cols: Option<u32>,
-    dark: bool,
-    tree: bool,
-    release: bool,
-) -> Result<(), String> {
-    let args = build_snap_cargo_args(
-        out, package, bin, example, size, at, strip, frames, every, cols, dark, tree, release,
-    );
+fn run_snap(opts: &SnapOpts<'_>) -> Result<(), String> {
+    let args = build_snap_cargo_args(opts);
     let status = Command::new("cargo")
         .args(&args)
         .status()
@@ -1122,21 +1106,21 @@ mod tests {
 
     #[test]
     fn snap_forwarding_switches_between_snap_and_strip_mutually_exclusively() {
-        let snap_args: Vec<String> = build_snap_cargo_args(
-            Path::new("one.png"),
-            Some("weft-core"),
-            None,
-            Some("hello"),
-            Some("640x420"),
-            Some("0.5"),
-            false,
-            None,
-            None,
-            None,
-            true,
-            false,
-            false,
-        )
+        let snap_args: Vec<String> = build_snap_cargo_args(&SnapOpts {
+            out: Path::new("one.png"),
+            package: Some("weft-core"),
+            bin: None,
+            example: Some("hello"),
+            size: Some("640x420"),
+            at: Some("0.5"),
+            strip: false,
+            frames: None,
+            every: None,
+            cols: None,
+            dark: true,
+            tree: false,
+            release: false,
+        })
         .into_iter()
         .map(|s| s.to_string_lossy().into_owned())
         .collect();
@@ -1144,21 +1128,21 @@ mod tests {
         assert!(!snap_args.contains(&"--strip".to_string()));
         assert!(snap_args.windows(2).any(|w| w == ["--at", "0.5"]));
 
-        let strip_args: Vec<String> = build_snap_cargo_args(
-            Path::new("grid.png"),
-            Some("weft-core"),
-            None,
-            Some("hello"),
-            None,
-            Some("0.25"),
-            true,
-            Some(4),
-            Some("0.15"),
-            Some(2),
-            false,
-            true,
-            true,
-        )
+        let strip_args: Vec<String> = build_snap_cargo_args(&SnapOpts {
+            out: Path::new("grid.png"),
+            package: Some("weft-core"),
+            bin: None,
+            example: Some("hello"),
+            size: None,
+            at: Some("0.25"),
+            strip: true,
+            frames: Some(4),
+            every: Some("0.15"),
+            cols: Some(2),
+            dark: false,
+            tree: true,
+            release: true,
+        })
         .into_iter()
         .map(|s| s.to_string_lossy().into_owned())
         .collect();

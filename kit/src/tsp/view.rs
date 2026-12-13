@@ -419,39 +419,36 @@ fn render_surface<S: 'static>(ctx: &mut RenderCtx<'_, S>, show_header: bool, cx:
         None
     };
 
+    let regions = SurfaceRegions {
+        main: main_nodes,
+        aside: aside_nodes,
+        dock: dock_nodes,
+        layer: layer_nodes,
+    };
+
     match mode {
         SurfaceMode::Screen => render_surface_screen(
             &surface_key,
             surface_title,
             header_el,
-            main_nodes,
-            aside_nodes,
-            dock_nodes,
-            layer_nodes,
+            regions,
             ctx.labels,
             cx,
         ),
-        SurfaceMode::Inline => render_surface_inline(
-            surface_key,
-            surface_title,
-            header_el,
-            main_nodes,
-            aside_nodes,
-            dock_nodes,
-            layer_nodes,
-            cx,
-        ),
-        SurfaceMode::Flow => render_surface_flow(
-            surface_key,
-            surface_title,
-            header_el,
-            main_nodes,
-            aside_nodes,
-            dock_nodes,
-            layer_nodes,
-            cx,
-        ),
+        SurfaceMode::Inline => {
+            render_surface_inline(surface_key, surface_title, header_el, regions, cx)
+        }
+        SurfaceMode::Flow => {
+            render_surface_flow(surface_key, surface_title, header_el, regions, cx)
+        }
     }
+}
+
+struct SurfaceRegions<S> {
+    main: Vec<El<S>>,
+    aside: Vec<El<S>>,
+    dock: Vec<El<S>>,
+    layer: Vec<El<S>>,
 }
 
 #[inline(never)]
@@ -509,18 +506,20 @@ fn render_surface_header<S: 'static>(
 }
 
 #[inline(never)]
-#[allow(clippy::too_many_arguments)]
 fn render_surface_screen<S: 'static>(
     surface_key: &str,
     surface_title: String,
     header_el: Option<El<S>>,
-    main_nodes: Vec<El<S>>,
-    aside_nodes: Vec<El<S>>,
-    dock_nodes: Vec<El<S>>,
-    layer_nodes: Vec<El<S>>,
+    regions: SurfaceRegions<S>,
     labels: &TerminalSurfacesLabels,
     cx: &Cx,
 ) -> El<S> {
+    let SurfaceRegions {
+        main: main_nodes,
+        aside: aside_nodes,
+        dock: dock_nodes,
+        layer: layer_nodes,
+    } = regions;
     let t = cx.theme();
     let c = &t.colors;
     let main_col = col()
@@ -622,17 +621,19 @@ fn render_surface_screen<S: 'static>(
 }
 
 #[inline(never)]
-#[allow(clippy::too_many_arguments)]
 fn render_surface_inline<S: 'static>(
     surface_key: String,
     surface_title: String,
     header_el: Option<El<S>>,
-    main_nodes: Vec<El<S>>,
-    aside_nodes: Vec<El<S>>,
-    dock_nodes: Vec<El<S>>,
-    layer_nodes: Vec<El<S>>,
+    regions: SurfaceRegions<S>,
     cx: &Cx,
 ) -> El<S> {
+    let SurfaceRegions {
+        main: main_nodes,
+        aside: aside_nodes,
+        dock: dock_nodes,
+        layer: layer_nodes,
+    } = regions;
     let t = cx.theme();
     let c = &t.colors;
     let mut body = col().w_full().gap(t.spacing.s2).pad(t.spacing.s3);
@@ -667,17 +668,19 @@ fn render_surface_inline<S: 'static>(
 }
 
 #[inline(never)]
-#[allow(clippy::too_many_arguments)]
 fn render_surface_flow<S: 'static>(
     surface_key: String,
     surface_title: String,
     header_el: Option<El<S>>,
-    main_nodes: Vec<El<S>>,
-    aside_nodes: Vec<El<S>>,
-    dock_nodes: Vec<El<S>>,
-    layer_nodes: Vec<El<S>>,
+    regions: SurfaceRegions<S>,
     cx: &Cx,
 ) -> El<S> {
+    let SurfaceRegions {
+        main: main_nodes,
+        aside: aside_nodes,
+        dock: dock_nodes,
+        layer: layer_nodes,
+    } = regions;
     let t = cx.theme();
     let c = &t.colors;
     let mut flow = col()

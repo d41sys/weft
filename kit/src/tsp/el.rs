@@ -1269,161 +1269,30 @@ fn render_el_node<S: 'static>(
         active_form_id
     };
 
+    let call = ElNodeCall {
+        node,
+        css: &css,
+        node_key,
+        wire_id: &wire_id,
+        current_form,
+        path,
+        depth,
+    };
     let built = match node.tag {
-        ElTag::Div => render_el_tag_div(
-            node,
-            &css,
-            node_key,
-            &wire_id,
-            current_form,
-            path,
-            depth,
-            ctx,
-            cx,
-        ),
-        ElTag::P => render_el_tag_p(
-            node,
-            &css,
-            node_key,
-            &wire_id,
-            current_form,
-            path,
-            depth,
-            ctx,
-            cx,
-        ),
-        ElTag::Span => render_el_tag_span(
-            node,
-            &css,
-            node_key,
-            &wire_id,
-            current_form,
-            path,
-            depth,
-            ctx,
-            cx,
-        ),
-        ElTag::Label => render_el_tag_label(
-            node,
-            &css,
-            node_key,
-            &wire_id,
-            current_form,
-            path,
-            depth,
-            ctx,
-            cx,
-        ),
-        ElTag::Form => render_el_tag_form(
-            node,
-            &css,
-            node_key,
-            &wire_id,
-            current_form,
-            path,
-            depth,
-            ctx,
-            cx,
-        ),
-        ElTag::Input => render_el_tag_input(
-            node,
-            &css,
-            node_key,
-            &wire_id,
-            current_form,
-            path,
-            depth,
-            ctx,
-            cx,
-        ),
-        ElTag::Checkbox => render_el_tag_checkbox(
-            node,
-            &css,
-            node_key,
-            &wire_id,
-            current_form,
-            path,
-            depth,
-            ctx,
-            cx,
-        ),
-        ElTag::Radio => render_el_tag_radio(
-            node,
-            &css,
-            node_key,
-            &wire_id,
-            current_form,
-            path,
-            depth,
-            ctx,
-            cx,
-        ),
-        ElTag::Button => render_el_tag_button(
-            node,
-            &css,
-            node_key,
-            &wire_id,
-            current_form,
-            path,
-            depth,
-            ctx,
-            cx,
-        ),
-        ElTag::Ul | ElTag::Ol => render_el_tag_ul_ol(
-            node,
-            &css,
-            node_key,
-            &wire_id,
-            current_form,
-            path,
-            depth,
-            ctx,
-            cx,
-        ),
-        ElTag::Li => render_el_tag_li(
-            node,
-            &css,
-            node_key,
-            &wire_id,
-            current_form,
-            path,
-            depth,
-            ctx,
-            cx,
-        ),
-        ElTag::A => render_el_tag_a(
-            node,
-            &css,
-            node_key,
-            &wire_id,
-            current_form,
-            path,
-            depth,
-            ctx,
-            cx,
-        ),
-        ElTag::Img => render_el_tag_img(
-            node,
-            &css,
-            node_key,
-            &wire_id,
-            current_form,
-            path,
-            depth,
-            ctx,
-            cx,
-        ),
-        ElTag::Table => render_el_tag_table(
-            node,
-            &css,
-            node_key,
-            &wire_id,
-            current_form,
-            path,
-            depth,
-            ctx,
-            cx,
-        ),
+        ElTag::Div => render_el_tag_div(call, ctx, cx),
+        ElTag::P => render_el_tag_p(call, ctx, cx),
+        ElTag::Span => render_el_tag_span(call, ctx, cx),
+        ElTag::Label => render_el_tag_label(call, ctx, cx),
+        ElTag::Form => render_el_tag_form(call, ctx, cx),
+        ElTag::Input => render_el_tag_input(call, ctx, cx),
+        ElTag::Checkbox => render_el_tag_checkbox(call, ctx, cx),
+        ElTag::Radio => render_el_tag_radio(call, ctx, cx),
+        ElTag::Button => render_el_tag_button(call, ctx, cx),
+        ElTag::Ul | ElTag::Ol => render_el_tag_ul_ol(call, ctx, cx),
+        ElTag::Li => render_el_tag_li(call, ctx, cx),
+        ElTag::A => render_el_tag_a(call, ctx, cx),
+        ElTag::Img => render_el_tag_img(call, ctx, cx),
+        ElTag::Table => render_el_tag_table(call, ctx, cx),
     };
 
     if let Some(flex) = css.flex {
@@ -1433,19 +1302,31 @@ fn render_el_node<S: 'static>(
     }
 }
 
-#[inline(never)]
-#[allow(clippy::too_many_arguments)]
-fn render_el_tag_div<S: 'static>(
-    node: &ElNode,
-    css: &ResolvedCss,
+struct ElNodeCall<'a> {
+    node: &'a ElNode,
+    css: &'a ResolvedCss,
     node_key: String,
-    _wire_id: &str,
-    current_form: Option<&str>,
-    path: &str,
+    wire_id: &'a str,
+    current_form: Option<&'a str>,
+    path: &'a str,
     depth: usize,
+}
+
+#[inline(never)]
+fn render_el_tag_div<S: 'static>(
+    call: ElNodeCall<'_>,
     ctx: &mut ElRenderCtx<'_, S>,
     cx: &Cx,
 ) -> El<S> {
+    let ElNodeCall {
+        node,
+        css,
+        node_key,
+        current_form,
+        path,
+        depth,
+        ..
+    } = call;
     let t = cx.theme();
     let mut kids = render_children(node, current_form, path, depth, ctx, cx);
     if !node.text.is_empty() {
@@ -1461,18 +1342,20 @@ fn render_el_tag_div<S: 'static>(
 }
 
 #[inline(never)]
-#[allow(clippy::too_many_arguments)]
 fn render_el_tag_p<S: 'static>(
-    node: &ElNode,
-    css: &ResolvedCss,
-    node_key: String,
-    _wire_id: &str,
-    current_form: Option<&str>,
-    path: &str,
-    depth: usize,
+    call: ElNodeCall<'_>,
     ctx: &mut ElRenderCtx<'_, S>,
     cx: &Cx,
 ) -> El<S> {
+    let ElNodeCall {
+        node,
+        css,
+        node_key,
+        current_form,
+        path,
+        depth,
+        ..
+    } = call;
     let t = cx.theme();
     let mut kids = render_children(node, current_form, path, depth, ctx, cx);
     if !node.text.is_empty() {
@@ -1489,18 +1372,20 @@ fn render_el_tag_p<S: 'static>(
 }
 
 #[inline(never)]
-#[allow(clippy::too_many_arguments)]
 fn render_el_tag_span<S: 'static>(
-    node: &ElNode,
-    css: &ResolvedCss,
-    node_key: String,
-    _wire_id: &str,
-    current_form: Option<&str>,
-    path: &str,
-    depth: usize,
+    call: ElNodeCall<'_>,
     ctx: &mut ElRenderCtx<'_, S>,
     cx: &Cx,
 ) -> El<S> {
+    let ElNodeCall {
+        node,
+        css,
+        node_key,
+        current_form,
+        path,
+        depth,
+        ..
+    } = call;
     let t = cx.theme();
     let mut kids = render_children(node, current_form, path, depth, ctx, cx);
     if !node.text.is_empty() {
@@ -1518,18 +1403,20 @@ fn render_el_tag_span<S: 'static>(
 }
 
 #[inline(never)]
-#[allow(clippy::too_many_arguments)]
 fn render_el_tag_label<S: 'static>(
-    node: &ElNode,
-    css: &ResolvedCss,
-    node_key: String,
-    _wire_id: &str,
-    current_form: Option<&str>,
-    path: &str,
-    depth: usize,
+    call: ElNodeCall<'_>,
     ctx: &mut ElRenderCtx<'_, S>,
     cx: &Cx,
 ) -> El<S> {
+    let ElNodeCall {
+        node,
+        css,
+        node_key,
+        current_form,
+        path,
+        depth,
+        ..
+    } = call;
     let t = cx.theme();
     let mut txt = text(&node.text)
         .font_size(css.font_size.unwrap_or(t.text.sm.size))
@@ -1554,18 +1441,20 @@ fn render_el_tag_label<S: 'static>(
 }
 
 #[inline(never)]
-#[allow(clippy::too_many_arguments)]
 fn render_el_tag_form<S: 'static>(
-    node: &ElNode,
-    css: &ResolvedCss,
-    node_key: String,
-    wire_id: &str,
-    _current_form: Option<&str>,
-    path: &str,
-    depth: usize,
+    call: ElNodeCall<'_>,
     ctx: &mut ElRenderCtx<'_, S>,
     cx: &Cx,
 ) -> El<S> {
+    let ElNodeCall {
+        node,
+        css,
+        node_key,
+        wire_id,
+        path,
+        depth,
+        ..
+    } = call;
     let t = cx.theme();
     let kids = render_children(node, Some(wire_id), path, depth, ctx, cx);
     let form_el = col()
@@ -1577,18 +1466,18 @@ fn render_el_tag_form<S: 'static>(
 }
 
 #[inline(never)]
-#[allow(clippy::too_many_arguments)]
 fn render_el_tag_input<S: 'static>(
-    node: &ElNode,
-    _css: &ResolvedCss,
-    node_key: String,
-    wire_id: &str,
-    current_form: Option<&str>,
-    _path: &str,
-    _depth: usize,
+    call: ElNodeCall<'_>,
     ctx: &mut ElRenderCtx<'_, S>,
     cx: &Cx,
 ) -> El<S> {
+    let ElNodeCall {
+        node,
+        node_key,
+        wire_id,
+        current_form,
+        ..
+    } = call;
     let field_name = node
         .attrs
         .get("name")
@@ -1671,18 +1560,18 @@ fn render_el_tag_input<S: 'static>(
 }
 
 #[inline(never)]
-#[allow(clippy::too_many_arguments)]
 fn render_el_tag_checkbox<S: 'static>(
-    node: &ElNode,
-    _css: &ResolvedCss,
-    node_key: String,
-    wire_id: &str,
-    current_form: Option<&str>,
-    _path: &str,
-    _depth: usize,
+    call: ElNodeCall<'_>,
     ctx: &mut ElRenderCtx<'_, S>,
     cx: &Cx,
 ) -> El<S> {
+    let ElNodeCall {
+        node,
+        node_key,
+        wire_id,
+        current_form,
+        ..
+    } = call;
     let field_name = node
         .attrs
         .get("name")
@@ -1739,18 +1628,18 @@ fn render_el_tag_checkbox<S: 'static>(
 }
 
 #[inline(never)]
-#[allow(clippy::too_many_arguments)]
 fn render_el_tag_radio<S: 'static>(
-    node: &ElNode,
-    _css: &ResolvedCss,
-    node_key: String,
-    wire_id: &str,
-    current_form: Option<&str>,
-    _path: &str,
-    _depth: usize,
+    call: ElNodeCall<'_>,
     ctx: &mut ElRenderCtx<'_, S>,
     cx: &Cx,
 ) -> El<S> {
+    let ElNodeCall {
+        node,
+        node_key,
+        wire_id,
+        current_form,
+        ..
+    } = call;
     let group_name = node
         .attrs
         .get("name")
@@ -1811,18 +1700,18 @@ fn render_el_tag_radio<S: 'static>(
 }
 
 #[inline(never)]
-#[allow(clippy::too_many_arguments)]
 fn render_el_tag_button<S: 'static>(
-    node: &ElNode,
-    _css: &ResolvedCss,
-    node_key: String,
-    wire_id: &str,
-    current_form: Option<&str>,
-    _path: &str,
-    _depth: usize,
+    call: ElNodeCall<'_>,
     ctx: &mut ElRenderCtx<'_, S>,
     cx: &Cx,
 ) -> El<S> {
+    let ElNodeCall {
+        node,
+        node_key,
+        wire_id,
+        current_form,
+        ..
+    } = call;
     let label = if !node.text.is_empty() {
         node.text.clone()
     } else {
@@ -1879,18 +1768,20 @@ fn render_el_tag_button<S: 'static>(
 }
 
 #[inline(never)]
-#[allow(clippy::too_many_arguments)]
 fn render_el_tag_ul_ol<S: 'static>(
-    node: &ElNode,
-    css: &ResolvedCss,
-    node_key: String,
-    _wire_id: &str,
-    current_form: Option<&str>,
-    path: &str,
-    depth: usize,
+    call: ElNodeCall<'_>,
     ctx: &mut ElRenderCtx<'_, S>,
     cx: &Cx,
 ) -> El<S> {
+    let ElNodeCall {
+        node,
+        css,
+        node_key,
+        current_form,
+        path,
+        depth,
+        ..
+    } = call;
     let t = cx.theme();
     let ordered = node.tag == ElTag::Ol;
     let mut rows = Vec::with_capacity(node.children.len());
@@ -1926,18 +1817,20 @@ fn render_el_tag_ul_ol<S: 'static>(
 }
 
 #[inline(never)]
-#[allow(clippy::too_many_arguments)]
 fn render_el_tag_li<S: 'static>(
-    node: &ElNode,
-    css: &ResolvedCss,
-    node_key: String,
-    _wire_id: &str,
-    current_form: Option<&str>,
-    path: &str,
-    depth: usize,
+    call: ElNodeCall<'_>,
     ctx: &mut ElRenderCtx<'_, S>,
     cx: &Cx,
 ) -> El<S> {
+    let ElNodeCall {
+        node,
+        css,
+        node_key,
+        current_form,
+        path,
+        depth,
+        ..
+    } = call;
     let t = cx.theme();
     let mut kids = render_children(node, current_form, path, depth, ctx, cx);
     if !node.text.is_empty() {
@@ -1955,18 +1848,17 @@ fn render_el_tag_li<S: 'static>(
 }
 
 #[inline(never)]
-#[allow(clippy::too_many_arguments)]
 fn render_el_tag_a<S: 'static>(
-    node: &ElNode,
-    _css: &ResolvedCss,
-    node_key: String,
-    wire_id: &str,
-    _current_form: Option<&str>,
-    _path: &str,
-    _depth: usize,
+    call: ElNodeCall<'_>,
     ctx: &mut ElRenderCtx<'_, S>,
     cx: &Cx,
 ) -> El<S> {
+    let ElNodeCall {
+        node,
+        node_key,
+        wire_id,
+        ..
+    } = call;
     let safe_href = node.attrs.get("href").and_then(|h| safe_open_url(h));
     let label = if !node.text.is_empty() {
         node.text.clone()
@@ -1999,18 +1891,17 @@ fn render_el_tag_a<S: 'static>(
 }
 
 #[inline(never)]
-#[allow(clippy::too_many_arguments)]
 fn render_el_tag_img<S: 'static>(
-    node: &ElNode,
-    css: &ResolvedCss,
-    node_key: String,
-    _wire_id: &str,
-    _current_form: Option<&str>,
-    _path: &str,
-    _depth: usize,
+    call: ElNodeCall<'_>,
     ctx: &mut ElRenderCtx<'_, S>,
     cx: &Cx,
 ) -> El<S> {
+    let ElNodeCall {
+        node,
+        css,
+        node_key,
+        ..
+    } = call;
     let t = cx.theme();
     let src = node.attrs.get("src").map(String::as_str).unwrap_or("");
     let alt = node
@@ -2074,18 +1965,20 @@ fn render_el_tag_img<S: 'static>(
 }
 
 #[inline(never)]
-#[allow(clippy::too_many_arguments)]
 fn render_el_tag_table<S: 'static>(
-    node: &ElNode,
-    css: &ResolvedCss,
-    node_key: String,
-    _wire_id: &str,
-    current_form: Option<&str>,
-    path: &str,
-    depth: usize,
+    call: ElNodeCall<'_>,
     ctx: &mut ElRenderCtx<'_, S>,
     cx: &Cx,
 ) -> El<S> {
+    let ElNodeCall {
+        node,
+        css,
+        node_key,
+        current_form,
+        path,
+        depth,
+        ..
+    } = call;
     let t = cx.theme();
     let mut rows = Vec::new();
     for (idx, child) in node.children.iter().enumerate() {

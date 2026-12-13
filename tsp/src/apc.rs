@@ -169,6 +169,16 @@ struct ChunkAssembly {
     chunks: Vec<Option<Vec<u8>>>,
 }
 
+struct IncomingChunk<'a> {
+    id: String,
+    idx: usize,
+    total: usize,
+    verb: &'a str,
+    params: BTreeMap<String, String>,
+    body: Vec<u8>,
+    limit: usize,
+}
+
 /// Byte-driven streaming parser splitting TSP APC frames from raw terminal bytes.
 #[derive(Clone, Debug)]
 pub struct ApcParser {
@@ -461,7 +471,15 @@ impl ApcParser {
                     body,
                 }));
             }
-            return self.ingest_chunk(id, idx, total, verb, params, body, limit);
+            return self.ingest_chunk(IncomingChunk {
+                id,
+                idx,
+                total,
+                verb,
+                params,
+                body,
+                limit,
+            });
         }
 
         if body.len() > limit {
@@ -478,17 +496,16 @@ impl ApcParser {
         }))
     }
 
-    #[allow(clippy::too_many_arguments)]
-    fn ingest_chunk(
-        &mut self,
-        id: String,
-        idx: usize,
-        total: usize,
-        verb: &str,
-        params: BTreeMap<String, String>,
-        body: Vec<u8>,
-        limit: usize,
-    ) -> Result<Option<RawMessage>, ApcError> {
+    fn ingest_chunk(&mut self, chunk: IncomingChunk<'_>) -> Result<Option<RawMessage>, ApcError> {
+        let IncomingChunk {
+            id,
+            idx,
+            total,
+            verb,
+            params,
+            body,
+            limit,
+        } = chunk;
         if !self.in_flight.contains_key(&id) {
             if self.in_flight.len() >= MAX_CONCURRENT_CHUNKS {
                 return Err(ApcError::TooManyConcurrentChunks {

@@ -11,7 +11,7 @@ use weft::{Cx, El, Runtime, Theme, col};
 use weft_kit::{
     AnsiTerminalLabels, CssDisplay, CssParseError, DiffLabels, ElParseError, ElTag, MAX_CSS_BYTES,
     MAX_CSS_DECLS_PER_RULE, MAX_CSS_RULES, MAX_EL_CHILDREN, MAX_EL_DEPTH, MAX_OUTBOUND_EVENTS,
-    MAX_RENDER_NODES, MAX_UI_STATE_ENTRIES, ShellVizLabels, TerminalSurfaces,
+    MAX_UI_STATE_ENTRIES, ShellVizLabels, TSP_MAX_RENDER_NODES, TerminalSurfaces,
     TerminalSurfacesLabels, TspHostModel, parse_css_color, parse_el_tree, parse_inline_style,
     parse_scoped_css, resolve_el_css,
 };
@@ -501,7 +501,7 @@ fn render_budget_caps_large_surface_without_panic() {
         "s=big",
         r#"{"ops":[{"op":"add","id":"root","kind":"col"},{"op":"settle","seq":1}]}"#,
     ));
-    let total = MAX_RENDER_NODES + 200;
+    let total = TSP_MAX_RENDER_NODES + 200;
     let mut seq = 2u64;
     for chunk_start in (0..total).step_by(250) {
         let chunk_end = (chunk_start + 250).min(total);
@@ -537,10 +537,10 @@ fn render_budget_caps_large_surface_without_panic() {
         false,
     );
     let _ = rt.frame();
-    // First nodes exist; nodes well past MAX_RENDER_NODES were capped before building.
+    // First nodes exist; nodes well past TSP_MAX_RENDER_NODES were capped before building.
     assert!(rt.rect_of("tsp:s:big:n:t0").is_some());
     assert!(
-        rt.rect_of(&format!("tsp:s:big:n:t{}", MAX_RENDER_NODES + 100))
+        rt.rect_of(&format!("tsp:s:big:n:t{}", TSP_MAX_RENDER_NODES + 100))
             .is_none()
     );
 }
