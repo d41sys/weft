@@ -5,11 +5,11 @@ use std::time::Instant;
 
 use weft_genui::{
     ActionError, ActionSpec, DiagnosticKind, FieldRules, GenUiEvent, GenUiStream, MAX_SOURCE_BYTES,
-    MAX_STRING_BYTES, NfaError, ParserLimits, Pattern, PromptOptions, PropValue, StatePath,
-    StateStore, ToolProvider, ToolSchema, UiNode, UiNodeKind, ValidationErrorKind, Value,
-    WireError, WireSession, chat_library, evaluate, evaluate_with_tools, execute_action,
-    format_document, parse_document, safe_open_url, standard_library, validate_field,
-    validate_form,
+    MAX_STORE_BYTES, MAX_STRING_BYTES, NfaError, ParserLimits, Pattern, PromptOptions, PropValue,
+    StatePath, StateStore, ToolProvider, ToolSchema, UiNode, UiNodeKind, ValidationErrorKind,
+    Value, WireError, WireSession, chat_library, evaluate, evaluate_with_tools, execute_action,
+    format_document, is_valid_http_url, parse_document, safe_open_url, standard_library,
+    validate_field, validate_form,
 };
 
 const FIXTURE_01: &str = include_str!("fixtures/01_basic_card.genui");
@@ -982,4 +982,259 @@ mystery = UnknownWidget("oops")
         act_tree.root.unwrap().prop("action"),
         Some(PropValue::Action(ActionSpec::Sequence(steps))) if steps.len() == 2
     ));
+}
+
+#[test]
+fn security_p0_1_non_ascii_http_url_no_panic() {
+    assert!(!is_valid_http_url("aéééé"));
+    assert!(!is_valid_http_url("ééééé"));
+    assert!(!is_valid_http_url("🚀://example.com"));
+    assert!(!is_valid_http_url("htté://example.com"));
+    assert!(is_valid_http_url("https://weft.dev/path"));
+}
+
+#[test]
+fn security_p0_2_nfa_empty_chained_quantifiers_instant() {
+    let adversarial = [
+        "(){64}{64}{64}{64}{64}{64}",
+        "a{0}{64}{64}{64}{64}{64}",
+        "((){64}){64}",
+        "((((((a{0}){64}){64}){64}){64}))",
+        "a**",
+    ];
+    for pat in adversarial {
+        let start = Instant::now();
+        let res = Pattern::compile(pat);
+        assert!(
+            start.elapsed().as_millis() < 50,
+            "pattern {pat:?} took too long: {:?}",
+            start.elapsed()
+        );
+        // Either rejected cleanly or collapsed to empty without state/compile explosion.
+        if let Ok(compiled) = res {
+            let _ = compiled.try_is_match("aaaa");
+        }
+    }
+}
+
+#[test]
+fn security_p0_3_ternary_diamond_looks_like_node_expr() {
+    let lib = standard_library();
+
+    // Worst-case 24-level ternary diamond returning a scalar string so `||` cannot short-circuit
+    // inside `looks_like_node_expr` (would take 2^24 = 16.7M steps without memoization/budget).
+    let mut worst = String::from("$c = false\nroot = Text(a0)\n");
+    for i in 0..24 {
+        worst.push_str(&format!("a{i} = $c ? a{} : a{}\n", i + 1, i + 1));
+    }
+    worst.push_str("a24 = \"leaf\"\n");
+    let start = Instant::now();
+    let wdoc = parse_document(&worst, ParserLimits::default());
+    let _wtree = evaluate(&wdoc, &lib, &mut StateStore::new(), ParserLimits::default());
+    assert!(
+        start.elapsed().as_millis() < 50,
+        "24-level ternary diamond took {:?}",
+        start.elapsed()
+    );
+
+    // 10-level ternary diamond within MAX_DEPTH resolves cleanly to its component leaf.
+    let mut ok_src = String::from("$c = false\nroot = Card([a0])\n");
+    for i in 0..10 {
+        ok_src.push_str(&format!("a{i} = $c ? a{} : a{}\n", i + 1, i + 1));
+    }
+    ok_src.push_str("a10 = Text(\"leaf\")\n");
+    let doc = parse_document(&ok_src, ParserLimits::default());
+    let tree = evaluate(&doc, &lib, &mut StateStore::new(), ParserLimits::default());
+    let root = tree.root.expect("root");
+    assert_eq!(
+        children_of(&root)[0]
+            .prop("content")
+            .and_then(PropValue::as_str),
+        Some("leaf")
+    );
+}
+
+#[test]
+fn security_p0_4_state_seeding_exponential_oom_blocked() {
+    let lib = standard_library();
+    let mut src = String::from("$s00 = [1, 2, 3, 4]\n");
+    for i in 1..=25 {
+        src.push_str(&format!("$s{i:02} = [$s{:02}, $s{:02}]\n", i - 1, i - 1));
+    }
+    src.push_str("root = Text(\"ok\")\n");
+
+    let start = Instant::now();
+    let doc = parse_document(&src, ParserLimits::default());
+    let mut store = StateStore::new();
+    let tree = evaluate(&doc, &lib, &mut store, ParserLimits::default());
+    assert!(
+        start.elapsed().as_millis() < 200,
+        "state doubling chain took {:?}",
+        start.elapsed()
+    );
+    assert!(
+        tree.diagnostics
+            .iter()
+            .any(|d| d.kind == DiagnosticKind::MemoryLimit),
+        "expected MemoryLimit diagnostic, got {:?}",
+        tree.diagnostics
+    );
+    assert!(store.estimated_bytes() <= MAX_STORE_BYTES);
+}
+
+#[test]
+fn security_p1_5_wire_session_state_and_prop_amplification_capped() {
+    // 1. `Value::from_json_bounded` truncates oversized strings to MAX_STRING_BYTES.
+    let huge_json = serde_json::Value::String("x".repeat(MAX_STRING_BYTES + 10_000));
+    let bounded = Value::from_json_bounded(&huge_json, 32, 1024);
+    assert_eq!(bounded.as_str().unwrap().len(), MAX_STRING_BYTES);
+
+    // 2. WireSession rejects cumulative surface prop storage > MAX_SURFACE_PROP_BYTES.
+    let mut wire = WireSession::new();
+    let big_str = "a".repeat(600_000);
+    let mut hit_mem_err = false;
+    for i in 0..6 {
+        let line = format!(
+            r#"{{"updateComponents":{{"surfaceId":"s_big","components":[{{"id":"c{i}","kind":"Text","props":{{"content":"{big_str}"}}}}]}}}}"#
+        );
+        if matches!(wire.push_line(&line), Err(WireError::MemoryLimitExceeded)) {
+            hit_mem_err = true;
+            break;
+        }
+    }
+    assert!(hit_mem_err, "expected WireError::MemoryLimitExceeded");
+
+    // 3. WireSession::materialize stops prop amplification (64 KiB data model entry bound by 500 nodes).
+    let mut amp = WireSession::new();
+    let blob = "z".repeat(60_000);
+    amp.push_line(&format!(
+        r#"{{"updateDataModel":{{"surfaceId":"s_amp","path":"/blob","value":"{blob}"}}}}"#
+    ))
+    .unwrap();
+    let mut child_ids = Vec::new();
+    let mut comps = Vec::new();
+    for i in 0..100 {
+        let cid = format!("n{i}");
+        child_ids.push(format!("\"{cid}\""));
+        comps.push(format!(
+            r#"{{"id":"{cid}","kind":"Text","props":{{"content":{{"path":"/blob"}}}}}}"#
+        ));
+    }
+    comps.push(format!(
+        r#"{{"id":"root","kind":"Stack","children":[{}]}}"#,
+        child_ids.join(",")
+    ));
+    amp.push_line(&format!(
+        r#"{{"updateComponents":{{"surfaceId":"s_amp","components":[{}]}}}}"#,
+        comps.join(",")
+    ))
+    .unwrap();
+    amp.push_line(r#"{"beginRendering":{"surfaceId":"s_amp","root":"root"}}"#)
+        .unwrap();
+    let tree = amp.materialize("s_amp").expect("materialized");
+    assert!(
+        tree.diagnostics
+            .iter()
+            .any(|d| d.kind == DiagnosticKind::MemoryLimit),
+        "expected wire MemoryLimit diagnostic on 6 MiB amplification, got {:?}",
+        tree.diagnostics
+    );
+
+    // 4. `replace_root_object` replaces old keys instead of accumulating unboundedly.
+    let mut store = StateStore::new();
+    store.set_var("old_key", Value::String("stale".into()));
+    let mut next_root = BTreeMap::new();
+    next_root.insert("fresh".into(), Value::String("new".into()));
+    store.replace_root_object(next_root);
+    assert_eq!(store.get_var("old_key"), Value::Null);
+    assert_eq!(store.get_var("fresh"), Value::String("new".into()));
+}
+
+#[test]
+fn security_p1_6_string_builtins_enforce_max_string_bytes() {
+    let lib = standard_library();
+
+    // Unicode 3x uppercase expansion: `'ΐ'` (2 bytes UTF-8) -> `"Ι\u{0308}\u{0301}"` (6 bytes UTF-8).
+    // 20,000 chars = 40,000 bytes input (< 64 KiB) -> 120,000 bytes uppercase (> 64 KiB)!
+    let expand_src = format!("root = Text(@Upper(\"{}\"))", "ΐ".repeat(20_000));
+    let doc = parse_document(&expand_src, ParserLimits::default());
+    let tree = evaluate(&doc, &lib, &mut StateStore::new(), ParserLimits::default());
+    assert!(
+        tree.diagnostics
+            .iter()
+            .any(|d| d.kind == DiagnosticKind::StringLimit),
+        "expected StringLimit on @Upper 3x expansion"
+    );
+    let out = tree
+        .root
+        .unwrap()
+        .prop("content")
+        .and_then(PropValue::as_str)
+        .unwrap()
+        .to_string();
+    assert!(out.len() <= MAX_STRING_BYTES);
+
+    // `@Currency` with oversized code also respects MAX_STRING_BYTES.
+    let cur_src = format!("root = Text(@Currency(12.5, \"{}\"))", "C".repeat(65_530));
+    let cur_doc = parse_document(&cur_src, ParserLimits::default());
+    let cur_tree = evaluate(
+        &cur_doc,
+        &lib,
+        &mut StateStore::new(),
+        ParserLimits::default(),
+    );
+    assert!(
+        cur_tree
+            .root
+            .unwrap()
+            .prop("content")
+            .and_then(PropValue::as_str)
+            .unwrap()
+            .len()
+            <= MAX_STRING_BYTES
+    );
+
+    // `Value::to_display_string_bounded` bounds nested arrays without unbounded JSON serialization.
+    let arr = Value::Array(vec![Value::String("x".repeat(500)); 500]);
+    let (s, truncated) = arr.to_display_string_bounded(256);
+    assert!(truncated);
+    assert!(s.len() <= 256);
+}
+
+#[test]
+fn security_p2_7_safe_open_url_rejects_control_chars_before_trim() {
+    assert!(safe_open_url("\nhttps://example.com").is_err());
+    assert!(safe_open_url("\r\nhttps://example.com").is_err());
+    assert!(safe_open_url("\thttps://example.com").is_err());
+    assert!(safe_open_url("https://example.com\n").is_err());
+    assert!(safe_open_url("https://example.com\u{0085}").is_err());
+    assert_eq!(
+        safe_open_url("  https://example.com  ").unwrap(),
+        "https://example.com"
+    );
+}
+
+#[test]
+fn security_p2_8_sum_infinity_and_to_json_i64_max() {
+    let lib = standard_library();
+    let src = r#"
+root = Stack([t1, t2])
+t1 = Text(@Coalesce(@Sum([1e308, 1e308]), "overflow"))
+t2 = Text(@Coalesce(@Avg([1e308, 1e308]), "overflow"))
+"#;
+    let doc = parse_document(src, ParserLimits::default());
+    let tree = evaluate(&doc, &lib, &mut StateStore::new(), ParserLimits::default());
+    let kids = children_of(tree.root.as_ref().expect("root"));
+    assert_eq!(
+        kids[0].prop("content").and_then(PropValue::as_str),
+        Some("overflow")
+    );
+    assert_eq!(
+        kids[1].prop("content").and_then(PropValue::as_str),
+        Some("overflow")
+    );
+
+    // `i64::MAX as f64` rounds to 2^63; `to_json` must not emit a corrupt/wrapped i64.
+    let j = Value::Number(i64::MAX as f64).to_json();
+    assert!(j.as_f64().unwrap() > 0.0);
 }

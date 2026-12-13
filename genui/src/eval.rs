@@ -1,6 +1,6 @@
 //! Forward-reference hoisting evaluator, reactive `UiTree` materializer, and action executor.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::ast::{
     Diagnostic, DiagnosticKind, Document, Expr, ParserLimits, StatePath, StatementTarget,
@@ -210,10 +210,14 @@ pub fn evaluate_with_tools(
         mutations: BTreeMap::new(),
         colors: BTreeMap::new(),
         active_stack: Vec::new(),
+        node_expr_memo: BTreeMap::new(),
         eval_steps: 0,
         node_count: 0,
+        value_bytes: 0,
+        value_nodes: 0,
         hit_step_limit: false,
         hit_node_limit: false,
+        hit_memory_limit: false,
     };
 
     // Pass 1: Build hoisted symbol table (last definition wins).
@@ -236,8 +240,17 @@ pub fn evaluate_with_tools(
         .collect();
     let empty_locals = BTreeMap::new();
     for (name, expr) in seeds {
+        if ctx.hit_step_limit || ctx.hit_memory_limit {
+            break;
+        }
         let val = ctx.eval_value(&expr, &empty_locals, 0);
-        ctx.store.seed_default(&name, val);
+        if ctx.hit_memory_limit {
+            break;
+        }
+        if !ctx.store.try_seed_default(&name, val) {
+            ctx.record_memory_limit();
+            break;
+        }
     }
 
     // Pass 2b: Register Query and Mutation declarations.
@@ -411,13 +424,61 @@ struct EvalCtx<'a> {
     mutations: BTreeMap<String, MutationBinding>,
     colors: BTreeMap<String, VisitColor>,
     active_stack: Vec<String>,
+    node_expr_memo: BTreeMap<String, bool>,
     eval_steps: usize,
     node_count: usize,
+    value_bytes: usize,
+    value_nodes: usize,
     hit_step_limit: bool,
     hit_node_limit: bool,
+    hit_memory_limit: bool,
 }
 
 impl<'a> EvalCtx<'a> {
+    fn record_memory_limit(&mut self) {
+        if !self.hit_memory_limit {
+            self.hit_memory_limit = true;
+            self.diagnostics.push(Diagnostic::error(
+                DiagnosticKind::MemoryLimit,
+                None,
+                format!(
+                    "evaluation exceeded memory budget ({} bytes / {} value nodes)",
+                    self.limits.max_value_bytes, self.limits.max_value_nodes
+                ),
+            ));
+        }
+    }
+
+    fn charge_value(&mut self, val: &Value) -> bool {
+        if self.hit_memory_limit {
+            return false;
+        }
+        let (nodes, bytes) = val.estimated_stats();
+        self.value_nodes = self.value_nodes.saturating_add(nodes);
+        self.value_bytes = self.value_bytes.saturating_add(bytes);
+        if self.value_nodes > self.limits.max_value_nodes
+            || self.value_bytes > self.limits.max_value_bytes
+        {
+            self.record_memory_limit();
+            return false;
+        }
+        true
+    }
+
+    fn charge_scalar(&mut self, bytes: usize) -> bool {
+        if self.hit_memory_limit {
+            return false;
+        }
+        self.value_nodes = self.value_nodes.saturating_add(1);
+        self.value_bytes = self.value_bytes.saturating_add(bytes.saturating_add(32));
+        if self.value_nodes > self.limits.max_value_nodes
+            || self.value_bytes > self.limits.max_value_bytes
+        {
+            self.record_memory_limit();
+            return false;
+        }
+        true
+    }
     fn tick_step(&mut self) -> bool {
         self.eval_steps += 1;
         if self.eval_steps > self.limits.max_eval_steps {
@@ -626,7 +687,21 @@ impl<'a> EvalCtx<'a> {
 
         // Reactive `$binding` preservation for `$var` / `$obj.field` expressions.
         if let Some(path) = expr.as_state_path(self.limits.max_path_depth) {
-            let value = self.store.get(&path);
+            let value = if let Some(vref) = self.store.get_ref(&path) {
+                let (nodes, bytes) = vref.estimated_stats();
+                self.value_nodes = self.value_nodes.saturating_add(nodes);
+                self.value_bytes = self.value_bytes.saturating_add(bytes);
+                if self.value_nodes > self.limits.max_value_nodes
+                    || self.value_bytes > self.limits.max_value_bytes
+                {
+                    self.record_memory_limit();
+                    Value::Null
+                } else {
+                    vref.clone()
+                }
+            } else {
+                Value::Null
+            };
             let wants_binding = expected.is_some_and(schema_accepts_reactive);
             if wants_binding {
                 return PropValue::Binding { path, value };
@@ -643,12 +718,20 @@ impl<'a> EvalCtx<'a> {
         }
 
         if let Expr::Array(items) = expr {
-            let expects_nodes = expected.is_some_and(schema_accepts_nodes)
-                || items.iter().any(|it| self.looks_like_node_expr(it));
+            let mut has_node_item = false;
+            if !expected.is_some_and(schema_accepts_nodes) {
+                for it in items {
+                    if self.looks_like_node_expr(it) {
+                        has_node_item = true;
+                        break;
+                    }
+                }
+            }
+            let expects_nodes = expected.is_some_and(schema_accepts_nodes) || has_node_item;
             if expects_nodes {
                 let mut nodes = Vec::new();
                 for item in items.iter().take(self.limits.max_collection_len) {
-                    if self.hit_step_limit || self.hit_node_limit {
+                    if self.hit_step_limit || self.hit_node_limit || self.hit_memory_limit {
                         break;
                     }
                     if let Expr::Builtin { name, args } = item
@@ -702,38 +785,63 @@ impl<'a> EvalCtx<'a> {
         PropValue::Value(self.eval_value(expr, locals, depth))
     }
 
-    fn looks_like_node_expr(&self, expr: &Expr) -> bool {
-        self.looks_like_node_expr_rec(expr, 0)
+    fn looks_like_node_expr(&mut self, expr: &Expr) -> bool {
+        let mut active = BTreeSet::new();
+        let mut steps = 0usize;
+        self.looks_like_node_expr_rec(expr, 0, &mut active, &mut steps)
     }
 
-    fn looks_like_node_expr_rec(&self, expr: &Expr, depth: usize) -> bool {
-        if depth > self.limits.max_depth {
+    fn looks_like_node_expr_rec(
+        &mut self,
+        expr: &Expr,
+        depth: usize,
+        active: &mut BTreeSet<String>,
+        steps: &mut usize,
+    ) -> bool {
+        const MAX_PROBE_STEPS: usize = 256;
+        *steps += 1;
+        if *steps > MAX_PROBE_STEPS || depth > self.limits.max_depth {
             return false;
         }
         match expr {
             Expr::Component { name, .. } => {
                 name != "Action" && name != "Query" && name != "Mutation"
             }
-            Expr::Ident(sym) => match self.symbols.get(sym) {
-                Some(target) => self.looks_like_node_expr_rec(target, depth + 1),
-                // During streaming, forward-referenced undefined identifiers inside node slots
-                // materialize as Pending nodes.
-                None => self.incomplete && !self.queries.contains_key(sym),
-            },
+            Expr::Ident(sym) => {
+                if let Some(&cached) = self.node_expr_memo.get(sym) {
+                    return cached;
+                }
+                if !active.insert(sym.clone()) {
+                    return false;
+                }
+                let result = match self.symbols.get(sym).cloned() {
+                    Some(target) => {
+                        self.looks_like_node_expr_rec(&target, depth + 1, active, steps)
+                    }
+                    // During streaming, forward-referenced undefined identifiers inside node slots
+                    // materialize as Pending nodes.
+                    None => self.incomplete && !self.queries.contains_key(sym),
+                };
+                active.remove(sym);
+                if *steps <= MAX_PROBE_STEPS {
+                    self.node_expr_memo.insert(sym.clone(), result);
+                }
+                result
+            }
             Expr::Ternary {
                 then_branch,
                 else_branch,
                 ..
             } => {
-                self.looks_like_node_expr_rec(then_branch, depth + 1)
-                    || self.looks_like_node_expr_rec(else_branch, depth + 1)
+                self.looks_like_node_expr_rec(then_branch, depth + 1, active, steps)
+                    || self.looks_like_node_expr_rec(else_branch, depth + 1, active, steps)
             }
             Expr::Builtin { name, args } if name.eq_ignore_ascii_case("if") => {
                 args.get(1)
-                    .is_some_and(|e| self.looks_like_node_expr_rec(e, depth + 1))
+                    .is_some_and(|e| self.looks_like_node_expr_rec(e, depth + 1, active, steps))
                     || args
                         .get(2)
-                        .is_some_and(|e| self.looks_like_node_expr_rec(e, depth + 1))
+                        .is_some_and(|e| self.looks_like_node_expr_rec(e, depth + 1, active, steps))
             }
             _ => false,
         }
@@ -778,7 +886,7 @@ impl<'a> EvalCtx<'a> {
             .take(self.limits.max_collection_len)
             .enumerate()
         {
-            if self.hit_step_limit || self.hit_node_limit {
+            if self.hit_step_limit || self.hit_node_limit || self.hit_memory_limit {
                 break;
             }
             let mut child_locals = locals.clone();
@@ -897,27 +1005,56 @@ impl<'a> EvalCtx<'a> {
     }
 
     fn eval_value(&mut self, expr: &Expr, locals: &BTreeMap<String, Value>, depth: usize) -> Value {
-        if !self.tick_step() || !self.check_depth(depth) {
+        if self.hit_memory_limit || !self.tick_step() || !self.check_depth(depth) {
             return Value::Null;
         }
         match expr {
             Expr::Null | Expr::Pending => Value::Null,
             Expr::Bool(b) => Value::Bool(*b),
             Expr::Number(n) => Value::Number(*n),
-            Expr::String(s) => Value::String(s.clone()),
+            Expr::String(s) => {
+                if !self.charge_scalar(s.len()) {
+                    return Value::Null;
+                }
+                Value::String(s.clone())
+            }
             Expr::State(name) => {
                 if name == "index"
                     && let Some(idx) = locals.get("index")
                 {
                     return idx.clone();
                 }
-                self.store.get_var(name)
+                let Some(vref) = self.store.get_var_ref(name) else {
+                    return Value::Null;
+                };
+                let (nodes, bytes) = vref.estimated_stats();
+                self.value_nodes = self.value_nodes.saturating_add(nodes);
+                self.value_bytes = self.value_bytes.saturating_add(bytes);
+                if self.value_nodes > self.limits.max_value_nodes
+                    || self.value_bytes > self.limits.max_value_bytes
+                {
+                    self.record_memory_limit();
+                    return Value::Null;
+                }
+                vref.clone()
             }
             Expr::Ident(sym) => {
                 if let Some(v) = locals.get(sym) {
+                    if !self.charge_value(v) {
+                        return Value::Null;
+                    }
                     return v.clone();
                 }
                 if let Some(q) = self.queries.get(sym) {
+                    let (nodes, bytes) = q.result.estimated_stats();
+                    self.value_nodes = self.value_nodes.saturating_add(nodes);
+                    self.value_bytes = self.value_bytes.saturating_add(bytes);
+                    if self.value_nodes > self.limits.max_value_nodes
+                        || self.value_bytes > self.limits.max_value_bytes
+                    {
+                        self.record_memory_limit();
+                        return Value::Null;
+                    }
                     return q.result.clone();
                 }
                 if self.colors.get(sym) == Some(&VisitColor::Gray) {
@@ -944,20 +1081,28 @@ impl<'a> EvalCtx<'a> {
             Expr::Array(items) => {
                 let mut out = Vec::with_capacity(items.len().min(self.limits.max_collection_len));
                 for item in items.iter().take(self.limits.max_collection_len) {
-                    if self.hit_step_limit {
+                    if self.hit_step_limit || self.hit_memory_limit {
                         break;
                     }
-                    out.push(self.eval_value(item, locals, depth + 1));
+                    let elem = self.eval_value(item, locals, depth + 1);
+                    if !self.charge_scalar(0) {
+                        break;
+                    }
+                    out.push(elem);
                 }
                 Value::Array(out)
             }
             Expr::Object(entries) => {
                 let mut out = BTreeMap::new();
                 for (k, v) in entries.iter().take(self.limits.max_collection_len) {
-                    if self.hit_step_limit {
+                    if self.hit_step_limit || self.hit_memory_limit {
                         break;
                     }
-                    out.insert(k.clone(), self.eval_value(v, locals, depth + 1));
+                    let val = self.eval_value(v, locals, depth + 1);
+                    if !self.charge_scalar(k.len()) {
+                        break;
+                    }
+                    out.insert(k.clone(), val);
                 }
                 Value::Object(out)
             }
@@ -1056,7 +1201,7 @@ impl<'a> EvalCtx<'a> {
                         .take(self.limits.max_collection_len)
                         .enumerate()
                     {
-                        if self.hit_step_limit {
+                        if self.hit_step_limit || self.hit_memory_limit {
                             break;
                         }
                         let mut child_locals = locals.clone();
@@ -1087,8 +1232,12 @@ impl<'a> EvalCtx<'a> {
                     .take(self.limits.max_collection_len)
                     .map(|a| self.eval_value(a, locals, depth + 1))
                     .collect();
-                eval_pure_builtin(name, &eval_args, self.limits, &mut self.diagnostics)
-                    .unwrap_or(Value::Null)
+                let res = eval_pure_builtin(name, &eval_args, self.limits, &mut self.diagnostics)
+                    .unwrap_or(Value::Null);
+                if !self.charge_value(&res) {
+                    return Value::Null;
+                }
+                res
             }
         }
     }

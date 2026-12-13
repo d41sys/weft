@@ -23,7 +23,8 @@ pub mod wire;
 
 pub use ast::{
     Diagnostic, DiagnosticKind, DiagnosticSeverity, Document, Expr, MAX_COLLECTION_LEN, MAX_DEPTH,
-    MAX_EVAL_STEPS, MAX_NODES, MAX_PATH_DEPTH, MAX_SOURCE_BYTES, MAX_STATEMENTS, MAX_STRING_BYTES,
+    MAX_EVAL_STEPS, MAX_EVAL_VALUE_BYTES, MAX_EVAL_VALUE_NODES, MAX_NODES, MAX_PATH_DEPTH,
+    MAX_SOURCE_BYTES, MAX_STATEMENTS, MAX_STORE_BYTES, MAX_STORE_VARS, MAX_STRING_BYTES,
     ParserLimits, Span, StatePath, Statement, StatementTarget,
 };
 pub use builtins::{
@@ -34,7 +35,9 @@ pub use eval::{
     evaluate_with_tools, execute_action,
 };
 pub use library::{GenUiLibrary, LibraryBuilder, chat_library, standard_library};
-pub use nfa::{MAX_INPUT_CHARS, MAX_PATTERN_BYTES, MAX_PATTERN_STATES, NfaError, Pattern};
+pub use nfa::{
+    MAX_COMPILE_STEPS, MAX_INPUT_CHARS, MAX_PATTERN_BYTES, MAX_PATTERN_STATES, NfaError, Pattern,
+};
 pub use parser::{parse_document, parse_partial_document};
 pub use prompt::{PromptOptions, ToolSchema, compile_system_prompt};
 pub use schema::{ComponentCategory, ComponentSchema, PropDef, PropSchema, validate_tree};
@@ -46,6 +49,6 @@ pub use validate::{
     validate_field, validate_form,
 };
 pub use wire::{
-    MAX_WIRE_BYTES, MAX_WIRE_SURFACES, SurfaceActionEvent, WireComponent, WireError, WireMessage,
-    WireSession, WireTemplate, decode_line,
+    MAX_SURFACE_PROP_BYTES, MAX_WIRE_BYTES, MAX_WIRE_SURFACES, SurfaceActionEvent, WireComponent,
+    WireError, WireMessage, WireSession, WireTemplate, decode_line,
 };

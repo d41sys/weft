@@ -3,7 +3,10 @@
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::ast::{MAX_COLLECTION_LEN, MAX_PATH_DEPTH, StatePath};
+use crate::ast::{
+    MAX_COLLECTION_LEN, MAX_EVAL_VALUE_BYTES, MAX_EVAL_VALUE_NODES, MAX_PATH_DEPTH,
+    MAX_STORE_BYTES, MAX_STORE_VARS, MAX_STRING_BYTES, StatePath,
+};
 
 /// Dynamically typed value used in expression evaluation, reactive state, and form validation.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -114,21 +117,40 @@ impl Value {
         }
     }
 
-    /// Formats a scalar value cleanly for string interpolation (`@Concat` / `@Join`).
+    /// Formats a value cleanly for string interpolation, bounded to [`MAX_STRING_BYTES`].
     pub fn to_display_string(&self) -> String {
-        match self {
-            Value::Null => String::new(),
-            Value::Bool(b) => {
-                if *b {
-                    "true".to_string()
-                } else {
-                    "false".to_string()
-                }
-            }
-            Value::Number(n) => format_plain_number(*n),
-            Value::String(s) => s.clone(),
-            Value::Array(_) | Value::Object(_) => self.to_json().to_string(),
-        }
+        self.to_display_string_bounded(MAX_STRING_BYTES).0
+    }
+
+    /// Formats a value for string interpolation without allocating more than `max_bytes`.
+    ///
+    /// Returns `(formatted, truncated)`. Unlike unbounded JSON serialization, nested arrays and
+    /// objects stop emitting bytes immediately once `max_bytes` is reached.
+    pub fn to_display_string_bounded(&self, max_bytes: usize) -> (String, bool) {
+        let mut out = String::new();
+        let mut truncated = false;
+        write_display_bounded(self, max_bytes, &mut out, &mut truncated, 0);
+        (out, truncated)
+    }
+
+    /// Estimates the `(node_count, byte_size)` weight of this value for memory budgeting.
+    pub fn estimated_stats(&self) -> (usize, usize) {
+        let mut nodes = 0usize;
+        let mut bytes = 0usize;
+        let node_cap = MAX_EVAL_VALUE_NODES.saturating_mul(2);
+        let byte_cap = MAX_EVAL_VALUE_BYTES.saturating_mul(2);
+        estimate_value_rec(self, &mut nodes, &mut bytes, node_cap, byte_cap);
+        (nodes, bytes)
+    }
+
+    /// Estimates the in-memory byte footprint of this value.
+    pub fn estimated_bytes(&self) -> usize {
+        self.estimated_stats().1
+    }
+
+    /// Estimates the number of [`Value`] nodes contained in this value tree.
+    pub fn estimated_nodes(&self) -> usize {
+        self.estimated_stats().0
     }
 
     /// Returns a human-readable type name for diagnostics.
@@ -218,7 +240,7 @@ impl Value {
             Value::Bool(b) => serde_json::Value::Bool(*b),
             Value::Number(n) => {
                 if n.is_finite() {
-                    if n.fract() == 0.0 && *n >= (i64::MIN as f64) && *n <= (i64::MAX as f64) {
+                    if n.fract() == 0.0 && *n >= (i64::MIN as f64) && *n < (i64::MAX as f64) {
                         serde_json::Value::Number(serde_json::Number::from(*n as i64))
                     } else {
                         serde_json::Number::from_f64(*n)
@@ -243,9 +265,182 @@ impl Value {
         }
     }
 
-    /// Converts a [`serde_json::Value`] into a [`Value`], enforcing depth and collection bounds.
+    /// Converts a [`serde_json::Value`] into a [`Value`], enforcing depth, collection, string,
+    /// and cumulative memory bounds.
     pub fn from_json_bounded(json: &serde_json::Value, max_depth: usize, max_len: usize) -> Self {
-        from_json_rec(json, 0, max_depth, max_len)
+        let mut nodes = 0usize;
+        let mut bytes = 0usize;
+        from_json_rec(
+            json,
+            0,
+            max_depth,
+            max_len,
+            MAX_STRING_BYTES,
+            &mut nodes,
+            &mut bytes,
+        )
+    }
+}
+
+fn push_bounded(out: &mut String, piece: &str, max_bytes: usize, truncated: &mut bool) -> bool {
+    if out.len().saturating_add(piece.len()) <= max_bytes {
+        out.push_str(piece);
+        true
+    } else {
+        let rem = max_bytes.saturating_sub(out.len());
+        let cut = piece.floor_char_boundary(rem);
+        out.push_str(&piece[..cut]);
+        *truncated = true;
+        false
+    }
+}
+
+fn write_display_bounded(
+    val: &Value,
+    max_bytes: usize,
+    out: &mut String,
+    truncated: &mut bool,
+    depth: usize,
+) {
+    if *truncated || depth > MAX_PATH_DEPTH {
+        return;
+    }
+    match val {
+        Value::Null => {}
+        Value::Bool(b) => {
+            push_bounded(out, if *b { "true" } else { "false" }, max_bytes, truncated);
+        }
+        Value::Number(n) => {
+            let s = format_plain_number(*n);
+            push_bounded(out, &s, max_bytes, truncated);
+        }
+        Value::String(s) => {
+            push_bounded(out, s, max_bytes, truncated);
+        }
+        Value::Array(items) => {
+            if !push_bounded(out, "[", max_bytes, truncated) {
+                return;
+            }
+            for (i, item) in items.iter().take(MAX_COLLECTION_LEN).enumerate() {
+                if *truncated {
+                    return;
+                }
+                if i > 0 && !push_bounded(out, ",", max_bytes, truncated) {
+                    return;
+                }
+                write_json_item_bounded(item, max_bytes, out, truncated, depth + 1);
+            }
+            push_bounded(out, "]", max_bytes, truncated);
+        }
+        Value::Object(map) => {
+            if !push_bounded(out, "{", max_bytes, truncated) {
+                return;
+            }
+            for (i, (k, v)) in map.iter().take(MAX_COLLECTION_LEN).enumerate() {
+                if *truncated {
+                    return;
+                }
+                if i > 0 && !push_bounded(out, ",", max_bytes, truncated) {
+                    return;
+                }
+                write_json_str_bounded(k, max_bytes, out, truncated);
+                if *truncated || !push_bounded(out, ":", max_bytes, truncated) {
+                    return;
+                }
+                write_json_item_bounded(v, max_bytes, out, truncated, depth + 1);
+            }
+            push_bounded(out, "}", max_bytes, truncated);
+        }
+    }
+}
+
+fn write_json_item_bounded(
+    val: &Value,
+    max_bytes: usize,
+    out: &mut String,
+    truncated: &mut bool,
+    depth: usize,
+) {
+    match val {
+        Value::Null => {
+            push_bounded(out, "null", max_bytes, truncated);
+        }
+        Value::String(s) => write_json_str_bounded(s, max_bytes, out, truncated),
+        _ => write_display_bounded(val, max_bytes, out, truncated, depth),
+    }
+}
+
+fn write_json_str_bounded(s: &str, max_bytes: usize, out: &mut String, truncated: &mut bool) {
+    if !push_bounded(out, "\"", max_bytes, truncated) {
+        return;
+    }
+    for ch in s.chars() {
+        if *truncated {
+            return;
+        }
+        match ch {
+            '"' => {
+                push_bounded(out, "\\\"", max_bytes, truncated);
+            }
+            '\\' => {
+                push_bounded(out, "\\\\", max_bytes, truncated);
+            }
+            '\n' => {
+                push_bounded(out, "\\n", max_bytes, truncated);
+            }
+            '\r' => {
+                push_bounded(out, "\\r", max_bytes, truncated);
+            }
+            '\t' => {
+                push_bounded(out, "\\t", max_bytes, truncated);
+            }
+            c if (c as u32) < 0x20 => {
+                let esc = format!("\\u{:04x}", c as u32);
+                push_bounded(out, &esc, max_bytes, truncated);
+            }
+            c => {
+                let mut buf = [0u8; 4];
+                push_bounded(out, c.encode_utf8(&mut buf), max_bytes, truncated);
+            }
+        }
+    }
+    push_bounded(out, "\"", max_bytes, truncated);
+}
+
+fn estimate_value_rec(
+    val: &Value,
+    nodes: &mut usize,
+    bytes: &mut usize,
+    node_cap: usize,
+    byte_cap: usize,
+) {
+    if *nodes >= node_cap || *bytes >= byte_cap {
+        return;
+    }
+    *nodes = nodes.saturating_add(1);
+    *bytes = bytes.saturating_add(32);
+    match val {
+        Value::Null | Value::Bool(_) | Value::Number(_) => {}
+        Value::String(s) => {
+            *bytes = bytes.saturating_add(s.len());
+        }
+        Value::Array(items) => {
+            for item in items {
+                estimate_value_rec(item, nodes, bytes, node_cap, byte_cap);
+                if *nodes >= node_cap || *bytes >= byte_cap {
+                    return;
+                }
+            }
+        }
+        Value::Object(map) => {
+            for (k, v) in map {
+                *bytes = bytes.saturating_add(k.len().saturating_add(32));
+                estimate_value_rec(v, nodes, bytes, node_cap, byte_cap);
+                if *nodes >= node_cap || *bytes >= byte_cap {
+                    return;
+                }
+            }
+        }
     }
 }
 
@@ -254,26 +449,65 @@ fn from_json_rec(
     depth: usize,
     max_depth: usize,
     max_len: usize,
+    max_string_bytes: usize,
+    nodes: &mut usize,
+    bytes: &mut usize,
 ) -> Value {
-    if depth > max_depth {
+    if depth > max_depth || *nodes >= MAX_EVAL_VALUE_NODES || *bytes >= MAX_EVAL_VALUE_BYTES {
         return Value::Null;
     }
+    *nodes = nodes.saturating_add(1);
+    *bytes = bytes.saturating_add(32);
     match json {
         serde_json::Value::Null => Value::Null,
         serde_json::Value::Bool(b) => Value::Bool(*b),
         serde_json::Value::Number(n) => Value::Number(n.as_f64().unwrap_or(0.0)),
-        serde_json::Value::String(s) => Value::String(s.clone()),
+        serde_json::Value::String(s) => {
+            let cut = s.floor_char_boundary(s.len().min(max_string_bytes));
+            let slice = &s[..cut];
+            let rem = MAX_EVAL_VALUE_BYTES.saturating_sub(*bytes);
+            let final_cut = slice.floor_char_boundary(slice.len().min(rem));
+            *bytes = bytes.saturating_add(final_cut);
+            Value::String(slice[..final_cut].to_string())
+        }
         serde_json::Value::Array(items) => {
             let mut out = Vec::with_capacity(items.len().min(max_len));
             for item in items.iter().take(max_len) {
-                out.push(from_json_rec(item, depth + 1, max_depth, max_len));
+                if *nodes >= MAX_EVAL_VALUE_NODES || *bytes >= MAX_EVAL_VALUE_BYTES {
+                    break;
+                }
+                out.push(from_json_rec(
+                    item,
+                    depth + 1,
+                    max_depth,
+                    max_len,
+                    max_string_bytes,
+                    nodes,
+                    bytes,
+                ));
             }
             Value::Array(out)
         }
         serde_json::Value::Object(map) => {
             let mut out = BTreeMap::new();
             for (k, v) in map.iter().take(max_len) {
-                out.insert(k.clone(), from_json_rec(v, depth + 1, max_depth, max_len));
+                if *nodes >= MAX_EVAL_VALUE_NODES || *bytes >= MAX_EVAL_VALUE_BYTES {
+                    break;
+                }
+                let k_cut = k.floor_char_boundary(k.len().min(max_string_bytes));
+                *bytes = bytes.saturating_add(k_cut.saturating_add(32));
+                out.insert(
+                    k[..k_cut].to_string(),
+                    from_json_rec(
+                        v,
+                        depth + 1,
+                        max_depth,
+                        max_len,
+                        max_string_bytes,
+                        nodes,
+                        bytes,
+                    ),
+                );
             }
             Value::Object(out)
         }
@@ -338,6 +572,8 @@ pub struct StateStore {
     defaults: BTreeMap<String, Value>,
     values: BTreeMap<String, Value>,
     user_dirty: BTreeSet<String>,
+    defaults_bytes: usize,
+    values_bytes: usize,
     version: u64,
 }
 
@@ -347,51 +583,91 @@ impl StateStore {
         Self::default()
     }
 
-    /// Seeds the initial default value for `$name`.
+    /// Seeds the initial default value for `$name`, respecting [`MAX_STORE_VARS`] and
+    /// [`MAX_STORE_BYTES`].
     ///
     /// Updates the stored default for future `@Reset` calls. Only writes the live value when the
     /// user has not yet mutated `$name`.
     pub fn seed_default(&mut self, name: &str, value: Value) {
-        self.defaults.insert(name.to_string(), value.clone());
+        let _ = self.try_seed_default(name, value);
+    }
+
+    /// Attempts to seed `$name`, returning `false` if [`MAX_STORE_VARS`] or [`MAX_STORE_BYTES`]
+    /// would be exceeded.
+    pub fn try_seed_default(&mut self, name: &str, value: Value) -> bool {
+        if !self.defaults.contains_key(name) && self.defaults.len() >= MAX_STORE_VARS {
+            return false;
+        }
+        let new_bytes = entry_bytes(name, &value);
+        let old_def_bytes = self
+            .defaults
+            .get(name)
+            .map(|v| entry_bytes(name, v))
+            .unwrap_or(0);
+        let next_def_bytes = self
+            .defaults_bytes
+            .saturating_sub(old_def_bytes)
+            .saturating_add(new_bytes);
+        if next_def_bytes > MAX_STORE_BYTES {
+            return false;
+        }
+
         if !self.user_dirty.contains(name) {
+            if !self.values.contains_key(name) && self.values.len() >= MAX_STORE_VARS {
+                return false;
+            }
+            let old_val_bytes = self
+                .values
+                .get(name)
+                .map(|v| entry_bytes(name, v))
+                .unwrap_or(0);
+            let next_val_bytes = self
+                .values_bytes
+                .saturating_sub(old_val_bytes)
+                .saturating_add(new_bytes);
+            if next_val_bytes > MAX_STORE_BYTES {
+                return false;
+            }
             let changed = self
                 .values
                 .get(name)
                 .map(|prev| !prev.deep_eq(&value))
                 .unwrap_or(true);
+            self.defaults.insert(name.to_string(), value.clone());
+            self.defaults_bytes = next_def_bytes;
             if changed {
                 self.values.insert(name.to_string(), value);
+                self.values_bytes = next_val_bytes;
                 self.version = self.version.saturating_add(1);
             }
+        } else {
+            self.defaults.insert(name.to_string(), value);
+            self.defaults_bytes = next_def_bytes;
         }
+        true
     }
 
     /// Reads the current value at `path`, returning [`Value::Null`] when absent.
     pub fn get(&self, path: &StatePath) -> Value {
-        let Some(mut cur) = self.values.get(&path.root) else {
-            return Value::Null;
-        };
+        self.get_ref(path).cloned().unwrap_or(Value::Null)
+    }
+
+    /// Borrows the current value at `path` without cloning.
+    pub fn get_ref(&self, path: &StatePath) -> Option<&Value> {
+        let mut cur = self.values.get(&path.root)?;
         for seg in &path.segments {
             match cur {
                 Value::Object(map) => {
-                    let Some(next) = map.get(seg) else {
-                        return Value::Null;
-                    };
-                    cur = next;
+                    cur = map.get(seg)?;
                 }
                 Value::Array(arr) => {
-                    let Ok(idx) = seg.parse::<usize>() else {
-                        return Value::Null;
-                    };
-                    let Some(next) = arr.get(idx) else {
-                        return Value::Null;
-                    };
-                    cur = next;
+                    let idx = seg.parse::<usize>().ok()?;
+                    cur = arr.get(idx)?;
                 }
-                _ => return Value::Null,
+                _ => return None,
             }
         }
-        cur.clone()
+        Some(cur)
     }
 
     /// Reads a root-level reactive variable `$name`, returning [`Value::Null`] if undeclared.
@@ -399,22 +675,88 @@ impl StateStore {
         self.values.get(name).cloned().unwrap_or(Value::Null)
     }
 
+    /// Borrows a root-level reactive variable `$name` without cloning.
+    pub fn get_var_ref(&self, name: &str) -> Option<&Value> {
+        self.values.get(name)
+    }
+
     /// Mutates the value at `path`, marking `path.root` as user-edited.
     pub fn set(&mut self, path: &StatePath, value: Value) {
+        let _ = self.try_set(path, value);
+    }
+
+    /// Attempts to mutate `path`, returning `false` if path depth, key count, or
+    /// [`MAX_STORE_BYTES`] would be exceeded.
+    pub fn try_set(&mut self, path: &StatePath, value: Value) -> bool {
         if path.segments.len() > MAX_PATH_DEPTH {
-            return;
+            return false;
+        }
+        if !self.values.contains_key(&path.root) && self.values.len() >= MAX_STORE_VARS {
+            return false;
+        }
+        let val_bytes = value.estimated_bytes();
+        if val_bytes > MAX_STORE_BYTES {
+            return false;
+        }
+        let old_root_bytes = self
+            .values
+            .get(&path.root)
+            .map(|v| entry_bytes(&path.root, v))
+            .unwrap_or(0);
+
+        if path.segments.is_empty() {
+            let new_root_bytes = entry_bytes(&path.root, &value);
+            let next_total = self
+                .values_bytes
+                .saturating_sub(old_root_bytes)
+                .saturating_add(new_root_bytes);
+            if next_total > MAX_STORE_BYTES {
+                return false;
+            }
+            self.user_dirty.insert(path.root.clone());
+            self.values.insert(path.root.clone(), value);
+            self.values_bytes = next_total;
+            self.version = self.version.saturating_add(1);
+            return true;
+        }
+
+        // Pre-check coarse growth before mutating nested structure.
+        let path_overhead: usize = path
+            .segments
+            .iter()
+            .map(|s| s.len().saturating_add(64))
+            .sum();
+        if self
+            .values_bytes
+            .saturating_add(val_bytes)
+            .saturating_add(path_overhead)
+            > MAX_STORE_BYTES
+            && old_root_bytes == 0
+        {
+            return false;
+        }
+
+        let mut candidate = self
+            .values
+            .get(&path.root)
+            .cloned()
+            .unwrap_or_else(|| Value::Object(BTreeMap::new()));
+        if !set_nested(&mut candidate, &path.segments, value) {
+            return false;
+        }
+        let new_root_bytes = entry_bytes(&path.root, &candidate);
+        let next_total = self
+            .values_bytes
+            .saturating_sub(old_root_bytes)
+            .saturating_add(new_root_bytes);
+        if next_total > MAX_STORE_BYTES {
+            return false;
         }
         self.user_dirty.insert(path.root.clone());
-        if path.segments.is_empty() {
-            self.values.insert(path.root.clone(), value);
-        } else {
-            let entry = self
-                .values
-                .entry(path.root.clone())
-                .or_insert_with(|| Value::Object(BTreeMap::new()));
-            set_nested(entry, &path.segments, value);
-        }
+        self.values.insert(path.root.clone(), candidate);
+        self.values_bytes = next_total;
         self.version = self.version.saturating_add(1);
+        true
     }
 
     /// Mutates a root-level variable `$name`, marking it user-edited.
@@ -422,19 +764,37 @@ impl StateStore {
         self.set(&StatePath::root(name), value);
     }
 
-    /// Replaces the entire top-level store map from a JSON object (used by JSON Pointer `"/"`).
+    /// Replaces the entire top-level store map from a JSON object (used by JSON Pointer `"/"`),
+    /// enforcing [`MAX_STORE_VARS`] and [`MAX_STORE_BYTES`].
     pub fn replace_root_object(&mut self, obj: BTreeMap<String, Value>) {
-        for (k, v) in obj {
-            self.set_var(&k, v);
+        self.values.clear();
+        self.user_dirty.clear();
+        self.values_bytes = 0;
+        for (k, v) in obj.into_iter().take(MAX_STORE_VARS) {
+            if !self.try_set(&StatePath::root(k), v) {
+                break;
+            }
         }
+        self.version = self.version.saturating_add(1);
     }
 
     /// Resets a single `$name` variable back to its declared default (or [`Value::Null`]).
     pub fn reset_var(&mut self, name: &str) {
         self.user_dirty.remove(name);
+        let old_bytes = self
+            .values
+            .get(name)
+            .map(|v| entry_bytes(name, v))
+            .unwrap_or(0);
         if let Some(default) = self.defaults.get(name).cloned() {
+            let new_bytes = entry_bytes(name, &default);
+            self.values_bytes = self
+                .values_bytes
+                .saturating_sub(old_bytes)
+                .saturating_add(new_bytes);
             self.values.insert(name.to_string(), default);
         } else {
+            self.values_bytes = self.values_bytes.saturating_sub(old_bytes);
             self.values.remove(name);
         }
         self.version = self.version.saturating_add(1);
@@ -444,6 +804,7 @@ impl StateStore {
     pub fn reset_all(&mut self) {
         self.user_dirty.clear();
         self.values = self.defaults.clone();
+        self.values_bytes = self.defaults_bytes;
         self.version = self.version.saturating_add(1);
     }
 
@@ -457,16 +818,27 @@ impl StateStore {
         self.version
     }
 
+    /// Returns the estimated byte footprint of live values currently stored.
+    pub fn estimated_bytes(&self) -> usize {
+        self.values_bytes
+    }
+
     /// Returns an immutable view of all current top-level variable values.
     pub fn snapshot(&self) -> &BTreeMap<String, Value> {
         &self.values
     }
 }
 
-fn set_nested(target: &mut Value, segments: &[String], value: Value) {
+fn entry_bytes(key: &str, value: &Value) -> usize {
+    key.len()
+        .saturating_add(32)
+        .saturating_add(value.estimated_bytes())
+}
+
+fn set_nested(target: &mut Value, segments: &[String], value: Value) -> bool {
     let Some((first, rest)) = segments.split_first() else {
         *target = value;
-        return;
+        return true;
     };
     if let Value::Array(arr) = target
         && let Ok(idx) = first.parse::<usize>()
@@ -474,22 +846,25 @@ fn set_nested(target: &mut Value, segments: &[String], value: Value) {
     {
         if rest.is_empty() {
             arr[idx] = value;
-        } else {
-            set_nested(&mut arr[idx], rest, value);
+            return true;
         }
-        return;
+        return set_nested(&mut arr[idx], rest, value);
     }
     if !matches!(target, Value::Object(_)) {
         *target = Value::Object(BTreeMap::new());
     }
     if let Value::Object(map) = target {
+        if !map.contains_key(first) && map.len() >= MAX_COLLECTION_LEN {
+            return false;
+        }
         if rest.is_empty() {
             map.insert(first.clone(), value);
-        } else {
-            let child = map
-                .entry(first.clone())
-                .or_insert_with(|| Value::Object(BTreeMap::new()));
-            set_nested(child, rest, value);
+            return true;
         }
+        let child = map
+            .entry(first.clone())
+            .or_insert_with(|| Value::Object(BTreeMap::new()));
+        return set_nested(child, rest, value);
     }
+    false
 }

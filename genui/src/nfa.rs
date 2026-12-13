@@ -10,6 +10,8 @@ pub const MAX_PATTERN_BYTES: usize = 128;
 pub const MAX_PATTERN_STATES: usize = 64;
 /// Maximum input length in Unicode scalar values checked by [`Pattern::try_is_match`].
 pub const MAX_INPUT_CHARS: usize = 1_024;
+/// Maximum AST compiler operations permitted while lowering a pattern to NFA states.
+pub const MAX_COMPILE_STEPS: usize = 256;
 
 /// Compilation or matching error returned by [`Pattern`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -129,7 +131,10 @@ impl Pattern {
                 chars[parser.pos]
             )));
         }
-        let mut compiler = Compiler { states: Vec::new() };
+        let mut compiler = Compiler {
+            states: Vec::new(),
+            compile_steps: 0,
+        };
         let accept = compiler.push_state(State::Accept)?;
         let start = compiler.compile(&ast, accept)?;
         Ok(Self {
@@ -281,32 +286,45 @@ impl<'a> RegexParser<'a> {
 
     fn parse_quantified(&mut self) -> Result<Ast, NfaError> {
         let mut atom = self.parse_atom()?;
-        while let Some(ch) = self.peek() {
-            let (min, max) = match ch {
+        if let Some(ch) = self.peek() {
+            let quant = match ch {
                 '*' => {
                     self.pos += 1;
-                    (0, None)
+                    Some((0, None))
                 }
                 '+' => {
                     self.pos += 1;
-                    (1, None)
+                    Some((1, None))
                 }
                 '?' => {
                     self.pos += 1;
-                    (0, Some(1))
+                    Some((0, Some(1)))
                 }
-                '{' => self.parse_bounded_quantifier()?,
-                _ => break,
+                '{' => Some(self.parse_bounded_quantifier()?),
+                _ => None,
             };
-            // Optional lazy marker (`*?`, `+?`, `??`, `{m,n}?`): identical match predicate.
-            if self.peek() == Some('?') {
-                self.pos += 1;
+            if let Some((min, max)) = quant {
+                // Optional lazy marker (`*?`, `+?`, `??`, `{m,n}?`): identical match predicate.
+                if self.peek() == Some('?') {
+                    self.pos += 1;
+                }
+                // Reject ungrouped chained quantifiers such as `(){64}{64}` or `a+*`.
+                if matches!(self.peek(), Some('*' | '+' | '?' | '{')) {
+                    return Err(NfaError::InvalidSyntax(
+                        "chained quantifiers are not supported".to_string(),
+                    ));
+                }
+                // Collapse zero-width or zero-count repeats directly to `Ast::Empty`.
+                if matches!(atom, Ast::Empty) || (min == 0 && max == Some(0)) {
+                    atom = Ast::Empty;
+                } else {
+                    atom = Ast::Repeat {
+                        inner: Box::new(atom),
+                        min,
+                        max,
+                    };
+                }
             }
-            atom = Ast::Repeat {
-                inner: Box::new(atom),
-                min,
-                max,
-            };
         }
         Ok(atom)
     }
@@ -497,6 +515,7 @@ impl<'a> RegexParser<'a> {
 
 struct Compiler {
     states: Vec<State>,
+    compile_steps: usize,
 }
 
 impl Compiler {
@@ -510,6 +529,10 @@ impl Compiler {
     }
 
     fn compile(&mut self, ast: &Ast, next: u8) -> Result<u8, NfaError> {
+        self.compile_steps += 1;
+        if self.compile_steps > MAX_COMPILE_STEPS {
+            return Err(NfaError::StateLimitExceeded);
+        }
         match ast {
             Ast::Empty => Ok(next),
             Ast::Matcher(m) => self.push_state(State::Match {
@@ -538,6 +561,9 @@ impl Compiler {
                 Ok(acc)
             }
             Ast::Repeat { inner, min, max } => {
+                if matches!(inner.as_ref(), Ast::Empty) || (*min == 0 && *max == Some(0)) {
+                    return Ok(next);
+                }
                 if *min > MAX_PATTERN_STATES {
                     return Err(NfaError::StateLimitExceeded);
                 }

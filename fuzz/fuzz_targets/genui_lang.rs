@@ -2,8 +2,9 @@
 
 use libfuzzer_sys::fuzz_target;
 use weft_genui::{
-    GenUiStream, ParserLimits, Pattern, StateStore, WireSession, evaluate, format_document,
-    standard_library,
+    FieldRules, GenUiStream, ParserLimits, Pattern, StateStore, ValidationRule, Value, WireSession,
+    evaluate, format_document, is_valid_email, is_valid_http_url, safe_open_url, standard_library,
+    validate_field,
 };
 
 fuzz_target!(|data: &[u8]| {
@@ -24,14 +25,26 @@ fuzz_target!(|data: &[u8]| {
     let _tree = evaluate(&doc, &lib, &mut store, ParserLimits::default());
     let _formatted = format_document(&doc);
 
-    // 2. Bounded Thompson NFA pattern fuzzing.
+    // 2. Bounded Thompson NFA pattern, form validators, URL sanitizer, and wire session fuzzing.
     if let Ok(text) = std::str::from_utf8(payload) {
+        let _ = is_valid_http_url(text);
+        let _ = is_valid_email(text);
+        let _ = safe_open_url(text);
+
         let split = text.floor_char_boundary(text.len().min(64));
-        if let Ok(pat) = Pattern::compile(&text[..split]) {
-            let _ = pat.try_is_match(&text[split..]);
+        let pat_str = &text[..split];
+        let sample = &text[split..];
+        if let Ok(pat) = Pattern::compile(pat_str) {
+            let _ = pat.try_is_match(sample);
         }
 
-        // 3. Neutral JSON surface wire session fuzzing.
+        let mut rules = FieldRules::new();
+        rules.push(ValidationRule::Required);
+        rules.push(ValidationRule::Email);
+        rules.push(ValidationRule::Url);
+        rules.push(ValidationRule::Pattern(pat_str.to_string()));
+        let _ = validate_field("f", &Value::String(sample.to_string()), &rules);
+
         let mut wire = WireSession::new();
         for line in text.lines().take(32) {
             let _ = wire.push_line(line);

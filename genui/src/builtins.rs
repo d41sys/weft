@@ -138,15 +138,15 @@ impl ToolProvider for NoopToolProvider {
 
 /// Validates a URL for `@OpenUrl` actions.
 ///
-/// Trims surrounding whitespace, rejects ASCII control characters and protocol-relative `//`, and
-/// allows ONLY `http://`, `https://`, and `mailto:` schemes (case-insensitive) with a non-empty
-/// body after the scheme.
+/// Rejects any Unicode control character (including `\r`, `\n`, `\t`, C0, DEL, and C1) BEFORE
+/// trimming surrounding ASCII spaces, rejects protocol-relative `//`, and allows ONLY `http://`,
+/// `https://`, and `mailto:` schemes (case-insensitive) with a non-empty body after the scheme.
 pub fn safe_open_url(raw: &str) -> Result<String, ActionError> {
-    let trimmed = raw.trim();
-    if trimmed.is_empty() {
+    if raw.chars().any(char::is_control) {
         return Err(ActionError::UnsafeUrl(raw.to_string()));
     }
-    if trimmed.bytes().any(|b| b <= 0x1F || b == 0x7F) {
+    let trimmed = raw.trim_matches(' ');
+    if trimmed.is_empty() {
         return Err(ActionError::UnsafeUrl(raw.to_string()));
     }
     if trimmed.starts_with("//") {
@@ -232,24 +232,30 @@ pub fn eval_pure_builtin(
 ) -> Option<Value> {
     match name.to_ascii_lowercase().as_str() {
         "percent" => Some(builtin_percent(args)),
-        "currency" => Some(builtin_currency(args)),
+        "currency" => Some(builtin_currency(args, limits, diagnostics)),
         "number" => Some(builtin_number(args)),
         "date" => Some(builtin_date(args)),
         "concat" => Some(builtin_concat(args, limits, diagnostics)),
-        "lower" => Some(Value::String(
-            args.first()
-                .map(|v| v.to_display_string().to_lowercase())
-                .unwrap_or_default(),
+        "lower" => Some(builtin_case_or_trim(
+            args,
+            limits,
+            "@Lower",
+            |s| s.to_lowercase(),
+            diagnostics,
         )),
-        "upper" => Some(Value::String(
-            args.first()
-                .map(|v| v.to_display_string().to_uppercase())
-                .unwrap_or_default(),
+        "upper" => Some(builtin_case_or_trim(
+            args,
+            limits,
+            "@Upper",
+            |s| s.to_uppercase(),
+            diagnostics,
         )),
-        "trim" => Some(Value::String(
-            args.first()
-                .map(|v| v.to_display_string().trim().to_string())
-                .unwrap_or_default(),
+        "trim" => Some(builtin_case_or_trim(
+            args,
+            limits,
+            "@Trim",
+            |s| s.trim().to_string(),
+            diagnostics,
         )),
         "join" => Some(builtin_join(args, limits, diagnostics)),
         "coalesce" => {
@@ -279,10 +285,10 @@ pub fn eval_pure_builtin(
             Some(Value::Bool(!a.is_truthy()))
         }
         "count" => Some(builtin_count(args)),
-        "sum" => Some(builtin_sum(args)),
-        "min" => Some(builtin_min(args)),
-        "max" => Some(builtin_max(args)),
-        "avg" => Some(builtin_avg(args)),
+        "sum" => Some(builtin_sum(args, limits)),
+        "min" => Some(builtin_min(args, limits)),
+        "max" => Some(builtin_max(args, limits)),
+        "avg" => Some(builtin_avg(args, limits)),
         "filter" => Some(builtin_filter(args, limits, diagnostics)),
         "sort" => Some(builtin_sort(args, limits, diagnostics)),
         "slice" => Some(builtin_slice(args, limits)),
@@ -324,7 +330,58 @@ fn builtin_percent(args: &[Value]) -> Value {
     Value::String(format!("{pct:.decimals$}%"))
 }
 
-fn builtin_currency(args: &[Value]) -> Value {
+fn cap_string(
+    s: String,
+    limits: ParserLimits,
+    label: &str,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> Value {
+    if s.len() > limits.max_string_bytes {
+        let cut = s.floor_char_boundary(limits.max_string_bytes);
+        diagnostics.push(Diagnostic::error(
+            DiagnosticKind::StringLimit,
+            None,
+            format!(
+                "{label} output exceeded limit of {} bytes",
+                limits.max_string_bytes
+            ),
+        ));
+        Value::String(s[..cut].to_string())
+    } else {
+        Value::String(s)
+    }
+}
+
+fn builtin_case_or_trim(
+    args: &[Value],
+    limits: ParserLimits,
+    label: &str,
+    transform: impl FnOnce(&str) -> String,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> Value {
+    let Some(first) = args.first() else {
+        return Value::String(String::new());
+    };
+    let (raw, truncated) = first.to_display_string_bounded(limits.max_string_bytes);
+    if truncated {
+        diagnostics.push(Diagnostic::error(
+            DiagnosticKind::StringLimit,
+            None,
+            format!(
+                "{label} input exceeded limit of {} bytes",
+                limits.max_string_bytes
+            ),
+        ));
+    }
+    let transformed = transform(&raw);
+    cap_string(transformed, limits, label, diagnostics)
+}
+
+fn builtin_currency(
+    args: &[Value],
+    limits: ParserLimits,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> Value {
     let Some(amount) = args.first().and_then(Value::as_f64) else {
         return Value::String("—".to_string());
     };
@@ -359,7 +416,7 @@ fn builtin_currency(args: &[Value]) -> Value {
         "JPY" | "CNY" => format!("{sign}¥{abs_fmt}"),
         other => format!("{sign}{other} {abs_fmt}"),
     };
-    Value::String(rendered)
+    cap_string(rendered, limits, "@Currency", diagnostics)
 }
 
 fn builtin_number(args: &[Value]) -> Value {
@@ -555,11 +612,10 @@ fn builtin_concat(
 ) -> Value {
     let mut out = String::new();
     for arg in args {
-        let part = arg.to_display_string();
-        if out.len().saturating_add(part.len()) > limits.max_string_bytes {
-            let remaining = limits.max_string_bytes.saturating_sub(out.len());
-            let cut = part.floor_char_boundary(remaining);
-            out.push_str(&part[..cut]);
+        let remaining = limits.max_string_bytes.saturating_sub(out.len());
+        let (part, truncated) = arg.to_display_string_bounded(remaining);
+        out.push_str(&part);
+        if truncated {
             diagnostics.push(Diagnostic::error(
                 DiagnosticKind::StringLimit,
                 None,
@@ -570,7 +626,6 @@ fn builtin_concat(
             ));
             break;
         }
-        out.push_str(&part);
     }
     Value::String(out)
 }
@@ -581,9 +636,8 @@ fn builtin_join(args: &[Value], limits: ParserLimits, diagnostics: &mut Vec<Diag
     };
     let sep = args.get(1).and_then(Value::as_str).unwrap_or(", ");
     let Value::Array(items) = first else {
-        let s = first.to_display_string();
-        if s.len() > limits.max_string_bytes {
-            let cut = s.floor_char_boundary(limits.max_string_bytes);
+        let (s, truncated) = first.to_display_string_bounded(limits.max_string_bytes);
+        if truncated {
             diagnostics.push(Diagnostic::error(
                 DiagnosticKind::StringLimit,
                 None,
@@ -592,7 +646,6 @@ fn builtin_join(args: &[Value], limits: ParserLimits, diagnostics: &mut Vec<Diag
                     limits.max_string_bytes
                 ),
             ));
-            return Value::String(s[..cut].to_string());
         }
         return Value::String(s);
     };
@@ -617,11 +670,10 @@ fn builtin_join(args: &[Value], limits: ParserLimits, diagnostics: &mut Vec<Diag
             }
             out.push_str(sep);
         }
-        let part = item.to_display_string();
-        if out.len().saturating_add(part.len()) > limits.max_string_bytes {
-            let remaining = limits.max_string_bytes.saturating_sub(out.len());
-            let cut = part.floor_char_boundary(remaining);
-            out.push_str(&part[..cut]);
+        let remaining = limits.max_string_bytes.saturating_sub(out.len());
+        let (part, truncated) = item.to_display_string_bounded(remaining);
+        out.push_str(&part);
+        if truncated {
             diagnostics.push(Diagnostic::error(
                 DiagnosticKind::StringLimit,
                 None,
@@ -632,7 +684,6 @@ fn builtin_join(args: &[Value], limits: ParserLimits, diagnostics: &mut Vec<Diag
             ));
             break;
         }
-        out.push_str(&part);
         emitted += 1;
     }
     Value::String(out)
@@ -664,8 +715,12 @@ fn builtin_count(args: &[Value]) -> Value {
     Value::Number(n as f64)
 }
 
-fn numeric_values<'a>(list: &'a [Value], field: Option<&'a str>) -> impl Iterator<Item = f64> + 'a {
-    list.iter().filter_map(move |item| {
+fn numeric_values<'a>(
+    list: &'a [Value],
+    field: Option<&'a str>,
+    max_len: usize,
+) -> impl Iterator<Item = f64> + 'a {
+    list.iter().take(max_len).filter_map(move |item| {
         let target = match field {
             Some(f) => item.get_field(f),
             None => item.clone(),
@@ -674,52 +729,61 @@ fn numeric_values<'a>(list: &'a [Value], field: Option<&'a str>) -> impl Iterato
     })
 }
 
-fn builtin_sum(args: &[Value]) -> Value {
+fn builtin_sum(args: &[Value], limits: ParserLimits) -> Value {
     let Some(list) = args.first().and_then(Value::as_array) else {
         return Value::Number(0.0);
     };
     let field = args.get(1).and_then(Value::as_str);
-    let total: f64 = numeric_values(list, field).sum();
-    Value::Number(total)
+    let total: f64 = numeric_values(list, field, limits.max_collection_len).sum();
+    if total.is_finite() {
+        Value::Number(total)
+    } else {
+        Value::Null
+    }
 }
 
-fn builtin_min(args: &[Value]) -> Value {
+fn builtin_min(args: &[Value], limits: ParserLimits) -> Value {
     let Some(list) = args.first().and_then(Value::as_array) else {
         return Value::Null;
     };
     let field = args.get(1).and_then(Value::as_str);
-    numeric_values(list, field)
+    numeric_values(list, field, limits.max_collection_len)
         .reduce(f64::min)
         .map(Value::Number)
         .unwrap_or(Value::Null)
 }
 
-fn builtin_max(args: &[Value]) -> Value {
+fn builtin_max(args: &[Value], limits: ParserLimits) -> Value {
     let Some(list) = args.first().and_then(Value::as_array) else {
         return Value::Null;
     };
     let field = args.get(1).and_then(Value::as_str);
-    numeric_values(list, field)
+    numeric_values(list, field, limits.max_collection_len)
         .reduce(f64::max)
         .map(Value::Number)
         .unwrap_or(Value::Null)
 }
 
-fn builtin_avg(args: &[Value]) -> Value {
+fn builtin_avg(args: &[Value], limits: ParserLimits) -> Value {
     let Some(list) = args.first().and_then(Value::as_array) else {
         return Value::Null;
     };
     let field = args.get(1).and_then(Value::as_str);
     let mut sum = 0.0;
     let mut count = 0usize;
-    for v in numeric_values(list, field) {
+    for v in numeric_values(list, field, limits.max_collection_len) {
         sum += v;
         count += 1;
     }
     if count == 0 {
         Value::Null
     } else {
-        Value::Number(sum / count as f64)
+        let avg = sum / count as f64;
+        if avg.is_finite() {
+            Value::Number(avg)
+        } else {
+            Value::Null
+        }
     }
 }
 

@@ -7,8 +7,9 @@
 use std::collections::BTreeMap;
 
 use crate::ast::{
-    Diagnostic, DiagnosticKind, MAX_COLLECTION_LEN, MAX_DEPTH, MAX_EVAL_STEPS, MAX_NODES,
-    MAX_PATH_DEPTH, ParserLimits, StatePath,
+    Diagnostic, DiagnosticKind, MAX_COLLECTION_LEN, MAX_DEPTH, MAX_EVAL_STEPS,
+    MAX_EVAL_VALUE_BYTES, MAX_EVAL_VALUE_NODES, MAX_NODES, MAX_PATH_DEPTH, MAX_STRING_BYTES,
+    ParserLimits, StatePath,
 };
 use crate::eval::{PropValue, UiNode, UiNodeKind, UiTree};
 use crate::store::{StateStore, Value};
@@ -17,6 +18,8 @@ use crate::store::{StateStore, Value};
 pub const MAX_WIRE_BYTES: usize = 1024 * 1024;
 /// Maximum simultaneously active wire surfaces in one [`WireSession`].
 pub const MAX_WIRE_SURFACES: usize = 32;
+/// Maximum cumulative component property bytes stored per surface (2 MiB).
+pub const MAX_SURFACE_PROP_BYTES: usize = 2 * 1024 * 1024;
 
 /// Template binding iterating over a data-model array to instantiate repeated child nodes.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -104,6 +107,8 @@ pub enum WireError {
     SurfaceLimitExceeded,
     /// Surface component table exceeded [`MAX_NODES`].
     NodeLimitExceeded,
+    /// Surface property storage or state store exceeded its memory budget.
+    MemoryLimitExceeded,
     /// Malformed JSON or missing required fields.
     InvalidJson(String),
     /// Envelope did not contain a recognized surface message key.
@@ -339,8 +344,57 @@ fn decode_component(entry: &serde_json::Value) -> Result<WireComponent, WireErro
 struct WireSurface {
     catalog_id: Option<String>,
     components: BTreeMap<String, WireComponent>,
+    prop_bytes: usize,
     store: StateStore,
     root_id: Option<String>,
+}
+
+fn estimate_json_bytes(val: &serde_json::Value, depth: usize) -> usize {
+    if depth > MAX_DEPTH {
+        return 32;
+    }
+    match val {
+        serde_json::Value::Null | serde_json::Value::Bool(_) | serde_json::Value::Number(_) => 16,
+        serde_json::Value::String(s) => s.len().saturating_add(24),
+        serde_json::Value::Array(items) => items
+            .iter()
+            .take(MAX_COLLECTION_LEN)
+            .fold(24usize, |acc, it| {
+                acc.saturating_add(estimate_json_bytes(it, depth + 1))
+            }),
+        serde_json::Value::Object(map) => {
+            map.iter()
+                .take(MAX_COLLECTION_LEN)
+                .fold(24usize, |acc, (k, v)| {
+                    acc.saturating_add(k.len())
+                        .saturating_add(24)
+                        .saturating_add(estimate_json_bytes(v, depth + 1))
+                })
+        }
+    }
+}
+
+fn estimate_component_bytes(comp: &WireComponent) -> usize {
+    let mut total = comp
+        .id
+        .len()
+        .saturating_add(comp.kind.len())
+        .saturating_add(64);
+    for cid in &comp.children {
+        total = total.saturating_add(cid.len().saturating_add(24));
+    }
+    if let Some(tpl) = &comp.template {
+        total = total
+            .saturating_add(tpl.data_binding.len())
+            .saturating_add(tpl.component_id.len())
+            .saturating_add(48);
+    }
+    for (k, v) in &comp.props {
+        total = total
+            .saturating_add(k.len().saturating_add(24))
+            .saturating_add(estimate_json_bytes(v, 0));
+    }
+    total
 }
 
 /// Stateful JSON surface session managing up to [`MAX_WIRE_SURFACES`] buffered surfaces.
@@ -409,7 +463,21 @@ impl WireSession {
                     {
                         return Err(WireError::NodeLimitExceeded);
                     }
+                    let new_bytes = estimate_component_bytes(&comp);
+                    let old_bytes = surface
+                        .components
+                        .get(&comp.id)
+                        .map(estimate_component_bytes)
+                        .unwrap_or(0);
+                    let next_bytes = surface
+                        .prop_bytes
+                        .saturating_sub(old_bytes)
+                        .saturating_add(new_bytes);
+                    if next_bytes > MAX_SURFACE_PROP_BYTES {
+                        return Err(WireError::MemoryLimitExceeded);
+                    }
                     surface.components.insert(comp.id.clone(), comp);
+                    surface.prop_bytes = next_bytes;
                 }
             }
             WireMessage::UpdateDataModel {
@@ -430,7 +498,9 @@ impl WireSession {
                         }
                     }
                     Some(sp) => {
-                        surface.store.set(&sp, val);
+                        if !surface.store.try_set(&sp, val) {
+                            return Err(WireError::MemoryLimitExceeded);
+                        }
                     }
                 }
             }
@@ -484,9 +554,12 @@ impl WireSession {
             stack: Vec::new(),
             steps: 0,
             node_count: 0,
+            value_bytes: 0,
+            value_nodes: 0,
             diagnostics: Vec::new(),
             hit_step_limit: false,
             hit_node_limit: false,
+            hit_memory_limit: false,
         };
 
         let root = ctx.materialize_id(root_id, None, 0);
@@ -528,13 +601,54 @@ struct WireMatCtx<'a> {
     stack: Vec<String>,
     steps: usize,
     node_count: usize,
+    value_bytes: usize,
+    value_nodes: usize,
     diagnostics: Vec<Diagnostic>,
     hit_step_limit: bool,
     hit_node_limit: bool,
+    hit_memory_limit: bool,
 }
 
 impl<'a> WireMatCtx<'a> {
+    fn record_memory_limit(&mut self) {
+        if !self.hit_memory_limit {
+            self.hit_memory_limit = true;
+            self.diagnostics.push(Diagnostic::error(
+                DiagnosticKind::MemoryLimit,
+                None,
+                format!(
+                    "wire materialization exceeded memory budget ({} bytes / {} value nodes)",
+                    self.limits.max_value_bytes.min(MAX_EVAL_VALUE_BYTES),
+                    self.limits.max_value_nodes.min(MAX_EVAL_VALUE_NODES)
+                ),
+            ));
+        }
+    }
+
+    fn charge_stats(&mut self, nodes: usize, bytes: usize) -> bool {
+        if self.hit_memory_limit {
+            return false;
+        }
+        let max_nodes = self.limits.max_value_nodes.min(MAX_EVAL_VALUE_NODES);
+        let max_bytes = self.limits.max_value_bytes.min(MAX_EVAL_VALUE_BYTES);
+        self.value_nodes = self.value_nodes.saturating_add(nodes);
+        self.value_bytes = self.value_bytes.saturating_add(bytes);
+        if self.value_nodes > max_nodes || self.value_bytes > max_bytes {
+            self.record_memory_limit();
+            return false;
+        }
+        true
+    }
+
     fn materialize_id(&mut self, id: &str, scope_item: Option<&Value>, depth: usize) -> UiNode {
+        if self.hit_memory_limit {
+            return UiNode {
+                id: Some(id.to_string()),
+                kind: UiNodeKind::ErrorPlaceholder {
+                    reason: "memory_limit".to_string(),
+                },
+            };
+        }
         self.steps += 1;
         let step_cap = self.limits.max_eval_steps.min(MAX_EVAL_STEPS);
         if self.steps > step_cap {
@@ -626,23 +740,28 @@ impl<'a> WireMatCtx<'a> {
 
         let mut props = BTreeMap::new();
         for (k, raw_v) in &comp.props {
+            if self.hit_memory_limit {
+                break;
+            }
             let pv = self.resolve_prop_value(raw_v, scope_item);
             props.insert(k.clone(), pv);
         }
 
         let mut child_nodes = Vec::new();
         for cid in comp.children.iter().take(self.limits.max_collection_len) {
-            if self.hit_step_limit || self.hit_node_limit {
+            if self.hit_step_limit || self.hit_node_limit || self.hit_memory_limit {
                 break;
             }
             child_nodes.push(self.materialize_id(cid, scope_item, depth + 1));
         }
 
-        if let Some(tpl) = &comp.template {
+        if let Some(tpl) = &comp.template
+            && !self.hit_memory_limit
+        {
             let list_val = self.resolve_pointer(&tpl.data_binding, scope_item);
             if let Value::Array(items) = list_val {
                 for item in items.iter().take(self.limits.max_collection_len) {
-                    if self.hit_step_limit || self.hit_node_limit {
+                    if self.hit_step_limit || self.hit_node_limit || self.hit_memory_limit {
                         break;
                     }
                     child_nodes.push(self.materialize_id(&tpl.component_id, Some(item), depth + 1));
@@ -667,7 +786,14 @@ impl<'a> WireMatCtx<'a> {
         }
     }
 
-    fn resolve_prop_value(&self, raw: &serde_json::Value, scope_item: Option<&Value>) -> PropValue {
+    fn resolve_prop_value(
+        &mut self,
+        raw: &serde_json::Value,
+        scope_item: Option<&Value>,
+    ) -> PropValue {
+        if self.hit_memory_limit {
+            return PropValue::Value(Value::Null);
+        }
         if let Some(obj) = raw.as_object() {
             // Standard binding wrapper `{ "path": "/user/name" }` or `{ "literalString": "..." }`.
             if let Some(ptr) = obj.get("path").and_then(serde_json::Value::as_str) {
@@ -681,32 +807,74 @@ impl<'a> WireMatCtx<'a> {
                 return PropValue::Value(val);
             }
             if let Some(s) = obj.get("literalString").and_then(serde_json::Value::as_str) {
-                return PropValue::Value(Value::String(s.to_string()));
+                let cut = s.floor_char_boundary(s.len().min(MAX_STRING_BYTES));
+                if !self.charge_stats(1, cut.saturating_add(32)) {
+                    return PropValue::Value(Value::Null);
+                }
+                return PropValue::Value(Value::String(s[..cut].to_string()));
             }
             if let Some(n) = obj.get("literalNumber").and_then(serde_json::Value::as_f64) {
+                if !self.charge_stats(1, 32) {
+                    return PropValue::Value(Value::Null);
+                }
                 return PropValue::Value(Value::Number(n));
             }
             if let Some(b) = obj
                 .get("literalBoolean")
                 .and_then(serde_json::Value::as_bool)
             {
+                if !self.charge_stats(1, 32) {
+                    return PropValue::Value(Value::Null);
+                }
                 return PropValue::Value(Value::Bool(b));
             }
         }
+        // Pre-check raw JSON weight before converting into a materialized Value.
+        let est_bytes = estimate_json_bytes(raw, 0);
+        if est_bytes > self.limits.max_value_bytes.min(MAX_EVAL_VALUE_BYTES) {
+            self.record_memory_limit();
+            return PropValue::Value(Value::Null);
+        }
         let max_depth = self.limits.max_depth.min(MAX_DEPTH);
         let max_len = self.limits.max_collection_len.min(MAX_COLLECTION_LEN);
-        PropValue::Value(Value::from_json_bounded(raw, max_depth, max_len))
+        let val = Value::from_json_bounded(raw, max_depth, max_len);
+        let (nodes, bytes) = val.estimated_stats();
+        if !self.charge_stats(nodes, bytes) {
+            return PropValue::Value(Value::Null);
+        }
+        PropValue::Value(val)
     }
 
-    fn resolve_pointer(&self, pointer: &str, scope_item: Option<&Value>) -> Value {
+    fn resolve_pointer(&mut self, pointer: &str, scope_item: Option<&Value>) -> Value {
         if let Some(item) = scope_item
             && !pointer.starts_with('/')
         {
-            return item.get_field(pointer);
+            let v = item.get_field(pointer);
+            let (nodes, bytes) = v.estimated_stats();
+            if !self.charge_stats(nodes, bytes) {
+                return Value::Null;
+            }
+            return v;
         }
         match StatePath::from_json_pointer(pointer, MAX_PATH_DEPTH) {
-            Ok(Some(sp)) => self.surface.store.get(&sp),
-            Ok(None) => Value::Object(self.surface.store.snapshot().clone()),
+            Ok(Some(sp)) => {
+                let Some(vref) = self.surface.store.get_ref(&sp) else {
+                    return Value::Null;
+                };
+                let (nodes, bytes) = vref.estimated_stats();
+                if !self.charge_stats(nodes, bytes) {
+                    return Value::Null;
+                }
+                vref.clone()
+            }
+            Ok(None) => {
+                let est = self.surface.store.estimated_bytes();
+                let count = self.surface.store.snapshot().len().saturating_add(1);
+                if !self.charge_stats(count, est) {
+                    return Value::Null;
+                }
+                Value::Object(self.surface.store.snapshot().clone())
+            }
             Err(_) => Value::Null,
         }
     }

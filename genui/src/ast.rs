@@ -18,6 +18,14 @@ pub const MAX_STRING_BYTES: usize = 65_536;
 pub const MAX_COLLECTION_LEN: usize = 1_024;
 /// Default maximum reactive state or JSON pointer path depth.
 pub const MAX_PATH_DEPTH: usize = 32;
+/// Default maximum cumulative value bytes allocated during a single evaluation/materialization (2 MiB).
+pub const MAX_EVAL_VALUE_BYTES: usize = 2 * 1024 * 1024;
+/// Default maximum cumulative value nodes materialized during a single evaluation.
+pub const MAX_EVAL_VALUE_NODES: usize = 32_768;
+/// Default maximum top-level variables stored in one [`crate::store::StateStore`].
+pub const MAX_STORE_VARS: usize = 1_024;
+/// Default maximum estimated bytes stored in one [`crate::store::StateStore`] (2 MiB).
+pub const MAX_STORE_BYTES: usize = 2 * 1024 * 1024;
 
 /// Resource bounds enforced before allocation during lexing, parsing, and evaluation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -38,6 +46,10 @@ pub struct ParserLimits {
     pub max_collection_len: usize,
     /// Maximum segment depth for reactive state paths.
     pub max_path_depth: usize,
+    /// Maximum cumulative value bytes allocated during one evaluation or materialization.
+    pub max_value_bytes: usize,
+    /// Maximum cumulative value nodes allocated during one evaluation or materialization.
+    pub max_value_nodes: usize,
 }
 
 impl Default for ParserLimits {
@@ -51,6 +63,8 @@ impl Default for ParserLimits {
             max_string_bytes: MAX_STRING_BYTES,
             max_collection_len: MAX_COLLECTION_LEN,
             max_path_depth: MAX_PATH_DEPTH,
+            max_value_bytes: MAX_EVAL_VALUE_BYTES,
+            max_value_nodes: MAX_EVAL_VALUE_NODES,
         }
     }
 }
@@ -93,6 +107,8 @@ pub enum DiagnosticKind {
     NodeLimit,
     /// Evaluator exceeded `max_eval_steps` (diamond-DAG protection).
     EvalStepLimit,
+    /// Evaluator or wire materializer exceeded its cumulative value byte/node memory budget.
+    MemoryLimit,
     /// A string literal or builtin output exceeded `max_string_bytes`.
     StringLimit,
     /// An array, object, argument list, or collection pipeline exceeded `max_collection_len`.
