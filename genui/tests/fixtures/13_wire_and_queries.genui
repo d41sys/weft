@@ -1,0 +1,7 @@
+// Companion DSL file paired with wire JSONL interop verification
+$title = "Surface Interop"
+tickets = Query("get_tickets", { status: "open" })
+closeTicket = Mutation("close_ticket", { id: "T-42" })
+root = Card([hdr, run_btn])
+hdr = CardHeader($title, @Concat("Open count: ", @Count(tickets)))
+run_btn = Button("Close T-42", @Run(closeTicket), "primary")

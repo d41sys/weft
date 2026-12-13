@@ -2655,6 +2655,14 @@ pub static ENTRIES: &[Entry] = &[
         &["GenUiRenderer"],
     ),
     e(
+        "genui-view",
+        "GenUiView",
+        Group::Modules,
+        "Streaming generative UI surface binding standard and chat component libraries onto native widgets, charts, reactive forms, and guarded actions.",
+        "generative ui streaming dsl reactive form",
+        &["GenUiView", "GenUiSession", "GenUiLabels"],
+    ),
+    e(
         "coworker-queue",
         "CoworkerQueue",
         Group::Modules,

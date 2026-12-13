@@ -1,0 +1,16 @@
+[package]
+name = "weft-genui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Pure-Rust streaming generative UI DSL, schema registry, reactive store, prompt compiler, and JSON surface interop."
+
+[lib]
+name = "weft_genui"
+
+[dependencies]
+weft-base.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
