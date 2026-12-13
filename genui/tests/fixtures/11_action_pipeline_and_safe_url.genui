@@ -1,0 +1,5 @@
+$done = false
+root = Stack([btn_deploy, btn_bad, btn_good])
+btn_deploy = Button("Deploy", Action([@Set($done, true), @CallTool("deploy", { env: "prod" }), @ToAssistant("Deployed")]), "primary")
+btn_bad = Button("Unsafe", @OpenUrl("javascript:alert(1)"), "danger")
+btn_good = Button("Docs", @OpenUrl("https://weft.dev"), "secondary")

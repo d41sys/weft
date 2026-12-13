@@ -1,0 +1,5 @@
+$ok = true
+root = Stack([status])
+status = $ok
+  ? Tag("Healthy", "success")
+  : Tag("Degraded", "danger")
