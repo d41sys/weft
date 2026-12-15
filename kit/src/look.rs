@@ -527,14 +527,15 @@ pub fn mask_dots<S>(t: &Theme, count: usize, size: f32, ink: Color) -> El<S> {
     )
 }
 
-/// Subtle fade-and-zoom entrance animation for popovers and menus.
+/// Fade entrance for popovers, menus and tooltips. Fade only: an anchored surface opens where it
+/// will stay, so a menu's rows never move under the pointer that opened it.
 pub fn popover_enter(t: &Theme) -> Transition {
-    Transition::fade(snappy(t)).scale(0.95).offset(0.0, 4.0)
+    Transition::fade(quick(t))
 }
 
-/// Subtle fade-and-zoom exit animation for popovers and menus.
+/// Fade exit for popovers, menus and tooltips; it leaves in place, as it entered.
 pub fn popover_exit(t: &Theme) -> Transition {
-    Transition::fade(quick(t)).scale(0.95)
+    Transition::fade(quick(t))
 }
 
 /// Modal dialog zoom-in + fade entrance.
