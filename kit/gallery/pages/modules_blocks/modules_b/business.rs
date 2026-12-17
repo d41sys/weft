@@ -17,7 +17,7 @@ use weft_kit::{
 
 use super::{st, words};
 use crate::App;
-use crate::doc::{DocPage, Example, readout, stack};
+use crate::doc::{DocPage, Example, readout, stack, stage_w};
 
 /// What the business pages keep.
 pub struct BusinessState {
@@ -1181,7 +1181,7 @@ pub fn notification_center(s: &App, cx: &Cx) -> El<App> {
                                 unread(s);
                             })
                             .build(cx)
-                            .w(420.0),
+                            .w(stage_w(cx, 420.0)),
                         readout(cx, "notifs-note", b.notif_note.as_str()),
                     ],
                 ),
@@ -1261,7 +1261,7 @@ pub fn comment_thread(s: &App, cx: &Cx) -> El<App> {
                         }
                     })
                     .build(cx)
-                    .w(520.0),
+                    .w(stage_w(cx, 520.0)),
             )
             .description("Comments with initials avatars, a reaction bar, Resolve, and a reply field.")
             .code(
