@@ -3,8 +3,10 @@
 use weft::{Align, Cx, El, col, row, wrap_row};
 use weft_kit::{
     Button, ButtonSize, ButtonVariant, ChartHeader, ChartLegend, ChartStatus, ChartSwatch, Comment,
-    DataTheme, DataVariant, Diff, DiffLabels, DiffMode, JsonValue, JsonViewer, LegendEntry,
-    LogEntry, LogLevel, LogViewer, Segmented, SwatchSize, Text, TextInk, TypeSize,
+    DataTheme, DataVariant, Diff, DiffLabels, DiffMode, GitCommit, GitFileStatus, GitRef,
+    GitStatusFile, GitTree, GitTreeLabels, JsonValue, JsonViewer, LegendEntry, LogEntry, LogLevel,
+    LogViewer, PrChangedFile, PrCheck, PrCheckState, PrReview, PrReviewComment, PrReviewLabels,
+    PrReviewer, PrStatus, Segmented, SwatchSize, Text, TextInk, TypeSize,
 };
 
 use super::st;
@@ -346,6 +348,214 @@ Diff::new("diff", "Changes to cache.rs", &s.diff, |s: &mut App| &mut s.diff)
             .note("The model owns the folds and the comments, so the view keeps them as it rebuilds.")
             .note("A fold unfolds its lines from its place on a press; the keyboard walks the lines as a list.")
             .note("The text is selectable across lines; the numbers and marks stay out of a copy."),
+        )
+        .example(
+            Example::new(
+                "diff-git-tree",
+                "GitTree — commit DAG & working tree",
+                {
+                    let commits = vec![
+                        GitCommit::new("9f4a21c", "Merge pull request #523: PR review & issue tracker", "Mara", "12m ago")
+                            .parents(["7c18e0a", "4b8d19e"])
+                            .git_ref(GitRef::head("main"))
+                            .git_ref(GitRef::remote("origin/main")),
+                        GitCommit::new("4b8d19e", "feat(kit): add PrReview and IssueList planning views", "Devon", "42m ago")
+                            .parent("2e91f0b")
+                            .git_ref(GitRef::branch("feat/dev-planning")),
+                        GitCommit::new("2e91f0b", "feat(kit): add GitTree swimlane DAG layout", "Devon", "2h ago")
+                            .parent("7c18e0a"),
+                        GitCommit::new("7c18e0a", "perf(gfx): translation-invariant path mask cache", "Mara", "5h ago")
+                            .parent("1a04d5c")
+                            .git_ref(GitRef::tag("v0.4.2")),
+                        GitCommit::new("1a04d5c", "fix(kit): stabilize dropdown hover anchor", "Hana", "1d ago")
+                            .parent("0e82b41"),
+                        GitCommit::new("0e82b41", "chore: initial design-system foundation", "Mara", "3d ago"),
+                    ];
+                    let status_files = vec![
+                        GitStatusFile::new("kit/src/git_tree.rs", GitFileStatus::Added, 412, 0),
+                        GitStatusFile::new("kit/src/pr_review.rs", GitFileStatus::Modified, 284, 19),
+                        GitStatusFile::new("core/src/icon.rs", GitFileStatus::Modified, 4, 0),
+                    ];
+                    col()
+                        .w_full()
+                        .gap(t.spacing.s2)
+                        .child(
+                            GitTree::new(
+                                "diff-git-tree-view",
+                                GitTreeLabels::new("Repository commit graph", "Working tree"),
+                                commits,
+                            )
+                            .selected(d.git_selected.clone())
+                            .status_files(status_files)
+                            .on_select(|s: &mut App, _, sha| {
+                                st(s).git_selected = Some(sha.clone());
+                                say(s, "diff-git", format!("Selected commit {sha}"));
+                            })
+                            .on_select_file(|s: &mut App, _, path| {
+                                say(s, "diff-git", format!("Inspecting {path}"));
+                            })
+                            .build(cx),
+                        )
+                        .child(note(s, cx, "diff-git", "Select any commit or working-tree file."))
+                },
+            )
+            .description("Interactive commit DAG with cubic Bezier branch/merge swimlanes, HEAD/branch/tag badges, and staged/unstaged working-tree changes.")
+            .code(
+                r#"GitTree::new("repo-graph", labels, commits)
+    .selected(s.selected_sha.clone())
+    .status_files(status_files)
+    .on_select_commit(|s: &mut App, _, sha| s.selected_sha = Some(sha))
+    .build(cx)"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "diff-pr-review",
+                "PrReview — code review workspace",
+                {
+                    let pr_commits = vec![
+                        GitCommit::new("4b8d19e", "feat(kit): add PrReview tabs and inline suggestions", "Devon", "42m ago")
+                            .parent("2e91f0b")
+                            .git_ref(GitRef::branch("feat/dev-planning")),
+                        GitCommit::new("2e91f0b", "feat(kit): add GitTree swimlane DAG layout", "Devon", "2h ago")
+                            .parent("7c18e0a"),
+                    ];
+                    let pr_checks = vec![
+                        PrCheck::new("ci / fmt & clippy", "Zero warnings across workspace", PrCheckState::Passed)
+                            .duration("38s"),
+                        PrCheck::new("ci / design-system invariants", "22/22 checks passed", PrCheckState::Passed)
+                            .duration("19s"),
+                        PrCheck::new("ci / gallery snapshots", "Running 2 affected scripts", PrCheckState::Running)
+                            .duration("12s"),
+                    ];
+                    let pr_files = vec![
+                        PrChangedFile::new(
+                            "src/cache.rs",
+                            18,
+                            4,
+                            OLD,
+                            NEW,
+                            Some("rs"),
+                        )
+                        .viewed(d.pr_viewed.first().copied().unwrap_or(false)),
+                        PrChangedFile::new(
+                            "core/src/icon.rs",
+                            4,
+                            0,
+                            "    GitFork, \"git-fork\", \"...\";\n",
+                            "    GitFork, \"git-fork\", \"...\";\n    GitBranch, \"git-branch\", \"...\";\n    GitCommit, \"git-commit\", \"...\";\n    GitMerge, \"git-merge\", \"...\";\n    GitPullRequest, \"git-pull-request\", \"...\";\n",
+                            Some("rs"),
+                        )
+                        .viewed(d.pr_viewed.get(1).copied().unwrap_or(false)),
+                    ];
+                    let resolved = &d.pr_resolved;
+                    let pr_comments = vec![
+                        PrReviewComment::new(
+                            "c1",
+                            "Mara Chen",
+                            "18m ago",
+                            "Keep the trunk straight on lane 0 when a feature branch merges back.",
+                        )
+                        .at("src/cache.rs", 14)
+                        .suggestion("if let Some(ex) = existing.filter(|&ex| pi > 0 || ex < lane) {")
+                        .resolved(resolved.iter().any(|id| id == "c1")),
+                        PrReviewComment::new(
+                            "c2",
+                            "Hana Sato",
+                            "6m ago",
+                            "Looks super crisp! Verified dark-mode border contrast on the viewed checkbox.",
+                        )
+                        .resolved(resolved.iter().any(|id| id == "c2")),
+                    ];
+                    let status_lbl = match d.pr_status {
+                        PrStatus::Open => "Open",
+                        PrStatus::Draft => "Draft",
+                        PrStatus::Merged => "Merged",
+                        PrStatus::Closed => "Closed",
+                    };
+                    col()
+                        .w_full()
+                        .gap(t.spacing.s2)
+                        .child(
+                            PrReview::new(
+                                "diff-pr-workspace",
+                                523,
+                                "Add GitTree, PrReview, and Issue planning components",
+                                PrReviewLabels {
+                                    region: "Pull request review".into(),
+                                    status: status_lbl.into(),
+                                    tabs_label: "Pull request sections".into(),
+                                    tabs: [
+                                        "Conversation".into(),
+                                        "Commits".into(),
+                                        "Checks".into(),
+                                        "Files".into(),
+                                    ],
+                                    approve: "Approve".into(),
+                                    request_changes: "Request changes".into(),
+                                    merge: "Merge".into(),
+                                    viewed: "Viewed".into(),
+                                    resolve: "Resolve".into(),
+                                    resolved: "Resolved".into(),
+                                    apply_suggestion: "Apply suggestion".into(),
+                                    commits_region: "Pull request commits".into(),
+                                },
+                            )
+                            .description("Introduces commit graph visualization, a 4-tab pull request review workspace with inline suggestions, and sprint issue tracking.")
+                            .branches("Devon", "feat/dev-planning", "main")
+                            .status(d.pr_status)
+                            .tab(d.pr_tab)
+                            .reviewers([
+                                PrReviewer::new("Mara", Some(true)),
+                                PrReviewer::new("Hana", None),
+                            ])
+                            .commits(pr_commits)
+                            .checks(pr_checks)
+                            .files(pr_files)
+                            .active_file(d.pr_active_file)
+                            .comments(pr_comments)
+                            .on_tab(|s: &mut App, _, tab| st(s).pr_tab = tab)
+                            .on_select_file(|s: &mut App, _, i| st(s).pr_active_file = i)
+                            .on_toggle_viewed(|s: &mut App, _, i| {
+                                if let Some(slot) = st(s).pr_viewed.get_mut(i) {
+                                    *slot = !*slot;
+                                }
+                            })
+                            .on_resolve_comment(|s: &mut App, _, id| {
+                                let list = &mut st(s).pr_resolved;
+                                if let Some(pos) = list.iter().position(|x| x == &id) {
+                                    list.remove(pos);
+                                } else {
+                                    list.push(id);
+                                }
+                            })
+                            .on_apply_suggestion(|s: &mut App, _, id| {
+                                say(s, "diff-pr", format!("Applied suggestion from thread {id}"));
+                            })
+                            .on_approve(|s: &mut App, _| say(s, "diff-pr", "Approved pull request #523"))
+                            .on_request_changes(|s: &mut App, _| say(s, "diff-pr", "Requested changes on #523"))
+                            .on_merge(|s: &mut App, _| {
+                                st(s).pr_status = PrStatus::Merged;
+                                say(s, "diff-pr", "Merged pull request #523 into main");
+                            })
+                            .build(cx),
+                        )
+                        .child(note(s, cx, "diff-pr", "Switch between Conversation, Commits, Checks, and Files."))
+                },
+            )
+            .description("End-to-end pull request review module combining header actions, review threads with inline code suggestions, commit DAG, CI checks, and viewed-file diff tracking.")
+            .code(
+                r#"PrReview::new("pr", 523, "Add code review workspace", labels)
+    .branches("Devon", "feat/dev-planning", "main")
+    .tab(s.pr_tab)
+    .commits(commits)
+    .checks(checks)
+    .files(files)
+    .comments(comments)
+    .on_tab(|s: &mut App, _, tab| s.pr_tab = tab)
+    .on_merge(|s: &mut App, _| s.pr_status = PrStatus::Merged)
+    .build(cx)"#,
+            ),
         )
         .build(s, cx)
 }

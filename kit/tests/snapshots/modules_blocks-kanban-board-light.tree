@@ -238,17 +238,19 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,640
    generic #content-top @272,60,816,0
-   generic @272,60,816,775
-    generic #page-kanban-board @280,68,800,759
+   generic @272,60,816,1468
+    generic #page-kanban-board @280,68,800,1452
      generic @280,68,800,92
       heading @280,68,800,34 t="KanbanBoard"
-      text @280,110,800,22 t="Columns of cards that move along a workflow."
+      text @280,110,800,22 t="Columns of cards that move along a workflow, plus IssueList and IssueDetail trackers."
       generic @280,140,800,20
        generic @280,140,63.6,20
         text @289,143.5,45.6,13 t="Modules"
        text @351.6,142,142.8,16 t="weft_kit::KanbanBoard"
+       text @502.39,142,129.2,16 t="weft_kit::IssueList"
+       text @639.59,142,142.8,16 t="weft_kit::IssueDetail"
      generic #kanban-board-flow @280,184,800,643
       generic @301,205,758,60
        heading @301,205,758,22 t="Workflow"
@@ -356,3 +358,118 @@ generic @0,0,1100,900
         image #kanban-board-flow:code:header:chevron @313,781,14,14 deco
         text @335,780,712,16 t="Code"
        generic #kanban-board-flow:code:wrap @301,806,758,0
+     generic #kanban-issue-tracker @280,851,800,669
+      generic @301,872,758,60
+       heading @301,872,758,22 t="IssueList & IssueDetail — project planning"
+       text @301,896,758,36 t="Compact issue planning list paired with an interactive detail inspector for priority, milestone, estimate, and one-click workflow transitions."
+      generic @301,944,758,507
+       generic @301,944,758,507
+        region #kanban-issues-list @301,944,758,206 lb="Sprint issues"
+         generic @302,945,756,40
+          text @314,958.5,606.03,13 t="Sprint 14 backlog"
+          generic @928.03,957,19.32,16
+           text @934.03,958.5,7.32,13 t="4"
+          button #kanban-issues-list:create @955.34,953,90.66,24 lb="New issue" tab
+           image @963.34,958,14,14 deco
+           text @983.34,958.5,54.66,13 t="New issue"
+         generic @302,985,756,1
+         generic @302,986,756,163
+          listitem #kanban-issues-list:issue:WFT-523 @302,986,756,40 lb="WFT-523 Add GitTree, PrReview, and sprint issue planning" tab
+           text @314,999.5,20,13 t="P1"
+           image @342,999,14,14 deco
+           text @364,999.5,47.6,13 t="WFT-523"
+           text @419.6,998,462.92,16 t="Add GitTree, PrReview, and sprint issue planning"
+           generic @890.52,998,33.02,16
+            text @896.52,999.5,21.02,13 t="feat"
+           generic @931.53,998,58.07,16
+            text @937.53,999.5,46.07,13 t="devtools"
+           text @997.6,999.5,20.4,13 t="5pt"
+           image @1026,996,20,20 lb="Devon Park"
+            generic @1026,996,20,20
+             text @1028.24,999.5,15.52,13 t="DP"
+          generic @302,1026,756,1
+          listitem #kanban-issues-list:issue:WFT-524 @302,1027,756,40 lb="WFT-524 Expose LaTeX math in MDX and build interactive Notebook" tab
+           text @314,1040.5,20,13 t="P0"
+           image @342,1040,14,14 deco
+           text @364,1040.5,47.6,13 t="WFT-524"
+           text @419.6,1039,479.94,16 t="Expose LaTeX math in MDX and build interactive Notebook"
+           generic @907.54,1039,39.14,16
+            text @913.54,1040.5,27.14,13 t="math"
+           generic @954.68,1039,34.92,16
+            text @960.68,1040.5,22.92,13 t="mdx"
+           text @997.6,1040.5,20.4,13 t="8pt"
+           image @1026,1037,20,20 lb="Mara Chen"
+            generic @1026,1037,20,20
+             text @1026.99,1040.5,18.02,13 t="MC"
+          generic @302,1067,756,1
+          listitem #kanban-issues-list:issue:WFT-518 @302,1068,756,40 lb="WFT-518 Translation-invariant GPU path mask caching" tab
+           text @314,1081.5,20,13 t="P1"
+           image @342,1081,14,14 deco
+           text @364,1081.5,47.6,13 t="WFT-518"
+           text @419.6,1080,527.61,16 t="Translation-invariant GPU path mask caching"
+           generic @955.21,1080,34.39,16
+            text @961.21,1081.5,22.39,13 t="perf"
+           text @997.6,1081.5,20.4,13 t="3pt"
+           image @1026,1078,20,20 lb="Hana Sato"
+            generic @1026,1078,20,20
+             text @1028.07,1081.5,15.85,13 t="HS"
+          generic @302,1108,756,1
+          listitem #kanban-issues-list:issue:WFT-529 @302,1109,756,40 lb="WFT-529 Keyboard triage shortcuts for backlog grooming" tab
+           text @314,1122.5,20,13 t="P2"
+           image @342,1122,14,14 deco
+           text @364,1122.5,47.6,13 t="WFT-529"
+           text @419.6,1121,565.28,16 t="Keyboard triage shortcuts for backlog grooming"
+           generic @992.88,1121,24.72,16
+            text @998.88,1122.5,12.72,13 t="ux"
+           text @1025.6,1122.5,20.4,13 t="2pt"
+        region #kanban-issue-detail @301,1162,758,289 lb="Selected issue detail"
+         generic @318,1179,724,18
+          text @318,1181.5,47.6,13 t="WFT-523"
+          text @373.6,1179,668.4,18 t="Add GitTree, PrReview, and sprint issue planning"
+         generic @318,1209,724,41
+          text @318,1209,724,13 t="Workflow"
+          generic @318,1226,724,24
+           button #kanban-issue-detail:st:Todo @318,1226,62.42,24 lb="Todo" tab
+            image @326,1231,14,14 deco
+            text @346,1231.5,26.42,13 t="Todo"
+           button #kanban-issue-detail:st:InProgress @384.42,1226,96.45,24 lb="In progress" tab
+            image @392.42,1231,14,14 deco
+            text @412.42,1231.5,60.45,13 t="In progress"
+           button #kanban-issue-detail:st:InReview @484.87,1226,84.04,24 lb="In review" tab
+            image @492.87,1231,14,14 deco
+            text @512.87,1231.5,48.04,13 t="In review"
+           button #kanban-issue-detail:st:Done @572.9,1226,63.95,24 lb="Done" tab
+            image @580.9,1231,14,14 deco
+            text @600.9,1231.5,27.95,13 t="Done"
+         text @318,1262,724,32 t="Provide first-class commit DAG visualization, pull request review tabs with inline code suggestions, and project planning issue lists."
+         generic @318,1306,724,16
+          generic @318,1306,33.02,16
+           text @324,1307.5,21.02,13 t="feat"
+          generic @355.02,1306,58.07,16
+           text @361.02,1307.5,46.07,13 t="devtools"
+         generic @318,1334,724,1
+         generic @318,1347,724,87
+          generic @318,1347,724,16
+           text @318,1348.5,84,13 t="Priority"
+           generic @410,1347,24.57,16
+            text @416,1348.5,12.57,13 t="P1"
+          generic @318,1371,724,18
+           text @318,1373.5,84,13 t="Assignee"
+           generic @410,1371,83.58,18
+            image @410,1371,18,18 lb="Devon Park"
+             generic @410,1371,18,18
+              text @411.24,1373.5,15.52,13 t="DP"
+            text @434,1373.5,59.58,13 t="Devon Park"
+          generic @318,1397,724,16
+           text @318,1398.5,84,13 t="Milestone"
+           generic @410,1397,75.23,16
+            image @416,1400,10,10 deco
+            text @431,1398.5,48.23,13 t="Sprint 14"
+          generic @318,1421,724,13
+           text @318,1421,84,13 t="Estimate"
+           text @410,1421,20.4,13 t="5pt"
+      generic #kanban-issue-tracker:code @301,1463,758,36
+       button #kanban-issue-tracker:code:header @301,1463,758,36 lb="Code" tab
+        image #kanban-issue-tracker:code:header:chevron @313,1474,14,14 deco
+        text @335,1473,712,16 t="Code"
+       generic #kanban-issue-tracker:code:wrap @301,1499,758,0

@@ -5,10 +5,11 @@ use weft::{Align, Cx, El, Picture, col, row};
 use weft_kit::{
     AiModelSpec, AlarmFilter, AlarmList, AlarmMark, AlarmPriority, AlarmState, Annunciator,
     ApiKeyEntry, ApiKeyManager, Brand, Button, ButtonSize, ButtonVariant, Calendar, CalendarLabels,
-    CalendarTime, CalendarView, DateValue, Inspector, InspectorRow, InspectorSection, KanbanBoard,
-    KanbanCard, KanbanColumn, MediaAsset, MediaItem, MediaKind, MediaLibrary, MediaUpload,
-    ModelSelector, RichAction, RichLayout, RichTextEditor, RichTextToolbar, Segmented, Slider,
-    Switch, Tone, apply_kanban_move,
+    CalendarTime, CalendarView, DateValue, Inspector, InspectorRow, InspectorSection, IssueDetail,
+    IssueDetailLabels, IssueItem, IssueList, IssueListLabels, IssuePriority, IssueState,
+    KanbanBoard, KanbanCard, KanbanColumn, MediaAsset, MediaItem, MediaKind, MediaLibrary,
+    MediaUpload, ModelSelector, RichAction, RichLayout, RichTextEditor, RichTextToolbar, Segmented,
+    Slider, Switch, Tone, apply_kanban_move,
 };
 
 use super::st;
@@ -535,6 +536,85 @@ pub fn kanban_board(s: &App, cx: &Cx) -> El<App> {
             .note("The board only asks; the app moves the card in its own columns, with apply_kanban_move or its own code.")
             .note("A column with a limit reads cards / limit, in the warning tone when full and the danger tone past it.")
             .note("Alt with Up or Down moves the focused card in its column; Alt with Left or Right takes it to the column beside (mirrored right to left)."),
+        )
+        .example(
+            Example::new(
+                "kanban-issue-tracker",
+                "IssueList & IssueDetail — project planning",
+                {
+                    let selected_issue = m
+                        .issue_selected
+                        .as_deref()
+                        .and_then(|id| m.issues.iter().find(|it| it.id == id))
+                        .or_else(|| m.issues.first())
+                        .cloned();
+                    let list = IssueList::new(
+                        "kanban-issues-list",
+                        IssueListLabels {
+                            region: "Sprint issues".into(),
+                            heading: "Sprint 14 backlog".into(),
+                            new_issue: "New issue".into(),
+                        },
+                        m.issues.iter().cloned(),
+                    )
+                    .selected(m.issue_selected.clone())
+                    .on_select(|s: &mut App, _, id| st(s).issue_selected = Some(id))
+                    .on_create(|s: &mut App, _| {
+                        let m = st(s);
+                        let n = 530 + m.issues.len();
+                        let id = format!("WFT-{n}");
+                        m.issues.push(
+                            IssueItem::new(id.clone(), "New sprint planning task")
+                                .state(IssueState::Todo)
+                                .priority(IssuePriority::Medium)
+                                .milestone("Sprint 14")
+                                .estimate("2pt")
+                                .label("planning", Tone::Accent),
+                        );
+                        m.issue_selected = Some(id);
+                    })
+                    .build(cx);
+                    let mut layout = col().w_full().gap(t.spacing.s3).child(list);
+                    if let Some(issue) = selected_issue {
+                        let sel_id = issue.id.clone();
+                        layout = layout.child(
+                            IssueDetail::new(
+                                "kanban-issue-detail",
+                                issue,
+                                IssueDetailLabels {
+                                    region: "Selected issue detail".into(),
+                                    status: "Workflow".into(),
+                                    priority: "Priority".into(),
+                                    assignee: "Assignee".into(),
+                                    milestone: "Milestone".into(),
+                                    estimate: "Estimate".into(),
+                                },
+                                [
+                                    (IssueState::Todo, "Todo".into()),
+                                    (IssueState::InProgress, "In progress".into()),
+                                    (IssueState::InReview, "In review".into()),
+                                    (IssueState::Done, "Done".into()),
+                                ],
+                            )
+                            .on_state_change(move |s: &mut App, _, next| {
+                                if let Some(it) = st(s).issues.iter_mut().find(|x| x.id == sel_id) {
+                                    it.state = next;
+                                }
+                            })
+                            .build(cx),
+                        );
+                    }
+                    layout
+                },
+            )
+            .description("Compact issue planning list paired with an interactive detail inspector for priority, milestone, estimate, and one-click workflow transitions.")
+            .code(
+                r#"IssueList::new("sprint-issues", list_labels, s.issues.iter().cloned())
+    .selected(s.selected.clone())
+    .on_select(|s: &mut App, _, id| s.selected = Some(id))
+    .build(cx)
+// Pair with IssueDetail for workflow transitions & metadata inspection"#,
+            ),
         )
         .build(s, cx)
 }

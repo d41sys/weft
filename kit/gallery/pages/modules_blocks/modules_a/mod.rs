@@ -18,10 +18,10 @@ use weft::{Cx, El, Shortcuts};
 use weft_kit::{
     Alarm, AlarmFilter, AlarmPriority, AlarmState, ApiKeyEntry, BoardItem, BoardModel,
     BundledTiles, CalendarEntry, CalendarModel, CalendarTime, CanvasBox, CommandModel,
-    ComposerModel, DateValue, DocumentMeta, GeoPoint, KanbanColumn, LineSelection, MapView,
-    MascotState, MediaItem, MediaKind, MediaUploadModel, MediaViewMode, MegaMenuModel, Mesh,
-    OrbitCamera, ReactionItem, RichTextEditor, RichTextModel, SliderModel, TerminalLine,
-    TerminalModel, Tone, VoiceState, WorkspaceModel, WorkspaceTab,
+    ComposerModel, DateValue, DocumentMeta, GeoPoint, IssueItem, IssuePriority, IssueState,
+    KanbanColumn, LineSelection, MapView, MascotState, MediaItem, MediaKind, MediaUploadModel,
+    MediaViewMode, MegaMenuModel, Mesh, OrbitCamera, ReactionItem, RichTextEditor, RichTextModel,
+    SliderModel, TerminalLine, TerminalModel, Tone, VoiceState, WorkspaceModel, WorkspaceTab,
 };
 use weft_md::Markdown;
 
@@ -104,6 +104,8 @@ pub struct ModulesAState {
     pub blend: usize,
     pub kanban: Vec<KanbanColumn>,
     pub kanban_last: String,
+    pub issues: Vec<IssueItem>,
+    pub issue_selected: Option<String>,
     pub alarms: Vec<Alarm>,
     pub alarm_filter: AlarmFilter,
     pub api_keys: Vec<ApiKeyEntry>,
@@ -276,6 +278,45 @@ impl Default for ModulesAState {
             blend: 0,
             kanban: apps::kanban_columns(),
             kanban_last: "No card moved".into(),
+            issues: vec![
+                IssueItem::new("WFT-523", "Add GitTree, PrReview, and sprint issue planning")
+                    .state(IssueState::InReview)
+                    .priority(IssuePriority::High)
+                    .description("Provide first-class commit DAG visualization, pull request review tabs with inline code suggestions, and project planning issue lists.")
+                    .assignee("Devon Park")
+                    .milestone("Sprint 14")
+                    .estimate("5pt")
+                    .label("feat", Tone::Accent)
+                    .label("devtools", Tone::Neutral)
+                    .comments(4),
+                IssueItem::new("WFT-524", "Expose LaTeX math in MDX and build interactive Notebook")
+                    .state(IssueState::InProgress)
+                    .priority(IssuePriority::Urgent)
+                    .description("Combine pure-Rust TeX layout with MDX tags and add a multi-cell computational notebook supporting code, Markdown+LaTeX, tables, and JSON outputs.")
+                    .assignee("Mara Chen")
+                    .milestone("Sprint 14")
+                    .estimate("8pt")
+                    .label("math", Tone::Warning)
+                    .label("mdx", Tone::Accent)
+                    .comments(2),
+                IssueItem::new("WFT-518", "Translation-invariant GPU path mask caching")
+                    .state(IssueState::Done)
+                    .priority(IssuePriority::High)
+                    .description("Reuse rasterized vector path masks across smooth scroll translations so LineChart and Board stay at 120 FPS.")
+                    .assignee("Hana Sato")
+                    .milestone("Sprint 13")
+                    .estimate("3pt")
+                    .label("perf", Tone::Success)
+                    .comments(6),
+                IssueItem::new("WFT-529", "Keyboard triage shortcuts for backlog grooming")
+                    .state(IssueState::Todo)
+                    .priority(IssuePriority::Medium)
+                    .description("Allow single-key state transitions and priority reassignment from the focused issue row.")
+                    .milestone("Sprint 15")
+                    .estimate("2pt")
+                    .label("ux", Tone::Neutral),
+            ],
+            issue_selected: Some("WFT-523".into()),
             alarms: vec![
                 Alarm::new(
                     "pt-101",

@@ -54,10 +54,10 @@ snapshot foundation_layout-icons-light
 focus icons-search:input
 type chevron
 settle
-expect icons-count text = "7 of 156 icons"
+expect icons-count text = "7 of 160 icons"
 press icons-search:clear
 settle
-expect icons-count text = "156 of 156 icons"
+expect icons-count text = "160 of 160 icons"
 
 press nav:/basics/breakpoints
 settle
