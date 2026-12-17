@@ -20,8 +20,8 @@ use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
 use weft::{
-    Color, Cursor, Cx, DragEvent, DragPhase, El, GestureKind, Key, KeyEvent, Path, Point, Rect,
-    Role, Size, WheelEvent, el, memo, path,
+    Color, Cursor, Cx, DragEvent, DragPhase, El, GestureKind, ImageFit, Key, KeyEvent, Picture,
+    Point, Role, Size, WheelEvent, el, image, memo,
 };
 
 use crate::card::{CardStyle, card_frame};
@@ -402,61 +402,184 @@ pub fn project_mesh(mesh: &Mesh, cam: &OrbitCamera, size: Size) -> Vec<Face> {
     faces
 }
 
-/// How many shades of the base colour a scene uses.
-const SHADES: u8 = 16;
-/// How far back a triangle may join a path of its shade, past paths that do not overlap it.
-const LOOKBACK: usize = 64;
+/// Rasterizes `mesh` from `cam` into a premultiplied RGBA8 buffer `(w, h, rgba)` using a
+/// pure-Rust software Z-buffer with 2x2 supersampled antialiasing on compact viewports.
+fn rasterize_rgba(
+    mesh: &Mesh,
+    cam: &OrbitCamera,
+    size: Size,
+    base: Color,
+    ambient: f32,
+) -> (u32, u32, Vec<u8>) {
+    let w = (size.w.round() as u32).clamp(1, 1600);
+    let h = (size.h.round() as u32).clamp(1, 1600);
+    let ss: u32 = if (w as u64) * (h as u64) <= 640 * 480 {
+        2
+    } else {
+        1
+    };
+    let rw = (w * ss) as usize;
+    let rh = (h * ss) as usize;
+    let total = rw * rh;
+    let mut zbuf = vec![f32::INFINITY; total];
+    let mut buf = vec![0u8; total * 4];
 
-/// The faces as paths, in drawing order: each its shade (`0..SHADES`) and the bounds it covers.
-fn batch(faces: &[Face]) -> Vec<(u8, Path, Rect)> {
-    let mut runs: Vec<(u8, Path, Rect)> = Vec::new();
-    for f in faces {
-        let shade = (f.light * f32::from(SHADES - 1)).round() as u8;
-        let (mut x0, mut y0, mut x1, mut y1) = (f.pts[0].x, f.pts[0].y, f.pts[0].x, f.pts[0].y);
-        for p in &f.pts[1..] {
-            x0 = x0.min(p.x);
-            y0 = y0.min(p.y);
-            x1 = x1.max(p.x);
-            y1 = y1.max(p.y);
+    let eye = cam.eye();
+    let fwd = cam.target.sub(eye).normalized();
+    let up = Vec3::new(0.0, 1.0, 0.0);
+    let right = fwd.cross(up).normalized();
+    let up = right.cross(fwd);
+    let light = right
+        .scale(-0.45)
+        .add(up.scale(0.6))
+        .sub(fwd.scale(0.65))
+        .normalized();
+    let focal = (rh as f32) * 0.5 / (cam.fov.clamp(10.0, 120.0).to_radians() * 0.5).tan();
+    let (cx, cy) = (rw as f32 * 0.5, rh as f32 * 0.5);
+    let near = 0.01f32;
+
+    let view: Vec<(f32, f32, f32)> = mesh
+        .verts
+        .iter()
+        .map(|&v| {
+            let d = v.sub(eye);
+            let z = d.dot(fwd);
+            let k = focal / z.max(near);
+            (z, cx + d.dot(right) * k, cy - d.dot(up) * k)
+        })
+        .collect();
+
+    let edge = |ax: f32, ay: f32, bx: f32, by: f32, px: f32, py: f32| -> f32 {
+        (px - ax) * (by - ay) - (py - ay) * (bx - ax)
+    };
+    let a_u8 = (base.a.clamp(0.0, 1.0) * 255.0).round() as u8;
+    let a_f = base.a.clamp(0.0, 1.0);
+    let max_x_bound = (rw - 1) as i32;
+    let max_y_bound = (rh - 1) as i32;
+
+    for &[ia, ib, ic] in &mesh.tris {
+        let (va, vb, vc) = (
+            mesh.verts[ia as usize],
+            mesh.verts[ib as usize],
+            mesh.verts[ic as usize],
+        );
+        let n = vb.sub(va).cross(vc.sub(va));
+        if n.dot(eye.sub(va)) <= 0.0 {
+            continue;
         }
-        let bounds = Rect::new(x0, y0, x1 - x0, y1 - y0);
-        let overlaps = |r: &Rect| {
-            r.x < bounds.x + bounds.w
-                && bounds.x < r.x + r.w
-                && r.y < bounds.y + bounds.h
-                && bounds.y < r.y + r.h
-        };
-        let mut home = None;
-        for (i, (s, _, r)) in runs.iter().enumerate().rev().take(LOOKBACK) {
-            if *s == shade {
-                home = Some(i);
-                break;
-            }
-            if overlaps(r) {
-                break;
-            }
+        let (za, x0, y0) = view[ia as usize];
+        let (zb, x1, y1) = view[ib as usize];
+        let (zc, x2, y2) = view[ic as usize];
+        if za <= near || zb <= near || zc <= near {
+            continue;
         }
-        let i = home.unwrap_or_else(|| {
-            runs.push((shade, Path::new(), bounds));
-            runs.len() - 1
-        });
-        let (_, p, r) = &mut runs[i];
-        p.move_to(f.pts[0]);
-        p.line_to(f.pts[1]);
-        p.line_to(f.pts[2]);
-        p.close();
-        let (rx1, ry1) = ((r.x + r.w).max(x1), (r.y + r.h).max(y1));
-        r.x = r.x.min(x0);
-        r.y = r.y.min(y0);
-        r.w = rx1 - r.x;
-        r.h = ry1 - r.y;
+        let area = edge(x0, y0, x1, y1, x2, y2);
+        if area.abs() < 1e-4 {
+            continue;
+        }
+        let min_x = x0.min(x1).min(x2).floor() as i32;
+        let max_x = x0.max(x1).max(x2).ceil() as i32;
+        let min_y = y0.min(y1).min(y2).floor() as i32;
+        let max_y = y0.max(y1).max(y2).ceil() as i32;
+        if max_x < 0 || min_x > max_x_bound || max_y < 0 || min_y > max_y_bound {
+            continue;
+        }
+        let min_x = min_x.max(0);
+        let max_x = max_x.min(max_x_bound);
+        let min_y = min_y.max(0);
+        let max_y = max_y.min(max_y_bound);
+
+        let diffuse = n.normalized().dot(light).max(0.0);
+        let k = ambient + (1.0 - ambient) * diffuse;
+        let r_u8 = (base.r * k * a_f * 255.0).clamp(0.0, 255.0).round() as u8;
+        let g_u8 = (base.g * k * a_f * 255.0).clamp(0.0, 255.0).round() as u8;
+        let b_u8 = (base.b * k * a_f * 255.0).clamp(0.0, 255.0).round() as u8;
+
+        let inv_area = 1.0 / area;
+        let sign = if area > 0.0 { 1.0 } else { -1.0 };
+        let dx0 = y2 - y1;
+        let dy0 = x1 - x2;
+        let dx1 = y0 - y2;
+        let dy1 = x2 - x0;
+        let dx2 = y1 - y0;
+        let dy2 = x0 - x1;
+
+        let px_start = min_x as f32 + 0.5;
+        let py_start = min_y as f32 + 0.5;
+        let mut w0_row = edge(x1, y1, x2, y2, px_start, py_start);
+        let mut w1_row = edge(x2, y2, x0, y0, px_start, py_start);
+        let mut w2_row = edge(x0, y0, x1, y1, px_start, py_start);
+
+        for y in min_y..=max_y {
+            let mut w0 = w0_row;
+            let mut w1 = w1_row;
+            let mut w2 = w2_row;
+            let row_off = y as usize * rw;
+            for x in min_x..=max_x {
+                if w0 * sign >= 0.0 && w1 * sign >= 0.0 && w2 * sign >= 0.0 {
+                    let z = (w0 * za + w1 * zb + w2 * zc) * inv_area;
+                    let idx = row_off + x as usize;
+                    if z < zbuf[idx] {
+                        zbuf[idx] = z;
+                        let p = idx * 4;
+                        buf[p] = r_u8;
+                        buf[p + 1] = g_u8;
+                        buf[p + 2] = b_u8;
+                        buf[p + 3] = a_u8;
+                    }
+                }
+                w0 += dx0;
+                w1 += dx1;
+                w2 += dx2;
+            }
+            w0_row += dy0;
+            w1_row += dy1;
+            w2_row += dy2;
+        }
     }
-    runs
+
+    let final_rgba = if ss == 2 {
+        let out_w = w as usize;
+        let out_h = h as usize;
+        let mut out = vec![0u8; out_w * out_h * 4];
+        for y in 0..out_h {
+            let sy = y * 2;
+            let r0 = sy * rw;
+            let r1 = (sy + 1) * rw;
+            let dst_row = y * out_w;
+            for x in 0..out_w {
+                let sx = x * 2;
+                let i00 = (r0 + sx) * 4;
+                let i10 = (r0 + sx + 1) * 4;
+                let i01 = (r1 + sx) * 4;
+                let i11 = (r1 + sx + 1) * 4;
+                let dst = (dst_row + x) * 4;
+                for ch in 0..4 {
+                    let sum = u16::from(buf[i00 + ch])
+                        + u16::from(buf[i10 + ch])
+                        + u16::from(buf[i01 + ch])
+                        + u16::from(buf[i11 + ch]);
+                    out[dst + ch] = ((sum + 2) >> 2) as u8;
+                }
+            }
+        }
+        out
+    } else {
+        buf
+    };
+
+    (w, h, final_rgba)
 }
 
-fn shaded(base: Color, ambient: f32, shade: u8) -> Color {
-    let k = ambient + (1.0 - ambient) * f32::from(shade) / f32::from(SHADES - 1);
-    Color::new(base.r * k, base.g * k, base.b * k, base.a)
+fn rasterize_scene(
+    mesh: &Mesh,
+    cam: &OrbitCamera,
+    size: Size,
+    base: Color,
+    ambient: f32,
+) -> Picture {
+    let (w, h, rgba) = rasterize_rgba(mesh, cam, size, base, ambient);
+    Picture::from_rgba(w, h, rgba)
 }
 
 /// A 3D viewport of one mesh, drawn on the CPU. Drag orbits, the wheel and a pinch zoom, the
@@ -557,29 +680,14 @@ impl<S: 'static> Scene3D<S> {
         let mesh = Rc::clone(&self.mesh);
         let key = self.key.as_str().to_string();
         let drawing = memo(format!("{key}:drawing"), version, move || {
-            let mut layer = el()
+            let pic = rasterize_scene(&mesh, &cam, size, base, ambient);
+            image(&pic)
+                .fit(ImageFit::Fill)
                 .absolute()
                 .left(0.0)
                 .top(0.0)
                 .size(size.w, size.h)
-                .a11y_hidden(true);
-            let vb = Rect::new(0.0, 0.0, size.w, size.h);
-            for (shade, p, _) in batch(&project_mesh(&mesh, &cam, size)) {
-                let ink = shaded(base, ambient, shade);
-                // A hairline of the same colour closes the seams antialiasing leaves between
-                // triangles of different paths.
-                layer = layer.child(
-                    path(p)
-                        .view_box(vb)
-                        .absolute()
-                        .left(0.0)
-                        .top(0.0)
-                        .size(size.w, size.h)
-                        .path_fill(ink)
-                        .path_stroke(ink, 0.5),
-                );
-            }
-            layer
+                .a11y_hidden(true)
         });
 
         let mut view = el().key(self.key);
@@ -678,26 +786,53 @@ mod tests {
     }
 
     #[test]
-    fn a_triangle_joins_an_earlier_path_only_past_paths_that_do_not_cover_it() {
-        let tri = |x: f32, light: f32, depth: f32| Face {
-            pts: [
-                Point::new(x, 0.0),
-                Point::new(x + 10.0, 0.0),
-                Point::new(x, 10.0),
+    fn software_zbuffer_occludes_far_face_with_near_face() {
+        let cam = OrbitCamera::new(0.0, 0.0, 5.0);
+        // Two overlapping front-facing triangles at z = 0.5 (near) and z = -1.0 (far),
+        // with distinct normals so they shade to visibly different RGB values.
+        let near_far = Mesh {
+            verts: vec![
+                // Near triangle (tilted toward the key light)
+                Vec3::new(-0.8, -0.8, 0.5),
+                Vec3::new(0.8, -0.8, 0.7),
+                Vec3::new(0.0, 0.8, 0.3),
+                // Far triangle (tilted away from the key light)
+                Vec3::new(-1.0, -1.0, -1.0),
+                Vec3::new(1.0, -1.0, -1.4),
+                Vec3::new(0.0, 1.0, -0.6),
             ],
-            depth,
-            light,
+            tris: vec![[0, 1, 2], [3, 4, 5]],
         };
-        // Bright, dark elsewhere, bright again: the dark one is out of the way, so two paths.
-        let runs = batch(&[
-            tri(0.0, 1.0, 3.0),
-            tri(50.0, 0.0, 2.0),
-            tri(100.0, 1.0, 1.0),
-        ]);
-        assert_eq!(runs.len(), 2);
-        // The dark one in between covers the last: it must be drawn over the first, so three.
-        let runs = batch(&[tri(0.0, 1.0, 3.0), tri(4.0, 0.0, 2.0), tri(2.0, 1.0, 1.0)]);
-        assert_eq!(runs.len(), 3);
+        let far_near = Mesh {
+            verts: near_far.verts.clone(),
+            tris: vec![[3, 4, 5], [0, 1, 2]],
+        };
+        let (w1, h1, rgba1) = rasterize_rgba(
+            &near_far,
+            &cam,
+            Size::new(80.0, 80.0),
+            Color::rgba8(100, 150, 220, 255),
+            0.25,
+        );
+        let (w2, h2, rgba2) = rasterize_rgba(
+            &far_near,
+            &cam,
+            Size::new(80.0, 80.0),
+            Color::rgba8(100, 150, 220, 255),
+            0.25,
+        );
+        assert_eq!((w1, h1), (80, 80));
+        assert_eq!((w2, h2), (80, 80));
+        assert_eq!(rgba1.len(), 80 * 80 * 4);
+        let center = (40 * 80 + 40) * 4;
+        assert_eq!(rgba1[center + 3], 255, "center pixel is opaque");
+        assert_eq!(
+            &rgba1[center..center + 4],
+            &rgba2[center..center + 4],
+            "Z-buffer outcome is independent of triangle submission order"
+        );
+        // Corner outside both triangles remains transparent.
+        assert_eq!(rgba1[3], 0);
     }
 
     #[test]

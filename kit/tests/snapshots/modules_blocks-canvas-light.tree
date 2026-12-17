@@ -258,8 +258,9 @@ generic @0,0,1100,900 hov
       generic @301,259,758,366 hov
        generic @301,259,758,366 hov
         group #canvas-board-main @301,259,660,340 lb="Artboard" foc hov tab
-         image @302,260,660,340 deco trim_end=1 trim_start=0
-         image @302,260,660,340 deco trim_end=1 trim_start=0
+         generic #canvas-board-main:grid @302,260,660,340
+          image @302,260,660,340 deco trim_end=1 trim_start=0
+          image @302,260,660,340 deco trim_end=1 trim_start=0
          button #canvas-board-main:item:title @362,320,200,64 lb="Title"
           generic @362,320,200,64
            text @371,329,182,16 t="Title"
@@ -278,8 +279,9 @@ generic @0,0,1100,900 hov
          generic #canvas-board-main:handle:sw @617,445,10,10
          generic #canvas-board-main:handle:w @617,380,10,10
          group #canvas-board-main:minimap @800,494,152,96 lb="Overview"
-          image @801,495,152,96 deco trim_end=1 trim_start=0
-          image @801,495,152,96 deco trim_end=1 trim_start=0
+          generic #canvas-board-main:minimap-items @801,495,152,96
+           image @801,495,152,96 deco trim_end=1 trim_start=0
+           image @801,495,152,96 deco trim_end=1 trim_start=0
           generic @809,507.97,136,70.06
          generic @310,268,102.17,30
           button #canvas-board-main:tool:select @313,271,49.86,24 lb="Select" ck tab

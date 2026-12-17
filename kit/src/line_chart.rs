@@ -1194,6 +1194,7 @@ fn over_frac<S: 'static>(a: f32, b: f32, h: f32, band: El<S>) -> El<S> {
 }
 
 /// How a series of a [`LineChart`] is drawn, worked out from the theme while the view runs.
+#[derive(Clone)]
 struct SeriesLook {
     color: Color,
     /// The area's colours at the top of the plot and at its foot.
@@ -1219,8 +1220,8 @@ struct Drawing {
     decimated: bool,
     h: f32,
     stroke_width: f32,
-    /// The hovered sample, whose bar is lit.
-    active_idx: Option<usize>,
+    /// Whether any sample is hovered, which dims the unlit bars.
+    bars_dimmed: bool,
     dark: bool,
 }
 
@@ -1239,7 +1240,7 @@ impl Drawing {
             decimated,
             h,
             stroke_width,
-            active_idx,
+            bars_dimmed,
             dark,
         } = self;
         let (xm, curve, decimated, h) = (*xm, *curve, *decimated, *h);
@@ -1323,7 +1324,7 @@ impl Drawing {
                 // A bar per sample from the zero line, held inside the plot at its ends.
                 let half = VIEW_W * xm.step() * 0.32;
                 let zero = sc.y(0.0, pad_y, inner_h);
-                let (mut up, mut down, mut lit) = (Path::new(), Path::new(), Path::new());
+                let (mut up, mut down) = (Path::new(), Path::new());
                 let bar = |into: &mut Path, i: usize| {
                     let v = ser.values[i];
                     let x = xm.x(i);
@@ -1346,18 +1347,10 @@ impl Drawing {
                         i,
                     );
                 }
-                // The hovered sample's bar is drawn again over the others, lit.
-                if let Some(i) = active_idx.filter(|&i| !decimated && ser.present(i)) {
-                    bar(&mut lit, i);
-                }
-                let alpha = match (active_idx.is_some(), *dark) {
+                let alpha = match (*bars_dimmed, *dark) {
                     (false, true) => 0.62,
                     (false, false) => 0.55,
                     (true, _) => 0.38,
-                };
-                let lit_fill = match active_idx.map(|i| ser.values[i]) {
-                    Some(v) if v < 0.0 => ser.negative.unwrap_or(color),
-                    _ => color,
                 };
                 for (p, part, fill) in [
                     (up, "bars", color.with_alpha(alpha)),
@@ -1366,7 +1359,6 @@ impl Drawing {
                         "bars-neg",
                         ser.negative.unwrap_or(color).with_alpha(alpha),
                     ),
-                    (lit, "bars-lit", lit_fill.with_alpha(0.9)),
                 ] {
                     if !p.is_empty() {
                         // Bars stay where they are: they do not morph.
@@ -2202,7 +2194,7 @@ impl<S: 'static> LineChart<S> {
                     (from, to, curve, decimated, xm.rtl, xm.bands, dark, &shown).hash(&mut hs);
                     (h.to_bits(), stroke_width.to_bits(), time.as_ref()).hash(&mut hs);
                     if any_bars {
-                        active_idx.hash(&mut hs);
+                        active_idx.is_some().hash(&mut hs);
                     }
                     for (si, ser) in series.iter().enumerate() {
                         if !shown[si] {
@@ -2237,20 +2229,65 @@ impl<S: 'static> LineChart<S> {
                     key: key.clone(),
                     series: Rc::clone(&series),
                     shown: shown.clone(),
-                    scales,
-                    looks,
+                    scales: scales.clone(),
+                    looks: looks.clone(),
                     xm,
                     plan: plan.clone(),
                     curve,
                     decimated,
                     h,
                     stroke_width,
-                    active_idx,
+                    bars_dimmed: active_idx.is_some(),
                     dark,
                 };
                 plot = plot.child(memo(format!("{key}:lines"), version, move || {
                     drawn_from.layers()
                 }));
+                // Draw the hovered bar outside `{key}:lines` so sliding the pointer across
+                // samples never invalidates the memoised lines, areas, bands or bar paths.
+                if any_bars
+                    && !decimated
+                    && let Some(i) = active_idx
+                {
+                    let half = VIEW_W * xm.step() * 0.32;
+                    for (si, ser) in series.iter().enumerate() {
+                        if !shown[si] || !ser.bars || !ser.present(i) {
+                            continue;
+                        }
+                        let sc = &scales[si];
+                        let zero = sc.y(0.0, pad_y, inner_h);
+                        let v = ser.values[i];
+                        let x = xm.x(i);
+                        let (x0, x1) = ((x - half).max(0.0), (x + half).min(VIEW_W));
+                        let y = sc.y(v, pad_y, inner_h);
+                        let (top, bottom) = (y.min(zero), y.max(zero) + 0.5);
+                        let mut lit = Path::new();
+                        lit.move_to(Point::new(x0, top));
+                        lit.line_to(Point::new(x1, top));
+                        lit.line_to(Point::new(x1, bottom));
+                        lit.line_to(Point::new(x0, bottom));
+                        lit.close();
+                        let color = looks[si].color;
+                        let lit_fill = if v < 0.0 {
+                            ser.negative.unwrap_or(color)
+                        } else {
+                            color
+                        };
+                        plot = plot.child(
+                            path(lit)
+                                .key(format!("{key}:bars-lit:{si}"))
+                                .view_box_stretched(view)
+                                .absolute()
+                                .left(0.0)
+                                .top(0.0)
+                                .w_full()
+                                .h(h)
+                                .a11y_hidden(true)
+                                .opacity(if looks[si].faded { FADED } else { 1.0 })
+                                .path_fill(lit_fill.with_alpha(0.9)),
+                        );
+                    }
+                }
                 // Reference levels: a dashed hairline across, the label at its end.
                 for (i, r) in references.iter().enumerate() {
                     let y = scale(r.end_axis).y(r.value, pad_y, inner_h);
@@ -3007,7 +3044,6 @@ fn navigator<S: 'static>(
         rtl,
     };
     let view = Rect::new(0.0, 0.0, VIEW_W, NAV_H);
-    let plan = BucketPlan::new(n, BUCKETS / 2, time);
     let mut track = el()
         .key(format!("{key}:zoom"))
         .role(Role::Slider)
@@ -3022,43 +3058,80 @@ fn navigator<S: 'static>(
         .border(1.0, c.line)
         .clip()
         .cursor(Cursor::Grab);
-    // Each shown line in small, scaled to its own extremes, so its shape reads.
-    for (si, ser) in series.iter().enumerate() {
-        if !shown[si] || ser.bars || ser.lower.is_some() || ser.values.len() < 2 {
-            continue;
+    let nav_ver = {
+        let mut hs = DefaultHasher::new();
+        (n, rtl, time, shown).hash(&mut hs);
+        for (si, ser) in series.iter().enumerate() {
+            if !shown[si] || ser.bars || ser.lower.is_some() || ser.values.len() < 2 {
+                continue;
+            }
+            let c = colors[si];
+            [c.r, c.g, c.b, c.a].map(f32::to_bits).hash(&mut hs);
+            ser.values.len().hash(&mut hs);
+            // Hash stride-sampled endpoints + interior values to avoid scanning 17k floats per hover.
+            let step = (ser.values.len() / 64).max(1);
+            for i in (0..ser.values.len()).step_by(step) {
+                hs.write_u64(ser.values[i].to_bits());
+            }
+            if let Some(last) = ser.values.last() {
+                hs.write_u64(last.to_bits());
+            }
         }
-        let (lo, hi) = shown_bounds(std::iter::once(ser.values.as_slice()));
-        let y =
-            |v: f64| 4.0 + (1.0 - ((v - lo) / (hi - lo)).clamp(0.0, 1.0) as f32) * (NAV_H - 8.0);
-        let mut line = Path::new();
-        for run in runs(0..ser.values.len(), |i| ser.present(i)) {
-            let mut pts = bucket_points(
-                &buckets(run, &plan, |i| ser.values[i]),
-                Pick::Both,
-                |i| full.x_at(i),
-                y,
+        hs.finish()
+    };
+    let nav_series: Vec<(Vec<f64>, Color)> = series
+        .iter()
+        .enumerate()
+        .filter(|(si, ser)| shown[*si] && !ser.bars && ser.lower.is_none() && ser.values.len() >= 2)
+        .map(|(si, ser)| (ser.values.clone(), colors[si]))
+        .collect();
+    let time_owned = time.cloned();
+    let sparklines = memo(format!("{key}:zoom:lines"), nav_ver, move || {
+        let plan = BucketPlan::new(n, BUCKETS / 2, time_owned.as_ref());
+        let mut group = el()
+            .absolute()
+            .left(0.0)
+            .top(0.0)
+            .w_full()
+            .h(NAV_H)
+            .a11y_hidden(true);
+        for (values, color) in &nav_series {
+            let (lo, hi) = shown_bounds(std::iter::once(values.as_slice()));
+            let y = |v: f64| {
+                4.0 + (1.0 - ((v - lo) / (hi - lo)).clamp(0.0, 1.0) as f32) * (NAV_H - 8.0)
+            };
+            let mut line = Path::new();
+            for run in runs(0..values.len(), |i| values[i].is_finite()) {
+                let mut pts = bucket_points(
+                    &buckets(run, &plan, |i| values[i]),
+                    Pick::Both,
+                    |i| full.x_at(i),
+                    y,
+                );
+                if rtl {
+                    pts.reverse();
+                }
+                line.move_to(pts[0]);
+                for &p in &pts[1..] {
+                    line.line_to(p);
+                }
+            }
+            group = group.child(
+                path(line)
+                    .view_box_stretched(view)
+                    .absolute()
+                    .left(0.0)
+                    .top(0.0)
+                    .w_full()
+                    .h(NAV_H)
+                    .path_stroke(color.with_alpha(0.55), 1.0)
+                    .stroke_join(Join::Round)
+                    .a11y_hidden(true),
             );
-            if rtl {
-                pts.reverse();
-            }
-            line.move_to(pts[0]);
-            for &p in &pts[1..] {
-                line.line_to(p);
-            }
         }
-        track = track.child(
-            path(line)
-                .view_box_stretched(view)
-                .absolute()
-                .left(0.0)
-                .top(0.0)
-                .w_full()
-                .h(NAV_H)
-                .path_stroke(colors[si].with_alpha(0.55), 1.0)
-                .stroke_join(Join::Round)
-                .a11y_hidden(true),
-        );
-    }
+        group
+    });
+    track = track.child(sparklines);
     let handle = |end: bool| {
         let e = el()
             .absolute()
