@@ -8,11 +8,14 @@
 //! [`BoardModel`] the app keeps; the pure parts ([`items_in_rect`], [`resize_box`],
 //! [`grid_step`], [`bounds_of`]) are public and tested.
 
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
 use weft::{
     Act, Align, Builtin, Cap, Color, ColorExt, Cursor, Cx, DragEvent, DragPhase, El, Family,
-    Justify, Key, KeyEvent, Path, Point, Rect, Role, Size, col, el, path, row, text,
+    GestureKind, Justify, Key, KeyEvent, Path, Point, Rect, Role, Size, col, el, memo, path, row,
+    text,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
@@ -1315,6 +1318,9 @@ pub struct BoardModel {
     moved: bool,
     /// A zoom on its way: to `zoom` about a screen point, or to a whole view.
     glide: Option<BoardGlide>,
+    /// Undo/redo snapshots of `items` (capped to 64 entries).
+    undo_stack: Vec<Vec<BoardItem>>,
+    redo_stack: Vec<Vec<BoardItem>>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -1351,7 +1357,107 @@ impl BoardModel {
             before: Vec::new(),
             moved: false,
             glide: None,
+            undo_stack: Vec::new(),
+            redo_stack: Vec::new(),
         }
+    }
+
+    /// Saves the current items snapshot to the undo stack before a destructive or batch edit.
+    pub fn push_undo(&mut self) {
+        if self.undo_stack.len() >= 64 {
+            self.undo_stack.remove(0);
+        }
+        self.undo_stack.push(self.items.clone());
+        self.redo_stack.clear();
+    }
+
+    /// Reverts to the previous item state. Returns `true` when state changed.
+    pub fn undo(&mut self) -> bool {
+        let Some(prev) = self.undo_stack.pop() else {
+            return false;
+        };
+        self.redo_stack
+            .push(std::mem::replace(&mut self.items, prev));
+        self.selection
+            .retain(|id| self.items.iter().any(|i| &i.id == id));
+        true
+    }
+
+    /// Reapplies an undone item state. Returns `true` when state changed.
+    pub fn redo(&mut self) -> bool {
+        let Some(next) = self.redo_stack.pop() else {
+            return false;
+        };
+        self.undo_stack
+            .push(std::mem::replace(&mut self.items, next));
+        self.selection
+            .retain(|id| self.items.iter().any(|i| &i.id == id));
+        true
+    }
+
+    /// Selects every item on the board. Returns `true` if the selection changed.
+    pub fn select_all(&mut self) -> bool {
+        let all: Vec<String> = self.items.iter().map(|i| i.id.clone()).collect();
+        if self.selection == all {
+            return false;
+        }
+        self.selection = all;
+        true
+    }
+
+    /// Duplicates all selected items offset by `(24, 24)` world px and selects the copies.
+    pub fn duplicate_selected(&mut self) -> bool {
+        if self.selection.is_empty() {
+            return false;
+        }
+        self.push_undo();
+        let mut added = Vec::new();
+        let mut next_idx = self.items.len() + 1;
+        let selected: Vec<BoardItem> = self
+            .items
+            .iter()
+            .filter(|i| self.selection.contains(&i.id))
+            .cloned()
+            .collect();
+        for mut copy in selected {
+            loop {
+                let candidate = format!("{}-copy-{next_idx}", copy.id);
+                next_idx += 1;
+                if !self.items.iter().any(|i| i.id == candidate) {
+                    copy.id = candidate;
+                    break;
+                }
+            }
+            copy.frame.x += 24.0;
+            copy.frame.y += 24.0;
+            added.push(copy.id.clone());
+            self.items.push(copy);
+        }
+        self.selection = added;
+        true
+    }
+
+    /// Glides pan and zoom to frame all items (or the current selection when `selection_only` is
+    /// true) cleanly inside `size`.
+    pub fn zoom_to_fit(&mut self, size: Size, selection_only: bool) {
+        let iter = self
+            .items
+            .iter()
+            .filter(|i| !selection_only || self.selection.contains(&i.id))
+            .map(|i| i.frame);
+        let Some(bounds) = bounds_of(iter) else {
+            self.glide_home();
+            return;
+        };
+        let pad = 40.0;
+        let avail_w = (size.w - pad * 2.0).max(40.0);
+        let avail_h = (size.h - pad * 2.0).max(40.0);
+        let zoom = (avail_w / bounds.w.max(1.0))
+            .min(avail_h / bounds.h.max(1.0))
+            .clamp(self.view.min_zoom, self.view.max_zoom);
+        let pan_x = -zoom * (bounds.cx() - size.w * 0.5);
+        let pan_y = -zoom * (bounds.cy() - size.h * 0.5);
+        self.glide = Some(BoardGlide::To { zoom, pan_x, pan_y });
     }
 
     /// Zooms by `factor` about `at` on a board of `size` as [`ZoomPanModel::zoom_at`] does,
@@ -1715,34 +1821,76 @@ impl<S: 'static> Board<S> {
         let origin = m.to_screen(Point::new(0.0, 0.0), size);
         let (ox, oy) = (origin.x.rem_euclid(coarse), origin.y.rem_euclid(coarse));
         let r = (0.75 * z.max(1e-3).powf(0.2)).clamp(0.55, 1.1);
-        let (mut dots, mut halves) = (Path::new(), Path::new());
-        let dot = |p: &mut Path, x: f32, y: f32| {
-            p.move_to(Point::new(x - r, y - r));
-            p.line_to(Point::new(x + r, y - r));
-            p.line_to(Point::new(x + r, y + r));
-            p.line_to(Point::new(x - r, y + r));
-            p.close();
-        };
-        let (mut j, mut y) = (0u32, oy - fine);
-        while y < size.h + fine {
-            let (mut i, mut x) = (0u32, ox - fine);
-            while x < size.w + fine {
-                if i % 2 == 1 && j % 2 == 1 {
-                    dot(&mut dots, x, y);
-                } else if between > 0.02 {
-                    dot(&mut halves, x, y);
-                }
-                x += fine;
-                i += 1;
-            }
-            y += fine;
-            j += 1;
-        }
         let dot_ink = if t.scheme.is_dark() {
             c.text_faint.with_alpha(0.5)
         } else {
             c.text_faint.with_alpha(0.45)
         };
+        let grid_ver = {
+            let mut hs = DefaultHasher::new();
+            (
+                size.w.to_bits(),
+                size.h.to_bits(),
+                fine.to_bits(),
+                ox.to_bits(),
+                oy.to_bits(),
+                r.to_bits(),
+                between.to_bits(),
+                [dot_ink.r, dot_ink.g, dot_ink.b, dot_ink.a].map(f32::to_bits),
+            )
+                .hash(&mut hs);
+            hs.finish()
+        };
+        let grid_layer = memo(format!("{k}:grid"), grid_ver, move || {
+            let (mut dots, mut halves) = (Path::new(), Path::new());
+            let dot = |p: &mut Path, x: f32, y: f32| {
+                p.move_to(Point::new(x - r, y - r));
+                p.line_to(Point::new(x + r, y - r));
+                p.line_to(Point::new(x + r, y + r));
+                p.line_to(Point::new(x - r, y + r));
+                p.close();
+            };
+            let (mut j, mut y) = (0u32, oy - fine);
+            while y < size.h + fine {
+                let (mut i, mut x) = (0u32, ox - fine);
+                while x < size.w + fine {
+                    if i % 2 == 1 && j % 2 == 1 {
+                        dot(&mut dots, x, y);
+                    } else if between > 0.02 {
+                        dot(&mut halves, x, y);
+                    }
+                    x += fine;
+                    i += 1;
+                }
+                y += fine;
+                j += 1;
+            }
+            el().absolute()
+                .left(0.0)
+                .top(0.0)
+                .size(size.w, size.h)
+                .a11y_hidden(true)
+                .child(
+                    path(halves)
+                        .view_box(Rect::new(0.0, 0.0, size.w, size.h))
+                        .absolute()
+                        .left(0.0)
+                        .top(0.0)
+                        .size(size.w, size.h)
+                        .path_fill(dot_ink.with_alpha(dot_ink.a * between))
+                        .a11y_hidden(true),
+                )
+                .child(
+                    path(dots)
+                        .view_box(Rect::new(0.0, 0.0, size.w, size.h))
+                        .absolute()
+                        .left(0.0)
+                        .top(0.0)
+                        .size(size.w, size.h)
+                        .path_fill(dot_ink)
+                        .a11y_hidden(true),
+                )
+        });
         let still = cx.reduced_motion();
 
         let tell_bg = Rc::clone(&tell);
@@ -1778,11 +1926,33 @@ impl<S: 'static> Board<S> {
                         m.view.handle_wheel(&ev);
                     }
                 })
+                .on_gesture_with(move |s, _, ev| {
+                    if ev.kind == GestureKind::Pinch && ev.scale.is_finite() && ev.scale > 0.0 {
+                        let m = get(s);
+                        m.glide = None;
+                        m.view.zoom_at(ev.scale, ev.at, size);
+                    }
+                })
                 .on_key_with(move |s, a, ev: &KeyEvent| {
-                    if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
+                    let m = get(s);
+                    let mod_key = ev.mods.cmd || ev.mods.ctrl;
+                    if mod_key && !ev.mods.alt {
+                        let edit = match ev.key.to_ascii_lowercase().as_str() {
+                            "a" => m.select_all(),
+                            "d" => m.duplicate_selected(),
+                            "z" if ev.mods.shift => m.redo(),
+                            "z" => m.undo(),
+                            "y" => m.redo(),
+                            _ => return false,
+                        };
+                        if edit {
+                            tell_key(s, a);
+                        }
+                        return true;
+                    }
+                    if ev.mods.alt {
                         return false;
                     }
-                    let m = get(s);
                     let n = if ev.mods.shift { 10.0 } else { 1.0 };
                     let centre = Point::new(size.w * 0.5, size.h * 0.5);
                     let edit = match ev.key.as_str() {
@@ -1802,10 +1972,23 @@ impl<S: 'static> Board<S> {
                             m.nudge(0.0, n);
                             true
                         }
-                        "Delete" | "Backspace" => !m.delete_selection().is_empty(),
+                        "Delete" | "Backspace" => {
+                            if !m.selection.is_empty() {
+                                m.push_undo();
+                            }
+                            !m.delete_selection().is_empty()
+                        }
                         "Escape" if !m.selection.is_empty() => {
                             m.selection.clear();
                             true
+                        }
+                        "!" | "1" if ev.mods.shift => {
+                            m.zoom_to_fit(size, false);
+                            false
+                        }
+                        "@" | "2" if ev.mods.shift => {
+                            m.zoom_to_fit(size, true);
+                            false
                         }
                         "+" | "=" | "-" => {
                             let by = if ev.key == "-" { 0.8 } else { 1.25 };
@@ -1839,26 +2022,7 @@ impl<S: 'static> Board<S> {
                     }
                     true
                 })
-                .child(
-                    path(halves)
-                        .view_box(Rect::new(0.0, 0.0, size.w, size.h))
-                        .absolute()
-                        .left(0.0)
-                        .top(0.0)
-                        .size(size.w, size.h)
-                        .path_fill(dot_ink.with_alpha(dot_ink.a * between))
-                        .a11y_hidden(true),
-                )
-                .child(
-                    path(dots)
-                        .view_box(Rect::new(0.0, 0.0, size.w, size.h))
-                        .absolute()
-                        .left(0.0)
-                        .top(0.0)
-                        .size(size.w, size.h)
-                        .path_fill(dot_ink)
-                        .a11y_hidden(true),
-                ),
+                .child(grid_layer),
         );
         // While a zoom glides, a frame clock moves it; it is gone when the board is still.
         if m.moving() {
@@ -1870,11 +2034,23 @@ impl<S: 'static> Board<S> {
             );
         }
 
-        // Items, scaled about their centres to the board's zoom.
+        // Items, scaled about their centres to the board's zoom. Off-screen unselected items are
+        // culled so large boards keep frame times flat while panning/zooming.
+        let cull_pad = 64.0;
         for it in &m.items {
             let chosen = m.is_selected(&it.id);
             let f = it.frame;
             let centre = m.to_screen(Point::new(f.cx(), f.cy()), size);
+            let half_w = f.w * z * 0.5;
+            let half_h = f.h * z * 0.5;
+            if !chosen
+                && (centre.x + half_w < -cull_pad
+                    || centre.x - half_w > size.w + cull_pad
+                    || centre.y + half_h < -cull_pad
+                    || centre.y - half_h > size.h + cull_pad)
+            {
+                continue;
+            }
             let body = match &self.item_view {
                 Some(view) => view(it, chosen),
                 None => card_frame(t, CardStyle::Raised, col())
@@ -2063,32 +2239,67 @@ fn minimap<S: 'static>(
         (w - all.w * scale) * 0.5 - all.x * scale,
         (h - all.h * scale) * 0.5 - all.y * scale,
     );
-    let mut items = Path::new();
-    let mut chosen = Path::new();
-    for it in &m.items {
-        let f = it.frame;
-        let p = if m.is_selected(&it.id) {
-            &mut chosen
-        } else {
-            &mut items
+    let item_ink = c.text_faint.with_alpha(0.55);
+    let accent = c.accent;
+    let mini_ver = {
+        let mut hs = DefaultHasher::new();
+        (
+            ox.to_bits(),
+            oy.to_bits(),
+            scale.to_bits(),
+            [item_ink.r, item_ink.g, item_ink.b, item_ink.a].map(f32::to_bits),
+            [accent.r, accent.g, accent.b, accent.a].map(f32::to_bits),
+            m.selection.len(),
+        )
+            .hash(&mut hs);
+        for it in &m.items {
+            (
+                &it.id,
+                m.is_selected(&it.id),
+                it.frame.x.to_bits(),
+                it.frame.y.to_bits(),
+                it.frame.w.to_bits(),
+                it.frame.h.to_bits(),
+            )
+                .hash(&mut hs);
+        }
+        hs.finish()
+    };
+    let mini_items: Vec<(CanvasBox, bool)> = m
+        .items
+        .iter()
+        .map(|it| (it.frame, m.is_selected(&it.id)))
+        .collect();
+    let mini_paths = memo(format!("{k}:minimap-items"), mini_ver, move || {
+        let mut items = Path::new();
+        let mut chosen = Path::new();
+        for &(f, sel) in &mini_items {
+            let p = if sel { &mut chosen } else { &mut items };
+            let (x, y) = (ox + f.x * scale, oy + f.y * scale);
+            let (fw, fh) = ((f.w * scale).max(2.0), (f.h * scale).max(2.0));
+            p.move_to(Point::new(x, y));
+            p.line_to(Point::new(x + fw, y));
+            p.line_to(Point::new(x + fw, y + fh));
+            p.line_to(Point::new(x, y + fh));
+            p.close();
+        }
+        let layer = |p: Path, ink: Color| {
+            path(p)
+                .view_box(Rect::new(0.0, 0.0, w, h))
+                .absolute()
+                .left(0.0)
+                .top(0.0)
+                .size(w, h)
+                .path_fill(ink)
         };
-        let (x, y) = (ox + f.x * scale, oy + f.y * scale);
-        let (fw, fh) = ((f.w * scale).max(2.0), (f.h * scale).max(2.0));
-        p.move_to(Point::new(x, y));
-        p.line_to(Point::new(x + fw, y));
-        p.line_to(Point::new(x + fw, y + fh));
-        p.line_to(Point::new(x, y + fh));
-        p.close();
-    }
-    let layer = |p: Path, ink: Color| {
-        path(p)
-            .view_box(Rect::new(0.0, 0.0, w, h))
-            .absolute()
+        el().absolute()
             .left(0.0)
             .top(0.0)
             .size(w, h)
-            .path_fill(ink)
-    };
+            .a11y_hidden(true)
+            .child(layer(items, item_ink))
+            .child(layer(chosen, accent))
+    });
     let (vx, vy) = (ox + seen.x * scale, oy + seen.y * scale);
     el().key(format!("{k}:minimap"))
         .role(Role::Group)
@@ -2102,8 +2313,7 @@ fn minimap<S: 'static>(
         .border(1.0, c.line)
         .radius(t.radii.medium)
         .cursor(Cursor::Default)
-        .child(layer(items, c.text_faint.with_alpha(0.55)))
-        .child(layer(chosen, c.accent))
+        .child(mini_paths)
         .child(
             el().absolute()
                 .left(vx)
@@ -2298,5 +2508,36 @@ mod tests {
         assert_eq!(m.items[1].frame.x, 20.0, "its centre on A's centre");
         assert!(m.drag_item("b", ev(DragPhase::End, -80.0, 0.0)));
         assert!(m.guides().is_empty());
+    }
+
+    #[test]
+    fn undo_redo_duplicate_select_all_and_zoom_to_fit() {
+        let mut m = BoardModel::new(vec![
+            BoardItem::new("a", "A", CanvasBox::new(0.0, 0.0, 100.0, 80.0)),
+            BoardItem::new("b", "B", CanvasBox::new(220.0, 160.0, 100.0, 80.0)),
+        ]);
+        assert!(m.select_all());
+        assert_eq!(m.selection.len(), 2);
+
+        m.selection = vec!["a".into()];
+        assert!(m.duplicate_selected());
+        assert_eq!(m.items.len(), 3);
+        assert_eq!(m.selection.len(), 1);
+        let dup_id = m.selection[0].clone();
+        assert_ne!(dup_id, "a");
+
+        assert!(m.undo());
+        assert_eq!(m.items.len(), 2);
+        assert!(m.redo());
+        assert_eq!(m.items.len(), 3);
+
+        m.zoom_to_fit(Size::new(640.0, 400.0), false);
+        for _ in 0..120 {
+            if !m.moving() {
+                break;
+            }
+            m.step(1.0 / 60.0);
+        }
+        assert!(m.view.zoom >= 0.25 && m.view.zoom <= 4.0);
     }
 }

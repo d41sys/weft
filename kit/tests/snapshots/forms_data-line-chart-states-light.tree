@@ -280,9 +280,10 @@ generic @0,0,1100,900
          generic @314,-2076,732,32
           generic @314,-2076,30.46,32
           slider #line-chart-energy:zoom @344.46,-2076,671.08,32 lb="Days shown" tab
-           image @345.46,-2075,669.08,32 deco trim_end=1 trim_start=0
-           image @345.46,-2075,669.08,32 deco trim_end=1 trim_start=0
-           image @345.46,-2075,669.08,32 deco trim_end=1 trim_start=0
+           generic #line-chart-energy:zoom:lines @345.46,-2075,669.08,32
+            image @345.46,-2075,669.08,32 deco trim_end=1 trim_start=0
+            image @345.46,-2075,669.08,32 deco trim_end=1 trim_start=0
+            image @345.46,-2075,669.08,32 deco trim_end=1 trim_start=0
            generic @345.46,-2075,669.08,32
             generic @345.46,-2075,0,32
             generic #line-chart-energy:zoom:window @345.46,-2075,669.08,32
@@ -665,8 +666,9 @@ generic @0,0,1100,900
           generic @314,308,732,32
            generic @314,308,30.46,32
            slider #line-chart-year:zoom @344.46,308,701.54,32 lb="Hours shown" tab
-            image @345.46,309,699.54,32 deco trim_end=1 trim_start=0
-            image @345.46,309,699.54,32 deco trim_end=1 trim_start=0
+            generic #line-chart-year:zoom:lines @345.46,309,699.54,32
+             image @345.46,309,699.54,32 deco trim_end=1 trim_start=0
+             image @345.46,309,699.54,32 deco trim_end=1 trim_start=0
             generic @345.46,309,699.54,32
              generic @345.46,309,0,32
              generic #line-chart-year:zoom:window @345.46,309,699.54,32

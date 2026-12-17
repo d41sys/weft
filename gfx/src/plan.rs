@@ -1145,6 +1145,20 @@ impl<'a> Planner<'a> {
         )
     }
 
+    /// Translation-invariant mask key for `path` rasterized with linear/scale matrix `m[0..4]`
+    /// and quantized 1/16-px subpixel offset `(qx, qy)` in local space (independent of integer
+    /// scroll translation and viewport clip).
+    fn local_mask_key(tag: u8, path: &Path, px: &Transform, qx: u8, qy: u8) -> DefaultHasher {
+        let mut h = DefaultHasher::new();
+        tag.hash(&mut h);
+        path.hash_into(&mut h);
+        for v in &px.m[..4] {
+            v.to_bits().hash(&mut h);
+        }
+        (qx, qy).hash(&mut h);
+        h
+    }
+
     /// What a path's mask depends on, besides what the caller adds: the path, how it is moved to
     /// pixels, and `region`, the pixels the mask is made over.
     fn mask_key(&self, tag: u8, path: &Path, xf: &Transform, region: IRect) -> DefaultHasher {
@@ -1205,15 +1219,97 @@ impl<'a> Planner<'a> {
         if scissor.is_empty() || !self.visible(&area) {
             return;
         }
-        // The mask is made over what the clips leave of the target, not over the damage: one
-        // made for a damage rect misses for the next, so a chart under a moving crosshair would
-        // be rasterized and uploaded again on every frame. The draw is still cut to the damage.
+        let tol = self.tolerance(xf);
+        let px = self.to_px(xf);
+        // Split pixel translation into integer pixels + quantized 1/16 subpixel phase so that
+        // scrolling or integer repositioning reuses the exact same cached GPU coverage mask
+        // without CPU re-rasterization or texture uploads.
+        let mut ix = px.m[4].floor() as i32;
+        let mut iy = px.m[5].floor() as i32;
+        let mut qx = ((px.m[4] - ix as f32) * 16.0).round() as i32;
+        let mut qy = ((px.m[5] - iy as f32) * 16.0).round() as i32;
+        if qx >= 16 {
+            ix += 1;
+            qx = 0;
+        }
+        if qy >= 16 {
+            iy += 1;
+            qy = 0;
+        }
+        let local_px = Transform {
+            m: [
+                px.m[0],
+                px.m[1],
+                px.m[2],
+                px.m[3],
+                qx as f32 / 16.0,
+                qy as f32 / 16.0,
+            ],
+        };
+        let local_area = local_px
+            .map_rect(&path.bounds())
+            .outset(reach * k * f.scale + 2.0);
+        let max_cached = (self.gpu.max_dim as f32).min(4096.0);
+        let cache_local = local_area.w.is_finite()
+            && local_area.h.is_finite()
+            && local_area.w > 0.0
+            && local_area.h > 0.0
+            && local_area.w <= max_cached
+            && local_area.h <= max_cached;
+        if cache_local {
+            let local_clip = IRect {
+                x0: local_area.x.floor() as i32,
+                y0: local_area.y.floor() as i32,
+                x1: local_area.right().ceil() as i32,
+                y1: local_area.bottom().ceil() as i32,
+            };
+            if let Some(fill) = fill {
+                let mut h = Self::local_mask_key(10, path, &local_px, qx as u8, qy as u8);
+                fill.rule.hash(&mut h);
+                let key = h.finish();
+                let polys = || {
+                    path.fill_polys(tol)
+                        .into_iter()
+                        .map(|p| p.into_iter().map(|q| local_px.apply(q)).collect())
+                        .collect()
+                };
+                if let Some(local_rect) = self.mask(key, fill.rule, local_clip, polys) {
+                    let rect = IRect {
+                        x0: local_rect.x0 + ix,
+                        y0: local_rect.y0 + iy,
+                        x1: local_rect.x1 + ix,
+                        y1: local_rect.y1 + iy,
+                    };
+                    self.paint_mask(key, rect, &fill.paint);
+                }
+            }
+            if let Some(st) = stroke {
+                let mut h = Self::local_mask_key(11, path, &local_px, qx as u8, qy as u8);
+                st.stroke.hash_into(&mut h);
+                let key = h.finish();
+                let polys = || {
+                    path.stroke_polys(&st.stroke, tol)
+                        .into_iter()
+                        .map(|p| p.into_iter().map(|q| local_px.apply(q)).collect())
+                        .collect()
+                };
+                if let Some(local_rect) = self.mask(key, FillRule::NonZero, local_clip, polys) {
+                    let rect = IRect {
+                        x0: local_rect.x0 + ix,
+                        y0: local_rect.y0 + iy,
+                        x1: local_rect.x1 + ix,
+                        y1: local_rect.y1 + iy,
+                    };
+                    self.paint_mask(key, rect, &st.paint);
+                }
+            }
+            return;
+        }
+        // Fallback for oversized paths (> 4096 px): clip directly in screen space.
         let region = f
             .clips
             .iter()
             .fold(Self::full_scissor(f.w, f.h), |s, c| s.intersect(&c.sc));
-        let tol = self.tolerance(xf);
-        let px = self.to_px(xf);
         if let Some(fill) = fill {
             let mut h = self.mask_key(0, path, xf, region);
             fill.rule.hash(&mut h);

@@ -1409,6 +1409,82 @@ mod tests {
     }
 
     #[test]
+    fn path_mask_reuses_cache_across_scroll_translation() {
+        use std::pin::pin;
+        use std::task::{Context, Poll, Waker};
+        fn ready<F: Future>(fut: F) -> Option<F::Output> {
+            let mut fut = pin!(fut);
+            match fut.as_mut().poll(&mut Context::from_waker(Waker::noop())) {
+                Poll::Ready(out) => Some(out),
+                Poll::Pending => None,
+            }
+        }
+        let instance = wgpu::Instance::default();
+        let Some(Ok(adapter)) = ready(instance.request_adapter(&wgpu::RequestAdapterOptions {
+            power_preference: wgpu::PowerPreference::LowPower,
+            ..Default::default()
+        })) else {
+            return;
+        };
+        let Some(Ok((device, queue))) =
+            ready(adapter.request_device(&wgpu::DeviceDescriptor::default()))
+        else {
+            return;
+        };
+        let format = wgpu::TextureFormat::Bgra8UnormSrgb;
+        let mut r = Renderer::new(&device, &queue, format);
+        let mut fonts = FontSystem::new();
+        let (w, h) = (320u32, 240u32);
+        let tex = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("scroll-mask-test"),
+            size: wgpu::Extent3d {
+                width: w,
+                height: h,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+            view_formats: &[],
+        });
+        let view = tex.create_view(&Default::default());
+        let mut line = Path::new();
+        line.move_to(Point::new(0.0, 20.0));
+        for i in 1..40 {
+            let x = i as f32 * 5.0;
+            let y = 20.0 + (i as f32 * 0.4).sin() * 14.0;
+            line.line_to(Point::new(x, y));
+        }
+        let line = Arc::new(line);
+        let stroke = PathStroke {
+            paint: Paint::Solid(Color::rgba8(0, 122, 255, 255)),
+            stroke: Stroke::new(2.0),
+        };
+        for step in 0..10 {
+            let dy = step as f32 * 13.0;
+            let dl = DisplayList {
+                cmds: vec![Cmd::Path {
+                    path: line.clone(),
+                    transform: Transform::translate(20.0, 10.0 + dy),
+                    fill: None,
+                    stroke: Some(stroke.clone()),
+                }],
+                clear: Color::WHITE,
+                size: Size::new(w as f32, h as f32),
+                scale: 1.0,
+            };
+            r.render(&device, &queue, &mut fonts, &dl, &view, w, h);
+        }
+        assert_eq!(
+            r.masks.len(),
+            1,
+            "integer scroll translation must reuse the single cached path mask"
+        );
+    }
+
+    #[test]
     fn safe_inv_scale_guards_non_finite_and_non_positive() {
         assert_eq!(safe_inv_scale(2.0), 0.5);
         assert_eq!(safe_inv_scale(1.0), 1.0);
