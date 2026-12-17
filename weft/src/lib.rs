@@ -68,13 +68,13 @@ pub mod prelude {
         SearchMatch, Segment, SegmentTrack, Segmented, Select, SettingsCard, SettingsRow, Sheet,
         ShortcutChord, ShortcutRecorder, ShortcutRecorderModel, Sidebar, Skeleton, Slider,
         SortableItem, SortableList, SortableMove, Spinner, SpinnerVariant, Split, SplitAxis,
-        Spoiler, StatCard, StatusBar, StatusBarItem, StatusIndicator, StatusSize, StatusState,
-        StepItem, StepState, Steps, StrengthScore, Swatch, SwatchPicker, Switch, SwitchSize,
-        TabGroupSpec, TabGroups, Tabs, TabsVariant, Tag, TagInput, TagSize, Text, TextInk,
-        TextInput, Textarea, TiltCard, TiltCardModel, TiltEffect, TimeField, TimeLabels, TimeValue,
-        Timeline, TimelineItem, ToastStack, Toggle, ToggleGroup, ToggleGroupItem, Tooltip,
-        TooltipModel, TreeTable, TreeTableRow, TypeSize, TypeWeight, UploadFile, WindowTitlebar,
-        WorkflowState, ZoomPan, ZoomPanModel, fuzzy_match,
+        SplitStyle, Spoiler, StatCard, StatusBar, StatusBarItem, StatusIndicator, StatusSize,
+        StatusState, StepItem, StepState, Steps, StrengthScore, Swatch, SwatchPicker, Switch,
+        SwitchSize, TabGroupSpec, TabGroups, Tabs, TabsVariant, Tag, TagInput, TagSize, Text,
+        TextInk, TextInput, Textarea, TiltCard, TiltCardModel, TiltEffect, TimeField, TimeLabels,
+        TimeValue, Timeline, TimelineItem, ToastStack, Toggle, ToggleGroup, ToggleGroupItem,
+        Tooltip, TooltipModel, TreeTable, TreeTableRow, TypeSize, TypeWeight, UploadFile,
+        WindowTitlebar, WorkflowState, ZoomPan, ZoomPanModel, fuzzy_match,
     };
 
     #[cfg(feature = "kit")]

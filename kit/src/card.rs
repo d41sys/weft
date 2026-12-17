@@ -4,7 +4,7 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Color, ColorExt, Cx, El, Key, Role, Theme, col, el};
+use weft::{Act, Color, ColorExt, Cx, El, Key, Path, Point, Rect, Role, Theme, col, el, path, row};
 
 use crate::choice::Tone;
 use crate::look::{
@@ -42,6 +42,20 @@ pub enum CardStyle {
     /// so there it is a raised card with the large radius, and its tone shows against the page.
     /// Pressable, it lifts one tone more while hovered.
     Elevated,
+    /// Translucent frosted glass surface (`backdrop_blur`) with a luminous rim border and the
+    /// large radius. Falls back cleanly to a solid surface when reduced transparency is enabled.
+    Frosted,
+    /// Transparent surface framed by a crisp dashed outline and the large radius — ideal for
+    /// placeholders, add-item slots, and draft zones.
+    Dashed,
+    /// Raised panel with a 3 px vertical leading accent stripe in `Tone` and the medium radius.
+    AccentBar(Tone),
+    /// Borderless raised surface with the large radius: clean elevation on a sunken or page canvas
+    /// without any stroke.
+    Flat,
+    /// Subtle multi-stop linear surface gradient tinted with the theme's accent and a delicate
+    /// accent-tinted rim border.
+    Gradient,
 }
 
 impl CardStyle {
@@ -68,6 +82,11 @@ impl CardStyle {
                 deep.mix(c.raised, 0.3)
             }
             CardStyle::Elevated => c.raised.mix(c.overlay, 0.5),
+            CardStyle::Frosted => c
+                .raised
+                .with_alpha(if t.scheme.is_dark() { 0.66 } else { 0.72 }),
+            CardStyle::Dashed => Color::TRANSPARENT,
+            CardStyle::AccentBar(_) | CardStyle::Flat | CardStyle::Gradient => c.raised,
         }
     }
 
@@ -75,11 +94,14 @@ impl CardStyle {
     fn hover_fill(self, t: &Theme, fill: Color) -> Color {
         let c = &t.colors;
         match self {
-            CardStyle::Ghost | CardStyle::Outline => hover(t),
+            CardStyle::Ghost | CardStyle::Outline | CardStyle::Dashed => hover(t),
             CardStyle::Soft => {
                 c.text_strong
                     .with_alpha(if t.scheme.is_dark() { 0.075 } else { 0.06 })
             }
+            CardStyle::Frosted => c
+                .raised
+                .with_alpha(if t.scheme.is_dark() { 0.78 } else { 0.84 }),
             // Lifted: the next tone up, the overlay's on a dark page; on a light one, whose
             // raised and overlay surfaces are alike, a step off its own.
             CardStyle::Elevated if t.scheme.is_dark() => c.overlay,
@@ -90,7 +112,7 @@ impl CardStyle {
     /// The fill of a card pressed as a whole while the press is held.
     fn held_fill(self, t: &Theme, fill: Color) -> Color {
         match self {
-            CardStyle::Ghost | CardStyle::Outline | CardStyle::Soft => held(t),
+            CardStyle::Ghost | CardStyle::Outline | CardStyle::Soft | CardStyle::Dashed => held(t),
             CardStyle::Elevated if t.scheme.is_dark() => hover_surface(t, t.colors.overlay),
             _ => held_surface(t, fill),
         }
@@ -104,7 +126,15 @@ pub(crate) const CARD_PAD: f32 = 20.0;
 /// are framed as a card (an inspector, a collapsible, a callout) use it.
 pub(crate) fn card_frame<S>(t: &Theme, style: CardStyle, el: El<S>) -> El<S> {
     let (line, radius) = card_line(t, style);
-    el.fill(style.fill(t)).border(1.0, line).radius(radius)
+    let mut framed = el.fill(style.fill(t)).border(1.0, line).radius(radius);
+    if style == CardStyle::Gradient {
+        let c = &t.colors;
+        let dark = t.scheme.is_dark();
+        let tint = c.raised.mix(c.accent, if dark { 0.10 } else { 0.06 });
+        let tail = c.raised.mix(c.sunken, if dark { 0.35 } else { 0.25 });
+        framed = framed.linear_gradient(145.0, [(0.0, tint), (0.55, c.raised), (1.0, tail)]);
+    }
+    framed
 }
 
 /// The line round a card in `style`, and its corner radius.
@@ -113,8 +143,9 @@ fn card_line(t: &Theme, style: CardStyle) -> (Color, f32) {
     let dark = t.scheme.is_dark();
     match style {
         CardStyle::Raised => (c.line, t.radii.large),
-        CardStyle::Panel | CardStyle::Sunken => (c.line, t.radii.medium),
+        CardStyle::Panel | CardStyle::Sunken | CardStyle::AccentBar(_) => (c.line, t.radii.medium),
         CardStyle::Ghost => (Color::TRANSPARENT, t.radii.medium),
+        CardStyle::Flat | CardStyle::Dashed => (Color::TRANSPARENT, t.radii.large),
         CardStyle::Tone(tone) => (
             tone_color(t, tone).with_alpha(if dark { 0.32 } else { 0.22 }),
             t.radii.medium,
@@ -135,7 +166,48 @@ fn card_line(t: &Theme, style: CardStyle) -> (Color, f32) {
             },
             t.radii.large,
         ),
+        CardStyle::Frosted => (
+            if dark {
+                c.text_strong.with_alpha(0.14)
+            } else {
+                c.text_strong.with_alpha(0.10)
+            },
+            t.radii.large,
+        ),
+        CardStyle::Gradient => (
+            c.accent.with_alpha(if dark { 0.24 } else { 0.18 }),
+            t.radii.large,
+        ),
     }
+}
+
+/// Builds a rounded-rectangle border path of `w` × `h` with corner radius `r`, inset by 0.5 px.
+fn dashed_border_path(w: f32, h: f32, r: f32) -> Path {
+    let inset = 0.75;
+    let rw = (w - inset * 2.0).max(1.0);
+    let rh = (h - inset * 2.0).max(1.0);
+    let r = r.min(rw * 0.5).min(rh * 0.5).max(0.0);
+    let (x0, y0, x1, y1) = (inset, inset, inset + rw, inset + rh);
+    let mut p = Path::new();
+    p.move_to(Point::new(x0 + r, y0));
+    p.line_to(Point::new(x1 - r, y0));
+    if r > 0.0 {
+        p.arc_to(r, r, 0.0, false, true, Point::new(x1, y0 + r));
+    }
+    p.line_to(Point::new(x1, y1 - r));
+    if r > 0.0 {
+        p.arc_to(r, r, 0.0, false, true, Point::new(x1 - r, y1));
+    }
+    p.line_to(Point::new(x0 + r, y1));
+    if r > 0.0 {
+        p.arc_to(r, r, 0.0, false, true, Point::new(x0, y1 - r));
+    }
+    p.line_to(Point::new(x0, y0 + r));
+    if r > 0.0 {
+        p.arc_to(r, r, 0.0, false, true, Point::new(x0 + r, y0));
+    }
+    p.close();
+    p
 }
 
 /// A card: a framed surface with room inside, in a [`CardStyle`]. It can hold a picture or other
@@ -313,7 +385,41 @@ impl<S: 'static> Card<S> {
             }
             parts
         };
+        let inner = if let CardStyle::AccentBar(tone) = self.style {
+            let accent = tone_color(t, tone);
+            row()
+                .w_full()
+                .child(el().w(3.0).shrink(0.0).fill(accent))
+                .child(inner.grow(1.0).min_w(0.0))
+        } else {
+            inner
+        };
         let mut card = card_frame(t, self.style, inner);
+        if matches!(self.style, CardStyle::AccentBar(_)) {
+            card = card.clip();
+        }
+        if self.style == CardStyle::Frosted {
+            if cx.reduce_transparency() {
+                card = card.fill(c.raised);
+            } else {
+                card = card.backdrop_blur(16.0);
+            }
+        }
+        if self.style == CardStyle::Dashed {
+            let (bw, bh) = (240.0, 120.0);
+            let dash = path(dashed_border_path(bw, bh, t.radii.large))
+                .view_box_stretched(Rect::new(0.0, 0.0, bw, bh))
+                .absolute()
+                .left(0.0)
+                .top(0.0)
+                .w_full()
+                .h_full()
+                .ignore_pointer()
+                .a11y_hidden(true)
+                .path_stroke(c.line_strong, 1.25)
+                .stroke_dash([6.0, 4.0]);
+            card = card.child(dash);
+        }
         if let Some(k) = self.key {
             card = card.key(k);
         }
@@ -330,9 +436,13 @@ impl<S: 'static> Card<S> {
                 .hover_fill(shown.hover_fill(t, fill))
                 .hover_border(match shown {
                     _ if on => c.accent,
-                    CardStyle::Ghost | CardStyle::Soft => Color::TRANSPARENT,
+                    CardStyle::Ghost | CardStyle::Soft | CardStyle::Flat | CardStyle::Dashed => {
+                        Color::TRANSPARENT
+                    }
                     CardStyle::Outline => control_border_hover(t),
                     CardStyle::Elevated if t.scheme.is_dark() => c.text_strong.with_alpha(0.14),
+                    CardStyle::Frosted => c.accent.with_alpha(0.35),
+                    CardStyle::Gradient => c.accent.with_alpha(0.45),
                     _ => c.line_strong,
                 })
                 .pressed_fill(shown.held_fill(t, fill));

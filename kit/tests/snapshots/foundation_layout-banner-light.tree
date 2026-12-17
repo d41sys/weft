@@ -106,10 +106,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,526
+  generic #content-scroll @272,60,816,828 sc=0,0,0,1044.5
    generic #content-top @272,60,816,0
-   generic @272,60,816,1354
-    generic #page-banner @280,68,800,1338
+   generic @272,60,816,1872.5
+    generic #page-banner @280,68,800,1856.5
      generic @280,68,800,92
       heading @280,68,800,34 t="Banner"
       text @280,110,800,22 t="An inline message of a severity: info, success, warning or danger."
@@ -226,3 +226,53 @@ generic @0,0,1100,900
         image #banner-icons:code:header:chevron @313,1360,14,14 deco
         text @335,1359,712,16 t="Code"
        generic #banner-icons:code:wrap @301,1385,758,0
+     generic #banner-variants @280,1430,800,494.5
+      generic @301,1451,758,42
+       heading @301,1451,758,22 t="Surface variants"
+       text @301,1475,758,18 t="Solid, Outline, Soft, TopRule, Ribbon and Compact variants cover high-emphasis alerts through quiet inline notices."
+      generic @301,1505,758,350.5
+       generic @301,1505,758,350.5
+        status #banner-solid @301,1505,758,60
+         generic @318,1526,16,18
+          image @318,1527,16,16 deco
+         generic @346,1518,696,34
+          text @346,1518,696,16 t="Solid"
+          text @346,1536,696,16 t="High-emphasis solid announcement."
+        status #banner-outline @301,1573,758,60
+         generic @318,1594,16,18
+          image @318,1595,16,16 deco
+         generic @346,1586,696,34
+          text @346,1586,696,16 t="Outline"
+          text @346,1604,696,16 t="Transparent frame with semantic border."
+        alert #banner-soft @301,1641,758,60
+         generic @318,1662,16,18
+          image @318,1663,16,16 deco
+         generic @346,1654,696,34
+          text @346,1654,696,16 t="Soft"
+          text @346,1672,696,16 t="Quiet borderless wash for inline hints."
+        alert #banner-top-rule @301,1709,758,62.5
+         generic @302,1710,756,2.5
+         generic @302,1712.5,756,58
+          generic @318,1732.5,16,18
+           image @318,1733.5,16,16 deco
+          generic @346,1724.5,696,34
+           text @346,1724.5,696,16 t="Top rule"
+           text @346,1742.5,696,16 t="Raised card with a crisp top tone bar."
+        status #banner-ribbon @301,1779.5,758,34
+         generic @301,1779.5,758,1
+         generic @301,1780.5,758,32
+          generic @313,1788.5,14,16
+           image @313,1789.5,14,14 deco
+          generic @335,1790,712,13
+           text @335,1790,712,13 t="Full-bleed announcement ribbon strip."
+         generic @301,1812.5,758,1
+        status #banner-compact @301,1821.5,758,34
+         generic @314,1830.5,14,16
+          image @314,1831.5,14,14 deco
+         generic @336,1832,710,13
+          text @336,1832,710,13 t="Compact single-line status notice."
+      generic #banner-variants:code @301,1867.5,758,36
+       button #banner-variants:code:header @301,1867.5,758,36 lb="Code" tab
+        image #banner-variants:code:header:chevron @313,1878.5,14,14 deco
+        text @335,1877.5,712,16 t="Code"
+       generic #banner-variants:code:wrap @301,1903.5,758,0

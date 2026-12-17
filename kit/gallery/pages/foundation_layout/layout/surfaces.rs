@@ -3,10 +3,10 @@
 
 use weft::{Align, Builtin, Cx, El, Justify, col, row, wrap_row};
 use weft_kit::{
-    Accordion, AccordionItem, Background, BackgroundVariant, Banner, Book, Button, ButtonSize,
-    ButtonVariant, Card, CardStyle, Collapsible, Disclosure, DisclosureSize, DotsLayer, Fade,
-    FadeEdge, GradientLayer, GridLayer, Heading, LinesLayer, List, ListItem, ScrollShadow,
-    Segmented, Tag, Text, TextInk, Tone, TypeSize, TypeWeight,
+    Accordion, AccordionItem, Background, BackgroundVariant, Banner, BannerVariant, Book, Button,
+    ButtonSize, ButtonVariant, Card, CardStyle, Collapsible, Disclosure, DisclosureSize, DotsLayer,
+    Fade, FadeEdge, FadeStyle, GradientLayer, GridLayer, Heading, LinesLayer, List, ListItem,
+    ScrollShadow, Segmented, Tag, Text, TextInk, Tone, TypeSize, TypeWeight,
 };
 
 use super::st;
@@ -253,6 +253,37 @@ pub fn card(s: &App, cx: &Cx) -> El<App> {
             format!("Chosen: {}", plans[ls.card_plan].0),
         ));
 
+    let extended_cards = demos(cx).children(
+        [
+            ("Frosted", CardStyle::Frosted, "Translucent glass backdrop"),
+            ("Dashed", CardStyle::Dashed, "Draft or add-item slot"),
+            (
+                "Accent bar",
+                CardStyle::AccentBar(Tone::Accent),
+                "Leading semantic stripe",
+            ),
+            ("Flat", CardStyle::Flat, "Borderless clean surface"),
+            ("Gradient", CardStyle::Gradient, "Subtle tinted wash"),
+        ]
+        .into_iter()
+        .enumerate()
+        .map(|(i, (name, style, desc))| {
+            Card::new()
+                .key(format!("card-ext-{i}"))
+                .style(style)
+                .pad(t.spacing.s3)
+                .child(Text::new(name).weight(TypeWeight::Semibold).build(cx))
+                .child(
+                    Text::new(desc)
+                        .size(TypeSize::Xs)
+                        .ink(TextInk::Muted)
+                        .build(cx),
+                )
+                .build(cx)
+                .w(180.0)
+        }),
+    );
+
     DocPage::of("card")
         .example(
             Example::new("card-styles", "Styles", style_row)
@@ -321,11 +352,20 @@ Card::new()
                 )
                 .note("A card that stands for a radio or a check adds that role and its checked state itself."),
         )
+        .example(
+            Example::new("card-extended", "Frosted, dashed, accent bar, flat & gradient", extended_cards)
+                .description("Additional surface treatments: frosted backdrop blur, dashed drop-slot outline, leading tone bar, borderless flat card, and subtle tinted gradient.")
+                .code(
+                    r#"Card::new().style(CardStyle::Frosted).child(content).build(cx);
+Card::new().style(CardStyle::Dashed).child(content).build(cx);
+Card::new().style(CardStyle::AccentBar(Tone::Accent)).child(content).build(cx);"#,
+                ),
+        )
         .build(s, cx)
 }
 
 /// Every look of the Background, with the name its title shows.
-const BACKGROUND_LOOKS: [(BackgroundVariant, &str); 7] = [
+const BACKGROUND_LOOKS: [(BackgroundVariant, &str); 12] = [
     (BackgroundVariant::DotGrid, "Dot grid"),
     (BackgroundVariant::FadedGrid, "Faded grid"),
     (BackgroundVariant::Glow, "Glow"),
@@ -333,6 +373,11 @@ const BACKGROUND_LOOKS: [(BackgroundVariant, &str); 7] = [
     (BackgroundVariant::Grain, "Grain"),
     (BackgroundVariant::Diagonal, "Diagonal"),
     (BackgroundVariant::Spotlight, "Spotlight"),
+    (BackgroundVariant::PlusGrid, "Plus grid"),
+    (BackgroundVariant::Concentric, "Concentric"),
+    (BackgroundVariant::HexGrid, "Hex grid"),
+    (BackgroundVariant::Aurora, "Aurora"),
+    (BackgroundVariant::Stripes, "Stripes"),
 ];
 
 pub fn background(s: &App, cx: &Cx) -> El<App> {
@@ -637,6 +682,51 @@ pub fn fade(s: &App, cx: &Cx) -> El<App> {
         .gap(0.0)
         .clip();
 
+    let fade_styles = demos(cx).children(
+        [
+            ("Scrim", FadeStyle::Scrim, false),
+            ("Hairline", FadeStyle::Hairline, true),
+            ("Progressive blur", FadeStyle::ProgressiveBlur, true),
+        ]
+        .into_iter()
+        .enumerate()
+        .map(|(i, (name, style, use_raised))| {
+            let mut f = Fade::new(FadeEdge::Bottom).style(style).size(56.0);
+            if use_raised {
+                f = f.base(t.colors.raised);
+            }
+            Card::new()
+                .key(format!("fade-style-{i}"))
+                .style(CardStyle::Panel)
+                .pad(0.0)
+                .child(
+                    col()
+                        .w_full()
+                        .h(120.0)
+                        .pad(t.spacing.s3)
+                        .gap(t.spacing.s2)
+                        .child(Text::new(name).weight(TypeWeight::Semibold).build(cx))
+                        .child(
+                            Text::new("Scrolled content dissolves smoothly beneath the edge mask.")
+                                .size(TypeSize::Xs)
+                                .ink(TextInk::Muted)
+                                .wrap(true)
+                                .build(cx),
+                        )
+                        .child(
+                            Text::new("Line three fades smoothly into the edge.")
+                                .size(TypeSize::Xs)
+                                .ink(TextInk::Body)
+                                .build(cx),
+                        ),
+                )
+                .child(f.build(cx))
+                .build(cx)
+                .w(210.0)
+                .clip()
+        }),
+    );
+
     DocPage::of("fade")
         .example(
             Example::new("fade-edges", "Edges", edges)
@@ -685,6 +775,17 @@ pub fn fade(s: &App, cx: &Cx) -> El<App> {
     )"#,
             )
             .note("Click-through by default: items under active edge shadows stay interactive."),
+        )
+        .example(
+            Example::new("fade-styles", "Scrim, hairline & progressive blur", fade_styles)
+                .description("FadeStyle adds eased scrims, crisp hairline separators, and multi-band progressive blur.")
+                .code(
+                    r#"Fade::new(FadeEdge::Bottom)
+    .style(FadeStyle::ProgressiveBlur)
+    .size(56.0)
+    .base(t.colors.raised)
+    .build(cx)"#,
+                ),
         )
         .build(s, cx)
 }
@@ -812,6 +913,68 @@ pub fn banner(s: &App, cx: &Cx) -> El<App> {
             .build(cx),
         );
 
+    let more_variants = col()
+        .w_full()
+        .gap(t.spacing.s2)
+        .child(
+            Banner::new(
+                "banner-solid",
+                Tone::Accent,
+                "High-emphasis solid announcement.",
+            )
+            .variant(BannerVariant::Solid)
+            .title("Solid")
+            .build(cx),
+        )
+        .child(
+            Banner::new(
+                "banner-outline",
+                Tone::Success,
+                "Transparent frame with semantic border.",
+            )
+            .variant(BannerVariant::Outline)
+            .title("Outline")
+            .build(cx),
+        )
+        .child(
+            Banner::new(
+                "banner-soft",
+                Tone::Warning,
+                "Quiet borderless wash for inline hints.",
+            )
+            .variant(BannerVariant::Soft)
+            .title("Soft")
+            .build(cx),
+        )
+        .child(
+            Banner::new(
+                "banner-top-rule",
+                Tone::Danger,
+                "Raised card with a crisp top tone bar.",
+            )
+            .variant(BannerVariant::TopRule)
+            .title("Top rule")
+            .build(cx),
+        )
+        .child(
+            Banner::new(
+                "banner-ribbon",
+                Tone::Accent,
+                "Full-bleed announcement ribbon strip.",
+            )
+            .variant(BannerVariant::Ribbon)
+            .build(cx),
+        )
+        .child(
+            Banner::new(
+                "banner-compact",
+                Tone::Neutral,
+                "Compact single-line status notice.",
+            )
+            .variant(BannerVariant::Compact)
+            .build(cx),
+        );
+
     DocPage::of("banner")
         .example(
             Example::new("banner-tones", "Severities", tones)
@@ -845,6 +1008,15 @@ pub fn banner(s: &App, cx: &Cx) -> El<App> {
                     r#"Banner::new("release", Tone::Success, "Version 0.4 is out.")
     .icon(Builtin::Rocket)
     .child(Text::new("Read the release notes for what changed.").build(cx))
+    .build(cx)"#,
+                ),
+        )
+        .example(
+            Example::new("banner-variants", "Surface variants", more_variants)
+                .description("Solid, Outline, Soft, TopRule, Ribbon and Compact variants cover high-emphasis alerts through quiet inline notices.")
+                .code(
+                    r#"Banner::new("deploy", Tone::Accent, "High-emphasis solid announcement.")
+    .variant(BannerVariant::Solid)
     .build(cx)"#,
                 ),
         )

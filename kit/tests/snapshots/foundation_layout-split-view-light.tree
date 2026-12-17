@@ -110,10 +110,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,63,0,660
+  generic #content-scroll @272,60,816,828 sc=0,63,0,1298
    generic #content-top @272,-3,816,0
-   generic @272,-3,816,1488
-    generic #page-split-view @280,5,800,1472
+   generic @272,-3,816,2126
+    generic #page-split-view @280,5,800,2110
      generic @280,5,800,92
       heading @280,5,800,34 t="SplitView"
       text @280,47,800,22 t="Two panes and a divider."
@@ -220,3 +220,58 @@ generic @0,0,1100,900
         image #split-view-folding:code:header:chevron @313,1431,14,14 deco
         text @335,1430,712,16 t="Code"
        generic #split-view-folding:code:wrap @301,1456,758,0
+     generic #split-view-styles @280,1501,800,614
+      generic @301,1522,758,60
+       heading @301,1522,758,22 t="Divider styles & zero-gap seams"
+       text @301,1546,758,36 t="SplitStyle::Hairline and Flush place panes edge-to-edge with zero visual gap while keeping a full 9 px overlapping drag target."
+      generic @301,1594,758,452
+       generic @301,1594,758,452
+        generic @301,1594,758,104
+         text @301,1594,758,16 t="Hairline (zero-gap 1 px rule)"
+         generic #split-view-style-0 @301,1614,758,84
+          generic @302,1615,296.09,82
+           generic @302,1615,296.09,82
+            text @314,1627,272.09,18 t="Sidebar"
+          splitter #split-view-style-0:divider @594.09,1615,9,82 lb="Resize panes" tab
+           generic @598.09,1615,1,82
+          generic @599.09,1615,458.91,82
+           generic @599.09,1615,458.91,82
+            text @611.09,1627,434.91,18 t="Workspace"
+        generic @301,1710,758,104
+         text @301,1710,758,16 t="Flush (0 px seamless seam)"
+         generic #split-view-style-1 @301,1730,758,84
+          generic @302,1731,296.47,82
+           generic @302,1731,296.47,82
+            text @314,1743,272.47,18 t="Sidebar"
+          splitter #split-view-style-1:divider @593.97,1731,9,82 lb="Resize panes" tab
+           generic @597.47,1731,2,82
+          generic @598.47,1731,459.53,82
+           generic @598.47,1731,459.53,82
+            text @610.47,1743,435.53,18 t="Workspace"
+        generic @301,1826,758,104
+         text @301,1826,758,16 t="Bar (4 px recessed track)"
+         generic #split-view-style-2 @301,1846,758,84
+          generic @302,1847,294.95,82
+           generic @302,1847,294.95,82
+            text @314,1859,270.95,18 t="Sidebar"
+          splitter #split-view-style-2:divider @596.95,1847,4,82 lb="Resize panes" tab
+           generic @598.45,1847,1,82
+          generic @600.95,1847,457.05,82
+           generic @600.95,1847,457.05,82
+            text @612.95,1859,433.05,18 t="Workspace"
+        generic @301,1942,758,104
+         text @301,1942,758,16 t="Ghost (hover-reveal handle)"
+         generic #split-view-style-3 @301,1962,758,84
+          generic @302,1963,292.67,82
+           generic @302,1963,292.67,82
+            text @314,1975,268.67,18 t="Sidebar"
+          splitter #split-view-style-3:divider @594.67,1963,10,82 lb="Resize panes" tab
+           generic @598.17,1990,3,28
+          generic @604.67,1963,453.33,82
+           generic @604.67,1963,453.33,82
+            text @616.67,1975,429.33,18 t="Workspace"
+      generic #split-view-styles:code @301,2058,758,36
+       button #split-view-styles:code:header @301,2058,758,36 lb="Code" tab
+        image #split-view-styles:code:header:chevron @313,2069,14,14 deco
+        text @335,2068,712,16 t="Code"
+       generic #split-view-styles:code:wrap @301,2094,758,0
