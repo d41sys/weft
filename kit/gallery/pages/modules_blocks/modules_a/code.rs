@@ -2,9 +2,10 @@
 
 use weft::{Align, Cx, El, col, row};
 use weft_kit::{
-    Button, ButtonSize, ButtonVariant, CodeBlock, CodeEditor, CodeTab, DescriptionList,
-    DescriptionRow, IndentStyle, LineMark, LineNumberGutter, Mdx, Schema, SchemaKind, Switch,
-    Terminal, TerminalLine, TextInput, Tone,
+    Button, ButtonSize, ButtonVariant, CellOutput, CodeBlock, CodeEditor, CodeTab, DescriptionList,
+    DescriptionRow, IndentStyle, LineMark, LineNumberGutter, Math, Mdx, Notebook, NotebookCell,
+    NotebookLabels, NotebookModel, Schema, SchemaKind, Switch, Terminal, TerminalLine, TextInput,
+    Tone,
 };
 use weft_md::Markdown;
 
@@ -216,6 +217,68 @@ pub fn mdx_markdown() -> Markdown<App> {
 
 pub const MDX_SOURCE: &str = "## Getting started\n\nInstall the kit, then [read the guide](https://docs.example.com/guide).\n\n<Tag tone=\"success\" label=\"Stable\" />\n\n<Card style=\"panel\">\n<Tag label=\"Inside a card\" />\n</Card>\n\n<CodeBlock lang=\"sh\" copy=\"Copy command\">\ncargo add weft-kit\n</CodeBlock>\n\n<Button label=\"Open the guide\" variant=\"outline\" href=\"https://docs.example.com/guide\" />\n\n<Callout title=\"App component\">\nRegistered by the app with Mdx::register.\n</Callout>\n\n<Chart kind=\"pie\" />\n";
 
+pub const MDX_MATH_SOURCE: &str = "### Gaussian integral & Euler's identity\n\nFor a normal distribution with variance $\\sigma^2$, the normalization factor flows inline as $Z = \\sqrt{2\\pi}\\,\\sigma$, while display equations support `\\boxed`, `\\color`, and right-aligned tags:\n\n<Math tag=\"(1)\" framed>\n\\boxed{\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\color{accent}{\\sqrt{\\pi}}}\n</Math>\n\n<Tag tone=\"accent\" label=\"Euler's identity\" />\n\n<Card style=\"panel\">\n$$e^{i\\pi} + 1 = 0 \\tag{2}$$\n</Card>\n";
+
+pub fn default_notebook() -> NotebookModel {
+    NotebookModel::new([
+        NotebookCell::markdown(
+            "intro",
+            "### Numerical Quadrature Lab\n\nWe approximate the Gaussian integral $I = \\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx$ using composite midpoint sampling and compare against the exact value:\n\n$$\\boxed{I = \\sqrt{\\pi} \\approx 1.77245385} \\tag{1}$$",
+        ),
+        NotebookCell::code(
+            "quad",
+            "rust",
+            "fn gaussian_midpoint(n: usize, bound: f64) -> f64 {\n    let h = (2.0 * bound) / n as f64;\n    (0..n).map(|i| {\n        let x = -bound + (i as f64 + 0.5) * h;\n        (-x * x).exp() * h\n    }).sum()\n}\nprintln!(\"I(64) = {:.8}\", gaussian_midpoint(64, 5.0));",
+        )
+        .execution_count(1)
+        .output(CellOutput::Text("I(64) = 1.77245385 (abs error: 1.4e-12)".into()))
+        .output(CellOutput::Table {
+            headers: vec!["Samples (N)".into(), "Estimate".into(), "Abs Error".into()],
+            rows: vec![
+                vec!["16".into(), "1.77245012".into(), "3.73e-06".into()],
+                vec!["32".into(), "1.77245385".into(), "2.10e-10".into()],
+                vec!["64".into(), "1.77245385".into(), "1.40e-12".into()],
+            ],
+        }),
+        NotebookCell::code(
+            "summary",
+            "json",
+            "{\n  \"method\": \"composite-midpoint\",\n  \"converged\": true,\n  \"samples\": 64\n}",
+        )
+        .execution_count(2)
+        .output(CellOutput::Markdown(
+            "Convergence verified: $\\varepsilon_{64} < 10^{-11}$ for $\\color{success}{\\text{Gaussian}}$ kernel.".into(),
+        ))
+        .output(CellOutput::Json(
+            "{\"method\": \"composite-midpoint\", \"estimate\": 1.77245385, \"converged\": true}".into(),
+        )),
+    ])
+}
+
+fn simulate_notebook_cell(cell: &NotebookCell) -> Vec<CellOutput> {
+    let lines = cell.source.lines().count();
+    let chars = cell.source.chars().count();
+    if cell.language == "json" {
+        vec![
+            CellOutput::Markdown(format!(
+                "Validated `{}` payload ($L = {lines}$ lines).",
+                cell.language
+            )),
+            CellOutput::Json(cell.source.trim().to_string()),
+        ]
+    } else {
+        vec![
+            CellOutput::Text(format!(
+                "Ran {} cell `{}` ({lines} lines, {chars} chars) -> ok",
+                cell.language, cell.id
+            )),
+            CellOutput::Markdown(
+                "Result: $\\boxed{I_{64} = 1.77245385}$ with error $< 10^{-11}$.".into(),
+            ),
+        ]
+    }
+}
+
 pub fn mdx(s: &App, cx: &Cx) -> El<App> {
     let m = &s.modules_blocks.modules_a;
     let t = cx.theme();
@@ -258,6 +321,53 @@ md.view(cx)"#,
                     .build(cx),
             )
             .description("What the example above is written as."),
+        )
+        .example(
+            Example::new(
+                "mdx-latex",
+                "LaTeX Math inside MDX",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s3)
+                    .child(m.mdx_math.view(cx)),
+            )
+            .description("Mdx::kit() registers <Math> and <Latex> alongside native $inline$ and $$display$$ TeX, supporting \\boxed, \\color, matrices, and right-aligned equation tags.")
+            .code(
+                r#"<Math tag="(1)" framed>
+\boxed{\int_{-\infty}^{\infty} e^{-x^2}\,dx = \color{accent}{\sqrt{\pi}}}
+</Math>"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "mdx-math-standalone",
+                "Standalone Math component",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s3)
+                    .child(
+                        Math::new(
+                            "mdx-math-matrix",
+                            r"R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}",
+                        )
+                        .tag("(3)")
+                        .framed(true)
+                        .copy("Copy TeX", |s: &mut App, a, tex| {
+                            a.copy(&tex);
+                            st(s).math_copied = format!("Copied: {tex}");
+                        })
+                        .build(cx),
+                    )
+                    .child(readout(cx, "mdx-math-copied", &m.math_copied)),
+            )
+            .description("Use Math directly outside Markdown for standalone framed equations, matrices, and copyable TeX formulas.")
+            .code(
+                r#"Math::new("rot", r"R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}")
+    .tag("(3)")
+    .framed(true)
+    .copy("Copy TeX", |s: &mut App, a, tex| a.copy(&tex))
+    .build(cx)"#,
+            ),
         )
         .build(s, cx)
 }
@@ -522,6 +632,79 @@ pub fn code_editor(s: &App, cx: &Cx) -> El<App> {
                 r#"CodeEditor::new("notes", "notes.txt", TEXT)
     .indent(IndentStyle::Tabs)
     .line_numbers(false)
+    .build(cx)"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "code-editor-notebook",
+                "Notebook — interactive code & LaTeX cells",
+                Notebook::new(
+                    "code-editor-nb",
+                    &m.notebook,
+                    NotebookLabels {
+                        region: "Interactive computational notebook".into(),
+                        kernel_name: "Rust kernel".into(),
+                        kernel_status: if m.notebook.kernel_busy {
+                            "Busy".into()
+                        } else {
+                            "Idle".into()
+                        },
+                        run: "Run".into(),
+                        run_all: "Run all".into(),
+                        restart: "Restart".into(),
+                        clear_outputs: "Clear outputs".into(),
+                        add_code: "Code".into(),
+                        add_markdown: "Markdown".into(),
+                        move_up: "Move cell up".into(),
+                        move_down: "Move cell down".into(),
+                        collapse: "Collapse cell".into(),
+                        expand: "Expand cell".into(),
+                        edit: "Edit".into(),
+                        preview: "Preview".into(),
+                        delete: "Delete cell".into(),
+                        code_badge: "code".into(),
+                        markdown_badge: "markdown".into(),
+                        raw_badge: "raw".into(),
+                        empty_cell: "Empty Markdown cell — press Edit to add prose or LaTeX.".into(),
+                    },
+                )
+                .on_select(|s: &mut App, _, idx| st(s).notebook.select(idx))
+                .on_change(|s: &mut App, _, (idx, src)| st(s).notebook.set_source(idx, src))
+                .on_run(|s: &mut App, _, idx| {
+                    let nb = &mut st(s).notebook;
+                    if let Some(cell) = nb.cells.get(idx) {
+                        let outs = simulate_notebook_cell(cell);
+                        nb.record_run(idx, outs);
+                    }
+                })
+                .on_run_all(|s: &mut App, _| {
+                    let nb = &mut st(s).notebook;
+                    for idx in 0..nb.cells.len() {
+                        let outs = simulate_notebook_cell(&nb.cells[idx]);
+                        nb.record_run(idx, outs);
+                    }
+                })
+                .on_restart(|s: &mut App, _| st(s).notebook.restart())
+                .on_clear_outputs(|s: &mut App, _| st(s).notebook.clear_outputs())
+                .on_add_cell(|s: &mut App, _, kind| {
+                    let nb = &mut st(s).notebook;
+                    let after = nb.active;
+                    nb.add_cell(kind, after, "rust");
+                })
+                .on_delete_cell(|s: &mut App, _, idx| st(s).notebook.delete_cell(idx))
+                .on_move_cell(|s: &mut App, _, (from, to)| st(s).notebook.move_cell(from, to))
+                .on_toggle_collapse(|s: &mut App, _, idx| st(s).notebook.toggle_collapse(idx))
+                .on_toggle_edit(|s: &mut App, _, idx| st(s).notebook.toggle_edit(idx))
+                .build(cx),
+            )
+            .description("Multi-cell computational notebook combining syntax-highlighted CodeEditor cells, live Markdown + LaTeX equations, execution gutters, reordering, and multi-MIME outputs (text, Markdown/LaTeX, tables, JSON, errors).")
+            .code(
+                r#"Notebook::new("nb", &s.notebook, labels)
+    .on_select(|s: &mut App, _, i| s.notebook.select(i))
+    .on_change(|s: &mut App, _, (i, src)| s.notebook.set_source(i, src))
+    .on_run(|s: &mut App, _, i| s.run_cell(i))
+    .on_add_cell(|s: &mut App, _, kind| { s.notebook.add_cell(kind, s.notebook.active, "rust"); })
     .build(cx)"#,
             ),
         )

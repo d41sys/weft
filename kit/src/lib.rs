@@ -150,6 +150,7 @@ mod logo_loader;
 mod look;
 mod mascot_panel;
 mod mask;
+mod math;
 mod mdx;
 mod media;
 mod media_upload;
@@ -162,6 +163,7 @@ mod multi_select;
 mod nav;
 mod nav_icon;
 mod node_graph;
+mod notebook;
 mod notes;
 mod number_input;
 mod og_card;
@@ -457,6 +459,7 @@ pub use logo_loader::LogoLoader;
 pub use look::hover_veil;
 pub use mascot_panel::{MascotPanel, MascotPanelStyle};
 pub use mask::{Mask, MaskShape, mask_stops};
+pub use math::Math;
 pub use mdx::Mdx;
 pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
 pub use media::{MediaPlayer, stage_aspect};
@@ -477,6 +480,7 @@ pub use multi_select::{
 pub use nav::{Nav, NavDensity, NavGroup, NavItem, NavModel, NavVariant, select_nav_href};
 pub use nav_icon::NavIcon;
 pub use node_graph::{GraphEdge, GraphNode, NodeGraph};
+pub use notebook::{CellKind, CellOutput, Notebook, NotebookCell, NotebookLabels, NotebookModel};
 pub use notes::{Note, NoteBlock, NoteStepStatus};
 pub use number_input::{NumberEvent, NumberInput, NumberModel, snap_and_clamp};
 pub use og_card::{OgCard, OgData, OgDirection, OgPart, OgSize, og_host};
@@ -698,6 +702,7 @@ pub mod primitives {
     pub use crate::logo::{Logo, LogoSize, monogram};
     pub use crate::logo_loader::LogoLoader;
     pub use crate::mask::{Mask, MaskShape, mask_stops};
+    pub use crate::math::Math;
     pub use crate::menubar::{Menubar, MenubarMenu, MenubarModel};
     pub use crate::nav::{
         Nav, NavDensity, NavGroup, NavItem, NavModel, NavVariant, select_nav_href,
@@ -963,6 +968,9 @@ pub mod modules {
         card_stack_offset, orbit_node_position,
     };
     pub use crate::node_graph::{GraphEdge, GraphNode, NodeGraph};
+    pub use crate::notebook::{
+        CellKind, CellOutput, Notebook, NotebookCell, NotebookLabels, NotebookModel,
+    };
     pub use crate::og_card::{OgCard, OgData, OgDirection, OgPart, OgSize, og_host};
     pub use crate::page::Page;
     pub use crate::pr_review::{

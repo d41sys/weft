@@ -11,6 +11,7 @@
 //! | `CodeBlock` | `lang`, `filename`, `copy` (the copy button's name), `copied`, `numbers`, `highlight` (`3` or `2-4`), `diff` | the code |
 //! | `HeadingLink` | `link` (the link button's name), `level`, `slug`, `base` | the heading |
 //! | `Media`, `Image` | `src`, `alt` | — |
+//! | `Math`, `Latex` | `expr`, `inline`, `display` (`false`), `tag`, `framed`, `size` (`s` `m` `l`) | TeX source, without `expr` |
 //!
 //! `tone` is one of `neutral`, `accent` (or `info`, `brand`), `success`, `warning` and `danger`
 //! (or `error`). A press on a `Button` with an `href` goes to [`Mdx::on_link`], and so do the
@@ -34,6 +35,7 @@ use crate::card::{Card, CardStyle};
 use crate::choice::Tone;
 use crate::code_block::CodeBlock;
 use crate::heading_link::HeadingLink;
+use crate::math::Math;
 use crate::surface::{Banner, BannerVariant};
 use crate::tag::{Tag, TagSize};
 
@@ -51,6 +53,7 @@ enum KitPart {
     CodeBlock,
     HeadingLink,
     Media,
+    Math,
 }
 
 enum Entry<S> {
@@ -127,6 +130,8 @@ impl<S> Mdx<S> {
             ("HeadingLink", KitPart::HeadingLink),
             ("Media", KitPart::Media),
             ("Image", KitPart::Media),
+            ("Math", KitPart::Math),
+            ("Latex", KitPart::Math),
         ];
         Mdx {
             entries: Rc::new(
@@ -314,6 +319,31 @@ impl<S: 'static> Mdx<S> {
                         .color(cx.theme().colors.text_muted),
                 }
             }
+            KitPart::Math => {
+                let expr = c.attr("expr").unwrap_or(&c.body).trim();
+                let mut m = Math::new(format!("{key}:math"), expr);
+                let inline = c.flag("inline")
+                    || c.attr("display")
+                        .is_some_and(|v| v.eq_ignore_ascii_case("false"));
+                if inline {
+                    m = m.inline();
+                } else if c.flag("display")
+                    || c.attr("display")
+                        .is_some_and(|v| v.eq_ignore_ascii_case("true"))
+                {
+                    m = m.display(true);
+                }
+                if let Some(tag) = c.attr("tag") {
+                    m = m.tag(tag);
+                }
+                if c.flag("framed") {
+                    m = m.framed(true);
+                }
+                if let Some(sz) = c.attr("size").and_then(|s| math_size_attr(s, cx)) {
+                    m = m.font_size(sz);
+                }
+                m.build(cx)
+            }
         }
     }
 
@@ -369,6 +399,16 @@ fn tag_size_attr(words: &str) -> Option<TagSize> {
         "s" | "small" => TagSize::Small,
         "m" | "medium" => TagSize::Medium,
         "l" | "large" => TagSize::Large,
+        _ => return None,
+    })
+}
+
+fn math_size_attr(words: &str, cx: &Cx) -> Option<f32> {
+    let base = cx.theme().text.md.size;
+    Some(match words.trim().to_ascii_lowercase().as_str() {
+        "s" | "small" => base * 0.95,
+        "m" | "medium" => base * 1.15,
+        "l" | "large" => base * 1.4,
         _ => return None,
     })
 }
