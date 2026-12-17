@@ -15,7 +15,7 @@ use weft_kit::{
 
 use super::{st, variants};
 use crate::App;
-use crate::doc::{DocPage, Example, note, say, with_note};
+use crate::doc::{DocPage, Example, note, say, stage_w, with_note};
 
 pub fn bar_chart(s: &App, cx: &Cx) -> El<App> {
     let d = &s.forms_data.data;
@@ -1292,7 +1292,7 @@ pub fn treemap(s: &App, cx: &Cx) -> El<App> {
         ]
     };
     let chart = Treemap::new("treemap-demo", "Runtime budget", tiles())
-        .size(680.0, 240.0)
+        .size(stage_w(cx, 680.0), 240.0)
         .value_prefix("$")
         .selected(d.treemap.clone())
         .on_select(|s: &mut App, _, id| {

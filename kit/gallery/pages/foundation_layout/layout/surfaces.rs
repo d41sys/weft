@@ -11,7 +11,7 @@ use weft_kit::{
 
 use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example, demos, readout};
+use crate::doc::{DocPage, Example, demos, readout, stage_w};
 
 pub fn card(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
@@ -178,7 +178,7 @@ pub fn card(s: &App, cx: &Cx) -> El<App> {
                 ),
         )
         .build(cx)
-        .w(420.0);
+        .w(stage_w(cx, 420.0));
 
     let presses = ls.card_presses;
     let pressable = col()
@@ -425,7 +425,7 @@ pub fn background(s: &App, cx: &Cx) -> El<App> {
         }));
 
     let hero = Background::new("background-hero")
-        .size(720.0, 260.0)
+        .size(stage_w(cx, 720.0), 260.0)
         .radius(t.radii.large)
         .gradient(GradientLayer {
             at: (0.5, 0.0),
@@ -439,7 +439,7 @@ pub fn background(s: &App, cx: &Cx) -> El<App> {
         .mask(0.5, 0.0, 320.0)
         .child(
             col()
-                .w(720.0)
+                .w(stage_w(cx, 720.0))
                 .h(260.0)
                 .center()
                 .gap(t.spacing.s3)
@@ -555,7 +555,7 @@ pub fn fade(s: &App, cx: &Cx) -> El<App> {
         .child(content)
         .child(Fade::new(edge).base(t.colors.raised).build(cx))
         .build(cx)
-        .w(420.0)
+        .w(stage_w(cx, 420.0))
         .gap(0.0)
         .clip();
     let edges = col()
@@ -599,7 +599,7 @@ pub fn fade(s: &App, cx: &Cx) -> El<App> {
                 .build(cx),
         )
         .build(cx)
-        .w(420.0)
+        .w(stage_w(cx, 420.0))
         .h(160.0)
         .gap(0.0)
         .clip();
@@ -633,7 +633,7 @@ pub fn fade(s: &App, cx: &Cx) -> El<App> {
                 .build(cx),
         )
         .build(cx)
-        .w(420.0)
+        .w(stage_w(cx, 420.0))
         .gap(0.0)
         .clip();
 

@@ -220,9 +220,11 @@ fn nav_drawer(s: &App, cx: &Cx) -> [El<App>; 2] {
 
 fn top_bar(s: &App, entry: &'static Entry, cx: &Cx) -> El<App> {
     let t = cx.theme();
+    let compact = cx.size().0 < 380.0;
     let mut bar = row()
         .key("top-bar")
         .w_full()
+        .min_w(0.0)
         .align(Align::Center)
         .gap(t.spacing.s2);
     if narrow(cx) {
@@ -233,8 +235,13 @@ fn top_bar(s: &App, entry: &'static Entry, cx: &Cx) -> El<App> {
                 .build(cx),
         );
     }
+    let heading = if compact {
+        entry.title.to_string()
+    } else {
+        format!("{} / {}", entry.group.title(), entry.title)
+    };
     bar.child(
-        Text::new(format!("{} / {}", entry.group.title(), entry.title))
+        Text::new(heading)
             .ink(TextInk::Muted)
             .build(cx)
             .key("top-bar-title")
@@ -292,10 +299,12 @@ fn view(s: &App, cx: &Cx) -> El<App> {
                 })),
         );
     let narrow = narrow(cx);
+    let compact = cx.size().0 < 380.0;
+    let pad = if compact { 8.0 } else { 12.0 };
     let mut root = row()
         .fill(t.colors.page)
-        .pad(12.0)
-        .gap(12.0)
+        .pad(pad)
+        .gap(pad)
         .children((!narrow).then(|| sidebar(s, cx)))
         .child(content)
         .children(pages::overlays(entry, s, cx));

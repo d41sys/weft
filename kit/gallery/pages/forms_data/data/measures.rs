@@ -13,7 +13,7 @@ use weft_kit::{
 
 use super::{st, telemetry, variants};
 use crate::App;
-use crate::doc::{DocPage, Example, note, say, stack, with_note};
+use crate::doc::{DocPage, Example, note, say, stack, stage_w, with_note};
 
 pub fn gauge(s: &App, cx: &Cx) -> El<App> {
     let d = &s.forms_data.data;
@@ -377,7 +377,7 @@ pub fn bridge_waterfall(s: &App, cx: &Cx) -> El<App> {
             WaterfallBar::subtotal("end", "End"),
         ],
     )
-    .size(640.0, 240.0)
+    .size(stage_w(cx, 640.0), 240.0)
     .value_prefix("$")
     .value_suffix("k")
     .selected(d.waterfall.clone())

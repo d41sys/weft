@@ -9,7 +9,7 @@ use weft_kit::{
 };
 
 use crate::App;
-use crate::doc::{DocPage, Example, caption, captioned, readout};
+use crate::doc::{DocPage, Example, caption, captioned, readout, stage_w};
 
 pub fn media(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
@@ -233,7 +233,7 @@ pub fn media_players(s: &App, cx: &Cx) -> El<App> {
                             s.foundation_layout.content.player_note = event_note(ev);
                         })
                         .build(cx)
-                        .w(560.0),
+                        .w(stage_w(cx, 560.0)),
                     )
                     .child(readout(cx, "media-players-note", st.player_note.clone())),
             )
@@ -303,7 +303,7 @@ pub fn compare_image(s: &App, cx: &Cx) -> El<App> {
                             side(0.35),
                             side(1.0),
                         )
-                        .size(480.0, 240.0)
+                        .size(stage_w(cx, 480.0), 240.0)
                         .labels("Flat", "Graded")
                         .on_change(|s: &mut App, _, r| s.foundation_layout.content.compare = r)
                         .build(cx),

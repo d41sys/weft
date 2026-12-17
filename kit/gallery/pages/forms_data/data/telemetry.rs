@@ -10,7 +10,7 @@ use weft_kit::{
 
 use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example, note, say, with_note};
+use crate::doc::{DocPage, Example, note, say, stage_w, with_note};
 
 /// The files attached to the context meter's demo, as it starts and after a restore.
 pub fn attachments() -> Vec<ContextAttachment> {
@@ -297,7 +297,7 @@ pub fn geo_map(s: &App, cx: &Cx) -> El<App> {
         GeoPin::new(id, name, p.lat, p.lon).metric(ms).tone(tone)
     };
     let map = GeoMap::new("geo-map-demo", "Edge regions")
-        .size(680.0, 280.0)
+        .size(stage_w(cx, 680.0), 280.0)
         .pins([
             pin("sfo", "San Francisco", sfo, "11 ms", Tone::Accent),
             pin("nyc", "New York", nyc, "9 ms", Tone::Accent),
@@ -345,7 +345,7 @@ pub fn geo_map(s: &App, cx: &Cx) -> El<App> {
                 "geo-map-graticule",
                 "With a graticule",
                 GeoMap::new("geo-map-grid", "Offices")
-                    .size(480.0, 200.0)
+                    .size(stage_w(cx, 480.0), 200.0)
                     .graticule(true)
                     .pins([
                         pin("lon", "London", lon, "HQ", Tone::Accent),

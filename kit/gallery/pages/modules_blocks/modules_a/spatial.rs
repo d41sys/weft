@@ -12,7 +12,7 @@ use weft_kit::{
 
 use super::{live_tiles, st};
 use crate::App;
-use crate::doc::{DocPage, Example, readout};
+use crate::doc::{DocPage, Example, readout, stage_w};
 
 fn pins() -> [GeoPin; 6] {
     [
@@ -66,7 +66,7 @@ pub fn map(s: &App, cx: &Cx) -> El<App> {
                         TileMap::new("map-world", "World map", &m.map_view, |s: &mut App| {
                             &mut st(s).map_view
                         })
-                        .size(660.0, 380.0)
+                        .size(stage_w(cx, 660.0), 380.0)
                         .max_tile_zoom(max_tile_zoom)
                         .tiles(move |id| bundled.get(id).or_else(|| fetched(id)))
                         .on_need(|s: &mut App, _, ids| {
@@ -152,7 +152,7 @@ pub fn canvas(s: &App, cx: &Cx) -> El<App> {
                         Board::new("canvas-board-main", "Artboard", &m.board, |s: &mut App| {
                             &mut st(s).board
                         })
-                        .size(660.0, 340.0)
+                        .size(stage_w(cx, 660.0), 340.0)
                         .tools("Select", "Hand")
                         .minimap("Overview")
                         .on_change(|s: &mut App, _| st(s).board_changes += 1)
@@ -189,7 +189,7 @@ Board::new("board", "Artboard", &s.board, |s: &mut App| &mut s.board)
                     .gap(t.spacing.s2)
                     .child(
                         TransformHandles::new("canvas-transform-stage", "Artboard", m.transform)
-                            .size(660.0, 260.0)
+                            .size(stage_w(cx, 660.0), 260.0)
                             .snap_threshold(10.0)
                             .selection_label("Hero")
                             .targets([
@@ -220,30 +220,32 @@ Board::new("board", "Artboard", &s.board, |s: &mut App| &mut s.board)
             Example::new(
                 "canvas-guides",
                 "SnapGuides",
-                col().size(660.0, 160.0).child(SnapGuides::new(
-                    [
-                        SnapGuide {
-                            axis: SnapAxis::Vertical,
-                            position: 200.0,
-                            start: 20.0,
-                            end: 140.0,
-                            gap_px: None,
-                            gap_mid: None,
-                        },
-                        SnapGuide {
-                            axis: SnapAxis::Horizontal,
-                            position: 80.0,
-                            start: 60.0,
-                            end: 420.0,
-                            gap_px: Some(24.0),
-                            gap_mid: Some(312.0),
-                        },
-                    ],
-                    660.0,
-                    160.0,
-                )
-                .tone(Tone::Danger)
-                .build(cx)),
+                col()
+                    .size(stage_w(cx, 660.0), 160.0)
+                    .child(SnapGuides::new(
+                        [
+                            SnapGuide {
+                                axis: SnapAxis::Vertical,
+                                position: 200.0,
+                                start: 20.0,
+                                end: 140.0,
+                                gap_px: None,
+                                gap_mid: None,
+                            },
+                            SnapGuide {
+                                axis: SnapAxis::Horizontal,
+                                position: 80.0,
+                                start: 60.0,
+                                end: 420.0,
+                                gap_px: Some(24.0),
+                                gap_mid: Some(312.0),
+                            },
+                        ],
+                        stage_w(cx, 660.0),
+                        160.0,
+                    )
+                    .tone(Tone::Danger)
+                    .build(cx)),
             )
             .description("The guides alone, over an editor that does its own layout.")
             .code(
@@ -295,7 +297,7 @@ pub fn scene(s: &App, cx: &Cx) -> El<App> {
                             &mut st(s).camera
                         })
                         .mesh_version(m.mesh as u64)
-                        .size(660.0, 320.0)
+                        .size(stage_w(cx, 660.0), 320.0)
                         .color(t.colors.warning)
                         .build(cx),
                     )
@@ -381,7 +383,7 @@ pub fn node_graph(s: &App, cx: &Cx) -> El<App> {
                                 GraphEdge::new("filter", 0, "store", 1),
                             ],
                         )
-                        .size(660.0, 300.0)
+                        .size(stage_w(cx, 660.0), 300.0)
                         .selected(m.node.clone())
                         .on_select(|s: &mut App, _, id| st(s).node = Some(id))
                         .build(cx),

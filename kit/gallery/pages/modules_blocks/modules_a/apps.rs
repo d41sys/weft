@@ -13,7 +13,7 @@ use weft_kit::{
 
 use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example, MONTHS, WEEKDAYS, readout};
+use crate::doc::{DocPage, Example, MONTHS, WEEKDAYS, readout, stage_w};
 
 /// A picture for the upload demo: one of the bundled map tiles.
 pub fn tile_picture(i: usize) -> Picture {
@@ -420,7 +420,7 @@ pub fn inspector(s: &App, cx: &Cx) -> El<App> {
                         .resettable(!m.visible, |s: &mut App, _| st(s).visible = true)],
                     ))
                     .build(cx)
-                    .w(440.0),
+                    .w(stage_w(cx, 440.0)),
             )
             .description(
                 "A filter over the rows, sections that fold, a dot on changed rows and a reset per row.",

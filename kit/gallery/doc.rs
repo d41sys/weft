@@ -10,6 +10,14 @@ use weft_kit::{Card, CodeBlock, Collapsible, Heading, Tag, Text, TextInk, TypeSi
 use crate::App;
 use crate::catalog::Entry;
 
+/// Responsive demo width: returns `preferred` whenever the viewport has room, and shrinks
+/// gracefully on narrow windows so demos never clip or impose a fixed minimum width.
+pub(crate) fn stage_w(cx: &Cx, preferred: f32) -> f32 {
+    let win_w = cx.size().0;
+    let chrome = if win_w < 760.0 { 80.0 } else { 340.0 };
+    (win_w - chrome).clamp(220.0, preferred)
+}
+
 /// What the doc pages keep for themselves: the examples whose code is shown, the one whose
 /// code was just copied, and what the last interaction on each page did ([`say`]).
 #[derive(Debug, Default)]
@@ -141,7 +149,7 @@ impl Example {
         let mut card = Card::new()
             .key(self.key.clone())
             .child(head)
-            .child(col().w_full().child(self.demo));
+            .child(col().w_full().min_w(0.0).child(self.demo));
         if !self.notes.is_empty() {
             card = card.child(col().w_full().gap(t.spacing.s1).children(
                 self.notes.into_iter().map(|n| {

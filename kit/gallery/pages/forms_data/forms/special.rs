@@ -11,7 +11,7 @@ use weft_kit::{
 };
 
 use crate::App;
-use crate::doc::{DocPage, Example, demos, readout, stack};
+use crate::doc::{DocPage, Example, demos, readout, stack, stage_w};
 
 /// The tag of the open panel the dropzone asks for.
 const PANEL: &str = "file-dropzone";
@@ -211,7 +211,7 @@ pub fn signature_pad(s: &App, cx: &Cx) -> El<App> {
                             &st.signature,
                             |s: &mut App| &mut sp(s).signature,
                         )
-                        .size(420.0, 160.0)
+                        .size(stage_w(cx, 420.0), 160.0)
                         .stroke_width(2.5)
                         .on_change(|s: &mut App, _| sp(s).signed += 1)
                         .build(cx),
