@@ -178,8 +178,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,486
-    generic #page-gantt-chart @280,68,800,470
+   generic @272,60,816,552
+    generic #page-gantt-chart @280,68,800,536
      generic @280,68,800,92
       heading @280,68,800,34 t="GanttChart"
       text @280,110,800,22 t="Tasks as bars on a timeline, for planning a project."
@@ -187,136 +187,156 @@ generic @0,0,1100,900
        generic @280,140,42.95,20
         text @289,143.5,24.95,13 t="Data"
        text @330.95,142,136,16 t="weft_kit::GanttChart"
-     generic #gantt-chart-basic @280,184,800,354
-      generic @301,205,758,42
-       heading @301,205,758,22 t="Tasks, progress and a milestone"
-       text @301,229,758,18 t="Bars run from start to end in bucket units, filled to their progress; the line is today."
-      generic @301,259,758,210
-       generic @301,259,758,210
-        region #gantt-chart-demo @301,259,758,180 lb="Project roadmap"
-         generic @302,260,756,30
-          text @314,268.5,152,13 t="Milestone"
-          generic @474,260,572,30
-           generic @474,260,143,30
-            generic @474,260,1,30
-            text @481,268.5,13.6,13 t="W1"
-           generic @617,260,143,30
-            generic @617,260,1,30
-            text @624,268.5,13.6,13 t="W2"
-           generic @760,260,143,30
-            generic @760,260,1,30
-            text @767,268.5,13.6,13 t="W3"
-           generic @903,260,143,30
-            generic @903,260,1,30
-            text @910,268.5,13.6,13 t="W4"
-           generic @474,282,572,8
-            generic @474,290,374.98,0
-            generic @848.97,284,6,6
-            generic @854.97,290,191.02,0
-         generic @302,290,756,1
-         generic @302,291,756,147
-          listitem #gantt-chart-demo:task:core @302,291,756,36 lb="Core and layout (100%)" tab
-           generic @314,295.5,152,27
-            text @314,295.5,152,13 t="Core and layout"
-            text @314,309.5,152,13 t="Engine"
-           generic @474,291,572,36
-            generic @474,291,572,36
-             generic @474,291,143,36
-              generic @474,291,1,36
-             generic @617,291,143,36
-              generic @617,291,1,36
-             generic @760,291,143,36
-              generic @760,291,1,36
-             generic @903,291,143,36
-              generic @903,291,1,36
-            generic @474,291,572,36
-             generic @474,291,377.96,36
-             generic @851.96,291,1.5,36
-             generic @853.46,291,192.54,36
-            generic @474,309,0,0
-            generic @474,299,258.5,20
-             generic @475,300,256.5,18
-             generic @731.5,309,0,0
-             generic @481,300,27.2,18
-              text @481,302.5,27.2,13 t="100%"
-            generic @732.5,309,313.5,0
-          generic @302,327,756,1
-          listitem #gantt-chart-demo:task:kit @302,328,756,36 lb="Kit components (82%)" tab
-           generic @314,332.5,152,27
-            text @314,332.5,152,13 t="Kit components"
-            text @314,346.5,152,13 t="Design"
-           generic @474,328,572,36
-            generic @474,328,572,36
-             generic @474,328,143,36
-              generic @474,328,1,36
-             generic @617,328,143,36
-              generic @617,328,1,36
-             generic @760,328,143,36
-              generic @760,328,1,36
-             generic @903,328,143,36
-              generic @903,328,1,36
-            generic @474,328,572,36
-             generic @474,328,377.96,36
-             generic @851.96,328,1.5,36
-             generic @853.46,328,192.54,36
-            generic @474,346,156.75,0
-            generic @630.75,336,301.25,20
-             generic @631.75,337,245.38,18
-             generic @877.14,346,53.87,0
-             generic @637.75,337,20.4,18
-              text @637.75,339.5,20.4,13 t="82%"
-            generic @932,346,114,0
-          generic @302,364,756,1
-          listitem #gantt-chart-demo:task:audit @302,365,756,36 lb="Visual QA (45%)" tab
-           generic @314,369.5,152,27
-            text @314,369.5,152,13 t="Visual QA"
-            text @314,383.5,152,13 t="Perf"
-           generic @474,365,572,36
-            generic @474,365,572,36
-             generic @474,365,143,36
-              generic @474,365,1,36
-             generic @617,365,143,36
-              generic @617,365,1,36
-             generic @760,365,143,36
-              generic @760,365,1,36
-             generic @903,365,143,36
-              generic @903,365,1,36
-            generic @474,365,572,36
-             generic @474,365,377.96,36
-             generic @851.96,365,1.5,36
-             generic @853.46,365,192.54,36
-            generic @474,383,342,0
-            generic @816,373,215.75,20
-             generic @817,374,96.19,18
-             generic @913.19,383,117.56,0
-             generic @823,374,20.4,18
-              text @823,376.5,20.4,13 t="45%"
-            generic @1031.75,383,14.25,0
-          generic @302,401,756,1
-          listitem #gantt-chart-demo:task:ship @302,402,756,36 lb="v1.0 release (100%)" tab
-           generic @314,406.5,152,27
-            text @314,406.5,152,13 t="v1.0 release"
-            text @314,420.5,152,13 t="Release"
-           generic @474,402,572,36
-            generic @474,402,572,36
-             generic @474,402,143,36
-              generic @474,402,1,36
-             generic @617,402,143,36
-              generic @617,402,1,36
-             generic @760,402,143,36
-              generic @760,402,1,36
-             generic @903,402,143,36
-              generic @903,402,1,36
-            generic @474,402,572,36
-             generic @474,402,377.96,36
-             generic @851.96,402,1.5,36
-             generic @853.46,402,192.54,36
-            generic @474,420,538.56,0
-            generic @1010.28,412.22,15.56,15.56
-            generic @1023.56,420,22.44,0
-        text #gantt-chart-note @301,451,758,18 t="Selected task kit"
-      generic #gantt-chart-basic:code @301,481,758,36
-       button #gantt-chart-basic:code:header @301,481,758,36 lb="Code" tab
-        image #gantt-chart-basic:code:header:chevron @313,492,14,14 deco
-        text @335,491,712,16 t="Code"
-       generic #gantt-chart-basic:code:wrap @301,517,758,0
+     generic #gantt-chart-basic @280,184,800,420
+      generic @301,205,758,60
+       heading @301,205,758,22 t="Tasks, dependencies, direct drag & milestones"
+       text @301,229,758,36 t="Bars run from start to end in bucket units with orthogonal dependency arrows, draggable rescheduling, edge resizing, and live progress scrubbing."
+      generic @301,277,758,258
+       generic @301,277,758,258
+        generic @301,277,758,228
+         generic @301,277,758,36
+          radiogroup #gantt-zoom @301,277,189.8,36 lb="Zoom"
+           radio #gantt-zoom:0 @305,281,90.4,28 lb="Fit" ck tab
+            generic #gantt-zoom:pill:0 @305,281,90.4,28
+            text @342.16,287,16.09,16 t="Fit"
+           radio #gantt-zoom:1 @396.4,281,90.4,28 lb="Expanded" ck=false tab
+            text @410.85,287,61.49,16 t="Expanded"
+         region #gantt-chart-demo @301,325,758,180 lb="Project roadmap"
+          generic @302,326,756,178
+           generic @302,326,756,30
+            text @314,334.5,152,13 t="Milestone"
+            generic @474,326,572,30
+             generic @474,326,143,30
+              generic @474,326,1,30
+              text @481,334.5,13.6,13 t="W1"
+             generic @617,326,143,30
+              generic @617,326,1,30
+              text @624,334.5,13.6,13 t="W2"
+             generic @760,326,143,30
+              generic @760,326,1,30
+              text @767,334.5,13.6,13 t="W3"
+             generic @903,326,143,30
+              generic @903,326,1,30
+              text @910,334.5,13.6,13 t="W4"
+             generic @474,348,572,8
+              generic @474,356,374.98,0
+              generic @848.97,350,6,6
+              generic @854.97,356,191.02,0
+           generic @302,356,756,1
+           generic @302,357,756,147
+            listitem #gantt-chart-demo:task:core @302,357,756,36 lb="Core and layout (100%)" tab
+             generic @314,361.5,152,27
+              text @314,361.5,152,13 t="Core and layout"
+              text @314,375.5,152,13 t="Engine"
+             generic @474,357,572,36
+              generic @474,357,572,36
+               generic @474,357,143,36
+                generic @474,357,1,36
+               generic @617,357,143,36
+                generic @617,357,1,36
+               generic @760,357,143,36
+                generic @760,357,1,36
+               generic @903,357,143,36
+                generic @903,357,1,36
+              generic @474,357,572,36
+               generic @474,357,377.96,36
+               generic @851.96,357,1.5,36
+               generic @853.46,357,192.54,36
+              generic @474,375,0,0
+              generic #gantt-chart-demo:bar:core @474,365,258.5,20 tip="Core and layout · 100% · Engine"
+               generic @475,366,256.5,18
+               generic @731.5,375,0,0
+               generic @481,366,27.2,18
+                text @481,368.5,27.2,13 t="100%"
+               generic #gantt-chart-demo:bar:core:resize-start @475,366,7,18
+               generic #gantt-chart-demo:bar:core:resize-end @724.5,366,7,18
+               generic #gantt-chart-demo:bar:core:progress @717.24,368,8,14
+              generic @732.5,375,313.5,0
+            generic @302,393,756,1
+            listitem #gantt-chart-demo:task:kit @302,394,756,36 lb="Kit components (82%)" tab
+             generic @314,398.5,152,27
+              text @314,398.5,152,13 t="Kit components"
+              text @314,412.5,152,13 t="Design"
+             generic @474,394,572,36
+              generic @474,394,572,36
+               generic @474,394,143,36
+                generic @474,394,1,36
+               generic @617,394,143,36
+                generic @617,394,1,36
+               generic @760,394,143,36
+                generic @760,394,1,36
+               generic @903,394,143,36
+                generic @903,394,1,36
+              generic @474,394,572,36
+               generic @474,394,377.96,36
+               generic @851.96,394,1.5,36
+               generic @853.46,394,192.54,36
+              generic @474,412,156.75,0
+              generic #gantt-chart-demo:bar:kit @630.75,402,301.25,20 tip="Kit components · 82% · Design"
+               generic @631.75,403,245.38,18
+               generic @877.14,412,53.87,0
+               generic @637.75,403,20.4,18
+                text @637.75,405.5,20.4,13 t="82%"
+               generic #gantt-chart-demo:bar:kit:resize-start @631.75,403,7,18
+               generic #gantt-chart-demo:bar:kit:resize-end @924,403,7,18
+               generic #gantt-chart-demo:bar:kit:progress @873.14,405,8,14
+              generic @932,412,114,0
+            generic @302,430,756,1
+            listitem #gantt-chart-demo:task:audit @302,431,756,36 lb="Visual QA (45%)" tab
+             generic @314,435.5,152,27
+              text @314,435.5,152,13 t="Visual QA"
+              text @314,449.5,152,13 t="Perf"
+             generic @474,431,572,36
+              generic @474,431,572,36
+               generic @474,431,143,36
+                generic @474,431,1,36
+               generic @617,431,143,36
+                generic @617,431,1,36
+               generic @760,431,143,36
+                generic @760,431,1,36
+               generic @903,431,143,36
+                generic @903,431,1,36
+              generic @474,431,572,36
+               generic @474,431,377.96,36
+               generic @851.96,431,1.5,36
+               generic @853.46,431,192.54,36
+              generic @474,449,342,0
+              generic #gantt-chart-demo:bar:audit @816,439,215.75,20 tip="Visual QA · 45% · Perf"
+               generic @817,440,96.19,18
+               generic @913.19,449,117.56,0
+               generic @823,440,20.4,18
+                text @823,442.5,20.4,13 t="45%"
+               generic #gantt-chart-demo:bar:audit:resize-start @817,440,7,18
+               generic #gantt-chart-demo:bar:audit:resize-end @1023.75,440,7,18
+               generic #gantt-chart-demo:bar:audit:progress @909.19,442,8,14
+              generic @1031.75,449,14.25,0
+            generic @302,467,756,1
+            listitem #gantt-chart-demo:task:ship @302,468,756,36 lb="v1.0 release (100%)" tab
+             generic @314,472.5,152,27
+              text @314,472.5,152,13 t="v1.0 release"
+              text @314,486.5,152,13 t="Release"
+             generic @474,468,572,36
+              generic @474,468,572,36
+               generic @474,468,143,36
+                generic @474,468,1,36
+               generic @617,468,143,36
+                generic @617,468,1,36
+               generic @760,468,143,36
+                generic @760,468,1,36
+               generic @903,468,143,36
+                generic @903,468,1,36
+              generic @474,468,572,36
+               generic @474,468,377.96,36
+               generic @851.96,468,1.5,36
+               generic @853.46,468,192.54,36
+              generic @474,486,538.56,0
+              generic #gantt-chart-demo:bar:ship @1010.28,478.22,15.56,15.56 tip="v1.0 release · 100% · Release"
+              generic @1023.56,486,22.44,0
+            generic @474,357,572,147
+             image @474,357,572,147 deco trim_end=1 trim_start=0
+        text #gantt-chart-note @301,517,758,18 t="Selected task kit"
+      generic #gantt-chart-basic:code @301,547,758,36
+       button #gantt-chart-basic:code:header @301,547,758,36 lb="Code" tab
+        image #gantt-chart-basic:code:header:chevron @313,558,14,14 deco
+        text @335,557,712,16 t="Code"
+       generic #gantt-chart-basic:code:wrap @301,583,758,0

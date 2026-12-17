@@ -12,8 +12,8 @@ use std::collections::BTreeSet;
 
 use weft::{Cx, El};
 use weft_kit::{
-    ChartZoom, Comment, ContextAttachment, DiffModel, HealthCheck, HealthState, LogLevel,
-    SectionKind, Side, SliderModel, ViewportPreset,
+    CalendarEvent, ChartZoom, Comment, ContextAttachment, DiffModel, GanttTask, HealthCheck,
+    HealthState, LogLevel, SectionKind, Side, SliderModel, ViewportPreset,
 };
 
 use crate::App;
@@ -46,9 +46,14 @@ pub struct DataState {
     pub treemap: Option<String>,
     pub heatmap: Option<(usize, usize)>,
     pub gantt: Option<String>,
+    pub gantt_tasks: Vec<GanttTask>,
+    pub gantt_zoom: usize,
     pub schedule_view: usize,
     pub schedule_from: Option<usize>,
     pub schedule_event: Option<String>,
+    pub schedule_events: Vec<CalendarEvent>,
+    pub schedule_density: usize,
+    pub schedule_next_id: usize,
     pub gauge: SliderModel,
     pub linear: SliderModel,
     pub spark_hover: [Option<usize>; 3],
@@ -126,9 +131,14 @@ impl Default for DataState {
             treemap: None,
             heatmap: None,
             gantt: None,
+            gantt_tasks: charts::default_gantt_tasks(),
+            gantt_zoom: 0,
             schedule_view: 0,
             schedule_from: None,
             schedule_event: None,
+            schedule_events: schedule::default_events(),
+            schedule_density: 1,
+            schedule_next_id: 1,
             gauge: SliderModel::new(64.0),
             linear: SliderModel::new(0.42),
             spark_hover: [None; 3],
