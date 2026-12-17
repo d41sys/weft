@@ -9,7 +9,7 @@ use weft::{
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::context_menu::{MenuOption, dropdown_menu};
-use crate::look::{Action, Press, Pressing, overlay_surface, pressable};
+use crate::look::{Action, Press, Pressing, overlay_origin, overlay_surface, pressable};
 use crate::option_row::menu_surface;
 
 /// Whether a [`Dropdown`] is open, for an app that keeps it in its state.
@@ -314,11 +314,16 @@ impl<S: 'static> Dropdown<S> {
             Content::Items(items) => dropdown_menu(cx, &format!("{key}:menu"), &key, items, close)
                 .side(self.side)
                 .cross(self.cross),
-            Content::Panel { content, rows } => (if rows {
-                menu_surface(t, overlay())
-            } else {
-                overlay_surface(t, overlay()).pad(t.spacing.s3)
-            })
+            Content::Panel { content, rows } => overlay_origin(
+                cx,
+                if rows {
+                    menu_surface(t, overlay())
+                } else {
+                    overlay_surface(t, overlay()).pad(t.spacing.s3)
+                },
+                self.side,
+                self.cross,
+            )
             .key(format!("{key}:panel"))
             .role(Role::Dialog)
             .label(self.label)

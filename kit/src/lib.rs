@@ -383,17 +383,17 @@ pub use effects::{
     BlobFx, CelebrationFx, CelebrationKind, CountEffect, CountFx, CountdownFx, CountdownLabels,
     CountdownModel, Effect, EffectKind, FlipFx, FlipModel, FxClock, FxPointer, GlitchFx,
     GradientFx, HoloFx, LETTER_CHARSET, LetterFx, LetterSpeed, LetterTrigger, MatrixFx,
-    MatrixTrigger, ParticleFx, RevealFrom, RevealFx, RevealStyle, ShineFx, TiltFx, TypeFx,
-    TypeMode, WeatherFx, WeatherKind, celebration_duration, count_value, glitch_burst,
-    letter_scramble, lightning_flash, mark_points, matrix_delay, matrix_light, particle_push,
-    reveal_stagger, split_countdown, tilt_pose,
+    MatrixTrigger, ParticleFx, RevealFrom, RevealFx, RevealStyle, ShineFx, TiltCard, TiltCardModel,
+    TiltEffect, TiltFx, TypeFx, TypeMode, WeatherFx, WeatherKind, celebration_duration,
+    count_value, glitch_burst, letter_scramble, lightning_flash, mark_points, matrix_delay,
+    matrix_light, particle_push, reveal_stagger, split_countdown, tilt_angles, tilt_pose,
 };
 pub use effects::{RevealModel, RevealScroll};
 pub use enterprise::{
     CronBuilder, Currency, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder, QueryCombinator,
     QueryRule, Wizard, WizardStep, describe_cron, format_currency, format_query,
 };
-pub use fade::{Fade, FadeEdge};
+pub use fade::{Fade, FadeEdge, ScrollShadow, scroll_shadow_edges};
 pub use field::Field;
 pub use fieldset::Fieldset;
 pub use file_kind::FileKind;
@@ -619,7 +619,7 @@ pub mod foundations {
     pub use crate::icon_provider::IconProvider;
     pub use crate::look::{
         Inset, Press, Pressing, Travel, hover_veil, popover_enter, popover_exit, selection_mark,
-        switch_in, tone_ink,
+        stagger_enter, switch_in, tone_ink,
     };
     pub use crate::selection::Selection;
     pub use crate::typography::{Heading, Text, TextInk, TypeSize, TypeWeight};
@@ -657,7 +657,7 @@ pub mod primitives {
     pub use crate::divider::Divider;
     pub use crate::dock::{Dock, DockItem};
     pub use crate::dropdown::{Dropdown, DropdownModel};
-    pub use crate::fade::{Fade, FadeEdge};
+    pub use crate::fade::{Fade, FadeEdge, ScrollShadow, scroll_shadow_edges};
     pub use crate::file_kind::FileKind;
     pub use crate::flex::Flex;
     pub use crate::focus_trap::FocusTrap;

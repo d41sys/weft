@@ -4,8 +4,8 @@ use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Align, Builtin, Color, ColorExt, Cursor, Cx, El, Family, Justify, Key, Repeat, Theme, col,
-    icon, row, text,
+    Act, Align, Builtin, Color, ColorExt, Cross, Cursor, Cx, Direction, El, Family, Justify, Key,
+    Repeat, Side, Theme, col, icon, row, text,
 };
 
 use crate::choice::Tone;
@@ -527,6 +527,82 @@ pub fn mask_dots<S>(t: &Theme, count: usize, size: f32, ink: Color) -> El<S> {
     )
 }
 
+/// Normalized `(ox, oy)` transform origin on the overlay edge facing its anchor trigger.
+pub(crate) fn origin_for(side: Side, cross: Cross, rtl: bool) -> (f32, f32) {
+    let cross_t = match cross {
+        Cross::Start => 0.15,
+        Cross::Center => 0.5,
+        Cross::End => 0.85,
+    };
+    let resolved = match (side, rtl) {
+        (Side::Start, false) | (Side::End, true) => Side::Left,
+        (Side::End, false) | (Side::Start, true) => Side::Right,
+        (s, _) => s,
+    };
+    match resolved {
+        Side::Bottom => (if rtl { 1.0 - cross_t } else { cross_t }, 0.0),
+        Side::Top => (if rtl { 1.0 - cross_t } else { cross_t }, 1.0),
+        Side::Right => (0.0, cross_t),
+        Side::Left => (1.0, cross_t),
+        Side::Start | Side::End => unreachable!(),
+    }
+}
+
+/// Direction-aware fade-and-zoom entrance for an overlay anchored on `side` of its trigger.
+/// Starts 4 px closer to the trigger and scales outward from the trigger edge.
+pub(crate) fn popover_enter_from(t: &Theme, side: Side, rtl: bool) -> Transition {
+    let resolved = match (side, rtl) {
+        (Side::Start, false) | (Side::End, true) => Side::Left,
+        (Side::End, false) | (Side::Start, true) => Side::Right,
+        (s, _) => s,
+    };
+    let (dx, dy) = match resolved {
+        Side::Bottom => (0.0, -4.0),
+        Side::Top => (0.0, 4.0),
+        Side::Right => (-4.0, 0.0),
+        Side::Left => (4.0, 0.0),
+        Side::Start | Side::End => unreachable!(),
+    };
+    Transition::fade(snappy(t)).scale(0.95).offset(dx, dy)
+}
+
+/// Direction-aware fade-and-zoom exit for an overlay anchored on `side` of its trigger.
+pub(crate) fn popover_exit_from(t: &Theme, side: Side, rtl: bool) -> Transition {
+    let resolved = match (side, rtl) {
+        (Side::Start, false) | (Side::End, true) => Side::Left,
+        (Side::End, false) | (Side::Start, true) => Side::Right,
+        (s, _) => s,
+    };
+    let (dx, dy) = match resolved {
+        Side::Bottom => (0.0, -2.0),
+        Side::Top => (0.0, 2.0),
+        Side::Right => (-2.0, 0.0),
+        Side::Left => (2.0, 0.0),
+        Side::Start | Side::End => unreachable!(),
+    };
+    Transition::fade(quick(t)).scale(0.96).offset(dx, dy)
+}
+
+/// Applies origin-aware transform pivot and directional enter/exit transitions to an anchored
+/// overlay so it scales smoothly outward from its trigger edge.
+pub(crate) fn overlay_origin<S>(cx: &Cx, el: El<S>, side: Side, cross: Cross) -> El<S> {
+    let t = cx.theme();
+    let rtl = cx.direction() == Some(Direction::Rtl);
+    let (ox, oy) = origin_for(side, cross, rtl);
+    el.transform_origin(ox, oy)
+        .enter(popover_enter_from(t, side, rtl))
+        .exit(popover_exit_from(t, side, rtl))
+}
+
+/// Cascaded spring entrance for list items, cards, and metric tiles: rises 6 px and fades in
+/// with a tight ~30 ms stagger (capped at 8 steps so long lists stay responsive).
+pub fn stagger_enter(t: &Theme, index: usize) -> Transition {
+    let delay = (t.motion.fast * 0.25).clamp(0.02, 0.04) * index.min(8) as f32;
+    Transition::fade(expand_spring().delay(delay))
+        .offset(0.0, 6.0)
+        .scale(0.98)
+}
+
 /// Fade entrance for popovers, menus and tooltips. Fade only: an anchored surface opens where it
 /// will stay, so a menu's rows never move under the pointer that opened it.
 pub fn popover_enter(t: &Theme) -> Transition {
@@ -880,5 +956,16 @@ mod tests {
             let inner = FieldLine::new(&t, true, true, true, true, false);
             assert_eq!((inner.color, inner.width), (over, 1.0));
         }
+    }
+
+    #[test]
+    fn origin_for_tracks_trigger_edge_and_rtl() {
+        assert_eq!(origin_for(Side::Bottom, Cross::Center, false), (0.5, 0.0));
+        assert_eq!(origin_for(Side::Top, Cross::Center, false), (0.5, 1.0));
+        assert_eq!(origin_for(Side::Right, Cross::Start, false), (0.0, 0.15));
+        assert_eq!(origin_for(Side::Left, Cross::End, false), (1.0, 0.85));
+        assert_eq!(origin_for(Side::End, Cross::Start, false), (0.0, 0.15));
+        assert_eq!(origin_for(Side::End, Cross::Start, true), (1.0, 0.15));
+        assert_eq!(origin_for(Side::Bottom, Cross::Start, true), (0.85, 0.0));
     }
 }

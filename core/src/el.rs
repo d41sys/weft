@@ -468,6 +468,17 @@ pub enum Gradient {
         /// Ordered color stops from 0 to 1.
         stops: Arc<[GradientStop]>,
     },
+    /// A true circle around `center` (fractions of the box's width and height). When `radius` is
+    /// `None`, the circle reaches the farthest corner (matching CSS `radial-gradient(circle, …)`);
+    /// when `Some(px)`, the circle has that radius in logical px.
+    RadialCircle {
+        /// Gradient center as normalized fractions of the box size.
+        center: Point,
+        /// Optional explicit radius in logical px (`None` = farthest corner).
+        radius: Option<f32>,
+        /// Ordered color stops from 0 to 1.
+        stops: Arc<[GradientStop]>,
+    },
     /// Turning round `center` (fractions of the box, as for `Radial`), clockwise, starting at
     /// `angle` degrees clockwise from up: the stops run once round.
     Conic {
@@ -687,11 +698,21 @@ pub(crate) struct Props {
     pub cursor: Option<Cursor>,
     pub focusable: bool,
     pub disabled: bool,
+    /// When `true`, pointer hit-testing skips this element and its subtree (`pointer-events: none`).
+    pub ignore_pointer: bool,
     pub focus_ring: Option<Color>,
     pub translate: Point,
     pub scale: Point,
     /// Turns the element about its centre, in radians clockwise.
     pub rotate: f32,
+    /// Tilts the element about its horizontal X axis in radians (CSS `rotateX`).
+    pub rotate_x: f32,
+    /// Tilts the element about its vertical Y axis in radians (CSS `rotateY`).
+    pub rotate_y: f32,
+    /// Perspective viewing distance in logical px for 3D rotations (`<= 0.0` = orthographic).
+    pub perspective: f32,
+    /// Normalized transform pivot in `[0.0, 1.0]` of the element's box (default `(0.5, 0.5)`).
+    pub transform_origin: Point,
     /// Among its siblings, the higher is drawn later (over) and found first by the pointer.
     pub z_index: i32,
     pub animate: Option<Motion>,
@@ -903,10 +924,15 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             cursor: None,
             focusable: false,
             disabled: false,
+            ignore_pointer: false,
             focus_ring: None,
             translate: Point::ZERO,
             scale: Point::new(1.0, 1.0),
             rotate: 0.0,
+            rotate_x: 0.0,
+            rotate_y: 0.0,
+            perspective: 0.0,
+            transform_origin: Point::new(0.5, 0.5),
             z_index: 0,
             animate: None,
             shared: None,
@@ -1327,6 +1353,48 @@ impl<S> El<S> {
     ) -> Self {
         self.p().gradient = Some(Gradient::Radial {
             center: Point::new(x, y),
+            stops: stops_of(stops),
+        });
+        self
+    }
+
+    /// A circular radial gradient around the middle of the box that reaches its farthest corner
+    /// (CSS `radial-gradient(circle, …)`).
+    #[track_caller]
+    pub fn radial_circle_gradient(self, stops: impl IntoIterator<Item = (f32, Color)>) -> Self {
+        self.radial_circle_gradient_at(0.5, 0.5, stops)
+    }
+
+    /// A circular radial gradient around `(x, y)` (fractions of the box, 0.0..=1.0) reaching the
+    /// farthest corner.
+    #[track_caller]
+    pub fn radial_circle_gradient_at(
+        mut self,
+        x: f32,
+        y: f32,
+        stops: impl IntoIterator<Item = (f32, Color)>,
+    ) -> Self {
+        self.p().gradient = Some(Gradient::RadialCircle {
+            center: Point::new(x, y),
+            radius: None,
+            stops: stops_of(stops),
+        });
+        self
+    }
+
+    /// A circular radial gradient around `(x, y)` (fractions of the box) with an explicit `radius`
+    /// in logical px.
+    #[track_caller]
+    pub fn radial_circle_gradient_radius(
+        mut self,
+        x: f32,
+        y: f32,
+        radius: f32,
+        stops: impl IntoIterator<Item = (f32, Color)>,
+    ) -> Self {
+        self.p().gradient = Some(Gradient::RadialCircle {
+            center: Point::new(x, y),
+            radius: Some(radius),
             stops: stops_of(stops),
         });
         self
@@ -1783,6 +1851,55 @@ impl<S> El<S> {
     #[track_caller]
     pub fn rotate(mut self, degrees: f32) -> Self {
         self.p().rotate = degrees.to_radians();
+        self
+    }
+
+    /// Tilts the element and what is in it about its horizontal X axis by `degrees` (CSS
+    /// `rotateX`: positive tilts the bottom toward the viewer). Combine with [`El::perspective`]
+    /// for 3D foreshortening. Animated by [`El::animate`] and hit-tested where drawn.
+    #[track_caller]
+    pub fn rotate_x(mut self, degrees: f32) -> Self {
+        self.p().rotate_x = degrees.to_radians();
+        self
+    }
+
+    /// Tilts the element and what is in it about its vertical Y axis by `degrees` (CSS
+    /// `rotateY`: positive tilts the right edge away from the viewer). Combine with
+    /// [`El::perspective`] for 3D foreshortening. Animated by [`El::animate`] and hit-tested
+    /// where drawn.
+    #[track_caller]
+    pub fn rotate_y(mut self, degrees: f32) -> Self {
+        self.p().rotate_y = degrees.to_radians();
+        self
+    }
+
+    /// Sets the perspective viewing distance in logical px for [`El::rotate_x`] and
+    /// [`El::rotate_y`] (matching CSS `perspective(px)`, e.g. `1200.0`). Values `<= 0.0` or
+    /// non-finite disable perspective foreshortening.
+    #[track_caller]
+    pub fn perspective(mut self, px: f32) -> Self {
+        self.p().perspective = if px.is_finite() { px.max(0.0) } else { 0.0 };
+        self
+    }
+
+    /// Sets the normalized pivot point `(x, y)` for scale and rotation transforms (matching CSS
+    /// `transform-origin`, where `(0.0, 0.0)` is top-left, `(0.5, 0.5)` is center, and
+    /// `(1.0, 1.0)` is bottom-right). Non-finite coordinates default to `0.5`.
+    #[track_caller]
+    pub fn transform_origin(mut self, x: f32, y: f32) -> Self {
+        self.p().transform_origin = Point::new(
+            if x.is_finite() { x } else { 0.5 },
+            if y.is_finite() { y } else { 0.5 },
+        );
+        self
+    }
+
+    /// Makes this element and its subtree transparent to pointer hit-testing (CSS
+    /// `pointer-events: none`), so clicks, hover, and pointer moves pass through to whatever lies
+    /// behind it.
+    #[track_caller]
+    pub fn ignore_pointer(mut self) -> Self {
+        self.p().ignore_pointer = true;
         self
     }
 

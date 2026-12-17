@@ -1,12 +1,13 @@
 //! Effects on text and content: numbers that count, wheels to a moment, cards that turn, glitch,
 //! sheen, settling letters, shine, tilt, a typewriter, the border beam and the ripple grid.
 
-use weft::{Align, Builtin, Cx, El, col, row, wrap_row};
+use weft::{Align, Builtin, Color, Cx, El, Justify, col, row, wrap_row};
 use weft_kit::{
-    BorderBeamCard, ButtonSize, Card, CardStyle, CountEffect, CountFx, CountdownFx,
-    CountdownLabels, CountdownModel, FlipFx, FlipModel, FxClock, FxPointer, GlitchFx, Heading,
-    HoloFx, InteractiveGrid, LetterFx, LetterSpeed, LetterTrigger, Segmented, ShineFx, Tag, Text,
-    TextInk, TiltFx, Tone, TypeFx, TypeMode, TypeSize,
+    BorderBeamCard, Button, ButtonSize, ButtonVariant, Card, CardStyle, CountEffect, CountFx,
+    CountdownFx, CountdownLabels, CountdownModel, FlipFx, FlipModel, FxClock, FxPointer, GlitchFx,
+    Heading, HoloFx, InteractiveGrid, LetterFx, LetterSpeed, LetterTrigger, Segmented, ShineFx,
+    Tag, Text, TextInk, TiltCard, TiltCardModel, TiltEffect, TiltFx, Tone, TypeFx, TypeMode,
+    TypeSize,
 };
 
 use super::{action, play_pause, replay, staged};
@@ -40,6 +41,10 @@ pub struct Effects {
     pub tilt: FxPointer,
     pub tilt_strength: usize,
     pub tilt_presses: u32,
+    pub tilt_card: TiltCardModel,
+    pub tilt_card_effect: usize,
+    pub tilt_card_spotlight: usize,
+    pub tilt_card_clicks: u32,
     pub typing: FxClock,
     pub fading: FxClock,
     pub beam_note: String,
@@ -72,6 +77,10 @@ impl Default for Effects {
             tilt: FxPointer::new(),
             tilt_strength: 1,
             tilt_presses: 0,
+            tilt_card: TiltCardModel::new(),
+            tilt_card_effect: 0,
+            tilt_card_spotlight: 1,
+            tilt_card_clicks: 0,
             typing: FxClock::new(),
             fading: FxClock::new(),
             beam_note: "No card pressed".into(),
@@ -714,7 +723,7 @@ pub fn tilt_fx(s: &App, cx: &Cx) -> El<App> {
                     ],
                 ),
             )
-            .description("It shifts and foreshortens toward the pointer on the gentle spring.")
+            .description("It tilts in 3D perspective toward the pointer on the gentle spring.")
             .code(
                 r#"TiltFx::new("card", content)
     .strength(2.0)
@@ -723,6 +732,132 @@ pub fn tilt_fx(s: &App, cx: &Cx) -> El<App> {
     .build(cx)"#,
             )
             .note("glare(false) leaves the lean alone. Unbound it stays at rest."),
+        )
+        .example(
+            Example::new(
+                "tilt-card-example",
+                "TiltCard with spotlight",
+                staged(
+                    cx,
+                    row().gap(t.spacing.s5).child(
+                        TiltCard::new(
+                            "tilt-card-demo",
+                            col()
+                                .w(320.0)
+                                .h(196.0)
+                                .pad(t.spacing.s5)
+                                .radius(t.radii.large)
+                                .linear_gradient(
+                                    135.0,
+                                    [
+                                        (0.0, Color::rgba8(24, 24, 34, 255)),
+                                        (1.0, Color::rgba8(48, 44, 72, 255)),
+                                    ],
+                                )
+                                .border(1.0, Color::WHITE.with_alpha(0.14))
+                                .justify(Justify::SpaceBetween)
+                                .child(
+                                    row()
+                                        .w_full()
+                                        .justify(Justify::SpaceBetween)
+                                        .align(Align::Center)
+                                        .child(
+                                            Heading::new("Tilt Card")
+                                                .size(TypeSize::Lg)
+                                                .build(cx)
+                                                .color(Color::WHITE),
+                                        )
+                                        .child(
+                                            Button::new("tilt-card-action", "Action")
+                                                .variant(ButtonVariant::Secondary)
+                                                .size(ButtonSize::Small)
+                                                .on_press(|s: &mut App, _| {
+                                                    s.motion_effects_theming
+                                                        .effects
+                                                        .tilt_card_clicks += 1;
+                                                })
+                                                .build(cx),
+                                        ),
+                                )
+                                .child(
+                                    col()
+                                        .gap(t.spacing.s1)
+                                        .child(
+                                            Text::new("5367 4567 8901 2345")
+                                                .build(cx)
+                                                .color(Color::WHITE.with_alpha(0.92)),
+                                        )
+                                        .child(
+                                            row()
+                                                .w_full()
+                                                .justify(Justify::SpaceBetween)
+                                                .child(
+                                                    Text::new("John Doe")
+                                                        .build(cx)
+                                                        .color(Color::WHITE.with_alpha(0.65)),
+                                                )
+                                                .child(
+                                                    Text::new("Exp. 12/25")
+                                                        .build(cx)
+                                                        .color(Color::WHITE.with_alpha(0.65)),
+                                                ),
+                                        ),
+                                ),
+                        )
+                        .tilt_limit(15.0)
+                        .scale(1.05)
+                        .perspective(1200.0)
+                        .effect(if st.tilt_card_effect == 0 {
+                            TiltEffect::Evade
+                        } else {
+                            TiltEffect::Gravitate
+                        })
+                        .spotlight(st.tilt_card_spotlight == 1)
+                        .bind(&st.tilt_card, |s: &mut App| {
+                            &mut s.motion_effects_theming.effects.tilt_card
+                        })
+                        .build(cx),
+                    ),
+                    [
+                        Segmented::new("tilt-card-effect", "Effect", ["Evade", "Gravitate"])
+                            .size(ButtonSize::Small)
+                            .selected(Some(st.tilt_card_effect))
+                            .on_select(|s: &mut App, _, i| {
+                                s.motion_effects_theming.effects.tilt_card_effect = i
+                            })
+                            .build(cx),
+                        Segmented::new("tilt-card-spotlight", "Spotlight", ["Off", "On"])
+                            .size(ButtonSize::Small)
+                            .selected(Some(st.tilt_card_spotlight))
+                            .on_select(|s: &mut App, _, i| {
+                                s.motion_effects_theming.effects.tilt_card_spotlight = i
+                            })
+                            .build(cx),
+                        readout(
+                            cx,
+                            "tilt-card-note",
+                            format!("Action {} times", st.tilt_card_clicks),
+                        ),
+                    ],
+                ),
+            )
+            .description(
+                "Interactive 3D perspective tilt card with hover scale, evade/gravitate direction, \
+                 click-through circular spotlight, and clickable children.",
+            )
+            .code(
+                r#"TiltCard::new("card", content)
+    .tilt_limit(15.0)
+    .scale(1.05)
+    .perspective(1200.0)
+    .effect(TiltEffect::Evade)
+    .spotlight(true)
+    .bind(&s.tilt_card, |s: &mut App| &mut s.tilt_card)
+    .build(cx)"#,
+            )
+            .note(
+                "The spotlight ignores pointer events so buttons inside the card stay clickable.",
+            ),
         )
         .build(s, cx)
 }

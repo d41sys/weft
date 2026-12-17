@@ -7,7 +7,10 @@ use weft_base::Point;
 use super::{Press, RuntimeCore};
 use crate::el::{Align, Key, KeyEvent};
 use crate::keep::NodeId;
-use crate::scroll::{Anchor, Axis, LINE, PAGE, STICK_SLOP, ScrollState, bars, into_view};
+use crate::scroll::{
+    Anchor, Axis, BAR_EXPAND_SECS, LINE, OVERSCROLL_HOLD_SECS, PAGE, SNAP_HOLD_SECS, STICK_SLOP,
+    ScrollState, bars, into_view, rubber_band, snap_offset, unrubber_band,
+};
 
 /// What a handler asked of the scroll views, waiting for a layout that has what it names.
 pub(crate) struct ScrollReq {
@@ -99,13 +102,13 @@ impl RuntimeCore {
         (x - ox, y - oy)
     }
 
-    /// Makes the shift of node `i` what its offset and its list say.
+    /// Makes the shift of node `i` what its offset, rubber-band overscroll, and list say.
     pub(super) fn refresh_shift(&mut self, i: usize) {
         let n = &mut self.nodes[i];
         let (mut x, mut y) = (0.0, 0.0);
         if let Some(sc) = &n.scroll {
-            x = -sc.x;
-            y = -sc.y;
+            x = -(sc.x + sc.overscroll.0);
+            y = -(sc.y + sc.overscroll.1);
         }
         if let Some(l) = &n.list {
             y += l.shift;
@@ -160,23 +163,106 @@ impl RuntimeCore {
         let Some(sc) = self.nodes[i].scroll.as_deref() else {
             return false;
         };
+        let bounce = props.bounce && !self.reduced;
+        let (max_x, max_y) = (sc.max_x, sc.max_y);
+        let (view_w, view_h) = (f64::from(sc.view.0), f64::from(sc.view.1));
+        let (ov_x, ov_y) = sc.overscroll;
         // A view that glides goes on from where it is going, so that notches add up.
         let (bx, by) = match sc.glide.filter(|_| smooth) {
             Some(g) => g.to,
             None => (sc.x, sc.y),
         };
         // The wheel counts in how far the content moves; the offset goes the other way.
-        let x = if props.x { bx - dx } else { bx };
-        let y = if props.y { by - dy } else { by };
-        if !smooth {
-            return self.set_offset(i, x, y);
+        let (delta_x, delta_y) = (
+            if props.x { -dx } else { 0.0 },
+            if props.y { -dy } else { 0.0 },
+        );
+        if smooth {
+            let mut x = (bx + delta_x).clamp(0.0, max_x);
+            let mut y = (by + delta_y).clamp(0.0, max_y);
+            if props.snap_x_tenths > 0 && delta_x != 0.0 {
+                let step = props.snap_x();
+                let snapped = snap_offset(x, step, max_x);
+                x = if (snapped - bx).abs() < 1e-6 {
+                    snap_offset(bx + delta_x.signum() * step, step, max_x)
+                } else {
+                    snapped
+                };
+            }
+            if props.snap_y_tenths > 0 && delta_y != 0.0 {
+                let step = props.snap_y();
+                let snapped = snap_offset(y, step, max_y);
+                y = if (snapped - by).abs() < 1e-6 {
+                    snap_offset(by + delta_y.signum() * step, step, max_y)
+                } else {
+                    snapped
+                };
+            }
+            if (x - bx).abs() < 1e-9 && (y - by).abs() < 1e-9 {
+                return false;
+            }
+            self.glide_to(i, x, y);
+            return true;
         }
-        let (x, y) = (x.clamp(0.0, sc.max_x), y.clamp(0.0, sc.max_y));
-        if (x - bx).abs() < 1e-9 && (y - by).abs() < 1e-9 {
+        let step_axis = |cur: f64, ov: f64, delta: f64, max: f64, dim: f64, can: bool| {
+            if !can || delta == 0.0 {
+                return (cur, ov, false);
+            }
+            let mut rem = delta;
+            if ov != 0.0 {
+                let raw = unrubber_band(ov, dim) + rem;
+                if raw.signum() == ov.signum() && raw.abs() > 1e-6 {
+                    return (cur, rubber_band(raw, dim), true);
+                }
+                rem = raw;
+            }
+            let target = cur + rem;
+            if target < 0.0 {
+                if bounce && max > 0.0 {
+                    return (0.0, rubber_band(target, dim), true);
+                }
+                return (0.0, 0.0, cur > 1e-9 || ov != 0.0);
+            }
+            if target > max {
+                if bounce && max > 0.0 {
+                    return (max, rubber_band(target - max, dim), true);
+                }
+                return (max, 0.0, (max - cur).abs() > 1e-9 || ov != 0.0);
+            }
+            (target, 0.0, (target - cur).abs() > 1e-9 || ov != 0.0)
+        };
+        let (nx, new_ov_x, moved_x) = step_axis(bx, ov_x, delta_x, max_x, view_w, props.x);
+        let (ny, new_ov_y, moved_y) = step_axis(by, ov_y, delta_y, max_y, view_h, props.y);
+        if !moved_x && !moved_y {
             return false;
         }
-        self.glide_to(i, x, y);
-        true
+        let off_moved = self.set_offset(i, nx, ny);
+        let ov_changed = (new_ov_x - ov_x).abs() > 1e-9 || (new_ov_y - ov_y).abs() > 1e-9;
+        let has_ov = new_ov_x != 0.0 || new_ov_y != 0.0;
+        let has_snap = (props.snap_x_tenths > 0 && moved_x) || (props.snap_y_tenths > 0 && moved_y);
+        if let Some(sc) = self.nodes[i].scroll.as_deref_mut() {
+            if ov_changed || has_ov {
+                sc.overscroll = (new_ov_x, new_ov_y);
+                sc.overscroll_vel = (0.0, 0.0);
+                sc.overscroll_hold = if has_ov { OVERSCROLL_HOLD_SECS } else { 0.0 };
+                sc.glide = None;
+                sc.wake();
+                self.bars_fading = true;
+            }
+            if has_snap && !has_ov {
+                sc.snap_hold = SNAP_HOLD_SECS;
+            } else {
+                sc.snap_hold = 0.0;
+            }
+        }
+        if ov_changed {
+            self.refresh_shift(i);
+            self.list = None;
+        }
+        if has_ov || has_snap {
+            self.glides = true;
+        }
+        off_moved || ov_changed || has_ov
     }
 
     /// Brings the layout up to date after something moved a view, and tests again what the
@@ -205,12 +291,26 @@ impl RuntimeCore {
             let Some(sc) = self.nodes[i].scroll.as_deref() else {
                 continue;
             };
-            let (x, y) = (sc.x, sc.y);
+            let smooth = props.smooth && !self.reduced;
+            let (x, y) = match sc.glide.filter(|_| smooth) {
+                Some(g) => g.to,
+                None => (sc.x, sc.y),
+            };
+            let step_x = if props.snap_x_tenths > 0 {
+                props.snap_x()
+            } else {
+                LINE
+            };
+            let step_y = if props.snap_y_tenths > 0 {
+                props.snap_y()
+            } else {
+                LINE
+            };
             let to = match (key, ev.mods.shift) {
-                ("ArrowDown", _) if props.y => (x, y + LINE),
-                ("ArrowUp", _) if props.y => (x, y - LINE),
-                ("ArrowRight", _) if props.x => (x + LINE, y),
-                ("ArrowLeft", _) if props.x => (x - LINE, y),
+                ("ArrowDown", _) if props.y => (x, y + step_y),
+                ("ArrowUp", _) if props.y => (x, y - step_y),
+                ("ArrowRight", _) if props.x => (x + step_x, y),
+                ("ArrowLeft", _) if props.x => (x - step_x, y),
                 ("PageDown", _) | ("Space", false) if props.y => (x, y + page(sc.view.1)),
                 ("PageUp", _) | ("Space", true) if props.y => (x, y - page(sc.view.1)),
                 ("Home", _) if props.y => (x, 0.0),
@@ -219,7 +319,17 @@ impl RuntimeCore {
                 ("End", _) if props.x => (sc.max_x, y),
                 _ => continue,
             };
-            if self.set_offset(i, to.0, to.1) {
+            let tx = snap_offset(to.0, props.snap_x(), sc.max_x);
+            let ty = snap_offset(to.1, props.snap_y(), sc.max_y);
+            if smooth {
+                if (tx - x).abs() < 1e-9 && (ty - y).abs() < 1e-9 {
+                    continue;
+                }
+                self.glide_to(i, tx, ty);
+                self.after_scroll();
+                return true;
+            }
+            if self.set_offset(i, tx, ty) {
                 self.after_scroll();
                 return true;
             }
@@ -782,8 +892,18 @@ impl RuntimeCore {
             let sc = self.nodes[i].scroll.as_deref_mut().expect("a view");
             if sc.over != over {
                 sc.over = over;
+                if let Some(ax) = sc.grab.or(over) {
+                    sc.hover_axis = Some(ax);
+                }
                 if over.is_some() {
                     sc.wake();
+                }
+                if self.reduced {
+                    let active = sc.grab.or(sc.over).is_some();
+                    sc.hover_t = if active { 1.0 } else { 0.0 };
+                    if !active {
+                        sc.hover_axis = None;
+                    }
                 }
                 self.bars_fading = true;
                 self.list = None;
@@ -811,7 +931,7 @@ impl RuntimeCore {
         }
         let rect = self.on_screen(i);
         [Axis::Y, Axis::X].into_iter().find_map(|axis| {
-            let [x, y] = bars(rect, sc, n.props.scroll, tb, Some(axis), n.rtl);
+            let [x, y] = bars(rect, sc, n.props.scroll, tb, Some((axis, 1.0)), n.rtl);
             let bar = match axis {
                 Axis::X => x,
                 Axis::Y => y,
@@ -853,7 +973,12 @@ impl RuntimeCore {
                 });
                 let sc = self.nodes[i].scroll.as_deref_mut().expect("a view");
                 sc.grab = Some(axis);
+                sc.hover_axis = Some(axis);
+                if self.reduced {
+                    sc.hover_t = 1.0;
+                }
                 sc.wake();
+                self.bars_fading = true;
                 self.list = None;
             } else {
                 // A press on the track pages toward it.
@@ -912,16 +1037,39 @@ impl RuntimeCore {
         }
     }
 
-    /// Moves the bars' clock `dt` seconds on: the ones nothing holds fade. True while any is
-    /// still on its way out.
+    /// Moves the bars' clock `dt` seconds on: hovered/grabbed bars ease their width, and bars
+    /// nothing holds fade. True while any is still expanding, shrinking, or fading out.
     pub(super) fn step_bars(&mut self, dt: f32) -> bool {
         let tb = &self.theme.scrollbar;
+        let reduced = self.reduced;
         let mut any = false;
         for n in &mut self.nodes {
             let Some(sc) = n.scroll.as_deref_mut() else {
                 continue;
             };
-            if sc.over.is_some() || sc.grab.is_some() || !sc.fading(tb) {
+            let active = sc.grab.or(sc.over);
+            if let Some(ax) = active {
+                sc.hover_axis = Some(ax);
+            }
+            let goal = if active.is_some() { 1.0 } else { 0.0 };
+            if (sc.hover_t - goal).abs() > 1e-4 {
+                if reduced {
+                    sc.hover_t = goal;
+                } else {
+                    let step = dt / BAR_EXPAND_SECS;
+                    sc.hover_t = if goal > sc.hover_t {
+                        (sc.hover_t + step).min(1.0)
+                    } else {
+                        (sc.hover_t - step).max(0.0)
+                    };
+                }
+                if sc.hover_t <= 0.0 && active.is_none() {
+                    sc.hover_axis = None;
+                }
+                self.list = None;
+                any |= (sc.hover_t - goal).abs() > 1e-4;
+            }
+            if active.is_some() || !sc.fading(tb) {
                 continue;
             }
             sc.idle += dt;
@@ -960,5 +1108,151 @@ mod tests {
         let sc = rt.core.nodes[si].scroll.as_deref().unwrap();
         assert_eq!((sc.x, sc.y), (40.0, 60.0));
         assert_eq!(rt.core.nodes[si].shift, (-40.0, -60.0));
+    }
+
+    #[test]
+    fn overscroll_bounce_resists_at_edge_springs_back_and_settles_idle() {
+        fn view(_: &(), _: &Cx) -> El<()> {
+            col()
+                .key("s")
+                .size(200.0, 100.0)
+                .scroll_y()
+                .overscroll_bounce()
+                .child(el().size(200.0, 400.0))
+        }
+        let mut rt = Runtime::new((), view, (400.0, 300.0), 1.0, false);
+        rt.frame();
+        // Pull past top edge (positive dy pushes content down -> overscroll < 0).
+        assert!(rt.wheel(50.0, 50.0, 0.0, 80.0));
+        let si = rt.core.find_key("s").unwrap();
+        let ov = rt.core.nodes[si].scroll.as_deref().unwrap().overscroll.1;
+        assert!(ov < -10.0 && ov > -80.0, "resisted overscroll: {ov}");
+        assert!(
+            rt.core.nodes[si].shift.1 > 10.0,
+            "shift reflects overscroll"
+        );
+        assert!(rt.is_animating());
+
+        // Advance until bounce + scrollbar fade finish.
+        for _ in 0..300 {
+            if !rt.is_animating() {
+                break;
+            }
+            rt.advance(1.0 / 60.0);
+        }
+        let sc = rt.core.nodes[si].scroll.as_deref().unwrap();
+        assert_eq!(sc.overscroll, (0.0, 0.0));
+        assert_eq!(rt.core.nodes[si].shift, (0.0, 0.0));
+        assert!(!rt.is_animating(), "returns to 0 Hz idle after bounce");
+
+        // Under reduced motion, overscroll does not engage at the edge.
+        rt.set_reduced_motion(true);
+        assert!(!rt.wheel(50.0, 50.0, 0.0, 80.0));
+        let sc = rt.core.nodes[si].scroll.as_deref().unwrap();
+        assert_eq!(sc.overscroll, (0.0, 0.0));
+    }
+
+    #[test]
+    fn scroll_snap_y_settles_to_nearest_detent() {
+        fn view(_: &(), _: &Cx) -> El<()> {
+            col()
+                .key("s")
+                .size(200.0, 100.0)
+                .scroll_y()
+                .scroll_snap_y(100.0)
+                .child(el().size(200.0, 500.0))
+        }
+        let mut rt = Runtime::new((), view, (400.0, 300.0), 1.0, false);
+        rt.frame();
+        // Scroll 65px down (past midpoint of 100px step) -> should snap to 100.0.
+        assert!(rt.wheel(50.0, 50.0, 0.0, -65.0));
+        let si = rt.core.find_key("s").unwrap();
+        assert!((rt.core.nodes[si].scroll.as_deref().unwrap().y - 65.0).abs() < 1e-6);
+        for _ in 0..300 {
+            if !rt.is_animating() {
+                break;
+            }
+            rt.advance(1.0 / 60.0);
+        }
+        let y = rt.core.nodes[si].scroll.as_deref().unwrap().y;
+        assert!((y - 100.0).abs() < 0.01, "snapped to 100, got {y}");
+        assert!(!rt.is_animating(), "returns to 0 Hz idle after snap");
+    }
+
+    #[test]
+    fn smooth_scroll_glides_on_arrow_keys_and_snaps_when_reduced() {
+        use crate::el::{KeyEvent, Mods};
+        fn view(_: &(), _: &Cx) -> El<()> {
+            col()
+                .key("s")
+                .size(200.0, 100.0)
+                .scroll_y()
+                .smooth_scroll()
+                .focusable()
+                .child(el().size(200.0, 500.0))
+        }
+        let mut rt = Runtime::new((), view, (400.0, 300.0), 1.0, false);
+        rt.frame();
+        rt.focus("s");
+        let down = KeyEvent {
+            key: "ArrowDown".into(),
+            mods: Mods::default(),
+        };
+        assert!(rt.key_down(&down));
+        let si = rt.core.find_key("s").unwrap();
+        assert_eq!(rt.core.nodes[si].scroll.as_deref().unwrap().y, 0.0);
+        assert!(rt.is_animating());
+        rt.advance(1.0 / 60.0);
+        let mid = rt.core.nodes[si].scroll.as_deref().unwrap().y;
+        assert!(mid > 0.0 && mid < 40.0, "mid-glide y = {mid}");
+        for _ in 0..300 {
+            if !rt.is_animating() {
+                break;
+            }
+            rt.advance(1.0 / 60.0);
+        }
+        assert!((rt.core.nodes[si].scroll.as_deref().unwrap().y - 40.0).abs() < 0.01);
+        assert!(!rt.is_animating());
+
+        // Under reduced motion, ArrowDown jumps immediately.
+        rt.set_reduced_motion(true);
+        assert!(rt.key_down(&down));
+        assert!((rt.core.nodes[si].scroll.as_deref().unwrap().y - 80.0).abs() < 0.01);
+    }
+
+    #[test]
+    fn scrollbar_hover_eases_width_and_settles_idle() {
+        let mut rt = scroll_runtime();
+        let si = rt.core.find_key("s").unwrap();
+        let rect = rt.core.on_screen(si);
+        let tb = rt.theme().scrollbar.clone();
+        // Wake scrollbar via small scroll.
+        assert!(rt.wheel(rect.x + 50.0, rect.y + 50.0, 0.0, -20.0));
+        // Move pointer over the vertical bar along the right edge of the scroller.
+        let bar_x = rect.right() - tb.inset - tb.width_active * 0.5;
+        let bar_y = rect.y + tb.inset + 12.0;
+        rt.pointer_move(bar_x, bar_y);
+        assert_eq!(
+            rt.core.nodes[si].scroll.as_deref().unwrap().over,
+            Some(crate::scroll::Axis::Y)
+        );
+        rt.advance(0.06);
+        let mid = rt.core.nodes[si].scroll.as_deref().unwrap().hover_t;
+        assert!(mid > 0.1 && mid < 0.99, "mid expand = {mid}");
+        rt.advance(0.10);
+        let full = rt.core.nodes[si].scroll.as_deref().unwrap().hover_t;
+        assert!((full - 1.0).abs() < 1e-4, "expanded = {full}");
+        // Leave the bar -> shrinks smoothly back to 0 and fades to 0 Hz idle.
+        rt.pointer_move(rect.x + 50.0, rect.y + 50.0);
+        for _ in 0..300 {
+            if !rt.is_animating() {
+                break;
+            }
+            rt.advance(1.0 / 60.0);
+        }
+        let sc = rt.core.nodes[si].scroll.as_deref().unwrap();
+        assert_eq!(sc.hover_t, 0.0);
+        assert_eq!(sc.hover_axis, None);
+        assert!(!rt.is_animating());
     }
 }

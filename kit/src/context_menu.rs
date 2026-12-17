@@ -9,7 +9,7 @@ use weft::{
 };
 
 use crate::divider::Divider;
-use crate::look::Action;
+use crate::look::{Action, overlay_origin};
 use crate::option_row::{OptionHeading, OptionRow, menu_surface};
 
 /// Open-position state for a [`ContextMenu`] stored in application state `S`.
@@ -324,7 +324,7 @@ fn menu_panel<S: 'static>(
                     true
                 })
                 .on_press_with(move |_, a| a.menu_open(press_key.as_str(), press_go.clone()));
-            let sub = menu_surface(t, overlay())
+            let sub = overlay_origin(cx, menu_surface(t, overlay()), Side::End, Cross::Start)
                 .hover_group()
                 .key(sub_key.as_str())
                 .role(Role::Menu)
@@ -368,7 +368,7 @@ pub(crate) fn dropdown_menu<S: 'static>(
 ) -> El<S> {
     let t = cx.theme();
     let dismiss = Rc::clone(&close);
-    menu_surface(t, overlay())
+    overlay_origin(cx, menu_surface(t, overlay()), Side::Bottom, Cross::Start)
         .hover_group()
         .key(key)
         .role(Role::Menu)

@@ -1,14 +1,14 @@
 //! Motion: content that plays in, and the parts that move between their states.
 
-use weft::{Align, Builtin, Cx, El, col, el, row, wrap_row};
-use weft_kit::foundations::{Travel, selection_mark, switch_in};
+use weft::{Align, Builtin, Cross, Cx, El, Side, col, el, row, wrap_row};
+use weft_kit::foundations::{Travel, selection_mark, stagger_enter, switch_in};
 use weft_kit::{
     Animation, AnimationModel, AnimationPreset, AnimationTrigger, Button, ButtonSize,
     ButtonVariant, Card, CardFolder, CardStack, CardStyle, DrilldownAction, DrilldownPanel,
     DrilldownView, DynamicIsland, ExpandableToolbar, Heading, IslandState, OrbitDiagram, OrbitNode,
-    RevealFx, RevealModel, RevealScroll, RevealStyle, RollingText, Scrubber, ScrubberBlock,
-    ScrubberModel, ScrubberTrack, SlideFrom, StackCardItem, Text, TextInk, Tone, ToolbarSection,
-    TypeSize,
+    Popover, RevealFx, RevealModel, RevealScroll, RevealStyle, RollingText, Scrubber,
+    ScrubberBlock, ScrubberModel, ScrubberTrack, SlideFrom, StackCardItem, Text, TextInk, Tone,
+    ToolbarSection, TypeSize,
 };
 
 use super::{action, replay, staged};
@@ -45,6 +45,10 @@ pub struct Motion {
     /// The chosen item of the switch demo, and the one chosen before it.
     pub switch_at: usize,
     pub switch_from: Option<usize>,
+    /// Generation counter for the `stagger_enter` cascade demo.
+    pub cascade_run: u64,
+    /// Which origin-aware popover trigger is open (`0` = Top, `1` = Bottom).
+    pub origin_pop: Option<usize>,
 }
 
 impl Default for Motion {
@@ -75,6 +79,8 @@ impl Default for Motion {
             rolling: 12_480,
             switch_at: 0,
             switch_from: None,
+            cascade_run: 0,
+            origin_pop: None,
         }
     }
 }
@@ -259,7 +265,101 @@ switch_in(format!("panel:{i}"), Travel::between(s.from, i), t, content)"#,
                 )
                 .note("Under reduced motion both land at once."),
         )
+        .example(
+            Example::new(
+                "animation-cascade-origin",
+                "Cascade & origin-aware overlays",
+                cascade_and_origin_demo(s, cx),
+            )
+            .description(
+                "stagger_enter cascades elevated cards in under 300 ms, and anchored popovers \
+                 scale outward from their trigger edge via transform_origin.",
+            )
+            .code(
+                r#"Card::new().style(CardStyle::Elevated).build(cx)
+    .key(format!("tile-{run}-{i}"))
+    .enter(stagger_enter(t, i))"#,
+            ),
+        )
         .build(s, cx)
+}
+
+fn cascade_and_origin_demo(s: &App, cx: &Cx) -> El<App> {
+    let t = cx.theme();
+    let st = &s.motion_effects_theming.motion;
+    let run = st.cascade_run;
+    let items = [
+        ("01", "Zero-alloc paint", "Scratch index stack"),
+        ("02", "Rubber-band scroll", "Spring bounce-back"),
+        ("03", "Origin overlays", "Scales from anchor"),
+        ("04", "Reactive shadows", "Fades on overflow"),
+    ];
+    let cards = wrap_row()
+        .w_full()
+        .gap(t.spacing.s3)
+        .children(items.iter().enumerate().map(|(i, (num, title, sub))| {
+            Card::new()
+                .style(CardStyle::Elevated)
+                .pad(t.spacing.s3)
+                .child(
+                    col()
+                        .gap(t.spacing.s1)
+                        .child(Heading::new(*num).size(TypeSize::Sm).build(cx))
+                        .child(Heading::new(*title).size(TypeSize::Md).build(cx))
+                        .child(
+                            Text::new(*sub)
+                                .size(TypeSize::Xs)
+                                .ink(TextInk::Muted)
+                                .build(cx),
+                        ),
+                )
+                .build(cx)
+                .key(format!("animation-cascade-{run}-{i}"))
+                .w(150.0)
+                .enter(stagger_enter(t, i))
+        }));
+    let origin_btn = |idx: usize, key: &str, label: &str, side: Side| {
+        let open = st.origin_pop == Some(idx);
+        let mut out = row().child(
+            Button::new(key, label)
+                .size(ButtonSize::Small)
+                .variant(if open {
+                    ButtonVariant::Primary
+                } else {
+                    ButtonVariant::Secondary
+                })
+                .on_press(move |s: &mut App, _| {
+                    let m = &mut s.motion_effects_theming.motion;
+                    m.origin_pop = if m.origin_pop == Some(idx) {
+                        None
+                    } else {
+                        Some(idx)
+                    };
+                })
+                .build(cx),
+        );
+        if open {
+            out = out.child(
+                Popover::new(format!("{key}-pop"), key, "Origin-aware popover")
+                    .placement(side, Cross::Center)
+                    .description("Scales outward from the trigger edge with transform_origin.")
+                    .on_dismiss(|s: &mut App, _| s.motion_effects_theming.motion.origin_pop = None)
+                    .build(cx),
+            );
+        }
+        out
+    };
+    staged(
+        cx,
+        cards,
+        [
+            replay("animation-cascade-replay")
+                .on_press(|s: &mut App, _| s.motion_effects_theming.motion.cascade_run += 1)
+                .build(cx),
+            origin_btn(0, "animation-origin-top", "Open above", Side::Top),
+            origin_btn(1, "animation-origin-bottom", "Open below", Side::Bottom),
+        ],
+    )
 }
 
 pub fn reveal_fx(s: &App, cx: &Cx) -> El<App> {

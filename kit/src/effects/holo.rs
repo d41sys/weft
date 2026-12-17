@@ -2,7 +2,7 @@
 
 use weft::{BlendMode, Color, Cx, El, Key, Path, Point, Rect, el, path};
 
-use super::clock::{FxPointer, PointerGet, fill_parent, pointer_zones};
+use super::clock::{FxPointer, PointerGet, fill_parent, track_pointer};
 use crate::look::gentle;
 
 /// How far the foil reaches past the box, px, and so how far it can sweep.
@@ -28,8 +28,7 @@ fn foil() -> [(f32, Color); 7] {
 /// part as on a real foil (the view runs again only when the pointer crosses into another
 /// zone); unbound it is a still sheen. Nothing moves by itself, so it never keeps the window awake.
 ///
-/// The zones lie over the content, so bind it only over content that takes no pointer of its
-/// own (an image, a card face).
+/// The sheen ignores pointer events, so interactive children inside `content` stay clickable.
 pub struct HoloFx<S> {
     key: Key,
     content: El<S>,
@@ -125,6 +124,7 @@ impl<S: 'static> HoloFx<S> {
             .key(format!("{k}:sheen"))
             .radius(radius)
             .clip()
+            .ignore_pointer()
             .child(
                 layer("foil", nx * HOLO_REACH * 0.6, ny * HOLO_REACH * 0.2)
                     .blend(mode)
@@ -172,7 +172,7 @@ impl<S: 'static> HoloFx<S> {
             .child(self.content)
             .child(sheen);
         if let Some(get) = self.get {
-            out = out.child(pointer_zones(&k, get, None));
+            out = track_pointer(out, get);
         }
         out
     }

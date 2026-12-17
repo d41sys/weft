@@ -4,7 +4,7 @@ use weft::motion::{Motion, Transition};
 use weft::{Color, Cx, El, Key, Path, Point, Repeat, Seg, el};
 
 use super::clock::{
-    FxPointer, PointerGet, area_width, centred, compose_width, over, pointer_zones, rand_in, stage,
+    FxPointer, PointerGet, area_width, centred, compose_width, over, rand_in, stage, track_pointer,
 };
 use crate::look::gentle;
 
@@ -271,9 +271,9 @@ impl<S: 'static> ParticleFx<S> {
             self.radius.unwrap_or(t.radii.large),
         );
         if let Some(get) = self.get {
-            out = out.child(pointer_zones(&k, get, None));
+            out = track_pointer(out, get);
         }
-        let mut field = el();
+        let mut field = el().ignore_pointer();
         for i in 0..self.count as u64 {
             // Near particles are bigger, brighter and drift further: a field with depth.
             let depth = rand_in(self.seed, i, 9, 0.3, 1.0);

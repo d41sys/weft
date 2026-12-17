@@ -106,10 +106,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,104
+  generic #content-scroll @272,60,816,828 sc=0,0,0,522
    generic #content-top @272,60,816,0
-   generic @272,60,816,932
-    generic #page-fade @280,68,800,916
+   generic @272,60,816,1350
+    generic #page-fade @280,68,800,1334
      generic @280,68,800,92
       heading @280,68,800,34 t="Fade"
       text @280,110,800,22 t="An overlay along one edge of a box that goes from the colour of the surface behind to clear."
@@ -117,6 +117,7 @@ generic @0,0,1100,900
        generic @280,140,65.79,20
         text @289,143.5,47.79,13 t="Surfaces"
        text @353.79,142,95.2,16 t="weft_kit::Fade"
+       text @456.99,142,149.6,16 t="weft_kit::ScrollShadow"
      generic #fade-edges @280,184,800,492
       generic @301,205,758,42
        heading @301,205,758,22 t="Edges"
@@ -235,3 +236,82 @@ generic @0,0,1100,900
         image #fade-blur:code:header:chevron @313,938,14,14 deco
         text @335,937,712,16 t="Code"
        generic #fade-blur:code:wrap @301,963,758,0
+     generic #fade-scroll-shadow @280,1008,800,394
+      generic @301,1029,758,60
+       heading @301,1029,758,22 t="Reactive scroll shadows & bounce"
+       text @301,1053,758,36 t="ScrollShadow watches the container via Cx::scroll, fading each edge in only when more content overflows past it, paired with rubber-band overscroll and smooth keyboard scrolling."
+      generic @301,1101,758,202
+       generic #fade-shadow-card @301,1101,420,202
+        generic #fade-shadow-list @302,1102,418,200 sc=0,0,0,321
+         list #fade-shadow-items @302,1102,418,521 lb="Changelog"
+          listitem #fade-shadow-items:r0.10 @303,1103,416,51 lb="Build 0.10" tab
+           image @315,1120.5,16,16 deco
+           generic @343,1113,364,31
+            text @343,1113,364,16 t="Build 0.10"
+            text @343,1131,364,13 t="50 updates"
+          generic @303,1154,416,1
+          listitem #fade-shadow-items:r0.9 @303,1155,416,51 lb="Build 0.9" tab
+           image @315,1172.5,16,16 deco
+           generic @343,1165,364,31
+            text @343,1165,364,16 t="Build 0.9"
+            text @343,1183,364,13 t="45 updates"
+          generic @303,1206,416,1
+          listitem #fade-shadow-items:r0.8 @303,1207,416,51 lb="Build 0.8" tab
+           image @315,1224.5,16,16 deco
+           generic @343,1217,364,31
+            text @343,1217,364,16 t="Build 0.8"
+            text @343,1235,364,13 t="40 updates"
+          generic @303,1258,416,1
+          listitem #fade-shadow-items:r0.7 @303,1259,416,51 lb="Build 0.7" tab
+           image @315,1276.5,16,16 deco
+           generic @343,1269,364,31
+            text @343,1269,364,16 t="Build 0.7"
+            text @343,1287,364,13 t="35 updates"
+          generic @303,1310,416,1
+          listitem #fade-shadow-items:r0.6 @303,1311,416,51 lb="Build 0.6" tab
+           image @315,1328.5,16,16 deco
+           generic @343,1321,364,31
+            text @343,1321,364,16 t="Build 0.6"
+            text @343,1339,364,13 t="30 updates"
+          generic @303,1362,416,1
+          listitem #fade-shadow-items:r0.5 @303,1363,416,51 lb="Build 0.5" tab
+           image @315,1380.5,16,16 deco
+           generic @343,1373,364,31
+            text @343,1373,364,16 t="Build 0.5"
+            text @343,1391,364,13 t="25 updates"
+          generic @303,1414,416,1
+          listitem #fade-shadow-items:r0.4 @303,1415,416,51 lb="Build 0.4" tab
+           image @315,1432.5,16,16 deco
+           generic @343,1425,364,31
+            text @343,1425,364,16 t="Build 0.4"
+            text @343,1443,364,13 t="20 updates"
+          generic @303,1466,416,1
+          listitem #fade-shadow-items:r0.3 @303,1467,416,51 lb="Build 0.3" tab
+           image @315,1484.5,16,16 deco
+           generic @343,1477,364,31
+            text @343,1477,364,16 t="Build 0.3"
+            text @343,1495,364,13 t="15 updates"
+          generic @303,1518,416,1
+          listitem #fade-shadow-items:r0.2 @303,1519,416,51 lb="Build 0.2" tab
+           image @315,1536.5,16,16 deco
+           generic @343,1529,364,31
+            text @343,1529,364,16 t="Build 0.2"
+            text @343,1547,364,13 t="10 updates"
+          generic @303,1570,416,1
+          listitem #fade-shadow-items:r0.1 @303,1571,416,51 lb="Build 0.1" tab
+           image @315,1588.5,16,16 deco
+           generic @343,1581,364,31
+            text @343,1581,364,16 t="Build 0.1"
+            text @343,1599,364,13 t="5 updates"
+        generic #fade-shadow-overlay @302,1102,418,200
+         generic #fade-shadow-overlay:start @302,1102,418,40
+         generic #fade-shadow-overlay:end @302,1262,418,40
+      generic @301,1315,758,18
+       generic @301,1315,758,18
+        text @301,1315,6.06,18 t="•"
+        text @315.06,1315,743.94,18 t="Click-through by default: items under active edge shadows stay interactive."
+      generic #fade-scroll-shadow:code @301,1345,758,36
+       button #fade-scroll-shadow:code:header @301,1345,758,36 lb="Code" tab
+        image #fade-scroll-shadow:code:header:chevron @313,1356,14,14 deco
+        text @335,1355,712,16 t="Code"
+       generic #fade-scroll-shadow:code:wrap @301,1381,758,0

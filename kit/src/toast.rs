@@ -428,15 +428,18 @@ impl<S: 'static> ToastStack<S> {
                 .enter(notice_enter(t, slide))
                 .exit(notice_exit(t, slide))
                 // A notice that comes or goes makes the others glide to their new places.
-                .animate(gentle(t))
-                .on_key_with(move |s, _, ev: &KeyEvent| {
-                    let m = ev.mods;
-                    if ev.key == "Escape" && !(m.ctrl || m.alt || m.cmd || m.shift) {
-                        get(s).dismiss(id);
-                        return true;
-                    }
-                    false
-                });
+                .animate(gentle(t));
+            if !deck {
+                item = item.transform_origin(0.5, if top { 0.0 } else { 1.0 });
+            }
+            item = item.on_key_with(move |s, _, ev: &KeyEvent| {
+                let m = ev.mods;
+                if ev.key == "Escape" && !(m.ctrl || m.alt || m.cmd || m.shift) {
+                    get(s).dismiss(id);
+                    return true;
+                }
+                false
+            });
             if toast.show_icon {
                 let glyph = toast.glyph.unwrap_or_else(|| tone_glyph(toast.tone));
                 item = item.child(tone_mark(glyph, ink));
