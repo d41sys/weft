@@ -289,6 +289,7 @@ fn menu_panel<S: 'static>(
         }
         let hover_key = ikey.clone();
         opt = opt.on_hover(move |_, a, over| {
+            a.view_unchanged();
             if over {
                 a.menu_hover(hover_key.as_str(), has_sub);
             }

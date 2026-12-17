@@ -38,11 +38,12 @@ pub use weft_md as md;
 /// Common types, layout builders, and widgets for everyday Weft applications.
 pub mod prelude {
     pub use weft_core::{
-        Act, Align, Args, Builtin, Color, ColorExt, CornerStyle, Cx, Density, Edges, El, Family,
-        Gradient, ImageFit, Justify, Key, KeyEvent, Mods, Picture, Point, Rect, Role, Runtime,
-        RuntimeCore, Scheme, SchemeChoice, ScrollState, Shadow, Side, Size, Span, SpringSpec,
-        Theme, Track, Transition, Window, col, disclosure, el, icon, image, list, memo, motion,
-        overlay, path, rich, row, run, run_with, span, text, text_area, text_field, wrap_row,
+        Act, Align, Args, Builtin, Color, ColorExt, ControlShape, CornerStyle, Cx, Density, Edges,
+        El, Family, Gradient, ImageFit, Justify, Key, KeyEvent, Mods, Picture, Point, Rect, Role,
+        Runtime, RuntimeCore, Scheme, SchemeChoice, ScrollState, Shadow, Side, Size, Span,
+        SpringSpec, Theme, Track, Transition, Window, col, disclosure, el, icon, image, list, memo,
+        motion, overlay, path, rich, row, run, run_with, span, text, text_area, text_field,
+        wrap_row,
     };
 
     #[cfg(feature = "kit")]

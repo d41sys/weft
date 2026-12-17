@@ -2,8 +2,8 @@
 //! they are and the themes they make.
 
 use weft::{
-    Act, Color, ColorExt, CornerStyle, Cx, El, Key, Role, Scheme, SchemeChoice, SpringSpec, Theme,
-    col,
+    Act, Color, ColorExt, ControlShape, CornerStyle, Cx, El, Key, Role, Scheme, SchemeChoice,
+    SpringSpec, Theme, col,
 };
 
 use crate::button::ButtonSize;
@@ -286,6 +286,9 @@ impl BorderStyle {
 /// The corner styles, in the order the panel shows them.
 const CORNERS: [CornerStyle; 3] = [CornerStyle::Sharp, CornerStyle::Soft, CornerStyle::Round];
 
+/// The control shapes, in the order the panel shows them.
+const SHAPES: [ControlShape; 3] = [ControlShape::Default, ControlShape::Pill, ControlShape::Box];
+
 /// Everything a [`StylePanel`] sets. Keep one in the state; [`StyleSettings::install`] (or a
 /// change in the panel) gives the window the themes it makes.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -298,6 +301,8 @@ pub struct StyleSettings {
     pub neutral: NeutralColor,
     /// The corners.
     pub radius: CornerStyle,
+    /// Pill vs. non-pill shape on controls.
+    pub shape: ControlShape,
     /// How big everything is.
     pub scaling: Scaling,
     /// Which motions play.
@@ -351,7 +356,7 @@ impl StyleSettings {
                 c.line_strong = c.line_strong.mix(c.text_muted, 0.35);
             }
         }
-        t = t.with_corners(self.radius);
+        t = t.with_corners(self.radius).with_control_shape(self.shape);
         let f = self.scaling.factor();
         if f != 1.0 {
             t = t.with_text_scale(f);
@@ -470,6 +475,7 @@ pub struct StylePanel<S> {
     get: fn(&mut S) -> &mut StyleSettings,
     base: fn(Scheme) -> Theme,
     words: StyleWords,
+    shape_labels: Option<(String, [String; 3])>,
 }
 
 impl<S: 'static> StylePanel<S> {
@@ -487,7 +493,19 @@ impl<S: 'static> StylePanel<S> {
             get,
             base: Theme::for_scheme,
             words: StyleWords::default(),
+            shape_labels: None,
         }
+    }
+
+    /// Shows a pill vs. non-pill [`ControlShape`] selector (`Default`, `Pill`, `Box`) using the
+    /// caller-supplied field title and option labels.
+    pub fn shape_labels(
+        mut self,
+        field: impl Into<String>,
+        options: [impl Into<String>; 3],
+    ) -> Self {
+        self.shape_labels = Some((field.into(), options.map(Into::into)));
+        self
     }
 
     /// The words it says ([`StyleWords::default`], English, unless told otherwise).
@@ -656,7 +674,7 @@ impl<S: 'static> StylePanel<S> {
         .on_select(on_border)
         .build(cx);
 
-        col()
+        let mut out = col()
             .key(self.key.clone())
             .role(Role::Group)
             .label(self.label)
@@ -664,8 +682,20 @@ impl<S: 'static> StylePanel<S> {
             .child(field("scheme", &w.scheme, scheme_row))
             .child(field("accent", &w.accent, accent_row))
             .child(field("neutral", &w.neutral, neutral_row))
-            .child(field("radius", &w.radius, radius_row))
-            .child(field("scaling", &w.scaling, scaling_row))
+            .child(field("radius", &w.radius, radius_row));
+        if let Some((shape_title, shape_opts)) = self.shape_labels {
+            let on_shape = change(get, base, |st, i: usize| st.shape = SHAPES[i]);
+            let shape_row = segmented(
+                "shape",
+                &shape_title,
+                shape_opts.to_vec(),
+                SHAPES.iter().position(|&c| c == st.shape).unwrap_or(0),
+            )
+            .on_select(on_shape)
+            .build(cx);
+            out = out.child(field("shape", &shape_title, shape_row));
+        }
+        out.child(field("scaling", &w.scaling, scaling_row))
             .child(field("transitions", &w.transitions, transitions_row))
             .child(field("solid", &w.solid, solid_row))
             .child(field("border", &w.border, border_row))

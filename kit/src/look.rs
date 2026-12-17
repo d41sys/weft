@@ -4,8 +4,8 @@ use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Align, Builtin, Color, ColorExt, Cross, Cursor, Cx, Direction, El, Family, Justify, Key,
-    Repeat, Side, Theme, col, icon, row, text,
+    Act, Align, Builtin, Color, ColorExt, ControlShape, Cross, Cursor, Cx, Direction, El, Family,
+    Justify, Key, Repeat, Side, Theme, col, icon, row, text,
 };
 
 use crate::choice::Tone;
@@ -211,6 +211,17 @@ impl Inset {
     /// frame rounded by [`Inset::outer`].
     pub fn of(t: &Theme) -> Inset {
         Inset::around(t.radii.small)
+    }
+
+    /// Nesting for pill-eligible controls (buttons, single-line inputs, segmented tracks):
+    /// switches to [`Radii::pill`](weft::Radii::pill) when `allow_pill` is true and the theme's
+    /// `control_shape` is [`ControlShape::Pill`], otherwise matches [`Inset::of`].
+    pub fn control(t: &Theme, allow_pill: bool) -> Inset {
+        if allow_pill && t.control_shape == ControlShape::Pill {
+            Inset::around(t.radii.pill)
+        } else {
+            Inset::of(t)
+        }
     }
 
     /// A box rounded by `radius` (half its height for a pill), [`Inset::GAP`] in from its frame.
@@ -548,50 +559,15 @@ pub(crate) fn origin_for(side: Side, cross: Cross, rtl: bool) -> (f32, f32) {
     }
 }
 
-/// Direction-aware fade-and-zoom entrance for an overlay anchored on `side` of its trigger.
-/// Starts 4 px closer to the trigger and scales outward from the trigger edge.
-pub(crate) fn popover_enter_from(t: &Theme, side: Side, rtl: bool) -> Transition {
-    let resolved = match (side, rtl) {
-        (Side::Start, false) | (Side::End, true) => Side::Left,
-        (Side::End, false) | (Side::Start, true) => Side::Right,
-        (s, _) => s,
-    };
-    let (dx, dy) = match resolved {
-        Side::Bottom => (0.0, -4.0),
-        Side::Top => (0.0, 4.0),
-        Side::Right => (-4.0, 0.0),
-        Side::Left => (4.0, 0.0),
-        Side::Start | Side::End => unreachable!(),
-    };
-    Transition::fade(snappy(t)).scale(0.95).offset(dx, dy)
-}
-
-/// Direction-aware fade-and-zoom exit for an overlay anchored on `side` of its trigger.
-pub(crate) fn popover_exit_from(t: &Theme, side: Side, rtl: bool) -> Transition {
-    let resolved = match (side, rtl) {
-        (Side::Start, false) | (Side::End, true) => Side::Left,
-        (Side::End, false) | (Side::Start, true) => Side::Right,
-        (s, _) => s,
-    };
-    let (dx, dy) = match resolved {
-        Side::Bottom => (0.0, -2.0),
-        Side::Top => (0.0, 2.0),
-        Side::Right => (-2.0, 0.0),
-        Side::Left => (2.0, 0.0),
-        Side::Start | Side::End => unreachable!(),
-    };
-    Transition::fade(quick(t)).scale(0.96).offset(dx, dy)
-}
-
-/// Applies origin-aware transform pivot and directional enter/exit transitions to an anchored
-/// overlay so it scales smoothly outward from its trigger edge.
+/// Applies origin-aware transform pivot and fade-in-place enter/exit transitions to an anchored
+/// overlay so its rows never shift under the pointer.
 pub(crate) fn overlay_origin<S>(cx: &Cx, el: El<S>, side: Side, cross: Cross) -> El<S> {
     let t = cx.theme();
     let rtl = cx.direction() == Some(Direction::Rtl);
     let (ox, oy) = origin_for(side, cross, rtl);
     el.transform_origin(ox, oy)
-        .enter(popover_enter_from(t, side, rtl))
-        .exit(popover_exit_from(t, side, rtl))
+        .enter(popover_enter(t))
+        .exit(popover_exit(t))
 }
 
 /// Cascaded spring entrance for list items, cards, and metric tiles: rises 6 px and fades in

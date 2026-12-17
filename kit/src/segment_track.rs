@@ -149,7 +149,7 @@ impl<S: 'static> SegmentTrack<S> {
         // line), a 1 px gap between the segments, and a track whose corners are the segments'
         // radius plus the inset.
         let gap = 1.0;
-        let nest = Inset::of(t);
+        let nest = Inset::control(t, true);
         let track_r = nest.outer();
         let pad = nest.pad(1.0);
         let cell_h = nest.inner(self.size.height());

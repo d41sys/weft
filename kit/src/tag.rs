@@ -345,9 +345,13 @@ impl<S: 'static> Tag<S> {
         };
         let inner_remove = self.on_remove.is_some() && !self.press_to_remove;
         let pad = self.size.pad();
-        // A pill unless the frame it sits in says otherwise; the remove button is concentric
-        // with it either way.
-        let pill_r = self.radius.unwrap_or(self.size.height() / 2.0);
+        // A pill unless the theme's control shape is Box (non-pill) or the caller sets a radius;
+        // the remove button is concentric with it either way.
+        let default_r = match t.control_shape {
+            weft::ControlShape::Box => t.radii.small,
+            weft::ControlShape::Default | weft::ControlShape::Pill => self.size.height() / 2.0,
+        };
+        let pill_r = self.radius.unwrap_or(default_r);
         let rm_nest = Inset::at(pill_r, Inset::GAP);
         let side = rm_nest.inner(self.size.height());
         let rm_key = self

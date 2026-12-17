@@ -2399,6 +2399,43 @@ impl RuntimeCore {
         r
     }
 
+    /// The box of a node at its settled layout and static transform, ignoring transient animations
+    /// such as a button's `pressed_scale` bounce. Used to anchor popovers, dropdowns, and selects
+    /// so they never open shifted or narrower while their trigger springs back from a press.
+    pub(super) fn on_screen_settled(&self, i: usize) -> Rect {
+        let mut r = self.nodes[i].rect;
+        let mut at = Some(i);
+        while let Some(j) = at {
+            let n = &self.nodes[j];
+            let p = &n.props;
+            let xf = crate::motion::transform(
+                n.rect,
+                p.translate,
+                p.scale,
+                p.rotate,
+                p.rotate_x,
+                p.rotate_y,
+                p.perspective,
+                p.transform_origin,
+            );
+            if !xf.is_identity() {
+                r = xf.map_rect(&r);
+            }
+            let (cx, cy) = n.carried();
+            if cx != 0.0 || cy != 0.0 {
+                r = Rect::new(r.x + cx, r.y + cy, r.w, r.h);
+            }
+            at = self.frame_parent(j);
+            if let Some(p) = at {
+                let (dx, dy) = self.nodes[p].shift;
+                if (dx, dy) != (0.0, 0.0) {
+                    r = Rect::new(r.x + dx as f32, r.y + dy as f32, r.w, r.h);
+                }
+            }
+        }
+        r
+    }
+
     /// The node an overlay's frame is not in: an overlay is placed in the window, whatever it
     /// was written inside of (a row of a list, a part kept by `memo`), so what is around it
     /// neither shifts, clips, scrolls nor carries it. Its keys go to the window's root after it.

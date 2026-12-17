@@ -131,7 +131,7 @@ impl ButtonSize {
     /// like a field, segment track or bar of that height, by the frame of the kit's one inset;
     /// the smaller ones, made to sit inside those frames, take the radius of what they hold.
     pub(crate) fn radius(self, t: &Theme) -> f32 {
-        let nest = Inset::of(t);
+        let nest = Inset::control(t, true);
         match self {
             ButtonSize::XSmall | ButtonSize::Compact => nest.radius,
             ButtonSize::Small | ButtonSize::Medium | ButtonSize::Large => nest.outer(),
