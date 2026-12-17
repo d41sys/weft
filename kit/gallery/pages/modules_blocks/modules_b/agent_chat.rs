@@ -684,6 +684,25 @@ pub fn agent_chat(s: &App, cx: &Cx) -> El<App> {
             st.session = String::new();
             st.note = "New session".into();
         })
+        .on_remove_file(|s: &mut App, _, id| {
+            let st = ac(s);
+            let ctx = std::rc::Rc::make_mut(&mut st.context);
+            ctx.files.retain(|f| f.id != id);
+            st.note = format!("Removed {id} from context");
+        })
+        .on_compact("Compact", |s: &mut App, _| {
+            let st = ac(s);
+            let ctx = std::rc::Rc::make_mut(&mut st.context);
+            for part in &mut ctx.parts {
+                part.tokens = (part.tokens / 2).max(1_000);
+            }
+            st.note = "Compacted context window".into();
+        })
+        .starters([
+            "Summarize this module",
+            "Explain the layout pass",
+            "Find unused exports",
+        ])
         // The frame's width: the window less the gallery's sidebar, gaps and the example's
         // padding (a little more when the sidebar folds away, which only keeps the panel over).
         .width_hint(cx.size().0 - CHROME)
