@@ -356,7 +356,7 @@ impl<S: 'static> InputShell<S> {
             c.raised
         };
         let h = self.size.height();
-        let nest = Inset::of(t);
+        let nest = Inset::control(t, !self.multiline);
         // What is typed draws its text where a plain text field does.
         let pad_x = (self.size.pad_x() + FIELD_TEXT_INSET - self.text_inset).max(0.0);
         let starts_nested = self.leading.is_some();

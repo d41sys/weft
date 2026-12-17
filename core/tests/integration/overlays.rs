@@ -813,3 +813,60 @@ fn invalid_anchor_rects_and_overlay_bounds_fall_back_to_finite_non_negative_layo
     let neg = rt.rect_of("neg-bounds").unwrap();
     assert_eq!((neg.w, neg.h), (0.0, 0.0));
 }
+
+#[test]
+fn anchored_overlay_does_not_shift_when_pressed_scale_trigger_settles_and_item_is_hovered() {
+    use weft_core::{Placement, Side, motion::Motion};
+    #[derive(Default)]
+    struct DropState {
+        open: bool,
+        hovered: bool,
+    }
+    fn view(s: &DropState, _cx: &Cx) -> El<DropState> {
+        let mut root = col().pad(40.0).child(
+            el().key("trig")
+                .size(160.0, 36.0)
+                .pressed_scale(0.95)
+                .animate(Motion::ease(0.12))
+                .on_press(|s: &mut DropState| s.open = true),
+        );
+        if s.open {
+            root = root.child(
+                overlay()
+                    .key("menu")
+                    .anchor("trig")
+                    .placement(Placement::default().side(Side::Bottom).gap(4.0))
+                    .match_anchor_width()
+                    .child(
+                        el().key("item")
+                            .h(32.0)
+                            .w_full()
+                            .on_hover(|s: &mut DropState, over| s.hovered = over),
+                    ),
+            );
+        }
+        root
+    }
+    let mut rt = Runtime::new(DropState::default(), view, (400.0, 300.0), 1.0, false);
+    rt.frame();
+    let trig = rt.rect_of("trig").unwrap();
+    // Hold the button down so its pressed_scale animates to 0.95, then release to open the menu.
+    rt.pointer_move(trig.x + 20.0, trig.y + 18.0);
+    rt.pointer_down(trig.x + 20.0, trig.y + 18.0);
+    rt.advance(0.15);
+    rt.pointer_up(trig.x + 20.0, trig.y + 18.0);
+    rt.frame();
+    let on_open = rt.rect_of("menu").expect("menu opened");
+    assert_eq!(on_open.x, trig.x, "aligned to resting trigger left");
+    assert_eq!(on_open.w, trig.w, "matches resting trigger full width");
+
+    // Let the trigger spring back to 1.0, then hover the menu item (triggers view rebuild).
+    rt.advance(0.2);
+    rt.pointer_move(on_open.x + 20.0, on_open.y + 16.0);
+    rt.frame();
+    let after_hover = rt.rect_of("menu").expect("menu still open");
+    assert_eq!(
+        on_open, after_hover,
+        "menu must not jump or resize after trigger settles and item is hovered"
+    );
+}

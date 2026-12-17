@@ -166,6 +166,7 @@ fn hash_color(h: &mut std::collections::hash_map::DefaultHasher, c: Color) {
 fn env_hash(theme: &Theme, scale: f32, backdrop: Backdrop) -> u64 {
     let mut h = std::collections::hash_map::DefaultHasher::new();
     theme.scheme.is_dark().hash(&mut h);
+    theme.control_shape.hash(&mut h);
     let c = &theme.colors;
     for col in [
         c.page,

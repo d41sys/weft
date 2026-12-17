@@ -3374,7 +3374,12 @@ const NESTING_BUILDERS: &[Nesting] = &[
 ];
 
 /// The calls that make an [`Inset`](weft_kit::foundations::Inset).
-const INSET_CALLS: [&str; 3] = ["Inset::of(", "Inset::around(", "Inset::at("];
+const INSET_CALLS: [&str; 4] = [
+    "Inset::of(",
+    "Inset::around(",
+    "Inset::at(",
+    "Inset::control(",
+];
 
 /// The names bound to an [`Inset`](weft_kit::foundations::Inset) in `code`
 /// (`let nest = Inset::of(t);`), whose `.radius` is the radius of what the frame holds.
@@ -3499,7 +3504,9 @@ fn nested_boxes_take_their_radius_from_the_inset_rule() {
         let insets = inset_names(&code);
         // A frame that holds the kit's one inset takes its corners from what it holds
         // (`nest.outer()`), never from a theme radius the inset would be cut from.
-        let one_inset = code.contains("Inset::of(") || code.contains("Inset::around(");
+        let one_inset = code.contains("Inset::of(")
+            || code.contains("Inset::around(")
+            || code.contains("Inset::control(");
         for frame in outer {
             assert!(
                 code.contains(&format!(".radius({frame})")),

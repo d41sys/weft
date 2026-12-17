@@ -320,7 +320,7 @@ impl RuntimeCore {
             Anchor::Rect(r) => Some(*r),
             Anchor::Key(k) => {
                 let a = self.find_key(k.as_str())?;
-                (!self.within(a, i)).then(|| self.on_screen(a))
+                (!self.within(a, i)).then(|| self.on_screen_settled(a))
             }
             Anchor::Caret(k) => {
                 let f = self.find_key(k.as_str())?;

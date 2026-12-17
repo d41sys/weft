@@ -6,7 +6,7 @@ use weft::{Cross, Cx, El, Key, KeyEvent, Nav, Placement, Role, Side, col, overla
 
 use crate::divider::Divider;
 use crate::input_shell::InputShell;
-use crate::look::{Press, Pressing, input_font_size, pressable};
+use crate::look::{input_font_size, pressable};
 use crate::option_row::{OptionHeading, OptionRow, menu_surface};
 
 type OpenHandler<S> = Rc<dyn Fn(&mut S, bool)>;
@@ -155,7 +155,6 @@ impl<S: 'static> Select<S> {
             .build(cx)
             .expanded(open)
             .has_popup(weft::Popup::ListBox)
-            .press(t, Press::Standard)
             .on_press(move |s| toggle(s, !open))
             .on_key(move |s, ev: &KeyEvent| {
                 if !open && matches!(ev.key.as_str(), "ArrowDown" | "ArrowUp") {

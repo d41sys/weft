@@ -9,7 +9,7 @@ use weft::{
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::context_menu::{MenuOption, dropdown_menu};
-use crate::look::{Action, Press, Pressing, overlay_origin, overlay_surface, pressable};
+use crate::look::{Action, overlay_origin, overlay_surface, pressable};
 use crate::option_row::menu_surface;
 
 /// Whether a [`Dropdown`] is open, for an app that keeps it in its state.
@@ -271,6 +271,7 @@ impl<S: 'static> Dropdown<S> {
                     .variant(self.variant)
                     .size(self.size)
                     .disabled(self.disabled)
+                    .expanded(open)
                     .trailing_icon(Builtin::ChevronDown)
                     .on_press(move |s, _| press(s));
                 if let Some(g) = glyph {
@@ -282,15 +283,15 @@ impl<S: 'static> Dropdown<S> {
                 .variant(self.variant)
                 .size(self.size)
                 .disabled(self.disabled)
+                .expanded(open)
                 .on_press(move |s, _| press(s))
                 .build(cx),
             Trigger::Custom(el) => {
                 let el = (*el)
                     .key(self.key.clone())
                     .role(Role::Button)
-                    .label(self.label.clone());
-                // The app's element keeps the motion it was given.
-                let el = el.press_in_place(Press::Standard);
+                    .label(self.label.clone())
+                    .expanded(open);
                 let el = pressable(t, el, self.disabled);
                 if self.disabled {
                     el
@@ -299,7 +300,7 @@ impl<S: 'static> Dropdown<S> {
                 }
             }
         };
-        let trigger = trigger.has_popup(popup).expanded(open);
+        let trigger = trigger.has_popup(popup);
 
         let mut wrap = row().align(Align::Center).child(trigger);
         if !open {

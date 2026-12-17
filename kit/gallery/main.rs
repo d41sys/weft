@@ -27,7 +27,8 @@ mod pages;
 #[cfg(test)]
 mod perf;
 
-use weft::{Act, Align, Args, Builtin, Cx, El, Runtime, Shortcuts, col, el, row};
+use weft::motion::{Motion, Transition};
+use weft::{Act, Align, Args, Builtin, Cx, El, Runtime, Shortcuts, WheelSettings, col, el, row};
 use weft_kit::{
     Card, CardStyle, Edge, Heading, IconButton, Nav, NavDensity, NavGroup, NavIcon, NavItem,
     NavModel, Route, Router, SearchBar, Sheet, StyleOverlay, StylePanel, StyleSettings, Text,
@@ -46,6 +47,8 @@ pub(crate) struct App {
     pub style_open: bool,
     /// Whether the sidebar's drawer is open, in a narrow window.
     pub nav_open: bool,
+    /// Plays page-switch slip transitions in interactive windows (off in deterministic headless runs).
+    pub animate_pages: bool,
     pub docs: doc::DocState,
     pub foundation_layout: pages::foundation_layout::State,
     pub nav_overlay_status: pages::nav_overlay_status::State,
@@ -63,6 +66,7 @@ impl App {
             style: StyleSettings::default(),
             style_open: false,
             nav_open: false,
+            animate_pages: false,
             docs: doc::DocState::default(),
             foundation_layout: Default::default(),
             nav_overlay_status: Default::default(),
@@ -187,6 +191,8 @@ fn sidebar(s: &App, cx: &Cx) -> El<App> {
                 .grow(1.0)
                 .min_h(0.0)
                 .scroll_y()
+                .smooth_scroll()
+                .overscroll_bounce()
                 .hide_bar_y()
                 .child(nav_list(s, cx)),
         )
@@ -271,13 +277,19 @@ fn view(s: &App, cx: &Cx) -> El<App> {
                 .grow(1.0)
                 .min_h(0.0)
                 .scroll_y()
+                .smooth_scroll()
+                .overscroll_bounce()
                 .child(el().key("content-top").w_full().h(0.0))
-                .child(
-                    col()
-                        .w_full()
-                        .pad_xy(t.spacing.s2, t.spacing.s2)
-                        .child(pages::page(entry, s, cx)),
-                ),
+                .child(col().w_full().pad_xy(t.spacing.s2, t.spacing.s2).child({
+                    let page = pages::page(entry, s, cx);
+                    if s.animate_pages {
+                        page.enter(
+                            Transition::fade(Motion::spring_bouncy(0.22, 0.0)).offset(0.0, 8.0),
+                        )
+                    } else {
+                        page
+                    }
+                })),
         );
     let narrow = narrow(cx);
     let mut root = row()
@@ -291,7 +303,8 @@ fn view(s: &App, cx: &Cx) -> El<App> {
         root = root.children(nav_drawer(s, cx));
     }
     if s.style_open {
-        let panel = StylePanel::new("style-panel", "Style", &s.style, |s: &mut App| &mut s.style);
+        let panel = StylePanel::new("style-panel", "Style", &s.style, |s: &mut App| &mut s.style)
+            .shape_labels("Control shape", ["Default", "Pill", "Not pill"]);
         root = root.children(
             StyleOverlay::new("style", "Style", panel)
                 .close_label("Close")
@@ -320,15 +333,11 @@ fn main() -> Result<(), String> {
     let home = page_arg(&mut raw)?;
     let args = Args::parse(raw)?;
     let online = online(&args);
-    args.launch_with(
-        "weft kit",
-        (1100.0, 900.0),
-        App::new(home),
-        view,
-        move |rt| {
-            setup(rt, online);
-        },
-    )
+    let mut app = App::new(home);
+    app.animate_pages = !args.headless();
+    args.launch_with("weft kit", (1100.0, 900.0), app, view, move |rt| {
+        setup(rt, online);
+    })
 }
 
 /// Whether the gallery may reach the network: in a window, unless `WEFT_GALLERY_OFFLINE=1`;
@@ -340,6 +349,10 @@ fn online(args: &Args) -> bool {
 
 /// The routes (deep links, back and forward) and what each directory of pages adds.
 fn setup(rt: &mut Runtime<App>, online: bool) {
+    rt.set_wheel(WheelSettings {
+        glide: true,
+        ..WheelSettings::default()
+    });
     rt.on_open(Router::open_handler(|s: &mut App| &mut s.router));
     rt.on_back(App::back);
     rt.on_forward(App::forward);
