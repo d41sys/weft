@@ -19,8 +19,8 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cross, Cx, El, Family, Icon, Justify, Key, Role, Side, col, el, icon,
-    list, row, text, wrap_row,
+    Act, Align, Builtin, Color, Cross, Cx, El, Family, Icon, Justify, Key, Placement, Popup, Role,
+    Side, col, el, icon, list, overlay, row, text, wrap_row,
 };
 use weft_md::Markdown;
 
@@ -28,7 +28,9 @@ use crate::agent_ui::{
     ReasoningCard, ReasoningStep, ReasoningStepStatus, ToolCall, ToolCallCard, ToolCallWords,
     ToolDetail, ToolStatus, timeline,
 };
-use crate::ai_ops::{ContextAttachment, ContextMeter, ContextSegment, fmt_tokens};
+use crate::ai_ops::{
+    ContextAttachment, ContextMeter, ContextSegment, context_utilization_pct, fmt_tokens,
+};
 use crate::breakpoint::Layout;
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
@@ -43,9 +45,11 @@ use crate::divider::Divider;
 use crate::dropdown::{Dropdown, DropdownModel};
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{
-    Action, Handler, Inset, collapse_exit, expand_along, notice_enter, notice_exit, pop_spring,
-    quick, reveal_slip, tone_color, tone_ink,
+    Action, Handler, Inset, collapse_exit, expand_along, held, hover, hover_selected, notice_enter,
+    notice_exit, overlay_origin, overlay_surface, pop_spring, pressable, quick, reveal_slip,
+    selected_fill, tone_color, tone_ink,
 };
+use crate::progress::ProgressCircle;
 use crate::suggest::{Suggestion, Trigger};
 use crate::tag::{Tag, TagSize};
 use crate::telemetry::{CategoryBar, CategorySlice};
@@ -57,11 +61,13 @@ const READABLE: f32 = 820.0;
 /// The width of the session list.
 const SESSIONS_W: f32 = 248.0;
 
-/// The width of the context panel.
-const CONTEXT_W: f32 = 300.0;
+/// The width of the context popover panel.
+const CONTEXT_W: f32 = 320.0;
 
-/// The narrowest the transcript and the composer get beside the panels: where there is less
-/// room the context panel lies over the transcript instead of beside it.
+/// Maximum height of the floating context popover before its body scrolls.
+const CONTEXT_MAX_H: f32 = 440.0;
+
+/// The narrowest the transcript gets beside the session list before the list folds away.
 const MAIN_MIN: f32 = 360.0;
 
 /// The width under which the composer's toolbar leaves out the context meter, which the
@@ -833,6 +839,8 @@ struct Rows<S> {
     read: Read<S>,
     write: Write<S>,
     on_retry: Option<Handler<S, String>>,
+    on_copy_reply: Option<(String, Handler<S, String>)>,
+    on_regenerate: Option<(String, Handler<S, String>)>,
 }
 
 /// The chat of a coding agent: the transcript of an [`AgentSession`] with its turn's status,
@@ -880,6 +888,11 @@ pub struct AgentChat<S> {
     on_tool: Option<Toggle<S>>,
     on_server: Option<Toggle<S>>,
     on_connect: Option<Toggle<S>>,
+    on_remove_file: Option<Handler<S, String>>,
+    on_compact: Option<(String, Action<S>)>,
+    on_copy_reply: Option<(String, Handler<S, String>)>,
+    on_regenerate: Option<(String, Handler<S, String>)>,
+    starters: Vec<String>,
     width_hint: Option<f32>,
 }
 
@@ -917,6 +930,11 @@ impl<S: 'static> AgentChat<S> {
             on_tool: None,
             on_server: None,
             on_connect: None,
+            on_remove_file: None,
+            on_compact: None,
+            on_copy_reply: None,
+            on_regenerate: None,
+            starters: Vec::new(),
             width_hint: None,
         }
     }
@@ -1052,12 +1070,52 @@ impl<S: 'static> AgentChat<S> {
         self
     }
 
+    /// Runs with the id of a context file when its remove button is pressed in the context popover.
+    pub fn on_remove_file(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
+        self.on_remove_file = Some(Rc::new(f));
+        self
+    }
+
+    /// Adds a compact-context action button (`label`) inside the context popover's token header.
+    pub fn on_compact(
+        mut self,
+        label: impl Into<String>,
+        f: impl Fn(&mut S, &mut Act) + 'static,
+    ) -> Self {
+        self.on_compact = Some((label.into(), Rc::new(f)));
+        self
+    }
+
+    /// Adds a copy action button (`label`) beneath finished assistant replies, passing entry id.
+    pub fn on_copy_reply(
+        mut self,
+        label: impl Into<String>,
+        f: impl Fn(&mut S, &mut Act, String) + 'static,
+    ) -> Self {
+        self.on_copy_reply = Some((label.into(), Rc::new(f)));
+        self
+    }
+
+    /// Adds a regenerate action button (`label`) beneath finished assistant replies, passing entry id.
+    pub fn on_regenerate(
+        mut self,
+        label: impl Into<String>,
+        f: impl Fn(&mut S, &mut Act, String) + 'static,
+    ) -> Self {
+        self.on_regenerate = Some((label.into(), Rc::new(f)));
+        self
+    }
+
+    /// Suggested prompt chips shown when the transcript is empty; clicking one triggers `on_send`.
+    pub fn starters(mut self, prompts: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.starters = prompts.into_iter().map(Into::into).collect();
+        self
+    }
+
     /// The width the chat is laid out in, logical px. Without it the chat takes the window's
-    /// width, so a chat in a pane narrower than the window must pass the pane's, or the context
-    /// panel can squeeze its transcript. Where the session list, the transcript and the panel
-    /// do not all fit, the session list folds away while the panel is open; where even that
-    /// does not fit, the panel lies over the transcript. A narrow composer leaves out the
-    /// context meter.
+    /// width. When the session list and transcript do not both fit, the session list folds away;
+    /// the context panel always opens as a floating popover anchored to the circular context meter
+    /// so it never squeezes or shifts the transcript.
     pub fn width_hint(mut self, px: f32) -> Self {
         self.width_hint = Some(px);
         self
@@ -1071,35 +1129,27 @@ impl<S: 'static> AgentChat<S> {
         let key = self.key.clone();
         let running = session.status.is_some();
 
-        // What fits beside what: the session list and the context panel take their widths,
-        // and the transcript keeps at least `MAIN_MIN`. Where the panel does not fit beside
-        // the list and the transcript, the list folds away while the panel is open; where it
-        // does not fit beside the transcript alone, it lies over the transcript, which then
-        // takes no press and no focus until the panel closes.
+        // The context panel opens as a floating popover above the context circle, so it never
+        // squeezes the transcript or folds the sessions list. The sessions list folds only when
+        // the chat itself is narrower than `SESSIONS_W + MAIN_MIN`.
         let width = Layout::of_hint(cx, self.width_hint).width();
         let sessions_w = if self.sessions.is_empty() {
             0.0
         } else {
             SESSIONS_W + 1.0
         };
-        let fits = |beside: f32| width - beside - (CONTEXT_W + 1.0) >= MAIN_MIN;
-        let over = self.context.is_some() && !fits(0.0);
-        let open = session.context_open && self.context.is_some();
-        let fold = open && !over && !fits(sessions_w);
+        let fold = !self.sessions.is_empty() && width < sessions_w + MAIN_MIN;
         let list_w = if fold { 0.0 } else { sessions_w };
-        let main_w = width - list_w - if open && !over { CONTEXT_W + 1.0 } else { 0.0 };
-        let covered = open && over;
+        let main_w = width - list_w;
+        let open = session.context_open && self.context.is_some();
 
-        let mut main = col()
+        let main = col()
             .key(format!("{key}:main"))
             .grow(1.0)
             .min_w(0.0)
             .h_full()
             .child(self.transcript(session, cx))
-            .child(self.dock(session, main_w >= TOOLBAR_FULL, over, cx));
-        if covered {
-            main = main.disabled(true).a11y_hidden(true);
-        }
+            .child(self.dock(session, main_w >= TOOLBAR_FULL, cx));
 
         let mut root = row()
             .key(key.clone())
@@ -1108,8 +1158,6 @@ impl<S: 'static> AgentChat<S> {
             .min_h(0.0)
             .fill(c.page);
         if !self.sessions.is_empty() {
-            // The list folds its width away while the panel needs the room, and comes back as
-            // the panel closes.
             let list = (!fold).then(|| {
                 row()
                     .h_full()
@@ -1126,49 +1174,38 @@ impl<S: 'static> AgentChat<S> {
             ));
         }
         root = root.child(main);
-        match &self.context {
-            Some(context) if over => {
-                // Over the transcript, from the top to the bottom of the chat, with a line at
-                // its start; it fades in place, and Tab goes round what is in it.
-                if open {
-                    root = root.child(
-                        row()
-                            .key(format!("{key}:context:over"))
-                            .absolute()
-                            .top(0.0)
-                            .bottom(0.0)
-                            .end(0.0)
-                            .fill(c.page)
-                            .focus_scope(true)
-                            .child(Divider::vertical().build(cx))
-                            .child(self.context_panel(context, cx))
-                            .enter(weft::motion::Transition::fade(quick(t)))
-                            .exit(weft::motion::Transition::fade(quick(t))),
-                    );
-                }
-            }
-            Some(context) => {
-                // The panel eases its width in at the end, pushing the transcript over; what
-                // is in it is laid out at its own width, so nothing in it reflows on the way.
-                let panel = open.then(|| {
-                    row()
-                        .h_full()
-                        .child(Divider::vertical().build(cx))
-                        .child(self.context_panel(context, cx))
-                });
-                root = root.child(expand_along(
-                    row()
-                        .key(format!("{key}:context:wrap"))
-                        .h_full()
-                        .shrink(0.0),
-                    panel,
-                    t,
-                ));
-            }
-            None => {}
+
+        if let Some(context) = &self.context
+            && open
+        {
+            let write = self.write;
+            let anchor = format!("{key}:context");
+            let focus_back = anchor.clone();
+            let shell = overlay_origin(cx, overlay_surface(t, overlay()), Side::Top, Cross::End);
+            root = root.child(
+                shell
+                    .key(format!("{key}:context:overlay"))
+                    .anchor(anchor)
+                    .placement(
+                        Placement::default()
+                            .side(Side::Top)
+                            .cross(Cross::End)
+                            .gap(6.0),
+                    )
+                    .press_through(true)
+                    .focus_scope(true)
+                    .initial_focus(format!("{key}:context:panel:close"))
+                    .radius(t.radii.large)
+                    .clip()
+                    .on_dismiss_with(move |s, a| {
+                        write(s).context_open = false;
+                        a.focus(focus_back.as_str());
+                    })
+                    .child(self.context_panel(context, cx)),
+            );
         }
         // Escape stops the turn from anywhere in the chat; what is deeper (a menu, the
-        // approval) hears it first.
+        // approval, the context popover) hears it first.
         match self.on_stop.clone().filter(|_| running) {
             Some(stop) => root.on_key_with(move |s, a, ev| {
                 if ev.key == "Escape" {
@@ -1242,50 +1279,72 @@ impl<S: 'static> AgentChat<S> {
                 })
                 .collect()
         };
-        let window = section("window", &words.window)
-            .child(
-                text(format!("{} / {}", fmt_tokens(used), fmt_tokens(capacity)))
-                    .key(format!("{pk}:used"))
-                    .family(Family::Mono)
-                    .font_size(t.text.xs.size)
-                    .color(c.text_body)
-                    .wrap(false),
-            )
-            .child(
-                CategoryBar::new(format!("{pk}:bar"), words.window.clone(), slices)
-                    .height(6.0)
-                    .total(f64::from(capacity.max(1)))
+        let mut window_row = row().w_full().align(Align::Center).gap(t.spacing.s2).child(
+            text(format!("{} / {}", fmt_tokens(used), fmt_tokens(capacity)))
+                .key(format!("{pk}:used"))
+                .family(Family::Mono)
+                .font_size(t.text.xs.size)
+                .color(c.text_body)
+                .wrap(false)
+                .grow(1.0),
+        );
+        if let Some((compact_lbl, f)) = self.on_compact.clone() {
+            window_row = window_row.child(
+                Button::new(format!("{pk}:compact"), compact_lbl)
+                    .variant(ButtonVariant::Ghost)
+                    .size(ButtonSize::XSmall)
+                    .on_press(move |s, a| f(s, a))
                     .build(cx),
             );
+        }
+        let window = section("window", &words.window).child(window_row).child(
+            CategoryBar::new(format!("{pk}:bar"), words.window.clone(), slices)
+                .height(6.0)
+                .total(f64::from(capacity.max(1)))
+                .build(cx),
+        );
 
         let mut files = section("files", &words.files);
         if ctx.files.is_empty() {
             files = files.child(empty());
         }
         for file in &ctx.files {
-            files = files.child(
-                row()
-                    .key(format!("{pk}:file:{}", file.id))
-                    .w_full()
-                    .min_h(24.0)
-                    .gap(t.spacing.s2)
-                    .align(Align::Center)
-                    .child(
-                        icon(Builtin::File)
-                            .size(14.0)
-                            .color(c.text_muted)
-                            .el()
-                            .shrink(0.0),
+            let mut file_row = row()
+                .key(format!("{pk}:file:{}", file.id))
+                .w_full()
+                .min_h(24.0)
+                .gap(t.spacing.s2)
+                .align(Align::Center)
+                .child(
+                    icon(Builtin::File)
+                        .size(14.0)
+                        .color(c.text_muted)
+                        .el()
+                        .shrink(0.0),
+                )
+                .child(item(file.name.clone(), false).grow(1.0))
+                .child(
+                    text(fmt_tokens(file.tokens))
+                        .family(Family::Mono)
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted)
+                        .wrap(false),
+                );
+            if let Some(rm) = self.on_remove_file.clone() {
+                let id = file.id.clone();
+                file_row = file_row.child(
+                    IconButton::new(
+                        format!("{pk}:file:{}:remove", file.id),
+                        self.words.remove.clone(),
+                        Builtin::Close,
                     )
-                    .child(item(file.name.clone(), false).grow(1.0))
-                    .child(
-                        text(fmt_tokens(file.tokens))
-                            .family(Family::Mono)
-                            .font_size(t.text.xs.size)
-                            .color(c.text_muted)
-                            .wrap(false),
-                    ),
-            );
+                    .size(ButtonSize::XSmall)
+                    .tone(Tone::Neutral)
+                    .on_press(move |s, a| rm(s, a, id.clone()))
+                    .build(cx),
+                );
+            }
+            files = files.child(file_row);
         }
 
         let mut tools = section("tools", &words.tools);
@@ -1460,10 +1519,10 @@ impl<S: 'static> AgentChat<S> {
             );
         col()
             .key(pk)
-            .role(Role::Complementary)
+            .role(Role::Dialog)
             .label(words.title.clone())
             .w(CONTEXT_W)
-            .h_full()
+            .max_h(CONTEXT_MAX_H)
             .pad_edges(weft::Edges {
                 top: t.spacing.s2,
                 right: 0.0,
@@ -1479,6 +1538,7 @@ impl<S: 'static> AgentChat<S> {
                 true
             })
             .child(head)
+            .child(Divider::horizontal().build(cx))
             .child(
                 col()
                     .w_full()
@@ -1486,12 +1546,12 @@ impl<S: 'static> AgentChat<S> {
                     .min_h(0.0)
                     .scroll_y()
                     .pad_edges(weft::Edges {
-                        top: t.spacing.s2,
+                        top: t.spacing.s3,
                         right: t.spacing.s3,
                         bottom: t.spacing.s4,
                         left: t.spacing.s3,
                     })
-                    .gap(t.spacing.s5)
+                    .gap(t.spacing.s4)
                     .child(window)
                     .child(files)
                     .child(tools)
@@ -1513,6 +1573,8 @@ impl<S: 'static> AgentChat<S> {
             read,
             write,
             on_retry: self.on_retry.clone(),
+            on_copy_reply: self.on_copy_reply.clone(),
+            on_regenerate: self.on_regenerate.clone(),
         });
         let count = session.entries.len();
         let row_key = key.clone();
@@ -1532,7 +1594,7 @@ impl<S: 'static> AgentChat<S> {
         .w_full()
         .max_w(READABLE);
         let scroll_key = format!("{key}:scroll");
-        let scroll = col()
+        let mut scroll = col()
             .key(scroll_key.clone())
             .w_full()
             .grow(1.0)
@@ -1549,6 +1611,35 @@ impl<S: 'static> AgentChat<S> {
                 }
             })
             .child(log);
+        if count == 0 && !self.starters.is_empty() {
+            let mut pills = wrap_row()
+                .w_full()
+                .max_w(READABLE)
+                .gap(t.spacing.s2)
+                .justify(Justify::Center);
+            for (si, prompt) in self.starters.iter().enumerate() {
+                let on_send = self.on_send.clone();
+                let text_val = prompt.clone();
+                let mut b = Button::new(format!("{key}:starter:{si}"), prompt.clone())
+                    .variant(ButtonVariant::Secondary)
+                    .size(ButtonSize::Small);
+                if let Some(send) = on_send {
+                    b = b.on_press(move |s, a| {
+                        send(
+                            s,
+                            a,
+                            Outgoing {
+                                text: text_val.clone(),
+                                marks: Vec::new(),
+                                attachments: Vec::new(),
+                            },
+                        );
+                    });
+                }
+                pills = pills.child(b.build(cx));
+            }
+            scroll = scroll.child(col().w_full().grow(1.0).center().child(pills));
+        }
         let mut area = col()
             .key(format!("{key}:transcript"))
             .w_full()
@@ -1588,9 +1679,8 @@ impl<S: 'static> AgentChat<S> {
     }
 
     /// Under the transcript: the status line of the turn, then the approval that waits or the
-    /// queued messages and the composer, whose toolbar has the context meter when `roomy`;
-    /// `over` says the context panel opens over the transcript.
-    fn dock(&self, session: &AgentSession<S>, roomy: bool, over: bool, cx: &Cx) -> El<S> {
+    /// queued messages and the composer, whose toolbar carries the clickable context circle.
+    fn dock(&self, session: &AgentSession<S>, roomy: bool, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let key = &self.key;
         let mut dock = col()
@@ -1630,7 +1720,7 @@ impl<S: 'static> AgentChat<S> {
                 .role(Role::Status)
                 .label(notice),
         )
-        .child(self.composer(session, roomy, over, cx))
+        .child(self.composer(session, roomy, cx))
     }
 
     /// The status of the turn: the kit's working indicator as a quiet line, its verb
@@ -1809,7 +1899,7 @@ impl<S: 'static> AgentChat<S> {
 
     /// The composer: the text with `/` and `@` menus, and under it the attach button, the
     /// pickers and the context meter, with send (or Stop while the turn runs) at the end.
-    fn composer(&self, session: &AgentSession<S>, roomy: bool, over: bool, cx: &Cx) -> El<S> {
+    fn composer(&self, session: &AgentSession<S>, roomy: bool, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let key = &self.key;
         let write = self.write;
@@ -1891,7 +1981,75 @@ impl<S: 'static> AgentChat<S> {
             ));
         }
         controls = controls.child(el().grow(1.0));
-        if let Some((label, used, capacity)) = self.usage.as_ref().filter(|_| roomy) {
+        if self.context.is_some() {
+            let open = session.context_open;
+            let t = cx.theme();
+            let c = &t.colors;
+            let (ring_label, pct, words_opt) = match &self.usage {
+                Some((label, used, capacity)) => {
+                    let p = context_utilization_pct(*used, (*capacity).max(1));
+                    let readout = format!("{} / {}", fmt_tokens(*used), fmt_tokens(*capacity));
+                    (label.clone(), p, roomy.then_some(readout))
+                }
+                None => (self.words.context.title.clone(), 0.0, None),
+            };
+            let status_tone = if pct >= 90.0 {
+                Tone::Danger
+            } else if pct >= 75.0 {
+                Tone::Warning
+            } else {
+                Tone::Success
+            };
+            let nest = Inset::control(t, true);
+            let mut circle_btn = row()
+                .key(format!("{key}:context"))
+                .role(Role::Button)
+                .label(self.words.context.title.clone())
+                .has_popup(Popup::Dialog)
+                .expanded(open)
+                .h(ButtonSize::Compact.height())
+                .pad_xy(if words_opt.is_some() { 8.0 } else { 6.0 }, 0.0)
+                .gap(6.0)
+                .align(Align::Center)
+                .shrink(0.0)
+                .radius(nest.outer())
+                .fill(if open {
+                    selected_fill(t)
+                } else {
+                    Color::TRANSPARENT
+                })
+                .hover_fill(if open { hover_selected(t) } else { hover(t) })
+                .pressed_fill(held(t))
+                .animate(quick(t))
+                .child(
+                    ProgressCircle::new(format!("{key}:usage:ring"), ring_label)
+                        .value(Some(f64::from(pct / 100.0)))
+                        .size(15.0)
+                        .stroke(2.2)
+                        .tone(status_tone)
+                        .build(cx),
+                );
+            if let Some(readout) = words_opt {
+                circle_btn = circle_btn.child(
+                    text(readout)
+                        .key(format!("{key}:usage"))
+                        .family(Family::Mono)
+                        .font_size(t.text.xs.size)
+                        .color(if open { c.text_strong } else { c.text_muted })
+                        .wrap(false),
+                );
+            }
+            let key_open = key.clone();
+            circle_btn = circle_btn.on_press_with(move |s, a| {
+                let ses = write(s);
+                if ses.context_open {
+                    ses.context_open = false;
+                } else {
+                    ses.open_context(a, &key_open);
+                }
+            });
+            controls = controls.child(pressable(t, circle_btn, false));
+        } else if let Some((label, used, capacity)) = self.usage.as_ref().filter(|_| roomy) {
             controls = controls.child(
                 ContextMeter::new(
                     format!("{key}:usage"),
@@ -1900,34 +2058,6 @@ impl<S: 'static> AgentChat<S> {
                     [ContextSegment::new(label.clone(), *used, Tone::Neutral)],
                 )
                 .compact(true)
-                .build(cx),
-            );
-        }
-        if self.context.is_some() {
-            let open = session.context_open;
-            controls = controls.child(
-                IconButton::new(
-                    format!("{key}:context"),
-                    self.words.context.title.clone(),
-                    Builtin::Sidebar,
-                )
-                .size(ButtonSize::Compact)
-                .selected(open)
-                .on_press({
-                    // A panel over the transcript covers this button: the focus goes into the
-                    // panel, and comes back here as the panel closes.
-                    let key = key.clone();
-                    move |s, a| {
-                        let ses = write(s);
-                        if ses.context_open {
-                            ses.context_open = false;
-                        } else if over {
-                            ses.open_context(a, &key);
-                        } else {
-                            ses.context_open = true;
-                        }
-                    }
-                })
                 .build(cx),
             );
         }
@@ -2116,16 +2246,46 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
         AgentBody::Reply {
             text: md,
             streaming,
-        } => wrap.child(
-            col()
-                .key(ek)
+        } => {
+            let mut block = col()
+                .key(ek.clone())
                 .role(Role::Article)
                 .label(rows.words.reply.clone())
                 .busy(*streaming)
                 .w_full()
                 .pad_xy(t.spacing.s3, t.spacing.s2)
-                .child(md.view(cx)),
-        ),
+                .child(md.view(cx));
+            if !*streaming && (rows.on_copy_reply.is_some() || rows.on_regenerate.is_some()) {
+                let mut bar = row().gap(t.spacing.s1).pad_edges(weft::Edges {
+                    top: t.spacing.s1,
+                    ..weft::Edges::default()
+                });
+                if let Some((lbl, f)) = &rows.on_copy_reply {
+                    let f = Rc::clone(f);
+                    let id = entry.id.clone();
+                    bar = bar.child(
+                        IconButton::new(format!("{ek}:copy"), lbl.clone(), Builtin::Copy)
+                            .size(ButtonSize::XSmall)
+                            .tone(Tone::Neutral)
+                            .on_press(move |s, a| f(s, a, id.clone()))
+                            .build(cx),
+                    );
+                }
+                if let Some((lbl, f)) = &rows.on_regenerate {
+                    let f = Rc::clone(f);
+                    let id = entry.id.clone();
+                    bar = bar.child(
+                        IconButton::new(format!("{ek}:regen"), lbl.clone(), Builtin::Refresh)
+                            .size(ButtonSize::XSmall)
+                            .tone(Tone::Neutral)
+                            .on_press(move |s, a| f(s, a, id.clone()))
+                            .build(cx),
+                    );
+                }
+                block = block.child(bar);
+            }
+            wrap.child(block)
+        }
         AgentBody::Thinking {
             summary,
             text: thought,

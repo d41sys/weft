@@ -187,67 +187,48 @@ fn context_panel_opens_and_its_controls_answer() {
     );
 }
 
-/// With the session list and the context panel open, nothing is cut. Where all three fit, the
-/// panel stands beside the transcript; where they do not, the session list folds away while
-/// the panel is open; where even that does not fit, the panel lies over the transcript. The
-/// transcript and its composer keep their width, and their controls are all inside it.
+/// Clicking the context circle opens a floating popover anchored above it without folding the
+/// session list or squeezing the transcript. At genuinely narrow widths (< 609 px) the session
+/// list folds independently of the popover; at every width the popover stays inside the chat.
 #[test]
-fn a_narrow_chat_folds_the_sessions_then_lays_the_panel_over() {
-    // (width, the list shows, the panel is beside the transcript)
-    for (width, list, beside) in [
-        (1300.0, true, true),
-        (760.0, false, true),
-        (600.0, true, false),
-    ] {
+fn context_circle_opens_floating_popover_without_squeezing_transcript() {
+    // (width, the session list shows)
+    for (width, list) in [(1300.0, true), (760.0, true), (520.0, false)] {
         let mut rt = app(AgentSession::new());
         rt.update(|s, _| s.width = Some(width));
         settle(&mut rt);
+        let main_before = rt.rect_of("chat:main").expect("the transcript");
+        let trigger = rt
+            .rect_of("chat:context")
+            .expect("the context circle trigger");
         assert!(rt.press_key("chat:context"));
         settle(&mut rt);
-        let main = rt.rect_of("chat:main").expect("the transcript");
-        let panel = rt.rect_of("chat:context:panel").expect("the panel");
+        let main_after = rt.rect_of("chat:main").expect("the transcript");
+        let panel = rt.rect_of("chat:context:panel").expect("the popover panel");
         assert_eq!(
             rt.rect_of("chat:sessions").is_some(),
             list,
             "{width}: the session list shows: {list}"
         );
         assert!(
-            panel.x + panel.w <= width + 0.5,
-            "{width}: the panel is in the chat: {panel:?}"
+            (main_before.w - main_after.w).abs() < 1.0,
+            "{width}: opening the floating popover never squeezes the transcript: {main_before:?} -> {main_after:?}"
         );
-        if beside {
-            assert!(
-                main.w >= 360.0,
-                "{width}: the transcript keeps its room: {main:?}"
-            );
-            assert!(
-                main.x + main.w <= panel.x + 0.5,
-                "{width}: the panel is beside the transcript"
-            );
-            for k in ["chat:composer:send", "chat:context", "chat:effort"] {
-                let r = rt.rect_of(k).expect("the control");
-                assert!(
-                    r.x + r.w <= main.x + main.w + 0.5,
-                    "{width}: {k} is not cut: {r:?} in {main:?}"
-                );
-            }
-        } else {
-            assert!(
-                panel.x < main.x + main.w,
-                "{width}: the panel lies over the transcript"
-            );
-        }
+        assert!(
+            panel.y + panel.h <= trigger.y + 1.0,
+            "{width}: the popover opens above the context circle: panel={panel:?} trigger={trigger:?}"
+        );
+        assert!(
+            panel.x + panel.w <= width + 0.5,
+            "{width}: the popover stays inside the chat: {panel:?}"
+        );
         assert!(rt.press_key("chat:context:panel:close"));
         settle(&mut rt);
-        assert!(
-            rt.rect_of("chat:sessions").is_some(),
-            "{width}: the list is back once the panel closes"
-        );
+        assert!(rt.rect_of("chat:context:panel").is_none());
     }
 }
 
-/// An app that opens the panel itself, from a shortcut, takes the focus into it: over the
-/// transcript, what had the focus is covered.
+/// An app that opens the popover itself, from a shortcut, takes the focus into it.
 #[test]
 fn a_panel_the_app_opens_over_the_transcript_takes_the_focus() {
     let mut rt = app(AgentSession::new());
@@ -268,8 +249,8 @@ fn a_panel_the_app_opens_over_the_transcript_takes_the_focus() {
     assert_ne!(common::focused(&rt), "chat:composer:field");
 }
 
-/// Over the transcript the panel takes the focus from its button, which it covers; Tab stays
-/// in it and never reaches what it covers; closed, the focus is on the button again.
+/// The floating context popover holds Tab focus inside itself and returns focus to the context
+/// circle button when closed.
 #[test]
 fn a_panel_over_the_transcript_holds_the_focus_and_gives_it_back() {
     let mut rt = app(AgentSession::new());
@@ -288,23 +269,16 @@ fn a_panel_over_the_transcript_holds_the_focus_and_gives_it_back() {
             at.starts_with("chat:context:panel")
                 || at.starts_with("chat:tool:")
                 || at.starts_with("chat:server:"),
-            "Tab stays in the panel, not on {at}"
+            "Tab stays in the popover, not on {at}"
         );
     }
-    rt.focus("chat:composer:field");
-    rt.frame();
-    assert_ne!(
-        common::focused(&rt),
-        "chat:composer:field",
-        "the covered composer takes no focus"
-    );
     assert!(rt.press_key("chat:context:panel:close"));
     settle(&mut rt);
     assert!(!rt.state().chat.context_open());
     assert_eq!(
         common::focused(&rt),
         "chat:context",
-        "the focus is back on the button"
+        "the focus is back on the context circle button"
     );
 }
 
