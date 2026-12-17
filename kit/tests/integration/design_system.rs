@@ -1918,6 +1918,8 @@ const NOT_ENGLISH: &[&str] = &[
     "src/json_viewer.rs: \"false\"",
     "src/json_viewer.rs: \"null\"",
     "src/json_viewer.rs: \"true\"",
+    "src/mdx.rs: \"Latex\"",
+    "src/mdx.rs: \"Math\"",
 ];
 
 /// Whether a literal holds English: any word handed to a call that shows or speaks it, else
@@ -2571,6 +2573,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "kbd",
                 "kinetic",
                 "link",
+                "math",
                 "menubar",
                 "notes",
                 "ops_alarms",
@@ -2716,6 +2719,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "mega_menu",
                 "motion_kit",
                 "node_graph",
+                "notebook",
                 "og_card",
                 "page",
                 "pr_review",

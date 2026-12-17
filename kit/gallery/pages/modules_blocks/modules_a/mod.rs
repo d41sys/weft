@@ -20,8 +20,9 @@ use weft_kit::{
     BundledTiles, CalendarEntry, CalendarModel, CalendarTime, CanvasBox, CommandModel,
     ComposerModel, DateValue, DocumentMeta, GeoPoint, IssueItem, IssuePriority, IssueState,
     KanbanColumn, LineSelection, MapView, MascotState, MediaItem, MediaKind, MediaUploadModel,
-    MediaViewMode, MegaMenuModel, Mesh, OrbitCamera, ReactionItem, RichTextEditor, RichTextModel,
-    SliderModel, TerminalLine, TerminalModel, Tone, VoiceState, WorkspaceModel, WorkspaceTab,
+    MediaViewMode, MegaMenuModel, Mesh, NotebookModel, OrbitCamera, ReactionItem, RichTextEditor,
+    RichTextModel, SliderModel, TerminalLine, TerminalModel, Tone, VoiceState, WorkspaceModel,
+    WorkspaceTab,
 };
 use weft_md::Markdown;
 
@@ -92,10 +93,13 @@ pub struct ModulesAState {
     pub upload: MediaUploadModel,
     pub upload_next: usize,
     pub mdx: Markdown<App>,
+    pub mdx_math: Markdown<App>,
     pub mdx_last: String,
+    pub math_copied: String,
     pub meta: DocumentMeta,
     pub meta_applied: DocumentMeta,
     pub editor: String,
+    pub notebook: NotebookModel,
     pub terminal: TerminalModel,
     pub inspector_filter: String,
     pub inspector_closed: Vec<String>,
@@ -168,6 +172,8 @@ impl Default for ModulesAState {
         let at = |d: u8, h: u8, m: u8| CalendarTime::new(day(d), h, m);
         let mut mdx = code::mdx_markdown();
         mdx.set(code::MDX_SOURCE);
+        let mut mdx_math = code::mdx_markdown().key("mdx-math-doc");
+        mdx_math.set(code::MDX_MATH_SOURCE);
         ModulesAState {
             code_copied: None,
             code_tab: 0,
@@ -259,13 +265,16 @@ impl Default for ModulesAState {
             ]),
             upload_next: 2,
             mdx,
+            mdx_math,
             mdx_last: "No link followed".into(),
+            math_copied: "Press Copy TeX to copy an equation".into(),
             meta: DocumentMeta::new("Quarterly plan")
                 .file("/Users/ana/Documents/plan.md")
                 .edited(true)
                 .badge("3"),
             meta_applied: DocumentMeta::new(""),
             editor: code::EDITOR_SOURCE.into(),
+            notebook: code::default_notebook(),
             terminal: TerminalModel::with_lines([
                 TerminalLine::command("cargo build"),
                 TerminalLine::output("   Compiling weft-kit v0.1.0"),

@@ -41,7 +41,7 @@ mod diagram_extra;
 mod doc;
 pub mod highlight;
 mod html;
-mod math;
+pub mod math;
 mod repair;
 mod reveal;
 mod style;
