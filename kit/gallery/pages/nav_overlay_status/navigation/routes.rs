@@ -6,8 +6,8 @@ use weft_kit::{
     Breadcrumb, Button, ButtonSize, ButtonVariant, Card, CardStyle, GroupedTab, HeaderMenu, Nav,
     NavDensity, NavGroup, NavItem, NavVariant, NavigationRail, OptionRow, PageTab, PageTabs,
     PageTabsLook, Pagination, RailItem, Segmented, Sidebar, SidebarRow, SidebarSection, StepItem,
-    StepState, Steps, TabBadge, TabBar, TabBarItem, TabGroupSpec, TabGroups, TabItem, Tabs, Text,
-    TextInk, Toggle, Tone, TypeSize,
+    StepState, Steps, TabBadge, TabBar, TabBarItem, TabGroupSpec, TabGroups, TabItem, Tabs,
+    TabsVariant, Text, TextInk, Toggle, Tone, TypeSize,
 };
 
 use super::{NavigationState, model, st};
@@ -700,6 +700,41 @@ Tabs::panel("project", s.tab.to_string(), content)"#,
             )
             .note("A close button is keyed <tab>:close."),
         )
+        .example(
+            Example::new(
+                "tabs-variants",
+                "Enclosed, soft, solid & boxed",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s3)
+                    .children(
+                        [
+                            ("enclosed", TabsVariant::Enclosed),
+                            ("soft", TabsVariant::Soft),
+                            ("solid", TabsVariant::Solid),
+                            ("boxed", TabsVariant::Boxed),
+                        ]
+                        .into_iter()
+                        .map(|(id, variant)| {
+                            Tabs::new(
+                                format!("tabs-var-{id}"),
+                                id,
+                                [
+                                    TabItem::new("Overview").icon(Builtin::Home),
+                                    TabItem::new("Issues").badge(4),
+                                    TabItem::new("Settings"),
+                                ],
+                            )
+                            .variant(variant)
+                            .selected(m.tab)
+                            .on_select(|s: &mut App, _, i| st(s).tab = i)
+                            .build(cx)
+                        }),
+                    ),
+            )
+            .description("Additional tab variants: Enclosed folder tabs, Soft tinted wash, Solid accent pill, and Boxed outline.")
+            .code(r#"Tabs::new("v", "Views", items).variant(TabsVariant::Soft).build(cx)"#),
+        )
         .build(s, cx)
 }
 
@@ -813,6 +848,54 @@ pub fn page_tabs(s: &App, cx: &Cx) -> El<App> {
     .build(cx)
 // When the page lands: s.route = href; s.tabs.settle();"#,
             ),
+        )
+        .example(
+            Example::new(
+                "page-tabs-looks",
+                "Underline, pill & rail looks",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s3)
+                    .child(
+                        PageTabs::new("page-tabs-underline", "Underline views")
+                            .look(PageTabsLook::Underline)
+                            .tabs(vec![
+                                PageTab::new("/project/overview", "Overview"),
+                                PageTab::new("/project/issues", "Issues").badge(5),
+                                PageTab::new("/project/settings", "Settings"),
+                            ])
+                            .value(m.route.clone())
+                            .on_select(|s: &mut App, _, href| st(s).route = href.to_string())
+                            .build(cx),
+                    )
+                    .child(
+                        PageTabs::new("page-tabs-pill", "Pill views")
+                            .look(PageTabsLook::Pill)
+                            .tabs(vec![
+                                PageTab::new("/project/overview", "Overview"),
+                                PageTab::new("/project/issues", "Issues"),
+                                PageTab::new("/project/settings", "Settings"),
+                            ])
+                            .value(m.route.clone())
+                            .on_select(|s: &mut App, _, href| st(s).route = href.to_string())
+                            .build(cx),
+                    )
+                    .child(
+                        PageTabs::new("page-tabs-rail", "Rail views")
+                            .look(PageTabsLook::Rail)
+                            .tabs(vec![
+                                PageTab::new("/project/overview", "Overview").icon(Builtin::Home),
+                                PageTab::new("/project/issues", "Issues").icon(Builtin::Bug),
+                                PageTab::new("/project/settings", "Settings").icon(Builtin::Settings),
+                            ])
+                            .value(m.route.clone())
+                            .on_select(|s: &mut App, _, href| st(s).route = href.to_string())
+                            .build(cx)
+                            .w(200.0),
+                    ),
+            )
+            .description("PageTabs also renders as underlined route tabs, capsule pills, or a vertical rail.")
+            .code(r#"PageTabs::new("v", "Views").look(PageTabsLook::Underline).tabs(tabs).value(route).build(cx)"#),
         )
         .build(s, cx)
 }

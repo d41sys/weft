@@ -164,10 +164,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,418
+  generic #content-scroll @272,60,816,828 sc=0,0,0,804
    generic #content-top @272,60,816,0
-   generic @272,60,816,1246
-    generic #page-segmented-control @280,68,800,1230
+   generic @272,60,816,1632
+    generic #page-segmented-control @280,68,800,1616
      generic @280,68,800,92
       heading @280,68,800,34 t="SegmentedControl"
       text @280,110,800,22 t="One choice from a small set, on a sunken track whose raised pill slides to the one chosen."
@@ -322,3 +322,64 @@ generic @0,0,1100,900
         image #segmented-control-track:code:header:chevron @313,1252,14,14 deco
         text @335,1251,712,16 t="Code"
        generic #segmented-control-track:code:wrap @301,1277,758,0
+     generic #segmented-control-variants @280,1322,800,362
+      generic @301,1343,758,42
+       heading @301,1343,758,22 t="Styles: pill, outline, accent, ghost & underline"
+       text @301,1367,758,18 t="SegmentedVariant adds capsule Pill, bordered Outline, solid Accent, borderless Ghost, and bottom-ruled Underline."
+      generic @301,1397,758,218
+       generic @301,1397,758,218
+        radiogroup #segmented-var-pill @301,1397,360,36 lb="pill"
+         radio #segmented-var-pill:0 @305,1401,87.25,28 lb="Day" ck=false tab
+          text @336.76,1407,23.73,16 t="Day"
+         radio #segmented-var-pill:1 @393.25,1401,87.25,28 lb="Week" ck=false tab
+          text @419.74,1407,34.26,16 t="Week"
+         radio #segmented-var-pill:2 @481.5,1401,87.25,28 lb="Month" ck tab
+          generic #segmented-var-pill:pill:2 @481.5,1401,87.25,28
+          text @505,1407,40.25,16 t="Month"
+         radio #segmented-var-pill:3 @569.75,1401,87.25,28 lb="Year" ck=false tab
+          text @599.65,1407,27.46,16 t="Year"
+        radiogroup #segmented-var-outline @301,1445,360,36 lb="outline"
+         radio #segmented-var-outline:0 @305,1449,87.25,28 lb="Day" ck=false tab
+          text @336.76,1455,23.73,16 t="Day"
+         radio #segmented-var-outline:1 @393.25,1449,87.25,28 lb="Week" ck=false tab
+          text @419.74,1455,34.26,16 t="Week"
+         radio #segmented-var-outline:2 @481.5,1449,87.25,28 lb="Month" ck tab
+          generic #segmented-var-outline:pill:2 @481.5,1449,87.25,28
+          text @505,1455,40.25,16 t="Month"
+         radio #segmented-var-outline:3 @569.75,1449,87.25,28 lb="Year" ck=false tab
+          text @599.65,1455,27.46,16 t="Year"
+        radiogroup #segmented-var-accent @301,1493,360,36 lb="accent"
+         radio #segmented-var-accent:0 @305,1497,87.25,28 lb="Day" ck=false tab
+          text @336.76,1503,23.73,16 t="Day"
+         radio #segmented-var-accent:1 @393.25,1497,87.25,28 lb="Week" ck=false tab
+          text @419.74,1503,34.26,16 t="Week"
+         radio #segmented-var-accent:2 @481.5,1497,87.25,28 lb="Month" ck tab
+          generic #segmented-var-accent:pill:2 @481.5,1497,87.25,28
+          text @505,1503,40.25,16 t="Month"
+         radio #segmented-var-accent:3 @569.75,1497,87.25,28 lb="Year" ck=false tab
+          text @599.65,1503,27.46,16 t="Year"
+        radiogroup #segmented-var-ghost @301,1541,360,34 lb="ghost"
+         radio #segmented-var-ghost:0 @304,1544,87.75,28 lb="Day" ck=false tab
+          text @336.01,1550,23.73,16 t="Day"
+         radio #segmented-var-ghost:1 @392.75,1544,87.75,28 lb="Week" ck=false tab
+          text @419.49,1550,34.26,16 t="Week"
+         radio #segmented-var-ghost:2 @481.5,1544,87.75,28 lb="Month" ck tab
+          generic #segmented-var-ghost:pill:2 @481.5,1544,87.75,28
+          text @505.25,1550,40.25,16 t="Month"
+         radio #segmented-var-ghost:3 @570.25,1544,87.75,28 lb="Year" ck=false tab
+          text @600.4,1550,27.46,16 t="Year"
+        radiogroup #segmented-var-underline @301,1587,360,28 lb="underline"
+         radio #segmented-var-underline:0 @301,1587,89.25,28 lb="Day" ck=false tab
+          text @333.76,1593,23.73,16 t="Day"
+         radio #segmented-var-underline:1 @391.25,1587,89.25,28 lb="Week" ck=false tab
+          text @418.74,1593,34.26,16 t="Week"
+         radio #segmented-var-underline:2 @481.5,1587,89.25,28 lb="Month" ck tab
+          generic #segmented-var-underline:pill:2 @487.5,1613,77.25,2
+          text @506,1593,40.25,16 t="Month"
+         radio #segmented-var-underline:3 @571.75,1587,89.25,28 lb="Year" ck=false tab
+          text @602.65,1593,27.46,16 t="Year"
+      generic #segmented-control-variants:code @301,1627,758,36
+       button #segmented-control-variants:code:header @301,1627,758,36 lb="Code" tab
+        image #segmented-control-variants:code:header:chevron @313,1638,14,14 deco
+        text @335,1637,712,16 t="Code"
+       generic #segmented-control-variants:code:wrap @301,1663,758,0

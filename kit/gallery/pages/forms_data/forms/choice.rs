@@ -5,9 +5,9 @@ use std::rc::Rc;
 
 use weft::{Builtin, Cx, El, col};
 use weft_kit::{
-    Check, Checkbox, Choice, ComboModel, Combobox, MultiSelect, MultiSelectLabels,
-    MultiSelectModel, MultiSelectOption, RadioButton, RadioCard, RadioCards, RadioGroup, RadioSize,
-    Select, Switch, SwitchSize, Tone,
+    Check, Checkbox, CheckboxSize, CheckboxStyle, Choice, ComboModel, Combobox, MultiSelect,
+    MultiSelectLabels, MultiSelectModel, MultiSelectOption, RadioButton, RadioCard, RadioCards,
+    RadioGroup, RadioSize, Select, Switch, SwitchSize, SwitchStyle, Tone,
 };
 
 use crate::App;
@@ -166,6 +166,45 @@ Checkbox::new("k", "Disabled").disabled(true).build(cx);
 Checkbox::new("k", "Select row").hide_label().build(cx)"#,
             )
             .note("hide_label keeps the label for assistive tools, for a box in a table row."),
+        )
+        .example(
+            Example::new(
+                "checkbox-styles",
+                "Styles, sizes, tones & descriptions",
+                col()
+                    .w_full()
+                    .gap(cx.theme().spacing.s3)
+                    .child(demos(cx).children([
+                        Checkbox::new("checkbox-outline", "Outline")
+                            .style(CheckboxStyle::Outline)
+                            .state(Check::On)
+                            .build(cx),
+                        Checkbox::new("checkbox-circular", "Circular task")
+                            .style(CheckboxStyle::Circular)
+                            .tone(Tone::Success)
+                            .state(Check::On)
+                            .build(cx),
+                        Checkbox::new("checkbox-small", "Small")
+                            .size(CheckboxSize::Small)
+                            .state(Check::On)
+                            .build(cx),
+                        Checkbox::new("checkbox-large", "Large")
+                            .size(CheckboxSize::Large)
+                            .tone(Tone::Warning)
+                            .state(Check::On)
+                            .build(cx),
+                    ]))
+                    .child(
+                        Checkbox::new("checkbox-card", "Auto-merge passing pull requests")
+                            .style(CheckboxStyle::Card)
+                            .description("Merges once required reviews and checks succeed.")
+                            .state(st.terms)
+                            .on_change(|s: &mut App, _, next| cs(s).terms = next.is_on())
+                            .build(cx),
+                    ),
+            )
+            .description("CheckboxStyle adds Outline, Circular, and Card treatments alongside sizes, tones, and helper descriptions.")
+            .code(r#"Checkbox::new("task", "Done").style(CheckboxStyle::Circular).tone(Tone::Success).state(Check::On).build(cx)"#),
         )
         .build(s, cx)
 }
@@ -493,6 +532,45 @@ pub fn switch(s: &App, cx: &Cx) -> El<App> {
                 r#"Switch::new("k", "Disabled").on(true).disabled(true).build(cx);
 Switch::new("wifi", "Wi-Fi").hide_label().build(cx)"#,
             ),
+        )
+        .example(
+            Example::new(
+                "switch-styles",
+                "Outline, slim, square & icons",
+                col()
+                    .w_full()
+                    .gap(cx.theme().spacing.s3)
+                    .child(demos(cx).children([
+                        Switch::new("switch-outline", "Outline")
+                            .style(SwitchStyle::Outline)
+                            .on(true)
+                            .build(cx),
+                        Switch::new("switch-slim", "Slim rail")
+                            .style(SwitchStyle::Slim)
+                            .tone(Tone::Success)
+                            .on(true)
+                            .build(cx),
+                        Switch::new("switch-square", "Square")
+                            .style(SwitchStyle::Square)
+                            .on(true)
+                            .build(cx),
+                        Switch::new("switch-icons", "Theme")
+                            .icons(Builtin::Moon, Builtin::Sun)
+                            .on(st.airplane)
+                            .on_change(|s: &mut App, _, on| cs(s).airplane = on)
+                            .build(cx),
+                    ]))
+                    .child(
+                        Switch::new("switch-start", "Release notifications")
+                            .description("Send a summary whenever a new tag ships.")
+                            .label_start(true)
+                            .on(st.airplane)
+                            .on_change(|s: &mut App, _, on| cs(s).airplane = on)
+                            .build(cx),
+                    ),
+            )
+            .description("SwitchStyle provides Outline, Slim, and Square tracks plus thumb icons, tones, descriptions, and label-first layout.")
+            .code(r#"Switch::new("slim", "Slim").style(SwitchStyle::Slim).tone(Tone::Success).on(true).build(cx)"#),
         )
         .build(s, cx)
 }

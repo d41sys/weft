@@ -14,7 +14,22 @@ use std::f32::consts::TAU;
 use weft::motion::{Motion, Transition};
 use weft::{Cap, Color, Cx, El, Key, Live, Path, Point, Rect, Repeat, Role, el, path, text};
 
-use crate::look::{gentle, quick};
+use crate::choice::Tone;
+use crate::look::{gentle, quick, tone_color};
+
+/// Visual character design for [`AiMascot`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum MascotLook {
+    /// Expressive organic wobbling companion with eyes and mouth (default).
+    #[default]
+    Blob,
+    /// Luminous layered sphere with glossy specular highlight and concentric aura.
+    Orb,
+    /// Friendly rounded-visor bot head with glowing LED eyes and antenna dot.
+    Bot,
+    /// Minimalist kinetic concentric ring emblem that pulses with state and level.
+    Ring,
+}
 
 /// What the assistant is doing.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -193,6 +208,8 @@ pub struct AiMascot {
     level: f32,
     size: f32,
     ambient: bool,
+    look: MascotLook,
+    tone: Option<Tone>,
 }
 
 impl AiMascot {
@@ -206,7 +223,21 @@ impl AiMascot {
             level: 0.0,
             size: 64.0,
             ambient: false,
+            look: MascotLook::Blob,
+            tone: None,
         }
+    }
+
+    /// Sets the visual character look ([`MascotLook::Blob`] by default).
+    pub fn look(mut self, look: MascotLook) -> Self {
+        self.look = look;
+        self
+    }
+
+    /// Tints the mascot with a semantic tone (overridden by danger in [`MascotState::Error`]).
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = Some(tone);
+        self
     }
 
     /// What the assistant is doing.
@@ -253,8 +284,20 @@ impl AiMascot {
         let error = state == MascotState::Error;
         // Idle with no ambient life: nothing loops.
         let still = state == MascotState::Idle && !self.ambient;
-        let tint = if error { c.danger } else { c.accent };
-        let face = c.on_accent;
+        let tint = if error {
+            c.danger
+        } else {
+            self.tone.map_or(c.accent, |tone| tone_color(t, tone))
+        };
+        let face = if self
+            .tone
+            .is_some_and(|tone| tone != Tone::Accent && tone != Tone::Neutral)
+            && !error
+        {
+            Color::WHITE
+        } else {
+            c.on_accent
+        };
         let full = Rect::new(0.0, 0.0, side, side);
         // A drawing of the whole box, or of the part `area` of it laid over that part.
         let layer = |e: El<S>, area: Rect| {
@@ -385,10 +428,84 @@ impl AiMascot {
             MascotState::Speaking => 2.6,
             _ => 0.0,
         };
-        let mut figure_body = part("body", full)
-            .child(layer(path(body(&pose, side, turn)).path_fill(tint), full))
-            .child(look)
-            .child(lips);
+        let mut figure_body = match self.look {
+            MascotLook::Blob => part("body", full)
+                .child(layer(path(body(&pose, side, turn)).path_fill(tint), full))
+                .child(look)
+                .child(lips),
+            MascotLook::Orb => {
+                let center = Point::new(side * BODY.0, side * BODY.1);
+                let r = side * 0.38 * pose.swell.min(1.15);
+                let spec = Path::circle(
+                    Point::new(center.x - r * 0.28, center.y - r * 0.28),
+                    r * 0.28,
+                );
+                let inner = Path::circle(center, r * 0.62);
+                part("body", full)
+                    .child(layer(path(Path::circle(center, r)).path_fill(tint), full))
+                    .child(layer(
+                        path(inner).path_fill(face.with_alpha(0.18 + 0.14 * level)),
+                        full,
+                    ))
+                    .child(layer(
+                        path(spec).path_fill(Color::WHITE.with_alpha(0.45)),
+                        full,
+                    ))
+            }
+            MascotLook::Bot => {
+                let bw = side * 0.72;
+                let bh = side * 0.56;
+                let bx = (side - bw) * 0.5;
+                let by = side * 0.28;
+                let br = side * 0.16;
+                let ant = Path::circle(Point::new(side * 0.5, side * 0.13), side * 0.055);
+                let mut stem = Path::new();
+                stem.move_to(Point::new(side * 0.5, side * 0.18))
+                    .line_to(Point::new(side * 0.5, by));
+                let visor_w = bw * 0.76;
+                let visor_h = bh * 0.48;
+                part("body", full)
+                    .child(layer(path(stem).path_stroke(tint, side * 0.04), full))
+                    .child(layer(path(ant).path_fill(tint), full))
+                    .child(
+                        el().absolute()
+                            .left(bx)
+                            .top(by)
+                            .size(bw, bh)
+                            .radius(br)
+                            .fill(tint),
+                    )
+                    .child(
+                        el().absolute()
+                            .left(bx + (bw - visor_w) * 0.5)
+                            .top(by + bh * 0.18)
+                            .size(visor_w, visor_h)
+                            .radius(visor_h * 0.45)
+                            .fill(Color::BLACK.with_alpha(0.28)),
+                    )
+                    .child(look)
+            }
+            MascotLook::Ring => {
+                let center = Point::new(side * 0.5, side * 0.5);
+                let r_outer = side * 0.36 * pose.swell.min(1.15);
+                let r_inner = side * (0.21 + 0.05 * level);
+                let r_core = side * (0.09 + 0.04 * pose.mouth_open);
+                part("body", full)
+                    .child(layer(
+                        path(Path::circle(center, r_outer)).path_stroke(tint, side * 0.075),
+                        full,
+                    ))
+                    .child(layer(
+                        path(Path::circle(center, r_inner))
+                            .path_stroke(tint.with_alpha(0.45), side * 0.04),
+                        full,
+                    ))
+                    .child(layer(
+                        path(Path::circle(center, r_core)).path_fill(tint),
+                        full,
+                    ))
+            }
+        };
         if let Some(m) = body_motion.filter(|_| !still) {
             figure_body = figure_body.enter(m);
         }

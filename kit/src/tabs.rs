@@ -15,6 +15,7 @@ use crate::divider::Divider;
 use crate::look::{Action, Handler, held, hover, quick, reveal_slip, selection_mark};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::status_indicator::{StatusIndicator, StatusSize};
+use crate::tag::{Tag, TagSize};
 
 /// Visual style of a [`Tabs`] strip.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -24,6 +25,15 @@ pub enum TabsVariant {
     Underline,
     /// Recessed pill track with a spring-animated raised active pill.
     Pill,
+    /// Classic folder-style enclosed tabs where the active tab rises with a crisp border over
+    /// the baseline.
+    Enclosed,
+    /// Borderless strip with a soft tinted wash behind the active tab.
+    Soft,
+    /// High-emphasis strip with a solid accent fill behind the active tab.
+    Solid,
+    /// Outlined active tab box sitting on a clean transparent strip.
+    Boxed,
 }
 
 /// What a strip of tabs keeps for the app: whether its tabs are wider than the strip, and whether
@@ -84,6 +94,8 @@ pub struct TabItem {
     pub pinned: bool,
     /// Optional leading vector icon rendered before the label.
     pub icon: Option<Builtin>,
+    /// Optional count badge shown after the label (hidden when zero).
+    pub badge: Option<u32>,
 }
 
 impl TabItem {
@@ -96,12 +108,19 @@ impl TabItem {
             closable: false,
             pinned: false,
             icon: None,
+            badge: None,
         }
     }
 
     /// Sets a leading vector icon rendered before the tab label.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
+        self
+    }
+
+    /// Sets an optional count badge rendered after the label.
+    pub fn badge(mut self, count: u32) -> Self {
+        self.badge = Some(count);
         self
     }
 
@@ -303,7 +322,9 @@ impl<S: 'static> Tabs<S> {
             });
             if vertical { order } else { order.horizontal() }
         });
-        let is_pill = self.variant == TabsVariant::Pill;
+        let variant = self.variant;
+        let is_pill = variant == TabsVariant::Pill;
+        let has_baseline = matches!(variant, TabsVariant::Underline | TabsVariant::Enclosed);
         // What every tab has, in either style: the panel it opens, its press, its key and its
         // place in the order of the keys (or the reordering that moves it).
         let decorate = |i: usize, mut item: El<S>| -> El<S> {
@@ -364,6 +385,14 @@ impl<S: 'static> Tabs<S> {
                 if let Some(glyph) = tab.icon {
                     seg = seg.icon(glyph);
                 }
+                if let Some(n) = tab.badge.filter(|&n| n > 0) {
+                    seg = seg.trail(
+                        Tag::new(n.to_string())
+                            .tone(if on { Tone::Accent } else { Tone::Neutral })
+                            .size(TagSize::XSmall)
+                            .build(cx),
+                    );
+                }
                 if let Some((label, close)) = close_label(tab) {
                     seg = seg.trail(
                         IconButton::new(format!("{}:close", self.name(i)), label, Builtin::Close)
@@ -395,13 +424,44 @@ impl<S: 'static> Tabs<S> {
                 let on = i == selected;
                 let name = self.name(i);
                 let can_close = close_label(tab).is_some();
-                let ink = if on { c.text_strong } else { c.text_muted };
+                let solid_on = on && variant == TabsVariant::Solid;
+                let ink = if solid_on {
+                    c.on_accent
+                } else if on {
+                    c.text_strong
+                } else {
+                    c.text_muted
+                };
+                let (head_fill, head_border, head_r) = match (variant, on) {
+                    (TabsVariant::Enclosed, true) => (c.raised, c.line, t.radii.small),
+                    (TabsVariant::Soft, true) => (
+                        c.accent
+                            .with_alpha(if t.scheme.is_dark() { 0.18 } else { 0.12 }),
+                        Color::TRANSPARENT,
+                        t.radii.medium,
+                    ),
+                    (TabsVariant::Solid, true) => (c.accent, Color::TRANSPARENT, t.radii.medium),
+                    (TabsVariant::Boxed, true) => (c.raised, c.line_strong, t.radii.medium),
+                    _ => (Color::TRANSPARENT, Color::TRANSPARENT, t.radii.small),
+                };
                 let mut head = row()
                     .align(Align::Center)
                     .radius(t.radii.small)
+                    .fill(head_fill)
+                    .border(
+                        if head_border.is_transparent() {
+                            0.0
+                        } else {
+                            1.0
+                        },
+                        head_border,
+                    )
                     .hover_fill(if on { Color::TRANSPARENT } else { hover(t) })
                     .pressed_fill(if on { Color::TRANSPARENT } else { held(t) })
                     .animate(quick(t));
+                if head_r != t.radii.small {
+                    head = head.radius(head_r);
+                }
                 if tab.pinned {
                     head = head.child(pin_mark(cx, on).margin_start(t.spacing.s2));
                 }
@@ -409,7 +469,13 @@ impl<S: 'static> Tabs<S> {
                     head = head.child(
                         icon(glyph)
                             .size(12.0)
-                            .color(if on { c.accent } else { c.text_muted })
+                            .color(if solid_on {
+                                c.on_accent
+                            } else if on {
+                                c.accent
+                            } else {
+                                c.text_muted
+                            })
                             .el()
                             .shrink(0.0)
                             .margin_start(t.spacing.s2),
@@ -423,7 +489,7 @@ impl<S: 'static> Tabs<S> {
                     },
                     t.spacing.s1,
                 );
-                if can_close {
+                if can_close || tab.badge.is_some_and(|n| n > 0) {
                     label = label.pad_end(t.spacing.s1);
                 }
                 if vertical {
@@ -439,6 +505,19 @@ impl<S: 'static> Tabs<S> {
                         })
                         .color(ink),
                 );
+                if let Some(n) = tab.badge.filter(|&n| n > 0) {
+                    head = head.child(
+                        Tag::new(n.to_string())
+                            .tone(if on && !solid_on {
+                                Tone::Accent
+                            } else {
+                                Tone::Neutral
+                            })
+                            .size(TagSize::XSmall)
+                            .build(cx)
+                            .margin_end(t.spacing.s2),
+                    );
+                }
                 if let Some((label, close)) = close_label(tab) {
                     head = head.child(
                         IconButton::new(format!("{name}:close"), label, Builtin::Close)
@@ -449,9 +528,10 @@ impl<S: 'static> Tabs<S> {
                             .margin_end(t.spacing.s1),
                     );
                 }
+                let show_bar = variant == TabsVariant::Underline;
                 // One accent bar for the whole strip, under the open tab: it slides here from
                 // the tab it was under. The other tabs keep its room empty.
-                let bar = if on {
+                let bar = if show_bar && on {
                     selection_mark(
                         format!("{}:mark", self.key.as_str()),
                         el().key(format!("{name}:bar"))
@@ -466,10 +546,25 @@ impl<S: 'static> Tabs<S> {
                     (
                         row().w_full().align(Align::Center).gap(t.spacing.s1),
                         head.grow(1.0).margin_xy(0.0, 2.0),
-                        bar.w(2.0).h(t.spacing.s5),
+                        if show_bar {
+                            bar.w(2.0).h(t.spacing.s5)
+                        } else {
+                            bar
+                        },
                     )
                 } else {
-                    (col(), head.margin_xy(0.0, 4.0), bar.h(2.0))
+                    (
+                        col(),
+                        head.margin_xy(
+                            0.0,
+                            if variant == TabsVariant::Enclosed {
+                                2.0
+                            } else {
+                                4.0
+                            },
+                        ),
+                        if show_bar { bar.h(2.0) } else { bar },
+                    )
                 };
                 let item = item
                     .role(Role::Tab)
@@ -482,7 +577,9 @@ impl<S: 'static> Tabs<S> {
                     })
                     .disabled(tab.disabled)
                     .opacity(if tab.disabled { 0.5 } else { 1.0 });
-                let item = if vertical {
+                let item = if !show_bar {
+                    item.child(head)
+                } else if vertical {
                     item.child(bar).child(head)
                 } else {
                     item.child(head).child(bar)
@@ -546,15 +643,15 @@ impl<S: 'static> Tabs<S> {
                 true
             });
         }
-        // The underline style has its line under the strip, or at its end when stacked.
+        // The underline & enclosed styles carry a baseline rule.
         let ruled = |bar: El<S>| -> El<S> {
-            match (is_pill, vertical) {
-                (true, _) => bar,
-                (false, false) => col()
+            match (has_baseline, vertical) {
+                (false, _) => bar,
+                (true, false) => col()
                     .gap(0.0)
                     .child(bar)
                     .child(Divider::horizontal().build(cx)),
-                (false, true) => row()
+                (true, true) => row()
                     .gap(t.spacing.s2)
                     .child(bar)
                     .child(Divider::vertical().build(cx)),
