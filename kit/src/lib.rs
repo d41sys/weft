@@ -309,7 +309,7 @@ pub use calendar::{
     Calendar, CalendarEntry, CalendarModel, CalendarTime, CalendarView, SNAP_MINUTES, days_between,
     interval_columns, snap_minutes,
 };
-pub use calendar_schedule::{CalendarEvent, CalendarSchedule, ScheduleDay};
+pub use calendar_schedule::{CalendarEvent, CalendarSchedule, ScheduleDay, snap_schedule_hour};
 pub use card::{Card, CardStyle};
 pub use chart::{BarChart, BarPoint};
 pub use chart_parts::{
@@ -409,7 +409,7 @@ pub use find_bar::{FindBar, FindBarModel};
 pub use flex::{Corner, Flex, FlexAxis, Place, Space, Surface};
 pub use focus_trap::FocusTrap;
 pub use form::{Form, FormDensity, FormField, FormModel, form_rows};
-pub use gantt::{GanttChart, GanttTask};
+pub use gantt::{GanttChart, GanttTask, snap_gantt_unit};
 pub use gauge::{Gauge, Sparkline};
 pub use geo_map::{GeoArc, GeoMap, GeoPin, GeoPoint, geo_arc_control, project_equirectangular};
 pub use gradient_editor::{GradientEditor, GradientStop};

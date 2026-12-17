@@ -1484,25 +1484,37 @@ pub fn contribution_calendar(s: &App, cx: &Cx) -> El<App> {
         .build(s, cx)
 }
 
+pub(super) fn default_gantt_tasks() -> Vec<GanttTask> {
+    vec![
+        GanttTask::new("core", "Core and layout", 0.0, 1.8, 1.0)
+            .owner("Engine")
+            .tone(Tone::Success),
+        GanttTask::new("kit", "Kit components", 1.1, 3.2, 0.82)
+            .owner("Design")
+            .depends_on("core")
+            .tone(Tone::Accent),
+        GanttTask::new("audit", "Visual QA", 2.4, 3.9, 0.45)
+            .owner("Perf")
+            .depends_on("kit")
+            .tone(Tone::Warning),
+        GanttTask::milestone("ship", "v1.0 release", 3.85)
+            .owner("Release")
+            .depends_on("audit")
+            .tone(Tone::Danger),
+    ]
+}
+
 pub fn gantt_chart(s: &App, cx: &Cx) -> El<App> {
     let d = &s.forms_data.data;
-    let chart = GanttChart::new(
+    let t = cx.theme();
+    let zoom_pick = Segmented::new("gantt-zoom", "Zoom", ["Fit", "Expanded"])
+        .selected(Some(d.gantt_zoom))
+        .on_select(|s: &mut App, _, i| st(s).gantt_zoom = i)
+        .build(cx);
+    let mut builder = GanttChart::new(
         "gantt-chart-demo",
         ["W1", "W2", "W3", "W4"],
-        [
-            GanttTask::new("core", "Core and layout", 0.0, 1.8, 1.0)
-                .owner("Engine")
-                .tone(Tone::Success),
-            GanttTask::new("kit", "Kit components", 1.1, 3.2, 0.82)
-                .owner("Design")
-                .tone(Tone::Accent),
-            GanttTask::new("audit", "Visual QA", 2.4, 3.9, 0.45)
-                .owner("Perf")
-                .tone(Tone::Warning),
-            GanttTask::milestone("ship", "v1.0 release", 3.85)
-                .owner("Release")
-                .tone(Tone::Danger),
-        ],
+        d.gantt_tasks.clone(),
     )
     .today(2.65)
     .selected(d.gantt.clone())
@@ -1510,24 +1522,64 @@ pub fn gantt_chart(s: &App, cx: &Cx) -> El<App> {
         say(s, "gantt-chart", format!("Selected task {id}"));
         st(s).gantt = Some(id);
     })
-    .build(cx);
+    .on_move(|s: &mut App, _, id, ns, ne| {
+        if let Some(tk) = st(s).gantt_tasks.iter_mut().find(|tk| tk.id == id) {
+            tk.start = ns;
+            tk.end = ne;
+            let msg = format!("Moved {} to W{:.2}–W{:.2}", tk.name, ns + 1.0, ne + 1.0);
+            say(s, "gantt-chart", msg);
+        }
+    })
+    .on_resize(|s: &mut App, _, id, ns, ne| {
+        if let Some(tk) = st(s).gantt_tasks.iter_mut().find(|tk| tk.id == id) {
+            tk.start = ns;
+            tk.end = ne;
+            let msg = format!("Resized {} ({:.2}–{:.2})", tk.name, ns + 1.0, ne + 1.0);
+            say(s, "gantt-chart", msg);
+        }
+    })
+    .on_progress(|s: &mut App, _, id, p| {
+        if let Some(tk) = st(s).gantt_tasks.iter_mut().find(|tk| tk.id == id) {
+            tk.progress = p;
+            let msg = format!("{} at {:.0}%", tk.name, p * 100.0);
+            say(s, "gantt-chart", msg);
+        }
+    });
+    if d.gantt_zoom == 1 {
+        builder = builder.bucket_width(220.0);
+    }
+    let chart = col()
+        .w_full()
+        .gap(t.spacing.s3)
+        .child(row().child(zoom_pick))
+        .child(builder.build(cx));
     DocPage::of("gantt-chart")
         .example(
             Example::new(
                 "gantt-chart-basic",
-                "Tasks, progress and a milestone",
-                with_note(cx, chart, note(s, cx, "gantt-chart", "Click a task.")),
+                "Tasks, dependencies, direct drag & milestones",
+                with_note(
+                    cx,
+                    chart,
+                    note(
+                        s,
+                        cx,
+                        "gantt-chart",
+                        "Drag bars to shift, drag edges to resize, or drag the progress handle.",
+                    ),
+                ),
             )
-            .description("Bars run from start to end in bucket units, filled to their progress; the line is today.")
+            .description("Bars run from start to end in bucket units with orthogonal dependency arrows, draggable rescheduling, edge resizing, and live progress scrubbing.")
             .code(
                 r#"GanttChart::new("roadmap", ["W1", "W2", "W3", "W4"], [
     GanttTask::new("core", "Core and layout", 0.0, 1.8, 1.0).owner("Engine").tone(Tone::Success),
-    GanttTask::new("kit", "Kit components", 1.1, 3.2, 0.82).owner("Design"),
-    GanttTask::milestone("ship", "v1.0 release", 3.85).tone(Tone::Danger),
+    GanttTask::new("kit", "Kit components", 1.1, 3.2, 0.82).owner("Design").depends_on("core"),
+    GanttTask::milestone("ship", "v1.0 release", 3.85).depends_on("kit").tone(Tone::Danger),
 ])
 .today(2.65)
-.selected(s.task.clone())
-.on_select(|s: &mut App, _, id| s.task = Some(id))
+.on_move(|s: &mut App, _, id, ns, ne| s.move_task(id, ns, ne))
+.on_resize(|s: &mut App, _, id, ns, ne| s.resize_task(id, ns, ne))
+.on_progress(|s: &mut App, _, id, p| s.set_progress(id, p))
 .build(cx)"#,
             ),
         )

@@ -21,7 +21,7 @@ const DAYS: [(&str, &str); 7] = [
 const TODAY: usize = 2;
 const NOW: f32 = 14.25;
 
-fn events() -> Vec<CalendarEvent> {
+pub(super) fn default_events() -> Vec<CalendarEvent> {
     vec![
         CalendarEvent::new("standup-mon", 0, 9.0, 9.5, "Standup").tone(Tone::Neutral),
         CalendarEvent::new("tokens", 0, 10.0, 11.5, "Design token review")
@@ -53,7 +53,7 @@ pub fn calendar_schedule(s: &App, cx: &Cx) -> El<App> {
     let d = &s.forms_data.data;
     let t = cx.theme();
     let day_view = d.schedule_view == 1;
-    let all = events();
+    let all = &d.schedule_events;
     let (days, shown): (Vec<ScheduleDay>, Vec<CalendarEvent>) = if day_view {
         let (w, n) = DAYS[TODAY];
         (
@@ -83,6 +83,15 @@ pub fn calendar_schedule(s: &App, cx: &Cx) -> El<App> {
             d.schedule_view = i;
         })
         .build(cx);
+    let density = Segmented::new(
+        "calendar-schedule-density",
+        "Hour density",
+        ["Compact", "Standard", "Tall"],
+    )
+    .selected(Some(d.schedule_density))
+    .on_select(|s: &mut App, _, i| st(s).schedule_density = i)
+    .build(cx);
+    let hour_h = [38.0, 52.0, 68.0][d.schedule_density.min(2)];
     let label = if day_view {
         "Wednesday 9 December"
     } else {
@@ -90,15 +99,55 @@ pub fn calendar_schedule(s: &App, cx: &Cx) -> El<App> {
     };
     let schedule = CalendarSchedule::new("calendar-schedule-demo", label, days, shown)
         .hours(8, 18)
+        .hour_height(hour_h)
         .now(if day_view { 0 } else { TODAY }, NOW)
         .selected(d.schedule_event.clone())
         .on_select(|s: &mut App, _, id| {
-            let title = events()
-                .into_iter()
+            let title = st(s)
+                .schedule_events
+                .iter()
                 .find(|e| e.id == id)
-                .map_or(String::new(), |e| e.title);
+                .map_or(String::new(), |e| e.title.clone());
             st(s).schedule_event = Some(id);
             say(s, "calendar-schedule", format!("Selected {title}"));
+        })
+        .on_move(move |s: &mut App, _, id, new_day, new_start, new_end| {
+            let target_day = if day_view { TODAY } else { new_day };
+            if let Some(ev) = st(s).schedule_events.iter_mut().find(|e| e.id == id) {
+                ev.day = target_day;
+                ev.start = new_start;
+                ev.end = new_end;
+                let msg = format!(
+                    "Moved {} to {} {:02}:{:02}",
+                    ev.title,
+                    DAYS[target_day].0,
+                    (new_start * 60.0).round() as i32 / 60,
+                    (new_start * 60.0).round() as i32 % 60,
+                );
+                say(s, "calendar-schedule", msg);
+            }
+        })
+        .on_resize(|s: &mut App, _, id, new_start, new_end| {
+            if let Some(ev) = st(s).schedule_events.iter_mut().find(|e| e.id == id) {
+                ev.start = new_start;
+                ev.end = new_end;
+                let msg = format!("Resized {} ({:.2}h)", ev.title, new_end - new_start);
+                say(s, "calendar-schedule", msg);
+            }
+        })
+        .on_slot_press(move |s: &mut App, _, slot_day, slot_h| {
+            let target_day = if day_view { TODAY } else { slot_day };
+            let d = st(s);
+            let n = d.schedule_next_id;
+            d.schedule_next_id += 1;
+            let id = format!("new-{n}");
+            let end = (slot_h + 1.0).min(18.0);
+            d.schedule_events.push(
+                CalendarEvent::new(id.clone(), target_day, slot_h, end, format!("Meeting #{n}"))
+                    .tone(Tone::Accent),
+            );
+            d.schedule_event = Some(id);
+            say(s, "calendar-schedule", format!("Added Meeting #{n}"));
         })
         .build(cx);
     let panel = switch_in(
@@ -115,14 +164,19 @@ pub fn calendar_schedule(s: &App, cx: &Cx) -> El<App> {
                 stack(
                     cx,
                     [
-                        row().child(view),
+                        row().gap(t.spacing.s2).child(view).child(density),
                         panel,
-                        note(s, cx, "calendar-schedule", "Press an event."),
+                        note(
+                            s,
+                            cx,
+                            "calendar-schedule",
+                            "Drag events to move, drag edges to resize, or click an empty slot to add.",
+                        ),
                     ],
                 ),
             )
             .description(
-                "Events from their start to their end on an hour grid, side by side where they overlap, with the time now marked.",
+                "Controlled hour-grid primitive (lightweight companion to the stateful Month/Week/Day/Agenda Calendar module). Drag events across hours or days, resize top/bottom edges on 15-minute snaps, or click an empty slot to schedule.",
             )
             .code(
                 r#"CalendarSchedule::new("schedule", "Week of 7 December", [
