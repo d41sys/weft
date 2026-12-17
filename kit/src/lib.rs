@@ -117,6 +117,7 @@ mod form;
 mod gantt;
 mod gauge;
 mod geo_map;
+mod git_tree;
 mod glyphs;
 mod gradient_editor;
 mod grid;
@@ -174,6 +175,7 @@ mod persona;
 mod popconfirm;
 mod popover;
 mod popup_list;
+mod pr_review;
 mod progress;
 mod prompt_grid;
 mod radio_cards;
@@ -412,6 +414,10 @@ pub use form::{Form, FormDensity, FormField, FormModel, form_rows};
 pub use gantt::{GanttChart, GanttTask, snap_gantt_unit};
 pub use gauge::{Gauge, Sparkline};
 pub use geo_map::{GeoArc, GeoMap, GeoPin, GeoPoint, geo_arc_control, project_equirectangular};
+pub use git_tree::{
+    CommitGraphLayout, CommitRowLayout, GitCommit, GitFileStatus, GitRef, GitRefKind,
+    GitStatusFile, GitTree, GitTreeLabels, layout_commit_graph,
+};
 pub use gradient_editor::{GradientEditor, GradientStop};
 pub use grid::{Grid, auto_fit_columns, masonry_columns};
 pub use header_menu::{HeaderMenu, HeaderMenuModel};
@@ -487,6 +493,11 @@ pub use persona::{Presence, User, UserSize, derive_initials};
 pub use popconfirm::Popconfirm;
 pub use popover::Popover;
 pub use popup_list::{PopupItem, PopupList};
+pub use pr_review::{
+    IssueDetail, IssueDetailLabels, IssueItem, IssueList, IssueListLabels, IssuePriority,
+    IssueState, PrChangedFile, PrCheck, PrCheckState, PrReview, PrReviewComment, PrReviewLabels,
+    PrReviewer, PrStatus, PrTab,
+};
 pub use progress::{ProgressBar, ProgressCircle, Skeleton, Spinner, SpinnerVariant};
 pub use prompt_grid::{PromptCard, PromptGrid};
 pub use radio_cards::{RadioCard, RadioCards};
@@ -827,6 +838,10 @@ pub mod dataviz {
     pub use crate::geo_map::{
         GeoArc, GeoMap, GeoPin, GeoPoint, geo_arc_control, project_equirectangular,
     };
+    pub use crate::git_tree::{
+        CommitGraphLayout, CommitRowLayout, GitCommit, GitFileStatus, GitRef, GitRefKind,
+        GitStatusFile, GitTree, GitTreeLabels, layout_commit_graph,
+    };
     pub use crate::heatmap::heat_level;
     pub use crate::heatmap::{ContributionCalendar, bucket_level};
     pub use crate::heatmap_grid::{Heatmap, HeatmapRow};
@@ -950,6 +965,11 @@ pub mod modules {
     pub use crate::node_graph::{GraphEdge, GraphNode, NodeGraph};
     pub use crate::og_card::{OgCard, OgData, OgDirection, OgPart, OgSize, og_host};
     pub use crate::page::Page;
+    pub use crate::pr_review::{
+        IssueDetail, IssueDetailLabels, IssueItem, IssueList, IssueListLabels, IssuePriority,
+        IssueState, PrChangedFile, PrCheck, PrCheckState, PrReview, PrReviewComment,
+        PrReviewLabels, PrReviewer, PrStatus, PrTab,
+    };
     pub use crate::prompt_grid::{PromptCard, PromptGrid};
     pub use crate::rich_text_editor::{
         RichAction, RichFormat, RichLayout, RichTextEditor, RichTextModel, RichTextToolbar,

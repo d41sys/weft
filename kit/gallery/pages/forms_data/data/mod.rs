@@ -13,7 +13,7 @@ use std::collections::BTreeSet;
 use weft::{Cx, El};
 use weft_kit::{
     CalendarEvent, ChartZoom, Comment, ContextAttachment, DiffModel, GanttTask, HealthCheck,
-    HealthState, LogLevel, SectionKind, Side, SliderModel, ViewportPreset,
+    HealthState, LogLevel, PrStatus, PrTab, SectionKind, Side, SliderModel, ViewportPreset,
 };
 
 use crate::App;
@@ -90,6 +90,12 @@ pub struct DataState {
     pub log_copied: Option<usize>,
     pub diff: DiffModel,
     pub next_comment: u64,
+    pub git_selected: Option<String>,
+    pub pr_tab: PrTab,
+    pub pr_status: PrStatus,
+    pub pr_active_file: usize,
+    pub pr_viewed: Vec<bool>,
+    pub pr_resolved: Vec<String>,
     pub legend_hidden: Vec<usize>,
     pub legend_active: Option<usize>,
     pub status: usize,
@@ -194,6 +200,12 @@ impl Default for DataState {
             log_copied: None,
             diff,
             next_comment: 2,
+            git_selected: Some("9f4a21c".into()),
+            pr_tab: PrTab::Conversation,
+            pr_status: PrStatus::Open,
+            pr_active_file: 0,
+            pr_viewed: vec![true, false],
+            pr_resolved: Vec::new(),
             legend_hidden: Vec::new(),
             legend_active: None,
             status: 0,

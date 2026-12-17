@@ -95,7 +95,7 @@ pub struct Diff<S> {
     data: Rc<DiffData>,
     comments: Rc<Vec<Comment>>,
     mode: DiffMode,
-    get_mut: ModelFn<S>,
+    get_mut: Option<ModelFn<S>>,
     labels: DiffLabels,
     height: Option<f32>,
     on_comment: Option<CommentFn<S>>,
@@ -121,7 +121,28 @@ impl<S: 'static> Diff<S> {
             data: Rc::clone(&model.data),
             comments: Rc::new(model.comments().to_vec()),
             mode: model.mode(),
-            get_mut: Rc::new(get_mut),
+            get_mut: Some(Rc::new(get_mut)),
+            labels: DiffLabels::default(),
+            height: None,
+            on_comment: None,
+            unfolded: model.unfolded.clone(),
+            counts: model.counts(),
+            title: None,
+            actions: Vec::new(),
+        }
+    }
+
+    /// A read-only diff named `label` of `model`, when the caller does not bind a mutable state
+    /// accessor for fold expansion.
+    pub fn readonly(key: impl Into<Key>, label: impl Into<String>, model: &DiffModel) -> Diff<S> {
+        Diff {
+            key: key.into(),
+            label: label.into(),
+            rows: Rc::clone(&model.rows),
+            data: Rc::clone(&model.data),
+            comments: Rc::new(model.comments().to_vec()),
+            mode: model.mode(),
+            get_mut: None,
             labels: DiffLabels::default(),
             height: None,
             on_comment: None,
@@ -313,7 +334,7 @@ struct View<S> {
     data: Rc<DiffData>,
     comments: Rc<Vec<Comment>>,
     mode: DiffMode,
-    get_mut: ModelFn<S>,
+    get_mut: Option<ModelFn<S>>,
     labels: DiffLabels,
     on_comment: Option<CommentFn<S>>,
     size: f32,
@@ -760,22 +781,24 @@ impl<S: 'static> View<S> {
             .cursor(Cursor::Pointer)
             .focusable()
             .focus_ring(c.focus_ring)
-            .unselectable()
-            .on_press_with(move |s, _| (this.get_mut)(s).expand(start))
-            .child(
-                row()
-                    .w(self.gutter_w * self.gutters() + MARK_W)
-                    .h_full()
-                    .shrink(0.0)
-                    .justify(Justify::Center)
-                    .align(Align::Center)
-                    .child(
-                        icon(Builtin::ChevronsUpDown)
-                            .size(14.0)
-                            .color(c.text_muted)
-                            .el(),
-                    ),
-            );
+            .unselectable();
+        if let Some(get_mut) = this.get_mut.as_ref().map(Rc::clone) {
+            fold = fold.on_press_with(move |s, _| get_mut(s).expand(start));
+        }
+        fold = fold.child(
+            row()
+                .w(self.gutter_w * self.gutters() + MARK_W)
+                .h_full()
+                .shrink(0.0)
+                .justify(Justify::Center)
+                .align(Align::Center)
+                .child(
+                    icon(Builtin::ChevronsUpDown)
+                        .size(14.0)
+                        .color(c.text_muted)
+                        .el(),
+                ),
+        );
         if let Some(h) = hunk {
             fold = fold.child(Self::hunk_text(t, h));
         }

@@ -176,17 +176,19 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,45
+  generic #content-scroll @272,60,816,828 sc=0,0,0,1252
    generic #content-top @272,60,816,0
-   generic @272,60,816,873
-    generic #page-diff @280,68,800,857
+   generic @272,60,816,2080
+    generic #page-diff @280,68,800,2064
      generic @280,68,800,92
       heading @280,68,800,34 t="Diff"
-      text @280,110,800,22 t="A diff of the two texts of a DiffModel, shown in the model's mode."
+      text @280,110,800,22 t="A diff of two texts, plus GitTree commit graphs and PrReview code review workspaces."
       generic @280,140,800,20
        generic @280,140,42.95,20
         text @289,143.5,24.95,13 t="Data"
        text @330.95,142,95.2,16 t="weft_kit::Diff"
+       text @434.15,142,115.6,16 t="weft_kit::GitTree"
+       text @557.75,142,122.4,16 t="weft_kit::PrReview"
      generic #diff-basic @280,184,800,741
       generic @301,205,758,60
        heading @301,205,758,22 t="Two versions of a file"
@@ -730,3 +732,222 @@ generic @0,0,1100,900
         image #diff-basic:code:header:chevron @313,879,14,14 deco
         text @335,878,712,16 t="Code"
        generic #diff-basic:code:wrap @301,904,758,0
+     generic #diff-git-tree @280,949,800,551
+      generic @301,970,758,60
+       heading @301,970,758,22 t="GitTree — commit DAG & working tree"
+       text @301,994,758,36 t="Interactive commit DAG with cubic Bezier branch/merge swimlanes, HEAD/branch/tag badges, and staged/unstaged working-tree changes."
+      generic @301,1042,758,389
+       generic @301,1042,758,389
+        region #diff-git-tree-view @301,1042,758,363 lb="Repository commit graph"
+         generic @302,1043,756,233
+          listitem #diff-git-tree-view:commit:9f4a21c @302,1043,756,38 lb="9f4a21c Merge pull request #523: PR review & issue tracker" tab
+           generic @302,1043,56,38
+            image @302,1043,56,38 deco trim_end=1 trim_start=0
+            image @302,1043,56,38 deco trim_end=1 trim_start=0
+            image @302,1043,56,38 deco trim_end=1 trim_start=0
+           generic @366,1054,530.07,16
+            generic @366,1054,52.78,16
+             image @372,1057,10,10 deco
+             text @387,1055.5,25.78,13 t="main"
+            generic @426.78,1054,86.94,16
+             image @432.78,1057,10,10 deco
+             text @447.78,1055.5,59.94,13 t="origin/main"
+            text @521.72,1054,374.35,16 t="Merge pull request #523: PR review & issue tracker"
+           generic @904.07,1055.5,141.93,13
+            text @904.07,1055.5,47.6,13 t="9f4a21c"
+            text @963.67,1055.5,26.2,13 t="Mara"
+            text @1001.87,1055.5,44.13,13 t="12m ago"
+          generic @302,1081,756,1
+          listitem #diff-git-tree-view:commit:4b8d19e @302,1082,756,38 lb="4b8d19e feat(kit): add PrReview and IssueList planning views" tab
+           generic @302,1082,56,38
+            image @302,1082,56,38 deco trim_end=1 trim_start=0
+            image @302,1082,56,38 deco trim_end=1 trim_start=0
+            image @302,1082,56,38 deco trim_end=1 trim_start=0
+           generic @366,1093,521.14,16
+            generic @366,1093,122.29,16
+             image @372,1096,10,10 deco
+             text @387,1094.5,95.29,13 t="feat/dev-planning"
+            text @496.29,1093,390.85,16 t="feat(kit): add PrReview and IssueList planning views"
+           generic @895.14,1094.5,150.86,13
+            text @895.14,1094.5,47.6,13 t="4b8d19e"
+            text @954.74,1094.5,33.16,13 t="Devon"
+            text @999.89,1094.5,46.11,13 t="42m ago"
+          generic @302,1120,756,1
+          listitem #diff-git-tree-view:commit:2e91f0b @302,1121,756,38 lb="2e91f0b feat(kit): add GitTree swimlane DAG layout" tab
+           generic @302,1121,56,38
+            image @302,1121,56,38 deco trim_end=1 trim_start=0
+            image @302,1121,56,38 deco trim_end=1 trim_start=0
+            image @302,1121,56,38 deco trim_end=1 trim_start=0
+           generic @366,1132,531.38,16
+            text @366,1132,531.38,16 t="feat(kit): add GitTree swimlane DAG layout"
+           generic @905.38,1133.5,140.62,13
+            text @905.38,1133.5,47.6,13 t="2e91f0b"
+            text @964.98,1133.5,33.16,13 t="Devon"
+            text @1010.14,1133.5,35.86,13 t="2h ago"
+          generic @302,1159,756,1
+          listitem #diff-git-tree-view:commit:7c18e0a @302,1160,756,38 lb="7c18e0a perf(gfx): translation-invariant path mask cache" tab
+           generic @302,1160,56,38
+            image @302,1160,56,38 deco trim_end=1 trim_start=0
+            image @302,1160,56,38 deco trim_end=1 trim_start=0
+           generic @366,1171,538.18,16
+            generic @366,1171,60.34,16
+             image @372,1174,10,10 deco
+             text @387,1172.5,33.34,13 t="v0.4.2"
+            text @434.34,1171,469.83,16 t="perf(gfx): translation-invariant path mask cache"
+           generic @912.18,1172.5,133.82,13
+            text @912.18,1172.5,47.6,13 t="7c18e0a"
+            text @971.78,1172.5,26.2,13 t="Mara"
+            text @1009.98,1172.5,36.02,13 t="5h ago"
+          generic @302,1198,756,1
+          listitem #diff-git-tree-view:commit:1a04d5c @302,1199,756,38 lb="1a04d5c fix(kit): stabilize dropdown hover anchor" tab
+           generic @302,1199,56,38
+            image @302,1199,56,38 deco trim_end=1 trim_start=0
+            image @302,1199,56,38 deco trim_end=1 trim_start=0
+           generic @366,1210,538.81,16
+            text @366,1210,538.81,16 t="fix(kit): stabilize dropdown hover anchor"
+           generic @912.81,1211.5,133.19,13
+            text @912.81,1211.5,47.6,13 t="1a04d5c"
+            text @972.41,1211.5,26.98,13 t="Hana"
+            text @1011.39,1211.5,34.61,13 t="1d ago"
+          generic @302,1237,756,1
+          listitem #diff-git-tree-view:commit:0e82b41 @302,1238,756,38 lb="0e82b41 chore: initial design-system foundation" tab
+           generic @302,1238,56,38
+            image @302,1238,56,38 deco trim_end=1 trim_start=0
+            image @302,1238,56,38 deco trim_end=1 trim_start=0
+           generic @366,1249,537.8,16
+            text @366,1249,537.8,16 t="chore: initial design-system foundation"
+           generic @911.8,1250.5,134.2,13
+            text @911.8,1250.5,47.6,13 t="0e82b41"
+            text @971.39,1250.5,26.2,13 t="Mara"
+            text @1009.59,1250.5,36.41,13 t="3d ago"
+         generic @302,1276,756,1
+         generic @302,1277,756,127
+          text @314,1289,732,13 t="Working tree"
+          listitem #diff-git-tree-view:file:kit/src/git_tree.rs @314,1306,732,26 lb="kit/src/git_tree.rs" tab
+           text @322,1312.5,14,13 t="A"
+           image @344,1312.5,13,13 deco
+           text @365,1312.5,637.8,13 t="kit/src/git_tree.rs"
+           text @1010.8,1312.5,27.2,13 t="+412"
+          listitem #diff-git-tree-view:file:kit/src/pr_review.rs @314,1336,732,26 lb="kit/src/pr_review.rs" tab
+           text @322,1342.5,14,13 t="M"
+           image @344,1342.5,13,13 deco
+           text @365,1342.5,609.4,13 t="kit/src/pr_review.rs"
+           text @982.4,1342.5,27.2,13 t="+284"
+           text @1017.6,1342.5,20.4,13 t="-19"
+          listitem #diff-git-tree-view:file:core/src/icon.rs @314,1366,732,26 lb="core/src/icon.rs" tab
+           text @322,1372.5,14,13 t="M"
+           image @344,1372.5,13,13 deco
+           text @365,1372.5,651.4,13 t="core/src/icon.rs"
+           text @1024.4,1372.5,13.6,13 t="+4"
+        text #diff-git-note @301,1413,758,18 t="Select any commit or working-tree file."
+      generic #diff-git-tree:code @301,1443,758,36
+       button #diff-git-tree:code:header @301,1443,758,36 lb="Code" tab
+        image #diff-git-tree:code:header:chevron @313,1454,14,14 deco
+        text @335,1453,712,16 t="Code"
+       generic #diff-git-tree:code:wrap @301,1479,758,0
+     generic #diff-pr-review @280,1524,800,608
+      generic @301,1545,758,60
+       heading @301,1545,758,22 t="PrReview — code review workspace"
+       text @301,1569,758,36 t="End-to-end pull request review module combining header actions, review threads with inline code suggestions, commit DAG, CI checks, and viewed-file diff tracking."
+      generic @301,1617,758,446
+       generic @301,1617,758,446
+        region #diff-pr-workspace @301,1617,758,420 lb="Pull request review"
+         generic @302,1618,756,84
+          generic @314,1630,732,36
+           generic @314,1638,62.66,20
+            image @323,1642.5,11,11 deco
+            text @339,1641.5,28.66,13 t="Open"
+           text @384.66,1630,287.03,36 t="Add GitTree, PrReview, and Issue planning components"
+           text @679.69,1640,32.14,16 t="#523"
+           button #diff-pr-workspace:req-changes @719.84,1632,130.92,32 lb="Request changes" tab
+            text @731.84,1640,106.92,16 t="Request changes"
+           button #diff-pr-workspace:approve @858.76,1632,95.85,32 lb="Approve" tab
+            image @870.76,1641,14,14 deco
+            text @890.76,1640,51.85,16 t="Approve"
+           button #diff-pr-workspace:merge @962.6,1632,83.4,32 lb="Merge" tab
+            image @974.6,1641,14,14 deco
+            text @994.6,1640,39.4,16 t="Merge"
+          generic @314,1674,732,16
+           text @314,1675.5,33.79,13 t="Devon"
+           generic @355.79,1674,122.29,16
+            image @361.79,1677,10,10 deco
+            text @376.79,1675.5,95.29,13 t="feat/dev-planning"
+           text @486.07,1675.5,13.6,13 t="->"
+           generic @507.67,1674,52.78,16
+            image @513.67,1677,10,10 deco
+            text @528.67,1675.5,25.78,13 t="main"
+           text @568.45,1675.5,20.4,13 t="+22"
+           text @596.85,1675.5,13.6,13 t="-4"
+           generic @618.45,1674,53.82,16
+            image @624.45,1677,10,10 deco
+            text @639.45,1675.5,26.82,13 t="Mara"
+           generic @680.26,1674,54.63,16
+            image @686.26,1677,10,10 deco
+            text @701.26,1675.5,27.63,13 t="Hana"
+         generic @302,1702,756,35
+          tablist #diff-pr-workspace:tabs @302,1702,756,34 lb="Pull request sections"
+           tab #diff-pr-workspace:tabs:0 @302,1702,126.32,34 lb="Conversation" tab
+            generic @302,1706,126.32,24
+             text @302,1706,99.45,24 t="Conversation"
+             generic @401.45,1710,18.86,16
+              text @407.45,1711.5,6.86,13 t="2"
+            generic #diff-pr-workspace:tabs:0:bar @302,1734,126.32,2
+           tab #diff-pr-workspace:tabs:1 @432.32,1702,114.05,34 lb="Commits"
+            generic @432.32,1706,114.05,24
+             image @440.32,1712,12,12 deco
+             text @452.32,1706,67.19,24 t="Commits"
+             generic @519.51,1710,18.86,16
+              text @525.51,1711.5,6.86,13 t="2"
+            generic @432.32,1734,114.05,2
+           tab #diff-pr-workspace:tabs:2 @550.37,1702,105.01,34 lb="Checks"
+            generic @550.37,1706,105.01,24
+             image @558.37,1712,12,12 deco
+             text @570.37,1706,57.88,24 t="Checks"
+             generic @628.25,1710,19.13,16
+              text @634.25,1711.5,7.13,13 t="3"
+            generic @550.37,1734,105.01,2
+           tab #diff-pr-workspace:tabs:3 @659.38,1702,87.51,34 lb="Files"
+            generic @659.38,1706,87.51,24
+             image @667.38,1712,12,12 deco
+             text @679.38,1706,40.65,24 t="Files"
+             generic @720.03,1710,18.86,16
+              text @726.03,1711.5,6.86,13 t="2"
+            generic @659.38,1734,87.51,2
+          generic @302,1736,756,1
+         generic @302,1737,756,299
+          text @314,1749,732,32 t="Introduces commit graph visualization, a 4-tab pull request review workspace with inline suggestions, and sprint issue tracking."
+          generic #diff-pr-workspace:cm:c1 @314,1793,732,145
+           generic @327,1806,706,24
+            image @327,1807,22,22 lb="Mara Chen"
+             generic @327,1807,22,22
+              text @328.99,1811.5,18.02,13 t="MC"
+            text @357,1811.5,58.56,13 t="Mara Chen"
+            text @423.56,1811.5,44.52,13 t="18m ago"
+            generic @476.07,1810,94.42,16
+             text @482.07,1811.5,82.42,13 t="src/cache.rs:14"
+            generic @578.49,1818,388.67,0
+            button #diff-pr-workspace:resolve:c1 @975.16,1806,57.84,24 lb="Resolve" tab
+             text @983.16,1811.5,41.84,13 t="Resolve"
+           text @327,1838,706,16 t="Keep the trunk straight on lane 0 when a feature branch merges back."
+           generic @327,1862,706,63
+            text @336,1871,688,13 t="if let Some(ex) = existing.filter(|&ex| pi > 0 || ex < lane) {"
+            generic @336,1892,688,24
+             button #diff-pr-workspace:apply:c1 @914.66,1892,109.34,24 lb="Apply suggestion" tab
+              text @922.66,1897.5,93.34,13 t="Apply suggestion"
+          generic #diff-pr-workspace:cm:c2 @314,1950,732,74
+           generic @327,1963,706,24
+            image @327,1964,22,22 lb="Hana Sato"
+             generic @327,1964,22,22
+              text @330.07,1968.5,15.85,13 t="HS"
+            text @357,1968.5,55.89,13 t="Hana Sato"
+            text @420.89,1968.5,39.33,13 t="6m ago"
+            generic @468.22,1975,498.95,0
+            button #diff-pr-workspace:resolve:c2 @975.16,1963,57.84,24 lb="Resolve" tab
+             text @983.16,1968.5,41.84,13 t="Resolve"
+           text @327,1995,706,16 t="Looks super crisp! Verified dark-mode border contrast on the viewed checkbox."
+        text #diff-pr-note @301,2045,758,18 t="Switch between Conversation, Commits, Checks, and Files."
+      generic #diff-pr-review:code @301,2075,758,36
+       button #diff-pr-review:code:header @301,2075,758,36 lb="Code" tab
+        image #diff-pr-review:code:header:chevron @313,2086,14,14 deco
+        text @335,2085,712,16 t="Code"
+       generic #diff-pr-review:code:wrap @301,2111,758,0
