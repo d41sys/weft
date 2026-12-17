@@ -162,6 +162,94 @@ pub enum BackgroundVariant {
     /// A glow of the accent (as [`Glow`](Self::Glow)) over a faint grid that follows the pointer once bound to an
     /// [`FxPointer`] ([`Background::follow`]); it rests at the top while the pointer is away.
     Spotlight,
+    /// Architectural plus (`+`) crosshairs spaced across the surface, fading softly from the middle.
+    PlusGrid,
+    /// Concentric circular rings radiating from the center, fading softly toward the edges.
+    Concentric,
+    /// Subtle geometric honeycomb hexagonal grid fading softly from the middle.
+    HexGrid,
+    /// Layered multi-hue northern-lights ribbons sweeping gently across the top band.
+    Aurora,
+    /// Clean evenly spaced vertical architectural bands fading softly toward the bottom.
+    Stripes,
+}
+
+/// A field of crisp `+` crosshairs spaced `spacing` px apart with half-arm `arm` px.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PlusLayer {
+    /// Distance between crosshairs, px.
+    pub spacing: f32,
+    /// Half-length of each arm, px.
+    pub arm: f32,
+    /// Stroke thickness, px.
+    pub thickness: f32,
+    /// Colour of the crosshairs (theme's strong line when `None`).
+    pub color: Option<Color>,
+    /// Opacity, `0.0..=1.0`.
+    pub opacity: f32,
+}
+
+impl Default for PlusLayer {
+    fn default() -> Self {
+        PlusLayer {
+            spacing: 28.0,
+            arm: 3.5,
+            thickness: 1.0,
+            color: None,
+            opacity: 0.85,
+        }
+    }
+}
+
+/// Concentric rings `step` px apart around `(at.0, at.1)` (fractions of the box).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RingsLayer {
+    /// Centre as fractions of `(w, h)`.
+    pub at: (f32, f32),
+    /// Radial step between successive rings, px.
+    pub step: f32,
+    /// Stroke thickness, px.
+    pub thickness: f32,
+    /// Colour of the rings (theme's line when `None`).
+    pub color: Option<Color>,
+    /// Opacity, `0.0..=1.0`.
+    pub opacity: f32,
+}
+
+impl Default for RingsLayer {
+    fn default() -> Self {
+        RingsLayer {
+            at: (0.5, 0.5),
+            step: 36.0,
+            thickness: 1.0,
+            color: None,
+            opacity: 0.9,
+        }
+    }
+}
+
+/// A flat-topped honeycomb hex lattice with circumradius `radius` px.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HexLayer {
+    /// Circumradius of each hexagon, px.
+    pub radius: f32,
+    /// Stroke thickness, px.
+    pub thickness: f32,
+    /// Colour of the edges (theme's line when `None`).
+    pub color: Option<Color>,
+    /// Opacity, `0.0..=1.0`.
+    pub opacity: f32,
+}
+
+impl Default for HexLayer {
+    fn default() -> Self {
+        HexLayer {
+            radius: 24.0,
+            thickness: 1.0,
+            color: None,
+            opacity: 0.8,
+        }
+    }
 }
 
 /// The centres of the dots of a field `spacing` px apart over `w` × `h` px, starting half a
@@ -261,6 +349,67 @@ pub(crate) fn lines_path(w: f32, h: f32, spacing: f32, angle: f32) -> Path {
     p
 }
 
+/// Plus (`+`) crosshairs over `w` × `h` px, as one path.
+pub(crate) fn plus_grid_path(w: f32, h: f32, spacing: f32, arm: f32) -> Path {
+    let s = spacing.max(4.0);
+    let a = arm.max(1.0);
+    let mut p = Path::new();
+    for c in dot_centres(w, h, s) {
+        p.move_to(Point::new(c.x - a, c.y))
+            .line_to(Point::new(c.x + a, c.y));
+        p.move_to(Point::new(c.x, c.y - a))
+            .line_to(Point::new(c.x, c.y + a));
+    }
+    p
+}
+
+/// Concentric circular rings `step` px apart centred at `(cx, cy)` covering `w` × `h` px.
+pub(crate) fn concentric_path(w: f32, h: f32, at: (f32, f32), step: f32) -> Path {
+    let s = step.max(4.0);
+    let center = Point::new(w * at.0, h * at.1);
+    let max_r = center.x.max(w - center.x).hypot(center.y.max(h - center.y));
+    let mut p = Path::new();
+    let mut r = s;
+    while r <= max_r + s {
+        p.move_to(Point::new(center.x + r, center.y));
+        p.arc(center, r, r, 0.0, std::f32::consts::TAU);
+        p.close();
+        r += s;
+    }
+    p
+}
+
+/// Honeycomb hexagonal grid of circumradius `radius` px over `w` × `h` px.
+pub(crate) fn hex_grid_path(w: f32, h: f32, radius: f32) -> Path {
+    let r = radius.max(6.0);
+    let dx = 1.5 * r;
+    let dy = r * 3.0_f32.sqrt();
+    let cols = (w / dx).ceil() as i32 + 2;
+    let rows = (h / dy).ceil() as i32 + 2;
+    let mut p = Path::new();
+    for col_i in -1..=cols {
+        let cx = col_i as f32 * dx;
+        let y_off = if col_i.rem_euclid(2) == 1 {
+            dy * 0.5
+        } else {
+            0.0
+        };
+        for row_i in -1..=rows {
+            let cy = row_i as f32 * dy + y_off;
+            for side in 0..6 {
+                let a0 = (side as f32) * std::f32::consts::FRAC_PI_3;
+                let a1 = ((side + 1) as f32) * std::f32::consts::FRAC_PI_3;
+                // Draw only the 3 unique edges per cell (sides 0, 1, 2) to avoid double strokes.
+                if side < 3 {
+                    p.move_to(Point::new(cx + r * a0.cos(), cy + r * a0.sin()))
+                        .line_to(Point::new(cx + r * a1.cos(), cy + r * a1.sin()));
+                }
+            }
+        }
+    }
+    p
+}
+
 /// A pattern path stretched over `w` × `h` px at the top left of what it is in.
 pub(crate) fn pattern<S>(p: Path, w: f32, h: f32) -> El<S> {
     path(p)
@@ -290,7 +439,11 @@ pub struct Background<S> {
     grid: Option<GridLayer>,
     lines: Option<LinesLayer>,
     grain: Option<GrainLayer>,
+    plus: Option<PlusLayer>,
+    rings: Option<RingsLayer>,
+    hex: Option<HexLayer>,
     mask: Option<(f32, f32, f32)>,
+    linear_mask: Option<(f32, f32, f32)>,
     pointer: Option<(FxPointer, PointerGet<S>)>,
     radius: f32,
     children: Vec<El<S>>,
@@ -309,7 +462,11 @@ impl<S: 'static> Background<S> {
             grid: None,
             lines: None,
             grain: None,
+            plus: None,
+            rings: None,
+            hex: None,
             mask: None,
+            linear_mask: None,
             pointer: None,
             radius: 0.0,
             children: Vec::new(),
@@ -366,10 +523,37 @@ impl<S: 'static> Background<S> {
         self
     }
 
+    /// Adds a field of `+` crosshairs.
+    pub fn plus(mut self, layer: PlusLayer) -> Self {
+        self.plus = Some(layer);
+        self
+    }
+
+    /// Adds concentric circular rings.
+    pub fn rings(mut self, layer: RingsLayer) -> Self {
+        self.rings = Some(layer);
+        self
+    }
+
+    /// Adds a honeycomb hex lattice.
+    pub fn hex(mut self, layer: HexLayer) -> Self {
+        self.hex = Some(layer);
+        self
+    }
+
     /// The layers fade out from a circle `radius` px round `(x, y)` (fractions of the
     /// background).
     pub fn mask(mut self, x: f32, y: f32, radius: f32) -> Self {
         self.mask = Some((x, y, radius));
+        self.linear_mask = None;
+        self
+    }
+
+    /// The layers fade out along a line at `angle` degrees clockwise from up, solid until `from`
+    /// and gone by `to` (`0.0..=1.0`).
+    pub fn mask_linear(mut self, angle: f32, from: f32, to: f32) -> Self {
+        self.linear_mask = Some((angle, from.clamp(0.0, 1.0), to.clamp(0.0, 1.0)));
+        self.mask = None;
         self
     }
 
@@ -470,6 +654,49 @@ impl<S: 'static> Background<S> {
                 let at = self.pointer.and_then(|(p, _)| p.at()).unwrap_or(SPOT_REST);
                 self.mask.get_or_insert((at.0, at.1, SPOT_RADIUS));
             }
+            BackgroundVariant::PlusGrid => {
+                self.plus.get_or_insert(PlusLayer::default());
+                if self.linear_mask.is_none() {
+                    self.mask.get_or_insert((0.5, 0.5, reach * 0.58));
+                }
+            }
+            BackgroundVariant::Concentric => {
+                self.rings.get_or_insert(RingsLayer::default());
+                if self.linear_mask.is_none() {
+                    self.mask.get_or_insert((0.5, 0.5, reach * 0.58));
+                }
+            }
+            BackgroundVariant::HexGrid => {
+                self.hex.get_or_insert(HexLayer::default());
+                if self.linear_mask.is_none() {
+                    self.mask.get_or_insert((0.5, 0.5, reach * 0.58));
+                }
+            }
+            BackgroundVariant::Aurora => {
+                if self.gradients.is_empty() {
+                    let a = if dark { 0.18 } else { 0.24 };
+                    self.gradients
+                        .push(glow((0.2, 0.05), family[0].with_alpha(a), 0.72));
+                    self.gradients
+                        .push(glow((0.55, 0.12), family[1].with_alpha(a * 0.85), 0.68));
+                    self.gradients
+                        .push(glow((0.88, 0.08), family[2].with_alpha(a * 0.75), 0.62));
+                }
+                if self.mask.is_none() {
+                    self.linear_mask.get_or_insert((180.0, 0.35, 1.0));
+                }
+            }
+            BackgroundVariant::Stripes => {
+                self.lines.get_or_insert(LinesLayer {
+                    spacing: 24.0,
+                    angle: 0.0,
+                    opacity: 0.75,
+                    ..LinesLayer::default()
+                });
+                if self.mask.is_none() {
+                    self.linear_mask.get_or_insert((180.0, 0.25, 1.0));
+                }
+            }
         }
         self
     }
@@ -529,12 +756,38 @@ impl<S: 'static> Background<S> {
                     .opacity(g.opacity.clamp(0.0, 1.0)),
             );
         }
-        let layers = match me.mask {
-            Some((x, y, r)) => Mask::radial(format!("{k}:mask"), w, h, layers)
+        if let Some(pl) = me.plus {
+            layers = layers.child(
+                pattern(plus_grid_path(w, h, pl.spacing, pl.arm), w, h)
+                    .path_stroke(pl.color.unwrap_or(c.line_strong), pl.thickness.max(0.25))
+                    .opacity(pl.opacity.clamp(0.0, 1.0)),
+            );
+        }
+        if let Some(rg) = me.rings {
+            layers = layers.child(
+                pattern(concentric_path(w, h, rg.at, rg.step), w, h)
+                    .path_stroke(rg.color.unwrap_or(c.line), rg.thickness.max(0.25))
+                    .opacity(rg.opacity.clamp(0.0, 1.0)),
+            );
+        }
+        if let Some(hx) = me.hex {
+            layers = layers.child(
+                pattern(hex_grid_path(w, h, hx.radius), w, h)
+                    .path_stroke(hx.color.unwrap_or(c.line), hx.thickness.max(0.25))
+                    .opacity(hx.opacity.clamp(0.0, 1.0)),
+            );
+        }
+        let layers = match (me.mask, me.linear_mask) {
+            (Some((x, y, r)), _) => Mask::radial(format!("{k}:mask"), w, h, layers)
                 .at(x, y)
                 .radius(r)
                 .build(cx),
-            None => layers,
+            (None, Some((angle, from, to))) => {
+                Mask::linear(format!("{k}:mask"), w, h, angle, layers)
+                    .fade(from, to)
+                    .build(cx)
+            }
+            (None, None) => layers,
         };
         let mut back = el()
             .absolute()
@@ -542,8 +795,9 @@ impl<S: 'static> Background<S> {
             .top(0.0)
             .a11y_hidden(true)
             .child(layers);
-        if me.variant == Some(BackgroundVariant::Spotlight) {
-            // The glow of the spotlight, over the grid it shows and moved on a spring.
+        let follow_spot = me.variant == Some(BackgroundVariant::Spotlight) || me.pointer.is_some();
+        if follow_spot {
+            // The glow of the spotlight, over the pattern and moved on a spring.
             let at = me.pointer.and_then(|(p, _)| p.at());
             let (fx, fy) = at.unwrap_or(SPOT_REST);
             let r = SPOT_RADIUS * 1.2;
@@ -569,9 +823,7 @@ impl<S: 'static> Background<S> {
             .clip()
             .child(back)
             .child(col().w_full().h_full().children(me.children));
-        if let Some((_, get)) = me.pointer
-            && me.variant == Some(BackgroundVariant::Spotlight)
-        {
+        if let Some((_, get)) = me.pointer {
             // The view runs again only when the pointer comes into another zone.
             out = out
                 .on_pointer_move_with(move |s, a, p| {
@@ -637,5 +889,15 @@ mod tests {
         assert!(b.x >= 0.0 && b.y >= 0.0 && b.x + b.w <= 200.0 && b.y + b.h <= 100.0);
         assert!(b.w > 190.0 && b.h > 90.0, "specks reach every edge: {b:?}");
         assert!(grain_path(200.0, 100.0, 1.0, 0.0).is_empty());
+    }
+
+    #[test]
+    fn plus_concentric_and_hex_patterns_generate_non_empty_bounds() {
+        let pb = plus_grid_path(160.0, 120.0, 28.0, 3.5).bounds();
+        assert!(pb.w > 100.0 && pb.h > 80.0);
+        let cb = concentric_path(160.0, 120.0, (0.5, 0.5), 32.0).bounds();
+        assert!(cb.w >= 120.0 && cb.h >= 120.0);
+        let hb = hex_grid_path(160.0, 120.0, 24.0).bounds();
+        assert!(hb.w >= 160.0 && hb.h >= 120.0);
     }
 }

@@ -17,6 +17,18 @@ pub enum BannerVariant {
     Tinted,
     /// Raised card surface with a neutral border and a crisp 2 px vertical left tone rule.
     Callout,
+    /// High-emphasis solid semantic fill with contrasting inverted text and controls.
+    Solid,
+    /// Transparent surface framed by a crisp semantic tone border.
+    Outline,
+    /// Quiet borderless semantic wash for low-noise inline notices.
+    Soft,
+    /// Raised card surface crowned with a crisp 2.5 px top tone accent bar.
+    TopRule,
+    /// Full-bleed square-corner announcement strip with subtle top and bottom hairline rules.
+    Ribbon,
+    /// Dense single-line inline notice with compact vertical padding and small text.
+    Compact,
 }
 
 /// A banner: an inline message of a severity (the tone: accent or
@@ -34,6 +46,7 @@ pub struct Banner<S> {
     message: String,
     children: Vec<El<S>>,
     action: Option<(String, Action<S>)>,
+    secondary_action: Option<(String, Action<S>)>,
     dismiss: Option<(String, Action<S>)>,
 }
 
@@ -50,6 +63,7 @@ impl<S: 'static> Banner<S> {
             message: message.into(),
             children: Vec::new(),
             action: None,
+            secondary_action: None,
             dismiss: None,
         }
     }
@@ -102,6 +116,16 @@ impl<S: 'static> Banner<S> {
         f: impl Fn(&mut S, &mut Act) + 'static,
     ) -> Self {
         self.action = Some((label.into(), Rc::new(f)));
+        self
+    }
+
+    /// Adds a secondary ghost action button beside the primary action.
+    pub fn secondary_action(
+        mut self,
+        label: impl Into<String>,
+        f: impl Fn(&mut S, &mut Act) + 'static,
+    ) -> Self {
+        self.secondary_action = Some((label.into(), Rc::new(f)));
         self
     }
 
@@ -168,6 +192,15 @@ impl<S: 'static> Banner<S> {
                 .align(Align::Center)
                 .gap(t.spacing.s2)
                 .child(head_left);
+            if let Some((label, f)) = self.secondary_action {
+                head = head.child(
+                    Button::new(format!("{key}:secondary"), label)
+                        .variant(ButtonVariant::Ghost)
+                        .size(ButtonSize::Small)
+                        .on_press(move |s, a| f(s, a))
+                        .build(cx),
+                );
+            }
             if let Some((label, f)) = self.action {
                 head = head.child(action_button(cx, format!("{key}:action"), label, tone, f));
             }
@@ -201,71 +234,166 @@ impl<S: 'static> Banner<S> {
             );
         }
 
-        let mark = glyph.map(|g| tone_mark(g, ink));
-        let mut words = col().grow(1.0).gap(2.0);
+        let solid = self.variant == BannerVariant::Solid;
+        let compact =
+            self.variant == BannerVariant::Compact || self.variant == BannerVariant::Ribbon;
+        let on_solid = if self.tone == Tone::Neutral {
+            c.page
+        } else {
+            weft::Color::WHITE
+        };
+        let glyph_ink = if solid { on_solid } else { ink };
+        let title_ink = if solid { on_solid } else { c.text_strong };
+        let body_ink = if solid {
+            on_solid.with_alpha(0.92)
+        } else {
+            c.text_body
+        };
+        let body_size = if compact {
+            t.text.xs.size
+        } else {
+            t.text.sm.size
+        };
+        let mark = glyph.map(|g| {
+            if compact {
+                icon(g).size(14.0).color(glyph_ink).el().shrink(0.0)
+            } else {
+                tone_mark(g, glyph_ink)
+            }
+        });
+        let mut words = col().grow(1.0).min_w(0.0).gap(2.0);
         if let Some(title) = self.title {
             words = words.child(
                 text(title)
-                    .font_size(t.text.sm.size)
+                    .font_size(body_size)
                     .weight(t.text.weight.medium)
-                    .color(c.text_strong),
+                    .color(title_ink),
             );
         }
-        words = words.child(
-            text(self.message)
-                .font_size(t.text.sm.size)
-                .color(c.text_body),
-        );
+        words = words.child(text(self.message).font_size(body_size).color(body_ink));
         for child in self.children {
             words = words.child(child);
         }
         let mark_slot = mark.map(|m| {
             row()
-                .h(t.text.sm.line)
+                .h(if compact {
+                    t.text.xs.line
+                } else {
+                    t.text.sm.line
+                })
                 .align(Align::Center)
                 .shrink(0.0)
                 .child(m)
         });
-        let (bg, border) = if self.tone == Tone::Neutral || monochrome_accent {
-            (c.raised, c.line)
-        } else {
-            let base = tone_color(t, self.tone);
-            let alpha = if t.scheme.is_dark() { 0.08 } else { 0.06 };
-            let fill = if cx.reduce_transparency() {
-                c.page.mix(base, alpha)
+        let tint_pair = || {
+            if self.tone == Tone::Neutral || monochrome_accent {
+                (c.raised, c.line)
             } else {
-                base.with_alpha(alpha)
-            };
-            (
-                fill,
-                base.with_alpha(if t.scheme.is_dark() { 0.24 } else { 0.20 }),
-            )
+                let base = tone_color(t, self.tone);
+                let alpha = if t.scheme.is_dark() { 0.08 } else { 0.06 };
+                let fill = if cx.reduce_transparency() {
+                    c.page.mix(base, alpha)
+                } else {
+                    base.with_alpha(alpha)
+                };
+                (
+                    fill,
+                    base.with_alpha(if t.scheme.is_dark() { 0.24 } else { 0.20 }),
+                )
+            }
         };
-        let mut b = row()
-            .key(key.clone())
-            .role(role)
+        let (bg, border) = match self.variant {
+            BannerVariant::Tinted | BannerVariant::Compact | BannerVariant::Ribbon => tint_pair(),
+            BannerVariant::Solid => {
+                let fill = if self.tone == Tone::Neutral {
+                    c.text_strong
+                } else {
+                    tone_color(t, self.tone)
+                };
+                (fill, weft::Color::TRANSPARENT)
+            }
+            BannerVariant::Outline => {
+                let line = if self.tone == Tone::Neutral || monochrome_accent {
+                    c.line_strong
+                } else {
+                    tone_color(t, self.tone).with_alpha(if t.scheme.is_dark() {
+                        0.55
+                    } else {
+                        0.45
+                    })
+                };
+                (weft::Color::TRANSPARENT, line)
+            }
+            BannerVariant::Soft => (tint_pair().0, weft::Color::TRANSPARENT),
+            BannerVariant::TopRule => (c.raised, c.line),
+            BannerVariant::Callout => unreachable!(),
+        };
+        let pad_x = if compact { t.spacing.s3 } else { t.spacing.s4 };
+        let pad_y = if compact { t.spacing.s2 } else { t.spacing.s3 };
+        let mut inner = row()
             .align(Align::Center)
-            .gap(t.spacing.s3)
-            .pad_xy(t.spacing.s4, t.spacing.s3)
-            .radius(t.radii.medium)
-            .fill(bg)
-            .border(1.0, border);
+            .gap(if compact { t.spacing.s2 } else { t.spacing.s3 })
+            .pad_xy(pad_x, pad_y);
         if let Some(slot) = mark_slot {
-            b = b.child(slot);
+            inner = inner.child(slot);
         }
-        b = b.child(words);
-        if self.action.is_some() || self.dismiss.is_some() {
+        inner = inner.child(words);
+        if self.secondary_action.is_some() || self.action.is_some() || self.dismiss.is_some() {
             let mut trailing = row().align(Align::Center).gap(t.spacing.s1).shrink(0.0);
+            if let Some((label, f)) = self.secondary_action {
+                trailing = trailing.child(
+                    Button::new(format!("{key}:secondary"), label)
+                        .variant(ButtonVariant::Ghost)
+                        .size(ButtonSize::Small)
+                        .on_press(move |s, a| f(s, a))
+                        .build(cx),
+                );
+            }
             if let Some((label, f)) = self.action {
-                trailing =
-                    trailing.child(action_button(cx, format!("{key}:action"), label, tone, f));
+                trailing = trailing.child(if solid {
+                    Button::new(format!("{key}:action"), label)
+                        .variant(ButtonVariant::Secondary)
+                        .size(ButtonSize::Small)
+                        .on_press(move |s, a| f(s, a))
+                        .build(cx)
+                } else {
+                    action_button(cx, format!("{key}:action"), label, tone, f)
+                });
             }
             if let Some((label, f)) = self.dismiss {
                 trailing = trailing.child(close_button(cx, format!("{key}:dismiss"), label, f));
             }
-            b = b.child(trailing);
+            inner = inner.child(trailing);
         }
-        b
+        match self.variant {
+            BannerVariant::TopRule => {
+                let accent = tone_color(t, self.tone);
+                col()
+                    .key(key)
+                    .role(role)
+                    .w_full()
+                    .clip()
+                    .radius(t.radii.medium)
+                    .fill(bg)
+                    .border(1.0, border)
+                    .child(el().w_full().h(2.5).fill(accent))
+                    .child(inner.w_full())
+            }
+            BannerVariant::Ribbon => col()
+                .key(key)
+                .role(role)
+                .w_full()
+                .fill(bg)
+                .child(el().w_full().h(1.0).fill(border))
+                .child(inner.w_full())
+                .child(el().w_full().h(1.0).fill(border)),
+            _ => inner
+                .key(key)
+                .role(role)
+                .radius(t.radii.medium)
+                .fill(bg)
+                .border(1.0, border),
+        }
     }
 }
 

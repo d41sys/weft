@@ -106,10 +106,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,522
+  generic #content-scroll @272,60,816,828 sc=0,0,0,812
    generic #content-top @272,60,816,0
-   generic @272,60,816,1350
-    generic #page-fade @280,68,800,1334
+   generic @272,60,816,1640
+    generic #page-fade @280,68,800,1624
      generic @280,68,800,92
       heading @280,68,800,34 t="Fade"
       text @280,110,800,22 t="An overlay along one edge of a box that goes from the colour of the surface behind to clear."
@@ -315,3 +315,37 @@ generic @0,0,1100,900
         image #fade-scroll-shadow:code:header:chevron @313,1356,14,14 deco
         text @335,1355,712,16 t="Code"
        generic #fade-scroll-shadow:code:wrap @301,1381,758,0
+     generic #fade-styles @280,1426,800,266
+      generic @301,1447,758,42
+       heading @301,1447,758,22 t="Scrim, hairline & progressive blur"
+       text @301,1471,758,18 t="FadeStyle adds eased scrims, crisp hairline separators, and multi-band progressive blur."
+      generic @301,1501,758,122
+       generic @301,1501,758,122
+        generic #fade-style-0 @301,1501,210,122
+         generic @302,1502,208,120
+          text @314,1514,184,18 t="Scrim"
+          text @314,1540,184,32 t="Scrolled content dissolves smoothly beneath the edge mask."
+          text @314,1580,184,32 t="Line three fades smoothly into the edge."
+         generic @302,1566,208,56
+        generic #fade-style-1 @527,1501,210,122
+         generic @528,1502,208,120
+          text @540,1514,184,18 t="Hairline"
+          text @540,1540,184,32 t="Scrolled content dissolves smoothly beneath the edge mask."
+          text @540,1580,184,32 t="Line three fades smoothly into the edge."
+         generic @528,1598,208,24
+          generic @528,1621,208,1
+        generic #fade-style-2 @753,1501,210,122
+         generic @754,1502,208,120
+          text @766,1514,184,18 t="Progressive blur"
+          text @766,1540,184,32 t="Scrolled content dissolves smoothly beneath the edge mask."
+          text @766,1580,184,32 t="Line three fades smoothly into the edge."
+         generic @754,1566,208,56
+          generic @754,1566,208,56
+          generic @754,1585.04,208,36.96
+          generic @754,1601.84,208,20.16
+          generic @754,1566,208,56
+      generic #fade-styles:code @301,1635,758,36
+       button #fade-styles:code:header @301,1635,758,36 lb="Code" tab
+        image #fade-styles:code:header:chevron @313,1646,14,14 deco
+        text @335,1645,712,16 t="Code"
+       generic #fade-styles:code:wrap @301,1671,758,0

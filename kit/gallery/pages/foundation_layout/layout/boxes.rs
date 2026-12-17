@@ -5,8 +5,8 @@ use weft::{Align, Builtin, Cx, El, col, icon, row, wrap_row};
 use weft_kit::{
     AspectRatio, Background, Breakpoint, Button, ButtonSize, ButtonVariant, Card, CardStyle,
     Corner, Divider, DotsLayer, Flex, FlexAxis, GradientLayer, Grid, GridLayer, Grip, Heading,
-    Mask, Page, Place, Section, SectionLayout, Segmented, Space, Split, SplitAxis, Surface, Tag,
-    Text, TextInk, Tone, TypeSize, TypeWeight,
+    Mask, Page, Place, Section, SectionLayout, Segmented, Space, Split, SplitAxis, SplitStyle,
+    Surface, Tag, Text, TextInk, Tone, TypeSize, TypeWeight,
 };
 
 use super::{cell, st};
@@ -537,6 +537,52 @@ pub fn split_view(s: &App, cx: &Cx) -> El<App> {
             },
         ));
 
+    let seamless = col().w_full().gap(t.spacing.s3).children(
+        [
+            ("Hairline (zero-gap 1 px rule)", SplitStyle::Hairline),
+            ("Flush (0 px seamless seam)", SplitStyle::Flush),
+            ("Bar (4 px recessed track)", SplitStyle::Bar),
+            ("Ghost (hover-reveal handle)", SplitStyle::Ghost),
+        ]
+        .into_iter()
+        .enumerate()
+        .map(|(i, (label, style))| {
+            col()
+                .w_full()
+                .gap(t.spacing.s1)
+                .child(
+                    Text::new(label)
+                        .size(TypeSize::Xs)
+                        .ink(TextInk::Muted)
+                        .build(cx),
+                )
+                .child(
+                    Split::ratio(
+                        format!("split-view-style-{i}"),
+                        0.38,
+                        col()
+                            .w_full()
+                            .h_full()
+                            .pad(t.spacing.s3)
+                            .fill(t.colors.sunken)
+                            .child(Text::new("Sidebar").weight(TypeWeight::Medium).build(cx)),
+                        col()
+                            .w_full()
+                            .h_full()
+                            .pad(t.spacing.s3)
+                            .fill(t.colors.raised)
+                            .child(Text::new("Workspace").weight(TypeWeight::Medium).build(cx)),
+                    )
+                    .style(style)
+                    .build(cx)
+                    .h(84.0)
+                    .radius(t.radii.medium)
+                    .border(1.0, t.colors.line)
+                    .clip(),
+                )
+        }),
+    );
+
     DocPage::of("split-view")
         .example(
             Example::new("split-view-pixels", "Pixel sizes", pixels)
@@ -576,6 +622,16 @@ Split::ratio("outer", s.ratio, files, right)
     .build(cx)"#,
                 )
                 .note("The pane shown while folded is the model's (SplitModel::pane), so it survives a resize."),
+        )
+        .example(
+            Example::new("split-view-styles", "Divider styles & zero-gap seams", seamless)
+                .description("SplitStyle::Hairline and Flush place panes edge-to-edge with zero visual gap while keeping a full 9 px overlapping drag target.")
+                .code(
+                    r#"Split::ratio("ide", s.ratio, sidebar, editor)
+    .style(SplitStyle::Hairline)
+    .on_change(|s: &mut App, _, r| s.ratio = r)
+    .build(cx)"#,
+                ),
         )
         .build(s, cx)
 }

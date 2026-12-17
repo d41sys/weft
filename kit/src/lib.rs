@@ -288,8 +288,8 @@ pub use app_patterns::{
 pub use arrow::{Arrow, ArrowMotion};
 pub use avatar::Avatar;
 pub use background::{
-    Background, BackgroundVariant, DotsLayer, GradientLayer, GrainLayer, GridLayer, LinesLayer,
-    dot_centres,
+    Background, BackgroundVariant, DotsLayer, GradientLayer, GrainLayer, GridLayer, HexLayer,
+    LinesLayer, PlusLayer, RingsLayer, dot_centres,
 };
 pub use block_quote::{BlockQuote, QuoteAlign, QuoteStyle};
 pub use board::{
@@ -393,7 +393,9 @@ pub use enterprise::{
     CronBuilder, Currency, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder, QueryCombinator,
     QueryRule, Wizard, WizardStep, describe_cron, format_currency, format_query,
 };
-pub use fade::{Fade, FadeEdge, ScrollShadow, scroll_shadow_edges};
+pub use fade::{
+    Fade, FadeEdge, FadeStyle, ScrollShadow, scroll_shadow_edges, scroll_shadow_strength,
+};
 pub use field::Field;
 pub use fieldset::Fieldset;
 pub use file_kind::FileKind;
@@ -536,7 +538,7 @@ pub use social::{
     ShareButton, ShareTarget, ShareVia, SocialLink, SocialLinks, encode_uri_component, share_intent,
 };
 pub use sortable::{SortableItem, SortableList, SortableMove};
-pub use split::{Split, SplitAxis, SplitModel};
+pub use split::{Split, SplitAxis, SplitModel, SplitStyle};
 pub use split_button::SplitButton;
 pub use status_bar::{StatusBar, StatusBarItem};
 pub use status_indicator::{StatusIndicator, StatusSize, StatusState};

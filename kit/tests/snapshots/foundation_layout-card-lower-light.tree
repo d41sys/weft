@@ -106,10 +106,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,760,0,1109
+  generic #content-scroll @272,60,816,828 sc=0,760,0,1451
    generic #content-top @272,-700,816,0
-   generic @272,-700,816,1937
-    generic #page-card @280,-692,800,1921
+   generic @272,-700,816,2279
+    generic #page-card @280,-692,800,2263
      generic @280,-692,800,92
       heading @280,-692,800,34 t="Card"
       text @280,-650,800,22 t="A surface that holds content, raised, as a panel or sunken, and pressable or selectable."
@@ -304,3 +304,32 @@ generic @0,0,1100,900
         image #card-selectable:code:header:chevron @313,1183,14,14 deco
         text @335,1182,712,16 t="Code"
        generic #card-selectable:code:wrap @301,1208,758,0
+     generic #card-extended @280,1253,800,318
+      generic @301,1274,758,60
+       heading @301,1274,758,22 t="Frosted, dashed, accent bar, flat & gradient"
+       text @301,1298,758,36 t="Additional surface treatments: frosted backdrop blur, dashed drop-slot outline, leading tone bar, borderless flat card, and subtle tinted gradient."
+      generic @301,1346,758,156
+       generic @301,1346,758,156
+        generic #card-ext-0 @301,1346,180,72
+         text @314,1359,154,18 t="Frosted"
+         text @314,1389,154,16 t="Translucent glass backdrop"
+        generic #card-ext-1 @497,1346,180,72
+         text @510,1359,154,18 t="Dashed"
+         text @510,1389,154,16 t="Draft or add-item slot"
+         image @498,1347,178,70 deco trim_end=1 trim_start=0
+        generic #card-ext-2 @693,1346,180,72
+         generic @694,1347,3,70
+         generic @697,1347,175,70
+          text @709,1359,151,18 t="Accent bar"
+          text @709,1389,151,16 t="Leading semantic stripe"
+        generic #card-ext-3 @301,1430,180,72
+         text @314,1443,154,18 t="Flat"
+         text @314,1473,154,16 t="Borderless clean surface"
+        generic #card-ext-4 @497,1430,180,72
+         text @510,1443,154,18 t="Gradient"
+         text @510,1473,154,16 t="Subtle tinted wash"
+      generic #card-extended:code @301,1514,758,36
+       button #card-extended:code:header @301,1514,758,36 lb="Code" tab
+        image #card-extended:code:header:chevron @313,1525,14,14 deco
+        text @335,1524,712,16 t="Code"
+       generic #card-extended:code:wrap @301,1550,758,0
