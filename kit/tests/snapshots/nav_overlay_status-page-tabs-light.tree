@@ -164,10 +164,10 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,131
    generic #content-top @272,60,816,0
-   generic @272,60,816,616
-    generic #page-page-tabs @280,68,800,600
+   generic @272,60,816,959
+    generic #page-page-tabs @280,68,800,943
      generic @280,68,800,92
       heading @280,68,800,34 t="PageTabs"
       text @280,110,800,22 t="Tabs that are links."
@@ -230,3 +230,49 @@ generic @0,0,1100,900 hov
         image #page-tabs-slow:code:header:chevron @313,622,14,14 deco
         text @335,621,712,16 t="Code"
        generic #page-tabs-slow:code:wrap @301,647,758,0
+     generic #page-tabs-looks @280,692,800,319
+      generic @301,713,758,42
+       heading @301,713,758,22 t="Underline, pill & rail looks"
+       text @301,737,758,18 t="PageTabs also renders as underlined route tabs, capsule pills, or a vertical rail."
+      generic @301,767,758,175
+       generic @301,767,758,175
+        navigation #page-tabs-underline @301,767,758,29 lb="Underline views" sc=0,0,0,0 end
+         generic @301,767,261.02,29
+          group #page-tabs-underline:track @301,767,261.02,28 lb="Underline views"
+           link #page-tabs-underline:0 @301,767,83.91,28 lb="Overview"
+            text @314,773,57.91,16 t="Overview"
+           link #page-tabs-underline:1 @385.91,767,97.45,28 lb="Issues"
+            generic #page-tabs-underline:track:pill:1 @391.91,793,85.45,2
+            text @398.91,773,40.4,16 t="Issues"
+            generic @445.31,771,25.05,20
+             text @454.31,774.5,7.05,13 t="5"
+           link #page-tabs-underline:2 @484.36,767,77.66,28 lb="Settings"
+            text @497.36,773,51.66,16 t="Settings"
+          generic @301,795,261.02,1
+        navigation #page-tabs-pill @301,808,758,36 lb="Pill views" sc=0,0,0,0 end
+         group #page-tabs-pill:track @301,808,237.97,36 lb="Pill views"
+          link #page-tabs-pill:0 @305,812,83.91,28 lb="Overview"
+           text @318,818,57.91,16 t="Overview"
+          link #page-tabs-pill:1 @389.91,812,66.4,28 lb="Issues"
+           generic #page-tabs-pill:track:pill:1 @389.91,812,66.4,28
+           text @402.91,818,40.4,16 t="Issues"
+          link #page-tabs-pill:2 @457.31,812,77.66,28 lb="Settings"
+           text @470.31,818,51.66,16 t="Settings"
+        navigation #page-tabs-rail @301,856,200,86 lb="Rail views"
+         generic @301,856,200,86
+          group #page-tabs-rail:track @301,856,200,86 lb="Rail views"
+           link #page-tabs-rail:0 @301,856,200,28 lb="Overview"
+            image @314,863,14,14 deco
+            text @334,862,154,16 t="Overview"
+           link #page-tabs-rail:1 @301,885,200,28 lb="Issues"
+            generic #page-tabs-rail:track:pill:1 @301,889,2,20
+            image @314,892,14,14 deco
+            text @334,891,154,16 t="Issues"
+           link #page-tabs-rail:2 @301,914,200,28 lb="Settings"
+            image @314,921,14,14 deco
+            text @334,920,154,16 t="Settings"
+      generic #page-tabs-looks:code @301,954,758,36
+       button #page-tabs-looks:code:header @301,954,758,36 lb="Code" tab
+        image #page-tabs-looks:code:header:chevron @313,965,14,14 deco
+        text @335,964,712,16 t="Code"
+       generic #page-tabs-looks:code:wrap @301,990,758,0

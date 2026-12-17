@@ -5,7 +5,7 @@ use weft::{Align, Builtin, Cross, Cx, El, Role, Side, col, el, row};
 use weft_kit::{
     Avatar, ButtonSize, ButtonVariant, Card, CardStyle, Choice, ContextMenu, Dropdown, MenuOption,
     Menubar, MenubarMenu, NavIcon, OptionHeading, OptionRow, ScrollToTop, Segment, SegmentTrack,
-    Segmented, Tag, Text, TextInk, TypeSize,
+    Segmented, SegmentedVariant, Tag, Text, TextInk, TypeSize,
 };
 
 use super::{model, st};
@@ -181,6 +181,35 @@ pub fn segmented_control(s: &App, cx: &Cx) -> El<App> {
     .build_with(cx, |i, seg| seg.key(format!("panel:{i}")).on_press(move |s: &mut App| s.panel = i))"#,
             )
             .note("build_with hands each built segment back to give it its key, role and press."),
+        )
+        .example(
+            Example::new(
+                "segmented-control-variants",
+                "Styles: pill, outline, accent, ghost & underline",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s3)
+                    .children(
+                        [
+                            ("pill", SegmentedVariant::Pill),
+                            ("outline", SegmentedVariant::Outline),
+                            ("accent", SegmentedVariant::Accent),
+                            ("ghost", SegmentedVariant::Ghost),
+                            ("underline", SegmentedVariant::Underline),
+                        ]
+                        .into_iter()
+                        .map(|(id, variant)| {
+                            Segmented::new(format!("segmented-var-{id}"), id, RANGES)
+                                .variant(variant)
+                                .selected(Some(m.range))
+                                .on_select(|s: &mut App, _, i| st(s).range = i)
+                                .build(cx)
+                                .w(360.0)
+                        }),
+                    ),
+            )
+            .description("SegmentedVariant adds capsule Pill, bordered Outline, solid Accent, borderless Ghost, and bottom-ruled Underline.")
+            .code(r#"Segmented::new("range", "Range", RANGES).variant(SegmentedVariant::Accent).selected(Some(s.range)).build(cx)"#),
         )
         .build(s, cx)
 }

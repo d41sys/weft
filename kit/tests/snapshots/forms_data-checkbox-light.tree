@@ -194,10 +194,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,216
    generic #content-top @272,60,816,0
-   generic @272,60,816,784
-    generic #page-checkbox @280,68,800,768
+   generic @272,60,816,1044
+    generic #page-checkbox @280,68,800,1028
      generic @280,68,800,92
       heading @280,68,800,34 t="Checkbox"
       text @280,110,800,22 t="A box that is on, off or mixed."
@@ -280,3 +280,37 @@ generic @0,0,1100,900
         image #checkbox-states:code:header:chevron @313,790,14,14 deco
         text @335,789,712,16 t="Code"
        generic #checkbox-states:code:wrap @301,815,758,0
+     generic #checkbox-styles @280,860,800,236
+      generic @301,881,758,42
+       heading @301,881,758,22 t="Styles, sizes, tones & descriptions"
+       text @301,905,758,18 t="CheckboxStyle adds Outline, Circular, and Card treatments alongside sizes, tones, and helper descriptions."
+      generic @301,935,758,92
+       generic @301,935,758,92
+        generic @301,935,758,21
+         checkbox #checkbox-outline @301,936.5,74.4,18 lb="Outline" ck tab
+          generic @301,937.5,16,16
+           image #checkbox-outline:mark @303,939.5,12,12 deco
+          text @325,936.5,50.4,18 t="Outline"
+         checkbox #checkbox-circular @391.4,936.5,112.47,18 lb="Circular task" ck tab
+          generic @391.4,937.5,16,16
+           image #checkbox-circular:mark @393.4,939.5,12,12 deco
+          text @415.4,936.5,88.47,18 t="Circular task"
+         checkbox #checkbox-small @519.87,937.5,56.02,16 lb="Small" ck tab
+          generic @519.87,938.5,14,14
+           image #checkbox-small:mark @521.87,940.5,10,10 deco
+          text @541.87,937.5,34.02,16 t="Small"
+         checkbox #checkbox-large @591.89,935,74.8,21 lb="Large" ck tab
+          generic @591.89,935.5,20,20
+           image #checkbox-large:mark @594.89,938.5,14,14 deco
+          text @619.89,935,46.8,21 t="Large"
+        checkbox #checkbox-card @301,968,758,59 lb="Auto-merge passing pull requests" ck=false tab
+         generic @314,983,16,16
+          generic @322,991,0,0
+         generic @338,981,708,33
+          text @338,981,708,18 t="Auto-merge passing pull requests"
+          text @338,1001,708,13 t="Merges once required reviews and checks succeed."
+      generic #checkbox-styles:code @301,1039,758,36
+       button #checkbox-styles:code:header @301,1039,758,36 lb="Code" tab
+        image #checkbox-styles:code:header:chevron @313,1050,14,14 deco
+        text @335,1049,712,16 t="Code"
+       generic #checkbox-styles:code:wrap @301,1075,758,0

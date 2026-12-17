@@ -266,7 +266,7 @@ pub use agent_ui::{
     ReasoningCard, ReasoningStep, ReasoningStepStatus, SearchHit, SourceCitation, ToolCall,
     ToolCallCard, ToolCallWords, ToolDetail, ToolStatus,
 };
-pub use ai_mascot::{AiMascot, MascotPose, MascotState, mascot_pose};
+pub use ai_mascot::{AiMascot, MascotLook, MascotPose, MascotState, mascot_pose};
 pub use ai_ops::{
     AgentHandoffCard, AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry, CitationSource,
     ContextAttachment, ContextMeter, ContextSegment, HandoffStatus, InlineCitationCard, StackFrame,
@@ -321,7 +321,9 @@ pub use chat_ui::{
     FormErrorItem, FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant,
     VoiceVisualizer, WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
 };
-pub use check::{Check, Checkbox, RadioGroup, Switch, SwitchSize};
+pub use check::{
+    Check, Checkbox, CheckboxSize, CheckboxStyle, RadioGroup, Switch, SwitchSize, SwitchStyle,
+};
 pub use check::{RadioButton, RadioSize};
 pub use check_tree::{CheckTree, CheckTreeNode, toggle_check_node};
 pub use choice::{Choice, Tone};
@@ -343,7 +345,10 @@ pub use commerce_nav::{
 };
 pub use compare_slider::CompareSlider;
 pub use composer::{Attachment, Composer, ComposerEvent, ComposerModel, Outgoing};
-pub use containers::{Accordion, AccordionItem, Collapsible, Grip, List, ListItem, RollingText};
+pub use containers::{
+    Accordion, AccordionItem, Collapsible, Grip, List, ListItem, RollDirection, RollStyle,
+    RollingText,
+};
 pub use context_menu::{ContextMenu, ContextMenuModel, MenuOption};
 pub use curve_editor::{CubicBezier, CurveEditor};
 pub use data_theme::{
@@ -444,7 +449,7 @@ pub use log_viewer::{LogEntry, LogLevel, LogViewer, filter_logs};
 pub use logo::{Logo, LogoSize, monogram};
 pub use logo_loader::LogoLoader;
 pub use look::hover_veil;
-pub use mascot_panel::MascotPanel;
+pub use mascot_panel::{MascotPanel, MascotPanelStyle};
 pub use mask::{Mask, MaskShape, mask_stops};
 pub use mdx::Mdx;
 pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
@@ -505,7 +510,7 @@ pub use scroll_to_top::ScrollToTop;
 pub use scroller::{ScrollAxis, Scroller, ScrollerModel, marquee_step, scroll_page_target};
 pub use search::{SearchBar, SearchMatch, fuzzy_match};
 pub use section::{Section, SectionLayout};
-pub use segment_track::{Segment, SegmentTrack};
+pub use segment_track::{Segment, SegmentTrack, SegmentedVariant};
 pub use segmented::Segmented;
 pub use segments::SegmentedModel;
 pub use select::Select;
@@ -592,7 +597,7 @@ pub use time_field::{DateTimeField, DateTimeValue, TimeField, TimeLabels, TimeVa
 pub use timeline::{Timeline, TimelineItem, TimelineStyle};
 pub use titlebar::WindowTitlebar;
 pub use toast::{Toast, ToastPlace, ToastStack, Toasts};
-pub use toggle::{ButtonGroup, Toggle, ToggleGroup, ToggleGroupItem};
+pub use toggle::{ButtonGroup, Toggle, ToggleGroup, ToggleGroupItem, ToggleStyle};
 pub use tokens_suite::{
     DesignSystemGallery, LedgerEntry, LedgerStatus, McpCatalogCard, McpToolSpec, SystemProfile,
     TokenGroup, TokenParityTable, TokenVariable, TransactionLedger, ledger_net_total,

@@ -5,10 +5,10 @@ use weft::{Align, Builtin, Cx, El, col, row, wrap_row};
 use weft_kit::{
     AiMascot, Attachment, Button, ButtonSize, ButtonVariant, Card, CardStyle, ChatMessage,
     Composer, ConversationItem, DescriptionList, DescriptionRow, IconButton, List, ListItem,
-    MascotPanel, MascotState, MessageRole, Presence, Segmented, StatusBar, StatusBarItem,
-    Suggestion, Switch, Text, TextInk, Tone, Trigger, TypingIndicator, VoiceState, VoiceVariant,
-    VoiceVisualizer, WindowTitlebar, WorkingIndicator, Workspace, WorkspaceHost, WorkspaceLabels,
-    WorkspaceModel, WorkspaceTab,
+    MascotLook, MascotPanel, MascotPanelStyle, MascotState, MessageRole, Presence, Segmented,
+    StatusBar, StatusBarItem, Suggestion, Switch, Text, TextInk, Tone, Trigger, TypingIndicator,
+    VoiceState, VoiceVariant, VoiceVisualizer, WindowTitlebar, WorkingIndicator, Workspace,
+    WorkspaceHost, WorkspaceLabels, WorkspaceModel, WorkspaceTab,
 };
 
 use super::st;
@@ -754,6 +754,95 @@ pub fn mascot_panel(s: &App, cx: &Cx) -> El<App> {
     .action(Button::new("retry", "Try again").build(cx))
     .build(cx)"#,
             ),
+        )
+        .example(
+            Example::new(
+                "mascot-panel-creative",
+                "Creative personalities & mascot looks",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s3)
+                    .child(
+                        MascotPanel::new(
+                            "mascot-panel-bubble",
+                            AiMascot::new("mascot-bot", "Bot")
+                                .look(MascotLook::Bot)
+                                .state(MascotState::Listening)
+                                .size(52.0)
+                                .build(cx),
+                            "Drop a pull request URL and I will walk through every hunk.",
+                        )
+                        .panel_style(MascotPanelStyle::SpeechBubble)
+                        .title("Code reviewer")
+                        .badge("Bot")
+                        .build(cx),
+                    )
+                    .child(
+                        MascotPanel::new(
+                            "mascot-panel-banner",
+                            AiMascot::new("mascot-orb", "Orb")
+                                .look(MascotLook::Orb)
+                                .tone(Tone::Success)
+                                .size(44.0)
+                                .build(cx),
+                            "All 22 design system invariants passed in 0.4 s.",
+                        )
+                        .panel_style(MascotPanelStyle::Banner)
+                        .tone(Tone::Success)
+                        .action(
+                            Button::new("mascot-banner-open", "Inspect")
+                                .size(ButtonSize::Small)
+                                .build(cx),
+                        )
+                        .build(cx),
+                    )
+                    .child(
+                        MascotPanel::new(
+                            "mascot-panel-hero",
+                            AiMascot::new("mascot-ring", "Ring")
+                                .look(MascotLook::Ring)
+                                .state(MascotState::Thinking)
+                                .size(64.0)
+                                .build(cx),
+                            "Spotlight stage with radial aura for onboarding and empty states.",
+                        )
+                        .panel_style(MascotPanelStyle::HeroSpotlight)
+                        .title("Meet your workspace guide")
+                        .badge("New")
+                        .build(cx),
+                    )
+                    .child(
+                        MascotPanel::new(
+                            "mascot-panel-dock",
+                            AiMascot::new("mascot-dock-orb", "Copilot")
+                                .look(MascotLook::Orb)
+                                .size(36.0)
+                                .build(cx),
+                            "Standing by for voice or shortcut commands.",
+                        )
+                        .panel_style(MascotPanelStyle::FloatingDock)
+                        .badge("Live")
+                        .build(cx),
+                    )
+                    .child(
+                        MascotPanel::new(
+                            "mascot-panel-split",
+                            AiMascot::new("mascot-split-bot", "Helper")
+                                .look(MascotLook::Bot)
+                                .tone(Tone::Warning)
+                                .size(56.0)
+                                .build(cx),
+                            "Two-tone split stage with tinted header and raised action body.",
+                        )
+                        .panel_style(MascotPanelStyle::SplitHeader)
+                        .tone(Tone::Warning)
+                        .title("Scheduled check")
+                        .build(cx)
+                        .w(340.0),
+                    ),
+            )
+            .description("MascotPanelStyle offers SpeechBubble, Banner, HeroSpotlight, FloatingDock and SplitHeader paired with AiMascot looks (Blob, Orb, Bot, Ring).")
+            .code(r#"MascotPanel::new("guide", AiMascot::new("m", "Bot").look(MascotLook::Bot).build(cx), MSG).panel_style(MascotPanelStyle::SpeechBubble).build(cx)"#),
         )
         .build(s, cx)
 }

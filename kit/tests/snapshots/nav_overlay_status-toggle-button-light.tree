@@ -164,10 +164,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,90
    generic #content-top @272,60,816,0
-   generic @272,60,816,714
-    generic #page-toggle-button @280,68,800,698
+   generic @272,60,816,918
+    generic #page-toggle-button @280,68,800,902
      generic @280,68,800,92
       heading @280,68,800,34 t="ToggleButton"
       text @280,110,800,22 t="A two-state Button (Bold, Italic, Mute, Grid view)."
@@ -238,3 +238,23 @@ generic @0,0,1100,900
         image #toggle-button-sizes:code:header:chevron @313,720,14,14 deco
         text @335,719,712,16 t="Code"
        generic #toggle-button-sizes:code:wrap @301,745,758,0
+     generic #toggle-button-styles @280,790,800,180
+      generic @301,811,758,42
+       heading @301,811,758,22 t="Soft, pill & outline styles"
+       text @301,835,758,18 t="ToggleStyle adds Soft tinted fills, capsule Pill toggles, and tone-aware Outline frames."
+      generic @301,865,758,36
+       generic @301,865,758,36
+        button #toggle-soft @301,865,81.88,36 lb="Soft" ck tab
+         image @317,875,16,16 deco
+         text @341,875,25.88,16 t="Soft"
+        button #toggle-pill @398.88,865,98.7,36 lb="Pinned" ck tab
+         image @414.88,875,16,16 deco
+         text @438.88,875,42.7,16 t="Pinned"
+        button #toggle-outline @513.59,865,88.02,36 lb="Alert" ck tab
+         image @530.59,875,16,16 deco
+         text @554.59,875,30.02,16 t="Alert"
+      generic #toggle-button-styles:code @301,913,758,36
+       button #toggle-button-styles:code:header @301,913,758,36 lb="Code" tab
+        image #toggle-button-styles:code:header:chevron @313,924,14,14 deco
+        text @335,923,712,16 t="Code"
+       generic #toggle-button-styles:code:wrap @301,949,758,0

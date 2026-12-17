@@ -5,9 +5,9 @@ use std::rc::Rc;
 use weft::{Act, Cx, El, Key, KeyEvent, Role};
 
 use crate::button::ButtonSize;
-use crate::choice::{Axis, Choice, key_move, reach};
+use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::look::Handler;
-use crate::segment_track::{Segment, SegmentTrack};
+use crate::segment_track::{Segment, SegmentTrack, SegmentedVariant};
 
 /// A row of segments in a [`SegmentTrack`]; the one that is taken is raised. The arrow keys walk it
 /// and take the segment they reach, as a radio group does; the segments are radios in a radio
@@ -18,6 +18,10 @@ pub struct Segmented<S> {
     choices: Vec<Choice>,
     selected: Option<usize>,
     size: ButtonSize,
+    variant: SegmentedVariant,
+    tone: Option<Tone>,
+    equal: bool,
+    vertical: bool,
     disabled: bool,
     icons_only: bool,
     on_select: Option<Handler<S, usize>>,
@@ -36,10 +40,38 @@ impl<S: 'static> Segmented<S> {
             choices: choices.into_iter().map(Into::into).collect(),
             selected: None,
             size: ButtonSize::Medium,
+            variant: SegmentedVariant::Track,
+            tone: None,
+            equal: true,
+            vertical: false,
             disabled: false,
             icons_only: false,
             on_select: None,
         }
+    }
+
+    /// Sets the visual variant ([`SegmentedVariant::Track`] by default).
+    pub fn variant(mut self, variant: SegmentedVariant) -> Self {
+        self.variant = variant;
+        self
+    }
+
+    /// Sets a semantic tone for [`SegmentedVariant::Accent`] and [`SegmentedVariant::Underline`].
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = Some(tone);
+        self
+    }
+
+    /// Whether segments share width equally (`true` by default) or hug their content (`false`).
+    pub fn equal(mut self, equal: bool) -> Self {
+        self.equal = equal;
+        self
+    }
+
+    /// Stacks segments vertically when `true`.
+    pub fn vertical(mut self, on: bool) -> Self {
+        self.vertical = on;
+        self
     }
 
     /// Sets the currently selected segment index.
@@ -79,8 +111,14 @@ impl<S: 'static> Segmented<S> {
         let mut track = SegmentTrack::new(self.key.clone(), self.label.clone())
             .role(Role::RadioGroup)
             .size(self.size)
+            .variant(self.variant)
+            .equal(self.equal)
+            .vertical(self.vertical)
             .selected(self.selected)
             .disabled(self.disabled);
+        if let Some(tone) = self.tone {
+            track = track.tone(tone);
+        }
         for choice in &self.choices {
             let label = if self.icons_only {
                 String::new()

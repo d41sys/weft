@@ -6,11 +6,55 @@ use std::rc::Rc;
 use weft::motion::Transition;
 use weft::{Act, Align, Builtin, ColorExt, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text};
 
-use crate::choice::{Axis, Choice, key_move, reach};
+use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::look::{
     Handler, Inset, Press, Pressing, control_border, held_surface, hover_surface, pop_spring,
-    pressable, quick, snappy, switch_spring,
+    pressable, quick, snappy, switch_spring, tone_color,
 };
+
+/// Size scale for [`Checkbox`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CheckboxSize {
+    /// Compact 14 px box with small label.
+    Small,
+    /// Standard 16 px box with body label (default).
+    #[default]
+    Medium,
+    /// Prominent 20 px box with large label.
+    Large,
+}
+
+impl CheckboxSize {
+    fn box_side(self) -> f32 {
+        match self {
+            CheckboxSize::Small => 14.0,
+            CheckboxSize::Medium => 16.0,
+            CheckboxSize::Large => 20.0,
+        }
+    }
+
+    fn glyph_size(self) -> f32 {
+        match self {
+            CheckboxSize::Small => 10.0,
+            CheckboxSize::Medium => 12.0,
+            CheckboxSize::Large => 14.0,
+        }
+    }
+}
+
+/// Visual style for [`Checkbox`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CheckboxStyle {
+    /// Solid accent/tone fill when checked with rounded square corners (default).
+    #[default]
+    Filled,
+    /// Outlined box with tinted accent border & colored checkmark on a raised/transparent fill.
+    Outline,
+    /// Fully circular checkbox (checklist / task completion feel).
+    Circular,
+    /// Selectable bordered card wrapping the checkbox, label, and optional description.
+    Card,
+}
 
 /// What a checkbox shows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -50,7 +94,11 @@ impl From<bool> for Check {
 pub struct Checkbox<S> {
     key: Key,
     label: String,
+    description: Option<String>,
     state: Check,
+    size: CheckboxSize,
+    style: CheckboxStyle,
+    tone: Option<Tone>,
     disabled: bool,
     hide_label: bool,
     invalid: bool,
@@ -63,12 +111,40 @@ impl<S: 'static> Checkbox<S> {
         Checkbox {
             key: key.into(),
             label: label.into(),
+            description: None,
             state: Check::Off,
+            size: CheckboxSize::Medium,
+            style: CheckboxStyle::Filled,
+            tone: None,
             disabled: false,
             hide_label: false,
             invalid: false,
             on_change: None,
         }
+    }
+
+    /// Sets the box and label size ([`CheckboxSize::Medium`] by default).
+    pub fn size(mut self, size: CheckboxSize) -> Self {
+        self.size = size;
+        self
+    }
+
+    /// Sets the visual style ([`CheckboxStyle::Filled`] by default).
+    pub fn style(mut self, style: CheckboxStyle) -> Self {
+        self.style = style;
+        self
+    }
+
+    /// Sets a semantic tone for the checked fill/border.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = Some(tone);
+        self
+    }
+
+    /// Sets a muted helper line beneath the checkbox label.
+    pub fn description(mut self, words: impl Into<String>) -> Self {
+        self.description = Some(words.into());
+        self
     }
 
     /// Sets the checked state.
@@ -106,42 +182,71 @@ impl<S: 'static> Checkbox<S> {
         let t = cx.theme();
         let c = &t.colors;
         let filled = self.state != Check::Off;
-        let (fill, edge) = if filled {
-            (c.accent, c.accent)
-        } else if self.invalid {
-            (c.raised, c.danger)
+        let accent = self.tone.map_or(c.accent, |tone| tone_color(t, tone));
+        let on_fill = if self
+            .tone
+            .is_some_and(|tone| tone != Tone::Accent && tone != Tone::Neutral)
+        {
+            weft::Color::WHITE
         } else {
-            (c.raised, control_border(t))
+            c.on_accent
+        };
+        let is_outline = self.style == CheckboxStyle::Outline;
+        let is_card = self.style == CheckboxStyle::Card;
+        let (fill, edge, mark_ink) = if filled {
+            if is_outline {
+                (accent.with_alpha(0.10), accent, accent)
+            } else {
+                (accent, accent, on_fill)
+            }
+        } else if self.invalid {
+            (c.raised, c.danger, on_fill)
+        } else {
+            (c.raised, control_border(t), on_fill)
+        };
+        let side = self.size.box_side();
+        let gsz = self.size.glyph_size();
+        let box_r = if self.style == CheckboxStyle::Circular {
+            t.radii.pill
+        } else {
+            4.0
         };
         let key = self.key.clone();
         let mark = match self.state {
             Check::On => icon(Builtin::Check)
-                .size(12.0)
-                .color(c.on_accent)
+                .size(gsz)
+                .color(mark_ink)
                 .el::<S>()
                 .key(format!("{key}:mark"))
                 .enter(Transition::fade(pop_spring()).scale(0.45)),
             Check::Mixed => el()
                 .key(format!("{key}:mixed"))
-                .size(8.0, 2.0)
+                .size((side * 0.5).round(), 2.0)
                 .radius(1.0)
-                .fill(c.on_accent)
+                .fill(mark_ink)
                 .enter(Transition::fade(pop_spring()).scale(0.45)),
             Check::Off => el(),
         };
+        let hover_on = if is_outline {
+            accent.with_alpha(0.16)
+        } else if self.tone.is_some() {
+            hover_surface(t, accent)
+        } else {
+            c.accent_hover
+        };
         let boxed = el()
-            .size(16.0, 16.0)
+            .size(side, side)
             .shrink(0.0)
-            .radius(4.0)
+            .radius(box_r)
             .fill(fill)
-            .border(1.0, edge)
+            .border(if is_outline && filled { 1.5 } else { 1.0 }, edge)
             .hover_fill(if filled {
-                c.accent_hover
+                hover_on
             } else {
                 hover_surface(t, c.raised)
             })
             .pressed_fill(if filled {
-                c.accent_hover
+                hover_on
             } else {
                 held_surface(t, c.raised)
             })
@@ -149,6 +254,12 @@ impl<S: 'static> Checkbox<S> {
             .animate(snappy(t))
             .center()
             .child(mark);
+        let label_size = match self.size {
+            CheckboxSize::Small => t.text.sm.size,
+            CheckboxSize::Medium => t.text.md.size,
+            CheckboxSize::Large => t.text.lg.size,
+        };
+        let has_desc = self.description.is_some();
         let mut r = row()
             .key(self.key.clone())
             .role(Role::Checkbox)
@@ -156,19 +267,68 @@ impl<S: 'static> Checkbox<S> {
             .checked(self.state == Check::On)
             .invalid(self.invalid)
             .gap(t.spacing.s2)
-            .align(Align::Center)
-            .radius(t.radii.small)
-            .child(boxed);
+            .align(if has_desc {
+                Align::Start
+            } else {
+                Align::Center
+            })
+            .radius(if is_card {
+                t.radii.medium
+            } else {
+                t.radii.small
+            })
+            .child(if has_desc {
+                boxed.margin_edges(weft::Edges {
+                    top: 2.0,
+                    ..weft::Edges::default()
+                })
+            } else {
+                boxed
+            });
+        if is_card {
+            let card_bg = if filled {
+                accent.with_alpha(if t.scheme.is_dark() { 0.12 } else { 0.06 })
+            } else {
+                c.raised
+            };
+            let card_line = if filled {
+                accent
+            } else if self.invalid {
+                c.danger
+            } else {
+                c.line
+            };
+            r = r
+                .pad_xy(t.spacing.s3, t.spacing.s3)
+                .fill(card_bg)
+                .border(if filled { 1.5 } else { 1.0 }, card_line)
+                .hover_fill(hover_surface(t, card_bg))
+                .animate(quick(t));
+        }
         if self.state == Check::Mixed {
             r = r.mixed();
         }
         if self.hide_label {
             // Nothing but the box to press: not the width of what it is in.
-            r = r.w(16.0);
+            r = r.w(side);
+        } else if let Some(desc) = self.description {
+            r = r.child(
+                col()
+                    .grow(1.0)
+                    .min_w(0.0)
+                    .gap(2.0)
+                    .child(
+                        text(self.label.clone())
+                            .font_size(label_size)
+                            .weight(t.text.weight.medium)
+                            .color(c.text_strong),
+                    )
+                    .child(text(desc).font_size(t.text.xs.size).color(c.text_muted)),
+            );
         } else {
             r = r.child(
                 text(self.label.clone())
-                    .font_size(t.text.md.size)
+                    .font_size(label_size)
                     .weight(t.text.weight.medium)
                     .color(c.text_strong),
             );
@@ -214,13 +374,32 @@ const SWITCH_GAP: f32 = Inset::GAP - 1.0;
 /// accent of the same colour), and takes the accent's ink instead.
 const KNOB_VANISHES: f32 = 1.25;
 
+/// Visual style for [`Switch`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SwitchStyle {
+    /// Solid pill track with sliding circular thumb (default).
+    #[default]
+    Solid,
+    /// Outlined capsule track with a crisp accent border and accent thumb when on.
+    Outline,
+    /// Slim horizontal rail with a prominent circular knob riding along it.
+    Slim,
+    /// Rounded-square modern toggle track and matching square-ish thumb.
+    Square,
+}
+
 /// An on/off switch: a track that takes the accent and a knob that slides with a spring (a
 /// reduced-motion window moves it at once).
 pub struct Switch<S> {
     key: Key,
     label: String,
+    description: Option<String>,
     on: bool,
     size: SwitchSize,
+    style: SwitchStyle,
+    tone: Option<Tone>,
+    label_start: bool,
+    icons: Option<(Builtin, Builtin)>,
     disabled: bool,
     hide_label: bool,
     on_change: Option<Handler<S, bool>>,
@@ -232,12 +411,47 @@ impl<S: 'static> Switch<S> {
         Switch {
             key: key.into(),
             label: label.into(),
+            description: None,
             on: false,
             size: SwitchSize::Medium,
+            style: SwitchStyle::Solid,
+            tone: None,
+            label_start: false,
+            icons: None,
             disabled: false,
             hide_label: false,
             on_change: None,
         }
+    }
+
+    /// Sets the visual style ([`SwitchStyle::Solid`] by default).
+    pub fn style(mut self, style: SwitchStyle) -> Self {
+        self.style = style;
+        self
+    }
+
+    /// Sets a semantic tone for the active track.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = Some(tone);
+        self
+    }
+
+    /// Sets a muted description line beneath the switch label.
+    pub fn description(mut self, words: impl Into<String>) -> Self {
+        self.description = Some(words.into());
+        self
+    }
+
+    /// Places the label before the switch track when `true`.
+    pub fn label_start(mut self, on: bool) -> Self {
+        self.label_start = on;
+        self
+    }
+
+    /// Draws `on_glyph` inside the thumb when on and `off_glyph` when off.
+    pub fn icons(mut self, on_glyph: Builtin, off_glyph: Builtin) -> Self {
+        self.icons = Some((on_glyph, off_glyph));
+        self
     }
 
     /// Sets the track & thumb size (`Small`, `Medium`, or `Large`).
@@ -278,70 +492,190 @@ impl<S: 'static> Switch<S> {
         // gap from the track's edge either way. The knob keeps its off colour on the lit track,
         // so the gap reads the same in both states; only on a track of its own colour, where it
         // would vanish, does it take the accent's ink.
-        let (track, hover_track) = if self.on {
-            (c.accent, c.accent_hover)
+        let accent = self.tone.map_or(c.accent, |tone| tone_color(t, tone));
+        let accent_hover = if self.tone.is_some() {
+            hover_surface(t, accent)
         } else {
-            let off = control_border(t);
-            (off, hover_surface(t, off))
+            c.accent_hover
+        };
+        let (track, hover_track) = match self.style {
+            SwitchStyle::Outline => {
+                if self.on {
+                    (
+                        accent.with_alpha(if t.scheme.is_dark() { 0.22 } else { 0.14 }),
+                        accent.with_alpha(if t.scheme.is_dark() { 0.30 } else { 0.20 }),
+                    )
+                } else {
+                    (weft::Color::TRANSPARENT, hover_surface(t, c.page))
+                }
+            }
+            _ if self.on => (accent, accent_hover),
+            _ => {
+                let off = control_border(t);
+                (off, hover_surface(t, off))
+            }
         };
         let knob_off = if t.scheme.is_dark() {
             c.text_strong
         } else {
             c.raised
         };
-        let knob_fill = if !self.on || knob_off.contrast(c.accent) >= KNOB_VANISHES {
-            knob_off
-        } else {
-            c.on_accent
+        let knob_fill = match self.style {
+            SwitchStyle::Outline => {
+                if self.on {
+                    accent
+                } else {
+                    c.text_muted
+                }
+            }
+            _ => {
+                if !self.on || knob_off.contrast(accent) >= KNOB_VANISHES {
+                    knob_off
+                } else if self
+                    .tone
+                    .is_some_and(|tone| tone != Tone::Accent && tone != Tone::Neutral)
+                {
+                    weft::Color::WHITE
+                } else {
+                    c.on_accent
+                }
+            }
         };
         let key = self.key.clone();
         let (track_w, track_h, knob_d) = self.size.dims();
-        let switch = row()
-            .size(track_w, track_h)
+        let sq_nest = Inset::at(t.radii.small, SWITCH_GAP);
+        let (track_r, knob_r) = match self.style {
+            SwitchStyle::Square => (sq_nest.outer(), sq_nest.radius),
+            _ => (t.radii.pill, knob_d * 0.5),
+        };
+        let mut knob = el()
+            .key(format!("{key}:knob"))
+            .size(knob_d, knob_d)
             .shrink(0.0)
-            .pad(SWITCH_GAP)
-            .radius(t.radii.pill)
-            .clip()
-            .fill(track)
-            .hover_fill(hover_track)
-            .press(t, Press::Compact)
-            .align(Align::Center)
-            .child(
+            .radius(knob_r)
+            .fill(knob_fill)
+            .center()
+            .animate(switch_spring());
+        if let Some((on_g, off_g)) = self.icons {
+            let g = if self.on { on_g } else { off_g };
+            let g_ink = match self.style {
+                SwitchStyle::Outline => {
+                    if self.on {
+                        c.on_accent
+                    } else {
+                        c.page
+                    }
+                }
+                _ => {
+                    if self.on {
+                        accent
+                    } else {
+                        c.text_muted
+                    }
+                }
+            };
+            knob = knob.child(icon(g).size((knob_d * 0.62).max(8.0)).color(g_ink).el());
+        }
+        let switch = if self.style == SwitchStyle::Slim {
+            let rail_h = (track_h * 0.42).round().max(6.0);
+            let rail = el()
+                .absolute()
+                .left(2.0)
+                .right(2.0)
+                .top(((track_h - rail_h) * 0.5).round())
+                .h(rail_h)
+                .radius(t.radii.pill)
+                .fill(track)
+                .hover_fill(hover_track)
+                .a11y_hidden(true);
+            row()
+                .size(track_w, track_h)
+                .shrink(0.0)
+                .pad_xy(1.0, 0.0)
+                .press(t, Press::Compact)
+                .align(Align::Center)
+                .child(rail)
+                .child(
+                    el().key(format!("{key}:pre"))
+                        .w(0.0)
+                        .grow(if self.on { 1.0 } else { 0.0 }),
+                )
+                .child(knob.border(1.0, if self.on { accent } else { c.line_strong }))
+                .child(
+                    el().key(format!("{key}:post"))
+                        .w(0.0)
+                        .grow(if self.on { 0.0 } else { 1.0 }),
+                )
+        } else {
+            let mut tr = row()
+                .size(track_w, track_h)
+                .shrink(0.0)
+                .pad(SWITCH_GAP)
+                .radius(track_r)
+                .clip()
+                .fill(track)
+                .hover_fill(hover_track)
+                .press(t, Press::Compact)
+                .align(Align::Center);
+            if self.style == SwitchStyle::Outline {
+                tr = tr.border(1.5, if self.on { accent } else { control_border(t) });
+            }
+            tr.child(
                 el().key(format!("{key}:pre"))
                     .w(0.0)
                     .grow(if self.on { 1.0 } else { 0.0 }),
             )
-            .child(
-                el().key(format!("{key}:knob"))
-                    .size(knob_d, knob_d)
-                    .shrink(0.0)
-                    .radius(knob_d * 0.5)
-                    .fill(knob_fill)
-                    .animate(switch_spring()),
-            )
+            .child(knob)
             .child(
                 el().key(format!("{key}:post"))
                     .w(0.0)
                     .grow(if self.on { 0.0 } else { 1.0 }),
-            );
-        let mut r = row()
-            .key(self.key)
-            .role(Role::Switch)
-            .label(self.label.clone())
-            .checked(self.on)
-            .gap(t.spacing.s2)
-            .align(Align::Center)
-            .radius(t.radii.pill)
-            .child(switch);
-        if self.hide_label {
-            r = r.w(track_w);
+            )
+        };
+        let label_el = if self.hide_label {
+            None
+        } else if let Some(desc) = self.description {
+            Some(
+                col()
+                    .grow(1.0)
+                    .min_w(0.0)
+                    .gap(2.0)
+                    .child(
+                        text(self.label.clone())
+                            .font_size(t.text.md.size)
+                            .weight(t.text.weight.medium)
+                            .color(c.text_strong),
+                    )
+                    .child(text(desc).font_size(t.text.xs.size).color(c.text_muted)),
+            )
         } else {
-            r = r.child(
-                text(self.label)
+            Some(
+                text(self.label.clone())
                     .font_size(t.text.md.size)
                     .weight(t.text.weight.medium)
                     .color(c.text_strong),
-            );
+            )
+        };
+        let mut r = row()
+            .key(self.key)
+            .role(Role::Switch)
+            .label(self.label)
+            .checked(self.on)
+            .gap(t.spacing.s2)
+            .align(Align::Center)
+            .radius(track_r);
+        if self.hide_label {
+            r = r.w(track_w).child(switch);
+        } else if self.label_start {
+            if let Some(lbl) = label_el {
+                r = r.child(lbl);
+            }
+            r = r.child(switch);
+        } else {
+            r = r.child(switch);
+            if let Some(lbl) = label_el {
+                r = r.child(lbl);
+            }
         }
         let next = !self.on;
         if let Some(h) = self.on_change {

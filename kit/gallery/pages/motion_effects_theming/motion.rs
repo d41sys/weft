@@ -6,7 +6,7 @@ use weft_kit::{
     Animation, AnimationModel, AnimationPreset, AnimationTrigger, Button, ButtonSize,
     ButtonVariant, Card, CardFolder, CardStack, CardStyle, DrilldownAction, DrilldownPanel,
     DrilldownView, DynamicIsland, ExpandableToolbar, Heading, IslandState, OrbitDiagram, OrbitNode,
-    Popover, RevealFx, RevealModel, RevealScroll, RevealStyle, RollingText, Scrubber,
+    Popover, RevealFx, RevealModel, RevealScroll, RevealStyle, RollStyle, RollingText, Scrubber,
     ScrubberBlock, ScrubberModel, ScrubberTrack, SlideFrom, StackCardItem, Text, TextInk, Tone,
     ToolbarSection, TypeSize,
 };
@@ -1096,6 +1096,63 @@ pub fn rolling_text(s: &App, cx: &Cx) -> El<App> {
     .tone(Tone::Success)
     .build(cx)"#,
             ),
+        )
+        .example(
+            Example::new(
+                "rolling-text-styles",
+                "Spring, split-flap, word swap & per-char",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s3)
+                    .child(
+                        row()
+                            .align(Align::Center)
+                            .gap(t.spacing.s4)
+                            .child(
+                                RollingText::new("rolling-spring", money.clone())
+                                    .style(RollStyle::Spring)
+                                    .font_size(24.0)
+                                    .bold()
+                                    .build(cx),
+                            )
+                            .child(
+                                RollingText::new("rolling-flap", format!("{:05}", n))
+                                    .style(RollStyle::SplitFlap)
+                                    .font_size(20.0)
+                                    .bold()
+                                    .build(cx),
+                            ),
+                    )
+                    .child(
+                        row()
+                            .align(Align::Center)
+                            .gap(t.spacing.s4)
+                            .child(
+                                RollingText::new(
+                                    "rolling-word",
+                                    ["Drafting", "Building", "Shipping"][(n as usize) % 3],
+                                )
+                                .style(RollStyle::WordSwap)
+                                .tone(Tone::Accent)
+                                .font_size(20.0)
+                                .bold()
+                                .build(cx),
+                            )
+                            .child(
+                                RollingText::new(
+                                    "rolling-perchar",
+                                    ["READY", "LIVE!", "DONE!"][(n as usize) % 3],
+                                )
+                                .style(RollStyle::PerChar)
+                                .tone(Tone::Success)
+                                .font_size(20.0)
+                                .bold()
+                                .build(cx),
+                            ),
+                    ),
+            )
+            .description("RollStyle supports spring wheels, mechanical split-flap departure tiles, whole-word roll swaps, and staggered per-character rolls.")
+            .code(r#"RollingText::new("board", "04210").style(RollStyle::SplitFlap).build(cx)"#),
         )
         .build(s, cx)
 }

@@ -6,7 +6,7 @@ use weft_kit::{
     Arrow, ArrowMotion, Button, ButtonGroup, ButtonSize, ButtonVariant, Card, CardStyle,
     ConfirmButton, CopyButton, DownloadButton, DownloadState, HoldToConfirm, IconButton, Link,
     LinkUnderline, LinkVariant, MenuOption, SplitButton, Text, TextInk, Toggle, ToggleGroup,
-    ToggleGroupItem, Tone, TypeSize,
+    ToggleGroupItem, ToggleStyle, Tone, TypeSize,
 };
 
 use super::{model, st};
@@ -457,6 +457,36 @@ pub fn toggle_button(s: &App, cx: &Cx) -> El<App> {
                 })),
             )
             .code(r#"Toggle::new("pin", "Pin", true).icon(Builtin::Pin).size(ButtonSize::Small).build(cx)"#),
+        )
+        .example(
+            Example::new(
+                "toggle-button-styles",
+                "Soft, pill & outline styles",
+                demos(cx)
+                    .child(
+                        Toggle::new("toggle-soft", "Soft", true)
+                            .icon(Builtin::Sparkle)
+                            .style(ToggleStyle::Soft)
+                            .tone(Tone::Accent)
+                            .build(cx),
+                    )
+                    .child(
+                        Toggle::new("toggle-pill", "Pinned", true)
+                            .icon(Builtin::Pin)
+                            .style(ToggleStyle::Pill)
+                            .tone(Tone::Success)
+                            .build(cx),
+                    )
+                    .child(
+                        Toggle::new("toggle-outline", "Alert", true)
+                            .icon(Builtin::Bell)
+                            .style(ToggleStyle::Outline)
+                            .tone(Tone::Warning)
+                            .build(cx),
+                    ),
+            )
+            .description("ToggleStyle adds Soft tinted fills, capsule Pill toggles, and tone-aware Outline frames.")
+            .code(r#"Toggle::new("pin", "Pinned", true).style(ToggleStyle::Pill).tone(Tone::Success).build(cx)"#),
         )
         .build(s, cx)
 }

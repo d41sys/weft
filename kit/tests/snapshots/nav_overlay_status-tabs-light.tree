@@ -164,10 +164,10 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,362
+  generic #content-scroll @272,60,816,828 sc=0,0,0,695
    generic #content-top @272,60,816,0
-   generic @272,60,816,1190
-    generic #page-tabs @280,68,800,1174
+   generic @272,60,816,1523
+    generic #page-tabs @280,68,800,1507
      generic @280,68,800,92
       heading @280,68,800,34 t="Tabs"
       text @280,110,800,22 t="A strip of tabs over the panel each one opens, underlined or on a pill track, side by side or stacked."
@@ -308,3 +308,68 @@ generic @0,0,1100,900 hov
         image #tabs-files-example:code:header:chevron @313,1196,14,14 deco
         text @335,1195,712,16 t="Code"
        generic #tabs-files-example:code:wrap @301,1221,758,0
+     generic #tabs-variants @280,1266,800,309
+      generic @301,1287,758,42
+       heading @301,1287,758,22 t="Enclosed, soft, solid & boxed"
+       text @301,1311,758,18 t="Additional tab variants: Enclosed folder tabs, Soft tinted wash, Solid accent pill, and Boxed outline."
+      generic @301,1341,758,165
+       generic @301,1341,758,165
+        generic @301,1341,758,31
+         tablist #tabs-var-enclosed @301,1341,758,30 lb="enclosed"
+          tab #tabs-var-enclosed:0 @301,1341,93.91,30 lb="Overview"
+           generic @301,1343,93.91,24
+            image @309,1349,12,12 deco
+            text @321,1343,73.91,24 t="Overview"
+          tab #tabs-var-enclosed:1 @398.91,1341,82.85,30 lb="Issues"
+           generic @398.91,1343,82.85,24
+            text @398.91,1343,55.53,24 t="Issues"
+            generic @454.43,1347,19.32,16
+             text @460.43,1348.5,7.32,13 t="4"
+          tab #tabs-var-enclosed:2 @485.75,1341,78.82,30 lb="Settings" tab
+           generic @485.75,1343,78.82,26
+            text @486.75,1344,76.82,24 t="Settings"
+         generic @301,1371,758,1
+        tablist #tabs-var-soft @301,1384,758,32 lb="soft"
+         tab #tabs-var-soft:0 @301,1384,93.91,32 lb="Overview"
+          generic @301,1388,93.91,24
+           image @309,1394,12,12 deco
+           text @321,1388,73.91,24 t="Overview"
+         tab #tabs-var-soft:1 @398.91,1384,82.85,32 lb="Issues"
+          generic @398.91,1388,82.85,24
+           text @398.91,1388,55.53,24 t="Issues"
+           generic @454.43,1392,19.32,16
+            text @460.43,1393.5,7.32,13 t="4"
+         tab #tabs-var-soft:2 @485.75,1384,76.82,32 lb="Settings" tab
+          generic @485.75,1388,76.82,24
+           text @485.75,1388,76.82,24 t="Settings"
+        tablist #tabs-var-solid @301,1428,758,32 lb="solid"
+         tab #tabs-var-solid:0 @301,1428,93.91,32 lb="Overview"
+          generic @301,1432,93.91,24
+           image @309,1438,12,12 deco
+           text @321,1432,73.91,24 t="Overview"
+         tab #tabs-var-solid:1 @398.91,1428,82.85,32 lb="Issues"
+          generic @398.91,1432,82.85,24
+           text @398.91,1432,55.53,24 t="Issues"
+           generic @454.43,1436,19.32,16
+            text @460.43,1437.5,7.32,13 t="4"
+         tab #tabs-var-solid:2 @485.75,1428,76.82,32 lb="Settings" tab
+          generic @485.75,1432,76.82,24
+           text @485.75,1432,76.82,24 t="Settings"
+        tablist #tabs-var-boxed @301,1472,758,34 lb="boxed"
+         tab #tabs-var-boxed:0 @301,1472,93.91,34 lb="Overview"
+          generic @301,1476,93.91,24
+           image @309,1482,12,12 deco
+           text @321,1476,73.91,24 t="Overview"
+         tab #tabs-var-boxed:1 @398.91,1472,82.85,34 lb="Issues"
+          generic @398.91,1476,82.85,24
+           text @398.91,1476,55.53,24 t="Issues"
+           generic @454.43,1480,19.32,16
+            text @460.43,1481.5,7.32,13 t="4"
+         tab #tabs-var-boxed:2 @485.75,1472,78.82,34 lb="Settings" tab
+          generic @485.75,1476,78.82,26
+           text @486.75,1477,76.82,24 t="Settings"
+      generic #tabs-variants:code @301,1518,758,36
+       button #tabs-variants:code:header @301,1518,758,36 lb="Code" tab
+        image #tabs-variants:code:header:chevron @313,1529,14,14 deco
+        text @335,1528,712,16 t="Code"
+       generic #tabs-variants:code:wrap @301,1554,758,0

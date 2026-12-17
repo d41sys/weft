@@ -238,10 +238,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,724
    generic #content-top @272,60,816,0
-   generic @272,60,816,778
-    generic #page-mascot-panel @280,68,800,762
+   generic @272,60,816,1552
+    generic #page-mascot-panel @280,68,800,1536
      generic @280,68,800,92
       heading @280,68,800,34 t="MascotPanel"
       text @280,110,800,22 t="A card that holds a mascot beside a title, a message and actions."
@@ -273,7 +273,8 @@ generic @0,0,1100,900
               generic #mascot-panel-welcome-mascot:Speaking:mouth @346.7,314.38,6.59,4.95
                image @346.7,314.38,6.59,4.95 deco trim_end=1 trim_start=0
          generic @398,276,644,82
-          text @398,276,150.27,18 t="Hi, I'm your assistant"
+          generic @398,276,150.27,18
+           text @398,276,150.27,18 t="Hi, I'm your assistant"
           text #mascot-panel-welcome:message @398,298,416.69,16 t="I can summarize this thread, draft a reply or find the files it mentions."
           generic #mascot-panel-welcome:actions @398,318,157.42,40
            button #mascot-panel-summary @398,326,93.28,32 lb="Summarize" tab
@@ -310,7 +311,8 @@ generic @0,0,1100,900
               generic #mascot-panel-error-mascot:Error:mouth @455.88,607.12,10.24,7.68
                image @455.88,607.12,10.24,7.68 deco trim_end=1 trim_start=0
          generic @347.73,646,226.55,98
-          text @378.6,646,164.79,18 t="Something went wrong"
+          generic @378.6,646,164.79,18
+           text @378.6,646,164.79,18 t="Something went wrong"
           text #mascot-panel-error:message @347.73,668,226.55,32 t="I couldn't reach the server. Check the connection and try again."
           generic #mascot-panel-error:actions @420.52,704,80.96,40
            button #mascot-panel-retry @420.52,712,80.96,32 lb="Try again" tab
@@ -320,3 +322,115 @@ generic @0,0,1100,900
         image #mascot-panel-stacked:code:header:chevron @313,784,14,14 deco
         text @335,783,712,16 t="Code"
        generic #mascot-panel-stacked:code:wrap @301,809,758,0
+     generic #mascot-panel-creative @280,854,800,750
+      generic @301,875,758,60
+       heading @301,875,758,22 t="Creative personalities & mascot looks"
+       text @301,899,758,36 t="MascotPanelStyle offers SpeechBubble, Banner, HeroSpotlight, FloatingDock and SplitHeader paired with AiMascot looks (Blob, Orb, Bot, Ring)."
+      generic @301,947,758,588
+       generic @301,947,758,588
+        group #mascot-panel-bubble @301,947,758,72 lb="Code reviewer"
+         generic #mascot-panel-bubble:mascot @301,951,52,52
+          generic @301,951,52,52
+           image #mascot-bot @301,951,52,52 lb="Bot"
+            generic #mascot-bot:Listening:scene @301,951,52,52
+             generic #mascot-bot:Listening:halo @305.68,955.68,42.64,42.64
+              image @305.68,955.68,42.64,42.64 deco trim_end=1 trim_start=0
+             generic #mascot-bot:Listening:body @302.04,952.04,49.92,49.92
+              image @302.04,952.04,49.92,49.92 deco trim_end=1 trim_start=0
+              image @302.04,952.04,49.92,49.92 deco trim_end=1 trim_start=0
+              generic @309.03,966.02,35.94,27.96
+              generic @313.34,971.05,27.32,13.42
+              generic #mascot-bot:Listening:eyes @302.79,952.04,49.92,49.92
+               image @302.79,952.04,49.92,49.92 deco trim_end=1 trim_start=0
+               generic #mascot-bot:Listening:lid-0 @318.76,970.49,5.99,8.04
+                generic #mascot-bot:Listening:lid-0:lid @318.76,769.56,5.99,8.04
+               generic #mascot-bot:Listening:lid-1 @330.74,970.49,5.99,8.04
+                generic #mascot-bot:Listening:lid-1:lid @330.74,769.56,5.99,8.04
+         generic @361,947,698,72
+          image @361,963,10,14 deco trim_end=1 trim_start=0
+          generic @371,947,688,72
+           generic @388,964,654,38
+            generic @388,964,140.98,18
+             text @388,964,102.6,18 t="Code reviewer"
+             generic @498.6,965,30.38,16
+              text @504.6,966.5,18.38,13 t="Bot"
+            text #mascot-panel-bubble:message @388,986,355.63,16 t="Drop a pull request URL and I will walk through every hunk."
+        group #mascot-panel-banner @301,1031,758,70 lb="All 22 design system invariants passed in 0.4 s."
+         generic #mascot-panel-banner:mascot @318,1044,44,44
+          generic @318,1044,44,44
+           image #mascot-orb @318,1044,44,44 lb="Orb"
+            generic #mascot-orb:Idle:scene @318,1044,44,44
+             generic #mascot-orb:Idle:halo @318,1044,44,44
+              image @318,1044,44,44 deco trim_end=1 trim_start=0
+             generic #mascot-orb:Idle:body @318,1044,44,44
+              image @318,1044,44,44 deco trim_end=1 trim_start=0
+              image @318,1044,44,44 deco trim_end=1 trim_start=0
+              image @318,1044,44,44 deco trim_end=1 trim_start=0
+         generic @374,1058,585.86,16
+          text #mascot-panel-banner:message @374,1058,284.97,16 t="All 22 design system invariants passed in 0.4 s."
+         generic #mascot-panel-banner:actions @971.86,1050,70.14,32
+          button #mascot-banner-open @971.86,1050,70.14,32 lb="Inspect" tab
+           text @983.86,1058,46.14,16 t="Inspect"
+        group #mascot-panel-hero @301,1113,758,167 lb="Meet your workspace guide"
+         generic @302,1114,756,140
+         generic #mascot-panel-hero:mascot @648,1138,64,64
+          generic @648,1138,64,64
+           image #mascot-ring @648,1138,64,64 lb="Ring"
+            generic #mascot-ring:Thinking:scene @648,1138,64,64
+             generic #mascot-ring:Thinking:halo @651.84,1141.84,56.32,56.32
+              image @651.84,1141.84,56.32,56.32 deco trim_end=1 trim_start=0
+             generic #mascot-ring:Thinking:body @648.64,1138.64,62.72,62.72
+              image @648.64,1138.64,62.72,62.72 deco trim_end=1 trim_start=0
+              image @648.64,1138.64,62.72,62.72 deco trim_end=1 trim_start=0
+              image @648.64,1138.64,62.72,62.72 deco trim_end=1 trim_start=0
+             generic #mascot-ring:Thinking:bubble-0 @697.28,1152.72,3.84,3.84
+             generic #mascot-ring:Thinking:bubble-1 @701.63,1146.96,5.38,5.38
+             generic #mascot-ring:Thinking:bubble-2 @705.34,1141.2,6.91,6.91
+         generic @483.58,1214,392.84,41
+          generic @542.62,1214,274.76,21
+           text @542.62,1214,231.13,21 t="Meet your workspace guide"
+           generic @781.74,1216.5,35.64,16
+            text @787.74,1218,23.64,13 t="New"
+          text #mascot-panel-hero:message @483.58,1239,392.84,16 t="Spotlight stage with radial aura for onboarding and empty states."
+        group #mascot-panel-dock @301,1292,758,54 lb="Standing by for voice or shortcut commands."
+         generic #mascot-panel-dock:mascot @318,1301,36,36
+          generic @318,1301,36,36
+           image #mascot-dock-orb @318,1301,36,36 lb="Copilot"
+            generic #mascot-dock-orb:Idle:scene @318,1301,36,36
+             generic #mascot-dock-orb:Idle:halo @318,1301,36,36
+              image @318,1301,36,36 deco trim_end=1 trim_start=0
+             generic #mascot-dock-orb:Idle:body @318,1301,36,36
+              image @318,1301,36,36 deco trim_end=1 trim_start=0
+              image @318,1301,36,36 deco trim_end=1 trim_start=0
+              image @318,1301,36,36 deco trim_end=1 trim_start=0
+         generic @366,1301,676,36
+          generic @366,1301,33.8,16
+           generic @366,1301,33.8,16
+            text @372,1302.5,21.8,13 t="Live"
+          text #mascot-panel-dock:message @366,1321,272.4,16 t="Standing by for voice or shortcut commands."
+        group #mascot-panel-split @301,1358,340,177 lb="Scheduled check"
+         generic @302,1359,338,88
+          generic #mascot-panel-split:mascot @443,1375,56,56
+           generic @443,1375,56,56
+            image #mascot-split-bot @443,1375,56,56 lb="Helper"
+             generic #mascot-split-bot:Idle:scene @443,1375,56,56
+              generic #mascot-split-bot:Idle:halo @443,1375,56,56
+               image @443,1375,56,56 deco trim_end=1 trim_start=0
+              generic #mascot-split-bot:Idle:body @443,1375,56,56
+               image @443,1375,56,56 deco trim_end=1 trim_start=0
+               image @443,1375,56,56 deco trim_end=1 trim_start=0
+               generic @450.84,1390.68,40.32,31.36
+               generic @455.68,1396.32,30.64,15.05
+               generic #mascot-split-bot:Idle:eyes @443,1375,56,56
+                image @443,1375,56,56 deco trim_end=1 trim_start=0
+         generic @302,1447,338,1
+         generic @302,1448,338,86
+          generic @318,1464,306,54
+           generic @318,1464,122.6,18
+            text @318,1464,122.6,18 t="Scheduled check"
+           text #mascot-panel-split:message @318,1486,303.96,32 t="Two-tone split stage with tinted header and raised action body."
+      generic #mascot-panel-creative:code @301,1547,758,36
+       button #mascot-panel-creative:code:header @301,1547,758,36 lb="Code" tab
+        image #mascot-panel-creative:code:header:chevron @313,1558,14,14 deco
+        text @335,1557,712,16 t="Code"
+       generic #mascot-panel-creative:code:wrap @301,1583,758,0

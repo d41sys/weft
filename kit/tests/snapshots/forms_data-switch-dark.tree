@@ -194,10 +194,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,91
    generic #content-top @272,60,816,0
-   generic @272,60,816,686
-    generic #page-switch @280,68,800,670
+   generic @272,60,816,919
+    generic #page-switch @280,68,800,903
      generic @280,68,800,92
       heading @280,68,800,34 t="Switch"
       text @280,110,800,22 t="An on/off switch."
@@ -279,3 +279,49 @@ generic @0,0,1100,900
         image #switch-states:code:header:chevron @313,692,14,14 deco
         text @335,691,712,16 t="Code"
        generic #switch-states:code:wrap @301,717,758,0
+     generic #switch-styles @280,762,800,209
+      generic @301,783,758,42
+       heading @301,783,758,22 t="Outline, slim, square & icons"
+       text @301,807,758,18 t="SwitchStyle provides Outline, Slim, and Square tracks plus thumb icons, tones, descriptions, and label-first layout."
+      generic @301,837,758,65
+       generic @301,837,758,65
+        generic @301,837,758,20
+         switch #switch-outline @301,837,94.4,20 lb="Outline" ck tab
+          generic @301,837,36,20
+           generic #switch-outline:pre @305.5,847,13,0
+           generic #switch-outline:knob @318.5,840,14,14
+           generic #switch-outline:post @332.5,847,0,0
+          text @345,838,50.4,18 t="Outline"
+         switch #switch-slim @411.4,837,99.48,20 lb="Slim rail" ck tab
+          generic @411.4,837,36,20
+           generic @413.4,843,32,8
+           generic #switch-slim:pre @412.4,847,20,0
+           generic #switch-slim:knob @432.4,840,14,14
+           generic #switch-slim:post @446.4,847,0,0
+          text @455.4,838,55.48,18 t="Slim rail"
+         switch #switch-square @526.89,837,93.72,20 lb="Square" ck tab
+          generic @526.89,837,36,20
+           generic #switch-square:pre @529.89,847,16,0
+           generic #switch-square:knob @545.89,840,14,14
+           generic #switch-square:post @559.89,847,0,0
+          text @570.89,838,49.72,18 t="Square"
+         switch #switch-icons @636.61,837,92.4,20 lb="Theme" ck tab
+          generic @636.61,837,36,20
+           generic #switch-icons:pre @639.61,847,16,0
+           generic #switch-icons:knob @655.61,840,14,14
+            image @658.27,842.66,8.68,8.68 deco
+           generic #switch-icons:post @669.61,847,0,0
+          text @680.61,838,48.4,18 t="Theme"
+        switch #switch-start @301,869,758,33 lb="Release notifications" ck tab
+         generic @301,869,714,33
+          text @301,869,714,18 t="Release notifications"
+          text @301,889,714,13 t="Send a summary whenever a new tag ships."
+         generic @1023,875.5,36,20
+          generic #switch-start:pre @1026,885.5,16,0
+          generic #switch-start:knob @1042,878.5,14,14
+          generic #switch-start:post @1056,885.5,0,0
+      generic #switch-styles:code @301,914,758,36
+       button #switch-styles:code:header @301,914,758,36 lb="Code" tab
+        image #switch-styles:code:header:chevron @313,925,14,14 deco
+        text @335,924,712,16 t="Code"
+       generic #switch-styles:code:wrap @301,950,758,0

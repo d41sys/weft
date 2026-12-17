@@ -6,7 +6,26 @@
 use weft::{Builtin, Color, Cx, El, Justify, Key, Role, col, el, icon, row, text};
 
 use crate::button::ButtonSize;
-use crate::look::{Inset, Press, Pressing, held, hover, quick, selection_mark};
+use crate::choice::Tone;
+use crate::look::{Inset, Press, Pressing, held, hover, quick, selection_mark, tone_color};
+
+/// Visual surface style for [`SegmentTrack`] and [`Segmented`](crate::Segmented).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SegmentedVariant {
+    /// Sunken bordered track with a raised spring-sliding pill (default).
+    #[default]
+    Track,
+    /// Full capsule track and capsule active indicator.
+    Pill,
+    /// Transparent track framed by a crisp border with a raised active pill.
+    Outline,
+    /// Sunken track with a solid accent (or tone) sliding indicator and contrasting ink.
+    Accent,
+    /// Borderless trackless strip with a soft sliding pill behind the chosen segment.
+    Ghost,
+    /// Clean bottom-ruled strip with a sliding accent underline indicator.
+    Underline,
+}
 
 /// One segment of a [`SegmentTrack`]: its words, a picture before them, and elements of the
 /// app's before and after them (a pinned mark, a close button).
@@ -64,6 +83,8 @@ pub struct SegmentTrack<S> {
     label: String,
     role: Role,
     size: ButtonSize,
+    variant: SegmentedVariant,
+    tone: Option<Tone>,
     equal: bool,
     vertical: bool,
     selected: Option<usize>,
@@ -79,12 +100,26 @@ impl<S: 'static> SegmentTrack<S> {
             label: label.into(),
             role: Role::RadioGroup,
             size: ButtonSize::Medium,
+            variant: SegmentedVariant::Track,
+            tone: None,
             equal: true,
             vertical: false,
             selected: None,
             disabled: false,
             segments: Vec::new(),
         }
+    }
+
+    /// Sets the visual variant ([`SegmentedVariant::Track`] by default).
+    pub fn variant(mut self, variant: SegmentedVariant) -> Self {
+        self.variant = variant;
+        self
+    }
+
+    /// Tints the active indicator for [`SegmentedVariant::Accent`] or [`SegmentedVariant::Underline`].
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = Some(tone);
+        self
     }
 
     /// The role of the track for tools (`RadioGroup`, `TabList`, `Group`).
@@ -150,18 +185,52 @@ impl<S: 'static> SegmentTrack<S> {
         // radius plus the inset.
         let gap = 1.0;
         let nest = Inset::control(t, true);
-        let track_r = nest.outer();
-        let pad = nest.pad(1.0);
-        let cell_h = nest.inner(self.size.height());
-        let pill_fill = if t.scheme.is_dark() {
-            c.overlay
-        } else {
-            c.raised
+        let track_r = match self.variant {
+            SegmentedVariant::Pill => t.radii.pill,
+            SegmentedVariant::Underline => 0.0,
+            _ => nest.outer(),
         };
-        let pill_line = if t.scheme.is_dark() {
-            c.line_strong
+        let cell_r = match self.variant {
+            SegmentedVariant::Pill => t.radii.pill,
+            SegmentedVariant::Underline => t.radii.small,
+            _ => nest.radius,
+        };
+        let pad = if self.variant == SegmentedVariant::Underline {
+            0.0
         } else {
-            c.line
+            nest.pad(1.0)
+        };
+        let cell_h = nest.inner(self.size.height());
+        let accent = self.tone.map_or(c.accent, |tone| tone_color(t, tone));
+        let (track_fill, track_border) = match self.variant {
+            SegmentedVariant::Track | SegmentedVariant::Pill | SegmentedVariant::Accent => {
+                (c.sunken, c.line)
+            }
+            SegmentedVariant::Outline => (Color::TRANSPARENT, c.line_strong),
+            SegmentedVariant::Ghost | SegmentedVariant::Underline => {
+                (Color::TRANSPARENT, Color::TRANSPARENT)
+            }
+        };
+        let (pill_fill, pill_line) = match self.variant {
+            SegmentedVariant::Accent => (accent, Color::TRANSPARENT),
+            SegmentedVariant::Ghost => (
+                c.text_strong
+                    .with_alpha(if t.scheme.is_dark() { 0.12 } else { 0.08 }),
+                Color::TRANSPARENT,
+            ),
+            SegmentedVariant::Underline => (Color::TRANSPARENT, Color::TRANSPARENT),
+            _ => (
+                if t.scheme.is_dark() {
+                    c.overlay
+                } else {
+                    c.raised
+                },
+                if t.scheme.is_dark() {
+                    c.line_strong
+                } else {
+                    c.line
+                },
+            ),
         };
         let vertical = self.vertical;
         let mut track = if vertical { col() } else { row() }
@@ -172,8 +241,15 @@ impl<S: 'static> SegmentTrack<S> {
             .shrink(0.0)
             .pad(pad)
             .gap(gap)
-            .fill(c.sunken)
-            .border(1.0, c.line)
+            .fill(track_fill)
+            .border(
+                if track_border.is_transparent() {
+                    0.0
+                } else {
+                    1.0
+                },
+                track_border,
+            )
             .radius(track_r)
             .clip()
             .disabled(self.disabled);
@@ -197,7 +273,21 @@ impl<S: 'static> SegmentTrack<S> {
         });
         for (i, seg) in self.segments.into_iter().enumerate() {
             let on = selected == Some(i);
-            let ink = if on { c.text_strong } else { c.text_muted };
+            let accent_on = on && self.variant == SegmentedVariant::Accent;
+            let ink = if accent_on {
+                if self
+                    .tone
+                    .is_some_and(|tone| tone != Tone::Accent && tone != Tone::Neutral)
+                {
+                    Color::WHITE
+                } else {
+                    c.on_accent
+                }
+            } else if on {
+                c.text_strong
+            } else {
+                c.text_muted
+            };
             let (over, down) = if on {
                 (Color::TRANSPARENT, Color::TRANSPARENT)
             } else {
@@ -214,28 +304,45 @@ impl<S: 'static> SegmentTrack<S> {
                 } else {
                     Justify::Center
                 })
-                .radius(nest.radius)
+                .radius(cell_r)
                 .hover_fill(over)
                 .pressed_fill(down)
                 .press(t, Press::Standard)
                 .animate(quick(t));
             if on {
-                // The pill is drawn under the chosen segment's content; it is one pill for the
-                // whole track, so it slides here from the segment it was under. The chosen
-                // segment is drawn before the others, so the pill passes under their words.
-                cell = cell.z_index(-1).child(selection_mark(
-                    format!("{key}:mark"),
+                let mark_el = if self.variant == SegmentedVariant::Underline {
+                    let bar = el()
+                        .key(format!("{key}:pill:{i}"))
+                        .absolute()
+                        .radius(nest.radius)
+                        .fill(accent)
+                        .a11y_hidden(true);
+                    if vertical {
+                        bar.left(0.0).top(4.0).bottom(4.0).w(2.0)
+                    } else {
+                        bar.left(6.0).right(6.0).bottom(0.0).h(2.0)
+                    }
+                } else {
                     el().key(format!("{key}:pill:{i}"))
                         .absolute()
                         .left(0.0)
                         .right(0.0)
                         .top(0.0)
                         .bottom(0.0)
-                        .radius(nest.radius)
+                        .radius(cell_r)
                         .fill(pill_fill)
-                        .border(1.0, pill_line)
-                        .a11y_hidden(true),
-                ));
+                        .border(
+                            if pill_line.is_transparent() { 0.0 } else { 1.0 },
+                            pill_line,
+                        )
+                        .a11y_hidden(true)
+                };
+                // The pill is drawn under the chosen segment's content; it is one pill for the
+                // whole track, so it slides here from the segment it was under. The chosen
+                // segment is drawn before the others, so the pill passes under their words.
+                cell = cell
+                    .z_index(-1)
+                    .child(selection_mark(format!("{key}:mark"), mark_el));
             }
             if vertical {
                 cell = cell.w_full();
@@ -251,7 +358,13 @@ impl<S: 'static> SegmentTrack<S> {
                 cell = cell.child(
                     icon(g)
                         .size(glyph_size)
-                        .color(if on { c.accent } else { c.text_muted })
+                        .color(if accent_on {
+                            ink
+                        } else if on {
+                            accent
+                        } else {
+                            c.text_muted
+                        })
                         .el()
                         .shrink(0.0),
                 );

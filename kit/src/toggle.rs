@@ -3,11 +3,26 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Nav, Role, row};
+use weft::{Act, Align, Builtin, Cx, El, Key, Nav, Role, col, row};
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::look::{Action, Handler, Inset};
+use crate::look::{Action, Handler, Inset, tone_color};
+
+/// Visual style override for [`Toggle`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ToggleStyle {
+    /// Follows [`ButtonVariant`] (default).
+    #[default]
+    Default,
+    /// Soft tinted pill wash when pressed, transparent at rest.
+    Soft,
+    /// Fully rounded capsule toggle button.
+    Pill,
+    /// Crisp bordered outline toggle with tinted fill when pressed.
+    Outline,
+}
 
 /// The button of a toggle: an [`IconButton`] when it shows its picture alone, else a [`Button`].
 #[allow(clippy::too_many_arguments)]
@@ -61,6 +76,8 @@ pub struct Toggle<S> {
     show_label: bool,
     pressed: bool,
     variant: ButtonVariant,
+    style: ToggleStyle,
+    tone: Option<Tone>,
     size: ButtonSize,
     disabled: bool,
     on_change: Option<Handler<S, bool>>,
@@ -76,10 +93,24 @@ impl<S: 'static> Toggle<S> {
             show_label: true,
             pressed,
             variant: ButtonVariant::Ghost,
+            style: ToggleStyle::Default,
+            tone: None,
             size: ButtonSize::Medium,
             disabled: false,
             on_change: None,
         }
+    }
+
+    /// Sets the visual toggle style ([`ToggleStyle::Default`] by default).
+    pub fn style(mut self, style: ToggleStyle) -> Self {
+        self.style = style;
+        self
+    }
+
+    /// Sets a semantic tone for the pressed state.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = Some(tone);
+        self
     }
 
     /// Sets a leading icon.
@@ -121,22 +152,57 @@ impl<S: 'static> Toggle<S> {
 
     /// Builds the toggle button element.
     pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
         let next = !self.pressed;
         let press = self.on_change.map(|cb| {
             Rc::new(move |s: &mut S, a: &mut Act| cb(s, a, next)) as Rc<dyn Fn(&mut S, &mut Act)>
         });
-        toggle_button(
+        let variant = match self.style {
+            ToggleStyle::Outline => ButtonVariant::Outline,
+            _ => self.variant,
+        };
+        let mut built = toggle_button(
             cx,
             self.key,
             self.label,
             self.glyph,
             self.show_label,
             self.pressed,
-            self.variant,
+            variant,
             self.size,
             self.disabled,
             press,
-        )
+        );
+        let accent = self
+            .tone
+            .map_or(t.colors.accent, |tone| tone_color(t, tone));
+        let pill_r = t.radii.pill;
+        let soft_r = t.radii.medium;
+        match self.style {
+            ToggleStyle::Default => {}
+            ToggleStyle::Pill => {
+                built = built.radius(pill_r);
+                if self.pressed && self.tone.is_some() {
+                    built =
+                        built.fill(accent.with_alpha(if t.scheme.is_dark() { 0.22 } else { 0.14 }));
+                }
+            }
+            ToggleStyle::Soft => {
+                built = built.radius(soft_r);
+                if self.pressed {
+                    built =
+                        built.fill(accent.with_alpha(if t.scheme.is_dark() { 0.22 } else { 0.14 }));
+                }
+            }
+            ToggleStyle::Outline => {
+                if self.pressed {
+                    built = built
+                        .fill(accent.with_alpha(if t.scheme.is_dark() { 0.18 } else { 0.10 }))
+                        .border(1.0, accent);
+                }
+            }
+        }
+        built
     }
 }
 
@@ -196,6 +262,8 @@ pub struct ToggleGroup<S> {
     items: Vec<ToggleGroupItem>,
     active: Vec<String>,
     variant: ButtonVariant,
+    attached: Option<bool>,
+    vertical: bool,
     size: ButtonSize,
     on_toggle: Option<Handler<S, String>>,
 }
@@ -213,9 +281,23 @@ impl<S: 'static> ToggleGroup<S> {
             items: Vec::new(),
             active: active.into_iter().map(Into::into).collect(),
             variant: ButtonVariant::Outline,
+            attached: None,
+            vertical: false,
             size: ButtonSize::Medium,
             on_toggle: None,
         }
+    }
+
+    /// Explicitly joins (`true`) or spaces (`false`) items, overriding the default for `variant`.
+    pub fn attached(mut self, on: bool) -> Self {
+        self.attached = Some(on);
+        self
+    }
+
+    /// Stacks the toggle items vertically when `true`.
+    pub fn vertical(mut self, on: bool) -> Self {
+        self.vertical = on;
+        self
     }
 
     /// Appends one option.
@@ -245,15 +327,25 @@ impl<S: 'static> ToggleGroup<S> {
     /// Builds the toggle group element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let attached = self.variant == ButtonVariant::Outline;
+        let attached = self
+            .attached
+            .unwrap_or(self.variant == ButtonVariant::Outline);
         let nest = Inset::of(t);
-        let mut strip = row()
+        let mut strip = if self.vertical { col() } else { row() }
             .key(self.key.clone())
             .role(Role::Group)
             .label(self.label)
-            .align(Align::Center)
+            .align(if self.vertical {
+                Align::Stretch
+            } else {
+                Align::Center
+            })
             .shrink(0.0)
-            .arrow_nav(Nav::Horizontal)
+            .arrow_nav(if self.vertical {
+                Nav::Vertical
+            } else {
+                Nav::Horizontal
+            })
             .hover_group();
         if !attached {
             strip = strip.gap(t.spacing.s1);
@@ -261,7 +353,11 @@ impl<S: 'static> ToggleGroup<S> {
         let inner_h = nest.inner(self.size.height());
         for (i, item) in self.items.into_iter().enumerate() {
             if attached && i > 0 {
-                strip = strip.child(seam(cx, nest, inner_h));
+                if self.vertical {
+                    strip = strip.child(Divider::horizontal().build(cx));
+                } else {
+                    strip = strip.child(seam(cx, nest, inner_h));
+                }
             }
             let on = self.active.iter().any(|id| id == &item.id);
             let icon_only = item.icon.is_some() && !item.show_label;
