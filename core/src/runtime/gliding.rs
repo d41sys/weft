@@ -8,7 +8,9 @@ use weft_platform::WheelDelta;
 use super::RuntimeCore;
 use crate::el::{Key, Mods, WheelEvent};
 use crate::motion::MAX_STEP;
-use crate::scroll::{GLIDE_NEAR, Glide, LINE, NOTCH, WheelSettings, spring_step};
+use crate::scroll::{
+    BOUNCE_OMEGA, GLIDE_NEAR, Glide, LINE, NOTCH, WheelSettings, snap_offset, spring_step,
+};
 use crate::trace::Why;
 
 /// Something a request asked to have in the middle of its view, until it is there.
@@ -164,7 +166,7 @@ impl RuntimeCore {
         false
     }
 
-    /// Moves every gliding view `seconds` along its spring.
+    /// Moves every gliding, rubber-banding, or snap-settling view `seconds` along its spring.
     pub(super) fn step_glides(&mut self, seconds: f32) {
         if !self.glides && self.centres.is_empty() {
             return;
@@ -173,29 +175,91 @@ impl RuntimeCore {
         let stiffness = self.theme.motion.spring_gentle.stiffness;
         let omega = (stiffness.is_finite() && stiffness > 0.0).then(|| f64::from(stiffness).sqrt());
         let dt = f64::from(seconds.min(MAX_STEP));
+        let dt_f32 = seconds.min(MAX_STEP);
         let mut any = false;
         for si in 0..self.nodes.len() {
+            let props = self.nodes[si].props.scroll;
             let Some(sc) = self.nodes[si].scroll.as_deref_mut() else {
                 continue;
             };
-            let Some(g) = sc.glide else {
-                continue;
-            };
-            // The content may have become shorter than the place it was going to.
-            let to = (g.to.0.min(sc.max_x), g.to.1.min(sc.max_y));
-            // A spring with no stiffness to pull is there at once.
-            let (x, y, done, next_vel) = if let Some(omega) = omega {
-                let (x, vx) = spring_step(sc.x, g.vel.0, to.0, omega, dt);
-                let (y, vy) = spring_step(sc.y, g.vel.1, to.1, omega, dt);
-                (x, y, (x, y) == to, (vx, vy))
-            } else {
-                (to.0, to.1, true, (0.0, 0.0))
-            };
-            sc.glide = (!done).then_some(Glide { to, vel: next_vel });
-            any |= !done;
-            self.gliding = true;
-            moved |= self.set_offset(si, x, y);
-            self.gliding = false;
+            // 1. Active glide spring.
+            if let Some(g) = sc.glide {
+                // The content may have become shorter than the place it was going to.
+                let to = (g.to.0.min(sc.max_x), g.to.1.min(sc.max_y));
+                // A spring with no stiffness to pull is there at once.
+                let (x, y, done, next_vel) = if let Some(omega) = omega {
+                    let (x, vx) = spring_step(sc.x, g.vel.0, to.0, omega, dt);
+                    let (y, vy) = spring_step(sc.y, g.vel.1, to.1, omega, dt);
+                    (x, y, (x, y) == to, (vx, vy))
+                } else {
+                    (to.0, to.1, true, (0.0, 0.0))
+                };
+                sc.glide = (!done).then_some(Glide { to, vel: next_vel });
+                any |= !done;
+                self.gliding = true;
+                moved |= self.set_offset(si, x, y);
+                self.gliding = false;
+            }
+            // 2. Rubber-band overscroll bounce-back.
+            let mut ov_moved = false;
+            let mut snap_target = None;
+            if let Some(sc) = self.nodes[si].scroll.as_deref_mut() {
+                if sc.overscroll != (0.0, 0.0) || sc.overscroll_vel != (0.0, 0.0) {
+                    if self.reduced {
+                        sc.overscroll = (0.0, 0.0);
+                        sc.overscroll_vel = (0.0, 0.0);
+                        sc.overscroll_hold = 0.0;
+                        ov_moved = true;
+                    } else if sc.overscroll_hold > 0.0 {
+                        sc.overscroll_hold = (sc.overscroll_hold - dt_f32).max(0.0);
+                        any = true;
+                    } else {
+                        let (ox, vx) = spring_step(
+                            sc.overscroll.0,
+                            sc.overscroll_vel.0,
+                            0.0,
+                            BOUNCE_OMEGA,
+                            dt,
+                        );
+                        let (oy, vy) = spring_step(
+                            sc.overscroll.1,
+                            sc.overscroll_vel.1,
+                            0.0,
+                            BOUNCE_OMEGA,
+                            dt,
+                        );
+                        sc.overscroll = (ox, oy);
+                        sc.overscroll_vel = (vx, vy);
+                        ov_moved = true;
+                        any |= ox != 0.0 || oy != 0.0 || vx != 0.0 || vy != 0.0;
+                    }
+                }
+                // 3. Scroll-snap settle timer.
+                if sc.snap_hold > 0.0 {
+                    sc.snap_hold = (sc.snap_hold - dt_f32).max(0.0);
+                    if sc.snap_hold > 0.0 {
+                        any = true;
+                    } else if sc.overscroll == (0.0, 0.0) && sc.glide.is_none() {
+                        let tx = snap_offset(sc.x, props.snap_x(), sc.max_x);
+                        let ty = snap_offset(sc.y, props.snap_y(), sc.max_y);
+                        if (tx - sc.x).abs() > 1e-6 || (ty - sc.y).abs() > 1e-6 {
+                            snap_target = Some((tx, ty));
+                        }
+                    }
+                }
+            }
+            if ov_moved {
+                self.refresh_shift(si);
+                self.list = None;
+                moved = true;
+            }
+            if let Some((tx, ty)) = snap_target {
+                moved |= self.glide_to(si, tx, ty);
+                any |= self.nodes[si]
+                    .scroll
+                    .as_deref()
+                    .is_some_and(|s| s.glide.is_some());
+            }
         }
         self.glides = any || !self.centres.is_empty();
         if moved {
@@ -219,10 +283,11 @@ impl RuntimeCore {
         {
             sc.glide = None;
         }
-        self.glides = self
-            .nodes
-            .iter()
-            .any(|n| n.scroll.as_deref().is_some_and(|s| s.glide.is_some()));
+        self.glides = self.nodes.iter().any(|n| {
+            n.scroll
+                .as_deref()
+                .is_some_and(|s| s.glide.is_some() || s.has_physics())
+        });
     }
 
     // ---- Centring ----
@@ -278,10 +343,11 @@ impl RuntimeCore {
             }
         }
         self.glides = !self.centres.is_empty()
-            || self
-                .nodes
-                .iter()
-                .any(|n| n.scroll.as_deref().is_some_and(|s| s.glide.is_some()));
+            || self.nodes.iter().any(|n| {
+                n.scroll
+                    .as_deref()
+                    .is_some_and(|s| s.glide.is_some() || s.has_physics())
+            });
         jumped
     }
 

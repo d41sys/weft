@@ -27,7 +27,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use web_time::Instant;
 
-use weft_base::{BlendMode, Color, Edges, Filter, Point, Radii, Rect, Size, Transform};
+use weft_base::{BlendMode, Color, Edges, Filter, Point, Projective, Radii, Rect, Size, Transform};
 use weft_text::{FontSystem, TextLayout};
 
 pub use crate::path::{Cap, Dash, FillRule, Join, Path, Seg, Stroke, Trim};
@@ -243,7 +243,7 @@ pub struct Layer {
     /// Group opacity multiplier (`0.0..=1.0`).
     pub opacity: f32,
     /// Applied to the content (already includes the transform origin).
-    pub transform: Transform,
+    pub transform: Projective,
     /// Blend mode used when compositing this layer onto its parent.
     pub blend: BlendMode,
     /// Filter chain applied to the layer's rendered content.
@@ -558,6 +558,18 @@ impl Renderer {
     /// Whether every render pipeline has finished compiling.
     pub fn is_prewarmed(&self) -> bool {
         self.gpu.is_prewarmed()
+    }
+
+    /// Whether the background prewarm worker has exited (whether it completed, was cancelled, or
+    /// failed). Use alongside [`Self::prewarm_failed`] so callers never spin forever if prewarm
+    /// panics or cannot spawn a worker thread.
+    pub fn prewarm_done(&self) -> bool {
+        self.gpu.prewarm_done()
+    }
+
+    /// Whether the background prewarm worker panicked or failed to spawn.
+    pub fn prewarm_failed(&self) -> bool {
+        self.gpu.prewarm_failed()
     }
 
     /// The colour space frames are drawn in from now on (`OutputSpace`). A change redraws the
@@ -1303,6 +1315,97 @@ mod tests {
                 .is_some()
         );
         assert_eq!(image_target_dims(Size::new(100.0, 100.0), 1.0, 0), (1, 1));
+    }
+
+    /// A path under a small change that moves each frame (a crosshair over a chart) keeps the
+    /// one mask it was made with: the damage rect is not part of what the mask is.
+    #[test]
+    fn path_mask_survives_moving_damage() {
+        use std::pin::pin;
+        use std::task::{Context, Poll, Waker};
+        fn ready<F: Future>(fut: F) -> Option<F::Output> {
+            let mut fut = pin!(fut);
+            match fut.as_mut().poll(&mut Context::from_waker(Waker::noop())) {
+                Poll::Ready(out) => Some(out),
+                Poll::Pending => None,
+            }
+        }
+        let instance = wgpu::Instance::default();
+        let Some(Ok(adapter)) = ready(instance.request_adapter(&wgpu::RequestAdapterOptions {
+            power_preference: wgpu::PowerPreference::LowPower,
+            ..Default::default()
+        })) else {
+            return;
+        };
+        let Some(Ok((device, queue))) =
+            ready(adapter.request_device(&wgpu::DeviceDescriptor::default()))
+        else {
+            return;
+        };
+        let format = wgpu::TextureFormat::Bgra8UnormSrgb;
+        let (w, h) = (400u32, 300u32);
+        let target = device.create_texture(&wgpu::TextureDescriptor {
+            label: None,
+            size: wgpu::Extent3d {
+                width: w,
+                height: h,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+            view_formats: &[],
+        });
+        let view = target.create_view(&Default::default());
+        let mut fonts = FontSystem::new();
+        let mut r = Renderer::new(&device, &queue, format);
+        let mut area = Path::new();
+        area.move_to(Point::new(20.0, 280.0))
+            .line_to(Point::new(120.0, 60.0))
+            .line_to(Point::new(260.0, 140.0))
+            .line_to(Point::new(380.0, 40.0))
+            .line_to(Point::new(380.0, 280.0))
+            .close();
+        let area = Arc::new(area);
+        let list = |x: f32| DisplayList {
+            cmds: vec![
+                Cmd::Path {
+                    path: area.clone(),
+                    transform: Transform::IDENTITY,
+                    fill: Some(PathFill {
+                        paint: Paint::Solid(Color::rgba8(40, 160, 120, 255)),
+                        rule: FillRule::NonZero,
+                    }),
+                    stroke: None,
+                },
+                Cmd::Rect {
+                    rect: Rect::new(x, 20.0, 2.0, 260.0),
+                    radii: Radii::default(),
+                    paint: Paint::Solid(Color::BLACK),
+                },
+            ],
+            clear: Color::WHITE,
+            size: Size::new(w as f32, h as f32),
+            scale: 1.0,
+        };
+        for step in 0..8 {
+            let stats = r.render(
+                &device,
+                &queue,
+                &mut fonts,
+                &list(40.0 + 40.0 * step as f32),
+                &view,
+                w,
+                h,
+            );
+            if step > 0 {
+                let d = stats.damage.expect("the crosshair moved");
+                assert!(d.size().w < w as f32, "a partial frame: {d:?}");
+            }
+        }
+        assert_eq!(r.masks.len(), 1);
     }
 
     #[test]

@@ -3,7 +3,7 @@
 
 use weft::{Cross, Cx, El, Key, Placement, Point, Rect, Role, Side, col, overlay};
 
-use crate::look::{overlay_surface, popover_enter, popover_exit};
+use crate::look::{overlay_origin, overlay_surface, popover_enter, popover_exit};
 
 /// How long the card stays after the pointer left, in seconds, so the pointer can cross the gap.
 const LINGER: f32 = 0.25;
@@ -233,19 +233,24 @@ impl<S: 'static> HoverCard<S> {
         }
         let card_key = format!("{key}:card");
         let card = match self.placement {
-            HoverPlacement::Side(side) => overlay_surface(
-                t,
-                overlay()
-                    .key(card_key)
-                    .role(Role::Group)
-                    .label(self.label)
-                    .anchor(key.as_str())
-                    .placement(Placement::default().side(side).cross(Cross::Start).gap(4.0))
-                    .no_focus()
-                    .pad(t.spacing.s4)
-                    .on_hover_with(move |s, _, on| get(s).hover_card(on, delay))
-                    .on_dismiss(move |s| get(s).close())
-                    .child(self.card),
+            HoverPlacement::Side(side) => overlay_origin(
+                cx,
+                overlay_surface(
+                    t,
+                    overlay()
+                        .key(card_key)
+                        .role(Role::Group)
+                        .label(self.label)
+                        .anchor(key.as_str())
+                        .placement(Placement::default().side(side).cross(Cross::Start).gap(4.0))
+                        .no_focus()
+                        .pad(t.spacing.s4)
+                        .on_hover_with(move |s, _, on| get(s).hover_card(on, delay))
+                        .on_dismiss(move |s| get(s).close())
+                        .child(self.card),
+                ),
+                side,
+                Cross::Start,
             ),
             // Inside the trigger's box, so the pointer on it is still on the trigger.
             HoverPlacement::Cover => col()
@@ -266,22 +271,27 @@ impl<S: 'static> HoverCard<S> {
             // never catches the pointer and closes under it.
             HoverPlacement::Cursor => {
                 // Opened from the keyboard, with no pointer on it yet: under the trigger.
-                let card = overlay_surface(
-                    t,
-                    overlay()
-                        .key(card_key)
-                        .role(Role::Group)
-                        .label(self.label)
-                        .passive()
-                        .anchor(key.as_str())
-                        .placement(
-                            Placement::default()
-                                .side(Side::Bottom)
-                                .cross(Cross::Start)
-                                .gap(4.0),
-                        )
-                        .pad(t.spacing.s4)
-                        .child(self.card),
+                let card = overlay_origin(
+                    cx,
+                    overlay_surface(
+                        t,
+                        overlay()
+                            .key(card_key)
+                            .role(Role::Group)
+                            .label(self.label)
+                            .passive()
+                            .anchor(key.as_str())
+                            .placement(
+                                Placement::default()
+                                    .side(Side::Bottom)
+                                    .cross(Cross::Start)
+                                    .gap(4.0),
+                            )
+                            .pad(t.spacing.s4)
+                            .child(self.card),
+                    ),
+                    Side::Bottom,
+                    Cross::Start,
                 );
                 match self.model.pointer {
                     // Across by the gap from the anchor, and down by the placement's gap.

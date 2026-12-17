@@ -34,12 +34,69 @@ pub(crate) struct ScrollProps {
     pub hide_bar_x: bool,
     /// The vertical bar is not drawn (a compact list scrolls vertically without one).
     pub hide_bar_y: bool,
+    /// Rubber-band overscroll past the content edges, springing smoothly back to rest.
+    pub bounce: bool,
+    /// Keyboard scroll (arrows, page, home/end) glides smoothly on the spring instead of jumping.
+    pub smooth: bool,
+    /// Horizontal snap detent step in tenths of a logical px (`0` = disabled).
+    pub snap_x_tenths: u32,
+    /// Vertical snap detent step in tenths of a logical px (`0` = disabled).
+    pub snap_y_tenths: u32,
 }
 
 impl ScrollProps {
     pub fn any(self) -> bool {
         self.x || self.y
     }
+
+    pub fn snap_x(self) -> f64 {
+        f64::from(self.snap_x_tenths) / 10.0
+    }
+
+    pub fn snap_y(self) -> f64 {
+        f64::from(self.snap_y_tenths) / 10.0
+    }
+}
+
+/// Duration in seconds over which an overlay scrollbar smoothly widens/shrinks on hover.
+pub(crate) const BAR_EXPAND_SECS: f32 = 0.12;
+/// Short hold after the last overscroll wheel tick before springing back to the edge.
+pub(crate) const OVERSCROLL_HOLD_SECS: f32 = 0.06;
+/// Short hold after the last wheel tick on a snapped scroller before gliding to the nearest detent.
+pub(crate) const SNAP_HOLD_SECS: f32 = 0.14;
+/// Angular frequency of the rubber-band bounce-back spring (crisp, critically damped).
+pub(crate) const BOUNCE_OMEGA: f64 = 18.0;
+
+/// Non-linear rubber-band resistance past a scroll edge on a viewport of size `dim`:
+/// `d' = (0.55 * d * dim) / (dim + 0.55 * |d|)`. Monotonic and strictly bounded below `dim`.
+pub(crate) fn rubber_band(excess: f64, dim: f64) -> f64 {
+    if !excess.is_finite() || !dim.is_finite() || dim <= 0.0 || excess == 0.0 {
+        return 0.0;
+    }
+    const C: f64 = 0.55;
+    let mag = excess.abs();
+    let d = (C * mag * dim) / (dim + C * mag);
+    d.copysign(excess)
+}
+
+/// Inverse of [`rubber_band`] so repeated wheel ticks past an edge compose continuously.
+pub(crate) fn unrubber_band(disp: f64, dim: f64) -> f64 {
+    if !disp.is_finite() || !dim.is_finite() || dim <= 0.0 || disp == 0.0 {
+        return 0.0;
+    }
+    const C: f64 = 0.55;
+    let mag = disp.abs().min(dim * 0.95);
+    let raw = (mag * dim) / (C * (dim - mag));
+    raw.copysign(disp)
+}
+
+/// Rounds `value` to the nearest multiple of `step` (when `step > 0`), clamped to `0.0..=max`.
+pub(crate) fn snap_offset(value: f64, step: f64, max: f64) -> f64 {
+    let clamped = value.clamp(0.0, max);
+    if !step.is_finite() || step <= 0.0 {
+        return clamped;
+    }
+    ((clamped / step).round() * step).clamp(0.0, max)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -143,6 +200,19 @@ pub(crate) struct Scroll {
     pub over: Option<Axis>,
     /// The thumb of this axis is held.
     pub grab: Option<Axis>,
+    /// Current rubber-band visual displacement past `0..=max` in logical px (`< 0` = past start,
+    /// `> 0` = past end). Zero at rest.
+    pub overscroll: (f64, f64),
+    /// Spring velocity of rubber-band bounce-back, px/s.
+    pub overscroll_vel: (f64, f64),
+    /// Seconds remaining before an active overscroll begins springing back.
+    pub overscroll_hold: f32,
+    /// Seconds remaining before a snapped scroller glides to the nearest detent.
+    pub snap_hold: f32,
+    /// Eased scrollbar hover expansion progress (`0.0` resting, `1.0` fully expanded).
+    pub hover_t: f32,
+    /// Which bar axis is currently expanded or shrinking back to rest.
+    pub hover_axis: Option<Axis>,
 }
 
 impl Scroll {
@@ -161,7 +231,18 @@ impl Scroll {
             idle: f32::INFINITY,
             over: None,
             grab: None,
+            overscroll: (0.0, 0.0),
+            overscroll_vel: (0.0, 0.0),
+            overscroll_hold: 0.0,
+            snap_hold: 0.0,
+            hover_t: 0.0,
+            hover_axis: None,
         }
+    }
+
+    /// True when rubber-band overscroll or a pending snap settle needs time ticks.
+    pub fn has_physics(&self) -> bool {
+        self.overscroll != (0.0, 0.0) || self.overscroll_vel != (0.0, 0.0) || self.snap_hold > 0.0
     }
 
     pub fn offset(&self, axis: Axis) -> f64 {
@@ -227,14 +308,15 @@ pub(crate) struct Bar {
 }
 
 /// The bars of a view drawn in `rect` (its box in the space it is drawn in): one per axis that
-/// scrolls and has content past the view. `active` is the axis whose bar is under the pointer
-/// or held. In a view laid out right to left (`rtl`) the vertical bar is at the left.
+/// scrolls and has content past the view. `active` names the axis being expanded and its eased
+/// progress (`0.0` at rest, `1.0` fully expanded). In a view laid out right to left (`rtl`) the
+/// vertical bar is at the left.
 pub(crate) fn bars(
     rect: Rect,
     sc: &Scroll,
     props: ScrollProps,
     tb: &Scrollbar,
-    active: Option<Axis>,
+    active: Option<(Axis, f32)>,
     rtl: bool,
 ) -> [Option<Bar>; 2] {
     let both = props.x && props.y && sc.max_x > 0.0 && sc.max_y > 0.0;
@@ -251,14 +333,17 @@ pub(crate) fn bars(
         if !on || max.is_nan() || max <= 0.0 {
             return None;
         }
-        let w = if active == Some(axis) {
-            tb.width_active
-        } else {
-            tb.width
+        let expand = match active {
+            Some((ax, t)) if ax == axis => {
+                let t = t.clamp(0.0, 1.0);
+                1.0 - (1.0 - t) * (1.0 - t)
+            }
+            _ => 0.0,
         };
-        let (view, content) = match axis {
-            Axis::X => (sc.view.0, sc.content.0),
-            Axis::Y => (sc.view.1, sc.content.1),
+        let w = tb.width + (tb.width_active - tb.width) * expand;
+        let (view, content, overscroll) = match axis {
+            Axis::X => (sc.view.0, sc.content.0, sc.overscroll.0),
+            Axis::Y => (sc.view.1, sc.content.1, sc.overscroll.1),
         };
         let len = match axis {
             Axis::X => rect.w,
@@ -268,11 +353,24 @@ pub(crate) fn bars(
         if len <= 0.0 {
             return None;
         }
-        let thumb_len = (len * view / content.max(1.0))
+        let base_thumb = (len * view / content.max(1.0))
             .max(tb.min_thumb.min(len))
             .min(len);
+        // Subtly compress the thumb while pulled past an edge, matching native rubber-band bars.
+        let stretch = overscroll.abs() as f32;
+        let thumb_len = if stretch > 0.0 {
+            (base_thumb - stretch * 0.5).max(tb.min_thumb.min(base_thumb))
+        } else {
+            base_thumb
+        };
         let travel = len - thumb_len;
-        let at = (sc.offset(axis) / max).clamp(0.0, 1.0) as f32 * travel;
+        let at = if overscroll < 0.0 {
+            0.0
+        } else if overscroll > 0.0 {
+            travel
+        } else {
+            (sc.offset(axis) / max).clamp(0.0, 1.0) as f32 * travel
+        };
         let (track, thumb) = match axis {
             Axis::Y => {
                 let x = if rtl {
@@ -370,6 +468,48 @@ impl<S> El<S> {
         self.p().scroll.stick = true;
         self.scroll_y()
     }
+
+    /// Enables rubber-band overscroll past the edges of a scrollable view, springing smoothly
+    /// back to rest once scrolling stops. Disabled automatically under reduced motion.
+    #[track_caller]
+    pub fn overscroll_bounce(mut self) -> Self {
+        self.p().scroll.bounce = true;
+        self
+    }
+
+    /// Makes keyboard scrolling (`Arrow`, `PageUp`/`PageDown`, `Home`/`End`) glide smoothly on
+    /// the theme's spring instead of jumping immediately. Snaps under reduced motion.
+    #[track_caller]
+    pub fn smooth_scroll(mut self) -> Self {
+        self.p().scroll.smooth = true;
+        self
+    }
+
+    /// Snaps horizontal scrolling to multiples of `step` logical px after input settles
+    /// (pass `0.0` to disable).
+    #[track_caller]
+    pub fn scroll_snap_x(mut self, step: f32) -> Self {
+        let tenths = if step.is_finite() && step > 0.0 {
+            (step * 10.0).round().clamp(0.0, u32::MAX as f32) as u32
+        } else {
+            0
+        };
+        self.p().scroll.snap_x_tenths = tenths;
+        self
+    }
+
+    /// Snaps vertical scrolling to multiples of `step` logical px after input settles
+    /// (pass `0.0` to disable).
+    #[track_caller]
+    pub fn scroll_snap_y(mut self, step: f32) -> Self {
+        let tenths = if step.is_finite() && step > 0.0 {
+            (step * 10.0).round().clamp(0.0, u32::MAX as f32) as u32
+        } else {
+            0
+        };
+        self.p().scroll.snap_y_tenths = tenths;
+        self
+    }
 }
 
 impl<S: 'static> El<S> {
@@ -462,5 +602,54 @@ mod tests {
         // The horizontal bar keeps clear of the vertical one, which is now at its start.
         assert!(x.track.x >= y.track.right());
         assert_eq!(x.track.right(), rect.right() - tb.inset);
+    }
+
+    #[test]
+    fn rubber_band_is_monotonic_bounded_and_invertible() {
+        let dim = 400.0;
+        assert_eq!(rubber_band(0.0, dim), 0.0);
+        assert_eq!(rubber_band(f64::NAN, dim), 0.0);
+        assert_eq!(rubber_band(50.0, 0.0), 0.0);
+        let d1 = rubber_band(40.0, dim);
+        let d2 = rubber_band(120.0, dim);
+        let d3 = rubber_band(10_000.0, dim);
+        assert!(d1 > 0.0 && d2 > d1 && d3 > d2 && d3 < dim);
+        assert!((rubber_band(-80.0, dim) + rubber_band(80.0, dim)).abs() < 1e-9);
+        assert!((unrubber_band(d2, dim) - 120.0).abs() < 1e-6);
+        assert!((unrubber_band(-d1, dim) + 40.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn snap_offset_rounds_to_nearest_detent_within_bounds() {
+        assert_eq!(snap_offset(45.0, 100.0, 500.0), 0.0);
+        assert_eq!(snap_offset(55.0, 100.0, 500.0), 100.0);
+        assert_eq!(snap_offset(480.0, 100.0, 450.0), 450.0);
+        assert_eq!(snap_offset(137.0, 0.0, 500.0), 137.0);
+    }
+
+    #[test]
+    fn hovered_bar_width_eases_between_rest_and_active() {
+        let tb = crate::Theme::light().scrollbar;
+        let mut sc = Scroll::new(false);
+        sc.view = (100.0, 200.0);
+        sc.content = (100.0, 800.0);
+        sc.max_y = 600.0;
+        let rect = Rect::new(0.0, 0.0, 100.0, 200.0);
+        let props = ScrollProps {
+            y: true,
+            ..ScrollProps::default()
+        };
+        let rest = bars(rect, &sc, props, &tb, None, false)[1].unwrap().thumb.w;
+        let mid = bars(rect, &sc, props, &tb, Some((Axis::Y, 0.5)), false)[1]
+            .unwrap()
+            .thumb
+            .w;
+        let full = bars(rect, &sc, props, &tb, Some((Axis::Y, 1.0)), false)[1]
+            .unwrap()
+            .thumb
+            .w;
+        assert_eq!(rest, tb.width);
+        assert_eq!(full, tb.width_active);
+        assert!(mid > rest && mid < full);
     }
 }

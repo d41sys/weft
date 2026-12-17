@@ -59,6 +59,20 @@ pub(crate) fn cmds_equal(a: &Cmd, b: &Cmd) -> bool {
                 paint: p2,
             },
         ) => r1 == r2 && d1 == d2 && paint_equal(p1, p2),
+        (
+            Cmd::Path {
+                path: p1,
+                transform: x1,
+                fill: f1,
+                stroke: s1,
+            },
+            Cmd::Path {
+                path: p2,
+                transform: x2,
+                fill: f2,
+                stroke: s2,
+            },
+        ) => x1 == x2 && f1 == f2 && s1 == s2 && (Arc::ptr_eq(p1, p2) || p1 == p2),
         _ => a == b,
     }
 }
@@ -291,8 +305,7 @@ fn backdrop_reads(list: &DisplayList) -> Vec<Rect> {
         if let Cmd::PushLayer(l) = c
             && !l.backdrop.is_empty()
         {
-            let [a, b, ..] = l.transform.m;
-            let scale = a.hypot(b).max(1.0);
+            let scale = l.transform.max_scale_on(&l.bounds).max(1.0);
             let reach = filters::outset(&l.backdrop) * scale;
             out.push(t.lift(l.transform.map_rect(&l.bounds)).outset(reach));
         }
@@ -551,7 +564,7 @@ pub(crate) fn layers(list: &DisplayList) -> Vec<(u64, Rect, bool)> {
 
 #[cfg(test)]
 mod tests {
-    use weft_base::{Color, Radii, Size, Transform};
+    use weft_base::{Color, Projective, Radii, Size};
 
     use super::*;
 
@@ -671,7 +684,7 @@ mod tests {
                 bounds: Rect::new(x, y, 100.0, 100.0),
                 radii: Radii::ZERO,
                 opacity: 1.0,
-                transform: Transform::IDENTITY,
+                transform: Projective::IDENTITY,
                 blend: weft_base::BlendMode::Normal,
                 filters: Vec::new(),
                 backdrop: vec![crate::Filter::Blur(8.0)],
@@ -717,7 +730,7 @@ mod tests {
                     bounds: Rect::new(40.4, 100.0, 52.0, 100.0),
                     radii: Radii::ZERO,
                     opacity: 1.0,
-                    transform: Transform::IDENTITY,
+                    transform: Projective::IDENTITY,
                     blend: weft_base::BlendMode::Normal,
                     filters: Vec::new(),
                     backdrop: vec![crate::Filter::Blur(8.0)],
@@ -789,8 +802,8 @@ mod tests {
                     bounds: Rect::new(0.0, 0.0, 100.0, 100.0),
                     radii: Radii::ZERO,
                     opacity: 1.0,
-                    transform: Transform {
-                        m: [f32::INFINITY, 0.0, 0.0, 1.0, 0.0, 0.0],
+                    transform: Projective {
+                        m: [f32::INFINITY, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0],
                     },
                     blend: weft_base::BlendMode::Normal,
                     filters: Vec::new(),

@@ -5,7 +5,7 @@
 use std::sync::Arc;
 use weft_anim::{Spring, ease, spring_duration};
 
-use weft_base::{Color, Easing, Point, Size, Transform};
+use weft_base::{Color, Easing, Point, Projective, Size};
 use weft_gfx::Path;
 
 /// Reduced motion fades no longer than this.
@@ -747,6 +747,14 @@ pub(crate) struct Targets {
     pub scale: Point,
     /// Radians, clockwise.
     pub rotate: f32,
+    /// Radians about horizontal X axis (CSS `rotateX`).
+    pub rotate_x: f32,
+    /// Radians about vertical Y axis (CSS `rotateY`).
+    pub rotate_y: f32,
+    /// Perspective distance in logical px (`<= 0.0` = orthographic).
+    pub perspective: f32,
+    /// Normalized transform pivot in element box coordinates (default `(0.5, 0.5)`).
+    pub transform_origin: Point,
     pub opacity: f32,
     /// Top left, top right, bottom right, bottom left.
     pub radius: [f32; 4],
@@ -857,6 +865,10 @@ pub(crate) struct Anim {
     sx: Chan,
     sy: Chan,
     rot: Chan,
+    rot_x: Chan,
+    rot_y: Chan,
+    perspective: f32,
+    origin: Point,
     opacity: Chan,
     radius: [Chan; 4],
     fill: ColorChan,
@@ -892,6 +904,13 @@ impl Anim {
             sx: Chan::new(finite_or(t.scale.x, 1.0), EPS_UNIT),
             sy: Chan::new(finite_or(t.scale.y, 1.0), EPS_UNIT),
             rot: Chan::new(t.rotate, EPS_UNIT),
+            rot_x: Chan::new(t.rotate_x, EPS_UNIT),
+            rot_y: Chan::new(t.rotate_y, EPS_UNIT),
+            perspective: finite_or(t.perspective, 0.0).max(0.0),
+            origin: Point::new(
+                finite_or(t.transform_origin.x, 0.5),
+                finite_or(t.transform_origin.y, 0.5),
+            ),
             opacity: Chan::new(finite_or(t.opacity, 1.0), EPS_UNIT),
             radius: t.radius.map(|r| Chan::new(r, EPS_PX)),
             fill: ColorChan::new(t.fill),
@@ -934,6 +953,13 @@ impl Anim {
         self.sx.go(t.scale.x, motion, Move, reduced);
         self.sy.go(t.scale.y, motion, Move, reduced);
         self.rot.go(t.rotate, motion, Move, reduced);
+        self.rot_x.go(t.rotate_x, motion, Move, reduced);
+        self.rot_y.go(t.rotate_y, motion, Move, reduced);
+        self.perspective = finite_or(t.perspective, 0.0).max(0.0);
+        self.origin = Point::new(
+            finite_or(t.transform_origin.x, 0.5),
+            finite_or(t.transform_origin.y, 0.5),
+        );
         for (c, r) in self.radius.iter_mut().zip(t.radius) {
             c.go(r, motion, Move, reduced);
         }
@@ -1028,6 +1054,8 @@ impl Anim {
             &mut self.sx,
             &mut self.sy,
             &mut self.rot,
+            &mut self.rot_x,
+            &mut self.rot_y,
             &mut self.away_dx,
             &mut self.away_dy,
             &mut self.away_scale,
@@ -1101,6 +1129,8 @@ impl Anim {
             &self.sx,
             &self.sy,
             &self.rot,
+            &self.rot_x,
+            &self.rot_y,
             &self.opacity,
             &self.trim_start,
             &self.trim_end,
@@ -1136,7 +1166,7 @@ impl Anim {
 
     /// The box as drawn, at `at` (its top left from the layout), and the transform that
     /// carries it, and what is in it, to where it shows.
-    pub fn shape(&self, at: Point) -> (weft_base::Rect, Transform) {
+    pub fn shape(&self, at: Point) -> (weft_base::Rect, Projective) {
         let r = weft_base::Rect::new(
             finite_or(at.x, 0.0),
             finite_or(at.y, 0.0),
@@ -1155,7 +1185,21 @@ impl Anim {
             finite_or(self.sy.value * s, 1.0).max(0.0),
         );
         let rot = finite_or(self.rot.value + self.away_turn.value, 0.0);
-        (r, transform(r, t, scale, rot))
+        let rot_x = finite_or(self.rot_x.value, 0.0);
+        let rot_y = finite_or(self.rot_y.value, 0.0);
+        (
+            r,
+            transform(
+                r,
+                t,
+                scale,
+                rot,
+                rot_x,
+                rot_y,
+                self.perspective,
+                self.origin,
+            ),
+        )
     }
 
     /// `drawn`, the box as it is drawn now, grown to every place a motion that repeats for ever
@@ -1228,22 +1272,47 @@ impl Anim {
     }
 }
 
-/// Scales about the centre of `r`, turns about it (`rotate` in radians, clockwise on the
-/// screen), then moves by `t`.
-pub(crate) fn transform(r: weft_base::Rect, t: Point, scale: Point, rotate: f32) -> Transform {
-    let flat = scale.x == 1.0 && scale.y == 1.0 && rotate == 0.0;
+/// Scales and turns about `origin` of `r` (normalized fractions of `r`, `(0.5, 0.5)` = centre;
+/// `rotate`, `rotate_x`, `rotate_y` in radians, with optional `perspective` distance in logical
+/// px), then moves by `t`.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn transform(
+    r: weft_base::Rect,
+    t: Point,
+    scale: Point,
+    rotate: f32,
+    rotate_x: f32,
+    rotate_y: f32,
+    perspective: f32,
+    origin: Point,
+) -> Projective {
+    let flat =
+        scale.x == 1.0 && scale.y == 1.0 && rotate == 0.0 && rotate_x == 0.0 && rotate_y == 0.0;
     if flat {
         if t == Point::ZERO {
-            return Transform::IDENTITY;
+            return Projective::IDENTITY;
         }
-        return Transform::translate(t.x, t.y);
+        return Projective::translate(t.x, t.y);
     }
-    let c = r.center();
-    let mut xf = Transform::translate(-c.x, -c.y).then(&Transform::scale(scale.x, scale.y));
-    if rotate != 0.0 {
-        xf = xf.then(&Transform::rotate(rotate));
-    }
-    xf.then(&Transform::translate(c.x + t.x, c.y + t.y))
+    let ox = finite_or(origin.x, 0.5);
+    let oy = finite_or(origin.y, 0.5);
+    let c = Point::new(r.x + r.w * ox, r.y + r.h * oy);
+    let xf = if rotate_x == 0.0 && rotate_y == 0.0 {
+        let mut m = Projective::translate(-c.x, -c.y).then(&Projective::scale(scale.x, scale.y));
+        if rotate != 0.0 {
+            m = m.then(&Projective::rotate(rotate));
+        }
+        m
+    } else {
+        Projective::translate(-c.x, -c.y).then(&Projective::perspective_3d(
+            scale,
+            rotate_x,
+            rotate_y,
+            rotate,
+            perspective,
+        ))
+    };
+    xf.then(&Projective::translate(c.x + t.x, c.y + t.y))
 }
 
 #[cfg(test)]
@@ -1367,6 +1436,10 @@ mod tests {
             translate: Point::new(f32::INFINITY, f32::NEG_INFINITY),
             scale: Point::new(f32::NAN, f32::INFINITY),
             rotate: f32::NAN,
+            rotate_x: f32::NAN,
+            rotate_y: f32::INFINITY,
+            perspective: f32::NAN,
+            transform_origin: Point::new(f32::NAN, f32::INFINITY),
             opacity: f32::NAN,
             radius: [f32::NAN, f32::INFINITY, -5.0, 4.0],
             fill: Some(Color::new(f32::NAN, 0.5, f32::INFINITY, 1.0)),
@@ -1462,5 +1535,40 @@ mod tests {
             "shortened ease finishes within REDUCED_FADE"
         );
         assert_eq!(long.value, 1.0);
+    }
+
+    #[test]
+    fn transform_origin_pins_pivot_corner_during_scale() {
+        let r = weft_base::Rect::new(100.0, 50.0, 80.0, 40.0);
+        let xf = transform(
+            r,
+            Point::ZERO,
+            Point::new(2.0, 2.0),
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            Point::new(0.0, 0.0),
+        );
+        let mapped = xf.map_rect(&r);
+        assert!((mapped.x - 100.0).abs() < 1e-4, "top-left x pinned");
+        assert!((mapped.y - 50.0).abs() < 1e-4, "top-left y pinned");
+        assert!((mapped.w - 160.0).abs() < 1e-4);
+        assert!((mapped.h - 80.0).abs() < 1e-4);
+
+        // Bottom-right origin pins bottom-right corner and expands up-left.
+        let xf_br = transform(
+            r,
+            Point::ZERO,
+            Point::new(0.5, 0.5),
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            Point::new(1.0, 1.0),
+        );
+        let mapped_br = xf_br.map_rect(&r);
+        assert!((mapped_br.right() - r.right()).abs() < 1e-4);
+        assert!((mapped_br.bottom() - r.bottom()).abs() < 1e-4);
     }
 }

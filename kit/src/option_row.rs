@@ -50,7 +50,10 @@ fn words_start(t: &Theme, lead_slot: bool) -> f32 {
 /// its enter and exit, the inset on every side, and as wide as its widest row but never
 /// narrower than [`MENU_MIN_W`].
 pub(crate) fn menu_surface<S>(t: &Theme, el: El<S>) -> El<S> {
-    overlay_surface(t, el).pad(menu_inset(t)).min_w(MENU_MIN_W)
+    overlay_surface(t, el)
+        .transform_origin(0.5, 0.0)
+        .pad(menu_inset(t))
+        .min_w(MENU_MIN_W)
 }
 
 type HoverHandler<S> = Rc<dyn Fn(&mut S, &mut Act, bool)>;

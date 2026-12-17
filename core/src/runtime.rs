@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 use taffy::geometry::Size as TSize;
 use taffy::style::{self as tf, AvailableSpace};
 use taffy::{LayoutInput, LayoutOutput, TaffyTree};
-use weft_base::{Direction, Point, Rect, Size, Transform};
+use weft_base::{Direction, Point, Projective, Rect, Size};
 use weft_gfx::{DisplayList, RgbaImage};
 use weft_platform::{ClipboardItem, EditCommand};
 use weft_text::FontSystem;
@@ -1125,6 +1125,23 @@ impl RuntimeCore {
             for f in self.nodes.iter_mut().filter_map(|n| n.field.as_mut()) {
                 f.caret_on = true;
             }
+            for i in 0..self.nodes.len() {
+                let mut changed = false;
+                if let Some(sc) = self.nodes[i].scroll.as_deref_mut() {
+                    if sc.overscroll != (0.0, 0.0) || sc.overscroll_vel != (0.0, 0.0) {
+                        sc.overscroll = (0.0, 0.0);
+                        sc.overscroll_vel = (0.0, 0.0);
+                        sc.overscroll_hold = 0.0;
+                        changed = true;
+                    }
+                    let active = sc.grab.or(sc.over);
+                    sc.hover_t = if active.is_some() { 1.0 } else { 0.0 };
+                    sc.hover_axis = active;
+                }
+                if changed {
+                    self.refresh_shift(i);
+                }
+            }
             self.list = None;
         }
     }
@@ -1649,7 +1666,7 @@ impl RuntimeCore {
         if self.nodes.is_empty() {
             return Value::Null;
         }
-        let mut root = self.node_json(0, None, false, false, &Transform::IDENTITY);
+        let mut root = self.node_json(0, None, false, false, &Projective::IDENTITY);
         if let (Some(sel), Some(obj)) = (self.selection_json(), root.as_object_mut()) {
             obj.insert("selection".into(), sel);
         }
@@ -2489,6 +2506,9 @@ impl RuntimeCore {
             // A held element is where the pointer has it, and is not under it.
             return false;
         }
+        if n.props.ignore_pointer {
+            return false;
+        }
         if n.props.overlay.as_deref().is_some_and(|o| o.passive) {
             // A tooltip is not there for the pointer.
             return false;
@@ -2497,8 +2517,8 @@ impl RuntimeCore {
         let p = if xf.is_identity() {
             p
         } else {
-            match xf.invert() {
-                Some(inv) => inv.apply(p),
+            match xf.invert().and_then(|inv| inv.apply(p)) {
+                Some(p) => p,
                 None => return false,
             }
         };
@@ -2988,7 +3008,7 @@ impl RuntimeCore {
         row: Option<usize>,
         disabled: bool,
         leaving: bool,
-        to_window: &Transform,
+        to_window: &Projective,
         rect: Rect,
     ) -> serde_json::Map<String, Value> {
         let n = &self.nodes[i];
@@ -3162,7 +3182,7 @@ impl RuntimeCore {
         row: Option<usize>,
         disabled: bool,
         leaving: bool,
-        acc: &Transform,
+        acc: &Projective,
     ) -> Value {
         let n = &self.nodes[i];
         let disabled = disabled || n.props.disabled;
@@ -3176,7 +3196,7 @@ impl RuntimeCore {
             let inner = if n.shift == (0.0, 0.0) {
                 to_window
             } else {
-                Transform::translate(n.shift.0 as f32, n.shift.1 as f32).then(&to_window)
+                Projective::translate(n.shift.0 as f32, n.shift.1 as f32).then(&to_window)
             };
             let rows = n.list.as_deref().map(|l| &l.idx);
             // A loop, not an iterator: each adapter would be a frame of its own at every level.
@@ -3385,6 +3405,10 @@ impl RuntimeCore {
             translate: p.translate,
             scale: paint::scale_target(n, disabled),
             rotate: p.rotate,
+            rotate_x: p.rotate_x,
+            rotate_y: p.rotate_y,
+            perspective: p.perspective,
+            transform_origin: p.transform_origin,
             opacity: p.opacity.clamp(0.0, 1.0),
             radius: p.radii,
             fill: paint::fill_target(n, disabled),

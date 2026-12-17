@@ -130,7 +130,7 @@ snapshot motion_effects_theming-shine-fx-dark
 dark off
 settle
 
-# TiltFx: stronger, pressed.
+# TiltFx & TiltCard: stronger 3D tilt, press TiltFx, press button inside TiltCard.
 press nav:/effects/tilt-fx
 settle
 expect page-tilt-fx w > 600
@@ -139,11 +139,17 @@ settle
 press-at 360 300
 settle
 expect tilt-fx-note text = "Pressed 1 times"
+press tilt-card-action
+settle
+expect tilt-card-note text = "Action 1 times"
+move 360 760
+settle
 snapshot motion_effects_theming-tilt-fx-light
 dark on
 settle
 snapshot motion_effects_theming-tilt-fx-dark
 dark off
+move 360 300
 settle
 
 # TypeFx: replay types the line out once.

@@ -366,8 +366,8 @@ pub static ENTRIES: &[Entry] = &[
         "Fade",
         Group::Surfaces,
         "An overlay along one edge of a box that goes from the colour of the surface behind to clear.",
-        "edge dissolve gradient",
-        &["Fade"],
+        "edge dissolve gradient scroll shadow",
+        &["Fade", "ScrollShadow"],
     ),
     e(
         "banner",
@@ -2146,8 +2146,8 @@ pub static ENTRIES: &[Entry] = &[
         "TiltFx",
         Group::Effects,
         "Content that leans toward the pointer in 3D.",
-        "tilt 3d",
-        &["TiltFx"],
+        "tilt 3d card spotlight",
+        &["TiltFx", "TiltCard"],
     ),
     e(
         "type-fx",

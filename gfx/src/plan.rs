@@ -9,7 +9,7 @@ use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use bytemuck::{Pod, Zeroable};
-use weft_base::{BlendMode, Color, Edges, Point, Radii, Rect, Size, Transform};
+use weft_base::{BlendMode, Color, Edges, Point, Projective, Radii, Rect, Size, Transform};
 use weft_text::{FontSystem, GlyphRasterKey, TextLayout};
 
 use crate::atlas::{Atlas, Images};
@@ -333,8 +333,6 @@ struct Frame {
     clear: Option<[f64; 4]>,
     /// Textures the open draws sample; released when the draws are flushed.
     hold: Vec<usize>,
-    /// The layer's transform (identity for the root).
-    xf: Transform,
 }
 
 impl Frame {
@@ -359,7 +357,6 @@ impl Frame {
             draws: Vec::new(),
             clear: None,
             hold: Vec::new(),
-            xf: Transform::IDENTITY,
         }
     }
 
@@ -1149,8 +1146,8 @@ impl<'a> Planner<'a> {
     }
 
     /// What a path's mask depends on, besides what the caller adds: the path, how it is moved to
-    /// pixels, and where it may be seen.
-    fn mask_key(&self, tag: u8, path: &Path, xf: &Transform) -> DefaultHasher {
+    /// pixels, and `region`, the pixels the mask is made over.
+    fn mask_key(&self, tag: u8, path: &Path, xf: &Transform, region: IRect) -> DefaultHasher {
         let f = self.frames.last().expect("frame stack");
         let mut h = DefaultHasher::new();
         tag.hash(&mut h);
@@ -1161,8 +1158,7 @@ impl<'a> Planner<'a> {
         f.origin.x.to_bits().hash(&mut h);
         f.origin.y.to_bits().hash(&mut h);
         f.scale.to_bits().hash(&mut h);
-        let sc = f.scissor;
-        (sc.x0, sc.y0, sc.x1, sc.y1).hash(&mut h);
+        (region.x0, region.y0, region.x1, region.y1).hash(&mut h);
         h
     }
 
@@ -1209,10 +1205,17 @@ impl<'a> Planner<'a> {
         if scissor.is_empty() || !self.visible(&area) {
             return;
         }
+        // The mask is made over what the clips leave of the target, not over the damage: one
+        // made for a damage rect misses for the next, so a chart under a moving crosshair would
+        // be rasterized and uploaded again on every frame. The draw is still cut to the damage.
+        let region = f
+            .clips
+            .iter()
+            .fold(Self::full_scissor(f.w, f.h), |s, c| s.intersect(&c.sc));
         let tol = self.tolerance(xf);
         let px = self.to_px(xf);
         if let Some(fill) = fill {
-            let mut h = self.mask_key(0, path, xf);
+            let mut h = self.mask_key(0, path, xf, region);
             fill.rule.hash(&mut h);
             let key = h.finish();
             let polys = || {
@@ -1221,12 +1224,12 @@ impl<'a> Planner<'a> {
                     .map(|p| p.into_iter().map(|q| px.apply(q)).collect())
                     .collect()
             };
-            if let Some(rect) = self.mask(key, fill.rule, scissor, polys) {
+            if let Some(rect) = self.mask(key, fill.rule, region, polys) {
                 self.paint_mask(key, rect, &fill.paint);
             }
         }
         if let Some(st) = stroke {
-            let mut h = self.mask_key(1, path, xf);
+            let mut h = self.mask_key(1, path, xf, region);
             st.stroke.hash_into(&mut h);
             let key = h.finish();
             let polys = || {
@@ -1235,7 +1238,7 @@ impl<'a> Planner<'a> {
                     .map(|p| p.into_iter().map(|q| px.apply(q)).collect())
                     .collect()
             };
-            if let Some(rect) = self.mask(key, FillRule::NonZero, scissor, polys) {
+            if let Some(rect) = self.mask(key, FillRule::NonZero, region, polys) {
                 self.paint_mask(key, rect, &st.paint);
             }
         }
@@ -1269,7 +1272,7 @@ impl<'a> Planner<'a> {
         }
         let tol = self.tolerance(xf);
         let px = self.to_px(xf);
-        let mut h = self.mask_key(2, path, xf);
+        let mut h = self.mask_key(2, path, xf, scissor);
         rule.hash(&mut h);
         let key = h.finish();
         let polys = || {
@@ -1350,7 +1353,7 @@ impl<'a> Planner<'a> {
             bounds: Rect::ZERO,
             radii: Radii::ZERO,
             opacity: 1.0,
-            transform: Transform::IDENTITY,
+            transform: Projective::IDENTITY,
             blend: BlendMode::Normal,
             filters: Vec::new(),
             backdrop: Vec::new(),
@@ -1385,26 +1388,33 @@ impl<'a> Planner<'a> {
             scissor.w() as f32 / s,
             scissor.h() as f32 / s,
         );
+        let filter_out = filters::outset(&l.filters);
         let pre = if identity {
             sc_l
         } else {
+            let Some(proj) = l.transform.try_map_rect(&l.bounds.outset(filter_out)) else {
+                return false;
+            };
+            let hit_sc = sc_l.intersect(&proj);
+            if hit_sc.is_empty() {
+                return false;
+            }
             match l.transform.invert() {
-                Some(inv) => inv.map_rect(&sc_l),
+                Some(inv) => inv.try_map_rect(&hit_sc).unwrap_or(l.bounds),
                 None => return false,
             }
         };
-        let vis = l.bounds.intersect(&pre.outset(filters::outset(&l.filters)));
+        let vis = l.bounds.intersect(&pre.outset(filter_out));
         if vis.is_empty() {
             return false;
         }
         if !l.backdrop.is_empty() {
             self.backdrop(l);
         }
-        let [a, b, c, d, ..] = l.transform.m;
         let k = if identity {
             1.0
         } else {
-            (a * d - b * c).abs().sqrt().clamp(1.0, 2.0)
+            l.transform.max_scale_on(&l.bounds).clamp(1.0, 2.0)
         };
         let rs = s * k;
         let lo_x = ((vis.x - origin.x) * rs).floor();
@@ -1433,7 +1443,6 @@ impl<'a> Planner<'a> {
             },
         );
         frame.clear = Some([0.0; 4]);
-        frame.xf = l.transform;
         self.frames.push(frame);
         self.kinds.push(LayerKind::Offscreen(idx));
         true
@@ -1471,31 +1480,25 @@ impl<'a> Planner<'a> {
     }
 
     /// Maps image texels to the pixels of a target at (`dest_origin`, `dest_scale`) through `t`
-    /// (logical space): returns `[A B C D E F]` with `px = (A qx + C qy + E, B qx + D qy + F)`.
+    /// (logical space): returns a 3×3 homography `[A B C D E F Gx Gy W]`.
     fn img_matrix(
         img: &LayerImage,
-        t: &Transform,
+        t: &Projective,
         dest_origin: Point,
         dest_scale: f32,
-    ) -> [f32; 6] {
-        let [a, b, c, d, e, f] = t.m;
-        let k = dest_scale / img.ts;
-        let (ox, oy) = (img.origin.x, img.origin.y);
-        [
-            a * k,
-            b * k,
-            c * k,
-            d * k,
-            (a * ox + c * oy + e - dest_origin.x) * dest_scale,
-            (b * ox + d * oy + f - dest_origin.y) * dest_scale,
-        ]
+    ) -> [f32; 9] {
+        let from_texel = Projective::scale(1.0 / img.ts, 1.0 / img.ts)
+            .then(&Projective::translate(img.origin.x, img.origin.y));
+        let to_dest = Projective::translate(-dest_origin.x, -dest_origin.y)
+            .then(&Projective::scale(dest_scale, dest_scale));
+        from_texel.then(t).then(&to_dest).m
     }
 
     #[allow(clippy::too_many_arguments)]
     fn comp_inst(
         &self,
         img: &LayerImage,
-        m: [f32; 6],
+        m: [f32; 9],
         opacity: f32,
         clip: u32,
         cm: Option<&ColorMatrix>,
@@ -1506,20 +1509,15 @@ impl<'a> Planner<'a> {
         let t = self.pool.get(img.tex);
         CompInst {
             m0: [m[0], m[1], m[2], m[3]],
-            m1: [m[4], m[5], img.w as f32, img.h as f32],
-            tex: [
-                t.w as f32,
-                t.h as f32,
-                opacity,
-                if edge_aa { 1.0 } else { 0.0 },
-            ],
+            m1: [m[4], m[5], m[6], m[7]],
+            tex: [m[8], opacity, dest.0 as f32, dest.1 as f32],
             cm: cm.map_or([[0.0; 4]; 4], |c| c.columns()),
             off: cm.map_or([0.0; 4], |c| c.off),
             meta: [
                 clip,
-                u32::from(cm.is_some()) | (blend_id << 8),
-                dest.0 as u32,
-                dest.1 as u32,
+                u32::from(cm.is_some()) | (u32::from(edge_aa) << 1) | (blend_id << 8),
+                (t.w & 0xffff) | ((t.h & 0xffff) << 16),
+                (img.w & 0xffff) | ((img.h & 0xffff) << 16),
             ],
         }
     }
@@ -1569,7 +1567,7 @@ impl<'a> Planner<'a> {
             .alloc(self.device, self.gpu, img.w, img.h, self.frame);
         let inst = self.comp_inst(
             &img,
-            [1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
+            Projective::IDENTITY.m,
             1.0,
             0,
             Some(m),
@@ -1725,7 +1723,7 @@ impl<'a> Planner<'a> {
         let sc = Self::full_scissor(w, h);
         let mut draws = Vec::with_capacity(2);
         let tint = ColorMatrix::tint(color);
-        let m = Self::img_matrix(&sh, &Transform::translate(x, y), origin, ts);
+        let m = Self::img_matrix(&sh, &Projective::translate(x, y), origin, ts);
         let inst = self.comp_inst(&sh, m, 1.0, 0, Some(&tint), false, 0, (0, 0));
         push_draw(
             &mut self.s.bytes,
@@ -1735,7 +1733,7 @@ impl<'a> Planner<'a> {
             sc,
             &inst,
         );
-        let m = Self::img_matrix(&img, &Transform::IDENTITY, origin, ts);
+        let m = Self::img_matrix(&img, &Projective::IDENTITY, origin, ts);
         let inst = self.comp_inst(&img, m, 1.0, 0, None, false, 0, (0, 0));
         push_draw(
             &mut self.s.bytes,
@@ -1768,16 +1766,28 @@ impl<'a> Planner<'a> {
         let f = self.frames.last().expect("frame stack");
         let (porigin, ps, scissor, ptex) = (f.origin, f.scale, f.scissor, f.tex);
         let m = Self::img_matrix(&img, &l.transform, porigin, ps);
+        let identity = l.transform.is_identity();
         let (w, h) = (img.w as f32, img.h as f32);
-        let corner = |qx: f32, qy: f32| {
-            Point::new(m[0] * qx + m[2] * qy + m[4], m[1] * qx + m[3] * qy + m[5])
+        let grow = if identity { 0.0 } else { 1.0 };
+        let corner = |qx: f32, qy: f32| -> Option<Point> {
+            let hw = m[6] * qx + m[7] * qy + m[8];
+            if !hw.is_finite() || hw <= 1e-3 {
+                return None;
+            }
+            let x = (m[0] * qx + m[2] * qy + m[4]) / hw;
+            let y = (m[1] * qx + m[3] * qy + m[5]) / hw;
+            (x.is_finite() && y.is_finite()).then_some(Point::new(x, y))
         };
-        let pts = [
-            corner(0.0, 0.0),
-            corner(w, 0.0),
-            corner(0.0, h),
-            corner(w, h),
-        ];
+        let (Some(p0), Some(p1), Some(p2), Some(p3)) = (
+            corner(-grow, -grow),
+            corner(w + grow, -grow),
+            corner(-grow, h + grow),
+            corner(w + grow, h + grow),
+        ) else {
+            self.pool.free(img.tex, self.frame);
+            return;
+        };
+        let pts = [p0, p1, p2, p3];
         let (mut x0, mut y0, mut x1, mut y1) = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
         for p in pts {
             x0 = x0.min(p.x);
@@ -1829,7 +1839,6 @@ impl<'a> Planner<'a> {
             dest = (bi.x0, bi.y0);
             self.hold(d);
         }
-        let identity = l.transform.is_identity();
         let inst = self.comp_inst(
             &img,
             m,
@@ -1881,8 +1890,7 @@ impl<'a> Planner<'a> {
         let plan = filters::plan(&l.backdrop);
         let (img, tail) = self.apply_filters(img, &plan, true);
 
-        let [a, b, ..] = l.transform.m;
-        let xs = (a * a + b * b).sqrt();
+        let xs = l.transform.max_scale_on(&l.bounds);
         let shape = snap(&bpx);
         let rr = radii_px(
             ps,
@@ -1916,7 +1924,7 @@ impl<'a> Planner<'a> {
         } else {
             clip
         };
-        let m = Self::img_matrix(&img, &Transform::IDENTITY, porigin, ps);
+        let m = Self::img_matrix(&img, &Projective::IDENTITY, porigin, ps);
         let inst = self.comp_inst(&img, m, 1.0, set, tail.as_ref(), false, 0, (0, 0));
         let sc = bi.intersect(&IRect::round(&shape));
         self.emit_sc(Pipe::Plus, Bind::Tex(img.tex), sc, &inst);

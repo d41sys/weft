@@ -6,7 +6,7 @@ use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use weft_base::{Direction, Rect, Transform};
+use weft_base::{Direction, Projective, Rect};
 use weft_gfx::Cmd;
 use weft_text::TextLayout;
 
@@ -252,33 +252,33 @@ impl Node {
     /// The box as drawn, and the transform that carries it and what is in it to where it
     /// shows, in its parent's space: a held element is where the pointer has taken it, and
     /// a sticky one where the scrolling has kept it.
-    pub fn shape(&self) -> (Rect, Transform) {
+    pub fn shape(&self) -> (Rect, Projective) {
         let (rect, xf) = self.base_shape();
         let (dx, dy) = self.carried();
         if dx == 0.0 && dy == 0.0 {
             (rect, xf)
         } else {
-            (rect, xf.then(&Transform::translate(dx, dy)))
+            (rect, xf.then(&Projective::translate(dx, dy)))
         }
     }
 
     /// `shape` without what carries the node (`carried`): the box and the motion of the node
     /// itself.
-    pub fn base_shape(&self) -> (Rect, Transform) {
+    pub fn base_shape(&self) -> (Rect, Projective) {
         let (rect, xf) = self.own_shape();
         if self.props.mirror && self.rtl {
             // Turned about its middle, before its own transform.
             let c = rect.x + rect.w * 0.5;
-            let flip = Transform::translate(-c, 0.0)
-                .then(&Transform::scale(-1.0, 1.0))
-                .then(&Transform::translate(c, 0.0));
+            let flip = Projective::translate(-c, 0.0)
+                .then(&Projective::scale(-1.0, 1.0))
+                .then(&Projective::translate(c, 0.0));
             (rect, flip.then(&xf))
         } else {
             (rect, xf)
         }
     }
 
-    fn own_shape(&self) -> (Rect, Transform) {
+    fn own_shape(&self) -> (Rect, Projective) {
         match &self.anim {
             Some(a) => a.shape(self.rect.origin()),
             None => {
@@ -291,7 +291,16 @@ impl Node {
                 };
                 (
                     self.rect,
-                    motion::transform(self.rect, self.props.translate, scale, self.props.rotate),
+                    motion::transform(
+                        self.rect,
+                        self.props.translate,
+                        scale,
+                        self.props.rotate,
+                        self.props.rotate_x,
+                        self.props.rotate_y,
+                        self.props.perspective,
+                        self.props.transform_origin,
+                    ),
                 )
             }
         }
@@ -328,6 +337,19 @@ pub(crate) fn stack(nodes: &[Node], i: usize) -> Cow<'_, [usize]> {
     let mut order = kids.clone();
     order.sort_by_key(|&c| (nodes[c].nudge > 0.0, nodes[c].props.z_index));
     Cow::Owned(order)
+}
+
+/// Appends node `i`'s children in paint order into `out` without allocating a fresh `Vec` per node.
+pub(crate) fn push_stack(nodes: &[Node], i: usize, out: &mut Vec<usize>) {
+    let kids = &nodes[i].children;
+    let start = out.len();
+    out.extend_from_slice(kids);
+    if kids
+        .iter()
+        .any(|&c| nodes[c].props.z_index != 0 || nodes[c].nudge > 0.0)
+    {
+        out[start..].sort_by_key(|&c| (nodes[c].nudge > 0.0, nodes[c].props.z_index));
+    }
 }
 
 /// Whether two sets of props place their element the same way and shape its text the same way.
@@ -421,6 +443,10 @@ fn paint_eq(a: &Props, b: &Props) -> bool {
         && a.translate == b.translate
         && a.scale == b.scale
         && a.rotate == b.rotate
+        && a.rotate_x == b.rotate_x
+        && a.rotate_y == b.rotate_y
+        && a.perspective == b.perspective
+        && a.transform_origin == b.transform_origin
         && a.z_index == b.z_index
         && a.para == b.para
         && a.link == b.link

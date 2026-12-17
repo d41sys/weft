@@ -112,10 +112,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,540
+  generic #content-scroll @272,60,816,828 sc=0,0,0,882
    generic #content-top @272,60,816,0
-   generic @272,60,816,1368
-    generic #page-animation @280,68,800,1352
+   generic @272,60,816,1710
+    generic #page-animation @280,68,800,1694
      generic @280,68,800,92
       heading @280,68,800,34 t="Animation"
       text @280,110,800,22 t="Content that plays in from a preset look."
@@ -253,3 +253,45 @@ generic @0,0,1100,900
         image #animation-switch:code:header:chevron @313,1374,14,14 deco
         text @335,1373,712,16 t="Code"
        generic #animation-switch:code:wrap @301,1399,758,0
+     generic #animation-cascade-origin @280,1444,800,318
+      generic @301,1465,758,60
+       heading @301,1465,758,22 t="Cascade & origin-aware overlays"
+       text @301,1489,758,36 t="stagger_enter cascades elevated cards in under 300 ms, and anchored popovers scale outward from their trigger edge via transform_origin."
+      generic @301,1537,758,156
+       generic @301,1537,758,156
+        generic @301,1537,758,112
+         generic #animation-cascade-0-0 @301,1537,150,112
+          generic @314,1550,124,64
+           heading @314,1550,124,18 t="01"
+           heading @314,1572,124,22 t="Zero-alloc paint"
+           text @314,1598,124,16 t="Scratch index stack"
+         generic #animation-cascade-0-1 @463,1537,150,112
+          generic @476,1550,124,86
+           heading @476,1550,124,18 t="02"
+           heading @476,1572,124,44 t="Rubber-band scroll"
+           text @476,1620,124,16 t="Spring bounce-back"
+         generic #animation-cascade-0-2 @625,1537,150,112
+          generic @638,1550,124,64
+           heading @638,1550,124,18 t="03"
+           heading @638,1572,124,22 t="Origin overlays"
+           text @638,1598,124,16 t="Scales from anchor"
+         generic #animation-cascade-0-3 @787,1537,150,112
+          generic @800,1550,124,86
+           heading @800,1550,124,18 t="04"
+           heading @800,1572,124,44 t="Reactive shadows"
+           text @800,1620,124,16 t="Fades on overflow"
+        generic @301,1661,758,32
+         button #animation-cascade-replay @301,1661,85.63,32 lb="Replay" tab
+          image @313,1670,14,14 deco
+          text @333,1669,41.63,16 t="Replay"
+         generic @402.63,1661,97.96,32
+          button #animation-origin-top @402.63,1661,97.96,32 lb="Open above" tab
+           text @414.63,1669,73.96,16 t="Open above"
+         generic @516.6,1661,97.54,32
+          button #animation-origin-bottom @516.6,1661,97.54,32 lb="Open below" tab
+           text @528.6,1669,73.54,16 t="Open below"
+      generic #animation-cascade-origin:code @301,1705,758,36
+       button #animation-cascade-origin:code:header @301,1705,758,36 lb="Code" tab
+        image #animation-cascade-origin:code:header:chevron @313,1716,14,14 deco
+        text @335,1715,712,16 t="Code"
+       generic #animation-cascade-origin:code:wrap @301,1741,758,0

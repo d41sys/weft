@@ -5,8 +5,8 @@ use weft::{Align, Builtin, Cx, El, Justify, col, row, wrap_row};
 use weft_kit::{
     Accordion, AccordionItem, Background, BackgroundVariant, Banner, Book, Button, ButtonSize,
     ButtonVariant, Card, CardStyle, Collapsible, Disclosure, DisclosureSize, DotsLayer, Fade,
-    FadeEdge, GradientLayer, GridLayer, Heading, LinesLayer, List, ListItem, Segmented, Tag, Text,
-    TextInk, Tone, TypeSize, TypeWeight,
+    FadeEdge, GradientLayer, GridLayer, Heading, LinesLayer, List, ListItem, ScrollShadow,
+    Segmented, Tag, Text, TextInk, Tone, TypeSize, TypeWeight,
 };
 
 use super::st;
@@ -604,6 +604,39 @@ pub fn fade(s: &App, cx: &Cx) -> El<App> {
         .gap(0.0)
         .clip();
 
+    let mut shadow_list = List::new("fade-shadow-items", "Changelog");
+    for i in (1..=10).rev() {
+        shadow_list = shadow_list.item(
+            ListItem::new(format!("r0.{i}"), format!("Build 0.{i}"))
+                .subtitle(format!("{} updates", i * 5))
+                .icon(Builtin::Rocket),
+        );
+    }
+    let reactive_shadow = Card::new()
+        .key("fade-shadow-card")
+        .style(CardStyle::Panel)
+        .pad(0.0)
+        .child(
+            col()
+                .key("fade-shadow-list")
+                .w_full()
+                .h(200.0)
+                .scroll_y()
+                .overscroll_bounce()
+                .smooth_scroll()
+                .child(shadow_list.build(cx)),
+        )
+        .child(
+            ScrollShadow::for_scroll("fade-shadow-overlay", "fade-shadow-list")
+                .base(t.colors.raised)
+                .size(40.0)
+                .build(cx),
+        )
+        .build(cx)
+        .w(420.0)
+        .gap(0.0)
+        .clip();
+
     DocPage::of("fade")
         .example(
             Example::new("fade-edges", "Edges", edges)
@@ -625,6 +658,33 @@ pub fn fade(s: &App, cx: &Cx) -> El<App> {
     .base(t.colors.raised)
     .build(cx)"#,
             ),
+        )
+        .example(
+            Example::new(
+                "fade-scroll-shadow",
+                "Reactive scroll shadows & bounce",
+                reactive_shadow,
+            )
+            .description(
+                "ScrollShadow watches the container via Cx::scroll, fading each edge in only when \
+                 more content overflows past it, paired with rubber-band overscroll and smooth \
+                 keyboard scrolling.",
+            )
+            .code(
+                r#"col()
+    .clip()
+    .child(
+        col().key("list").h(200.0)
+            .scroll_y().overscroll_bounce().smooth_scroll()
+            .child(items),
+    )
+    .child(
+        ScrollShadow::for_scroll("list-shadow", "list")
+            .base(t.colors.raised)
+            .build(cx),
+    )"#,
+            )
+            .note("Click-through by default: items under active edge shadows stay interactive."),
         )
         .build(s, cx)
 }
