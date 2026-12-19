@@ -1614,14 +1614,25 @@ impl Win {
         true
     }
 
-    /// Under a full-size content, lets the system move the window only while the pointer is
-    /// over the scene's own title bar: over a tab or a button drawn in the title bar's height
-    /// a press is that element's, and the window stays where it is.
+    /// Whether the pointer is in the height of the system's title bar over a full-size content:
+    /// the one place where the system would move the window from a press on what the scene drew.
+    fn in_title_band(&self) -> bool {
+        cfg!(target_os = "macos")
+            && self.options.title_bar.is_full_size()
+            && self.pointer.y <= chrome_sys::inset(&self.surf.window, &self.options).height
+    }
+
+    /// In the title bar's height, lets the system move the window only while the pointer is
+    /// over the scene's own title bar: over a tab or a button drawn there a press is that
+    /// element's, and the window stays where it is.
     fn sync_moving(&mut self) {
-        if !self.options.title_bar.is_full_size() {
-            return;
-        }
-        let on = self.scene.borrow_mut().drag_region_at(self.pointer);
+        let on = !self.in_title_band() || self.scene.borrow_mut().drag_region_at(self.pointer);
+        self.let_system_move(on);
+    }
+
+    /// The window is not left unmovable longer than the pointer is over such an element: the
+    /// system does not reposition an unmovable window when a display goes away.
+    fn let_system_move(&mut self, on: bool) {
         if on != self.system_moves {
             self.system_moves = on;
             chrome_sys::set_movable(&self.surf.window, on);
@@ -2677,7 +2688,12 @@ impl ApplicationHandler<HostEvent> for Host {
             // A page's focus is the page's (`PageEvent::Focus`): the canvas loses it to the text
             // input while the window still has the keys.
             #[cfg(not(target_family = "wasm"))]
-            WindowEvent::Focused(focused) => self.focus_changed(el, id, focused),
+            WindowEvent::Focused(focused) => {
+                if !focused {
+                    win.let_system_move(true);
+                }
+                self.focus_changed(el, id, focused)
+            }
             WindowEvent::ThemeChanged(theme) => {
                 win.sync_reduced_motion();
                 win.sync_system();
@@ -2694,6 +2710,7 @@ impl ApplicationHandler<HostEvent> for Host {
                 win.after_person();
             }
             WindowEvent::CursorLeft { .. } => {
+                win.let_system_move(true);
                 win.scene.borrow_mut().pointer_leave();
                 win.after_person();
             }
@@ -2709,8 +2726,8 @@ impl ApplicationHandler<HostEvent> for Host {
                     }
                     ElementState::Pressed => {
                         let clicks = win.count_click();
-                        win.sync_moving();
                         let titlebar = win.scene.borrow_mut().drag_region_at(win.pointer);
+                        win.let_system_move(titlebar || !win.in_title_band());
                         if titlebar && clicks == 2 {
                             let window = &win.surf.window;
                             window.set_maximized(!window.is_maximized());
