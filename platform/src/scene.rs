@@ -814,6 +814,8 @@ struct Win {
     /// scene was told of a context click, and the release that follows is not a release of the
     /// primary button.
     secondary: bool,
+    /// Whether the system moves the window from a press in its title bar (`sync_moving`).
+    system_moves: bool,
     /// The fingers on a touch screen, which two of make a pinch and a rotation.
     #[cfg(not(mobile))]
     touches: Touches,
@@ -1564,6 +1566,20 @@ impl Win {
         true
     }
 
+    /// Under a full-size content, lets the system move the window only while the pointer is
+    /// over the scene's own title bar: over a tab or a button drawn in the title bar's height
+    /// a press is that element's, and the window stays where it is.
+    fn sync_moving(&mut self) {
+        if !self.options.title_bar.is_full_size() {
+            return;
+        }
+        let on = self.scene.borrow_mut().drag_region_at(self.pointer);
+        if on != self.system_moves {
+            self.system_moves = on;
+            chrome_sys::set_movable(&self.surf.window, on);
+        }
+    }
+
     /// How many presses in a row this one is.
     fn count_click(&mut self) -> u8 {
         let now = Instant::now();
@@ -1811,6 +1827,7 @@ impl Host {
             released: false,
             last_click: None,
             secondary: false,
+            system_moves: true,
             #[cfg(not(mobile))]
             touches: Touches::default(),
             #[cfg(mobile)]
@@ -2619,6 +2636,7 @@ impl ApplicationHandler<HostEvent> for Host {
                 win.pointer =
                     Point::new(position.x as f32 / win.scale, position.y as f32 / win.scale);
                 win.scene.borrow_mut().pointer_move(win.pointer);
+                win.sync_moving();
                 win.after_input();
             }
             WindowEvent::CursorLeft { .. } => {
@@ -2637,6 +2655,7 @@ impl ApplicationHandler<HostEvent> for Host {
                     }
                     ElementState::Pressed => {
                         let clicks = win.count_click();
+                        win.sync_moving();
                         let titlebar = win.scene.borrow_mut().drag_region_at(win.pointer);
                         if titlebar && clicks == 2 {
                             let window = &win.surf.window;
