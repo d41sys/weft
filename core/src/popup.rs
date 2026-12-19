@@ -482,7 +482,8 @@ fn menu_panel(cx: &Cx, prefix: &str, items: Vec<RawMenuItem>, close: &Handler) -
                     Placement::default()
                         .side(Side::End)
                         .cross(Cross::Start)
-                        .gap(2.0),
+                        .gap(2.0)
+                        .overlap(true),
                 )
                 .child(El::from_raw(panel));
             sub.raw.props.on_key = Some(Rc::new(move |_, a, ev| {
