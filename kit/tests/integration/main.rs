@@ -83,6 +83,7 @@ mod scene3d;
 mod schema;
 mod scroll_fx;
 mod scrolling_motion;
+mod select_truncate;
 mod settings_status_a11y;
 mod shell;
 mod shortcut_media_a11y;

@@ -1,7 +1,5 @@
 //! A select narrower than its chosen words keeps them on one line, cut, inside its trigger.
 
-#![forbid(unsafe_code)]
-
 use serde_json::Value;
 use weft::{Cx, El, Runtime, col};
 use weft_kit::Select;
