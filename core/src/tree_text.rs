@@ -52,6 +52,7 @@ const FIELDS: &[(&str, &str)] = &[
     ("overlay", "ovl"),
     ("side", "side"),
     ("tooltip", "tip"),
+    ("held", "held"),
     ("drop_over", "drop"),
     ("drop_rejected", "nodrop"),
 ];
