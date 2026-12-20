@@ -705,9 +705,16 @@ impl RuntimeCore {
 
     /// Whether a press at `at` is on a title bar the app drew (`El::titlebar`): the innermost
     /// element there that is one, with nothing under the pointer between it and the pointer that
-    /// takes the press itself.
+    /// takes the press itself. Under a modal overlay (a dialog) nothing beneath takes a press, so
+    /// all of a title bar outside it moves and zooms the window, as a sheet leaves the system's.
     pub(crate) fn titlebar_at(&mut self, at: weft_base::Point) -> bool {
         self.ensure_layout();
+        if let Some(o) = self.top_overlay()
+            && self.nodes[o].props.a11y.modal
+        {
+            let path = self.path_through(at);
+            return !self.in_top(&path, o) && path.iter().any(|&i| self.nodes[i].props.titlebar);
+        }
         let path = self.path_at(at);
         for &i in path.iter().rev() {
             let p = &self.nodes[i].props;
