@@ -3113,6 +3113,10 @@ impl RuntimeCore {
         if let Some(t) = &p.tooltip {
             obj.insert("tooltip".into(), json!(t));
         }
+        // A held element is drawn where the pointer has it, over whatever is there.
+        if n.lift.is_some() {
+            obj.insert("held".into(), json!(true));
+        }
         if let Some(d) = &self.file_drag {
             if d.over.contains(&n.id) {
                 obj.insert("drop_over".into(), json!(true));
