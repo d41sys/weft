@@ -356,6 +356,61 @@ fn a_title_bar_the_app_draws_is_a_region_that_moves_the_window() {
     ));
 }
 
+/// The bar under an open overlay in the middle of the window: a menu.
+fn bar_under_menu(s: &App, cx: &Cx) -> El<App> {
+    bar_view(s, cx).child(
+        weft_core::overlay()
+            .key("over")
+            .anchor_rect(weft_core::Rect::new(110.0, 80.0, 100.0, 10.0))
+            .size(100.0, 60.0),
+    )
+}
+
+/// The bar under a dialog (a modal overlay) in the middle of the window.
+fn bar_under_dialog(s: &App, cx: &Cx) -> El<App> {
+    bar_view(s, cx).child(
+        weft_core::overlay()
+            .key("over")
+            .modal()
+            .anchor_rect(weft_core::Rect::new(110.0, 80.0, 100.0, 10.0))
+            .size(100.0, 60.0),
+    )
+}
+
+#[test]
+fn a_modal_overlay_leaves_the_title_bar_to_the_window() {
+    let mut rt = Runtime::new(App::default(), bar_under_dialog, (320.0, 200.0), 1.0, false);
+    rt.set_window_options(WindowOptions::default().full_size_content());
+    rt.frame();
+    let button = rt.rect_of("button").expect("the button");
+    let over = rt.rect_of("over").expect("the dialog");
+    // Nothing under a dialog takes a press: all of the bar moves the window, its button too.
+    for (x, y) in [(300.0, 10.0), (button.x + 2.0, button.y + 2.0)] {
+        assert!(
+            Scene::drag_region_at(&mut rt, weft_core::Point::new(x, y)),
+            "({x}, {y}) moves the window"
+        );
+    }
+    // The dialog and the page below the bar are not the bar.
+    assert!(!Scene::drag_region_at(
+        &mut rt,
+        weft_core::Point::new(over.x + 5.0, over.y + 5.0)
+    ));
+    assert!(!Scene::drag_region_at(
+        &mut rt,
+        weft_core::Point::new(10.0, 150.0)
+    ));
+
+    // A menu is not modal: a press on the bar closes it, as before.
+    let mut rt = Runtime::new(App::default(), bar_under_menu, (320.0, 200.0), 1.0, false);
+    rt.set_window_options(WindowOptions::default().full_size_content());
+    rt.frame();
+    assert!(!Scene::drag_region_at(
+        &mut rt,
+        weft_core::Point::new(300.0, 10.0)
+    ));
+}
+
 #[test]
 fn what_the_system_says_the_window_is_reaches_the_view_and_the_handler() {
     use std::cell::Cell;
