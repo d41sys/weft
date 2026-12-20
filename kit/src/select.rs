@@ -149,6 +149,11 @@ impl<S: 'static> Select<S> {
                     } else {
                         c.text_muted
                     })
+                    // A trigger narrower than its words cuts them on one line, never wraps; the
+                    // whole words are in its tooltip.
+                    .max_lines(1)
+                    .tooltip(shown.unwrap_or(&self.placeholder))
+                    .min_w(0.0)
                     .grow(1.0),
             )
             .chevron()
