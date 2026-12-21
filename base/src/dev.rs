@@ -1,5 +1,5 @@
 //! Switches for development and measuring that the environment sets: `WEFT_FRAME_TRACE`,
-//! `WEFT_UPDATE_SNAPSHOTS`, `WEFT_NO_GPU`, `WEFT_FONTS`, `WEFT_VSYNC`, `WEFT_FRAME_CAP` and
+//! `WEFT_UPDATE_SNAPSHOTS`, `WEFT_NO_GPU`, `WEFT_PICTURES`, `WEFT_FONTS`, `WEFT_VSYNC`, `WEFT_FRAME_CAP` and
 //! `WEFT_SELF_DRIVE`. They are read through [`var`] and [`var_os`] only, and those answer in a
 //! debug build and in a build made with the `dev-env` feature, and say there is no variable in
 //! any other: a release build of an application does what its person asked of it, not what a
