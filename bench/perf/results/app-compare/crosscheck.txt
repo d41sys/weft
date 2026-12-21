@@ -1,0 +1,12 @@
+# cross-check, one Penta run, 6 s after launch
+probe stat (cpu_ns phys_footprint peak rss):
+273509125 97289296 298058832 129138688
+footprint:
+penta [49881]: 64-bit    Footprint: 97289296 B (16384 bytes per page)
+    phys_footprint: 97289296 B
+    phys_footprint_peak: 298058832 B
+ps (rss KiB, cputime):
+126112 00:00
+top:
+  49881  0.0    123.2m    0:00.27
+
