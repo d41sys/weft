@@ -1230,7 +1230,9 @@ impl Win {
             safe_area,
             keyboard,
             fullscreen,
-            zoomed: window.is_maximized(),
+            // A window that cannot be resized cannot be zoomed, and asking macOS makes it
+            // resizable and fixed again, a round trip to the window server on every frame.
+            zoomed: window.is_resizable() && window.is_maximized(),
             minimised: window.is_minimized().unwrap_or(false),
             inset: if fullscreen {
                 chrome::Inset::default()
