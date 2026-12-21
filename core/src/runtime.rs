@@ -81,6 +81,7 @@ mod easing;
 mod editing;
 mod filing;
 mod finding;
+mod framing;
 mod gliding;
 mod ime;
 mod lighting;
@@ -109,6 +110,7 @@ mod zooming;
 use app::App;
 pub use app::AppRequest;
 pub use finding::{FindStatus, FoundMatch};
+pub use framing::{FrameStage, FrameTick};
 pub use memory::Memory;
 use scrolling::{Grab, ReqKind, ScrollReq};
 use selecting::SelPress;
@@ -441,6 +443,12 @@ pub struct RuntimeCore {
     pacing: weft_platform::Pacing,
     /// What the renderer held on the GPU after the last frame a window drew.
     gpu_use: Option<weft_gfx::GpuUse>,
+    /// The app's hook around each frame a window draws (`Runtime::on_frame`).
+    frame_hook: Option<framing::FrameHook>,
+    /// How many frames a window has drawn and presented.
+    frames_drawn: u64,
+    /// The hook's last answer: it wants a frame after this one.
+    hook_wants_frame: bool,
     /// What the thread that watches the theme file hands over.
     live: Arc<theming::Live>,
     /// The theme file that is watched.
@@ -662,6 +670,23 @@ impl<S: 'static> Runtime<S> {
         Proxy::new(Arc::clone(&self.core.proxy))
     }
 
+    /// Calls `hook` around every frame a window draws, with the state, an `Act` and a
+    /// [`FrameTick`]: before the frame's view is built (so what it changes is in that frame) and
+    /// after the frame was drawn and presented. The hook returns whether it wants a frame after
+    /// this one; while its last answer is true the window draws frame after frame, paced as
+    /// the window's [`Pacing`] says. It is not called for a picture or a script, which have no
+    /// window. It steps state by the number of frames drawn, where `Runtime::advance` steps it by
+    /// the clock. Like any handler, a call makes the view run again; one that changed nothing
+    /// says so with `Act::view_unchanged`, or the view's own run keeps the window drawing.
+    pub fn on_frame(
+        &mut self,
+        mut hook: impl FnMut(&mut S, &mut Act, FrameTick) -> bool + 'static,
+    ) {
+        self.core.frame_hook = Some(Box::new(move |s, a, tick| {
+            hook(downcast_mut::<S>(s), a, tick)
+        }));
+    }
+
     /// Runs `f` with the state and an `Act`, as a handler would: the view runs again and what
     /// `f` asked of the window is done.
     pub fn update<R>(&mut self, f: impl FnOnce(&mut S, &mut Act) -> R) -> R {
@@ -820,6 +845,9 @@ impl RuntimeCore {
             shared_from: std::collections::HashMap::new(),
             sys: system::System::new(Theme::for_scheme(Scheme::from_dark(dark))),
             pacing: weft_platform::Pacing::default(),
+            frame_hook: None,
+            frames_drawn: 0,
+            hook_wants_frame: false,
             gpu_use: None,
             live: Arc::default(),
             watched: None,
@@ -969,6 +997,8 @@ impl RuntimeCore {
         if let Some(t) = self.trace.as_mut() {
             t.drawn(report);
         }
+        self.frames_drawn += 1;
+        self.run_frame_hook(framing::FrameStage::Drawn);
     }
 
     pub(crate) fn wants_gpu_timing(&self) -> bool {
@@ -1004,7 +1034,8 @@ impl RuntimeCore {
     /// after a press runs the movement it caused to its end. When it is false, nothing
     /// changes with time.
     pub fn is_animating(&self) -> bool {
-        self.is_moving()
+        self.hook_wants_frame
+            || self.is_moving()
             || self.is_blinking()
             || self.is_autoscrolling()
             || self.is_gliding()
@@ -1544,6 +1575,9 @@ impl RuntimeCore {
     }
 
     fn frame_parts(&mut self, windowed: bool) -> (&DisplayList, &mut FontSystem) {
+        if windowed {
+            self.run_frame_hook(framing::FrameStage::Before);
+        }
         self.run_proxied();
         self.ensure_layout();
         // What came into sight with this layout or scroll moves again; what left it waits.
@@ -2196,6 +2230,9 @@ impl RuntimeCore {
                 Request::GlideIntoView(key) => self.request_scroll(ReqKind::Into(key, true)),
                 Request::ScrollToEnd(key) => self.request_scroll(ReqKind::End(key, 0, f64::NAN)),
                 Request::ScrollToRow(key, row, align) => self.request_row(key, row, align),
+                Request::ScrollTo(key, x, y) => {
+                    self.scroll_to(key.as_str(), x, y);
+                }
                 Request::Find(query, options) => {
                     self.find_reqs.push(finding::FindReq::Set(query, options));
                     self.settle_stale = true;

@@ -246,6 +246,22 @@ impl RuntimeCore {
         moved
     }
 
+    /// Puts the scroll view with this key at `(x, y)` px from the top left of its content, at
+    /// once and without a glide; an offset past the end is the end. False when there is no such
+    /// view or it was already there.
+    pub fn scroll_to(&mut self, key: &str, x: f32, y: f32) -> bool {
+        self.ensure_layout();
+        let Some(i) = self
+            .find_key(key)
+            .filter(|&i| self.nodes[i].scroll.is_some())
+        else {
+            return false;
+        };
+        let moved = self.set_offset(i, f64::from(x), f64::from(y));
+        self.after_scroll();
+        moved
+    }
+
     /// Takes the scroll view with this key to its end, and, if it sticks to it, makes it hold on
     /// again. False when there is no such view.
     pub fn scroll_to_end(&mut self, key: &str) -> bool {
@@ -947,6 +963,18 @@ mod tests {
         let mut rt = Runtime::new((), view, (400.0, 300.0), 1.0, false);
         rt.frame();
         rt
+    }
+
+    #[test]
+    fn scroll_to_sets_the_offset_and_stops_at_the_end() {
+        let mut rt = scroll_runtime();
+        assert!(rt.core.scroll_to("s", 0.0, 60.0));
+        assert_eq!(rt.core.scroll_offset("s"), Some((0.0, 60.0)));
+        assert!(!rt.core.scroll_to("s", 0.0, 60.0));
+        let end = rt.core.scroll_extent("s").expect("scroller").1;
+        assert!(rt.core.scroll_to("s", 0.0, 1.0e9));
+        assert_eq!(rt.core.scroll_offset("s"), Some((0.0, end)));
+        assert!(!rt.core.scroll_to("nope", 0.0, 1.0));
     }
 
     #[test]

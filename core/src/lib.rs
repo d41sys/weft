@@ -188,7 +188,10 @@ pub use place::{Cross, Placed, Placement, Side, centered, place};
 pub use popup::{MenuItem, SelectOption, SelectState, context_menu, menu, select};
 pub use proxy::Proxy;
 pub use rich::{Family, LinkHover, Span, inline_box, inline_image, rich, span};
-pub use runtime::{AppRequest, FindStatus, FoundMatch, HotKeyId, Memory, Runtime, RuntimeCore};
+pub use runtime::{
+    AppRequest, FindStatus, FoundMatch, FrameStage, FrameTick, HotKeyId, Memory, Runtime,
+    RuntimeCore,
+};
 pub use scroll::{ScrollState, WheelSettings};
 pub use select::CopySep;
 pub use shaping::Stats;
