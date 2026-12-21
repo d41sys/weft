@@ -4,6 +4,7 @@
 //   m0 = (A, B, C, D), m1 = (E, F, region w, region h): target px = (A qx + C qy + E, B qx + D qy + F)
 //   tex = (texture w, texture h, opacity, edge aa), cm = matrix columns (straight RGBA), off = matrix offset
 //   mt = (clip set, flags: bit0 colour matrix, bits 8..15 blend id, dest copy x, dest copy y)
+//   src = (x, y of the region in the texture, 0, 0)
 
 @group(1) @binding(0) var src: texture_2d<f32>;
 @group(1) @binding(1) var samp: sampler;
@@ -20,6 +21,7 @@ struct CI {
     @location(6) cm3: vec4<f32>,
     @location(7) off: vec4<f32>,
     @location(8) mt: vec4<u32>,
+    @location(9) src: vec4<f32>,
 };
 
 struct CO {
@@ -33,6 +35,7 @@ struct CO {
     @location(6) @interpolate(flat) cm3: vec4<f32>,
     @location(7) @interpolate(flat) off: vec4<f32>,
     @location(8) @interpolate(flat) mt: vec4<u32>,
+    @location(9) @interpolate(flat) src: vec2<f32>,
 };
 
 @vertex fn vs_comp(in: CI) -> CO {
@@ -53,11 +56,12 @@ struct CO {
     o.cm3 = in.cm3;
     o.off = in.off;
     o.mt = in.mt;
+    o.src = in.src.xy;
     return o;
 }
 
 fn shade(in: CO) -> vec4<f32> {
-    let uv = clamp(in.q, vec2<f32>(0.5), in.region - vec2<f32>(0.5)) / in.tex.xy;
+    let uv = (in.src + clamp(in.q, vec2<f32>(0.5), in.region - vec2<f32>(0.5))) / in.tex.xy;
     var c = textureSampleLevel(src, samp, uv, 0.0);
     if (in.mt.y & 1u) != 0u {
         let a = c.a;

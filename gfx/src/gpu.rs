@@ -57,6 +57,9 @@ pub(crate) struct CompInst {
     pub cm: [[f32; 4]; 4],
     pub off: [f32; 4],
     pub meta: [u32; 4],
+    /// Where the layer's region starts in its texture (texels), then padding: a layer drawn into
+    /// a shared page sits at an offset, one drawn into its own texture at zero.
+    pub src: [f32; 4],
 }
 
 #[repr(C)]
@@ -127,9 +130,9 @@ const GLYPH_ATTRS: [wgpu::VertexAttribute; 3] =
 const IMAGE_ATTRS: [wgpu::VertexAttribute; 5] = wgpu::vertex_attr_array![
     0 => Float32x4, 1 => Float32x4, 2 => Float32x4, 3 => Float32x4, 4 => Uint32x4
 ];
-const COMP_ATTRS: [wgpu::VertexAttribute; 9] = wgpu::vertex_attr_array![
+const COMP_ATTRS: [wgpu::VertexAttribute; 10] = wgpu::vertex_attr_array![
     0 => Float32x4, 1 => Float32x4, 2 => Float32x4, 3 => Float32x4, 4 => Float32x4,
-    5 => Float32x4, 6 => Float32x4, 7 => Float32x4, 8 => Uint32x4
+    5 => Float32x4, 6 => Float32x4, 7 => Float32x4, 8 => Uint32x4, 9 => Float32x4
 ];
 const FX_ATTRS: [wgpu::VertexAttribute; 3] =
     wgpu::vertex_attr_array![0 => Float32x4, 1 => Float32x4, 2 => Float32x4];
@@ -323,7 +326,7 @@ impl PipelineBank {
                 self.comp_mod(device),
                 "vs_comp",
                 "fs_comp",
-                instance_layout(144, &COMP_ATTRS),
+                instance_layout(size_of::<CompInst>(), &COMP_ATTRS),
                 over,
             ),
             Pipe::Plus => make(
@@ -332,7 +335,7 @@ impl PipelineBank {
                 self.comp_mod(device),
                 "vs_comp",
                 "fs_comp",
-                instance_layout(144, &COMP_ATTRS),
+                instance_layout(size_of::<CompInst>(), &COMP_ATTRS),
                 plus,
             ),
             Pipe::DstIn => make(
@@ -341,7 +344,7 @@ impl PipelineBank {
                 self.comp_mod(device),
                 "vs_comp",
                 "fs_comp",
-                instance_layout(144, &COMP_ATTRS),
+                instance_layout(size_of::<CompInst>(), &COMP_ATTRS),
                 dest_in,
             ),
             Pipe::DstOut => make(
@@ -350,7 +353,7 @@ impl PipelineBank {
                 self.comp_mod(device),
                 "vs_comp",
                 "fs_comp",
-                instance_layout(144, &COMP_ATTRS),
+                instance_layout(size_of::<CompInst>(), &COMP_ATTRS),
                 dest_out,
             ),
             Pipe::Adv => make(
@@ -359,7 +362,7 @@ impl PipelineBank {
                 self.comp_mod(device),
                 "vs_comp",
                 "fs_adv",
-                instance_layout(144, &COMP_ATTRS),
+                instance_layout(size_of::<CompInst>(), &COMP_ATTRS),
                 over,
             ),
             Pipe::Replace => make(
@@ -368,7 +371,7 @@ impl PipelineBank {
                 self.comp_mod(device),
                 "vs_comp",
                 "fs_comp",
-                instance_layout(144, &COMP_ATTRS),
+                instance_layout(size_of::<CompInst>(), &COMP_ATTRS),
                 replace,
             ),
             Pipe::Blur => make(
