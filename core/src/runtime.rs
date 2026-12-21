@@ -207,6 +207,9 @@ pub struct RuntimeCore {
     /// Last `FontSystem::generation()` seen by this runtime; mismatch triggers re-shaping.
     font_generation: u64,
     pub(crate) nodes: Vec<Node>,
+    /// Which nodes hold a scroll, list or field state, in tree order (`stateful_nodes`); `None`
+    /// until asked for, and again whenever the nodes are made again.
+    stateful: Option<Vec<usize>>,
     next_id: NodeId,
     stats: Stats,
     icons: IconCache,
@@ -727,6 +730,7 @@ impl RuntimeCore {
             fonts,
             font_generation,
             nodes: Vec::new(),
+            stateful: None,
             next_id: 1,
             stats: Stats::default(),
             icons: IconCache::default(),
@@ -3310,6 +3314,7 @@ impl RuntimeCore {
             let old = std::mem::take(&mut self.nodes);
             let (nodes, changed) = keep::reconcile(old, root, &mut self.next_id, &mut self.stats);
             self.nodes = nodes;
+            self.stateful = None;
             self.relight();
             self.view_stale = false;
             self.eased_only = false;
@@ -3561,6 +3566,7 @@ impl RuntimeCore {
             live += usize::from(!dead[i]);
         }
         let old = std::mem::take(&mut self.nodes);
+        self.stateful = None;
         self.nodes = old
             .into_iter()
             .enumerate()

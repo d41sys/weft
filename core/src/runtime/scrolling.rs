@@ -316,7 +316,9 @@ impl RuntimeCore {
     /// True when a handler ran or the view is to run again, which asks for another pass.
     pub(super) fn report_scrolls(&mut self) -> bool {
         let mut told = Vec::new();
-        for n in &mut self.nodes {
+        let stateful = self.stateful_nodes();
+        for &i in &stateful {
+            let n = &mut self.nodes[i];
             if n.leaving {
                 continue;
             }
@@ -329,6 +331,7 @@ impl RuntimeCore {
                 told.push((h, now));
             }
         }
+        self.keep_stateful(stateful);
         let mut changed = !told.is_empty();
         for (h, now) in told {
             self.act(|s, a| h(s, a, now));
@@ -353,7 +356,8 @@ impl RuntimeCore {
     /// built yet, or whose view is not laid out yet, is not told. True when a handler ran.
     fn report_rows(&mut self) -> bool {
         let mut told = Vec::new();
-        for li in 0..self.nodes.len() {
+        let stateful = self.stateful_nodes();
+        for &li in &stateful {
             let n = &self.nodes[li];
             if n.leaving {
                 continue;
@@ -387,11 +391,32 @@ impl RuntimeCore {
                 told.push((h, now));
             }
         }
+        self.keep_stateful(stateful);
         let changed = !told.is_empty();
         for (h, (first, last)) in told {
             self.act(|s, a| h(s, a, first..last));
         }
         changed
+    }
+
+    /// The nodes that hold a scroll, list or field state, in tree order: what the walks that
+    /// report them need, without going through the whole tree each time (a page of ten thousand
+    /// rows is some seventy thousand nodes). The states are made when the nodes are matched to the
+    /// view, so the index stays right until the nodes are made again. Given back with
+    /// `keep_stateful`.
+    pub(super) fn stateful_nodes(&mut self) -> Vec<usize> {
+        self.stateful.take().unwrap_or_else(|| {
+            self.nodes
+                .iter()
+                .enumerate()
+                .filter(|(_, n)| n.scroll.is_some() || n.list.is_some() || n.field.is_some())
+                .map(|(i, _)| i)
+                .collect()
+        })
+    }
+
+    pub(super) fn keep_stateful(&mut self, index: Vec<usize>) {
+        self.stateful = Some(index);
     }
 
     /// The rows of the list `li` that intersect its view, by where they are laid

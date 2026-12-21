@@ -354,12 +354,16 @@ impl RuntimeCore {
     }
 
     /// Some list has rows that are placeholders.
-    fn any_placeholders(&self) -> bool {
-        self.nodes.iter().any(|n| {
-            n.list
+    fn any_placeholders(&mut self) -> bool {
+        let stateful = self.stateful_nodes();
+        let any = stateful.iter().any(|&i| {
+            self.nodes[i]
+                .list
                 .as_deref()
                 .is_some_and(|l| !l.placeholders.is_empty())
-        })
+        });
+        self.keep_stateful(stateful);
+        any
     }
 
     /// Builds what the lists still show as placeholders, however many texts it takes: what a
@@ -393,9 +397,13 @@ impl RuntimeCore {
         let force = std::mem::take(&mut self.rows_force);
         let redo = std::mem::take(&mut self.rows_redo);
         self.rows_wanted = false;
-        let lists: Vec<usize> = (0..self.nodes.len())
+        let stateful = self.stateful_nodes();
+        let lists: Vec<usize> = stateful
+            .iter()
+            .copied()
             .filter(|&i| self.nodes[i].list.is_some())
             .collect();
+        self.keep_stateful(stateful);
         // A list that is gone takes what its rows asked with it.
         let alive: HashSet<NodeId> = lists.iter().map(|&li| self.nodes[li].id).collect();
         self.row_asks.retain(|a| alive.contains(&a.list));
@@ -558,6 +566,7 @@ impl RuntimeCore {
         let (nodes, changed) =
             keep::reconcile_rows(old, jobs, &entering, &mut self.next_id, &mut self.stats);
         self.nodes = nodes;
+        self.stateful = None;
         self.relight();
         self.sel_stale = true;
         self.layout_stale |= changed;

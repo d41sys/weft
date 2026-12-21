@@ -113,6 +113,38 @@ Ratios use medians from two machines and two pacings; they show size, not precis
 - **`anim`** (1,000 translated, faded, shadowed cards): 80 ms CPU per frame, 21 fps, and a steady **3.7–4.4 GiB** footprint that is reached within the first 2 s and stays flat (sampled in `results/weft/animated-*.json`), not a leak. [INFERENCE] a per-card offscreen layer for `opacity` with shadow; not investigated.
 - None of these were tuned beyond the idioms in `weft/README.md`; Weft's gate and code were not changed to make a case faster.
 
+## After fixes (branch `perf/bench-findings`), same Mac, same session
+
+Weft's three findings were traced to their causes and fixed in the framework (commits on `perf/bench-findings`); nothing was changed in the bench app except `--unthrottled`. Same machine and display as above (M4 Pro, built-in 1512×982 @ 120 Hz, scale 2), Tern's harness, 3 runs and 1 warmup per case, medians. "Before" is the old binary run again in the same session (load average 3–7), not the table above, so the two columns share their conditions. The pointer-pinning trick was **not** used: the window opened on the built-in screen (scale 2, recorded in each run's `first_frame`). Files: `results/weft-before-rerun/`, `results/weft-after/`, `results/weft-unthrottled/`.
+
+| case | fps before → after | CPU / frame (ms) before → after | peak footprint (MiB) before → after |
+| --- | ---: | ---: | ---: |
+| `list` | 23.8 → 46.6 | 42.8 → 22.0 | 1,763 → 1,784 |
+| `list-idiomatic` | 119 → 118 (display rate) | 4.63 → 4.23 | 291 → 307 |
+| `text` | 34.6 → 106 | 29.0 → 8.32 | 371 → 376 |
+| `grid` | 119 → 118 (display rate) | 7.20 → 5.20 | 296 → 308 |
+| `anim` | 23.4 → 95.9 | 76.7 → 7.83 | 4,488 → 1,091 |
+
+`--unthrottled` (new; vsync off, no cap, next frame right after the last submit), after the fixes:
+
+| case | fps | CPU / frame (ms) | peak footprint (MiB) |
+| --- | ---: | ---: | ---: |
+| `list` | 47.1 | 21.8 | 1,784 |
+| `list-idiomatic` | 184 | 2.59 | 310 |
+| `text` | 117 | 8.19 | 377 |
+| `grid` | 155 | 4.53 | 311 |
+| `anim` | 148 | 7.67 | 1,130 |
+
+### What each finding was
+
+1. **`anim` memory and CPU.** Not the layer textures: the pool held 1,001 textures of 115 MB in total. The cost was one Metal render encoder per layer. Every card is a layer (`opacity` and `translate`), the planner made one render pass per layer, and the driver (AGX) allocates about 3 MiB of encoder state each: `vmmap` showed 2.3 GiB in 30,227 `IOAccelerator (graphics)` regions, `sample` showed the time in `renderCommandEncoderWithDescriptor`. The same 1,000 cards without a layer (`left`/`top`, no opacity) stood at 902 MiB, with opacity only at 3.9 GiB. Fix (`gfx/src/plan.rs`): small layers (up to half a 1024 px page, no filter, blend or backdrop) in a frame with 16 or more layers are drawn into shared pages, one per nesting depth, and their draws join one pass; the composite shader reads from the layer's offset. Pool: 1,002 → 26 textures; 4.4 GiB → 1.1 GiB; CPU / frame 77 → 7.8 ms. The 1.1 GiB that remains (about 0.6 GiB is freed large blocks the system allocator keeps) was not traced further; the other frameworks stand at 450–800 MiB.
+2. **No unthrottled mode.** `Vsync::Off` only changed the present mode; `FrameClock::next_frame` still snapped each frame to the display's refresh grid. New `Pacing::paced` (default `true`): `false` makes the next frame due at once, with no cap, ceiling or grid. The bench app maps `--unthrottled` to `Vsync::Off, paced: false`. On macOS the compositor still hands back drawables at its own pace, so fps on a 120 Hz display is "as fast as drawables come" (184 fps for `list-idiomatic`), not pure CPU + GPU throughput. A bigger drawable count made it slower (125 fps), so it was not changed.
+3. **CPU per frame.**
+   - `text` (29 → 8.3 ms): the shaped-paragraph cache held 96 paragraphs; the page has 360 reflowed every frame, so the least-recently-used cache missed every paragraph every frame and `CTTypesetterCreateWithAttributedString` took 62 % of the main thread. The cache now holds up to 512 KiB of text (4,096 paragraphs). What is left is CoreText's line breaking (ICU `preceding`), once per paragraph per frame.
+   - `list` (42.8 → 22.0 ms): every `ensure_layout` (several a frame: the frame, scrolling, each input-method query) walked all 70,000 nodes three times to report scrolls, rows and selections, and `sync_rows` did one more. They now iterate an index of the nodes that have a scroll, list or field state. What is left is the other whole-tree passes of a frame (`see`, `advance`, paint, damage tracking: 3–4 ms each); `list` keeps all 10,000 rows in the tree by the SPEC (rule 4), so its cost grows with the tree. A fix of those passes (indexing the nodes that can animate or move) is a larger change in the runtime and its owner's call. `list-idiomatic` stays the idiom for a long list and is 5× cheaper than `list`.
+   - All windows: `Win::info` asked winit `is_maximized()` every frame, which on macOS makes a fixed-size window resizable and fixed again (a window-server round trip, 16 % of the main thread of `list-idiomatic`). A window that cannot be resized is not zoomed, so it is not asked now (`grid` 7.2 → 5.2 ms, `list-idiomatic` 4.6 → 4.2 ms).
+   - `anim` CPU also fell 10× with the fix of 1 (the encoders were CPU time).
+
 ## App level: Penta (`fast` profile) against `/Applications/Tern.app`
 
 `bench/perf/app-compare.sh` (helper `app-probe.swift`); raw runs `results/app-compare/raw.tsv`, medians `summary.md`, log `run.log`. One discarded warmup, then 3 runs per app, one app at a time, 10 s idle after 3 s of settling.
@@ -146,6 +178,6 @@ Per run:
 
 ## Left open
 
-- Weft has no unthrottled mode (its window loop paces motion to the display's refresh whatever `Vsync` says), so throughput numbers against Tern's need either that mode or Tern's rows re-run throttled at 120 Hz on this Mac.
+- ~~Weft has no unthrottled mode~~ Fixed on `perf/bench-findings` (see "After fixes"); the Tern rows above are still from another machine, so compare against Tern's with that in mind.
 - A quiet-machine rerun of the noisy Weft cases (`list`, `list-idiomatic`, `grid`, `anim`) was not done.
-- `anim`'s footprint and `list`'s per-frame cost are Weft findings, not fixed here.
+- `anim`'s footprint and `list`'s per-frame cost: fixed in part, see "After fixes".

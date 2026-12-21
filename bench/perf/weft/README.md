@@ -26,7 +26,9 @@ bun ../bench.ts --frameworks weft --app weft=$PWD/target/release/ui-bench-weft -
 
 ## Pacing
 
-`--unthrottled` is refused. Weft's window loop paces motion to the display's refresh (`platform/src/frames.rs`, `FrameClock::next_frame`) whatever `Vsync` says, so it cannot start a frame as soon as the last one is submitted; results are always the default (vsync) pacing and must not be put in a table with unthrottled ones. The app sets `Pacing { vsync: On, unsteered_fps: None, max_fps: None }`: Weft's default holds motion that no input steers to 60 frames a second (it is for spinners), which would make every case here 60 fps on a faster display; `None` lets frames follow the display's refresh like Electron's `requestAnimationFrame`.
+By default the app sets `Pacing { vsync: On, unsteered_fps: None, max_fps: None, paced: true }`: Weft's default holds motion that no input steers to 60 frames a second (it is for spinners), which would make every case here 60 fps on a faster display; `None` lets frames follow the display's refresh like Electron's `requestAnimationFrame`.
+
+`--unthrottled` sets `Pacing { vsync: Off, paced: false, .. }`: no vsync, no cap, and the window loop starts the next frame as soon as the last one is submitted (`FrameClock::next_frame` returns at once; `platform/src/frames.rs`). On macOS the compositor still hands drawables back at its own pace: measured on a 120 Hz built-in display, `list-idiomatic` ran at 160 fps unthrottled against 119 throttled, so unthrottled fps there is "as fast as the drawables come", not pure CPU+GPU throughput. Never put the two pacings in one table.
 
 ## Window
 

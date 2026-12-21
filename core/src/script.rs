@@ -318,8 +318,9 @@ impl Options {
         }
     }
 
-    /// As `new`, then `WEFT_UPDATE_SNAPSHOTS=1` turns on `update` and a set `WEFT_NO_GPU` turns
-    /// off `pictures`.
+    /// As `new`, then `WEFT_UPDATE_SNAPSHOTS=1` turns on `update`, and a set `WEFT_NO_GPU` or
+    /// `WEFT_PICTURES=off` turns off `pictures`: an application whose goldens are trees alone sets
+    /// the second, so no picture is drawn, compared or written.
     ///
     /// The goldens in `snapshots` were made with CoreText. The portable text engine does not set
     /// text the same, and the fonts of a system differ from one to the next, so its trees are kept
@@ -329,7 +330,8 @@ impl Options {
     pub fn from_env(name: impl Into<String>, snapshots: impl Into<PathBuf>) -> Options {
         let mut o = Options::new(name, snapshots);
         o.update = weft_base::dev::var("WEFT_UPDATE_SNAPSHOTS").is_some_and(|v| v == "1");
-        o.pictures = weft_base::dev::var_os("WEFT_NO_GPU").is_none();
+        o.pictures = weft_base::dev::var_os("WEFT_NO_GPU").is_none()
+            && weft_base::dev::var("WEFT_PICTURES").is_none_or(|v| v != "off");
         if weft_text::ENGINE != "coretext" {
             o.snapshots.push("portable");
             o.pictures = false;

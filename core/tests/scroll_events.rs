@@ -271,3 +271,41 @@ fn find<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
         .iter()
         .find_map(|c| find(c, key))
 }
+
+#[derive(Default)]
+struct Late {
+    shown: bool,
+    heard: usize,
+}
+
+fn late_view(s: &Late, _cx: &Cx) -> El<Late> {
+    let page = col().key("page").child(
+        el().key("show")
+            .size(20.0, 20.0)
+            .on_press(|s: &mut Late| s.shown = true),
+    );
+    if s.shown {
+        page.child(
+            col()
+                .key("v")
+                .size(200.0, 100.0)
+                .scroll_y()
+                .on_scroll(|s: &mut Late, _| s.heard += 1)
+                .children((0..10).map(|i| el().key(format!("item {i}")).h(30.0))),
+        )
+    } else {
+        page
+    }
+}
+
+#[test]
+fn a_scroll_view_that_comes_in_with_a_later_view_is_told_its_numbers() {
+    let mut rt = Runtime::new(Late::default(), late_view, (400.0, 400.0), 1.0, false);
+    rt.frame();
+    assert_eq!(rt.state().heard, 0);
+    rt.press_key("show");
+    rt.frame();
+    assert_eq!(rt.state().heard, 1, "told when first laid out");
+    assert!(rt.wheel(100.0, 50.0, 0.0, -50.0));
+    assert_eq!(rt.state().heard, 2);
+}

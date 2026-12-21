@@ -335,6 +335,9 @@ struct Frame {
     hold: Vec<usize>,
     /// The layer's transform (identity for the root).
     xf: Transform,
+    /// Where the layer's pixels start in a shared page, when it is drawn into one (`Page`): the
+    /// frame then draws in that region of the page, which `origin` and `scissor` already say.
+    page: Option<(u32, u32)>,
 }
 
 impl Frame {
@@ -360,6 +363,7 @@ impl Frame {
             clear: None,
             hold: Vec::new(),
             xf: Transform::IDENTITY,
+            page: None,
         }
     }
 
@@ -399,6 +403,8 @@ struct LayerImage {
     ts: f32,
     w: u32,
     h: u32,
+    /// Where the image starts in a shared page (`Page`), which the layer does not own.
+    page: Option<(u32, u32)>,
 }
 
 fn rect4(r: &Rect) -> [f32; 4] {
@@ -481,6 +487,47 @@ pub(crate) struct Planner<'a> {
     wide: bool,
     frames: Vec<Frame>,
     kinds: Vec<LayerKind>,
+    /// The shared pages of this frame, set free when it has been planned.
+    pages: Vec<Page>,
+    /// How many layers the list pushes.
+    layers: usize,
+}
+
+/// Dimension of a shared page, in pixels (smaller where the GPU allows no more).
+const PAGE_DIM: u32 = 1024;
+/// A frame with fewer layers than this gives each its own texture: a page costs more than the
+/// few passes it saves.
+const PAGE_MIN_LAYERS: usize = 16;
+
+/// A texture that the small layers of one nesting depth share, each drawn in a region of its
+/// own, so that their draws make one render pass and not one each (a pass costs the driver
+/// megabytes, and a thousand layers a frame was four gigabytes). Regions are put in rows.
+struct Page {
+    tex: usize,
+    /// How many frames were open around the layers in it: a layer is never in the page it
+    /// is composited into.
+    depth: usize,
+    dim: u32,
+    x: u32,
+    y: u32,
+    row: u32,
+}
+
+impl Page {
+    fn place(&mut self, w: u32, h: u32) -> Option<(u32, u32)> {
+        if self.x + w > self.dim {
+            self.y += self.row;
+            self.x = 0;
+            self.row = 0;
+        }
+        if self.y + h > self.dim {
+            return None;
+        }
+        let at = (self.x, self.y);
+        self.x += w;
+        self.row = self.row.max(h);
+        Some(at)
+    }
 }
 
 impl<'a> Planner<'a> {
@@ -527,6 +574,8 @@ impl<'a> Planner<'a> {
             wide,
             frames: Vec::new(),
             kinds: Vec::new(),
+            pages: Vec::new(),
+            layers: 0,
         }
     }
 
@@ -554,6 +603,11 @@ impl<'a> Planner<'a> {
             );
         }
         self.frames.push(f);
+        self.layers = list
+            .cmds
+            .iter()
+            .filter(|c| matches!(c, Cmd::PushLayer(_)))
+            .count();
 
         let n = list.cmds.len();
         let mut i = 0;
@@ -621,6 +675,53 @@ impl<'a> Planner<'a> {
         }
         self.flush_top();
         self.frames.clear();
+        for p in self.pages.drain(..) {
+            self.pool.free(p.tex, self.frame);
+        }
+    }
+
+    /// Whether the layer at `idx`, `w`×`h` px, is drawn in a shared page: it is small, a frame
+    /// has many, and nothing in it reads what is under it (a backdrop filter would read
+    /// the layers next to it).
+    fn in_page(&self, idx: usize, l: &Layer, w: u32, h: u32) -> bool {
+        let dim = PAGE_DIM.min(self.gpu.max_dim);
+        self.layers >= PAGE_MIN_LAYERS
+            && l.blend == BlendMode::Normal
+            && l.filters.is_empty()
+            && l.backdrop.is_empty()
+            && w <= dim / 2
+            && h <= dim / 2
+            && !self.list.cmds[idx + 1..Self::matching_pop(&self.list.cmds, idx)]
+                .iter()
+                .any(|c| matches!(c, Cmd::PushLayer(l) if !l.backdrop.is_empty()))
+    }
+
+    /// A `w`×`h` region in a page at `depth`, and the page's texture.
+    fn page_region(&mut self, depth: usize, w: u32, h: u32) -> (usize, u32, u32) {
+        if let Some(p) = self.pages.iter_mut().rev().find(|p| p.depth == depth)
+            && let Some((x, y)) = p.place(w, h)
+        {
+            return (p.tex, x, y);
+        }
+        let dim = PAGE_DIM.min(self.gpu.max_dim);
+        let tex = self.pool.alloc(self.device, self.gpu, dim, dim, self.frame);
+        // A page is cleared once, before its first region is drawn.
+        self.s.steps.push(Step::Pass {
+            target: tex,
+            clear: Some([0.0; 4]),
+            draws: Vec::new(),
+        });
+        let mut page = Page {
+            tex,
+            depth,
+            dim,
+            x: 0,
+            y: 0,
+            row: 0,
+        };
+        let (x, y) = page.place(w, h).expect("a layer fits an empty page");
+        self.pages.push(page);
+        (tex, x, y)
     }
 
     /// Index of the `PopLayer` or `PopPathClip` closing the `PushLayer` or `PushPathClip` at `i`
@@ -676,7 +777,26 @@ impl<'a> Planner<'a> {
     }
 
     fn flush(s: &mut Scratch, pool: &mut Pool, frame_no: u64, f: &mut Frame) {
-        if !f.draws.is_empty() || f.clear.is_some() {
+        if f.page.is_some() {
+            // A layer in a shared page draws in a region of its own, so its draws join the open
+            // pass on the page when the step before is one: a pass costs the GPU driver much
+            // more than a draw.
+            if !f.draws.is_empty() {
+                let draws = std::mem::take(&mut f.draws);
+                match s.steps.last_mut() {
+                    Some(Step::Pass {
+                        target,
+                        draws: open,
+                        ..
+                    }) if *target == f.tex => open.extend(draws),
+                    _ => s.steps.push(Step::Pass {
+                        target: f.tex,
+                        clear: None,
+                        draws,
+                    }),
+                }
+            }
+        } else if !f.draws.is_empty() || f.clear.is_some() {
             s.steps.push(Step::Pass {
                 target: f.tex,
                 clear: f.clear.take(),
@@ -1344,6 +1464,7 @@ impl<'a> Planner<'a> {
             ts: f.scale,
             w,
             h,
+            page: None,
         };
         let plain = Layer {
             id: 0,
@@ -1418,21 +1539,40 @@ impl<'a> Planner<'a> {
             self.gpu.max_dim,
         );
         let lorigin = Point::new(origin.x + lo_x / rs, origin.y + lo_y / rs);
-        let tex = self.pool.alloc(self.device, self.gpu, w, h, self.frame);
-        let mut frame = Frame::new(
-            tex,
-            w,
-            h,
-            lorigin,
-            rs,
-            IRect {
-                x0: 0,
-                y0: 0,
-                x1: w as i32,
-                y1: h as i32,
-            },
-        );
-        frame.clear = Some([0.0; 4]);
+        let mut frame = if self.in_page(idx, l, w, h) {
+            let (tex, x, y) = self.page_region(self.frames.len(), w, h);
+            let region = IRect {
+                x0: x as i32,
+                y0: y as i32,
+                x1: (x + w) as i32,
+                y1: (y + h) as i32,
+            };
+            // The page's pixel (0, 0) is where the region's is, less the region's offset.
+            let at = Point::new(lorigin.x - x as f32 / rs, lorigin.y - y as f32 / rs);
+            let mut frame = Frame::new(tex, w, h, at, rs, region);
+            // `w`×`h` is the region's size, not the page's: only `region` is drawn in.
+            frame.base = region;
+            frame.scissor = region;
+            frame.page = Some((x, y));
+            frame
+        } else {
+            let tex = self.pool.alloc(self.device, self.gpu, w, h, self.frame);
+            let mut frame = Frame::new(
+                tex,
+                w,
+                h,
+                lorigin,
+                rs,
+                IRect {
+                    x0: 0,
+                    y0: 0,
+                    x1: w as i32,
+                    y1: h as i32,
+                },
+            );
+            frame.clear = Some([0.0; 4]);
+            frame
+        };
         frame.xf = l.transform;
         self.frames.push(frame);
         self.kinds.push(LayerKind::Offscreen(idx));
@@ -1458,10 +1598,17 @@ impl<'a> Planner<'a> {
                 Self::flush(self.s, self.pool, self.frame, &mut f);
                 let img = LayerImage {
                     tex: f.tex,
-                    origin: f.origin,
+                    origin: match f.page {
+                        Some((x, y)) => Point::new(
+                            f.origin.x + x as f32 / f.scale,
+                            f.origin.y + y as f32 / f.scale,
+                        ),
+                        None => f.origin,
+                    },
                     ts: f.scale,
                     w: f.w,
                     h: f.h,
+                    page: f.page,
                 };
                 let plan = filters::plan(&l.filters);
                 let (img, tail) = self.apply_filters(img, &plan, false);
@@ -1521,6 +1668,9 @@ impl<'a> Planner<'a> {
                 dest.0 as u32,
                 dest.1 as u32,
             ],
+            src: img
+                .page
+                .map_or([0.0; 4], |(x, y)| [x as f32, y as f32, 0.0, 0.0]),
         }
     }
 
@@ -1691,6 +1841,7 @@ impl<'a> Planner<'a> {
             ts: img.ts / f as f32,
             w: dims.0,
             h: dims.1,
+            page: None,
         })
     }
 
@@ -1760,6 +1911,7 @@ impl<'a> Planner<'a> {
             ts,
             w,
             h,
+            page: None,
         }
     }
 
@@ -1788,7 +1940,9 @@ impl<'a> Planner<'a> {
         let bi = IRect::round_out(&Rect::new(x0 - 1.0, y0 - 1.0, x1 - x0 + 2.0, y1 - y0 + 2.0))
             .intersect(&scissor);
         if bi.is_empty() {
-            self.pool.free(img.tex, self.frame);
+            if img.page.is_none() {
+                self.pool.free(img.tex, self.frame);
+            }
             return;
         }
         let (pipe, blend_id) = match l.blend {
@@ -1841,7 +1995,9 @@ impl<'a> Planner<'a> {
             dest,
         );
         self.emit(pipe, bind, &inst);
-        self.hold(img.tex);
+        if img.page.is_none() {
+            self.hold(img.tex);
+        }
     }
 
     /// Backdrop filters: copy what is behind the layer (plus the filter reach), filter it, and
@@ -1877,6 +2033,7 @@ impl<'a> Planner<'a> {
             ts: ps,
             w: r.w(),
             h: r.h(),
+            page: None,
         };
         let plan = filters::plan(&l.backdrop);
         let (img, tail) = self.apply_filters(img, &plan, true);

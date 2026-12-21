@@ -401,3 +401,88 @@ fn concurrent_rigs_draw_trim_and_release_safely() {
         h.join().expect("worker thread panicked");
     }
 }
+
+/// `n` cells of a grid, each a layer half see-through that holds two overlapping rectangles
+/// (so that the overlap is the layer's, not each rectangle's, opacity). The cell at index 3
+/// holds a layer that is half see-through inside its own, and every fifth is moved by its
+/// transform.
+fn grid_of_layers(n: usize) -> DisplayList {
+    let mut cmds = Vec::new();
+    for i in 0..n {
+        let (x, y) = ((i % 8) as f32 * 40.0, (i / 8) as f32 * 40.0);
+        let layer = |id: u64, bounds: Rect, opacity: f32, transform: Transform| {
+            Cmd::PushLayer(Layer {
+                id,
+                bounds,
+                radii: Radii::ZERO,
+                opacity,
+                transform,
+                blend: BlendMode::Normal,
+                filters: Vec::new(),
+                backdrop: Vec::new(),
+            })
+        };
+        let square = |dx: f32, color: Color| Cmd::Rect {
+            rect: Rect::new(x + dx, y, 24.0, 24.0),
+            radii: Radii::all(4.0),
+            paint: Paint::Solid(color),
+        };
+        let transform = if i % 5 == 0 {
+            Transform::translate(3.0, 2.0)
+        } else {
+            Transform::IDENTITY
+        };
+        cmds.push(layer(
+            i as u64 + 1,
+            Rect::new(x, y, 40.0, 24.0),
+            0.5,
+            transform,
+        ));
+        cmds.push(square(0.0, Color::new(0.8, 0.2, 0.2, 1.0)));
+        cmds.push(square(12.0, Color::new(0.2, 0.2, 0.8, 1.0)));
+        if i == 3 {
+            cmds.push(layer(
+                1000,
+                Rect::new(x, y, 24.0, 24.0),
+                0.5,
+                Transform::IDENTITY,
+            ));
+            cmds.push(square(0.0, Color::new(0.1, 0.7, 0.1, 1.0)));
+            cmds.push(Cmd::PopLayer);
+        }
+        cmds.push(Cmd::PopLayer);
+    }
+    list(cmds)
+}
+
+#[test]
+fn many_small_layers_share_textures_and_look_as_each_does_in_a_texture_of_its_own() {
+    let Some(mut small) = rig() else { return };
+    // Few enough that each layer has its texture; the first cells of the bigger list are these.
+    let few = small.picture(&grid_of_layers(12));
+    small.draw(&grid_of_layers(12));
+    let own = small.renderer().usage();
+    assert!(own.pool_textures >= 12, "a texture each: {own:?}");
+
+    // A renderer that has not kept the textures of the frame before.
+    let Some(mut rig) = rig() else { return };
+    let many = rig.picture(&grid_of_layers(40));
+    rig.release();
+    let stats = rig.draw(&grid_of_layers(40));
+    assert!(stats.layers >= 40, "{stats:?}");
+    // The frame, the layers inside layers, and the page of each depth.
+    let shared = rig.renderer().usage();
+    assert!(
+        shared.pool_textures <= 5,
+        "forty layers draw into a few pages: {shared:?}"
+    );
+    assert_eq!(rig.shown(), many);
+
+    // The first twelve cells (rows 0 and the first four of row 1) are the same picture.
+    let row = SIZE.0 as usize * 4;
+    for y in 0..(40 + 28) {
+        let (a, b) = (&few[y * row..y * row + row], &many[y * row..y * row + row]);
+        let width = if y < 40 { row } else { 4 * 4 * 40 };
+        assert_eq!(a[..width], b[..width], "row {y} differs");
+    }
+}
