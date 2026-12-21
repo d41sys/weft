@@ -12,8 +12,12 @@ use crate::{LayoutOptions, TextLayout, TextRun, TextStyle};
 /// Layouts kept; the least recently used quarter goes when this is exceeded.
 const CAPACITY: usize = 2048;
 /// Width-independent shaped paragraphs kept for fast rewrapping across Taffy measure passes
-/// and window resizes without inflating memory on long virtualized scrolls.
-const SHAPE_CAPACITY: usize = 96;
+/// and window resizes without inflating memory on long virtualized scrolls: at most this many
+/// bytes of text (a shaped paragraph holds a few dozen bytes for each of its characters), and
+/// at most `SHAPE_ENTRIES` paragraphs, so that a page of 360 paragraphs reflowed every frame
+/// stays whole in the cache instead of being shaped again each time round.
+const SHAPE_TEXT_BYTES: usize = 512 * 1024;
+const SHAPE_ENTRIES: usize = 4096;
 
 /// Canonical bit representation for `f32` cache keys: all `NaN` payloads collapse to one value
 /// and `-0.0` collapses to `+0.0`, keeping hashing and key equality strictly consistent.
@@ -253,6 +257,8 @@ struct ShapeEntry<T> {
 pub(crate) struct ShapeCache<T> {
     buckets: HashMap<u64, Vec<ShapeEntry<T>>>,
     len: usize,
+    /// Bytes of text of the paragraphs held.
+    bytes: usize,
     tick: u64,
     #[cfg(test)]
     hits: u64,
@@ -263,6 +269,7 @@ impl<T> Default for ShapeCache<T> {
         ShapeCache {
             buckets: HashMap::new(),
             len: 0,
+            bytes: 0,
             tick: 0,
             #[cfg(test)]
             hits: 0,
@@ -294,7 +301,7 @@ impl<T> ShapeCache<T> {
             entry.used = tick;
             return &entry.value;
         }
-        if self.len >= SHAPE_CAPACITY {
+        if self.len >= SHAPE_ENTRIES || self.bytes + text.len() > SHAPE_TEXT_BYTES {
             self.evict();
         }
         let value = build();
@@ -309,11 +316,16 @@ impl<T> ShapeCache<T> {
             used: tick,
         });
         self.len += 1;
+        self.bytes += text.len();
         &bucket.last().expect("just pushed").value
     }
 
+    /// Drops the least recently used quarter (at least one paragraph).
     fn evict(&mut self) {
         let mut ticks: Vec<u64> = self.buckets.values().flatten().map(|e| e.used).collect();
+        if ticks.is_empty() {
+            return;
+        }
         ticks.sort_unstable();
         let cutoff = ticks[ticks.len() / 4];
         self.buckets.retain(|_, entries| {
@@ -321,11 +333,13 @@ impl<T> ShapeCache<T> {
             !entries.is_empty()
         });
         self.len = self.buckets.values().map(Vec::len).sum();
+        self.bytes = self.buckets.values().flatten().map(|e| e.text.len()).sum();
     }
 
     pub(crate) fn clear(&mut self) {
         self.buckets.clear();
         self.len = 0;
+        self.bytes = 0;
     }
 
     #[cfg(test)]
@@ -421,6 +435,41 @@ mod tests {
         };
         cache.insert("zero", &healthy_runs, &neg_zero_opts, dummy_layout(1.0));
         assert!(cache.get("zero", &healthy_runs, &pos_zero_opts).is_some());
+    }
+
+    #[test]
+    fn a_page_of_paragraphs_reflowed_each_frame_is_shaped_once() {
+        let runs = [TextRun {
+            range: 0..40,
+            style: TextStyle::default(),
+        }];
+        let paragraphs: Vec<String> = (0..360).map(|i| format!("{i:040}")).collect();
+        let mut cache = ShapeCache::<usize>::default();
+        let mut builds = 0usize;
+        for _frame in 0..3 {
+            for p in &paragraphs {
+                cache.get_or_insert_with(p, &runs, Direction::Ltr, || {
+                    builds += 1;
+                    builds
+                });
+            }
+        }
+        assert_eq!(builds, paragraphs.len());
+    }
+
+    #[test]
+    fn shape_cache_holds_to_its_text_budget() {
+        let runs = [TextRun {
+            range: 0..1,
+            style: TextStyle::default(),
+        }];
+        let mut cache = ShapeCache::<()>::default();
+        let long = "x".repeat(SHAPE_TEXT_BYTES / 4);
+        for i in 0..64 {
+            cache.get_or_insert_with(&format!("{i}{long}"), &runs, Direction::Ltr, || ());
+            assert!(cache.bytes <= SHAPE_TEXT_BYTES, "{} bytes", cache.bytes);
+        }
+        assert!(cache.len >= 2, "the recent ones stay");
     }
 
     #[test]
