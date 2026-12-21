@@ -1,0 +1,12 @@
+/tmp/weft-bench/bench/perf/./app-compare.sh: line 81: 44964 Terminated: 15          /usr/bin/time -l -o "$tfile" env "${envs[@]}" "$bin" > /dev/null 2> "$WORK/$app.$idx.err"
+/tmp/weft-bench/bench/perf/./app-compare.sh: line 83: 45098 Terminated: 15          /usr/bin/time -l -o "$tfile" env "${envs[@]}" "$bin" > /dev/null 2> "$WORK/$app.$idx.err"
+/tmp/weft-bench/bench/perf/./app-compare.sh: line 81: 46562 Terminated: 15          /usr/bin/time -l -o "$tfile" env "${envs[@]}" "$bin" > /dev/null 2> "$WORK/$app.$idx.err"
+/tmp/weft-bench/bench/perf/./app-compare.sh: line 83: 46686 Terminated: 15          /usr/bin/time -l -o "$tfile" env "${envs[@]}" "$bin" > /dev/null 2> "$WORK/$app.$idx.err"
+/tmp/weft-bench/bench/perf/./app-compare.sh: line 81: 48183 Terminated: 15          /usr/bin/time -l -o "$tfile" env "${envs[@]}" "$bin" > /dev/null 2> "$WORK/$app.$idx.err"
+/tmp/weft-bench/bench/perf/./app-compare.sh: line 81: 48277 Terminated: 15          /usr/bin/time -l -o "$tfile" env "${envs[@]}" "$bin" > /dev/null 2> "$WORK/$app.$idx.err"
+/tmp/weft-bench/bench/perf/./app-compare.sh: line 81: 48867 Terminated: 15          /usr/bin/time -l -o "$tfile" env "${envs[@]}" "$bin" > /dev/null 2> "$WORK/$app.$idx.err"
+/tmp/weft-bench/bench/perf/./app-compare.sh: line 83: 49167 Terminated: 15          /usr/bin/time -l -o "$tfile" env "${envs[@]}" "$bin" > /dev/null 2> "$WORK/$app.$idx.err"
+| app | launch → window (ms) | CPU to window (ms) | idle CPU (% of a core) | footprint (MiB) | peak footprint (MiB) | root peak, time -l (MiB) | processes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| tern | 0 | 0 | 0.00 | 0.0 | 0.0 | 0.0 | 0 |
+| penta | 0 | 0 | 0.00 | 0.0 | 0.0 | 0.0 | 0 |

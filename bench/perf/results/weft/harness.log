@@ -1,0 +1,30 @@
+load before:  2:25  up 13 days, 13:34, 1 user, load averages: 3.89 9.06 11.31
+[1/20] list weft (warmup): 19.2 fps, 49.4 ms CPU/frame (noisy)
+[2/20] list weft #1: 18.2 fps, 51.7 ms CPU/frame (noisy)
+[3/20] list weft #2: 22.7 fps, 44.7 ms CPU/frame
+[4/20] list weft #3: 22.1 fps, 46.0 ms CPU/frame (noisy)
+[5/20] list-idiomatic weft (warmup): 112 fps, 3.38 ms CPU/frame (noisy)
+[6/20] list-idiomatic weft #1: 110 fps, 3.48 ms CPU/frame (noisy)
+[7/20] list-idiomatic weft #2: 110 fps, 3.22 ms CPU/frame (noisy)
+[8/20] list-idiomatic weft #3: 110 fps, 3.17 ms CPU/frame (noisy)
+[9/20] text weft (warmup): 33.3 fps, 29.9 ms CPU/frame
+[10/20] text weft #1: 33.5 fps, 29.9 ms CPU/frame
+[11/20] text weft #2: 33.4 fps, 29.9 ms CPU/frame
+[12/20] text weft #3: 33.8 fps, 29.5 ms CPU/frame
+[13/20] grid weft (warmup): 109 fps, 7.42 ms CPU/frame
+[14/20] grid weft #1: 110 fps, 7.45 ms CPU/frame (noisy)
+[15/20] grid weft #2: 92.3 fps, 9.26 ms CPU/frame (noisy)
+[16/20] grid weft #3: 109 fps, 7.44 ms CPU/frame
+[17/20] anim weft (warmup): 21.8 fps, 78.6 ms CPU/frame
+[18/20] anim weft #1: 21.7 fps, 77.9 ms CPU/frame
+[19/20] anim weft #2: 19.0 fps, 83.0 ms CPU/frame (noisy)
+[20/20] anim weft #3: 20.9 fps, 80.4 ms CPU/frame (noisy)
+wrote ../../../tmp/ui-bench/results/animated/2026-12-21-MacBook-Pro-5-macos.{json,md}; logs in target/ui-bench/2026-12-21-MacBook-Pro-5-macos
+[1/6] startup weft (warmup): launch 261 ms, idle 69.5 MiB
+[2/6] startup weft #1: launch 218 ms, idle 69.3 MiB
+[3/6] startup weft #2: launch 277 ms, idle 69.7 MiB
+[4/6] startup weft #3: launch 262 ms, idle 69.8 MiB
+[5/6] startup weft #4: launch 284 ms, idle 69.3 MiB
+[6/6] startup weft #5: launch 258 ms, idle 69.1 MiB
+wrote ../../../tmp/ui-bench/results/startup/2026-12-21-MacBook-Pro-5-macos.{json,md}; logs in target/ui-bench/2026-12-21-MacBook-Pro-5-macos
+load after:  2:31  up 13 days, 13:40, 1 user, load averages: 5.12 7.25 9.78

@@ -36,6 +36,7 @@ pub(crate) enum Request {
     ScrollIntoView(Key),
     GlideIntoView(Key),
     ScrollToEnd(Key),
+    ScrollTo(Key, f32, f32),
     ScrollToRow(Key, usize, Align),
     ScrollCentre(Key),
     ScrollCentreRow(Key, usize),
@@ -354,6 +355,13 @@ impl Act {
     /// `stop_scroll`, ends the glide where it is.
     pub fn glide_into_view(&mut self, key: impl Into<Key>) {
         self.requests.push(Request::GlideIntoView(key.into()));
+    }
+
+    /// Puts the scroll view with this key at `(x, y)` px from the top left of its content, at
+    /// once and without a glide; an offset past the end is the end. It is done once the view has
+    /// run with the handler's change of state.
+    pub fn scroll_to(&mut self, key: impl Into<Key>, x: f32, y: f32) {
+        self.requests.push(Request::ScrollTo(key.into(), x, y));
     }
 
     /// Scrolls the scroll view with this key to its end, and, if it sticks to its end

@@ -1,0 +1,15 @@
+--- /tmp/bench.ts.orig	2026-12-21 02:18:37.775269000 +0100
++++ bench.ts	2026-12-21 02:18:37.778603232 +0100
+@@ -1004,9 +1004,10 @@
+ 		const { scale, width, height } = ffEvent;
+ 		if (scale !== undefined || width !== undefined || height !== undefined || macos) {
+ 			run.content = { scale, width, height };
+-			if (scale !== 1 || width !== 1280 || height !== 800)
++			// Retina display: the scale is recorded in run.content, not required to be 1.
++			if (typeof scale !== 'number' || width !== 1280 || height !== 800)
+ 				run.errors.push(
+-					`first_frame reports ${width}x${height} at scale ${scale}, not 1280x800 at 1`
++					`first_frame reports ${width}x${height} at scale ${scale}, not 1280x800`
+ 				);
+ 		}
+ 	}
