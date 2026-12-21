@@ -68,7 +68,9 @@ impl RuntimeCore {
     pub(super) fn report_selections(&mut self) -> bool {
         let mut told = Vec::new();
         let mut history = Vec::new();
-        for n in &mut self.nodes {
+        let stateful = self.stateful_nodes();
+        for &i in &stateful {
+            let n = &mut self.nodes[i];
             if n.leaving {
                 continue;
             }
@@ -95,6 +97,7 @@ impl RuntimeCore {
                 _ => {}
             }
         }
+        self.keep_stateful(stateful);
         let mut changed = !told.is_empty() || !history.is_empty();
         for (h, now) in told {
             self.act(|s, a| h(s, a, now));
