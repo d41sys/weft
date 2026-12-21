@@ -1136,6 +1136,7 @@ impl Win {
             }
             self.clock.set_cap(pacing.unsteered_fps);
             self.clock.set_max(pacing.max_fps);
+            self.clock.set_paced(pacing.paced);
         }
         let millihertz = crate::frames::display_millihertz(&self.surf.window);
         self.clock.set_refresh(millihertz);

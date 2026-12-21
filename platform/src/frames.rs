@@ -46,6 +46,12 @@ pub struct Pacing {
     /// The most frames a second drawn at all, steered or not; `None` (the default) is the
     /// display's top rate. A ceiling above the display's rate changes nothing.
     pub max_fps: Option<u16>,
+    /// `false` starts each frame as soon as the one before was submitted, with no cap, no
+    /// ceiling and no wait for the display's next refresh, so that frames a second measure
+    /// what the app and the GPU can do. With `Vsync::Off` nothing waits at all; with `On` the
+    /// present still waits for the refresh. It is for measuring: an app that does this draws
+    /// without rest. `true` (the default) is the pacing the rest of this type describes.
+    pub paced: bool,
 }
 
 impl Default for Pacing {
@@ -54,6 +60,7 @@ impl Default for Pacing {
             vsync: Vsync::On,
             unsteered_fps: Some(60),
             max_fps: None,
+            paced: true,
         }
     }
 }
@@ -61,13 +68,15 @@ impl Default for Pacing {
 impl Pacing {
     /// This pacing, changed by the environment: `WEFT_VSYNC` (`on`, `off`, `adaptive`),
     /// `WEFT_FRAME_CAP` (`off` or a number of frames a second, for motion nobody steers) and
-    /// `WEFT_MAX_FPS` (`off` or a number of frames a second, for every frame), which are for
-    /// measuring and are read in debug builds only (`weft_base::dev`).
+    /// `WEFT_MAX_FPS` (`off` or a number of frames a second, for every frame) and
+    /// `WEFT_PACED` (`off` for no pacing at all), which are for measuring and are read in debug
+    /// builds only (`weft_base::dev`).
     pub fn with_env(self) -> Pacing {
         self.with_overrides(
             weft_base::dev::var("WEFT_VSYNC").as_deref(),
             weft_base::dev::var("WEFT_FRAME_CAP").as_deref(),
             weft_base::dev::var("WEFT_MAX_FPS").as_deref(),
+            weft_base::dev::var("WEFT_PACED").as_deref(),
         )
     }
 
@@ -76,6 +85,7 @@ impl Pacing {
         vsync: Option<&str>,
         cap: Option<&str>,
         max: Option<&str>,
+        paced: Option<&str>,
     ) -> Pacing {
         match vsync.map(str::trim) {
             Some("on") => self.vsync = Vsync::On,
@@ -88,6 +98,11 @@ impl Pacing {
         }
         if let Some(fps) = max.and_then(fps_override) {
             self.max_fps = fps;
+        }
+        match paced.map(str::trim) {
+            Some("on") => self.paced = true,
+            Some("off") => self.paced = false,
+            _ => {}
         }
         self
     }
@@ -117,6 +132,8 @@ pub(crate) struct FrameClock {
     refresh: Duration,
     max: Option<u16>,
     cap: Option<u16>,
+    /// Whether frames wait for anything but the GPU (`Pacing::paced`).
+    paced: bool,
     steered_at: Option<Instant>,
     /// Start of the current paced run; ticks snap to `phase + k * interval`.
     phase: Option<Instant>,
@@ -128,6 +145,7 @@ impl Default for FrameClock {
             refresh: Duration::ZERO,
             max: None,
             cap: None,
+            paced: true,
             steered_at: None,
             phase: None,
         };
@@ -166,6 +184,13 @@ impl FrameClock {
         }
     }
 
+    pub(crate) fn set_paced(&mut self, paced: bool) {
+        if self.paced != paced {
+            self.paced = paced;
+            self.phase = None;
+        }
+    }
+
     /// Clears the display-sync phase anchor when an animation stops or the device recovers.
     pub(crate) fn reset_phase(&mut self) {
         self.phase = None;
@@ -194,16 +219,21 @@ impl FrameClock {
         }
     }
 
-    /// When the frame that follows one started at `started` is due, for motion that goes on. A
-    /// frame that presents in step with the display waits at the present, so it is due at once
-    /// unless the cap holds it back; one that does not wait snaps to the next tick of the
-    /// display-synced phase grid so OS timer wake jitter does not accumulate drift.
+    /// When the frame that follows one started at `started` is due, for motion that goes on. At
+    /// once when frames are not paced (`Pacing::paced`). A frame that presents in step with the
+    /// display waits at the present, so it is due at once unless the cap holds it back; one
+    /// that does not wait snaps to the next tick of the display-synced phase grid so OS timer
+    /// wake jitter does not accumulate drift.
     pub(crate) fn next_frame(
         &mut self,
         started: Instant,
         now: Instant,
         waits_at_present: bool,
     ) -> Instant {
+        if !self.paced {
+            self.phase = None;
+            return now;
+        }
         let interval = self.interval(now);
         if waits_at_present && interval <= self.refresh {
             self.phase = None;
@@ -572,6 +602,33 @@ mod tests {
     }
 
     #[test]
+    fn frames_that_are_not_paced_follow_each_other_at_once() {
+        let mut clock = FrameClock::default();
+        clock.set_refresh(Some(60_000));
+        clock.set_cap(Some(30));
+        clock.set_max(Some(30));
+        clock.set_paced(false);
+        let t0 = Instant::now();
+        // Whatever the display, the cap, the ceiling and the present: the next frame is due now.
+        for waits in [false, true] {
+            assert_eq!(clock.next_frame(t0, t0 + ms(2), waits), t0 + ms(2));
+        }
+        // And paced again, the display's refresh holds the frame back as before.
+        clock.set_paced(true);
+        clock.set_cap(None);
+        clock.set_max(None);
+        let due = clock.next_frame(t0, t0 + ms(2), false);
+        assert_eq!(due.duration_since(t0).as_micros(), 16_666);
+    }
+
+    #[test]
+    fn the_environment_can_turn_pacing_off() {
+        let p = Pacing::default().with_overrides(None, None, None, Some("off"));
+        assert!(!p.paced);
+        assert!(p.with_overrides(None, None, None, Some("on")).paced);
+    }
+
+    #[test]
     fn vsync_choice_names_a_mode_the_surface_has() {
         use wgpu::PresentMode::*;
         let all = [Fifo, FifoRelaxed, Mailbox, Immediate];
@@ -612,24 +669,27 @@ mod tests {
     #[test]
     fn the_environment_changes_the_pacing_for_measuring() {
         let base = Pacing::default();
-        assert_eq!(base.with_overrides(None, None, None), base);
-        let p = base.with_overrides(Some("off"), Some("30"), None);
+        assert_eq!(base.with_overrides(None, None, None, None), base);
+        let p = base.with_overrides(Some("off"), Some("30"), None, None);
         assert_eq!((p.vsync, p.unsteered_fps), (Vsync::Off, Some(30)));
-        let p = base.with_overrides(Some("adaptive"), Some("off"), None);
+        let p = base.with_overrides(Some("adaptive"), Some("off"), None, None);
         assert_eq!((p.vsync, p.unsteered_fps), (Vsync::Adaptive, None));
-        let p = base.with_overrides(None, None, Some("45"));
+        let p = base.with_overrides(None, None, Some("45"), None);
         assert_eq!((p.unsteered_fps, p.max_fps), (Some(60), Some(45)));
         let capped = Pacing {
             max_fps: Some(30),
             ..base
         };
-        assert_eq!(capped.with_overrides(None, None, Some("off")), base);
+        assert_eq!(capped.with_overrides(None, None, Some("off"), None), base);
         // Nonsense changes nothing.
         assert_eq!(
-            base.with_overrides(Some("maybe"), Some("0"), Some("-1")),
+            base.with_overrides(Some("maybe"), Some("0"), Some("-1"), Some("maybe")),
             base
         );
-        assert_eq!(base.with_overrides(None, Some("fast"), Some("fast")), base);
+        assert_eq!(
+            base.with_overrides(None, Some("fast"), Some("fast"), None),
+            base
+        );
     }
 
     #[test]

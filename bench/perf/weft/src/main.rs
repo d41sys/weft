@@ -612,6 +612,8 @@ struct Cli {
     frames: u32,
     idle_ms: u64,
     shot: Option<std::path::PathBuf>,
+    /// `--unthrottled`: vsync off, and each frame starts right after the last was submitted.
+    unthrottled: bool,
 }
 
 const USAGE: &str = "usage: ui-bench-weft --case <startup|list|list-idiomatic|text|grid|anim> \
@@ -619,6 +621,7 @@ const USAGE: &str = "usage: ui-bench-weft --case <startup|list|list-idiomatic|te
 
 fn parse_args() -> Result<Cli, String> {
     let (mut case, mut frames, mut idle_ms, mut shot) = (None, None, 3000, None);
+    let mut unthrottled = false;
     let mut it = std::env::args().skip(1);
     while let Some(arg) = it.next() {
         let mut value = || it.next().ok_or_else(|| format!("{arg} needs a value"));
@@ -630,15 +633,7 @@ fn parse_args() -> Result<Cli, String> {
             "--frames" => frames = Some(value()?.parse().map_err(|e| format!("--frames: {e}"))?),
             "--idle-ms" => idle_ms = value()?.parse().map_err(|e| format!("--idle-ms: {e}"))?,
             "--shot" => shot = Some(value()?.into()),
-            "--unthrottled" => {
-                return Err(
-                    "--unthrottled is not supported: Weft's window loop paces every \
-                            frame to the display's refresh (platform/src/frames.rs), whatever \
-                            `Vsync` says, so it cannot start a frame right after the last \
-                            one's submit. Run without it."
-                        .to_owned(),
-                );
-            }
+            "--unthrottled" => unthrottled = true,
             other => return Err(format!("unexpected argument {other:?}\n{USAGE}")),
         }
     }
@@ -649,6 +644,7 @@ fn parse_args() -> Result<Cli, String> {
         frames,
         idle_ms,
         shot,
+        unthrottled,
     })
 }
 
@@ -659,6 +655,7 @@ fn main() -> Result<(), String> {
     // A picture is the page as it boots, which is frame 0's state.
     let state = Bench::new(case, cli.frames, cli.idle_ms);
     let windowed = cli.shot.is_none();
+    let unthrottled = cli.unthrottled;
     let size = (data::WINDOW.0 as f32, data::WINDOW.1 as f32);
     let args = Args {
         snap: cli.shot,
@@ -676,10 +673,12 @@ fn main() -> Result<(), String> {
         theme.text.family_text = "Geist";
         rt.set_theme(theme);
         // The display's own pace for every frame: motion nobody steers is not held to 60 a second.
+        // Unthrottled: no vsync and no wait for the display, the next frame as the last is submitted.
         rt.set_pacing(Pacing {
-            vsync: Vsync::On,
+            vsync: if unthrottled { Vsync::Off } else { Vsync::On },
             unsteered_fps: None,
             max_fps: None,
+            paced: !unthrottled,
         });
         rt.set_window_options(WindowOptions {
             resizable: false,
