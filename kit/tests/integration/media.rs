@@ -5,8 +5,8 @@ use crate::common;
 
 use common::{has, key, node, rect};
 use weft::media::fake::Clip;
-use weft::{Cx, El, ImageFit, Runtime, Video, VideoPhase, col, video};
-use weft_kit::{LevelMeter, MediaControls, MediaLabels, MediaModel};
+use weft::{Cx, El, ImageFit, Runtime, Sound, SoundPhase, Video, VideoPhase, col, video};
+use weft_kit::{LevelMeter, MediaControls, MediaLabels, MediaModel, UiSound, UiSounds};
 
 struct Ui {
     clip: Video,
@@ -294,4 +294,30 @@ fn the_level_meter_says_how_loud_it_is() {
     rt.update(|s, _| s.level = f32::NAN);
     run(&mut rt, 0.1);
     assert_eq!(node(&mut rt, "lv")["now"].as_f64(), Some(0.0));
+}
+
+#[test]
+fn an_interface_sound_plays_at_the_set_volume_and_not_while_muted() {
+    let own = Sound::from_bytes(vec![0; 4], "wav");
+    let sounds = UiSounds::new().volume(0.5).with(UiSound::Tap, own.clone());
+    assert_eq!(sounds.sound(UiSound::Tap), &own);
+    let mut rt = Runtime::new(sounds, |_, _| col(), (100.0, 100.0), 1.0, false);
+
+    rt.update(|s, a| s.play(UiSound::Tap, a));
+    let state = rt
+        .sound_state(&own)
+        .expect("the app's own sound was opened");
+    assert_eq!((state.phase, state.volume), (SoundPhase::Playing, 0.5));
+
+    let error = rt.update(|s, a| {
+        s.set_muted(true);
+        s.play(UiSound::Error, a);
+        s.sound(UiSound::Error).clone()
+    });
+    assert!(rt.sound_state(&error).is_none(), "muted, yet it was opened");
+    rt.update(|s, a| {
+        s.set_muted(false);
+        s.play(UiSound::Error, a);
+    });
+    assert_eq!(rt.sound_state(&error).unwrap().phase, SoundPhase::Playing);
 }

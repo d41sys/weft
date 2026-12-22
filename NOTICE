@@ -13,3 +13,7 @@ and kit/src/brand_marks/xai.svg from Lobe Icons (https://github.com/lobehub/lobe
 licence text is in kit/src/brand_marks/NOTICE).
 The marks themselves remain trademarks of their owners; use them as the owners' brand
 guidelines allow; kit/src/brand_marks/NOTICE lists each owner's guidelines URL.
+
+kit/src/sounds/*.mp3: interface sounds from the "minimal" pack of UI SFX (https://uisfx.com,
+https://github.com/romainsimon/uisfx), dedicated to the public domain under CC0 1.0 Universal
+(https://creativecommons.org/publicdomain/zero/1.0/); kit/src/sounds/NOTICE has the version.

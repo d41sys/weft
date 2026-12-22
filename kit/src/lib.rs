@@ -212,6 +212,7 @@ mod slider;
 mod slope_waterfall;
 mod social;
 mod sortable;
+mod sounds;
 mod split;
 mod split_button;
 mod status_bar;
@@ -558,6 +559,7 @@ pub use social::{
     ShareButton, ShareTarget, ShareVia, SocialLink, SocialLinks, encode_uri_component, share_intent,
 };
 pub use sortable::{SortableItem, SortableList, SortableMove};
+pub use sounds::{UiSound, UiSounds};
 pub use split::{Split, SplitAxis, SplitModel, SplitStyle};
 pub use split_button::SplitButton;
 pub use status_bar::{StatusBar, StatusBarItem};
@@ -644,6 +646,7 @@ pub mod foundations {
         stagger_enter, switch_in, tone_ink,
     };
     pub use crate::selection::Selection;
+    pub use crate::sounds::{UiSound, UiSounds};
     pub use crate::typography::{Heading, Text, TextInk, TypeSize, TypeWeight};
 }
 

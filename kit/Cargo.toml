@@ -12,6 +12,11 @@ name = "weft_kit"
 name = "kit-gallery"
 path = "gallery/main.rs"
 
+[features]
+default = ["media"]
+# Video, sound and the microphone play through the system's decoders.
+media = ["weft/media"]
+
 [dependencies]
 weft = { package = "weft-core", version = "0.1.0", path = "../core", default-features = false }
 weft-md.workspace = true

@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft kit"
-   text @29,53,214,16 t="333 components"
+   text @29,53,214,16 t="334 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,132
-   navigation #nav @21,133,230,878 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,166
+   navigation #nav @21,133,230,912 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -68,34 +68,36 @@ generic @0,0,1100,900
     button #nav:group:behaviour @21,697,230,32 lb="Behaviour" tab
      text @31,705,188,16 t="Behaviour"
      image @227,706,14,14 deco
-    generic #nav:group:behaviour:wrap @21,731,230,100
-     generic #nav:group:behaviour:body @21,731,230,100
+    generic #nav:group:behaviour:wrap @21,731,230,134
+     generic #nav:group:behaviour:body @21,731,230,134
       link #nav:/behaviour/focus-trap @21,731,230,32 lb="FocusTrap" tab
        text @47,739,194,16 t="FocusTrap"
       link #nav:/behaviour/arrow-navigation @21,765,230,32 lb="ArrowNavigation" tab
        text @47,773,194,16 t="ArrowNavigation"
       link #nav:/behaviour/visually-hidden @21,799,230,32 lb="VisuallyHidden" tab
        text @47,807,194,16 t="VisuallyHidden"
-    button #nav:group:form-controls @21,833,230,32 lb="Form controls" tab
-     text @31,841,188,16 t="Form controls"
-     image @227,842,14,14 deco
-    generic #nav:group:form-controls:wrap @21,867,230,0
-    button #nav:group:data @21,869,230,32 lb="Data" tab
-     text @31,877,188,16 t="Data"
-     image @227,878,14,14 deco
-    generic #nav:group:data:wrap @21,903,230,0
-    button #nav:group:effects @21,905,230,32 lb="Effects" tab
-     text @31,913,188,16 t="Effects"
-     image @227,914,14,14 deco
-    generic #nav:group:effects:wrap @21,939,230,0
-    button #nav:group:modules @21,941,230,32 lb="Modules" tab
-     text @31,949,188,16 t="Modules"
-     image @227,950,14,14 deco
-    generic #nav:group:modules:wrap @21,975,230,0
-    button #nav:group:blocks @21,977,230,32 lb="Blocks" tab
-     text @31,985,188,16 t="Blocks"
-     image @227,986,14,14 deco
-    generic #nav:group:blocks:wrap @21,1011,230,0
+      link #nav:/behaviour/sounds @21,833,230,32 lb="Sounds" tab
+       text @47,841,194,16 t="Sounds"
+    button #nav:group:form-controls @21,867,230,32 lb="Form controls" tab
+     text @31,875,188,16 t="Form controls"
+     image @227,876,14,14 deco
+    generic #nav:group:form-controls:wrap @21,901,230,0
+    button #nav:group:data @21,903,230,32 lb="Data" tab
+     text @31,911,188,16 t="Data"
+     image @227,912,14,14 deco
+    generic #nav:group:data:wrap @21,937,230,0
+    button #nav:group:effects @21,939,230,32 lb="Effects" tab
+     text @31,947,188,16 t="Effects"
+     image @227,948,14,14 deco
+    generic #nav:group:effects:wrap @21,973,230,0
+    button #nav:group:modules @21,975,230,32 lb="Modules" tab
+     text @31,983,188,16 t="Modules"
+     image @227,984,14,14 deco
+    generic #nav:group:modules:wrap @21,1009,230,0
+    button #nav:group:blocks @21,1011,230,32 lb="Blocks" tab
+     text @31,1019,188,16 t="Blocks"
+     image @227,1020,14,14 deco
+    generic #nav:group:blocks:wrap @21,1045,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Behaviour / ArrowNavigation"

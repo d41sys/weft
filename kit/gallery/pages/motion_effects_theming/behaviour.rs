@@ -1,14 +1,15 @@
-//! Behaviour: focus that stays inside, arrow keys across a collection, and words for tools only.
+//! Behaviour: focus that stays inside, arrow keys across a collection, words for tools only, and sounds.
 
 use weft::{Align, Builtin, Cx, El, Role, col, icon, row};
 use weft_kit::{
     Button, ButtonSize, ButtonVariant, Card, CardStyle, FocusTrap, ListNav, OptionRow, RovingAxis,
-    RovingFocus, RovingOutcome, Tag, Text, TextInk, Tone, TypeSize, VisuallyHidden,
+    RovingFocus, RovingOutcome, Switch, Tag, Text, TextInk, Tone, TypeSize, UiSound, UiSounds,
+    VisuallyHidden,
 };
 
 use super::staged;
 use crate::App;
-use crate::doc::{DocPage, Example, readout};
+use crate::doc::{DocPage, Example, demos, note, readout, say};
 
 /// The models of the Behaviour pages.
 pub struct Behaviour {
@@ -17,6 +18,8 @@ pub struct Behaviour {
     pub tool: usize,
     pub list: ListNav,
     pub picked: Option<usize>,
+    pub sounds: UiSounds,
+    pub wifi: bool,
 }
 
 impl Default for Behaviour {
@@ -29,6 +32,8 @@ impl Default for Behaviour {
             tool: 0,
             list,
             picked: None,
+            sounds: UiSounds::new(),
+            wifi: false,
         }
     }
 }
@@ -331,6 +336,106 @@ VisuallyHidden::new("unread", Text::new("3 unread messages").build(cx)).build(cx
                 .code(
                     r#"VisuallyHidden::new("skip", Button::new("skip-link", "Skip to content").build(cx))
     .show_on_focus(true)
+    .build(cx)"#,
+                ),
+        )
+        .build(s, cx)
+}
+
+/// Every sound, with the key and the label of the button that plays it.
+const SOUNDS: [(UiSound, &str, &str); UiSound::ALL.len()] = [
+    (UiSound::Tap, "sounds-tap", "Tap"),
+    (UiSound::Hover, "sounds-hover", "Hover"),
+    (UiSound::Key, "sounds-key", "Key"),
+    (UiSound::ToggleOn, "sounds-toggle-on", "Toggle on"),
+    (UiSound::ToggleOff, "sounds-toggle-off", "Toggle off"),
+    (UiSound::Pop, "sounds-pop", "Pop"),
+    (UiSound::Open, "sounds-open", "Open"),
+    (UiSound::Close, "sounds-close", "Close"),
+    (UiSound::Move, "sounds-move", "Move"),
+    (UiSound::Send, "sounds-send", "Send"),
+    (UiSound::Receive, "sounds-receive", "Receive"),
+    (UiSound::Notify, "sounds-notify", "Notify"),
+    (UiSound::Success, "sounds-success", "Success"),
+    (UiSound::Error, "sounds-error", "Error"),
+    (UiSound::Delete, "sounds-delete", "Delete"),
+    (UiSound::Celebrate, "sounds-celebrate", "Celebrate"),
+];
+
+pub fn sounds(s: &App, cx: &Cx) -> El<App> {
+    let st = &s.motion_effects_theming.behaviour;
+    let buttons = demos(cx).children(SOUNDS.map(|(sound, key, label)| {
+        Button::new(key, label)
+            .size(ButtonSize::Small)
+            .variant(ButtonVariant::Secondary)
+            .on_press(move |s: &mut App, a| {
+                let sounds = &s.motion_effects_theming.behaviour.sounds;
+                sounds.play(sound, a);
+                let muted = sounds.is_muted();
+                say(
+                    s,
+                    "sounds",
+                    if muted {
+                        format!("{label} is muted")
+                    } else {
+                        format!("Played {label}")
+                    },
+                );
+            })
+            .build(cx)
+    }));
+    let mute = Switch::new("sounds-mute", "Mute")
+        .on(st.sounds.is_muted())
+        .on_change(|s: &mut App, _, on| {
+            s.motion_effects_theming.behaviour.sounds.set_muted(on);
+        })
+        .build(cx);
+    let wifi = Switch::new("sounds-wifi", "Wi-Fi")
+        .on(st.wifi)
+        .on_change(|s: &mut App, a, on| {
+            let b = &mut s.motion_effects_theming.behaviour;
+            b.wifi = on;
+            b.sounds.play(
+                if on {
+                    UiSound::ToggleOn
+                } else {
+                    UiSound::ToggleOff
+                },
+                a,
+            );
+        })
+        .build(cx);
+    DocPage::of("sounds")
+        .example(
+            Example::new(
+                "sounds-all",
+                "The set",
+                staged(cx, buttons, [mute, note(s, cx, "sounds", "Press one to hear it")]),
+            )
+            .description("Sixteen sounds that come with the kit.")
+            .code(
+                r#"// Once, in the app's state:
+sounds: UiSounds::new(),
+
+Button::new("save", "Save")
+    .on_press(|s: &mut App, a| s.sounds.play(UiSound::Success, a))
+    .build(cx)
+
+s.sounds.set_muted(true);"#,
+            )
+            .note("No part of the kit plays a sound by itself. Give the person a way to turn them off.")
+            .note("with(UiSound::Tap, Sound::from_file(path)) puts a sound of the app's own in place of one."),
+        )
+        .example(
+            Example::new("sounds-switch", "On a control", demos(cx).child(wifi))
+                .description("The switch says which way it went.")
+                .code(
+                    r#"Switch::new("wifi", "Wi-Fi")
+    .on(s.wifi)
+    .on_change(|s: &mut App, a, on| {
+        s.wifi = on;
+        s.sounds.play(if on { UiSound::ToggleOn } else { UiSound::ToggleOff }, a);
+    })
     .build(cx)"#,
                 ),
         )

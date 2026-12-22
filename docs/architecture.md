@@ -15,7 +15,7 @@ Weft is organized as a strict downward dependency graph: `weft-base` depends on 
 | Crate | Path | Role |
 |---|---|---|
 | `weft` | `weft/` | Single-crate facade re-exporting `weft-core`, with optional `kit`, `md`, `media`, and `full` Cargo features. |
-| `weft-kit` | `kit/` | 333+ UI components, form controls, data views (`Table`, `Tree`, `Diff`), charts, overlays, and shell parts over core primitives, styled only by theme tokens. Includes the `kit-gallery` binary. |
+| `weft-kit` | `kit/` | 334+ UI components, form controls, data views (`Table`, `Tree`, `Diff`), charts, overlays, and shell parts over core primitives, styled only by theme tokens. Includes the `kit-gallery` binary. |
 | `weft-md` | `md/` | Incremental Markdown to elements: finished blocks are cached via `memo`, open blocks are repaired live, with syntax highlighting for 49 languages, TeX math, tables, and Mermaid flowcharts/sequence diagrams. |
 | `weft-core` | `core/` | Elements, flex and grid layout, input handling, focus management, theme tokens, motion, accessibility tree, and headless script runner. |
 | `weft-platform` | `platform/` | Native host integration: `winit` windows, `wgpu` surfaces, offscreen picture rendering, clipboard, file dialogs, IME, drag and drop, notifications, credentials, and media. |

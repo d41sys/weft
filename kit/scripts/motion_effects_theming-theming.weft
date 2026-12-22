@@ -1,5 +1,5 @@
 # Theming and Behaviour: the appearance, the live theme settings, settings cards, the data
-# theme; focus traps, arrow keys and words for tools only.
+# theme; focus traps, arrow keys, words for tools only and sounds.
 #
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/motion_effects_theming-theming.weft
 
@@ -149,3 +149,26 @@ settle
 expect visually-hidden-skip-link focused = true
 expect visually-hidden-skip-link w > 60
 snapshot motion_effects_theming-visually-hidden-light
+
+# Sounds: none while muted, one on a press, and a switch that says which way it went.
+press nav:/behaviour/sounds
+settle
+expect page-sounds w > 600
+press sounds-mute
+press sounds-success
+settle
+expect sounds-note text = "Success is muted"
+expect-no-media audio-play
+press sounds-mute
+press sounds-success
+settle
+expect sounds-note text = "Played Success"
+expect-media audio-play
+press sounds-wifi
+settle
+expect sounds-wifi checked = true
+snapshot motion_effects_theming-sounds-light
+dark on
+settle
+snapshot motion_effects_theming-sounds-dark
+dark off

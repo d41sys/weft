@@ -2519,6 +2519,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "choice",
                 "headless",
                 "selection",
+                "sounds",
                 "typography",
                 "icon_provider",
                 "glyphs",

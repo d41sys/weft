@@ -6,7 +6,7 @@ How to run Weft apps headlessly, verify UI with scripts and snapshots, trace fra
 
 ```sh
 cargo run -p weft-gallery                                         # open core gallery window
-cargo run -p weft-kit --bin kit-gallery                           # open 333-component kit gallery
+cargo run -p weft-kit --bin kit-gallery                           # open 334-component kit gallery
 cargo run -p weft-kit --bin kit-gallery -- --page dashboard-block # open on a specific component page
 cargo run -p weft-gallery -- --snap out.png --size 1100x760       # render PNG headlessly (add --dark)
 cargo run -p weft-gallery -- --tree                               # dump element tree as JSON

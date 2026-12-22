@@ -1290,6 +1290,14 @@ pub static ENTRIES: &[Entry] = &[
         "screen reader only hidden",
         &["VisuallyHidden"],
     ),
+    e(
+        "sounds",
+        "Sounds",
+        Group::Behaviour,
+        "A short sound for each moment of an interface, played when the app asks.",
+        "audio sfx feedback click mute",
+        &["UiSounds", "UiSound"],
+    ),
     // Form controls
     e(
         "input",

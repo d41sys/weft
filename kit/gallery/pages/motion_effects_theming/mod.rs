@@ -54,6 +54,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "focus-trap" => behaviour::focus_trap(s, cx),
         "arrow-navigation" => behaviour::arrow_navigation(s, cx),
         "visually-hidden" => behaviour::visually_hidden(s, cx),
+        "sounds" => behaviour::sounds(s, cx),
         "count-fx" => effects::count_fx(s, cx),
         "countdown-fx" => effects::countdown_fx(s, cx),
         "flip-fx" => effects::flip_fx(s, cx),

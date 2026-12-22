@@ -11,7 +11,7 @@ A GPU-rendered Rust UI engine for macOS, Windows, Linux (X11 and Wayland), the w
 </p>
 
 <p align="center">
-  <em><code>kit-gallery</code> — 333 token-styled components rendered on wgpu (<code>cargo run -p weft-kit --bin kit-gallery</code>).</em>
+  <em><code>kit-gallery</code> — 334 token-styled components rendered on wgpu (<code>cargo run -p weft-kit --bin kit-gallery</code>).</em>
 </p>
 
 ## Architecture
@@ -29,7 +29,7 @@ Dependencies point strictly downward from apps and the `weft` facade to `weft-ba
 | Crate | Role |
 |---|---|
 | `weft` | Single-crate facade re-exporting `weft-core` plus optional `kit`, `md`, and `media` features |
-| `weft-kit` | 333+ token-styled form controls, charts, data views (`Table`, `Tree`, `Diff`), overlays, and shell components; ships `kit-gallery` |
+| `weft-kit` | 334+ token-styled form controls, charts, data views (`Table`, `Tree`, `Diff`), overlays, and shell components; ships `kit-gallery` |
 | `weft-md` | Incremental Markdown renderer with syntax highlighting (49 languages), TeX math, tables, and Mermaid diagrams |
 | `weft-core` | Elements, flex and grid layout, runtime, input, focus, theme tokens, motion, accessibility, and script runner |
 | `weft-platform` | Windowing (`winit`), `wgpu` surfaces, offscreen pictures, IME, clipboard, file panels, drag and drop, and media |
@@ -44,7 +44,7 @@ Dependencies point strictly downward from apps and the `weft` facade to `weft-ba
 Run the galleries or headless script verification directly from the workspace:
 
 ```sh
-cargo run -p weft-kit --bin kit-gallery                             # 333-component kit gallery
+cargo run -p weft-kit --bin kit-gallery                             # 334-component kit gallery
 cargo run -p weft-gallery                                           # core primitive gallery
 cargo run -p weft-gallery -- --snap out.png --size 1100x760         # headless PNG render (add --dark)
 cargo run -p weft-gallery -- --script gallery/scripts/layout.weft   # run a script without a window
