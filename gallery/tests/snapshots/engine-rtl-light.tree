@@ -1,0 +1,239 @@
+generic @0,0,1140,1348
+ generic @12,12,248,1324
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="334 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,1194 sc=0,0,0,198
+   navigation #nav @21,133,230,1392 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,0
+    button #nav:group:modules @21,673,230,32 lb="Modules" tab
+     text @31,681,188,16 t="Modules"
+     image @227,682,14,14 deco
+    generic #nav:group:modules:wrap @21,707,230,0
+    button #nav:group:blocks @21,709,230,32 lb="Blocks" tab
+     text @31,717,188,16 t="Blocks"
+     image @227,718,14,14 deco
+    generic #nav:group:blocks:wrap @21,743,230,0
+    button #nav:group:engine @21,745,230,32 lb="Engine" tab
+     text @31,753,188,16 t="Engine"
+     image @227,754,14,14 deco
+    generic #nav:group:engine:wrap @21,779,230,746
+     generic #nav:group:engine:body @21,779,230,746
+      link #nav:/engine/engine-layout @21,779,230,32 lb="Layout" tab
+       text @47,787,194,16 t="Layout"
+      link #nav:/engine/engine-text @21,813,230,32 lb="Text" tab
+       text @47,821,194,16 t="Text"
+      link #nav:/engine/engine-surfaces @21,847,230,32 lb="Surfaces" tab
+       text @47,855,194,16 t="Surfaces"
+      link #nav:/engine/engine-buttons @21,881,230,32 lb="Buttons and states" tab
+       text @47,889,194,16 t="Buttons and states"
+      link #nav:/engine/engine-motion @21,915,230,32 lb="Motion" tab
+       text @47,923,194,16 t="Motion"
+      link #nav:/engine/engine-scrolling @21,949,230,32 lb="Scrolling" tab
+       text @47,957,194,16 t="Scrolling"
+      link #nav:/engine/engine-long @21,983,230,32 lb="Long list" tab
+       text @47,991,194,16 t="Long list"
+      link #nav:/engine/engine-tokens @21,1017,230,32 lb="Tokens" tab
+       text @47,1025,194,16 t="Tokens"
+      link #nav:/engine/engine-icons @21,1051,230,32 lb="Icons" tab
+       text @47,1059,194,16 t="Icons"
+      link #nav:/engine/engine-rich @21,1085,230,32 lb="Rich text" tab
+       text @47,1093,194,16 t="Rich text"
+      link #nav:/engine/engine-markdown @21,1119,230,32 lb="Markdown" tab
+       text @47,1127,194,16 t="Markdown"
+      link #nav:/engine/engine-streaming @21,1153,230,32 lb="Streaming" tab
+       text @47,1161,194,16 t="Streaming"
+      link #nav:/engine/engine-selection @21,1187,230,32 lb="Selection" tab
+       text @47,1195,194,16 t="Selection"
+      link #nav:/engine/engine-fields @21,1221,230,32 lb="Text fields" tab
+       text @47,1229,194,16 t="Text fields"
+      link #nav:/engine/engine-spelling @21,1255,230,32 lb="Spelling" tab
+       text @47,1263,194,16 t="Spelling"
+      link #nav:/engine/engine-overlays @21,1289,230,32 lb="Overlays" tab
+       text @47,1297,194,16 t="Overlays"
+      link #nav:/engine/engine-files @21,1323,230,32 lb="Files" tab
+       text @47,1331,194,16 t="Files"
+      link #nav:/engine/engine-shortcuts @21,1357,230,32 lb="Shortcuts" tab
+       text @47,1365,194,16 t="Shortcuts"
+      link #nav:/engine/engine-media @21,1391,230,32 lb="Video and sound" tab
+       text @47,1399,194,16 t="Video and sound"
+      link #nav:/engine/engine-rtl @21,1425,230,32 lb="Right to left" tab
+       text @47,1433,194,16 t="Right to left"
+      link #nav:/engine/engine-accessibility @21,1459,230,32 lb="Accessibility" tab
+       text @47,1467,194,16 t="Accessibility"
+      link #nav:/engine/engine-settings @21,1493,230,32 lb="System settings" tab
+       text @47,1501,194,16 t="System settings"
+ generic #content @272,12,856,1324
+  generic #top-bar @272,12,856,36
+   text #top-bar-title @272,21,710,18 t="Engine / Right to left"
+   radiogroup #theme @990,14,94,32 lb="Appearance"
+    radio #theme:0 @994,18,28,24 lb="Light" ck=false tab
+     image @1002,24,12,12 deco
+    radio #theme:1 @1023,18,28,24 lb="Dark" ck=false tab
+     image @1031,24,12,12 deco
+    radio #theme:2 @1052,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1052,18,28,24
+     image @1060,24,12,12 deco
+   button #style-toggle @1092,12,36,36 lb="Style" ck=false tab
+    image @1102,22,16,16 deco
+  generic #content-scroll @272,60,856,1276 sc=0,0,0,13
+   generic #content-top @272,60,856,0
+   generic @272,60,856,1289
+    generic #page-engine-rtl @280,68,840,1273
+     generic @280,68,840,66
+      heading @280,68,840,30 t="Right to left"
+      text @280,98,840,36 t="Arabic and Hebrew: a mirrored layout, paragraphs from their first letter, carets that follow what is seen, the language of a window (its words from catalogs, its digits, dates and lists) can swap."
+     generic @280,150,840,1191
+      generic @280,150,840,329
+       heading @297,167,806,18 t="Mirrored layout"
+       generic @297,197,806,265
+        text @297,197,806,32 t="The same code twice, with dir(Ltr) and dir(Rtl) on the box. The row runs from the right, its start padding is on the right, the pin sits start(8) from the right, the chevron points the other way and the scroll bar is at the left."
+        generic @297,241,806,221
+         generic #ltr @297,241,397,221
+          generic #ltr-tiles @310,254,371,36
+           generic #ltr-tile-1 @334,254,56,36
+            text @359.32,265.5,5.36,13 t="1"
+           generic #ltr-tile-2 @398,254,56,36
+            text @422.57,265.5,6.86,13 t="2"
+           generic #ltr-tile-3 @462,254,56,36
+            text @486.43,265.5,7.13,13 t="3"
+          generic #ltr-next @310,302,371,18
+           image #ltr-chevron @310,303,16,16 deco
+           text @334,302,31.79,18 t="Next"
+          generic #ltr-pin-box @310,332,371,40
+           generic #ltr-pin @319,341,24,24
+          generic #ltr-scroll @310,384,371,64 sc=0,0,0,50
+           text @319,393,353,16 t="First line"
+           text @319,409,353,16 t="Second line"
+           text @319,425,353,16 t="Third line"
+           text @319,441,353,16 t="Fourth line"
+           text @319,457,353,16 t="Fifth line"
+           text @319,473,353,16 t="Sixth line"
+         generic #rtl @706,241,397,221
+          generic #rtl-tiles @719,254,371,36
+           generic #rtl-tile-1 @1010,254,56,36
+            text @1035.32,265.5,5.36,13 t="1"
+           generic #rtl-tile-2 @946,254,56,36
+            text @970.57,265.5,6.86,13 t="2"
+           generic #rtl-tile-3 @882,254,56,36
+            text @906.43,265.5,7.13,13 t="3"
+          generic #rtl-next @719,302,371,19
+           image #rtl-chevron @1074,303.5,16,16 deco
+           text @1034.56,302,31.44,19 t="التالي"
+          generic #rtl-pin-box @719,333,371,40
+           generic #rtl-pin @1057,342,24,24
+          generic #rtl-scroll @719,385,371,64 sc=0,0,0,50
+           text @728,394,353,16 t="السطر الأول"
+           text @728,410,353,16 t="السطر الثاني"
+           text @728,426,353,16 t="السطر الثالث"
+           text @728,442,353,16 t="السطر الرابع"
+           text @728,458,353,16 t="السطر الخامس"
+           text @728,474,353,16 t="السطر السادس"
+      generic @280,495,840,291
+       heading @297,512,806,18 t="Paragraphs"
+       generic @297,542,806,227
+        text @297,542,806,32 t="A window that was not told a direction sets each paragraph from its first strong letter: Arabic and Hebrew start at the right, a number or a mark in front is passed over."
+        text #para-ar @297,586,806,22 t="مرحبا بالعالم، هذه فقرة كتبت من اليمين إلى اليسار وفيها كلمة weft وعدد 2026."
+        text #para-he @297,620,806,22 t="שלום עולם, זו פסקה שנכתבת מימין לשמאל ובה המילה weft והמספר 2026."
+        text #para-numbers @297,654,806,22 t="2026 — العنوان يبدأ بعدد"
+        text @297,688,806,13 t="dir(Ltr) and dir(Rtl) say it instead, and the other script reads in its own order inside"
+        text #para-ltr @297,713,806,22 t="A paragraph in English that mentions مرحبا and שלום in the middle of it."
+        text #para-rtl @297,747,806,22 t="A paragraph in English that mentions مرحبا and שלום in the middle of it."
+      generic @280,802,840,162
+       heading @297,819,806,18 t="Carets"
+       generic @297,849,806,98
+        text @297,849,806,32 t="The arrow keys go the way they point on the screen: in the Arabic the left arrow moves on through the letters, and across a run of English the caret follows what is seen."
+        textbox #rtl-field @297,889,806,37 v="مرحبا بالعالم, hello world 123" sel=[30,30] caret=30 tab sc=0,0,0,0 end
+        text @297,934,806,13 t="text_field"
+      generic @280,980,840,361
+       heading @297,997,806,18 t="The whole window"
+       generic @297,1027,806,297
+        text @297,1027,806,48 t="One call chooses the language of the window (the system's, until the app says): the words come from that language's catalog (open the menu of a field with a secondary click), and numbers, dates and lists are written as its speakers write them. The direction is the app's to set."
+        generic @297,1087,806,36
+         button #window-ltr @297,1087,76.98,36 lb="English" tab
+          text @313,1097,44.98,16 t="English"
+         button #window-vi @381.98,1087,94.79,36 lb="Tiếng Việt" tab
+          text @397.98,1097,62.79,16 t="Tiếng Việt"
+         button #window-rtl @484.77,1087,66.65,36 lb="العربية" tab
+          text @500.77,1097,34.65,16 t="العربية"
+        text #rtl-greeting @297,1135,806,21 t="Hello, weft"
+        text #rtl-number @297,1168,806,18 t="1234567.5"
+        text #rtl-percent @297,1198,806,18 t="26%"
+        text #rtl-date @297,1228,806,18 t="2026-03-09"
+        text #rtl-list @297,1258,806,18 t="apples, pears, and oranges"
+        generic @297,1288,806,36
+         button #files-0 @297,1288,40.37,36 lb="0" tab
+          text @313,1298,8.37,16 t="0"
+         button #files-1 @345.37,1288,38.18,36 lb="1" tab
+          text @361.37,1298,6.18,16 t="1"
+         button #files-2 @391.56,1288,39.96,36 lb="2" tab
+          text @407.56,1298,7.96,16 t="2"
+         button #files-5 @439.51,1288,40.18,36 lb="5" tab
+          text @455.51,1298,8.18,16 t="5"
+         button #files-11 @487.69,1288,44.36,36 lb="11" tab
+          text @503.69,1298,12.36,16 t="11"
+         text #rtl-files @540.05,1297,31.27,18 t="1 file"

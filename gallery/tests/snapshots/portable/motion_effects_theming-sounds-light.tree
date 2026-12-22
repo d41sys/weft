@@ -1,0 +1,205 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="334 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,202
+   navigation #nav @21,133,230,948 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,168
+     generic #nav:group:theming:body @21,527,230,168
+      link #nav:/theming/theme-switcher @21,527,230,32 lb="ThemeSwitcher" tab
+       text @47,535,194,16 t="ThemeSwitcher"
+      link #nav:/theming/style-panel @21,561,230,32 lb="StylePanel" tab
+       text @47,569,194,16 t="StylePanel"
+      link #nav:/theming/style-overlay @21,595,230,32 lb="StyleOverlay" tab
+       text @47,603,194,16 t="StyleOverlay"
+      link #nav:/theming/setting @21,629,230,32 lb="Setting" tab
+       text @47,637,194,16 t="Setting"
+      link #nav:/theming/data-theme-provider @21,663,230,32 lb="DataThemeProvider" tab
+       text @47,671,194,16 t="DataThemeProvider"
+    button #nav:group:behaviour @21,697,230,32 lb="Behaviour" tab
+     text @31,705,188,16 t="Behaviour"
+     image @227,706,14,14 deco
+    generic #nav:group:behaviour:wrap @21,731,230,134
+     generic #nav:group:behaviour:body @21,731,230,134
+      link #nav:/behaviour/focus-trap @21,731,230,32 lb="FocusTrap" tab
+       text @47,739,194,16 t="FocusTrap"
+      link #nav:/behaviour/arrow-navigation @21,765,230,32 lb="ArrowNavigation" tab
+       text @47,773,194,16 t="ArrowNavigation"
+      link #nav:/behaviour/visually-hidden @21,799,230,32 lb="VisuallyHidden" tab
+       text @47,807,194,16 t="VisuallyHidden"
+      link #nav:/behaviour/sounds @21,833,230,32 lb="Sounds" tab
+       text @47,841,194,16 t="Sounds"
+    button #nav:group:form-controls @21,867,230,32 lb="Form controls" tab
+     text @31,875,188,16 t="Form controls"
+     image @227,876,14,14 deco
+    generic #nav:group:form-controls:wrap @21,901,230,0
+    button #nav:group:data @21,903,230,32 lb="Data" tab
+     text @31,911,188,16 t="Data"
+     image @227,912,14,14 deco
+    generic #nav:group:data:wrap @21,937,230,0
+    button #nav:group:effects @21,939,230,32 lb="Effects" tab
+     text @31,947,188,16 t="Effects"
+     image @227,948,14,14 deco
+    generic #nav:group:effects:wrap @21,973,230,0
+    button #nav:group:modules @21,975,230,32 lb="Modules" tab
+     text @31,983,188,16 t="Modules"
+     image @227,984,14,14 deco
+    generic #nav:group:modules:wrap @21,1009,230,0
+    button #nav:group:blocks @21,1011,230,32 lb="Blocks" tab
+     text @31,1019,188,16 t="Blocks"
+     image @227,1020,14,14 deco
+    generic #nav:group:blocks:wrap @21,1045,230,0
+    button #nav:group:engine @21,1047,230,32 lb="Engine" tab
+     text @31,1055,188,16 t="Engine"
+     image @227,1056,14,14 deco
+    generic #nav:group:engine:wrap @21,1081,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Behaviour / Sounds"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,624
+    generic #page-sounds @280,68,800,608
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Sounds"
+      text @280,110,800,22 t="A short sound for each moment of an interface, played when the app asks."
+      generic @280,140,800,20
+       generic @280,140,70.99,20
+        text @289,143,52.99,14 t="Behaviour"
+       text @358.99,142,96.58,16 t="weft_kit::UiSounds"
+       text @463.57,142,90.78,16 t="weft_kit::UiSound"
+     generic #sounds-all @280,184,800,304
+      generic @301,205,758,42
+       heading @301,205,758,22 t="The set"
+       text @301,229,758,18 t="Sixteen sounds that come with the kit."
+      generic @301,259,758,108
+       generic @301,259,758,108
+        generic @301,259,758,76
+         button #sounds-tap @301,259,46.95,32 lb="Tap" tab
+          text @313,267,22.95,16 t="Tap"
+         button #sounds-hover @363.95,259,61.17,32 lb="Hover" tab
+          text @375.95,267,37.17,16 t="Hover"
+         button #sounds-key @441.13,259,47.29,32 lb="Key" tab
+          text @453.13,267,23.29,16 t="Key"
+         button #sounds-toggle-on @504.41,259,85.48,32 lb="Toggle on" tab
+          text @516.41,267,61.48,16 t="Toggle on"
+         button #sounds-toggle-off @605.9,259,87.01,32 lb="Toggle off" tab
+          text @617.9,267,63.01,16 t="Toggle off"
+         button #sounds-pop @708.9,259,48.15,32 lb="Pop" tab
+          text @720.9,267,24.15,16 t="Pop"
+         button #sounds-open @773.05,259,57.46,32 lb="Open" tab
+          text @785.05,267,33.46,16 t="Open"
+         button #sounds-close @846.51,259,59.3,32 lb="Close" tab
+          text @858.51,267,35.3,16 t="Close"
+         button #sounds-move @921.81,259,58.33,32 lb="Move" tab
+          text @933.81,267,34.33,16 t="Move"
+         button #sounds-send @996.14,259,55.89,32 lb="Send" tab
+          text @1008.14,267,31.89,16 t="Send"
+         button #sounds-receive @301,303,73.16,32 lb="Receive" tab
+          text @313,311,49.16,16 t="Receive"
+         button #sounds-notify @390.16,303,61.79,32 lb="Notify" tab
+          text @402.16,311,37.79,16 t="Notify"
+         button #sounds-success @467.95,303,76.86,32 lb="Success" tab
+          text @479.95,311,52.86,16 t="Success"
+         button #sounds-error @560.81,303,54.69,32 lb="Error" tab
+          text @572.81,311,30.69,16 t="Error"
+         button #sounds-delete @631.5,303,63.86,32 lb="Delete" tab
+          text @643.5,311,39.86,16 t="Delete"
+         button #sounds-celebrate @711.37,303,84.4,32 lb="Celebrate" tab
+          text @723.37,311,60.4,16 t="Celebrate"
+        generic @301,347,758,20
+         switch #sounds-mute @301,347,80.48,20 lb="Mute" ck=false tab
+          generic @301,347,36,20
+           generic #sounds-mute:pre @304,357,0,0
+           generic #sounds-mute:knob @304,350,14,14
+           generic #sounds-mute:post @318,357,16,0
+          text @345,347.5,36.48,19 t="Mute"
+         text #sounds-note @397.48,348,96.99,18 t="Played Success"
+      generic @301,379,758,40
+       generic @301,379,758,18
+        text @301,379,7.31,18 t="•"
+        text @316.31,379,742.69,18 t="No part of the kit plays a sound by itself. Give the person a way to turn them off."
+       generic @301,401,758,18
+        text @301,401,7.31,18 t="•"
+        text @316.31,401,742.69,18 t="with(UiSound::Tap, Sound::from_file(path)) puts a sound of the app's own in place of one."
+      generic #sounds-all:code @301,431,758,36
+       button #sounds-all:code:header @301,431,758,36 lb="Code" tab
+        image #sounds-all:code:header:chevron @313,442,14,14 deco
+        text @335,441,712,16 t="Code"
+       generic #sounds-all:code:wrap @301,467,758,0
+     generic #sounds-switch @280,512,800,164
+      generic @301,533,758,42
+       heading @301,533,758,22 t="On a control"
+       text @301,557,758,18 t="The switch says which way it went."
+      generic @301,587,758,20
+       generic @301,587,758,20
+        switch #sounds-wifi @301,587,82.38,20 lb="Wi-Fi" ck tab
+         generic @301,587,36,20
+          generic #sounds-wifi:pre @304,597,16,0
+          generic #sounds-wifi:knob @320,590,14,14
+          generic #sounds-wifi:post @334,597,0,0
+         text @345,587.5,38.38,19 t="Wi-Fi"
+      generic #sounds-switch:code @301,619,758,36
+       button #sounds-switch:code:header @301,619,758,36 lb="Code" tab
+        image #sounds-switch:code:header:chevron @313,630,14,14 deco
+        text @335,629,712,16 t="Code"
+       generic #sounds-switch:code:wrap @301,655,758,0

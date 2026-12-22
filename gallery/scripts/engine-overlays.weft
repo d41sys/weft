@@ -1,0 +1,258 @@
+# The Overlays page: a popover that goes under its button and flips over it when the window has
+# no room below, a menu moved through by keys with the chords of the app's shortcuts in its right
+# column, a select, and tooltips that appear after the pointer has rested. Escape and a press
+# outside close an overlay and the focus goes back to where it was.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/engine-overlays.weft
+size 1140 824
+press nav:group:engine
+settle
+press nav:/engine/engine-overlays
+settle
+
+# The popover opens under its button, and the focus moves in.
+focus pop-top
+key Enter
+settle
+expect popover overlay = true
+expect popover role = dialog
+expect popover side = bottom
+expect popover-close focused = true
+snapshot engine-overlays-popover-light
+
+# Tab does not leave it, and Escape closes it and gives the focus back.
+key Tab
+expect popover-close focused = true
+key Escape
+settle
+expect-missing popover
+expect pop-top focused = true
+
+# The button at the bottom has no room under it: the popover goes over it.
+focus pop-bottom
+key Enter
+settle
+expect popover side = top
+snapshot engine-overlays-flip-light
+# A press outside closes it and goes no further: the press on the button of the menu is not one.
+press-at 1040 88
+settle
+expect-missing popover
+expect-missing menu
+
+# The menu: the focus goes to the first item; the arrows skip what is disabled and go round.
+focus menu-open
+key Enter
+settle
+expect menu role = menu
+expect menu:0 role = menuitem
+expect menu:0 focused = true
+key ArrowDown
+expect menu:1 focused = true
+key ArrowDown
+expect menu:2 focused = true
+key ArrowDown
+expect menu:5 focused = true
+key ArrowDown
+expect menu:6 focused = true
+key ArrowDown
+expect menu:0 focused = true
+snapshot engine-overlays-menu-light
+
+# A letter finds an item, Enter presses it and closes the menu.
+key q
+expect menu:5 focused = true
+key Enter
+settle
+expect-missing menu
+expect last text = "Last: Quit"
+expect menu-open focused = true
+
+# A submenu: Right opens it and goes in, Left comes back, Escape closes the menu from there.
+key Enter
+settle
+key End
+expect menu:6 focused = true
+expect-missing menu:6:sub
+key ArrowRight
+settle
+expect menu:6:sub role = menu
+expect menu:6:sub:0 focused = true
+snapshot engine-overlays-submenu-light
+key ArrowLeft
+settle
+expect-missing menu:6:sub
+expect menu:6 focused = true
+key ArrowRight
+settle
+key ArrowDown
+key Enter
+settle
+expect-missing menu
+expect last text = "Last: Messages"
+
+# The pointer opens it after resting on the item, and an item of it is pressed there.
+focus menu-open
+key Enter
+settle
+hover menu:6
+tick 100
+expect-missing menu:6:sub
+tick 300
+expect menu:6:sub role = menu
+hover menu:6:sub:2
+press menu:6:sub:2
+settle
+expect-missing menu
+expect last text = "Last: Copy Link"
+
+# The same action by its shortcut, with the menu closed.
+key n cmd
+expect last text = "Last: New"
+
+# The select: an arrow opens it on the chosen option, a letter finds one, Enter chooses.
+focus fruit
+key ArrowDown
+settle
+expect fruit:list role = listbox
+expect fruit:list:0 focused = true
+# (A second after the last letter typed in the menu, so this starts a new word.)
+tick 1200
+key c
+expect fruit:list:2 focused = true
+key Enter
+settle
+expect-missing fruit:list
+expect fruit label = Cherry
+expect fruit focused = true
+key ArrowDown
+settle
+expect fruit:list:2 focused = true
+snapshot engine-overlays-select-light
+key Escape
+settle
+expect fruit label = Cherry
+
+# A tooltip appears after the pointer has rested on the button, not before.
+move 328 585
+tick 300
+expect-missing weft-tooltip
+tick 300
+expect weft-tooltip role = tooltip
+expect weft-tooltip side = bottom
+expect tip-save tooltip = "Saves the document"
+settle
+snapshot engine-overlays-tooltip-light
+
+# A key hides it, and it stays hidden until the pointer has left and come back.
+key a
+settle
+expect-missing weft-tooltip
+tick 1000
+expect-missing weft-tooltip
+move 740 648
+move 328 585
+tick 600
+expect weft-tooltip role = tooltip
+
+# Reduced motion only takes the fade away: the delay is the same.
+reduced on
+move 740 648
+settle
+expect-missing weft-tooltip
+move 328 585
+tick 300
+expect-missing weft-tooltip
+tick 300
+expect weft-tooltip role = tooltip
+reduced off
+
+# A disabled button has its tooltip too, and a long one wraps at the width it was given.
+move 740 648
+settle
+move 491 585
+tick 600
+expect weft-tooltip role = tooltip
+expect tip-off disabled = true
+expect tip-off tooltip = "Publishing is off until the document has a title."
+move 740 648
+settle
+move 325 633
+tick 600
+expect weft-tooltip w = 220
+expect weft-tooltip h > 80
+snapshot engine-overlays-tooltip-wrap-light
+move 740 648
+settle
+
+# A menu from a row of a list is drawn over the list, not cut by it.
+focus row-more-1
+key Enter
+settle
+expect row-menu role = menu
+expect row-menu:0 focused = true
+snapshot engine-overlays-rowmenu-light
+key Escape
+settle
+expect-missing row-menu
+expect row-more-1 focused = true
+
+# A secondary click opens the menu of the element under the pointer, at the pointer: the corner
+# of the menu is the point, and the focus goes in. Escape closes it.
+secondary-press-at 940 348
+settle
+expect ctx-menu role = menu
+expect ctx-menu x = 940
+expect ctx-menu y = 348
+expect ctx-menu:0 focused = true
+snapshot engine-overlays-context-light
+key Escape
+settle
+expect-missing ctx-menu
+expect ctx-message focused = true
+
+# The Menu key, or Shift+F10, opens it under the focused element, at its lower left corner; an
+# item chosen runs and closes the menu.
+focus ctx-message
+key F10 shift
+settle
+coretext: expect ctx-menu y = 395
+portable: expect ctx-menu y = 401
+expect ctx-menu x > 853
+expect ctx-menu x < 854
+press ctx-menu:1
+settle
+expect-missing ctx-menu
+expect ctx-last text = "Last: Copy text"
+key ContextMenu
+settle
+expect ctx-menu role = menu
+key Escape
+settle
+
+# A press outside closes a menu and a secondary click outside does too, with nothing else done.
+secondary-press-at 940 348
+settle
+secondary-press-at 540 188
+settle
+expect-missing ctx-menu
+
+# A field with no menu of its own has Cut, Copy, Paste and Select All, at the pointer: with the
+# text selected and the pointer in it, Copy puts the selection on the clipboard.
+focus ctx-field
+select-all
+secondary-press-at 936 425
+settle
+expect weft-field-menu role = menu
+expect weft-field-menu x = 936
+expect weft-field-menu:4 label = "Select All"
+snapshot engine-overlays-field-menu-light
+press weft-field-menu:1
+settle
+expect-missing weft-field-menu
+expect-clipboard Select some of this text
+expect ctx-field focused = true
+
+dark on
+settle
+snapshot engine-overlays-tooltip-dark

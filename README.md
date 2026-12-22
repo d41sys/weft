@@ -11,7 +11,7 @@ A GPU-rendered Rust UI engine for macOS, Windows, Linux (X11 and Wayland), the w
 </p>
 
 <p align="center">
-  <em><code>kit-gallery</code> — 334 token-styled components rendered on wgpu (<code>cargo run -p weft-kit --bin kit-gallery</code>).</em>
+  <em><code>weft-gallery</code> — 334 token-styled components rendered on wgpu (<code>cargo run -p weft-gallery</code>).</em>
 </p>
 
 ## Architecture
@@ -29,7 +29,7 @@ Dependencies point strictly downward from apps and the `weft` facade to `weft-ba
 | Crate | Role |
 |---|---|
 | `weft` | Single-crate facade re-exporting `weft-core` plus optional `kit`, `md`, and `media` features |
-| `weft-kit` | 334+ token-styled form controls, charts, data views (`Table`, `Tree`, `Diff`), overlays, and shell components; ships `kit-gallery` |
+| `weft-kit` | 334+ token-styled form controls, charts, data views (`Table`, `Tree`, `Diff`), overlays, and shell components |
 | `weft-md` | Incremental Markdown renderer with syntax highlighting (49 languages), TeX math, tables, and Mermaid diagrams |
 | `weft-core` | Elements, flex and grid layout, runtime, input, focus, theme tokens, motion, accessibility, and script runner |
 | `weft-platform` | Windowing (`winit`), `wgpu` surfaces, offscreen pictures, IME, clipboard, file panels, drag and drop, and media |
@@ -37,17 +37,16 @@ Dependencies point strictly downward from apps and the `weft` facade to `weft-ba
 | `weft-text` | Shaping, bidi, line breaking, and glyph rasterisation (CoreText on macOS/iOS, portable Rust engine elsewhere) |
 | `weft-anim` / `weft-edit` / `weft-catalog` | Spring/easing motion, pure text editing model, and JSON message catalogs |
 | `weft-base` | Shared leaf value types (geometry, colour, transforms, filters) and debug-only dev env vars |
-| `weft-cli` / `weft-gallery` / `weft-mobile` | Developer CLI (`weft`), core feature gallery with `.weft` scripts, and mobile sample app |
+| `weft-cli` / `weft-gallery` / `weft-mobile` | Developer CLI (`weft`), the gallery (every kit component and engine feature, with `.weft` scripts), and mobile sample app |
 
 ## Quick start
 
-Run the galleries or headless script verification directly from the workspace:
+Run the gallery or headless script verification directly from the workspace:
 
 ```sh
-cargo run -p weft-kit --bin kit-gallery                             # 334-component kit gallery
-cargo run -p weft-gallery                                           # core primitive gallery
+cargo run -p weft-gallery                                           # the gallery: 334 components and the engine
 cargo run -p weft-gallery -- --snap out.png --size 1100x760         # headless PNG render (add --dark)
-cargo run -p weft-gallery -- --script gallery/scripts/layout.weft   # run a script without a window
+cargo run -p weft-gallery -- --script gallery/scripts/engine-layout.weft # run a script without a window
 cargo test --workspace                                              # unit tests and script snapshots
 scripts/build-web.sh                                                # build gallery for WebGPU / WebGL2
 ```

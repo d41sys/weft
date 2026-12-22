@@ -173,7 +173,7 @@ Mark any subtree `.selectable()` (pages, `Markdown`, or `list`s) to enable cross
 
 ## Components (`weft-kit`)
 
-`weft-kit` provides 334+ accessible, token-styled components over `weft-core` (browse every one in `kit-gallery`):
+`weft-kit` provides 334+ accessible, token-styled components over `weft-core` (browse every one in `weft-gallery`):
 
 - **Chat & composer:** `Composer` (auto-growing input, trailing send button, attachment strip, `paste_transform`, `before_send`) and `Suggest` (caret-anchored fuzzy-matched `@` / `/` command palette).
 - **Controls & chrome:** `Button` and `IconButton` (`Primary`, `Secondary`, `Outline`, `Ghost`; 28 / 36 / 44 px heights; `.danger(true)`, `.disabled`, `.loading(true)`), `Popover`, grouped `Select`, `Page`, and scrollable/pinnable/closable `Tabs` (`TabsModel`).
@@ -245,5 +245,4 @@ Every element declares its accessibility semantics once: `.role(..)`, `.label(..
 | Tokens | `core/examples/tokens.rs` | Live theme token inspection |
 | Long log | `core/examples/long.rs` | Thousands of wrapped virtualised rows (`--bench`, `--stream`) |
 | Conversation | `md/examples/conversation.rs` | Streaming Markdown chat log (`--bench`, `--stream`) |
-| Core gallery | `gallery/` (`weft-gallery`) | One interactive page and `.weft` script per core feature |
-| Kit gallery | `kit/gallery/` (`kit-gallery`) | Interactive catalog of all 334 `weft-kit` components |
+| Gallery | `gallery/` (`weft-gallery`) | Interactive catalog of all 334 `weft-kit` components, and a page per core feature in its Engine group |

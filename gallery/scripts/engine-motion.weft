@@ -1,0 +1,143 @@
+# The Motion page: balls that ease and spring, a list item that comes and goes, and reduced
+# motion. The clock is the script's: `tick` and `settle` move it, nothing reads the wall clock.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/engine-motion.weft
+size 1140 808
+press nav:group:engine
+settle
+press nav:/engine/engine-motion
+settle
+expect page-engine-motion w = 840
+expect ball-ease x = 420
+expect move label = Move
+coretext: expect item-3 y = 283
+portable: expect item-3 y = 286
+
+# The balls: all three leave together and get there at different speeds. The ease is past the
+# half way at 100 ms, the gentle spring not yet, and the bouncy one goes past the end.
+press move
+tick 100
+expect ball-ease x > 540
+expect ball-ease x < 708
+expect ball-gentle x > 420
+expect ball-gentle x < 560
+tick 150
+expect ball-bouncy x > 708
+settle
+expect ball-ease x = 708
+expect ball-gentle x = 708
+expect ball-bouncy x = 708
+expect move label = Move back
+
+# A new item comes in from above while it fades in, and settles in its place.
+press add
+tick 40
+expect item-4 y < 335
+settle
+coretext: expect item-4 y = 335
+portable: expect item-4 y = 338
+expect add disabled = false
+
+# An item that is removed stays, drawn, while it leaves to the right; the ones under it close
+# the gap with a spring.
+press remove-2
+tick 50
+expect item-2 x > 797
+expect item-3 y > 231
+settle
+coretext: expect item-3 y = 231
+portable: expect item-3 y = 234
+coretext: expect item-4 y = 283
+portable: expect item-4 y = 286
+expect-missing item-2
+
+# Five is the most; the add button says so.
+press add
+press add
+settle
+expect add disabled = true
+press remove-6
+settle
+expect add disabled = false
+snapshot engine-motion-light
+dark on
+settle
+snapshot engine-motion-dark
+dark off
+settle
+
+# A dot that waits: it grows, goes back and grows again, for as long as it is told to. The
+# first way out takes 0.9 s; it is back to where it started after 1.8 s.
+expect dot w = 14
+press think
+tick 300
+expect dot w > 14
+expect dot w < 21
+tick 600
+expect dot w > 20.5
+tick 300
+expect dot w < 20.5
+expect dot w > 14
+snapshot engine-motion-breathing-light
+tick 600
+tick 900
+tick 900
+expect dot w > 14
+# Told to stop, it goes back to rest and the page stops drawing.
+press think
+settle
+expect dot w = 14
+
+# Reduced motion: movement is applied at once, with nothing between.
+press reduce
+settle
+expect reduce checked = true
+expect motion-state text contains Reduced
+press move
+expect ball-ease x = 420
+expect ball-bouncy x = 420
+press remove-3
+coretext: expect item-4 y = 231
+portable: expect item-4 y = 234
+settle
+snapshot engine-motion-reduced-light
+
+# With less motion wanted the dot holds the middle of its two sizes, and is still.
+press think
+settle
+expect dot w > 17.4
+expect dot w < 17.6
+snapshot engine-motion-held-light
+
+# The system's wish does it too, wherever the page has not seen to it itself.
+press think
+settle
+press reduce
+reduced on
+press think
+settle
+expect dot w > 17.4
+expect dot w < 17.6
+
+# A ring and a tick that are drawn a part of their length at a time: nothing is drawn, then the
+# line moves out to its end over 0.6 s, and a second press takes it back.
+reduced off
+size 1140 1548
+settle
+expect trim-ring trim_start = 0
+expect trim-ring trim_end = 0
+expect trim-tick trim_end = 0
+press trim-draw
+tick 60
+expect trim-ring trim_end > 0.05
+expect trim-ring trim_end < 0.6
+expect trim-tick trim_end > 0.1
+expect trim-tick trim_end < 0.9
+settle
+expect trim-ring trim_end = 0.75
+expect trim-tick trim_end = 1
+expect trim-draw label = Erase
+snapshot engine-motion-trim-light
+press trim-draw
+settle
+expect trim-ring trim_end = 0

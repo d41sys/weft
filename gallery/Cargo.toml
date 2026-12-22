@@ -3,7 +3,7 @@ name = "weft-gallery"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Pages that show what weft can draw today, built on the core and the kit."
+description = "The gallery: a page for every component of the kit and for what the engine does by itself."
 
 [dependencies]
 weft = { workspace = true, features = ["kit", "md", "media"] }
@@ -14,6 +14,7 @@ weft-kit.workspace = true
 weft-catalog.workspace = true
 
 [dev-dependencies]
+weft-gfx.workspace = true
 serde_json.workspace = true
 
 [lints]

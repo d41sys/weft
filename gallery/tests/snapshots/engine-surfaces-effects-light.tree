@@ -1,0 +1,408 @@
+generic @0,0,1140,1548
+ generic @12,12,248,1524
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="334 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,1394 sc=0,0,0,0 end
+   navigation #nav @21,133,230,1392 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,0
+    button #nav:group:modules @21,673,230,32 lb="Modules" tab
+     text @31,681,188,16 t="Modules"
+     image @227,682,14,14 deco
+    generic #nav:group:modules:wrap @21,707,230,0
+    button #nav:group:blocks @21,709,230,32 lb="Blocks" tab
+     text @31,717,188,16 t="Blocks"
+     image @227,718,14,14 deco
+    generic #nav:group:blocks:wrap @21,743,230,0
+    button #nav:group:engine @21,745,230,32 lb="Engine" tab
+     text @31,753,188,16 t="Engine"
+     image @227,754,14,14 deco
+    generic #nav:group:engine:wrap @21,779,230,746
+     generic #nav:group:engine:body @21,779,230,746
+      link #nav:/engine/engine-layout @21,779,230,32 lb="Layout" tab
+       text @47,787,194,16 t="Layout"
+      link #nav:/engine/engine-text @21,813,230,32 lb="Text" tab
+       text @47,821,194,16 t="Text"
+      link #nav:/engine/engine-surfaces @21,847,230,32 lb="Surfaces" tab
+       text @47,855,194,16 t="Surfaces"
+      link #nav:/engine/engine-buttons @21,881,230,32 lb="Buttons and states" tab
+       text @47,889,194,16 t="Buttons and states"
+      link #nav:/engine/engine-motion @21,915,230,32 lb="Motion" tab
+       text @47,923,194,16 t="Motion"
+      link #nav:/engine/engine-scrolling @21,949,230,32 lb="Scrolling" tab
+       text @47,957,194,16 t="Scrolling"
+      link #nav:/engine/engine-long @21,983,230,32 lb="Long list" tab
+       text @47,991,194,16 t="Long list"
+      link #nav:/engine/engine-tokens @21,1017,230,32 lb="Tokens" tab
+       text @47,1025,194,16 t="Tokens"
+      link #nav:/engine/engine-icons @21,1051,230,32 lb="Icons" tab
+       text @47,1059,194,16 t="Icons"
+      link #nav:/engine/engine-rich @21,1085,230,32 lb="Rich text" tab
+       text @47,1093,194,16 t="Rich text"
+      link #nav:/engine/engine-markdown @21,1119,230,32 lb="Markdown" tab
+       text @47,1127,194,16 t="Markdown"
+      link #nav:/engine/engine-streaming @21,1153,230,32 lb="Streaming" tab
+       text @47,1161,194,16 t="Streaming"
+      link #nav:/engine/engine-selection @21,1187,230,32 lb="Selection" tab
+       text @47,1195,194,16 t="Selection"
+      link #nav:/engine/engine-fields @21,1221,230,32 lb="Text fields" tab
+       text @47,1229,194,16 t="Text fields"
+      link #nav:/engine/engine-spelling @21,1255,230,32 lb="Spelling" tab
+       text @47,1263,194,16 t="Spelling"
+      link #nav:/engine/engine-overlays @21,1289,230,32 lb="Overlays" tab
+       text @47,1297,194,16 t="Overlays"
+      link #nav:/engine/engine-files @21,1323,230,32 lb="Files" tab
+       text @47,1331,194,16 t="Files"
+      link #nav:/engine/engine-shortcuts @21,1357,230,32 lb="Shortcuts" tab
+       text @47,1365,194,16 t="Shortcuts"
+      link #nav:/engine/engine-media @21,1391,230,32 lb="Video and sound" tab
+       text @47,1399,194,16 t="Video and sound"
+      link #nav:/engine/engine-rtl @21,1425,230,32 lb="Right to left" tab
+       text @47,1433,194,16 t="Right to left"
+      link #nav:/engine/engine-accessibility @21,1459,230,32 lb="Accessibility" tab
+       text @47,1467,194,16 t="Accessibility"
+      link #nav:/engine/engine-settings @21,1493,230,32 lb="System settings" tab
+       text @47,1501,194,16 t="System settings"
+ generic #content @272,12,856,1524
+  generic #top-bar @272,12,856,36
+   text #top-bar-title @272,21,710,18 t="Engine / Surfaces"
+   radiogroup #theme @990,14,94,32 lb="Appearance"
+    radio #theme:0 @994,18,28,24 lb="Light" ck=false tab
+     image @1002,24,12,12 deco
+    radio #theme:1 @1023,18,28,24 lb="Dark" ck=false tab
+     image @1031,24,12,12 deco
+    radio #theme:2 @1052,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1052,18,28,24
+     image @1060,24,12,12 deco
+   button #style-toggle @1092,12,36,36 lb="Style" ck=false tab
+    image @1102,22,16,16 deco
+  generic #content-scroll @272,60,856,1476 sc=0,0,0,37
+   generic #content-top @272,60,856,0
+   generic @272,60,856,1513
+    generic #page-engine-surfaces @280,68,840,1497
+     generic @280,68,840,48
+      heading @280,68,840,30 t="Surfaces"
+      text @280,98,840,18 t="Fills, borders, radii (each corner its own), one shadow or several, opacity and clipping."
+     generic @280,132,840,1433
+      generic @280,132,412,1020
+       generic @280,132,412,125
+        heading @297,149,378,18 t="Fills"
+        generic @297,179,378,61
+         generic @297,179,64,61
+          generic @297,179,64,44
+          text @297,227,26.03,13 t="page"
+         generic @373,179,64,61
+          generic @373,179,64,44
+          text @373,227,32.16,13 t="raised"
+         generic @449,179,64,61
+          generic @449,179,64,44
+          text @449,227,37.39,13 t="sunken"
+         generic @525,179,64,61
+          generic @525,179,64,44
+          text @525,227,37.57,13 t="overlay"
+         generic @601,179,64,61
+          generic @601,179,64,44
+          text @601,227,35.47,13 t="accent"
+       generic @280,273,412,125
+        heading @297,290,378,18 t="Radii"
+        generic @297,320,378,61
+         generic @297,320,64,61
+          generic @297,320,64,44
+          text @297,368,25.88,13 t="none"
+         generic @373,320,64,61
+          generic @373,320,64,44
+          text @373,368,27.29,13 t="small"
+         generic @449,320,64,61
+          generic @449,320,64,44
+          text @449,368,41.71,13 t="medium"
+         generic @525,320,64,61
+          generic @525,320,64,44
+          text @525,368,26.19,13 t="large"
+         generic @601,320,64,61
+          generic @601,320,64,44
+          text @601,368,15.25,13 t="pill"
+       generic @280,414,412,243
+        heading @297,431,378,18 t="Corners"
+        generic @297,461,378,179
+         generic @297,461,378,34
+          generic #corner-tab-a @297,461,61.79,34
+           text @314,470,27.79,16 t="Files"
+          generic #corner-tab-b @362.79,461,76.28,34
+           text @379.79,470,42.28,16 t="Recent"
+          generic #corner-tab-c @443.07,461,76.82,34
+           text @460.07,470,42.82,16 t="Shared"
+         generic @297,507,378,32
+          generic #corner-seg-a @297,507,64,32
+           text @317.4,515,23.19,16 t="Day"
+          generic #corner-seg-b @361,507,64,32
+           text @376.22,515,33.55,16 t="Week"
+          generic #corner-seg-c @425,507,64,32
+           text @437.69,515,38.62,16 t="Month"
+         generic @297,551,378,61
+          generic @297,551,88,61
+           generic #corner-sent @297,551,88,44
+           text @297,599,22.71,13 t="sent"
+          generic @397,551,88,61
+           generic #corner-got @397,551,88,44
+           text @397,599,44.77,13 t="received"
+         text @297,624,378,16 t="radius_corners([top left, top right, bottom right, bottom left])."
+       generic @280,673,412,149
+        heading @297,690,378,18 t="Opacity"
+        generic @297,720,378,85
+         generic @297,720,378,61
+          generic @297,720,64,61
+           generic @297,720,64,44
+            text @319.37,733,19.25,18 t="Aa"
+           text @297,768,29.4,13 t="100%"
+          generic @373,720,64,61
+           generic @373,720,64,44
+            text @395.37,733,19.25,18 t="Aa"
+           text @373,768,23.4,13 t="70%"
+          generic @449,720,64,61
+           generic @449,720,64,44
+            text @471.37,733,19.25,18 t="Aa"
+           text @449,768,24.38,13 t="40%"
+          generic @525,720,64,61
+           generic @525,720,64,44
+            text @547.37,733,19.25,18 t="Aa"
+           text @525,768,22.27,13 t="15%"
+         text @297,789,378,16 t="It applies to the box and what is in it."
+       generic @280,838,412,314
+        heading @297,855,378,18 t="Gradients"
+        generic @297,885,378,250
+         generic @297,885,378,81
+          generic @297,885,96,81
+           generic #grad-linear @297,885,96,64
+           text @297,953,19.21,13 t="90°"
+          generic @405,885,96,81
+           generic #grad-angled @405,885,96,64
+           text @405,953,88.69,13 t="135°, three stops"
+          generic @513,885,96,81
+           generic #grad-radial @513,885,96,64
+           text @513,953,28.97,13 t="radial"
+         generic @297,978,378,81
+          generic @297,978,96,81
+           generic #grad-conic @297,978,96,64
+           text @297,1046,28.27,13 t="conic"
+          generic @405,978,204,81
+           generic #grad-dither @405,978,204,64
+           text @405,1046,191.62,13 t="a slow gradient, 8 levels over 200 px"
+         text @297,1071,378,64 t="linear_gradient(angle, stops) runs clockwise from up: 0° is up, 90° to the right. radial_gradient starts at the middle and reaches the farthest corner; conic_gradient turns round it. All are dithered, so a slow one has no steps."
+      generic @708,132,412,1433
+       generic @708,132,412,125
+        heading @725,149,378,18 t="Borders"
+        generic @725,179,378,61
+         generic @725,179,64,61
+          generic @725,179,64,44
+          text @725,227,26.79,13 t="1 line"
+         generic @801,179,64,61
+          generic @801,179,64,44
+          text @801,227,42.06,13 t="1 strong"
+         generic @877,179,64,61
+          generic @877,179,64,44
+          text @877,227,45.33,13 t="2 accent"
+         generic @953,179,64,61
+          generic @953,179,64,44
+          text @953,227,47.11,13 t="4 danger"
+       generic @708,273,412,298
+        heading @725,290,378,18 t="Shadows"
+        generic @725,320,378,234
+         generic @725,320,378,97
+          generic @741,336,72,65
+           generic @741,336,72,48
+           text @741,388,17.78,13 t="low"
+          generic @837,336,72,65
+           generic @837,336,72,48
+           text @837,388,19.24,13 t="mid"
+          generic @933,336,72,65
+           generic @933,336,72,48
+           text @933,388,22.62,13 t="high"
+         generic @725,429,378,97
+          generic @741,445,72,65
+           generic #shadows-pair @741,445,72,48
+           text @741,497,53.71,13 t="low + high"
+          generic @837,445,72,65
+           generic #shadows-ring @837,445,72,48
+           text @837,497,52.84,13 t="ring + mid"
+          generic @933,445,72,65
+           generic #shadows-three @933,445,72,48
+           text @933,497,27.39,13 t="three"
+         text @725,538,378,16 t="More than one shadow on an element: the first is on top."
+       generic @708,587,412,145
+        heading @725,604,378,18 t="Clip"
+        generic @725,634,378,81
+         generic @725,634,96,81
+          generic #frame-open @725,634,96,64
+           generic @790,639,56,56
+          text @725,702,58.84,13 t="not clipped"
+         generic @869,634,96,81
+          generic #frame-clipped @869,634,96,64
+           generic @934,639,56,56
+          text @869,702,38.58,13 t="clipped"
+       generic @708,748,412,237
+        heading @725,765,378,18 t="Clip by a path"
+        generic @725,795,378,173
+         generic @725,795,378,97
+          generic @725,795,80,97
+           generic #clip-circle @725,795,80,80
+            text @740.12,827,49.77,16 t="Clipped"
+           text @725,879,28.51,13 t="circle"
+          generic @817,795,90.85,97
+           generic #clip-star @817,795,80,80
+            text @832.12,827,49.77,16 t="Clipped"
+           text @817,879,90.85,13 t="star, in view units"
+          generic @919.85,795,80,97
+           generic #clip-hole @919.85,795,80,80
+            text @934.97,827,49.77,16 t="Clipped"
+           text @919.85,879,42.72,13 t="inverted"
+          generic @1011.85,795,80,97
+           generic #clip-heart @1011.85,795,80,80
+            text @1026.97,827,49.77,16 t="Clipped"
+           text @1011.85,879,27.44,13 t="heart"
+         text @725,904,378,64 t="clip_path(path) cuts the element and all that is in it, with an edge that is anti-aliased; clip_path_in takes the path in the units of a view box stretched over the element; clip_path_inverted keeps what is outside."
+       generic @708,1001,412,157
+        heading @725,1018,378,18 t="Inset shadow"
+        generic @725,1048,378,93
+         generic @725,1048,378,65
+          generic @725,1048,72,65
+           generic #inset-top @725,1048,72,48
+           text @725,1100,64.92,13 t="from the top"
+          generic @809,1048,72,65
+           generic #inset-all @809,1048,72,48
+           text @809,1100,45.43,13 t="all round"
+          generic @893,1048,72,65
+           generic #inset-and-out @893,1048,72,48
+           text @893,1100,66.44,13 t="inset + outer"
+         text @725,1125,378,16 t="An inset shadow lies on the fill and stays inside the border."
+       generic @708,1174,412,391
+        heading @725,1191,378,18 t="Backdrop blur, blend, rotate and scale"
+        generic @725,1221,378,327
+         generic @725,1221,378,89
+          generic @725,1221,144,89
+           generic @725,1221,144,72
+            generic @725,1221,144,72
+             generic @725,1221,12,72
+             generic @737,1221,12,72
+             generic @749,1221,12,72
+             generic @761,1221,12,72
+             generic @773,1221,12,72
+             generic @785,1221,12,72
+             generic @797,1221,12,72
+             generic @809,1221,12,72
+             generic @821,1221,12,72
+             generic @833,1221,12,72
+             generic @845,1221,12,72
+             generic @857,1221,12,72
+            generic #glass-clear @749,1235,96,44
+             text @783.36,1250.5,27.29,13 t="glass"
+           text @725,1297,36.61,13 t="no blur"
+          generic @885,1221,144,89
+           generic @885,1221,144,72
+            generic @885,1221,144,72
+             generic @885,1221,12,72
+             generic @897,1221,12,72
+             generic @909,1221,12,72
+             generic @921,1221,12,72
+             generic @933,1221,12,72
+             generic @945,1221,12,72
+             generic @957,1221,12,72
+             generic @969,1221,12,72
+             generic @981,1221,12,72
+             generic @993,1221,12,72
+             generic @1005,1221,12,72
+             generic @1017,1221,12,72
+            generic #glass-blurred @909,1235,96,44
+             text @943.36,1250.5,27.29,13 t="glass"
+           text @885,1297,91.36,13 t="backdrop_blur(6)"
+         generic @725,1322,378,73
+          generic @725,1322,96,73
+           generic @725,1322,96,56
+            generic @725,1322,56,56
+            generic #blend-normal @761,1322,56,56
+           text @725,1382,36.02,13 t="normal"
+          generic @837,1322,96,73
+           generic @837,1322,96,56
+            generic @837,1322,56,56
+            generic #blend-multiply @873,1322,56,56
+           text @837,1382,41.47,13 t="multiply"
+         generic @725,1407,378,81
+          generic @725,1407,64,81
+           generic @725,1407,64,64
+            generic #turn-rotated @731.54,1418.32,50.92,41.36
+             text @745.71,1429.59,22.58,18.81 t="20°"
+           text @725,1475,53.4,13 t="rotate(20)"
+          generic @805,1407,91.81,81
+           generic @805,1407,64,64
+            generic #turn-scaled @811.8,1424.6,50.4,28.8
+             text @832.76,1433.8,8.48,10.4 t="x"
+           text @805,1475,91.81,13 t="scale_xy(1.4, 0.8)"
+          generic @912.81,1407,71.86,81
+           generic @912.81,1407,64,64
+            generic #turn-both @915.44,1411.54,58.73,54.92
+             text @926.72,1423.68,36.17,30.64 t="both"
+           text @912.81,1475,71.86,13 t="rotate + scale"
+         text @725,1500,378,48 t="A turned or scaled box is found by the pointer where it is drawn; layout does not see the transform. Blur and blend need a layer, so use them where they show."

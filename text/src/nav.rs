@@ -575,7 +575,7 @@ mod tests {
         assert_eq!(ab_rects.len(), 1);
         assert!(ab_rects[0].w > 0.0);
 
-        // RTL paragraph with trailing ", hello world 123" (matching gallery/scripts/rtl.weft):
+        // RTL paragraph with trailing ", hello world 123" (matching gallery/scripts/engine-rtl.weft):
         // '3' (last byte) is LTR, so End sits right of '3', ArrowLeft steps to '3', and
         // ArrowRight crosses into the RTL space between ',' and 'h'.
         let rtl_field = "مرحبا بالعالم, hello world 123";

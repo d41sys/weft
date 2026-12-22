@@ -1,0 +1,115 @@
+# The Layout page: free width shared by grow, alignment, and absolute placement from the
+# edges of the parent. The goldens are gallery/tests/snapshots/engine-layout-*; WEFT_UPDATE_SNAPSHOTS=1
+# writes them again.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/engine-layout.weft
+# The page is a little taller than the default window: the last section is below it.
+size 1140 1028
+press nav:group:engine
+settle
+press nav:/engine/engine-layout
+settle
+expect page-engine-layout w = 840
+expect-missing page-engine-text
+
+# The 72 px tile keeps its width; the rest is shared 1 to 2.
+expect grow-fixed w = 72
+expect grow-1 w = 88
+expect grow-2 w = 176
+
+# Each well is the size it was given, and the tiles in it stay inside.
+expect across-start w = 84
+expect along-between w = 84
+
+# The corners sit 8 px in from the edges of the well (1 px of which is its border).
+expect abs-tl x = 734
+coretext: expect abs-tl y = 450
+portable: expect abs-tl y = 456
+expect abs-tr x = 1054
+coretext: expect abs-bl y = 520
+portable: expect abs-bl y = 526
+expect abs-br x = 1054
+coretext: expect abs-br y = 520
+portable: expect abs-br y = 526
+
+# A column that fills its room up to a most: 240 px wide, in the middle of its well (the well is
+# 378 wide, with a pixel of border and 12 of padding), and one with an aspect has the height
+# that its width gives.
+expect limits-area w = 378
+expect limit-max w = 240
+expect limit-max x = 366
+expect limit-aspect w = 160
+expect limit-aspect h = 40
+expect limit-aspect x = 406
+
+# A wrapping row: chips of 23 px with 4 px between lines. The wide well holds six of them on
+# the first line and the rest on a second; the narrow one, 150 px, breaks after two, three,
+# two, two and two, and every line starts at the left edge.
+coretext: expect wrap h = 50
+portable: expect wrap h = 52
+coretext: expect wrap-row y = 670
+portable: expect wrap-row y = 677
+coretext: expect wrap-align y = 697
+portable: expect wrap-align y = 705
+coretext: expect wrap-narrow h = 131
+portable: expect wrap-narrow h = 136
+coretext: expect wrap-narrow-column y = 754
+portable: expect wrap-narrow-column y = 763
+coretext: expect wrap-narrow-grow y = 781
+portable: expect wrap-narrow-grow y = 791
+expect wrap-narrow-grow x = 738
+coretext: expect wrap-narrow-wrap y = 808
+portable: expect wrap-narrow-wrap y = 819
+coretext: expect wrap-narrow-justify y = 835
+portable: expect wrap-narrow-justify y = 847
+coretext: expect wrap-narrow-aspect y = 862
+portable: expect wrap-narrow-aspect y = 875
+expect wrap-narrow-aspect x = 738
+
+snapshot engine-layout-light
+dark on
+settle
+snapshot engine-layout-dark
+
+# Margin, self-alignment and stacking, at the bottom of the right column (the window is made
+# tall to show them). The margin is room outside the box: b is 16 to the right of a's end and 12
+# down, c has 8 all round, and the well is as tall as the tallest with its margins (48, c's).
+dark off
+size 1140 1448
+settle
+expect margin-well h = 74
+expect margin-a x = 738
+coretext: expect margin-a y = 1031
+portable: expect margin-a y = 1046
+expect margin-b x = 794
+coretext: expect margin-b y = 1043
+portable: expect margin-b y = 1058
+expect margin-c x = 842
+coretext: expect margin-c y = 1039
+portable: expect margin-c y = 1054
+expect margin-a w = 40
+
+# Each box of a row chooses its place on the cross axis, whatever the row says (start): the
+# row is 84 tall, the boxes 24, and the last stretches.
+coretext: expect self-start y = 1134
+portable: expect self-start y = 1150
+coretext: expect self-center y = 1164
+portable: expect self-center y = 1180
+coretext: expect self-end y = 1194
+portable: expect self-end y = 1210
+expect self-stretch h = 84
+
+# Overlapping boxes (b and c are pulled 24 px left over the one before): the later is over where
+# they meet, and the pointer finds it; with a z-index of 1 on the first, the first is.
+expect stack-b x = 778
+expect lifted-b x = 960
+move 790 1298
+expect stack-b hovered = true
+expect stack-a hovered = false
+move 972 1298
+expect lifted-a hovered = true
+expect lifted-b hovered = false
+move 740 1298
+expect stack-a hovered = true
+move 1130 68
+snapshot engine-layout-margins-light

@@ -3474,6 +3474,7 @@ dependencies = [
  "serde_json",
  "weft",
  "weft-catalog",
+ "weft-gfx",
  "weft-kit",
  "weft-md",
 ]

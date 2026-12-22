@@ -1,0 +1,208 @@
+generic @0,0,1140,808 hov
+ generic @12,12,248,784
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="334 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,654 sc=0,0,0,738
+   navigation #nav @21,133,230,1392 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,0
+    button #nav:group:modules @21,673,230,32 lb="Modules" tab
+     text @31,681,188,16 t="Modules"
+     image @227,682,14,14 deco
+    generic #nav:group:modules:wrap @21,707,230,0
+    button #nav:group:blocks @21,709,230,32 lb="Blocks" tab
+     text @31,717,188,16 t="Blocks"
+     image @227,718,14,14 deco
+    generic #nav:group:blocks:wrap @21,743,230,0
+    button #nav:group:engine @21,745,230,32 lb="Engine" tab
+     text @31,753,188,16 t="Engine"
+     image @227,754,14,14 deco
+    generic #nav:group:engine:wrap @21,779,230,746
+     generic #nav:group:engine:body @21,779,230,746
+      link #nav:/engine/engine-layout @21,779,230,32 lb="Layout" tab
+       text @47,787,194,16 t="Layout"
+      link #nav:/engine/engine-text @21,813,230,32 lb="Text" tab
+       text @47,821,194,16 t="Text"
+      link #nav:/engine/engine-surfaces @21,847,230,32 lb="Surfaces" tab
+       text @47,855,194,16 t="Surfaces"
+      link #nav:/engine/engine-buttons @21,881,230,32 lb="Buttons and states" tab
+       text @47,889,194,16 t="Buttons and states"
+      link #nav:/engine/engine-motion @21,915,230,32 lb="Motion" tab
+       text @47,923,194,16 t="Motion"
+      link #nav:/engine/engine-scrolling @21,949,230,32 lb="Scrolling" tab
+       text @47,957,194,16 t="Scrolling"
+      link #nav:/engine/engine-long @21,983,230,32 lb="Long list" tab
+       text @47,991,194,16 t="Long list"
+      link #nav:/engine/engine-tokens @21,1017,230,32 lb="Tokens" tab
+       text @47,1025,194,16 t="Tokens"
+      link #nav:/engine/engine-icons @21,1051,230,32 lb="Icons" tab
+       text @47,1059,194,16 t="Icons"
+      link #nav:/engine/engine-rich @21,1085,230,32 lb="Rich text" tab
+       text @47,1093,194,16 t="Rich text"
+      link #nav:/engine/engine-markdown @21,1119,230,32 lb="Markdown" tab
+       text @47,1127,194,16 t="Markdown"
+      link #nav:/engine/engine-streaming @21,1153,230,32 lb="Streaming" tab
+       text @47,1161,194,16 t="Streaming"
+      link #nav:/engine/engine-selection @21,1187,230,32 lb="Selection" tab
+       text @47,1195,194,16 t="Selection"
+      link #nav:/engine/engine-fields @21,1221,230,32 lb="Text fields" tab
+       text @47,1229,194,16 t="Text fields"
+      link #nav:/engine/engine-spelling @21,1255,230,32 lb="Spelling" tab
+       text @47,1263,194,16 t="Spelling"
+      link #nav:/engine/engine-overlays @21,1289,230,32 lb="Overlays" tab
+       text @47,1297,194,16 t="Overlays"
+      link #nav:/engine/engine-files @21,1323,230,32 lb="Files" tab
+       text @47,1331,194,16 t="Files"
+      link #nav:/engine/engine-shortcuts @21,1357,230,32 lb="Shortcuts" tab
+       text @47,1365,194,16 t="Shortcuts"
+      link #nav:/engine/engine-media @21,1391,230,32 lb="Video and sound" tab
+       text @47,1399,194,16 t="Video and sound"
+      link #nav:/engine/engine-rtl @21,1425,230,32 lb="Right to left" tab
+       text @47,1433,194,16 t="Right to left"
+      link #nav:/engine/engine-accessibility @21,1459,230,32 lb="Accessibility" tab
+       text @47,1467,194,16 t="Accessibility"
+      link #nav:/engine/engine-settings @21,1493,230,32 lb="System settings" tab
+       text @47,1501,194,16 t="System settings"
+ generic #content @272,12,856,784 hov
+  generic #top-bar @272,12,856,36
+   text #top-bar-title @272,21,710,18 t="Engine / Accessibility"
+   radiogroup #theme @990,14,94,32 lb="Appearance"
+    radio #theme:0 @994,18,28,24 lb="Light" ck=false tab
+     image @1002,24,12,12 deco
+    radio #theme:1 @1023,18,28,24 lb="Dark" ck=false tab
+     image @1031,24,12,12 deco
+    radio #theme:2 @1052,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1052,18,28,24
+     image @1060,24,12,12 deco
+   button #style-toggle @1092,12,36,36 lb="Style" ck=false tab
+    image @1102,22,16,16 deco
+  generic @272,60,856,736 hov
+   generic #page-engine-accessibility @280,68,840,720
+    generic @280,68,840,50
+     heading @280,68,840,31 t="Accessibility"
+     text @280,99,840,19 t="What a screen reader gets from controls, text, live messages and a long list."
+    generic @280,134,840,654 sc=0,0,0,0 end
+     generic @280,134,840,200
+      heading @297,151,806,19 t="Controls and text"
+      generic @297,182,806,135
+       switch #a11y-receipts @297,182,806,20 lb="Read receipts" ck=false tab
+        generic @297,182,36,20
+         generic #a11y-receipts:pre @300,192,0,0
+         generic #a11y-receipts:knob @300,185,14,14
+         generic #a11y-receipts:post @314,192,16,0
+        text @341,182.5,98.16,19 t="Read receipts"
+       text #a11y-paragraph @297,210,520,38 t="A screen reader reads this paragraph as one node. The line can wrap and some words can be bold, but the sentence is still read in order."
+       text @297,256,806,16 t="Contact name"
+       generic @297,280,520,37
+        textbox #a11y-name @297,280,337,37 lb="Contact name" v="Ada Lovelace" sel=[4,12] caret=12 foc tab sc=0,0,0,0 end
+        button #a11y-select @642,280.5,175,36 lb="Fill and select surname" tab
+         text @658,290.5,143,16 t="Fill and select surname"
+     generic @280,346,840,149
+      heading @297,363,806,19 t="Live messages"
+      generic @297,394,806,84
+       generic @297,394,806,36
+        button #a11y-next @297,394,123.11,36 lb="Send next part" dis
+         text @313,404,91.11,16 t="Send next part" dis
+        button #a11y-reset @428.11,394,101.7,36 lb="Reset reply" tab
+         text @444.11,404,69.7,16 t="Reset reply"
+        button #a11y-connection @537.82,394,152.42,36 lb="Restore connection" tab
+         text @553.82,404,120.42,16 t="Restore connection"
+       generic @297,438,806,16
+        text @297,438,130,16 t="Polite reply"
+        text #a11y-reply @435,438,272.63,16 t="The report is ready. Two files were checked."
+       generic @297,462,806,16
+        text @297,462,130,16 t="Assertive status"
+        text #a11y-status @435,462,99.99,16 t="Connection lost."
+     generic @280,507,840,239
+      heading @297,524,806,19 t="Ten thousand rows"
+      generic @297,555,806,174
+       generic @297,555,806,36
+        text @297,565,655.98,16 t="Each row exposes its position in the full list."
+        button #a11y-jump @960.98,555,142.02,36 lb="Jump to row 7001" tab
+         text @976.98,565,110.02,16 t="Jump to row 7001"
+       generic @297,599,806,130 sc=0,224000,0,319872
+        list #a11y-rows @298,-223400,804,320000 lb="Sample rows" ls=10000,6992,7011
+         listitem #a11y-row-6993 @298,344,804,32 lb="Sample row 6993" t="Sample row 6993" i=6992
+         listitem #a11y-row-6994 @298,376,804,32 lb="Sample row 6994" t="Sample row 6994" i=6993
+         listitem #a11y-row-6995 @298,408,804,32 lb="Sample row 6995" t="Sample row 6995" i=6994
+         listitem #a11y-row-6996 @298,440,804,32 lb="Sample row 6996" t="Sample row 6996" i=6995
+         listitem #a11y-row-6997 @298,472,804,32 lb="Sample row 6997" t="Sample row 6997" i=6996
+         listitem #a11y-row-6998 @298,504,804,32 lb="Sample row 6998" t="Sample row 6998" i=6997
+         listitem #a11y-row-6999 @298,536,804,32 lb="Sample row 6999" t="Sample row 6999" i=6998
+         listitem #a11y-row-7000 @298,568,804,32 lb="Sample row 7000" t="Sample row 7000" i=6999
+         listitem #a11y-row-7001 @298,600,804,32 lb="Sample row 7001" t="Sample row 7001" i=7000
+         listitem #a11y-row-7002 @298,632,804,32 lb="Sample row 7002" t="Sample row 7002" i=7001
+         listitem #a11y-row-7003 @298,664,804,32 lb="Sample row 7003" t="Sample row 7003" i=7002
+         listitem #a11y-row-7004 @298,696,804,32 lb="Sample row 7004" t="Sample row 7004" i=7003
+         listitem #a11y-row-7005 @298,728,804,32 lb="Sample row 7005" t="Sample row 7005" i=7004
+         listitem #a11y-row-7006 @298,760,804,32 lb="Sample row 7006" t="Sample row 7006" i=7005
+         listitem #a11y-row-7007 @298,792,804,32 lb="Sample row 7007" t="Sample row 7007" i=7006
+         listitem #a11y-row-7008 @298,824,804,32 lb="Sample row 7008" t="Sample row 7008" i=7007
+         listitem #a11y-row-7009 @298,856,804,32 lb="Sample row 7009" t="Sample row 7009" i=7008
+         listitem #a11y-row-7010 @298,888,804,32 lb="Sample row 7010" t="Sample row 7010" i=7009
+         listitem #a11y-row-7011 @298,920,804,32 lb="Sample row 7011" t="Sample row 7011" i=7010
+         listitem #a11y-row-7012 @298,952,804,32 lb="Sample row 7012" t="Sample row 7012" i=7011

@@ -7,7 +7,7 @@
 //! It needs a display and a window server, so it is ignored by `cargo test`:
 //! `scripts/key-smoke.sh` builds and runs it. The pasteboard is not touched.
 //!
-//! Each case starts the gallery again, goes to the Text fields page and plays its steps, so
+//! Each case starts the gallery again, opens on the Text fields page and plays its steps, so
 //! a failure names the keys that went wrong.
 
 use std::path::{Path, PathBuf};
@@ -36,8 +36,11 @@ impl Drop for Scratch {
     }
 }
 
+/// The gallery, opening on the Text fields page.
 fn gallery() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_weft-gallery"))
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_weft-gallery"));
+    cmd.args(["--page", "engine-fields"]);
+    cmd
 }
 
 /// The element with this key, anywhere in the tree.
@@ -69,7 +72,7 @@ fn middle(tree: &Value, key: &str) -> (f64, f64) {
 /// The tree of the Text fields page as the gallery lays it out headless, for the places to click.
 fn page_tree(dir: &Scratch) -> Value {
     let script = dir.path("page.weft");
-    std::fs::write(&script, "press nav-fields\nsettle\n").expect("a script");
+    std::fs::write(&script, "settle\n").expect("a script");
     let out = gallery()
         .arg("--script")
         .arg(&script)
@@ -127,8 +130,7 @@ fn click(tree: &Value, key: &str) -> String {
 fn keys_reach_the_fields() {
     let dir = Scratch::new();
     let page = page_tree(&dir);
-    // The page, then the one-line field, as a person would.
-    let to_name = format!("{}{}", click(&page, "nav-fields"), click(&page, "name"));
+    let to_name = click(&page, "name");
 
     // One-line field: letters, space, Backspace, the arrows, Cmd+A, Enter.
     let mut steps = format!("{to_name}type ab c\n");
@@ -216,19 +218,15 @@ fn keys_reach_the_fields() {
     let tree = play(
         &dir,
         "limit",
-        &format!(
-            "{}{}type hello world again\n",
-            click(&page, "nav-fields"),
-            click(&page, "short")
-        ),
+        &format!("{}type hello world again\n", click(&page, "short")),
     );
     assert_eq!(value(&tree, "short"), "hello world ", "max_len(12)");
 
-    // A field that is not in focus takes nothing: with no click the keys go to the page.
+    // A field that is not in focus takes nothing: after a click beside them the keys go to the page.
     let tree = play(
         &dir,
         "no-focus",
-        &format!("{}type abc\n", click(&page, "nav-fields")),
+        &format!("{}type abc\n", click(&page, "top-bar-title")),
     );
     assert_eq!(value(&tree, "name"), "", "nothing has the focus");
 }
@@ -238,14 +236,13 @@ fn keys_reach_the_fields() {
 fn lines_reach_the_areas() {
     let dir = Scratch::new();
     let page = page_tree(&dir);
-    let nav = click(&page, "nav-fields");
 
     // A text area: Cmd+Down is the end, Enter and Shift+Enter each start a line.
     let tree = play(
         &dir,
         "area",
         &format!(
-            "{nav}{}key ArrowDown cmd\nkey Enter\ntype A\nkey Enter shift\ntype B\n",
+            "{}key ArrowDown cmd\nkey Enter\ntype A\nkey Enter shift\ntype B\n",
             click(&page, "bio")
         ),
     );
@@ -256,7 +253,7 @@ fn lines_reach_the_areas() {
     );
 
     // The message box: Shift+Enter starts a line, Enter sends it.
-    let to_message = format!("{nav}{}", click(&page, "message"));
+    let to_message = click(&page, "message");
     let tree = play(
         &dir,
         "draft",

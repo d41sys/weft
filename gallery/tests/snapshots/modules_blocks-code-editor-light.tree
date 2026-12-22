@@ -1,0 +1,743 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="334 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2380
+   navigation #nav @21,133,230,3126 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,0
+    button #nav:group:modules @21,673,230,32 lb="Modules" tab
+     text @31,681,188,16 t="Modules"
+     image @227,682,14,14 deco
+    generic #nav:group:modules:wrap @21,707,230,2480
+     generic #nav:group:modules:body @21,707,230,2480
+      link #nav:/modules/code-block @21,707,230,32 lb="CodeBlock" tab
+       text @47,715,194,16 t="CodeBlock"
+      link #nav:/modules/kbar @21,741,230,32 lb="Kbar" tab
+       text @47,749,194,16 t="Kbar"
+      link #nav:/modules/mega-menu @21,775,230,32 lb="MegaMenu" tab
+       text @47,783,194,16 t="MegaMenu"
+      link #nav:/modules/heading-nav @21,809,230,32 lb="HeadingNav" tab
+       text @47,817,194,16 t="HeadingNav"
+      link #nav:/modules/heading-link @21,843,230,32 lb="HeadingLink" tab
+       text @47,851,194,16 t="HeadingLink"
+      link #nav:/modules/chat-message @21,877,230,32 lb="ChatMessage" tab
+       text @47,885,194,16 t="ChatMessage"
+      link #nav:/modules/composer @21,911,230,32 lb="Composer" tab
+       text @47,919,194,16 t="Composer"
+      link #nav:/modules/conversation-item @21,945,230,32 lb="ConversationItem" tab
+       text @47,953,194,16 t="ConversationItem"
+      link #nav:/modules/typing-indicator @21,979,230,32 lb="TypingIndicator" tab
+       text @47,987,194,16 t="TypingIndicator"
+      link #nav:/modules/workspace @21,1013,230,32 lb="Workspace" tab
+       text @47,1021,194,16 t="Workspace"
+      link #nav:/modules/ai-mascot @21,1047,230,32 lb="AiMascot" tab
+       text @47,1055,194,16 t="AiMascot"
+      link #nav:/modules/mascot-panel @21,1081,230,32 lb="MascotPanel" tab
+       text @47,1089,194,16 t="MascotPanel"
+      link #nav:/modules/working-indicator @21,1115,230,32 lb="WorkingIndicator" tab
+       text @47,1123,194,16 t="WorkingIndicator"
+      link #nav:/modules/voice-visualizer @21,1149,230,32 lb="VoiceVisualizer" tab
+       text @47,1157,194,16 t="VoiceVisualizer"
+      link #nav:/modules/reaction-bar @21,1183,230,32 lb="ReactionBar" tab
+       text @47,1191,194,16 t="ReactionBar"
+      link #nav:/modules/share-button @21,1217,230,32 lb="ShareButton" tab
+       text @47,1225,194,16 t="ShareButton"
+      link #nav:/modules/social-links @21,1251,230,32 lb="SocialLinks" tab
+       text @47,1259,194,16 t="SocialLinks"
+      link #nav:/modules/map @21,1285,230,32 lb="Map" tab
+       text @47,1293,194,16 t="Map"
+      link #nav:/modules/canvas @21,1319,230,32 lb="Canvas" tab
+       text @47,1327,194,16 t="Canvas"
+      link #nav:/modules/scene @21,1353,230,32 lb="Scene" tab
+       text @47,1361,194,16 t="Scene"
+      link #nav:/modules/calendar @21,1387,230,32 lb="Calendar" tab
+       text @47,1395,194,16 t="Calendar"
+      link #nav:/modules/rich-text-editor @21,1421,230,32 lb="RichTextEditor" tab
+       text @47,1429,194,16 t="RichTextEditor"
+      link #nav:/modules/media-library @21,1455,230,32 lb="MediaLibrary" tab
+       text @47,1463,194,16 t="MediaLibrary"
+      link #nav:/modules/media-upload @21,1489,230,32 lb="MediaUpload" tab
+       text @47,1497,194,16 t="MediaUpload"
+      link #nav:/modules/mdx @21,1523,230,32 lb="MDX" tab
+       text @47,1531,194,16 t="MDX"
+      link #nav:/modules/meta @21,1557,230,32 lb="Meta" tab
+       text @47,1565,194,16 t="Meta"
+      link #nav:/modules/schema @21,1591,230,32 lb="Schema" tab
+       text @47,1599,194,16 t="Schema"
+      link #nav:/modules/code-editor @21,1625,230,32 lb="CodeEditor" tab
+       text @47,1633,194,16 t="CodeEditor"
+      link #nav:/modules/terminal @21,1659,230,32 lb="Terminal" tab
+       text @47,1667,194,16 t="Terminal"
+      link #nav:/modules/inspector @21,1693,230,32 lb="Inspector" tab
+       text @47,1701,194,16 t="Inspector"
+      link #nav:/modules/node-graph @21,1727,230,32 lb="NodeGraph" tab
+       text @47,1735,194,16 t="NodeGraph"
+      link #nav:/modules/schematic @21,1761,230,32 lb="Schematic" tab
+       text @47,1769,194,16 t="Schematic"
+      link #nav:/modules/kanban-board @21,1795,230,32 lb="KanbanBoard" tab
+       text @47,1803,194,16 t="KanbanBoard"
+      link #nav:/modules/annunciator @21,1829,230,32 lb="Annunciator" tab
+       text @47,1837,194,16 t="Annunciator"
+      link #nav:/modules/api-key-manager @21,1863,230,32 lb="ApiKeyManager" tab
+       text @47,1871,194,16 t="ApiKeyManager"
+      link #nav:/modules/model-selector @21,1897,230,32 lb="ModelSelector" tab
+       text @47,1905,194,16 t="ModelSelector"
+      link #nav:/modules/workspace-switcher @21,1931,230,32 lb="WorkspaceSwitcher" tab
+       text @47,1939,194,16 t="WorkspaceSwitcher"
+      link #nav:/modules/changelog-feed @21,1965,230,32 lb="ChangelogFeed" tab
+       text @47,1973,194,16 t="ChangelogFeed"
+      link #nav:/modules/wizard @21,1999,230,32 lb="Wizard" tab
+       text @47,2007,194,16 t="Wizard"
+      link #nav:/modules/questionnaire @21,2033,230,32 lb="Questionnaire" tab
+       text @47,2041,194,16 t="Questionnaire"
+      link #nav:/modules/query-builder @21,2067,230,32 lb="QueryBuilder" tab
+       text @47,2075,194,16 t="QueryBuilder"
+      link #nav:/modules/cron-builder @21,2101,230,32 lb="CronBuilder" tab
+       text @47,2109,194,16 t="CronBuilder"
+      link #nav:/modules/equalizer @21,2135,230,32 lb="Equalizer" tab
+       text @47,2143,194,16 t="Equalizer"
+      link #nav:/modules/payment-method-card @21,2169,230,32 lb="PaymentMethodCard" tab
+       text @47,2177,194,16 t="PaymentMethodCard"
+      link #nav:/modules/team-roster @21,2203,230,32 lb="TeamRoster" tab
+       text @47,2211,194,16 t="TeamRoster"
+      link #nav:/modules/feature-matrix @21,2237,230,32 lb="FeatureMatrix" tab
+       text @47,2245,194,16 t="FeatureMatrix"
+      link #nav:/modules/pricing-table @21,2271,230,32 lb="PricingTable" tab
+       text @47,2279,194,16 t="PricingTable"
+      link #nav:/modules/notification-center @21,2305,230,32 lb="NotificationCenter" tab
+       text @47,2313,194,16 t="NotificationCenter"
+      link #nav:/modules/comment-thread @21,2339,230,32 lb="CommentThread" tab
+       text @47,2347,194,16 t="CommentThread"
+      link #nav:/modules/hotkey-sheet @21,2373,230,32 lb="HotkeySheet" tab
+       text @47,2381,194,16 t="HotkeySheet"
+      link #nav:/modules/zoom-pan @21,2407,230,32 lb="ZoomPan" tab
+       text @47,2415,194,16 t="ZoomPan"
+      link #nav:/modules/waveform @21,2441,230,32 lb="Waveform" tab
+       text @47,2449,194,16 t="Waveform"
+      link #nav:/modules/peer-cursor @21,2475,230,32 lb="PeerCursor" tab
+       text @47,2483,194,16 t="PeerCursor"
+      link #nav:/modules/plan-annotator @21,2509,230,32 lb="PlanAnnotator" tab
+       text @47,2517,194,16 t="PlanAnnotator"
+      link #nav:/modules/prototype-pin-stage @21,2543,230,32 lb="PrototypePinStage" tab
+       text @47,2551,194,16 t="PrototypePinStage"
+      link #nav:/modules/gen-ui-renderer @21,2577,230,32 lb="GenUiRenderer" tab
+       text @47,2585,194,16 t="GenUiRenderer"
+      link #nav:/modules/coworker-queue @21,2611,230,32 lb="CoworkerQueue" tab
+       text @47,2619,194,16 t="CoworkerQueue"
+      link #nav:/modules/reasoning-card @21,2645,230,32 lb="ReasoningCard" tab
+       text @47,2653,194,16 t="ReasoningCard"
+      link #nav:/modules/tool-call-card @21,2679,230,32 lb="ToolCallCard" tab
+       text @47,2687,194,16 t="ToolCallCard"
+      link #nav:/modules/agent-chat @21,2713,230,32 lb="AgentChat" tab
+       text @47,2721,194,16 t="AgentChat"
+      link #nav:/modules/source-citation @21,2747,230,32 lb="SourceCitation" tab
+       text @47,2755,194,16 t="SourceCitation"
+      link #nav:/modules/inline-citation-card @21,2781,230,32 lb="InlineCitationCard" tab
+       text @47,2789,194,16 t="InlineCitationCard"
+      link #nav:/modules/agent-handoff-card @21,2815,230,32 lb="AgentHandoffCard" tab
+       text @47,2823,194,16 t="AgentHandoffCard"
+      link #nav:/modules/agent-fleet @21,2849,230,32 lb="AgentFleet" tab
+       text @47,2857,194,16 t="AgentFleet"
+      link #nav:/modules/autonomy-dial @21,2883,230,32 lb="AutonomyDial" tab
+       text @47,2891,194,16 t="AutonomyDial"
+      link #nav:/modules/checkpoint-bar @21,2917,230,32 lb="CheckpointBar" tab
+       text @47,2925,194,16 t="CheckpointBar"
+      link #nav:/modules/test-results-panel @21,2951,230,32 lb="TestResultsPanel" tab
+       text @47,2959,194,16 t="TestResultsPanel"
+      link #nav:/modules/prompt-grid @21,2985,230,32 lb="PromptGrid" tab
+       text @47,2993,194,16 t="PromptGrid"
+      link #nav:/modules/mcp-catalog-card @21,3019,230,32 lb="McpCatalogCard" tab
+       text @47,3027,194,16 t="McpCatalogCard"
+      link #nav:/modules/transaction-ledger @21,3053,230,32 lb="TransactionLedger" tab
+       text @47,3061,194,16 t="TransactionLedger"
+      link #nav:/modules/status-bar @21,3087,230,32 lb="StatusBar" tab
+       text @47,3095,194,16 t="StatusBar"
+      link #nav:/modules/window-titlebar @21,3121,230,32 lb="WindowTitlebar" tab
+       text @47,3129,194,16 t="WindowTitlebar"
+      link #nav:/modules/settings-blocks @21,3155,230,32 lb="SettingsBlocks" tab
+       text @47,3163,194,16 t="SettingsBlocks"
+    button #nav:group:blocks @21,3189,230,32 lb="Blocks" tab
+     text @31,3197,188,16 t="Blocks"
+     image @227,3198,14,14 deco
+    generic #nav:group:blocks:wrap @21,3223,230,0
+    button #nav:group:engine @21,3225,230,32 lb="Engine" tab
+     text @31,3233,188,16 t="Engine"
+     image @227,3234,14,14 deco
+    generic #nav:group:engine:wrap @21,3259,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Modules / CodeEditor"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,1658.4
+   generic #content-top @272,60,816,0
+   generic @272,60,816,2486.4
+    generic #page-code-editor @280,68,800,2470.4
+     generic @280,68,800,92
+      heading @280,68,800,34 t="CodeEditor"
+      text @280,110,800,22 t="A monospace code editor with line numbers and an interactive multi-cell Notebook."
+      generic @280,140,800,20
+       generic @280,140,63.6,20
+        text @289,143.5,45.6,13 t="Modules"
+       text @351.6,142,136,16 t="weft_kit::CodeEditor"
+       text @495.6,142,122.4,16 t="weft_kit::Notebook"
+     generic #code-editor-edit @280,184,800,461
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Editable"
+       text @301,229,758,18 t="The caret's line is tinted and its number strong; the bracket that pairs with the one beside the caret is marked."
+      generic @301,259,758,247
+       generic @301,259,758,247
+        group #code-editor-main @301,259,758,221 lb="main.rs"
+         generic @302,260,756,37
+          generic @302,260,756,36
+           image @314,271.5,13,13 deco
+           text @335,271.5,24.81,13 t="Rust"
+           text @367.81,271.5,34.51,13 t="9 lines"
+           text @410.32,271.5,47.43,13 t="4 spaces"
+           generic @465.75,278,554.25,0
+           button #code-editor-main:copy @1028,266,24,24 lb="Copy code" tab
+            image @1033,271,14,14 deco
+          generic @302,296,756,1
+         generic @302,297,756,182
+          generic @302,297,756,182
+           generic #code-editor-main:line:0 @302,307,756,18
+            generic @302,307,29,18
+             text @316.2,309.5,6.8,13 t="1"
+            generic #code-editor-main:line:0:code @331,307,727,18
+             text @343,307,647,18 t="fn main() {"
+           generic #code-editor-main:line:1 @302,325,756,18
+            generic @302,325,29,18
+             text @316.2,327.5,6.8,13 t="2"
+            generic #code-editor-main:line:1:code @331,325,727,18
+             text @343,325,647,18 t="    let names = [\"weft\", \"kit\"];"
+             generic @345,325,1,18
+              generic @345,325,1,18
+           generic #code-editor-main:line:2 @302,343,756,18
+            generic @302,343,29,18
+             text @316.2,345.5,6.8,13 t="3"
+            generic #code-editor-main:line:2:code @331,343,727,18
+             text @343,343,647,18 t="    for name in names {"
+             generic @345,343,1,18
+              generic @345,343,1,18
+           generic #code-editor-main:line:3 @302,361,756,18
+            generic @302,361,29,18
+             text @316.2,363.5,6.8,13 t="4"
+            generic #code-editor-main:line:3:code @331,361,727,18
+             text @343,361,647,18 t="        if name.len() > 3 {"
+             generic @345,361,1,18
+              generic @345,361,1,18
+             generic @345,361,40.18,18
+              text @345,361,40.18,18 t="    ."
+              generic @377.14,361,8.04,18
+               text @377.14,361,8.04,18 t="."
+               generic @377.14,361,1,18
+           generic #code-editor-main:line:4 @302,379,756,18
+            generic #code-editor-main:active @302,379,756,18
+            generic @302,379,29,18
+             text @316.2,381.5,6.8,13 t="5"
+            generic #code-editor-main:line:4:code @331,379,727,18
+             text @343,379,647,18 t="            println!(\"Hello, {name}!\");"
+             generic @345,379,1,18
+              generic @345,379,1,18
+             generic @345,379,40.18,18
+              text @345,379,40.18,18 t="    ."
+              generic @377.14,379,8.04,18
+               text @377.14,379,8.04,18 t="."
+               generic @377.14,379,1,18
+             generic @345,379,72.33,18
+              text @345,379,72.33,18 t="        ."
+              generic @409.29,379,8.04,18
+               text @409.29,379,8.04,18 t="."
+               generic @409.29,379,1,18
+           generic #code-editor-main:line:5 @302,397,756,18
+            generic @302,397,29,18
+             text @316.2,399.5,6.8,13 t="6"
+            generic #code-editor-main:line:5:code @331,397,727,18
+             text @343,397,647,18 t="        }"
+             generic @345,397,1,18
+              generic @345,397,1,18
+             generic @345,397,40.18,18
+              text @345,397,40.18,18 t="    ."
+              generic @377.14,397,8.04,18
+               text @377.14,397,8.04,18 t="."
+               generic @377.14,397,1,18
+           generic #code-editor-main:line:6 @302,415,756,18
+            generic @302,415,29,18
+             text @316.2,417.5,6.8,13 t="7"
+            generic #code-editor-main:line:6:code @331,415,727,18
+             text @343,415,647,18 t="    }"
+             generic @345,415,1,18
+              generic @345,415,1,18
+           generic #code-editor-main:line:7 @302,433,756,18
+            generic @302,433,29,18
+             text @316.2,435.5,6.8,13 t="8"
+            generic #code-editor-main:line:7:code @331,433,727,18
+             text @343,433,647,18 t="}"
+           generic #code-editor-main:line:8 @302,451,756,18
+            generic @302,451,29,18
+             text @316.2,453.5,6.8,13 t="9"
+            generic #code-editor-main:line:8:code @331,451,727,18
+             text @343,451,647,18 t="// done"
+          generic @331,297,1,182
+          generic @1002,297,56,182
+           image @1002,297,56,56 deco trim_end=1 trim_start=0
+           image @1002,297,56,56 deco trim_end=1 trim_start=0
+          textbox #code-editor-main:input @343,307,647,162 lb="main.rs" v="fn main() {\n    let names = [\"weft\", \"kit\"];\n    for name in names {\n        if name.len() > 3 {\n            println!(\"Hello, {name}!\");\n        }\n    }\n}\n// done" sel=[135,135] caret=135 multi foc tab sc=0,0,0,0 end
+        text #code-editor-count @301,488,758,18 t="9 lines, 162 characters"
+      generic @301,518,758,58
+       generic @301,518,758,36
+        text @301,518,6.06,36 t="•"
+        text @315.06,518,743.94,36 t="Code stays highlighted while you edit. Long lines wrap, indent guides mark each level, and the active-line tint slides as you move the caret."
+       generic @301,558,758,18
+        text @301,558,6.06,18 t="•"
+        text @315.06,558,743.94,18 t="The selection takes the theme's selection colour; the minimap shows a bar per line, the caret's in the accent."
+      generic #code-editor-edit:code @301,588,758,36
+       button #code-editor-edit:code:header @301,588,758,36 lb="Code" tab
+        image #code-editor-edit:code:header:chevron @313,599,14,14 deco
+        text @335,598,712,16 t="Code"
+       generic #code-editor-edit:code:wrap @301,624,758,0
+     generic #code-editor-read-only @280,669,800,343
+      generic @301,690,758,42
+       heading @301,690,758,22 t="Read only"
+       text @301,714,758,18 t="Read-only mode shows the source highlighted."
+      generic @301,744,758,199
+       group #code-editor-preview @301,744,758,199 lb="save.rs"
+        generic @302,745,756,37
+         generic @302,745,756,36
+          image @314,756.5,13,13 deco
+          text @335,756.5,24.81,13 t="Rust"
+          text @367.81,756.5,33.77,13 t="7 lines"
+          text @409.58,756.5,47.43,13 t="4 spaces"
+          generic @465.01,763,554.99,0
+          button #code-editor-preview:copy @1028,751,24,24 lb="Copy code" tab
+           image @1033,756,14,14 deco
+         generic @302,781,756,1
+        generic @302,782,756,160
+         generic @302,782,756,160
+          generic @302,782,29,160
+           generic @302,792,29,18
+            text @316.2,794.5,6.8,13 t="1"
+           generic @302,810,29,18
+            text @316.2,812.5,6.8,13 t="2"
+           generic @302,828,29,18
+            text @316.2,830.5,6.8,13 t="3"
+           generic @302,846,29,18
+            text @316.2,848.5,6.8,13 t="4"
+           generic @302,864,29,18
+            text @316.2,866.5,6.8,13 t="5"
+           generic @302,882,29,18
+            text @316.2,884.5,6.8,13 t="6"
+           generic @302,900,29,18
+            text @316.2,902.5,6.8,13 t="7"
+          generic @331,782,727,160 sc=0,0,0,0 end
+           generic @331,782,727,146
+            generic #code-editor-preview:line:0 @331,792,727,18
+             generic #code-editor-preview:line:0:code @331,792,196.76,18
+              text @343,792,172.76,18 t="use weft_kit::Button;"
+            generic #code-editor-preview:line:1 @331,810,727,18
+             generic #code-editor-preview:line:1:code @331,810,28,18
+              text @343,810,4,18 t=""
+            generic #code-editor-preview:line:2 @331,828,727,18
+             generic #code-editor-preview:line:2:code @331,828,261.05,18
+              text @343,828,237.05,18 t="fn save(cx: &Cx) -> El<App> {"
+            generic #code-editor-preview:line:3 @331,846,727,18
+             generic #code-editor-preview:line:3:code @331,846,277.12,18
+              text @343,846,253.12,18 t="    Button::new(\"save\", \"Save\")"
+              generic @345,846,1,18
+               generic @345,846,1,18
+            generic #code-editor-preview:line:4 @331,864,727,18
+             generic #code-editor-preview:line:4:code @331,864,429.81,18
+              text @343,864,405.81,18 t="        .on_press(|s: &mut App, _| s.saved = true)"
+              generic @345,864,1,18
+               generic @345,864,1,18
+              generic @345,864,40.18,18
+               text @345,864,40.18,18 t="    ."
+               generic @377.14,864,8.04,18
+                text @377.14,864,8.04,18 t="."
+                generic @377.14,864,1,18
+            generic #code-editor-preview:line:5 @331,882,727,18
+             generic #code-editor-preview:line:5:code @331,882,172.65,18
+              text @343,882,148.65,18 t="        .build(cx)"
+              generic @345,882,1,18
+               generic @345,882,1,18
+              generic @345,882,40.18,18
+               text @345,882,40.18,18 t="    ."
+               generic @377.14,882,8.04,18
+                text @377.14,882,8.04,18 t="."
+                generic @377.14,882,1,18
+            generic #code-editor-preview:line:6 @331,900,727,18
+             generic #code-editor-preview:line:6:code @331,900,36.04,18
+              text @343,900,12.04,18 t="}"
+         generic #code-editor-preview:source @302,782,1,1
+          text @302,782,1,2295 t="use weft_kit::Button;\n\nfn save(cx: &Cx) -> El<App> {\n    Button::new(\"save\", \"Save\")\n        .on_press(|s: &mut App, _| s.saved = true)\n        .build(cx)\n}\n"
+         generic @331,782,1,160
+      generic #code-editor-read-only:code @301,955,758,36
+       button #code-editor-read-only:code:header @301,955,758,36 lb="Code" tab
+        image #code-editor-read-only:code:header:chevron @313,966,14,14 deco
+        text @335,965,712,16 t="Code"
+       generic #code-editor-read-only:code:wrap @301,991,758,0
+     generic #code-editor-plain @280,1036,800,323
+      generic @301,1057,758,22
+       heading @301,1057,758,22 t="Without line numbers"
+      generic @301,1091,758,199
+       group #code-editor-notes @301,1091,758,199 lb="notes.txt"
+        generic @302,1092,756,37
+         generic @302,1092,756,36
+          image @314,1103.5,13,13 deco
+          text @335,1103.5,51,13 t="Plain text"
+          text @394,1103.5,32.61,13 t="1 lines"
+          text @434.61,1103.5,24.69,13 t="Tabs"
+          generic @467.29,1110,552.71,0
+          button #code-editor-notes:copy @1028,1098,24,24 lb="Copy code" tab
+           image @1033,1103,14,14 deco
+         generic @302,1128,756,1
+        generic @302,1129,756,160
+         generic @302,1129,756,160
+          generic @302,1129,756,160 sc=0,0,0,0 end
+           generic @302,1129,756,38
+            generic #code-editor-notes:line:0 @302,1139,756,18
+             generic #code-editor-notes:line:0:code @302,1139,220.87,18
+              text @314,1139,196.87,18 t="Tabs here are real tabs."
+         generic #code-editor-notes:source @302,1129,1,1
+          text @302,1129,1,408 t="Tabs here are real tabs."
+      generic #code-editor-plain:code @301,1302,758,36
+       button #code-editor-plain:code:header @301,1302,758,36 lb="Code" tab
+        image #code-editor-plain:code:header:chevron @313,1313,14,14 deco
+        text @335,1312,712,16 t="Code"
+       generic #code-editor-plain:code:wrap @301,1338,758,0
+     generic #code-editor-notebook @280,1383,800,1155.4
+      generic @301,1404,758,60
+       heading @301,1404,758,22 t="Notebook — interactive code & LaTeX cells"
+       text @301,1428,758,36 t="Multi-cell computational notebook combining syntax-highlighted CodeEditor cells, live Markdown + LaTeX equations, execution gutters, reordering, and multi-MIME outputs (text, Markdown/LaTeX, tables, JSON, errors)."
+      generic @301,1476,758,993.4
+       region #code-editor-nb @301,1476,758,993.4 lb="Interactive computational notebook"
+        generic @302,1477,756,40
+         generic @314,1489,113.34,16
+          generic @314,1493,8,8
+          text @328,1490.5,61.67,13 t="Rust kernel"
+          generic @395.67,1489,31.67,16
+           text @401.67,1490.5,19.67,13 t="Idle"
+         generic @435.34,1497,179.12,0
+         button #code-editor-nb:run-all @622.46,1485,72.12,24 lb="Run all" tab
+          image @630.46,1490,14,14 deco
+          text @650.46,1490.5,36.12,13 t="Run all"
+         button #code-editor-nb:add-code @702.58,1485,64.16,24 lb="Code" tab
+          image @710.58,1490,14,14 deco
+          text @730.58,1490.5,28.16,13 t="Code"
+         button #code-editor-nb:add-md @774.74,1485,91.5,24 lb="Markdown" tab
+          image @782.74,1490,14,14 deco
+          text @802.74,1490.5,55.5,13 t="Markdown"
+         button #code-editor-nb:clear @874.24,1485,88.7,24 lb="Clear outputs" tab
+          text @882.24,1490.5,72.7,13 t="Clear outputs"
+         button #code-editor-nb:restart @970.94,1485,75.06,24 lb="Restart" tab
+          image @978.94,1490,14,14 deco
+          text @998.94,1490.5,39.06,13 t="Restart"
+        generic @302,1517,756,1
+        generic @302,1518,756,950.4
+         generic #code-editor-nb:cell:intro @314,1530,732,198.4
+          generic @315,1531,3,196.4
+          generic @318,1531,727,196.4
+           generic @318,1531,727,32
+            text @326,1540.5,34,13 t="MD"
+            generic @368,1539,67.58,16
+             text @374,1540.5,55.58,13 t="markdown"
+            generic @443.58,1547,432.52,0
+            button #code-editor-nb:edit:0 @884.1,1535,56.9,24 lb="Edit" tab
+             image @892.1,1540,14,14 deco
+             text @912.1,1540.5,20.9,13 t="Edit"
+            button #code-editor-nb:down:0 @949,1535,24,24 lb="Move cell down" tab
+             image @954,1540,14,14 deco
+            button #code-editor-nb:fold:0 @981,1535,24,24 lb="Collapse cell" tab
+             image @986,1540,14,14 deco
+            button #code-editor-nb:del:0 @1013,1535,24,24 lb="Delete cell" tab
+             image @1018,1540,14,14 deco
+           generic @318,1563,727,1
+           generic @318,1564,727,163.4
+            generic #code-editor-nb:md-view:0 @334,1576,695,139.4
+             heading #code-editor-nb:md-view:0/b1 @334,1576,695,26 t="Numerical Quadrature Lab"
+             text #code-editor-nb:md-view:0/b2 @334,1614,695,45 t="We approximate the Gaussian integral I = ∫_(−∞)^∞ e^(−x²) dx using composite midpoint sampling and compare against the exact value:"
+             image #code-editor-nb:md-view:0/b3 @334,1671,695,44.4 lb="\\boxed{I = \\sqrt{\\pi} \\approx 1.77245385} \\tag{1}" sc=0,0,0,0 end
+              generic #code-editor-nb:md-view:0/b3/set @334,1677,695,32.4
+               generic @334,1693.2,260.43,0
+               generic @594.43,1677,160.41,32.4
+                generic @594.43,1677,160.41,32.4
+                 generic @601.47,1681.8,146.33,24.81
+                  text @601.47,1685.9,5.5,20.7 t="I"
+                  generic @606.97,1702.29,4.8,0
+                  text @611.77,1685.9,9.83,20.7 t="="
+                  generic @621.6,1702.29,4.8,0
+                  generic @626.4,1681.8,19.11,24.81
+                   image @626.4,1681.8,9.49,24.81 deco
+                   generic @635.88,1681.8,9.62,24.81
+                    generic @635.88,1681.8,9.62,1
+                    generic @635.88,1685.9,9.62,20.7
+                     text @635.88,1685.9,9.62,20.7 t="π"
+                  generic @645.51,1702.29,4.8,0
+                  text @650.3,1685.9,9.83,20.7 t="≈"
+                  generic @660.14,1702.29,4.8,0
+                  text @664.93,1685.9,82.87,20.7 t="1.77245385"
+               generic @754.84,1693.2,260.43,0
+               text @1015.28,1685.7,13.72,15 t="(1)"
+         generic #code-editor-nb:cell:quad @314,1740.4,732,406
+          generic @315,1741.4,3,404
+          generic @318,1741.4,727,404
+           generic @318,1741.4,727,32
+            text @326,1750.9,34,13 t="[1]"
+            generic @368,1749.4,33.34,16
+             text @374,1750.9,21.34,13 t="rust"
+            generic @409.34,1757.4,434.92,0
+            button #code-editor-nb:run:1 @852.27,1745.4,56.73,24 lb="Run" tab
+             image @860.27,1750.4,14,14 deco
+             text @880.27,1750.9,20.73,13 t="Run"
+            button #code-editor-nb:up:1 @917,1745.4,24,24 lb="Move cell up" tab
+             image @922,1750.4,14,14 deco
+            button #code-editor-nb:down:1 @949,1745.4,24,24 lb="Move cell down" tab
+             image @954,1750.4,14,14 deco
+            button #code-editor-nb:fold:1 @981,1745.4,24,24 lb="Collapse cell" tab
+             image @986,1750.4,14,14 deco
+            button #code-editor-nb:del:1 @1013,1745.4,24,24 lb="Delete cell" tab
+             image @1018,1750.4,14,14 deco
+           generic @318,1773.4,727,1
+           generic @318,1774.4,727,239
+            group #code-editor-nb:ed:1 @326,1782.4,711,223 lb="quad"
+             generic @327,1783.4,709,37
+              generic @327,1783.4,709,36
+               image @339,1794.9,13,13 deco
+               text @360,1794.9,24.81,13 t="Rust"
+               text @392.81,1794.9,34.53,13 t="8 lines"
+               text @435.34,1794.9,47.43,13 t="4 spaces"
+               generic @490.77,1801.4,507.23,0
+               button #code-editor-nb:ed:1:copy @1006,1789.4,24,24 lb="Copy code" tab
+                image @1011,1794.4,14,14 deco
+              generic @327,1819.4,709,1
+             generic @327,1820.4,709,184
+              generic @327,1820.4,709,164
+               generic #code-editor-nb:ed:1:line:0 @327,1830.4,709,18
+                generic @327,1830.4,29,18
+                 text @341.2,1832.9,6.8,13 t="1"
+                generic #code-editor-nb:ed:1:line:0:code @356,1830.4,680,18
+                 text @368,1830.4,656,18 t="fn gaussian_midpoint(n: usize, bound: f64) -> f64 {"
+               generic #code-editor-nb:ed:1:line:1 @327,1848.4,709,18
+                generic @327,1848.4,29,18
+                 text @341.2,1850.9,6.8,13 t="2"
+                generic #code-editor-nb:ed:1:line:1:code @356,1848.4,680,18
+                 text @368,1848.4,656,18 t="    let h = (2.0 * bound) / n as f64;"
+                 generic @370,1848.4,1,18
+                  generic @370,1848.4,1,18
+               generic #code-editor-nb:ed:1:line:2 @327,1866.4,709,18
+                generic @327,1866.4,29,18
+                 text @341.2,1868.9,6.8,13 t="3"
+                generic #code-editor-nb:ed:1:line:2:code @356,1866.4,680,18
+                 text @368,1866.4,656,18 t="    (0..n).map(|i| {"
+                 generic @370,1866.4,1,18
+                  generic @370,1866.4,1,18
+               generic #code-editor-nb:ed:1:line:3 @327,1884.4,709,18
+                generic @327,1884.4,29,18
+                 text @341.2,1886.9,6.8,13 t="4"
+                generic #code-editor-nb:ed:1:line:3:code @356,1884.4,680,18
+                 text @368,1884.4,656,18 t="        let x = -bound + (i as f64 + 0.5) * h;"
+                 generic @370,1884.4,1,18
+                  generic @370,1884.4,1,18
+                 generic @370,1884.4,40.18,18
+                  text @370,1884.4,40.18,18 t="    ."
+                  generic @402.14,1884.4,8.04,18
+                   text @402.14,1884.4,8.04,18 t="."
+                   generic @402.14,1884.4,1,18
+               generic #code-editor-nb:ed:1:line:4 @327,1902.4,709,18
+                generic @327,1902.4,29,18
+                 text @341.2,1904.9,6.8,13 t="5"
+                generic #code-editor-nb:ed:1:line:4:code @356,1902.4,680,18
+                 text @368,1902.4,656,18 t="        (-x * x).exp() * h"
+                 generic @370,1902.4,1,18
+                  generic @370,1902.4,1,18
+                 generic @370,1902.4,40.18,18
+                  text @370,1902.4,40.18,18 t="    ."
+                  generic @402.14,1902.4,8.04,18
+                   text @402.14,1902.4,8.04,18 t="."
+                   generic @402.14,1902.4,1,18
+               generic #code-editor-nb:ed:1:line:5 @327,1920.4,709,18
+                generic @327,1920.4,29,18
+                 text @341.2,1922.9,6.8,13 t="6"
+                generic #code-editor-nb:ed:1:line:5:code @356,1920.4,680,18
+                 text @368,1920.4,656,18 t="    }).sum()"
+                 generic @370,1920.4,1,18
+                  generic @370,1920.4,1,18
+               generic #code-editor-nb:ed:1:line:6 @327,1938.4,709,18
+                generic @327,1938.4,29,18
+                 text @341.2,1940.9,6.8,13 t="7"
+                generic #code-editor-nb:ed:1:line:6:code @356,1938.4,680,18
+                 text @368,1938.4,656,18 t="}"
+               generic #code-editor-nb:ed:1:line:7 @327,1956.4,709,18
+                generic @327,1956.4,29,18
+                 text @341.2,1958.9,6.8,13 t="8"
+                generic #code-editor-nb:ed:1:line:7:code @356,1956.4,680,18
+                 text @368,1956.4,656,18 t="println!(\"I(64) = {:.8}\", gaussian_midpoint(64, 5.0));"
+              generic @356,1820.4,1,184
+              textbox #code-editor-nb:ed:1:input @368,1830.4,656,164 lb="quad" v="fn gaussian_midpoint(n: usize, bound: f64) -> f64 {\n    let h = (2.0 * bound) / n as f64;\n    (0..n).map(|i| {\n        let x = -bound + (i as f64 + 0.5) * h;\n        (-x * x).exp() * h\n    }).sum()\n}\nprintln!(\"I(64) = {:.8}\", gaussian_midpoint(64, 5.0));" sel=[254,254] caret=254 multi tab sc=0,0,0,0 end
+           generic @318,2013.4,727,1
+           generic @318,2014.4,727,131
+            text #code-editor-nb:out:1:0 @330,2022.4,703,18 t="I(64) = 1.77245385 (abs error: 1.4e-12)"
+            generic #code-editor-nb:out:1:1 @330,2048.4,703,89
+             generic @331,2049.4,701,21
+              text @339,2053.4,234.73,13 t="Samples (N)"
+              text @581.73,2053.4,215.26,13 t="Estimate"
+              text @804.99,2053.4,219.01,13 t="Abs Error"
+             generic @331,2070.4,701,1
+             generic @331,2071.4,701,21
+              text @339,2075.4,191.27,13 t="16"
+              text @538.27,2075.4,245.67,13 t="1.77245012"
+              text @791.93,2075.4,232.07,13 t="3.73e-06"
+             generic @331,2092.4,701,1
+             generic @331,2093.4,701,21
+              text @339,2097.4,191.27,13 t="32"
+              text @538.27,2097.4,245.67,13 t="1.77245385"
+              text @791.93,2097.4,232.07,13 t="2.10e-10"
+             generic @331,2114.4,701,1
+             generic @331,2115.4,701,21
+              text @339,2119.4,191.27,13 t="64"
+              text @538.27,2119.4,245.67,13 t="1.77245385"
+              text @791.93,2119.4,232.07,13 t="1.40e-12"
+         generic #code-editor-nb:cell:summary @314,2158.4,732,298
+          generic @315,2159.4,3,296
+          generic @318,2159.4,727,296
+           generic @318,2159.4,727,32
+            text @326,2168.9,34,13 t="[2]"
+            generic @368,2167.4,34.27,16
+             text @374,2168.9,22.27,13 t="json"
+            generic @410.27,2175.4,465.99,0
+            button #code-editor-nb:run:2 @884.27,2163.4,56.73,24 lb="Run" tab
+             image @892.27,2168.4,14,14 deco
+             text @912.27,2168.9,20.73,13 t="Run"
+            button #code-editor-nb:up:2 @949,2163.4,24,24 lb="Move cell up" tab
+             image @954,2168.4,14,14 deco
+            button #code-editor-nb:fold:2 @981,2163.4,24,24 lb="Collapse cell" tab
+             image @986,2168.4,14,14 deco
+            button #code-editor-nb:del:2 @1013,2163.4,24,24 lb="Delete cell" tab
+             image @1018,2168.4,14,14 deco
+           generic @318,2191.4,727,1
+           generic @318,2192.4,727,179
+            group #code-editor-nb:ed:2 @326,2200.4,711,163 lb="summary"
+             generic @327,2201.4,709,37
+              generic @327,2201.4,709,36
+               image @339,2212.9,13,13 deco
+               text @360,2212.9,30.82,13 t="JSON"
+               text @398.82,2212.9,34.31,13 t="5 lines"
+               text @441.13,2212.9,47.43,13 t="4 spaces"
+               generic @496.55,2219.4,501.45,0
+               button #code-editor-nb:ed:2:copy @1006,2207.4,24,24 lb="Copy code" tab
+                image @1011,2212.4,14,14 deco
+              generic @327,2237.4,709,1
+             generic @327,2238.4,709,124
+              generic @327,2238.4,709,110
+               generic #code-editor-nb:ed:2:line:0 @327,2248.4,709,18
+                generic @327,2248.4,29,18
+                 text @341.2,2250.9,6.8,13 t="1"
+                generic #code-editor-nb:ed:2:line:0:code @356,2248.4,680,18
+                 text @368,2248.4,656,18 t="{"
+               generic #code-editor-nb:ed:2:line:1 @327,2266.4,709,18
+                generic @327,2266.4,29,18
+                 text @341.2,2268.9,6.8,13 t="2"
+                generic #code-editor-nb:ed:2:line:1:code @356,2266.4,680,18
+                 text @368,2266.4,656,18 t="  \"method\": \"composite-midpoint\","
+               generic #code-editor-nb:ed:2:line:2 @327,2284.4,709,18
+                generic @327,2284.4,29,18
+                 text @341.2,2286.9,6.8,13 t="3"
+                generic #code-editor-nb:ed:2:line:2:code @356,2284.4,680,18
+                 text @368,2284.4,656,18 t="  \"converged\": true,"
+               generic #code-editor-nb:ed:2:line:3 @327,2302.4,709,18
+                generic @327,2302.4,29,18
+                 text @341.2,2304.9,6.8,13 t="4"
+                generic #code-editor-nb:ed:2:line:3:code @356,2302.4,680,18
+                 text @368,2302.4,656,18 t="  \"samples\": 64"
+               generic #code-editor-nb:ed:2:line:4 @327,2320.4,709,18
+                generic @327,2320.4,29,18
+                 text @341.2,2322.9,6.8,13 t="5"
+                generic #code-editor-nb:ed:2:line:4:code @356,2320.4,680,18
+                 text @368,2320.4,656,18 t="}"
+              generic @356,2238.4,1,124
+              textbox #code-editor-nb:ed:2:input @368,2248.4,656,104 lb="summary" v="{\n  \"method\": \"composite-midpoint\",\n  \"converged\": true,\n  \"samples\": 64\n}" sel=[74,74] caret=74 multi tab sc=0,0,0,0 end
+           generic @318,2371.4,727,1
+           generic @318,2372.4,727,83
+            generic #code-editor-nb:out:2:0 @330,2380.4,703,23
+             generic #code-editor-nb:out:2:0:md @330,2380.4,703,23
+              text #code-editor-nb:out:2:0:md/b1 @330,2380.4,703,23 t="Convergence verified: ε₆₄ < 10^(−11) for Gaussian kernel."
+            generic #code-editor-nb:out:2:1 @330,2411.4,703,36
+             text @339,2420.4,685,18 t="{\"method\": \"composite-midpoint\", \"estimate\": 1.77245385, \"converged\": true}"
+      generic #code-editor-notebook:code @301,2481.4,758,36
+       button #code-editor-notebook:code:header @301,2481.4,758,36 lb="Code" tab
+        image #code-editor-notebook:code:header:chevron @313,2492.4,14,14 deco
+        text @335,2491.4,712,16 t="Code"
+       generic #code-editor-notebook:code:wrap @301,2517.4,758,0

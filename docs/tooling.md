@@ -2,15 +2,14 @@
 
 How to run Weft apps headlessly, verify UI with scripts and snapshots, trace frame timings, iterate with live theme tokens, and package release bundles.
 
-## Running galleries and examples
+## Running the gallery and examples
 
 ```sh
-cargo run -p weft-gallery                                         # open core gallery window
-cargo run -p weft-kit --bin kit-gallery                           # open 334-component kit gallery
-cargo run -p weft-kit --bin kit-gallery -- --page dashboard-block # open on a specific component page
+cargo run -p weft-gallery                                         # open the gallery: 334 components and the engine
+cargo run -p weft-gallery -- --page dashboard-block               # open on a specific component page
 cargo run -p weft-gallery -- --snap out.png --size 1100x760       # render PNG headlessly (add --dark)
 cargo run -p weft-gallery -- --tree                               # dump element tree as JSON
-cargo run -p weft-gallery -- --script gallery/scripts/layout.weft # run a script headlessly
+cargo run -p weft-gallery -- --script gallery/scripts/engine-layout.weft # run a script headlessly
 cargo test --workspace                                            # run unit tests and script snapshots
 scripts/build-web.sh                                              # build gallery for WebGPU / WebGL2
 ```
@@ -41,7 +40,7 @@ Scripts can simulate live OS accessibility and appearance settings:
 - `transparency on|off`
 - `text-scale <N>`
 
-See `gallery/scripts/settings.weft` and the gallery's System settings page for examples.
+See `gallery/scripts/engine-settings.weft` and the gallery's System settings page for examples.
 
 ## Development environment variables
 
@@ -58,7 +57,7 @@ cargo test --release --workspace --features weft-base/dev-env
 Pass `--trace out.json` to any app launched via `Args::launch` to write a JSON report containing `frames`, `frames_total`, and `memory`:
 
 ```sh
-cargo run -p weft-gallery -- --trace frames.json --script gallery/scripts/settings.weft
+cargo run -p weft-gallery -- --trace frames.json --script gallery/scripts/engine-settings.weft
 ```
 
 Each frame record includes:

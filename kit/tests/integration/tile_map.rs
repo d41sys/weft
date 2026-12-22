@@ -39,7 +39,7 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
 
 fn app(zoom: f32) -> Runtime<Ui> {
     // Only the world tile is bundled: every deeper one is asked for.
-    static WORLD: &[u8] = include_bytes!("../../gallery/assets/osm/0-0-0.png");
+    static WORLD: &[u8] = include_bytes!("../../../gallery/assets/osm/0-0-0.png");
     Runtime::new(
         Ui {
             view: MapView::new(GeoPoint::new(10.5, 77.0), zoom).range(0.0, 18.0),

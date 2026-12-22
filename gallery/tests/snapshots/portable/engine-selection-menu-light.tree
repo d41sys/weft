@@ -1,0 +1,239 @@
+generic @0,0,1140,848 sel={"anchor":{"offset":18,"path":"content > content-scroll > #1 > page-engine-selection > #1 > #1 > talk > #0 > #0 > talk-q1"},"focus":{"offset":30,"path":"content > content-scroll > #1 > page-engine-selection > #1 > #1 > talk > chat > chat/b2 > chat/b2/items > chat/b2/i0 > chat/b2/i0/body > chat/b2/i0/0"}} hov
+ generic @12,12,248,824
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="334 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,694 sc=0,0,0,698
+   navigation #nav @21,133,230,1392 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,0
+    button #nav:group:modules @21,673,230,32 lb="Modules" tab
+     text @31,681,188,16 t="Modules"
+     image @227,682,14,14 deco
+    generic #nav:group:modules:wrap @21,707,230,0
+    button #nav:group:blocks @21,709,230,32 lb="Blocks" tab
+     text @31,717,188,16 t="Blocks"
+     image @227,718,14,14 deco
+    generic #nav:group:blocks:wrap @21,743,230,0
+    button #nav:group:engine @21,745,230,32 lb="Engine" tab
+     text @31,753,188,16 t="Engine"
+     image @227,754,14,14 deco
+    generic #nav:group:engine:wrap @21,779,230,746
+     generic #nav:group:engine:body @21,779,230,746
+      link #nav:/engine/engine-layout @21,779,230,32 lb="Layout" tab
+       text @47,787,194,16 t="Layout"
+      link #nav:/engine/engine-text @21,813,230,32 lb="Text" tab
+       text @47,821,194,16 t="Text"
+      link #nav:/engine/engine-surfaces @21,847,230,32 lb="Surfaces" tab
+       text @47,855,194,16 t="Surfaces"
+      link #nav:/engine/engine-buttons @21,881,230,32 lb="Buttons and states" tab
+       text @47,889,194,16 t="Buttons and states"
+      link #nav:/engine/engine-motion @21,915,230,32 lb="Motion" tab
+       text @47,923,194,16 t="Motion"
+      link #nav:/engine/engine-scrolling @21,949,230,32 lb="Scrolling" tab
+       text @47,957,194,16 t="Scrolling"
+      link #nav:/engine/engine-long @21,983,230,32 lb="Long list" tab
+       text @47,991,194,16 t="Long list"
+      link #nav:/engine/engine-tokens @21,1017,230,32 lb="Tokens" tab
+       text @47,1025,194,16 t="Tokens"
+      link #nav:/engine/engine-icons @21,1051,230,32 lb="Icons" tab
+       text @47,1059,194,16 t="Icons"
+      link #nav:/engine/engine-rich @21,1085,230,32 lb="Rich text" tab
+       text @47,1093,194,16 t="Rich text"
+      link #nav:/engine/engine-markdown @21,1119,230,32 lb="Markdown" tab
+       text @47,1127,194,16 t="Markdown"
+      link #nav:/engine/engine-streaming @21,1153,230,32 lb="Streaming" tab
+       text @47,1161,194,16 t="Streaming"
+      link #nav:/engine/engine-selection @21,1187,230,32 lb="Selection" tab
+       text @47,1195,194,16 t="Selection"
+      link #nav:/engine/engine-fields @21,1221,230,32 lb="Text fields" tab
+       text @47,1229,194,16 t="Text fields"
+      link #nav:/engine/engine-spelling @21,1255,230,32 lb="Spelling" tab
+       text @47,1263,194,16 t="Spelling"
+      link #nav:/engine/engine-overlays @21,1289,230,32 lb="Overlays" tab
+       text @47,1297,194,16 t="Overlays"
+      link #nav:/engine/engine-files @21,1323,230,32 lb="Files" tab
+       text @47,1331,194,16 t="Files"
+      link #nav:/engine/engine-shortcuts @21,1357,230,32 lb="Shortcuts" tab
+       text @47,1365,194,16 t="Shortcuts"
+      link #nav:/engine/engine-media @21,1391,230,32 lb="Video and sound" tab
+       text @47,1399,194,16 t="Video and sound"
+      link #nav:/engine/engine-rtl @21,1425,230,32 lb="Right to left" tab
+       text @47,1433,194,16 t="Right to left"
+      link #nav:/engine/engine-accessibility @21,1459,230,32 lb="Accessibility" tab
+       text @47,1467,194,16 t="Accessibility"
+      link #nav:/engine/engine-settings @21,1493,230,32 lb="System settings" tab
+       text @47,1501,194,16 t="System settings"
+ generic #content @272,12,856,824
+  generic #top-bar @272,12,856,36
+   text #top-bar-title @272,21,710,18 t="Engine / Selection"
+   radiogroup #theme @990,14,94,32 lb="Appearance"
+    radio #theme:0 @994,18,28,24 lb="Light" ck=false tab
+     image @1002,24,12,12 deco
+    radio #theme:1 @1023,18,28,24 lb="Dark" ck=false tab
+     image @1031,24,12,12 deco
+    radio #theme:2 @1052,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1052,18,28,24
+     image @1060,24,12,12 deco
+   button #style-toggle @1092,12,36,36 lb="Style" ck=false tab
+    image @1102,22,16,16 deco
+  generic #content-scroll @272,60,856,776 sc=0,0,0,0 end
+   generic #content-top @272,60,856,0
+   generic @272,60,856,752
+    generic #page-engine-selection @280,68,840,736
+     generic @280,68,840,50
+      heading @280,68,840,31 t="Selection"
+      text @280,99,840,19 t="Drag over a conversation, browse with the caret, copy as text or as Markdown."
+     generic @280,134,840,670
+      heading @297,151,806,19 t="A conversation"
+      generic @297,182,806,605
+       generic @297,182,806,36
+        button #sel-copy @297,182,64.65,36 lb="Copy" tab
+         text @313,192,32.65,16 t="Copy"
+        button #sel-copy-md @369.65,182,151.69,36 lb="Copy as Markdown" tab
+         text @385.65,192,119.69,16 t="Copy as Markdown"
+        generic @529.34,200,404.07,0
+        generic @941.41,190,161.59,20
+         switch #sel-caret @941.41,190,36,20 lb="Caret browsing" ck=false tab
+          generic @941.41,190,36,20
+           generic #sel-caret:pre @944.41,200,0,0
+           generic #sel-caret:knob @944.41,193,14,14
+           generic #sel-caret:post @958.41,200,16,0
+         text @985.41,192,93.46,16 t="Caret browsing"
+         text #sel-caret-state @1086.88,193,16.12,14 t="Off"
+       generic #talk @297,230,806,513
+        generic @297,230,806,50
+         generic @703,230,400,50
+          text #talk-q1 @715,238,376,34 t="How does a selection keep its place while rows come and go?"
+        generic #chat @297,296,806,398
+         text #chat/b1 @297,296,806,22 t="Sure. A selection is two positions, not a pair of nodes, so it keeps its place when rows are dropped:"
+         list #chat/b2 @297,330,806,100
+          generic @297,330,8,100
+          generic #chat/b2/items @305,330,798,100
+           listitem #chat/b2/i0 @305,330,798,22
+            generic @305,330,22,22
+             text #chat/b2/i0/m @305,330,22,22 t="•"
+            generic #chat/b2/i0/body @335,330,768,22
+             text #chat/b2/i0/0 @335,330,768,22 t="the anchor is where the press began"
+           listitem #chat/b2/i1 @305,356,798,74
+            generic @305,356,22,74
+             text #chat/b2/i1/m @305,356,22,22 t="•"
+            generic #chat/b2/i1/body @335,356,768,74
+             text #chat/b2/i1/0 @335,356,768,22 t="the focus is where the pointer is now"
+             list #chat/b2/i1/1 @335,382,768,48
+              generic @335,382,8,48
+              generic #chat/b2/i1/1/items @343,382,760,48
+               listitem #chat/b2/i1/1/i0 @343,382,760,22
+                generic @343,382,22,22
+                 text #chat/b2/i1/1/i0/m @343,382,22,22 t="◦"
+                generic #chat/b2/i1/1/i0/body @373,382,730,22
+                 text #chat/b2/i1/1/i0/0 @373,382,730,22 t="it moves when you drag"
+               listitem #chat/b2/i1/1/i1 @343,408,760,22
+                generic @343,408,22,22
+                 text #chat/b2/i1/1/i1/m @343,408,22,22 t="◦"
+                generic #chat/b2/i1/1/i1/body @373,408,730,22
+                 text #chat/b2/i1/1/i1/0 @373,408,730,22 t="or when you press Shift and click"
+         generic #chat/b3 @297,442,806,94 sc=0,0,0,0 end
+          generic @297,442,806,94
+           generic #chat/b3/box @297,442,208.27,94
+            generic #chat/b3/grid @298,443,206.27,92
+             generic #chat/b3/r0c0 @298,443,62.78,30
+              text #chat/b3/r0c0/t @308,449,42.78,18 t="Part"
+             generic #chat/b3/r0c1 @361.78,443,142.48,30
+              text #chat/b3/r0c1/t @371.78,449,122.48,18 t="Kept as"
+             generic #chat/b3/r1c0 @298,474,62.78,30
+              text #chat/b3/r1c0/t @308,480,42.78,18 t="anchor"
+             generic #chat/b3/r1c1 @361.78,474,142.48,30
+              text #chat/b3/r1c1/t @371.78,480,122.48,18 t="a path and an offset"
+             generic #chat/b3/r2c0 @298,505,62.78,30
+              text #chat/b3/r2c0/t @308,511,42.78,18 t="focus"
+             generic #chat/b3/r2c1 @361.78,505,142.48,30
+              text #chat/b3/r2c1/t @371.78,511,122.48,18 t="the same"
+         text #chat/b4 @297,548,806,22 t="Copying gives the words, and the Markdown copy gives the source:"
+         generic #chat/b5 @297,582,806,78
+          generic #chat/b5/strip @298,583,804,32
+           text #chat/b5/label @310,592,20.54,14 t="rust"
+           button #chat/b5/copy @1029.37,587,60.63,24 lb="Copy code" tab
+            image @1037.37,592.5,13,13 deco
+            text @1054.37,592,27.63,14 t="Copy"
+          generic #chat/b5/body @298,615,804,44 sc=0,0,0,0 end
+           text #chat/b5/code @310,627,179.96,20 t="let words = rt.selected_text();"
+         text #chat/b6 @297,672,806,22 t="More in the docs."
+          link #chat/b6/link-0 @354.62,673,61.41,19 ~354.62,673,61.41,19 lb="the docs" url="https://example.org/selection" tab
+        generic @297,710,806,33
+         generic @703,710,400,33
+          text #talk-q2 @715,718,376,17 t="Thanks, that is what I needed to know."
+       text @297,755,806,32 t="Drag across messages, double-click a word, triple-click a paragraph, Shift+click to extend, Cmd+A for all of it, Cmd+C to copy. Turn on Caret browsing to move and select with the arrow keys."
+ menu #weft-context-menu @870,243,249.93,103 lb="Text" hov ovl side="bottom"
+  generic @870,243,249.93,103 hov
+   menuitem #weft-context-menu:0 @875,248,239.93,28 lb="Copy" foc tab
+    text @885,254,219.93,16 t="Copy"
+   generic @875,276,239.93,9
+    generic @875,280,239.93,1
+   menuitem #weft-context-menu:2 @875,285,239.93,28 lb="Look Up “on keep its place while …”" tab
+    text @885,291,219.93,16 t="Look Up “on keep its place while …”"
+   menuitem #weft-context-menu:3 @875,313,239.93,28 lb="Share…" tab
+    text @885,319,219.93,16 t="Share…"

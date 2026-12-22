@@ -1,0 +1,233 @@
+generic @0,0,1140,808
+ generic @12,12,248,784
+  generic @21,21,230,62.5
+   heading @29,25,214,32.5 t="weft"
+   text @29,59.5,214,20 t="334 components"
+  search #search @21,95.5,230,36 lb="Search components"
+   generic #search:leading @25,99.5,28,28
+    image @32,106.5,14,14 deco
+   generic #search:body @55,96.5,184,34
+    textbox #search:input @55,96.5,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,143.5,230,643.5 sc=0,0,0,748.5
+   navigation #nav @21,143.5,230,1392 lb="Components"
+    button #nav:group:basics @21,143.5,230,32 lb="Basics" tab
+     text @31,150,188,19 t="Basics"
+     image @227,152.5,14,14 deco
+    generic #nav:group:basics:wrap @21,177.5,230,0
+    button #nav:group:layout @21,179.5,230,32 lb="Layout" tab
+     text @31,186,188,19 t="Layout"
+     image @227,188.5,14,14 deco
+    generic #nav:group:layout:wrap @21,213.5,230,0
+    button #nav:group:surfaces @21,215.5,230,32 lb="Surfaces" tab
+     text @31,222,188,19 t="Surfaces"
+     image @227,224.5,14,14 deco
+    generic #nav:group:surfaces:wrap @21,249.5,230,0
+    button #nav:group:content @21,251.5,230,32 lb="Content" tab
+     text @31,258,188,19 t="Content"
+     image @227,260.5,14,14 deco
+    generic #nav:group:content:wrap @21,285.5,230,0
+    button #nav:group:navigation @21,287.5,230,32 lb="Navigation" tab
+     text @31,294,188,19 t="Navigation"
+     image @227,296.5,14,14 deco
+    generic #nav:group:navigation:wrap @21,321.5,230,0
+    button #nav:group:overlays @21,323.5,230,32 lb="Overlays" tab
+     text @31,330,188,19 t="Overlays"
+     image @227,332.5,14,14 deco
+    generic #nav:group:overlays:wrap @21,357.5,230,0
+    button #nav:group:status @21,359.5,230,32 lb="Status & feedback" tab
+     text @31,366,188,19 t="Status & feedback"
+     image @227,368.5,14,14 deco
+    generic #nav:group:status:wrap @21,393.5,230,0
+    button #nav:group:identity @21,395.5,230,32 lb="Identity" tab
+     text @31,402,188,19 t="Identity"
+     image @227,404.5,14,14 deco
+    generic #nav:group:identity:wrap @21,429.5,230,0
+    button #nav:group:scrolling @21,431.5,230,32 lb="Scrolling" tab
+     text @31,438,188,19 t="Scrolling"
+     image @227,440.5,14,14 deco
+    generic #nav:group:scrolling:wrap @21,465.5,230,0
+    button #nav:group:motion @21,467.5,230,32 lb="Motion" tab
+     text @31,474,188,19 t="Motion"
+     image @227,476.5,14,14 deco
+    generic #nav:group:motion:wrap @21,501.5,230,0
+    button #nav:group:theming @21,503.5,230,32 lb="Theming" tab
+     text @31,510,188,19 t="Theming"
+     image @227,512.5,14,14 deco
+    generic #nav:group:theming:wrap @21,537.5,230,0
+    button #nav:group:behaviour @21,539.5,230,32 lb="Behaviour" tab
+     text @31,546,188,19 t="Behaviour"
+     image @227,548.5,14,14 deco
+    generic #nav:group:behaviour:wrap @21,573.5,230,0
+    button #nav:group:form-controls @21,575.5,230,32 lb="Form controls" tab
+     text @31,582,188,19 t="Form controls"
+     image @227,584.5,14,14 deco
+    generic #nav:group:form-controls:wrap @21,609.5,230,0
+    button #nav:group:data @21,611.5,230,32 lb="Data" tab
+     text @31,618,188,19 t="Data"
+     image @227,620.5,14,14 deco
+    generic #nav:group:data:wrap @21,645.5,230,0
+    button #nav:group:effects @21,647.5,230,32 lb="Effects" tab
+     text @31,654,188,19 t="Effects"
+     image @227,656.5,14,14 deco
+    generic #nav:group:effects:wrap @21,681.5,230,0
+    button #nav:group:modules @21,683.5,230,32 lb="Modules" tab
+     text @31,690,188,19 t="Modules"
+     image @227,692.5,14,14 deco
+    generic #nav:group:modules:wrap @21,717.5,230,0
+    button #nav:group:blocks @21,719.5,230,32 lb="Blocks" tab
+     text @31,726,188,19 t="Blocks"
+     image @227,728.5,14,14 deco
+    generic #nav:group:blocks:wrap @21,753.5,230,0
+    button #nav:group:engine @21,755.5,230,32 lb="Engine" tab
+     text @31,762,188,19 t="Engine"
+     image @227,764.5,14,14 deco
+    generic #nav:group:engine:wrap @21,789.5,230,746
+     generic #nav:group:engine:body @21,789.5,230,746
+      link #nav:/engine/engine-layout @21,789.5,230,32 lb="Layout" tab
+       text @47,796,194,19 t="Layout"
+      link #nav:/engine/engine-text @21,823.5,230,32 lb="Text" tab
+       text @47,830,194,19 t="Text"
+      link #nav:/engine/engine-surfaces @21,857.5,230,32 lb="Surfaces" tab
+       text @47,864,194,19 t="Surfaces"
+      link #nav:/engine/engine-buttons @21,891.5,230,32 lb="Buttons and states" tab
+       text @47,898,194,19 t="Buttons and states"
+      link #nav:/engine/engine-motion @21,925.5,230,32 lb="Motion" tab
+       text @47,932,194,19 t="Motion"
+      link #nav:/engine/engine-scrolling @21,959.5,230,32 lb="Scrolling" tab
+       text @47,966,194,19 t="Scrolling"
+      link #nav:/engine/engine-long @21,993.5,230,32 lb="Long list" tab
+       text @47,1000,194,19 t="Long list"
+      link #nav:/engine/engine-tokens @21,1027.5,230,32 lb="Tokens" tab
+       text @47,1034,194,19 t="Tokens"
+      link #nav:/engine/engine-icons @21,1061.5,230,32 lb="Icons" tab
+       text @47,1068,194,19 t="Icons"
+      link #nav:/engine/engine-rich @21,1095.5,230,32 lb="Rich text" tab
+       text @47,1102,194,19 t="Rich text"
+      link #nav:/engine/engine-markdown @21,1129.5,230,32 lb="Markdown" tab
+       text @47,1136,194,19 t="Markdown"
+      link #nav:/engine/engine-streaming @21,1163.5,230,32 lb="Streaming" tab
+       text @47,1170,194,19 t="Streaming"
+      link #nav:/engine/engine-selection @21,1197.5,230,32 lb="Selection" tab
+       text @47,1204,194,19 t="Selection"
+      link #nav:/engine/engine-fields @21,1231.5,230,32 lb="Text fields" tab
+       text @47,1238,194,19 t="Text fields"
+      link #nav:/engine/engine-spelling @21,1265.5,230,32 lb="Spelling" tab
+       text @47,1272,194,19 t="Spelling"
+      link #nav:/engine/engine-overlays @21,1299.5,230,32 lb="Overlays" tab
+       text @47,1306,194,19 t="Overlays"
+      link #nav:/engine/engine-files @21,1333.5,230,32 lb="Files" tab
+       text @47,1340,194,19 t="Files"
+      link #nav:/engine/engine-shortcuts @21,1367.5,230,32 lb="Shortcuts" tab
+       text @47,1374,194,19 t="Shortcuts"
+      link #nav:/engine/engine-media @21,1401.5,230,32 lb="Video and sound" tab
+       text @47,1408,194,19 t="Video and sound"
+      link #nav:/engine/engine-rtl @21,1435.5,230,32 lb="Right to left" tab
+       text @47,1442,194,19 t="Right to left"
+      link #nav:/engine/engine-accessibility @21,1469.5,230,32 lb="Accessibility" tab
+       text @47,1476,194,19 t="Accessibility"
+      link #nav:/engine/engine-settings @21,1503.5,230,32 lb="System settings" tab
+       text @47,1510,194,19 t="System settings"
+ generic #content @272,12,856,784
+  generic #top-bar @272,12,856,36
+   text #top-bar-title @272,18.75,710,22.5 t="Engine / System settings"
+   radiogroup #theme @990,14,94,32 lb="Appearance"
+    radio #theme:0 @994,18,28,24 lb="Light" ck=false tab
+     image @1002,24,12,12 deco
+    radio #theme:1 @1023,18,28,24 lb="Dark" ck=false tab
+     image @1031,24,12,12 deco
+    radio #theme:2 @1052,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1052,18,28,24
+     image @1060,24,12,12 deco
+   button #style-toggle @1092,12,36,36 lb="Style" ck=false tab
+    image @1102,22,16,16 deco
+  generic #content-scroll @272,60,856,736 sc=0,0,0,131
+   generic #content-top @272,60,856,0
+   generic @272,60,856,867
+    generic #page-engine-settings @280,68,840,851
+     generic @280,68,840,82
+      heading @280,68,840,38 t="System settings"
+      text @280,106,840,44 t="What the person set in the system: the accent, more contrast, less transparency, larger text, wide colour."
+     group @280,166,840,753
+      generic @280,166,412,753
+       generic @280,166,412,223
+        heading @297,183,378,22 t="Accent"
+        generic @297,217,378,155
+         generic @297,217,378,36
+          generic #accent-swatch @297,219,56,32
+          button #accent-button @365,217,90.4,36 lb="Primary" tab
+           text @381,225.5,58.4,19 t="Primary"
+          button #accent-quiet @467.4,217,72.57,36 lb="Quiet" tab
+           text @483.4,225.5,40.57,19 t="Quiet"
+         text #accent-state @297,265,378,19 t="Accent #18181B"
+         text @297,296,378,76 t="The colour chosen in the system. The theme's accent follows it, with the text on it, the hover colour and the ring, until the app sets colours of its own."
+       generic @280,405,412,247
+        heading @297,422,378,22 t="Contrast"
+        generic @297,456,378,179
+         generic @297,456,378,22
+          text #contrast-body @297,456,260,22 t="Body, a line of text"
+          text @569,459,44.23,16 t="14.9 : 1"
+         generic @297,486,378,22
+          text #contrast-muted @297,486,260,22 t="Muted, a line of text"
+          text @569,489,35.09,16 t="7.7 : 1"
+         generic @297,516,378,22
+          text #contrast-faint @297,516,260,22 t="Faint, a line of text"
+          text @569,519,37.98,16 t="3.4 : 1"
+         generic @297,546,378,16
+          generic #contrast-line @297,553,260,2
+          text @569,546,34.78,16 t="1.7 : 1"
+         text #contrast-state @297,570,378,19 t="Increased contrast is off"
+         text @297,597,378,38 t="On, text is raised to 7 : 1 against its surface, and lines to 4.5. A colour that is above that is left alone."
+       generic @280,668,412,251
+        heading @297,685,378,22 t="Wide colour"
+        generic @297,719,378,183
+         generic @297,719,378,64
+          generic @297,719,108,64
+           generic @297,719,108,44
+            generic #wide-green-srgb @297,719,52,44
+            generic #wide-green-p3 @353,719,52,44
+           text @297,767,108,16 t="green"
+          generic @421,719,108,64
+           generic @421,719,108,44
+            generic #wide-red-srgb @421,719,52,44
+            generic #wide-red-p3 @477,719,52,44
+           text @421,767,108,16 t="red"
+          generic @545,719,108,64
+           generic @545,719,108,44
+            generic #wide-blue-srgb @545,719,52,44
+            generic #wide-blue-p3 @601,719,52,44
+           text @545,767,108,16 t="blue"
+         text #wide-state @297,795,378,19 t="Wide colour is off"
+         text @297,826,378,76 t="Each pair is a Display P3 colour (`Color::display_p3`): the nearest sRGB has, then the colour itself, more vivid on a screen of Display P3, where the window is drawn in it."
+      generic @708,166,412,505
+       generic @708,166,412,264
+        heading @725,183,378,22 t="Transparency"
+        generic @725,217,378,196
+         generic #backdrop @725,217,300,96
+          generic @725,217,300,96
+           generic @725,217,36,96
+           generic @761,217,36,96
+           generic @797,217,36,96
+           generic @833,217,36,96
+           generic @869,217,36,96
+           generic @905,217,36,96
+           generic @941,217,36,96
+           generic @977,217,36,96
+          generic #glass @765,239,220,52
+           text @816.43,254,117.14,22 t="Frosted glass"
+         text #transparency-state @725,325,378,19 t="Reduced transparency is off"
+         text @725,356,378,57 t="Reduced, a box with a material or a blur behind it takes an opaque fill. A view with a translucent fill of its own reads `Cx::reduce_transparency`."
+       generic @708,446,412,225
+        heading @725,463,378,22 t="Text size"
+        generic @725,497,378,157
+         generic @725,497,378,76
+          generic @725,497,378,19
+           text @725,498.5,120,16 t="sm  16.2/22.5"
+           text @857,497,118.5,19 t="Quick brown fox"
+          generic @725,520,378,22
+           text @725,523,120,16 t="md  18.8/27.5"
+           text @857,520,134.68,22 t="Quick brown fox"
+          generic @725,546,378,27
+           text @725,551.5,120,16 t="lg  22.5/32.5"
+           text @857,546,156.16,27 t="Quick brown fox"
+         text #scale-state @725,585,378,19 t="Text is 125% of the usual size"
+         text @725,616,378,38 t="Sizes of text and the height of its lines are the theme's times the scale; other lengths keep theirs."

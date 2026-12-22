@@ -1,0 +1,699 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="334 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1326
+   navigation #nav @21,133,230,2072 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,1426
+     generic #nav:group:data:body @21,635,230,1426
+      link #nav:/data/bar-chart @21,635,230,32 lb="BarChart" tab
+       text @47,643,194,16 t="BarChart"
+      link #nav:/data/line-chart @21,669,230,32 lb="LineChart" tab
+       text @47,677,194,16 t="LineChart"
+      link #nav:/data/line-bar-chart @21,703,230,32 lb="LineBarChart" tab
+       text @47,711,194,16 t="LineBarChart"
+      link #nav:/data/pie-chart @21,737,230,32 lb="PieChart" tab
+       text @47,745,194,16 t="PieChart"
+      link #nav:/data/radar-chart @21,771,230,32 lb="RadarChart" tab
+       text @47,779,194,16 t="RadarChart"
+      link #nav:/data/funnel-chart @21,805,230,32 lb="FunnelChart" tab
+       text @47,813,194,16 t="FunnelChart"
+      link #nav:/data/candlestick-chart @21,839,230,32 lb="CandlestickChart" tab
+       text @47,847,194,16 t="CandlestickChart"
+      link #nav:/data/stacked-bar-chart @21,873,230,32 lb="StackedBarChart" tab
+       text @47,881,194,16 t="StackedBarChart"
+      link #nav:/data/diverging-bars @21,907,230,32 lb="DivergingBars" tab
+       text @47,915,194,16 t="DivergingBars"
+      link #nav:/data/treemap @21,941,230,32 lb="Treemap" tab
+       text @47,949,194,16 t="Treemap"
+      link #nav:/data/heatmap @21,975,230,32 lb="Heatmap" tab
+       text @47,983,194,16 t="Heatmap"
+      link #nav:/data/contribution-calendar @21,1009,230,32 lb="ContributionCalendar" tab
+       text @47,1017,194,16 t="ContributionCalendar"
+      link #nav:/data/gantt-chart @21,1043,230,32 lb="GanttChart" tab
+       text @47,1051,194,16 t="GanttChart"
+      link #nav:/data/calendar-schedule @21,1077,230,32 lb="CalendarSchedule" tab
+       text @47,1085,194,16 t="CalendarSchedule"
+      link #nav:/data/gauge @21,1111,230,32 lb="Gauge" tab
+       text @47,1119,194,16 t="Gauge"
+      link #nav:/data/linear-gauge @21,1145,230,32 lb="LinearGauge" tab
+       text @47,1153,194,16 t="LinearGauge"
+      link #nav:/data/sparkline @21,1179,230,32 lb="Sparkline" tab
+       text @47,1187,194,16 t="Sparkline"
+      link #nav:/data/breakdown-list @21,1213,230,32 lb="BreakdownList" tab
+       text @47,1221,194,16 t="BreakdownList"
+      link #nav:/data/bridge-waterfall @21,1247,230,32 lb="BridgeWaterfall" tab
+       text @47,1255,194,16 t="BridgeWaterfall"
+      link #nav:/data/slope-chart @21,1281,230,32 lb="SlopeChart" tab
+       text @47,1289,194,16 t="SlopeChart"
+      link #nav:/data/category-bar @21,1315,230,32 lb="CategoryBar" tab
+       text @47,1323,194,16 t="CategoryBar"
+      link #nav:/data/delta-bar @21,1349,230,32 lb="DeltaBar" tab
+       text @47,1357,194,16 t="DeltaBar"
+      link #nav:/data/tracker @21,1383,230,32 lb="Tracker" tab
+       text @47,1391,194,16 t="Tracker"
+      link #nav:/data/petal-chart @21,1417,230,32 lb="PetalChart" tab
+       text @47,1425,194,16 t="PetalChart"
+      link #nav:/data/token-usage-chart @21,1451,230,32 lb="TokenUsageChart" tab
+       text @47,1459,194,16 t="TokenUsageChart"
+      link #nav:/data/api-health-monitor @21,1485,230,32 lb="ApiHealthMonitor" tab
+       text @47,1493,194,16 t="ApiHealthMonitor"
+      link #nav:/data/rotation-ruler @21,1519,230,32 lb="RotationRuler" tab
+       text @47,1527,194,16 t="RotationRuler"
+      link #nav:/data/section-preview @21,1553,230,32 lb="SectionPreview" tab
+       text @47,1561,194,16 t="SectionPreview"
+      link #nav:/data/geo-map @21,1587,230,32 lb="GeoMap" tab
+       text @47,1595,194,16 t="GeoMap"
+      link #nav:/data/org-chart @21,1621,230,32 lb="OrgChart" tab
+       text @47,1629,194,16 t="OrgChart"
+      link #nav:/data/trace-waterfall @21,1655,230,32 lb="TraceWaterfall" tab
+       text @47,1663,194,16 t="TraceWaterfall"
+      link #nav:/data/stat-card @21,1689,230,32 lb="StatCard" tab
+       text @47,1697,194,16 t="StatCard"
+      link #nav:/data/level-meter @21,1723,230,32 lb="LevelMeter" tab
+       text @47,1731,194,16 t="LevelMeter"
+      link #nav:/data/usage-meter @21,1757,230,32 lb="UsageMeter" tab
+       text @47,1765,194,16 t="UsageMeter"
+      link #nav:/data/context-meter @21,1791,230,32 lb="ContextMeter" tab
+       text @47,1799,194,16 t="ContextMeter"
+      link #nav:/data/ranking-chart @21,1825,230,32 lb="RankingChart" tab
+       text @47,1833,194,16 t="RankingChart"
+      link #nav:/data/cost-waterfall @21,1859,230,32 lb="CostWaterfall" tab
+       text @47,1867,194,16 t="CostWaterfall"
+      link #nav:/data/guardrail-funnel @21,1893,230,32 lb="GuardrailFunnel" tab
+       text @47,1901,194,16 t="GuardrailFunnel"
+      link #nav:/data/json-viewer @21,1927,230,32 lb="JsonViewer" tab
+       text @47,1935,194,16 t="JsonViewer"
+      link #nav:/data/log-viewer @21,1961,230,32 lb="LogViewer" tab
+       text @47,1969,194,16 t="LogViewer"
+      link #nav:/data/diff @21,1995,230,32 lb="Diff" tab
+       text @47,2003,194,16 t="Diff"
+      link #nav:/data/chart-parts @21,2029,230,32 lb="ChartParts" tab
+       text @47,2037,194,16 t="ChartParts"
+    button #nav:group:effects @21,2063,230,32 lb="Effects" tab
+     text @31,2071,188,16 t="Effects"
+     image @227,2072,14,14 deco
+    generic #nav:group:effects:wrap @21,2097,230,0
+    button #nav:group:modules @21,2099,230,32 lb="Modules" tab
+     text @31,2107,188,16 t="Modules"
+     image @227,2108,14,14 deco
+    generic #nav:group:modules:wrap @21,2133,230,0
+    button #nav:group:blocks @21,2135,230,32 lb="Blocks" tab
+     text @31,2143,188,16 t="Blocks"
+     image @227,2144,14,14 deco
+    generic #nav:group:blocks:wrap @21,2169,230,0
+    button #nav:group:engine @21,2171,230,32 lb="Engine" tab
+     text @31,2179,188,16 t="Engine"
+     image @227,2180,14,14 deco
+    generic #nav:group:engine:wrap @21,2205,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Data / CalendarSchedule"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,38
+   generic #content-top @272,60,816,0
+   generic @272,60,816,866
+    generic #page-calendar-schedule @280,68,800,850
+     generic @280,68,800,92
+      heading @280,68,800,34 t="CalendarSchedule"
+      text @280,110,800,22 t="A day or a week of timed events on an hour grid, side by side where they overlap."
+      generic @280,140,800,20
+       generic @280,140,42.23,20
+        text @289,143,24.23,14 t="Data"
+       text @330.23,142,141.95,16 t="weft_kit::CalendarSchedule"
+     generic #calendar-schedule-basic @280,184,800,734
+      generic @301,205,758,60
+       heading @301,205,758,22 t="A week of meetings"
+       text @301,229,758,36 t="Controlled hour-grid primitive (lightweight companion to the stateful Month/Week/Day/Agenda Calendar module). Drag events across hours or days, resize top/bottom edges on 15-minute snaps, or click an empty slot to schedule."
+      generic @301,277,758,520
+       generic @301,277,758,520
+        generic @301,277,758,36
+         radiogroup #calendar-schedule-view @301,277,127.4,36 lb="View"
+          radio #calendar-schedule-view:0 @305,281,59.2,28 lb="Week" ck tab
+           generic #calendar-schedule-view:pill:0 @305,281,59.2,28
+           text @316.91,287,35.38,16 t="Week"
+          radio #calendar-schedule-view:1 @365.2,281,59.2,28 lb="Day" ck=false tab
+           text @382.78,287,24.04,16 t="Day"
+         radiogroup #calendar-schedule-density @436.4,277,281.2,36 lb="Hour density"
+          radio #calendar-schedule-density:0 @440.4,281,90.4,28 lb="Compact" ck=false tab
+           text @457.4,287,56.41,16 t="Compact"
+          radio #calendar-schedule-density:1 @531.8,281,90.4,28 lb="Standard" ck tab
+           generic #calendar-schedule-density:pill:1 @531.8,281,90.4,28
+           text @548.45,287,57.09,16 t="Standard"
+          radio #calendar-schedule-density:2 @623.2,281,90.4,28 lb="Tall" ck=false tab
+           text @657.67,287,21.47,16 t="Tall"
+        generic #calendar-schedule-panel:0 @301,325,758,442
+         region #calendar-schedule-demo @301,325,758,442 lb="Week of 7 December"
+          generic #calendar-schedule-demo:scroll @302,326,756,440 sc=0,0,68,149
+           generic @302,326,824,589
+            generic @302,326,824,49
+             generic #calendar-schedule-demo:head @302,326,824,48
+              generic @302,326,56,48
+              generic #calendar-schedule-demo:day0 @358,326,144,48
+               text @411.14,343,23.3,14 t="Mon"
+               generic @440.44,338,8.41,24
+                text @440.44,342,8.41,16 t="7"
+              generic #calendar-schedule-demo:day1 @502,326,96,48
+               text @533.07,343,19.45,14 t="Tue"
+               generic @558.52,338,8.41,24
+                text @558.52,342,8.41,16 t="8"
+              generic #calendar-schedule-demo:day2 @598,326,144,48
+               text @643.13,343,23.74,14 t="Wed"
+               generic @672.87,338,24,24
+                text @680.66,342,8.41,16 t="9"
+              generic #calendar-schedule-demo:day3 @742,326,96,48
+               text @768.38,343,20.42,14 t="Thu"
+               generic @794.8,338,16.82,24
+                text @794.8,342,16.82,16 t="10"
+              generic #calendar-schedule-demo:day4 @838,326,96,48
+               text @867.93,343,13.31,14 t="Fri"
+               generic @887.24,338,16.82,24
+                text @887.24,342,16.82,16 t="11"
+              generic #calendar-schedule-demo:day5 @934,326,96,48
+               text @962.04,343,17.1,14 t="Sat"
+               generic @985.14,338,16.82,24
+                text @985.14,342,16.82,16 t="12"
+              generic #calendar-schedule-demo:day6 @1030,326,96,48
+               text @1056.42,343,20.34,14 t="Sun"
+               generic @1082.76,338,16.82,24
+                text @1082.76,342,16.82,16 t="13"
+             generic @302,374,824,1
+            generic @302,375,824,540
+             generic @302,375,56,540
+              text @302,377,46,14 t="08:00"
+              text @302,429,46,14 t="09:00"
+              text @302,481,46,14 t="10:00"
+              text @302,533,46,14 t="11:00"
+              text @302,585,46,14 t="12:00"
+              text @302,637,46,14 t="13:00"
+              text @302,741,46,14 t="15:00"
+              text @302,793,46,14 t="16:00"
+              text @302,845,46,14 t="17:00"
+              text @302,897,46,14 t="18:00"
+             generic @358,375,768,540
+              generic @358,375,144,540
+               generic @358,375,1,540
+               generic @358,385,144,1
+               generic @358,411,144,1
+               generic #calendar-schedule-demo:slot:0:8:0 @359,385,142,26
+               generic #calendar-schedule-demo:slot:0:8:1 @359,411,142,26
+               generic @358,437,144,1
+               generic @358,463,144,1
+               generic #calendar-schedule-demo:slot:0:9:0 @359,437,142,26
+               generic #calendar-schedule-demo:slot:0:9:1 @359,463,142,26
+               generic @358,489,144,1
+               generic @358,515,144,1
+               generic #calendar-schedule-demo:slot:0:10:0 @359,489,142,26
+               generic #calendar-schedule-demo:slot:0:10:1 @359,515,142,26
+               generic @358,541,144,1
+               generic @358,567,144,1
+               generic #calendar-schedule-demo:slot:0:11:0 @359,541,142,26
+               generic #calendar-schedule-demo:slot:0:11:1 @359,567,142,26
+               generic @358,593,144,1
+               generic @358,619,144,1
+               generic #calendar-schedule-demo:slot:0:12:0 @359,593,142,26
+               generic #calendar-schedule-demo:slot:0:12:1 @359,619,142,26
+               generic @358,645,144,1
+               generic @358,671,144,1
+               generic #calendar-schedule-demo:slot:0:13:0 @359,645,142,26
+               generic #calendar-schedule-demo:slot:0:13:1 @359,671,142,26
+               generic @358,697,144,1
+               generic @358,723,144,1
+               generic #calendar-schedule-demo:slot:0:14:0 @359,697,142,26
+               generic #calendar-schedule-demo:slot:0:14:1 @359,723,142,26
+               generic @358,749,144,1
+               generic @358,775,144,1
+               generic #calendar-schedule-demo:slot:0:15:0 @359,749,142,26
+               generic #calendar-schedule-demo:slot:0:15:1 @359,775,142,26
+               generic @358,801,144,1
+               generic @358,827,144,1
+               generic #calendar-schedule-demo:slot:0:16:0 @359,801,142,26
+               generic #calendar-schedule-demo:slot:0:16:1 @359,827,142,26
+               generic @358,853,144,1
+               generic @358,879,144,1
+               generic #calendar-schedule-demo:slot:0:17:0 @359,853,142,26
+               generic #calendar-schedule-demo:slot:0:17:1 @359,879,142,26
+               generic @358,905,144,1
+               generic @360,438,139,24
+                button #calendar-schedule-demo:ev:standup-mon @360,438,139,24 lb="Standup, 09:00–09:30" tab tip="Standup · 09:00–09:30"
+                 generic @361,439,3,22
+                 generic @370,439,122,22
+                  text @370,442,122,14 t="Standup"
+                 generic #calendar-schedule-demo:ev:standup-mon:resize-top @361,439,137,6
+                 generic #calendar-schedule-demo:ev:standup-mon:resize-bottom @361,455,137,6
+               generic @360,490,139,76
+                button #calendar-schedule-demo:ev:tokens @360,490,71,76 lb="Design token review, 10:00–11:30" tab tip="Design token review · 10:00–11:30 · Studio 2"
+                 generic @361,491,3,74
+                 generic @368,491,59,74
+                  text @368,494,59,42 t="Design token review"
+                 generic #calendar-schedule-demo:ev:tokens:resize-top @361,491,69,6
+                 generic #calendar-schedule-demo:ev:tokens:resize-bottom @361,559,69,6
+                generic @433,490,66,76
+               generic @360,516,139,76
+                generic @360,516,66,76
+                button #calendar-schedule-demo:ev:metal @428,516,71,76 lb="Metal profiling, 10:30–12:00" tab tip="Metal profiling · 10:30–12:00"
+                 generic @429,517,3,74
+                 generic @436,517,59,74
+                  text @436,520,59,28 t="Metal profiling"
+                 generic #calendar-schedule-demo:ev:metal:resize-top @429,517,69,6
+                 generic #calendar-schedule-demo:ev:metal:resize-bottom @429,585,69,6
+              generic @502,375,96,540
+               generic @502,375,1,540
+               generic @502,385,96,1
+               generic @502,411,96,1
+               generic #calendar-schedule-demo:slot:1:8:0 @503,385,94,26
+               generic #calendar-schedule-demo:slot:1:8:1 @503,411,94,26
+               generic @502,437,96,1
+               generic @502,463,96,1
+               generic #calendar-schedule-demo:slot:1:9:0 @503,437,94,26
+               generic #calendar-schedule-demo:slot:1:9:1 @503,463,94,26
+               generic @502,489,96,1
+               generic @502,515,96,1
+               generic #calendar-schedule-demo:slot:1:10:0 @503,489,94,26
+               generic #calendar-schedule-demo:slot:1:10:1 @503,515,94,26
+               generic @502,541,96,1
+               generic @502,567,96,1
+               generic #calendar-schedule-demo:slot:1:11:0 @503,541,94,26
+               generic #calendar-schedule-demo:slot:1:11:1 @503,567,94,26
+               generic @502,593,96,1
+               generic @502,619,96,1
+               generic #calendar-schedule-demo:slot:1:12:0 @503,593,94,26
+               generic #calendar-schedule-demo:slot:1:12:1 @503,619,94,26
+               generic @502,645,96,1
+               generic @502,671,96,1
+               generic #calendar-schedule-demo:slot:1:13:0 @503,645,94,26
+               generic #calendar-schedule-demo:slot:1:13:1 @503,671,94,26
+               generic @502,697,96,1
+               generic @502,723,96,1
+               generic #calendar-schedule-demo:slot:1:14:0 @503,697,94,26
+               generic #calendar-schedule-demo:slot:1:14:1 @503,723,94,26
+               generic @502,749,96,1
+               generic @502,775,96,1
+               generic #calendar-schedule-demo:slot:1:15:0 @503,749,94,26
+               generic #calendar-schedule-demo:slot:1:15:1 @503,775,94,26
+               generic @502,801,96,1
+               generic @502,827,96,1
+               generic #calendar-schedule-demo:slot:1:16:0 @503,801,94,26
+               generic #calendar-schedule-demo:slot:1:16:1 @503,827,94,26
+               generic @502,853,96,1
+               generic @502,879,96,1
+               generic #calendar-schedule-demo:slot:1:17:0 @503,853,94,26
+               generic #calendar-schedule-demo:slot:1:17:1 @503,879,94,26
+               generic @502,905,96,1
+               generic @504,438,91,24
+                button #calendar-schedule-demo:ev:standup-tue @504,438,91,24 lb="Standup, 09:00–09:30" tab tip="Standup · 09:00–09:30"
+                 generic @505,439,3,22
+                 generic @514,439,74,22
+                  text @514,442,74,14 t="Standup"
+                 generic #calendar-schedule-demo:ev:standup-tue:resize-top @505,439,89,6
+                 generic #calendar-schedule-demo:ev:standup-tue:resize-bottom @505,455,89,6
+               generic @504,542,91,50
+                button #calendar-schedule-demo:ev:hiring @504,542,91,50 lb="Hiring sync, 11:00–12:00" tab tip="Hiring sync · 11:00–12:00"
+                 generic @505,543,3,48
+                 generic @514,543,74,48
+                  text @514,546,74,14 t="Hiring sync"
+                  text @514,560,74,14 t="11:00–12:00"
+                 generic #calendar-schedule-demo:ev:hiring:resize-top @505,543,89,6
+                 generic #calendar-schedule-demo:ev:hiring:resize-bottom @505,585,89,6
+               generic @504,646,91,102
+                button #calendar-schedule-demo:ev:a11y @504,646,91,102 lb="Accessibility audit, 13:00–15:00" tab tip="Accessibility audit · 13:00–15:00 · VoiceOver pass"
+                 generic @505,647,3,100
+                 generic @514,647,74,100
+                  text @514,650,74,28 t="Accessibility audit"
+                  text @514,678,74,14 t="13:00–15:00"
+                  text @514,692,74,14 t="VoiceOver pass"
+                 generic #calendar-schedule-demo:ev:a11y:resize-top @505,647,89,6
+                 generic #calendar-schedule-demo:ev:a11y:resize-bottom @505,741,89,6
+              generic @598,375,144,540
+               generic @598,375,1,540
+               generic @598,385,144,1
+               generic @598,411,144,1
+               generic #calendar-schedule-demo:slot:2:8:0 @599,385,142,26
+               generic #calendar-schedule-demo:slot:2:8:1 @599,411,142,26
+               generic @598,437,144,1
+               generic @598,463,144,1
+               generic #calendar-schedule-demo:slot:2:9:0 @599,437,142,26
+               generic #calendar-schedule-demo:slot:2:9:1 @599,463,142,26
+               generic @598,489,144,1
+               generic @598,515,144,1
+               generic #calendar-schedule-demo:slot:2:10:0 @599,489,142,26
+               generic #calendar-schedule-demo:slot:2:10:1 @599,515,142,26
+               generic @598,541,144,1
+               generic @598,567,144,1
+               generic #calendar-schedule-demo:slot:2:11:0 @599,541,142,26
+               generic #calendar-schedule-demo:slot:2:11:1 @599,567,142,26
+               generic @598,593,144,1
+               generic @598,619,144,1
+               generic #calendar-schedule-demo:slot:2:12:0 @599,593,142,26
+               generic #calendar-schedule-demo:slot:2:12:1 @599,619,142,26
+               generic @598,645,144,1
+               generic @598,671,144,1
+               generic #calendar-schedule-demo:slot:2:13:0 @599,645,142,26
+               generic #calendar-schedule-demo:slot:2:13:1 @599,671,142,26
+               generic @598,697,144,1
+               generic @598,723,144,1
+               generic #calendar-schedule-demo:slot:2:14:0 @599,697,142,26
+               generic #calendar-schedule-demo:slot:2:14:1 @599,723,142,26
+               generic @598,749,144,1
+               generic @598,775,144,1
+               generic #calendar-schedule-demo:slot:2:15:0 @599,749,142,26
+               generic #calendar-schedule-demo:slot:2:15:1 @599,775,142,26
+               generic @598,801,144,1
+               generic @598,827,144,1
+               generic #calendar-schedule-demo:slot:2:16:0 @599,801,142,26
+               generic #calendar-schedule-demo:slot:2:16:1 @599,827,142,26
+               generic @598,853,144,1
+               generic @598,879,144,1
+               generic #calendar-schedule-demo:slot:2:17:0 @599,853,142,26
+               generic #calendar-schedule-demo:slot:2:17:1 @599,879,142,26
+               generic @598,905,144,1
+               generic @600,438,139,24
+                button #calendar-schedule-demo:ev:standup-wed @600,438,139,24 lb="Standup, 09:00–09:30" tab tip="Standup · 09:00–09:30"
+                 generic @601,439,3,22
+                 generic @610,439,122,22
+                  text @610,442,122,14 t="Standup"
+                 generic #calendar-schedule-demo:ev:standup-wed:resize-top @601,439,137,6
+                 generic #calendar-schedule-demo:ev:standup-wed:resize-bottom @601,455,137,6
+               generic @600,542,139,50
+                button #calendar-schedule-demo:ev:rc @600,542,139,50 lb="Release candidate cut, 11:00–12:00" tab tip="Release candidate cut · 11:00–12:00"
+                 generic @601,543,3,48
+                 generic @610,543,122,48
+                  text @610,546,122,14 t="Release candidate cut"
+                  text @610,560,122,14 t="11:00–12:00"
+                 generic #calendar-schedule-demo:ev:rc:resize-top @601,543,137,6
+                 generic #calendar-schedule-demo:ev:rc:resize-bottom @601,585,137,6
+               generic @600,620,139,50
+                button #calendar-schedule-demo:ev:lunch @600,620,71,50 lb="Lunch with Mara, 12:30–13:30" tab tip="Lunch with Mara · 12:30–13:30"
+                 generic @601,621,3,48
+                 generic @608,621,59,48
+                  text @608,624,59,28 t="Lunch with Mara"
+                 generic #calendar-schedule-demo:ev:lunch:resize-top @601,621,69,6
+                 generic #calendar-schedule-demo:ev:lunch:resize-bottom @601,663,69,6
+                generic @673,620,66,50
+               generic @600,646,139,76
+                generic @600,646,66,76
+                button #calendar-schedule-demo:ev:review @668,646,71,76 lb="Code review, 13:00–14:30" tab tip="Code review · 13:00–14:30 · weft#436"
+                 generic @669,647,3,74
+                 generic @676,647,59,74
+                  text @676,650,59,28 t="Code review"
+                 generic #calendar-schedule-demo:ev:review:resize-top @669,647,69,6
+                 generic #calendar-schedule-demo:ev:review:resize-bottom @669,715,69,6
+               generic @600,698,139,102
+                button #calendar-schedule-demo:ev:pair @600,698,71,102 lb="Layout pairing, 14:00–16:00" tab tip="Layout pairing · 14:00–16:00 · Room 4"
+                 generic @601,699,3,100
+                 generic @608,699,59,100
+                  text @608,702,59,28 t="Layout pairing"
+                 generic #calendar-schedule-demo:ev:pair:resize-top @601,699,69,6
+                 generic #calendar-schedule-demo:ev:pair:resize-bottom @601,793,69,6
+                generic @673,698,66,102
+               generic #calendar-schedule-demo:now @598,709,144,2
+               generic @593,705,10,10
+              generic @742,375,96,540
+               generic @742,375,1,540
+               generic @742,385,96,1
+               generic @742,411,96,1
+               generic #calendar-schedule-demo:slot:3:8:0 @743,385,94,26
+               generic #calendar-schedule-demo:slot:3:8:1 @743,411,94,26
+               generic @742,437,96,1
+               generic @742,463,96,1
+               generic #calendar-schedule-demo:slot:3:9:0 @743,437,94,26
+               generic #calendar-schedule-demo:slot:3:9:1 @743,463,94,26
+               generic @742,489,96,1
+               generic @742,515,96,1
+               generic #calendar-schedule-demo:slot:3:10:0 @743,489,94,26
+               generic #calendar-schedule-demo:slot:3:10:1 @743,515,94,26
+               generic @742,541,96,1
+               generic @742,567,96,1
+               generic #calendar-schedule-demo:slot:3:11:0 @743,541,94,26
+               generic #calendar-schedule-demo:slot:3:11:1 @743,567,94,26
+               generic @742,593,96,1
+               generic @742,619,96,1
+               generic #calendar-schedule-demo:slot:3:12:0 @743,593,94,26
+               generic #calendar-schedule-demo:slot:3:12:1 @743,619,94,26
+               generic @742,645,96,1
+               generic @742,671,96,1
+               generic #calendar-schedule-demo:slot:3:13:0 @743,645,94,26
+               generic #calendar-schedule-demo:slot:3:13:1 @743,671,94,26
+               generic @742,697,96,1
+               generic @742,723,96,1
+               generic #calendar-schedule-demo:slot:3:14:0 @743,697,94,26
+               generic #calendar-schedule-demo:slot:3:14:1 @743,723,94,26
+               generic @742,749,96,1
+               generic @742,775,96,1
+               generic #calendar-schedule-demo:slot:3:15:0 @743,749,94,26
+               generic #calendar-schedule-demo:slot:3:15:1 @743,775,94,26
+               generic @742,801,96,1
+               generic @742,827,96,1
+               generic #calendar-schedule-demo:slot:3:16:0 @743,801,94,26
+               generic #calendar-schedule-demo:slot:3:16:1 @743,827,94,26
+               generic @742,853,96,1
+               generic @742,879,96,1
+               generic #calendar-schedule-demo:slot:3:17:0 @743,853,94,26
+               generic #calendar-schedule-demo:slot:3:17:1 @743,879,94,26
+               generic @742,905,96,1
+               generic @744,438,91,24
+                button #calendar-schedule-demo:ev:standup-thu @744,438,91,24 lb="Standup, 09:00–09:30" tab tip="Standup · 09:00–09:30"
+                 generic @745,439,3,22
+                 generic @754,439,74,22
+                  text @754,442,74,14 t="Standup"
+                 generic #calendar-schedule-demo:ev:standup-thu:resize-top @745,439,89,6
+                 generic #calendar-schedule-demo:ev:standup-thu:resize-bottom @745,455,89,6
+               generic @744,750,91,76
+                button #calendar-schedule-demo:ev:launch @744,750,91,76 lb="v0.2 launch, 15:00–16:30" tab tip="v0.2 launch · 15:00–16:30"
+                 generic @745,751,3,74
+                 generic @754,751,74,74
+                  text @754,754,74,14 t="v0.2 launch"
+                  text @754,768,74,14 t="15:00–16:30"
+                 generic #calendar-schedule-demo:ev:launch:resize-top @745,751,89,6
+                 generic #calendar-schedule-demo:ev:launch:resize-bottom @745,819,89,6
+              generic @838,375,96,540
+               generic @838,375,1,540
+               generic @838,385,96,1
+               generic @838,411,96,1
+               generic #calendar-schedule-demo:slot:4:8:0 @839,385,94,26
+               generic #calendar-schedule-demo:slot:4:8:1 @839,411,94,26
+               generic @838,437,96,1
+               generic @838,463,96,1
+               generic #calendar-schedule-demo:slot:4:9:0 @839,437,94,26
+               generic #calendar-schedule-demo:slot:4:9:1 @839,463,94,26
+               generic @838,489,96,1
+               generic @838,515,96,1
+               generic #calendar-schedule-demo:slot:4:10:0 @839,489,94,26
+               generic #calendar-schedule-demo:slot:4:10:1 @839,515,94,26
+               generic @838,541,96,1
+               generic @838,567,96,1
+               generic #calendar-schedule-demo:slot:4:11:0 @839,541,94,26
+               generic #calendar-schedule-demo:slot:4:11:1 @839,567,94,26
+               generic @838,593,96,1
+               generic @838,619,96,1
+               generic #calendar-schedule-demo:slot:4:12:0 @839,593,94,26
+               generic #calendar-schedule-demo:slot:4:12:1 @839,619,94,26
+               generic @838,645,96,1
+               generic @838,671,96,1
+               generic #calendar-schedule-demo:slot:4:13:0 @839,645,94,26
+               generic #calendar-schedule-demo:slot:4:13:1 @839,671,94,26
+               generic @838,697,96,1
+               generic @838,723,96,1
+               generic #calendar-schedule-demo:slot:4:14:0 @839,697,94,26
+               generic #calendar-schedule-demo:slot:4:14:1 @839,723,94,26
+               generic @838,749,96,1
+               generic @838,775,96,1
+               generic #calendar-schedule-demo:slot:4:15:0 @839,749,94,26
+               generic #calendar-schedule-demo:slot:4:15:1 @839,775,94,26
+               generic @838,801,96,1
+               generic @838,827,96,1
+               generic #calendar-schedule-demo:slot:4:16:0 @839,801,94,26
+               generic #calendar-schedule-demo:slot:4:16:1 @839,827,94,26
+               generic @838,853,96,1
+               generic @838,879,96,1
+               generic #calendar-schedule-demo:slot:4:17:0 @839,853,94,26
+               generic #calendar-schedule-demo:slot:4:17:1 @839,879,94,26
+               generic @838,905,96,1
+               generic @840,802,91,76
+                button #calendar-schedule-demo:ev:office @840,802,91,76 lb="Office hours, 16:00–17:30" tab tip="Office hours · 16:00–17:30"
+                 generic @841,803,3,74
+                 generic @850,803,74,74
+                  text @850,806,74,14 t="Office hours"
+                  text @850,820,74,14 t="16:00–17:30"
+                 generic #calendar-schedule-demo:ev:office:resize-top @841,803,89,6
+                 generic #calendar-schedule-demo:ev:office:resize-bottom @841,871,89,6
+               generic @840,490,91,50
+                button #calendar-schedule-demo:ev:retro @840,490,91,50 lb="Retro, 10:00–11:00" tab tip="Retro · 10:00–11:00"
+                 generic @841,491,3,48
+                 generic @850,491,74,48
+                  text @850,494,74,14 t="Retro"
+                  text @850,508,74,14 t="10:00–11:00"
+                 generic #calendar-schedule-demo:ev:retro:resize-top @841,491,89,6
+                 generic #calendar-schedule-demo:ev:retro:resize-bottom @841,533,89,6
+              generic @934,375,96,540
+               generic @934,375,1,540
+               generic @934,385,96,1
+               generic @934,411,96,1
+               generic #calendar-schedule-demo:slot:5:8:0 @935,385,94,26
+               generic #calendar-schedule-demo:slot:5:8:1 @935,411,94,26
+               generic @934,437,96,1
+               generic @934,463,96,1
+               generic #calendar-schedule-demo:slot:5:9:0 @935,437,94,26
+               generic #calendar-schedule-demo:slot:5:9:1 @935,463,94,26
+               generic @934,489,96,1
+               generic @934,515,96,1
+               generic #calendar-schedule-demo:slot:5:10:0 @935,489,94,26
+               generic #calendar-schedule-demo:slot:5:10:1 @935,515,94,26
+               generic @934,541,96,1
+               generic @934,567,96,1
+               generic #calendar-schedule-demo:slot:5:11:0 @935,541,94,26
+               generic #calendar-schedule-demo:slot:5:11:1 @935,567,94,26
+               generic @934,593,96,1
+               generic @934,619,96,1
+               generic #calendar-schedule-demo:slot:5:12:0 @935,593,94,26
+               generic #calendar-schedule-demo:slot:5:12:1 @935,619,94,26
+               generic @934,645,96,1
+               generic @934,671,96,1
+               generic #calendar-schedule-demo:slot:5:13:0 @935,645,94,26
+               generic #calendar-schedule-demo:slot:5:13:1 @935,671,94,26
+               generic @934,697,96,1
+               generic @934,723,96,1
+               generic #calendar-schedule-demo:slot:5:14:0 @935,697,94,26
+               generic #calendar-schedule-demo:slot:5:14:1 @935,723,94,26
+               generic @934,749,96,1
+               generic @934,775,96,1
+               generic #calendar-schedule-demo:slot:5:15:0 @935,749,94,26
+               generic #calendar-schedule-demo:slot:5:15:1 @935,775,94,26
+               generic @934,801,96,1
+               generic @934,827,96,1
+               generic #calendar-schedule-demo:slot:5:16:0 @935,801,94,26
+               generic #calendar-schedule-demo:slot:5:16:1 @935,827,94,26
+               generic @934,853,96,1
+               generic @934,879,96,1
+               generic #calendar-schedule-demo:slot:5:17:0 @935,853,94,26
+               generic #calendar-schedule-demo:slot:5:17:1 @935,879,94,26
+               generic @934,905,96,1
+              generic @1030,375,96,540
+               generic @1030,375,1,540
+               generic @1030,385,96,1
+               generic @1030,411,96,1
+               generic #calendar-schedule-demo:slot:6:8:0 @1031,385,94,26
+               generic #calendar-schedule-demo:slot:6:8:1 @1031,411,94,26
+               generic @1030,437,96,1
+               generic @1030,463,96,1
+               generic #calendar-schedule-demo:slot:6:9:0 @1031,437,94,26
+               generic #calendar-schedule-demo:slot:6:9:1 @1031,463,94,26
+               generic @1030,489,96,1
+               generic @1030,515,96,1
+               generic #calendar-schedule-demo:slot:6:10:0 @1031,489,94,26
+               generic #calendar-schedule-demo:slot:6:10:1 @1031,515,94,26
+               generic @1030,541,96,1
+               generic @1030,567,96,1
+               generic #calendar-schedule-demo:slot:6:11:0 @1031,541,94,26
+               generic #calendar-schedule-demo:slot:6:11:1 @1031,567,94,26
+               generic @1030,593,96,1
+               generic @1030,619,96,1
+               generic #calendar-schedule-demo:slot:6:12:0 @1031,593,94,26
+               generic #calendar-schedule-demo:slot:6:12:1 @1031,619,94,26
+               generic @1030,645,96,1
+               generic @1030,671,96,1
+               generic #calendar-schedule-demo:slot:6:13:0 @1031,645,94,26
+               generic #calendar-schedule-demo:slot:6:13:1 @1031,671,94,26
+               generic @1030,697,96,1
+               generic @1030,723,96,1
+               generic #calendar-schedule-demo:slot:6:14:0 @1031,697,94,26
+               generic #calendar-schedule-demo:slot:6:14:1 @1031,723,94,26
+               generic @1030,749,96,1
+               generic @1030,775,96,1
+               generic #calendar-schedule-demo:slot:6:15:0 @1031,749,94,26
+               generic #calendar-schedule-demo:slot:6:15:1 @1031,775,94,26
+               generic @1030,801,96,1
+               generic @1030,827,96,1
+               generic #calendar-schedule-demo:slot:6:16:0 @1031,801,94,26
+               generic #calendar-schedule-demo:slot:6:16:1 @1031,827,94,26
+               generic @1030,853,96,1
+               generic @1030,879,96,1
+               generic #calendar-schedule-demo:slot:6:17:0 @1031,853,94,26
+               generic #calendar-schedule-demo:slot:6:17:1 @1031,879,94,26
+               generic @1030,905,96,1
+             generic @302,701,52,18
+              generic @312.58,701,41.42,18
+               text @317.58,703,31.42,14 t="14:15"
+        text #calendar-schedule-note @301,779,758,18 t="Selected Design token review"
+      generic @301,809,758,40
+       generic @301,809,758,18
+        text @301,809,7.31,18 t="•"
+        text @316.31,809,742.69,18 t="When the days do not fit they scroll sideways under the hours, which stay."
+       generic @301,831,758,18
+        text @301,831,7.31,18 t="•"
+        text @316.31,831,742.69,18 t="Times are written as a 24-hour clock unless `time_format` says otherwise."
+      generic #calendar-schedule-basic:code @301,861,758,36
+       button #calendar-schedule-basic:code:header @301,861,758,36 lb="Code" tab
+        image #calendar-schedule-basic:code:header:chevron @313,872,14,14 deco
+        text @335,871,712,16 t="Code"
+       generic #calendar-schedule-basic:code:wrap @301,897,758,0

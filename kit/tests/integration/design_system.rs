@@ -783,6 +783,18 @@ fn collect_rs_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
     }
 }
 
+/// The gallery's sources that show the kit. The pages of `engine` show the primitives under it
+/// (raw shadows, hover fills, nested radii), so the rules of the kit are not theirs.
+fn collect_kit_pages(manifest: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+    let mut found = Vec::new();
+    collect_rs_files(&manifest.join("../gallery/src"), &mut found);
+    out.extend(
+        found
+            .into_iter()
+            .filter(|p| !p.components().any(|c| c.as_os_str() == "engine")),
+    );
+}
+
 /// `src` without comments and without the items marked `#[cfg(test)]`. Removed text keeps its
 /// newlines, so line numbers still match the file.
 fn strip_comments_and_tests(src: &str) -> String {
@@ -1338,11 +1350,10 @@ fn common_ui_bug_source_invariants() {
 
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     let src_dir = manifest.join("src");
-    let gallery_dir = manifest.join("gallery");
 
     let mut files = Vec::new();
     collect_rs_files(&src_dir, &mut files);
-    collect_rs_files(&gallery_dir, &mut files);
+    collect_kit_pages(manifest, &mut files);
 
     let mut raw_hover_hits = Vec::new();
     let mut dim_selected_hover_hits = Vec::new();
@@ -1366,7 +1377,7 @@ fn common_ui_bug_source_invariants() {
         let raw_text = fs::read_to_string(&path).expect("read source");
         let code = strip_comments_and_tests(&raw_text);
 
-        // 1. Zero drop shadows anywhere in kit/src or kit/gallery (Rule 5)
+        // 1. Zero drop shadows anywhere in kit/src or the kit's pages (Rule 5)
         for (idx, line) in code.lines().enumerate() {
             if line.contains(".shadow(") {
                 shadow_hits.push(format!("{rel}:{}", idx + 1));
@@ -3490,7 +3501,7 @@ fn nested_boxes_take_their_radius_from_the_inset_rule() {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut files = Vec::new();
     collect_rs_files(&manifest.join("src"), &mut files);
-    collect_rs_files(&manifest.join("gallery"), &mut files);
+    collect_kit_pages(manifest, &mut files);
     let mut by_hand = Vec::new();
     for path in &files {
         let rel = path.strip_prefix(manifest).unwrap().to_string_lossy();
