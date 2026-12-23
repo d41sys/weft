@@ -18,6 +18,8 @@ weft-catalog.workspace = true
 
 [dev-dependencies]
 weft-gfx.workspace = true
+pollster.workspace = true
+wgpu.workspace = true
 serde_json.workspace = true
 
 [lints]

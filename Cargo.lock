@@ -3865,12 +3865,14 @@ dependencies = [
 name = "weft-gallery"
 version = "0.1.0"
 dependencies = [
+ "pollster",
  "serde_json",
  "weft",
  "weft-catalog",
  "weft-gfx",
  "weft-kit",
  "weft-md",
+ "wgpu",
 ]
 
 [[package]]

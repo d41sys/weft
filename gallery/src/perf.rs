@@ -5,6 +5,8 @@
 //!
 //! ```text
 //! cargo test --release -p weft-gallery -- --ignored --nocapture perf_report
+//! cargo test --release -p weft-gallery -- --ignored --nocapture perf_moves
+//! cargo test --release -p weft-gallery -- --ignored --nocapture perf_draw
 //! ```
 
 use std::cell::RefCell;
@@ -368,6 +370,268 @@ fn perf_report() {
         sidebar_wall / f64::from(BUILDS)
     );
     println!("300 faded cells: {faded_layers} layers, {faded_paint:.2} ms paint (CPU side)");
+}
+
+/// What a page costs while a hand is on it, in milliseconds of the wall clock: the frames of one
+/// kind of move, one frame for each move, as a 60 Hz display would ask for them.
+struct Moves {
+    /// The time of each frame, the events before it counted in.
+    frames: Vec<f64>,
+    /// The phases of the slowest of them: view, layout and paint.
+    worst: [f64; 3],
+    views: u64,
+    layouts: u64,
+}
+
+impl Moves {
+    fn most(&self) -> f64 {
+        self.frames.iter().copied().fold(0.0, f64::max)
+    }
+}
+
+/// Runs `step` for each of `count` moves and draws a frame after each.
+fn moves(rt: &mut Runtime<App>, count: usize, step: impl Fn(&mut Runtime<App>, usize)) -> Moves {
+    let lines = Lines::default();
+    rt.trace_frames(Some(Box::new(lines.clone())));
+    let before = rt.stats();
+    let mut out = Moves {
+        frames: Vec::with_capacity(count),
+        worst: [0.0; 3],
+        views: 0,
+        layouts: 0,
+    };
+    for i in 0..count {
+        let at = Instant::now();
+        step(rt, i);
+        rt.advance(STEP);
+        rt.frame();
+        let took = at.elapsed().as_secs_f64() * 1e3;
+        if took > out.most() {
+            out.worst = lines
+                .take()
+                .last()
+                .map_or([0.0; 3], |l| [ms(l, "view"), layout_ms(l), ms(l, "paint")]);
+        }
+        out.frames.push(took);
+    }
+    rt.trace_frames(None);
+    let after = rt.stats();
+    out.views = after.views_run - before.views_run;
+    out.layouts = after.layouts_run - before.layouts_run;
+    out
+}
+
+/// The report of the frames a hand asks for: going to a page, scrolling it, and the pointer
+/// swept over it. The pages whose slowest frame is the longest, for each.
+#[test]
+#[ignore = "a report, run in release by hand"]
+fn perf_moves() {
+    settle(&mut first(&ENTRIES[0]));
+    let mut rows: [Vec<(&str, Moves)>; 3] = Default::default();
+    let round = |entry: &'static Entry| {
+        let start = START.iter().find(|id| **id != entry.id).expect("two pages");
+        let mut rt = first(find(start).expect("the start page is a page"));
+        settle(&mut rt);
+        let go = moves(&mut rt, 30, |rt, i| {
+            if i == 0 {
+                rt.update(|s, a| s.go(entry, a));
+            }
+        });
+        settle(&mut rt);
+        let wheel = moves(&mut rt, 60, |rt, i| {
+            rt.wheel(680.0, 500.0, 0.0, if i < 40 { 60.0 } else { -60.0 });
+        });
+        settle(&mut rt);
+        let sweep = moves(&mut rt, 120, |rt, i| {
+            let (row, along) = (i / 20, (i % 20) as f32 / 19.0);
+            rt.pointer_move(300.0 + 760.0 * along, 230.0 + 110.0 * row as f32);
+        });
+        [go, wheel, sweep]
+    };
+    for entry in ENTRIES.iter() {
+        // The run whose slowest frame was the shortest: the others had something else running.
+        let mut best = round(entry);
+        for _ in 0..2 {
+            for (best, again) in best.iter_mut().zip(round(entry)) {
+                if again.most() < best.most() {
+                    *best = again;
+                }
+            }
+        }
+        for (rows, m) in rows.iter_mut().zip(best) {
+            rows.push((entry.id, m));
+        }
+    }
+    for (name, mut rows) in ["go to", "wheel", "pointer"].into_iter().zip(rows) {
+        rows.sort_by(|a, b| b.1.most().total_cmp(&a.1.most()));
+        println!("\n| {name} | worst ms | view | layout | paint | median ms | views | layouts |");
+        println!("|---|---:|---:|---:|---:|---:|---:|---:|");
+        for (id, m) in rows.iter().take(22) {
+            let [v, l, p] = m.worst;
+            println!(
+                "| {id} | {:.2} | {v:.2} | {l:.2} | {p:.2} | {:.2} | {} | {} |",
+                m.most(),
+                median(m.frames.clone()),
+                m.views,
+                m.layouts
+            );
+        }
+        let slow = |over: f64| rows.iter().filter(|r| r.1.most() > over).count();
+        println!(
+            "over 4 ms: {} pages, over 8 ms: {}, of {}; median worst {:.2} ms",
+            slow(4.0),
+            slow(8.0),
+            rows.len(),
+            median(rows.iter().map(|r| r.1.most()).collect())
+        );
+    }
+}
+
+/// The GPU a window would draw with, a page's frame on it, and the time it took.
+struct Gpu {
+    device: wgpu::Device,
+    queue: wgpu::Queue,
+    renderer: weft_gfx::Renderer,
+    timer: weft_gfx::FrameTimer,
+    target: wgpu::TextureView,
+}
+
+const SCALE: f32 = 2.0;
+const WIDE: u32 = 2200;
+const HIGH: u32 = 1800;
+
+impl Gpu {
+    fn new() -> Option<Gpu> {
+        let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
+        let adapter =
+            pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions::default()))
+                .ok()?;
+        let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
+            required_features: adapter.features() & wgpu::Features::TIMESTAMP_QUERY,
+            required_limits: adapter.limits(),
+            ..Default::default()
+        }))
+        .ok()?;
+        let format = wgpu::TextureFormat::Bgra8Unorm;
+        let target = device.create_texture(&wgpu::TextureDescriptor {
+            label: None,
+            size: wgpu::Extent3d {
+                width: WIDE,
+                height: HIGH,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+            view_formats: &[],
+        });
+        Some(Gpu {
+            renderer: weft_gfx::Renderer::new(&device, &queue, format),
+            timer: weft_gfx::FrameTimer::new(&device, &queue)?,
+            target: target.create_view(&wgpu::TextureViewDescriptor::default()),
+            device,
+            queue,
+        })
+    }
+
+    /// Draws the runtime's frame and waits for it: the milliseconds the CPU took to say it, and
+    /// the ones the GPU took to do it.
+    fn draw(&mut self, rt: &mut Runtime<App>) -> (f64, f64) {
+        let (list, fonts) = rt.parts();
+        let (stats, timing) = self.renderer.render_with_timing(
+            &self.device,
+            &self.queue,
+            fonts,
+            list,
+            &self.target,
+            WIDE,
+            HIGH,
+            Some(&mut self.timer),
+        );
+        let timing = timing.expect("the timer waits for each frame");
+        while timing.get().is_none() {
+            self.timer.poll(&self.device, &self.queue);
+        }
+        let gpu = timing.get().copied().flatten().unwrap_or(0.0);
+        (f64::from(stats.cpu_ms), f64::from(gpu))
+    }
+}
+
+/// The report of what drawing a page costs on this machine's GPU, at two pixels a point: the
+/// whole window at once, then the frames of what moves on it (or, where nothing does, of
+/// scrolling it).
+#[test]
+#[ignore = "a report, run in release by hand"]
+fn perf_draw() {
+    let Some(mut gpu) = Gpu::new() else {
+        println!("no GPU with a clock: nothing measured");
+        return;
+    };
+    let mut rows = Vec::new();
+    for entry in ENTRIES.iter() {
+        let mut rt = page(entry);
+        rt.resize((1100.0, 900.0), SCALE);
+        settle(&mut rt);
+        gpu.draw(&mut rt);
+        let whole: Vec<(f64, f64)> = (0..5)
+            .map(|_| {
+                gpu.renderer.invalidate();
+                gpu.draw(&mut rt)
+            })
+            .collect();
+        let stats = gpu.renderer.last_stats();
+        let moving = rt.is_animating();
+        let step: Vec<(f64, f64)> = (0..30)
+            .map(|i| {
+                if !moving {
+                    rt.wheel(680.0, 500.0, 0.0, if i < 20 { 60.0 } else { -60.0 });
+                }
+                rt.advance(STEP);
+                gpu.draw(&mut rt)
+            })
+            .collect();
+        let of = |v: &[(f64, f64)], gpu: bool| {
+            median(v.iter().map(|t| if gpu { t.1 } else { t.0 }).collect())
+        };
+        rows.push((
+            entry.id,
+            stats,
+            moving,
+            [
+                of(&whole, false),
+                of(&whole, true),
+                of(&step, false),
+                of(&step, true),
+            ],
+        ));
+    }
+    let line = |(id, s, moving, [a, b, c, d]): &(&str, weft_gfx::FrameStats, bool, [f64; 4])| {
+        println!(
+            "| {id} | {a:.2} | {b:.2} | {c:.2} | {d:.2} | {} | {} | {moving} |",
+            s.layers, s.draw_calls
+        );
+    };
+    for (name, by) in [("whole window", 1), ("while it moves", 3)] {
+        for cpu in [false, true] {
+            let by = if cpu { by - 1 } else { by };
+            rows.sort_by(|a, b| b.3[by].total_cmp(&a.3[by]));
+            println!("\n{name}, by {}", if cpu { "CPU" } else { "GPU" });
+            println!(
+                "| page | whole CPU | whole GPU | step CPU | step GPU | layers | draws | loops |"
+            );
+            println!("|---|---:|---:|---:|---:|---:|---:|---|");
+            for row in rows.iter().take(20) {
+                line(row);
+            }
+        }
+    }
+    rows.sort_by(|a, b| b.1.layers.cmp(&a.1.layers));
+    println!("\nthe most layers");
+    for row in rows.iter().take(12) {
+        line(row);
+    }
 }
 
 /// The pages whose first screen shows something that moves for as long as it is shown: a
