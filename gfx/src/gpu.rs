@@ -76,6 +76,9 @@ pub(crate) struct ClipSet {
     pub radii: [[f32; 4]; MAX_CLIPS],
 }
 
+/// Bytes of a pass's uniform (`PassU` in common.wgsl).
+pub(crate) const PASS_BYTES: u64 = 32;
+
 /// One pipeline per (shader entry, blend state).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Pipe {
@@ -494,7 +497,7 @@ impl Gpu {
                     ty: wgpu::BindingType::Buffer {
                         ty: wgpu::BufferBindingType::Uniform,
                         has_dynamic_offset: true,
-                        min_binding_size: NonZeroU64::new(16),
+                        min_binding_size: NonZeroU64::new(PASS_BYTES),
                     },
                     count: None,
                 },
@@ -574,7 +577,7 @@ impl Gpu {
             sampler,
             bank,
             blit: OnceLock::new(),
-            uniform_stride: u64::from(limits.min_uniform_buffer_offset_alignment).max(16),
+            uniform_stride: u64::from(limits.min_uniform_buffer_offset_alignment).max(PASS_BYTES),
             max_dim: limits.max_texture_dimension_2d,
             renderer: Default::default(),
         }

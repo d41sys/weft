@@ -39,7 +39,7 @@ pub use crate::path::{Cap, Dash, FillRule, Join, Path, Seg, Stroke, Trim};
 pub use crate::timing::{FrameTimer, GpuTiming};
 
 use crate::atlas::{Atlas, Images};
-use crate::gpu::{DataTex, Gpu, GrowBuf, Pool, StagingPool};
+use crate::gpu::{DataTex, Gpu, GrowBuf, PASS_BYTES, Pool, StagingPool};
 use crate::masks::Masks;
 use crate::plan::{Bind, IRect, Planner, Scratch, Step};
 
@@ -535,6 +535,9 @@ pub struct Renderer {
     layers: Vec<(u64, Rect, bool)>,
     frame: u64,
     space: OutputSpace,
+    /// Gives every layer a texture of its own, for a test to compare with.
+    #[cfg(test)]
+    apart: bool,
 }
 
 impl Renderer {
@@ -565,6 +568,8 @@ impl Renderer {
             layers: Vec::new(),
             frame: 0,
             space: OutputSpace::Srgb,
+            #[cfg(test)]
+            apart: false,
         }
     }
 
@@ -1040,6 +1045,10 @@ impl Renderer {
                 list,
                 self.space == OutputSpace::DisplayP3,
             );
+            #[cfg(test)]
+            if self.apart {
+                planner.share = false;
+            }
             planner.run(root, w, h, damage, full);
         }
         self.encode(device, queue, encoder, start)
@@ -1057,14 +1066,26 @@ impl Renderer {
         let stride = self.gpu.uniform_stride as usize;
         self.pass_bytes.clear();
         for step in &self.scratch.steps {
-            if let Step::Pass { target, .. } = step {
+            if let Step::Pass { target, draws, .. } = step {
                 let t = self.pool.get(*target);
-                let start = self.pass_bytes.len();
-                self.pass_bytes.resize(start + stride, 0);
-                // The size, then whether the picture shaders convert to Display P3.
+                // The size, whether the picture shaders convert to Display P3, and where in the
+                // target to draw: a slot for the pass, and one more for each new place in it.
                 let wide = f32::from(self.space == OutputSpace::DisplayP3);
-                self.pass_bytes[start..start + 12]
-                    .copy_from_slice(bytemuck::cast_slice(&[t.w as f32, t.h as f32, wide]));
+                let mut slot = |(x, y): (u32, u32)| {
+                    let start = self.pass_bytes.len();
+                    self.pass_bytes.resize(start + stride, 0);
+                    let u = [t.w as f32, t.h as f32, wide, 0.0, x as f32, y as f32];
+                    self.pass_bytes[start..start + size_of_val(&u)]
+                        .copy_from_slice(bytemuck::cast_slice(&u));
+                };
+                let mut at = draws.first().map_or((0, 0), |d| d.at);
+                slot(at);
+                for d in draws {
+                    if d.at != at {
+                        at = d.at;
+                        slot(at);
+                    }
+                }
             }
         }
         self.inst_buf.upload(device, queue, &self.scratch.bytes);
@@ -1086,7 +1107,7 @@ impl Renderer {
                         resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
                             buffer: &self.pass_buf.buf,
                             offset: 0,
-                            size: NonZeroU64::new(16),
+                            size: NonZeroU64::new(PASS_BYTES),
                         }),
                     },
                     wgpu::BindGroupEntry {
@@ -1187,8 +1208,15 @@ impl Renderer {
                     });
                     pass.set_bind_group(0, bg0, &[slot * stride as u32]);
                     slot += 1;
+                    let mut at = draws.first().map_or((0, 0), |d| d.at);
                     let (mut cur_pipe, mut cur_sc, mut cur_bind) = (None, None, None);
                     for d in draws {
+                        if d.at != at {
+                            at = d.at;
+                            pass.set_bind_group(0, bg0, &[slot * stride as u32]);
+                            slot += 1;
+                            cur_sc = None;
+                        }
                         if cur_pipe != Some(d.pipe) {
                             pass.set_pipeline(self.gpu.pipe(device, d.pipe));
                             cur_pipe = Some(d.pipe);
@@ -1196,8 +1224,8 @@ impl Renderer {
                         }
                         if cur_sc != Some(d.scissor) {
                             pass.set_scissor_rect(
-                                d.scissor.x0 as u32,
-                                d.scissor.y0 as u32,
+                                d.scissor.x0 as u32 + at.0,
+                                d.scissor.y0 as u32 + at.1,
                                 d.scissor.w(),
                                 d.scissor.h(),
                             );
@@ -1442,6 +1470,130 @@ mod tests {
             }
         }
         assert_eq!(r.masks.len(), 1);
+    }
+
+    /// Small layers that share a texture are drawn as they are with one each, whatever is in
+    /// them, in fewer passes.
+    #[test]
+    fn small_layers_look_the_same_in_a_sheet() {
+        use std::pin::pin;
+        use std::task::{Context, Poll, Waker};
+        fn ready<F: Future>(fut: F) -> Option<F::Output> {
+            let mut fut = pin!(fut);
+            match fut.as_mut().poll(&mut Context::from_waker(Waker::noop())) {
+                Poll::Ready(out) => Some(out),
+                Poll::Pending => None,
+            }
+        }
+        let instance = wgpu::Instance::default();
+        let Some(Ok(adapter)) =
+            ready(instance.request_adapter(&wgpu::RequestAdapterOptions::default()))
+        else {
+            return;
+        };
+        let Some(Ok((device, queue))) =
+            ready(adapter.request_device(&wgpu::DeviceDescriptor::default()))
+        else {
+            return;
+        };
+        let mut heart = Path::new();
+        heart
+            .move_to(Point::new(2.0, 2.0))
+            .line_to(Point::new(38.0, 9.0))
+            .line_to(Point::new(17.0, 38.0))
+            .close();
+        let heart = Arc::new(heart);
+        let layer = |id: u64, bounds: Rect, turn: f32| {
+            let c = bounds.center();
+            Layer {
+                id,
+                bounds,
+                radii: Radii::all(6.0),
+                opacity: 1.0,
+                transform: Projective::translate(-c.x, -c.y)
+                    .then(&Projective::from(Transform::rotate(turn)))
+                    .then(&Projective::translate(c.x, c.y)),
+                blend: BlendMode::Normal,
+                filters: Vec::new(),
+                effect: None,
+                backdrop: Vec::new(),
+            }
+        };
+        let mut cmds = vec![Cmd::Rect {
+            rect: Rect::new(0.0, 0.0, 400.0, 300.0),
+            radii: Radii::ZERO,
+            paint: Paint::Solid(Color::rgba8(230, 236, 250, 255)),
+        }];
+        for i in 0..48u64 {
+            let (x, y) = ((i % 8) as f32 * 49.3 + 6.4, (i / 8) as f32 * 48.7 + 5.2);
+            let bounds = Rect::new(x, y, 40.0, 40.0);
+            let mut outer = layer(i, bounds, i as f32 * 0.13);
+            match i % 8 {
+                1 => outer.opacity = 0.5,
+                2 => outer.filters = vec![Filter::Blur(2.0)],
+                3 => outer.blend = BlendMode::Multiply,
+                4 => outer.filters = vec![Filter::Sepia(0.8)],
+                5 => outer.backdrop = vec![Filter::Blur(3.0)],
+                _ => {}
+            }
+            cmds.push(Cmd::PushLayer(outer));
+            cmds.push(Cmd::PushClip {
+                rect: bounds,
+                radii: Radii::all(9.0),
+            });
+            cmds.push(Cmd::Rect {
+                rect: bounds,
+                radii: Radii::ZERO,
+                paint: Paint::Solid(Color::rgba8((i * 5) as u8, 120, 200, 190)),
+            });
+            cmds.push(Cmd::PushPathClip {
+                path: heart.clone(),
+                transform: Transform::translate(x, y),
+                rule: FillRule::NonZero,
+                invert: i % 3 == 0,
+            });
+            let mut inner = layer(100 + i, Rect::new(x + 8.0, y + 8.0, 24.0, 24.0), 0.6);
+            inner.opacity = 0.7;
+            if i % 5 == 0 {
+                inner.blend = BlendMode::Screen;
+            }
+            if i % 7 == 0 {
+                inner.backdrop = vec![Filter::Invert(1.0)];
+            }
+            cmds.push(Cmd::PushLayer(inner));
+            cmds.push(Cmd::Border {
+                rect: Rect::new(x + 8.0, y + 8.0, 24.0, 24.0),
+                radii: Radii::all(5.0),
+                widths: Edges::all(3.0),
+                colors: Edges::all(Color::rgba8(200, 40, 60, 255)),
+                kind: BorderKind::Solid,
+            });
+            cmds.extend([Cmd::PopLayer, Cmd::PopPathClip, Cmd::PopClip, Cmd::PopLayer]);
+        }
+        let list = DisplayList {
+            cmds,
+            clear: Color::WHITE,
+            size: Size::new(400.0, 300.0),
+            scale: 2.0,
+        };
+        let mut r = Renderer::new(&device, &queue, wgpu::TextureFormat::Bgra8Unorm);
+        let passes = |r: &Renderer| {
+            let pass = |s: &&plan::Step| matches!(s, plan::Step::Pass { .. });
+            r.scratch.steps.iter().filter(pass).count()
+        };
+        let mut fonts = FontSystem::new();
+        let shared = r.render_to_image(&device, &queue, &mut fonts, &list);
+        let few = passes(&r);
+        r.apart = true;
+        let apart = r.render_to_image(&device, &queue, &mut fonts, &list);
+        assert!(few < passes(&r), "{few} passes");
+        let off = shared
+            .data
+            .iter()
+            .zip(&apart.data)
+            .map(|(a, b)| a.abs_diff(*b))
+            .max();
+        assert!(off <= Some(1), "a channel is {off:?} off");
     }
 
     #[test]

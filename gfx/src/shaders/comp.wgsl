@@ -2,10 +2,12 @@
 // optional colour matrix (CSS filter functions), clip coverage, and separable blend modes that read
 // a copy of the destination.
 // Instance:
-//   m0 = (A, B, C, D), m1 = (E, F, Gx, Gy), tex = (W, opacity, dest copy x, dest copy y):
+//   m0 = (A, B, C, D), m1 = (E, F, Gx, Gy), tex = (W, opacity, x, y), where x and y are the place
+//   of the copy of the destination, or (bit2) of the picture in a texture it shares with others:
 //     w = Gx qx + Gy qy + W, target px = ((A qx + C qy + E) / w, (B qx + D qy + F) / w)
 //   cm = matrix columns (straight RGBA), off = matrix offset
-//   mt = (clip set, flags: bit0 colour matrix | bit1 edge aa | bits 8..15 blend id,
+//   mt = (clip set, flags: bit0 colour matrix | bit1 edge aa | bit2 shared texture |
+//         bits 8..15 blend id,
 //         packed tex w|h<<16, packed region w|h<<16)
 
 @group(1) @binding(0) var src: texture_2d<f32>;
@@ -50,7 +52,8 @@ struct CO {
     let w = in.m1.z * q.x + in.m1.w * q.y + in.tex.x;
     let size = max(gu.size, vec2<f32>(1.0));
     var o: CO;
-    o.pos = vec4<f32>(x / size.x * 2.0 - w, w - y / size.y * 2.0, 0.0, w);
+    let px = vec2<f32>(x, y) + gu.at * w;
+    o.pos = vec4<f32>(px.x / size.x * 2.0 - w, w - px.y / size.y * 2.0, 0.0, w);
     o.q = q;
     o.region = region;
     o.tex = vec4<f32>(tex_dim, in.tex.y, select(0.0, 1.0, edge_aa));
@@ -64,7 +67,11 @@ struct CO {
 }
 
 fn shade(in: CO) -> vec4<f32> {
-    let uv = clamp(in.q, vec2<f32>(0.5), in.region - vec2<f32>(0.5)) / in.tex.xy;
+    var t = clamp(in.q, vec2<f32>(0.5), in.region - vec2<f32>(0.5));
+    if (in.mt.y & 4u) != 0u {
+        t = t + vec2<f32>(f32(bitcast<i32>(in.mt.z)), f32(bitcast<i32>(in.mt.w)));
+    }
+    let uv = t / in.tex.xy;
     var c = textureSampleLevel(src, samp, uv, 0.0);
     if (in.mt.y & 1u) != 0u {
         let a = c.a;
@@ -78,7 +85,7 @@ fn shade(in: CO) -> vec4<f32> {
         cov = clamp(in.q.x + 0.5, 0.0, 1.0) * clamp(in.region.x - in.q.x + 0.5, 0.0, 1.0)
             * clamp(in.q.y + 0.5, 0.0, 1.0) * clamp(in.region.y - in.q.y + 0.5, 0.0, 1.0);
     }
-    return c * (cov * in.tex.z * clip_cov(in.pos.xy, in.mt.x));
+    return c * (cov * in.tex.z * clip_cov(here(in.pos), in.mt.x));
 }
 
 @fragment fn fs_comp(in: CO) -> @location(0) vec4<f32> {
@@ -102,7 +109,7 @@ fn blend_fn(mode: u32, cb: vec3<f32>, cs: vec3<f32>) -> vec3<f32> {
 // destination gives Cr = (1 - ab) Cs + ab B(Cb, Cs) with alpha sa + ab (1 - sa).
 @fragment fn fs_adv(in: CO) -> @location(0) vec4<f32> {
     let s = shade(in);
-    let d = textureLoad(dstc, vec2<i32>(in.pos.xy) - vec2<i32>(bitcast<i32>(in.mt.z), bitcast<i32>(in.mt.w)), 0);
+    let d = textureLoad(dstc, vec2<i32>(here(in.pos)) - vec2<i32>(bitcast<i32>(in.mt.z), bitcast<i32>(in.mt.w)), 0);
     let sa = s.a;
     let ba = d.a;
     let cs = select(vec3<f32>(0.0), s.rgb / sa, sa > 0.0);
