@@ -449,6 +449,11 @@ pub use find_bar::{FindBar, FindBarModel};
 pub use flex::{Corner, Flex, FlexAxis, Place, Space, Surface};
 pub use focus_trap::FocusTrap;
 pub use form::{Form, FormDensity, FormField, FormModel, form_rows};
+pub use gallery3d::{
+    BounceLoader, Coin3d, CordModel, Corridor, CoverFlow, Cradle, Cube3d, CubeModel, Dice3d,
+    FlipCard, Helix3d, Hotspots, LogoRotator, Orbit, Orbits, PanModel, PanoramaView, PullCord,
+    Ring3d, RotatorModel, TossModel, Wall3d, WallShape,
+};
 pub use gantt::{GanttChart, GanttTask, snap_gantt_unit};
 pub use gauge::{Gauge, Sparkline};
 pub use geo_map::{GeoArc, GeoMap, GeoPin, GeoPoint, geo_arc_control, project_equirectangular};
@@ -763,6 +768,11 @@ pub mod primitives {
     pub use crate::file_kind::FileKind;
     pub use crate::flex::Flex;
     pub use crate::focus_trap::FocusTrap;
+    pub use crate::gallery3d::{
+        BounceLoader, Coin3d, CordModel, Corridor, CoverFlow, Cradle, Cube3d, CubeModel, Dice3d,
+        FlipCard, Helix3d, Hotspots, LogoRotator, Orbit, Orbits, PanModel, PanoramaView, PullCord,
+        Ring3d, RotatorModel, TossModel, Wall3d, WallShape,
+    };
     pub use crate::grid::{Grid, auto_fit_columns, masonry_columns};
     pub use crate::header_menu::{HeaderMenu, HeaderMenuModel};
     pub use crate::heading_link::{HeadingLink, slugify};
