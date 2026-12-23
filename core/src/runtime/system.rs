@@ -11,7 +11,7 @@ use weft_platform::SystemSettings;
 
 use super::RuntimeCore;
 use crate::cx::READ_SYSTEM;
-use crate::theme::Theme;
+use crate::theme::{Scheme, Theme};
 use crate::themefile::{ThemeFile, ThemeFileError};
 use crate::trace::Why;
 
@@ -43,6 +43,32 @@ impl System {
             file: None,
             file_error: None,
         }
+    }
+}
+
+/// The themes the app has, as a view may ask for the one it is not in (`Cx::theme_for`).
+#[derive(Clone, Copy)]
+pub(crate) struct Looks<'a> {
+    pub themes: Option<&'a (Theme, Theme)>,
+    pub sys: &'a System,
+}
+
+impl Looks<'_> {
+    pub(crate) fn theme_for(self, scheme: Scheme) -> Theme {
+        adjusted(
+            &chosen(self.themes, scheme),
+            self.sys.file.as_ref(),
+            &self.sys.settings,
+            self.sys.own_accent,
+        )
+    }
+}
+
+/// The theme the app gave for `scheme`, or the default one.
+pub(crate) fn chosen(themes: Option<&(Theme, Theme)>, scheme: Scheme) -> Theme {
+    match themes {
+        Some((light, dark)) => if scheme.is_dark() { dark } else { light }.clone(),
+        None => Theme::for_scheme(scheme),
     }
 }
 

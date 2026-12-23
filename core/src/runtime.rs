@@ -68,7 +68,11 @@ macro_rules! view_cx {
             .with_system($rt.sys.settings)
             .with_share_sheet($rt.share_sheet)
             .with_tuning($rt.sys.file.as_ref().map(|f| &f.tune))
-            .with_shortcuts(&$rt.shortcut_labels);
+            .with_shortcuts(&$rt.shortcut_labels)
+            .with_looks(crate::runtime::Looks {
+                themes: $rt.themes.as_deref(),
+                sys: &$rt.sys,
+            });
     };
 }
 
@@ -112,6 +116,7 @@ pub use finding::{FindStatus, FoundMatch};
 pub use memory::Memory;
 use scrolling::{Grab, ReqKind, ScrollReq};
 use selecting::SelPress;
+pub(crate) use system::Looks;
 use timing::held;
 pub use windowing::HotKeyId;
 use windowing::HotKeys;
@@ -1442,10 +1447,7 @@ impl RuntimeCore {
 
     /// The theme the app has for `scheme`: the one `set_themes` gave, or the default.
     fn theme_for(&self, scheme: Scheme) -> Theme {
-        match self.themes.as_deref() {
-            Some((light, dark)) => if scheme.is_dark() { dark } else { light }.clone(),
-            None => Theme::for_scheme(scheme),
-        }
+        system::chosen(self.themes.as_deref(), scheme)
     }
 
     /// Runs what other threads sent through a `Proxy` since the last time, and returns how
@@ -2461,6 +2463,11 @@ impl RuntimeCore {
         }
     }
 
+    /// The theme node `i` is drawn with: that of the part it is in (`Cx::themed`), or the window's.
+    pub(super) fn theme_at(&self, i: usize) -> &Theme {
+        keep::part_theme(&self.nodes, i).map_or(&self.theme, |t| t)
+    }
+
     /// The node that hears a key after node `i` did: its parent, or the root for an overlay.
     fn key_parent(&self, i: usize) -> Option<usize> {
         if i != 0 && self.nodes[i].props.overlay.is_some() {
@@ -3467,7 +3474,7 @@ impl RuntimeCore {
             text: p
                 .text
                 .is_some()
-                .then(|| paint::text_color(n, self.theme.scheme.is_dark())),
+                .then(|| paint::text_color(n, self.theme_at(i).scheme.is_dark())),
             trim: p.path.as_deref().map_or((0.0, 1.0), |s| s.trim),
             path: p.path.as_deref().map(|s| (Arc::clone(&s.path), s.morph)),
         }

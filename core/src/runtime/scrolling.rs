@@ -879,13 +879,13 @@ impl RuntimeCore {
     /// The pointer is over `path`: the bar under it is the one active, and the view it is in
     /// shows its bars.
     pub(super) fn bar_hover(&mut self, path: &[usize], p: Point) {
-        let tb = self.theme.scrollbar.clone();
         for i in 0..self.nodes.len() {
             if self.nodes[i].scroll.is_none() {
                 continue;
             }
+            let tb = &self.theme_at(i).scrollbar;
             let over = if path.contains(&i) {
-                self.bar_at(i, p, &tb)
+                self.bar_at(i, p, tb)
             } else {
                 None
             };
@@ -943,9 +943,9 @@ impl RuntimeCore {
     /// The button went down at `p`: on a bar it takes hold of the thumb or pages toward the
     /// point. True when it was on one.
     pub(super) fn bar_press(&mut self, path: &[usize], p: Point) -> bool {
-        let tb = self.theme.scrollbar.clone();
         for &i in path.iter().rev() {
-            let Some((bar, on_thumb)) = self.bar_hit(i, p, &tb) else {
+            let tb = &self.theme_at(i).scrollbar;
+            let Some((bar, on_thumb)) = self.bar_hit(i, p, tb) else {
                 continue;
             };
             let sc = self.nodes[i].scroll.as_deref().expect("a view");

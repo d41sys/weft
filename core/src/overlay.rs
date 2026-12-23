@@ -33,6 +33,7 @@ use weft_base::Rect;
 use crate::act::Act;
 use crate::el::{El, Handler, Key, Props, RawEl, downcast_mut};
 use crate::place::{Cross, Placement, Side};
+use crate::theme::Theme;
 
 /// What an overlay is placed against.
 #[derive(Clone, Debug, PartialEq)]
@@ -329,14 +330,19 @@ pub(crate) fn lift(root: &mut RawEl, open: &dyn Fn(&Key) -> bool) -> Vec<RawEl> 
     done
 }
 
-/// The overlays in the subtree under `top`, taken out of it, in tree order.
+/// The overlays in the subtree under `top`, taken out of it, in tree order. One written in a part
+/// with a theme of its own (`Cx::themed`) takes that theme with it.
 fn extract(top: &mut RawEl, open: &dyn Fn(&Key) -> bool) -> Vec<RawEl> {
     let mut found = Vec::new();
-    let mut stack: Vec<&mut RawEl> = vec![top];
-    while let Some(el) = stack.pop() {
+    let mut stack: Vec<(&mut RawEl, Option<Rc<Theme>>)> = vec![(top, None)];
+    while let Some((el, around)) = stack.pop() {
+        let theme = el.props.theme.clone().or(around);
         if el.children.iter().any(|c| c.props.overlay.is_some()) {
             let kids = std::mem::take(&mut el.children);
-            for c in kids {
+            for mut c in kids {
+                if c.props.overlay.is_some() && c.props.theme.is_none() {
+                    c.props.theme.clone_from(&theme);
+                }
                 if let Some(item) = c.props.overlay.as_deref().and_then(|o| o.submenu.as_ref()) {
                     let on = open(item);
                     el.props.a11y.expanded = Some(on);
@@ -350,7 +356,7 @@ fn extract(top: &mut RawEl, open: &dyn Fn(&Key) -> bool) -> Vec<RawEl> {
                 }
             }
         }
-        stack.extend(el.children.iter_mut().rev());
+        stack.extend(el.children.iter_mut().rev().map(|c| (c, theme.clone())));
     }
     found
 }

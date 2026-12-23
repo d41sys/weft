@@ -106,10 +106,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,245
    generic #content-top @272,60,816,0
-   generic @272,60,816,642
-    generic #page-theme-switcher @280,68,800,626
+   generic @272,60,816,1073
+    generic #page-theme-switcher @280,68,800,1057
      generic @280,68,800,92
       heading @280,68,800,34 t="ThemeSwitcher"
       text @280,110,800,22 t="Light, dark or the system's appearance."
@@ -175,3 +175,88 @@ generic @0,0,1100,900
         image #theme-switcher-labels:code:header:chevron @313,648,14,14 deco
         text @335,647,712,16 t="Code"
        generic #theme-switcher-labels:code:wrap @301,673,758,0
+     generic #theme-switcher-part @280,718,800,407
+      generic @301,739,758,42
+       heading @301,739,758,22 t="A part with a theme of its own"
+       text @301,763,758,18 t="This part is dark and compact whatever the window is."
+      generic @301,793,758,233
+       generic #theme-part @301,793,320,233
+        text #theme-part-words @313,805,296,17 t="Always dark"
+        combobox #theme-part-select @313,830,296,36 lb="Low" tab
+         generic #theme-part-select:body @327,831,246,34
+          text @327,840.5,246,15 t="Low"
+         generic #theme-part-select:chevron @577,834,28,28
+          image @584,841,14,14 deco
+        generic @313,874,296,36
+         button #theme-part-run @313,874,48.05,36 lb="Run" tab
+          text @325,884,24.05,16 t="Run"
+         button #theme-part-stop @367.05,874,54.97,36 lb="Stop" tab
+          text @380.05,884,28.97,16 t="Stop"
+        list #theme-part-rows @313,918,296,96 sc=0,0,0,864 ls=40,0,28
+         generic #theme-part-row:0 @313,918,296,24 i=0
+          text @313,918,37.26,24 t="Row 0"
+         generic #theme-part-row:1 @313,942,296,24 i=1
+          text @313,942,35.1,24 t="Row 1"
+         generic #theme-part-row:2 @313,966,296,24 i=2
+          text @313,966,36.92,24 t="Row 2"
+         generic #theme-part-row:3 @313,990,296,24 i=3
+          text @313,990,37.22,24 t="Row 3"
+         generic #theme-part-row:4 @313,1014,296,24 i=4
+          text @313,1014,37.44,24 t="Row 4"
+         generic #theme-part-row:5 @313,1038,296,24 i=5
+          text @313,1038,37.11,24 t="Row 5"
+         generic #theme-part-row:6 @313,1062,296,24 i=6
+          text @313,1062,37.35,24 t="Row 6"
+         generic #theme-part-row:7 @313,1086,296,24 i=7
+          text @313,1086,36.47,24 t="Row 7"
+         generic #theme-part-row:8 @313,1110,296,24 i=8
+          text @313,1110,37.38,24 t="Row 8"
+         generic #theme-part-row:9 @313,1134,296,24 i=9
+          text @313,1134,37.35,24 t="Row 9"
+         generic #theme-part-row:10 @313,1158,296,24 i=10
+          text @313,1158,43.21,24 t="Row 10"
+         generic #theme-part-row:11 @313,1182,296,24 i=11
+          text @313,1182,41.06,24 t="Row 11"
+         generic #theme-part-row:12 @313,1206,296,24 i=12
+          text @313,1206,42.87,24 t="Row 12"
+         generic #theme-part-row:13 @313,1230,296,24 i=13
+          text @313,1230,43.18,24 t="Row 13"
+         generic #theme-part-row:14 @313,1254,296,24 i=14
+          text @313,1254,43.39,24 t="Row 14"
+         generic #theme-part-row:15 @313,1278,296,24 i=15
+          text @313,1278,43.06,24 t="Row 15"
+         generic #theme-part-row:16 @313,1302,296,24 i=16
+          text @313,1302,43.3,24 t="Row 16"
+         generic #theme-part-row:17 @313,1326,296,24 i=17
+          text @313,1326,42.43,24 t="Row 17"
+         generic #theme-part-row:18 @313,1350,296,24 i=18
+          text @313,1350,43.33,24 t="Row 18"
+         generic #theme-part-row:19 @313,1374,296,24 i=19
+          text @313,1374,43.3,24 t="Row 19"
+         generic #theme-part-row:20 @313,1398,296,24 i=20
+          text @313,1398,45.03,24 t="Row 20"
+         generic #theme-part-row:21 @313,1422,296,24 i=21
+          text @313,1422,42.87,24 t="Row 21"
+         generic #theme-part-row:22 @313,1446,296,24 i=22
+          text @313,1446,44.69,24 t="Row 22"
+         generic #theme-part-row:23 @313,1470,296,24 i=23
+          text @313,1470,44.99,24 t="Row 23"
+         generic #theme-part-row:24 @313,1494,296,24 i=24
+          text @313,1494,45.02,24 t="Row 24"
+         generic #theme-part-row:25 @313,1518,296,24 i=25
+          text @313,1518,44.88,24 t="Row 25"
+         generic #theme-part-row:26 @313,1542,296,24 i=26
+          text @313,1542,45.12,24 t="Row 26"
+         generic #theme-part-row:27 @313,1566,296,24 i=27
+          text @313,1566,44.24,24 t="Row 27"
+         generic #theme-part-row:28 @313,1590,296,24 i=28
+          text @313,1590,45.14,24 t="Row 28"
+      generic @301,1038,758,18
+       generic @301,1038,758,18
+        text @301,1038,6.06,18 t="•"
+        text @315.06,1038,743.94,18 t="Lists, menus, tooltips, the selection and the scroll bars in it follow."
+      generic #theme-switcher-part:code @301,1068,758,36
+       button #theme-switcher-part:code:header @301,1068,758,36 lb="Code" tab
+        image #theme-switcher-part:code:header:chevron @313,1079,14,14 deco
+        text @335,1078,712,16 t="Code"
+       generic #theme-switcher-part:code:wrap @301,1104,758,0

@@ -132,7 +132,7 @@ impl RuntimeCore {
         let i = self.live_tip(t.id)?;
         let words = self.nodes[i].props.tooltip.clone()?;
         let width = tip_width(self.nodes[i].props.tooltip_w);
-        let th = &self.theme;
+        let th = self.theme_at(i);
         let mut tip = overlay::<()>()
             .key(KEY)
             .passive()

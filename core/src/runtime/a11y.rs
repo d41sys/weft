@@ -891,7 +891,7 @@ impl Walk<'_> {
     /// place of the bar and its position, and the tool's scroll requests on them go to the view.
     fn bars(&mut self, i: usize, sc: &crate::scroll::Scroll, r: Rect, kids: &mut Vec<AkId>) {
         let n = &self.rt.nodes[i];
-        let tb = &self.rt.theme.scrollbar;
+        let tb = &self.rt.theme_at(i).scrollbar;
         let thick = tb.width_active + tb.inset;
         let s = self.scale;
         let hide_x = n.props.scroll.hide_bar_x;

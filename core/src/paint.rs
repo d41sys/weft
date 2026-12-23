@@ -138,6 +138,7 @@ fn ring_color() -> Color {
 }
 
 /// What every node of a frame is drawn with.
+#[derive(Clone, Copy)]
 struct Ctx<'a> {
     theme: &'a Theme,
     dark: bool,
@@ -154,6 +155,24 @@ struct Ctx<'a> {
     opaque: bool,
     /// Fingerprint of theme, scale, and backdrop for subtree paint-cache validation.
     env_hash: u64,
+    backdrop: Backdrop,
+}
+
+impl Ctx<'_> {
+    /// The same under the theme of a part.
+    fn under<'b>(&self, theme: &'b Theme) -> Ctx<'b> {
+        Ctx {
+            theme,
+            dark: theme.scheme.is_dark(),
+            env_hash: env_hash(theme, self.scale, self.backdrop),
+            ring: self.ring,
+            focus: self.focus,
+            scale: self.scale,
+            system_materials: self.system_materials,
+            opaque: self.opaque,
+            backdrop: self.backdrop,
+        }
+    }
 }
 
 fn hash_color(h: &mut std::collections::hash_map::DefaultHasher, c: Color) {
@@ -472,6 +491,7 @@ pub(crate) fn display_list(
         system_materials: backdrop.system,
         opaque: backdrop.opaque,
         env_hash: env_hash(theme, scale, backdrop),
+        backdrop,
     };
     let mut cmds = Vec::with_capacity(nodes.len().min(8192).saturating_mul(2));
     let mut res = PaintResources {
@@ -497,6 +517,9 @@ pub(crate) fn display_list(
         // were written, the one later in the tree over the one before it.
         for i in 1..nodes.len() {
             if nodes[i].props.overlay.is_some() {
+                // It is drawn apart from the part it was written in, with that one's theme.
+                let part = keep::part_theme(nodes, i).cloned();
+                let ctx = part.as_deref().map_or(ctx, |t| ctx.under(t));
                 node(nodes, i, &ctx, false, (0.0, 0.0), &mut res, &mut cmds);
                 cmds.append(&mut res.ring);
             }
@@ -505,6 +528,8 @@ pub(crate) fn display_list(
         for i in 1..nodes.len() {
             if nodes[i].lift.is_some() && !nodes[i].leaving {
                 let off = carried_around(nodes, i);
+                let part = keep::part_theme(nodes, i).cloned();
+                let ctx = part.as_deref().map_or(ctx, |t| ctx.under(t));
                 node(nodes, i, &ctx, false, off, &mut res, &mut cmds);
                 cmds.append(&mut res.ring);
             }
@@ -791,6 +816,16 @@ fn node(
     res: &mut PaintResources<'_>,
     cmds: &mut Vec<Cmd>,
 ) -> bool {
+    // A part with a theme of its own: the element and all that is in it are drawn with it.
+    let part = nodes[i].props.theme.clone();
+    let of_part;
+    let ctx = match &part {
+        Some(theme) => {
+            of_part = ctx.under(theme);
+            &of_part
+        }
+        None => ctx,
+    };
     let mut dynamic = {
         let n = &nodes[i];
         let p = &n.props;

@@ -26,6 +26,15 @@ snapshot motion_effects_theming-theme-switcher-light
 dark on
 settle
 snapshot motion_effects_theming-theme-switcher-held-light
+# A part that is dark and compact in the light window, with a menu open and words selected.
+scroll content-scroll 400
+settle
+press theme-part-select
+settle
+expect theme-part w = 320
+snapshot motion_effects_theming-theme-part-light
+key Escape
+settle
 press theme-switcher-demo:2
 settle
 expect theme-switcher-note text = "Appearance: System"

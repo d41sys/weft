@@ -26,6 +26,7 @@ use crate::overlay::OverlaySpec;
 use crate::rich::{Link, LinkHandler, LinkHoverHandler, Para};
 use crate::scroll::{ScrollProps, ScrollState};
 use crate::select::{CopySep, SourceRef};
+use crate::theme::Theme;
 
 /// Type-erased app state passed to internal handlers inside [`RuntimeCore`].
 pub(crate) type AnyState = dyn Any;
@@ -701,6 +702,8 @@ pub(crate) struct Props {
     /// When `true`, pointer hit-testing skips this element and its subtree (`pointer-events: none`).
     pub ignore_pointer: bool,
     pub focus_ring: Option<Color>,
+    /// The theme of the element and what is in it, when it is not the one around it (`Cx::themed`).
+    pub theme: Option<Rc<Theme>>,
     pub translate: Point,
     pub scale: Point,
     /// Turns the element about its centre, in radians clockwise.
@@ -899,6 +902,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             opacity: 1.0,
             blend: BlendMode::Normal,
             backdrop_blur: 0.0,
+            theme: None,
             material: None,
             titlebar: false,
             reveal: None,
@@ -1071,6 +1075,13 @@ impl<S> El<S> {
             "styling or children chained after `memo(..)` would be dropped: the element `build` \
              returns takes the memo's place, so put them inside `build` (only `key` may follow)"
         );
+    }
+
+    /// The element is a part with a theme of its own. A part that `memo` makes takes it too.
+    pub(crate) fn with_theme_of(mut self, theme: &Rc<Theme>) -> Self {
+        // A part right in a part keeps the theme of the inner one: all of it is of that.
+        self.raw.props.theme.get_or_insert_with(|| Rc::clone(theme));
+        self
     }
 
     /// Assigns a stable key to this element across frames.

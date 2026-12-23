@@ -82,6 +82,7 @@ mod spell;
 mod submenus;
 mod system;
 mod theme;
+mod themed;
 mod themes;
 mod timing;
 mod tips;

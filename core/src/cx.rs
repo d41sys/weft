@@ -1,13 +1,16 @@
 //! What a view can see of the window besides the app's state.
 
 use std::cell::{Cell, RefCell};
+use std::rc::Rc;
 
 use crate::dnd::DragView;
+use crate::el::El;
 use crate::el::Key;
 use crate::field::{FieldComposition, FieldSelection};
 use crate::formats::{Date, Formats};
 use crate::image::{Picture, PictureKey, PictureState};
 use crate::media::{RecorderState, Sound, SoundState, Video, VideoState};
+use crate::runtime::Looks;
 use crate::scroll::ScrollState;
 use crate::strings::Strings;
 use crate::theme::{Scheme, Theme};
@@ -215,6 +218,7 @@ pub struct Cx<'a> {
     system: weft_platform::SystemSettings,
     share_sheet: bool,
     tuning: Option<&'a Tuning>,
+    looks: Option<Looks<'a>>,
 }
 
 static ENGLISH: LazyLock<(Strings, Formats)> = LazyLock::new(Default::default);
@@ -258,6 +262,7 @@ impl<'a> Cx<'a> {
             system: Default::default(),
             share_sheet: false,
             tuning: None,
+            looks: None,
         }
     }
 
@@ -802,6 +807,11 @@ impl<'a> Cx<'a> {
         self
     }
 
+    pub(crate) fn with_looks(mut self, looks: Looks<'a>) -> Cx<'a> {
+        self.looks = Some(looks);
+        self
+    }
+
     pub(crate) fn with_focus(mut self, focus: FocusPath) -> Cx<'a> {
         self.focus = focus;
         self
@@ -820,6 +830,89 @@ impl<'a> Cx<'a> {
     /// The tokens of the look: colours, spacing, radii, type, motion and shadows.
     pub fn theme(&self) -> &Theme {
         self.theme
+    }
+
+    /// The app's theme for `scheme`, with the person's contrast and size of text in it, whichever
+    /// scheme the window is in: a part of a light window that is always dark takes
+    /// `cx.theme_for(Scheme::Dark)`. It is [`Cx::theme`] when that is of the scheme already.
+    pub fn theme_for(&self, scheme: Scheme) -> Theme {
+        if self.theme.scheme == scheme {
+            return self.theme.clone();
+        }
+        self.looks
+            .map_or_else(|| Theme::for_scheme(scheme), |l| l.theme_for(scheme))
+    }
+
+    /// A part of the view with a theme of its own: `build` gets a [`Cx`] whose [`Cx::theme`] is
+    /// `theme`, and everything it makes is drawn with it, the kit's parts, the rows of a list, the
+    /// overlays it opens, and what the runtime draws itself (the selection, the focus ring, the
+    /// scroll bars, the tooltips).
+    ///
+    /// ```
+    /// # use std::rc::Rc;
+    /// # use weft_core::{Cx, Density, El, col};
+    /// fn tools<S>(cx: &Cx) -> El<S> {
+    ///     let dense = Rc::new(cx.theme().clone().with_density(Density::Compact));
+    ///     cx.themed(&dense, |cx| col().gap(cx.theme().spacing.s2))
+    /// }
+    /// ```
+    ///
+    /// Start from `theme().clone()` or [`Cx::theme_for`], so that the person's contrast and size of
+    /// text hold in the part too. The window behind it is still the window's: a part in another
+    /// scheme fills itself with its `colors.page`.
+    pub fn themed<S>(&self, theme: &Rc<Theme>, build: impl FnOnce(&Cx) -> El<S>) -> El<S> {
+        self.with_theme(theme, build).with_theme_of(theme)
+    }
+
+    /// Runs `f` with this context under another theme. What it asks (`is_focused`, `scroll`,
+    /// `phase`) is asked of this one.
+    pub(crate) fn with_theme<R>(&self, theme: &Theme, f: impl FnOnce(&Cx) -> R) -> R {
+        let inner = Cx {
+            theme,
+            size: self.size,
+            scale: self.scale,
+            reduced: self.reduced,
+            read: self.read.clone(),
+            focus: self.focus.clone(),
+            asked: RefCell::new(self.asked.take()),
+            scrolls: self.scrolls,
+            scroll_asked: RefCell::new(self.scroll_asked.take()),
+            shortcuts: self.shortcuts,
+            drag: self.drag.clone(),
+            drop_rejections: self.drop_rejections,
+            selections: self.selections,
+            selection_asked: RefCell::new(self.selection_asked.take()),
+            compositions: self.compositions,
+            composition_asked: RefCell::new(self.composition_asked.take()),
+            pictures: self.pictures,
+            picture_asked: RefCell::new(self.picture_asked.take()),
+            media: self.media,
+            media_asked: RefCell::new(self.media_asked.take()),
+            clock: self.clock,
+            first_ask: self.first_ask,
+            phased: RefCell::new(self.phased.take()),
+            phase_from: self.phase_from.clone(),
+            strings: self.strings,
+            formats: self.formats,
+            direction: self.direction,
+            window: self.window.clone(),
+            system: self.system,
+            share_sheet: self.share_sheet,
+            tuning: self.tuning,
+            looks: self.looks,
+        };
+        let out = f(&inner);
+        self.read.set(inner.read.get());
+        self.phase_from.set(inner.phase_from.get());
+        self.asked.replace(inner.asked.take());
+        self.scroll_asked.replace(inner.scroll_asked.take());
+        self.selection_asked.replace(inner.selection_asked.take());
+        self.composition_asked
+            .replace(inner.composition_asked.take());
+        self.picture_asked.replace(inner.picture_asked.take());
+        self.media_asked.replace(inner.media_asked.take());
+        self.phased.replace(inner.phased.take());
+        out
     }
 
     /// The window's logical size in px.

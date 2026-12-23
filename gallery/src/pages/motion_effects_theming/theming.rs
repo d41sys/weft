@@ -1,10 +1,12 @@
 //! Theming: the appearance, the live theme settings, settings cards and the data theme.
 
-use weft::{Cx, El, SchemeChoice, col};
+use std::rc::Rc;
+
+use weft::{Cx, Density, El, Scheme, SchemeChoice, col, list, row, text};
 use weft_kit::{
     BarChart, BarPoint, Button, ButtonSize, ButtonVariant, DataMode, DataTheme, DataThemeProvider,
-    DataVariant, Edge, GridLines, LineChart, LineSeries, Segmented, SettingsCard, SettingsRow,
-    StyleOverlay, StylePanel, Switch, ThemeSwitcher,
+    DataVariant, Edge, GridLines, LineChart, LineSeries, Segmented, Select, SettingsCard,
+    SettingsRow, StyleOverlay, StylePanel, Switch, ThemeSwitcher,
 };
 
 use super::staged;
@@ -14,6 +16,8 @@ use crate::doc::{DocPage, Example, readout};
 /// The models of the Theming pages.
 #[derive(Default)]
 pub struct Theming {
+    pub part_choice: usize,
+    pub part_open: bool,
     pub overlay_open: bool,
     pub overlay_edge: usize,
     pub notify: bool,
@@ -92,7 +96,74 @@ pub fn theme_switcher(s: &App, cx: &Cx) -> El<App> {
     .build(cx)"#,
             ),
         )
+        .example(
+            Example::new("theme-switcher-part", "A part with a theme of its own", part(s, cx))
+                .description("This part is dark and compact whatever the window is.")
+                .code(
+                    r#"let dark = Rc::new(cx.theme_for(Scheme::Dark).with_density(Density::Compact));
+cx.themed(&dark, |cx| col().fill(cx.theme().colors.page).child(panel(s, cx)))"#,
+                )
+                .note("Lists, menus, tooltips, the selection and the scroll bars in it follow."),
+        )
         .build(s, cx)
+}
+
+/// A dark, compact part in a window of either scheme: the kit's parts, a list and an overlay.
+fn part(s: &App, cx: &Cx) -> El<App> {
+    let st = &s.motion_effects_theming.theming;
+    let theme = Rc::new(cx.theme_for(Scheme::Dark).with_density(Density::Compact));
+    cx.themed(&theme, |cx| {
+        let t = cx.theme();
+        col()
+            .key("theme-part")
+            .w(320.0)
+            .gap(t.spacing.s3)
+            .pad(t.spacing.s4)
+            .radius(t.radii.large)
+            .fill(t.colors.page)
+            .child(text("Always dark").key("theme-part-words").selectable())
+            .child(
+                Select::new("theme-part-select", "Pick a level")
+                    .open(st.part_open)
+                    .option("Low")
+                    .option("Medium")
+                    .option("High")
+                    .selected(Some(st.part_choice))
+                    .on_open(|s: &mut App, open| s.motion_effects_theming.theming.part_open = open)
+                    .on_choose(|s: &mut App, i| {
+                        let st = &mut s.motion_effects_theming.theming;
+                        (st.part_choice, st.part_open) = (i, false);
+                    })
+                    .build(cx),
+            )
+            .child(
+                row()
+                    .gap(t.spacing.s2)
+                    .child(Button::new("theme-part-run", "Run").build(cx))
+                    .child(
+                        Button::new("theme-part-stop", "Stop")
+                            .variant(ButtonVariant::Outline)
+                            .build(cx),
+                    ),
+            )
+            .child(
+                list(
+                    "theme-part-rows",
+                    40,
+                    |i| format!("theme-part-row:{i}"),
+                    |_: &App, cx: &Cx, i| {
+                        let t = cx.theme();
+                        row().h(24.0).child(
+                            text(format!("Row {i}"))
+                                .font_size(t.text.sm.size)
+                                .color(t.colors.text_muted),
+                        )
+                    },
+                )
+                .h(96.0)
+                .scroll_y(),
+            )
+    })
 }
 
 pub fn style_panel(s: &App, cx: &Cx) -> El<App> {

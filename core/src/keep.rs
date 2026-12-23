@@ -4,6 +4,7 @@
 
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
 use std::sync::Arc;
 
 use weft_base::{Direction, Projective, Rect};
@@ -18,6 +19,7 @@ use crate::overlay::OverlayAt;
 use crate::rich::{self, Mark};
 use crate::scroll::Scroll;
 use crate::shaping::{Stats, TextCache};
+use crate::theme::Theme;
 
 /// A name for a node that is the same for as long as the node is kept.
 pub(crate) type NodeId = u64;
@@ -461,6 +463,7 @@ fn paint_eq(a: &Props, b: &Props) -> bool {
         && a.pressed_scale == b.pressed_scale
         && a.disabled == b.disabled
         && a.focus_ring == b.focus_ring
+        && a.theme == b.theme
         && a.translate == b.translate
         && a.scale == b.scale
         && a.rotate == b.rotate
@@ -481,6 +484,11 @@ fn paint_eq(a: &Props, b: &Props) -> bool {
         && a.exit == b.exit
         && a.ease_height == b.ease_height
         && a.ease_width == b.ease_width
+}
+
+/// The theme of the innermost part with one of its own (`Cx::themed`) that node `i` is in.
+pub(crate) fn part_theme(nodes: &[Node], i: usize) -> Option<&Rc<Theme>> {
+    std::iter::successors(Some(i), |&i| nodes[i].parent).find_map(|i| nodes[i].props.theme.as_ref())
 }
 
 /// Whether the kept node can stand for the new element: same key (or both without) and, as
@@ -655,6 +663,11 @@ impl Recon<'_> {
                 .is_some_and(|n| n.memo_version == Some(m.version));
             if kept {
                 let at = self.keep(parent, old_i.expect("a kept node was found"));
+                if self.out[at].props.theme != props.theme {
+                    self.out[at].props.theme = props.theme;
+                    self.out[at].paint = None;
+                    return Settled::Done(at, true);
+                }
                 if self.out[at].leaving {
                     self.out[at].leaving = false;
                     self.out[at].relayout = true;
@@ -666,6 +679,7 @@ impl Recon<'_> {
             }
             version = Some(m.version);
             let key = props.key.take();
+            let theme = props.theme.take();
             self.stats.memos_run += 1;
             let mut built = (m.build)();
             while let Some(inner) = built.memo.take() {
@@ -673,6 +687,7 @@ impl Recon<'_> {
                 built = (inner.build)();
             }
             built.props.key = key;
+            built.props.theme = built.props.theme.or(theme);
             props = built.props;
             children = built.children;
             let is_text = props.text.is_some();
