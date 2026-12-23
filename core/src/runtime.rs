@@ -325,6 +325,9 @@ pub struct RuntimeCore {
     /// The periods the last run of the view asked `Cx::phase` and `Cx::phased` about, the
     /// steps it was told, and whether each is held.
     phase_asks: Vec<PhaseAsk>,
+    /// What waits for its time (`Act::after`), and how many were asked for so far.
+    delays: Vec<timing::Delay>,
+    delays_asked: u64,
     /// The id the next ask of `Cx::phase` or `Cx::phased` takes.
     next_ask: u64,
     /// What the rows of the lists asked of `Cx::phase` and `Cx::phased`: an ask lives as long
@@ -763,6 +766,8 @@ impl RuntimeCore {
             focus_asks: Vec::new(),
             scroll_asks: Vec::new(),
             phase_asks: Vec::new(),
+            delays: Vec::new(),
+            delays_asked: 0,
             next_ask: 0,
             row_asks: Vec::new(),
             rows_redo: std::collections::HashSet::new(),
@@ -2177,6 +2182,8 @@ impl RuntimeCore {
                         self.pending_focus = Some(key);
                     }
                 }
+                Request::After(later) => self.delay(later),
+                Request::CancelAfter(name) => self.delays.retain(|d| !d.is(&name)),
                 Request::CancelPress => {
                     if let Some(press) = &mut self.press {
                         let target = press.target.take();

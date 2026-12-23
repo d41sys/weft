@@ -11,9 +11,9 @@ use std::collections::HashMap;
 use weft_base::Rect;
 
 use super::RuntimeCore;
-use crate::act::Act;
+use crate::act::{Act, Later};
 use crate::cx::PhaseAsk;
-use crate::el::Interval;
+use crate::el::{Interval, Key};
 use crate::keep::{Node, NodeId};
 use crate::motion::Held;
 use crate::paint::carried_around;
@@ -21,6 +21,20 @@ use crate::paint::carried_around;
 /// The least width and height a node is judged by when it is found whether it can be seen, in
 /// px: one with no area is where it is all the same.
 const MIN_SIDE: f32 = 1.0;
+
+/// What `Act::after` asked for, and when on the runtime's clock it is due.
+pub(super) struct Delay {
+    due: f64,
+    /// Counts what was asked for, so that what is asked for while others run waits its turn.
+    seq: u64,
+    later: Later,
+}
+
+impl Delay {
+    pub(super) fn is(&self, name: &Key) -> bool {
+        self.later.name == *name
+    }
+}
 
 /// The step a clock that steps every `period` seconds is at.
 fn step_of(clock: f64, period: f32) -> u64 {
@@ -225,6 +239,49 @@ impl RuntimeCore {
             }
             self.apply(act);
         }
+        self.run_delays();
+    }
+
+    /// Keeps what `Act::after` asked for, in place of what waited under its name.
+    pub(super) fn delay(&mut self, later: Later) {
+        self.delays.retain(|d| !d.is(&later.name));
+        let seconds = if later.seconds.is_finite() {
+            later.seconds.max(0.0)
+        } else {
+            0.0
+        };
+        self.delays_asked += 1;
+        self.delays.push(Delay {
+            due: self.clock + f64::from(seconds),
+            seq: self.delays_asked,
+            later,
+        });
+    }
+
+    /// Runs what has waited long enough, the longest due first. What one of them asks for waits
+    /// for the next step of the clock, however short its wait, and takes the place of one under
+    /// its name that is due now.
+    fn run_delays(&mut self) {
+        let (clock, last) = (self.clock, self.delays_asked);
+        loop {
+            let ripe = |d: &Delay| d.due <= clock && d.seq <= last;
+            let next = (0..self.delays.len())
+                .filter(|&i| ripe(&self.delays[i]))
+                .min_by(|&a, &b| {
+                    let at = |i: usize| (self.delays[i].due, self.delays[i].seq);
+                    at(a).0.total_cmp(&at(b).0).then(at(a).1.cmp(&at(b).1))
+                });
+            let Some(i) = next else {
+                return;
+            };
+            let run = self.delays.remove(i).later.run;
+            let mut act = Act::new();
+            run(&mut *self.state, &mut act);
+            if !act.take_kept() {
+                self.state_changed();
+            }
+            self.apply(act);
+        }
     }
 
     /// Seconds until the next timer is due or the next step of a `Cx::phase` begins; `None`
@@ -243,6 +300,9 @@ impl RuntimeCore {
                 clock
             });
             note((last + f64::from(t.seconds) - clock).max(0.0));
+        }
+        for d in &self.delays {
+            note((d.due - clock).max(0.0));
         }
         let rows = self.row_asks.iter().map(|r| &r.ask);
         for a in self.phase_asks.iter().chain(rows).filter(|a| !a.held) {

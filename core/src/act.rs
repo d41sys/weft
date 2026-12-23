@@ -4,7 +4,7 @@ use std::ops::Range;
 use std::path::PathBuf;
 
 use crate::a11y::Live;
-use crate::el::{Align, Key};
+use crate::el::{Align, AnyState, Key, downcast_mut};
 use crate::files::{FileAction, OpenOptions, SaveOptions};
 use crate::formats::Formats;
 use crate::image::Picture;
@@ -18,7 +18,7 @@ use weft_base::{Direction, Point, Size};
 use weft_platform::{ClipboardItem, EditCommand, Mods, WindowId};
 
 /// One thing a handler asked for, in the order it asked.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Debug)]
 pub(crate) enum Request {
     Focus(Key),
     Blur,
@@ -91,6 +91,24 @@ pub(crate) enum Request {
     MenuClose(Key, bool),
     CancelPress,
     Frame,
+    After(Later),
+    CancelAfter(Key),
+}
+
+/// What `Act::after` asked for.
+pub(crate) struct Later {
+    pub name: Key,
+    pub seconds: f32,
+    pub run: Once,
+}
+
+/// A handler that runs once.
+type Once = Box<dyn FnOnce(&mut AnyState, &mut Act)>;
+
+impl std::fmt::Debug for Later {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Later({:?}, {} s)", self.name, self.seconds)
+    }
 }
 
 /// The window, as a handler sees it: the second argument of the `_with` forms of the handlers
@@ -228,6 +246,46 @@ impl Act {
     /// (`view_unchanged`), cleared for the next handler that shares this `Act`.
     pub(crate) fn take_kept(&mut self) -> bool {
         std::mem::take(&mut self.kept)
+    }
+
+    /// Runs `f` once, `seconds` from now, as a handler does. What waits under the same `name` is
+    /// dropped for it, so asking at every key runs `f` once the keys have stopped: a search
+    /// that waits for the person to pause, a draft that is saved when they have. The window
+    /// sleeps until then, and a script's clock counts (`wait`). It runs no earlier than asked;
+    /// what waits when the window closes does not run.
+    ///
+    /// ```
+    /// use weft_core::{Cx, El, text_field};
+    ///
+    /// #[derive(Default)]
+    /// struct App {
+    ///     words: String,
+    ///     searched: String,
+    /// }
+    ///
+    /// fn view(s: &App, _: &Cx) -> El<App> {
+    ///     text_field("search").value(&s.words).on_change(|s: &mut App, a, v| {
+    ///         s.words = v.to_string();
+    ///         a.after("search", 0.25, |s: &mut App, _| s.searched = s.words.clone());
+    ///     })
+    /// }
+    /// ```
+    pub fn after<S: 'static>(
+        &mut self,
+        name: impl Into<Key>,
+        seconds: f32,
+        f: impl FnOnce(&mut S, &mut Act) + 'static,
+    ) {
+        self.requests.push(Request::After(Later {
+            name: name.into(),
+            seconds,
+            run: Box::new(move |s, a| f(downcast_mut::<S>(s), a)),
+        }));
+    }
+
+    /// Drops what waits under `name` (`after`), if anything does.
+    pub fn cancel_after(&mut self, name: impl Into<Key>) {
+        self.requests.push(Request::CancelAfter(name.into()));
     }
 
     /// Notes where the pointer is in the window and the size of the box of the element told,

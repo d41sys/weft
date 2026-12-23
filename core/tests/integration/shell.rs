@@ -585,3 +585,22 @@ fn the_dock_menu_is_made_from_the_state_and_its_items_run() {
     assert_eq!(rt.state().pressed, 1);
     assert!(!rt.press_dock_item(&["Missing"]));
 }
+
+#[test]
+fn a_view_and_a_handler_hear_that_the_window_has_the_keys() {
+    fn view(_: &App, cx: &Cx) -> El<App> {
+        el().key(if cx.window().focused { "here" } else { "away" })
+    }
+    let mut rt = Runtime::new(App::default(), view, (200.0, 100.0), 1.0, false);
+    rt.on_window_state(|s: &mut App, _, w| s.events.push(format!("{}", w.focused)));
+    rt.on_focus_lost(|s: &mut App, _| s.events.push("lost".into()));
+    rt.frame();
+    rt.window_focus(true);
+    rt.window_focus(true);
+    rt.frame();
+    assert!(rt.rect_of("here").is_some());
+    rt.window_focus(false);
+    rt.frame();
+    assert!(rt.rect_of("away").is_some());
+    assert_eq!(rt.state().events, ["true", "false", "lost"]);
+}

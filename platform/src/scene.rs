@@ -784,6 +784,8 @@ struct Win {
     page: Option<web::Page>,
     pointer: Point,
     mods: Mods,
+    /// The window has the keys, as the system last said.
+    focused: bool,
     /// The shape the window shows now.
     cursor: Cursor,
     /// The system's reduce-motion setting as the scene was last told.
@@ -1229,6 +1231,7 @@ impl Win {
             fullscreen,
             zoomed: window.is_maximized(),
             minimised: window.is_minimized().unwrap_or(false),
+            focused: self.focused,
             inset: if fullscreen {
                 chrome::Inset::default()
             } else {
@@ -1793,6 +1796,7 @@ impl Host {
             page,
             pointer: Point::ZERO,
             mods: Mods::default(),
+            focused: false,
             cursor: Cursor::Default,
             reduced,
             last_tick: None,
@@ -2176,6 +2180,7 @@ impl Host {
         } else if self.key == Some(id) {
             self.key = None;
         }
+        win.focused = focused;
         win.scene.borrow_mut().focus_changed(focused);
         win.after_input();
         self.apply_windows(el);

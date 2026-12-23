@@ -266,3 +266,58 @@ fn timer_inside_leaving_container_stops_firing_and_scheduling() {
     assert_eq!(rt.state().ticks, 1);
     assert_eq!(Scene::wake_delay(&*rt), None);
 }
+
+/// What `Act::after` ran, in order.
+#[derive(Default)]
+struct Waits(Vec<&'static str>);
+
+fn waits() -> Runtime<Waits> {
+    fn view(_: &Waits, _: &Cx) -> El<Waits> {
+        weft_core::col()
+    }
+    let mut rt = Runtime::new(Waits::default(), view, (100.0, 100.0), 1.0, false);
+    rt.frame();
+    rt
+}
+
+#[test]
+fn after_runs_once_when_the_asking_has_stopped() {
+    let mut rt = waits();
+    assert_eq!(rt.timer_delay(), None);
+    for _ in 0..3 {
+        rt.update(|_, a| a.after("search", 0.25, |s: &mut Waits, _| s.0.push("search")));
+        assert!((rt.timer_delay().unwrap() - 0.25).abs() < 1e-3);
+        rt.advance(0.2);
+    }
+    assert!(rt.state().0.is_empty());
+    rt.advance(0.06);
+    assert_eq!(rt.state().0, ["search"]);
+    assert_eq!(rt.timer_delay(), None);
+    rt.advance(1.0);
+    assert_eq!(rt.state().0, ["search"]);
+}
+
+#[test]
+fn what_waits_runs_in_the_order_it_is_due_and_can_be_dropped() {
+    let mut rt = waits();
+    rt.update(|_, a| {
+        a.after("late", 0.2, |s: &mut Waits, _| s.0.push("late"));
+        a.after("early", 0.1, |s: &mut Waits, a| {
+            s.0.push("early");
+            // One that is due in the same step is dropped, and one of no wait is not run in it.
+            a.cancel_after("dropped");
+            a.after("again", 0.0, |s: &mut Waits, _| s.0.push("again"));
+        });
+        a.after("dropped", 0.15, |s: &mut Waits, _| s.0.push("dropped"));
+    });
+    rt.advance(0.5);
+    assert_eq!(rt.state().0, ["early", "late"]);
+    assert_eq!(rt.timer_delay(), Some(0.0));
+    rt.advance(0.001);
+    assert_eq!(rt.state().0, ["early", "late", "again"]);
+
+    // A wait that is no number of seconds is none.
+    rt.update(|_, a| a.after("odd", f32::NAN, |s: &mut Waits, _| s.0.push("odd")));
+    rt.advance(0.001);
+    assert_eq!(rt.state().0.last(), Some(&"odd"));
+}

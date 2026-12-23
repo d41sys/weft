@@ -124,6 +124,9 @@ pub struct WindowInfo {
     pub zoomed: bool,
     /// Whether the window is minimized.
     pub minimised: bool,
+    /// The window has the keys: it is the one the person types in, of the application that is in
+    /// front. False too where no system says (a scene drawn without a window).
+    pub focused: bool,
     /// Title bar control insets for full-size content windows.
     pub inset: Inset,
     /// On a phone: the room the status bar, the cutout, the rounded corners and the gesture bar
