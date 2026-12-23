@@ -1,0 +1,43 @@
+# Codes a camera reads: QrCode, MatrixCode, Barcode and BarcodeLabel.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/library-codes.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:content
+settle
+press nav:/content/qr-code
+settle
+expect page-qr-code w > 600
+press qr-level:H
+settle
+expect qr-note text = "Level H"
+expect-a11y qr-live name = "Code of the link"
+snapshot library-qr-code-light
+dark on
+settle
+snapshot library-qr-code-dark
+dark off
+
+press nav:/content/matrix-code
+settle
+expect page-matrix-code w > 600
+expect matrix-aztec w > 60
+snapshot library-matrix-code-light
+
+press nav:/content/barcode
+settle
+expect page-barcode w > 600
+expect bar-live w > 150
+snapshot library-barcode-light
+dark on
+settle
+snapshot library-barcode-dark
+dark off
+
+press nav:/content/barcode-label
+settle
+expect page-barcode-label w > 600
+snapshot library-barcode-label-light
