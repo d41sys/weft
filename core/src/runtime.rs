@@ -4007,6 +4007,7 @@ fn dim(len: Len) -> tf::Dimension {
         Len::Auto => tf::Dimension::auto(),
         Len::Px(v) => tf::Dimension::length(v),
         Len::Full => tf::Dimension::percent(1.0),
+        Len::Frac(f) => tf::Dimension::percent(f),
     }
 }
 

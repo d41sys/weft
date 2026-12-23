@@ -1,0 +1,256 @@
+# Charts of distributions, relations, flows and parts. In each a mark is reached with the keys.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/library-plots.weft
+
+size 1100 820
+scale 1
+a11y on
+
+press nav:group:data
+settle
+press nav:/data/scatter-plot
+settle
+focus scatter-plot-demo:plot
+key Home
+key ArrowRight
+key ArrowRight
+key ArrowRight
+settle
+snapshot library-scatter-plot-light
+focus scatter-plot-demo:plot
+key Escape
+
+press nav:/data/histogram
+settle
+focus histogram-demo:plot
+key Home
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+settle
+snapshot library-histogram-light
+dark on
+settle
+snapshot library-histogram-dark
+dark off
+settle
+focus histogram-demo:plot
+key Escape
+
+press nav:/data/density-plot
+settle
+focus density-plot-demo:plot
+key Home
+settle
+snapshot library-density-plot-light
+focus density-plot-demo:plot
+key Escape
+
+press nav:/data/box-plot
+settle
+focus box-plot-demo:plot
+key Home
+key ArrowRight
+settle
+snapshot library-box-plot-light
+focus box-plot-demo:plot
+key Escape
+
+press nav:/data/violin-plot
+settle
+focus violin-plot-demo:plot
+key Home
+key ArrowRight
+key ArrowRight
+settle
+snapshot library-violin-plot-light
+focus violin-plot-demo:plot
+key Escape
+
+press nav:/data/beeswarm-plot
+settle
+focus beeswarm-plot-demo:plot
+key Home
+key ArrowRight
+settle
+snapshot library-beeswarm-plot-light
+focus beeswarm-plot-demo:plot
+key Escape
+
+press nav:/data/ridge-plot
+settle
+focus ridge-plot-demo:plot
+key Home
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+settle
+snapshot library-ridge-plot-light
+dark on
+settle
+snapshot library-ridge-plot-dark
+dark off
+settle
+focus ridge-plot-demo:plot
+key Escape
+
+press nav:/data/dumbbell-plot
+settle
+focus dumbbell-plot-demo:plot
+key Home
+settle
+snapshot library-dumbbell-plot-light
+focus dumbbell-plot-demo:plot
+key Escape
+
+press nav:/data/bullet-chart
+settle
+focus bullet-chart-demo:plot
+key Home
+key ArrowRight
+settle
+snapshot library-bullet-chart-light
+focus bullet-chart-demo:plot
+key Escape
+
+press nav:/data/bump-chart
+settle
+focus bump-chart-demo:plot
+key Home
+key ArrowRight
+settle
+snapshot library-bump-chart-light
+focus bump-chart-demo:plot
+key Escape
+
+press nav:/data/stream-chart
+settle
+focus stream-chart-demo:plot
+key Home
+key ArrowRight
+key ArrowRight
+settle
+snapshot library-stream-chart-light
+dark on
+settle
+snapshot library-stream-chart-dark
+dark off
+settle
+focus stream-chart-demo:plot
+key Escape
+
+press nav:/data/marimekko-chart
+settle
+focus marimekko-chart-demo:plot
+key Home
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+settle
+snapshot library-marimekko-chart-light
+focus marimekko-chart-demo:plot
+key Escape
+
+press nav:/data/sankey-chart
+settle
+focus sankey-chart-demo:plot
+key Home
+key ArrowRight
+key ArrowRight
+key ArrowRight
+settle
+snapshot library-sankey-chart-light
+dark on
+settle
+snapshot library-sankey-chart-dark
+dark off
+settle
+focus sankey-chart-demo:plot
+key Escape
+
+press nav:/data/chord-chart
+settle
+focus chord-chart-demo:plot
+key Home
+key ArrowRight
+key ArrowRight
+settle
+snapshot library-chord-chart-light
+dark on
+settle
+snapshot library-chord-chart-dark
+dark off
+settle
+focus chord-chart-demo:plot
+key Escape
+
+press nav:/data/sunburst-chart
+settle
+focus sunburst-chart-demo:plot
+key Home
+key ArrowRight
+settle
+snapshot library-sunburst-chart-light
+dark on
+settle
+snapshot library-sunburst-chart-dark
+dark off
+settle
+focus sunburst-chart-demo:plot
+key Escape
+
+press nav:/data/polar-area-chart
+settle
+focus polar-area-chart-demo:plot
+key Home
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+settle
+snapshot library-polar-area-chart-light
+focus polar-area-chart-demo:plot
+key Escape
+
+press nav:/data/confusion-matrix
+settle
+focus confusion-matrix-demo:plot
+key Home
+key ArrowRight
+settle
+snapshot library-confusion-matrix-light
+focus confusion-matrix-demo:plot
+key Escape
+
+press nav:/data/dot-matrix
+settle
+focus dot-matrix-demo:plot
+key Home
+settle
+snapshot library-dot-matrix-light
+focus dot-matrix-demo:plot
+key Escape
+
+press nav:/data/bar-race
+settle
+snapshot library-bar-race-light
+press bar-race-next
+tick 120
+press bar-race-next
+settle
+snapshot library-bar-race-later-light

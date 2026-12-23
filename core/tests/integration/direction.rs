@@ -50,6 +50,11 @@ fn view(app: &App, _: &Cx) -> El<App> {
         ),
     )
     .child(
+        el().w(200.0)
+            .h(4.0)
+            .child(el().key("share").w_frac(0.25).h(4.0)),
+    )
+    .child(
         col().key("left").w(400.0).h(50.0).child(
             el().key("phys")
                 .absolute()
@@ -555,4 +560,9 @@ fn a_share_across_is_from_the_start_edge_and_mirrors_right_to_left() {
         (end - (frac.x + 300.0 + 10.0)).abs() < 0.01,
         "{at:?} in {frac:?}"
     );
+}
+
+#[test]
+fn a_share_of_a_width_is_one_of_the_box_it_is_in() {
+    assert_eq!(rt(None).rect_of("share").unwrap().w, 50.0);
 }

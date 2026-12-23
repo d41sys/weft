@@ -521,6 +521,8 @@ pub(crate) enum Len {
     Px(f32),
     /// The whole of the parent's content box.
     Full,
+    /// A share of the parent's content box.
+    Frac(f32),
 }
 
 /// Room on each side of a box, in logical px.
@@ -1176,6 +1178,14 @@ impl<S> El<S> {
     #[track_caller]
     pub fn w_full(mut self) -> Self {
         self.p().width = Len::Full;
+        self
+    }
+
+    /// Sets the width to a share `f` (0 to 1) of the parent's content box, whatever that turns out
+    /// to be: a bar of a chart, a part of a meter.
+    #[track_caller]
+    pub fn w_frac(mut self, f: f32) -> Self {
+        self.p().width = Len::Frac(if f.is_finite() { f.max(0.0) } else { 0.0 });
         self
     }
 

@@ -817,73 +817,77 @@ impl<S: 'static> ChartBase<S> {
 }
 
 /// The builders every chart shares, written once: header, states, summary, data theme, value
-/// format, and hiding series from the legend. The chart keeps a `base: ChartBase<S>` field.
+/// format, and hiding series from the legend. The chart keeps a `base: ChartBase<S>`
+/// field, or names the way to it.
 macro_rules! chart_builders {
     () => {
+        $crate::chart_parts::chart_builders!(base);
+    };
+    ($($base:ident).+) => {
         /// The heading above the chart.
         pub fn title(mut self, words: impl Into<String>) -> Self {
-            self.base.title = Some(words.into());
+            self.$($base).+.title = Some(words.into());
             self
         }
 
         /// The line under the heading.
         pub fn description(mut self, words: impl Into<String>) -> Self {
-            self.base.description = Some(words.into());
+            self.$($base).+.description = Some(words.into());
             self
         }
 
         /// Something at the end of the header, such as a date-range picker.
         pub fn header_action(mut self, action: weft::El<S>) -> Self {
-            self.base.action = Some(action);
+            self.$($base).+.action = Some(action);
             self
         }
 
         /// Shows the loading state in place of the plot; `label` is what tools hear.
         pub fn loading(mut self, on: bool, label: impl Into<String>) -> Self {
-            self.base.status = self.base.status.loading(on).loading_label(label);
+            self.$($base).+.status = self.$($base).+.status.loading(on).loading_label(label);
             self
         }
 
         /// Shows the error state, with `message`, in place of the plot when `on`.
         pub fn error(mut self, on: bool, message: impl Into<String>) -> Self {
-            self.base.status = self.base.status.error(on).error_state(message);
+            self.$($base).+.status = self.$($base).+.status.error(on).error_state(message);
             self
         }
 
         /// What the chart says when it has no data.
         pub fn empty_state(mut self, words: impl Into<String>) -> Self {
-            self.base.status = self.base.status.empty_state(words);
+            self.$($base).+.status = self.$($base).+.status.empty_state(words);
             self
         }
 
         /// What tools hear after the chart's name, such as the point the chart makes.
         pub fn summary(mut self, words: impl Into<String>) -> Self {
-            self.base.summary = Some(words.into());
+            self.$($base).+.summary = Some(words.into());
             self
         }
 
         /// Draws with this data theme in place of the provider's.
         pub fn data_theme(mut self, theme: $crate::data_theme::DataTheme) -> Self {
-            self.base.data_theme = Some(theme);
+            self.$($base).+.data_theme = Some(theme);
             self
         }
 
         /// Writes values in this format in place of the data theme's.
         pub fn value_format(mut self, format: $crate::data_theme::ValueFormat) -> Self {
-            self.base.value_format = Some(format);
+            self.$($base).+.value_format = Some(format);
             self
         }
 
         /// The series (or slices) hidden from the plot.
         pub fn hidden(mut self, hidden: impl IntoIterator<Item = usize>) -> Self {
-            self.base.hidden = hidden.into_iter().collect();
+            self.$($base).+.hidden = hidden.into_iter().collect();
             self
         }
 
         /// Draws the chart in its own card, or bare, to sit inside the app's card. Most charts
         /// are framed by default; the radar, funnel, candlestick and stacked bar charts are bare.
         pub fn framed(mut self, on: bool) -> Self {
-            self.base.framed = on;
+            self.$($base).+.framed = on;
             self
         }
 
@@ -893,13 +897,13 @@ macro_rules! chart_builders {
             words: impl Into<String>,
             f: impl Fn(&mut S, &mut weft::Act) + 'static,
         ) -> Self {
-            self.base.retry = Some((words.into(), std::rc::Rc::new(move |s, a, ()| f(s, a))));
+            self.$($base).+.retry = Some((words.into(), std::rc::Rc::new(move |s, a, ()| f(s, a))));
             self
         }
 
         /// Makes each legend entry a toggle (with two or more); runs with its position.
         pub fn on_toggle(mut self, f: impl Fn(&mut S, &mut weft::Act, usize) + 'static) -> Self {
-            self.base.on_toggle = Some(std::rc::Rc::new(f));
+            self.$($base).+.on_toggle = Some(std::rc::Rc::new(f));
             self
         }
     };

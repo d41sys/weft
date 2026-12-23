@@ -516,6 +516,13 @@ pub use page::Page;
 pub use page_tabs::{PageTab, PageTabs, PageTabsLook, PageTabsModel};
 pub use pagination::Pagination;
 pub use persona::{Presence, User, UserSize, derive_initials};
+pub use plots::{
+    BarRace, BeeswarmPlot, BoxPlot, BulletChart, BulletRow, BumpChart, BumpLine, ChordChart,
+    ConfusionMatrix, DensityPlot, DotMatrix, DumbbellPlot, DumbbellRow, FiveNumbers, FlowLink,
+    Histogram, MarimekkoChart, MarimekkoColumn, PolarAreaChart, PolarPart, RaceBar, RidgePlot,
+    SampleGroup, SankeyChart, ScatterPlot, ScatterPoint, ScatterSeries, StreamChart, StreamSeries,
+    SunburstChart, SunburstNode, ViolinPlot, bins_of, density, five_numbers, quantile,
+};
 pub use popconfirm::Popconfirm;
 pub use popover::Popover;
 pub use popup_list::{PopupItem, PopupList};
@@ -886,6 +893,14 @@ pub mod dataviz {
     pub use crate::meter::LinearGauge;
     pub use crate::meter::{GaugeLabels, filled_ticks};
     pub use crate::org_chart::{OrgChart, OrgLabels, OrgNode, OrgNodeLayout, layout_org_tree};
+    pub use crate::plots::{
+        BarRace, BeeswarmPlot, BoxPlot, BulletChart, BulletRow, BumpChart, BumpLine, ChordChart,
+        ConfusionMatrix, DensityPlot, DotMatrix, DumbbellPlot, DumbbellRow, FiveNumbers, FlowLink,
+        Histogram, MarimekkoChart, MarimekkoColumn, PolarAreaChart, PolarPart, RaceBar, RidgePlot,
+        SampleGroup, SankeyChart, ScatterPlot, ScatterPoint, ScatterSeries, StreamChart,
+        StreamSeries, SunburstChart, SunburstNode, ViolinPlot, bins_of, density, five_numbers,
+        quantile,
+    };
     pub use crate::slope_waterfall::{
         BridgeWaterfall, SlopeChart, SlopeItem, WaterfallBar, WaterfallKind, WaterfallStep,
         compute_bridge_steps, slope_bounds,
