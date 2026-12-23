@@ -614,6 +614,42 @@ fn a_sticky_header_stays_at_the_top_while_the_rows_scroll_and_leaves_with_its_pa
 }
 
 #[test]
+fn a_sticky_sibling_on_its_way_up_covers_the_one_already_stuck() {
+    fn view(_: &Scrolled, _: &Cx) -> El<Scrolled> {
+        let panel = |key: &str| {
+            el().key(key.to_owned())
+                .h(100.0)
+                .shrink(0.0)
+                .fill(Color::WHITE)
+                .on_press(|_| {})
+                .sticky_top()
+        };
+        col().child(
+            col()
+                .key("s")
+                .size(200.0, 100.0)
+                .scroll_y()
+                .children([panel("first"), panel("second")]),
+        )
+    }
+    let mut rt = Runtime::new(Scrolled, view, (300.0, 300.0), 1.0, false);
+    let view = rt.rect_of("s").unwrap();
+    assert!(rt.wheel(view.x + 10.0, view.y + 10.0, 0.0, -40.0));
+    // The first is stuck, the second has come 40 px up over it and is what the pointer finds.
+    rt.pointer_move(view.x + 10.0, view.y + 80.0);
+    let tree = rt.tree().to_string();
+    let second = tree.split("\"second\"").nth(1).expect("the second panel");
+    assert!(
+        second
+            .split("\"key\"")
+            .next()
+            .unwrap()
+            .contains("\"hovered\":true"),
+        "{tree}"
+    );
+}
+
+#[test]
 fn the_cells_of_the_first_rows_of_a_table_are_sticky() {
     fn table(_: &Scrolled, _: &Cx) -> El<Scrolled> {
         let cells = |r: usize| {
