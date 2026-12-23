@@ -2248,6 +2248,8 @@ pub static ENTRIES: &[Entry] = &[
         "A small tear-off calendar leaf of one day.",
         "date badge calendar leaf",
         &["DateTile"],
+    ),
+    e(
         "masked-input",
         "MaskedInput",
         Group::FormControls,
