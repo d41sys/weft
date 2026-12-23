@@ -18,6 +18,7 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::containers::RollingText;
 use crate::data_theme::{DataTheme, DataVariant, ValueFormat};
+use crate::look::loaded_exit;
 use crate::look::{Handler, Press, Pressing, hover, pressable, quick};
 use crate::progress::Skeleton;
 use crate::typography::{Heading, Text, TextInk, TypeSize, TypeWeight};
@@ -230,6 +231,7 @@ impl ChartStatus {
                 let tall = (self.height.unwrap_or(120.0) - t.spacing.s4 * 2.0).max(24.0);
                 let mut bars = row()
                     .key(format!("{k}:skeleton"))
+                    .exit(loaded_exit(t))
                     .w_full()
                     .h(tall)
                     .gap(t.spacing.s2)

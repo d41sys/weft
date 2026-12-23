@@ -1,6 +1,7 @@
 //! Blocks to elements. Every look comes from the theme: the spacing between blocks, the size of
 //! a heading, the bar of a quote, the marks of a list, the surface of code.
 
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::ops::Range;
 use std::rc::Rc;
@@ -52,6 +53,9 @@ pub(crate) struct Opts<S> {
     /// A word too long for its line is broken to fit.
     pub break_words: bool,
     pub style: MdStyle,
+    /// The key of the copy button of code that was last pressed, while it still says it
+    /// copied.
+    pub copied: Rc<RefCell<String>>,
 }
 
 /// What pressing the box of a task list item asks for: where its mark is in the message's text,
@@ -80,6 +84,7 @@ impl<S> Clone for Opts<S> {
             readable_width: self.readable_width,
             break_words: self.break_words,
             style: self.style,
+            copied: Rc::clone(&self.copied),
         }
     }
 }

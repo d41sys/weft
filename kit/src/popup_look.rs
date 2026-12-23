@@ -14,9 +14,12 @@ impl<S: 'static> PopupLook<S> for KitLook {
     fn surface(&self, cx: &Cx, kind: PopupKind, el: El<S>, rows: El<S>) -> El<S> {
         let list = menu_surface(cx.theme(), el).hover_group().child(rows);
         match kind {
-            PopupKind::Menu => overlay_origin(cx, list, Side::Bottom, Cross::Start),
+            // A context menu grows from the corner at the pointer.
+            PopupKind::Menu | PopupKind::ContextMenu => {
+                overlay_origin(cx, list, Side::Bottom, Cross::Start)
+            }
             PopupKind::Submenu => overlay_origin(cx, list, Side::End, Cross::Start),
-            PopupKind::ContextMenu | PopupKind::Select => list,
+            PopupKind::Select => list,
         }
     }
 

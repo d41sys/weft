@@ -190,6 +190,7 @@ fn children_are_asked_for_once_when_an_item_is_first_opened() {
     });
     rt.frame();
     assert_eq!(rt.state().tree.rows(), before + 2);
+    rt.advance(1.0);
     assert!(rt.rect_of("tr:docs:loading").is_none());
     press(&mut rt, "ArrowLeft");
     press(&mut rt, "ArrowRight");

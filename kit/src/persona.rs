@@ -9,6 +9,7 @@ use crate::avatar::Avatar;
 use crate::choice::Tone;
 use crate::context_menu::MenuOption;
 use crate::dropdown::{Dropdown, DropdownModel};
+use crate::look::loaded_exit;
 use crate::look::{held, hover, quick};
 use crate::progress::Skeleton;
 use crate::tag::{Tag, TagSize};
@@ -263,7 +264,16 @@ impl<S: 'static> User<S> {
                 .gap(4.0)
                 .child(Skeleton::rect(name_size).w(px * 3.0).build(cx))
                 .child(Skeleton::rect(t.text.xs.size).w(px * 2.0).build(cx));
-            (Skeleton::circle(px).build(cx), lines)
+            let stand = |key: &str, what: El<S>| {
+                weft::col()
+                    .key(key.to_string())
+                    .exit(loaded_exit(t))
+                    .child(what)
+            };
+            (
+                stand("persona:skeleton-coin", Skeleton::circle(px).build(cx)),
+                stand("persona:skeleton-lines", lines).grow(1.0).min_w(0.0),
+            )
         } else {
             let letters = self
                 .initials

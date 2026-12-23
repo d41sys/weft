@@ -4,8 +4,8 @@ use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Align, Builtin, Color, ColorExt, ControlShape, Cross, Cursor, Cx, Direction, El, Family,
-    Justify, Key, Repeat, Side, Theme, col, icon, row, text,
+    Act, Align, Builtin, Cap, Color, ColorExt, ControlShape, Cross, Cursor, Cx, Direction, El,
+    Family, Join, Justify, Key, Path, Point, Rect, Repeat, Side, Theme, col, icon, path, row, text,
 };
 
 use crate::choice::Tone;
@@ -569,15 +569,113 @@ pub(crate) fn origin_for(side: Side, cross: Cross, rtl: bool) -> (f32, f32) {
     }
 }
 
-/// Applies origin-aware transform pivot and fade-in-place enter/exit transitions to an anchored
-/// overlay so its rows never shift under the pointer.
+/// How an anchored surface (a menu, a popover, a tooltip with a card) comes in: it fades and
+/// grows from 97 % about the point of its edge that faces its trigger (`transform_origin`).
+pub(crate) fn grow_enter(t: &Theme) -> Transition {
+    popover_enter(t).scale(0.97)
+}
+
+/// How an anchored surface goes: a quick fade, hardly shrinking.
+pub(crate) fn grow_exit(t: &Theme) -> Transition {
+    popover_exit(t).scale(0.99)
+}
+
+/// Applies origin-aware transform pivot, [`grow_enter`] and [`grow_exit`] to an anchored
+/// overlay, so it grows from its trigger's side.
 pub(crate) fn overlay_origin<S>(cx: &Cx, el: El<S>, side: Side, cross: Cross) -> El<S> {
     let t = cx.theme();
     let rtl = cx.direction() == Some(Direction::Rtl);
     let (ox, oy) = origin_for(side, cross, rtl);
     el.transform_origin(ox, oy)
-        .enter(popover_enter(t))
-        .exit(popover_exit(t))
+        .enter(grow_enter(t))
+        .exit(grow_exit(t))
+}
+
+/// Work shorter than this shows no sign of being busy, in seconds.
+pub(crate) const BUSY_WAIT: f32 = 0.15;
+
+/// How what is at rest in a slot and what stands in for it while at work (a label and a
+/// spinner) change places: after [`BUSY_WAIT`] on the way in, at once on the way back.
+pub(crate) fn busy_motion(t: &Theme, busy: bool) -> Motion {
+    if busy {
+        quick(t).delay(BUSY_WAIT)
+    } else {
+        quick(t)
+    }
+}
+
+/// `el`, drawn while `shown` and otherwise faded, a little small and out of focus, with the
+/// motion [`busy_motion`] gives: one side of the cross between a button's words and its
+/// spinner. It keeps its place either way. The motion is on a box around `el`, keyed `key`, so
+/// that the words in it still take a new size (a larger text scale) at once.
+pub(crate) fn busy_face<S>(
+    t: &Theme,
+    key: impl Into<Key>,
+    busy: bool,
+    shown: bool,
+    el: El<S>,
+) -> El<S> {
+    row()
+        .key(key)
+        .shrink(0.0)
+        .center()
+        .child(el)
+        .opacity(if shown { 1.0 } else { 0.0 })
+        .scale(if shown { 1.0 } else { 0.8 })
+        .blur(if shown { 0.0 } else { 2.0 })
+        .animate(busy_motion(t, busy))
+}
+
+/// How a spinner comes over what it stands in for: after [`BUSY_WAIT`], growing into place.
+pub(crate) fn busy_enter(t: &Theme) -> Transition {
+    Transition::fade(busy_motion(t, true)).scale(0.8).blur(2.0)
+}
+
+/// How a spinner leaves once the work is done.
+pub(crate) fn busy_exit(t: &Theme) -> Transition {
+    Transition::fade(quick(t)).scale(0.8).blur(2.0)
+}
+
+/// How a choice's mark (a radio's dot, a checkbox's dash, a badge) lands: it pops in.
+pub(crate) fn mark_enter() -> Transition {
+    Transition::fade(pop_spring()).scale(0.45)
+}
+
+/// How a choice's mark goes: quickly, with no bounce, so only the new choice draws the eye.
+pub(crate) fn mark_exit(t: &Theme) -> Transition {
+    Transition::fade(quick(t)).scale(0.6)
+}
+
+/// How a check comes: its line is drawn from the short arm to the end of the long one.
+pub(crate) fn check_enter(t: &Theme) -> Transition {
+    Transition::fade(Motion::ease(t.motion.normal)).draw(0.0)
+}
+
+/// The kit's check as a line that draws itself in ([`check_enter`]) when it comes after the
+/// first frame: the same shape as [`Builtin::Check`], `size` px square. It needs a `key`.
+pub(crate) fn drawn_check<S>(t: &Theme, key: impl Into<Key>, size: f32, color: Color) -> El<S> {
+    let mut check = Path::new();
+    check
+        .move_to(Point::new(5.0, 13.0))
+        .line_to(Point::new(9.0, 17.0))
+        .line_to(Point::new(19.0, 7.0));
+    path(check)
+        .key(key)
+        .view_box(Rect::new(0.0, 0.0, 24.0, 24.0))
+        .size(size, size)
+        .shrink(0.0)
+        .path_stroke(color, 1.5)
+        .stroke_cap(Cap::Round)
+        .stroke_join(Join::Round)
+        .enter(check_enter(t))
+        .exit(mark_exit(t))
+}
+
+/// How a skeleton goes as its content comes: it fades off over it through a small blur, so the
+/// two cross in the same spot. The content itself has no entrance, which would play each time
+/// it was shown.
+pub(crate) fn loaded_exit(t: &Theme) -> Transition {
+    Transition::fade(quick(t)).blur(2.0)
 }
 
 /// Cascaded spring entrance for list items, cards, and metric tiles: rises 6 px and fades in
@@ -865,6 +963,58 @@ pub(crate) fn sheen<S>(line: El<S>, rest: f32, band: f32, secs: f32) -> El<S> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A box with two motions, there or not.
+    struct Pair {
+        how: (Transition, Transition),
+        here: bool,
+    }
+
+    fn boxed(s: &Pair, _: &weft::Cx) -> weft::El<Pair> {
+        weft::col().children(s.here.then(|| {
+            weft::el()
+                .key("box")
+                .size(40.0, 40.0)
+                .enter(s.how.0)
+                .exit(s.how.1)
+        }))
+    }
+
+    /// Seconds until nothing moves, after the box of `how` is brought in or taken out.
+    fn takes(how: &(Transition, Transition), here: bool) -> f32 {
+        let how = *how;
+        let start = Pair { how, here: !here };
+        let mut rt = weft::Runtime::new(start, boxed, (100.0, 100.0), 1.0, false);
+        rt.frame();
+        rt.update(|s, _| s.here = here);
+        rt.frame();
+        let mut frames = 0;
+        while rt.is_animating() && frames < 600 {
+            rt.advance(1.0 / 240.0);
+            frames += 1;
+        }
+        frames as f32 / 240.0
+    }
+
+    #[test]
+    fn no_exit_is_slower_than_its_enter() {
+        let t = &Theme::light();
+        let pairs = [
+            ("popover", (popover_enter(t), popover_exit(t))),
+            ("grow", (grow_enter(t), grow_exit(t))),
+            ("dialog", (dialog_enter(t), dialog_exit(t))),
+            ("reveal", (reveal_slip(-4.0), collapse_exit(t))),
+            ("notice", (notice_enter(t, 8.0), notice_exit(t, 8.0))),
+            ("busy", (busy_enter(t), busy_exit(t))),
+            ("mark", (mark_enter(), mark_exit(t))),
+            ("check", (check_enter(t), mark_exit(t))),
+        ];
+        for (name, how) in pairs {
+            let (come, go) = (takes(&how, true), takes(&how, false));
+            assert!(go <= come, "{name}: leaves in {go} s, comes in {come} s");
+            assert!(go <= 0.2, "{name}: leaves in {go} s");
+        }
+    }
 
     #[test]
     fn text_scale_and_scaled_guard_non_finite_and_extreme_values() {

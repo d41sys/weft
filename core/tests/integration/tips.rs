@@ -281,3 +281,42 @@ fn empty_deleted_and_leaving_tooltip_targets_never_wake_or_render() {
     assert!(rt.rect_of("weft-tooltip").is_none());
     assert_eq!(Scene::wake_delay(&rt), None);
 }
+
+/// Puts the pointer in the middle of `key`, or on the empty corner.
+fn point(rt: &mut Runtime<App>, key: Option<&str>) {
+    let at = key.map_or(weft_core::Point::new(480.0, 380.0), |k| {
+        rt.rect_of(k).unwrap().center()
+    });
+    rt.pointer_move(at.x, at.y);
+}
+
+#[test]
+fn once_one_tooltip_is_up_a_neighbour_shows_its_own_at_once() {
+    let mut rt = rt();
+    tip_of(&mut rt, "short");
+    // Across the gap between the two, then on the neighbour.
+    point(&mut rt, None);
+    rt.advance(0.1);
+    assert!(!rt.tooltip_shown(), "it leaves with the pointer");
+    point(&mut rt, Some("narrow"));
+    assert!(rt.tooltip_shown(), "no second wait");
+
+    // Away for longer than the grace, the wait is back.
+    point(&mut rt, None);
+    rt.advance(1.0);
+    point(&mut rt, Some("short"));
+    rt.advance(0.1);
+    assert!(!rt.tooltip_shown());
+}
+
+#[test]
+fn a_press_ends_the_warmth() {
+    let mut rt = rt();
+    tip_of(&mut rt, "short");
+    let r = rt.rect_of("short").unwrap();
+    rt.pointer_down(r.center().x, r.center().y);
+    rt.pointer_up(r.center().x, r.center().y);
+    point(&mut rt, Some("narrow"));
+    rt.advance(0.1);
+    assert!(!rt.tooltip_shown());
+}

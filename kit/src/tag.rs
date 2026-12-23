@@ -12,8 +12,9 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, Inset, Press, Pressing, count_words, held, hover, hover_surface, pop_spring, pressable,
-    quick, snappy, solid_danger_fill, tone_color, tone_ink, tone_tint,
+    Action, Inset, Press, Pressing, Travel, count_words, held, hover, hover_surface, mark_enter,
+    mark_exit, pop_spring, pressable, quick, snappy, solid_danger_fill, switch_in, tone_color,
+    tone_ink, tone_tint,
 };
 
 /// Workflow or repository lifecycle state for [`Tag::workflow`].
@@ -442,9 +443,11 @@ impl<S: 'static> Tag<S> {
                 .a11y_hidden(true)
                 .shrink(0.0);
             if let (Some(k), Some(_)) = (&self.key, self.roll) {
-                glyph = glyph
-                    .key(format!("{k}:icon:{}", u8::from(on)))
-                    .enter(Transition::fade(pop_spring()).scale(0.6));
+                glyph = glyph.key(format!("{k}:icon:{}", u8::from(on)));
+                // Only turning it on is celebrated; turning it off is at once.
+                if on {
+                    glyph = glyph.enter(Transition::fade(pop_spring()).scale(0.6));
+                }
             }
             pill = pill.child(glyph);
         }
@@ -576,10 +579,26 @@ impl<S: 'static> Tag<S> {
 /// A count on the corner of a picture (unread mail on a bell): white on the solid danger fill,
 /// in a ring of `ring`, the surface it sits on, so it stands off the picture. Absolute; the
 /// caller places it. Tools do not hear it: the thing it marks says the count in its name.
-pub(crate) fn corner_count<S: 'static>(cx: &Cx, n: u32, size: TagSize, ring: Color) -> El<S> {
+pub(crate) fn corner_count<S: 'static>(
+    cx: &Cx,
+    key: String,
+    n: u32,
+    size: TagSize,
+    ring: Color,
+) -> El<S> {
     let t = cx.theme();
     let h = size.height();
+    let words = count_words(n);
+    let figure = text(words.clone())
+        .font_size(size.glyph())
+        .weight(t.text.weight.semibold)
+        .color(Color::WHITE)
+        .wrap(false);
+    // It pops when it arrives, and a new number crosses over the old one in place.
     row()
+        .key(format!("{key}:badge"))
+        .enter(mark_enter())
+        .exit(mark_exit(t))
         .absolute()
         .pad(2.0)
         .radius(t.radii.pill)
@@ -595,13 +614,12 @@ pub(crate) fn corner_count<S: 'static>(cx: &Cx, n: u32, size: TagSize, ring: Col
                 .pad_xy((h * 0.25).round(), 0.0)
                 .radius(t.radii.pill)
                 .fill(solid_danger_fill(t))
-                .child(
-                    text(count_words(n))
-                        .font_size(size.glyph())
-                        .weight(t.text.weight.semibold)
-                        .color(Color::WHITE)
-                        .wrap(false),
-                ),
+                .child(switch_in(
+                    format!("{key}:count:{words}"),
+                    Travel::Swap,
+                    t,
+                    figure,
+                )),
         )
 }
 

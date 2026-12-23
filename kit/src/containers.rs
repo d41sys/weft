@@ -15,7 +15,8 @@ use crate::disclosure::Disclosure;
 use crate::divider::Divider;
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{
-    Action, Handler, disclosure_body, held, hover, pressable, quick, selected_fill, tone_ink,
+    Action, Handler, collapse_exit, disclosure_body, eased_height, held, hover, pressable, quick,
+    reveal_slip, selected_fill, tone_ink,
 };
 use crate::tag::Tag;
 
@@ -515,7 +516,10 @@ impl<S: 'static> List<S> {
                     hover(t)
                 })
                 .pressed_fill(held(t))
-                .animate(quick(t));
+                .animate(quick(t))
+                // A row that comes slips in, one that goes fades, and the rows after it glide.
+                .enter(reveal_slip(-4.0))
+                .exit(collapse_exit(t));
 
             if let Some(g) = item.leading {
                 line = line.child(
@@ -583,7 +587,8 @@ impl<S: 'static> List<S> {
             });
             container = container.child(pressable(t, line, item.disabled));
         }
-        container
+        // The card follows as rows come and go, so what is under it does not jump.
+        eased_height(container)
     }
 }
 

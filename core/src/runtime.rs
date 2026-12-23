@@ -353,6 +353,8 @@ pub struct RuntimeCore {
     overlays_stale: bool,
     /// The tooltip the pointer is waiting for or has.
     tip: Option<tips::Tip>,
+    /// The clock when the pointer last left an element whose tooltip was up.
+    tip_left: Option<f64>,
     /// The inspector of elements, while it is on.
     inspect: Option<inspecting::Inspect>,
     /// The letters typed to find an item in a group, and when the last was.
@@ -787,6 +789,7 @@ impl RuntimeCore {
             top_layer: None,
             overlays_stale: false,
             tip: None,
+            tip_left: None,
             inspect: None,
             typed: (String::new(), 0.0),
             file_drag: None,

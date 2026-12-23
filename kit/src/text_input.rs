@@ -34,6 +34,7 @@ pub struct TextInput<S> {
     read_only: bool,
     invalid: bool,
     disabled: bool,
+    attempt: u64,
     on_change: Option<Handler<S, String>>,
     on_submit: Option<Action<S>>,
     on_toggle_reveal: Option<Action<S>>,
@@ -66,6 +67,7 @@ impl<S: 'static> TextInput<S> {
             read_only: false,
             invalid: false,
             disabled: false,
+            attempt: 0,
             on_change: None,
             on_submit: None,
             on_toggle_reveal: None,
@@ -112,6 +114,13 @@ impl<S: 'static> TextInput<S> {
     /// Adds a trailing inline element (such as a [`CopyButton`](crate::CopyButton) or action button).
     pub fn trailing(mut self, el: El<S>) -> Self {
         self.trailing_el = Some(el);
+        self
+    }
+
+    /// How many times the value has been refused: the field shakes once each time the number
+    /// changes. Say why in words as well ([`Field::error`](crate::Field::error)).
+    pub fn attempt(mut self, n: u64) -> Self {
+        self.attempt = n;
         self
     }
 
@@ -320,7 +329,7 @@ impl<S: 'static> TextInput<S> {
             let picture = self.size.adornment(glyph, color);
             shell = shell.trailing(picture.key(format!("{}:trailing", self.key)));
         }
-        shell.build(cx).w_full()
+        shell.build(cx).w_full().shake(self.attempt)
     }
 }
 
