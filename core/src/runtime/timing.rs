@@ -31,6 +31,13 @@ pub(super) struct Delay {
 }
 
 impl Delay {
+    /// Puts off what was asked for after the `asked`th by the time of the step it was asked in.
+    pub(super) fn put_off(&mut self, asked: u64, seconds: f32) {
+        if self.seq > asked {
+            self.due += f64::from(seconds);
+        }
+    }
+
     pub(super) fn is(&self, name: &Key) -> bool {
         self.later.name == *name
     }
@@ -250,6 +257,9 @@ impl RuntimeCore {
         } else {
             0.0
         };
+        // A frame is asked for even when the handler changed nothing on screen: the host starts
+        // to count time at it, so what it slept before now is not taken for a part of the wait.
+        self.list = None;
         self.delays_asked += 1;
         self.delays.push(Delay {
             due: self.clock + f64::from(seconds),

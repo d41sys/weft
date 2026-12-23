@@ -321,3 +321,26 @@ fn what_waits_runs_in_the_order_it_is_due_and_can_be_dropped() {
     rt.advance(0.001);
     assert_eq!(rt.state().0.last(), Some(&"odd"));
 }
+
+#[test]
+fn time_that_went_by_before_the_asking_is_no_part_of_the_wait() {
+    let mut rt = waits();
+    // Another thread asks while the window sleeps, and the step that finds it is a long one.
+    rt.proxy()
+        .send(|_, a| a.after("save", 0.25, |s: &mut Waits, _| s.0.push("save")));
+    rt.advance(5.0);
+    assert!(rt.state().0.is_empty());
+    rt.advance(0.2);
+    assert!(rt.state().0.is_empty());
+    rt.advance(0.06);
+    assert_eq!(rt.state().0, ["save"]);
+
+    // The host counts from the next frame, so one is asked for though nothing looks different.
+    rt.frame();
+    assert!(!rt.is_dirty());
+    rt.update(|_, a| {
+        a.view_unchanged();
+        a.after("save", 0.25, |s: &mut Waits, _| s.0.push("again"));
+    });
+    assert!(rt.is_dirty());
+}

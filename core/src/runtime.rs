@@ -1059,7 +1059,14 @@ impl RuntimeCore {
     /// focused field blinks with this time, and the undo of typing is grouped by it. A time
     /// that is no number (NaN, infinite) or not after now moves nothing.
     pub fn advance(&mut self, seconds: f32) {
+        let asked = self.delays_asked;
         self.run_proxied();
+        if seconds.is_finite() && seconds > 0.0 {
+            // The step went by before these were asked for.
+            for d in &mut self.delays {
+                d.put_off(asked, seconds);
+            }
+        }
         if seconds > 0.0 {
             self.row_budget.begin(self.stats.texts_shaped);
         }
