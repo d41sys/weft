@@ -616,6 +616,22 @@ pub static ENTRIES: &[Entry] = &[
         "price tag shelf product",
         &["BarcodeLabel"],
     ),
+    e(
+        "illustration",
+        "Illustration",
+        Group::Content,
+        "Quiet two-tone pictures for places with nothing in them.",
+        "empty state picture drawing artwork no results offline error",
+        &["Illustration"],
+    ),
+    e(
+        "iso-scene",
+        "Iso Scene",
+        Group::Content,
+        "Things seen from above a corner, in three shades of one colour.",
+        "isometric picture server laptop cubes city chart database layers phone network",
+        &["IsoScene"],
+    ),
     // Navigation
     e(
         "smart-link",
@@ -1413,6 +1429,14 @@ pub static ENTRIES: &[Entry] = &[
         "Smooth odometer / rolling text widget.",
         "rolling digits text",
         &["RollingText"],
+    ),
+    e(
+        "moving-icon",
+        "Moving Icon",
+        Group::Motion,
+        "Line icons that each make the one movement in their nature.",
+        "animated icon bell trash gear heart download hover loop toggle",
+        &["MovingIcon"],
     ),
     // Theming
     e(
