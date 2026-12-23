@@ -946,7 +946,7 @@ pub static ENTRIES: &[Entry] = &[
     ),
     e(
         "iso-scene",
-        "Iso Scene",
+        "IsoScene",
         Group::Content,
         "Things seen from above a corner, in three shades of one colour.",
         "isometric picture server laptop cubes city chart database layers phone network",
@@ -954,7 +954,7 @@ pub static ENTRIES: &[Entry] = &[
     ),
     e(
         "file-icon",
-        "File icon",
+        "FileIcon",
         Group::Content,
         "A leaf of paper labelled by the kind of file.",
         "file kind extension leaf",
@@ -962,7 +962,7 @@ pub static ENTRIES: &[Entry] = &[
     ),
     e(
         "file-card",
-        "File card",
+        "FileCard",
         Group::Content,
         "A file with its size, its state and what can be done with it.",
         "upload progress retry remove",
@@ -978,7 +978,7 @@ pub static ENTRIES: &[Entry] = &[
     ),
     e(
         "folder-card",
-        "Folder card",
+        "FolderCard",
         Group::Content,
         "A folder that opens a little under the pointer.",
         "directory tile",
@@ -986,7 +986,7 @@ pub static ENTRIES: &[Entry] = &[
     ),
     e(
         "generated-avatar",
-        "Generated avatar",
+        "GeneratedAvatar",
         Group::Content,
         "A picture made from a name, in six styles.",
         "identicon avatar face",
@@ -994,7 +994,7 @@ pub static ENTRIES: &[Entry] = &[
     ),
     e(
         "presence-ring",
-        "Presence ring",
+        "PresenceRing",
         Group::Content,
         "A ring round a face: new, seen or live.",
         "story live ring avatar",
@@ -1002,7 +1002,7 @@ pub static ENTRIES: &[Entry] = &[
     ),
     e(
         "avatar-with-badge",
-        "Avatar with badges",
+        "AvatarWithBadge",
         Group::Content,
         "Small marks on the corners of a face.",
         "avatar badge spot",
@@ -1645,7 +1645,7 @@ pub static ENTRIES: &[Entry] = &[
     ),
     e(
         "storage-bar",
-        "Storage bar",
+        "StorageBar",
         Group::Status,
         "How full a quota is, by kind.",
         "quota disk space usage",
@@ -1653,7 +1653,7 @@ pub static ENTRIES: &[Entry] = &[
     ),
     e(
         "notification-bell",
-        "Notification bell",
+        "NotificationBell",
         Group::Status,
         "A bell that rings when something new arrives.",
         "unread badge count",
@@ -1661,7 +1661,7 @@ pub static ENTRIES: &[Entry] = &[
     ),
     e(
         "status-glyph",
-        "Status glyph",
+        "StatusGlyph",
         Group::Status,
         "Queued, running, passed, failed, cancelled or skipped.",
         "run build check state",
@@ -1669,7 +1669,7 @@ pub static ENTRIES: &[Entry] = &[
     ),
     e(
         "status-pill",
-        "Status pill",
+        "StatusPill",
         Group::Status,
         "A run's mark with its word.",
         "state label chip",
@@ -1677,7 +1677,7 @@ pub static ENTRIES: &[Entry] = &[
     ),
     e(
         "new-badge",
-        "New badge",
+        "NewBadge",
         Group::Status,
         "Says once that something is new.",
         "new sheen",
@@ -1685,7 +1685,7 @@ pub static ENTRIES: &[Entry] = &[
     ),
     e(
         "verified-mark",
-        "Verified mark",
+        "VerifiedMark",
         Group::Status,
         "Says a name was checked.",
         "verified check official",
@@ -1693,7 +1693,7 @@ pub static ENTRIES: &[Entry] = &[
     ),
     e(
         "level-badge",
-        "Level badge",
+        "LevelBadge",
         Group::Status,
         "A level and the way to the next.",
         "level rank shield",
@@ -1701,7 +1701,7 @@ pub static ENTRIES: &[Entry] = &[
     ),
     e(
         "achievement-medal",
-        "Achievement medal",
+        "AchievementMedal",
         Group::Status,
         "A medal, locked until it is earned.",
         "award trophy badge",
@@ -2016,7 +2016,7 @@ pub static ENTRIES: &[Entry] = &[
     ),
     e(
         "moving-icon",
-        "Moving Icon",
+        "MovingIcon",
         Group::Motion,
         "Line icons that each make the one movement in their nature.",
         "animated icon bell trash gear heart download hover loop toggle",
@@ -2899,7 +2899,7 @@ pub static ENTRIES: &[Entry] = &[
     ),
     e(
         "image-cropper",
-        "Image cropper",
+        "ImageCropper",
         Group::FormControls,
         "Choose a part of a picture with a frame.",
         "crop resize rotate zoom",
@@ -2907,7 +2907,7 @@ pub static ENTRIES: &[Entry] = &[
     ),
     e(
         "avatar-upload",
-        "Avatar upload",
+        "AvatarUpload",
         Group::FormControls,
         "One picture: choose, send, replace or remove.",
         "profile photo upload",
@@ -2915,7 +2915,7 @@ pub static ENTRIES: &[Entry] = &[
     ),
     e(
         "upload-queue",
-        "Upload queue",
+        "UploadQueue",
         Group::FormControls,
         "Files being sent, with the progress of all of them.",
         "upload files progress",

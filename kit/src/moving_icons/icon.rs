@@ -138,10 +138,11 @@ impl MovingIcon {
         let plays = !still && (self.looping || self.hovered || self.replay > 0 || turned_on);
         // Under reduced motion a new state is a new element that fades over the old one.
         let play_key = if still {
-            format!("still-{other}")
+            format!("{}:still-{other}", self.key)
         } else {
             format!(
-                "play-{}-{}{}{}",
+                "{}:play-{}-{}{}{}",
+                self.key,
                 self.replay,
                 u8::from(self.hovered),
                 u8::from(self.looping),

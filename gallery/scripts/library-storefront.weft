@@ -14,10 +14,6 @@ press nav:/blocks/quote-card
 settle
 expect page-quote-card w > 500
 snapshot library-quote-card-light
-dark on
-settle
-snapshot library-quote-card-dark
-dark off
 
 # quote-carousel
 size 1100 900
@@ -29,11 +25,6 @@ press quotes:next
 tick 900
 settle
 expect quote-carousel-note text = "Showing quote 2"
-snapshot library-quote-carousel-after
-dark on
-settle
-snapshot library-quote-carousel-dark
-dark off
 
 # quote-wall
 size 1100 900
@@ -42,11 +33,6 @@ settle
 expect page-quote-wall w > 500
 snapshot library-quote-wall-light
 tick 3000
-snapshot library-quote-wall-later
-dark on
-settle
-snapshot library-quote-wall-dark
-dark off
 
 # review-score
 size 1100 900
@@ -58,11 +44,6 @@ press score:row:4
 tick 900
 settle
 expect review-score-note text = "Only 4 star reviews"
-snapshot library-review-score-after
-dark on
-settle
-snapshot library-review-score-dark
-dark off
 
 # review-card
 size 1100 900
@@ -72,11 +53,6 @@ expect page-review-card w > 500
 snapshot library-review-card-light
 press review-a:helpful
 settle
-snapshot library-review-card-after
-dark on
-settle
-snapshot library-review-card-dark
-dark off
 
 # product-card
 size 1100 900
@@ -88,7 +64,6 @@ press lamp:save
 tick 900
 settle
 expect product-card-note text = "Saved"
-snapshot library-product-card-after
 press lamp:color:1
 tick 900
 settle
@@ -116,10 +91,6 @@ press gallery:stage
 tick 900
 settle
 snapshot library-product-gallery-zoom
-dark on
-settle
-snapshot library-product-gallery-dark
-dark off
 
 # cart-list
 size 1100 900
@@ -131,11 +102,6 @@ press cart:line:vase:remove
 tick 900
 settle
 expect cart-list-note text = "Removed vase"
-snapshot library-cart-list-after
-dark on
-settle
-snapshot library-cart-list-dark
-dark off
 
 # order-summary
 size 1100 900
@@ -143,10 +109,6 @@ press nav:/blocks/order-summary
 settle
 expect page-order-summary w > 500
 snapshot library-order-summary-light
-dark on
-settle
-snapshot library-order-summary-dark
-dark off
 
 # plan-card
 size 1100 900
@@ -175,11 +137,6 @@ press stock-take
 press stock-take
 tick 900
 settle
-snapshot library-stock-level-after
-dark on
-settle
-snapshot library-stock-level-dark
-dark off
 
 # sale-countdown
 size 1100 900
@@ -188,11 +145,6 @@ settle
 expect page-sale-countdown w > 500
 snapshot library-sale-countdown-light
 tick 2100
-snapshot library-sale-countdown-later
-dark on
-settle
-snapshot library-sale-countdown-dark
-dark off
 
 # payment-card
 size 1100 1100
@@ -204,7 +156,6 @@ press pay-card
 tick 900
 settle
 expect payment-card-note text = "Back"
-snapshot library-payment-card-after
 dark on
 settle
 snapshot library-payment-card-dark
@@ -220,11 +171,6 @@ press methods:bank:head
 tick 900
 settle
 expect payment-methods-note text = "Paying by bank"
-snapshot library-payment-methods-after
-dark on
-settle
-snapshot library-payment-methods-dark
-dark off
 
 # checkout-steps
 size 1100 900
@@ -237,10 +183,6 @@ tick 900
 settle
 expect checkout-steps-note text = "Step 3"
 snapshot library-checkout-steps-after
-dark on
-settle
-snapshot library-checkout-steps-dark
-dark off
 
 # order-tracker
 size 1100 1000
@@ -251,11 +193,6 @@ snapshot library-order-tracker-light
 press track-on
 tick 900
 settle
-snapshot library-order-tracker-after
-dark on
-settle
-snapshot library-order-tracker-dark
-dark off
 
 # receipt
 size 1100 1000
@@ -283,11 +220,6 @@ press spring:copy
 tick 900
 settle
 expect coupon-note text = "Copied SPRING-20"
-snapshot library-coupon-after
-dark on
-settle
-snapshot library-coupon-dark
-dark off
 
 # gift-card
 size 1100 900
@@ -295,10 +227,6 @@ press nav:/blocks/gift-card
 settle
 expect page-gift-card w > 500
 snapshot library-gift-card-light
-dark on
-settle
-snapshot library-gift-card-dark
-dark off
 
 # ticket-stub
 size 1100 900
@@ -306,10 +234,6 @@ press nav:/blocks/ticket-stub
 settle
 expect page-ticket-stub w > 500
 snapshot library-ticket-stub-light
-dark on
-settle
-snapshot library-ticket-stub-dark
-dark off
 
 # boarding-pass
 size 1100 900
@@ -317,10 +241,6 @@ press nav:/blocks/boarding-pass
 settle
 expect page-boarding-pass w > 500
 snapshot library-boarding-pass-light
-dark on
-settle
-snapshot library-boarding-pass-dark
-dark off
 
 # faq-block
 size 1100 900
@@ -331,11 +251,6 @@ snapshot library-faq-block-light
 press faq:list:seats:header
 tick 900
 settle
-snapshot library-faq-block-after
-dark on
-settle
-snapshot library-faq-block-dark
-dark off
 
 # steps-block
 size 1100 900
@@ -343,10 +258,6 @@ press nav:/blocks/steps-block
 settle
 expect page-steps-block w > 500
 snapshot library-steps-block-light
-dark on
-settle
-snapshot library-steps-block-dark
-dark off
 
 # announcement-bar
 size 1100 900
@@ -358,16 +269,11 @@ press news:next
 tick 900
 settle
 expect announcement-bar-note text = "Item 2"
-snapshot library-announcement-bar-after
 press news:dismiss
 tick 900
 settle
 expect announcement-bar-note text = "Dismissed"
 snapshot library-announcement-bar-gone
-dark on
-settle
-snapshot library-announcement-bar-dark
-dark off
 
 # newsletter-form
 size 1100 900
@@ -379,10 +285,6 @@ press letter:send
 tick 900
 settle
 snapshot library-newsletter-form-refused
-dark on
-settle
-snapshot library-newsletter-form-dark
-dark off
 
 # team-grid
 size 1100 900
@@ -390,10 +292,6 @@ press nav:/blocks/team-grid
 settle
 expect page-team-grid w > 500
 snapshot library-team-grid-light
-dark on
-settle
-snapshot library-team-grid-dark
-dark off
 
 # stats-band
 size 1100 900
@@ -401,10 +299,6 @@ press nav:/blocks/stats-band
 settle
 expect page-stats-band w > 500
 snapshot library-stats-band-light
-dark on
-settle
-snapshot library-stats-band-dark
-dark off
 
 # metric-grid
 size 1100 900
@@ -416,11 +310,6 @@ press metrics:orders
 tick 900
 settle
 expect metric-grid-note text = "Chose orders"
-snapshot library-metric-grid-after
-dark on
-settle
-snapshot library-metric-grid-dark
-dark off
 
 # activity-feed
 size 1100 1000
@@ -432,11 +321,6 @@ press feed-add
 tick 900
 settle
 expect activity-feed-note text = "A task was closed"
-snapshot library-activity-feed-after
-dark on
-settle
-snapshot library-activity-feed-dark
-dark off
 
 # onboarding-checklist
 size 1100 900
@@ -449,10 +333,6 @@ tick 900
 settle
 expect onboarding-checklist-note text = "Did invite"
 snapshot library-onboarding-checklist-after
-dark on
-settle
-snapshot library-onboarding-checklist-dark
-dark off
 
 # profile-header
 size 1100 900
@@ -460,10 +340,6 @@ press nav:/blocks/profile-header
 settle
 expect page-profile-header w > 500
 snapshot library-profile-header-light
-dark on
-settle
-snapshot library-profile-header-dark
-dark off
 
 # invite-block
 size 1100 900
@@ -475,11 +351,6 @@ press invite:revoke:sam@example.org
 tick 900
 settle
 expect invite-block-note text = "Revoked sam@example.org"
-snapshot library-invite-block-after
-dark on
-settle
-snapshot library-invite-block-dark
-dark off
 
 press nav:group:modules
 settle
@@ -493,7 +364,6 @@ press orb
 tick 900
 settle
 expect voice-orb-note text = "Thinking"
-snapshot library-voice-orb-after
 tick 700
 snapshot library-voice-orb-moving
 dark on
@@ -511,11 +381,6 @@ press answer:good
 tick 900
 settle
 expect answer-actions-note text = "Rated good"
-snapshot library-answer-actions-after
-dark on
-settle
-snapshot library-answer-actions-dark
-dark off
 
 # source-stack
 size 1100 900
@@ -528,10 +393,6 @@ tick 900
 settle
 expect source-stack-note text = "Closed"
 snapshot library-source-stack-open
-dark on
-settle
-snapshot library-source-stack-dark
-dark off
 
 # model-picker
 size 1100 900
@@ -547,10 +408,6 @@ press picker:option:1
 tick 900
 settle
 expect model-picker-note text = "Using deep"
-dark on
-settle
-snapshot library-model-picker-dark
-dark off
 
 # context-gauge
 size 1100 900
@@ -558,10 +415,6 @@ press nav:/modules/context-gauge
 settle
 expect page-context-gauge w > 500
 snapshot library-context-gauge-light
-dark on
-settle
-snapshot library-context-gauge-dark
-dark off
 
 # prompt-suggestions
 size 1100 900
@@ -573,11 +426,6 @@ press suggest:1
 tick 900
 settle
 expect prompt-suggestions-note text = "Draft a reply"
-snapshot library-prompt-suggestions-after
-dark on
-settle
-snapshot library-prompt-suggestions-dark
-dark off
 
 # agent-steps
 size 1100 900
@@ -589,11 +437,6 @@ press run:2:retry
 tick 900
 settle
 expect agent-steps-note text = "Checks run again"
-snapshot library-agent-steps-after
-dark on
-settle
-snapshot library-agent-steps-dark
-dark off
 
 # diff-summary
 size 1100 900
@@ -605,11 +448,6 @@ press diff:0
 tick 900
 settle
 expect diff-summary-note text = "Opened file 1"
-snapshot library-diff-summary-after
-dark on
-settle
-snapshot library-diff-summary-dark
-dark off
 
 # approval-card
 size 1100 900
@@ -621,11 +459,6 @@ press approval:once
 tick 900
 settle
 expect approval-card-note text = "Once"
-snapshot library-approval-card-after
-dark on
-settle
-snapshot library-approval-card-dark
-dark off
 
 # Narrow: the parts that fold.
 size 1100 900

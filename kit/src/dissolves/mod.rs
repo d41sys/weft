@@ -194,7 +194,7 @@ impl<S: 'static> Dissolve<S> {
         let there = self.shown.then(|| {
             let gone = Transition::new(Motion::linear(self.seconds)).effect(1.0);
             let part = col()
-                .key("part")
+                .key(format!("{}:part", self.key))
                 .child(self.child)
                 .effect(dissolver())
                 .effect_only_away()
@@ -586,12 +586,13 @@ impl<S: 'static> Backdrop<S> {
     }
 
     fn build(self, shows: &Shader, values: Vec<f32>) -> El<S> {
+        let picture = format!("{}:picture", self.key);
         el().key(self.key)
             .w_full()
             .clip()
             .child(
                 shader(shows)
-                    .key("picture")
+                    .key(picture)
                     .role(Role::Generic)
                     .absolute()
                     .left(0.0)

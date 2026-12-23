@@ -377,31 +377,66 @@ const MOVING: &[&str] = &[
     "ai-mascot",
     "animated-beam",
     "blob-fx",
+    "border-beam",
+    "bounce-loader",
     "contextual-save-bar",
+    // The clock of the page runs.
+    "countdown",
+    "cradle",
+    // One of the rings turns.
+    "curved-text",
+    // The dot moves by the curve, again and again.
+    "easing-editor",
     "effect",
     "flip-fx",
     "glitch-fx",
     "gradient-fx",
     "icon-button",
+    // One of the four states is a spinner.
+    "infinite-loader",
     "infinite-scroll",
+    "letter-backdrop",
+    "live-backdrop",
     "logo-loader",
+    // The marks take turns.
+    "logo-rotator",
     "mascot-panel",
+    // Someone is typing.
+    "message-thread",
+    "orbits",
+    // The stage it is at pulses.
+    "order-tracker",
     "particle-fx",
+    // A live person's ring breathes.
+    "presence-ring",
     "progress-bar",
     "progress-circle",
+    "quote-wall",
     // A step that is thinking shimmers.
     "reasoning-card",
+    // It counts the seconds down.
+    "resend-button",
+    // The words take turns.
+    "rotating-word",
+    "sale-countdown",
     "scene",
     "shader-backdrop",
     "shine-fx",
     "skeleton",
     "spinner",
+    // A running state turns.
+    "status-glyph",
     "status-indicator",
+    "status-pill",
     "submit-button",
     // A running tool call shimmers.
     "tool-call-card",
     "typing-indicator",
+    // The ring drains.
+    "undo-button",
+    "voice-orb",
     "voice-visualizer",
+    "wall3d",
     "weather-fx",
     "working-indicator",
 ];

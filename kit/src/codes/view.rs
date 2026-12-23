@@ -144,7 +144,7 @@ impl<S: 'static> Symbol<S> {
             .size(d.width * module, d.height * module)
             .path_fill(self.ink)
             .fill_rule(FillRule::EvenOdd)
-            .key("modules")
+            .key(format!("{}:modules", self.key))
             .absolute()
             .left(self.quiet * module)
             .top(self.quiet * module);
@@ -184,7 +184,7 @@ impl<S: 'static> Symbol<S> {
 /// A QR code of a value.
 ///
 /// ```
-/// use weft_core::{Cx, El};
+/// use weft::{Cx, El};
 /// use weft_kit::QrCode;
 ///
 /// fn ticket(cx: &Cx) -> El<()> {

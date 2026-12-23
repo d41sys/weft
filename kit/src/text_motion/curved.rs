@@ -190,7 +190,7 @@ impl CurvedText {
             // A box wider than the letter, so that a rounded measure never wraps it.
             let cell = width + 8.0;
             ring = ring.child(
-                el().key(i.to_string())
+                el().key(format!("{}:{i}", self.key))
                     .absolute()
                     .left(cx0 + x - cell / 2.0)
                     .top(cy0 + y - line / 2.0)
@@ -203,7 +203,9 @@ impl CurvedText {
         }
         if let (Some(seconds), CurveShape::Circle { .. }) = (self.turning, self.shape) {
             let spin = Motion::linear(seconds).repeat(Repeat::Forever, false);
-            ring = ring.key("ring").enter(Transition::new(spin).turn(-360.0));
+            ring = ring
+                .key(format!("{}:ring", self.key))
+                .enter(Transition::new(spin).turn(-360.0));
         }
         // Letters go round as they are read, whatever the window's direction.
         el().key(self.key)

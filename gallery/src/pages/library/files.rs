@@ -477,7 +477,7 @@ fn queue(s: &App, cx: &Cx) -> Vec<Example> {
     });
     vec![
         Example::new(
-            "queue",
+            "queue-example",
             "Many at once",
             col()
                 .w(420.0)
@@ -683,17 +683,17 @@ fn spots(cx: &Cx) -> Vec<Example> {
             .role(weft::Role::Image)
             .label("Online")
     };
-    let one = AvatarWithBadge::new(face("Ada Lovelace"), 56.0)
+    let one = AvatarWithBadge::new("ada", face("Ada Lovelace"), 56.0)
         .spot(AvatarSpot::TopEnd, count())
         .spot(AvatarSpot::BottomEnd, online())
         .build(cx);
-    let two = AvatarWithBadge::new(face("Grace Hopper"), 56.0)
+    let two = AvatarWithBadge::new("grace", face("Grace Hopper"), 56.0)
         .spot(
             AvatarSpot::BottomEnd,
             VerifiedMark::new("spot-verified", "Verified").build(cx),
         )
         .build(cx);
-    let three = AvatarWithBadge::new(Avatar::new("Ken", "KE").size(56.0).build(cx), 56.0)
+    let three = AvatarWithBadge::new("ken", Avatar::new("Ken", "KE").size(56.0).build(cx), 56.0)
         .spot(
             AvatarSpot::BottomStart,
             LevelBadge::new("spot-level", "Level 7", 7)
@@ -708,7 +708,7 @@ fn spots(cx: &Cx) -> Vec<Example> {
             "Marks on the corners",
             demos(cx).child(one).child(two).child(three),
         )
-        .code("AvatarWithBadge::new(face, 56.0).spot(AvatarSpot::TopEnd, mark)"),
+        .code(r#"AvatarWithBadge::new("ada", face, 56.0).spot(AvatarSpot::TopEnd, mark)"#),
     ]
 }
 

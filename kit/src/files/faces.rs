@@ -236,6 +236,7 @@ pub enum AvatarSpot {
 /// A face with small marks on its corners (a count, a flag, a role), each cut out from the
 /// picture by a ring of the surface.
 pub struct AvatarWithBadge<S> {
+    key: Key,
     face: El<S>,
     size: f32,
     marks: Vec<(AvatarSpot, El<S>)>,
@@ -243,8 +244,9 @@ pub struct AvatarWithBadge<S> {
 
 impl<S> AvatarWithBadge<S> {
     /// `face`, a picture `size` px across.
-    pub fn new(face: El<S>, size: f32) -> AvatarWithBadge<S> {
+    pub fn new(key: impl Into<Key>, face: El<S>, size: f32) -> AvatarWithBadge<S> {
         AvatarWithBadge {
+            key: key.into(),
             face,
             size: if size.is_finite() {
                 size.clamp(16.0, 1024.0)
@@ -270,12 +272,16 @@ impl<S> AvatarWithBadge<S> {
         let mut out = el().size(s, s).shrink(0.0).child(self.face);
         for (spot, mark) in self.marks {
             let mut at = row()
-                .key(match spot {
-                    AvatarSpot::TopStart => "spot-ts",
-                    AvatarSpot::TopEnd => "spot-te",
-                    AvatarSpot::BottomStart => "spot-bs",
-                    AvatarSpot::BottomEnd => "spot-be",
-                })
+                .key(format!(
+                    "{}:spot-{}",
+                    self.key,
+                    match spot {
+                        AvatarSpot::TopStart => "ts",
+                        AvatarSpot::TopEnd => "te",
+                        AvatarSpot::BottomStart => "bs",
+                        AvatarSpot::BottomEnd => "be",
+                    }
+                ))
                 .absolute()
                 .pad(2.0)
                 .center()

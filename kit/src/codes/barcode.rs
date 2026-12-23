@@ -200,7 +200,7 @@ impl<S: 'static> Barcode<S> {
                     .view_box_stretched(Rect::new(0.0, 0.0, bars.width as f32, UNITS))
                     .size(wide, tall)
                     .path_fill(ink)
-                    .key("bars")
+                    .key(format!("{}:bars", self.key))
                     .absolute()
                     .left(before)
                     .top(pad + frame),

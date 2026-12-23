@@ -673,7 +673,7 @@ fn wheel(s: &App, cx: &Cx) -> El<App> {
 pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     let (key, title, demo, description, code): (&str, &str, El<App>, &str, &str) = match id {
         "histogram-slider" => (
-            "price",
+            "price-example",
             "Price per night",
             histogram(s, cx),
             "A range picked over bars that say how many there are at each place.",
@@ -684,7 +684,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     .build(cx)"#,
         ),
         "ruler-slider" => (
-            "weight",
+            "weight-example",
             "Weight",
             ruler(s, cx),
             "A ruler that slides under a needle, carries on when thrown and rests on a mark.",
@@ -694,7 +694,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     .build(cx)"#,
         ),
         "scrub-slider" => (
-            "adjust",
+            "adjust-example",
             "Adjustments",
             scrub(s, cx),
             "A wide pill with the label and value inside; the words change ink over the fill.",
@@ -703,7 +703,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     .build(cx)"#,
         ),
         "balance-slider" => (
-            "balance",
+            "balance-example",
             "From the middle",
             balance(s, cx),
             "Filled from the middle, which the handle snaps to.",
@@ -713,7 +713,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     .build(cx)"#,
         ),
         "step-slider" => (
-            "quality",
+            "quality-example",
             "Named stops",
             steps(s, cx),
             "A few stops with names, and words for the chosen one.",
@@ -722,7 +722,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     .build(cx)"#,
         ),
         "vertical-fader" => (
-            "mix",
+            "mix-example",
             "Faders",
             fader(s, cx),
             "Upright, filled from the bottom or from any point.",
@@ -733,7 +733,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     .build(cx)"#,
         ),
         "equalizer-bands" => (
-            "eq",
+            "eq-example",
             "Six bands",
             bands(s, cx),
             "Faders with the curve through them; a pulled band takes its neighbours along.",
@@ -743,7 +743,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     .build(cx)"#,
         ),
         "easing-editor" => (
-            "easing",
+            "easing-example",
             "A curve and how it moves",
             easing(s, cx),
             "Drag a handle, or use the arrows on it; the dot below moves by the curve.",
@@ -753,7 +753,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     .build(cx)"#,
         ),
         "xy-pad" => (
-            "grade",
+            "grade-example",
             "Two values at once",
             xy(s, cx),
             "A crosshair on a square, with both axes named.",
@@ -762,7 +762,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     .build(cx)"#,
         ),
         "joy-pad" => (
-            "camera",
+            "camera-example",
             "A stick",
             stick(s, cx),
             "Pushes while held and springs back to the middle when let go.",
@@ -771,7 +771,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     .build(cx)"#,
         ),
         "angle-picker" => (
-            "light",
+            "light-example",
             "Direction",
             angle(s, cx),
             "An angle on a round face; a drag holds at every eighth of the turn.",
@@ -780,7 +780,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     .build(cx)"#,
         ),
         "compass" => (
-            "heading",
+            "heading-example",
             "Round and tape",
             compass(s, cx),
             "A heading as a turning card or a sliding tape.",
@@ -789,7 +789,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     .build(cx)"#,
         ),
         "thermostat" => (
-            "room",
+            "room-example",
             "A room",
             thermostat(s, cx),
             "The set point on an arc from cold to warm, lit between it and what is now.",
@@ -799,7 +799,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     .build(cx)"#,
         ),
         "arc-slider" => (
-            "arcs",
+            "arcs-example",
             "One handle or two",
             arcs(s, cx),
             "An arc with the value in the middle.",
@@ -809,7 +809,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     .build(cx)"#,
         ),
         "peak-meter" => (
-            "output",
+            "output-example",
             "Output level",
             meter(s, cx),
             "Segments for each channel, the recent peak held for a moment.",
@@ -817,7 +817,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
 PeakMeter::new("output", ["L", "R"], &meter).build(cx)"#,
         ),
         "timeline-scrubber" => (
-            "film",
+            "film-example",
             "A film",
             timeline(s, cx),
             "Chapters, what has loaded, and a card at the pointer with what is there.",
@@ -829,7 +829,7 @@ PeakMeter::new("output", ["L", "R"], &meter).build(cx)"#,
     .build(cx)"#,
         ),
         "trim-slider" => (
-            "trim",
+            "trim-example",
             "Sound and film",
             trim(s, cx),
             "Two ends over a waveform or over frames, with a shortest part that can be kept.",
@@ -840,7 +840,7 @@ PeakMeter::new("output", ["L", "R"], &meter).build(cx)"#,
     .build(cx)"#,
         ),
         "color-scale" => (
-            "scale",
+            "scale-example",
             "Tints and shades",
             scale(s, cx),
             "Eleven steps of one colour with the contrast of the words on each.",
@@ -849,7 +849,7 @@ PeakMeter::new("output", ["L", "R"], &meter).build(cx)"#,
     .build(cx)"#,
         ),
         "palette-picker" => (
-            "palette",
+            "palette-example",
             "Named palettes",
             palettes(s, cx),
             "One palette from a list of strips.",
@@ -859,7 +859,7 @@ PeakMeter::new("output", ["L", "R"], &meter).build(cx)"#,
     .build(cx)"#,
         ),
         "swatch-grid" => (
-            "label",
+            "label-example",
             "A grid of colours",
             swatches(s, cx),
             "Arrows move in the grid; the chosen colour's name and hex are under it.",
@@ -869,7 +869,7 @@ PeakMeter::new("output", ["L", "R"], &meter).build(cx)"#,
     .build(cx)"#,
         ),
         "contrast-check" => (
-            "pair",
+            "pair-example",
             "Two colours",
             contrast(s, cx),
             "The ratio, and the four levels it reaches or does not.",
@@ -878,7 +878,7 @@ PeakMeter::new("output", ["L", "R"], &meter).build(cx)"#,
     .build(cx)"#,
         ),
         "image-palette" => (
-            "photo",
+            "photo-example",
             "From a photo",
             image_palette(s, cx),
             "The main colours of a picture's pixels, in their shares.",
@@ -886,7 +886,7 @@ PeakMeter::new("output", ["L", "R"], &meter).build(cx)"#,
 ImagePalette::new("photo", "Colours", colors).picture(&picture, "A landscape").build(cx)"#,
         ),
         "shade-wheel" => (
-            "wheel",
+            "wheel-example",
             "Triangle and disc",
             wheel(s, cx),
             "A ring of hues round the hue's tints and shades.",

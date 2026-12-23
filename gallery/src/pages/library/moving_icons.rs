@@ -132,7 +132,7 @@ fn icon_wall(s: &App, cx: &Cx) -> El<App> {
         .enumerate()
         .filter(|(_, g)| matches(&words(g), &d.icon_query))
         .map(|(i, &g)| {
-            let icon = MovingIcon::new("icon", g)
+            let icon = MovingIcon::new(format!("icon-{i}"), g)
                 .size(32.0)
                 .hovered(d.over == Some(i))
                 .replay(d.plays.get(i).copied().unwrap_or(0))
@@ -197,7 +197,10 @@ fn icons(s: &App, cx: &Cx) -> Vec<Example> {
         ],
     );
     let toggles = demos(cx).children(TWO.iter().enumerate().map(|(i, &g)| {
-        let icon = MovingIcon::new("icon", g).size(32.0).on(d.on[i]).build(cx);
+        let icon = MovingIcon::new(format!("icon-two-{i}"), g)
+            .size(32.0)
+            .on(d.on[i])
+            .build(cx);
         let name = words(g);
         tile(cx, format!("moving-two-{g:?}"), name, 96.0, icon)
             .role(Role::Switch)
@@ -315,7 +318,9 @@ fn illustrations(s: &App, cx: &Cx) -> Vec<Example> {
         .enumerate()
         .filter(|(_, g)| matches(&words(g), &d.scene_query))
         .map(|(i, &g)| {
-            let picture = Illustration::new("picture", g).width(144.0).build(cx);
+            let picture = Illustration::new(format!("picture-{i}"), g)
+                .width(144.0)
+                .build(cx);
             tile(cx, format!("scene-{g:?}"), words(g), 164.0, picture)
                 .on_press(move |s: &mut App| st(s).scene = i)
         })
@@ -351,7 +356,7 @@ fn isometric(s: &App, cx: &Cx) -> Vec<Example> {
         .enumerate()
         .filter(|(_, g)| matches(&words(g), &d.iso_query))
         .map(|(i, &g)| {
-            let picture = IsoScene::new("picture", g)
+            let picture = IsoScene::new(format!("picture-{i}"), g)
                 .size(176.0)
                 .float_in(d.runs[i])
                 .build(cx);

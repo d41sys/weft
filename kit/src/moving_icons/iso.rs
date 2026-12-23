@@ -574,7 +574,7 @@ impl IsoScene {
         let side = self.size;
         let float = self.float_in.filter(|_| !cx.reduced_motion());
         let mut body = el()
-            .key(format!("run-{}", float.unwrap_or(0)))
+            .key(format!("{}:run-{}", self.key, float.unwrap_or(0)))
             .size(side, side);
         for shape in &DRAWINGS[self.kind as usize].shapes {
             let base = stuff(shape.stuff);

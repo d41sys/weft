@@ -158,11 +158,15 @@ fn dissolve(s: &App, cx: &Cx) -> El<App> {
                 }
             })
             .child(
-                Dissolve::new("card", shown, ticket(cx, &name, "Press to send it away"))
-                    .way(way)
-                    .from(0.2, 0.5)
-                    .comes()
-                    .build(cx),
+                Dissolve::new(
+                    format!("card-{i}"),
+                    shown,
+                    ticket(cx, &name, "Press to send it away"),
+                )
+                .way(way)
+                .from(0.2, 0.5)
+                .comes()
+                .build(cx),
             )
     });
     DocPage::of("dissolve")
@@ -207,10 +211,10 @@ fn dissolve(s: &App, cx: &Cx) -> El<App> {
 }
 
 /// A picture with something in it for the looks to work on.
-fn scene(cx: &Cx, high: f32) -> El<App> {
+fn scene(cx: &Cx, key: &str, high: f32) -> El<App> {
     let k = high / 240.0;
     el().w_full().h(high).child(
-        LiveBackdrop::new("scene", LiveKind::Silk)
+        LiveBackdrop::new(key.to_owned(), LiveKind::Silk)
             .playing(false)
             .scale(k)
             .seed(4)
@@ -231,9 +235,13 @@ fn picture_fx(s: &App, cx: &Cx) -> El<App> {
     let tiles = PictureLook::ALL
         .into_iter()
         .map(|look| {
-            let face = PictureFx::new("face", look, scene(cx, 84.0))
-                .playing(false)
-                .build(cx);
+            let face = PictureFx::new(
+                format!("face-{look:?}"),
+                look,
+                scene(cx, &format!("scene-{look:?}"), 84.0),
+            )
+            .playing(false)
+            .build(cx);
             (format!("{look:?}"), face)
         })
         .collect();
@@ -249,7 +257,7 @@ fn picture_fx(s: &App, cx: &Cx) -> El<App> {
                         PictureFx::new(
                             "picture-fx-demo",
                             look,
-                            col().w_full().child(scene(cx, 240.0)).child(
+                            col().w_full().child(scene(cx, "scene", 240.0)).child(
                                 col().absolute().left(28.0).top(150.0).child(
                                     text("Harbour, 6 am")
                                         .font_size(30.0)
@@ -286,7 +294,7 @@ fn live_backdrop(s: &App, cx: &Cx) -> El<App> {
     let tiles = LiveKind::ALL
         .into_iter()
         .map(|kind| {
-            let face = LiveBackdrop::new("face", kind)
+            let face = LiveBackdrop::new(format!("face-{kind:?}"), kind)
                 .playing(false)
                 .scale(0.3)
                 .build(cx)
@@ -333,7 +341,7 @@ fn letter_backdrop(s: &App, cx: &Cx) -> El<App> {
     let tiles = LetterKind::ALL
         .into_iter()
         .map(|kind| {
-            let face = LetterBackdrop::new("face", kind)
+            let face = LetterBackdrop::new(format!("face-{kind:?}"), kind)
                 .playing(false)
                 .scale(0.7)
                 .build(cx)

@@ -517,7 +517,8 @@ impl Illustration {
         let moves = self.idle && !cx.reduced_motion();
         // The picture's still state and its moving one are not the same element, so that a
         // loop starts the moment it is asked for.
-        let mut body = el().key(if moves { "idle" } else { "still" }).size(w, h);
+        let pose = if moves { "idle" } else { "still" };
+        let mut body = el().key(format!("{}:{pose}", self.key)).size(w, h);
         let shapes = &SHAPES[self.scene as usize];
         for (&(_, ink, idle), shape) in art(self.scene).iter().zip(shapes) {
             let mut e = weft::path(Arc::clone(shape))

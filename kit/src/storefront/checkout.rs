@@ -792,10 +792,10 @@ impl OrderTracker {
             }
             mark
         };
-        let bar = |i: usize, across: bool| {
+        let bar = |i: usize, across: bool, end: &str| {
             let full = i < at;
             let fill = el()
-                .key(format!("{key}:run:{i}"))
+                .key(format!("{key}:run:{i}:{end}"))
                 .absolute()
                 .left(0.0)
                 .top(0.0)
@@ -836,12 +836,16 @@ impl OrderTracker {
                 let line = row()
                     .w_full()
                     .align(Align::Center)
-                    .child(if i == 0 { blank() } else { bar(i - 1, true) })
+                    .child(if i == 0 {
+                        blank()
+                    } else {
+                        bar(i - 1, true, "in")
+                    })
                     .child(dot(i))
                     .child(if i + 1 == count {
                         blank()
                     } else {
-                        bar(i, true)
+                        bar(i, true, "out")
                     });
                 item = item
                     .w(0.0)
@@ -855,7 +859,7 @@ impl OrderTracker {
             } else {
                 let mut rail = col().align(Align::Center).child(dot(i));
                 if i + 1 < count {
-                    rail = rail.child(bar(i, false));
+                    rail = rail.child(bar(i, false, "out"));
                 }
                 item = item.w_full().gap(t.spacing.s3).child(rail).child(
                     col()
