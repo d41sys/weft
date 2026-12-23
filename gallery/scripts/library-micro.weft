@@ -241,6 +241,8 @@ settle
 press like-post
 tick 180
 snapshot library-like-button-burst
+# The burst is over and its dots are gone.
+tick 1500
 settle
 snapshot library-like-button-light
 

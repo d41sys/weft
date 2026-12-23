@@ -274,14 +274,6 @@ generic @0,0,1100,900
               image @322.4,253.4,7.2,7.2 deco
              generic #like-post:face:1 @317,248,18,18
               image @317,248,18,18 deco
-            generic #like-post:spark:1:0 @324,236.1,4,4
-            generic #like-post:spark:1:1 @337.86,242.14,3,3
-            generic #like-post:spark:1:2 @342.9,255,4,4
-            generic #like-post:spark:1:3 @337.86,268.86,3,3
-            generic #like-post:spark:1:4 @324,273.9,4,4
-            generic #like-post:spark:1:5 @311.14,268.86,3,3
-            generic #like-post:spark:1:6 @305.1,255,4,4
-            generic #like-post:spark:1:7 @311.14,242.14,3,3
            text #like-post:count @343,248.5,24.93,17 lb="129"
             generic #like-post:count:p2:slot @343,248.5,8.31,17
              generic #like-post:count:p2 @343,231.5,8.31,187
@@ -460,14 +452,6 @@ generic @0,0,1100,900
               image @533.01,253.4,7.2,7.2 deco
              generic #like-bare:face:1 @527.61,248,18,18
               image @527.61,248,18,18 deco
-            generic #like-bare:spark:1:0 @534.61,236.1,4,4
-            generic #like-bare:spark:1:1 @548.48,242.14,3,3
-            generic #like-bare:spark:1:2 @553.51,255,4,4
-            generic #like-bare:spark:1:3 @548.48,268.86,3,3
-            generic #like-bare:spark:1:4 @534.61,273.9,4,4
-            generic #like-bare:spark:1:5 @521.75,268.86,3,3
-            generic #like-bare:spark:1:6 @515.71,255,4,4
-            generic #like-bare:spark:1:7 @521.75,242.14,3,3
         text #like-button-note @301,287,758,18 t="Liked"
       generic #like-button-main:code @301,317,758,36
        button #like-button-main:code:header @301,317,758,36 lb="Code" tab

@@ -32,7 +32,6 @@ press nav:/blocks/quote-wall
 settle
 expect page-quote-wall w > 500
 snapshot library-quote-wall-light
-tick 3000
 
 # review-score
 size 1100 900
@@ -53,6 +52,7 @@ expect page-review-card w > 500
 snapshot library-review-card-light
 press review-a:helpful
 settle
+expect review-a:helpful label = "Helpful (13)"
 
 # product-card
 size 1100 900
@@ -137,6 +137,7 @@ press stock-take
 press stock-take
 tick 900
 settle
+expect stock-few:fill w = 0
 
 # sale-countdown
 size 1100 900
@@ -144,7 +145,6 @@ press nav:/blocks/sale-countdown
 settle
 expect page-sale-countdown w > 500
 snapshot library-sale-countdown-light
-tick 2100
 
 # payment-card
 size 1100 1100
@@ -193,6 +193,7 @@ snapshot library-order-tracker-light
 press track-on
 tick 900
 settle
+expect track:check:2 w > 10
 
 # receipt
 size 1100 1000
@@ -251,6 +252,7 @@ snapshot library-faq-block-light
 press faq:list:seats:header
 tick 900
 settle
+expect faq:list:seats:wrap h > 20
 
 # steps-block
 size 1100 900
