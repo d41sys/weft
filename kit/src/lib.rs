@@ -532,6 +532,14 @@ pub use plots::{
     Histogram, MarimekkoChart, MarimekkoColumn, PolarAreaChart, PolarPart, RaceBar, RidgePlot,
     SampleGroup, SankeyChart, ScatterPlot, ScatterPoint, ScatterSeries, StreamChart, StreamSeries,
     SunburstChart, SunburstNode, ViolinPlot, bins_of, density, five_numbers, quantile,
+pub use pickers::{
+    CascadeNode, Cascader, CascaderLabels, CascaderModel, ChoiceCard, ChoiceCards, FontChoice,
+    FontPicker, FontPickerLabels, FontPickerModel, IconItem, IconPicker, IconPickerLabels,
+    IconPickerModel, ListBox, ListBoxItem, ListBoxModel, MoodPicker, OptionPills, PersonPicker,
+    PersonPickerLabels, PersonPickerModel, PickOption, PickerPerson, RankPicker, Reaction,
+    ReactionPicker, ReactionPickerModel, TagChoice, TreeSelect, TreeSelectLabels, TreeSelectModel,
+    VariantPicker, cascade_labels, cascade_search, icon_grid_step, list_range, list_type_ahead,
+    tree_summary,
 };
 pub use popconfirm::Popconfirm;
 pub use popover::Popover;
@@ -848,6 +856,15 @@ pub mod controls {
         MultiSelect, MultiSelectLabels, MultiSelectModel, MultiSelectOption, toggle_value,
     };
     pub use crate::number_input::{NumberEvent, NumberInput, NumberModel, snap_and_clamp};
+    pub use crate::pickers::{
+        CascadeNode, Cascader, CascaderLabels, CascaderModel, ChoiceCard, ChoiceCards, FontChoice,
+        FontPicker, FontPickerLabels, FontPickerModel, IconItem, IconPicker, IconPickerLabels,
+        IconPickerModel, ListBox, ListBoxItem, ListBoxModel, MoodPicker, OptionPills, PersonPicker,
+        PersonPickerLabels, PersonPickerModel, PickOption, PickerPerson, RankPicker, Reaction,
+        ReactionPicker, ReactionPickerModel, TagChoice, TreeSelect, TreeSelectLabels,
+        TreeSelectModel, VariantPicker, cascade_labels, cascade_search, icon_grid_step, list_range,
+        list_type_ahead, tree_summary,
+    };
     pub use crate::radio_cards::{RadioCard, RadioCards};
     pub use crate::range_slider::{RangeHandle, RangeSlider, RangeSliderEvent, RangeSliderModel};
     pub use crate::search::{SearchBar, SearchMatch, fuzzy_match};

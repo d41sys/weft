@@ -1,0 +1,213 @@
+# Choosing: Cascader, TreeSelect, ListBox, ChoiceCards, TagChoice, VariantPicker, PersonPicker,
+# IconPicker, FontPicker, ReactionPicker, OptionPills, RankPicker and MoodPicker.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/library-pickers.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:form-controls
+settle
+
+# Cascader: walked with the keyboard, then searched, then closed by Escape.
+press nav:/form-controls/cascader
+settle
+expect page-cascader w > 600
+press cascader-demo:trigger
+settle
+expect-a11y cascader-demo:search role = text-input
+key ArrowRight
+settle
+key ArrowRight
+settle
+snapshot library-cascader-light
+key Enter
+settle
+expect cascader-note text = "Filed under Furniture / Chairs / Desk chair"
+expect-missing cascader-demo:popup
+focus cascader-demo:trigger
+key Enter
+settle
+type lamp
+settle
+snapshot library-cascader-search-light
+key Escape
+settle
+expect-missing cascader-demo:popup
+expect-a11y cascader-demo:trigger states contains focused
+
+# TreeSelect: many with half-checked parents, then one leaf.
+press nav:/form-controls/tree-select
+settle
+expect page-tree-select w > 600
+press tree-many:trigger
+settle
+key Space
+settle
+expect tree-select-note text = "4 teams chosen"
+snapshot library-tree-select-light
+dark on
+settle
+snapshot library-tree-select-dark
+dark off
+key Escape
+settle
+expect-missing tree-many:popup
+press tree-one:trigger
+settle
+key End
+key Enter
+settle
+expect-missing tree-one:popup
+
+press nav:/form-controls/list-box
+settle
+expect page-list-box w > 600
+focus list-zone
+key ArrowDown
+settle
+expect list-box-note text = "Zone: berlin"
+key t
+settle
+expect list-box-note text = "Zone: tokyo"
+focus list-topics
+key ArrowDown
+key Space
+settle
+expect list-box-note text = "2 topics on"
+snapshot library-list-box-light
+
+press nav:/form-controls/choice-cards
+settle
+expect page-choice-cards w > 600
+press cards-plan:company
+settle
+expect choice-cards-note text = "Plan: company"
+press cards-extra:domains
+settle
+expect choice-cards-note text = "Extras: backups, domains"
+snapshot library-choice-cards-light
+dark on
+settle
+snapshot library-choice-cards-dark
+dark off
+
+press nav:/form-controls/tag-choice
+settle
+expect page-tag-choice w > 600
+press tags-interests:code
+settle
+expect tag-choice-note text = "Interests: code, design"
+snapshot library-tag-choice-light
+
+press nav:/form-controls/variant-picker
+settle
+expect page-variant-picker w > 600
+press variant-size:l
+settle
+expect variant-picker-note text = "Size: l"
+focus variant-colour:moss
+key ArrowRight
+settle
+expect variant-picker-note text = "Colour: clay"
+snapshot library-variant-picker-light
+dark on
+settle
+snapshot library-variant-picker-dark
+dark off
+
+press nav:/form-controls/person-picker
+settle
+expect page-person-picker w > 600
+focus people:search
+type chi
+settle
+snapshot library-person-picker-open-light
+key Enter
+settle
+expect person-picker-note text = "Reviewers: ada, chi"
+key Escape
+settle
+expect-missing people:popup
+snapshot library-person-picker-light
+
+press nav:/form-controls/icon-picker
+settle
+expect page-icon-picker w > 600
+press icons:trigger
+settle
+key ArrowDown
+key ArrowRight
+key ArrowDown
+settle
+snapshot library-icon-picker-light
+dark on
+settle
+snapshot library-icon-picker-dark
+dark off
+key Enter
+settle
+expect-missing icons:popup
+expect icon-picker-note text contains Icon
+
+press nav:/form-controls/font-picker
+settle
+expect page-font-picker w > 600
+press fonts:trigger
+settle
+snapshot library-font-picker-light
+key ArrowDown
+key Enter
+settle
+expect-missing fonts:popup
+expect font-picker-note text contains Set
+
+press nav:/form-controls/reaction-picker
+settle
+expect page-reaction-picker w > 600
+press react:trigger
+settle
+key ArrowRight
+key ArrowRight
+settle
+snapshot library-reaction-picker-light
+key Enter
+settle
+expect reaction-picker-note text = "Reacted 🎉"
+expect-missing react:popup
+
+press nav:/form-controls/option-pills
+settle
+expect page-option-pills w > 600
+press pills-status:review
+settle
+expect option-pills-note text = "Showing review"
+snapshot library-option-pills-light
+
+press nav:/form-controls/rank-picker
+settle
+expect page-rank-picker w > 600
+press rank:7
+settle
+expect rank-picker-note text = "Score: 7"
+focus rank:7
+key ArrowRight
+settle
+expect rank-picker-note text = "Score: 8"
+expect-a11y rank:8 states contains focused
+snapshot library-rank-picker-light
+dark on
+settle
+snapshot library-rank-picker-dark
+dark off
+
+press nav:/form-controls/mood-picker
+settle
+expect page-mood-picker w > 600
+snapshot library-mood-picker-light
+focus mood:slider
+key Home
+settle
+expect-a11y mood:slider role = slider
+snapshot library-mood-picker-sad-light
