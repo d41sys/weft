@@ -1,6 +1,8 @@
 //! Tooltips: the text of `El::tooltip` shows in a passive overlay after the pointer has rested
-//! on the element for the delay of the theme, on a disabled element as on any other. The text
-//! wraps at the width the element names (`El::tooltip_max_width`), `TIP_WIDTH` by default.
+//! on the element for the delay of the theme, on a disabled element as on any other. While one
+//! is up, and for `TIP_GRACE` after the pointer has left its element, the next element's shows
+//! at once. The text wraps at the width the element names (`El::tooltip_max_width`),
+//! `TIP_WIDTH` by default.
 
 use super::RuntimeCore;
 use crate::el::{RawEl, Role, text};
@@ -14,6 +16,10 @@ const KEY: &str = "weft-tooltip";
 
 /// The most a tooltip is wide when its element names no other width, in px.
 pub(crate) const TIP_WIDTH: f32 = 280.0;
+
+/// How long after the pointer leaves an element whose tooltip is up another element's tooltip
+/// still shows with no wait, in seconds: the time it takes to cross the gap to a neighbour.
+const TIP_GRACE: f64 = 0.3;
 
 /// The element the pointer is on that has a tooltip.
 pub(super) struct Tip {
@@ -68,19 +74,24 @@ impl RuntimeCore {
             return;
         }
         let was_shown = self.tip.as_ref().is_some_and(|t| t.shown);
+        if was_shown {
+            self.tip_left = Some(self.clock);
+        }
+        let warm = self.tip_left.is_some_and(|at| self.clock - at <= TIP_GRACE);
         self.tip = target.map(|id| Tip {
             id,
             since: self.clock,
-            shown: false,
+            shown: warm,
             dismissed: false,
         });
-        if was_shown {
+        if was_shown || (warm && self.tip.is_some()) {
             self.state_changed();
         }
     }
 
     /// Hides the tooltip until the pointer has left the element and come back.
     pub(super) fn tip_hide(&mut self) {
+        self.tip_left = None;
         let Some(t) = &mut self.tip else { return };
         t.dismissed = true;
         if std::mem::take(&mut t.shown) {
@@ -153,8 +164,9 @@ impl RuntimeCore {
             .child(text(words).font_size(th.text.tooltip).color(th.colors.page));
         if !self.reduced {
             // Reduced motion drops the fade; the delay before it shows is the same.
-            let fade = Transition::fade(Motion::ease(th.motion.fast));
-            tip = tip.enter(fade).exit(fade);
+            let come = Transition::fade(Motion::ease(th.motion.fast));
+            let go = Transition::fade(Motion::ease(th.motion.fast * 0.5));
+            tip = tip.enter(come).exit(go);
         }
         Some(tip.into_raw())
     }
