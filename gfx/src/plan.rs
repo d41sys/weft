@@ -983,11 +983,16 @@ impl<'a> Planner<'a> {
             return;
         }
         let clip = self.clip_set();
-        // A letter may stand out of its line's box, by less than its size.
-        let over = em + 2.0 / s;
+        // A glyph out of view is not looked up. Judged by its own place, since the marks stacked on
+        // a letter stand far out of the line, and with room for a font whose glyphs reach out of
+        // their size.
+        let over = 3.0 * em + 2.0 / s;
         let top = scissor.y0 as f32 / s + o.y - origin.y - over;
         let bottom = scissor.y1 as f32 / s + o.y - origin.y + over;
-        for g in layout.glyphs_between(top, bottom) {
+        for g in &layout.glyphs {
+            if g.y < top || g.y > bottom {
+                continue;
+            }
             let color = colors[(g.run as usize).min(colors.len() - 1)];
             if color.a <= 0.0 {
                 continue;

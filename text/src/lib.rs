@@ -316,18 +316,6 @@ pub struct TextLayout {
 }
 
 impl TextLayout {
-    /// The glyphs of the lines whose boxes touch `top..bottom` (layout coordinates), so that what
-    /// draws a part of a long text looks at that part only.
-    pub fn glyphs_between(&self, top: f32, bottom: f32) -> &[GlyphPos] {
-        let from = self.lines.partition_point(|l| l.y + l.height < top);
-        let to = self.lines.partition_point(|l| l.y <= bottom);
-        let Some(lines) = self.lines.get(from..to).filter(|l| !l.is_empty()) else {
-            return &[];
-        };
-        let glyphs = lines[0].glyphs.start..lines[lines.len() - 1].glyphs.end;
-        self.glyphs.get(glyphs).unwrap_or(&[])
-    }
-
     /// Byte offset of the caret position nearest `p` (layout coordinates).
     pub fn hit_test(&self, p: Point) -> usize {
         nav::hit_test(self, p)

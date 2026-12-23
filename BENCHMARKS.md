@@ -25,7 +25,7 @@ Reproducible native GPU and layout benchmark measurements for [`d41sys/weft`](ht
 | **Scroll frame CPU — p95 / p99 / max** (6,000 Markdown msgs) | **0.011 ms** p95 · **0.270 ms** p99 · **0.378 ms** max (**0.342 ms** p95 / **0.445 ms** p99 / **0.488 ms** max at 10× speed fling) | Sub-millisecond worst-case frame time |
 | **View of 800 Markdown blocks, one changing** (`stream_memory`, CPU, 2026-12-23) | **1.7 ms** a frame (was 5.0 ms) · **0.16 GB** peak footprint (was 1.31 GB) | A kept node is moved by a pointer |
 | **One 23 KB block of code streamed in 505 chunks** (`stream_memory`, 2026-12-23) | **59 MB** of heap left (was 507 MB) · **4.2 ms** a frame at the end | Text caches bounded by bytes |
-| **Scroll in a 2,000-line block of code** (`bench_chat --rows 2 --code-lines 2000 --gpu-scroll`, 2026-12-23) | **1.2 ms** p50 (was 4.4 ms) | Only the lines in view are looked at |
+| **Scroll in a 2,000-line block of code** (`bench_chat --rows 2 --code-lines 2000 --gpu-scroll`, 2026-12-23) | **1.2 ms** p50 (was 3.9 ms) | Only the glyphs in view are looked up |
 | **Steady / Peak physical footprint** (6k-msg scroll, CPU) | **13.48 MiB** steady / **13.48 MiB** peak (**16.05 MiB** 10× fling) · RSS **27.98 MiB** | Well under `< 80 / < 140 MB` memory budget |
 | **Release binary size** (stripped) | **9.81 MiB** (`bench_chat`) · **10.20 MiB** (`weft-hello`) · **10.36 MiB** (`long`) · **13.26 MiB** (`weft-gallery`) | All binaries `< 15 MB` |
 | **Incremental compile** (`cargo check` / `cargo build` dev) | **0.18 s** check · **0.62 s** dev build (`weft-hello`) · **0.21 s** / **0.66 s** (`bench_chat`) | Type-erased `RuntimeCore` |
