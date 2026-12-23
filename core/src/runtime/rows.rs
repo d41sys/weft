@@ -163,7 +163,7 @@ impl RuntimeCore {
     /// or cut them. True when the rows built are not the rows they were.
     fn sync_structure(&mut self, li: usize, spec: &ListSpec) -> bool {
         let gap = f64::from(self.nodes[li].props.gap);
-        let node = &mut self.nodes[li];
+        let node = &mut *self.nodes[li];
         let st = node.list.as_deref_mut().expect("a list");
         st.heights.gap = gap;
         let count = spec.count;
@@ -845,7 +845,7 @@ mod tests {
 
         let li = rt.core.find_key("l").expect("list node");
         let (orig_first, orig_last, orig_span) = {
-            let node = &mut rt.core.nodes[li];
+            let node = &mut *rt.core.nodes[li];
             let st = node.list.as_deref_mut().expect("list state");
             assert!(st.first > 1400, "scrolled past 1400: first={}", st.first);
             let span = st.last - st.first;

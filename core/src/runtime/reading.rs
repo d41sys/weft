@@ -5,11 +5,11 @@
 use super::RuntimeCore;
 use crate::el::Key;
 use crate::field::{FieldComposition, FieldSelection, History};
-use crate::keep::Node;
+use crate::keep::{Node, NodeState};
 
 /// Where the caret and the selection of a field are. A masked field keeps them to itself: they
 /// would give away how long the secret is.
-fn selection_in(n: &Node) -> Option<FieldSelection> {
+fn selection_in(n: &NodeState) -> Option<FieldSelection> {
     let st = n.field.as_deref()?;
     if st.buf.is_secure() {
         return None;
@@ -68,7 +68,7 @@ impl RuntimeCore {
     pub(super) fn report_selections(&mut self) -> bool {
         let mut told = Vec::new();
         let mut history = Vec::new();
-        for n in &mut self.nodes {
+        for n in self.nodes.iter_mut().map(|n| &mut **n) {
             if n.leaving {
                 continue;
             }

@@ -1101,7 +1101,7 @@ fn open(
     }
     if let Some(spec) = p.path.as_deref() {
         let inner = inner_rect(rect, n.border, n.padding);
-        path_cmd(spec, n.anim.as_ref(), &n.shaped, inner, look.trim, cmds);
+        path_cmd(spec, n.anim.as_deref(), &n.shaped, inner, look.trim, cmds);
     }
     if p.image.is_some() || p.video.is_some() {
         let inner = inner_rect(rect, n.border, n.padding);
@@ -1245,7 +1245,7 @@ fn open(
                 filters: Vec::new(),
                 backdrop: Vec::new(),
             }));
-            sheen_mask(sh, layout, origin, bounds, n.anim.as_ref(), cmds);
+            sheen_mask(sh, layout, origin, bounds, n.anim.as_deref(), cmds);
             cmds.push(Cmd::PopLayer);
             cmds.push(Cmd::PopLayer);
         }

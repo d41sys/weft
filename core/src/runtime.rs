@@ -3521,17 +3521,19 @@ impl RuntimeCore {
                 continue;
             }
             let t = self.targets(i, disabled[i]);
-            let n = &mut self.nodes[i];
+            let n = &mut *self.nodes[i];
             if n.leaving {
                 let Some(exit) = n.props.exit else { continue };
-                let a = n.anim.get_or_insert_with(|| Anim::at(&t, &Away::PRESENT));
+                let a = n
+                    .anim
+                    .get_or_insert_with(|| Box::new(Anim::at(&t, &Away::PRESENT)));
                 let away = Away::of(&exit, reduced, n.rtl);
                 a.go_away(&away, Some(exit.motion), reduced);
                 continue;
             }
             let came = self.came_from(i, disabled[i]);
             let pose = self.pose(i, reduced);
-            let n = &mut self.nodes[i];
+            let n = &mut *self.nodes[i];
             let entering = std::mem::take(&mut n.entering);
             let from = match (entering, n.props.enter, &pose) {
                 (true, Some(enter), _) => Away::of(&enter, reduced, n.rtl),
@@ -3541,7 +3543,7 @@ impl RuntimeCore {
             };
             let a = n
                 .anim
-                .get_or_insert_with(|| Anim::at(came.as_ref().unwrap_or(&t), &from));
+                .get_or_insert_with(|| Box::new(Anim::at(came.as_ref().unwrap_or(&t), &from)));
             if carry {
                 a.carry(&t);
             }

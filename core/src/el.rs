@@ -808,10 +808,15 @@ pub(crate) struct Memo {
 
 /// Type-erased element tree consumed by [`RuntimeCore`].
 pub(crate) struct RawEl {
-    pub(crate) props: Props,
+    /// In a box: an element is moved at every step of its making (and into its parent, and into
+    /// the kept tree), and its props are thousands of bytes.
+    pub(crate) props: Box<Props>,
     pub(crate) children: Vec<RawEl>,
     pub(crate) memo: Option<Memo>,
 }
+
+/// An element and a kept node are moved all the time: what is big in them is in a box.
+const _: () = assert!(size_of::<RawEl>() <= 64 && size_of::<crate::keep::Node>() <= 8);
 
 /// One node of a screen. `S` is the app's state; handlers receive `&mut S` (and, in the
 /// `_with` forms, an `&mut Act`).
@@ -847,7 +852,7 @@ impl<S> El<S> {
 
 pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
     RawEl {
-        props: Props {
+        props: Box::new(Props {
             text,
             key: None,
             role: None,
@@ -980,7 +985,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             on_text_paste: None,
             on_expand: None,
             on_custom: Vec::new(),
-        },
+        }),
         children: Vec::new(),
         memo: None,
     }

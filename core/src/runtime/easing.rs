@@ -10,7 +10,7 @@
 //! it has no size of its own again, and the layout measures it.
 
 use super::RuntimeCore;
-use crate::keep::Node;
+use crate::keep::{Node, NodeState};
 use crate::motion::{Grow, MAX_STEP};
 
 /// A size is the same as another within this many px.
@@ -152,7 +152,7 @@ impl RuntimeCore {
     }
 
     /// The held sizes of node `n`.
-    fn grows(n: &mut Node) -> impl Iterator<Item = &mut Grow> {
+    fn grows(n: &mut NodeState) -> impl Iterator<Item = &mut Grow> {
         [n.ease.as_deref_mut(), n.ease_w.as_deref_mut()]
             .into_iter()
             .flatten()

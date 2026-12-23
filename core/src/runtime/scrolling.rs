@@ -410,7 +410,7 @@ impl RuntimeCore {
     /// True when a handler ran or the view is to run again, which asks for another pass.
     pub(super) fn report_scrolls(&mut self) -> bool {
         let mut told = Vec::new();
-        for n in &mut self.nodes {
+        for n in self.nodes.iter_mut().map(|n| &mut **n) {
             if n.leaving {
                 continue;
             }

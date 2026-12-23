@@ -55,10 +55,29 @@ pub(crate) fn invalidate_paint(nodes: &mut [Node], mut i: usize) {
     }
 }
 
+/// A node of the kept tree. The tree is made anew when the view has run, of the nodes it had and
+/// the new ones, so a node is a box: one that is as it was costs a pointer to move, and not its
+/// thousands of bytes.
+pub(crate) struct Node(Box<NodeState>);
+
+impl std::ops::Deref for Node {
+    type Target = NodeState;
+
+    fn deref(&self) -> &NodeState {
+        &self.0
+    }
+}
+
+impl std::ops::DerefMut for Node {
+    fn deref_mut(&mut self) -> &mut NodeState {
+        &mut self.0
+    }
+}
+
 /// One element after the view ran: its props, its place and its shaped text.
-pub(crate) struct Node {
+pub(crate) struct NodeState {
     pub id: NodeId,
-    pub props: Props,
+    pub props: Box<Props>,
     /// Index of the parent in the node list; `None` for the root.
     pub parent: Option<usize>,
     pub children: Vec<usize>,
@@ -92,7 +111,7 @@ pub(crate) struct Node {
     /// The version of the `memo` that built this subtree.
     pub memo_version: Option<u64>,
     /// What moves on this node, made when the node first has something that moves.
-    pub anim: Option<Anim>,
+    pub anim: Option<Box<Anim>>,
     /// The height the element has in the layout while it eases (`ease_height`).
     pub ease: Option<Box<Grow>>,
     /// The width the element has in the layout while it eases (`ease_width`).
@@ -154,17 +173,8 @@ pub(crate) struct Node {
 }
 
 impl Node {
-    /// The size, margins included, of the element at the end of this text, once it has one.
-    pub(crate) fn trail_size(&self) -> Option<(f32, f32)> {
-        if self.props.trailing {
-            self.trail.map(|t| t.size)
-        } else {
-            None
-        }
-    }
-
-    fn fresh(id: NodeId, props: Props, entering: bool) -> Node {
-        Node {
+    fn fresh(id: NodeId, props: Box<Props>, entering: bool) -> Node {
+        Node(Box::new(NodeState {
             id,
             props,
             parent: None,
@@ -208,6 +218,17 @@ impl Node {
             unseen: false,
             paint: None,
             shaped: Default::default(),
+        }))
+    }
+}
+
+impl NodeState {
+    /// The size, margins included, of the element at the end of this text, once it has one.
+    pub(crate) fn trail_size(&self) -> Option<(f32, f32)> {
+        if self.props.trailing {
+            self.trail.map(|t| t.size)
+        } else {
+            None
         }
     }
 
