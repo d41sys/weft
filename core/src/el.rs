@@ -584,8 +584,48 @@ pub(crate) enum Dir {
     Col,
 }
 
+/// Where in the source an element was made and where it was put in its parent, for the
+/// inspector. Debug builds have it; in any other it takes no room and says nothing.
+#[derive(Clone, Copy)]
+pub(crate) struct Site {
+    #[cfg(debug_assertions)]
+    made: &'static std::panic::Location<'static>,
+    #[cfg(debug_assertions)]
+    put: Option<&'static std::panic::Location<'static>>,
+}
+
+impl Site {
+    #[track_caller]
+    fn here() -> Site {
+        Site {
+            #[cfg(debug_assertions)]
+            made: std::panic::Location::caller(),
+            #[cfg(debug_assertions)]
+            put: None,
+        }
+    }
+
+    /// The line that puts the element in a parent, the first time it is put in one.
+    #[track_caller]
+    #[inline]
+    fn put(&mut self) {
+        #[cfg(debug_assertions)]
+        self.put.get_or_insert(std::panic::Location::caller());
+    }
+
+    /// The file and line of each, the maker first; empty when the build does not have them.
+    pub fn lines(&self) -> impl Iterator<Item = (&'static str, u32)> {
+        #[cfg(debug_assertions)]
+        let all = [Some(self.made), self.put];
+        #[cfg(not(debug_assertions))]
+        let all = [None::<&'static std::panic::Location<'static>>; 2];
+        all.into_iter().flatten().map(|l| (l.file(), l.line()))
+    }
+}
+
 /// Everything about an element except its children.
 pub(crate) struct Props {
+    pub site: Site,
     /// `Some` for a text element, which is a leaf.
     pub text: Option<String>,
     pub key: Option<Key>,
@@ -853,9 +893,11 @@ impl<S> El<S> {
     }
 }
 
+#[track_caller]
 pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
     RawEl {
         props: Box::new(Props {
+            site: Site::here(),
             text,
             key: None,
             role: None,
@@ -995,16 +1037,19 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
     }
 }
 
+#[track_caller]
 fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
     El::from_raw(make_raw(dir, text))
 }
 
 /// A box whose children stack top to bottom.
+#[track_caller]
 pub fn el<S>() -> El<S> {
     make(Dir::Col, None)
 }
 
 /// A box whose children sit left to right.
+#[track_caller]
 pub fn row<S>() -> El<S> {
     make(Dir::Row, None)
 }
@@ -1016,6 +1061,7 @@ pub fn row<S>() -> El<S> {
 /// sets the space between lines alone), `justify` and `align` place the children in a line
 /// and in the line's height. Without a width of its own the row is as wide as the box it is
 /// in leaves it, and as tall as its lines.
+#[track_caller]
 pub fn wrap_row<S>() -> El<S> {
     let mut e = make(Dir::Row, None);
     e.raw.props.wrap = true;
@@ -1023,12 +1069,14 @@ pub fn wrap_row<S>() -> El<S> {
 }
 
 /// A box whose children stack top to bottom.
+#[track_caller]
 pub fn col<S>() -> El<S> {
     make(Dir::Col, None)
 }
 
 /// A run of text that wraps to the width it is given. Children of a text
 /// element are ignored.
+#[track_caller]
 pub fn text<S>(s: impl Into<String>) -> El<S> {
     let mut e = make(Dir::Row, Some(s.into()));
     e.raw.props.role = Some(Role::Text);
@@ -1045,6 +1093,7 @@ pub fn text<S>(s: impl Into<String>) -> El<S> {
 /// place of this one, and takes `key`. Nothing else can be chained onto the return value of
 /// `memo`: it would be dropped, so every builder but `key` panics when it is called on it
 /// (with the line that did); put the styling and the children inside `build`.
+#[track_caller]
 pub fn memo<S: 'static>(
     key: impl Into<Key>,
     version: u64,
@@ -1730,7 +1779,9 @@ impl<S> El<S> {
     #[track_caller]
     pub fn child(mut self, child: El<S>) -> Self {
         self.guard();
-        self.raw.children.push(child.into_raw());
+        let mut child = child.into_raw();
+        child.props.site.put();
+        self.raw.children.push(child);
         self
     }
 

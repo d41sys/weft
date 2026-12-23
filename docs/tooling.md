@@ -78,6 +78,18 @@ For streaming JSON-lines output without `--trace`, set `WEFT_FRAME_TRACE=1` (std
 - **Budgets:** `budget <ms>` inside a `.weft` script fails any step whose frame exceeds the threshold and reports the slowest phase (for example, `solve`). Lift it with `budget off`. Because timings depend on host speed, use budgets on machines with known performance (such as CI).
 - **Films:** `--film out/` with `--script` saves a PNG after each step (`0001-press-switch.png`, …). Passing a path ending in `.png` or `.apng` writes a single animated PNG at 700 ms per step. Requires GPU rendering (cannot be combined with `WEFT_NO_GPU=1`).
 
+## Element inspector
+
+In a debug build, Command+Option+I (Ctrl+Alt+I off macOS) turns the inspector on and off in any window. `Runtime::set_inspecting(true)` and the script step `inspect on` do the same.
+
+- The element under the pointer is outlined, with its padding tinted.
+- The panel gives its role, key, size, padding and gap, the line of the source that made it, the line that put it in its parent (for a kit component, the app's line), and the elements around it.
+- Arrow Up and Down go to the element around it and back.
+- A press copies the app's line (`path:line`) and does not reach the element.
+- Escape turns it off.
+
+A release build records no source lines and does not answer the chord.
+
 ## Live theme tokens
 
 Pass `--theme look.theme` to override theme tokens at runtime (or use the `theme-file <path>` script step):

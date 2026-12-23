@@ -306,6 +306,7 @@ impl Span {
 /// One paragraph of several runs, wrapping as one text. Empty runs are dropped. Children of
 /// a text element are ignored; its links are made from the runs. Its size, weight and colour
 /// are the defaults of its runs.
+#[track_caller]
 pub fn rich<S>(spans: impl IntoIterator<Item = Span>) -> El<S> {
     let spans: Vec<Span> = spans.into_iter().filter(|s| !s.text.is_empty()).collect();
     let text: String = spans.iter().map(|s| s.text.as_str()).collect();

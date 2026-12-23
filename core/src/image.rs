@@ -266,6 +266,7 @@ pub(crate) struct ImageSpec {
 ///     .radius(8.0)
 ///     .label("The beach");
 /// ```
+#[track_caller]
 pub fn image<S>(picture: &Picture) -> El<S> {
     let mut e: El<S> = el().role(Role::Image).shrink(0.0);
     e.raw.props.image = Some(Box::new(ImageSpec {

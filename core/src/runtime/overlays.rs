@@ -46,6 +46,9 @@ impl RuntimeCore {
         if let Some(tip) = self.tip_el() {
             root.children.push(tip);
         }
+        if let Some(panel) = self.inspect_el() {
+            root.children.push(panel);
+        }
     }
 
     /// The overlay on top that takes the pointer and the keys: the last of those on screen.

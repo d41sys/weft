@@ -124,6 +124,7 @@ impl OverlaySpec {
 /// assert!(rt.rect_of("popover").is_some());
 /// assert_eq!(rt.focused().as_ref().map(|k| k.as_str()), Some("first"));
 /// ```
+#[track_caller]
 pub fn overlay<S>() -> El<S> {
     let mut e = crate::el::el::<S>();
     e.raw.props.overlay = Some(Box::new(OverlaySpec {

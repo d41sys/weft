@@ -368,6 +368,7 @@ fn rounded(path: &Path, r: f32) -> Path {
 /// `path_stroke`. It is an image for assistive tools, with the `label` the element gets, and
 /// decoration without one. A path shared by many elements (made once and kept) is given as an
 /// `Arc<Path>`, and is not copied.
+#[track_caller]
 pub fn path<S>(path: impl Into<Arc<Path>>) -> El<S> {
     let path = path.into();
     let b = path.bounds();

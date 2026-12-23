@@ -87,6 +87,7 @@ mod filing;
 mod finding;
 mod gliding;
 mod ime;
+mod inspecting;
 mod lighting;
 mod mediating;
 mod memory;
@@ -351,6 +352,8 @@ pub struct RuntimeCore {
     overlays_stale: bool,
     /// The tooltip the pointer is waiting for or has.
     tip: Option<tips::Tip>,
+    /// The inspector of elements, while it is on.
+    inspect: Option<inspecting::Inspect>,
     /// The letters typed to find an item in a group, and when the last was.
     typed: (String, f64),
     /// Files being dragged over the window.
@@ -781,6 +784,7 @@ impl RuntimeCore {
             top_layer: None,
             overlays_stale: false,
             tip: None,
+            inspect: None,
             typed: (String::new(), 0.0),
             file_drag: None,
             gesturing: None,
@@ -1601,7 +1605,7 @@ impl RuntimeCore {
                 .and_then(|id| self.index_of(id))
                 .or(focus);
             let backdrop = self.backdrop();
-            let list = paint::display_list(
+            let mut list = paint::display_list(
                 &mut self.nodes,
                 paint::PaintFrame {
                     size: Size::new(self.size.0, self.size.1),
@@ -1614,6 +1618,7 @@ impl RuntimeCore {
                 &mut self.icons,
                 &mut self.stats,
             );
+            self.inspect_paint(&mut list);
             self.stats.lists_built += 1;
             self.list = Some(list);
             self.lap(Phase::Paint, lapped);
@@ -1733,6 +1738,7 @@ impl RuntimeCore {
         self.field_drag(p);
         self.select_drag(p);
         self.bar_drag(p);
+        self.inspect_at(p);
         self.settle_focus();
     }
 
@@ -1760,6 +1766,9 @@ impl RuntimeCore {
     /// paragraph, and dragging with the button down grows the selection by the same unit.
     pub fn pointer_down_with(&mut self, x: f32, y: f32, clicks: u8, mods: Mods) {
         self.note(Why::Input);
+        if self.inspect_press(Point::new(x, y)) {
+            return;
+        }
         self.hold(x, y, clicks, mods);
         self.settle_focus();
     }
@@ -2021,6 +2030,9 @@ impl RuntimeCore {
 
     fn dispatch_key(&mut self, ev: &KeyEvent) -> bool {
         self.ensure_layout();
+        if self.inspect_key(ev) {
+            return true;
+        }
         self.tip_hide();
         self.keyboard = true;
         if !self.key_last {

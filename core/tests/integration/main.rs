@@ -37,6 +37,7 @@ mod image_formats;
 mod images;
 mod ime;
 mod input;
+mod inspect;
 mod keep;
 mod layout_reuse;
 mod limits;

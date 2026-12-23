@@ -194,6 +194,7 @@ impl Clone for ListSpec {
 ///     ))
 /// }
 /// ```
+#[track_caller]
 pub fn list<S: 'static, K: Into<Key>>(
     key: impl Into<Key>,
     count: usize,

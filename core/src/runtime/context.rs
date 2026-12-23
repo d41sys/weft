@@ -88,6 +88,9 @@ impl RuntimeCore {
     /// point when the point is outside the selection. True when a handler ran or a menu opened.
     pub fn context_click(&mut self, x: f32, y: f32) -> bool {
         self.note(Why::Input);
+        if self.inspect_press(weft_base::Point::new(x, y)) {
+            return true;
+        }
         let done = self.secondary(x, y);
         self.settle_focus();
         done

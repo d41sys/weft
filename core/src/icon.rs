@@ -681,6 +681,7 @@ impl IconEl {
     }
 
     /// The element.
+    #[track_caller]
     pub fn el<S>(self) -> El<S> {
         let mut e: El<S> = el()
             .role(Role::Image)
