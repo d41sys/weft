@@ -450,8 +450,8 @@ pub use effects::{
     GradientFx, HoloFx, LETTER_CHARSET, LetterFx, LetterSpeed, LetterTrigger, MatrixFx,
     MatrixTrigger, ParticleFx, RevealFrom, RevealFx, RevealStyle, ShineFx, TiltCard, TiltCardModel,
     TiltEffect, TiltFx, TypeFx, TypeMode, WeatherFx, WeatherKind, celebration_duration,
-    count_value, glitch_burst, letter_scramble, lightning_flash, mark_points, matrix_delay,
-    matrix_light, particle_push, reveal_stagger, split_countdown, tilt_angles, tilt_pose,
+    count_value, glitch_burst, letter_scramble, lightning_flash, mark_points, particle_push,
+    reveal_stagger, split_countdown, tilt_angles, tilt_pose,
 };
 pub use effects::{RevealModel, RevealScroll};
 pub use enterprise::{

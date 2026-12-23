@@ -53,7 +53,7 @@ pub use glitch::{GlitchFx, glitch_burst};
 pub use gradient::GradientFx;
 pub use holo::HoloFx;
 pub use letter::{LETTER_CHARSET, LetterFx, LetterSpeed, LetterTrigger, letter_scramble};
-pub use matrix::{MatrixFx, MatrixTrigger, RevealFrom, matrix_delay, matrix_light};
+pub use matrix::{MatrixFx, MatrixTrigger, RevealFrom};
 pub use particle::{ParticleFx, mark_points, particle_push};
 pub use reveal::{RevealFx, RevealModel, RevealScroll, RevealStyle, reveal_stagger};
 pub use shine::ShineFx;
