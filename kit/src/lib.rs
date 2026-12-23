@@ -422,6 +422,15 @@ pub use devices::{
     track_time,
 };
 pub use dialog::{AlertDialog, Dialog, Edge, Sheet};
+pub use dials::{
+    AnglePicker, ArcSlider, BalanceSlider, BandsEvent, BandsModel, Chapter, ColorScale, Compass,
+    ContrastCheck, ContrastLabels, EasingEditor, EasingEvent, EasingLabels, EasingModel,
+    EqualizerBands, HistogramSlider, ImagePalette, JoyPad, MainColor, MeterModel, NamedColor,
+    NamedPalette, PadEvent, PadModel, PalettePicker, PeakMeter, RulerEvent, RulerModel,
+    RulerSlider, ScrubSlider, ShadeModel, ShadeShape, ShadeWheel, StepSlider, StepStop, SwatchGrid,
+    Thermostat, TimelineModel, TimelineScrubber, TrimSlider, VerticalFader, XyPad, bend_bands,
+    color_scale, main_colors, shade_at, shade_point, unwrap_heading,
+};
 pub use diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
 pub use diff_view::{Diff, DiffLabels};
 pub use disclosure::{Disclosure, DisclosureSize};
@@ -960,6 +969,16 @@ pub mod controls {
         TimeSlots, TimeZone, TimeZoneModel, TimeZoneSelect, WeekPicker, WeekStrip, WeekStripModel,
         WeekValue, YearInDays, YearPicker, YearValue, day_of_year, format_duration, offset_words,
         parse_duration, search_zones, week_start_of, weeks_in_year,
+    };
+    pub use crate::dials::{
+        AnglePicker, ArcSlider, BalanceSlider, BandsEvent, BandsModel, Chapter, ColorScale,
+        Compass, ContrastCheck, ContrastLabels, EasingEditor, EasingEvent, EasingLabels,
+        EasingModel, EqualizerBands, HistogramSlider, ImagePalette, JoyPad, MainColor, MeterModel,
+        NamedColor, NamedPalette, PadEvent, PadModel, PalettePicker, PeakMeter, RulerEvent,
+        RulerModel, RulerSlider, ScrubSlider, ShadeModel, ShadeShape, ShadeWheel, StepSlider,
+        StepStop, SwatchGrid, Thermostat, TimelineModel, TimelineScrubber, TrimSlider,
+        VerticalFader, XyPad, bend_bands, color_scale, main_colors, shade_at, shade_point,
+        unwrap_heading,
     };
     pub use crate::dropzone::{FileDropzone, FileDropzoneLabels, UploadFile};
     pub use crate::field::Field;
