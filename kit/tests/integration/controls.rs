@@ -429,7 +429,7 @@ fn a_field_with_an_error_says_why_and_is_invalid_and_without_one_it_helps() {
     assert!(has(&n, "required") && !has(&n, "invalid"));
     assert!(rt.rect_of("ff:help").is_some() && rt.rect_of("ff:error").is_none());
     rt.update(|s, _| s.error = Some("Add an at sign."));
-    rt.advance(0.0);
+    rt.advance(1.0);
     let n = node(&mut rt, "em");
     assert_eq!(n["description"], "Add an at sign.");
     assert!(has(&n, "invalid"));

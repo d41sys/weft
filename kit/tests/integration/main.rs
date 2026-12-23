@@ -58,6 +58,7 @@ mod media_upload;
 mod mega_menu;
 mod menubar_gradient_a11y;
 mod micro;
+mod motion_feedback;
 mod moving_icons;
 mod nav;
 mod nav_bits;

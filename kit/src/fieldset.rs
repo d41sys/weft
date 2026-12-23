@@ -4,6 +4,7 @@
 use weft::{Cx, El, Key, Role, col};
 
 use crate::chat_ui::FormErrorItem;
+use crate::form::attempt_of;
 use crate::form::{FormDensity, FormField, lay_out};
 use crate::typography::{Heading, Text, TextInk, TypeSize, TypeWeight};
 
@@ -77,7 +78,7 @@ impl<S: 'static> Fieldset<S> {
 
     /// Builds the section on its own, outside a [`Form`](crate::Form).
     pub fn build(self, cx: &Cx) -> El<S> {
-        self.render(cx, &[])
+        self.render(cx, &[], &[])
     }
 
     /// The checks of its fields, none while it is disabled.
@@ -94,7 +95,12 @@ impl<S: 'static> Fieldset<S> {
             .collect()
     }
 
-    pub(crate) fn render(self, cx: &Cx, errors: &[FormErrorItem]) -> El<S> {
+    pub(crate) fn render(
+        self,
+        cx: &Cx,
+        errors: &[FormErrorItem],
+        refused: &[(String, u32)],
+    ) -> El<S> {
         let t = cx.theme();
         let key = self.key.as_str().to_string();
         let gap = self.density.gap(t);
@@ -107,7 +113,8 @@ impl<S: 'static> Fieldset<S> {
                     .iter()
                     .find(|e| e.field_id == f.id)
                     .map(|e| e.message.clone());
-                (f.render(cx, error.as_deref()), span)
+                let attempt = attempt_of(refused, &f.id);
+                (f.render(cx, error.as_deref(), attempt), span)
             })
             .collect();
         let mut head = col().w_full().gap(2.0).child(
