@@ -444,6 +444,16 @@ pub use fade::{
 pub use field::Field;
 pub use fieldset::Fieldset;
 pub use file_kind::FileKind;
+pub use files::{
+    AchievementMedal, AttachmentItem, AttachmentLabels, AttachmentList, AvatarSpot, AvatarStyle,
+    AvatarUpload, AvatarUploadLabels, AvatarWithBadge, BellModel, Crop, CropAspect, CropEvent,
+    CropHandle, CroppedPixels, CropperLabels, CropperModel, FileCard, FileCardLabels, FileIcon,
+    FileState, FolderCard, GeneratedAvatar, ImageCropper, LevelBadge, MedalLabels, Metal, NewBadge,
+    NotificationBell, PresenceRing, QueuedFile, RingLabels, RingState, RunState, Seal, StampMark,
+    StatusGlyph, StatusPill, StorageBar, StorageLabels, StoragePart, UploadQueue,
+    UploadQueueLabels, UploadState, UsedWords, VerifiedMark, crop_pixels, queue_progress,
+    storage_shares,
+};
 pub use filter_bar::{FilterBar, FilterFacet};
 pub use find_bar::{FindBar, FindBarModel};
 pub use flex::{Corner, Flex, FlexAxis, Place, Space, Surface};
@@ -761,6 +771,16 @@ pub mod primitives {
     pub use crate::dropdown::{Dropdown, DropdownModel};
     pub use crate::fade::{Fade, FadeEdge, ScrollShadow, scroll_shadow_edges};
     pub use crate::file_kind::FileKind;
+    pub use crate::files::{
+        AchievementMedal, AttachmentItem, AttachmentLabels, AttachmentList, AvatarSpot,
+        AvatarStyle, AvatarUpload, AvatarUploadLabels, AvatarWithBadge, BellModel, Crop,
+        CropAspect, CropEvent, CropHandle, CroppedPixels, CropperLabels, CropperModel, FileCard,
+        FileCardLabels, FileIcon, FileState, FolderCard, GeneratedAvatar, ImageCropper, LevelBadge,
+        MedalLabels, Metal, NewBadge, NotificationBell, PresenceRing, QueuedFile, RingLabels,
+        RingState, RunState, Seal, StampMark, StatusGlyph, StatusPill, StorageBar, StorageLabels,
+        StoragePart, UploadQueue, UploadQueueLabels, UploadState, VerifiedMark, crop_pixels,
+        queue_progress, storage_shares,
+    };
     pub use crate::flex::Flex;
     pub use crate::focus_trap::FocusTrap;
     pub use crate::grid::{Grid, auto_fit_columns, masonry_columns};
