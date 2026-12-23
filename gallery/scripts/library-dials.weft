@@ -1,0 +1,287 @@
+# The dials: sliders, pads, round controls, media bars and colour parts.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/library-dials.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:form-controls
+settle
+
+# histogram-slider
+press nav:/form-controls/histogram-slider
+settle
+expect page-histogram-slider w > 600
+focus price:low
+key ArrowRight
+key PageUp
+settle
+expect price-note text = "Rooms from €230 to €420 a night"
+snapshot library-histogram-slider-light
+dark on
+settle
+snapshot library-histogram-slider-dark
+dark off
+
+# ruler-slider
+press nav:/form-controls/ruler-slider
+settle
+expect page-ruler-slider w > 600
+focus zoom
+key ArrowRight
+key PageUp
+settle
+expect-a11y zoom value = "53 kg"
+snapshot library-ruler-slider-light
+
+# scrub-slider
+press nav:/form-controls/scrub-slider
+settle
+expect page-scrub-slider w > 600
+focus brightness
+key PageUp
+settle
+expect-a11y brightness value = "72%"
+snapshot library-scrub-slider-light
+dark on
+settle
+snapshot library-scrub-slider-dark
+dark off
+
+# balance-slider
+press nav:/form-controls/balance-slider
+settle
+expect page-balance-slider w > 600
+focus balance:thumb
+key Home
+settle
+expect-a11y balance:thumb value = "-100"
+key End
+key PageDown
+settle
+snapshot library-balance-slider-light
+
+# step-slider
+press nav:/form-controls/step-slider
+settle
+expect page-step-slider w > 600
+focus speed:thumb
+key ArrowRight
+settle
+expect-a11y speed:thumb value = "Full"
+snapshot library-step-slider-light
+
+# vertical-fader
+press nav:/form-controls/vertical-fader
+settle
+expect page-vertical-fader w > 600
+focus gain:cap
+key PageUp
+settle
+expect-a11y gain:cap value = "+12 dB"
+snapshot library-vertical-fader-light
+
+# equalizer-bands
+press nav:/form-controls/equalizer-bands
+settle
+expect page-equalizer-bands w > 600
+press eq-flat
+settle
+focus eq:band1:cap
+key PageUp
+settle
+expect-a11y eq:band1:cap value = "+5.0"
+snapshot library-equalizer-bands-light
+dark on
+settle
+snapshot library-equalizer-bands-dark
+dark off
+
+# easing-editor
+press nav:/form-controls/easing-editor
+settle
+expect page-easing-editor w > 600
+press easing:preset2
+settle
+focus easing:first
+key ArrowRight
+settle
+snapshot library-easing-editor-light
+dark on
+settle
+snapshot library-easing-editor-dark
+dark off
+
+# xy-pad
+press nav:/form-controls/xy-pad
+settle
+expect page-xy-pad w > 600
+focus xy:thumb
+key ArrowUp
+key ArrowLeft
+settle
+expect-a11y xy:thumb value = "63, 71"
+expect-a11y xy:y value = "71"
+snapshot library-xy-pad-light
+
+# joy-pad
+press nav:/form-controls/joy-pad
+settle
+expect page-joy-pad w > 600
+focus stick:stick
+key ArrowUp
+key ArrowRight
+settle
+expect stick-note text = "Pan +0.25, tilt +0.25"
+snapshot library-joy-pad-light
+dark on
+settle
+snapshot library-joy-pad-dark
+dark off
+
+# angle-picker
+press nav:/form-controls/angle-picker
+settle
+expect page-angle-picker w > 600
+focus angle:thumb
+key PageUp
+settle
+expect-a11y angle:thumb value = "180°"
+snapshot library-angle-picker-light
+
+# compass
+press nav:/form-controls/compass
+settle
+expect page-compass w > 600
+focus tape
+key PageUp
+settle
+expect-a11y tape value = "260°"
+snapshot library-compass-light
+dark on
+settle
+snapshot library-compass-dark
+dark off
+
+# thermostat
+press nav:/form-controls/thermostat
+settle
+expect page-thermostat w > 600
+focus heat:thumb
+key ArrowUp
+settle
+expect-a11y heat:thumb value = "22.0°"
+snapshot library-thermostat-light
+dark on
+settle
+snapshot library-thermostat-dark
+dark off
+
+# arc-slider
+press nav:/form-controls/arc-slider
+settle
+expect page-arc-slider w > 600
+focus charge:low
+key PageUp
+settle
+expect-a11y charge:low value = "78%"
+focus hours:high
+key ArrowRight
+settle
+expect-a11y hours:high value = "19:00"
+snapshot library-arc-slider-light
+
+# peak-meter
+press nav:/form-controls/peak-meter
+settle
+expect page-peak-meter w > 600
+press meter-feed
+settle
+snapshot library-peak-meter-light
+
+# timeline-scrubber
+press nav:/form-controls/timeline-scrubber
+settle
+expect page-timeline-scrubber w > 600
+focus film:thumb
+key ArrowRight
+settle
+expect-a11y film:thumb value = "2:39, The harbour"
+hover film:track
+snapshot library-timeline-scrubber-light
+dark on
+settle
+snapshot library-timeline-scrubber-dark
+dark off
+
+# trim-slider
+press nav:/form-controls/trim-slider
+settle
+expect page-trim-slider w > 600
+focus clip:end
+key PageDown
+settle
+expect-a11y clip:end value = "0:43"
+snapshot library-trim-slider-light
+
+# color-scale
+press nav:/form-controls/color-scale
+settle
+expect page-color-scale w > 600
+press scale:2
+settle
+expect color-scale-note text = "Copied #B2DADA"
+snapshot library-color-scale-light
+
+# palette-picker
+press nav:/form-controls/palette-picker
+settle
+expect page-palette-picker w > 600
+focus palettes:0
+key ArrowDown
+settle
+expect-a11y palettes:1 states contains checked
+snapshot library-palette-picker-light
+
+# swatch-grid
+press nav:/form-controls/swatch-grid
+settle
+expect page-swatch-grid w > 600
+focus swatches:2
+key ArrowDown
+settle
+expect-a11y swatches:10 states contains checked
+snapshot library-swatch-grid-light
+
+# contrast-check
+press nav:/form-controls/contrast-check
+settle
+expect page-contrast-check w > 600
+press contrast:swap
+settle
+snapshot library-contrast-check-light
+
+# image-palette
+press nav:/form-controls/image-palette
+settle
+expect page-image-palette w > 600
+press picked:0
+settle
+snapshot library-image-palette-light
+
+# shade-wheel
+press nav:/form-controls/shade-wheel
+settle
+expect page-shade-wheel w > 600
+focus wheel:tone
+key ArrowUp
+settle
+focus wheel:hue
+key PageUp
+settle
+snapshot library-shade-wheel-light
+dark on
+settle
+snapshot library-shade-wheel-dark
+dark off
