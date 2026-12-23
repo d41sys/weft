@@ -2720,6 +2720,8 @@ pub static ENTRIES: &[Entry] = &[
         "Files being sent, with the progress of all of them.",
         "upload files progress",
         &["UploadQueue"],
+    ),
+    e(
         "histogram-slider",
         "HistogramSlider",
         Group::FormControls,
