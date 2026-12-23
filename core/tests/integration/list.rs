@@ -776,3 +776,37 @@ fn prepending_rows_shifts_built_range_without_dropping_rows() {
         "visible row stayed put after prepend"
     );
 }
+
+/// A row that is a bare text stays what it is while the rows around it are built, a few in each
+/// frame, and when a scroll asks for others.
+#[test]
+fn rows_that_are_bare_texts_stay_while_others_are_built() {
+    let view = |_: &(), _: &Cx| {
+        col().key("sc").size(300.0, 400.0).scroll_y().child(list(
+            "l",
+            10_000,
+            |i| format!("r{i}"),
+            |_: &(), _: &Cx, i| text(format!("row {i}")).pad(8.0),
+        ))
+    };
+    let mut rt = Runtime::new((), view, (400.0, 500.0), 1.0, false);
+    rt.set_row_budget(BUDGET);
+    for i in 0..60 {
+        if i % 15 == 14 {
+            rt.wheel(100.0, 100.0, 0.0, 200.0);
+        }
+        rt.frame();
+        rt.advance(0.016);
+    }
+    rt.frame();
+    let tree = rt.tree();
+    let rows = find(&tree, "l").unwrap()["children"].as_array().unwrap();
+    assert!(rows.len() < 100, "{} rows for a view of 400 px", rows.len());
+    for r in rows {
+        assert_eq!(
+            r["text"],
+            format!("row {}", &r["key"].as_str().unwrap()[1..])
+        );
+        assert!(r["bounds"]["h"].as_f64().unwrap() > 16.0, "{r}");
+    }
+}

@@ -510,10 +510,13 @@ pub(crate) fn part_theme(nodes: &[Node], i: usize) -> Option<&Rc<Theme>> {
 }
 
 /// Whether the kept node can stand for the new element: same key (or both without) and, as
-/// a memo decides its element only when it is built, the same kind (text or box).
+/// a memo decides its element only when it is built, the same kind (text or box). What stands
+/// for the kept node as it is (`kept`) has no kind of its own.
 fn fits(old: &Node, new: &RawEl) -> bool {
     old.props.key == new.props.key
-        && (new.memo.is_some() || old.props.text.is_some() == new.props.text.is_some())
+        && (new.props.reuse
+            || new.memo.is_some()
+            || old.props.text.is_some() == new.props.text.is_some())
 }
 
 struct Recon<'a> {
