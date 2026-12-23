@@ -454,7 +454,8 @@ impl MiddleTruncate {
             .map_or(self.value.len(), |(i, _)| i);
         let (head, tail) = self.value.split_at(cut);
         let piece = |words: &str| {
-            let e = text(words.to_owned())
+            // A space beside the cut would be dropped at the end of a line.
+            let e = text(words.replace(' ', "\u{a0}"))
                 .font_size(self.size.of(t).size)
                 .color(t.colors.text_body)
                 .wrap(false)

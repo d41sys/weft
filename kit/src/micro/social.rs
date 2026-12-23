@@ -346,12 +346,16 @@ fn burst<S>(mut mark: El<S>, key: &str, run: u64, side: f32, a: Color, b: Color)
                 .size(dot, dot)
                 .radius(dot / 2.0)
                 .fill(if i % 2 == 0 { a } else { b })
-                .opacity(0.0)
                 .a11y_hidden(true)
                 .enter(
-                    Transition::new(Motion::ease(0.5))
-                        .opacity(1.0)
-                        .offset(-dx * 0.75, -dy * 0.75),
+                    Transition::fade(Motion::ease(0.45))
+                        .offset(-dx * 0.75, -dy * 0.75)
+                        .scale(0.4),
+                )
+                .exit(
+                    Transition::fade(Motion::ease(0.3))
+                        .offset(dx * 0.2, dy * 0.2)
+                        .scale(0.4),
                 ),
         );
     }
