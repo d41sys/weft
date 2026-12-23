@@ -356,8 +356,9 @@ impl NodeState {
 
 /// The children of node `i` in the order they are drawn, the last on top, and the reverse of the
 /// order the pointer finds them in: by `z_index`, the children with the same one in tree order,
-/// and what a scroll view keeps at its top (`sticky`) after the rest. The children as they are
-/// when that is the order they are in.
+/// and what a scroll view keeps at its top (`sticky`) after the rest: once one of them is stuck,
+/// each sticky child, stuck yet or not, so that one still on its way covers those already there.
+/// The children as they are when that is the order they are in.
 pub(crate) fn stack(nodes: &[Node], i: usize) -> Cow<'_, [usize]> {
     let kids = &nodes[i].children;
     if kids
@@ -367,8 +368,13 @@ pub(crate) fn stack(nodes: &[Node], i: usize) -> Cow<'_, [usize]> {
         return Cow::Borrowed(kids);
     }
     let mut order = kids.clone();
-    order.sort_by_key(|&c| (nodes[c].nudge > 0.0, nodes[c].props.z_index));
+    order.sort_by_key(|&c| over(&nodes[c]));
     Cow::Owned(order)
+}
+
+/// Where a child stands in that order.
+fn over(n: &Node) -> (bool, i32) {
+    (n.nudge > 0.0 || n.props.sticky, n.props.z_index)
 }
 
 /// Appends node `i`'s children in paint order into `out` without allocating a fresh `Vec` per node.
@@ -380,7 +386,7 @@ pub(crate) fn push_stack(nodes: &[Node], i: usize, out: &mut Vec<usize>) {
         .iter()
         .any(|&c| nodes[c].props.z_index != 0 || nodes[c].nudge > 0.0)
     {
-        out[start..].sort_by_key(|&c| (nodes[c].nudge > 0.0, nodes[c].props.z_index));
+        out[start..].sort_by_key(|&c| over(&nodes[c]));
     }
 }
 

@@ -573,6 +573,15 @@ pub use schematic::{
     PartShape, PartState, Schematic, SchematicLine, SchematicModel, SchematicPart, route_line,
 };
 pub use scroll_bar::ScrollBar;
+pub use scroll_fx::{
+    BackToTop, BeamStyle, BorderBeam, CornerRibbon, CursorFollower, CursorSparks, CursorSpotlight,
+    DismissWay, DragDismiss, DragDismissModel, FooterReveal, ImageTrail, InfiniteLoader,
+    LoaderLabels, LoaderState, Magnetic, Magnifier, OverflowList, ParallaxLayers, PointerSpot,
+    PullLabels, PullModel, PullToRefresh, RibbonCorner, ScratchCard, ScratchModel, ScrollSpot,
+    ScrollStory, ScrollTimeline, SectionStack, StickyStack, SwipeAction, SwipeActions,
+    SwipeConfirm, SwipeConfirmModel, SwipeDeck, SwipeDeckLabels, SwipeDeckModel, SwipeModel,
+    SwipeSide, SwipeWay, TrailModel, Watermark, ZoomReveal, overflow_fit, swipe_settle,
+};
 pub use scroll_lock::ScrollLock;
 pub use scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
 pub use scroll_to_top::ScrollToTop;
@@ -801,6 +810,16 @@ pub mod primitives {
     pub use crate::result_view::{ResultKind, ResultView};
     pub use crate::save_bar::ContextualSaveBar;
     pub use crate::scroll_bar::ScrollBar;
+    pub use crate::scroll_fx::{
+        BackToTop, BeamStyle, BorderBeam, CornerRibbon, CursorFollower, CursorSparks,
+        CursorSpotlight, DismissWay, DragDismiss, DragDismissModel, FooterReveal, ImageTrail,
+        InfiniteLoader, LoaderLabels, LoaderState, Magnetic, Magnifier, OverflowList,
+        ParallaxLayers, PointerSpot, PullLabels, PullModel, PullToRefresh, RibbonCorner,
+        ScratchCard, ScratchModel, ScrollSpot, ScrollStory, ScrollTimeline, SectionStack,
+        StickyStack, SwipeAction, SwipeActions, SwipeConfirm, SwipeConfirmModel, SwipeDeck,
+        SwipeDeckLabels, SwipeDeckModel, SwipeModel, SwipeSide, SwipeWay, TrailModel, Watermark,
+        ZoomReveal, overflow_fit, swipe_settle,
+    };
     pub use crate::scroll_lock::ScrollLock;
     pub use crate::scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
     pub use crate::scroll_to_top::ScrollToTop;
