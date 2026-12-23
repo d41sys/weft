@@ -286,7 +286,7 @@ generic @0,0,1100,900
          generic @311,543,738,1
          listbox #kbar-command:list @311,544,738,57 sc=0,0,0,0 end
           heading @314,547,732,23 t="Navigation"
-          option #kbar-command:item:settings @314,570,732,28 lb="Open settings" tab
+          option #kbar-command:item:settings @314,570,732,28 lb="Open settings"
            generic @324,576,16,16
             image @325,577,14,14 deco
            text @348,576,647.16,16 t="Open settings"
@@ -309,28 +309,28 @@ generic @0,0,1100,900
    generic @295,357,510,1
    listbox #kbar-dialog:cmd:list @295,358,510,225 sc=0,0,0,0 end
     heading @298,361,504,23 t="Navigation"
-    option #kbar-dialog:cmd:item:home @298,384,504,28 lb="Go home" tab
+    option #kbar-dialog:cmd:item:home @298,384,504,28 lb="Go home"
      generic @308,390,16,16
       image @309,391,14,14 deco
      text @332,390,416.21,16 t="Go home"
      group @772.21,391.5,19.79,13 lb="G H" t="G H"
-    option #kbar-dialog:cmd:item:settings @298,412,504,28 lb="Open settings" tab
+    option #kbar-dialog:cmd:item:settings @298,412,504,28 lb="Open settings"
      generic @308,418,16,16
       image @309,419,14,14 deco
      text @332,418,419.16,16 t="Open settings"
      group @775.16,419.5,16.84,13 lb="⌘ ," t="⌘ ,"
-    option #kbar-dialog:cmd:item:profile @298,440,504,28 lb="View profile" tab
+    option #kbar-dialog:cmd:item:profile @298,440,504,28 lb="View profile"
      generic @308,446,16,16
       image @309,447,14,14 deco
      text @332,446,460,16 t="View profile"
     generic @298,470,504,1
     heading @298,473,504,23 t="Actions"
-    option #kbar-dialog:cmd:item:new @298,496,504,28 lb="New document" tab
+    option #kbar-dialog:cmd:item:new @298,496,504,28 lb="New document"
      generic @308,502,16,16
       image @309,503,14,14 deco
      text @332,502,414.36,16 t="New document"
      group @770.36,503.5,21.64,13 lb="⌘ N" t="⌘ N"
-    option #kbar-dialog:cmd:item:theme @298,524,504,28 lb="Toggle theme" tab
+    option #kbar-dialog:cmd:item:theme @298,524,504,28 lb="Toggle theme"
      generic @308,530,16,16
       image @309,531,14,14 deco
      text @332,530,460,16 t="Toggle theme"

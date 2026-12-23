@@ -3,8 +3,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cross, Cx, El, FIELD_TEXT_INSET, Key, KeyEvent, Placement, Role,
-    Side, col, el, overlay, row, text, text_field, wrap_row,
+    Act, Align, Builtin, Color, Cross, Cx, El, FIELD_TEXT_INSET, FieldList, Key, ListAsk,
+    Placement, Role, Side, col, el, overlay, row, text, text_field, wrap_row,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
@@ -294,6 +294,27 @@ impl<S: 'static> MultiSelect<S> {
 
         let search_key = format!("{}:search", self.key);
         let search_focused = cx.is_focused(&search_key);
+        let list_key = format!("{}:list", self.key);
+        let (opt, shown): (String, Vec<String>) = (
+            format!("{}:opt", self.key),
+            filtered.iter().map(|o| o.value.clone()).collect(),
+        );
+        let (values, selected_now) = (shown.clone(), self.selected.clone());
+        let (get, on_change) = (self.get, self.on_change.clone());
+        let walk = FieldList::new(search_key.clone(), list_key.clone(), count, move |i| {
+            format!("{opt}:{}", shown[i])
+        })
+        .lit(Some(active))
+        .on_ask(move |s, a, ask| match ask {
+            ListAsk::Take(i) => {
+                if let Some(f) = &on_change {
+                    f(s, a, toggle_value(&selected_now, &values[i]));
+                }
+                true
+            }
+            ListAsk::Light(i) => get.map(|get| get(s).highlighted = i).is_some(),
+            ListAsk::Close => get.map(|get| get(s).close()).is_some(),
+        });
         let mut search = text_field(search_key)
             .label(self.labels.filter.clone())
             .value(&self.model.query)
@@ -307,35 +328,17 @@ impl<S: 'static> MultiSelect<S> {
 
         if let Some(get) = self.get {
             search = search.on_change(move |s, _, q| get(s).set_query(q));
-            let active_val = filtered.get(active).map(|o| o.value.clone());
-            let selected_now = self.selected.clone();
-            let on_change = self.on_change.clone();
-            search = search.on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
-                "ArrowDown" => {
-                    get(s).step(1, count);
-                    true
-                }
-                "ArrowUp" => {
-                    get(s).step(-1, count);
-                    true
-                }
-                "Enter" => {
-                    if let Some(ref val) = active_val
-                        && let Some(ref f) = on_change
-                    {
-                        f(s, a, toggle_value(&selected_now, val));
-                    }
-                    true
-                }
-                "Escape" => {
-                    get(s).close();
-                    true
-                }
-                _ => false,
-            });
         }
+        let search = walk.field(search);
 
-        let mut list = col().w_full().max_h(210.0).scroll_y().hover_group();
+        let mut list = col()
+            .key(list_key)
+            .role(Role::ListBox)
+            .label(self.labels.name.clone())
+            .w_full()
+            .max_h(210.0)
+            .scroll_y()
+            .hover_group();
         if filtered.is_empty() {
             list = list.child(
                 row().w_full().pad(10.0).center().child(
@@ -358,12 +361,7 @@ impl<S: 'static> MultiSelect<S> {
                 if let Some(g) = opt.icon {
                     item = item.icon(g);
                 }
-                if let Some(on_change) = &self.on_change {
-                    let f = Rc::clone(on_change);
-                    let next = toggle_value(&self.selected, &opt.value);
-                    item = item.on_press(move |s, a| f(s, a, next.clone()));
-                }
-                list = list.child(pressable(t, item.build(cx), false));
+                list = list.child(walk.row(idx, item.build(cx)));
             }
         }
 

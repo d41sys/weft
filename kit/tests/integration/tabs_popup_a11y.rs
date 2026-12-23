@@ -215,6 +215,30 @@ fn popup_view(s: &PopupUi, cx: &Cx) -> El<PopupUi> {
     root
 }
 
+#[test]
+fn popup_list_keys_go_on_from_the_row_the_pointer_is_on() {
+    let mut rt = Runtime::new(
+        PopupUi {
+            open: true,
+            items: sample_popup_items(),
+            active: Some(0),
+            chosen: None,
+            dismissed: 0,
+        },
+        popup_view,
+        (500.0, 500.0),
+        1.0,
+        true,
+    );
+    rt.frame();
+    let row = rt.rect_of("pop:gamma").unwrap();
+    rt.pointer_move(row.x + 20.0, row.y + row.h / 2.0);
+    rt.frame();
+    assert_eq!(focused(&rt), "pop:gamma");
+    assert!(key(&mut rt, "ArrowDown"));
+    assert_eq!(focused(&rt), "pop:delta");
+}
+
 fn sample_popup_items() -> Vec<PopupItem> {
     vec![
         PopupItem::new("alpha", "Alpha"),

@@ -245,6 +245,25 @@ fn menubar_arrow_down_opens_and_horizontal_keys_switch_open_menu_and_escape_clos
     assert!(rt.rect_of("mb:list:2").is_none());
 }
 
+#[test]
+fn menubar_arrows_go_the_way_the_bar_reads() {
+    let mut rt = runtime();
+    rt.set_direction(weft::Direction::Rtl);
+    rt.frame();
+    assert!(rt.focus("mb:m:0"));
+    assert!(key(&mut rt, "ArrowLeft"));
+    assert_eq!(focused(&rt), "mb:m:1");
+    assert!(key(&mut rt, "ArrowDown"));
+    rt.advance(0.5);
+    rt.frame();
+
+    // From inside the open menu too.
+    assert!(focused(&rt).starts_with("mb:list:1"), "{}", focused(&rt));
+    assert!(key(&mut rt, "ArrowRight"));
+    rt.frame();
+    assert_eq!(rt.state().menubar.open_index(), Some(0));
+}
+
 // ---- GradientEditor ----
 
 #[test]

@@ -3,7 +3,7 @@
 
 use std::rc::Rc;
 
-use weft::{Align, Cx, El, Key, KeyEvent, Popup, Role, row};
+use weft::{Act, Align, Cx, El, Key, KeyEvent, Popup, Role, row};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{CardStyle, card_frame};
@@ -166,77 +166,7 @@ impl<S: 'static> Menubar<S> {
                 });
             }
 
-            let get_opt = self.get;
-            let key_base = base.clone();
-            trig = trig.on_key_with(move |s, a, ev: &KeyEvent| {
-                if ev.mods.ctrl || ev.mods.alt || ev.mods.cmd || count == 0 {
-                    return false;
-                }
-                match ev.key.as_str() {
-                    "ArrowRight" => {
-                        let next = (i + 1) % count;
-                        a.focus(format!("{key_base}:m:{next}"));
-                        if let Some(get) = get_opt {
-                            let m = get(s);
-                            if m.open_index().is_some() {
-                                m.step(1, count);
-                            }
-                        }
-                        true
-                    }
-                    "ArrowLeft" => {
-                        let prev = (i + count - 1) % count;
-                        a.focus(format!("{key_base}:m:{prev}"));
-                        if let Some(get) = get_opt {
-                            let m = get(s);
-                            if m.open_index().is_some() {
-                                m.step(-1, count);
-                            }
-                        }
-                        true
-                    }
-                    "Home" => {
-                        a.focus(format!("{key_base}:m:0"));
-                        if let Some(get) = get_opt {
-                            let m = get(s);
-                            if m.open_index().is_some() {
-                                m.open(0);
-                            }
-                        }
-                        true
-                    }
-                    "End" => {
-                        let last = count - 1;
-                        a.focus(format!("{key_base}:m:{last}"));
-                        if let Some(get) = get_opt {
-                            let m = get(s);
-                            if m.open_index().is_some() {
-                                m.open(last);
-                            }
-                        }
-                        true
-                    }
-                    "ArrowDown" => {
-                        if let Some(get) = get_opt {
-                            get(s).open(i);
-                            true
-                        } else {
-                            false
-                        }
-                    }
-                    "Escape" => {
-                        if let Some(get) = get_opt {
-                            let m = get(s);
-                            if m.open_index().is_some() {
-                                m.close();
-                                return true;
-                            }
-                        }
-                        false
-                    }
-                    _ => false,
-                }
-            });
+            trig = trig.on_key_with(bar_keys(self.get, base.clone(), i, count, false));
 
             if is_open {
                 let close_fn: Action<S> = match self.get {
@@ -244,37 +174,53 @@ impl<S: 'static> Menubar<S> {
                     None => Rc::new(|_, _| {}),
                 };
                 // The pointer going over another button of the bar opens that one's menu.
-                let mut popup = dropdown_menu(cx, &list_key, &trig_key, entry.items, close_fn)
-                    .hover_through(self.key.clone());
-                if let Some(get) = self.get {
-                    let menu_base = base.clone();
-                    popup = popup.on_key_with(move |s, a, ev: &KeyEvent| {
-                        if ev.mods.ctrl || ev.mods.alt || ev.mods.cmd || count == 0 {
-                            return false;
-                        }
-                        match ev.key.as_str() {
-                            "ArrowRight" => {
-                                let next = (i + 1) % count;
-                                a.focus(format!("{menu_base}:m:{next}"));
-                                get(s).step(1, count);
-                                true
-                            }
-                            "ArrowLeft" => {
-                                let prev = (i + count - 1) % count;
-                                a.focus(format!("{menu_base}:m:{prev}"));
-                                get(s).step(-1, count);
-                                true
-                            }
-                            _ => false,
-                        }
-                    });
-                }
+                let popup = dropdown_menu(cx, &list_key, &trig_key, entry.items, close_fn)
+                    .hover_through(self.key.clone())
+                    .on_key_with(bar_keys(self.get, base.clone(), i, count, true));
                 trig = trig.child(popup);
             }
             bar = bar.child(trig);
         }
 
         bar
+    }
+}
+
+/// The keys of the menu at `i` of the bar's `count`: the arrows go to the menus beside it, the
+/// way the bar reads, and open them when one is open. The button has more of them than its open
+/// menu (`in_menu`), whose rows walk with Home, End and Down and which closes on Escape itself.
+fn bar_keys<S: 'static>(
+    get: Option<MenubarGetter<S>>,
+    base: String,
+    i: usize,
+    count: usize,
+    in_menu: bool,
+) -> impl Fn(&mut S, &mut Act, &KeyEvent) -> bool {
+    move |s, a, ev| {
+        if ev.mods.ctrl || ev.mods.alt || ev.mods.cmd {
+            return false;
+        }
+        let mut model = get.map(|get| get(s));
+        let open = model.as_ref().is_some_and(|m| m.open_index().is_some());
+        let (next, back) = ((i + 1) % count, (i + count - 1) % count);
+        let to = match ev.key.as_str() {
+            "ArrowRight" if a.rtl() => back,
+            "ArrowLeft" if a.rtl() => next,
+            "ArrowRight" => next,
+            "ArrowLeft" => back,
+            "Home" if !in_menu => 0,
+            "End" if !in_menu => count - 1,
+            "ArrowDown" if !in_menu => return model.map(|m| m.open(i)).is_some(),
+            "Escape" if !in_menu && open => return model.map(MenubarModel::close).is_some(),
+            _ => return false,
+        };
+        a.focus(format!("{base}:m:{to}"));
+        if let Some(m) = &mut model
+            && open
+        {
+            m.open(to);
+        }
+        true
     }
 }
 

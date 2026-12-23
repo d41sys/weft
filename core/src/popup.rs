@@ -200,6 +200,7 @@ pub enum PopupKind {
 
 /// One row of a menu or of a select's list, as a [`PopupLook`] is given it to draw.
 #[derive(Clone, Copy)]
+#[non_exhaustive]
 pub struct PopupRow<'a> {
     /// The row's key, for a look that asks whether it has the focus (`Cx::is_focused`).
     pub key: &'a str,
@@ -209,8 +210,12 @@ pub struct PopupRow<'a> {
     pub role: Role,
     /// The picture before the words.
     pub icon: Option<&'a Icon>,
+    /// The quiet words under the label.
+    pub description: Option<&'a str>,
     /// The quiet words in the right column, such as a chord.
     pub hint: Option<&'a str>,
+    /// The caps of a shortcut, for the right column.
+    pub keys: &'a [String],
     /// The small count or tag after the words.
     pub badge: Option<&'a str>,
     /// Whether the choice is on; `None` for a row that is no choice.
@@ -336,16 +341,20 @@ impl<S: 'static> PopupLook<S> for PlainLook {
             };
             row = row.child(lead.w(LEAD_SLOT).h(LEAD_SLOT).center());
         }
-        row = row.child(
-            text(r.label)
-                .font_size(if r.role == Role::Option {
-                    t.text.select
-                } else {
-                    t.text.menu
-                })
-                .color(ink)
-                .grow(1.0),
-        );
+        let words = text(r.label)
+            .font_size(if r.role == Role::Option {
+                t.text.select
+            } else {
+                t.text.menu
+            })
+            .color(ink);
+        row = row.child(match r.description {
+            Some(d) => col()
+                .grow(1.0)
+                .child(words)
+                .child(text(d).font_size(t.text.xs.size).color(t.colors.text_muted)),
+            None => words.grow(1.0),
+        });
         if let Some(badge) = r.badge {
             row = row.child(
                 text(badge)
@@ -361,9 +370,10 @@ impl<S: 'static> PopupLook<S> for PlainLook {
                     }),
             );
         }
-        if let Some(chord) = r.hint {
+        let caps = (!r.keys.is_empty()).then(|| r.keys.concat());
+        for words in [r.hint, caps.as_deref()].into_iter().flatten() {
             row = row.child(
-                text(chord)
+                text(words)
                     .font_size(t.text.xs.size)
                     .color(quiet(t.colors.text_body)),
             );
@@ -538,7 +548,9 @@ fn menu_rows<S: 'static>(
                 label: &item.label,
                 role: Role::MenuItem,
                 icon: item.icon.as_ref(),
+                description: None,
                 hint: item.shortcut.as_deref(),
+                keys: &[],
                 badge: item.badge.as_deref(),
                 checked: item.checked,
                 danger: item.danger,
@@ -628,11 +640,15 @@ fn plain(ev: &KeyEvent) -> bool {
 /// One line of a [`select`]: an option, with its text and whether it can be chosen (a `&str` or a
 /// `String` stands for an option that can), or a group's heading or a separator, which are
 /// shown between the options and cannot be chosen.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone)]
 pub struct SelectOption {
     label: String,
     disabled: bool,
     kind: SelectKind,
+    id: Option<String>,
+    icon: Option<Icon>,
+    description: Option<String>,
+    keys: Vec<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -649,6 +665,10 @@ impl SelectOption {
             label: label.into(),
             disabled: false,
             kind: SelectKind::Option,
+            id: None,
+            icon: None,
+            description: None,
+            keys: Vec::new(),
         }
     }
 
@@ -673,6 +693,31 @@ impl SelectOption {
     /// letter go past it), and does nothing when pressed.
     pub fn disabled(mut self, disabled: bool) -> SelectOption {
         self.disabled = disabled;
+        self
+    }
+
+    /// The row is keyed `<list>:<id>` rather than by its place, so that it is the same row when
+    /// the list round it changes.
+    pub fn id(mut self, id: impl Into<String>) -> SelectOption {
+        self.id = Some(id.into());
+        self
+    }
+
+    /// A picture before the words. Every option has the room for one when any has it.
+    pub fn icon(mut self, glyph: impl Into<Icon>) -> SelectOption {
+        self.icon = Some(glyph.into());
+        self
+    }
+
+    /// Quiet words under the label.
+    pub fn description(mut self, words: impl Into<String>) -> SelectOption {
+        self.description = Some(words.into());
+        self
+    }
+
+    /// The caps of a shortcut, in the right column.
+    pub fn keys(mut self, caps: impl IntoIterator<Item = impl Into<String>>) -> SelectOption {
+        self.keys = caps.into_iter().map(Into::into).collect();
         self
     }
 
@@ -849,21 +894,57 @@ pub fn select_with<S: 'static>(
     if let Some(i) = selected {
         list = list.initial_focus(format!("{list_key}:{i}"));
     }
+    let close = Rc::clone(&on_open);
+    let rows = options_with(
+        cx,
+        look,
+        &list_key,
+        options,
+        selected,
+        true,
+        move |s, _, i| {
+            close(s, false);
+            on_choose(s, i);
+        },
+    );
+    let list = look.surface(cx, PopupKind::Select, list, col().children(rows));
+    trigger.controls(list_key).child(list)
+}
+
+/// The rows of a list of `options`, for a list box that the app puts round them (an [`overlay`]
+/// or a column with [`Role::ListBox`] and `arrow_nav`): [`select_with`] makes its own of them.
+/// Each has the role `Role::Option`, takes the focus from the pointer that comes over it, so the
+/// arrow keys go on from there, and runs `on_choose` with its place in `options` when it is
+/// pressed. The one at `selected` is told to be selected, with a check when `checks`. A row is
+/// keyed `<key>:<n>`, or `<key>:<id>` when the option has an id.
+pub fn options_with<S: 'static>(
+    cx: &Cx,
+    look: &dyn PopupLook<S>,
+    key: &str,
+    options: Vec<SelectOption>,
+    selected: Option<usize>,
+    checks: bool,
+    on_choose: impl Fn(&mut S, &mut Act, usize) + 'static,
+) -> Vec<El<S>> {
+    let lead = checks || options.iter().any(|o| o.icon.is_some());
     let on_choose = Rc::new(on_choose);
     let mut rows = Vec::with_capacity(options.len());
-    for (i, option) in options.iter().enumerate() {
+    for (i, option) in options.into_iter().enumerate() {
         match option.kind {
             SelectKind::Separator => {
                 rows.push(look.separator(cx));
                 continue;
             }
             SelectKind::Heading => {
-                rows.push(look.heading(cx, &option.label, true));
+                rows.push(look.heading(cx, &option.label, lead));
                 continue;
             }
             SelectKind::Option => {}
         }
-        let okey = Key::from(format!("{list_key}:{i}"));
+        let okey = Key::from(match &option.id {
+            Some(id) => format!("{key}:{id}"),
+            None => format!("{key}:{i}"),
+        });
         let chosen = selected == Some(i);
         let mut row = drawn(
             cx,
@@ -872,21 +953,22 @@ pub fn select_with<S: 'static>(
                 key: okey.as_str(),
                 label: &option.label,
                 role: Role::Option,
-                icon: None,
+                icon: option.icon.as_ref(),
+                description: option.description.as_deref(),
                 hint: None,
+                keys: &option.keys,
                 badge: None,
-                checked: Some(chosen),
+                checked: checks.then_some(chosen),
                 danger: false,
                 disabled: option.disabled,
                 submenu: false,
-                lead: true,
+                lead,
                 lit: chosen,
             },
         )
         .selected(chosen);
         if !option.disabled {
             let choose = Rc::clone(&on_choose);
-            let close = Rc::clone(&on_open);
             row = row
                 .on_hover_with(move |_, a, over| {
                     // The arrow keys go on from the row the pointer is on; a view that asks
@@ -896,13 +978,9 @@ pub fn select_with<S: 'static>(
                         a.focus(okey.clone());
                     }
                 })
-                .on_press(move |s| {
-                    close(s, false);
-                    choose(s, i);
-                });
+                .on_press_with(move |s, a| choose(s, a, i));
         }
         rows.push(row);
     }
-    let list = look.surface(cx, PopupKind::Select, list, col().children(rows));
-    trigger.controls(list_key).child(list)
+    rows
 }

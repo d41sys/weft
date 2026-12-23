@@ -214,9 +214,9 @@ fn multi_select_controls_show_visible_focus_indicators() {
     rt.frame();
 
     assert_wrapped_input_focus_border(&mut rt, "ms:search");
-    for key in ["ms:opt:rust", "ms:opt:metal", "ms:clear"] {
-        assert_focus_ring_visible(&mut rt, key);
-    }
+    // The options are walked from the filter, which keeps the focus.
+    assert!(!rt.focus("ms:opt:rust"));
+    assert_focus_ring_visible(&mut rt, "ms:clear");
     assert_settles_to_idle(&mut rt);
 }
 

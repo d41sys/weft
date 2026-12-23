@@ -1,5 +1,5 @@
 //! How the kit draws the menus and the lists of options whose behaviour is the toolkit's
-//! ([`weft::menu_with`], [`weft::select_with`]).
+//! ([`weft::menu_with`], [`weft::select_with`], [`weft::options_with`]).
 
 use weft::{Cross, Cx, El, PopupKind, PopupLook, PopupRow, Role, Side, col};
 
@@ -49,6 +49,12 @@ impl<S: 'static> PopupLook<S> for KitLook {
         }
         if let Some(tag) = r.badge {
             row = row.tag(tag);
+        }
+        if let Some(words) = r.description {
+            row = row.description(words);
+        }
+        if !r.keys.is_empty() {
+            row = row.shortcut(r.keys);
         }
         if let Some(hint) = r.hint {
             row = row.hint(hint);

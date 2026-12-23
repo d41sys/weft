@@ -8,7 +8,8 @@ use weft::{Color, Cx, El, KeyEvent, Runtime, col, el, text_field};
 use weft_gfx::Cmd;
 use weft_kit::{
     ComboModel, Combobox, Command, CommandGroup, CommandItem, CommandModel, CommandPalette,
-    Composer, ComposerModel, Suggestion, Trigger,
+    Composer, ComposerModel, MultiSelect, MultiSelectLabels, MultiSelectModel, MultiSelectOption,
+    Suggestion, Trigger,
 };
 
 fn border_colors_for<S: 'static>(rt: &mut Runtime<S>, key: &str) -> Vec<Color> {
@@ -111,13 +112,25 @@ fn command_exposes_listbox_controls_popup_and_tracks_active_descendant() {
     rt.frame();
     assert_eq!(node(&mut rt, "cmd:search")["active"], "cmd:item:save");
 
-    // Stepping onto a disabled item must not expose a dangling/disabled active_descendant.
+    // The arrows go past an item that is off, both ways, and Enter never runs it.
     assert!(key(&mut rt, "ArrowDown"));
     rt.frame();
-    assert!(
-        node(&mut rt, "cmd:search")["active"].is_null(),
-        "disabled item must not be active_descendant"
-    );
+    assert_eq!(node(&mut rt, "cmd:search")["active"], "cmd:item:quit");
+    assert!(key(&mut rt, "ArrowUp"));
+    rt.frame();
+    assert_eq!(node(&mut rt, "cmd:search")["active"], "cmd:item:save");
+
+    // The light comes with the pointer, and a press runs the item and leaves the focus.
+    let row = rect(&mut rt, "cmd:item:open");
+    let at = (row.x + row.w / 2.0, row.y + row.h / 2.0);
+    rt.pointer_move(at.0, at.1);
+    rt.frame();
+    assert_eq!(rt.state().inline.active(), 0);
+    rt.pointer_down(at.0, at.1);
+    rt.pointer_up(at.0, at.1);
+    rt.frame();
+    assert_eq!(rt.state().ran, ["open"]);
+    assert_eq!(focused(&rt), "cmd:search");
 
     // End jumps to the last visible item; Home jumps back to the first.
     assert!(key(&mut rt, "End"));
@@ -345,6 +358,91 @@ fn combobox_home_end_only_navigate_when_open_and_bar_shows_accent_focus_border()
     assert!(key(&mut rt, "Home"));
     rt.frame();
     assert_eq!(node(&mut rt, "cb")["active"], "cb:opt:0");
+}
+
+// ---- MultiSelect ----
+
+struct MultiUi {
+    model: MultiSelectModel,
+    chosen: Vec<String>,
+}
+
+fn multi_view(s: &MultiUi, cx: &Cx) -> El<MultiUi> {
+    let labels = MultiSelectLabels {
+        name: "Labels".into(),
+        ..MultiSelectLabels::default()
+    };
+    let options = (0..30).map(|i| MultiSelectOption::new(format!("v{i}"), format!("Label {i}")));
+    col().size(420.0, 500.0).pad(12.0).child(
+        MultiSelect::new("ms", labels, options, s.chosen.clone())
+            .bind(&s.model, |s: &mut MultiUi| &mut s.model)
+            .on_change(|s: &mut MultiUi, _, next| s.chosen = next)
+            .build(cx),
+    )
+}
+
+#[test]
+fn multi_select_is_walked_from_its_filter_like_a_combobox() {
+    let mut rt = Runtime::new(
+        MultiUi {
+            model: MultiSelectModel::new(),
+            chosen: Vec::new(),
+        },
+        multi_view,
+        (420.0, 500.0),
+        1.0,
+        true,
+    );
+    rt.set_a11y_active(true);
+    rt.update(|s, _| s.model.open());
+    rt.frame();
+    assert_eq!(focused(&rt), "ms:search");
+    assert_eq!(node(&mut rt, "ms:list")["role"], "list-box");
+    assert_eq!(list(&node(&mut rt, "ms:search"), "controls"), ["ms:list"]);
+    assert_eq!(node(&mut rt, "ms:search")["active"], "ms:opt:v0");
+
+    // Up from the first row goes to the last, which is brought into view.
+    assert!(key(&mut rt, "ArrowUp"));
+    rt.advance(0.5);
+    rt.frame();
+    assert_eq!(node(&mut rt, "ms:search")["active"], "ms:opt:v29");
+    let (panel, row) = (rect(&mut rt, "ms:list"), rect(&mut rt, "ms:opt:v29"));
+    assert!(
+        row.y >= panel.y - 1.0 && row.y + row.h <= panel.y + panel.h + 1.0,
+        "{row:?} is not in {panel:?}"
+    );
+    assert!(key(&mut rt, "Enter"));
+    rt.frame();
+    assert_eq!(rt.state().chosen, ["v29"]);
+
+    assert!(key(&mut rt, "Home"));
+    rt.advance(0.5);
+    rt.frame();
+    assert_eq!(node(&mut rt, "ms:search")["active"], "ms:opt:v0");
+
+    // A press takes a row and the keys go on from there.
+    let row = rect(&mut rt, "ms:opt:v2");
+    let at = (row.x + row.w / 2.0, row.y + row.h / 2.0);
+    rt.pointer_move(at.0, at.1);
+    rt.pointer_down(at.0, at.1);
+    rt.pointer_up(at.0, at.1);
+    rt.frame();
+    assert_eq!(rt.state().chosen, ["v29", "v2"]);
+    assert_eq!(focused(&rt), "ms:search");
+    assert!(key(&mut rt, "ArrowDown"));
+    rt.frame();
+    assert_eq!(node(&mut rt, "ms:search")["active"], "ms:opt:v3");
+
+    // With nothing found there is no row to say or to take.
+    rt.type_text("zzz");
+    rt.frame();
+    assert!(node(&mut rt, "ms:search")["active"].is_null());
+    key(&mut rt, "ArrowDown");
+    key(&mut rt, "Enter");
+    assert_eq!(rt.state().chosen, ["v29", "v2"]);
+
+    assert!(key(&mut rt, "Escape"));
+    assert!(!rt.state().model.is_open());
 }
 
 // ---- Suggest (Composer) ----

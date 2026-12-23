@@ -113,6 +113,7 @@ mod dnd;
 mod drops;
 mod el;
 mod field;
+mod field_list;
 mod files;
 mod find;
 mod formats;
@@ -167,6 +168,7 @@ pub use el::{
 pub use field::{
     FIELD_TEXT_INSET, FieldComposition, FieldMouse, FieldSelection, History, text_area, text_field,
 };
+pub use field_list::{FieldList, ListAsk};
 pub use files::{
     FileAction, FileChoice, OpenOptions, PanelKind, PanelOptions, PanelRequest, SaveOptions,
 };
@@ -187,7 +189,7 @@ pub use overlay::overlay;
 pub use place::{Cross, Placed, Placement, Side, centered, place};
 pub use popup::{
     MenuAt, MenuItem, PopupKind, PopupLook, PopupRow, SelectOption, SelectState, context_menu,
-    menu, menu_with, select, select_with,
+    menu, menu_with, options_with, select, select_with,
 };
 pub use proxy::Proxy;
 pub use rich::{Family, LinkHover, Span, inline_box, inline_image, rich, span};
