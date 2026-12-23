@@ -141,7 +141,8 @@ impl<S> El<S> {
     /// out, pressed and read aloud as if it had none.
     ///
     /// ```
-    /// use weft_core::{Motion, Shader, Transition, text};
+    /// use weft_core::motion::{Motion, Transition};
+    /// use weft_core::{Shader, text};
     ///
     /// let wipe = Shader::effect(
     ///     "fn paint(at: vec2f) -> vec4f {
