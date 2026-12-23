@@ -54,7 +54,9 @@ macro_rules! view_cx {
         let media = $rt.media_snapshot();
         let $drag = $rt.drag_view();
         let drop_rejections = $rt.drop_rejections();
+        let fonts = $rt.fonts_mut().clone();
         let $cx = Cx::new(&$rt.theme, $rt.size, $rt.scale, $rt.reduced)
+            .with_fonts(fonts)
             .with_focus($rt.focus_path())
             .with_scrolls(&scrolls)
             .with_selections(&selections)
