@@ -175,6 +175,7 @@ mod tests {
             readable_width: None,
             break_words: true,
             style: crate::style::MdStyle::default(),
+            copied: Default::default(),
         };
         let pics = Pictures::new();
         let favicons = Favicons::new();

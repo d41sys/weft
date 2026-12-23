@@ -262,3 +262,23 @@ fn a_long_line_in_a_narrow_block_is_reached_by_scrolling() {
         .unwrap();
     assert!(max > 0.0, "the block cannot be scrolled: {max}");
 }
+
+#[test]
+fn the_copy_button_shows_a_check_for_a_moment() {
+    let mut rt = common::from_text("```rust\nlet a = 1;\n```\n", 400.0);
+    let tree = rt.tree();
+    let copy = all(&tree)
+        .iter()
+        .filter_map(|n| n["key"].as_str())
+        .find(|k| k.ends_with("/copy"))
+        .expect("a copy button")
+        .to_string();
+    let (glyph, done) = (format!("{copy}:glyph"), format!("{copy}:done"));
+    assert!(rt.press_key(copy.as_str()));
+    rt.advance(0.6);
+    assert_eq!(rt.clipboard().as_deref(), Some("let a = 1;"));
+    assert!(rt.rect_of(done.as_str()).is_some() && rt.rect_of(glyph.as_str()).is_none());
+    rt.advance(2.0);
+    rt.advance(1.0);
+    assert!(rt.rect_of(glyph.as_str()).is_some() && rt.rect_of(done.as_str()).is_none());
+}

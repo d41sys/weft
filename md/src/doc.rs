@@ -159,6 +159,7 @@ impl<S> Markdown<S> {
                 readable_width: None,
                 break_words: true,
                 style: MdStyle::default(),
+                copied: Default::default(),
             },
             theme: RefCell::new(None),
             words: RefCell::new(None),
@@ -770,6 +771,15 @@ impl<S: 'static> Markdown<S> {
             let fading = fades.get(&part.id).inspect(|f| {
                 version = version.wrapping_add(f.signature().wrapping_mul(0x9E37_79B9_7F4A_7C15));
             });
+            // The block with the copy button that says it copied is built again for that.
+            if opts
+                .copied
+                .borrow()
+                .strip_prefix(part.key.as_str())
+                .is_some_and(|rest| rest.starts_with('/'))
+            {
+                version = version.wrapping_add(0x8000_0000_0000_0001);
+            }
             let block = &fading.map_or_else(
                 || Rc::clone(&part.block),
                 |f| Rc::new(reveal::apply(&part.block, f)),
