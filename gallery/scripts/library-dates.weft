@@ -1,0 +1,209 @@
+# Form controls, the kit's dates: period pickers, presets, week strip, time slots, time zone,
+# duration, clocks, a year in days and a date leaf.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/library-dates.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:form-controls
+settle
+
+press nav:/form-controls/month-picker
+settle
+press month-picker-inline:cell:2026-05
+settle
+expect month-picker-readout text = "2026-05-01 to 2026-05-31"
+focus month-picker-inline:cell:2026-05
+key ArrowRight
+key ArrowDown
+settle
+expect month-picker-inline:cell:2026-09 focused = true
+key PageDown
+settle
+expect month-picker-inline:title text = "2027"
+press month-picker-popup:trigger
+settle
+press month-picker-popup:cell:2026-02
+settle
+press month-picker-popup:cell:2026-06
+settle
+expect-missing month-picker-popup:ov
+expect month-picker-popup-readout text = "2026-02-01 to 2026-06-30"
+press month-picker-popup:trigger
+settle
+snapshot library-month-picker-light
+dark on
+settle
+snapshot library-month-picker-dark
+dark off
+key Escape
+settle
+
+press nav:/form-controls/quarter-picker
+settle
+press quarter-picker-inline:cell:2026-Q3
+settle
+expect quarter-picker-readout text = "2026-07-01 to 2026-09-30"
+snapshot library-quarter-picker-light
+
+press nav:/form-controls/year-picker
+settle
+press year-picker-inline:next
+settle
+press year-picker-inline:cell:2030
+settle
+expect year-picker-readout text = "2030-01-01 to 2030-12-31"
+snapshot library-year-picker-light
+
+press nav:/form-controls/week-picker
+settle
+expect week-picker-readout text = "2026-12-28 to 2027-01-03"
+press week-picker-popup:trigger
+settle
+press week-picker-popup:cell:2026-W11
+settle
+press week-picker-popup:cell:2026-W13
+settle
+expect week-picker-popup-readout text = "2026-03-09 to 2026-03-29"
+press week-picker-popup:trigger
+settle
+snapshot library-week-picker-light
+dark on
+settle
+snapshot library-week-picker-dark
+dark off
+key Escape
+settle
+
+press nav:/form-controls/date-presets
+settle
+expect presets-readout text = "2026-03-12 to 2026-03-18"
+press presets:preset:5
+settle
+expect presets-readout text = "2026-02-01 to 2026-02-28"
+snapshot library-date-presets-light
+dark on
+settle
+snapshot library-date-presets-dark
+dark off
+settle
+
+press nav:/form-controls/week-strip
+settle
+press strip:day:2026-03-19
+settle
+expect strip-readout text = "2026-03-19"
+focus strip:day:2026-03-19
+key PageDown
+settle
+expect strip-readout text = "2026-03-26"
+key ArrowLeft
+settle
+expect strip:day:2026-03-25 focused = true
+snapshot library-week-strip-light
+
+press nav:/form-controls/time-slots
+settle
+press slots:slot:1430
+settle
+expect slots-readout text = "14:30"
+focus slots:slot:1430
+key ArrowRight
+key Enter
+settle
+expect slots-readout text = "15:00"
+snapshot library-time-slots-light
+dark on
+settle
+snapshot library-time-slots-dark
+dark off
+settle
+
+press nav:/form-controls/time-zone-select
+settle
+press zone:trigger
+settle
+type +5:45
+settle
+expect zone:zone:kathmandu w > 100
+snapshot library-time-zone-select-light
+key Enter
+settle
+expect zone-readout text = "kathmandu"
+expect zone:trigger focused = true
+
+press nav:/form-controls/duration-input
+settle
+focus length:field
+key ArrowUp
+settle
+expect length-readout text = "95 minutes"
+select-all
+paste 2h45
+key Enter
+settle
+expect length-readout text = "165 minutes"
+snapshot library-duration-input-light
+select-all
+paste soon
+key Enter
+settle
+expect length:error w > 50
+expect length-readout text = "165 minutes"
+dark on
+settle
+snapshot library-duration-input-dark
+dark off
+settle
+
+press nav:/form-controls/clock
+settle
+expect clock-readout text = "10:09:30"
+snapshot library-clock-light
+dark on
+settle
+snapshot library-clock-dark
+dark off
+settle
+
+press nav:/form-controls/clock-picker
+settle
+focus alarm:dial
+key ArrowUp
+key Enter
+key ArrowDown
+settle
+expect alarm-readout text = "10:29"
+press pickup:half:0
+settle
+expect pickup-readout text = "04:45"
+snapshot library-clock-picker-light
+dark on
+settle
+snapshot library-clock-picker-dark
+dark off
+settle
+
+press nav:/form-controls/year-in-days
+settle
+press year:day:2026-03-10
+settle
+expect year-note text = "Chose 2026-03-10"
+key ArrowRight
+settle
+expect year-note text = "Chose 2026-03-17"
+snapshot library-year-in-days-light
+dark on
+settle
+snapshot library-year-in-days-dark
+dark off
+settle
+
+press nav:/form-controls/date-tile
+settle
+press tile-next
+settle
+expect tile-readout text = "2026-03-19"
+snapshot library-date-tile-light

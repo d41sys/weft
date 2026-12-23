@@ -1,0 +1,120 @@
+# Content, the kit's values: a time ago, a file size, a length of time, a measure, a price, a
+# change, shortened values, names, rolling numbers, a countdown and a figure.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/library-values.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:content
+settle
+
+press nav:/content/time-ago
+settle
+expect ago-comment label = "7 minutes ago"
+expect ago-renew label = "in 1 month"
+press ago-later
+settle
+expect ago-comment label = "1 hour ago"
+expect ago-saved label = "1 hour ago"
+snapshot library-time-ago-light
+
+press nav:/content/file-size
+settle
+expect size-b label = "3.5 MB"
+expect size-d label = "1.2 GiB"
+snapshot library-file-size-light
+
+press nav:/content/duration-text
+settle
+expect duration-b label = "1h 24m"
+snapshot library-duration-text-light
+
+press nav:/content/measure
+settle
+expect measure-a label = "21.4 °C"
+snapshot library-measure-light
+
+press nav:/content/price
+settle
+expect price-b label = "$89.00 / year, was $129.00"
+snapshot library-price-light
+dark on
+settle
+snapshot library-price-dark
+dark off
+settle
+
+press nav:/content/delta
+settle
+press count-up
+settle
+expect delta-live label = "Up 1"
+press count-down
+settle
+expect delta-live label = "Down 35"
+snapshot library-delta-light
+dark on
+settle
+snapshot library-delta-dark
+dark off
+settle
+
+press nav:/content/middle-truncate
+settle
+snapshot library-middle-truncate-light
+focus cut-width
+key Home
+settle
+snapshot library-middle-truncate-narrow-light
+expect cut-path w < 170
+
+press nav:/content/hash-address
+settle
+press hash:copy
+settle
+expect hash-note text = "Copied"
+snapshot library-hash-address-light
+
+press nav:/content/name-list
+settle
+expect names-c label = "Ana Silva, Ben Okafor, Chi Tran, Dana Levy and Emil Berg"
+focus names-c:others
+settle
+snapshot library-name-list-light
+dark on
+settle
+snapshot library-name-list-dark
+dark off
+settle
+
+press nav:/content/rolling-number
+settle
+press count-jump
+settle
+snapshot library-rolling-number-light
+
+press nav:/content/countdown
+settle
+expect left label = "Offer ends in: 2d 04:12:09"
+press left-short
+settle
+tick 1100
+tick 1100
+tick 1100
+tick 1100
+settle
+expect left-note text = "Time is up"
+snapshot library-countdown-light
+dark on
+settle
+snapshot library-countdown-dark
+dark off
+settle
+
+press nav:/content/stat-number
+settle
+press count-up
+settle
+snapshot library-stat-number-light

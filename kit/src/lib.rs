@@ -396,6 +396,14 @@ pub use date_picker::{
     DatePickerModel, DateValue, Dated, days_in_month, is_leap_year,
 };
 pub use date_range::{DateRange, DateRangeModel, DateRangePicker};
+pub use dates::{
+    Clock, ClockModel, ClockPicker, ClockPickerLabels, ClockStage, DatePreset, DatePresets,
+    DateTile, DurationInput, DurationModel, DurationUnits, MonthPicker, MonthValue, Period,
+    PeriodLabels, PeriodModel, PeriodRange, QuarterPicker, QuarterValue, SlotGroup, TimeSlot,
+    TimeSlots, TimeZone, TimeZoneModel, TimeZoneSelect, WeekPicker, WeekStrip, WeekStripModel,
+    WeekValue, YearInDays, YearPicker, YearValue, day_of_year, format_duration, offset_words,
+    parse_duration, search_zones, week_start_of, weeks_in_year,
+};
 pub use description_list::{DescriptionList, DescriptionRow};
 pub use desktop_pro::{
     AiModelSpec, ApiKeyEntry, ApiKeyManager, BentoCell, BentoGrid, ChangeKind, ChangelogEntry,
@@ -680,6 +688,12 @@ pub use transfer::{Transfer, TransferItem, TransferModel};
 pub use tree::{Expand, FileTree, Load, Tree, TreeModel, TreeMove, TreeNode};
 pub use tree_table::{TreeTable, TreeTableRow};
 pub use typography::{Heading, Text, TextInk, TypeSize, TypeWeight};
+pub use values::{
+    AgoUnit, Countdown, Delta, DeltaLabels, DurationText, FileSize, FileUnits, HashAddress,
+    Measure, MiddleTruncate, NameList, NameListLabels, PluralWords, Price, RollingNumber,
+    StatNumber, TimeAgo, TimeAgoLabels, TimeUnits, Trend, duration_parts, file_size_parts,
+    join_names, shorten_middle, split_minor, time_ago, time_ago_next_change,
+};
 pub use visually_hidden::VisuallyHidden;
 pub use waveform::{Waveform, fmt_mmss};
 pub use workspace::{Workspace, WorkspaceHost, WorkspaceLabels, WorkspaceModel, WorkspaceTab};
@@ -837,6 +851,12 @@ pub mod primitives {
     pub use crate::toast::{Toast, ToastPlace, ToastStack, Toasts};
     pub use crate::toolbar::{Toolbar, ToolbarItem};
     pub use crate::tooltip::{Tooltip, TooltipModel};
+    pub use crate::values::{
+        AgoUnit, Countdown, Delta, DeltaLabels, DurationText, FileSize, FileUnits, HashAddress,
+        Measure, MiddleTruncate, NameList, NameListLabels, PluralWords, Price, RollingNumber,
+        StatNumber, TimeAgo, TimeAgoLabels, TimeUnits, Trend, duration_parts, file_size_parts,
+        join_names, shorten_middle, split_minor, time_ago, time_ago_next_change,
+    };
     pub use crate::visually_hidden::VisuallyHidden;
 }
 
@@ -857,6 +877,14 @@ pub mod controls {
         DatePickerModel, DateValue, Dated, days_in_month, is_leap_year,
     };
     pub use crate::date_range::{DateRange, DateRangeModel, DateRangePicker};
+    pub use crate::dates::{
+        Clock, ClockModel, ClockPicker, ClockPickerLabels, ClockStage, DatePreset, DatePresets,
+        DateTile, DurationInput, DurationModel, DurationUnits, MonthPicker, MonthValue, Period,
+        PeriodLabels, PeriodModel, PeriodRange, QuarterPicker, QuarterValue, SlotGroup, TimeSlot,
+        TimeSlots, TimeZone, TimeZoneModel, TimeZoneSelect, WeekPicker, WeekStrip, WeekStripModel,
+        WeekValue, YearInDays, YearPicker, YearValue, day_of_year, format_duration, offset_words,
+        parse_duration, search_zones, week_start_of, weeks_in_year,
+    };
     pub use crate::dropzone::{FileDropzone, FileDropzoneLabels, UploadFile};
     pub use crate::field::Field;
     pub use crate::filter_bar::{FilterBar, FilterFacet};
