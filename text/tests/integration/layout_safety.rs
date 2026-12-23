@@ -301,3 +301,32 @@ fn non_finite_and_negative_end_reserve_are_sanitized_on_truncated_layout() {
         assert_eq!(layout.glyphs, baseline.glyphs, "end_reserve={bad:?}");
     }
 }
+
+#[test]
+fn the_glyphs_between_two_heights_are_those_of_the_lines_there() {
+    let mut fonts = FontSystem::new();
+    let text = "one\ntwo\n\nfour\nfive";
+    let runs = [TextRun {
+        range: 0..text.len(),
+        style: TextStyle::default(),
+    }];
+    let layout = fonts.layout(text, &runs, &LayoutOptions::default());
+    let all = layout.glyphs_between(f32::NEG_INFINITY, f32::INFINITY);
+    assert_eq!(all, &layout.glyphs[..]);
+    let mid = |i: usize| layout.lines[i].y + layout.lines[i].height * 0.5;
+    assert_eq!(
+        layout.glyphs_between(mid(1), mid(3)),
+        &layout.glyphs[layout.lines[1].glyphs.start..layout.lines[3].glyphs.end]
+    );
+    assert!(
+        layout.glyphs_between(mid(2), mid(2)).is_empty(),
+        "an empty line"
+    );
+    assert!(layout.glyphs_between(-50.0, -10.0).is_empty());
+    assert!(
+        layout
+            .glyphs_between(layout.size.h + 1.0, f32::INFINITY)
+            .is_empty()
+    );
+    assert!(layout.glyphs_between(10.0, 5.0).len() <= layout.glyphs.len());
+}

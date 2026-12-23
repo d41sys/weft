@@ -983,7 +983,11 @@ impl<'a> Planner<'a> {
             return;
         }
         let clip = self.clip_set();
-        for g in &layout.glyphs {
+        // A letter may stand out of its line's box, by less than its size.
+        let over = em + 2.0 / s;
+        let top = scissor.y0 as f32 / s + o.y - origin.y - over;
+        let bottom = scissor.y1 as f32 / s + o.y - origin.y + over;
+        for g in layout.glyphs_between(top, bottom) {
             let color = colors[(g.run as usize).min(colors.len() - 1)];
             if color.a <= 0.0 {
                 continue;
