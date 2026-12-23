@@ -353,6 +353,12 @@ pub use code_block::{
     CodeBlock, CodeTab, LineMark, LineNumberGutter, LineSelection, code_lines, diff_marks,
 };
 pub use code_editor::{CodeEditor, IndentStyle, matching_bracket};
+pub use codes::{
+    Bar, BarText, Barcode, BarcodeKind, BarcodeLabel, Bars, CodeError, DataMatrixShape, Ecc,
+    FinderStyle, Matrix, MatrixCode, MatrixKind, ModuleStyle, Pdf417, QrCode, aztec, barcode,
+    code128_values, data_matrix, data_matrix_codewords, isbn13, issn13, micro_qr,
+    micro_qr_codewords, msi_check, pdf417, pdf417_codewords, qr, qr_codewords, qr_format_bits,
+};
 pub use color_button::{ColorButton, ColorButtonModel};
 pub use color_input::{ColorFormat, ColorInput, ColorInputModel, parse_color_text};
 pub use color_picker::{ColorPicker, Hsv};
@@ -717,6 +723,12 @@ pub mod primitives {
     pub use crate::card::{Card, CardStyle};
     pub use crate::code_block::{
         CodeBlock, CodeTab, LineMark, LineNumberGutter, LineSelection, code_lines, diff_marks,
+    };
+    pub use crate::codes::{
+        Bar, BarText, Barcode, BarcodeKind, BarcodeLabel, Bars, CodeError, DataMatrixShape, Ecc,
+        FinderStyle, Matrix, MatrixCode, MatrixKind, ModuleStyle, Pdf417, QrCode, aztec, barcode,
+        code128_values, data_matrix, data_matrix_codewords, isbn13, issn13, micro_qr,
+        micro_qr_codewords, msi_check, pdf417, pdf417_codewords, qr, qr_codewords, qr_format_bits,
     };
     pub use crate::containers::{
         Accordion, AccordionItem, Collapsible, Grip, List, ListItem, RollingText,

@@ -584,6 +584,38 @@ pub static ENTRIES: &[Entry] = &[
         "hidden reveal text",
         &["Spoiler"],
     ),
+    e(
+        "qr-code",
+        "QrCode",
+        Group::Content,
+        "A QR code of a value, with module styles, a centre picture and a caption.",
+        "qr scan camera two dimensional",
+        &["QrCode"],
+    ),
+    e(
+        "matrix-code",
+        "MatrixCode",
+        Group::Content,
+        "Data Matrix, Micro QR, Aztec and PDF417 codes.",
+        "datamatrix aztec pdf417 micro qr scan",
+        &["MatrixCode"],
+    ),
+    e(
+        "barcode",
+        "Barcode",
+        Group::Content,
+        "Linear barcodes with their digits and guard bars.",
+        "ean upc code128 code39 itf codabar isbn scan",
+        &["Barcode"],
+    ),
+    e(
+        "barcode-label",
+        "BarcodeLabel",
+        Group::Content,
+        "A product label: name, price and barcode.",
+        "price tag shelf product",
+        &["BarcodeLabel"],
+    ),
     // Navigation
     e(
         "smart-link",
