@@ -491,6 +491,16 @@ pub use mega_menu::{MegaCard, MegaGroup, MegaLink, MegaMenu, MegaMenuModel, Mega
 pub use menubar::{Menubar, MenubarMenu, MenubarModel};
 pub use meter::LinearGauge;
 pub use meter::{GaugeLabels, filled_ticks};
+pub use micro::{
+    ActionButton, ActionLabels, ActionState, CallButton, CallLabels, CallState, CartButton,
+    CartLabels, ClapButton, ClapLabels, ConnectButton, ConnectLabels, ConnectState, CooldownModel,
+    FollowButton, FollowLabels, GenerateButton, GenerateLabels, IconSwapButton, LikeButton,
+    MergeButton, MergeLabels, MergeState, PromoCode, PromoLabels, PromoModel, PromoStatus,
+    PulseModel, QuantityStepper, RecordButton, RecordLabels, RefreshButton, ResendButton,
+    ResendLabels, RestModel, RevealKey, RevealKeyLabels, RevealKeyModel, SortButton, SortLabels,
+    SortState, SpinModel, StepperLabels, UndoButton, UndoLabels, Vote, VoteButtons, VoteLabels,
+    clock_words, short_count, step_quantity,
+};
 pub use motion_kit::{
     CardStack, DrilldownAction, DrilldownPanel, DrilldownView, ExpandableToolbar, OrbitDiagram,
     OrbitNode, PopoverForm, PopoverFormOption, PopoverFormState, StackCardItem, ToolbarSection,
@@ -739,6 +749,16 @@ pub mod primitives {
     pub use crate::mask::{Mask, MaskShape, mask_stops};
     pub use crate::math::Math;
     pub use crate::menubar::{Menubar, MenubarMenu, MenubarModel};
+    pub use crate::micro::{
+        ActionButton, ActionLabels, ActionState, CallButton, CallLabels, CallState, CartButton,
+        CartLabels, ClapButton, ClapLabels, ConnectButton, ConnectLabels, ConnectState,
+        CooldownModel, FollowButton, FollowLabels, GenerateButton, GenerateLabels, IconSwapButton,
+        LikeButton, MergeButton, MergeLabels, MergeState, PromoCode, PromoLabels, PromoModel,
+        PromoStatus, PulseModel, QuantityStepper, RecordButton, RecordLabels, RefreshButton,
+        ResendButton, ResendLabels, RestModel, RevealKey, RevealKeyLabels, RevealKeyModel,
+        SortButton, SortLabels, SortState, SpinModel, StepperLabels, UndoButton, UndoLabels, Vote,
+        VoteButtons, VoteLabels, clock_words, short_count, step_quantity,
+    };
     pub use crate::nav::{
         Nav, NavDensity, NavGroup, NavItem, NavModel, NavVariant, select_nav_href,
     };
