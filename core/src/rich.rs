@@ -65,7 +65,7 @@ impl Families {
         }
     }
 
-    fn list(&self, family: Family) -> &'static str {
+    pub(crate) fn list(&self, family: Family) -> &'static str {
         match family {
             Family::Text => self.text,
             Family::Serif => self.serif,

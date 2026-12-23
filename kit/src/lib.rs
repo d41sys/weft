@@ -671,6 +671,12 @@ pub use templates::{
 };
 pub use terminal::{Terminal, TerminalLine, TerminalModel};
 pub use text_input::{TextInput, Textarea};
+pub use text_motion::{
+    CurveShape, CurvedText, DecorLook, DecorText, FitText, NearEffect, NearModel, NearText,
+    ReadingText, RotatingWord, RotatingWordLabels, RotatingWordModel, SwapWay, TextMark,
+    TextMarkKind, TextReveal, TextRevealStyle, TextRevealUnit, TextSwap, curve_place, fit_size,
+    near_strength, reading_index, text_stagger,
+};
 pub use theme_switcher::ThemeSwitcher;
 pub use tile_map::{
     BundledTiles, Cluster, MapView, TILE_SIZE, TileId, TileMap, cluster, lonlat_to_px,
@@ -857,6 +863,12 @@ pub mod primitives {
     };
     pub use crate::tag::{Tag, TagSize, WorkflowState};
     pub use crate::teaching_bubble::TeachingBubble;
+    pub use crate::text_motion::{
+        CurveShape, CurvedText, DecorLook, DecorText, FitText, NearEffect, NearModel, NearText,
+        ReadingText, RotatingWord, RotatingWordLabels, RotatingWordModel, SwapWay, TextMark,
+        TextMarkKind, TextReveal, TextRevealStyle, TextRevealUnit, TextSwap, curve_place, fit_size,
+        near_strength, reading_index, text_stagger,
+    };
     pub use crate::titlebar::WindowTitlebar;
     pub use crate::toast::{Toast, ToastPlace, ToastStack, Toasts};
     pub use crate::toolbar::{Toolbar, ToolbarItem};
