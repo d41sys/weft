@@ -678,6 +678,23 @@ pub use split::{Split, SplitAxis, SplitModel, SplitStyle};
 pub use split_button::SplitButton;
 pub use status_bar::{StatusBar, StatusBarItem};
 pub use status_indicator::{StatusIndicator, StatusSize, StatusState};
+pub use storefront::{
+    ActivityEntry, ActivityFeed, AgentStep, AgentStepLabels, AgentSteps, AnnouncementBar,
+    AnnouncementLabels, AnswerActions, AnswerLabels, ApprovalCard, ApprovalLabels, BoardingPass,
+    CardBrand, CardFace, CartLine, CartList, CartListLabels, ChecklistItem, ChecklistLabels,
+    CheckoutLabels, CheckoutStep, CheckoutSteps, ContextGauge, Coupon, CouponLabels, DiffFile,
+    DiffSummary, DiffSummaryLabels, FaqBlock, FaqEntry, GiftCard, InviteBlock, InviteLabels,
+    Invitee, Metric, MetricGrid, ModelOption, ModelPicker, ModelPickerModel, Money, NewsletterForm,
+    NewsletterLabels, NewsletterState, OnboardingChecklist, OrderRow, OrderStage, OrderSummary,
+    OrderTracker, PassField, PayMethod, PaymentCard, PaymentCardLabels, PaymentMethods, PlanCard,
+    PlanLabels, ProductCard, ProductCardLabels, ProductColor, ProductGallery, ProductGalleryLabels,
+    ProductGalleryModel, ProfileHeader, ProfileStat, PromptSuggestions, Quote, QuoteCard,
+    QuoteCarousel, QuoteCarouselLabels, QuoteWall, QuoteWallModel, Receipt, ReceiptLine,
+    ReviewCard, ReviewCardLabels, ReviewScore, ReviewScoreLabels, RunStep, SaleCountdown,
+    SaleLabels, SiteStep, SourceLink, SourceStack, StatFigure, StatsBand, StepsBlock, StockLabels,
+    StockLevel, TeamGrid, TeamPerson, TicketStub, Verdict, VoiceOrb, VoiceOrbState, card_groups,
+    countdown_parts, looks_like_email, review_average,
+};
 pub use strength::{PasswordStrength, Spoiler, StrengthScore};
 pub use studio_collab::{
     MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
@@ -1237,6 +1254,24 @@ pub mod modules {
     pub use crate::social::{
         ShareButton, ShareTarget, ShareVia, SocialLink, SocialLinks, encode_uri_component,
         share_intent,
+    };
+    pub use crate::storefront::{
+        ActivityEntry, ActivityFeed, AgentStep, AgentStepLabels, AgentSteps, AnnouncementBar,
+        AnnouncementLabels, AnswerActions, AnswerLabels, ApprovalCard, ApprovalLabels,
+        BoardingPass, CardBrand, CardFace, CartLine, CartList, CartListLabels, ChecklistItem,
+        ChecklistLabels, CheckoutLabels, CheckoutStep, CheckoutSteps, ContextGauge, Coupon,
+        CouponLabels, DiffFile, DiffSummary, DiffSummaryLabels, FaqBlock, FaqEntry, GiftCard,
+        InviteBlock, InviteLabels, Invitee, Metric, MetricGrid, ModelOption, ModelPicker,
+        ModelPickerModel, Money, NewsletterForm, NewsletterLabels, NewsletterState,
+        OnboardingChecklist, OrderRow, OrderStage, OrderSummary, OrderTracker, PassField,
+        PayMethod, PaymentCard, PaymentCardLabels, PaymentMethods, PlanCard, PlanLabels,
+        ProductCard, ProductCardLabels, ProductColor, ProductGallery, ProductGalleryLabels,
+        ProductGalleryModel, ProfileHeader, ProfileStat, PromptSuggestions, Quote, QuoteCard,
+        QuoteCarousel, QuoteCarouselLabels, QuoteWall, QuoteWallModel, Receipt, ReceiptLine,
+        ReviewCard, ReviewCardLabels, ReviewScore, ReviewScoreLabels, RunStep, SaleCountdown,
+        SaleLabels, SiteStep, SourceLink, SourceStack, StatFigure, StatsBand, StepsBlock,
+        StockLabels, StockLevel, TeamGrid, TeamPerson, TicketStub, Verdict, VoiceOrb,
+        VoiceOrbState, card_groups, countdown_parts, looks_like_email, review_average,
     };
     pub use crate::studio_collab::{
         MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
