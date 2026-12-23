@@ -5,6 +5,12 @@ struct Surface {
     color: vec4f,
 }
 
+// Where a corner of the mesh goes and the way it faces there.
+struct Placed {
+    at: vec3f,
+    normal: vec3f,
+}
+
 struct WeftVertex {
     @builtin(position) position: vec4f,
     @location(0) at: vec3f,
@@ -18,7 +24,8 @@ fn weft_vertex(
     @location(1) normal: vec3f,
     @location(2) color: vec4f,
 ) -> WeftVertex {
-    return WeftVertex(frame.camera * vec4f(at, 1.0), at, normal, color);
+    let to = place(at, normal);
+    return WeftVertex(frame.camera * vec4f(to.at, 1.0), to.at, to.normal, color);
 }
 
 @fragment

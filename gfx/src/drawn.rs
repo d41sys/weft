@@ -132,8 +132,19 @@ impl Shader {
     /// colour of a point: `s.at` is where it is, `s.normal` the way it faces (length 1) and
     /// `s.color` the colour of the mesh there. It can also read `frame.eye` and `frame.light`
     /// (`xyz` the direction to the light, `w` the ambient light).
+    ///
+    /// A source with `fn place(at: vec3f, normal: vec3f) -> Placed` also moves the corners of the
+    /// mesh, `Placed(at, normal)` being where one goes and the way it then faces: a mesh that
+    /// turns or bends on `frame.time`.
     pub fn surface(source: &str) -> Result<Shader, ShaderError> {
-        Shader::checked(source, Kind::Mesh, include_str!("shaders/drawn_mesh.wgsl"))
+        // A surface that does not say where a corner goes leaves it where the mesh has it.
+        let stays = if source.contains("fn place(") {
+            ""
+        } else {
+            "fn place(at: vec3f, normal: vec3f) -> Placed { return Placed(at, normal); }\n"
+        };
+        let entry = format!("{stays}{}", include_str!("shaders/drawn_mesh.wgsl"));
+        Shader::checked(source, Kind::Mesh, &entry)
     }
 
     /// A shader that draws an element again from its own picture. `source` has
