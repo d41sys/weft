@@ -1852,6 +1852,8 @@ pub static ENTRIES: &[Entry] = &[
         "A picture that goes all the way round, looked at by dragging.",
         "360 panorama pan",
         &["PanoramaView"],
+    ),
+    e(
         "pull-to-refresh",
         "PullToRefresh",
         Group::Scrolling,
@@ -2019,6 +2021,8 @@ pub static ENTRIES: &[Entry] = &[
         "Line icons that each make the one movement in their nature.",
         "animated icon bell trash gear heart download hover loop toggle",
         &["MovingIcon"],
+    ),
+    e(
         "swipe-actions",
         "SwipeActions",
         Group::Motion,
