@@ -114,6 +114,7 @@ fn layered(x: f32) -> DisplayList {
             transform: Projective::IDENTITY,
             blend: BlendMode::Normal,
             filters: Vec::new(),
+            effect: None,
             backdrop: Vec::new(),
         }),
         rect(x, Color::new(0.8, 0.2, 0.2, 1.0)),

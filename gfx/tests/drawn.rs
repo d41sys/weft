@@ -8,10 +8,10 @@ use std::pin::pin;
 use std::sync::Arc;
 use std::task::{Context, Poll, Waker};
 
-use weft_base::{Color, Radii, Rect, Size};
+use weft_base::{BlendMode, Color, Projective, Radii, Rect, Size};
 use weft_gfx::{
-    Cmd, DisplayList, DrawSpec, DrawTarget, Drawing, GpuMesh, ImageData, MeshView, Renderer,
-    RgbaImage, Shader, Vertex,
+    Cmd, DisplayList, DrawSpec, DrawTarget, Drawing, GpuMesh, ImageData, Layer, LayerEffect,
+    MeshView, Renderer, RgbaImage, Shader, Vertex,
 };
 use weft_text::FontSystem;
 
@@ -323,4 +323,80 @@ fn one_shader_draws_on_two_devices() {
         near(px(&a.draw(&img), 5, 5), [want, 0, 0]);
         near(px(&b.draw(&img), 5, 5), [want, 0, 0]);
     }
+}
+
+/// A red and a blue square, 20 px each, side by side from (`x`, 10), in a layer of `effect`.
+fn squares(x: f32, effect: Option<LayerEffect>) -> DisplayList {
+    let square = |x: f32, color| Cmd::Rect {
+        rect: Rect::new(x, 10.0, 20.0, 20.0),
+        radii: Radii::ZERO,
+        paint: weft_gfx::Paint::Solid(color),
+    };
+    DisplayList {
+        cmds: vec![
+            Cmd::PushLayer(Layer {
+                id: 1,
+                bounds: Rect::new(x, 10.0, 40.0, 20.0),
+                radii: Radii::ZERO,
+                opacity: 1.0,
+                transform: Projective::IDENTITY,
+                blend: BlendMode::Normal,
+                filters: Vec::new(),
+                effect: effect.map(Box::new),
+                backdrop: Vec::new(),
+            }),
+            square(x, Color::rgba8(255, 0, 0, 255)),
+            square(x + 20.0, Color::rgba8(0, 0, 255, 255)),
+            Cmd::PopLayer,
+        ],
+        clear: Color::BLACK,
+        size: Size::new(64.0, 64.0),
+        scale: 1.0,
+    }
+}
+
+#[test]
+fn an_effect_draws_a_layer_again_from_its_own_picture() {
+    let Some(mut rig) = rig() else { return };
+    let mirror = Shader::effect(
+        "fn paint(at: vec2f) -> vec4f {
+             let c = content(vec2f(frame.size.x - at.x, at.y));
+             return vec4f(c.rgb, c.a * (1.0 - progress()) * value(0));
+         }",
+    )
+    .expect("the shader is right");
+    let effect = |x: f32, progress: f32| LayerEffect {
+        shader: mirror.clone(),
+        values: vec![1.0],
+        time: 0.0,
+        progress,
+        rect: Rect::new(x, 10.0, 40.0, 20.0),
+    };
+    let mut show = |list: &DisplayList| {
+        rig.renderer
+            .render_to_image(&rig.device, &rig.queue, &mut FontSystem::new(), list)
+    };
+    let plain = show(&squares(12.0, None));
+    let turned = show(&squares(12.0, Some(effect(12.0, 0.0))));
+    let gone = show(&squares(12.0, Some(effect(12.0, 1.0))));
+    assert_eq!(px(&plain, 14, 20), [255, 0, 0]);
+    assert_eq!(
+        px(&turned, 14, 20),
+        [0, 0, 255],
+        "the far end is drawn here"
+    );
+    assert_eq!(px(&turned, 50, 20), [255, 0, 0]);
+    assert_eq!(px(&turned, 12, 10), [0, 0, 255], "up to its very corner");
+    assert_eq!(px(&turned, 8, 20), [0, 0, 0], "and nothing outside");
+    assert_eq!(px(&gone, 14, 20), [0, 0, 0]);
+}
+
+#[test]
+fn an_effect_takes_no_shader_that_is_none_and_reads_only_what_there_is() {
+    assert!(Shader::picture("fn paint(at: vec2f) -> vec4f { return content(at); }").is_err());
+    let more = "@group(0) @binding(3) var other: sampler;
+                fn paint(at: vec2f) -> vec4f { return content(at); }";
+    assert!(Shader::effect(more).is_err());
+    let effect = Shader::effect("fn paint(at: vec2f) -> vec4f { return content(at); }");
+    assert!(effect.expect("it is right").is_effect());
 }

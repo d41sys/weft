@@ -3493,6 +3493,8 @@ impl RuntimeCore {
             perspective: p.perspective,
             transform_origin: p.transform_origin,
             opacity: p.opacity.clamp(0.0, 1.0),
+            blur: p.blur,
+            effect: p.effect.as_deref().map_or(0.0, |e| e.progress),
             radius: p.radii,
             fill: paint::fill_target(n, disabled),
             border: paint::border_target(n, disabled),
@@ -3547,6 +3549,7 @@ impl RuntimeCore {
                 || n.props.enter.is_some()
                 || n.props.exit.is_some()
                 || n.props.reveal.is_some()
+                || n.shaken
         };
         let carry = std::mem::take(&mut self.eased_only);
         if !self.nodes.iter().any(moves) {
@@ -3594,6 +3597,9 @@ impl RuntimeCore {
                 a.carry(&t);
             }
             a.go(&t, n.props.animate, reduced);
+            if std::mem::take(&mut n.shaken) && !reduced {
+                a.shake();
+            }
             match pose {
                 Some((look, motion)) => a.go_away(&look, motion, reduced),
                 None => {
@@ -3604,7 +3610,7 @@ impl RuntimeCore {
         }
         self.shared_from.clear();
         for n in &mut self.nodes {
-            if !moves(n) {
+            if !moves(n) && !n.anim.as_ref().is_some_and(|a| a.settling()) {
                 n.anim = None;
             }
         }

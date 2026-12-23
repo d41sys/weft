@@ -51,6 +51,7 @@ fn blurred() -> DisplayList {
         transform: Projective::IDENTITY,
         blend: BlendMode::Normal,
         filters: Vec::new(),
+        effect: None,
         backdrop: vec![Filter::Blur(16.0)],
     }));
     cmds.push(Cmd::PopLayer);

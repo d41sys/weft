@@ -32,7 +32,8 @@ use weft_base::{BlendMode, Color, Edges, Filter, Point, Projective, Radii, Rect,
 use weft_text::{FontSystem, TextLayout};
 
 pub use crate::drawn::{
-    DrawSpec, DrawTarget, Drawing, GpuMesh, MeshView, SHADER_VALUES, Shader, ShaderError, Vertex,
+    DrawSpec, DrawTarget, Drawing, GpuMesh, LayerEffect, MeshView, SHADER_VALUES, Shader,
+    ShaderError, Vertex,
 };
 pub use crate::path::{Cap, Dash, FillRule, Join, Path, Seg, Stroke, Trim};
 pub use crate::timing::{FrameTimer, GpuTiming};
@@ -264,6 +265,8 @@ pub struct Layer {
     pub blend: BlendMode,
     /// Filter chain applied to the layer's rendered content.
     pub filters: Vec<Filter>,
+    /// Draws the layer's picture again with a shader, before the filters.
+    pub effect: Option<Box<LayerEffect>>,
     /// Filter chain applied to the backdrop behind `bounds`.
     pub backdrop: Vec<Filter>,
 }
@@ -1129,6 +1132,23 @@ impl Renderer {
                         depth_or_array_layers: 1,
                     },
                 ),
+                Step::Effect {
+                    effect,
+                    picture,
+                    src,
+                    dst,
+                } => {
+                    effect.encode(
+                        &self.gpu.renderer,
+                        device,
+                        queue,
+                        encoder,
+                        *picture,
+                        &self.pool.get(*src).view,
+                        &self.pool.get(*dst).view,
+                    );
+                    calls += 1;
+                }
                 Step::Pass {
                     target,
                     clear,

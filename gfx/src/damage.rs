@@ -187,6 +187,10 @@ impl Tracker {
                     if b.is_empty() {
                         return Rect::ZERO;
                     }
+                    // An effect can draw any part of the layer anywhere in it.
+                    if l.effect.is_some() {
+                        b = l.bounds;
+                    }
                     b = l.transform.map_rect(&b.outset(filters::outset(&l.filters)));
                 }
             }
@@ -687,6 +691,7 @@ mod tests {
                 transform: Projective::IDENTITY,
                 blend: weft_base::BlendMode::Normal,
                 filters: Vec::new(),
+                effect: None,
                 backdrop: vec![crate::Filter::Blur(8.0)],
             }),
             Cmd::PopLayer,
@@ -733,6 +738,7 @@ mod tests {
                     transform: Projective::IDENTITY,
                     blend: weft_base::BlendMode::Normal,
                     filters: Vec::new(),
+                    effect: None,
                     backdrop: vec![crate::Filter::Blur(8.0)],
                 }),
                 Cmd::PopLayer,
@@ -807,6 +813,7 @@ mod tests {
                     },
                     blend: weft_base::BlendMode::Normal,
                     filters: Vec::new(),
+                    effect: None,
                     backdrop: vec![crate::Filter::Blur(8.0)],
                 }),
                 Cmd::PopLayer,

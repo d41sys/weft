@@ -79,6 +79,10 @@ struct Look {
     rect: Rect,
     xf: Projective,
     opacity: f32,
+    /// Standard deviation of the blur of the element, in px.
+    blur: f32,
+    /// How far the element's shader has taken it, 0 to 1.
+    effect: f32,
     radius: [f32; 4],
     fill: Option<Color>,
     border: Option<Color>,
@@ -95,6 +99,8 @@ fn look(n: &Node, dark: bool, disabled: bool) -> Look {
             rect,
             xf,
             opacity: a.opacity(),
+            blur: a.blur(),
+            effect: a.effect(),
             radius: a.radius(),
             fill: a.fill(),
             border: a.border(),
@@ -105,6 +111,8 @@ fn look(n: &Node, dark: bool, disabled: bool) -> Look {
             rect,
             xf,
             opacity: p.opacity,
+            blur: p.blur,
+            effect: p.effect.as_deref().map_or(0.0, |e| e.progress),
             radius: p.radii,
             fill: fill_target(n, disabled),
             border: border_target(n, disabled),
@@ -113,6 +121,9 @@ fn look(n: &Node, dark: bool, disabled: bool) -> Look {
         },
     }
 }
+
+/// A blur under this, in px, cannot be seen: the end of a motion does not keep a layer.
+const MIN_BLUR: f32 = 0.05;
 
 /// Radii from `[top left, top right, bottom right, bottom left]`.
 fn corners([tl, tr, br, bl]: [f32; 4]) -> Radii {
@@ -788,13 +799,21 @@ fn visual_bounds(nodes: &[Node], i: usize) -> Rect {
         );
         r = r.union(&sh);
     }
+    if let Some(e) = n.props.effect.as_deref() {
+        r = r.union(&rect.outset(e.reach));
+    }
     if !n.clips() {
         for &c in n
             .children
             .iter()
             .filter(|&&c| nodes[c].props.overlay.is_none())
         {
-            let b = visual_bounds(nodes, c);
+            // What a child's own blur spreads is drawn too.
+            let c_blur = nodes[c]
+                .anim
+                .as_ref()
+                .map_or(nodes[c].props.blur, |a| a.blur());
+            let b = visual_bounds(nodes, c).outset(3.0 * c_blur);
             let (_, xf) = nodes[c].shape();
             let b = if xf.is_identity() { b } else { xf.map_rect(&b) };
             r = r.union(&moved(b, n.shift.0 as f32, n.shift.1 as f32));
@@ -970,9 +989,15 @@ fn open(
     } else {
         1.0
     };
-    let layer = opacity < 1.0 || !look.xf.is_identity() || p.blend != BlendMode::Normal;
+    let blur = look.blur > MIN_BLUR;
+    let effect = p.effect.as_deref().filter(|e| e.draws(look.effect));
+    let layer = opacity < 1.0
+        || !look.xf.is_identity()
+        || p.blend != BlendMode::Normal
+        || blur
+        || effect.is_some();
     // A layer for opacity alone that holds one shape is that shape drawn fainter (`faded`).
-    let fades = look.xf.is_identity() && p.blend == BlendMode::Normal;
+    let fades = look.xf.is_identity() && p.blend == BlendMode::Normal && !blur && effect.is_none();
     let here = if layer { (0.0, 0.0) } else { eff_off };
     let (dx, dy) = (here.0 as f32, here.1 as f32);
     let rect = moved(look.rect, dx, dy);
@@ -996,6 +1021,7 @@ fn open(
                 transform: if layer { xf } else { Projective::IDENTITY },
                 blend: BlendMode::DestinationOut,
                 filters: Vec::new(),
+                effect: None,
                 backdrop: Vec::new(),
             }));
             cmds.push(Cmd::Rect {
@@ -1023,6 +1049,7 @@ fn open(
             transform: if layer { xf } else { Projective::IDENTITY },
             blend: BlendMode::Normal,
             filters: Vec::new(),
+            effect: None,
             backdrop: vec![Filter::Blur(p.backdrop_blur)],
         }));
         cmds.push(Cmd::PopLayer);
@@ -1036,7 +1063,12 @@ fn open(
             opacity,
             transform: xf,
             blend: p.blend,
-            filters: Vec::new(),
+            filters: if blur {
+                vec![Filter::Blur(look.blur)]
+            } else {
+                Vec::new()
+            },
+            effect: effect.map(|e| e.layer(rect, look.effect, n.played)),
             backdrop: Vec::new(),
         }));
     }
@@ -1273,6 +1305,7 @@ fn open(
                 transform: Projective::IDENTITY,
                 blend: BlendMode::Normal,
                 filters: Vec::new(),
+                effect: None,
                 backdrop: Vec::new(),
             }));
             (sh, bounds)
@@ -1291,6 +1324,7 @@ fn open(
                 transform: Projective::IDENTITY,
                 blend: BlendMode::DestinationIn,
                 filters: Vec::new(),
+                effect: None,
                 backdrop: Vec::new(),
             }));
             sheen_mask(sh, layout, origin, bounds, n.anim.as_deref(), cmds);

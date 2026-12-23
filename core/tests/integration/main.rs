@@ -21,6 +21,7 @@ mod dnd;
 mod drawn;
 mod ease_height;
 mod ease_width;
+mod effect;
 mod field;
 mod files_out;
 mod find;

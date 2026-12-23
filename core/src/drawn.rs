@@ -6,7 +6,8 @@ use std::sync::Arc;
 
 use weft_base::Rect;
 use weft_gfx::{
-    Cmd, DrawSpec, DrawTarget, Drawing, GpuMesh, ImageData, MeshView, SHADER_VALUES, Shader,
+    Cmd, DrawSpec, DrawTarget, Drawing, GpuMesh, ImageData, LayerEffect, MeshView, SHADER_VALUES,
+    Shader,
 };
 
 use crate::Role;
@@ -21,6 +22,39 @@ pub(crate) struct DrawnSpec {
     pub draw: DrawSpec,
     /// `frame.time` runs.
     pub plays: bool,
+}
+
+/// The shader that draws an element again from its own picture.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct EffectSpec {
+    shader: Shader,
+    values: Vec<f32>,
+    /// `frame.time` runs.
+    pub plays: bool,
+    /// How far the view says it has gone, 0 to 1.
+    pub progress: f32,
+    /// How far outside the element it draws, in px.
+    pub reach: f32,
+    /// It draws only while the progress is not 0.
+    away: bool,
+}
+
+impl EffectSpec {
+    /// Whether it draws at `progress`.
+    pub fn draws(&self, progress: f32) -> bool {
+        !self.away || progress > 0.0
+    }
+
+    /// What the renderer draws an element of `rect` with.
+    pub fn layer(&self, rect: Rect, progress: f32, time: f64) -> Box<LayerEffect> {
+        Box::new(LayerEffect {
+            shader: self.shader.clone(),
+            values: self.values.clone(),
+            time: time as f32,
+            progress,
+            rect,
+        })
+    }
 }
 
 /// The picture an element last drew, and what of.
@@ -69,8 +103,8 @@ pub(crate) type DrawnCell = RefCell<Drawn>;
 #[track_caller]
 pub fn shader<S>(shader: &Shader) -> El<S> {
     assert!(
-        !shader.is_surface(),
-        "a surface shader is for a `mesh`: `mesh(..).surface(..)`"
+        !shader.is_surface() && !shader.is_effect(),
+        "a surface shader is for a `mesh`, an effect for `El::effect`"
     );
     drawn(DrawSpec {
         shader: shader.clone(),
@@ -99,20 +133,95 @@ fn drawn<S>(draw: DrawSpec) -> El<S> {
 }
 
 impl<S> El<S> {
+    /// Draws the element, with what is in it, again from its own picture by `shader`
+    /// ([`Shader::effect`]): a ripple, a dissolve, a lens. The shader reads the picture with
+    /// `content(at)`, and `progress()` moves as `effect_progress` and
+    /// [`Transition::effect`](crate::Transition::effect) say. The numbers of `shader_values`
+    /// are its `value(i)`, and with `shader_plays` its `frame.time` runs. The element is laid
+    /// out, pressed and read aloud as if it had none.
+    ///
+    /// ```
+    /// use weft_core::{Motion, Shader, Transition, text};
+    ///
+    /// let wipe = Shader::effect(
+    ///     "fn paint(at: vec2f) -> vec4f {
+    ///          let c = content(at);
+    ///          return vec4f(c.rgb, c.a * step(progress(), at.x / frame.size.x));
+    ///      }",
+    /// )
+    /// .expect("the shader is right");
+    /// let _note = text::<()>("Gone from the left")
+    ///     .effect(&wipe)
+    ///     .effect_only_away()
+    ///     .exit(Transition::new(Motion::ease(0.4)).effect(1.0));
+    /// ```
+    ///
+    /// # Panics
+    ///
+    /// When `shader` is not an effect.
+    #[track_caller]
+    pub fn effect(mut self, shader: &Shader) -> Self {
+        assert!(shader.is_effect(), "`effect` takes a `Shader::effect`");
+        self.p().effect = Some(Box::new(EffectSpec {
+            shader: shader.clone(),
+            values: Vec::new(),
+            plays: false,
+            progress: 0.0,
+            reach: 0.0,
+            away: false,
+        }));
+        self
+    }
+
+    #[track_caller]
+    fn effect_spec(&mut self, method: &str) -> &mut EffectSpec {
+        match self.p().effect.as_deref_mut() {
+            Some(e) => e,
+            None => panic!("`{method}` is for an element with an `effect`"),
+        }
+    }
+
+    /// For an element with an `effect`: what `progress()` gives, 0 by default. With `animate`
+    /// it moves to a new value without running the view.
+    #[track_caller]
+    pub fn effect_progress(mut self, progress: f32) -> Self {
+        self.effect_spec("effect_progress").progress = if progress.is_finite() {
+            progress.clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        self
+    }
+
+    /// For an element with an `effect`: how far outside of the element, in px, it can draw.
+    #[track_caller]
+    pub fn effect_reach(mut self, px: f32) -> Self {
+        self.effect_spec("effect_reach").reach = px.max(0.0);
+        self
+    }
+
+    /// For an element with an `effect`: it draws only while `progress()` is not 0, so the
+    /// element costs nothing more while it rests on the screen.
+    #[track_caller]
+    pub fn effect_only_away(mut self) -> Self {
+        self.effect_spec("effect_only_away").away = true;
+        self
+    }
+
     #[track_caller]
     fn drawn_spec(&mut self, method: &str) -> &mut DrawnSpec {
         match self.p().drawn.as_deref_mut() {
             Some(d) => d,
-            None => panic!("`{method}` is for a `shader` or a `mesh`"),
+            None => panic!("`{method}` is for a `mesh`"),
         }
     }
 
-    /// For a `shader` or a `mesh`: the numbers its shader reads with `value(0)`, `value(1)` and
+    /// For a `shader`, a `mesh` or an element with an `effect`: the numbers its shader reads with `value(0)`, `value(1)` and
     /// so on, 64 at most. New numbers draw it again; they do not compile it again.
     ///
     /// # Panics
     ///
-    /// When there are more than 64, or the element is neither.
+    /// When there are more than 64, or no shader draws the element.
     #[track_caller]
     pub fn shader_values(mut self, values: impl IntoIterator<Item = f32>) -> Self {
         let values: Vec<f32> = values.into_iter().collect();
@@ -121,20 +230,30 @@ impl<S> El<S> {
             "a shader takes {SHADER_VALUES} values, not {}",
             values.len()
         );
-        self.drawn_spec("shader_values").draw.values = values;
+        let p = self.p();
+        match (&mut p.drawn, &mut p.effect) {
+            (Some(d), _) => d.draw.values = values,
+            (None, Some(e)) => e.values = values,
+            (None, None) => panic!("`shader_values` is for what a shader draws"),
+        }
         self
     }
 
-    /// For a `shader` or a `mesh`: whether `frame.time` runs, in seconds since the element was
+    /// For a `shader`, a `mesh` or an element with an `effect`: whether `frame.time` runs, in seconds since the element was
     /// first shown. It is drawn at every frame then, without running the view. It is held while
     /// it cannot be seen or the window is hidden, and stays at 0 under reduced motion.
     ///
     /// # Panics
     ///
-    /// When the element is neither.
+    /// When no shader draws the element.
     #[track_caller]
     pub fn shader_plays(mut self, plays: bool) -> Self {
-        self.drawn_spec("shader_plays").plays = plays;
+        let p = self.p();
+        match (&mut p.drawn, &mut p.effect) {
+            (Some(d), _) => d.plays = plays,
+            (None, Some(e)) => e.plays = plays,
+            (None, None) => panic!("`shader_plays` is for what a shader draws"),
+        }
         self
     }
 

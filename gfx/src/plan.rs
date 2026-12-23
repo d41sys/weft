@@ -13,6 +13,7 @@ use weft_base::{BlendMode, Color, Edges, Point, Projective, Radii, Rect, Size, T
 use weft_text::{FontSystem, GlyphRasterKey, TextLayout};
 
 use crate::atlas::{Atlas, Images};
+use crate::drawn::{LayerEffect, LayerPicture};
 use crate::filters::{self, ColorMatrix, Step as Fx};
 use crate::gpu::{
     ClipSet, CompInst, FxInst, GlyphInst, Gpu, ImageInst, MAX_CLIPS, Pipe, Pool, PrimInst,
@@ -233,6 +234,12 @@ pub(crate) enum Step {
         y: u32,
         w: u32,
         h: u32,
+    },
+    Effect {
+        effect: Box<LayerEffect>,
+        picture: LayerPicture,
+        src: usize,
+        dst: usize,
     },
 }
 
@@ -1461,6 +1468,7 @@ impl<'a> Planner<'a> {
             transform: Projective::IDENTITY,
             blend: BlendMode::Normal,
             filters: Vec::new(),
+            effect: None,
             backdrop: Vec::new(),
         };
         self.composite_layer(&plain, img, None);
@@ -1479,6 +1487,7 @@ impl<'a> Planner<'a> {
         if l.opacity >= 1.0
             && l.blend == BlendMode::Normal
             && l.filters.is_empty()
+            && l.effect.is_none()
             && l.backdrop.is_empty()
             && identity
         {
@@ -1509,7 +1518,11 @@ impl<'a> Planner<'a> {
                 None => return false,
             }
         };
-        let vis = l.bounds.intersect(&pre.outset(filter_out));
+        // An effect reads its picture anywhere: it is drawn whole.
+        let vis = match l.effect {
+            Some(_) => l.bounds,
+            None => l.bounds.intersect(&pre.outset(filter_out)),
+        };
         if vis.is_empty() {
             return false;
         }
@@ -1576,6 +1589,10 @@ impl<'a> Planner<'a> {
                     ts: f.scale,
                     w: f.w,
                     h: f.h,
+                };
+                let img = match &l.effect {
+                    Some(e) => self.effect_pass(img, e),
+                    None => img,
                 };
                 let plan = filters::plan(&l.filters);
                 let (img, tail) = self.apply_filters(img, &plan, false);
@@ -1664,6 +1681,24 @@ impl<'a> Planner<'a> {
             x1: w as i32,
             y1: h as i32,
         }
+    }
+
+    fn effect_pass(&mut self, img: LayerImage, effect: &LayerEffect) -> LayerImage {
+        let dst = self
+            .pool
+            .alloc(self.device, self.gpu, img.w, img.h, self.frame);
+        self.s.steps.push(Step::Effect {
+            effect: Box::new(effect.clone()),
+            picture: LayerPicture {
+                origin: img.origin,
+                scale: img.ts,
+                size: (img.w, img.h),
+            },
+            src: img.tex,
+            dst,
+        });
+        self.pool.free(img.tex, self.frame);
+        LayerImage { tex: dst, ..img }
     }
 
     fn cm_pass(&mut self, img: LayerImage, m: &ColorMatrix) -> LayerImage {

@@ -291,6 +291,12 @@ pub enum Travel {
     /// No side, between the levels of one thing (a calendar's days, months and years): it
     /// grows in from a little smaller as it fades in.
     Zoom,
+    /// In place, words for words (Save, Saved): the old ones leave upward as the new ones rise,
+    /// both a little out of focus, so the eye reads one thing changing.
+    Swap,
+    /// In place, a glyph for a glyph (play, pause): the old one shrinks out of focus as the new
+    /// one grows into it.
+    Icon,
 }
 
 impl Travel {
@@ -321,11 +327,15 @@ pub fn switch_in<S>(key: impl Into<Key>, travel: Travel, t: &Theme, content: El<
             .along_line()
             .scale(0.98),
         Travel::Zoom => Transition::fade(expand_spring()).scale(0.94),
+        Travel::Swap => Transition::fade(slip_spring()).offset(0.0, 4.0).blur(2.0),
+        Travel::Icon => Transition::fade(slip_spring()).scale(0.4).blur(2.0),
     };
-    content
-        .key(key)
-        .enter(enter)
-        .exit(Transition::fade(quick(t)).scale(0.98))
+    let exit = match travel {
+        Travel::Swap => Transition::fade(quick(t)).offset(0.0, -4.0).blur(2.0),
+        Travel::Icon => Transition::fade(quick(t)).scale(0.4).blur(2.0),
+        _ => Transition::fade(quick(t)).scale(0.98),
+    };
+    content.key(key).enter(enter).exit(exit)
 }
 
 /// What a part tells the app: the state, the window, and what happened.

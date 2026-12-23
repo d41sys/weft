@@ -121,6 +121,8 @@ pub(crate) struct NodeState {
     /// The node came in new (not in the first frame, unless its `enter` loops for ever) and
     /// has an `enter` to play.
     pub entering: bool,
+    /// The view asked for a shake that is not begun.
+    pub shaken: bool,
     /// The view no longer has this node; it stays, drawn and out of reach, while its `exit`
     /// plays. It is out of the layout, and keeps the place it had.
     pub leaving: bool,
@@ -203,6 +205,7 @@ impl Node {
             ease: None,
             ease_w: None,
             entering,
+            shaken: false,
             leaving: false,
             marks: Vec::new(),
             frags: Vec::new(),
@@ -451,6 +454,8 @@ fn paint_eq(a: &Props, b: &Props) -> bool {
         && a.radii == b.radii
         && a.shadows == b.shadows
         && a.opacity == b.opacity
+        && a.blur == b.blur
+        && a.effect == b.effect
         && a.blend == b.blend
         && a.backdrop_blur == b.backdrop_blur
         && a.material == b.material
@@ -718,6 +723,7 @@ impl Recon<'_> {
                     n.paint = None;
                 }
                 n.leaving = false;
+                n.shaken |= n.props.shake != props.shake;
                 n.props = props;
                 let kids = std::mem::take(&mut n.children);
                 (n, kids, dirty)

@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, Weak};
 
 use bytemuck::{Pod, Zeroable};
+use weft_base::{Point, Rect};
 use wgpu::naga;
 
 use crate::{ImageData, NativeTexture, RendererId};
@@ -71,6 +72,7 @@ impl std::error::Error for ShaderError {}
 enum Kind {
     Picture,
     Mesh,
+    Effect,
 }
 
 #[derive(Clone)]
@@ -134,6 +136,22 @@ impl Shader {
         Shader::checked(source, Kind::Mesh, include_str!("shaders/drawn_mesh.wgsl"))
     }
 
+    /// A shader that draws an element again from its own picture. `source` has
+    /// `fn paint(at: vec2f) -> vec4f`, the colour at `at` logical px from the top left of the
+    /// element, and reads the element as it was drawn with `content(at)`, clear outside of it.
+    /// `progress()` is how far the element is from the screen, 0 on it to 1 away from it.
+    pub fn effect(source: &str) -> Result<Shader, ShaderError> {
+        Shader::checked(
+            source,
+            Kind::Effect,
+            concat!(
+                include_str!("shaders/drawn_effect.wgsl"),
+                "\n",
+                include_str!("shaders/drawn_picture.wgsl")
+            ),
+        )
+    }
+
     /// The surface a mesh has unless it is given another: its own colour under one light.
     pub fn lit() -> Shader {
         static LIT: OnceLock<Shader> = OnceLock::new();
@@ -146,6 +164,11 @@ impl Shader {
     /// Whether it is for the surface of a mesh (`surface`) and not for a box (`picture`).
     pub fn is_surface(&self) -> bool {
         self.0.kind == Kind::Mesh
+    }
+
+    /// Whether it draws an element again from its own picture (`effect`).
+    pub fn is_effect(&self) -> bool {
+        self.0.kind == Kind::Effect
     }
 
     fn checked(source: &str, kind: Kind, entry: &str) -> Result<Shader, ShaderError> {
@@ -168,7 +191,8 @@ impl Shader {
             .iter()
             .filter(|(_, v)| v.binding.is_some())
             .count();
-        if resources != 1 || !module.overrides.is_empty() {
+        let given = if kind == Kind::Effect { 3 } else { 1 };
+        if resources != given || !module.overrides.is_empty() {
             return Err(ShaderError {
                 line: None,
                 message: "a shader cannot declare bindings or overrides of its own".into(),
@@ -204,18 +228,37 @@ impl Shader {
             label: Some("weft app shader"),
             source: wgpu::ShaderSource::Wgsl(self.0.source.as_str().into()),
         });
-        let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("weft app shader"),
-            entries: &[wgpu::BindGroupLayoutEntry {
-                binding: 0,
-                visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
-                ty: wgpu::BindingType::Buffer {
+        let entry = |binding, ty| wgpu::BindGroupLayoutEntry {
+            binding,
+            visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
+            ty,
+            count: None,
+        };
+        let entries = [
+            entry(
+                0,
+                wgpu::BindingType::Buffer {
                     ty: wgpu::BufferBindingType::Uniform,
                     has_dynamic_offset: false,
                     min_binding_size: wgpu::BufferSize::new(size_of::<Uniform>() as u64),
                 },
-                count: None,
-            }],
+            ),
+            entry(
+                1,
+                wgpu::BindingType::Texture {
+                    sample_type: wgpu::TextureSampleType::Float { filterable: true },
+                    view_dimension: wgpu::TextureViewDimension::D2,
+                    multisampled: false,
+                },
+            ),
+            entry(
+                2,
+                wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
+            ),
+        ];
+        let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("weft app shader"),
+            entries: &entries[..if self.is_effect() { 3 } else { 1 }],
         });
         let mesh = self.is_surface();
         let vertices = [Some(wgpu::VertexBufferLayout {
@@ -538,6 +581,116 @@ impl Drawing {
             u.light = [v.light[0], v.light[1], v.light[2], v.ambient];
         }
         u
+    }
+}
+
+/// What a [`Layer`](crate::Layer) is drawn again with, from its own picture.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LayerEffect {
+    /// The program, a [`Shader::effect`].
+    pub shader: Shader,
+    /// What `value(i)` gives; those past [`SHADER_VALUES`] are not read.
+    pub values: Vec<f32>,
+    /// What `frame.time` gives, in seconds.
+    pub time: f32,
+    /// What `progress()` gives.
+    pub progress: f32,
+    /// The box of the element, in the space of the layer: `at` counts from its top left and
+    /// `frame.size` is its size. The bounds of the layer can be larger.
+    pub rect: Rect,
+}
+
+/// The picture of a layer: where its first texel is, texels to a logical px, and its size.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct LayerPicture {
+    pub origin: Point,
+    pub scale: f32,
+    pub size: (u32, u32),
+}
+
+impl LayerEffect {
+    /// Draws `src`, a layer's picture, into `dst`, of the same size.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn encode(
+        &self,
+        renderer: &RendererId,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        encoder: &mut wgpu::CommandEncoder,
+        picture: LayerPicture,
+        src: &wgpu::TextureView,
+        dst: &wgpu::TextureView,
+    ) {
+        let mut u = Uniform::zeroed();
+        u.size = [self.rect.w, self.rect.h];
+        u.scale = picture.scale;
+        u.time = self.time;
+        u.eye = [
+            picture.origin.x - self.rect.x,
+            picture.origin.y - self.rect.y,
+            self.progress,
+            0.0,
+        ];
+        u.light = [picture.size.0 as f32, picture.size.1 as f32, 0.0, 0.0];
+        for (to, from) in u.values.iter_mut().zip(&self.values) {
+            *to = *from;
+        }
+        let shader = &self.shader;
+        let Some(built) = shader
+            .0
+            .built
+            .get(renderer, |_| true, || Some(shader.build(device)))
+        else {
+            return;
+        };
+        let uniform = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("weft effect"),
+            size: size_of::<Uniform>() as u64,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        queue.write_buffer(&uniform, 0, bytemuck::bytes_of(&u));
+        let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
+            label: Some("weft effect"),
+            mag_filter: wgpu::FilterMode::Linear,
+            min_filter: wgpu::FilterMode::Linear,
+            ..Default::default()
+        });
+        let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("weft effect"),
+            layout: &built.layout,
+            entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: uniform.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: wgpu::BindingResource::TextureView(src),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 2,
+                    resource: wgpu::BindingResource::Sampler(&sampler),
+                },
+            ],
+        });
+        let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            label: Some("weft effect"),
+            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                view: dst,
+                depth_slice: None,
+                resolve_target: None,
+                ops: wgpu::Operations {
+                    load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
+                    store: wgpu::StoreOp::Store,
+                },
+            })],
+            ..Default::default()
+        });
+        pass.set_scissor_rect(0, 0, picture.size.0, picture.size.1);
+        pass.set_pipeline(&built.pipeline);
+        pass.set_bind_group(0, &bind, &[]);
+        pass.draw(0..3, 0..1);
     }
 }
 

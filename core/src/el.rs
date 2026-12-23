@@ -689,6 +689,10 @@ pub(crate) struct Props {
     /// Drawn in this order, the first on top.
     pub shadows: Vec<Shadow>,
     pub opacity: f32,
+    /// The element and what is in it are blurred, a standard deviation in px.
+    pub blur: f32,
+    /// The shader that draws the element again from its own picture.
+    pub effect: Option<Box<crate::drawn::EffectSpec>>,
     /// The box and what is in it are blended with what is behind them by this mode.
     pub blend: BlendMode,
     /// What is behind the box is blurred by this much (a standard deviation, in px) before the
@@ -765,6 +769,8 @@ pub(crate) struct Props {
     pub ease_height: Option<Motion>,
     /// The width of the element in the layout eases to the width it asks for.
     pub ease_width: Option<Motion>,
+    /// Another number than the last one shakes the element once.
+    pub shake: u64,
     pub enter: Option<Transition>,
     pub exit: Option<Transition>,
     /// The columns of a grid (see `El::grid`); `None` for a flex box.
@@ -945,6 +951,8 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             shadows: Vec::new(),
             opacity: 1.0,
             blend: BlendMode::Normal,
+            blur: 0.0,
+            effect: None,
             backdrop_blur: 0.0,
             theme: None,
             material: None,
@@ -991,6 +999,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             shared: None,
             ease_height: None,
             ease_width: None,
+            shake: 0,
             enter: None,
             exit: None,
             grid: None,
@@ -1681,6 +1690,14 @@ impl<S> El<S> {
         self
     }
 
+    /// Blurs the element and what is in it by a standard deviation of `radius` px, 0 by
+    /// default. With `animate` it moves to a new value.
+    #[track_caller]
+    pub fn blur(mut self, radius: f32) -> Self {
+        self.p().blur = radius.max(0.0);
+        self
+    }
+
     /// How the element, and what is in it, mixes with what is drawn behind it.
     #[track_caller]
     pub fn blend(mut self, mode: BlendMode) -> Self {
@@ -2027,6 +2044,17 @@ impl<S> El<S> {
     #[track_caller]
     pub fn ease_width(mut self, motion: impl Into<Motion>) -> Self {
         self.p().ease_width = Some(motion.into());
+        self
+    }
+
+    /// Shakes the element from side to side, once, whenever `attempt` is another number than it
+    /// was: count the times an answer was refused and give that. It swings a few px out and
+    /// settles within half a second, and a new shake takes over one under way. The first number
+    /// an element has shakes nothing, and nothing shakes under reduced motion, so say what is
+    /// wrong in words too. Needs a `key`, or the same place in the tree.
+    #[track_caller]
+    pub fn shake(mut self, attempt: u64) -> Self {
+        self.p().shake = attempt;
         self
     }
 

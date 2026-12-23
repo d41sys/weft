@@ -60,9 +60,10 @@ pub(super) fn held(hidden: bool, unseen: bool) -> Held {
     }
 }
 
-/// Whether the node is a `shader` or a `mesh` whose time runs.
+/// Whether the node is a `shader` or a `mesh` whose time runs, or has an `effect` whose does.
 fn plays(n: &Node) -> bool {
     n.props.drawn.as_ref().is_some_and(|d| d.plays)
+        || n.props.effect.as_ref().is_some_and(|e| e.plays)
 }
 
 /// Whether what is on the node only moves what is drawn, and so waits while it cannot be seen.
