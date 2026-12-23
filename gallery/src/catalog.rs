@@ -3010,7 +3010,7 @@ pub static ENTRIES: &[Entry] = &[
         "engine-files",
         "Files",
         Group::Engine,
-        "Panels, pictures, typed drops, dragging out, links, windows, notifications, secrets, quitting and chrome.",
+        "Panels, pictures and zoom, typed drops, dragging out, links, windows, notifications, secrets, quitting and chrome.",
         "drop drag picture window notification secret quit chrome picker",
         &[],
     ),

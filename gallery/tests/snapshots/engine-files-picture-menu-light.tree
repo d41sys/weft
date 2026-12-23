@@ -1,5 +1,5 @@
-generic @0,0,1140,1320 hov
- generic @12,12,248,1296
+generic @0,0,1140,1548 hov
+ generic @12,12,248,1524
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
    text @29,53,214,16 t="334 components"
@@ -8,7 +8,7 @@ generic @0,0,1140,1320 hov
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,1166 sc=0,0,0,124
+  generic #nav-scroll @21,133,230,1394 sc=0,0,0,0 end
    navigation #nav @21,133,230,1290 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
@@ -121,7 +121,7 @@ generic @0,0,1140,1320 hov
        text @47,1365,194,16 t="Accessibility"
       link #nav:/engine/engine-settings @21,1391,230,32 lb="System settings" tab
        text @47,1399,194,16 t="System settings"
- generic #content @272,12,856,1296
+ generic #content @272,12,856,1524
   generic #top-bar @272,12,856,36
    text #top-bar-title @272,21,710,18 t="Engine / Files"
    radiogroup #theme @990,14,94,32 lb="Appearance"
@@ -134,14 +134,14 @@ generic @0,0,1140,1320 hov
      image @1060,24,12,12 deco
    button #style-toggle @1092,12,36,36 lb="Style" ck=false tab
     image @1102,22,16,16 deco
-  generic #content-scroll @272,60,856,1248 sc=0,0,0,873
+  generic #content-scroll @272,60,856,1476 sc=0,0,0,961
    generic #content-top @272,60,856,0
-   generic @272,60,856,2121
-    generic #page-engine-files @280,68,840,2105
+   generic @272,60,856,2437
+    generic #page-engine-files @280,68,840,2421
      generic @280,68,840,48
       heading @280,68,840,30 t="Files"
-      text @280,98,840,18 t="Panels, pictures, typed drops, dragging out, links, windows, notifications, secrets, quitting and chrome."
-     generic @280,132,840,2041
+      text @280,98,840,18 t="Panels, pictures and zoom, typed drops, dragging out, links, windows, notifications, secrets, quitting and chrome."
+     generic @280,132,840,2357
       generic @280,132,840,156
        heading @297,149,806,18 t="Open and save panels"
        generic @297,179,806,92
@@ -220,96 +220,108 @@ generic @0,0,1140,1320 hov
          button #preview @634.38,850,80.93,36 lb="Preview" tab
           text @650.38,860,48.93,16 t="Preview"
         text @297,898,806,16 t="A press that moves on an element with draggable_file or draggable_image starts the system's drag."
-      generic @280,947,840,144
-       generic @280,947,412,144
-        heading @297,964,378,18 t="Links"
-        generic @297,994,378,36
-         button #open-link @297,994,140.56,36 lb="Open the website" tab
-          text @313,1004,108.56,16 t="Open the website"
-         text @449.56,996,225.44,32 t="Handed to the default handler for the address."
-       generic @708,947,412,144
-        heading @725,964,378,18 t="Windows"
-        generic @725,994,378,80
-         generic @725,994,378,36
-          button #open-notes @725,994,103.42,36 lb="Open notes" tab
-           text @741,1004,71.42,16 t="Open notes"
-          button #close-notes @840.42,994,78.61,36 lb="Close it" dis
-           text @856.42,1004,46.61,16 t="Close it" dis
-          text #notes-state @931.03,1004,83.17,16 t="Notes: closed"
-         text #hotkey-state @725,1042,378,32 t="No hot key here: it needs the app in a window, and a chord nothing else holds."
-      generic @280,1107,840,200
-       heading @297,1124,806,18 t="Notifications"
-       generic @297,1154,806,136
-        generic @297,1154,806,36
-         button #notify @297,1154,86.1,36 lb="Post one" tab
-          text @313,1164,54.1,16 t="Post one"
-         button #ask-permission @395.1,1154,106.4,36 lb="Ask to allow" tab
-          text @411.1,1164,74.4,16 t="Ask to allow"
-         button #badge @513.5,1154,83.25,36 lb="Badge 3" tab
-          text @529.5,1164,51.25,16 t="Badge 3"
-        text #inbox @297,1202,806,16 t="No notification answered yet"
-        text #permission @297,1230,806,16 t="Allowed: not asked"
-        text @297,1258,806,32 t="A click, a button or an answer typed into the notification comes back as an event with the id and the payload. A person who refused still sees the badge."
-      generic @280,1323,840,220
-       heading @297,1340,806,18 t="Secrets"
-       generic @297,1370,806,156
-        password #secret @297,1370,260,36 mask len=0 ph="A secret to keep" tab sc=0,0,0,0 end
-        generic @297,1418,806,36
-         button #secret-keep @297,1418,63.22,36 lb="Keep" dis
-          text @313,1428,31.22,16 t="Keep" dis
-         button #secret-read @372.22,1418,96.69,36 lb="Read back" tab
-          text @388.22,1428,64.69,16 t="Read back"
-         button #secret-forget @480.91,1418,72.57,36 lb="Forget" tab
-          text @496.91,1428,40.57,16 t="Forget"
-        text #secret-note @297,1466,806,16 t="Nothing kept yet"
-        text @297,1494,806,32 t="The keychain, the Credential Manager or the Secret Service, called off the main thread. The answer says if the store is locked or the person refused."
-      generic @280,1559,840,272
-       heading @297,1576,806,18 t="Starting and ending"
-       generic @297,1606,806,208
-        generic @297,1606,806,20
-         switch #unsaved @297,1606,36,20 lb="Unsaved work" ck=false tab
-          generic @297,1606,36,20
-           generic #unsaved:pre @300,1616,0,0
-           generic #unsaved:knob @300,1609,14,14
-           generic #unsaved:post @314,1616,16,0
-         text @345,1608,85.34,16 t="Unsaved work"
-        text @297,1638,806,32 t="With unsaved work the window keeps itself open when it is closed, and the app does not quit when the person quits it; a logout or a shutdown is not asked."
-        text #lifecycle-note @297,1682,806,16 t="Nothing refused yet"
-        text #opened @297,1710,806,16 t="Nothing opened with the app yet"
-        text #power-note @297,1738,806,16 t="No sleep or wake yet"
-        generic @297,1766,806,20
-         switch #login @297,1766,36,20 lb="Launch at login" ck=false tab
-          generic @297,1766,36,20
-           generic #login:pre @300,1776,0,0
-           generic #login:knob @300,1769,14,14
-           generic #login:post @314,1776,16,0
-         text @345,1768,92.4,16 t="Launch at login"
-        text #dock-note @297,1798,806,16 t="Dock menu: New Note"
-      generic @280,1847,840,326
-       heading @297,1864,806,18 t="Window chrome"
-       generic @297,1894,806,262
-        group #chrome-preview @297,1894,520,170 lb="A window whose content runs under the title bar"
-         generic #chrome-sidebar @298,1895,150,168
-          generic #chrome-lights @310,1895,126,28
-           generic @310,1903,12,12
-           generic @330,1903,12,12
-           generic @350,1903,12,12
-          text @310,1931,126,16 t="Inbox"
-          text @310,1955,126,16 t="Drafts"
-          text @310,1979,126,16 t="Sent"
-         generic @448,1895,368,168
-          generic #chrome-titlebar @448,1895,368,28
-           text @464,1901,202.39,16 t="Drag here, double-click to zoom"
-          generic @448,1923,368,48
-           text #chrome-inset @464,1939,336,16 t="The room the buttons take: 78 wide, 28 high"
-        generic @297,2076,806,36
-         button #open-chrome @297,2076,139.64,36 lb="Open the window" tab
-          text @313,2086,107.64,16 t="Open the window"
-         text #window-state @448.64,2086,97.42,16 t="Window: normal"
-        text @297,2124,806,32 t="The real window (the button) puts the sidebar over the system's material, leaves room for the traffic lights, moves by its title bar, remembers where it was and keeps a least size. The picture draws the buttons where the system would."
- menu #weft-context-menu @340,400,160,66 lb="Image" hov ovl side="bottom"
-  generic @340,400,160,66 hov
-   menuitem #weft-context-menu:0 @345,405,150,28 lb="Copy Image" foc tab
-    text @355,411,130,16 t="Copy Image"
-   menuitem #weft-context-menu:1 @345,433,150,28 lb="Save Image…" tab
-    text @355,439,130,16 t="Save Image…"
+      generic @280,947,840,300
+       heading @297,964,806,18 t="Picture view"
+       generic @297,994,806,236
+        image #zoom-view @297,994,240,160 lb="A colour swatch, zoomable" tab zoom=1
+        generic @297,1166,806,36
+         button #zoom-in @297,1166,81.94,36 lb="Zoom in" tab
+          text @313,1176,49.94,16 t="Zoom in"
+         button #zoom-reset @390.94,1166,47.69,36 lb="Fit" tab
+          text @406.94,1176,15.69,16 t="Fit"
+         button #copy-picture @450.63,1166,111.41,36 lb="Copy picture" tab
+          text @466.63,1176,79.41,16 t="Copy picture"
+        text #zoom-state @297,1214,806,16 t="Zoom 100%"
+      generic @280,1263,840,144
+       generic @280,1263,412,144
+        heading @297,1280,378,18 t="Links"
+        generic @297,1310,378,36
+         button #open-link @297,1310,140.56,36 lb="Open the website" tab
+          text @313,1320,108.56,16 t="Open the website"
+         text @449.56,1312,225.44,32 t="Handed to the default handler for the address."
+       generic @708,1263,412,144
+        heading @725,1280,378,18 t="Windows"
+        generic @725,1310,378,80
+         generic @725,1310,378,36
+          button #open-notes @725,1310,103.42,36 lb="Open notes" tab
+           text @741,1320,71.42,16 t="Open notes"
+          button #close-notes @840.42,1310,78.61,36 lb="Close it" dis
+           text @856.42,1320,46.61,16 t="Close it" dis
+          text #notes-state @931.03,1320,83.17,16 t="Notes: closed"
+         text #hotkey-state @725,1358,378,32 t="No hot key here: it needs the app in a window, and a chord nothing else holds."
+      generic @280,1423,840,200
+       heading @297,1440,806,18 t="Notifications"
+       generic @297,1470,806,136
+        generic @297,1470,806,36
+         button #notify @297,1470,86.1,36 lb="Post one" tab
+          text @313,1480,54.1,16 t="Post one"
+         button #ask-permission @395.1,1470,106.4,36 lb="Ask to allow" tab
+          text @411.1,1480,74.4,16 t="Ask to allow"
+         button #badge @513.5,1470,83.25,36 lb="Badge 3" tab
+          text @529.5,1480,51.25,16 t="Badge 3"
+        text #inbox @297,1518,806,16 t="No notification answered yet"
+        text #permission @297,1546,806,16 t="Allowed: not asked"
+        text @297,1574,806,32 t="A click, a button or an answer typed into the notification comes back as an event with the id and the payload. A person who refused still sees the badge."
+      generic @280,1639,840,220
+       heading @297,1656,806,18 t="Secrets"
+       generic @297,1686,806,156
+        password #secret @297,1686,260,36 mask len=0 ph="A secret to keep" tab sc=0,0,0,0 end
+        generic @297,1734,806,36
+         button #secret-keep @297,1734,63.22,36 lb="Keep" dis
+          text @313,1744,31.22,16 t="Keep" dis
+         button #secret-read @372.22,1734,96.69,36 lb="Read back" tab
+          text @388.22,1744,64.69,16 t="Read back"
+         button #secret-forget @480.91,1734,72.57,36 lb="Forget" tab
+          text @496.91,1744,40.57,16 t="Forget"
+        text #secret-note @297,1782,806,16 t="Nothing kept yet"
+        text @297,1810,806,32 t="The keychain, the Credential Manager or the Secret Service, called off the main thread. The answer says if the store is locked or the person refused."
+      generic @280,1875,840,272
+       heading @297,1892,806,18 t="Starting and ending"
+       generic @297,1922,806,208
+        generic @297,1922,806,20
+         switch #unsaved @297,1922,36,20 lb="Unsaved work" ck=false tab
+          generic @297,1922,36,20
+           generic #unsaved:pre @300,1932,0,0
+           generic #unsaved:knob @300,1925,14,14
+           generic #unsaved:post @314,1932,16,0
+         text @345,1924,85.34,16 t="Unsaved work"
+        text @297,1954,806,32 t="With unsaved work the window keeps itself open when it is closed, and the app does not quit when the person quits it; a logout or a shutdown is not asked."
+        text #lifecycle-note @297,1998,806,16 t="Nothing refused yet"
+        text #opened @297,2026,806,16 t="Nothing opened with the app yet"
+        text #power-note @297,2054,806,16 t="No sleep or wake yet"
+        generic @297,2082,806,20
+         switch #login @297,2082,36,20 lb="Launch at login" ck=false tab
+          generic @297,2082,36,20
+           generic #login:pre @300,2092,0,0
+           generic #login:knob @300,2085,14,14
+           generic #login:post @314,2092,16,0
+         text @345,2084,92.4,16 t="Launch at login"
+        text #dock-note @297,2114,806,16 t="Dock menu: New Note"
+      generic @280,2163,840,326
+       heading @297,2180,806,18 t="Window chrome"
+       generic @297,2210,806,262
+        group #chrome-preview @297,2210,520,170 lb="A window whose content runs under the title bar"
+         generic #chrome-sidebar @298,2211,150,168
+          generic #chrome-lights @310,2211,126,28
+           generic @310,2219,12,12
+           generic @330,2219,12,12
+           generic @350,2219,12,12
+          text @310,2247,126,16 t="Inbox"
+          text @310,2271,126,16 t="Drafts"
+          text @310,2295,126,16 t="Sent"
+         generic @448,2211,368,168
+          generic #chrome-titlebar @448,2211,368,28
+           text @464,2217,202.39,16 t="Drag here, double-click to zoom"
+          generic @448,2239,368,48
+           text #chrome-inset @464,2255,336,16 t="The room the buttons take: 78 wide, 28 high"
+        generic @297,2392,806,36
+         button #open-chrome @297,2392,139.64,36 lb="Open the window" tab
+          text @313,2402,107.64,16 t="Open the window"
+         text #window-state @448.64,2402,97.42,16 t="Window: normal"
+        text @297,2440,806,32 t="The real window (the button) puts the sidebar over the system's material, leaves room for the traffic lights, moves by its title bar, remembers where it was and keeps a least size. The picture draws the buttons where the system would."
+ menu #weft-context-menu @417,1074,160,66 lb="Image" hov ovl side="bottom"
+  generic @417,1074,160,66 hov
+   menuitem #weft-context-menu:0 @422,1079,150,28 lb="Copy Image" foc tab
+    text @432,1085,130,16 t="Copy Image"
+   menuitem #weft-context-menu:1 @422,1107,150,28 lb="Save Image…" tab
+    text @432,1113,130,16 t="Save Image…"

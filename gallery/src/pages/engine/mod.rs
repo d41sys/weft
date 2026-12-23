@@ -106,6 +106,8 @@ pub struct State {
     /// Files: what a panel answered last, and what the typed drop zone was last given.
     pub chosen: String,
     pub typed: String,
+    /// Files: what the picture view says it is at.
+    pub zoomed: String,
     /// Right to left: the field with Arabic in it, whether the window was turned around, and
     /// the count the plural phrase is read for.
     pub arabic_field: String,
@@ -275,6 +277,7 @@ impl Default for State {
             hotkey_presses: 0,
             chosen: String::new(),
             typed: String::new(),
+            zoomed: "Zoom 100%".into(),
             arabic_field: "مرحبا بالعالم, hello world 123".into(),
             marks_field: "Tie\u{302}\u{301}ng Vie\u{323}\u{302}t".into(),
             language: "en",

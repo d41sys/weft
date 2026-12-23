@@ -1,4 +1,4 @@
-//! Files and links: the system's open and save panels, pictures of every format, drops that say
+//! Files and links: the system's open and save panels, pictures of every format and one that zooms, drops that say
 //! what they carry, what is dragged out, and a link handed to the default handler.
 
 use std::sync::LazyLock;
@@ -368,6 +368,57 @@ fn taking_out(s: &App, cx: &Cx) -> View {
     )
 }
 
+/// A picture that pinch, smart zoom, a double click, the wheel, the arrow keys and these buttons zoom.
+fn zooming(s: &App, cx: &Cx) -> View {
+    let t = cx.theme();
+    section(
+        t,
+        "Picture view",
+        col()
+            .gap(t.spacing.s3)
+            .child(
+                weft::picture_view::<App>(&s.engine.swatch)
+                    .key("zoom-view")
+                    .size(240.0, 160.0)
+                    .label("A colour swatch, zoomable")
+                    .radius(t.radii.medium)
+                    .border(1.0, t.colors.line)
+                    .on_zoom(|s, z| {
+                        s.engine.zoomed = format!("Zoom {}%", (z.scale * 100.0).round())
+                    }),
+            )
+            .child(
+                row()
+                    .gap(t.spacing.s3)
+                    .child(button(
+                        cx,
+                        "zoom-in",
+                        "Zoom in",
+                        Kind::Secondary,
+                        false,
+                        |_, a| a.set_zoom("zoom-view", 2.0),
+                    ))
+                    .child(button(
+                        cx,
+                        "zoom-reset",
+                        "Fit",
+                        Kind::Secondary,
+                        false,
+                        |_, a| a.reset_zoom("zoom-view"),
+                    ))
+                    .child(button(
+                        cx,
+                        "copy-picture",
+                        "Copy picture",
+                        Kind::Secondary,
+                        false,
+                        |s, a| a.copy_picture(&s.engine.swatch),
+                    )),
+            )
+            .child(caption(t, s.engine.zoomed.clone()).key("zoom-state")),
+    )
+}
+
 pub fn files(s: &App, cx: &Cx) -> View {
     let t = cx.theme();
     col()
@@ -376,6 +427,7 @@ pub fn files(s: &App, cx: &Cx) -> View {
         .child(preview(s, cx))
         .child(typed_drop(s, cx))
         .child(taking_out(s, cx))
+        .child(zooming(s, cx))
         .child(
             row()
                 .gap(t.spacing.s4)
