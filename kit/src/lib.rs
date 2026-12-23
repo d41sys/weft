@@ -532,12 +532,6 @@ pub use page::Page;
 pub use page_tabs::{PageTab, PageTabs, PageTabsLook, PageTabsModel};
 pub use pagination::Pagination;
 pub use persona::{Presence, User, UserSize, derive_initials};
-pub use plots::{
-    BarRace, BeeswarmPlot, BoxPlot, BulletChart, BulletRow, BumpChart, BumpLine, ChordChart,
-    ConfusionMatrix, DensityPlot, DotMatrix, DumbbellPlot, DumbbellRow, FiveNumbers, FlowLink,
-    Histogram, MarimekkoChart, MarimekkoColumn, PolarAreaChart, PolarPart, RaceBar, RidgePlot,
-    SampleGroup, SankeyChart, ScatterPlot, ScatterPoint, ScatterSeries, StreamChart, StreamSeries,
-    SunburstChart, SunburstNode, ViolinPlot, bins_of, density, five_numbers, quantile,
 pub use pickers::{
     CascadeNode, Cascader, CascaderLabels, CascaderModel, ChoiceCard, ChoiceCards, FontChoice,
     FontPicker, FontPickerLabels, FontPickerModel, IconItem, IconPicker, IconPickerLabels,
@@ -546,6 +540,13 @@ pub use pickers::{
     ReactionPicker, ReactionPickerModel, TagChoice, TreeSelect, TreeSelectLabels, TreeSelectModel,
     VariantPicker, cascade_labels, cascade_search, icon_grid_step, list_range, list_type_ahead,
     tree_summary,
+};
+pub use plots::{
+    BarRace, BeeswarmPlot, BoxPlot, BulletChart, BulletRow, BumpChart, BumpLine, ChordChart,
+    ConfusionMatrix, DensityPlot, DotMatrix, DumbbellPlot, DumbbellRow, FiveNumbers, FlowLink,
+    Histogram, MarimekkoChart, MarimekkoColumn, PolarAreaChart, PolarPart, RaceBar, RidgePlot,
+    SampleGroup, SankeyChart, ScatterPlot, ScatterPoint, ScatterSeries, StreamChart, StreamSeries,
+    SunburstChart, SunburstNode, ViolinPlot, bins_of, density, five_numbers, quantile,
 };
 pub use popconfirm::Popconfirm;
 pub use popover::Popover;
