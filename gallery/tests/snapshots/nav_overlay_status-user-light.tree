@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="334 components"
+   text @29,53,214,16 t="591 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -252,10 +252,12 @@ generic @0,0,1100,900
          button #user-tag-message @979.54,1199,79.46,32 lb="Message" tab
           text @991.54,1207,55.46,16 t="Message"
         group @301,1245,758,36 lb="Loading"
-         generic @301,1245,36,36
-         generic @347,1249,712,28
-          generic @347,1249,108,13
-          generic @347,1266,72,11
+         generic #persona:skeleton-coin @301,1245,36,36
+          generic @301,1245,36,36
+         generic #persona:skeleton-lines @347,1249,712,28
+          generic @347,1249,712,28
+           generic @347,1249,108,13
+           generic @347,1266,72,11
       generic #user-tag:code @301,1293,758,36
        button #user-tag:code:header @301,1293,758,36 lb="Code" tab
         image #user-tag:code:header:chevron @313,1304,14,14 deco

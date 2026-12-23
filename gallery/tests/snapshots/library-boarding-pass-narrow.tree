@@ -1,0 +1,119 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Blocks / BoardingPass"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,555 hov
+    generic #page-boarding-pass @20,68,420,539
+     generic @20,68,420,92
+      heading @20,68,420,34 t="BoardingPass"
+      text @20,110,420,22 t="A pass from one place to another with bars to scan."
+      generic @20,140,420,20
+       generic @20,140,53.51,20
+        text @29,143.5,35.51,13 t="Blocks"
+       text @81.51,142,149.6,16 t="weft_kit::BoardingPass"
+     generic #sf-pass @20,184,420,423
+      generic @41,205,378,42
+       heading @41,205,378,22 t="Boarding"
+       text @41,229,378,18 t="From, to, the fields and bars to scan."
+      generic @41,259,378,279
+       group #pass @41,259,378,279 lb="Northwind Air GOT LIS"
+        generic @42,260,376,186
+         text @66,284,328,18 t="Northwind Air"
+         generic @66,318,328,54
+          text @66,318,65.77,54 lb="GOT Gothenburg"
+           text @66,318,65.77,38 t="GOT"
+           text @66,356,62.43,16 t="Gothenburg"
+          generic @143.77,336,192.1,18
+           generic @143.77,344.5,79.05,1
+           image @230.82,336,18,18 deco
+           generic @256.82,344.5,79.05,1
+          text @347.87,318,46.13,54 lb="LIS Lisbon"
+           text @347.87,318,46.13,38 t="LIS"
+           text @359.22,356,34.78,16 t="Lisbon"
+         generic @66,388,328,34
+          text @66,388,70,34 lb="Flight: NW 208"
+           text @66,388,70,16 t="Flight"
+           text @66,404,70,18 t="NW 208"
+          text @152,388,70,34 lb="Gate: 14"
+           text @152,388,70,16 t="Gate"
+           text @152,404,70,18 t="14"
+          text @238,388,70,34 lb="Seat: 23A"
+           text @238,388,70,16 t="Seat"
+           text @238,404,70,18 t="23A"
+          text @324,388,70,34 lb="Boarding: 07:35"
+           text @324,388,70,16 t="Boarding"
+           text @324,404,70,18 t="07:35"
+        generic @42,446,376,1
+         generic @42,446,376,1
+          generic @56,446,5,1
+          generic @65,446,5,1
+          generic @74,446,5,1
+          generic @83,446,5,1
+          generic @92,446,5,1
+          generic @101,446,5,1
+          generic @110,446,5,1
+          generic @119,446,5,1
+          generic @128,446,5,1
+          generic @137,446,5,1
+          generic @146,446,5,1
+          generic @155,446,5,1
+          generic @164,446,5,1
+          generic @173,446,5,1
+          generic @182,446,5,1
+          generic @191,446,5,1
+          generic @200,446,5,1
+          generic @209,446,5,1
+          generic @218,446,5,1
+          generic @227,446,5,1
+          generic @236,446,5,1
+          generic @245,446,5,1
+          generic @254,446,5,1
+          generic @263,446,5,1
+          generic @272,446,5,1
+          generic @281,446,5,1
+          generic @290,446,5,1
+          generic @299,446,5,1
+          generic @308,446,5,1
+          generic @317,446,5,1
+          generic @326,446,5,1
+          generic @335,446,5,1
+          generic @344,446,5,1
+          generic @353,446,5,1
+          generic @362,446,5,1
+          generic @371,446,5,1
+          generic @380,446,5,1
+          generic @389,446,5,1
+          generic @398,446,5,1
+          generic @407,446,5,1
+          generic @416,446,5,1
+          generic @425,446,5,1
+          generic @434,446,5,1
+          generic @443,446,5,1
+          generic @452,446,5,1
+          generic @461,446,5,1
+          generic @470,446,5,1
+          generic @479,446,5,1
+         generic @32,437,18,18
+         generic @410,437,18,18
+        generic @42,447,376,90
+         image #pass:code @81.5,463,297,58 lb="Boarding code"
+          image #pass:code:bars @96.5,466,267,52 deco trim_end=1 trim_start=0
+      generic #sf-pass:code @41,550,378,36
+       button #sf-pass:code:header @41,550,378,36 lb="Code" tab
+        image #sf-pass:code:header:chevron @53,561,14,14 deco
+        text @75,560,332,16 t="Code"
+       generic #sf-pass:code:wrap @41,586,378,0

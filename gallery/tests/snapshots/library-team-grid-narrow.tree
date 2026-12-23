@@ -1,0 +1,75 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Blocks / TeamGrid"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,760 hov
+    generic #page-team-grid @20,68,420,744
+     generic @20,68,420,92
+      heading @20,68,420,34 t="TeamGrid"
+      text @20,110,420,22 t="People on cards with faces and links."
+      generic @20,140,420,20
+       generic @20,140,53.51,20
+        text @29,143.5,35.51,13 t="Blocks"
+       text @81.51,142,122.4,16 t="weft_kit::TeamGrid"
+     generic #sf-team @20,184,420,628
+      generic @41,205,378,42
+       heading @41,205,378,22 t="The team"
+       text @41,229,378,18 t="As many cards across as fit."
+      generic @41,259,378,484
+       list #team @41,259,378,484 lb="Our team"
+        listitem @41,259,183,254 lb="Nora Lindqvist, Founder"
+         image @100.5,284,64,64 lb="Nora Lindqvist"
+          generic @100.5,284,64,64
+           text @117.08,301.5,30.84,29 t="NL"
+         generic @66,356,133,34
+          text @66,356,133,18 t="Nora Lindqvist"
+          text @66,374,133,16 t="Founder"
+         text @66,398,133,54 t="Keeps the roadmap short and the coffee strong."
+         generic @102.5,460,60,28
+          button #team:0:link:0 @102.5,460,28,28 lb="Nora Lindqvist: Email" tab
+           image @109.5,467,14,14 deco
+          button #team:0:link:1 @134.5,460,28,28 lb="Nora Lindqvist: Website" tab
+           image @141.5,467,14,14 deco
+        listitem @236,259,183,254 lb="Marco Bianchi, Engineering"
+         image @295.5,284,64,64 lb="Marco Bianchi"
+          generic @295.5,284,64,64
+           text @309.26,301.5,36.48,29 t="MB"
+         generic @261,356,133,34
+          text @261,356,133,18 t="Marco Bianchi"
+          text @261,374,133,16 t="Engineering"
+         text @261,398,133,54 t="Makes the slow parts fast."
+         generic @313.5,460,28,28
+          button #team:1:link:0 @313.5,460,28,28 lb="Marco Bianchi: Email" tab
+           image @320.5,467,14,14 deco
+        listitem @41,525,378,218 lb="Priya Raman, Design"
+         image @198,550,64,64 lb="Priya Raman"
+          generic @198,550,64,64
+           text @214.76,567.5,30.48,29 t="PR"
+         generic @66,622,328,34
+          text @66,622,328,18 t="Priya Raman"
+          text @66,640,328,16 t="Design"
+         text @66,664,328,18 t="Draws it three times before anyone sees it."
+         generic @200,690,60,28
+          button #team:2:link:0 @200,690,28,28 lb="Priya Raman: Email" tab
+           image @207,697,14,14 deco
+          button #team:2:link:1 @232,690,28,28 lb="Priya Raman: Website" tab
+           image @239,697,14,14 deco
+      generic #sf-team:code @41,755,378,36
+       button #sf-team:code:header @41,755,378,36 lb="Code" tab
+        image #sf-team:code:header:chevron @53,766,14,14 deco
+        text @75,765,332,16 t="Code"
+       generic #sf-team:code:wrap @41,791,378,0

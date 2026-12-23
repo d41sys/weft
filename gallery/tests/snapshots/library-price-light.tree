@@ -1,0 +1,229 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="591 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1496
+   navigation #nav @21,133,230,2242 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,1596
+     generic #nav:group:content:body @21,275,230,1596
+      link #nav:/content/heading @21,275,230,32 lb="Heading" tab
+       text @47,283,194,16 t="Heading"
+      link #nav:/content/text @21,309,230,32 lb="Text" tab
+       text @47,317,194,16 t="Text"
+      link #nav:/content/block-quote @21,343,230,32 lb="BlockQuote" tab
+       text @47,351,194,16 t="BlockQuote"
+      link #nav:/content/inline-code @21,377,230,32 lb="InlineCode" tab
+       text @47,385,194,16 t="InlineCode"
+      link #nav:/content/kbd @21,411,230,32 lb="Kbd" tab
+       text @47,419,194,16 t="Kbd"
+      link #nav:/content/list @21,445,230,32 lb="List" tab
+       text @47,453,194,16 t="List"
+      link #nav:/content/table @21,479,230,32 lb="Table" tab
+       text @47,487,194,16 t="Table"
+      link #nav:/content/tree @21,513,230,32 lb="Tree" tab
+       text @47,521,194,16 t="Tree"
+      link #nav:/content/tree-table @21,547,230,32 lb="TreeTable" tab
+       text @47,555,194,16 t="TreeTable"
+      link #nav:/content/check-tree @21,581,230,32 lb="CheckTree" tab
+       text @47,589,194,16 t="CheckTree"
+      link #nav:/content/description-list @21,615,230,32 lb="DescriptionList" tab
+       text @47,623,194,16 t="DescriptionList"
+      link #nav:/content/timeline @21,649,230,32 lb="Timeline" tab
+       text @47,657,194,16 t="Timeline"
+      link #nav:/content/note @21,683,230,32 lb="Note" tab
+       text @47,691,194,16 t="Note"
+      link #nav:/content/media @21,717,230,32 lb="Media" tab
+       text @47,725,194,16 t="Media"
+      link #nav:/content/media-players @21,751,230,32 lb="MediaPlayers" tab
+       text @47,759,194,16 t="MediaPlayers"
+      link #nav:/content/compare-image @21,785,230,32 lb="CompareImage" tab
+       text @47,793,194,16 t="CompareImage"
+      link #nav:/content/image-zoom @21,819,230,32 lb="ImageZoom" tab
+       text @47,827,194,16 t="ImageZoom"
+      link #nav:/content/photo-viewer @21,853,230,32 lb="PhotoViewer" tab
+       text @47,861,194,16 t="PhotoViewer"
+      link #nav:/content/logo @21,887,230,32 lb="Logo" tab
+       text @47,895,194,16 t="Logo"
+      link #nav:/content/logo-cloud @21,921,230,32 lb="LogoCloud" tab
+       text @47,929,194,16 t="LogoCloud"
+      link #nav:/content/og-card @21,955,230,32 lb="OgCard" tab
+       text @47,963,194,16 t="OgCard"
+      link #nav:/content/spoiler @21,989,230,32 lb="Spoiler" tab
+       text @47,997,194,16 t="Spoiler"
+      link #nav:/content/qr-code @21,1023,230,32 lb="QrCode" tab
+       text @47,1031,194,16 t="QrCode"
+      link #nav:/content/matrix-code @21,1057,230,32 lb="MatrixCode" tab
+       text @47,1065,194,16 t="MatrixCode"
+      link #nav:/content/barcode @21,1091,230,32 lb="Barcode" tab
+       text @47,1099,194,16 t="Barcode"
+      link #nav:/content/barcode-label @21,1125,230,32 lb="BarcodeLabel" tab
+       text @47,1133,194,16 t="BarcodeLabel"
+      link #nav:/content/time-ago @21,1159,230,32 lb="TimeAgo" tab
+       text @47,1167,194,16 t="TimeAgo"
+      link #nav:/content/file-size @21,1193,230,32 lb="FileSize" tab
+       text @47,1201,194,16 t="FileSize"
+      link #nav:/content/duration-text @21,1227,230,32 lb="DurationText" tab
+       text @47,1235,194,16 t="DurationText"
+      link #nav:/content/measure @21,1261,230,32 lb="Measure" tab
+       text @47,1269,194,16 t="Measure"
+      link #nav:/content/price @21,1295,230,32 lb="Price" tab
+       text @47,1303,194,16 t="Price"
+      link #nav:/content/delta @21,1329,230,32 lb="Delta" tab
+       text @47,1337,194,16 t="Delta"
+      link #nav:/content/middle-truncate @21,1363,230,32 lb="MiddleTruncate" tab
+       text @47,1371,194,16 t="MiddleTruncate"
+      link #nav:/content/hash-address @21,1397,230,32 lb="HashAddress" tab
+       text @47,1405,194,16 t="HashAddress"
+      link #nav:/content/name-list @21,1431,230,32 lb="NameList" tab
+       text @47,1439,194,16 t="NameList"
+      link #nav:/content/rolling-number @21,1465,230,32 lb="RollingNumber" tab
+       text @47,1473,194,16 t="RollingNumber"
+      link #nav:/content/countdown @21,1499,230,32 lb="Countdown" tab
+       text @47,1507,194,16 t="Countdown"
+      link #nav:/content/stat-number @21,1533,230,32 lb="StatNumber" tab
+       text @47,1541,194,16 t="StatNumber"
+      link #nav:/content/illustration @21,1567,230,32 lb="Illustration" tab
+       text @47,1575,194,16 t="Illustration"
+      link #nav:/content/iso-scene @21,1601,230,32 lb="IsoScene" tab
+       text @47,1609,194,16 t="IsoScene"
+      link #nav:/content/file-icon @21,1635,230,32 lb="FileIcon" tab
+       text @47,1643,194,16 t="FileIcon"
+      link #nav:/content/file-card @21,1669,230,32 lb="FileCard" tab
+       text @47,1677,194,16 t="FileCard"
+      link #nav:/content/attachment-list @21,1703,230,32 lb="Attachments" tab
+       text @47,1711,194,16 t="Attachments"
+      link #nav:/content/folder-card @21,1737,230,32 lb="FolderCard" tab
+       text @47,1745,194,16 t="FolderCard"
+      link #nav:/content/generated-avatar @21,1771,230,32 lb="GeneratedAvatar" tab
+       text @47,1779,194,16 t="GeneratedAvatar"
+      link #nav:/content/presence-ring @21,1805,230,32 lb="PresenceRing" tab
+       text @47,1813,194,16 t="PresenceRing"
+      link #nav:/content/avatar-with-badge @21,1839,230,32 lb="AvatarWithBadge" tab
+       text @47,1847,194,16 t="AvatarWithBadge"
+    button #nav:group:navigation @21,1873,230,32 lb="Navigation" tab
+     text @31,1881,188,16 t="Navigation"
+     image @227,1882,14,14 deco
+    generic #nav:group:navigation:wrap @21,1907,230,0
+    button #nav:group:overlays @21,1909,230,32 lb="Overlays" tab
+     text @31,1917,188,16 t="Overlays"
+     image @227,1918,14,14 deco
+    generic #nav:group:overlays:wrap @21,1943,230,0
+    button #nav:group:status @21,1945,230,32 lb="Status & feedback" tab
+     text @31,1953,188,16 t="Status & feedback"
+     image @227,1954,14,14 deco
+    generic #nav:group:status:wrap @21,1979,230,0
+    button #nav:group:identity @21,1981,230,32 lb="Identity" tab
+     text @31,1989,188,16 t="Identity"
+     image @227,1990,14,14 deco
+    generic #nav:group:identity:wrap @21,2015,230,0
+    button #nav:group:scrolling @21,2017,230,32 lb="Scrolling" tab
+     text @31,2025,188,16 t="Scrolling"
+     image @227,2026,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2051,230,0
+    button #nav:group:motion @21,2053,230,32 lb="Motion" tab
+     text @31,2061,188,16 t="Motion"
+     image @227,2062,14,14 deco
+    generic #nav:group:motion:wrap @21,2087,230,0
+    button #nav:group:theming @21,2089,230,32 lb="Theming" tab
+     text @31,2097,188,16 t="Theming"
+     image @227,2098,14,14 deco
+    generic #nav:group:theming:wrap @21,2123,230,0
+    button #nav:group:behaviour @21,2125,230,32 lb="Behaviour" tab
+     text @31,2133,188,16 t="Behaviour"
+     image @227,2134,14,14 deco
+    generic #nav:group:behaviour:wrap @21,2159,230,0
+    button #nav:group:form-controls @21,2161,230,32 lb="Form controls" tab
+     text @31,2169,188,16 t="Form controls"
+     image @227,2170,14,14 deco
+    generic #nav:group:form-controls:wrap @21,2195,230,0
+    button #nav:group:data @21,2197,230,32 lb="Data" tab
+     text @31,2205,188,16 t="Data"
+     image @227,2206,14,14 deco
+    generic #nav:group:data:wrap @21,2231,230,0
+    button #nav:group:effects @21,2233,230,32 lb="Effects" tab
+     text @31,2241,188,16 t="Effects"
+     image @227,2242,14,14 deco
+    generic #nav:group:effects:wrap @21,2267,230,0
+    button #nav:group:modules @21,2269,230,32 lb="Modules" tab
+     text @31,2277,188,16 t="Modules"
+     image @227,2278,14,14 deco
+    generic #nav:group:modules:wrap @21,2303,230,0
+    button #nav:group:blocks @21,2305,230,32 lb="Blocks" tab
+     text @31,2313,188,16 t="Blocks"
+     image @227,2314,14,14 deco
+    generic #nav:group:blocks:wrap @21,2339,230,0
+    button #nav:group:engine @21,2341,230,32 lb="Engine" tab
+     text @31,2349,188,16 t="Engine"
+     image @227,2350,14,14 deco
+    generic #nav:group:engine:wrap @21,2375,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Content / Price"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,435
+    generic #page-price @280,68,800,419
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Price"
+      text @280,110,800,22 t="An amount with smaller minor units, an old price and a period."
+      generic @280,140,800,20
+       generic @280,140,60.96,20
+        text @289,143.5,42.96,13 t="Content"
+       text @348.96,142,102,16 t="weft_kit::Price"
+     generic #price-card @280,184,800,303
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Prices"
+       text @301,229,758,18 t="Amounts are given in the smallest unit of the currency."
+      generic @301,259,758,159
+       generic @301,259,758,159
+        text #price-a @301,259,125.43,34 lb="$12.00 / month"
+         text @301,259,50.07,34 t="$12"
+         text @351.07,270,25.32,21 t=".00"
+         text @380.4,273,46.03,17 t="/ month"
+        text #price-b @301,309,173.37,34 lb="$89.00 / year, was $129.00"
+         text @301,309,50.07,34 t="$89"
+         text @351.07,320,25.32,21 t=".00"
+         text @380.4,323,33.52,17 t="/ year"
+         text @421.91,324,52.46,16 t="$129.00"
+        text #price-c @301,359,51.44,23 lb="24.50 €"
+         text @301,359,22.7,23 t="24"
+         text @323.7,367,28.73,14 t=".50 €"
+        text #price-d @301,398,67.26,20 lb="¥320000"
+         text @301,398,67.26,20 t="¥320000"
+         text @368.26,403,0,14 t=""
+      generic #price-card:code @301,430,758,36
+       button #price-card:code:header @301,430,758,36 lb="Code" tab
+        image #price-card:code:header:chevron @313,441,14,14 deco
+        text @335,440,712,16 t="Code"
+       generic #price-card:code:wrap @301,466,758,0

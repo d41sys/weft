@@ -1,0 +1,349 @@
+generic @0,0,1100,820
+ generic @12,12,248,796
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="591 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,666 sc=0,0,0,2052
+   navigation #nav @21,133,230,2718 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,2072
+     generic #nav:group:data:body @21,635,230,2072
+      link #nav:/data/bar-chart @21,635,230,32 lb="BarChart" tab
+       text @47,643,194,16 t="BarChart"
+      link #nav:/data/line-chart @21,669,230,32 lb="LineChart" tab
+       text @47,677,194,16 t="LineChart"
+      link #nav:/data/line-bar-chart @21,703,230,32 lb="LineBarChart" tab
+       text @47,711,194,16 t="LineBarChart"
+      link #nav:/data/pie-chart @21,737,230,32 lb="PieChart" tab
+       text @47,745,194,16 t="PieChart"
+      link #nav:/data/radar-chart @21,771,230,32 lb="RadarChart" tab
+       text @47,779,194,16 t="RadarChart"
+      link #nav:/data/funnel-chart @21,805,230,32 lb="FunnelChart" tab
+       text @47,813,194,16 t="FunnelChart"
+      link #nav:/data/candlestick-chart @21,839,230,32 lb="CandlestickChart" tab
+       text @47,847,194,16 t="CandlestickChart"
+      link #nav:/data/stacked-bar-chart @21,873,230,32 lb="StackedBarChart" tab
+       text @47,881,194,16 t="StackedBarChart"
+      link #nav:/data/diverging-bars @21,907,230,32 lb="DivergingBars" tab
+       text @47,915,194,16 t="DivergingBars"
+      link #nav:/data/treemap @21,941,230,32 lb="Treemap" tab
+       text @47,949,194,16 t="Treemap"
+      link #nav:/data/heatmap @21,975,230,32 lb="Heatmap" tab
+       text @47,983,194,16 t="Heatmap"
+      link #nav:/data/contribution-calendar @21,1009,230,32 lb="ContributionCalendar" tab
+       text @47,1017,194,16 t="ContributionCalendar"
+      link #nav:/data/gantt-chart @21,1043,230,32 lb="GanttChart" tab
+       text @47,1051,194,16 t="GanttChart"
+      link #nav:/data/calendar-schedule @21,1077,230,32 lb="CalendarSchedule" tab
+       text @47,1085,194,16 t="CalendarSchedule"
+      link #nav:/data/gauge @21,1111,230,32 lb="Gauge" tab
+       text @47,1119,194,16 t="Gauge"
+      link #nav:/data/linear-gauge @21,1145,230,32 lb="LinearGauge" tab
+       text @47,1153,194,16 t="LinearGauge"
+      link #nav:/data/sparkline @21,1179,230,32 lb="Sparkline" tab
+       text @47,1187,194,16 t="Sparkline"
+      link #nav:/data/breakdown-list @21,1213,230,32 lb="BreakdownList" tab
+       text @47,1221,194,16 t="BreakdownList"
+      link #nav:/data/bridge-waterfall @21,1247,230,32 lb="BridgeWaterfall" tab
+       text @47,1255,194,16 t="BridgeWaterfall"
+      link #nav:/data/slope-chart @21,1281,230,32 lb="SlopeChart" tab
+       text @47,1289,194,16 t="SlopeChart"
+      link #nav:/data/category-bar @21,1315,230,32 lb="CategoryBar" tab
+       text @47,1323,194,16 t="CategoryBar"
+      link #nav:/data/delta-bar @21,1349,230,32 lb="DeltaBar" tab
+       text @47,1357,194,16 t="DeltaBar"
+      link #nav:/data/tracker @21,1383,230,32 lb="Tracker" tab
+       text @47,1391,194,16 t="Tracker"
+      link #nav:/data/petal-chart @21,1417,230,32 lb="PetalChart" tab
+       text @47,1425,194,16 t="PetalChart"
+      link #nav:/data/token-usage-chart @21,1451,230,32 lb="TokenUsageChart" tab
+       text @47,1459,194,16 t="TokenUsageChart"
+      link #nav:/data/api-health-monitor @21,1485,230,32 lb="ApiHealthMonitor" tab
+       text @47,1493,194,16 t="ApiHealthMonitor"
+      link #nav:/data/rotation-ruler @21,1519,230,32 lb="RotationRuler" tab
+       text @47,1527,194,16 t="RotationRuler"
+      link #nav:/data/section-preview @21,1553,230,32 lb="SectionPreview" tab
+       text @47,1561,194,16 t="SectionPreview"
+      link #nav:/data/geo-map @21,1587,230,32 lb="GeoMap" tab
+       text @47,1595,194,16 t="GeoMap"
+      link #nav:/data/org-chart @21,1621,230,32 lb="OrgChart" tab
+       text @47,1629,194,16 t="OrgChart"
+      link #nav:/data/trace-waterfall @21,1655,230,32 lb="TraceWaterfall" tab
+       text @47,1663,194,16 t="TraceWaterfall"
+      link #nav:/data/stat-card @21,1689,230,32 lb="StatCard" tab
+       text @47,1697,194,16 t="StatCard"
+      link #nav:/data/level-meter @21,1723,230,32 lb="LevelMeter" tab
+       text @47,1731,194,16 t="LevelMeter"
+      link #nav:/data/usage-meter @21,1757,230,32 lb="UsageMeter" tab
+       text @47,1765,194,16 t="UsageMeter"
+      link #nav:/data/context-meter @21,1791,230,32 lb="ContextMeter" tab
+       text @47,1799,194,16 t="ContextMeter"
+      link #nav:/data/ranking-chart @21,1825,230,32 lb="RankingChart" tab
+       text @47,1833,194,16 t="RankingChart"
+      link #nav:/data/cost-waterfall @21,1859,230,32 lb="CostWaterfall" tab
+       text @47,1867,194,16 t="CostWaterfall"
+      link #nav:/data/guardrail-funnel @21,1893,230,32 lb="GuardrailFunnel" tab
+       text @47,1901,194,16 t="GuardrailFunnel"
+      link #nav:/data/json-viewer @21,1927,230,32 lb="JsonViewer" tab
+       text @47,1935,194,16 t="JsonViewer"
+      link #nav:/data/log-viewer @21,1961,230,32 lb="LogViewer" tab
+       text @47,1969,194,16 t="LogViewer"
+      link #nav:/data/diff @21,1995,230,32 lb="Diff" tab
+       text @47,2003,194,16 t="Diff"
+      link #nav:/data/chart-parts @21,2029,230,32 lb="ChartParts" tab
+       text @47,2037,194,16 t="ChartParts"
+      link #nav:/data/scatter-plot @21,2063,230,32 lb="ScatterPlot" tab
+       text @47,2071,194,16 t="ScatterPlot"
+      link #nav:/data/histogram @21,2097,230,32 lb="Histogram" tab
+       text @47,2105,194,16 t="Histogram"
+      link #nav:/data/density-plot @21,2131,230,32 lb="DensityPlot" tab
+       text @47,2139,194,16 t="DensityPlot"
+      link #nav:/data/box-plot @21,2165,230,32 lb="BoxPlot" tab
+       text @47,2173,194,16 t="BoxPlot"
+      link #nav:/data/violin-plot @21,2199,230,32 lb="ViolinPlot" tab
+       text @47,2207,194,16 t="ViolinPlot"
+      link #nav:/data/beeswarm-plot @21,2233,230,32 lb="BeeswarmPlot" tab
+       text @47,2241,194,16 t="BeeswarmPlot"
+      link #nav:/data/ridge-plot @21,2267,230,32 lb="RidgePlot" tab
+       text @47,2275,194,16 t="RidgePlot"
+      link #nav:/data/dumbbell-plot @21,2301,230,32 lb="DumbbellPlot" tab
+       text @47,2309,194,16 t="DumbbellPlot"
+      link #nav:/data/bullet-chart @21,2335,230,32 lb="BulletChart" tab
+       text @47,2343,194,16 t="BulletChart"
+      link #nav:/data/bump-chart @21,2369,230,32 lb="BumpChart" tab
+       text @47,2377,194,16 t="BumpChart"
+      link #nav:/data/stream-chart @21,2403,230,32 lb="StreamChart" tab
+       text @47,2411,194,16 t="StreamChart"
+      link #nav:/data/marimekko-chart @21,2437,230,32 lb="MarimekkoChart" tab
+       text @47,2445,194,16 t="MarimekkoChart"
+      link #nav:/data/sankey-chart @21,2471,230,32 lb="SankeyChart" tab
+       text @47,2479,194,16 t="SankeyChart"
+      link #nav:/data/chord-chart @21,2505,230,32 lb="ChordChart" tab
+       text @47,2513,194,16 t="ChordChart"
+      link #nav:/data/sunburst-chart @21,2539,230,32 lb="SunburstChart" tab
+       text @47,2547,194,16 t="SunburstChart"
+      link #nav:/data/polar-area-chart @21,2573,230,32 lb="PolarAreaChart" tab
+       text @47,2581,194,16 t="PolarAreaChart"
+      link #nav:/data/confusion-matrix @21,2607,230,32 lb="ConfusionMatrix" tab
+       text @47,2615,194,16 t="ConfusionMatrix"
+      link #nav:/data/dot-matrix @21,2641,230,32 lb="DotMatrix" tab
+       text @47,2649,194,16 t="DotMatrix"
+      link #nav:/data/bar-race @21,2675,230,32 lb="BarRace" tab
+       text @47,2683,194,16 t="BarRace"
+    button #nav:group:effects @21,2709,230,32 lb="Effects" tab
+     text @31,2717,188,16 t="Effects"
+     image @227,2718,14,14 deco
+    generic #nav:group:effects:wrap @21,2743,230,0
+    button #nav:group:modules @21,2745,230,32 lb="Modules" tab
+     text @31,2753,188,16 t="Modules"
+     image @227,2754,14,14 deco
+    generic #nav:group:modules:wrap @21,2779,230,0
+    button #nav:group:blocks @21,2781,230,32 lb="Blocks" tab
+     text @31,2789,188,16 t="Blocks"
+     image @227,2790,14,14 deco
+    generic #nav:group:blocks:wrap @21,2815,230,0
+    button #nav:group:engine @21,2817,230,32 lb="Engine" tab
+     text @31,2825,188,16 t="Engine"
+     image @227,2826,14,14 deco
+    generic #nav:group:engine:wrap @21,2851,230,0
+ generic #content @272,12,816,796
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Data / MarimekkoChart"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,748 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,567.6
+    generic #page-marimekko-chart @280,68,800,551.6
+     generic @280,68,800,92
+      heading @280,68,800,34 t="MarimekkoChart"
+      text @280,110,800,22 t="Shares of shares, true in area."
+      generic @280,140,800,20
+       generic @280,140,42.95,20
+        text @289,143.5,24.95,13 t="Data"
+       text @330.95,142,163.2,16 t="weft_kit::MarimekkoChart"
+     generic #marimekko-chart @280,184,800,435.6
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Point at it, or walk it with the arrow keys"
+       text @301,229,758,18 t="Shares of shares, true in area."
+      generic @301,259,758,291.6
+       group #marimekko-chart-demo @301,259,758,291.6 lb="Trips by way and area"
+        generic @301,259,758,291.6
+         list #marimekko-chart-demo:legend @301,259,758,16
+          listitem #marimekko-chart-demo:legend:0 @301,259,40.73,16 lb="Train"
+           generic @301,263,8,8
+           text @315,259,26.73,16 t="Train"
+          listitem #marimekko-chart-demo:legend:1 @353.73,259,34.09,16 lb="Bus"
+           generic @353.73,263,8,8
+           text @367.73,259,20.09,16 t="Bus"
+          listitem #marimekko-chart-demo:legend:2 @399.82,259,52.56,16 lb="Bicycle"
+           generic @399.82,263,8,8
+           text @413.82,259,38.56,16 t="Bicycle"
+          listitem #marimekko-chart-demo:legend:3 @464.39,259,32.8,16 lb="Car"
+           generic @464.39,263,8,8
+           text @478.39,259,18.8,16 t="Car"
+         generic @301,287,758,263.6
+          generic @301,287,758,240
+           generic @301,287,35,240
+            generic @301,516,27,22
+             text @310.76,520.5,17.24,13 t="0%"
+            generic @301,456,27,22
+             text @303.77,460.5,24.23,13 t="25%"
+            generic @301,396,27,22
+             text @303.77,400.5,24.23,13 t="50%"
+            generic @301,336,27,22
+             text @303.77,340.5,24.23,13 t="75%"
+            generic @301,276,27,22
+             text @296.78,280.5,31.22,13 t="100%"
+           image #marimekko-chart-demo:plot @336,287,723,240 lb="Trips by way and area: Inner · Bus, 180 (8%)" foc tab
+            generic @336,526,723,1
+            generic @336,467,723,1
+            generic @336,407,723,1
+            generic @336,347,723,1
+            generic @336,287,723,1
+            generic #marimekko-chart-demo:part:0 @336,436.33,295.77,90.67
+             generic @337,437.33,293.77,88.67
+              text @471.77,475.17,24.23,13 t="38%"
+            generic #marimekko-chart-demo:part:1 @336,380.33,295.77,56
+             generic @337,381.33,293.77,54
+              text @471.77,401.83,24.23,13 t="23%"
+            generic #marimekko-chart-demo:part:2 @336,311,295.77,69.33
+             generic @337,312,293.77,67.33
+              text @471.77,339.17,24.23,13 t="29%"
+            generic #marimekko-chart-demo:part:3 @336,287,295.77,24
+             generic @337,288,293.77,22
+              text @471.77,292.5,24.23,13 t="10%"
+            generic #marimekko-chart-demo:part:4 @631.77,449.35,223.47,77.65
+             generic @632.77,450.35,221.47,75.65
+              text @731.39,481.68,24.23,13 t="32%"
+            generic #marimekko-chart-demo:part:5 @631.77,385.82,223.47,63.53
+             generic @632.77,386.82,221.47,61.53
+              text @731.39,411.09,24.23,13 t="26%"
+            generic #marimekko-chart-demo:part:6 @631.77,343.47,223.47,42.35
+             generic @632.77,344.47,221.47,40.35
+              text @731.39,358.15,24.23,13 t="18%"
+            generic #marimekko-chart-demo:part:7 @631.77,287,223.47,56.47
+             generic @632.77,288,221.47,54.47
+              text @731.39,308.74,24.23,13 t="24%"
+            generic #marimekko-chart-demo:part:8 @855.25,477.91,144.6,49.09
+             generic @856.25,478.91,142.6,47.09
+              text @915.43,495.95,24.23,13 t="20%"
+            generic #marimekko-chart-demo:part:9 @855.25,417.91,144.6,60
+             generic @856.25,418.91,142.6,58
+              text @915.43,441.41,24.23,13 t="25%"
+            generic #marimekko-chart-demo:part:10 @855.25,401.55,144.6,16.36
+             generic @856.25,402.55,142.6,14.36
+            generic #marimekko-chart-demo:part:11 @855.25,287,144.6,114.55
+             generic @856.25,288,142.6,112.55
+              text @915.43,337.77,24.23,13 t="48%"
+            generic #marimekko-chart-demo:part:12 @999.85,507,59.15,20
+             generic @1000.85,508,57.15,18
+            generic #marimekko-chart-demo:part:13 @999.85,473.67,59.15,33.33
+             generic @1000.85,474.67,57.15,31.33
+            generic #marimekko-chart-demo:part:14 @999.85,460.33,59.15,13.33
+             generic @1000.85,461.33,57.15,11.33
+            generic #marimekko-chart-demo:part:15 @999.85,287,59.15,173.33
+             generic @1000.85,288,57.15,171.33
+            generic #marimekko-chart-demo:mark:0 @377.52,436.33,212.73,90.67
+            generic #marimekko-chart-demo:mark:1 @377.52,380.33,212.73,56
+            generic #marimekko-chart-demo:mark:2 @377.52,311,212.73,69.33
+            generic #marimekko-chart-demo:mark:3 @377.52,287,212.73,24
+            generic #marimekko-chart-demo:mark:4 @663.15,449.35,160.73,77.65
+            generic #marimekko-chart-demo:mark:5 @663.15,385.82,160.73,63.53
+            generic #marimekko-chart-demo:mark:6 @663.15,343.47,160.73,42.35
+            generic #marimekko-chart-demo:mark:7 @663.15,287,160.73,56.47
+            generic #marimekko-chart-demo:mark:8 @875.55,477.91,104,49.09
+            generic #marimekko-chart-demo:mark:9 @875.55,417.91,104,60
+            generic #marimekko-chart-demo:mark:10 @875.55,401.55,104,16.36
+            generic #marimekko-chart-demo:mark:11 @875.55,287,104,114.55
+            generic #marimekko-chart-demo:mark:12 @1008.15,507,42.55,20
+            generic #marimekko-chart-demo:mark:13 @1008.15,473.67,42.55,33.33
+            generic #marimekko-chart-demo:mark:14 @1008.15,460,42.55,14
+            generic #marimekko-chart-demo:mark:15 @1008.15,287,42.55,173.33
+            generic #marimekko-chart-demo:at @663.15,385.82,160.73,63.53
+          generic @301,533,758,17.6
+           generic @301,533,35,17.6
+           generic @336,533,723,17.6
+            generic @423.89,533,120,13
+             text @466.25,533,35.27,13 t="Centre"
+            generic @683.51,533,120,13
+             text @730.22,533,26.58,13 t="Inner"
+            generic @867.55,533,120,13
+             text @912.74,533,29.62,13 t="Outer"
+            generic @969.42,533,120,13
+             text @1015.94,533,26.97,13 t="Rural"
+      generic #marimekko-chart:code @301,562.6,758,36
+       button #marimekko-chart:code:header @301,562.6,758,36 lb="Code" tab
+        image #marimekko-chart:code:header:chevron @313,573.6,14,14 deco
+        text @335,572.6,712,16 t="Code"
+       generic #marimekko-chart:code:wrap @301,598.6,758,0
+ generic #marimekko-chart-demo:card @704.2,337.82,78.61,42 ovl side="top"
+  text @713.2,343.82,60.61,13 t="Inner · Bus"
+  text @713.2,357.82,60.61,16 t="180 (8%)"

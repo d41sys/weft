@@ -1,0 +1,348 @@
+generic @0,0,1100,820
+ generic @12,12,248,796
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="591 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,666 sc=0,0,0,2052
+   navigation #nav @21,133,230,2718 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,2072
+     generic #nav:group:data:body @21,635,230,2072
+      link #nav:/data/bar-chart @21,635,230,32 lb="BarChart" tab
+       text @47,643,194,16 t="BarChart"
+      link #nav:/data/line-chart @21,669,230,32 lb="LineChart" tab
+       text @47,677,194,16 t="LineChart"
+      link #nav:/data/line-bar-chart @21,703,230,32 lb="LineBarChart" tab
+       text @47,711,194,16 t="LineBarChart"
+      link #nav:/data/pie-chart @21,737,230,32 lb="PieChart" tab
+       text @47,745,194,16 t="PieChart"
+      link #nav:/data/radar-chart @21,771,230,32 lb="RadarChart" tab
+       text @47,779,194,16 t="RadarChart"
+      link #nav:/data/funnel-chart @21,805,230,32 lb="FunnelChart" tab
+       text @47,813,194,16 t="FunnelChart"
+      link #nav:/data/candlestick-chart @21,839,230,32 lb="CandlestickChart" tab
+       text @47,847,194,16 t="CandlestickChart"
+      link #nav:/data/stacked-bar-chart @21,873,230,32 lb="StackedBarChart" tab
+       text @47,881,194,16 t="StackedBarChart"
+      link #nav:/data/diverging-bars @21,907,230,32 lb="DivergingBars" tab
+       text @47,915,194,16 t="DivergingBars"
+      link #nav:/data/treemap @21,941,230,32 lb="Treemap" tab
+       text @47,949,194,16 t="Treemap"
+      link #nav:/data/heatmap @21,975,230,32 lb="Heatmap" tab
+       text @47,983,194,16 t="Heatmap"
+      link #nav:/data/contribution-calendar @21,1009,230,32 lb="ContributionCalendar" tab
+       text @47,1017,194,16 t="ContributionCalendar"
+      link #nav:/data/gantt-chart @21,1043,230,32 lb="GanttChart" tab
+       text @47,1051,194,16 t="GanttChart"
+      link #nav:/data/calendar-schedule @21,1077,230,32 lb="CalendarSchedule" tab
+       text @47,1085,194,16 t="CalendarSchedule"
+      link #nav:/data/gauge @21,1111,230,32 lb="Gauge" tab
+       text @47,1119,194,16 t="Gauge"
+      link #nav:/data/linear-gauge @21,1145,230,32 lb="LinearGauge" tab
+       text @47,1153,194,16 t="LinearGauge"
+      link #nav:/data/sparkline @21,1179,230,32 lb="Sparkline" tab
+       text @47,1187,194,16 t="Sparkline"
+      link #nav:/data/breakdown-list @21,1213,230,32 lb="BreakdownList" tab
+       text @47,1221,194,16 t="BreakdownList"
+      link #nav:/data/bridge-waterfall @21,1247,230,32 lb="BridgeWaterfall" tab
+       text @47,1255,194,16 t="BridgeWaterfall"
+      link #nav:/data/slope-chart @21,1281,230,32 lb="SlopeChart" tab
+       text @47,1289,194,16 t="SlopeChart"
+      link #nav:/data/category-bar @21,1315,230,32 lb="CategoryBar" tab
+       text @47,1323,194,16 t="CategoryBar"
+      link #nav:/data/delta-bar @21,1349,230,32 lb="DeltaBar" tab
+       text @47,1357,194,16 t="DeltaBar"
+      link #nav:/data/tracker @21,1383,230,32 lb="Tracker" tab
+       text @47,1391,194,16 t="Tracker"
+      link #nav:/data/petal-chart @21,1417,230,32 lb="PetalChart" tab
+       text @47,1425,194,16 t="PetalChart"
+      link #nav:/data/token-usage-chart @21,1451,230,32 lb="TokenUsageChart" tab
+       text @47,1459,194,16 t="TokenUsageChart"
+      link #nav:/data/api-health-monitor @21,1485,230,32 lb="ApiHealthMonitor" tab
+       text @47,1493,194,16 t="ApiHealthMonitor"
+      link #nav:/data/rotation-ruler @21,1519,230,32 lb="RotationRuler" tab
+       text @47,1527,194,16 t="RotationRuler"
+      link #nav:/data/section-preview @21,1553,230,32 lb="SectionPreview" tab
+       text @47,1561,194,16 t="SectionPreview"
+      link #nav:/data/geo-map @21,1587,230,32 lb="GeoMap" tab
+       text @47,1595,194,16 t="GeoMap"
+      link #nav:/data/org-chart @21,1621,230,32 lb="OrgChart" tab
+       text @47,1629,194,16 t="OrgChart"
+      link #nav:/data/trace-waterfall @21,1655,230,32 lb="TraceWaterfall" tab
+       text @47,1663,194,16 t="TraceWaterfall"
+      link #nav:/data/stat-card @21,1689,230,32 lb="StatCard" tab
+       text @47,1697,194,16 t="StatCard"
+      link #nav:/data/level-meter @21,1723,230,32 lb="LevelMeter" tab
+       text @47,1731,194,16 t="LevelMeter"
+      link #nav:/data/usage-meter @21,1757,230,32 lb="UsageMeter" tab
+       text @47,1765,194,16 t="UsageMeter"
+      link #nav:/data/context-meter @21,1791,230,32 lb="ContextMeter" tab
+       text @47,1799,194,16 t="ContextMeter"
+      link #nav:/data/ranking-chart @21,1825,230,32 lb="RankingChart" tab
+       text @47,1833,194,16 t="RankingChart"
+      link #nav:/data/cost-waterfall @21,1859,230,32 lb="CostWaterfall" tab
+       text @47,1867,194,16 t="CostWaterfall"
+      link #nav:/data/guardrail-funnel @21,1893,230,32 lb="GuardrailFunnel" tab
+       text @47,1901,194,16 t="GuardrailFunnel"
+      link #nav:/data/json-viewer @21,1927,230,32 lb="JsonViewer" tab
+       text @47,1935,194,16 t="JsonViewer"
+      link #nav:/data/log-viewer @21,1961,230,32 lb="LogViewer" tab
+       text @47,1969,194,16 t="LogViewer"
+      link #nav:/data/diff @21,1995,230,32 lb="Diff" tab
+       text @47,2003,194,16 t="Diff"
+      link #nav:/data/chart-parts @21,2029,230,32 lb="ChartParts" tab
+       text @47,2037,194,16 t="ChartParts"
+      link #nav:/data/scatter-plot @21,2063,230,32 lb="ScatterPlot" tab
+       text @47,2071,194,16 t="ScatterPlot"
+      link #nav:/data/histogram @21,2097,230,32 lb="Histogram" tab
+       text @47,2105,194,16 t="Histogram"
+      link #nav:/data/density-plot @21,2131,230,32 lb="DensityPlot" tab
+       text @47,2139,194,16 t="DensityPlot"
+      link #nav:/data/box-plot @21,2165,230,32 lb="BoxPlot" tab
+       text @47,2173,194,16 t="BoxPlot"
+      link #nav:/data/violin-plot @21,2199,230,32 lb="ViolinPlot" tab
+       text @47,2207,194,16 t="ViolinPlot"
+      link #nav:/data/beeswarm-plot @21,2233,230,32 lb="BeeswarmPlot" tab
+       text @47,2241,194,16 t="BeeswarmPlot"
+      link #nav:/data/ridge-plot @21,2267,230,32 lb="RidgePlot" tab
+       text @47,2275,194,16 t="RidgePlot"
+      link #nav:/data/dumbbell-plot @21,2301,230,32 lb="DumbbellPlot" tab
+       text @47,2309,194,16 t="DumbbellPlot"
+      link #nav:/data/bullet-chart @21,2335,230,32 lb="BulletChart" tab
+       text @47,2343,194,16 t="BulletChart"
+      link #nav:/data/bump-chart @21,2369,230,32 lb="BumpChart" tab
+       text @47,2377,194,16 t="BumpChart"
+      link #nav:/data/stream-chart @21,2403,230,32 lb="StreamChart" tab
+       text @47,2411,194,16 t="StreamChart"
+      link #nav:/data/marimekko-chart @21,2437,230,32 lb="MarimekkoChart" tab
+       text @47,2445,194,16 t="MarimekkoChart"
+      link #nav:/data/sankey-chart @21,2471,230,32 lb="SankeyChart" tab
+       text @47,2479,194,16 t="SankeyChart"
+      link #nav:/data/chord-chart @21,2505,230,32 lb="ChordChart" tab
+       text @47,2513,194,16 t="ChordChart"
+      link #nav:/data/sunburst-chart @21,2539,230,32 lb="SunburstChart" tab
+       text @47,2547,194,16 t="SunburstChart"
+      link #nav:/data/polar-area-chart @21,2573,230,32 lb="PolarAreaChart" tab
+       text @47,2581,194,16 t="PolarAreaChart"
+      link #nav:/data/confusion-matrix @21,2607,230,32 lb="ConfusionMatrix" tab
+       text @47,2615,194,16 t="ConfusionMatrix"
+      link #nav:/data/dot-matrix @21,2641,230,32 lb="DotMatrix" tab
+       text @47,2649,194,16 t="DotMatrix"
+      link #nav:/data/bar-race @21,2675,230,32 lb="BarRace" tab
+       text @47,2683,194,16 t="BarRace"
+    button #nav:group:effects @21,2709,230,32 lb="Effects" tab
+     text @31,2717,188,16 t="Effects"
+     image @227,2718,14,14 deco
+    generic #nav:group:effects:wrap @21,2743,230,0
+    button #nav:group:modules @21,2745,230,32 lb="Modules" tab
+     text @31,2753,188,16 t="Modules"
+     image @227,2754,14,14 deco
+    generic #nav:group:modules:wrap @21,2779,230,0
+    button #nav:group:blocks @21,2781,230,32 lb="Blocks" tab
+     text @31,2789,188,16 t="Blocks"
+     image @227,2790,14,14 deco
+    generic #nav:group:blocks:wrap @21,2815,230,0
+    button #nav:group:engine @21,2817,230,32 lb="Engine" tab
+     text @31,2825,188,16 t="Engine"
+     image @227,2826,14,14 deco
+    generic #nav:group:engine:wrap @21,2851,230,0
+ generic #content @272,12,816,796
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Data / Histogram"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,748 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,549.6
+    generic #page-histogram @280,68,800,533.6
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Histogram"
+      text @280,110,800,22 t="How often values fall in each of a row of equal steps."
+      generic @280,140,800,20
+       generic @280,140,42.95,20
+        text @289,143.5,24.95,13 t="Data"
+       text @330.95,142,129.2,16 t="weft_kit::Histogram"
+     generic #histogram @280,184,800,417.6
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Point at it, or walk it with the arrow keys"
+       text @301,229,758,18 t="How often values fall in each of a row of equal steps."
+      generic @301,259,758,243.6
+       group #histogram-demo @301,259,758,243.6 lb="Time to answer"
+        generic @301,259,758,243.6
+         generic @301,259,758,243.6
+          generic @301,259,758,220
+           generic @301,259,22,220
+            generic @301,468,14,22
+             text @308.01,472.5,6.99,13 t="0"
+            generic @301,394.67,14,22
+             text @301.01,399.17,13.99,13 t="20"
+            generic @301,321.33,14,22
+             text @301.01,325.83,13.99,13 t="40"
+            generic @301,248,14,22
+             text @301.01,252.5,13.99,13 t="60"
+           image #histogram-demo:plot @323,259,736,220 lb="Time to answer: 35.44–37.74, 24 answers" foc tab
+            generic @323,478,736,1
+            generic @323,405.67,736,1
+            generic @323,332.33,736,1
+            generic @323,259,736,1
+            generic #histogram-demo:bin:0 @323,464.33,30.67,14.67
+             generic @323.5,464.33,29.67,14.67
+            generic #histogram-demo:bin:1 @353.67,464.33,30.67,14.67
+             generic @354.17,464.33,29.67,14.67
+            generic #histogram-demo:bin:2 @384.33,446,30.67,33
+             generic @384.83,446,29.67,33
+            generic #histogram-demo:bin:3 @415,460.67,30.67,18.33
+             generic @415.5,460.67,29.67,18.33
+            generic #histogram-demo:bin:4 @445.67,438.67,30.67,40.33
+             generic @446.17,438.67,29.67,40.33
+            generic #histogram-demo:bin:5 @476.33,398.33,30.67,80.67
+             generic @476.83,398.33,29.67,80.67
+            generic #histogram-demo:bin:6 @507,420.33,30.67,58.67
+             generic @507.5,420.33,29.67,58.67
+            generic #histogram-demo:bin:7 @537.67,380,30.67,99
+             generic @538.17,380,29.67,99
+            generic #histogram-demo:bin:8 @568.33,394.67,30.67,84.33
+             generic @568.83,394.67,29.67,84.33
+            generic #histogram-demo:bin:9 @599,391,30.67,88
+             generic @599.5,391,29.67,88
+            generic #histogram-demo:bin:10 @629.67,402,30.67,77
+             generic @630.17,402,29.67,77
+            generic #histogram-demo:bin:11 @660.33,317.67,30.67,161.33
+             generic @660.83,317.67,29.67,161.33
+            generic #histogram-demo:bin:12 @691,358,30.67,121
+             generic @691.5,358,29.67,121
+            generic #histogram-demo:bin:13 @721.67,376.33,30.67,102.67
+             generic @722.17,376.33,29.67,102.67
+            generic #histogram-demo:bin:14 @752.33,376.33,30.67,102.67
+             generic @752.83,376.33,29.67,102.67
+            generic #histogram-demo:bin:15 @783,391,30.67,88
+             generic @783.5,391,29.67,88
+            generic #histogram-demo:bin:16 @813.67,391,30.67,88
+             generic @814.17,391,29.67,88
+            generic #histogram-demo:bin:17 @844.33,446,30.67,33
+             generic @844.83,446,29.67,33
+            generic #histogram-demo:bin:18 @875,435,30.67,44
+             generic @875.5,435,29.67,44
+            generic #histogram-demo:bin:19 @905.67,449.67,30.67,29.33
+             generic @906.17,449.67,29.67,29.33
+            generic #histogram-demo:bin:20 @936.33,449.67,30.67,29.33
+             generic @936.83,449.67,29.67,29.33
+            generic #histogram-demo:bin:21 @967,453.33,30.67,25.67
+             generic @967.5,453.33,29.67,25.67
+            generic #histogram-demo:bin:22 @997.67,453.33,30.67,25.67
+             generic @998.17,453.33,29.67,25.67
+            generic #histogram-demo:bin:23 @1028.33,471.67,30.67,7.33
+             generic @1028.83,471.67,29.67,7.33
+            generic #histogram-demo:mark:0 @325.83,464.33,25,14.67
+            generic #histogram-demo:mark:1 @356.5,464.33,25,14.67
+            generic #histogram-demo:mark:2 @387.17,446,25,33
+            generic #histogram-demo:mark:3 @417.83,460.67,25,18.33
+            generic #histogram-demo:mark:4 @448.5,438.67,25,40.33
+            generic #histogram-demo:mark:5 @479.17,398.33,25,80.67
+            generic #histogram-demo:mark:6 @509.83,420.33,25,58.67
+            generic #histogram-demo:mark:7 @540.5,380,25,99
+            generic #histogram-demo:mark:8 @571.17,394.67,25,84.33
+            generic #histogram-demo:mark:9 @601.83,391,25,88
+            generic #histogram-demo:mark:10 @632.5,402,25,77
+            generic #histogram-demo:mark:11 @663.17,317.67,25,161.33
+            generic #histogram-demo:mark:12 @693.83,358,25,121
+            generic #histogram-demo:mark:13 @724.5,376.33,25,102.67
+            generic #histogram-demo:mark:14 @755.17,376.33,25,102.67
+            generic #histogram-demo:mark:15 @785.83,391,25,88
+            generic #histogram-demo:mark:16 @816.5,391,25,88
+            generic #histogram-demo:mark:17 @847.17,446,25,33
+            generic #histogram-demo:mark:18 @877.83,435,25,44
+            generic #histogram-demo:mark:19 @908.5,449.67,25,29.33
+            generic #histogram-demo:mark:20 @939.17,449.67,25,29.33
+            generic #histogram-demo:mark:21 @969.83,453.33,25,25.67
+            generic #histogram-demo:mark:22 @1000.5,453.33,25,25.67
+            generic #histogram-demo:mark:23 @1031.17,468.33,25,14
+            generic #histogram-demo:at @601.83,391,25,88
+          generic @301,485,758,17.6
+           generic @301,485,22,17.6
+           generic @323,485,736,17.6
+            generic @333.54,485,120,13
+             text @386.55,485,13.99,13 t="20"
+            generic @599.72,485,120,13
+             text @652.73,485,13.99,13 t="40"
+            generic @865.91,485,120,13
+             text @918.91,485,13.99,13 t="60"
+      generic @301,514.6,758,18
+       generic @301,514.6,758,18
+        text @301,514.6,6.06,18 t="•"
+        text @315.06,514.6,743.94,18 t="rising() adds each bar to the ones before it."
+      generic #histogram:code @301,544.6,758,36
+       button #histogram:code:header @301,544.6,758,36 lb="Code" tab
+        image #histogram:code:header:chevron @313,555.6,14,14 deco
+        text @335,554.6,712,16 t="Code"
+       generic #histogram:code:wrap @301,580.6,758,0
+ generic #histogram-demo:card @569.02,343,90.63,42 ovl side="top"
+  text @578.02,349,72.63,13 t="35.44–37.74"
+  text @578.02,363,72.63,16 t="24 answers"

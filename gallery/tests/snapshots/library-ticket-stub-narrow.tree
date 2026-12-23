@@ -1,0 +1,111 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Blocks / TicketStub"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,597 hov
+    generic #page-ticket-stub @20,68,420,581
+     generic @20,68,420,92
+      heading @20,68,420,34 t="TicketStub"
+      text @20,110,420,22 t="A ticket with a stub and its code."
+      generic @20,140,420,20
+       generic @20,140,53.51,20
+        text @29,143.5,35.51,13 t="Blocks"
+       text @81.51,142,136,16 t="weft_kit::TicketStub"
+     generic #sf-ticket @20,184,420,465
+      generic @41,205,378,42
+       heading @41,205,378,22 t="Admission"
+       text @41,229,378,18 t="The event over the tear, the code on the stub."
+      generic @41,259,378,321
+       group #ticket @41,259,340,321 lb="The Night Orchestra"
+        generic @42,260,338,158
+         generic @66,284,290,60
+          text @66,284,290,16 t="Fri 14 May, 19:30"
+          heading @66,300,290,26 t="The Night Orchestra"
+          text @66,326,290,18 t="North Hall, Gothenburg"
+         generic @66,360,290,34
+          text @66,360,60.5,34 lb="Section: B"
+           text @66,360,60.5,16 t="Section"
+           text @66,376,60.5,18 t="B"
+          text @142.5,360,60.5,34 lb="Row: 12"
+           text @142.5,360,60.5,16 t="Row"
+           text @142.5,376,60.5,18 t="12"
+          text @219,360,60.5,34 lb="Seat: 7"
+           text @219,360,60.5,16 t="Seat"
+           text @219,376,60.5,18 t="7"
+          text @295.5,360,60.5,34 lb="Door: East"
+           text @295.5,360,60.5,16 t="Door"
+           text @295.5,376,60.5,18 t="East"
+        generic @42,418,338,1
+         generic @42,418,338,1
+          generic @56,418,5,1
+          generic @65,418,5,1
+          generic @74,418,5,1
+          generic @83,418,5,1
+          generic @92,418,5,1
+          generic @101,418,5,1
+          generic @110,418,5,1
+          generic @119,418,5,1
+          generic @128,418,5,1
+          generic @137,418,5,1
+          generic @146,418,5,1
+          generic @155,418,5,1
+          generic @164,418,5,1
+          generic @173,418,5,1
+          generic @182,418,5,1
+          generic @191,418,5,1
+          generic @200,418,5,1
+          generic @209,418,5,1
+          generic @218,418,5,1
+          generic @227,418,5,1
+          generic @236,418,5,1
+          generic @245,418,5,1
+          generic @254,418,5,1
+          generic @263,418,5,1
+          generic @272,418,5,1
+          generic @281,418,5,1
+          generic @290,418,5,1
+          generic @299,418,5,1
+          generic @308,418,5,1
+          generic @317,418,5,1
+          generic @326,418,5,1
+          generic @335,418,5,1
+          generic @344,418,5,1
+          generic @353,418,5,1
+          generic @362,418,5,1
+          generic @371,418,5,1
+          generic @380,418,5,1
+          generic @389,418,5,1
+          generic @398,418,5,1
+          generic @407,418,5,1
+          generic @416,418,5,1
+          generic @425,418,5,1
+          generic @434,418,5,1
+          generic @443,418,5,1
+          generic @452,418,5,1
+          generic @461,418,5,1
+          generic @470,418,5,1
+          generic @479,418,5,1
+         generic @32,409,18,18
+         generic @372,409,18,18
+        generic @42,419,338,160
+         image #ticket:code @147,435,128,128 lb="Ticket code"
+          image #ticket:code:modules @164.66,452.66,92.69,92.69 deco trim_end=1 trim_start=0
+      generic #sf-ticket:code @41,592,378,36
+       button #sf-ticket:code:header @41,592,378,36 lb="Code" tab
+        image #sf-ticket:code:header:chevron @53,603,14,14 deco
+        text @75,602,332,16 t="Code"
+       generic #sf-ticket:code:wrap @41,628,378,0

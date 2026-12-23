@@ -1,0 +1,411 @@
+generic @0,0,1100,820
+ generic @12,12,248,796
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="591 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,666 sc=0,0,0,2052
+   navigation #nav @21,133,230,2718 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,2072
+     generic #nav:group:data:body @21,635,230,2072
+      link #nav:/data/bar-chart @21,635,230,32 lb="BarChart" tab
+       text @47,643,194,16 t="BarChart"
+      link #nav:/data/line-chart @21,669,230,32 lb="LineChart" tab
+       text @47,677,194,16 t="LineChart"
+      link #nav:/data/line-bar-chart @21,703,230,32 lb="LineBarChart" tab
+       text @47,711,194,16 t="LineBarChart"
+      link #nav:/data/pie-chart @21,737,230,32 lb="PieChart" tab
+       text @47,745,194,16 t="PieChart"
+      link #nav:/data/radar-chart @21,771,230,32 lb="RadarChart" tab
+       text @47,779,194,16 t="RadarChart"
+      link #nav:/data/funnel-chart @21,805,230,32 lb="FunnelChart" tab
+       text @47,813,194,16 t="FunnelChart"
+      link #nav:/data/candlestick-chart @21,839,230,32 lb="CandlestickChart" tab
+       text @47,847,194,16 t="CandlestickChart"
+      link #nav:/data/stacked-bar-chart @21,873,230,32 lb="StackedBarChart" tab
+       text @47,881,194,16 t="StackedBarChart"
+      link #nav:/data/diverging-bars @21,907,230,32 lb="DivergingBars" tab
+       text @47,915,194,16 t="DivergingBars"
+      link #nav:/data/treemap @21,941,230,32 lb="Treemap" tab
+       text @47,949,194,16 t="Treemap"
+      link #nav:/data/heatmap @21,975,230,32 lb="Heatmap" tab
+       text @47,983,194,16 t="Heatmap"
+      link #nav:/data/contribution-calendar @21,1009,230,32 lb="ContributionCalendar" tab
+       text @47,1017,194,16 t="ContributionCalendar"
+      link #nav:/data/gantt-chart @21,1043,230,32 lb="GanttChart" tab
+       text @47,1051,194,16 t="GanttChart"
+      link #nav:/data/calendar-schedule @21,1077,230,32 lb="CalendarSchedule" tab
+       text @47,1085,194,16 t="CalendarSchedule"
+      link #nav:/data/gauge @21,1111,230,32 lb="Gauge" tab
+       text @47,1119,194,16 t="Gauge"
+      link #nav:/data/linear-gauge @21,1145,230,32 lb="LinearGauge" tab
+       text @47,1153,194,16 t="LinearGauge"
+      link #nav:/data/sparkline @21,1179,230,32 lb="Sparkline" tab
+       text @47,1187,194,16 t="Sparkline"
+      link #nav:/data/breakdown-list @21,1213,230,32 lb="BreakdownList" tab
+       text @47,1221,194,16 t="BreakdownList"
+      link #nav:/data/bridge-waterfall @21,1247,230,32 lb="BridgeWaterfall" tab
+       text @47,1255,194,16 t="BridgeWaterfall"
+      link #nav:/data/slope-chart @21,1281,230,32 lb="SlopeChart" tab
+       text @47,1289,194,16 t="SlopeChart"
+      link #nav:/data/category-bar @21,1315,230,32 lb="CategoryBar" tab
+       text @47,1323,194,16 t="CategoryBar"
+      link #nav:/data/delta-bar @21,1349,230,32 lb="DeltaBar" tab
+       text @47,1357,194,16 t="DeltaBar"
+      link #nav:/data/tracker @21,1383,230,32 lb="Tracker" tab
+       text @47,1391,194,16 t="Tracker"
+      link #nav:/data/petal-chart @21,1417,230,32 lb="PetalChart" tab
+       text @47,1425,194,16 t="PetalChart"
+      link #nav:/data/token-usage-chart @21,1451,230,32 lb="TokenUsageChart" tab
+       text @47,1459,194,16 t="TokenUsageChart"
+      link #nav:/data/api-health-monitor @21,1485,230,32 lb="ApiHealthMonitor" tab
+       text @47,1493,194,16 t="ApiHealthMonitor"
+      link #nav:/data/rotation-ruler @21,1519,230,32 lb="RotationRuler" tab
+       text @47,1527,194,16 t="RotationRuler"
+      link #nav:/data/section-preview @21,1553,230,32 lb="SectionPreview" tab
+       text @47,1561,194,16 t="SectionPreview"
+      link #nav:/data/geo-map @21,1587,230,32 lb="GeoMap" tab
+       text @47,1595,194,16 t="GeoMap"
+      link #nav:/data/org-chart @21,1621,230,32 lb="OrgChart" tab
+       text @47,1629,194,16 t="OrgChart"
+      link #nav:/data/trace-waterfall @21,1655,230,32 lb="TraceWaterfall" tab
+       text @47,1663,194,16 t="TraceWaterfall"
+      link #nav:/data/stat-card @21,1689,230,32 lb="StatCard" tab
+       text @47,1697,194,16 t="StatCard"
+      link #nav:/data/level-meter @21,1723,230,32 lb="LevelMeter" tab
+       text @47,1731,194,16 t="LevelMeter"
+      link #nav:/data/usage-meter @21,1757,230,32 lb="UsageMeter" tab
+       text @47,1765,194,16 t="UsageMeter"
+      link #nav:/data/context-meter @21,1791,230,32 lb="ContextMeter" tab
+       text @47,1799,194,16 t="ContextMeter"
+      link #nav:/data/ranking-chart @21,1825,230,32 lb="RankingChart" tab
+       text @47,1833,194,16 t="RankingChart"
+      link #nav:/data/cost-waterfall @21,1859,230,32 lb="CostWaterfall" tab
+       text @47,1867,194,16 t="CostWaterfall"
+      link #nav:/data/guardrail-funnel @21,1893,230,32 lb="GuardrailFunnel" tab
+       text @47,1901,194,16 t="GuardrailFunnel"
+      link #nav:/data/json-viewer @21,1927,230,32 lb="JsonViewer" tab
+       text @47,1935,194,16 t="JsonViewer"
+      link #nav:/data/log-viewer @21,1961,230,32 lb="LogViewer" tab
+       text @47,1969,194,16 t="LogViewer"
+      link #nav:/data/diff @21,1995,230,32 lb="Diff" tab
+       text @47,2003,194,16 t="Diff"
+      link #nav:/data/chart-parts @21,2029,230,32 lb="ChartParts" tab
+       text @47,2037,194,16 t="ChartParts"
+      link #nav:/data/scatter-plot @21,2063,230,32 lb="ScatterPlot" tab
+       text @47,2071,194,16 t="ScatterPlot"
+      link #nav:/data/histogram @21,2097,230,32 lb="Histogram" tab
+       text @47,2105,194,16 t="Histogram"
+      link #nav:/data/density-plot @21,2131,230,32 lb="DensityPlot" tab
+       text @47,2139,194,16 t="DensityPlot"
+      link #nav:/data/box-plot @21,2165,230,32 lb="BoxPlot" tab
+       text @47,2173,194,16 t="BoxPlot"
+      link #nav:/data/violin-plot @21,2199,230,32 lb="ViolinPlot" tab
+       text @47,2207,194,16 t="ViolinPlot"
+      link #nav:/data/beeswarm-plot @21,2233,230,32 lb="BeeswarmPlot" tab
+       text @47,2241,194,16 t="BeeswarmPlot"
+      link #nav:/data/ridge-plot @21,2267,230,32 lb="RidgePlot" tab
+       text @47,2275,194,16 t="RidgePlot"
+      link #nav:/data/dumbbell-plot @21,2301,230,32 lb="DumbbellPlot" tab
+       text @47,2309,194,16 t="DumbbellPlot"
+      link #nav:/data/bullet-chart @21,2335,230,32 lb="BulletChart" tab
+       text @47,2343,194,16 t="BulletChart"
+      link #nav:/data/bump-chart @21,2369,230,32 lb="BumpChart" tab
+       text @47,2377,194,16 t="BumpChart"
+      link #nav:/data/stream-chart @21,2403,230,32 lb="StreamChart" tab
+       text @47,2411,194,16 t="StreamChart"
+      link #nav:/data/marimekko-chart @21,2437,230,32 lb="MarimekkoChart" tab
+       text @47,2445,194,16 t="MarimekkoChart"
+      link #nav:/data/sankey-chart @21,2471,230,32 lb="SankeyChart" tab
+       text @47,2479,194,16 t="SankeyChart"
+      link #nav:/data/chord-chart @21,2505,230,32 lb="ChordChart" tab
+       text @47,2513,194,16 t="ChordChart"
+      link #nav:/data/sunburst-chart @21,2539,230,32 lb="SunburstChart" tab
+       text @47,2547,194,16 t="SunburstChart"
+      link #nav:/data/polar-area-chart @21,2573,230,32 lb="PolarAreaChart" tab
+       text @47,2581,194,16 t="PolarAreaChart"
+      link #nav:/data/confusion-matrix @21,2607,230,32 lb="ConfusionMatrix" tab
+       text @47,2615,194,16 t="ConfusionMatrix"
+      link #nav:/data/dot-matrix @21,2641,230,32 lb="DotMatrix" tab
+       text @47,2649,194,16 t="DotMatrix"
+      link #nav:/data/bar-race @21,2675,230,32 lb="BarRace" tab
+       text @47,2683,194,16 t="BarRace"
+    button #nav:group:effects @21,2709,230,32 lb="Effects" tab
+     text @31,2717,188,16 t="Effects"
+     image @227,2718,14,14 deco
+    generic #nav:group:effects:wrap @21,2743,230,0
+    button #nav:group:modules @21,2745,230,32 lb="Modules" tab
+     text @31,2753,188,16 t="Modules"
+     image @227,2754,14,14 deco
+    generic #nav:group:modules:wrap @21,2779,230,0
+    button #nav:group:blocks @21,2781,230,32 lb="Blocks" tab
+     text @31,2789,188,16 t="Blocks"
+     image @227,2790,14,14 deco
+    generic #nav:group:blocks:wrap @21,2815,230,0
+    button #nav:group:engine @21,2817,230,32 lb="Engine" tab
+     text @31,2825,188,16 t="Engine"
+     image @227,2826,14,14 deco
+    generic #nav:group:engine:wrap @21,2851,230,0
+ generic #content @272,12,816,796
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Data / ScatterPlot"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,748 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,651.6
+    generic #page-scatter-plot @280,68,800,635.6
+     generic @280,68,800,92
+      heading @280,68,800,34 t="ScatterPlot"
+      text @280,110,800,22 t="Two values against each other, with groups, bubbles and a trend line."
+      generic @280,140,800,20
+       generic @280,140,42.95,20
+        text @289,143.5,24.95,13 t="Data"
+       text @330.95,142,142.8,16 t="weft_kit::ScatterPlot"
+     generic #scatter-plot @280,184,800,519.6
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Point at it, or walk it with the arrow keys"
+       text @301,229,758,18 t="Two values against each other, with groups, bubbles and a trend line."
+      generic @301,259,758,345.6
+       generic @301,259,758,345.6
+        text @301,259,758,13 t="Rent"
+        group #scatter-plot-demo @301,276,758,311.6 lb="Rent by size of flat"
+         generic @301,276,758,311.6
+          list #scatter-plot-demo:legend @301,276,758,16
+           listitem #scatter-plot-demo:legend:0 @301,276,50.22,16 lb="Centre"
+            generic @301,280,8,8
+            text @315,276,36.22,16 t="Centre"
+           listitem #scatter-plot-demo:legend:1 @363.22,276,58.95,16 lb="Suburbs"
+            generic @363.22,280,8,8
+            text @377.22,276,44.95,16 t="Suburbs"
+          generic @301,304,758,283.6
+           generic @301,304,758,260
+            generic @301,304,35,260
+             generic @301,553,27,22
+              text @321.01,557.5,6.99,13 t="0"
+             generic @301,466.33,27,22
+              text @300.03,470.83,27.97,13 t="1000"
+             generic @301,379.67,27,22
+              text @300.03,384.17,27.97,13 t="2000"
+             generic @301,293,27,22
+              text @300.03,297.5,27.97,13 t="3000"
+            image #scatter-plot-demo:plot @336,304,723,260 lb="Rent by size of flat: Centre 4, 46.8 · 1294" foc tab
+             generic @336,563,723,1
+             generic @336,477.33,723,1
+             generic @336,390.67,723,1
+             generic @336,304,723,1
+             generic @336,304,1,260
+             generic @439.29,304,1,260
+             generic @542.57,304,1,260
+             generic @645.86,304,1,260
+             generic @749.14,304,1,260
+             generic @852.43,304,1,260
+             generic @955.71,304,1,260
+             generic @1059,304,1,260
+             image @336,304,723,260 deco trim_end=1 trim_start=0
+             generic #scatter-plot-demo:dot:0 @747.97,341.37,44.69,44.69
+             generic #scatter-plot-demo:dot:1 @632.04,415.35,8,8
+             generic #scatter-plot-demo:dot:2 @527.73,450.28,8,8
+             generic #scatter-plot-demo:dot:3 @573.69,447.85,8,8
+             generic #scatter-plot-demo:dot:4 @651.67,409.72,8,8
+             generic #scatter-plot-demo:dot:5 @576.48,416.18,34.43,34.43
+             generic #scatter-plot-demo:dot:6 @611.39,429.05,8,8
+             generic #scatter-plot-demo:dot:7 @665.61,408.07,8,8
+             generic #scatter-plot-demo:dot:8 @656.83,422.2,8,8
+             generic #scatter-plot-demo:dot:9 @721.9,381.99,8,8
+             generic #scatter-plot-demo:dot:10 @656.04,391.01,39.53,39.53
+             generic #scatter-plot-demo:dot:11 @711.57,399.15,8,8
+             generic #scatter-plot-demo:dot:12 @906.79,328.77,8,8
+             generic #scatter-plot-demo:dot:13 @713.12,400.79,8,8
+             generic #scatter-plot-demo:dot:14 @502.94,465.53,8,8
+             generic #scatter-plot-demo:dot:15 @413.26,494.53,20.04,20.04
+             generic #scatter-plot-demo:dot:16 @675.94,402.35,8,8
+             generic #scatter-plot-demo:dot:17 @512.23,470.39,8,8
+             generic #scatter-plot-demo:dot:18 @856.69,354.86,8,8
+             generic #scatter-plot-demo:dot:19 @741.53,384.59,8,8
+             generic #scatter-plot-demo:dot:20 @648.52,409.26,39.08,39.08
+             generic #scatter-plot-demo:dot:21 @863.92,335.53,8,8
+             generic #scatter-plot-demo:dot:22 @501.9,470.3,8,8
+             generic #scatter-plot-demo:dot:23 @754.44,382.42,8,8
+             generic #scatter-plot-demo:dot:24 @755.99,383.46,8,8
+             generic #scatter-plot-demo:dot:25 @637,413.77,38.38,38.38
+             image @336,304,723,260 deco trim_end=1 trim_start=0
+             generic #scatter-plot-demo:dot:26 @644.51,452.8,38.84,38.84
+             generic #scatter-plot-demo:dot:27 @482.8,502.63,8,8
+             generic #scatter-plot-demo:dot:28 @887.68,424.28,8,8
+             generic #scatter-plot-demo:dot:29 @729.65,457.99,8,8
+             generic #scatter-plot-demo:dot:30 @609.84,470.99,8,8
+             generic #scatter-plot-demo:dot:31 @774.65,439.65,46.08,46.08
+             generic #scatter-plot-demo:dot:32 @988.38,413.71,8,8
+             generic #scatter-plot-demo:dot:33 @902.14,429.65,8,8
+             generic #scatter-plot-demo:dot:34 @632.04,477.32,8,8
+             generic #scatter-plot-demo:dot:35 @644.44,472.55,8,8
+             generic #scatter-plot-demo:dot:36 @812.94,425.43,48,48
+             generic #scatter-plot-demo:dot:37 @664.58,477.93,8,8
+             generic #scatter-plot-demo:dot:38 @786.97,453.05,8,8
+             generic #scatter-plot-demo:dot:39 @595.9,493.09,8,8
+             generic #scatter-plot-demo:dot:40 @673.88,458.69,8,8
+             generic #scatter-plot-demo:dot:41 @498.37,489.08,28.5,28.5
+             generic #scatter-plot-demo:dot:42 @479.7,496.04,8,8
+             generic #scatter-plot-demo:dot:43 @805.05,447.94,8,8
+             generic #scatter-plot-demo:dot:44 @612.94,475.76,8,8
+             generic #scatter-plot-demo:dot:45 @760.64,464.58,8,8
+             generic #scatter-plot-demo:dot:46 @656.04,438.33,39.53,39.53
+             generic #scatter-plot-demo:dot:47 @840.17,446.21,8,8
+             generic #scatter-plot-demo:dot:48 @727.07,452.88,8,8
+             generic #scatter-plot-demo:dot:49 @857.72,419.25,8,8
+             generic #scatter-plot-demo:dot:50 @743.08,450.45,8,8
+             generic #scatter-plot-demo:dot:51 @719.81,427.23,43.18,43.18
+             generic #scatter-plot-demo:mark:0 @747.97,341.37,44.69,44.69
+             generic #scatter-plot-demo:mark:1 @629.04,412.35,14,14
+             generic #scatter-plot-demo:mark:2 @524.73,447.28,14,14
+             generic #scatter-plot-demo:mark:3 @570.69,444.85,14,14
+             generic #scatter-plot-demo:mark:4 @648.67,406.72,14,14
+             generic #scatter-plot-demo:mark:5 @576.48,416.18,34.43,34.43
+             generic #scatter-plot-demo:mark:6 @608.39,426.05,14,14
+             generic #scatter-plot-demo:mark:7 @662.61,405.07,14,14
+             generic #scatter-plot-demo:mark:8 @653.83,419.2,14,14
+             generic #scatter-plot-demo:mark:9 @718.9,378.99,14,14
+             generic #scatter-plot-demo:mark:10 @656.04,391.01,39.53,39.53
+             generic #scatter-plot-demo:mark:11 @708.57,396.15,14,14
+             generic #scatter-plot-demo:mark:12 @903.79,325.77,14,14
+             generic #scatter-plot-demo:mark:13 @710.12,397.79,14,14
+             generic #scatter-plot-demo:mark:14 @499.94,462.53,14,14
+             generic #scatter-plot-demo:mark:15 @413.26,494.53,20.04,20.04
+             generic #scatter-plot-demo:mark:16 @672.94,399.35,14,14
+             generic #scatter-plot-demo:mark:17 @509.23,467.39,14,14
+             generic #scatter-plot-demo:mark:18 @853.69,351.86,14,14
+             generic #scatter-plot-demo:mark:19 @738.53,381.59,14,14
+             generic #scatter-plot-demo:mark:20 @648.52,409.26,39.08,39.08
+             generic #scatter-plot-demo:mark:21 @860.92,332.53,14,14
+             generic #scatter-plot-demo:mark:22 @498.9,467.3,14,14
+             generic #scatter-plot-demo:mark:23 @751.44,379.42,14,14
+             generic #scatter-plot-demo:mark:24 @752.99,380.46,14,14
+             generic #scatter-plot-demo:mark:25 @637,413.77,38.38,38.38
+             generic #scatter-plot-demo:mark:26 @644.51,452.8,38.84,38.84
+             generic #scatter-plot-demo:mark:27 @479.8,499.63,14,14
+             generic #scatter-plot-demo:mark:28 @884.68,421.28,14,14
+             generic #scatter-plot-demo:mark:29 @726.65,454.99,14,14
+             generic #scatter-plot-demo:mark:30 @606.84,467.99,14,14
+             generic #scatter-plot-demo:mark:31 @774.65,439.65,46.08,46.08
+             generic #scatter-plot-demo:mark:32 @985.38,410.71,14,14
+             generic #scatter-plot-demo:mark:33 @899.14,426.65,14,14
+             generic #scatter-plot-demo:mark:34 @629.04,474.32,14,14
+             generic #scatter-plot-demo:mark:35 @641.44,469.55,14,14
+             generic #scatter-plot-demo:mark:36 @812.94,425.43,48,48
+             generic #scatter-plot-demo:mark:37 @661.58,474.93,14,14
+             generic #scatter-plot-demo:mark:38 @783.97,450.05,14,14
+             generic #scatter-plot-demo:mark:39 @592.9,490.09,14,14
+             generic #scatter-plot-demo:mark:40 @670.88,455.69,14,14
+             generic #scatter-plot-demo:mark:41 @498.37,489.08,28.5,28.5
+             generic #scatter-plot-demo:mark:42 @476.7,493.04,14,14
+             generic #scatter-plot-demo:mark:43 @802.05,444.94,14,14
+             generic #scatter-plot-demo:mark:44 @609.94,472.76,14,14
+             generic #scatter-plot-demo:mark:45 @757.64,461.58,14,14
+             generic #scatter-plot-demo:mark:46 @656.04,438.33,39.53,39.53
+             generic #scatter-plot-demo:mark:47 @837.17,443.21,14,14
+             generic #scatter-plot-demo:mark:48 @724.07,449.88,14,14
+             generic #scatter-plot-demo:mark:49 @854.72,416.25,14,14
+             generic #scatter-plot-demo:mark:50 @740.08,447.45,14,14
+             generic #scatter-plot-demo:mark:51 @719.81,427.23,43.18,43.18
+             generic #scatter-plot-demo:at @573.69,447.85,8,8
+           generic @301,570,758,17.6
+            generic @301,570,35,17.6
+            generic @336,570,723,17.6
+             generic @276,570,120,13
+              text @332.5,570,6.99,13 t="0"
+             generic @379.29,570,120,13
+              text @432.29,570,13.99,13 t="20"
+             generic @482.57,570,120,13
+              text @535.58,570,13.99,13 t="40"
+             generic @585.86,570,120,13
+              text @638.86,570,13.99,13 t="60"
+             generic @689.14,570,120,13
+              text @742.15,570,13.99,13 t="80"
+             generic @792.43,570,120,13
+              text @841.94,570,20.98,13 t="100"
+             generic @895.71,570,120,13
+              text @945.22,570,20.98,13 t="120"
+             generic @999,570,120,13
+              text @1048.51,570,20.98,13 t="140"
+        generic @301,591.6,758,13
+         text @1045.55,591.6,13.45,13 t="m²"
+      generic @301,616.6,758,18
+       generic @301,616.6,758,18
+        text @301,616.6,6.06,18 t="•"
+        text @315.06,616.6,743.94,18 t="Points with a size are bubbles whose area is that value."
+      generic #scatter-plot:code @301,646.6,758,36
+       button #scatter-plot:code:header @301,646.6,758,36 lb="Code" tab
+        image #scatter-plot:code:header:chevron @313,657.6,14,14 deco
+        text @335,656.6,712,16 t="Code"
+       generic #scatter-plot:code:wrap @301,682.6,758,0
+ generic #scatter-plot-demo:card @531.51,399.85,92.35,42 ovl side="top"
+  text @540.51,405.85,74.35,13 t="Centre 4"
+  text @540.51,419.85,74.35,16 t="46.8 · 1294"

@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="334 components"
+   text @29,53,214,16 t="591 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,2380
-   navigation #nav @21,133,230,3126 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2686
+   navigation #nav @21,133,230,3432 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -73,8 +73,8 @@ generic @0,0,1100,900
     button #nav:group:modules @21,673,230,32 lb="Modules" tab
      text @31,681,188,16 t="Modules"
      image @227,682,14,14 deco
-    generic #nav:group:modules:wrap @21,707,230,2480
-     generic #nav:group:modules:body @21,707,230,2480
+    generic #nav:group:modules:wrap @21,707,230,2786
+     generic #nav:group:modules:body @21,707,230,2786
       link #nav:/modules/code-block @21,707,230,32 lb="CodeBlock" tab
        text @47,715,194,16 t="CodeBlock"
       link #nav:/modules/kbar @21,741,230,32 lb="Kbar" tab
@@ -221,14 +221,32 @@ generic @0,0,1100,900
        text @47,3129,194,16 t="WindowTitlebar"
       link #nav:/modules/settings-blocks @21,3155,230,32 lb="SettingsBlocks" tab
        text @47,3163,194,16 t="SettingsBlocks"
-    button #nav:group:blocks @21,3189,230,32 lb="Blocks" tab
-     text @31,3197,188,16 t="Blocks"
-     image @227,3198,14,14 deco
-    generic #nav:group:blocks:wrap @21,3223,230,0
-    button #nav:group:engine @21,3225,230,32 lb="Engine" tab
-     text @31,3233,188,16 t="Engine"
-     image @227,3234,14,14 deco
-    generic #nav:group:engine:wrap @21,3259,230,0
+      link #nav:/modules/voice-orb @21,3189,230,32 lb="VoiceOrb" tab
+       text @47,3197,194,16 t="VoiceOrb"
+      link #nav:/modules/answer-actions @21,3223,230,32 lb="AnswerActions" tab
+       text @47,3231,194,16 t="AnswerActions"
+      link #nav:/modules/source-stack @21,3257,230,32 lb="SourceStack" tab
+       text @47,3265,194,16 t="SourceStack"
+      link #nav:/modules/model-picker @21,3291,230,32 lb="ModelPicker" tab
+       text @47,3299,194,16 t="ModelPicker"
+      link #nav:/modules/context-gauge @21,3325,230,32 lb="ContextGauge" tab
+       text @47,3333,194,16 t="ContextGauge"
+      link #nav:/modules/prompt-suggestions @21,3359,230,32 lb="PromptSuggestions" tab
+       text @47,3367,194,16 t="PromptSuggestions"
+      link #nav:/modules/agent-steps @21,3393,230,32 lb="AgentSteps" tab
+       text @47,3401,194,16 t="AgentSteps"
+      link #nav:/modules/diff-summary @21,3427,230,32 lb="DiffSummary" tab
+       text @47,3435,194,16 t="DiffSummary"
+      link #nav:/modules/approval-card @21,3461,230,32 lb="ApprovalCard" tab
+       text @47,3469,194,16 t="ApprovalCard"
+    button #nav:group:blocks @21,3495,230,32 lb="Blocks" tab
+     text @31,3503,188,16 t="Blocks"
+     image @227,3504,14,14 deco
+    generic #nav:group:blocks:wrap @21,3529,230,0
+    button #nav:group:engine @21,3531,230,32 lb="Engine" tab
+     text @31,3539,188,16 t="Engine"
+     image @227,3540,14,14 deco
+    generic #nav:group:engine:wrap @21,3565,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Modules / MDX"
@@ -280,7 +298,7 @@ generic @0,0,1100,900
             generic @334,458,642,0
             text @984,451.5,34,13 t="Shell"
             button #mdx-doc/b5:code:copy @1026,444,28,28 lb="Copy command" tab
-             image @1033,451,14,14 deco
+             image #mdx-doc/b5:code:copy:glyph:copy @1033,451,14,14 deco
            generic @302,476,756,1
            generic #mdx-doc/b5:code:body @302,477,756,36
             generic @302,477,756,36 sc=0,0,0,0 end

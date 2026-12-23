@@ -1,0 +1,746 @@
+generic @0,0,1100,1500
+ generic @12,12,248,1476
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="591 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,1346 sc=0,0,0,1676
+   navigation #nav @21,133,230,3022 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,1596
+     generic #nav:group:content:body @21,275,230,1596
+      link #nav:/content/heading @21,275,230,32 lb="Heading" tab
+       text @47,283,194,16 t="Heading"
+      link #nav:/content/text @21,309,230,32 lb="Text" tab
+       text @47,317,194,16 t="Text"
+      link #nav:/content/block-quote @21,343,230,32 lb="BlockQuote" tab
+       text @47,351,194,16 t="BlockQuote"
+      link #nav:/content/inline-code @21,377,230,32 lb="InlineCode" tab
+       text @47,385,194,16 t="InlineCode"
+      link #nav:/content/kbd @21,411,230,32 lb="Kbd" tab
+       text @47,419,194,16 t="Kbd"
+      link #nav:/content/list @21,445,230,32 lb="List" tab
+       text @47,453,194,16 t="List"
+      link #nav:/content/table @21,479,230,32 lb="Table" tab
+       text @47,487,194,16 t="Table"
+      link #nav:/content/tree @21,513,230,32 lb="Tree" tab
+       text @47,521,194,16 t="Tree"
+      link #nav:/content/tree-table @21,547,230,32 lb="TreeTable" tab
+       text @47,555,194,16 t="TreeTable"
+      link #nav:/content/check-tree @21,581,230,32 lb="CheckTree" tab
+       text @47,589,194,16 t="CheckTree"
+      link #nav:/content/description-list @21,615,230,32 lb="DescriptionList" tab
+       text @47,623,194,16 t="DescriptionList"
+      link #nav:/content/timeline @21,649,230,32 lb="Timeline" tab
+       text @47,657,194,16 t="Timeline"
+      link #nav:/content/note @21,683,230,32 lb="Note" tab
+       text @47,691,194,16 t="Note"
+      link #nav:/content/media @21,717,230,32 lb="Media" tab
+       text @47,725,194,16 t="Media"
+      link #nav:/content/media-players @21,751,230,32 lb="MediaPlayers" tab
+       text @47,759,194,16 t="MediaPlayers"
+      link #nav:/content/compare-image @21,785,230,32 lb="CompareImage" tab
+       text @47,793,194,16 t="CompareImage"
+      link #nav:/content/image-zoom @21,819,230,32 lb="ImageZoom" tab
+       text @47,827,194,16 t="ImageZoom"
+      link #nav:/content/photo-viewer @21,853,230,32 lb="PhotoViewer" tab
+       text @47,861,194,16 t="PhotoViewer"
+      link #nav:/content/logo @21,887,230,32 lb="Logo" tab
+       text @47,895,194,16 t="Logo"
+      link #nav:/content/logo-cloud @21,921,230,32 lb="LogoCloud" tab
+       text @47,929,194,16 t="LogoCloud"
+      link #nav:/content/og-card @21,955,230,32 lb="OgCard" tab
+       text @47,963,194,16 t="OgCard"
+      link #nav:/content/spoiler @21,989,230,32 lb="Spoiler" tab
+       text @47,997,194,16 t="Spoiler"
+      link #nav:/content/qr-code @21,1023,230,32 lb="QrCode" tab
+       text @47,1031,194,16 t="QrCode"
+      link #nav:/content/matrix-code @21,1057,230,32 lb="MatrixCode" tab
+       text @47,1065,194,16 t="MatrixCode"
+      link #nav:/content/barcode @21,1091,230,32 lb="Barcode" tab
+       text @47,1099,194,16 t="Barcode"
+      link #nav:/content/barcode-label @21,1125,230,32 lb="BarcodeLabel" tab
+       text @47,1133,194,16 t="BarcodeLabel"
+      link #nav:/content/time-ago @21,1159,230,32 lb="TimeAgo" tab
+       text @47,1167,194,16 t="TimeAgo"
+      link #nav:/content/file-size @21,1193,230,32 lb="FileSize" tab
+       text @47,1201,194,16 t="FileSize"
+      link #nav:/content/duration-text @21,1227,230,32 lb="DurationText" tab
+       text @47,1235,194,16 t="DurationText"
+      link #nav:/content/measure @21,1261,230,32 lb="Measure" tab
+       text @47,1269,194,16 t="Measure"
+      link #nav:/content/price @21,1295,230,32 lb="Price" tab
+       text @47,1303,194,16 t="Price"
+      link #nav:/content/delta @21,1329,230,32 lb="Delta" tab
+       text @47,1337,194,16 t="Delta"
+      link #nav:/content/middle-truncate @21,1363,230,32 lb="MiddleTruncate" tab
+       text @47,1371,194,16 t="MiddleTruncate"
+      link #nav:/content/hash-address @21,1397,230,32 lb="HashAddress" tab
+       text @47,1405,194,16 t="HashAddress"
+      link #nav:/content/name-list @21,1431,230,32 lb="NameList" tab
+       text @47,1439,194,16 t="NameList"
+      link #nav:/content/rolling-number @21,1465,230,32 lb="RollingNumber" tab
+       text @47,1473,194,16 t="RollingNumber"
+      link #nav:/content/countdown @21,1499,230,32 lb="Countdown" tab
+       text @47,1507,194,16 t="Countdown"
+      link #nav:/content/stat-number @21,1533,230,32 lb="StatNumber" tab
+       text @47,1541,194,16 t="StatNumber"
+      link #nav:/content/illustration @21,1567,230,32 lb="Illustration" tab
+       text @47,1575,194,16 t="Illustration"
+      link #nav:/content/iso-scene @21,1601,230,32 lb="IsoScene" tab
+       text @47,1609,194,16 t="IsoScene"
+      link #nav:/content/file-icon @21,1635,230,32 lb="FileIcon" tab
+       text @47,1643,194,16 t="FileIcon"
+      link #nav:/content/file-card @21,1669,230,32 lb="FileCard" tab
+       text @47,1677,194,16 t="FileCard"
+      link #nav:/content/attachment-list @21,1703,230,32 lb="Attachments" tab
+       text @47,1711,194,16 t="Attachments"
+      link #nav:/content/folder-card @21,1737,230,32 lb="FolderCard" tab
+       text @47,1745,194,16 t="FolderCard"
+      link #nav:/content/generated-avatar @21,1771,230,32 lb="GeneratedAvatar" tab
+       text @47,1779,194,16 t="GeneratedAvatar"
+      link #nav:/content/presence-ring @21,1805,230,32 lb="PresenceRing" tab
+       text @47,1813,194,16 t="PresenceRing"
+      link #nav:/content/avatar-with-badge @21,1839,230,32 lb="AvatarWithBadge" tab
+       text @47,1847,194,16 t="AvatarWithBadge"
+    button #nav:group:navigation @21,1873,230,32 lb="Navigation" tab
+     text @31,1881,188,16 t="Navigation"
+     image @227,1882,14,14 deco
+    generic #nav:group:navigation:wrap @21,1907,230,0
+    button #nav:group:overlays @21,1909,230,32 lb="Overlays" tab
+     text @31,1917,188,16 t="Overlays"
+     image @227,1918,14,14 deco
+    generic #nav:group:overlays:wrap @21,1943,230,0
+    button #nav:group:status @21,1945,230,32 lb="Status & feedback" tab
+     text @31,1953,188,16 t="Status & feedback"
+     image @227,1954,14,14 deco
+    generic #nav:group:status:wrap @21,1979,230,0
+    button #nav:group:identity @21,1981,230,32 lb="Identity" tab
+     text @31,1989,188,16 t="Identity"
+     image @227,1990,14,14 deco
+    generic #nav:group:identity:wrap @21,2015,230,0
+    button #nav:group:scrolling @21,2017,230,32 lb="Scrolling" tab
+     text @31,2025,188,16 t="Scrolling"
+     image @227,2026,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2051,230,0
+    button #nav:group:motion @21,2053,230,32 lb="Motion" tab
+     text @31,2061,188,16 t="Motion"
+     image @227,2062,14,14 deco
+    generic #nav:group:motion:wrap @21,2087,230,780
+     generic #nav:group:motion:body @21,2087,230,780
+      link #nav:/motion/animation @21,2087,230,32 lb="Animation" tab
+       text @47,2095,194,16 t="Animation"
+      link #nav:/motion/reveal-fx @21,2121,230,32 lb="RevealFx" tab
+       text @47,2129,194,16 t="RevealFx"
+      link #nav:/motion/scrubber @21,2155,230,32 lb="Scrubber" tab
+       text @47,2163,194,16 t="Scrubber"
+      link #nav:/motion/card-stack @21,2189,230,32 lb="CardStack" tab
+       text @47,2197,194,16 t="CardStack"
+      link #nav:/motion/card-folder @21,2223,230,32 lb="CardFolder" tab
+       text @47,2231,194,16 t="CardFolder"
+      link #nav:/motion/dynamic-island @21,2257,230,32 lb="DynamicIsland" tab
+       text @47,2265,194,16 t="DynamicIsland"
+      link #nav:/motion/orbit-diagram @21,2291,230,32 lb="OrbitDiagram" tab
+       text @47,2299,194,16 t="OrbitDiagram"
+      link #nav:/motion/drilldown-panel @21,2325,230,32 lb="DrilldownPanel" tab
+       text @47,2333,194,16 t="DrilldownPanel"
+      link #nav:/motion/expandable-toolbar @21,2359,230,32 lb="ExpandableToolbar" tab
+       text @47,2367,194,16 t="ExpandableToolbar"
+      link #nav:/motion/rolling-text @21,2393,230,32 lb="RollingText" tab
+       text @47,2401,194,16 t="RollingText"
+      link #nav:/motion/moving-icon @21,2427,230,32 lb="MovingIcon" tab
+       text @47,2435,194,16 t="MovingIcon"
+      link #nav:/motion/swipe-actions @21,2461,230,32 lb="SwipeActions" tab
+       text @47,2469,194,16 t="SwipeActions"
+      link #nav:/motion/swipe-deck @21,2495,230,32 lb="SwipeDeck" tab
+       text @47,2503,194,16 t="SwipeDeck"
+      link #nav:/motion/swipe-confirm @21,2529,230,32 lb="SwipeConfirm" tab
+       text @47,2537,194,16 t="SwipeConfirm"
+      link #nav:/motion/drag-dismiss @21,2563,230,32 lb="DragDismiss" tab
+       text @47,2571,194,16 t="DragDismiss"
+      link #nav:/motion/magnetic @21,2597,230,32 lb="Magnetic" tab
+       text @47,2605,194,16 t="Magnetic"
+      link #nav:/motion/cursor-spotlight @21,2631,230,32 lb="CursorSpotlight" tab
+       text @47,2639,194,16 t="CursorSpotlight"
+      link #nav:/motion/cursor-follower @21,2665,230,32 lb="CursorFollower" tab
+       text @47,2673,194,16 t="CursorFollower"
+      link #nav:/motion/cursor-sparks @21,2699,230,32 lb="CursorSparks" tab
+       text @47,2707,194,16 t="CursorSparks"
+      link #nav:/motion/image-trail @21,2733,230,32 lb="ImageTrail" tab
+       text @47,2741,194,16 t="ImageTrail"
+      link #nav:/motion/magnifier @21,2767,230,32 lb="Magnifier" tab
+       text @47,2775,194,16 t="Magnifier"
+      link #nav:/motion/scratch-card @21,2801,230,32 lb="ScratchCard" tab
+       text @47,2809,194,16 t="ScratchCard"
+      link #nav:/motion/border-beam @21,2835,230,32 lb="BorderBeam" tab
+       text @47,2843,194,16 t="BorderBeam"
+    button #nav:group:theming @21,2869,230,32 lb="Theming" tab
+     text @31,2877,188,16 t="Theming"
+     image @227,2878,14,14 deco
+    generic #nav:group:theming:wrap @21,2903,230,0
+    button #nav:group:behaviour @21,2905,230,32 lb="Behaviour" tab
+     text @31,2913,188,16 t="Behaviour"
+     image @227,2914,14,14 deco
+    generic #nav:group:behaviour:wrap @21,2939,230,0
+    button #nav:group:form-controls @21,2941,230,32 lb="Form controls" tab
+     text @31,2949,188,16 t="Form controls"
+     image @227,2950,14,14 deco
+    generic #nav:group:form-controls:wrap @21,2975,230,0
+    button #nav:group:data @21,2977,230,32 lb="Data" tab
+     text @31,2985,188,16 t="Data"
+     image @227,2986,14,14 deco
+    generic #nav:group:data:wrap @21,3011,230,0
+    button #nav:group:effects @21,3013,230,32 lb="Effects" tab
+     text @31,3021,188,16 t="Effects"
+     image @227,3022,14,14 deco
+    generic #nav:group:effects:wrap @21,3047,230,0
+    button #nav:group:modules @21,3049,230,32 lb="Modules" tab
+     text @31,3057,188,16 t="Modules"
+     image @227,3058,14,14 deco
+    generic #nav:group:modules:wrap @21,3083,230,0
+    button #nav:group:blocks @21,3085,230,32 lb="Blocks" tab
+     text @31,3093,188,16 t="Blocks"
+     image @227,3094,14,14 deco
+    generic #nav:group:blocks:wrap @21,3119,230,0
+    button #nav:group:engine @21,3121,230,32 lb="Engine" tab
+     text @31,3129,188,16 t="Engine"
+     image @227,3130,14,14 deco
+    generic #nav:group:engine:wrap @21,3155,230,0
+ generic #content @272,12,816,1476
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Content / IsoScene"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,1428 sc=0,0,0,162
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1590
+    generic #page-iso-scene @280,68,800,1574
+     generic @280,68,800,92
+      heading @280,68,800,34 t="IsoScene"
+      text @280,110,800,22 t="Things seen from above a corner, in three shades of one colour."
+      generic @280,140,800,20
+       generic @280,140,60.96,20
+        text @289,143.5,42.96,13 t="Content"
+       text @348.96,142,122.4,16 t="weft_kit::IsoScene"
+     generic #iso-all @280,184,800,1110
+      generic @301,205,758,22
+       heading @301,205,758,22 t="Ten scenes"
+      generic @301,239,758,986
+       generic @301,239,758,986
+        generic #iso-search @301,239,240,36
+         textbox #iso-search:input @313,240,216,34 lb="Search scenes" v="" ph="Search scenes" tab sc=0,0,0,0 end
+        generic #iso-wall @301,287,758,908
+         button #iso-ServerRack @301,287,196,224 lb="server rack" tab
+          generic #picture-0 @311,299,176,176
+           generic #picture-0:run-0 @311,299,176,176
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+            image @311,299,176,176 deco trim_end=1 trim_start=0
+          text @369.65,483,58.7,16 t="server rack"
+         button #iso-Laptop @501,287,196,224 lb="laptop" tab
+          generic #picture-1 @511,299,176,176
+           generic #picture-1:run-1 @511,299,176,176
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+            image @511,299,176,176 deco trim_end=1 trim_start=0
+          text @582.46,483,33.08,16 t="laptop"
+         button #iso-CubeStack @701,287,196,224 lb="cube stack" tab
+          generic #picture-2 @711,299,176,176
+           generic #picture-2:run-0 @711,299,176,176
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+            image @711,299,176,176 deco trim_end=1 trim_start=0
+          text @770.37,483,57.25,16 t="cube stack"
+         button #iso-Warehouse @301,515,196,224 lb="warehouse" tab
+          generic #picture-3 @311,527,176,176
+           generic #picture-3:run-0 @311,527,176,176
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+            image @311,527,176,176 deco trim_end=1 trim_start=0
+          text @370.62,711,56.75,16 t="warehouse"
+         button #iso-CityBlock @501,515,196,224 lb="city block" tab
+          generic #picture-4 @511,527,176,176
+           generic #picture-4:run-0 @511,527,176,176
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+            image @511,527,176,176 deco trim_end=1 trim_start=0
+          text @573.63,711,50.75,16 t="city block"
+         button #iso-ChartBars @701,515,196,224 lb="chart bars" tab
+          generic #picture-5 @711,527,176,176
+           generic #picture-5:run-0 @711,527,176,176
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+            image @711,527,176,176 deco trim_end=1 trim_start=0
+          text @772.3,711,53.39,16 t="chart bars"
+         button #iso-Database @301,743,196,224 lb="database" tab
+          generic #picture-6 @311,755,176,176
+           generic #picture-6:run-0 @311,755,176,176
+            image @311,755,176,176 deco trim_end=1 trim_start=0
+            image @311,755,176,176 deco trim_end=1 trim_start=0
+            image @311,755,176,176 deco trim_end=1 trim_start=0
+            image @311,755,176,176 deco trim_end=1 trim_start=0
+            image @311,755,176,176 deco trim_end=1 trim_start=0
+            image @311,755,176,176 deco trim_end=1 trim_start=0
+            image @311,755,176,176 deco trim_end=1 trim_start=0
+            image @311,755,176,176 deco trim_end=1 trim_start=0
+            image @311,755,176,176 deco trim_end=1 trim_start=0
+            image @311,755,176,176 deco trim_end=1 trim_start=0
+            image @311,755,176,176 deco trim_end=1 trim_start=0
+            image @311,755,176,176 deco trim_end=1 trim_start=0
+            image @311,755,176,176 deco trim_end=1 trim_start=0
+            image @311,755,176,176 deco trim_end=1 trim_start=0
+          text @374.86,939,48.28,16 t="database"
+         button #iso-Layers @501,743,196,224 lb="layers" tab
+          generic #picture-7 @511,755,176,176
+           generic #picture-7:run-0 @511,755,176,176
+            image @511,755,176,176 deco trim_end=1 trim_start=0
+            image @511,755,176,176 deco trim_end=1 trim_start=0
+            image @511,755,176,176 deco trim_end=1 trim_start=0
+            image @511,755,176,176 deco trim_end=1 trim_start=0
+            image @511,755,176,176 deco trim_end=1 trim_start=0
+            image @511,755,176,176 deco trim_end=1 trim_start=0
+            image @511,755,176,176 deco trim_end=1 trim_start=0
+            image @511,755,176,176 deco trim_end=1 trim_start=0
+            image @511,755,176,176 deco trim_end=1 trim_start=0
+            image @511,755,176,176 deco trim_end=1 trim_start=0
+            image @511,755,176,176 deco trim_end=1 trim_start=0
+            image @511,755,176,176 deco trim_end=1 trim_start=0
+          text @583.55,939,30.91,16 t="layers"
+         button #iso-Phone @701,743,196,224 lb="phone" tab
+          generic #picture-8 @711,755,176,176
+           generic #picture-8:run-0 @711,755,176,176
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+            image @711,755,176,176 deco trim_end=1 trim_start=0
+          text @782.65,939,32.71,16 t="phone"
+         button #iso-Network @301,971,196,224 lb="network" tab
+          generic #picture-9 @311,983,176,176
+           generic #picture-9:run-0 @311,983,176,176
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+            image @311,983,176,176 deco trim_end=1 trim_start=0
+          text @377.94,1167,42.11,16 t="network"
+        text #iso-scene-note @301,1207,758,18 t="Replayed laptop"
+      generic #iso-all:code @301,1237,758,36
+       button #iso-all:code:header @301,1237,758,36 lb="Code" tab
+        image #iso-all:code:header:chevron @313,1248,14,14 deco
+        text @335,1247,712,16 t="Code"
+       generic #iso-all:code:wrap @301,1273,758,0
+     generic #iso-colour @280,1318,800,324
+      generic @301,1339,758,22
+       heading @301,1339,758,22 t="One colour, three shades"
+      generic @301,1373,758,200
+       generic @301,1373,758,200
+        generic @301,1373,176,200
+         generic #success @301,1373,176,176
+          generic #success:run-0 @301,1373,176,176
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+           image @301,1373,176,176 deco trim_end=1 trim_start=0
+         text @365.2,1557,47.6,16 t="Success"
+        generic @493,1373,176,200
+         generic #warning @493,1373,176,176
+          generic #warning:run-0 @493,1373,176,176
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+           image @493,1373,176,176 deco trim_end=1 trim_start=0
+         text @557.2,1557,47.6,16 t="Warning"
+        generic @685,1373,176,200
+         generic #alarm @685,1373,176,176
+          generic #alarm:run-0 @685,1373,176,176
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+           image @685,1373,176,176 deco trim_end=1 trim_start=0
+         text @752.6,1557,40.8,16 t="Danger"
+      generic #iso-colour:code @301,1585,758,36
+       button #iso-colour:code:header @301,1585,758,36 lb="Code" tab
+        image #iso-colour:code:header:chevron @313,1596,14,14 deco
+        text @335,1595,712,16 t="Code"
+       generic #iso-colour:code:wrap @301,1621,758,0

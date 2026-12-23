@@ -1,0 +1,285 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="591 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,986
+   navigation #nav @21,133,230,1732 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,1086
+     generic #nav:group:surfaces:body @21,239,230,1086
+      link #nav:/surfaces/card @21,239,230,32 lb="Card" tab
+       text @47,247,194,16 t="Card"
+      link #nav:/surfaces/background @21,273,230,32 lb="Background" tab
+       text @47,281,194,16 t="Background"
+      link #nav:/surfaces/fade @21,307,230,32 lb="Fade" tab
+       text @47,315,194,16 t="Fade"
+      link #nav:/surfaces/banner @21,341,230,32 lb="Banner" tab
+       text @47,349,194,16 t="Banner"
+      link #nav:/surfaces/book @21,375,230,32 lb="Book" tab
+       text @47,383,194,16 t="Book"
+      link #nav:/surfaces/accordion @21,409,230,32 lb="Accordion" tab
+       text @47,417,194,16 t="Accordion"
+      link #nav:/surfaces/collapsible @21,443,230,32 lb="Collapsible" tab
+       text @47,451,194,16 t="Collapsible"
+      link #nav:/surfaces/phone-frame @21,477,230,32 lb="PhoneFrame" tab
+       text @47,485,194,16 t="PhoneFrame"
+      link #nav:/surfaces/tablet-frame @21,511,230,32 lb="TabletFrame" tab
+       text @47,519,194,16 t="TabletFrame"
+      link #nav:/surfaces/laptop-frame @21,545,230,32 lb="LaptopFrame" tab
+       text @47,553,194,16 t="LaptopFrame"
+      link #nav:/surfaces/monitor-frame @21,579,230,32 lb="MonitorFrame" tab
+       text @47,587,194,16 t="MonitorFrame"
+      link #nav:/surfaces/watch-frame @21,613,230,32 lb="WatchFrame" tab
+       text @47,621,194,16 t="WatchFrame"
+      link #nav:/surfaces/tv-frame @21,647,230,32 lb="TvFrame" tab
+       text @47,655,194,16 t="TvFrame"
+      link #nav:/surfaces/fold-frame @21,681,230,32 lb="FoldFrame" tab
+       text @47,689,194,16 t="FoldFrame"
+      link #nav:/surfaces/handheld-frame @21,715,230,32 lb="HandheldFrame" tab
+       text @47,723,194,16 t="HandheldFrame"
+      link #nav:/surfaces/device-showcase @21,749,230,32 lb="DeviceShowcase" tab
+       text @47,757,194,16 t="DeviceShowcase"
+      link #nav:/surfaces/browser-frame @21,783,230,32 lb="BrowserFrame" tab
+       text @47,791,194,16 t="BrowserFrame"
+      link #nav:/surfaces/window-frame @21,817,230,32 lb="WindowFrame" tab
+       text @47,825,194,16 t="WindowFrame"
+      link #nav:/surfaces/terminal-frame @21,851,230,32 lb="TerminalFrame" tab
+       text @47,859,194,16 t="TerminalFrame"
+      link #nav:/surfaces/editor-frame @21,885,230,32 lb="EditorFrame" tab
+       text @47,893,194,16 t="EditorFrame"
+      link #nav:/surfaces/phone-status-bar @21,919,230,32 lb="PhoneStatusBar" tab
+       text @47,927,194,16 t="PhoneStatusBar"
+      link #nav:/surfaces/lock-screen @21,953,230,32 lb="LockScreen" tab
+       text @47,961,194,16 t="LockScreen"
+      link #nav:/surfaces/notice-banner @21,987,230,32 lb="NoticeBanner" tab
+       text @47,995,194,16 t="NoticeBanner"
+      link #nav:/surfaces/live-island @21,1021,230,32 lb="LiveIsland" tab
+       text @47,1029,194,16 t="LiveIsland"
+      link #nav:/surfaces/app-grid @21,1055,230,32 lb="AppGrid" tab
+       text @47,1063,194,16 t="AppGrid"
+      link #nav:/surfaces/control-tiles @21,1089,230,32 lb="ControlTiles" tab
+       text @47,1097,194,16 t="ControlTiles"
+      link #nav:/surfaces/keypad @21,1123,230,32 lb="Keypad" tab
+       text @47,1131,194,16 t="Keypad"
+      link #nav:/surfaces/soft-keyboard @21,1157,230,32 lb="SoftKeyboard" tab
+       text @47,1165,194,16 t="SoftKeyboard"
+      link #nav:/surfaces/share-sheet @21,1191,230,32 lb="ShareSheet" tab
+       text @47,1199,194,16 t="ShareSheet"
+      link #nav:/surfaces/message-thread @21,1225,230,32 lb="MessageThread" tab
+       text @47,1233,194,16 t="MessageThread"
+      link #nav:/surfaces/call-screen @21,1259,230,32 lb="CallScreen" tab
+       text @47,1267,194,16 t="CallScreen"
+      link #nav:/surfaces/now-playing @21,1293,230,32 lb="NowPlaying" tab
+       text @47,1301,194,16 t="NowPlaying"
+    button #nav:group:content @21,1327,230,32 lb="Content" tab
+     text @31,1335,188,16 t="Content"
+     image @227,1336,14,14 deco
+    generic #nav:group:content:wrap @21,1361,230,0
+    button #nav:group:navigation @21,1363,230,32 lb="Navigation" tab
+     text @31,1371,188,16 t="Navigation"
+     image @227,1372,14,14 deco
+    generic #nav:group:navigation:wrap @21,1397,230,0
+    button #nav:group:overlays @21,1399,230,32 lb="Overlays" tab
+     text @31,1407,188,16 t="Overlays"
+     image @227,1408,14,14 deco
+    generic #nav:group:overlays:wrap @21,1433,230,0
+    button #nav:group:status @21,1435,230,32 lb="Status & feedback" tab
+     text @31,1443,188,16 t="Status & feedback"
+     image @227,1444,14,14 deco
+    generic #nav:group:status:wrap @21,1469,230,0
+    button #nav:group:identity @21,1471,230,32 lb="Identity" tab
+     text @31,1479,188,16 t="Identity"
+     image @227,1480,14,14 deco
+    generic #nav:group:identity:wrap @21,1505,230,0
+    button #nav:group:scrolling @21,1507,230,32 lb="Scrolling" tab
+     text @31,1515,188,16 t="Scrolling"
+     image @227,1516,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1541,230,0
+    button #nav:group:motion @21,1543,230,32 lb="Motion" tab
+     text @31,1551,188,16 t="Motion"
+     image @227,1552,14,14 deco
+    generic #nav:group:motion:wrap @21,1577,230,0
+    button #nav:group:theming @21,1579,230,32 lb="Theming" tab
+     text @31,1587,188,16 t="Theming"
+     image @227,1588,14,14 deco
+    generic #nav:group:theming:wrap @21,1613,230,0
+    button #nav:group:behaviour @21,1615,230,32 lb="Behaviour" tab
+     text @31,1623,188,16 t="Behaviour"
+     image @227,1624,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1649,230,0
+    button #nav:group:form-controls @21,1651,230,32 lb="Form controls" tab
+     text @31,1659,188,16 t="Form controls"
+     image @227,1660,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1685,230,0
+    button #nav:group:data @21,1687,230,32 lb="Data" tab
+     text @31,1695,188,16 t="Data"
+     image @227,1696,14,14 deco
+    generic #nav:group:data:wrap @21,1721,230,0
+    button #nav:group:effects @21,1723,230,32 lb="Effects" tab
+     text @31,1731,188,16 t="Effects"
+     image @227,1732,14,14 deco
+    generic #nav:group:effects:wrap @21,1757,230,0
+    button #nav:group:modules @21,1759,230,32 lb="Modules" tab
+     text @31,1767,188,16 t="Modules"
+     image @227,1768,14,14 deco
+    generic #nav:group:modules:wrap @21,1793,230,0
+    button #nav:group:blocks @21,1795,230,32 lb="Blocks" tab
+     text @31,1803,188,16 t="Blocks"
+     image @227,1804,14,14 deco
+    generic #nav:group:blocks:wrap @21,1829,230,0
+    button #nav:group:engine @21,1831,230,32 lb="Engine" tab
+     text @31,1839,188,16 t="Engine"
+     image @227,1840,14,14 deco
+    generic #nav:group:engine:wrap @21,1865,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Surfaces / Keypad"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,288
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1116
+    generic #page-keypad @280,68,800,1100
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Keypad"
+      text @280,110,800,22 t="The round keys of a dialler or a passcode lock."
+      generic @280,140,800,20
+       generic @280,140,65.79,20
+        text @289,143.5,47.79,13 t="Surfaces"
+       text @353.79,142,108.8,16 t="weft_kit::Keypad"
+     generic #keypad-main @280,184,800,480
+      generic @301,205,758,22
+       heading @301,205,758,22 t="Dialling"
+      generic @301,239,758,356
+       generic @301,239,700,356
+        generic @531,239,240,356
+         text #dialled @635.48,239,31.04,34 t="42"
+         group #dial @531,287,240,308 lb="Dial pad"
+          generic @531,287,240,68
+           button #dial:1 @531,287,68,68 lb="1" tab
+            generic @556.68,305,16.64,32
+             text @556.68,305,16.64,32 t="1"
+           button #dial:2 @617,287,68,68 lb="2" tab
+            generic @639.7,299.5,22.61,43
+             text @642.68,299.5,16.64,32 t="2"
+             text @639.7,331.5,22.61,11 t="ABC"
+           button #dial:3 @703,287,68,68 lb="3" tab
+            generic @726.52,299.5,20.96,43
+             text @728.68,299.5,16.64,32 t="3"
+             text @726.52,331.5,20.96,11 t="DEF"
+          generic @531,367,240,68
+           button #dial:4 @531,367,68,68 lb="4" tab
+            generic @555.05,379.5,19.91,43
+             text @556.68,379.5,16.64,32 t="4"
+             text @555.05,411.5,19.91,11 t="GHI"
+           button #dial:5 @617,367,68,68 lb="5" tab
+            generic @640.91,379.5,20.18,43
+             text @642.68,379.5,16.64,32 t="5"
+             text @640.91,411.5,20.18,11 t="JKL"
+           button #dial:6 @703,367,68,68 lb="6" tab
+            generic @724.3,379.5,25.41,43
+             text @728.68,379.5,16.64,32 t="6"
+             text @724.3,411.5,25.41,11 t="MNO"
+          generic @531,447,240,68
+           button #dial:7 @531,447,68,68 lb="7" tab
+            generic @550.15,459.5,29.7,43
+             text @556.68,459.5,16.64,32 t="7"
+             text @550.15,491.5,29.7,11 t="PQRS"
+           button #dial:8 @617,447,68,68 lb="8" tab
+            generic @639.77,459.5,22.46,43
+             text @642.68,459.5,16.64,32 t="8"
+             text @639.77,491.5,22.46,11 t="TUV"
+           button #dial:9 @703,447,68,68 lb="9" tab
+            generic @720.88,459.5,32.24,43
+             text @728.68,459.5,16.64,32 t="9"
+             text @720.88,491.5,32.24,11 t="WXYZ"
+          generic @531,527,240,68
+           button #"dial:*" @531,527,68,68 lb="*" tab
+            generic @559.41,545,11.19,32
+             text @559.41,545,11.19,32 t="*"
+           button #dial:0 @617,527,68,68 lb="0" tab
+            generic @642.68,539.5,16.64,43
+             text @642.68,539.5,16.64,32 t="0"
+             text @647.46,571.5,7.07,11 t="+"
+           button #"dial:#" @703,527,68,68 lb="#" tab
+            generic @728.68,545,16.64,32
+             text @728.68,545,16.64,32 t="#"
+      generic #keypad-main:code @301,607,758,36
+       button #keypad-main:code:header @301,607,758,36 lb="Code" tab
+        image #keypad-main:code:header:chevron @313,618,14,14 deco
+        text @335,617,712,16 t="Code"
+       generic #keypad-main:code:wrap @301,643,758,0
+     generic #keypad-pass @280,688,800,480
+      generic @301,709,758,22
+       heading @301,709,758,22 t="Passcode"
+      generic @301,743,758,356
+       generic @301,743,700,356
+        generic @531,743,240,356
+         text #coded @651,743,0,34 t=""
+         group #pass @531,791,240,308 lb="Passcode"
+          generic @531,791,240,68
+           button #pass:1 @531,791,68,68 lb="1" tab
+            generic @556.68,809,16.64,32
+             text @556.68,809,16.64,32 t="1"
+           button #pass:2 @617,791,68,68 lb="2" tab
+            generic @642.68,809,16.64,32
+             text @642.68,809,16.64,32 t="2"
+           button #pass:3 @703,791,68,68 lb="3" tab
+            generic @728.68,809,16.64,32
+             text @728.68,809,16.64,32 t="3"
+          generic @531,871,240,68
+           button #pass:4 @531,871,68,68 lb="4" tab
+            generic @556.68,889,16.64,32
+             text @556.68,889,16.64,32 t="4"
+           button #pass:5 @617,871,68,68 lb="5" tab
+            generic @642.68,889,16.64,32
+             text @642.68,889,16.64,32 t="5"
+           button #pass:6 @703,871,68,68 lb="6" tab
+            generic @728.68,889,16.64,32
+             text @728.68,889,16.64,32 t="6"
+          generic @531,951,240,68
+           button #pass:7 @531,951,68,68 lb="7" tab
+            generic @556.68,969,16.64,32
+             text @556.68,969,16.64,32 t="7"
+           button #pass:8 @617,951,68,68 lb="8" tab
+            generic @642.68,969,16.64,32
+             text @642.68,969,16.64,32 t="8"
+           button #pass:9 @703,951,68,68 lb="9" tab
+            generic @728.68,969,16.64,32
+             text @728.68,969,16.64,32 t="9"
+          generic @531,1031,240,68
+           generic @531,1031,68,68
+           button #pass:0 @617,1031,68,68 lb="0" tab
+            generic @642.68,1049,16.64,32
+             text @642.68,1049,16.64,32 t="0"
+           button #pass:delete @703,1031,68,68 lb="Delete" tab
+            image @725,1053,24,24 deco
+      generic #keypad-pass:code @301,1111,758,36
+       button #keypad-pass:code:header @301,1111,758,36 lb="Code" tab
+        image #keypad-pass:code:header:chevron @313,1122,14,14 deco
+        text @335,1121,712,16 t="Code"
+       generic #keypad-pass:code:wrap @301,1147,758,0

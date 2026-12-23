@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="334 components"
+   text @29,53,214,16 t="591 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,272
-   navigation #nav @21,133,230,1018 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,782
+   navigation #nav @21,133,230,1528 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -37,8 +37,8 @@ generic @0,0,1100,900
     button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
      text @31,357,188,16 t="Status & feedback"
      image @227,358,14,14 deco
-    generic #nav:group:status:wrap @21,383,230,372
-     generic #nav:group:status:body @21,383,230,372
+    generic #nav:group:status:wrap @21,383,230,882
+     generic #nav:group:status:body @21,383,230,882
       link #nav:/status/spinner @21,383,230,32 lb="Spinner" tab
        text @47,391,194,16 t="Spinner"
       link #nav:/status/skeleton @21,417,230,32 lb="Skeleton" tab
@@ -61,50 +61,80 @@ generic @0,0,1100,900
        text @47,697,194,16 t="NotificationStack"
       link #nav:/status/logo-loader @21,723,230,32 lb="LogoLoader" tab
        text @47,731,194,16 t="LogoLoader"
-    button #nav:group:identity @21,757,230,32 lb="Identity" tab
-     text @31,765,188,16 t="Identity"
-     image @227,766,14,14 deco
-    generic #nav:group:identity:wrap @21,791,230,0
-    button #nav:group:scrolling @21,793,230,32 lb="Scrolling" tab
-     text @31,801,188,16 t="Scrolling"
-     image @227,802,14,14 deco
-    generic #nav:group:scrolling:wrap @21,827,230,0
-    button #nav:group:motion @21,829,230,32 lb="Motion" tab
-     text @31,837,188,16 t="Motion"
-     image @227,838,14,14 deco
-    generic #nav:group:motion:wrap @21,863,230,0
-    button #nav:group:theming @21,865,230,32 lb="Theming" tab
-     text @31,873,188,16 t="Theming"
-     image @227,874,14,14 deco
-    generic #nav:group:theming:wrap @21,899,230,0
-    button #nav:group:behaviour @21,901,230,32 lb="Behaviour" tab
-     text @31,909,188,16 t="Behaviour"
-     image @227,910,14,14 deco
-    generic #nav:group:behaviour:wrap @21,935,230,0
-    button #nav:group:form-controls @21,937,230,32 lb="Form controls" tab
-     text @31,945,188,16 t="Form controls"
-     image @227,946,14,14 deco
-    generic #nav:group:form-controls:wrap @21,971,230,0
-    button #nav:group:data @21,973,230,32 lb="Data" tab
-     text @31,981,188,16 t="Data"
-     image @227,982,14,14 deco
-    generic #nav:group:data:wrap @21,1007,230,0
-    button #nav:group:effects @21,1009,230,32 lb="Effects" tab
-     text @31,1017,188,16 t="Effects"
-     image @227,1018,14,14 deco
-    generic #nav:group:effects:wrap @21,1043,230,0
-    button #nav:group:modules @21,1045,230,32 lb="Modules" tab
-     text @31,1053,188,16 t="Modules"
-     image @227,1054,14,14 deco
-    generic #nav:group:modules:wrap @21,1079,230,0
-    button #nav:group:blocks @21,1081,230,32 lb="Blocks" tab
-     text @31,1089,188,16 t="Blocks"
-     image @227,1090,14,14 deco
-    generic #nav:group:blocks:wrap @21,1115,230,0
-    button #nav:group:engine @21,1117,230,32 lb="Engine" tab
-     text @31,1125,188,16 t="Engine"
-     image @227,1126,14,14 deco
-    generic #nav:group:engine:wrap @21,1151,230,0
+      link #nav:/status/action-button @21,757,230,32 lb="ActionButton" tab
+       text @47,765,194,16 t="ActionButton"
+      link #nav:/status/record-button @21,791,230,32 lb="RecordButton" tab
+       text @47,799,194,16 t="RecordButton"
+      link #nav:/status/call-button @21,825,230,32 lb="CallButton" tab
+       text @47,833,194,16 t="CallButton"
+      link #nav:/status/merge-button @21,859,230,32 lb="MergeButton" tab
+       text @47,867,194,16 t="MergeButton"
+      link #nav:/status/connect-button @21,893,230,32 lb="ConnectButton" tab
+       text @47,901,194,16 t="ConnectButton"
+      link #nav:/status/storage-bar @21,927,230,32 lb="StorageBar" tab
+       text @47,935,194,16 t="StorageBar"
+      link #nav:/status/notification-bell @21,961,230,32 lb="NotificationBell" tab
+       text @47,969,194,16 t="NotificationBell"
+      link #nav:/status/status-glyph @21,995,230,32 lb="StatusGlyph" tab
+       text @47,1003,194,16 t="StatusGlyph"
+      link #nav:/status/status-pill @21,1029,230,32 lb="StatusPill" tab
+       text @47,1037,194,16 t="StatusPill"
+      link #nav:/status/new-badge @21,1063,230,32 lb="NewBadge" tab
+       text @47,1071,194,16 t="NewBadge"
+      link #nav:/status/verified-mark @21,1097,230,32 lb="VerifiedMark" tab
+       text @47,1105,194,16 t="VerifiedMark"
+      link #nav:/status/level-badge @21,1131,230,32 lb="LevelBadge" tab
+       text @47,1139,194,16 t="LevelBadge"
+      link #nav:/status/achievement-medal @21,1165,230,32 lb="AchievementMedal" tab
+       text @47,1173,194,16 t="AchievementMedal"
+      link #nav:/status/seal @21,1199,230,32 lb="Seal" tab
+       text @47,1207,194,16 t="Seal"
+      link #nav:/status/stamp-mark @21,1233,230,32 lb="Stamp" tab
+       text @47,1241,194,16 t="Stamp"
+    button #nav:group:identity @21,1267,230,32 lb="Identity" tab
+     text @31,1275,188,16 t="Identity"
+     image @227,1276,14,14 deco
+    generic #nav:group:identity:wrap @21,1301,230,0
+    button #nav:group:scrolling @21,1303,230,32 lb="Scrolling" tab
+     text @31,1311,188,16 t="Scrolling"
+     image @227,1312,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1337,230,0
+    button #nav:group:motion @21,1339,230,32 lb="Motion" tab
+     text @31,1347,188,16 t="Motion"
+     image @227,1348,14,14 deco
+    generic #nav:group:motion:wrap @21,1373,230,0
+    button #nav:group:theming @21,1375,230,32 lb="Theming" tab
+     text @31,1383,188,16 t="Theming"
+     image @227,1384,14,14 deco
+    generic #nav:group:theming:wrap @21,1409,230,0
+    button #nav:group:behaviour @21,1411,230,32 lb="Behaviour" tab
+     text @31,1419,188,16 t="Behaviour"
+     image @227,1420,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1445,230,0
+    button #nav:group:form-controls @21,1447,230,32 lb="Form controls" tab
+     text @31,1455,188,16 t="Form controls"
+     image @227,1456,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1481,230,0
+    button #nav:group:data @21,1483,230,32 lb="Data" tab
+     text @31,1491,188,16 t="Data"
+     image @227,1492,14,14 deco
+    generic #nav:group:data:wrap @21,1517,230,0
+    button #nav:group:effects @21,1519,230,32 lb="Effects" tab
+     text @31,1527,188,16 t="Effects"
+     image @227,1528,14,14 deco
+    generic #nav:group:effects:wrap @21,1553,230,0
+    button #nav:group:modules @21,1555,230,32 lb="Modules" tab
+     text @31,1563,188,16 t="Modules"
+     image @227,1564,14,14 deco
+    generic #nav:group:modules:wrap @21,1589,230,0
+    button #nav:group:blocks @21,1591,230,32 lb="Blocks" tab
+     text @31,1599,188,16 t="Blocks"
+     image @227,1600,14,14 deco
+    generic #nav:group:blocks:wrap @21,1625,230,0
+    button #nav:group:engine @21,1627,230,32 lb="Engine" tab
+     text @31,1635,188,16 t="Engine"
+     image @227,1636,14,14 deco
+    generic #nav:group:engine:wrap @21,1661,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Status & feedback / EmptyState"

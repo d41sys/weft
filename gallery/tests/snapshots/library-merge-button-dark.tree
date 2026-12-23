@@ -1,0 +1,192 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="591 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,782
+   navigation #nav @21,133,230,1528 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,882
+     generic #nav:group:status:body @21,383,230,882
+      link #nav:/status/spinner @21,383,230,32 lb="Spinner" tab
+       text @47,391,194,16 t="Spinner"
+      link #nav:/status/skeleton @21,417,230,32 lb="Skeleton" tab
+       text @47,425,194,16 t="Skeleton"
+      link #nav:/status/progress-bar @21,451,230,32 lb="ProgressBar" tab
+       text @47,459,194,16 t="ProgressBar"
+      link #nav:/status/progress-circle @21,485,230,32 lb="ProgressCircle" tab
+       text @47,493,194,16 t="ProgressCircle"
+      link #nav:/status/status-indicator @21,519,230,32 lb="StatusIndicator" tab
+       text @47,527,194,16 t="StatusIndicator"
+      link #nav:/status/tag @21,553,230,32 lb="Tag" tab
+       text @47,561,194,16 t="Tag"
+      link #nav:/status/empty-state @21,587,230,32 lb="EmptyState" tab
+       text @47,595,194,16 t="EmptyState"
+      link #nav:/status/result-view @21,621,230,32 lb="ResultView" tab
+       text @47,629,194,16 t="ResultView"
+      link #nav:/status/contextual-save-bar @21,655,230,32 lb="ContextualSaveBar" tab
+       text @47,663,194,16 t="ContextualSaveBar"
+      link #nav:/status/notification-stack @21,689,230,32 lb="NotificationStack" tab
+       text @47,697,194,16 t="NotificationStack"
+      link #nav:/status/logo-loader @21,723,230,32 lb="LogoLoader" tab
+       text @47,731,194,16 t="LogoLoader"
+      link #nav:/status/action-button @21,757,230,32 lb="ActionButton" tab
+       text @47,765,194,16 t="ActionButton"
+      link #nav:/status/record-button @21,791,230,32 lb="RecordButton" tab
+       text @47,799,194,16 t="RecordButton"
+      link #nav:/status/call-button @21,825,230,32 lb="CallButton" tab
+       text @47,833,194,16 t="CallButton"
+      link #nav:/status/merge-button @21,859,230,32 lb="MergeButton" tab
+       text @47,867,194,16 t="MergeButton"
+      link #nav:/status/connect-button @21,893,230,32 lb="ConnectButton" tab
+       text @47,901,194,16 t="ConnectButton"
+      link #nav:/status/storage-bar @21,927,230,32 lb="StorageBar" tab
+       text @47,935,194,16 t="StorageBar"
+      link #nav:/status/notification-bell @21,961,230,32 lb="NotificationBell" tab
+       text @47,969,194,16 t="NotificationBell"
+      link #nav:/status/status-glyph @21,995,230,32 lb="StatusGlyph" tab
+       text @47,1003,194,16 t="StatusGlyph"
+      link #nav:/status/status-pill @21,1029,230,32 lb="StatusPill" tab
+       text @47,1037,194,16 t="StatusPill"
+      link #nav:/status/new-badge @21,1063,230,32 lb="NewBadge" tab
+       text @47,1071,194,16 t="NewBadge"
+      link #nav:/status/verified-mark @21,1097,230,32 lb="VerifiedMark" tab
+       text @47,1105,194,16 t="VerifiedMark"
+      link #nav:/status/level-badge @21,1131,230,32 lb="LevelBadge" tab
+       text @47,1139,194,16 t="LevelBadge"
+      link #nav:/status/achievement-medal @21,1165,230,32 lb="AchievementMedal" tab
+       text @47,1173,194,16 t="AchievementMedal"
+      link #nav:/status/seal @21,1199,230,32 lb="Seal" tab
+       text @47,1207,194,16 t="Seal"
+      link #nav:/status/stamp-mark @21,1233,230,32 lb="Stamp" tab
+       text @47,1241,194,16 t="Stamp"
+    button #nav:group:identity @21,1267,230,32 lb="Identity" tab
+     text @31,1275,188,16 t="Identity"
+     image @227,1276,14,14 deco
+    generic #nav:group:identity:wrap @21,1301,230,0
+    button #nav:group:scrolling @21,1303,230,32 lb="Scrolling" tab
+     text @31,1311,188,16 t="Scrolling"
+     image @227,1312,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1337,230,0
+    button #nav:group:motion @21,1339,230,32 lb="Motion" tab
+     text @31,1347,188,16 t="Motion"
+     image @227,1348,14,14 deco
+    generic #nav:group:motion:wrap @21,1373,230,0
+    button #nav:group:theming @21,1375,230,32 lb="Theming" tab
+     text @31,1383,188,16 t="Theming"
+     image @227,1384,14,14 deco
+    generic #nav:group:theming:wrap @21,1409,230,0
+    button #nav:group:behaviour @21,1411,230,32 lb="Behaviour" tab
+     text @31,1419,188,16 t="Behaviour"
+     image @227,1420,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1445,230,0
+    button #nav:group:form-controls @21,1447,230,32 lb="Form controls" tab
+     text @31,1455,188,16 t="Form controls"
+     image @227,1456,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1481,230,0
+    button #nav:group:data @21,1483,230,32 lb="Data" tab
+     text @31,1491,188,16 t="Data"
+     image @227,1492,14,14 deco
+    generic #nav:group:data:wrap @21,1517,230,0
+    button #nav:group:effects @21,1519,230,32 lb="Effects" tab
+     text @31,1527,188,16 t="Effects"
+     image @227,1528,14,14 deco
+    generic #nav:group:effects:wrap @21,1553,230,0
+    button #nav:group:modules @21,1555,230,32 lb="Modules" tab
+     text @31,1563,188,16 t="Modules"
+     image @227,1564,14,14 deco
+    generic #nav:group:modules:wrap @21,1589,230,0
+    button #nav:group:blocks @21,1591,230,32 lb="Blocks" tab
+     text @31,1599,188,16 t="Blocks"
+     image @227,1600,14,14 deco
+    generic #nav:group:blocks:wrap @21,1625,230,0
+    button #nav:group:engine @21,1627,230,32 lb="Engine" tab
+     text @31,1635,188,16 t="Engine"
+     image @227,1636,14,14 deco
+    generic #nav:group:engine:wrap @21,1661,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Status & feedback / MergeButton"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,322
+    generic #page-merge-button @280,68,800,306
+     generic @280,68,800,92
+      heading @280,68,800,34 t="MergeButton"
+      text @280,110,800,22 t="Checks running, ready to merge, merged."
+      generic @280,140,800,20
+       generic @280,140,116.61,20
+        text @289,143.5,98.61,13 t="Status & feedback"
+       text @404.61,142,142.8,16 t="weft_kit::MergeButton"
+     generic #merge-button-main @280,184,800,190
+      generic @301,205,758,22
+       heading @301,205,758,22 t="Checks, ready, merged"
+      generic @301,239,758,66
+       generic @301,239,758,66
+        generic @301,239,758,36
+         button #merge-pr @301,239,181.34,36 lb="Merged" tab
+          generic @317,248,149.34,18
+           generic #merge-pr:face:0 @321.5,243,140.35,18
+            generic @321.5,244,140.35,16
+             image @321.5,244,16,16 deco
+             text @345.5,244,116.35,16 t="Merge pull request"
+           generic #merge-pr:face:1 @317,243,149.34,18
+            generic @317,244,149.34,16
+             generic @317,244,16,16
+              image @317,244,16,16 deco trim_end=1 trim_start=0
+              image @317,244,16,16 deco trim_end=0 trim_start=0
+             text @341,244,96.7,16 t="Checks running"
+             text @445.7,244,20.65,16 t="0/0"
+           generic #merge-pr:face:2 @355.93,248,71.48,18
+            generic @355.93,249,71.48,16
+             image @355.93,249,16,16 deco
+             text @379.93,249,47.48,16 t="Merged"
+         button #merge-pass @498.34,243,96.54,28 lb="Pass a check" tab
+          text @506.34,249,80.54,16 t="Pass a check"
+        text #merge-button-note @301,287,758,18 t="Merged into main"
+      generic #merge-button-main:code @301,317,758,36
+       button #merge-button-main:code:header @301,317,758,36 lb="Code" tab
+        image #merge-button-main:code:header:chevron @313,328,14,14 deco
+        text @335,327,712,16 t="Code"
+       generic #merge-button-main:code:wrap @301,353,758,0

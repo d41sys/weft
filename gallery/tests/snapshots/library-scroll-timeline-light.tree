@@ -1,0 +1,253 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="591 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1086
+   navigation #nav @21,133,230,1832 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,406
+     generic #nav:group:layout:body @21,203,230,406
+      link #nav:/layout/flex @21,203,230,32 lb="Flex" tab
+       text @47,211,194,16 t="Flex"
+      link #nav:/layout/grid @21,237,230,32 lb="Grid" tab
+       text @47,245,194,16 t="Grid"
+      link #nav:/layout/split-view @21,271,230,32 lb="SplitView" tab
+       text @47,279,194,16 t="SplitView"
+      link #nav:/layout/line @21,305,230,32 lb="Line" tab
+       text @47,313,194,16 t="Line"
+      link #nav:/layout/mask @21,339,230,32 lb="Mask" tab
+       text @47,347,194,16 t="Mask"
+      link #nav:/layout/section @21,373,230,32 lb="Section" tab
+       text @47,381,194,16 t="Section"
+      link #nav:/layout/aspect-ratio @21,407,230,32 lb="AspectRatio" tab
+       text @47,415,194,16 t="AspectRatio"
+      link #nav:/layout/page @21,441,230,32 lb="Page" tab
+       text @47,449,194,16 t="Page"
+      link #nav:/layout/grip @21,475,230,32 lb="Grip" tab
+       text @47,483,194,16 t="Grip"
+      link #nav:/layout/overflow-list @21,509,230,32 lb="OverflowList" tab
+       text @47,517,194,16 t="OverflowList"
+      link #nav:/layout/watermark @21,543,230,32 lb="Watermark" tab
+       text @47,551,194,16 t="Watermark"
+      link #nav:/layout/corner-ribbon @21,577,230,32 lb="CornerRibbon" tab
+       text @47,585,194,16 t="CornerRibbon"
+    button #nav:group:surfaces @21,611,230,32 lb="Surfaces" tab
+     text @31,619,188,16 t="Surfaces"
+     image @227,620,14,14 deco
+    generic #nav:group:surfaces:wrap @21,645,230,0
+    button #nav:group:content @21,647,230,32 lb="Content" tab
+     text @31,655,188,16 t="Content"
+     image @227,656,14,14 deco
+    generic #nav:group:content:wrap @21,681,230,0
+    button #nav:group:navigation @21,683,230,32 lb="Navigation" tab
+     text @31,691,188,16 t="Navigation"
+     image @227,692,14,14 deco
+    generic #nav:group:navigation:wrap @21,717,230,0
+    button #nav:group:overlays @21,719,230,32 lb="Overlays" tab
+     text @31,727,188,16 t="Overlays"
+     image @227,728,14,14 deco
+    generic #nav:group:overlays:wrap @21,753,230,0
+    button #nav:group:status @21,755,230,32 lb="Status & feedback" tab
+     text @31,763,188,16 t="Status & feedback"
+     image @227,764,14,14 deco
+    generic #nav:group:status:wrap @21,789,230,0
+    button #nav:group:identity @21,791,230,32 lb="Identity" tab
+     text @31,799,188,16 t="Identity"
+     image @227,800,14,14 deco
+    generic #nav:group:identity:wrap @21,825,230,0
+    button #nav:group:scrolling @21,827,230,32 lb="Scrolling" tab
+     text @31,835,188,16 t="Scrolling"
+     image @227,836,14,14 deco
+    generic #nav:group:scrolling:wrap @21,861,230,780
+     generic #nav:group:scrolling:body @21,861,230,780
+      link #nav:/scrolling/scroller @21,861,230,32 lb="Scroller" tab
+       text @47,869,194,16 t="Scroller"
+      link #nav:/scrolling/carousel @21,895,230,32 lb="Carousel" tab
+       text @47,903,194,16 t="Carousel"
+      link #nav:/scrolling/marquee @21,929,230,32 lb="Marquee" tab
+       text @47,937,194,16 t="Marquee"
+      link #nav:/scrolling/infinite-scroll @21,963,230,32 lb="InfiniteScroll" tab
+       text @47,971,194,16 t="InfiniteScroll"
+      link #nav:/scrolling/scroll-lock @21,997,230,32 lb="ScrollLock" tab
+       text @47,1005,194,16 t="ScrollLock"
+      link #nav:/scrolling/scroll-bar @21,1031,230,32 lb="ScrollBar" tab
+       text @47,1039,194,16 t="ScrollBar"
+      link #nav:/scrolling/scroll-progress @21,1065,230,32 lb="ScrollProgress" tab
+       text @47,1073,194,16 t="ScrollProgress"
+      link #nav:/scrolling/ring3d @21,1099,230,32 lb="Ring3d" tab
+       text @47,1107,194,16 t="Ring3d"
+      link #nav:/scrolling/cover-flow @21,1133,230,32 lb="CoverFlow" tab
+       text @47,1141,194,16 t="CoverFlow"
+      link #nav:/scrolling/helix3d @21,1167,230,32 lb="Helix3d" tab
+       text @47,1175,194,16 t="Helix3d"
+      link #nav:/scrolling/corridor @21,1201,230,32 lb="Corridor" tab
+       text @47,1209,194,16 t="Corridor"
+      link #nav:/scrolling/wall3d @21,1235,230,32 lb="Wall3d" tab
+       text @47,1243,194,16 t="Wall3d"
+      link #nav:/scrolling/panorama-view @21,1269,230,32 lb="PanoramaView" tab
+       text @47,1277,194,16 t="PanoramaView"
+      link #nav:/scrolling/pull-to-refresh @21,1303,230,32 lb="PullToRefresh" tab
+       text @47,1311,194,16 t="PullToRefresh"
+      link #nav:/scrolling/sticky-stack @21,1337,230,32 lb="StickyStack" tab
+       text @47,1345,194,16 t="StickyStack"
+      link #nav:/scrolling/section-stack @21,1371,230,32 lb="SectionStack" tab
+       text @47,1379,194,16 t="SectionStack"
+      link #nav:/scrolling/parallax-layers @21,1405,230,32 lb="ParallaxLayers" tab
+       text @47,1413,194,16 t="ParallaxLayers"
+      link #nav:/scrolling/zoom-reveal @21,1439,230,32 lb="ZoomReveal" tab
+       text @47,1447,194,16 t="ZoomReveal"
+      link #nav:/scrolling/footer-reveal @21,1473,230,32 lb="FooterReveal" tab
+       text @47,1481,194,16 t="FooterReveal"
+      link #nav:/scrolling/scroll-story @21,1507,230,32 lb="ScrollStory" tab
+       text @47,1515,194,16 t="ScrollStory"
+      link #nav:/scrolling/scroll-timeline @21,1541,230,32 lb="ScrollTimeline" tab
+       text @47,1549,194,16 t="ScrollTimeline"
+      link #nav:/scrolling/back-to-top @21,1575,230,32 lb="BackToTop" tab
+       text @47,1583,194,16 t="BackToTop"
+      link #nav:/scrolling/infinite-loader @21,1609,230,32 lb="InfiniteLoader" tab
+       text @47,1617,194,16 t="InfiniteLoader"
+    button #nav:group:motion @21,1643,230,32 lb="Motion" tab
+     text @31,1651,188,16 t="Motion"
+     image @227,1652,14,14 deco
+    generic #nav:group:motion:wrap @21,1677,230,0
+    button #nav:group:theming @21,1679,230,32 lb="Theming" tab
+     text @31,1687,188,16 t="Theming"
+     image @227,1688,14,14 deco
+    generic #nav:group:theming:wrap @21,1713,230,0
+    button #nav:group:behaviour @21,1715,230,32 lb="Behaviour" tab
+     text @31,1723,188,16 t="Behaviour"
+     image @227,1724,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1749,230,0
+    button #nav:group:form-controls @21,1751,230,32 lb="Form controls" tab
+     text @31,1759,188,16 t="Form controls"
+     image @227,1760,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1785,230,0
+    button #nav:group:data @21,1787,230,32 lb="Data" tab
+     text @31,1795,188,16 t="Data"
+     image @227,1796,14,14 deco
+    generic #nav:group:data:wrap @21,1821,230,0
+    button #nav:group:effects @21,1823,230,32 lb="Effects" tab
+     text @31,1831,188,16 t="Effects"
+     image @227,1832,14,14 deco
+    generic #nav:group:effects:wrap @21,1857,230,0
+    button #nav:group:modules @21,1859,230,32 lb="Modules" tab
+     text @31,1867,188,16 t="Modules"
+     image @227,1868,14,14 deco
+    generic #nav:group:modules:wrap @21,1893,230,0
+    button #nav:group:blocks @21,1895,230,32 lb="Blocks" tab
+     text @31,1903,188,16 t="Blocks"
+     image @227,1904,14,14 deco
+    generic #nav:group:blocks:wrap @21,1929,230,0
+    button #nav:group:engine @21,1931,230,32 lb="Engine" tab
+     text @31,1939,188,16 t="Engine"
+     image @227,1940,14,14 deco
+    generic #nav:group:engine:wrap @21,1965,230,0
+ generic #content @272,12,816,876 hov
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Scrolling / ScrollTimeline"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,576 hov
+    generic #page-scroll-timeline @280,68,800,560 hov
+     generic @280,68,800,92
+      heading @280,68,800,34 t="ScrollTimeline"
+      text @280,110,800,22 t="A timeline whose line fills as it is read."
+      generic @280,140,800,20
+       generic @280,140,65.11,20
+        text @289,143.5,47.11,13 t="Scrolling"
+       text @353.11,142,163.2,16 t="weft_kit::ScrollTimeline"
+     generic #scroll-timeline-main @280,184,800,444 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A line that fills as you read"
+       text @301,229,758,18 t="Each dot lights when the line reaches it."
+      generic @301,259,758,300 hov
+       group #timeline @301,259,758,300 lb="The first year" hov tab sc=0,170,0,294
+        generic @302,90,756,592 hov
+         listitem @302,106,756,80
+          generic @318,106,12,80
+           generic @323,120,2,80
+           generic @323,120,2,80
+           generic @318,114,12,12
+          generic @342,106,700,80
+           generic @342,106,700,33
+            text @342,106,700,16 t="March"
+            text @342,126,700,13 t="The lease is signed."
+         listitem @302,186,756,80
+          generic @318,186,12,80
+           generic @323,200,2,80
+           generic @323,200,2,80
+           generic @318,194,12,12
+          generic @342,186,700,80
+           generic @342,186,700,33
+            text @342,186,700,16 t="April"
+            text @342,206,700,13 t="Walls come down and the floor is laid."
+         listitem @302,266,756,80
+          generic @318,266,12,80
+           generic @323,280,2,80
+           generic @323,280,2,80
+           generic @318,274,12,12
+          generic @342,266,700,80
+           generic @342,266,700,33
+            text @342,266,700,16 t="May"
+            text @342,286,700,13 t="Benches, shelves and the first kiln."
+         listitem @302,346,756,80
+          generic @318,346,12,80
+           generic @323,360,2,80
+           generic @323,360,2,80
+           generic @318,354,12,12
+          generic @342,346,700,80
+           generic @342,346,700,33
+            text @342,346,700,16 t="June"
+            text @342,366,700,13 t="Friends test the first classes."
+         listitem @302,426,756,80 hov
+          generic @318,426,12,80
+           generic @323,440,2,80
+           generic @323,440,2,18
+           generic @318,434,12,12
+          generic @342,426,700,80 hov
+           generic @342,426,700,33 hov
+            text @342,426,700,16 t="July" hov
+            text @342,446,700,13 t="The doors open."
+         listitem @302,506,756,80
+          generic @318,506,12,80
+           generic @323,520,2,80
+           generic @323,520,2,0
+           generic @318,514,12,12
+          generic @342,506,700,80
+           generic @342,506,700,33
+            text @342,506,700,16 t="August"
+            text @342,526,700,13 t="A second kiln arrives."
+         listitem @302,586,756,80
+          generic @318,586,12,80
+           generic @318,594,12,12
+          generic @342,586,700,80
+           generic @342,586,700,33
+            text @342,586,700,16 t="September"
+            text @342,606,700,13 t="Evening classes begin."
+      generic #scroll-timeline-main:code @301,571,758,36
+       button #scroll-timeline-main:code:header @301,571,758,36 lb="Code" tab
+        image #scroll-timeline-main:code:header:chevron @313,582,14,14 deco
+        text @335,581,712,16 t="Code"
+       generic #scroll-timeline-main:code:wrap @301,607,758,0

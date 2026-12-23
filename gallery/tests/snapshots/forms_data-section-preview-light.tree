@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="334 components"
+   text @29,53,214,16 t="591 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,1326
-   navigation #nav @21,133,230,2072 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1972
+   navigation #nav @21,133,230,2718 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -65,8 +65,8 @@ generic @0,0,1100,900
     button #nav:group:data @21,601,230,32 lb="Data" tab
      text @31,609,188,16 t="Data"
      image @227,610,14,14 deco
-    generic #nav:group:data:wrap @21,635,230,1426
-     generic #nav:group:data:body @21,635,230,1426
+    generic #nav:group:data:wrap @21,635,230,2072
+     generic #nav:group:data:body @21,635,230,2072
       link #nav:/data/bar-chart @21,635,230,32 lb="BarChart" tab
        text @47,643,194,16 t="BarChart"
       link #nav:/data/line-chart @21,669,230,32 lb="LineChart" tab
@@ -151,22 +151,60 @@ generic @0,0,1100,900
        text @47,2003,194,16 t="Diff"
       link #nav:/data/chart-parts @21,2029,230,32 lb="ChartParts" tab
        text @47,2037,194,16 t="ChartParts"
-    button #nav:group:effects @21,2063,230,32 lb="Effects" tab
-     text @31,2071,188,16 t="Effects"
-     image @227,2072,14,14 deco
-    generic #nav:group:effects:wrap @21,2097,230,0
-    button #nav:group:modules @21,2099,230,32 lb="Modules" tab
-     text @31,2107,188,16 t="Modules"
-     image @227,2108,14,14 deco
-    generic #nav:group:modules:wrap @21,2133,230,0
-    button #nav:group:blocks @21,2135,230,32 lb="Blocks" tab
-     text @31,2143,188,16 t="Blocks"
-     image @227,2144,14,14 deco
-    generic #nav:group:blocks:wrap @21,2169,230,0
-    button #nav:group:engine @21,2171,230,32 lb="Engine" tab
-     text @31,2179,188,16 t="Engine"
-     image @227,2180,14,14 deco
-    generic #nav:group:engine:wrap @21,2205,230,0
+      link #nav:/data/scatter-plot @21,2063,230,32 lb="ScatterPlot" tab
+       text @47,2071,194,16 t="ScatterPlot"
+      link #nav:/data/histogram @21,2097,230,32 lb="Histogram" tab
+       text @47,2105,194,16 t="Histogram"
+      link #nav:/data/density-plot @21,2131,230,32 lb="DensityPlot" tab
+       text @47,2139,194,16 t="DensityPlot"
+      link #nav:/data/box-plot @21,2165,230,32 lb="BoxPlot" tab
+       text @47,2173,194,16 t="BoxPlot"
+      link #nav:/data/violin-plot @21,2199,230,32 lb="ViolinPlot" tab
+       text @47,2207,194,16 t="ViolinPlot"
+      link #nav:/data/beeswarm-plot @21,2233,230,32 lb="BeeswarmPlot" tab
+       text @47,2241,194,16 t="BeeswarmPlot"
+      link #nav:/data/ridge-plot @21,2267,230,32 lb="RidgePlot" tab
+       text @47,2275,194,16 t="RidgePlot"
+      link #nav:/data/dumbbell-plot @21,2301,230,32 lb="DumbbellPlot" tab
+       text @47,2309,194,16 t="DumbbellPlot"
+      link #nav:/data/bullet-chart @21,2335,230,32 lb="BulletChart" tab
+       text @47,2343,194,16 t="BulletChart"
+      link #nav:/data/bump-chart @21,2369,230,32 lb="BumpChart" tab
+       text @47,2377,194,16 t="BumpChart"
+      link #nav:/data/stream-chart @21,2403,230,32 lb="StreamChart" tab
+       text @47,2411,194,16 t="StreamChart"
+      link #nav:/data/marimekko-chart @21,2437,230,32 lb="MarimekkoChart" tab
+       text @47,2445,194,16 t="MarimekkoChart"
+      link #nav:/data/sankey-chart @21,2471,230,32 lb="SankeyChart" tab
+       text @47,2479,194,16 t="SankeyChart"
+      link #nav:/data/chord-chart @21,2505,230,32 lb="ChordChart" tab
+       text @47,2513,194,16 t="ChordChart"
+      link #nav:/data/sunburst-chart @21,2539,230,32 lb="SunburstChart" tab
+       text @47,2547,194,16 t="SunburstChart"
+      link #nav:/data/polar-area-chart @21,2573,230,32 lb="PolarAreaChart" tab
+       text @47,2581,194,16 t="PolarAreaChart"
+      link #nav:/data/confusion-matrix @21,2607,230,32 lb="ConfusionMatrix" tab
+       text @47,2615,194,16 t="ConfusionMatrix"
+      link #nav:/data/dot-matrix @21,2641,230,32 lb="DotMatrix" tab
+       text @47,2649,194,16 t="DotMatrix"
+      link #nav:/data/bar-race @21,2675,230,32 lb="BarRace" tab
+       text @47,2683,194,16 t="BarRace"
+    button #nav:group:effects @21,2709,230,32 lb="Effects" tab
+     text @31,2717,188,16 t="Effects"
+     image @227,2718,14,14 deco
+    generic #nav:group:effects:wrap @21,2743,230,0
+    button #nav:group:modules @21,2745,230,32 lb="Modules" tab
+     text @31,2753,188,16 t="Modules"
+     image @227,2754,14,14 deco
+    generic #nav:group:modules:wrap @21,2779,230,0
+    button #nav:group:blocks @21,2781,230,32 lb="Blocks" tab
+     text @31,2789,188,16 t="Blocks"
+     image @227,2790,14,14 deco
+    generic #nav:group:blocks:wrap @21,2815,230,0
+    button #nav:group:engine @21,2817,230,32 lb="Engine" tab
+     text @31,2825,188,16 t="Engine"
+     image @227,2826,14,14 deco
+    generic #nav:group:engine:wrap @21,2851,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Data / SectionPreview"

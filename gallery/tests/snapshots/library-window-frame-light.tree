@@ -1,0 +1,319 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="591 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,986
+   navigation #nav @21,133,230,1732 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,1086
+     generic #nav:group:surfaces:body @21,239,230,1086
+      link #nav:/surfaces/card @21,239,230,32 lb="Card" tab
+       text @47,247,194,16 t="Card"
+      link #nav:/surfaces/background @21,273,230,32 lb="Background" tab
+       text @47,281,194,16 t="Background"
+      link #nav:/surfaces/fade @21,307,230,32 lb="Fade" tab
+       text @47,315,194,16 t="Fade"
+      link #nav:/surfaces/banner @21,341,230,32 lb="Banner" tab
+       text @47,349,194,16 t="Banner"
+      link #nav:/surfaces/book @21,375,230,32 lb="Book" tab
+       text @47,383,194,16 t="Book"
+      link #nav:/surfaces/accordion @21,409,230,32 lb="Accordion" tab
+       text @47,417,194,16 t="Accordion"
+      link #nav:/surfaces/collapsible @21,443,230,32 lb="Collapsible" tab
+       text @47,451,194,16 t="Collapsible"
+      link #nav:/surfaces/phone-frame @21,477,230,32 lb="PhoneFrame" tab
+       text @47,485,194,16 t="PhoneFrame"
+      link #nav:/surfaces/tablet-frame @21,511,230,32 lb="TabletFrame" tab
+       text @47,519,194,16 t="TabletFrame"
+      link #nav:/surfaces/laptop-frame @21,545,230,32 lb="LaptopFrame" tab
+       text @47,553,194,16 t="LaptopFrame"
+      link #nav:/surfaces/monitor-frame @21,579,230,32 lb="MonitorFrame" tab
+       text @47,587,194,16 t="MonitorFrame"
+      link #nav:/surfaces/watch-frame @21,613,230,32 lb="WatchFrame" tab
+       text @47,621,194,16 t="WatchFrame"
+      link #nav:/surfaces/tv-frame @21,647,230,32 lb="TvFrame" tab
+       text @47,655,194,16 t="TvFrame"
+      link #nav:/surfaces/fold-frame @21,681,230,32 lb="FoldFrame" tab
+       text @47,689,194,16 t="FoldFrame"
+      link #nav:/surfaces/handheld-frame @21,715,230,32 lb="HandheldFrame" tab
+       text @47,723,194,16 t="HandheldFrame"
+      link #nav:/surfaces/device-showcase @21,749,230,32 lb="DeviceShowcase" tab
+       text @47,757,194,16 t="DeviceShowcase"
+      link #nav:/surfaces/browser-frame @21,783,230,32 lb="BrowserFrame" tab
+       text @47,791,194,16 t="BrowserFrame"
+      link #nav:/surfaces/window-frame @21,817,230,32 lb="WindowFrame" tab
+       text @47,825,194,16 t="WindowFrame"
+      link #nav:/surfaces/terminal-frame @21,851,230,32 lb="TerminalFrame" tab
+       text @47,859,194,16 t="TerminalFrame"
+      link #nav:/surfaces/editor-frame @21,885,230,32 lb="EditorFrame" tab
+       text @47,893,194,16 t="EditorFrame"
+      link #nav:/surfaces/phone-status-bar @21,919,230,32 lb="PhoneStatusBar" tab
+       text @47,927,194,16 t="PhoneStatusBar"
+      link #nav:/surfaces/lock-screen @21,953,230,32 lb="LockScreen" tab
+       text @47,961,194,16 t="LockScreen"
+      link #nav:/surfaces/notice-banner @21,987,230,32 lb="NoticeBanner" tab
+       text @47,995,194,16 t="NoticeBanner"
+      link #nav:/surfaces/live-island @21,1021,230,32 lb="LiveIsland" tab
+       text @47,1029,194,16 t="LiveIsland"
+      link #nav:/surfaces/app-grid @21,1055,230,32 lb="AppGrid" tab
+       text @47,1063,194,16 t="AppGrid"
+      link #nav:/surfaces/control-tiles @21,1089,230,32 lb="ControlTiles" tab
+       text @47,1097,194,16 t="ControlTiles"
+      link #nav:/surfaces/keypad @21,1123,230,32 lb="Keypad" tab
+       text @47,1131,194,16 t="Keypad"
+      link #nav:/surfaces/soft-keyboard @21,1157,230,32 lb="SoftKeyboard" tab
+       text @47,1165,194,16 t="SoftKeyboard"
+      link #nav:/surfaces/share-sheet @21,1191,230,32 lb="ShareSheet" tab
+       text @47,1199,194,16 t="ShareSheet"
+      link #nav:/surfaces/message-thread @21,1225,230,32 lb="MessageThread" tab
+       text @47,1233,194,16 t="MessageThread"
+      link #nav:/surfaces/call-screen @21,1259,230,32 lb="CallScreen" tab
+       text @47,1267,194,16 t="CallScreen"
+      link #nav:/surfaces/now-playing @21,1293,230,32 lb="NowPlaying" tab
+       text @47,1301,194,16 t="NowPlaying"
+    button #nav:group:content @21,1327,230,32 lb="Content" tab
+     text @31,1335,188,16 t="Content"
+     image @227,1336,14,14 deco
+    generic #nav:group:content:wrap @21,1361,230,0
+    button #nav:group:navigation @21,1363,230,32 lb="Navigation" tab
+     text @31,1371,188,16 t="Navigation"
+     image @227,1372,14,14 deco
+    generic #nav:group:navigation:wrap @21,1397,230,0
+    button #nav:group:overlays @21,1399,230,32 lb="Overlays" tab
+     text @31,1407,188,16 t="Overlays"
+     image @227,1408,14,14 deco
+    generic #nav:group:overlays:wrap @21,1433,230,0
+    button #nav:group:status @21,1435,230,32 lb="Status & feedback" tab
+     text @31,1443,188,16 t="Status & feedback"
+     image @227,1444,14,14 deco
+    generic #nav:group:status:wrap @21,1469,230,0
+    button #nav:group:identity @21,1471,230,32 lb="Identity" tab
+     text @31,1479,188,16 t="Identity"
+     image @227,1480,14,14 deco
+    generic #nav:group:identity:wrap @21,1505,230,0
+    button #nav:group:scrolling @21,1507,230,32 lb="Scrolling" tab
+     text @31,1515,188,16 t="Scrolling"
+     image @227,1516,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1541,230,0
+    button #nav:group:motion @21,1543,230,32 lb="Motion" tab
+     text @31,1551,188,16 t="Motion"
+     image @227,1552,14,14 deco
+    generic #nav:group:motion:wrap @21,1577,230,0
+    button #nav:group:theming @21,1579,230,32 lb="Theming" tab
+     text @31,1587,188,16 t="Theming"
+     image @227,1588,14,14 deco
+    generic #nav:group:theming:wrap @21,1613,230,0
+    button #nav:group:behaviour @21,1615,230,32 lb="Behaviour" tab
+     text @31,1623,188,16 t="Behaviour"
+     image @227,1624,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1649,230,0
+    button #nav:group:form-controls @21,1651,230,32 lb="Form controls" tab
+     text @31,1659,188,16 t="Form controls"
+     image @227,1660,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1685,230,0
+    button #nav:group:data @21,1687,230,32 lb="Data" tab
+     text @31,1695,188,16 t="Data"
+     image @227,1696,14,14 deco
+    generic #nav:group:data:wrap @21,1721,230,0
+    button #nav:group:effects @21,1723,230,32 lb="Effects" tab
+     text @31,1731,188,16 t="Effects"
+     image @227,1732,14,14 deco
+    generic #nav:group:effects:wrap @21,1757,230,0
+    button #nav:group:modules @21,1759,230,32 lb="Modules" tab
+     text @31,1767,188,16 t="Modules"
+     image @227,1768,14,14 deco
+    generic #nav:group:modules:wrap @21,1793,230,0
+    button #nav:group:blocks @21,1795,230,32 lb="Blocks" tab
+     text @31,1803,188,16 t="Blocks"
+     image @227,1804,14,14 deco
+    generic #nav:group:blocks:wrap @21,1829,230,0
+    button #nav:group:engine @21,1831,230,32 lb="Engine" tab
+     text @31,1839,188,16 t="Engine"
+     image @227,1840,14,14 deco
+    generic #nav:group:engine:wrap @21,1865,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Surfaces / WindowFrame"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,619.67
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1447.67
+    generic #page-window-frame @280,68,800,1431.67
+     generic @280,68,800,92
+      heading @280,68,800,34 t="WindowFrame"
+      text @280,110,800,22 t="A desktop window round any element, its controls where the platform puts them."
+      generic @280,140,800,20
+       generic @280,140,65.79,20
+        text @289,143.5,47.79,13 t="Surfaces"
+       text @353.79,142,142.8,16 t="weft_kit::WindowFrame"
+     generic #window @280,184,800,454.56
+      generic @301,205,758,22
+       heading @301,205,758,22 t="Dots at the start"
+      generic @301,239,758,330.56
+       generic @301,239,700,330.56
+        generic #window-window @301,239,700,330.56
+         generic @301,239,700,330.56
+          generic @302.94,240.94,696.11,38.89
+           generic @302.94,254.56,77.78,11.67
+            generic @316.56,254.56,11.67,11.67
+            generic @336,254.56,11.67,11.67
+            generic @355.44,254.56,11.67,11.67
+           generic @380.72,252.61,618.33,15.56
+            text @604.12,252.61,93.75,15.56 t="Coast weekend"
+          generic @302.94,279.83,696.11,0.97
+          generic @302.94,280.81,696.11,286.81
+           generic @302.94,280.81,696.11,286.81
+            generic @326.28,304.14,291.67,240.14
+             generic @326.28,304.14,291.67,46.67
+              text @326.28,304.14,291.67,29.17 t="Coast weekend"
+              text @326.28,335.25,291.67,15.56 t="Three stops, 214 km"
+             generic @326.28,366.36,291.67,70.97
+              generic @326.28,366.36,144.05,70.97
+               text @339.89,379.97,116.83,12.64 t="Driving"
+               text @339.89,394.56,116.83,29.17 t="3 h 10"
+              generic @480.05,366.36,137.89,70.97
+               text @493.66,379.97,110.67,12.64 t="Budget"
+               text @493.66,394.56,110.67,29.17 t="€240"
+             generic @326.28,452.89,291.67,99.17
+              generic @326.28,452.89,291.67,33.06
+               generic @326.28,464.56,9.72,9.72
+               text @345.72,461.64,213.98,15.56 t="Harbour market"
+               text @569.43,463.1,48.52,12.64 t="Sat 10:00"
+              generic @326.28,485.94,291.67,33.06
+               generic @326.28,497.61,9.72,9.72
+               text @345.72,494.69,214.19,15.56 t="Cliff path"
+               text @569.64,496.15,48.31,12.64 t="Sat 15:30"
+              generic @326.28,519,291.67,33.06
+               generic @326.28,530.67,9.72,9.72
+               text @345.72,527.75,213.91,15.56 t="Lighthouse inn"
+               text @569.35,529.21,48.59,12.64 t="Sat 19:00"
+             generic @326.28,567.61,291.67,0
+             button #window-go @326.28,583.17,291.67,35 lb="Start the trip" tab
+              text @433.63,592.89,76.97,15.56 t="Start the trip"
+            generic @641.28,304.14,334.44,240.14
+      generic #window:code @301,581.56,758,36
+       button #window:code:header @301,581.56,758,36 lb="Code" tab
+        image #window:code:header:chevron @313,592.56,14,14 deco
+        text @335,591.56,712,16 t="Code"
+       generic #window:code:wrap @301,617.56,758,0
+     generic #squares @280,662.56,800,406.56
+      generic @301,683.56,758,22
+       heading @301,683.56,758,22 t="Squares at the end"
+      generic @301,717.56,758,330.56
+       generic @301,717.56,700,330.56
+        generic #squares-window @301,717.56,700,330.56
+         generic @301,717.56,700,330.56
+          generic @302.94,719.5,696.11,38.89
+           generic @302.94,731.17,573.61,15.56
+            text @316.56,731.17,93.75,15.56 t="Coast weekend"
+           generic @876.56,719.5,122.5,38.89
+            generic @876.56,719.5,40.83,38.89
+             generic @892.6,738.22,8.75,1.46
+            generic @917.39,719.5,40.83,38.89
+             generic @933.43,734.57,8.75,8.75
+            generic @958.22,719.5,40.83,38.89
+             image @972.81,733.11,11.67,11.67 deco
+          generic @302.94,758.39,696.11,0.97
+          generic @302.94,759.36,696.11,286.81
+           generic @302.94,759.36,696.11,286.81
+            generic @326.28,782.69,291.67,240.14
+             generic @326.28,782.69,291.67,46.67
+              text @326.28,782.69,291.67,29.17 t="Coast weekend"
+              text @326.28,813.81,291.67,15.56 t="Three stops, 214 km"
+             generic @326.28,844.92,291.67,70.97
+              generic @326.28,844.92,144.05,70.97
+               text @339.89,858.53,116.83,12.64 t="Driving"
+               text @339.89,873.11,116.83,29.17 t="3 h 10"
+              generic @480.05,844.92,137.89,70.97
+               text @493.66,858.53,110.67,12.64 t="Budget"
+               text @493.66,873.11,110.67,29.17 t="€240"
+             generic @326.28,931.44,291.67,99.17
+              generic @326.28,931.44,291.67,33.06
+               generic @326.28,943.11,9.72,9.72
+               text @345.72,940.19,213.98,15.56 t="Harbour market"
+               text @569.43,941.65,48.52,12.64 t="Sat 10:00"
+              generic @326.28,964.5,291.67,33.06
+               generic @326.28,976.17,9.72,9.72
+               text @345.72,973.25,214.19,15.56 t="Cliff path"
+               text @569.64,974.71,48.31,12.64 t="Sat 15:30"
+              generic @326.28,997.56,291.67,33.06
+               generic @326.28,1009.22,9.72,9.72
+               text @345.72,1006.31,213.91,15.56 t="Lighthouse inn"
+               text @569.35,1007.76,48.59,12.64 t="Sat 19:00"
+             generic @326.28,1046.17,291.67,0
+             button #squares-go @326.28,1061.72,291.67,35 lb="Start the trip" tab
+              text @433.63,1071.44,76.97,15.56 t="Start the trip"
+            generic @641.28,782.69,334.44,240.14
+     generic #circles @280,1093.11,800,406.56
+      generic @301,1114.11,758,22
+       heading @301,1114.11,758,22 t="Circles at the end"
+      generic @301,1148.11,758,330.56
+       generic @301,1148.11,700,330.56
+        generic #circles-window @301,1148.11,700,330.56
+         generic @301,1148.11,700,330.56
+          generic @302.94,1150.06,696.11,38.89
+           generic @302.94,1161.72,596.94,15.56
+            text @603.15,1161.72,93.75,15.56 t="Coast weekend"
+           generic @899.89,1158.81,99.17,21.39
+            generic @909.61,1158.81,21.39,21.39
+             generic @916.42,1168.77,7.78,1.46
+            generic @938.78,1158.81,21.39,21.39
+             generic @945.58,1165.61,7.78,7.78
+            generic @967.94,1158.81,21.39,21.39
+             image @973.29,1164.15,10.69,10.69 deco
+          generic @302.94,1188.94,696.11,0.97
+          generic @302.94,1189.92,696.11,286.81
+           generic @302.94,1189.92,696.11,286.81
+            generic @326.28,1213.25,291.67,240.14
+             generic @326.28,1213.25,291.67,46.67
+              text @326.28,1213.25,291.67,29.17 t="Coast weekend"
+              text @326.28,1244.36,291.67,15.56 t="Three stops, 214 km"
+             generic @326.28,1275.47,291.67,70.97
+              generic @326.28,1275.47,144.05,70.97
+               text @339.89,1289.08,116.83,12.64 t="Driving"
+               text @339.89,1303.67,116.83,29.17 t="3 h 10"
+              generic @480.05,1275.47,137.89,70.97
+               text @493.66,1289.08,110.67,12.64 t="Budget"
+               text @493.66,1303.67,110.67,29.17 t="€240"
+             generic @326.28,1362,291.67,99.17
+              generic @326.28,1362,291.67,33.06
+               generic @326.28,1373.67,9.72,9.72
+               text @345.72,1370.75,213.98,15.56 t="Harbour market"
+               text @569.43,1372.21,48.52,12.64 t="Sat 10:00"
+              generic @326.28,1395.06,291.67,33.06
+               generic @326.28,1406.72,9.72,9.72
+               text @345.72,1403.81,214.19,15.56 t="Cliff path"
+               text @569.64,1405.26,48.31,12.64 t="Sat 15:30"
+              generic @326.28,1428.11,291.67,33.06
+               generic @326.28,1439.78,9.72,9.72
+               text @345.72,1436.86,213.91,15.56 t="Lighthouse inn"
+               text @569.35,1438.32,48.59,12.64 t="Sat 19:00"
+             generic @326.28,1476.72,291.67,0
+             button #circles-go @326.28,1492.28,291.67,35 lb="Start the trip" tab
+              text @433.63,1502,76.97,15.56 t="Start the trip"
+            generic @641.28,1213.25,334.44,240.14

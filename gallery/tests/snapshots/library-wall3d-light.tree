@@ -1,0 +1,320 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="591 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,680
+   navigation #nav @21,133,230,1426 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,780
+     generic #nav:group:scrolling:body @21,455,230,780
+      link #nav:/scrolling/scroller @21,455,230,32 lb="Scroller" tab
+       text @47,463,194,16 t="Scroller"
+      link #nav:/scrolling/carousel @21,489,230,32 lb="Carousel" tab
+       text @47,497,194,16 t="Carousel"
+      link #nav:/scrolling/marquee @21,523,230,32 lb="Marquee" tab
+       text @47,531,194,16 t="Marquee"
+      link #nav:/scrolling/infinite-scroll @21,557,230,32 lb="InfiniteScroll" tab
+       text @47,565,194,16 t="InfiniteScroll"
+      link #nav:/scrolling/scroll-lock @21,591,230,32 lb="ScrollLock" tab
+       text @47,599,194,16 t="ScrollLock"
+      link #nav:/scrolling/scroll-bar @21,625,230,32 lb="ScrollBar" tab
+       text @47,633,194,16 t="ScrollBar"
+      link #nav:/scrolling/scroll-progress @21,659,230,32 lb="ScrollProgress" tab
+       text @47,667,194,16 t="ScrollProgress"
+      link #nav:/scrolling/ring3d @21,693,230,32 lb="Ring3d" tab
+       text @47,701,194,16 t="Ring3d"
+      link #nav:/scrolling/cover-flow @21,727,230,32 lb="CoverFlow" tab
+       text @47,735,194,16 t="CoverFlow"
+      link #nav:/scrolling/helix3d @21,761,230,32 lb="Helix3d" tab
+       text @47,769,194,16 t="Helix3d"
+      link #nav:/scrolling/corridor @21,795,230,32 lb="Corridor" tab
+       text @47,803,194,16 t="Corridor"
+      link #nav:/scrolling/wall3d @21,829,230,32 lb="Wall3d" tab
+       text @47,837,194,16 t="Wall3d"
+      link #nav:/scrolling/panorama-view @21,863,230,32 lb="PanoramaView" tab
+       text @47,871,194,16 t="PanoramaView"
+      link #nav:/scrolling/pull-to-refresh @21,897,230,32 lb="PullToRefresh" tab
+       text @47,905,194,16 t="PullToRefresh"
+      link #nav:/scrolling/sticky-stack @21,931,230,32 lb="StickyStack" tab
+       text @47,939,194,16 t="StickyStack"
+      link #nav:/scrolling/section-stack @21,965,230,32 lb="SectionStack" tab
+       text @47,973,194,16 t="SectionStack"
+      link #nav:/scrolling/parallax-layers @21,999,230,32 lb="ParallaxLayers" tab
+       text @47,1007,194,16 t="ParallaxLayers"
+      link #nav:/scrolling/zoom-reveal @21,1033,230,32 lb="ZoomReveal" tab
+       text @47,1041,194,16 t="ZoomReveal"
+      link #nav:/scrolling/footer-reveal @21,1067,230,32 lb="FooterReveal" tab
+       text @47,1075,194,16 t="FooterReveal"
+      link #nav:/scrolling/scroll-story @21,1101,230,32 lb="ScrollStory" tab
+       text @47,1109,194,16 t="ScrollStory"
+      link #nav:/scrolling/scroll-timeline @21,1135,230,32 lb="ScrollTimeline" tab
+       text @47,1143,194,16 t="ScrollTimeline"
+      link #nav:/scrolling/back-to-top @21,1169,230,32 lb="BackToTop" tab
+       text @47,1177,194,16 t="BackToTop"
+      link #nav:/scrolling/infinite-loader @21,1203,230,32 lb="InfiniteLoader" tab
+       text @47,1211,194,16 t="InfiniteLoader"
+    button #nav:group:motion @21,1237,230,32 lb="Motion" tab
+     text @31,1245,188,16 t="Motion"
+     image @227,1246,14,14 deco
+    generic #nav:group:motion:wrap @21,1271,230,0
+    button #nav:group:theming @21,1273,230,32 lb="Theming" tab
+     text @31,1281,188,16 t="Theming"
+     image @227,1282,14,14 deco
+    generic #nav:group:theming:wrap @21,1307,230,0
+    button #nav:group:behaviour @21,1309,230,32 lb="Behaviour" tab
+     text @31,1317,188,16 t="Behaviour"
+     image @227,1318,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1343,230,0
+    button #nav:group:form-controls @21,1345,230,32 lb="Form controls" tab
+     text @31,1353,188,16 t="Form controls"
+     image @227,1354,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1379,230,0
+    button #nav:group:data @21,1381,230,32 lb="Data" tab
+     text @31,1389,188,16 t="Data"
+     image @227,1390,14,14 deco
+    generic #nav:group:data:wrap @21,1415,230,0
+    button #nav:group:effects @21,1417,230,32 lb="Effects" tab
+     text @31,1425,188,16 t="Effects"
+     image @227,1426,14,14 deco
+    generic #nav:group:effects:wrap @21,1451,230,0
+    button #nav:group:modules @21,1453,230,32 lb="Modules" tab
+     text @31,1461,188,16 t="Modules"
+     image @227,1462,14,14 deco
+    generic #nav:group:modules:wrap @21,1487,230,0
+    button #nav:group:blocks @21,1489,230,32 lb="Blocks" tab
+     text @31,1497,188,16 t="Blocks"
+     image @227,1498,14,14 deco
+    generic #nav:group:blocks:wrap @21,1523,230,0
+    button #nav:group:engine @21,1525,230,32 lb="Engine" tab
+     text @31,1533,188,16 t="Engine"
+     image @227,1534,14,14 deco
+    generic #nav:group:engine:wrap @21,1559,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Scrolling / Wall3d"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,196
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1024
+    generic #page-wall3d @280,68,800,1008
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Wall3d"
+      text @280,110,800,22 t="A curved or slanted wall of pictures that drifts."
+      generic @280,140,800,20
+       generic @280,140,65.11,20
+        text @289,143.5,47.11,13 t="Scrolling"
+       text @353.11,142,108.8,16 t="weft_kit::Wall3d"
+     generic #wall3d-curved @280,184,800,444
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Curved"
+       text @301,229,758,18 t="The columns drift past one another and stand still under reduced motion."
+      generic @301,259,758,300
+       generic @301,259,758,300
+        image #wall @360,259,640,300 lb="Pictures from the trips"
+         generic @360,259,640,300
+          generic #wall:column:0 @375.56,143.42,118.1,531.16
+           generic #wall:track:0:1 @375.56,446.27,118.1,1252.87
+            image @375.56,446.27,118.1,94.74
+            image @375.56,542.44,118.1,102.72
+            image @375.56,638.6,118.1,110.7
+            image @375.56,734.77,118.1,118.68
+            image @375.56,830.94,118.1,126.66
+            image @375.56,927.11,118.1,134.64
+            image @375.56,1023.28,118.1,142.62
+            image @375.56,1119.45,118.1,150.59
+            image @375.56,1215.62,118.1,158.57
+            image @375.56,1311.79,118.1,166.55
+            image @375.56,1407.96,118.1,174.53
+            image @375.56,1504.13,118.1,182.51
+          generic #wall:column:1 @505.96,165.34,109.16,487.33
+           generic #wall:track:1:1 @505.96,-434.47,109.16,1146.65
+            image @505.96,-434.47,109.16,113
+            image @505.96,-338.92,109.16,109.36
+            image @505.96,-243.36,109.16,105.72
+            image @505.96,-147.81,109.16,102.08
+            image @505.96,-52.25,109.16,98.45
+            image @505.96,43.3,109.16,94.81
+            image @505.96,138.85,109.16,91.17
+            image @505.96,234.41,109.16,87.53
+            image @505.96,329.96,109.16,84.09
+            image @505.96,424.89,109.16,84.72
+            image @505.96,516.8,109.16,88.35
+            image @505.96,608.72,109.16,91.99
+          generic #wall:column:2 @626.8,175.11,106.4,467.79
+           generic #wall:track:2:1 @626.8,385.24,106.4,1100.68
+            image @626.8,385.24,106.4,80.72
+            image @626.8,476.96,106.4,80.72
+            image @626.8,568.68,106.4,80.72
+            image @626.8,660.41,106.4,80.72
+            image @626.8,752.13,106.4,80.72
+            image @626.8,843.85,106.4,80.72
+            image @626.8,935.58,106.4,80.72
+            image @626.8,1027.3,106.4,80.72
+            image @626.8,1119.02,106.4,80.72
+            image @626.8,1210.75,106.4,80.72
+            image @626.8,1302.47,106.4,80.72
+            image @626.8,1394.19,106.4,80.72
+          generic #wall:column:3 @744.88,165.34,109.16,487.33
+           generic #wall:track:3:1 @744.88,-412.88,109.16,1146.65
+            image @744.88,-412.88,109.16,112.18
+            image @744.88,-317.32,109.16,108.54
+            image @744.88,-221.77,109.16,104.9
+            image @744.88,-126.22,109.16,101.26
+            image @744.88,-30.66,109.16,97.62
+            image @744.88,64.89,109.16,93.99
+            image @744.88,160.45,109.16,90.35
+            image @744.88,256,109.16,86.71
+            image @744.88,351.55,109.16,84.09
+            image @744.88,445.66,109.16,85.54
+            image @744.88,537.57,109.16,89.18
+            image @744.88,629.49,109.16,92.81
+          generic #wall:column:4 @866.33,143.42,118.1,531.16
+           generic #wall:track:4:1 @866.33,406.26,118.1,1249.78
+            image @866.33,406.26,118.1,91.65
+            image @866.33,502.64,118.1,99.42
+            image @866.33,598.81,118.1,107.4
+            image @866.33,694.98,118.1,115.38
+            image @866.33,791.15,118.1,123.36
+            image @866.33,887.32,118.1,131.33
+            image @866.33,983.49,118.1,139.31
+            image @866.33,1079.66,118.1,147.29
+            image @866.33,1175.83,118.1,155.27
+            image @866.33,1272,118.1,163.25
+            image @866.33,1368.17,118.1,171.23
+            image @866.33,1464.34,118.1,179.21
+      generic #wall3d-curved:code @301,571,758,36
+       button #wall3d-curved:code:header @301,571,758,36 lb="Code" tab
+        image #wall3d-curved:code:header:chevron @313,582,14,14 deco
+        text @335,581,712,16 t="Code"
+       generic #wall3d-curved:code:wrap @301,607,758,0
+     generic #wall3d-slanted @280,652,800,424
+      generic @301,673,758,22
+       heading @301,673,758,22 t="Slanted"
+      generic @301,707,758,300
+       generic @301,707,758,300
+        image #wall-slant @360,707,640,300 lb="Pictures from the trips"
+         generic @317.77,588.58,803.09,642.47
+          generic #wall-slant:column:0 @317.77,652.32,156.02,578.74
+           generic #wall-slant:track:0:1 @252.42,931.74,421.25,4261.53
+            image @320.64,931.74,144.18,125.33
+            image @318.44,1049.11,153.25,141.19
+            image @315.94,1181.31,163.53,160.27
+            image @313.09,1331.33,175.29,183.51
+            image @309.78,1503.05,188.87,212.18
+            image @305.91,1701.53,204.73,248.15
+            image @301.33,1933.56,223.5,294.12
+            image @295.81,2208.44,246.06,354.16
+            image @289.02,2539.23,273.68,434.69
+            image @280.49,2944.92,308.3,546.19
+            image @269.44,3454.22,352.94,706.94
+            image @254.56,4112.6,412.69,950.91
+          generic #wall-slant:column:1 @456.74,635.92,185.01,565.74
+           generic #wall-slant:track:1:1 @433.21,248.97,220.24,1045.53
+            image @433.21,248.97,94.51,52.52
+            image @436.2,298.22,98.31,56.68
+            image @439.43,351.37,102.44,61.37
+            image @442.92,408.91,106.93,66.65
+            image @446.72,471.4,111.83,72.65
+            image @450.87,539.5,117.19,79.5
+            image @455.4,614.01,123.1,87.37
+            image @460.39,695.89,129.64,96.46
+            image @465.9,786.27,136.9,107.05
+            image @472.03,886.55,145.03,119.49
+            image @478.87,998.46,154.18,134.22
+            image @486.56,1124.15,164.56,151.87
+          generic #wall-slant:column:2 @583.91,619.84,221.57,553.17
+           generic #wall-slant:track:2:1 @611.91,821.68,794.62,3392.28
+            image @611.91,821.68,145.33,111.36
+            image @626.41,925.99,154.47,124.57
+            image @642.65,1042.66,164.83,140.29
+            image @660.95,1174.02,176.66,159.19
+            image @681.74,1323.03,190.31,182.18
+            image @705.57,1493.51,206.22,210.53
+            image @733.15,1690.44,225,246.06
+            image @765.45,1920.53,247.49,291.43
+            image @803.78,2192.89,274.9,350.6
+            image @850.02,2520.36,309.01,429.85
+            image @906.88,2921.56,352.56,539.38
+            image @978.51,3424.53,410.02,696.91
+          generic #wall-slant:column:3 @708.64,604.06,256.49,541.02
+           generic #wall-slant:track:3:1 @630.16,240.51,368.52,1026.46
+            image @630.16,240.51,99.03,51.82
+            image @640.64,289.11,103.19,55.9
+            image @651.94,341.52,107.72,60.48
+            image @664.18,398.24,112.66,65.65
+            image @677.46,459.79,118.06,71.52
+            image @691.95,526.83,124.01,78.2
+            image @707.79,600.13,130.58,85.87
+            image @725.21,680.6,137.88,94.73
+            image @744.43,769.36,146.03,105.02
+            image @765.75,867.75,155.2,117.1
+            image @789.56,977.43,165.58,131.38
+            image @816.29,1100.47,177.43,148.45
+          generic #wall-slant:column:4 @831.02,588.58,289.84,529.27
+           generic #wall-slant:track:4:1 @894.63,804.77,1248.59,3277.08
+            image @894.63,804.77,154.78,109.29
+            image @924.81,907.15,165.01,122.13
+            image @958.56,1021.54,176.67,137.37
+            image @996.57,1150.17,190.05,155.66
+            image @1039.69,1295.89,205.57,177.86
+            image @1089.02,1462.34,223.78,205.18
+            image @1146.02,1654.28,245.42,239.31
+            image @1212.62,1878.07,271.53,282.74
+            image @1291.47,2142.34,303.6,339.16
+            image @1386.29,2459.17,343.88,414.35
+            image @1502.49,2845.96,395.83,517.67
+            image @1648.2,3328.76,465.12,665.14
+      generic #wall3d-slanted:code @301,1019,758,36
+       button #wall3d-slanted:code:header @301,1019,758,36 lb="Code" tab
+        image #wall3d-slanted:code:header:chevron @313,1030,14,14 deco
+        text @335,1029,712,16 t="Code"
+       generic #wall3d-slanted:code:wrap @301,1055,758,0

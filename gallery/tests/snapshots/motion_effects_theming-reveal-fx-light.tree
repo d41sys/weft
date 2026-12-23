@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="334 components"
+   text @29,53,214,16 t="591 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,238
-   navigation #nav @21,133,230,984 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,680
+   navigation #nav @21,133,230,1426 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -49,8 +49,8 @@ generic @0,0,1100,900
     button #nav:group:motion @21,457,230,32 lb="Motion" tab
      text @31,465,188,16 t="Motion"
      image @227,466,14,14 deco
-    generic #nav:group:motion:wrap @21,491,230,338
-     generic #nav:group:motion:body @21,491,230,338
+    generic #nav:group:motion:wrap @21,491,230,780
+     generic #nav:group:motion:body @21,491,230,780
       link #nav:/motion/animation @21,491,230,32 lb="Animation" tab
        text @47,499,194,16 t="Animation"
       link #nav:/motion/reveal-fx @21,525,230,32 lb="RevealFx" tab
@@ -71,38 +71,64 @@ generic @0,0,1100,900
        text @47,771,194,16 t="ExpandableToolbar"
       link #nav:/motion/rolling-text @21,797,230,32 lb="RollingText" tab
        text @47,805,194,16 t="RollingText"
-    button #nav:group:theming @21,831,230,32 lb="Theming" tab
-     text @31,839,188,16 t="Theming"
-     image @227,840,14,14 deco
-    generic #nav:group:theming:wrap @21,865,230,0
-    button #nav:group:behaviour @21,867,230,32 lb="Behaviour" tab
-     text @31,875,188,16 t="Behaviour"
-     image @227,876,14,14 deco
-    generic #nav:group:behaviour:wrap @21,901,230,0
-    button #nav:group:form-controls @21,903,230,32 lb="Form controls" tab
-     text @31,911,188,16 t="Form controls"
-     image @227,912,14,14 deco
-    generic #nav:group:form-controls:wrap @21,937,230,0
-    button #nav:group:data @21,939,230,32 lb="Data" tab
-     text @31,947,188,16 t="Data"
-     image @227,948,14,14 deco
-    generic #nav:group:data:wrap @21,973,230,0
-    button #nav:group:effects @21,975,230,32 lb="Effects" tab
-     text @31,983,188,16 t="Effects"
-     image @227,984,14,14 deco
-    generic #nav:group:effects:wrap @21,1009,230,0
-    button #nav:group:modules @21,1011,230,32 lb="Modules" tab
-     text @31,1019,188,16 t="Modules"
-     image @227,1020,14,14 deco
-    generic #nav:group:modules:wrap @21,1045,230,0
-    button #nav:group:blocks @21,1047,230,32 lb="Blocks" tab
-     text @31,1055,188,16 t="Blocks"
-     image @227,1056,14,14 deco
-    generic #nav:group:blocks:wrap @21,1081,230,0
-    button #nav:group:engine @21,1083,230,32 lb="Engine" tab
-     text @31,1091,188,16 t="Engine"
-     image @227,1092,14,14 deco
-    generic #nav:group:engine:wrap @21,1117,230,0
+      link #nav:/motion/moving-icon @21,831,230,32 lb="MovingIcon" tab
+       text @47,839,194,16 t="MovingIcon"
+      link #nav:/motion/swipe-actions @21,865,230,32 lb="SwipeActions" tab
+       text @47,873,194,16 t="SwipeActions"
+      link #nav:/motion/swipe-deck @21,899,230,32 lb="SwipeDeck" tab
+       text @47,907,194,16 t="SwipeDeck"
+      link #nav:/motion/swipe-confirm @21,933,230,32 lb="SwipeConfirm" tab
+       text @47,941,194,16 t="SwipeConfirm"
+      link #nav:/motion/drag-dismiss @21,967,230,32 lb="DragDismiss" tab
+       text @47,975,194,16 t="DragDismiss"
+      link #nav:/motion/magnetic @21,1001,230,32 lb="Magnetic" tab
+       text @47,1009,194,16 t="Magnetic"
+      link #nav:/motion/cursor-spotlight @21,1035,230,32 lb="CursorSpotlight" tab
+       text @47,1043,194,16 t="CursorSpotlight"
+      link #nav:/motion/cursor-follower @21,1069,230,32 lb="CursorFollower" tab
+       text @47,1077,194,16 t="CursorFollower"
+      link #nav:/motion/cursor-sparks @21,1103,230,32 lb="CursorSparks" tab
+       text @47,1111,194,16 t="CursorSparks"
+      link #nav:/motion/image-trail @21,1137,230,32 lb="ImageTrail" tab
+       text @47,1145,194,16 t="ImageTrail"
+      link #nav:/motion/magnifier @21,1171,230,32 lb="Magnifier" tab
+       text @47,1179,194,16 t="Magnifier"
+      link #nav:/motion/scratch-card @21,1205,230,32 lb="ScratchCard" tab
+       text @47,1213,194,16 t="ScratchCard"
+      link #nav:/motion/border-beam @21,1239,230,32 lb="BorderBeam" tab
+       text @47,1247,194,16 t="BorderBeam"
+    button #nav:group:theming @21,1273,230,32 lb="Theming" tab
+     text @31,1281,188,16 t="Theming"
+     image @227,1282,14,14 deco
+    generic #nav:group:theming:wrap @21,1307,230,0
+    button #nav:group:behaviour @21,1309,230,32 lb="Behaviour" tab
+     text @31,1317,188,16 t="Behaviour"
+     image @227,1318,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1343,230,0
+    button #nav:group:form-controls @21,1345,230,32 lb="Form controls" tab
+     text @31,1353,188,16 t="Form controls"
+     image @227,1354,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1379,230,0
+    button #nav:group:data @21,1381,230,32 lb="Data" tab
+     text @31,1389,188,16 t="Data"
+     image @227,1390,14,14 deco
+    generic #nav:group:data:wrap @21,1415,230,0
+    button #nav:group:effects @21,1417,230,32 lb="Effects" tab
+     text @31,1425,188,16 t="Effects"
+     image @227,1426,14,14 deco
+    generic #nav:group:effects:wrap @21,1451,230,0
+    button #nav:group:modules @21,1453,230,32 lb="Modules" tab
+     text @31,1461,188,16 t="Modules"
+     image @227,1462,14,14 deco
+    generic #nav:group:modules:wrap @21,1487,230,0
+    button #nav:group:blocks @21,1489,230,32 lb="Blocks" tab
+     text @31,1497,188,16 t="Blocks"
+     image @227,1498,14,14 deco
+    generic #nav:group:blocks:wrap @21,1523,230,0
+    button #nav:group:engine @21,1525,230,32 lb="Engine" tab
+     text @31,1533,188,16 t="Engine"
+     image @227,1534,14,14 deco
+    generic #nav:group:engine:wrap @21,1559,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Motion / RevealFx"

@@ -1,0 +1,201 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="591 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,680
+   navigation #nav @21,133,230,1426 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,780
+     generic #nav:group:scrolling:body @21,455,230,780
+      link #nav:/scrolling/scroller @21,455,230,32 lb="Scroller" tab
+       text @47,463,194,16 t="Scroller"
+      link #nav:/scrolling/carousel @21,489,230,32 lb="Carousel" tab
+       text @47,497,194,16 t="Carousel"
+      link #nav:/scrolling/marquee @21,523,230,32 lb="Marquee" tab
+       text @47,531,194,16 t="Marquee"
+      link #nav:/scrolling/infinite-scroll @21,557,230,32 lb="InfiniteScroll" tab
+       text @47,565,194,16 t="InfiniteScroll"
+      link #nav:/scrolling/scroll-lock @21,591,230,32 lb="ScrollLock" tab
+       text @47,599,194,16 t="ScrollLock"
+      link #nav:/scrolling/scroll-bar @21,625,230,32 lb="ScrollBar" tab
+       text @47,633,194,16 t="ScrollBar"
+      link #nav:/scrolling/scroll-progress @21,659,230,32 lb="ScrollProgress" tab
+       text @47,667,194,16 t="ScrollProgress"
+      link #nav:/scrolling/ring3d @21,693,230,32 lb="Ring3d" tab
+       text @47,701,194,16 t="Ring3d"
+      link #nav:/scrolling/cover-flow @21,727,230,32 lb="CoverFlow" tab
+       text @47,735,194,16 t="CoverFlow"
+      link #nav:/scrolling/helix3d @21,761,230,32 lb="Helix3d" tab
+       text @47,769,194,16 t="Helix3d"
+      link #nav:/scrolling/corridor @21,795,230,32 lb="Corridor" tab
+       text @47,803,194,16 t="Corridor"
+      link #nav:/scrolling/wall3d @21,829,230,32 lb="Wall3d" tab
+       text @47,837,194,16 t="Wall3d"
+      link #nav:/scrolling/panorama-view @21,863,230,32 lb="PanoramaView" tab
+       text @47,871,194,16 t="PanoramaView"
+      link #nav:/scrolling/pull-to-refresh @21,897,230,32 lb="PullToRefresh" tab
+       text @47,905,194,16 t="PullToRefresh"
+      link #nav:/scrolling/sticky-stack @21,931,230,32 lb="StickyStack" tab
+       text @47,939,194,16 t="StickyStack"
+      link #nav:/scrolling/section-stack @21,965,230,32 lb="SectionStack" tab
+       text @47,973,194,16 t="SectionStack"
+      link #nav:/scrolling/parallax-layers @21,999,230,32 lb="ParallaxLayers" tab
+       text @47,1007,194,16 t="ParallaxLayers"
+      link #nav:/scrolling/zoom-reveal @21,1033,230,32 lb="ZoomReveal" tab
+       text @47,1041,194,16 t="ZoomReveal"
+      link #nav:/scrolling/footer-reveal @21,1067,230,32 lb="FooterReveal" tab
+       text @47,1075,194,16 t="FooterReveal"
+      link #nav:/scrolling/scroll-story @21,1101,230,32 lb="ScrollStory" tab
+       text @47,1109,194,16 t="ScrollStory"
+      link #nav:/scrolling/scroll-timeline @21,1135,230,32 lb="ScrollTimeline" tab
+       text @47,1143,194,16 t="ScrollTimeline"
+      link #nav:/scrolling/back-to-top @21,1169,230,32 lb="BackToTop" tab
+       text @47,1177,194,16 t="BackToTop"
+      link #nav:/scrolling/infinite-loader @21,1203,230,32 lb="InfiniteLoader" tab
+       text @47,1211,194,16 t="InfiniteLoader"
+    button #nav:group:motion @21,1237,230,32 lb="Motion" tab
+     text @31,1245,188,16 t="Motion"
+     image @227,1246,14,14 deco
+    generic #nav:group:motion:wrap @21,1271,230,0
+    button #nav:group:theming @21,1273,230,32 lb="Theming" tab
+     text @31,1281,188,16 t="Theming"
+     image @227,1282,14,14 deco
+    generic #nav:group:theming:wrap @21,1307,230,0
+    button #nav:group:behaviour @21,1309,230,32 lb="Behaviour" tab
+     text @31,1317,188,16 t="Behaviour"
+     image @227,1318,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1343,230,0
+    button #nav:group:form-controls @21,1345,230,32 lb="Form controls" tab
+     text @31,1353,188,16 t="Form controls"
+     image @227,1354,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1379,230,0
+    button #nav:group:data @21,1381,230,32 lb="Data" tab
+     text @31,1389,188,16 t="Data"
+     image @227,1390,14,14 deco
+    generic #nav:group:data:wrap @21,1415,230,0
+    button #nav:group:effects @21,1417,230,32 lb="Effects" tab
+     text @31,1425,188,16 t="Effects"
+     image @227,1426,14,14 deco
+    generic #nav:group:effects:wrap @21,1451,230,0
+    button #nav:group:modules @21,1453,230,32 lb="Modules" tab
+     text @31,1461,188,16 t="Modules"
+     image @227,1462,14,14 deco
+    generic #nav:group:modules:wrap @21,1487,230,0
+    button #nav:group:blocks @21,1489,230,32 lb="Blocks" tab
+     text @31,1497,188,16 t="Blocks"
+     image @227,1498,14,14 deco
+    generic #nav:group:blocks:wrap @21,1523,230,0
+    button #nav:group:engine @21,1525,230,32 lb="Engine" tab
+     text @31,1533,188,16 t="Engine"
+     image @227,1534,14,14 deco
+    generic #nav:group:engine:wrap @21,1559,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Scrolling / Ring3d"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,627
+    generic #page-ring3d @280,68,800,611
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Ring3d"
+      text @280,110,800,22 t="Items on a turning ring that a drag spins."
+      generic @280,140,800,20
+       generic @280,140,65.11,20
+        text @289,143.5,47.11,13 t="Scrolling"
+       text @353.11,142,108.8,16 t="weft_kit::Ring3d"
+     generic #ring3d-places @280,184,800,495
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A ring of places"
+       text @301,229,758,18 t="A flick keeps it going. A press on an item brings it to the front."
+      generic @301,259,758,351
+       generic @301,259,758,351
+        generic @301,259,758,321
+         generic @301,259,758,289
+          slider #ring @360,259,640,260 lb="Places" foc tab
+           generic #ring:item:0 @560.24,299.97,132.96,169.61
+            image @560.24,299.97,132.96,169.61
+            generic @560.24,299.97,132.96,169.61
+           generic #ring:item:1 @727.6,296.91,123.21,166.88
+            image @727.6,296.91,123.21,166.88
+            generic @727.6,296.91,123.21,166.88
+           generic #ring:item:2 @819.64,285.33,92.32,148.47
+            image @819.64,285.33,92.32,148.47
+            generic @819.64,285.33,92.32,148.47
+           generic #ring:item:3 @783.92,275.29,84.85,127.68
+            image @783.92,275.29,84.85,127.68
+            generic @783.92,275.29,84.85,127.68
+           generic #ring:item:4 @674.17,270.97,91.41,115.8
+            image @674.17,270.97,91.41,115.8
+            generic @674.17,270.97,91.41,115.8
+           generic #ring:item:5 @553.88,271.71,88.98,118.65
+            image @553.88,271.71,88.98,118.65
+            generic @553.88,271.71,88.98,118.65
+           generic #ring:item:6 @465.66,278.28,84.09,134.32
+            image @465.66,278.28,84.09,134.32
+            generic @465.66,278.28,84.09,134.32
+           generic #ring:item:7 @454.78,289.79,102.39,156.49
+            image @454.78,289.79,102.39,156.49
+            generic @454.78,289.79,102.39,156.49
+          text @650.92,531,58.16,17 t="Salt flats"
+         switch #ring-turning @301,560,758,20 lb="Turns by itself" ck=false tab
+          generic @301,560,36,20
+           generic #ring-turning:pre @304,570,0,0
+           generic #ring-turning:knob @304,563,14,14
+           generic #ring-turning:post @318,570,16,0
+          text @345,561,99.15,18 t="Turns by itself"
+        text #ring3d-note @301,592,758,18 t="Turned to Salt flats"
+      generic #ring3d-places:code @301,622,758,36
+       button #ring3d-places:code:header @301,622,758,36 lb="Code" tab
+        image #ring3d-places:code:header:chevron @313,633,14,14 deco
+        text @335,632,712,16 t="Code"
+       generic #ring3d-places:code:wrap @301,658,758,0

@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="334 components"
+   text @29,53,214,16 t="591 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,306
-   navigation #nav @21,133,230,1052 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1394
+   navigation #nav @21,133,230,2140 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -77,8 +77,8 @@ generic @0,0,1100,900
     button #nav:group:blocks @21,709,230,32 lb="Blocks" tab
      text @31,717,188,16 t="Blocks"
      image @227,718,14,14 deco
-    generic #nav:group:blocks:wrap @21,743,230,406
-     generic #nav:group:blocks:body @21,743,230,406
+    generic #nav:group:blocks:wrap @21,743,230,1494
+     generic #nav:group:blocks:body @21,743,230,1494
       link #nav:/blocks/hero-section @21,743,230,32 lb="HeroSection" tab
        text @47,751,194,16 t="HeroSection"
       link #nav:/blocks/cta-banner @21,777,230,32 lb="CtaBanner" tab
@@ -103,10 +103,74 @@ generic @0,0,1100,900
        text @47,1091,194,16 t="OnboardingBlock"
       link #nav:/blocks/settings-page-block @21,1117,230,32 lb="SettingsPageBlock" tab
        text @47,1125,194,16 t="SettingsPageBlock"
-    button #nav:group:engine @21,1151,230,32 lb="Engine" tab
-     text @31,1159,188,16 t="Engine"
-     image @227,1160,14,14 deco
-    generic #nav:group:engine:wrap @21,1185,230,0
+      link #nav:/blocks/quote-card @21,1151,230,32 lb="QuoteCard" tab
+       text @47,1159,194,16 t="QuoteCard"
+      link #nav:/blocks/quote-carousel @21,1185,230,32 lb="QuoteCarousel" tab
+       text @47,1193,194,16 t="QuoteCarousel"
+      link #nav:/blocks/quote-wall @21,1219,230,32 lb="QuoteWall" tab
+       text @47,1227,194,16 t="QuoteWall"
+      link #nav:/blocks/review-score @21,1253,230,32 lb="ReviewScore" tab
+       text @47,1261,194,16 t="ReviewScore"
+      link #nav:/blocks/review-card @21,1287,230,32 lb="ReviewCard" tab
+       text @47,1295,194,16 t="ReviewCard"
+      link #nav:/blocks/product-card @21,1321,230,32 lb="ProductCard" tab
+       text @47,1329,194,16 t="ProductCard"
+      link #nav:/blocks/product-gallery @21,1355,230,32 lb="ProductGallery" tab
+       text @47,1363,194,16 t="ProductGallery"
+      link #nav:/blocks/cart-list @21,1389,230,32 lb="CartList" tab
+       text @47,1397,194,16 t="CartList"
+      link #nav:/blocks/order-summary @21,1423,230,32 lb="OrderSummary" tab
+       text @47,1431,194,16 t="OrderSummary"
+      link #nav:/blocks/plan-card @21,1457,230,32 lb="PlanCard" tab
+       text @47,1465,194,16 t="PlanCard"
+      link #nav:/blocks/stock-level @21,1491,230,32 lb="StockLevel" tab
+       text @47,1499,194,16 t="StockLevel"
+      link #nav:/blocks/sale-countdown @21,1525,230,32 lb="SaleCountdown" tab
+       text @47,1533,194,16 t="SaleCountdown"
+      link #nav:/blocks/payment-card @21,1559,230,32 lb="PaymentCard" tab
+       text @47,1567,194,16 t="PaymentCard"
+      link #nav:/blocks/payment-methods @21,1593,230,32 lb="PaymentMethods" tab
+       text @47,1601,194,16 t="PaymentMethods"
+      link #nav:/blocks/checkout-steps @21,1627,230,32 lb="CheckoutSteps" tab
+       text @47,1635,194,16 t="CheckoutSteps"
+      link #nav:/blocks/order-tracker @21,1661,230,32 lb="OrderTracker" tab
+       text @47,1669,194,16 t="OrderTracker"
+      link #nav:/blocks/receipt @21,1695,230,32 lb="Receipt" tab
+       text @47,1703,194,16 t="Receipt"
+      link #nav:/blocks/coupon @21,1729,230,32 lb="Coupon" tab
+       text @47,1737,194,16 t="Coupon"
+      link #nav:/blocks/gift-card @21,1763,230,32 lb="GiftCard" tab
+       text @47,1771,194,16 t="GiftCard"
+      link #nav:/blocks/ticket-stub @21,1797,230,32 lb="TicketStub" tab
+       text @47,1805,194,16 t="TicketStub"
+      link #nav:/blocks/boarding-pass @21,1831,230,32 lb="BoardingPass" tab
+       text @47,1839,194,16 t="BoardingPass"
+      link #nav:/blocks/faq-block @21,1865,230,32 lb="FaqBlock" tab
+       text @47,1873,194,16 t="FaqBlock"
+      link #nav:/blocks/steps-block @21,1899,230,32 lb="StepsBlock" tab
+       text @47,1907,194,16 t="StepsBlock"
+      link #nav:/blocks/announcement-bar @21,1933,230,32 lb="AnnouncementBar" tab
+       text @47,1941,194,16 t="AnnouncementBar"
+      link #nav:/blocks/newsletter-form @21,1967,230,32 lb="NewsletterForm" tab
+       text @47,1975,194,16 t="NewsletterForm"
+      link #nav:/blocks/team-grid @21,2001,230,32 lb="TeamGrid" tab
+       text @47,2009,194,16 t="TeamGrid"
+      link #nav:/blocks/stats-band @21,2035,230,32 lb="StatsBand" tab
+       text @47,2043,194,16 t="StatsBand"
+      link #nav:/blocks/metric-grid @21,2069,230,32 lb="MetricGrid" tab
+       text @47,2077,194,16 t="MetricGrid"
+      link #nav:/blocks/activity-feed @21,2103,230,32 lb="ActivityFeed" tab
+       text @47,2111,194,16 t="ActivityFeed"
+      link #nav:/blocks/onboarding-checklist @21,2137,230,32 lb="OnboardingChecklist" tab
+       text @47,2145,194,16 t="OnboardingChecklist"
+      link #nav:/blocks/profile-header @21,2171,230,32 lb="ProfileHeader" tab
+       text @47,2179,194,16 t="ProfileHeader"
+      link #nav:/blocks/invite-block @21,2205,230,32 lb="InviteBlock" tab
+       text @47,2213,194,16 t="InviteBlock"
+    button #nav:group:engine @21,2239,230,32 lb="Engine" tab
+     text @31,2247,188,16 t="Engine"
+     image @227,2248,14,14 deco
+    generic #nav:group:engine:wrap @21,2273,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Blocks / SettingsPageBlock"

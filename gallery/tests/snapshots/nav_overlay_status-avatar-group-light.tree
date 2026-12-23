@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="334 components"
+   text @29,53,214,16 t="591 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -120,21 +120,25 @@ generic @0,0,1100,900
       generic @301,259,758,36
        group @301,259,758,36 lb="Team"
         generic @301,259,36,36
-         image @303,261,32,32 lb="Ada Lovelace"
-          generic @303,261,32,32
-           text @311.13,269.5,15.75,15 t="AL"
+         generic @301,259,36,36
+          image @303,261,32,32 lb="Ada Lovelace"
+           generic @303,261,32,32
+            text @311.13,269.5,15.75,15 t="AL"
         generic @328,259,36,36
-         image @330,261,32,32 lb="Grace Hopper"
-          generic @330,261,32,32
-           text @336.74,269.5,18.51,15 t="GH"
+         generic @328,259,36,36
+          image @330,261,32,32 lb="Grace Hopper"
+           generic @330,261,32,32
+            text @336.74,269.5,18.51,15 t="GH"
         generic @355,259,36,36
-         image @357,261,32,32 lb="Alan Turing"
-          generic @357,261,32,32
-           text @365.2,269.5,15.59,15 t="AT"
+         generic @355,259,36,36
+          image @357,261,32,32 lb="Alan Turing"
+           generic @357,261,32,32
+            text @365.2,269.5,15.59,15 t="AT"
         generic @382,259,36,36
-         image @384,261,32,32 lb="Katherine Johnson"
-          generic @384,261,32,32
-           text @392.29,269.5,15.42,15 t="KJ"
+         generic @382,259,36,36
+          image @384,261,32,32 lb="Katherine Johnson"
+           generic @384,261,32,32
+            text @392.29,269.5,15.42,15 t="KJ"
       generic #avatar-group-basic:code @301,307,758,36
        button #avatar-group-basic:code:header @301,307,758,36 lb="Code" tab
         image #avatar-group-basic:code:header:chevron @313,318,14,14 deco
@@ -148,65 +152,78 @@ generic @0,0,1100,900
        generic @301,463,758,140
         group @301,463,758,28 lb="Team"
          generic @301,463,28,28
-          image @303,465,24,24 lb="Ada Lovelace"
-           generic @303,465,24,24
-            text @307.81,470.5,14.38,13 t="AL"
+          generic @301,463,28,28
+           image @303,465,24,24 lb="Ada Lovelace"
+            generic @303,465,24,24
+             text @307.81,470.5,14.38,13 t="AL"
          generic @322,463,28,28
-          image @324,465,24,24 lb="Grace Hopper"
-           generic @324,465,24,24
-            text @327.56,470.5,16.89,13 t="GH"
+          generic @322,463,28,28
+           image @324,465,24,24 lb="Grace Hopper"
+            generic @324,465,24,24
+             text @327.56,470.5,16.89,13 t="GH"
          generic @343,463,28,28
-          image @345,465,24,24 lb="Alan Turing"
-           generic @345,465,24,24
-            text @349.88,470.5,14.24,13 t="AT"
+          generic @343,463,28,28
+           image @345,465,24,24 lb="Alan Turing"
+            generic @345,465,24,24
+             text @349.88,470.5,14.24,13 t="AT"
          generic @364,463,28,28
-          image @366,465,24,24 lb="Katherine Johnson"
-           generic @366,465,24,24
-            text @370.96,470.5,14.08,13 t="KJ"
+          generic @364,463,28,28
+           image @366,465,24,24 lb="Katherine Johnson"
+            generic @366,465,24,24
+             text @370.96,470.5,14.08,13 t="KJ"
          generic @385,463,28,28
           generic @387,465,24,24
            text @391.64,470.5,14.73,13 t="+4"
         group @301,503,758,36 lb="Team"
          generic @301,503,36,36
-          image @303,505,32,32 lb="Ada Lovelace"
-           generic @303,505,32,32
-            text @311.13,513.5,15.75,15 t="AL"
+          generic @301,503,36,36
+           image @303,505,32,32 lb="Ada Lovelace"
+            generic @303,505,32,32
+             text @311.13,513.5,15.75,15 t="AL"
          generic @328,503,36,36
-          image @330,505,32,32 lb="Grace Hopper"
-           generic @330,505,32,32
-            text @336.74,513.5,18.51,15 t="GH"
+          generic @328,503,36,36
+           image @330,505,32,32 lb="Grace Hopper"
+            generic @330,505,32,32
+             text @336.74,513.5,18.51,15 t="GH"
          generic @355,503,36,36
-          image @357,505,32,32 lb="Alan Turing"
-           generic @357,505,32,32
-            text @365.2,513.5,15.59,15 t="AT"
+          generic @355,503,36,36
+           image @357,505,32,32 lb="Alan Turing"
+            generic @357,505,32,32
+             text @365.2,513.5,15.59,15 t="AT"
          generic @382,503,36,36
-          image @384,505,32,32 lb="Katherine Johnson"
-           generic @384,505,32,32
-            text @392.29,513.5,15.42,15 t="KJ"
+          generic @382,503,36,36
+           image @384,505,32,32 lb="Katherine Johnson"
+            generic @384,505,32,32
+             text @392.29,513.5,15.42,15 t="KJ"
          generic @409,503,36,36
           generic @411,505,32,32
            text @419.64,514.5,14.73,13 t="+4"
         group @301,551,758,52 lb="Team"
          generic @301,551,52,52
-          image @303,553,48,48 lb="Ada Lovelace"
-           generic @303,553,48,48
-            text @315.66,566,22.67,22 t="AL"
+          generic @301,551,52,52
+           image @303,553,48,48 lb="Ada Lovelace"
+            generic @303,553,48,48
+             text @315.66,566,22.67,22 t="AL"
          generic @340,551,52,52
-          image @342,553,48,48 lb="Grace Hopper"
-           generic @342,553,48,48
-            text @352.59,566,26.83,22 t="GH"
+          generic @340,551,52,52
+           image @342,553,48,48 lb="Grace Hopper"
+            generic @342,553,48,48
+             text @352.59,566,26.83,22 t="GH"
          generic @379,551,52,52
-          image @381,553,48,48 lb="Alan Turing"
-           generic @381,553,48,48
-            text @393.79,566,22.41,22 t="AT"
+          generic @379,551,52,52
+           image @381,553,48,48 lb="Alan Turing"
+            generic @381,553,48,48
+             text @393.79,566,22.41,22 t="AT"
          generic @418,551,52,52
-          image @420,553,48,48 lb="Katherine Johnson"
-           generic @420,553,48,48
-            text @432.92,566,22.16,22 t="KJ"
+          generic @418,551,52,52
+           image @420,553,48,48 lb="Katherine Johnson"
+            generic @420,553,48,48
+             text @432.92,566,22.16,22 t="KJ"
          generic @457,551,52,52
-          image @459,553,48,48 lb="Edsger Dijkstra"
-           generic @459,553,48,48
-            text @471.16,566,23.69,22 t="ED"
+          generic @457,551,52,52
+           image @459,553,48,48 lb="Edsger Dijkstra"
+            generic @459,553,48,48
+             text @471.16,566,23.69,22 t="ED"
          generic @496,551,52,52
           generic @498,553,48,48
            text @511.66,567.5,20.69,19 t="+3"
