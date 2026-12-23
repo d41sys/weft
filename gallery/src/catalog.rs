@@ -3018,6 +3018,8 @@ pub static ENTRIES: &[Entry] = &[
         "Balls that bounce and squash while something is busy.",
         "loading spinner physics",
         &["BounceLoader"],
+    ),
+    e(
         "text-reveal",
         "TextReveal",
         Group::Effects,
