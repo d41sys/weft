@@ -60,9 +60,15 @@ pub(super) fn held(hidden: bool, unseen: bool) -> Held {
     }
 }
 
+/// Whether the node is a `shader` or a `mesh` whose time runs.
+fn plays(n: &Node) -> bool {
+    n.props.drawn.as_ref().is_some_and(|d| d.plays)
+}
+
 /// Whether what is on the node only moves what is drawn, and so waits while it cannot be seen.
 fn only_drawn(n: &Node) -> bool {
     n.props.phased.is_some()
+        || plays(n)
         || n.props.interval.as_ref().is_some_and(|t| t.seen_only)
         || n.anim.as_ref().is_some_and(|a| a.plays_forever())
 }
@@ -88,12 +94,43 @@ impl RuntimeCore {
         })
     }
 
+    /// Whether a `shader` or a `mesh` that can be seen plays.
+    pub(super) fn drawings_playing(&self) -> bool {
+        !self.reduced && !self.hidden && !self.drawings.is_empty()
+    }
+
+    /// Plays them `seconds` on. The view does not run for it.
+    pub(super) fn advance_drawings(&mut self, seconds: f32) {
+        if !self.drawings_playing() {
+            return;
+        }
+        for at in 0..self.drawings.len() {
+            let i = self.drawings[at];
+            if let Some(n) = self.nodes.get_mut(i) {
+                n.played += f64::from(seconds);
+                crate::keep::invalidate_paint(&mut self.nodes, i);
+            }
+        }
+        self.list = None;
+    }
+
+    /// Takes them back to the start, where reduced motion holds them.
+    pub(super) fn rewind_drawings(&mut self) {
+        for i in 0..self.nodes.len() {
+            if self.nodes[i].played != 0.0 {
+                self.nodes[i].played = 0.0;
+                crate::keep::invalidate_paint(&mut self.nodes, i);
+            }
+        }
+    }
+
     /// Finds again which nodes with something that only moves what is drawn can be seen, after
     /// a layout or a scroll. A motion that repeats for ever on a node that came into sight plays
     /// on from where it was held, and a `Cx::phased` step that went by while every element
     /// drawn from it was out of sight makes the view run again.
     pub(super) fn see(&mut self) {
         let mut came = false;
+        self.drawings.clear();
         // For each ask, of the view or of a row, by its id: whether an element is drawn from
         // it, and whether one that is can be seen.
         let mut drawn: HashMap<u64, (bool, bool)> = self
@@ -108,6 +145,9 @@ impl RuntimeCore {
             let n = &mut self.nodes[i];
             came |= n.unseen && !unseen;
             n.unseen = unseen;
+            if !unseen && plays(n) {
+                self.drawings.push(i);
+            }
             // A node kept from an earlier run (`memo`) can carry the id of an ask that is gone.
             if let Some(d) = n.props.phased.and_then(|id| drawn.get_mut(&id)) {
                 *d = (true, d.1 || !unseen);

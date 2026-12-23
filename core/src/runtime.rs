@@ -406,6 +406,8 @@ pub struct RuntimeCore {
     picture_asks: Vec<crate::cx::PictureAsk>,
     /// The pictures the views show, decoded, and the ones being decoded.
     pictures: crate::image::Pictures,
+    /// The places of the elements the GPU draws whose time runs and that can be seen (`see`).
+    drawings: Vec<usize>,
     /// The videos, sounds and the microphone, and what the views asked about them.
     media: mediating::Media,
     /// The menu the runtime opened for a text field, a link, a picture or selected text, while it is open (see `context`).
@@ -811,6 +813,7 @@ impl RuntimeCore {
             composition_asks: Vec::new(),
             picture_asks: Vec::new(),
             pictures: crate::image::Pictures::default(),
+            drawings: Vec::new(),
             media: mediating::Media::new(),
             auto_menu: None,
             subs: menus::Subs::default(),
@@ -968,7 +971,10 @@ impl RuntimeCore {
         set(self.is_blinking(), Awake::Blink);
         set(self.is_autoscrolling(), Awake::Autoscroll);
         set(self.is_gliding(), Awake::Glide);
-        set(self.pictures_playing(), Awake::Pictures);
+        set(
+            self.pictures_playing() || self.drawings_playing(),
+            Awake::Pictures,
+        );
         set(self.media_busy(), Awake::Media);
         set(
             self.proxy.pending()
@@ -1026,6 +1032,7 @@ impl RuntimeCore {
             || self.is_autoscrolling()
             || self.is_gliding()
             || self.pictures_playing()
+            || self.drawings_playing()
             || self.media_busy()
     }
 
@@ -1102,6 +1109,7 @@ impl RuntimeCore {
         self.autoscroll(seconds);
         self.step_glides(seconds);
         self.advance_pictures(seconds);
+        self.advance_drawings(seconds);
         self.advance_media();
         self.step_eases(seconds);
         let dt = seconds.min(MAX_STEP);
@@ -1137,6 +1145,7 @@ impl RuntimeCore {
         self.media_context();
         if reduced {
             self.rewind_pictures();
+            self.rewind_drawings();
         }
         self.targets_stale = true;
         self.view_stale |= self.view_reads & READ_REDUCED != 0;

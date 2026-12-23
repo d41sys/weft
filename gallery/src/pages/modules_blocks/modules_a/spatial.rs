@@ -315,7 +315,7 @@ pub fn scene(s: &App, cx: &Cx) -> El<App> {
     .color(t.colors.warning)
     .build(cx)"#,
             )
-            .note("It is drawn on the CPU with flat light; mesh_version tells it when the mesh changed."),
+            .note("The GPU draws it with flat light, or a surface shader of yours; mesh_version tells it when the mesh changed."),
         )
         .example(
             Example::new(

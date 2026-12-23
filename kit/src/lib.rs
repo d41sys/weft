@@ -515,7 +515,7 @@ pub use rich_text_editor::{
 };
 pub use router::{Route, RouteTarget, Router};
 pub use save_bar::ContextualSaveBar;
-pub use scene3d::{Face, Mesh, OrbitCamera, Scene3D, Vec3, project_mesh};
+pub use scene3d::{Mesh, OrbitCamera, Scene3D, Vec3};
 pub use schema::{Schema, SchemaKind};
 pub use schematic::{
     PartShape, PartState, Schematic, SchematicLine, SchematicModel, SchematicPart, route_line,
@@ -988,7 +988,7 @@ pub mod modules {
         apply_rich_action, rich_format,
     };
     pub use crate::router::{Route, RouteTarget, Router};
-    pub use crate::scene3d::{Face, Mesh, OrbitCamera, Scene3D, Vec3, project_mesh};
+    pub use crate::scene3d::{Mesh, OrbitCamera, Scene3D, Vec3};
     pub use crate::schema::{Schema, SchemaKind};
     pub use crate::schematic::{
         PartShape, PartState, Schematic, SchematicLine, SchematicModel, SchematicPart, route_line,

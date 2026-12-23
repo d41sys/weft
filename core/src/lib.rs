@@ -110,6 +110,7 @@ mod decoration;
 mod direction;
 mod disclosure;
 mod dnd;
+mod drawn;
 mod drops;
 mod el;
 mod field;
@@ -161,6 +162,7 @@ pub use cx::{Cx, Phased};
 pub use decoration::{Line, LineStyle};
 pub use disclosure::{disclosure, disclosure_with};
 pub use dnd::{DragOver, DragView, ItemDrop, Reorder, move_item};
+pub use drawn::{mesh, shader};
 pub use drops::{DropAction, DropEvent, DropKind, DropPayload, DropPhase};
 pub use el::{
     Align, ContextEvent, Cursor, DragEvent, DragPhase, Edges, El, Gradient, Justify, Key, KeyEvent,
@@ -219,6 +221,7 @@ pub use weft_edit::Cursor as EditCursor;
 pub use weft_edit::Mark;
 pub use weft_gfx::{Cap, FillRule, Join, Path, Seg};
 pub use weft_gfx::{DisplayList, GradientStop, ImageData, RgbaImage};
+pub use weft_gfx::{GpuMesh, MeshView, Shader, ShaderError, Vertex};
 #[cfg(not(target_family = "wasm"))]
 pub use weft_platform::OffscreenRenderer;
 pub use weft_platform::metal;

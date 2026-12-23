@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use weft_base::{Color, Radii, Rect, Size};
-use weft_gfx::{Cmd, DisplayList, ImageData, NativeTexture, Renderer};
+use weft_gfx::{Cmd, DisplayList, ImageData, NativeTexture, Renderer, RendererId};
 use weft_text::FontSystem;
 
 struct Rig {
@@ -97,7 +97,12 @@ struct Surface {
 }
 
 impl NativeTexture for Surface {
-    fn import(&self, device: &wgpu::Device, queue: &wgpu::Queue) -> Option<wgpu::Texture> {
+    fn import(
+        &self,
+        _: &RendererId,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+    ) -> Option<wgpu::Texture> {
         if !self.importable {
             return None;
         }

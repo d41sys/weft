@@ -437,6 +437,8 @@ pub(crate) struct Gpu {
     /// Stride of per-pass uniform slots.
     pub uniform_stride: u64,
     pub max_dim: u32,
+    /// Which renderer this is, for what draws itself to keep things by.
+    pub renderer: crate::RendererId,
 }
 
 impl Drop for Gpu {
@@ -574,6 +576,7 @@ impl Gpu {
             blit: OnceLock::new(),
             uniform_stride: u64::from(limits.min_uniform_buffer_offset_alignment).max(16),
             max_dim: limits.max_texture_dimension_2d,
+            renderer: Default::default(),
         }
     }
 

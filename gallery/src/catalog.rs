@@ -2376,7 +2376,7 @@ pub static ENTRIES: &[Entry] = &[
         "scene",
         "Scene",
         Group::Modules,
-        "A 3D viewport of one mesh, drawn on the CPU.",
+        "A 3D viewport of one mesh, drawn by the GPU.",
         "3d viewport",
         &["Scene3D"],
     ),

@@ -14,6 +14,7 @@
 
 mod atlas;
 mod damage;
+mod drawn;
 mod filters;
 mod gpu;
 mod masks;
@@ -30,6 +31,9 @@ use web_time::Instant;
 use weft_base::{BlendMode, Color, Edges, Filter, Point, Projective, Radii, Rect, Size, Transform};
 use weft_text::{FontSystem, TextLayout};
 
+pub use crate::drawn::{
+    DrawSpec, DrawTarget, Drawing, GpuMesh, MeshView, SHADER_VALUES, Shader, ShaderError, Vertex,
+};
 pub use crate::path::{Cap, Dash, FillRule, Join, Path, Seg, Stroke, Trim};
 pub use crate::timing::{FrameTimer, GpuTiming};
 
@@ -118,6 +122,11 @@ pub enum BorderKind {
     Dotted,
 }
 
+/// Which renderer asks. Two devices cannot be told apart by `==`, which compares places within
+/// their own instances: the device a window gets after it lost one is equal to the lost one.
+#[derive(Clone, Debug, Default)]
+pub struct RendererId(Arc<()>);
+
 /// A frame that already lives in memory the GPU can read, handed over by the system that decoded
 /// it (a video frame on a surface of the decoder, a page's video element): `import` makes a
 /// texture of it on `device`, with `queue` for an API that copies on the GPU's own timeline,
@@ -125,7 +134,14 @@ pub enum BorderKind {
 /// memory alive until the GPU is done with it.
 pub trait NativeTexture: std::fmt::Debug + Send + Sync {
     /// The frame as a texture that can be sampled, or `None` when this device cannot take it.
-    fn import(&self, device: &wgpu::Device, queue: &wgpu::Queue) -> Option<wgpu::Texture>;
+    /// What it keeps of the GPU for the next frame it keeps by `renderer`: a texture or a pipeline
+    /// belongs to the device it was made on.
+    fn import(
+        &self,
+        renderer: &RendererId,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+    ) -> Option<wgpu::Texture>;
 
     /// The frame copied to memory as blue, green, red, alpha, rows packed: what the renderer
     /// draws when `import` cannot make a texture.

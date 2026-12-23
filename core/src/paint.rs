@@ -1138,6 +1138,19 @@ fn open(
         let inner = inner_rect(rect, n.border, n.padding);
         path_cmd(spec, n.anim.as_deref(), &n.shaped, inner, look.trim, cmds);
     }
+    if let Some(spec) = p.drawn.as_deref() {
+        let inner = inner_rect(rect, n.border, n.padding);
+        if let Some(cmd) = crate::drawn::command(spec, n.played, inner, ctx.scale, &n.drawn) {
+            let rounded = radii != Radii::ZERO;
+            if rounded {
+                cmds.push(Cmd::PushClip { rect: inner, radii });
+            }
+            cmds.push(cmd);
+            if rounded {
+                cmds.push(Cmd::PopClip);
+            }
+        }
+    }
     if p.image.is_some() || p.video.is_some() {
         let inner = inner_rect(rect, n.border, n.padding);
         // A video shows its poster until its first frame comes.

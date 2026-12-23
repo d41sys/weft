@@ -1,7 +1,7 @@
 //! Ambient effects: areas that move behind content (gradients, blobs, dots, particles, weather,
 //! shaders), a celebration, the beam diagram and the shader studio.
 
-use weft::{Builtin, Color, Cx, El, Point, col, wrap_row};
+use weft::{Builtin, Color, Cx, El, Point, Shader, col, shader, wrap_row};
 use weft_kit::{
     AnimatedBeam, BlobFx, ButtonSize, CelebrationFx, CelebrationKind, Effect, EffectKind, FxClock,
     FxPointer, GradientFx, Heading, MatrixFx, MatrixTrigger, ParticleFx, RevealFrom, Segmented,
@@ -12,6 +12,22 @@ use weft_kit::{
 use super::{action, play_pause, replay, staged};
 use crate::App;
 use crate::doc::{DocPage, Example, readout};
+
+/// Rings of light from two places, crossing: the example of a shader of the app's own.
+const RIPPLES: &str = "
+fn ring(at: vec2f, source: vec2f, every: f32) -> f32 {
+    let d = distance(at, source);
+    return (0.5 + 0.5 * cos(d / every - frame.time * 2.0)) * exp(-d / frame.size.y);
+}
+
+fn paint(at: vec2f) -> vec4f {
+    let light = vec3f(value(0), value(1), value(2));
+    let base = vec3f(value(3), value(4), value(5));
+    let a = ring(at, frame.size * vec2f(0.28, 0.5), 9.0);
+    let b = ring(at, frame.size * vec2f(0.72, 0.5), 6.0);
+    return vec4f(mix(base, light, clamp(a + b, 0.0, 1.0)), 1.0);
+}
+";
 
 /// The models of the ambient effects.
 pub struct Ambient {
@@ -37,6 +53,7 @@ pub struct Ambient {
     pub shader: usize,
     pub shader_playing: bool,
     pub shader_frost: bool,
+    pub ripples: Shader,
     pub beam_phase: f32,
     pub beam_playing: bool,
     pub studio_preset: ShaderPreset,
@@ -73,6 +90,7 @@ impl Default for Ambient {
             shader: 0,
             shader_playing: true,
             shader_frost: false,
+            ripples: Shader::picture(RIPPLES).expect("the shader of the page"),
             beam_phase: 0.0,
             beam_playing: true,
             studio_preset: ShaderPreset::Borealis,
@@ -677,6 +695,40 @@ pub fn shader_backdrop(s: &App, cx: &Cx) -> El<App> {
             )
             .description("Eight presets in four families; the one picked shows above.")
             .code(r#"ShaderPreset::SunsetGlass.category().label() // "Liquid glass""#),
+        )
+        .example(
+            Example::new(
+                "shader-own",
+                "A shader of your own",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s3)
+                    .child(
+                        shader(&st.ripples)
+                            .key("shader-own-demo")
+                            .label("Ripples of light")
+                            .shader_values([t.colors.accent, t.colors.sunken].into_iter().flat_map(
+                                |c| [c.r, c.g, c.b],
+                            ))
+                            .shader_plays(st.shader_playing)
+                            .w_full()
+                            .h(200.0)
+                            .radius(t.radii.large),
+                    ),
+            )
+            .description("weft::shader fills a box with a WGSL function that gives each pixel its colour.")
+            .code(
+                r#"let ripples = Shader::picture("fn paint(at: vec2f) -> vec4f { .. }")?; // keep it
+
+shader(&ripples)
+    .shader_values([accent.r, accent.g, accent.b]) // value(0), value(1), value(2)
+    .shader_plays(s.playing)                       // frame.time runs
+    .size(660.0, 200.0)
+    .radius(12.0)"#,
+            )
+            .note(
+                "A mistake in the source is an error with its line when the shader is made, not a failure while drawing.",
+            ),
         )
         .build(s, cx)
 }

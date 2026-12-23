@@ -138,10 +138,10 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,354
    generic #content-top @272,60,816,0
-   generic @272,60,816,784 hov
-    generic #page-shader-backdrop @280,68,800,768 hov
+   generic @272,60,816,1182 hov
+    generic #page-shader-backdrop @280,68,800,1166 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="ShaderBackdrop"
       text @280,110,800,22 t="A shader preset drawn behind any content: a title, cards or buttons."
@@ -212,3 +212,19 @@ generic @0,0,1100,900 hov
         image #shader-backdrop-presets:code:header:chevron @313,790,14,14 deco
         text @335,789,712,16 t="Code" hov
        generic #shader-backdrop-presets:code:wrap @301,815,758,0
+     generic #shader-own @280,860,800,374
+      generic @301,881,758,42
+       heading @301,881,758,22 t="A shader of your own"
+       text @301,905,758,18 t="weft::shader fills a box with a WGSL function that gives each pixel its colour."
+      generic @301,935,758,200
+       generic @301,935,758,200
+        image #shader-own-demo @301,935,758,200 lb="Ripples of light"
+      generic @301,1147,758,18
+       generic @301,1147,758,18
+        text @301,1147,6.06,18 t="•"
+        text @315.06,1147,743.94,18 t="A mistake in the source is an error with its line when the shader is made, not a failure while drawing."
+      generic #shader-own:code @301,1177,758,36
+       button #shader-own:code:header @301,1177,758,36 lb="Code" tab
+        image #shader-own:code:header:chevron @313,1188,14,14 deco
+        text @335,1187,712,16 t="Code"
+       generic #shader-own:code:wrap @301,1213,758,0

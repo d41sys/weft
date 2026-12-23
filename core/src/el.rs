@@ -827,6 +827,8 @@ pub(crate) struct Props {
     pub image: Option<Box<ImageSpec>>,
     /// `Some` for an element made by `video`.
     pub video: Option<Box<crate::media::VideoSpec>>,
+    /// `Some` for an element made by `shader` or `mesh`.
+    pub drawn: Option<Box<crate::drawn::DrawnSpec>>,
     /// Runs every this many seconds of the runtime's clock while the element is in the view.
     pub interval: Option<Interval>,
     /// The ask of `Cx::phased` the element is drawn from (`El::phased`), by its id.
@@ -1024,6 +1026,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             sticky_rows: 0,
             image: None,
             video: None,
+            drawn: None,
             interval: None,
             phased: None,
             on_focus: None,

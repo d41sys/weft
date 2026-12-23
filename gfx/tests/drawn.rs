@@ -1,0 +1,326 @@
+//! Pictures the GPU draws: the checks of a shader, and the pixels of a shader and of a mesh.
+
+#![forbid(unsafe_code)]
+#![cfg(not(target_family = "wasm"))]
+
+use std::future::Future;
+use std::pin::pin;
+use std::sync::Arc;
+use std::task::{Context, Poll, Waker};
+
+use weft_base::{Color, Radii, Rect, Size};
+use weft_gfx::{
+    Cmd, DisplayList, DrawSpec, DrawTarget, Drawing, GpuMesh, ImageData, MeshView, Renderer,
+    RgbaImage, Shader, Vertex,
+};
+use weft_text::FontSystem;
+
+fn block_on<F: Future>(fut: F) -> F::Output {
+    let mut fut = pin!(fut);
+    let mut cx = Context::from_waker(Waker::noop());
+    loop {
+        match fut.as_mut().poll(&mut cx) {
+            Poll::Ready(out) => return out,
+            Poll::Pending => std::thread::yield_now(),
+        }
+    }
+}
+
+struct Rig {
+    device: wgpu::Device,
+    queue: wgpu::Queue,
+    renderer: Renderer,
+}
+
+/// A renderer on a device with the limits of the web, which windows ask for; none without a GPU.
+fn rig() -> Option<Rig> {
+    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
+    let adapter = block_on(instance.request_adapter(&wgpu::RequestAdapterOptions::default()));
+    let Ok(adapter) = adapter else {
+        eprintln!("no GPU adapter: skipped");
+        return None;
+    };
+    let (device, queue) = block_on(
+        adapter.request_device(&wgpu::DeviceDescriptor {
+            required_limits: wgpu::Limits::downlevel_webgl2_defaults()
+                .using_resolution(adapter.limits())
+                .using_alignment(adapter.limits()),
+            ..Default::default()
+        }),
+    )
+    .expect("a device");
+    let renderer = Renderer::new(&device, &queue, wgpu::TextureFormat::Rgba8Unorm);
+    Some(Rig {
+        device,
+        queue,
+        renderer,
+    })
+}
+
+impl Rig {
+    /// `image` over all of a black 64 x 64 picture.
+    fn draw(&mut self, image: &Arc<ImageData>) -> RgbaImage {
+        let list = DisplayList {
+            cmds: vec![Cmd::Image {
+                rect: Rect::new(0.0, 0.0, 64.0, 64.0),
+                radii: Radii::ZERO,
+                image: Arc::clone(image),
+                opacity: 1.0,
+                tint: None,
+                exact: true,
+            }],
+            clear: Color::BLACK,
+            size: Size::new(64.0, 64.0),
+            scale: 1.0,
+        };
+        self.renderer
+            .render_to_image(&self.device, &self.queue, &mut FontSystem::new(), &list)
+    }
+}
+
+fn picture(shader: &Shader, values: &[f32], time: f32, target: &Arc<DrawTarget>) -> Arc<ImageData> {
+    let spec = DrawSpec {
+        shader: shader.clone(),
+        mesh: None,
+        values: values.to_vec(),
+    };
+    Drawing::image(spec, time, (64.0, 64.0), (64, 64), target)
+}
+
+fn px(img: &RgbaImage, x: u32, y: u32) -> [u8; 3] {
+    let i = ((y * img.width + x) * 4) as usize;
+    [img.data[i], img.data[i + 1], img.data[i + 2]]
+}
+
+fn near(got: [u8; 3], want: [u8; 3]) {
+    let ok = got.iter().zip(want).all(|(a, b)| a.abs_diff(b) <= 2);
+    assert!(ok, "{got:?} is not {want:?}");
+}
+
+#[test]
+fn a_wrong_shader_is_an_error_with_its_line() {
+    let line = |source: &str| Shader::picture(source).expect_err("it is wrong").line;
+    // Not WGSL, a name that is not there, a type that does not fit.
+    assert_eq!(
+        line("fn paint(at: vec2f) -> vec4f {\n    let a = ;\n}"),
+        Some(2)
+    );
+    assert_eq!(
+        line("fn paint(at: vec2f) -> vec4f {\n\n    return nothing;\n}"),
+        Some(3)
+    );
+    assert_eq!(
+        line("fn paint(at: vec2f) -> vec4f {\n    return at;\n}"),
+        Some(1)
+    );
+    // `paint` is not there, or is something else.
+    assert_eq!(line(""), None);
+    assert!(Shader::picture("fn paint(at: vec3f) -> vec4f { return vec4f(1.0); }").is_err());
+    // A surface is not a picture.
+    assert!(Shader::surface("fn paint(at: vec2f) -> vec4f { return vec4f(1.0); }").is_err());
+}
+
+#[test]
+fn a_shader_has_no_entry_points_or_bindings_of_its_own() {
+    let paint = "fn paint(at: vec2f) -> vec4f { return vec4f(1.0); }";
+    for extra in [
+        "@compute @workgroup_size(1) fn main() {}",
+        "@group(0) @binding(1) var<uniform> mine: vec4f;",
+        "@group(0) @binding(1) var<storage, read_write> mine: array<vec4f>;",
+        "override wide: f32 = 1.0;",
+    ] {
+        assert!(
+            Shader::picture(&format!("{extra}\n{paint}")).is_err(),
+            "{extra}"
+        );
+    }
+    // Constants, functions, structs and private variables are its own.
+    let whole = format!(
+        "const A = 1.0; struct S {{ a: f32 }} var<private> p: f32; fn f() -> f32 {{ return A; }}\n{paint}"
+    );
+    Shader::picture(&whole).expect("nothing of it is refused");
+}
+
+#[test]
+fn a_shader_reads_the_box_the_time_and_its_values() {
+    let Some(mut rig) = rig() else { return };
+    let shader = Shader::picture(
+        "fn paint(at: vec2f) -> vec4f {
+            if at.y < 32.0 { return vec4f(at / frame.size, frame.time, 1.0); }
+            return vec4f(value(0), value(63), value(64), value(1));
+        }",
+    )
+    .expect("it is right");
+    let target = Arc::new(DrawTarget::new());
+    let mut values = vec![0.0; 64];
+    (values[0], values[1], values[63]) = (1.0, 0.5, 0.4);
+    let img = rig.draw(&picture(&shader, &values, 0.25, &target));
+    near(px(&img, 0, 0), [2, 2, 64]);
+    near(px(&img, 63, 16), [253, 66, 64]);
+    // Straight alpha, over black.
+    near(px(&img, 10, 50), [128, 51, 0]);
+    // New values on the same target replace what was there.
+    values[0] = 0.0;
+    let img = rig.draw(&picture(&shader, &values, 0.25, &target));
+    near(px(&img, 10, 50), [0, 51, 0]);
+}
+
+/// Two triangles making a square of side 2 at `z`, facing `z` up when `front`.
+fn square(z: f32, color: [f32; 4], front: bool) -> (Vec<Vertex>, [[u32; 3]; 2]) {
+    let corner = |x: f32, y: f32| Vertex {
+        position: [x, y, z],
+        normal: [0.0, 0.0, 1.0],
+        color,
+    };
+    let v = vec![
+        corner(-1.0, -1.0),
+        corner(1.0, -1.0),
+        corner(1.0, 1.0),
+        corner(-1.0, 1.0),
+    ];
+    let t = if front {
+        [[0, 1, 2], [0, 2, 3]]
+    } else {
+        [[0, 2, 1], [0, 3, 2]]
+    };
+    (v, t)
+}
+
+/// Seen from +z, flat: x and y as they are, `z` 1 nearest and -1 farthest.
+const FROM_Z: MeshView = MeshView {
+    camera: [
+        [0.5, 0.0, 0.0, 0.0],
+        [0.0, 0.5, 0.0, 0.0],
+        [0.0, 0.0, -0.5, 0.0],
+        [0.0, 0.0, 0.5, 1.0],
+    ],
+    eye: [0.0, 0.0, 10.0],
+    light: [0.0, 0.0, 1.0],
+    ambient: 0.5,
+};
+
+fn meshes(
+    parts: &[(Vec<Vertex>, [[u32; 3]; 2])],
+    view: MeshView,
+    target: &Arc<DrawTarget>,
+) -> Arc<ImageData> {
+    let mut vertices = Vec::new();
+    let mut triangles = Vec::new();
+    for (v, t) in parts {
+        let base = vertices.len() as u32;
+        vertices.extend_from_slice(v);
+        triangles.extend(t.iter().map(|t| t.map(|i| i + base)));
+    }
+    let spec = DrawSpec {
+        shader: Shader::lit(),
+        mesh: Some((Arc::new(GpuMesh::new(vertices, triangles)), view)),
+        values: Vec::new(),
+    };
+    Drawing::image(spec, 0.0, (64.0, 64.0), (64, 64), target)
+}
+
+const RED: [f32; 4] = [1.0, 0.0, 0.0, 1.0];
+const BLUE: [f32; 4] = [0.0, 0.0, 1.0, 1.0];
+
+#[test]
+fn the_near_side_hides_the_far_one_in_either_order_and_backs_are_not_drawn() {
+    let Some(mut rig) = rig() else { return };
+    let target = Arc::new(DrawTarget::new());
+    let (near_red, far_blue) = (square(0.5, RED, true), square(-0.5, BLUE, true));
+    for parts in [
+        [near_red.clone(), far_blue.clone()],
+        [far_blue.clone(), near_red.clone()],
+    ] {
+        let img = rig.draw(&meshes(&parts, FROM_Z, &target));
+        near(px(&img, 32, 32), [255, 0, 0]);
+        // Clear outside the mesh, which ends a quarter in from each side.
+        near(px(&img, 8, 32), [0, 0, 0]);
+    }
+    let img = rig.draw(&meshes(
+        &[square(0.5, RED, false), far_blue],
+        FROM_Z,
+        &target,
+    ));
+    near(px(&img, 32, 32), [0, 0, 255]);
+}
+
+#[test]
+fn a_slanted_edge_is_smooth() {
+    let Some(mut rig) = rig() else { return };
+    let (corners, triangles) = square(0.0, RED, true);
+    let half = GpuMesh::new(corners, [triangles[0]]);
+    let spec = DrawSpec {
+        shader: Shader::lit(),
+        mesh: Some((
+            Arc::new(half),
+            MeshView {
+                // Half as tall, so its slanted side does not run through the corners of pixels.
+                camera: [
+                    FROM_Z.camera[0],
+                    [0.0, 0.27, 0.0, 0.0],
+                    FROM_Z.camera[2],
+                    FROM_Z.camera[3],
+                ],
+                ..FROM_Z
+            },
+        )),
+        values: Vec::new(),
+    };
+    let target = Arc::new(DrawTarget::new());
+    let img = rig.draw(&Drawing::image(spec, 0.0, (64.0, 64.0), (64, 64), &target));
+    let partly = (0..64 * 64)
+        .filter(|i| (30..225).contains(&px(&img, i % 64, i / 64)[0]))
+        .count();
+    assert!(partly >= 16, "{partly} pixels are partly covered");
+}
+
+#[test]
+fn what_faces_away_from_the_light_has_the_ambient_light() {
+    let Some(mut rig) = rig() else { return };
+    let away = MeshView {
+        light: [0.0, 0.0, -1.0],
+        ..FROM_Z
+    };
+    let img = meshes(
+        &[square(0.0, RED, true)],
+        away,
+        &Arc::new(DrawTarget::new()),
+    );
+    near(px(&rig.draw(&img), 32, 32), [128, 0, 0]);
+}
+
+#[test]
+fn a_mesh_with_nothing_to_draw_is_clear() {
+    let Some(mut rig) = rig() else { return };
+    let spec = DrawSpec {
+        shader: Shader::lit(),
+        // Its one triangle names corners it does not have.
+        mesh: Some((Arc::new(GpuMesh::new(Vec::new(), [[0, 1, 2]])), FROM_Z)),
+        values: Vec::new(),
+    };
+    let img = Drawing::image(
+        spec,
+        0.0,
+        (64.0, 64.0),
+        (64, 64),
+        &Arc::new(DrawTarget::new()),
+    );
+    near(px(&rig.draw(&img), 32, 32), [0, 0, 0]);
+}
+
+#[test]
+fn one_shader_draws_on_two_devices() {
+    let (Some(mut a), Some(mut b)) = (rig(), rig()) else {
+        return;
+    };
+    let shader =
+        Shader::picture("fn paint(at: vec2f) -> vec4f { return vec4f(value(0), 0.0, 0.0, 1.0); }")
+            .expect("it is right");
+    let target = Arc::new(DrawTarget::new());
+    for value in [0.2, 0.6, 1.0] {
+        let img = picture(&shader, &[value], 0.0, &target);
+        let want = (value * 255.0).round() as u8;
+        near(px(&a.draw(&img), 5, 5), [want, 0, 0]);
+        near(px(&b.draw(&img), 5, 5), [want, 0, 0]);
+    }
+}

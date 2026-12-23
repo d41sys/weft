@@ -148,7 +148,7 @@ impl Picture {
     }
 
     /// Creates a synchronously-ready picture from premultiplied RGBA8 pixels (`width * height * 4`
-    /// bytes). Ideal for software-rendered viewports (`Scene3D`, procedural plots) with zero
+    /// bytes). Ideal for pictures an app computes (a procedural plot) with zero
     /// background decode latency. Invalid dimensions or mismatched lengths produce an empty 1x1
     /// transparent pixel.
     pub fn from_rgba(width: u32, height: u32, premultiplied_rgba: Vec<u8>) -> Picture {

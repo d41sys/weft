@@ -152,6 +152,10 @@ pub(crate) struct NodeState {
     pub picture: Option<crate::image::Shown>,
     /// What a `video` shows: the frame to draw, and the size of the video.
     pub video: Option<crate::media::Shown>,
+    /// What a `shader` or a `mesh` last drew.
+    pub drawn: crate::drawn::DrawnCell,
+    /// The seconds it has played.
+    pub played: f64,
     /// Where a `picture_view`'s picture is zoomed and moved to.
     pub zoom: crate::zoom::ZoomView,
     /// The bytes of this text that the selection covers, when it is selectable text.
@@ -212,6 +216,8 @@ impl Node {
             nudge: 0.0,
             picture: None,
             video: None,
+            drawn: Default::default(),
+            played: 0.0,
             zoom: crate::zoom::ZoomView::FIT,
             selected: None,
             placed: None,
@@ -477,6 +483,7 @@ fn paint_eq(a: &Props, b: &Props) -> bool {
         && a.part == b.part
         && a.image == b.image
         && a.video == b.video
+        && a.drawn == b.drawn
         && a.zoom.is_some() == b.zoom.is_some()
         && a.overlay.is_some() == b.overlay.is_some()
         && a.animate == b.animate

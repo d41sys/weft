@@ -141,6 +141,12 @@ snapshot motion_effects_theming-shader-backdrop-dark
 dark off
 settle
 
+# A shader of the app's own, at the moment the pause left it.
+scroll content-scroll 500
+settle
+expect shader-own-demo h = 200
+snapshot motion_effects_theming-shader-own-light
+
 # AnimatedBeam: replay from the start, run a moment and pause.
 press nav:/effects/animated-beam
 settle
