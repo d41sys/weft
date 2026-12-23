@@ -9,6 +9,7 @@ fmt:
 
 lint:
 	cargo clippy --workspace --all-targets --locked -- -D warnings
+	cargo clippy -p weft --features hot-reload --locked -- -D warnings
 
 security:
 	bash scripts/check-security.sh

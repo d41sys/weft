@@ -11,6 +11,9 @@ name = "weft_core"
 [features]
 default = ["media"]
 media = ["weft-platform/media"]
+# Views change in a running debug build as they are saved, with `dx serve --hot-patch` (see
+# docs/tooling.md). For development only: it is in no default build.
+hot-reload = ["dep:dioxus-devtools"]
 
 [dependencies]
 accesskit.workspace = true
@@ -31,6 +34,9 @@ unicode-normalization.workspace = true
 unicode-segmentation.workspace = true
 zeroize.workspace = true
 zune-jpeg.workspace = true
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+dioxus-devtools = { version = "0.7.10", default-features = false, optional = true }
 
 [lints]
 workspace = true

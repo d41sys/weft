@@ -5,6 +5,9 @@ edition.workspace = true
 license.workspace = true
 description = "The gallery: a page for every component of the kit and for what the engine does by itself."
 
+[features]
+hot-reload = ["weft/hot-reload"]
+
 [dependencies]
 weft = { workspace = true, features = ["kit", "md", "media"] }
 weft-md.workspace = true

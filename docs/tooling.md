@@ -90,6 +90,30 @@ In a debug build, Command+Option+I (Ctrl+Alt+I off macOS) turns the inspector on
 
 A release build records no source lines and does not answer the chord.
 
+## Hot reload of views
+
+The feature `hot-reload` lets a running debug build take new code as it is saved, and keep its state. It uses [Subsecond](https://crates.io/crates/subsecond) and its command line tool:
+
+```sh
+cargo binstall dioxus-cli
+dx serve --hot-patch --platform desktop --features hot-reload
+```
+
+Run it in the folder of the app. The app's `Cargo.toml` passes the feature on, as the gallery's does:
+
+```toml
+[features]
+hot-reload = ["weft/hot-reload"]
+```
+
+- Every window's view runs again after a save, `memo` parts too.
+- Only the crate that has `main.rs` is patched. A change in a library, and in the kit, needs a restart.
+- Restart after a change to the fields of a type the running state holds: the new code reads the old bytes with the new layout, which can crash.
+- Startup code (`main`, the setup closure) does not run again.
+- For a colour or a size alone, a watched theme file (below) is quicker and works in any debug build.
+
+The feature is for development. It is off by default and adds about 50 crates.
+
 ## Live theme tokens
 
 Pass `--theme look.theme` to override theme tokens at runtime (or use the `theme-file <path>` script step):

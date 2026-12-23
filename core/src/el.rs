@@ -1102,7 +1102,7 @@ pub fn memo<S: 'static>(
     let mut e = make(Dir::Col, None);
     e.raw.props.key = Some(key.into());
     e.raw.memo = Some(Memo {
-        version,
+        version: crate::hot::version(version),
         build: Box::new(move || build().into_raw()),
     });
     e

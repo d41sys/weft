@@ -28,6 +28,7 @@ use crate::el::{
 };
 use crate::field::Part;
 use crate::files::{FileChoice, PanelOptions, PanelRequest};
+use crate::hot;
 use crate::icon::IconCache;
 use crate::keep::{self, Node, NodeId, Trail};
 use crate::motion::{Anim, Away, MAX_STEP, Motion, Targets};
@@ -625,7 +626,7 @@ impl<S: 'static> Runtime<S> {
     ) -> Runtime<S> {
         let core = RuntimeCore::new_raw_with_fonts(
             Box::new(state),
-            Box::new(move |s, cx| view(downcast_ref::<S>(s), cx).into_raw()),
+            Box::new(move |s, cx| hot::view(view, downcast_ref::<S>(s), cx).into_raw()),
             size,
             scale,
             dark,
@@ -649,7 +650,7 @@ impl<S: 'static> Runtime<S> {
     ) -> Runtime<S> {
         let core = RuntimeCore::new_raw_with_fonts(
             Box::new(state),
-            Box::new(move |s, cx| view(downcast_ref::<S>(s), cx).into_raw()),
+            Box::new(move |s, cx| hot::view(view, downcast_ref::<S>(s), cx).into_raw()),
             size,
             scale,
             dark,
@@ -1505,6 +1506,7 @@ impl RuntimeCore {
     /// `Proxy`.
     pub(crate) fn set_waker(&mut self, waker: weft_platform::Waker) {
         self.proxy.set_waker(Arc::clone(&waker));
+        hot::follow(&self.proxy);
         self.choices.set_waker(Arc::clone(&waker));
         self.shell.events.set_waker(Arc::clone(&waker));
         self.pictures.set_waker(Arc::clone(&waker));

@@ -118,6 +118,7 @@ mod files;
 mod find;
 mod formats;
 mod grid;
+mod hot;
 mod icon;
 mod image;
 mod ime;
@@ -920,6 +921,7 @@ pub(crate) fn run_opening<S: 'static>(
     setup: impl FnOnce(&mut Runtime<S>),
     targets: &[String],
 ) -> Result<(), String> {
+    hot::connect();
     let mut runtime = Runtime::new(state, view, size, 1.0, false);
     runtime.set_caret_browsing_key(weft_platform::F7_CARET_BROWSING);
     runtime.set_apple_keys(weft_platform::apple_keys());
