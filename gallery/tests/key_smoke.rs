@@ -128,6 +128,54 @@ fn click(tree: &Value, key: &str) -> String {
     format!("click {x} {y}\n")
 }
 
+/// Every letter typed into the window is in a frame that says how long it was on its way. The
+/// figures are printed, not judged: they are of this machine and its display.
+#[test]
+#[ignore = "needs a display: scripts/key-smoke.sh"]
+fn typing_is_timed_from_the_key_to_the_display() {
+    let dir = Scratch::new();
+    let page = page_tree(&dir, FIELDS);
+    let trace = dir.path("typing.trace");
+    let steps = format!(
+        "{}type {}\n",
+        click(&page, "name"),
+        "weft ".repeat(12).trim()
+    );
+    let file = dir.path("typing.steps");
+    std::fs::write(&file, steps).expect("the steps");
+    let run = gallery(FIELDS)
+        .env("WEFT_SELF_DRIVE", &file)
+        .env("WEFT_SELF_DRIVE_OUT", dir.path("typing.json"))
+        .env("WEFT_FRAME_TRACE", &trace)
+        .output()
+        .expect("the gallery starts");
+    assert!(
+        run.status.success(),
+        "the run ended with {}:\n{}",
+        run.status,
+        String::from_utf8_lossy(&run.stderr)
+    );
+    let lines = std::fs::read_to_string(&trace).expect("the trace was written");
+    let mut times: Vec<f64> = lines
+        .lines()
+        .map(|line| serde_json::from_str::<Value>(line).expect("a line of JSON"))
+        .filter_map(|frame| frame["input_ms"].as_f64())
+        .collect();
+    assert!(
+        times.len() >= 59,
+        "a frame for each letter: {}",
+        times.len()
+    );
+    times.sort_by(f64::total_cmp);
+    println!(
+        "from key to display over {} frames: median {:.1} ms, 95% {:.1} ms, slowest {:.1} ms",
+        times.len(),
+        times[times.len() / 2],
+        times[times.len() * 95 / 100],
+        times[times.len() - 1]
+    );
+}
+
 #[test]
 #[ignore = "needs a display: scripts/key-smoke.sh"]
 fn keys_reach_the_fields() {

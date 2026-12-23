@@ -55,6 +55,7 @@
 
 mod a11y;
 mod appid;
+mod arrival;
 // Read by the web target; built, and tested, everywhere.
 #[cfg_attr(not(target_family = "wasm"), allow(dead_code))]
 mod browser;

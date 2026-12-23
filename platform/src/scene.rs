@@ -22,6 +22,7 @@ use winit::keyboard::{Key, ModifiersState, NamedKey, PhysicalKey};
 use winit::window::{CursorIcon, Theme, Window, WindowId as WinitId};
 
 use crate::a11y::{HostEvent, Tool};
+use crate::arrival::Arrival;
 use crate::browser;
 use crate::chrome::{self, Limits, MaterialRegion, WindowInfo};
 use crate::chrome_sys::{self, Materials};
@@ -195,6 +196,11 @@ pub struct DrawReport {
     pub gpu: weft_gfx::GpuUse,
     /// The GPU time of this frame, if sampled. Read the result after a later frame.
     pub gpu_timing: Option<weft_gfx::GpuTiming>,
+    /// Milliseconds from the first input this frame shows until the frame was given to the
+    /// display, or `None` when no input changed it. On macOS it counts from when the system made
+    /// the event, elsewhere from when the window heard of it. The frame is lit at a refresh after
+    /// that, which no system tells.
+    pub input_ms: Option<f32>,
 }
 
 /// Wakes the window's event loop from any thread: what a scene calls when something it waits
@@ -793,6 +799,8 @@ struct Win {
     /// When the last frame was drawn while the scene was animating; `None` while it is not,
     /// so the first frame of a movement has no time behind it.
     last_tick: Option<Instant>,
+    /// The input the next frame shows.
+    arrival: Arrival,
     /// The scene is animating only for a blink: when it is to be drawn next.
     wake_at: Option<Instant>,
     /// Motion that goes on is held to the cap or to the display's refresh: when its next frame
@@ -1317,8 +1325,8 @@ impl Win {
         let now = Instant::now();
         // Text from an input method restarts a blink like any input: time before it does not
         // count towards the next.
-        let activity = self.view.is_some_and(input::take_activity);
-        if activity && self.wake_at.is_some() {
+        let typed = self.view.and_then(input::take_activity);
+        if typed.is_some() && self.wake_at.is_some() {
             self.last_tick = None;
         }
         if let Some(last) = self.last_tick {
@@ -1338,7 +1346,9 @@ impl Win {
             let mut scene = self.scene.borrow_mut();
             let time_gpu = scene.wants_gpu_timing();
             let (list, fonts) = scene.frame();
-            if let Some(report) = self.surf.draw(fonts, list, time_gpu) {
+            if let Some(mut report) = self.surf.draw(fonts, list, time_gpu) {
+                let first = self.arrival.take().into_iter().chain(typed).min();
+                report.input_ms = first.map(|at| at.elapsed().as_secs_f32() * 1e3);
                 scene.drawn(report);
             }
             (scene.is_animating(), scene.frame_delay())
@@ -1481,6 +1491,7 @@ impl Win {
             self.surf.window.set_cursor(icon(cursor));
         }
         if self.scene.borrow().is_dirty() {
+            self.arrival.note();
             self.clock.steer(Instant::now());
             // What came in restarts a blink: time before it does not count towards the next.
             if self.wake_at.is_some() {
@@ -1800,6 +1811,7 @@ impl Host {
             cursor: Cursor::Default,
             reduced,
             last_tick: None,
+            arrival: Arrival::default(),
             wake_at: None,
             frame_at: None,
             clock: FrameClock::default(),
@@ -2795,6 +2807,7 @@ impl ApplicationHandler<HostEvent> for Host {
             WindowEvent::RedrawRequested => self.redraw(el, id),
             WindowEvent::Occluded(hidden) => {
                 win.scene.borrow_mut().set_hidden(hidden);
+                win.arrival.take();
                 if hidden {
                     // Nothing is shown for it: its glyph pages, pictures and layers go back to
                     // the GPU, and the first frame after it is drawn whole.

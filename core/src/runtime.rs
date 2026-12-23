@@ -876,7 +876,9 @@ impl RuntimeCore {
     /// `pending`), `draw_ms` (time the window thread spent drawing and presenting), and `gpu_ms`
     /// (time on the GPU from the first render pass to the end of the final blit). `draw_ms` is
     /// `null` when no window drew the frame. `gpu_ms` is `null` when timestamps are unsupported
-    /// or unavailable. A window's trace line can wait for a later frame to read the GPU timing.
+    /// or unavailable. `input_ms` is the
+    /// time from the first input the frame shows to the frame being given to the display, `null`
+    /// when no input changed it. A window's trace line can wait for a later frame to read the GPU timing.
     pub fn trace_frames(&mut self, sink: Option<Box<dyn std::io::Write>>) {
         let stats = self.stats();
         self.put_trace(sink.map(|s| Trace::new(s, stats)));

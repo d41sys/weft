@@ -141,6 +141,7 @@ struct Record {
     why: u16,
     awake: u16,
     draw_ms: Option<f32>,
+    input_ms: Option<f32>,
     gpu_timing: Option<weft_gfx::GpuTiming>,
 }
 
@@ -194,7 +195,11 @@ impl Record {
             .gpu_timing
             .as_ref()
             .and_then(|timing| timing.get().copied().flatten());
-        for (name, value) in [("draw_ms", self.draw_ms), ("gpu_ms", gpu_ms)] {
+        for (name, value) in [
+            ("draw_ms", self.draw_ms),
+            ("gpu_ms", gpu_ms),
+            ("input_ms", self.input_ms),
+        ] {
             match value {
                 Some(ms) => line.push_str(&format!(",\"{name}\":{}", (ms * 1e3).round() / 1e3)),
                 None => line.push_str(&format!(",\"{name}\":null")),
@@ -373,6 +378,7 @@ impl Trace {
             why: self.why,
             awake,
             draw_ms: None,
+            input_ms: None,
             gpu_timing: None,
         };
         self.spent = [Duration::ZERO; PHASES.len()];
@@ -410,6 +416,7 @@ impl Trace {
     pub(crate) fn drawn(&mut self, report: DrawReport) {
         if let Some(mut record) = self.pending.take() {
             record.draw_ms = Some(report.ms);
+            record.input_ms = report.input_ms;
             record.gpu_timing = report.gpu_timing;
             self.queue(record);
         }

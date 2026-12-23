@@ -221,11 +221,13 @@ fn a_frame_of_a_window_is_written_with_what_the_draw_took() {
             ms: 2.5,
             gpu: GpuUse::default(),
             gpu_timing: None,
+            input_ms: Some(7.5),
         },
     );
     let lines = sink.lines();
     assert_eq!(lines.len(), 2);
     assert_eq!(lines[1]["draw_ms"], 2.5);
+    assert_eq!(lines[1]["input_ms"], 7.5);
     assert_eq!(lines[1].get("gpu_ms"), Some(&Value::Null));
     assert_eq!(lines[1]["frame"], 2);
 
@@ -236,7 +238,7 @@ fn a_frame_of_a_window_is_written_with_what_the_draw_took() {
     Scene::frame(&mut rt);
     let lines = sink.lines();
     assert_eq!(lines.len(), 3);
-    assert!(lines[2]["draw_ms"].is_null());
+    assert!(lines[2]["draw_ms"].is_null() && lines[2]["input_ms"].is_null());
     // Turning the trace off writes what waits.
     rt.trace_frames(None);
     assert_eq!(sink.lines().len(), 4);
