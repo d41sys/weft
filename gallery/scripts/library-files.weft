@@ -1,0 +1,212 @@
+# The parts of `files`: cropping, files and uploads, faces made from names, and the marks of
+# how things stand.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/library-files.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:form-controls
+settle
+
+press nav:/form-controls/image-cropper
+settle
+focus crop:frame
+key ArrowRight
+settle
+expect image-cropper-note w > 10
+snapshot library-image-cropper-light
+scroll content-scroll 520
+settle
+snapshot library-image-cropper-round
+scroll content-scroll -520
+dark on
+settle
+snapshot library-image-cropper-dark
+dark off
+settle
+
+press nav:/form-controls/avatar-upload
+settle
+snapshot library-avatar-upload-empty
+press face:choose
+settle
+snapshot library-avatar-upload-sending
+press face-fail
+settle
+snapshot library-avatar-upload-failed
+press face:retry
+settle
+press face-finish
+settle
+expect-a11y face:place name = "Profile picture"
+snapshot library-avatar-upload-light
+
+press nav:/form-controls/upload-queue
+settle
+press queue-step
+settle
+expect queue:summary text = "1 of 4 uploaded"
+press queue:file:d:retry
+settle
+expect upload-queue-note text = "Sending again"
+snapshot library-upload-queue-light
+dark on
+settle
+snapshot library-upload-queue-dark
+dark off
+settle
+
+press nav:group:content
+settle
+
+press nav:/content/file-icon
+settle
+snapshot library-file-icon-light
+dark on
+settle
+snapshot library-file-icon-dark
+dark off
+settle
+
+press nav:/content/file-card
+settle
+press card-ready:face
+settle
+expect file-card-note text = "Opened"
+snapshot library-file-card-light
+dark on
+settle
+snapshot library-file-card-dark
+dark off
+settle
+
+press nav:/content/attachment-list
+settle
+press att-rows:item:notes.md:remove
+settle
+expect attachment-list-note text = "Removed notes.md"
+snapshot library-attachment-list-light
+
+press nav:/content/folder-card
+settle
+press dir-design
+settle
+expect folder-card-note text = "Opened Design"
+snapshot library-folder-card-light
+hover dir-design
+settle
+snapshot library-folder-card-open
+dark on
+settle
+snapshot library-folder-card-dark
+dark off
+settle
+
+press nav:/content/generated-avatar
+settle
+snapshot library-generated-avatar-light
+scroll content-scroll 700
+settle
+snapshot library-generated-avatar-more
+scroll content-scroll -700
+dark on
+settle
+snapshot library-generated-avatar-dark
+dark off
+settle
+
+press nav:/content/presence-ring
+settle
+snapshot library-presence-ring-light
+dark on
+settle
+snapshot library-presence-ring-dark
+dark off
+settle
+press ring-a
+settle
+expect presence-ring-note text = "Opened the story"
+
+press nav:/content/avatar-with-badge
+settle
+snapshot library-avatar-with-badge-light
+
+press nav:group:status
+settle
+
+press nav:/status/storage-bar
+settle
+press storage:part:1
+settle
+expect-a11y storage:part:1 states contains checked
+snapshot library-storage-bar-light
+
+press nav:/status/notification-bell
+settle
+press bell-more
+settle
+expect-a11y bell-live value = "3"
+snapshot library-notification-bell-light
+
+press nav:/status/status-glyph
+settle
+press glyph-next
+settle
+expect-a11y glyph-live name = "Passed"
+snapshot library-status-glyph-light
+dark on
+settle
+snapshot library-status-glyph-dark
+dark off
+settle
+
+press nav:/status/status-pill
+settle
+press pill-next
+settle
+expect-a11y pill-live name = "Failed"
+snapshot library-status-pill-light
+
+press nav:/status/new-badge
+settle
+press new-again
+settle
+snapshot library-new-badge-light
+
+press nav:/status/verified-mark
+settle
+snapshot library-verified-mark-light
+
+press nav:/status/level-badge
+settle
+snapshot library-level-badge-light
+
+press nav:/status/achievement-medal
+settle
+snapshot library-achievement-medal-locked
+press medal-earn
+settle
+expect-a11y medal-live name = "First release, Earned"
+snapshot library-achievement-medal-light
+dark on
+settle
+snapshot library-achievement-medal-dark
+dark off
+settle
+
+press nav:/status/seal
+settle
+snapshot library-seal-light
+dark on
+settle
+snapshot library-seal-dark
+dark off
+settle
+
+press nav:/status/stamp-mark
+settle
+press stamp-again
+settle
+snapshot library-stamp-mark-light
