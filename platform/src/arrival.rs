@@ -23,6 +23,11 @@ impl Arrival {
         }
     }
 
+    /// An input that came in at `at`, told by something that kept its time.
+    pub(crate) fn keep(&self, at: Option<Instant>) {
+        self.0.set(self.0.get().into_iter().chain(at).min());
+    }
+
     /// The input waiting for a frame, which is no longer waiting after it.
     pub(crate) fn take(&self) -> Option<Instant> {
         self.0.take()
@@ -42,7 +47,8 @@ fn age() -> Duration {
     use objc2::runtime::AnyObject;
     use objc2::{class, msg_send};
 
-    if !crate::system::on_main_thread() {
+    // A key the window plays itself is not the application's current event.
+    if !crate::system::on_main_thread() || driven() {
         return Duration::ZERO;
     }
     // SAFETY: plain getters of the shared application and of the event it handles, on the main
@@ -72,6 +78,13 @@ fn age() -> Duration {
 #[cfg(not(target_os = "macos"))]
 fn age() -> Duration {
     Duration::ZERO
+}
+
+/// The window plays its own events (`drive`).
+#[cfg(target_os = "macos")]
+fn driven() -> bool {
+    static DRIVEN: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *DRIVEN.get_or_init(|| weft_base::dev::var_os("WEFT_SELF_DRIVE").is_some())
 }
 
 /// The clock of the system's events, in seconds.

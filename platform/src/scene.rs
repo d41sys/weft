@@ -1326,6 +1326,7 @@ impl Win {
         // Text from an input method restarts a blink like any input: time before it does not
         // count towards the next.
         let typed = self.view.and_then(input::take_activity);
+        self.arrival.keep(typed);
         if typed.is_some() && self.wake_at.is_some() {
             self.last_tick = None;
         }
@@ -1347,8 +1348,10 @@ impl Win {
             let time_gpu = scene.wants_gpu_timing();
             let (list, fonts) = scene.frame();
             if let Some(mut report) = self.surf.draw(fonts, list, time_gpu) {
-                let first = self.arrival.take().into_iter().chain(typed).min();
-                report.input_ms = first.map(|at| at.elapsed().as_secs_f32() * 1e3);
+                report.input_ms = self
+                    .arrival
+                    .take()
+                    .map(|at| at.elapsed().as_secs_f32() * 1e3);
                 scene.drawn(report);
             }
             (scene.is_animating(), scene.frame_delay())
@@ -1402,6 +1405,7 @@ impl Win {
             scene.borrow().touch_drags(p)
         });
         self.run_touch(actions);
+        self.note_arrival();
     }
 
     /// The clock of the fingers moved on: a long press that is due, the next step of a fling.
@@ -1491,7 +1495,6 @@ impl Win {
             self.surf.window.set_cursor(icon(cursor));
         }
         if self.scene.borrow().is_dirty() {
-            self.arrival.note();
             self.clock.steer(Instant::now());
             // What came in restarts a blink: time before it does not count towards the next.
             if self.wake_at.is_some() {
@@ -1506,6 +1509,18 @@ impl Win {
         self.sync_a11y();
         self.sync_wake();
         self.sync_chrome();
+    }
+
+    /// `after_input`, for what the person did: what it changed is timed to the frame that shows it.
+    fn after_person(&mut self) {
+        self.note_arrival();
+        self.after_input();
+    }
+
+    fn note_arrival(&self) {
+        if self.scene.borrow().is_dirty() {
+            self.arrival.note();
+        }
     }
 
     /// Starts the system's drag when the scene says the person took something out of the window.
@@ -2525,6 +2540,9 @@ impl ApplicationHandler<HostEvent> for Host {
             win.suspended = true;
             let stopped = win.panel.stop();
             win.run_touch(stopped);
+            // What came in before is not shown until the app is back.
+            win.arrival.take();
+            win.view.and_then(input::take_activity);
             win.scene.borrow_mut().set_hidden(true);
             win.surf.release();
             win.released = true;
@@ -2636,11 +2654,11 @@ impl ApplicationHandler<HostEvent> for Host {
                 win.pointer =
                     Point::new(position.x as f32 / win.scale, position.y as f32 / win.scale);
                 win.scene.borrow_mut().pointer_move(win.pointer);
-                win.after_input();
+                win.after_person();
             }
             WindowEvent::CursorLeft { .. } => {
                 win.scene.borrow_mut().pointer_leave();
-                win.after_input();
+                win.after_person();
             }
             WindowEvent::MouseInput {
                 state,
@@ -2674,7 +2692,7 @@ impl ApplicationHandler<HostEvent> for Host {
                     ElementState::Released if std::mem::take(&mut win.secondary) => {}
                     ElementState::Released => win.scene.borrow_mut().pointer_up(win.pointer),
                 }
-                win.after_input();
+                win.after_person();
             }
             WindowEvent::MouseInput {
                 state: ElementState::Pressed,
@@ -2682,7 +2700,7 @@ impl ApplicationHandler<HostEvent> for Host {
                 ..
             } => {
                 win.scene.borrow_mut().context_click(win.pointer, win.mods);
-                win.after_input();
+                win.after_person();
             }
             // The side buttons of a mouse: back and forward, as a browser's history has them.
             WindowEvent::MouseInput {
@@ -2698,7 +2716,7 @@ impl ApplicationHandler<HostEvent> for Host {
                         scene.forward();
                     }
                 }
-                win.after_input();
+                win.after_person();
             }
             WindowEvent::MouseWheel { delta, .. } => {
                 let delta = match delta {
@@ -2710,26 +2728,26 @@ impl ApplicationHandler<HostEvent> for Host {
                 win.scene
                     .borrow_mut()
                     .wheel_input(win.pointer, delta, win.mods);
-                win.after_input();
+                win.after_person();
             }
             // The Mac's trackpad. The window library moves the pointer first, so `win.pointer`
             // is where the fingers are.
             WindowEvent::PinchGesture { delta, phase, .. } => {
                 if let Some(ev) = gesture::trackpad_pinch(delta, phase, win.pointer) {
                     win.scene.borrow_mut().gesture(&ev);
-                    win.after_input();
+                    win.after_person();
                 }
             }
             WindowEvent::RotationGesture { delta, phase, .. } => {
                 if let Some(ev) = gesture::trackpad_rotation(delta, phase, win.pointer) {
                     win.scene.borrow_mut().gesture(&ev);
-                    win.after_input();
+                    win.after_person();
                 }
             }
             WindowEvent::DoubleTapGesture { .. } => {
                 let ev = GestureEvent::smart_zoom(win.pointer);
                 win.scene.borrow_mut().gesture(&ev);
-                win.after_input();
+                win.after_person();
             }
             // A phone's fingers are a pointer, a wheel, a context click and gestures (`touch`).
             #[cfg(mobile)]
@@ -2746,7 +2764,7 @@ impl ApplicationHandler<HostEvent> for Host {
                     for ev in &events {
                         win.scene.borrow_mut().gesture(ev);
                     }
-                    win.after_input();
+                    win.after_person();
                 }
             }
             WindowEvent::ModifiersChanged(m) => win.mods = mods(m.state()),
@@ -2758,7 +2776,7 @@ impl ApplicationHandler<HostEvent> for Host {
             {
                 if event.state == ElementState::Pressed && !event.repeat {
                     let handled = win.scene.borrow_mut().back();
-                    win.after_input();
+                    win.after_person();
                     if !handled {
                         crate::mobile::leave_to_background();
                     }
@@ -2775,14 +2793,14 @@ impl ApplicationHandler<HostEvent> for Host {
                     && let Some(key) = key_event(&event, win.mods)
                 {
                     win.scene.borrow_mut().key_down(&key);
-                    win.after_input();
+                    win.after_person();
                 }
             }
             WindowEvent::Ime(ime) => {
                 if let Some(view) = win.view
                     && input::event(view, &ime)
                 {
-                    win.after_input();
+                    win.after_person();
                 }
             }
             WindowEvent::HoveredFile(path) => {
@@ -2800,7 +2818,7 @@ impl ApplicationHandler<HostEvent> for Host {
                 if win.hovering.active {
                     win.hovering = Hovering::default();
                     win.scene.borrow_mut().files_left();
-                    win.after_input();
+                    win.after_person();
                 }
             }
             WindowEvent::DroppedFile(path) => win.dropped.push(path),
