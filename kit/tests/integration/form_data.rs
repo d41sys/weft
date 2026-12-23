@@ -358,7 +358,7 @@ fn a_tick_gauge_fills_the_ticks_up_to_its_value_and_spreads_its_labels() {
 // ---- Button lead ----
 
 #[test]
-fn a_lead_comes_before_the_words_and_gives_way_to_the_spinner_while_loading() {
+fn a_lead_comes_before_the_words_and_the_spinner_takes_its_place_while_loading() {
     let view = |loading: &bool, cx: &Cx| {
         col().size(300.0, 100.0).pad(10.0).child(
             Button::new("b", "Brand")
@@ -372,7 +372,9 @@ fn a_lead_comes_before_the_words_and_gives_way_to_the_spinner_while_loading() {
     let (b, chip) = (rect(&mut rt, "b"), rect(&mut rt, "chip"));
     assert!(chip.x > b.x && chip.x + chip.w < b.x + b.w / 2.0);
     rt.update(|s, _| *s = true);
-    rt.frame();
-    assert!(rt.rect_of("chip").is_none());
-    assert!(rt.rect_of("b:busy").is_some());
+    rt.advance(1.0);
+    // The spinner is over the lead's place, and the button is as wide as it was.
+    let spinner = rect(&mut rt, "b:busy");
+    assert!((spinner.center().x - chip.center().x).abs() < 1.0);
+    assert_eq!(rect(&mut rt, "b").w, b.w);
 }

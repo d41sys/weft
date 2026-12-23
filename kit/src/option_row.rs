@@ -12,7 +12,8 @@ use weft::{
 
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{
-    Action, Inset, held, hover, hover_selected, overlay_surface, quick, selected_fill,
+    Action, Inset, grow_enter, grow_exit, held, hover, hover_selected, overlay_surface, quick,
+    selected_fill,
 };
 use crate::tag::Tag;
 
@@ -52,6 +53,8 @@ fn words_start(t: &Theme, lead_slot: bool) -> f32 {
 pub(crate) fn menu_surface<S>(t: &Theme, el: El<S>) -> El<S> {
     overlay_surface(t, el)
         .transform_origin(0.5, 0.0)
+        .enter(grow_enter(t))
+        .exit(grow_exit(t))
         .pad(menu_inset(t))
         .min_w(MENU_MIN_W)
 }

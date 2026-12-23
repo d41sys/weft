@@ -10,8 +10,8 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::file_kind::FileKind;
 use crate::look::{
-    Action, Handler, Press, Pressing, control_border, control_border_hover, hover_surface,
-    pressable, quick,
+    Action, Handler, Press, Pressing, collapse_exit, control_border, control_border_hover,
+    hover_surface, mark_enter, pressable, quick, reveal_slip, slip_spring,
 };
 use crate::progress::ProgressBar;
 
@@ -182,6 +182,7 @@ impl<S: 'static> FileDropzone<S> {
                 hover_surface(t, zone_fill)
             })
             .border(1.0, zone_border)
+            .scale(if self.active { 1.01 } else { 1.0 })
             .hover_border(if self.disabled || self.active {
                 zone_border
             } else {
@@ -194,6 +195,9 @@ impl<S: 'static> FileDropzone<S> {
                     .center()
                     .fill(c.raised)
                     .border(1.0, c.line)
+                    // It lifts to meet what is being dragged over the zone.
+                    .translate(0.0, if self.active { -3.0 } else { 0.0 })
+                    .animate(slip_spring())
                     .child(
                         icon(Builtin::Folder)
                             .size(16.0)
@@ -257,7 +261,11 @@ impl<S: 'static> FileDropzone<S> {
             .child(zone);
         if !self.files.is_empty() {
             let mut list = col().w_full().gap(6.0);
+            let mut seen: Vec<String> = Vec::with_capacity(self.files.len());
             for (i, file) in self.files.into_iter().enumerate() {
+                let again = seen.iter().filter(|n| **n == file.name).count();
+                seen.push(file.name.clone());
+                let file_key = format!("{}:file:{again}:{}", self.key, file.name);
                 let kind = FileKind::of(&file.name);
                 let done = file.progress.is_some_and(|p| p >= 0.999);
                 let mut header = row()
@@ -286,7 +294,9 @@ impl<S: 'static> FileDropzone<S> {
                             .size(14.0)
                             .color(c.success)
                             .el()
-                            .shrink(0.0),
+                            .key(format!("{file_key}:done"))
+                            .shrink(0.0)
+                            .enter(mark_enter()),
                     );
                 }
                 if !self.disabled
@@ -307,6 +317,10 @@ impl<S: 'static> FileDropzone<S> {
                 }
 
                 let mut card = card_frame(t, CardStyle::Panel, col())
+                    .key(file_key)
+                    .animate(quick(t))
+                    .enter(reveal_slip(-4.0))
+                    .exit(collapse_exit(t))
                     .w_full()
                     .gap(6.0)
                     .pad_xy(t.spacing.s3, t.spacing.s2)

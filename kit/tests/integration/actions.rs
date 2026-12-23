@@ -225,6 +225,7 @@ fn a_loading_button_is_busy_to_tools_keeps_its_focus_and_does_nothing_when_press
     rt.frame();
     assert!(rt.press_key("busy"));
     assert_eq!(rt.state().pressed, ["busy"]);
+    rt.advance(1.0);
     assert!(rt.rect_of("busy:busy").is_none());
 }
 

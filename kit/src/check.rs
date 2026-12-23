@@ -3,13 +3,12 @@
 
 use std::rc::Rc;
 
-use weft::motion::Transition;
 use weft::{Act, Align, Builtin, ColorExt, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text};
 
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::look::{
-    Handler, Inset, Press, Pressing, control_border, held_surface, hover_surface, pop_spring,
-    pressable, quick, snappy, switch_spring, tone_color,
+    Handler, Inset, Press, Pressing, control_border, drawn_check, held_surface, hover_surface,
+    mark_enter, mark_exit, pressable, quick, snappy, switch_spring, tone_color,
 };
 
 /// Size scale for [`Checkbox`].
@@ -213,18 +212,14 @@ impl<S: 'static> Checkbox<S> {
         };
         let key = self.key.clone();
         let mark = match self.state {
-            Check::On => icon(Builtin::Check)
-                .size(gsz)
-                .color(mark_ink)
-                .el::<S>()
-                .key(format!("{key}:mark"))
-                .enter(Transition::fade(pop_spring()).scale(0.45)),
+            Check::On => drawn_check(t, format!("{key}:mark"), gsz, mark_ink),
             Check::Mixed => el()
                 .key(format!("{key}:mixed"))
                 .size((side * 0.5).round(), 2.0)
                 .radius(1.0)
                 .fill(mark_ink)
-                .enter(Transition::fade(pop_spring()).scale(0.45)),
+                .enter(mark_enter())
+                .exit(mark_exit(t)),
             Check::Off => el(),
         };
         let hover_on = if is_outline {
@@ -837,7 +832,8 @@ impl<S: 'static> RadioButton<S> {
                     .size(side * 0.5, side * 0.5)
                     .radius(side * 0.25)
                     .fill(c.accent)
-                    .enter(Transition::fade(pop_spring()).scale(0.35))
+                    .enter(mark_enter())
+                    .exit(mark_exit(t))
             } else {
                 el()
             });

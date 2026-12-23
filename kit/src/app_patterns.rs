@@ -1250,7 +1250,7 @@ impl<S: 'static> NavigationRail<S> {
                         .el(),
                 );
                 if let Some(cnt) = it.badge.filter(|&n| n > 0) {
-                    let count = corner_count(cx, cnt, TagSize::XSmall, c.raised);
+                    let count = corner_count(cx, it.id.to_string(), cnt, TagSize::XSmall, c.raised);
                     tile = tile.child(count.end(-5.0).top(-6.0));
                 }
                 if let Some(cb) = &self.on_select {
@@ -1319,7 +1319,7 @@ impl<S: 'static> NavigationRail<S> {
             if let Some(n) = it.badge.filter(|&n| n > 0) {
                 // A corner badge: it starts at the middle of the icon and rides over its top
                 // right corner.
-                let count = corner_count(cx, n, TagSize::Small, c.sunken);
+                let count = corner_count(cx, it.id.to_string(), n, TagSize::Small, c.sunken);
                 glyph = glyph.child(count.left(10.0).top(-8.0));
             }
             let mut tile = col()

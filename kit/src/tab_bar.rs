@@ -8,6 +8,7 @@ use weft::{Act, Align, Builtin, Cx, El, Key, Popup, Role, col, row};
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::choice::Tone;
 use crate::dialog::{Edge, Sheet};
+use crate::look::{mark_enter, mark_exit};
 use crate::tag::{Tag, TagSize, corner_count};
 
 /// What a [`TabBarItem`] shows over its icon.
@@ -186,10 +187,21 @@ impl<S: 'static> TabBar<S> {
             let mut b = tab(format!("{key}:{i}"), item.label, item.icon, here);
             match item.badge {
                 TabBadge::Count(n) if n > 0 => {
-                    b = b.corner(corner_count(cx, n, TagSize::XSmall, t.colors.raised));
+                    b = b.corner(corner_count(
+                        cx,
+                        format!("{key}:{i}"),
+                        n,
+                        TagSize::XSmall,
+                        t.colors.raised,
+                    ));
                 }
                 TabBadge::Dot => {
-                    b = b.corner(Tag::dot("").tone(Tone::Danger).build(cx).a11y_hidden(true));
+                    let dot = Tag::dot("").tone(Tone::Danger).build(cx).a11y_hidden(true);
+                    b = b.corner(
+                        dot.key(format!("{key}:{i}:dot"))
+                            .enter(mark_enter())
+                            .exit(mark_exit(t)),
+                    );
                 }
                 _ => {}
             }
