@@ -1,0 +1,237 @@
+# The frames of devices and windows, and the things seen on a phone.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/library-devices.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:surfaces
+settle
+
+press nav:/surfaces/phone-frame
+settle
+expect page-phone-frame w > 600
+snapshot library-phone-frame-light
+press phone-go
+settle
+expect phone-frame-note text = "Started the trip"
+press phone-turn
+press phone-round
+press phone-accent
+settle
+snapshot library-phone-frame-turned
+press phone-turn
+settle
+
+press nav:/surfaces/tablet-frame
+settle
+snapshot library-tablet-frame-light
+press tablet-go
+settle
+expect tablet-frame-note text = "Started the trip"
+
+press nav:/surfaces/laptop-frame
+settle
+snapshot library-laptop-frame-light
+dark on
+settle
+snapshot library-laptop-frame-dark
+dark off
+
+press nav:/surfaces/monitor-frame
+settle
+snapshot library-monitor-frame-light
+
+press nav:/surfaces/watch-frame
+settle
+snapshot library-watch-frame-light
+press watch-square
+settle
+snapshot library-watch-frame-square
+
+press nav:/surfaces/tv-frame
+settle
+snapshot library-tv-frame-light
+
+press nav:/surfaces/fold-frame
+settle
+snapshot library-fold-frame-light
+press fold-shut
+settle
+snapshot library-fold-frame-shut
+
+press nav:/surfaces/handheld-frame
+settle
+snapshot library-handheld-frame-light
+
+press nav:/surfaces/device-showcase
+settle
+snapshot library-device-showcase-light
+dark on
+settle
+snapshot library-device-showcase-dark
+dark off
+
+press nav:/surfaces/browser-frame
+settle
+press browser-window:tab:list
+settle
+expect browser-frame-note text = "Opened list"
+snapshot library-browser-frame-light
+dark on
+settle
+snapshot library-browser-frame-dark
+dark off
+
+press nav:/surfaces/window-frame
+settle
+snapshot library-window-frame-light
+
+press nav:/surfaces/terminal-frame
+settle
+snapshot library-terminal-frame-light
+dark on
+settle
+snapshot library-terminal-frame-dark
+dark off
+
+press nav:/surfaces/editor-frame
+settle
+press editor-demo:tab:costs.py
+settle
+expect editor-frame-note text = "Opened costs.py"
+snapshot library-editor-frame-light
+
+press nav:/surfaces/phone-status-bar
+settle
+press home-bar
+settle
+expect phone-status-bar-note text = "Went home"
+snapshot library-phone-status-bar-light
+
+press nav:/surfaces/lock-screen
+settle
+snapshot library-lock-screen-light
+press lock:stack
+settle
+press lock:torch
+settle
+expect lock-screen-note text = "torch on"
+snapshot library-lock-screen-spread
+dark on
+settle
+snapshot library-lock-screen-dark
+dark off
+
+press nav:/surfaces/notice-banner
+settle
+snapshot library-notice-banner-light
+focus banner:train
+key Escape
+settle
+expect notice-banner-note text = "Dismissed"
+press banner-send
+settle
+
+press nav:/surfaces/live-island
+settle
+snapshot library-live-island-light
+press island
+settle
+snapshot library-live-island-open
+press island-stop
+settle
+expect live-island-note text = "Stopped the timer"
+
+press nav:/surfaces/app-grid
+settle
+press home:mail
+settle
+expect app-grid-note text = "Opened mail"
+snapshot library-app-grid-light
+dark on
+settle
+snapshot library-app-grid-dark
+dark off
+
+press nav:/surfaces/control-tiles
+settle
+press controls:wifi
+settle
+expect control-tiles-note text = "wifi off"
+focus controls:volume
+key ArrowUp
+settle
+expect control-tiles-note text = "volume 50%"
+snapshot library-control-tiles-light
+dark on
+settle
+snapshot library-control-tiles-dark
+dark off
+
+press nav:/surfaces/keypad
+settle
+press dial:4
+press dial:2
+settle
+expect dialled text = "42"
+snapshot library-keypad-light
+
+press nav:/surfaces/soft-keyboard
+settle
+press keys:h
+press keys:i
+settle
+snapshot library-soft-keyboard-light
+press keys:enter
+settle
+expect soft-keyboard-note text = "Sent “hi”"
+press keys:layer
+settle
+snapshot library-soft-keyboard-numbers
+
+press nav:/surfaces/share-sheet
+settle
+press share-open
+settle
+snapshot library-share-sheet-light
+dark on
+settle
+snapshot library-share-sheet-dark
+dark off
+press share:copy
+settle
+expect share-sheet-note text = "Picked copy"
+
+press nav:/surfaces/message-thread
+settle
+snapshot library-message-thread-light
+press thread-reply
+settle
+snapshot library-message-thread-read
+dark on
+settle
+snapshot library-message-thread-dark
+dark off
+
+press nav:/surfaces/call-screen
+settle
+snapshot library-call-screen-light
+press call:accept
+settle
+press call:mute
+settle
+expect call-screen-note text = "Mute(true)"
+snapshot library-call-screen-active
+
+press nav:/surfaces/now-playing
+settle
+press player:play
+settle
+expect now-playing-note text = "Playing"
+snapshot library-now-playing-light
+dark on
+settle
+snapshot library-now-playing-dark
+dark off

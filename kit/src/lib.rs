@@ -402,6 +402,17 @@ pub use desktop_pro::{
     ChangelogFeed, ModelSelector, UsageMeter, UsageQuota, WorkspaceOption, WorkspaceSwitcher,
     mask_api_key, usage_ratio_and_tone,
 };
+pub use devices::{
+    AppGrid, AppItem, BrowserFrame, BrowserLabels, BrowserStyle, BrowserTab, CallScreen,
+    CallScreenAction, CallScreenLabels, CallScreenState, ControlLevel, ControlTiles, ControlToggle,
+    Cutout, Delivery, DeviceShowcase, EditorFrame, Finish, FoldFrame, HandheldFrame, HomeBar,
+    Keypad, KeypadStyle, LaptopFrame, LiveIsland, LockButton, LockScreen, MessageThread,
+    MessageThreadLabels, MonitorFrame, Notice, NoticeBanner, NoticeModel, NowPlaying,
+    NowPlayingLabels, PhoneFrame, PhoneMessage, PhoneStatusBar, PhoneStatusLabels, ShareAction,
+    ShareRecipient, ShareSheet, SoftKeyboard, SoftKeyboardLabels, SoftTap, TabletFrame,
+    TerminalFrame, TvFrame, WatchFrame, WatchShape, WindowControls, WindowFrame, tile_step,
+    track_time,
+};
 pub use dialog::{AlertDialog, Dialog, Edge, Sheet};
 pub use diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
 pub use diff_view::{Diff, DiffLabels};
@@ -736,6 +747,17 @@ pub mod primitives {
     };
     pub use crate::context_menu::{ContextMenu, ContextMenuModel, MenuOption};
     pub use crate::description_list::{DescriptionList, DescriptionRow};
+    pub use crate::devices::{
+        AppGrid, AppItem, BrowserFrame, BrowserLabels, BrowserStyle, BrowserTab, CallScreen,
+        CallScreenAction, CallScreenLabels, CallScreenState, ControlLevel, ControlTiles,
+        ControlToggle, Cutout, Delivery, DeviceShowcase, EditorFrame, Finish, FoldFrame,
+        HandheldFrame, HomeBar, Keypad, KeypadStyle, LaptopFrame, LiveIsland, LockButton,
+        LockScreen, MessageThread, MessageThreadLabels, MonitorFrame, Notice, NoticeBanner,
+        NoticeModel, NowPlaying, NowPlayingLabels, PhoneFrame, PhoneMessage, PhoneStatusBar,
+        PhoneStatusLabels, ShareAction, ShareRecipient, ShareSheet, SoftKeyboard,
+        SoftKeyboardLabels, SoftTap, TabletFrame, TerminalFrame, TvFrame, WatchFrame, WatchShape,
+        WindowControls, WindowFrame, tile_step, track_time,
+    };
     pub use crate::dialog::{AlertDialog, Dialog, Edge, Sheet};
     pub use crate::disclosure::{Disclosure, DisclosureSize};
     pub use crate::dissolves::{
