@@ -7,6 +7,7 @@
 pub mod engine;
 pub mod forms_data;
 pub mod foundation_layout;
+pub mod library;
 pub mod modules_blocks;
 pub mod motion_effects_theming;
 pub mod nav_overlay_status;
@@ -27,13 +28,14 @@ pub fn page(entry: &'static Entry, s: &App, cx: &Cx) -> El<App> {
         Dir::ModulesBlocks => modules_blocks::page(id, s, cx),
         Dir::Engine => engine::page(id, s, cx),
     }
+    .or_else(|| library::page(id, s, cx))
     .unwrap_or_else(|| panic!("catalog entry `{id}` has no page"))
 }
 
 /// What `entry`'s page puts over the window (dialogs, sheets, toasts), as children of the root.
 pub fn overlays(entry: &'static Entry, s: &App, cx: &Cx) -> Vec<El<App>> {
     let id = entry.id;
-    match entry.group.dir() {
+    let mut over = match entry.group.dir() {
         Dir::FoundationLayout => foundation_layout::overlays(id, s, cx),
         Dir::NavOverlayStatus => nav_overlay_status::overlays(id, s, cx),
         Dir::MotionEffectsTheming => motion_effects_theming::overlays(id, s, cx),
@@ -41,7 +43,9 @@ pub fn overlays(entry: &'static Entry, s: &App, cx: &Cx) -> Vec<El<App>> {
         Dir::ModulesBlocks => modules_blocks::overlays(id, s, cx),
         // These pages put what they open beside what opens it.
         Dir::Engine => Vec::new(),
-    }
+    };
+    over.extend(library::overlays(id, s, cx));
+    over
 }
 
 /// The window's shortcuts, with each directory's added.
