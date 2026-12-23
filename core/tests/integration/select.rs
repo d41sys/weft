@@ -619,8 +619,8 @@ fn copy_selection_markdown_aligns_past_favicon_object_placeholder() {
         pic: Picture,
     }
     fn v(s: &MdUi, _: &Cx) -> El<MdUi> {
-        let src_fav = Rc::new("See [docs](https://x.test) now".to_string());
-        let src_plain = Rc::new("Plain **bold** tail".to_string());
+        let src_fav = Rc::<str>::from("See [docs](https://x.test) now");
+        let src_plain = Rc::<str>::from("Plain **bold** tail");
         col()
             .w(400.0)
             .pad(10.0)
@@ -635,16 +635,12 @@ fn copy_selection_markdown_aligns_past_favicon_object_placeholder() {
                     span(" now"),
                 ])
                 .key("fav")
-                .markdown_source(Rc::clone(&src_fav), 0..src_fav.len(), |s| {
-                    format!("<p>{s}</p>")
-                }),
+                .markdown_source(Rc::clone(&src_fav), |s| format!("<p>{s}</p>")),
             )
             .child(
                 rich([span("Plain "), span("bold").weight(700), span(" tail")])
                     .key("plain")
-                    .markdown_source(Rc::clone(&src_plain), 0..src_plain.len(), |s| {
-                        format!("<p>{s}</p>")
-                    }),
+                    .markdown_source(Rc::clone(&src_plain), |s| format!("<p>{s}</p>")),
             )
     }
 

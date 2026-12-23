@@ -750,7 +750,7 @@ impl RuntimeCore {
         let Some(src) = self.nodes[b].props.source.as_deref() else {
             return String::new();
         };
-        let whole_src = src.text.get(src.range.clone()).unwrap_or("");
+        let whole_src = &*src.text;
         let units: Vec<usize> = (b..=self.subtree_end(b))
             .filter(|&j| flags.unit[j])
             .collect();

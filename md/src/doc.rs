@@ -25,24 +25,17 @@ use crate::reveal::{self, Reveal};
 use crate::style::MdStyle;
 use crate::view::{self, Ctx, Opts, TaskToggle};
 
-/// A finished block: its name, and what it is.
-struct Done {
+/// A top-level block of the message.
+struct Part {
     id: u64,
     key: Key,
     block: Rc<Block>,
-    /// Where the block is in the source: the span of a copy as Markdown.
+    /// Where the block is in the source.
     range: Range<usize>,
-    /// Changes when the block is read again after its text changed in place (a task ticked).
-    rev: u32,
-}
-
-/// The block that may still grow.
-struct Open {
-    id: u64,
-    key: Key,
-    block: Rc<Block>,
-    range: Range<usize>,
-    /// Changes each time the block is parsed again.
+    /// The source at `range`, for a copy as Markdown: the element of the block has this alone,
+    /// so one that is kept does not keep the whole text as it was when the block was built.
+    text: Rc<str>,
+    /// Changes when the block is read again.
     rev: u32,
 }
 
@@ -90,16 +83,16 @@ fn unique_slug(seen: &mut HashSet<String>, text: &str) -> String {
 /// assert_eq!(md.blocks_parsed(), 3);
 /// ```
 pub struct Markdown<S> {
-    /// Shared with the elements of the blocks, which name their source in it for a copy as
-    /// Markdown: text that is added goes to a copy of it only when some element has it.
-    src: Rc<String>,
+    src: String,
     refs: Refs,
-    done: Vec<Done>,
+    /// The finished blocks, kept as they are.
+    done: Vec<Part>,
     /// Where the open tail starts in `src`.
     tail_start: usize,
     /// The names the open tail blocks have, or will have.
     open_ids: Vec<u64>,
-    open: Vec<Open>,
+    /// The blocks that may still grow.
+    open: Vec<Part>,
     next_id: u64,
     /// The colours of the code blocks of the open region, kept between parses so that a block of
     /// code that grows is coloured from its new lines. In the order the blocks are read.
@@ -141,7 +134,7 @@ impl<S> Markdown<S> {
     /// Creates an empty markdown document.
     pub fn new() -> Markdown<S> {
         Markdown {
-            src: Rc::new(String::new()),
+            src: String::new(),
             refs: Refs::default(),
             done: Vec::new(),
             tail_start: 0,
@@ -259,34 +252,32 @@ impl<S> Markdown<S> {
         if !matches!(mark, "[ ]" | "[x]" | "[X]") {
             return;
         }
-        let mut text = self.src.to_string();
-        text.replace_range(task.range.clone(), if task.done { "[x]" } else { "[ ]" });
+        self.src
+            .replace_range(task.range.clone(), if task.done { "[x]" } else { "[ ]" });
         // The mark is as long as what it becomes, so no place in the text moves: only the block
         // that holds it is read again, and it keeps its name, so the box keeps the focus.
-        self.src = Rc::new(text);
         let at = task.range.start;
         if at >= self.tail_start {
             self.parse_tail();
             return;
         }
         let Some(k) = self.done.iter().position(|d| d.range.contains(&at)) else {
-            let text = self.src.to_string();
-            return self.reparse_with(&text);
+            return self.reparse();
         };
-        let range = self.done[k].range.clone();
+        let text = &self.src[self.done[k].range.clone()];
         let mut refs = self.refs.clone();
         let mut colour = |lang: Option<Lang>, text: &str| -> Vec<Run> {
             lang.map_or_else(Vec::new, |lang| Highlighter::new(lang).update(text))
         };
-        let mut parsed = block::parse(&self.src[range], &mut refs, &mut colour, self.soft_breaks);
+        let mut parsed = block::parse(text, &mut refs, &mut colour, self.soft_breaks);
         if parsed.len() == 1 {
             let d = &mut self.done[k];
             d.block = Rc::new(parsed.remove(0).1);
+            d.text = text.into();
             d.rev += 1;
             self.blocks_parsed += 1;
         } else {
-            let text = self.src.to_string();
-            self.reparse_with(&text);
+            self.reparse();
         }
     }
 
@@ -498,18 +489,14 @@ impl<S> Markdown<S> {
 
     /// Reads the whole text again: blocks that were made with another reading are not kept.
     fn reparse(&mut self) {
-        let text = self.src.to_string();
-        self.reparse_with(&text);
-    }
-
-    fn reparse_with(&mut self, text: &str) {
+        let text = std::mem::take(&mut self.src);
         self.clear();
-        self.push_str(text);
+        self.push_str(&text);
     }
 
     /// Forgets the text.
     pub fn clear(&mut self) {
-        self.src = Rc::new(String::new());
+        self.src.clear();
         self.refs = Refs::default();
         self.done.clear();
         self.tail_start = 0;
@@ -533,7 +520,7 @@ impl<S> Markdown<S> {
         if more.is_empty() {
             return;
         }
-        Rc::make_mut(&mut self.src).push_str(more);
+        self.src.push_str(more);
         self.parse_tail();
     }
 
@@ -635,15 +622,17 @@ impl<S> Markdown<S> {
         let mut bumped_rev = false;
         for (k, (_, b)) in parsed.into_iter().enumerate() {
             let id = prev_ids.get(k).copied().unwrap_or_else(|| self.alloc());
+            let mut part = Part {
+                id,
+                key: self.key_of(id),
+                block: Rc::new(b),
+                range: spans[k].clone(),
+                text: self.src[spans[k].clone()].into(),
+                rev: 0,
+            };
             if k < commit {
-                finished_code += count_code(&b);
-                self.done.push(Done {
-                    id,
-                    key: self.key_of(id),
-                    block: Rc::new(b),
-                    range: spans[k].clone(),
-                    rev: 0,
-                });
+                finished_code += count_code(&part.block);
+                self.done.push(part);
             } else {
                 self.open_ids.push(id);
                 if !(k + 1 == n && hidden) {
@@ -651,13 +640,8 @@ impl<S> Markdown<S> {
                         self.rev = self.rev.wrapping_add(1);
                         bumped_rev = true;
                     }
-                    self.open.push(Open {
-                        id,
-                        key: self.key_of(id),
-                        block: Rc::new(b),
-                        range: spans[k].clone(),
-                        rev: self.rev,
-                    });
+                    part.rev = self.rev;
+                    self.open.push(part);
                 }
             }
         }
@@ -719,7 +703,6 @@ impl<S: 'static> Markdown<S> {
         let looks = self.looks.get();
         let opts = Rc::new(self.opts.clone());
         let gap = theme.prose.gap;
-        let src = &self.src;
         // The fade steps with `phased`, and the message says it is drawn from it: a reply that
         // has scrolled out of sight does not wake the window.
         let phase = std::cell::Cell::new(None);
@@ -780,33 +763,31 @@ impl<S: 'static> Markdown<S> {
             }
             (said, icons, bits % 251)
         };
-        let make =
-            |id: u64, key: &Key, block: &Rc<Block>, range: &Range<usize>, version: u64| -> El<S> {
-                let (said, icons, bits) = pictures(block);
-                let mut version = version | bits << 32;
-                let fading = fades.get(&id).inspect(|f| {
-                    version =
-                        version.wrapping_add(f.signature().wrapping_mul(0x9E37_79B9_7F4A_7C15));
-                });
-                let block =
-                    &fading.map_or_else(|| Rc::clone(block), |f| Rc::new(reveal::apply(block, f)));
-                let (theme, words, opts, block, k) = (
-                    Rc::clone(&theme),
-                    Rc::clone(&words),
-                    Rc::clone(&opts),
-                    Rc::clone(block),
-                    key.to_string(),
-                );
-                let (src, range) = (Rc::clone(src), range.clone());
-                memo(key.clone(), version, move || {
-                    let cx = Ctx::new(&theme, &words, &opts, range.start, &said, &icons);
-                    view::top(&block, k.clone(), &cx).markdown_source(
-                        Rc::clone(&src),
-                        range.clone(),
-                        crate::html::to_html,
-                    )
-                })
-            };
+        let make = |part: &Part| -> El<S> {
+            let (said, icons, bits) = pictures(&part.block);
+            let version = looks << 40 | u64::from(part.rev);
+            let mut version = version | bits << 32;
+            let fading = fades.get(&part.id).inspect(|f| {
+                version = version.wrapping_add(f.signature().wrapping_mul(0x9E37_79B9_7F4A_7C15));
+            });
+            let block = &fading.map_or_else(
+                || Rc::clone(&part.block),
+                |f| Rc::new(reveal::apply(&part.block, f)),
+            );
+            let (theme, words, opts, block, k) = (
+                Rc::clone(&theme),
+                Rc::clone(&words),
+                Rc::clone(&opts),
+                Rc::clone(block),
+                part.key.to_string(),
+            );
+            let (text, start) = (Rc::clone(&part.text), part.range.start);
+            memo(part.key.clone(), version, move || {
+                let cx = Ctx::new(&theme, &words, &opts, start, &said, &icons);
+                view::top(&block, k.clone(), &cx)
+                    .markdown_source(Rc::clone(&text), crate::html::to_html)
+            })
+        };
         let mut root = col()
             .key(self.opts.key.clone())
             .gap(gap)
@@ -814,27 +795,14 @@ impl<S: 'static> Markdown<S> {
         if self.ease {
             root = root.ease_height(theme.motion.spring_gentle);
         }
-        let blocks = self
-            .done
-            .iter()
-            .map(|d| (d.id, &d.key, &d.block, &d.range, d.rev))
-            .chain(
-                self.open
-                    .iter()
-                    .map(|o| (o.id, &o.key, &o.block, &o.range, o.rev)),
-            );
-        for (id, key, block, range, rev) in blocks {
-            if let Block::Html(html) = &**block
-                && let Some(el) = self.component(cx, key, html)
-            {
-                root = root.child(el.markdown_source(
-                    Rc::clone(src),
-                    range.clone(),
-                    crate::html::to_html,
-                ));
-                continue;
-            }
-            root = root.child(make(id, key, block, range, looks << 40 | u64::from(rev)));
+        for part in self.done.iter().chain(&self.open) {
+            root = root.child(match &*part.block {
+                Block::Html(html) => match self.component(cx, &part.key, html) {
+                    Some(el) => el.markdown_source(Rc::clone(&part.text), crate::html::to_html),
+                    None => make(part),
+                },
+                _ => make(part),
+            });
         }
         root
     }

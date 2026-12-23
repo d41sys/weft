@@ -20,7 +20,6 @@
 //! elements that say where their text came from (`markdown_source`).
 
 use std::cmp::Ordering;
-use std::ops::Range;
 use std::rc::Rc;
 
 use serde_json::{Value, json};
@@ -55,11 +54,10 @@ impl CopySep {
     }
 }
 
-/// The Markdown an element was made from: `range` of `text`.
+/// The Markdown an element was made from.
 #[derive(Clone, Debug)]
 pub(crate) struct SourceRef {
-    pub text: Rc<String>,
-    pub range: Range<usize>,
+    pub text: Rc<str>,
     /// Makes HTML of a piece of that Markdown, for the clipboard.
     pub html: fn(&str) -> String,
 }
@@ -98,17 +96,12 @@ impl<S> El<S> {
         self
     }
 
-    /// Says that this element was made from `range` of the Markdown `text`: copying as Markdown
-    /// gives that slice when a selection covers all the text in the element, and a plain copy
+    /// Says that this element was made from the Markdown `text`: copying as Markdown gives it
+    /// when a selection covers all the text in the element, and a plain copy
     /// writes `html` of it beside the text (so a list pastes as a list, a table as a table).
     #[track_caller]
-    pub fn markdown_source(
-        mut self,
-        text: Rc<String>,
-        range: Range<usize>,
-        html: fn(&str) -> String,
-    ) -> Self {
-        self.p().source = Some(Box::new(SourceRef { text, range, html }));
+    pub fn markdown_source(mut self, text: Rc<str>, html: fn(&str) -> String) -> Self {
+        self.p().source = Some(Box::new(SourceRef { text, html }));
         self
     }
 }
