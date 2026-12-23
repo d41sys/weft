@@ -2595,6 +2595,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "popconfirm",
                 "popover",
                 "popup_list",
+                "popup_look",
                 "progress",
                 "result_view",
                 "save_bar",

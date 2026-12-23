@@ -1,5 +1,9 @@
 //! A menu and a select, made of [`overlay`](crate::overlay), `arrow_nav` and the theme. The
 //! app keeps whether each is open in its state; the view says so with what it returns.
+//!
+//! What they do (keys, hover, submenus, closing, what tools hear) is written once, here. What
+//! they look like is a [`PopupLook`]: [`menu`], [`context_menu`] and [`select`] draw with the
+//! toolkit's own, and [`menu_with`] and [`select_with`] with another, such as the kit's.
 
 use std::marker::PhantomData;
 use std::rc::Rc;
@@ -7,8 +11,8 @@ use std::rc::Rc;
 use crate::a11y::Popup;
 use crate::act::Act;
 use crate::cx::Cx;
-use crate::el::{Align, El, Handler, Key, KeyEvent, RawEl, Role, col, downcast_mut, el, row, text};
-use crate::icon::{Builtin, icon};
+use crate::el::{Align, El, Handler, Key, KeyEvent, Role, col, downcast_mut, el, row, text};
+use crate::icon::{Builtin, Icon, icon};
 use crate::motion::Motion;
 use crate::nav::Nav;
 use crate::overlay::overlay;
@@ -17,7 +21,7 @@ use crate::strings::key;
 use crate::theme::ColorExt;
 use weft_base::{Color, Point, Rect};
 
-/// Type-erased menu item consumed by [`menu_at_raw`].
+/// Type-erased menu item, for [`menu_el`].
 pub(crate) struct RawMenuItem {
     label: String,
     shortcut: Option<String>,
@@ -25,7 +29,7 @@ pub(crate) struct RawMenuItem {
     disabled: bool,
     separator: bool,
     heading: bool,
-    icon: Option<Builtin>,
+    icon: Option<Icon>,
     badge: Option<String>,
     danger: bool,
     submenu: Option<Vec<RawMenuItem>>,
@@ -125,6 +129,7 @@ impl<S> MenuItem<S> {
     }
 
     /// The item is a choice that is on (`true`) or off (`false`): a check shows when it is on.
+    /// Every item of the menu has the room for one when any is a choice.
     pub fn checked(mut self, on: bool) -> MenuItem<S> {
         self.raw.checked = Some(on);
         self
@@ -132,8 +137,8 @@ impl<S> MenuItem<S> {
 
     /// A picture before the words. Every item of the menu has the room for one when any has it,
     /// so the words line up.
-    pub fn icon(mut self, glyph: Builtin) -> MenuItem<S> {
-        self.raw.icon = Some(glyph);
+    pub fn icon(mut self, glyph: impl Into<Icon>) -> MenuItem<S> {
+        self.raw.icon = Some(glyph.into());
         self
     }
 
@@ -180,56 +185,214 @@ impl<S: 'static> MenuItem<S> {
     }
 }
 
-/// The width of the column that holds a check, so the labels line up whether or not any item
-/// has one.
-const CHECK_SLOT: f32 = 16.0;
-
-fn panel<S>(cx: &Cx) -> El<S> {
-    let t = cx.theme();
-    let border = if t.scheme.is_dark() {
-        t.colors.line_strong
-    } else {
-        t.colors.line
-    };
-    col()
-        .pad(t.spacing.s1)
-        .fill(t.colors.raised)
-        .border(1.0, border)
-        .radius(t.radii.medium)
-        .min_w(160.0)
+/// Which list a [`PopupLook`] draws the surface of.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PopupKind {
+    /// A menu under the element it opens from.
+    Menu,
+    /// A menu with its corner at a point in the window.
+    ContextMenu,
+    /// A menu beside the item it opens from.
+    Submenu,
+    /// The options of a select, under its button.
+    Select,
 }
 
-/// Translucent hover/focus veil for menu and select items (composites cleanly over any surface).
-fn menu_focus_fill(t: &crate::Theme) -> Color {
-    if t.scheme.is_dark() {
-        Color::WHITE.with_alpha(0.08)
-    } else {
-        Color::BLACK.with_alpha(0.06)
+/// One row of a menu or of a select's list, as a [`PopupLook`] is given it to draw.
+#[derive(Clone, Copy)]
+pub struct PopupRow<'a> {
+    /// The row's key, for a look that asks whether it has the focus (`Cx::is_focused`).
+    pub key: &'a str,
+    /// Its words.
+    pub label: &'a str,
+    /// `Role::MenuItem`, or `Role::Option` in a select's list.
+    pub role: Role,
+    /// The picture before the words.
+    pub icon: Option<&'a Icon>,
+    /// The quiet words in the right column, such as a chord.
+    pub hint: Option<&'a str>,
+    /// The small count or tag after the words.
+    pub badge: Option<&'a str>,
+    /// Whether the choice is on; `None` for a row that is no choice.
+    pub checked: Option<bool>,
+    /// The row does something that cannot be taken back.
+    pub danger: bool,
+    /// The row takes no focus and does nothing.
+    pub disabled: bool,
+    /// The row opens a submenu.
+    pub submenu: bool,
+    /// The rows of this list keep a column for a check or a picture before their words.
+    pub lead: bool,
+    /// The list's light is on this row while no row has the pointer or the focus: its submenu
+    /// holds the focus, or it is the chosen option.
+    pub lit: bool,
+}
+
+/// How a menu and a select's list are drawn, for [`menu_with`] and [`select_with`]. A look only
+/// draws: the keys, the focus, the handlers, the roles and what tools hear are put on what it
+/// returns, over what it sets itself.
+pub trait PopupLook<S> {
+    /// The list: `overlay` is the popup itself and `rows` the column of what is in it. Returns
+    /// `overlay` with `rows` in it, dressed.
+    fn surface(&self, cx: &Cx, kind: PopupKind, overlay: El<S>, rows: El<S>) -> El<S>;
+
+    /// The name of a group of rows. `lead` is as in [`PopupRow::lead`].
+    fn heading(&self, cx: &Cx, label: &str, lead: bool) -> El<S>;
+
+    /// A line between groups of rows.
+    fn separator(&self, cx: &Cx) -> El<S>;
+
+    /// A row.
+    fn row(&self, cx: &Cx, row: PopupRow<'_>) -> El<S>;
+}
+
+/// The width of the column that holds a check or a picture, so the labels line up whether or
+/// not every item has one.
+const LEAD_SLOT: f32 = 16.0;
+
+/// The toolkit's own look.
+pub(crate) struct PlainLook;
+
+impl<S: 'static> PopupLook<S> for PlainLook {
+    fn surface(&self, cx: &Cx, _: PopupKind, overlay: El<S>, rows: El<S>) -> El<S> {
+        let t = cx.theme();
+        overlay.child(
+            rows.pad(t.spacing.s1)
+                .fill(t.colors.raised)
+                .border(
+                    1.0,
+                    if t.scheme.is_dark() {
+                        t.colors.line_strong
+                    } else {
+                        t.colors.line
+                    },
+                )
+                .radius(t.radii.medium)
+                .min_w(160.0),
+        )
+    }
+
+    fn heading(&self, cx: &Cx, label: &str, _: bool) -> El<S> {
+        let t = cx.theme();
+        text(label)
+            .role(Role::Heading)
+            .pad_xy(t.spacing.s2 + 2.0, t.spacing.s1)
+            .font_size(t.text.xs.size)
+            .weight(t.text.weight.semibold)
+            .color(t.colors.text_muted)
+    }
+
+    fn separator(&self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        col()
+            .pad_xy(0.0, t.spacing.s1)
+            .child(el().role(Role::Separator).h(1.0).fill(t.colors.line))
+    }
+
+    fn row(&self, cx: &Cx, r: PopupRow<'_>) -> El<S> {
+        let t = cx.theme();
+        let dark = t.scheme.is_dark();
+        // The item under the pointer or the arrow keys has the focus; a chosen option at rest
+        // has only its check.
+        let on = cx.is_focused(r.key) || (r.submenu && r.lit);
+        let ink = if r.disabled {
+            t.colors.text_faint
+        } else if r.danger {
+            t.colors.danger
+        } else {
+            t.colors.text_strong
+        };
+        let quiet = |lit: Color| if on { lit } else { t.colors.text_muted };
+        let mut row = row()
+            .align(Align::Center)
+            .gap(t.spacing.s2)
+            .pad_xy(t.spacing.s2 + 2.0, t.spacing.s1 + 2.0)
+            .radius(t.radii.small)
+            .fill(if !on {
+                Color::TRANSPARENT
+            } else if r.danger {
+                t.colors.danger.with_alpha(if dark { 0.16 } else { 0.10 })
+            } else if dark {
+                Color::WHITE.with_alpha(0.08)
+            } else {
+                Color::BLACK.with_alpha(0.06)
+            })
+            .pressed_scale(0.98)
+            .animate(Motion::ease(t.motion.fast));
+        if r.lead {
+            let lead = if r.checked == Some(true) {
+                icon(Builtin::Check).size(LEAD_SLOT - 2.0).color(ink).el()
+            } else if let Some(g) = r.icon {
+                icon(g.clone())
+                    .size(LEAD_SLOT - 2.0)
+                    .color(if r.danger {
+                        ink
+                    } else {
+                        quiet(t.colors.text_strong)
+                    })
+                    .el()
+            } else {
+                el()
+            };
+            row = row.child(lead.w(LEAD_SLOT).h(LEAD_SLOT).center());
+        }
+        row = row.child(
+            text(r.label)
+                .font_size(if r.role == Role::Option {
+                    t.text.select
+                } else {
+                    t.text.menu
+                })
+                .color(ink)
+                .grow(1.0),
+        );
+        if let Some(badge) = r.badge {
+            row = row.child(
+                text(badge)
+                    .pad_xy(6.0, 2.0)
+                    .radius(t.radii.pill)
+                    .font_size(t.text.xs.size)
+                    .weight(t.text.weight.medium)
+                    .color(t.colors.text_muted)
+                    .fill(if dark {
+                        Color::WHITE.with_alpha(0.09)
+                    } else {
+                        Color::BLACK.with_alpha(0.06)
+                    }),
+            );
+        }
+        if let Some(chord) = r.hint {
+            row = row.child(
+                text(chord)
+                    .font_size(t.text.xs.size)
+                    .color(quiet(t.colors.text_body)),
+            );
+        }
+        if r.submenu {
+            row = row.child(
+                icon(Builtin::ChevronRight)
+                    .size(12.0)
+                    .color(quiet(t.colors.text_strong))
+                    .el(),
+            );
+        }
+        row
     }
 }
 
-/// The look of a line that holds the focus: what a menu or a list shows as the item under the
-/// pointer or the arrow keys.
-fn line<S>(cx: &Cx, key: &str, role: Role, label: &str) -> El<S> {
-    let t = cx.theme();
-    let on = cx.is_focused(key);
-    row()
-        .key(key)
-        .role(role)
-        .label(label)
+/// The row a look draws, made one the keys and tools can find.
+fn drawn<S>(cx: &Cx, look: &dyn PopupLook<S>, r: PopupRow<'_>) -> El<S> {
+    let row = look
+        .row(cx, r)
+        .key(r.key)
+        .role(r.role)
         .focusable()
         .focus_ring(Color::TRANSPARENT)
-        .align(Align::Center)
-        .gap(t.spacing.s2)
-        .pad_xy(t.spacing.s2 + 2.0, t.spacing.s1 + 2.0)
-        .radius(t.radii.small)
-        .fill(if on {
-            menu_focus_fill(t)
-        } else {
-            Color::TRANSPARENT
-        })
-        .pressed_scale(0.98)
-        .animate(Motion::ease(t.motion.fast))
+        .disabled(r.disabled);
+    match r.badge {
+        Some(b) => row.label(cx.format(key::LABEL_STATUS, &[("label", &r.label), ("status", &b)])),
+        None => row.label(r.label),
+    }
 }
 
 /// A menu: a list of items that opens against the element keyed `anchor`. Return it where the
@@ -244,13 +407,14 @@ pub fn menu<S: 'static>(
     items: Vec<MenuItem<S>>,
     close: impl Fn(&mut S) + 'static,
 ) -> El<S> {
-    El::from_raw(menu_at_raw(
+    menu_with(
         cx,
-        key.into(),
-        Opens::Under(anchor.into()),
-        items.into_iter().map(|i| i.raw).collect(),
-        Rc::new(move |s, _| close(downcast_mut::<S>(s))),
-    ))
+        &PlainLook,
+        key,
+        MenuAt::Under(anchor.into()),
+        items,
+        move |s, _| close(s),
+    )
 }
 
 /// A menu that opens at a point in the window, its top left corner there (it moves as far as it
@@ -264,238 +428,182 @@ pub fn context_menu<S: 'static>(
     items: Vec<MenuItem<S>>,
     close: impl Fn(&mut S) + 'static,
 ) -> El<S> {
-    El::from_raw(menu_at_raw(
+    menu_with(
         cx,
-        key.into(),
-        Opens::At(at),
-        items.into_iter().map(|i| i.raw).collect(),
-        Rc::new(move |s, _| close(downcast_mut::<S>(s))),
-    ))
+        &PlainLook,
+        key,
+        MenuAt::Point(at),
+        items,
+        move |s, _| close(s),
+    )
 }
 
 /// What a menu opens against.
-pub(crate) enum Opens {
+#[derive(Clone, Debug, PartialEq)]
+pub enum MenuAt {
     /// Under the element with this key.
     Under(Key),
     /// At a point in the window.
-    At(Point),
+    Point(Point),
 }
 
-/// The non-generic menu builder shared by `menu`, `context_menu`, and runtime auto-menus.
-pub(crate) fn menu_at_raw(
+/// A [`menu`] or a [`context_menu`] drawn by `look`. It does what they do; `close` is given the
+/// [`Act`] too. Its items are keyed `<key>:<n>`, and those of the submenu of an item
+/// `<item>:sub:<n>`.
+pub fn menu_with<S: 'static>(
     cx: &Cx,
+    look: &dyn PopupLook<S>,
+    key: impl Into<Key>,
+    at: MenuAt,
+    items: Vec<MenuItem<S>>,
+    close: impl Fn(&mut S, &mut Act) + 'static,
+) -> El<S> {
+    menu_el(
+        cx,
+        look,
+        key.into(),
+        at,
+        items.into_iter().map(|i| i.raw).collect(),
+        Rc::new(move |s, a| close(downcast_mut::<S>(s), a)),
+    )
+}
+
+/// The menu itself, shared by [`menu_with`] and the menus the runtime opens by itself.
+pub(crate) fn menu_el<S: 'static>(
+    cx: &Cx,
+    look: &dyn PopupLook<S>,
     key: Key,
-    opens: Opens,
+    at: MenuAt,
     items: Vec<RawMenuItem>,
     close: Handler,
-) -> RawEl {
-    let list = overlay::<()>()
+) -> El<S> {
+    let under = Placement::default().side(Side::Bottom).cross(Cross::Start);
+    let list = overlay()
         .key(key.clone())
         .role(Role::Menu)
         .arrow_nav(Nav::Vertical)
         .press_through(true);
-    let list = match opens {
-        Opens::Under(anchor) => list.anchor(anchor).placement(
-            Placement::default()
-                .side(Side::Bottom)
-                .cross(Cross::Start)
-                .gap(4.0),
+    let (kind, list) = match at {
+        MenuAt::Under(anchor) => (
+            PopupKind::Menu,
+            list.anchor(anchor).placement(under.gap(4.0)),
         ),
-        Opens::At(at) => list.anchor_rect(Rect::new(at.x, at.y, 0.0, 0.0)).placement(
-            Placement::default()
-                .side(Side::Bottom)
-                .cross(Cross::Start)
-                .gap(0.0),
+        MenuAt::Point(at) => (
+            PopupKind::ContextMenu,
+            list.anchor_rect(Rect::new(at.x, at.y, 0.0, 0.0))
+                .placement(under.gap(0.0)),
         ),
     };
-    let mut raw = list
-        .child(El::from_raw(menu_panel(cx, key.as_str(), items, &close)))
-        .into_raw();
-    raw.props
+    let rows = menu_rows(cx, look, key.as_str(), items, &close);
+    let mut list = look.surface(cx, kind, list, rows);
+    list.raw
+        .props
         .overlay
         .as_deref_mut()
-        .expect("overlay")
+        .expect("a look returns the overlay it was given")
         .on_dismiss = Some(close);
-    raw
+    list
 }
 
-/// The room a menu item's picture has, so that the words line up whether or not any item has
-/// one.
-const ICON_SLOT: f32 = 16.0;
-
-/// The panel of one level of a menu: the items of `items`, keyed `<prefix>:<n>`, with the
+/// The column of one level of a menu: the items of `items`, keyed `<prefix>:<n>`, with the
 /// submenus they open written inside them.
-fn menu_panel(cx: &Cx, prefix: &str, items: Vec<RawMenuItem>, close: &Handler) -> RawEl {
-    let t = cx.theme();
-    let have_lead = items
+fn menu_rows<S: 'static>(
+    cx: &Cx,
+    look: &dyn PopupLook<S>,
+    prefix: &str,
+    items: Vec<RawMenuItem>,
+    close: &Handler,
+) -> El<S> {
+    let lead = items
         .iter()
-        .any(|i| i.checked == Some(true) || i.icon.is_some());
-    let mut shown = Vec::new();
+        .any(|i| i.checked.is_some() || i.icon.is_some());
+    let mut shown = Vec::with_capacity(items.len());
     for (i, item) in items.into_iter().enumerate() {
         if item.separator {
-            shown.push(
-                col::<()>()
-                    .pad_xy(0.0, t.spacing.s1)
-                    .child(el().h(1.0).fill(t.colors.line)),
-            );
+            shown.push(look.separator(cx));
             continue;
         }
         if item.heading {
-            shown.push(
-                text(item.label)
-                    .role(Role::Heading)
-                    .pad_xy(t.spacing.s2 + 2.0, t.spacing.s1)
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.semibold)
-                    .color(t.colors.text_muted),
-            );
+            shown.push(look.heading(cx, &item.label, lead));
             continue;
         }
-        let ikey = format!("{prefix}:{i}");
+        let ikey = Key::from(format!("{prefix}:{i}"));
         let sub_key = format!("{ikey}:sub");
         let has_sub = item.submenu.is_some();
-        let first = item.submenu.as_ref().and_then(|subs| {
-            subs.iter()
-                .position(RawMenuItem::focusable)
-                .map(|j| Key::from(format!("{sub_key}:{j}")))
-        });
-        let on = cx.is_focused(&ikey) || (has_sub && cx.focus_within(&sub_key));
-        let name = match &item.badge {
-            Some(b) => cx.format(key::LABEL_STATUS, &[("label", &item.label), ("status", b)]),
-            None => item.label.clone(),
-        };
-        let active_bg = if item.danger {
-            t.colors
-                .danger
-                .with_alpha(if t.scheme.is_dark() { 0.16 } else { 0.10 })
-        } else {
-            menu_focus_fill(t)
-        };
-        let mut row = line::<()>(cx, &ikey, Role::MenuItem, &name)
-            .disabled(item.disabled)
-            .fill(if on { active_bg } else { Color::TRANSPARENT });
-        let ink = if item.disabled {
-            t.colors.text_faint
-        } else if item.danger {
-            t.colors.danger
-        } else {
-            t.colors.text_strong
-        };
-        if have_lead {
-            let lead = if item.checked == Some(true) {
-                icon(Builtin::Check).size(CHECK_SLOT - 2.0).color(ink).el()
-            } else if let Some(g) = item.icon {
-                icon(g)
-                    .size(ICON_SLOT - 2.0)
-                    .color(if item.danger {
-                        ink
-                    } else if on {
-                        t.colors.text_strong
-                    } else {
-                        t.colors.text_muted
-                    })
-                    .el()
-            } else {
-                el()
-            };
-            row = row.child(lead.w(ICON_SLOT).h(ICON_SLOT).center());
-        }
-        row = row.child(
-            text(item.label.clone())
-                .font_size(t.text.menu)
-                .color(ink)
-                .grow(1.0),
+        let mut row = drawn(
+            cx,
+            look,
+            PopupRow {
+                key: ikey.as_str(),
+                label: &item.label,
+                role: Role::MenuItem,
+                icon: item.icon.as_ref(),
+                hint: item.shortcut.as_deref(),
+                badge: item.badge.as_deref(),
+                checked: item.checked,
+                danger: item.danger,
+                disabled: item.disabled,
+                submenu: has_sub,
+                lead,
+                lit: has_sub && cx.focus_within(&sub_key),
+            },
         );
-        if let Some(badge) = item.badge {
-            row = row.child(
-                text(badge)
-                    .pad_xy(6.0, 2.0)
-                    .radius(t.radii.pill)
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.medium)
-                    .color(t.colors.text_muted)
-                    .fill(if t.scheme.is_dark() {
-                        Color::WHITE.with_alpha(0.09)
-                    } else {
-                        Color::BLACK.with_alpha(0.06)
-                    }),
-            );
-        }
-        if let Some(chord) = item.shortcut {
-            row = row.child(text(chord).font_size(t.text.xs.size).color(if on {
-                t.colors.text_body
-            } else {
-                t.colors.text_muted
-            }));
-        }
-        if has_sub {
-            row = row.child(
-                icon(Builtin::ChevronRight)
-                    .size(12.0)
-                    .color(if on {
-                        t.colors.text_strong
-                    } else {
-                        t.colors.text_muted
-                    })
-                    .el(),
-            );
-        }
         if let Some(checked) = item.checked {
-            row = row.role(Role::MenuItem).checked(checked);
+            row = row.checked(checked);
         }
         if !item.disabled {
-            let hover_key = Key::from(ikey.clone());
-            row.raw.props.on_hover = Some(Rc::new(move |_, a, over| {
+            let hover_key = ikey.clone();
+            row = row.on_hover_with(move |_, a, over| {
+                // The focus moves; a view that asks where it is runs again for that.
+                a.view_unchanged();
                 if over {
                     a.menu_hover(hover_key.clone(), has_sub);
                 }
-            }));
+            });
         }
         if let Some(subs) = item.submenu {
-            let open_key = Key::from(ikey.clone());
-            let back = Key::from(ikey.clone());
-            let go = first.clone();
-            row = row.has_popup(Popup::Menu).expanded(false);
-            row.raw.props.on_key = Some(Rc::new(move |_, a, ev| {
-                let m = ev.mods;
-                let forward = if a.rtl() { "ArrowLeft" } else { "ArrowRight" };
-                if ev.key != forward || m.shift || m.ctrl || m.alt || m.cmd {
-                    return false;
-                }
-                a.menu_open(open_key.clone(), go.clone());
-                true
-            }));
-            let go = first.clone();
-            let open_key = Key::from(ikey.clone());
-            row.raw.props.on_press = Some(Rc::new(move |_, a| {
-                a.menu_open(open_key.clone(), go.clone())
-            }));
-            let panel = menu_panel(cx, &sub_key, subs, close);
-            let mut sub = overlay::<()>()
+            let first = subs
+                .iter()
+                .position(RawMenuItem::focusable)
+                .map(|j| Key::from(format!("{sub_key}:{j}")));
+            let (open_key, go) = (ikey.clone(), first.clone());
+            let press_key = ikey.clone();
+            let back = ikey.clone();
+            let sub = overlay()
                 .key(sub_key.as_str())
                 .role(Role::Menu)
                 .label(item.label)
-                .submenu_of(ikey.as_str())
+                .submenu_of(ikey.clone())
                 .arrow_nav(Nav::Vertical)
-                .anchor(ikey.as_str())
+                .anchor(ikey)
                 .placement(
                     Placement::default()
                         .side(Side::End)
                         .cross(Cross::Start)
                         .gap(2.0),
                 )
-                .child(El::from_raw(panel));
-            sub.raw.props.on_key = Some(Rc::new(move |_, a, ev| {
-                let m = ev.mods;
-                let backward = if a.rtl() { "ArrowRight" } else { "ArrowLeft" };
-                let plain = !(m.shift || m.ctrl || m.alt || m.cmd);
-                if plain && (ev.key == backward || ev.key == "Escape") {
-                    a.menu_close(back.clone(), true);
-                    return true;
-                }
-                false
-            }));
-            row = row.child(sub);
+                .on_key_with(move |_, a, ev: &KeyEvent| {
+                    let backward = if a.rtl() { "ArrowRight" } else { "ArrowLeft" };
+                    if plain(ev) && (ev.key == backward || ev.key == "Escape") {
+                        a.menu_close(back.clone(), true);
+                        return true;
+                    }
+                    false
+                });
+            let rows = menu_rows(cx, look, &sub_key, subs, close);
+            row = row
+                .has_popup(Popup::Menu)
+                .expanded(false)
+                .on_key_with(move |_, a, ev: &KeyEvent| {
+                    let forward = if a.rtl() { "ArrowLeft" } else { "ArrowRight" };
+                    if ev.key != forward || !plain(ev) {
+                        return false;
+                    }
+                    a.menu_open(open_key.clone(), go.clone());
+                    true
+                })
+                .on_press_with(move |_, a| a.menu_open(press_key.clone(), first.clone()))
+                .child(look.surface(cx, PopupKind::Submenu, sub, rows));
         } else {
             let shut = Rc::clone(close);
             let action = item.on_press;
@@ -508,7 +616,13 @@ fn menu_panel(cx: &Cx, prefix: &str, items: Vec<RawMenuItem>, close: &Handler) -
         }
         shown.push(row);
     }
-    panel::<()>(cx).children(shown).into_raw()
+    col().children(shown)
+}
+
+/// A key with no modifier held.
+fn plain(ev: &KeyEvent) -> bool {
+    let m = ev.mods;
+    !(m.shift || m.ctrl || m.alt || m.cmd)
 }
 
 /// One line of a [`select`]: an option, with its text and whether it can be chosen (a `&str` or a
@@ -561,6 +675,11 @@ impl SelectOption {
         self.disabled = disabled;
         self
     }
+
+    /// The words of the option or of the heading; empty for a separator.
+    pub fn label(&self) -> &str {
+        &self.label
+    }
 }
 
 impl From<&str> for SelectOption {
@@ -603,9 +722,6 @@ impl SelectState {
     }
 }
 
-type ToggleFn<S> = Rc<dyn Fn(&mut S, bool)>;
-type ChooseFn<S> = Rc<dyn Fn(&mut S, usize)>;
-
 /// A select: a button that shows the chosen option and opens a list of the `options` against
 /// itself. `state` carries whether the list is open and the position of the chosen option.
 /// `on_open` is called with the state to go to: when the button is pressed, and when the list
@@ -622,17 +738,12 @@ pub fn select<S: 'static, O: Into<SelectOption>>(
     on_open: impl Fn(&mut S, bool) + 'static,
     on_choose: impl Fn(&mut S, usize) + 'static,
 ) -> El<S> {
-    let SelectState { selected, open } = state;
     let t = cx.theme();
-    let key: Key = key.into();
     let options: Vec<SelectOption> = options.into_iter().map(Into::into).collect();
-    let on_open: ToggleFn<S> = Rc::new(on_open);
-    let on_choose: ChooseFn<S> = Rc::new(on_choose);
-    let shown = selected
+    let shown = state
+        .selected
         .and_then(|i| options.get(i))
         .map(|o| o.label.as_str());
-    let toggle = Rc::clone(&on_open);
-    let arrows = Rc::clone(&on_open);
     let hover_bg = if t.scheme.is_dark() {
         t.colors.raised.mix(Color::WHITE, 0.065)
     } else {
@@ -643,11 +754,9 @@ pub fn select<S: 'static, O: Into<SelectOption>>(
     } else {
         t.colors.raised.mix(Color::BLACK, 0.10)
     };
-    let mut trigger = row()
-        .key(key.clone())
-        .role(Role::ComboBox)
+    let trigger = row()
+        .key(key)
         .label(shown.unwrap_or(placeholder))
-        .expanded(open)
         .focusable()
         .focus_ring(t.colors.focus_ring)
         .cursor(weft_platform::Cursor::Pointer)
@@ -677,7 +786,40 @@ pub fn select<S: 'static, O: Into<SelectOption>>(
                 .size(14.0)
                 .color(t.colors.text_muted)
                 .el(),
-        )
+        );
+    select_with(cx, &PlainLook, trigger, options, state, on_open, on_choose)
+}
+
+/// A [`select`] whose button is the app's own and whose list is drawn by `look`. `trigger` is
+/// any element with a key, a label that says what is chosen and the keyboard focus; it is made
+/// the button of the list: it gets the role `Role::ComboBox`, the expanded state, and the press
+/// and the arrow keys that open the list. The list is keyed `<key>:list` and its options, with
+/// headings and separators counted, `<key>:list:<n>`.
+///
+/// Panics when `trigger` has no key.
+pub fn select_with<S: 'static>(
+    cx: &Cx,
+    look: &dyn PopupLook<S>,
+    trigger: El<S>,
+    options: Vec<SelectOption>,
+    state: SelectState,
+    on_open: impl Fn(&mut S, bool) + 'static,
+    on_choose: impl Fn(&mut S, usize) + 'static,
+) -> El<S> {
+    let SelectState { selected, open } = state;
+    let key = trigger
+        .raw
+        .props
+        .key
+        .clone()
+        .expect("the button of a select has a key");
+    let on_open = Rc::new(on_open);
+    let toggle = Rc::clone(&on_open);
+    let arrows = Rc::clone(&on_open);
+    let trigger = trigger
+        .role(Role::ComboBox)
+        .expanded(open)
+        .has_popup(Popup::ListBox)
         .on_press(move |s| toggle(s, !open))
         .on_key(move |s, ev: &KeyEvent| {
             if !open && matches!(ev.key.as_str(), "ArrowDown" | "ArrowUp") {
@@ -686,88 +828,81 @@ pub fn select<S: 'static, O: Into<SelectOption>>(
             }
             false
         });
-    if open {
-        let list_key = format!("{}:list", key.as_str());
-        let dismiss = Rc::clone(&on_open);
-        let mut list = overlay()
-            .key(list_key.as_str())
-            .role(Role::ListBox)
-            .anchor(key.clone())
-            .placement(
-                Placement::default()
-                    .side(Side::Bottom)
-                    .cross(Cross::Start)
-                    .gap(4.0),
-            )
-            .arrow_nav(Nav::Vertical)
-            .match_anchor_width()
-            .on_dismiss(move |s| dismiss(s, false));
-        if let Some(i) = selected {
-            list = list.initial_focus(format!("{list_key}:{i}"));
-        }
-        let mut rows = Vec::new();
-        for (i, option) in options.iter().enumerate() {
-            match option.kind {
-                SelectKind::Separator => {
-                    rows.push(
-                        col()
-                            .pad_xy(0.0, t.spacing.s1)
-                            .child(el().role(Role::Separator).h(1.0).fill(t.colors.line)),
-                    );
-                    continue;
-                }
-                SelectKind::Heading => {
-                    rows.push(
-                        text(option.label.clone())
-                            .role(Role::Heading)
-                            .pad_xy(t.spacing.s3, t.spacing.s1)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.semibold)
-                            .color(t.colors.text_muted),
-                    );
-                    continue;
-                }
-                SelectKind::Option => {}
-            }
-            let okey = format!("{list_key}:{i}");
-            let ink = if option.disabled {
-                t.colors.text_faint
-            } else {
-                t.colors.text_strong
-            };
-            let mark = if selected == Some(i) {
-                icon(Builtin::Check).size(CHECK_SLOT - 2.0).color(ink).el()
-            } else {
-                el()
-            };
-            let mut item = line::<S>(cx, &okey, Role::Option, &option.label)
-                .selected(selected == Some(i))
-                .disabled(option.disabled)
-                .child(mark.w(CHECK_SLOT).h(CHECK_SLOT).center())
-                .child(
-                    text(option.label.clone())
-                        .font_size(t.text.select)
-                        .color(ink)
-                        .grow(1.0),
-                );
-            if !option.disabled {
-                let choose = Rc::clone(&on_choose);
-                let close = Rc::clone(&on_open);
-                let hover_key = okey.clone();
-                item = item
-                    .on_hover_with(move |_, a, over| {
-                        if over {
-                            a.focus(hover_key.as_str());
-                        }
-                    })
-                    .on_press(move |s| {
-                        close(s, false);
-                        choose(s, i);
-                    });
-            }
-            rows.push(item);
-        }
-        trigger = trigger.child(list.child(panel::<S>(cx).children(rows)));
+    if !open {
+        return trigger;
     }
-    trigger
+    let list_key = format!("{key}:list");
+    let dismiss = Rc::clone(&on_open);
+    let mut list = overlay()
+        .key(list_key.as_str())
+        .role(Role::ListBox)
+        .anchor(key)
+        .placement(
+            Placement::default()
+                .side(Side::Bottom)
+                .cross(Cross::Start)
+                .gap(4.0),
+        )
+        .arrow_nav(Nav::Vertical)
+        .match_anchor_width()
+        .on_dismiss(move |s| dismiss(s, false));
+    if let Some(i) = selected {
+        list = list.initial_focus(format!("{list_key}:{i}"));
+    }
+    let on_choose = Rc::new(on_choose);
+    let mut rows = Vec::with_capacity(options.len());
+    for (i, option) in options.iter().enumerate() {
+        match option.kind {
+            SelectKind::Separator => {
+                rows.push(look.separator(cx));
+                continue;
+            }
+            SelectKind::Heading => {
+                rows.push(look.heading(cx, &option.label, true));
+                continue;
+            }
+            SelectKind::Option => {}
+        }
+        let okey = Key::from(format!("{list_key}:{i}"));
+        let chosen = selected == Some(i);
+        let mut row = drawn(
+            cx,
+            look,
+            PopupRow {
+                key: okey.as_str(),
+                label: &option.label,
+                role: Role::Option,
+                icon: None,
+                hint: None,
+                badge: None,
+                checked: Some(chosen),
+                danger: false,
+                disabled: option.disabled,
+                submenu: false,
+                lead: true,
+                lit: chosen,
+            },
+        )
+        .selected(chosen);
+        if !option.disabled {
+            let choose = Rc::clone(&on_choose);
+            let close = Rc::clone(&on_open);
+            row = row
+                .on_hover_with(move |_, a, over| {
+                    // The arrow keys go on from the row the pointer is on; a view that asks
+                    // where the focus is runs again for that.
+                    a.view_unchanged();
+                    if over {
+                        a.focus(okey.clone());
+                    }
+                })
+                .on_press(move |s| {
+                    close(s, false);
+                    choose(s, i);
+                });
+        }
+        rows.push(row);
+    }
+    let list = look.surface(cx, PopupKind::Select, list, col().children(rows));
+    trigger.controls(list_key).child(list)
 }

@@ -2,22 +2,14 @@
 
 use std::rc::Rc;
 
-use weft::{Cross, Cx, El, Key, KeyEvent, Nav, Placement, Role, Side, col, overlay, text};
+use weft::{Cx, El, Key, SelectOption, SelectState, select_with, text};
 
-use crate::divider::Divider;
 use crate::input_shell::InputShell;
 use crate::look::{input_font_size, pressable};
-use crate::option_row::{OptionHeading, OptionRow, menu_surface};
+use crate::popup_look::KitLook;
 
 type OpenHandler<S> = Rc<dyn Fn(&mut S, bool)>;
 type ChooseHandler<S> = Rc<dyn Fn(&mut S, usize)>;
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-enum Entry {
-    Option { label: String, disabled: bool },
-    Heading(String),
-    Separator,
-}
 
 /// A select: a button that shows the chosen option and opens a list of options against it, which
 /// can be grouped under headings and lines. The keys, the typing of a letter, and the way it
@@ -28,7 +20,7 @@ enum Entry {
 pub struct Select<S> {
     key: Key,
     placeholder: String,
-    entries: Vec<Entry>,
+    entries: Vec<SelectOption>,
     /// The entry of each option, by the option's place.
     options: Vec<usize>,
     selected: Option<usize>,
@@ -54,10 +46,8 @@ impl<S: 'static> Select<S> {
 
     fn push(&mut self, label: impl Into<String>, disabled: bool) {
         self.options.push(self.entries.len());
-        self.entries.push(Entry::Option {
-            label: label.into(),
-            disabled,
-        });
+        self.entries
+            .push(SelectOption::new(label).disabled(disabled));
     }
 
     /// An option.
@@ -74,7 +64,7 @@ impl<S: 'static> Select<S> {
 
     /// A line between what came before and what comes after.
     pub fn separator(mut self) -> Self {
-        self.entries.push(Entry::Separator);
+        self.entries.push(SelectOption::separator());
         self
     }
 
@@ -85,9 +75,9 @@ impl<S: 'static> Select<S> {
         options: impl IntoIterator<Item = O>,
     ) -> Self {
         if !self.entries.is_empty() {
-            self.entries.push(Entry::Separator);
+            self.entries.push(SelectOption::separator());
         }
-        self.entries.push(Entry::Heading(heading.into()));
+        self.entries.push(SelectOption::heading(heading));
         for o in options {
             self.push(o, false);
         }
@@ -123,26 +113,17 @@ impl<S: 'static> Select<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let selected_entry = self.selected.and_then(|i| self.options.get(i).copied());
-        let shown = selected_entry.and_then(|idx| match self.entries.get(idx) {
-            Some(Entry::Option { label, .. }) => Some(label.as_str()),
-            _ => None,
-        });
-        let open = self.open;
-        let on_open: OpenHandler<S> = self.on_open.unwrap_or_else(|| Rc::new(|_, _| {}));
-        let on_choose: ChooseHandler<S> = self.on_choose.unwrap_or_else(|| Rc::new(|_, _| {}));
-        let toggle = Rc::clone(&on_open);
-        let arrows = Rc::clone(&on_open);
-
+        let selected = self.selected.and_then(|i| self.options.get(i).copied());
+        let shown = selected.map(|i| self.entries[i].label());
+        let words = shown.unwrap_or(&self.placeholder);
         let trigger = InputShell::new()
-            .key(self.key.clone())
-            .role(Role::ComboBox)
-            .label(shown.unwrap_or(&self.placeholder))
-            .focused(open)
+            .key(self.key)
+            .label(words)
+            .focused(self.open)
             .gap(t.spacing.s2)
             .text_inset(0.0)
             .child(
-                text(shown.unwrap_or(&self.placeholder))
+                text(words)
                     .font_size(input_font_size(t))
                     .color(if shown.is_some() {
                         c.text_strong
@@ -152,95 +133,27 @@ impl<S: 'static> Select<S> {
                     .grow(1.0),
             )
             .chevron()
-            .build(cx)
-            .expanded(open)
-            .has_popup(weft::Popup::ListBox)
-            .on_press(move |s| toggle(s, !open))
-            .on_key(move |s, ev: &KeyEvent| {
-                if !open && matches!(ev.key.as_str(), "ArrowDown" | "ArrowUp") {
-                    arrows(s, true);
-                    return true;
+            .build(cx);
+        let (on_open, on_choose, options) = (self.on_open, self.on_choose, self.options);
+        select_with(
+            cx,
+            &KitLook,
+            pressable(t, trigger, false),
+            self.entries,
+            SelectState::new(selected, self.open),
+            move |s, open| {
+                if let Some(f) = &on_open {
+                    f(s, open);
                 }
-                false
-            });
-        let mut trigger = pressable(t, trigger, false);
-
-        if open {
-            let list_key = format!("{}:list", self.key.as_str());
-            let dismiss = Rc::clone(&on_open);
-            let mut list = menu_surface(t, overlay())
-                .hover_group()
-                .key(list_key.as_str())
-                .role(Role::ListBox)
-                .anchor(self.key.clone())
-                .placement(
-                    Placement::default()
-                        .side(Side::Bottom)
-                        .cross(Cross::Start)
-                        .gap(4.0),
-                )
-                .arrow_nav(Nav::Vertical)
-                .match_anchor_width()
-                .on_dismiss(move |s| dismiss(s, false));
-            if let Some(entry_idx) = selected_entry {
-                list = list.initial_focus(format!("{list_key}:{entry_idx}"));
-            }
-
-            let mut rows = Vec::new();
-            for (i, entry) in self.entries.iter().enumerate() {
-                match entry {
-                    Entry::Separator => {
-                        rows.push(
-                            col()
-                                .pad_xy(0.0, t.spacing.s1)
-                                .child(Divider::horizontal().build(cx).role(Role::Separator)),
-                        );
-                    }
-                    Entry::Heading(label) => {
-                        rows.push(OptionHeading::new(label.clone()).lead_slot(true).build(cx));
-                    }
-                    Entry::Option { label, disabled } => {
-                        let okey = format!("{list_key}:{i}");
-                        let is_selected = selected_entry == Some(i);
-                        // The chosen option has the list's one light at rest; the row under the
-                        // pointer or the keyboard takes it while it is there.
-                        let mut item = OptionRow::new(okey.as_str(), label.clone())
-                            .selected(is_selected)
-                            .check(is_selected)
-                            .lead_slot(true)
-                            .in_menu(true)
-                            .highlighted(is_selected)
-                            .focusable(true)
-                            .disabled(*disabled);
-                        if !*disabled {
-                            let opt_pos = self.options.iter().position(|&e| e == i);
-                            let choose = Rc::clone(&on_choose);
-                            let close = Rc::clone(&on_open);
-                            let hover_key = okey.clone();
-                            item = item
-                                .on_hover(move |_, a, over| {
-                                    // The arrow keys go on from the row the pointer is on; the
-                                    // view does not read where the focus is.
-                                    if over {
-                                        a.focus(hover_key.as_str());
-                                    }
-                                    a.view_unchanged();
-                                })
-                                .on_press(move |s, _| {
-                                    close(s, false);
-                                    if let Some(pos) = opt_pos {
-                                        choose(s, pos);
-                                    }
-                                });
-                        }
-                        let item = item.build(cx);
-                        rows.push(item);
-                    }
+            },
+            // The list counts its headings and lines; the app counts the options alone.
+            move |s, entry| {
+                if let Some(f) = &on_choose
+                    && let Ok(i) = options.binary_search(&entry)
+                {
+                    f(s, i);
                 }
-            }
-            let panel = col().children(rows);
-            trigger = trigger.controls(list_key).child(list.child(panel));
-        }
-        trigger
+            },
+        )
     }
 }

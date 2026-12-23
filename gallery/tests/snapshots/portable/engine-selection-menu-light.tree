@@ -226,7 +226,7 @@ generic @0,0,1140,848 sel={"anchor":{"offset":18,"path":"content > content-scrol
    menuitem #weft-context-menu:0 @875,248,239.93,28 lb="Copy" foc tab
     text @885,254,219.93,16 t="Copy"
    generic @875,276,239.93,9
-    generic @875,280,239.93,1
+    separator @875,280,239.93,1
    menuitem #weft-context-menu:2 @875,285,239.93,28 lb="Look Up “on keep its place while …”" tab
     text @885,291,219.93,16 t="Look Up “on keep its place while …”"
    menuitem #weft-context-menu:3 @875,313,239.93,28 lb="Share…" tab

@@ -17,7 +17,7 @@ use crate::el::{ContextEvent, KeyEvent, RawEl};
 use crate::field::Intent;
 use crate::image::Picture;
 use crate::keep::NodeId;
-use crate::popup::{Opens, RawMenuItem, menu_at_raw};
+use crate::popup::{MenuAt, PlainLook, RawMenuItem, menu_el};
 use crate::rich::LinkHandler;
 use crate::strings::key;
 use crate::trace::Why;
@@ -385,13 +385,15 @@ impl RuntimeCore {
             Target::Picture(picture) => (OTHER_KEY, key::IMAGE, picture_items(&cx, picture)),
             Target::Text(text) => (OTHER_KEY, key::TEXT_MENU, self.text_items(&cx, text)),
         };
-        let mut raw = menu_at_raw(
+        let mut raw = menu_el::<()>(
             &cx,
+            &PlainLook,
             menu_key.into(),
-            Opens::At(m.at),
+            MenuAt::Point(m.at),
             items,
             Rc::new(|_, a| a.close_context_menu()),
-        );
+        )
+        .into_raw();
         raw.props.label = Some(cx.text(name).to_string());
         Some(raw)
     }

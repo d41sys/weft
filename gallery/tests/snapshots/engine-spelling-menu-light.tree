@@ -162,7 +162,7 @@ generic @0,0,1140,808 hov
    menuitem #weft-field-menu:0 @315,203,150,28 lb="The" foc tab
     text @325,209,130,16 t="The"
    generic @315,231,150,9
-    generic @315,235,150,1
+    separator @315,235,150,1
    menuitem #weft-field-menu:2 @315,240,150,28 lb="Cut" dis
     text @325,246,104.3,16 t="Cut" dis
     text @437.3,247.5,17.7,13 t="⌘X" dis
@@ -173,7 +173,7 @@ generic @0,0,1140,808 hov
     text @325,302,104.35,16 t="Paste"
     text @437.35,303.5,17.65,13 t="⌘V"
    generic @315,324,150,9
-    generic @315,328,150,1
+    separator @315,328,150,1
    menuitem #weft-field-menu:6 @315,333,150,28 lb="Select All" tab
     text @325,339,104.35,16 t="Select All"
     text @437.35,340.5,17.65,13 t="⌘A"

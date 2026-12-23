@@ -177,6 +177,7 @@ mod persona;
 mod popconfirm;
 mod popover;
 mod popup_list;
+mod popup_look;
 mod pr_review;
 mod progress;
 mod prompt_grid;

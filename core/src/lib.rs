@@ -185,7 +185,10 @@ pub use motion::{Repeat, Transition};
 pub use nav::Nav;
 pub use overlay::overlay;
 pub use place::{Cross, Placed, Placement, Side, centered, place};
-pub use popup::{MenuItem, SelectOption, SelectState, context_menu, menu, select};
+pub use popup::{
+    MenuAt, MenuItem, PopupKind, PopupLook, PopupRow, SelectOption, SelectState, context_menu,
+    menu, menu_with, select, select_with,
+};
 pub use proxy::Proxy;
 pub use rich::{Family, LinkHover, Span, inline_box, inline_image, rich, span};
 pub use runtime::{AppRequest, FindStatus, FoundMatch, HotKeyId, Memory, Runtime, RuntimeCore};

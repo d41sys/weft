@@ -184,7 +184,7 @@ generic @0,0,1140,808
     text @422.61,277,107.19,16 t="Paste"
     text @537.8,278,14.81,14 t="⌘V"
    generic @412.61,299,150,9
-    generic @412.61,303,150,1
+    separator @412.61,303,150,1
    menuitem #weft-field-menu:4 @412.61,308,150,28 lb="Select All" tab
     text @422.61,314,107.19,16 t="Select All"
     text @537.8,315,14.81,14 t="⌘A"
