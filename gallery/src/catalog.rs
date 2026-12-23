@@ -2052,6 +2052,38 @@ pub static ENTRIES: &[Entry] = &[
     ),
     // Effects
     e(
+        "dissolve",
+        "Dissolve",
+        Group::Effects,
+        "An element that comes apart when it goes: dust, embers, broken glass and more.",
+        "dissolve disappear dust burn shatter exit",
+        &["Dissolve"],
+    ),
+    e(
+        "picture-fx",
+        "PictureFx",
+        Group::Effects,
+        "What it holds seen another way: halftone, dither, ribbed glass, an old screen.",
+        "filter halftone dither pixel duotone crt",
+        &["PictureFx"],
+    ),
+    e(
+        "live-backdrop",
+        "LiveBackdrop",
+        Group::Effects,
+        "Backgrounds that live: aurora, pond, terrain, fire, stars.",
+        "background shader aurora clouds stars galaxy",
+        &["LiveBackdrop"],
+    ),
+    e(
+        "letter-backdrop",
+        "LetterBackdrop",
+        Group::Effects,
+        "A background of small letters: rain, tide, vortex, eclipse.",
+        "background ascii letters matrix",
+        &["LetterBackdrop"],
+    ),
+    e(
         "effect",
         "Effect",
         Group::Effects,
