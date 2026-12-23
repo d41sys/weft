@@ -927,6 +927,8 @@ pub static ENTRIES: &[Entry] = &[
         "Things seen from above a corner, in three shades of one colour.",
         "isometric picture server laptop cubes city chart database layers phone network",
         &["IsoScene"],
+    ),
+    e(
         "file-icon",
         "File icon",
         Group::Content,
@@ -2694,6 +2696,8 @@ pub static ENTRIES: &[Entry] = &[
         "A text area with a count that warns near its limit and never blocks typing.",
         "textarea limit counter characters",
         &["LimitedTextArea"],
+    ),
+    e(
         "image-cropper",
         "Image cropper",
         Group::FormControls,
