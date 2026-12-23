@@ -32,6 +32,7 @@ press nav:/blocks/quote-wall
 settle
 expect page-quote-wall w > 500
 snapshot library-quote-wall-light
+tick 3000
 
 # review-score
 size 1100 900
@@ -145,6 +146,7 @@ press nav:/blocks/sale-countdown
 settle
 expect page-sale-countdown w > 500
 snapshot library-sale-countdown-light
+tick 2100
 
 # payment-card
 size 1100 1100
