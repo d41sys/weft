@@ -615,6 +615,8 @@ pub static ENTRIES: &[Entry] = &[
         "A product label: name, price and barcode.",
         "price tag shelf product",
         &["BarcodeLabel"],
+    ),
+    e(
         "time-ago",
         "TimeAgo",
         Group::Content,
@@ -2094,6 +2096,8 @@ pub static ENTRIES: &[Entry] = &[
         "A face that goes from sad to glad along a slider.",
         "feeling face emotion feedback slider",
         &["MoodPicker"],
+    ),
+    e(
         "month-picker",
         "MonthPicker",
         Group::FormControls,
