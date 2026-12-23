@@ -157,7 +157,7 @@ pub(crate) fn step_value(value: f64, delta: f64, min: f64, max: f64, decimals: u
 }
 
 /// What committing `text` does: the number in the range at `decimals`, or a revert.
-fn commit(text: &str, min: f64, max: f64, decimals: usize) -> NumberEvent {
+pub(crate) fn commit(text: &str, min: f64, max: f64, decimals: usize) -> NumberEvent {
     match parse_number(text) {
         Some(v) => NumberEvent::Commit(snap_and_clamp(v, min, max, decimals)),
         None => NumberEvent::Revert,
@@ -189,6 +189,7 @@ pub struct NumberInput<S> {
     disabled: bool,
     invalid: bool,
     on_event: Option<Handler<S, NumberEvent>>,
+    trailing: Option<El<S>>,
 }
 
 impl<S: 'static> NumberInput<S> {
@@ -212,6 +213,7 @@ impl<S: 'static> NumberInput<S> {
             disabled: false,
             invalid: false,
             on_event: None,
+            trailing: None,
         }
     }
 
@@ -276,6 +278,12 @@ impl<S: 'static> NumberInput<S> {
     /// Sets the height ([`InputSize::Medium`] unless told otherwise).
     pub fn size(mut self, size: InputSize) -> Self {
         self.size = size;
+        self
+    }
+
+    /// A control at the end of the frame (a unit switch).
+    pub(crate) fn trailing(mut self, el: El<S>) -> Self {
+        self.trailing = Some(el);
         self
     }
 
@@ -487,6 +495,10 @@ impl<S: 'static> NumberInput<S> {
                     .color(c.text_muted)
                     .shrink(0.0),
             );
+        }
+
+        if let Some(el) = self.trailing {
+            shell = shell.trailing(el);
         }
 
         if let Some((decrease, increase)) = self.steppers {
