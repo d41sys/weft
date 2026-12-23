@@ -533,6 +533,7 @@ pub use motion_kit::{
     OrbitNode, PopoverForm, PopoverFormOption, PopoverFormState, StackCardItem, ToolbarSection,
     card_stack_offset, orbit_node_position,
 };
+pub use moving_icons::{Illustration, IsoKind, IsoScene, MovingGlyph, MovingIcon, Scene};
 pub use multi_select::{
     MultiSelect, MultiSelectLabels, MultiSelectModel, MultiSelectOption, toggle_value,
 };
@@ -817,6 +818,9 @@ pub mod primitives {
         ResendButton, ResendLabels, RestModel, RevealKey, RevealKeyLabels, RevealKeyModel,
         SortButton, SortLabels, SortState, SpinModel, StepperLabels, UndoButton, UndoLabels, Vote,
         VoteButtons, VoteLabels, clock_words, short_count, step_quantity,
+    };
+    pub use crate::moving_icons::{
+        Illustration, IsoKind, IsoScene, MovingGlyph, MovingIcon, Scene,
     };
     pub use crate::nav::{
         Nav, NavDensity, NavGroup, NavItem, NavModel, NavVariant, select_nav_href,
