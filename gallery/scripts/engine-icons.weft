@@ -1,71 +1,27 @@
-# The Icons page: the built-in set, sizes, tints, an icon that keeps its own colours, and
-# icons in buttons. An icon is a box of the size asked for, an image to assistive tools, and
-# decoration unless it was given a name.
+# The Icon colours and paths page: an icon that is tinted beside the same one in the colours of
+# its SVG, and paths. (The kit's Icons page has the built-in set.)
 #
 #   cargo run -p weft-gallery -- --script gallery/scripts/engine-icons.weft
-# The page is taller than the default window, so the window is made tall enough to show it whole.
-size 1140 1288
+size 1140 928
 press nav:group:engine
 settle
 press nav:/engine/engine-icons
 settle
 expect page-engine-icons w = 840
 
-# The set at 24, and the boxes of the other sizes.
-expect set-plus w = 24
-expect set-plus h = 24
-expect set-warning w = 24
-expect set-settings h = 24
-expect size-12-search w = 12
-expect size-16-send w = 16
-expect size-20-folder w = 20
-expect size-24-settings w = 24
-expect size-32-search h = 32
-
-# An icon has a name only when it was given one.
-expect meaning-ok label = Saved
-expect meaning-warn label = Careful
-expect meaning-fail label = Failed
-expect set-plus label = ""
 expect badge-own w = 32
+expect badge-own label = ""
 expect bars-tint w = 32
 
-# Buttons with icons press like any other.
-expect ib-send label = Send
-press ib-send
-press ib-copy
-press ib-edit
-press ib-more
-expect ib-mode label = Showing the sun
-expect ib-mode-text text = "Sun, day"
-snapshot engine-icons-light
-dark on
-settle
-snapshot engine-icons-dark
-
-# The round button swaps the glyph and eases its colour over.
-dark off
-settle
-press ib-mode
-settle
-expect ib-mode label = Showing the moon
-expect ib-mode-text text = "Moon, night"
-expect ib-mode-icon w = 20
-press ib-mode
-settle
-expect ib-mode label = Showing the sun
-
 # Paths: fills of two rules, curves, an arc, a gradient, dashes and dots, joins and caps. Each
-# is a box of 64 with the drawing fitted in it. (The window is made tall enough to show them.)
-size 1140 1848
-settle
+# is a box of 64 with the drawing fitted in it.
 expect path-nonzero w = 64
 expect path-nonzero h = 64
 expect path-heart w = 64
 expect path-dashed w = 64
 expect path-cap-round h = 64
 expect path-nonzero label = ""
-snapshot engine-icons-paths-light
+snapshot engine-icons-light
 dark on
 settle
-snapshot engine-icons-paths-dark
+snapshot engine-icons-dark

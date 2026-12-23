@@ -1,66 +1,8 @@
-//! Sizes, weights, wrapping and colours from the type tokens.
+//! Wrapping, letter spacing, the serif family, font features and the lines under and through.
 
 use weft::{Align, Cx, Family, Line, Theme, col, rich, row, span, text};
 
 use super::parts::{View, caption, section, tag, well};
-
-const SAMPLE: &str = "The quick brown fox jumps";
-
-fn sizes(t: &Theme) -> View {
-    let ty = &t.text;
-    let line = |name: &str, s: weft::TextSize, weight: u16| {
-        row()
-            .align(Align::Center)
-            .gap(t.spacing.s3)
-            .child(
-                tag(t, format!("{name}  {}/{}", s.size, s.line))
-                    .w(78.0)
-                    .shrink(0.0),
-            )
-            .child(
-                text(SAMPLE)
-                    .font_size(s.size)
-                    .weight(weight)
-                    .color(t.colors.text_strong),
-            )
-    };
-    section(
-        t,
-        "Sizes",
-        col()
-            .gap(t.spacing.s2)
-            .child(line("xs", ty.xs, ty.weight.regular))
-            .child(line("sm", ty.sm, ty.weight.regular))
-            .child(line("md", ty.md, ty.weight.regular))
-            .child(line("lg", ty.lg, ty.weight.semibold))
-            .child(line("xl", ty.xl, ty.weight.bold)),
-    )
-}
-
-fn weights(t: &Theme) -> View {
-    let w = &t.text.weight;
-    let item = |name: &str, weight: u16| {
-        col()
-            .gap(2.0)
-            .child(
-                text("Aa Gg")
-                    .font_size(t.text.xl.size)
-                    .weight(weight)
-                    .color(t.colors.text_strong),
-            )
-            .child(tag(t, format!("{name} {weight}")))
-    };
-    section(
-        t,
-        "Weights",
-        row()
-            .gap(t.spacing.s5)
-            .child(item("regular", w.regular))
-            .child(item("medium", w.medium))
-            .child(item("semibold", w.semibold))
-            .child(item("bold", w.bold)),
-    )
-}
 
 fn wrapping(t: &Theme) -> View {
     let para = "Text wraps to the width it is given. Layout asks for the height that width needs, \
@@ -85,36 +27,6 @@ fn wrapping(t: &Theme) -> View {
             .align(Align::Start)
             .child(at(220.0))
             .child(at(150.0)),
-    )
-}
-
-fn colours(t: &Theme) -> View {
-    let c = &t.colors;
-    let item = |name: &str, color: weft::Color| {
-        row()
-            .gap(t.spacing.s3)
-            .align(Align::Center)
-            .child(tag(t, name).w(78.0).shrink(0.0))
-            .child(
-                text("Words in this colour")
-                    .font_size(t.text.md.size)
-                    .color(color),
-            )
-    };
-    section(
-        t,
-        "Colours",
-        col()
-            .gap(t.spacing.s2)
-            .child(item("strong", c.text_strong))
-            .child(item("body", c.text_body))
-            .child(item("muted", c.text_muted))
-            .child(item("faint", c.text_faint))
-            .child(item("accent", c.accent))
-            .child(item("danger", c.danger))
-            .child(item("warning", c.warning))
-            .child(item("success", c.success))
-            .child(caption(t, "Muted and faint are for what can be skipped.")),
     )
 }
 
@@ -324,8 +236,6 @@ pub fn typography(cx: &Cx) -> View {
                 .w(0.0)
                 .grow(1.0)
                 .gap(t.spacing.s4)
-                .child(sizes(t))
-                .child(weights(t))
                 .child(wrapping(t))
                 .child(features(t)),
         )
@@ -334,7 +244,6 @@ pub fn typography(cx: &Cx) -> View {
                 .w(300.0)
                 .shrink(0.0)
                 .gap(t.spacing.s4)
-                .child(colours(t))
                 .child(tracking(t))
                 .child(serif(t))
                 .child(lines(t)),

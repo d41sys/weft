@@ -27,21 +27,17 @@ settle
 snapshot engine-surfaces-dark
 
 # Inset shadows lie inside the box and do not change its size (the window is made tall to
-# show the section under the fold).
-dark off
-size 1140 1348
-settle
-expect inset-top w = 72
-expect inset-all h = 48
-snapshot engine-surfaces-inset-light
-
-# Gradients, frosted glass, blend and transforms sit at the bottom of the columns (the window is
-# made taller still). Layout does not see a transform: the bounds a tool reads are those of the
-# box as drawn, so a box turned 20° is as wide as 44 cos 20° + 28 sin 20° = 50.9 px, and one
-# scaled 1.4 across is 36 * 1.4 = 50.4.
+# show the sections under the fold).
 dark off
 size 1140 1548
 settle
+expect inset-top w = 72
+expect inset-all h = 48
+
+# Gradients, frosted glass, blend and transforms sit at the bottom of the columns (the window is
+# taller for them). Layout does not see a transform: the bounds a tool reads are those of the
+# box as drawn, so a box turned 20° is as wide as 44 cos 20° + 28 sin 20° = 50.9 px, and one
+# scaled 1.4 across is 36 * 1.4 = 50.4.
 expect grad-linear w = 96
 expect grad-linear h = 64
 expect grad-radial w = 96

@@ -8,8 +8,8 @@ generic @0,0,1140,948
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,794 sc=0,0,0,598
-   navigation #nav @21,133,230,1392 lb="Components"
+  generic #nav-scroll @21,133,230,794 sc=0,0,0,496
+   navigation #nav @21,133,230,1290 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -81,52 +81,46 @@ generic @0,0,1140,948
     button #nav:group:engine @21,745,230,32 lb="Engine" tab
      text @31,753,188,16 t="Engine"
      image @227,754,14,14 deco
-    generic #nav:group:engine:wrap @21,779,230,746
-     generic #nav:group:engine:body @21,779,230,746
+    generic #nav:group:engine:wrap @21,779,230,644
+     generic #nav:group:engine:body @21,779,230,644
       link #nav:/engine/engine-layout @21,779,230,32 lb="Layout" tab
        text @47,787,194,16 t="Layout"
       link #nav:/engine/engine-text @21,813,230,32 lb="Text" tab
        text @47,821,194,16 t="Text"
       link #nav:/engine/engine-surfaces @21,847,230,32 lb="Surfaces" tab
        text @47,855,194,16 t="Surfaces"
-      link #nav:/engine/engine-buttons @21,881,230,32 lb="Buttons and states" tab
-       text @47,889,194,16 t="Buttons and states"
-      link #nav:/engine/engine-motion @21,915,230,32 lb="Motion" tab
-       text @47,923,194,16 t="Motion"
-      link #nav:/engine/engine-scrolling @21,949,230,32 lb="Scrolling" tab
-       text @47,957,194,16 t="Scrolling"
-      link #nav:/engine/engine-long @21,983,230,32 lb="Long list" tab
-       text @47,991,194,16 t="Long list"
-      link #nav:/engine/engine-tokens @21,1017,230,32 lb="Tokens" tab
-       text @47,1025,194,16 t="Tokens"
-      link #nav:/engine/engine-icons @21,1051,230,32 lb="Icons" tab
-       text @47,1059,194,16 t="Icons"
-      link #nav:/engine/engine-rich @21,1085,230,32 lb="Rich text" tab
-       text @47,1093,194,16 t="Rich text"
-      link #nav:/engine/engine-markdown @21,1119,230,32 lb="Markdown" tab
-       text @47,1127,194,16 t="Markdown"
-      link #nav:/engine/engine-streaming @21,1153,230,32 lb="Streaming" tab
-       text @47,1161,194,16 t="Streaming"
-      link #nav:/engine/engine-selection @21,1187,230,32 lb="Selection" tab
-       text @47,1195,194,16 t="Selection"
-      link #nav:/engine/engine-fields @21,1221,230,32 lb="Text fields" tab
-       text @47,1229,194,16 t="Text fields"
-      link #nav:/engine/engine-spelling @21,1255,230,32 lb="Spelling" tab
-       text @47,1263,194,16 t="Spelling"
-      link #nav:/engine/engine-overlays @21,1289,230,32 lb="Overlays" tab
-       text @47,1297,194,16 t="Overlays"
-      link #nav:/engine/engine-files @21,1323,230,32 lb="Files" tab
-       text @47,1331,194,16 t="Files"
-      link #nav:/engine/engine-shortcuts @21,1357,230,32 lb="Shortcuts" tab
-       text @47,1365,194,16 t="Shortcuts"
-      link #nav:/engine/engine-media @21,1391,230,32 lb="Video and sound" tab
-       text @47,1399,194,16 t="Video and sound"
-      link #nav:/engine/engine-rtl @21,1425,230,32 lb="Right to left" tab
-       text @47,1433,194,16 t="Right to left"
-      link #nav:/engine/engine-accessibility @21,1459,230,32 lb="Accessibility" tab
-       text @47,1467,194,16 t="Accessibility"
-      link #nav:/engine/engine-settings @21,1493,230,32 lb="System settings" tab
-       text @47,1501,194,16 t="System settings"
+      link #nav:/engine/engine-motion @21,881,230,32 lb="Motion" tab
+       text @47,889,194,16 t="Motion"
+      link #nav:/engine/engine-scrolling @21,915,230,32 lb="Scrolling" tab
+       text @47,923,194,16 t="Scrolling"
+      link #nav:/engine/engine-long @21,949,230,32 lb="Long list" tab
+       text @47,957,194,16 t="Long list"
+      link #nav:/engine/engine-icons @21,983,230,32 lb="Icon colours and paths" tab
+       text @47,991,194,16 t="Icon colours and paths"
+      link #nav:/engine/engine-rich @21,1017,230,32 lb="Rich text" tab
+       text @47,1025,194,16 t="Rich text"
+      link #nav:/engine/engine-markdown @21,1051,230,32 lb="Markdown" tab
+       text @47,1059,194,16 t="Markdown"
+      link #nav:/engine/engine-streaming @21,1085,230,32 lb="Streaming" tab
+       text @47,1093,194,16 t="Streaming"
+      link #nav:/engine/engine-selection @21,1119,230,32 lb="Selection" tab
+       text @47,1127,194,16 t="Selection"
+      link #nav:/engine/engine-fields @21,1153,230,32 lb="Caret and marks" tab
+       text @47,1161,194,16 t="Caret and marks"
+      link #nav:/engine/engine-spelling @21,1187,230,32 lb="Spelling" tab
+       text @47,1195,194,16 t="Spelling"
+      link #nav:/engine/engine-files @21,1221,230,32 lb="Files" tab
+       text @47,1229,194,16 t="Files"
+      link #nav:/engine/engine-shortcuts @21,1255,230,32 lb="Shortcuts" tab
+       text @47,1263,194,16 t="Shortcuts"
+      link #nav:/engine/engine-media @21,1289,230,32 lb="Captions and microphone" tab
+       text @47,1297,194,16 t="Captions and microphone"
+      link #nav:/engine/engine-rtl @21,1323,230,32 lb="Right to left" tab
+       text @47,1331,194,16 t="Right to left"
+      link #nav:/engine/engine-accessibility @21,1357,230,32 lb="Accessibility" tab
+       text @47,1365,194,16 t="Accessibility"
+      link #nav:/engine/engine-settings @21,1391,230,32 lb="System settings" tab
+       text @47,1399,194,16 t="System settings"
  generic #content @272,12,856,924
   generic #top-bar @272,12,856,36
    text #top-bar-title @272,21,710,18 t="Engine / Files"
@@ -140,217 +134,176 @@ generic @0,0,1140,948
      image @1060,24,12,12 deco
    button #style-toggle @1092,12,36,36 lb="Style" ck=false tab
     image @1102,22,16,16 deco
-  generic #content-scroll @272,60,856,876 sc=0,0,0,1905
+  generic #content-scroll @272,60,856,876 sc=0,0,0,1245
    generic #content-top @272,60,856,0
-   generic @272,60,856,2781
-    generic #page-engine-files @280,68,840,2765
+   generic @272,60,856,2121
+    generic #page-engine-files @280,68,840,2105
      generic @280,68,840,48
       heading @280,68,840,30 t="Files"
-      text @280,98,840,18 t="Dropped files, panels, links, shortcuts, windows, notifications, secrets, quitting and chrome."
-     generic @280,132,840,2701
-      generic @280,132,840,212
-       heading @297,149,806,18 t="Dropped files"
-       generic @297,179,806,148
-        group #drop-zone @297,179,806,120 lb="Drop files here"
-         text @648.68,221.5,102.65,18 t="Drop files here"
-         text @623.61,243.5,152.79,13 t="from Finder, onto the window"
-        text #dropped @297,311,806,16 t="Dropped: cat.png, todo.txt"
-      generic @280,360,840,156
-       heading @297,377,806,18 t="Open and save panels"
-       generic @297,407,806,92
-        generic @297,407,806,36
-         button #open-panel @297,407,149.71,36 lb="Choose an image…" tab
-          text @313,417,117.71,16 t="Choose an image…"
-         button #save-panel @458.71,407,90.57,36 lb="Save as…" tab
-          text @474.71,417,58.57,16 t="Save as…"
-        text #chosen @297,455,806,16 t="export: cancelled"
-        text @297,483,806,16 t="The panel is the system's and the call returns at once; the answer comes back to the app later, or says the person cancelled."
-      generic @280,532,840,205
-       heading @297,549,806,18 t="Images"
-       generic @297,579,806,141
-        generic @297,579,320,141
-         generic @297,579,320,113
-          generic @297,579,96,113
-           image #image-contain @297,579,96,96 lb="A colour swatch"
-           text @297,679,38.73,13 t="contain"
-          generic @409,579,96,113
-           image #image-cover @409,579,96,96 lb="A colour swatch"
-           text @409,679,28.98,13 t="cover"
-          generic @521,579,96,113
-           image #image-fill @521,579,96,96 lb="A colour swatch"
-           text @521,679,12.52,13 t="fill"
-         text #image-state @297,704,320,16 t="Decoded: 96 x 48 px"
-        generic @633,579,1,141
-        generic @650,579,453,141
-         generic @650,579,453,102
-          generic @650,579,66,102
-           image #format-png @650,579,66,72 lb="PNG sample"
-           text @650,653,24.1,13 t="PNG"
-           text #format-png-state @650,668,40.52,13 t="96 x 48"
-          generic @724,579,66,102
-           image #format-jpeg @724,579,66,72 lb="JPEG sample"
-           text @724,653,28.91,13 t="JPEG"
-           text #format-jpeg-state @724,668,40.59,13 t="64 x 48"
-          generic @798,579,66,102
-           image #format-gif @798,579,66,72 lb="GIF sample"
-           text @798,653,18.27,13 t="GIF"
-           text #format-gif-state @798,668,40.41,13 t="48 x 36"
-          generic @872,579,66,102
-           image #format-webp @872,579,66,72 lb="WebP sample"
-           text @872,653,31.35,13 t="WebP"
-           text #format-webp-state @872,668,40.59,13 t="64 x 48"
-          generic @946,579,66,102
-           image #format-heic @946,579,66,72 lb="HEIC sample"
-           text @946,653,26.79,13 t="HEIC"
-           text #format-heic-state @946,668,40.59,13 t="64 x 48"
-          generic @1020,579,66,102
-           image #format-svg @1020,579,66,72 lb="SVG sample"
-            image #format-svg-icon @1029,591,48,48 deco
-           text @1020,653,23.14,13 t="SVG"
-           text #format-svg-state @1020,668,40.62,13 t="48 x 48"
-         text @650,693,453,16 t="Formats: PNG, JPEG, GIF, WebP, HEIC (off-thread) and vector SVG."
-      generic @280,753,840,216
-       heading @297,770,806,18 t="Typed drops"
-       generic @297,800,806,152
-        group #typed-zone @297,800,806,80 lb="Pictures and text go here"
-         text @619.09,825,161.81,17 t="Pictures and text go here"
-         text @585.92,842,228.15,13 t="an address or another kind of file is refused"
-        text #typed @297,892,806,16 t="Nothing given yet"
-        text @297,920,806,32 t="on_drop says what the payload is and the action the element gives it; accepts_drop refuses what it does not take, and the zone can show it."
-      generic @280,985,840,174
-       heading @297,1002,806,18 t="Out of the window"
-       generic @297,1032,806,110
-        generic @297,1032,806,34
-         group #drag-file @297,1032,118.1,34 lb="Drag this file out"
-          text @306,1041,100.1,16 t="Drag this file out"
-         group #drag-picture @427.1,1032,142.28,34 lb="Drag this picture out"
-          text @436.1,1041,124.28,16 t="Drag this picture out"
-        generic @297,1078,806,36
-         button #reveal @297,1078,184.58,36 lb="Show in the file manager" tab
-          text @313,1088,152.58,16 t="Show in the file manager"
-         button #open-folder @493.58,1078,128.8,36 lb="Open the folder" tab
-          text @509.58,1088,96.8,16 t="Open the folder"
-         button #preview @634.38,1078,80.93,36 lb="Preview" tab
-          text @650.38,1088,48.93,16 t="Preview"
-        text @297,1126,806,16 t="A press that moves on an element with draggable_file or draggable_image starts the system's drag."
-      generic @280,1175,840,300
-       heading @297,1192,806,18 t="Picture view"
-       generic @297,1222,806,236
-        image #zoom-view @297,1222,240,160 lb="A colour swatch, zoomable" tab zoom=1
-        generic @297,1394,806,36
-         button #zoom-in @297,1394,81.94,36 lb="Zoom in" tab
-          text @313,1404,49.94,16 t="Zoom in"
-         button #zoom-reset @390.94,1394,47.69,36 lb="Fit" tab
-          text @406.94,1404,15.69,16 t="Fit"
-         button #copy-picture @450.63,1394,111.41,36 lb="Copy picture" tab
-          text @466.63,1404,79.41,16 t="Copy picture"
-        text #zoom-state @297,1442,806,16 t="Zoom 100%"
-      generic @280,1491,840,260
-       generic @280,1491,412,260
-        generic @280,1491,412,100
-         heading @297,1508,378,18 t="Links"
-         generic @297,1538,378,36
-          button #open-link @297,1538,140.56,36 lb="Open the website" tab
-           text @313,1548,108.56,16 t="Open the website"
-          text @449.56,1540,225.44,32 t="Handed to the default handler for the address."
-        generic @280,1607,412,144
-         heading @297,1624,378,18 t="Windows"
-         generic @297,1654,378,80
-          generic @297,1654,378,36
-           button #open-notes @297,1654,103.42,36 lb="Open notes" tab
-            text @313,1664,71.42,16 t="Open notes"
-           button #close-notes @412.42,1654,78.61,36 lb="Close it" dis
-            text @428.42,1664,46.61,16 t="Close it" dis
-           text #notes-state @503.03,1664,83.17,16 t="Notes: closed"
-          text #hotkey-state @297,1702,378,32 t="No hot key here: it needs the app in a window, and a chord nothing else holds."
-       generic @708,1491,412,260
-        generic @708,1491,412,224
-         heading @725,1508,378,18 t="Shortcuts"
-         generic @725,1538,378,160
-          generic @725,1538,378,16
-           text @725,1538,48,16 t="⌘N"
-           text @785,1538,26.91,16 t="New"
-          generic @725,1562,378,16
-           text @725,1562,48,16 t="⌘O"
-           text @785,1562,32.67,16 t="Open"
-          generic @725,1586,378,16
-           text @725,1586,48,16 t="⌘G"
-           text @785,1586,91.25,16 t="Toggle the grid"
-          generic @725,1610,378,16
-           text @725,1610,48,16 t="⌘,"
-           text @785,1610,50.07,16 t="Settings"
-          generic @725,1634,378,16
-           text @725,1634,48,16 t="⇧⌘N"
-           text @785,1634,85.27,16 t="Notes window"
-          text #menu-note @725,1658,378,16 t="All of them are in the menu bar. View, Grid is checked."
-          text #shortcut-last @725,1682,378,16 t="Last: Grid"
-      generic @280,1767,840,200
-       heading @297,1784,806,18 t="Notifications"
-       generic @297,1814,806,136
-        generic @297,1814,806,36
-         button #notify @297,1814,86.1,36 lb="Post one" tab
-          text @313,1824,54.1,16 t="Post one"
-         button #ask-permission @395.1,1814,106.4,36 lb="Ask to allow" tab
-          text @411.1,1824,74.4,16 t="Ask to allow"
-         button #badge @513.5,1814,83.25,36 lb="Badge 3" tab
-          text @529.5,1824,51.25,16 t="Badge 3"
-        text #inbox @297,1862,806,16 t="No notification answered yet"
-        text #permission @297,1890,806,16 t="Allowed: not asked"
-        text @297,1918,806,32 t="A click, a button or an answer typed into the notification comes back as an event with the id and the payload. A person who refused still sees the badge."
-      generic @280,1983,840,220
-       heading @297,2000,806,18 t="Secrets"
-       generic @297,2030,806,156
-        password #secret @297,2030,260,36 mask len=0 ph="A secret to keep" tab sc=0,0,0,0 end
-        generic @297,2078,806,36
-         button #secret-keep @297,2078,63.22,36 lb="Keep" dis
-          text @313,2088,31.22,16 t="Keep" dis
-         button #secret-read @372.22,2078,96.69,36 lb="Read back" tab
-          text @388.22,2088,64.69,16 t="Read back"
-         button #secret-forget @480.91,2078,72.57,36 lb="Forget" tab
-          text @496.91,2088,40.57,16 t="Forget"
-        text #secret-note @297,2126,806,16 t="Nothing kept yet"
-        text @297,2154,806,32 t="The keychain, the Credential Manager or the Secret Service, called off the main thread. The answer says if the store is locked or the person refused."
-      generic @280,2219,840,272
-       heading @297,2236,806,18 t="Starting and ending"
-       generic @297,2266,806,208
-        generic @297,2266,806,20
-         switch #unsaved @297,2266,36,20 lb="Unsaved work" ck=false tab
-          generic @297,2266,36,20
-           generic #unsaved:pre @300,2276,0,0
-           generic #unsaved:knob @300,2269,14,14
-           generic #unsaved:post @314,2276,16,0
-         text @345,2268,85.34,16 t="Unsaved work"
-        text @297,2298,806,32 t="With unsaved work the window keeps itself open when it is closed, and the app does not quit when the person quits it; a logout or a shutdown is not asked."
-        text #lifecycle-note @297,2342,806,16 t="Nothing refused yet"
-        text #opened @297,2370,806,16 t="Nothing opened with the app yet"
-        text #power-note @297,2398,806,16 t="No sleep or wake yet"
-        generic @297,2426,806,20
-         switch #login @297,2426,36,20 lb="Launch at login" ck=false tab
-          generic @297,2426,36,20
-           generic #login:pre @300,2436,0,0
-           generic #login:knob @300,2429,14,14
-           generic #login:post @314,2436,16,0
-         text @345,2428,92.4,16 t="Launch at login"
-        text #dock-note @297,2458,806,16 t="Dock menu: New Note"
-      generic @280,2507,840,326
-       heading @297,2524,806,18 t="Window chrome"
-       generic @297,2554,806,262
-        group #chrome-preview @297,2554,520,170 lb="A window whose content runs under the title bar"
-         generic #chrome-sidebar @298,2555,150,168
-          generic #chrome-lights @310,2555,126,28
-           generic @310,2563,12,12
-           generic @330,2563,12,12
-           generic @350,2563,12,12
-          text @310,2591,126,16 t="Inbox"
-          text @310,2615,126,16 t="Drafts"
-          text @310,2639,126,16 t="Sent"
-         generic @448,2555,368,168
-          generic #chrome-titlebar @448,2555,368,28
-           text @464,2561,202.39,16 t="Drag here, double-click to zoom"
-          generic @448,2583,368,48
-           text #chrome-inset @464,2599,336,16 t="The room the buttons take: 78 wide, 28 high"
-        generic @297,2736,806,36
-         button #open-chrome @297,2736,139.64,36 lb="Open the window" tab
-          text @313,2746,107.64,16 t="Open the window"
-         text #window-state @448.64,2746,97.42,16 t="Window: normal"
-        text @297,2784,806,32 t="The real window (the button) puts the sidebar over the system's material, leaves room for the traffic lights, moves by its title bar, remembers where it was and keeps a least size. The picture draws the buttons where the system would."
+      text @280,98,840,18 t="Panels, pictures, typed drops, dragging out, links, windows, notifications, secrets, quitting and chrome."
+     generic @280,132,840,2041
+      generic @280,132,840,156
+       heading @297,149,806,18 t="Open and save panels"
+       generic @297,179,806,92
+        generic @297,179,806,36
+         button #open-panel @297,179,149.71,36 lb="Choose an image…" tab
+          text @313,189,117.71,16 t="Choose an image…"
+         button #save-panel @458.71,179,90.57,36 lb="Save as…" tab
+          text @474.71,189,58.57,16 t="Save as…"
+        text #chosen @297,227,806,16 t="export: cancelled"
+        text @297,255,806,16 t="The panel is the system's and the call returns at once; the answer comes back to the app later, or says the person cancelled."
+      generic @280,304,840,205
+       heading @297,321,806,18 t="Images"
+       generic @297,351,806,141
+        generic @297,351,320,141
+         generic @297,351,320,113
+          generic @297,351,96,113
+           image #image-contain @297,351,96,96 lb="A colour swatch"
+           text @297,451,38.73,13 t="contain"
+          generic @409,351,96,113
+           image #image-cover @409,351,96,96 lb="A colour swatch"
+           text @409,451,28.98,13 t="cover"
+          generic @521,351,96,113
+           image #image-fill @521,351,96,96 lb="A colour swatch"
+           text @521,451,12.52,13 t="fill"
+         text #image-state @297,476,320,16 t="Decoded: 96 x 48 px"
+        generic @633,351,1,141
+        generic @650,351,453,141
+         generic @650,351,453,102
+          generic @650,351,66,102
+           image #format-png @650,351,66,72 lb="PNG sample"
+           text @650,425,24.1,13 t="PNG"
+           text #format-png-state @650,440,40.52,13 t="96 x 48"
+          generic @724,351,66,102
+           image #format-jpeg @724,351,66,72 lb="JPEG sample"
+           text @724,425,28.91,13 t="JPEG"
+           text #format-jpeg-state @724,440,40.59,13 t="64 x 48"
+          generic @798,351,66,102
+           image #format-gif @798,351,66,72 lb="GIF sample"
+           text @798,425,18.27,13 t="GIF"
+           text #format-gif-state @798,440,40.41,13 t="48 x 36"
+          generic @872,351,66,102
+           image #format-webp @872,351,66,72 lb="WebP sample"
+           text @872,425,31.35,13 t="WebP"
+           text #format-webp-state @872,440,40.59,13 t="64 x 48"
+          generic @946,351,66,102
+           image #format-heic @946,351,66,72 lb="HEIC sample"
+           text @946,425,26.79,13 t="HEIC"
+           text #format-heic-state @946,440,40.59,13 t="64 x 48"
+          generic @1020,351,66,102
+           image #format-svg @1020,351,66,72 lb="SVG sample"
+            image #format-svg-icon @1029,363,48,48 deco
+           text @1020,425,23.14,13 t="SVG"
+           text #format-svg-state @1020,440,40.62,13 t="48 x 48"
+         text @650,465,453,16 t="Formats: PNG, JPEG, GIF, WebP, HEIC (off-thread) and vector SVG."
+      generic @280,525,840,216
+       heading @297,542,806,18 t="Typed drops"
+       generic @297,572,806,152
+        group #typed-zone @297,572,806,80 lb="Pictures and text go here"
+         text @619.09,597,161.81,17 t="Pictures and text go here"
+         text @585.92,614,228.15,13 t="an address or another kind of file is refused"
+        text #typed @297,664,806,16 t="Nothing given yet"
+        text @297,692,806,32 t="on_drop says what the payload is and the action the element gives it; accepts_drop refuses what it does not take, and the zone can show it."
+      generic @280,757,840,174
+       heading @297,774,806,18 t="Out of the window"
+       generic @297,804,806,110
+        generic @297,804,806,34
+         group #drag-file @297,804,118.1,34 lb="Drag this file out"
+          text @306,813,100.1,16 t="Drag this file out"
+         group #drag-picture @427.1,804,142.28,34 lb="Drag this picture out"
+          text @436.1,813,124.28,16 t="Drag this picture out"
+        generic @297,850,806,36
+         button #reveal @297,850,184.58,36 lb="Show in the file manager" tab
+          text @313,860,152.58,16 t="Show in the file manager"
+         button #open-folder @493.58,850,128.8,36 lb="Open the folder" tab
+          text @509.58,860,96.8,16 t="Open the folder"
+         button #preview @634.38,850,80.93,36 lb="Preview" tab
+          text @650.38,860,48.93,16 t="Preview"
+        text @297,898,806,16 t="A press that moves on an element with draggable_file or draggable_image starts the system's drag."
+      generic @280,947,840,144
+       generic @280,947,412,144
+        heading @297,964,378,18 t="Links"
+        generic @297,994,378,36
+         button #open-link @297,994,140.56,36 lb="Open the website" tab
+          text @313,1004,108.56,16 t="Open the website"
+         text @449.56,996,225.44,32 t="Handed to the default handler for the address."
+       generic @708,947,412,144
+        heading @725,964,378,18 t="Windows"
+        generic @725,994,378,80
+         generic @725,994,378,36
+          button #open-notes @725,994,103.42,36 lb="Open notes" tab
+           text @741,1004,71.42,16 t="Open notes"
+          button #close-notes @840.42,994,78.61,36 lb="Close it" dis
+           text @856.42,1004,46.61,16 t="Close it" dis
+          text #notes-state @931.03,1004,83.17,16 t="Notes: closed"
+         text #hotkey-state @725,1042,378,32 t="No hot key here: it needs the app in a window, and a chord nothing else holds."
+      generic @280,1107,840,200
+       heading @297,1124,806,18 t="Notifications"
+       generic @297,1154,806,136
+        generic @297,1154,806,36
+         button #notify @297,1154,86.1,36 lb="Post one" tab
+          text @313,1164,54.1,16 t="Post one"
+         button #ask-permission @395.1,1154,106.4,36 lb="Ask to allow" tab
+          text @411.1,1164,74.4,16 t="Ask to allow"
+         button #badge @513.5,1154,83.25,36 lb="Badge 3" tab
+          text @529.5,1164,51.25,16 t="Badge 3"
+        text #inbox @297,1202,806,16 t="No notification answered yet"
+        text #permission @297,1230,806,16 t="Allowed: not asked"
+        text @297,1258,806,32 t="A click, a button or an answer typed into the notification comes back as an event with the id and the payload. A person who refused still sees the badge."
+      generic @280,1323,840,220
+       heading @297,1340,806,18 t="Secrets"
+       generic @297,1370,806,156
+        password #secret @297,1370,260,36 mask len=0 ph="A secret to keep" tab sc=0,0,0,0 end
+        generic @297,1418,806,36
+         button #secret-keep @297,1418,63.22,36 lb="Keep" dis
+          text @313,1428,31.22,16 t="Keep" dis
+         button #secret-read @372.22,1418,96.69,36 lb="Read back" tab
+          text @388.22,1428,64.69,16 t="Read back"
+         button #secret-forget @480.91,1418,72.57,36 lb="Forget" tab
+          text @496.91,1428,40.57,16 t="Forget"
+        text #secret-note @297,1466,806,16 t="Nothing kept yet"
+        text @297,1494,806,32 t="The keychain, the Credential Manager or the Secret Service, called off the main thread. The answer says if the store is locked or the person refused."
+      generic @280,1559,840,272
+       heading @297,1576,806,18 t="Starting and ending"
+       generic @297,1606,806,208
+        generic @297,1606,806,20
+         switch #unsaved @297,1606,36,20 lb="Unsaved work" ck=false tab
+          generic @297,1606,36,20
+           generic #unsaved:pre @300,1616,0,0
+           generic #unsaved:knob @300,1609,14,14
+           generic #unsaved:post @314,1616,16,0
+         text @345,1608,85.34,16 t="Unsaved work"
+        text @297,1638,806,32 t="With unsaved work the window keeps itself open when it is closed, and the app does not quit when the person quits it; a logout or a shutdown is not asked."
+        text #lifecycle-note @297,1682,806,16 t="Nothing refused yet"
+        text #opened @297,1710,806,16 t="Nothing opened with the app yet"
+        text #power-note @297,1738,806,16 t="No sleep or wake yet"
+        generic @297,1766,806,20
+         switch #login @297,1766,36,20 lb="Launch at login" ck=false tab
+          generic @297,1766,36,20
+           generic #login:pre @300,1776,0,0
+           generic #login:knob @300,1769,14,14
+           generic #login:post @314,1776,16,0
+         text @345,1768,92.4,16 t="Launch at login"
+        text #dock-note @297,1798,806,16 t="Dock menu: New Note"
+      generic @280,1847,840,326
+       heading @297,1864,806,18 t="Window chrome"
+       generic @297,1894,806,262
+        group #chrome-preview @297,1894,520,170 lb="A window whose content runs under the title bar"
+         generic #chrome-sidebar @298,1895,150,168
+          generic #chrome-lights @310,1895,126,28
+           generic @310,1903,12,12
+           generic @330,1903,12,12
+           generic @350,1903,12,12
+          text @310,1931,126,16 t="Inbox"
+          text @310,1955,126,16 t="Drafts"
+          text @310,1979,126,16 t="Sent"
+         generic @448,1895,368,168
+          generic #chrome-titlebar @448,1895,368,28
+           text @464,1901,202.39,16 t="Drag here, double-click to zoom"
+          generic @448,1923,368,48
+           text #chrome-inset @464,1939,336,16 t="The room the buttons take: 78 wide, 28 high"
+        generic @297,2076,806,36
+         button #open-chrome @297,2076,139.64,36 lb="Open the window" tab
+          text @313,2086,107.64,16 t="Open the window"
+         text #window-state @448.64,2086,97.42,16 t="Window: normal"
+        text @297,2124,806,32 t="The real window (the button) puts the sidebar over the system's material, leaves room for the traffic lights, moves by its title bar, remembers where it was and keeps a least size. The picture draws the buttons where the system would."

@@ -95,6 +95,17 @@ press select-region:list:2
 settle
 expect-missing select-region:list
 expect select-readout text = "Region: South America"
+# By keys: Down opens it on the choice, a typed letter goes to an option, Enter chooses.
+focus select-region
+key ArrowDown
+settle
+expect select-region:list:2 focused = true
+key ArrowUp
+expect select-region:list:1 focused = true
+key Enter
+settle
+expect-missing select-region:list
+expect select-readout text = "Region: North America"
 
 # MultiSelect: a chip goes with its remove button; the list adds one back.
 press nav:/form-controls/multi-select

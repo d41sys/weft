@@ -22,9 +22,16 @@ press theme-switcher-words:0
 settle
 expect theme-switcher-note text = "Appearance: Light"
 snapshot motion_effects_theming-theme-switcher-light
+# The choice holds when the system goes dark; System follows it.
+dark on
+settle
+snapshot motion_effects_theming-theme-switcher-held-light
 press theme-switcher-demo:2
 settle
 expect theme-switcher-note text = "Appearance: System"
+snapshot motion_effects_theming-theme-switcher-system-dark
+dark off
+settle
 
 # StylePanel: the gallery's settings.
 press nav:/theming/style-panel

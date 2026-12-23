@@ -47,6 +47,8 @@ pub struct NavigationState {
     sort_menu: DropdownModel,
     sort: usize,
     more_menu: DropdownModel,
+    /// The row of the list whose menu is open.
+    row_menu: Option<usize>,
     panel_menu: DropdownModel,
     trigger_menus: [DropdownModel; 3],
     picked: usize,
@@ -134,6 +136,7 @@ impl Default for NavigationState {
             sort_menu: DropdownModel::new(),
             sort: 0,
             more_menu: DropdownModel::new(),
+            row_menu: None,
             panel_menu: DropdownModel::new(),
             trigger_menus: [DropdownModel::new(); 3],
             picked: 0,

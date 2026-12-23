@@ -1,4 +1,4 @@
-//! Fills, borders, radii, shadows, opacity and clipping.
+//! Corners, shadows, opacity, clipping, gradients, blur and transforms.
 
 use weft::{Align, BlendMode, Color, ColorExt, Shadow, Theme, col, el, row, text};
 
@@ -12,81 +12,6 @@ fn labelled(t: &Theme, name: &str, shape: View) -> View {
         .align(Align::Start)
         .child(shape)
         .child(tag(t, name))
-}
-
-fn fills(t: &Theme) -> View {
-    let c = &t.colors;
-    let item = |name: &str, fill: Color| {
-        labelled(
-            t,
-            name,
-            el().size(64.0, 44.0)
-                .radius(t.radii.small)
-                .fill(fill)
-                .border(1.0, c.line),
-        )
-    };
-    section(
-        t,
-        "Fills",
-        row()
-            .gap(t.spacing.s3)
-            .child(item("page", c.page))
-            .child(item("raised", c.raised))
-            .child(item("sunken", c.sunken))
-            .child(item("overlay", c.overlay))
-            .child(item("accent", c.accent)),
-    )
-}
-
-fn borders(t: &Theme) -> View {
-    let c = &t.colors;
-    let item = |name: &str, width: f32, color: Color| {
-        labelled(
-            t,
-            name,
-            el().size(64.0, 44.0)
-                .radius(t.radii.small)
-                .fill(c.raised)
-                .border(width, color),
-        )
-    };
-    section(
-        t,
-        "Borders",
-        row()
-            .gap(t.spacing.s3)
-            .child(item("1 line", 1.0, c.line))
-            .child(item("1 strong", 1.0, c.line_strong))
-            .child(item("2 accent", 2.0, c.accent))
-            .child(item("4 danger", 4.0, c.danger)),
-    )
-}
-
-fn radii(t: &Theme) -> View {
-    let c = &t.colors;
-    let r = &t.radii;
-    let item = |name: &str, radius: f32| {
-        labelled(
-            t,
-            name,
-            el().size(64.0, 44.0)
-                .radius(radius)
-                .fill(c.accent.with_alpha(0.16))
-                .border(1.5, c.accent),
-        )
-    };
-    section(
-        t,
-        "Radii",
-        row()
-            .gap(t.spacing.s3)
-            .child(item("none", 0.0))
-            .child(item("small", r.small))
-            .child(item("medium", r.medium))
-            .child(item("large", r.large))
-            .child(item("pill", r.pill)),
-    )
 }
 
 /// Boxes with only some corners round: a strip of tabs, a segmented control, a bubble.
@@ -531,8 +456,6 @@ pub fn surfaces(t: &Theme) -> View {
                 .w(0.0)
                 .grow(1.0)
                 .gap(s.s4)
-                .child(fills(t))
-                .child(radii(t))
                 .child(corners(t))
                 .child(opacity(t))
                 .child(gradients(t)),
@@ -542,7 +465,6 @@ pub fn surfaces(t: &Theme) -> View {
                 .w(0.0)
                 .grow(1.0)
                 .gap(s.s4)
-                .child(borders(t))
                 .child(shadows(t))
                 .child(clipping(t))
                 .child(paths::clips(t))

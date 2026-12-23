@@ -1,4 +1,4 @@
-generic @0,0,1100,900
+generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
@@ -204,9 +204,9 @@ generic @0,0,1100,900
         image #menubar-basic:code:header:chevron @313,378,14,14 deco
         text @335,377,712,16 t="Code"
        generic #menubar-basic:code:wrap @301,403,758,0
- menu #menubar-app:list:0 @305,295,175.83,129 ovl side="bottom"
-  generic @309,299,167.83,121
-   menuitem #menubar-app:list:0:0 @309,299,167.83,28 lb="New window" foc tab
+ menu #menubar-app:list:0 @305,295,175.83,129 hov ovl side="bottom"
+  generic @309,299,167.83,121 hov
+   menuitem #menubar-app:list:0:0 @309,299,167.83,28 lb="New window" foc hov tab
     generic @319,305,16,16
      image @320,306,14,14 deco
     text @343,305,81.43,16 t="New window"

@@ -5,18 +5,8 @@ size 1140 808
 press nav:group:engine
 settle
 a11y on
-expect-a11y nav:/engine/engine-buttons role = link
-expect-a11y nav:/engine/engine-buttons name = Buttons and states
-press nav:/engine/engine-buttons
-settle
-expect-a11y notify role = switch
-expect-a11y notify states contains checked
-expect-a11y primary-off states contains disabled
-expect-a11y plus actions contains click
-press notify
-settle
-expect-a11y notify states contains unchecked
-
+expect-a11y nav:/engine/engine-fields role = link
+expect-a11y nav:/engine/engine-fields name = Caret and marks
 press nav:/engine/engine-fields
 settle
 focus name
@@ -48,6 +38,7 @@ expect-a11y a11y-reset states contains disabled
 expect-a11y a11y-paragraph role = label
 expect-a11y a11y-paragraph name = A screen reader reads this paragraph as one node. The line can wrap and some words can be bold, but the sentence is still read in order.
 
+expect-a11y a11y-next actions contains click
 press a11y-next
 expect-a11y a11y-reply name = The report is ready.
 press a11y-next

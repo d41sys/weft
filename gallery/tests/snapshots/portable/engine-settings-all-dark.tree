@@ -8,8 +8,8 @@ generic @0,0,1140,808
     image @32,106.5,14,14 deco
    generic #search:body @55,96.5,184,34
     textbox #search:input @55,96.5,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,143.5,230,643.5 sc=0,0,0,748.5
-   navigation #nav @21,143.5,230,1392 lb="Components"
+  generic #nav-scroll @21,143.5,230,643.5 sc=0,0,0,646.5
+   navigation #nav @21,143.5,230,1290 lb="Components"
     button #nav:group:basics @21,143.5,230,32 lb="Basics" tab
      text @31,149.5,188,20 t="Basics"
      image @227,152.5,14,14 deco
@@ -81,52 +81,46 @@ generic @0,0,1140,808
     button #nav:group:engine @21,755.5,230,32 lb="Engine" tab
      text @31,761.5,188,20 t="Engine"
      image @227,764.5,14,14 deco
-    generic #nav:group:engine:wrap @21,789.5,230,746
-     generic #nav:group:engine:body @21,789.5,230,746
+    generic #nav:group:engine:wrap @21,789.5,230,644
+     generic #nav:group:engine:body @21,789.5,230,644
       link #nav:/engine/engine-layout @21,789.5,230,32 lb="Layout" tab
        text @47,795.5,194,20 t="Layout"
       link #nav:/engine/engine-text @21,823.5,230,32 lb="Text" tab
        text @47,829.5,194,20 t="Text"
       link #nav:/engine/engine-surfaces @21,857.5,230,32 lb="Surfaces" tab
        text @47,863.5,194,20 t="Surfaces"
-      link #nav:/engine/engine-buttons @21,891.5,230,32 lb="Buttons and states" tab
-       text @47,897.5,194,20 t="Buttons and states"
-      link #nav:/engine/engine-motion @21,925.5,230,32 lb="Motion" tab
-       text @47,931.5,194,20 t="Motion"
-      link #nav:/engine/engine-scrolling @21,959.5,230,32 lb="Scrolling" tab
-       text @47,965.5,194,20 t="Scrolling"
-      link #nav:/engine/engine-long @21,993.5,230,32 lb="Long list" tab
-       text @47,999.5,194,20 t="Long list"
-      link #nav:/engine/engine-tokens @21,1027.5,230,32 lb="Tokens" tab
-       text @47,1033.5,194,20 t="Tokens"
-      link #nav:/engine/engine-icons @21,1061.5,230,32 lb="Icons" tab
-       text @47,1067.5,194,20 t="Icons"
-      link #nav:/engine/engine-rich @21,1095.5,230,32 lb="Rich text" tab
-       text @47,1101.5,194,20 t="Rich text"
-      link #nav:/engine/engine-markdown @21,1129.5,230,32 lb="Markdown" tab
-       text @47,1135.5,194,20 t="Markdown"
-      link #nav:/engine/engine-streaming @21,1163.5,230,32 lb="Streaming" tab
-       text @47,1169.5,194,20 t="Streaming"
-      link #nav:/engine/engine-selection @21,1197.5,230,32 lb="Selection" tab
-       text @47,1203.5,194,20 t="Selection"
-      link #nav:/engine/engine-fields @21,1231.5,230,32 lb="Text fields" tab
-       text @47,1237.5,194,20 t="Text fields"
-      link #nav:/engine/engine-spelling @21,1265.5,230,32 lb="Spelling" tab
-       text @47,1271.5,194,20 t="Spelling"
-      link #nav:/engine/engine-overlays @21,1299.5,230,32 lb="Overlays" tab
-       text @47,1305.5,194,20 t="Overlays"
-      link #nav:/engine/engine-files @21,1333.5,230,32 lb="Files" tab
-       text @47,1339.5,194,20 t="Files"
-      link #nav:/engine/engine-shortcuts @21,1367.5,230,32 lb="Shortcuts" tab
-       text @47,1373.5,194,20 t="Shortcuts"
-      link #nav:/engine/engine-media @21,1401.5,230,32 lb="Video and sound" tab
-       text @47,1407.5,194,20 t="Video and sound"
-      link #nav:/engine/engine-rtl @21,1435.5,230,32 lb="Right to left" tab
-       text @47,1441.5,194,20 t="Right to left"
-      link #nav:/engine/engine-accessibility @21,1469.5,230,32 lb="Accessibility" tab
-       text @47,1475.5,194,20 t="Accessibility"
-      link #nav:/engine/engine-settings @21,1503.5,230,32 lb="System settings" tab
-       text @47,1509.5,194,20 t="System settings"
+      link #nav:/engine/engine-motion @21,891.5,230,32 lb="Motion" tab
+       text @47,897.5,194,20 t="Motion"
+      link #nav:/engine/engine-scrolling @21,925.5,230,32 lb="Scrolling" tab
+       text @47,931.5,194,20 t="Scrolling"
+      link #nav:/engine/engine-long @21,959.5,230,32 lb="Long list" tab
+       text @47,965.5,194,20 t="Long list"
+      link #nav:/engine/engine-icons @21,993.5,230,32 lb="Icon colours and paths" tab
+       text @47,999.5,194,20 t="Icon colours and paths"
+      link #nav:/engine/engine-rich @21,1027.5,230,32 lb="Rich text" tab
+       text @47,1033.5,194,20 t="Rich text"
+      link #nav:/engine/engine-markdown @21,1061.5,230,32 lb="Markdown" tab
+       text @47,1067.5,194,20 t="Markdown"
+      link #nav:/engine/engine-streaming @21,1095.5,230,32 lb="Streaming" tab
+       text @47,1101.5,194,20 t="Streaming"
+      link #nav:/engine/engine-selection @21,1129.5,230,32 lb="Selection" tab
+       text @47,1135.5,194,20 t="Selection"
+      link #nav:/engine/engine-fields @21,1163.5,230,32 lb="Caret and marks" tab
+       text @47,1169.5,194,20 t="Caret and marks"
+      link #nav:/engine/engine-spelling @21,1197.5,230,32 lb="Spelling" tab
+       text @47,1203.5,194,20 t="Spelling"
+      link #nav:/engine/engine-files @21,1231.5,230,32 lb="Files" tab
+       text @47,1237.5,194,20 t="Files"
+      link #nav:/engine/engine-shortcuts @21,1265.5,230,32 lb="Shortcuts" tab
+       text @47,1271.5,194,20 t="Shortcuts"
+      link #nav:/engine/engine-media @21,1299.5,230,32 lb="Captions and microphone" tab
+       text @47,1305.5,194,20 t="Captions and microphone"
+      link #nav:/engine/engine-rtl @21,1333.5,230,32 lb="Right to left" tab
+       text @47,1339.5,194,20 t="Right to left"
+      link #nav:/engine/engine-accessibility @21,1367.5,230,32 lb="Accessibility" tab
+       text @47,1373.5,194,20 t="Accessibility"
+      link #nav:/engine/engine-settings @21,1401.5,230,32 lb="System settings" tab
+       text @47,1407.5,194,20 t="System settings"
  generic #content @272,12,856,784
   generic #top-bar @272,12,856,36
    text #top-bar-title @272,18.75,710,22.5 t="Engine / System settings"

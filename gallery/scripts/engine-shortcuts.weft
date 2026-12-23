@@ -56,3 +56,13 @@ snapshot engine-shortcuts-light
 dark on
 settle
 snapshot engine-shortcuts-dark
+dark off
+settle
+
+# A press says how many clicks came close together in its place.
+expect taps text = Nothing clicked yet.
+press tap-area
+expect taps text = Click 1
+tick 1000
+dblclick 480 543
+expect taps text = Double-click

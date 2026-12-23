@@ -1,4 +1,4 @@
-generic @0,0,1100,900
+generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
@@ -155,7 +155,7 @@ generic @0,0,1100,900
      text @31,1975,188,16 t="Engine"
      image @227,1976,14,14 deco
     generic #nav:group:engine:wrap @21,2001,230,0
- generic #content @272,12,816,876
+ generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Navigation / NavIcon"
    radiogroup #theme @950,14,94,32 lb="Appearance"
@@ -168,10 +168,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,690
-    generic #page-nav-icon @280,68,800,674
+   generic @272,60,816,690 hov
+    generic #page-nav-icon @280,68,800,674 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="NavIcon"
       text @280,110,800,22 t="The menu button of a narrow header."
@@ -179,12 +179,12 @@ generic @0,0,1100,900
        generic @280,140,74.33,20
         text @289,143,56.33,14 t="Navigation"
        text @362.33,142,89.41,16 t="weft_kit::NavIcon"
-     generic #nav-icon-basic @280,184,800,350
+     generic #nav-icon-basic @280,184,800,350 hov
       generic @301,205,758,42
        heading @301,205,758,22 t="Basic"
        text @301,229,758,18 t="Three lines that fold into a cross while the menu is open."
-      generic @301,259,758,176
-       generic @301,259,758,176
+      generic @301,259,758,176 hov
+       generic @301,259,758,176 hov
         generic @301,259,758,36
          button #nav-icon-menu @301,259,36,36 lb="Menu" tab
           image @311,269,16,16 deco

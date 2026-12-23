@@ -1,13 +1,12 @@
-//! Video, sounds and the microphone. The clip is a few generated frames bundled with the
+//! The captions of a video, and the microphone. The clip is a few generated frames bundled with the
 //! gallery; headless runs play it through the stand-in player that follows the runtime's
 //! clock, a window through the system's.
 
 use weft::{
-    Align, Cx, ImageFit, Role, SoundPhase, VideoPhase, VideoState, col, el, format_time, row, text,
-    video,
+    Align, Cx, ImageFit, Role, VideoPhase, VideoState, col, el, format_time, row, text, video,
 };
 
-use super::parts::{Kind, View, button, caption, section, switch, well};
+use super::parts::{Kind, View, button, caption, section, well};
 use crate::App;
 
 /// A line of what a thing is doing, which a script reads.
@@ -30,169 +29,79 @@ fn phase_word(state: &VideoState) -> &'static str {
     }
 }
 
+/// The clip and its captions: the player with every control is the kit's, on Media players.
 fn clip(s: &App, cx: &Cx) -> View {
     let t = cx.theme();
     let st = cx.video(&s.engine.clip);
     let playing = st.phase == VideoPhase::Playing;
-    let failed = st.phase == VideoPhase::Failed;
-    let looping = st.looping;
-
-    let screen = |key: &str, fit: ImageFit, w: f32, h: f32| {
-        video::<App>(&s.engine.clip)
-            .key(key)
-            .size(w, h)
-            .fit(fit)
-            .radius(t.radii.medium)
-            .label("A short clip of generated frames")
-    };
-    let stage = col()
-        .gap(t.spacing.s2)
-        .child(screen("clip-video", ImageFit::Contain, 320.0, 180.0).captions(cx))
-        .child(
-            row()
-                .gap(t.spacing.s3)
-                .child(
-                    col()
-                        .gap(t.spacing.s1)
-                        .child(screen("clip-contain", ImageFit::Contain, 152.0, 152.0))
-                        .child(caption(t, "Contain")),
-                )
-                .child(
-                    col()
-                        .gap(t.spacing.s1)
-                        .child(screen("clip-cover", ImageFit::Cover, 152.0, 152.0))
-                        .child(caption(t, "Cover")),
-                ),
-        );
 
     let mut words = format!("{} {}", phase_word(&st), format_time(st.position));
     if let Some(d) = st.duration {
         words.push_str(&format!(" / {}", format_time(d)));
     }
-    if let (true, Some(why)) = (failed, &st.error) {
+    if let Some(why) = &st.error {
         words.push_str(&format!(": {why}"));
     }
 
-    let mut captions = row().gap(t.spacing.s2).child(button(
-        cx,
-        "clip-caption-off",
-        "Captions off",
-        if st.caption.is_none() {
-            Kind::Primary
-        } else {
-            Kind::Secondary
-        },
-        false,
-        |s, a| a.video_caption(&s.engine.clip, None),
-    ));
-    for (i, track) in st.captions.iter().enumerate() {
-        captions = captions.child(button(
+    let choice = |key: String, label: &str, track: Option<usize>| {
+        button(
             cx,
-            &format!("clip-caption-{i}"),
-            &track.label,
-            if st.caption == Some(i) {
+            &key,
+            label,
+            if st.caption == track {
                 Kind::Primary
             } else {
                 Kind::Secondary
             },
             false,
-            move |s, a| a.video_caption(&s.engine.clip, Some(i)),
-        ));
-    }
+            move |s, a| a.video_caption(&s.engine.clip, track),
+        )
+    };
+    let tracks = row()
+        .gap(t.spacing.s2)
+        .child(choice("clip-caption-off".into(), "Captions off", None))
+        .children(
+            st.captions
+                .iter()
+                .enumerate()
+                .map(|(i, track)| choice(format!("clip-caption-{i}"), &track.label, Some(i))),
+        );
 
     let controls = col()
         .gap(t.spacing.s3)
         .child(state_line(cx, "clip-state", words))
-        .child(
-            row()
-                .gap(t.spacing.s2)
-                .child(button(cx,
-                    "clip-play",
-                    if playing { "Pause" } else { "Play" },
-                    Kind::Primary,
-                    failed,
-                    |s, a| a.video_toggle(&s.engine.clip),
-                ))
-                .child(button(cx,
-                    "clip-restart",
-                    "Restart",
-                    Kind::Secondary,
-                    failed,
-                    |s, a| {
-                        a.video_seek(&s.engine.clip, 0.0);
-                        a.video_play(&s.engine.clip);
-                    },
-                ))
-                .child(button(cx,
-                    "clip-back",
-                    "Back 1 s",
-                    Kind::Secondary,
-                    failed,
-                    |s, a| a.video_seek_by(&s.engine.clip, -1.0),
-                )),
-        )
-        .child(
-            row()
-                .gap(t.spacing.s3)
-                .align(Align::Center)
-                .child(switch(cx, "clip-loop", "Loop", looping, move |s, a| {
-                    a.video_set_loop(&s.engine.clip, !looping);
-                }))
-                .child(caption(t, "Loop"))
-                .child(switch(cx, "clip-mute", "Mute", st.muted, |s, a| {
-                    a.video_toggle_muted(&s.engine.clip)
-                }))
-                .child(caption(t, "Mute")),
-        )
-        .child(captions)
+        .child(row().child(button(
+            cx,
+            "clip-play",
+            if playing { "Pause" } else { "Play" },
+            Kind::Primary,
+            st.phase == VideoPhase::Failed,
+            |s, a| a.video_toggle(&s.engine.clip),
+        )))
+        .child(tracks)
         .child(caption(
             t,
-            "Frames reach the screen as textures of their own; a hidden window pauses the clip, and so does less motion for one that plays by itself.",
+            "One track is in the clip, the other is the app's own WebVTT text. A hidden window \
+             pauses the clip, and so does less motion for one that plays by itself.",
         ));
 
     section(
         t,
-        "Video",
+        "Captions",
         row()
             .gap(t.spacing.s5)
-            .child(well(t).child(stage))
-            .child(controls.w(0.0).grow(1.0)),
-    )
-}
-
-fn sound(s: &App, cx: &Cx) -> View {
-    let t = cx.theme();
-    let st = cx.sound(&s.engine.tone);
-    let line = match st.phase {
-        SoundPhase::Idle => "Silent".to_string(),
-        SoundPhase::Playing => "Sounding".to_string(),
-        SoundPhase::Failed => format!("Unavailable: {}", st.error.clone().unwrap_or_default()),
-    };
-    section(
-        t,
-        "Sounds",
-        col()
-            .gap(t.spacing.s3)
-            .child(caption(
-                t,
-                "A short tone, opened ahead of time so that playing it has no wait: what an interface plays for a tap.",
-            ))
             .child(
-                row()
-                    .gap(t.spacing.s2)
-                    .align(Align::Center)
-                    .child(button(cx,
-                        "tone-play",
-                        "Tap",
-                        Kind::Primary,
-                        st.phase == SoundPhase::Failed,
-                        |s, a| a.sound_play(&s.engine.tone),
-                    ))
-                    .child(button(cx, "tone-stop", "Stop", Kind::Secondary, false, |s, a| {
-                        a.sound_stop(&s.engine.tone)
-                    }))
-                    .child(state_line(cx, "tone-state", line)),
-            ),
+                well(t).child(
+                    video::<App>(&s.engine.clip)
+                        .key("clip-video")
+                        .size(320.0, 180.0)
+                        .fit(ImageFit::Contain)
+                        .radius(t.radii.medium)
+                        .label("A short clip of generated frames")
+                        .captions(cx),
+                ),
+            )
+            .child(controls.w(0.0).grow(1.0)),
     )
 }
 
@@ -275,7 +184,6 @@ pub fn media(s: &App, cx: &Cx) -> View {
     col()
         .gap(t.spacing.s4)
         .child(clip(s, cx))
-        .child(sound(s, cx))
         .child(microphone(s, cx))
 }
 

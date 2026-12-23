@@ -1,4 +1,4 @@
-generic @0,0,1100,900
+generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
@@ -155,7 +155,7 @@ generic @0,0,1100,900
      text @31,1975,188,16 t="Engine"
      image @227,1976,14,14 deco
     generic #nav:group:engine:wrap @21,2001,230,0
- generic #content @272,12,816,876
+ generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Navigation / ScrollToTop"
    radiogroup #theme @950,14,94,32 lb="Appearance"
@@ -168,10 +168,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,106
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,106
    generic #content-top @272,60,816,0
-   generic @272,60,816,934
-    generic #page-scroll-to-top @280,68,800,918
+   generic @272,60,816,934 hov
+    generic #page-scroll-to-top @280,68,800,918 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="ScrollToTop"
       text @280,110,800,22 t="A button that comes in once a scroll area is scrolled past an offset, and takes it back to the top."
@@ -179,13 +179,13 @@ generic @0,0,1100,900
        generic @280,140,75.3,20
         text @289,143.5,57.3,13 t="Navigation"
        text @363.3,142,142.8,16 t="weft_kit::ScrollToTop"
-     generic #scroll-to-top-basic @280,184,800,414
+     generic #scroll-to-top-basic @280,184,800,414 hov
       generic @301,205,758,42
        heading @301,205,758,22 t="Basic"
        text @301,229,758,18 t="Hidden near the top; past the offset it comes in, and a press brings the first element back."
-      generic @301,259,758,240
-       generic @301,259,758,240
-        generic #scroll-to-top-area @301,259,758,240 sc=0,150,0,150 end
+      generic @301,259,758,240 hov
+       generic @301,259,758,240 hov
+        generic #scroll-to-top-area @301,259,758,240 hov sc=0,150,0,150 end
          generic #scroll-to-top-area-top @314,122,732,0
          text @314,130,732,18 t="Paragraph 1. Scroll this area down past the offset and the button comes in at its corner."
          text @314,156,732,18 t="Paragraph 2. Scroll this area down past the offset and the button comes in at its corner."
@@ -193,7 +193,7 @@ generic @0,0,1100,900
          text @314,208,732,18 t="Paragraph 4. Scroll this area down past the offset and the button comes in at its corner."
          text @314,234,732,18 t="Paragraph 5. Scroll this area down past the offset and the button comes in at its corner."
          text @314,260,732,18 t="Paragraph 6. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,286,732,18 t="Paragraph 7. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,286,732,18 t="Paragraph 7. Scroll this area down past the offset and the button comes in at its corner." hov
          text @314,312,732,18 t="Paragraph 8. Scroll this area down past the offset and the button comes in at its corner."
          text @314,338,732,18 t="Paragraph 9. Scroll this area down past the offset and the button comes in at its corner."
          text @314,364,732,18 t="Paragraph 10. Scroll this area down past the offset and the button comes in at its corner."

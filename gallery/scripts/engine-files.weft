@@ -1,8 +1,8 @@
-# The Files page: files dragged over the window light up the drop zone and are named when they
-# are let go; the open and save panels answer later with what was chosen or that it was cancelled;
-# a link is handed to the default handler; shortcuts run from anywhere. The runtime has no window
-# here, so the script plays the system: it drags files, answers the panels, and checks the link
-# that would have been opened.
+# The Files page: the open and save panels answer later with what was chosen or that it was
+# cancelled; a link is handed to the default handler; pictures decode off the main thread; a
+# typed drop says what it carries; files and pictures are dragged out. The runtime has no window
+# here, so the script plays the system: it drags, answers the panels, and checks the link that
+# would have been opened. (The kit's FileDropzone and ImageZoom have pages of their own.)
 #
 #   cargo run -p weft-gallery -- --script gallery/scripts/engine-files.weft
 size 1140 948
@@ -10,27 +10,6 @@ press nav:group:engine
 settle
 press nav:/engine/engine-files
 settle
-expect drop-zone role = group
-expect dropped text = "Nothing dropped yet"
-
-# Files come over the window: the zone shows it, and nothing is dropped yet.
-drop-hover 640 238 photos/cat.png notes/todo.txt
-settle
-expect drop-zone drop_over = true
-expect drop-zone label = "Drop files here"
-snapshot engine-files-hover-light
-
-# They go away again.
-drop-leave
-settle
-expect drop-zone drop_over = false
-
-# Let go on the zone, they are named.
-drop 640 238 photos/cat.png notes/todo.txt
-settle
-expect drop-zone drop_over = false
-expect dropped text = "Dropped: cat.png, todo.txt"
-
 # The open panel is shown and answered later.
 press open-panel
 expect-panel open image
@@ -62,11 +41,6 @@ press open-notes
 press close-notes
 expect notes-state text = "Notes: closed"
 
-# Shortcuts run with the focus anywhere.
-key o cmd
-expect shortcut-last text = "Last: Open"
-key g cmd
-expect shortcut-last text = "Last: Grid"
 settle
 snapshot engine-files-light
 
@@ -79,7 +53,7 @@ snapshot engine-files-dark
 # renders with its decoded size. HEIC is decoded by the system: macOS has the decoder, and the
 # gate runs there.
 dark off
-size 1140 1548
+size 1140 1320
 settle
 expect image-state text = Decoded: 96 x 48 px
 expect image-contain w = 96
@@ -112,7 +86,7 @@ settle
 
 # Typed drops: the zone takes text, pictures and png files and refuses an address. The refusal
 # shows while the address is over it and clears when it leaves.
-drop-hover-url 700 840 https://example.com
+drop-hover-url 700 612 https://example.com
 settle
 expect typed-zone drop_rejected = true
 expect typed-zone drop_over = false
@@ -121,36 +95,25 @@ drop-leave
 settle
 expect typed-zone drop_rejected = false
 expect-missing typed-drop-hint
-drop-text 700 840 hello there
+drop-text 700 612 hello there
 settle
 expect typed text = "Text (Copy): hello there"
-drop-hover-picture 700 840
+drop-hover-picture 700 612
 settle
 expect typed-zone drop_over = true
 expect typed text = "Text (Copy): hello there"
-drop-picture 700 840
+drop-picture 700 612
 settle
 expect typed text = "Picture (Link)"
 expect typed-zone drop_over = false
-drop 700 840 a.png b.png
+drop 700 612 a.png b.png
 settle
 expect typed text = "2 png file(s) (Copy)"
 
-# The picture view: a pinch zooms about the fingers, a smart zoom goes back out, and the zoom is told.
-expect zoom-view zoom = 1
-pinch 417 1302 2
-settle
-expect zoom-view zoom = 2
-expect zoom-state text = "Zoom 200%"
-snapshot engine-files-picture-light
-smart-zoom 417 1302
-settle
-expect zoom-view zoom = 1
-expect zoom-state text = "Zoom 100%"
-
 # A secondary click on a picture: Copy Image puts it on the clipboard and Save Image asks the
 # system for a place to write it.
-secondary-press-at 417 1302
+focus open-panel
+secondary-press-at 340 400
 settle
 expect weft-context-menu role = menu
 expect weft-context-menu:0 focused = true
@@ -159,26 +122,20 @@ press weft-context-menu:0
 settle
 expect-missing weft-context-menu
 expect-clipboard-image 96 48
-secondary-press-at 417 1302
+secondary-press-at 340 400
 settle
 press weft-context-menu:1
 settle
 expect-panel save
 panel-cancel
-pinch 417 1302 50
-expect zoom-view zoom = 8
-dark on
-settle
-snapshot engine-files-picture-dark
-dark off
 
 # What goes out of the window: a press that moves on a draggable file or picture. And the file
 # manager is asked to show a file and open a folder.
-drag 356 1049 440 1049
+drag 356 821 440 821
 expect-drag-out file /tmp/notes.txt
-drag 498 1049 580 1049
+drag 498 821 580 821
 expect-drag-out image picture.png
-drag 700 840 760 840
+drag 700 612 760 612
 expect-drag-out none
 press reveal
 expect-file-action reveal /tmp/notes.txt
@@ -186,5 +143,3 @@ press open-folder
 expect-file-action open-folder /tmp
 press preview
 expect-file-action preview /tmp/notes.txt
-press copy-picture
-expect-clipboard-image 96 48

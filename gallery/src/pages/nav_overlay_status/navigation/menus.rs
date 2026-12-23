@@ -1,7 +1,7 @@
 //! Choices and menus: SegmentedControl, Dropdown, Option, ContextMenu, Menubar, NavIcon and
 //! ScrollToTop.
 
-use weft::{Align, Builtin, Cross, Cx, El, Role, Side, col, el, row};
+use weft::{Align, Builtin, Cross, Cx, El, Role, Side, col, el, list, row};
 use weft_kit::{
     Avatar, ButtonSize, ButtonVariant, Card, CardStyle, Choice, ContextMenu, Dropdown, MenuOption,
     Menubar, MenubarMenu, NavIcon, OptionHeading, OptionRow, ScrollToTop, Segment, SegmentTrack,
@@ -428,7 +428,61 @@ Dropdown::custom("account", "Account", row().child(Avatar::new("Ada Lovelace", "
             )
             .note("custom makes the app's element the trigger: pressable, focusable and keyed with the dropdown."),
         )
+        .example(
+            Example::new(
+                "dropdown-list",
+                "From a row of a list",
+                Card::new()
+                    .style(CardStyle::Panel)
+                    .pad(t.spacing.s1)
+                    .child(
+                        col()
+                            .key("dropdown-conversations")
+                            .w_full()
+                            .h(112.0)
+                            .scroll_y()
+                            .child(list("dropdown-conversations-rows", 12, |i| i, conversation)),
+                    )
+                    .build(cx)
+                    .w(340.0),
+            )
+            .description("A menu opened from a row is drawn over the list, not cut by it.")
+            .code(
+                r#"Dropdown::icon(format!("row-{i}"), "More", Builtin::Dots)
+    .items(vec![MenuOption::new("Rename"), MenuOption::new("Delete").danger(true)])
+    .open(s.row_menu == Some(i))
+    .on_open(move |s: &mut App, on| s.row_menu = on.then_some(i))
+    .build(cx)"#,
+            )
+            .note("One Option<usize> in the state is enough for the menus of every row."),
+        )
         .build(s, cx)
+}
+
+/// A row of the list on the Dropdown page, with a menu of its own.
+fn conversation(s: &App, cx: &Cx, i: usize) -> El<App> {
+    let act = |what: &'static str| {
+        MenuOption::new(what)
+            .on_press(move |s: &mut App, _| say(s, "dropdown", format!("{what} {}", i + 1)))
+    };
+    row()
+        .align(Align::Center)
+        .pad_xy(cx.theme().spacing.s2, 0.0)
+        .child(
+            Text::new(format!("Conversation {}", i + 1))
+                .size(TypeSize::Sm)
+                .build(cx)
+                .grow(1.0),
+        )
+        .child(
+            Dropdown::icon(format!("dropdown-row-{i}"), "More", Builtin::Dots)
+                .size(ButtonSize::Small)
+                .variant(ButtonVariant::Ghost)
+                .items(vec![act("Rename"), act("Duplicate"), act("Delete")])
+                .open(model(s).row_menu == Some(i))
+                .on_open(move |s: &mut App, on| st(s).row_menu = on.then_some(i))
+                .build(cx),
+        )
 }
 
 pub fn option(s: &App, cx: &Cx) -> El<App> {

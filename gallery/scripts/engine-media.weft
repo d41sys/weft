@@ -1,6 +1,6 @@
-# The Video and sound page: a clip that plays on the script's clock through the stand-in player
-# (a window plays it through the system's), captions chosen from the tracks it has, a short sound,
-# and the microphone with its permission and level.
+# The Captions and microphone page: a clip that plays on the script's clock through the stand-in
+# player (a window plays it through the system's) with captions chosen from the tracks it has, and
+# the microphone with its permission and level. (The kit's Media players has every control.)
 #
 #   cargo run -p weft-gallery -- --script gallery/scripts/engine-media.weft
 size 1140 928
@@ -15,8 +15,6 @@ expect page-engine-media w = 840
 expect clip-state text = "Paused 0:00 / 0:01"
 expect clip-video w = 320
 expect clip-video h = 180
-expect clip-contain w = 152
-expect clip-cover h = 152
 expect clip-caption-0 label = English
 expect clip-caption-1 label = "Tiếng Việt"
 expect-idle
@@ -40,12 +38,9 @@ expect-idle
 
 # The other track is the app's own: Vietnamese from a WebVTT text.
 press clip-caption-1
-press clip-restart
-tick 200
-expect clip-state text contains Playing
-press clip-caption-off
-press clip-play
 settle
+snapshot engine-media-vietnamese
+press clip-caption-off
 
 # The end: the clip stops, and Play starts it over.
 press clip-play
@@ -57,36 +52,6 @@ tick 200
 expect clip-state text contains Playing
 press clip-play
 settle
-
-# Seeking back, looping and muting.
-press clip-back
-settle
-expect clip-state text contains Paused
-press clip-loop
-expect clip-loop checked = true
-press clip-play
-tick 3000
-expect clip-state text contains Playing
-press clip-loop
-press clip-play
-settle
-press clip-mute
-expect clip-mute checked = true
-expect-media "video-muted true"
-press clip-mute
-expect clip-mute checked = false
-
-# A short sound: the player is asked, the page says it sounds, and it is silent again when it ends.
-expect tone-state text = Silent
-press tone-play
-expect-media audio-play
-expect tone-state text = Sounding
-tick 600
-expect tone-state text = Silent
-press tone-play
-press tone-stop
-expect-media audio-stop
-expect tone-state text = Silent
 
 # The microphone, refused: nothing is recorded, and the page says why.
 media-permission undetermined

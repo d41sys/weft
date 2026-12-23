@@ -168,10 +168,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,28
+  generic #content-scroll @272,60,816,828 sc=0,0,0,348
    generic #content-top @272,60,816,0
-   generic @272,60,816,856
-    generic #page-dropdown @280,68,800,840
+   generic @272,60,816,1176
+    generic #page-dropdown @280,68,800,1160
      generic @280,68,800,92
       heading @280,68,800,34 t="Dropdown"
       text @280,110,800,22 t="A trigger and the panel it opens."
@@ -256,6 +256,83 @@ generic @0,0,1100,900
         image #dropdown-triggers:code:header:chevron @313,862,14,14 deco
         text @335,861,712,16 t="Code"
        generic #dropdown-triggers:code:wrap @301,887,758,0
+     generic #dropdown-list @280,932,800,296
+      generic @301,953,758,42
+       heading @301,953,758,22 t="From a row of a list"
+       text @301,977,758,18 t="A menu opened from a row is drawn over the list, not cut by it."
+      generic @301,1007,758,122
+       generic @301,1007,340,122
+        generic #dropdown-conversations @306,1012,330,112 sc=0,0,0,272
+         list #dropdown-conversations-rows @306,1012,330,384 ls=12,0,11
+          generic #0 @306,1012,330,32 i=0
+           text @314,1019,282,18 t="Conversation 1"
+           generic @596,1012,32,32
+            button #dropdown-row-0 @596,1012,32,32 lb="More" tab
+             image @605,1021,14,14 deco
+          generic #1 @306,1044,330,32 i=1
+           text @314,1051,282,18 t="Conversation 2"
+           generic @596,1044,32,32
+            button #dropdown-row-1 @596,1044,32,32 lb="More" tab
+             image @605,1053,14,14 deco
+          generic #2 @306,1076,330,32 i=2
+           text @314,1083,282,18 t="Conversation 3"
+           generic @596,1076,32,32
+            button #dropdown-row-2 @596,1076,32,32 lb="More" tab
+             image @605,1085,14,14 deco
+          generic #3 @306,1108,330,32 i=3
+           text @314,1115,282,18 t="Conversation 4"
+           generic @596,1108,32,32
+            button #dropdown-row-3 @596,1108,32,32 lb="More" tab
+             image @605,1117,14,14 deco
+          generic #4 @306,1140,330,32 i=4
+           text @314,1147,282,18 t="Conversation 5"
+           generic @596,1140,32,32
+            button #dropdown-row-4 @596,1140,32,32 lb="More" tab
+             image @605,1149,14,14 deco
+          generic #5 @306,1172,330,32 i=5
+           text @314,1179,282,18 t="Conversation 6"
+           generic @596,1172,32,32
+            button #dropdown-row-5 @596,1172,32,32 lb="More" tab
+             image @605,1181,14,14 deco
+          generic #6 @306,1204,330,32 i=6
+           text @314,1211,282,18 t="Conversation 7"
+           generic @596,1204,32,32
+            button #dropdown-row-6 @596,1204,32,32 lb="More" tab
+             image @605,1213,14,14 deco
+          generic #7 @306,1236,330,32 i=7
+           text @314,1243,282,18 t="Conversation 8"
+           generic @596,1236,32,32
+            button #dropdown-row-7 @596,1236,32,32 lb="More" tab
+             image @605,1245,14,14 deco
+          generic #8 @306,1268,330,32 i=8
+           text @314,1275,282,18 t="Conversation 9"
+           generic @596,1268,32,32
+            button #dropdown-row-8 @596,1268,32,32 lb="More" tab
+             image @605,1277,14,14 deco
+          generic #9 @306,1300,330,32 i=9
+           text @314,1307,282,18 t="Conversation 10"
+           generic @596,1300,32,32
+            button #dropdown-row-9 @596,1300,32,32 lb="More" tab
+             image @605,1309,14,14 deco
+          generic #10 @306,1332,330,32 i=10
+           text @314,1339,282,18 t="Conversation 11"
+           generic @596,1332,32,32
+            button #dropdown-row-10 @596,1332,32,32 lb="More" tab
+             image @605,1341,14,14 deco
+          generic #11 @306,1364,330,32 i=11
+           text @314,1371,282,18 t="Conversation 12"
+           generic @596,1364,32,32
+            button #dropdown-row-11 @596,1364,32,32 lb="More" tab
+             image @605,1373,14,14 deco
+      generic @301,1141,758,18
+       generic @301,1141,758,18
+        text @301,1141,7.31,18 t="•"
+        text @316.31,1141,742.69,18 t="One Option<usize> in the state is enough for the menus of every row."
+      generic #dropdown-list:code @301,1171,758,36
+       button #dropdown-list:code:header @301,1171,758,36 lb="Code" tab
+        image #dropdown-list:code:header:chevron @313,1182,14,14 deco
+        text @335,1181,712,16 t="Code"
+       generic #dropdown-list:code:wrap @301,1207,758,0
  menu #dropdown-more:menu @509.34,299,160,185 ovl side="bottom"
   generic @513.34,303,152,177
    heading @513.34,303,152,24 t="Document"

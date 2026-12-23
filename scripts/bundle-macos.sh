@@ -72,7 +72,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSMicrophoneUsageDescription</key><string>The gallery records from the microphone on its Video and sound page.</string>
+  <key>NSMicrophoneUsageDescription</key><string>The gallery records from the microphone on its Captions and microphone page.</string>
   <key>NSPrincipalClass</key><string>NSApplication</string>
 </dict>
 </plist>

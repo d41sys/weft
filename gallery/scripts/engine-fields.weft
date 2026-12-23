@@ -1,5 +1,6 @@
-# The Text fields page: typing, the caret and the selection, undo, a field that cannot be
-# changed, an area that grows, composition, and a message box that sends on Enter.
+# The Caret and marks page: typing, the caret and the selection told and set, undo, a field that
+# cannot be changed, composition, the menu a field has by itself, and marks. The fields of the
+# kit (Input, Textarea, Composer) have pages and scripts of their own.
 #
 #   cargo run -p weft-gallery -- --script gallery/scripts/engine-fields.weft
 size 1140 808
@@ -13,23 +14,29 @@ expect-missing page-engine-text
 # Nothing has the focus yet: the fields show their placeholders and the ring is nowhere.
 expect name value = ""
 expect name placeholder = Your name
-expect off disabled = true
 expect read-only read_only = true
-expect bio multiline = true
+expect caret-readout text = Focus the field to see its caret.
 snapshot engine-fields-light
 
-# A click into the field gives it the focus; typed text is the app's state.
+# Typed text is the app's state, and the field tells where its caret is.
 focus name
 type Ada Lovelace
 expect name value = Ada Lovelace
 expect name caret = 12
+expect caret-readout text = Caret at byte 12
 expect greeting text = Press Enter to say hello.
 key Enter
 expect greeting text = Hello, Ada Lovelace.
+key Home
+expect caret-readout text = Caret at byte 0
+key End
 
 # Caret keys and Shift extend; typing replaces what is selected; undo brings it back.
 key ArrowLeft shift alt
 expect name selection = 4,12
+expect caret-readout text = Selected bytes 4 to 12
+settle
+snapshot engine-fields-select-light
 type Byron
 expect name value = Ada Byron
 key z cmd
@@ -37,14 +44,6 @@ expect name value = Ada Lovelace
 key z cmd shift
 expect name value = Ada Byron
 tick 1200
-
-# Double click selects a word, triple click all of a line; the selection is drawn.
-dblclick 325 197
-expect name selection = 0,3
-tripleclick 325 197
-expect name selection = 0,9
-settle
-snapshot engine-fields-select-light
 
 # Letters with marks and an emoji are one step each.
 select-all
@@ -69,60 +68,18 @@ key c cmd
 expect-clipboard tiếng Việt, 日本語 and 👍🏽
 expect read-only selection = 0,21
 
-# A masked field shows dots; what is typed reaches the app, and the tree holds its length only.
-# Copy and cut do nothing, so the clipboard keeps what the read-only field put there.
-focus password
-type hunter2 correct
-expect password masked = true
-expect password length = 15
-select-all
-key c cmd
-key x cmd
-expect-clipboard tiếng Việt, 日本語 and 👍🏽
-expect password length = 15
-settle
-snapshot engine-fields-secret-light
-dark on
-settle
-snapshot engine-fields-secret-dark
-dark off
-settle
-
-# The app's toggle shows the text, and hides it again.
-press show-password
-expect password value = hunter2 correct
-expect show-password label = Hide
-press show-password
-expect password masked = true
-
-# The area grows from two rows to five and then scrolls, with the caret kept in view.
-focus bio
-key ArrowDown cmd
-key Enter
-type third
-expect bio h > 60
-key Enter
-type fourth
-key Enter
-type fifth
-key Enter
-type sixth
-key Enter
-type seventh
-expect bio scroll_y > 0
-settle
-snapshot engine-fields-area-light
-
 # Composition: the text under the input method is underlined and is not the value until it is
-# committed; Enter does not send while it goes on.
-focus message
+# committed; Enter does not submit while it goes on.
+focus name
+select-all
+key Backspace
 ime-preedit tie
-expect message value = ""
-expect message preedit = tie
+expect name value = ""
+expect name preedit = tie
 ime-preedit tiế
 ime-preedit tiến
 key Enter
-expect-missing sent-0
+expect greeting text = Hello, Ada Lovelace.
 settle
 snapshot engine-fields-compose-light
 dark on
@@ -131,19 +88,8 @@ snapshot engine-fields-compose-dark
 dark off
 settle
 ime-commit tiếng
-expect message value = tiếng
-expect message preedit = ""
-type  Việt
-
-# The message box sends on Enter, and Shift+Enter starts a line.
-key Enter shift
-type second line
-settle
-snapshot engine-fields-message-light
-key Enter
-expect sent-0 text contains second line
-expect message value = ""
-expect message caret = 0
+expect name value = tiếng
+expect name preedit = ""
 
 # The app sets the text and then the caret: at the end with the focus left where it is, or the
 # surname selected with the focus asked for.
@@ -158,41 +104,24 @@ expect name selection = 4,12
 expect name focused = true
 settle
 snapshot engine-fields-fill-light
-
 dark on
 settle
 snapshot engine-fields-dark
-
-# The caret read back from a field, and an area that is dragged taller within its limits (the
-# window is made tall to show the section under the fold).
 dark off
-size 1140 1548
 settle
-expect caret-readout text = Focus the field to see its caret.
-focus probe
-type !
-expect caret-readout text = Caret at byte 20
-key Home
-expect caret-readout text = Caret at byte 0
-key End shift
-expect caret-readout text = Selected bytes 0 to 20
 
-# The handle at the corner of the area: dragged down it stops at the largest height, dragged
-# up at the smallest.
-expect resizable h = 70
-coretext: drag 1096 744 1096 948
-portable: drag 1096 751 1096 955
+# A field with no menu of its own has Cut, Copy, Paste and Select All: with the surname
+# selected, Copy puts it on the clipboard.
+key F10 shift
 settle
-expect resizable h = 160
-coretext: drag 1096 834 1096 748
-portable: drag 1096 841 1096 755
+expect weft-field-menu role = menu
+expect weft-field-menu:4 label = "Select All"
+snapshot engine-fields-menu-light
+press weft-field-menu:1
 settle
-expect resizable h = 74
-snapshot engine-fields-caret-light
-coretext: drag 1096 748 1096 348
-portable: drag 1096 755 1096 355
-settle
-expect resizable h = 70
+expect-missing weft-field-menu
+expect-clipboard Lovelace
+expect name focused = true
 
 # Marks: a mention that is an id in the text and a name on the screen, and a link. The caret goes
 # over a mark in one step, and Backspace takes all of it.

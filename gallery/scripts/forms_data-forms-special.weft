@@ -84,3 +84,8 @@ press sortable-list-steps:draft:down
 settle
 expect sortable-list-readout text = "Review → Draft → Approve → Publish"
 snapshot forms_data-sortable-list-light
+# By keys: Alt with an arrow moves the row in focus.
+focus sortable-list-steps:draft
+key ArrowUp alt
+settle
+expect sortable-list-readout text = "Draft → Review → Approve → Publish"

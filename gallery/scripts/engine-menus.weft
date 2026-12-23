@@ -7,7 +7,7 @@
 size 1140 948
 press nav:group:engine
 settle
-press nav:/engine/engine-files
+press nav:/engine/engine-shortcuts
 settle
 
 # What the bar has, and the chord of each.
@@ -26,19 +26,19 @@ expect-menu-chord "Edit/Copy" ⌘C
 expect-menu-chord "Window/Close Window" ⌘W
 
 # An item runs what its shortcut runs.
-expect shortcut-last text = "Last: nothing"
+expect window-last text = "Last: nothing"
 menu "File/New"
-expect shortcut-last text = "Last: New"
+expect window-last text = "Last: New"
 menu "File/Open…"
-expect shortcut-last text = "Last: Open"
+expect window-last text = "Last: Open"
 menu "weft gallery/Settings…"
-expect shortcut-last text = "Last: Settings"
+expect window-last text = "Last: Settings"
 
 # The check mark follows the state, whichever way it changed.
 expect-menu "View/Grid" unchecked
 menu "View/Grid"
 expect-menu "View/Grid" checked
-expect shortcut-last text = "Last: Grid"
+expect window-last text = "Last: Grid"
 expect menu-note text = "All of them are in the menu bar. View, Grid is checked."
 settle
 snapshot engine-menus-grid-light
@@ -53,7 +53,7 @@ expect-menu "Edit/Copy" disabled
 expect-menu "Edit/Paste" disabled
 expect-menu "Edit/Select All" enabled
 
-# On the Text fields page the Edit items reach the field in focus.
+# On the Caret and marks page the Edit items reach the field in focus.
 press nav:/engine/engine-fields
 settle
 focus name

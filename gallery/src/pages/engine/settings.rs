@@ -6,7 +6,11 @@
 use weft::{Align, Color, ColorExt, Cx, Role, Theme, col, el, row, text};
 
 use super::parts::{Kind, View, button, caption, section, tag};
-use super::tokens::hex;
+
+fn hex(c: Color) -> String {
+    let [r, g, b, _] = c.to_rgba8();
+    format!("#{r:02X}{g:02X}{b:02X}")
+}
 
 fn state(t: &Theme, key: &str, line: String) -> View {
     text(line)

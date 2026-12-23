@@ -1,11 +1,11 @@
-//! Files and links: a place to drop files from the system, its open and save panels, a link
-//! handed to the default handler, and the app's shortcuts.
+//! Files and links: the system's open and save panels, pictures of every format, drops that say
+//! what they carry, what is dragged out, and a link handed to the default handler.
 
 use std::sync::LazyLock;
 
 use weft::{
-    Align, Cx, Icon, ImageFit, Justify, OpenOptions, Picture, PictureState, Role, SaveOptions,
-    Theme, col, el, icon, image, row, text,
+    Align, Cx, Icon, ImageFit, Justify, OpenOptions, Picture, PictureState, Role, SaveOptions, col,
+    el, icon, image, row, text,
 };
 
 use super::parts::{Kind, View, button, caption, section, tag};
@@ -23,59 +23,6 @@ static SVG_SAMPLE: LazyLock<Icon> = LazyLock::new(|| {
     )
     .expect("the SVG format sample is valid SVG")
 });
-
-fn drop_zone(s: &App, t: &Theme) -> View {
-    let c = &t.colors;
-    let over = s.engine.dropping;
-    let mut zone = col()
-        .key("drop-zone")
-        .role(Role::Group)
-        .label("Drop files here")
-        .h(120.0)
-        .align(Align::Center)
-        .justify(Justify::Center)
-        .gap(t.spacing.s1)
-        .radius(t.radii.large)
-        .border(2.0, if over { c.accent } else { c.line_strong })
-        .fill(if over { c.selection } else { c.sunken })
-        .on_drop_with(|s: &mut App, _, ev| match ev.phase {
-            weft::DropPhase::Enter => s.engine.dropping = true,
-            weft::DropPhase::Leave => s.engine.dropping = false,
-            weft::DropPhase::Drop => {
-                s.engine.dropped = ev
-                    .paths
-                    .iter()
-                    .filter_map(|p| p.file_name())
-                    .map(|n| n.to_string_lossy().into_owned())
-                    .collect();
-            }
-        });
-    zone = zone.child(
-        text(if over {
-            "Let go to drop"
-        } else {
-            "Drop files here"
-        })
-        .font_size(t.text.md.size)
-        .weight(t.text.weight.medium)
-        .color(c.text_strong),
-    );
-    zone = zone.child(tag(t, "from Finder, onto the window"));
-    section(
-        t,
-        "Dropped files",
-        col().gap(t.spacing.s3).child(zone).child(
-            text(if s.engine.dropped.is_empty() {
-                "Nothing dropped yet".to_string()
-            } else {
-                format!("Dropped: {}", s.engine.dropped.join(", "))
-            })
-            .key("dropped")
-            .font_size(t.text.sm.size)
-            .color(c.text_body),
-        ),
-    )
-}
 
 fn panels(s: &App, cx: &Cx) -> View {
     let t = cx.theme();
@@ -187,64 +134,6 @@ fn windows(s: &App, cx: &Cx) -> View {
                     ),
             )
             .child(caption(t, hotkey).key("hotkey-state")),
-    )
-}
-
-fn shortcuts(s: &App, cx: &Cx) -> View {
-    let t = cx.theme();
-    let line = |id: &str, what: &str| {
-        row()
-            .gap(t.spacing.s3)
-            .child(
-                text(cx.shortcut(id).unwrap_or("-").to_string())
-                    .w(48.0)
-                    .font_size(t.text.sm.size)
-                    .weight(t.text.weight.semibold)
-                    .color(t.colors.text_strong),
-            )
-            .child(
-                text(what.to_string())
-                    .font_size(t.text.sm.size)
-                    .color(t.colors.text_body),
-            )
-    };
-    section(
-        t,
-        "Shortcuts",
-        col()
-            .gap(t.spacing.s2)
-            .child(line("new", "New"))
-            .child(line("open", "Open"))
-            .child(line("grid", "Toggle the grid"))
-            .child(line("settings", "Settings"))
-            .child(line("notes", "Notes window"))
-            .child(
-                caption(
-                    t,
-                    format!(
-                        "All of them are in the menu bar. View, Grid is {}.",
-                        if s.engine.grid {
-                            "checked"
-                        } else {
-                            "not checked"
-                        }
-                    ),
-                )
-                .key("menu-note"),
-            )
-            .child(
-                text(format!(
-                    "Last: {}",
-                    if s.engine.last.is_empty() {
-                        "nothing"
-                    } else {
-                        &s.engine.last
-                    }
-                ))
-                .key("shortcut-last")
-                .font_size(t.text.sm.size)
-                .color(t.colors.text_muted),
-            ),
     )
 }
 
@@ -479,79 +368,19 @@ fn taking_out(s: &App, cx: &Cx) -> View {
     )
 }
 
-/// A picture that pinch, smart zoom, a double click, the wheel, the arrow keys and these buttons zoom.
-fn zooming(s: &App, cx: &Cx) -> View {
-    let t = cx.theme();
-    section(
-        t,
-        "Picture view",
-        col()
-            .gap(t.spacing.s3)
-            .child(
-                weft::picture_view::<App>(&s.engine.swatch)
-                    .key("zoom-view")
-                    .size(240.0, 160.0)
-                    .label("A colour swatch, zoomable")
-                    .radius(t.radii.medium)
-                    .border(1.0, t.colors.line)
-                    .on_zoom(|s, z| {
-                        s.engine.zoomed = format!("Zoom {}%", (z.scale * 100.0).round())
-                    }),
-            )
-            .child(
-                row()
-                    .gap(t.spacing.s3)
-                    .child(button(
-                        cx,
-                        "zoom-in",
-                        "Zoom in",
-                        Kind::Secondary,
-                        false,
-                        |_, a| a.set_zoom("zoom-view", 2.0),
-                    ))
-                    .child(button(
-                        cx,
-                        "zoom-reset",
-                        "Fit",
-                        Kind::Secondary,
-                        false,
-                        |_, a| a.reset_zoom("zoom-view"),
-                    ))
-                    .child(button(
-                        cx,
-                        "copy-picture",
-                        "Copy picture",
-                        Kind::Secondary,
-                        false,
-                        |s, a| a.copy_picture(&s.engine.swatch),
-                    )),
-            )
-            .child(caption(t, s.engine.zoomed.clone()).key("zoom-state")),
-    )
-}
-
 pub fn files(s: &App, cx: &Cx) -> View {
     let t = cx.theme();
     col()
         .gap(t.spacing.s4)
-        .child(drop_zone(s, t))
         .child(panels(s, cx))
         .child(preview(s, cx))
         .child(typed_drop(s, cx))
         .child(taking_out(s, cx))
-        .child(zooming(s, cx))
         .child(
             row()
                 .gap(t.spacing.s4)
-                .child(
-                    col()
-                        .grow(1.0)
-                        .w(0.0)
-                        .gap(t.spacing.s4)
-                        .child(links(cx))
-                        .child(windows(s, cx)),
-                )
-                .child(col().grow(1.0).w(0.0).child(shortcuts(s, cx))),
+                .child(links(cx).grow(1.0).w(0.0))
+                .child(windows(s, cx).grow(1.0).w(0.0)),
         )
         .child(super::system::notifications(s, cx))
         .child(super::system::secrets(s, cx))

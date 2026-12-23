@@ -2,7 +2,6 @@
 //! with the primitives of `weft` rather than with the components of the kit.
 
 mod accessibility;
-mod buttons;
 mod chords;
 mod chrome;
 mod files;
@@ -13,7 +12,6 @@ mod markdown;
 mod media;
 mod motion;
 mod notes;
-mod overlays;
 mod parts;
 mod paths;
 mod rich;
@@ -26,7 +24,6 @@ mod streaming;
 mod surfaces;
 mod system;
 mod text_fields;
-mod tokens;
 mod typography;
 
 use weft::{
@@ -39,24 +36,14 @@ use crate::App;
 
 /// What these pages keep: `App::engine`.
 pub struct State {
-    /// Buttons: the counter, and the switch.
-    pub count: i32,
-    pub notify: bool,
-    /// Buttons: what the click area last said, whether the disclosure is open, and the order of
-    /// the items that can be moved.
+    /// Shortcuts: what the click area last said.
     pub taps: String,
-    pub details: bool,
-    /// Buttons: whether the disclosure with a summary of its own is open.
-    pub more: bool,
-    pub order: Vec<String>,
-    /// Text fields: the caret and selection last read back from the field, and the text of the
-    /// field that is read.
+    /// Caret and marks: the caret and selection last read back from the field, and the text with
+    /// marks.
     pub caret: Option<weft::FieldSelection>,
-    pub probe: String,
     pub marked: String,
     pub note_marks: Vec<weft::Mark>,
     pub note_log: String,
-    pub area: String,
     /// Files: the pictures that are previewed across supported formats.
     pub swatch: weft::Picture,
     pub jpeg_sample: weft::Picture,
@@ -72,8 +59,6 @@ pub struct State {
     pub reduce: bool,
     /// Motion: the dot breathes while the page waits for something.
     pub busy: bool,
-    /// Icons: the round button shows the moon rather than the sun.
-    pub moon: bool,
     /// Motion: the ring and the tick are drawn.
     pub drawn: bool,
     /// Rich text: the address of the link last pressed.
@@ -100,49 +85,27 @@ pub struct State {
     /// Selection: the bot's reply in a short conversation, and whether caret browsing is on.
     pub chat: Markdown<App>,
     pub caret_browsing: bool,
-    /// Text fields: what each holds, and the messages sent.
+    /// Caret and marks: what each holds.
     pub name: String,
     pub greeting: Option<String>,
     pub short: String,
-    pub password: String,
-    pub show_password: bool,
-    pub bio: String,
-    pub draft: String,
-    pub messages: Vec<String>,
     /// Spelling: what the checked fields hold.
     pub note: String,
     pub spell_line: String,
     pub spell_vi: String,
-    /// Overlays: the button the popover is open against, whether the menu and the select are
-    /// open, the option chosen, the grid item of the menu, and the action last taken.
-    pub popover: Option<&'static str>,
-    pub menu_open: bool,
-    pub fruit_open: bool,
-    pub fruit: Option<usize>,
-    /// The row of the list whose menu is open.
-    pub row_menu: Option<usize>,
+    /// Shortcuts: whether the grid is on, and what the window's chords and menus did last.
     pub grid: bool,
     pub last: String,
     /// Shortcuts: what the list's own chords did last.
     pub scoped_last: String,
-    /// Where the context menu of the message is open, and what it last did.
-    pub context: Option<weft::Point>,
-    pub context_last: String,
-    /// What the field with the menu of its own holds.
-    pub context_field: String,
-    /// Files: files are over the drop zone, the names of those dropped, and what a panel
-    /// answered last.
-    pub dropping: bool,
     /// Files: the second window, and what the system-wide hot key said (`None` when none was
     /// registered) with how many times it was pressed.
     pub notes: weft::Window<notes::Notes>,
     pub hotkey: Option<String>,
     pub hotkey_presses: u32,
-    pub dropped: Vec<String>,
+    /// Files: what a panel answered last, and what the typed drop zone was last given.
     pub chosen: String,
-    /// What the typed drop zone was last given, and what the picture view says it is at.
     pub typed: String,
-    pub zoomed: String,
     /// Right to left: the field with Arabic in it, whether the window was turned around, and
     /// the count the plural phrase is read for.
     pub arabic_field: String,
@@ -169,10 +132,9 @@ pub struct State {
     pub a11y: accessibility::Accessibility,
     /// Files: the chrome window.
     pub chrome: weft::Window<chrome::Chrome>,
-    /// Media: the clip and the tone, which are bundled with the gallery, and what the last
+    /// Captions and microphone: the clip, which is bundled with the gallery, and what the last
     /// recording said.
     pub clip: weft::Video,
-    pub tone: weft::Sound,
     pub mic_note: String,
 }
 
@@ -184,16 +146,8 @@ fn follow(s: &mut App, _: &mut Act, url: &str) {
 impl Default for State {
     fn default() -> State {
         State {
-            count: 0,
-            notify: true,
             taps: "Nothing clicked yet.".into(),
-            details: false,
-            more: false,
-            order: ["Draft", "Review", "Ship", "Retire"]
-                .map(String::from)
-                .to_vec(),
             caret: None,
-            probe: "Move the caret here".into(),
             marked: "Ask {user:7} about the docs, and see the report.".into(),
             note_marks: vec![
                 weft::Mark::new(4..12, "mention", "7")
@@ -202,7 +156,6 @@ impl Default for State {
                 weft::Mark::link(23..27, "https://example.org/docs"),
             ],
             note_log: "Nothing pressed yet.".into(),
-            area: String::new(),
             swatch: weft::Picture::from_bytes(
                 include_bytes!("../../../assets/swatch.png").to_vec(),
             ),
@@ -223,7 +176,6 @@ impl Default for State {
             next_row: 4,
             reduce: false,
             busy: false,
-            moon: false,
             drawn: false,
             link: None,
             lines: 18,
@@ -312,33 +264,17 @@ impl Default for State {
             name: String::new(),
             greeting: None,
             short: String::new(),
-            password: String::new(),
-            show_password: false,
-            bio: "Writes small tools.\nLikes plain text.".to_string(),
-            draft: String::new(),
-            messages: Vec::new(),
             note: "Teh quick brown fox jumpd over the lazy dog.".to_string(),
             spell_line: "Plese check this".to_string(),
             spell_vi: "Xin chào, tiêng Việt".to_string(),
-            popover: None,
-            menu_open: false,
-            fruit_open: false,
-            fruit: None,
-            row_menu: None,
             grid: false,
             last: String::new(),
             scoped_last: String::new(),
-            context: None,
-            context_last: String::new(),
-            context_field: "Select some of this text".into(),
-            dropping: false,
             notes: notes::window(),
             hotkey: None,
             hotkey_presses: 0,
-            dropped: Vec::new(),
             chosen: String::new(),
             typed: String::new(),
-            zoomed: "Zoom 100%".into(),
             arabic_field: "مرحبا بالعالم, hello world 123".into(),
             marks_field: "Tie\u{302}\u{301}ng Vie\u{323}\u{302}t".into(),
             language: "en",
@@ -360,24 +296,8 @@ impl Default for State {
                 "mp4",
             )
             .captions("Tiếng Việt", "vi", media::VIETNAMESE_CAPTIONS),
-            tone: weft::Sound::from_bytes(
-                include_bytes!("../../../assets/tone.wav").to_vec(),
-                "wav",
-            ),
             mic_note: "Nothing recorded yet".into(),
         }
-    }
-}
-
-impl State {
-    /// Sends the message being written, if it says anything, and keeps the focus in the box.
-    pub fn send(&mut self, act: &mut Act) {
-        let text = self.draft.trim().to_string();
-        if !text.is_empty() {
-            self.messages.push(text);
-            self.draft.clear();
-        }
-        act.focus("message");
     }
 }
 
@@ -390,19 +310,16 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "engine-layout" => layout::layout(t),
         "engine-text" => typography::typography(cx),
         "engine-surfaces" => surfaces::surfaces(t),
-        "engine-buttons" => buttons::buttons(s, cx),
         "engine-motion" => motion::motion(s, cx),
         "engine-scrolling" => scrolling::scrolling(s, cx),
         "engine-long" => long_list::long_list(s, cx),
-        "engine-tokens" => tokens::tokens(cx),
-        "engine-icons" => icons::icons(s, t),
+        "engine-icons" => icons::icons(t),
         "engine-rich" => rich::rich_text(s, cx),
         "engine-markdown" => markdown::markdown(s, cx),
         "engine-streaming" => streaming::streaming(s, cx),
         "engine-selection" => selection::selection(s, cx),
         "engine-fields" => text_fields::text_fields(s, cx),
         "engine-spelling" => spelling::spelling(s, t),
-        "engine-overlays" => overlays::overlays(s, cx),
         "engine-files" => files::files(s, cx),
         "engine-shortcuts" => chords::shortcuts(s, cx),
         "engine-media" => media::media(s, cx),

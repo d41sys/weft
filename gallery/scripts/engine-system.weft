@@ -4,7 +4,7 @@
 # the person allowed, hands the app a link, closes and quits it, and presses in the title bar.
 #
 #   cargo run -p weft-gallery -- --script gallery/scripts/engine-system.weft
-size 1140 2860
+size 1140 2200
 press nav:group:engine
 settle
 press nav:/engine/engine-files
@@ -112,12 +112,12 @@ expect dock-note text = "Dock menu: New Note chosen"
 
 # The title bar of the window the app draws moves the window, and a double click zooms it. The
 # buttons in the sidebar are not the title bar's: a press on them goes to the window as a press.
-expect-titlebar 540 2573 yes
-expect-titlebar 310 2573 no
-expect-titlebar 540 2660 no
-titlebar-drag 540 2573
+expect-titlebar 540 1913 yes
+expect-titlebar 310 1913 no
+expect-titlebar 540 2000 no
+titlebar-drag 540 1913
 expect-mode zoomed off
-titlebar-double-click 540 2573
+titlebar-double-click 540 1913
 settle
 expect-mode zoomed on
 expect window-state text = "Window: zoomed"
