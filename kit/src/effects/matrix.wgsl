@@ -4,10 +4,16 @@
 // seed, 4 where it starts (the order of `RevealFrom`), 5 the step of the twinkle or -1, 6 how many
 // colours there are; 8..12 the colour of an unlit dot, then the colours, four values each.
 
+fn stir(n: u32) -> u32 {
+    let a = (n ^ (n >> 16u)) * 0x45d9f3bu;
+    let b = (a ^ (a >> 16u)) * 0x45d9f3bu;
+    return b ^ (b >> 16u);
+}
+
+// A number in 0..1 for a dot; another `salt` gives numbers that have nothing to do with these.
 fn random(cell: vec2f, salt: f32) -> f32 {
-    var q = fract((cell + salt) * vec2f(0.1031, 0.1030) + value(3));
-    q += dot(q, q.yx + 33.33);
-    return fract((q.x + q.y) * q.x + q.y * 0.7);
+    let row = stir(u32(cell.y) + stir(u32(salt) + stir(u32(value(3)) + 1u)));
+    return f32(stir(u32(cell.x) + row) >> 8u) / 16777216.0;
 }
 
 fn colour(i: u32) -> vec4f {
@@ -50,7 +56,7 @@ fn paint(at: vec2f) -> vec4f {
         return vec4f(0.0);
     }
     var lit = light(delay(cell, grid));
-    if value(5) >= 0.0 && random(cell, 12.0 + value(5)) < 0.04 {
+    if value(5) >= 0.0 && random(cell, 100.0 + value(5)) < 0.04 {
         lit = 1.0;
     }
     var c = colour(8u);

@@ -191,13 +191,13 @@ impl<S: 'static> MatrixFx<S> {
 
         let rgba = |c: Color| [c.r, c.g, c.b, c.a];
         let used = colors.len().min(COLORS);
-        // The number of a step or a seed, small enough for its fraction to count.
+        // The number of a step or a seed, small enough for an `f32` to hold it whole.
         let small = |n: u64| (n % 4096) as f32;
         let values = [
             self.spacing,
             self.dot,
             progress,
-            small(self.seed) / 4096.0,
+            small(self.seed),
             self.from as u8 as f32,
             twinkle.map_or(-1.0, |p| small(p.step)),
             used as f32,
