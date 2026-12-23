@@ -711,6 +711,8 @@ pub static ENTRIES: &[Entry] = &[
         "A large figure with its name, change and caption.",
         "stat metric kpi number",
         &["StatNumber"],
+    ),
+    e(
         "illustration",
         "Illustration",
         Group::Content,
