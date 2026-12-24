@@ -444,6 +444,7 @@ generic @0,0,1100,900 hov
          text @595.13,374.5,169.74,13 t="Move the pointer over the panel."
         generic @301,259,758,220
          generic @301,159,360,360
+         generic @301,159,360,360
       generic #cursor-spotlight-main:code @301,491,758,36
        button #cursor-spotlight-main:code:header @301,491,758,36 lb="Code" tab
         image #cursor-spotlight-main:code:header:chevron @313,502,14,14 deco

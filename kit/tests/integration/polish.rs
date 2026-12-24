@@ -318,3 +318,30 @@ fn a_segment_shows_all_of_its_words() {
         assert_eq!(drawn, wanted, "words are cut at {text_scale}x");
     }
 }
+
+/// In a room too narrow for its words a track stays inside it, and the words end in "…".
+#[test]
+fn a_track_in_a_narrow_room_stays_inside_it() {
+    fn narrow(_: &(), cx: &Cx) -> El<()> {
+        weft::row().key("room").w(150.0).child(
+            Segmented::new("t", "Pick", ["Center", "Medium", "Random"])
+                .selected(Some(1))
+                .build(cx),
+        )
+    }
+    let mut rt = Runtime::new((), narrow, (600.0, 200.0), 1.0, false);
+    rt.frame();
+    let room = rt.rect_of("room").expect("the room");
+    let track = rt.rect_of("t").expect("the track");
+    assert!(
+        track.x + track.w <= room.x + room.w + 0.5,
+        "{track:?} in {room:?}"
+    );
+    let cells: Vec<_> = (0..3)
+        .map(|i| rt.rect_of(&format!("t:{i}")).expect("a segment"))
+        .collect();
+    for c in &cells {
+        assert!((c.w - cells[0].w).abs() < 1.0, "uneven: {cells:?}");
+        assert!(c.x + c.w <= track.x + track.w + 0.5, "{c:?} in {track:?}");
+    }
+}

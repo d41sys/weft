@@ -182,30 +182,36 @@ impl<S: 'static> CursorSpotlight<S> {
         let on = self.spot.at.is_some();
         // Away, it waits where it last was and only fades.
         let (x, y) = self.spot.at.unwrap_or((-r * 2.0, -r * 2.0));
-        // A light, not a tint of the accent, which may be dark.
-        let tint = Color::WHITE;
-        let strength = if t.scheme.is_dark() { 0.1 } else { 0.6 };
+        // A light, not a tint of the accent, which may be dark. On a dark ground it is white. On
+        // a pale one nothing is brighter than white, so a warm glow goes with it, and both leave
+        // the ink of the words as it is.
+        let lights: &[(Color, f32, BlendMode)] = if t.scheme.is_dark() {
+            &[(Color::WHITE, 0.1, BlendMode::Normal)]
+        } else {
+            &[
+                (Color::WHITE, 0.4, BlendMode::Overlay),
+                (Color::hex(0xff_ec_b8), 0.6, BlendMode::Multiply),
+            ]
+        };
         follow(area, self.get, 4.0).child(self.content).child(
-            layer().clip().radius(t.radii.large).child(
-                el().absolute()
-                    .left(0.0)
-                    .top(0.0)
-                    .size(r * 2.0, r * 2.0)
-                    .radius(r)
-                    .translate(x - r, y - r)
-                    .opacity(if on { 1.0 } else { 0.0 })
-                    .animate(Motion::ease(0.1))
-                    // Light falls on what is pale and leaves the ink of the words as it is.
-                    .blend(if t.scheme.is_dark() {
-                        BlendMode::Normal
-                    } else {
-                        BlendMode::Overlay
-                    })
-                    .radial_circle_gradient([
-                        (0.0, tint.with_alpha(strength)),
-                        (0.7, tint.with_alpha(0.0)),
-                    ]),
-            ),
+            layer()
+                .clip()
+                .radius(t.radii.large)
+                .children(lights.iter().map(|&(tint, strength, blend)| {
+                    el().absolute()
+                        .left(0.0)
+                        .top(0.0)
+                        .size(r * 2.0, r * 2.0)
+                        .radius(r)
+                        .translate(x - r, y - r)
+                        .opacity(if on { 1.0 } else { 0.0 })
+                        .animate(Motion::ease(0.1))
+                        .blend(blend)
+                        .radial_circle_gradient([
+                            (0.0, tint.with_alpha(strength)),
+                            (0.7, tint.with_alpha(0.0)),
+                        ])
+                })),
         )
     }
 }
