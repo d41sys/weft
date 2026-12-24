@@ -9,7 +9,8 @@ use weft::{
 
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::look::{
-    Handler, Press, Pressing, held_surface, hover_surface, pop_spring, pressable, quick, snappy,
+    Handler, Press, Pressing, held_surface, hover_surface, mark_border, pop_spring, pressable,
+    quick, snappy,
 };
 use crate::tag::Tag;
 
@@ -159,7 +160,7 @@ impl<S: 'static> RadioCards<S> {
                 .radius(t.radii.pill)
                 .border(
                     if on { 1.5 } else { 1.0 },
-                    if on { c.accent } else { c.line_strong },
+                    if on { c.accent } else { mark_border(t) },
                 )
                 .fill(if on { c.accent } else { Color::TRANSPARENT })
                 .center()

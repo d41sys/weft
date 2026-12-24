@@ -298,31 +298,28 @@ generic @0,0,1100,900
             generic #workspace-main:main @492,323,336,345
              generic @492,323,336,35
               generic @492,323,336,34
-               tablist #workspace-main:tabs @492,323,304,34 lb="Open files" sc=0,0,36.24,0 end
-                tab #workspace-main:tabs:plan @492,323,111.16,34 lb="plan.md" tab
-                 generic @492,327,111.16,24
+               tablist #workspace-main:tabs @492,323,336,34 lb="Open files" sc=0,0,0,0 end
+                tab #workspace-main:tabs:plan @492,323,109.16,34 lb="plan.md" tab
+                 generic @492,325,109.16,28
                   image @500,333,12,12 deco
                   text @512,327,63.16,24 t="plan.md"
                   button #workspace-main:tabs:plan:close @575.16,327,24,24 lb="Close plan.md" tab
                    image @580.16,332,14,14 deco
-                 generic #workspace-main:tabs:plan:bar @492,355,111.16,2
-                tab #workspace-main:tabs:main @607.16,323,105.81,34 lb="main.rs" tab
-                 generic @607.16,327,105.81,24
-                  image @615.16,333,12,12 deco
-                  text @627.16,327,57.81,24 t="main.rs"
-                  button #workspace-main:tabs:main:close @684.96,327,24,24 lb="Close main.rs" tab
-                   image @689.96,332,14,14 deco
-                 generic @607.16,355,105.81,2
-                tab #workspace-main:tabs:notes @716.96,323,115.28,34 lb="notes.txt" tab
-                 generic @716.96,327,115.28,24
-                  image @724.96,333,12,12 deco
-                  text @736.96,327,67.28,24 t="notes.txt"
-                  button #workspace-main:tabs:notes:close @804.24,327,24,24 lb="Close notes.txt" tab
-                   image @809.24,332,14,14 deco
-                 generic @716.96,355,115.28,2
-               generic @800,324,28,32
-                button #workspace-main:tabs:more @800,324,28,28 lb="" tab
-                 image @807,331,14,14 deco
+                 generic #workspace-main:tabs:plan:bar @492,355,109.16,2
+                tab #workspace-main:tabs:main @605.16,323,103.81,34 lb="main.rs" tab
+                 generic @605.16,325,103.81,28
+                  image @613.16,333,12,12 deco
+                  text @625.16,327,57.81,24 t="main.rs"
+                  button #workspace-main:tabs:main:close @682.96,327,24,24 lb="Close main.rs" tab
+                   image @687.96,332,14,14 deco
+                 generic @605.16,355,103.81,2
+                tab #workspace-main:tabs:notes @712.96,323,113.28,34 lb="notes.txt" tab
+                 generic @712.96,325,113.28,28
+                  image @720.96,333,12,12 deco
+                  text @732.96,327,67.28,24 t="notes.txt"
+                  button #workspace-main:tabs:notes:close @800.24,327,24,24 lb="Close notes.txt" tab
+                   image @805.24,332,14,14 deco
+                 generic @712.96,355,113.28,2
               generic @492,357,336,1
              tabpanel #workspace-main:tabs:panel @492,358,336,310 lb="plan.md"
               generic #workspace-main:tabs:panel:plan.md @492,358,336,76

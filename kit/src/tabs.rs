@@ -12,10 +12,13 @@ use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::context_menu::{MenuOption, dropdown_menu};
 use crate::divider::Divider;
-use crate::look::{Action, Handler, held, hover, quick, reveal_slip, selection_mark};
+use crate::look::{Action, Handler, Inset, held, hover, quick, reveal_slip, selection_mark};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::status_indicator::{StatusIndicator, StatusSize};
 use crate::tag::{Tag, TagSize};
+
+/// The room round the × of a tab that can be closed, in px: above it, below it and after it.
+const CLOSE_GAP: f32 = 2.0;
 
 /// Visual style of a [`Tabs`] strip.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -394,12 +397,14 @@ impl<S: 'static> Tabs<S> {
                     );
                 }
                 if let Some((label, close)) = close_label(tab) {
-                    seg = seg.trail(
+                    let size = ButtonSize::XSmall;
+                    seg = seg.end_button(
                         IconButton::new(format!("{}:close", self.name(i)), label, Builtin::Close)
-                            .size(ButtonSize::XSmall)
+                            .size(size)
                             .tone(Tone::Neutral)
                             .on_press(move |s, a| close(s, a, i))
                             .build(cx),
+                        size.height(),
                     );
                 }
                 track = track.segment(seg);
@@ -421,6 +426,13 @@ impl<S: 'static> Tabs<S> {
                 .label(self.label.clone())
                 .vertical(vertical)
                 .gap(t.spacing.s1);
+            // Where tabs can be closed each head is taller by the room round the ×, the same
+            // above it, below it and after it, and its corners go round it; the strip is as high.
+            let closes = self.tabs.iter().any(|tab| close_label(tab).is_some());
+            let nest = Inset {
+                gap: if closes { CLOSE_GAP } else { 0.0 },
+                radius: t.radii.small,
+            };
             for (i, tab) in self.tabs.iter().enumerate() {
                 let on = i == selected;
                 let name = self.name(i);
@@ -434,7 +446,7 @@ impl<S: 'static> Tabs<S> {
                     c.text_muted
                 };
                 let (head_fill, head_border, head_r) = match (variant, on) {
-                    (TabsVariant::Enclosed, true) => (c.raised, c.line, t.radii.small),
+                    (TabsVariant::Enclosed, true) => (c.raised, c.line, nest.outer()),
                     (TabsVariant::Soft, true) => (
                         c.accent
                             .with_alpha(if t.scheme.is_dark() { 0.18 } else { 0.12 }),
@@ -443,11 +455,12 @@ impl<S: 'static> Tabs<S> {
                     ),
                     (TabsVariant::Solid, true) => (c.accent, Color::TRANSPARENT, t.radii.medium),
                     (TabsVariant::Boxed, true) => (c.raised, c.line_strong, t.radii.medium),
-                    _ => (Color::TRANSPARENT, Color::TRANSPARENT, t.radii.small),
+                    _ => (Color::TRANSPARENT, Color::TRANSPARENT, nest.outer()),
                 };
                 let mut head = row()
                     .align(Align::Center)
-                    .radius(t.radii.small)
+                    .pad_xy(0.0, nest.gap)
+                    .radius(head_r)
                     .fill(head_fill)
                     .border(
                         if head_border.is_transparent() {
@@ -460,9 +473,6 @@ impl<S: 'static> Tabs<S> {
                     .hover_fill(if on { Color::TRANSPARENT } else { hover(t) })
                     .pressed_fill(if on { Color::TRANSPARENT } else { held(t) })
                     .animate(quick(t));
-                if head_r != t.radii.small {
-                    head = head.radius(head_r);
-                }
                 if tab.pinned {
                     head = head.child(pin_mark(cx, on).margin_start(t.spacing.s2));
                 }
@@ -494,7 +504,7 @@ impl<S: 'static> Tabs<S> {
                     label = label.pad_end(t.spacing.s1);
                 }
                 if vertical {
-                    label = label.max_lines(1).grow(1.0).min_w(0.0);
+                    label = label.max_lines(1).tooltip_when_cut().grow(1.0).min_w(0.0);
                 }
                 head = head.child(
                     label
@@ -526,7 +536,7 @@ impl<S: 'static> Tabs<S> {
                             .tone(Tone::Neutral)
                             .on_press(move |s, a| close(s, a, i))
                             .build(cx)
-                            .margin_end(t.spacing.s1),
+                            .margin_end(nest.gap),
                     );
                 }
                 let show_bar = variant == TabsVariant::Underline;
@@ -546,7 +556,7 @@ impl<S: 'static> Tabs<S> {
                 let (item, head, bar) = if vertical {
                     (
                         row().w_full().align(Align::Center).gap(t.spacing.s1),
-                        head.grow(1.0).margin_xy(0.0, 2.0),
+                        head.grow(1.0).margin_xy(0.0, 2.0 - nest.gap),
                         if show_bar {
                             bar.w(2.0).h(t.spacing.s5)
                         } else {
@@ -562,7 +572,7 @@ impl<S: 'static> Tabs<S> {
                                 2.0
                             } else {
                                 4.0
-                            },
+                            } - nest.gap,
                         ),
                         if show_bar { bar.h(2.0) } else { bar },
                     )

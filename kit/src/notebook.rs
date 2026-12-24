@@ -466,6 +466,7 @@ impl<'a, S: 'static> Notebook<'a, S> {
         let mut toolbar = wrap_row()
             .w_full()
             .pad_xy(t.spacing.s3, t.spacing.s2)
+            .pad_end(t.spacing.s2)
             .gap(t.spacing.s2)
             .align(Align::Center)
             .fill(c.sunken)
@@ -576,6 +577,7 @@ impl<'a, S: 'static> Notebook<'a, S> {
             let mut head = row()
                 .w_full()
                 .pad_xy(t.spacing.s2, t.spacing.s1)
+                .pad_end(t.spacing.s1)
                 .align(Align::Center)
                 .gap(t.spacing.s2)
                 .fill(if is_active {

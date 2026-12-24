@@ -697,7 +697,8 @@ fn task_box<S: 'static>(done: bool, at: Option<&Range<usize>>, key: String, cx: 
         b.fill(c.accent)
             .child(icon(Builtin::Check).size(12.0).color(c.on_accent).el::<S>())
     } else {
-        b.border(1.5, c.line_strong)
+        // The line is all there is to see of an empty box: 3:1 from the page.
+        b.border(1.5, c.text_faint)
     };
     // In the middle of the marker column, where the bullet of the other items is.
     col()

@@ -219,9 +219,9 @@ generic @0,0,1140,848
         generic #reply/b4 @297,382,806,118
          generic #reply/b4/strip @298,383,804,32
           text #reply/b4/label @310,392.5,21.34,13 t="rust"
-          button #reply/b4/copy @1029.32,387,60.68,24 lb="Copy code" tab
-           image #reply/b4/copy:glyph @1037.32,392.5,13,13 deco
-           text @1054.32,392.5,27.68,13 t="Copy"
+          button #reply/b4/copy @1037.32,387,60.68,24 lb="Copy code" tab
+           image #reply/b4/copy:glyph @1045.32,392.5,13,13 deco
+           text @1062.32,392.5,27.68,13 t="Copy"
          generic #reply/b4/body @298,415,804,84 sc=0,0,0,0 end
           text #reply/b4/code @310,427,241.08,60 t="fn main() {\n    let name = \"weft\";\n    println!(\"hello, {name}\");"
        text @297,512,806,16 t="Only the last block is parsed again for each piece, and only its text is shaped again."

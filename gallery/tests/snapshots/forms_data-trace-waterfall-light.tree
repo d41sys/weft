@@ -452,6 +452,8 @@ generic @0,0,1100,900 hov
             generic @314,299,220,30
              button #trace-waterfall-demo:toggle:req @314,306,16,16 lb="Child spans of frame.render" tab
               image @316,308,12,12 deco
+              generic @314,306,16,16
+               image @316,308,12,12 deco
              generic @336,310,8,8
              text @350,307.5,81.6,13 t="frame.render"
              text @437.6,307.5,22.82,13 t="weft"
@@ -467,6 +469,8 @@ generic @0,0,1100,900 hov
                generic @314,329,220,30
                 button #trace-waterfall-demo:toggle:diff @328,336,16,16 lb="Child spans of tree.reconcile" tab
                  image @330,338,12,12 deco
+                 generic @328,336,16,16
+                  image @330,338,12,12 deco
                 generic @350,340,8,8
                 text @364,337.5,95.2,13 t="tree.reconcile"
                 text @465.2,337.5,23.22,13 t="core"
@@ -530,6 +534,8 @@ generic @0,0,1100,900 hov
                generic @314,479,220,30
                 button #trace-waterfall-demo:toggle:metal @328,486,16,16 lb="Child spans of metal.encode" tab
                  image @330,488,12,12 deco
+                 generic @328,486,16,16
+                  image @330,488,12,12 deco
                 generic @350,490,8,8
                 text @364,487.5,81.6,13 t="metal.encode"
                 text @451.6,487.5,20.03,13 t="gpu"

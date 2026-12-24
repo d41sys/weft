@@ -84,6 +84,12 @@ fn spans(c: &CodeBlock, t: &weft::Theme) -> Vec<Span> {
     out
 }
 
+/// How high the copy button of a code block is, the strip across the top that holds it, and the
+/// small strip over the corner, in px.
+const COPY_H: f32 = 24.0;
+const STRIP_H: f32 = 32.0;
+const CORNER_H: f32 = 28.0;
+
 pub(crate) fn code_block<S: 'static>(c: &CodeBlock, key: String, cx: &Ctx<S>) -> El<S> {
     let t = cx.t;
     let k = &t.code;
@@ -103,7 +109,7 @@ pub(crate) fn code_block<S: 'static>(c: &CodeBlock, key: String, cx: &Ctx<S>) ->
         .key(copy_key.clone())
         .role(Role::Button)
         .label(cx.w.copy_code.as_str())
-        .h(24.0)
+        .h(COPY_H)
         .shrink(0.0)
         .gap(t.spacing.s1)
         .pad_xy(t.spacing.s2, 0.0)
@@ -143,9 +149,11 @@ pub(crate) fn code_block<S: 'static>(c: &CodeBlock, key: String, cx: &Ctx<S>) ->
             row()
                 .key(format!("{key}/strip"))
                 .unselectable()
-                .h(32.0)
+                .h(STRIP_H)
                 .shrink(0.0)
                 .pad_xy(p.code_pad_x, 0.0)
+                // The button is as far from the end as from the top and the bottom.
+                .pad_end((STRIP_H - COPY_H) * 0.5)
                 .fill(k.strip)
                 .align(Align::Center)
                 .justify(Justify::SpaceBetween)
@@ -160,11 +168,16 @@ pub(crate) fn code_block<S: 'static>(c: &CodeBlock, key: String, cx: &Ctx<S>) ->
                 .absolute()
                 .top(t.spacing.s2)
                 .end(t.spacing.s2)
-                .h(28.0)
+                .h(CORNER_H)
                 .gap(t.spacing.s3)
                 .pad_xy(t.spacing.s2, 0.0)
+                .pad_end((CORNER_H - COPY_H) * 0.5)
                 .fill(k.strip)
-                .radius(t.radii.small)
+                .radius(if t.radii.small > 0.0 {
+                    t.radii.small + (CORNER_H - COPY_H) * 0.5
+                } else {
+                    0.0
+                })
                 .align(Align::Center)
                 .show_on_hover()
                 .animate(Motion::ease(t.motion.fast))

@@ -396,12 +396,12 @@ generic @0,0,1100,900
        generic @301,944,758,507
         region #kanban-issues-list @301,944,758,206 lb="Sprint issues"
          generic @302,945,756,40
-          text @314,958.5,606.03,13 t="Sprint 14 backlog"
-          generic @928.03,957,19.32,16
-           text @934.03,958.5,7.32,13 t="4"
-          button #kanban-issues-list:create @955.34,953,90.66,24 lb="New issue" tab
-           image @963.34,958,14,14 deco
-           text @983.34,958.5,54.66,13 t="New issue"
+          text @314,958.5,610.03,13 t="Sprint 14 backlog"
+          generic @932.03,957,19.32,16
+           text @938.03,958.5,7.32,13 t="4"
+          button #kanban-issues-list:create @959.34,953,90.66,24 lb="New issue" tab
+           image @967.34,958,14,14 deco
+           text @987.34,958.5,54.66,13 t="New issue"
          generic @302,985,756,1
          generic @302,986,756,163
           listitem #kanban-issues-list:issue:WFT-523 @302,986,756,40 lb="WFT-523 Add GitTree, PrReview, and sprint issue planning" tab

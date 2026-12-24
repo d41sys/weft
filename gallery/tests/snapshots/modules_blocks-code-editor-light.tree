@@ -443,21 +443,21 @@ generic @0,0,1100,900
           text @328,1490.5,61.67,13 t="Rust kernel"
           generic @395.67,1489,31.67,16
            text @401.67,1490.5,19.67,13 t="Idle"
-         generic @435.34,1497,179.12,0
-         button #code-editor-nb:run-all @622.46,1485,72.12,24 lb="Run all" tab
-          image @630.46,1490,14,14 deco
-          text @650.46,1490.5,36.12,13 t="Run all"
-         button #code-editor-nb:add-code @702.58,1485,64.16,24 lb="Code" tab
-          image @710.58,1490,14,14 deco
-          text @730.58,1490.5,28.16,13 t="Code"
-         button #code-editor-nb:add-md @774.74,1485,91.5,24 lb="Markdown" tab
-          image @782.74,1490,14,14 deco
-          text @802.74,1490.5,55.5,13 t="Markdown"
-         button #code-editor-nb:clear @874.24,1485,88.7,24 lb="Clear outputs" tab
-          text @882.24,1490.5,72.7,13 t="Clear outputs"
-         button #code-editor-nb:restart @970.94,1485,75.06,24 lb="Restart" tab
-          image @978.94,1490,14,14 deco
-          text @998.94,1490.5,39.06,13 t="Restart"
+         generic @435.34,1497,183.12,0
+         button #code-editor-nb:run-all @626.46,1485,72.12,24 lb="Run all" tab
+          image @634.46,1490,14,14 deco
+          text @654.46,1490.5,36.12,13 t="Run all"
+         button #code-editor-nb:add-code @706.58,1485,64.16,24 lb="Code" tab
+          image @714.58,1490,14,14 deco
+          text @734.58,1490.5,28.16,13 t="Code"
+         button #code-editor-nb:add-md @778.74,1485,91.5,24 lb="Markdown" tab
+          image @786.74,1490,14,14 deco
+          text @806.74,1490.5,55.5,13 t="Markdown"
+         button #code-editor-nb:clear @878.24,1485,88.7,24 lb="Clear outputs" tab
+          text @886.24,1490.5,72.7,13 t="Clear outputs"
+         button #code-editor-nb:restart @974.94,1485,75.06,24 lb="Restart" tab
+          image @982.94,1490,14,14 deco
+          text @1002.94,1490.5,39.06,13 t="Restart"
         generic @302,1517,756,1
         generic @302,1518,756,950.4
          generic #code-editor-nb:cell:intro @314,1530,732,198.4
@@ -467,16 +467,16 @@ generic @0,0,1100,900
             text @326,1540.5,34,13 t="MD"
             generic @368,1539,67.58,16
              text @374,1540.5,55.58,13 t="markdown"
-            generic @443.58,1547,432.52,0
-            button #code-editor-nb:edit:0 @884.1,1535,56.9,24 lb="Edit" tab
-             image @892.1,1540,14,14 deco
-             text @912.1,1540.5,20.9,13 t="Edit"
-            button #code-editor-nb:down:0 @949,1535,24,24 lb="Move cell down" tab
-             image @954,1540,14,14 deco
-            button #code-editor-nb:fold:0 @981,1535,24,24 lb="Collapse cell" tab
-             image @986,1540,14,14 deco
-            button #code-editor-nb:del:0 @1013,1535,24,24 lb="Delete cell" tab
-             image @1018,1540,14,14 deco
+            generic @443.58,1547,436.52,0
+            button #code-editor-nb:edit:0 @888.1,1535,56.9,24 lb="Edit" tab
+             image @896.1,1540,14,14 deco
+             text @916.1,1540.5,20.9,13 t="Edit"
+            button #code-editor-nb:down:0 @953,1535,24,24 lb="Move cell down" tab
+             image @958,1540,14,14 deco
+            button #code-editor-nb:fold:0 @985,1535,24,24 lb="Collapse cell" tab
+             image @990,1540,14,14 deco
+            button #code-editor-nb:del:0 @1017,1535,24,24 lb="Delete cell" tab
+             image @1022,1540,14,14 deco
            generic @318,1563,727,1
            generic @318,1564,727,163.4
             generic #code-editor-nb:md-view:0 @334,1576,695,139.4
@@ -511,18 +511,18 @@ generic @0,0,1100,900
             text @326,1750.9,34,13 t="[1]"
             generic @368,1749.4,33.34,16
              text @374,1750.9,21.34,13 t="rust"
-            generic @409.34,1757.4,434.92,0
-            button #code-editor-nb:run:1 @852.27,1745.4,56.73,24 lb="Run" tab
-             image @860.27,1750.4,14,14 deco
-             text @880.27,1750.9,20.73,13 t="Run"
-            button #code-editor-nb:up:1 @917,1745.4,24,24 lb="Move cell up" tab
-             image @922,1750.4,14,14 deco
-            button #code-editor-nb:down:1 @949,1745.4,24,24 lb="Move cell down" tab
-             image @954,1750.4,14,14 deco
-            button #code-editor-nb:fold:1 @981,1745.4,24,24 lb="Collapse cell" tab
-             image @986,1750.4,14,14 deco
-            button #code-editor-nb:del:1 @1013,1745.4,24,24 lb="Delete cell" tab
-             image @1018,1750.4,14,14 deco
+            generic @409.34,1757.4,438.92,0
+            button #code-editor-nb:run:1 @856.27,1745.4,56.73,24 lb="Run" tab
+             image @864.27,1750.4,14,14 deco
+             text @884.27,1750.9,20.73,13 t="Run"
+            button #code-editor-nb:up:1 @921,1745.4,24,24 lb="Move cell up" tab
+             image @926,1750.4,14,14 deco
+            button #code-editor-nb:down:1 @953,1745.4,24,24 lb="Move cell down" tab
+             image @958,1750.4,14,14 deco
+            button #code-editor-nb:fold:1 @985,1745.4,24,24 lb="Collapse cell" tab
+             image @990,1750.4,14,14 deco
+            button #code-editor-nb:del:1 @1017,1745.4,24,24 lb="Delete cell" tab
+             image @1022,1750.4,14,14 deco
            generic @318,1773.4,727,1
            generic @318,1774.4,727,239
             group #code-editor-nb:ed:1 @326,1782.4,711,223 lb="quad"
@@ -630,16 +630,16 @@ generic @0,0,1100,900
             text @326,2168.9,34,13 t="[2]"
             generic @368,2167.4,34.27,16
              text @374,2168.9,22.27,13 t="json"
-            generic @410.27,2175.4,465.99,0
-            button #code-editor-nb:run:2 @884.27,2163.4,56.73,24 lb="Run" tab
-             image @892.27,2168.4,14,14 deco
-             text @912.27,2168.9,20.73,13 t="Run"
-            button #code-editor-nb:up:2 @949,2163.4,24,24 lb="Move cell up" tab
-             image @954,2168.4,14,14 deco
-            button #code-editor-nb:fold:2 @981,2163.4,24,24 lb="Collapse cell" tab
-             image @986,2168.4,14,14 deco
-            button #code-editor-nb:del:2 @1013,2163.4,24,24 lb="Delete cell" tab
-             image @1018,2168.4,14,14 deco
+            generic @410.27,2175.4,469.99,0
+            button #code-editor-nb:run:2 @888.27,2163.4,56.73,24 lb="Run" tab
+             image @896.27,2168.4,14,14 deco
+             text @916.27,2168.9,20.73,13 t="Run"
+            button #code-editor-nb:up:2 @953,2163.4,24,24 lb="Move cell up" tab
+             image @958,2168.4,14,14 deco
+            button #code-editor-nb:fold:2 @985,2163.4,24,24 lb="Collapse cell" tab
+             image @990,2168.4,14,14 deco
+            button #code-editor-nb:del:2 @1017,2163.4,24,24 lb="Delete cell" tab
+             image @1022,2168.4,14,14 deco
            generic @318,2191.4,727,1
            generic @318,2192.4,727,179
             group #code-editor-nb:ed:2 @326,2200.4,711,163 lb="summary"

@@ -1278,7 +1278,8 @@ impl<S: 'static> ConversationItem<S> {
                     t.text.weight.medium
                 })
                 .color(c.text_strong)
-                .max_lines(1),
+                .max_lines(1)
+                .tooltip_when_cut(),
         );
         if self.pinned {
             top_row = top_row.child(
@@ -1307,7 +1308,8 @@ impl<S: 'static> ConversationItem<S> {
                 } else {
                     c.text_muted
                 })
-                .max_lines(1),
+                .max_lines(1)
+                .tooltip_when_cut(),
         );
         if self.unread > 0 {
             bot_row = bot_row.child(

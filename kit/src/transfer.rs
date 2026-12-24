@@ -360,6 +360,7 @@ fn build_pane<S: 'static>(
                 OptionRow::new(format!("{root_key}:{side}:{}", it.id), it.label.clone())
                     .role(Role::Checkbox)
                     .check(is_on)
+                    .chosen(is_on)
                     .lead_slot(true)
                     .highlighted(is_on)
                     .disabled(it.disabled);

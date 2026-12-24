@@ -1254,6 +1254,7 @@ impl<S: 'static> AgentChat<S> {
                 .font_size(t.text.sm.size)
                 .color(if muted { c.text_muted } else { c.text_body })
                 .max_lines(1)
+                .tooltip_when_cut()
                 .min_w(0.0)
         };
 
@@ -1362,6 +1363,7 @@ impl<S: 'static> AgentChat<S> {
                         .font_size(t.text.xs.size)
                         .color(c.text_muted)
                         .max_lines(1)
+                        .tooltip_when_cut()
                         .min_w(0.0),
                 );
             }

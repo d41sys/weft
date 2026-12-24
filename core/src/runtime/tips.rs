@@ -2,7 +2,8 @@
 //! on the element for the delay of the theme, on a disabled element as on any other. While one
 //! is up, and for `TIP_GRACE` after the pointer has left its element, the next element's shows
 //! at once. The text wraps at the width the element names (`El::tooltip_max_width`),
-//! `TIP_WIDTH` by default.
+//! `TIP_WIDTH` by default. A text that asks for it (`El::tooltip_when_cut`) shows itself whole
+//! while its line is cut.
 
 use super::RuntimeCore;
 use crate::el::{RawEl, Role, text};
@@ -46,14 +47,21 @@ fn tip_width(width: Option<f32>) -> f32 {
 }
 
 impl RuntimeCore {
+    /// What the tooltip of node `i` says: its own words, or the whole of a text that is cut.
+    fn tip_words(&self, i: usize) -> Option<&str> {
+        let n = &self.nodes[i];
+        let cut =
+            || n.props.tooltip_cut && n.text.as_ref().is_some_and(|laid_out| laid_out.truncated);
+        n.props
+            .tooltip
+            .as_deref()
+            .or_else(|| n.props.text.as_deref().filter(|_| cut()))
+            .filter(|s| !s.trim().is_empty())
+    }
+
     /// Whether node `i` is not leaving and has non-empty tooltip text.
     fn has_live_tip(&self, i: usize) -> bool {
-        !self.is_leaving(i)
-            && self.nodes[i]
-                .props
-                .tooltip
-                .as_deref()
-                .is_some_and(|s| !s.trim().is_empty())
+        !self.is_leaving(i) && self.tip_words(i).is_some()
     }
 
     /// Resolves `id` to a live, non-leaving node index with non-empty tooltip text.
@@ -141,7 +149,7 @@ impl RuntimeCore {
     pub(super) fn tip_el(&self) -> Option<RawEl> {
         let t = self.tip.as_ref().filter(|t| t.shown)?;
         let i = self.live_tip(t.id)?;
-        let words = self.nodes[i].props.tooltip.clone()?;
+        let words = self.tip_words(i)?.to_string();
         let width = tip_width(self.nodes[i].props.tooltip_w);
         let th = self.theme_at(i);
         let mut tip = overlay::<()>()

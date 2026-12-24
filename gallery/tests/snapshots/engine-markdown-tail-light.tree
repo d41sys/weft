@@ -283,41 +283,41 @@ generic @0,0,1140,8048 hov
          generic #doc/b9 @297,808,806,218
           generic #doc/b9/strip @298,809,804,32
            text #doc/b9/label @310,818.5,21.34,13 t="rust"
-           button #doc/b9/copy @1029.32,813,60.68,24 lb="Copy code" tab
-            image #doc/b9/copy:glyph @1037.32,818.5,13,13 deco
-            text @1054.32,818.5,27.68,13 t="Copy"
+           button #doc/b9/copy @1037.32,813,60.68,24 lb="Copy code" tab
+            image #doc/b9/copy:glyph @1045.32,818.5,13,13 deco
+            text @1062.32,818.5,27.68,13 t="Copy"
           generic #doc/b9/body @298,841,804,184 sc=0,0,0,0 end
            text #doc/b9/code @310,853,305.37,160 t="/// Counts the words in a line.\nfn words(line: &str) -> usize {\n    let mut n = 0; // the count\n    for w in line.split_whitespace() {\n        if !w.is_empty() { n += 1; }\n    }\n    n\n}"
          generic #doc/b10 @297,1038,806,118
           generic #doc/b10/strip @298,1039,804,32
            text #doc/b10/label @310,1048.5,37.27,13 t="python"
-           button #doc/b10/copy @1029.32,1043,60.68,24 lb="Copy code" tab
-            image #doc/b10/copy:glyph @1037.32,1048.5,13,13 deco
-            text @1054.32,1048.5,27.68,13 t="Copy"
+           button #doc/b10/copy @1037.32,1043,60.68,24 lb="Copy code" tab
+            image #doc/b10/copy:glyph @1045.32,1048.5,13,13 deco
+            text @1062.32,1048.5,27.68,13 t="Copy"
           generic #doc/b10/body @298,1071,804,84 sc=0,0,0,0 end
            text #doc/b10/code @310,1083,401.81,60 t="def fib(n: int) -> int:\n    \"\"\"The nth Fibonacci number.\"\"\"\n    return n if n < 2 else fib(n - 1) + fib(n - 2)"
          generic #doc/b11 @297,1168,806,78
           generic #doc/b11/strip @298,1169,804,32
            text #doc/b11/label @310,1178.5,22.27,13 t="json"
-           button #doc/b11/copy @1029.32,1173,60.68,24 lb="Copy code" tab
-            image #doc/b11/copy:glyph @1037.32,1178.5,13,13 deco
-            text @1054.32,1178.5,27.68,13 t="Copy"
+           button #doc/b11/copy @1037.32,1173,60.68,24 lb="Copy code" tab
+            image #doc/b11/copy:glyph @1045.32,1178.5,13,13 deco
+            text @1062.32,1178.5,27.68,13 t="Copy"
           generic #doc/b11/body @298,1201,804,44 sc=0,0,0,0 end
            text #doc/b11/code @310,1213,626.82,20 t="{ \"name\": \"weft\", \"version\": \"0.1.0\", \"private\": true, \"tags\": [\"gpu\", \"ui\"] }"
          generic #doc/b12 @297,1258,806,178
           generic #doc/b12/strip @298,1259,804,32
            text #doc/b12/label @310,1268.5,18.4,13 t="diff"
-           button #doc/b12/copy @1029.32,1263,60.68,24 lb="Copy code" tab
-            image #doc/b12/copy:glyph @1037.32,1268.5,13,13 deco
-            text @1054.32,1268.5,27.68,13 t="Copy"
+           button #doc/b12/copy @1037.32,1263,60.68,24 lb="Copy code" tab
+            image #doc/b12/copy:glyph @1045.32,1268.5,13,13 deco
+            text @1062.32,1268.5,27.68,13 t="Copy"
           generic #doc/b12/body @298,1291,804,144 sc=0,0,0,0 end
            text #doc/b12/code @310,1303,144.65,120 t="--- a/greeting.txt\n+++ b/greeting.txt\n@@ -1,2 +1,2 @@\n-Hello, world\n+Hello, weft\n and goodbye"
          generic #doc/b13 @297,1448,806,78
           generic #doc/b13/strip @298,1449,804,32
            text #doc/b13/label @310,1458.5,20.76,13 t="text"
-           button #doc/b13/copy @1029.32,1453,60.68,24 lb="Copy code" tab
-            image #doc/b13/copy:glyph @1037.32,1458.5,13,13 deco
-            text @1054.32,1458.5,27.68,13 t="Copy"
+           button #doc/b13/copy @1037.32,1453,60.68,24 lb="Copy code" tab
+            image #doc/b13/copy:glyph @1045.32,1458.5,13,13 deco
+            text @1062.32,1458.5,27.68,13 t="Copy"
           generic #doc/b13/body @298,1481,804,44 sc=0,0,0,0 end
            text #doc/b13/code @310,1493,329.48,20 t="A language that is not known stays plain."
          heading #doc/b14 @297,1538,806,24 t="Tables"
@@ -370,9 +370,9 @@ generic @0,0,1140,8048 hov
          generic #doc/b21 @297,1915,806,78
           generic #doc/b21/strip @298,1916,804,32
            text #doc/b21/label @310,1925.5,26.45,13 t="code"
-           button #doc/b21/copy @1029.32,1920,60.68,24 lb="Copy code" tab
-            image #doc/b21/copy:glyph @1037.32,1925.5,13,13 deco
-            text @1054.32,1925.5,27.68,13 t="Copy"
+           button #doc/b21/copy @1037.32,1920,60.68,24 lb="Copy code" tab
+            image #doc/b21/copy:glyph @1045.32,1925.5,13,13 deco
+            text @1062.32,1925.5,27.68,13 t="Copy"
           generic #doc/b21/body @298,1948,804,44 sc=0,0,0,0 end
            text #doc/b21/code @310,1960,208.94,20 t="Indented text is code too."
          heading #doc/b22 @297,2005,806,20 t="The smallest heading"
@@ -408,9 +408,9 @@ generic @0,0,1140,8048 hov
            generic #plain/b2 @297,2415,395,78
             generic #plain/b2/strip @298,2416,393,32
              text #plain/b2/label @310,2425.5,21.34,13 t="rust"
-             button #plain/b2/copy @618.32,2420,60.68,24 lb="Copy code" tab
-              image #plain/b2/copy:glyph @626.32,2425.5,13,13 deco
-              text @643.32,2425.5,27.68,13 t="Copy"
+             button #plain/b2/copy @626.32,2420,60.68,24 lb="Copy code" tab
+              image #plain/b2/copy:glyph @634.32,2425.5,13,13 deco
+              text @651.32,2425.5,27.68,13 t="Copy"
             generic #plain/b2/body @298,2448,393,44 sc=0,0,0,0 end
              text #plain/b2/code @310,2460,184.83,20 t="let n = words(\"a b c\");"
            generic #plain/b3 @297,2505,395,94 sc=0,0,0,0 end
@@ -440,11 +440,11 @@ generic @0,0,1140,8048 hov
            generic #soft/b2 @708,2439,395,44
             generic #soft/b2/body @708,2439,395,44 sc=0,0,0,0 end
              text #soft/b2/code @720,2451,184.83,20 t="let n = words(\"a b c\");"
-            generic #soft/b2/strip @984.98,2447,110.02,28
-             text #soft/b2/label @992.98,2454.5,21.34,13 t="rust"
-             button #soft/b2/copy @1026.32,2449,60.68,24 lb="Copy code" tab
-              image #soft/b2/copy:glyph @1034.32,2454.5,13,13 deco
-              text @1051.32,2454.5,27.68,13 t="Copy"
+            generic #soft/b2/strip @990.98,2447,104.02,28
+             text #soft/b2/label @998.98,2454.5,21.34,13 t="rust"
+             button #soft/b2/copy @1032.32,2449,60.68,24 lb="Copy code" tab
+              image #soft/b2/copy:glyph @1040.32,2454.5,13,13 deco
+              text @1057.32,2454.5,27.68,13 t="Copy"
            generic #soft/b3 @708,2495,395,90 sc=0,0,0,0 end
             generic @708,2495,395,90
              generic #soft/b3/box @708,2495,111.28,90
@@ -484,9 +484,9 @@ generic @0,0,1140,8048 hov
            generic #prose-default/b6 @297,2925,395,78
             generic #prose-default/b6/strip @298,2926,393,32
              text #prose-default/b6/label @310,2935.5,21.34,13 t="rust"
-             button #prose-default/b6/copy @618.32,2930,60.68,24 lb="Copy code" tab
-              image #prose-default/b6/copy:glyph @626.32,2935.5,13,13 deco
-              text @643.32,2935.5,27.68,13 t="Copy"
+             button #prose-default/b6/copy @626.32,2930,60.68,24 lb="Copy code" tab
+              image #prose-default/b6/copy:glyph @634.32,2935.5,13,13 deco
+              text @651.32,2935.5,27.68,13 t="Copy"
             generic #prose-default/b6/body @298,2958,393,44 sc=0,0,0,0 end
              text #prose-default/b6/code @310,2970,184.83,20 t="let n = words(\"a b c\");"
            generic #prose-default/b7 @297,3015,395,94 sc=0,0,0,0 end
@@ -520,9 +520,9 @@ generic @0,0,1140,8048 hov
            generic #prose-set/b6 @708,2977,395,66
             generic #prose-set/b6/strip @709,2978,393,32
              text #prose-set/b6/label @729,2987.5,21.34,13 t="rust"
-             button #prose-set/b6/copy @1021.32,2982,60.68,24 lb="Copy code" tab
-              image #prose-set/b6/copy:glyph @1029.32,2987.5,13,13 deco
-              text @1046.32,2987.5,27.68,13 t="Copy"
+             button #prose-set/b6/copy @1037.32,2982,60.68,24 lb="Copy code" tab
+              image #prose-set/b6/copy:glyph @1045.32,2987.5,13,13 deco
+              text @1062.32,2987.5,27.68,13 t="Copy"
             generic #prose-set/b6/body @709,3010,393,32 sc=0,0,0,0 end
              text #prose-set/b6/code @729,3016,184.83,20 t="let n = words(\"a b c\");"
            generic #prose-set/b7 @708,3055,395,88 sc=0,0,0,0 end
@@ -552,41 +552,41 @@ generic @0,0,1140,8048 hov
            generic #langs/b1 @297,3268,395,98
             generic #langs/b1/strip @298,3269,393,32
              text #langs/b1/label @310,3278.5,29.53,13 t="kotlin"
-             button #langs/b1/copy @618.32,3273,60.68,24 lb="Copy code" tab
-              image #langs/b1/copy:glyph @626.32,3278.5,13,13 deco
-              text @643.32,3278.5,27.68,13 t="Copy"
+             button #langs/b1/copy @626.32,3273,60.68,24 lb="Copy code" tab
+              image #langs/b1/copy:glyph @634.32,3278.5,13,13 deco
+              text @651.32,3278.5,27.68,13 t="Copy"
             generic #langs/b1/body @298,3301,393,64 sc=0,0,97.1,0 end
              text #langs/b1/code @310,3313,466.1,40 t="data class User(val name: String, val age: Int?)\nfun greet(u: User) = println(\"Hello, ${u.name}\") // say hi"
            generic #langs/b2 @297,3378,395,98
             generic #langs/b2/strip @298,3379,393,32
              text #langs/b2/label @310,3388.5,20.56,13 t="php"
-             button #langs/b2/copy @618.32,3383,60.68,24 lb="Copy code" tab
-              image #langs/b2/copy:glyph @626.32,3388.5,13,13 deco
-              text @643.32,3388.5,27.68,13 t="Copy"
+             button #langs/b2/copy @626.32,3383,60.68,24 lb="Copy code" tab
+              image #langs/b2/copy:glyph @634.32,3388.5,13,13 deco
+              text @651.32,3388.5,27.68,13 t="Copy"
             generic #langs/b2/body @298,3411,393,64 sc=0,0,89.06,0 end
              text #langs/b2/code @310,3423,458.06,40 t="<?php\nfunction total(array $xs): int { return array_sum($xs); }"
            generic #langs/b3 @297,3488,395,118
             generic #langs/b3/strip @298,3489,393,32
              text #langs/b3/label @310,3498.5,24.13,13 t="ruby"
-             button #langs/b3/copy @618.32,3493,60.68,24 lb="Copy code" tab
-              image #langs/b3/copy:glyph @626.32,3498.5,13,13 deco
-              text @643.32,3498.5,27.68,13 t="Copy"
+             button #langs/b3/copy @626.32,3493,60.68,24 lb="Copy code" tab
+              image #langs/b3/copy:glyph @634.32,3498.5,13,13 deco
+              text @651.32,3498.5,27.68,13 t="Copy"
             generic #langs/b3/body @298,3521,393,84 sc=0,0,0,0 end
              text #langs/b3/code @310,3533,329.48,60 t="class Greeter\n  def hello(name) = puts \"Hello, #{name}\"\nend"
            generic #langs/b4 @297,3618,395,118
             generic #langs/b4/strip @298,3619,393,32
              text #langs/b4/label @310,3628.5,25.9,13 t="elixir"
-             button #langs/b4/copy @618.32,3623,60.68,24 lb="Copy code" tab
-              image #langs/b4/copy:glyph @626.32,3628.5,13,13 deco
-              text @643.32,3628.5,27.68,13 t="Copy"
+             button #langs/b4/copy @626.32,3623,60.68,24 lb="Copy code" tab
+              image #langs/b4/copy:glyph @634.32,3628.5,13,13 deco
+              text @651.32,3628.5,27.68,13 t="Copy"
             generic #langs/b4/body @298,3651,393,84 sc=0,0,0,0 end
              text #langs/b4/code @310,3663,208.94,60 t="defmodule Math do\n  def sum(a, b), do: a + b\nend"
            generic #langs/b5 @297,3748,395,98
             generic #langs/b5/strip @298,3749,393,32
              text #langs/b5/label @310,3758.5,37.47,13 t="haskell"
-             button #langs/b5/copy @618.32,3753,60.68,24 lb="Copy code" tab
-              image #langs/b5/copy:glyph @626.32,3758.5,13,13 deco
-              text @643.32,3758.5,27.68,13 t="Copy"
+             button #langs/b5/copy @626.32,3753,60.68,24 lb="Copy code" tab
+              image #langs/b5/copy:glyph @634.32,3758.5,13,13 deco
+              text @651.32,3758.5,27.68,13 t="Copy"
             generic #langs/b5/body @298,3781,393,64 sc=0,0,0,0 end
              text #langs/b5/code @310,3793,289.3,40 t="fact :: Integer -> Integer\nfact n = product [1..n] -- a product"
          generic @708,3268,395,458
@@ -594,41 +594,41 @@ generic @0,0,1140,8048 hov
            generic #langs2/b1 @708,3268,395,78
             generic #langs2/b1/strip @709,3269,393,32
              text #langs2/b1/label @721,3278.5,58.06,13 t="powershell"
-             button #langs2/b1/copy @1029.32,3273,60.68,24 lb="Copy code" tab
-              image #langs2/b1/copy:glyph @1037.32,3278.5,13,13 deco
-              text @1054.32,3278.5,27.68,13 t="Copy"
+             button #langs2/b1/copy @1037.32,3273,60.68,24 lb="Copy code" tab
+              image #langs2/b1/copy:glyph @1045.32,3278.5,13,13 deco
+              text @1062.32,3278.5,27.68,13 t="Copy"
             generic #langs2/b1/body @709,3301,393,44 sc=0,0,362.29,0 end
              text #langs2/b1/code @721,3313,731.29,20 t="Get-ChildItem -Path . | Where-Object { $_.Length -gt 1KB } | Sort-Object Length -Descending"
            generic #langs2/b2 @708,3358,395,78
             generic #langs2/b2/strip @709,3359,393,32
              text #langs2/b2/label @721,3368.5,15.93,13 t="sql"
-             button #langs2/b2/copy @1029.32,3363,60.68,24 lb="Copy code" tab
-              image #langs2/b2/copy:glyph @1037.32,3368.5,13,13 deco
-              text @1054.32,3368.5,27.68,13 t="Copy"
+             button #langs2/b2/copy @1037.32,3363,60.68,24 lb="Copy code" tab
+              image #langs2/b2/copy:glyph @1045.32,3368.5,13,13 deco
+              text @1062.32,3368.5,27.68,13 t="Copy"
             generic #langs2/b2/body @709,3391,393,44 sc=0,0,129.24,0 end
              text #langs2/b2/code @721,3403,498.24,20 t="SELECT name, count(*) FROM users WHERE age > 21 GROUP BY name;"
            generic #langs2/b3 @708,3448,395,98
             generic #langs2/b3/strip @709,3449,393,32
              text #langs2/b3/label @721,3458.5,53.85,13 t="dockerfile"
-             button #langs2/b3/copy @1029.32,3453,60.68,24 lb="Copy code" tab
-              image #langs2/b3/copy:glyph @1037.32,3458.5,13,13 deco
-              text @1054.32,3458.5,27.68,13 t="Copy"
+             button #langs2/b3/copy @1037.32,3453,60.68,24 lb="Copy code" tab
+              image #langs2/b3/copy:glyph @1045.32,3458.5,13,13 deco
+              text @1062.32,3458.5,27.68,13 t="Copy"
             generic #langs2/b3/body @709,3481,393,64 sc=0,0,0,0 end
              text #langs2/b3/code @721,3493,200.9,40 t="FROM rust:1.92 AS build\nRUN cargo build --release"
            generic #langs2/b4 @708,3558,395,78
             generic #langs2/b4/strip @709,3559,393,32
              text #langs2/b4/label @721,3568.5,15.66,13 t="nix"
-             button #langs2/b4/copy @1029.32,3563,60.68,24 lb="Copy code" tab
-              image #langs2/b4/copy:glyph @1037.32,3568.5,13,13 deco
-              text @1054.32,3568.5,27.68,13 t="Copy"
+             button #langs2/b4/copy @1037.32,3563,60.68,24 lb="Copy code" tab
+              image #langs2/b4/copy:glyph @1045.32,3568.5,13,13 deco
+              text @1062.32,3568.5,27.68,13 t="Copy"
             generic #langs2/b4/body @709,3591,393,44 sc=0,0,257.82,0 end
              text #langs2/b4/code @721,3603,626.82,20 t="{ pkgs ? import <nixpkgs> {} }: pkgs.mkShell { buildInputs = [ pkgs.rustc ]; }"
            generic #langs2/b5 @708,3648,395,78
             generic #langs2/b5/strip @709,3649,393,32
              text #langs2/b5/label @721,3658.5,16.09,13 t="tsx"
-             button #langs2/b5/copy @1029.32,3653,60.68,24 lb="Copy code" tab
-              image #langs2/b5/copy:glyph @1037.32,3658.5,13,13 deco
-              text @1054.32,3658.5,27.68,13 t="Copy"
+             button #langs2/b5/copy @1037.32,3653,60.68,24 lb="Copy code" tab
+              image #langs2/b5/copy:glyph @1045.32,3658.5,13,13 deco
+              text @1062.32,3658.5,27.68,13 t="Copy"
             generic #langs2/b5/body @709,3681,393,44 sc=0,0,281.93,0 end
              text #langs2/b5/code @721,3693,650.93,20 t="const Hello = ({ name }: { name: string }) => <h1 className=\"big\">Hi {name}</h1>;"
         text @297,3858,806,16 t="One table of languages: a fence names one, and an unknown name stays plain."
@@ -1282,9 +1282,9 @@ generic @0,0,1140,8048 hov
          generic #diagrams/b10 @297,6634.34,806,98
           generic #diagrams/b10/strip @298,6635.34,804,32
            text #diagrams/b10/label @310,6644.84,47,13 t="mermaid"
-           button #diagrams/b10/copy @1029.32,6639.34,60.68,24 lb="Copy code" tab
-            image #diagrams/b10/copy:glyph @1037.32,6644.84,13,13 deco
-            text @1054.32,6644.84,27.68,13 t="Copy"
+           button #diagrams/b10/copy @1037.32,6639.34,60.68,24 lb="Copy code" tab
+            image #diagrams/b10/copy:glyph @1045.32,6644.84,13,13 deco
+            text @1062.32,6644.84,27.68,13 t="Copy"
           generic #diagrams/b10/body @298,6667.34,804,64 sc=0,0,0,0 end
            text #diagrams/b10/code @310,6679.34,144.65,40 t="pie\n    \"Invalid\" : -1"
         text @297,6744.34,806,16 t="Closed supported diagrams are drawn as elements; invalid input stays code."

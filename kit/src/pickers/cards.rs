@@ -12,7 +12,7 @@ use weft::{
 
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::look::{
-    Handler, Press, Pressing, Travel, control_border, control_border_hover, eased_width, hover,
+    Handler, Press, Pressing, Travel, control_border_hover, eased_width, hover, mark_border,
     pop_spring, pressable, quick, scaled, selection_mark, switch_in, tone_ink, tone_tint,
 };
 
@@ -316,7 +316,7 @@ impl<S: 'static> ChoiceCards<S> {
                 .center()
                 .radius(if self.multiple { 5.0 } else { 9.0 })
                 .fill(if on { c.accent } else { c.raised })
-                .border(1.0, if on { c.accent } else { control_border(t) })
+                .border(1.0, if on { c.accent } else { mark_border(t) })
                 .animate(quick(t))
                 .a11y_hidden(true);
             if on {

@@ -1141,6 +1141,7 @@ impl<S: 'static> Shared<S> {
                     c.text_body
                 })
                 .max_lines(1)
+                .tooltip_when_cut()
                 .shrink(1.0)
                 .min_w(0.0),
         );

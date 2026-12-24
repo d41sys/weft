@@ -404,40 +404,40 @@ generic @0,0,1100,900
            generic @302,299,3,36
            generic @305,299,753,36
             text @315,310.5,20,13 t="01"
-            generic @345,309,623.25,16
-             text @345,309,623.25,16 t="Batch rounded-rect and gradient instances into one GPU pass"
-            button #plan:m:p1 @978.25,307,69.75,20 lb="Cycle annotation on line 1" tab
-             text @987.25,310.5,51.75,13 t="Approved"
+            generic @345,309,625.25,16
+             text @345,309,625.25,16 t="Batch rounded-rect and gradient instances into one GPU pass"
+            button #plan:m:p1 @980.25,307,69.75,20 lb="Cycle annotation on line 1" tab
+             text @989.25,310.5,51.75,13 t="Approved"
           generic @302,335,756,1
           generic @302,336,756,59
            generic @302,336,3,59
            generic @305,336,753,59
             text @315,359,20,13 t="02"
-            generic @345,344,649.33,43
-             text @345,344,649.33,16 t="Expose the backdrop blur radius cap as a theme token"
-             generic @345,364,649.33,23
+            generic @345,344,651.33,43
+             text @345,344,651.33,16 t="Expose the backdrop blur radius cap as a theme token"
+             generic @345,364,651.33,23
               image @354,370,11,11 deco
               text @371,369,323.02,13 t="Clamp the radius to 32 px to hold 120 Hz on integrated GPUs."
-            button #plan:m:p2 @1004.33,355.5,43.67,20 lb="Cycle annotation on line 2" tab
-             text @1013.33,359,25.67,13 t="Note"
+            button #plan:m:p2 @1006.33,355.5,43.67,20 lb="Cycle annotation on line 2" tab
+             text @1015.33,359,25.67,13 t="Note"
           generic @302,395,756,1
           generic @302,396,756,36
            generic @302,396,3,36
            generic @305,396,753,36
             text @315,407.5,20,13 t="03"
-            generic @345,406,648.16,16
-             text @345,406,648.16,16 t="Add dark and light snapshot scripts"
-            button #plan:m:p3 @1003.16,404,44.84,20 lb="Cycle annotation on line 3" tab
-             text @1012.16,407.5,26.84,13 t="Mark"
+            generic @345,406,650.16,16
+             text @345,406,650.16,16 t="Add dark and light snapshot scripts"
+            button #plan:m:p3 @1005.16,404,44.84,20 lb="Cycle annotation on line 3" tab
+             text @1014.16,407.5,26.84,13 t="Mark"
           generic @302,432,756,1
           generic @302,433,756,36
            generic @302,433,3,36
            generic @305,433,753,36
             text @315,444.5,20,13 t="04"
-            generic @345,443,632.51,16
-             text @345,443,632.51,16 t="Drop the legacy software raster path"
-            button #plan:m:p4 @987.51,441,60.49,20 lb="Cycle annotation on line 4" tab
-             text @996.51,444.5,42.49,13 t="Remove"
+            generic @345,443,634.51,16
+             text @345,443,634.51,16 t="Drop the legacy software raster path"
+            button #plan:m:p4 @989.51,441,60.49,20 lb="Cycle annotation on line 4" tab
+             text @998.51,444.5,42.49,13 t="Remove"
          generic @302,469,756,1
          generic @302,470,756,44
           text @314,485.5,378.77,13 t="Review plan before agent edits files"

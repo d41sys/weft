@@ -293,6 +293,7 @@ impl<S: 'static> Diff<S> {
                     .weight(t.text.weight.semibold)
                     .color(c.text_strong)
                     .max_lines(1)
+                    .tooltip_when_cut()
                     .min_w(0.0)
                     .shrink(1.0),
             )

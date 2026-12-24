@@ -252,46 +252,52 @@ generic @0,0,1100,900
         image #tree-select-one:code:header:chevron @313,552,14,14 deco
         text @335,551,712,16 t="Code"
        generic #tree-select-one:code:wrap @301,577,758,0
- dialog #tree-many:popup @301,299,360,248 lb="Teams to notify" ovl side="bottom"
-  tree #tree-many:tree @305,303,352,240 lb="Teams to notify" foc tab sc=0,0,0,0 end
-   treeitem #tree-many:row:product @305,303,352,30 lb="Product" ck
-    generic #tree-many:toggle:product @305,306,24,24
-     image @311,312,12,12 deco
-    generic @333,310,16,16
-     image #tree-many:box:product:on @335,312,12,12 deco
-    text @357,310,292,16 t="Product"
-   treeitem #tree-many:row:design @305,333,352,30 lb="Design" ck
-    generic #tree-many:toggle:design @323,336,24,24
-     image @329,342,12,12 deco
-    generic @351,340,16,16
-     image #tree-many:box:design:on @353,342,12,12 deco
-    text @375,340,274,16 t="Design"
-   treeitem #tree-many:row:research @305,363,352,30 lb="Research" ck
-    generic @345,370,16,16
-    generic @369,370,16,16
-     image #tree-many:box:research:on @371,372,12,12 deco
-    text @393,370,256,16 t="Research"
-   treeitem #tree-many:row:brand @305,393,352,30 lb="Brand" ck
-    generic @345,400,16,16
-    generic @369,400,16,16
-     image #tree-many:box:brand:on @371,402,12,12 deco
-    text @393,400,256,16 t="Brand"
-   treeitem #tree-many:row:web @305,423,352,30 lb="Web" ck
-    generic @327,430,16,16
-    generic @351,430,16,16
-     image #tree-many:box:web:on @353,432,12,12 deco
-    text @375,430,274,16 t="Web"
-   treeitem #tree-many:row:mobile @305,453,352,30 lb="Mobile" ck
-    generic @327,460,16,16
-    generic @351,460,16,16
-     image #tree-many:box:mobile:on @353,462,12,12 deco
-    text @375,460,274,16 t="Mobile"
-   treeitem #tree-many:row:platform @305,483,352,30 lb="Platform" ck=false
-    generic #tree-many:toggle:platform @305,486,24,24
-     image @311,492,12,12 deco
-    generic @333,490,16,16
-    text @357,490,292,16 t="Platform"
-   treeitem #tree-many:row:support @305,513,352,30 lb="Support" ck=false
-    generic @309,520,16,16
-    generic @333,520,16,16
-    text @357,520,292,16 t="Support"
+ dialog #tree-many:popup @301,299,360,232 lb="Teams to notify" ovl side="bottom"
+  tree #tree-many:tree @305,303,352,224 lb="Teams to notify" foc tab sc=0,0,0,0 end
+   treeitem #tree-many:row:product @305,303,352,28 lb="Product" ck
+    generic #tree-many:toggle:product @305,305,24,24
+     image @311,311,12,12 deco
+     generic @305,305,24,24
+      image @311,311,12,12 deco
+    generic @333,309,16,16
+     image #tree-many:box:product:on @335,311,12,12 deco
+    text @357,309,292,16 t="Product"
+   treeitem #tree-many:row:design @305,331,352,28 lb="Design" ck
+    generic #tree-many:toggle:design @323,333,24,24
+     image @329,339,12,12 deco
+     generic @323,333,24,24
+      image @329,339,12,12 deco
+    generic @351,337,16,16
+     image #tree-many:box:design:on @353,339,12,12 deco
+    text @375,337,274,16 t="Design"
+   treeitem #tree-many:row:research @305,359,352,28 lb="Research" ck
+    generic @345,365,16,16
+    generic @369,365,16,16
+     image #tree-many:box:research:on @371,367,12,12 deco
+    text @393,365,256,16 t="Research"
+   treeitem #tree-many:row:brand @305,387,352,28 lb="Brand" ck
+    generic @345,393,16,16
+    generic @369,393,16,16
+     image #tree-many:box:brand:on @371,395,12,12 deco
+    text @393,393,256,16 t="Brand"
+   treeitem #tree-many:row:web @305,415,352,28 lb="Web" ck
+    generic @327,421,16,16
+    generic @351,421,16,16
+     image #tree-many:box:web:on @353,423,12,12 deco
+    text @375,421,274,16 t="Web"
+   treeitem #tree-many:row:mobile @305,443,352,28 lb="Mobile" ck
+    generic @327,449,16,16
+    generic @351,449,16,16
+     image #tree-many:box:mobile:on @353,451,12,12 deco
+    text @375,449,274,16 t="Mobile"
+   treeitem #tree-many:row:platform @305,471,352,28 lb="Platform" ck=false
+    generic #tree-many:toggle:platform @305,473,24,24
+     image @311,479,12,12 deco
+     generic @305,473,24,24
+      image @311,479,12,12 deco
+    generic @333,477,16,16
+    text @357,477,292,16 t="Platform"
+   treeitem #tree-many:row:support @305,499,352,28 lb="Support" ck=false
+    generic @309,505,16,16
+    generic @333,505,16,16
+    text @357,505,292,16 t="Support"

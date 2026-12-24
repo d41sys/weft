@@ -476,7 +476,8 @@ pub fn icons(s: &App, cx: &Cx) -> El<App> {
                         .size(TypeSize::Xs)
                         .ink(TextInk::Muted)
                         .max_lines(1)
-                        .build(cx),
+                        .build(cx)
+                        .tooltip_when_cut(),
                 )
         }));
     let set = col()

@@ -287,10 +287,10 @@ generic @0,0,1100,900
        complementary #inspector-main @301,259,440,207
         generic @302,260,438,34
          image @312,270.5,13,13 deco
-         text @333,270.5,326.56,13 t="Layer"
-         button #inspector-main:reset-all @667.56,265,66.44,24 lb="Reset all" tab
-          image @675.56,270,14,14 deco
-          text @695.56,270.5,30.44,13 t="Reset"
+         text @333,270.5,327.56,13 t="Layer"
+         button #inspector-main:reset-all @668.56,265,66.44,24 lb="Reset all" tab
+          image @676.56,270,14,14 deco
+          text @696.56,270.5,30.44,13 t="Reset"
         generic @302,294,438,1
         generic @302,295,438,48
          generic @310,303,422,32

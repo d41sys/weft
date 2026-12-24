@@ -866,6 +866,7 @@ impl<S: 'static> PrReview<S> {
                                 .grow(1.0)
                                 .min_w(0.0)
                                 .max_lines(1)
+                                .tooltip_when_cut()
                                 .family(Family::Mono)
                                 .font_size(t.text.xs.size)
                                 .color(c.text_strong),
@@ -1198,6 +1199,7 @@ impl<S: 'static> IssueList<S> {
         let mut header = row()
             .w_full()
             .pad_xy(t.spacing.s3, t.spacing.s2)
+            .pad_end(t.spacing.s2)
             .align(Align::Center)
             .gap(t.spacing.s2)
             .fill(c.sunken)
@@ -1276,6 +1278,7 @@ impl<S: 'static> IssueList<S> {
                         .grow(1.0)
                         .min_w(0.0)
                         .max_lines(1)
+                        .tooltip_when_cut()
                         .font_size(t.text.sm.size)
                         .weight(t.text.weight.medium)
                         .color(c.text_strong),

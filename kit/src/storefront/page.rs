@@ -1446,7 +1446,14 @@ impl<S: 'static> OnboardingChecklist<S> {
                 } else {
                     c.success.with_alpha(0.0)
                 })
-                .border(1.5, if item.done { c.success } else { c.line_strong })
+                .border(
+                    1.5,
+                    if item.done {
+                        c.success
+                    } else {
+                        crate::look::mark_border(t)
+                    },
+                )
                 .animate(pop_spring());
             if item.done {
                 mark = mark.child(drawn_check(

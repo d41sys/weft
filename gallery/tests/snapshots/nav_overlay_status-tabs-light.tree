@@ -292,27 +292,27 @@ generic @0,0,1100,900 hov
          generic @301,1078,420,34
           tablist #tabs-files @301,1078,420,34 lb="Open files" sc=0,0,0,0 end
            tab #tabs-files:main.rs @301,1078,101.81,34 lb="main.rs" tab
-            generic @301,1082,101.81,24
+            generic @301,1080,101.81,28
              status @309,1088,12,12 lb="Status"
               generic @309,1088,12,12
                generic @312,1091,6,6
              image @329,1088,12,12 deco
              text @341,1082,61.81,24 t="main.rs"
             generic @301,1110,101.81,2
-           tab #tabs-files:theme.rs @406.81,1078,116.38,34 lb="theme.rs" tab
-            generic @406.81,1082,116.38,24
+           tab #tabs-files:theme.rs @406.81,1078,114.38,34 lb="theme.rs" tab
+            generic @406.81,1080,114.38,28
              image @414.81,1088,12,12 deco
              text @426.81,1082,68.38,24 t="theme.rs"
              button #tabs-files:theme.rs:close @495.18,1082,24,24 lb="Close theme.rs" tab
               image @500.18,1087,14,14 deco
-            generic #tabs-files:theme.rs:bar @406.81,1110,116.38,2
-           tab #tabs-files:README.md @527.18,1078,137.71,34 lb="README.md" tab
-            generic @527.18,1082,137.71,24
-             image @535.18,1088,12,12 deco
-             text @547.18,1082,89.71,24 t="README.md"
-             button #tabs-files:README.md:close @636.89,1082,24,24 lb="Close README.md" tab
-              image @641.89,1087,14,14 deco
-            generic @527.18,1110,137.71,2
+            generic #tabs-files:theme.rs:bar @406.81,1110,114.38,2
+           tab #tabs-files:README.md @525.18,1078,135.71,34 lb="README.md" tab
+            generic @525.18,1080,135.71,28
+             image @533.18,1088,12,12 deco
+             text @545.18,1082,89.71,24 t="README.md"
+             button #tabs-files:README.md:close @634.89,1082,24,24 lb="Close README.md" tab
+              image @639.89,1087,14,14 deco
+            generic @525.18,1110,135.71,2
          generic @301,1112,420,1
         text #tabs-files-note @301,1125,758,18 t="Closed button.rs"
       generic @301,1155,758,18

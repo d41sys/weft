@@ -247,69 +247,69 @@ generic @0,0,1100,900
         image #phone-countries:code:header:chevron @313,437,14,14 deco
         text @335,436,712,16 t="Code"
        generic #phone-countries:code:wrap @301,462,758,0
- listbox #phone:country:list @305,315,181.12,577 ovl side="bottom"
-  generic @309,319,173.12,588
-   option #phone:country:list:0 @309,319,173.12,28 lb="United States  +1" tab
+ listbox #phone:country:list @305,315,185.92,577 ovl side="bottom"
+  generic @309,319,177.92,588
+   option #phone:country:list:0 @309,319,177.92,28 lb="United States  +1" tab
     generic @319,325,16,16
-    text @343,325,129.12,16 t="United States  +1"
-   option #phone:country:list:1 @309,347,173.12,28 lb="Canada  +1" tab
+    text @343,325,133.92,16 t="United States  +1"
+   option #phone:country:list:1 @309,347,177.92,28 lb="Canada  +1" tab
     generic @319,353,16,16
-    text @343,353,129.12,16 t="Canada  +1"
-   option #phone:country:list:2 @309,375,173.12,28 lb="United Kingdom  +44" foc tab
+    text @343,353,133.92,16 t="Canada  +1"
+   option #phone:country:list:2 @309,375,177.92,28 lb="United Kingdom  +44" foc tab
     generic @319,381,16,16
      image @320,382,14,14 deco
-    text @343,381,129.12,16 t="United Kingdom  +44"
-   option #phone:country:list:3 @309,403,173.12,28 lb="Germany  +49" tab
+    text @343,381,133.92,16 t="United Kingdom  +44"
+   option #phone:country:list:3 @309,403,177.92,28 lb="Germany  +49" tab
     generic @319,409,16,16
-    text @343,409,129.12,16 t="Germany  +49"
-   option #phone:country:list:4 @309,431,173.12,28 lb="France  +33" tab
+    text @343,409,133.92,16 t="Germany  +49"
+   option #phone:country:list:4 @309,431,177.92,28 lb="France  +33" tab
     generic @319,437,16,16
-    text @343,437,129.12,16 t="France  +33"
-   option #phone:country:list:5 @309,459,173.12,28 lb="Spain  +34" tab
+    text @343,437,133.92,16 t="France  +33"
+   option #phone:country:list:5 @309,459,177.92,28 lb="Spain  +34" tab
     generic @319,465,16,16
-    text @343,465,129.12,16 t="Spain  +34"
-   option #phone:country:list:6 @309,487,173.12,28 lb="Italy  +39" tab
+    text @343,465,133.92,16 t="Spain  +34"
+   option #phone:country:list:6 @309,487,177.92,28 lb="Italy  +39" tab
     generic @319,493,16,16
-    text @343,493,129.12,16 t="Italy  +39"
-   option #phone:country:list:7 @309,515,173.12,28 lb="Netherlands  +31" tab
+    text @343,493,133.92,16 t="Italy  +39"
+   option #phone:country:list:7 @309,515,177.92,28 lb="Netherlands  +31" tab
     generic @319,521,16,16
-    text @343,521,129.12,16 t="Netherlands  +31"
-   option #phone:country:list:8 @309,543,173.12,28 lb="Switzerland  +41" tab
+    text @343,521,133.92,16 t="Netherlands  +31"
+   option #phone:country:list:8 @309,543,177.92,28 lb="Switzerland  +41" tab
     generic @319,549,16,16
-    text @343,549,129.12,16 t="Switzerland  +41"
-   option #phone:country:list:9 @309,571,173.12,28 lb="Sweden  +46" tab
+    text @343,549,133.92,16 t="Switzerland  +41"
+   option #phone:country:list:9 @309,571,177.92,28 lb="Sweden  +46" tab
     generic @319,577,16,16
-    text @343,577,129.12,16 t="Sweden  +46"
-   option #phone:country:list:10 @309,599,173.12,28 lb="Norway  +47" tab
+    text @343,577,133.92,16 t="Sweden  +46"
+   option #phone:country:list:10 @309,599,177.92,28 lb="Norway  +47" tab
     generic @319,605,16,16
-    text @343,605,129.12,16 t="Norway  +47"
-   option #phone:country:list:11 @309,627,173.12,28 lb="Poland  +48" tab
+    text @343,605,133.92,16 t="Norway  +47"
+   option #phone:country:list:11 @309,627,177.92,28 lb="Poland  +48" tab
     generic @319,633,16,16
-    text @343,633,129.12,16 t="Poland  +48"
-   option #phone:country:list:12 @309,655,173.12,28 lb="Brazil  +55" tab
+    text @343,633,133.92,16 t="Poland  +48"
+   option #phone:country:list:12 @309,655,177.92,28 lb="Brazil  +55" tab
     generic @319,661,16,16
-    text @343,661,129.12,16 t="Brazil  +55"
-   option #phone:country:list:13 @309,683,173.12,28 lb="Mexico  +52" tab
+    text @343,661,133.92,16 t="Brazil  +55"
+   option #phone:country:list:13 @309,683,177.92,28 lb="Mexico  +52" tab
     generic @319,689,16,16
-    text @343,689,129.12,16 t="Mexico  +52"
-   option #phone:country:list:14 @309,711,173.12,28 lb="Australia  +61" tab
+    text @343,689,133.92,16 t="Mexico  +52"
+   option #phone:country:list:14 @309,711,177.92,28 lb="Australia  +61" tab
     generic @319,717,16,16
-    text @343,717,129.12,16 t="Australia  +61"
-   option #phone:country:list:15 @309,739,173.12,28 lb="Singapore  +65" tab
+    text @343,717,133.92,16 t="Australia  +61"
+   option #phone:country:list:15 @309,739,177.92,28 lb="Singapore  +65" tab
     generic @319,745,16,16
-    text @343,745,129.12,16 t="Singapore  +65"
-   option #phone:country:list:16 @309,767,173.12,28 lb="Japan  +81" tab
+    text @343,745,133.92,16 t="Singapore  +65"
+   option #phone:country:list:16 @309,767,177.92,28 lb="Japan  +81" tab
     generic @319,773,16,16
-    text @343,773,129.12,16 t="Japan  +81"
-   option #phone:country:list:17 @309,795,173.12,28 lb="South Korea  +82" tab
+    text @343,773,133.92,16 t="Japan  +81"
+   option #phone:country:list:17 @309,795,177.92,28 lb="South Korea  +82" tab
     generic @319,801,16,16
-    text @343,801,129.12,16 t="South Korea  +82"
-   option #phone:country:list:18 @309,823,173.12,28 lb="Vietnam  +84" tab
+    text @343,801,133.92,16 t="South Korea  +82"
+   option #phone:country:list:18 @309,823,177.92,28 lb="Vietnam  +84" tab
     generic @319,829,16,16
-    text @343,829,129.12,16 t="Vietnam  +84"
-   option #phone:country:list:19 @309,851,173.12,28 lb="China  +86" tab
+    text @343,829,133.92,16 t="Vietnam  +84"
+   option #phone:country:list:19 @309,851,177.92,28 lb="China  +86" tab
     generic @319,857,16,16
-    text @343,857,129.12,16 t="China  +86"
-   option #phone:country:list:20 @309,879,173.12,28 lb="India  +91" tab
+    text @343,857,133.92,16 t="China  +86"
+   option #phone:country:list:20 @309,879,177.92,28 lb="India  +91" tab
     generic @319,885,16,16
-    text @343,885,129.12,16 t="India  +91"
+    text @343,885,133.92,16 t="India  +91"

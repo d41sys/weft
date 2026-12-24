@@ -190,6 +190,7 @@ Mark any subtree `.selectable()` (pages, `Markdown`, or `list`s) to enable cross
 - `overlay()` renders above all clips and scrollers (even from inside a `list` row or `memo`), placed via `.anchor(key)` and `.side(Side::Bottom)` with automatic flipping and viewport clamping. Manages focus trapping, `.initial_focus(key)`, `.no_focus()`, Escape/outside-click `.on_dismiss(..)`, and focus restoration.
 - `menu(cx, key, anchor, items, close)` and `select(..)` add `.arrow_nav(Nav::Vertical)`, type-ahead, icons, badges, shortcut columns, checks, danger styling, headings/separators, `.press_through(bool)`, and hover/keyboard `.submenu(items)` with safe-triangle pointer crossing (`theme.motion.submenu_delay`).
 - `.tooltip("text")` shows wrapped hints (default 280 px or `.tooltip_max_width(px)`) after `theme.motion.tooltip_delay` (0.5 s), including on disabled elements.
+- `.tooltip_when_cut()` on a text with `max_lines` shows all of it in a tooltip, only while it is cut.
 - `disclosure` and `disclosure_with` build accessible expandable sections.
 
 ### Context menus

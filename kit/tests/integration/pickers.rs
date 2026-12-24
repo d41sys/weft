@@ -126,6 +126,21 @@ fn a_cascader_searches_whole_paths() {
 }
 
 #[test]
+fn a_search_keeps_the_width_of_the_levels_it_is_over() {
+    let mut rt = run(Levels::default(), levels, 700.0);
+    open(&mut rt, "c:trigger");
+    hit(&mut rt, "ArrowRight");
+    hit(&mut rt, "ArrowRight");
+    rt.advance(1.0);
+    let walked = rt.rect_of("c:popup").expect("open").w;
+    rt.type_text("stool");
+    for _ in 0..12 {
+        rt.advance(0.03);
+        assert_eq!(rt.rect_of("c:popup").expect("open").w, walked);
+    }
+}
+
+#[test]
 fn a_narrow_cascader_shows_one_level_with_a_way_back() {
     let mut rt = run(Levels::default(), levels, 360.0);
     press(&mut rt, "c:trigger");

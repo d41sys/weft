@@ -254,9 +254,9 @@ generic @0,0,1140,848 sel={"anchor":{"offset":18,"path":"content > content-scrol
          generic #chat/b5 @297,579,806,78
           generic #chat/b5/strip @298,580,804,32
            text #chat/b5/label @310,589.5,21.34,13 t="rust"
-           button #chat/b5/copy @1029.32,584,60.68,24 lb="Copy code" tab
-            image #chat/b5/copy:glyph @1037.32,589.5,13,13 deco
-            text @1054.32,589.5,27.68,13 t="Copy"
+           button #chat/b5/copy @1037.32,584,60.68,24 lb="Copy code" tab
+            image #chat/b5/copy:glyph @1045.32,589.5,13,13 deco
+            text @1062.32,589.5,27.68,13 t="Copy"
           generic #chat/b5/body @298,612,804,44 sc=0,0,0,0 end
            text #chat/b5/code @310,624,249.12,20 t="let words = rt.selected_text();"
          text #chat/b6 @297,669,806,22 t="More in the docs."

@@ -279,7 +279,8 @@ impl<S: 'static> FileDropzone<S> {
                             .font_size(t.text.sm.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong)
-                            .max_lines(1),
+                            .max_lines(1)
+                            .tooltip_when_cut(),
                     )
                     .child(
                         text(file.size)
@@ -312,7 +313,9 @@ impl<S: 'static> FileDropzone<S> {
                         .size(ButtonSize::XSmall)
                         .tone(Tone::Neutral)
                         .on_press(move |s, a| f(s, a, i))
-                        .build(cx),
+                        .build(cx)
+                        // As far from the card's end as from its top.
+                        .margin_end(t.spacing.s2 - t.spacing.s3),
                     );
                 }
 

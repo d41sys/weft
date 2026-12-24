@@ -285,20 +285,20 @@ generic @0,0,1100,900 hov
           generic #file-dropzone-upload:file:0:hero.png @301,417,758,56
            generic @314,426,732,24
             image @314,430.5,15,15 deco
-            text @337,430,628.2,16 t="hero.png"
-            text @973.2,431.5,40.8,13 t="840 KB"
-            button #file-dropzone-upload:rm:0 @1022,426,24,24 lb="Remove hero.png" tab
-             image @1027,431,14,14 deco
+            text @337,430,632.2,16 t="hero.png"
+            text @977.2,431.5,40.8,13 t="840 KB"
+            button #file-dropzone-upload:rm:0 @1026,426,24,24 lb="Remove hero.png" tab
+             image @1031,431,14,14 deco
            progressbar #file-dropzone-upload:progress:0 @314,456,732,8 lb="Uploading hero.png"
             generic #file-dropzone-upload:progress:0:fill @314,456,329.4,8
             generic @643.4,456,402.6,8
           generic #file-dropzone-upload:file:0:report.pdf @301,479,758,42
            generic @314,488,732,24
             image @314,492.5,15,15 deco
-            text @337,492,628.2,16 t="report.pdf"
-            text @973.2,493.5,40.8,13 t="queued"
-            button #file-dropzone-upload:rm:1 @1022,488,24,24 lb="Remove report.pdf" tab
-             image @1027,493,14,14 deco
+            text @337,492,632.2,16 t="report.pdf"
+            text @977.2,493.5,40.8,13 t="queued"
+            button #file-dropzone-upload:rm:1 @1026,488,24,24 lb="Remove report.pdf" tab
+             image @1031,493,14,14 deco
         text #file-dropzone-readout @301,533,758,18 t="2 files"
       generic @301,563,758,18
        generic @301,563,758,18

@@ -206,28 +206,28 @@ generic @0,0,1100,900 hov
              image @309,285,12,12 deco
              text @325,283,52.05,16 t="Core (2)"
             generic @301,305,84.05,6
-          generic #tab-groups-editor:g:kit @389.05,277,273.47,34
-           generic @389.05,310,273.47,1
+          generic #tab-groups-editor:g:kit @389.05,277,265.47,34
+           generic @389.05,310,265.47,1
            generic @389.05,277,49.42,34
             button #tab-groups-editor:grp:kit @389.05,277,49.42,28 lb="Toggle group Kit" tab
              image @397.05,285,12,12 deco
              text @413.05,283,17.42,16 t="Kit"
             generic @389.05,305,49.42,6
-           generic #tab-groups-editor:g:kit:tabs @438.48,277,224.05,34
-            tab #tab-groups-editor:t:knob.rs @438.48,277,112.68,34 lb="knob.rs" tab
-             generic @438.48,277,112.68,28
+           generic #tab-groups-editor:g:kit:tabs @438.48,277,216.05,34
+            tab #tab-groups-editor:t:knob.rs @438.48,277,108.68,34 lb="knob.rs" tab
+             generic @438.48,277,108.68,28
               image @448.48,284.5,13,13 deco
               text @467.48,283,47.68,16 t="knob.rs"
               button #tab-groups-editor:x:knob.rs @521.15,279,24,24 lb="Close knob.rs" tab
                image @526.15,284,14,14 deco
-             generic #tab-groups-editor:bar:knob.rs @438.48,309,112.68,2
-            tab #tab-groups-editor:t:dock.rs @551.15,277,111.37,34 lb="dock.rs" tab
-             generic @551.15,277,111.37,28
-              image @561.15,284.5,13,13 deco
-              text @580.15,283,46.37,16 t="dock.rs"
-              button #tab-groups-editor:x:dock.rs @632.53,279,24,24 lb="Close dock.rs" tab
-               image @637.53,284,14,14 deco
-             generic @551.15,309,111.37,2
+             generic #tab-groups-editor:bar:knob.rs @438.48,309,108.68,2
+            tab #tab-groups-editor:t:dock.rs @547.15,277,107.37,34 lb="dock.rs" tab
+             generic @547.15,277,107.37,28
+              image @557.15,284.5,13,13 deco
+              text @576.15,283,46.37,16 t="dock.rs"
+              button #tab-groups-editor:x:dock.rs @628.53,279,24,24 lb="Close dock.rs" tab
+               image @633.53,284,14,14 deco
+             generic @547.15,309,107.37,2
          generic @301,311,758,1
         text #tab-groups-note @301,324,758,18 t="Closed README.md"
       generic @301,354,758,40

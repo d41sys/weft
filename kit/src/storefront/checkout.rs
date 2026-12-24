@@ -452,7 +452,11 @@ impl<S: 'static> PaymentMethods<S> {
                 .radius(9.0)
                 .border(
                     if on { 5.0 } else { 1.5 },
-                    if on { c.accent } else { c.line_strong },
+                    if on {
+                        c.accent
+                    } else {
+                        crate::look::mark_border(t)
+                    },
                 )
                 .key(format!("{k}:dot"))
                 .animate(quick(t));

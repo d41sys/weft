@@ -89,6 +89,7 @@ fn trigger_words<S>(cx: &Cx, value: Option<&str>, placeholder: &str) -> El<S> {
             t.colors.text_muted
         })
         .max_lines(1)
+        .tooltip_when_cut()
 }
 
 /// The surface of a picker's popup, against the element keyed `anchor`: a dialog named
@@ -179,7 +180,7 @@ fn check_box<S>(cx: &Cx, key: impl Into<Key>, on: Option<bool>) -> El<S> {
             if filled {
                 c.accent
             } else {
-                crate::look::control_border(t)
+                crate::look::mark_border(t)
             },
         )
         .animate(quick(t))

@@ -547,6 +547,7 @@ impl<S: 'static> GitTree<S> {
                     .grow(1.0)
                     .min_w(0.0)
                     .max_lines(1)
+                    .tooltip_when_cut()
                     .font_size(t.text.sm.size)
                     .weight(if is_sel || rl.is_head {
                         t.text.weight.semibold
@@ -651,6 +652,7 @@ impl<S: 'static> GitTree<S> {
                             .grow(1.0)
                             .min_w(0.0)
                             .max_lines(1)
+                            .tooltip_when_cut()
                             .family(Family::Mono)
                             .font_size(t.text.xs.size)
                             .color(c.text_body),

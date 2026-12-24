@@ -156,7 +156,8 @@ impl<S: 'static> OptionRow<S> {
 
     /// The row is a choice that is on (`true`, a check shows before the words) or off. Either
     /// way it keeps the check column, so its words stay where they are when it turns on. Tools
-    /// hear an `Option` as selected or not, a row of any other role as checked or not.
+    /// hear an `Option` as selected or not, a row of any other role as checked or not. An
+    /// `Option` that is on is drawn as the [`OptionRow::chosen`] one.
     pub fn check(mut self, on: bool) -> Self {
         self.check = Some(on);
         self
@@ -401,10 +402,12 @@ impl<S: 'static> OptionRow<S> {
         }
         .font_size(t.text.menu)
         .color(ink)
-        .max_lines(1);
+        .max_lines(1)
+        .tooltip_when_cut();
         // The fill of the chosen row goes with the pointer to another row; its words do not
         // give it up: the accent's ink, heavier, beside quieter rows.
-        let words = if self.chosen && !self.disabled && !self.danger {
+        let chosen = self.chosen || (self.check == Some(true) && self.role == Role::Option);
+        let words = if chosen && !self.disabled && !self.danger {
             words
                 .weight(t.text.weight.semibold)
                 .color(tone_ink(t, Tone::Accent))

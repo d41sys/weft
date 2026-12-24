@@ -3419,7 +3419,7 @@ const NESTING_BUILDERS: &[Nesting] = &[
     (
         "src/tabs.rs",
         // A tab's head, on the strip, which has no frame of its own.
-        &["t.radii.small"],
+        &["head_r"],
         // The underline under the chosen tab.
         &["el().key(format!(\"{name}:bar\")).radius(t.radii.pill)"],
     ),
@@ -3682,6 +3682,151 @@ enum Nest {
     /// A frame whose radius something else fixes (a split button's halves inside its line): one
     /// gap on every side, the frame's radius its radius plus it.
     Fixed,
+}
+
+/// The buttons at the end of a row or a bar that light up under the pointer: the room after
+/// each is the room above and below it.
+#[test]
+fn a_button_at_the_end_of_a_row_is_as_far_from_its_end_as_from_its_edges() {
+    use weft_kit::{
+        GroupedTab, LogEntry, LogLevel, LogViewer, TabGroups, TabItem, Tabs, TabsVariant,
+    };
+
+    fn view(variant: &TabsVariant, cx: &Cx) -> El<TabsVariant> {
+        col()
+            .gap(16.0)
+            .pad(16.0)
+            .w(560.0)
+            .child(
+                Tabs::new(
+                    "tabs",
+                    "Files",
+                    [
+                        TabItem::new("main.rs").id("a").closable(true),
+                        TabItem::new("lib.rs").id("b").closable(true),
+                    ],
+                )
+                .variant(*variant)
+                .on_close(|n: &str| format!("Close {n}"), |_, _, _| {})
+                .build(cx),
+            )
+            .child(
+                TabGroups::new("groups", [], [GroupedTab::new("a", "main.rs")], "a")
+                    .on_close(|_, _, _| {})
+                    .build(cx),
+            )
+            .child(
+                LogViewer::new(
+                    "log",
+                    vec![LogEntry::new("12:00", LogLevel::Info, "app", "Started")],
+                )
+                .copy_label("Copy")
+                .build(cx),
+            )
+    }
+
+    /// The nearest box round `key` that is wider than it: the row it ends.
+    fn gaps(tree: &serde_json::Value, key: &str) -> [f64; 3] {
+        fn go<'a>(
+            n: &'a serde_json::Value,
+            key: &str,
+            up: &mut Vec<&'a serde_json::Value>,
+        ) -> bool {
+            up.push(n);
+            if n["key"] == key {
+                return true;
+            }
+            for c in n["children"].as_array().into_iter().flatten() {
+                if go(c, key, up) {
+                    return true;
+                }
+            }
+            up.pop();
+            false
+        }
+        let mut path = Vec::new();
+        assert!(go(tree, key, &mut path), "{key} is there");
+        let at = |n: &serde_json::Value, side: &str| n["bounds"][side].as_f64().unwrap();
+        let b = path[path.len() - 1];
+        let row = path[..path.len() - 1]
+            .iter()
+            .rev()
+            .find(|n| at(n, "w") > at(b, "w") + 20.0)
+            .expect("a row round it");
+        let top = at(b, "y") - at(row, "y");
+        let end = at(row, "x") + at(row, "w") - at(b, "x") - at(b, "w");
+        let bottom = at(row, "y") + at(row, "h") - at(b, "y") - at(b, "h");
+        [top, end, bottom]
+    }
+
+    for variant in [
+        TabsVariant::Underline,
+        TabsVariant::Pill,
+        TabsVariant::Enclosed,
+        TabsVariant::Soft,
+        TabsVariant::Boxed,
+    ] {
+        let mut rt = Runtime::new(variant, view, (600.0, 900.0), 1.0, false);
+        rt.frame();
+        let tree = rt.tree();
+        for key in ["tabs:a:close", "tabs:b:close", "groups:x:a", "log:copy:0"] {
+            let [top, end, bottom] = gaps(&tree, key);
+            assert!(
+                (top - end).abs() <= 0.5 && (top - bottom).abs() <= 0.5,
+                "{variant:?} {key}: above {top}, after {end}, below {bottom}"
+            );
+        }
+    }
+}
+
+/// A row is the one fill under the pointer: a tree's chevron, a button of its own in a row whose
+/// press does something else, draws no box in it.
+#[test]
+fn the_chevron_of_a_tree_row_draws_no_box_under_the_pointer() {
+    use weft_kit::{CheckTreeNode, TreeSelect, TreeSelectLabels, TreeSelectModel};
+
+    fn view(s: &TreeSelectModel, cx: &Cx) -> El<TreeSelectModel> {
+        col().pad(16.0).child(
+            TreeSelect::new(
+                "ts",
+                TreeSelectLabels {
+                    name: "Teams".into(),
+                    placeholder: "None".into(),
+                },
+                vec![CheckTreeNode::new("p", "Product").children([CheckTreeNode::new("w", "Web")])],
+                &Default::default(),
+            )
+            .multiple(true)
+            .bind(s, |s| s)
+            .on_change(|_, _, _| {})
+            .build(cx),
+        )
+    }
+    let mut rt = Runtime::new(TreeSelectModel::default(), view, (500.0, 400.0), 1.0, false);
+    rt.frame();
+    let over = |rt: &mut Runtime<TreeSelectModel>, key: &str| {
+        let c = rt.rect_of(key).expect("there").center();
+        rt.pointer_move(c.x, c.y);
+        c
+    };
+    let c = over(&mut rt, "ts:trigger");
+    rt.pointer_down(c.x, c.y);
+    rt.pointer_up(c.x, c.y);
+    rt.advance(1.0);
+    // The boxes painted with the pointer on the words, then with it on the chevron.
+    let boxes = |rt: &mut Runtime<TreeSelectModel>| {
+        rt.advance(1.0);
+        rt.frame()
+            .cmds
+            .iter()
+            .filter(|c| matches!(c, weft_gfx::Cmd::Rect { .. }))
+            .count()
+    };
+    let row = rt.rect_of("ts:row:p").expect("open");
+    rt.pointer_move(row.x + row.w - 20.0, row.center().y);
+    let on_words = boxes(&mut rt);
+    over(&mut rt, "ts:toggle:p");
+    assert_eq!(boxes(&mut rt), on_words);
 }
 
 /// Every button, pill or cell nested in a framed container sits the kit's one inset

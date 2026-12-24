@@ -709,7 +709,8 @@ impl<S: 'static> TransformHandles<S> {
                             .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_muted)
-                            .max_lines(1),
+                            .max_lines(1)
+                            .tooltip_when_cut(),
                     )
                     .child(
                         text(format!("{:.0} × {:.0}", tb.w, tb.h))

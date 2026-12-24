@@ -34,6 +34,7 @@ pub struct Segment<S> {
     glyph: Option<Builtin>,
     lead: Option<El<S>>,
     trail: Option<El<S>>,
+    end_button: Option<(El<S>, f32)>,
     disabled: bool,
 }
 
@@ -45,6 +46,7 @@ impl<S: 'static> Segment<S> {
             glyph: None,
             lead: None,
             trail: None,
+            end_button: None,
             disabled: false,
         }
     }
@@ -64,6 +66,13 @@ impl<S: 'static> Segment<S> {
     /// An element after the words.
     pub fn trail(mut self, el: El<S>) -> Self {
         self.trail = Some(el);
+        self
+    }
+
+    /// A button at the end of the segment, `height` px high: as far from the end as from the top
+    /// and the bottom, where the words keep their wider room.
+    pub fn end_button(mut self, el: El<S>, height: f32) -> Self {
+        self.end_button = Some((el, height));
         self
     }
 
@@ -290,6 +299,7 @@ impl<S: 'static> SegmentTrack<S> {
                 })
                 .fold(56.0_f32, f32::max)
         });
+        let pad_x = if icons_only { 0.0 } else { t.spacing.s3 } + 1.0;
         for (i, seg) in self.segments.into_iter().enumerate() {
             let on = selected == Some(i);
             let accent_on = on && self.variant == SegmentedVariant::Accent;
@@ -315,7 +325,7 @@ impl<S: 'static> SegmentTrack<S> {
             let mut cell = row()
                 .h(cell_h)
                 // 1 px all round is the room of the pill's line.
-                .pad_xy(if icons_only { 0.0 } else { t.spacing.s3 } + 1.0, 1.0)
+                .pad_xy(pad_x, 1.0)
                 .gap(6.0)
                 .center()
                 .justify(if vertical {
@@ -398,11 +408,15 @@ impl<S: 'static> SegmentTrack<S> {
                         t.text.weight.medium
                     })
                     .color(ink);
-                let words = words.max_lines(1).min_w(0.0);
+                let words = words.max_lines(1).tooltip_when_cut().min_w(0.0);
                 cell = cell.child(if vertical { words.grow(1.0) } else { words });
             }
             if let Some(trail) = seg.trail {
                 cell = cell.child(trail);
+            }
+            if let Some((button, height)) = seg.end_button {
+                let gap = ((cell_h - height) * 0.5).max(0.0);
+                cell = cell.child(button.margin_end(gap - pad_x));
             }
             let disabled = self.disabled || seg.disabled;
             cell = cell

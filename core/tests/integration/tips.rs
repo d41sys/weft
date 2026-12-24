@@ -1,7 +1,7 @@
 //! Tooltips that wrap at a width and show on elements that are disabled.
 
 use serde_json::Value;
-use weft_core::{Cx, El, Runtime, col, el};
+use weft_core::{Cx, El, Runtime, col, el, text};
 
 const LONG: &str = "This button is off until a name has been typed into the field above it, \
                     and a name has to be at least three letters long to be accepted here.";
@@ -71,6 +71,38 @@ fn a_short_tooltip_is_one_line_and_a_long_one_wraps_at_the_most_it_may_be() {
     assert!(
         long.h >= short.h + 2.0 * 16.0,
         "{long:?} is taller than {short:?}"
+    );
+}
+
+#[test]
+fn a_cut_text_shows_itself_whole_and_a_whole_one_says_nothing_more() {
+    fn view(_: &App, _: &Cx) -> El<App> {
+        let line = |key: &'static str, words: &str| {
+            text(words)
+                .key(key)
+                .w(120.0)
+                .max_lines(1)
+                .tooltip_when_cut()
+        };
+        col()
+            .pad(20.0)
+            .gap(20.0)
+            .child(line("whole", "Saves"))
+            .child(line("cut", LONG))
+            .child(line("own", LONG).tooltip("Its own words"))
+    }
+    let mut rt = Runtime::new(App, view, (500.0, 400.0), 1.0, false);
+    let r = rt.rect_of("whole").unwrap();
+    rt.pointer_move(r.center().x, r.center().y);
+    rt.advance(1.0);
+    assert!(!rt.tooltip_shown(), "all of it shows already");
+    tip_of(&mut rt, "cut");
+    assert_eq!(find(&rt.tree(), "weft-tooltip").unwrap()["label"], LONG);
+    tip_of(&mut rt, "own");
+    let tree = rt.tree();
+    assert_eq!(
+        find(&tree, "weft-tooltip").unwrap()["label"],
+        "Its own words"
     );
 }
 

@@ -888,6 +888,7 @@ impl<S: 'static> Shared<S> {
                             c.text_muted
                         })
                         .max_lines(1)
+                        .tooltip_when_cut()
                         .shrink(1.0),
                 );
             if column.numeric {

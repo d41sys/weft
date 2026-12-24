@@ -523,13 +523,15 @@ impl<S: 'static> OrgChart<S> {
                     .font_size(t.text.sm.size)
                     .weight(t.text.weight.semibold)
                     .color(c.text_strong)
-                    .max_lines(1),
+                    .max_lines(1)
+                    .tooltip_when_cut(),
             );
             info = info.child(
                 text(node.role.clone())
                     .font_size(t.text.xs.size)
                     .color(c.text_muted)
-                    .max_lines(1),
+                    .max_lines(1)
+                    .tooltip_when_cut(),
             );
             if let Some(ref dept) = node.department {
                 info = info.child(

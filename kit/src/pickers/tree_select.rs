@@ -11,10 +11,11 @@ use weft::{
 use super::{check_box, popup, trigger, trigger_key, trigger_words};
 use crate::check::Check;
 use crate::check_tree::{CheckTreeNode, toggle_check_node};
+use crate::choice::Tone;
 use crate::input_shell::InputShell;
 use crate::look::{
-    Handler, Inset, disclosure_chevron, expand_row, hover, hover_selected, pressable, scaled,
-    selected_fill,
+    Handler, Inset, expand_row, hover, hover_selected, pressable, row_chevron, scaled,
+    selected_fill, tone_ink,
 };
 use crate::option_row::menu_row_radius;
 use crate::tag::{Tag, more_in_field};
@@ -401,7 +402,8 @@ impl<S: 'static> TreeSelect<S> {
         });
 
         let focused = cx.focus_within(&tree_key);
-        let row_h = scaled(t, 30.0);
+        // As high as the rows of every other list of options.
+        let row_h = scaled(t, 28.0);
         for (i, line) in rows.iter().enumerate() {
             let node = line.node;
             let branch = !node.children.is_empty();
@@ -446,14 +448,16 @@ impl<S: 'static> TreeSelect<S> {
             let slot = el().size(16.0, 16.0).shrink(0.0).center();
             r = r.child(if branch {
                 let id = node.id.clone();
-                slot.key(format!("{key}:toggle:{}", node.id))
+                let toggle = slot
+                    .key(format!("{key}:toggle:{}", node.id))
                     .size(24.0, 24.0)
                     .margin_xy(-4.0, 0.0)
-                    .radius(t.radii.small)
-                    .hover_fill(hover(t))
                     .a11y_hidden(true)
-                    .on_press_with(move |s, _| get(s).set_expanded(&id, !expanded))
-                    .child(disclosure_chevron(expanded, 12.0, c.text_muted))
+                    .on_press_with(move |s, _| get(s).set_expanded(&id, !expanded));
+                row_chevron(t, toggle, expanded)
+            } else if chosen {
+                // Before the words, where every list of options has its check.
+                slot.child(icon(Builtin::Check).size(14.0).color(c.text_strong).el())
             } else {
                 slot
             });
@@ -471,14 +475,21 @@ impl<S: 'static> TreeSelect<S> {
             r = r.child(
                 text(node.label.clone())
                     .font_size(t.text.menu)
-                    .color(c.text_strong)
+                    .weight(if chosen {
+                        t.text.weight.semibold
+                    } else {
+                        t.text.weight.regular
+                    })
+                    .color(if chosen {
+                        tone_ink(t, Tone::Accent)
+                    } else {
+                        c.text_strong
+                    })
                     .max_lines(1)
+                    .tooltip_when_cut()
                     .grow(1.0)
                     .min_w(0.0),
             );
-            if chosen {
-                r = r.child(icon(Builtin::Check).size(14.0).color(c.accent).el());
-            }
             let next = choose[i].clone();
             let (id, on_change, field) =
                 (node.id.clone(), self.on_change.clone(), tree_key.clone());

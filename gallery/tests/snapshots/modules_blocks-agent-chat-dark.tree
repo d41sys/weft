@@ -351,9 +351,9 @@ generic @0,0,1100,900
                  generic #answer:md/b4 @575,420,459,78
                   generic #answer:md/b4/strip @576,421,457,32
                    text #answer:md/b4/label @588,430.5,12.71,13 t="sh"
-                   button #answer:md/b4/copy @960.32,425,60.68,24 lb="Copy code" tab
-                    image #answer:md/b4/copy:glyph @968.32,430.5,13,13 deco
-                    text @985.32,430.5,27.68,13 t="Copy"
+                   button #answer:md/b4/copy @968.32,425,60.68,24 lb="Copy code" tab
+                    image #answer:md/b4/copy:glyph @976.32,430.5,13,13 deco
+                    text @993.32,430.5,27.68,13 t="Copy"
                   generic #answer:md/b4/body @576,453,457,44 sc=0,0,0,0 end
                    text #answer:md/b4/code @588,465,200.9,20 t="cargo test -p app sidebar"
               generic #chat:row:8 @563,506,483,62 i=8

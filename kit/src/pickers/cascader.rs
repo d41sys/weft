@@ -467,11 +467,11 @@ impl<S: 'static> Cascader<S> {
 
         let level_w = scaled(t, LEVEL_W);
         let height = scaled(t, 248.0);
-        // The popup is at least two levels wide, a search and a choice at the first level
-        // included, so walking and typing do not make it jump.
+        // The popup is at least two levels wide, a choice at the first level included, and a
+        // search is as wide as the levels it is over, so walking and typing do not make it jump.
         let step = level_w + 2.0 * t.spacing.s1 + 1.0;
         let under = usize::from(!level(&nodes, &cursor).is_empty());
-        let columns_n = if searching { 0 } else { cursor.len() + under };
+        let columns_n = cursor.len() + under;
         let width = level_w + step * (columns_n.max(2) - 1) as f32;
         let body = if searching {
             let mut list = col()

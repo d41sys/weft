@@ -110,6 +110,26 @@ pub(crate) fn disclosure_chevron<S>(open: bool, size: f32, color: Color) -> El<S
         .animate(slip_spring())
 }
 
+/// The [`disclosure_chevron`] in `boxed`, a pressable box in a row whose own press does something
+/// else (a tree of choices, a trace). The row is the one fill under the pointer, so the box takes
+/// none: the chevron comes up to the full ink instead, which says it is a button of its own.
+pub(crate) fn row_chevron<S>(t: &Theme, boxed: El<S>, open: bool) -> El<S> {
+    boxed
+        .child(disclosure_chevron(open, 12.0, t.colors.text_muted))
+        .child(
+            row()
+                .absolute()
+                .start(0.0)
+                .end(0.0)
+                .top(0.0)
+                .bottom(0.0)
+                .center()
+                .show_on_hover()
+                .animate(quick(t))
+                .child(disclosure_chevron(open, 12.0, t.colors.text_strong)),
+        )
+}
+
 /// The one expand and collapse of the kit, the [`Nav`](crate::Nav) group's: a clipped wrapper
 /// keyed `<key>:wrap` whose height eases on [`expand_spring`] (what is below moves with it),
 /// and while open (`Some`) the `body`, keyed `<key>:body`, which slips in from 4 px up as it
@@ -436,9 +456,16 @@ pub(crate) fn input_font_size(t: &Theme) -> f32 {
     (t.text.sm.size - 1.0).max(11.0)
 }
 
-/// Resting border for interactive form controls (`Checkbox`, `Radio`, `Switch`, inputs):
-/// `line_strong` in both light and dark schemes — a grey line one step firmer than a card's
-/// `line`, without glaring white edges on dark surfaces.
+/// The line of an empty box or dot that is ticked (a checkbox, a radio button, the mark of a
+/// choice card). The line is all there is to see of it, so it stands 3:1 from the surface it is
+/// on (WCAG 2.2 SC 1.4.11), where a field's quieter [`control_border`] has words in it.
+pub(crate) fn mark_border(t: &Theme) -> Color {
+    t.colors.text_faint
+}
+
+/// Resting border for the other form controls (`Switch`, inputs): `line_strong` in both light
+/// and dark schemes — a grey line one step firmer than a card's `line`, without glaring white
+/// edges on dark surfaces.
 pub(crate) fn control_border(t: &Theme) -> Color {
     t.colors.line_strong
 }
@@ -1043,6 +1070,21 @@ mod tests {
         assert_eq!(scaled(&base, 1000.0), 1000.0);
         assert_eq!(scaled(&doubled, 1000.0), 2000.0);
         assert_eq!(scaled(&huge, 1000.0), 4000.0);
+    }
+
+    #[test]
+    fn an_empty_tick_box_can_be_seen_in_every_theme() {
+        for (name, t) in [
+            ("light", Theme::light()),
+            ("dark", Theme::dark()),
+            ("classic_light", Theme::classic_light()),
+            ("classic_dark", Theme::classic_dark()),
+            ("penta_light", Theme::penta_light()),
+            ("penta_dark", Theme::penta_dark()),
+        ] {
+            let seen = mark_border(&t).contrast(t.colors.raised);
+            assert!(seen >= 3.0, "{name}: {seen}");
+        }
     }
 
     #[test]

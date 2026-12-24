@@ -232,7 +232,8 @@ impl<S: 'static> AttachmentList<S> {
                     .align(Align::Center)
                     .gap(t.spacing.s1)
                     .pad(inset.pad(1.0))
-                    .pad_end(t.spacing.s2)
+                    // The room above and below the button, the card's line included.
+                    .pad_end(t.spacing.s2 - 1.0)
                     .child(face)
                     .children(remove)
             };
@@ -381,13 +382,15 @@ impl<S: 'static> FolderCard<S> {
                             .font_size(t.text.sm.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong)
-                            .max_lines(1),
+                            .max_lines(1)
+                            .tooltip_when_cut(),
                     )
                     .child(
                         text(self.detail.clone())
                             .font_size(t.text.xs.size)
                             .color(c.text_muted)
-                            .max_lines(1),
+                            .max_lines(1)
+                            .tooltip_when_cut(),
                     ),
             );
         if let Some(f) = self.on_open {

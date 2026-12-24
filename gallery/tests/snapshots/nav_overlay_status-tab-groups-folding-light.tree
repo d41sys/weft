@@ -199,57 +199,57 @@ generic @0,0,1100,900 hov
        generic @301,277,758,65
         tablist #tab-groups-editor @301,277,758,35
          generic @301,277,758,34 sc=0,0,0,0 end
-          generic #tab-groups-editor:g:core @301,277,163.65,34
-           generic @301,310,163.65,1
+          generic #tab-groups-editor:g:core @301,277,160.6,34
+           generic @301,310,160.6,1
            generic @301,277,84.05,34
             button #tab-groups-editor:grp:core @301,277,83.03,28 lb="Toggle group Core" tab
              image @307.16,283.16,15.68,15.68 deco
              text @325,283,52.05,16 t="Core (2)"
             generic @301,305,84.05,6
-           generic #tab-groups-editor:g:core:tabs @359.21,277,230.92,34 leave
-            tab #tab-groups-editor:t:paint.rs @359.21,277,112.19,34 lb="paint.rs" leave
-             generic @359.21,277,112.19,28 leave
+           generic #tab-groups-editor:g:core:tabs @359.21,277,222.92,34 leave
+            tab #tab-groups-editor:t:paint.rs @359.21,277,108.19,34 lb="paint.rs" leave
+             generic @359.21,277,108.19,28 leave
               image @369.21,284.5,13,13 deco leave
               text @388.21,283,47.19,16 t="paint.rs" leave
               button #tab-groups-editor:x:paint.rs @441.4,279,24,24 lb="Close paint.rs" leave
                image @446.4,284,14,14 deco leave
-             generic @359.21,309,112.19,2 leave
-            tab #tab-groups-editor:t:layout.rs @471.4,277,118.73,34 lb="layout.rs" leave
-             generic @471.4,277,118.73,28 leave
-              image @481.4,284.5,13,13 deco leave
-              text @500.4,283,53.73,16 t="layout.rs" leave
-              button #tab-groups-editor:x:layout.rs @560.13,279,24,24 lb="Close layout.rs" leave
-               image @565.13,284,14,14 deco leave
-             generic @471.4,309,118.73,2 leave
-          generic #tab-groups-editor:g:kit @468.65,277,273.47,34
-           generic @468.65,310,273.47,1
-           generic @468.65,277,49.42,34
-            button #tab-groups-editor:grp:kit @468.65,277,49.42,28 lb="Toggle group Kit" tab
-             image @476.65,285,12,12 deco
-             text @492.65,283,17.42,16 t="Kit"
-            generic @468.65,305,49.42,6
-           generic #tab-groups-editor:g:kit:tabs @518.07,277,224.05,34
-            tab #tab-groups-editor:t:knob.rs @518.07,277,112.68,34 lb="knob.rs" tab
-             generic @518.07,277,112.68,28
-              image @528.07,284.5,13,13 deco
-              text @547.07,283,47.68,16 t="knob.rs"
-              button #tab-groups-editor:x:knob.rs @600.75,279,24,24 lb="Close knob.rs" tab
-               image @605.75,284,14,14 deco
-             generic #tab-groups-editor:bar:knob.rs @518.07,309,112.68,2
-            tab #tab-groups-editor:t:dock.rs @630.75,277,111.37,34 lb="dock.rs" tab
-             generic @630.75,277,111.37,28
-              image @640.75,284.5,13,13 deco
-              text @659.75,283,46.37,16 t="dock.rs"
-              button #tab-groups-editor:x:dock.rs @712.13,279,24,24 lb="Close dock.rs" tab
-               image @717.13,284,14,14 deco
-             generic @630.75,309,111.37,2
-          tab #tab-groups-editor:t:README.md @746.13,277,142.71,34 lb="README.md" tab
-           generic @746.13,277,142.71,28
-            image @756.13,284.5,13,13 deco
-            text @775.13,283,77.71,16 t="README.md"
-            button #tab-groups-editor:x:README.md @858.84,279,24,24 lb="Close README.md" tab
-             image @863.84,284,14,14 deco
-           generic @746.13,309,142.71,2
+             generic @359.21,309,108.19,2 leave
+            tab #tab-groups-editor:t:layout.rs @467.4,277,114.73,34 lb="layout.rs" leave
+             generic @467.4,277,114.73,28 leave
+              image @477.4,284.5,13,13 deco leave
+              text @496.4,283,53.73,16 t="layout.rs" leave
+              button #tab-groups-editor:x:layout.rs @556.13,279,24,24 lb="Close layout.rs" leave
+               image @561.13,284,14,14 deco leave
+             generic @467.4,309,114.73,2 leave
+          generic #tab-groups-editor:g:kit @465.6,277,265.47,34
+           generic @465.6,310,265.47,1
+           generic @465.6,277,49.42,34
+            button #tab-groups-editor:grp:kit @465.6,277,49.42,28 lb="Toggle group Kit" tab
+             image @473.6,285,12,12 deco
+             text @489.6,283,17.42,16 t="Kit"
+            generic @465.6,305,49.42,6
+           generic #tab-groups-editor:g:kit:tabs @515.03,277,216.05,34
+            tab #tab-groups-editor:t:knob.rs @515.03,277,108.68,34 lb="knob.rs" tab
+             generic @515.03,277,108.68,28
+              image @525.03,284.5,13,13 deco
+              text @544.03,283,47.68,16 t="knob.rs"
+              button #tab-groups-editor:x:knob.rs @597.7,279,24,24 lb="Close knob.rs" tab
+               image @602.7,284,14,14 deco
+             generic #tab-groups-editor:bar:knob.rs @515.03,309,108.68,2
+            tab #tab-groups-editor:t:dock.rs @623.7,277,107.37,34 lb="dock.rs" tab
+             generic @623.7,277,107.37,28
+              image @633.7,284.5,13,13 deco
+              text @652.7,283,46.37,16 t="dock.rs"
+              button #tab-groups-editor:x:dock.rs @705.08,279,24,24 lb="Close dock.rs" tab
+               image @710.08,284,14,14 deco
+             generic @623.7,309,107.37,2
+          tab #tab-groups-editor:t:README.md @735.08,277,138.71,34 lb="README.md" tab
+           generic @735.08,277,138.71,28
+            image @745.08,284.5,13,13 deco
+            text @764.08,283,77.71,16 t="README.md"
+            button #tab-groups-editor:x:README.md @847.79,279,24,24 lb="Close README.md" tab
+             image @852.79,284,14,14 deco
+           generic @735.08,309,138.71,2
          generic @301,311,758,1
         text #tab-groups-note @301,324,758,18 t="core folded"
       generic @301,354,758,40

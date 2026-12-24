@@ -910,6 +910,7 @@ impl<S: 'static> Calendar<S> {
                 .ink(TextInk::Strong)
                 .max_lines(1)
                 .build(cx)
+                .tooltip_when_cut()
                 .min_w(0.0)
                 .grow(1.0),
         )
@@ -1278,7 +1279,8 @@ impl<S: 'static> Calendar<S> {
                             .weight(TypeWeight::Medium)
                             .ink(TextInk::Strong)
                             .max_lines(1)
-                            .build(cx),
+                            .build(cx)
+                            .tooltip_when_cut(),
                     );
                 if h >= 30.0 {
                     block = block.child(

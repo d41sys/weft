@@ -8,7 +8,7 @@ use weft::{Act, Align, Builtin, ColorExt, Cx, El, Key, KeyEvent, Role, col, el, 
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::look::{
     Handler, Inset, Press, Pressing, control_border, drawn_check, held_surface, hover_surface,
-    mark_enter, mark_exit, pressable, quick, snappy, switch_spring, tone_color,
+    mark_border, mark_enter, mark_exit, pressable, quick, snappy, switch_spring, tone_color,
 };
 
 /// Size scale for [`Checkbox`].
@@ -201,7 +201,7 @@ impl<S: 'static> Checkbox<S> {
         } else if self.invalid {
             (c.raised, c.danger, on_fill)
         } else {
-            (c.raised, control_border(t), on_fill)
+            (c.raised, mark_border(t), on_fill)
         };
         let side = self.size.box_side();
         let gsz = self.size.glyph_size();
@@ -819,7 +819,7 @@ impl<S: 'static> RadioButton<S> {
                 } else if self.invalid {
                     c.danger
                 } else {
-                    control_border(t)
+                    mark_border(t)
                 },
             )
             .hover_fill(hover_surface(t, c.raised))

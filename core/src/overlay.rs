@@ -287,6 +287,15 @@ impl<S> El<S> {
         self.p().tooltip_w = Some(px);
         self
     }
+
+    /// A text that does not fit its box (it ends in "…", by `max_lines`) shows itself whole in a
+    /// tooltip when the pointer rests on it. While all of it shows there is no tooltip. An
+    /// [`El::tooltip`] of its own takes its place.
+    #[track_caller]
+    pub fn tooltip_when_cut(mut self) -> Self {
+        self.p().tooltip_cut = true;
+        self
+    }
 }
 
 impl<S: 'static> El<S> {

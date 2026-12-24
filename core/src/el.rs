@@ -814,6 +814,8 @@ pub(crate) struct Props {
     pub tooltip: Option<String>,
     /// The most the tooltip is wide, in px; the text wraps at it.
     pub tooltip_w: Option<f32>,
+    /// The text shows itself whole in a tooltip while it is cut (`tooltip_when_cut`).
+    pub tooltip_cut: bool,
     pub on_drop: Option<DropHandler>,
     /// What the element takes of a drag (`accepts_drop`).
     pub drop_accepts: Option<crate::drops::AcceptFn>,
@@ -1028,6 +1030,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             nav: None,
             tooltip: None,
             tooltip_w: None,
+            tooltip_cut: false,
             on_drop: None,
             drop_accepts: None,
             drag_out: None,
