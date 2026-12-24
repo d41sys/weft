@@ -131,15 +131,6 @@ press nav:/people/avatar-with-badge
 settle
 snapshot library-avatar-with-badge-light
 
-press nav:group:figures
-settle
-press nav:/figures/storage-bar
-settle
-press storage:part:1
-settle
-expect-a11y storage:part:1 states contains checked
-snapshot library-storage-bar-light
-
 press nav:group:buttons
 settle
 press nav:/buttons/notification-bell

@@ -6,11 +6,10 @@ use common::{key, node, rect};
 use weft::{Cx, El, KeyEvent, Picture, Runtime, col};
 use weft_kit::{
     AttachmentItem, AttachmentLabels, AttachmentList, AvatarStyle, AvatarUpload,
-    AvatarUploadLabels, BellModel, Crop, CropEvent, CropHandle, CropperLabels, CropperModel,
-    FileCard, FileCardLabels, FileIcon, FileState, FileUnits, FolderCard, GeneratedAvatar,
-    ImageCropper, LevelBadge, NotificationBell, QueuedFile, RunState, StatusGlyph, StorageBar,
-    StorageLabels, StoragePart, UploadQueue, UploadQueueLabels, UploadState, crop_pixels,
-    queue_progress, storage_shares,
+    AvatarUploadLabels, BellModel, CategoryBar, CategorySlice, Crop, CropEvent, CropHandle,
+    CropperLabels, CropperModel, FileCard, FileCardLabels, FileIcon, FileState, FileUnits,
+    FolderCard, GeneratedAvatar, ImageCropper, LevelBadge, NotificationBell, QueuedFile, RunState,
+    StatusGlyph, UploadQueue, UploadQueueLabels, UploadState, crop_pixels, queue_progress,
 };
 
 /// A picture of 3 x 2 whose pixels are numbered 0..6 in their first byte.
@@ -209,20 +208,17 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
                 .build(cx),
         )
         .child(
-            StorageBar::new(
+            CategoryBar::new(
                 "store",
+                "Storage",
                 [
-                    StoragePart::new("a", u64::MAX),
-                    StoragePart::new("b", u64::MAX),
+                    CategorySlice::new("a", f64::MAX).detail(""),
+                    CategorySlice::new("b", f64::NAN).detail(""),
                 ],
-                0,
-                StorageLabels {
-                    name: "Storage".into(),
-                    free: "Free".into(),
-                    used: std::rc::Rc::new(|a, b| format!("{a}/{b}")),
-                    units: units(),
-                },
             )
+            .total(0.0)
+            .headline("Full")
+            .free("Free", "0")
             .build(cx),
         )
 }
@@ -338,7 +334,7 @@ fn the_bell_counts_rings_only_for_more_and_clears_on_press() {
 }
 
 #[test]
-fn shares_of_queues_and_quotas_stay_in_bounds() {
+fn shares_of_queues_stay_in_bounds() {
     assert_eq!(queue_progress(&[]), 1.0);
     let mut huge = QueuedFile::new("h", "h", u64::MAX);
     huge.sent = u64::MAX;
@@ -346,7 +342,4 @@ fn shares_of_queues_and_quotas_stay_in_bounds() {
     let mut empty = QueuedFile::new("e", "e", 0);
     empty.state = UploadState::Done;
     assert_eq!(queue_progress(&[empty, QueuedFile::new("f", "f", 0)]), 0.5);
-    assert_eq!(storage_shares(&[25, 25], 100), [0.25, 0.25]);
-    assert_eq!(storage_shares(&[300, 100], 100), [0.75, 0.25]);
-    assert_eq!(storage_shares(&[0], 0), [0.0]);
 }

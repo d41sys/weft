@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="591 components"
+   text @29,53,214,16 t="579 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,2806
-   navigation #nav @21,133,230,3552 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2772
+   navigation #nav @21,133,230,3518 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -197,8 +197,8 @@ generic @0,0,1100,900
     button #nav:group:commerce @21,2551,230,32 lb="Commerce" tab
      text @31,2559,188,16 t="Commerce"
      image @227,2560,14,14 deco
-    generic #nav:group:commerce:wrap @21,2585,230,848
-     generic #nav:group:commerce:body @21,2585,230,848
+    generic #nav:group:commerce:wrap @21,2585,230,814
+     generic #nav:group:commerce:body @21,2585,230,814
       link #nav:/commerce/product-card @21,2585,230,32 lb="ProductCard" tab
        text @47,2593,194,16 t="ProductCard"
       link #nav:/commerce/product-gallery @21,2619,230,32 lb="ProductGallery" tab
@@ -207,76 +207,74 @@ generic @0,0,1100,900
        text @47,2661,194,16 t="VariantPicker"
       link #nav:/commerce/stock-level @21,2687,230,32 lb="StockLevel" tab
        text @47,2695,194,16 t="StockLevel"
-      link #nav:/commerce/sale-countdown @21,2721,230,32 lb="SaleCountdown" tab
-       text @47,2729,194,16 t="SaleCountdown"
-      link #nav:/commerce/review-score @21,2755,230,32 lb="ReviewScore" tab
-       text @47,2763,194,16 t="ReviewScore"
-      link #nav:/commerce/review-card @21,2789,230,32 lb="ReviewCard" tab
-       text @47,2797,194,16 t="ReviewCard"
-      link #nav:/commerce/quantity-stepper @21,2823,230,32 lb="QuantityStepper" tab
-       text @47,2831,194,16 t="QuantityStepper"
-      link #nav:/commerce/cart-button @21,2857,230,32 lb="CartButton" tab
-       text @47,2865,194,16 t="CartButton"
-      link #nav:/commerce/cart-list @21,2891,230,32 lb="CartList" tab
-       text @47,2899,194,16 t="CartList"
-      link #nav:/commerce/promo-code @21,2925,230,32 lb="PromoCode" tab
-       text @47,2933,194,16 t="PromoCode"
-      link #nav:/commerce/coupon @21,2959,230,32 lb="Coupon" tab
-       text @47,2967,194,16 t="Coupon"
-      link #nav:/commerce/gift-card @21,2993,230,32 lb="GiftCard" tab
-       text @47,3001,194,16 t="GiftCard"
-      link #nav:/commerce/pricing-table @21,3027,230,32 lb="PricingTable" tab
-       text @47,3035,194,16 t="PricingTable"
-      link #nav:/commerce/plan-card @21,3061,230,32 lb="PlanCard" tab
-       text @47,3069,194,16 t="PlanCard"
-      link #nav:/commerce/feature-matrix @21,3095,230,32 lb="FeatureMatrix" tab
-       text @47,3103,194,16 t="FeatureMatrix"
-      link #nav:/commerce/payment-methods @21,3129,230,32 lb="PaymentMethods" tab
-       text @47,3137,194,16 t="PaymentMethods"
-      link #nav:/commerce/payment-method-card @21,3163,230,32 lb="PaymentMethodCard" tab
-       text @47,3171,194,16 t="PaymentMethodCard"
-      link #nav:/commerce/payment-card @21,3197,230,32 lb="PaymentCard" tab
-       text @47,3205,194,16 t="PaymentCard"
-      link #nav:/commerce/checkout-steps @21,3231,230,32 lb="CheckoutSteps" tab
-       text @47,3239,194,16 t="CheckoutSteps"
-      link #nav:/commerce/order-summary @21,3265,230,32 lb="OrderSummary" tab
-       text @47,3273,194,16 t="OrderSummary"
-      link #nav:/commerce/order-tracker @21,3299,230,32 lb="OrderTracker" tab
-       text @47,3307,194,16 t="OrderTracker"
-      link #nav:/commerce/receipt @21,3333,230,32 lb="Receipt" tab
-       text @47,3341,194,16 t="Receipt"
-      link #nav:/commerce/ticket-stub @21,3367,230,32 lb="TicketStub" tab
-       text @47,3375,194,16 t="TicketStub"
-      link #nav:/commerce/boarding-pass @21,3401,230,32 lb="BoardingPass" tab
-       text @47,3409,194,16 t="BoardingPass"
-    button #nav:group:page-sections @21,3435,230,32 lb="Page sections" tab
-     text @31,3443,188,16 t="Page sections"
-     image @227,3444,14,14 deco
-    generic #nav:group:page-sections:wrap @21,3469,230,0
-    button #nav:group:app-screens @21,3471,230,32 lb="App screens" tab
-     text @31,3479,188,16 t="App screens"
-     image @227,3480,14,14 deco
-    generic #nav:group:app-screens:wrap @21,3505,230,0
-    button #nav:group:devices @21,3507,230,32 lb="Devices" tab
-     text @31,3515,188,16 t="Devices"
-     image @227,3516,14,14 deco
-    generic #nav:group:devices:wrap @21,3541,230,0
-    button #nav:group:scrolling @21,3543,230,32 lb="Scrolling" tab
-     text @31,3551,188,16 t="Scrolling"
-     image @227,3552,14,14 deco
-    generic #nav:group:scrolling:wrap @21,3577,230,0
-    button #nav:group:motion @21,3579,230,32 lb="Motion & 3D" tab
-     text @31,3587,188,16 t="Motion & 3D"
-     image @227,3588,14,14 deco
-    generic #nav:group:motion:wrap @21,3613,230,0
-    button #nav:group:effects @21,3615,230,32 lb="Effects" tab
-     text @31,3623,188,16 t="Effects"
-     image @227,3624,14,14 deco
-    generic #nav:group:effects:wrap @21,3649,230,0
-    button #nav:group:engine @21,3651,230,32 lb="Engine" tab
-     text @31,3659,188,16 t="Engine"
-     image @227,3660,14,14 deco
-    generic #nav:group:engine:wrap @21,3685,230,0
+      link #nav:/commerce/review-score @21,2721,230,32 lb="ReviewScore" tab
+       text @47,2729,194,16 t="ReviewScore"
+      link #nav:/commerce/review-card @21,2755,230,32 lb="ReviewCard" tab
+       text @47,2763,194,16 t="ReviewCard"
+      link #nav:/commerce/quantity-stepper @21,2789,230,32 lb="QuantityStepper" tab
+       text @47,2797,194,16 t="QuantityStepper"
+      link #nav:/commerce/cart-button @21,2823,230,32 lb="CartButton" tab
+       text @47,2831,194,16 t="CartButton"
+      link #nav:/commerce/cart-list @21,2857,230,32 lb="CartList" tab
+       text @47,2865,194,16 t="CartList"
+      link #nav:/commerce/promo-code @21,2891,230,32 lb="PromoCode" tab
+       text @47,2899,194,16 t="PromoCode"
+      link #nav:/commerce/coupon @21,2925,230,32 lb="Coupon" tab
+       text @47,2933,194,16 t="Coupon"
+      link #nav:/commerce/gift-card @21,2959,230,32 lb="GiftCard" tab
+       text @47,2967,194,16 t="GiftCard"
+      link #nav:/commerce/pricing-table @21,2993,230,32 lb="PricingTable" tab
+       text @47,3001,194,16 t="PricingTable"
+      link #nav:/commerce/plan-card @21,3027,230,32 lb="PlanCard" tab
+       text @47,3035,194,16 t="PlanCard"
+      link #nav:/commerce/feature-matrix @21,3061,230,32 lb="FeatureMatrix" tab
+       text @47,3069,194,16 t="FeatureMatrix"
+      link #nav:/commerce/payment-methods @21,3095,230,32 lb="PaymentMethods" tab
+       text @47,3103,194,16 t="PaymentMethods"
+      link #nav:/commerce/payment-method-card @21,3129,230,32 lb="PaymentMethodCard" tab
+       text @47,3137,194,16 t="PaymentMethodCard"
+      link #nav:/commerce/payment-card @21,3163,230,32 lb="PaymentCard" tab
+       text @47,3171,194,16 t="PaymentCard"
+      link #nav:/commerce/checkout-steps @21,3197,230,32 lb="CheckoutSteps" tab
+       text @47,3205,194,16 t="CheckoutSteps"
+      link #nav:/commerce/order-summary @21,3231,230,32 lb="OrderSummary" tab
+       text @47,3239,194,16 t="OrderSummary"
+      link #nav:/commerce/order-tracker @21,3265,230,32 lb="OrderTracker" tab
+       text @47,3273,194,16 t="OrderTracker"
+      link #nav:/commerce/receipt @21,3299,230,32 lb="Receipt" tab
+       text @47,3307,194,16 t="Receipt"
+      link #nav:/commerce/ticket-stub @21,3333,230,32 lb="TicketStub" tab
+       text @47,3341,194,16 t="TicketStub"
+      link #nav:/commerce/boarding-pass @21,3367,230,32 lb="BoardingPass" tab
+       text @47,3375,194,16 t="BoardingPass"
+    button #nav:group:page-sections @21,3401,230,32 lb="Page sections" tab
+     text @31,3409,188,16 t="Page sections"
+     image @227,3410,14,14 deco
+    generic #nav:group:page-sections:wrap @21,3435,230,0
+    button #nav:group:app-screens @21,3437,230,32 lb="App screens" tab
+     text @31,3445,188,16 t="App screens"
+     image @227,3446,14,14 deco
+    generic #nav:group:app-screens:wrap @21,3471,230,0
+    button #nav:group:devices @21,3473,230,32 lb="Devices" tab
+     text @31,3481,188,16 t="Devices"
+     image @227,3482,14,14 deco
+    generic #nav:group:devices:wrap @21,3507,230,0
+    button #nav:group:scrolling @21,3509,230,32 lb="Scrolling" tab
+     text @31,3517,188,16 t="Scrolling"
+     image @227,3518,14,14 deco
+    generic #nav:group:scrolling:wrap @21,3543,230,0
+    button #nav:group:motion @21,3545,230,32 lb="Motion & 3D" tab
+     text @31,3553,188,16 t="Motion & 3D"
+     image @227,3554,14,14 deco
+    generic #nav:group:motion:wrap @21,3579,230,0
+    button #nav:group:effects @21,3581,230,32 lb="Effects" tab
+     text @31,3589,188,16 t="Effects"
+     image @227,3590,14,14 deco
+    generic #nav:group:effects:wrap @21,3615,230,0
+    button #nav:group:engine @21,3617,230,32 lb="Engine" tab
+     text @31,3625,188,16 t="Engine"
+     image @227,3626,14,14 deco
+    generic #nav:group:engine:wrap @21,3651,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="People & social / LikeButton"

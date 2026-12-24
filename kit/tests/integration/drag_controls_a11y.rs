@@ -1,20 +1,17 @@
 //! WCAG 2.1.1 keyboard operability and WAI-ARIA 1.2 AccessKit parity tests for drag-driven
-//! precision controls: [`ColorPicker`], [`Split`], [`CurveEditor`], and [`ZoomPan`].
+//! precision controls: [`ColorPicker`], [`Split`], and [`ZoomPan`].
 
 use crate::common;
 
 use accesskit::{Action, ActionData, ActionRequest, NodeId, TreeId};
 use common::{focused, key, node};
 use weft::{Cx, El, KeyEvent, Runtime, col, text};
-use weft_kit::{
-    ColorPicker, CubicBezier, CurveEditor, Hsv, Split, SplitAxis, ZoomPan, ZoomPanModel,
-};
+use weft_kit::{ColorPicker, Hsv, Split, SplitAxis, ZoomPan, ZoomPanModel};
 
 struct Ui {
     color: Hsv,
     h_ratio: f32,
     v_ratio: f32,
-    curve: CubicBezier,
     zoom: ZoomPanModel,
 }
 
@@ -24,7 +21,6 @@ impl Ui {
             color: Hsv::new(180.0, 0.5, 0.6, 0.5),
             h_ratio: 0.5,
             v_ratio: 0.4,
-            curve: CubicBezier::new(0.25, 0.10, 0.75, 0.90),
             zoom: ZoomPanModel::new(),
         }
     }
@@ -56,11 +52,6 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
                 .on_change(|st: &mut Ui, _, r| st.v_ratio = r)
                 .build(cx)
                 .h(80.0),
-        )
-        .child(
-            CurveEditor::new("ce", s.curve)
-                .on_change(|st: &mut Ui, _, bez| st.curve = bez)
-                .build(cx),
         )
         .child(
             ZoomPan::new(
@@ -365,58 +356,6 @@ fn split_ratio_exposes_value_text_and_supports_a11y_adjust_and_keyboard() {
         Some(ActionData::NumericValue(-0.5))
     ));
     assert!(approx(rt.state().h_ratio, 0.15));
-}
-
-// ---- CurveEditor ----
-
-#[test]
-fn curve_editor_handles_are_focusable_and_keyboard_adjustable() {
-    let mut rt = runtime();
-
-    let p1 = node(&mut rt, "ce:p1");
-    assert_eq!(p1["role"], "slider");
-    assert_eq!(p1["name"], "Control point 1");
-    assert_eq!(p1["value"], "x 0.25, y 0.10");
-
-    let p2 = node(&mut rt, "ce:p2");
-    assert_eq!(p2["role"], "slider");
-    assert_eq!(p2["name"], "Control point 2");
-    assert_eq!(p2["value"], "x 0.75, y 0.90");
-
-    // Focus P1 and nudge by 0.05 / 0.01 (Shift)
-    assert!(rt.focus("ce:p1"));
-    key(&mut rt, "ArrowRight");
-    assert!(approx(rt.state().curve.x1, 0.30));
-    key(&mut rt, "ArrowUp");
-    assert!(approx(rt.state().curve.y1, 0.15));
-    rt.key_down(&KeyEvent::new("ArrowLeft").shift());
-    assert!(approx(rt.state().curve.x1, 0.29));
-    rt.key_down(&KeyEvent::new("ArrowDown").shift());
-    assert!(approx(rt.state().curve.y1, 0.14));
-
-    // Switch focus from P1 -> P2 via '2', then nudge P2
-    key(&mut rt, "2");
-    assert_eq!(focused(&rt), "ce:p2");
-    key(&mut rt, "ArrowLeft");
-    assert!(approx(rt.state().curve.x2, 0.70));
-    key(&mut rt, "ArrowUp");
-    assert!(approx(rt.state().curve.y2, 0.95));
-
-    // Clamping to valid CubicBezier bounds (x in 0..=1, y in -0.35..=1.35)
-    for _ in 0..20 {
-        key(&mut rt, "ArrowUp");
-    }
-    assert!(approx(rt.state().curve.y2, 1.35));
-    key(&mut rt, "Home");
-    assert!(approx(rt.state().curve.x2, 0.0));
-    assert!(approx(rt.state().curve.y2, 0.0));
-    key(&mut rt, "End");
-    assert!(approx(rt.state().curve.x2, 1.0));
-    assert!(approx(rt.state().curve.y2, 1.0));
-
-    // Switch focus back P2 -> P1 via '1'
-    key(&mut rt, "1");
-    assert_eq!(focused(&rt), "ce:p1");
 }
 
 // ---- ZoomPan ----

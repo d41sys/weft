@@ -41,7 +41,6 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "scrubber" => motion::scrubber(s, cx),
         "card-stack" => motion::card_stack(s, cx),
         "card-folder" => motion::card_folder(s, cx),
-        "dynamic-island" => motion::dynamic_island(s, cx),
         "orbit-diagram" => motion::orbit_diagram(s, cx),
         "drilldown-panel" => motion::drilldown_panel(s, cx),
         "expandable-toolbar" => motion::expandable_toolbar(s, cx),

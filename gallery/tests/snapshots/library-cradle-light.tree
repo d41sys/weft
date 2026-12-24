@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="591 components"
+   text @29,53,214,16 t="579 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,3280
-   navigation #nav @21,133,230,4026 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,3246
+   navigation #nav @21,133,230,3992 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -252,8 +252,8 @@ generic @0,0,1100,900
     button #nav:group:motion @21,3307,230,32 lb="Motion & 3D" tab
      text @31,3315,188,16 t="Motion & 3D"
      image @227,3316,14,14 deco
-    generic #nav:group:motion:wrap @21,3341,230,746
-     generic #nav:group:motion:body @21,3341,230,746
+    generic #nav:group:motion:wrap @21,3341,230,712
+     generic #nav:group:motion:body @21,3341,230,712
       link #nav:/motion/animation @21,3341,230,32 lb="Animation" tab
        text @47,3349,194,16 t="Animation"
       link #nav:/motion/moving-icon @21,3375,230,32 lb="MovingIcon" tab
@@ -262,50 +262,48 @@ generic @0,0,1100,900
        text @47,3417,194,16 t="CardStack"
       link #nav:/motion/swipe-deck @21,3443,230,32 lb="SwipeDeck" tab
        text @47,3451,194,16 t="SwipeDeck"
-      link #nav:/motion/flip-card @21,3477,230,32 lb="FlipCard" tab
-       text @47,3485,194,16 t="FlipCard"
-      link #nav:/motion/flip-fx @21,3511,230,32 lb="FlipFx" tab
-       text @47,3519,194,16 t="FlipFx"
-      link #nav:/motion/tilt-fx @21,3545,230,32 lb="TiltFx" tab
-       text @47,3553,194,16 t="TiltFx"
-      link #nav:/motion/magnetic @21,3579,230,32 lb="Magnetic" tab
-       text @47,3587,194,16 t="Magnetic"
-      link #nav:/motion/book @21,3613,230,32 lb="Book" tab
-       text @47,3621,194,16 t="Book"
-      link #nav:/motion/ring3d @21,3647,230,32 lb="Ring3d" tab
-       text @47,3655,194,16 t="Ring3d"
-      link #nav:/motion/cover-flow @21,3681,230,32 lb="CoverFlow" tab
-       text @47,3689,194,16 t="CoverFlow"
-      link #nav:/motion/helix3d @21,3715,230,32 lb="Helix3d" tab
-       text @47,3723,194,16 t="Helix3d"
-      link #nav:/motion/corridor @21,3749,230,32 lb="Corridor" tab
-       text @47,3757,194,16 t="Corridor"
-      link #nav:/motion/wall3d @21,3783,230,32 lb="Wall3d" tab
-       text @47,3791,194,16 t="Wall3d"
-      link #nav:/motion/panorama-view @21,3817,230,32 lb="PanoramaView" tab
-       text @47,3825,194,16 t="PanoramaView"
-      link #nav:/motion/cube3d @21,3851,230,32 lb="Cube3d" tab
-       text @47,3859,194,16 t="Cube3d"
-      link #nav:/motion/coin3d @21,3885,230,32 lb="Coin3d" tab
-       text @47,3893,194,16 t="Coin3d"
-      link #nav:/motion/dice3d @21,3919,230,32 lb="Dice3d" tab
-       text @47,3927,194,16 t="Dice3d"
-      link #nav:/motion/orbits @21,3953,230,32 lb="Orbits" tab
-       text @47,3961,194,16 t="Orbits"
-      link #nav:/motion/orbit-diagram @21,3987,230,32 lb="OrbitDiagram" tab
-       text @47,3995,194,16 t="OrbitDiagram"
-      link #nav:/motion/pull-cord @21,4021,230,32 lb="PullCord" tab
-       text @47,4029,194,16 t="PullCord"
-      link #nav:/motion/scratch-card @21,4055,230,32 lb="ScratchCard" tab
-       text @47,4063,194,16 t="ScratchCard"
-    button #nav:group:effects @21,4089,230,32 lb="Effects" tab
-     text @31,4097,188,16 t="Effects"
-     image @227,4098,14,14 deco
-    generic #nav:group:effects:wrap @21,4123,230,0
-    button #nav:group:engine @21,4125,230,32 lb="Engine" tab
-     text @31,4133,188,16 t="Engine"
-     image @227,4134,14,14 deco
-    generic #nav:group:engine:wrap @21,4159,230,0
+      link #nav:/motion/flip-fx @21,3477,230,32 lb="FlipFx" tab
+       text @47,3485,194,16 t="FlipFx"
+      link #nav:/motion/tilt-fx @21,3511,230,32 lb="TiltFx" tab
+       text @47,3519,194,16 t="TiltFx"
+      link #nav:/motion/magnetic @21,3545,230,32 lb="Magnetic" tab
+       text @47,3553,194,16 t="Magnetic"
+      link #nav:/motion/book @21,3579,230,32 lb="Book" tab
+       text @47,3587,194,16 t="Book"
+      link #nav:/motion/ring3d @21,3613,230,32 lb="Ring3d" tab
+       text @47,3621,194,16 t="Ring3d"
+      link #nav:/motion/cover-flow @21,3647,230,32 lb="CoverFlow" tab
+       text @47,3655,194,16 t="CoverFlow"
+      link #nav:/motion/helix3d @21,3681,230,32 lb="Helix3d" tab
+       text @47,3689,194,16 t="Helix3d"
+      link #nav:/motion/corridor @21,3715,230,32 lb="Corridor" tab
+       text @47,3723,194,16 t="Corridor"
+      link #nav:/motion/wall3d @21,3749,230,32 lb="Wall3d" tab
+       text @47,3757,194,16 t="Wall3d"
+      link #nav:/motion/panorama-view @21,3783,230,32 lb="PanoramaView" tab
+       text @47,3791,194,16 t="PanoramaView"
+      link #nav:/motion/cube3d @21,3817,230,32 lb="Cube3d" tab
+       text @47,3825,194,16 t="Cube3d"
+      link #nav:/motion/coin3d @21,3851,230,32 lb="Coin3d" tab
+       text @47,3859,194,16 t="Coin3d"
+      link #nav:/motion/dice3d @21,3885,230,32 lb="Dice3d" tab
+       text @47,3893,194,16 t="Dice3d"
+      link #nav:/motion/orbits @21,3919,230,32 lb="Orbits" tab
+       text @47,3927,194,16 t="Orbits"
+      link #nav:/motion/orbit-diagram @21,3953,230,32 lb="OrbitDiagram" tab
+       text @47,3961,194,16 t="OrbitDiagram"
+      link #nav:/motion/pull-cord @21,3987,230,32 lb="PullCord" tab
+       text @47,3995,194,16 t="PullCord"
+      link #nav:/motion/scratch-card @21,4021,230,32 lb="ScratchCard" tab
+       text @47,4029,194,16 t="ScratchCard"
+    button #nav:group:effects @21,4055,230,32 lb="Effects" tab
+     text @31,4063,188,16 t="Effects"
+     image @227,4064,14,14 deco
+    generic #nav:group:effects:wrap @21,4089,230,0
+    button #nav:group:engine @21,4091,230,32 lb="Engine" tab
+     text @31,4099,188,16 t="Engine"
+     image @227,4100,14,14 deco
+    generic #nav:group:engine:wrap @21,4125,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Status & feedback / Cradle"

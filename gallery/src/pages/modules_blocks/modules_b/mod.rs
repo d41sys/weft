@@ -33,7 +33,6 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "questionnaire" => business::questionnaire(s, cx),
         "query-builder" => business::query_builder(s, cx),
         "cron-builder" => business::cron_builder(s, cx),
-        "equalizer" => business::equalizer(s, cx),
         "payment-method-card" => business::payment_method_card(s, cx),
         "team-roster" => business::team_roster(s, cx),
         "feature-matrix" => business::feature_matrix(s, cx),

@@ -129,3 +129,12 @@ settle
 snapshot modules_blocks-voice-visualizer-light
 reduced off
 settle
+size 1200 1300
+settle
+snapshot modules_blocks-voice-visualizer-bare
+dark on
+settle
+snapshot modules_blocks-voice-visualizer-bare-dark
+dark off
+size 1100 900
+settle

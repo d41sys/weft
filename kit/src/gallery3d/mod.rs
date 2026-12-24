@@ -1,5 +1,4 @@
-//! Pictures and things in space: walls, rings and corridors of pictures, a cube, a card with two
-//! sides, a coin, dice and a few toys that swing and bounce.
+//! Pictures and things in space: walls, rings and corridors of pictures, a cube, a coin, dice and a few toys that swing and bounce.
 //!
 //! [`Ring3d`], [`CoverFlow`], [`Helix3d`] and [`Corridor`] share one model, [`Orbit`]: a
 //! position that a drag, a flick and the keys move and that comes to rest on an item. What moves
@@ -8,7 +7,6 @@
 
 mod cord;
 mod cube;
-mod flip;
 mod loaders;
 mod orbit;
 mod picture;
@@ -19,7 +17,6 @@ mod wall;
 
 pub use cord::{CordModel, PullCord};
 pub use cube::{Cube3d, CubeModel};
-pub use flip::FlipCard;
 pub use loaders::{BounceLoader, Cradle, Orbits};
 pub use orbit::Orbit;
 pub use picture::{Hotspots, PanModel, PanoramaView};

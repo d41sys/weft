@@ -647,10 +647,10 @@ const MOVING: &[&str] = &[
     // The clock of the page runs.
     "countdown",
     "cradle",
+    // The dot moves by the curve, again and again.
+    "curve-editor",
     // One of the rings turns.
     "curved-text",
-    // The dot moves by the curve, again and again.
-    "easing-editor",
     "effect",
     "flip-fx",
     "glitch-fx",
@@ -682,7 +682,6 @@ const MOVING: &[&str] = &[
     "resend-button",
     // The words take turns.
     "rotating-word",
-    "sale-countdown",
     "scene",
     "shader-backdrop",
     "shine-fx",
@@ -698,7 +697,6 @@ const MOVING: &[&str] = &[
     "typing-indicator",
     // The ring drains.
     "undo-button",
-    "voice-orb",
     "voice-visualizer",
     "wall3d",
     "weather-fx",

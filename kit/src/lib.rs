@@ -49,7 +49,6 @@ mod agent_ui;
 mod ai_mascot;
 mod ai_ops;
 mod alignment_matrix;
-mod angle_slider;
 mod animation;
 mod app_patterns;
 mod arrow;
@@ -86,7 +85,6 @@ mod compare_slider;
 mod composer;
 mod containers;
 mod context_menu;
-mod curve_editor;
 mod data_theme;
 mod dataviz_charts;
 mod dataviz_ext;
@@ -296,7 +294,6 @@ pub use ai_ops::{
     context_utilization_pct, filter_test_cases, fmt_tokens, test_pass_rate,
 };
 pub use alignment_matrix::{AlignPos, AlignmentMatrix};
-pub use angle_slider::AngleSlider;
 pub use animation::{
     Animation, AnimationModel, AnimationPreset, AnimationTiming, AnimationTrigger, SlideFrom,
     animation_start,
@@ -378,7 +375,6 @@ pub use containers::{
     RollingText,
 };
 pub use context_menu::{ContextMenu, ContextMenuModel, MenuOption};
-pub use curve_editor::{CubicBezier, CurveEditor};
 pub use data_theme::{
     DataMode, DataTheme, DataThemeProvider, DataVariant, DateFormat, GridLines, SeriesFill,
     ValueFormat, compact_parts, series_color,
@@ -407,14 +403,14 @@ pub use dates::{
 pub use description_list::{DescriptionList, DescriptionRow};
 pub use desktop_pro::{
     AiModelSpec, ApiKeyEntry, ApiKeyManager, BentoCell, BentoGrid, ChangeKind, ChangelogEntry,
-    ChangelogFeed, ModelSelector, UsageMeter, UsageQuota, WorkspaceOption, WorkspaceSwitcher,
-    mask_api_key, usage_ratio_and_tone,
+    ChangelogFeed, ModelMenu, ModelSelector, UsageMeter, UsageQuota, WorkspaceOption,
+    WorkspaceSwitcher, mask_api_key, usage_ratio_and_tone,
 };
 pub use devices::{
     AppGrid, AppItem, BrowserFrame, BrowserLabels, BrowserStyle, BrowserTab, CallScreen,
     CallScreenAction, CallScreenLabels, CallScreenState, ControlLevel, ControlTiles, ControlToggle,
-    Cutout, Delivery, DeviceShowcase, EditorFrame, Finish, FoldFrame, HandheldFrame, HomeBar,
-    Keypad, KeypadStyle, LaptopFrame, LiveIsland, LockButton, LockScreen, MessageThread,
+    Cutout, Delivery, DeviceShowcase, DynamicIsland, EditorFrame, Finish, FoldFrame, HandheldFrame,
+    HomeBar, Keypad, KeypadStyle, LaptopFrame, LockButton, LockScreen, MessageThread,
     MessageThreadLabels, MonitorFrame, Notice, NoticeBanner, NoticeModel, NowPlaying,
     NowPlayingLabels, PhoneFrame, PhoneMessage, PhoneStatusBar, PhoneStatusLabels, ShareAction,
     ShareRecipient, ShareSheet, SoftKeyboard, SoftKeyboardLabels, SoftTap, TabletFrame,
@@ -423,9 +419,9 @@ pub use devices::{
 };
 pub use dialog::{AlertDialog, Dialog, Edge, Sheet};
 pub use dials::{
-    AnglePicker, ArcSlider, BalanceSlider, BandsEvent, BandsModel, Chapter, ColorScale, Compass,
-    ContrastCheck, ContrastLabels, EasingEditor, EasingEvent, EasingLabels, EasingModel,
-    EqualizerBands, HistogramSlider, ImagePalette, JoyPad, MainColor, MeterModel, NamedColor,
+    AngleSlider, ArcSlider, BalanceSlider, BandsEvent, BandsModel, Chapter, ColorScale, Compass,
+    ContrastCheck, ContrastLabels, CubicBezier, CurveEditor, CurveEvent, CurveLabels, CurveModel,
+    Equalizer, HistogramSlider, ImagePalette, JoyPad, MainColor, MeterModel, NamedColor,
     NamedPalette, PadEvent, PadModel, PalettePicker, PeakMeter, RulerEvent, RulerModel,
     RulerSlider, ScrubSlider, ShadeModel, ShadeShape, ShadeWheel, StepSlider, StepStop, SwatchGrid,
     Thermostat, TimelineModel, TimelineScrubber, TrimSlider, VerticalFader, XyPad, bend_bands,
@@ -455,8 +451,8 @@ pub use effects::{
 };
 pub use effects::{RevealModel, RevealScroll};
 pub use enterprise::{
-    CronBuilder, Currency, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder, QueryCombinator,
-    QueryRule, Wizard, WizardStep, describe_cron, format_currency, format_query,
+    CronBuilder, Currency, CurrencyInput, PinPad, QueryBuilder, QueryCombinator, QueryRule, Wizard,
+    WizardStep, describe_cron, format_currency, format_query,
 };
 pub use fade::{
     Fade, FadeEdge, FadeStyle, ScrollShadow, scroll_shadow_edges, scroll_shadow_strength,
@@ -470,9 +466,8 @@ pub use files::{
     CropHandle, CroppedPixels, CropperLabels, CropperModel, FileCard, FileCardLabels, FileIcon,
     FileState, FolderCard, GeneratedAvatar, ImageCropper, LevelBadge, MedalLabels, Metal, NewBadge,
     NotificationBell, PresenceRing, QueuedFile, RingLabels, RingState, RunState, Seal, StampMark,
-    StatusGlyph, StatusPill, StorageBar, StorageLabels, StoragePart, UploadQueue,
-    UploadQueueLabels, UploadState, UsedWords, VerifiedMark, crop_pixels, queue_progress,
-    storage_shares,
+    StatusGlyph, StatusPill, UploadQueue, UploadQueueLabels, UploadState, VerifiedMark,
+    crop_pixels, queue_progress,
 };
 pub use filter_bar::{FilterBar, FilterFacet};
 pub use find_bar::{FindBar, FindBarModel};
@@ -481,8 +476,8 @@ pub use focus_trap::FocusTrap;
 pub use form::{Form, FormDensity, FormField, FormModel, form_rows};
 pub use gallery3d::{
     BounceLoader, Coin3d, CordModel, Corridor, CoverFlow, Cradle, Cube3d, CubeModel, Dice3d,
-    FlipCard, Helix3d, Hotspots, LogoRotator, Orbit, Orbits, PanModel, PanoramaView, PullCord,
-    Ring3d, RotatorModel, TossModel, Wall3d, WallShape,
+    Helix3d, Hotspots, LogoRotator, Orbit, Orbits, PanModel, PanoramaView, PullCord, Ring3d,
+    RotatorModel, TossModel, Wall3d, WallShape,
 };
 pub use gantt::{GanttChart, GanttTask, snap_gantt_unit};
 pub use gauge::{Gauge, Sparkline};
@@ -515,9 +510,9 @@ pub use json_viewer::{JsonValue, JsonViewer};
 pub use kanban::{KanbanBoard, KanbanCard, KanbanColumn, KanbanMove, apply_kanban_move};
 pub use kbd::{Kbd, KbdVariant};
 pub use kinetic::{
-    AgentFleet, AnimatedBeam, BorderBeamCard, CostStage, CostWaterfall, DynamicIsland, FleetAgent,
-    FleetStatus, GuardrailFunnel, GuardrailGate, InteractiveGrid, IslandState, beam_curve_points,
-    grid_distance, total_cost_usd,
+    AgentFleet, AnimatedBeam, BorderBeamCard, CostStage, CostWaterfall, FleetAgent, FleetStatus,
+    GuardrailFunnel, GuardrailGate, InteractiveGrid, beam_curve_points, grid_distance,
+    total_cost_usd,
 };
 pub use knob::{Knob, KnobModel};
 pub use line_chart::{
@@ -626,13 +621,13 @@ pub use schematic::{
 };
 pub use scroll_bar::ScrollBar;
 pub use scroll_fx::{
-    BackToTop, BeamStyle, BorderBeam, CornerRibbon, CursorFollower, CursorSparks, CursorSpotlight,
-    DismissWay, DragDismiss, DragDismissModel, FooterReveal, ImageTrail, InfiniteLoader,
-    LoaderLabels, LoaderState, Magnetic, Magnifier, OverflowList, ParallaxLayers, PointerSpot,
-    PullLabels, PullModel, PullToRefresh, RibbonCorner, ScratchCard, ScratchModel, ScrollSpot,
-    ScrollStory, ScrollTimeline, SectionStack, StickyStack, SwipeAction, SwipeActions,
-    SwipeConfirm, SwipeConfirmModel, SwipeDeck, SwipeDeckLabels, SwipeDeckModel, SwipeModel,
-    SwipeSide, SwipeWay, TrailModel, Watermark, ZoomReveal, overflow_fit, swipe_settle,
+    BeamStyle, BorderBeam, CornerRibbon, CursorFollower, CursorSparks, CursorSpotlight, DismissWay,
+    DragDismiss, DragDismissModel, FooterReveal, ImageTrail, InfiniteLoader, LoaderLabels,
+    LoaderState, Magnetic, Magnifier, OverflowList, ParallaxLayers, PointerSpot, PullLabels,
+    PullModel, PullToRefresh, RibbonCorner, ScratchCard, ScratchModel, ScrollSpot, ScrollStory,
+    ScrollTimeline, SectionStack, StickyStack, SwipeAction, SwipeActions, SwipeConfirm,
+    SwipeConfirmModel, SwipeDeck, SwipeDeckLabels, SwipeDeckModel, SwipeModel, SwipeSide, SwipeWay,
+    TrailModel, Watermark, ZoomReveal, overflow_fit, swipe_settle,
 };
 pub use scroll_lock::ScrollLock;
 pub use scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
@@ -682,18 +677,17 @@ pub use storefront::{
     ActivityEntry, ActivityFeed, AgentStep, AgentStepLabels, AgentSteps, AnnouncementBar,
     AnnouncementLabels, AnswerActions, AnswerLabels, ApprovalCard, ApprovalLabels, BoardingPass,
     CardBrand, CardFace, CartLine, CartList, CartListLabels, ChecklistItem, ChecklistLabels,
-    CheckoutLabels, CheckoutStep, CheckoutSteps, ContextGauge, Coupon, CouponLabels, DiffFile,
-    DiffSummary, DiffSummaryLabels, FaqBlock, FaqEntry, GiftCard, InviteBlock, InviteLabels,
-    Invitee, Metric, MetricGrid, ModelOption, ModelPicker, ModelPickerModel, Money, NewsletterForm,
-    NewsletterLabels, NewsletterState, OnboardingChecklist, OrderRow, OrderStage, OrderSummary,
-    OrderTracker, PassField, PayMethod, PaymentCard, PaymentCardLabels, PaymentMethods, PlanCard,
-    PlanLabels, ProductCard, ProductCardLabels, ProductColor, ProductGallery, ProductGalleryLabels,
-    ProductGalleryModel, ProfileHeader, ProfileStat, PromptSuggestions, Quote, QuoteCard,
-    QuoteCarousel, QuoteCarouselLabels, QuoteWall, QuoteWallModel, Receipt, ReceiptLine,
-    ReviewCard, ReviewCardLabels, ReviewScore, ReviewScoreLabels, RunStep, SaleCountdown,
-    SaleLabels, SiteStep, SourceLink, SourceStack, StatFigure, StatsBand, StepsBlock, StockLabels,
-    StockLevel, TeamGrid, TeamPerson, TicketStub, Verdict, VoiceOrb, VoiceOrbState, card_groups,
-    countdown_parts, looks_like_email, review_average,
+    CheckoutLabels, CheckoutStep, CheckoutSteps, Coupon, CouponLabels, DiffFile, DiffSummary,
+    DiffSummaryLabels, FaqBlock, FaqEntry, GiftCard, InviteBlock, InviteLabels, Invitee, Metric,
+    MetricGrid, Money, NewsletterForm, NewsletterLabels, NewsletterState, OnboardingChecklist,
+    OrderRow, OrderStage, OrderSummary, OrderTracker, PassField, PayMethod, PaymentCard,
+    PaymentCardLabels, PaymentMethods, PlanCard, PlanLabels, ProductCard, ProductCardLabels,
+    ProductColor, ProductGallery, ProductGalleryLabels, ProductGalleryModel, ProfileHeader,
+    ProfileStat, PromptSuggestions, Quote, QuoteCard, QuoteCarousel, QuoteCarouselLabels,
+    QuoteWall, QuoteWallModel, Receipt, ReceiptLine, ReviewCard, ReviewCardLabels, ReviewScore,
+    ReviewScoreLabels, RunStep, SiteStep, SourceLink, SourceStack, StatFigure, StatsBand,
+    StepsBlock, StockLabels, StockLevel, TeamGrid, TeamPerson, TicketStub, Verdict, card_groups,
+    looks_like_email, review_average,
 };
 pub use strength::{PasswordStrength, Spoiler, StrengthScore};
 pub use studio_collab::{
@@ -766,9 +760,9 @@ pub use tree_table::{TreeTable, TreeTableRow};
 pub use typography::{Heading, Text, TextInk, TypeSize, TypeWeight};
 pub use values::{
     AgoUnit, Countdown, Delta, DeltaLabels, DurationText, FileSize, FileUnits, HashAddress,
-    Measure, MiddleTruncate, NameList, NameListLabels, PluralWords, Price, RollingNumber,
-    StatNumber, TimeAgo, TimeAgoLabels, TimeUnits, Trend, duration_parts, file_size_parts,
-    join_names, shorten_middle, split_minor, time_ago, time_ago_next_change,
+    Measure, MiddleTruncate, NameList, NameListLabels, PluralWords, Price, StatNumber, TimeAgo,
+    TimeAgoLabels, TimeUnits, Trend, duration_parts, file_size_parts, join_names, shorten_middle,
+    split_minor, time_ago, time_ago_next_change,
 };
 pub use visually_hidden::VisuallyHidden;
 pub use waveform::{Waveform, fmt_mmss};
@@ -829,8 +823,8 @@ pub mod primitives {
     pub use crate::devices::{
         AppGrid, AppItem, BrowserFrame, BrowserLabels, BrowserStyle, BrowserTab, CallScreen,
         CallScreenAction, CallScreenLabels, CallScreenState, ControlLevel, ControlTiles,
-        ControlToggle, Cutout, Delivery, DeviceShowcase, EditorFrame, Finish, FoldFrame,
-        HandheldFrame, HomeBar, Keypad, KeypadStyle, LaptopFrame, LiveIsland, LockButton,
+        ControlToggle, Cutout, Delivery, DeviceShowcase, DynamicIsland, EditorFrame, Finish,
+        FoldFrame, HandheldFrame, HomeBar, Keypad, KeypadStyle, LaptopFrame, LockButton,
         LockScreen, MessageThread, MessageThreadLabels, MonitorFrame, Notice, NoticeBanner,
         NoticeModel, NowPlaying, NowPlayingLabels, PhoneFrame, PhoneMessage, PhoneStatusBar,
         PhoneStatusLabels, ShareAction, ShareRecipient, ShareSheet, SoftKeyboard,
@@ -854,16 +848,15 @@ pub mod primitives {
         CropAspect, CropEvent, CropHandle, CroppedPixels, CropperLabels, CropperModel, FileCard,
         FileCardLabels, FileIcon, FileState, FolderCard, GeneratedAvatar, ImageCropper, LevelBadge,
         MedalLabels, Metal, NewBadge, NotificationBell, PresenceRing, QueuedFile, RingLabels,
-        RingState, RunState, Seal, StampMark, StatusGlyph, StatusPill, StorageBar, StorageLabels,
-        StoragePart, UploadQueue, UploadQueueLabels, UploadState, VerifiedMark, crop_pixels,
-        queue_progress, storage_shares,
+        RingState, RunState, Seal, StampMark, StatusGlyph, StatusPill, UploadQueue,
+        UploadQueueLabels, UploadState, VerifiedMark, crop_pixels, queue_progress,
     };
     pub use crate::flex::Flex;
     pub use crate::focus_trap::FocusTrap;
     pub use crate::gallery3d::{
         BounceLoader, Coin3d, CordModel, Corridor, CoverFlow, Cradle, Cube3d, CubeModel, Dice3d,
-        FlipCard, Helix3d, Hotspots, LogoRotator, Orbit, Orbits, PanModel, PanoramaView, PullCord,
-        Ring3d, RotatorModel, TossModel, Wall3d, WallShape,
+        Helix3d, Hotspots, LogoRotator, Orbit, Orbits, PanModel, PanoramaView, PullCord, Ring3d,
+        RotatorModel, TossModel, Wall3d, WallShape,
     };
     pub use crate::grid::{Grid, auto_fit_columns, masonry_columns};
     pub use crate::header_menu::{HeaderMenu, HeaderMenuModel};
@@ -876,9 +869,9 @@ pub mod primitives {
     pub use crate::input_shell::{InputShell, InputSize};
     pub use crate::kbd::{Kbd, KbdVariant};
     pub use crate::kinetic::{
-        AgentFleet, AnimatedBeam, BorderBeamCard, CostStage, CostWaterfall, DynamicIsland,
-        FleetAgent, FleetStatus, GuardrailFunnel, GuardrailGate, InteractiveGrid, IslandState,
-        beam_curve_points, grid_distance, total_cost_usd,
+        AgentFleet, AnimatedBeam, BorderBeamCard, CostStage, CostWaterfall, FleetAgent,
+        FleetStatus, GuardrailFunnel, GuardrailGate, InteractiveGrid, beam_curve_points,
+        grid_distance, total_cost_usd,
     };
     pub use crate::link::{Link, LinkUnderline, LinkVariant};
     pub use crate::logo::{Logo, LogoSize, monogram};
@@ -921,14 +914,13 @@ pub mod primitives {
     pub use crate::save_bar::ContextualSaveBar;
     pub use crate::scroll_bar::ScrollBar;
     pub use crate::scroll_fx::{
-        BackToTop, BeamStyle, BorderBeam, CornerRibbon, CursorFollower, CursorSparks,
-        CursorSpotlight, DismissWay, DragDismiss, DragDismissModel, FooterReveal, ImageTrail,
-        InfiniteLoader, LoaderLabels, LoaderState, Magnetic, Magnifier, OverflowList,
-        ParallaxLayers, PointerSpot, PullLabels, PullModel, PullToRefresh, RibbonCorner,
-        ScratchCard, ScratchModel, ScrollSpot, ScrollStory, ScrollTimeline, SectionStack,
-        StickyStack, SwipeAction, SwipeActions, SwipeConfirm, SwipeConfirmModel, SwipeDeck,
-        SwipeDeckLabels, SwipeDeckModel, SwipeModel, SwipeSide, SwipeWay, TrailModel, Watermark,
-        ZoomReveal, overflow_fit, swipe_settle,
+        BeamStyle, BorderBeam, CornerRibbon, CursorFollower, CursorSparks, CursorSpotlight,
+        DismissWay, DragDismiss, DragDismissModel, FooterReveal, ImageTrail, InfiniteLoader,
+        LoaderLabels, LoaderState, Magnetic, Magnifier, OverflowList, ParallaxLayers, PointerSpot,
+        PullLabels, PullModel, PullToRefresh, RibbonCorner, ScratchCard, ScratchModel, ScrollSpot,
+        ScrollStory, ScrollTimeline, SectionStack, StickyStack, SwipeAction, SwipeActions,
+        SwipeConfirm, SwipeConfirmModel, SwipeDeck, SwipeDeckLabels, SwipeDeckModel, SwipeModel,
+        SwipeSide, SwipeWay, TrailModel, Watermark, ZoomReveal, overflow_fit, swipe_settle,
     };
     pub use crate::scroll_lock::ScrollLock;
     pub use crate::scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
@@ -974,9 +966,9 @@ pub mod primitives {
     pub use crate::tooltip::{Tooltip, TooltipModel};
     pub use crate::values::{
         AgoUnit, Countdown, Delta, DeltaLabels, DurationText, FileSize, FileUnits, HashAddress,
-        Measure, MiddleTruncate, NameList, NameListLabels, PluralWords, Price, RollingNumber,
-        StatNumber, TimeAgo, TimeAgoLabels, TimeUnits, Trend, duration_parts, file_size_parts,
-        join_names, shorten_middle, split_minor, time_ago, time_ago_next_change,
+        Measure, MiddleTruncate, NameList, NameListLabels, PluralWords, Price, StatNumber, TimeAgo,
+        TimeAgoLabels, TimeUnits, Trend, duration_parts, file_size_parts, join_names,
+        shorten_middle, split_minor, time_ago, time_ago_next_change,
     };
     pub use crate::visually_hidden::VisuallyHidden;
 }
@@ -984,7 +976,6 @@ pub mod primitives {
 /// Layer 3a — Form controls, inputs, pickers, sliders, and direct-manipulation widgets.
 pub mod controls {
     pub use crate::alignment_matrix::{AlignPos, AlignmentMatrix};
-    pub use crate::angle_slider::AngleSlider;
     pub use crate::check::{Check, Checkbox, RadioGroup, Switch, SwitchSize};
     pub use crate::check::{RadioButton, RadioSize};
     pub use crate::color_button::{ColorButton, ColorButtonModel};
@@ -992,7 +983,6 @@ pub mod controls {
     pub use crate::color_picker::{ColorPicker, Hsv};
     pub use crate::color_wheel::{ColorWheel, angle_from_point};
     pub use crate::combo::{ComboEvent, ComboModel, Combobox};
-    pub use crate::curve_editor::{CubicBezier, CurveEditor};
     pub use crate::date_picker::{
         CalendarLabels, CalendarLevel, CalendarMonth, DateField, DateOrder, DatePicker,
         DatePickerModel, DateValue, Dated, days_in_month, is_leap_year,
@@ -1007,9 +997,9 @@ pub mod controls {
         parse_duration, search_zones, week_start_of, weeks_in_year,
     };
     pub use crate::dials::{
-        AnglePicker, ArcSlider, BalanceSlider, BandsEvent, BandsModel, Chapter, ColorScale,
-        Compass, ContrastCheck, ContrastLabels, EasingEditor, EasingEvent, EasingLabels,
-        EasingModel, EqualizerBands, HistogramSlider, ImagePalette, JoyPad, MainColor, MeterModel,
+        AngleSlider, ArcSlider, BalanceSlider, BandsEvent, BandsModel, Chapter, ColorScale,
+        Compass, ContrastCheck, ContrastLabels, CubicBezier, CurveEditor, CurveEvent, CurveLabels,
+        CurveModel, Equalizer, HistogramSlider, ImagePalette, JoyPad, MainColor, MeterModel,
         NamedColor, NamedPalette, PadEvent, PadModel, PalettePicker, PeakMeter, RulerEvent,
         RulerModel, RulerSlider, ScrubSlider, ShadeModel, ShadeShape, ShadeWheel, StepSlider,
         StepStop, SwatchGrid, Thermostat, TimelineModel, TimelineScrubber, TrimSlider,
@@ -1198,14 +1188,13 @@ pub mod modules {
     pub use crate::composer::{Attachment, Composer, ComposerEvent, ComposerModel, Outgoing};
     pub use crate::desktop_pro::{
         AiModelSpec, ApiKeyEntry, ApiKeyManager, BentoCell, BentoGrid, ChangeKind, ChangelogEntry,
-        ChangelogFeed, ModelSelector, UsageMeter, UsageQuota, WorkspaceOption, WorkspaceSwitcher,
-        mask_api_key, usage_ratio_and_tone,
+        ChangelogFeed, ModelMenu, ModelSelector, UsageMeter, UsageQuota, WorkspaceOption,
+        WorkspaceSwitcher, mask_api_key, usage_ratio_and_tone,
     };
     pub use crate::document_meta::DocumentMeta;
     pub use crate::enterprise::{
-        CronBuilder, Currency, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder,
-        QueryCombinator, QueryRule, Wizard, WizardStep, describe_cron, format_currency,
-        format_query,
+        CronBuilder, Currency, CurrencyInput, PinPad, QueryBuilder, QueryCombinator, QueryRule,
+        Wizard, WizardStep, describe_cron, format_currency, format_query,
     };
     pub use crate::fieldset::Fieldset;
     pub use crate::form::{Form, FormDensity, FormField, FormModel, form_rows};
@@ -1259,19 +1248,17 @@ pub mod modules {
         ActivityEntry, ActivityFeed, AgentStep, AgentStepLabels, AgentSteps, AnnouncementBar,
         AnnouncementLabels, AnswerActions, AnswerLabels, ApprovalCard, ApprovalLabels,
         BoardingPass, CardBrand, CardFace, CartLine, CartList, CartListLabels, ChecklistItem,
-        ChecklistLabels, CheckoutLabels, CheckoutStep, CheckoutSteps, ContextGauge, Coupon,
-        CouponLabels, DiffFile, DiffSummary, DiffSummaryLabels, FaqBlock, FaqEntry, GiftCard,
-        InviteBlock, InviteLabels, Invitee, Metric, MetricGrid, ModelOption, ModelPicker,
-        ModelPickerModel, Money, NewsletterForm, NewsletterLabels, NewsletterState,
-        OnboardingChecklist, OrderRow, OrderStage, OrderSummary, OrderTracker, PassField,
-        PayMethod, PaymentCard, PaymentCardLabels, PaymentMethods, PlanCard, PlanLabels,
+        ChecklistLabels, CheckoutLabels, CheckoutStep, CheckoutSteps, Coupon, CouponLabels,
+        DiffFile, DiffSummary, DiffSummaryLabels, FaqBlock, FaqEntry, GiftCard, InviteBlock,
+        InviteLabels, Invitee, Metric, MetricGrid, Money, NewsletterForm, NewsletterLabels,
+        NewsletterState, OnboardingChecklist, OrderRow, OrderStage, OrderSummary, OrderTracker,
+        PassField, PayMethod, PaymentCard, PaymentCardLabels, PaymentMethods, PlanCard, PlanLabels,
         ProductCard, ProductCardLabels, ProductColor, ProductGallery, ProductGalleryLabels,
         ProductGalleryModel, ProfileHeader, ProfileStat, PromptSuggestions, Quote, QuoteCard,
         QuoteCarousel, QuoteCarouselLabels, QuoteWall, QuoteWallModel, Receipt, ReceiptLine,
-        ReviewCard, ReviewCardLabels, ReviewScore, ReviewScoreLabels, RunStep, SaleCountdown,
-        SaleLabels, SiteStep, SourceLink, SourceStack, StatFigure, StatsBand, StepsBlock,
-        StockLabels, StockLevel, TeamGrid, TeamPerson, TicketStub, Verdict, VoiceOrb,
-        VoiceOrbState, card_groups, countdown_parts, looks_like_email, review_average,
+        ReviewCard, ReviewCardLabels, ReviewScore, ReviewScoreLabels, RunStep, SiteStep,
+        SourceLink, SourceStack, StatFigure, StatsBand, StepsBlock, StockLabels, StockLevel,
+        TeamGrid, TeamPerson, TicketStub, Verdict, card_groups, looks_like_email, review_average,
     };
     pub use crate::studio_collab::{
         MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,

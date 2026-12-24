@@ -2,7 +2,7 @@
 
 use weft::{Cx, El, KeyEvent, Runtime, col, el, text};
 use weft_kit::{
-    AppGrid, AppItem, ControlLevel, ControlTiles, Keypad, LiveIsland, Notice, NoticeBanner,
+    AppGrid, AppItem, ControlLevel, ControlTiles, DynamicIsland, Keypad, Notice, NoticeBanner,
     NoticeModel, NowPlaying, NowPlayingLabels, PhoneFrame, PhoneStatusBar, PhoneStatusLabels,
     SoftKeyboard, SoftKeyboardLabels, SoftTap, WindowFrame, tile_step, track_time,
 };
@@ -195,7 +195,7 @@ fn screen(s: &Ui, cx: &Cx) -> El<Ui> {
             .build(cx),
         )
         .child(
-            LiveIsland::new("island", "Timer", s.island)
+            DynamicIsland::new("island", "Timer", s.island)
                 .panel(|_| col().h(80.0).child(text("Four minutes")))
                 .on_change(|s: &mut Ui, _, on| s.island = on)
                 .build(cx),

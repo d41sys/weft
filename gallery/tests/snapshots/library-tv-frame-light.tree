@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="591 components"
+   text @29,53,214,16 t="579 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,1144
-   navigation #nav @21,133,230,1890 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1110
+   navigation #nav @21,133,230,1856 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -109,8 +109,8 @@ generic @0,0,1100,900
     button #nav:group:devices @21,997,230,32 lb="Devices" tab
      text @31,1005,188,16 t="Devices"
      image @227,1006,14,14 deco
-    generic #nav:group:devices:wrap @21,1031,230,848
-     generic #nav:group:devices:body @21,1031,230,848
+    generic #nav:group:devices:wrap @21,1031,230,814
+     generic #nav:group:devices:body @21,1031,230,814
       link #nav:/devices/phone-frame @21,1031,230,32 lb="PhoneFrame" tab
        text @47,1039,194,16 t="PhoneFrame"
       link #nav:/devices/tablet-frame @21,1065,230,32 lb="TabletFrame" tab
@@ -143,40 +143,38 @@ generic @0,0,1100,900
        text @47,1515,194,16 t="LockScreen"
       link #nav:/devices/notice-banner @21,1541,230,32 lb="NoticeBanner" tab
        text @47,1549,194,16 t="NoticeBanner"
-      link #nav:/devices/live-island @21,1575,230,32 lb="LiveIsland" tab
-       text @47,1583,194,16 t="LiveIsland"
-      link #nav:/devices/dynamic-island @21,1609,230,32 lb="DynamicIsland" tab
-       text @47,1617,194,16 t="DynamicIsland"
-      link #nav:/devices/app-grid @21,1643,230,32 lb="AppGrid" tab
-       text @47,1651,194,16 t="AppGrid"
-      link #nav:/devices/control-tiles @21,1677,230,32 lb="ControlTiles" tab
-       text @47,1685,194,16 t="ControlTiles"
-      link #nav:/devices/keypad @21,1711,230,32 lb="Keypad" tab
-       text @47,1719,194,16 t="Keypad"
-      link #nav:/devices/soft-keyboard @21,1745,230,32 lb="SoftKeyboard" tab
-       text @47,1753,194,16 t="SoftKeyboard"
-      link #nav:/devices/share-sheet @21,1779,230,32 lb="ShareSheet" tab
-       text @47,1787,194,16 t="ShareSheet"
-      link #nav:/devices/call-screen @21,1813,230,32 lb="CallScreen" tab
-       text @47,1821,194,16 t="CallScreen"
-      link #nav:/devices/now-playing @21,1847,230,32 lb="NowPlaying" tab
-       text @47,1855,194,16 t="NowPlaying"
-    button #nav:group:scrolling @21,1881,230,32 lb="Scrolling" tab
-     text @31,1889,188,16 t="Scrolling"
-     image @227,1890,14,14 deco
-    generic #nav:group:scrolling:wrap @21,1915,230,0
-    button #nav:group:motion @21,1917,230,32 lb="Motion & 3D" tab
-     text @31,1925,188,16 t="Motion & 3D"
-     image @227,1926,14,14 deco
-    generic #nav:group:motion:wrap @21,1951,230,0
-    button #nav:group:effects @21,1953,230,32 lb="Effects" tab
-     text @31,1961,188,16 t="Effects"
-     image @227,1962,14,14 deco
-    generic #nav:group:effects:wrap @21,1987,230,0
-    button #nav:group:engine @21,1989,230,32 lb="Engine" tab
-     text @31,1997,188,16 t="Engine"
-     image @227,1998,14,14 deco
-    generic #nav:group:engine:wrap @21,2023,230,0
+      link #nav:/devices/dynamic-island @21,1575,230,32 lb="DynamicIsland" tab
+       text @47,1583,194,16 t="DynamicIsland"
+      link #nav:/devices/app-grid @21,1609,230,32 lb="AppGrid" tab
+       text @47,1617,194,16 t="AppGrid"
+      link #nav:/devices/control-tiles @21,1643,230,32 lb="ControlTiles" tab
+       text @47,1651,194,16 t="ControlTiles"
+      link #nav:/devices/keypad @21,1677,230,32 lb="Keypad" tab
+       text @47,1685,194,16 t="Keypad"
+      link #nav:/devices/soft-keyboard @21,1711,230,32 lb="SoftKeyboard" tab
+       text @47,1719,194,16 t="SoftKeyboard"
+      link #nav:/devices/share-sheet @21,1745,230,32 lb="ShareSheet" tab
+       text @47,1753,194,16 t="ShareSheet"
+      link #nav:/devices/call-screen @21,1779,230,32 lb="CallScreen" tab
+       text @47,1787,194,16 t="CallScreen"
+      link #nav:/devices/now-playing @21,1813,230,32 lb="NowPlaying" tab
+       text @47,1821,194,16 t="NowPlaying"
+    button #nav:group:scrolling @21,1847,230,32 lb="Scrolling" tab
+     text @31,1855,188,16 t="Scrolling"
+     image @227,1856,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1881,230,0
+    button #nav:group:motion @21,1883,230,32 lb="Motion & 3D" tab
+     text @31,1891,188,16 t="Motion & 3D"
+     image @227,1892,14,14 deco
+    generic #nav:group:motion:wrap @21,1917,230,0
+    button #nav:group:effects @21,1919,230,32 lb="Effects" tab
+     text @31,1927,188,16 t="Effects"
+     image @227,1928,14,14 deco
+    generic #nav:group:effects:wrap @21,1953,230,0
+    button #nav:group:engine @21,1955,230,32 lb="Engine" tab
+     text @31,1963,188,16 t="Engine"
+     image @227,1964,14,14 deco
+    generic #nav:group:engine:wrap @21,1989,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Devices / TvFrame"

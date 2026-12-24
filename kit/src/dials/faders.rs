@@ -256,7 +256,7 @@ pub enum BandsEvent {
     Cancel,
 }
 
-/// What [`EqualizerBands`] needs the app to keep.
+/// What [`Equalizer`] needs the app to keep.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct BandsModel {
     values: Vec<f64>,
@@ -323,7 +323,7 @@ fn spline(points: &[Point]) -> Path {
 }
 
 /// Faders side by side with the curve through them; pulling one can pull its neighbours.
-pub struct EqualizerBands<S> {
+pub struct Equalizer<S> {
     key: Key,
     label: String,
     bands: Vec<String>,
@@ -339,14 +339,14 @@ pub struct EqualizerBands<S> {
     on_event: Option<Handler<S, BandsEvent>>,
 }
 
-impl<S: 'static> EqualizerBands<S> {
+impl<S: 'static> Equalizer<S> {
     /// Bands named `bands` (the first 32), the group named `label`, from -12 to 12.
     pub fn new(
         key: impl Into<Key>,
         label: impl Into<String>,
         bands: impl IntoIterator<Item = impl Into<String>>,
-    ) -> EqualizerBands<S> {
-        EqualizerBands {
+    ) -> Equalizer<S> {
+        Equalizer {
             key: key.into(),
             label: label.into(),
             bands: bands.into_iter().take(32).map(Into::into).collect(),

@@ -3,9 +3,8 @@
 mod numbers;
 mod words;
 
-pub use numbers::{
-    Countdown, Delta, DeltaLabels, Measure, Price, RollingNumber, StatNumber, Trend, split_minor,
-};
+pub use numbers::{Countdown, Delta, DeltaLabels, Measure, Price, StatNumber, Trend, split_minor};
+pub(crate) use numbers::{Face, rolling, written};
 pub use words::{
     AgoUnit, DurationText, FileSize, FileUnits, HashAddress, MiddleTruncate, NameList,
     NameListLabels, PluralWords, TimeAgo, TimeAgoLabels, TimeUnits, duration_parts,

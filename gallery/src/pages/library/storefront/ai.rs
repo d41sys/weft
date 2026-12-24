@@ -1,31 +1,19 @@
-use weft::{Color, ColorExt, Cx, col, wrap_row};
+use weft::{Cx, col};
 use weft_kit::{
     AgentStep, AgentStepLabels, AgentSteps, AnswerActions, AnswerLabels, ApprovalCard,
-    ApprovalLabels, Button, ButtonSize, ButtonVariant, Choice, ContextGauge, DiffFile, DiffSummary,
-    DiffSummaryLabels, ModelOption, ModelPicker, ModelPickerModel, PromptSuggestions, RunStep,
-    Segmented, Slider, SliderModel, SourceLink, SourceStack, Verdict, VoiceOrb, VoiceOrbState,
+    ApprovalLabels, Button, ButtonSize, ButtonVariant, DiffFile, DiffSummary, DiffSummaryLabels,
+    PromptSuggestions, RunStep, SourceLink, SourceStack, Verdict,
 };
 
 use crate::App;
-use crate::doc::{Example, captioned, note, say, stack};
+use crate::doc::{Example, note, say, stack};
 
 use super::st;
 
-const ORB_STATES: [(VoiceOrbState, &str); 4] = [
-    (VoiceOrbState::Idle, "Idle"),
-    (VoiceOrbState::Listening, "Listening"),
-    (VoiceOrbState::Thinking, "Thinking"),
-    (VoiceOrbState::Speaking, "Speaking"),
-];
-
 pub struct State {
-    orb: usize,
-    level: SliderModel,
     copied: bool,
     rating: Option<bool>,
     sources: bool,
-    model: String,
-    picker: ModelPickerModel,
     steps_open: bool,
     fixed: bool,
     verdict: Option<Verdict>,
@@ -34,13 +22,9 @@ pub struct State {
 impl Default for State {
     fn default() -> State {
         State {
-            orb: 1,
-            level: SliderModel::new(0.55),
             copied: false,
             rating: None,
             sources: false,
-            model: "swift".into(),
-            picker: ModelPickerModel::default(),
             steps_open: true,
             fixed: false,
             verdict: None,
@@ -53,71 +37,6 @@ pub fn examples(id: &str, s: &App, cx: &Cx) -> Option<Vec<Example>> {
     let gap = cx.theme().spacing.s3;
     let narrow = || col().w_full().max_w(520.0).gap(gap);
     Some(match id {
-        "voice-orb" => {
-            let (state, words) = ORB_STATES[v.orb.min(3)];
-            let level = v.level.value() as f32;
-            let mut all = wrap_row().gap(cx.theme().spacing.s5);
-            for (i, (state, words)) in ORB_STATES.into_iter().enumerate() {
-                all = all.child(captioned(
-                    cx,
-                    words,
-                    VoiceOrb::new(format!("orb-{i}"), "Voice", state, words)
-                        .level(0.5)
-                        .size(72.0)
-                        .build(cx),
-                ));
-            }
-            vec![
-                Example::new(
-                    "sf-orb",
-                    "Fed by a level",
-                    col()
-                        .w_full()
-                        .align(weft::Align::Center)
-                        .gap(gap)
-                        .child(
-                            VoiceOrb::new("orb", "Voice", state, words)
-                                .level(level)
-                                .tint(Color::hex(0x6D5EF6), Color::hex(0x7FE3F2))
-                                .on_press(|s: &mut App, _| {
-                                    let o = &mut st(s).ai.orb;
-                                    *o = (*o + 1) % 4;
-                                    let words = ORB_STATES[*o].1;
-                                    say(s, "voice-orb", words);
-                                })
-                                .build(cx),
-                        )
-                        .child(
-                            Segmented::new(
-                                "orb-state",
-                                "State",
-                                ORB_STATES.map(|(_, w)| Choice::from(w)),
-                            )
-                            .selected(Some(v.orb))
-                            .on_select(|s: &mut App, _, i| {
-                                st(s).ai.orb = i;
-                                say(s, "voice-orb", ORB_STATES[i.min(3)].1);
-                            })
-                            .build(cx),
-                        )
-                        .child(
-                            col().w(240.0).child(
-                                Slider::new("orb-level", "Loudness")
-                                    .range(0.0, 1.0)
-                                    .step(0.05)
-                                    .bind(&v.level, |s: &mut App| &mut st(s).ai.level)
-                                    .build(cx),
-                            ),
-                        )
-                        .child(note(s, cx, "voice-orb", "Listening")),
-                )
-                .description("A shader ball: its edge and glow follow the loudness.")
-                .code(r#"VoiceOrb::new("orb", name, state, state_words).level(level).tint(a, b).build(cx)"#),
-                Example::new("sf-states", "States", all)
-                    .description("Idle, listening, thinking and speaking.")
-                    .code(r#"VoiceOrbState::Thinking"#),
-            ]
-        }
         "answer-actions" => vec![
             Example::new(
                 "sf-actions",
@@ -188,58 +107,6 @@ pub fn examples(id: &str, s: &App, cx: &Cx) -> Option<Vec<Example>> {
             )
             .description("A small stack with its count; pressed, it lists them.")
             .code(r#"SourceStack::new("s", "4 sources", sources, open).on_open(..).build(cx)"#),
-        ],
-        "model-picker" => vec![
-            Example::new(
-                "sf-picker",
-                "For a composer",
-                narrow()
-                    .child(
-                        ModelPicker::new(
-                            "picker",
-                            "Model",
-                            [
-                                ModelOption::new("swift", "Swift").note("Quick answers"),
-                                ModelOption::new("deep", "Deep")
-                                    .note("Longer reasoning for hard work")
-                                    .badge("New"),
-                                ModelOption::new("local", "Local").note("Runs on this computer"),
-                            ],
-                            v.model.clone(),
-                            &v.picker,
-                            |s: &mut App| &mut st(s).ai.picker,
-                        )
-                        .on_choose(|s: &mut App, _, id| {
-                            say(s, "model-picker", format!("Using {id}"));
-                            st(s).ai.model = id;
-                        })
-                        .build(cx),
-                    )
-                    .child(note(s, cx, "model-picker", "Using swift")),
-            )
-            .description("A small trigger and a list; arrows walk it, Escape closes.")
-            .code(r#"ModelPicker::new("m", name, options, chosen, &s.picker, |s| &mut s.picker)"#),
-        ],
-        "context-gauge" => vec![
-            Example::new(
-                "sf-gauge",
-                "How full",
-                col()
-                    .gap(gap)
-                    .child(
-                        ContextGauge::new("ctx-a", "Context", 42_000, 200_000)
-                            .detail("42k of 200k")
-                            .build(cx),
-                    )
-                    .child(
-                        ContextGauge::new("ctx-b", "Context", 164_000, 200_000)
-                            .detail("164k of 200k")
-                            .build(cx),
-                    )
-                    .child(ContextGauge::new("ctx-c", "Context", 193_000, 200_000).build(cx)),
-            )
-            .description("A ring that warns as the room runs out.")
-            .code(r#"ContextGauge::new("c", "Context", used, limit).detail(words).build(cx)"#),
         ],
         "prompt-suggestions" => vec![
             Example::new(

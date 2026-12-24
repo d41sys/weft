@@ -2,7 +2,7 @@ use weft::{Color, ColorExt, Cx, El, Picture, col, wrap_row};
 use weft_kit::{
     Button, CartLine, CartList, CartListLabels, Choice, OrderRow, OrderSummary, PlanCard,
     PlanLabels, ProductCard, ProductCardLabels, ProductColor, ProductGallery, ProductGalleryLabels,
-    ProductGalleryModel, SaleCountdown, SaleLabels, Segmented, StockLabels, StockLevel, Tone,
+    ProductGalleryModel, Segmented, StockLabels, StockLevel, Tone,
 };
 
 use crate::App;
@@ -63,7 +63,6 @@ pub struct State {
     gallery: ProductGalleryModel,
     lines: Vec<CartLine>,
     by_year: bool,
-    sale: u64,
     left: u32,
 }
 
@@ -100,7 +99,6 @@ impl Default for State {
             shown: 0,
             gallery: ProductGalleryModel::default(),
             by_year: false,
-            sale: 2 * 86_400 + 4 * 3_600 + 12 * 60 + 9,
             left: 3,
         }
     }
@@ -371,31 +369,6 @@ pub fn examples(id: &str, s: &App, cx: &Cx) -> Option<Vec<Example>> {
                 .code(r#"StockLevel::new("stock", labels, 3, 50).build(cx)"#),
             ]
         }
-        "sale-countdown" => vec![
-            Example::new(
-                "sf-countdown",
-                "A sale that ends",
-                SaleCountdown::new(
-                    "sale",
-                    SaleLabels {
-                        name: "Spring sale ends in".into(),
-                        days: "days".into(),
-                        hours: "hours".into(),
-                        minutes: "min".into(),
-                        seconds: "sec".into(),
-                        ended: "The sale has ended".into(),
-                    },
-                    v.sale,
-                )
-                .on_second(|s: &mut App, _| {
-                    let sale = &mut st(s).shop.sale;
-                    *sale = sale.saturating_sub(1);
-                })
-                .build(cx),
-            )
-            .description("The digits roll each second.")
-            .code(r#"SaleCountdown::new("sale", labels, s.left).on_second(|s, _| s.left -= 1).build(cx)"#),
-        ],
         _ => return None,
     })
 }

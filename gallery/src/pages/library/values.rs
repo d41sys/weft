@@ -4,8 +4,8 @@
 use weft::{Align, Cx, El, col, row, wrap_row};
 use weft_kit::{
     Button, Countdown, CountdownModel, Delta, DeltaLabels, DurationText, FileSize, FileUnits,
-    HashAddress, Measure, MiddleTruncate, NameList, NameListLabels, PluralWords, Price,
-    RollingNumber, Slider, SliderModel, StatNumber, TimeAgo, TimeAgoLabels, TimeUnits, TypeSize,
+    HashAddress, Measure, MiddleTruncate, NameList, NameListLabels, PluralWords, Price, Slider,
+    SliderModel, StatNumber, TimeAgo, TimeAgoLabels, TimeUnits, TypeSize,
 };
 
 use crate::App;
@@ -287,33 +287,6 @@ fn steps(cx: &Cx) -> El<App> {
         .child(button(cx, "count-down", "Take 35", |s| move_by(s, -35.0)))
 }
 
-fn rolling(s: &App, cx: &Cx) -> DocPage {
-    let d = &s.library.values;
-    let demo = col()
-        .w_full()
-        .gap(16.0)
-        .align(Align::Start)
-        .child(
-            RollingNumber::new("rolling", d.count)
-                .since(d.previous)
-                .size(TypeSize::Xl)
-                .build(cx),
-        )
-        .child(
-            RollingNumber::new("rolling-money", d.count * 1.25)
-                .since(d.previous * 1.25)
-                .prefix("$")
-                .decimals(2)
-                .build(cx),
-        )
-        .child(steps(cx))
-        .child(note(s, cx, "count", "Now 1284"));
-    DocPage::of("rolling-number").example(
-        Example::new("rolling-card", "Only what changed rolls", demo)
-            .code("RollingNumber::new(\"total\", s.total).since(s.previous).prefix(\"$\").decimals(2).build(cx)"),
-    )
-}
-
 fn stat(s: &App, cx: &Cx) -> DocPage {
     let d = &s.library.values;
     let labels = delta_labels();
@@ -366,6 +339,18 @@ fn countdown(s: &App, cx: &Cx) -> DocPage {
     DocPage::of("countdown").example(
         Example::new("countdown-card", "Time left", demo)
             .code("Countdown::new(\"left\", \"Ends in\", &s.left, &units)\n    .bind(|s| &mut s.left)\n    .build(cx)"),
+    )
+    .example(
+        Example::new(
+            "countdown-boxes",
+            "A box for each unit",
+            Countdown::new("sale", "Spring sale ends in", &d.left, &time_units())
+                .bind(|s: &mut App| &mut state(s).left)
+                .boxes(true)
+                .ended("The sale has ended")
+                .build(cx),
+        )
+        .code("Countdown::new(\"sale\", \"Spring sale ends in\", &s.left, &units)\n    .bind(|s| &mut s.left)\n    .boxes(true)\n    .ended(\"The sale has ended\")\n    .build(cx)"),
     )
 }
 
@@ -484,7 +469,6 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "middle-truncate" => truncate(s, cx),
         "hash-address" => hash(s, cx),
         "name-list" => names(s, cx),
-        "rolling-number" => rolling(s, cx),
         "countdown" => countdown(s, cx),
         "stat-number" => stat(s, cx),
         _ => return None,

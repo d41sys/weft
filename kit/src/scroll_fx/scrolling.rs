@@ -6,16 +6,10 @@
 
 use std::rc::Rc;
 
-use weft::Path;
-use weft::{
-    Act, Builtin, Cx, El, Key, Rect, Role, ScrollState, Theme, col, el, icon, path, row, text,
-};
+use weft::{Act, Builtin, Cx, El, Key, Role, ScrollState, Theme, col, el, icon, row, text};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
-use crate::look::{
-    Action, Travel, gentle, hover_surface, popover_enter, popover_exit, pressable, scaled,
-    switch_in,
-};
+use crate::look::{Action, Travel, gentle, scaled, switch_in};
 use crate::progress::Spinner;
 use crate::scroll_fx::{finite, length};
 
@@ -700,101 +694,6 @@ impl<S: 'static> ScrollTimeline<S> {
             let read = s.offset.y - top + near + (s.viewport.h - near - end).max(0.0);
             (read / 4.0).round().clamp(0.0, (total / 4.0).round()) * 4.0
         })
-    }
-}
-
-// ---------------------------------------------------------------------------
-// BackToTop
-// ---------------------------------------------------------------------------
-
-/// A round button that shows once a scroll view is down, with a ring that fills as the end
-/// nears, and glides back to the top when pressed.
-pub struct BackToTop {
-    key: Key,
-    label: String,
-    scroll: String,
-    top: Key,
-    offset: f32,
-}
-
-impl BackToTop {
-    /// A button keyed `key`, named `label`, for the scroll view keyed `scroll`, that brings
-    /// the element keyed `top` (the first thing in it) back into view.
-    pub fn new(
-        key: impl Into<Key>,
-        label: impl Into<String>,
-        scroll: impl Into<String>,
-        top: impl Into<Key>,
-    ) -> BackToTop {
-        BackToTop {
-            key: key.into(),
-            label: label.into(),
-            scroll: scroll.into(),
-            top: top.into(),
-            offset: 120.0,
-        }
-    }
-
-    /// How far down, px, before the button shows (120).
-    pub fn offset(mut self, px: f32) -> Self {
-        self.offset = length(px);
-        self
-    }
-
-    /// Builds the button, or an empty element near the top. Place it `absolute` over a corner
-    /// of the view.
-    pub fn build<S: 'static>(self, cx: &Cx) -> El<S> {
-        let Some(state) = cx.scroll(&self.scroll).filter(|s| s.offset.y > self.offset) else {
-            return el().a11y_hidden(true);
-        };
-        let t = cx.theme();
-        let c = &t.colors;
-        let run = (state.content.h - state.viewport.h).max(1.0);
-        let share = finite(state.offset.y / run).clamp(0.0, 1.0);
-        let side = 40.0;
-        let ring = |share: f32, ink| {
-            let width = 2.0;
-            let mut circle = Path::new();
-            circle.arc(
-                weft::Point::new(side * 0.5, side * 0.5),
-                (side - width) * 0.5,
-                (side - width) * 0.5,
-                -std::f32::consts::FRAC_PI_2,
-                std::f32::consts::TAU,
-            );
-            path(circle)
-                .view_box(Rect::new(0.0, 0.0, side, side))
-                .size(side, side)
-                .path_stroke(ink, width)
-                .trim(0.0, share)
-                .absolute()
-                .left(-1.0)
-                .top(-1.0)
-                .a11y_hidden(true)
-        };
-        let top = self.top;
-        pressable(t, row(), false)
-            .key(self.key)
-            .size(side, side)
-            .center()
-            .radius(t.radii.pill)
-            .fill(c.overlay)
-            .border(1.0, c.line)
-            .hover_fill(hover_surface(t, c.overlay))
-            .role(Role::Button)
-            .label(self.label)
-            .value_text(cx.percent(f64::from(share), 0))
-            .on_press_with(move |_: &mut S, a: &mut Act| a.glide_into_view(top.clone()))
-            .child(ring(1.0, c.line))
-            .child(ring(share, c.accent))
-            .child(
-                icon(Builtin::ArrowUp)
-                    .size(18.0)
-                    .color(c.text_strong)
-                    .into(),
-            )
-            .enter(popover_enter(t))
-            .exit(popover_exit(t))
     }
 }
 

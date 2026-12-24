@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="591 components"
+   text @29,53,214,16 t="579 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,1042
-   navigation #nav @21,133,230,1788 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,940
+   navigation #nav @21,133,230,1686 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -57,8 +57,8 @@ generic @0,0,1100,900
     button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
      text @31,537,188,16 t="Sliders & dials"
      image @227,538,14,14 deco
-    generic #nav:group:sliders:wrap @21,563,230,746
-     generic #nav:group:sliders:body @21,563,230,746
+    generic #nav:group:sliders:wrap @21,563,230,644
+     generic #nav:group:sliders:body @21,563,230,644
       link #nav:/sliders/slider @21,563,230,32 lb="Slider" tab
        text @47,571,194,16 t="Slider"
       link #nav:/sliders/range-slider @21,597,230,32 lb="RangeSlider" tab
@@ -81,96 +81,90 @@ generic @0,0,1100,900
        text @47,877,194,16 t="VerticalFader"
       link #nav:/sliders/equalizer @21,903,230,32 lb="Equalizer" tab
        text @47,911,194,16 t="Equalizer"
-      link #nav:/sliders/equalizer-bands @21,937,230,32 lb="EqualizerBands" tab
-       text @47,945,194,16 t="EqualizerBands"
-      link #nav:/sliders/knob @21,971,230,32 lb="Knob" tab
-       text @47,979,194,16 t="Knob"
-      link #nav:/sliders/angle-slider @21,1005,230,32 lb="AngleSlider" tab
-       text @47,1013,194,16 t="AngleSlider"
-      link #nav:/sliders/angle-picker @21,1039,230,32 lb="AnglePicker" tab
-       text @47,1047,194,16 t="AnglePicker"
-      link #nav:/sliders/arc-slider @21,1073,230,32 lb="ArcSlider" tab
-       text @47,1081,194,16 t="ArcSlider"
-      link #nav:/sliders/thermostat @21,1107,230,32 lb="Thermostat" tab
-       text @47,1115,194,16 t="Thermostat"
-      link #nav:/sliders/compass @21,1141,230,32 lb="Compass" tab
-       text @47,1149,194,16 t="Compass"
-      link #nav:/sliders/xy-pad @21,1175,230,32 lb="XyPad" tab
-       text @47,1183,194,16 t="XyPad"
-      link #nav:/sliders/joy-pad @21,1209,230,32 lb="JoyPad" tab
-       text @47,1217,194,16 t="JoyPad"
-      link #nav:/sliders/curve-editor @21,1243,230,32 lb="CurveEditor" tab
-       text @47,1251,194,16 t="CurveEditor"
-      link #nav:/sliders/easing-editor @21,1277,230,32 lb="EasingEditor" tab
-       text @47,1285,194,16 t="EasingEditor"
-    button #nav:group:colour @21,1311,230,32 lb="Colour" tab
-     text @31,1319,188,16 t="Colour"
-     image @227,1320,14,14 deco
-    generic #nav:group:colour:wrap @21,1345,230,0
-    button #nav:group:lists @21,1347,230,32 lb="Lists & tables" tab
-     text @31,1355,188,16 t="Lists & tables"
-     image @227,1356,14,14 deco
-    generic #nav:group:lists:wrap @21,1381,230,0
-    button #nav:group:figures @21,1383,230,32 lb="Figures & meters" tab
-     text @31,1391,188,16 t="Figures & meters"
-     image @227,1392,14,14 deco
-    generic #nav:group:figures:wrap @21,1417,230,0
-    button #nav:group:charts @21,1419,230,32 lb="Charts" tab
-     text @31,1427,188,16 t="Charts"
-     image @227,1428,14,14 deco
-    generic #nav:group:charts:wrap @21,1453,230,0
-    button #nav:group:media @21,1455,230,32 lb="Media & files" tab
-     text @31,1463,188,16 t="Media & files"
-     image @227,1464,14,14 deco
-    generic #nav:group:media:wrap @21,1489,230,0
-    button #nav:group:people @21,1491,230,32 lb="People & social" tab
-     text @31,1499,188,16 t="People & social"
-     image @227,1500,14,14 deco
-    generic #nav:group:people:wrap @21,1525,230,0
-    button #nav:group:chat-ai @21,1527,230,32 lb="Chat & AI" tab
-     text @31,1535,188,16 t="Chat & AI"
-     image @227,1536,14,14 deco
-    generic #nav:group:chat-ai:wrap @21,1561,230,0
-    button #nav:group:developer @21,1563,230,32 lb="Developer tools" tab
-     text @31,1571,188,16 t="Developer tools"
-     image @227,1572,14,14 deco
-    generic #nav:group:developer:wrap @21,1597,230,0
-    button #nav:group:editors @21,1599,230,32 lb="Editors & maps" tab
-     text @31,1607,188,16 t="Editors & maps"
-     image @227,1608,14,14 deco
-    generic #nav:group:editors:wrap @21,1633,230,0
-    button #nav:group:commerce @21,1635,230,32 lb="Commerce" tab
-     text @31,1643,188,16 t="Commerce"
-     image @227,1644,14,14 deco
-    generic #nav:group:commerce:wrap @21,1669,230,0
-    button #nav:group:page-sections @21,1671,230,32 lb="Page sections" tab
-     text @31,1679,188,16 t="Page sections"
-     image @227,1680,14,14 deco
-    generic #nav:group:page-sections:wrap @21,1705,230,0
-    button #nav:group:app-screens @21,1707,230,32 lb="App screens" tab
-     text @31,1715,188,16 t="App screens"
-     image @227,1716,14,14 deco
-    generic #nav:group:app-screens:wrap @21,1741,230,0
-    button #nav:group:devices @21,1743,230,32 lb="Devices" tab
-     text @31,1751,188,16 t="Devices"
-     image @227,1752,14,14 deco
-    generic #nav:group:devices:wrap @21,1777,230,0
-    button #nav:group:scrolling @21,1779,230,32 lb="Scrolling" tab
-     text @31,1787,188,16 t="Scrolling"
-     image @227,1788,14,14 deco
-    generic #nav:group:scrolling:wrap @21,1813,230,0
-    button #nav:group:motion @21,1815,230,32 lb="Motion & 3D" tab
-     text @31,1823,188,16 t="Motion & 3D"
-     image @227,1824,14,14 deco
-    generic #nav:group:motion:wrap @21,1849,230,0
-    button #nav:group:effects @21,1851,230,32 lb="Effects" tab
-     text @31,1859,188,16 t="Effects"
-     image @227,1860,14,14 deco
-    generic #nav:group:effects:wrap @21,1885,230,0
-    button #nav:group:engine @21,1887,230,32 lb="Engine" tab
-     text @31,1895,188,16 t="Engine"
-     image @227,1896,14,14 deco
-    generic #nav:group:engine:wrap @21,1921,230,0
+      link #nav:/sliders/knob @21,937,230,32 lb="Knob" tab
+       text @47,945,194,16 t="Knob"
+      link #nav:/sliders/angle-slider @21,971,230,32 lb="AngleSlider" tab
+       text @47,979,194,16 t="AngleSlider"
+      link #nav:/sliders/arc-slider @21,1005,230,32 lb="ArcSlider" tab
+       text @47,1013,194,16 t="ArcSlider"
+      link #nav:/sliders/thermostat @21,1039,230,32 lb="Thermostat" tab
+       text @47,1047,194,16 t="Thermostat"
+      link #nav:/sliders/compass @21,1073,230,32 lb="Compass" tab
+       text @47,1081,194,16 t="Compass"
+      link #nav:/sliders/xy-pad @21,1107,230,32 lb="XyPad" tab
+       text @47,1115,194,16 t="XyPad"
+      link #nav:/sliders/joy-pad @21,1141,230,32 lb="JoyPad" tab
+       text @47,1149,194,16 t="JoyPad"
+      link #nav:/sliders/curve-editor @21,1175,230,32 lb="CurveEditor" tab
+       text @47,1183,194,16 t="CurveEditor"
+    button #nav:group:colour @21,1209,230,32 lb="Colour" tab
+     text @31,1217,188,16 t="Colour"
+     image @227,1218,14,14 deco
+    generic #nav:group:colour:wrap @21,1243,230,0
+    button #nav:group:lists @21,1245,230,32 lb="Lists & tables" tab
+     text @31,1253,188,16 t="Lists & tables"
+     image @227,1254,14,14 deco
+    generic #nav:group:lists:wrap @21,1279,230,0
+    button #nav:group:figures @21,1281,230,32 lb="Figures & meters" tab
+     text @31,1289,188,16 t="Figures & meters"
+     image @227,1290,14,14 deco
+    generic #nav:group:figures:wrap @21,1315,230,0
+    button #nav:group:charts @21,1317,230,32 lb="Charts" tab
+     text @31,1325,188,16 t="Charts"
+     image @227,1326,14,14 deco
+    generic #nav:group:charts:wrap @21,1351,230,0
+    button #nav:group:media @21,1353,230,32 lb="Media & files" tab
+     text @31,1361,188,16 t="Media & files"
+     image @227,1362,14,14 deco
+    generic #nav:group:media:wrap @21,1387,230,0
+    button #nav:group:people @21,1389,230,32 lb="People & social" tab
+     text @31,1397,188,16 t="People & social"
+     image @227,1398,14,14 deco
+    generic #nav:group:people:wrap @21,1423,230,0
+    button #nav:group:chat-ai @21,1425,230,32 lb="Chat & AI" tab
+     text @31,1433,188,16 t="Chat & AI"
+     image @227,1434,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1459,230,0
+    button #nav:group:developer @21,1461,230,32 lb="Developer tools" tab
+     text @31,1469,188,16 t="Developer tools"
+     image @227,1470,14,14 deco
+    generic #nav:group:developer:wrap @21,1495,230,0
+    button #nav:group:editors @21,1497,230,32 lb="Editors & maps" tab
+     text @31,1505,188,16 t="Editors & maps"
+     image @227,1506,14,14 deco
+    generic #nav:group:editors:wrap @21,1531,230,0
+    button #nav:group:commerce @21,1533,230,32 lb="Commerce" tab
+     text @31,1541,188,16 t="Commerce"
+     image @227,1542,14,14 deco
+    generic #nav:group:commerce:wrap @21,1567,230,0
+    button #nav:group:page-sections @21,1569,230,32 lb="Page sections" tab
+     text @31,1577,188,16 t="Page sections"
+     image @227,1578,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1603,230,0
+    button #nav:group:app-screens @21,1605,230,32 lb="App screens" tab
+     text @31,1613,188,16 t="App screens"
+     image @227,1614,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1639,230,0
+    button #nav:group:devices @21,1641,230,32 lb="Devices" tab
+     text @31,1649,188,16 t="Devices"
+     image @227,1650,14,14 deco
+    generic #nav:group:devices:wrap @21,1675,230,0
+    button #nav:group:scrolling @21,1677,230,32 lb="Scrolling" tab
+     text @31,1685,188,16 t="Scrolling"
+     image @227,1686,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1711,230,0
+    button #nav:group:motion @21,1713,230,32 lb="Motion & 3D" tab
+     text @31,1721,188,16 t="Motion & 3D"
+     image @227,1722,14,14 deco
+    generic #nav:group:motion:wrap @21,1747,230,0
+    button #nav:group:effects @21,1749,230,32 lb="Effects" tab
+     text @31,1757,188,16 t="Effects"
+     image @227,1758,14,14 deco
+    generic #nav:group:effects:wrap @21,1783,230,0
+    button #nav:group:engine @21,1785,230,32 lb="Engine" tab
+     text @31,1793,188,16 t="Engine"
+     image @227,1794,14,14 deco
+    generic #nav:group:engine:wrap @21,1819,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Sliders & dials / XyPad"

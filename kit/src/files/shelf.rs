@@ -1,6 +1,6 @@
 //! Things kept: a file's leaf ([`FileIcon`]), a file and how far it has got ([`FileCard`],
-//! [`UploadQueue`]), what is attached ([`AttachmentList`]), a folder ([`FolderCard`]) and how
-//! full the place is ([`StorageBar`]).
+//! [`UploadQueue`]), what is attached ([`AttachmentList`]) and a folder
+//! ([`FolderCard`]).
 
 use std::rc::Rc;
 
@@ -19,7 +19,7 @@ use crate::look::{
     reveal_slip,
 };
 use crate::progress::ProgressBar;
-use crate::values::{FileUnits, MiddleTruncate, file_size_parts};
+use crate::values::{FileUnits, MiddleTruncate};
 
 // ---- A file's leaf ----
 
@@ -619,7 +619,7 @@ impl<S: 'static> UploadQueue<S> {
                 .w_full(),
         );
         for file in self.files {
-            let size = size_words(cx, file.bytes, &self.labels.units);
+            let size = self.labels.units.words(cx, file.bytes);
             let state = match &file.state {
                 UploadState::Queued => FileState::Queued,
                 UploadState::Uploading => FileState::Uploading(file.share()),
@@ -645,10 +645,4 @@ impl<S: 'static> UploadQueue<S> {
         }
         root
     }
-}
-
-/// `bytes` in the app's units, as the kit's file sizes are written.
-pub(super) fn size_words(cx: &Cx, bytes: u64, units: &FileUnits) -> String {
-    let (value, unit, decimals) = file_size_parts(bytes, false);
-    format!("{} {}", cx.number(value, decimals), units.0[unit])
 }

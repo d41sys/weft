@@ -5,7 +5,7 @@
 //! dragged ([`SwipeActions`], [`SwipeDeck`], [`SwipeConfirm`], [`PullToRefresh`],
 //! [`DragDismiss`]); views that act out their own scrolling ([`StickyStack`], [`SectionStack`],
 //! [`ParallaxLayers`], [`ZoomReveal`], [`FooterReveal`], [`ScrollStory`], [`ScrollTimeline`],
-//! [`BackToTop`], [`InfiniteLoader`]); and things that answer the pointer ([`Magnetic`],
+//! [`InfiniteLoader`]); and things that answer the pointer ([`Magnetic`],
 //! [`CursorSpotlight`], [`CursorSparks`], [`CursorFollower`], [`Magnifier`], [`ImageTrail`],
 //! [`ScratchCard`]).
 //!
@@ -27,7 +27,7 @@ pub use pointer::{
     ScratchCard, ScratchModel, TrailModel,
 };
 pub use scrolling::{
-    BackToTop, FooterReveal, InfiniteLoader, LoaderLabels, LoaderState, ParallaxLayers, ScrollSpot,
+    FooterReveal, InfiniteLoader, LoaderLabels, LoaderState, ParallaxLayers, ScrollSpot,
     ScrollStory, ScrollTimeline, SectionStack, StickyStack, ZoomReveal,
 };
 pub use swipe::{

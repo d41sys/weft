@@ -1,297 +1,26 @@
 //! Signature kinetic, motion-first, and agent visualization components:
-//! [`DynamicIsland`], [`AnimatedBeam`], [`AgentFleet`], [`CostWaterfall`],
+//! [`AnimatedBeam`], [`AgentFleet`], [`CostWaterfall`],
 //! [`GuardrailFunnel`], [`BorderBeamCard`], and [`InteractiveGrid`].
 
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, ColorExt, Cx, El, Family, Key, Path, Point, Rect, Role, TextAlign,
-    col, el, icon, path, row, text,
+    Act, Align, Builtin, Color, Cx, El, Family, Key, Path, Point, Rect, Role, TextAlign, col, el,
+    icon, path, row, text,
 };
 
-use crate::button::ButtonSize;
 use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, Press, Pressing, expand_spring, held, hover, hover_selected, ink_on_fill,
-    mark_in, pressable, quick, selected_fill, tone_color, tone_ink, tone_on_surface, tone_tint,
+    Action, Handler, held, hover, hover_selected, mark_in, pressable, quick, selected_fill,
+    tone_color, tone_ink, tone_tint,
 };
 use crate::progress::ProgressBar;
-use crate::segment_track::{Segment, SegmentTrack};
-use crate::status_indicator::StatusIndicator;
 use crate::tag::Tag;
 
 // ---------------------------------------------------------------------------
-// 1. DynamicIsland (Morphing 3-State Spring Pill)
-// ---------------------------------------------------------------------------
-
-/// Morphing expansion state of a [`DynamicIsland`].
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum IslandState {
-    /// Minimal ambient pill (`status dot + title + compact metric`).
-    #[default]
-    Compact,
-    /// Medium live-activity strip with progress bar & quick toggle.
-    Activity,
-    /// Full interactive card with detail copy, progress, and action buttons.
-    Expanded,
-}
-
-impl IslandState {
-    /// Cycles to the next state (`Compact -> Activity -> Expanded -> Compact`).
-    pub fn next(self) -> IslandState {
-        match self {
-            IslandState::Compact => IslandState::Activity,
-            IslandState::Activity => IslandState::Expanded,
-            IslandState::Expanded => IslandState::Compact,
-        }
-    }
-}
-
-/// Morphing Dynamic Island pill that transitions smoothly with
-/// spring physics across [`IslandState::Compact`], [`IslandState::Activity`], and
-/// [`IslandState::Expanded`].
-pub struct DynamicIsland<S> {
-    key: Key,
-    state: IslandState,
-    title: String,
-    subtitle: String,
-    metric: String,
-    progress: f32,
-    tone: Tone,
-    on_state: Option<Handler<S, IslandState>>,
-    on_action: Option<Action<S>>,
-}
-
-impl<S: 'static> DynamicIsland<S> {
-    /// Creates a Dynamic Island in `state`.
-    pub fn new(
-        key: impl Into<Key>,
-        state: IslandState,
-        title: impl Into<String>,
-        subtitle: impl Into<String>,
-        metric: impl Into<String>,
-    ) -> DynamicIsland<S> {
-        DynamicIsland {
-            key: key.into(),
-            state,
-            title: title.into(),
-            subtitle: subtitle.into(),
-            metric: metric.into(),
-            progress: 0.68,
-            tone: Tone::Success,
-            on_state: None,
-            on_action: None,
-        }
-    }
-
-    /// Sets live activity progress (`0.0..=1.0`).
-    pub fn progress(mut self, ratio: f32) -> Self {
-        self.progress = ratio.clamp(0.0, 1.0);
-        self
-    }
-
-    /// Sets semantic status tone.
-    pub fn tone(mut self, tone: Tone) -> Self {
-        self.tone = tone;
-        self
-    }
-
-    /// Called with the requested [`IslandState`].
-    pub fn on_state(mut self, f: impl Fn(&mut S, &mut Act, IslandState) + 'static) -> Self {
-        self.on_state = Some(Rc::new(f));
-        self
-    }
-
-    /// Called when the expanded primary action button is pressed.
-    pub fn on_action(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
-        self.on_action = Some(Rc::new(f));
-        self
-    }
-
-    /// Builds the Dynamic Island element.
-    pub fn build(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let dark = t.scheme.is_dark();
-        let pill_bg = if dark {
-            Color::rgba8(14, 14, 17, 255)
-        } else {
-            Color::rgba8(20, 20, 24, 255)
-        };
-        let pill_border = Color::rgba8(255, 255, 255, if dark { 28 } else { 36 });
-        let fg = Color::WHITE;
-        let fg_muted = Color::rgba8(255, 255, 255, 165);
-        // The pill is dark in both schemes, so its tone comes from the pill, not the theme's
-        // page: a near-black accent would vanish on it.
-        let dot_col = tone_on_surface(t, self.tone, pill_bg);
-
-        let (target_w, radius) = match self.state {
-            IslandState::Compact => (214.0, 18.0),
-            IslandState::Activity => (310.0, 20.0),
-            IslandState::Expanded => (360.0, 22.0),
-        };
-
-        let mut header = row()
-            .w_full()
-            .align(Align::Center)
-            .gap(8.0)
-            .child(
-                StatusIndicator::tone(self.tone)
-                    .color(dot_col)
-                    .dot_only()
-                    .build(cx),
-            )
-            .child(
-                text(self.title.clone())
-                    .font_size(t.text.sm.size)
-                    .weight(t.text.weight.semibold)
-                    .color(fg)
-                    .grow(1.0),
-            )
-            .child(
-                text(self.metric)
-                    .family(Family::Mono)
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.semibold)
-                    .color(dot_col),
-            );
-
-        if self.state != IslandState::Compact {
-            let mut close_btn = row()
-                .key(format!("{}:collapse", self.key))
-                .role(Role::Button)
-                .press(t, Press::Standard)
-                .label("Collapse island")
-                .size(20.0, 20.0)
-                .center()
-                .radius(10.0)
-                .fill(Color::WHITE.with_alpha(0.10))
-                .hover_fill(Color::WHITE.with_alpha(0.18))
-                .animate(quick(t))
-                .child(icon(Builtin::Shrink).size(11.0).color(fg).into());
-            if let Some(cb) = &self.on_state {
-                let f = Rc::clone(cb);
-                close_btn = close_btn.on_press_with(move |s, a| f(s, a, IslandState::Compact));
-            }
-            header = header.child(pressable(t, close_btn, false).focus_ring(Color::TRANSPARENT));
-        }
-
-        let mut island = col()
-            .key(format!("{}:pill", self.key))
-            .w(target_w)
-            .pad_xy(
-                14.0,
-                if self.state == IslandState::Compact {
-                    9.0
-                } else {
-                    12.0
-                },
-            )
-            .gap(if self.state == IslandState::Compact {
-                0.0
-            } else {
-                10.0
-            })
-            .fill(pill_bg)
-            .border(1.0, pill_border)
-            .radius(radius)
-            .animate(expand_spring())
-            .child(header);
-
-        if self.state == IslandState::Activity || self.state == IslandState::Expanded {
-            island = island.child(
-                ProgressBar::new(format!("{}:progress", self.key), self.title.clone())
-                    .value(Some(f64::from(self.progress)))
-                    .tone(self.tone)
-                    .colors(dot_col, dot_col.with_alpha(0.24))
-                    .build(cx)
-                    .w_full(),
-            );
-        }
-
-        if self.state == IslandState::Expanded {
-            // Hand-built: the island is a fixed dark pill in both schemes, so the
-            // theme-ink Primary button would vanish against it in light mode.
-            let mut act_btn = row()
-                .key(format!("{}:act", self.key))
-                .role(Role::Button)
-                .press(t, Press::Standard)
-                .label("Inspect build")
-                .h(26.0)
-                .pad_xy(10.0, 0.0)
-                .center()
-                .radius(t.radii.pill)
-                .fill(dot_col)
-                .hover_fill(dot_col.mix(pill_bg, 0.14))
-                .animate(quick(t))
-                .child(
-                    text("Inspect")
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(ink_on_fill(dot_col)),
-                );
-            if let Some(cb) = self.on_action {
-                act_btn = act_btn.on_press_with(move |s, a| cb(s, a));
-            }
-            island = island.child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(t.spacing.s2)
-                    .child(
-                        text(self.subtitle)
-                            .font_size(t.text.xs.size)
-                            .color(fg_muted)
-                            .grow(1.0),
-                    )
-                    .child(pressable(t, act_btn, false)),
-            );
-        }
-
-        // Mode switcher beneath the island so users can morph directly between all 3 states
-        let states = [
-            (IslandState::Compact, "Compact"),
-            (IslandState::Activity, "Activity"),
-            (IslandState::Expanded, "Expanded"),
-        ];
-        let mut switcher = SegmentTrack::new(format!("{}:states", self.key), "Island state")
-            .role(Role::TabList)
-            .size(ButtonSize::XSmall)
-            .equal(false)
-            .selected(states.iter().position(|(st, _)| *st == self.state));
-        for (_, lbl) in states {
-            switcher = switcher.segment(Segment::new(lbl));
-        }
-        let switcher = switcher.build_with(cx, |i, cell| {
-            let (st, lbl) = states[i];
-            let mut cell = cell
-                .key(format!("{}:st:{st:?}", self.key))
-                .role(Role::Tab)
-                .label(lbl)
-                .selected(self.state == st)
-                .focusable();
-            if let Some(cb) = &self.on_state {
-                let f = Rc::clone(cb);
-                cell = cell.on_press_with(move |s, a| f(s, a, st));
-            }
-            cell
-        });
-
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Dynamic Island")
-            .w_full()
-            .align(Align::Center)
-            .gap(12.0)
-            .child(island)
-            .child(switcher)
-    }
-}
-
-// ---------------------------------------------------------------------------
-// 2. AnimatedBeam (GPU Curved Integration Beam Hub)
+// AnimatedBeam (GPU Curved Integration Beam Hub)
 // ---------------------------------------------------------------------------
 
 /// Samples a smooth horizontal S-curve (`from -> to`) into `steps + 1` points for GPU path
@@ -504,7 +233,7 @@ impl AnimatedBeam {
 }
 
 // ---------------------------------------------------------------------------
-// 3. AgentFleet (Multi-Agent Execution Monitor)
+// AgentFleet (Multi-Agent Execution Monitor)
 // ---------------------------------------------------------------------------
 
 /// Execution state of one worker in an [`AgentFleet`].
@@ -722,7 +451,7 @@ impl<S: 'static> AgentFleet<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 4. CostWaterfall (LLM Execution Cost & Token Breakdown)
+// CostWaterfall (LLM Execution Cost & Token Breakdown)
 // ---------------------------------------------------------------------------
 
 /// One cost segment in a [`CostWaterfall`].
@@ -860,7 +589,7 @@ impl CostWaterfall {
 }
 
 // ---------------------------------------------------------------------------
-// 5. GuardrailFunnel (AI Safety & Policy Evaluation Gates)
+// GuardrailFunnel (AI Safety & Policy Evaluation Gates)
 // ---------------------------------------------------------------------------
 
 /// One policy gate inside a [`GuardrailFunnel`].
@@ -1054,7 +783,7 @@ impl GuardrailFunnel {
 }
 
 // ---------------------------------------------------------------------------
-// 6. BorderBeamCard (Spotlight Card)
+// BorderBeamCard (Spotlight Card)
 // ---------------------------------------------------------------------------
 
 /// High-craft spotlight card with luminous top accent beam, icon tile, KPI value,
@@ -1180,7 +909,7 @@ impl<S: 'static> BorderBeamCard<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 7. InteractiveGrid (Interactive Tile Matrix)
+// InteractiveGrid (Interactive Tile Matrix)
 // ---------------------------------------------------------------------------
 
 /// Computes Manhattan distance between two cells in a grid of `cols` columns.
@@ -1297,13 +1026,6 @@ impl<S: 'static> InteractiveGrid<S> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn island_state_cycles_through_all_three_modes() {
-        assert_eq!(IslandState::Compact.next(), IslandState::Activity);
-        assert_eq!(IslandState::Activity.next(), IslandState::Expanded);
-        assert_eq!(IslandState::Expanded.next(), IslandState::Compact);
-    }
 
     #[test]
     fn beam_curve_points_match_exact_endpoints() {

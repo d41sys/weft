@@ -2,7 +2,7 @@ generic @0,0,1140,1348
  generic @880,12,248,1324
   generic @889,21,230,52
    heading @897,25,214,26 t="weft"
-   text @897,53,214,16 t="591 components"
+   text @897,53,214,16 t="579 components"
   search #search @889,85,230,36 lb="Search components"
    generic #search:leading @1087,89,28,28
     image @1094,96,14,14 deco

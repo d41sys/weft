@@ -2,14 +2,14 @@ generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="591 components"
+   text @29,53,214,16 t="579 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,2668
-   navigation #nav @21,133,230,3414 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2600
+   navigation #nav @21,133,230,3346 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -173,8 +173,8 @@ generic @0,0,1100,900 hov
     button #nav:group:scrolling @21,2015,230,32 lb="Scrolling" tab
      text @31,2023,188,16 t="Scrolling"
      image @227,2024,14,14 deco
-    generic #nav:group:scrolling:wrap @21,2049,230,644
-     generic #nav:group:scrolling:body @21,2049,230,644
+    generic #nav:group:scrolling:wrap @21,2049,230,610
+     generic #nav:group:scrolling:body @21,2049,230,610
       link #nav:/scrolling/scroller @21,2049,230,32 lb="Scroller" tab
        text @47,2057,194,16 t="Scroller"
       link #nav:/scrolling/carousel @21,2083,230,32 lb="Carousel" tab
@@ -195,81 +195,77 @@ generic @0,0,1100,900 hov
        text @47,2329,194,16 t="ScrollProgress"
       link #nav:/scrolling/scroll-to-top @21,2355,230,32 lb="ScrollToTop" tab
        text @47,2363,194,16 t="ScrollToTop"
-      link #nav:/scrolling/back-to-top @21,2389,230,32 lb="BackToTop" tab
-       text @47,2397,194,16 t="BackToTop"
-      link #nav:/scrolling/reveal-fx @21,2423,230,32 lb="RevealFx" tab
-       text @47,2431,194,16 t="RevealFx"
-      link #nav:/scrolling/scroll-story @21,2457,230,32 lb="ScrollStory" tab
-       text @47,2465,194,16 t="ScrollStory"
-      link #nav:/scrolling/scroll-timeline @21,2491,230,32 lb="ScrollTimeline" tab
-       text @47,2499,194,16 t="ScrollTimeline"
-      link #nav:/scrolling/sticky-stack @21,2525,230,32 lb="StickyStack" tab
-       text @47,2533,194,16 t="StickyStack"
-      link #nav:/scrolling/section-stack @21,2559,230,32 lb="SectionStack" tab
-       text @47,2567,194,16 t="SectionStack"
-      link #nav:/scrolling/parallax-layers @21,2593,230,32 lb="ParallaxLayers" tab
-       text @47,2601,194,16 t="ParallaxLayers"
-      link #nav:/scrolling/zoom-reveal @21,2627,230,32 lb="ZoomReveal" tab
-       text @47,2635,194,16 t="ZoomReveal"
-      link #nav:/scrolling/footer-reveal @21,2661,230,32 lb="FooterReveal" tab
-       text @47,2669,194,16 t="FooterReveal"
-    button #nav:group:motion @21,2695,230,32 lb="Motion & 3D" tab
-     text @31,2703,188,16 t="Motion & 3D"
-     image @227,2704,14,14 deco
-    generic #nav:group:motion:wrap @21,2729,230,746
-     generic #nav:group:motion:body @21,2729,230,746
-      link #nav:/motion/animation @21,2729,230,32 lb="Animation" tab
-       text @47,2737,194,16 t="Animation"
-      link #nav:/motion/moving-icon @21,2763,230,32 lb="MovingIcon" tab
-       text @47,2771,194,16 t="MovingIcon"
-      link #nav:/motion/card-stack @21,2797,230,32 lb="CardStack" tab
-       text @47,2805,194,16 t="CardStack"
-      link #nav:/motion/swipe-deck @21,2831,230,32 lb="SwipeDeck" tab
-       text @47,2839,194,16 t="SwipeDeck"
-      link #nav:/motion/flip-card @21,2865,230,32 lb="FlipCard" tab
-       text @47,2873,194,16 t="FlipCard"
-      link #nav:/motion/flip-fx @21,2899,230,32 lb="FlipFx" tab
-       text @47,2907,194,16 t="FlipFx"
-      link #nav:/motion/tilt-fx @21,2933,230,32 lb="TiltFx" tab
-       text @47,2941,194,16 t="TiltFx"
-      link #nav:/motion/magnetic @21,2967,230,32 lb="Magnetic" tab
-       text @47,2975,194,16 t="Magnetic"
-      link #nav:/motion/book @21,3001,230,32 lb="Book" tab
-       text @47,3009,194,16 t="Book"
-      link #nav:/motion/ring3d @21,3035,230,32 lb="Ring3d" tab
-       text @47,3043,194,16 t="Ring3d"
-      link #nav:/motion/cover-flow @21,3069,230,32 lb="CoverFlow" tab
-       text @47,3077,194,16 t="CoverFlow"
-      link #nav:/motion/helix3d @21,3103,230,32 lb="Helix3d" tab
-       text @47,3111,194,16 t="Helix3d"
-      link #nav:/motion/corridor @21,3137,230,32 lb="Corridor" tab
-       text @47,3145,194,16 t="Corridor"
-      link #nav:/motion/wall3d @21,3171,230,32 lb="Wall3d" tab
-       text @47,3179,194,16 t="Wall3d"
-      link #nav:/motion/panorama-view @21,3205,230,32 lb="PanoramaView" tab
-       text @47,3213,194,16 t="PanoramaView"
-      link #nav:/motion/cube3d @21,3239,230,32 lb="Cube3d" tab
-       text @47,3247,194,16 t="Cube3d"
-      link #nav:/motion/coin3d @21,3273,230,32 lb="Coin3d" tab
-       text @47,3281,194,16 t="Coin3d"
-      link #nav:/motion/dice3d @21,3307,230,32 lb="Dice3d" tab
-       text @47,3315,194,16 t="Dice3d"
-      link #nav:/motion/orbits @21,3341,230,32 lb="Orbits" tab
-       text @47,3349,194,16 t="Orbits"
-      link #nav:/motion/orbit-diagram @21,3375,230,32 lb="OrbitDiagram" tab
-       text @47,3383,194,16 t="OrbitDiagram"
-      link #nav:/motion/pull-cord @21,3409,230,32 lb="PullCord" tab
-       text @47,3417,194,16 t="PullCord"
-      link #nav:/motion/scratch-card @21,3443,230,32 lb="ScratchCard" tab
-       text @47,3451,194,16 t="ScratchCard"
-    button #nav:group:effects @21,3477,230,32 lb="Effects" tab
-     text @31,3485,188,16 t="Effects"
-     image @227,3486,14,14 deco
-    generic #nav:group:effects:wrap @21,3511,230,0
-    button #nav:group:engine @21,3513,230,32 lb="Engine" tab
-     text @31,3521,188,16 t="Engine"
-     image @227,3522,14,14 deco
-    generic #nav:group:engine:wrap @21,3547,230,0
+      link #nav:/scrolling/reveal-fx @21,2389,230,32 lb="RevealFx" tab
+       text @47,2397,194,16 t="RevealFx"
+      link #nav:/scrolling/scroll-story @21,2423,230,32 lb="ScrollStory" tab
+       text @47,2431,194,16 t="ScrollStory"
+      link #nav:/scrolling/scroll-timeline @21,2457,230,32 lb="ScrollTimeline" tab
+       text @47,2465,194,16 t="ScrollTimeline"
+      link #nav:/scrolling/sticky-stack @21,2491,230,32 lb="StickyStack" tab
+       text @47,2499,194,16 t="StickyStack"
+      link #nav:/scrolling/section-stack @21,2525,230,32 lb="SectionStack" tab
+       text @47,2533,194,16 t="SectionStack"
+      link #nav:/scrolling/parallax-layers @21,2559,230,32 lb="ParallaxLayers" tab
+       text @47,2567,194,16 t="ParallaxLayers"
+      link #nav:/scrolling/zoom-reveal @21,2593,230,32 lb="ZoomReveal" tab
+       text @47,2601,194,16 t="ZoomReveal"
+      link #nav:/scrolling/footer-reveal @21,2627,230,32 lb="FooterReveal" tab
+       text @47,2635,194,16 t="FooterReveal"
+    button #nav:group:motion @21,2661,230,32 lb="Motion & 3D" tab
+     text @31,2669,188,16 t="Motion & 3D"
+     image @227,2670,14,14 deco
+    generic #nav:group:motion:wrap @21,2695,230,712
+     generic #nav:group:motion:body @21,2695,230,712
+      link #nav:/motion/animation @21,2695,230,32 lb="Animation" tab
+       text @47,2703,194,16 t="Animation"
+      link #nav:/motion/moving-icon @21,2729,230,32 lb="MovingIcon" tab
+       text @47,2737,194,16 t="MovingIcon"
+      link #nav:/motion/card-stack @21,2763,230,32 lb="CardStack" tab
+       text @47,2771,194,16 t="CardStack"
+      link #nav:/motion/swipe-deck @21,2797,230,32 lb="SwipeDeck" tab
+       text @47,2805,194,16 t="SwipeDeck"
+      link #nav:/motion/flip-fx @21,2831,230,32 lb="FlipFx" tab
+       text @47,2839,194,16 t="FlipFx"
+      link #nav:/motion/tilt-fx @21,2865,230,32 lb="TiltFx" tab
+       text @47,2873,194,16 t="TiltFx"
+      link #nav:/motion/magnetic @21,2899,230,32 lb="Magnetic" tab
+       text @47,2907,194,16 t="Magnetic"
+      link #nav:/motion/book @21,2933,230,32 lb="Book" tab
+       text @47,2941,194,16 t="Book"
+      link #nav:/motion/ring3d @21,2967,230,32 lb="Ring3d" tab
+       text @47,2975,194,16 t="Ring3d"
+      link #nav:/motion/cover-flow @21,3001,230,32 lb="CoverFlow" tab
+       text @47,3009,194,16 t="CoverFlow"
+      link #nav:/motion/helix3d @21,3035,230,32 lb="Helix3d" tab
+       text @47,3043,194,16 t="Helix3d"
+      link #nav:/motion/corridor @21,3069,230,32 lb="Corridor" tab
+       text @47,3077,194,16 t="Corridor"
+      link #nav:/motion/wall3d @21,3103,230,32 lb="Wall3d" tab
+       text @47,3111,194,16 t="Wall3d"
+      link #nav:/motion/panorama-view @21,3137,230,32 lb="PanoramaView" tab
+       text @47,3145,194,16 t="PanoramaView"
+      link #nav:/motion/cube3d @21,3171,230,32 lb="Cube3d" tab
+       text @47,3179,194,16 t="Cube3d"
+      link #nav:/motion/coin3d @21,3205,230,32 lb="Coin3d" tab
+       text @47,3213,194,16 t="Coin3d"
+      link #nav:/motion/dice3d @21,3239,230,32 lb="Dice3d" tab
+       text @47,3247,194,16 t="Dice3d"
+      link #nav:/motion/orbits @21,3273,230,32 lb="Orbits" tab
+       text @47,3281,194,16 t="Orbits"
+      link #nav:/motion/orbit-diagram @21,3307,230,32 lb="OrbitDiagram" tab
+       text @47,3315,194,16 t="OrbitDiagram"
+      link #nav:/motion/pull-cord @21,3341,230,32 lb="PullCord" tab
+       text @47,3349,194,16 t="PullCord"
+      link #nav:/motion/scratch-card @21,3375,230,32 lb="ScratchCard" tab
+       text @47,3383,194,16 t="ScratchCard"
+    button #nav:group:effects @21,3409,230,32 lb="Effects" tab
+     text @31,3417,188,16 t="Effects"
+     image @227,3418,14,14 deco
+    generic #nav:group:effects:wrap @21,3443,230,0
+    button #nav:group:engine @21,3445,230,32 lb="Engine" tab
+     text @31,3453,188,16 t="Engine"
+     image @227,3454,14,14 deco
+    generic #nav:group:engine:wrap @21,3479,230,0
  generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Motion & 3D / SwipeDeck"

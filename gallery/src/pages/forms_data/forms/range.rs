@@ -3,8 +3,8 @@
 
 use weft::{Cx, El};
 use weft_kit::{
-    AngleSlider, Knob, KnobModel, RangeSlider, RangeSliderModel, Rating, Slider, SliderModel,
-    WaveSlider, WheelPicker,
+    Knob, KnobModel, RangeSlider, RangeSliderModel, Rating, Slider, SliderModel, WaveSlider,
+    WheelPicker,
 };
 
 use crate::App;
@@ -17,7 +17,6 @@ pub struct RangeState {
     pub volume: SliderModel,
     pub opacity: SliderModel,
     pub price: RangeSliderModel,
-    pub angle: f32,
     pub gain: f64,
     pub gain_model: KnobModel,
     pub cutoff: f64,
@@ -34,7 +33,6 @@ impl Default for RangeState {
             volume: SliderModel::new(40.0),
             opacity: SliderModel::new(0.8),
             price: RangeSliderModel::new(200.0, 650.0),
-            angle: 45.0,
             gain: 0.0,
             gain_model: KnobModel::new(),
             cutoff: 1200.0,
@@ -160,53 +158,6 @@ pub fn range_slider(s: &App, cx: &Cx) -> El<App> {
                     .w(360.0),
             )
             .code(r#"RangeSlider::new("hours", "Hours").range(0.0, 24.0).values(9.0, 17.0).disabled(true).build(cx)"#),
-        )
-        .build(s, cx)
-}
-
-pub fn angle_slider(s: &App, cx: &Cx) -> El<App> {
-    let st = &s.forms_data.forms.range;
-    DocPage::of("angle-slider")
-        .example(
-            Example::new(
-                "angle-slider-basic",
-                "Direction",
-                stack(
-                    cx,
-                    [
-                        AngleSlider::new("angle-slider-light", "Light direction", st.angle)
-                            .on_change(|s: &mut App, _, a| rs(s).angle = a)
-                            .build(cx),
-                        readout(cx, "angle-slider-readout", format!("{:.0}°", st.angle)),
-                    ],
-                ),
-            )
-            .description("A dial for an angle from 0° (right) clockwise; drag it round or use the arrow keys.")
-            .code(
-                r#"AngleSlider::new("light", "Light direction", s.angle)
-    .on_change(|s: &mut App, _, a| s.angle = a)
-    .build(cx)"#,
-            ),
-        )
-        .example(
-            Example::new(
-                "angle-slider-sizes",
-                "Sizes and disabled",
-                demos(cx).children([
-                    AngleSlider::new("angle-slider-small", "Small", st.angle)
-                        .size(56.0)
-                        .on_change(|s: &mut App, _, a| rs(s).angle = a)
-                        .build(cx),
-                    AngleSlider::new("angle-slider-large", "Large", st.angle)
-                        .size(120.0)
-                        .on_change(|s: &mut App, _, a| rs(s).angle = a)
-                        .build(cx),
-                    AngleSlider::new("angle-slider-off", "Disabled", 270.0)
-                        .disabled(true)
-                        .build(cx),
-                ]),
-            )
-            .code(r#"AngleSlider::new("k", "Large", angle).size(120.0).build(cx)"#),
         )
         .build(s, cx)
 }

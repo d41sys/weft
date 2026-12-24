@@ -19,6 +19,8 @@ use crate::look::{
     reveal_slip, selected_fill, tone_ink,
 };
 use crate::tag::Tag;
+use crate::typography::TypeSize;
+use crate::values::{Face, rolling, written};
 
 // ---- Grip ----
 
@@ -608,6 +610,9 @@ pub enum RollStyle {
     WordSwap,
     /// Staggered per-character vertical slip for arbitrary alphanumeric words.
     PerChar,
+    /// Only the figures that change move: each comes into place out of a blur as the old one
+    /// leaves. What [`RollingText::number`] uses.
+    Soft,
 }
 
 /// Direction a [`RollingText`] rolls when entering or stepping.
@@ -624,11 +629,16 @@ pub enum RollDirection {
 
 /// Smooth odometer / rolling text widget: each digit rolls on its own wheel to its new figure
 /// whenever the value changes, slowing onto it with no overshoot. Also supports spring wheels,
-/// split-flap departure tiles, whole-word roll swaps, and staggered per-character rolls
-/// ([`RollStyle`]).
+/// split-flap departure tiles, whole-word roll swaps, staggered per-character rolls, and figures
+/// that change out of a blur ([`RollStyle`]).
 pub struct RollingText {
     key: Key,
     value: String,
+    number: Option<(f64, usize)>,
+    previous: Option<f64>,
+    prefix: String,
+    suffix: String,
+    size: TypeSize,
     font_size: Option<f32>,
     bold: bool,
     tone: Option<Tone>,
@@ -644,6 +654,11 @@ impl RollingText {
         RollingText {
             key: key.into(),
             value: value.into(),
+            number: None,
+            previous: None,
+            prefix: String::new(),
+            suffix: String::new(),
+            size: TypeSize::Lg,
             font_size: None,
             bold: false,
             tone: None,
@@ -652,6 +667,45 @@ impl RollingText {
             direction: RollDirection::Auto,
             duration: None,
         }
+    }
+
+    /// The number `value`, written as the person's number format does, in [`RollStyle::Soft`].
+    pub fn number(key: impl Into<Key>, value: f64) -> RollingText {
+        let mut out = RollingText::new(key, "").style(RollStyle::Soft).bold();
+        out.number = Some((value, 0));
+        out
+    }
+
+    /// Figures after the decimal point of a [`RollingText::number`] (default `0`, at most `6`).
+    pub fn decimals(mut self, n: usize) -> Self {
+        if let Some(number) = &mut self.number {
+            number.1 = n.min(6);
+        }
+        self
+    }
+
+    /// The number it was before, in [`RollStyle::Soft`]: a fall rolls the figures downwards.
+    pub fn since(mut self, previous: f64) -> Self {
+        self.previous = Some(previous);
+        self
+    }
+
+    /// Written before the value (`$`).
+    pub fn prefix(mut self, words: impl Into<String>) -> Self {
+        self.prefix = words.into();
+        self
+    }
+
+    /// Written after it (`%`).
+    pub fn suffix(mut self, words: impl Into<String>) -> Self {
+        self.suffix = words.into();
+        self
+    }
+
+    /// The text size (default [`TypeSize::Lg`]).
+    pub fn size(mut self, size: TypeSize) -> Self {
+        self.size = size;
+        self
     }
 
     /// Sets the rolling animation style ([`RollStyle::Odometer`] by default).
@@ -699,9 +753,15 @@ impl RollingText {
     }
 
     /// Builds the rolling text element.
-    pub fn build<S>(self, cx: &Cx) -> El<S> {
+    pub fn build<S>(mut self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let sz = self.font_size.unwrap_or(t.text.lg.size);
+        if let Some((value, decimals)) = self.number {
+            self.value = written(cx, value, decimals);
+        }
+        if !(self.prefix.is_empty() && self.suffix.is_empty()) {
+            self.value = format!("{}{}{}", self.prefix, self.value, self.suffix);
+        }
+        let sz = self.font_size.unwrap_or(self.size.of(t).size);
         let cell = (sz * 1.3).round();
         let weight = if self.bold {
             t.text.weight.semibold
@@ -737,6 +797,23 @@ impl RollingText {
         };
         let dur = self.duration.unwrap_or(0.42);
         match self.style {
+            RollStyle::Soft => {
+                let was = self.previous.zip(self.number.map(|n| n.0));
+                let face = Face {
+                    size: sz,
+                    weight,
+                    color,
+                    falling: self.direction == RollDirection::Down
+                        || was.is_some_and(|(was, now)| now < was),
+                    still: was.is_some_and(|(was, now)| now == was),
+                };
+                out.child(rolling(
+                    cx,
+                    &format!("{}:figures", self.key),
+                    &self.value,
+                    face,
+                ))
+            }
             RollStyle::WordSwap => {
                 let enter = weft::motion::Transition::fade(Motion::ease(dur * 0.85))
                     .offset(0.0, cell * 0.55 * sign);

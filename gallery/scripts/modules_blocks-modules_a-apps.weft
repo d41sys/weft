@@ -143,7 +143,27 @@ settle
 press nav:/chat-ai/model-selector
 settle
 expect page-model-selector w > 600
-press model-selector-main:m:opus
+press model-selector-main:m:gpt
+settle
+expect model-selector-chosen text = "Model: gpt"
+focus model-selector-main:m:gpt
+key ArrowUp
+key Enter
 settle
 expect model-selector-chosen text = "Model: opus"
 snapshot modules_blocks-model-selector-light
+size 1200 1500
+press model-menu:trigger
+settle
+key ArrowUp
+settle
+snapshot modules_blocks-model-selector-menu
+dark on
+settle
+snapshot modules_blocks-model-selector-menu-dark
+dark off
+key Enter
+settle
+expect-missing model-menu:list
+expect model-selector-chosen text = "Model: deep"
+size 1100 900

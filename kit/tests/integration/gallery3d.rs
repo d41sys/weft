@@ -2,14 +2,13 @@
 
 use weft::{Cx, El, KeyEvent, Runtime, col, el, text};
 use weft_kit::{
-    Coin3d, CordModel, CoverFlow, Cube3d, CubeModel, Dice3d, FlipCard, Hotspots, Orbit, PanModel,
+    Coin3d, CordModel, CoverFlow, Cube3d, CubeModel, Dice3d, Hotspots, Orbit, PanModel,
     PanoramaView, PullCord, TossModel,
 };
 
 struct Ui {
     orbit: Orbit,
     cube: CubeModel,
-    turned: bool,
     toss: TossModel,
     heads: bool,
     cord: CordModel,
@@ -37,18 +36,6 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
             Cube3d::new("cube", "Box", faces, &s.cube, |s: &mut Ui| &mut s.cube)
                 .size(80.0, 80.0)
                 .build(cx),
-        )
-        .child(
-            FlipCard::new(
-                "card",
-                "Pass",
-                ["Face".into(), "Code".into()],
-                text("Day pass").w(120.0).h(40.0),
-                text("4815"),
-            )
-            .turned(s.turned)
-            .on_flip(|s: &mut Ui, _, on| s.turned = on)
-            .build(cx),
         )
         .child(
             Coin3d::new(
@@ -105,7 +92,6 @@ fn app() -> Runtime<Ui> {
     let ui = Ui {
         orbit: Orbit::new(0),
         cube: CubeModel::default(),
-        turned: false,
         toss: TossModel::default(),
         heads: true,
         cord: CordModel::default(),
@@ -175,18 +161,6 @@ fn a_cube_turns_by_the_arrows_and_says_which_face_is_up() {
     assert_eq!(value(&mut rt, "Box"), "Top");
     key(&mut rt, "Home");
     assert_eq!(value(&mut rt, "Box"), "Front");
-}
-
-#[test]
-fn a_card_turns_on_enter_and_hides_the_side_that_is_away() {
-    let mut rt = app();
-    assert_eq!(value(&mut rt, "Pass"), "Face");
-    assert!(!names(&mut rt).contains(&"4815".into()));
-    rt.focus("card");
-    key(&mut rt, "Enter");
-    assert_eq!(value(&mut rt, "Pass"), "Code");
-    assert!(names(&mut rt).contains(&"4815".into()));
-    assert!(!names(&mut rt).contains(&"Day pass".into()));
 }
 
 #[test]

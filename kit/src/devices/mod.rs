@@ -21,8 +21,9 @@ pub use keys::{
     SoftTap,
 };
 pub use phone::{
-    AppGrid, AppItem, ControlLevel, ControlTiles, ControlToggle, HomeBar, LiveIsland, LockButton,
-    LockScreen, Notice, NoticeBanner, NoticeModel, PhoneStatusBar, PhoneStatusLabels, tile_step,
+    AppGrid, AppItem, ControlLevel, ControlTiles, ControlToggle, DynamicIsland, HomeBar,
+    LockButton, LockScreen, Notice, NoticeBanner, NoticeModel, PhoneStatusBar, PhoneStatusLabels,
+    tile_step,
 };
 pub use screens::{
     CallScreen, CallScreenAction, CallScreenLabels, CallScreenState, Delivery, MessageThread,

@@ -5,11 +5,13 @@
 
 use std::f32::consts::{FRAC_PI_2, TAU};
 use std::rc::Rc;
+use std::sync::LazyLock;
 
 use weft::motion::Transition;
 use weft::{
-    Act, Align, Builtin, Cap, Color, Cx, El, Family, Justify, Key, Path, Point, Rect, Role, col,
-    el, icon, inline_box, path, rich, row, span, text, text_field, wrap_row,
+    Act, Align, Builtin, Cap, Color, ColorExt, Cx, El, Family, Justify, Key, Path, Point, Rect,
+    Role, Shader, col, el, icon, inline_box, path, rich, row, shader, span, text, text_field,
+    wrap_row,
 };
 
 use crate::avatar::Avatar;
@@ -1716,6 +1718,9 @@ impl WorkingIndicator {
 // 7. VoiceVisualizer (Orb + Bars reactive audio states, 0 Hz when Idle)
 // ---------------------------------------------------------------------------
 
+static ORB: LazyLock<Shader> =
+    LazyLock::new(|| Shader::picture(include_str!("orb.wgsl")).expect("the orb shader compiles"));
+
 /// Lifecycle state of a [`VoiceVisualizer`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum VoiceState {
@@ -1764,7 +1769,7 @@ impl VoiceState {
 /// Visual presentation style of a [`VoiceVisualizer`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum VoiceVariant {
-    /// Concentric GPU vector `Path` reactive rings around a glowing core.
+    /// A ball of light, drawn and moved by the graphics card.
     #[default]
     Orb,
     /// Symmetrical array of reactive vertical audio bars.
@@ -1808,11 +1813,11 @@ pub fn voice_bar_levels(loudness: f32, state: VoiceState, phase: f32, count: usi
         .collect()
 }
 
-/// Audio-reactive voice state visualizer in [`VoiceVariant::Orb`] (GPU `Path` concentric rings)
-/// or [`VoiceVariant::Bars`] (symmetrical bar array) form.
+/// What a voice is doing: a ball of light ([`VoiceVariant::Orb`]) whose edge and glow follow the
+/// loudness while it listens and speaks and that turns while it thinks, or a row of bars
+/// ([`VoiceVariant::Bars`]). On a card with the state in words, or [`VoiceVisualizer::bare`].
 ///
-/// Strictly `0 Hz` idle CPU: never calls `cx.phase` when `state == VoiceState::Idle` or when
-/// `reduced_motion` is enabled.
+/// It asks for no frames while idle or under reduced motion.
 pub struct VoiceVisualizer<S> {
     key: Key,
     state: VoiceState,
@@ -1820,13 +1825,22 @@ pub struct VoiceVisualizer<S> {
     loudness: f32,
     size: f32,
     bars: usize,
+    name: String,
     label: Option<String>,
+    tint: Option<(Color, Color)>,
+    bare: bool,
     on_press: Option<Action<S>>,
 }
 
 impl<S: 'static> VoiceVisualizer<S> {
-    /// Creates a voice visualizer in `state` with `loudness` (`0.0..=1.0`).
-    pub fn new(key: impl Into<Key>, state: VoiceState, loudness: f32) -> VoiceVisualizer<S> {
+    /// Creates a voice visualizer that assistive tools call `name` ("Voice"), in `state` with
+    /// `loudness` (`0.0..=1.0`).
+    pub fn new(
+        key: impl Into<Key>,
+        name: impl Into<String>,
+        state: VoiceState,
+        loudness: f32,
+    ) -> VoiceVisualizer<S> {
         let clamped = if loudness.is_finite() {
             loudness.clamp(0.0, 1.0)
         } else {
@@ -1839,7 +1853,10 @@ impl<S: 'static> VoiceVisualizer<S> {
             loudness: clamped,
             size: 88.0,
             bars: 9,
+            name: name.into(),
             label: None,
+            tint: None,
+            bare: false,
             on_press: None,
         }
     }
@@ -1850,10 +1867,10 @@ impl<S: 'static> VoiceVisualizer<S> {
         self
     }
 
-    /// Sets the visualizer diameter (for `Orb`) or stage height (for `Bars`), clamped `44..=180`.
+    /// Sets the visualizer diameter (for `Orb`) or stage height (for `Bars`), clamped `32..=480`.
     pub fn size(mut self, px: f32) -> Self {
         let v = if px.is_finite() { px } else { 88.0 };
-        self.size = v.clamp(44.0, 180.0);
+        self.size = v.clamp(32.0, 480.0);
         self
     }
 
@@ -1869,6 +1886,18 @@ impl<S: 'static> VoiceVisualizer<S> {
         self
     }
 
+    /// The two colours of the orb, in place of the state's tone and a white light.
+    pub fn tint(mut self, from: Color, to: Color) -> Self {
+        self.tint = Some((from, to));
+        self
+    }
+
+    /// Only the picture, without the card and the state in words: assistive tools still hear it.
+    pub fn bare(mut self, on: bool) -> Self {
+        self.bare = on;
+        self
+    }
+
     /// Optional click handler (e.g. to cycle states or toggle listening).
     pub fn on_press(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
         self.on_press = Some(Rc::new(f));
@@ -1879,7 +1908,6 @@ impl<S: 'static> VoiceVisualizer<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let dark = t.scheme.is_dark();
         let tone = self.state.tone();
         let accent = if self.state == VoiceState::Idle {
             c.text_muted
@@ -1888,114 +1916,39 @@ impl<S: 'static> VoiceVisualizer<S> {
         };
         let caption = self.label.unwrap_or_else(|| self.state.label().to_string());
 
-        // Strict 0 Hz idle guarantee: NEVER invoke cx.phase when Idle or reduced_motion.
-        let ask =
-            (self.state != VoiceState::Idle && !cx.reduced_motion()).then(|| cx.phased(VOICE_STEP));
+        // The bars are stepped by the view; the orb moves on the graphics card's own clock.
+        let ask = (self.variant == VoiceVariant::Bars
+            && self.state != VoiceState::Idle
+            && !cx.reduced_motion())
+        .then(|| cx.phased(VOICE_STEP));
         let phase_rad = ask.map_or(0.0, |p| (p.step % 32) as f32 / 32.0 * TAU);
 
         let visual = match self.variant {
             VoiceVariant::Orb => {
-                let sz = self.size;
-                let half = sz * 0.5;
-                let view = Rect::new(0.0, 0.0, sz, sz);
-                let pulse = if self.state == VoiceState::Idle {
-                    0.0
-                } else {
-                    0.06 * phase_rad.sin()
+                let (ink, light) = self.tint.unwrap_or((accent, Color::hex(0xF4F7FF)));
+                let state = match self.state {
+                    VoiceState::Idle => 0.0,
+                    VoiceState::Listening => 1.0,
+                    VoiceState::Thinking => 2.0,
+                    VoiceState::Speaking => 3.0,
                 };
-                let energy = if self.state == VoiceState::Idle {
-                    0.0
-                } else {
-                    (self.loudness + pulse).clamp(0.08, 1.0)
-                };
-
-                let core_r = (sz * (0.21 + energy * 0.06)).min(half - 4.0);
-                let mid_r = (sz * (0.30 + energy * 0.09)).min(half - 3.0);
-                let outer_r = (sz * (0.37 + energy * 0.11)).min(half - 1.5);
-
-                let circle_path = |r: f32| {
-                    let mut p = Path::new();
-                    p.arc(Point::new(half, half), r, r, -FRAC_PI_2, TAU);
-                    p
-                };
-
-                let outer_alpha = if self.state == VoiceState::Idle {
-                    0.18
-                } else if dark {
-                    0.34
-                } else {
-                    0.28
-                };
-                let mid_alpha = if self.state == VoiceState::Idle {
-                    0.26
-                } else if dark {
-                    0.55
-                } else {
-                    0.46
-                };
-
-                el().size(sz, sz)
+                shader(&ORB)
+                    .shader_values(vec![
+                        state,
+                        self.loudness,
+                        ink.r,
+                        ink.g,
+                        ink.b,
+                        1.0,
+                        light.r,
+                        light.g,
+                        light.b,
+                        1.0,
+                    ])
+                    .shader_plays(self.state != VoiceState::Idle && !cx.reduced_motion())
+                    .size(self.size, self.size)
                     .shrink(0.0)
                     .a11y_hidden(true)
-                    .child(
-                        path(circle_path(outer_r))
-                            .view_box(view)
-                            .size(sz, sz)
-                            .absolute()
-                            .left(0.0)
-                            .top(0.0)
-                            .path_fill(accent.with_alpha(if self.state == VoiceState::Idle {
-                                0.05
-                            } else {
-                                0.10
-                            }))
-                            .path_stroke(accent.with_alpha(outer_alpha), 1.25),
-                    )
-                    .child(
-                        path(circle_path(mid_r))
-                            .view_box(view)
-                            .size(sz, sz)
-                            .absolute()
-                            .left(0.0)
-                            .top(0.0)
-                            .path_fill(accent.with_alpha(if self.state == VoiceState::Idle {
-                                0.08
-                            } else {
-                                0.18
-                            }))
-                            .path_stroke(accent.with_alpha(mid_alpha), 1.5),
-                    )
-                    .child(
-                        path(circle_path(core_r))
-                            .view_box(view)
-                            .size(sz, sz)
-                            .absolute()
-                            .left(0.0)
-                            .top(0.0)
-                            .path_fill(if self.state == VoiceState::Idle {
-                                c.sunken
-                            } else {
-                                accent
-                            })
-                            .path_stroke(accent, 1.5),
-                    )
-                    .child(
-                        el().absolute()
-                            .left(0.0)
-                            .top(0.0)
-                            .size(sz, sz)
-                            .center()
-                            .child(
-                                icon(self.state.icon())
-                                    .size((sz * 0.22).clamp(13.0, 22.0))
-                                    .color(if self.state == VoiceState::Idle {
-                                        c.text_muted
-                                    } else {
-                                        c.on_accent
-                                    })
-                                    .el(),
-                            ),
-                    )
             }
             VoiceVariant::Bars => {
                 let levels = voice_bar_levels(self.loudness, self.state, phase_rad, self.bars);
@@ -2034,10 +1987,28 @@ impl<S: 'static> VoiceVisualizer<S> {
             }
         };
 
-        let status_pill = Tag::new(caption.clone())
-            .tone(tone)
-            .size(TagSize::Medium)
-            .build(cx);
+        let said = format!("{}: {caption}", self.name);
+        if self.bare {
+            let mut out = visual
+                .key(self.key)
+                .a11y_hidden(false)
+                .role(Role::Status)
+                .label(said)
+                .busy(self.state != VoiceState::Idle)
+                .radius(self.size / 2.0);
+            if let Some(f) = self.on_press {
+                out = pressable(
+                    t,
+                    out.role(Role::Button)
+                        .on_press_with(move |s, a| f(s, a))
+                        .press(t, Press::Card),
+                    false,
+                );
+            }
+            return out.phased(ask);
+        }
+
+        let status_pill = Tag::new(caption).tone(tone).size(TagSize::Medium).build(cx);
 
         let mut card = Card::new()
             .key(self.key)
@@ -2047,7 +2018,7 @@ impl<S: 'static> VoiceVisualizer<S> {
             .child(status_pill);
         let pressable_card = self.on_press.is_some();
         if let Some(on_p) = self.on_press {
-            card = card.on_press(format!("Voice: {caption}"), move |s, a| on_p(s, a));
+            card = card.on_press(said.clone(), move |s, a| on_p(s, a));
         }
         let mut card = card
             .build(cx)
@@ -2055,7 +2026,7 @@ impl<S: 'static> VoiceVisualizer<S> {
             .align(Align::Center)
             .justify(Justify::Center);
         if !pressable_card {
-            card = card.role(Role::Status).label(format!("Voice: {caption}"));
+            card = card.role(Role::Status).label(said);
         }
         card.phased(ask)
     }

@@ -968,5 +968,24 @@ pub fn scroll_to_top(s: &App, cx: &Cx) -> El<App> {
             )
             .code(r#"ScrollToTop::new("to-top", "Back to top", "page", "page-top").show_label(true).size(ButtonSize::Small)"#),
         )
+        .example(
+            Example::new(
+                "scroll-to-top-ring",
+                "With the way read so far",
+                area(
+                    "scroll-to-top-round",
+                    ScrollToTop::new(
+                        "scroll-to-top-ringed",
+                        "Back to top",
+                        "scroll-to-top-round",
+                        "scroll-to-top-round-top",
+                    )
+                    .offset(60.0)
+                    .ring(true),
+                ),
+            )
+            .description("The ring fills towards the end of the page.")
+            .code(r#"ScrollToTop::new("to-top", "Back to top", "page", "page-top").ring(true).build(cx)"#),
+        )
         .build(s, cx)
 }

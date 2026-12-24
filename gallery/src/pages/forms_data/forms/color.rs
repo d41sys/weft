@@ -4,7 +4,7 @@
 use weft::{Color, Cx, El};
 use weft_kit::{
     ButtonSize, ColorButton, ColorButtonModel, ColorInput, ColorInputModel, ColorPicker,
-    ColorWheel, CubicBezier, CurveEditor, GradientEditor, GradientStop, Hsv, Swatch, SwatchPicker,
+    ColorWheel, GradientEditor, GradientStop, Hsv, Swatch, SwatchPicker,
 };
 
 use crate::App;
@@ -40,7 +40,6 @@ pub struct ColorState {
     pub swatch: String,
     pub stops: Vec<GradientStop>,
     pub stop: usize,
-    pub curve: CubicBezier,
 }
 
 impl Default for ColorState {
@@ -61,7 +60,6 @@ impl Default for ColorState {
                 GradientStop::new(1.0, rgb((16, 185, 129))),
             ],
             stop: 0,
-            curve: CubicBezier::new(0.25, 0.1, 0.25, 1.0),
         }
     }
 }
@@ -361,40 +359,6 @@ pub fn gradient_editor(s: &App, cx: &Cx) -> El<App> {
     .on_select(|s: &mut App, _, i| s.stop = i)
     .on_change(|s: &mut App, _, stops| s.stops = stops)
     .build(cx)"#,
-            ),
-        )
-        .build(s, cx)
-}
-
-pub fn curve_editor(s: &App, cx: &Cx) -> El<App> {
-    let st = &s.forms_data.forms.color;
-    DocPage::of("curve-editor")
-        .example(
-            Example::new(
-                "curve-editor-basic",
-                "Easing curve",
-                stack(
-                    cx,
-                    [
-                        CurveEditor::new("curve-editor-ease", st.curve)
-                            .size(340.0, 200.0)
-                            .on_change(|s: &mut App, _, c| co(s).curve = c)
-                            .build(cx),
-                        readout(cx, "curve-editor-readout", st.curve.to_css()),
-                    ],
-                ),
-            )
-            .description(
-                "Drag the two handles of a cubic Bézier, or pick a preset; it reads back as CSS.",
-            )
-            .code(
-                r#"CurveEditor::new("ease", s.curve)
-    .size(340.0, 200.0)
-    .on_change(|s: &mut App, _, c| s.curve = c)
-    .build(cx)"#,
-            )
-            .note(
-                "CubicBezier::sample gives the eased value at a time, for a preview of the motion.",
             ),
         )
         .build(s, cx)

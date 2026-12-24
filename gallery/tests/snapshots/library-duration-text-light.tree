@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="591 components"
+   text @29,53,214,16 t="579 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,1042
-   navigation #nav @21,133,230,1788 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1008
+   navigation #nav @21,133,230,1754 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -21,8 +21,8 @@ generic @0,0,1100,900
     button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
      text @31,213,188,16 t="Text & numbers"
      image @227,214,14,14 deco
-    generic #nav:group:text:wrap @21,239,230,746
-     generic #nav:group:text:body @21,239,230,746
+    generic #nav:group:text:wrap @21,239,230,712
+     generic #nav:group:text:body @21,239,230,712
       link #nav:/text/heading @21,239,230,32 lb="Heading" tab
        text @47,247,194,16 t="Heading"
       link #nav:/text/heading-link @21,273,230,32 lb="HeadingLink" tab
@@ -57,120 +57,118 @@ generic @0,0,1100,900
        text @47,757,194,16 t="Price"
       link #nav:/text/delta @21,783,230,32 lb="Delta" tab
        text @47,791,194,16 t="Delta"
-      link #nav:/text/rolling-number @21,817,230,32 lb="RollingNumber" tab
-       text @47,825,194,16 t="RollingNumber"
-      link #nav:/text/rolling-text @21,851,230,32 lb="RollingText" tab
-       text @47,859,194,16 t="RollingText"
-      link #nav:/text/count-fx @21,885,230,32 lb="CountFx" tab
-       text @47,893,194,16 t="CountFx"
-      link #nav:/text/countdown @21,919,230,32 lb="Countdown" tab
-       text @47,927,194,16 t="Countdown"
-      link #nav:/text/countdown-fx @21,953,230,32 lb="CountdownFx" tab
-       text @47,961,194,16 t="CountdownFx"
-    button #nav:group:animated-text @21,987,230,32 lb="Animated text" tab
-     text @31,995,188,16 t="Animated text"
-     image @227,996,14,14 deco
-    generic #nav:group:animated-text:wrap @21,1021,230,0
-    button #nav:group:buttons @21,1023,230,32 lb="Buttons" tab
-     text @31,1031,188,16 t="Buttons"
-     image @227,1032,14,14 deco
-    generic #nav:group:buttons:wrap @21,1057,230,0
-    button #nav:group:navigation @21,1059,230,32 lb="Navigation" tab
-     text @31,1067,188,16 t="Navigation"
-     image @227,1068,14,14 deco
-    generic #nav:group:navigation:wrap @21,1093,230,0
-    button #nav:group:overlays @21,1095,230,32 lb="Menus & overlays" tab
-     text @31,1103,188,16 t="Menus & overlays"
-     image @227,1104,14,14 deco
-    generic #nav:group:overlays:wrap @21,1129,230,0
-    button #nav:group:status @21,1131,230,32 lb="Status & feedback" tab
-     text @31,1139,188,16 t="Status & feedback"
-     image @227,1140,14,14 deco
-    generic #nav:group:status:wrap @21,1165,230,0
-    button #nav:group:text-fields @21,1167,230,32 lb="Forms & text fields" tab
-     text @31,1175,188,16 t="Forms & text fields"
-     image @227,1176,14,14 deco
-    generic #nav:group:text-fields:wrap @21,1201,230,0
-    button #nav:group:choices @21,1203,230,32 lb="Choices" tab
-     text @31,1211,188,16 t="Choices"
-     image @227,1212,14,14 deco
-    generic #nav:group:choices:wrap @21,1237,230,0
-    button #nav:group:dates @21,1239,230,32 lb="Dates & time" tab
-     text @31,1247,188,16 t="Dates & time"
-     image @227,1248,14,14 deco
-    generic #nav:group:dates:wrap @21,1273,230,0
-    button #nav:group:sliders @21,1275,230,32 lb="Sliders & dials" tab
-     text @31,1283,188,16 t="Sliders & dials"
-     image @227,1284,14,14 deco
-    generic #nav:group:sliders:wrap @21,1309,230,0
-    button #nav:group:colour @21,1311,230,32 lb="Colour" tab
-     text @31,1319,188,16 t="Colour"
-     image @227,1320,14,14 deco
-    generic #nav:group:colour:wrap @21,1345,230,0
-    button #nav:group:lists @21,1347,230,32 lb="Lists & tables" tab
-     text @31,1355,188,16 t="Lists & tables"
-     image @227,1356,14,14 deco
-    generic #nav:group:lists:wrap @21,1381,230,0
-    button #nav:group:figures @21,1383,230,32 lb="Figures & meters" tab
-     text @31,1391,188,16 t="Figures & meters"
-     image @227,1392,14,14 deco
-    generic #nav:group:figures:wrap @21,1417,230,0
-    button #nav:group:charts @21,1419,230,32 lb="Charts" tab
-     text @31,1427,188,16 t="Charts"
-     image @227,1428,14,14 deco
-    generic #nav:group:charts:wrap @21,1453,230,0
-    button #nav:group:media @21,1455,230,32 lb="Media & files" tab
-     text @31,1463,188,16 t="Media & files"
-     image @227,1464,14,14 deco
-    generic #nav:group:media:wrap @21,1489,230,0
-    button #nav:group:people @21,1491,230,32 lb="People & social" tab
-     text @31,1499,188,16 t="People & social"
-     image @227,1500,14,14 deco
-    generic #nav:group:people:wrap @21,1525,230,0
-    button #nav:group:chat-ai @21,1527,230,32 lb="Chat & AI" tab
-     text @31,1535,188,16 t="Chat & AI"
-     image @227,1536,14,14 deco
-    generic #nav:group:chat-ai:wrap @21,1561,230,0
-    button #nav:group:developer @21,1563,230,32 lb="Developer tools" tab
-     text @31,1571,188,16 t="Developer tools"
-     image @227,1572,14,14 deco
-    generic #nav:group:developer:wrap @21,1597,230,0
-    button #nav:group:editors @21,1599,230,32 lb="Editors & maps" tab
-     text @31,1607,188,16 t="Editors & maps"
-     image @227,1608,14,14 deco
-    generic #nav:group:editors:wrap @21,1633,230,0
-    button #nav:group:commerce @21,1635,230,32 lb="Commerce" tab
-     text @31,1643,188,16 t="Commerce"
-     image @227,1644,14,14 deco
-    generic #nav:group:commerce:wrap @21,1669,230,0
-    button #nav:group:page-sections @21,1671,230,32 lb="Page sections" tab
-     text @31,1679,188,16 t="Page sections"
-     image @227,1680,14,14 deco
-    generic #nav:group:page-sections:wrap @21,1705,230,0
-    button #nav:group:app-screens @21,1707,230,32 lb="App screens" tab
-     text @31,1715,188,16 t="App screens"
-     image @227,1716,14,14 deco
-    generic #nav:group:app-screens:wrap @21,1741,230,0
-    button #nav:group:devices @21,1743,230,32 lb="Devices" tab
-     text @31,1751,188,16 t="Devices"
-     image @227,1752,14,14 deco
-    generic #nav:group:devices:wrap @21,1777,230,0
-    button #nav:group:scrolling @21,1779,230,32 lb="Scrolling" tab
-     text @31,1787,188,16 t="Scrolling"
-     image @227,1788,14,14 deco
-    generic #nav:group:scrolling:wrap @21,1813,230,0
-    button #nav:group:motion @21,1815,230,32 lb="Motion & 3D" tab
-     text @31,1823,188,16 t="Motion & 3D"
-     image @227,1824,14,14 deco
-    generic #nav:group:motion:wrap @21,1849,230,0
-    button #nav:group:effects @21,1851,230,32 lb="Effects" tab
-     text @31,1859,188,16 t="Effects"
-     image @227,1860,14,14 deco
-    generic #nav:group:effects:wrap @21,1885,230,0
-    button #nav:group:engine @21,1887,230,32 lb="Engine" tab
-     text @31,1895,188,16 t="Engine"
-     image @227,1896,14,14 deco
-    generic #nav:group:engine:wrap @21,1921,230,0
+      link #nav:/text/rolling-text @21,817,230,32 lb="RollingText" tab
+       text @47,825,194,16 t="RollingText"
+      link #nav:/text/count-fx @21,851,230,32 lb="CountFx" tab
+       text @47,859,194,16 t="CountFx"
+      link #nav:/text/countdown @21,885,230,32 lb="Countdown" tab
+       text @47,893,194,16 t="Countdown"
+      link #nav:/text/countdown-fx @21,919,230,32 lb="CountdownFx" tab
+       text @47,927,194,16 t="CountdownFx"
+    button #nav:group:animated-text @21,953,230,32 lb="Animated text" tab
+     text @31,961,188,16 t="Animated text"
+     image @227,962,14,14 deco
+    generic #nav:group:animated-text:wrap @21,987,230,0
+    button #nav:group:buttons @21,989,230,32 lb="Buttons" tab
+     text @31,997,188,16 t="Buttons"
+     image @227,998,14,14 deco
+    generic #nav:group:buttons:wrap @21,1023,230,0
+    button #nav:group:navigation @21,1025,230,32 lb="Navigation" tab
+     text @31,1033,188,16 t="Navigation"
+     image @227,1034,14,14 deco
+    generic #nav:group:navigation:wrap @21,1059,230,0
+    button #nav:group:overlays @21,1061,230,32 lb="Menus & overlays" tab
+     text @31,1069,188,16 t="Menus & overlays"
+     image @227,1070,14,14 deco
+    generic #nav:group:overlays:wrap @21,1095,230,0
+    button #nav:group:status @21,1097,230,32 lb="Status & feedback" tab
+     text @31,1105,188,16 t="Status & feedback"
+     image @227,1106,14,14 deco
+    generic #nav:group:status:wrap @21,1131,230,0
+    button #nav:group:text-fields @21,1133,230,32 lb="Forms & text fields" tab
+     text @31,1141,188,16 t="Forms & text fields"
+     image @227,1142,14,14 deco
+    generic #nav:group:text-fields:wrap @21,1167,230,0
+    button #nav:group:choices @21,1169,230,32 lb="Choices" tab
+     text @31,1177,188,16 t="Choices"
+     image @227,1178,14,14 deco
+    generic #nav:group:choices:wrap @21,1203,230,0
+    button #nav:group:dates @21,1205,230,32 lb="Dates & time" tab
+     text @31,1213,188,16 t="Dates & time"
+     image @227,1214,14,14 deco
+    generic #nav:group:dates:wrap @21,1239,230,0
+    button #nav:group:sliders @21,1241,230,32 lb="Sliders & dials" tab
+     text @31,1249,188,16 t="Sliders & dials"
+     image @227,1250,14,14 deco
+    generic #nav:group:sliders:wrap @21,1275,230,0
+    button #nav:group:colour @21,1277,230,32 lb="Colour" tab
+     text @31,1285,188,16 t="Colour"
+     image @227,1286,14,14 deco
+    generic #nav:group:colour:wrap @21,1311,230,0
+    button #nav:group:lists @21,1313,230,32 lb="Lists & tables" tab
+     text @31,1321,188,16 t="Lists & tables"
+     image @227,1322,14,14 deco
+    generic #nav:group:lists:wrap @21,1347,230,0
+    button #nav:group:figures @21,1349,230,32 lb="Figures & meters" tab
+     text @31,1357,188,16 t="Figures & meters"
+     image @227,1358,14,14 deco
+    generic #nav:group:figures:wrap @21,1383,230,0
+    button #nav:group:charts @21,1385,230,32 lb="Charts" tab
+     text @31,1393,188,16 t="Charts"
+     image @227,1394,14,14 deco
+    generic #nav:group:charts:wrap @21,1419,230,0
+    button #nav:group:media @21,1421,230,32 lb="Media & files" tab
+     text @31,1429,188,16 t="Media & files"
+     image @227,1430,14,14 deco
+    generic #nav:group:media:wrap @21,1455,230,0
+    button #nav:group:people @21,1457,230,32 lb="People & social" tab
+     text @31,1465,188,16 t="People & social"
+     image @227,1466,14,14 deco
+    generic #nav:group:people:wrap @21,1491,230,0
+    button #nav:group:chat-ai @21,1493,230,32 lb="Chat & AI" tab
+     text @31,1501,188,16 t="Chat & AI"
+     image @227,1502,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1527,230,0
+    button #nav:group:developer @21,1529,230,32 lb="Developer tools" tab
+     text @31,1537,188,16 t="Developer tools"
+     image @227,1538,14,14 deco
+    generic #nav:group:developer:wrap @21,1563,230,0
+    button #nav:group:editors @21,1565,230,32 lb="Editors & maps" tab
+     text @31,1573,188,16 t="Editors & maps"
+     image @227,1574,14,14 deco
+    generic #nav:group:editors:wrap @21,1599,230,0
+    button #nav:group:commerce @21,1601,230,32 lb="Commerce" tab
+     text @31,1609,188,16 t="Commerce"
+     image @227,1610,14,14 deco
+    generic #nav:group:commerce:wrap @21,1635,230,0
+    button #nav:group:page-sections @21,1637,230,32 lb="Page sections" tab
+     text @31,1645,188,16 t="Page sections"
+     image @227,1646,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1671,230,0
+    button #nav:group:app-screens @21,1673,230,32 lb="App screens" tab
+     text @31,1681,188,16 t="App screens"
+     image @227,1682,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1707,230,0
+    button #nav:group:devices @21,1709,230,32 lb="Devices" tab
+     text @31,1717,188,16 t="Devices"
+     image @227,1718,14,14 deco
+    generic #nav:group:devices:wrap @21,1743,230,0
+    button #nav:group:scrolling @21,1745,230,32 lb="Scrolling" tab
+     text @31,1753,188,16 t="Scrolling"
+     image @227,1754,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1779,230,0
+    button #nav:group:motion @21,1781,230,32 lb="Motion & 3D" tab
+     text @31,1789,188,16 t="Motion & 3D"
+     image @227,1790,14,14 deco
+    generic #nav:group:motion:wrap @21,1815,230,0
+    button #nav:group:effects @21,1817,230,32 lb="Effects" tab
+     text @31,1825,188,16 t="Effects"
+     image @227,1826,14,14 deco
+    generic #nav:group:effects:wrap @21,1851,230,0
+    button #nav:group:engine @21,1853,230,32 lb="Engine" tab
+     text @31,1861,188,16 t="Engine"
+     image @227,1862,14,14 deco
+    generic #nav:group:engine:wrap @21,1887,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Text & numbers / DurationText"

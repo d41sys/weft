@@ -2,14 +2,14 @@ generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="591 components"
+   text @29,53,214,16 t="579 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,5958
-   navigation #nav @21,133,230,6704 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,5890
+   navigation #nav @21,133,230,6636 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -322,8 +322,8 @@ generic @0,0,1100,900 hov
     button #nav:group:scrolling @21,4491,230,32 lb="Scrolling" tab
      text @31,4499,188,16 t="Scrolling"
      image @227,4500,14,14 deco
-    generic #nav:group:scrolling:wrap @21,4525,230,644
-     generic #nav:group:scrolling:body @21,4525,230,644
+    generic #nav:group:scrolling:wrap @21,4525,230,610
+     generic #nav:group:scrolling:body @21,4525,230,610
       link #nav:/scrolling/scroller @21,4525,230,32 lb="Scroller" tab
        text @47,4533,194,16 t="Scroller"
       link #nav:/scrolling/carousel @21,4559,230,32 lb="Carousel" tab
@@ -344,130 +344,126 @@ generic @0,0,1100,900 hov
        text @47,4805,194,16 t="ScrollProgress"
       link #nav:/scrolling/scroll-to-top @21,4831,230,32 lb="ScrollToTop" tab
        text @47,4839,194,16 t="ScrollToTop"
-      link #nav:/scrolling/back-to-top @21,4865,230,32 lb="BackToTop" tab
-       text @47,4873,194,16 t="BackToTop"
-      link #nav:/scrolling/reveal-fx @21,4899,230,32 lb="RevealFx" tab
-       text @47,4907,194,16 t="RevealFx"
-      link #nav:/scrolling/scroll-story @21,4933,230,32 lb="ScrollStory" tab
-       text @47,4941,194,16 t="ScrollStory"
-      link #nav:/scrolling/scroll-timeline @21,4967,230,32 lb="ScrollTimeline" tab
-       text @47,4975,194,16 t="ScrollTimeline"
-      link #nav:/scrolling/sticky-stack @21,5001,230,32 lb="StickyStack" tab
-       text @47,5009,194,16 t="StickyStack"
-      link #nav:/scrolling/section-stack @21,5035,230,32 lb="SectionStack" tab
-       text @47,5043,194,16 t="SectionStack"
-      link #nav:/scrolling/parallax-layers @21,5069,230,32 lb="ParallaxLayers" tab
-       text @47,5077,194,16 t="ParallaxLayers"
-      link #nav:/scrolling/zoom-reveal @21,5103,230,32 lb="ZoomReveal" tab
-       text @47,5111,194,16 t="ZoomReveal"
-      link #nav:/scrolling/footer-reveal @21,5137,230,32 lb="FooterReveal" tab
-       text @47,5145,194,16 t="FooterReveal"
-    button #nav:group:motion @21,5171,230,32 lb="Motion & 3D" tab
-     text @31,5179,188,16 t="Motion & 3D"
-     image @227,5180,14,14 deco
-    generic #nav:group:motion:wrap @21,5205,230,746
-     generic #nav:group:motion:body @21,5205,230,746
-      link #nav:/motion/animation @21,5205,230,32 lb="Animation" tab
-       text @47,5213,194,16 t="Animation"
-      link #nav:/motion/moving-icon @21,5239,230,32 lb="MovingIcon" tab
-       text @47,5247,194,16 t="MovingIcon"
-      link #nav:/motion/card-stack @21,5273,230,32 lb="CardStack" tab
-       text @47,5281,194,16 t="CardStack"
-      link #nav:/motion/swipe-deck @21,5307,230,32 lb="SwipeDeck" tab
-       text @47,5315,194,16 t="SwipeDeck"
-      link #nav:/motion/flip-card @21,5341,230,32 lb="FlipCard" tab
-       text @47,5349,194,16 t="FlipCard"
-      link #nav:/motion/flip-fx @21,5375,230,32 lb="FlipFx" tab
-       text @47,5383,194,16 t="FlipFx"
-      link #nav:/motion/tilt-fx @21,5409,230,32 lb="TiltFx" tab
-       text @47,5417,194,16 t="TiltFx"
-      link #nav:/motion/magnetic @21,5443,230,32 lb="Magnetic" tab
-       text @47,5451,194,16 t="Magnetic"
-      link #nav:/motion/book @21,5477,230,32 lb="Book" tab
-       text @47,5485,194,16 t="Book"
-      link #nav:/motion/ring3d @21,5511,230,32 lb="Ring3d" tab
-       text @47,5519,194,16 t="Ring3d"
-      link #nav:/motion/cover-flow @21,5545,230,32 lb="CoverFlow" tab
-       text @47,5553,194,16 t="CoverFlow"
-      link #nav:/motion/helix3d @21,5579,230,32 lb="Helix3d" tab
-       text @47,5587,194,16 t="Helix3d"
-      link #nav:/motion/corridor @21,5613,230,32 lb="Corridor" tab
-       text @47,5621,194,16 t="Corridor"
-      link #nav:/motion/wall3d @21,5647,230,32 lb="Wall3d" tab
-       text @47,5655,194,16 t="Wall3d"
-      link #nav:/motion/panorama-view @21,5681,230,32 lb="PanoramaView" tab
-       text @47,5689,194,16 t="PanoramaView"
-      link #nav:/motion/cube3d @21,5715,230,32 lb="Cube3d" tab
-       text @47,5723,194,16 t="Cube3d"
-      link #nav:/motion/coin3d @21,5749,230,32 lb="Coin3d" tab
-       text @47,5757,194,16 t="Coin3d"
-      link #nav:/motion/dice3d @21,5783,230,32 lb="Dice3d" tab
-       text @47,5791,194,16 t="Dice3d"
-      link #nav:/motion/orbits @21,5817,230,32 lb="Orbits" tab
-       text @47,5825,194,16 t="Orbits"
-      link #nav:/motion/orbit-diagram @21,5851,230,32 lb="OrbitDiagram" tab
-       text @47,5859,194,16 t="OrbitDiagram"
-      link #nav:/motion/pull-cord @21,5885,230,32 lb="PullCord" tab
-       text @47,5893,194,16 t="PullCord"
-      link #nav:/motion/scratch-card @21,5919,230,32 lb="ScratchCard" tab
-       text @47,5927,194,16 t="ScratchCard"
-    button #nav:group:effects @21,5953,230,32 lb="Effects" tab
-     text @31,5961,188,16 t="Effects"
-     image @227,5962,14,14 deco
-    generic #nav:group:effects:wrap @21,5987,230,814
-     generic #nav:group:effects:body @21,5987,230,814
-      link #nav:/effects/effect @21,5987,230,32 lb="Effect" tab
-       text @47,5995,194,16 t="Effect"
-      link #nav:/effects/live-backdrop @21,6021,230,32 lb="LiveBackdrop" tab
-       text @47,6029,194,16 t="LiveBackdrop"
-      link #nav:/effects/letter-backdrop @21,6055,230,32 lb="LetterBackdrop" tab
-       text @47,6063,194,16 t="LetterBackdrop"
-      link #nav:/effects/shader-backdrop @21,6089,230,32 lb="ShaderBackdrop" tab
-       text @47,6097,194,16 t="ShaderBackdrop"
-      link #nav:/effects/shader-studio @21,6123,230,32 lb="ShaderStudio" tab
-       text @47,6131,194,16 t="ShaderStudio"
-      link #nav:/effects/blob-fx @21,6157,230,32 lb="BlobFx" tab
-       text @47,6165,194,16 t="BlobFx"
-      link #nav:/effects/gradient-fx @21,6191,230,32 lb="GradientFx" tab
-       text @47,6199,194,16 t="GradientFx"
-      link #nav:/effects/matrix-fx @21,6225,230,32 lb="MatrixFx" tab
-       text @47,6233,194,16 t="MatrixFx"
-      link #nav:/effects/particle-fx @21,6259,230,32 lb="ParticleFx" tab
-       text @47,6267,194,16 t="ParticleFx"
-      link #nav:/effects/weather-fx @21,6293,230,32 lb="WeatherFx" tab
-       text @47,6301,194,16 t="WeatherFx"
-      link #nav:/effects/celebration-fx @21,6327,230,32 lb="CelebrationFx" tab
-       text @47,6335,194,16 t="CelebrationFx"
-      link #nav:/effects/interactive-grid @21,6361,230,32 lb="InteractiveGrid" tab
-       text @47,6369,194,16 t="InteractiveGrid"
-      link #nav:/effects/animated-beam @21,6395,230,32 lb="AnimatedBeam" tab
-       text @47,6403,194,16 t="AnimatedBeam"
-      link #nav:/effects/border-beam @21,6429,230,32 lb="BorderBeam" tab
-       text @47,6437,194,16 t="BorderBeam"
-      link #nav:/effects/border-beam-card @21,6463,230,32 lb="BorderBeamCard" tab
-       text @47,6471,194,16 t="BorderBeamCard"
-      link #nav:/effects/holo-fx @21,6497,230,32 lb="HoloFx" tab
-       text @47,6505,194,16 t="HoloFx"
-      link #nav:/effects/picture-fx @21,6531,230,32 lb="PictureFx" tab
-       text @47,6539,194,16 t="PictureFx"
-      link #nav:/effects/dissolve @21,6565,230,32 lb="Dissolve" tab
-       text @47,6573,194,16 t="Dissolve"
-      link #nav:/effects/seal @21,6599,230,32 lb="Seal" tab
-       text @47,6607,194,16 t="Seal"
-      link #nav:/effects/stamp-mark @21,6633,230,32 lb="Stamp" tab
-       text @47,6641,194,16 t="Stamp"
-      link #nav:/effects/cursor-spotlight @21,6667,230,32 lb="CursorSpotlight" tab
-       text @47,6675,194,16 t="CursorSpotlight"
-      link #nav:/effects/cursor-follower @21,6701,230,32 lb="CursorFollower" tab
-       text @47,6709,194,16 t="CursorFollower"
-      link #nav:/effects/cursor-sparks @21,6735,230,32 lb="CursorSparks" tab
-       text @47,6743,194,16 t="CursorSparks"
-      link #nav:/effects/image-trail @21,6769,230,32 lb="ImageTrail" tab
-       text @47,6777,194,16 t="ImageTrail"
-    button #nav:group:engine @21,6803,230,32 lb="Engine" tab
-     text @31,6811,188,16 t="Engine"
-     image @227,6812,14,14 deco
-    generic #nav:group:engine:wrap @21,6837,230,0
+      link #nav:/scrolling/reveal-fx @21,4865,230,32 lb="RevealFx" tab
+       text @47,4873,194,16 t="RevealFx"
+      link #nav:/scrolling/scroll-story @21,4899,230,32 lb="ScrollStory" tab
+       text @47,4907,194,16 t="ScrollStory"
+      link #nav:/scrolling/scroll-timeline @21,4933,230,32 lb="ScrollTimeline" tab
+       text @47,4941,194,16 t="ScrollTimeline"
+      link #nav:/scrolling/sticky-stack @21,4967,230,32 lb="StickyStack" tab
+       text @47,4975,194,16 t="StickyStack"
+      link #nav:/scrolling/section-stack @21,5001,230,32 lb="SectionStack" tab
+       text @47,5009,194,16 t="SectionStack"
+      link #nav:/scrolling/parallax-layers @21,5035,230,32 lb="ParallaxLayers" tab
+       text @47,5043,194,16 t="ParallaxLayers"
+      link #nav:/scrolling/zoom-reveal @21,5069,230,32 lb="ZoomReveal" tab
+       text @47,5077,194,16 t="ZoomReveal"
+      link #nav:/scrolling/footer-reveal @21,5103,230,32 lb="FooterReveal" tab
+       text @47,5111,194,16 t="FooterReveal"
+    button #nav:group:motion @21,5137,230,32 lb="Motion & 3D" tab
+     text @31,5145,188,16 t="Motion & 3D"
+     image @227,5146,14,14 deco
+    generic #nav:group:motion:wrap @21,5171,230,712
+     generic #nav:group:motion:body @21,5171,230,712
+      link #nav:/motion/animation @21,5171,230,32 lb="Animation" tab
+       text @47,5179,194,16 t="Animation"
+      link #nav:/motion/moving-icon @21,5205,230,32 lb="MovingIcon" tab
+       text @47,5213,194,16 t="MovingIcon"
+      link #nav:/motion/card-stack @21,5239,230,32 lb="CardStack" tab
+       text @47,5247,194,16 t="CardStack"
+      link #nav:/motion/swipe-deck @21,5273,230,32 lb="SwipeDeck" tab
+       text @47,5281,194,16 t="SwipeDeck"
+      link #nav:/motion/flip-fx @21,5307,230,32 lb="FlipFx" tab
+       text @47,5315,194,16 t="FlipFx"
+      link #nav:/motion/tilt-fx @21,5341,230,32 lb="TiltFx" tab
+       text @47,5349,194,16 t="TiltFx"
+      link #nav:/motion/magnetic @21,5375,230,32 lb="Magnetic" tab
+       text @47,5383,194,16 t="Magnetic"
+      link #nav:/motion/book @21,5409,230,32 lb="Book" tab
+       text @47,5417,194,16 t="Book"
+      link #nav:/motion/ring3d @21,5443,230,32 lb="Ring3d" tab
+       text @47,5451,194,16 t="Ring3d"
+      link #nav:/motion/cover-flow @21,5477,230,32 lb="CoverFlow" tab
+       text @47,5485,194,16 t="CoverFlow"
+      link #nav:/motion/helix3d @21,5511,230,32 lb="Helix3d" tab
+       text @47,5519,194,16 t="Helix3d"
+      link #nav:/motion/corridor @21,5545,230,32 lb="Corridor" tab
+       text @47,5553,194,16 t="Corridor"
+      link #nav:/motion/wall3d @21,5579,230,32 lb="Wall3d" tab
+       text @47,5587,194,16 t="Wall3d"
+      link #nav:/motion/panorama-view @21,5613,230,32 lb="PanoramaView" tab
+       text @47,5621,194,16 t="PanoramaView"
+      link #nav:/motion/cube3d @21,5647,230,32 lb="Cube3d" tab
+       text @47,5655,194,16 t="Cube3d"
+      link #nav:/motion/coin3d @21,5681,230,32 lb="Coin3d" tab
+       text @47,5689,194,16 t="Coin3d"
+      link #nav:/motion/dice3d @21,5715,230,32 lb="Dice3d" tab
+       text @47,5723,194,16 t="Dice3d"
+      link #nav:/motion/orbits @21,5749,230,32 lb="Orbits" tab
+       text @47,5757,194,16 t="Orbits"
+      link #nav:/motion/orbit-diagram @21,5783,230,32 lb="OrbitDiagram" tab
+       text @47,5791,194,16 t="OrbitDiagram"
+      link #nav:/motion/pull-cord @21,5817,230,32 lb="PullCord" tab
+       text @47,5825,194,16 t="PullCord"
+      link #nav:/motion/scratch-card @21,5851,230,32 lb="ScratchCard" tab
+       text @47,5859,194,16 t="ScratchCard"
+    button #nav:group:effects @21,5885,230,32 lb="Effects" tab
+     text @31,5893,188,16 t="Effects"
+     image @227,5894,14,14 deco
+    generic #nav:group:effects:wrap @21,5919,230,814
+     generic #nav:group:effects:body @21,5919,230,814
+      link #nav:/effects/effect @21,5919,230,32 lb="Effect" tab
+       text @47,5927,194,16 t="Effect"
+      link #nav:/effects/live-backdrop @21,5953,230,32 lb="LiveBackdrop" tab
+       text @47,5961,194,16 t="LiveBackdrop"
+      link #nav:/effects/letter-backdrop @21,5987,230,32 lb="LetterBackdrop" tab
+       text @47,5995,194,16 t="LetterBackdrop"
+      link #nav:/effects/shader-backdrop @21,6021,230,32 lb="ShaderBackdrop" tab
+       text @47,6029,194,16 t="ShaderBackdrop"
+      link #nav:/effects/shader-studio @21,6055,230,32 lb="ShaderStudio" tab
+       text @47,6063,194,16 t="ShaderStudio"
+      link #nav:/effects/blob-fx @21,6089,230,32 lb="BlobFx" tab
+       text @47,6097,194,16 t="BlobFx"
+      link #nav:/effects/gradient-fx @21,6123,230,32 lb="GradientFx" tab
+       text @47,6131,194,16 t="GradientFx"
+      link #nav:/effects/matrix-fx @21,6157,230,32 lb="MatrixFx" tab
+       text @47,6165,194,16 t="MatrixFx"
+      link #nav:/effects/particle-fx @21,6191,230,32 lb="ParticleFx" tab
+       text @47,6199,194,16 t="ParticleFx"
+      link #nav:/effects/weather-fx @21,6225,230,32 lb="WeatherFx" tab
+       text @47,6233,194,16 t="WeatherFx"
+      link #nav:/effects/celebration-fx @21,6259,230,32 lb="CelebrationFx" tab
+       text @47,6267,194,16 t="CelebrationFx"
+      link #nav:/effects/interactive-grid @21,6293,230,32 lb="InteractiveGrid" tab
+       text @47,6301,194,16 t="InteractiveGrid"
+      link #nav:/effects/animated-beam @21,6327,230,32 lb="AnimatedBeam" tab
+       text @47,6335,194,16 t="AnimatedBeam"
+      link #nav:/effects/border-beam @21,6361,230,32 lb="BorderBeam" tab
+       text @47,6369,194,16 t="BorderBeam"
+      link #nav:/effects/border-beam-card @21,6395,230,32 lb="BorderBeamCard" tab
+       text @47,6403,194,16 t="BorderBeamCard"
+      link #nav:/effects/holo-fx @21,6429,230,32 lb="HoloFx" tab
+       text @47,6437,194,16 t="HoloFx"
+      link #nav:/effects/picture-fx @21,6463,230,32 lb="PictureFx" tab
+       text @47,6471,194,16 t="PictureFx"
+      link #nav:/effects/dissolve @21,6497,230,32 lb="Dissolve" tab
+       text @47,6505,194,16 t="Dissolve"
+      link #nav:/effects/seal @21,6531,230,32 lb="Seal" tab
+       text @47,6539,194,16 t="Seal"
+      link #nav:/effects/stamp-mark @21,6565,230,32 lb="Stamp" tab
+       text @47,6573,194,16 t="Stamp"
+      link #nav:/effects/cursor-spotlight @21,6599,230,32 lb="CursorSpotlight" tab
+       text @47,6607,194,16 t="CursorSpotlight"
+      link #nav:/effects/cursor-follower @21,6633,230,32 lb="CursorFollower" tab
+       text @47,6641,194,16 t="CursorFollower"
+      link #nav:/effects/cursor-sparks @21,6667,230,32 lb="CursorSparks" tab
+       text @47,6675,194,16 t="CursorSparks"
+      link #nav:/effects/image-trail @21,6701,230,32 lb="ImageTrail" tab
+       text @47,6709,194,16 t="ImageTrail"
+    button #nav:group:engine @21,6735,230,32 lb="Engine" tab
+     text @31,6743,188,16 t="Engine"
+     image @227,6744,14,14 deco
+    generic #nav:group:engine:wrap @21,6769,230,0
  generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Effects / BorderBeam"

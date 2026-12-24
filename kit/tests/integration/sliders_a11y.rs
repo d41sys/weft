@@ -7,11 +7,13 @@ use accesskit::{Action, ActionData, ActionRequest, NodeId, TreeId};
 use common::{key, list, node, rect};
 use serde_json::Value;
 use weft::{Cx, El, Runtime, col, el};
-use weft_kit::{AngleSlider, ColorWheel, CompareSlider, Knob, KnobModel, Rating, RotationRuler};
+use weft_kit::{
+    AngleSlider, ColorWheel, CompareSlider, Knob, KnobModel, Rating, RotationRuler, SliderModel,
+};
 
 struct Ui {
-    angle: f32,
-    angle_disabled: f32,
+    angle: SliderModel,
+    angle_disabled: SliderModel,
     knob: f64,
     knob_model: KnobModel,
     knob_disabled: f64,
@@ -24,8 +26,8 @@ struct Ui {
 impl Ui {
     fn new() -> Self {
         Self {
-            angle: 355.0,
-            angle_disabled: 90.0,
+            angle: SliderModel::new(355.0),
+            angle_disabled: SliderModel::new(90.0),
             knob: 25.0,
             knob_model: KnobModel::new(),
             knob_disabled: 30.0,
@@ -43,14 +45,14 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
         .w(500.0)
         .gap(12.0)
         .child(
-            AngleSlider::new("angle", "Gradient angle", s.angle)
-                .on_change(|st: &mut Ui, _, deg| st.angle = deg)
+            AngleSlider::new("angle", "Gradient angle")
+                .bind(&s.angle, |st: &mut Ui| &mut st.angle)
                 .build(cx),
         )
         .child(
-            AngleSlider::new("angle-off", "Locked angle", s.angle_disabled)
+            AngleSlider::new("angle-off", "Locked angle")
                 .disabled(true)
-                .on_change(|st: &mut Ui, _, deg| st.angle_disabled = deg)
+                .bind(&s.angle_disabled, |st: &mut Ui| &mut st.angle_disabled)
                 .build(cx),
         )
         .child(
@@ -153,50 +155,55 @@ fn collect_descendants<'a>(n: &'a Value, out: &mut Vec<&'a Value>) {
 #[test]
 fn angle_slider_supports_accesskit_adjust_range_and_disabled() {
     let mut rt = runtime();
-    let n = node(&mut rt, "angle");
+    let n = node(&mut rt, "angle:thumb");
     assert_eq!(n["role"], "slider");
     assert_eq!(n["now"].as_f64(), Some(355.0));
     assert_eq!(n["min"].as_f64(), Some(0.0));
-    assert_eq!(n["max"].as_f64(), Some(360.0));
+    assert_eq!(n["max"].as_f64(), Some(359.0));
     assert_eq!(n["value"], "355°");
     assert_has_adjust_actions(&n);
 
-    assert!(send_a11y(&mut rt, "angle", Action::Increment, None));
-    assert_eq!(rt.state().angle, 0.0);
+    assert!(send_a11y(&mut rt, "angle:thumb", Action::Increment, None));
+    assert_eq!(rt.state().angle.value(), 356.0);
 
-    assert!(send_a11y(&mut rt, "angle", Action::Decrement, None));
-    assert_eq!(rt.state().angle, 355.0);
+    assert!(send_a11y(&mut rt, "angle:thumb", Action::Decrement, None));
+    assert_eq!(rt.state().angle.value(), 355.0);
 
     assert!(send_a11y(
         &mut rt,
-        "angle",
+        "angle:thumb",
         Action::SetValue,
         Some(ActionData::NumericValue(-45.0)),
     ));
-    assert_eq!(rt.state().angle, 315.0);
+    assert_eq!(rt.state().angle.value(), 315.0);
 
     assert!(send_a11y(
         &mut rt,
-        "angle",
+        "angle:thumb",
         Action::SetValue,
         Some(ActionData::NumericValue(405.0)),
     ));
-    assert_eq!(rt.state().angle, 45.0);
+    assert_eq!(rt.state().angle.value(), 45.0);
 
-    let updated = node(&mut rt, "angle");
+    let updated = node(&mut rt, "angle:thumb");
     assert_eq!(updated["now"].as_f64(), Some(45.0));
     assert_eq!(updated["value"], "45°");
 
-    let disabled = node(&mut rt, "angle-off");
+    let disabled = node(&mut rt, "angle-off:thumb");
     assert_no_adjust_actions(&disabled);
-    assert!(!send_a11y(&mut rt, "angle-off", Action::Increment, None));
     assert!(!send_a11y(
         &mut rt,
-        "angle-off",
+        "angle-off:thumb",
+        Action::Increment,
+        None
+    ));
+    assert!(!send_a11y(
+        &mut rt,
+        "angle-off:thumb",
         Action::SetValue,
         Some(ActionData::NumericValue(180.0)),
     ));
-    assert_eq!(rt.state().angle_disabled, 90.0);
+    assert_eq!(rt.state().angle_disabled.value(), 90.0);
 }
 
 #[test]
@@ -432,22 +439,22 @@ fn angle_slider_color_wheel_and_rotation_ruler_guard_huge_and_non_finite_set_val
     for huge in [1e300_f64, -1e300_f64, -1e-20_f64] {
         assert!(send_a11y(
             &mut rt,
-            "angle",
+            "angle:thumb",
             Action::SetValue,
             Some(ActionData::NumericValue(huge)),
         ));
-        let deg = rt.state().angle;
+        let deg = rt.state().angle.value();
         assert!(deg.is_finite() && (0.0..360.0).contains(&deg), "got {deg}");
     }
-    let prev_angle = rt.state().angle;
+    let prev_angle = rt.state().angle.value();
     for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
         let _ = send_a11y(
             &mut rt,
-            "angle",
+            "angle:thumb",
             Action::SetValue,
             Some(ActionData::NumericValue(bad)),
         );
-        assert_eq!(rt.state().angle, prev_angle);
+        assert_eq!(rt.state().angle.value(), prev_angle);
     }
 
     // ColorWheel: same guarantees for hue.

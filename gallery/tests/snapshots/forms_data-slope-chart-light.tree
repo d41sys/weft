@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="591 components"
+   text @29,53,214,16 t="579 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,2026
-   navigation #nav @21,133,230,2772 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1992
+   navigation #nav @21,133,230,2738 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -69,8 +69,8 @@ generic @0,0,1100,900
     button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
      text @31,645,188,16 t="Figures & meters"
      image @227,646,14,14 deco
-    generic #nav:group:figures:wrap @21,671,230,508
-     generic #nav:group:figures:body @21,671,230,508
+    generic #nav:group:figures:wrap @21,671,230,474
+     generic #nav:group:figures:body @21,671,230,474
       link #nav:/figures/stat-card @21,671,230,32 lb="StatCard" tab
        text @47,679,194,16 t="StatCard"
       link #nav:/figures/stat-number @21,705,230,32 lb="StatNumber" tab
@@ -85,151 +85,149 @@ generic @0,0,1100,900
        text @47,849,194,16 t="LinearGauge"
       link #nav:/figures/usage-meter @21,875,230,32 lb="UsageMeter" tab
        text @47,883,194,16 t="UsageMeter"
-      link #nav:/figures/storage-bar @21,909,230,32 lb="StorageBar" tab
-       text @47,917,194,16 t="StorageBar"
-      link #nav:/figures/category-bar @21,943,230,32 lb="CategoryBar" tab
-       text @47,951,194,16 t="CategoryBar"
-      link #nav:/figures/breakdown-list @21,977,230,32 lb="BreakdownList" tab
-       text @47,985,194,16 t="BreakdownList"
-      link #nav:/figures/delta-bar @21,1011,230,32 lb="DeltaBar" tab
-       text @47,1019,194,16 t="DeltaBar"
-      link #nav:/figures/sparkline @21,1045,230,32 lb="Sparkline" tab
-       text @47,1053,194,16 t="Sparkline"
-      link #nav:/figures/tracker @21,1079,230,32 lb="Tracker" tab
-       text @47,1087,194,16 t="Tracker"
-      link #nav:/figures/level-meter @21,1113,230,32 lb="LevelMeter" tab
-       text @47,1121,194,16 t="LevelMeter"
-      link #nav:/figures/peak-meter @21,1147,230,32 lb="PeakMeter" tab
-       text @47,1155,194,16 t="PeakMeter"
-    button #nav:group:charts @21,1181,230,32 lb="Charts" tab
-     text @31,1189,188,16 t="Charts"
-     image @227,1190,14,14 deco
-    generic #nav:group:charts:wrap @21,1215,230,1222
-     generic #nav:group:charts:body @21,1215,230,1222
-      link #nav:/charts/bar-chart @21,1215,230,32 lb="BarChart" tab
-       text @47,1223,194,16 t="BarChart"
-      link #nav:/charts/stacked-bar-chart @21,1249,230,32 lb="StackedBarChart" tab
-       text @47,1257,194,16 t="StackedBarChart"
-      link #nav:/charts/diverging-bars @21,1283,230,32 lb="DivergingBars" tab
-       text @47,1291,194,16 t="DivergingBars"
-      link #nav:/charts/bar-race @21,1317,230,32 lb="BarRace" tab
-       text @47,1325,194,16 t="BarRace"
-      link #nav:/charts/line-chart @21,1351,230,32 lb="LineChart" tab
-       text @47,1359,194,16 t="LineChart"
-      link #nav:/charts/line-bar-chart @21,1385,230,32 lb="LineBarChart" tab
-       text @47,1393,194,16 t="LineBarChart"
-      link #nav:/charts/stream-chart @21,1419,230,32 lb="StreamChart" tab
-       text @47,1427,194,16 t="StreamChart"
-      link #nav:/charts/pie-chart @21,1453,230,32 lb="PieChart" tab
-       text @47,1461,194,16 t="PieChart"
-      link #nav:/charts/sunburst-chart @21,1487,230,32 lb="SunburstChart" tab
-       text @47,1495,194,16 t="SunburstChart"
-      link #nav:/charts/petal-chart @21,1521,230,32 lb="PetalChart" tab
-       text @47,1529,194,16 t="PetalChart"
-      link #nav:/charts/polar-area-chart @21,1555,230,32 lb="PolarAreaChart" tab
-       text @47,1563,194,16 t="PolarAreaChart"
-      link #nav:/charts/radar-chart @21,1589,230,32 lb="RadarChart" tab
-       text @47,1597,194,16 t="RadarChart"
-      link #nav:/charts/funnel-chart @21,1623,230,32 lb="FunnelChart" tab
-       text @47,1631,194,16 t="FunnelChart"
-      link #nav:/charts/sankey-chart @21,1657,230,32 lb="SankeyChart" tab
-       text @47,1665,194,16 t="SankeyChart"
-      link #nav:/charts/chord-chart @21,1691,230,32 lb="ChordChart" tab
-       text @47,1699,194,16 t="ChordChart"
-      link #nav:/charts/treemap @21,1725,230,32 lb="Treemap" tab
-       text @47,1733,194,16 t="Treemap"
-      link #nav:/charts/marimekko-chart @21,1759,230,32 lb="MarimekkoChart" tab
-       text @47,1767,194,16 t="MarimekkoChart"
-      link #nav:/charts/dot-matrix @21,1793,230,32 lb="DotMatrix" tab
-       text @47,1801,194,16 t="DotMatrix"
-      link #nav:/charts/scatter-plot @21,1827,230,32 lb="ScatterPlot" tab
-       text @47,1835,194,16 t="ScatterPlot"
-      link #nav:/charts/histogram @21,1861,230,32 lb="Histogram" tab
-       text @47,1869,194,16 t="Histogram"
-      link #nav:/charts/density-plot @21,1895,230,32 lb="DensityPlot" tab
-       text @47,1903,194,16 t="DensityPlot"
-      link #nav:/charts/box-plot @21,1929,230,32 lb="BoxPlot" tab
-       text @47,1937,194,16 t="BoxPlot"
-      link #nav:/charts/violin-plot @21,1963,230,32 lb="ViolinPlot" tab
-       text @47,1971,194,16 t="ViolinPlot"
-      link #nav:/charts/beeswarm-plot @21,1997,230,32 lb="BeeswarmPlot" tab
-       text @47,2005,194,16 t="BeeswarmPlot"
-      link #nav:/charts/ridge-plot @21,2031,230,32 lb="RidgePlot" tab
-       text @47,2039,194,16 t="RidgePlot"
-      link #nav:/charts/dumbbell-plot @21,2065,230,32 lb="DumbbellPlot" tab
-       text @47,2073,194,16 t="DumbbellPlot"
-      link #nav:/charts/slope-chart @21,2099,230,32 lb="SlopeChart" tab
-       text @47,2107,194,16 t="SlopeChart"
-      link #nav:/charts/bump-chart @21,2133,230,32 lb="BumpChart" tab
-       text @47,2141,194,16 t="BumpChart"
-      link #nav:/charts/ranking-chart @21,2167,230,32 lb="RankingChart" tab
-       text @47,2175,194,16 t="RankingChart"
-      link #nav:/charts/bullet-chart @21,2201,230,32 lb="BulletChart" tab
-       text @47,2209,194,16 t="BulletChart"
-      link #nav:/charts/candlestick-chart @21,2235,230,32 lb="CandlestickChart" tab
-       text @47,2243,194,16 t="CandlestickChart"
-      link #nav:/charts/bridge-waterfall @21,2269,230,32 lb="BridgeWaterfall" tab
-       text @47,2277,194,16 t="BridgeWaterfall"
-      link #nav:/charts/heatmap @21,2303,230,32 lb="Heatmap" tab
-       text @47,2311,194,16 t="Heatmap"
-      link #nav:/charts/contribution-calendar @21,2337,230,32 lb="ContributionCalendar" tab
-       text @47,2345,194,16 t="ContributionCalendar"
-      link #nav:/charts/confusion-matrix @21,2371,230,32 lb="ConfusionMatrix" tab
-       text @47,2379,194,16 t="ConfusionMatrix"
-      link #nav:/charts/chart-parts @21,2405,230,32 lb="ChartParts" tab
-       text @47,2413,194,16 t="ChartParts"
-    button #nav:group:media @21,2439,230,32 lb="Media & files" tab
-     text @31,2447,188,16 t="Media & files"
-     image @227,2448,14,14 deco
-    generic #nav:group:media:wrap @21,2473,230,0
-    button #nav:group:people @21,2475,230,32 lb="People & social" tab
-     text @31,2483,188,16 t="People & social"
-     image @227,2484,14,14 deco
-    generic #nav:group:people:wrap @21,2509,230,0
-    button #nav:group:chat-ai @21,2511,230,32 lb="Chat & AI" tab
-     text @31,2519,188,16 t="Chat & AI"
-     image @227,2520,14,14 deco
-    generic #nav:group:chat-ai:wrap @21,2545,230,0
-    button #nav:group:developer @21,2547,230,32 lb="Developer tools" tab
-     text @31,2555,188,16 t="Developer tools"
-     image @227,2556,14,14 deco
-    generic #nav:group:developer:wrap @21,2581,230,0
-    button #nav:group:editors @21,2583,230,32 lb="Editors & maps" tab
-     text @31,2591,188,16 t="Editors & maps"
-     image @227,2592,14,14 deco
-    generic #nav:group:editors:wrap @21,2617,230,0
-    button #nav:group:commerce @21,2619,230,32 lb="Commerce" tab
-     text @31,2627,188,16 t="Commerce"
-     image @227,2628,14,14 deco
-    generic #nav:group:commerce:wrap @21,2653,230,0
-    button #nav:group:page-sections @21,2655,230,32 lb="Page sections" tab
-     text @31,2663,188,16 t="Page sections"
-     image @227,2664,14,14 deco
-    generic #nav:group:page-sections:wrap @21,2689,230,0
-    button #nav:group:app-screens @21,2691,230,32 lb="App screens" tab
-     text @31,2699,188,16 t="App screens"
-     image @227,2700,14,14 deco
-    generic #nav:group:app-screens:wrap @21,2725,230,0
-    button #nav:group:devices @21,2727,230,32 lb="Devices" tab
-     text @31,2735,188,16 t="Devices"
-     image @227,2736,14,14 deco
-    generic #nav:group:devices:wrap @21,2761,230,0
-    button #nav:group:scrolling @21,2763,230,32 lb="Scrolling" tab
-     text @31,2771,188,16 t="Scrolling"
-     image @227,2772,14,14 deco
-    generic #nav:group:scrolling:wrap @21,2797,230,0
-    button #nav:group:motion @21,2799,230,32 lb="Motion & 3D" tab
-     text @31,2807,188,16 t="Motion & 3D"
-     image @227,2808,14,14 deco
-    generic #nav:group:motion:wrap @21,2833,230,0
-    button #nav:group:effects @21,2835,230,32 lb="Effects" tab
-     text @31,2843,188,16 t="Effects"
-     image @227,2844,14,14 deco
-    generic #nav:group:effects:wrap @21,2869,230,0
-    button #nav:group:engine @21,2871,230,32 lb="Engine" tab
-     text @31,2879,188,16 t="Engine"
-     image @227,2880,14,14 deco
-    generic #nav:group:engine:wrap @21,2905,230,0
+      link #nav:/figures/category-bar @21,909,230,32 lb="CategoryBar" tab
+       text @47,917,194,16 t="CategoryBar"
+      link #nav:/figures/breakdown-list @21,943,230,32 lb="BreakdownList" tab
+       text @47,951,194,16 t="BreakdownList"
+      link #nav:/figures/delta-bar @21,977,230,32 lb="DeltaBar" tab
+       text @47,985,194,16 t="DeltaBar"
+      link #nav:/figures/sparkline @21,1011,230,32 lb="Sparkline" tab
+       text @47,1019,194,16 t="Sparkline"
+      link #nav:/figures/tracker @21,1045,230,32 lb="Tracker" tab
+       text @47,1053,194,16 t="Tracker"
+      link #nav:/figures/level-meter @21,1079,230,32 lb="LevelMeter" tab
+       text @47,1087,194,16 t="LevelMeter"
+      link #nav:/figures/peak-meter @21,1113,230,32 lb="PeakMeter" tab
+       text @47,1121,194,16 t="PeakMeter"
+    button #nav:group:charts @21,1147,230,32 lb="Charts" tab
+     text @31,1155,188,16 t="Charts"
+     image @227,1156,14,14 deco
+    generic #nav:group:charts:wrap @21,1181,230,1222
+     generic #nav:group:charts:body @21,1181,230,1222
+      link #nav:/charts/bar-chart @21,1181,230,32 lb="BarChart" tab
+       text @47,1189,194,16 t="BarChart"
+      link #nav:/charts/stacked-bar-chart @21,1215,230,32 lb="StackedBarChart" tab
+       text @47,1223,194,16 t="StackedBarChart"
+      link #nav:/charts/diverging-bars @21,1249,230,32 lb="DivergingBars" tab
+       text @47,1257,194,16 t="DivergingBars"
+      link #nav:/charts/bar-race @21,1283,230,32 lb="BarRace" tab
+       text @47,1291,194,16 t="BarRace"
+      link #nav:/charts/line-chart @21,1317,230,32 lb="LineChart" tab
+       text @47,1325,194,16 t="LineChart"
+      link #nav:/charts/line-bar-chart @21,1351,230,32 lb="LineBarChart" tab
+       text @47,1359,194,16 t="LineBarChart"
+      link #nav:/charts/stream-chart @21,1385,230,32 lb="StreamChart" tab
+       text @47,1393,194,16 t="StreamChart"
+      link #nav:/charts/pie-chart @21,1419,230,32 lb="PieChart" tab
+       text @47,1427,194,16 t="PieChart"
+      link #nav:/charts/sunburst-chart @21,1453,230,32 lb="SunburstChart" tab
+       text @47,1461,194,16 t="SunburstChart"
+      link #nav:/charts/petal-chart @21,1487,230,32 lb="PetalChart" tab
+       text @47,1495,194,16 t="PetalChart"
+      link #nav:/charts/polar-area-chart @21,1521,230,32 lb="PolarAreaChart" tab
+       text @47,1529,194,16 t="PolarAreaChart"
+      link #nav:/charts/radar-chart @21,1555,230,32 lb="RadarChart" tab
+       text @47,1563,194,16 t="RadarChart"
+      link #nav:/charts/funnel-chart @21,1589,230,32 lb="FunnelChart" tab
+       text @47,1597,194,16 t="FunnelChart"
+      link #nav:/charts/sankey-chart @21,1623,230,32 lb="SankeyChart" tab
+       text @47,1631,194,16 t="SankeyChart"
+      link #nav:/charts/chord-chart @21,1657,230,32 lb="ChordChart" tab
+       text @47,1665,194,16 t="ChordChart"
+      link #nav:/charts/treemap @21,1691,230,32 lb="Treemap" tab
+       text @47,1699,194,16 t="Treemap"
+      link #nav:/charts/marimekko-chart @21,1725,230,32 lb="MarimekkoChart" tab
+       text @47,1733,194,16 t="MarimekkoChart"
+      link #nav:/charts/dot-matrix @21,1759,230,32 lb="DotMatrix" tab
+       text @47,1767,194,16 t="DotMatrix"
+      link #nav:/charts/scatter-plot @21,1793,230,32 lb="ScatterPlot" tab
+       text @47,1801,194,16 t="ScatterPlot"
+      link #nav:/charts/histogram @21,1827,230,32 lb="Histogram" tab
+       text @47,1835,194,16 t="Histogram"
+      link #nav:/charts/density-plot @21,1861,230,32 lb="DensityPlot" tab
+       text @47,1869,194,16 t="DensityPlot"
+      link #nav:/charts/box-plot @21,1895,230,32 lb="BoxPlot" tab
+       text @47,1903,194,16 t="BoxPlot"
+      link #nav:/charts/violin-plot @21,1929,230,32 lb="ViolinPlot" tab
+       text @47,1937,194,16 t="ViolinPlot"
+      link #nav:/charts/beeswarm-plot @21,1963,230,32 lb="BeeswarmPlot" tab
+       text @47,1971,194,16 t="BeeswarmPlot"
+      link #nav:/charts/ridge-plot @21,1997,230,32 lb="RidgePlot" tab
+       text @47,2005,194,16 t="RidgePlot"
+      link #nav:/charts/dumbbell-plot @21,2031,230,32 lb="DumbbellPlot" tab
+       text @47,2039,194,16 t="DumbbellPlot"
+      link #nav:/charts/slope-chart @21,2065,230,32 lb="SlopeChart" tab
+       text @47,2073,194,16 t="SlopeChart"
+      link #nav:/charts/bump-chart @21,2099,230,32 lb="BumpChart" tab
+       text @47,2107,194,16 t="BumpChart"
+      link #nav:/charts/ranking-chart @21,2133,230,32 lb="RankingChart" tab
+       text @47,2141,194,16 t="RankingChart"
+      link #nav:/charts/bullet-chart @21,2167,230,32 lb="BulletChart" tab
+       text @47,2175,194,16 t="BulletChart"
+      link #nav:/charts/candlestick-chart @21,2201,230,32 lb="CandlestickChart" tab
+       text @47,2209,194,16 t="CandlestickChart"
+      link #nav:/charts/bridge-waterfall @21,2235,230,32 lb="BridgeWaterfall" tab
+       text @47,2243,194,16 t="BridgeWaterfall"
+      link #nav:/charts/heatmap @21,2269,230,32 lb="Heatmap" tab
+       text @47,2277,194,16 t="Heatmap"
+      link #nav:/charts/contribution-calendar @21,2303,230,32 lb="ContributionCalendar" tab
+       text @47,2311,194,16 t="ContributionCalendar"
+      link #nav:/charts/confusion-matrix @21,2337,230,32 lb="ConfusionMatrix" tab
+       text @47,2345,194,16 t="ConfusionMatrix"
+      link #nav:/charts/chart-parts @21,2371,230,32 lb="ChartParts" tab
+       text @47,2379,194,16 t="ChartParts"
+    button #nav:group:media @21,2405,230,32 lb="Media & files" tab
+     text @31,2413,188,16 t="Media & files"
+     image @227,2414,14,14 deco
+    generic #nav:group:media:wrap @21,2439,230,0
+    button #nav:group:people @21,2441,230,32 lb="People & social" tab
+     text @31,2449,188,16 t="People & social"
+     image @227,2450,14,14 deco
+    generic #nav:group:people:wrap @21,2475,230,0
+    button #nav:group:chat-ai @21,2477,230,32 lb="Chat & AI" tab
+     text @31,2485,188,16 t="Chat & AI"
+     image @227,2486,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,2511,230,0
+    button #nav:group:developer @21,2513,230,32 lb="Developer tools" tab
+     text @31,2521,188,16 t="Developer tools"
+     image @227,2522,14,14 deco
+    generic #nav:group:developer:wrap @21,2547,230,0
+    button #nav:group:editors @21,2549,230,32 lb="Editors & maps" tab
+     text @31,2557,188,16 t="Editors & maps"
+     image @227,2558,14,14 deco
+    generic #nav:group:editors:wrap @21,2583,230,0
+    button #nav:group:commerce @21,2585,230,32 lb="Commerce" tab
+     text @31,2593,188,16 t="Commerce"
+     image @227,2594,14,14 deco
+    generic #nav:group:commerce:wrap @21,2619,230,0
+    button #nav:group:page-sections @21,2621,230,32 lb="Page sections" tab
+     text @31,2629,188,16 t="Page sections"
+     image @227,2630,14,14 deco
+    generic #nav:group:page-sections:wrap @21,2655,230,0
+    button #nav:group:app-screens @21,2657,230,32 lb="App screens" tab
+     text @31,2665,188,16 t="App screens"
+     image @227,2666,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2691,230,0
+    button #nav:group:devices @21,2693,230,32 lb="Devices" tab
+     text @31,2701,188,16 t="Devices"
+     image @227,2702,14,14 deco
+    generic #nav:group:devices:wrap @21,2727,230,0
+    button #nav:group:scrolling @21,2729,230,32 lb="Scrolling" tab
+     text @31,2737,188,16 t="Scrolling"
+     image @227,2738,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2763,230,0
+    button #nav:group:motion @21,2765,230,32 lb="Motion & 3D" tab
+     text @31,2773,188,16 t="Motion & 3D"
+     image @227,2774,14,14 deco
+    generic #nav:group:motion:wrap @21,2799,230,0
+    button #nav:group:effects @21,2801,230,32 lb="Effects" tab
+     text @31,2809,188,16 t="Effects"
+     image @227,2810,14,14 deco
+    generic #nav:group:effects:wrap @21,2835,230,0
+    button #nav:group:engine @21,2837,230,32 lb="Engine" tab
+     text @31,2845,188,16 t="Engine"
+     image @227,2846,14,14 deco
+    generic #nav:group:engine:wrap @21,2871,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Charts / SlopeChart"

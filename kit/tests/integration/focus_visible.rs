@@ -10,13 +10,13 @@ use weft_gfx::Cmd;
 use weft_kit::{
     AiModelSpec, AnchorToc, ApiKeyEntry, ApiKeyManager, AuthCard, AuthCardLabels, AuthMode,
     AuthProvider, BillingCycle, CommentEntry, CommentThread, CommentThreadLabels, CronBuilder,
-    Currency, CurrencyInput, DashboardBlock, DashboardKpi, EqBand, Equalizer, LineSeries,
-    ModelSelector, NavigationRail, NotifFilter, NotificationCenter, NotificationCenterLabels,
-    NotificationItem, OnboardingBlock, OnboardingLabels, OnboardingRole, PieSlice, PinPad,
-    PricingTable, PricingTableLabels, PricingTier, QueryBuilder, QueryCombinator, QueryRule,
-    RailItem, ReactionBar, ReactionItem, RichAction, RichTextToolbar, SettingsPageBlock,
-    SettingsTab, SpeedDial, SpeedDialAction, TocHeading, Tone, UsageMeter, UsageQuota, Wizard,
-    WizardStep, WorkspaceOption, WorkspaceSwitcher,
+    Currency, CurrencyInput, DashboardBlock, DashboardKpi, Equalizer, LineSeries, ModelSelector,
+    NavigationRail, NotifFilter, NotificationCenter, NotificationCenterLabels, NotificationItem,
+    OnboardingBlock, OnboardingLabels, OnboardingRole, PieSlice, PinPad, PricingTable,
+    PricingTableLabels, PricingTier, QueryBuilder, QueryCombinator, QueryRule, RailItem,
+    ReactionBar, ReactionItem, RichAction, RichTextToolbar, SettingsPageBlock, SettingsTab,
+    SpeedDial, SpeedDialAction, TocHeading, Tone, UsageMeter, UsageQuota, Wizard, WizardStep,
+    WorkspaceOption, WorkspaceSwitcher,
 };
 
 fn rect_encloses(outer: Rect, inner: Rect) -> bool {
@@ -439,7 +439,7 @@ fn enterprise_controls_show_visible_focus_indicators() {
                     .item(RichAction::Bold, "Bold")
                     .build(cx),
             )
-            .child(Equalizer::new("eq", [EqBand::new("60Hz", 0.0)]).build(cx))
+            .child(Equalizer::new("eq", "Equalizer", ["60 Hz"]).build(cx))
             .child(PinPad::new("pin", 4, "12").build(cx))
     }
 
@@ -458,7 +458,7 @@ fn enterprise_controls_show_visible_focus_indicators() {
         "cur:curr",
         "cur:q25",
         "rtb:bold",
-        "eq:pre0",
+        "eq:band0:cap",
         "pin:1",
         "pin:clear",
         "pin:0",

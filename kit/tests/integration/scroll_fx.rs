@@ -2,10 +2,10 @@
 
 use weft::{Builtin, Cx, El, KeyEvent, Picture, Runtime, col, el, text};
 use weft_kit::{
-    BackToTop, BorderBeam, CornerRibbon, CursorSparks, DismissWay, DragDismiss, DragDismissModel,
+    BorderBeam, CornerRibbon, CursorSparks, DismissWay, DragDismiss, DragDismissModel,
     DropdownModel, InfiniteLoader, LoaderLabels, LoaderState, Magnetic, Magnifier, MenuOption,
     OverflowList, PointerSpot, PullLabels, PullModel, PullToRefresh, ScratchCard, ScratchModel,
-    ScrollSpot, ScrollTimeline, SectionStack, SwipeAction, SwipeActions, SwipeConfirm,
+    ScrollSpot, ScrollTimeline, ScrollToTop, SectionStack, SwipeAction, SwipeActions, SwipeConfirm,
     SwipeConfirmModel, SwipeDeck, SwipeDeckLabels, SwipeDeckModel, SwipeModel, SwipeWay, Tone,
     TrailModel, Watermark,
 };
@@ -324,7 +324,11 @@ fn timeline(s: &Ui, cx: &Cx) -> El<Ui> {
             )
             .build(cx),
         )
-        .child(BackToTop::new("top", "Back to top", "time", "first").build(cx))
+        .child(
+            ScrollToTop::new("top", "Back to top", "time", "first")
+                .ring(true)
+                .build(cx),
+        )
 }
 
 #[test]
@@ -336,6 +340,7 @@ fn the_line_follows_the_scrolling_and_the_button_back_shows() {
     assert_eq!(rt.state().read.value(), 6.0 * 96.0);
     let button = rt.rect_of("top").expect("shows once down");
     assert_eq!((button.w, button.h), (40.0, 40.0));
+    assert_eq!(crate::common::node(&mut rt, "top")["value"], "100%");
 }
 
 fn loading(s: &Ui, cx: &Cx) -> El<Ui> {

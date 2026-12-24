@@ -88,14 +88,10 @@ snapshot library-name-list-dark
 dark off
 settle
 
-press nav:/text/rolling-number
-settle
-press count-jump
-settle
-snapshot library-rolling-number-light
-
 press nav:/text/countdown
 settle
+expect-a11y sale name = "Spring sale ends in: 2 d, 4 h, 12 m"
+snapshot library-countdown-boxes-light
 expect left label = "Offer ends in: 2d 04:12:09"
 press left-short
 settle

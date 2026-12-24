@@ -13,7 +13,7 @@ use crate::look::{Handler, snap};
 use crate::range_slider::{RangeHandle, RangeSliderEvent};
 use crate::slider::SliderEvent;
 
-mod easing;
+mod curve;
 mod faders;
 mod media;
 mod meter;
@@ -26,14 +26,14 @@ mod sliders;
 mod swatches;
 mod wheel;
 
-pub use easing::{EasingEditor, EasingEvent, EasingLabels, EasingModel};
-pub use faders::{BandsEvent, BandsModel, EqualizerBands, VerticalFader, bend_bands};
+pub use curve::{CubicBezier, CurveEditor, CurveEvent, CurveLabels, CurveModel};
+pub use faders::{BandsEvent, BandsModel, Equalizer, VerticalFader, bend_bands};
 pub use media::{Chapter, TimelineModel, TimelineScrubber, TrimSlider};
 pub use meter::{MeterModel, PeakMeter};
 pub use pads::{JoyPad, PadEvent, PadModel, XyPad};
 pub use palette::{ImagePalette, MainColor, main_colors};
 pub use ratio::{ContrastCheck, ContrastLabels};
-pub use rounds::{AnglePicker, ArcSlider, Compass, Thermostat, unwrap_heading};
+pub use rounds::{AngleSlider, ArcSlider, Compass, Thermostat, unwrap_heading};
 pub use ruler::{RulerEvent, RulerModel, RulerSlider};
 pub use sliders::{BalanceSlider, HistogramSlider, ScrubSlider, StepSlider, StepStop};
 pub use swatches::{ColorScale, NamedColor, NamedPalette, PalettePicker, SwatchGrid, color_scale};

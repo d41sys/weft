@@ -5,8 +5,8 @@ use std::sync::OnceLock;
 use weft::{Builtin, Cx, El, ImageFit, Picture, col, icon, image, row, text, wrap_row};
 use weft_kit::{
     BounceLoader, Button, ButtonVariant, Coin3d, CordModel, Corridor, CoverFlow, Cradle, Cube3d,
-    CubeModel, Dice3d, FlipCard, Helix3d, Hotspots, LogoRotator, Orbit, Orbits, PanModel,
-    PanoramaView, PullCord, Ring3d, RotatorModel, Switch, TossModel, Wall3d, WallShape,
+    CubeModel, Dice3d, Helix3d, Hotspots, LogoRotator, Orbit, Orbits, PanModel, PanoramaView,
+    PullCord, Ring3d, RotatorModel, Switch, TossModel, Wall3d, WallShape,
 };
 
 use crate::App;
@@ -21,7 +21,6 @@ pub struct State {
     hall: Orbit,
     pan: PanModel,
     cube: CubeModel,
-    card: bool,
     coin: TossModel,
     heads: bool,
     dice: TossModel,
@@ -42,7 +41,6 @@ impl Default for State {
             hall: Orbit::new(0),
             pan: PanModel::default(),
             cube: CubeModel::default(),
-            card: false,
             coin: TossModel::default(),
             heads: true,
             dice: TossModel::default(),
@@ -65,7 +63,6 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "wall3d" => wall(s, cx),
         "panorama-view" => panorama(s, cx),
         "cube3d" => cube(s, cx),
-        "flip-card" => flip_card(s, cx),
         "coin3d" => coin(s, cx),
         "dice3d" => dice(s, cx),
         "logo-rotator" => rotator(s, cx),
@@ -512,62 +509,6 @@ fn cube(s: &App, cx: &Cx) -> El<App> {
             .code(
                 r#"Cube3d::new("cube", "Workspace", faces, &s.cube, |s| &mut s.cube)
     .on_change(|s, _, face| s.view = face)
-    .build(cx)"#,
-            ),
-        )
-        .build(s, cx)
-}
-
-fn flip_card(s: &App, cx: &Cx) -> El<App> {
-    let t = cx.theme();
-    let c = &t.colors;
-    let side = |title: &str, line: &str| {
-        col()
-            .w(280.0)
-            .h(168.0)
-            .pad(t.spacing.s5)
-            .justify(weft::Justify::SpaceBetween)
-            .fill(c.raised)
-            .border(1.0, c.line_strong)
-            .radius(t.radii.large)
-            .child(
-                text(title.to_string())
-                    .font_size(18.0)
-                    .weight(t.text.weight.semibold)
-                    .color(c.text_strong),
-            )
-            .child(text(line.to_string()).color(c.text_muted))
-    };
-    let turned = s.library.gallery3d.card;
-    let card = FlipCard::new(
-        "pass",
-        "Day pass",
-        ["Front".into(), "Back".into()],
-        side("Day pass", "Valid today, all lines"),
-        side("Code 4815", "Show this at the gate"),
-    )
-    .turned(turned)
-    .on_flip(|s: &mut App, _, on| {
-        s.library.gallery3d.card = on;
-        say(s, "flip-card", if on { "Back up" } else { "Front up" });
-    })
-    .build(cx);
-    let demo = col().w_full().align(weft::Align::Center).child(card);
-    DocPage::of("flip-card")
-        .example(
-            Example::new(
-                "flip-card-pass",
-                "A pass with its code on the back",
-                with_note(
-                    cx,
-                    demo,
-                    note(s, cx, "flip-card", "Press the card to turn it."),
-                ),
-            )
-            .code(
-                r#"FlipCard::new("pass", "Day pass", sides, front, back)
-    .turned(s.turned)
-    .on_flip(|s, _, on| s.turned = on)
     .build(cx)"#,
             ),
         )

@@ -95,17 +95,6 @@ settle
 expect cron-note text contains "Expression:"
 expect-a11y cron:f0 name = "*/5"
 
-# Equalizer: a preset sets every band.
-press nav:group:sliders
-settle
-press nav:/sliders/equalizer
-settle
-expect page-equalizer w > 600
-snapshot modules_blocks-equalizer-light
-press eq:pre1
-settle
-expect eq-note text = "Preset applied"
-
 # PaymentMethodCard: the cards are radios; Add opens the form.
 press nav:group:commerce
 settle

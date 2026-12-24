@@ -75,13 +75,3 @@ press gradient-editor-ramp:stop:1
 settle
 expect gradient-editor-readout text = "Stop 2 at 55%"
 snapshot forms_data-gradient-editor-light
-
-press nav:group:sliders
-settle
-press nav:/sliders/curve-editor
-settle
-expect page-curve-editor w > 600
-press curve-editor-ease:pre:3
-settle
-expect curve-editor-readout text = "cubic-bezier(0.00, 0.00, 1.00, 1.00)"
-snapshot forms_data-curve-editor-light

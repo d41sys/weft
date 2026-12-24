@@ -566,6 +566,50 @@ CategoryBar::new("bundle", "Bundle footprint", [CategorySlice::new("Renderer", 4
     .height(12.0)
     .build(cx)"#),
         )
+        .example(
+            Example::new(
+                "category-bar-storage",
+                "How full a place is",
+                stack(
+                    cx,
+                    [
+                        CategoryBar::<App>::new(
+                            "category-bar-storage-bar",
+                            "Storage",
+                            [
+                                CategorySlice::new("Photos", 38.0).detail("38 GB"),
+                                CategorySlice::new("Video", 21.0).detail("21 GB"),
+                                CategorySlice::new("Other", 0.3).detail("300 MB"),
+                            ],
+                        )
+                        .total(100.0)
+                        .headline("59.3 GB of 100 GB used")
+                        .free("Free", "40.7 GB")
+                        .build(cx),
+                        CategoryBar::<App>::new(
+                            "category-bar-storage-over",
+                            "Storage over the quota",
+                            [
+                                CategorySlice::new("Photos", 76.0).detail("76 GB"),
+                                CategorySlice::new("Video", 42.0).detail("42 GB"),
+                            ],
+                        )
+                        .total(100.0)
+                        .headline("118 GB of 100 GB used")
+                        .free("Free", "0 GB")
+                        .build(cx),
+                    ],
+                ),
+            )
+            .description("headline says it first, in the danger colour once the slices pass the total; free ends the legend.")
+            .code(
+                r#"CategoryBar::new("storage", "Storage", slices)
+    .total(100.0)
+    .headline("59.3 GB of 100 GB used")
+    .free("Free", "40.7 GB")
+    .build(cx)"#,
+            ),
+        )
         .build(s, cx)
 }
 
@@ -907,6 +951,26 @@ pub fn context_meter(s: &App, cx: &Cx) -> El<App> {
 .on_compact(|s: &mut App, _| s.files.truncate(1))
 .build(cx)"#,
             ),
+        )
+        .example(
+            Example::new(
+                "context-meter-compact",
+                "A ring for the composer",
+                row().gap(cx.theme().spacing.s4).children(
+                    [("a", 42_000), ("b", 164_000), ("c", 193_000)].map(|(key, used)| {
+                        ContextMeter::<App>::new(
+                            format!("context-meter-ring-{key}"),
+                            "Atlas 4.5 Pro",
+                            200_000,
+                            [ContextSegment::new("Used", used, Tone::Accent)],
+                        )
+                        .compact(true)
+                        .build(cx)
+                    }),
+                ),
+            )
+            .description("compact keeps the ring and its percent; it warns as the room runs out.")
+            .code(r#"ContextMeter::new("ctx", "Atlas 4.5 Pro", 200_000, segments).compact(true).build(cx)"#),
         )
         .build(s, cx)
 }

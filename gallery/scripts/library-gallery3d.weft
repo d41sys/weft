@@ -87,15 +87,6 @@ snapshot library-cube3d-dark
 dark off
 settle
 
-press nav:/motion/flip-card
-settle
-snapshot library-flip-card-light
-press pass
-tick 70
-snapshot library-flip-card-turning-light
-settle
-snapshot library-flip-card-back-light
-
 press nav:/motion/coin3d
 settle
 snapshot library-coin3d-light

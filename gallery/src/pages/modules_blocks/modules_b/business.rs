@@ -7,12 +7,12 @@ use std::rc::Rc;
 use weft::{Builtin, Cx, El, wrap_row};
 use weft_kit::{
     BillingCycle, Brand, BrandMark, ChangeKind, ChangelogEntry, ChangelogFeed, CommentEntry,
-    CommentThread, CommentThreadLabels, CronBuilder, EqBand, Equalizer, FeatureMatrix,
-    FeatureMatrixLabels, MarkInk, MatrixCell, MatrixRow, MatrixTier, NotifFilter,
-    NotificationCenter, NotificationCenterLabels, NotificationItem, PaymentMethodCard,
-    PricingTable, PricingTableLabels, PricingTier, QueryBuilder, QueryCombinator, QueryRule,
-    QuestionKind, QuestionStep, Questionnaire, ReactionItem, SavedCard, TeamMember, TeamRole,
-    TeamRoster, Tone, Wizard, WizardStep, WorkspaceOption, WorkspaceSwitcher, card_chip,
+    CommentThread, CommentThreadLabels, CronBuilder, FeatureMatrix, FeatureMatrixLabels, MarkInk,
+    MatrixCell, MatrixRow, MatrixTier, NotifFilter, NotificationCenter, NotificationCenterLabels,
+    NotificationItem, PaymentMethodCard, PricingTable, PricingTableLabels, PricingTier,
+    QueryBuilder, QueryCombinator, QueryRule, QuestionKind, QuestionStep, Questionnaire,
+    ReactionItem, SavedCard, TeamMember, TeamRole, TeamRoster, Tone, Wizard, WizardStep,
+    WorkspaceOption, WorkspaceSwitcher, card_chip,
 };
 
 use super::{st, words};
@@ -36,9 +36,6 @@ pub struct BusinessState {
     pub qb_note: String,
     pub cron: String,
     pub cron_fast: String,
-    pub eq: [f32; 5],
-    pub eq_three: [f32; 3],
-    pub eq_note: String,
     pub pay_default: String,
     pub pay_adding: bool,
     pub pay_note: String,
@@ -80,9 +77,6 @@ impl Default for BusinessState {
             qb_note: "2 rules, AND".into(),
             cron: "0 9 * * 1-5".into(),
             cron_fast: "*/15 * * * *".into(),
-            eq: [3.0, 1.0, -2.0, 4.0, 2.0],
-            eq_three: [0.0, 0.0, 0.0],
-            eq_note: "Flat curve adjusted by hand".into(),
             pay_default: "pm-visa".into(),
             pay_adding: false,
             pay_note: "Default: pm-visa".into(),
@@ -720,82 +714,6 @@ pub fn cron_builder(s: &App, cx: &Cx) -> El<App> {
             .code(
                 r#"CronBuilder::new("cron-fast", "*/15 * * * *")
     .on_change(|s: &mut App, _, expr| s.cron = expr)
-    .build(cx)"#,
-            ),
-        )
-        .build(s, cx)
-}
-
-pub fn equalizer(s: &App, cx: &Cx) -> El<App> {
-    let b = &s.modules_blocks.modules_b.business;
-    let freqs = ["60Hz", "230Hz", "910Hz", "3.6k", "14k"];
-    DocPage::of("equalizer")
-        .example(
-            Example::new(
-                "equalizer-five",
-                "Five bands",
-                stack(
-                    cx,
-                    [
-                        Equalizer::new(
-                            "eq",
-                            freqs.iter().zip(b.eq).map(|(f, db)| EqBand::new(*f, db)),
-                        )
-                        .on_set_band(|s: &mut App, _, (idx, db)| {
-                            let b = bz(s);
-                            if let Some(slot) = b.eq.get_mut(idx) {
-                                *slot = db;
-                                b.eq_note = format!("Band {} at {db:+.0} dB", idx + 1);
-                            }
-                        })
-                        .on_preset(|s: &mut App, _, vals| {
-                            let b = bz(s);
-                            for (dst, src) in b.eq.iter_mut().zip(vals) {
-                                *dst = src;
-                            }
-                            b.eq_note = "Preset applied".into();
-                        })
-                        .build(cx),
-                        readout(cx, "eq-note", b.eq_note.as_str()),
-                    ],
-                ),
-            )
-            .description("A vertical fader per band with its dB readout, and curve presets.")
-            .code(
-                r#"Equalizer::new(
-    "eq",
-    ["60Hz", "230Hz", "910Hz", "3.6k", "14k"]
-        .iter()
-        .zip(s.eq)
-        .map(|(f, db)| EqBand::new(*f, db)),
-)
-.on_set_band(|s: &mut App, _, (idx, db)| s.eq[idx] = db)
-.on_preset(|s: &mut App, _, vals| s.eq.copy_from_slice(&vals))
-.build(cx)"#,
-            ),
-        )
-        .example(
-            Example::new(
-                "equalizer-three",
-                "Three bands, flat",
-                Equalizer::new(
-                    "eq-three",
-                    ["Low", "Mid", "High"]
-                        .iter()
-                        .zip(b.eq_three)
-                        .map(|(f, db)| EqBand::new(*f, db)),
-                )
-                .on_set_band(|s: &mut App, _, (idx, db)| {
-                    if let Some(slot) = bz(s).eq_three.get_mut(idx) {
-                        *slot = db;
-                    }
-                })
-                .build(cx),
-            )
-            .description("Any number of bands; a tone control needs three.")
-            .code(
-                r#"Equalizer::new("eq-three", [EqBand::new("Low", 0.0), EqBand::new("Mid", 0.0), EqBand::new("High", 0.0)])
-    .on_set_band(|s: &mut App, _, (idx, db)| s.bands[idx] = db)
     .build(cx)"#,
             ),
         )

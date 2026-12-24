@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="591 components"
+   text @29,53,214,16 t="579 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,940
-   navigation #nav @21,133,230,1686 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,906
+   navigation #nav @21,133,230,1652 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -113,8 +113,8 @@ generic @0,0,1100,900
     button #nav:group:scrolling @21,1033,230,32 lb="Scrolling" tab
      text @31,1041,188,16 t="Scrolling"
      image @227,1042,14,14 deco
-    generic #nav:group:scrolling:wrap @21,1067,230,644
-     generic #nav:group:scrolling:body @21,1067,230,644
+    generic #nav:group:scrolling:wrap @21,1067,230,610
+     generic #nav:group:scrolling:body @21,1067,230,610
       link #nav:/scrolling/scroller @21,1067,230,32 lb="Scroller" tab
        text @47,1075,194,16 t="Scroller"
       link #nav:/scrolling/carousel @21,1101,230,32 lb="Carousel" tab
@@ -135,36 +135,34 @@ generic @0,0,1100,900
        text @47,1347,194,16 t="ScrollProgress"
       link #nav:/scrolling/scroll-to-top @21,1373,230,32 lb="ScrollToTop" tab
        text @47,1381,194,16 t="ScrollToTop"
-      link #nav:/scrolling/back-to-top @21,1407,230,32 lb="BackToTop" tab
-       text @47,1415,194,16 t="BackToTop"
-      link #nav:/scrolling/reveal-fx @21,1441,230,32 lb="RevealFx" tab
-       text @47,1449,194,16 t="RevealFx"
-      link #nav:/scrolling/scroll-story @21,1475,230,32 lb="ScrollStory" tab
-       text @47,1483,194,16 t="ScrollStory"
-      link #nav:/scrolling/scroll-timeline @21,1509,230,32 lb="ScrollTimeline" tab
-       text @47,1517,194,16 t="ScrollTimeline"
-      link #nav:/scrolling/sticky-stack @21,1543,230,32 lb="StickyStack" tab
-       text @47,1551,194,16 t="StickyStack"
-      link #nav:/scrolling/section-stack @21,1577,230,32 lb="SectionStack" tab
-       text @47,1585,194,16 t="SectionStack"
-      link #nav:/scrolling/parallax-layers @21,1611,230,32 lb="ParallaxLayers" tab
-       text @47,1619,194,16 t="ParallaxLayers"
-      link #nav:/scrolling/zoom-reveal @21,1645,230,32 lb="ZoomReveal" tab
-       text @47,1653,194,16 t="ZoomReveal"
-      link #nav:/scrolling/footer-reveal @21,1679,230,32 lb="FooterReveal" tab
-       text @47,1687,194,16 t="FooterReveal"
-    button #nav:group:motion @21,1713,230,32 lb="Motion & 3D" tab
-     text @31,1721,188,16 t="Motion & 3D"
-     image @227,1722,14,14 deco
-    generic #nav:group:motion:wrap @21,1747,230,0
-    button #nav:group:effects @21,1749,230,32 lb="Effects" tab
-     text @31,1757,188,16 t="Effects"
-     image @227,1758,14,14 deco
-    generic #nav:group:effects:wrap @21,1783,230,0
-    button #nav:group:engine @21,1785,230,32 lb="Engine" tab
-     text @31,1793,188,16 t="Engine"
-     image @227,1794,14,14 deco
-    generic #nav:group:engine:wrap @21,1819,230,0
+      link #nav:/scrolling/reveal-fx @21,1407,230,32 lb="RevealFx" tab
+       text @47,1415,194,16 t="RevealFx"
+      link #nav:/scrolling/scroll-story @21,1441,230,32 lb="ScrollStory" tab
+       text @47,1449,194,16 t="ScrollStory"
+      link #nav:/scrolling/scroll-timeline @21,1475,230,32 lb="ScrollTimeline" tab
+       text @47,1483,194,16 t="ScrollTimeline"
+      link #nav:/scrolling/sticky-stack @21,1509,230,32 lb="StickyStack" tab
+       text @47,1517,194,16 t="StickyStack"
+      link #nav:/scrolling/section-stack @21,1543,230,32 lb="SectionStack" tab
+       text @47,1551,194,16 t="SectionStack"
+      link #nav:/scrolling/parallax-layers @21,1577,230,32 lb="ParallaxLayers" tab
+       text @47,1585,194,16 t="ParallaxLayers"
+      link #nav:/scrolling/zoom-reveal @21,1611,230,32 lb="ZoomReveal" tab
+       text @47,1619,194,16 t="ZoomReveal"
+      link #nav:/scrolling/footer-reveal @21,1645,230,32 lb="FooterReveal" tab
+       text @47,1653,194,16 t="FooterReveal"
+    button #nav:group:motion @21,1679,230,32 lb="Motion & 3D" tab
+     text @31,1687,188,16 t="Motion & 3D"
+     image @227,1688,14,14 deco
+    generic #nav:group:motion:wrap @21,1713,230,0
+    button #nav:group:effects @21,1715,230,32 lb="Effects" tab
+     text @31,1723,188,16 t="Effects"
+     image @227,1724,14,14 deco
+    generic #nav:group:effects:wrap @21,1749,230,0
+    button #nav:group:engine @21,1751,230,32 lb="Engine" tab
+     text @31,1759,188,16 t="Engine"
+     image @227,1760,14,14 deco
+    generic #nav:group:engine:wrap @21,1785,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Scrolling / Scroller"

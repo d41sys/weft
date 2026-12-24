@@ -784,7 +784,7 @@ impl<S: 'static> LockScreen<S> {
 // The live pill
 // ---------------------------------------------------------------------------
 
-/// Builds the two ends of the small pill of a [`LiveIsland`].
+/// Builds the two ends of the small pill of a [`DynamicIsland`].
 type Ends<'a, S> = Box<dyn FnOnce(&Cx) -> (El<S>, El<S>) + 'a>;
 /// Builds its panel.
 type Panel<'a, S> = Box<dyn FnOnce(&Cx) -> El<S> + 'a>;
@@ -792,7 +792,7 @@ type Panel<'a, S> = Box<dyn FnOnce(&Cx) -> El<S> + 'a>;
 /// A small black pill for something going on (a ride, a timer, a call) that grows into a panel
 /// when pressed. What is in it is the app's, built under the dark colours, so that its text shows
 /// on the black.
-pub struct LiveIsland<'a, S> {
+pub struct DynamicIsland<'a, S> {
     key: Key,
     name: String,
     open: bool,
@@ -801,10 +801,10 @@ pub struct LiveIsland<'a, S> {
     on_change: Option<Handler<S, bool>>,
 }
 
-impl<'a, S: 'static> LiveIsland<'a, S> {
+impl<'a, S: 'static> DynamicIsland<'a, S> {
     /// A pill named `name`, grown into its panel while `open`.
-    pub fn new(key: impl Into<Key>, name: impl Into<String>, open: bool) -> LiveIsland<'a, S> {
-        LiveIsland {
+    pub fn new(key: impl Into<Key>, name: impl Into<String>, open: bool) -> DynamicIsland<'a, S> {
+        DynamicIsland {
             key: key.into(),
             name: name.into(),
             open,

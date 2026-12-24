@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="591 components"
+   text @29,53,214,16 t="579 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,4062
-   navigation #nav @21,133,230,4808 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,3926
+   navigation #nav @21,133,230,4672 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -185,8 +185,8 @@ generic @0,0,1100,900
     button #nav:group:chat-ai @21,2443,230,32 lb="Chat & AI" tab
      text @31,2451,188,16 t="Chat & AI"
      image @227,2452,14,14 deco
-    generic #nav:group:chat-ai:wrap @21,2477,230,1256
-     generic #nav:group:chat-ai:body @21,2477,230,1256
+    generic #nav:group:chat-ai:wrap @21,2477,230,1154
+     generic #nav:group:chat-ai:body @21,2477,230,1154
       link #nav:/chat-ai/chat-message @21,2477,230,32 lb="ChatMessage" tab
        text @47,2485,194,16 t="ChatMessage"
       link #nav:/chat-ai/message-thread @21,2511,230,32 lb="MessageThread" tab
@@ -223,135 +223,127 @@ generic @0,0,1100,900
        text @47,3029,194,16 t="PromptSuggestions"
       link #nav:/chat-ai/model-selector @21,3055,230,32 lb="ModelSelector" tab
        text @47,3063,194,16 t="ModelSelector"
-      link #nav:/chat-ai/model-picker @21,3089,230,32 lb="ModelPicker" tab
-       text @47,3097,194,16 t="ModelPicker"
-      link #nav:/chat-ai/context-meter @21,3123,230,32 lb="ContextMeter" tab
-       text @47,3131,194,16 t="ContextMeter"
-      link #nav:/chat-ai/context-gauge @21,3157,230,32 lb="ContextGauge" tab
-       text @47,3165,194,16 t="ContextGauge"
-      link #nav:/chat-ai/token-usage-chart @21,3191,230,32 lb="TokenUsageChart" tab
-       text @47,3199,194,16 t="TokenUsageChart"
-      link #nav:/chat-ai/cost-waterfall @21,3225,230,32 lb="CostWaterfall" tab
-       text @47,3233,194,16 t="CostWaterfall"
-      link #nav:/chat-ai/voice-visualizer @21,3259,230,32 lb="VoiceVisualizer" tab
-       text @47,3267,194,16 t="VoiceVisualizer"
-      link #nav:/chat-ai/voice-orb @21,3293,230,32 lb="VoiceOrb" tab
-       text @47,3301,194,16 t="VoiceOrb"
-      link #nav:/chat-ai/ai-mascot @21,3327,230,32 lb="AiMascot" tab
-       text @47,3335,194,16 t="AiMascot"
-      link #nav:/chat-ai/mascot-panel @21,3361,230,32 lb="MascotPanel" tab
-       text @47,3369,194,16 t="MascotPanel"
-      link #nav:/chat-ai/approval-card @21,3395,230,32 lb="ApprovalCard" tab
-       text @47,3403,194,16 t="ApprovalCard"
-      link #nav:/chat-ai/autonomy-dial @21,3429,230,32 lb="AutonomyDial" tab
-       text @47,3437,194,16 t="AutonomyDial"
-      link #nav:/chat-ai/agent-handoff-card @21,3463,230,32 lb="AgentHandoffCard" tab
-       text @47,3471,194,16 t="AgentHandoffCard"
-      link #nav:/chat-ai/agent-fleet @21,3497,230,32 lb="AgentFleet" tab
-       text @47,3505,194,16 t="AgentFleet"
-      link #nav:/chat-ai/coworker-queue @21,3531,230,32 lb="CoworkerQueue" tab
-       text @47,3539,194,16 t="CoworkerQueue"
-      link #nav:/chat-ai/checkpoint-bar @21,3565,230,32 lb="CheckpointBar" tab
-       text @47,3573,194,16 t="CheckpointBar"
-      link #nav:/chat-ai/plan-annotator @21,3599,230,32 lb="PlanAnnotator" tab
-       text @47,3607,194,16 t="PlanAnnotator"
-      link #nav:/chat-ai/guardrail-funnel @21,3633,230,32 lb="GuardrailFunnel" tab
-       text @47,3641,194,16 t="GuardrailFunnel"
-      link #nav:/chat-ai/mcp-catalog-card @21,3667,230,32 lb="McpCatalogCard" tab
-       text @47,3675,194,16 t="McpCatalogCard"
-      link #nav:/chat-ai/gen-ui-renderer @21,3701,230,32 lb="GenUiRenderer" tab
-       text @47,3709,194,16 t="GenUiRenderer"
-    button #nav:group:developer @21,3735,230,32 lb="Developer tools" tab
-     text @31,3743,188,16 t="Developer tools"
-     image @227,3744,14,14 deco
-    generic #nav:group:developer:wrap @21,3769,230,0
-    button #nav:group:editors @21,3771,230,32 lb="Editors & maps" tab
-     text @31,3779,188,16 t="Editors & maps"
-     image @227,3780,14,14 deco
-    generic #nav:group:editors:wrap @21,3805,230,0
-    button #nav:group:commerce @21,3807,230,32 lb="Commerce" tab
-     text @31,3815,188,16 t="Commerce"
-     image @227,3816,14,14 deco
-    generic #nav:group:commerce:wrap @21,3841,230,848
-     generic #nav:group:commerce:body @21,3841,230,848
-      link #nav:/commerce/product-card @21,3841,230,32 lb="ProductCard" tab
-       text @47,3849,194,16 t="ProductCard"
-      link #nav:/commerce/product-gallery @21,3875,230,32 lb="ProductGallery" tab
-       text @47,3883,194,16 t="ProductGallery"
-      link #nav:/commerce/variant-picker @21,3909,230,32 lb="VariantPicker" tab
-       text @47,3917,194,16 t="VariantPicker"
-      link #nav:/commerce/stock-level @21,3943,230,32 lb="StockLevel" tab
-       text @47,3951,194,16 t="StockLevel"
-      link #nav:/commerce/sale-countdown @21,3977,230,32 lb="SaleCountdown" tab
-       text @47,3985,194,16 t="SaleCountdown"
-      link #nav:/commerce/review-score @21,4011,230,32 lb="ReviewScore" tab
-       text @47,4019,194,16 t="ReviewScore"
-      link #nav:/commerce/review-card @21,4045,230,32 lb="ReviewCard" tab
-       text @47,4053,194,16 t="ReviewCard"
-      link #nav:/commerce/quantity-stepper @21,4079,230,32 lb="QuantityStepper" tab
-       text @47,4087,194,16 t="QuantityStepper"
-      link #nav:/commerce/cart-button @21,4113,230,32 lb="CartButton" tab
-       text @47,4121,194,16 t="CartButton"
-      link #nav:/commerce/cart-list @21,4147,230,32 lb="CartList" tab
-       text @47,4155,194,16 t="CartList"
-      link #nav:/commerce/promo-code @21,4181,230,32 lb="PromoCode" tab
-       text @47,4189,194,16 t="PromoCode"
-      link #nav:/commerce/coupon @21,4215,230,32 lb="Coupon" tab
-       text @47,4223,194,16 t="Coupon"
-      link #nav:/commerce/gift-card @21,4249,230,32 lb="GiftCard" tab
-       text @47,4257,194,16 t="GiftCard"
-      link #nav:/commerce/pricing-table @21,4283,230,32 lb="PricingTable" tab
-       text @47,4291,194,16 t="PricingTable"
-      link #nav:/commerce/plan-card @21,4317,230,32 lb="PlanCard" tab
-       text @47,4325,194,16 t="PlanCard"
-      link #nav:/commerce/feature-matrix @21,4351,230,32 lb="FeatureMatrix" tab
-       text @47,4359,194,16 t="FeatureMatrix"
-      link #nav:/commerce/payment-methods @21,4385,230,32 lb="PaymentMethods" tab
-       text @47,4393,194,16 t="PaymentMethods"
-      link #nav:/commerce/payment-method-card @21,4419,230,32 lb="PaymentMethodCard" tab
-       text @47,4427,194,16 t="PaymentMethodCard"
-      link #nav:/commerce/payment-card @21,4453,230,32 lb="PaymentCard" tab
-       text @47,4461,194,16 t="PaymentCard"
-      link #nav:/commerce/checkout-steps @21,4487,230,32 lb="CheckoutSteps" tab
-       text @47,4495,194,16 t="CheckoutSteps"
-      link #nav:/commerce/order-summary @21,4521,230,32 lb="OrderSummary" tab
-       text @47,4529,194,16 t="OrderSummary"
-      link #nav:/commerce/order-tracker @21,4555,230,32 lb="OrderTracker" tab
-       text @47,4563,194,16 t="OrderTracker"
-      link #nav:/commerce/receipt @21,4589,230,32 lb="Receipt" tab
-       text @47,4597,194,16 t="Receipt"
-      link #nav:/commerce/ticket-stub @21,4623,230,32 lb="TicketStub" tab
-       text @47,4631,194,16 t="TicketStub"
-      link #nav:/commerce/boarding-pass @21,4657,230,32 lb="BoardingPass" tab
-       text @47,4665,194,16 t="BoardingPass"
-    button #nav:group:page-sections @21,4691,230,32 lb="Page sections" tab
-     text @31,4699,188,16 t="Page sections"
-     image @227,4700,14,14 deco
-    generic #nav:group:page-sections:wrap @21,4725,230,0
-    button #nav:group:app-screens @21,4727,230,32 lb="App screens" tab
-     text @31,4735,188,16 t="App screens"
-     image @227,4736,14,14 deco
-    generic #nav:group:app-screens:wrap @21,4761,230,0
-    button #nav:group:devices @21,4763,230,32 lb="Devices" tab
-     text @31,4771,188,16 t="Devices"
-     image @227,4772,14,14 deco
-    generic #nav:group:devices:wrap @21,4797,230,0
-    button #nav:group:scrolling @21,4799,230,32 lb="Scrolling" tab
-     text @31,4807,188,16 t="Scrolling"
-     image @227,4808,14,14 deco
-    generic #nav:group:scrolling:wrap @21,4833,230,0
-    button #nav:group:motion @21,4835,230,32 lb="Motion & 3D" tab
-     text @31,4843,188,16 t="Motion & 3D"
-     image @227,4844,14,14 deco
-    generic #nav:group:motion:wrap @21,4869,230,0
-    button #nav:group:effects @21,4871,230,32 lb="Effects" tab
-     text @31,4879,188,16 t="Effects"
-     image @227,4880,14,14 deco
-    generic #nav:group:effects:wrap @21,4905,230,0
-    button #nav:group:engine @21,4907,230,32 lb="Engine" tab
-     text @31,4915,188,16 t="Engine"
-     image @227,4916,14,14 deco
-    generic #nav:group:engine:wrap @21,4941,230,0
+      link #nav:/chat-ai/context-meter @21,3089,230,32 lb="ContextMeter" tab
+       text @47,3097,194,16 t="ContextMeter"
+      link #nav:/chat-ai/token-usage-chart @21,3123,230,32 lb="TokenUsageChart" tab
+       text @47,3131,194,16 t="TokenUsageChart"
+      link #nav:/chat-ai/cost-waterfall @21,3157,230,32 lb="CostWaterfall" tab
+       text @47,3165,194,16 t="CostWaterfall"
+      link #nav:/chat-ai/voice-visualizer @21,3191,230,32 lb="VoiceVisualizer" tab
+       text @47,3199,194,16 t="VoiceVisualizer"
+      link #nav:/chat-ai/ai-mascot @21,3225,230,32 lb="AiMascot" tab
+       text @47,3233,194,16 t="AiMascot"
+      link #nav:/chat-ai/mascot-panel @21,3259,230,32 lb="MascotPanel" tab
+       text @47,3267,194,16 t="MascotPanel"
+      link #nav:/chat-ai/approval-card @21,3293,230,32 lb="ApprovalCard" tab
+       text @47,3301,194,16 t="ApprovalCard"
+      link #nav:/chat-ai/autonomy-dial @21,3327,230,32 lb="AutonomyDial" tab
+       text @47,3335,194,16 t="AutonomyDial"
+      link #nav:/chat-ai/agent-handoff-card @21,3361,230,32 lb="AgentHandoffCard" tab
+       text @47,3369,194,16 t="AgentHandoffCard"
+      link #nav:/chat-ai/agent-fleet @21,3395,230,32 lb="AgentFleet" tab
+       text @47,3403,194,16 t="AgentFleet"
+      link #nav:/chat-ai/coworker-queue @21,3429,230,32 lb="CoworkerQueue" tab
+       text @47,3437,194,16 t="CoworkerQueue"
+      link #nav:/chat-ai/checkpoint-bar @21,3463,230,32 lb="CheckpointBar" tab
+       text @47,3471,194,16 t="CheckpointBar"
+      link #nav:/chat-ai/plan-annotator @21,3497,230,32 lb="PlanAnnotator" tab
+       text @47,3505,194,16 t="PlanAnnotator"
+      link #nav:/chat-ai/guardrail-funnel @21,3531,230,32 lb="GuardrailFunnel" tab
+       text @47,3539,194,16 t="GuardrailFunnel"
+      link #nav:/chat-ai/mcp-catalog-card @21,3565,230,32 lb="McpCatalogCard" tab
+       text @47,3573,194,16 t="McpCatalogCard"
+      link #nav:/chat-ai/gen-ui-renderer @21,3599,230,32 lb="GenUiRenderer" tab
+       text @47,3607,194,16 t="GenUiRenderer"
+    button #nav:group:developer @21,3633,230,32 lb="Developer tools" tab
+     text @31,3641,188,16 t="Developer tools"
+     image @227,3642,14,14 deco
+    generic #nav:group:developer:wrap @21,3667,230,0
+    button #nav:group:editors @21,3669,230,32 lb="Editors & maps" tab
+     text @31,3677,188,16 t="Editors & maps"
+     image @227,3678,14,14 deco
+    generic #nav:group:editors:wrap @21,3703,230,0
+    button #nav:group:commerce @21,3705,230,32 lb="Commerce" tab
+     text @31,3713,188,16 t="Commerce"
+     image @227,3714,14,14 deco
+    generic #nav:group:commerce:wrap @21,3739,230,814
+     generic #nav:group:commerce:body @21,3739,230,814
+      link #nav:/commerce/product-card @21,3739,230,32 lb="ProductCard" tab
+       text @47,3747,194,16 t="ProductCard"
+      link #nav:/commerce/product-gallery @21,3773,230,32 lb="ProductGallery" tab
+       text @47,3781,194,16 t="ProductGallery"
+      link #nav:/commerce/variant-picker @21,3807,230,32 lb="VariantPicker" tab
+       text @47,3815,194,16 t="VariantPicker"
+      link #nav:/commerce/stock-level @21,3841,230,32 lb="StockLevel" tab
+       text @47,3849,194,16 t="StockLevel"
+      link #nav:/commerce/review-score @21,3875,230,32 lb="ReviewScore" tab
+       text @47,3883,194,16 t="ReviewScore"
+      link #nav:/commerce/review-card @21,3909,230,32 lb="ReviewCard" tab
+       text @47,3917,194,16 t="ReviewCard"
+      link #nav:/commerce/quantity-stepper @21,3943,230,32 lb="QuantityStepper" tab
+       text @47,3951,194,16 t="QuantityStepper"
+      link #nav:/commerce/cart-button @21,3977,230,32 lb="CartButton" tab
+       text @47,3985,194,16 t="CartButton"
+      link #nav:/commerce/cart-list @21,4011,230,32 lb="CartList" tab
+       text @47,4019,194,16 t="CartList"
+      link #nav:/commerce/promo-code @21,4045,230,32 lb="PromoCode" tab
+       text @47,4053,194,16 t="PromoCode"
+      link #nav:/commerce/coupon @21,4079,230,32 lb="Coupon" tab
+       text @47,4087,194,16 t="Coupon"
+      link #nav:/commerce/gift-card @21,4113,230,32 lb="GiftCard" tab
+       text @47,4121,194,16 t="GiftCard"
+      link #nav:/commerce/pricing-table @21,4147,230,32 lb="PricingTable" tab
+       text @47,4155,194,16 t="PricingTable"
+      link #nav:/commerce/plan-card @21,4181,230,32 lb="PlanCard" tab
+       text @47,4189,194,16 t="PlanCard"
+      link #nav:/commerce/feature-matrix @21,4215,230,32 lb="FeatureMatrix" tab
+       text @47,4223,194,16 t="FeatureMatrix"
+      link #nav:/commerce/payment-methods @21,4249,230,32 lb="PaymentMethods" tab
+       text @47,4257,194,16 t="PaymentMethods"
+      link #nav:/commerce/payment-method-card @21,4283,230,32 lb="PaymentMethodCard" tab
+       text @47,4291,194,16 t="PaymentMethodCard"
+      link #nav:/commerce/payment-card @21,4317,230,32 lb="PaymentCard" tab
+       text @47,4325,194,16 t="PaymentCard"
+      link #nav:/commerce/checkout-steps @21,4351,230,32 lb="CheckoutSteps" tab
+       text @47,4359,194,16 t="CheckoutSteps"
+      link #nav:/commerce/order-summary @21,4385,230,32 lb="OrderSummary" tab
+       text @47,4393,194,16 t="OrderSummary"
+      link #nav:/commerce/order-tracker @21,4419,230,32 lb="OrderTracker" tab
+       text @47,4427,194,16 t="OrderTracker"
+      link #nav:/commerce/receipt @21,4453,230,32 lb="Receipt" tab
+       text @47,4461,194,16 t="Receipt"
+      link #nav:/commerce/ticket-stub @21,4487,230,32 lb="TicketStub" tab
+       text @47,4495,194,16 t="TicketStub"
+      link #nav:/commerce/boarding-pass @21,4521,230,32 lb="BoardingPass" tab
+       text @47,4529,194,16 t="BoardingPass"
+    button #nav:group:page-sections @21,4555,230,32 lb="Page sections" tab
+     text @31,4563,188,16 t="Page sections"
+     image @227,4564,14,14 deco
+    generic #nav:group:page-sections:wrap @21,4589,230,0
+    button #nav:group:app-screens @21,4591,230,32 lb="App screens" tab
+     text @31,4599,188,16 t="App screens"
+     image @227,4600,14,14 deco
+    generic #nav:group:app-screens:wrap @21,4625,230,0
+    button #nav:group:devices @21,4627,230,32 lb="Devices" tab
+     text @31,4635,188,16 t="Devices"
+     image @227,4636,14,14 deco
+    generic #nav:group:devices:wrap @21,4661,230,0
+    button #nav:group:scrolling @21,4663,230,32 lb="Scrolling" tab
+     text @31,4671,188,16 t="Scrolling"
+     image @227,4672,14,14 deco
+    generic #nav:group:scrolling:wrap @21,4697,230,0
+    button #nav:group:motion @21,4699,230,32 lb="Motion & 3D" tab
+     text @31,4707,188,16 t="Motion & 3D"
+     image @227,4708,14,14 deco
+    generic #nav:group:motion:wrap @21,4733,230,0
+    button #nav:group:effects @21,4735,230,32 lb="Effects" tab
+     text @31,4743,188,16 t="Effects"
+     image @227,4744,14,14 deco
+    generic #nav:group:effects:wrap @21,4769,230,0
+    button #nav:group:engine @21,4771,230,32 lb="Engine" tab
+     text @31,4779,188,16 t="Engine"
+     image @227,4780,14,14 deco
+    generic #nav:group:engine:wrap @21,4805,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Chat & AI / GenerateButton"

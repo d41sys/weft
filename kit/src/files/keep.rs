@@ -1,5 +1,5 @@
-//! What is kept together: the files attached to something ([`AttachmentList`]), a folder
-//! ([`FolderCard`]) and how full the place is ([`StorageBar`]).
+//! What is kept together: the files attached to something ([`AttachmentList`]) and a folder
+//! ([`FolderCard`]).
 
 use std::rc::Rc;
 
@@ -8,16 +8,15 @@ use weft::{
     image, path, row, text, wrap_row,
 };
 
-use super::shelf::{ById, extension, leaf, name_tail, size_words, thumb};
+use super::shelf::{ById, extension, leaf, name_tail, thumb};
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::data_theme::{DataMode, series_color};
 use crate::look::{
-    Action, Handler, Inset, Press, Pressing, collapse_exit, gentle, mark_enter, pressable, quick,
-    scaled, slip_spring, tone_color,
+    Action, Inset, Press, Pressing, collapse_exit, mark_enter, pressable, quick, scaled,
+    slip_spring, tone_color,
 };
-use crate::values::{FileUnits, MiddleTruncate};
+use crate::values::MiddleTruncate;
 
 use weft::motion::Transition;
 
@@ -401,210 +400,5 @@ impl<S: 'static> FolderCard<S> {
             root = root.role(Role::Group).label(self.name).hover_group();
         }
         root
-    }
-}
-
-// ---- How full ----
-
-/// One kind of thing that takes room.
-#[derive(Clone, Debug, PartialEq)]
-pub struct StoragePart {
-    /// What it is ("Photos").
-    pub label: String,
-    /// The room it takes, in bytes.
-    pub bytes: u64,
-}
-
-impl StoragePart {
-    /// A part called `label`.
-    pub fn new(label: impl Into<String>, bytes: u64) -> StoragePart {
-        StoragePart {
-            label: label.into(),
-            bytes,
-        }
-    }
-}
-
-/// Writes the line over a [`StorageBar`] from the used and the whole size.
-pub type UsedWords = Rc<dyn Fn(&str, &str) -> String>;
-
-/// The words of a [`StorageBar`].
-#[derive(Clone)]
-pub struct StorageLabels {
-    /// The bar's name ("Storage").
-    pub name: String,
-    /// The legend's word for what is left ("Free").
-    pub free: String,
-    /// The line over the bar, for the used and the whole size ("42 GB of 100 GB used").
-    pub used: UsedWords,
-    /// The units of sizes.
-    pub units: FileUnits,
-}
-
-/// The share of the bar each part takes of `quota`; of their own total when together they are
-/// more than it. All zero when there is nothing.
-pub fn storage_shares(parts: &[u64], quota: u64) -> Vec<f32> {
-    let used: u128 = parts.iter().map(|&b| u128::from(b)).sum();
-    let whole = used.max(u128::from(quota));
-    parts
-        .iter()
-        .map(|&b| {
-            if whole == 0 {
-                0.0
-            } else {
-                (b as f64 / whole as f64) as f32
-            }
-        })
-        .collect()
-}
-
-/// How full a quota is, by kind: one bar in parts, and a legend that lights one part up.
-pub struct StorageBar<S> {
-    key: Key,
-    parts: Vec<StoragePart>,
-    quota: u64,
-    labels: StorageLabels,
-    selected: Option<usize>,
-    on_select: Option<Handler<S, Option<usize>>>,
-}
-
-impl<S: 'static> StorageBar<S> {
-    /// `parts` of a place that holds `quota` bytes.
-    pub fn new(
-        key: impl Into<Key>,
-        parts: impl IntoIterator<Item = StoragePart>,
-        quota: u64,
-        labels: StorageLabels,
-    ) -> StorageBar<S> {
-        StorageBar {
-            key: key.into(),
-            parts: parts.into_iter().collect(),
-            quota,
-            labels,
-            selected: None,
-            on_select: None,
-        }
-    }
-
-    /// The part that is lit.
-    pub fn selected(mut self, part: Option<usize>) -> Self {
-        self.selected = part;
-        self
-    }
-
-    /// Makes the legend a row of toggles: the part pressed, or `None` when it was lit already.
-    pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, Option<usize>) + 'static) -> Self {
-        self.on_select = Some(Rc::new(f));
-        self
-    }
-
-    /// Builds the bar and its legend.
-    pub fn build(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let c = &t.colors;
-        let k = self.key.clone();
-        let n = self.parts.len();
-        let sizes: Vec<u64> = self.parts.iter().map(|p| p.bytes).collect();
-        let shares = storage_shares(&sizes, self.quota);
-        let used = sizes.iter().fold(0_u64, |a, &b| a.saturating_add(b));
-        let color = |i: usize| series_color(t, DataMode::Categorical, i, n);
-        let selected = self.selected.filter(|&i| i < n);
-        let dim = |i: usize| {
-            if selected.is_none_or(|s| s == i) {
-                1.0
-            } else {
-                0.25
-            }
-        };
-        let words = |b: u64| size_words(cx, b, &self.labels.units);
-        let headline = (self.labels.used)(&words(used), &words(self.quota));
-        let over = used > self.quota;
-
-        let mut bar = row()
-            .key(format!("{k}:bar"))
-            .role(Role::ProgressBar)
-            .label(self.labels.name.clone())
-            .value_text(headline.clone())
-            .w_full()
-            .h(10.0)
-            .radius(t.radii.pill)
-            .clip()
-            .fill(c.sunken);
-        for (i, share) in shares.iter().enumerate() {
-            if *share <= 0.0 {
-                continue;
-            }
-            bar = bar.child(
-                el().key(format!("{k}:segment:{i}"))
-                    .h(10.0)
-                    .w_frac(*share)
-                    // A sliver is still seen.
-                    .min_w(3.0)
-                    .shrink(1.0)
-                    .fill(color(i))
-                    .opacity(dim(i))
-                    .tooltip(format!("{} · {}", self.parts[i].label, words(sizes[i])))
-                    .animate(gentle(t)),
-            );
-        }
-        let mut legend = wrap_row().w_full().gap(t.spacing.s1).line_gap(t.spacing.s1);
-        let entry = |dot: Color, name: &str, size: String| {
-            row()
-                .align(Align::Center)
-                .gap(6.0)
-                .pad_xy(6.0, 3.0)
-                .radius(t.radii.small)
-                .child(el().size(8.0, 8.0).radius(4.0).fill(dot))
-                .child(
-                    text(name.to_owned())
-                        .font_size(t.text.xs.size)
-                        .color(c.text_body),
-                )
-                .child(text(size).font_size(t.text.xs.size).color(c.text_muted))
-        };
-        for (i, part) in self.parts.iter().enumerate() {
-            let size = words(part.bytes);
-            let mut e = entry(color(i), &part.label, size.clone())
-                .key(format!("{k}:part:{i}"))
-                .opacity(dim(i))
-                .animate(quick(t));
-            if let Some(f) = self.on_select.clone() {
-                let next = (selected != Some(i)).then_some(i);
-                e = pressable(
-                    t,
-                    e.role(Role::Button)
-                        .label(format!("{} · {size}", part.label))
-                        .checked(selected == Some(i))
-                        .hover_fill(crate::look::hover_veil(t))
-                        .press(t, Press::Compact)
-                        .on_press_with(move |s, a| f(s, a, next)),
-                    false,
-                )
-                .opacity(dim(i));
-            }
-            legend = legend.child(e);
-        }
-        if !over {
-            legend = legend.child(entry(
-                c.line_strong,
-                &self.labels.free,
-                words(self.quota - used),
-            ));
-        }
-        col()
-            .key(self.key)
-            .role(Role::Group)
-            .label(self.labels.name.clone())
-            .w_full()
-            .gap(t.spacing.s2)
-            .child(
-                text(headline)
-                    .key(format!("{k}:used"))
-                    .font_size(t.text.sm.size)
-                    .weight(t.text.weight.medium)
-                    .color(if over { c.danger } else { c.text_strong }),
-            )
-            .child(bar)
-            .child(legend)
     }
 }

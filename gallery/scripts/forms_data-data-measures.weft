@@ -85,6 +85,14 @@ press category-bar-demo:cat:1
 settle
 expect category-bar-note text = "Selected slice 1"
 snapshot forms_data-category-bar-light
+size 1200 1700
+settle
+snapshot forms_data-category-bar-storage
+dark on
+settle
+snapshot forms_data-category-bar-storage-dark
+dark off
+size 1100 900
 
 press nav:/figures/delta-bar
 settle
@@ -148,6 +156,10 @@ settle
 expect context-meter-note text = "Restored the attachments"
 expect context-meter-demo-att-att-3 w > 20
 snapshot forms_data-context-meter-light
+size 1200 1300
+settle
+snapshot forms_data-context-meter-compact
+size 1100 900
 
 press nav:/charts/ranking-chart
 settle

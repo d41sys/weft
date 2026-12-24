@@ -80,9 +80,9 @@ fn ring_angle(size: f32, ev: &DragEvent) -> Option<f32> {
 /// Within this many degrees of a detent a drag holds to it.
 const PULL: f32 = 4.0;
 
-/// A direction from 0 to 359 degrees on a round face. A drag holds at every eighth of the
-/// turn; arrows move a degree (Page keys an eighth), Home is 0.
-pub struct AnglePicker<S> {
+/// A direction from 0 to 359 degrees on a round face, clockwise from the top. A drag holds at
+/// every eighth of the turn; arrows move a degree (Page keys an eighth), Home is 0.
+pub struct AngleSlider<S> {
     key: Key,
     label: String,
     degrees: f64,
@@ -93,10 +93,10 @@ pub struct AnglePicker<S> {
     on_event: Option<Handler<S, SliderEvent>>,
 }
 
-impl<S: 'static> AnglePicker<S> {
-    /// A picker named `label`.
-    pub fn new(key: impl Into<Key>, label: impl Into<String>) -> AnglePicker<S> {
-        AnglePicker {
+impl<S: 'static> AngleSlider<S> {
+    /// A slider named `label`.
+    pub fn new(key: impl Into<Key>, label: impl Into<String>) -> AngleSlider<S> {
+        AngleSlider {
             key: key.into(),
             label: label.into(),
             degrees: 0.0,

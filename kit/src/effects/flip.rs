@@ -53,16 +53,17 @@ impl FlipModel {
     }
 }
 
-/// A card that turns over on a press: it leans back a touch, its front
-/// narrows to an edge, the back opens out from it and swings a touch past before it settles.
+/// A card that turns over on a press, in space: its front swings away to an edge, the back comes
+/// round from it and swings a touch past before it settles.
 /// The side turning away darkens and a band of light crosses the face as it turns. Enter and Space turn it as
 /// a press does; `auto_flip` turns it every so many seconds. The card is as big as its front;
-/// the back is laid over the same box.
+/// the back is laid over the same box. The side that is away is not there for assistive tools.
 ///
 /// It asks for frames only while it turns. Under reduced motion it changes face at once.
 pub struct FlipFx<S> {
     key: Key,
     label: String,
+    sides: Option<[String; 2]>,
     front: El<S>,
     back: El<S>,
     model: FlipModel,
@@ -78,6 +79,7 @@ impl<S: 'static> FlipFx<S> {
         FlipFx {
             key: key.into(),
             label: label.into(),
+            sides: None,
             front,
             back,
             model: FlipModel::new(),
@@ -92,6 +94,12 @@ impl<S: 'static> FlipFx<S> {
     pub fn bind(mut self, model: &FlipModel, get: fn(&mut S) -> &mut FlipModel) -> Self {
         self.model = *model;
         self.get = Some(get);
+        self
+    }
+
+    /// What assistive tools call its two sides: they hear which one is up.
+    pub fn sides(mut self, front: impl Into<String>, back: impl Into<String>) -> Self {
+        self.sides = Some([front.into(), back.into()]);
         self
     }
 
@@ -124,7 +132,6 @@ impl<S: 'static> FlipFx<S> {
         };
         let back_up = angle > 90.0;
         let turn = angle.to_radians();
-        let narrow = turn.cos().abs().max(0.02);
         // How far it is from lying flat: 0 face on, 1 edge on.
         let lift = turn.sin().abs();
         let radius = t.radii.large;
@@ -133,15 +140,18 @@ impl<S: 'static> FlipFx<S> {
         let front = el()
             .key(format!("{k}:front"))
             .opacity(if back_up { 0.0 } else { 1.0 })
+            .a11y_hidden(back_up)
             .child(self.front);
         let back = fill_parent()
             .key(format!("{k}:back"))
             .opacity(if back_up { 1.0 } else { 0.0 })
+            .a11y_hidden(!back_up)
             .child(self.back);
         let mut face = el()
             .key(format!("{k}:face"))
             .align_self(Align::Center)
-            .scale_xy(narrow, 1.0 + 0.05 * lift)
+            .rotate_y(if back_up { angle - 180.0 } else { angle })
+            .perspective(900.0)
             .child(front)
             .child(back);
         if lift > 0.01 {
@@ -168,27 +178,23 @@ impl<S: 'static> FlipFx<S> {
                     (1.0, Color::TRANSPARENT),
                 ],
             ));
-            // Edge on, what shows is the card's edge.
-            if narrow < 0.2 {
-                face = face.child(
-                    fill_parent()
-                        .radius(radius)
-                        .fill(t.colors.line_strong)
-                        .opacity(1.0 - narrow / 0.2),
-                );
-            }
         }
 
         let mut card = el()
             .key(self.key)
+            // A group, not a button: what a button holds is not read out, and a side is to be.
+            .role(Role::Group)
             .label(self.label)
             .align_self(Align::Center)
             .child(face);
+        if let Some([front, back]) = self.sides {
+            card = card.value_text(if self.model.is_flipped() { back } else { front });
+        }
         let Some(get) = self.get else { return card };
         if self.pressable {
             card = card
-                .role(Role::Button)
                 .focusable()
+                .focus_ring(t.colors.focus_ring)
                 .press(cx.theme(), Press::Standard)
                 .cursor(Cursor::Pointer)
                 .on_press_with(move |s, _| turn_over(get(s), reduced));

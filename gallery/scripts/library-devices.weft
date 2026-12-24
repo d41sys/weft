@@ -133,15 +133,15 @@ expect notice-banner-note text = "Dismissed"
 press banner-send
 settle
 
-press nav:/devices/live-island
+press nav:/devices/dynamic-island
 settle
-snapshot library-live-island-light
+snapshot library-dynamic-island-light
 press island
 settle
-snapshot library-live-island-open
+snapshot library-dynamic-island-open
 press island-stop
 settle
-expect live-island-note text = "Stopped the timer"
+expect dynamic-island-note text = "Stopped the timer"
 
 press nav:/devices/app-grid
 settle

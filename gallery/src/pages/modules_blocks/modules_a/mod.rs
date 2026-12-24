@@ -20,9 +20,9 @@ use weft_kit::{
     BundledTiles, CalendarEntry, CalendarModel, CalendarTime, CanvasBox, CommandModel,
     ComposerModel, DateValue, DocumentMeta, GeoPoint, IssueItem, IssuePriority, IssueState,
     KanbanColumn, LineSelection, MapView, MascotState, MediaItem, MediaKind, MediaUploadModel,
-    MediaViewMode, MegaMenuModel, Mesh, NotebookModel, OrbitCamera, ReactionItem, RichTextEditor,
-    RichTextModel, SliderModel, TerminalLine, TerminalModel, Tone, VoiceState, WorkspaceModel,
-    WorkspaceTab,
+    MediaViewMode, MegaMenuModel, Mesh, ModelMenu, NotebookModel, OrbitCamera, ReactionItem,
+    RichTextEditor, RichTextModel, SliderModel, TerminalLine, TerminalModel, Tone, VoiceState,
+    WorkspaceModel, WorkspaceTab,
 };
 use weft_md::Markdown;
 
@@ -116,6 +116,8 @@ pub struct ModulesAState {
     pub api_copied: Option<String>,
     pub api_created: usize,
     pub model: String,
+    pub model_menu: ModelMenu,
+    pub loudness: SliderModel,
 }
 
 /// This slice's state, from a handler's `&mut App`.
@@ -387,7 +389,9 @@ impl Default for ModulesAState {
             ],
             api_copied: None,
             api_created: 0,
-            model: "sonnet".into(),
+            model: "opus".into(),
+            model_menu: ModelMenu::default(),
+            loudness: SliderModel::new(0.65),
         }
     }
 }

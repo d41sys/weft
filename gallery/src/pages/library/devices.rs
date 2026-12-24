@@ -5,13 +5,13 @@ use weft::{Align, Builtin, Color, ColorExt, Cx, El, Family, Justify, col, el, ic
 use weft_kit::{
     AppGrid, AppItem, BrowserFrame, BrowserLabels, BrowserStyle, BrowserTab, Button, ButtonSize,
     ButtonVariant, CallScreen, CallScreenAction, CallScreenLabels, CallScreenState, ControlLevel,
-    ControlTiles, ControlToggle, Cutout, Delivery, DeviceShowcase, EditorFrame, Finish, FoldFrame,
-    HandheldFrame, HomeBar, Keypad, KeypadStyle, LaptopFrame, LiveIsland, LockButton, LockScreen,
-    MessageThread, MessageThreadLabels, MonitorFrame, Notice, NoticeBanner, NoticeModel,
-    NowPlaying, NowPlayingLabels, PhoneFrame, PhoneMessage, PhoneStatusBar, PhoneStatusLabels,
-    ShareAction, ShareRecipient, ShareSheet, SoftKeyboard, SoftKeyboardLabels, SoftTap,
-    TabletFrame, TerminalFrame, Tone, TvFrame, WatchFrame, WatchShape, WindowControls, WindowFrame,
-    foundations::tone_ink, track_time,
+    ControlTiles, ControlToggle, Cutout, Delivery, DeviceShowcase, DynamicIsland, EditorFrame,
+    Finish, FoldFrame, HandheldFrame, HomeBar, Keypad, KeypadStyle, LaptopFrame, LockButton,
+    LockScreen, MessageThread, MessageThreadLabels, MonitorFrame, Notice, NoticeBanner,
+    NoticeModel, NowPlaying, NowPlayingLabels, PhoneFrame, PhoneMessage, PhoneStatusBar,
+    PhoneStatusLabels, ShareAction, ShareRecipient, ShareSheet, SoftKeyboard, SoftKeyboardLabels,
+    SoftTap, TabletFrame, TerminalFrame, Tone, TvFrame, WatchFrame, WatchShape, WindowControls,
+    WindowFrame, foundations::tone_ink, track_time,
 };
 
 use crate::App;
@@ -892,8 +892,8 @@ HomeBar::new("home").on_press("Home", |s, _| s.go_home()).build(cx)"#,
                 "Waiting",
             )
         }
-        "live-island" => {
-            let island = LiveIsland::new("island", "Pasta timer", st.island)
+        "dynamic-island" => {
+            let island = DynamicIsland::new("island", "Pasta timer", st.island)
                 .compact(|cx| {
                     let t = cx.theme();
                     (
@@ -923,7 +923,7 @@ HomeBar::new("home").on_press("Home", |s, _| s.go_home()).build(cx)"#,
                                 .variant(ButtonVariant::Primary)
                                 .on_press(|s: &mut App, _| {
                                     s.library.devices.island = false;
-                                    say(s, "live-island", "Stopped the timer");
+                                    say(s, "dynamic-island", "Stopped the timer");
                                 })
                                 .build(cx),
                         )
@@ -939,10 +939,10 @@ HomeBar::new("home").on_press("Home", |s, _| s.go_home()).build(cx)"#,
             page_of(
                 s,
                 cx,
-                "live-island",
+                "dynamic-island",
                 "Press the pill; Escape shuts it",
                 on_phone(cx, "island", screen, false),
-                r#"LiveIsland::new("timer", "Pasta timer", s.open)
+                r#"DynamicIsland::new("timer", "Pasta timer", s.open)
     .compact(|cx| (clock(cx), time_left(cx)))
     .panel(|cx| panel(cx))
     .on_change(|s, _, on| s.open = on)

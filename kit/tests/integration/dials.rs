@@ -5,11 +5,11 @@ use crate::common;
 use common::{focused, has, key, node, rect};
 use weft::{Color, ColorExt, Cx, Direction, El, Runtime, col};
 use weft_kit::{
-    AnglePicker, ArcSlider, BalanceSlider, BandsModel, ColorScale, Compass, CubicBezier,
-    EasingEditor, EasingLabels, EasingModel, EqualizerBands, HistogramSlider, Hsv, JoyPad,
-    MeterModel, NamedColor, PadModel, PeakMeter, RangeSliderModel, RulerModel, RulerSlider,
-    ScrubSlider, ShadeModel, ShadeWheel, SliderModel, StepSlider, StepStop, SwatchGrid,
-    TimelineModel, TimelineScrubber, TrimSlider, XyPad,
+    AngleSlider, ArcSlider, BalanceSlider, BandsModel, ColorScale, Compass, CubicBezier,
+    CurveEditor, CurveLabels, CurveModel, Equalizer, HistogramSlider, Hsv, JoyPad, MeterModel,
+    NamedColor, PadModel, PeakMeter, RangeSliderModel, RulerModel, RulerSlider, ScrubSlider,
+    ShadeModel, ShadeWheel, SliderModel, StepSlider, StepStop, SwatchGrid, TimelineModel,
+    TimelineScrubber, TrimSlider, XyPad,
 };
 
 fn run<S: 'static>(state: S, view: fn(&S, &Cx) -> El<S>) -> Runtime<S> {
@@ -201,7 +201,7 @@ fn a_step_slider_says_the_name_of_its_stop() {
 
 fn bands(s: &BandsModel, cx: &Cx) -> El<BandsModel> {
     col().size(700.0, 700.0).pad(40.0).child(
-        EqualizerBands::new("e", "Bands", ["low", "mid", "high"])
+        Equalizer::new("e", "Bands", ["low", "mid", "high"])
             .spread(0.5)
             .bind(s, |s| s)
             .build(cx),
@@ -229,15 +229,15 @@ fn a_dragged_band_bends_its_neighbours_from_where_they_were() {
     assert_eq!(rt.state().values(), [0.0, 0.0, 0.5]);
 }
 
-fn easing(s: &EasingModel, cx: &Cx) -> El<EasingModel> {
-    let labels = EasingLabels {
+fn easing(s: &CurveModel, cx: &Cx) -> El<CurveModel> {
+    let labels = CurveLabels {
         name: "Easing".into(),
         first: "First".into(),
         second: "Second".into(),
         preview: "Preview".into(),
     };
     col().size(700.0, 700.0).pad(16.0).child(
-        EasingEditor::new("c", labels, CubicBezier::LINEAR)
+        CurveEditor::new("c", labels, CubicBezier::LINEAR)
             .bind(s, |s| s)
             .build(cx),
     )
@@ -245,7 +245,7 @@ fn easing(s: &EasingModel, cx: &Cx) -> El<EasingModel> {
 
 #[test]
 fn each_handle_of_a_curve_moves_by_the_arrows() {
-    let mut rt = run(EasingModel::new(CubicBezier::LINEAR), easing);
+    let mut rt = run(CurveModel::new(CubicBezier::LINEAR), easing);
     rt.focus("c:second");
     hit(&mut rt, "ArrowLeft");
     hit(&mut rt, "ArrowDown");
@@ -306,7 +306,7 @@ fn angle(s: &SliderModel, cx: &Cx) -> El<SliderModel> {
     col()
         .size(700.0, 700.0)
         .pad(40.0)
-        .child(AnglePicker::new("a", "Light").bind(s, |s| s).build(cx))
+        .child(AngleSlider::new("a", "Light").bind(s, |s| s).build(cx))
 }
 
 #[test]

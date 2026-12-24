@@ -883,5 +883,39 @@ pub fn model_selector(s: &App, cx: &Cx) -> El<App> {
 .build(cx)"#,
             ),
         )
+        .example(
+            Example::new(
+                "model-selector-menu",
+                "For a composer",
+                ModelSelector::new(
+                    "model-menu",
+                    [
+                        AiModelSpec::new("swift", "Swift", "Quick answers", "", [""; 0], Tone::Accent),
+                        AiModelSpec::new(
+                            "deep",
+                            "Deep",
+                            "Longer reasoning for hard work",
+                            "",
+                            [""; 0],
+                            Tone::Accent,
+                        )
+                        .badge("New"),
+                        AiModelSpec::new("opus", "Opus", "Anthropic", "200K", [""; 0], Tone::Accent)
+                            .mark(Brand::Anthropic),
+                    ],
+                    m.model.clone(),
+                )
+                .menu("Model", &m.model_menu, |s: &mut App| &mut st(s).model_menu)
+                .on_select(|s: &mut App, _, id| st(s).model = id)
+                .build(cx),
+            )
+            .description("The model in use as a small button that opens the list; the arrows walk it and Escape closes it.")
+            .code(
+                r#"ModelSelector::new("model", models, s.model.clone())
+    .menu("Model", &s.menu, |s: &mut App| &mut s.menu)
+    .on_select(|s: &mut App, _, id| s.model = id)
+    .build(cx)"#,
+            ),
+        )
         .build(s, cx)
 }

@@ -243,6 +243,12 @@ impl FileUnits {
     pub fn new<U: Into<String>>(units: [U; 5]) -> FileUnits {
         FileUnits(units.map(Into::into))
     }
+
+    /// `bytes` in the largest of these units it fills, steps of 1000 ("42.5 GB").
+    pub fn words(&self, cx: &Cx, bytes: u64) -> String {
+        let (value, unit, decimals) = file_size_parts(bytes, false);
+        format!("{} {}", cx.number(value, decimals), self.0[unit])
+    }
 }
 
 /// `bytes` as a number, the index of its unit and the decimals to write it with: one decimal

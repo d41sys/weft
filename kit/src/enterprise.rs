@@ -1,12 +1,11 @@
 //! Enterprise & pro-workflow native controls:
-//! [`QueryBuilder`], [`CronBuilder`], [`Wizard`], [`CurrencyInput`], [`Equalizer`], and
-//! [`PinPad`].
+//! [`QueryBuilder`], [`CronBuilder`], [`Wizard`], [`CurrencyInput`], and [`PinPad`].
 
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cursor, Cx, El, Family, Justify, Key, Role, Track, col, el, icon,
-    row, text, text_field, wrap_row,
+    Act, Align, Builtin, Color, Cx, El, Family, Justify, Key, Role, Track, col, el, icon, row,
+    text, text_field, wrap_row,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
@@ -14,12 +13,12 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::containers::RollingText;
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Action, Handler, input_font_size, quick, reveal_slip, slip_spring};
+use crate::look::{Action, Handler, input_font_size, quick, reveal_slip};
 use crate::progress::ProgressBar;
 use crate::showcase::{StepItem, StepState, Steps};
 
 // ---------------------------------------------------------------------------
-// 1. QueryBuilder (Visual AND/OR boolean rule builder + live SQL expression)
+// QueryBuilder (Visual AND/OR boolean rule builder + live SQL expression)
 // ---------------------------------------------------------------------------
 
 /// Boolean combinator joining [`QueryRule`] rows in a [`QueryBuilder`].
@@ -259,7 +258,7 @@ impl<S: 'static> QueryBuilder<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 2. CronBuilder (Visual 5-field Cron schedule editor)
+// CronBuilder (Visual 5-field Cron schedule editor)
 // ---------------------------------------------------------------------------
 
 /// Human-readable description for common 5-field cron expressions.
@@ -379,7 +378,7 @@ impl<S: 'static> CronBuilder<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 3. Wizard (Multi-step guided form shell with progress bar & transitions)
+// Wizard (Multi-step guided form shell with progress bar & transitions)
 // ---------------------------------------------------------------------------
 
 /// One step inside a [`Wizard`].
@@ -538,7 +537,7 @@ impl<S: 'static> Wizard<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 4. CurrencyInput (Formatted multi-currency money input + quick amounts)
+// CurrencyInput (Formatted multi-currency money input + quick amounts)
 // ---------------------------------------------------------------------------
 
 /// Supported ISO currency codes for [`CurrencyInput`].
@@ -738,182 +737,7 @@ impl<S: 'static> CurrencyInput<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 6. Equalizer (5-band pro-audio vertical dB fader bank + presets)
-// ---------------------------------------------------------------------------
-
-/// One frequency band in an [`Equalizer`].
-#[derive(Clone, Debug, PartialEq)]
-pub struct EqBand {
-    /// Frequency label (e.g. `"60 Hz"`, `"3.6 kHz"`).
-    pub freq: String,
-    /// Gain in decibels (`-12.0..=12.0`).
-    pub db: f32,
-}
-
-impl EqBand {
-    /// Creates an EQ band clamped to `-12.0..=12.0` dB.
-    pub fn new(freq: impl Into<String>, db: f32) -> EqBand {
-        EqBand {
-            freq: freq.into(),
-            db: db.clamp(-12.0, 12.0),
-        }
-    }
-}
-
-/// Multi-band pro-audio vertical equalizer faders with dB readout and curve presets.
-pub struct Equalizer<S> {
-    key: Key,
-    bands: Vec<EqBand>,
-    on_set_band: Option<Handler<S, (usize, f32)>>,
-    on_preset: Option<Handler<S, Vec<f32>>>,
-}
-
-impl<S: 'static> Equalizer<S> {
-    /// Creates an equalizer displaying `bands`.
-    pub fn new(key: impl Into<Key>, bands: impl IntoIterator<Item = EqBand>) -> Equalizer<S> {
-        Equalizer {
-            key: key.into(),
-            bands: bands.into_iter().collect(),
-            on_set_band: None,
-            on_preset: None,
-        }
-    }
-
-    /// Called when stepping band `index` to `db`.
-    pub fn on_set_band(mut self, f: impl Fn(&mut S, &mut Act, (usize, f32)) + 'static) -> Self {
-        self.on_set_band = Some(Rc::new(f));
-        self
-    }
-
-    /// Called when picking an EQ curve preset.
-    pub fn on_preset(mut self, f: impl Fn(&mut S, &mut Act, Vec<f32>) + 'static) -> Self {
-        self.on_preset = Some(Rc::new(f));
-        self
-    }
-
-    /// Builds the equalizer element.
-    pub fn build(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let c = &t.colors;
-        let track_h = 96.0f32;
-        let levels = [12.0f32, 6.0, 0.0, -6.0, -12.0];
-
-        let mut bank = row().w_full().justify(Justify::SpaceAround).gap(8.0);
-        for (bi, band) in self.bands.iter().enumerate() {
-            let norm = ((band.db + 12.0) / 24.0).clamp(0.0, 1.0);
-            let thumb_y = (1.0 - norm) * (track_h - 12.0);
-            let fill_top = thumb_y.min(track_h * 0.5);
-            let fill_h = (thumb_y - track_h * 0.5).abs().max(2.0);
-
-            let mut track = el()
-                .w(28.0)
-                .h(track_h)
-                .center()
-                .child(el().w(4.0).h_full().radius(2.0).fill(c.sunken))
-                .child(
-                    el().absolute()
-                        .left(12.0)
-                        .top(fill_top)
-                        .w(4.0)
-                        .h(fill_h)
-                        .radius(2.0)
-                        .fill(c.accent)
-                        .animate(slip_spring()),
-                )
-                .child(
-                    el().absolute()
-                        .left(6.0)
-                        .top(thumb_y)
-                        .size(16.0, 12.0)
-                        .radius(4.0)
-                        .fill(c.raised)
-                        .border(1.5, c.accent)
-                        .animate(slip_spring()),
-                );
-
-            // Clickable discrete vertical snap zones for zero-friction mouse adjustment
-            if let Some(cb) = &self.on_set_band {
-                let mut zones = col()
-                    .absolute()
-                    .left(0.0)
-                    .top(0.0)
-                    .size(28.0, track_h)
-                    .cursor(Cursor::Pointer);
-                for (li, &db_val) in levels.iter().enumerate() {
-                    let f = Rc::clone(cb);
-                    zones = zones.child(
-                        el().key(format!("{}:b{bi}:z{li}", self.key))
-                            .w_full()
-                            .h(0.0)
-                            .grow(1.0)
-                            .on_press_with(move |s, a| f(s, a, (bi, db_val))),
-                    );
-                }
-                track = track.child(zones);
-            }
-
-            let db_lbl = if band.db > 0.0 {
-                format!("+{:.0}", band.db)
-            } else {
-                format!("{:.0}", band.db)
-            };
-            bank = bank.child(
-                col()
-                    .align(Align::Center)
-                    .gap(5.0)
-                    .child(
-                        text(db_lbl)
-                            .family(Family::Mono)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.semibold)
-                            .color(if band.db.abs() > 0.5 {
-                                c.accent
-                            } else {
-                                c.text_muted
-                            }),
-                    )
-                    .child(track)
-                    .child(
-                        text(band.freq.clone())
-                            .family(Family::Mono)
-                            .font_size(t.text.xs.size)
-                            .color(c.text_muted),
-                    ),
-            );
-        }
-
-        let presets: [(&str, [f32; 5]); 4] = [
-            ("Flat", [0.0, 0.0, 0.0, 0.0, 0.0]),
-            ("Bass", [8.0, 5.0, 0.0, -2.0, 1.0]),
-            ("Vocal", [-2.0, 1.0, 6.0, 5.0, 2.0]),
-            ("Studio", [3.0, 1.0, -1.0, 3.0, 5.0]),
-        ];
-        let mut p_row = row().w_full().gap(6.0);
-        for (i, (name, vals)) in presets.into_iter().enumerate() {
-            let mut chip = Button::new(format!("{}:pre{i}", self.key), name)
-                .variant(ButtonVariant::Secondary)
-                .size(ButtonSize::XSmall);
-            if let Some(cb) = &self.on_preset {
-                let f = Rc::clone(cb);
-                let v = vals.to_vec();
-                chip = chip.on_press(move |s, a| f(s, a, v.clone()));
-            }
-            p_row = p_row.child(chip.build(cx));
-        }
-
-        col()
-            .key(self.key)
-            .role(Role::Group)
-            .label("Audio equalizer")
-            .w_full()
-            .gap(10.0)
-            .child(bank)
-            .child(p_row)
-    }
-}
-
-// ---------------------------------------------------------------------------
-// 7. PinPad (Tactile 3x4 numeric keypad with masked PIN dots)
+// PinPad (Tactile 3x4 numeric keypad with masked PIN dots)
 // ---------------------------------------------------------------------------
 
 /// Tactile 3×4 numeric PIN keypad with masked dot display, clear, backspace, and submit.

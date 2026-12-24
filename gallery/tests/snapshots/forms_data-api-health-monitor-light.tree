@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="591 components"
+   text @29,53,214,16 t="579 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,3214
-   navigation #nav @21,133,230,3960 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,3112
+   navigation #nav @21,133,230,3858 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -158,8 +158,8 @@ generic @0,0,1100,900
     button #nav:group:chat-ai @21,2003,230,32 lb="Chat & AI" tab
      text @31,2011,188,16 t="Chat & AI"
      image @227,2012,14,14 deco
-    generic #nav:group:chat-ai:wrap @21,2037,230,1256
-     generic #nav:group:chat-ai:body @21,2037,230,1256
+    generic #nav:group:chat-ai:wrap @21,2037,230,1154
+     generic #nav:group:chat-ai:body @21,2037,230,1154
       link #nav:/chat-ai/chat-message @21,2037,230,32 lb="ChatMessage" tab
        text @47,2045,194,16 t="ChatMessage"
       link #nav:/chat-ai/message-thread @21,2071,230,32 lb="MessageThread" tab
@@ -196,111 +196,105 @@ generic @0,0,1100,900
        text @47,2589,194,16 t="PromptSuggestions"
       link #nav:/chat-ai/model-selector @21,2615,230,32 lb="ModelSelector" tab
        text @47,2623,194,16 t="ModelSelector"
-      link #nav:/chat-ai/model-picker @21,2649,230,32 lb="ModelPicker" tab
-       text @47,2657,194,16 t="ModelPicker"
-      link #nav:/chat-ai/context-meter @21,2683,230,32 lb="ContextMeter" tab
-       text @47,2691,194,16 t="ContextMeter"
-      link #nav:/chat-ai/context-gauge @21,2717,230,32 lb="ContextGauge" tab
-       text @47,2725,194,16 t="ContextGauge"
-      link #nav:/chat-ai/token-usage-chart @21,2751,230,32 lb="TokenUsageChart" tab
-       text @47,2759,194,16 t="TokenUsageChart"
-      link #nav:/chat-ai/cost-waterfall @21,2785,230,32 lb="CostWaterfall" tab
-       text @47,2793,194,16 t="CostWaterfall"
-      link #nav:/chat-ai/voice-visualizer @21,2819,230,32 lb="VoiceVisualizer" tab
-       text @47,2827,194,16 t="VoiceVisualizer"
-      link #nav:/chat-ai/voice-orb @21,2853,230,32 lb="VoiceOrb" tab
-       text @47,2861,194,16 t="VoiceOrb"
-      link #nav:/chat-ai/ai-mascot @21,2887,230,32 lb="AiMascot" tab
-       text @47,2895,194,16 t="AiMascot"
-      link #nav:/chat-ai/mascot-panel @21,2921,230,32 lb="MascotPanel" tab
-       text @47,2929,194,16 t="MascotPanel"
-      link #nav:/chat-ai/approval-card @21,2955,230,32 lb="ApprovalCard" tab
-       text @47,2963,194,16 t="ApprovalCard"
-      link #nav:/chat-ai/autonomy-dial @21,2989,230,32 lb="AutonomyDial" tab
-       text @47,2997,194,16 t="AutonomyDial"
-      link #nav:/chat-ai/agent-handoff-card @21,3023,230,32 lb="AgentHandoffCard" tab
-       text @47,3031,194,16 t="AgentHandoffCard"
-      link #nav:/chat-ai/agent-fleet @21,3057,230,32 lb="AgentFleet" tab
-       text @47,3065,194,16 t="AgentFleet"
-      link #nav:/chat-ai/coworker-queue @21,3091,230,32 lb="CoworkerQueue" tab
-       text @47,3099,194,16 t="CoworkerQueue"
-      link #nav:/chat-ai/checkpoint-bar @21,3125,230,32 lb="CheckpointBar" tab
-       text @47,3133,194,16 t="CheckpointBar"
-      link #nav:/chat-ai/plan-annotator @21,3159,230,32 lb="PlanAnnotator" tab
-       text @47,3167,194,16 t="PlanAnnotator"
-      link #nav:/chat-ai/guardrail-funnel @21,3193,230,32 lb="GuardrailFunnel" tab
-       text @47,3201,194,16 t="GuardrailFunnel"
-      link #nav:/chat-ai/mcp-catalog-card @21,3227,230,32 lb="McpCatalogCard" tab
-       text @47,3235,194,16 t="McpCatalogCard"
-      link #nav:/chat-ai/gen-ui-renderer @21,3261,230,32 lb="GenUiRenderer" tab
-       text @47,3269,194,16 t="GenUiRenderer"
-    button #nav:group:developer @21,3295,230,32 lb="Developer tools" tab
-     text @31,3303,188,16 t="Developer tools"
-     image @227,3304,14,14 deco
-    generic #nav:group:developer:wrap @21,3329,230,440
-     generic #nav:group:developer:body @21,3329,230,440
-      link #nav:/developer/code-block @21,3329,230,32 lb="CodeBlock" tab
-       text @47,3337,194,16 t="CodeBlock"
-      link #nav:/developer/code-editor @21,3363,230,32 lb="CodeEditor" tab
-       text @47,3371,194,16 t="CodeEditor"
-      link #nav:/developer/terminal @21,3397,230,32 lb="Terminal" tab
-       text @47,3405,194,16 t="Terminal"
-      link #nav:/developer/diff @21,3431,230,32 lb="Diff" tab
-       text @47,3439,194,16 t="Diff"
-      link #nav:/developer/diff-summary @21,3465,230,32 lb="DiffSummary" tab
-       text @47,3473,194,16 t="DiffSummary"
-      link #nav:/developer/json-viewer @21,3499,230,32 lb="JsonViewer" tab
-       text @47,3507,194,16 t="JsonViewer"
-      link #nav:/developer/log-viewer @21,3533,230,32 lb="LogViewer" tab
-       text @47,3541,194,16 t="LogViewer"
-      link #nav:/developer/trace-waterfall @21,3567,230,32 lb="TraceWaterfall" tab
-       text @47,3575,194,16 t="TraceWaterfall"
-      link #nav:/developer/test-results-panel @21,3601,230,32 lb="TestResultsPanel" tab
-       text @47,3609,194,16 t="TestResultsPanel"
-      link #nav:/developer/api-health-monitor @21,3635,230,32 lb="ApiHealthMonitor" tab
-       text @47,3643,194,16 t="ApiHealthMonitor"
-      link #nav:/developer/api-key-manager @21,3669,230,32 lb="ApiKeyManager" tab
-       text @47,3677,194,16 t="ApiKeyManager"
-      link #nav:/developer/mdx @21,3703,230,32 lb="MDX" tab
-       text @47,3711,194,16 t="MDX"
-      link #nav:/developer/schema @21,3737,230,32 lb="Schema" tab
-       text @47,3745,194,16 t="Schema"
-    button #nav:group:editors @21,3771,230,32 lb="Editors & maps" tab
-     text @31,3779,188,16 t="Editors & maps"
-     image @227,3780,14,14 deco
-    generic #nav:group:editors:wrap @21,3805,230,0
-    button #nav:group:commerce @21,3807,230,32 lb="Commerce" tab
-     text @31,3815,188,16 t="Commerce"
-     image @227,3816,14,14 deco
-    generic #nav:group:commerce:wrap @21,3841,230,0
-    button #nav:group:page-sections @21,3843,230,32 lb="Page sections" tab
-     text @31,3851,188,16 t="Page sections"
-     image @227,3852,14,14 deco
-    generic #nav:group:page-sections:wrap @21,3877,230,0
-    button #nav:group:app-screens @21,3879,230,32 lb="App screens" tab
-     text @31,3887,188,16 t="App screens"
-     image @227,3888,14,14 deco
-    generic #nav:group:app-screens:wrap @21,3913,230,0
-    button #nav:group:devices @21,3915,230,32 lb="Devices" tab
-     text @31,3923,188,16 t="Devices"
-     image @227,3924,14,14 deco
-    generic #nav:group:devices:wrap @21,3949,230,0
-    button #nav:group:scrolling @21,3951,230,32 lb="Scrolling" tab
-     text @31,3959,188,16 t="Scrolling"
-     image @227,3960,14,14 deco
-    generic #nav:group:scrolling:wrap @21,3985,230,0
-    button #nav:group:motion @21,3987,230,32 lb="Motion & 3D" tab
-     text @31,3995,188,16 t="Motion & 3D"
-     image @227,3996,14,14 deco
-    generic #nav:group:motion:wrap @21,4021,230,0
-    button #nav:group:effects @21,4023,230,32 lb="Effects" tab
-     text @31,4031,188,16 t="Effects"
-     image @227,4032,14,14 deco
-    generic #nav:group:effects:wrap @21,4057,230,0
-    button #nav:group:engine @21,4059,230,32 lb="Engine" tab
-     text @31,4067,188,16 t="Engine"
-     image @227,4068,14,14 deco
-    generic #nav:group:engine:wrap @21,4093,230,0
+      link #nav:/chat-ai/context-meter @21,2649,230,32 lb="ContextMeter" tab
+       text @47,2657,194,16 t="ContextMeter"
+      link #nav:/chat-ai/token-usage-chart @21,2683,230,32 lb="TokenUsageChart" tab
+       text @47,2691,194,16 t="TokenUsageChart"
+      link #nav:/chat-ai/cost-waterfall @21,2717,230,32 lb="CostWaterfall" tab
+       text @47,2725,194,16 t="CostWaterfall"
+      link #nav:/chat-ai/voice-visualizer @21,2751,230,32 lb="VoiceVisualizer" tab
+       text @47,2759,194,16 t="VoiceVisualizer"
+      link #nav:/chat-ai/ai-mascot @21,2785,230,32 lb="AiMascot" tab
+       text @47,2793,194,16 t="AiMascot"
+      link #nav:/chat-ai/mascot-panel @21,2819,230,32 lb="MascotPanel" tab
+       text @47,2827,194,16 t="MascotPanel"
+      link #nav:/chat-ai/approval-card @21,2853,230,32 lb="ApprovalCard" tab
+       text @47,2861,194,16 t="ApprovalCard"
+      link #nav:/chat-ai/autonomy-dial @21,2887,230,32 lb="AutonomyDial" tab
+       text @47,2895,194,16 t="AutonomyDial"
+      link #nav:/chat-ai/agent-handoff-card @21,2921,230,32 lb="AgentHandoffCard" tab
+       text @47,2929,194,16 t="AgentHandoffCard"
+      link #nav:/chat-ai/agent-fleet @21,2955,230,32 lb="AgentFleet" tab
+       text @47,2963,194,16 t="AgentFleet"
+      link #nav:/chat-ai/coworker-queue @21,2989,230,32 lb="CoworkerQueue" tab
+       text @47,2997,194,16 t="CoworkerQueue"
+      link #nav:/chat-ai/checkpoint-bar @21,3023,230,32 lb="CheckpointBar" tab
+       text @47,3031,194,16 t="CheckpointBar"
+      link #nav:/chat-ai/plan-annotator @21,3057,230,32 lb="PlanAnnotator" tab
+       text @47,3065,194,16 t="PlanAnnotator"
+      link #nav:/chat-ai/guardrail-funnel @21,3091,230,32 lb="GuardrailFunnel" tab
+       text @47,3099,194,16 t="GuardrailFunnel"
+      link #nav:/chat-ai/mcp-catalog-card @21,3125,230,32 lb="McpCatalogCard" tab
+       text @47,3133,194,16 t="McpCatalogCard"
+      link #nav:/chat-ai/gen-ui-renderer @21,3159,230,32 lb="GenUiRenderer" tab
+       text @47,3167,194,16 t="GenUiRenderer"
+    button #nav:group:developer @21,3193,230,32 lb="Developer tools" tab
+     text @31,3201,188,16 t="Developer tools"
+     image @227,3202,14,14 deco
+    generic #nav:group:developer:wrap @21,3227,230,440
+     generic #nav:group:developer:body @21,3227,230,440
+      link #nav:/developer/code-block @21,3227,230,32 lb="CodeBlock" tab
+       text @47,3235,194,16 t="CodeBlock"
+      link #nav:/developer/code-editor @21,3261,230,32 lb="CodeEditor" tab
+       text @47,3269,194,16 t="CodeEditor"
+      link #nav:/developer/terminal @21,3295,230,32 lb="Terminal" tab
+       text @47,3303,194,16 t="Terminal"
+      link #nav:/developer/diff @21,3329,230,32 lb="Diff" tab
+       text @47,3337,194,16 t="Diff"
+      link #nav:/developer/diff-summary @21,3363,230,32 lb="DiffSummary" tab
+       text @47,3371,194,16 t="DiffSummary"
+      link #nav:/developer/json-viewer @21,3397,230,32 lb="JsonViewer" tab
+       text @47,3405,194,16 t="JsonViewer"
+      link #nav:/developer/log-viewer @21,3431,230,32 lb="LogViewer" tab
+       text @47,3439,194,16 t="LogViewer"
+      link #nav:/developer/trace-waterfall @21,3465,230,32 lb="TraceWaterfall" tab
+       text @47,3473,194,16 t="TraceWaterfall"
+      link #nav:/developer/test-results-panel @21,3499,230,32 lb="TestResultsPanel" tab
+       text @47,3507,194,16 t="TestResultsPanel"
+      link #nav:/developer/api-health-monitor @21,3533,230,32 lb="ApiHealthMonitor" tab
+       text @47,3541,194,16 t="ApiHealthMonitor"
+      link #nav:/developer/api-key-manager @21,3567,230,32 lb="ApiKeyManager" tab
+       text @47,3575,194,16 t="ApiKeyManager"
+      link #nav:/developer/mdx @21,3601,230,32 lb="MDX" tab
+       text @47,3609,194,16 t="MDX"
+      link #nav:/developer/schema @21,3635,230,32 lb="Schema" tab
+       text @47,3643,194,16 t="Schema"
+    button #nav:group:editors @21,3669,230,32 lb="Editors & maps" tab
+     text @31,3677,188,16 t="Editors & maps"
+     image @227,3678,14,14 deco
+    generic #nav:group:editors:wrap @21,3703,230,0
+    button #nav:group:commerce @21,3705,230,32 lb="Commerce" tab
+     text @31,3713,188,16 t="Commerce"
+     image @227,3714,14,14 deco
+    generic #nav:group:commerce:wrap @21,3739,230,0
+    button #nav:group:page-sections @21,3741,230,32 lb="Page sections" tab
+     text @31,3749,188,16 t="Page sections"
+     image @227,3750,14,14 deco
+    generic #nav:group:page-sections:wrap @21,3775,230,0
+    button #nav:group:app-screens @21,3777,230,32 lb="App screens" tab
+     text @31,3785,188,16 t="App screens"
+     image @227,3786,14,14 deco
+    generic #nav:group:app-screens:wrap @21,3811,230,0
+    button #nav:group:devices @21,3813,230,32 lb="Devices" tab
+     text @31,3821,188,16 t="Devices"
+     image @227,3822,14,14 deco
+    generic #nav:group:devices:wrap @21,3847,230,0
+    button #nav:group:scrolling @21,3849,230,32 lb="Scrolling" tab
+     text @31,3857,188,16 t="Scrolling"
+     image @227,3858,14,14 deco
+    generic #nav:group:scrolling:wrap @21,3883,230,0
+    button #nav:group:motion @21,3885,230,32 lb="Motion & 3D" tab
+     text @31,3893,188,16 t="Motion & 3D"
+     image @227,3894,14,14 deco
+    generic #nav:group:motion:wrap @21,3919,230,0
+    button #nav:group:effects @21,3921,230,32 lb="Effects" tab
+     text @31,3929,188,16 t="Effects"
+     image @227,3930,14,14 deco
+    generic #nav:group:effects:wrap @21,3955,230,0
+    button #nav:group:engine @21,3957,230,32 lb="Engine" tab
+     text @31,3965,188,16 t="Engine"
+     image @227,3966,14,14 deco
+    generic #nav:group:engine:wrap @21,3991,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Developer tools / ApiHealthMonitor"

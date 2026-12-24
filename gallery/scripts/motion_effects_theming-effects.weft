@@ -58,6 +58,8 @@ press nav:/motion/flip-fx
 settle
 expect page-flip-fx w > 600
 press flip-fx-turn
+tick 260
+snapshot motion_effects_theming-flip-fx-turning
 tick 1000
 settle
 expect flip-fx-note text = "Back"

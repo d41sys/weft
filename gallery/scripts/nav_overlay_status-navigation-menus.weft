@@ -185,3 +185,17 @@ press scroll-to-top-button
 settle
 expect scroll-to-top-area scroll_y < 10
 expect-missing scroll-to-top-button
+size 1200 1500
+settle
+scroll scroll-to-top-round 200
+settle
+expect scroll-to-top-ringed w = 40
+snapshot nav_overlay_status-scroll-to-top-ring
+dark on
+settle
+snapshot nav_overlay_status-scroll-to-top-ring-dark
+dark off
+press scroll-to-top-ringed
+settle
+expect-missing scroll-to-top-ringed
+size 1100 900

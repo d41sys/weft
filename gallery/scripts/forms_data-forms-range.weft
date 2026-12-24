@@ -35,15 +35,6 @@ settle
 expect range-slider-readout text = "$210 – $210"
 snapshot forms_data-range-slider-light
 
-press nav:/sliders/angle-slider
-settle
-expect page-angle-slider w > 600
-focus angle-slider-light
-key ArrowRight
-settle
-expect angle-slider-readout text != "45°"
-snapshot forms_data-angle-slider-light
-
 press nav:/sliders/knob
 settle
 expect page-knob w > 600

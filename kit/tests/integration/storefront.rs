@@ -5,12 +5,13 @@ use crate::common;
 use common::{focused, has, key, node};
 use weft::{Cx, El, Picture, Runtime, col};
 use weft_kit::{
-    AgentStepLabels, AgentSteps, AnnouncementBar, AnnouncementLabels, ApprovalCard, ApprovalLabels,
-    CartLine, CartList, CartListLabels, ContextGauge, ModelOption, ModelPicker, ModelPickerModel,
-    Money, OrderStage, OrderTracker, PayMethod, PaymentCard, PaymentCardLabels, PaymentMethods,
-    ProductCard, ProductCardLabels, ProductColor, QuoteCarousel, QuoteCarouselLabels, ReviewScore,
-    ReviewScoreLabels, SaleCountdown, SaleLabels, SourceLink, SourceStack, StockLabels, StockLevel,
-    Verdict, card_groups, countdown_parts, looks_like_email, review_average,
+    AgentStepLabels, AgentSteps, AiModelSpec, AnnouncementBar, AnnouncementLabels, ApprovalCard,
+    ApprovalLabels, CartLine, CartList, CartListLabels, ContextMeter, ContextSegment, Countdown,
+    CountdownModel, ModelMenu, ModelSelector, Money, OrderStage, OrderTracker, PayMethod,
+    PaymentCard, PaymentCardLabels, PaymentMethods, ProductCard, ProductCardLabels, ProductColor,
+    QuoteCarousel, QuoteCarouselLabels, ReviewScore, ReviewScoreLabels, SourceLink, SourceStack,
+    StockLabels, StockLevel, TimeUnits, Tone, Verdict, card_groups, looks_like_email,
+    review_average,
 };
 
 #[derive(Default)]
@@ -20,7 +21,7 @@ struct Ui {
     turned: bool,
     method: String,
     lines: Vec<(&'static str, u32)>,
-    picker: ModelPickerModel,
+    picker: ModelMenu,
     model: String,
     sources: bool,
     opened: String,
@@ -109,18 +110,14 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
             .build(cx),
         )
         .child(
-            ModelPicker::new(
+            ModelSelector::new(
                 "model",
-                "Model",
-                [
-                    ModelOption::new("swift", "Swift"),
-                    ModelOption::new("deep", "Deep"),
-                ],
+                [("swift", "Swift"), ("deep", "Deep")]
+                    .map(|(id, name)| AiModelSpec::new(id, name, "", "", [""; 0], Tone::Accent)),
                 s.model.clone(),
-                &s.picker,
-                |s: &mut Ui| &mut s.picker,
             )
-            .on_choose(|s: &mut Ui, _, id| s.model = id)
+            .menu("Model", &s.picker, |s: &mut Ui| &mut s.picker)
+            .on_select(|s: &mut Ui, _, id| s.model = id)
             .build(cx),
         )
         .child(
@@ -218,13 +215,11 @@ fn card_numbers_are_grouped_by_their_length() {
 }
 
 #[test]
-fn averages_countdowns_and_addresses_hold_at_their_edges() {
+fn averages_and_addresses_hold_at_their_edges() {
     assert_eq!(review_average([0; 5]), 0.0);
     assert_eq!(review_average([0, 0, 0, 0, 3]), 5.0);
     assert_eq!(review_average([1, 0, 0, 0, 1]), 3.0);
     assert_eq!(review_average([u32::MAX; 5]), 3.0);
-    assert_eq!(countdown_parts(0), [0, 0, 0, 0]);
-    assert_eq!(countdown_parts(90_061), [1, 1, 1, 1]);
     for good in ["a@b.co", " name@mail.example.org "] {
         assert!(looks_like_email(good), "{good}");
     }
@@ -273,17 +268,26 @@ fn a_removed_cart_line_goes_and_the_last_leaves_the_empty_words() {
 }
 
 #[test]
-fn the_model_picker_opens_walks_with_arrows_and_chooses() {
+fn the_model_menu_opens_walks_with_arrows_and_chooses() {
     let mut rt = app();
     press(&mut rt, "model:trigger");
     settle(&mut rt);
-    assert_eq!(focused(&rt), "model:option:0");
+    assert_eq!(focused(&rt), "model:m:swift");
     arrow(&mut rt, "ArrowDown");
-    assert_eq!(focused(&rt), "model:option:1");
+    assert_eq!(focused(&rt), "model:m:deep");
     arrow(&mut rt, "Enter");
     settle(&mut rt);
     assert_eq!(rt.state().model, "deep");
+    assert!(!rt.state().picker.is_open());
     assert!(rt.rect_of("model:list").is_none());
+    assert_eq!(focused(&rt), "model:trigger");
+    press(&mut rt, "model:trigger");
+    settle(&mut rt);
+    assert_eq!(focused(&rt), "model:m:deep", "opens on the model in use");
+    arrow(&mut rt, "Escape");
+    settle(&mut rt);
+    assert!(rt.rect_of("model:list").is_none());
+    assert_eq!(focused(&rt), "model:trigger");
 }
 
 #[test]
@@ -318,8 +322,14 @@ fn broken(_: &(), cx: &Cx) -> El<()> {
     col()
         .child(StockLevel::new("none", stock(), 0, 0).build(cx))
         .child(StockLevel::new("over", stock(), u32::MAX, 1).build(cx))
-        .child(ContextGauge::new("zero", "Context", 9, 0).build(cx))
-        .child(ContextGauge::new("over-full", "Context", u64::MAX, 1).build(cx))
+        .children(
+            [("zero", 9, 0), ("over-full", u32::MAX, 1)].map(|(key, used, limit)| {
+                let used = [ContextSegment::new("Used", used, Tone::Accent)];
+                ContextMeter::new(key, "Context", limit, used)
+                    .compact(true)
+                    .build(cx)
+            }),
+        )
         .child(
             QuoteCarousel::new(
                 "quotes",
@@ -348,18 +358,13 @@ fn broken(_: &(), cx: &Cx) -> El<()> {
         .child(OrderTracker::new("track", "Order", [] as [OrderStage; 0], 9).build(cx))
         .child(OrderTracker::new("far", "Order", [OrderStage::new("A", "")], usize::MAX).build(cx))
         .child(
-            SaleCountdown::new(
+            Countdown::new(
                 "sale",
-                SaleLabels {
-                    name: "Ends".into(),
-                    days: "d".into(),
-                    hours: "h".into(),
-                    minutes: "m".into(),
-                    seconds: "s".into(),
-                    ended: "Ended".into(),
-                },
-                u64::MAX,
+                "Ends",
+                &CountdownModel::new(f64::MAX),
+                &TimeUnits::new("d", "h", "m", "s"),
             )
+            .boxes(true)
             .build(cx),
         )
         .child(

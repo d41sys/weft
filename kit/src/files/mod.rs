@@ -20,10 +20,7 @@ pub use faces::{
     AvatarSpot, AvatarUpload, AvatarUploadLabels, AvatarWithBadge, PresenceRing, RingLabels,
     RingState,
 };
-pub use keep::{
-    AttachmentItem, AttachmentLabels, AttachmentList, FolderCard, StorageBar, StorageLabels,
-    StoragePart, UsedWords, storage_shares,
-};
+pub use keep::{AttachmentItem, AttachmentLabels, AttachmentList, FolderCard};
 pub use shelf::{
     FileCard, FileCardLabels, FileIcon, FileState, QueuedFile, UploadQueue, UploadQueueLabels,
     UploadState, queue_progress,

@@ -12,6 +12,7 @@ use super::{caption, rule, share, strong, title, words};
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::containers::RollingText;
 use crate::look::{
     Action, Handler, Press, Pressing, collapse_exit, expand_spring, gentle, pressable, quick,
     scaled, tone_color, tone_ink,
@@ -19,7 +20,7 @@ use crate::look::{
 use crate::micro::{QuantityStepper, StepperLabels};
 use crate::tag::{Tag, TagSize};
 use crate::typography::TypeSize;
-use crate::values::{Price, RollingNumber, split_minor};
+use crate::values::{Price, split_minor};
 
 /// How amounts are written: amounts are whole numbers of the currency's smallest unit.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -72,7 +73,7 @@ impl Money {
     ) -> El<S> {
         let exponent = self.exponent.min(6);
         let value = amount as f64 / 10f64.powi(exponent as i32);
-        let number = RollingNumber::new(key, value)
+        let number = RollingText::number(key, value)
             .decimals(exponent as usize)
             .size(size);
         if self.after {
@@ -1278,129 +1279,5 @@ impl StockLevel {
                             .animate(gentle(t)),
                     ),
             )
-    }
-}
-
-/// The days, hours, minutes and seconds of a span of `seconds`.
-pub fn countdown_parts(seconds: u64) -> [u64; 4] {
-    [
-        seconds / 86_400,
-        seconds / 3_600 % 24,
-        seconds / 60 % 60,
-        seconds % 60,
-    ]
-}
-
-/// The words of a [`SaleCountdown`].
-#[derive(Clone, Debug)]
-pub struct SaleLabels {
-    /// What ends ("Spring sale ends in").
-    pub name: String,
-    /// Under the days.
-    pub days: String,
-    /// Under the hours.
-    pub hours: String,
-    /// Under the minutes.
-    pub minutes: String,
-    /// Under the seconds.
-    pub seconds: String,
-    /// Said once it has ended.
-    pub ended: String,
-}
-
-/// How long a sale still runs, in days, hours, minutes and seconds that roll. The app holds the
-/// seconds left; [`SaleCountdown::on_second`] runs each second while some are.
-pub struct SaleCountdown<S> {
-    key: Key,
-    labels: SaleLabels,
-    left: u64,
-    on_second: Option<Action<S>>,
-}
-
-impl<S: 'static> SaleCountdown<S> {
-    /// `left` seconds to go.
-    pub fn new(key: impl Into<Key>, labels: SaleLabels, left: u64) -> SaleCountdown<S> {
-        SaleCountdown {
-            key: key.into(),
-            labels,
-            left,
-            on_second: None,
-        }
-    }
-
-    /// Runs each second while time is left: take one off.
-    pub fn on_second(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
-        self.on_second = Some(Rc::new(f));
-        self
-    }
-
-    /// Builds the countdown.
-    pub fn build(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let c = &t.colors;
-        let key = self.key.as_str().to_string();
-        let l = self.labels;
-        let parts = countdown_parts(self.left);
-        let spoken = if self.left == 0 {
-            l.ended.clone()
-        } else {
-            format!(
-                "{} {}, {} {}, {} {}",
-                parts[0], l.days, parts[1], l.hours, parts[2], l.minutes
-            )
-        };
-        let mut root = wrap_row()
-            .key(self.key)
-            .role(Role::Group)
-            .label(l.name.clone())
-            .value_text(spoken)
-            .w_full()
-            .align(Align::Center)
-            .justify(Justify::SpaceBetween)
-            .gap(t.spacing.s4)
-            .pad(t.spacing.s4)
-            .child(strong(t, l.name).a11y_hidden(true));
-        if self.left == 0 {
-            return card_frame(
-                t,
-                CardStyle::Raised,
-                root.child(words(t, l.ended, c.text_muted).a11y_hidden(true)),
-            );
-        }
-        let mut boxes = row().gap(t.spacing.s2).a11y_hidden(true);
-        for (i, (n, unit)) in parts
-            .into_iter()
-            .zip([l.days, l.hours, l.minutes, l.seconds])
-            .enumerate()
-        {
-            boxes = boxes.child(
-                col()
-                    .align(Align::Center)
-                    .min_w(scaled(t, 54.0))
-                    .pad_xy(t.spacing.s2, t.spacing.s2)
-                    .radius(t.radii.medium)
-                    .fill(c.sunken)
-                    .child(
-                        row()
-                            .dir(weft::Direction::Ltr)
-                            .child(
-                                RollingNumber::new(format!("{key}:{i}:tens"), (n / 10) as f64)
-                                    .size(TypeSize::Lg)
-                                    .build(cx),
-                            )
-                            .child(
-                                RollingNumber::new(format!("{key}:{i}:ones"), (n % 10) as f64)
-                                    .size(TypeSize::Lg)
-                                    .build(cx),
-                            ),
-                    )
-                    .child(caption(t, unit)),
-            );
-        }
-        root = root.child(boxes);
-        if let Some(f) = self.on_second {
-            root = root.on_visible_interval_with(1.0, move |s, a| f(s, a));
-        }
-        card_frame(t, CardStyle::Raised, root)
     }
 }

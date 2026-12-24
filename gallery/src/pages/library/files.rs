@@ -10,8 +10,8 @@ use weft_kit::{
     ButtonVariant, Crop, CropAspect, CropperLabels, CropperModel, FileCard, FileCardLabels,
     FileIcon, FileState, FileUnits, FolderCard, GeneratedAvatar, ImageCropper, LevelBadge,
     MedalLabels, Metal, NewBadge, NotificationBell, PresenceRing, QueuedFile, RingLabels,
-    RingState, RunState, Seal, StampMark, StatusGlyph, StatusPill, StorageBar, StorageLabels,
-    StoragePart, Tone, UploadQueue, UploadQueueLabels, UploadState, VerifiedMark, crop_pixels,
+    RingState, RunState, Seal, StampMark, StatusGlyph, StatusPill, Tone, UploadQueue,
+    UploadQueueLabels, UploadState, VerifiedMark, crop_pixels,
 };
 
 use crate::App;
@@ -33,7 +33,6 @@ pub struct State {
     attempts: u64,
     files: Vec<(&'static str, bool)>,
     queue: Vec<QueuedFile>,
-    storage_lit: Option<usize>,
     ring: RingState,
     bell: BellModel,
     run: usize,
@@ -77,7 +76,6 @@ impl Default for State {
                 ("Walkthrough.mp4", true),
             ],
             queue,
-            storage_lit: None,
             ring: RingState::New,
             bell: BellModel::new(2),
             run: 1,
@@ -141,7 +139,6 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "attachment-list" => attachments(s, cx),
         "upload-queue" => queue(s, cx),
         "folder-card" => folders(s, cx),
-        "storage-bar" => storage(s, cx),
         "generated-avatar" => faces(cx),
         "presence-ring" => rings(s, cx),
         "avatar-with-badge" => spots(cx),
@@ -516,36 +513,6 @@ fn folders(s: &App, cx: &Cx) -> Vec<Example> {
         )
         .description("The flap gives way and the papers rise under the pointer or the keyboard.")
         .code("FolderCard::new(\"d\", \"Design\", \"24 files\").on_open(|s, _| s.open())"),
-    ]
-}
-
-fn storage(s: &App, cx: &Cx) -> Vec<Example> {
-    let labels = || StorageLabels {
-        name: "Storage".into(),
-        free: "Free".into(),
-        used: Rc::new(|used, all| format!("{used} of {all} used")),
-        units: FileUnits::new(["B", "KB", "MB", "GB", "TB"]),
-    };
-    let gb = 1_000_000_000;
-    let parts = |k: u64| {
-        [
-            StoragePart::new("Photos", 38 * gb * k),
-            StoragePart::new("Video", 21 * gb * k),
-            StoragePart::new("Documents", 6 * gb * k),
-            StoragePart::new("Other", gb / 3 * k),
-        ]
-    };
-    let lit = StorageBar::new("storage", parts(1), 100 * gb, labels())
-        .selected(s.library.files.storage_lit)
-        .on_select(|s: &mut App, _, part| st(s).storage_lit = part)
-        .build(cx);
-    let over = StorageBar::new("storage-over", parts(2), 100 * gb, labels()).build(cx);
-    vec![
-        Example::new("parts", "By kind", col().w(420.0).child(lit)).code(
-            "StorageBar::new(\"s\", parts, quota, labels)\n    .selected(s.lit)\n    \
-             .on_select(|s, _, part| s.lit = part)",
-        ),
-        Example::new("over", "Over the quota", col().w(420.0).child(over)),
     ]
 }
 

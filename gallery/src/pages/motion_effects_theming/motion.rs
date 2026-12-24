@@ -5,10 +5,10 @@ use weft_kit::foundations::{Travel, selection_mark, stagger_enter, switch_in};
 use weft_kit::{
     Animation, AnimationModel, AnimationPreset, AnimationTrigger, Button, ButtonSize,
     ButtonVariant, Card, CardFolder, CardStack, CardStyle, DrilldownAction, DrilldownPanel,
-    DrilldownView, DynamicIsland, ExpandableToolbar, Heading, IslandState, OrbitDiagram, OrbitNode,
-    Popover, RevealFx, RevealModel, RevealScroll, RevealStyle, RollStyle, RollingText, Scrubber,
-    ScrubberBlock, ScrubberModel, ScrubberTrack, SlideFrom, StackCardItem, Text, TextInk, Tone,
-    ToolbarSection, TypeSize,
+    DrilldownView, ExpandableToolbar, Heading, OrbitDiagram, OrbitNode, Popover, RevealFx,
+    RevealModel, RevealScroll, RevealStyle, RollStyle, RollingText, Scrubber, ScrubberBlock,
+    ScrubberModel, ScrubberTrack, SlideFrom, StackCardItem, Text, TextInk, Tone, ToolbarSection,
+    TypeSize,
 };
 
 use super::{action, replay, staged};
@@ -31,8 +31,6 @@ pub struct Motion {
     pub block: Option<String>,
     pub stack: usize,
     pub folders: [bool; 2],
-    pub island: IslandState,
-    pub island_note: String,
     pub orbit: usize,
     pub drill: String,
     pub drill_note: String,
@@ -68,8 +66,6 @@ impl Default for Motion {
             block: None,
             stack: 0,
             folders: [false; 2],
-            island: IslandState::Compact,
-            island_note: "Compact".into(),
             orbit: 0,
             drill: "root".into(),
             drill_note: "Workspace settings".into(),
@@ -689,82 +685,6 @@ pub fn card_folder(s: &App, cx: &Cx) -> El<App> {
         .build(s, cx)
 }
 
-pub fn dynamic_island(s: &App, cx: &Cx) -> El<App> {
-    let st = &s.motion_effects_theming.motion;
-    DocPage::of("dynamic-island")
-        .example(
-            Example::new(
-                "dynamic-island-states",
-                "Compact, activity and expanded",
-                staged(
-                    cx,
-                    DynamicIsland::new(
-                        "dynamic-island-demo",
-                        st.island,
-                        "Deploying weft-kit",
-                        "Production · eu-west",
-                        "64%",
-                    )
-                    .progress(0.64)
-                    .tone(Tone::Accent)
-                    .on_state(|s: &mut App, _, state| {
-                        let m = &mut s.motion_effects_theming.motion;
-                        m.island = state;
-                        m.island_note = format!("{state:?}");
-                    })
-                    .on_action(|s: &mut App, _| {
-                        s.motion_effects_theming.motion.island_note = "Opened the deploy".into()
-                    })
-                    .build(cx),
-                    [
-                        action("dynamic-island-next", "Next state")
-                            .on_press(|s: &mut App, _| {
-                                let m = &mut s.motion_effects_theming.motion;
-                                m.island = m.island.next();
-                                m.island_note = format!("{:?}", m.island);
-                            })
-                            .build(cx),
-                        readout(cx, "dynamic-island-note", st.island_note.clone()),
-                    ],
-                ),
-            )
-            .description("The pill morphs between its three states on a spring.")
-            .code(
-                r#"DynamicIsland::new("deploy", s.island, "Deploying weft-kit", "Production · eu-west", "64%")
-    .progress(0.64)
-    .tone(Tone::Accent)
-    .on_state(|s: &mut App, _, state| s.island = state)
-    .on_action(|s: &mut App, a| open_deploy(s, a))
-    .build(cx)"#,
-            )
-            .note("IslandState::next cycles Compact, Activity, Expanded."),
-        )
-        .example(
-            Example::new(
-                "dynamic-island-tones",
-                "A live activity",
-                DynamicIsland::new(
-                    "dynamic-island-warning",
-                    IslandState::Activity,
-                    "Recording",
-                    "Microphone on",
-                    "02:14",
-                )
-                .progress(0.3)
-                .tone(Tone::Danger)
-                .build(cx),
-            )
-            .description("The tone colours the status and the progress of the activity.")
-            .code(
-                r#"DynamicIsland::new("rec", IslandState::Activity, "Recording", "Microphone on", "02:14")
-    .progress(0.3)
-    .tone(Tone::Danger)
-    .build(cx)"#,
-            ),
-        )
-        .build(s, cx)
-}
-
 pub fn orbit_diagram(s: &App, cx: &Cx) -> El<App> {
     let st = &s.motion_effects_theming.motion;
     let nodes = [
@@ -1066,6 +986,34 @@ pub fn rolling_text(s: &App, cx: &Cx) -> El<App> {
     .build(cx)"#,
             )
             .note("Only the digits that change roll; the rest stay still."),
+        )
+        .example(
+            Example::new(
+                "rolling-text-number",
+                "A number, where only what changed moves",
+                row()
+                    .gap(t.spacing.s5)
+                    .align(Align::End)
+                    .child(
+                        RollingText::number("rolling-number", n as f64)
+                            .size(TypeSize::Xl)
+                            .build(cx),
+                    )
+                    .child(
+                        RollingText::number("rolling-money", n as f64 * 1.25)
+                            .prefix("$")
+                            .decimals(2)
+                            .build(cx),
+                    ),
+            )
+            .description("Written by the person's number format; each new figure comes out of a blur.")
+            .code(
+                r#"RollingText::number("total", s.total)
+    .since(s.previous)
+    .prefix("$")
+    .decimals(2)
+    .build(cx)"#,
+            ),
         )
         .example(
             Example::new(

@@ -5,7 +5,7 @@ use crate::common;
 use weft::{Cx, El, Runtime, col};
 use weft_kit::{
     AgoUnit, Countdown, CountdownModel, Delta, DeltaLabels, FileSize, FileUnits, Measure,
-    MiddleTruncate, NameList, NameListLabels, PluralWords, Price, RollingNumber, TimeAgo,
+    MiddleTruncate, NameList, NameListLabels, PluralWords, Price, RollingText, TimeAgo,
     TimeAgoLabels, TimeUnits, Trend, file_size_parts, shorten_middle, split_minor, time_ago,
     time_ago_next_change,
 };
@@ -71,7 +71,7 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
         .child(Measure::new("measure", f64::INFINITY, "km").build(cx))
         .child(Price::new("price", 8900, "$").was(12_900, "was").build(cx))
         .child(Delta::new("delta", -35.0, &delta).decimals(0).build(cx))
-        .child(RollingNumber::new("roll", 1284.0).build(cx))
+        .child(RollingText::number("roll", 1284.0).build(cx))
         .child(MiddleTruncate::new("cut", "/a/very/long/path/to/a/file.txt").build(cx))
         .child(NameList::new("names", ["Ana", "Ben", "Chi", "Dee"], &names).build(cx))
         .child(NameList::new("nobody", Vec::<String>::new(), &names).build(cx))

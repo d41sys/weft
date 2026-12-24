@@ -1,14 +1,14 @@
 //! Chat and AI: ChatMessage, Composer, ConversationItem, TypingIndicator, Workspace, AiMascot,
 //! MascotPanel, WorkingIndicator and VoiceVisualizer.
 
-use weft::{Align, Builtin, Cx, El, col, row, wrap_row};
+use weft::{Align, Builtin, Color, ColorExt, Cx, El, col, row, wrap_row};
 use weft_kit::{
     AiMascot, Attachment, Button, ButtonSize, ButtonVariant, Card, CardStyle, ChatMessage,
     Composer, ConversationItem, DescriptionList, DescriptionRow, IconButton, List, ListItem,
     MascotLook, MascotPanel, MascotPanelStyle, MascotState, MessageRole, Presence, Segmented,
-    StatusBar, StatusBarItem, Suggestion, Switch, Text, TextInk, Tone, Trigger, TypingIndicator,
-    VoiceState, VoiceVariant, VoiceVisualizer, WindowTitlebar, WorkingIndicator, Workspace,
-    WorkspaceHost, WorkspaceLabels, WorkspaceModel, WorkspaceTab,
+    Slider, StatusBar, StatusBarItem, Suggestion, Switch, Text, TextInk, Tone, Trigger,
+    TypingIndicator, VoiceState, VoiceVariant, VoiceVisualizer, WindowTitlebar, WorkingIndicator,
+    Workspace, WorkspaceHost, WorkspaceLabels, WorkspaceModel, WorkspaceTab,
 };
 
 use super::st;
@@ -520,6 +520,7 @@ fn next_voice(v: VoiceState) -> VoiceState {
 pub fn voice_visualizer(s: &App, cx: &Cx) -> El<App> {
     let m = &s.modules_blocks.modules_a;
     let t = cx.theme();
+    let loudness = m.loudness.value() as f32;
     let states = [
         VoiceState::Idle,
         VoiceState::Listening,
@@ -549,22 +550,40 @@ pub fn voice_visualizer(s: &App, cx: &Cx) -> El<App> {
                             .gap(t.spacing.s5)
                             .align(Align::Center)
                             .child(
-                                VoiceVisualizer::new("voice-visualizer-orb", m.voice, 0.65)
-                                    .variant(VoiceVariant::Orb)
-                                    .size(96.0)
-                                    .on_press(|s: &mut App, _| {
-                                        let m = st(s);
-                                        m.voice = next_voice(m.voice);
-                                    })
-                                    .build(cx),
+                                VoiceVisualizer::new(
+                                    "voice-visualizer-orb",
+                                    "Voice",
+                                    m.voice,
+                                    loudness,
+                                )
+                                .variant(VoiceVariant::Orb)
+                                .size(96.0)
+                                .on_press(|s: &mut App, _| {
+                                    let m = st(s);
+                                    m.voice = next_voice(m.voice);
+                                })
+                                .build(cx),
                             )
                             .child(
-                                VoiceVisualizer::new("voice-visualizer-bars", m.voice, 0.65)
-                                    .variant(VoiceVariant::Bars)
-                                    .size(96.0)
-                                    .bars(9)
-                                    .build(cx),
+                                VoiceVisualizer::new(
+                                    "voice-visualizer-bars",
+                                    "Voice",
+                                    m.voice,
+                                    loudness,
+                                )
+                                .variant(VoiceVariant::Bars)
+                                .size(96.0)
+                                .bars(9)
+                                .build(cx),
                             ),
+                    )
+                    .child(
+                        Slider::new("voice-visualizer-level", "Loudness")
+                            .range(0.0, 1.0)
+                            .step(0.05)
+                            .bind(&m.loudness, |s: &mut App| &mut st(s).loudness)
+                            .build(cx)
+                            .w(240.0),
                     )
                     .child(readout(
                         cx,
@@ -574,17 +593,59 @@ pub fn voice_visualizer(s: &App, cx: &Cx) -> El<App> {
             )
             .description("Each state has its tone and motion; pressing the orb steps to the next.")
             .code(
-                r#"VoiceVisualizer::new("voice", s.voice, s.loudness)
+                r#"VoiceVisualizer::new("voice", "Voice", s.voice, s.loudness)
     .variant(VoiceVariant::Orb)
     .size(96.0)
     .on_press(|s: &mut App, _| s.voice = next(s.voice))
     .build(cx);
-VoiceVisualizer::new("bars", s.voice, s.loudness)
+VoiceVisualizer::new("bars", "Voice", s.voice, s.loudness)
     .variant(VoiceVariant::Bars)
     .bars(9)
     .build(cx)"#,
             )
             .note("loudness (0 to 1) is the audio level the app reads; Idle draws no frames."),
+        )
+        .example(
+            Example::new(
+                "voice-visualizer-bare",
+                "Only the orb, in your colours",
+                row()
+                    .gap(t.spacing.s5)
+                    .align(Align::Center)
+                    .child(
+                        VoiceVisualizer::<App>::new(
+                            "voice-visualizer-tint",
+                            "Voice",
+                            m.voice,
+                            loudness,
+                        )
+                        .size(160.0)
+                        .bare(true)
+                        .tint(Color::hex(0x6D5EF6), Color::hex(0x7FE3F2))
+                        .build(cx),
+                    )
+                    .children(states.into_iter().enumerate().map(|(i, v)| {
+                        VoiceVisualizer::<App>::new(
+                            format!("voice-visualizer-all-{i}"),
+                            "Voice",
+                            v,
+                            0.5,
+                        )
+                        .size(72.0)
+                        .bare(true)
+                        .build(cx)
+                    })),
+            )
+            .description(
+                "bare leaves the card and the words out; assistive tools still hear the state.",
+            )
+            .code(
+                r#"VoiceVisualizer::new("voice", "Voice", s.voice, s.loudness)
+    .size(160.0)
+    .bare(true)
+    .tint(Color::hex(0x6D5EF6), Color::hex(0x7FE3F2))
+    .build(cx)"#,
+            ),
         )
         .build(s, cx)
 }

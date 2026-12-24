@@ -13,9 +13,8 @@ mod voices;
 
 pub use ai::{
     AgentStep, AgentStepLabels, AgentSteps, AnswerActions, AnswerLabels, ApprovalCard,
-    ApprovalLabels, ContextGauge, DiffFile, DiffSummary, DiffSummaryLabels, ModelOption,
-    ModelPicker, ModelPickerModel, PromptSuggestions, RunStep, SourceLink, SourceStack, Verdict,
-    VoiceOrb, VoiceOrbState,
+    ApprovalLabels, DiffFile, DiffSummary, DiffSummaryLabels, PromptSuggestions, RunStep,
+    SourceLink, SourceStack, Verdict,
 };
 pub use checkout::{
     CardBrand, CardFace, CheckoutLabels, CheckoutStep, CheckoutSteps, OrderStage, OrderTracker,
@@ -32,7 +31,7 @@ pub use passes::{BoardingPass, Coupon, CouponLabels, GiftCard, PassField, Ticket
 pub use shop::{
     CartLine, CartList, CartListLabels, Money, OrderRow, OrderSummary, PlanCard, PlanLabels,
     ProductCard, ProductCardLabels, ProductColor, ProductGallery, ProductGalleryLabels,
-    ProductGalleryModel, SaleCountdown, SaleLabels, StockLabels, StockLevel, countdown_parts,
+    ProductGalleryModel, StockLabels, StockLevel,
 };
 pub use voices::{
     Quote, QuoteCard, QuoteCarousel, QuoteCarouselLabels, QuoteWall, QuoteWallModel, ReviewCard,

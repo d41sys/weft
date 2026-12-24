@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="591 components"
+   text @29,53,214,16 t="579 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,4298
-   navigation #nav @21,133,230,5044 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,4196
+   navigation #nav @21,133,230,4942 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -224,8 +224,8 @@ generic @0,0,1100,900
     button #nav:group:chat-ai @21,3087,230,32 lb="Chat & AI" tab
      text @31,3095,188,16 t="Chat & AI"
      image @227,3096,14,14 deco
-    generic #nav:group:chat-ai:wrap @21,3121,230,1256
-     generic #nav:group:chat-ai:body @21,3121,230,1256
+    generic #nav:group:chat-ai:wrap @21,3121,230,1154
+     generic #nav:group:chat-ai:body @21,3121,230,1154
       link #nav:/chat-ai/chat-message @21,3121,230,32 lb="ChatMessage" tab
        text @47,3129,194,16 t="ChatMessage"
       link #nav:/chat-ai/message-thread @21,3155,230,32 lb="MessageThread" tab
@@ -262,111 +262,105 @@ generic @0,0,1100,900
        text @47,3673,194,16 t="PromptSuggestions"
       link #nav:/chat-ai/model-selector @21,3699,230,32 lb="ModelSelector" tab
        text @47,3707,194,16 t="ModelSelector"
-      link #nav:/chat-ai/model-picker @21,3733,230,32 lb="ModelPicker" tab
-       text @47,3741,194,16 t="ModelPicker"
-      link #nav:/chat-ai/context-meter @21,3767,230,32 lb="ContextMeter" tab
-       text @47,3775,194,16 t="ContextMeter"
-      link #nav:/chat-ai/context-gauge @21,3801,230,32 lb="ContextGauge" tab
-       text @47,3809,194,16 t="ContextGauge"
-      link #nav:/chat-ai/token-usage-chart @21,3835,230,32 lb="TokenUsageChart" tab
-       text @47,3843,194,16 t="TokenUsageChart"
-      link #nav:/chat-ai/cost-waterfall @21,3869,230,32 lb="CostWaterfall" tab
-       text @47,3877,194,16 t="CostWaterfall"
-      link #nav:/chat-ai/voice-visualizer @21,3903,230,32 lb="VoiceVisualizer" tab
-       text @47,3911,194,16 t="VoiceVisualizer"
-      link #nav:/chat-ai/voice-orb @21,3937,230,32 lb="VoiceOrb" tab
-       text @47,3945,194,16 t="VoiceOrb"
-      link #nav:/chat-ai/ai-mascot @21,3971,230,32 lb="AiMascot" tab
-       text @47,3979,194,16 t="AiMascot"
-      link #nav:/chat-ai/mascot-panel @21,4005,230,32 lb="MascotPanel" tab
-       text @47,4013,194,16 t="MascotPanel"
-      link #nav:/chat-ai/approval-card @21,4039,230,32 lb="ApprovalCard" tab
-       text @47,4047,194,16 t="ApprovalCard"
-      link #nav:/chat-ai/autonomy-dial @21,4073,230,32 lb="AutonomyDial" tab
-       text @47,4081,194,16 t="AutonomyDial"
-      link #nav:/chat-ai/agent-handoff-card @21,4107,230,32 lb="AgentHandoffCard" tab
-       text @47,4115,194,16 t="AgentHandoffCard"
-      link #nav:/chat-ai/agent-fleet @21,4141,230,32 lb="AgentFleet" tab
-       text @47,4149,194,16 t="AgentFleet"
-      link #nav:/chat-ai/coworker-queue @21,4175,230,32 lb="CoworkerQueue" tab
-       text @47,4183,194,16 t="CoworkerQueue"
-      link #nav:/chat-ai/checkpoint-bar @21,4209,230,32 lb="CheckpointBar" tab
-       text @47,4217,194,16 t="CheckpointBar"
-      link #nav:/chat-ai/plan-annotator @21,4243,230,32 lb="PlanAnnotator" tab
-       text @47,4251,194,16 t="PlanAnnotator"
-      link #nav:/chat-ai/guardrail-funnel @21,4277,230,32 lb="GuardrailFunnel" tab
-       text @47,4285,194,16 t="GuardrailFunnel"
-      link #nav:/chat-ai/mcp-catalog-card @21,4311,230,32 lb="McpCatalogCard" tab
-       text @47,4319,194,16 t="McpCatalogCard"
-      link #nav:/chat-ai/gen-ui-renderer @21,4345,230,32 lb="GenUiRenderer" tab
-       text @47,4353,194,16 t="GenUiRenderer"
-    button #nav:group:developer @21,4379,230,32 lb="Developer tools" tab
-     text @31,4387,188,16 t="Developer tools"
-     image @227,4388,14,14 deco
-    generic #nav:group:developer:wrap @21,4413,230,0
-    button #nav:group:editors @21,4415,230,32 lb="Editors & maps" tab
-     text @31,4423,188,16 t="Editors & maps"
-     image @227,4424,14,14 deco
-    generic #nav:group:editors:wrap @21,4449,230,440
-     generic #nav:group:editors:body @21,4449,230,440
-      link #nav:/editors/rich-text-editor @21,4449,230,32 lb="RichTextEditor" tab
-       text @47,4457,194,16 t="RichTextEditor"
-      link #nav:/editors/note @21,4483,230,32 lb="Note" tab
-       text @47,4491,194,16 t="Note"
-      link #nav:/editors/canvas @21,4517,230,32 lb="Canvas" tab
-       text @47,4525,194,16 t="Canvas"
-      link #nav:/editors/zoom-pan @21,4551,230,32 lb="ZoomPan" tab
-       text @47,4559,194,16 t="ZoomPan"
-      link #nav:/editors/node-graph @21,4585,230,32 lb="NodeGraph" tab
-       text @47,4593,194,16 t="NodeGraph"
-      link #nav:/editors/schematic @21,4619,230,32 lb="Schematic" tab
-       text @47,4627,194,16 t="Schematic"
-      link #nav:/editors/scene @21,4653,230,32 lb="Scene" tab
-       text @47,4661,194,16 t="Scene"
-      link #nav:/editors/inspector @21,4687,230,32 lb="Inspector" tab
-       text @47,4695,194,16 t="Inspector"
-      link #nav:/editors/kanban-board @21,4721,230,32 lb="KanbanBoard" tab
-       text @47,4729,194,16 t="KanbanBoard"
-      link #nav:/editors/prototype-pin-stage @21,4755,230,32 lb="PrototypePinStage" tab
-       text @47,4763,194,16 t="PrototypePinStage"
-      link #nav:/editors/section-preview @21,4789,230,32 lb="SectionPreview" tab
-       text @47,4797,194,16 t="SectionPreview"
-      link #nav:/editors/map @21,4823,230,32 lb="Map" tab
-       text @47,4831,194,16 t="Map"
-      link #nav:/editors/geo-map @21,4857,230,32 lb="GeoMap" tab
-       text @47,4865,194,16 t="GeoMap"
-    button #nav:group:commerce @21,4891,230,32 lb="Commerce" tab
-     text @31,4899,188,16 t="Commerce"
-     image @227,4900,14,14 deco
-    generic #nav:group:commerce:wrap @21,4925,230,0
-    button #nav:group:page-sections @21,4927,230,32 lb="Page sections" tab
-     text @31,4935,188,16 t="Page sections"
-     image @227,4936,14,14 deco
-    generic #nav:group:page-sections:wrap @21,4961,230,0
-    button #nav:group:app-screens @21,4963,230,32 lb="App screens" tab
-     text @31,4971,188,16 t="App screens"
-     image @227,4972,14,14 deco
-    generic #nav:group:app-screens:wrap @21,4997,230,0
-    button #nav:group:devices @21,4999,230,32 lb="Devices" tab
-     text @31,5007,188,16 t="Devices"
-     image @227,5008,14,14 deco
-    generic #nav:group:devices:wrap @21,5033,230,0
-    button #nav:group:scrolling @21,5035,230,32 lb="Scrolling" tab
-     text @31,5043,188,16 t="Scrolling"
-     image @227,5044,14,14 deco
-    generic #nav:group:scrolling:wrap @21,5069,230,0
-    button #nav:group:motion @21,5071,230,32 lb="Motion & 3D" tab
-     text @31,5079,188,16 t="Motion & 3D"
-     image @227,5080,14,14 deco
-    generic #nav:group:motion:wrap @21,5105,230,0
-    button #nav:group:effects @21,5107,230,32 lb="Effects" tab
-     text @31,5115,188,16 t="Effects"
-     image @227,5116,14,14 deco
-    generic #nav:group:effects:wrap @21,5141,230,0
-    button #nav:group:engine @21,5143,230,32 lb="Engine" tab
-     text @31,5151,188,16 t="Engine"
-     image @227,5152,14,14 deco
-    generic #nav:group:engine:wrap @21,5177,230,0
+      link #nav:/chat-ai/context-meter @21,3733,230,32 lb="ContextMeter" tab
+       text @47,3741,194,16 t="ContextMeter"
+      link #nav:/chat-ai/token-usage-chart @21,3767,230,32 lb="TokenUsageChart" tab
+       text @47,3775,194,16 t="TokenUsageChart"
+      link #nav:/chat-ai/cost-waterfall @21,3801,230,32 lb="CostWaterfall" tab
+       text @47,3809,194,16 t="CostWaterfall"
+      link #nav:/chat-ai/voice-visualizer @21,3835,230,32 lb="VoiceVisualizer" tab
+       text @47,3843,194,16 t="VoiceVisualizer"
+      link #nav:/chat-ai/ai-mascot @21,3869,230,32 lb="AiMascot" tab
+       text @47,3877,194,16 t="AiMascot"
+      link #nav:/chat-ai/mascot-panel @21,3903,230,32 lb="MascotPanel" tab
+       text @47,3911,194,16 t="MascotPanel"
+      link #nav:/chat-ai/approval-card @21,3937,230,32 lb="ApprovalCard" tab
+       text @47,3945,194,16 t="ApprovalCard"
+      link #nav:/chat-ai/autonomy-dial @21,3971,230,32 lb="AutonomyDial" tab
+       text @47,3979,194,16 t="AutonomyDial"
+      link #nav:/chat-ai/agent-handoff-card @21,4005,230,32 lb="AgentHandoffCard" tab
+       text @47,4013,194,16 t="AgentHandoffCard"
+      link #nav:/chat-ai/agent-fleet @21,4039,230,32 lb="AgentFleet" tab
+       text @47,4047,194,16 t="AgentFleet"
+      link #nav:/chat-ai/coworker-queue @21,4073,230,32 lb="CoworkerQueue" tab
+       text @47,4081,194,16 t="CoworkerQueue"
+      link #nav:/chat-ai/checkpoint-bar @21,4107,230,32 lb="CheckpointBar" tab
+       text @47,4115,194,16 t="CheckpointBar"
+      link #nav:/chat-ai/plan-annotator @21,4141,230,32 lb="PlanAnnotator" tab
+       text @47,4149,194,16 t="PlanAnnotator"
+      link #nav:/chat-ai/guardrail-funnel @21,4175,230,32 lb="GuardrailFunnel" tab
+       text @47,4183,194,16 t="GuardrailFunnel"
+      link #nav:/chat-ai/mcp-catalog-card @21,4209,230,32 lb="McpCatalogCard" tab
+       text @47,4217,194,16 t="McpCatalogCard"
+      link #nav:/chat-ai/gen-ui-renderer @21,4243,230,32 lb="GenUiRenderer" tab
+       text @47,4251,194,16 t="GenUiRenderer"
+    button #nav:group:developer @21,4277,230,32 lb="Developer tools" tab
+     text @31,4285,188,16 t="Developer tools"
+     image @227,4286,14,14 deco
+    generic #nav:group:developer:wrap @21,4311,230,0
+    button #nav:group:editors @21,4313,230,32 lb="Editors & maps" tab
+     text @31,4321,188,16 t="Editors & maps"
+     image @227,4322,14,14 deco
+    generic #nav:group:editors:wrap @21,4347,230,440
+     generic #nav:group:editors:body @21,4347,230,440
+      link #nav:/editors/rich-text-editor @21,4347,230,32 lb="RichTextEditor" tab
+       text @47,4355,194,16 t="RichTextEditor"
+      link #nav:/editors/note @21,4381,230,32 lb="Note" tab
+       text @47,4389,194,16 t="Note"
+      link #nav:/editors/canvas @21,4415,230,32 lb="Canvas" tab
+       text @47,4423,194,16 t="Canvas"
+      link #nav:/editors/zoom-pan @21,4449,230,32 lb="ZoomPan" tab
+       text @47,4457,194,16 t="ZoomPan"
+      link #nav:/editors/node-graph @21,4483,230,32 lb="NodeGraph" tab
+       text @47,4491,194,16 t="NodeGraph"
+      link #nav:/editors/schematic @21,4517,230,32 lb="Schematic" tab
+       text @47,4525,194,16 t="Schematic"
+      link #nav:/editors/scene @21,4551,230,32 lb="Scene" tab
+       text @47,4559,194,16 t="Scene"
+      link #nav:/editors/inspector @21,4585,230,32 lb="Inspector" tab
+       text @47,4593,194,16 t="Inspector"
+      link #nav:/editors/kanban-board @21,4619,230,32 lb="KanbanBoard" tab
+       text @47,4627,194,16 t="KanbanBoard"
+      link #nav:/editors/prototype-pin-stage @21,4653,230,32 lb="PrototypePinStage" tab
+       text @47,4661,194,16 t="PrototypePinStage"
+      link #nav:/editors/section-preview @21,4687,230,32 lb="SectionPreview" tab
+       text @47,4695,194,16 t="SectionPreview"
+      link #nav:/editors/map @21,4721,230,32 lb="Map" tab
+       text @47,4729,194,16 t="Map"
+      link #nav:/editors/geo-map @21,4755,230,32 lb="GeoMap" tab
+       text @47,4763,194,16 t="GeoMap"
+    button #nav:group:commerce @21,4789,230,32 lb="Commerce" tab
+     text @31,4797,188,16 t="Commerce"
+     image @227,4798,14,14 deco
+    generic #nav:group:commerce:wrap @21,4823,230,0
+    button #nav:group:page-sections @21,4825,230,32 lb="Page sections" tab
+     text @31,4833,188,16 t="Page sections"
+     image @227,4834,14,14 deco
+    generic #nav:group:page-sections:wrap @21,4859,230,0
+    button #nav:group:app-screens @21,4861,230,32 lb="App screens" tab
+     text @31,4869,188,16 t="App screens"
+     image @227,4870,14,14 deco
+    generic #nav:group:app-screens:wrap @21,4895,230,0
+    button #nav:group:devices @21,4897,230,32 lb="Devices" tab
+     text @31,4905,188,16 t="Devices"
+     image @227,4906,14,14 deco
+    generic #nav:group:devices:wrap @21,4931,230,0
+    button #nav:group:scrolling @21,4933,230,32 lb="Scrolling" tab
+     text @31,4941,188,16 t="Scrolling"
+     image @227,4942,14,14 deco
+    generic #nav:group:scrolling:wrap @21,4967,230,0
+    button #nav:group:motion @21,4969,230,32 lb="Motion & 3D" tab
+     text @31,4977,188,16 t="Motion & 3D"
+     image @227,4978,14,14 deco
+    generic #nav:group:motion:wrap @21,5003,230,0
+    button #nav:group:effects @21,5005,230,32 lb="Effects" tab
+     text @31,5013,188,16 t="Effects"
+     image @227,5014,14,14 deco
+    generic #nav:group:effects:wrap @21,5039,230,0
+    button #nav:group:engine @21,5041,230,32 lb="Engine" tab
+     text @31,5049,188,16 t="Engine"
+     image @227,5050,14,14 deco
+    generic #nav:group:engine:wrap @21,5075,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Editors & maps / PrototypePinStage"

@@ -645,14 +645,6 @@ pub static ENTRIES: &[Entry] = &[
         &["Delta"],
     ),
     e(
-        "rolling-number",
-        "RollingNumber",
-        Group::Text,
-        "A number whose changed figures roll to the new ones.",
-        "number odometer animated counter",
-        &["RollingNumber"],
-    ),
-    e(
         "rolling-text",
         "RollingText",
         Group::Text,
@@ -2214,14 +2206,6 @@ pub static ENTRIES: &[Entry] = &[
         &["Equalizer"],
     ),
     e(
-        "equalizer-bands",
-        "EqualizerBands",
-        Group::Sliders,
-        "Linked faders with the curve through them.",
-        "equalizer eq bands",
-        &["EqualizerBands"],
-    ),
-    e(
         "knob",
         "Knob",
         Group::Sliders,
@@ -2236,14 +2220,6 @@ pub static ENTRIES: &[Entry] = &[
         "An angle on a dial.",
         "angle rotation",
         &["AngleSlider"],
-    ),
-    e(
-        "angle-picker",
-        "AnglePicker",
-        Group::Sliders,
-        "An angle on a round face.",
-        "angle direction degrees",
-        &["AnglePicker"],
     ),
     e(
         "arc-slider",
@@ -2292,14 +2268,6 @@ pub static ENTRIES: &[Entry] = &[
         "An easing curve with two handles.",
         "bezier easing curve",
         &["CurveEditor"],
-    ),
-    e(
-        "easing-editor",
-        "EasingEditor",
-        Group::Sliders,
-        "A cubic curve with a moving preview.",
-        "easing bezier curve",
-        &["EasingEditor"],
     ),
     // Colour
     e(
@@ -2543,14 +2511,6 @@ pub static ENTRIES: &[Entry] = &[
         "Billing & AI token quota consumption meter.",
         "quota usage",
         &["UsageMeter"],
-    ),
-    e(
-        "storage-bar",
-        "StorageBar",
-        Group::Figures,
-        "How full a quota is, by kind.",
-        "quota disk space usage",
-        &["StorageBar"],
     ),
     e(
         "category-bar",
@@ -3445,28 +3405,12 @@ pub static ENTRIES: &[Entry] = &[
         &["ModelSelector"],
     ),
     e(
-        "model-picker",
-        "ModelPicker",
-        Group::Ai,
-        "The model in use and a list to change it.",
-        "assistant select",
-        &["ModelPicker"],
-    ),
-    e(
         "context-meter",
         "ContextMeter",
         Group::Ai,
         "Stacked LLM context-window budget meter with per-category breakdown and removable context pills.",
         "context window",
         &["ContextMeter"],
-    ),
-    e(
-        "context-gauge",
-        "ContextGauge",
-        Group::Ai,
-        "How full a model's context is.",
-        "tokens meter ring",
-        &["ContextGauge"],
     ),
     e(
         "token-usage-chart",
@@ -3491,14 +3435,6 @@ pub static ENTRIES: &[Entry] = &[
         "A voice state as an orb or bars that follow the audio.",
         "voice audio",
         &["VoiceVisualizer"],
-    ),
-    e(
-        "voice-orb",
-        "VoiceOrb",
-        Group::Ai,
-        "A ball of light that listens, thinks and speaks.",
-        "assistant audio shader",
-        &["VoiceOrb"],
     ),
     e(
         "ai-mascot",
@@ -3838,14 +3774,6 @@ pub static ENTRIES: &[Entry] = &[
         "What is left of a thing, in words and a bar.",
         "inventory sold out",
         &["StockLevel"],
-    ),
-    e(
-        "sale-countdown",
-        "SaleCountdown",
-        Group::Commerce,
-        "Days to seconds until a sale ends.",
-        "timer offer",
-        &["SaleCountdown"],
     ),
     e(
         "review-score",
@@ -4395,14 +4323,6 @@ pub static ENTRIES: &[Entry] = &[
         &["NoticeBanner"],
     ),
     e(
-        "live-island",
-        "LiveIsland",
-        Group::Devices,
-        "A small pill for something going on that grows into a panel.",
-        "live activity pill timer",
-        &["LiveIsland"],
-    ),
-    e(
         "dynamic-island",
         "DynamicIsland",
         Group::Devices,
@@ -4548,14 +4468,6 @@ pub static ENTRIES: &[Entry] = &[
         &["ScrollToTop"],
     ),
     e(
-        "back-to-top",
-        "BackToTop",
-        Group::Scrolling,
-        "A button back to the top, with a ring of the way read.",
-        "scroll up progress",
-        &["BackToTop"],
-    ),
-    e(
         "reveal-fx",
         "RevealFx",
         Group::Scrolling,
@@ -4651,14 +4563,6 @@ pub static ENTRIES: &[Entry] = &[
         "A pile of cards thrown left, right or up.",
         "cards stack throw choose",
         &["SwipeDeck"],
-    ),
-    e(
-        "flip-card",
-        "FlipCard",
-        Group::Motion,
-        "A card with two sides that the app turns over.",
-        "flip reveal back front",
-        &["FlipCard"],
     ),
     e(
         "flip-fx",

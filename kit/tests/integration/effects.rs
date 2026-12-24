@@ -53,6 +53,7 @@ fn timed(s: &State, cx: &Cx) -> El<State> {
         )
         .child(
             FlipFx::new("flip", "Card", text("Front"), text("Back"))
+                .sides("Picture", "Words")
                 .duration(0.5)
                 .bind(&s.flip, |s: &mut State| &mut s.flip)
                 .build(cx),
@@ -272,6 +273,11 @@ fn a_countdown_ticks_each_second_and_completes_once() {
 fn a_flip_turns_over_on_a_press_and_rests() {
     let mut rt = runtime(State::default(), timed, false);
     run(&mut rt, 2.0);
+    assert_eq!(crate::common::node(&mut rt, "flip")["value"], "Picture");
+    let told = |rt: &mut Runtime<State>, words: &str| {
+        format!("{:?}", rt.a11y_json().expect("a tree")).contains(&format!("\"{words}\""))
+    };
+    assert!(told(&mut rt, "Front") && !told(&mut rt, "Back"));
     assert!(rt.press_key("flip"));
     rt.frame();
     assert!(rt.state().flip.is_flipped() && rt.state().flip.is_turning());
@@ -279,6 +285,8 @@ fn a_flip_turns_over_on_a_press_and_rests() {
     run(&mut rt, 0.6);
     assert!(!rt.state().flip.is_turning());
     assert_eq!(rt.timer_delay(), None);
+    assert_eq!(crate::common::node(&mut rt, "flip")["value"], "Words");
+    assert!(told(&mut rt, "Back") && !told(&mut rt, "Front"));
 }
 
 #[test]

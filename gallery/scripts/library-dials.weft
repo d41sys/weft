@@ -81,35 +81,35 @@ settle
 expect-a11y gain:cap value = "+12 dB"
 snapshot library-vertical-fader-light
 
-# equalizer-bands
-press nav:/sliders/equalizer-bands
+# equalizer
+press nav:/sliders/equalizer
 settle
-expect page-equalizer-bands w > 600
+expect page-equalizer w > 600
 press eq-flat
 settle
 focus eq:band1:cap
 key PageUp
 settle
 expect-a11y eq:band1:cap value = "+5.0"
-snapshot library-equalizer-bands-light
+snapshot library-equalizer-light
 dark on
 settle
-snapshot library-equalizer-bands-dark
+snapshot library-equalizer-dark
 dark off
 
-# easing-editor
-press nav:/sliders/easing-editor
+# curve-editor
+press nav:/sliders/curve-editor
 settle
-expect page-easing-editor w > 600
+expect page-curve-editor w > 600
 press easing:preset2
 settle
 focus easing:first
 key ArrowRight
 settle
-snapshot library-easing-editor-light
+snapshot library-curve-editor-light
 dark on
 settle
-snapshot library-easing-editor-dark
+snapshot library-curve-editor-dark
 dark off
 
 # xy-pad
@@ -139,15 +139,15 @@ settle
 snapshot library-joy-pad-dark
 dark off
 
-# angle-picker
-press nav:/sliders/angle-picker
+# angle-slider
+press nav:/sliders/angle-slider
 settle
-expect page-angle-picker w > 600
+expect page-angle-slider w > 600
 focus angle:thumb
 key PageUp
 settle
 expect-a11y angle:thumb value = "180°"
-snapshot library-angle-picker-light
+snapshot library-angle-slider-light
 
 # compass
 press nav:/sliders/compass

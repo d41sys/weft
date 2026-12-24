@@ -127,19 +127,6 @@ scroll timeline 170
 settle
 snapshot library-scroll-timeline-light
 
-press nav:/scrolling/back-to-top
-settle
-expect page-back-to-top w > 600
-scroll btt-scroll 140
-settle
-expect btt w = 40
-snapshot library-back-to-top-light
-dark on
-settle
-snapshot library-back-to-top-dark
-dark off
-settle
-
 press nav:/scrolling/infinite-loader
 settle
 expect page-infinite-loader w > 600

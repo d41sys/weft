@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="591 components"
+   text @29,53,214,16 t="579 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,1550
-   navigation #nav @21,133,230,2296 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1482
+   navigation #nav @21,133,230,2228 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -21,8 +21,8 @@ generic @0,0,1100,900
     button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
      text @31,213,188,16 t="Text & numbers"
      image @227,214,14,14 deco
-    generic #nav:group:text:wrap @21,239,230,746
-     generic #nav:group:text:body @21,239,230,746
+    generic #nav:group:text:wrap @21,239,230,712
+     generic #nav:group:text:body @21,239,230,712
       link #nav:/text/heading @21,239,230,32 lb="Heading" tab
        text @47,247,194,16 t="Heading"
       link #nav:/text/heading-link @21,273,230,32 lb="HeadingLink" tab
@@ -57,151 +57,147 @@ generic @0,0,1100,900
        text @47,757,194,16 t="Price"
       link #nav:/text/delta @21,783,230,32 lb="Delta" tab
        text @47,791,194,16 t="Delta"
-      link #nav:/text/rolling-number @21,817,230,32 lb="RollingNumber" tab
-       text @47,825,194,16 t="RollingNumber"
-      link #nav:/text/rolling-text @21,851,230,32 lb="RollingText" tab
-       text @47,859,194,16 t="RollingText"
-      link #nav:/text/count-fx @21,885,230,32 lb="CountFx" tab
-       text @47,893,194,16 t="CountFx"
-      link #nav:/text/countdown @21,919,230,32 lb="Countdown" tab
-       text @47,927,194,16 t="Countdown"
-      link #nav:/text/countdown-fx @21,953,230,32 lb="CountdownFx" tab
-       text @47,961,194,16 t="CountdownFx"
-    button #nav:group:animated-text @21,987,230,32 lb="Animated text" tab
-     text @31,995,188,16 t="Animated text"
-     image @227,996,14,14 deco
-    generic #nav:group:animated-text:wrap @21,1021,230,0
-    button #nav:group:buttons @21,1023,230,32 lb="Buttons" tab
-     text @31,1031,188,16 t="Buttons"
-     image @227,1032,14,14 deco
-    generic #nav:group:buttons:wrap @21,1057,230,0
-    button #nav:group:navigation @21,1059,230,32 lb="Navigation" tab
-     text @31,1067,188,16 t="Navigation"
-     image @227,1068,14,14 deco
-    generic #nav:group:navigation:wrap @21,1093,230,0
-    button #nav:group:overlays @21,1095,230,32 lb="Menus & overlays" tab
-     text @31,1103,188,16 t="Menus & overlays"
-     image @227,1104,14,14 deco
-    generic #nav:group:overlays:wrap @21,1129,230,0
-    button #nav:group:status @21,1131,230,32 lb="Status & feedback" tab
-     text @31,1139,188,16 t="Status & feedback"
-     image @227,1140,14,14 deco
-    generic #nav:group:status:wrap @21,1165,230,0
-    button #nav:group:text-fields @21,1167,230,32 lb="Forms & text fields" tab
-     text @31,1175,188,16 t="Forms & text fields"
-     image @227,1176,14,14 deco
-    generic #nav:group:text-fields:wrap @21,1201,230,0
-    button #nav:group:choices @21,1203,230,32 lb="Choices" tab
-     text @31,1211,188,16 t="Choices"
-     image @227,1212,14,14 deco
-    generic #nav:group:choices:wrap @21,1237,230,0
-    button #nav:group:dates @21,1239,230,32 lb="Dates & time" tab
-     text @31,1247,188,16 t="Dates & time"
-     image @227,1248,14,14 deco
-    generic #nav:group:dates:wrap @21,1273,230,0
-    button #nav:group:sliders @21,1275,230,32 lb="Sliders & dials" tab
-     text @31,1283,188,16 t="Sliders & dials"
-     image @227,1284,14,14 deco
-    generic #nav:group:sliders:wrap @21,1309,230,0
-    button #nav:group:colour @21,1311,230,32 lb="Colour" tab
-     text @31,1319,188,16 t="Colour"
-     image @227,1320,14,14 deco
-    generic #nav:group:colour:wrap @21,1345,230,0
-    button #nav:group:lists @21,1347,230,32 lb="Lists & tables" tab
-     text @31,1355,188,16 t="Lists & tables"
-     image @227,1356,14,14 deco
-    generic #nav:group:lists:wrap @21,1381,230,0
-    button #nav:group:figures @21,1383,230,32 lb="Figures & meters" tab
-     text @31,1391,188,16 t="Figures & meters"
-     image @227,1392,14,14 deco
-    generic #nav:group:figures:wrap @21,1417,230,508
-     generic #nav:group:figures:body @21,1417,230,508
-      link #nav:/figures/stat-card @21,1417,230,32 lb="StatCard" tab
-       text @47,1425,194,16 t="StatCard"
-      link #nav:/figures/stat-number @21,1451,230,32 lb="StatNumber" tab
-       text @47,1459,194,16 t="StatNumber"
-      link #nav:/figures/stats-band @21,1485,230,32 lb="StatsBand" tab
-       text @47,1493,194,16 t="StatsBand"
-      link #nav:/figures/metric-grid @21,1519,230,32 lb="MetricGrid" tab
-       text @47,1527,194,16 t="MetricGrid"
-      link #nav:/figures/gauge @21,1553,230,32 lb="Gauge" tab
-       text @47,1561,194,16 t="Gauge"
-      link #nav:/figures/linear-gauge @21,1587,230,32 lb="LinearGauge" tab
-       text @47,1595,194,16 t="LinearGauge"
-      link #nav:/figures/usage-meter @21,1621,230,32 lb="UsageMeter" tab
-       text @47,1629,194,16 t="UsageMeter"
-      link #nav:/figures/storage-bar @21,1655,230,32 lb="StorageBar" tab
-       text @47,1663,194,16 t="StorageBar"
-      link #nav:/figures/category-bar @21,1689,230,32 lb="CategoryBar" tab
-       text @47,1697,194,16 t="CategoryBar"
-      link #nav:/figures/breakdown-list @21,1723,230,32 lb="BreakdownList" tab
-       text @47,1731,194,16 t="BreakdownList"
-      link #nav:/figures/delta-bar @21,1757,230,32 lb="DeltaBar" tab
-       text @47,1765,194,16 t="DeltaBar"
-      link #nav:/figures/sparkline @21,1791,230,32 lb="Sparkline" tab
-       text @47,1799,194,16 t="Sparkline"
-      link #nav:/figures/tracker @21,1825,230,32 lb="Tracker" tab
-       text @47,1833,194,16 t="Tracker"
-      link #nav:/figures/level-meter @21,1859,230,32 lb="LevelMeter" tab
-       text @47,1867,194,16 t="LevelMeter"
-      link #nav:/figures/peak-meter @21,1893,230,32 lb="PeakMeter" tab
-       text @47,1901,194,16 t="PeakMeter"
-    button #nav:group:charts @21,1927,230,32 lb="Charts" tab
-     text @31,1935,188,16 t="Charts"
-     image @227,1936,14,14 deco
-    generic #nav:group:charts:wrap @21,1961,230,0
-    button #nav:group:media @21,1963,230,32 lb="Media & files" tab
-     text @31,1971,188,16 t="Media & files"
-     image @227,1972,14,14 deco
-    generic #nav:group:media:wrap @21,1997,230,0
-    button #nav:group:people @21,1999,230,32 lb="People & social" tab
-     text @31,2007,188,16 t="People & social"
-     image @227,2008,14,14 deco
-    generic #nav:group:people:wrap @21,2033,230,0
-    button #nav:group:chat-ai @21,2035,230,32 lb="Chat & AI" tab
-     text @31,2043,188,16 t="Chat & AI"
-     image @227,2044,14,14 deco
-    generic #nav:group:chat-ai:wrap @21,2069,230,0
-    button #nav:group:developer @21,2071,230,32 lb="Developer tools" tab
-     text @31,2079,188,16 t="Developer tools"
-     image @227,2080,14,14 deco
-    generic #nav:group:developer:wrap @21,2105,230,0
-    button #nav:group:editors @21,2107,230,32 lb="Editors & maps" tab
-     text @31,2115,188,16 t="Editors & maps"
-     image @227,2116,14,14 deco
-    generic #nav:group:editors:wrap @21,2141,230,0
-    button #nav:group:commerce @21,2143,230,32 lb="Commerce" tab
-     text @31,2151,188,16 t="Commerce"
-     image @227,2152,14,14 deco
-    generic #nav:group:commerce:wrap @21,2177,230,0
-    button #nav:group:page-sections @21,2179,230,32 lb="Page sections" tab
-     text @31,2187,188,16 t="Page sections"
-     image @227,2188,14,14 deco
-    generic #nav:group:page-sections:wrap @21,2213,230,0
-    button #nav:group:app-screens @21,2215,230,32 lb="App screens" tab
-     text @31,2223,188,16 t="App screens"
-     image @227,2224,14,14 deco
-    generic #nav:group:app-screens:wrap @21,2249,230,0
-    button #nav:group:devices @21,2251,230,32 lb="Devices" tab
-     text @31,2259,188,16 t="Devices"
-     image @227,2260,14,14 deco
-    generic #nav:group:devices:wrap @21,2285,230,0
-    button #nav:group:scrolling @21,2287,230,32 lb="Scrolling" tab
-     text @31,2295,188,16 t="Scrolling"
-     image @227,2296,14,14 deco
-    generic #nav:group:scrolling:wrap @21,2321,230,0
-    button #nav:group:motion @21,2323,230,32 lb="Motion & 3D" tab
-     text @31,2331,188,16 t="Motion & 3D"
-     image @227,2332,14,14 deco
-    generic #nav:group:motion:wrap @21,2357,230,0
-    button #nav:group:effects @21,2359,230,32 lb="Effects" tab
-     text @31,2367,188,16 t="Effects"
-     image @227,2368,14,14 deco
-    generic #nav:group:effects:wrap @21,2393,230,0
-    button #nav:group:engine @21,2395,230,32 lb="Engine" tab
-     text @31,2403,188,16 t="Engine"
-     image @227,2404,14,14 deco
-    generic #nav:group:engine:wrap @21,2429,230,0
+      link #nav:/text/rolling-text @21,817,230,32 lb="RollingText" tab
+       text @47,825,194,16 t="RollingText"
+      link #nav:/text/count-fx @21,851,230,32 lb="CountFx" tab
+       text @47,859,194,16 t="CountFx"
+      link #nav:/text/countdown @21,885,230,32 lb="Countdown" tab
+       text @47,893,194,16 t="Countdown"
+      link #nav:/text/countdown-fx @21,919,230,32 lb="CountdownFx" tab
+       text @47,927,194,16 t="CountdownFx"
+    button #nav:group:animated-text @21,953,230,32 lb="Animated text" tab
+     text @31,961,188,16 t="Animated text"
+     image @227,962,14,14 deco
+    generic #nav:group:animated-text:wrap @21,987,230,0
+    button #nav:group:buttons @21,989,230,32 lb="Buttons" tab
+     text @31,997,188,16 t="Buttons"
+     image @227,998,14,14 deco
+    generic #nav:group:buttons:wrap @21,1023,230,0
+    button #nav:group:navigation @21,1025,230,32 lb="Navigation" tab
+     text @31,1033,188,16 t="Navigation"
+     image @227,1034,14,14 deco
+    generic #nav:group:navigation:wrap @21,1059,230,0
+    button #nav:group:overlays @21,1061,230,32 lb="Menus & overlays" tab
+     text @31,1069,188,16 t="Menus & overlays"
+     image @227,1070,14,14 deco
+    generic #nav:group:overlays:wrap @21,1095,230,0
+    button #nav:group:status @21,1097,230,32 lb="Status & feedback" tab
+     text @31,1105,188,16 t="Status & feedback"
+     image @227,1106,14,14 deco
+    generic #nav:group:status:wrap @21,1131,230,0
+    button #nav:group:text-fields @21,1133,230,32 lb="Forms & text fields" tab
+     text @31,1141,188,16 t="Forms & text fields"
+     image @227,1142,14,14 deco
+    generic #nav:group:text-fields:wrap @21,1167,230,0
+    button #nav:group:choices @21,1169,230,32 lb="Choices" tab
+     text @31,1177,188,16 t="Choices"
+     image @227,1178,14,14 deco
+    generic #nav:group:choices:wrap @21,1203,230,0
+    button #nav:group:dates @21,1205,230,32 lb="Dates & time" tab
+     text @31,1213,188,16 t="Dates & time"
+     image @227,1214,14,14 deco
+    generic #nav:group:dates:wrap @21,1239,230,0
+    button #nav:group:sliders @21,1241,230,32 lb="Sliders & dials" tab
+     text @31,1249,188,16 t="Sliders & dials"
+     image @227,1250,14,14 deco
+    generic #nav:group:sliders:wrap @21,1275,230,0
+    button #nav:group:colour @21,1277,230,32 lb="Colour" tab
+     text @31,1285,188,16 t="Colour"
+     image @227,1286,14,14 deco
+    generic #nav:group:colour:wrap @21,1311,230,0
+    button #nav:group:lists @21,1313,230,32 lb="Lists & tables" tab
+     text @31,1321,188,16 t="Lists & tables"
+     image @227,1322,14,14 deco
+    generic #nav:group:lists:wrap @21,1347,230,0
+    button #nav:group:figures @21,1349,230,32 lb="Figures & meters" tab
+     text @31,1357,188,16 t="Figures & meters"
+     image @227,1358,14,14 deco
+    generic #nav:group:figures:wrap @21,1383,230,474
+     generic #nav:group:figures:body @21,1383,230,474
+      link #nav:/figures/stat-card @21,1383,230,32 lb="StatCard" tab
+       text @47,1391,194,16 t="StatCard"
+      link #nav:/figures/stat-number @21,1417,230,32 lb="StatNumber" tab
+       text @47,1425,194,16 t="StatNumber"
+      link #nav:/figures/stats-band @21,1451,230,32 lb="StatsBand" tab
+       text @47,1459,194,16 t="StatsBand"
+      link #nav:/figures/metric-grid @21,1485,230,32 lb="MetricGrid" tab
+       text @47,1493,194,16 t="MetricGrid"
+      link #nav:/figures/gauge @21,1519,230,32 lb="Gauge" tab
+       text @47,1527,194,16 t="Gauge"
+      link #nav:/figures/linear-gauge @21,1553,230,32 lb="LinearGauge" tab
+       text @47,1561,194,16 t="LinearGauge"
+      link #nav:/figures/usage-meter @21,1587,230,32 lb="UsageMeter" tab
+       text @47,1595,194,16 t="UsageMeter"
+      link #nav:/figures/category-bar @21,1621,230,32 lb="CategoryBar" tab
+       text @47,1629,194,16 t="CategoryBar"
+      link #nav:/figures/breakdown-list @21,1655,230,32 lb="BreakdownList" tab
+       text @47,1663,194,16 t="BreakdownList"
+      link #nav:/figures/delta-bar @21,1689,230,32 lb="DeltaBar" tab
+       text @47,1697,194,16 t="DeltaBar"
+      link #nav:/figures/sparkline @21,1723,230,32 lb="Sparkline" tab
+       text @47,1731,194,16 t="Sparkline"
+      link #nav:/figures/tracker @21,1757,230,32 lb="Tracker" tab
+       text @47,1765,194,16 t="Tracker"
+      link #nav:/figures/level-meter @21,1791,230,32 lb="LevelMeter" tab
+       text @47,1799,194,16 t="LevelMeter"
+      link #nav:/figures/peak-meter @21,1825,230,32 lb="PeakMeter" tab
+       text @47,1833,194,16 t="PeakMeter"
+    button #nav:group:charts @21,1859,230,32 lb="Charts" tab
+     text @31,1867,188,16 t="Charts"
+     image @227,1868,14,14 deco
+    generic #nav:group:charts:wrap @21,1893,230,0
+    button #nav:group:media @21,1895,230,32 lb="Media & files" tab
+     text @31,1903,188,16 t="Media & files"
+     image @227,1904,14,14 deco
+    generic #nav:group:media:wrap @21,1929,230,0
+    button #nav:group:people @21,1931,230,32 lb="People & social" tab
+     text @31,1939,188,16 t="People & social"
+     image @227,1940,14,14 deco
+    generic #nav:group:people:wrap @21,1965,230,0
+    button #nav:group:chat-ai @21,1967,230,32 lb="Chat & AI" tab
+     text @31,1975,188,16 t="Chat & AI"
+     image @227,1976,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,2001,230,0
+    button #nav:group:developer @21,2003,230,32 lb="Developer tools" tab
+     text @31,2011,188,16 t="Developer tools"
+     image @227,2012,14,14 deco
+    generic #nav:group:developer:wrap @21,2037,230,0
+    button #nav:group:editors @21,2039,230,32 lb="Editors & maps" tab
+     text @31,2047,188,16 t="Editors & maps"
+     image @227,2048,14,14 deco
+    generic #nav:group:editors:wrap @21,2073,230,0
+    button #nav:group:commerce @21,2075,230,32 lb="Commerce" tab
+     text @31,2083,188,16 t="Commerce"
+     image @227,2084,14,14 deco
+    generic #nav:group:commerce:wrap @21,2109,230,0
+    button #nav:group:page-sections @21,2111,230,32 lb="Page sections" tab
+     text @31,2119,188,16 t="Page sections"
+     image @227,2120,14,14 deco
+    generic #nav:group:page-sections:wrap @21,2145,230,0
+    button #nav:group:app-screens @21,2147,230,32 lb="App screens" tab
+     text @31,2155,188,16 t="App screens"
+     image @227,2156,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2181,230,0
+    button #nav:group:devices @21,2183,230,32 lb="Devices" tab
+     text @31,2191,188,16 t="Devices"
+     image @227,2192,14,14 deco
+    generic #nav:group:devices:wrap @21,2217,230,0
+    button #nav:group:scrolling @21,2219,230,32 lb="Scrolling" tab
+     text @31,2227,188,16 t="Scrolling"
+     image @227,2228,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2253,230,0
+    button #nav:group:motion @21,2255,230,32 lb="Motion & 3D" tab
+     text @31,2263,188,16 t="Motion & 3D"
+     image @227,2264,14,14 deco
+    generic #nav:group:motion:wrap @21,2289,230,0
+    button #nav:group:effects @21,2291,230,32 lb="Effects" tab
+     text @31,2299,188,16 t="Effects"
+     image @227,2300,14,14 deco
+    generic #nav:group:effects:wrap @21,2325,230,0
+    button #nav:group:engine @21,2327,230,32 lb="Engine" tab
+     text @31,2335,188,16 t="Engine"
+     image @227,2336,14,14 deco
+    generic #nav:group:engine:wrap @21,2361,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Figures & meters / StatNumber"
@@ -235,16 +231,16 @@ generic @0,0,1100,900
          group #stat-users @301,239,107.04,64 lb="Active people"
           text @301,239,107.04,13 t="Active people"
           generic @301,254,107.04,34
-           text #stat-users:value @301,254,66.76,34 lb="1980"
+           text #stat-users:value @301,254,66.76,34 lb="1251"
             generic #stat-users:value:figures @301,254,66.76,34
              generic #stat-users:value:figures:slot:3 @301,254,16.69,34
               text #stat-users:value:figures:3:1 @301,254,16.69,34 t="1"
              generic #stat-users:value:figures:slot:2 @317.69,254,16.69,34
-              text #stat-users:value:figures:2:9 @317.69,254,16.69,34 t="9"
+              text #stat-users:value:figures:2:2 @317.69,254,16.69,34 t="2"
              generic #stat-users:value:figures:slot:1 @334.38,254,16.69,34
-              text #stat-users:value:figures:1:8 @334.38,254,16.69,34 t="8"
+              text #stat-users:value:figures:1:5 @334.38,254,16.69,34 t="5"
              generic #stat-users:value:figures:slot:0 @351.07,254,16.69,34
-              text #stat-users:value:figures:0:0 @351.07,254,16.69,34 t="0"
+              text #stat-users:value:figures:0:1 @351.07,254,16.69,34 t="1"
            text #stat-users-delta @375.76,262,32.28,18 lb="Up 1"
             generic @381.76,265.5,11,11
              generic #stat-users-delta:arrow:Up @381.76,265.5,11,11

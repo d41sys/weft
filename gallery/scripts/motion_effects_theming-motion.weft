@@ -80,20 +80,6 @@ settle
 expect card-folder-note text = "Design files open, Releases closed"
 snapshot motion_effects_theming-card-folder-light
 
-# DynamicIsland: step through its states.
-press nav:group:devices
-settle
-press nav:/devices/dynamic-island
-settle
-expect page-dynamic-island w > 600
-press dynamic-island-next
-settle
-expect dynamic-island-note text = "Activity"
-press dynamic-island-next
-settle
-expect dynamic-island-note text = "Expanded"
-snapshot motion_effects_theming-dynamic-island-light
-
 # OrbitDiagram: pick a node.
 press nav:/motion/orbit-diagram
 settle

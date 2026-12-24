@@ -317,6 +317,7 @@ pub fn flip_fx(s: &App, cx: &Cx) -> El<App> {
             CardStyle::Tone(Tone::Accent),
         ),
     )
+    .sides("Front", "Back")
     .bind(&st.flip, |s: &mut App| {
         &mut s.motion_effects_theming.effects.flip
     })
@@ -363,9 +364,10 @@ pub fn flip_fx(s: &App, cx: &Cx) -> El<App> {
                     ],
                 ),
             )
-            .description("The front narrows to an edge and the back opens out from it.")
+            .description("The front swings away to an edge and the back comes round from it.")
             .code(
                 r#"FlipFx::new("card", "Release card", front, back)
+    .sides("Front", "Back")
     .bind(&s.flip, |s: &mut App| &mut s.flip)
     .build(cx)
 

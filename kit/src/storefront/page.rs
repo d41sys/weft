@@ -13,6 +13,7 @@ use super::{caption, face, rule, share, strong, title, words};
 use crate::button::{Button, ButtonSize, CopyButton, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::containers::RollingText;
 use crate::containers::{Accordion, AccordionItem};
 use crate::gauge::Sparkline;
 use crate::look::{
@@ -24,7 +25,7 @@ use crate::segmented::Segmented;
 use crate::tag::{Tag, TagSize};
 use crate::text_input::TextInput;
 use crate::typography::TypeSize;
-use crate::values::{Delta, DeltaLabels, RollingNumber};
+use crate::values::{Delta, DeltaLabels};
 
 /// One question and its answer.
 #[derive(Clone, Debug)]
@@ -850,7 +851,7 @@ impl StatsBand {
                     .pad_xy(t.spacing.s2, 0.0)
                     .child(
                         el().a11y_hidden(true).child(
-                            RollingNumber::new(format!("{key}:{i}"), value)
+                            RollingText::number(format!("{key}:{i}"), value)
                                 .decimals(f.decimals)
                                 .prefix(f.prefix.replace(' ', "\u{a0}"))
                                 .suffix(f.suffix.replace(' ', "\u{a0}"))

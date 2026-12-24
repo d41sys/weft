@@ -2,14 +2,14 @@ generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="591 components"
+   text @29,53,214,16 t="579 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,3246
-   navigation #nav @21,133,230,3992 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,3212
+   navigation #nav @21,133,230,3958 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -252,8 +252,8 @@ generic @0,0,1100,900 hov
     button #nav:group:scrolling @21,3339,230,32 lb="Scrolling" tab
      text @31,3347,188,16 t="Scrolling"
      image @227,3348,14,14 deco
-    generic #nav:group:scrolling:wrap @21,3373,230,644
-     generic #nav:group:scrolling:body @21,3373,230,644
+    generic #nav:group:scrolling:wrap @21,3373,230,610
+     generic #nav:group:scrolling:body @21,3373,230,610
       link #nav:/scrolling/scroller @21,3373,230,32 lb="Scroller" tab
        text @47,3381,194,16 t="Scroller"
       link #nav:/scrolling/carousel @21,3407,230,32 lb="Carousel" tab
@@ -274,36 +274,34 @@ generic @0,0,1100,900 hov
        text @47,3653,194,16 t="ScrollProgress"
       link #nav:/scrolling/scroll-to-top @21,3679,230,32 lb="ScrollToTop" tab
        text @47,3687,194,16 t="ScrollToTop"
-      link #nav:/scrolling/back-to-top @21,3713,230,32 lb="BackToTop" tab
-       text @47,3721,194,16 t="BackToTop"
-      link #nav:/scrolling/reveal-fx @21,3747,230,32 lb="RevealFx" tab
-       text @47,3755,194,16 t="RevealFx"
-      link #nav:/scrolling/scroll-story @21,3781,230,32 lb="ScrollStory" tab
-       text @47,3789,194,16 t="ScrollStory"
-      link #nav:/scrolling/scroll-timeline @21,3815,230,32 lb="ScrollTimeline" tab
-       text @47,3823,194,16 t="ScrollTimeline"
-      link #nav:/scrolling/sticky-stack @21,3849,230,32 lb="StickyStack" tab
-       text @47,3857,194,16 t="StickyStack"
-      link #nav:/scrolling/section-stack @21,3883,230,32 lb="SectionStack" tab
-       text @47,3891,194,16 t="SectionStack"
-      link #nav:/scrolling/parallax-layers @21,3917,230,32 lb="ParallaxLayers" tab
-       text @47,3925,194,16 t="ParallaxLayers"
-      link #nav:/scrolling/zoom-reveal @21,3951,230,32 lb="ZoomReveal" tab
-       text @47,3959,194,16 t="ZoomReveal"
-      link #nav:/scrolling/footer-reveal @21,3985,230,32 lb="FooterReveal" tab
-       text @47,3993,194,16 t="FooterReveal"
-    button #nav:group:motion @21,4019,230,32 lb="Motion & 3D" tab
-     text @31,4027,188,16 t="Motion & 3D"
-     image @227,4028,14,14 deco
-    generic #nav:group:motion:wrap @21,4053,230,0
-    button #nav:group:effects @21,4055,230,32 lb="Effects" tab
-     text @31,4063,188,16 t="Effects"
-     image @227,4064,14,14 deco
-    generic #nav:group:effects:wrap @21,4089,230,0
-    button #nav:group:engine @21,4091,230,32 lb="Engine" tab
-     text @31,4099,188,16 t="Engine"
-     image @227,4100,14,14 deco
-    generic #nav:group:engine:wrap @21,4125,230,0
+      link #nav:/scrolling/reveal-fx @21,3713,230,32 lb="RevealFx" tab
+       text @47,3721,194,16 t="RevealFx"
+      link #nav:/scrolling/scroll-story @21,3747,230,32 lb="ScrollStory" tab
+       text @47,3755,194,16 t="ScrollStory"
+      link #nav:/scrolling/scroll-timeline @21,3781,230,32 lb="ScrollTimeline" tab
+       text @47,3789,194,16 t="ScrollTimeline"
+      link #nav:/scrolling/sticky-stack @21,3815,230,32 lb="StickyStack" tab
+       text @47,3823,194,16 t="StickyStack"
+      link #nav:/scrolling/section-stack @21,3849,230,32 lb="SectionStack" tab
+       text @47,3857,194,16 t="SectionStack"
+      link #nav:/scrolling/parallax-layers @21,3883,230,32 lb="ParallaxLayers" tab
+       text @47,3891,194,16 t="ParallaxLayers"
+      link #nav:/scrolling/zoom-reveal @21,3917,230,32 lb="ZoomReveal" tab
+       text @47,3925,194,16 t="ZoomReveal"
+      link #nav:/scrolling/footer-reveal @21,3951,230,32 lb="FooterReveal" tab
+       text @47,3959,194,16 t="FooterReveal"
+    button #nav:group:motion @21,3985,230,32 lb="Motion & 3D" tab
+     text @31,3993,188,16 t="Motion & 3D"
+     image @227,3994,14,14 deco
+    generic #nav:group:motion:wrap @21,4019,230,0
+    button #nav:group:effects @21,4021,230,32 lb="Effects" tab
+     text @31,4029,188,16 t="Effects"
+     image @227,4030,14,14 deco
+    generic #nav:group:effects:wrap @21,4055,230,0
+    button #nav:group:engine @21,4057,230,32 lb="Engine" tab
+     text @31,4065,188,16 t="Engine"
+     image @227,4066,14,14 deco
+    generic #nav:group:engine:wrap @21,4091,230,0
  generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Scrolling / ScrollToTop"
@@ -317,10 +315,10 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 hov sc=0,0,0,106
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,514
    generic #content-top @272,60,816,0
-   generic @272,60,816,934 hov
-    generic #page-scroll-to-top @280,68,800,918 hov
+   generic @272,60,816,1342 hov
+    generic #page-scroll-to-top @280,68,800,1326 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="ScrollToTop"
       text @280,110,800,22 t="A button that comes in once a scroll area is scrolled past an offset, and takes it back to the top."
@@ -388,3 +386,31 @@ generic @0,0,1100,900 hov
         image #scroll-to-top-label:code:header:chevron @313,940,14,14 deco
         text @335,939,712,16 t="Code"
        generic #scroll-to-top-label:code:wrap @301,965,758,0
+     generic #scroll-to-top-ring @280,1010,800,384
+      generic @301,1031,758,42
+       heading @301,1031,758,22 t="With the way read so far"
+       text @301,1055,758,18 t="The ring fills towards the end of the page."
+      generic @301,1085,758,240
+       generic @301,1085,758,240
+        generic #scroll-to-top-round @301,1085,758,240 sc=0,0,0,150
+         generic #scroll-to-top-round-top @314,1098,732,0
+         text @314,1106,732,18 t="Paragraph 1. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,1132,732,18 t="Paragraph 2. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,1158,732,18 t="Paragraph 3. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,1184,732,18 t="Paragraph 4. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,1210,732,18 t="Paragraph 5. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,1236,732,18 t="Paragraph 6. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,1262,732,18 t="Paragraph 7. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,1288,732,18 t="Paragraph 8. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,1314,732,18 t="Paragraph 9. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,1340,732,18 t="Paragraph 10. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,1366,732,18 t="Paragraph 11. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,1392,732,18 t="Paragraph 12. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,1418,732,18 t="Paragraph 13. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,1444,732,18 t="Paragraph 14. Scroll this area down past the offset and the button comes in at its corner."
+        generic @1047,1313,0,0
+      generic #scroll-to-top-ring:code @301,1337,758,36
+       button #scroll-to-top-ring:code:header @301,1337,758,36 lb="Code" tab
+        image #scroll-to-top-ring:code:header:chevron @313,1348,14,14 deco
+        text @335,1347,712,16 t="Code"
+       generic #scroll-to-top-ring:code:wrap @301,1373,758,0

@@ -142,14 +142,6 @@ tick 900
 settle
 expect stock-few:fill w = 0
 
-# sale-countdown
-size 1100 900
-press nav:/commerce/sale-countdown
-settle
-expect page-sale-countdown w > 500
-snapshot library-sale-countdown-light
-tick 2100
-
 # payment-card
 size 1100 1100
 press nav:/commerce/payment-card
@@ -366,27 +358,10 @@ tick 900
 settle
 expect invite-block-note text = "Revoked sam@example.org"
 
-# voice-orb
-size 1100 1100
-press nav:group:chat-ai
-settle
-press nav:/chat-ai/voice-orb
-settle
-expect page-voice-orb w > 500
-snapshot library-voice-orb-light
-press orb
-tick 900
-settle
-expect voice-orb-note text = "Thinking"
-tick 700
-snapshot library-voice-orb-moving
-dark on
-settle
-snapshot library-voice-orb-dark
-dark off
-
 # answer-actions
 size 1100 900
+press nav:group:chat-ai
+settle
 press nav:/chat-ai/answer-actions
 settle
 expect page-answer-actions w > 500
@@ -407,28 +382,6 @@ tick 900
 settle
 expect source-stack-note text = "Closed"
 snapshot library-source-stack-open
-
-# model-picker
-size 1100 900
-press nav:/chat-ai/model-picker
-settle
-expect page-model-picker w > 500
-snapshot library-model-picker-light
-press picker:trigger
-tick 900
-settle
-snapshot library-model-picker-open
-press picker:option:1
-tick 900
-settle
-expect model-picker-note text = "Using deep"
-
-# context-gauge
-size 1100 900
-press nav:/chat-ai/context-gauge
-settle
-expect page-context-gauge w > 500
-snapshot library-context-gauge-light
 
 # prompt-suggestions
 size 1100 900

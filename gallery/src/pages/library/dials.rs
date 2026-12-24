@@ -4,9 +4,9 @@ use std::sync::LazyLock;
 
 use weft::{Color, ColorExt, Cx, El, ImageFit, Picture, col, el, image, text};
 use weft_kit::{
-    AnglePicker, ArcSlider, BalanceSlider, BandsModel, Button, ButtonVariant, Chapter, ColorScale,
-    Compass, ContrastCheck, ContrastLabels, CubicBezier, EasingEditor, EasingLabels, EasingModel,
-    EqualizerBands, HistogramSlider, Hsv, ImagePalette, JoyPad, MainColor, MeterModel, NamedColor,
+    AngleSlider, ArcSlider, BalanceSlider, BandsModel, Button, ButtonVariant, Chapter, ColorScale,
+    Compass, ContrastCheck, ContrastLabels, CubicBezier, CurveEditor, CurveLabels, CurveModel,
+    Equalizer, HistogramSlider, Hsv, ImagePalette, JoyPad, MainColor, MeterModel, NamedColor,
     NamedPalette, PadModel, PalettePicker, PeakMeter, RangeSliderModel, RulerModel, RulerSlider,
     ScrubSlider, ShadeModel, ShadeShape, ShadeWheel, SliderModel, StepSlider, StepStop, SwatchGrid,
     Thermostat, TimelineModel, TimelineScrubber, TrimSlider, VerticalFader, XyPad, main_colors,
@@ -27,7 +27,7 @@ pub struct State {
     volume: SliderModel,
     gain: SliderModel,
     bands: BandsModel,
-    easing: EasingModel,
+    easing: CurveModel,
     xy: PadModel,
     stick: PadModel,
     angle: SliderModel,
@@ -63,7 +63,7 @@ impl Default for State {
             volume: SliderModel::new(70.0),
             gain: SliderModel::new(3.0),
             bands: BandsModel::new([4.0, 2.5, -1.0, -3.0, 0.0, 3.5]),
-            easing: EasingModel::new(CubicBezier::EASE),
+            easing: CurveModel::new(CubicBezier::EASE),
             xy: PadModel::new(64.0, 70.0),
             stick: PadModel::default(),
             angle: SliderModel::new(135.0),
@@ -320,7 +320,7 @@ fn fader(s: &App, cx: &Cx) -> El<App> {
 fn bands(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     let m = &s.library.dials.bands;
-    let eq = EqualizerBands::new("eq", "Equalizer", ["60", "150", "400", "1k", "3k", "12k"])
+    let eq = Equalizer::new("eq", "Equalizer", ["60", "150", "400", "1k", "3k", "12k"])
         .spread(0.45)
         .format(|v| format!("{v:+.1}"))
         .bind(m, |s: &mut App| &mut st(s).bands)
@@ -338,9 +338,9 @@ fn bands(s: &App, cx: &Cx) -> El<App> {
 }
 
 fn easing(s: &App, cx: &Cx) -> El<App> {
-    EasingEditor::new(
+    CurveEditor::new(
         "easing",
-        EasingLabels {
+        CurveLabels {
             name: "Easing".into(),
             first: "First handle".into(),
             second: "Second handle".into(),
@@ -387,12 +387,12 @@ fn stick(s: &App, cx: &Cx) -> El<App> {
 fn angle(s: &App, cx: &Cx) -> El<App> {
     demos(cx)
         .child(
-            AnglePicker::new("angle", "Light direction")
+            AngleSlider::new("angle", "Light direction")
                 .bind(&s.library.dials.angle, |s: &mut App| &mut st(s).angle)
                 .build(cx),
         )
         .child(
-            AnglePicker::<App>::new("angle-off", "Locked direction")
+            AngleSlider::<App>::new("angle-off", "Locked direction")
                 .value(300.0)
                 .disabled(true)
                 .build(cx),
@@ -732,22 +732,22 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     .bind(&s.voice, |s| &mut s.voice)
     .build(cx)"#,
         ),
-        "equalizer-bands" => (
+        "equalizer" => (
             "eq-example",
             "Six bands",
             bands(s, cx),
             "Faders with the curve through them; a pulled band takes its neighbours along.",
-            r#"EqualizerBands::new("eq", "Equalizer", ["60", "150", "400", "1k", "3k", "12k"])
+            r#"Equalizer::new("eq", "Equalizer", ["60", "150", "400", "1k", "3k", "12k"])
     .spread(0.45)
     .bind(&s.bands, |s| &mut s.bands)
     .build(cx)"#,
         ),
-        "easing-editor" => (
+        "curve-editor" => (
             "easing-example",
             "A curve and how it moves",
             easing(s, cx),
             "Drag a handle, or use the arrows on it; the dot below moves by the curve.",
-            r#"EasingEditor::new("easing", labels, CubicBezier::EASE)
+            r#"CurveEditor::new("easing", labels, CubicBezier::EASE)
     .presets([("Ease", CubicBezier::EASE)])
     .bind(&s.easing, |s| &mut s.easing)
     .build(cx)"#,
@@ -770,12 +770,12 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     .bind(&s.stick, |s| &mut s.stick)
     .build(cx)"#,
         ),
-        "angle-picker" => (
+        "angle-slider" => (
             "light-example",
             "Direction",
             angle(s, cx),
             "An angle on a round face; a drag holds at every eighth of the turn.",
-            r#"AnglePicker::new("light", "Light direction")
+            r#"AngleSlider::new("light", "Light direction")
     .bind(&s.angle, |s| &mut s.angle)
     .build(cx)"#,
         ),

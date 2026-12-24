@@ -2,14 +2,13 @@
 
 use weft::{Align, Builtin, Cx, El, Picture, col, el, icon, row, text};
 use weft_kit::{
-    BackToTop, BeamStyle, BorderBeam, Button, ButtonSize, ButtonVariant, CornerRibbon,
-    CursorFollower, CursorSparks, CursorSpotlight, DismissWay, DragDismiss, DragDismissModel,
-    DropdownModel, FooterReveal, ImageTrail, InfiniteLoader, LoaderLabels, LoaderState, Magnetic,
-    Magnifier, MenuOption, OverflowList, ParallaxLayers, PointerSpot, PullLabels, PullModel,
-    PullToRefresh, RibbonCorner, ScratchCard, ScratchModel, ScrollSpot, ScrollStory,
-    ScrollTimeline, SectionStack, StickyStack, SwipeAction, SwipeActions, SwipeConfirm,
-    SwipeConfirmModel, SwipeDeck, SwipeDeckLabels, SwipeDeckModel, SwipeModel, Tag, Tone,
-    TrailModel, Watermark, ZoomReveal,
+    BeamStyle, BorderBeam, Button, ButtonSize, ButtonVariant, CornerRibbon, CursorFollower,
+    CursorSparks, CursorSpotlight, DismissWay, DragDismiss, DragDismissModel, DropdownModel,
+    FooterReveal, ImageTrail, InfiniteLoader, LoaderLabels, LoaderState, Magnetic, Magnifier,
+    MenuOption, OverflowList, ParallaxLayers, PointerSpot, PullLabels, PullModel, PullToRefresh,
+    RibbonCorner, ScratchCard, ScratchModel, ScrollSpot, ScrollStory, ScrollTimeline, SectionStack,
+    StickyStack, SwipeAction, SwipeActions, SwipeConfirm, SwipeConfirmModel, SwipeDeck,
+    SwipeDeckLabels, SwipeDeckModel, SwipeModel, Tag, Tone, TrailModel, Watermark, ZoomReveal,
 };
 
 use crate::App;
@@ -195,7 +194,6 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "footer-reveal" => footer(s, cx),
         "scroll-story" => story(s, cx),
         "scroll-timeline" => timeline(s, cx),
-        "back-to-top" => back_to_top(cx),
         "infinite-loader" => loader(s, cx),
         "magnetic" => magnetic(s, cx),
         "cursor-spotlight" => spotlight(s, cx),
@@ -1081,47 +1079,6 @@ fn timeline(s: &App, cx: &Cx) -> Vec<Example> {
     .entry_height(80.0)
     .build(cx)"#,
         ),
-    ]
-}
-
-fn back_to_top(cx: &Cx) -> Vec<Example> {
-    let t = cx.theme();
-    let mut body = col()
-        .key("btt-scroll")
-        .w_full()
-        .h(260.0)
-        .scroll_y()
-        .focusable()
-        .focus_ring(t.colors.focus_ring)
-        .label("Chapter")
-        .role(weft::Role::Group)
-        .radius(t.radii.large)
-        .border(1.0, t.colors.line)
-        .pad(t.spacing.s4)
-        .gap(t.spacing.s3)
-        .child(el().key("btt-top").h(0.0).shrink(0.0));
-    for i in 1..=18 {
-        body = body.child(muted(
-            cx,
-            &format!("Paragraph {i}. The clay is wedged until no air is left in it."),
-        ));
-    }
-    let button = BackToTop::new("btt", "Back to top", "btt-scroll", "btt-top").build(cx);
-    let view = el().w_full().child(body).child(
-        col()
-            .absolute()
-            .end(t.spacing.s4)
-            .bottom(t.spacing.s4)
-            .child(button),
-    );
-    vec![
-        Example::new(
-            "back-to-top-main",
-            "A button with the way read so far",
-            view,
-        )
-        .description("It shows once you are down the page; its ring fills towards the end.")
-        .code(r#"BackToTop::new("up", "Back to top", "chapter", "chapter-top").build(cx)"#),
     ]
 }
 
