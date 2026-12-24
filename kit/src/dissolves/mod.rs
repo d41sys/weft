@@ -88,7 +88,7 @@ impl DissolveWay {
     ];
 }
 
-fn dissolver() -> &'static Shader {
+pub(crate) fn dissolver() -> &'static Shader {
     static SLOT: OnceLock<Shader> = OnceLock::new();
     made(&SLOT, || {
         Shader::effect(concat!(

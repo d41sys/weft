@@ -101,6 +101,7 @@ fn tile(cx: &Cx, key: String, name: String, width: f32, picture: El<App>) -> El<
         .pad(t.spacing.s3)
         .radius(t.radii.medium)
         .hover_fill(weft_kit::hover_veil(t))
+        .animate(weft::motion::Motion::ease(t.motion.fast))
         .child(picture)
         .child(
             Text::new(name)

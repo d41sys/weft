@@ -1,6 +1,6 @@
 //! The pages of the kit's `scroll_fx`: layouts and effects that follow the scroll or the pointer.
 
-use weft::{Align, Builtin, Cx, El, Picture, col, el, icon, row, text};
+use weft::{Align, Builtin, Cx, El, Justify, Picture, col, el, icon, row, text};
 use weft_kit::{
     BeamStyle, BorderBeam, Button, ButtonSize, ButtonVariant, CornerRibbon, CursorFollower,
     CursorSparks, CursorSpotlight, DismissWay, DragDismiss, DragDismissModel, DropdownModel,
@@ -1310,18 +1310,36 @@ fn magnifier(s: &App, cx: &Cx) -> Vec<Example> {
 fn scratch(s: &App, cx: &Cx) -> Vec<Example> {
     let t = cx.theme();
     let d = &s.library.scroll_fx;
+    let warm = t.colors.warning;
+    let glow = if t.scheme.is_dark() { 0.11 } else { 0.2 };
     let prize = col()
         .w_full()
         .center()
-        .gap(t.spacing.s2)
-        .child(
-            icon(Builtin::Star)
-                .size(24.0)
-                .color(t.colors.warning)
-                .into(),
+        .gap(t.spacing.s3)
+        .linear_gradient(
+            160.0,
+            [(0.0, warm.with_alpha(glow)), (1.0, warm.with_alpha(0.03))],
         )
-        .child(title(cx, "A free glaze firing"))
-        .child(muted(cx, "Show this at the desk before June."));
+        .child(
+            row()
+                .size(44.0, 44.0)
+                .center()
+                .radius(22.0)
+                .fill(warm.with_alpha(0.18))
+                .child(icon(Builtin::Gift).size(22.0).color(warm).el()),
+        )
+        .child(
+            col()
+                .center()
+                .gap(t.spacing.s1)
+                .child(
+                    text("A free glaze firing")
+                        .font_size(t.text.lg.size)
+                        .weight(t.text.weight.semibold)
+                        .color(t.colors.text_strong),
+                )
+                .child(muted(cx, "Show this at the desk before June.")),
+        );
     let card = ScratchCard::new(
         "scratch",
         "Scratch to see your prize",
@@ -1334,7 +1352,7 @@ fn scratch(s: &App, cx: &Cx) -> Vec<Example> {
     .on_reveal(|s: &mut App, _| say(s, "scratch-card", "Revealed"))
     .build(cx);
     let again = Button::new("scratch-again", "Cover it again")
-        .variant(ButtonVariant::Ghost)
+        .variant(ButtonVariant::Secondary)
         .size(ButtonSize::Small)
         .on_press(|s: &mut App, _| {
             st(s).scratch.reset();
@@ -1348,8 +1366,14 @@ fn scratch(s: &App, cx: &Cx) -> Vec<Example> {
             stack(
                 cx,
                 [
-                    demos(cx).child(card).child(again),
-                    note(s, cx, "scratch-card", "Drag over the cover."),
+                    card,
+                    // As wide as the card, so the button ends where it does.
+                    row()
+                        .w(300.0)
+                        .align(Align::Center)
+                        .justify(Justify::SpaceBetween)
+                        .child(note(s, cx, "scratch-card", "Drag over the cover."))
+                        .child(again),
                 ],
             ),
         )

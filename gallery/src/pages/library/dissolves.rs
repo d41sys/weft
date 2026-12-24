@@ -102,6 +102,7 @@ fn wall(
                 .cursor(weft::Cursor::Pointer)
                 .radius(t.radii.medium)
                 .hover_fill(weft_kit::hover_veil(t))
+                .animate(weft::motion::Motion::ease(t.motion.fast))
                 .w(150.0)
                 .gap(t.spacing.s1)
                 .on_press(move |s: &mut App| pick(&mut s.library.dissolves, i))

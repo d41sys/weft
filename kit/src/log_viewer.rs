@@ -304,6 +304,7 @@ impl<S: 'static> LogViewer<S> {
                     .align(Align::Center)
                     .radius(nest.outer())
                     .fill(rest)
+                    .animate(crate::look::quick(t))
                     .hover_fill(if e.level == LogLevel::Error {
                         tone_tint(t, Tone::Danger).mix(c.danger, 0.06)
                     } else {

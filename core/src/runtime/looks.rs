@@ -21,8 +21,13 @@ pub struct Look {
     pub fill: Option<Color>,
     /// Its fill under the pointer.
     pub hover_fill: Option<Color>,
+    /// A light can slide to it and from it ([`RuntimeCore::light_crosses`] says between which two):
+    /// it has a motion, and nothing of its own that would cover the light.
+    pub slides: bool,
     /// Its line, when it has one that is seen: how wide, and its colour.
     pub border: Option<(f32, Color)>,
+    /// It or something around it is disabled.
+    pub disabled: bool,
     /// It is a button for a popup (`El::popup`) that is closed, and takes a press.
     pub opens: bool,
     /// It is a text that ends in "…", and no tooltip on it or around it says the rest.
@@ -53,7 +58,9 @@ impl RuntimeCore {
                     rect: self.on_screen(i),
                     fill: p.fill.filter(seen),
                     hover_fill: p.hover_fill.filter(seen),
+                    slides: super::lighting::slides(n),
                     border: p.border.filter(|(w, c)| *w > 0.0 && seen(c)),
+                    disabled: off,
                     opens: !off && p.a11y.popup.is_some() && p.a11y.expanded == Some(false),
                     cut: !tip && n.text.as_ref().is_some_and(|t| t.truncated),
                     leaving: self.is_leaving(i),

@@ -507,6 +507,7 @@ impl<S: 'static> CalendarSchedule<S> {
                                     .end(1.0)
                                     .top(y + half as f32 * hour_h * 0.5)
                                     .h(hour_h * 0.5)
+                                    .animate(crate::look::quick(t))
                                     .hover_fill(c.accent.with_alpha(0.06))
                                     .cursor(Cursor::Pointer)
                                     .on_press_with(move |s, a| cb(s, a, d, slot_h)),

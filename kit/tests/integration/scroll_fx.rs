@@ -489,6 +489,19 @@ fn wiping_most_of_a_cover_takes_it_all_and_so_does_enter() {
     assert_eq!(rt.state().log.len(), 2);
 }
 
+#[test]
+fn a_tool_is_told_what_was_under_the_cover() {
+    let mut rt = run(card);
+    rt.set_a11y_active(true);
+    let _ = rt.a11y_tree_update();
+    let before = rt.stats().a11y_announced;
+    key(&mut rt, "scratch:cover", "Enter");
+    let _ = rt.a11y_update();
+    rt.advance(1.0);
+    let _ = rt.a11y_update();
+    assert!(rt.stats().a11y_announced > before);
+}
+
 // ---- Edges ----
 
 fn odd(s: &Ui, cx: &Cx) -> El<Ui> {

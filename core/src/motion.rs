@@ -772,12 +772,14 @@ pub(crate) struct Glow {
     rect: [Chan; 4],
     radius: [Chan; 4],
     fill: ColorChan,
-    /// The group it is the light of.
-    pub group: u64,
+    /// The hover group it is the light of; `None` for items that are in no group.
+    pub group: Option<u64>,
     /// The item it goes to; `None` while it fades out, as the pointer left the group.
     pub item: Option<u64>,
     /// The item it just set out from, until it is aimed again.
     pub from: Option<u64>,
+    /// The last item it went to, also while it fades out.
+    pub last: Option<u64>,
 }
 
 /// How a [`Glow`] slides: it follows the hand and does not swing past the item.
@@ -798,7 +800,7 @@ fn edges(r: weft_base::Rect) -> [f32; 4] {
 
 impl Glow {
     /// At rest over an item of `group`.
-    pub fn at(group: u64, rect: weft_base::Rect, radius: [f32; 4], fill: Color) -> Glow {
+    pub fn at(group: Option<u64>, rect: weft_base::Rect, radius: [f32; 4], fill: Color) -> Glow {
         Glow {
             rect: edges(rect).map(|v| Chan::new(v, EPS_PX)),
             radius: radius.map(|v| Chan::new(v, EPS_PX)),
@@ -806,6 +808,7 @@ impl Glow {
             group,
             item: None,
             from: None,
+            last: None,
         }
     }
 

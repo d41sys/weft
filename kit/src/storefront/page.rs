@@ -1015,6 +1015,7 @@ impl<S: 'static> MetricGrid<S> {
                 cell = cell
                     .role(Role::Radio)
                     .checked(on)
+                    .animate(crate::look::quick(t))
                     .hover_fill(if on {
                         crate::look::hover_selected(t)
                     } else {
