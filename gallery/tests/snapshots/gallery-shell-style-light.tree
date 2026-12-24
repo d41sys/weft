@@ -295,7 +295,7 @@ generic @0,0,1100,900 hov
     button #style:close @1051,25,24,24 lb="Close" foc tab
      image @1056,30,14,14 deco
    generic @805,65,270,810 sc=0,0,0,0 end
-    group #style-panel @805,65,270,576 lb="Style"
+    group #style-panel @805,65,270,644 lb="Style"
      group #style-panel:scheme:field @805,65,270,52 lb="Theme"
       generic @805,65,270,16
        text #style-panel:scheme:field:label @805,65,42.58,16 t="Theme"
@@ -413,27 +413,38 @@ generic @0,0,1100,900 hov
         radio #style-panel:transitions:3 @1006.25,477,64.75,24 lb="None" ck=false tab
          text @1022.3,481,32.65,16 t="None"
        generic #style-panel:transitions:field:note @805,505,270,0
-     group #style-panel:solid:field @805,521,270,52 lb="Solid style"
+     group #style-panel:loops:field @805,521,270,52 lb="Spinners and loops"
       generic @805,521,270,16
-       text #style-panel:solid:field:label @805,521,64.33,16 t="Solid style"
+       text #style-panel:loops:field:label @805,521,118.48,16 t="Spinners and loops"
       generic @805,541,270,32
-       radiogroup #style-panel:solid @805,541,270,32 lb="Solid style"
-        radio #style-panel:solid:0 @809,545,130.5,24 lb="Color" ck tab
-         generic #style-panel:solid:pill:0 @809,545,130.5,24
-         text @857.25,549,34,16 t="Color"
-        radio #style-panel:solid:1 @940.5,545,130.5,24 lb="Contrast" ck=false tab
-         text @978.84,549,53.82,16 t="Contrast"
-       generic #style-panel:solid:field:note @805,573,270,0
-     group #style-panel:border:field @805,589,270,52 lb="Border style"
+       radiogroup #style-panel:loops @805,541,270,32 lb="Spinners and loops"
+        radio #style-panel:loops:0 @809,545,130.5,24 lb="60 fps" ck tab
+         generic #style-panel:loops:pill:0 @809,545,130.5,24
+         text @853.86,549,40.79,16 t="60 fps"
+        radio #style-panel:loops:1 @940.5,545,130.5,24 lb="Match display" ck=false tab
+         text @962.66,549,86.18,16 t="Match display"
+       generic #style-panel:loops:field:note @805,573,270,0
+     group #style-panel:solid:field @805,589,270,52 lb="Solid style"
       generic @805,589,270,16
-       text #style-panel:border:field:label @805,589,75.42,16 t="Border style"
+       text #style-panel:solid:field:label @805,589,64.33,16 t="Solid style"
       generic @805,609,270,32
-       radiogroup #style-panel:border @805,609,270,32 lb="Border style"
-        radio #style-panel:border:0 @809,613,86.67,24 lb="Subtle" ck=false tab
-         text @832.34,617,39.98,16 t="Subtle"
-        radio #style-panel:border:1 @896.67,613,86.67,24 lb="Default" ck tab
-         generic #style-panel:border:pill:1 @896.67,613,86.67,24
-         text @917.09,617,45.82,16 t="Default"
-        radio #style-panel:border:2 @984.33,613,86.67,24 lb="Strong" ck=false tab
-         text @1006.82,617,41.7,16 t="Strong"
-       generic #style-panel:border:field:note @805,641,270,0
+       radiogroup #style-panel:solid @805,609,270,32 lb="Solid style"
+        radio #style-panel:solid:0 @809,613,130.5,24 lb="Color" ck tab
+         generic #style-panel:solid:pill:0 @809,613,130.5,24
+         text @857.25,617,34,16 t="Color"
+        radio #style-panel:solid:1 @940.5,613,130.5,24 lb="Contrast" ck=false tab
+         text @978.84,617,53.82,16 t="Contrast"
+       generic #style-panel:solid:field:note @805,641,270,0
+     group #style-panel:border:field @805,657,270,52 lb="Border style"
+      generic @805,657,270,16
+       text #style-panel:border:field:label @805,657,75.42,16 t="Border style"
+      generic @805,677,270,32
+       radiogroup #style-panel:border @805,677,270,32 lb="Border style"
+        radio #style-panel:border:0 @809,681,86.67,24 lb="Subtle" ck=false tab
+         text @832.34,685,39.98,16 t="Subtle"
+        radio #style-panel:border:1 @896.67,681,86.67,24 lb="Default" ck tab
+         generic #style-panel:border:pill:1 @896.67,681,86.67,24
+         text @917.09,685,45.82,16 t="Default"
+        radio #style-panel:border:2 @984.33,681,86.67,24 lb="Strong" ck=false tab
+         text @1006.82,685,41.7,16 t="Strong"
+       generic #style-panel:border:field:note @805,709,270,0

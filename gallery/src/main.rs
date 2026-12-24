@@ -324,7 +324,8 @@ fn view(s: &App, cx: &Cx) -> El<App> {
     }
     if s.style_open {
         let panel = StylePanel::new("style-panel", "Style", &s.style, |s: &mut App| &mut s.style)
-            .shape_labels("Control shape", ["Default", "Pill", "Not pill"]);
+            .shape_labels("Control shape", ["Default", "Pill", "Not pill"])
+            .loop_labels("Spinners and loops", ["60 fps", "Match display"]);
         root = root.children(
             StyleOverlay::new("style", "Style", panel)
                 .close_label("Close")

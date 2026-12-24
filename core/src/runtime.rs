@@ -2298,6 +2298,7 @@ impl RuntimeCore {
                 Request::Wheel(settings) => self.set_wheel(settings),
                 Request::DoubleClick(secs) => self.set_double_click_interval(secs),
                 Request::Pacing(p) => self.set_pacing(p),
+                Request::UnsteeredFps(fps) => self.pacing.unsteered_fps = fps,
                 Request::Copy(text) => self.copy(text),
                 Request::CopyRich(item) => self.copy_item(*item),
                 Request::CopyPicture(picture) => {

@@ -44,6 +44,7 @@ pub(crate) enum Request {
     Wheel(crate::scroll::WheelSettings),
     DoubleClick(Option<f32>),
     Pacing(weft_platform::Pacing),
+    UnsteeredFps(Option<u16>),
     Copy(String),
     CopyRich(Box<ClipboardItem>),
     CopyPicture(Picture),
@@ -481,6 +482,12 @@ impl Act {
     /// the display's top rate).
     pub fn set_pacing(&mut self, pacing: weft_platform::Pacing) {
         self.requests.push(Request::Pacing(pacing));
+    }
+
+    /// The most frames a second for motion in this window that nobody is steering (`None`: the
+    /// display's rate), with the rest of its pacing left as it is.
+    pub fn set_unsteered_fps(&mut self, fps: Option<u16>) {
+        self.requests.push(Request::UnsteeredFps(fps));
     }
 
     /// The most seconds between the presses of a double click in this window; `None` follows

@@ -5,8 +5,8 @@ use crate::common;
 use common::{has, key, node};
 use weft::{Cx, El, Runtime, Scheme, SchemeChoice, Theme, col};
 use weft_kit::{
-    AccentColor, BorderStyle, NeutralColor, Scaling, SolidStyle, StyleOverlay, StylePanel,
-    StyleSettings, ThemeSwitcher, Transitions,
+    AccentColor, BorderStyle, LoopRate, NeutralColor, Scaling, SolidStyle, StyleOverlay,
+    StylePanel, StyleSettings, ThemeSwitcher, Transitions,
 };
 
 #[derive(Default)]
@@ -16,7 +16,10 @@ struct Ui {
 }
 
 fn view(s: &Ui, cx: &Cx) -> El<Ui> {
-    let panel = || StylePanel::new("style", "Style", &s.style, |s: &mut Ui| &mut s.style);
+    let panel = || {
+        StylePanel::new("style", "Style", &s.style, |s: &mut Ui| &mut s.style)
+            .loop_labels("Loops", ["60 fps", "Match display"])
+    };
     let mut root = col().size(800.0, 1400.0).pad(16.0).gap(16.0).child(
         ThemeSwitcher::new(
             "switch",
@@ -139,4 +142,34 @@ fn the_overlay_holds_the_panel_in_a_sheet_that_escape_closes() {
     key(&mut rt, "Escape");
     rt.advance(1.0);
     assert!(!rt.state().overlay);
+}
+
+#[test]
+fn the_loops_follow_the_display_when_asked_and_leave_the_rest_of_the_pacing() {
+    let mut rt = runtime();
+    let own = weft::Pacing {
+        max_fps: Some(90),
+        ..Default::default()
+    };
+    rt.set_pacing(own);
+    assert_eq!(rt.pacing().unsteered_fps, Some(60), "saving at first");
+    press(&mut rt, "style:loops:1");
+    assert_eq!(rt.state().style.loops, LoopRate::Display);
+    assert_eq!(
+        rt.pacing(),
+        weft::Pacing {
+            unsteered_fps: None,
+            ..own
+        }
+    );
+    press(&mut rt, "style:loops:0");
+    assert_eq!(rt.pacing(), own);
+
+    // Settings an app kept are given back to the window with the themes.
+    let kept = StyleSettings {
+        loops: LoopRate::Display,
+        ..Default::default()
+    };
+    rt.update(|_, a| kept.install(a));
+    assert_eq!(rt.pacing().unsteered_fps, None);
 }

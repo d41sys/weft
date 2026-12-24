@@ -697,8 +697,8 @@ pub use studio_collab::{
 };
 pub use style_overlay::StyleOverlay;
 pub use style_panel::{
-    AccentColor, BorderStyle, NeutralColor, Scaling, SolidStyle, StylePanel, StyleSettings,
-    StyleWords, Transitions,
+    AccentColor, BorderStyle, LoopRate, NeutralColor, Scaling, SolidStyle, StylePanel,
+    StyleSettings, StyleWords, Transitions,
 };
 pub use submit_button::SubmitButton;
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
@@ -1267,8 +1267,8 @@ pub mod modules {
     };
     pub use crate::style_overlay::StyleOverlay;
     pub use crate::style_panel::{
-        AccentColor, BorderStyle, NeutralColor, Scaling, SolidStyle, StylePanel, StyleSettings,
-        StyleWords, Transitions,
+        AccentColor, BorderStyle, LoopRate, NeutralColor, Scaling, SolidStyle, StylePanel,
+        StyleSettings, StyleWords, Transitions,
     };
     pub use crate::submit_button::SubmitButton;
     pub use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};

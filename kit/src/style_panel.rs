@@ -193,6 +193,30 @@ impl Scaling {
     }
 }
 
+/// How often motion that repeats on its own (a spinner, a shimmer) is drawn. Motion that follows
+/// a hand or comes to rest is drawn at the display's rate whatever this says.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LoopRate {
+    /// About 60 times a second, which spares the battery on a faster display.
+    #[default]
+    Saving,
+    /// At each refresh of the display.
+    Display,
+}
+
+impl LoopRate {
+    /// Every setting, in the order the panel shows them.
+    pub const ALL: [LoopRate; 2] = [LoopRate::Saving, LoopRate::Display];
+
+    /// The most frames a second (`Act::set_unsteered_fps`); `None` is the display's rate.
+    pub fn fps(self) -> Option<u16> {
+        match self {
+            LoopRate::Saving => Some(60),
+            LoopRate::Display => None,
+        }
+    }
+}
+
 /// Which of the theme's motions play. Small ones are the quick time and the snappy spring
 /// (presses, toggles); large ones the normal and slow times and the gentle and bouncy springs
 /// (panels, sheets). Motions a part sets for itself rather than from the theme are not
@@ -311,6 +335,8 @@ pub struct StyleSettings {
     pub solid: SolidStyle,
     /// How strong lines are.
     pub border: BorderStyle,
+    /// How often motion that repeats is drawn.
+    pub loops: LoopRate,
 }
 
 impl StyleSettings {
@@ -409,11 +435,15 @@ impl StyleSettings {
     }
 
     /// Gives the window the scheme and the themes of these settings, made from the ones `base`
-    /// gives.
+    /// gives, and the rate of [`LoopRate::Display`] when they ask for it: the default leaves the
+    /// pacing the app gave the window.
     pub fn install_from(&self, base: fn(Scheme) -> Theme, a: &mut Act) {
         let (light, dark) = self.themes_from(base);
         a.set_scheme(self.scheme);
         a.set_themes(light, dark);
+        if self.loops == LoopRate::Display {
+            a.set_unsteered_fps(self.loops.fps());
+        }
     }
 }
 
@@ -476,6 +506,7 @@ pub struct StylePanel<S> {
     base: fn(Scheme) -> Theme,
     words: StyleWords,
     shape_labels: Option<(String, [String; 3])>,
+    loop_labels: Option<(String, [String; 2])>,
 }
 
 impl<S: 'static> StylePanel<S> {
@@ -494,6 +525,7 @@ impl<S: 'static> StylePanel<S> {
             base: Theme::for_scheme,
             words: StyleWords::default(),
             shape_labels: None,
+            loop_labels: None,
         }
     }
 
@@ -505,6 +537,18 @@ impl<S: 'static> StylePanel<S> {
         options: [impl Into<String>; 3],
     ) -> Self {
         self.shape_labels = Some((field.into(), options.map(Into::into)));
+        self
+    }
+
+    /// Shows a choice of how often motion that repeats is drawn ([`LoopRate`]: about 60 times a
+    /// second, or at the display's rate), keyed `<key>:loops`, with the field title and option
+    /// labels given.
+    pub fn loop_labels(
+        mut self,
+        field: impl Into<String>,
+        options: [impl Into<String>; 2],
+    ) -> Self {
+        self.loop_labels = Some((field.into(), options.map(Into::into)));
         self
     }
 
@@ -695,9 +739,28 @@ impl<S: 'static> StylePanel<S> {
             .build(cx);
             out = out.child(field("shape", &shape_title, shape_row));
         }
-        out.child(field("scaling", &w.scaling, scaling_row))
-            .child(field("transitions", &w.transitions, transitions_row))
-            .child(field("solid", &w.solid, solid_row))
+        out = out
+            .child(field("scaling", &w.scaling, scaling_row))
+            .child(field("transitions", &w.transitions, transitions_row));
+        if let Some((title, options)) = self.loop_labels {
+            let row = segmented(
+                "loops",
+                &title,
+                options.to_vec(),
+                LoopRate::ALL
+                    .iter()
+                    .position(|&r| r == st.loops)
+                    .unwrap_or(0),
+            )
+            .on_select(move |s: &mut S, a: &mut Act, i: usize| {
+                let rate = LoopRate::ALL[i];
+                get(s).loops = rate;
+                a.set_unsteered_fps(rate.fps());
+            })
+            .build(cx);
+            out = out.child(field("loops", &title, row));
+        }
+        out.child(field("solid", &w.solid, solid_row))
             .child(field("border", &w.border, border_row))
     }
 }

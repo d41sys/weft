@@ -90,6 +90,13 @@ press style-toggle
 settle
 expect style-panel:accent w > 10
 snapshot gallery-shell-style-light
+# Spinners and loops keep to 60 frames a second, or follow the display.
+expect style-panel:loops:0 checked = true
+press style-panel:loops:1
+settle
+expect style-panel:loops:1 checked = true
+press style-panel:loops:0
+settle
 press style:close
 settle
 expect-missing style-panel:accent
