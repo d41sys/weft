@@ -481,8 +481,8 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,486 hov
-    generic #page-scratch-card @280,68,800,470 hov
+   generic @272,60,816,500 hov
+    generic #page-scratch-card @280,68,800,484 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="ScratchCard"
       text @280,110,800,22 t="A cover wiped off by dragging over it."
@@ -490,27 +490,29 @@ generic @0,0,1100,900 hov
        generic @280,140,84.45,20
         text @289,143.5,66.45,13 t="Motion & 3D"
        text @372.45,142,142.8,16 t="weft_kit::ScratchCard"
-     generic #scratch-card-main @280,184,800,354 hov
+     generic #scratch-card-main @280,184,800,368 hov
       generic @301,205,758,42
        heading @301,205,758,22 t="Wipe the cover off"
        text @301,229,758,18 t="Past half, the rest goes too. Enter takes it all off."
-      generic @301,259,758,210 hov
-       generic @301,259,758,210 hov
-        generic @301,259,758,180 hov
-         generic #scratch @301,259,300,180 hov
-          generic @301,259,300,180
+      generic @301,259,758,224 hov
+       generic @301,259,758,224 hov
+        generic #scratch @301,259,300,180 hov
+         generic @301,259,300,180
+          generic @302,260,298,178 dis
            generic @302,260,298,178 dis
-            generic @302,260,298,178 dis
-             image @439,314.5,24,24 deco dis
-             text @395.19,346.5,111.63,16 t="A free glaze firing" dis
-             text @360.27,370.5,181.47,13 t="Show this at the desk before June." dis
-          button #scratch:cover @301,259,300,180 lb="Scratch to see your prize" foc hov tab
-           image @301,259,300,180 hov
-         button #scratch-again @617,333,109.11,32 lb="Cover it again" tab
-          text @629,341,85.11,16 t="Cover it again"
-        text #scratch-card-note @301,451,758,18 t="Drag over the cover."
-      generic #scratch-card-main:code @301,481,758,36
-       button #scratch-card-main:code:header @301,481,758,36 lb="Code" tab
-        image #scratch-card-main:code:header:chevron @313,492,14,14 deco
-        text @335,491,712,16 t="Code"
-       generic #scratch-card-main:code:wrap @301,517,758,0
+            generic @429,302,44,44 dis
+             image @440,313,22,22 deco dis
+            generic @360.27,358,181.47,38 dis
+             text @377.33,358,147.35,21 t="A free glaze firing" dis
+             text @360.27,383,181.47,13 t="Show this at the desk before June." dis
+         button #scratch:cover @301,259,300,180 lb="Scratch to see your prize" foc hov tab
+          image @301,259,300,180 hov
+        generic @301,451,300,32
+         text #scratch-card-note @301,458,122.24,18 t="Drag over the cover."
+         button #scratch-again @491.89,451,109.11,32 lb="Cover it again" tab
+          text @503.89,459,85.11,16 t="Cover it again"
+      generic #scratch-card-main:code @301,495,758,36
+       button #scratch-card-main:code:header @301,495,758,36 lb="Code" tab
+        image #scratch-card-main:code:header:chevron @313,506,14,14 deco
+        text @335,505,712,16 t="Code"
+       generic #scratch-card-main:code:wrap @301,531,758,0

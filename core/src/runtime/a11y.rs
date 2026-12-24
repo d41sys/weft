@@ -113,10 +113,11 @@ impl Walk<'_> {
         }
     }
 
-    /// The text in the node and what is in it, a space between the parts.
+    /// The text in the node and what is in it, a space between the parts. What is hidden from
+    /// the tools is not in it, so a live region tells it when it stops being hidden.
     fn content(&self, i: usize, out: &mut String) {
         let n = &self.rt.nodes[i];
-        if n.leaving {
+        if n.leaving || n.props.a11y.hidden {
             return;
         }
         // A text is what it says (the links in a paragraph say the same again), a label is its

@@ -8,9 +8,10 @@ use std::sync::LazyLock;
 use weft::motion::Motion;
 use weft::{
     Act, Align, BlendMode, Color, ColorExt, Cursor, Cx, DragPhase, El, ImageFit, Key, KeyEvent,
-    Picture, Role, Shader, Theme, Transition, col, el, image, row, shader, text,
+    Live, Picture, Role, Shader, TextAlign, Theme, Transition, col, el, image, row, shader, text,
 };
 
+use crate::dissolves::{DissolveWay, dissolver};
 use crate::look::{Action, popover_enter, popover_exit, pressable, quick, scaled, snappy};
 use crate::scroll_fx::{finite, length};
 
@@ -735,10 +736,14 @@ impl ScratchModel {
                 } else {
                     0.0
                 };
-                if (px - ax - dx * along).hypot(py - ay - dy * along) > radius {
+                let bit = row * COLS + col;
+                // Each cell holds on a little more or less than the next, up to a third of one: a
+                // stroke that leans is torn along its edge, and has no steps of a cell's height.
+                let holds = ((bit as u32).wrapping_mul(0x9e37_79b1) >> 24) as f32 / 255.0 - 0.5;
+                let reach = radius + holds * 0.66 * cw.min(ch);
+                if (px - ax - dx * along).hypot(py - ay - dy * along) > reach {
                     continue;
                 }
-                let bit = row * COLS + col;
                 let word = &mut self.wiped[bit / BITS];
                 let was = *word;
                 *word |= 1 << (bit % BITS);
@@ -829,6 +834,8 @@ impl<S: 'static> ScratchCard<S> {
             .border(1.0, c.line)
             .clip()
             .fill(c.raised)
+            // The button that had the focus goes with the cover: a tool says what was under it.
+            .live(Live::Polite)
             .child(
                 col()
                     .absolute()
@@ -844,8 +851,13 @@ impl<S: 'static> ScratchCard<S> {
         if shown {
             return card;
         }
-        let cover = c.sunken.mix(c.accent, 0.35);
-        let values = [cover.r, cover.g, cover.b, 0.0]
+        // Silver with something of the accent in it, and light on it that dark can bear less of.
+        let (cover, light) = if t.scheme.is_dark() {
+            (c.sunken.mix(c.accent, 0.3), 0.11)
+        } else {
+            (c.sunken.mix(c.accent, 0.2), 0.11)
+        };
+        let values = [cover.r, cover.g, cover.b, light]
             .into_iter()
             .chain(self.model.wiped.iter().map(|w| *w as f32));
         let drag = open.clone();
@@ -861,7 +873,12 @@ impl<S: 'static> ScratchCard<S> {
             .cursor(Cursor::Crosshair)
             .role(Role::Button)
             .label(self.label.clone())
-            .exit(Transition::fade(quick(t)).scale(1.04))
+            // What is left of the foil blows away as dust.
+            .effect(dissolver())
+            .effect_only_away()
+            .effect_reach(48.0)
+            .shader_values([DissolveWay::Dust as u8 as f32, 0.0, 0.5, 1.0])
+            .exit(Transition::new(Motion::linear(0.7)).effect(1.0))
             .child(
                 shader(&SCRATCH_SHADER)
                     .shader_values(values)
@@ -904,16 +921,20 @@ impl<S: 'static> ScratchCard<S> {
         if self.model.share() == 0.0 {
             lid = lid.child(
                 row()
+                    .key(format!("{key}:words"))
                     .absolute()
                     .left(0.0)
                     .top(0.0)
                     .right(0.0)
                     .bottom(0.0)
                     .center()
+                    .pad(t.spacing.s3)
                     .ignore_pointer()
                     .a11y_hidden(true)
+                    .exit(Transition::fade(quick(t)))
                     .child(
                         text(self.label)
+                            .text_align(TextAlign::Center)
                             .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
