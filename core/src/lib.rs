@@ -230,7 +230,7 @@ pub use weft_platform::metal;
 pub use weft_platform::{
     Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, HotKeyEvent, ImageFormat, Insets,
     Lifetime, Pacing, PreeditClause, SystemSettings, Vsync, WheelDelta, WindowId, WindowLevel,
-    WindowOptions, WindowPlace,
+    WindowOptions, WindowPlace, app_folder,
 };
 pub use weft_platform::{CountingAlloc, Dragged, HeapUse, ProcessMemory, heap_use, process_memory};
 pub use weft_platform::{GestureEvent, GestureKind, GesturePhase};

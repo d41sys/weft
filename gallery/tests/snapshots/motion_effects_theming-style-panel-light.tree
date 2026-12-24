@@ -172,10 +172,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,8
+  generic #content-scroll @272,60,816,828 sc=0,0,0,30
    generic #content-top @272,60,816,0
-   generic @272,60,816,836
-    generic #page-style-panel @280,68,800,820
+   generic @272,60,816,858
+    generic #page-style-panel @280,68,800,842
      generic @280,68,800,92
       heading @280,68,800,34 t="StylePanel"
       text @280,110,800,22 t="The live theme settings."
@@ -183,7 +183,7 @@ generic @0,0,1100,900
        generic @280,140,52.99,20
         text @289,143.5,34.99,13 t="Basics"
        text @340.99,142,136,16 t="weft_kit::StylePanel"
-     generic #style-panel-basic @280,184,800,704
+     generic #style-panel-basic @280,184,800,726
       generic @301,205,758,42
        heading @301,205,758,22 t="The gallery's own settings"
        text @301,229,758,18 t="Scheme, accent, greys, corners, scaling, transitions, solid style and lines."
@@ -317,15 +317,18 @@ generic @0,0,1100,900
            radio #style-panel-demo:border:2 @805.67,739,249.33,24 lb="Strong" ck=false tab
             text @909.48,743,41.7,16 t="Strong"
           generic #style-panel-demo:border:field:note @301,767,758,0
-      generic @301,779,758,40
+      generic @301,779,758,62
        generic @301,779,758,18
         text @301,779,6.06,18 t="•"
         text @315.06,779,743.94,18 t="A change is written to the StyleSettings and the window gets the new themes at once."
        generic @301,801,758,18
         text @301,801,6.06,18 t="•"
-        text @315.06,801,743.94,18 t="StyleWords gives it the app's words; base gives it the app's own themes."
-      generic #style-panel-basic:code @301,831,758,36
-       button #style-panel-basic:code:header @301,831,758,36 lb="Code" tab
-        image #style-panel-basic:code:header:chevron @313,842,14,14 deco
-        text @335,841,712,16 t="Code"
-       generic #style-panel-basic:code:wrap @301,867,758,0
+        text @315.06,801,743.94,18 t="on_change runs after each change: write the settings (to_string) to a file, and start with StyleSettings::read and install."
+       generic @301,823,758,18
+        text @301,823,6.06,18 t="•"
+        text @315.06,823,743.94,18 t="StyleWords gives it the app's words; base gives it the app's own themes."
+      generic #style-panel-basic:code @301,853,758,36
+       button #style-panel-basic:code:header @301,853,758,36 lb="Code" tab
+        image #style-panel-basic:code:header:chevron @313,864,14,14 deco
+        text @335,863,712,16 t="Code"
+       generic #style-panel-basic:code:wrap @301,889,758,0

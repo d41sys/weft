@@ -30,8 +30,13 @@ mod pages;
 #[cfg(test)]
 mod perf;
 
+use std::path::PathBuf;
+
 use weft::motion::{Motion, Transition};
-use weft::{Act, Align, Args, Builtin, Cx, El, Runtime, Shortcuts, WheelSettings, col, el, row};
+use weft::{
+    Act, Align, Args, Builtin, Cx, El, Runtime, SchemeChoice, Shortcuts, WheelSettings, app_folder,
+    col, el, row,
+};
 use weft_kit::{
     Card, CardStyle, Edge, Heading, IconButton, Nav, NavDensity, NavGroup, NavIcon, NavItem,
     NavModel, Route, Router, SearchBar, Sheet, StyleOverlay, StylePanel, StyleSettings, Text,
@@ -47,6 +52,8 @@ pub(crate) struct App {
     pub search: String,
     pub nav: NavModel,
     pub style: StyleSettings,
+    /// The file `style` is kept in between launches; `None` with no window.
+    style_file: Option<PathBuf>,
     pub style_open: bool,
     /// Whether the sidebar's drawer is open, in a narrow window.
     pub nav_open: bool,
@@ -69,6 +76,7 @@ impl App {
             search: String::new(),
             nav: NavModel::new(),
             style: StyleSettings::default(),
+            style_file: None,
             style_open: false,
             nav_open: false,
             animate_pages: false,
@@ -81,6 +89,32 @@ impl App {
             modules_blocks: Default::default(),
             engine: Default::default(),
         }
+    }
+
+    /// Starts with the style kept in `file`, and keeps it there from now on.
+    fn keep_style_in(&mut self, file: PathBuf) {
+        if let Ok(text) = std::fs::read_to_string(&file) {
+            self.style = StyleSettings::read(&text);
+        }
+        self.style_file = Some(file);
+    }
+
+    /// Writes the style down for the next launch. It is called wherever the style changes.
+    pub fn keep_style(&mut self, _: &mut Act) {
+        let Some(file) = &self.style_file else { return };
+        let written = file
+            .parent()
+            .map_or(Ok(()), std::fs::create_dir_all)
+            .and_then(|()| std::fs::write(file, self.style.to_string()));
+        if let Err(e) = written {
+            eprintln!("weft gallery: cannot write {}: {e}", file.display());
+        }
+    }
+
+    /// The person chose light, dark or the system's.
+    pub fn set_scheme(&mut self, a: &mut Act, scheme: SchemeChoice) {
+        self.style.scheme = scheme;
+        self.keep_style(a);
     }
 
     /// Shows `entry`'s page from its top.
@@ -264,7 +298,7 @@ fn top_bar(s: &App, entry: &'static Entry, cx: &Cx) -> El<App> {
             ["Light", "Dark", "System"],
             s.style.scheme,
         )
-        .on_change(|s: &mut App, _, choice| s.style.scheme = choice)
+        .on_change(App::set_scheme)
         .build(cx),
     )
     .child(
@@ -327,7 +361,8 @@ fn view(s: &App, cx: &Cx) -> El<App> {
     if s.style_open {
         let panel = StylePanel::new("style-panel", "Style", &s.style, |s: &mut App| &mut s.style)
             .shape_labels("Control shape", ["Default", "Pill", "Not pill"])
-            .loop_labels("Spinners and loops", ["60 fps", "Match display"]);
+            .loop_labels("Spinners and loops", ["60 fps", "Match display"])
+            .on_change(App::keep_style);
         root = root.children(
             StyleOverlay::new("style", "Style", panel)
                 .close_label("Close")
@@ -368,9 +403,13 @@ fn main() -> Result<(), String> {
     // page are for a window, not for a script or a picture.
     let windowed = !args.headless();
     app.animate_pages = windowed;
+    if windowed && let Some(folder) = app_folder("weft-gallery") {
+        app.keep_style_in(folder.join("style.txt"));
+    }
     args.launch_with("weft gallery", (1100.0, 900.0), app, view, move |rt| {
         setup(rt, online);
         if windowed {
+            rt.update(|s, a| s.style.install(a));
             pages::engine::hotkey(rt);
             one_copy(rt);
         }

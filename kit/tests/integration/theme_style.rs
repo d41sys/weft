@@ -13,12 +13,16 @@ use weft_kit::{
 struct Ui {
     style: StyleSettings,
     overlay: bool,
+    /// What the panel's `on_change` wrote down last.
+    kept: String,
 }
 
 fn view(s: &Ui, cx: &Cx) -> El<Ui> {
     let panel = || {
         StylePanel::new("style", "Style", &s.style, |s: &mut Ui| &mut s.style)
+            .shape_labels("Shape", ["Default", "Pill", "Box"])
             .loop_labels("Loops", ["60 fps", "Match display"])
+            .on_change(|s: &mut Ui, _| s.kept = s.style.to_string())
     };
     let mut root = col().size(800.0, 1400.0).pad(16.0).gap(16.0).child(
         ThemeSwitcher::new(
@@ -172,4 +176,38 @@ fn the_loops_follow_the_display_when_asked_and_leave_the_rest_of_the_pacing() {
     };
     rt.update(|_, a| kept.install(a));
     assert_eq!(rt.pacing().unsteered_fps, None);
+}
+
+#[test]
+fn every_change_is_told_and_reads_back_as_it_was() {
+    let mut rt = runtime();
+    for key in [
+        "style:scheme:1",
+        "style:accent:Violet",
+        "style:neutral:Sand",
+        "style:radius:0",
+        "style:shape:1",
+        "style:scaling:4",
+        "style:transitions:3",
+        "style:loops:1",
+        "style:solid:1",
+        "style:border:2",
+    ] {
+        let before = rt.state().style.clone();
+        press(&mut rt, key);
+        let s = rt.state();
+        assert_ne!(s.style, before, "{key} changed nothing");
+        assert_eq!(StyleSettings::read(&s.kept), s.style, "after {key}");
+    }
+}
+
+#[test]
+fn a_file_that_is_cut_short_or_from_elsewhere_keeps_what_it_can() {
+    let read = StyleSettings::read;
+    assert_eq!(read(""), StyleSettings::default());
+    assert_eq!(read("\u{0}garbage\n=\naccent\n"), StyleSettings::default());
+    let some = read("accent=Pink\r\nborder=Dotted\nfuture=1\nshape=Pill\nloo");
+    assert_eq!(some.accent, AccentColor::Pink);
+    assert_eq!(some.shape, weft::ControlShape::Pill);
+    assert_eq!(some.border, BorderStyle::Default, "a word it does not know");
 }

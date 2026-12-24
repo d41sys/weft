@@ -51,7 +51,7 @@ pub fn theme_switcher(s: &App, cx: &Cx) -> El<App> {
                 staged(
                     cx,
                     ThemeSwitcher::new("theme-switcher-demo", "Appearance", SCHEMES, choice)
-                        .on_change(|s: &mut App, _, c| s.style.scheme = c)
+                        .on_change(App::set_scheme)
                         .build(cx),
                     [readout(
                         cx,
@@ -78,13 +78,13 @@ pub fn theme_switcher(s: &App, cx: &Cx) -> El<App> {
                     .child(
                         ThemeSwitcher::new("theme-switcher-words", "Appearance", SCHEMES, choice)
                             .show_labels(true)
-                            .on_change(|s: &mut App, _, c| s.style.scheme = c)
+                            .on_change(App::set_scheme)
                             .build(cx),
                     )
                     .child(
                         ThemeSwitcher::new("theme-switcher-large", "Appearance", SCHEMES, choice)
                             .size(ButtonSize::Large)
-                            .on_change(|s: &mut App, _, c| s.style.scheme = c)
+                            .on_change(App::set_scheme)
                             .build(cx),
                     ),
             )
@@ -175,6 +175,7 @@ pub fn style_panel(s: &App, cx: &Cx) -> El<App> {
                 StylePanel::new("style-panel-demo", "Style", &s.style, |s: &mut App| {
                     &mut s.style
                 })
+                .on_change(App::keep_style)
                 .build(cx),
             )
             .description(
@@ -185,6 +186,7 @@ pub fn style_panel(s: &App, cx: &Cx) -> El<App> {
     .build(cx)"#,
             )
             .note("A change is written to the StyleSettings and the window gets the new themes at once.")
+            .note("on_change runs after each change: write the settings (to_string) to a file, and start with StyleSettings::read and install.")
             .note("StyleWords gives it the app's words; base gives it the app's own themes."),
         )
         .build(s, cx)
@@ -250,7 +252,8 @@ pub fn overlays(s: &App, cx: &Cx) -> Vec<El<App>> {
     let edge = EDGES[st.overlay_edge.min(EDGES.len() - 1)].1;
     let panel = StylePanel::new("style-overlay-panel", "Style", &s.style, |s: &mut App| {
         &mut s.style
-    });
+    })
+    .on_change(App::keep_style);
     StyleOverlay::new("style-overlay-sheet", "Style", panel)
         .edge(edge)
         .size(if edge == Edge::Bottom { 360.0 } else { 320.0 })

@@ -180,7 +180,7 @@ pub fn apple_keys() -> bool {
 }
 pub use chrome::{
     DEFAULT_INSET, Display, Inset, Limits, Material, MaterialRegion, Placement, Saved, TitleBar,
-    WindowInfo, place_saved,
+    WindowInfo, app_folder, place_saved,
 };
 pub use clipboard::{
     CLIPBOARD_FILES, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, html_to_text,

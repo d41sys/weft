@@ -334,8 +334,10 @@ fn is_valid_app_name(app: &str) -> bool {
     )
 }
 
-/// Where the saved places of the application's windows are kept.
-pub fn store_path(app: &str) -> Option<PathBuf> {
+/// The folder the application named `app` keeps its own files in, which may not be there yet:
+/// under Application Support (macOS), `%APPDATA%` (Windows) or `$XDG_STATE_HOME` (elsewhere).
+/// `None` when the system names no such place or `app` cannot be the name of a folder.
+pub fn app_folder(app: &str) -> Option<PathBuf> {
     if !is_valid_app_name(app) {
         return None;
     }
@@ -348,7 +350,12 @@ pub fn store_path(app: &str) -> Option<PathBuf> {
         .filter(|d| !d.is_empty())
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|h| Path::new(&h).join(".local/state")));
-    base.map(|b| b.join(app).join("windows.tsv"))
+    base.map(|b| b.join(app))
+}
+
+/// Where the saved places of the application's windows are kept.
+pub fn store_path(app: &str) -> Option<PathBuf> {
+    Some(app_folder(app)?.join("windows.tsv"))
 }
 
 /// The saved place of the window `name`, from the file at `path`.
