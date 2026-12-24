@@ -6,11 +6,10 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:modules
-settle
-
 # TransactionLedger: filter by status, select a row.
-press nav:/modules/transaction-ledger
+press nav:group:lists
+settle
+press nav:/lists/transaction-ledger
 settle
 expect page-transaction-ledger w > 600
 snapshot modules_blocks-transaction-ledger-light
@@ -24,7 +23,9 @@ settle
 expect ledger-note text = "Selected tx-103"
 
 # StatusBar: an item with a handler is a button.
-press nav:/modules/status-bar
+press nav:group:app-screens
+settle
+press nav:/app-screens/status-bar
 settle
 expect page-status-bar w > 600
 snapshot modules_blocks-status-bar-light
@@ -33,14 +34,14 @@ press statusbar-branch
 settle
 expect statusbar-note text = "Branch: main"
 
-press nav:/modules/window-titlebar
+press nav:/app-screens/window-titlebar
 settle
 expect page-window-titlebar w > 600
 expect titlebar h > 20
 snapshot modules_blocks-window-titlebar-light
 
 # SettingsBlocks: a change shows the save bar; saving hides it.
-press nav:/modules/settings-blocks
+press nav:/app-screens/settings-blocks
 settle
 expect page-settings-blocks w > 600
 snapshot modules_blocks-settings-blocks-light

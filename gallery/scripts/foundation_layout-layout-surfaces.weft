@@ -6,11 +6,10 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:surfaces
-settle
-
 # Card: a pressable card is one button; a selected card is the chosen one of a set.
-press nav:/surfaces/card
+press nav:group:layout
+settle
+press nav:/layout/card
 settle
 expect page-card w > 600
 expect-a11y card-press role = button
@@ -52,7 +51,7 @@ scroll content-scroll -760
 settle
 
 # Background: the layers with and without their mask.
-press nav:/surfaces/background
+press nav:/layout/background
 settle
 expect page-background w > 600
 expect background-dots w = 360
@@ -81,7 +80,7 @@ scroll content-scroll -700
 settle
 
 # Fade: on each edge of a box that scrolls.
-press nav:/surfaces/fade
+press nav:/layout/fade
 settle
 expect page-fade w > 600
 expect fade-readout text = "Fade::new(FadeEdge::Bottom)"
@@ -93,7 +92,9 @@ press fade-edge:1
 settle
 
 # Banner: a warning or a danger is an alert, the rest a status; the action and the close button.
-press nav:/surfaces/banner
+press nav:group:status
+settle
+press nav:/status/banner
 settle
 expect page-banner w > 600
 expect-a11y banner-danger role = alert
@@ -115,7 +116,9 @@ expect banner-note text = "Shown again"
 snapshot foundation_layout-banner-light
 
 # Book: a leaf turns forward and back.
-press nav:/surfaces/book
+press nav:group:motion
+settle
+press nav:/motion/book
 settle
 expect page-book w > 600
 expect book-readout text = "Spread 1 of 3"
@@ -130,7 +133,7 @@ settle
 expect book-readout text = "Spread 1 of 3"
 
 # Accordion: several open at once, or one at a time.
-press nav:/surfaces/accordion
+press nav:/layout/accordion
 settle
 expect page-accordion w > 600
 expect accordion-faq:install:body h > 10
@@ -151,7 +154,7 @@ expect-a11y accordion-single:monthly:header states contains collapsed
 snapshot foundation_layout-accordion-light
 
 # Collapsible and Disclosure: open and close, disabled does nothing.
-press nav:/surfaces/collapsible
+press nav:/layout/collapsible
 settle
 expect page-collapsible w > 600
 expect-a11y collapsible-basic:header role = button

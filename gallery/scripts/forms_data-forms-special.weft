@@ -7,11 +7,10 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:form-controls
-settle
-
 # PasswordStrength: the meter follows the password.
-press nav:/form-controls/password-strength
+press nav:group:text-fields
+settle
+press nav:/text-fields/password-strength
 settle
 expect page-password-strength w > 600
 expect password-strength-readout text = "Strength: Weak"
@@ -22,7 +21,7 @@ expect password-strength-readout text = "Strength: Strong"
 snapshot forms_data-password-strength-light
 
 # ShortcutRecorder: a press arms it, a chord is recorded.
-press nav:/form-controls/shortcut-recorder
+press nav:/text-fields/shortcut-recorder
 settle
 expect page-shortcut-recorder w > 600
 focus shortcut-recorder-palette
@@ -34,7 +33,7 @@ expect shortcut-recorder-readout text = "⌘ + K"
 snapshot forms_data-shortcut-recorder-light
 
 # SignaturePad: a drag draws a stroke; Undo takes it back.
-press nav:/form-controls/signature-pad
+press nav:/text-fields/signature-pad
 settle
 expect page-signature-pad w > 600
 drag 340 300 520 330
@@ -46,7 +45,9 @@ settle
 expect signature-pad-readout text = "Not signed"
 
 # FileDropzone: a drop queues the file; a remove button takes one out; Browse opens a panel.
-press nav:/form-controls/file-dropzone
+press nav:group:media
+settle
+press nav:/media/file-dropzone
 settle
 expect page-file-dropzone w > 600
 drop 500 320 /tmp/report.pdf
@@ -57,7 +58,9 @@ settle
 expect file-dropzone-readout text = "2 files"
 snapshot forms_data-file-dropzone-light
 
-press nav:/form-controls/alignment-matrix
+press nav:group:choices
+settle
+press nav:/choices/alignment-matrix
 settle
 expect page-alignment-matrix w > 600
 press alignment-matrix-anchor:2-0
@@ -66,7 +69,7 @@ expect alignment-matrix-big:2-0 checked = true
 snapshot forms_data-alignment-matrix-light
 
 # Transfer: check an item on the left, move it right.
-press nav:/form-controls/transfer
+press nav:/choices/transfer
 settle
 expect page-transfer w > 600
 press transfer-team:left:grace
@@ -77,7 +80,7 @@ expect transfer-readout text = "2 on the team"
 snapshot forms_data-transfer-light
 
 # SortableList: the down button moves a row.
-press nav:/form-controls/sortable-list
+press nav:/choices/sortable-list
 settle
 expect page-sortable-list w > 600
 press sortable-list-steps:draft:down

@@ -7,11 +7,10 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:content
-settle
-
 # Heading, with its code shown and hidden.
-press nav:/content/heading
+press nav:group:text
+settle
+press nav:/text/heading
 settle
 expect page-heading w > 600
 snapshot foundation_layout-heading-light
@@ -22,13 +21,13 @@ press heading-sizes:code:header
 settle
 expect-missing heading-sizes:code:block
 
-press nav:/content/text
+press nav:/text/text
 settle
 expect page-text w > 600
 snapshot foundation_layout-text-light
 
 # BlockQuote: the source link runs the app's handler.
-press nav:/content/block-quote
+press nav:/text/block-quote
 settle
 expect page-block-quote w > 600
 expect block-quote-note text = "Source not opened yet"
@@ -65,18 +64,20 @@ settle
 scroll content-scroll -1500
 settle
 
-press nav:/content/inline-code
+press nav:/text/inline-code
 settle
 expect page-inline-code w > 600
 snapshot foundation_layout-inline-code-light
 
-press nav:/content/kbd
+press nav:/text/kbd
 settle
 expect page-kbd w > 600
 snapshot foundation_layout-kbd-light
 
 # List: a press picks a row.
-press nav:/content/list
+press nav:group:lists
+settle
+press nav:/lists/list
 settle
 expect page-list w > 600
 expect list-pick-note text = "Picked: Assistant"
@@ -86,12 +87,12 @@ expect list-pick-note text = "Picked: Terminal"
 expect-a11y list-pick-list:p1 states contains selected
 snapshot foundation_layout-list-light
 
-press nav:/content/description-list
+press nav:/lists/description-list
 settle
 expect page-description-list w > 600
 snapshot foundation_layout-description-list-light
 
-press nav:/content/timeline
+press nav:/lists/timeline
 settle
 expect page-timeline w > 600
 # Every style keys its entries `<key>:<i>`; the horizontal one sets them side by side.
@@ -126,13 +127,15 @@ settle
 scroll content-scroll -2200
 settle
 
-press nav:/content/note
+press nav:group:editors
+settle
+press nav:/editors/note
 settle
 expect page-note w > 600
 snapshot foundation_layout-note-light
 
 # Spoiler: a press shows the secret, another hides it.
-press nav:/content/spoiler
+press nav:/text/spoiler
 settle
 expect page-spoiler w > 600
 expect-a11y spoiler-key-pill name = "API key"

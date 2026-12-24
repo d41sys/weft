@@ -6,18 +6,18 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:blocks
-settle
 # quote-card
 size 1100 900
-press nav:/blocks/quote-card
+press nav:group:page-sections
+settle
+press nav:/page-sections/quote-card
 settle
 expect page-quote-card w > 500
 snapshot library-quote-card-light
 
 # quote-carousel
 size 1100 900
-press nav:/blocks/quote-carousel
+press nav:/page-sections/quote-carousel
 settle
 expect page-quote-carousel w > 500
 snapshot library-quote-carousel-light
@@ -28,7 +28,7 @@ expect quote-carousel-note text = "Showing quote 2"
 
 # quote-wall
 size 1100 900
-press nav:/blocks/quote-wall
+press nav:/page-sections/quote-wall
 settle
 expect page-quote-wall w > 500
 snapshot library-quote-wall-light
@@ -36,7 +36,9 @@ tick 3000
 
 # review-score
 size 1100 900
-press nav:/blocks/review-score
+press nav:group:commerce
+settle
+press nav:/commerce/review-score
 settle
 expect page-review-score w > 500
 snapshot library-review-score-light
@@ -47,7 +49,7 @@ expect review-score-note text = "Only 4 star reviews"
 
 # review-card
 size 1100 900
-press nav:/blocks/review-card
+press nav:/commerce/review-card
 settle
 expect page-review-card w > 500
 snapshot library-review-card-light
@@ -57,7 +59,7 @@ expect review-a:helpful label = "Helpful (13)"
 
 # product-card
 size 1100 900
-press nav:/blocks/product-card
+press nav:/commerce/product-card
 settle
 expect page-product-card w > 500
 snapshot library-product-card-light
@@ -81,7 +83,7 @@ dark off
 
 # product-gallery
 size 1100 900
-press nav:/blocks/product-gallery
+press nav:/commerce/product-gallery
 settle
 expect page-product-gallery w > 500
 snapshot library-product-gallery-light
@@ -95,7 +97,7 @@ snapshot library-product-gallery-zoom
 
 # cart-list
 size 1100 900
-press nav:/blocks/cart-list
+press nav:/commerce/cart-list
 settle
 expect page-cart-list w > 500
 snapshot library-cart-list-light
@@ -106,14 +108,14 @@ expect cart-list-note text = "Removed vase"
 
 # order-summary
 size 1100 900
-press nav:/blocks/order-summary
+press nav:/commerce/order-summary
 settle
 expect page-order-summary w > 500
 snapshot library-order-summary-light
 
 # plan-card
 size 1100 900
-press nav:/blocks/plan-card
+press nav:/commerce/plan-card
 settle
 expect page-plan-card w > 500
 snapshot library-plan-card-light
@@ -129,7 +131,7 @@ dark off
 
 # stock-level
 size 1100 900
-press nav:/blocks/stock-level
+press nav:/commerce/stock-level
 settle
 expect page-stock-level w > 500
 snapshot library-stock-level-light
@@ -142,7 +144,7 @@ expect stock-few:fill w = 0
 
 # sale-countdown
 size 1100 900
-press nav:/blocks/sale-countdown
+press nav:/commerce/sale-countdown
 settle
 expect page-sale-countdown w > 500
 snapshot library-sale-countdown-light
@@ -150,7 +152,7 @@ tick 2100
 
 # payment-card
 size 1100 1100
-press nav:/blocks/payment-card
+press nav:/commerce/payment-card
 settle
 expect page-payment-card w > 500
 snapshot library-payment-card-light
@@ -165,7 +167,7 @@ dark off
 
 # payment-methods
 size 1100 900
-press nav:/blocks/payment-methods
+press nav:/commerce/payment-methods
 settle
 expect page-payment-methods w > 500
 snapshot library-payment-methods-light
@@ -176,7 +178,7 @@ expect payment-methods-note text = "Paying by bank"
 
 # checkout-steps
 size 1100 900
-press nav:/blocks/checkout-steps
+press nav:/commerce/checkout-steps
 settle
 expect page-checkout-steps w > 500
 snapshot library-checkout-steps-light
@@ -188,7 +190,7 @@ snapshot library-checkout-steps-after
 
 # order-tracker
 size 1100 1000
-press nav:/blocks/order-tracker
+press nav:/commerce/order-tracker
 settle
 expect page-order-tracker w > 500
 snapshot library-order-tracker-light
@@ -199,7 +201,7 @@ expect track:check:2 w > 10
 
 # receipt
 size 1100 1000
-press nav:/blocks/receipt
+press nav:/commerce/receipt
 settle
 expect page-receipt w > 500
 snapshot library-receipt-light
@@ -215,7 +217,7 @@ dark off
 
 # coupon
 size 1100 900
-press nav:/blocks/coupon
+press nav:/commerce/coupon
 settle
 expect page-coupon w > 500
 snapshot library-coupon-light
@@ -226,28 +228,28 @@ expect coupon-note text = "Copied SPRING-20"
 
 # gift-card
 size 1100 900
-press nav:/blocks/gift-card
+press nav:/commerce/gift-card
 settle
 expect page-gift-card w > 500
 snapshot library-gift-card-light
 
 # ticket-stub
 size 1100 900
-press nav:/blocks/ticket-stub
+press nav:/commerce/ticket-stub
 settle
 expect page-ticket-stub w > 500
 snapshot library-ticket-stub-light
 
 # boarding-pass
 size 1100 900
-press nav:/blocks/boarding-pass
+press nav:/commerce/boarding-pass
 settle
 expect page-boarding-pass w > 500
 snapshot library-boarding-pass-light
 
 # faq-block
 size 1100 900
-press nav:/blocks/faq-block
+press nav:/page-sections/faq-block
 settle
 expect page-faq-block w > 500
 snapshot library-faq-block-light
@@ -258,14 +260,14 @@ expect faq:list:seats:wrap h > 20
 
 # steps-block
 size 1100 900
-press nav:/blocks/steps-block
+press nav:/page-sections/steps-block
 settle
 expect page-steps-block w > 500
 snapshot library-steps-block-light
 
 # announcement-bar
 size 1100 900
-press nav:/blocks/announcement-bar
+press nav:/page-sections/announcement-bar
 settle
 expect page-announcement-bar w > 500
 snapshot library-announcement-bar-light
@@ -281,7 +283,7 @@ snapshot library-announcement-bar-gone
 
 # newsletter-form
 size 1100 900
-press nav:/blocks/newsletter-form
+press nav:/page-sections/newsletter-form
 settle
 expect page-newsletter-form w > 500
 snapshot library-newsletter-form-light
@@ -292,21 +294,25 @@ snapshot library-newsletter-form-refused
 
 # team-grid
 size 1100 900
-press nav:/blocks/team-grid
+press nav:group:people
+settle
+press nav:/people/team-grid
 settle
 expect page-team-grid w > 500
 snapshot library-team-grid-light
 
 # stats-band
 size 1100 900
-press nav:/blocks/stats-band
+press nav:group:figures
+settle
+press nav:/figures/stats-band
 settle
 expect page-stats-band w > 500
 snapshot library-stats-band-light
 
 # metric-grid
 size 1100 900
-press nav:/blocks/metric-grid
+press nav:/figures/metric-grid
 settle
 expect page-metric-grid w > 500
 snapshot library-metric-grid-light
@@ -317,7 +323,9 @@ expect metric-grid-note text = "Chose orders"
 
 # activity-feed
 size 1100 1000
-press nav:/blocks/activity-feed
+press nav:group:lists
+settle
+press nav:/lists/activity-feed
 settle
 expect page-activity-feed w > 500
 snapshot library-activity-feed-light
@@ -328,7 +336,9 @@ expect activity-feed-note text = "A task was closed"
 
 # onboarding-checklist
 size 1100 900
-press nav:/blocks/onboarding-checklist
+press nav:group:app-screens
+settle
+press nav:/app-screens/onboarding-checklist
 settle
 expect page-onboarding-checklist w > 500
 snapshot library-onboarding-checklist-light
@@ -340,14 +350,14 @@ snapshot library-onboarding-checklist-after
 
 # profile-header
 size 1100 900
-press nav:/blocks/profile-header
+press nav:/people/profile-header
 settle
 expect page-profile-header w > 500
 snapshot library-profile-header-light
 
 # invite-block
 size 1100 900
-press nav:/blocks/invite-block
+press nav:/people/invite-block
 settle
 expect page-invite-block w > 500
 snapshot library-invite-block-light
@@ -356,11 +366,11 @@ tick 900
 settle
 expect invite-block-note text = "Revoked sam@example.org"
 
-press nav:group:modules
-settle
 # voice-orb
 size 1100 1100
-press nav:/modules/voice-orb
+press nav:group:chat-ai
+settle
+press nav:/chat-ai/voice-orb
 settle
 expect page-voice-orb w > 500
 snapshot library-voice-orb-light
@@ -377,7 +387,7 @@ dark off
 
 # answer-actions
 size 1100 900
-press nav:/modules/answer-actions
+press nav:/chat-ai/answer-actions
 settle
 expect page-answer-actions w > 500
 snapshot library-answer-actions-light
@@ -388,7 +398,7 @@ expect answer-actions-note text = "Rated good"
 
 # source-stack
 size 1100 900
-press nav:/modules/source-stack
+press nav:/chat-ai/source-stack
 settle
 expect page-source-stack w > 500
 snapshot library-source-stack-light
@@ -400,7 +410,7 @@ snapshot library-source-stack-open
 
 # model-picker
 size 1100 900
-press nav:/modules/model-picker
+press nav:/chat-ai/model-picker
 settle
 expect page-model-picker w > 500
 snapshot library-model-picker-light
@@ -415,14 +425,14 @@ expect model-picker-note text = "Using deep"
 
 # context-gauge
 size 1100 900
-press nav:/modules/context-gauge
+press nav:/chat-ai/context-gauge
 settle
 expect page-context-gauge w > 500
 snapshot library-context-gauge-light
 
 # prompt-suggestions
 size 1100 900
-press nav:/modules/prompt-suggestions
+press nav:/chat-ai/prompt-suggestions
 settle
 expect page-prompt-suggestions w > 500
 snapshot library-prompt-suggestions-light
@@ -433,7 +443,7 @@ expect prompt-suggestions-note text = "Draft a reply"
 
 # agent-steps
 size 1100 900
-press nav:/modules/agent-steps
+press nav:/chat-ai/agent-steps
 settle
 expect page-agent-steps w > 500
 snapshot library-agent-steps-light
@@ -444,7 +454,9 @@ expect agent-steps-note text = "Checks run again"
 
 # diff-summary
 size 1100 900
-press nav:/modules/diff-summary
+press nav:group:developer
+settle
+press nav:/developer/diff-summary
 settle
 expect page-diff-summary w > 500
 snapshot library-diff-summary-light
@@ -455,7 +467,7 @@ expect diff-summary-note text = "Opened file 1"
 
 # approval-card
 size 1100 900
-press nav:/modules/approval-card
+press nav:/chat-ai/approval-card
 settle
 expect page-approval-card w > 500
 snapshot library-approval-card-light
@@ -466,7 +478,7 @@ expect approval-card-note text = "Once"
 
 # Narrow: the parts that fold.
 size 1100 900
-press nav:/blocks/quote-carousel
+press nav:/page-sections/quote-carousel
 settle
 size 460 1100
 tick 600
@@ -474,7 +486,7 @@ settle
 snapshot library-quote-carousel-narrow
 
 size 1100 900
-press nav:/blocks/quote-wall
+press nav:/page-sections/quote-wall
 settle
 size 460 1100
 tick 600
@@ -482,7 +494,7 @@ settle
 snapshot library-quote-wall-narrow
 
 size 1100 900
-press nav:/blocks/review-score
+press nav:/commerce/review-score
 settle
 size 460 1100
 tick 600
@@ -490,7 +502,7 @@ settle
 snapshot library-review-score-narrow
 
 size 1100 900
-press nav:/blocks/product-card
+press nav:/commerce/product-card
 settle
 size 460 1100
 tick 600
@@ -498,7 +510,7 @@ settle
 snapshot library-product-card-narrow
 
 size 1100 900
-press nav:/blocks/cart-list
+press nav:/commerce/cart-list
 settle
 size 460 1100
 tick 600
@@ -506,7 +518,7 @@ settle
 snapshot library-cart-list-narrow
 
 size 1100 900
-press nav:/blocks/plan-card
+press nav:/commerce/plan-card
 settle
 size 460 1100
 tick 600
@@ -514,7 +526,7 @@ settle
 snapshot library-plan-card-narrow
 
 size 1100 900
-press nav:/blocks/payment-card
+press nav:/commerce/payment-card
 settle
 size 460 1100
 tick 600
@@ -522,7 +534,7 @@ settle
 snapshot library-payment-card-narrow
 
 size 1100 900
-press nav:/blocks/checkout-steps
+press nav:/commerce/checkout-steps
 settle
 size 460 1100
 tick 600
@@ -530,7 +542,7 @@ settle
 snapshot library-checkout-steps-narrow
 
 size 1100 900
-press nav:/blocks/order-tracker
+press nav:/commerce/order-tracker
 settle
 size 460 1100
 tick 600
@@ -538,7 +550,7 @@ settle
 snapshot library-order-tracker-narrow
 
 size 1100 900
-press nav:/blocks/boarding-pass
+press nav:/commerce/boarding-pass
 settle
 size 460 1100
 tick 600
@@ -546,7 +558,7 @@ settle
 snapshot library-boarding-pass-narrow
 
 size 1100 900
-press nav:/blocks/ticket-stub
+press nav:/commerce/ticket-stub
 settle
 size 460 1100
 tick 600
@@ -554,7 +566,7 @@ settle
 snapshot library-ticket-stub-narrow
 
 size 1100 900
-press nav:/blocks/faq-block
+press nav:/page-sections/faq-block
 settle
 size 460 1100
 tick 600
@@ -562,7 +574,7 @@ settle
 snapshot library-faq-block-narrow
 
 size 1100 900
-press nav:/blocks/steps-block
+press nav:/page-sections/steps-block
 settle
 size 460 1100
 tick 600
@@ -570,7 +582,7 @@ settle
 snapshot library-steps-block-narrow
 
 size 1100 900
-press nav:/blocks/announcement-bar
+press nav:/page-sections/announcement-bar
 settle
 size 460 1100
 tick 600
@@ -578,7 +590,7 @@ settle
 snapshot library-announcement-bar-narrow
 
 size 1100 900
-press nav:/blocks/newsletter-form
+press nav:/page-sections/newsletter-form
 settle
 size 460 1100
 tick 600
@@ -586,7 +598,7 @@ settle
 snapshot library-newsletter-form-narrow
 
 size 1100 900
-press nav:/blocks/team-grid
+press nav:/people/team-grid
 settle
 size 460 1100
 tick 600
@@ -594,7 +606,7 @@ settle
 snapshot library-team-grid-narrow
 
 size 1100 900
-press nav:/blocks/stats-band
+press nav:/figures/stats-band
 settle
 size 460 1100
 tick 600
@@ -602,7 +614,7 @@ settle
 snapshot library-stats-band-narrow
 
 size 1100 900
-press nav:/blocks/metric-grid
+press nav:/figures/metric-grid
 settle
 size 460 1100
 tick 600
@@ -610,7 +622,7 @@ settle
 snapshot library-metric-grid-narrow
 
 size 1100 900
-press nav:/blocks/activity-feed
+press nav:/lists/activity-feed
 settle
 size 460 1100
 tick 600
@@ -618,7 +630,7 @@ settle
 snapshot library-activity-feed-narrow
 
 size 1100 900
-press nav:/blocks/invite-block
+press nav:/people/invite-block
 settle
 size 460 1100
 tick 600
@@ -626,7 +638,7 @@ settle
 snapshot library-invite-block-narrow
 
 size 1100 900
-press nav:/blocks/profile-header
+press nav:/people/profile-header
 settle
 size 460 1100
 tick 600
@@ -635,7 +647,7 @@ snapshot library-profile-header-narrow
 
 size 1100 900
 size 1100 900
-press nav:/modules/agent-steps
+press nav:/chat-ai/agent-steps
 settle
 size 460 1100
 tick 600
@@ -643,7 +655,7 @@ settle
 snapshot library-agent-steps-narrow
 
 size 1100 900
-press nav:/modules/approval-card
+press nav:/chat-ai/approval-card
 settle
 size 460 1100
 tick 600
@@ -651,7 +663,7 @@ settle
 snapshot library-approval-card-narrow
 
 size 1100 900
-press nav:/modules/diff-summary
+press nav:/developer/diff-summary
 settle
 size 460 1100
 tick 600

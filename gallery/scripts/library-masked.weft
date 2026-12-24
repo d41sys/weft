@@ -8,10 +8,9 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:form-controls
+press nav:group:text-fields
 settle
-
-press nav:/form-controls/masked-input
+press nav:/text-fields/masked-input
 settle
 expect page-masked-input w > 600
 focus masked-date:input
@@ -33,7 +32,7 @@ settle
 expect masked-input-note text = "Booked for 23/12/2026"
 snapshot library-masked-input-light
 
-press nav:/form-controls/card-field
+press nav:/text-fields/card-field
 settle
 expect page-card-field w > 600
 snapshot library-card-field-empty-light
@@ -58,7 +57,7 @@ settle
 snapshot library-card-field-dark
 dark off
 
-press nav:/form-controls/phone-field
+press nav:/text-fields/phone-field
 settle
 expect page-phone-field w > 600
 focus phone:input
@@ -73,7 +72,7 @@ snapshot library-phone-field-list-light
 key Escape
 settle
 
-press nav:/form-controls/iban-field
+press nav:/text-fields/iban-field
 settle
 expect page-iban-field w > 600
 focus iban:input
@@ -86,7 +85,7 @@ settle
 expect iban-field-note text = "Account added"
 snapshot library-iban-field-light
 
-press nav:/form-controls/address-field
+press nav:/text-fields/address-field
 settle
 expect page-address-field w > 600
 focus address-v4:input
@@ -102,7 +101,7 @@ settle
 snapshot library-address-field-dark
 dark off
 
-press nav:/form-controls/unit-input
+press nav:/text-fields/unit-input
 settle
 expect page-unit-input w > 600
 press unit-size:unit
@@ -110,7 +109,7 @@ settle
 expect unit-input-note text = "Width 7.5 percent"
 snapshot library-unit-input-light
 
-press nav:/form-controls/scrub-number
+press nav:/text-fields/scrub-number
 settle
 expect page-scrub-number w > 600
 focus scrub-x:field
@@ -123,7 +122,7 @@ settle
 snapshot library-scrub-number-dark
 dark off
 
-press nav:/form-controls/auto-width-input
+press nav:/text-fields/auto-width-input
 settle
 expect page-auto-width-input w > 600
 focus auto-title:input
@@ -135,7 +134,7 @@ expect auto-width-input-note text = "Renamed to Quarterly planning notes"
 expect auto-title w > 150
 snapshot library-auto-width-input-light
 
-press nav:/form-controls/expanding-search
+press nav:/text-fields/expanding-search
 settle
 expect page-expanding-search w > 600
 snapshot library-expanding-search-closed-light
@@ -151,7 +150,7 @@ settle
 snapshot library-expanding-search-dark
 dark off
 
-press nav:/form-controls/token-input
+press nav:/text-fields/token-input
 settle
 expect page-token-input w > 600
 focus subject:input
@@ -165,7 +164,7 @@ key Enter
 settle
 snapshot library-token-input-light
 
-press nav:/form-controls/limited-text-area
+press nav:/text-fields/limited-text-area
 settle
 expect page-limited-text-area w > 600
 focus bio:area

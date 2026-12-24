@@ -6,10 +6,9 @@ size 1100 900
 scale 1
 a11y on
 
+# Scroller: the arrows page the strip; the marquee is paused before its picture.
 press nav:group:scrolling
 settle
-
-# Scroller: the arrows page the strip; the marquee is paused before its picture.
 press nav:/scrolling/scroller
 settle
 expect page-scroller w > 600

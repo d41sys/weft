@@ -8,8 +8,8 @@ generic @0,0,1100,900
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,680
-   navigation #nav @21,133,230,1426 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,940
+   navigation #nav @21,133,230,1686 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -18,117 +18,153 @@ generic @0,0,1100,900
      text @31,177,188,16 t="Layout"
      image @227,178,14,14 deco
     generic #nav:group:layout:wrap @21,203,230,0
-    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
-     text @31,213,188,16 t="Surfaces"
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
      image @227,214,14,14 deco
-    generic #nav:group:surfaces:wrap @21,239,230,0
-    button #nav:group:content @21,241,230,32 lb="Content" tab
-     text @31,249,188,16 t="Content"
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
      image @227,250,14,14 deco
-    generic #nav:group:content:wrap @21,275,230,0
-    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
-     text @31,285,188,16 t="Navigation"
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
      image @227,286,14,14 deco
-    generic #nav:group:navigation:wrap @21,311,230,0
-    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
-     text @31,321,188,16 t="Overlays"
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
      image @227,322,14,14 deco
-    generic #nav:group:overlays:wrap @21,347,230,0
-    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
-     text @31,357,188,16 t="Status & feedback"
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
      image @227,358,14,14 deco
-    generic #nav:group:status:wrap @21,383,230,0
-    button #nav:group:identity @21,385,230,32 lb="Identity" tab
-     text @31,393,188,16 t="Identity"
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
      image @227,394,14,14 deco
-    generic #nav:group:identity:wrap @21,419,230,0
-    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
-     text @31,429,188,16 t="Scrolling"
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
      image @227,430,14,14 deco
-    generic #nav:group:scrolling:wrap @21,455,230,780
-     generic #nav:group:scrolling:body @21,455,230,780
-      link #nav:/scrolling/scroller @21,455,230,32 lb="Scroller" tab
-       text @47,463,194,16 t="Scroller"
-      link #nav:/scrolling/carousel @21,489,230,32 lb="Carousel" tab
-       text @47,497,194,16 t="Carousel"
-      link #nav:/scrolling/marquee @21,523,230,32 lb="Marquee" tab
-       text @47,531,194,16 t="Marquee"
-      link #nav:/scrolling/infinite-scroll @21,557,230,32 lb="InfiniteScroll" tab
-       text @47,565,194,16 t="InfiniteScroll"
-      link #nav:/scrolling/scroll-lock @21,591,230,32 lb="ScrollLock" tab
-       text @47,599,194,16 t="ScrollLock"
-      link #nav:/scrolling/scroll-bar @21,625,230,32 lb="ScrollBar" tab
-       text @47,633,194,16 t="ScrollBar"
-      link #nav:/scrolling/scroll-progress @21,659,230,32 lb="ScrollProgress" tab
-       text @47,667,194,16 t="ScrollProgress"
-      link #nav:/scrolling/ring3d @21,693,230,32 lb="Ring3d" tab
-       text @47,701,194,16 t="Ring3d"
-      link #nav:/scrolling/cover-flow @21,727,230,32 lb="CoverFlow" tab
-       text @47,735,194,16 t="CoverFlow"
-      link #nav:/scrolling/helix3d @21,761,230,32 lb="Helix3d" tab
-       text @47,769,194,16 t="Helix3d"
-      link #nav:/scrolling/corridor @21,795,230,32 lb="Corridor" tab
-       text @47,803,194,16 t="Corridor"
-      link #nav:/scrolling/wall3d @21,829,230,32 lb="Wall3d" tab
-       text @47,837,194,16 t="Wall3d"
-      link #nav:/scrolling/panorama-view @21,863,230,32 lb="PanoramaView" tab
-       text @47,871,194,16 t="PanoramaView"
-      link #nav:/scrolling/pull-to-refresh @21,897,230,32 lb="PullToRefresh" tab
-       text @47,905,194,16 t="PullToRefresh"
-      link #nav:/scrolling/sticky-stack @21,931,230,32 lb="StickyStack" tab
-       text @47,939,194,16 t="StickyStack"
-      link #nav:/scrolling/section-stack @21,965,230,32 lb="SectionStack" tab
-       text @47,973,194,16 t="SectionStack"
-      link #nav:/scrolling/parallax-layers @21,999,230,32 lb="ParallaxLayers" tab
-       text @47,1007,194,16 t="ParallaxLayers"
-      link #nav:/scrolling/zoom-reveal @21,1033,230,32 lb="ZoomReveal" tab
-       text @47,1041,194,16 t="ZoomReveal"
-      link #nav:/scrolling/footer-reveal @21,1067,230,32 lb="FooterReveal" tab
-       text @47,1075,194,16 t="FooterReveal"
-      link #nav:/scrolling/scroll-story @21,1101,230,32 lb="ScrollStory" tab
-       text @47,1109,194,16 t="ScrollStory"
-      link #nav:/scrolling/scroll-timeline @21,1135,230,32 lb="ScrollTimeline" tab
-       text @47,1143,194,16 t="ScrollTimeline"
-      link #nav:/scrolling/back-to-top @21,1169,230,32 lb="BackToTop" tab
-       text @47,1177,194,16 t="BackToTop"
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
+     image @227,682,14,14 deco
+    generic #nav:group:charts:wrap @21,707,230,0
+    button #nav:group:media @21,709,230,32 lb="Media & files" tab
+     text @31,717,188,16 t="Media & files"
+     image @227,718,14,14 deco
+    generic #nav:group:media:wrap @21,743,230,0
+    button #nav:group:people @21,745,230,32 lb="People & social" tab
+     text @31,753,188,16 t="People & social"
+     image @227,754,14,14 deco
+    generic #nav:group:people:wrap @21,779,230,0
+    button #nav:group:chat-ai @21,781,230,32 lb="Chat & AI" tab
+     text @31,789,188,16 t="Chat & AI"
+     image @227,790,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,815,230,0
+    button #nav:group:developer @21,817,230,32 lb="Developer tools" tab
+     text @31,825,188,16 t="Developer tools"
+     image @227,826,14,14 deco
+    generic #nav:group:developer:wrap @21,851,230,0
+    button #nav:group:editors @21,853,230,32 lb="Editors & maps" tab
+     text @31,861,188,16 t="Editors & maps"
+     image @227,862,14,14 deco
+    generic #nav:group:editors:wrap @21,887,230,0
+    button #nav:group:commerce @21,889,230,32 lb="Commerce" tab
+     text @31,897,188,16 t="Commerce"
+     image @227,898,14,14 deco
+    generic #nav:group:commerce:wrap @21,923,230,0
+    button #nav:group:page-sections @21,925,230,32 lb="Page sections" tab
+     text @31,933,188,16 t="Page sections"
+     image @227,934,14,14 deco
+    generic #nav:group:page-sections:wrap @21,959,230,0
+    button #nav:group:app-screens @21,961,230,32 lb="App screens" tab
+     text @31,969,188,16 t="App screens"
+     image @227,970,14,14 deco
+    generic #nav:group:app-screens:wrap @21,995,230,0
+    button #nav:group:devices @21,997,230,32 lb="Devices" tab
+     text @31,1005,188,16 t="Devices"
+     image @227,1006,14,14 deco
+    generic #nav:group:devices:wrap @21,1031,230,0
+    button #nav:group:scrolling @21,1033,230,32 lb="Scrolling" tab
+     text @31,1041,188,16 t="Scrolling"
+     image @227,1042,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1067,230,644
+     generic #nav:group:scrolling:body @21,1067,230,644
+      link #nav:/scrolling/scroller @21,1067,230,32 lb="Scroller" tab
+       text @47,1075,194,16 t="Scroller"
+      link #nav:/scrolling/carousel @21,1101,230,32 lb="Carousel" tab
+       text @47,1109,194,16 t="Carousel"
+      link #nav:/scrolling/marquee @21,1135,230,32 lb="Marquee" tab
+       text @47,1143,194,16 t="Marquee"
+      link #nav:/scrolling/infinite-scroll @21,1169,230,32 lb="InfiniteScroll" tab
+       text @47,1177,194,16 t="InfiniteScroll"
       link #nav:/scrolling/infinite-loader @21,1203,230,32 lb="InfiniteLoader" tab
        text @47,1211,194,16 t="InfiniteLoader"
-    button #nav:group:motion @21,1237,230,32 lb="Motion" tab
-     text @31,1245,188,16 t="Motion"
-     image @227,1246,14,14 deco
-    generic #nav:group:motion:wrap @21,1271,230,0
-    button #nav:group:theming @21,1273,230,32 lb="Theming" tab
-     text @31,1281,188,16 t="Theming"
-     image @227,1282,14,14 deco
-    generic #nav:group:theming:wrap @21,1307,230,0
-    button #nav:group:behaviour @21,1309,230,32 lb="Behaviour" tab
-     text @31,1317,188,16 t="Behaviour"
-     image @227,1318,14,14 deco
-    generic #nav:group:behaviour:wrap @21,1343,230,0
-    button #nav:group:form-controls @21,1345,230,32 lb="Form controls" tab
-     text @31,1353,188,16 t="Form controls"
-     image @227,1354,14,14 deco
-    generic #nav:group:form-controls:wrap @21,1379,230,0
-    button #nav:group:data @21,1381,230,32 lb="Data" tab
-     text @31,1389,188,16 t="Data"
-     image @227,1390,14,14 deco
-    generic #nav:group:data:wrap @21,1415,230,0
-    button #nav:group:effects @21,1417,230,32 lb="Effects" tab
-     text @31,1425,188,16 t="Effects"
-     image @227,1426,14,14 deco
-    generic #nav:group:effects:wrap @21,1451,230,0
-    button #nav:group:modules @21,1453,230,32 lb="Modules" tab
-     text @31,1461,188,16 t="Modules"
-     image @227,1462,14,14 deco
-    generic #nav:group:modules:wrap @21,1487,230,0
-    button #nav:group:blocks @21,1489,230,32 lb="Blocks" tab
-     text @31,1497,188,16 t="Blocks"
-     image @227,1498,14,14 deco
-    generic #nav:group:blocks:wrap @21,1523,230,0
-    button #nav:group:engine @21,1525,230,32 lb="Engine" tab
-     text @31,1533,188,16 t="Engine"
-     image @227,1534,14,14 deco
-    generic #nav:group:engine:wrap @21,1559,230,0
+      link #nav:/scrolling/pull-to-refresh @21,1237,230,32 lb="PullToRefresh" tab
+       text @47,1245,194,16 t="PullToRefresh"
+      link #nav:/scrolling/scroll-lock @21,1271,230,32 lb="ScrollLock" tab
+       text @47,1279,194,16 t="ScrollLock"
+      link #nav:/scrolling/scroll-bar @21,1305,230,32 lb="ScrollBar" tab
+       text @47,1313,194,16 t="ScrollBar"
+      link #nav:/scrolling/scroll-progress @21,1339,230,32 lb="ScrollProgress" tab
+       text @47,1347,194,16 t="ScrollProgress"
+      link #nav:/scrolling/scroll-to-top @21,1373,230,32 lb="ScrollToTop" tab
+       text @47,1381,194,16 t="ScrollToTop"
+      link #nav:/scrolling/back-to-top @21,1407,230,32 lb="BackToTop" tab
+       text @47,1415,194,16 t="BackToTop"
+      link #nav:/scrolling/reveal-fx @21,1441,230,32 lb="RevealFx" tab
+       text @47,1449,194,16 t="RevealFx"
+      link #nav:/scrolling/scroll-story @21,1475,230,32 lb="ScrollStory" tab
+       text @47,1483,194,16 t="ScrollStory"
+      link #nav:/scrolling/scroll-timeline @21,1509,230,32 lb="ScrollTimeline" tab
+       text @47,1517,194,16 t="ScrollTimeline"
+      link #nav:/scrolling/sticky-stack @21,1543,230,32 lb="StickyStack" tab
+       text @47,1551,194,16 t="StickyStack"
+      link #nav:/scrolling/section-stack @21,1577,230,32 lb="SectionStack" tab
+       text @47,1585,194,16 t="SectionStack"
+      link #nav:/scrolling/parallax-layers @21,1611,230,32 lb="ParallaxLayers" tab
+       text @47,1619,194,16 t="ParallaxLayers"
+      link #nav:/scrolling/zoom-reveal @21,1645,230,32 lb="ZoomReveal" tab
+       text @47,1653,194,16 t="ZoomReveal"
+      link #nav:/scrolling/footer-reveal @21,1679,230,32 lb="FooterReveal" tab
+       text @47,1687,194,16 t="FooterReveal"
+    button #nav:group:motion @21,1713,230,32 lb="Motion & 3D" tab
+     text @31,1721,188,16 t="Motion & 3D"
+     image @227,1722,14,14 deco
+    generic #nav:group:motion:wrap @21,1747,230,0
+    button #nav:group:effects @21,1749,230,32 lb="Effects" tab
+     text @31,1757,188,16 t="Effects"
+     image @227,1758,14,14 deco
+    generic #nav:group:effects:wrap @21,1783,230,0
+    button #nav:group:engine @21,1785,230,32 lb="Engine" tab
+     text @31,1793,188,16 t="Engine"
+     image @227,1794,14,14 deco
+    generic #nav:group:engine:wrap @21,1819,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Scrolling / Scroller"

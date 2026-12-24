@@ -7,10 +7,9 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:form-controls
+press nav:group:media
 settle
-
-press nav:/form-controls/image-cropper
+press nav:/media/image-cropper
 settle
 focus crop:frame
 key ArrowRight
@@ -27,7 +26,7 @@ snapshot library-image-cropper-dark
 dark off
 settle
 
-press nav:/form-controls/avatar-upload
+press nav:/media/avatar-upload
 settle
 snapshot library-avatar-upload-empty
 press face:choose
@@ -43,7 +42,7 @@ settle
 expect-a11y face:place name = "Profile picture"
 snapshot library-avatar-upload-light
 
-press nav:/form-controls/upload-queue
+press nav:/media/upload-queue
 settle
 press queue-step
 settle
@@ -58,10 +57,7 @@ snapshot library-upload-queue-dark
 dark off
 settle
 
-press nav:group:content
-settle
-
-press nav:/content/file-icon
+press nav:/media/file-icon
 settle
 snapshot library-file-icon-light
 dark on
@@ -70,7 +66,7 @@ snapshot library-file-icon-dark
 dark off
 settle
 
-press nav:/content/file-card
+press nav:/media/file-card
 settle
 press card-ready:face
 settle
@@ -82,14 +78,14 @@ snapshot library-file-card-dark
 dark off
 settle
 
-press nav:/content/attachment-list
+press nav:/media/attachment-list
 settle
 press att-rows:item:notes.md:remove
 settle
 expect attachment-list-note text = "Removed notes.md"
 snapshot library-attachment-list-light
 
-press nav:/content/folder-card
+press nav:/media/folder-card
 settle
 press dir-design
 settle
@@ -104,7 +100,9 @@ snapshot library-folder-card-dark
 dark off
 settle
 
-press nav:/content/generated-avatar
+press nav:group:people
+settle
+press nav:/people/generated-avatar
 settle
 snapshot library-generated-avatar-light
 scroll content-scroll 700
@@ -117,7 +115,7 @@ snapshot library-generated-avatar-dark
 dark off
 settle
 
-press nav:/content/presence-ring
+press nav:/people/presence-ring
 settle
 snapshot library-presence-ring-light
 dark on
@@ -129,27 +127,30 @@ press ring-a
 settle
 expect presence-ring-note text = "Opened the story"
 
-press nav:/content/avatar-with-badge
+press nav:/people/avatar-with-badge
 settle
 snapshot library-avatar-with-badge-light
 
-press nav:group:status
+press nav:group:figures
 settle
-
-press nav:/status/storage-bar
+press nav:/figures/storage-bar
 settle
 press storage:part:1
 settle
 expect-a11y storage:part:1 states contains checked
 snapshot library-storage-bar-light
 
-press nav:/status/notification-bell
+press nav:group:buttons
+settle
+press nav:/buttons/notification-bell
 settle
 press bell-more
 settle
 expect-a11y bell-live value = "3"
 snapshot library-notification-bell-light
 
+press nav:group:status
+settle
 press nav:/status/status-glyph
 settle
 press glyph-next
@@ -175,15 +176,15 @@ press new-again
 settle
 snapshot library-new-badge-light
 
-press nav:/status/verified-mark
+press nav:/people/verified-mark
 settle
 snapshot library-verified-mark-light
 
-press nav:/status/level-badge
+press nav:/people/level-badge
 settle
 snapshot library-level-badge-light
 
-press nav:/status/achievement-medal
+press nav:/people/achievement-medal
 settle
 snapshot library-achievement-medal-locked
 press medal-earn
@@ -196,7 +197,9 @@ snapshot library-achievement-medal-dark
 dark off
 settle
 
-press nav:/status/seal
+press nav:group:effects
+settle
+press nav:/effects/seal
 settle
 snapshot library-seal-light
 dark on
@@ -205,7 +208,7 @@ snapshot library-seal-dark
 dark off
 settle
 
-press nav:/status/stamp-mark
+press nav:/effects/stamp-mark
 settle
 press stamp-again
 settle

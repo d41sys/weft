@@ -6,9 +6,9 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:modules
+press nav:group:developer
 settle
-press nav:/modules/code-block
+press nav:/developer/code-block
 settle
 expect page-code-block w > 600
 snapshot modules_blocks-code-block-light
@@ -26,7 +26,7 @@ press code-block-basic:code:header
 settle
 expect code-block-basic:code:block w > 300
 
-press nav:/modules/mdx
+press nav:/developer/mdx
 settle
 expect page-mdx w > 600
 expect mdx-doc/b6:button w > 100
@@ -35,7 +35,9 @@ press mdx-doc/b6:button
 settle
 expect mdx-last text = "Followed https://docs.example.com/guide"
 
-press nav:/modules/meta
+press nav:group:app-screens
+settle
+press nav:/app-screens/meta
 settle
 expect page-meta w > 600
 press meta-edited
@@ -45,13 +47,13 @@ settle
 expect meta-applied text = "Window: Quarterly plan · badge 3"
 snapshot modules_blocks-meta-light
 
-press nav:/modules/schema
+press nav:/developer/schema
 settle
 expect page-schema w > 600
 expect schema-doc w > 300
 snapshot modules_blocks-schema-light
 
-press nav:/modules/code-editor
+press nav:/developer/code-editor
 settle
 expect page-code-editor w > 600
 focus code-editor-main:input
@@ -70,7 +72,7 @@ settle
 expect code-editor-main:active w > 100
 snapshot modules_blocks-code-editor-light
 
-press nav:/modules/terminal
+press nav:/developer/terminal
 settle
 expect page-terminal w > 600
 focus terminal-main:input

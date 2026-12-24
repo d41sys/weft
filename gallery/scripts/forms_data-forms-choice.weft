@@ -7,11 +7,10 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:form-controls
-settle
-
 # Checkbox: one child of three is on, so the parent is mixed; a press turns them all on.
-press nav:/form-controls/checkbox
+press nav:group:choices
+settle
+press nav:/choices/checkbox
 settle
 expect page-checkbox w > 600
 snapshot forms_data-checkbox-light
@@ -29,7 +28,7 @@ settle
 expect checkbox-terms-readout text = "Accepted"
 expect checkbox-disabled disabled = true
 
-press nav:/form-controls/radio-button
+press nav:/choices/radio-button
 settle
 expect page-radio-button w > 600
 press radio-button-2
@@ -39,7 +38,7 @@ expect radio-button-readout text = "Size: Large"
 snapshot forms_data-radio-button-light
 
 # RadioGroup: the arrow keys take the choice they reach and skip the disabled one.
-press nav:/form-controls/radio-group
+press nav:/choices/radio-group
 settle
 expect page-radio-group w > 600
 expect-a11y radio-group-plan role = radio-group
@@ -55,7 +54,7 @@ settle
 expect radio-group-layout:2 checked = true
 snapshot forms_data-radio-group-light
 
-press nav:/form-controls/radio-cards
+press nav:/choices/radio-cards
 settle
 expect page-radio-cards w > 600
 press radio-cards-plan:1
@@ -65,7 +64,7 @@ expect radio-cards-column:1 checked = true
 expect radio-cards-plan:2 disabled = true
 snapshot forms_data-radio-cards-light
 
-press nav:/form-controls/switch
+press nav:/choices/switch
 settle
 expect page-switch w > 600
 expect-a11y switch-notify role = switch
@@ -84,7 +83,7 @@ dark off
 settle
 
 # Select: open, walk with the keys, choose.
-press nav:/form-controls/select
+press nav:/choices/select
 settle
 expect page-select w > 600
 press select-region
@@ -108,7 +107,7 @@ expect-missing select-region:list
 expect select-readout text = "Region: North America"
 
 # MultiSelect: a chip goes with its remove button; the list adds one back.
-press nav:/form-controls/multi-select
+press nav:/choices/multi-select
 settle
 expect page-multi-select w > 600
 press multi-select-labels:trigger
@@ -122,7 +121,7 @@ key Escape
 settle
 
 # Combobox: any text is a value; a suggestion fills it in.
-press nav:/form-controls/combobox
+press nav:/choices/combobox
 settle
 expect page-combobox w > 600
 focus combobox-fruit:field

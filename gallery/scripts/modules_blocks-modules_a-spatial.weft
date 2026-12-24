@@ -6,9 +6,9 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:modules
+press nav:group:editors
 settle
-press nav:/modules/map
+press nav:/editors/map
 settle
 expect page-map w > 600
 snapshot modules_blocks-map-light
@@ -25,7 +25,7 @@ press map-world:popup:close
 settle
 expect map-chosen text = "No pin chosen"
 
-press nav:/modules/canvas
+press nav:/editors/canvas
 settle
 expect page-canvas w > 600
 press-at 712 387
@@ -38,7 +38,7 @@ press canvas-transform-stage:rot-knob
 settle
 expect canvas-transform-box text = "x 144 y 70 · 160 × 100 · 15°"
 
-press nav:/modules/scene
+press nav:/editors/scene
 settle
 expect page-scene w > 600
 press scene-mesh:1
@@ -53,7 +53,7 @@ press scene-reset
 settle
 expect scene-info text = "Sphere · 320 triangles · yaw 35° pitch 25°"
 
-press nav:/modules/node-graph
+press nav:/editors/node-graph
 settle
 expect page-node-graph w > 600
 press node-graph-main:node:store
@@ -61,7 +61,7 @@ settle
 expect node-graph-selected text = "Selected: store"
 snapshot modules_blocks-node-graph-light
 
-press nav:/modules/schematic
+press nav:/editors/schematic
 settle
 expect page-schematic w > 600
 press schematic-main:part:hx

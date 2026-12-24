@@ -6,10 +6,9 @@ size 1100 900
 scale 1
 a11y on
 
+# Animation: replay plays the presets again; the hover one plays in under the pointer.
 press nav:group:motion
 settle
-
-# Animation: replay plays the presets again; the hover one plays in under the pointer.
 press nav:/motion/animation
 settle
 expect page-animation w > 600
@@ -28,7 +27,9 @@ settle
 snapshot motion_effects_theming-animation-light
 
 # RevealFx: replay, and the scroll reveals items as they come into view.
-press nav:/motion/reveal-fx
+press nav:group:scrolling
+settle
+press nav:/scrolling/reveal-fx
 settle
 expect page-reveal-fx w > 600
 press reveal-fx-replay
@@ -41,7 +42,9 @@ settle
 snapshot motion_effects_theming-reveal-fx-light
 
 # Scrubber: pick a clip, zoom, play a while and pause.
-press nav:/motion/scrubber
+press nav:group:media
+settle
+press nav:/media/scrubber
 settle
 expect page-scrubber w > 600
 press scrubber-demo:block-demo
@@ -69,7 +72,7 @@ expect card-stack-note text = "Card 2 of 3 in front"
 snapshot motion_effects_theming-card-stack-light
 
 # CardFolder: open one.
-press nav:/motion/card-folder
+press nav:/media/card-folder
 settle
 expect page-card-folder w > 600
 press card-folder-0
@@ -78,7 +81,9 @@ expect card-folder-note text = "Design files open, Releases closed"
 snapshot motion_effects_theming-card-folder-light
 
 # DynamicIsland: step through its states.
-press nav:/motion/dynamic-island
+press nav:group:devices
+settle
+press nav:/devices/dynamic-island
 settle
 expect page-dynamic-island w > 600
 press dynamic-island-next
@@ -105,7 +110,9 @@ dark off
 settle
 
 # DrilldownPanel: in and back out.
-press nav:/motion/drilldown-panel
+press nav:group:layout
+settle
+press nav:/layout/drilldown-panel
 settle
 expect page-drilldown-panel w > 600
 press drilldown-panel-demo-item-security
@@ -119,7 +126,9 @@ settle
 snapshot motion_effects_theming-drilldown-panel-light
 
 # ExpandableToolbar: open a section and run an action.
-press nav:/motion/expandable-toolbar
+press nav:group:navigation
+settle
+press nav:/navigation/expandable-toolbar
 settle
 expect page-expandable-toolbar w > 600
 press expandable-toolbar-demo-tool-1
@@ -131,7 +140,9 @@ expect expandable-toolbar-note text = "Ran Split right"
 snapshot motion_effects_theming-expandable-toolbar-light
 
 # RollingText: the digits roll to the new value.
-press nav:/motion/rolling-text
+press nav:group:text
+settle
+press nav:/text/rolling-text
 settle
 expect page-rolling-text w > 600
 press rolling-text-999

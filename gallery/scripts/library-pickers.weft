@@ -7,11 +7,10 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:form-controls
-settle
-
 # Cascader: walked with the keyboard, then searched, then closed by Escape.
-press nav:/form-controls/cascader
+press nav:group:choices
+settle
+press nav:/choices/cascader
 settle
 expect page-cascader w > 600
 press cascader-demo:trigger
@@ -38,7 +37,7 @@ expect-missing cascader-demo:popup
 expect-a11y cascader-demo:trigger states contains focused
 
 # TreeSelect: many with half-checked parents, then one leaf.
-press nav:/form-controls/tree-select
+press nav:/choices/tree-select
 settle
 expect page-tree-select w > 600
 press tree-many:trigger
@@ -61,7 +60,7 @@ key Enter
 settle
 expect-missing tree-one:popup
 
-press nav:/form-controls/list-box
+press nav:/choices/list-box
 settle
 expect page-list-box w > 600
 focus list-zone
@@ -78,7 +77,7 @@ settle
 expect list-box-note text = "2 topics on"
 snapshot library-list-box-light
 
-press nav:/form-controls/choice-cards
+press nav:/choices/choice-cards
 settle
 expect page-choice-cards w > 600
 press cards-plan:company
@@ -93,7 +92,7 @@ settle
 snapshot library-choice-cards-dark
 dark off
 
-press nav:/form-controls/tag-choice
+press nav:/choices/tag-choice
 settle
 expect page-tag-choice w > 600
 press tags-interests:code
@@ -101,7 +100,9 @@ settle
 expect tag-choice-note text = "Interests: code, design"
 snapshot library-tag-choice-light
 
-press nav:/form-controls/variant-picker
+press nav:group:commerce
+settle
+press nav:/commerce/variant-picker
 settle
 expect page-variant-picker w > 600
 press variant-size:l
@@ -117,7 +118,7 @@ settle
 snapshot library-variant-picker-dark
 dark off
 
-press nav:/form-controls/person-picker
+press nav:/choices/person-picker
 settle
 expect page-person-picker w > 600
 focus people:search
@@ -132,7 +133,7 @@ settle
 expect-missing people:popup
 snapshot library-person-picker-light
 
-press nav:/form-controls/icon-picker
+press nav:/choices/icon-picker
 settle
 expect page-icon-picker w > 600
 press icons:trigger
@@ -151,7 +152,7 @@ settle
 expect-missing icons:popup
 expect icon-picker-note text contains Icon
 
-press nav:/form-controls/font-picker
+press nav:/choices/font-picker
 settle
 expect page-font-picker w > 600
 press fonts:trigger
@@ -163,7 +164,7 @@ settle
 expect-missing fonts:popup
 expect font-picker-note text contains Set
 
-press nav:/form-controls/reaction-picker
+press nav:/choices/reaction-picker
 settle
 expect page-reaction-picker w > 600
 press react:trigger
@@ -177,7 +178,7 @@ settle
 expect reaction-picker-note text = "Reacted 🎉"
 expect-missing react:popup
 
-press nav:/form-controls/option-pills
+press nav:/choices/option-pills
 settle
 expect page-option-pills w > 600
 press pills-status:review
@@ -185,7 +186,7 @@ settle
 expect option-pills-note text = "Showing review"
 snapshot library-option-pills-light
 
-press nav:/form-controls/rank-picker
+press nav:/choices/rank-picker
 settle
 expect page-rank-picker w > 600
 press rank:7
@@ -202,7 +203,7 @@ settle
 snapshot library-rank-picker-dark
 dark off
 
-press nav:/form-controls/mood-picker
+press nav:/choices/mood-picker
 settle
 expect page-mood-picker w > 600
 snapshot library-mood-picker-light

@@ -6,9 +6,9 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:modules
+press nav:group:overlays
 settle
-press nav:/modules/kbar
+press nav:/overlays/kbar
 settle
 expect page-kbar w > 600
 snapshot modules_blocks-kbar-light
@@ -30,7 +30,9 @@ settle
 expect-missing kbar-dialog:cmd:item:new
 expect kbar-last text = "Ran new"
 
-press nav:/modules/mega-menu
+press nav:group:navigation
+settle
+press nav:/navigation/mega-menu
 settle
 expect page-mega-menu w > 600
 press mega-menu-nav:trigger:0
@@ -41,7 +43,7 @@ press mega-menu-nav:link:kit
 settle
 expect mega-menu-last text = "Chose kit"
 
-press nav:/modules/heading-nav
+press nav:/navigation/heading-nav
 settle
 expect page-heading-nav w > 600
 press heading-nav-toc:h:dark
@@ -49,7 +51,9 @@ settle
 expect heading-nav-active text = "Active: dark"
 snapshot modules_blocks-heading-nav-light
 
-press nav:/modules/heading-link
+press nav:group:text
+settle
+press nav:/text/heading-link
 settle
 expect page-heading-link w > 600
 snapshot modules_blocks-heading-link-light

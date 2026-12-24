@@ -7,9 +7,9 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:modules
+press nav:group:dates
 settle
-press nav:/modules/calendar
+press nav:/dates/calendar
 settle
 expect page-calendar w > 600
 snapshot modules_blocks-calendar-light
@@ -36,7 +36,9 @@ tick 600
 expect calendar-main:now w > 300
 snapshot modules_blocks-calendar-day-light
 
-press nav:/modules/rich-text-editor
+press nav:group:editors
+settle
+press nav:/editors/rich-text-editor
 settle
 expect page-rich-text-editor w > 600
 snapshot modules_blocks-rich-text-editor-light
@@ -52,7 +54,9 @@ type More notes
 settle
 expect rich-text-editor-words text = "22 words"
 
-press nav:/modules/media-library
+press nav:group:media
+settle
+press nav:/media/media-library
 settle
 expect page-media-library w > 600
 press media-library-main:asset-logo
@@ -63,7 +67,7 @@ settle
 expect-missing media-library-main:asset-logo
 snapshot modules_blocks-media-library-light
 
-press nav:/modules/media-upload
+press nav:/media/media-upload
 settle
 expect page-media-upload w > 600
 press media-upload-main:drop:zone
@@ -74,7 +78,7 @@ settle
 expect media-upload-count text = "2 images"
 snapshot modules_blocks-media-upload-light
 
-press nav:/modules/inspector
+press nav:/editors/inspector
 settle
 expect page-inspector w > 600
 press inspector-blend:2
@@ -88,7 +92,7 @@ press inspector-main:reset-all
 settle
 expect inspector-blend:0 checked = true
 
-press nav:/modules/kanban-board
+press nav:/editors/kanban-board
 settle
 expect page-kanban-board w > 600
 # Alt and an arrow move the focused card and keep focus on it.
@@ -103,7 +107,9 @@ expect kanban-board-last text = "Added n6 to To do"
 expect kanban-board-main:card:n6 w > 100
 snapshot modules_blocks-kanban-board-light
 
-press nav:/modules/annunciator
+press nav:group:status
+settle
+press nav:/status/annunciator
 settle
 expect page-annunciator w > 600
 snapshot modules_blocks-annunciator-light
@@ -117,7 +123,9 @@ press annunciator-reset
 settle
 expect annunciator-waiting text = "2 waiting"
 
-press nav:/modules/api-key-manager
+press nav:group:developer
+settle
+press nav:/developer/api-key-manager
 settle
 expect page-api-key-manager w > 600
 press api-key-manager-main:rev:prod
@@ -130,7 +138,9 @@ press api-key-manager-main:del:ci
 settle
 expect-missing api-key-manager-main:del:ci
 
-press nav:/modules/model-selector
+press nav:group:chat-ai
+settle
+press nav:/chat-ai/model-selector
 settle
 expect page-model-selector w > 600
 press model-selector-main:m:opus

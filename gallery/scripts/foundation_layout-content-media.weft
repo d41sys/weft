@@ -8,11 +8,10 @@ scale 1
 media-clip 8 192x108 8
 a11y on
 
-press nav:group:content
-settle
-
 # Media: the picture opens in a lightbox, and Escape closes it.
-press nav:/content/media
+press nav:group:media
+settle
+press nav:/media/media
 settle
 expect page-media w > 600
 expect-a11y media-states-failed:frame name = "The picture did not load"
@@ -27,7 +26,7 @@ settle
 expect-missing media-lightbox-frame:lightbox
 
 # MediaPlayers: what a tool is told, and play and pause.
-press nav:/content/media-players
+press nav:/media/media-players
 settle
 expect page-media-players w > 600
 expect-a11y media-players-video:stage role = video
@@ -43,7 +42,7 @@ settle
 expect-a11y media-players-video:play name = Play
 
 # CompareImage: the arrows move the divider.
-press nav:/content/compare-image
+press nav:/media/compare-image
 settle
 expect page-compare-image w > 600
 expect compare-image-note text = "Divider at 50%"
@@ -55,7 +54,7 @@ expect-a11y compare-image-slider value = 55%
 snapshot foundation_layout-compare-image-light
 
 # ImageZoom: the zoom-in button.
-press nav:/content/image-zoom
+press nav:/media/image-zoom
 settle
 expect page-image-zoom w > 600
 expect image-zoom-note text = "Zoom 100%"
@@ -65,7 +64,7 @@ expect image-zoom-note text != "Zoom 100%"
 snapshot foundation_layout-image-zoom-light
 
 # PhotoViewer: pick in the strip, open the lightbox, step, close.
-press nav:/content/photo-viewer
+press nav:/media/photo-viewer
 settle
 expect page-photo-viewer w > 600
 press photo-viewer-gallery:strip-2
@@ -85,7 +84,9 @@ expect-missing photo-viewer-gallery:lightbox
 expect photo-viewer-note text = "Photo 4 of 4"
 
 # Logo: a logo with on_press is a link.
-press nav:/content/logo
+press nav:group:page-sections
+settle
+press nav:/page-sections/logo
 settle
 expect page-logo w > 600
 expect-a11y logo-link-home role = link
@@ -94,13 +95,13 @@ settle
 expect logo-note text = "Went home"
 snapshot foundation_layout-logo-light
 
-press nav:/content/logo-cloud
+press nav:/page-sections/logo-cloud
 settle
 expect page-logo-cloud w > 600
 snapshot foundation_layout-logo-cloud-light
 
 # OgCard: the loading switch, and a press on the card.
-press nav:/content/og-card
+press nav:/media/og-card
 settle
 expect page-og-card w > 600
 press og-card-basic-card

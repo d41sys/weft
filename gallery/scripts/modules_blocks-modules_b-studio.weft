@@ -7,11 +7,10 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:modules
-settle
-
 # HotkeySheet: typing filters the shortcuts.
-press nav:/modules/hotkey-sheet
+press nav:group:overlays
+settle
+press nav:/overlays/hotkey-sheet
 settle
 expect page-hotkey-sheet w > 600
 snapshot modules_blocks-hotkey-sheet-light
@@ -22,7 +21,9 @@ expect hotkeys:search value = "zoom"
 snapshot modules_blocks-hotkey-sheet-filtered-light
 
 # ZoomPan: the HUD zooms in and resets.
-press nav:/modules/zoom-pan
+press nav:group:editors
+settle
+press nav:/editors/zoom-pan
 settle
 expect page-zoom-pan w > 600
 snapshot modules_blocks-zoom-pan-light
@@ -35,7 +36,9 @@ settle
 expect zoom-note text = "Zoom 100%"
 
 # Waveform: play and pause.
-press nav:/modules/waveform
+press nav:group:media
+settle
+press nav:/media/waveform
 settle
 expect page-waveform w > 600
 snapshot modules_blocks-waveform-light
@@ -47,7 +50,9 @@ settle
 expect wave-note text = "Paused at 42%"
 
 # PeerCursor: follow a peer, hide one; the lone cursor selects.
-press nav:/modules/peer-cursor
+press nav:group:people
+settle
+press nav:/people/peer-cursor
 settle
 expect page-peer-cursor w > 600
 snapshot modules_blocks-peer-cursor-light
@@ -62,7 +67,9 @@ settle
 expect-a11y peer-one states contains selected
 
 # PlanAnnotator: a mark cycles, a decision is reported.
-press nav:/modules/plan-annotator
+press nav:group:chat-ai
+settle
+press nav:/chat-ai/plan-annotator
 settle
 expect page-plan-annotator w > 600
 snapshot modules_blocks-plan-annotator-light
@@ -74,7 +81,7 @@ settle
 expect plan-note text contains "Decision:"
 
 # PrototypePinStage: another pin, then the mobile frame.
-press nav:/modules/prototype-pin-stage
+press nav:/editors/prototype-pin-stage
 settle
 expect page-prototype-pin-stage w > 600
 snapshot modules_blocks-prototype-pin-stage-light
@@ -86,7 +93,7 @@ settle
 expect proto-note text = "Pin #2, mobile"
 
 # GenUiRenderer: another stream renders other blocks.
-press nav:/modules/gen-ui-renderer
+press nav:/chat-ai/gen-ui-renderer
 settle
 expect page-gen-ui-renderer w > 600
 snapshot modules_blocks-gen-ui-renderer-light

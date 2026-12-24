@@ -8,7 +8,6 @@ a11y on
 
 press nav:group:navigation
 settle
-
 press nav:/navigation/toolbar
 settle
 expect page-toolbar w > 600
@@ -39,7 +38,9 @@ settle
 expect action-bar-note text = "Selection cleared"
 expect-missing action-bar-files
 
-press nav:/navigation/micro-action-bar
+press nav:group:buttons
+settle
+press nav:/buttons/micro-action-bar
 settle
 expect page-micro-action-bar w > 600
 press micro-action-bar-post:like
@@ -50,7 +51,7 @@ settle
 expect micro-action-bar-note text = "Saved"
 snapshot nav_overlay_status-micro-action-bar-light
 
-press nav:/navigation/speed-dial
+press nav:/buttons/speed-dial
 settle
 expect page-speed-dial w > 600
 press speed-dial-create:fab
@@ -62,7 +63,7 @@ settle
 expect speed-dial-note text = "Action: deploy"
 snapshot nav_overlay_status-speed-dial-light
 
-press nav:/navigation/bloom-menu
+press nav:/buttons/bloom-menu
 settle
 expect page-bloom-menu w > 600
 press bloom-menu-create:trig

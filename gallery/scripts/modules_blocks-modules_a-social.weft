@@ -6,9 +6,9 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:modules
+press nav:group:people
 settle
-press nav:/modules/reaction-bar
+press nav:/people/reaction-bar
 settle
 expect page-reaction-bar w > 600
 press reaction-bar-post:love
@@ -21,7 +21,7 @@ expect reaction-bar-total text = "18 reactions"
 snapshot modules_blocks-reaction-bar-light
 
 # The menu opens; copying the link is told back.
-press nav:/modules/share-button
+press nav:/people/share-button
 settle
 expect page-share-button w > 600
 press share-button-main
@@ -33,7 +33,7 @@ settle
 expect-missing share-button-main:menu
 expect share-button-last text = "Copied the link"
 
-press nav:/modules/social-links
+press nav:/people/social-links
 settle
 expect page-social-links w > 600
 press social-links-main:2

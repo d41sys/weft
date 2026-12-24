@@ -7,11 +7,10 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:form-controls
-settle
-
 # Slider: the keys step, End goes to the end.
-press nav:/form-controls/slider
+press nav:group:sliders
+settle
+press nav:/sliders/slider
 settle
 expect page-slider w > 600
 focus slider-volume
@@ -23,7 +22,7 @@ settle
 expect slider-readout text = "Volume 100%"
 snapshot forms_data-slider-light
 
-press nav:/form-controls/range-slider
+press nav:/sliders/range-slider
 settle
 expect page-range-slider w > 600
 focus range-slider-price:start
@@ -36,7 +35,7 @@ settle
 expect range-slider-readout text = "$210 – $210"
 snapshot forms_data-range-slider-light
 
-press nav:/form-controls/angle-slider
+press nav:/sliders/angle-slider
 settle
 expect page-angle-slider w > 600
 focus angle-slider-light
@@ -45,7 +44,7 @@ settle
 expect angle-slider-readout text != "45°"
 snapshot forms_data-angle-slider-light
 
-press nav:/form-controls/knob
+press nav:/sliders/knob
 settle
 expect page-knob w > 600
 focus knob-gain
@@ -54,7 +53,7 @@ settle
 expect knob-readout text = "Gain 0.5 dB · cutoff 1200 Hz"
 snapshot forms_data-knob-light
 
-press nav:/form-controls/wave-slider
+press nav:/sliders/wave-slider
 settle
 expect page-wave-slider w > 600
 snapshot forms_data-wave-slider-light
@@ -62,7 +61,9 @@ press wave-slider-intensity:s0
 settle
 expect wave-slider-readout text = "Intensity 0%"
 
-press nav:/form-controls/wheel-picker
+press nav:group:choices
+settle
+press nav:/choices/wheel-picker
 settle
 expect page-wheel-picker w > 600
 press wheel-picker-size:next
@@ -70,7 +71,7 @@ settle
 expect wheel-picker-readout text = "Size L"
 snapshot forms_data-wheel-picker-light
 
-press nav:/form-controls/rating
+press nav:/choices/rating
 settle
 expect page-rating w > 600
 press rating-stars:s5

@@ -8,8 +8,8 @@ generic @0,0,1100,900
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,1394
-   navigation #nav @21,133,230,2140 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,736
+   navigation #nav @21,133,230,1482 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -18,162 +18,144 @@ generic @0,0,1100,900
      text @31,177,188,16 t="Layout"
      image @227,178,14,14 deco
     generic #nav:group:layout:wrap @21,203,230,0
-    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
-     text @31,213,188,16 t="Surfaces"
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
      image @227,214,14,14 deco
-    generic #nav:group:surfaces:wrap @21,239,230,0
-    button #nav:group:content @21,241,230,32 lb="Content" tab
-     text @31,249,188,16 t="Content"
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
      image @227,250,14,14 deco
-    generic #nav:group:content:wrap @21,275,230,0
-    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
-     text @31,285,188,16 t="Navigation"
-     image @227,286,14,14 deco
-    generic #nav:group:navigation:wrap @21,311,230,0
-    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
-     text @31,321,188,16 t="Overlays"
-     image @227,322,14,14 deco
-    generic #nav:group:overlays:wrap @21,347,230,0
-    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
-     text @31,357,188,16 t="Status & feedback"
-     image @227,358,14,14 deco
-    generic #nav:group:status:wrap @21,383,230,0
-    button #nav:group:identity @21,385,230,32 lb="Identity" tab
-     text @31,393,188,16 t="Identity"
-     image @227,394,14,14 deco
-    generic #nav:group:identity:wrap @21,419,230,0
-    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
-     text @31,429,188,16 t="Scrolling"
-     image @227,430,14,14 deco
-    generic #nav:group:scrolling:wrap @21,455,230,0
-    button #nav:group:motion @21,457,230,32 lb="Motion" tab
-     text @31,465,188,16 t="Motion"
-     image @227,466,14,14 deco
-    generic #nav:group:motion:wrap @21,491,230,0
-    button #nav:group:theming @21,493,230,32 lb="Theming" tab
-     text @31,501,188,16 t="Theming"
-     image @227,502,14,14 deco
-    generic #nav:group:theming:wrap @21,527,230,0
-    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
-     text @31,537,188,16 t="Behaviour"
-     image @227,538,14,14 deco
-    generic #nav:group:behaviour:wrap @21,563,230,0
-    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
-     text @31,573,188,16 t="Form controls"
-     image @227,574,14,14 deco
-    generic #nav:group:form-controls:wrap @21,599,230,0
-    button #nav:group:data @21,601,230,32 lb="Data" tab
-     text @31,609,188,16 t="Data"
-     image @227,610,14,14 deco
-    generic #nav:group:data:wrap @21,635,230,0
-    button #nav:group:effects @21,637,230,32 lb="Effects" tab
-     text @31,645,188,16 t="Effects"
-     image @227,646,14,14 deco
-    generic #nav:group:effects:wrap @21,671,230,1494
-     generic #nav:group:effects:body @21,671,230,1494
-      link #nav:/effects/dissolve @21,671,230,32 lb="Dissolve" tab
-       text @47,679,194,16 t="Dissolve"
-      link #nav:/effects/picture-fx @21,705,230,32 lb="PictureFx" tab
-       text @47,713,194,16 t="PictureFx"
-      link #nav:/effects/live-backdrop @21,739,230,32 lb="LiveBackdrop" tab
-       text @47,747,194,16 t="LiveBackdrop"
-      link #nav:/effects/letter-backdrop @21,773,230,32 lb="LetterBackdrop" tab
-       text @47,781,194,16 t="LetterBackdrop"
-      link #nav:/effects/effect @21,807,230,32 lb="Effect" tab
-       text @47,815,194,16 t="Effect"
-      link #nav:/effects/blob-fx @21,841,230,32 lb="BlobFx" tab
-       text @47,849,194,16 t="BlobFx"
-      link #nav:/effects/celebration-fx @21,875,230,32 lb="CelebrationFx" tab
-       text @47,883,194,16 t="CelebrationFx"
-      link #nav:/effects/count-fx @21,909,230,32 lb="CountFx" tab
-       text @47,917,194,16 t="CountFx"
-      link #nav:/effects/countdown-fx @21,943,230,32 lb="CountdownFx" tab
-       text @47,951,194,16 t="CountdownFx"
-      link #nav:/effects/flip-fx @21,977,230,32 lb="FlipFx" tab
-       text @47,985,194,16 t="FlipFx"
-      link #nav:/effects/glitch-fx @21,1011,230,32 lb="GlitchFx" tab
-       text @47,1019,194,16 t="GlitchFx"
-      link #nav:/effects/gradient-fx @21,1045,230,32 lb="GradientFx" tab
-       text @47,1053,194,16 t="GradientFx"
-      link #nav:/effects/holo-fx @21,1079,230,32 lb="HoloFx" tab
-       text @47,1087,194,16 t="HoloFx"
-      link #nav:/effects/letter-fx @21,1113,230,32 lb="LetterFx" tab
-       text @47,1121,194,16 t="LetterFx"
-      link #nav:/effects/matrix-fx @21,1147,230,32 lb="MatrixFx" tab
-       text @47,1155,194,16 t="MatrixFx"
-      link #nav:/effects/particle-fx @21,1181,230,32 lb="ParticleFx" tab
-       text @47,1189,194,16 t="ParticleFx"
-      link #nav:/effects/shine-fx @21,1215,230,32 lb="ShineFx" tab
-       text @47,1223,194,16 t="ShineFx"
-      link #nav:/effects/tilt-fx @21,1249,230,32 lb="TiltFx" tab
-       text @47,1257,194,16 t="TiltFx"
-      link #nav:/effects/type-fx @21,1283,230,32 lb="TypeFx" tab
-       text @47,1291,194,16 t="TypeFx"
-      link #nav:/effects/weather-fx @21,1317,230,32 lb="WeatherFx" tab
-       text @47,1325,194,16 t="WeatherFx"
-      link #nav:/effects/shader-backdrop @21,1351,230,32 lb="ShaderBackdrop" tab
-       text @47,1359,194,16 t="ShaderBackdrop"
-      link #nav:/effects/border-beam-card @21,1385,230,32 lb="BorderBeamCard" tab
-       text @47,1393,194,16 t="BorderBeamCard"
-      link #nav:/effects/animated-beam @21,1419,230,32 lb="AnimatedBeam" tab
-       text @47,1427,194,16 t="AnimatedBeam"
-      link #nav:/effects/interactive-grid @21,1453,230,32 lb="InteractiveGrid" tab
-       text @47,1461,194,16 t="InteractiveGrid"
-      link #nav:/effects/shader-studio @21,1487,230,32 lb="ShaderStudio" tab
-       text @47,1495,194,16 t="ShaderStudio"
-      link #nav:/effects/cube3d @21,1521,230,32 lb="Cube3d" tab
-       text @47,1529,194,16 t="Cube3d"
-      link #nav:/effects/flip-card @21,1555,230,32 lb="FlipCard" tab
-       text @47,1563,194,16 t="FlipCard"
-      link #nav:/effects/coin3d @21,1589,230,32 lb="Coin3d" tab
-       text @47,1597,194,16 t="Coin3d"
-      link #nav:/effects/dice3d @21,1623,230,32 lb="Dice3d" tab
-       text @47,1631,194,16 t="Dice3d"
-      link #nav:/effects/logo-rotator @21,1657,230,32 lb="LogoRotator" tab
-       text @47,1665,194,16 t="LogoRotator"
-      link #nav:/effects/hotspots @21,1691,230,32 lb="Hotspots" tab
-       text @47,1699,194,16 t="Hotspots"
-      link #nav:/effects/pull-cord @21,1725,230,32 lb="PullCord" tab
-       text @47,1733,194,16 t="PullCord"
-      link #nav:/effects/orbits @21,1759,230,32 lb="Orbits" tab
-       text @47,1767,194,16 t="Orbits"
-      link #nav:/effects/cradle @21,1793,230,32 lb="Cradle" tab
-       text @47,1801,194,16 t="Cradle"
-      link #nav:/effects/bounce-loader @21,1827,230,32 lb="BounceLoader" tab
-       text @47,1835,194,16 t="BounceLoader"
-      link #nav:/effects/text-reveal @21,1861,230,32 lb="TextReveal" tab
-       text @47,1869,194,16 t="TextReveal"
-      link #nav:/effects/text-swap @21,1895,230,32 lb="TextSwap" tab
-       text @47,1903,194,16 t="TextSwap"
-      link #nav:/effects/text-mark @21,1929,230,32 lb="TextMark" tab
-       text @47,1937,194,16 t="TextMark"
-      link #nav:/effects/curved-text @21,1963,230,32 lb="CurvedText" tab
-       text @47,1971,194,16 t="CurvedText"
-      link #nav:/effects/near-text @21,1997,230,32 lb="NearText" tab
-       text @47,2005,194,16 t="NearText"
-      link #nav:/effects/decor-text @21,2031,230,32 lb="DecorText" tab
-       text @47,2039,194,16 t="DecorText"
-      link #nav:/effects/fit-text @21,2065,230,32 lb="FitText" tab
-       text @47,2073,194,16 t="FitText"
-      link #nav:/effects/reading-text @21,2099,230,32 lb="ReadingText" tab
-       text @47,2107,194,16 t="ReadingText"
-      link #nav:/effects/rotating-word @21,2133,230,32 lb="RotatingWord" tab
-       text @47,2141,194,16 t="RotatingWord"
-    button #nav:group:modules @21,2167,230,32 lb="Modules" tab
-     text @31,2175,188,16 t="Modules"
-     image @227,2176,14,14 deco
-    generic #nav:group:modules:wrap @21,2201,230,0
-    button #nav:group:blocks @21,2203,230,32 lb="Blocks" tab
-     text @31,2211,188,16 t="Blocks"
-     image @227,2212,14,14 deco
-    generic #nav:group:blocks:wrap @21,2237,230,0
-    button #nav:group:engine @21,2239,230,32 lb="Engine" tab
-     text @31,2247,188,16 t="Engine"
-     image @227,2248,14,14 deco
-    generic #nav:group:engine:wrap @21,2273,230,0
+    generic #nav:group:animated-text:wrap @21,275,230,440
+     generic #nav:group:animated-text:body @21,275,230,440
+      link #nav:/animated-text/text-reveal @21,275,230,32 lb="TextReveal" tab
+       text @47,283,194,16 t="TextReveal"
+      link #nav:/animated-text/text-swap @21,309,230,32 lb="TextSwap" tab
+       text @47,317,194,16 t="TextSwap"
+      link #nav:/animated-text/rotating-word @21,343,230,32 lb="RotatingWord" tab
+       text @47,351,194,16 t="RotatingWord"
+      link #nav:/animated-text/type-fx @21,377,230,32 lb="TypeFx" tab
+       text @47,385,194,16 t="TypeFx"
+      link #nav:/animated-text/letter-fx @21,411,230,32 lb="LetterFx" tab
+       text @47,419,194,16 t="LetterFx"
+      link #nav:/animated-text/shine-fx @21,445,230,32 lb="ShineFx" tab
+       text @47,453,194,16 t="ShineFx"
+      link #nav:/animated-text/glitch-fx @21,479,230,32 lb="GlitchFx" tab
+       text @47,487,194,16 t="GlitchFx"
+      link #nav:/animated-text/reading-text @21,513,230,32 lb="ReadingText" tab
+       text @47,521,194,16 t="ReadingText"
+      link #nav:/animated-text/near-text @21,547,230,32 lb="NearText" tab
+       text @47,555,194,16 t="NearText"
+      link #nav:/animated-text/text-mark @21,581,230,32 lb="TextMark" tab
+       text @47,589,194,16 t="TextMark"
+      link #nav:/animated-text/curved-text @21,615,230,32 lb="CurvedText" tab
+       text @47,623,194,16 t="CurvedText"
+      link #nav:/animated-text/decor-text @21,649,230,32 lb="DecorText" tab
+       text @47,657,194,16 t="DecorText"
+      link #nav:/animated-text/fit-text @21,683,230,32 lb="FitText" tab
+       text @47,691,194,16 t="FitText"
+    button #nav:group:buttons @21,717,230,32 lb="Buttons" tab
+     text @31,725,188,16 t="Buttons"
+     image @227,726,14,14 deco
+    generic #nav:group:buttons:wrap @21,751,230,0
+    button #nav:group:navigation @21,753,230,32 lb="Navigation" tab
+     text @31,761,188,16 t="Navigation"
+     image @227,762,14,14 deco
+    generic #nav:group:navigation:wrap @21,787,230,0
+    button #nav:group:overlays @21,789,230,32 lb="Menus & overlays" tab
+     text @31,797,188,16 t="Menus & overlays"
+     image @227,798,14,14 deco
+    generic #nav:group:overlays:wrap @21,823,230,0
+    button #nav:group:status @21,825,230,32 lb="Status & feedback" tab
+     text @31,833,188,16 t="Status & feedback"
+     image @227,834,14,14 deco
+    generic #nav:group:status:wrap @21,859,230,0
+    button #nav:group:text-fields @21,861,230,32 lb="Forms & text fields" tab
+     text @31,869,188,16 t="Forms & text fields"
+     image @227,870,14,14 deco
+    generic #nav:group:text-fields:wrap @21,895,230,0
+    button #nav:group:choices @21,897,230,32 lb="Choices" tab
+     text @31,905,188,16 t="Choices"
+     image @227,906,14,14 deco
+    generic #nav:group:choices:wrap @21,931,230,0
+    button #nav:group:dates @21,933,230,32 lb="Dates & time" tab
+     text @31,941,188,16 t="Dates & time"
+     image @227,942,14,14 deco
+    generic #nav:group:dates:wrap @21,967,230,0
+    button #nav:group:sliders @21,969,230,32 lb="Sliders & dials" tab
+     text @31,977,188,16 t="Sliders & dials"
+     image @227,978,14,14 deco
+    generic #nav:group:sliders:wrap @21,1003,230,0
+    button #nav:group:colour @21,1005,230,32 lb="Colour" tab
+     text @31,1013,188,16 t="Colour"
+     image @227,1014,14,14 deco
+    generic #nav:group:colour:wrap @21,1039,230,0
+    button #nav:group:lists @21,1041,230,32 lb="Lists & tables" tab
+     text @31,1049,188,16 t="Lists & tables"
+     image @227,1050,14,14 deco
+    generic #nav:group:lists:wrap @21,1075,230,0
+    button #nav:group:figures @21,1077,230,32 lb="Figures & meters" tab
+     text @31,1085,188,16 t="Figures & meters"
+     image @227,1086,14,14 deco
+    generic #nav:group:figures:wrap @21,1111,230,0
+    button #nav:group:charts @21,1113,230,32 lb="Charts" tab
+     text @31,1121,188,16 t="Charts"
+     image @227,1122,14,14 deco
+    generic #nav:group:charts:wrap @21,1147,230,0
+    button #nav:group:media @21,1149,230,32 lb="Media & files" tab
+     text @31,1157,188,16 t="Media & files"
+     image @227,1158,14,14 deco
+    generic #nav:group:media:wrap @21,1183,230,0
+    button #nav:group:people @21,1185,230,32 lb="People & social" tab
+     text @31,1193,188,16 t="People & social"
+     image @227,1194,14,14 deco
+    generic #nav:group:people:wrap @21,1219,230,0
+    button #nav:group:chat-ai @21,1221,230,32 lb="Chat & AI" tab
+     text @31,1229,188,16 t="Chat & AI"
+     image @227,1230,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1255,230,0
+    button #nav:group:developer @21,1257,230,32 lb="Developer tools" tab
+     text @31,1265,188,16 t="Developer tools"
+     image @227,1266,14,14 deco
+    generic #nav:group:developer:wrap @21,1291,230,0
+    button #nav:group:editors @21,1293,230,32 lb="Editors & maps" tab
+     text @31,1301,188,16 t="Editors & maps"
+     image @227,1302,14,14 deco
+    generic #nav:group:editors:wrap @21,1327,230,0
+    button #nav:group:commerce @21,1329,230,32 lb="Commerce" tab
+     text @31,1337,188,16 t="Commerce"
+     image @227,1338,14,14 deco
+    generic #nav:group:commerce:wrap @21,1363,230,0
+    button #nav:group:page-sections @21,1365,230,32 lb="Page sections" tab
+     text @31,1373,188,16 t="Page sections"
+     image @227,1374,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1399,230,0
+    button #nav:group:app-screens @21,1401,230,32 lb="App screens" tab
+     text @31,1409,188,16 t="App screens"
+     image @227,1410,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1435,230,0
+    button #nav:group:devices @21,1437,230,32 lb="Devices" tab
+     text @31,1445,188,16 t="Devices"
+     image @227,1446,14,14 deco
+    generic #nav:group:devices:wrap @21,1471,230,0
+    button #nav:group:scrolling @21,1473,230,32 lb="Scrolling" tab
+     text @31,1481,188,16 t="Scrolling"
+     image @227,1482,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1507,230,0
+    button #nav:group:motion @21,1509,230,32 lb="Motion & 3D" tab
+     text @31,1517,188,16 t="Motion & 3D"
+     image @227,1518,14,14 deco
+    generic #nav:group:motion:wrap @21,1543,230,0
+    button #nav:group:effects @21,1545,230,32 lb="Effects" tab
+     text @31,1553,188,16 t="Effects"
+     image @227,1554,14,14 deco
+    generic #nav:group:effects:wrap @21,1579,230,0
+    button #nav:group:engine @21,1581,230,32 lb="Engine" tab
+     text @31,1589,188,16 t="Engine"
+     image @227,1590,14,14 deco
+    generic #nav:group:engine:wrap @21,1615,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,670,18 t="Effects / TextMark"
+   text #top-bar-title @272,21,670,18 t="Animated text / TextMark"
    radiogroup #theme @950,14,94,32 lb="Appearance"
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
@@ -192,9 +174,9 @@ generic @0,0,1100,900
       heading @280,68,800,34 t="TextMark"
       text @280,110,800,22 t="A phrase underlined, circled or highlighted, drawn in as a stroke."
       generic @280,140,800,20
-       generic @280,140,56.03,20
-        text @289,143.5,38.03,13 t="Effects"
-       text @344.03,142,122.4,16 t="weft_kit::TextMark"
+       generic @280,140,92.94,20
+        text @289,143.5,74.94,13 t="Animated text"
+       text @380.94,142,122.4,16 t="weft_kit::TextMark"
      generic #mark-basic @280,184,800,328
       generic @301,205,758,42
        heading @301,205,758,22 t="By hand, in a sentence"

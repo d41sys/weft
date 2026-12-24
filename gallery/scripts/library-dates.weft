@@ -7,10 +7,9 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:form-controls
+press nav:group:dates
 settle
-
-press nav:/form-controls/month-picker
+press nav:/dates/month-picker
 settle
 press month-picker-inline:cell:2026-05
 settle
@@ -41,14 +40,14 @@ dark off
 key Escape
 settle
 
-press nav:/form-controls/quarter-picker
+press nav:/dates/quarter-picker
 settle
 press quarter-picker-inline:cell:2026-Q3
 settle
 expect quarter-picker-readout text = "2026-07-01 to 2026-09-30"
 snapshot library-quarter-picker-light
 
-press nav:/form-controls/year-picker
+press nav:/dates/year-picker
 settle
 press year-picker-inline:next
 settle
@@ -57,7 +56,7 @@ settle
 expect year-picker-readout text = "2030-01-01 to 2030-12-31"
 snapshot library-year-picker-light
 
-press nav:/form-controls/week-picker
+press nav:/dates/week-picker
 settle
 expect week-picker-readout text = "2026-12-28 to 2027-01-03"
 press week-picker-popup:trigger
@@ -77,7 +76,7 @@ dark off
 key Escape
 settle
 
-press nav:/form-controls/date-presets
+press nav:/dates/date-presets
 settle
 expect presets-readout text = "2026-03-12 to 2026-03-18"
 press presets:preset:5
@@ -90,7 +89,7 @@ snapshot library-date-presets-dark
 dark off
 settle
 
-press nav:/form-controls/week-strip
+press nav:/dates/week-strip
 settle
 press strip:day:2026-03-19
 settle
@@ -104,7 +103,7 @@ settle
 expect strip:day:2026-03-25 focused = true
 snapshot library-week-strip-light
 
-press nav:/form-controls/time-slots
+press nav:/dates/time-slots
 settle
 press slots:slot:1430
 settle
@@ -121,7 +120,7 @@ snapshot library-time-slots-dark
 dark off
 settle
 
-press nav:/form-controls/time-zone-select
+press nav:/dates/time-zone-select
 settle
 press zone:trigger
 settle
@@ -134,7 +133,7 @@ settle
 expect zone-readout text = "kathmandu"
 expect zone:trigger focused = true
 
-press nav:/form-controls/duration-input
+press nav:/dates/duration-input
 settle
 focus length:field
 key ArrowUp
@@ -158,7 +157,7 @@ snapshot library-duration-input-dark
 dark off
 settle
 
-press nav:/form-controls/clock
+press nav:/dates/clock
 settle
 expect clock-readout text = "10:09:30"
 snapshot library-clock-light
@@ -168,7 +167,7 @@ snapshot library-clock-dark
 dark off
 settle
 
-press nav:/form-controls/clock-picker
+press nav:/dates/clock-picker
 settle
 focus alarm:dial
 key ArrowUp
@@ -186,7 +185,7 @@ snapshot library-clock-picker-dark
 dark off
 settle
 
-press nav:/form-controls/year-in-days
+press nav:/dates/year-in-days
 settle
 press year:day:2026-03-10
 settle
@@ -201,7 +200,7 @@ snapshot library-year-in-days-dark
 dark off
 settle
 
-press nav:/form-controls/date-tile
+press nav:/dates/date-tile
 settle
 press tile-next
 settle

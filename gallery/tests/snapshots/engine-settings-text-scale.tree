@@ -8,8 +8,8 @@ generic @0,0,1140,808
     image @32,106.5,14,14 deco
    generic #search:body @55,96.5,184,34
     textbox #search:input @55,96.5,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,143.5,230,643.5 sc=0,0,0,646.5
-   navigation #nav @21,143.5,230,1290 lb="Components"
+  generic #nav-scroll @21,143.5,230,643.5 sc=0,0,0,1042.5
+   navigation #nav @21,143.5,230,1686 lb="Components"
     button #nav:group:basics @21,143.5,230,32 lb="Basics" tab
      text @31,150,188,19 t="Basics"
      image @227,152.5,14,14 deco
@@ -18,109 +18,153 @@ generic @0,0,1140,808
      text @31,186,188,19 t="Layout"
      image @227,188.5,14,14 deco
     generic #nav:group:layout:wrap @21,213.5,230,0
-    button #nav:group:surfaces @21,215.5,230,32 lb="Surfaces" tab
-     text @31,222,188,19 t="Surfaces"
+    button #nav:group:text @21,215.5,230,32 lb="Text & numbers" tab
+     text @31,222,188,19 t="Text & numbers"
      image @227,224.5,14,14 deco
-    generic #nav:group:surfaces:wrap @21,249.5,230,0
-    button #nav:group:content @21,251.5,230,32 lb="Content" tab
-     text @31,258,188,19 t="Content"
+    generic #nav:group:text:wrap @21,249.5,230,0
+    button #nav:group:animated-text @21,251.5,230,32 lb="Animated text" tab
+     text @31,258,188,19 t="Animated text"
      image @227,260.5,14,14 deco
-    generic #nav:group:content:wrap @21,285.5,230,0
-    button #nav:group:navigation @21,287.5,230,32 lb="Navigation" tab
-     text @31,294,188,19 t="Navigation"
+    generic #nav:group:animated-text:wrap @21,285.5,230,0
+    button #nav:group:buttons @21,287.5,230,32 lb="Buttons" tab
+     text @31,294,188,19 t="Buttons"
      image @227,296.5,14,14 deco
-    generic #nav:group:navigation:wrap @21,321.5,230,0
-    button #nav:group:overlays @21,323.5,230,32 lb="Overlays" tab
-     text @31,330,188,19 t="Overlays"
+    generic #nav:group:buttons:wrap @21,321.5,230,0
+    button #nav:group:navigation @21,323.5,230,32 lb="Navigation" tab
+     text @31,330,188,19 t="Navigation"
      image @227,332.5,14,14 deco
-    generic #nav:group:overlays:wrap @21,357.5,230,0
-    button #nav:group:status @21,359.5,230,32 lb="Status & feedback" tab
-     text @31,366,188,19 t="Status & feedback"
+    generic #nav:group:navigation:wrap @21,357.5,230,0
+    button #nav:group:overlays @21,359.5,230,32 lb="Menus & overlays" tab
+     text @31,366,188,19 t="Menus & overlays"
      image @227,368.5,14,14 deco
-    generic #nav:group:status:wrap @21,393.5,230,0
-    button #nav:group:identity @21,395.5,230,32 lb="Identity" tab
-     text @31,402,188,19 t="Identity"
+    generic #nav:group:overlays:wrap @21,393.5,230,0
+    button #nav:group:status @21,395.5,230,32 lb="Status & feedback" tab
+     text @31,402,188,19 t="Status & feedback"
      image @227,404.5,14,14 deco
-    generic #nav:group:identity:wrap @21,429.5,230,0
-    button #nav:group:scrolling @21,431.5,230,32 lb="Scrolling" tab
-     text @31,438,188,19 t="Scrolling"
+    generic #nav:group:status:wrap @21,429.5,230,0
+    button #nav:group:text-fields @21,431.5,230,32 lb="Forms & text fields" tab
+     text @31,438,188,19 t="Forms & text fields"
      image @227,440.5,14,14 deco
-    generic #nav:group:scrolling:wrap @21,465.5,230,0
-    button #nav:group:motion @21,467.5,230,32 lb="Motion" tab
-     text @31,474,188,19 t="Motion"
+    generic #nav:group:text-fields:wrap @21,465.5,230,0
+    button #nav:group:choices @21,467.5,230,32 lb="Choices" tab
+     text @31,474,188,19 t="Choices"
      image @227,476.5,14,14 deco
-    generic #nav:group:motion:wrap @21,501.5,230,0
-    button #nav:group:theming @21,503.5,230,32 lb="Theming" tab
-     text @31,510,188,19 t="Theming"
+    generic #nav:group:choices:wrap @21,501.5,230,0
+    button #nav:group:dates @21,503.5,230,32 lb="Dates & time" tab
+     text @31,510,188,19 t="Dates & time"
      image @227,512.5,14,14 deco
-    generic #nav:group:theming:wrap @21,537.5,230,0
-    button #nav:group:behaviour @21,539.5,230,32 lb="Behaviour" tab
-     text @31,546,188,19 t="Behaviour"
+    generic #nav:group:dates:wrap @21,537.5,230,0
+    button #nav:group:sliders @21,539.5,230,32 lb="Sliders & dials" tab
+     text @31,546,188,19 t="Sliders & dials"
      image @227,548.5,14,14 deco
-    generic #nav:group:behaviour:wrap @21,573.5,230,0
-    button #nav:group:form-controls @21,575.5,230,32 lb="Form controls" tab
-     text @31,582,188,19 t="Form controls"
+    generic #nav:group:sliders:wrap @21,573.5,230,0
+    button #nav:group:colour @21,575.5,230,32 lb="Colour" tab
+     text @31,582,188,19 t="Colour"
      image @227,584.5,14,14 deco
-    generic #nav:group:form-controls:wrap @21,609.5,230,0
-    button #nav:group:data @21,611.5,230,32 lb="Data" tab
-     text @31,618,188,19 t="Data"
+    generic #nav:group:colour:wrap @21,609.5,230,0
+    button #nav:group:lists @21,611.5,230,32 lb="Lists & tables" tab
+     text @31,618,188,19 t="Lists & tables"
      image @227,620.5,14,14 deco
-    generic #nav:group:data:wrap @21,645.5,230,0
-    button #nav:group:effects @21,647.5,230,32 lb="Effects" tab
-     text @31,654,188,19 t="Effects"
+    generic #nav:group:lists:wrap @21,645.5,230,0
+    button #nav:group:figures @21,647.5,230,32 lb="Figures & meters" tab
+     text @31,654,188,19 t="Figures & meters"
      image @227,656.5,14,14 deco
-    generic #nav:group:effects:wrap @21,681.5,230,0
-    button #nav:group:modules @21,683.5,230,32 lb="Modules" tab
-     text @31,690,188,19 t="Modules"
+    generic #nav:group:figures:wrap @21,681.5,230,0
+    button #nav:group:charts @21,683.5,230,32 lb="Charts" tab
+     text @31,690,188,19 t="Charts"
      image @227,692.5,14,14 deco
-    generic #nav:group:modules:wrap @21,717.5,230,0
-    button #nav:group:blocks @21,719.5,230,32 lb="Blocks" tab
-     text @31,726,188,19 t="Blocks"
+    generic #nav:group:charts:wrap @21,717.5,230,0
+    button #nav:group:media @21,719.5,230,32 lb="Media & files" tab
+     text @31,726,188,19 t="Media & files"
      image @227,728.5,14,14 deco
-    generic #nav:group:blocks:wrap @21,753.5,230,0
-    button #nav:group:engine @21,755.5,230,32 lb="Engine" tab
-     text @31,762,188,19 t="Engine"
+    generic #nav:group:media:wrap @21,753.5,230,0
+    button #nav:group:people @21,755.5,230,32 lb="People & social" tab
+     text @31,762,188,19 t="People & social"
      image @227,764.5,14,14 deco
-    generic #nav:group:engine:wrap @21,789.5,230,644
-     generic #nav:group:engine:body @21,789.5,230,644
-      link #nav:/engine/engine-layout @21,789.5,230,32 lb="Layout" tab
-       text @47,796,194,19 t="Layout"
-      link #nav:/engine/engine-text @21,823.5,230,32 lb="Text" tab
-       text @47,830,194,19 t="Text"
-      link #nav:/engine/engine-surfaces @21,857.5,230,32 lb="Surfaces" tab
-       text @47,864,194,19 t="Surfaces"
-      link #nav:/engine/engine-motion @21,891.5,230,32 lb="Motion" tab
-       text @47,898,194,19 t="Motion"
-      link #nav:/engine/engine-scrolling @21,925.5,230,32 lb="Scrolling" tab
-       text @47,932,194,19 t="Scrolling"
-      link #nav:/engine/engine-long @21,959.5,230,32 lb="Long list" tab
-       text @47,966,194,19 t="Long list"
-      link #nav:/engine/engine-icons @21,993.5,230,32 lb="Icon colours and paths" tab
-       text @47,1000,194,19 t="Icon colours and paths"
-      link #nav:/engine/engine-rich @21,1027.5,230,32 lb="Rich text" tab
-       text @47,1034,194,19 t="Rich text"
-      link #nav:/engine/engine-markdown @21,1061.5,230,32 lb="Markdown" tab
-       text @47,1068,194,19 t="Markdown"
-      link #nav:/engine/engine-streaming @21,1095.5,230,32 lb="Streaming" tab
-       text @47,1102,194,19 t="Streaming"
-      link #nav:/engine/engine-selection @21,1129.5,230,32 lb="Selection" tab
-       text @47,1136,194,19 t="Selection"
-      link #nav:/engine/engine-fields @21,1163.5,230,32 lb="Caret and marks" tab
-       text @47,1170,194,19 t="Caret and marks"
-      link #nav:/engine/engine-spelling @21,1197.5,230,32 lb="Spelling" tab
-       text @47,1204,194,19 t="Spelling"
-      link #nav:/engine/engine-files @21,1231.5,230,32 lb="Files" tab
-       text @47,1238,194,19 t="Files"
-      link #nav:/engine/engine-shortcuts @21,1265.5,230,32 lb="Shortcuts" tab
-       text @47,1272,194,19 t="Shortcuts"
-      link #nav:/engine/engine-media @21,1299.5,230,32 lb="Captions and microphone" tab
-       text @47,1306,194,19 t="Captions and microphone"
-      link #nav:/engine/engine-rtl @21,1333.5,230,32 lb="Right to left" tab
-       text @47,1340,194,19 t="Right to left"
-      link #nav:/engine/engine-accessibility @21,1367.5,230,32 lb="Accessibility" tab
-       text @47,1374,194,19 t="Accessibility"
-      link #nav:/engine/engine-settings @21,1401.5,230,32 lb="System settings" tab
-       text @47,1408,194,19 t="System settings"
+    generic #nav:group:people:wrap @21,789.5,230,0
+    button #nav:group:chat-ai @21,791.5,230,32 lb="Chat & AI" tab
+     text @31,798,188,19 t="Chat & AI"
+     image @227,800.5,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,825.5,230,0
+    button #nav:group:developer @21,827.5,230,32 lb="Developer tools" tab
+     text @31,834,188,19 t="Developer tools"
+     image @227,836.5,14,14 deco
+    generic #nav:group:developer:wrap @21,861.5,230,0
+    button #nav:group:editors @21,863.5,230,32 lb="Editors & maps" tab
+     text @31,870,188,19 t="Editors & maps"
+     image @227,872.5,14,14 deco
+    generic #nav:group:editors:wrap @21,897.5,230,0
+    button #nav:group:commerce @21,899.5,230,32 lb="Commerce" tab
+     text @31,906,188,19 t="Commerce"
+     image @227,908.5,14,14 deco
+    generic #nav:group:commerce:wrap @21,933.5,230,0
+    button #nav:group:page-sections @21,935.5,230,32 lb="Page sections" tab
+     text @31,942,188,19 t="Page sections"
+     image @227,944.5,14,14 deco
+    generic #nav:group:page-sections:wrap @21,969.5,230,0
+    button #nav:group:app-screens @21,971.5,230,32 lb="App screens" tab
+     text @31,978,188,19 t="App screens"
+     image @227,980.5,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1005.5,230,0
+    button #nav:group:devices @21,1007.5,230,32 lb="Devices" tab
+     text @31,1014,188,19 t="Devices"
+     image @227,1016.5,14,14 deco
+    generic #nav:group:devices:wrap @21,1041.5,230,0
+    button #nav:group:scrolling @21,1043.5,230,32 lb="Scrolling" tab
+     text @31,1050,188,19 t="Scrolling"
+     image @227,1052.5,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1077.5,230,0
+    button #nav:group:motion @21,1079.5,230,32 lb="Motion & 3D" tab
+     text @31,1086,188,19 t="Motion & 3D"
+     image @227,1088.5,14,14 deco
+    generic #nav:group:motion:wrap @21,1113.5,230,0
+    button #nav:group:effects @21,1115.5,230,32 lb="Effects" tab
+     text @31,1122,188,19 t="Effects"
+     image @227,1124.5,14,14 deco
+    generic #nav:group:effects:wrap @21,1149.5,230,0
+    button #nav:group:engine @21,1151.5,230,32 lb="Engine" tab
+     text @31,1158,188,19 t="Engine"
+     image @227,1160.5,14,14 deco
+    generic #nav:group:engine:wrap @21,1185.5,230,644
+     generic #nav:group:engine:body @21,1185.5,230,644
+      link #nav:/engine/engine-layout @21,1185.5,230,32 lb="Layout" tab
+       text @47,1192,194,19 t="Layout"
+      link #nav:/engine/engine-text @21,1219.5,230,32 lb="Text" tab
+       text @47,1226,194,19 t="Text"
+      link #nav:/engine/engine-surfaces @21,1253.5,230,32 lb="Surfaces" tab
+       text @47,1260,194,19 t="Surfaces"
+      link #nav:/engine/engine-motion @21,1287.5,230,32 lb="Motion" tab
+       text @47,1294,194,19 t="Motion"
+      link #nav:/engine/engine-scrolling @21,1321.5,230,32 lb="Scrolling" tab
+       text @47,1328,194,19 t="Scrolling"
+      link #nav:/engine/engine-long @21,1355.5,230,32 lb="Long list" tab
+       text @47,1362,194,19 t="Long list"
+      link #nav:/engine/engine-icons @21,1389.5,230,32 lb="Icon colours and paths" tab
+       text @47,1396,194,19 t="Icon colours and paths"
+      link #nav:/engine/engine-rich @21,1423.5,230,32 lb="Rich text" tab
+       text @47,1430,194,19 t="Rich text"
+      link #nav:/engine/engine-markdown @21,1457.5,230,32 lb="Markdown" tab
+       text @47,1464,194,19 t="Markdown"
+      link #nav:/engine/engine-streaming @21,1491.5,230,32 lb="Streaming" tab
+       text @47,1498,194,19 t="Streaming"
+      link #nav:/engine/engine-selection @21,1525.5,230,32 lb="Selection" tab
+       text @47,1532,194,19 t="Selection"
+      link #nav:/engine/engine-fields @21,1559.5,230,32 lb="Caret and marks" tab
+       text @47,1566,194,19 t="Caret and marks"
+      link #nav:/engine/engine-spelling @21,1593.5,230,32 lb="Spelling" tab
+       text @47,1600,194,19 t="Spelling"
+      link #nav:/engine/engine-files @21,1627.5,230,32 lb="Files" tab
+       text @47,1634,194,19 t="Files"
+      link #nav:/engine/engine-shortcuts @21,1661.5,230,32 lb="Shortcuts" tab
+       text @47,1668,194,19 t="Shortcuts"
+      link #nav:/engine/engine-media @21,1695.5,230,32 lb="Captions and microphone" tab
+       text @47,1702,194,19 t="Captions and microphone"
+      link #nav:/engine/engine-rtl @21,1729.5,230,32 lb="Right to left" tab
+       text @47,1736,194,19 t="Right to left"
+      link #nav:/engine/engine-accessibility @21,1763.5,230,32 lb="Accessibility" tab
+       text @47,1770,194,19 t="Accessibility"
+      link #nav:/engine/engine-settings @21,1797.5,230,32 lb="System settings" tab
+       text @47,1804,194,19 t="System settings"
  generic #content @272,12,856,784
   generic #top-bar @272,12,856,36
    text #top-bar-title @272,18.75,710,22.5 t="Engine / System settings"

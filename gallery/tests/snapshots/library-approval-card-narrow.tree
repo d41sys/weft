@@ -3,7 +3,7 @@ generic @0,0,460,1100 hov
   generic #top-bar @12,12,436,36
    button #nav-toggle @12,12,36,36 lb="Components" tab
     image @22,22,16,16 deco
-   text #top-bar-title @56,21,246,18 t="Modules / ApprovalCard"
+   text #top-bar-title @56,21,246,18 t="Chat & AI / ApprovalCard"
    radiogroup #theme @310,14,94,32 lb="Appearance"
     radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
      image @322,24,12,12 deco
@@ -22,9 +22,9 @@ generic @0,0,460,1100 hov
       heading @20,68,420,34 t="ApprovalCard"
       text @20,110,420,22 t="A question before an assistant acts."
       generic @20,140,420,20
-       generic @20,140,63.6,20
-        text @29,143.5,45.6,13 t="Modules"
-       text @91.6,142,149.6,16 t="weft_kit::ApprovalCard"
+       generic @20,140,68.38,20
+        text @29,143.5,50.38,13 t="Chat & AI"
+       text @96.38,142,149.6,16 t="weft_kit::ApprovalCard"
      generic #sf-approval @20,184,420,258 hov
       generic @41,205,378,42
        heading @41,205,378,22 t="Before it acts"

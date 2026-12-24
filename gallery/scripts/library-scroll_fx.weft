@@ -149,9 +149,9 @@ settle
 expect infinite-loader-note text = "Failed"
 snapshot library-infinite-loader-light
 
-press nav:group:motion
+press nav:group:lists
 settle
-press nav:/motion/swipe-actions
+press nav:/lists/swipe-actions
 settle
 expect page-swipe-actions w > 600
 down 900 288
@@ -170,6 +170,8 @@ snapshot library-swipe-actions-dark
 dark off
 settle
 
+press nav:group:motion
+settle
 press nav:/motion/swipe-deck
 settle
 expect page-swipe-deck w > 600
@@ -195,7 +197,9 @@ snapshot library-swipe-deck-dark
 dark off
 settle
 
-press nav:/motion/swipe-confirm
+press nav:group:buttons
+settle
+press nav:/buttons/swipe-confirm
 settle
 expect page-swipe-confirm w > 600
 drag 326 284 450 284
@@ -207,7 +211,9 @@ settle
 expect swipe-confirm-note text = "Payment sent"
 snapshot library-swipe-confirm-light
 
-press nav:/motion/drag-dismiss
+press nav:group:overlays
+settle
+press nav:/overlays/drag-dismiss
 settle
 expect page-drag-dismiss w > 600
 down 460 275
@@ -225,7 +231,9 @@ move 500 295
 settle
 snapshot library-magnetic-light
 
-press nav:/motion/cursor-spotlight
+press nav:group:effects
+settle
+press nav:/effects/cursor-spotlight
 settle
 expect page-cursor-spotlight w > 600
 move 480 340
@@ -237,14 +245,14 @@ snapshot library-cursor-spotlight-dark
 dark off
 settle
 
-press nav:/motion/cursor-follower
+press nav:/effects/cursor-follower
 settle
 expect page-cursor-follower w > 600
 move 560 360
 settle
 snapshot library-cursor-follower-light
 
-press nav:/motion/cursor-sparks
+press nav:/effects/cursor-sparks
 settle
 expect page-cursor-sparks w > 600
 move 380 330
@@ -256,7 +264,7 @@ move 580 350
 tick 100
 snapshot library-cursor-sparks-light
 
-press nav:/motion/image-trail
+press nav:/effects/image-trail
 settle
 expect page-image-trail w > 600
 move 380 330
@@ -268,7 +276,9 @@ move 780 390
 tick 150
 snapshot library-image-trail-light
 
-press nav:/motion/magnifier
+press nav:group:media
+settle
+press nav:/media/magnifier
 settle
 expect page-magnifier w > 600
 move 450 380
@@ -292,7 +302,7 @@ drag 320 380 580 400
 settle
 expect scratch-card-note text = "Revealed"
 
-press nav:/motion/border-beam
+press nav:/effects/border-beam
 settle
 expect page-border-beam w > 600
 tick 1300

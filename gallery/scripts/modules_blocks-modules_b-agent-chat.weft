@@ -7,9 +7,9 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:modules
+press nav:group:chat-ai
 settle
-press nav:/modules/agent-chat
+press nav:/chat-ai/agent-chat
 settle
 expect page-agent-chat w > 600
 scroll content-scroll 360

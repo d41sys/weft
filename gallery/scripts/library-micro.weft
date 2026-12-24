@@ -6,11 +6,10 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:status
-settle
-
 # ActionButton
-press nav:/status/action-button
+press nav:group:buttons
+settle
+press nav:/buttons/action-button
 settle
 expect page-action-button w > 600
 snapshot library-action-button-idle
@@ -30,7 +29,7 @@ snapshot library-action-button-dark
 dark off
 
 # RecordButton
-press nav:/status/record-button
+press nav:/buttons/record-button
 settle
 expect page-record-button w > 600
 press record-memo
@@ -42,7 +41,7 @@ settle
 expect record-button-note text = "Memo saved"
 
 # CallButton
-press nav:/status/call-button
+press nav:/buttons/call-button
 settle
 press call-sam
 tick 600
@@ -56,7 +55,7 @@ settle
 expect call-button-note text = "Call ended"
 
 # MergeButton
-press nav:/status/merge-button
+press nav:/buttons/merge-button
 settle
 snapshot library-merge-button-checking
 press merge-pass
@@ -74,7 +73,7 @@ snapshot library-merge-button-dark
 dark off
 
 # ConnectButton
-press nav:/status/connect-button
+press nav:/buttons/connect-button
 settle
 press connect-calendar
 tick 500
@@ -85,11 +84,8 @@ settle
 expect connect-button-note text = "Calendar connected"
 snapshot library-connect-button-light
 
-press nav:group:navigation
-settle
-
 # IconSwapButton, with the FullscreenButton and BookmarkButton presets
-press nav:/navigation/icon-swap-button
+press nav:/buttons/icon-swap-button
 settle
 expect page-icon-swap-button w > 600
 snapshot library-icon-swap-button-rest
@@ -114,7 +110,7 @@ snapshot library-icon-swap-button-dark
 dark off
 
 # SortButton
-press nav:/navigation/sort-button
+press nav:/buttons/sort-button
 settle
 press sort-size
 settle
@@ -124,7 +120,7 @@ settle
 snapshot library-sort-button-light
 
 # RefreshButton
-press nav:/navigation/refresh-button
+press nav:/buttons/refresh-button
 settle
 press refresh-inbox
 tick 400
@@ -134,7 +130,7 @@ settle
 expect refresh-button-note text = "Up to date"
 
 # UndoButton
-press nav:/navigation/undo-button
+press nav:/buttons/undo-button
 settle
 press undo-archive
 press undo-delete
@@ -152,7 +148,7 @@ tick 3000
 expect undo-button-note text = "Draft gone"
 
 # ResendButton
-press nav:/navigation/resend-button
+press nav:/buttons/resend-button
 settle
 press resend-short
 tick 500
@@ -163,7 +159,7 @@ press resend-short
 settle
 
 # RevealKey
-press nav:/navigation/reveal-key
+press nav:/buttons/reveal-key
 settle
 snapshot library-reveal-key-hidden
 press reveal-secret:eye
@@ -178,7 +174,9 @@ tick 300
 snapshot library-reveal-key-copied
 
 # PromoCode
-press nav:/navigation/promo-code
+press nav:group:commerce
+settle
+press nav:/commerce/promo-code
 settle
 press promo-field:add
 settle
@@ -197,7 +195,7 @@ expect promo-code-note text = "Code applied"
 snapshot library-promo-code-light
 
 # CartButton
-press nav:/navigation/cart-button
+press nav:/commerce/cart-button
 settle
 snapshot library-cart-button-empty
 press cart-mug:add
@@ -211,7 +209,7 @@ expect cart-button-note text = "2 in the cart"
 snapshot library-cart-button-light
 
 # QuantityStepper
-press nav:/navigation/quantity-stepper
+press nav:/commerce/quantity-stepper
 settle
 press stepper-copies:up
 settle
@@ -221,7 +219,9 @@ settle
 snapshot library-quantity-stepper-light
 
 # ClapButton
-press nav:/navigation/clap-button
+press nav:group:people
+settle
+press nav:/people/clap-button
 settle
 press clap-post:press
 press clap-post:press
@@ -236,7 +236,7 @@ dark off
 settle
 
 # LikeButton
-press nav:/navigation/like-button
+press nav:/people/like-button
 settle
 press like-post
 tick 180
@@ -247,7 +247,7 @@ settle
 snapshot library-like-button-light
 
 # FollowButton
-press nav:/navigation/follow-button
+press nav:/people/follow-button
 settle
 press follow-ada
 settle
@@ -255,7 +255,9 @@ expect follow-button-note text = "Following Ada Okafor"
 snapshot library-follow-button-light
 
 # GenerateButton
-press nav:/navigation/generate-button
+press nav:group:chat-ai
+settle
+press nav:/chat-ai/generate-button
 settle
 press generate-summary
 tick 900
@@ -270,7 +272,7 @@ settle
 expect generate-button-note text = "Stopped"
 
 # VoteButtons
-press nav:/navigation/vote-buttons
+press nav:/people/vote-buttons
 settle
 press vote-answer:up
 settle

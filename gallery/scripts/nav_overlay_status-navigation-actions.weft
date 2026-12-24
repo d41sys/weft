@@ -7,10 +7,9 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:navigation
+press nav:group:text
 settle
-
-press nav:/navigation/smart-link
+press nav:/text/smart-link
 settle
 expect page-smart-link w > 600
 press smart-link-danger
@@ -20,7 +19,9 @@ expect-a11y smart-link-disabled states contains disabled
 snapshot nav_overlay_status-smart-link-light
 
 # Button: a press, the loading state and its spinner, the code disclosure.
-press nav:/navigation/button
+press nav:group:buttons
+settle
+press nav:/buttons/button
 settle
 expect page-button w > 600
 press button-outline
@@ -42,7 +43,7 @@ press button-variants:code:header
 settle
 expect-missing button-variants:code:block
 
-press nav:/navigation/icon-button
+press nav:/buttons/icon-button
 settle
 expect page-icon-button w > 600
 press icon-button-star
@@ -51,7 +52,7 @@ expect icon-button-note text = "Starred"
 expect-a11y icon-button-star states contains checked
 snapshot nav_overlay_status-icon-button-light
 
-press nav:/navigation/toggle-button
+press nav:/buttons/toggle-button
 settle
 expect page-toggle-button w > 600
 press toggle-button-italic
@@ -60,7 +61,7 @@ expect toggle-button-note text = "Italic on"
 expect-a11y toggle-button-italic states contains checked
 snapshot nav_overlay_status-toggle-button-light
 
-press nav:/navigation/button-group
+press nav:/buttons/button-group
 settle
 expect page-button-group w > 600
 press button-group-history-redo
@@ -68,7 +69,7 @@ settle
 expect button-group-note text = "Redo"
 snapshot nav_overlay_status-button-group-light
 
-press nav:/navigation/toggle-group
+press nav:/buttons/toggle-group
 settle
 expect page-toggle-group w > 600
 press toggle-group-align:center
@@ -80,7 +81,7 @@ expect toggle-group-note text = "Marks: bold, italic"
 snapshot nav_overlay_status-toggle-group-light
 
 # SplitButton: the main action, then the menu of the chevron.
-press nav:/navigation/split-button
+press nav:/buttons/split-button
 settle
 expect page-split-button w > 600
 press split-button-merge
@@ -96,7 +97,7 @@ expect-missing split-button-merge:menu
 expect split-button-note text = "Rebase and merge"
 snapshot nav_overlay_status-split-button-light
 
-press nav:/navigation/copy-button
+press nav:/buttons/copy-button
 settle
 expect page-copy-button w > 600
 press copy-button-cli
@@ -106,7 +107,7 @@ expect copy-button-note text = "Copied with copy-button-cli"
 snapshot nav_overlay_status-copy-button-light
 
 # ConfirmButton: arm, cancel, arm, confirm.
-press nav:/navigation/confirm-button
+press nav:/buttons/confirm-button
 settle
 expect page-confirm-button w > 600
 press confirm-button-branch
@@ -125,7 +126,7 @@ expect confirm-button-note text = "Confirmed"
 snapshot nav_overlay_status-confirm-button-light
 
 # HoldToConfirm: let go early springs back; holding to the end confirms.
-press nav:/navigation/hold-to-confirm
+press nav:/buttons/hold-to-confirm
 settle
 expect page-hold-to-confirm w > 600
 focus hold-to-confirm-purge
@@ -160,7 +161,7 @@ expect hold-to-confirm-note text = "Purged"
 move 1 1
 snapshot nav_overlay_status-hold-to-confirm-light
 
-press nav:/navigation/download-button
+press nav:/buttons/download-button
 settle
 expect page-download-button w > 600
 press download-button-sdk
@@ -171,6 +172,8 @@ settle
 expect download-button-note text = "Complete"
 snapshot nav_overlay_status-download-button-light
 
+press nav:group:navigation
+settle
 press nav:/navigation/arrow
 settle
 expect page-arrow w > 600

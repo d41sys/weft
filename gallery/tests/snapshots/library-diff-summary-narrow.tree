@@ -3,7 +3,7 @@ generic @0,0,460,1100 hov
   generic #top-bar @12,12,436,36
    button #nav-toggle @12,12,36,36 lb="Components" tab
     image @22,22,16,16 deco
-   text #top-bar-title @56,21,246,18 t="Modules / DiffSummary"
+   text #top-bar-title @56,21,246,18 t="Developer tools / DiffSummary"
    radiogroup #theme @310,14,94,32 lb="Appearance"
     radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
      image @322,24,12,12 deco
@@ -22,9 +22,9 @@ generic @0,0,460,1100 hov
       heading @20,68,420,34 t="DiffSummary"
       text @20,110,420,22 t="Files changed with lines added and removed."
       generic @20,140,420,20
-       generic @20,140,63.6,20
-        text @29,143.5,45.6,13 t="Modules"
-       text @91.6,142,142.8,16 t="weft_kit::DiffSummary"
+       generic @20,140,102.11,20
+        text @29,143.5,84.11,13 t="Developer tools"
+       text @130.11,142,142.8,16 t="weft_kit::DiffSummary"
      generic #sf-diff @20,184,420,315
       generic @41,205,378,42
        heading @41,205,378,22 t="What changed"

@@ -7,11 +7,10 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:form-controls
-settle
-
 # ColorButton: a swatch in the picker is a live change; closing commits it.
-press nav:/form-controls/color-button
+press nav:group:colour
+settle
+press nav:/colour/color-button
 settle
 expect page-color-button w > 600
 press color-button-accent
@@ -32,7 +31,7 @@ expect-missing color-button-accent:picker
 expect color-button-readout text = "Live #14B8A6 · committed #14B8A6"
 
 # ColorInput: a typed hex is taken on Enter.
-press nav:/form-controls/color-input
+press nav:/colour/color-input
 settle
 expect page-color-input w > 600
 focus color-input-tint:input
@@ -43,7 +42,7 @@ settle
 expect color-input-readout text = "Tint #F43F5E"
 snapshot forms_data-color-input-light
 
-press nav:/form-controls/color-picker
+press nav:/colour/color-picker
 settle
 expect page-color-picker w > 600
 press color-picker-brand:sw5
@@ -51,7 +50,7 @@ settle
 expect color-picker-readout text = "Hex #F43F5E"
 snapshot forms_data-color-picker-light
 
-press nav:/form-controls/color-wheel
+press nav:/colour/color-wheel
 settle
 expect page-color-wheel w > 600
 focus color-wheel-hue
@@ -60,7 +59,7 @@ settle
 expect color-wheel-readout text != "Hue 210°"
 snapshot forms_data-color-wheel-light
 
-press nav:/form-controls/swatch-picker
+press nav:/colour/swatch-picker
 settle
 expect page-swatch-picker w > 600
 press swatch-picker-accent:rose
@@ -69,7 +68,7 @@ expect swatch-picker-readout text = "Accent: Rose"
 expect swatch-picker-big:rose checked = true
 snapshot forms_data-swatch-picker-light
 
-press nav:/form-controls/gradient-editor
+press nav:/colour/gradient-editor
 settle
 expect page-gradient-editor w > 600
 press gradient-editor-ramp:stop:1
@@ -77,7 +76,9 @@ settle
 expect gradient-editor-readout text = "Stop 2 at 55%"
 snapshot forms_data-gradient-editor-light
 
-press nav:/form-controls/curve-editor
+press nav:group:sliders
+settle
+press nav:/sliders/curve-editor
 settle
 expect page-curve-editor w > 600
 press curve-editor-ease:pre:3

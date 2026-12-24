@@ -348,7 +348,7 @@ fn page_arg(args: &mut Vec<String>) -> Result<&'static Entry, String> {
     catalog::find(&id).ok_or_else(|| format!("--page: no catalog entry `{id}`"))
 }
 
-/// The link scheme of the gallery: `weft-gallery://data/table` shows a page.
+/// The link scheme of the gallery: `weft-gallery://lists/table` shows a page.
 const SCHEME: &str = "weft-gallery";
 
 /// Counts what the heap holds, so a trace of the gallery can say what the process keeps.

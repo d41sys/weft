@@ -8,11 +8,10 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:modules
-settle
-
 # CoworkerQueue: Grant starts the paused task.
-press nav:/modules/coworker-queue
+press nav:group:chat-ai
+settle
+press nav:/chat-ai/coworker-queue
 settle
 expect page-coworker-queue w > 600
 snapshot modules_blocks-coworker-queue-light
@@ -21,7 +20,7 @@ settle
 expect cowork-note text = "2 of 2 running"
 
 # ReasoningCard: the steps open on press.
-press nav:/modules/reasoning-card
+press nav:/chat-ai/reasoning-card
 settle
 expect page-reasoning-card w > 600
 snapshot modules_blocks-reasoning-card-light
@@ -34,7 +33,7 @@ settle
 expect reason-readout text = "2 of 3 done"
 
 # ToolCallCard: Approve settles the call; the buttons go.
-press nav:/modules/tool-call-card
+press nav:/chat-ai/tool-call-card
 settle
 expect page-tool-call-card w > 600
 snapshot modules_blocks-tool-call-card-light
@@ -43,7 +42,7 @@ settle
 expect-missing tool:approve
 
 # SourceCitation: a press makes a source the active one.
-press nav:/modules/source-citation
+press nav:/chat-ai/source-citation
 settle
 expect page-source-citation w > 600
 snapshot modules_blocks-source-citation-light
@@ -60,7 +59,7 @@ move 0 0
 settle
 
 # InlineCitationCard: chips and arrows page through the sources.
-press nav:/modules/inline-citation-card
+press nav:/chat-ai/inline-citation-card
 settle
 expect page-inline-citation-card w > 600
 snapshot modules_blocks-inline-citation-card-light
@@ -72,7 +71,7 @@ settle
 expect inline-cite-note text = "Source 2 of 3"
 
 # AgentHandoffCard: Accept decides it.
-press nav:/modules/agent-handoff-card
+press nav:/chat-ai/agent-handoff-card
 settle
 expect page-agent-handoff-card w > 600
 snapshot modules_blocks-agent-handoff-card-light
@@ -90,7 +89,7 @@ settle
 expect handoff-accept w > 10
 
 # AgentFleet: a row is watched on press.
-press nav:/modules/agent-fleet
+press nav:/chat-ai/agent-fleet
 settle
 expect page-agent-fleet w > 600
 snapshot modules_blocks-agent-fleet-light
@@ -99,7 +98,7 @@ settle
 expect fleet-note text = "Watching ver"
 
 # AutonomyDial: a level is a radio.
-press nav:/modules/autonomy-dial
+press nav:/chat-ai/autonomy-dial
 settle
 expect page-autonomy-dial w > 600
 snapshot modules_blocks-autonomy-dial-light
@@ -109,7 +108,7 @@ expect-a11y autonomy-lvl-3 states contains checked
 expect autonomy-note text contains "Level:"
 
 # CheckpointBar: choose a revision, then restore it.
-press nav:/modules/checkpoint-bar
+press nav:/chat-ai/checkpoint-bar
 settle
 expect page-checkpoint-bar w > 600
 snapshot modules_blocks-checkpoint-bar-light
@@ -121,7 +120,9 @@ settle
 expect checkpoints-note text = "Restored cp-1"
 
 # TestResultsPanel: filter the failures, fold the trace.
-press nav:/modules/test-results-panel
+press nav:group:developer
+settle
+press nav:/developer/test-results-panel
 settle
 expect page-test-results-panel w > 600
 snapshot modules_blocks-test-results-panel-light
@@ -136,7 +137,7 @@ settle
 expect tests-row-tc-1 w > 0
 
 # PromptGrid: a tile reports its id.
-press nav:/modules/prompt-grid
+press nav:/chat-ai/prompt-grid
 settle
 expect page-prompt-grid w > 600
 snapshot modules_blocks-prompt-grid-light
@@ -145,7 +146,7 @@ settle
 expect prompts-note text = "Prompt: docs"
 
 # McpCatalogCard: pick a tool, verify it.
-press nav:/modules/mcp-catalog-card
+press nav:/chat-ai/mcp-catalog-card
 settle
 expect page-mcp-catalog-card w > 600
 snapshot modules_blocks-mcp-catalog-card-light

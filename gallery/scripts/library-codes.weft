@@ -6,9 +6,9 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:content
+press nav:group:media
 settle
-press nav:/content/qr-code
+press nav:/media/qr-code
 settle
 expect page-qr-code w > 600
 press qr-level:H
@@ -21,13 +21,13 @@ settle
 snapshot library-qr-code-dark
 dark off
 
-press nav:/content/matrix-code
+press nav:/media/matrix-code
 settle
 expect page-matrix-code w > 600
 expect matrix-aztec w > 60
 snapshot library-matrix-code-light
 
-press nav:/content/barcode
+press nav:/media/barcode
 settle
 expect page-barcode w > 600
 expect bar-live w > 150
@@ -37,7 +37,7 @@ settle
 snapshot library-barcode-dark
 dark off
 
-press nav:/content/barcode-label
+press nav:/media/barcode-label
 settle
 expect page-barcode-label w > 600
 snapshot library-barcode-label-light

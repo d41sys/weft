@@ -7,10 +7,9 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:navigation
+press nav:group:choices
 settle
-
-press nav:/navigation/segmented-control
+press nav:/choices/segmented-control
 settle
 expect page-segmented-control w > 600
 press segmented-control-range:2
@@ -22,7 +21,9 @@ settle
 snapshot nav_overlay_status-segmented-control-light
 
 # Dropdown: a menu of checks, then the icon menu with its submenu.
-press nav:/navigation/dropdown
+press nav:group:overlays
+settle
+press nav:/overlays/dropdown
 settle
 expect page-dropdown w > 600
 press dropdown-sort
@@ -94,7 +95,7 @@ expect dropdown-note text = "Rename 3"
 size 1100 900
 settle
 
-press nav:/navigation/option
+press nav:/overlays/option
 settle
 expect page-option w > 600
 press option-profile
@@ -107,7 +108,7 @@ expect-a11y option-pick-2 states contains selected
 snapshot nav_overlay_status-option-light
 
 # ContextMenu: the keyboard asks the focused card for its menu.
-press nav:/navigation/context-menu
+press nav:/overlays/context-menu
 settle
 expect page-context-menu w > 600
 focus context-menu-target
@@ -139,6 +140,8 @@ key Escape
 settle
 expect-missing context-menu-file:menu
 
+press nav:group:navigation
+settle
 press nav:/navigation/menubar
 settle
 expect page-menubar w > 600
@@ -168,7 +171,9 @@ expect-missing nav-icon-panel
 snapshot nav_overlay_status-nav-icon-light
 
 # ScrollToTop: hidden at the top, shown past the offset, and it brings the top back.
-press nav:/navigation/scroll-to-top
+press nav:group:scrolling
+settle
+press nav:/scrolling/scroll-to-top
 settle
 expect page-scroll-to-top w > 600
 expect-missing scroll-to-top-button

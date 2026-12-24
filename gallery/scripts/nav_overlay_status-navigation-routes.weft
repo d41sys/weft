@@ -7,10 +7,9 @@ size 1100 900
 scale 1
 a11y on
 
+# Nav: a link, a group that opens, and the collapsed rail.
 press nav:group:navigation
 settle
-
-# Nav: a link, a group that opens, and the collapsed rail.
 press nav:/navigation/nav
 settle
 expect page-nav w > 600

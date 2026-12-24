@@ -3,7 +3,7 @@ generic @0,0,460,1100 hov
   generic #top-bar @12,12,436,36
    button #nav-toggle @12,12,36,36 lb="Components" tab
     image @22,22,16,16 deco
-   text #top-bar-title @56,21,246,18 t="Blocks / FaqBlock"
+   text #top-bar-title @56,21,246,18 t="Page sections / FaqBlock"
    radiogroup #theme @310,14,94,32 lb="Appearance"
     radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
      image @322,24,12,12 deco
@@ -22,9 +22,9 @@ generic @0,0,460,1100 hov
       heading @20,68,420,34 t="FaqBlock"
       text @20,110,420,22 t="Common questions that open to answers."
       generic @20,140,420,20
-       generic @20,140,53.51,20
-        text @29,143.5,35.51,13 t="Blocks"
-       text @81.51,142,122.4,16 t="weft_kit::FaqBlock"
+       generic @20,140,93.14,20
+        text @29,143.5,75.14,13 t="Page sections"
+       text @121.14,142,122.4,16 t="weft_kit::FaqBlock"
      generic #sf-faq @20,184,420,466
       generic @41,205,378,42
        heading @41,205,378,22 t="Questions"

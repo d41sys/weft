@@ -9,7 +9,6 @@ a11y on
 
 press nav:group:effects
 settle
-
 press nav:/effects/dissolve
 settle
 expect page-dissolve w > 600

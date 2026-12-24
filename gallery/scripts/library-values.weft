@@ -7,10 +7,9 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:content
+press nav:group:text
 settle
-
-press nav:/content/time-ago
+press nav:/text/time-ago
 settle
 expect ago-comment label = "7 minutes ago"
 expect ago-renew label = "in 1 month"
@@ -20,23 +19,23 @@ expect ago-comment label = "1 hour ago"
 expect ago-saved label = "1 hour ago"
 snapshot library-time-ago-light
 
-press nav:/content/file-size
+press nav:/text/file-size
 settle
 expect size-b label = "3.5 MB"
 expect size-d label = "1.2 GiB"
 snapshot library-file-size-light
 
-press nav:/content/duration-text
+press nav:/text/duration-text
 settle
 expect duration-b label = "1h 24m"
 snapshot library-duration-text-light
 
-press nav:/content/measure
+press nav:/text/measure
 settle
 expect measure-a label = "21.4 °C"
 snapshot library-measure-light
 
-press nav:/content/price
+press nav:/text/price
 settle
 expect price-b label = "$89.00 / year, was $129.00"
 snapshot library-price-light
@@ -46,7 +45,7 @@ snapshot library-price-dark
 dark off
 settle
 
-press nav:/content/delta
+press nav:/text/delta
 settle
 press count-up
 settle
@@ -61,7 +60,7 @@ snapshot library-delta-dark
 dark off
 settle
 
-press nav:/content/middle-truncate
+press nav:/text/middle-truncate
 settle
 snapshot library-middle-truncate-light
 focus cut-width
@@ -70,14 +69,14 @@ settle
 snapshot library-middle-truncate-narrow-light
 expect cut-path w < 170
 
-press nav:/content/hash-address
+press nav:/text/hash-address
 settle
 press hash:copy
 settle
 expect hash-note text = "Copied"
 snapshot library-hash-address-light
 
-press nav:/content/name-list
+press nav:/text/name-list
 settle
 expect names-c label = "Ana Silva, Ben Okafor, Chi Tran, Dana Levy and Emil Berg"
 focus names-c:others
@@ -89,13 +88,13 @@ snapshot library-name-list-dark
 dark off
 settle
 
-press nav:/content/rolling-number
+press nav:/text/rolling-number
 settle
 press count-jump
 settle
 snapshot library-rolling-number-light
 
-press nav:/content/countdown
+press nav:/text/countdown
 settle
 expect left label = "Offer ends in: 2d 04:12:09"
 press left-short
@@ -113,7 +112,9 @@ snapshot library-countdown-dark
 dark off
 settle
 
-press nav:/content/stat-number
+press nav:group:figures
+settle
+press nav:/figures/stat-number
 settle
 press count-up
 settle

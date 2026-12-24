@@ -6,11 +6,10 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:form-controls
-settle
-
 # histogram-slider
-press nav:/form-controls/histogram-slider
+press nav:group:sliders
+settle
+press nav:/sliders/histogram-slider
 settle
 expect page-histogram-slider w > 600
 focus price:low
@@ -25,7 +24,7 @@ snapshot library-histogram-slider-dark
 dark off
 
 # ruler-slider
-press nav:/form-controls/ruler-slider
+press nav:/sliders/ruler-slider
 settle
 expect page-ruler-slider w > 600
 focus zoom
@@ -36,7 +35,7 @@ expect-a11y zoom value = "53 kg"
 snapshot library-ruler-slider-light
 
 # scrub-slider
-press nav:/form-controls/scrub-slider
+press nav:/sliders/scrub-slider
 settle
 expect page-scrub-slider w > 600
 focus brightness
@@ -50,7 +49,7 @@ snapshot library-scrub-slider-dark
 dark off
 
 # balance-slider
-press nav:/form-controls/balance-slider
+press nav:/sliders/balance-slider
 settle
 expect page-balance-slider w > 600
 focus balance:thumb
@@ -63,7 +62,7 @@ settle
 snapshot library-balance-slider-light
 
 # step-slider
-press nav:/form-controls/step-slider
+press nav:/sliders/step-slider
 settle
 expect page-step-slider w > 600
 focus speed:thumb
@@ -73,7 +72,7 @@ expect-a11y speed:thumb value = "Full"
 snapshot library-step-slider-light
 
 # vertical-fader
-press nav:/form-controls/vertical-fader
+press nav:/sliders/vertical-fader
 settle
 expect page-vertical-fader w > 600
 focus gain:cap
@@ -83,7 +82,7 @@ expect-a11y gain:cap value = "+12 dB"
 snapshot library-vertical-fader-light
 
 # equalizer-bands
-press nav:/form-controls/equalizer-bands
+press nav:/sliders/equalizer-bands
 settle
 expect page-equalizer-bands w > 600
 press eq-flat
@@ -99,7 +98,7 @@ snapshot library-equalizer-bands-dark
 dark off
 
 # easing-editor
-press nav:/form-controls/easing-editor
+press nav:/sliders/easing-editor
 settle
 expect page-easing-editor w > 600
 press easing:preset2
@@ -114,7 +113,7 @@ snapshot library-easing-editor-dark
 dark off
 
 # xy-pad
-press nav:/form-controls/xy-pad
+press nav:/sliders/xy-pad
 settle
 expect page-xy-pad w > 600
 focus xy:thumb
@@ -126,7 +125,7 @@ expect-a11y xy:y value = "71"
 snapshot library-xy-pad-light
 
 # joy-pad
-press nav:/form-controls/joy-pad
+press nav:/sliders/joy-pad
 settle
 expect page-joy-pad w > 600
 focus stick:stick
@@ -141,7 +140,7 @@ snapshot library-joy-pad-dark
 dark off
 
 # angle-picker
-press nav:/form-controls/angle-picker
+press nav:/sliders/angle-picker
 settle
 expect page-angle-picker w > 600
 focus angle:thumb
@@ -151,7 +150,7 @@ expect-a11y angle:thumb value = "180°"
 snapshot library-angle-picker-light
 
 # compass
-press nav:/form-controls/compass
+press nav:/sliders/compass
 settle
 expect page-compass w > 600
 focus tape
@@ -165,7 +164,7 @@ snapshot library-compass-dark
 dark off
 
 # thermostat
-press nav:/form-controls/thermostat
+press nav:/sliders/thermostat
 settle
 expect page-thermostat w > 600
 focus heat:thumb
@@ -179,7 +178,7 @@ snapshot library-thermostat-dark
 dark off
 
 # arc-slider
-press nav:/form-controls/arc-slider
+press nav:/sliders/arc-slider
 settle
 expect page-arc-slider w > 600
 focus charge:low
@@ -193,7 +192,9 @@ expect-a11y hours:high value = "19:00"
 snapshot library-arc-slider-light
 
 # peak-meter
-press nav:/form-controls/peak-meter
+press nav:group:figures
+settle
+press nav:/figures/peak-meter
 settle
 expect page-peak-meter w > 600
 press meter-feed
@@ -201,7 +202,9 @@ settle
 snapshot library-peak-meter-light
 
 # timeline-scrubber
-press nav:/form-controls/timeline-scrubber
+press nav:group:media
+settle
+press nav:/media/timeline-scrubber
 settle
 expect page-timeline-scrubber w > 600
 focus film:thumb
@@ -216,7 +219,7 @@ snapshot library-timeline-scrubber-dark
 dark off
 
 # trim-slider
-press nav:/form-controls/trim-slider
+press nav:/media/trim-slider
 settle
 expect page-trim-slider w > 600
 focus clip:end
@@ -226,7 +229,9 @@ expect-a11y clip:end value = "0:43"
 snapshot library-trim-slider-light
 
 # color-scale
-press nav:/form-controls/color-scale
+press nav:group:colour
+settle
+press nav:/colour/color-scale
 settle
 expect page-color-scale w > 600
 press scale:2
@@ -235,7 +240,7 @@ expect color-scale-note text = "Copied #B2DADA"
 snapshot library-color-scale-light
 
 # palette-picker
-press nav:/form-controls/palette-picker
+press nav:/colour/palette-picker
 settle
 expect page-palette-picker w > 600
 focus palettes:0
@@ -245,7 +250,7 @@ expect-a11y palettes:1 states contains checked
 snapshot library-palette-picker-light
 
 # swatch-grid
-press nav:/form-controls/swatch-grid
+press nav:/colour/swatch-grid
 settle
 expect page-swatch-grid w > 600
 focus swatches:2
@@ -255,7 +260,7 @@ expect-a11y swatches:10 states contains checked
 snapshot library-swatch-grid-light
 
 # contrast-check
-press nav:/form-controls/contrast-check
+press nav:/colour/contrast-check
 settle
 expect page-contrast-check w > 600
 press contrast:swap
@@ -263,7 +268,7 @@ settle
 snapshot library-contrast-check-light
 
 # image-palette
-press nav:/form-controls/image-palette
+press nav:/colour/image-palette
 settle
 expect page-image-palette w > 600
 press picked:0
@@ -271,7 +276,7 @@ settle
 snapshot library-image-palette-light
 
 # shade-wheel
-press nav:/form-controls/shade-wheel
+press nav:/colour/shade-wheel
 settle
 expect page-shade-wheel w > 600
 focus wheel:tone

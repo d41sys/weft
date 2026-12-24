@@ -6,23 +6,22 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:identity
+press nav:group:people
 settle
-
-press nav:/identity/avatar
+press nav:/people/avatar
 settle
 expect page-avatar w > 600
 expect avatar-size-56 w = 56
 expect-a11y avatar-size-40 name = Ada Lovelace
 snapshot nav_overlay_status-avatar-light
 
-press nav:/identity/avatar-group
+press nav:/people/avatar-group
 settle
 expect page-avatar-group w > 600
 snapshot nav_overlay_status-avatar-group-light
 
 # User: the account row opens its menu; a pick closes it and tells the app.
-press nav:/identity/user
+press nav:/people/user
 settle
 expect page-user w > 600
 snapshot nav_overlay_status-user-light

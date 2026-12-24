@@ -10,7 +10,6 @@ reduced on
 
 press nav:group:status
 settle
-
 press nav:/status/spinner
 settle
 expect page-spinner w > 600

@@ -6,10 +6,9 @@ size 1100 900
 scale 1
 a11y on
 
+# Flex: the axis and the placement say what the call is; the responsive row stacks below Xs.
 press nav:group:layout
 settle
-
-# Flex: the axis and the placement say what the call is; the responsive row stacks below Xs.
 press nav:/layout/flex
 settle
 expect page-flex w > 600

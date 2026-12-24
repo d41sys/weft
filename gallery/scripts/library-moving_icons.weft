@@ -8,7 +8,6 @@ a11y on
 
 press nav:group:motion
 settle
-
 press nav:/motion/moving-icon
 settle
 expect page-moving-icon w > 600
@@ -26,9 +25,9 @@ snapshot library-moving-icon-dark
 dark off
 settle
 
-press nav:group:content
+press nav:group:status
 settle
-press nav:/content/illustration
+press nav:/status/illustration
 settle
 press scene-Offline
 settle
@@ -40,7 +39,9 @@ snapshot library-illustration-dark
 dark off
 settle
 
-press nav:/content/iso-scene
+press nav:group:media
+settle
+press nav:/media/iso-scene
 settle
 press iso-Laptop
 tick 200

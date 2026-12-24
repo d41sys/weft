@@ -6,57 +6,56 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:effects
+press nav:group:animated-text
 settle
-
-press nav:/effects/text-reveal
+press nav:/animated-text/text-reveal
 settle
 press reveal-play
 settle
 expect reveal-note text = "Played 1 times"
 snapshot library-text-reveal-light
 
-press nav:/effects/text-swap
+press nav:/animated-text/text-swap
 settle
 press swap-next
 settle
 expect-a11y swap-value name = "Draft saved"
 snapshot library-text-swap-light
 
-press nav:/effects/text-mark
+press nav:/animated-text/text-mark
 settle
 press mark-draw
 settle
 expect mark-note text = "Drawn: Underline"
 snapshot library-text-mark-light
 
-press nav:/effects/curved-text
+press nav:/animated-text/curved-text
 settle
 expect curved-circle w > 100
 snapshot library-curved-text-light
 
-press nav:/effects/near-text
+press nav:/animated-text/near-text
 settle
 hover near-0:l:5
 settle
 snapshot library-near-text-light
 
-press nav:/effects/decor-text
+press nav:/animated-text/decor-text
 settle
 expect decor-0 w > 100
 snapshot library-decor-text-light
 
-press nav:/effects/fit-text
+press nav:/animated-text/fit-text
 settle
 expect fit-note w > 10
 snapshot library-fit-text-light
 
-press nav:/effects/reading-text
+press nav:/animated-text/reading-text
 settle
 expect reading-note text = "40 % read"
 snapshot library-reading-text-light
 
-press nav:/effects/rotating-word
+press nav:/animated-text/rotating-word
 settle
 press rotating:word
 settle
@@ -66,13 +65,13 @@ snapshot library-rotating-word-light
 # Three again in the dark.
 dark on
 settle
-press nav:/effects/decor-text
+press nav:/animated-text/decor-text
 settle
 snapshot library-decor-text-dark
-press nav:/effects/text-mark
+press nav:/animated-text/text-mark
 settle
 snapshot library-text-mark-dark
-press nav:/effects/text-swap
+press nav:/animated-text/text-swap
 settle
 press swap-next
 settle

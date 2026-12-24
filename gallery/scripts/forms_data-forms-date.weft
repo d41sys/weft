@@ -7,11 +7,10 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:form-controls
-settle
-
 # DateInput: the arrows step a segment; Right moves to the next one.
-press nav:/form-controls/date-input
+press nav:group:dates
+settle
+press nav:/dates/date-input
 settle
 expect page-date-input w > 600
 snapshot forms_data-date-input-light
@@ -88,7 +87,7 @@ expect date-input-window-readout text = "Booking: 2026-03-18"
 
 # DatePicker: a field typed in segments; its button opens a month on the field's day, and
 # picking a day closes it.
-press nav:/form-controls/date-picker
+press nav:/dates/date-picker
 settle
 expect page-date-picker w > 600
 expect-a11y date-picker-due:field role = "group"
@@ -237,7 +236,7 @@ expect date-picker-month:2022-02-14 w > 10
 
 # DateRangePicker: one field typed in, and the month under it: two presses make a range; a
 # preset sets one.
-press nav:/form-controls/date-range-picker
+press nav:/dates/date-range-picker
 settle
 expect page-date-range-picker w > 600
 expect-a11y date-range-picker-trip:end name = "End date"
@@ -269,7 +268,7 @@ settle
 expect date-range-picker-trip:cal:2026-04-15 w > 10
 
 # TimeField: the arrows step and wrap; digits fill a segment and move on.
-press nav:/form-controls/time-field
+press nav:/dates/time-field
 settle
 expect page-time-field w > 600
 focus time-field-start:hh
@@ -313,7 +312,7 @@ key ArrowUp
 settle
 expect time-field-shift-readout text = "Shift starts at 08:00:00"
 
-press nav:/form-controls/date-time-field
+press nav:/dates/date-time-field
 settle
 expect page-date-time-field w > 600
 focus date-time-field-meeting:time:hh

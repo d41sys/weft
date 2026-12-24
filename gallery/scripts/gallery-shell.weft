@@ -13,7 +13,7 @@ expect top-bar-title text contains Structure
 focus search:input
 type segmented
 settle
-expect nav:/navigation/segmented-control label = SegmentedControl
+expect nav:/choices/segmented-control label = SegmentedControl
 expect-missing nav:/basics/color
 snapshot gallery-shell-search-light
 press search:clear

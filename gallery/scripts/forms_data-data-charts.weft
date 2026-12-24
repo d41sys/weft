@@ -7,11 +7,10 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:data
-settle
-
 # BarChart: a bar selects; the states replace the plot and give it back; the code opens.
-press nav:/data/bar-chart
+press nav:group:charts
+settle
+press nav:/charts/bar-chart
 settle
 expect page-bar-chart w > 600
 press bar-chart-demo:col2
@@ -36,7 +35,7 @@ expect-missing bar-chart-basic:code:block
 snapshot forms_data-bar-chart-light
 
 # LineChart: the curve changes, a legend entry hides its series, a point selects.
-press nav:/data/line-chart
+press nav:/charts/line-chart
 settle
 expect page-line-chart w > 600
 press line-chart-curve:2
@@ -136,7 +135,7 @@ settle
 scroll content-scroll -2780
 settle
 
-press nav:/data/line-bar-chart
+press nav:/charts/line-bar-chart
 settle
 expect page-line-bar-chart w > 600
 press line-bar-chart-demo:hit:4
@@ -149,7 +148,7 @@ snapshot forms_data-line-bar-chart-dark
 dark off
 settle
 
-press nav:/data/pie-chart
+press nav:/charts/pie-chart
 settle
 expect page-pie-chart w > 600
 hover pie-chart-donut:legend:2
@@ -162,7 +161,7 @@ snapshot forms_data-pie-chart-dark
 dark off
 settle
 
-press nav:/data/radar-chart
+press nav:/charts/radar-chart
 settle
 expect page-radar-chart w > 600
 hover radar-chart-demo:ax3
@@ -170,13 +169,13 @@ settle
 expect radar-chart-note text = "Axis 3"
 snapshot forms_data-radar-chart-light
 
-press nav:/data/funnel-chart
+press nav:/charts/funnel-chart
 settle
 expect page-funnel-chart w > 600
 expect funnel-chart-demo w > 300
 snapshot forms_data-funnel-chart-light
 
-press nav:/data/candlestick-chart
+press nav:/charts/candlestick-chart
 settle
 expect page-candlestick-chart w > 600
 hover candlestick-chart-demo:c4
@@ -184,7 +183,7 @@ settle
 expect candlestick-chart-note text = "Candle 4"
 snapshot forms_data-candlestick-chart-light
 
-press nav:/data/stacked-bar-chart
+press nav:/charts/stacked-bar-chart
 settle
 expect page-stacked-bar-chart w > 600
 hover stacked-bar-chart-demo:sb1
@@ -195,7 +194,7 @@ settle
 expect stacked-bar-chart-note text = "Selected column 3"
 snapshot forms_data-stacked-bar-chart-light
 
-press nav:/data/diverging-bars
+press nav:/charts/diverging-bars
 settle
 expect page-diverging-bars w > 600
 press diverging-bars-demo:row-blur
@@ -208,7 +207,7 @@ settle
 expect diverging-bars-note text = "Selected row clip"
 expect diverging-bars-demo:row-clip focused = true
 
-press nav:/data/treemap
+press nav:/charts/treemap
 settle
 expect page-treemap w > 600
 press treemap-demo:tile-shaders
@@ -216,7 +215,7 @@ settle
 expect treemap-note text = "Selected tile shaders"
 snapshot forms_data-treemap-light
 
-press nav:/data/heatmap
+press nav:/charts/heatmap
 settle
 expect page-heatmap w > 600
 # The pointer rests on the cell it presses, so the lit cell is that one whatever came before.
@@ -228,13 +227,15 @@ settle
 expect heatmap-note text = "Selected row 2, column 5"
 snapshot forms_data-heatmap-light
 
-press nav:/data/contribution-calendar
+press nav:/charts/contribution-calendar
 settle
 expect page-contribution-calendar w > 600
 expect contribution-calendar-demo w > 100
 snapshot forms_data-contribution-calendar-light
 
-press nav:/data/gantt-chart
+press nav:group:dates
+settle
+press nav:/dates/gantt-chart
 settle
 expect page-gantt-chart w > 600
 press gantt-chart-demo:task:kit
@@ -244,7 +245,7 @@ move -10 -10
 settle
 snapshot forms_data-gantt-chart-light
 
-press nav:/data/calendar-schedule
+press nav:/dates/calendar-schedule
 settle
 expect page-calendar-schedule w > 600
 press calendar-schedule-demo:ev:tokens

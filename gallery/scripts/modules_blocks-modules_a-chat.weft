@@ -7,9 +7,9 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:modules
+press nav:group:chat-ai
 settle
-press nav:/modules/chat-message
+press nav:/chat-ai/chat-message
 settle
 expect page-chat-message w > 600
 expect chat-message-actions:copy w > 10
@@ -22,7 +22,7 @@ settle
 expect chat-message-stream:thinking w > 10
 
 # A message is sent, and a file is attached.
-press nav:/modules/composer
+press nav:/chat-ai/composer
 settle
 expect page-composer w > 600
 press composer-attach
@@ -53,7 +53,7 @@ key Enter
 settle
 expect composer-main:field focused = true
 
-press nav:/modules/conversation-item
+press nav:/chat-ai/conversation-item
 settle
 expect page-conversation-item w > 600
 press conversation-item-release
@@ -61,7 +61,7 @@ settle
 expect conversation-item-open text = "Open: release"
 snapshot modules_blocks-conversation-item-light
 
-press nav:/modules/typing-indicator
+press nav:/chat-ai/typing-indicator
 settle
 expect page-typing-indicator w > 600
 snapshot modules_blocks-typing-indicator-light
@@ -69,7 +69,9 @@ press typing-indicator-active
 settle
 expect typing-indicator-active checked = false
 
-press nav:/modules/workspace
+press nav:group:app-screens
+settle
+press nav:/app-screens/workspace
 settle
 expect page-workspace w > 600
 snapshot modules_blocks-workspace-light
@@ -84,7 +86,7 @@ press workspace-files:readme
 settle
 expect workspace-active text = "Open: README.md"
 
-press nav:/modules/ai-mascot
+press nav:/chat-ai/ai-mascot
 settle
 expect page-ai-mascot w > 600
 press ai-mascot-state:4
@@ -92,7 +94,7 @@ settle
 expect ai-mascot-state:4 checked = true
 snapshot modules_blocks-ai-mascot-light
 
-press nav:/modules/mascot-panel
+press nav:/chat-ai/mascot-panel
 settle
 expect page-mascot-panel w > 600
 snapshot modules_blocks-mascot-panel-light
@@ -100,7 +102,7 @@ press mascot-panel-welcome:dismiss
 settle
 expect mascot-panel-state text = "Dismissed"
 
-press nav:/modules/working-indicator
+press nav:/chat-ai/working-indicator
 settle
 expect page-working-indicator w > 600
 # The shimmer runs on the clock: with reduced motion it holds still for the picture.
@@ -113,7 +115,7 @@ press working-indicator-active
 settle
 expect working-indicator-active checked = false
 
-press nav:/modules/voice-visualizer
+press nav:/chat-ai/voice-visualizer
 settle
 expect page-voice-visualizer w > 600
 press voice-visualizer-orb

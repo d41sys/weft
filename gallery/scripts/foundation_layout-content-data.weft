@@ -6,11 +6,10 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:content
-settle
-
 # Table: a press chooses a row, a title sorts; the orders table searches.
-press nav:/content/table
+press nav:group:lists
+settle
+press nav:/lists/table
 settle
 expect page-table w > 600
 expect table-crates-note text = "Nothing chosen yet"
@@ -32,7 +31,7 @@ settle
 expect table-orders-grid:r0 w > 300
 
 # Tree: a press opens a branch; the branch that loads gets its items.
-press nav:/content/tree
+press nav:/lists/tree
 settle
 expect page-tree w > 600
 expect-missing tree-outline-tree:later/a
@@ -46,7 +45,7 @@ expect tree-files-tree:assets/logo.png w > 100
 snapshot foundation_layout-tree-light
 
 # TreeTable: a press opens and closes a row.
-press nav:/content/tree-table
+press nav:/lists/tree-table
 settle
 expect page-tree-table w > 600
 expect tree-table-grid:r:table w > 100
@@ -60,7 +59,9 @@ settle
 expect-missing tree-table-grid:r:paint
 
 # CheckTree: checking a branch checks its leaves; its chevron opens a closed branch.
-press nav:/content/check-tree
+press nav:group:choices
+settle
+press nav:/choices/check-tree
 settle
 expect page-check-tree w > 600
 expect check-tree-note text = "Checked: core, kit"

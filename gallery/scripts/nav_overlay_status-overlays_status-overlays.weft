@@ -6,10 +6,9 @@ size 1100 900
 scale 1
 a11y on
 
+# Dialog: the focus goes to the field, Save renames, Escape closes and gives the focus back.
 press nav:group:overlays
 settle
-
-# Dialog: the focus goes to the field, Save renames, Escape closes and gives the focus back.
 press nav:/overlays/dialog
 settle
 expect page-dialog w > 600
@@ -260,7 +259,9 @@ settle
 expect toast-note text = "Undone"
 
 # EmojiPicker: a category, a search and a pick; the one behind a button closes on a pick.
-press nav:/overlays/emoji-picker
+press nav:group:choices
+settle
+press nav:/choices/emoji-picker
 settle
 expect page-emoji-picker w > 600
 snapshot nav_overlay_status-emoji-picker-light

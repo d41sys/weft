@@ -8,8 +8,8 @@ generic @0,0,1100,1000 hov
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,846 sc=0,0,0,1294
-   navigation #nav @21,133,230,2140 lb="Components"
+  generic #nav-scroll @21,133,230,846 sc=0,0,0,1654
+   navigation #nav @21,133,230,2500 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -18,162 +18,205 @@ generic @0,0,1100,1000 hov
      text @31,177,188,16 t="Layout"
      image @227,178,14,14 deco
     generic #nav:group:layout:wrap @21,203,230,0
-    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
-     text @31,213,188,16 t="Surfaces"
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
      image @227,214,14,14 deco
-    generic #nav:group:surfaces:wrap @21,239,230,0
-    button #nav:group:content @21,241,230,32 lb="Content" tab
-     text @31,249,188,16 t="Content"
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
      image @227,250,14,14 deco
-    generic #nav:group:content:wrap @21,275,230,0
-    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
-     text @31,285,188,16 t="Navigation"
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
      image @227,286,14,14 deco
-    generic #nav:group:navigation:wrap @21,311,230,0
-    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
-     text @31,321,188,16 t="Overlays"
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
      image @227,322,14,14 deco
-    generic #nav:group:overlays:wrap @21,347,230,0
-    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
-     text @31,357,188,16 t="Status & feedback"
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
      image @227,358,14,14 deco
-    generic #nav:group:status:wrap @21,383,230,0
-    button #nav:group:identity @21,385,230,32 lb="Identity" tab
-     text @31,393,188,16 t="Identity"
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
      image @227,394,14,14 deco
-    generic #nav:group:identity:wrap @21,419,230,0
-    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
-     text @31,429,188,16 t="Scrolling"
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
      image @227,430,14,14 deco
-    generic #nav:group:scrolling:wrap @21,455,230,0
-    button #nav:group:motion @21,457,230,32 lb="Motion" tab
-     text @31,465,188,16 t="Motion"
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
      image @227,466,14,14 deco
-    generic #nav:group:motion:wrap @21,491,230,0
-    button #nav:group:theming @21,493,230,32 lb="Theming" tab
-     text @31,501,188,16 t="Theming"
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
      image @227,502,14,14 deco
-    generic #nav:group:theming:wrap @21,527,230,0
-    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
-     text @31,537,188,16 t="Behaviour"
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
      image @227,538,14,14 deco
-    generic #nav:group:behaviour:wrap @21,563,230,0
-    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
-     text @31,573,188,16 t="Form controls"
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
      image @227,574,14,14 deco
-    generic #nav:group:form-controls:wrap @21,599,230,0
-    button #nav:group:data @21,601,230,32 lb="Data" tab
-     text @31,609,188,16 t="Data"
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
      image @227,610,14,14 deco
-    generic #nav:group:data:wrap @21,635,230,0
-    button #nav:group:effects @21,637,230,32 lb="Effects" tab
-     text @31,645,188,16 t="Effects"
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
      image @227,646,14,14 deco
-    generic #nav:group:effects:wrap @21,671,230,0
-    button #nav:group:modules @21,673,230,32 lb="Modules" tab
-     text @31,681,188,16 t="Modules"
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
      image @227,682,14,14 deco
-    generic #nav:group:modules:wrap @21,707,230,0
-    button #nav:group:blocks @21,709,230,32 lb="Blocks" tab
-     text @31,717,188,16 t="Blocks"
+    generic #nav:group:charts:wrap @21,707,230,0
+    button #nav:group:media @21,709,230,32 lb="Media & files" tab
+     text @31,717,188,16 t="Media & files"
      image @227,718,14,14 deco
-    generic #nav:group:blocks:wrap @21,743,230,1494
-     generic #nav:group:blocks:body @21,743,230,1494
-      link #nav:/blocks/hero-section @21,743,230,32 lb="HeroSection" tab
-       text @47,751,194,16 t="HeroSection"
-      link #nav:/blocks/cta-banner @21,777,230,32 lb="CtaBanner" tab
-       text @47,785,194,16 t="CtaBanner"
-      link #nav:/blocks/family-footer @21,811,230,32 lb="FamilyFooter" tab
-       text @47,819,194,16 t="FamilyFooter"
-      link #nav:/blocks/testimonial-grid @21,845,230,32 lb="TestimonialGrid" tab
-       text @47,853,194,16 t="TestimonialGrid"
-      link #nav:/blocks/split-showcase @21,879,230,32 lb="SplitShowcase" tab
-       text @47,887,194,16 t="SplitShowcase"
-      link #nav:/blocks/resource-directory @21,913,230,32 lb="ResourceDirectory" tab
-       text @47,921,194,16 t="ResourceDirectory"
-      link #nav:/blocks/slide-deck-preview @21,947,230,32 lb="SlideDeckPreview" tab
-       text @47,955,194,16 t="SlideDeckPreview"
-      link #nav:/blocks/bento-grid @21,981,230,32 lb="BentoGrid" tab
-       text @47,989,194,16 t="BentoGrid"
-      link #nav:/blocks/auth-card @21,1015,230,32 lb="AuthCard" tab
-       text @47,1023,194,16 t="AuthCard"
-      link #nav:/blocks/dashboard-block @21,1049,230,32 lb="DashboardBlock" tab
-       text @47,1057,194,16 t="DashboardBlock"
-      link #nav:/blocks/onboarding-block @21,1083,230,32 lb="OnboardingBlock" tab
-       text @47,1091,194,16 t="OnboardingBlock"
-      link #nav:/blocks/settings-page-block @21,1117,230,32 lb="SettingsPageBlock" tab
-       text @47,1125,194,16 t="SettingsPageBlock"
-      link #nav:/blocks/quote-card @21,1151,230,32 lb="QuoteCard" tab
-       text @47,1159,194,16 t="QuoteCard"
-      link #nav:/blocks/quote-carousel @21,1185,230,32 lb="QuoteCarousel" tab
-       text @47,1193,194,16 t="QuoteCarousel"
-      link #nav:/blocks/quote-wall @21,1219,230,32 lb="QuoteWall" tab
-       text @47,1227,194,16 t="QuoteWall"
-      link #nav:/blocks/review-score @21,1253,230,32 lb="ReviewScore" tab
-       text @47,1261,194,16 t="ReviewScore"
-      link #nav:/blocks/review-card @21,1287,230,32 lb="ReviewCard" tab
-       text @47,1295,194,16 t="ReviewCard"
-      link #nav:/blocks/product-card @21,1321,230,32 lb="ProductCard" tab
-       text @47,1329,194,16 t="ProductCard"
-      link #nav:/blocks/product-gallery @21,1355,230,32 lb="ProductGallery" tab
-       text @47,1363,194,16 t="ProductGallery"
-      link #nav:/blocks/cart-list @21,1389,230,32 lb="CartList" tab
-       text @47,1397,194,16 t="CartList"
-      link #nav:/blocks/order-summary @21,1423,230,32 lb="OrderSummary" tab
-       text @47,1431,194,16 t="OrderSummary"
-      link #nav:/blocks/plan-card @21,1457,230,32 lb="PlanCard" tab
-       text @47,1465,194,16 t="PlanCard"
-      link #nav:/blocks/stock-level @21,1491,230,32 lb="StockLevel" tab
-       text @47,1499,194,16 t="StockLevel"
-      link #nav:/blocks/sale-countdown @21,1525,230,32 lb="SaleCountdown" tab
-       text @47,1533,194,16 t="SaleCountdown"
-      link #nav:/blocks/payment-card @21,1559,230,32 lb="PaymentCard" tab
-       text @47,1567,194,16 t="PaymentCard"
-      link #nav:/blocks/payment-methods @21,1593,230,32 lb="PaymentMethods" tab
-       text @47,1601,194,16 t="PaymentMethods"
-      link #nav:/blocks/checkout-steps @21,1627,230,32 lb="CheckoutSteps" tab
-       text @47,1635,194,16 t="CheckoutSteps"
-      link #nav:/blocks/order-tracker @21,1661,230,32 lb="OrderTracker" tab
-       text @47,1669,194,16 t="OrderTracker"
-      link #nav:/blocks/receipt @21,1695,230,32 lb="Receipt" tab
-       text @47,1703,194,16 t="Receipt"
-      link #nav:/blocks/coupon @21,1729,230,32 lb="Coupon" tab
-       text @47,1737,194,16 t="Coupon"
-      link #nav:/blocks/gift-card @21,1763,230,32 lb="GiftCard" tab
-       text @47,1771,194,16 t="GiftCard"
-      link #nav:/blocks/ticket-stub @21,1797,230,32 lb="TicketStub" tab
-       text @47,1805,194,16 t="TicketStub"
-      link #nav:/blocks/boarding-pass @21,1831,230,32 lb="BoardingPass" tab
-       text @47,1839,194,16 t="BoardingPass"
-      link #nav:/blocks/faq-block @21,1865,230,32 lb="FaqBlock" tab
-       text @47,1873,194,16 t="FaqBlock"
-      link #nav:/blocks/steps-block @21,1899,230,32 lb="StepsBlock" tab
-       text @47,1907,194,16 t="StepsBlock"
-      link #nav:/blocks/announcement-bar @21,1933,230,32 lb="AnnouncementBar" tab
-       text @47,1941,194,16 t="AnnouncementBar"
-      link #nav:/blocks/newsletter-form @21,1967,230,32 lb="NewsletterForm" tab
-       text @47,1975,194,16 t="NewsletterForm"
-      link #nav:/blocks/team-grid @21,2001,230,32 lb="TeamGrid" tab
-       text @47,2009,194,16 t="TeamGrid"
-      link #nav:/blocks/stats-band @21,2035,230,32 lb="StatsBand" tab
-       text @47,2043,194,16 t="StatsBand"
-      link #nav:/blocks/metric-grid @21,2069,230,32 lb="MetricGrid" tab
-       text @47,2077,194,16 t="MetricGrid"
-      link #nav:/blocks/activity-feed @21,2103,230,32 lb="ActivityFeed" tab
-       text @47,2111,194,16 t="ActivityFeed"
-      link #nav:/blocks/onboarding-checklist @21,2137,230,32 lb="OnboardingChecklist" tab
-       text @47,2145,194,16 t="OnboardingChecklist"
-      link #nav:/blocks/profile-header @21,2171,230,32 lb="ProfileHeader" tab
-       text @47,2179,194,16 t="ProfileHeader"
-      link #nav:/blocks/invite-block @21,2205,230,32 lb="InviteBlock" tab
-       text @47,2213,194,16 t="InviteBlock"
-    button #nav:group:engine @21,2239,230,32 lb="Engine" tab
-     text @31,2247,188,16 t="Engine"
-     image @227,2248,14,14 deco
-    generic #nav:group:engine:wrap @21,2273,230,0
+    generic #nav:group:media:wrap @21,743,230,0
+    button #nav:group:people @21,745,230,32 lb="People & social" tab
+     text @31,753,188,16 t="People & social"
+     image @227,754,14,14 deco
+    generic #nav:group:people:wrap @21,779,230,0
+    button #nav:group:chat-ai @21,781,230,32 lb="Chat & AI" tab
+     text @31,789,188,16 t="Chat & AI"
+     image @227,790,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,815,230,0
+    button #nav:group:developer @21,817,230,32 lb="Developer tools" tab
+     text @31,825,188,16 t="Developer tools"
+     image @227,826,14,14 deco
+    generic #nav:group:developer:wrap @21,851,230,0
+    button #nav:group:editors @21,853,230,32 lb="Editors & maps" tab
+     text @31,861,188,16 t="Editors & maps"
+     image @227,862,14,14 deco
+    generic #nav:group:editors:wrap @21,887,230,0
+    button #nav:group:commerce @21,889,230,32 lb="Commerce" tab
+     text @31,897,188,16 t="Commerce"
+     image @227,898,14,14 deco
+    generic #nav:group:commerce:wrap @21,923,230,848
+     generic #nav:group:commerce:body @21,923,230,848
+      link #nav:/commerce/product-card @21,923,230,32 lb="ProductCard" tab
+       text @47,931,194,16 t="ProductCard"
+      link #nav:/commerce/product-gallery @21,957,230,32 lb="ProductGallery" tab
+       text @47,965,194,16 t="ProductGallery"
+      link #nav:/commerce/variant-picker @21,991,230,32 lb="VariantPicker" tab
+       text @47,999,194,16 t="VariantPicker"
+      link #nav:/commerce/stock-level @21,1025,230,32 lb="StockLevel" tab
+       text @47,1033,194,16 t="StockLevel"
+      link #nav:/commerce/sale-countdown @21,1059,230,32 lb="SaleCountdown" tab
+       text @47,1067,194,16 t="SaleCountdown"
+      link #nav:/commerce/review-score @21,1093,230,32 lb="ReviewScore" tab
+       text @47,1101,194,16 t="ReviewScore"
+      link #nav:/commerce/review-card @21,1127,230,32 lb="ReviewCard" tab
+       text @47,1135,194,16 t="ReviewCard"
+      link #nav:/commerce/quantity-stepper @21,1161,230,32 lb="QuantityStepper" tab
+       text @47,1169,194,16 t="QuantityStepper"
+      link #nav:/commerce/cart-button @21,1195,230,32 lb="CartButton" tab
+       text @47,1203,194,16 t="CartButton"
+      link #nav:/commerce/cart-list @21,1229,230,32 lb="CartList" tab
+       text @47,1237,194,16 t="CartList"
+      link #nav:/commerce/promo-code @21,1263,230,32 lb="PromoCode" tab
+       text @47,1271,194,16 t="PromoCode"
+      link #nav:/commerce/coupon @21,1297,230,32 lb="Coupon" tab
+       text @47,1305,194,16 t="Coupon"
+      link #nav:/commerce/gift-card @21,1331,230,32 lb="GiftCard" tab
+       text @47,1339,194,16 t="GiftCard"
+      link #nav:/commerce/pricing-table @21,1365,230,32 lb="PricingTable" tab
+       text @47,1373,194,16 t="PricingTable"
+      link #nav:/commerce/plan-card @21,1399,230,32 lb="PlanCard" tab
+       text @47,1407,194,16 t="PlanCard"
+      link #nav:/commerce/feature-matrix @21,1433,230,32 lb="FeatureMatrix" tab
+       text @47,1441,194,16 t="FeatureMatrix"
+      link #nav:/commerce/payment-methods @21,1467,230,32 lb="PaymentMethods" tab
+       text @47,1475,194,16 t="PaymentMethods"
+      link #nav:/commerce/payment-method-card @21,1501,230,32 lb="PaymentMethodCard" tab
+       text @47,1509,194,16 t="PaymentMethodCard"
+      link #nav:/commerce/payment-card @21,1535,230,32 lb="PaymentCard" tab
+       text @47,1543,194,16 t="PaymentCard"
+      link #nav:/commerce/checkout-steps @21,1569,230,32 lb="CheckoutSteps" tab
+       text @47,1577,194,16 t="CheckoutSteps"
+      link #nav:/commerce/order-summary @21,1603,230,32 lb="OrderSummary" tab
+       text @47,1611,194,16 t="OrderSummary"
+      link #nav:/commerce/order-tracker @21,1637,230,32 lb="OrderTracker" tab
+       text @47,1645,194,16 t="OrderTracker"
+      link #nav:/commerce/receipt @21,1671,230,32 lb="Receipt" tab
+       text @47,1679,194,16 t="Receipt"
+      link #nav:/commerce/ticket-stub @21,1705,230,32 lb="TicketStub" tab
+       text @47,1713,194,16 t="TicketStub"
+      link #nav:/commerce/boarding-pass @21,1739,230,32 lb="BoardingPass" tab
+       text @47,1747,194,16 t="BoardingPass"
+    button #nav:group:page-sections @21,1773,230,32 lb="Page sections" tab
+     text @31,1781,188,16 t="Page sections"
+     image @227,1782,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1807,230,610
+     generic #nav:group:page-sections:body @21,1807,230,610
+      link #nav:/page-sections/announcement-bar @21,1807,230,32 lb="AnnouncementBar" tab
+       text @47,1815,194,16 t="AnnouncementBar"
+      link #nav:/page-sections/hero-section @21,1841,230,32 lb="HeroSection" tab
+       text @47,1849,194,16 t="HeroSection"
+      link #nav:/page-sections/logo @21,1875,230,32 lb="Logo" tab
+       text @47,1883,194,16 t="Logo"
+      link #nav:/page-sections/logo-cloud @21,1909,230,32 lb="LogoCloud" tab
+       text @47,1917,194,16 t="LogoCloud"
+      link #nav:/page-sections/logo-rotator @21,1943,230,32 lb="LogoRotator" tab
+       text @47,1951,194,16 t="LogoRotator"
+      link #nav:/page-sections/split-showcase @21,1977,230,32 lb="SplitShowcase" tab
+       text @47,1985,194,16 t="SplitShowcase"
+      link #nav:/page-sections/bento-grid @21,2011,230,32 lb="BentoGrid" tab
+       text @47,2019,194,16 t="BentoGrid"
+      link #nav:/page-sections/steps-block @21,2045,230,32 lb="StepsBlock" tab
+       text @47,2053,194,16 t="StepsBlock"
+      link #nav:/page-sections/testimonial-grid @21,2079,230,32 lb="TestimonialGrid" tab
+       text @47,2087,194,16 t="TestimonialGrid"
+      link #nav:/page-sections/quote-card @21,2113,230,32 lb="QuoteCard" tab
+       text @47,2121,194,16 t="QuoteCard"
+      link #nav:/page-sections/quote-carousel @21,2147,230,32 lb="QuoteCarousel" tab
+       text @47,2155,194,16 t="QuoteCarousel"
+      link #nav:/page-sections/quote-wall @21,2181,230,32 lb="QuoteWall" tab
+       text @47,2189,194,16 t="QuoteWall"
+      link #nav:/page-sections/slide-deck-preview @21,2215,230,32 lb="SlideDeckPreview" tab
+       text @47,2223,194,16 t="SlideDeckPreview"
+      link #nav:/page-sections/resource-directory @21,2249,230,32 lb="ResourceDirectory" tab
+       text @47,2257,194,16 t="ResourceDirectory"
+      link #nav:/page-sections/faq-block @21,2283,230,32 lb="FaqBlock" tab
+       text @47,2291,194,16 t="FaqBlock"
+      link #nav:/page-sections/newsletter-form @21,2317,230,32 lb="NewsletterForm" tab
+       text @47,2325,194,16 t="NewsletterForm"
+      link #nav:/page-sections/cta-banner @21,2351,230,32 lb="CtaBanner" tab
+       text @47,2359,194,16 t="CtaBanner"
+      link #nav:/page-sections/family-footer @21,2385,230,32 lb="FamilyFooter" tab
+       text @47,2393,194,16 t="FamilyFooter"
+    button #nav:group:app-screens @21,2419,230,32 lb="App screens" tab
+     text @31,2427,188,16 t="App screens"
+     image @227,2428,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2453,230,0
+    button #nav:group:devices @21,2455,230,32 lb="Devices" tab
+     text @31,2463,188,16 t="Devices"
+     image @227,2464,14,14 deco
+    generic #nav:group:devices:wrap @21,2489,230,0
+    button #nav:group:scrolling @21,2491,230,32 lb="Scrolling" tab
+     text @31,2499,188,16 t="Scrolling"
+     image @227,2500,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2525,230,0
+    button #nav:group:motion @21,2527,230,32 lb="Motion & 3D" tab
+     text @31,2535,188,16 t="Motion & 3D"
+     image @227,2536,14,14 deco
+    generic #nav:group:motion:wrap @21,2561,230,0
+    button #nav:group:effects @21,2563,230,32 lb="Effects" tab
+     text @31,2571,188,16 t="Effects"
+     image @227,2572,14,14 deco
+    generic #nav:group:effects:wrap @21,2597,230,0
+    button #nav:group:engine @21,2599,230,32 lb="Engine" tab
+     text @31,2607,188,16 t="Engine"
+     image @227,2608,14,14 deco
+    generic #nav:group:engine:wrap @21,2633,230,0
  generic #content @272,12,816,976 hov
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,670,18 t="Blocks / Receipt"
+   text #top-bar-title @272,21,670,18 t="Commerce / Receipt"
    radiogroup #theme @950,14,94,32 lb="Appearance"
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
@@ -192,9 +235,9 @@ generic @0,0,1100,1000 hov
       heading @280,68,800,34 t="Receipt"
       text @280,110,800,22 t="A paper receipt with a torn edge that prints in."
       generic @280,140,800,20
-       generic @280,140,53.51,20
-        text @289,143.5,35.51,13 t="Blocks"
-       text @341.51,142,115.6,16 t="weft_kit::Receipt"
+       generic @280,140,76.08,20
+        text @289,143.5,58.08,13 t="Commerce"
+       text @364.08,142,115.6,16 t="weft_kit::Receipt"
      generic #sf-receipt @280,184,800,497 hov
       generic @301,205,758,42
        heading @301,205,758,22 t="Printed"

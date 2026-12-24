@@ -8,10 +8,9 @@ size 1100 900
 scale 1
 a11y on
 
+# Effect: pick a kind, then pause.
 press nav:group:effects
 settle
-
-# Effect: pick a kind, then pause.
 press nav:/effects/effect
 settle
 expect page-effect w > 600

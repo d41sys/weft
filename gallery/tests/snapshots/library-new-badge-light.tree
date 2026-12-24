@@ -8,8 +8,8 @@ generic @0,0,1100,900 hov
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,6252
-   navigation #nav @21,133,230,6998 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,4094
+   navigation #nav @21,133,230,4840 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -18,447 +18,343 @@ generic @0,0,1100,900 hov
      text @31,177,188,16 t="Layout"
      image @227,178,14,14 deco
     generic #nav:group:layout:wrap @21,203,230,0
-    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
-     text @31,213,188,16 t="Surfaces"
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
      image @227,214,14,14 deco
-    generic #nav:group:surfaces:wrap @21,239,230,0
-    button #nav:group:content @21,241,230,32 lb="Content" tab
-     text @31,249,188,16 t="Content"
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
      image @227,250,14,14 deco
-    generic #nav:group:content:wrap @21,275,230,1596
-     generic #nav:group:content:body @21,275,230,1596
-      link #nav:/content/heading @21,275,230,32 lb="Heading" tab
-       text @47,283,194,16 t="Heading"
-      link #nav:/content/text @21,309,230,32 lb="Text" tab
-       text @47,317,194,16 t="Text"
-      link #nav:/content/block-quote @21,343,230,32 lb="BlockQuote" tab
-       text @47,351,194,16 t="BlockQuote"
-      link #nav:/content/inline-code @21,377,230,32 lb="InlineCode" tab
-       text @47,385,194,16 t="InlineCode"
-      link #nav:/content/kbd @21,411,230,32 lb="Kbd" tab
-       text @47,419,194,16 t="Kbd"
-      link #nav:/content/list @21,445,230,32 lb="List" tab
-       text @47,453,194,16 t="List"
-      link #nav:/content/table @21,479,230,32 lb="Table" tab
-       text @47,487,194,16 t="Table"
-      link #nav:/content/tree @21,513,230,32 lb="Tree" tab
-       text @47,521,194,16 t="Tree"
-      link #nav:/content/tree-table @21,547,230,32 lb="TreeTable" tab
-       text @47,555,194,16 t="TreeTable"
-      link #nav:/content/check-tree @21,581,230,32 lb="CheckTree" tab
-       text @47,589,194,16 t="CheckTree"
-      link #nav:/content/description-list @21,615,230,32 lb="DescriptionList" tab
-       text @47,623,194,16 t="DescriptionList"
-      link #nav:/content/timeline @21,649,230,32 lb="Timeline" tab
-       text @47,657,194,16 t="Timeline"
-      link #nav:/content/note @21,683,230,32 lb="Note" tab
-       text @47,691,194,16 t="Note"
-      link #nav:/content/media @21,717,230,32 lb="Media" tab
-       text @47,725,194,16 t="Media"
-      link #nav:/content/media-players @21,751,230,32 lb="MediaPlayers" tab
-       text @47,759,194,16 t="MediaPlayers"
-      link #nav:/content/compare-image @21,785,230,32 lb="CompareImage" tab
-       text @47,793,194,16 t="CompareImage"
-      link #nav:/content/image-zoom @21,819,230,32 lb="ImageZoom" tab
-       text @47,827,194,16 t="ImageZoom"
-      link #nav:/content/photo-viewer @21,853,230,32 lb="PhotoViewer" tab
-       text @47,861,194,16 t="PhotoViewer"
-      link #nav:/content/logo @21,887,230,32 lb="Logo" tab
-       text @47,895,194,16 t="Logo"
-      link #nav:/content/logo-cloud @21,921,230,32 lb="LogoCloud" tab
-       text @47,929,194,16 t="LogoCloud"
-      link #nav:/content/og-card @21,955,230,32 lb="OgCard" tab
-       text @47,963,194,16 t="OgCard"
-      link #nav:/content/spoiler @21,989,230,32 lb="Spoiler" tab
-       text @47,997,194,16 t="Spoiler"
-      link #nav:/content/qr-code @21,1023,230,32 lb="QrCode" tab
-       text @47,1031,194,16 t="QrCode"
-      link #nav:/content/matrix-code @21,1057,230,32 lb="MatrixCode" tab
-       text @47,1065,194,16 t="MatrixCode"
-      link #nav:/content/barcode @21,1091,230,32 lb="Barcode" tab
-       text @47,1099,194,16 t="Barcode"
-      link #nav:/content/barcode-label @21,1125,230,32 lb="BarcodeLabel" tab
-       text @47,1133,194,16 t="BarcodeLabel"
-      link #nav:/content/time-ago @21,1159,230,32 lb="TimeAgo" tab
-       text @47,1167,194,16 t="TimeAgo"
-      link #nav:/content/file-size @21,1193,230,32 lb="FileSize" tab
-       text @47,1201,194,16 t="FileSize"
-      link #nav:/content/duration-text @21,1227,230,32 lb="DurationText" tab
-       text @47,1235,194,16 t="DurationText"
-      link #nav:/content/measure @21,1261,230,32 lb="Measure" tab
-       text @47,1269,194,16 t="Measure"
-      link #nav:/content/price @21,1295,230,32 lb="Price" tab
-       text @47,1303,194,16 t="Price"
-      link #nav:/content/delta @21,1329,230,32 lb="Delta" tab
-       text @47,1337,194,16 t="Delta"
-      link #nav:/content/middle-truncate @21,1363,230,32 lb="MiddleTruncate" tab
-       text @47,1371,194,16 t="MiddleTruncate"
-      link #nav:/content/hash-address @21,1397,230,32 lb="HashAddress" tab
-       text @47,1405,194,16 t="HashAddress"
-      link #nav:/content/name-list @21,1431,230,32 lb="NameList" tab
-       text @47,1439,194,16 t="NameList"
-      link #nav:/content/rolling-number @21,1465,230,32 lb="RollingNumber" tab
-       text @47,1473,194,16 t="RollingNumber"
-      link #nav:/content/countdown @21,1499,230,32 lb="Countdown" tab
-       text @47,1507,194,16 t="Countdown"
-      link #nav:/content/stat-number @21,1533,230,32 lb="StatNumber" tab
-       text @47,1541,194,16 t="StatNumber"
-      link #nav:/content/illustration @21,1567,230,32 lb="Illustration" tab
-       text @47,1575,194,16 t="Illustration"
-      link #nav:/content/iso-scene @21,1601,230,32 lb="IsoScene" tab
-       text @47,1609,194,16 t="IsoScene"
-      link #nav:/content/file-icon @21,1635,230,32 lb="FileIcon" tab
-       text @47,1643,194,16 t="FileIcon"
-      link #nav:/content/file-card @21,1669,230,32 lb="FileCard" tab
-       text @47,1677,194,16 t="FileCard"
-      link #nav:/content/attachment-list @21,1703,230,32 lb="Attachments" tab
-       text @47,1711,194,16 t="Attachments"
-      link #nav:/content/folder-card @21,1737,230,32 lb="FolderCard" tab
-       text @47,1745,194,16 t="FolderCard"
-      link #nav:/content/generated-avatar @21,1771,230,32 lb="GeneratedAvatar" tab
-       text @47,1779,194,16 t="GeneratedAvatar"
-      link #nav:/content/presence-ring @21,1805,230,32 lb="PresenceRing" tab
-       text @47,1813,194,16 t="PresenceRing"
-      link #nav:/content/avatar-with-badge @21,1839,230,32 lb="AvatarWithBadge" tab
-       text @47,1847,194,16 t="AvatarWithBadge"
-    button #nav:group:navigation @21,1873,230,32 lb="Navigation" tab
-     text @31,1881,188,16 t="Navigation"
-     image @227,1882,14,14 deco
-    generic #nav:group:navigation:wrap @21,1907,230,0
-    button #nav:group:overlays @21,1909,230,32 lb="Overlays" tab
-     text @31,1917,188,16 t="Overlays"
-     image @227,1918,14,14 deco
-    generic #nav:group:overlays:wrap @21,1943,230,0
-    button #nav:group:status @21,1945,230,32 lb="Status & feedback" tab
-     text @31,1953,188,16 t="Status & feedback"
-     image @227,1954,14,14 deco
-    generic #nav:group:status:wrap @21,1979,230,882
-     generic #nav:group:status:body @21,1979,230,882
-      link #nav:/status/spinner @21,1979,230,32 lb="Spinner" tab
-       text @47,1987,194,16 t="Spinner"
-      link #nav:/status/skeleton @21,2013,230,32 lb="Skeleton" tab
-       text @47,2021,194,16 t="Skeleton"
-      link #nav:/status/progress-bar @21,2047,230,32 lb="ProgressBar" tab
-       text @47,2055,194,16 t="ProgressBar"
-      link #nav:/status/progress-circle @21,2081,230,32 lb="ProgressCircle" tab
-       text @47,2089,194,16 t="ProgressCircle"
-      link #nav:/status/status-indicator @21,2115,230,32 lb="StatusIndicator" tab
-       text @47,2123,194,16 t="StatusIndicator"
-      link #nav:/status/tag @21,2149,230,32 lb="Tag" tab
-       text @47,2157,194,16 t="Tag"
-      link #nav:/status/empty-state @21,2183,230,32 lb="EmptyState" tab
-       text @47,2191,194,16 t="EmptyState"
-      link #nav:/status/result-view @21,2217,230,32 lb="ResultView" tab
-       text @47,2225,194,16 t="ResultView"
-      link #nav:/status/contextual-save-bar @21,2251,230,32 lb="ContextualSaveBar" tab
-       text @47,2259,194,16 t="ContextualSaveBar"
-      link #nav:/status/notification-stack @21,2285,230,32 lb="NotificationStack" tab
-       text @47,2293,194,16 t="NotificationStack"
-      link #nav:/status/logo-loader @21,2319,230,32 lb="LogoLoader" tab
-       text @47,2327,194,16 t="LogoLoader"
-      link #nav:/status/action-button @21,2353,230,32 lb="ActionButton" tab
-       text @47,2361,194,16 t="ActionButton"
-      link #nav:/status/record-button @21,2387,230,32 lb="RecordButton" tab
-       text @47,2395,194,16 t="RecordButton"
-      link #nav:/status/call-button @21,2421,230,32 lb="CallButton" tab
-       text @47,2429,194,16 t="CallButton"
-      link #nav:/status/merge-button @21,2455,230,32 lb="MergeButton" tab
-       text @47,2463,194,16 t="MergeButton"
-      link #nav:/status/connect-button @21,2489,230,32 lb="ConnectButton" tab
-       text @47,2497,194,16 t="ConnectButton"
-      link #nav:/status/storage-bar @21,2523,230,32 lb="StorageBar" tab
-       text @47,2531,194,16 t="StorageBar"
-      link #nav:/status/notification-bell @21,2557,230,32 lb="NotificationBell" tab
-       text @47,2565,194,16 t="NotificationBell"
-      link #nav:/status/status-glyph @21,2591,230,32 lb="StatusGlyph" tab
-       text @47,2599,194,16 t="StatusGlyph"
-      link #nav:/status/status-pill @21,2625,230,32 lb="StatusPill" tab
-       text @47,2633,194,16 t="StatusPill"
-      link #nav:/status/new-badge @21,2659,230,32 lb="NewBadge" tab
-       text @47,2667,194,16 t="NewBadge"
-      link #nav:/status/verified-mark @21,2693,230,32 lb="VerifiedMark" tab
-       text @47,2701,194,16 t="VerifiedMark"
-      link #nav:/status/level-badge @21,2727,230,32 lb="LevelBadge" tab
-       text @47,2735,194,16 t="LevelBadge"
-      link #nav:/status/achievement-medal @21,2761,230,32 lb="AchievementMedal" tab
-       text @47,2769,194,16 t="AchievementMedal"
-      link #nav:/status/seal @21,2795,230,32 lb="Seal" tab
-       text @47,2803,194,16 t="Seal"
-      link #nav:/status/stamp-mark @21,2829,230,32 lb="Stamp" tab
-       text @47,2837,194,16 t="Stamp"
-    button #nav:group:identity @21,2863,230,32 lb="Identity" tab
-     text @31,2871,188,16 t="Identity"
-     image @227,2872,14,14 deco
-    generic #nav:group:identity:wrap @21,2897,230,0
-    button #nav:group:scrolling @21,2899,230,32 lb="Scrolling" tab
-     text @31,2907,188,16 t="Scrolling"
-     image @227,2908,14,14 deco
-    generic #nav:group:scrolling:wrap @21,2933,230,0
-    button #nav:group:motion @21,2935,230,32 lb="Motion" tab
-     text @31,2943,188,16 t="Motion"
-     image @227,2944,14,14 deco
-    generic #nav:group:motion:wrap @21,2969,230,0
-    button #nav:group:theming @21,2971,230,32 lb="Theming" tab
-     text @31,2979,188,16 t="Theming"
-     image @227,2980,14,14 deco
-    generic #nav:group:theming:wrap @21,3005,230,0
-    button #nav:group:behaviour @21,3007,230,32 lb="Behaviour" tab
-     text @31,3015,188,16 t="Behaviour"
-     image @227,3016,14,14 deco
-    generic #nav:group:behaviour:wrap @21,3041,230,0
-    button #nav:group:form-controls @21,3043,230,32 lb="Form controls" tab
-     text @31,3051,188,16 t="Form controls"
-     image @227,3052,14,14 deco
-    generic #nav:group:form-controls:wrap @21,3077,230,3874
-     generic #nav:group:form-controls:body @21,3077,230,3874
-      link #nav:/form-controls/input @21,3077,230,32 lb="Input" tab
-       text @47,3085,194,16 t="Input"
-      link #nav:/form-controls/textarea @21,3111,230,32 lb="Textarea" tab
-       text @47,3119,194,16 t="Textarea"
-      link #nav:/form-controls/input-shell @21,3145,230,32 lb="InputShell" tab
-       text @47,3153,194,16 t="InputShell"
-      link #nav:/form-controls/field @21,3179,230,32 lb="Field" tab
-       text @47,3187,194,16 t="Field"
-      link #nav:/form-controls/fieldset @21,3213,230,32 lb="Fieldset" tab
-       text @47,3221,194,16 t="Fieldset"
-      link #nav:/form-controls/form @21,3247,230,32 lb="Form" tab
-       text @47,3255,194,16 t="Form"
-      link #nav:/form-controls/form-error-summary @21,3281,230,32 lb="FormErrorSummary" tab
-       text @47,3289,194,16 t="FormErrorSummary"
-      link #nav:/form-controls/submit-button @21,3315,230,32 lb="SubmitButton" tab
-       text @47,3323,194,16 t="SubmitButton"
-      link #nav:/form-controls/checkbox @21,3349,230,32 lb="Checkbox" tab
-       text @47,3357,194,16 t="Checkbox"
-      link #nav:/form-controls/radio-button @21,3383,230,32 lb="RadioButton" tab
-       text @47,3391,194,16 t="RadioButton"
-      link #nav:/form-controls/radio-group @21,3417,230,32 lb="RadioGroup" tab
-       text @47,3425,194,16 t="RadioGroup"
-      link #nav:/form-controls/radio-cards @21,3451,230,32 lb="RadioCards" tab
-       text @47,3459,194,16 t="RadioCards"
-      link #nav:/form-controls/switch @21,3485,230,32 lb="Switch" tab
-       text @47,3493,194,16 t="Switch"
-      link #nav:/form-controls/select @21,3519,230,32 lb="Select" tab
-       text @47,3527,194,16 t="Select"
-      link #nav:/form-controls/multi-select @21,3553,230,32 lb="MultiSelect" tab
-       text @47,3561,194,16 t="MultiSelect"
-      link #nav:/form-controls/combobox @21,3587,230,32 lb="Combobox" tab
-       text @47,3595,194,16 t="Combobox"
-      link #nav:/form-controls/tag-input @21,3621,230,32 lb="TagInput" tab
-       text @47,3629,194,16 t="TagInput"
-      link #nav:/form-controls/number-input @21,3655,230,32 lb="NumberInput" tab
-       text @47,3663,194,16 t="NumberInput"
-      link #nav:/form-controls/currency-input @21,3689,230,32 lb="CurrencyInput" tab
-       text @47,3697,194,16 t="CurrencyInput"
-      link #nav:/form-controls/otp-input @21,3723,230,32 lb="OTPInput" tab
-       text @47,3731,194,16 t="OTPInput"
-      link #nav:/form-controls/pin-pad @21,3757,230,32 lb="PinPad" tab
-       text @47,3765,194,16 t="PinPad"
-      link #nav:/form-controls/inline-edit @21,3791,230,32 lb="InlineEdit" tab
-       text @47,3799,194,16 t="InlineEdit"
-      link #nav:/form-controls/search-bar @21,3825,230,32 lb="SearchBar" tab
-       text @47,3833,194,16 t="SearchBar"
-      link #nav:/form-controls/find-bar @21,3859,230,32 lb="FindBar" tab
-       text @47,3867,194,16 t="FindBar"
-      link #nav:/form-controls/filter-bar @21,3893,230,32 lb="FilterBar" tab
-       text @47,3901,194,16 t="FilterBar"
-      link #nav:/form-controls/date-input @21,3927,230,32 lb="DateInput" tab
-       text @47,3935,194,16 t="DateInput"
-      link #nav:/form-controls/date-picker @21,3961,230,32 lb="DatePicker" tab
-       text @47,3969,194,16 t="DatePicker"
-      link #nav:/form-controls/date-range-picker @21,3995,230,32 lb="DateRangePicker" tab
-       text @47,4003,194,16 t="DateRangePicker"
-      link #nav:/form-controls/time-field @21,4029,230,32 lb="TimeField" tab
-       text @47,4037,194,16 t="TimeField"
-      link #nav:/form-controls/date-time-field @21,4063,230,32 lb="DateTimeField" tab
-       text @47,4071,194,16 t="DateTimeField"
-      link #nav:/form-controls/color-button @21,4097,230,32 lb="ColorButton" tab
-       text @47,4105,194,16 t="ColorButton"
-      link #nav:/form-controls/color-input @21,4131,230,32 lb="ColorInput" tab
-       text @47,4139,194,16 t="ColorInput"
-      link #nav:/form-controls/color-picker @21,4165,230,32 lb="ColorPicker" tab
-       text @47,4173,194,16 t="ColorPicker"
-      link #nav:/form-controls/color-wheel @21,4199,230,32 lb="ColorWheel" tab
-       text @47,4207,194,16 t="ColorWheel"
-      link #nav:/form-controls/swatch-picker @21,4233,230,32 lb="SwatchPicker" tab
-       text @47,4241,194,16 t="SwatchPicker"
-      link #nav:/form-controls/gradient-editor @21,4267,230,32 lb="GradientEditor" tab
-       text @47,4275,194,16 t="GradientEditor"
-      link #nav:/form-controls/curve-editor @21,4301,230,32 lb="CurveEditor" tab
-       text @47,4309,194,16 t="CurveEditor"
-      link #nav:/form-controls/slider @21,4335,230,32 lb="Slider" tab
-       text @47,4343,194,16 t="Slider"
-      link #nav:/form-controls/range-slider @21,4369,230,32 lb="RangeSlider" tab
-       text @47,4377,194,16 t="RangeSlider"
-      link #nav:/form-controls/angle-slider @21,4403,230,32 lb="AngleSlider" tab
-       text @47,4411,194,16 t="AngleSlider"
-      link #nav:/form-controls/knob @21,4437,230,32 lb="Knob" tab
-       text @47,4445,194,16 t="Knob"
-      link #nav:/form-controls/wave-slider @21,4471,230,32 lb="WaveSlider" tab
-       text @47,4479,194,16 t="WaveSlider"
-      link #nav:/form-controls/wheel-picker @21,4505,230,32 lb="WheelPicker" tab
-       text @47,4513,194,16 t="WheelPicker"
-      link #nav:/form-controls/rating @21,4539,230,32 lb="Rating" tab
-       text @47,4547,194,16 t="Rating"
-      link #nav:/form-controls/password-strength @21,4573,230,32 lb="PasswordStrength" tab
-       text @47,4581,194,16 t="PasswordStrength"
-      link #nav:/form-controls/shortcut-recorder @21,4607,230,32 lb="ShortcutRecorder" tab
-       text @47,4615,194,16 t="ShortcutRecorder"
-      link #nav:/form-controls/signature-pad @21,4641,230,32 lb="SignaturePad" tab
-       text @47,4649,194,16 t="SignaturePad"
-      link #nav:/form-controls/file-dropzone @21,4675,230,32 lb="FileDropzone" tab
-       text @47,4683,194,16 t="FileDropzone"
-      link #nav:/form-controls/alignment-matrix @21,4709,230,32 lb="AlignmentMatrix" tab
-       text @47,4717,194,16 t="AlignmentMatrix"
-      link #nav:/form-controls/transfer @21,4743,230,32 lb="Transfer" tab
-       text @47,4751,194,16 t="Transfer"
-      link #nav:/form-controls/sortable-list @21,4777,230,32 lb="SortableList" tab
-       text @47,4785,194,16 t="SortableList"
-      link #nav:/form-controls/cascader @21,4811,230,32 lb="Cascader" tab
-       text @47,4819,194,16 t="Cascader"
-      link #nav:/form-controls/tree-select @21,4845,230,32 lb="TreeSelect" tab
-       text @47,4853,194,16 t="TreeSelect"
-      link #nav:/form-controls/list-box @21,4879,230,32 lb="ListBox" tab
-       text @47,4887,194,16 t="ListBox"
-      link #nav:/form-controls/choice-cards @21,4913,230,32 lb="ChoiceCards" tab
-       text @47,4921,194,16 t="ChoiceCards"
-      link #nav:/form-controls/tag-choice @21,4947,230,32 lb="TagChoice" tab
-       text @47,4955,194,16 t="TagChoice"
-      link #nav:/form-controls/variant-picker @21,4981,230,32 lb="VariantPicker" tab
-       text @47,4989,194,16 t="VariantPicker"
-      link #nav:/form-controls/person-picker @21,5015,230,32 lb="PersonPicker" tab
-       text @47,5023,194,16 t="PersonPicker"
-      link #nav:/form-controls/icon-picker @21,5049,230,32 lb="IconPicker" tab
-       text @47,5057,194,16 t="IconPicker"
-      link #nav:/form-controls/font-picker @21,5083,230,32 lb="FontPicker" tab
-       text @47,5091,194,16 t="FontPicker"
-      link #nav:/form-controls/reaction-picker @21,5117,230,32 lb="ReactionPicker" tab
-       text @47,5125,194,16 t="ReactionPicker"
-      link #nav:/form-controls/option-pills @21,5151,230,32 lb="OptionPills" tab
-       text @47,5159,194,16 t="OptionPills"
-      link #nav:/form-controls/rank-picker @21,5185,230,32 lb="RankPicker" tab
-       text @47,5193,194,16 t="RankPicker"
-      link #nav:/form-controls/mood-picker @21,5219,230,32 lb="MoodPicker" tab
-       text @47,5227,194,16 t="MoodPicker"
-      link #nav:/form-controls/month-picker @21,5253,230,32 lb="MonthPicker" tab
-       text @47,5261,194,16 t="MonthPicker"
-      link #nav:/form-controls/quarter-picker @21,5287,230,32 lb="QuarterPicker" tab
-       text @47,5295,194,16 t="QuarterPicker"
-      link #nav:/form-controls/year-picker @21,5321,230,32 lb="YearPicker" tab
-       text @47,5329,194,16 t="YearPicker"
-      link #nav:/form-controls/week-picker @21,5355,230,32 lb="WeekPicker" tab
-       text @47,5363,194,16 t="WeekPicker"
-      link #nav:/form-controls/date-presets @21,5389,230,32 lb="DatePresets" tab
-       text @47,5397,194,16 t="DatePresets"
-      link #nav:/form-controls/week-strip @21,5423,230,32 lb="WeekStrip" tab
-       text @47,5431,194,16 t="WeekStrip"
-      link #nav:/form-controls/time-slots @21,5457,230,32 lb="TimeSlots" tab
-       text @47,5465,194,16 t="TimeSlots"
-      link #nav:/form-controls/time-zone-select @21,5491,230,32 lb="TimeZoneSelect" tab
-       text @47,5499,194,16 t="TimeZoneSelect"
-      link #nav:/form-controls/duration-input @21,5525,230,32 lb="DurationInput" tab
-       text @47,5533,194,16 t="DurationInput"
-      link #nav:/form-controls/clock @21,5559,230,32 lb="Clock" tab
-       text @47,5567,194,16 t="Clock"
-      link #nav:/form-controls/clock-picker @21,5593,230,32 lb="ClockPicker" tab
-       text @47,5601,194,16 t="ClockPicker"
-      link #nav:/form-controls/year-in-days @21,5627,230,32 lb="YearInDays" tab
-       text @47,5635,194,16 t="YearInDays"
-      link #nav:/form-controls/date-tile @21,5661,230,32 lb="DateTile" tab
-       text @47,5669,194,16 t="DateTile"
-      link #nav:/form-controls/masked-input @21,5695,230,32 lb="MaskedInput" tab
-       text @47,5703,194,16 t="MaskedInput"
-      link #nav:/form-controls/card-field @21,5729,230,32 lb="CardField" tab
-       text @47,5737,194,16 t="CardField"
-      link #nav:/form-controls/phone-field @21,5763,230,32 lb="PhoneField" tab
-       text @47,5771,194,16 t="PhoneField"
-      link #nav:/form-controls/iban-field @21,5797,230,32 lb="IbanField" tab
-       text @47,5805,194,16 t="IbanField"
-      link #nav:/form-controls/address-field @21,5831,230,32 lb="AddressField" tab
-       text @47,5839,194,16 t="AddressField"
-      link #nav:/form-controls/unit-input @21,5865,230,32 lb="UnitInput" tab
-       text @47,5873,194,16 t="UnitInput"
-      link #nav:/form-controls/scrub-number @21,5899,230,32 lb="ScrubNumber" tab
-       text @47,5907,194,16 t="ScrubNumber"
-      link #nav:/form-controls/auto-width-input @21,5933,230,32 lb="AutoWidthInput" tab
-       text @47,5941,194,16 t="AutoWidthInput"
-      link #nav:/form-controls/expanding-search @21,5967,230,32 lb="ExpandingSearch" tab
-       text @47,5975,194,16 t="ExpandingSearch"
-      link #nav:/form-controls/token-input @21,6001,230,32 lb="TokenInput" tab
-       text @47,6009,194,16 t="TokenInput"
-      link #nav:/form-controls/limited-text-area @21,6035,230,32 lb="LimitedTextArea" tab
-       text @47,6043,194,16 t="LimitedTextArea"
-      link #nav:/form-controls/image-cropper @21,6069,230,32 lb="ImageCropper" tab
-       text @47,6077,194,16 t="ImageCropper"
-      link #nav:/form-controls/avatar-upload @21,6103,230,32 lb="AvatarUpload" tab
-       text @47,6111,194,16 t="AvatarUpload"
-      link #nav:/form-controls/upload-queue @21,6137,230,32 lb="UploadQueue" tab
-       text @47,6145,194,16 t="UploadQueue"
-      link #nav:/form-controls/histogram-slider @21,6171,230,32 lb="HistogramSlider" tab
-       text @47,6179,194,16 t="HistogramSlider"
-      link #nav:/form-controls/ruler-slider @21,6205,230,32 lb="RulerSlider" tab
-       text @47,6213,194,16 t="RulerSlider"
-      link #nav:/form-controls/scrub-slider @21,6239,230,32 lb="ScrubSlider" tab
-       text @47,6247,194,16 t="ScrubSlider"
-      link #nav:/form-controls/balance-slider @21,6273,230,32 lb="BalanceSlider" tab
-       text @47,6281,194,16 t="BalanceSlider"
-      link #nav:/form-controls/step-slider @21,6307,230,32 lb="StepSlider" tab
-       text @47,6315,194,16 t="StepSlider"
-      link #nav:/form-controls/vertical-fader @21,6341,230,32 lb="VerticalFader" tab
-       text @47,6349,194,16 t="VerticalFader"
-      link #nav:/form-controls/equalizer-bands @21,6375,230,32 lb="EqualizerBands" tab
-       text @47,6383,194,16 t="EqualizerBands"
-      link #nav:/form-controls/easing-editor @21,6409,230,32 lb="EasingEditor" tab
-       text @47,6417,194,16 t="EasingEditor"
-      link #nav:/form-controls/xy-pad @21,6443,230,32 lb="XyPad" tab
-       text @47,6451,194,16 t="XyPad"
-      link #nav:/form-controls/joy-pad @21,6477,230,32 lb="JoyPad" tab
-       text @47,6485,194,16 t="JoyPad"
-      link #nav:/form-controls/angle-picker @21,6511,230,32 lb="AnglePicker" tab
-       text @47,6519,194,16 t="AnglePicker"
-      link #nav:/form-controls/compass @21,6545,230,32 lb="Compass" tab
-       text @47,6553,194,16 t="Compass"
-      link #nav:/form-controls/thermostat @21,6579,230,32 lb="Thermostat" tab
-       text @47,6587,194,16 t="Thermostat"
-      link #nav:/form-controls/arc-slider @21,6613,230,32 lb="ArcSlider" tab
-       text @47,6621,194,16 t="ArcSlider"
-      link #nav:/form-controls/peak-meter @21,6647,230,32 lb="PeakMeter" tab
-       text @47,6655,194,16 t="PeakMeter"
-      link #nav:/form-controls/timeline-scrubber @21,6681,230,32 lb="TimelineScrubber" tab
-       text @47,6689,194,16 t="TimelineScrubber"
-      link #nav:/form-controls/trim-slider @21,6715,230,32 lb="TrimSlider" tab
-       text @47,6723,194,16 t="TrimSlider"
-      link #nav:/form-controls/color-scale @21,6749,230,32 lb="ColorScale" tab
-       text @47,6757,194,16 t="ColorScale"
-      link #nav:/form-controls/palette-picker @21,6783,230,32 lb="PalettePicker" tab
-       text @47,6791,194,16 t="PalettePicker"
-      link #nav:/form-controls/swatch-grid @21,6817,230,32 lb="SwatchGrid" tab
-       text @47,6825,194,16 t="SwatchGrid"
-      link #nav:/form-controls/contrast-check @21,6851,230,32 lb="ContrastCheck" tab
-       text @47,6859,194,16 t="ContrastCheck"
-      link #nav:/form-controls/image-palette @21,6885,230,32 lb="ImagePalette" tab
-       text @47,6893,194,16 t="ImagePalette"
-      link #nav:/form-controls/shade-wheel @21,6919,230,32 lb="ShadeWheel" tab
-       text @47,6927,194,16 t="ShadeWheel"
-    button #nav:group:data @21,6953,230,32 lb="Data" tab
-     text @31,6961,188,16 t="Data"
-     image @227,6962,14,14 deco
-    generic #nav:group:data:wrap @21,6987,230,0
-    button #nav:group:effects @21,6989,230,32 lb="Effects" tab
-     text @31,6997,188,16 t="Effects"
-     image @227,6998,14,14 deco
-    generic #nav:group:effects:wrap @21,7023,230,0
-    button #nav:group:modules @21,7025,230,32 lb="Modules" tab
-     text @31,7033,188,16 t="Modules"
-     image @227,7034,14,14 deco
-    generic #nav:group:modules:wrap @21,7059,230,0
-    button #nav:group:blocks @21,7061,230,32 lb="Blocks" tab
-     text @31,7069,188,16 t="Blocks"
-     image @227,7070,14,14 deco
-    generic #nav:group:blocks:wrap @21,7095,230,0
-    button #nav:group:engine @21,7097,230,32 lb="Engine" tab
-     text @31,7105,188,16 t="Engine"
-     image @227,7106,14,14 deco
-    generic #nav:group:engine:wrap @21,7131,230,0
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,916
+     generic #nav:group:buttons:body @21,311,230,916
+      link #nav:/buttons/button @21,311,230,32 lb="Button" tab
+       text @47,319,194,16 t="Button"
+      link #nav:/buttons/icon-button @21,345,230,32 lb="IconButton" tab
+       text @47,353,194,16 t="IconButton"
+      link #nav:/buttons/toggle-button @21,379,230,32 lb="ToggleButton" tab
+       text @47,387,194,16 t="ToggleButton"
+      link #nav:/buttons/button-group @21,413,230,32 lb="ButtonGroup" tab
+       text @47,421,194,16 t="ButtonGroup"
+      link #nav:/buttons/toggle-group @21,447,230,32 lb="ToggleGroup" tab
+       text @47,455,194,16 t="ToggleGroup"
+      link #nav:/buttons/split-button @21,481,230,32 lb="SplitButton" tab
+       text @47,489,194,16 t="SplitButton"
+      link #nav:/buttons/copy-button @21,515,230,32 lb="CopyButton" tab
+       text @47,523,194,16 t="CopyButton"
+      link #nav:/buttons/reveal-key @21,549,230,32 lb="RevealKey" tab
+       text @47,557,194,16 t="RevealKey"
+      link #nav:/buttons/submit-button @21,583,230,32 lb="SubmitButton" tab
+       text @47,591,194,16 t="SubmitButton"
+      link #nav:/buttons/action-button @21,617,230,32 lb="ActionButton" tab
+       text @47,625,194,16 t="ActionButton"
+      link #nav:/buttons/confirm-button @21,651,230,32 lb="ConfirmButton" tab
+       text @47,659,194,16 t="ConfirmButton"
+      link #nav:/buttons/hold-to-confirm @21,685,230,32 lb="HoldToConfirm" tab
+       text @47,693,194,16 t="HoldToConfirm"
+      link #nav:/buttons/swipe-confirm @21,719,230,32 lb="SwipeConfirm" tab
+       text @47,727,194,16 t="SwipeConfirm"
+      link #nav:/buttons/undo-button @21,753,230,32 lb="UndoButton" tab
+       text @47,761,194,16 t="UndoButton"
+      link #nav:/buttons/resend-button @21,787,230,32 lb="ResendButton" tab
+       text @47,795,194,16 t="ResendButton"
+      link #nav:/buttons/refresh-button @21,821,230,32 lb="RefreshButton" tab
+       text @47,829,194,16 t="RefreshButton"
+      link #nav:/buttons/download-button @21,855,230,32 lb="DownloadButton" tab
+       text @47,863,194,16 t="DownloadButton"
+      link #nav:/buttons/icon-swap-button @21,889,230,32 lb="IconSwapButton" tab
+       text @47,897,194,16 t="IconSwapButton"
+      link #nav:/buttons/sort-button @21,923,230,32 lb="SortButton" tab
+       text @47,931,194,16 t="SortButton"
+      link #nav:/buttons/record-button @21,957,230,32 lb="RecordButton" tab
+       text @47,965,194,16 t="RecordButton"
+      link #nav:/buttons/call-button @21,991,230,32 lb="CallButton" tab
+       text @47,999,194,16 t="CallButton"
+      link #nav:/buttons/connect-button @21,1025,230,32 lb="ConnectButton" tab
+       text @47,1033,194,16 t="ConnectButton"
+      link #nav:/buttons/merge-button @21,1059,230,32 lb="MergeButton" tab
+       text @47,1067,194,16 t="MergeButton"
+      link #nav:/buttons/notification-bell @21,1093,230,32 lb="NotificationBell" tab
+       text @47,1101,194,16 t="NotificationBell"
+      link #nav:/buttons/micro-action-bar @21,1127,230,32 lb="MicroActionBar" tab
+       text @47,1135,194,16 t="MicroActionBar"
+      link #nav:/buttons/speed-dial @21,1161,230,32 lb="SpeedDial" tab
+       text @47,1169,194,16 t="SpeedDial"
+      link #nav:/buttons/bloom-menu @21,1195,230,32 lb="BloomMenu" tab
+       text @47,1203,194,16 t="BloomMenu"
+    button #nav:group:navigation @21,1229,230,32 lb="Navigation" tab
+     text @31,1237,188,16 t="Navigation"
+     image @227,1238,14,14 deco
+    generic #nav:group:navigation:wrap @21,1263,230,0
+    button #nav:group:overlays @21,1265,230,32 lb="Menus & overlays" tab
+     text @31,1273,188,16 t="Menus & overlays"
+     image @227,1274,14,14 deco
+    generic #nav:group:overlays:wrap @21,1299,230,0
+    button #nav:group:status @21,1301,230,32 lb="Status & feedback" tab
+     text @31,1309,188,16 t="Status & feedback"
+     image @227,1310,14,14 deco
+    generic #nav:group:status:wrap @21,1335,230,678
+     generic #nav:group:status:body @21,1335,230,678
+      link #nav:/status/spinner @21,1335,230,32 lb="Spinner" tab
+       text @47,1343,194,16 t="Spinner"
+      link #nav:/status/bounce-loader @21,1369,230,32 lb="BounceLoader" tab
+       text @47,1377,194,16 t="BounceLoader"
+      link #nav:/status/cradle @21,1403,230,32 lb="Cradle" tab
+       text @47,1411,194,16 t="Cradle"
+      link #nav:/status/logo-loader @21,1437,230,32 lb="LogoLoader" tab
+       text @47,1445,194,16 t="LogoLoader"
+      link #nav:/status/skeleton @21,1471,230,32 lb="Skeleton" tab
+       text @47,1479,194,16 t="Skeleton"
+      link #nav:/status/progress-bar @21,1505,230,32 lb="ProgressBar" tab
+       text @47,1513,194,16 t="ProgressBar"
+      link #nav:/status/progress-circle @21,1539,230,32 lb="ProgressCircle" tab
+       text @47,1547,194,16 t="ProgressCircle"
+      link #nav:/status/status-indicator @21,1573,230,32 lb="StatusIndicator" tab
+       text @47,1581,194,16 t="StatusIndicator"
+      link #nav:/status/status-glyph @21,1607,230,32 lb="StatusGlyph" tab
+       text @47,1615,194,16 t="StatusGlyph"
+      link #nav:/status/status-pill @21,1641,230,32 lb="StatusPill" tab
+       text @47,1649,194,16 t="StatusPill"
+      link #nav:/status/tag @21,1675,230,32 lb="Tag" tab
+       text @47,1683,194,16 t="Tag"
+      link #nav:/status/new-badge @21,1709,230,32 lb="NewBadge" tab
+       text @47,1717,194,16 t="NewBadge"
+      link #nav:/status/banner @21,1743,230,32 lb="Banner" tab
+       text @47,1751,194,16 t="Banner"
+      link #nav:/status/empty-state @21,1777,230,32 lb="EmptyState" tab
+       text @47,1785,194,16 t="EmptyState"
+      link #nav:/status/illustration @21,1811,230,32 lb="Illustration" tab
+       text @47,1819,194,16 t="Illustration"
+      link #nav:/status/result-view @21,1845,230,32 lb="ResultView" tab
+       text @47,1853,194,16 t="ResultView"
+      link #nav:/status/contextual-save-bar @21,1879,230,32 lb="ContextualSaveBar" tab
+       text @47,1887,194,16 t="ContextualSaveBar"
+      link #nav:/status/notification-center @21,1913,230,32 lb="NotificationCenter" tab
+       text @47,1921,194,16 t="NotificationCenter"
+      link #nav:/status/notification-stack @21,1947,230,32 lb="NotificationStack" tab
+       text @47,1955,194,16 t="NotificationStack"
+      link #nav:/status/annunciator @21,1981,230,32 lb="Annunciator" tab
+       text @47,1989,194,16 t="Annunciator"
+    button #nav:group:text-fields @21,2015,230,32 lb="Forms & text fields" tab
+     text @31,2023,188,16 t="Forms & text fields"
+     image @227,2024,14,14 deco
+    generic #nav:group:text-fields:wrap @21,2049,230,0
+    button #nav:group:choices @21,2051,230,32 lb="Choices" tab
+     text @31,2059,188,16 t="Choices"
+     image @227,2060,14,14 deco
+    generic #nav:group:choices:wrap @21,2085,230,0
+    button #nav:group:dates @21,2087,230,32 lb="Dates & time" tab
+     text @31,2095,188,16 t="Dates & time"
+     image @227,2096,14,14 deco
+    generic #nav:group:dates:wrap @21,2121,230,0
+    button #nav:group:sliders @21,2123,230,32 lb="Sliders & dials" tab
+     text @31,2131,188,16 t="Sliders & dials"
+     image @227,2132,14,14 deco
+    generic #nav:group:sliders:wrap @21,2157,230,0
+    button #nav:group:colour @21,2159,230,32 lb="Colour" tab
+     text @31,2167,188,16 t="Colour"
+     image @227,2168,14,14 deco
+    generic #nav:group:colour:wrap @21,2193,230,0
+    button #nav:group:lists @21,2195,230,32 lb="Lists & tables" tab
+     text @31,2203,188,16 t="Lists & tables"
+     image @227,2204,14,14 deco
+    generic #nav:group:lists:wrap @21,2229,230,0
+    button #nav:group:figures @21,2231,230,32 lb="Figures & meters" tab
+     text @31,2239,188,16 t="Figures & meters"
+     image @227,2240,14,14 deco
+    generic #nav:group:figures:wrap @21,2265,230,508
+     generic #nav:group:figures:body @21,2265,230,508
+      link #nav:/figures/stat-card @21,2265,230,32 lb="StatCard" tab
+       text @47,2273,194,16 t="StatCard"
+      link #nav:/figures/stat-number @21,2299,230,32 lb="StatNumber" tab
+       text @47,2307,194,16 t="StatNumber"
+      link #nav:/figures/stats-band @21,2333,230,32 lb="StatsBand" tab
+       text @47,2341,194,16 t="StatsBand"
+      link #nav:/figures/metric-grid @21,2367,230,32 lb="MetricGrid" tab
+       text @47,2375,194,16 t="MetricGrid"
+      link #nav:/figures/gauge @21,2401,230,32 lb="Gauge" tab
+       text @47,2409,194,16 t="Gauge"
+      link #nav:/figures/linear-gauge @21,2435,230,32 lb="LinearGauge" tab
+       text @47,2443,194,16 t="LinearGauge"
+      link #nav:/figures/usage-meter @21,2469,230,32 lb="UsageMeter" tab
+       text @47,2477,194,16 t="UsageMeter"
+      link #nav:/figures/storage-bar @21,2503,230,32 lb="StorageBar" tab
+       text @47,2511,194,16 t="StorageBar"
+      link #nav:/figures/category-bar @21,2537,230,32 lb="CategoryBar" tab
+       text @47,2545,194,16 t="CategoryBar"
+      link #nav:/figures/breakdown-list @21,2571,230,32 lb="BreakdownList" tab
+       text @47,2579,194,16 t="BreakdownList"
+      link #nav:/figures/delta-bar @21,2605,230,32 lb="DeltaBar" tab
+       text @47,2613,194,16 t="DeltaBar"
+      link #nav:/figures/sparkline @21,2639,230,32 lb="Sparkline" tab
+       text @47,2647,194,16 t="Sparkline"
+      link #nav:/figures/tracker @21,2673,230,32 lb="Tracker" tab
+       text @47,2681,194,16 t="Tracker"
+      link #nav:/figures/level-meter @21,2707,230,32 lb="LevelMeter" tab
+       text @47,2715,194,16 t="LevelMeter"
+      link #nav:/figures/peak-meter @21,2741,230,32 lb="PeakMeter" tab
+       text @47,2749,194,16 t="PeakMeter"
+    button #nav:group:charts @21,2775,230,32 lb="Charts" tab
+     text @31,2783,188,16 t="Charts"
+     image @227,2784,14,14 deco
+    generic #nav:group:charts:wrap @21,2809,230,0
+    button #nav:group:media @21,2811,230,32 lb="Media & files" tab
+     text @31,2819,188,16 t="Media & files"
+     image @227,2820,14,14 deco
+    generic #nav:group:media:wrap @21,2845,230,950
+     generic #nav:group:media:body @21,2845,230,950
+      link #nav:/media/media @21,2845,230,32 lb="Media" tab
+       text @47,2853,194,16 t="Media"
+      link #nav:/media/image-zoom @21,2879,230,32 lb="ImageZoom" tab
+       text @47,2887,194,16 t="ImageZoom"
+      link #nav:/media/photo-viewer @21,2913,230,32 lb="PhotoViewer" tab
+       text @47,2921,194,16 t="PhotoViewer"
+      link #nav:/media/magnifier @21,2947,230,32 lb="Magnifier" tab
+       text @47,2955,194,16 t="Magnifier"
+      link #nav:/media/compare-image @21,2981,230,32 lb="CompareImage" tab
+       text @47,2989,194,16 t="CompareImage"
+      link #nav:/media/image-cropper @21,3015,230,32 lb="ImageCropper" tab
+       text @47,3023,194,16 t="ImageCropper"
+      link #nav:/media/hotspots @21,3049,230,32 lb="Hotspots" tab
+       text @47,3057,194,16 t="Hotspots"
+      link #nav:/media/iso-scene @21,3083,230,32 lb="IsoScene" tab
+       text @47,3091,194,16 t="IsoScene"
+      link #nav:/media/og-card @21,3117,230,32 lb="OgCard" tab
+       text @47,3125,194,16 t="OgCard"
+      link #nav:/media/media-players @21,3151,230,32 lb="MediaPlayers" tab
+       text @47,3159,194,16 t="MediaPlayers"
+      link #nav:/media/timeline-scrubber @21,3185,230,32 lb="TimelineScrubber" tab
+       text @47,3193,194,16 t="TimelineScrubber"
+      link #nav:/media/trim-slider @21,3219,230,32 lb="TrimSlider" tab
+       text @47,3227,194,16 t="TrimSlider"
+      link #nav:/media/scrubber @21,3253,230,32 lb="Scrubber" tab
+       text @47,3261,194,16 t="Scrubber"
+      link #nav:/media/waveform @21,3287,230,32 lb="Waveform" tab
+       text @47,3295,194,16 t="Waveform"
+      link #nav:/media/media-library @21,3321,230,32 lb="MediaLibrary" tab
+       text @47,3329,194,16 t="MediaLibrary"
+      link #nav:/media/media-upload @21,3355,230,32 lb="MediaUpload" tab
+       text @47,3363,194,16 t="MediaUpload"
+      link #nav:/media/file-dropzone @21,3389,230,32 lb="FileDropzone" tab
+       text @47,3397,194,16 t="FileDropzone"
+      link #nav:/media/avatar-upload @21,3423,230,32 lb="AvatarUpload" tab
+       text @47,3431,194,16 t="AvatarUpload"
+      link #nav:/media/upload-queue @21,3457,230,32 lb="UploadQueue" tab
+       text @47,3465,194,16 t="UploadQueue"
+      link #nav:/media/file-card @21,3491,230,32 lb="FileCard" tab
+       text @47,3499,194,16 t="FileCard"
+      link #nav:/media/file-icon @21,3525,230,32 lb="FileIcon" tab
+       text @47,3533,194,16 t="FileIcon"
+      link #nav:/media/attachment-list @21,3559,230,32 lb="Attachments" tab
+       text @47,3567,194,16 t="Attachments"
+      link #nav:/media/folder-card @21,3593,230,32 lb="FolderCard" tab
+       text @47,3601,194,16 t="FolderCard"
+      link #nav:/media/card-folder @21,3627,230,32 lb="CardFolder" tab
+       text @47,3635,194,16 t="CardFolder"
+      link #nav:/media/qr-code @21,3661,230,32 lb="QrCode" tab
+       text @47,3669,194,16 t="QrCode"
+      link #nav:/media/matrix-code @21,3695,230,32 lb="MatrixCode" tab
+       text @47,3703,194,16 t="MatrixCode"
+      link #nav:/media/barcode @21,3729,230,32 lb="Barcode" tab
+       text @47,3737,194,16 t="Barcode"
+      link #nav:/media/barcode-label @21,3763,230,32 lb="BarcodeLabel" tab
+       text @47,3771,194,16 t="BarcodeLabel"
+    button #nav:group:people @21,3797,230,32 lb="People & social" tab
+     text @31,3805,188,16 t="People & social"
+     image @227,3806,14,14 deco
+    generic #nav:group:people:wrap @21,3831,230,746
+     generic #nav:group:people:body @21,3831,230,746
+      link #nav:/people/avatar @21,3831,230,32 lb="Avatar" tab
+       text @47,3839,194,16 t="Avatar"
+      link #nav:/people/avatar-group @21,3865,230,32 lb="AvatarGroup" tab
+       text @47,3873,194,16 t="AvatarGroup"
+      link #nav:/people/avatar-with-badge @21,3899,230,32 lb="AvatarWithBadge" tab
+       text @47,3907,194,16 t="AvatarWithBadge"
+      link #nav:/people/generated-avatar @21,3933,230,32 lb="GeneratedAvatar" tab
+       text @47,3941,194,16 t="GeneratedAvatar"
+      link #nav:/people/presence-ring @21,3967,230,32 lb="PresenceRing" tab
+       text @47,3975,194,16 t="PresenceRing"
+      link #nav:/people/user @21,4001,230,32 lb="User" tab
+       text @47,4009,194,16 t="User"
+      link #nav:/people/profile-header @21,4035,230,32 lb="ProfileHeader" tab
+       text @47,4043,194,16 t="ProfileHeader"
+      link #nav:/people/team-roster @21,4069,230,32 lb="TeamRoster" tab
+       text @47,4077,194,16 t="TeamRoster"
+      link #nav:/people/team-grid @21,4103,230,32 lb="TeamGrid" tab
+       text @47,4111,194,16 t="TeamGrid"
+      link #nav:/people/invite-block @21,4137,230,32 lb="InviteBlock" tab
+       text @47,4145,194,16 t="InviteBlock"
+      link #nav:/people/peer-cursor @21,4171,230,32 lb="PeerCursor" tab
+       text @47,4179,194,16 t="PeerCursor"
+      link #nav:/people/comment-thread @21,4205,230,32 lb="CommentThread" tab
+       text @47,4213,194,16 t="CommentThread"
+      link #nav:/people/reaction-bar @21,4239,230,32 lb="ReactionBar" tab
+       text @47,4247,194,16 t="ReactionBar"
+      link #nav:/people/like-button @21,4273,230,32 lb="LikeButton" tab
+       text @47,4281,194,16 t="LikeButton"
+      link #nav:/people/clap-button @21,4307,230,32 lb="ClapButton" tab
+       text @47,4315,194,16 t="ClapButton"
+      link #nav:/people/vote-buttons @21,4341,230,32 lb="VoteButtons" tab
+       text @47,4349,194,16 t="VoteButtons"
+      link #nav:/people/follow-button @21,4375,230,32 lb="FollowButton" tab
+       text @47,4383,194,16 t="FollowButton"
+      link #nav:/people/share-button @21,4409,230,32 lb="ShareButton" tab
+       text @47,4417,194,16 t="ShareButton"
+      link #nav:/people/social-links @21,4443,230,32 lb="SocialLinks" tab
+       text @47,4451,194,16 t="SocialLinks"
+      link #nav:/people/verified-mark @21,4477,230,32 lb="VerifiedMark" tab
+       text @47,4485,194,16 t="VerifiedMark"
+      link #nav:/people/level-badge @21,4511,230,32 lb="LevelBadge" tab
+       text @47,4519,194,16 t="LevelBadge"
+      link #nav:/people/achievement-medal @21,4545,230,32 lb="AchievementMedal" tab
+       text @47,4553,194,16 t="AchievementMedal"
+    button #nav:group:chat-ai @21,4579,230,32 lb="Chat & AI" tab
+     text @31,4587,188,16 t="Chat & AI"
+     image @227,4588,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,4613,230,0
+    button #nav:group:developer @21,4615,230,32 lb="Developer tools" tab
+     text @31,4623,188,16 t="Developer tools"
+     image @227,4624,14,14 deco
+    generic #nav:group:developer:wrap @21,4649,230,0
+    button #nav:group:editors @21,4651,230,32 lb="Editors & maps" tab
+     text @31,4659,188,16 t="Editors & maps"
+     image @227,4660,14,14 deco
+    generic #nav:group:editors:wrap @21,4685,230,0
+    button #nav:group:commerce @21,4687,230,32 lb="Commerce" tab
+     text @31,4695,188,16 t="Commerce"
+     image @227,4696,14,14 deco
+    generic #nav:group:commerce:wrap @21,4721,230,0
+    button #nav:group:page-sections @21,4723,230,32 lb="Page sections" tab
+     text @31,4731,188,16 t="Page sections"
+     image @227,4732,14,14 deco
+    generic #nav:group:page-sections:wrap @21,4757,230,0
+    button #nav:group:app-screens @21,4759,230,32 lb="App screens" tab
+     text @31,4767,188,16 t="App screens"
+     image @227,4768,14,14 deco
+    generic #nav:group:app-screens:wrap @21,4793,230,0
+    button #nav:group:devices @21,4795,230,32 lb="Devices" tab
+     text @31,4803,188,16 t="Devices"
+     image @227,4804,14,14 deco
+    generic #nav:group:devices:wrap @21,4829,230,0
+    button #nav:group:scrolling @21,4831,230,32 lb="Scrolling" tab
+     text @31,4839,188,16 t="Scrolling"
+     image @227,4840,14,14 deco
+    generic #nav:group:scrolling:wrap @21,4865,230,0
+    button #nav:group:motion @21,4867,230,32 lb="Motion & 3D" tab
+     text @31,4875,188,16 t="Motion & 3D"
+     image @227,4876,14,14 deco
+    generic #nav:group:motion:wrap @21,4901,230,0
+    button #nav:group:effects @21,4903,230,32 lb="Effects" tab
+     text @31,4911,188,16 t="Effects"
+     image @227,4912,14,14 deco
+    generic #nav:group:effects:wrap @21,4937,230,0
+    button #nav:group:engine @21,4939,230,32 lb="Engine" tab
+     text @31,4947,188,16 t="Engine"
+     image @227,4948,14,14 deco
+    generic #nav:group:engine:wrap @21,4973,230,0
  generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Status & feedback / NewBadge"

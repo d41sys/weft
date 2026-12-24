@@ -8,10 +8,9 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:data
+press nav:group:charts
 settle
-
-press nav:/data/petal-chart
+press nav:/charts/petal-chart
 settle
 expect page-petal-chart w > 600
 press petal-chart-demo-leg-2
@@ -27,7 +26,9 @@ key End
 settle
 expect petal-chart-note text = "Focused petal 5"
 
-press nav:/data/token-usage-chart
+press nav:group:chat-ai
+settle
+press nav:/chat-ai/token-usage-chart
 settle
 expect page-token-usage-chart w > 600
 press token-usage-chart-demo-mod-0
@@ -42,7 +43,9 @@ expect token-usage-chart-note text = "Selected day 1"
 snapshot forms_data-token-usage-chart-light
 
 # ApiHealthMonitor: inspect a check, ping, start an incident and ping into it.
-press nav:/data/api-health-monitor
+press nav:group:developer
+settle
+press nav:/developer/api-health-monitor
 settle
 expect page-api-health-monitor w > 600
 press api-health-monitor-demo-bars:s3
@@ -59,7 +62,9 @@ settle
 expect api-health-monitor-note text = "Pinged: 248 ms, HTTP 503"
 snapshot forms_data-api-health-monitor-light
 
-press nav:/data/rotation-ruler
+press nav:group:sliders
+settle
+press nav:/sliders/rotation-ruler
 settle
 expect page-rotation-ruler w > 600
 expect-a11y rotation-ruler-demo role = slider
@@ -73,7 +78,9 @@ settle
 expect rotation-ruler-note text = "Angle: 0.0°"
 snapshot forms_data-rotation-ruler-light
 
-press nav:/data/section-preview
+press nav:group:editors
+settle
+press nav:/editors/section-preview
 settle
 expect page-section-preview w > 600
 press section-preview-demo-sec-EditorialSplit
@@ -84,7 +91,7 @@ settle
 expect section-preview-note text = "Viewport: Tablet"
 snapshot forms_data-section-preview-light
 
-press nav:/data/geo-map
+press nav:/editors/geo-map
 settle
 expect page-geo-map w > 600
 press geo-map-demo:pin-fra
@@ -96,7 +103,9 @@ expect geo-map-note text = "Selected region sin"
 snapshot forms_data-geo-map-light
 
 # OrgChart: select a person, light a line of reports, fold a branch and open it again.
-press nav:/data/org-chart
+press nav:group:lists
+settle
+press nav:/lists/org-chart
 settle
 expect page-org-chart w > 600
 expect-a11y org-chart-demo:node-eng name = "Marcus Chen, VP Engineering, 3 direct reports"
@@ -118,7 +127,7 @@ move 5000 5000
 settle
 
 # TraceWaterfall: fold a span's children and open them again, select a span, read a bar.
-press nav:/data/trace-waterfall
+press nav:/developer/trace-waterfall
 settle
 expect page-trace-waterfall w > 600
 press trace-waterfall-demo:toggle:diff
@@ -141,7 +150,7 @@ move 5000 5000
 settle
 
 # JsonViewer: open the array, fold the object.
-press nav:/data/json-viewer
+press nav:/developer/json-viewer
 settle
 expect page-json-viewer w > 600
 expect-missing json-viewer-demo:$.themes:kids
@@ -156,7 +165,7 @@ expect-missing json-viewer-demo:$.metrics:kids
 snapshot forms_data-json-viewer-light
 
 # LogViewer: copy a line, a level chip, then a search, then back.
-press nav:/data/log-viewer
+press nav:/developer/log-viewer
 settle
 expect page-log-viewer w > 600
 hover log-viewer-demo:line:3
@@ -179,7 +188,7 @@ expect-a11y log-viewer-demo:search value = "retry"
 snapshot forms_data-log-viewer-light
 
 # Diff: counts, a fold opens, a comment lands, two columns.
-press nav:/data/diff
+press nav:/developer/diff
 settle
 expect page-diff w > 600
 expect diff-demo:added text = "+10"
@@ -196,7 +205,7 @@ expect-a11y diff-mode:1 states contains checked
 snapshot forms_data-diff-light
 
 # ChartParts: the header action, a legend toggle, the three states.
-press nav:/data/chart-parts
+press nav:/charts/chart-parts
 settle
 expect page-chart-parts w > 600
 press chart-parts-export

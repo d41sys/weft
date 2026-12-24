@@ -1,5 +1,6 @@
-//! The pages of Modules and Blocks: one doc page per catalog entry of these groups. Only this directory
-//! and `gallery/scripts/modules_blocks-*.weft` (with their goldens) are edited by the agent of these groups.
+//! The pages of the larger parts, those made of several others: chat and agents, editors and maps,
+//! the shell of an app, and the bands and screens of a site. Their scripts are
+//! `gallery/scripts/modules_blocks-*.weft`.
 
 mod modules_a;
 mod modules_b;

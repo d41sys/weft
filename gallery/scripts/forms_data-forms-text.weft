@@ -7,11 +7,10 @@ size 1100 900
 scale 1
 a11y on
 
-press nav:group:form-controls
-settle
-
 # Input: typing reaches the app; the password shows on demand; the clear button empties.
-press nav:/form-controls/input
+press nav:group:text-fields
+settle
+press nav:/text-fields/input
 settle
 expect page-input w > 600
 snapshot forms_data-input-light
@@ -39,7 +38,7 @@ settle
 expect-missing input-basic:code:block
 
 # Textarea: the counter follows what is typed.
-press nav:/form-controls/textarea
+press nav:/text-fields/textarea
 settle
 expect page-textarea w > 600
 focus textarea-bio:area
@@ -48,7 +47,7 @@ settle
 expect textarea-bio:area value = "Hello there"
 snapshot forms_data-textarea-light
 
-press nav:/form-controls/input-shell
+press nav:/text-fields/input-shell
 settle
 expect page-input-shell w > 600
 focus shell-custom:field
@@ -68,7 +67,7 @@ expect shell-custom:field value = "weft.dev/abcx"
 snapshot forms_data-input-shell-typing-light
 
 # Field: two letters are too short, three are fine.
-press nav:/form-controls/field
+press nav:/text-fields/field
 settle
 expect page-field w > 600
 focus field-handle-input:input
@@ -83,14 +82,14 @@ press field-sync-switch
 settle
 expect field-sync-switch checked = true
 
-press nav:/form-controls/fieldset
+press nav:/text-fields/fieldset
 settle
 expect page-fieldset w > 600
 expect-a11y fieldset-off role = group
 snapshot forms_data-fieldset-light
 
 # Form: sent empty, both fields fail and the focus goes to the first; filled, it sends.
-press nav:/form-controls/form
+press nav:/text-fields/form
 settle
 expect page-form w > 600
 press form-send
@@ -112,7 +111,7 @@ settle
 expect form-status text = "Sent 2 times, 1 passed"
 
 # FormErrorSummary: a line moves the focus to its field.
-press nav:/form-controls/form-error-summary
+press nav:/text-fields/form-error-summary
 settle
 expect page-form-error-summary w > 600
 snapshot forms_data-form-error-summary-light
@@ -122,7 +121,9 @@ expect summary-password:input focused = true
 expect summary-readout text = "Focused summary-password:input"
 
 # SubmitButton: pending ignores presses until the app finishes.
-press nav:/form-controls/submit-button
+press nav:group:buttons
+settle
+press nav:/buttons/submit-button
 settle
 expect page-submit-button w > 600
 press submit-save
