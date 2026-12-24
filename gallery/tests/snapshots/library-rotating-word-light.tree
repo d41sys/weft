@@ -183,8 +183,8 @@ generic @0,0,1100,900 hov
        text @301,229,758,18 t="It holds under the pointer; a press stops it."
       generic @301,259,758,70 hov
        generic @301,259,758,70 hov
-        group #rotating @301,259,758,36 lb="Software should be fast, calm, and small to use."
-         text @301,259,114.74,36 t="Software"
+        group #rotating @301,259,758,36 lb="Software should be fast, calm, and small to use." hov
+         text @301,259,114.74,36 t="Software" hov
          text @423.74,259,85.96,36 t="should"
          text @517.69,259,32.13,36 t="be"
          button #rotating:word @557.82,259,48.33,36 lb="Play the words" tab

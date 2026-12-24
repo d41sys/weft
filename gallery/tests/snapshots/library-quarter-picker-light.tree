@@ -210,26 +210,26 @@ generic @0,0,1100,900
             text #quarter-picker-inline:title @414.09,278,33.82,16 t="2026"
            button #quarter-picker-inline:next @520,272,28,28 lb="Next" tab
             image @527,279,14,14 deco
-          generic @314,308,234,114
+          generic @310,304,242,122
            generic #quarter-picker-inline:page:2026 @314,308,234,114
             generic @314,308,234,56
              button #quarter-picker-inline:cell:2026-Q1 @314,308,117,56 lb="Q1 2026" tab
-              generic @328.99,319.5,87.02,33
+              generic @346.77,319.5,51.47,33
                text @362.22,319.5,20.55,18 t="Q1"
-               text @328.99,339.5,87.02,13 t="January – March"
+               text @346.77,339.5,51.47,13 t="Jan – Mar"
              button #quarter-picker-inline:cell:2026-Q2 @433,308,115,56 lb="Q2 2026" tab
-              generic @459.38,319.5,62.23,33
+              generic @465.37,319.5,50.26,33
                text @480.22,319.5,20.55,18 t="Q2"
-               text @459.38,339.5,62.23,13 t="April – June"
+               text @465.37,339.5,50.26,13 t="Apr – Jun"
             generic @314,366,234,56
              button #quarter-picker-inline:cell:2026-Q3 @314,366,116,56 lb="Q3 2026" tab
-              generic @324.15,377.5,95.7,33
+              generic @346.97,377.5,50.05,33
                text @361.46,377.5,21.09,18 t="Q3"
-               text @324.15,397.5,95.7,13 t="July – September"
+               text @346.97,397.5,50.05,13 t="Jul – Sep"
              button #quarter-picker-inline:cell:2026-Q4 @432,366,116,56 lb="Q4 2026" tab
-              generic @435.16,377.5,109.68,33
+              generic @463.82,377.5,52.36,33
                text @479.72,377.5,20.55,18 t="Q4"
-               text @435.16,397.5,109.68,13 t="October – December"
+               text @463.82,397.5,52.36,13 t="Oct – Dec"
         text #quarter-picker-readout @301,447,168.99,18 t="2026-07-01 to 2026-09-30"
      generic #quarter-picker-popup-card @280,510,800,190
       generic @301,531,758,22

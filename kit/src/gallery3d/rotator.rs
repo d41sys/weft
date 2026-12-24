@@ -2,7 +2,7 @@
 
 use weft::{Cx, El, Key, Role, el, wrap_row};
 
-use crate::look::{Travel, switch_in};
+use crate::look::{Travel, scaled, switch_in};
 
 /// Which marks a [`LogoRotator`] shows and where it changed last. Keep one in the state.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -130,7 +130,8 @@ impl<S: 'static> LogoRotator<S> {
         let k = self.key.as_str().to_owned();
         let (columns, get, marks) = (self.columns, self.get, self.marks.len());
         let slots = (columns * self.rows).min(marks);
-        let (w, h) = self.cell;
+        // The places grow with the text, so that a mark of words stays inside its own.
+        let (w, h) = (scaled(t, self.cell.0), scaled(t, self.cell.1));
         let gap = t.spacing.s3;
         let mut left: Vec<Option<(String, El<S>)>> = self.marks.into_iter().map(Some).collect();
         let places: Vec<El<S>> = (0..slots)
@@ -161,11 +162,14 @@ impl<S: 'static> LogoRotator<S> {
             })
             .collect();
         let width = columns as f32 * (w + gap) - gap;
+        // Where there is less room than the rows ask for, the places wrap.
         let mut view = wrap_row()
             .key(self.key)
             .role(Role::Group)
             .label(self.label)
-            .w(width)
+            .w_full()
+            .max_w(width)
+            .justify(weft::Justify::Center)
             .gap(gap)
             .line_gap(gap)
             .children(places);

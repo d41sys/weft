@@ -370,7 +370,7 @@ fn truncate(s: &App, cx: &Cx) -> DocPage {
         .child(
             col()
                 .key("cut-box")
-                .w(width)
+                .w(width.min(crate::doc::stage_w(cx, 520.0)))
                 .gap(8.0)
                 .child(
                     MiddleTruncate::new(

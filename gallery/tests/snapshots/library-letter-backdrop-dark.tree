@@ -190,8 +190,8 @@ generic @0,0,1100,1400
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,1328 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,941
-    generic #page-letter-backdrop @280,68,800,925
+   generic @272,60,816,935
+    generic #page-letter-backdrop @280,68,800,919
      generic @280,68,800,92
       heading @280,68,800,34 t="LetterBackdrop"
       text @280,110,800,22 t="A background of small letters: rain, tide, vortex, eclipse."
@@ -199,76 +199,76 @@ generic @0,0,1100,1400
        generic @280,140,56.03,20
         text @289,143.5,38.03,13 t="Effects"
        text @344.03,142,163.2,16 t="weft_kit::LetterBackdrop"
-     generic #letter-backdrop-basic @280,184,800,809
+     generic #letter-backdrop-basic @280,184,800,803
       generic @301,205,758,42
        heading @301,205,758,22 t="Letters for light"
        text @301,229,758,18 t="Light letters for what is faint, heavy ones for what is bright."
-      generic @301,259,758,665
-       generic @301,259,758,665
+      generic @301,259,758,659
+       generic @301,259,758,659
         generic #letter-backdrop-demo @301,259,758,280
          generic #letter-backdrop-demo:picture @301,259,758,280
          generic @301,259,758,280
-          text @635.66,369,88.68,35 t="Vortex"
-          text @617.72,412,124.56,17 t="Behind any content"
+          text @622.82,363.5,114.37,46 t="Vortex"
+          text @617.72,417.5,124.56,17 t="Behind any content"
         switch #letter-backdrop-play @301,555,758,20 lb="Playing" ck=false tab
          generic @301,555,36,20
           generic #letter-backdrop-play:pre @304,565,0,0
           generic #letter-backdrop-play:knob @304,558,14,14
           generic #letter-backdrop-play:post @318,565,16,0
          text @345,556,51.04,18 t="Playing"
-        generic @301,591,758,333
-         radio #letter-backdrop-kind-0 @301,591,150,103 lb="Rain" ck=false tab
+        generic @301,591,758,327
+         radio #letter-backdrop-kind-0 @301,591,150,101 lb="Rain" ck=false tab
           generic @301,591,150,84
            generic #face-Rain @302,592,148,82
             generic #face-Rain:picture @302,592,148,82
-          text @301,679,150,15 t="Rain"
-         radio #letter-backdrop-kind-1 @463,591,150,103 lb="Tide" ck=false tab
+          text @301,679,150,13 t="Rain"
+         radio #letter-backdrop-kind-1 @463,591,150,101 lb="Tide" ck=false tab
           generic @463,591,150,84
            generic #face-Tide @464,592,148,82
             generic #face-Tide:picture @464,592,148,82
-          text @463,679,150,15 t="Tide"
-         radio #letter-backdrop-kind-2 @625,591,150,103 lb="Vortex" ck tab
+          text @463,679,150,13 t="Tide"
+         radio #letter-backdrop-kind-2 @625,591,150,101 lb="Vortex" ck tab
           generic @625,591,150,84
            generic #face-Vortex @627,593,146,80
             generic #face-Vortex:picture @627,593,146,80
-          text @625,679,150,15 t="Vortex"
-         radio #letter-backdrop-kind-3 @787,591,150,103 lb="Ripple" ck=false tab
+          text @625,679,150,13 t="Vortex"
+         radio #letter-backdrop-kind-3 @787,591,150,101 lb="Ripple" ck=false tab
           generic @787,591,150,84
            generic #face-Ripple @788,592,148,82
             generic #face-Ripple:picture @788,592,148,82
-          text @787,679,150,15 t="Ripple"
-         radio #letter-backdrop-kind-4 @301,706,150,103 lb="Scan" ck=false tab
-          generic @301,706,150,84
-           generic #face-Scan @302,707,148,82
-            generic #face-Scan:picture @302,707,148,82
-          text @301,794,150,15 t="Scan"
-         radio #letter-backdrop-kind-5 @463,706,150,103 lb="Storm" ck=false tab
-          generic @463,706,150,84
-           generic #face-Storm @464,707,148,82
-            generic #face-Storm:picture @464,707,148,82
-          text @463,794,150,15 t="Storm"
-         radio #letter-backdrop-kind-6 @625,706,150,103 lb="Dawn" ck=false tab
-          generic @625,706,150,84
-           generic #face-Dawn @626,707,148,82
-            generic #face-Dawn:picture @626,707,148,82
-          text @625,794,150,15 t="Dawn"
-         radio #letter-backdrop-kind-7 @787,706,150,103 lb="Eclipse" ck=false tab
-          generic @787,706,150,84
-           generic #face-Eclipse @788,707,148,82
-            generic #face-Eclipse:picture @788,707,148,82
-          text @787,794,150,15 t="Eclipse"
-         radio #letter-backdrop-kind-8 @301,821,150,103 lb="Ember" ck=false tab
-          generic @301,821,150,84
-           generic #face-Ember @302,822,148,82
-            generic #face-Ember:picture @302,822,148,82
-          text @301,909,150,15 t="Ember"
-         radio #letter-backdrop-kind-9 @463,821,150,103 lb="Wake" ck=false tab
-          generic @463,821,150,84
-           generic #face-Wake @464,822,148,82
-            generic #face-Wake:picture @464,822,148,82
-          text @463,909,150,15 t="Wake"
-      generic #letter-backdrop-basic:code @301,936,758,36
-       button #letter-backdrop-basic:code:header @301,936,758,36 lb="Code" tab
-        image #letter-backdrop-basic:code:header:chevron @313,947,14,14 deco
-        text @335,946,712,16 t="Code"
-       generic #letter-backdrop-basic:code:wrap @301,972,758,0
+          text @787,679,150,13 t="Ripple"
+         radio #letter-backdrop-kind-4 @301,704,150,101 lb="Scan" ck=false tab
+          generic @301,704,150,84
+           generic #face-Scan @302,705,148,82
+            generic #face-Scan:picture @302,705,148,82
+          text @301,792,150,13 t="Scan"
+         radio #letter-backdrop-kind-5 @463,704,150,101 lb="Storm" ck=false tab
+          generic @463,704,150,84
+           generic #face-Storm @464,705,148,82
+            generic #face-Storm:picture @464,705,148,82
+          text @463,792,150,13 t="Storm"
+         radio #letter-backdrop-kind-6 @625,704,150,101 lb="Dawn" ck=false tab
+          generic @625,704,150,84
+           generic #face-Dawn @626,705,148,82
+            generic #face-Dawn:picture @626,705,148,82
+          text @625,792,150,13 t="Dawn"
+         radio #letter-backdrop-kind-7 @787,704,150,101 lb="Eclipse" ck=false tab
+          generic @787,704,150,84
+           generic #face-Eclipse @788,705,148,82
+            generic #face-Eclipse:picture @788,705,148,82
+          text @787,792,150,13 t="Eclipse"
+         radio #letter-backdrop-kind-8 @301,817,150,101 lb="Ember" ck=false tab
+          generic @301,817,150,84
+           generic #face-Ember @302,818,148,82
+            generic #face-Ember:picture @302,818,148,82
+          text @301,905,150,13 t="Ember"
+         radio #letter-backdrop-kind-9 @463,817,150,101 lb="Wake" ck=false tab
+          generic @463,817,150,84
+           generic #face-Wake @464,818,148,82
+            generic #face-Wake:picture @464,818,148,82
+          text @463,905,150,13 t="Wake"
+      generic #letter-backdrop-basic:code @301,930,758,36
+       button #letter-backdrop-basic:code:header @301,930,758,36 lb="Code" tab
+        image #letter-backdrop-basic:code:header:chevron @313,941,14,14 deco
+        text @335,940,712,16 t="Code"
+       generic #letter-backdrop-basic:code:wrap @301,966,758,0

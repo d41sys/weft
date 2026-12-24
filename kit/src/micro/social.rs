@@ -161,12 +161,13 @@ impl<S: 'static> ClapButton<S> {
         let mut stage = el().shrink(0.0).child(button);
         if burst > 0 {
             let more = if full { self.max } else { burst };
+            let high = scaled(t, 20.0);
             stage = stage.child(
                 row()
                     .absolute()
                     .left(-8.0)
                     .right(-8.0)
-                    .top(-26.0)
+                    .top(-high - 6.0)
                     .justify(weft::Justify::Center)
                     .ignore_pointer()
                     .a11y_hidden(true)
@@ -176,10 +177,10 @@ impl<S: 'static> ClapButton<S> {
                     .child(
                         row()
                             .key(format!("{k}:plus"))
-                            .h(20.0)
+                            .h(high)
                             .pad_xy(t.spacing.s2, 0.0)
                             .center()
-                            .radius(10.0)
+                            .radius(t.radii.pill)
                             .fill(c.accent)
                             .child(
                                 text(format!("+{more}"))

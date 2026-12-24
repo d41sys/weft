@@ -214,8 +214,8 @@ generic @0,0,1100,820
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,748 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,651.6
-    generic #page-scatter-plot @280,68,800,635.6
+   generic @272,60,816,663.3
+    generic #page-scatter-plot @280,68,800,647.3
      generic @280,68,800,92
       heading @280,68,800,34 t="ScatterPlot"
       text @280,110,800,22 t="Two values against each other, with groups, bubbles and a trend line."
@@ -223,183 +223,182 @@ generic @0,0,1100,820
        generic @280,140,53.8,20
         text @289,143.5,35.8,13 t="Charts"
        text @341.8,142,142.8,16 t="weft_kit::ScatterPlot"
-     generic #scatter-plot @280,184,800,519.6
+     generic #scatter-plot @280,184,800,531.3
       generic @301,205,758,42
        heading @301,205,758,22 t="Point at it, or walk it with the arrow keys"
        text @301,229,758,18 t="Two values against each other, with groups, bubbles and a trend line."
-      generic @301,259,758,345.6
-       generic @301,259,758,345.6
-        text @301,259,758,13 t="Rent"
-        group #scatter-plot-demo @301,276,758,311.6 lb="Rent by size of flat"
-         generic @301,276,758,311.6
-          list #scatter-plot-demo:legend @301,276,758,16
-           listitem #scatter-plot-demo:legend:0 @301,276,50.22,16 lb="Centre"
-            generic @301,280,8,8
-            text @315,276,36.22,16 t="Centre"
-           listitem #scatter-plot-demo:legend:1 @363.22,276,58.95,16 lb="Suburbs"
-            generic @363.22,280,8,8
-            text @377.22,276,44.95,16 t="Suburbs"
-          generic @301,304,758,283.6
-           generic @301,304,758,260
-            generic @301,304,35,260
-             generic @301,553,27,22
-              text @321.01,557.5,6.99,13 t="0"
-             generic @301,466.33,27,22
-              text @300.03,470.83,27.97,13 t="1000"
-             generic @301,379.67,27,22
-              text @300.03,384.17,27.97,13 t="2000"
-             generic @301,293,27,22
-              text @300.03,297.5,27.97,13 t="3000"
-            image #scatter-plot-demo:plot @336,304,723,260 lb="Rent by size of flat: Centre 4, 46.8 · 1294" foc tab
-             generic @336,563,723,1
-             generic @336,477.33,723,1
-             generic @336,390.67,723,1
-             generic @336,304,723,1
-             generic @336,304,1,260
-             generic @439.29,304,1,260
-             generic @542.57,304,1,260
-             generic @645.86,304,1,260
-             generic @749.14,304,1,260
-             generic @852.43,304,1,260
-             generic @955.71,304,1,260
-             generic @1059,304,1,260
-             image @336,304,723,260 deco trim_end=1 trim_start=0
-             generic #scatter-plot-demo:dot:0 @747.97,341.37,44.69,44.69
-             generic #scatter-plot-demo:dot:1 @632.04,415.35,8,8
-             generic #scatter-plot-demo:dot:2 @527.73,450.28,8,8
-             generic #scatter-plot-demo:dot:3 @573.69,447.85,8,8
-             generic #scatter-plot-demo:dot:4 @651.67,409.72,8,8
-             generic #scatter-plot-demo:dot:5 @576.48,416.18,34.43,34.43
-             generic #scatter-plot-demo:dot:6 @611.39,429.05,8,8
-             generic #scatter-plot-demo:dot:7 @665.61,408.07,8,8
-             generic #scatter-plot-demo:dot:8 @656.83,422.2,8,8
-             generic #scatter-plot-demo:dot:9 @721.9,381.99,8,8
-             generic #scatter-plot-demo:dot:10 @656.04,391.01,39.53,39.53
-             generic #scatter-plot-demo:dot:11 @711.57,399.15,8,8
-             generic #scatter-plot-demo:dot:12 @906.79,328.77,8,8
-             generic #scatter-plot-demo:dot:13 @713.12,400.79,8,8
-             generic #scatter-plot-demo:dot:14 @502.94,465.53,8,8
-             generic #scatter-plot-demo:dot:15 @413.26,494.53,20.04,20.04
-             generic #scatter-plot-demo:dot:16 @675.94,402.35,8,8
-             generic #scatter-plot-demo:dot:17 @512.23,470.39,8,8
-             generic #scatter-plot-demo:dot:18 @856.69,354.86,8,8
-             generic #scatter-plot-demo:dot:19 @741.53,384.59,8,8
-             generic #scatter-plot-demo:dot:20 @648.52,409.26,39.08,39.08
-             generic #scatter-plot-demo:dot:21 @863.92,335.53,8,8
-             generic #scatter-plot-demo:dot:22 @501.9,470.3,8,8
-             generic #scatter-plot-demo:dot:23 @754.44,382.42,8,8
-             generic #scatter-plot-demo:dot:24 @755.99,383.46,8,8
-             generic #scatter-plot-demo:dot:25 @637,413.77,38.38,38.38
-             image @336,304,723,260 deco trim_end=1 trim_start=0
-             generic #scatter-plot-demo:dot:26 @644.51,452.8,38.84,38.84
-             generic #scatter-plot-demo:dot:27 @482.8,502.63,8,8
-             generic #scatter-plot-demo:dot:28 @887.68,424.28,8,8
-             generic #scatter-plot-demo:dot:29 @729.65,457.99,8,8
-             generic #scatter-plot-demo:dot:30 @609.84,470.99,8,8
-             generic #scatter-plot-demo:dot:31 @774.65,439.65,46.08,46.08
-             generic #scatter-plot-demo:dot:32 @988.38,413.71,8,8
-             generic #scatter-plot-demo:dot:33 @902.14,429.65,8,8
-             generic #scatter-plot-demo:dot:34 @632.04,477.32,8,8
-             generic #scatter-plot-demo:dot:35 @644.44,472.55,8,8
-             generic #scatter-plot-demo:dot:36 @812.94,425.43,48,48
-             generic #scatter-plot-demo:dot:37 @664.58,477.93,8,8
-             generic #scatter-plot-demo:dot:38 @786.97,453.05,8,8
-             generic #scatter-plot-demo:dot:39 @595.9,493.09,8,8
-             generic #scatter-plot-demo:dot:40 @673.88,458.69,8,8
-             generic #scatter-plot-demo:dot:41 @498.37,489.08,28.5,28.5
-             generic #scatter-plot-demo:dot:42 @479.7,496.04,8,8
-             generic #scatter-plot-demo:dot:43 @805.05,447.94,8,8
-             generic #scatter-plot-demo:dot:44 @612.94,475.76,8,8
-             generic #scatter-plot-demo:dot:45 @760.64,464.58,8,8
-             generic #scatter-plot-demo:dot:46 @656.04,438.33,39.53,39.53
-             generic #scatter-plot-demo:dot:47 @840.17,446.21,8,8
-             generic #scatter-plot-demo:dot:48 @727.07,452.88,8,8
-             generic #scatter-plot-demo:dot:49 @857.72,419.25,8,8
-             generic #scatter-plot-demo:dot:50 @743.08,450.45,8,8
-             generic #scatter-plot-demo:dot:51 @719.81,427.23,43.18,43.18
-             generic #scatter-plot-demo:mark:0 @747.97,341.37,44.69,44.69
-             generic #scatter-plot-demo:mark:1 @629.04,412.35,14,14
-             generic #scatter-plot-demo:mark:2 @524.73,447.28,14,14
-             generic #scatter-plot-demo:mark:3 @570.69,444.85,14,14
-             generic #scatter-plot-demo:mark:4 @648.67,406.72,14,14
-             generic #scatter-plot-demo:mark:5 @576.48,416.18,34.43,34.43
-             generic #scatter-plot-demo:mark:6 @608.39,426.05,14,14
-             generic #scatter-plot-demo:mark:7 @662.61,405.07,14,14
-             generic #scatter-plot-demo:mark:8 @653.83,419.2,14,14
-             generic #scatter-plot-demo:mark:9 @718.9,378.99,14,14
-             generic #scatter-plot-demo:mark:10 @656.04,391.01,39.53,39.53
-             generic #scatter-plot-demo:mark:11 @708.57,396.15,14,14
-             generic #scatter-plot-demo:mark:12 @903.79,325.77,14,14
-             generic #scatter-plot-demo:mark:13 @710.12,397.79,14,14
-             generic #scatter-plot-demo:mark:14 @499.94,462.53,14,14
-             generic #scatter-plot-demo:mark:15 @413.26,494.53,20.04,20.04
-             generic #scatter-plot-demo:mark:16 @672.94,399.35,14,14
-             generic #scatter-plot-demo:mark:17 @509.23,467.39,14,14
-             generic #scatter-plot-demo:mark:18 @853.69,351.86,14,14
-             generic #scatter-plot-demo:mark:19 @738.53,381.59,14,14
-             generic #scatter-plot-demo:mark:20 @648.52,409.26,39.08,39.08
-             generic #scatter-plot-demo:mark:21 @860.92,332.53,14,14
-             generic #scatter-plot-demo:mark:22 @498.9,467.3,14,14
-             generic #scatter-plot-demo:mark:23 @751.44,379.42,14,14
-             generic #scatter-plot-demo:mark:24 @752.99,380.46,14,14
-             generic #scatter-plot-demo:mark:25 @637,413.77,38.38,38.38
-             generic #scatter-plot-demo:mark:26 @644.51,452.8,38.84,38.84
-             generic #scatter-plot-demo:mark:27 @479.8,499.63,14,14
-             generic #scatter-plot-demo:mark:28 @884.68,421.28,14,14
-             generic #scatter-plot-demo:mark:29 @726.65,454.99,14,14
-             generic #scatter-plot-demo:mark:30 @606.84,467.99,14,14
-             generic #scatter-plot-demo:mark:31 @774.65,439.65,46.08,46.08
-             generic #scatter-plot-demo:mark:32 @985.38,410.71,14,14
-             generic #scatter-plot-demo:mark:33 @899.14,426.65,14,14
-             generic #scatter-plot-demo:mark:34 @629.04,474.32,14,14
-             generic #scatter-plot-demo:mark:35 @641.44,469.55,14,14
-             generic #scatter-plot-demo:mark:36 @812.94,425.43,48,48
-             generic #scatter-plot-demo:mark:37 @661.58,474.93,14,14
-             generic #scatter-plot-demo:mark:38 @783.97,450.05,14,14
-             generic #scatter-plot-demo:mark:39 @592.9,490.09,14,14
-             generic #scatter-plot-demo:mark:40 @670.88,455.69,14,14
-             generic #scatter-plot-demo:mark:41 @498.37,489.08,28.5,28.5
-             generic #scatter-plot-demo:mark:42 @476.7,493.04,14,14
-             generic #scatter-plot-demo:mark:43 @802.05,444.94,14,14
-             generic #scatter-plot-demo:mark:44 @609.94,472.76,14,14
-             generic #scatter-plot-demo:mark:45 @757.64,461.58,14,14
-             generic #scatter-plot-demo:mark:46 @656.04,438.33,39.53,39.53
-             generic #scatter-plot-demo:mark:47 @837.17,443.21,14,14
-             generic #scatter-plot-demo:mark:48 @724.07,449.88,14,14
-             generic #scatter-plot-demo:mark:49 @854.72,416.25,14,14
-             generic #scatter-plot-demo:mark:50 @740.08,447.45,14,14
-             generic #scatter-plot-demo:mark:51 @719.81,427.23,43.18,43.18
-             generic #scatter-plot-demo:at @573.69,447.85,8,8
-           generic @301,570,758,17.6
-            generic @301,570,35,17.6
-            generic @336,570,723,17.6
-             generic @276,570,120,13
-              text @332.5,570,6.99,13 t="0"
-             generic @379.29,570,120,13
-              text @432.29,570,13.99,13 t="20"
-             generic @482.57,570,120,13
-              text @535.58,570,13.99,13 t="40"
-             generic @585.86,570,120,13
-              text @638.86,570,13.99,13 t="60"
-             generic @689.14,570,120,13
-              text @742.15,570,13.99,13 t="80"
-             generic @792.43,570,120,13
-              text @841.94,570,20.98,13 t="100"
-             generic @895.71,570,120,13
-              text @945.22,570,20.98,13 t="120"
-             generic @999,570,120,13
-              text @1048.51,570,20.98,13 t="140"
-        generic @301,591.6,758,13
-         text @1045.55,591.6,13.45,13 t="m²"
-      generic @301,616.6,758,18
-       generic @301,616.6,758,18
-        text @301,616.6,6.06,18 t="•"
-        text @315.06,616.6,743.94,18 t="Points with a size are bubbles whose area is that value."
-      generic #scatter-plot:code @301,646.6,758,36
-       button #scatter-plot:code:header @301,646.6,758,36 lb="Code" tab
-        image #scatter-plot:code:header:chevron @313,657.6,14,14 deco
-        text @335,656.6,712,16 t="Code"
-       generic #scatter-plot:code:wrap @301,682.6,758,0
- generic #scatter-plot-demo:card @531.51,399.85,92.35,42 ovl side="top"
-  text @540.51,405.85,74.35,13 t="Centre 4"
-  text @540.51,419.85,74.35,16 t="46.8 · 1294"
+      generic @301,259,758,357.3
+       group #scatter-plot-demo @301,259,758,357.3 lb="Rent by size of flat"
+        generic @301,259,758,357.3
+         list #scatter-plot-demo:legend @301,259,758,16
+          listitem #scatter-plot-demo:legend:0 @301,259,50.22,16 lb="Centre"
+           generic @301,263,8,8
+           text @315,259,36.22,16 t="Centre"
+          listitem #scatter-plot-demo:legend:1 @363.22,259,58.95,16 lb="Suburbs"
+           generic @363.22,263,8,8
+           text @377.22,259,44.95,16 t="Suburbs"
+         generic @301,287,758,329.3
+          text @301,287,758,13 t="Rent"
+          generic @301,313.7,758,260
+           generic @301,313.7,35,260
+            generic @301,562.7,27,22
+             text @321.01,567.2,6.99,13 t="0"
+            generic @301,476.03,27,22
+             text @300.03,480.53,27.97,13 t="1000"
+            generic @301,389.37,27,22
+             text @300.03,393.87,27.97,13 t="2000"
+            generic @301,302.7,27,22
+             text @300.03,307.2,27.97,13 t="3000"
+           image #scatter-plot-demo:plot @336,313.7,723,260 lb="Rent by size of flat: Centre 4, 46.8 · 1294" foc tab
+            generic @336,572.7,723,1
+            generic @336,487.03,723,1
+            generic @336,400.37,723,1
+            generic @336,313.7,723,1
+            generic @336,313.7,1,260
+            generic @439.29,313.7,1,260
+            generic @542.57,313.7,1,260
+            generic @645.86,313.7,1,260
+            generic @749.14,313.7,1,260
+            generic @852.43,313.7,1,260
+            generic @955.71,313.7,1,260
+            generic @1059,313.7,1,260
+            image @336,313.7,723,260 deco trim_end=1 trim_start=0
+            generic #scatter-plot-demo:dot:0 @747.97,351.07,44.69,44.69
+            generic #scatter-plot-demo:dot:1 @632.04,425.05,8,8
+            generic #scatter-plot-demo:dot:2 @527.73,459.98,8,8
+            generic #scatter-plot-demo:dot:3 @573.69,457.55,8,8
+            generic #scatter-plot-demo:dot:4 @651.67,419.42,8,8
+            generic #scatter-plot-demo:dot:5 @576.48,425.88,34.43,34.43
+            generic #scatter-plot-demo:dot:6 @611.39,438.75,8,8
+            generic #scatter-plot-demo:dot:7 @665.61,417.77,8,8
+            generic #scatter-plot-demo:dot:8 @656.83,431.9,8,8
+            generic #scatter-plot-demo:dot:9 @721.9,391.69,8,8
+            generic #scatter-plot-demo:dot:10 @656.04,400.71,39.53,39.53
+            generic #scatter-plot-demo:dot:11 @711.57,408.85,8,8
+            generic #scatter-plot-demo:dot:12 @906.79,338.47,8,8
+            generic #scatter-plot-demo:dot:13 @713.12,410.49,8,8
+            generic #scatter-plot-demo:dot:14 @502.94,475.23,8,8
+            generic #scatter-plot-demo:dot:15 @413.26,504.23,20.04,20.04
+            generic #scatter-plot-demo:dot:16 @675.94,412.05,8,8
+            generic #scatter-plot-demo:dot:17 @512.23,480.09,8,8
+            generic #scatter-plot-demo:dot:18 @856.69,364.56,8,8
+            generic #scatter-plot-demo:dot:19 @741.53,394.29,8,8
+            generic #scatter-plot-demo:dot:20 @648.52,418.96,39.08,39.08
+            generic #scatter-plot-demo:dot:21 @863.92,345.23,8,8
+            generic #scatter-plot-demo:dot:22 @501.9,480,8,8
+            generic #scatter-plot-demo:dot:23 @754.44,392.12,8,8
+            generic #scatter-plot-demo:dot:24 @755.99,393.16,8,8
+            generic #scatter-plot-demo:dot:25 @637,423.47,38.38,38.38
+            image @336,313.7,723,260 deco trim_end=1 trim_start=0
+            generic #scatter-plot-demo:dot:26 @644.51,462.5,38.84,38.84
+            generic #scatter-plot-demo:dot:27 @482.8,512.33,8,8
+            generic #scatter-plot-demo:dot:28 @887.68,433.98,8,8
+            generic #scatter-plot-demo:dot:29 @729.65,467.69,8,8
+            generic #scatter-plot-demo:dot:30 @609.84,480.69,8,8
+            generic #scatter-plot-demo:dot:31 @774.65,449.35,46.08,46.08
+            generic #scatter-plot-demo:dot:32 @988.38,423.41,8,8
+            generic #scatter-plot-demo:dot:33 @902.14,439.35,8,8
+            generic #scatter-plot-demo:dot:34 @632.04,487.02,8,8
+            generic #scatter-plot-demo:dot:35 @644.44,482.25,8,8
+            generic #scatter-plot-demo:dot:36 @812.94,435.13,48,48
+            generic #scatter-plot-demo:dot:37 @664.58,487.63,8,8
+            generic #scatter-plot-demo:dot:38 @786.97,462.75,8,8
+            generic #scatter-plot-demo:dot:39 @595.9,502.79,8,8
+            generic #scatter-plot-demo:dot:40 @673.88,468.39,8,8
+            generic #scatter-plot-demo:dot:41 @498.37,498.78,28.5,28.5
+            generic #scatter-plot-demo:dot:42 @479.7,505.74,8,8
+            generic #scatter-plot-demo:dot:43 @805.05,457.64,8,8
+            generic #scatter-plot-demo:dot:44 @612.94,485.46,8,8
+            generic #scatter-plot-demo:dot:45 @760.64,474.28,8,8
+            generic #scatter-plot-demo:dot:46 @656.04,448.03,39.53,39.53
+            generic #scatter-plot-demo:dot:47 @840.17,455.91,8,8
+            generic #scatter-plot-demo:dot:48 @727.07,462.58,8,8
+            generic #scatter-plot-demo:dot:49 @857.72,428.95,8,8
+            generic #scatter-plot-demo:dot:50 @743.08,460.15,8,8
+            generic #scatter-plot-demo:dot:51 @719.81,436.93,43.18,43.18
+            generic #scatter-plot-demo:mark:0 @747.97,351.07,44.69,44.69
+            generic #scatter-plot-demo:mark:1 @629.04,422.05,14,14
+            generic #scatter-plot-demo:mark:2 @524.73,456.98,14,14
+            generic #scatter-plot-demo:mark:3 @570.69,454.55,14,14
+            generic #scatter-plot-demo:mark:4 @648.67,416.42,14,14
+            generic #scatter-plot-demo:mark:5 @576.48,425.88,34.43,34.43
+            generic #scatter-plot-demo:mark:6 @608.39,435.75,14,14
+            generic #scatter-plot-demo:mark:7 @662.61,414.77,14,14
+            generic #scatter-plot-demo:mark:8 @653.83,428.9,14,14
+            generic #scatter-plot-demo:mark:9 @718.9,388.69,14,14
+            generic #scatter-plot-demo:mark:10 @656.04,400.71,39.53,39.53
+            generic #scatter-plot-demo:mark:11 @708.57,405.85,14,14
+            generic #scatter-plot-demo:mark:12 @903.79,335.47,14,14
+            generic #scatter-plot-demo:mark:13 @710.12,407.49,14,14
+            generic #scatter-plot-demo:mark:14 @499.94,472.23,14,14
+            generic #scatter-plot-demo:mark:15 @413.26,504.23,20.04,20.04
+            generic #scatter-plot-demo:mark:16 @672.94,409.05,14,14
+            generic #scatter-plot-demo:mark:17 @509.23,477.09,14,14
+            generic #scatter-plot-demo:mark:18 @853.69,361.56,14,14
+            generic #scatter-plot-demo:mark:19 @738.53,391.29,14,14
+            generic #scatter-plot-demo:mark:20 @648.52,418.96,39.08,39.08
+            generic #scatter-plot-demo:mark:21 @860.92,342.23,14,14
+            generic #scatter-plot-demo:mark:22 @498.9,477,14,14
+            generic #scatter-plot-demo:mark:23 @751.44,389.12,14,14
+            generic #scatter-plot-demo:mark:24 @752.99,390.16,14,14
+            generic #scatter-plot-demo:mark:25 @637,423.47,38.38,38.38
+            generic #scatter-plot-demo:mark:26 @644.51,462.5,38.84,38.84
+            generic #scatter-plot-demo:mark:27 @479.8,509.33,14,14
+            generic #scatter-plot-demo:mark:28 @884.68,430.98,14,14
+            generic #scatter-plot-demo:mark:29 @726.65,464.69,14,14
+            generic #scatter-plot-demo:mark:30 @606.84,477.69,14,14
+            generic #scatter-plot-demo:mark:31 @774.65,449.35,46.08,46.08
+            generic #scatter-plot-demo:mark:32 @985.38,420.41,14,14
+            generic #scatter-plot-demo:mark:33 @899.14,436.35,14,14
+            generic #scatter-plot-demo:mark:34 @629.04,484.02,14,14
+            generic #scatter-plot-demo:mark:35 @641.44,479.25,14,14
+            generic #scatter-plot-demo:mark:36 @812.94,435.13,48,48
+            generic #scatter-plot-demo:mark:37 @661.58,484.63,14,14
+            generic #scatter-plot-demo:mark:38 @783.97,459.75,14,14
+            generic #scatter-plot-demo:mark:39 @592.9,499.79,14,14
+            generic #scatter-plot-demo:mark:40 @670.88,465.39,14,14
+            generic #scatter-plot-demo:mark:41 @498.37,498.78,28.5,28.5
+            generic #scatter-plot-demo:mark:42 @476.7,502.74,14,14
+            generic #scatter-plot-demo:mark:43 @802.05,454.64,14,14
+            generic #scatter-plot-demo:mark:44 @609.94,482.46,14,14
+            generic #scatter-plot-demo:mark:45 @757.64,471.28,14,14
+            generic #scatter-plot-demo:mark:46 @656.04,448.03,39.53,39.53
+            generic #scatter-plot-demo:mark:47 @837.17,452.91,14,14
+            generic #scatter-plot-demo:mark:48 @724.07,459.58,14,14
+            generic #scatter-plot-demo:mark:49 @854.72,425.95,14,14
+            generic #scatter-plot-demo:mark:50 @740.08,457.15,14,14
+            generic #scatter-plot-demo:mark:51 @719.81,436.93,43.18,43.18
+            generic #scatter-plot-demo:at @573.69,457.55,8,8
+          generic @301,579.7,758,17.6
+           generic @301,579.7,35,17.6
+           generic @336,579.7,723,17.6
+            generic @336,579.7,120,13
+             text @336,579.7,6.99,13 t="0"
+            generic @379.29,579.7,120,13
+             text @432.29,579.7,13.99,13 t="20"
+            generic @482.57,579.7,120,13
+             text @535.58,579.7,13.99,13 t="40"
+            generic @585.86,579.7,120,13
+             text @638.86,579.7,13.99,13 t="60"
+            generic @689.14,579.7,120,13
+             text @742.15,579.7,13.99,13 t="80"
+            generic @792.43,579.7,120,13
+             text @841.94,579.7,20.98,13 t="100"
+            generic @895.71,579.7,120,13
+             text @945.22,579.7,20.98,13 t="120"
+            generic @939,579.7,120,13
+             text @1038.02,579.7,20.98,13 t="140"
+          generic @301,603.3,758,13
+           text @1045.55,603.3,13.45,13 t="m²"
+      generic @301,628.3,758,18
+       generic @301,628.3,758,18
+        text @301,628.3,6.06,18 t="•"
+        text @315.06,628.3,743.94,18 t="Points with a size are bubbles whose area is that value."
+      generic #scatter-plot:code @301,658.3,758,36
+       button #scatter-plot:code:header @301,658.3,758,36 lb="Code" tab
+        image #scatter-plot:code:header:chevron @313,669.3,14,14 deco
+        text @335,668.3,712,16 t="Code"
+       generic #scatter-plot:code:wrap @301,694.3,758,0
+ generic #scatter-plot-demo:card @589.69,423.55,92.35,42 ovl side="right"
+  text @598.69,429.55,74.35,13 t="Centre 4"
+  text @598.69,443.55,74.35,16 t="46.8 · 1294"

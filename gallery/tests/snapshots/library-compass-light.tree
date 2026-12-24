@@ -206,123 +206,126 @@ generic @0,0,1100,900
            text @619.58,367.82,33.3,34.49 t="W"
           image @592,259,176,176 deco trim_end=1 trim_start=0
           text @592,334,176,21 t="42°"
-         slider #tape @510,459,340,48 lb="Course" foc tab
-          generic #tape:strip @56,459,1,48
-           generic #tape:mark1 @67.5,498,1,9
-           generic #tape:mark2 @79.5,498,1,9
-           generic #tape:mark3 @91.5,493,1,14
-           generic #tape:mark4 @103.5,498,1,9
-           generic #tape:mark5 @115.5,498,1,9
-           generic #tape:mark6 @127.5,493,1,14
-           generic #tape:mark7 @139.5,498,1,9
-           generic #tape:mark8 @151.5,498,1,9
-           generic #tape:mark9 @163.5,493,1,14
-           text #tape:name9 @140,467,48,16 t="45"
-           generic #tape:mark10 @175.5,498,1,9
-           generic #tape:mark11 @187.5,498,1,9
-           generic #tape:mark12 @199.5,493,1,14
-           generic #tape:mark13 @211.5,498,1,9
-           generic #tape:mark14 @223.5,498,1,9
-           generic #tape:mark15 @235.5,493,1,14
-           generic #tape:mark16 @247.5,498,1,9
-           generic #tape:mark17 @259.5,498,1,9
-           generic #tape:mark18 @271.5,493,1,14
-           text #tape:name18 @248,467,48,16 t="E"
-           generic #tape:mark19 @283.5,498,1,9
-           generic #tape:mark20 @295.5,498,1,9
-           generic #tape:mark21 @307.5,493,1,14
-           generic #tape:mark22 @319.5,498,1,9
-           generic #tape:mark23 @331.5,498,1,9
-           generic #tape:mark24 @343.5,493,1,14
-           generic #tape:mark25 @355.5,498,1,9
-           generic #tape:mark26 @367.5,498,1,9
-           generic #tape:mark27 @379.5,493,1,14
-           text #tape:name27 @356,467,48,16 t="135"
-           generic #tape:mark28 @391.5,498,1,9
-           generic #tape:mark29 @403.5,498,1,9
-           generic #tape:mark30 @415.5,493,1,14
-           generic #tape:mark31 @427.5,498,1,9
-           generic #tape:mark32 @439.5,498,1,9
-           generic #tape:mark33 @451.5,493,1,14
-           generic #tape:mark34 @463.5,498,1,9
-           generic #tape:mark35 @475.5,498,1,9
-           generic #tape:mark36 @487.5,493,1,14
-           text #tape:name36 @464,467,48,16 t="S"
-           generic #tape:mark37 @499.5,498,1,9
-           generic #tape:mark38 @511.5,498,1,9
-           generic #tape:mark39 @523.5,493,1,14
-           generic #tape:mark40 @535.5,498,1,9
-           generic #tape:mark41 @547.5,498,1,9
-           generic #tape:mark42 @559.5,493,1,14
-           generic #tape:mark43 @571.5,498,1,9
-           generic #tape:mark44 @583.5,498,1,9
-           generic #tape:mark45 @595.5,493,1,14
-           text #tape:name45 @572,467,48,16 t="225"
-           generic #tape:mark46 @607.5,498,1,9
-           generic #tape:mark47 @619.5,498,1,9
-           generic #tape:mark48 @631.5,493,1,14
-           generic #tape:mark49 @643.5,498,1,9
-           generic #tape:mark50 @655.5,498,1,9
-           generic #tape:mark51 @667.5,493,1,14
-           generic #tape:mark52 @679.5,498,1,9
-           generic #tape:mark53 @691.5,498,1,9
-           generic #tape:mark54 @703.5,493,1,14
-           text #tape:name54 @680,467,48,16 t="W"
-           generic #tape:mark55 @715.5,498,1,9
-           generic #tape:mark56 @727.5,498,1,9
-           generic #tape:mark57 @739.5,493,1,14
-           generic #tape:mark58 @751.5,498,1,9
-           generic #tape:mark59 @763.5,498,1,9
-           generic #tape:mark60 @775.5,493,1,14
-           generic #tape:mark61 @787.5,498,1,9
-           generic #tape:mark62 @799.5,498,1,9
-           generic #tape:mark63 @811.5,493,1,14
-           text #tape:name63 @788,467,48,16 t="315"
-           generic #tape:mark64 @823.5,498,1,9
-           generic #tape:mark65 @835.5,498,1,9
-           generic #tape:mark66 @847.5,493,1,14
-           generic #tape:mark67 @859.5,498,1,9
-           generic #tape:mark68 @871.5,498,1,9
-           generic #tape:mark69 @883.5,493,1,14
-           generic #tape:mark70 @895.5,498,1,9
-           generic #tape:mark71 @907.5,498,1,9
-           generic #tape:mark72 @919.5,493,1,14
-           text #tape:name72 @896,467,48,16 t="N"
-           generic #tape:mark73 @931.5,498,1,9
-           generic #tape:mark74 @943.5,498,1,9
-           generic #tape:mark75 @955.5,493,1,14
-           generic #tape:mark76 @967.5,498,1,9
-           generic #tape:mark77 @979.5,498,1,9
-           generic #tape:mark78 @991.5,493,1,14
-           generic #tape:mark79 @1003.5,498,1,9
-           generic #tape:mark80 @1015.5,498,1,9
-           generic #tape:mark81 @1027.5,493,1,14
-           text #tape:name81 @1004,467,48,16 t="45"
-           generic #tape:mark82 @1039.5,498,1,9
-           generic #tape:mark83 @1051.5,498,1,9
-           generic #tape:mark84 @1063.5,493,1,14
-           generic #tape:mark85 @1075.5,498,1,9
-           generic #tape:mark86 @1087.5,498,1,9
-           generic #tape:mark87 @1099.5,493,1,14
-           generic #tape:mark88 @1111.5,498,1,9
-           generic #tape:mark89 @1123.5,498,1,9
-           generic #tape:mark90 @1135.5,493,1,14
-           text #tape:name90 @1112,467,48,16 t="E"
-           generic #tape:mark91 @1147.5,498,1,9
-           generic #tape:mark92 @1159.5,498,1,9
-           generic #tape:mark93 @1171.5,493,1,14
-           generic #tape:mark94 @1183.5,498,1,9
-           generic #tape:mark95 @1195.5,498,1,9
-           generic #tape:mark96 @1207.5,493,1,14
-           generic #tape:mark97 @1219.5,498,1,9
-           generic #tape:mark98 @1231.5,498,1,9
-           generic #tape:mark99 @1243.5,493,1,14
-           text #tape:name99 @1220,467,48,16 t="135"
-           generic #tape:mark100 @1255.5,498,1,9
-           generic #tape:mark101 @1267.5,498,1,9
-           generic #tape:mark102 @1279.5,493,1,14
-           generic #tape:mark103 @1291.5,498,1,9
-          generic @678.5,485,3,22
+         generic @301,459,758,48
+          slider #tape @510,459,340,48 lb="Course" foc tab
+           generic #tape:strip @56,459,1,48
+            generic #tape:mark1 @67.5,498,1,9
+            generic #tape:mark2 @79.5,498,1,9
+            generic #tape:mark3 @91.5,493,1,14
+            generic #tape:mark4 @103.5,498,1,9
+            generic #tape:mark5 @115.5,498,1,9
+            generic #tape:mark6 @127.5,493,1,14
+            generic #tape:mark7 @139.5,498,1,9
+            generic #tape:mark8 @151.5,498,1,9
+            generic #tape:mark9 @163.5,493,1,14
+            text #tape:name9 @140,467,48,16 t="45"
+            generic #tape:mark10 @175.5,498,1,9
+            generic #tape:mark11 @187.5,498,1,9
+            generic #tape:mark12 @199.5,493,1,14
+            generic #tape:mark13 @211.5,498,1,9
+            generic #tape:mark14 @223.5,498,1,9
+            generic #tape:mark15 @235.5,493,1,14
+            generic #tape:mark16 @247.5,498,1,9
+            generic #tape:mark17 @259.5,498,1,9
+            generic #tape:mark18 @271.5,493,1,14
+            text #tape:name18 @248,467,48,16 t="E"
+            generic #tape:mark19 @283.5,498,1,9
+            generic #tape:mark20 @295.5,498,1,9
+            generic #tape:mark21 @307.5,493,1,14
+            generic #tape:mark22 @319.5,498,1,9
+            generic #tape:mark23 @331.5,498,1,9
+            generic #tape:mark24 @343.5,493,1,14
+            generic #tape:mark25 @355.5,498,1,9
+            generic #tape:mark26 @367.5,498,1,9
+            generic #tape:mark27 @379.5,493,1,14
+            text #tape:name27 @356,467,48,16 t="135"
+            generic #tape:mark28 @391.5,498,1,9
+            generic #tape:mark29 @403.5,498,1,9
+            generic #tape:mark30 @415.5,493,1,14
+            generic #tape:mark31 @427.5,498,1,9
+            generic #tape:mark32 @439.5,498,1,9
+            generic #tape:mark33 @451.5,493,1,14
+            generic #tape:mark34 @463.5,498,1,9
+            generic #tape:mark35 @475.5,498,1,9
+            generic #tape:mark36 @487.5,493,1,14
+            text #tape:name36 @464,467,48,16 t="S"
+            generic #tape:mark37 @499.5,498,1,9
+            generic #tape:mark38 @511.5,498,1,9
+            generic #tape:mark39 @523.5,493,1,14
+            generic #tape:mark40 @535.5,498,1,9
+            generic #tape:mark41 @547.5,498,1,9
+            generic #tape:mark42 @559.5,493,1,14
+            generic #tape:mark43 @571.5,498,1,9
+            generic #tape:mark44 @583.5,498,1,9
+            generic #tape:mark45 @595.5,493,1,14
+            text #tape:name45 @572,467,48,16 t="225"
+            generic #tape:mark46 @607.5,498,1,9
+            generic #tape:mark47 @619.5,498,1,9
+            generic #tape:mark48 @631.5,493,1,14
+            generic #tape:mark49 @643.5,498,1,9
+            generic #tape:mark50 @655.5,498,1,9
+            generic #tape:mark51 @667.5,493,1,14
+            generic #tape:mark52 @679.5,498,1,9
+            generic #tape:mark53 @691.5,498,1,9
+            generic #tape:mark54 @703.5,493,1,14
+            text #tape:name54 @680,467,48,16 t="W"
+            generic #tape:mark55 @715.5,498,1,9
+            generic #tape:mark56 @727.5,498,1,9
+            generic #tape:mark57 @739.5,493,1,14
+            generic #tape:mark58 @751.5,498,1,9
+            generic #tape:mark59 @763.5,498,1,9
+            generic #tape:mark60 @775.5,493,1,14
+            generic #tape:mark61 @787.5,498,1,9
+            generic #tape:mark62 @799.5,498,1,9
+            generic #tape:mark63 @811.5,493,1,14
+            text #tape:name63 @788,467,48,16 t="315"
+            generic #tape:mark64 @823.5,498,1,9
+            generic #tape:mark65 @835.5,498,1,9
+            generic #tape:mark66 @847.5,493,1,14
+            generic #tape:mark67 @859.5,498,1,9
+            generic #tape:mark68 @871.5,498,1,9
+            generic #tape:mark69 @883.5,493,1,14
+            generic #tape:mark70 @895.5,498,1,9
+            generic #tape:mark71 @907.5,498,1,9
+            generic #tape:mark72 @919.5,493,1,14
+            text #tape:name72 @896,467,48,16 t="N"
+            generic #tape:mark73 @931.5,498,1,9
+            generic #tape:mark74 @943.5,498,1,9
+            generic #tape:mark75 @955.5,493,1,14
+            generic #tape:mark76 @967.5,498,1,9
+            generic #tape:mark77 @979.5,498,1,9
+            generic #tape:mark78 @991.5,493,1,14
+            generic #tape:mark79 @1003.5,498,1,9
+            generic #tape:mark80 @1015.5,498,1,9
+            generic #tape:mark81 @1027.5,493,1,14
+            text #tape:name81 @1004,467,48,16 t="45"
+            generic #tape:mark82 @1039.5,498,1,9
+            generic #tape:mark83 @1051.5,498,1,9
+            generic #tape:mark84 @1063.5,493,1,14
+            generic #tape:mark85 @1075.5,498,1,9
+            generic #tape:mark86 @1087.5,498,1,9
+            generic #tape:mark87 @1099.5,493,1,14
+            generic #tape:mark88 @1111.5,498,1,9
+            generic #tape:mark89 @1123.5,498,1,9
+            generic #tape:mark90 @1135.5,493,1,14
+            text #tape:name90 @1112,467,48,16 t="E"
+            generic #tape:mark91 @1147.5,498,1,9
+            generic #tape:mark92 @1159.5,498,1,9
+            generic #tape:mark93 @1171.5,493,1,14
+            generic #tape:mark94 @1183.5,498,1,9
+            generic #tape:mark95 @1195.5,498,1,9
+            generic #tape:mark96 @1207.5,493,1,14
+            generic #tape:mark97 @1219.5,498,1,9
+            generic #tape:mark98 @1231.5,498,1,9
+            generic #tape:mark99 @1243.5,493,1,14
+            text #tape:name99 @1220,467,48,16 t="135"
+            generic #tape:mark100 @1255.5,498,1,9
+            generic #tape:mark101 @1267.5,498,1,9
+            generic #tape:mark102 @1279.5,493,1,14
+            generic #tape:mark103 @1291.5,498,1,9
+           generic @510,460,48,46
+           generic @802,460,48,46
+           generic @678.5,485,3,22
       generic #heading-example:code @301,519,758,36
        button #heading-example:code:header @301,519,758,36 lb="Code" tab
         image #heading-example:code:header:chevron @313,530,14,14 deco

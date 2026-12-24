@@ -1,4 +1,4 @@
-use weft::{Cx, col};
+use weft::{Cx, col, row};
 use weft_kit::{
     AgentStep, AgentStepLabels, AgentSteps, AnswerActions, AnswerLabels, ApprovalCard,
     ApprovalLabels, Button, ButtonSize, ButtonVariant, DiffFile, DiffSummary, DiffSummaryLabels,
@@ -83,7 +83,6 @@ pub fn examples(id: &str, s: &App, cx: &Cx) -> Option<Vec<Example>> {
                 "sf-sources",
                 "Sources",
                 narrow()
-                    .min_h(220.0)
                     .child(
                         SourceStack::new(
                             "sources",
@@ -244,11 +243,13 @@ pub fn examples(id: &str, s: &App, cx: &Cx) -> Option<Vec<Example>> {
                             })
                             .build(cx),
                         ),
-                        Button::new("ask-again", "Ask again")
-                            .variant(ButtonVariant::Secondary)
-                            .size(ButtonSize::Compact)
-                            .on_press(|s: &mut App, _| st(s).ai.verdict = None)
-                            .build(cx),
+                        row().child(
+                            Button::new("ask-again", "Ask again")
+                                .variant(ButtonVariant::Secondary)
+                                .size(ButtonSize::Compact)
+                                .on_press(|s: &mut App, _| st(s).ai.verdict = None)
+                                .build(cx),
+                        ),
                         note(s, cx, "approval-card", "Waiting for an answer"),
                     ],
                 ),

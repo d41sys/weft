@@ -6,7 +6,7 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Adjust, ColorExt, Cursor, DragEvent, DragPhase, El, Key, KeyEvent, Role, Theme, el,
+    Act, Adjust, Color, Cursor, Cx, DragEvent, DragPhase, El, Key, KeyEvent, Role, Theme, el, row,
 };
 
 use crate::look::{Handler, snap};
@@ -44,6 +44,29 @@ pub(crate) type Words = Rc<dyn Fn(f64) -> String>;
 
 /// The thumb of a track.
 pub(crate) const THUMB: f32 = 20.0;
+
+/// `px`, or what a narrow window has room for beside a page's margins: for a round dial or a
+/// grid, which is drawn to the px and cannot give way to what holds it.
+pub(crate) fn fit(cx: &Cx, px: f32) -> f32 {
+    px.min((cx.size().0 - 80.0).max(120.0))
+}
+
+/// `e` at `width` px, or at the width of what holds it where that is narrower.
+pub(crate) fn fluid<S>(e: El<S>, width: f32) -> El<S> {
+    row().w_full().child(e.w(width).min_w(0.0).shrink(1.0))
+}
+
+/// The fades into `paper` at the two ends of a strip that slides in a box `tall` px high, so
+/// that a number at an end is not cut through.
+pub(crate) fn end_fades<S>(paper: Color, tall: f32) -> [El<S>; 2] {
+    let fade = |angle: f32| {
+        el().absolute()
+            .top(1.0)
+            .size(48.0, tall - 2.0)
+            .linear_gradient(angle, [(0.0, paper.with_alpha(0.0)), (1.0, paper)])
+    };
+    [fade(270.0).left(0.0), fade(90.0).right(0.0)]
+}
 
 /// The range a value moves in and the step it moves by, made safe: finite, `min < max`.
 #[derive(Clone, Copy, Debug)]
@@ -308,9 +331,9 @@ pub(crate) fn thumb<S>(t: &Theme) -> El<S> {
         .cursor(Cursor::Grab)
 }
 
-/// The fill of a track that nothing has filled.
-pub(crate) fn groove(t: &Theme) -> weft::Color {
-    t.colors.text_muted.mix(t.colors.page, 0.72)
+/// The fill of a track that nothing has filled, a [`Slider`](crate::Slider)'s.
+pub(crate) fn groove(t: &Theme) -> Color {
+    t.colors.line_strong
 }
 
 #[cfg(test)]

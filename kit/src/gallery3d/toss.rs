@@ -12,7 +12,7 @@ use weft::{
     row, text,
 };
 
-use crate::look::{Action, Press, Pressing};
+use crate::look::{Action, Press, Pressing, held, hover};
 
 /// Seconds a die takes to come to rest, and a coin.
 const DICE_SECONDS: f32 = 1.2;
@@ -379,6 +379,8 @@ fn thrown<S: 'static>(
             .role(Role::Button)
             .focusable()
             .focus_ring(t.colors.focus_ring)
+            .hover_fill(hover(t))
+            .pressed_fill(held(t))
             .press(t, Press::Standard)
             .cursor(Cursor::Pointer)
             .on_press_with(move |s, a| on(s, a));

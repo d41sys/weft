@@ -7,7 +7,7 @@ use weft::{
     text, wrap_row,
 };
 
-use super::{caption, strong, title, words};
+use super::{caption, painted_width, strong, title, words};
 use crate::button::CopyButton;
 use crate::card::{CardStyle, card_frame};
 use crate::codes::{Barcode, QrCode};
@@ -16,18 +16,21 @@ use crate::look::{Action, scaled};
 /// A line across a pass where it tears off, with a bite out of each end in the colour of what
 /// the pass lies on.
 fn tear<S>(t: &weft::Theme, ground: Color) -> El<S> {
+    // Half of a disc: the half past the pass's edge is cut off, so the edge is bitten into
+    // and nothing sticks out of it.
     let bite = |left: bool| {
-        let hole = el()
+        let disc = el()
             .absolute()
-            .top(-9.0)
+            .top(0.0)
             .size(18.0, 18.0)
             .radius(9.0)
             .fill(ground)
             .border(1.0, t.colors.line);
+        let half = el().absolute().top(-9.0).size(10.0, 18.0).clip();
         if left {
-            hole.left(-10.0)
+            half.left(-1.0).child(disc.left(-9.0))
         } else {
-            hole.right(-10.0)
+            half.right(-1.0).child(disc.right(-9.0))
         }
     };
     let mut dashes = row().w_full().h(1.0).gap(4.0).pad_xy(14.0, 0.0).clip();
@@ -219,7 +222,7 @@ impl GiftCard {
     /// Builds the card.
     pub fn build<S: 'static>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let w = self.width;
+        let w = painted_width(cx, self.width);
         let h = (w / 1.6).round();
         let ink = Color::WHITE;
         let line = |s: String, px: f32| {
@@ -244,7 +247,7 @@ impl GiftCard {
             .role(Role::Group)
             .label(format!("{} {}", self.heading, self.value))
             .w(w)
-            .h(h)
+            .min_h(h)
             .shrink(0.0)
             .radius(t.radii.large)
             .clip()

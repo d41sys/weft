@@ -317,6 +317,6 @@ generic @0,0,1100,820
         image #bump-chart:code:header:chevron @313,583.6,14,14 deco
         text @335,582.6,712,16 t="Code"
        generic #bump-chart:code:wrap @301,608.6,758,0
- generic #bump-chart-demo:card @915.5,294,135.4,42 ovl side="top"
-  text @924.5,300,117.4,13 t="Travel"
-  text @924.5,314,117.4,16 t="4 → 3 → 1 → 1 → 2"
+ generic #bump-chart-demo:card @817.8,342,135.4,42 ovl side="left"
+  text @826.8,348,117.4,13 t="Travel"
+  text @826.8,362,117.4,16 t="4 → 3 → 1 → 1 → 2"

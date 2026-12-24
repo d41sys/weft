@@ -9,8 +9,9 @@ use weft::{
 };
 
 use crate::avatar::Avatar;
+use crate::devices::phone::solid_states;
 use crate::look::{
-    Handler, Press, Pressing, Travel, hover, ink_on_fill, pop_spring, pressable, scaled,
+    Handler, Press, Pressing, Travel, held, hover, ink_on_fill, pop_spring, pressable, scaled,
     solid_danger_fill, switch_in,
 };
 
@@ -411,7 +412,7 @@ impl<S: 'static> CallScreen<S> {
                         .el()
                         .a11y_hidden(true),
                 );
-            let mut button = pressable(t, face, false)
+            let mut button = solid_states(pressable(t, face, false), fill, ink)
                 .role(Role::Button)
                 .label(name.clone())
                 .press(t, Press::Compact);
@@ -711,7 +712,7 @@ impl<S: 'static> NowPlaying<S> {
         let cover = col()
             .size(248.0, 248.0)
             .shrink(0.0)
-            .radius(22.0)
+            .radius(t.radii.large)
             .clip()
             .scale(if self.playing { 1.0 } else { 0.86 })
             .animate(pop_spring())
@@ -722,7 +723,7 @@ impl<S: 'static> NowPlaying<S> {
             .key(format!("{key}:position"))
             .size(TRACK, 24.0)
             .align(Align::Center)
-            .radius(8.0)
+            .radius(t.radii.small)
             .child(
                 el().absolute()
                     .start(0.0)
@@ -820,9 +821,9 @@ impl<S: 'static> NowPlaying<S> {
                         .a11y_hidden(true),
                 ));
             let face = if main {
-                face
+                solid_states(face, c.text_strong, c.page)
             } else {
-                face.hover_fill(hover(t))
+                face.hover_fill(hover(t)).pressed_fill(held(t))
             };
             pressable(t, face, false)
                 .role(Role::Button)

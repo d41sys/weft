@@ -10,8 +10,11 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::input_shell::InputShell;
-use crate::look::{Handler, Press, Pressing, hover, pressable, quick, scaled, tone_ink};
+use crate::look::{
+    Handler, Press, Pressing, disclosure_body, hover, pressable, quick, scaled, tone_ink,
+};
 use crate::option_row::{OptionRow, menu_surface};
+use crate::pickers::search_box;
 use crate::time_field::TimeValue;
 
 /// `time` as `14:05`, or with the app's words for the halves of the day as `2:05 pm`.
@@ -664,12 +667,6 @@ impl<S: 'static> TimeZoneSelect<S> {
                 .label(self.search.clone())
                 .placeholder(&self.search)
                 .value(&self.model.query)
-                .focus_ring(weft::Color::TRANSPARENT)
-                .w_full()
-                .h(scaled(t, 32.0))
-                .pad_xy(t.spacing.s2, 0.0)
-                .font_size(crate::look::input_font_size(t))
-                .color(c.text_strong)
                 .on_change(move |s: &mut S, _, v: &str| {
                     let m = get(s);
                     m.query = v.to_owned();
@@ -713,20 +710,20 @@ impl<S: 'static> TimeZoneSelect<S> {
             .match_anchor_width()
             .on_dismiss(move |s| get(s).close())
             .child(
-                col().grow(1.0).child(search).child(el_line(t)).child(
-                    rows.hover_group()
-                        .key(list_id)
-                        .role(Role::ListBox)
-                        .label(self.label),
-                ),
+                col()
+                    .grow(1.0)
+                    .gap(t.spacing.s1)
+                    .child(search_box(cx, &key, search))
+                    .child(
+                        rows.hover_group()
+                            .key(list_id)
+                            .role(Role::ListBox)
+                            .label(self.label),
+                    ),
             );
         out = out.child(panel);
         out
     }
-}
-
-fn el_line<S>(t: &weft::Theme) -> El<S> {
-    weft::el().w_full().h(1.0).shrink(0.0).fill(t.colors.line)
 }
 
 /// The words for the units of a length of time, as written after the number (`h`, `m`).
@@ -1042,24 +1039,28 @@ impl<S: 'static> DurationInput<S> {
             .build(cx)
             .w_full()
             .shake(self.model.refused);
-        let mut out = col()
+        let error = (self.model.invalid && !self.invalid_words.is_empty()).then(|| {
+            col()
+                .pad_edges(weft::Edges {
+                    top: t.spacing.s1,
+                    ..weft::Edges::default()
+                })
+                .child(
+                    text(self.invalid_words.clone())
+                        .label(self.invalid_words)
+                        .key(format!("{key}:error"))
+                        .role(Role::Status)
+                        .live(weft::Live::Polite)
+                        .font_size(t.text.xs.size)
+                        .color(tone_ink(t, Tone::Danger)),
+                )
+        });
+        col()
             .key(self.key)
             .role(Role::Group)
             .label(self.label)
             .w_full()
-            .gap(t.spacing.s1)
-            .child(shell);
-        if self.model.invalid && !self.invalid_words.is_empty() {
-            out = out.child(
-                text(self.invalid_words.clone())
-                    .label(self.invalid_words)
-                    .key(format!("{key}:error"))
-                    .role(Role::Status)
-                    .live(weft::Live::Polite)
-                    .font_size(t.text.xs.size)
-                    .color(tone_ink(t, Tone::Danger)),
-            );
-        }
-        out
+            .child(shell)
+            .child(disclosure_body(format!("{key}:note"), t, error))
     }
 }

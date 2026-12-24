@@ -1,11 +1,11 @@
 //! Values in rows and cells: how often two answers meet, a race of bars, a hundred dots.
 
-use weft::{Align, ColorExt, Cx, El, Justify, Key, col, el, row, text};
+use weft::{Align, ColorExt, Cx, El, Family, Justify, Key, col, el, row, text};
 
-use super::board::{Board, Common, Mark, board_builders};
+use super::board::{Board, Common, Mark, Wide, board_builders, named_color, narrow_room};
 use super::stats::amount;
 use crate::chart_parts::LegendEntry;
-use crate::look::{eased_width, gentle, ink_on_fill, mark_in, slip_spring};
+use crate::look::{eased_width, gentle, ink_on_fill, mark_in, scaled, slip_spring};
 
 /// How often each true answer was given as each other one: rows are what it was, columns what was
 /// said, the diagonal is what was right.
@@ -42,8 +42,8 @@ impl<S: 'static> ConfusionMatrix<S> {
 
     /// Builds the element.
     pub fn build(self, cx: &Cx) -> El<S> {
-        const NAMES: f32 = 96.0;
         let t = cx.theme();
+        let names_wide = scaled(t, 96.0).min(cx.size().0 * 0.25);
         let c = &t.colors;
         let theme = self.common.base.theme();
         let height = self.common.height;
@@ -103,7 +103,8 @@ impl<S: 'static> ConfusionMatrix<S> {
                 board.mark(Mark {
                     x: (b as f32 + 0.5) / n as f32,
                     y: (a as f32 + 0.5) * step,
-                    reach: (640.0 / n as f32, step),
+                    wide: Wide::Share(1.0 / n as f32),
+                    high: step,
                     words: (
                         format!("{} → {}", self.classes[a], self.classes[b]),
                         format!(
@@ -115,30 +116,30 @@ impl<S: 'static> ConfusionMatrix<S> {
                 });
             }
         }
-        board.x_axis(
+        board.x_names(
             self.classes
                 .iter()
                 .enumerate()
                 .map(|(i, s)| ((i as f32 + 0.5) / n as f32, s.clone())),
-            false,
         );
-        let names = col()
-            .w(NAMES)
-            .shrink(0.0)
-            .a11y_hidden(true)
-            .children(self.classes.iter().map(|s| {
-                row()
-                    .w_full()
-                    .h(step)
-                    .align(Align::Center)
-                    .justify(Justify::End)
-                    .child(
-                        text(s.clone())
-                            .font_size(theme.tick_size(t))
-                            .color(theme.tick_color(t))
-                            .max_lines(1),
-                    )
-            }));
+        let names =
+            col()
+                .w(names_wide)
+                .shrink(0.0)
+                .a11y_hidden(true)
+                .children(self.classes.iter().map(|s| {
+                    row()
+                        .w_full()
+                        .h(step)
+                        .align(Align::Center)
+                        .justify(Justify::End)
+                        .child(
+                            text(s.clone())
+                                .font_size(theme.tick_size(t))
+                                .color(theme.tick_color(t))
+                                .max_lines(1),
+                        )
+                }));
         let plot = board.build(cx, self.common, &theme);
         if n == 0 {
             return plot;
@@ -240,21 +241,31 @@ impl<S: 'static> BarRace<S> {
                     .absolute()
                     .right(4.0)
                     .bottom(0.0)
-                    .font_size(44.0)
+                    .font_size(scaled(t, 44.0).min(narrow_room(cx) * 0.14))
                     .weight(t.text.weight.bold)
                     .tabular_nums()
-                    .color(c.text_faint.with_alpha(0.35))
+                    .color(c.text_muted)
                     .wrap(false),
             );
         }
         let places = race_places(&self.bars);
+        // Room at the end for the longest words a bar has.
+        let width = |s: &str| {
+            cx.measure_text(s, t.text.sm.size, t.text.weight.medium, Family::Text, None)
+                .width
+        };
+        let said = self
+            .bars
+            .iter()
+            .map(|b| width(&b.name) + width(&theme.format_value(cx, b.value)))
+            .fold(0.0_f32, f32::max);
+        let longest = (1.0 - (said + 2.0 * t.spacing.s2) / narrow_room(cx)).clamp(0.2, 0.72);
         for (i, (bar, place)) in self.bars.iter().zip(&places).enumerate() {
             // One that falls out waits just under the last place, out of sight.
             let shown = *place < self.top;
             let at = (*place).min(self.top) as f32 * step;
-            // Room at the end for the longest bar's own words.
-            let share = (bar.value / most) as f32 * 0.72;
-            let color = theme.series_color(t, i, n);
+            let share = (bar.value / most) as f32 * longest;
+            let color = named_color(&theme, t, i, n);
             let high = (step - 6.0).clamp(2.0, 34.0);
             board.layer(
                 row()
@@ -267,14 +278,15 @@ impl<S: 'static> BarRace<S> {
                     .align(Align::Center)
                     .gap(t.spacing.s2)
                     .translate(0.0, at)
-                    .opacity(if shown { self.common.dim(*place) } else { 0.0 })
+                    .opacity(if shown { 1.0 } else { 0.0 })
                     .animate(slip_spring())
+                    // The bar alone steps back: its words stay readable.
                     .child(eased_width(
                         el().w_frac(share.max(0.004))
                             .shrink(0.0)
                             .h(high)
                             .radius(t.radii.small.min(high * 0.5))
-                            .fill(color),
+                            .fill(c.raised.mix(color, self.common.dim(*place))),
                     ))
                     .child(
                         text(bar.name.clone())
@@ -292,13 +304,17 @@ impl<S: 'static> BarRace<S> {
                     ),
             );
         }
+        board.written();
         let mut order: Vec<usize> = (0..n).collect();
         order.sort_by_key(|i| places[*i]);
         for (place, i) in order.into_iter().take(self.top).enumerate() {
+            // The bar and the words after it.
+            let reach = (self.bars[i].value / most) as f32 * longest + (1.0 - longest);
             board.mark(Mark {
-                x: 0.3,
+                x: reach * 0.5,
                 y: (place as f32 + 0.5) * step,
-                reach: (400.0, step),
+                wide: Wide::Share(reach),
+                high: step,
                 words: (
                     self.bars[i].name.clone(),
                     theme.format_value(cx, self.bars[i].value),
@@ -387,7 +403,11 @@ impl<S: 'static> DotMatrix<S> {
         let whole: f64 = values.iter().sum();
         let counts = dots_of(&values, self.across * self.down);
         let step = height / self.down as f32;
-        let size = (step * 0.72).max(2.0);
+        // Smaller where the columns stand close, so no dot touches the next.
+        let size = step
+            .min(narrow_room(cx) / self.across as f32)
+            .mul_add(0.72, 0.0)
+            .max(2.0);
         let mut at = 0;
         for (i, count) in counts.iter().enumerate() {
             let color = theme.series_color(t, i, n);
@@ -413,7 +433,8 @@ impl<S: 'static> DotMatrix<S> {
             board.mark(Mark {
                 x: from + wide * 0.5,
                 y: height * 0.5,
-                reach: (wide * 560.0, height),
+                wide: Wide::Share(wide),
+                high: height,
                 words: (
                     self.parts[i].0.clone(),
                     format!(

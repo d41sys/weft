@@ -135,10 +135,11 @@ impl<S: 'static> Wall3d<S> {
                 .key(format!("{k}:track:{c}:{}", u8::from(moving)))
                 .absolute()
                 .left(0.0)
-                // Each column starts at another height.
+                // Each column starts at another height. One that goes up sets out a period
+                // below where it rests, so it rests a period higher.
                 .top(
                     -((c * 37 % 100) as f32 / 100.0) * period.min(item.h)
-                        - if up { 0.0 } else { period },
+                        - if up { period } else { 0.0 },
                 )
                 .dir(weft::Direction::Ltr);
             let mut y = 0.0;
@@ -164,9 +165,12 @@ impl<S: 'static> Wall3d<S> {
                         .offset(0.0, from),
                 );
             }
+            // Cut at the wall's height: what ran on below a slanted wall would come so near
+            // the eye that the whole of it could not be drawn.
             el().key(format!("{k}:column:{c}"))
                 .absolute()
                 .size(item.w, tall)
+                .clip()
                 .child(track)
         });
 

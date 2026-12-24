@@ -168,8 +168,8 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,678 hov
-    generic #page-near-text @280,68,800,662 hov
+   generic @272,60,816,670 hov
+    generic #page-near-text @280,68,800,654 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="NearText"
       text @280,110,800,22 t="Letters that grow, lift or move as the pointer comes near."
@@ -177,301 +177,301 @@ generic @0,0,1100,900 hov
        generic @280,140,92.94,20
         text @289,143.5,74.94,13 t="Animated text"
        text @380.94,142,122.4,16 t="weft_kit::NearText"
-     generic #near-basic @280,184,800,546 hov
+     generic #near-basic @280,184,800,538 hov
       generic @301,205,758,22
        heading @301,205,758,22 t="Letters that notice"
-      generic @301,239,758,392 hov
-       generic @301,239,758,392 hov
-        generic @301,239,758,86 hov
-         text @301,239,758,15 t="Grow"
-         text #near-0 @301,266,758,59 lb="Move the pointer along me" hov
-          generic @301,266,70.36,59
-           generic #near-0:l:0 @301,266,24.18,59
-            generic #near-0:g:0 @300.63,279,24.18,33
-             text @300.63,279,24.18,33 t="M"
-           generic #near-0:l:1 @325.18,266,15.99,59
-            generic #near-0:g:1 @323.88,279,15.99,33
-             text @323.88,279,15.99,33 t="o"
-           generic #near-0:l:2 @341.17,266,14.71,59
-            generic #near-0:g:2 @338.65,279,14.71,33
-             text @338.65,279,14.71,33 t="v"
-           generic #near-0:l:3 @355.88,266,15.48,59
-            generic #near-0:g:3 @351.54,276.82,16.69,35.57
-             text @351.54,276.82,16.69,35.57 t="e"
-          generic @371.36,266,49.53,59 hov
-           generic #near-0:l:5 @379.36,266,9.78,59 hov
-            generic #near-0:g:5 @377.89,270.58,12.71,42.9 hov
-             text @377.89,270.58,12.71,42.9 t="t" hov
-           generic #near-0:l:6 @389.14,266,16.28,59
-            generic #near-0:g:6 @391.99,272.77,19.89,40.33
-             text @391.99,272.77,19.89,40.33 t="h"
-           generic #near-0:l:7 @405.41,266,15.48,59
-            generic #near-0:g:7 @408.54,276.82,16.69,35.57
-             text @408.54,276.82,16.69,35.57 t="e"
-          generic @420.9,266,98.56,59
-           generic #near-0:l:9 @428.9,266,16.54,59
-            generic #near-0:g:9 @430.2,279,16.54,33
-             text @430.2,279,16.54,33 t="p"
-           generic #near-0:l:10 @445.44,266,15.99,59
-            generic #near-0:g:10 @445.81,279,15.99,33
-             text @445.81,279,15.99,33 t="o"
-           generic #near-0:l:11 @461.43,266,6.77,59
-            generic #near-0:g:11 @461.43,279,6.77,33
-             text @461.43,279,6.77,33 t="i"
-           generic #near-0:l:12 @468.19,266,16,59
-            generic #near-0:g:12 @468.19,279,16,33
-             text @468.19,279,16,33 t="n"
-           generic #near-0:l:13 @484.2,266,9.78,59
-            generic #near-0:g:13 @484.2,279,9.78,33
-             text @484.2,279,9.78,33 t="t"
-           generic #near-0:l:14 @493.97,266,15.48,59
-            generic #near-0:g:14 @493.97,279,15.48,33
-             text @493.97,279,15.48,33 t="e"
-           generic #near-0:l:15 @509.46,266,10,59
-            generic #near-0:g:15 @509.46,279,10,33
-             text @509.46,279,10,33 t="r"
-          generic @519.45,266,78.54,59
-           generic #near-0:l:17 @527.45,266,15.24,59
-            generic #near-0:g:17 @527.45,279,15.24,33
-             text @527.45,279,15.24,33 t="a"
-           generic #near-0:l:18 @542.69,266,6.77,59
-            generic #near-0:g:18 @542.69,279,6.77,33
-             text @542.69,279,6.77,33 t="l"
-           generic #near-0:l:19 @549.47,266,15.99,59
-            generic #near-0:g:19 @549.47,279,15.99,33
-             text @549.47,279,15.99,33 t="o"
-           generic #near-0:l:20 @565.45,266,16,59
-            generic #near-0:g:20 @565.45,279,16,33
-             text @565.45,279,16,33 t="n"
-           generic #near-0:l:21 @581.46,266,16.53,59
-            generic #near-0:g:21 @581.46,279,16.53,33
-             text @581.46,279,16.53,33 t="g"
-          generic @597.99,266,47.42,59
-           generic #near-0:l:23 @605.99,266,23.94,59
-            generic #near-0:g:23 @605.99,279,23.94,33
-             text @605.99,279,23.94,33 t="m"
-           generic #near-0:l:24 @629.93,266,15.48,59
-            generic #near-0:g:24 @629.93,279,15.48,33
-             text @629.93,279,15.48,33 t="e"
-        generic @301,341,758,86
-         text @301,341,758,15 t="Lift"
-         text #near-1 @301,368,758,59 lb="Move the pointer along me"
-          generic @301,368,70.36,59
-           generic #near-1:l:0 @301,368,24.18,59
-            generic #near-1:g:0 @301,381,24.18,33
-             text @301,381,24.18,33 t="M"
-           generic #near-1:l:1 @325.18,368,15.99,59
-            generic #near-1:g:1 @325.18,381,15.99,33
-             text @325.18,381,15.99,33 t="o"
-           generic #near-1:l:2 @341.17,368,14.71,59
-            generic #near-1:g:2 @341.17,381,14.71,33
-             text @341.17,381,14.71,33 t="v"
-           generic #near-1:l:3 @355.88,368,15.48,59
-            generic #near-1:g:3 @355.88,381,15.48,33
-             text @355.88,381,15.48,33 t="e"
-          generic @371.36,368,49.53,59
-           generic #near-1:l:5 @379.36,368,9.78,59
-            generic #near-1:g:5 @379.36,381,9.78,33
-             text @379.36,381,9.78,33 t="t"
-           generic #near-1:l:6 @389.14,368,16.28,59
-            generic #near-1:g:6 @389.14,381,16.28,33
-             text @389.14,381,16.28,33 t="h"
-           generic #near-1:l:7 @405.41,368,15.48,59
-            generic #near-1:g:7 @405.41,381,15.48,33
-             text @405.41,381,15.48,33 t="e"
-          generic @420.9,368,98.56,59
-           generic #near-1:l:9 @428.9,368,16.54,59
-            generic #near-1:g:9 @428.9,381,16.54,33
-             text @428.9,381,16.54,33 t="p"
-           generic #near-1:l:10 @445.44,368,15.99,59
-            generic #near-1:g:10 @445.44,381,15.99,33
-             text @445.44,381,15.99,33 t="o"
-           generic #near-1:l:11 @461.43,368,6.77,59
-            generic #near-1:g:11 @461.43,381,6.77,33
-             text @461.43,381,6.77,33 t="i"
-           generic #near-1:l:12 @468.19,368,16,59
-            generic #near-1:g:12 @468.19,381,16,33
-             text @468.19,381,16,33 t="n"
-           generic #near-1:l:13 @484.2,368,9.78,59
-            generic #near-1:g:13 @484.2,381,9.78,33
-             text @484.2,381,9.78,33 t="t"
-           generic #near-1:l:14 @493.97,368,15.48,59
-            generic #near-1:g:14 @493.97,381,15.48,33
-             text @493.97,381,15.48,33 t="e"
-           generic #near-1:l:15 @509.46,368,10,59
-            generic #near-1:g:15 @509.46,381,10,33
-             text @509.46,381,10,33 t="r"
-          generic @519.45,368,78.54,59
-           generic #near-1:l:17 @527.45,368,15.24,59
-            generic #near-1:g:17 @527.45,381,15.24,33
-             text @527.45,381,15.24,33 t="a"
-           generic #near-1:l:18 @542.69,368,6.77,59
-            generic #near-1:g:18 @542.69,381,6.77,33
-             text @542.69,381,6.77,33 t="l"
-           generic #near-1:l:19 @549.47,368,15.99,59
-            generic #near-1:g:19 @549.47,381,15.99,33
-             text @549.47,381,15.99,33 t="o"
-           generic #near-1:l:20 @565.45,368,16,59
-            generic #near-1:g:20 @565.45,381,16,33
-             text @565.45,381,16,33 t="n"
-           generic #near-1:l:21 @581.46,368,16.53,59
-            generic #near-1:g:21 @581.46,381,16.53,33
-             text @581.46,381,16.53,33 t="g"
-          generic @597.99,368,47.42,59
-           generic #near-1:l:23 @605.99,368,23.94,59
-            generic #near-1:g:23 @605.99,381,23.94,33
-             text @605.99,381,23.94,33 t="m"
-           generic #near-1:l:24 @629.93,368,15.48,59
-            generic #near-1:g:24 @629.93,381,15.48,33
-             text @629.93,381,15.48,33 t="e"
-        generic @301,443,758,86
-         text @301,443,758,15 t="Weight"
-         text #near-2 @301,470,758,59 lb="Move the pointer along me"
-          generic @301,470,69.76,59
-           generic #near-2:l:0 @301,470,24.07,59
-            generic #near-2:g:0 @301,483,24.07,33
-             text @301.21,483,23.65,33 t="M"
-           generic #near-2:l:1 @325.07,470,15.83,59
-            generic #near-2:g:1 @325.07,483,15.83,33
-             text @325.37,483,15.24,33 t="o"
-           generic #near-2:l:2 @340.9,470,14.54,59
-            generic #near-2:g:2 @340.9,483,14.54,33
-             text @341.22,483,13.9,33 t="v"
-           generic #near-2:l:3 @355.44,470,15.32,59
-            generic #near-2:g:3 @355.44,483,15.32,33
-             text @355.74,483,14.72,33 t="e"
-          generic @370.76,470,49.01,59
-           generic #near-2:l:5 @378.76,470,9.57,59
-            generic #near-2:g:5 @378.76,483,9.57,33
-             text @379.14,483,8.82,33 t="t"
-           generic #near-2:l:6 @388.34,470,16.11,59
-            generic #near-2:g:6 @388.34,483,16.11,33
-             text @388.65,483,15.48,33 t="h"
-           generic #near-2:l:7 @404.45,470,15.32,59
-            generic #near-2:g:7 @404.45,483,15.32,33
-             text @404.75,483,14.72,33 t="e"
-          generic @419.77,470,97.36,59
-           generic #near-2:l:9 @427.77,470,16.38,59
-            generic #near-2:g:9 @427.77,483,16.38,33
-             text @428.08,483,15.76,33 t="p"
-           generic #near-2:l:10 @444.15,470,15.83,59
-            generic #near-2:g:10 @444.15,483,15.83,33
-             text @444.44,483,15.24,33 t="o"
-           generic #near-2:l:11 @459.98,470,6.64,59
-            generic #near-2:g:11 @459.98,483,6.64,33
-             text @460.22,483,6.15,33 t="i"
-           generic #near-2:l:12 @466.62,470,15.82,59
-            generic #near-2:g:12 @466.62,483,15.82,33
-             text @466.96,483,15.13,33 t="n"
-           generic #near-2:l:13 @482.44,470,9.57,59
-            generic #near-2:g:13 @482.44,483,9.57,33
-             text @482.82,483,8.82,33 t="t"
-           generic #near-2:l:14 @492.01,470,15.32,59
-            generic #near-2:g:14 @492.01,483,15.32,33
-             text @492.31,483,14.72,33 t="e"
-           generic #near-2:l:15 @507.34,470,9.79,59
-            generic #near-2:g:15 @507.34,483,9.79,33
-             text @507.73,483,9.01,33 t="r"
-          generic @517.13,470,77.72,59
-           generic #near-2:l:17 @525.13,470,15.07,59
-            generic #near-2:g:17 @525.13,483,15.07,33
-             text @525.44,483,14.44,33 t="a"
-           generic #near-2:l:18 @540.2,470,6.63,59
-            generic #near-2:g:18 @540.2,483,6.63,33
-             text @540.46,483,6.1,33 t="l"
-           generic #near-2:l:19 @546.83,470,15.83,59
-            generic #near-2:g:19 @546.83,483,15.83,33
-             text @547.12,483,15.24,33 t="o"
-           generic #near-2:l:20 @562.66,470,15.82,59
-            generic #near-2:g:20 @562.66,483,15.82,33
-             text @563,483,15.13,33 t="n"
-           generic #near-2:l:21 @578.48,470,16.37,59
-            generic #near-2:g:21 @578.48,483,16.37,33
-             text @578.79,483,15.75,33 t="g"
-          generic @594.85,470,47.04,59
-           generic #near-2:l:23 @602.85,470,23.71,59
-            generic #near-2:g:23 @602.85,483,23.71,33
-             text @603.27,483,22.87,33 t="m"
-           generic #near-2:l:24 @626.56,470,15.32,59
-            generic #near-2:g:24 @626.56,483,15.32,33
-             text @626.86,483,14.72,33 t="e"
-        generic @301,545,758,86
-         text @301,545,758,15 t="Push"
-         text #near-3 @301,572,758,59 lb="Move the pointer along me"
-          generic @301,572,70.36,59
-           generic #near-3:l:0 @301,572,24.18,59
-            generic #near-3:g:0 @301,585,24.18,33
-             text @301,585,24.18,33 t="M"
-           generic #near-3:l:1 @325.18,572,15.99,59
-            generic #near-3:g:1 @325.18,585,15.99,33
-             text @325.18,585,15.99,33 t="o"
-           generic #near-3:l:2 @341.17,572,14.71,59
-            generic #near-3:g:2 @341.17,585,14.71,33
-             text @341.17,585,14.71,33 t="v"
-           generic #near-3:l:3 @355.88,572,15.48,59
-            generic #near-3:g:3 @355.88,585,15.48,33
-             text @355.88,585,15.48,33 t="e"
-          generic @371.36,572,49.53,59
-           generic #near-3:l:5 @379.36,572,9.78,59
-            generic #near-3:g:5 @379.36,585,9.78,33
-             text @379.36,585,9.78,33 t="t"
-           generic #near-3:l:6 @389.14,572,16.28,59
-            generic #near-3:g:6 @389.14,585,16.28,33
-             text @389.14,585,16.28,33 t="h"
-           generic #near-3:l:7 @405.41,572,15.48,59
-            generic #near-3:g:7 @405.41,585,15.48,33
-             text @405.41,585,15.48,33 t="e"
-          generic @420.9,572,98.56,59
-           generic #near-3:l:9 @428.9,572,16.54,59
-            generic #near-3:g:9 @428.9,585,16.54,33
-             text @428.9,585,16.54,33 t="p"
-           generic #near-3:l:10 @445.44,572,15.99,59
-            generic #near-3:g:10 @445.44,585,15.99,33
-             text @445.44,585,15.99,33 t="o"
-           generic #near-3:l:11 @461.43,572,6.77,59
-            generic #near-3:g:11 @461.43,585,6.77,33
-             text @461.43,585,6.77,33 t="i"
-           generic #near-3:l:12 @468.19,572,16,59
-            generic #near-3:g:12 @468.19,585,16,33
-             text @468.19,585,16,33 t="n"
-           generic #near-3:l:13 @484.2,572,9.78,59
-            generic #near-3:g:13 @484.2,585,9.78,33
-             text @484.2,585,9.78,33 t="t"
-           generic #near-3:l:14 @493.97,572,15.48,59
-            generic #near-3:g:14 @493.97,585,15.48,33
-             text @493.97,585,15.48,33 t="e"
-           generic #near-3:l:15 @509.46,572,10,59
-            generic #near-3:g:15 @509.46,585,10,33
-             text @509.46,585,10,33 t="r"
-          generic @519.45,572,78.54,59
-           generic #near-3:l:17 @527.45,572,15.24,59
-            generic #near-3:g:17 @527.45,585,15.24,33
-             text @527.45,585,15.24,33 t="a"
-           generic #near-3:l:18 @542.69,572,6.77,59
-            generic #near-3:g:18 @542.69,585,6.77,33
-             text @542.69,585,6.77,33 t="l"
-           generic #near-3:l:19 @549.47,572,15.99,59
-            generic #near-3:g:19 @549.47,585,15.99,33
-             text @549.47,585,15.99,33 t="o"
-           generic #near-3:l:20 @565.45,572,16,59
-            generic #near-3:g:20 @565.45,585,16,33
-             text @565.45,585,16,33 t="n"
-           generic #near-3:l:21 @581.46,572,16.53,59
-            generic #near-3:g:21 @581.46,585,16.53,33
-             text @581.46,585,16.53,33 t="g"
-          generic @597.99,572,47.42,59
-           generic #near-3:l:23 @605.99,572,23.94,59
-            generic #near-3:g:23 @605.99,585,23.94,33
-             text @605.99,585,23.94,33 t="m"
-           generic #near-3:l:24 @629.93,572,15.48,59
-            generic #near-3:g:24 @629.93,585,15.48,33
-             text @629.93,585,15.48,33 t="e"
-      generic @301,643,758,18
-       generic @301,643,758,18
-        text @301,643,6.06,18 t="•"
-        text @315.06,643,743.94,18 t="The view runs only when the pointer crosses into another third of a letter."
-      generic #near-basic:code @301,673,758,36
-       button #near-basic:code:header @301,673,758,36 lb="Code" tab
-        image #near-basic:code:header:chevron @313,684,14,14 deco
-        text @335,683,712,16 t="Code"
-       generic #near-basic:code:wrap @301,709,758,0
+      generic @301,239,758,384 hov
+       generic @301,239,758,384 hov
+        generic @301,239,758,84 hov
+         text @301,239,758,13 t="Grow"
+         text #near-0 @301,264,758,59 lb="Move the pointer along me" hov
+          generic @301,264,70.36,59
+           generic #near-0:l:0 @301,264,24.18,59
+            generic #near-0:g:0 @300.63,277,24.18,33
+             text @300.63,277,24.18,33 t="M"
+           generic #near-0:l:1 @325.18,264,15.99,59
+            generic #near-0:g:1 @323.88,277,15.99,33
+             text @323.88,277,15.99,33 t="o"
+           generic #near-0:l:2 @341.17,264,14.71,59
+            generic #near-0:g:2 @338.65,277,14.71,33
+             text @338.65,277,14.71,33 t="v"
+           generic #near-0:l:3 @355.88,264,15.48,59
+            generic #near-0:g:3 @351.54,274.82,16.69,35.57
+             text @351.54,274.82,16.69,35.57 t="e"
+          generic @379.36,264,41.53,59 hov
+           generic #near-0:l:5 @379.36,264,9.78,59 hov
+            generic #near-0:g:5 @377.89,268.58,12.71,42.9 hov
+             text @377.89,268.58,12.71,42.9 t="t" hov
+           generic #near-0:l:6 @389.14,264,16.28,59
+            generic #near-0:g:6 @391.99,270.77,19.89,40.33
+             text @391.99,270.77,19.89,40.33 t="h"
+           generic #near-0:l:7 @405.41,264,15.48,59
+            generic #near-0:g:7 @408.54,274.82,16.69,35.57
+             text @408.54,274.82,16.69,35.57 t="e"
+          generic @428.9,264,90.56,59
+           generic #near-0:l:9 @428.9,264,16.54,59
+            generic #near-0:g:9 @430.2,277,16.54,33
+             text @430.2,277,16.54,33 t="p"
+           generic #near-0:l:10 @445.44,264,15.99,59
+            generic #near-0:g:10 @445.81,277,15.99,33
+             text @445.81,277,15.99,33 t="o"
+           generic #near-0:l:11 @461.43,264,6.77,59
+            generic #near-0:g:11 @461.43,277,6.77,33
+             text @461.43,277,6.77,33 t="i"
+           generic #near-0:l:12 @468.19,264,16,59
+            generic #near-0:g:12 @468.19,277,16,33
+             text @468.19,277,16,33 t="n"
+           generic #near-0:l:13 @484.2,264,9.78,59
+            generic #near-0:g:13 @484.2,277,9.78,33
+             text @484.2,277,9.78,33 t="t"
+           generic #near-0:l:14 @493.97,264,15.48,59
+            generic #near-0:g:14 @493.97,277,15.48,33
+             text @493.97,277,15.48,33 t="e"
+           generic #near-0:l:15 @509.46,264,10,59
+            generic #near-0:g:15 @509.46,277,10,33
+             text @509.46,277,10,33 t="r"
+          generic @527.45,264,70.54,59
+           generic #near-0:l:17 @527.45,264,15.24,59
+            generic #near-0:g:17 @527.45,277,15.24,33
+             text @527.45,277,15.24,33 t="a"
+           generic #near-0:l:18 @542.69,264,6.77,59
+            generic #near-0:g:18 @542.69,277,6.77,33
+             text @542.69,277,6.77,33 t="l"
+           generic #near-0:l:19 @549.47,264,15.99,59
+            generic #near-0:g:19 @549.47,277,15.99,33
+             text @549.47,277,15.99,33 t="o"
+           generic #near-0:l:20 @565.45,264,16,59
+            generic #near-0:g:20 @565.45,277,16,33
+             text @565.45,277,16,33 t="n"
+           generic #near-0:l:21 @581.46,264,16.53,59
+            generic #near-0:g:21 @581.46,277,16.53,33
+             text @581.46,277,16.53,33 t="g"
+          generic @605.99,264,39.42,59
+           generic #near-0:l:23 @605.99,264,23.94,59
+            generic #near-0:g:23 @605.99,277,23.94,33
+             text @605.99,277,23.94,33 t="m"
+           generic #near-0:l:24 @629.93,264,15.48,59
+            generic #near-0:g:24 @629.93,277,15.48,33
+             text @629.93,277,15.48,33 t="e"
+        generic @301,339,758,84
+         text @301,339,758,13 t="Lift"
+         text #near-1 @301,364,758,59 lb="Move the pointer along me"
+          generic @301,364,70.36,59
+           generic #near-1:l:0 @301,364,24.18,59
+            generic #near-1:g:0 @301,377,24.18,33
+             text @301,377,24.18,33 t="M"
+           generic #near-1:l:1 @325.18,364,15.99,59
+            generic #near-1:g:1 @325.18,377,15.99,33
+             text @325.18,377,15.99,33 t="o"
+           generic #near-1:l:2 @341.17,364,14.71,59
+            generic #near-1:g:2 @341.17,377,14.71,33
+             text @341.17,377,14.71,33 t="v"
+           generic #near-1:l:3 @355.88,364,15.48,59
+            generic #near-1:g:3 @355.88,377,15.48,33
+             text @355.88,377,15.48,33 t="e"
+          generic @379.36,364,41.53,59
+           generic #near-1:l:5 @379.36,364,9.78,59
+            generic #near-1:g:5 @379.36,377,9.78,33
+             text @379.36,377,9.78,33 t="t"
+           generic #near-1:l:6 @389.14,364,16.28,59
+            generic #near-1:g:6 @389.14,377,16.28,33
+             text @389.14,377,16.28,33 t="h"
+           generic #near-1:l:7 @405.41,364,15.48,59
+            generic #near-1:g:7 @405.41,377,15.48,33
+             text @405.41,377,15.48,33 t="e"
+          generic @428.9,364,90.56,59
+           generic #near-1:l:9 @428.9,364,16.54,59
+            generic #near-1:g:9 @428.9,377,16.54,33
+             text @428.9,377,16.54,33 t="p"
+           generic #near-1:l:10 @445.44,364,15.99,59
+            generic #near-1:g:10 @445.44,377,15.99,33
+             text @445.44,377,15.99,33 t="o"
+           generic #near-1:l:11 @461.43,364,6.77,59
+            generic #near-1:g:11 @461.43,377,6.77,33
+             text @461.43,377,6.77,33 t="i"
+           generic #near-1:l:12 @468.19,364,16,59
+            generic #near-1:g:12 @468.19,377,16,33
+             text @468.19,377,16,33 t="n"
+           generic #near-1:l:13 @484.2,364,9.78,59
+            generic #near-1:g:13 @484.2,377,9.78,33
+             text @484.2,377,9.78,33 t="t"
+           generic #near-1:l:14 @493.97,364,15.48,59
+            generic #near-1:g:14 @493.97,377,15.48,33
+             text @493.97,377,15.48,33 t="e"
+           generic #near-1:l:15 @509.46,364,10,59
+            generic #near-1:g:15 @509.46,377,10,33
+             text @509.46,377,10,33 t="r"
+          generic @527.45,364,70.54,59
+           generic #near-1:l:17 @527.45,364,15.24,59
+            generic #near-1:g:17 @527.45,377,15.24,33
+             text @527.45,377,15.24,33 t="a"
+           generic #near-1:l:18 @542.69,364,6.77,59
+            generic #near-1:g:18 @542.69,377,6.77,33
+             text @542.69,377,6.77,33 t="l"
+           generic #near-1:l:19 @549.47,364,15.99,59
+            generic #near-1:g:19 @549.47,377,15.99,33
+             text @549.47,377,15.99,33 t="o"
+           generic #near-1:l:20 @565.45,364,16,59
+            generic #near-1:g:20 @565.45,377,16,33
+             text @565.45,377,16,33 t="n"
+           generic #near-1:l:21 @581.46,364,16.53,59
+            generic #near-1:g:21 @581.46,377,16.53,33
+             text @581.46,377,16.53,33 t="g"
+          generic @605.99,364,39.42,59
+           generic #near-1:l:23 @605.99,364,23.94,59
+            generic #near-1:g:23 @605.99,377,23.94,33
+             text @605.99,377,23.94,33 t="m"
+           generic #near-1:l:24 @629.93,364,15.48,59
+            generic #near-1:g:24 @629.93,377,15.48,33
+             text @629.93,377,15.48,33 t="e"
+        generic @301,439,758,84
+         text @301,439,758,13 t="Weight"
+         text #near-2 @301,464,758,59 lb="Move the pointer along me"
+          generic @301,464,69.76,59
+           generic #near-2:l:0 @301,464,24.07,59
+            generic #near-2:g:0 @301,477,24.07,33
+             text @301.21,477,23.65,33 t="M"
+           generic #near-2:l:1 @325.07,464,15.83,59
+            generic #near-2:g:1 @325.07,477,15.83,33
+             text @325.37,477,15.24,33 t="o"
+           generic #near-2:l:2 @340.9,464,14.54,59
+            generic #near-2:g:2 @340.9,477,14.54,33
+             text @341.22,477,13.9,33 t="v"
+           generic #near-2:l:3 @355.44,464,15.32,59
+            generic #near-2:g:3 @355.44,477,15.32,33
+             text @355.74,477,14.72,33 t="e"
+          generic @378.76,464,41.01,59
+           generic #near-2:l:5 @378.76,464,9.57,59
+            generic #near-2:g:5 @378.76,477,9.57,33
+             text @379.14,477,8.82,33 t="t"
+           generic #near-2:l:6 @388.34,464,16.11,59
+            generic #near-2:g:6 @388.34,477,16.11,33
+             text @388.65,477,15.48,33 t="h"
+           generic #near-2:l:7 @404.45,464,15.32,59
+            generic #near-2:g:7 @404.45,477,15.32,33
+             text @404.75,477,14.72,33 t="e"
+          generic @427.77,464,89.36,59
+           generic #near-2:l:9 @427.77,464,16.38,59
+            generic #near-2:g:9 @427.77,477,16.38,33
+             text @428.08,477,15.76,33 t="p"
+           generic #near-2:l:10 @444.15,464,15.83,59
+            generic #near-2:g:10 @444.15,477,15.83,33
+             text @444.44,477,15.24,33 t="o"
+           generic #near-2:l:11 @459.98,464,6.64,59
+            generic #near-2:g:11 @459.98,477,6.64,33
+             text @460.22,477,6.15,33 t="i"
+           generic #near-2:l:12 @466.62,464,15.82,59
+            generic #near-2:g:12 @466.62,477,15.82,33
+             text @466.96,477,15.13,33 t="n"
+           generic #near-2:l:13 @482.44,464,9.57,59
+            generic #near-2:g:13 @482.44,477,9.57,33
+             text @482.82,477,8.82,33 t="t"
+           generic #near-2:l:14 @492.01,464,15.32,59
+            generic #near-2:g:14 @492.01,477,15.32,33
+             text @492.31,477,14.72,33 t="e"
+           generic #near-2:l:15 @507.34,464,9.79,59
+            generic #near-2:g:15 @507.34,477,9.79,33
+             text @507.73,477,9.01,33 t="r"
+          generic @525.13,464,69.72,59
+           generic #near-2:l:17 @525.13,464,15.07,59
+            generic #near-2:g:17 @525.13,477,15.07,33
+             text @525.44,477,14.44,33 t="a"
+           generic #near-2:l:18 @540.2,464,6.63,59
+            generic #near-2:g:18 @540.2,477,6.63,33
+             text @540.46,477,6.1,33 t="l"
+           generic #near-2:l:19 @546.83,464,15.83,59
+            generic #near-2:g:19 @546.83,477,15.83,33
+             text @547.12,477,15.24,33 t="o"
+           generic #near-2:l:20 @562.66,464,15.82,59
+            generic #near-2:g:20 @562.66,477,15.82,33
+             text @563,477,15.13,33 t="n"
+           generic #near-2:l:21 @578.48,464,16.37,59
+            generic #near-2:g:21 @578.48,477,16.37,33
+             text @578.79,477,15.75,33 t="g"
+          generic @602.85,464,39.04,59
+           generic #near-2:l:23 @602.85,464,23.71,59
+            generic #near-2:g:23 @602.85,477,23.71,33
+             text @603.27,477,22.87,33 t="m"
+           generic #near-2:l:24 @626.56,464,15.32,59
+            generic #near-2:g:24 @626.56,477,15.32,33
+             text @626.86,477,14.72,33 t="e"
+        generic @301,539,758,84
+         text @301,539,758,13 t="Push"
+         text #near-3 @301,564,758,59 lb="Move the pointer along me"
+          generic @301,564,70.36,59
+           generic #near-3:l:0 @301,564,24.18,59
+            generic #near-3:g:0 @301,577,24.18,33
+             text @301,577,24.18,33 t="M"
+           generic #near-3:l:1 @325.18,564,15.99,59
+            generic #near-3:g:1 @325.18,577,15.99,33
+             text @325.18,577,15.99,33 t="o"
+           generic #near-3:l:2 @341.17,564,14.71,59
+            generic #near-3:g:2 @341.17,577,14.71,33
+             text @341.17,577,14.71,33 t="v"
+           generic #near-3:l:3 @355.88,564,15.48,59
+            generic #near-3:g:3 @355.88,577,15.48,33
+             text @355.88,577,15.48,33 t="e"
+          generic @379.36,564,41.53,59
+           generic #near-3:l:5 @379.36,564,9.78,59
+            generic #near-3:g:5 @379.36,577,9.78,33
+             text @379.36,577,9.78,33 t="t"
+           generic #near-3:l:6 @389.14,564,16.28,59
+            generic #near-3:g:6 @389.14,577,16.28,33
+             text @389.14,577,16.28,33 t="h"
+           generic #near-3:l:7 @405.41,564,15.48,59
+            generic #near-3:g:7 @405.41,577,15.48,33
+             text @405.41,577,15.48,33 t="e"
+          generic @428.9,564,90.56,59
+           generic #near-3:l:9 @428.9,564,16.54,59
+            generic #near-3:g:9 @428.9,577,16.54,33
+             text @428.9,577,16.54,33 t="p"
+           generic #near-3:l:10 @445.44,564,15.99,59
+            generic #near-3:g:10 @445.44,577,15.99,33
+             text @445.44,577,15.99,33 t="o"
+           generic #near-3:l:11 @461.43,564,6.77,59
+            generic #near-3:g:11 @461.43,577,6.77,33
+             text @461.43,577,6.77,33 t="i"
+           generic #near-3:l:12 @468.19,564,16,59
+            generic #near-3:g:12 @468.19,577,16,33
+             text @468.19,577,16,33 t="n"
+           generic #near-3:l:13 @484.2,564,9.78,59
+            generic #near-3:g:13 @484.2,577,9.78,33
+             text @484.2,577,9.78,33 t="t"
+           generic #near-3:l:14 @493.97,564,15.48,59
+            generic #near-3:g:14 @493.97,577,15.48,33
+             text @493.97,577,15.48,33 t="e"
+           generic #near-3:l:15 @509.46,564,10,59
+            generic #near-3:g:15 @509.46,577,10,33
+             text @509.46,577,10,33 t="r"
+          generic @527.45,564,70.54,59
+           generic #near-3:l:17 @527.45,564,15.24,59
+            generic #near-3:g:17 @527.45,577,15.24,33
+             text @527.45,577,15.24,33 t="a"
+           generic #near-3:l:18 @542.69,564,6.77,59
+            generic #near-3:g:18 @542.69,577,6.77,33
+             text @542.69,577,6.77,33 t="l"
+           generic #near-3:l:19 @549.47,564,15.99,59
+            generic #near-3:g:19 @549.47,577,15.99,33
+             text @549.47,577,15.99,33 t="o"
+           generic #near-3:l:20 @565.45,564,16,59
+            generic #near-3:g:20 @565.45,577,16,33
+             text @565.45,577,16,33 t="n"
+           generic #near-3:l:21 @581.46,564,16.53,59
+            generic #near-3:g:21 @581.46,577,16.53,33
+             text @581.46,577,16.53,33 t="g"
+          generic @605.99,564,39.42,59
+           generic #near-3:l:23 @605.99,564,23.94,59
+            generic #near-3:g:23 @605.99,577,23.94,33
+             text @605.99,577,23.94,33 t="m"
+           generic #near-3:l:24 @629.93,564,15.48,59
+            generic #near-3:g:24 @629.93,577,15.48,33
+             text @629.93,577,15.48,33 t="e"
+      generic @301,635,758,18
+       generic @301,635,758,18
+        text @301,635,6.06,18 t="•"
+        text @315.06,635,743.94,18 t="The view runs only when the pointer crosses into another third of a letter."
+      generic #near-basic:code @301,665,758,36
+       button #near-basic:code:header @301,665,758,36 lb="Code" tab
+        image #near-basic:code:header:chevron @313,676,14,14 deco
+        text @335,675,712,16 t="Code"
+       generic #near-basic:code:wrap @301,701,758,0

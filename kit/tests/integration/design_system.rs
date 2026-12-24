@@ -1360,6 +1360,7 @@ fn common_ui_bug_source_invariants() {
     let mut missing_scale = Vec::new();
     let mut raw_scale_literals = Vec::new();
     let mut shadow_hits = Vec::new();
+    let mut fixed_text_sizes = Vec::new();
     let mut white_on_raw_danger = Vec::new();
     let mut translucent_muted_text = Vec::new();
     let mut raw_semantic_text = Vec::new();
@@ -1385,6 +1386,16 @@ fn common_ui_bug_source_invariants() {
             if rel != "src/look.rs" && line.contains(".pressed_scale(") {
                 raw_scale_literals.push(format!("{rel}:{}", idx + 1));
             }
+            // Words written for the eye are sized by the theme or `scaled`, so they grow with
+            // the text scale; one pixel is the size of words only a screen reader gets.
+            if is_src
+                && line
+                    .split_once(".font_size(")
+                    .is_some_and(|(_, size)| size.starts_with(|c: char| c.is_ascii_digit()))
+                && !line.contains(".font_size(1.0)")
+            {
+                fixed_text_sizes.push(format!("{rel}:{}", idx + 1));
+            }
         }
 
         // 2. No raw surface hover fills even inside conditionals (Rule 3)
@@ -1400,7 +1411,6 @@ fn common_ui_bug_source_invariants() {
                         "hover_surface",
                         "held_surface",
                         "hover_selected",
-                        "selected_fill",
                         "hover_veil",
                         "hover",
                         "held",
@@ -1421,6 +1431,11 @@ fn common_ui_bug_source_invariants() {
                         raw_hover_hits.push(format!("{rel}:{line_no} ({forbidden})"));
                         break;
                     }
+                }
+                // A chosen row answers the pointer too: it goes a step deeper.
+                if arg.contains("selected_fill(") {
+                    let line_no = code[..call_start].lines().count();
+                    raw_hover_hits.push(format!("{rel}:{line_no} (selected_fill: hover_selected)"));
                 }
             }
             offset = call_start + ".hover_fill(".len();
@@ -1614,6 +1629,10 @@ fn common_ui_bug_source_invariants() {
     assert!(
         shadow_hits.is_empty(),
         "Drop shadows are forbidden in weft-kit (Rule 5): {shadow_hits:?}"
+    );
+    assert!(
+        fixed_text_sizes.is_empty(),
+        "Text sizes in plain px do not grow with the text scale (use t.text.* or scaled(t, px)): {fixed_text_sizes:?}"
     );
     assert!(
         raw_hover_hits.is_empty(),

@@ -8,6 +8,7 @@ use weft::{
     shader, text,
 };
 
+use super::fit;
 use super::swatches::hex_of;
 use crate::color_picker::Hsv;
 use crate::look::{Handler, scaled};
@@ -234,7 +235,7 @@ impl<S: 'static> ShadeWheel<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let size = scaled(t, self.size.clamp(140.0, 480.0));
+        let size = fit(cx, scaled(t, self.size.clamp(140.0, 480.0)));
         let mid = size / 2.0;
         let outer = mid - 1.0;
         let inner = outer - RING - 6.0;

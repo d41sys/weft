@@ -9,11 +9,11 @@ use weft::{
     TextAlign, col, el, icon, path, row, text,
 };
 
-use super::{Money, caption, outline, rule, strong, title, words};
+use super::{Money, caption, outline, painted_width, rule, strong, title, words};
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{CardStyle, card_frame};
 use crate::look::{
-    Action, Handler, check_enter, collapse_exit, disclosure_body, drawn_check, eased_height,
+    Action, Handler, Inset, check_enter, collapse_exit, disclosure_body, drawn_check, eased_height,
     gentle, pressable, quick, reveal_slip, scaled, stagger_enter,
 };
 
@@ -210,7 +210,7 @@ impl<S: 'static> PaymentCard<S> {
         let t = cx.theme();
         let key = self.key.as_str().to_string();
         let l = self.labels;
-        let w = self.width;
+        let w = painted_width(cx, self.width);
         let h = (w / 1.586).round();
         let pad = (w * 0.06).round();
         let radius = t.radii.large.max(10.0);
@@ -465,9 +465,12 @@ impl<S: 'static> PaymentMethods<S> {
                 .w_full()
                 .align(Align::Center)
                 .gap(t.spacing.s3)
-                .pad_xy(t.spacing.s4, t.spacing.s3)
-                .radius(t.radii.medium)
+                .pad_xy(t.spacing.s4 - Inset::GAP, t.spacing.s3 - Inset::GAP)
+                // In from the card's edge by the gap and its line, so the focus ring shows
+                // whole and the two corners share a centre.
+                .radius(Inset::at(t.radii.large, Inset::GAP + 1.0).radius)
                 .hover_fill(crate::look::hover(t))
+                .pressed_fill(crate::look::held(t))
                 .child(dot)
                 .child(icon(m.icon).size(18.0).color(c.text_muted).el())
                 .child(
@@ -489,11 +492,12 @@ impl<S: 'static> PaymentMethods<S> {
                 .body
                 .filter(|_| on)
                 .map(|b| el().w_full().pad(t.spacing.s4).child(b));
-            root = root.child(col().w_full().child(head).child(disclosure_body(
-                format!("{k}:body"),
-                t,
-                body,
-            )));
+            root = root.child(
+                col()
+                    .w_full()
+                    .child(el().w_full().pad(Inset::GAP).child(head))
+                    .child(disclosure_body(format!("{k}:body"), t, body)),
+            );
         }
         if let Some(f) = self.on_choose {
             root = root.on_key_with(move |s, a, ev: &KeyEvent| {
@@ -963,7 +967,7 @@ impl<S: 'static> Receipt<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key = self.key.as_str().to_string();
-        let width = scaled(t, 300.0);
+        let width = painted_width(cx, 300.0);
         let print = self.print;
         let total: i64 = self
             .lines

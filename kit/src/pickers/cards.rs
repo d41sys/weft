@@ -623,7 +623,14 @@ impl<S: 'static> VariantPicker<S> {
                     .pad_xy(t.spacing.s3, 0.0)
                     .radius(t.radii.medium)
                     .border(1.0, c.line)
-                    .fill(if off { c.sunken } else { c.raised })
+                    .fill(if off {
+                        c.sunken
+                    } else if on {
+                        tone_tint(t, Tone::Accent)
+                    } else {
+                        c.raised
+                    })
+                    .animate(quick(t))
                     .child(
                         text(o.label)
                             .font_size(t.text.sm.size)
@@ -691,8 +698,8 @@ impl<S: 'static> VariantPicker<S> {
     }
 }
 
-/// Pills that filter, each with a count. Of one, the fill slides to the chosen pill; of many,
-/// each chosen pill takes the accent.
+/// Pills that filter, each with a count. A chosen pill takes the accent; of one, its fill
+/// slides to the pill that is chosen next.
 pub struct OptionPills<S> {
     key: Key,
     label: String,
@@ -749,10 +756,10 @@ impl<S: 'static> OptionPills<S> {
         for (i, o) in self.options.into_iter().enumerate() {
             let on = self.selected.contains(&o.id);
             let off = o.off();
-            let ink = match (on, self.multiple) {
-                (true, false) => c.page,
-                (true, true) => tone_ink(t, Tone::Accent),
-                (false, _) => c.text_body,
+            let ink = if on {
+                tone_ink(t, Tone::Accent)
+            } else {
+                c.text_body
             };
             let mut pill = row()
                 .label(o.label.clone())
@@ -762,15 +769,14 @@ impl<S: 'static> OptionPills<S> {
                 .gap(t.spacing.s2)
                 .pad_xy(t.spacing.s3, 0.0)
                 .radius(t.radii.pill)
+                .border(1.0, if on { c.accent } else { c.line })
                 .press(t, Press::Standard);
             if self.multiple {
-                pill = pill
-                    .border(1.0, if on { c.accent } else { c.line })
-                    .fill(if on {
-                        tone_tint(t, Tone::Accent)
-                    } else {
-                        Color::TRANSPARENT
-                    });
+                pill = pill.fill(if on {
+                    tone_tint(t, Tone::Accent)
+                } else {
+                    Color::TRANSPARENT
+                });
             } else if on {
                 pill = pill.child(selection_mark(
                     format!("{key}:mark"),
@@ -781,7 +787,7 @@ impl<S: 'static> OptionPills<S> {
                         .right(0.0)
                         .bottom(0.0)
                         .radius(t.radii.pill)
-                        .fill(c.text_strong),
+                        .fill(tone_tint(t, Tone::Accent)),
                 ));
             }
             // Over the fill as it slides from one pill to another.

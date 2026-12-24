@@ -266,21 +266,21 @@ generic @0,0,1100,820
           generic @301,525,758,17.6
            generic @301,525,0,17.6
            generic @301,525,758,17.6
-            generic @241,525,120,13
-             text @291.38,525,19.24,13 t="-10"
+            generic @301,525,120,13
+             text @301,525,19.24,13 t="-10"
             generic @430.5,525,120,13
              text @487,525,6.99,13 t="0"
             generic @620,525,120,13
              text @673.01,525,13.99,13 t="10"
             generic @809.5,525,120,13
              text @862.51,525,13.99,13 t="20"
-            generic @999,525,120,13
-             text @1052.01,525,13.99,13 t="30"
+            generic @939,525,120,13
+             text @1045.01,525,13.99,13 t="30"
       generic #ridge-plot:code @301,554.6,758,36
        button #ridge-plot:code:header @301,554.6,758,36 lb="Code" tab
         image #ridge-plot:code:header:chevron @313,565.6,14,14 deco
         text @335,564.6,712,16 t="Code"
        generic #ridge-plot:code:wrap @301,590.6,758,0
- generic #ridge-plot-demo:card @716.63,393.39,120.04,42 ovl side="top"
-  text @725.63,399.39,102.04,13 t="September"
-  text @725.63,413.39,102.04,16 t="15.1 (6.3–21.6)"
+ generic #ridge-plot-demo:card @588.61,438.19,120.04,42 ovl side="left"
+  text @597.61,444.19,102.04,13 t="September"
+  text @597.61,458.19,102.04,16 t="15.1 (6.3–21.6)"

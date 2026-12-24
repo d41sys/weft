@@ -221,80 +221,80 @@ generic @0,0,1100,900
           generic #queue:total:fill @301,275,133.18,8
           generic @434.18,275,286.82,8
          group #queue:file:a @301,291,420,54 lb="Harbour at dusk.jpg"
-          generic #queue:file:a:face @314,300,362,36
+          generic #queue:file:a:face @305,295,371,46
            generic @314,300,36,36
             generic @317.5,300,29,36
              image @317.5,300,29,36 deco trim_end=1 trim_start=0
              image @317.5,300,29,36 deco trim_end=1 trim_start=0
              generic @317.5,320,26,11
-           generic @362,302.5,314,31
-            text #queue:file:a:name @362,302.5,314,16 lb="Harbour at dusk.jpg" tip="Harbour at dusk.jpg"
+           generic @362,302.5,305,31
+            text #queue:file:a:name @362,302.5,305,16 lb="Harbour at dusk.jpg" tip="Harbour at dusk.jpg"
              generic @362,302.5,76.25,16
               text @362,302.5,76.25,16 t="Harbour at d"
              text @438.25,302.5,43.84,16 t="usk.jpg"
-            generic @362,320.5,314,13
+            generic @362,320.5,305,13
              image #queue:file:a:check @362,320.5,13,13 deco trim_end=1 trim_start=0
              text #queue:file:a:meta @379,320.5,97,13 t="3.4 MB · Uploaded"
           button #queue:file:a:remove @680,304,28,28 lb="Remove: Harbour at dusk.jpg" tab
            image @687,311,14,14 deco
          group #queue:file:b @301,353,420,62 lb="Interview recording, second take.m4a"
-          generic #queue:file:b:face @314,362,362,44
+          generic #queue:file:b:face @305,357,371,54
            generic @314,366,36,36
             generic @317.5,366,29,36
              image @317.5,366,29,36 deco trim_end=1 trim_start=0
              image @317.5,366,29,36 deco trim_end=1 trim_start=0
              generic @317.5,386,26,11
-           generic @362,362,314,44
-            text #queue:file:b:name @362,362,314,16 lb="Interview recording, second take.m4a" tip="Interview recording, second take.m4a"
+           generic @362,362,305,44
+            text #queue:file:b:name @362,362,305,16 lb="Interview recording, second take.m4a" tip="Interview recording, second take.m4a"
              generic @362,362,176.59,16
               text @362,362,176.59,16 t="Interview recording, second t"
              text @538.59,362,51.52,16 t="ake.m4a"
-            generic @362,380,314,13
+            generic @362,380,305,13
              text #queue:file:b:meta @362,380,131.1,13 t="18.2 MB · Uploading 77%"
-            generic @362,395,314,11
-             progressbar #queue:file:b:bar @362,398,314,8 lb="Interview recording, second take.m4a"
-              generic #queue:file:b:bar:fill @362,398,240.96,8
-              generic @602.96,398,73.04,8
+            generic @362,395,305,11
+             progressbar #queue:file:b:bar @362,398,305,8 lb="Interview recording, second take.m4a"
+              generic #queue:file:b:bar:fill @362,398,234.06,8
+              generic @596.06,398,70.94,8
           button #queue:file:b:remove @680,370,28,28 lb="Remove: Interview recording, second take.m4a" tab
            image @687,377,14,14 deco
          group #queue:file:c @301,423,420,62 lb="Budget 2027.xlsx"
-          generic #queue:file:c:face @314,432,362,44
+          generic #queue:file:c:face @305,427,371,54
            generic @314,436,36,36
             generic @317.5,436,29,36
              image @317.5,436,29,36 deco trim_end=1 trim_start=0
              image @317.5,436,29,36 deco trim_end=1 trim_start=0
              generic @317.5,456,26,11
-           generic @362,432,314,44
-            text #queue:file:c:name @362,432,314,16 lb="Budget 2027.xlsx" tip="Budget 2027.xlsx"
+           generic @362,432,305,44
+            text #queue:file:c:name @362,432,305,16 lb="Budget 2027.xlsx" tip="Budget 2027.xlsx"
              generic @362,432,55.08,16
               text @362,432,55.08,16 t="Budget 2"
              text @417.08,432,48.89,16 t="027.xlsx"
-            generic @362,450,314,13
+            generic @362,450,305,13
              text #queue:file:c:meta @362,450,121.83,13 t="240 KB · Uploading 0%"
-            generic @362,465,314,11
-             progressbar #queue:file:c:bar @362,468,314,8 lb="Budget 2027.xlsx"
+            generic @362,465,305,11
+             progressbar #queue:file:c:bar @362,468,305,8 lb="Budget 2027.xlsx"
               generic #queue:file:c:bar:fill @362,468,0,8
-              generic @362,468,314,8
+              generic @362,468,305,8
           button #queue:file:c:remove @680,440,28,28 lb="Remove: Budget 2027.xlsx" tab
            image @687,447,14,14 deco
          group #queue:file:d @301,493,420,62 lb="Site export.zip"
-          generic #queue:file:d:face @314,502,362,44
+          generic #queue:file:d:face @305,497,371,54
            generic @314,506,36,36
             generic @317.5,506,29,36
              image @317.5,506,29,36 deco trim_end=1 trim_start=0
              image @317.5,506,29,36 deco trim_end=1 trim_start=0
              generic @317.5,526,26,11
-           generic @362,502,314,44
-            text #queue:file:d:name @362,502,314,16 lb="Site export.zip" tip="Site export.zip"
+           generic @362,502,305,44
+            text #queue:file:d:name @362,502,305,16 lb="Site export.zip" tip="Site export.zip"
              generic @362,502,48.52,16
               text @362,502,48.52,16 t="Site exp"
              text @410.52,502,38.96,16 t="ort.zip"
-            generic @362,520,314,13
+            generic @362,520,305,13
              text #queue:file:d:meta @362,520,132.05,13 t="96.0 MB · Uploading 21%"
-            generic @362,535,314,11
-             progressbar #queue:file:d:bar @362,538,314,8 lb="Site export.zip"
-              generic #queue:file:d:bar:fill @362,538,65.42,8
-              generic @427.42,538,248.58,8
+            generic @362,535,305,11
+             progressbar #queue:file:d:bar @362,538,305,8 lb="Site export.zip"
+              generic #queue:file:d:bar:fill @362,538,63.54,8
+              generic @425.54,538,241.46,8
           button #queue:file:d:remove @680,510,28,28 lb="Remove: Site export.zip" tab
            image @687,517,14,14 deco
         generic @301,567,420,28

@@ -346,11 +346,11 @@ generic @0,0,1100,820
             generic @1030.69,342.64,18.72,18.72
             generic @1030.69,368.64,18.72,18.72
             generic @1030.69,394.64,18.72,18.72
-            generic #dot-matrix-demo:mark:0 @346.54,287,257.6,130
-            generic #dot-matrix-demo:mark:1 @676.41,287,151.2,130
-            generic #dot-matrix-demo:mark:2 @869.19,287,84,130
-            generic #dot-matrix-demo:mark:3 @979.92,287,67.2,130
-            generic #dot-matrix-demo:at @346.54,287,257.6,130
+            generic #dot-matrix-demo:mark:0 @301,287,348.68,130
+            generic #dot-matrix-demo:mark:1 @649.68,287,204.66,130
+            generic #dot-matrix-demo:mark:2 @854.34,287,113.7,130
+            generic #dot-matrix-demo:mark:3 @968.04,287,90.96,130
+            generic #dot-matrix-demo:at @301,287,348.68,130
       generic @301,429,758,18
        generic @301,429,758,18
         text @301,429,6.06,18 t="•"
@@ -360,6 +360,6 @@ generic @0,0,1100,820
         image #dot-matrix:code:header:chevron @313,470,14,14 deco
         text @335,469,712,16 t="Code"
        generic #dot-matrix:code:wrap @301,495,758,0
- generic #dot-matrix-demo:card @436.03,239,78.61,42 ovl side="top"
-  text @445.03,245,60.61,13 t="Train"
-  text @445.03,259,60.61,16 t="46 (46%)"
+ generic #dot-matrix-demo:card @657.68,287,78.61,42 ovl side="right"
+  text @666.68,293,60.61,13 t="Train"
+  text @666.68,307,60.61,16 t="46 (46%)"

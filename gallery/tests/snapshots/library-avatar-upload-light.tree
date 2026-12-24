@@ -217,6 +217,7 @@ generic @0,0,1100,900
          button #face:place @301,259,98,98 lb="Profile picture" tab
           generic @306,264,88,88
            image #"face:picture:Picture(bytes #281474976710656)" @306,264,88,88
+          generic @306,264,88,88
          generic @415,294,138.75,28
           generic @415,294,138.75,28
            button #face:choose @415,294,65.45,28 lb="Replace" tab

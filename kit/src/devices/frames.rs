@@ -199,11 +199,19 @@ impl<S: 'static> PhoneFrame<S> {
                 inside = inside.child(top);
             }
         }
+        // Lying down, the cutout takes a side of the screen: the app keeps clear of it, and of
+        // the other side the same, so it stays centred.
+        let clear = if land && !self.full_bleed && self.cutout != Cutout::None {
+            40.0
+        } else {
+            0.0
+        };
         inside = inside.child(
             col()
                 .w_full()
                 .grow(1.0)
                 .min_h(0.0)
+                .pad_xy(clear, 0.0)
                 .clip()
                 .child(self.content),
         );

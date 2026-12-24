@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 use weft::{ColorExt, Cx, Direction, El, Key, Role, Shader, col, el, row, shader, text};
 
 use crate::choice::Tone;
-use crate::look::{ink_on_fill, scaled, solid_danger_fill, tone_color};
+use crate::look::{ink_on_fill, scaled, solid_danger_fill, text_scale, tone_color};
 use crate::scroll_fx::{finite, length};
 
 /// How a [`BorderBeam`] lights its border.
@@ -280,8 +280,10 @@ impl<S: 'static> CornerRibbon<S> {
         };
         // The square of the corner, and the band across it: its middle is 30 px from each
         // edge.
-        let (side, length, height) = (scaled(t, 96.0), scaled(t, 136.0), scaled(t, 22.0));
-        let middle = scaled(t, 30.0);
+        // The band grows with the text only so far: at twice the size it would hide the card.
+        let grow = text_scale(t).min(1.5);
+        let (side, length, height) = (96.0 * grow, 136.0 * grow, 22.0 * grow);
+        let middle = 30.0 * grow;
         let rtl = cx.direction() == Some(Direction::Rtl);
         let left = (self.corner == RibbonCorner::Start) != rtl;
         let band = row()
@@ -295,7 +297,7 @@ impl<S: 'static> CornerRibbon<S> {
             .child(
                 text(self.words)
                     .max_lines(1)
-                    .font_size(t.text.xs.size)
+                    .font_size(t.text.xs.size * grow / text_scale(t))
                     .weight(t.text.weight.bold)
                     .color(ink_on_fill(fill))
                     .role(Role::Text),

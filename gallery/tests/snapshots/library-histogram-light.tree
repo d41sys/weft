@@ -214,8 +214,8 @@ generic @0,0,1100,820
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,748 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,549.6
-    generic #page-histogram @280,68,800,533.6
+   generic @272,60,816,557.3
+    generic #page-histogram @280,68,800,541.3
      generic @280,68,800,92
       heading @280,68,800,34 t="Histogram"
       text @280,110,800,22 t="How often values fall in each of a row of equal steps."
@@ -223,120 +223,120 @@ generic @0,0,1100,820
        generic @280,140,53.8,20
         text @289,143.5,35.8,13 t="Charts"
        text @341.8,142,129.2,16 t="weft_kit::Histogram"
-     generic #histogram @280,184,800,417.6
+     generic #histogram @280,184,800,425.3
       generic @301,205,758,42
        heading @301,205,758,22 t="Point at it, or walk it with the arrow keys"
        text @301,229,758,18 t="How often values fall in each of a row of equal steps."
-      generic @301,259,758,243.6
-       group #histogram-demo @301,259,758,243.6 lb="Time to answer"
-        generic @301,259,758,243.6
-         generic @301,259,758,243.6
-          generic @301,259,758,220
-           generic @301,259,22,220
-            generic @301,468,14,22
-             text @308.01,472.5,6.99,13 t="0"
-            generic @301,394.67,14,22
-             text @301.01,399.17,13.99,13 t="20"
-            generic @301,321.33,14,22
-             text @301.01,325.83,13.99,13 t="40"
-            generic @301,248,14,22
-             text @301.01,252.5,13.99,13 t="60"
-           image #histogram-demo:plot @323,259,736,220 lb="Time to answer: 35.44–37.74, 24 answers" foc tab
-            generic @323,478,736,1
-            generic @323,405.67,736,1
-            generic @323,332.33,736,1
-            generic @323,259,736,1
-            generic #histogram-demo:bin:0 @323,464.33,30.67,14.67
-             generic @323.5,464.33,29.67,14.67
-            generic #histogram-demo:bin:1 @353.67,464.33,30.67,14.67
-             generic @354.17,464.33,29.67,14.67
-            generic #histogram-demo:bin:2 @384.33,446,30.67,33
-             generic @384.83,446,29.67,33
-            generic #histogram-demo:bin:3 @415,460.67,30.67,18.33
-             generic @415.5,460.67,29.67,18.33
-            generic #histogram-demo:bin:4 @445.67,438.67,30.67,40.33
-             generic @446.17,438.67,29.67,40.33
-            generic #histogram-demo:bin:5 @476.33,398.33,30.67,80.67
-             generic @476.83,398.33,29.67,80.67
-            generic #histogram-demo:bin:6 @507,420.33,30.67,58.67
-             generic @507.5,420.33,29.67,58.67
-            generic #histogram-demo:bin:7 @537.67,380,30.67,99
-             generic @538.17,380,29.67,99
-            generic #histogram-demo:bin:8 @568.33,394.67,30.67,84.33
-             generic @568.83,394.67,29.67,84.33
-            generic #histogram-demo:bin:9 @599,391,30.67,88
-             generic @599.5,391,29.67,88
-            generic #histogram-demo:bin:10 @629.67,402,30.67,77
-             generic @630.17,402,29.67,77
-            generic #histogram-demo:bin:11 @660.33,317.67,30.67,161.33
-             generic @660.83,317.67,29.67,161.33
-            generic #histogram-demo:bin:12 @691,358,30.67,121
-             generic @691.5,358,29.67,121
-            generic #histogram-demo:bin:13 @721.67,376.33,30.67,102.67
-             generic @722.17,376.33,29.67,102.67
-            generic #histogram-demo:bin:14 @752.33,376.33,30.67,102.67
-             generic @752.83,376.33,29.67,102.67
-            generic #histogram-demo:bin:15 @783,391,30.67,88
-             generic @783.5,391,29.67,88
-            generic #histogram-demo:bin:16 @813.67,391,30.67,88
-             generic @814.17,391,29.67,88
-            generic #histogram-demo:bin:17 @844.33,446,30.67,33
-             generic @844.83,446,29.67,33
-            generic #histogram-demo:bin:18 @875,435,30.67,44
-             generic @875.5,435,29.67,44
-            generic #histogram-demo:bin:19 @905.67,449.67,30.67,29.33
-             generic @906.17,449.67,29.67,29.33
-            generic #histogram-demo:bin:20 @936.33,449.67,30.67,29.33
-             generic @936.83,449.67,29.67,29.33
-            generic #histogram-demo:bin:21 @967,453.33,30.67,25.67
-             generic @967.5,453.33,29.67,25.67
-            generic #histogram-demo:bin:22 @997.67,453.33,30.67,25.67
-             generic @998.17,453.33,29.67,25.67
-            generic #histogram-demo:bin:23 @1028.33,471.67,30.67,7.33
-             generic @1028.83,471.67,29.67,7.33
-            generic #histogram-demo:mark:0 @325.83,464.33,25,14.67
-            generic #histogram-demo:mark:1 @356.5,464.33,25,14.67
-            generic #histogram-demo:mark:2 @387.17,446,25,33
-            generic #histogram-demo:mark:3 @417.83,460.67,25,18.33
-            generic #histogram-demo:mark:4 @448.5,438.67,25,40.33
-            generic #histogram-demo:mark:5 @479.17,398.33,25,80.67
-            generic #histogram-demo:mark:6 @509.83,420.33,25,58.67
-            generic #histogram-demo:mark:7 @540.5,380,25,99
-            generic #histogram-demo:mark:8 @571.17,394.67,25,84.33
-            generic #histogram-demo:mark:9 @601.83,391,25,88
-            generic #histogram-demo:mark:10 @632.5,402,25,77
-            generic #histogram-demo:mark:11 @663.17,317.67,25,161.33
-            generic #histogram-demo:mark:12 @693.83,358,25,121
-            generic #histogram-demo:mark:13 @724.5,376.33,25,102.67
-            generic #histogram-demo:mark:14 @755.17,376.33,25,102.67
-            generic #histogram-demo:mark:15 @785.83,391,25,88
-            generic #histogram-demo:mark:16 @816.5,391,25,88
-            generic #histogram-demo:mark:17 @847.17,446,25,33
-            generic #histogram-demo:mark:18 @877.83,435,25,44
-            generic #histogram-demo:mark:19 @908.5,449.67,25,29.33
-            generic #histogram-demo:mark:20 @939.17,449.67,25,29.33
-            generic #histogram-demo:mark:21 @969.83,453.33,25,25.67
-            generic #histogram-demo:mark:22 @1000.5,453.33,25,25.67
-            generic #histogram-demo:mark:23 @1031.17,468.33,25,14
-            generic #histogram-demo:at @601.83,391,25,88
-          generic @301,485,758,17.6
-           generic @301,485,22,17.6
-           generic @323,485,736,17.6
-            generic @333.54,485,120,13
-             text @386.55,485,13.99,13 t="20"
-            generic @599.72,485,120,13
-             text @652.73,485,13.99,13 t="40"
-            generic @865.91,485,120,13
-             text @918.91,485,13.99,13 t="60"
-      generic @301,514.6,758,18
-       generic @301,514.6,758,18
-        text @301,514.6,6.06,18 t="•"
-        text @315.06,514.6,743.94,18 t="rising() adds each bar to the ones before it."
-      generic #histogram:code @301,544.6,758,36
-       button #histogram:code:header @301,544.6,758,36 lb="Code" tab
-        image #histogram:code:header:chevron @313,555.6,14,14 deco
-        text @335,554.6,712,16 t="Code"
-       generic #histogram:code:wrap @301,580.6,758,0
- generic #histogram-demo:card @569.02,343,90.63,42 ovl side="top"
-  text @578.02,349,72.63,13 t="35.44–37.74"
-  text @578.02,363,72.63,16 t="24 answers"
+      generic @301,259,758,251.3
+       group #histogram-demo @301,259,758,251.3 lb="Time to answer"
+        generic @301,259,758,251.3
+         generic @301,259,758,251.3
+          generic @301,266.7,758,220
+           generic @301,266.7,22,220
+            generic @301,475.7,14,22
+             text @308.01,480.2,6.99,13 t="0"
+            generic @301,402.37,14,22
+             text @301.01,406.87,13.99,13 t="20"
+            generic @301,329.03,14,22
+             text @301.01,333.53,13.99,13 t="40"
+            generic @301,255.7,14,22
+             text @301.01,260.2,13.99,13 t="60"
+           image #histogram-demo:plot @323,266.7,736,220 lb="Time to answer: 35.44–37.74, 24 answers" foc tab
+            generic @323,485.7,736,1
+            generic @323,413.37,736,1
+            generic @323,340.03,736,1
+            generic @323,266.7,736,1
+            generic #histogram-demo:bin:0 @323,472.03,30.67,14.67
+             generic @323.5,472.03,29.67,14.67
+            generic #histogram-demo:bin:1 @353.67,472.03,30.67,14.67
+             generic @354.17,472.03,29.67,14.67
+            generic #histogram-demo:bin:2 @384.33,453.7,30.67,33
+             generic @384.83,453.7,29.67,33
+            generic #histogram-demo:bin:3 @415,468.37,30.67,18.33
+             generic @415.5,468.37,29.67,18.33
+            generic #histogram-demo:bin:4 @445.67,446.37,30.67,40.33
+             generic @446.17,446.37,29.67,40.33
+            generic #histogram-demo:bin:5 @476.33,406.03,30.67,80.67
+             generic @476.83,406.03,29.67,80.67
+            generic #histogram-demo:bin:6 @507,428.03,30.67,58.67
+             generic @507.5,428.03,29.67,58.67
+            generic #histogram-demo:bin:7 @537.67,387.7,30.67,99
+             generic @538.17,387.7,29.67,99
+            generic #histogram-demo:bin:8 @568.33,402.37,30.67,84.33
+             generic @568.83,402.37,29.67,84.33
+            generic #histogram-demo:bin:9 @599,398.7,30.67,88
+             generic @599.5,398.7,29.67,88
+            generic #histogram-demo:bin:10 @629.67,409.7,30.67,77
+             generic @630.17,409.7,29.67,77
+            generic #histogram-demo:bin:11 @660.33,325.37,30.67,161.33
+             generic @660.83,325.37,29.67,161.33
+            generic #histogram-demo:bin:12 @691,365.7,30.67,121
+             generic @691.5,365.7,29.67,121
+            generic #histogram-demo:bin:13 @721.67,384.03,30.67,102.67
+             generic @722.17,384.03,29.67,102.67
+            generic #histogram-demo:bin:14 @752.33,384.03,30.67,102.67
+             generic @752.83,384.03,29.67,102.67
+            generic #histogram-demo:bin:15 @783,398.7,30.67,88
+             generic @783.5,398.7,29.67,88
+            generic #histogram-demo:bin:16 @813.67,398.7,30.67,88
+             generic @814.17,398.7,29.67,88
+            generic #histogram-demo:bin:17 @844.33,453.7,30.67,33
+             generic @844.83,453.7,29.67,33
+            generic #histogram-demo:bin:18 @875,442.7,30.67,44
+             generic @875.5,442.7,29.67,44
+            generic #histogram-demo:bin:19 @905.67,457.37,30.67,29.33
+             generic @906.17,457.37,29.67,29.33
+            generic #histogram-demo:bin:20 @936.33,457.37,30.67,29.33
+             generic @936.83,457.37,29.67,29.33
+            generic #histogram-demo:bin:21 @967,461.03,30.67,25.67
+             generic @967.5,461.03,29.67,25.67
+            generic #histogram-demo:bin:22 @997.67,461.03,30.67,25.67
+             generic @998.17,461.03,29.67,25.67
+            generic #histogram-demo:bin:23 @1028.33,479.37,30.67,7.33
+             generic @1028.83,479.37,29.67,7.33
+            generic #histogram-demo:mark:0 @323,472.03,30.67,14.67
+            generic #histogram-demo:mark:1 @353.67,472.03,30.67,14.67
+            generic #histogram-demo:mark:2 @384.33,453.7,30.67,33
+            generic #histogram-demo:mark:3 @415,468.37,30.67,18.33
+            generic #histogram-demo:mark:4 @445.67,446.37,30.67,40.33
+            generic #histogram-demo:mark:5 @476.33,406.03,30.67,80.67
+            generic #histogram-demo:mark:6 @507,428.03,30.67,58.67
+            generic #histogram-demo:mark:7 @537.67,387.7,30.67,99
+            generic #histogram-demo:mark:8 @568.33,402.37,30.67,84.33
+            generic #histogram-demo:mark:9 @599,398.7,30.67,88
+            generic #histogram-demo:mark:10 @629.67,409.7,30.67,77
+            generic #histogram-demo:mark:11 @660.33,325.37,30.67,161.33
+            generic #histogram-demo:mark:12 @691,365.7,30.67,121
+            generic #histogram-demo:mark:13 @721.67,384.03,30.67,102.67
+            generic #histogram-demo:mark:14 @752.33,384.03,30.67,102.67
+            generic #histogram-demo:mark:15 @783,398.7,30.67,88
+            generic #histogram-demo:mark:16 @813.67,398.7,30.67,88
+            generic #histogram-demo:mark:17 @844.33,453.7,30.67,33
+            generic #histogram-demo:mark:18 @875,442.7,30.67,44
+            generic #histogram-demo:mark:19 @905.67,457.37,30.67,29.33
+            generic #histogram-demo:mark:20 @936.33,457.37,30.67,29.33
+            generic #histogram-demo:mark:21 @967,461.03,30.67,25.67
+            generic #histogram-demo:mark:22 @997.67,461.03,30.67,25.67
+            generic #histogram-demo:mark:23 @1028.33,476.03,30.67,14
+            generic #histogram-demo:at @599,398.7,30.67,88
+          generic @301,492.7,758,17.6
+           generic @301,492.7,22,17.6
+           generic @323,492.7,736,17.6
+            generic @333.54,492.7,120,13
+             text @386.55,492.7,13.99,13 t="20"
+            generic @599.72,492.7,120,13
+             text @652.73,492.7,13.99,13 t="40"
+            generic @865.91,492.7,120,13
+             text @918.91,492.7,13.99,13 t="60"
+      generic @301,522.3,758,18
+       generic @301,522.3,758,18
+        text @301,522.3,6.06,18 t="•"
+        text @315.06,522.3,743.94,18 t="rising() adds each bar to the ones before it."
+      generic #histogram:code @301,552.3,758,36
+       button #histogram:code:header @301,552.3,758,36 lb="Code" tab
+        image #histogram:code:header:chevron @313,563.3,14,14 deco
+        text @335,562.3,712,16 t="Code"
+       generic #histogram:code:wrap @301,588.3,758,0
+ generic #histogram-demo:card @637.67,444.7,90.63,42 ovl side="right"
+  text @646.67,450.7,72.63,13 t="35.44–37.74"
+  text @646.67,464.7,72.63,16 t="24 answers"

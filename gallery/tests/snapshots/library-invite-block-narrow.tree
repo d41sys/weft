@@ -52,9 +52,9 @@ generic @0,0,460,1100 hov
            text @309.25,410,68.75,16 t="Send invite" dis
          generic @66,452,328,36
           image @78,463,14,14 deco
-          text @100,461,246,18 t="https://example.org/join/7Q2M"
-          button #invite:copy @354,456,28,28 lb="Copy invite link" tab
-           image #invite:copy:glyph:copy @361,463,14,14 deco
+          text @100,461,254,18 t="https://example.org/join/7Q2M"
+          button #invite:copy @362,456,28,28 lb="Copy invite link" tab
+           image #invite:copy:glyph:copy @369,463,14,14 deco
         text #invite-block-note @41,525,378,18 t="Revoked sam@example.org"
       generic #sf-invite:code @41,555,378,36
        button #sf-invite:code:header @41,555,378,36 lb="Code" tab

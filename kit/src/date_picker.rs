@@ -4,8 +4,8 @@ use std::fmt;
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cross, Cx, El, Family, Key, KeyEvent, Placement, Role, Side, Theme,
-    col, el, overlay, row, text,
+    Act, Align, Builtin, Color, Cross, Cx, Direction, El, Family, Key, KeyEvent, Placement, Role,
+    Side, Theme, col, el, overlay, row, text,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
@@ -936,7 +936,12 @@ impl<S: 'static> CalendarMonth<S> {
                             } else {
                                 [0.0, 0.0, 0.0, 0.0]
                             };
-                            cell = cell.radius_corners(cell_radii);
+                            let [tl, tr, br, bl] = cell_radii;
+                            cell = cell.radius_corners(if cx.direction() == Some(Direction::Rtl) {
+                                [tr, tl, bl, br]
+                            } else {
+                                cell_radii
+                            });
                         } else {
                             cell = cell.radius(t.radii.small);
                         }

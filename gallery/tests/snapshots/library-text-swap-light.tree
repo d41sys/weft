@@ -183,22 +183,21 @@ generic @0,0,1100,900
        text @301,229,758,18 t="The slot eases to the new width while the letters change."
       generic @301,259,758,160
        generic @301,259,758,160
-        radiogroup #swap-way @301,259,758,36 lb="Way"
-         radio #swap-way:0 @305,263,106.29,28 lb="Roll" ck tab
-          generic #swap-way:pill:0 @305,263,106.29,28
-          text @346.39,269,23.5,16 t="Roll"
-         radio #swap-way:1 @412.29,263,106.29,28 lb="Scramble" ck=false tab
-          text @436.13,269,58.6,16 t="Scramble"
-         radio #swap-way:2 @519.57,263,106.29,28 lb="Flap" ck=false tab
-          text @559.61,269,26.21,16 t="Flap"
-         radio #swap-way:3 @626.86,263,106.29,28 lb="Slots" ck=false tab
-          text @664.37,269,31.25,16 t="Slots"
-         radio #swap-way:4 @734.14,263,106.29,28 lb="Morph" ck=false tab
-          text @767.17,269,40.23,16 t="Morph"
-         radio #swap-way:5 @841.43,263,106.29,28 lb="Push" ck=false tab
-          text @879.17,269,30.8,16 t="Push"
-         radio #swap-way:6 @948.71,263,106.29,28 lb="Blur" ck=false tab
-          text @989.41,269,24.9,16 t="Blur"
+        generic @301,259,758,36
+         button #swap-way-0 @301,259,54.98,36 lb="Roll" tab
+          text @317,269,22.98,16 t="Roll"
+         button #swap-way-1 @363.98,259,92.6,36 lb="Scramble" tab
+          text @380.98,269,58.6,16 t="Scramble"
+         button #swap-way-2 @464.58,259,60.21,36 lb="Flap" tab
+          text @481.58,269,26.21,16 t="Flap"
+         button #swap-way-3 @532.79,259,65.25,36 lb="Slots" tab
+          text @549.79,269,31.25,16 t="Slots"
+         button #swap-way-4 @606.04,259,74.23,36 lb="Morph" tab
+          text @623.04,269,40.23,16 t="Morph"
+         button #swap-way-5 @688.27,259,64.8,36 lb="Push" tab
+          text @705.27,269,30.8,16 t="Push"
+         button #swap-way-6 @761.07,259,58.9,36 lb="Blur" tab
+          text @778.07,269,24.9,16 t="Blur"
         generic @301,311,758,56
          text #swap-value @301,321,148.92,36 lb="Draft saved"
           generic @301,321,148.92,36

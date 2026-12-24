@@ -245,13 +245,14 @@ impl<S: 'static> QuoteCarousel<S> {
                         t.colors.accent.with_alpha(0.0)
                     },
                 )
-                .opacity(if on { 1.0 } else { 0.55 })
+                .hover_fill(crate::look::hover(t))
+                .pressed_fill(crate::look::held(t))
                 .child(face(cx, &q.name, 28.0))
                 .press(t, Press::Compact);
             if let Some(f) = self.on_change.clone() {
                 pick = pick.on_press_with(move |s, a| f(s, a, i));
             }
-            faces = faces.child(pressable(t, pick, false).opacity(if on { 1.0 } else { 0.55 }));
+            faces = faces.child(pressable(t, pick, false));
         }
         let controls = row()
             .align(Align::Center)
@@ -359,9 +360,9 @@ impl<S: 'static> QuoteWall<S> {
             .width
             .or_else(|| cx.horizontal_viewport(&key).map(|v| v.1))
             .unwrap_or_else(|| (cx.size().0 - 96.0).min(720.0));
-        let columns = if width < 440.0 {
+        let columns = if width < scaled(t, 440.0) {
             1
-        } else if width < 660.0 {
+        } else if width < scaled(t, 660.0) {
             2
         } else {
             3
@@ -516,7 +517,6 @@ impl<S: 'static> ReviewScore<S> {
             let part = share(f64::from(self.counts[i]), total);
             let on = self.picked == Some(stars_count);
             let percent = format!("{}%", cx.number(f64::from(part) * 100.0, 0));
-            let ink = if on { c.accent } else { c.warning };
             let mut line = row()
                 .key(format!("{key}:row:{stars_count}"))
                 .align(Align::Center)
@@ -541,7 +541,7 @@ impl<S: 'static> ReviewScore<S> {
                             el().w_frac(part)
                                 .h(6.0)
                                 .radius(t.radii.pill)
-                                .fill(ink)
+                                .fill(c.warning)
                                 .key(format!("{key}:fill:{stars_count}"))
                                 .animate(crate::look::gentle(t)),
                         ),
@@ -558,7 +558,12 @@ impl<S: 'static> ReviewScore<S> {
                 line = line
                     .role(Role::Button)
                     .checked(on)
-                    .hover_fill(crate::look::hover(t))
+                    .hover_fill(if on {
+                        crate::look::hover_selected(t)
+                    } else {
+                        crate::look::hover(t)
+                    })
+                    .pressed_fill(crate::look::held(t))
                     .on_press_with(move |s, a| f(s, a, next));
                 line = pressable(t, line, false);
                 if on {

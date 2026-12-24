@@ -7,7 +7,9 @@ use weft::{Act, Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, row, text,
 use super::{nothing, popup, search_box, trigger, trigger_key, trigger_words};
 use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
-use crate::look::{Handler, Travel, eased_width, hover, scaled, switch_in};
+use crate::look::{
+    Handler, Travel, eased_height, eased_width, hover, reveal_slip, scaled, switch_in,
+};
 use crate::option_row::OptionRow;
 
 /// How wide one level is, px at the default text size.
@@ -465,12 +467,18 @@ impl<S: 'static> Cascader<S> {
 
         let level_w = scaled(t, LEVEL_W);
         let height = scaled(t, 248.0);
+        // The popup is at least two levels wide, a search and a choice at the first level
+        // included, so walking and typing do not make it jump.
+        let step = level_w + 2.0 * t.spacing.s1 + 1.0;
+        let under = usize::from(!level(&nodes, &cursor).is_empty());
+        let columns_n = if searching { 0 } else { cursor.len() + under };
+        let width = level_w + step * (columns_n.max(2) - 1) as f32;
         let body = if searching {
             let mut list = col()
                 .key(list_key)
                 .role(Role::ListBox)
                 .label(self.labels.name.clone())
-                .w(if narrow { level_w * 1.5 } else { level_w * 2.0 })
+                .w_full()
                 .max_h(height)
                 .scroll_y()
                 .hover_group();
@@ -505,14 +513,16 @@ impl<S: 'static> Cascader<S> {
             let depth = cursor.len();
             // The columns: each level walked, and what is under the lit choice.
             let mut shown: Vec<usize> = (0..depth).collect();
-            if !level(&nodes, &cursor).is_empty() {
-                shown.push(depth);
-            }
+            shown.extend((under == 1).then_some(depth));
             if narrow {
                 shown = vec![depth - 1];
             }
             let value = places(&nodes, &self.value);
-            let mut columns = row().key(list_key).align(Align::Stretch).gap(t.spacing.s1);
+            let mut columns = row()
+                .key(list_key)
+                .w_full()
+                .align(Align::Stretch)
+                .gap(t.spacing.s1);
             for (n, &d) in shown.iter().enumerate() {
                 let up = &cursor[..d];
                 if n > 0 {
@@ -525,14 +535,8 @@ impl<S: 'static> Cascader<S> {
                 let mut list = col()
                     .role(Role::ListBox)
                     .label(name)
-                    .w(if narrow { level_w * 1.4 } else { level_w })
-                    // With one level at a time the way back takes its room from the list,
-                    // so the popup stays as high.
-                    .h(if narrow && d > 0 {
-                        height - scaled(t, 32.0)
-                    } else {
-                        height
-                    })
+                    .w_full()
+                    .max_h(height)
                     .scroll_y()
                     .hover_group();
                 for (i, node) in level(&nodes, up).iter().enumerate() {
@@ -542,16 +546,14 @@ impl<S: 'static> Cascader<S> {
                     let walked = d + 1 < depth && cursor[d] == i;
                     let chosen = value.starts_with(&path);
                     let branch = !node.children.is_empty();
-                    let mut option = OptionRow::new(row_key(&path), node.label.clone())
+                    let option = OptionRow::new(row_key(&path), node.label.clone())
                         .in_menu(true)
+                        .check(chosen && !branch)
                         .submenu(branch)
                         .chosen(chosen)
                         .selected(chosen)
                         .disabled(node.disabled)
                         .highlighted(lit);
-                    if chosen && !branch {
-                        option = option.check(true);
-                    }
                     let (choose, to) = (Rc::clone(&choose), path);
                     let into = first(&node.children);
                     let field = format!("{key}:search");
@@ -573,7 +575,11 @@ impl<S: 'static> Cascader<S> {
                     }
                     list = list.child(item);
                 }
-                let mut column = col();
+                let mut column = if narrow {
+                    col().w_full()
+                } else {
+                    col().w(level_w).shrink(0.0)
+                };
                 if narrow && d > 0 {
                     let up_one = up.to_vec();
                     let label = name.to_string();
@@ -606,35 +612,41 @@ impl<S: 'static> Cascader<S> {
                     );
                 }
                 let column = column.child(list);
-                let travel = if narrow && self.model.back {
-                    Travel::Back
-                } else {
-                    Travel::Forward
-                };
                 let k = format!(
                     "{key}:level:{}",
                     up.iter().map(|i| format!("{i}.")).collect::<String>()
                 );
-                columns = columns.child(if d == 0 && !narrow {
-                    column
-                } else {
+                columns = columns.child(if narrow {
+                    let travel = if self.model.back {
+                        Travel::Back
+                    } else {
+                        Travel::Forward
+                    };
                     switch_in(k, travel, t, column)
+                } else {
+                    // Another level takes the place of the one that was there at once: two of
+                    // them fading through each other cannot be read.
+                    column.key(k).enter(reveal_slip(0.0))
                 });
             }
-            let columns = columns.key(format!("{key}:levels"));
-            if narrow {
-                // One level of one width: there is nothing to ease.
-                columns.w(level_w * 1.4)
-            } else {
-                eased_width(columns)
+            if !narrow && shown.len() == 1 {
+                columns = columns.child(el().w(1.0).shrink(0.0).fill(c.line));
             }
+            columns
         };
+        let body = eased_height(col().key(format!("{key}:body")).w_full().child(body));
 
         let search = search_box(cx, key, field);
-        popup(cx, key, trigger_key(key), &self.labels.name, move |s| {
+        let popup = popup(cx, key, trigger_key(key), &self.labels.name, move |s| {
             get(s).close()
         })
-        .initial_focus(format!("{key}:search"))
-        .child(col().gap(t.spacing.s1).child(search).child(body))
+        .initial_focus(format!("{key}:search"));
+        let (popup, body) = if narrow {
+            (popup.match_anchor_width(), body)
+        } else {
+            // The search above goes with the levels on every frame of their way to a new width.
+            (popup, eased_width(body.w(width)))
+        };
+        popup.child(col().gap(t.spacing.s1).child(search).child(body))
     }
 }

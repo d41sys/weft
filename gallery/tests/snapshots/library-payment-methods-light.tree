@@ -244,12 +244,13 @@ generic @0,0,1100,900 hov
        generic @301,259,460,298 hov
         radiogroup #methods @301,259,460,268 lb="Payment method" hov
          generic @302,260,458,148 hov
-          radio #methods:card:head @302,260,458,58 lb="Card" ck tab
-           generic #methods:card:dot @318,280,18,18
-           image @348,280,18,18 deco
-           generic @378,272,366,34
-            text @378,272,366,18 t="Card"
-            text @378,290,366,16 t="Debit or credit"
+          generic @302,260,458,58
+           radio #methods:card:head @306,264,450,50 lb="Card" ck tab
+            generic #methods:card:dot @318,280,18,18
+            image @348,280,18,18 deco
+            generic @378,272,366,34
+             text @378,272,366,18 t="Card"
+             text @378,290,366,16 t="Debit or credit"
           generic #methods:card:body:wrap @302,318,458,90 hov
            generic #methods:card:body:body @302,318,458,90 hov
             generic @318,334,426,58
@@ -258,21 +259,23 @@ generic @0,0,1100,900 hov
               text @490.22,370,81.55,16 t="Use this card"
          generic @302,408,458,1
          generic @302,409,458,58
-          radio #methods:bank:head @302,409,458,58 lb="Bank transfer" ck=false tab
-           generic #methods:bank:dot @318,429,18,18
-           image @348,429,18,18 deco
-           generic @378,421,366,34
-            text @378,421,366,18 t="Bank transfer"
-            text @378,439,366,16 t="Takes one to two days"
+          generic @302,409,458,58
+           radio #methods:bank:head @306,413,450,50 lb="Bank transfer" ck=false tab
+            generic #methods:bank:dot @318,429,18,18
+            image @348,429,18,18 deco
+            generic @378,421,366,34
+             text @378,421,366,18 t="Bank transfer"
+             text @378,439,366,16 t="Takes one to two days"
           generic #methods:bank:body:wrap @302,467,458,0
          generic @302,467,458,1
          generic @302,468,458,58
-          radio #methods:gift:head @302,468,458,58 lb="Gift card" ck=false tab
-           generic #methods:gift:dot @318,488,18,18
-           image @348,488,18,18 deco
-           generic @378,480,366,34
-            text @378,480,366,18 t="Gift card"
-            text @378,498,366,16 t="Use a balance"
+          generic @302,468,458,58
+           radio #methods:gift:head @306,472,450,50 lb="Gift card" ck=false tab
+            generic #methods:gift:dot @318,488,18,18
+            image @348,488,18,18 deco
+            generic @378,480,366,34
+             text @378,480,366,18 t="Gift card"
+             text @378,498,366,16 t="Use a balance"
           generic #methods:gift:body:wrap @302,526,458,0
         text #payment-methods-note @301,539,460,18 t="Paying by card"
       generic #sf-methods:code @301,569,758,36

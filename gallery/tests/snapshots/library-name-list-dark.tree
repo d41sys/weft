@@ -208,10 +208,10 @@ generic @0,0,1100,900
           text @477,268,152.48,16 t="Ana Silva and Ben Okafor"
         generic @301,295,758,18
          text #name-2 @301,295,160,18 t="Many"
-         text #names-c @477,296,212.75,16 lb="Ana Silva, Ben Okafor, Chi Tran, Dana Levy and Emil Berg"
+         text #names-c @477,296,216.75,16 lb="Ana Silva, Ben Okafor, Chi Tran, Dana Levy and Emil Berg"
           text @477,296,156.27,16 t="Ana Silva, Ben Okafor and "
-          text #names-c:others @637.27,296,52.48,16 lb="3 others" foc tab tip="Chi Tran, Dana Levy, Emil Berg"
-           text @637.27,296,52.48,16 t="3 others"
+          text #names-c:others @639.27,296,54.48,16 lb="3 others" foc tab tip="Chi Tran, Dana Levy, Emil Berg"
+           text @640.27,296,52.48,16 t="3 others"
       generic #names-card:code @301,325,758,36
        button #names-card:code:header @301,325,758,36 lb="Code" tab
         image #names-card:code:header:chevron @313,336,14,14 deco

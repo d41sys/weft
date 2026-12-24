@@ -210,7 +210,7 @@ generic @0,0,1100,900
             text #month-picker-inline:title @414.09,278,33.82,16 t="2027"
            button #month-picker-inline:next @520,272,28,28 lb="Next" tab
             image @527,279,14,14 deco
-          generic @314,308,234,150
+          generic @310,304,242,158
            generic #month-picker-inline:page:2027 @314,308,234,150
             generic @314,308,234,36
              button #month-picker-inline:cell:2027-01 @314,308,76.67,36 lb="January 2027" tab
@@ -266,7 +266,7 @@ generic @0,0,1100,900
       text #month-picker-popup:title @415.09,660,33.82,16 t="2026"
      button #month-picker-popup:next @522,654,28,28 lb="Next" tab
       image @529,661,14,14 deco
-    generic @314,690,236,150
+    generic @310,686,244,158
      generic #month-picker-popup:page:2026 @314,690,236,150
       generic @314,690,236,36
        button #month-picker-popup:cell:2026-01 @314,690,78,36 lb="January 2026" tab

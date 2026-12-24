@@ -11,9 +11,9 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, Press, Pressing, Travel, check_enter, count_words, eased_width, hover_veil, mark_enter,
-    mark_exit, pressable, quick, scaled, solid_danger_fill, switch_in, tone_color, tone_ink,
-    tone_tint,
+    Action, Press, Pressing, Travel, check_enter, count_words, eased_width, held, hover_veil,
+    mark_enter, mark_exit, pressable, quick, scaled, solid_danger_fill, switch_in, tone_color,
+    tone_ink, tone_tint,
 };
 
 // ---- The bell ----
@@ -95,10 +95,11 @@ impl<S: 'static> NotificationBell<S> {
         let k = self.key.clone();
         let BellModel { count, rings } = self.model;
         let side = scaled(t, 36.0);
+        let glyph_side = scaled(t, 18.0);
         // A new element for each ring, so it swings in from the side and settles.
         let bell = row()
             .key(format!("{k}:bell:{rings}"))
-            .size(18.0, 18.0)
+            .size(glyph_side, glyph_side)
             .center()
             .transform_origin(0.5, 0.1)
             .enter(
@@ -106,7 +107,12 @@ impl<S: 'static> NotificationBell<S> {
                     .opacity(1.0)
                     .turn(26.0),
             )
-            .child(icon(Builtin::Bell).size(18.0).color(c.text_strong).el());
+            .child(
+                icon(Builtin::Bell)
+                    .size(glyph_side)
+                    .color(c.text_strong)
+                    .el(),
+            );
         let mut button = el()
             .key(self.key)
             .role(Role::Button)
@@ -116,6 +122,7 @@ impl<S: 'static> NotificationBell<S> {
             .center()
             .radius(t.radii.pill)
             .hover_fill(hover_veil(t))
+            .pressed_fill(held(t))
             .press(t, Press::Compact)
             .child(bell);
         if count > 0 {
@@ -319,7 +326,7 @@ pub struct StatusGlyph {
     key: Key,
     state: RunState,
     label: String,
-    size: f32,
+    size: Option<f32>,
 }
 
 impl StatusGlyph {
@@ -329,14 +336,14 @@ impl StatusGlyph {
             key: key.into(),
             state,
             label: label.into(),
-            size: 16.0,
+            size: None,
         }
     }
 
-    /// Its side in px, `10..=128`.
+    /// Its side in px, `10..=128`; by default 16 at the theme's text size.
     pub fn size(mut self, px: f32) -> Self {
         if px.is_finite() {
-            self.size = px.clamp(10.0, 128.0);
+            self.size = Some(px.clamp(10.0, 128.0));
         }
         self
     }
@@ -345,11 +352,12 @@ impl StatusGlyph {
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let k = self.key.clone();
-        let mark = glyph(cx, k.as_str(), self.state, self.size);
+        let size = self.size.unwrap_or_else(|| scaled(t, 16.0));
+        let mark = glyph(cx, k.as_str(), self.state, size);
         el().key(self.key)
             .role(Role::Image)
             .label(self.label)
-            .size(self.size, self.size)
+            .size(size, size)
             .shrink(0.0)
             .child(switch_in(
                 format!("{k}:{:?}", self.state),

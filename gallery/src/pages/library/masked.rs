@@ -123,6 +123,7 @@ fn masked(m: &State, s: &App, cx: &Cx) -> Vec<Example> {
     .bind(&m.key, |s| &mut state(s).key)
     .build(cx);
     let demo = form(cx, 320.0)
+        .child(Field::new("masked-key-field", "Licence key", key).build(cx))
         .child(Field::new("masked-date-field", "Start date", date).build(cx))
         .child(submit("masked-book", "Book", cx, |s| {
             let date = &mut state(s).date;
@@ -131,8 +132,7 @@ fn masked(m: &State, s: &App, cx: &Cx) -> Vec<Example> {
                 let words = format!("Booked for {}", date.text());
                 say(s, "masked-input", words);
             }
-        }))
-        .child(Field::new("masked-key-field", "Licence key", key).build(cx));
+        }));
     vec![
         Example::new(
             "masked-patterns",
@@ -523,8 +523,10 @@ fn search(m: &State, s: &App, cx: &Cx) -> Vec<Example> {
     .bind(&m.search, |s| &mut state(s).search)
     .on_change(|s, _, v| say(s, "expanding-search", format!("Searching for “{v}”")))
     .build(cx);
-    let bar = row()
-        .w(stage_w(cx, 420.0))
+    // An eased width does not give way, so where there is no room the button wraps.
+    let bar = wrap_row()
+        .w_full()
+        .max_w(420.0)
         .align(Align::Center)
         .gap(cx.theme().spacing.s2)
         .child(Text::new("Files").size(TypeSize::Md).build(cx).grow(1.0))

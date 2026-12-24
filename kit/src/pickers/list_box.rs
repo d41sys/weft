@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use weft::{Act, Color, Cx, El, Key, KeyEvent, Role, col};
 
-use crate::look::{Handler, Inset, hover, scaled, selected_fill};
+use crate::look::{Handler, Inset, hover, quick, scaled, selected_fill};
 use crate::option_row::{OptionHeading, OptionRow};
 
 /// How long a pause ends the word being typed, seconds.
@@ -191,17 +191,20 @@ impl<S: 'static> ListBox<S> {
             .or_else(|| items.iter().position(|i| self.selected.contains(&i.id)))
             .or_else(|| items.iter().position(|i| !i.disabled));
         let nest = Inset::of(t);
+        let keyed = cx.is_focused(&key) && cx.focus_visible();
         let mut list = col()
             .key(key.clone())
             .role(Role::ListBox)
             .label(self.label)
             .w_full()
             .pad(nest.pad(1.0))
-            .border(1.0, c.line)
+            .border(1.0, if keyed { c.accent } else { c.line })
+            .animate(quick(t))
             .radius(nest.outer())
             .hover_group()
             .focusable()
-            .focus_ring(c.focus_ring);
+            // The frame itself takes the accent, as a field's does.
+            .focus_ring(Color::TRANSPARENT);
         if let Some(h) = self.height {
             list = list.max_h(h).scroll_y();
         }
@@ -305,7 +308,6 @@ impl<S: 'static> ListBox<S> {
             });
         }
 
-        let keyed = cx.is_focused(&key) && cx.focus_visible();
         let mut group: Option<&str> = None;
         for (i, item) in items.iter().enumerate() {
             if item.group.as_deref() != group {

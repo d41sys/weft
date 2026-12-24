@@ -5,13 +5,14 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Adjust, Align, Cap, Color, ColorExt, Cursor, Cx, DragEvent, DragPhase, El, Join, Key,
-    KeyEvent, Path, Point, Rect, Role, TextAlign, col, el, path, text,
+    Act, Adjust, Align, Cap, Color, ColorExt, Cursor, Cx, DragEvent, DragPhase, El, Join, Justify,
+    Key, KeyEvent, Path, Point, Rect, Role, TextAlign, col, el, path, text,
 };
 
 use super::ruler::{RulerEvent, RulerModel};
 use super::{
-    Node, Scale, THUMB, Words, drag_pair, drag_value, groove, handle_of, slider_node, thumb,
+    Node, Scale, THUMB, Words, drag_pair, drag_value, end_fades, fit, fluid, groove, handle_of,
+    slider_node, thumb,
 };
 use crate::look::{Handler, gentle, scaled, slip_spring};
 use crate::range_slider::{RangeHandle, RangeSliderEvent, RangeSliderModel};
@@ -149,7 +150,7 @@ impl<S: 'static> AngleSlider<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let size = scaled(t, self.size.clamp(96.0, 400.0));
+        let size = fit(cx, scaled(t, self.size.clamp(96.0, 400.0)));
         let mid = size / 2.0;
         let value = if self.degrees.is_finite() {
             self.degrees.round().rem_euclid(360.0)
@@ -389,7 +390,8 @@ impl<S: 'static> Compass<S> {
             let mut strip = el()
                 .key(format!("{}:strip", self.key))
                 .absolute()
-                .left(width / 2.0 - heading as f32 * TAPE_PITCH)
+                .start_frac(0.5)
+                .margin_start(-(heading as f32) * TAPE_PITCH)
                 .top(0.0)
                 .size(1.0, tall);
             if !dragging {
@@ -439,15 +441,16 @@ impl<S: 'static> Compass<S> {
                 }
             }
             let tape = el()
-                .size(width, tall)
-                .shrink(0.0)
+                .h(tall)
                 .radius(t.radii.medium)
                 .fill(c.sunken)
                 .clip()
                 .child(strip.a11y_hidden(true))
+                .children(end_fades(c.sunken, tall))
                 .child(
                     el().absolute()
-                        .left(width / 2.0 - 1.5)
+                        .start_frac(0.5)
+                        .margin_start(-1.5)
                         .top(tall - 22.0)
                         .size(3.0, 22.0)
                         .radius(1.5)
@@ -455,9 +458,12 @@ impl<S: 'static> Compass<S> {
                 );
             (tape, width)
         } else {
-            let size = scaled(
-                t,
-                if self.size > 0.0 { self.size } else { 176.0 }.clamp(112.0, 480.0),
+            let size = fit(
+                cx,
+                scaled(
+                    t,
+                    if self.size > 0.0 { self.size } else { 176.0 }.clamp(112.0, 480.0),
+                ),
             );
             let mid = size / 2.0;
             let mut minor = Path::new();
@@ -632,7 +638,12 @@ impl<S: 'static> Compass<S> {
                 }
             }
         }
-        body.opacity(if self.disabled { 0.5 } else { 1.0 })
+        let body = body.opacity(if self.disabled { 0.5 } else { 1.0 });
+        if self.tape {
+            fluid(body, size).justify(Justify::Center)
+        } else {
+            body
+        }
     }
 }
 
@@ -747,7 +758,7 @@ impl<S: 'static> Thermostat<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let size = scaled(t, self.size.clamp(144.0, 480.0));
+        let size = fit(cx, scaled(t, self.size.clamp(144.0, 480.0)));
         let mid = size / 2.0;
         let r = mid - 16.0;
         let scale = Scale::new(self.min, self.max, self.step);
@@ -827,7 +838,7 @@ impl<S: 'static> Thermostat<S> {
         };
         dial = dial
             .child(
-                line(mid - 26.0, words)
+                line(mid - scaled(t, 26.0), words)
                     .tabular_nums()
                     .font_size(t.text.lg.size * 2.0)
                     .line_height(1.2)
@@ -835,7 +846,7 @@ impl<S: 'static> Thermostat<S> {
                     .color(c.text_strong),
             )
             .child(
-                line(mid + 18.0, self.caption)
+                line(mid + scaled(t, 18.0), self.caption)
                     .tabular_nums()
                     .font_size(t.text.sm.size)
                     .color(c.text_muted),
@@ -977,7 +988,7 @@ impl<S: 'static> ArcSlider<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let size = scaled(t, self.size.clamp(112.0, 480.0));
+        let size = fit(cx, scaled(t, self.size.clamp(112.0, 480.0)));
         let mid = size / 2.0;
         let r = mid - 14.0;
         let scale = Scale::new(self.min, self.max, self.step);
@@ -1018,11 +1029,9 @@ impl<S: 'static> ArcSlider<S> {
             let p = around(mid, r, angle(share));
             let mut knob = thumb(t)
                 .key(keys[i].clone())
-                .size(22.0, 22.0)
-                .radius(11.0)
                 .absolute()
-                .start(p.x - 11.0)
-                .top(p.y - 11.0);
+                .start(p.x - THUMB / 2.0)
+                .top(p.y - THUMB / 2.0);
             if !self.dragging {
                 knob = knob.animate(slip_spring());
             }

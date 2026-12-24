@@ -1,4 +1,4 @@
-use weft::{Builtin, Cx, El, col};
+use weft::{Builtin, Cx, El, col, row};
 use weft_kit::{
     ActivityEntry, ActivityFeed, AnnouncementBar, AnnouncementLabels, Button, ButtonSize,
     ButtonVariant, ChecklistItem, ChecklistLabels, DeltaLabels, FaqBlock, FaqEntry, InviteBlock,
@@ -307,7 +307,7 @@ pub fn examples(id: &str, s: &App, cx: &Cx) -> Option<Vec<Example>> {
                             .build(cx),
                         520.0,
                     )
-                    .child(
+                    .child(row().child(
                         Button::new("feed-add", "Something happens")
                             .variant(ButtonVariant::Secondary)
                             .size(ButtonSize::Compact)
@@ -316,7 +316,7 @@ pub fn examples(id: &str, s: &App, cx: &Cx) -> Option<Vec<Example>> {
                                 say(s, "activity-feed", "A task was closed");
                             })
                             .build(cx),
-                    )
+                    ))
                     .child(note(s, cx, "activity-feed", "Four entries")),
                 )
                 .description("Grouped by day; a new entry slips in and the rest make room.")

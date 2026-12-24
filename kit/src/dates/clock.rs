@@ -9,10 +9,9 @@ use weft::{
     Role, col, el, path, row, text,
 };
 
-use crate::choice::Tone;
 use crate::look::{
-    Handler, Press, Pressing, Travel, hover, pop_spring, pressable, quick, scaled, slip_spring,
-    switch_in, tone_tint,
+    Handler, Press, Pressing, Travel, hover, hover_surface, pop_spring, pressable, quick, scaled,
+    slip_spring, switch_in,
 };
 use crate::time_field::TimeValue;
 
@@ -446,26 +445,23 @@ impl<S: 'static> ClockPicker<S> {
                 .press(t, Press::Standard)
                 .label(format!("{name} {value:02}"))
                 .selected(on)
-                .size(scaled(t, 60.0), scaled(t, 44.0))
+                // As high as the two halves of the day beside it, so two dials line up.
+                .size(scaled(t, 60.0), scaled(t, 50.0))
                 .center()
                 .align(Align::Center)
                 .radius(t.radii.medium)
                 .animate(quick(t))
-                .fill(if on {
-                    tone_tint(t, Tone::Accent)
-                } else {
-                    c.sunken
-                })
+                .fill(if on { c.accent } else { c.sunken })
                 .hover_fill(if on {
-                    tone_tint(t, Tone::Accent)
+                    c.accent_hover
                 } else {
-                    hover(t)
+                    hover_surface(t, c.sunken)
                 })
                 .child(
                     text(format!("{value:02}"))
                         .font_size(t.text.xl.size)
                         .weight(t.text.weight.semibold)
-                        .color(if on { c.accent } else { c.text_strong })
+                        .color(if on { c.on_accent } else { c.text_strong })
                         .tabular_nums()
                         .a11y_hidden(true),
                 )
@@ -502,16 +498,13 @@ impl<S: 'static> ClockPicker<S> {
                     .align(Align::Center)
                     .radius(t.radii.small)
                     .animate(quick(t))
-                    .fill(if on {
-                        tone_tint(t, Tone::Accent)
-                    } else {
-                        Color::TRANSPARENT
-                    })
+                    .fill(if on { c.accent } else { Color::TRANSPARENT })
+                    .hover_fill(if on { c.accent_hover } else { hover(t) })
                     .child(
                         text(word.clone())
                             .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
-                            .color(if on { c.accent } else { c.text_muted })
+                            .color(if on { c.on_accent } else { c.text_muted })
                             .wrap(false)
                             .a11y_hidden(true),
                     )

@@ -5,7 +5,7 @@ use std::rc::Rc;
 use weft::motion::Motion;
 use weft::{Act, Cursor, Cx, DragPhase, El, Key, Role, Transition, el};
 
-use crate::look::Handler;
+use crate::look::{Handler, held, hover};
 
 /// How far a cord has to be pulled to switch, and how far it gives.
 const SWITCHES: f32 = 28.0;
@@ -90,14 +90,7 @@ impl<S: 'static> PullCord<S> {
             .size(bead, bead)
             .radius(bead * 0.5)
             .fill(if on { c.accent } else { c.raised })
-            .border(1.0, if on { c.accent } else { c.line_strong })
-            .shadows([weft::Shadow::new(
-                0.0,
-                2.0,
-                6.0,
-                0.0,
-                weft::Color::BLACK.with_alpha(0.18),
-            )]);
+            .border(1.0, if on { c.accent } else { c.line_strong });
         // Under the pointer it goes with it; let go, it springs back.
         let spring = if m.held {
             Motion::ease(0.0)
@@ -129,6 +122,8 @@ impl<S: 'static> PullCord<S> {
             .size(width, height)
             .shrink(0.0)
             .radius(t.radii.medium)
+            .hover_fill(hover(t))
+            .pressed_fill(held(t))
             .focusable()
             .focus_ring(c.focus_ring)
             .cursor(Cursor::Pointer)

@@ -2,7 +2,9 @@
 
 use weft::{Cap, ColorExt, Cx, El, Join, Key, Path, Point, el, path};
 
-use super::board::{Board, Common, Mark, Scale, WIDE, board_builders, closed};
+use super::board::{
+    Board, Common, Mark, Scale, WIDE, Wide, board_builders, closed, named_color, narrow_room,
+};
 use super::stats::{bins_of, density, five_numbers, quantile, sorted, span};
 use crate::chart_parts::LegendEntry;
 use crate::data_theme::DataTheme;
@@ -152,7 +154,8 @@ impl<S: 'static> Histogram<S> {
             board.mark(Mark {
                 x: slot(i, n),
                 y: height - h * 0.5,
-                reach: (28.0_f32.min(600.0 / n as f32), h),
+                wide: Wide::Share(1.0 / n as f32),
+                high: h,
                 words: (
                     format!(
                         "{}–{}",
@@ -293,7 +296,8 @@ impl<S: 'static> DensityPlot<S> {
             board.mark(Mark {
                 x: scale.share(middle),
                 y: height * (1.0 - (curve[at] / most) as f32),
-                reach: (44.0, 44.0),
+                wide: Wide::Px(44.0),
+                high: 44.0,
                 words: (g.name.clone(), in_words(cx, &theme, &g.values)),
             });
         }
@@ -413,16 +417,16 @@ impl<S: 'static> BoxPlot<S> {
             board.mark(Mark {
                 x: slot(i, n),
                 y: (y(five.high) + y(five.low)) * 0.5,
-                reach: (BOX + 16.0, y(five.low) - y(five.high)),
+                wide: Wide::Px(BOX + 16.0),
+                high: y(five.low) - y(five.high),
                 words: (g.name.clone(), in_words(cx, &theme, &g.values)),
             });
         }
-        board.x_axis(
+        board.x_names(
             self.groups
                 .iter()
                 .enumerate()
                 .map(|(i, g)| (slot(i, n), g.name.clone())),
-            false,
         );
         board.build(cx, self.common, &theme)
     }
@@ -452,7 +456,6 @@ impl<S: 'static> ViolinPlot<S> {
 
     /// Builds the element.
     pub fn build(self, cx: &Cx) -> El<S> {
-        const BODY: f32 = 84.0;
         const STEPS: usize = 65;
         let t = cx.theme();
         let c = &t.colors;
@@ -461,6 +464,8 @@ impl<S: 'static> ViolinPlot<S> {
         let mut board = Board::new(height);
         let scale = axis(&mut board, cx, &theme, &self.groups);
         let n = self.groups.len();
+        // A narrower body where the groups stand close.
+        let body = (narrow_room(cx) / n.max(1) as f32 * 0.85).min(84.0);
         for (i, g) in self.groups.iter().enumerate() {
             let Some(five) = five_numbers(&g.values) else {
                 continue;
@@ -473,7 +478,7 @@ impl<S: 'static> ViolinPlot<S> {
             let most = shape.iter().copied().fold(1e-12, f64::max);
             let color = theme.series_color(t, i, n);
             let y = |v| scale.y(v, height);
-            let half = BODY * 0.5;
+            let half = body * 0.5;
             let side = |sign: f32| {
                 let shape = &shape;
                 (0..STEPS).map(move |j| {
@@ -493,17 +498,17 @@ impl<S: 'static> ViolinPlot<S> {
                     .start_frac(slot(i, n))
                     .margin_start(-half)
                     .top(0.0)
-                    .size(BODY, height)
+                    .size(body, height)
                     .opacity(self.common.dim(i))
                     .animate(gentle(t))
                     .enter(mark_in(t, i, 0.0, 8.0))
                     .child(
                         path(closed(&outline))
-                            .view_box(weft::Rect::new(0.0, 0.0, BODY, height))
+                            .view_box(weft::Rect::new(0.0, 0.0, body, height))
                             .absolute()
                             .left(0.0)
                             .top(0.0)
-                            .size(BODY, height)
+                            .size(body, height)
                             .path_fill(color.with_alpha(0.22))
                             .path_stroke(color, 1.5)
                             .stroke_join(Join::Round),
@@ -529,16 +534,16 @@ impl<S: 'static> ViolinPlot<S> {
             board.mark(Mark {
                 x: slot(i, n),
                 y: (y(lo) + y(hi)) * 0.5,
-                reach: (BODY, y(lo) - y(hi)),
+                wide: Wide::Px(body),
+                high: y(lo) - y(hi),
                 words: (g.name.clone(), in_words(cx, &theme, &g.values)),
             });
         }
-        board.x_axis(
+        board.x_names(
             self.groups
                 .iter()
                 .enumerate()
                 .map(|(i, g)| (slot(i, n), g.name.clone())),
-            false,
         );
         board.build(cx, self.common, &theme)
     }
@@ -625,8 +630,14 @@ impl<S: 'static> BeeswarmPlot<S> {
             };
             let color = theme.series_color(t, i, n);
             let ys: Vec<f32> = g.values.iter().map(|v| scale.y(*v, height)).collect();
-            let xs = swarm(&ys, self.dot + 1.0);
-            let half = xs.iter().fold(0.0_f32, |a, x| a.max(x.abs())) + self.dot;
+            let mut xs = swarm(&ys, self.dot + 1.0);
+            // Dots crowd together before they spill into the next group.
+            let most = xs.iter().fold(0.0_f32, |a, x| a.max(x.abs()));
+            let room = (narrow_room(cx) / n as f32 * 0.5 - self.dot).max(self.dot);
+            if most > room {
+                xs.iter_mut().for_each(|x| *x *= room / most);
+            }
+            let half = most.min(room) + self.dot;
             let mut dots = Path::new();
             for (x, y) in xs.iter().zip(&ys) {
                 dots.move_to(Point::new(half + x - 0.01, *y))
@@ -667,16 +678,16 @@ impl<S: 'static> BeeswarmPlot<S> {
             board.mark(Mark {
                 x: slot(i, n),
                 y: (top + low) * 0.5,
-                reach: (half * 2.0, low - top + self.dot),
+                wide: Wide::Px(half * 2.0),
+                high: low - top + self.dot,
                 words: (g.name.clone(), in_words(cx, &theme, &g.values)),
             });
         }
-        board.x_axis(
+        board.x_names(
             self.groups
                 .iter()
                 .enumerate()
                 .map(|(i, g)| (slot(i, n), g.name.clone())),
-            false,
         );
         board.build(cx, self.common, &theme)
     }
@@ -732,7 +743,7 @@ impl<S: 'static> RidgePlot<S> {
         let most = shapes.iter().flatten().copied().fold(1e-12, f64::max);
         for (i, g) in self.groups.iter().enumerate() {
             let floor = height - (n - 1 - i) as f32 * step;
-            let color = theme.series_color(t, i, n);
+            let color = named_color(&theme, t, i, n);
             let top: Vec<Point> = shapes[i]
                 .iter()
                 .enumerate()
@@ -774,7 +785,8 @@ impl<S: 'static> RidgePlot<S> {
             board.mark(Mark {
                 x: scale.share(middle),
                 y: floor - step * 0.5,
-                reach: (120.0, step),
+                wide: Wide::Px(120.0),
+                high: step,
                 words: (g.name.clone(), in_words(cx, &theme, &g.values)),
             });
         }

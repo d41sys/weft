@@ -281,8 +281,8 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,678 hov
-    generic #page-swipe-deck @280,68,800,662 hov
+   generic @272,60,816,690 hov
+    generic #page-swipe-deck @280,68,800,674 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="SwipeDeck"
       text @280,110,800,22 t="A pile of cards thrown left, right or up."
@@ -290,57 +290,58 @@ generic @0,0,1100,900 hov
        generic @280,140,84.45,20
         text @289,143.5,66.45,13 t="Motion & 3D"
        text @372.45,142,129.2,16 t="weft_kit::SwipeDeck"
-     generic #swipe-deck-main @280,184,800,546 hov
+     generic #swipe-deck-main @280,184,800,558 hov
       generic @301,205,758,42
        heading @301,205,758,22 t="A pile of cards"
        text @301,229,758,18 t="Left, right and up; Backspace or the last button brings a card back."
-      generic @301,259,758,402 hov
-       generic @301,259,758,402 hov
-        group #walks @301,259,758,372 lb="Walks near you" foc hov tab
-         generic @550,259,260,320 hov
-          generic #walks:card:3 @560.4,303,239.2,276 dis
-           generic @561.32,303.92,237.36,274.16 dis
-            generic @561.32,303.92,237.36,221.72 dis
-             image @561.32,303.92,237.36,221.72 dis
-            generic @561.32,525.64,237.36,52.44 dis
-             text @572.36,536.68,215.28,14.72 t="North ridge" dis
-             text @572.36,555.08,215.28,11.96 t="Windy, steep and worth it at dusk." dis
-          generic #walks:card:2 @555.2,281,249.6,288 dis
-           generic @556.16,281.96,247.68,286.08 dis
-            generic @556.16,281.96,247.68,231.36 dis
-             image @556.16,281.96,247.68,231.36 dis
-            generic @556.16,513.32,247.68,54.72 dis
-             text @567.68,524.84,224.64,15.36 t="Old mill road" dis
-             text @567.68,544.04,224.64,12.48 t="Shade, a stream and a bench at the end." dis
-          generic #walks:card:1 @602.33,247.4,275.34,313.2 hov
-           generic @603.38,248.45,273.24,311.09 hov
-            generic @606.36,248.45,270.26,254.17 hov
-             image @606.36,248.45,270.26,254.17 hov
-            generic @603.38,489.12,260.63,70.42
-             text @616.88,501.73,234.52,28.22 t="Upper meadow"
-             text @615.99,521.71,234.36,25.23 t="A climb of an hour to a long view."
-           generic @616.88,260.44,259.11,41.46
-            generic @715.54,265.61,61.79,31.12
-             text @729.84,272.33,33.2,17.67 t="Keep"
-          generic #walks:card:0 @877.69,248.98,332.62,360.04 dis
-           generic @878.93,250.21,330.15,357.57 dis
-            generic @894.64,250.21,314.43,302.78 dis
-             image @894.64,250.21,314.43,302.78 dis
-            generic @878.93,481.88,263.72,125.91 dis
-             text @898.46,496.72,229.35,79.88 t="Harbour walk" dis
-             text @893.77,515.95,228.52,77 t="4 km along the water, flat all the way." dis
-         generic @582,591,196,40
-          button #walks:left @582,591,40,40 lb="Skip" tab
-           image @593,602,18,18 deco
-          button #walks:up @634,591,40,40 lb="Save for later" tab
-           image @645,602,18,18 deco
-          button #walks:right @686,591,40,40 lb="Keep" tab
-           image @697,602,18,18 deco
-          button #walks:undo @738,591,40,40 lb="Undo" tab
-           image @749,602,18,18 deco
-        text #swipe-deck-note @301,643,758,18 t="Upper meadow: Left"
-      generic #swipe-deck-main:code @301,673,758,36
-       button #swipe-deck-main:code:header @301,673,758,36 lb="Code" tab
-        image #swipe-deck-main:code:header:chevron @313,684,14,14 deco
-        text @335,683,712,16 t="Code"
-       generic #swipe-deck-main:code:wrap @301,709,758,0
+      generic @301,259,758,414 hov
+       generic @301,259,758,414 hov
+        group #walks @301,259,758,384 lb="Walks near you" foc hov tab
+         generic #walks:room @301,259,758,0 sc=0,0,0,0 end
+         generic @550,271,260,320 hov
+          generic #walks:card:3 @560.4,315,239.2,276 dis
+           generic @561.32,315.92,237.36,274.16 dis
+            generic @561.32,315.92,237.36,221.72 dis
+             image @561.32,315.92,237.36,221.72 dis
+            generic @561.32,537.64,237.36,52.44 dis
+             text @572.36,548.68,215.28,14.72 t="North ridge" dis
+             text @572.36,567.08,215.28,11.96 t="Windy, steep and worth it at dusk." dis
+          generic #walks:card:2 @555.2,293,249.6,288 dis
+           generic @556.16,293.96,247.68,286.08 dis
+            generic @556.16,293.96,247.68,231.36 dis
+             image @556.16,293.96,247.68,231.36 dis
+            generic @556.16,525.32,247.68,54.72 dis
+             text @567.68,536.84,224.64,15.36 t="Old mill road" dis
+             text @567.68,556.04,224.64,12.48 t="Shade, a stream and a bench at the end." dis
+          generic #walks:card:1 @602.33,259.4,275.34,313.2 hov
+           generic @603.38,260.45,273.24,311.09 hov
+            generic @606.36,260.45,270.26,254.17 hov
+             image @606.36,260.45,270.26,254.17 hov
+            generic @603.38,501.12,260.63,70.42
+             text @616.88,513.73,234.52,28.22 t="Upper meadow"
+             text @615.99,533.71,234.36,25.23 t="A climb of an hour to a long view."
+           generic @616.88,272.44,259.11,41.46
+            generic @715.54,277.61,61.79,31.12
+             text @729.84,284.33,33.2,17.67 t="Keep"
+          generic #walks:card:0 @877.69,260.98,332.62,360.04 dis
+           generic @878.93,262.21,330.15,357.57 dis
+            generic @894.64,262.21,314.43,302.78 dis
+             image @894.64,262.21,314.43,302.78 dis
+            generic @878.93,493.88,263.72,125.91 dis
+             text @898.46,508.72,229.35,79.88 t="Harbour walk" dis
+             text @893.77,527.95,228.52,77 t="4 km along the water, flat all the way." dis
+         generic @582,603,196,40
+          button #walks:left @582,603,40,40 lb="Skip" tab
+           image @593,614,18,18 deco
+          button #walks:up @634,603,40,40 lb="Save for later" tab
+           image @645,614,18,18 deco
+          button #walks:right @686,603,40,40 lb="Keep" tab
+           image @697,614,18,18 deco
+          button #walks:undo @738,603,40,40 lb="Undo" tab
+           image @749,614,18,18 deco
+        text #swipe-deck-note @301,655,758,18 t="Upper meadow: Left"
+      generic #swipe-deck-main:code @301,685,758,36
+       button #swipe-deck-main:code:header @301,685,758,36 lb="Code" tab
+        image #swipe-deck-main:code:header:chevron @313,696,14,14 deco
+        text @335,695,712,16 t="Code"
+       generic #swipe-deck-main:code:wrap @301,721,758,0

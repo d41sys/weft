@@ -259,8 +259,8 @@ fn presets(s: &App, cx: &Cx) -> DocPage {
 fn strip(s: &App, cx: &Cx) -> DocPage {
     let d = &s.library.dates;
     let demo = col()
-        .w(380.0)
-        .max_w(10_000.0)
+        .w_full()
+        .max_w(380.0)
         .gap(12.0)
         .child(
             WeekStrip::new(
@@ -309,7 +309,8 @@ fn slots(s: &App, cx: &Cx) -> DocPage {
         ),
     ];
     let demo = col()
-        .w(360.0)
+        .w_full()
+        .max_w(360.0)
         .gap(12.0)
         .child(
             TimeSlots::new("slots", "Free times", groups, "taken")
@@ -357,7 +358,8 @@ fn zones() -> Vec<TimeZone> {
 fn zone(s: &App, cx: &Cx) -> DocPage {
     let d = &s.library.dates;
     let demo = col()
-        .w(320.0)
+        .w_full()
+        .max_w(320.0)
         .gap(12.0)
         .child(
             TimeZoneSelect::new(

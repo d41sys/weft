@@ -187,17 +187,25 @@ fn planner(cx: &Cx, key: &str, page: &'static str, wide: bool) -> El<App> {
         row()
             .w_full()
             .h_full()
-            .pad(24.0)
-            .gap(24.0)
+            .pad(16.0)
+            .gap(20.0)
             .child(
                 col()
                     .w(300.0)
                     .h_full()
-                    .gap(16.0)
-                    .child(title)
-                    .child(facts)
-                    .child(stops)
-                    .child(el().grow(1.0))
+                    .gap(10.0)
+                    .child(
+                        // On a screen as low as a phone's the stops scroll; the button stays.
+                        col()
+                            .w_full()
+                            .grow(1.0)
+                            .h(0.0)
+                            .scroll_y()
+                            .gap(10.0)
+                            .child(title)
+                            .child(facts)
+                            .child(stops),
+                    )
                     .child(go),
             )
             .child(map.h_full().w(0.0))
@@ -205,6 +213,7 @@ fn planner(cx: &Cx, key: &str, page: &'static str, wide: bool) -> El<App> {
         col()
             .w_full()
             .h_full()
+            .scroll_y()
             .pad(20.0)
             .gap(14.0)
             .child(title)
@@ -269,6 +278,8 @@ fn page_of(
 
 fn lines(cx: &Cx, words: &[&str], step: f32) -> El<App> {
     let t = cx.theme();
+    // The line keeps its room as the text grows.
+    let step = step * t.text.sm.size / 13.0;
     col().children(words.iter().map(|w| {
         col().h(step).justify(Justify::Center).child(
             text(*w)
@@ -337,6 +348,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     Some(match id {
         "phone-frame" => {
             let options = row()
+                .w_full()
                 .wrap(true)
                 .justify(Justify::Center)
                 .gap(8.0)

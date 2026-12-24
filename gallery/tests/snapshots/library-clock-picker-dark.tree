@@ -201,53 +201,53 @@ generic @0,0,1100,900
        text @301,229,758,18 t="Press or drag on the dial. The arrows step the part being chosen."
       generic @301,259,758,324
        generic @301,259,758,324
-        generic @301,259,232,318
-         group #alarm @301,259,232,288 lb="Alarm"
-          generic @346,259,142,44
-           button #alarm:hour @346,259,60,44 lb="Hour 10" tab
-            text @359.31,266,33.38,30 t="10"
-           text @414,266,6,30 t=":"
-           button #alarm:minute @428,259,60,44 lb="Minute 29" tab
-            text @441.31,266,33.38,30 t="29"
-          slider #alarm:dial @301,315,232,232 lb="Minute" foc tab
-           generic #alarm:hand @289.51,303.51,254.98,254.98
-            generic @416.01,430.9,11.81,93.69
-            generic @409.24,506.9,35.17,35.17
-            generic @424.63,522.29,4.4,4.4
-           generic @414,428,6,6
-           generic #alarm:numbers:true @301,315,232,232
-            generic #alarm:at:00 @402,322,30,30
-             text @408.89,329,16.22,16 t="00"
-            generic #alarm:at:05 @449,334.59,30,30
-             text @455.89,341.59,16.22,16 t="05"
-            generic #alarm:at:10 @483.41,369,30,30
-             text @490.29,376,16.22,16 t="10"
-            generic #alarm:at:15 @496,416,30,30
-             text @502.89,423,16.22,16 t="15"
-            generic #alarm:at:20 @483.41,463,30,30
-             text @490.29,470,16.22,16 t="20"
-            generic #alarm:at:25 @449,497.41,30,30
-             text @455.89,504.41,16.22,16 t="25"
-            generic #alarm:at:30 @402,510,30,30
-             text @408.89,517,16.22,16 t="30"
-            generic #alarm:at:35 @355,497.41,30,30
-             text @361.89,504.41,16.22,16 t="35"
-            generic #alarm:at:40 @320.59,463,30,30
-             text @327.48,470,16.22,16 t="40"
-            generic #alarm:at:45 @308,416,30,30
-             text @314.89,423,16.22,16 t="45"
-            generic #alarm:at:50 @320.59,369,30,30
-             text @327.48,376,16.22,16 t="50"
-            generic #alarm:at:55 @355,334.59,30,30
-             text @361.89,341.59,16.22,16 t="55"
-         text #alarm-readout @301,559,33.88,18 t="10:29"
+        generic @301,259,232,324
+         group #alarm @301,259,232,294 lb="Alarm"
+          generic @346,259,142,50
+           button #alarm:hour @346,259,60,50 lb="Hour 10" tab
+            text @359.31,269,33.38,30 t="10"
+           text @414,269,6,30 t=":"
+           button #alarm:minute @428,259,60,50 lb="Minute 29" tab
+            text @441.31,269,33.38,30 t="29"
+          slider #alarm:dial @301,321,232,232 lb="Minute" foc tab
+           generic #alarm:hand @289.51,309.51,254.98,254.98
+            generic @416.01,436.9,11.81,93.69
+            generic @409.24,512.9,35.17,35.17
+            generic @424.63,528.29,4.4,4.4
+           generic @414,434,6,6
+           generic #alarm:numbers:true @301,321,232,232
+            generic #alarm:at:00 @402,328,30,30
+             text @408.89,335,16.22,16 t="00"
+            generic #alarm:at:05 @449,340.59,30,30
+             text @455.89,347.59,16.22,16 t="05"
+            generic #alarm:at:10 @483.41,375,30,30
+             text @490.29,382,16.22,16 t="10"
+            generic #alarm:at:15 @496,422,30,30
+             text @502.89,429,16.22,16 t="15"
+            generic #alarm:at:20 @483.41,469,30,30
+             text @490.29,476,16.22,16 t="20"
+            generic #alarm:at:25 @449,503.41,30,30
+             text @455.89,510.41,16.22,16 t="25"
+            generic #alarm:at:30 @402,516,30,30
+             text @408.89,523,16.22,16 t="30"
+            generic #alarm:at:35 @355,503.41,30,30
+             text @361.89,510.41,16.22,16 t="35"
+            generic #alarm:at:40 @320.59,469,30,30
+             text @327.48,476,16.22,16 t="40"
+            generic #alarm:at:45 @308,422,30,30
+             text @314.89,429,16.22,16 t="45"
+            generic #alarm:at:50 @320.59,375,30,30
+             text @327.48,382,16.22,16 t="50"
+            generic #alarm:at:55 @355,340.59,30,30
+             text @361.89,347.59,16.22,16 t="55"
+         text #alarm-readout @301,565,33.88,18 t="10:29"
         generic @557,259,232,324
          group #pickup @557,259,232,294 lb="Pick up time"
           generic @578,259,190,50
-           button #pickup:hour @578,262,60,44 lb="Hour 04" tab
+           button #pickup:hour @578,259,60,50 lb="Hour 04" tab
             text @591.31,269,33.38,30 t="04"
            text @646,269,6,30 t=":"
-           button #pickup:minute @660,262,60,44 lb="Minute 45" tab
+           button #pickup:minute @660,259,60,50 lb="Minute 45" tab
             text @673.31,269,33.38,30 t="45"
            generic @728,259,40,50
             button #pickup:half:0 @728,259,40,24 lb="AM" tab

@@ -15,9 +15,9 @@ use crate::button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
-    Action, Handler, Press, Pressing, collapse_exit, disclosure_body, drawn_check, expand_spring,
-    overlay_surface, popover_enter, popover_exit, pressable, reveal_slip, scaled, stagger_enter,
-    tone_color, tone_ink, tone_tint,
+    Action, Handler, Inset, Press, Pressing, collapse_exit, disclosure_body, drawn_check,
+    expand_spring, overlay_surface, popover_enter, popover_exit, pressable, reveal_slip, scaled,
+    stagger_enter, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 use crate::progress::Spinner;
@@ -228,13 +228,14 @@ impl<S: 'static> SourceStack<S> {
         let c = &t.colors;
         let key = self.key.as_str().to_string();
         let trigger = format!("{key}:trigger");
+        let side = scaled(t, 22.0);
         let mark = |s: &SourceLink, i: usize| {
             const TONES: [Tone; 4] = [Tone::Accent, Tone::Success, Tone::Warning, Tone::Danger];
             let tone = TONES[i % TONES.len()];
-            el().size(22.0, 22.0)
+            el().size(side, side)
                 .shrink(0.0)
                 .center()
-                .radius(11.0)
+                .radius(side / 2.0)
                 .fill(c.raised.mix(tone_color(t, tone), 0.18))
                 .border(1.5, c.raised)
                 .a11y_hidden(true)
@@ -249,7 +250,7 @@ impl<S: 'static> SourceStack<S> {
         for (i, s) in self.sources.iter().take(3).enumerate() {
             let mut m = mark(s, i);
             if i > 0 {
-                m = m.margin_start(-7.0);
+                m = m.margin_start(-side / 3.0);
             }
             marks = marks.child(m);
         }
@@ -266,6 +267,7 @@ impl<S: 'static> SourceStack<S> {
             .radius(t.radii.pill)
             .border(1.0, c.line)
             .hover_fill(crate::look::hover(t))
+            .pressed_fill(crate::look::held(t))
             .child(marks)
             .child(caption(t, self.label.clone()).color(c.text_body));
         if let Some(f) = self.on_toggle.clone() {
@@ -284,7 +286,7 @@ impl<S: 'static> SourceStack<S> {
                         .cross(Cross::Start)
                         .gap(4.0),
                 )
-                .w(scaled(t, 280.0))
+                .w(scaled(t, 280.0).min(cx.size().0 - 32.0))
                 .pad(t.spacing.s1)
                 .enter(popover_enter(t))
                 .exit(popover_exit(t))
@@ -300,6 +302,7 @@ impl<S: 'static> SourceStack<S> {
                     .pad(t.spacing.s2)
                     .radius(t.radii.small)
                     .hover_fill(crate::look::hover(t))
+                    .pressed_fill(crate::look::held(t))
                     .child(mark(s, i))
                     .child(
                         col()
@@ -314,6 +317,26 @@ impl<S: 'static> SourceStack<S> {
                 }
                 list = list.child(pressable(t, line, false));
             }
+            let count = self.sources.len();
+            let source_key = {
+                let key = key.clone();
+                move |i: usize| format!("{key}:source:{i}")
+            };
+            let from = (0..count).find(|&i| cx.is_focused(&source_key(i)));
+            list = list.on_key_with(move |_, a, ev: &KeyEvent| {
+                let Some(from) = from else {
+                    return false;
+                };
+                let to = match ev.key.as_str() {
+                    "ArrowDown" => (from + 1) % count,
+                    "ArrowUp" => (from + count - 1) % count,
+                    "Home" => 0,
+                    "End" => count - 1,
+                    _ => return false,
+                };
+                a.focus(source_key(to));
+                true
+            });
             if let Some(f) = self.on_toggle {
                 list = list.on_dismiss_with(move |s, a| f(s, a, false));
             }
@@ -382,6 +405,7 @@ impl<S: 'static> PromptSuggestions<S> {
                 .fill(c.raised)
                 .border(1.0, c.line)
                 .hover_fill(crate::look::hover_surface(t, c.raised))
+                .pressed_fill(crate::look::held_surface(t, c.raised))
                 .enter(stagger_enter(t, i))
                 .child(words(t, prompt.clone(), c.text_body))
                 .child(
@@ -599,9 +623,10 @@ impl<S: 'static> AgentSteps<S> {
             .w_full()
             .align(Align::Center)
             .gap(t.spacing.s3)
-            .pad_xy(t.spacing.s4, t.spacing.s3)
-            .radius(t.radii.large)
+            .pad_xy(t.spacing.s4 - Inset::GAP, t.spacing.s3 - Inset::GAP)
+            .radius(Inset::at(t.radii.large, Inset::GAP + 1.0).radius)
             .hover_fill(crate::look::hover(t))
+            .pressed_fill(crate::look::held(t))
             .child(mark(overall, format!("{key}:overall")))
             .child(
                 strong(t, self.heading.clone())
@@ -701,7 +726,11 @@ impl<S: 'static> AgentSteps<S> {
                 .role(Role::Group)
                 .label(self.heading)
                 .w_full()
-                .child(pressable(t, head, false))
+                .child(
+                    el().w_full()
+                        .pad(Inset::GAP)
+                        .child(pressable(t, head, false)),
+                )
                 .child(disclosure_body(format!("{key}:body"), t, body)),
         )
     }
@@ -854,6 +883,7 @@ impl<S: 'static> DiffSummary<S> {
                 line = line
                     .role(Role::Button)
                     .hover_fill(crate::look::hover(t))
+                    .pressed_fill(crate::look::held(t))
                     .on_press_with(move |s, a| open(s, a, i));
                 line = pressable(t, line, false);
             } else {

@@ -245,8 +245,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,370
-    generic #page-promo-code @280,68,800,354
+   generic @272,60,816,355
+    generic #page-promo-code @280,68,800,339
      generic @280,68,800,92
       heading @280,68,800,34 t="PromoCode"
       text @280,110,800,22 t="A chip that opens into a field, checks the code, and shows it applied or refused."
@@ -254,30 +254,29 @@ generic @0,0,1100,900
        generic @280,140,76.08,20
         text @289,143.5,58.08,13 t="Commerce"
        text @364.08,142,129.2,16 t="weft_kit::PromoCode"
-     generic #promo-code-main @280,184,800,238
+     generic #promo-code-main @280,184,800,223
       generic @301,205,758,42
        heading @301,205,758,22 t="A chip that opens"
        text @301,229,758,18 t="Enter checks the code and Escape closes the field. A refused code shakes and says why."
-      generic @301,259,758,94
-       generic @301,259,758,94
-        generic @301,259,758,64
-         generic #promo-field @301,259,758,49
-          generic #promo-field:slot @301,259,243.68,32
-           generic #promo-field:face:field @301,259,243.68,32
-            generic #promo-field:line @301.01,259,243.68,32
-             generic #promo-field:field @301.01,259,176,32
-              textbox #promo-field:field:input @311.01,260,156,30 lb="Promo code" v="nope" ph="Promo code" sel=[4,4] caret=4 tab sc=0,0,0,0 end
-             button #promo-field:apply @485.01,259,59.68,32 lb="Apply" tab
-              generic @497.01,266,35.68,18
-               generic #promo-field:apply:face:0 @497.01,266,35.68,18
-                text @497.01,267,35.68,16 t="Apply"
-               generic #promo-field:apply:face:1 @507.85,271,14,18
-                generic @507.85,273,14,14
-          generic #promo-field:why @301,291,112.46,17
-           alert @301,295,112.46,13 lb="That code is not valid" t="That code is not valid"
-        text #promo-code-note @301,335,758,18 t="Code refused"
-      generic #promo-code-main:code @301,365,758,36
-       button #promo-code-main:code:header @301,365,758,36 lb="Code" tab
-        image #promo-code-main:code:header:chevron @313,376,14,14 deco
-        text @335,375,712,16 t="Code"
-       generic #promo-code-main:code:wrap @301,401,758,0
+      generic @301,259,758,79
+       generic @301,259,758,79
+        generic #promo-field @301,259,758,49
+         generic #promo-field:slot @301,259,243.68,32
+          generic #promo-field:face:field @301,259,243.68,32
+           generic #promo-field:line @301.01,259,243.68,32
+            generic #promo-field:field @301.01,259,176,32
+             textbox #promo-field:field:input @311.01,260,156,30 lb="Promo code" v="nope" ph="Promo code" sel=[4,4] caret=4 tab sc=0,0,0,0 end
+            button #promo-field:apply @485.01,259,59.68,32 lb="Apply" tab
+             generic @497.01,266,35.68,18
+              generic #promo-field:apply:face:0 @497.01,266,35.68,18
+               text @497.01,267,35.68,16 t="Apply"
+              generic #promo-field:apply:face:1 @507.85,271,14,18
+               generic @507.85,273,14,14
+         generic #promo-field:why @301,291,112.46,17
+          alert @301,295,112.46,13 lb="That code is not valid" t="That code is not valid"
+        text #promo-code-note @301,320,758,18 t="Code refused"
+      generic #promo-code-main:code @301,350,758,36
+       button #promo-code-main:code:header @301,350,758,36 lb="Code" tab
+        image #promo-code-main:code:header:chevron @313,361,14,14 deco
+        text @335,360,712,16 t="Code"
+       generic #promo-code-main:code:wrap @301,386,758,0

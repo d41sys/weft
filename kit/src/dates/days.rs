@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, row, text, wrap_row};
 
 use super::period::{DatePreset, week_start_of};
 use crate::button::{ButtonSize, IconButton};
@@ -15,8 +15,8 @@ use crate::date_range::DateRange;
 use crate::date_range::DateRangeModel;
 use crate::heatmap::{heat_cell, heat_level, heat_scale};
 use crate::look::{
-    Handler, Press, Pressing, Travel, hover, pressable, quick, scaled, selection_mark, switch_in,
-    tone_color, tone_tint,
+    Handler, Press, Pressing, Travel, hover, pressable, quick, scaled, selected_fill,
+    selection_mark, switch_in, tone_color,
 };
 
 /// The month, day and year of `d` in the app's words.
@@ -100,11 +100,12 @@ impl<S: 'static> DatePresets<S> {
             .presets
             .iter()
             .position(|(p, _)| p.range(self.today, self.first_weekday) == value);
+        let (list_w, cal_w) = (scaled(t, 132.0), scaled(t, 252.0));
         let mut list = col()
             .role(Role::Group)
             .label(self.label.clone())
-            .w(scaled(t, 132.0))
-            .shrink(0.0)
+            .w(list_w)
+            .grow(1.0)
             .gap(2.0);
         for (i, (preset, name)) in self.presets.into_iter().enumerate() {
             let range = preset.range(self.today, self.first_weekday);
@@ -120,7 +121,9 @@ impl<S: 'static> DatePresets<S> {
                 .pad_xy(t.spacing.s2, 0.0)
                 .align(Align::Center)
                 .radius(t.radii.small)
-                .animate(quick(t));
+                .animate(quick(t))
+                // Under the mark too, which lets it through: a chosen row still answers.
+                .hover_fill(hover(t));
             if on {
                 item = item.child(selection_mark(
                     format!("{key}:mark"),
@@ -131,10 +134,8 @@ impl<S: 'static> DatePresets<S> {
                         .top(0.0)
                         .bottom(0.0)
                         .radius(t.radii.small)
-                        .fill(tone_tint(t, Tone::Accent)),
+                        .fill(selected_fill(t)),
                 ));
-            } else {
-                item = item.hover_fill(hover(t));
             }
             item = item.child(
                 text(name)
@@ -200,15 +201,19 @@ impl<S: 'static> DatePresets<S> {
             .on_navigate(move |s, _, (y, m)| get(s).navigate(y, m))
             .on_level(move |s, _, level| get(s).set_level(level));
 
-        card_frame(t, CardStyle::Panel, row())
+        // Side by side where there is room, else the calendar under the names.
+        card_frame(t, CardStyle::Panel, wrap_row())
             .key(self.key)
             .role(Role::Group)
             .label(self.label)
+            .w_full()
+            // The two, the gap, the padding and the line.
+            .max_w(list_w + cal_w + t.spacing.s3 * 3.0 + 2.0)
             .pad(t.spacing.s3)
             .gap(t.spacing.s3)
             .align(Align::Start)
             .child(list)
-            .child(col().w(scaled(t, 252.0)).shrink(0.0).child(cal.build(cx)))
+            .child(col().w(cal_w).shrink(0.0).child(cal.build(cx)))
     }
 }
 
@@ -462,7 +467,14 @@ impl<S: 'static> WeekStrip<S> {
             .w_full()
             .gap(t.spacing.s2)
             .child(header)
-            .child(col().w_full().clip().child(week))
+            // Cut only past the room a day's focus ring takes.
+            .child(
+                col()
+                    .clip()
+                    .pad(t.spacing.s1)
+                    .margin(-t.spacing.s1)
+                    .child(week),
+            )
     }
 }
 
@@ -507,6 +519,8 @@ impl DateTile {
         let t = cx.theme();
         let c = &t.colors;
         let w = scaled(t, self.size);
+        // The small words of a small leaf stop here.
+        let least = scaled(t, 10.0);
         let d = self.date;
         let month = self.labels.month(d.month);
         // A band holds a short month: the first three letters of a longer name.
@@ -523,7 +537,7 @@ impl DateTile {
             .fill(tone_color(t, Tone::Danger))
             .child(
                 text(short)
-                    .font_size(w * 0.2)
+                    .font_size((w * 0.2).max(least))
                     .weight(t.text.weight.semibold)
                     .color(crate::look::ink_on_fill(tone_color(t, Tone::Danger)))
                     .wrap(false),
@@ -544,7 +558,7 @@ impl DateTile {
         if self.weekday {
             body = body.child(
                 text(self.labels.weekday(d.weekday()).to_owned())
-                    .font_size(w * 0.19)
+                    .font_size((w * 0.19).max(least))
                     .color(c.text_muted)
                     .wrap(false),
             );
@@ -673,8 +687,9 @@ impl<S: 'static> YearInDays<S> {
         let c = &t.colors;
         let key = self.key.as_str().to_owned();
         let base = tone_color(t, self.tone);
-        // A whole year, 53 columns of these, fits a card of a common width.
-        let (cell, gap) = (10.0, 3.0);
+        // A whole year, 53 columns of these, fits a card of a common width; they grow with the
+        // words beside them.
+        let (cell, gap) = (scaled(t, 10.0), scaled(t, 3.0));
         let pitch = cell + gap;
         let jan = DateValue::new(self.year, 1, 1);
         let dec = DateValue::new(self.year, 12, 31);
@@ -756,7 +771,7 @@ impl<S: 'static> YearInDays<S> {
             if i % 2 == 0 {
                 slot = slot.child(
                     text(self.labels.weekday(self.first_weekday + i).to_owned())
-                        .font_size(t.text.xs.size.min(10.0))
+                        .font_size(scaled(t, 10.0))
                         .color(c.text_muted)
                         .wrap(false),
                 );
@@ -795,6 +810,8 @@ impl<S: 'static> YearInDays<S> {
         }
         if let Some(f) = self.on_change {
             let selected = self.selected;
+            // The frame of the one stop stands off the words and the scale.
+            root = root.pad(t.spacing.s2).radius(t.radii.medium);
             root = root.focusable().focus_ring(c.focus_ring).on_key_with(
                 move |s, a, ev: &KeyEvent| {
                     let ahead = if a.rtl() { -1 } else { 1 };

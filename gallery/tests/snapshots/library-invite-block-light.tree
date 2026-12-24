@@ -400,9 +400,9 @@ generic @0,0,1100,900 hov
             image @717,484,14,14 deco
          generic @326,529,410,36
           image @338,540,14,14 deco
-          text @360,538,328,18 t="https://example.org/join/7Q2M"
-          button #invite:copy @696,533,28,28 lb="Copy invite link" tab
-           image #invite:copy:glyph:copy @703,540,14,14 deco
+          text @360,538,336,18 t="https://example.org/join/7Q2M"
+          button #invite:copy @704,533,28,28 lb="Copy invite link" tab
+           image #invite:copy:glyph:copy @711,540,14,14 deco
         text #invite-block-note @301,602,460,18 t="One invite pending"
       generic #sf-invite:code @301,632,758,36
        button #sf-invite:code:header @301,632,758,36 lb="Code" tab

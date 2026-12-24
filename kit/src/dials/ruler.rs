@@ -3,9 +3,11 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Cursor, Cx, DragEvent, DragPhase, El, Key, TextAlign, col, el, text};
+use weft::{
+    Act, Align, Cursor, Cx, DragEvent, DragPhase, El, Justify, Key, TextAlign, col, el, text,
+};
 
-use super::{Node, Scale, Words, slider_node};
+use super::{Node, Scale, Words, end_fades, fluid, slider_node};
 use crate::effects::FRAME;
 use crate::look::{Handler, gentle, scaled};
 use crate::slider::SliderEvent;
@@ -257,24 +259,14 @@ impl<S: 'static> RulerSlider<S> {
         }
 
         // The marks fade out toward the ends.
-        let paper = c.sunken;
-        let fade = |angle: f32| {
-            el().absolute()
-                .top(1.0)
-                .size(48.0, tall - 2.0)
-                .linear_gradient(angle, [(0.0, paper.with_alpha(0.0)), (1.0, paper)])
-        };
-        let (to_left, to_right) = (270.0, 90.0);
         let mut ruler = el()
             .key(self.key.clone())
-            .size(width, tall)
-            .shrink(0.0)
+            .h(tall)
             .radius(t.radii.medium)
-            .fill(paper)
+            .fill(c.sunken)
             .clip()
             .child(strip.a11y_hidden(true))
-            .child(fade(to_left).left(0.0))
-            .child(fade(to_right).right(0.0))
+            .children(end_fades(c.sunken, tall))
             .child(
                 el().absolute()
                     .start_frac(0.5)
@@ -338,6 +330,7 @@ impl<S: 'static> RulerSlider<S> {
             }
         }
         col()
+            .w_full()
             .align(Align::Center)
             .gap(t.spacing.s2)
             .opacity(if self.disabled { 0.5 } else { 1.0 })
@@ -349,7 +342,7 @@ impl<S: 'static> RulerSlider<S> {
                     .weight(t.text.weight.semibold)
                     .color(c.text_strong),
             )
-            .child(ruler)
+            .child(fluid(ruler, width).justify(Justify::Center))
     }
 }
 

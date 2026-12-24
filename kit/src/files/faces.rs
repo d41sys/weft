@@ -14,8 +14,8 @@ use weft::{
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::look::{
-    Action, Handler, Press, Pressing, Travel, gentle, mark_enter, mark_exit, pressable, quick,
-    scaled, switch_in,
+    Action, Handler, Press, Pressing, Travel, gentle, held, hover, mark_enter, mark_exit,
+    pressable, quick, scaled, switch_in,
 };
 
 // ---- A ring round a face ----
@@ -206,9 +206,12 @@ impl<S: 'static> PresenceRing<S> {
         );
         match self.on_press {
             Some(f) => {
+                // Seen in the gap between the ring and the face.
                 let root = root
                     .role(Role::Button)
                     .label(name)
+                    .hover_fill(hover(t))
+                    .pressed_fill(held(t))
                     .press(t, Press::Compact)
                     .on_press_with(move |s, a| f(s, a));
                 pressable(t, root, false)
@@ -269,9 +272,14 @@ impl<S> AvatarWithBadge<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let s = self.size;
-        let mut out = el().size(s, s).shrink(0.0).child(self.face);
+        let mut out = el()
+            .key(self.key.clone())
+            .size(s, s)
+            .shrink(0.0)
+            .child(self.face);
         for (spot, mark) in self.marks {
-            let mut at = row()
+            let mark = row()
+                .shrink(0.0)
                 .key(format!(
                     "{}:spot-{}",
                     self.key,
@@ -282,7 +290,6 @@ impl<S> AvatarWithBadge<S> {
                         AvatarSpot::BottomEnd => "be",
                     }
                 ))
-                .absolute()
                 .pad(2.0)
                 .center()
                 .radius(t.radii.pill)
@@ -290,15 +297,16 @@ impl<S> AvatarWithBadge<S> {
                 .enter(mark_enter())
                 .exit(mark_exit(t))
                 .child(mark);
-            // Set in a little, so a mark sits over the circle's edge and not the box's corner.
-            let out_by = -4.0;
-            at = match spot {
-                AvatarSpot::TopStart => at.top(out_by).start(out_by),
-                AvatarSpot::TopEnd => at.top(out_by).end(out_by),
-                AvatarSpot::BottomStart => at.bottom(out_by).start(out_by),
-                AvatarSpot::BottomEnd => at.bottom(out_by).end(out_by),
-            };
-            out = out.child(at);
+            // The circle's edge at 45°, `(1 - cos 45°) / 2` of the side in from each side of
+            // the box: a box from the corner to twice that far centres the mark on it.
+            let side = s * (1.0 - std::f32::consts::FRAC_1_SQRT_2);
+            let at = el().absolute().size(side, side).center().child(mark);
+            out = out.child(match spot {
+                AvatarSpot::TopStart => at.top(0.0).start(0.0),
+                AvatarSpot::TopEnd => at.top(0.0).end(0.0),
+                AvatarSpot::BottomStart => at.bottom(0.0).start(0.0),
+                AvatarSpot::BottomEnd => at.bottom(0.0).end(0.0),
+            });
         }
         out
     }
@@ -462,11 +470,29 @@ impl<S: 'static> AvatarUpload<S> {
             .shrink(0.0)
             .radius(mid)
             .press(t, Press::Card)
+            .hover_group()
             .child(el().absolute().left(5.0).top(5.0).size(s, s).child(face));
+        if !busy {
+            // Over the picture, so that the pointer is answered on a photograph too.
+            place = place.child(
+                el().absolute()
+                    .left(5.0)
+                    .top(5.0)
+                    .size(s, s)
+                    .radius(s / 2.0)
+                    .fill(if self.picture.is_some() {
+                        Color::BLACK.with_alpha(0.25)
+                    } else {
+                        hover(t)
+                    })
+                    .show_on_hover()
+                    .animate(quick(t)),
+            );
+        }
         // Sent: the picture is dimmed under the number while the ring fills.
         if busy {
             let p = self.progress.unwrap_or(0.0);
-            place = place.value_text(format!("{:.0}%", p * 100.0)).child(
+            place = place.value_text(cx.percent(f64::from(p), 0)).child(
                 el().key(format!("{k}:veil"))
                     .absolute()
                     .left(5.0)
@@ -478,7 +504,7 @@ impl<S: 'static> AvatarUpload<S> {
                     .enter(Transition::fade(quick(t)))
                     .exit(Transition::fade(quick(t)))
                     .child(
-                        text(format!("{:.0}%", p * 100.0))
+                        text(cx.percent(f64::from(p), 0))
                             .font_size((s * 0.18).clamp(scaled(t, 12.0), scaled(t, 20.0)))
                             .weight(t.text.weight.semibold)
                             .color(Color::WHITE),

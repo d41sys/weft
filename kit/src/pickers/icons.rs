@@ -10,7 +10,9 @@ use weft::{
 use super::{
     OptionPills, PickOption, nothing, popup, search_box, trigger, trigger_key, trigger_words,
 };
-use crate::look::{Handler, Press, Pressing, hover, pressable, scaled, selected_fill};
+use crate::look::{
+    Handler, Press, Pressing, eased_height, hover, hover_selected, pressable, scaled, selected_fill,
+};
 use crate::option_row::menu_row_radius;
 
 /// One glyph of an [`IconPicker`].
@@ -324,7 +326,7 @@ impl<S: 'static> IconPicker<S> {
             .key(format!("{key}:grid"))
             .role(Role::ListBox)
             .label(self.labels.name.clone())
-            .h(cell * 6.0 + 10.0)
+            .max_h(cell * 6.0 + 10.0)
             .gap(2.0)
             .scroll_y()
             .on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
@@ -376,7 +378,7 @@ impl<S: 'static> IconPicker<S> {
                     } else {
                         Color::TRANSPARENT
                     })
-                    .hover_fill(if on { selected_fill(t) } else { hover(t) })
+                    .hover_fill(if on { hover_selected(t) } else { hover(t) })
                     .press(t, Press::Compact)
                     .tooltip(item.label.clone())
                     .on_press_with(move |s, a| choose(s, a, &id))
@@ -396,7 +398,9 @@ impl<S: 'static> IconPicker<S> {
             }
             grid = grid.child(line);
         }
-        panel = panel.child(grid);
+        panel = panel.child(eased_height(
+            col().key(format!("{key}:grid-box")).child(grid),
+        ));
         if let Some(item) = found.get(active) {
             panel = panel.child(
                 row().align(Align::Center).pad_xy(t.spacing.s2, 0.0).child(

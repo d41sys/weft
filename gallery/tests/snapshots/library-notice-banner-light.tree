@@ -231,17 +231,17 @@ generic @0,0,1100,900
                 generic @768.39,266.52,1.29,3.44
              generic @513.4,287.16,275.2,528.04
               generic @513.4,287.16,275.2,528.04
-               status #banner @513.4,292.32,275.2,62.78
-                button #banner:train @520.28,292.32,261.44,62.78 lb="Rail, Platform change, The 10:14 now leaves from platform 3., now" tab
-                 generic @531.46,309.09,29.24,29.24
-                  image @538.34,315.97,15.48,15.48 deco
-                 generic @569.3,303.5,201.24,40.42
-                  generic @569.3,303.5,201.24,11.18
-                   text @569.3,303.5,177.66,11.18 t="Rail"
-                   text @752.12,303.5,18.42,11.18 t="now"
-                  text @569.3,315.54,201.24,13.76 t="Platform change"
-                  text @569.3,330.16,201.24,13.76 t="The 10:14 now leaves from platform 3."
-               generic @513.4,355.1,275.2,386.14
+               status #banner @513.4,292.32,275.2,59.34
+                button #banner:train @520.28,292.32,261.44,59.34 lb="Rail, Platform change, The 10:14 now leaves from platform 3., now" tab
+                 generic @529.74,307.37,29.24,29.24
+                  image @536.62,314.25,15.48,15.48 deco
+                 generic @567.58,301.78,204.68,40.42
+                  generic @567.58,301.78,204.68,11.18
+                   text @567.58,301.78,181.1,11.18 t="Rail"
+                   text @753.84,301.78,18.42,11.18 t="now"
+                  text @567.58,313.82,204.68,13.76 t="Platform change"
+                  text @567.58,328.44,204.68,13.76 t="The 10:14 now leaves from platform 3."
+               generic @513.4,351.66,275.2,389.58
                generic @513.4,741.24,275.2,68.8
                 button #banner-send @603.53,761.88,94.93,27.52 lb="Send a notice" tab
                  text @614.71,768.76,72.57,13.76 t="Send a notice"

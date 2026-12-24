@@ -54,7 +54,7 @@ fn ticket(cx: &Cx, name: &str, note: &str) -> El<App> {
     let c = &t.colors;
     col()
         .w_full()
-        .h(116.0)
+        .min_h(116.0)
         .pad(t.spacing.s4)
         .gap(t.spacing.s2)
         .fill(c.raised)
@@ -66,7 +66,7 @@ fn ticket(cx: &Cx, name: &str, note: &str) -> El<App> {
                 .child(El::from(icon(Builtin::Star).size(16.0).color(c.accent)))
                 .child(text(name).weight(600).color(c.text_strong)),
         )
-        .child(text(note).font_size(12.0).color(c.text_muted))
+        .child(text(note).font_size(t.text.xs.size).color(c.text_muted))
         .child(
             el().h(8.0)
                 .w(96.0)
@@ -95,6 +95,10 @@ fn wall(
                 .label(name.clone())
                 .checked(i == picked)
                 .focusable()
+                .focus_ring(c.focus_ring)
+                .cursor(weft::Cursor::Pointer)
+                .radius(t.radii.medium)
+                .hover_fill(weft_kit::hover_veil(t))
                 .w(150.0)
                 .gap(t.spacing.s1)
                 .on_press(move |s: &mut App| pick(&mut s.library.dissolves, i))
@@ -110,7 +114,7 @@ fn wall(
                         )
                         .child(face),
                 )
-                .child(text(name).font_size(12.0).color(c.text_muted))
+                .child(text(name).font_size(t.text.xs.size).color(c.text_muted))
         }))
 }
 
@@ -131,7 +135,7 @@ fn front(cx: &Cx, name: String) -> El<App> {
         .gap(t.spacing.s2)
         .child(
             text(name)
-                .font_size(30.0)
+                .font_size(t.text.xl.size * 1.5)
                 .weight(600)
                 .color(t.colors.text_strong),
         )
@@ -147,10 +151,13 @@ fn dissolve(s: &App, cx: &Cx) -> El<App> {
         col()
             .key(format!("dissolve-{i}"))
             .w(206.0)
-            .h(116.0)
+            .min_h(116.0)
             .role(Role::Button)
             .label(name.clone())
             .focusable()
+            .focus_ring(t.colors.focus_ring)
+            .cursor(weft::Cursor::Pointer)
+            .radius(t.radii.large)
             .on_press(move |s: &mut App| {
                 let gone = &mut s.library.dissolves.gone;
                 if !gone.remove(&i) {
@@ -178,8 +185,9 @@ fn dissolve(s: &App, cx: &Cx) -> El<App> {
                     .w_full()
                     .gap(t.spacing.s4)
                     .child(
-                        row()
+                        wrap_row()
                             .gap(t.spacing.s2)
+                            .line_gap(t.spacing.s2)
                             .child(
                                 Button::new("dissolve-all", "Send all away")
                                     .on_press(|s: &mut App, _| {
@@ -253,22 +261,31 @@ fn picture_fx(s: &App, cx: &Cx) -> El<App> {
                 col()
                     .w_full()
                     .gap(t.spacing.s4)
+                    // The words stand on a plate of their own over the picture, so that they
+                    // read whatever the look makes of what is under them.
                     .child(
-                        PictureFx::new(
-                            "picture-fx-demo",
-                            look,
-                            col().w_full().child(scene(cx, "scene", 240.0)).child(
-                                col().absolute().left(28.0).top(150.0).child(
-                                    text("Harbour, 6 am")
-                                        .font_size(30.0)
-                                        .weight(700)
-                                        .color(weft::Color::WHITE),
-                                ),
+                        col()
+                            .w_full()
+                            .radius(t.radii.large)
+                            .clip()
+                            .child(
+                                PictureFx::new("picture-fx-demo", look, scene(cx, "scene", 240.0))
+                                    .playing(st.playing)
+                                    .build(cx)
+                                    .w_full(),
+                            )
+                            .child(
+                                text("Harbour, 6 am")
+                                    .absolute()
+                                    .start(t.spacing.s4)
+                                    .bottom(t.spacing.s4)
+                                    .pad_xy(t.spacing.s3, t.spacing.s1)
+                                    .radius(t.radii.medium)
+                                    .fill(t.colors.overlay)
+                                    .font_size(t.text.lg.size)
+                                    .weight(t.text.weight.semibold)
+                                    .color(t.colors.text_strong),
                             ),
-                        )
-                        .playing(st.playing)
-                        .build(cx)
-                        .w_full(),
                     )
                     .child(playing(s, cx, "picture-fx-play"))
                     .child(wall(cx, "picture-fx-look", st.look, tiles, |s, i| {
@@ -360,7 +377,7 @@ fn letter_backdrop(s: &App, cx: &Cx) -> El<App> {
                     .child(
                         LetterBackdrop::new("letter-backdrop-demo", kind)
                             .playing(st.playing)
-                            .strength(0.8)
+                            .strength(0.5)
                             .child(front(cx, format!("{kind:?}")))
                             .build(cx)
                             .radius(t.radii.large),

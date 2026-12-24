@@ -622,7 +622,7 @@ fn rotator(s: &App, cx: &Cx) -> El<App> {
                 .child(El::from(icon(glyphs[i % 3]).size(16.0).color(c.text_muted)))
                 .child(
                     text(*name)
-                        .font_size(16.0)
+                        .font_size(t.text.lg.size)
                         .weight(t.text.weight.semibold)
                         .color(c.text_body),
                 );

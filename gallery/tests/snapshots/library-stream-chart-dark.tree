@@ -245,7 +245,7 @@ generic @0,0,1100,820
            text @475.3,259,53.82,16 t="Electronic"
          generic @301,287,758,243.6
           generic @301,287,758,220
-           image #stream-chart-demo:plot @301,287,758,220 lb="Hours of music: Choral, 10.95 · 8" foc tab
+           image #stream-chart-demo:plot @301,287,758,220 lb="Hours of music: Choral, 11 · Aug" foc tab
             generic @301,287,1,220
             generic @438.82,287,1,220
             generic @576.64,287,1,220
@@ -256,31 +256,31 @@ generic @0,0,1100,820
             image @301,287,758,220 deco trim_end=1 trim_start=0
             image @301,287,758,220 deco trim_end=1 trim_start=0
             image @301,287,758,220 deco trim_end=1 trim_start=0
-            generic #stream-chart-demo:mark:0 @1034,297.92,50,105.86
-            generic #stream-chart-demo:mark:1 @276,361.43,50,82.47
-            generic #stream-chart-demo:mark:2 @758.36,365.68,50,58.84
-            generic #stream-chart-demo:mark:3 @620.55,384.71,50,118.2
-            generic #stream-chart-demo:at @758.36,365.68,50,58.84
+            generic #stream-chart-demo:mark:0 @1027.42,296.3,63.17,106
+            generic #stream-chart-demo:mark:1 @889.6,365.2,63.17,79.5
+            generic #stream-chart-demo:mark:2 @751.78,367.85,63.17,58.3
+            generic #stream-chart-demo:mark:3 @613.96,386.4,63.17,116.6
+            generic #stream-chart-demo:at @751.78,367.85,63.17,58.3
           generic @301,513,758,17.6
            generic @301,513,0,17.6
            generic @301,513,758,17.6
-            generic @241,513,120,13
-             text @297.5,513,6.99,13 t="1"
+            generic @301,513,120,13
+             text @301,513,18.6,13 t="Jan"
             generic @378.82,513,120,13
-             text @435.32,513,6.99,13 t="3"
+             text @428.78,513,20.07,13 t="Mar"
             generic @516.64,513,120,13
-             text @573.14,513,6.99,13 t="5"
+             text @565.82,513,21.63,13 t="May"
             generic @654.45,513,120,13
-             text @710.96,513,6.99,13 t="7"
+             text @706.8,513,15.31,13 t="Jul"
             generic @792.27,513,120,13
-             text @848.78,513,6.99,13 t="9"
+             text @842.17,513,20.2,13 t="Sep"
             generic @930.09,513,120,13
-             text @983.1,513,13.99,13 t="11"
+             text @979.79,513,20.6,13 t="Nov"
       generic #stream-chart:code @301,542.6,758,36
        button #stream-chart:code:header @301,542.6,758,36 lb="Code" tab
         image #stream-chart:code:header:chevron @313,553.6,14,14 deco
         text @335,552.6,712,16 t="Code"
        generic #stream-chart:code:wrap @301,578.6,758,0
- generic #stream-chart-demo:card @745.64,317.68,75.45,42 ovl side="top"
-  text @754.64,323.68,57.45,13 t="Choral"
-  text @754.64,337.68,57.45,16 t="10.95 · 8"
+ generic #stream-chart-demo:card @673.08,367.85,70.7,42 ovl side="left"
+  text @682.08,373.85,52.7,13 t="Choral"
+  text @682.08,387.85,52.7,16 t="11 · Aug"

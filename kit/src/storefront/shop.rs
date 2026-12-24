@@ -317,6 +317,8 @@ impl<S: 'static> ProductCard<S> {
                 .center()
                 .radius(t.radii.pill)
                 .fill(c.raised.with_alpha(0.92))
+                .hover_fill(crate::look::hover_surface(t, c.raised))
+                .pressed_fill(crate::look::held_surface(t, c.raised))
                 .child(heart(t, &key, saved))
                 .on_press_with(move |s, a| f(s, a, !saved))
                 .press(t, Press::Compact);
@@ -383,6 +385,9 @@ impl<S: 'static> ProductCard<S> {
                             .fill(colour.color)
                             .border(1.0, c.line_strong),
                     )
+                    .hover_fill(crate::look::hover(t))
+                    .pressed_fill(crate::look::held(t))
+                    .press(t, Press::Compact)
                     .animate(quick(t));
                 if let Some(f) = self.on_color.clone() {
                     dot = dot.on_press_with(move |s, a| f(s, a, i));
@@ -562,15 +567,17 @@ impl<S: 'static> ProductGallery<S> {
                 .label(alt.clone())
                 .checked(on)
                 .size(side, side)
-                .pad(3.0)
+                .pad(2.0)
                 .radius(t.radii.medium)
                 .border(2.0, if on { c.accent } else { c.line })
+                .hover_fill(crate::look::hover(t))
+                .pressed_fill(crate::look::held(t))
                 .child(
                     image(picture)
                         .fit(ImageFit::Cover)
                         .w_full()
                         .h_full()
-                        .radius(crate::look::Inset::at(t.radii.medium, 3.0).radius)
+                        .radius(crate::look::Inset::at(t.radii.medium, 4.0).radius)
                         .a11y_hidden(true),
                 )
                 .press(t, Press::Compact);
@@ -1114,7 +1121,7 @@ impl<S: 'static> PlanCard<S> {
                     .build(cx),
             );
         }
-        let mut price = row()
+        let mut price = wrap_row()
             .align(Align::End)
             .gap(t.spacing.s2)
             .child(

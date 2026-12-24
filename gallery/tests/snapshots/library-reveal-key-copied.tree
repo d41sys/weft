@@ -211,23 +211,23 @@ generic @0,0,1100,900
        text @301,229,758,18 t="Hidden but for its end; shown for a few seconds while the ring drains; copied without being shown."
       generic @301,259,758,36
        generic @301,259,758,36
-        group #reveal-secret @301,259,277.87,36 lb="Secret key"
+        group #reveal-secret @301,259,279.87,36 lb="Secret key"
          generic @314,267.9,192.87,18.2
           generic @314,267.9,192.87,18.2
            generic #reveal-secret:value:face:0 @314,262.9,192.87,18.2
             text @314,264,192.87,16 t="••••••••••••••••••••Rt8e"
            generic #reveal-secret:value:face:1 @314,267.9,192.87,18.2
             text @314,269,192.87,16 t="sk_live_9Qx2mVb71Lp4Rt8e"
-         button #reveal-secret:eye @516.87,263,28,28 lb="Hide key" tab
-          generic @518.87,265,24,24
-           generic @523.87,270,14,14
-            generic #reveal-secret:eye:face:0 @528.07,274.2,5.6,5.6
-             image @528.07,274.2,5.6,5.6 deco
-            generic #reveal-secret:eye:face:1 @523.87,270,14,14
-             image @523.87,270,14,14 deco
-           image #reveal-secret:ring:1 @518.87,265,24,24
-         button #reveal-secret:copy @546.87,263,28,28 lb="Copied" tab
-          image #reveal-secret:copy:glyph:done @553.87,270,14,14 deco trim_end=1 trim_start=0
+         button #reveal-secret:eye @517.87,263,28,28 lb="Hide key" tab
+          generic @519.87,265,24,24
+           generic @524.87,270,14,14
+            generic #reveal-secret:eye:face:0 @529.07,274.2,5.6,5.6
+             image @529.07,274.2,5.6,5.6 deco
+            generic #reveal-secret:eye:face:1 @524.87,270,14,14
+             image @524.87,270,14,14 deco
+           image #reveal-secret:ring:1 @519.87,265,24,24
+         button #reveal-secret:copy @548.87,263,28,28 lb="Copied" tab
+          image #reveal-secret:copy:glyph:done @555.87,270,14,14 deco trim_end=1 trim_start=0
       generic #reveal-key-main:code @301,307,758,36
        button #reveal-key-main:code:header @301,307,758,36 lb="Code" tab
         image #reveal-key-main:code:header:chevron @313,318,14,14 deco

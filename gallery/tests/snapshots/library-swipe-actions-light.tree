@@ -238,8 +238,8 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,580 hov
-    generic #page-swipe-actions @280,68,800,564 hov
+   generic @272,60,816,588 hov
+    generic #page-swipe-actions @280,68,800,572 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="SwipeActions"
       text @280,110,800,22 t="A list row with actions behind it on either side."
@@ -247,103 +247,103 @@ generic @0,0,1100,900 hov
        generic @280,140,90.63,20
         text @289,143.5,72.63,13 t="Lists & tables"
        text @378.63,142,149.6,16 t="weft_kit::SwipeActions"
-     generic #swipe-actions-main @280,184,800,448 hov
+     generic #swipe-actions-main @280,184,800,456 hov
       generic @301,205,758,42
        heading @301,205,758,22 t="An inbox"
        text @301,229,758,18 t="Swipe to open a side; swipe most of the way to do its outer action. Arrows, Escape and the menu do the same."
-      generic @301,259,758,304 hov
-       generic @301,259,758,304 hov
-        list #mail @301,259,758,230 lb="Inbox" hov
-         listitem #mail-0 @302,260,756,57 lb="Mina Park" hov tab
-          generic @302,260,0,57 dis
-           button #mail-0:start:0 @302,260,0,57 lb="Pin" dis
-            image @293,271,18,18 deco dis
-            text @293.6,293,16.81,13 t="Pin" dis
-          generic @906,260,152,57
-           button #mail-0:end:0 @906,260,76,57 lb="Flag" tab
-            image @935,271,18,18 deco
-            text @932.66,293,22.68,13 t="Flag"
-           button #mail-0:end:1 @982,260,76,57 lb="Delete" tab
-            image @1011,271,18,18 deco
-            text @1002.62,293,34.75,13 t="Delete"
-          generic #mail-0:face @150,260,756,57 hov
-           generic @150,260,716,57 hov
-            generic @150,260,716,57 hov
-             text @166,272,684,16 t="Mina Park"
-             text @166,292,684,13 t="The draft of the spring plan is ready"
-           generic @866,260,40,57
-            generic @866,272.5,32,32
-             button #mail-0:menu @866,272.5,32,32 lb="Actions for Mina Park" tab
-              image @875,281.5,14,14 deco
-         listitem #mail-1 @302,317,756,57 lb="Studio booking" tab
-          generic @302,317,0,57 dis
-           button #mail-1:start:0 @302,317,0,57 lb="Pin" dis
-            image @293,328,18,18 deco dis
-            text @293.6,350,16.81,13 t="Pin" dis
-          generic @1058,317,0,57 dis
-           button #mail-1:end:0 @1058,317,0,57 lb="Flag" dis
-            image @1049,328,18,18 deco dis
-            text @1046.66,350,22.68,13 t="Flag" dis
-           button #mail-1:end:1 @1058,317,0,57 lb="Delete" dis
-            image @1049,328,18,18 deco dis
-            text @1040.62,350,34.75,13 t="Delete" dis
-          generic #mail-1:face @302,317,756,57
-           generic @302,317,716,57
-            generic @302,317,716,57
-             text @318,329,684,16 t="Studio booking"
-             text @318,349,684,13 t="Room 4 is yours on Thursday"
-           generic @1018,317,40,57
-            generic @1018,329.5,32,32
-             button #mail-1:menu @1018,329.5,32,32 lb="Actions for Studio booking" tab
-              image @1027,338.5,14,14 deco
-         listitem #mail-2 @302,374,756,57 lb="Jonas Weber" foc tab
-          generic @302,374,76,57
-           button #mail-2:start:0 @302,374,76,57 lb="Pin" tab
-            image @331,385,18,18 deco
-            text @331.6,407,16.81,13 t="Pin"
-          generic @1058,374,0,57 dis
-           button #mail-2:end:0 @1058,374,0,57 lb="Flag" dis
-            image @1049,385,18,18 deco dis
-            text @1046.66,407,22.68,13 t="Flag" dis
-           button #mail-2:end:1 @1058,374,0,57 lb="Delete" dis
-            image @1049,385,18,18 deco dis
-            text @1040.62,407,34.75,13 t="Delete" dis
-          generic #mail-2:face @378,374,756,57
-           generic @378,374,716,57
-            generic @378,374,716,57
-             text @394,386,684,16 t="Jonas Weber"
-             text @394,406,684,13 t="Photos from the site visit"
-           generic @1094,374,40,57
-            generic @1094,386.5,32,32
-             button #mail-2:menu @1094,386.5,32,32 lb="Actions for Jonas Weber" tab
-              image @1103,395.5,14,14 deco
-         listitem #mail-3 @302,431,756,57 lb="Accounts" tab
-          generic @302,431,0,57 dis
-           button #mail-3:start:0 @302,431,0,57 lb="Pin" dis
-            image @293,442,18,18 deco dis
-            text @293.6,464,16.81,13 t="Pin" dis
-          generic @1058,431,0,57 dis
-           button #mail-3:end:0 @1058,431,0,57 lb="Flag" dis
-            image @1049,442,18,18 deco dis
-            text @1046.66,464,22.68,13 t="Flag" dis
-           button #mail-3:end:1 @1058,431,0,57 lb="Delete" dis
-            image @1049,442,18,18 deco dis
-            text @1040.62,464,34.75,13 t="Delete" dis
-          generic #mail-3:face @302,431,756,57
-           generic @302,431,716,57
-            generic @302,431,716,57
-             text @318,443,684,16 t="Accounts"
-             text @318,463,684,13 t="Invoice 1042 was paid"
-           generic @1018,431,40,57
-            generic @1018,443.5,32,32
-             button #mail-3:menu @1018,443.5,32,32 lb="Actions for Accounts" tab
-              image @1027,452.5,14,14 deco
-        text #swipe-actions-note @301,501,758,18 t="Swipe a row either way."
-        generic @301,531,758,32
-         button #mail-restore @301,531,89.34,32 lb="Restore all" tab
-          text @313,539,65.34,16 t="Restore all"
-      generic #swipe-actions-main:code @301,575,758,36
-       button #swipe-actions-main:code:header @301,575,758,36 lb="Code" tab
-        image #swipe-actions-main:code:header:chevron @313,586,14,14 deco
-        text @335,585,712,16 t="Code"
-       generic #swipe-actions-main:code:wrap @301,611,758,0
+      generic @301,259,758,312 hov
+       generic @301,259,758,312 hov
+        list #mail @301,259,758,238 lb="Inbox" hov
+         listitem #mail-0 @306,264,748,57 lb="Mina Park" hov tab
+          generic @306,264,0,57 dis
+           button #mail-0:start:0 @306,264,0,57 lb="Pin" dis
+            image @297,275,18,18 deco dis
+            text @297.6,297,16.81,13 t="Pin" dis
+          generic @902,264,152,57
+           button #mail-0:end:0 @902,264,76,57 lb="Flag" tab
+            image @931,275,18,18 deco
+            text @928.66,297,22.68,13 t="Flag"
+           button #mail-0:end:1 @978,264,76,57 lb="Delete" tab
+            image @1007,275,18,18 deco
+            text @998.62,297,34.75,13 t="Delete"
+          generic #mail-0:face @154,264,748,57 hov
+           generic @154,264,708,57 hov
+            generic @154,264,708,57 hov
+             text @170,276,676,16 t="Mina Park" hov
+             text @170,296,676,13 t="The draft of the spring plan is ready"
+           generic @862,264,40,57
+            generic @862,276.5,32,32
+             button #mail-0:menu @862,276.5,32,32 lb="Actions for Mina Park" tab
+              image @871,285.5,14,14 deco
+         listitem #mail-1 @306,321,748,57 lb="Studio booking" tab
+          generic @306,321,0,57 dis
+           button #mail-1:start:0 @306,321,0,57 lb="Pin" dis
+            image @297,332,18,18 deco dis
+            text @297.6,354,16.81,13 t="Pin" dis
+          generic @1054,321,0,57 dis
+           button #mail-1:end:0 @1054,321,0,57 lb="Flag" dis
+            image @1045,332,18,18 deco dis
+            text @1042.66,354,22.68,13 t="Flag" dis
+           button #mail-1:end:1 @1054,321,0,57 lb="Delete" dis
+            image @1045,332,18,18 deco dis
+            text @1036.62,354,34.75,13 t="Delete" dis
+          generic #mail-1:face @306,321,748,57
+           generic @306,321,708,57
+            generic @306,321,708,57
+             text @322,333,676,16 t="Studio booking"
+             text @322,353,676,13 t="Room 4 is yours on Thursday"
+           generic @1014,321,40,57
+            generic @1014,333.5,32,32
+             button #mail-1:menu @1014,333.5,32,32 lb="Actions for Studio booking" tab
+              image @1023,342.5,14,14 deco
+         listitem #mail-2 @306,378,748,57 lb="Jonas Weber" foc tab
+          generic @306,378,76,57
+           button #mail-2:start:0 @306,378,76,57 lb="Pin" tab
+            image @335,389,18,18 deco
+            text @335.6,411,16.81,13 t="Pin"
+          generic @1054,378,0,57 dis
+           button #mail-2:end:0 @1054,378,0,57 lb="Flag" dis
+            image @1045,389,18,18 deco dis
+            text @1042.66,411,22.68,13 t="Flag" dis
+           button #mail-2:end:1 @1054,378,0,57 lb="Delete" dis
+            image @1045,389,18,18 deco dis
+            text @1036.62,411,34.75,13 t="Delete" dis
+          generic #mail-2:face @382,378,748,57
+           generic @382,378,708,57
+            generic @382,378,708,57
+             text @398,390,676,16 t="Jonas Weber"
+             text @398,410,676,13 t="Photos from the site visit"
+           generic @1090,378,40,57
+            generic @1090,390.5,32,32
+             button #mail-2:menu @1090,390.5,32,32 lb="Actions for Jonas Weber" tab
+              image @1099,399.5,14,14 deco
+         listitem #mail-3 @306,435,748,57 lb="Accounts" tab
+          generic @306,435,0,57 dis
+           button #mail-3:start:0 @306,435,0,57 lb="Pin" dis
+            image @297,446,18,18 deco dis
+            text @297.6,468,16.81,13 t="Pin" dis
+          generic @1054,435,0,57 dis
+           button #mail-3:end:0 @1054,435,0,57 lb="Flag" dis
+            image @1045,446,18,18 deco dis
+            text @1042.66,468,22.68,13 t="Flag" dis
+           button #mail-3:end:1 @1054,435,0,57 lb="Delete" dis
+            image @1045,446,18,18 deco dis
+            text @1036.62,468,34.75,13 t="Delete" dis
+          generic #mail-3:face @306,435,748,57
+           generic @306,435,708,57
+            generic @306,435,708,57
+             text @322,447,676,16 t="Accounts"
+             text @322,467,676,13 t="Invoice 1042 was paid"
+           generic @1014,435,40,57
+            generic @1014,447.5,32,32
+             button #mail-3:menu @1014,447.5,32,32 lb="Actions for Accounts" tab
+              image @1023,456.5,14,14 deco
+        text #swipe-actions-note @301,509,758,18 t="Swipe a row either way."
+        generic @301,539,758,32
+         button #mail-restore @301,539,89.34,32 lb="Restore all" tab
+          text @313,547,65.34,16 t="Restore all"
+      generic #swipe-actions-main:code @301,583,758,36
+       button #swipe-actions-main:code:header @301,583,758,36 lb="Code" tab
+        image #swipe-actions-main:code:header:chevron @313,594,14,14 deco
+        text @335,593,712,16 t="Code"
+       generic #swipe-actions-main:code:wrap @301,619,758,0

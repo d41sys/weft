@@ -771,11 +771,6 @@ fn reaction_picker(s: &App, cx: &Cx) -> El<App> {
                 "reaction-picker-row",
                 "On a message",
                 narrow(cx, 320.0)
-                    // Room over the button for the row to grow into.
-                    .pad_edges(weft::Edges {
-                        top: 56.0,
-                        ..weft::Edges::default()
-                    })
                     .child(
                         Text::new("The new build is out. Try it when you can.")
                             .ink(TextInk::Body)

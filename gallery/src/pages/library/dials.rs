@@ -414,7 +414,7 @@ fn compass(s: &App, cx: &Cx) -> El<App> {
         .child(
             Compass::new("tape", "Course", points)
                 .tape(true)
-                .size(stage_w(cx, 340.0))
+                .size(340.0)
                 .bind(&m.tape, |s: &mut App| &mut st(s).tape)
                 .build(cx),
         )

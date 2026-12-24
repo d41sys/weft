@@ -366,6 +366,7 @@ impl<S: 'static> NumberInput<S> {
             .label(self.label.clone())
             .size(self.size)
             .focused(focused)
+            .inner_focus(cx.focus_within(&key) && !cx.is_focused(&field_key))
             .invalid(self.invalid)
             .disabled(self.disabled)
             .gap(t.spacing.s1)

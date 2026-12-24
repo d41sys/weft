@@ -328,7 +328,7 @@ impl<S: 'static> PersonPicker<S> {
 
         let mut shell = InputShell::new()
             .key(box_key.clone())
-            .focused(cx.focus_within(&field_key))
+            .focused(open || cx.focus_within(&field_key))
             .multiline(true)
             .text_inset(0.0)
             .pad_y(nest.pad(1.0));

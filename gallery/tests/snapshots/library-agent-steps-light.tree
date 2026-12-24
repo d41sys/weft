@@ -438,13 +438,14 @@ generic @0,0,1100,900 hov
       generic @301,259,758,274 hov
        generic @301,259,520,274 hov
         group #run @301,259,520,244 lb="Update the price table" hov
-         button #run:head @302,260,518,42 lb="Update the price table 2/4" tab
-          generic @318,272,18,18
-           generic #run:overall:failed @320,274,14,14
-            image @320,274,14,14 deco
-          text @348,272,400.6,18 t="Update the price table"
-          text @760.6,273,17.4,16 t="2/4"
-          image @790,274,14,14 deco
+         generic @302,260,518,42
+          button #run:head @306,264,510,34 lb="Update the price table 2/4" tab
+           generic @318,272,18,18
+            generic #run:overall:failed @320,274,14,14
+             image @320,274,14,14 deco
+           text @348,272,400.6,18 t="Update the price table"
+           text @760.6,273,17.4,16 t="2/4"
+           image @790,274,14,14 deco
          generic #run:body:wrap @302,302,518,200 hov
           list #run:body:body @302,302,518,200 hov
            listitem #run:0 @318,302,486,50 lb="Read the pricing config"

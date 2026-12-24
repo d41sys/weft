@@ -175,14 +175,17 @@ impl<S: 'static> ExpandingSearch<S> {
                     }
                 });
         }
+        let clear_key = format!("{key}:clear");
         let mut shell = InputShell::new()
             .focused(cx.focus_within(&key))
+            // The clear button shows its own ring.
+            .inner_focus(cx.focus_within(&clear_key))
             .size(size)
             .leading_icon(Builtin::Search)
             .child(field);
         if let (Some(set), false) = (set, self.model.text.is_empty()) {
             shell = shell.trailing(
-                IconButton::new(format!("{key}:clear"), self.labels.clear, Builtin::Close)
+                IconButton::new(clear_key, self.labels.clear, Builtin::Close)
                     .size(size.action())
                     .tone(Tone::Neutral)
                     .on_press(move |s, a| {

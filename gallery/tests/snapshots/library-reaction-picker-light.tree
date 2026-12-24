@@ -251,8 +251,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,408
-    generic #page-reaction-picker @280,68,800,392
+   generic @272,60,816,352
+    generic #page-reaction-picker @280,68,800,336
      generic @280,68,800,92
       heading @280,68,800,34 t="ReactionPicker"
       text @280,110,800,22 t="A row of emoji that grows from its button."
@@ -260,39 +260,39 @@ generic @0,0,1100,900
        generic @280,140,61.17,20
         text @289,143.5,43.17,13 t="Choices"
        text @349.17,142,163.2,16 t="weft_kit::ReactionPicker"
-     generic #reaction-picker-row @280,184,800,276
+     generic #reaction-picker-row @280,184,800,220
       generic @301,205,758,22
        heading @301,205,758,22 t="On a message"
-      generic @301,239,758,152
-       generic @301,239,320,152
-        text @301,295,320,18 t="The new build is out. Try it when you can."
-        generic @301,325,320,36
-         generic #react @301,325,36,36
-          button #react:trigger @301,325,36,36 lb="React" tab
-           image @311,335,16,16 deco
-        text #reaction-picker-note @301,373,320,18 t="No reaction yet."
-      generic #reaction-picker-row:code @301,403,758,36
-       button #reaction-picker-row:code:header @301,403,758,36 lb="Code" tab
-        image #reaction-picker-row:code:header:chevron @313,414,14,14 deco
-        text @335,413,712,16 t="Code"
-       generic #reaction-picker-row:code:wrap @301,439,758,0
- dialog #react:popup @301,273,236,46 lb="React" ovl side="top"
-  toolbar #react:row @306,278,226,36 lb="React"
-   button #react:react:0 @306,278,36,36 lb="Agree" ck=false
-    generic #react:face:0 @311.5,284.5,25,23
-     text @311.5,284.5,25,23 t="👍"
-   button #react:react:1 @344,278,36,36 lb="Love" ck=false
-    generic #react:face:1 @348,280.74,28,25.76
-     text @348,280.74,28,25.76 t="❤️"
-   button #react:react:2 @382,278,36,36 lb="Celebrate" ck=false foc tab
-    generic #react:face:2 @383.75,274.6,32.5,29.9
-     text @383.75,274.6,32.5,29.9 t="🎉"
-   button #react:react:3 @420,278,36,36 lb="Laugh" ck=false
-    generic #react:face:3 @424,280.74,28,25.76
-     text @424,280.74,28,25.76 t="😄"
-   button #react:react:4 @458,278,36,36 lb="Unsure" ck=false
-    generic #react:face:4 @463.5,284.5,25,23
-     text @463.5,284.5,25,23 t="🤔"
-   button #react:react:5 @496,278,36,36 lb="Looking" ck=false
-    generic #react:face:5 @501.5,284.5,25,23
-     text @501.5,284.5,25,23 t="👀"
+      generic @301,239,758,96
+       generic @301,239,320,96
+        text @301,239,320,18 t="The new build is out. Try it when you can."
+        generic @301,269,320,36
+         generic #react @301,269,36,36
+          button #react:trigger @301,269,36,36 lb="React" tab
+           image @311,279,16,16 deco
+        text #reaction-picker-note @301,317,320,18 t="No reaction yet."
+      generic #reaction-picker-row:code @301,347,758,36
+       button #reaction-picker-row:code:header @301,347,758,36 lb="Code" tab
+        image #reaction-picker-row:code:header:chevron @313,358,14,14 deco
+        text @335,357,712,16 t="Code"
+       generic #reaction-picker-row:code:wrap @301,383,758,0
+ dialog #react:popup @301,309,236,46 lb="React" ovl side="bottom"
+  toolbar #react:row @306,314,226,36 lb="React"
+   button #react:react:0 @306,314,36,36 lb="Agree" ck=false
+    generic #react:face:0 @311.5,320.5,25,23
+     text @311.5,320.5,25,23 t="👍"
+   button #react:react:1 @344,314,36,36 lb="Love" ck=false
+    generic #react:face:1 @349.5,320.5,25,23
+     text @349.5,320.5,25,23 t="❤️"
+   button #react:react:2 @382,314,36,36 lb="Celebrate" ck=false foc tab
+    generic #react:face:2 @387.5,320.5,25,23
+     text @387.5,320.5,25,23 t="🎉"
+   button #react:react:3 @420,314,36,36 lb="Laugh" ck=false
+    generic #react:face:3 @425.5,320.5,25,23
+     text @425.5,320.5,25,23 t="😄"
+   button #react:react:4 @458,314,36,36 lb="Unsure" ck=false
+    generic #react:face:4 @463.5,320.5,25,23
+     text @463.5,320.5,25,23 t="🤔"
+   button #react:react:5 @496,314,36,36 lb="Looking" ck=false
+    generic #react:face:5 @501.5,320.5,25,23
+     text @501.5,320.5,25,23 t="👀"

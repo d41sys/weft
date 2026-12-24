@@ -483,8 +483,9 @@ generic @0,0,1100,900 hov
               text @625.71,376,78.94,16 t="Always allow"
              button #approval:once @720.65,370,83.35,28 lb="Allow once" tab
               text @728.65,376,67.35,16 t="Allow once"
-        button #ask-again @301,427,758,28 lb="Ask again" tab
-         text @649.95,433,60.09,16 t="Ask again"
+        generic @301,427,758,28
+         button #ask-again @301,427,76.09,28 lb="Ask again" tab
+          text @309,433,60.09,16 t="Ask again"
         text #approval-card-note @301,467,758,18 t="Waiting for an answer"
       generic #sf-approval:code @301,497,758,36
        button #sf-approval:code:header @301,497,758,36 lb="Code" tab

@@ -235,7 +235,7 @@ generic @0,0,1100,900 hov
           generic @302,248,756,240
          generic @302,233,756,240
           generic @302,233,756,240
-           text @580.86,338,198.28,30 t="Above the valley"
+           text @580.86,257,198.28,30 t="Above the valley"
          generic @302,221,756,240
           image @302,221,756,240
          generic @302,212,756,240

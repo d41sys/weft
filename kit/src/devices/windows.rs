@@ -3,12 +3,15 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, ColorExt, Cx, El, Family, Justify, Key, Nav, Role, Theme, col, el, icon,
-    rich, row, span, text,
+    Act, Align, Builtin, ColorExt, Cx, Direction, El, Family, Justify, Key, Nav, Role, Theme, col,
+    el, icon, rich, row, span, text,
 };
 
 use crate::devices::{clean_scale, framed};
-use crate::look::{Action, Handler, hover, hover_surface, pressable, quick, scaled};
+use crate::look::{
+    Action, Handler, Press, Pressing, held, held_surface, hover, hover_surface, pressable, quick,
+    scaled,
+};
 
 /// Where a window's controls sit and how they look: the three ways desktops draw them. They are
 /// for show.
@@ -255,6 +258,8 @@ impl<S: 'static> TerminalFrame<S> {
             .pad(14.0)
             .fill(t.colors.sunken.mix(t.colors.page, 0.5))
             .family(Family::Mono)
+            // Code and what a shell says read left to right in every language.
+            .dir(Direction::Ltr)
             .child(self.content);
         window(
             t,
@@ -332,8 +337,8 @@ impl<S: 'static> EditorFrame<S> {
         self
     }
 
-    /// Numbers `count` lines beside the content. They sit 20 px apart, so give the content
-    /// lines of that height.
+    /// Numbers `count` lines beside the content. They sit 20 px apart (more with a larger text
+    /// scale), so give the content lines of that height.
     pub fn line_numbers(mut self, count: usize) -> Self {
         self.lines = count.min(999);
         self
@@ -361,7 +366,14 @@ impl<S: 'static> EditorFrame<S> {
                 .child(strip.fill(c.sunken).h(34.0))
                 .child(line_under(t));
         }
-        let mut code = row().w_full().grow(1.0).min_h(0.0).clip().pad_xy(0.0, 10.0);
+        // Code reads left to right in every language.
+        let mut code = row()
+            .w_full()
+            .grow(1.0)
+            .min_h(0.0)
+            .clip()
+            .pad_xy(0.0, 10.0)
+            .dir(Direction::Ltr);
         if self.lines > 0 {
             let mut gutter = col()
                 .w(46.0)
@@ -371,7 +383,7 @@ impl<S: 'static> EditorFrame<S> {
                 .a11y_hidden(true);
             for n in 1..=self.lines {
                 gutter = gutter.child(
-                    col().h(20.0).justify(Justify::Center).child(
+                    col().h(scaled(t, 20.0)).justify(Justify::Center).child(
                         rich([span(n.to_string()).tabular_nums()])
                             .family(Family::Mono)
                             .font_size(t.text.xs.size)
@@ -519,6 +531,7 @@ fn tab_strip<S: 'static>(
             } else {
                 hover(t)
             })
+            .pressed_fill(if on { held_surface(t, c.page) } else { held(t) })
             .animate(quick(t))
             .child(
                 text(tab.title.clone())
@@ -657,6 +670,8 @@ impl<S: 'static> BrowserFrame<S> {
                     .role(Role::Button)
                     .label(name)
                     .hover_fill(hover(t))
+                    .pressed_fill(held(t))
+                    .press(t, Press::Compact)
                     .on_press_with(move |s, a| f(s, a)),
                 None => face.a11y_hidden(true),
             }

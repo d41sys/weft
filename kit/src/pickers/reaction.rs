@@ -55,7 +55,7 @@ impl ReactionPickerModel {
     }
 }
 
-/// A button that opens a row of emoji over it. The row grows out of the button; the emoji under
+/// A button that opens a row of emoji under it. The row grows out of the button; the emoji under
 /// the pointer or the focus lifts, and its neighbours a little. Left, Right, Home and End walk
 /// the row, Enter or Space takes one, and Escape closes.
 pub struct ReactionPicker<S> {
@@ -176,11 +176,8 @@ impl<S: 'static> ReactionPicker<S> {
             let key = key.clone();
             move |i: usize| format!("{key}:react:{i}")
         };
-        // The one lifted: under the pointer, else under the keyboard.
-        let lifted = self
-            .model
-            .hover
-            .or_else(|| (cx.focus_visible() && cx.is_focused(&item_key(active))).then_some(active));
+        // The one under the pointer is lifted. Under the keyboard it stays in its focus ring.
+        let lifted = self.model.hover;
         let keys = item_key.clone();
         let mut line = row()
             .key(format!("{key}:row"))
@@ -238,7 +235,7 @@ impl<S: 'static> ReactionPicker<S> {
                 .press(t, Press::Compact)
                 .enter(
                     Transition::fade(Motion::spring_bouncy(0.22, 0.2).delay(delay))
-                        .offset(0.0, 10.0)
+                        .offset(0.0, -10.0)
                         .scale(0.3),
                 )
                 .on_hover_with(move |s, _, over| {
@@ -279,13 +276,13 @@ impl<S: 'static> ReactionPicker<S> {
                 .anchor(anchor)
                 .placement(
                     Placement::default()
-                        .side(Side::Top)
+                        .side(Side::Bottom)
                         .cross(Cross::Start)
-                        .gap(6.0),
+                        .gap(4.0),
                 )
                 .radius(t.radii.pill)
                 .pad(crate::look::Inset::GAP)
-                .transform_origin(0.1, 1.0)
+                .transform_origin(0.1, 0.0)
                 .enter(Transition::fade(Motion::spring_bouncy(0.24, 0.12)).scale(0.5))
                 .exit(popover_exit(t))
                 .press_through(true)

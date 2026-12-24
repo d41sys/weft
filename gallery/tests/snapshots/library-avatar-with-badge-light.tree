@@ -257,39 +257,44 @@ generic @0,0,1100,900 hov
        heading @301,205,758,22 t="Marks on the corners"
       generic @301,239,758,56
        generic @301,239,758,56
-        generic @301,239,56,56
+        generic #ada @301,239,56,56
          image @301,239,56,56 lb="Ada Lovelace"
           image @301,239,56,56 deco trim_end=1 trim_start=0
           image @301,239,56,56 deco trim_end=1 trim_start=0
           image @301,239,56,56 deco trim_end=1 trim_start=0
           image @301,239,56,56 deco trim_end=1 trim_start=0
-         generic #ada:spot-te @341,235,20,20
-          text @343,237,16,16 lb="3 new"
-           text @347.52,238.5,6.96,13 t="3"
-         generic #ada:spot-be @347,285,14,14
-          image @349,287,10,10 lb="Online"
-        generic @373,239,56,56
+         generic @340.6,239,16.4,16.4
+          generic #ada:spot-te @338.8,237.2,20,20
+           text @340.8,239.2,16,16 lb="3 new"
+            text @345.32,240.7,6.96,13 t="3"
+         generic @340.6,278.6,16.4,16.4
+          generic #ada:spot-be @341.8,279.8,14,14
+           image @343.8,281.8,10,10 lb="Online"
+        generic #grace @373,239,56,56
          image @373,239,56,56 lb="Grace Hopper"
           image @373,239,56,56 deco trim_end=1 trim_start=0
           image @373,239,56,56 deco trim_end=1 trim_start=0
           image @373,239,56,56 deco trim_end=1 trim_start=0
           image @373,239,56,56 deco trim_end=1 trim_start=0
-         generic #grace:spot-be @413,279,20,20
-          image #spot-verified @415,281,16,16 lb="Verified" tip="Verified"
-           image @415,281,16,16 deco trim_end=1 trim_start=0
-           generic @417.88,283.88,10.24,10.24
-            image #spot-verified:check @417.88,283.88,10.24,10.24 deco trim_end=1 trim_start=0
-        generic @445,239,56,56
+         generic @412.6,278.6,16.4,16.4
+          generic #grace:spot-be @410.8,276.8,20,20
+           image #spot-verified @412.8,278.8,16,16 lb="Verified" tip="Verified"
+            image @412.8,278.8,16,16 deco trim_end=1 trim_start=0
+            generic @415.68,281.68,10.24,10.24
+             image #spot-verified:check @415.68,281.68,10.24,10.24 deco trim_end=1 trim_start=0
+        generic #ken @445,239,56,56
          image @445,239,56,56 lb="Ken"
           generic @445,239,56,56
            text @459.93,254.5,26.15,25 t="KE"
-         generic #ken:spot-bs @441,271,28,28
-          image #spot-level @443,273,24,24 lb="Level 7"
-           image @443,273,24,24 deco trim_end=1 trim_start=0
-           generic @443,273,24,24
-            text @452.16,280,5.68,10 t="7"
-         generic #ken:spot-te @491,235,14,14
-          image @493,237,10,10 lb="Online"
+         generic @445,278.6,16.4,16.4
+          generic #ken:spot-bs @439.2,272.8,28,28
+           image #spot-level @441.2,274.8,24,24 lb="Level 7"
+            image @441.2,274.8,24,24 deco trim_end=1 trim_start=0
+            generic @441.2,274.8,24,24
+             text @450.36,281.8,5.68,10 t="7"
+         generic @484.6,239,16.4,16.4
+          generic #ken:spot-te @485.8,240.2,14,14
+           image @487.8,242.2,10,10 lb="Online"
       generic #spots:code @301,307,758,36 hov
        button #spots:code:header @301,307,758,36 lb="Code" hov tab
         image #spots:code:header:chevron @313,318,14,14 deco

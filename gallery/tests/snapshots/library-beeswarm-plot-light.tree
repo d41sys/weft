@@ -214,8 +214,8 @@ generic @0,0,1100,820
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,748 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,519.6
-    generic #page-beeswarm-plot @280,68,800,503.6
+   generic @272,60,816,527.3
+    generic #page-beeswarm-plot @280,68,800,511.3
      generic @280,68,800,92
       heading @280,68,800,34 t="BeeswarmPlot"
       text @280,110,800,22 t="Every value as a dot of its own."
@@ -223,65 +223,65 @@ generic @0,0,1100,820
        generic @280,140,53.8,20
         text @289,143.5,35.8,13 t="Charts"
        text @341.8,142,149.6,16 t="weft_kit::BeeswarmPlot"
-     generic #beeswarm-plot @280,184,800,387.6
+     generic #beeswarm-plot @280,184,800,395.3
       generic @301,205,758,42
        heading @301,205,758,22 t="Point at it, or walk it with the arrow keys"
        text @301,229,758,18 t="Every value as a dot of its own."
-      generic @301,259,758,243.6
-       group #beeswarm-plot-demo @301,259,758,243.6 lb="Reading time"
-        generic @301,259,758,243.6
-         generic @301,259,758,243.6
-          generic @301,259,758,220
-           generic @301,259,22,220
-            generic @301,468,14,22
-             text @308.01,472.5,6.99,13 t="0"
-            generic @301,413,14,22
-             text @301.01,417.5,13.99,13 t="20"
-            generic @301,358,14,22
-             text @301.01,362.5,13.99,13 t="40"
-            generic @301,303,14,22
-             text @301.01,307.5,13.99,13 t="60"
-            generic @301,248,14,22
-             text @301.01,252.5,13.99,13 t="80"
-           image #beeswarm-plot-demo:plot @323,259,736,220 lb="Reading time: East, 35.5 (18.5–60)" foc tab
-            generic @323,478,736,1
-            generic @323,424,736,1
-            generic @323,369,736,1
-            generic @323,314,736,1
-            generic @323,259,736,1
-            generic #beeswarm-plot-demo:swarm:0 @343.66,259,142.67,220
-             image @343.66,259,142.67,220 deco trim_end=1 trim_start=0
-             generic @399,384.5,32,2
-            generic #beeswarm-plot-demo:swarm:1 @539.62,259,118.76,220
-             image @539.62,259,118.76,220 deco trim_end=1 trim_start=0
-             generic @583,380.38,32,2
-            generic #beeswarm-plot-demo:swarm:2 @702.05,259,161.9,220
-             image @702.05,259,161.9,220 deco trim_end=1 trim_start=0
-             generic @767,369.92,32,2
-            generic #beeswarm-plot-demo:swarm:3 @902.07,259,129.86,220
-             image @902.07,259,129.86,220 deco trim_end=1 trim_start=0
-             generic @951,329.23,32,2
-            generic #beeswarm-plot-demo:mark:0 @343.66,343.17,142.67,82.45
-            generic #beeswarm-plot-demo:mark:1 @539.62,311,118.76,120.13
-            generic #beeswarm-plot-demo:mark:2 @702.05,284.88,161.9,164.13
-            generic #beeswarm-plot-demo:mark:3 @902.07,278.55,129.86,124.52
-            generic #beeswarm-plot-demo:at @539.62,311,118.76,120.13
-          generic @301,485,758,17.6
-           generic @301,485,22,17.6
-           generic @323,485,736,17.6
-            generic @355,485,120,13
-             text @400.12,485,29.75,13 t="North"
-            generic @539,485,120,13
-             text @587.71,485,22.58,13 t="East"
-            generic @723,485,120,13
-             text @767.64,485,30.72,13 t="South"
-            generic @907,485,120,13
-             text @953.82,485,26.35,13 t="West"
-      generic #beeswarm-plot:code @301,514.6,758,36
-       button #beeswarm-plot:code:header @301,514.6,758,36 lb="Code" tab
-        image #beeswarm-plot:code:header:chevron @313,525.6,14,14 deco
-        text @335,524.6,712,16 t="Code"
-       generic #beeswarm-plot:code:wrap @301,550.6,758,0
- generic #beeswarm-plot-demo:card @541.08,263,115.84,42 ovl side="top"
-  text @550.08,269,97.84,13 t="East"
-  text @550.08,283,97.84,16 t="35.5 (18.5–60)"
+      generic @301,259,758,251.3
+       group #beeswarm-plot-demo @301,259,758,251.3 lb="Reading time"
+        generic @301,259,758,251.3
+         generic @301,259,758,251.3
+          generic @301,266.7,758,220
+           generic @301,266.7,22,220
+            generic @301,475.7,14,22
+             text @308.01,480.2,6.99,13 t="0"
+            generic @301,420.7,14,22
+             text @301.01,425.2,13.99,13 t="20"
+            generic @301,365.7,14,22
+             text @301.01,370.2,13.99,13 t="40"
+            generic @301,310.7,14,22
+             text @301.01,315.2,13.99,13 t="60"
+            generic @301,255.7,14,22
+             text @301.01,260.2,13.99,13 t="80"
+           image #beeswarm-plot-demo:plot @323,266.7,736,220 lb="Reading time: East, 35.5 (18.5–60)" foc tab
+            generic @323,485.7,736,1
+            generic @323,431.7,736,1
+            generic @323,376.7,736,1
+            generic @323,321.7,736,1
+            generic @323,266.7,736,1
+            generic #beeswarm-plot-demo:swarm:0 @343.66,266.7,142.67,220
+             image @343.66,266.7,142.67,220 deco trim_end=1 trim_start=0
+             generic @399,392.2,32,2
+            generic #beeswarm-plot-demo:swarm:1 @539.62,266.7,118.76,220
+             image @539.62,266.7,118.76,220 deco trim_end=1 trim_start=0
+             generic @583,388.08,32,2
+            generic #beeswarm-plot-demo:swarm:2 @702.05,266.7,161.9,220
+             image @702.05,266.7,161.9,220 deco trim_end=1 trim_start=0
+             generic @767,377.63,32,2
+            generic #beeswarm-plot-demo:swarm:3 @902.07,266.7,129.86,220
+             image @902.07,266.7,129.86,220 deco trim_end=1 trim_start=0
+             generic @951,336.93,32,2
+            generic #beeswarm-plot-demo:mark:0 @343.66,350.88,142.67,82.45
+            generic #beeswarm-plot-demo:mark:1 @539.62,318.7,118.76,120.13
+            generic #beeswarm-plot-demo:mark:2 @702.05,292.58,161.9,164.13
+            generic #beeswarm-plot-demo:mark:3 @902.07,286.25,129.86,124.52
+            generic #beeswarm-plot-demo:at @539.62,318.7,118.76,120.13
+          generic @301,492.7,758,17.6
+           generic @301,492.7,22,17.6
+           generic @323,492.7,736,17.6
+            generic @323,492.7,184,13
+             text @400.12,492.7,29.75,13 t="North"
+            generic @507,492.7,184,13
+             text @587.71,492.7,22.58,13 t="East"
+            generic @691,492.7,184,13
+             text @767.64,492.7,30.72,13 t="South"
+            generic @875,492.7,184,13
+             text @953.82,492.7,26.35,13 t="West"
+      generic #beeswarm-plot:code @301,522.3,758,36
+       button #beeswarm-plot:code:header @301,522.3,758,36 lb="Code" tab
+        image #beeswarm-plot:code:header:chevron @313,533.3,14,14 deco
+        text @335,532.3,712,16 t="Code"
+       generic #beeswarm-plot:code:wrap @301,558.3,758,0
+ generic #beeswarm-plot-demo:card @666.38,396.83,115.84,42 ovl side="right"
+  text @675.38,402.83,97.84,13 t="East"
+  text @675.38,416.83,97.84,16 t="35.5 (18.5–60)"

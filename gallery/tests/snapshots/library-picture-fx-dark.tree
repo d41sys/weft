@@ -190,8 +190,8 @@ generic @0,0,1100,1400
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,1328 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,931
-    generic #page-picture-fx @280,68,800,915
+   generic @272,60,816,925
+    generic #page-picture-fx @280,68,800,909
      generic @280,68,800,92
       heading @280,68,800,34 t="PictureFx"
       text @280,110,800,22 t="What it holds seen another way: halftone, dither, ribbed glass, an old screen."
@@ -199,102 +199,101 @@ generic @0,0,1100,1400
        generic @280,140,56.03,20
         text @289,143.5,38.03,13 t="Effects"
        text @344.03,142,129.2,16 t="weft_kit::PictureFx"
-     generic #picture-fx-basic @280,184,800,799
+     generic #picture-fx-basic @280,184,800,793
       generic @301,205,758,42
        heading @301,205,758,22 t="Another look at what it holds"
        text @301,229,758,18 t="Photos, video or a whole card, seen through a shader."
-      generic @301,259,758,625
-       generic @301,259,758,625
-        generic #picture-fx-demo @301,259,758,240
-         generic @301,259,758,240
+      generic @301,259,758,619
+       generic @301,259,758,619
+        generic @301,259,758,240
+         generic #picture-fx-demo @301,259,758,240
           generic @301,259,758,240
            generic #scene @301,259,758,240
             generic #scene:picture @301,259,758,240
-          generic @329,409,194.89,35
-           text @329,409,194.89,35 t="Harbour, 6 am"
+         text @317,454,143.05,29 t="Harbour, 6 am"
         switch #picture-fx-play @301,515,758,20 lb="Playing" ck=false tab
          generic @301,515,36,20
           generic #picture-fx-play:pre @304,525,0,0
           generic #picture-fx-play:knob @304,518,14,14
           generic #picture-fx-play:post @318,525,16,0
          text @345,516,51.04,18 t="Playing"
-        generic @301,551,758,333
-         radio #picture-fx-look-0 @301,551,150,103 lb="Pixels" ck=false tab
+        generic @301,551,758,327
+         radio #picture-fx-look-0 @301,551,150,101 lb="Pixels" ck=false tab
           generic @301,551,150,84
            generic #face-Pixels @302,552,148,84
             generic @302,552,148,84
              generic #scene-Pixels @302,552,148,84
               generic #scene-Pixels:picture @302,552,148,84
-          text @301,639,150,15 t="Pixels"
-         radio #picture-fx-look-1 @463,551,150,103 lb="Halftone" ck tab
+          text @301,639,150,13 t="Pixels"
+         radio #picture-fx-look-1 @463,551,150,101 lb="Halftone" ck tab
           generic @463,551,150,84
            generic #face-Halftone @465,553,146,84
             generic @465,553,146,84
              generic #scene-Halftone @465,553,146,84
               generic #scene-Halftone:picture @465,553,146,84
-          text @463,639,150,15 t="Halftone"
-         radio #picture-fx-look-2 @625,551,150,103 lb="Dither" ck=false tab
+          text @463,639,150,13 t="Halftone"
+         radio #picture-fx-look-2 @625,551,150,101 lb="Dither" ck=false tab
           generic @625,551,150,84
            generic #face-Dither @626,552,148,84
             generic @626,552,148,84
              generic #scene-Dither @626,552,148,84
               generic #scene-Dither:picture @626,552,148,84
-          text @625,639,150,15 t="Dither"
-         radio #picture-fx-look-3 @787,551,150,103 lb="Split" ck=false tab
+          text @625,639,150,13 t="Dither"
+         radio #picture-fx-look-3 @787,551,150,101 lb="Split" ck=false tab
           generic @787,551,150,84
            generic #face-Split @788,552,148,84
             generic @788,552,148,84
              generic #scene-Split @788,552,148,84
               generic #scene-Split:picture @788,552,148,84
-          text @787,639,150,15 t="Split"
-         radio #picture-fx-look-4 @301,666,150,103 lb="Tube" ck=false tab
-          generic @301,666,150,84
-           generic #face-Tube @302,667,148,84
-            generic @302,667,148,84
-             generic #scene-Tube @302,667,148,84
-              generic #scene-Tube:picture @302,667,148,84
-          text @301,754,150,15 t="Tube"
-         radio #picture-fx-look-5 @463,666,150,103 lb="Duotone" ck=false tab
-          generic @463,666,150,84
-           generic #face-Duotone @464,667,148,84
-            generic @464,667,148,84
-             generic #scene-Duotone @464,667,148,84
-              generic #scene-Duotone:picture @464,667,148,84
-          text @463,754,150,15 t="Duotone"
-         radio #picture-fx-look-6 @625,666,150,103 lb="Poster" ck=false tab
-          generic @625,666,150,84
-           generic #face-Poster @626,667,148,84
-            generic @626,667,148,84
-             generic #scene-Poster @626,667,148,84
-              generic #scene-Poster:picture @626,667,148,84
-          text @625,754,150,15 t="Poster"
-         radio #picture-fx-look-7 @787,666,150,103 lb="Lines" ck=false tab
-          generic @787,666,150,84
-           generic #face-Lines @788,667,148,84
-            generic @788,667,148,84
-             generic #scene-Lines @788,667,148,84
-              generic #scene-Lines:picture @788,667,148,84
-          text @787,754,150,15 t="Lines"
-         radio #picture-fx-look-8 @301,781,150,103 lb="Ribbed" ck=false tab
-          generic @301,781,150,84
-           generic #face-Ribbed @302,782,148,84
-            generic @302,782,148,84
-             generic #scene-Ribbed @302,782,148,84
-              generic #scene-Ribbed:picture @302,782,148,84
-          text @301,869,150,15 t="Ribbed"
-         radio #picture-fx-look-9 @463,781,150,103 lb="Water" ck=false tab
-          generic @463,781,150,84
-           generic #face-Water @464,782,148,84
-            generic @464,782,148,84
-             generic #scene-Water @464,782,148,84
-              generic #scene-Water:picture @464,782,148,84
-          text @463,869,150,15 t="Water"
-      generic @301,896,758,18
-       generic @301,896,758,18
-        text @301,896,6.06,18 t="•"
-        text @315.06,896,743.94,18 t="What is inside is still laid out, pressed and read aloud as it was."
-      generic #picture-fx-basic:code @301,926,758,36
-       button #picture-fx-basic:code:header @301,926,758,36 lb="Code" tab
-        image #picture-fx-basic:code:header:chevron @313,937,14,14 deco
-        text @335,936,712,16 t="Code"
-       generic #picture-fx-basic:code:wrap @301,962,758,0
+          text @787,639,150,13 t="Split"
+         radio #picture-fx-look-4 @301,664,150,101 lb="Tube" ck=false tab
+          generic @301,664,150,84
+           generic #face-Tube @302,665,148,84
+            generic @302,665,148,84
+             generic #scene-Tube @302,665,148,84
+              generic #scene-Tube:picture @302,665,148,84
+          text @301,752,150,13 t="Tube"
+         radio #picture-fx-look-5 @463,664,150,101 lb="Duotone" ck=false tab
+          generic @463,664,150,84
+           generic #face-Duotone @464,665,148,84
+            generic @464,665,148,84
+             generic #scene-Duotone @464,665,148,84
+              generic #scene-Duotone:picture @464,665,148,84
+          text @463,752,150,13 t="Duotone"
+         radio #picture-fx-look-6 @625,664,150,101 lb="Poster" ck=false tab
+          generic @625,664,150,84
+           generic #face-Poster @626,665,148,84
+            generic @626,665,148,84
+             generic #scene-Poster @626,665,148,84
+              generic #scene-Poster:picture @626,665,148,84
+          text @625,752,150,13 t="Poster"
+         radio #picture-fx-look-7 @787,664,150,101 lb="Lines" ck=false tab
+          generic @787,664,150,84
+           generic #face-Lines @788,665,148,84
+            generic @788,665,148,84
+             generic #scene-Lines @788,665,148,84
+              generic #scene-Lines:picture @788,665,148,84
+          text @787,752,150,13 t="Lines"
+         radio #picture-fx-look-8 @301,777,150,101 lb="Ribbed" ck=false tab
+          generic @301,777,150,84
+           generic #face-Ribbed @302,778,148,84
+            generic @302,778,148,84
+             generic #scene-Ribbed @302,778,148,84
+              generic #scene-Ribbed:picture @302,778,148,84
+          text @301,865,150,13 t="Ribbed"
+         radio #picture-fx-look-9 @463,777,150,101 lb="Water" ck=false tab
+          generic @463,777,150,84
+           generic #face-Water @464,778,148,84
+            generic @464,778,148,84
+             generic #scene-Water @464,778,148,84
+              generic #scene-Water:picture @464,778,148,84
+          text @463,865,150,13 t="Water"
+      generic @301,890,758,18
+       generic @301,890,758,18
+        text @301,890,6.06,18 t="•"
+        text @315.06,890,743.94,18 t="What is inside is still laid out, pressed and read aloud as it was."
+      generic #picture-fx-basic:code @301,920,758,36
+       button #picture-fx-basic:code:header @301,920,758,36 lb="Code" tab
+        image #picture-fx-basic:code:header:chevron @313,931,14,14 deco
+        text @335,930,712,16 t="Code"
+       generic #picture-fx-basic:code:wrap @301,956,758,0

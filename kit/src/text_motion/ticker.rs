@@ -3,7 +3,7 @@
 use weft::{Align, Cursor, Cx, El, Key, ListKind, Role, el};
 
 use super::face::{Face, face_options, words};
-use crate::look::{Travel, eased_width, switch_in};
+use crate::look::{Travel, eased_width, held, hover, switch_in};
 
 /// The words a [`RotatingWord`] says besides its own.
 #[derive(Clone, Debug)]
@@ -160,6 +160,9 @@ impl<S: 'static> RotatingWord<S> {
                 .role(Role::Button)
                 .label(name)
                 .focusable()
+                .focus_ring(t.colors.focus_ring)
+                .hover_fill(hover(t))
+                .pressed_fill(held(t))
                 .cursor(Cursor::Pointer)
                 .on_press(move |s| get(s).toggle())
                 .on_hover_with(move |s, _, on| get(s).held = on);

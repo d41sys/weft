@@ -422,8 +422,8 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,496 hov
-    generic #page-source-stack @280,68,800,480 hov
+   generic @272,60,816,334
+    generic #page-source-stack @280,68,800,318
      generic @280,68,800,92
       heading @280,68,800,34 t="SourceStack"
       text @280,110,800,22 t="The sources of an answer as a stack that lists them."
@@ -431,25 +431,25 @@ generic @0,0,1100,900 hov
        generic @280,140,68.38,20
         text @289,143.5,50.38,13 t="Chat & AI"
        text @356.38,142,142.8,16 t="weft_kit::SourceStack"
-     generic #sf-sources @280,184,800,364 hov
+     generic #sf-sources @280,184,800,202
       generic @301,205,758,42
        heading @301,205,758,22 t="Sources"
        text @301,229,758,18 t="A small stack with its count; pressed, it lists them."
-      generic @301,259,758,220 hov
-       generic @301,259,520,220 hov
+      generic @301,259,758,58
+       generic @301,259,520,58
         generic #sources @301,259,520,28
-         button #sources:trigger @301,259,129.65,28 lb="4 sources" tab
-          generic @310,262,52,22
+         button #sources:trigger @301,259,128.99,28 lb="4 sources" tab
+          generic @310,262,51.33,22
            generic @310,262,22,22
             text @316.86,266.5,8.28,13 t="D"
-           generic @325,262,22,22
-            text @331.66,266.5,8.68,13 t="H"
-           generic @340,262,22,22
-            text @347.55,266.5,6.9,13 t="E"
-          text @370,265,51.65,16 t="4 sources"
+           generic @324.67,262,22,22
+            text @331.33,266.5,8.68,13 t="H"
+           generic @339.33,262,22,22
+            text @346.88,266.5,6.9,13 t="E"
+          text @369.33,265,51.65,16 t="4 sources"
         text #source-stack-note @301,299,520,18 t="Closed"
-      generic #sf-sources:code @301,491,758,36
-       button #sf-sources:code:header @301,491,758,36 lb="Code" tab
-        image #sf-sources:code:header:chevron @313,502,14,14 deco
-        text @335,501,712,16 t="Code"
-       generic #sf-sources:code:wrap @301,527,758,0
+      generic #sf-sources:code @301,329,758,36
+       button #sf-sources:code:header @301,329,758,36 lb="Code" tab
+        image #sf-sources:code:header:chevron @313,340,14,14 deco
+        text @335,339,712,16 t="Code"
+       generic #sf-sources:code:wrap @301,365,758,0

@@ -292,16 +292,16 @@ generic @0,0,1100,820
              generic @967.13,421.58,71.77,13
               text @967.13,421.58,51.78,13 t="New lines"
               text @1024.92,421.58,13.99,13 t="12"
-            generic #sankey-chart-demo:mark:0 @388.4,273,90,152.12
-            generic #sankey-chart-demo:mark:1 @388.4,432.12,90,51.53
-            generic #sankey-chart-demo:mark:2 @388.4,490.65,90,34.35
-            generic #sankey-chart-demo:mark:3 @635,269.5,90,100.6
-            generic #sankey-chart-demo:mark:4 @635,377.1,90,73.61
-            generic #sankey-chart-demo:mark:5 @635,457.71,90,29.44
-            generic #sankey-chart-demo:mark:6 @635,494.15,90,34.35
-            generic #sankey-chart-demo:mark:7 @881.6,364.4,90,44.16
-            generic #sankey-chart-demo:mark:8 @881.6,415.56,90,29.44
-            generic #sankey-chart-demo:at @635,269.5,90,100.6
+            generic #sankey-chart-demo:mark:0 @310.1,273,246.6,152.12
+            generic #sankey-chart-demo:mark:1 @310.1,432.12,246.6,51.53
+            generic #sankey-chart-demo:mark:2 @310.1,490.65,246.6,34.35
+            generic #sankey-chart-demo:mark:3 @556.7,269.5,246.6,100.6
+            generic #sankey-chart-demo:mark:4 @556.7,377.1,246.6,73.61
+            generic #sankey-chart-demo:mark:5 @556.7,457.71,246.6,29.44
+            generic #sankey-chart-demo:mark:6 @556.7,494.15,246.6,34.35
+            generic #sankey-chart-demo:mark:7 @803.3,364.4,246.6,44.16
+            generic #sankey-chart-demo:mark:8 @803.3,415.56,246.6,29.44
+            generic #sankey-chart-demo:at @556.7,269.5,246.6,100.6
       generic @301,551,758,18
        generic @301,551,758,18
         text @301,551,6.06,18 t="•"
@@ -311,6 +311,6 @@ generic @0,0,1100,820
         image #sankey-chart:code:header:chevron @313,592,14,14 deco
         text @335,591,712,16 t="Code"
        generic #sankey-chart:code:wrap @301,617,758,0
- generic #sankey-chart-demo:card @623.13,221.5,113.75,42 ovl side="top"
-  text @632.13,227.5,95.75,13 t="Budget → Schools"
-  text @632.13,241.5,95.75,16 t="41"
+ generic #sankey-chart-demo:card @623.13,376.1,113.75,42 ovl side="bottom"
+  text @632.13,382.1,95.75,13 t="Budget → Schools"
+  text @632.13,396.1,95.75,16 t="41"

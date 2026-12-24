@@ -183,8 +183,8 @@ generic @0,0,1100,900 hov
        text @301,229,758,18 t="The mark draws itself in when asked again."
       generic @301,259,758,184 hov
        generic @301,259,758,184 hov
-        generic @301,259,758,36
-         button #mark-kind-0 @301,259,91.99,36 lb="Underline" tab
+        generic @301,259,758,36 hov
+         button #mark-kind-0 @301,259,91.99,36 lb="Underline" hov tab
           text @317,269,59.99,16 t="Underline"
          button #mark-kind-1 @400.99,259,77.92,36 lb="Double" tab
           text @417.99,269,43.92,16 t="Double"

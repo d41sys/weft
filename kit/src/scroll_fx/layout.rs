@@ -4,7 +4,7 @@ use weft::{Align, Cx, El, Key, Role, el, row, text};
 
 use crate::context_menu::MenuOption;
 use crate::dropdown::{Dropdown, DropdownModel};
-use crate::look::hover_surface;
+use crate::look::{held_surface, hover_surface};
 use crate::scroll_fx::{finite, length};
 
 /// How many of the items as wide as `widths`, `gap` apart, a row of `room` px shows: all of
@@ -39,7 +39,7 @@ pub fn overflow_fit(widths: &[f32], more: f32, gap: f32, room: f32) -> usize {
 }
 
 /// Room kept round each item inside its measuring box, so that a focus ring is not cut.
-const RING: f32 = 3.0;
+const RING: f32 = 4.0;
 
 type Item<S> = Box<dyn Fn(&Cx, usize) -> El<S>>;
 type MenuItemOf<S> = Box<dyn Fn(usize) -> MenuOption<S>>;
@@ -180,7 +180,9 @@ impl<S: 'static> OverflowList<S> {
         );
         if folded > 0 {
             let items = (shown..self.count).map(|i| (self.menu)(i)).collect();
-            let trigger = pill(format!("+{folded}")).hover_fill(hover_surface(t, t.colors.sunken));
+            let trigger = pill(format!("+{folded}"))
+                .hover_fill(hover_surface(t, t.colors.sunken))
+                .pressed_fill(held_surface(t, t.colors.sunken));
             let mut more = Dropdown::custom(format!("{key}:more"), (self.more)(folded), trigger)
                 .items(items)
                 .open(self.model.is_open());

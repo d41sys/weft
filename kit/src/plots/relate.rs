@@ -4,10 +4,10 @@ use weft::{
     Align, Cap, ColorExt, Cx, El, Family, Join, Justify, Key, Path, Point, col, el, row, text,
 };
 
-use super::board::{Board, Common, Mark, Scale, WIDE, board_builders};
+use super::board::{Board, Common, Mark, Scale, WIDE, Wide, board_builders, narrow_room};
 use super::stats::{amount, span};
 use crate::chart_parts::LegendEntry;
-use crate::look::{draw_in, gentle, ink_on_fill, lands_with_line, mark_in};
+use crate::look::{draw_in, gentle, ink_on_fill, lands_with_line, mark_in, scaled};
 
 // ---------------------------------------------------------------------------
 // ScatterPlot
@@ -194,7 +194,8 @@ impl<S: 'static> ScatterPlot<S> {
                 board.mark(Mark {
                     x,
                     y,
-                    reach: (reach, reach),
+                    wide: Wide::Px(reach),
+                    high: reach,
                     words: (p.name.clone(), says),
                 });
                 at += 1;
@@ -214,18 +215,8 @@ impl<S: 'static> ScatterPlot<S> {
                     .map(|(i, s)| LegendEntry::new(s.name.clone(), theme.series_color(t, i, n))),
             );
         }
-        let size = t.text.xs.size;
-        let words = move |s: String| text(s).font_size(size).color(c.text_muted);
-        let plot = board.build(cx, self.common, &theme);
-        match self.axes {
-            Some((x, y)) => col()
-                .w_full()
-                .gap(t.spacing.s1)
-                .child(words(y))
-                .child(plot)
-                .child(row().w_full().justify(Justify::End).child(words(x))),
-            None => plot,
-        }
+        board.titles(self.axes);
+        board.build(cx, self.common, &theme)
     }
 }
 
@@ -253,6 +244,11 @@ impl DumbbellRow {
             to,
         }
     }
+}
+
+/// The column of names asked to be `px` wide: it grows with the text, to a third of the window.
+fn names_wide(cx: &Cx, px: f32) -> f32 {
+    scaled(cx.theme(), px).min(cx.size().0 * 0.3)
 }
 
 /// The words before each row of a chart of rows, `wide` px, as high as the plot beside it.
@@ -354,7 +350,8 @@ impl<S: 'static> DumbbellPlot<S> {
             board.mark(Mark {
                 x: (a + b) * 0.5,
                 y,
-                reach: (240.0, step),
+                wide: Wide::Share((b - a).abs()),
+                high: step,
                 words: (
                     r.name.clone(),
                     format!(
@@ -382,7 +379,8 @@ impl<S: 'static> DumbbellPlot<S> {
                 ],
             )
             .build(cx);
-        let names = row_names(cx, self.rows.into_iter().map(|r| r.name), self.names, step);
+        let wide = names_wide(cx, self.names);
+        let names = row_names(cx, self.rows.into_iter().map(|r| r.name), wide, step);
         let plot = board.build(cx, self.common, &theme);
         if n == 0 {
             return plot;
@@ -531,10 +529,12 @@ impl<S: 'static> BulletChart<S> {
                     .radius(1.5)
                     .fill(c.text_strong),
             );
+            let reach = share(r.value.max(r.goal));
             board.mark(Mark {
-                x: share(r.value).max(0.02),
+                x: reach * 0.5,
                 y,
-                reach: (400.0, step),
+                wide: Wide::Share(reach),
+                high: tall,
                 words: (
                     r.name.clone(),
                     format!(
@@ -550,6 +550,7 @@ impl<S: 'static> BulletChart<S> {
             .a11y_hidden(true)
             .children(self.rows.iter().map(|r| {
                 row()
+                    .w_full()
                     .h(step)
                     .align(Align::Center)
                     .justify(Justify::End)
@@ -561,7 +562,8 @@ impl<S: 'static> BulletChart<S> {
                             .wrap(false),
                     )
             }));
-        let names = row_names(cx, self.rows.into_iter().map(|r| r.name), self.names, step);
+        let wide = names_wide(cx, self.names);
+        let names = row_names(cx, self.rows.into_iter().map(|r| r.name), wide, step);
         let plot = board.build(cx, self.common, &theme);
         if n == 0 {
             return plot;
@@ -713,7 +715,7 @@ impl<S: 'static> BumpChart<S> {
                                 .font_size(t.text.xs.size)
                                 .weight(t.text.weight.semibold)
                                 .tabular_nums()
-                                .color(ink_on_fill(color))
+                                .color(ink_on_fill(c.raised.mix(color, dim)))
                                 .wrap(false)
                         })),
                 );
@@ -728,7 +730,8 @@ impl<S: 'static> BumpChart<S> {
                 board.mark(Mark {
                     x,
                     y,
-                    reach: (DOT * 2.0, step),
+                    wide: Wide::Px(DOT * 2.0),
+                    high: step,
                     words: (line.name.clone(), run.join(" → ")),
                 });
             }
@@ -863,7 +866,8 @@ impl<S: 'static> StreamChart<S> {
                     board.mark(Mark {
                         x: x(wide),
                         y: (low[wide] + top[wide]) * 0.5,
-                        reach: (600.0 / times as f32, thick),
+                        wide: Wide::Share(1.0 / times as f32),
+                        high: thick,
                         words: (
                             self.series[i].name.clone(),
                             match self.times.get(wide) {
@@ -984,7 +988,13 @@ impl<S: 'static> MarimekkoChart<S> {
                     }
                     let share = v / total;
                     let h = share as f32 * height;
-                    let color = theme.series_color(t, p, parts);
+                    // A part that steps back is paler, and its words are read against that.
+                    let color = t
+                        .colors
+                        .raised
+                        .mix(theme.series_color(t, p, parts), self.common.dim(at));
+                    let fits =
+                        h > t.text.xs.size * 1.8 && wide * narrow_room(cx) > t.text.xs.size * 3.0;
                     board.layer(
                         el().key(format!("{}:part:{at}", self.common.key))
                             .absolute()
@@ -1001,9 +1011,8 @@ impl<S: 'static> MarimekkoChart<S> {
                                     .center()
                                     .radius(2.0)
                                     .fill(color)
-                                    .opacity(self.common.dim(at))
                                     .animate(gentle(t))
-                                    .children((h > 22.0 && wide > 0.09).then(|| {
+                                    .children(fits.then(|| {
                                         text(cx.percent(share, 0))
                                             .font_size(t.text.xs.size)
                                             .tabular_nums()
@@ -1015,7 +1024,8 @@ impl<S: 'static> MarimekkoChart<S> {
                     board.mark(Mark {
                         x: left + wide * 0.5,
                         y: low - h * 0.5,
-                        reach: (wide * 520.0, h),
+                        wide: Wide::Share(wide),
+                        high: h,
                         words: (
                             format!("{} · {}", column.name, self.parts[p]),
                             format!(
@@ -1032,7 +1042,7 @@ impl<S: 'static> MarimekkoChart<S> {
                 left += wide;
             }
         }
-        board.x_axis(ticks, false);
+        board.x_names(ticks);
         board.legend(
             self.parts
                 .iter()

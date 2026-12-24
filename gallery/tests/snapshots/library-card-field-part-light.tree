@@ -200,8 +200,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,428
-    generic #page-card-field @280,68,800,412
+   generic @272,60,816,424
+    generic #page-card-field @280,68,800,408
      generic @280,68,800,92
       heading @280,68,800,34 t="CardField"
       text @280,110,800,22 t="A card's number, expiry and security code in one row, checked as typed."
@@ -209,41 +209,50 @@ generic @0,0,1100,900
        generic @280,140,119.18,20
         text @289,143.5,101.18,13 t="Forms & text fields"
        text @407.18,142,129.2,16 t="weft_kit::CardField"
-     generic #card-row @280,184,800,296
+     generic #card-row @280,184,800,292
       generic @301,205,758,42
        heading @301,205,758,22 t="One row"
        text @301,229,758,18 t="The first digits choose the grouping and the mark. A full part hands the focus on; Backspace in an empty one hands it back."
-      generic @301,259,758,122
-       generic @301,259,758,122
-        generic @301,259,380,92
-         generic #card:box @301,259,380,40
-          group #card @301,259,380,40 lb="Card"
-           generic @317,269,30,20
-            image #card:mark:kind-4 @318,270,28,18 lb="Card network A4"
-             text @324.69,271,14.62,16 t="A4"
-           generic @355,260,192,38
-            textbox #card:number @355,260,192,38 lb="Card number" v="4111 1111 1111 1111" sel=[19,19] caret=19 tab sc=0,0,0,0 end
-           generic @555,271,1,16
-           generic @564,260,46,38
-            generic @564,260,46,38
-             textbox #card:expiry @564,260,46,38 lb="Expiry" v="04/28" sel=[5,5] caret=5 tab sc=0,0,0,0 end
-           generic @618,271,1,16
-           generic @627,260,38,38
-            generic @627,260,38,38
-             generic @629,260,22.68,38
-              text @629,271.5,15.12,15 t="12"
-              text @644.12,271.5,7.56,15 t="0"
-             textbox #card:code @627,260,38,38 lb="Security code" v="12" sel=[2,2] caret=2 foc tab sc=0,0,0,0 end
-         generic @301,315,380,36
-          button #card-pay @301,315,54.4,36 lb="Pay" tab
-           text @317,325,22.4,16 t="Pay"
-        text #card-field-note @301,363,758,18 t="Not paid"
-      generic @301,393,758,18
-       generic @301,393,758,18
-        text @301,393,6.06,18 t="•"
-        text @315.06,393,743.94,18 t="The table of kinds has neutral ids; give your own with `.kinds(...)`."
-      generic #card-row:code @301,423,758,36
-       button #card-row:code:header @301,423,758,36 lb="Code" tab
-        image #card-row:code:header:chevron @313,434,14,14 deco
-        text @335,433,712,16 t="Code"
-       generic #card-row:code:wrap @301,459,758,0
+      generic @301,259,758,118
+       generic @301,259,758,118
+        generic @301,259,380,88
+         generic #card:box @301,259,380,36
+          group #card @301,259,380,36 lb="Card"
+           generic @305,263,36,28
+            image #card:mark:kind-4 @309,268,28,18 lb="Card network A4"
+             text @315.69,269,14.62,16 t="A4"
+           generic #card:body @343,260,330,34
+            generic @343,260,220.96,34
+             textbox #card:number @343,260,220.96,34 lb="Card number" v="4111 1111 1111 1111" sel=[19,19] caret=19 tab sc=0,0,0,0 end
+            generic @571.96,269,1,16
+            generic @580.96,260,46.36,34
+             generic @580.96,262,46.36,30
+              text @583.96,262,40.36,15 t="MM/YY"
+              text @583.96,277,40.36,15 t="00000"
+             generic @580.96,260,46.36,34
+              generic @580.96,260,46.36,34
+               textbox #card:expiry @580.96,260,46.36,34 lb="Expiry" v="04/28" sel=[5,5] caret=5 tab sc=0,0,0,0 end
+            generic @635.32,269,1,16
+            generic @644.32,260,28.68,34
+             generic @644.32,262,28.68,30
+              text @647.32,262,22.68,15 t="000"
+              text @647.32,277,22.68,15 t="000"
+             generic @644.32,260,28.68,34
+              generic @644.32,260,28.68,34
+               generic @646.32,260,22.68,34
+                text @646.32,269.5,15.12,15 t="12"
+                text @661.44,269.5,7.56,15 t="0"
+               textbox #card:code @644.32,260,28.68,34 lb="Security code" v="12" sel=[2,2] caret=2 foc tab sc=0,0,0,0 end
+         generic @301,311,380,36
+          button #card-pay @301,311,54.4,36 lb="Pay" tab
+           text @317,321,22.4,16 t="Pay"
+        text #card-field-note @301,359,758,18 t="Not paid"
+      generic @301,389,758,18
+       generic @301,389,758,18
+        text @301,389,6.06,18 t="•"
+        text @315.06,389,743.94,18 t="The table of kinds has neutral ids; give your own with `.kinds(...)`."
+      generic #card-row:code @301,419,758,36
+       button #card-row:code:header @301,419,758,36 lb="Code" tab
+        image #card-row:code:header:chevron @313,430,14,14 deco
+        text @335,429,712,16 t="Code"
+       generic #card-row:code:wrap @301,455,758,0

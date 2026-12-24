@@ -67,6 +67,11 @@ pub fn overlays(_id: &str, _s: &App, _cx: &Cx) -> Vec<El<App>> {
     Vec::new()
 }
 
+/// A demo's display size in px at the theme's text scale.
+fn display(cx: &Cx, px: f32) -> f32 {
+    px * cx.theme().text.sm.size / 13.0
+}
+
 /// A column of demo parts under one another.
 fn parts(cx: &Cx) -> El<App> {
     col().w_full().gap(cx.theme().spacing.s4)
@@ -101,7 +106,11 @@ fn named(cx: &Cx, name: &str, demo: El<App>) -> El<App> {
     let t = cx.theme();
     col()
         .gap(t.spacing.s3)
-        .child(text(name).font_size(12.0).color(t.colors.text_muted))
+        .child(
+            text(name)
+                .font_size(t.text.xs.size)
+                .color(t.colors.text_muted),
+        )
         .child(demo)
 }
 
@@ -121,8 +130,9 @@ fn reveal(s: &App, cx: &Cx) -> El<App> {
             st.play += 1;
         }))
         .child(
-            row()
+            wrap_row()
                 .gap(cx.theme().spacing.s3)
+                .line_gap(cx.theme().spacing.s2)
                 .child(
                     Segmented::new("reveal-unit", "By", UNITS.map(|u| u.0))
                         .selected(Some(st.unit))
@@ -141,12 +151,12 @@ fn reveal(s: &App, cx: &Cx) -> El<App> {
                 ),
         )
         .child(
-            col().w_full().h(96.0).child(
+            col().w_full().min_h(96.0).child(
                 TextReveal::new("reveal-line", line)
                     .style(TextRevealStyle::ALL[st.style])
                     .by(UNITS[st.unit].1)
                     .play(st.play)
-                    .font_size(26.0)
+                    .font_size(display(cx, 26.0))
                     .build(cx),
             ),
         )
@@ -184,18 +194,19 @@ fn swap(s: &App, cx: &Cx) -> El<App> {
         PHRASES[st.word]
     };
     let demo = parts(cx)
+        .child(choice(
+            cx,
+            "swap-way",
+            SwapWay::ALL.map(|w| format!("{w:?}")),
+            st.way,
+            |st, i| st.way = i,
+        ))
         .child(
-            Segmented::new("swap-way", "Way", SwapWay::ALL.map(|w| format!("{w:?}")))
-                .selected(Some(st.way))
-                .on_select(|s: &mut App, _, i| s.library.text_motion.way = i)
-                .build(cx),
-        )
-        .child(
-            row().w_full().h(56.0).align(weft::Align::Center).child(
+            row().w_full().min_h(56.0).align(weft::Align::Center).child(
                 TextSwap::new("swap-value", value)
                     .way(way)
                     .bind(&st.clock, |s: &mut App| &mut s.library.text_motion.clock)
-                    .font_size(28.0)
+                    .font_size(display(cx, 28.0))
                     .build(cx),
             ),
         )
@@ -243,7 +254,7 @@ fn mark(s: &App, cx: &Cx) -> El<App> {
                     .hand(7)
                     .play(st.mark_play)
                     .around("A plan worth keeping is", "before anyone builds it.")
-                    .font_size(26.0)
+                    .font_size(display(cx, 26.0))
                     .build(cx),
             ),
         )
@@ -265,11 +276,11 @@ fn mark(s: &App, cx: &Cx) -> El<App> {
         kinds = kinds.child(
             TextMark::new(format!("mark-clean-{i}"), format!("{k:?}"))
                 .kind(k)
-                .font_size(22.0)
+                .font_size(display(cx, 22.0))
                 .build(cx),
         );
     }
-    let long = col().w(360.0).child(
+    let long = col().w_full().max_w(360.0).child(
         TextMark::new(
             "mark-wrap",
             "a phrase long enough to run over onto the next line",
@@ -277,7 +288,7 @@ fn mark(s: &App, cx: &Cx) -> El<App> {
         .kind(TextMarkKind::Highlight)
         .hand(3)
         .around("Here is", "and the sentence goes on.")
-        .font_size(18.0)
+        .font_size(display(cx, 18.0))
         .build(cx),
     );
     DocPage::of("text-mark")
@@ -378,7 +389,7 @@ fn near(s: &App, cx: &Cx) -> El<App> {
             &format!("{effect:?}"),
             NearText::new(format!("near-{i}"), "Move the pointer along me")
                 .effect(effect)
-                .font_size(28.0)
+                .font_size(display(cx, 28.0))
                 .bind(&st.near[i], gets[i])
                 .build(cx),
         ));
@@ -514,7 +525,7 @@ fn reading(s: &App, cx: &Cx) -> El<App> {
             ReadingText::new("reading", PASSAGE, st.read.value() as f32)
                 .mark_current()
                 .family(Family::Serif)
-                .font_size(22.0)
+                .font_size(display(cx, 22.0))
                 .weight(500)
                 .build(cx),
         )
@@ -547,7 +558,7 @@ fn rotating(s: &App, cx: &Cx) -> El<App> {
             RotatingWord::new("rotating", ["fast", "calm", "small"], labels)
                 .before("Software should be")
                 .after("to use.")
-                .font_size(28.0)
+                .font_size(display(cx, 28.0))
                 .bind(&st.rotating, |s: &mut App| {
                     &mut s.library.text_motion.rotating
                 })

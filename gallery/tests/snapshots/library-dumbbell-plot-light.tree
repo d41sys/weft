@@ -273,30 +273,30 @@ generic @0,0,1100,820
               image @433,287,626,220 deco trim_end=1 trim_start=0
               generic @677.4,479,12,12
               generic @974.75,479,12,12
-              generic #dumbbell-plot-demo:mark:0 @649.47,287,240,44
-              generic #dumbbell-plot-demo:mark:1 @782.5,331,240,44
-              generic #dumbbell-plot-demo:mark:2 @492.97,375,240,44
-              generic #dumbbell-plot-demo:mark:3 @688.6,419,240,44
-              generic #dumbbell-plot-demo:mark:4 @712.07,463,240,44
-              generic #dumbbell-plot-demo:at @649.47,287,240,44
+              generic #dumbbell-plot-demo:mark:0 @620.8,287,297.35,44
+              generic #dumbbell-plot-demo:mark:1 @777.3,331,250.4,44
+              generic #dumbbell-plot-demo:mark:2 @573.85,375,78.25,44
+              generic #dumbbell-plot-demo:mark:3 @761.65,419,93.9,44
+              generic #dumbbell-plot-demo:mark:4 @683.4,463,297.35,44
+              generic #dumbbell-plot-demo:at @620.8,287,297.35,44
             generic @433,513,626,17.6
              generic @433,513,0,17.6
              generic @433,513,626,17.6
-              generic @373,513,120,13
-               text @429.5,513,6.99,13 t="0"
+              generic @433,513,120,13
+               text @433,513,6.99,13 t="0"
               generic @529.5,513,120,13
                text @582.51,513,13.99,13 t="10"
               generic @686,513,120,13
                text @739.01,513,13.99,13 t="20"
               generic @842.5,513,120,13
                text @895.51,513,13.99,13 t="30"
-              generic @999,513,120,13
-               text @1052.01,513,13.99,13 t="40"
+              generic @939,513,120,13
+               text @1045.01,513,13.99,13 t="40"
       generic #dumbbell-plot:code @301,542.6,758,36
        button #dumbbell-plot:code:header @301,542.6,758,36 lb="Code" tab
         image #dumbbell-plot:code:header:chevron @313,553.6,14,14 deco
         text @335,552.6,712,16 t="Code"
        generic #dumbbell-plot:code:wrap @301,578.6,758,0
- generic #dumbbell-plot-demo:card @734.18,239,70.6,42 ovl side="top"
-  text @743.18,245,52.6,13 t="Harbour"
-  text @743.18,259,52.6,16 t="12 → 31"
+ generic #dumbbell-plot-demo:card @542.2,287,70.6,42 ovl side="left"
+  text @551.2,293,52.6,13 t="Harbour"
+  text @551.2,307,52.6,16 t="12 → 31"

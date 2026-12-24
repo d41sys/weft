@@ -25,7 +25,7 @@ use weft::{
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::context_menu::{MenuOption, dropdown_menu};
-use crate::look::{Handler, hover, quick, selected_fill, snappy};
+use crate::look::{Handler, hover, hover_selected, quick, selected_fill, snappy};
 use crate::pagination::Pagination;
 use crate::search::SearchBar;
 use crate::selection::Selection;
@@ -1080,7 +1080,7 @@ impl<S: 'static> Shared<S> {
             // Known by its id, it glides to where a sort puts it; its light follows the keys
             // on the same quick spring.
             .animate(snappy(t))
-            .hover_fill(if chosen { selected_fill(t) } else { hover(t) });
+            .hover_fill(if chosen { hover_selected(t) } else { hover(t) });
         if chosen {
             line = line.fill(selected_fill(t));
         }

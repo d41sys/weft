@@ -15,7 +15,7 @@ use weft_kit::{
 };
 
 use crate::App;
-use crate::doc::{DocPage, Example, captioned, demos, note, say, stack};
+use crate::doc::{DocPage, Example, captioned, demos, note, say, stack, stage_w};
 
 /// The size of the demo photograph.
 const SHOT: (u32, u32) = (640, 440);
@@ -58,9 +58,10 @@ impl Default for State {
         queue[3].state = UploadState::Failed("The connection dropped".into());
         queue[3].sent = 20_000_000;
         State {
-            cropper: CropperModel::new(SHOT.0, SHOT.1).stage(420.0, 300.0),
+            // A stage keeps its size, so these fit the narrowest page.
+            cropper: CropperModel::new(SHOT.0, SHOT.1).stage(280.0, 220.0),
             round: CropperModel::new(SHOT.0, SHOT.1)
-                .stage(300.0, 240.0)
+                .stage(280.0, 220.0)
                 .with_aspect(1.0),
             shot,
             pixels,
@@ -346,7 +347,7 @@ fn file_cards(s: &App, cx: &Cx) -> Vec<Example> {
             .on_retry(|s: &mut App, _| say(s, "file-card", "Sending again"))
     };
     let all = col()
-        .w(380.0)
+        .w(stage_w(cx, 380.0))
         .gap(cx.theme().spacing.s2)
         .child(
             card(
@@ -420,7 +421,7 @@ fn attachments(s: &App, cx: &Cx) -> Vec<Example> {
         Example::new(
             "rows",
             "Rows",
-            col().w(360.0).child(list("att-rows", false)),
+            col().w(stage_w(cx, 360.0)).child(list("att-rows", false)),
         )
         .code("AttachmentList::new(\"a\", items, labels).on_remove(|s, _, id| s.drop(id))"),
         Example::new(
@@ -477,7 +478,7 @@ fn queue(s: &App, cx: &Cx) -> Vec<Example> {
             "queue-example",
             "Many at once",
             col()
-                .w(420.0)
+                .w(stage_w(cx, 420.0))
                 .gap(cx.theme().spacing.s3)
                 .child(up)
                 .child(demos(cx).child(step))

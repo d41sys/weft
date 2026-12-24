@@ -6,8 +6,8 @@ use std::rc::Rc;
 
 use weft::motion::Motion;
 use weft::{
-    Act, Adjust, Builtin, Cursor, Cx, Direction, DragPhase, El, Key, KeyEvent, Role, Theme,
-    Transition, col, el, icon, row, text,
+    Act, Adjust, Builtin, ColorExt, Cursor, Cx, Direction, DragPhase, El, Key, KeyEvent, Role,
+    Theme, Transition, col, el, icon, row, text,
 };
 
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
@@ -15,7 +15,8 @@ use crate::choice::Tone;
 use crate::context_menu::MenuOption;
 use crate::dropdown::Dropdown;
 use crate::look::{
-    Action, Handler, gentle, ink_on_fill, pressable, scaled, snappy, tone_color, tone_ink,
+    Action, Handler, gentle, ink_on_fill, pressable, scaled, snappy, text_scale, tone_color,
+    tone_ink,
 };
 use crate::progress::Spinner;
 use crate::scroll_fx::{finite, length};
@@ -244,7 +245,12 @@ impl<S: 'static> SwipeActions<S> {
                 let ink = ink_on_fill(fill);
                 let run = a.run.clone();
                 let done = get.clone();
-                let mut button = pressable(t, col(), false);
+                let bkey = format!("{key}:{name}:{i}");
+                // The strip cuts a ring drawn outside the button, so it has one inside.
+                let ringed = cx.focus_visible() && cx.is_focused(&bkey);
+                let mut button = pressable(t, col(), false)
+                    .hover_fill(fill.mix(ink, 0.12))
+                    .pressed_fill(fill.mix(ink, 0.22));
                 // Under the finger the buttons are where the finger is; only the outer one
                 // taking the strip, and the way home, are eased.
                 if !m.held || committing {
@@ -252,7 +258,7 @@ impl<S: 'static> SwipeActions<S> {
                 }
                 strip = strip.child(
                     button
-                        .key(format!("{key}:{name}:{i}"))
+                        .key(bkey)
                         .role(Role::Button)
                         .label(a.label.clone())
                         .w(0.0)
@@ -273,7 +279,16 @@ impl<S: 'static> SwipeActions<S> {
                                 .weight(t.text.weight.medium)
                                 .color(ink)
                                 .max_lines(1),
-                        ),
+                        )
+                        .children(ringed.then(|| {
+                            el().absolute()
+                                .left(2.0)
+                                .top(2.0)
+                                .right(2.0)
+                                .bottom(2.0)
+                                .border(2.0, ink)
+                                .a11y_hidden(true)
+                        })),
                 );
             }
             strip
@@ -376,6 +391,7 @@ impl<S: 'static> SwipeActions<S> {
         let mut root = el()
             .key(self.key)
             .w_full()
+            .radius(t.radii.small)
             .clip()
             .role(Role::ListItem)
             .label(self.label)
@@ -569,7 +585,13 @@ impl<S: 'static> SwipeDeck<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key = self.key.as_str().to_owned();
-        let (w, h) = (scaled(t, self.width), scaled(t, self.height));
+        // Scaled with the text, but never wider than the room there is.
+        let room_key = format!("{key}:room");
+        let wide = scaled(t, self.width);
+        let w = cx
+            .horizontal_viewport(&room_key)
+            .map_or(wide, |(_, room)| wide.min(room));
+        let h = scaled(t, self.height) * (w / wide.max(1.0));
         let m = &self.model;
         let top = m.gone.len().min(self.count);
         let get = self.get;
@@ -772,6 +794,7 @@ impl<S: 'static> SwipeDeck<S> {
         let keys = throw.clone();
         col()
             .key(self.key)
+            .w_full()
             .align(weft::Align::Center)
             .gap(t.spacing.s3)
             .radius(t.radii.large)
@@ -795,9 +818,15 @@ impl<S: 'static> SwipeDeck<S> {
                 }
                 true
             })
+            .child(room_probe(room_key))
             .child(pile)
             .child(buttons)
     }
+}
+
+/// An empty strip as wide as what holds it, to be measured by `key`.
+fn room_probe<S>(key: String) -> El<S> {
+    el().key(key).w_full().h(0.0).scroll_x().hide_bar_x()
 }
 
 // ---------------------------------------------------------------------------
@@ -889,10 +918,17 @@ impl<S: 'static> SwipeConfirm<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let h = scaled(t, 48.0);
+        let h = 48.0 * text_scale(t).min(1.5);
         let pad = 4.0;
         let thumb = h - 2.0 * pad;
-        let w = scaled(t, self.width).max(thumb * 3.0);
+        // Children sit inside the track's 1 px line, which is part of the pad.
+        let inside = pad - 1.0;
+        let room_key = format!("{}:room", self.key.as_str());
+        let wide = scaled(t, self.width);
+        let w = cx
+            .horizontal_viewport(&room_key)
+            .map_or(wide, |(_, room)| wide.min(room))
+            .max(thumb * 3.0);
         let travel = w - 2.0 * pad - thumb;
         let done = self.confirmed;
         let share = if done {
@@ -922,8 +958,8 @@ impl<S: 'static> SwipeConfirm<S> {
         let at = share * travel;
         let mut trail = el()
             .absolute()
-            .start(pad)
-            .top(pad)
+            .start(inside)
+            .top(inside)
             .h(thumb)
             .w(at + thumb)
             .radius(t.radii.pill)
@@ -931,8 +967,8 @@ impl<S: 'static> SwipeConfirm<S> {
         let mut knob = row()
             .key(format!("{}:thumb", self.key.as_str()))
             .absolute()
-            .start(pad)
-            .top(pad)
+            .start(inside)
+            .top(inside)
             .size(thumb, thumb)
             .center()
             .radius(t.radii.pill)
@@ -981,15 +1017,19 @@ impl<S: 'static> SwipeConfirm<S> {
             .child(
                 row()
                     .absolute()
-                    .left(0.0)
-                    .right(0.0)
+                    .start(0.0)
+                    .end(0.0)
                     .top(0.0)
                     .bottom(0.0)
                     .center()
+                    // Beside the thumb, where it rests.
+                    .pad_start(if done { 2.0 * pad } else { thumb + 2.0 * pad })
+                    .pad_end(if done { thumb + 2.0 * pad } else { 2.0 * pad })
                     .opacity(if done { 1.0 } else { 1.0 - share * 1.6 }.max(0.0))
                     .a11y_hidden(true)
                     .child(
                         text(words)
+                            .max_lines(2)
                             .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_body),
@@ -998,10 +1038,19 @@ impl<S: 'static> SwipeConfirm<S> {
             .child(knob);
         track =
             pressable(t, track, false).cursor(if done { Cursor::Default } else { Cursor::Grab });
+        // Takes the track's width, or what there is of it.
+        let fitted = |track: El<S>| {
+            col()
+                .w_full()
+                .max_w(wide)
+                .min_w(0.0)
+                .child(room_probe(room_key))
+                .child(track)
+        };
         if done {
-            return track;
+            return fitted(track);
         }
-        track
+        let track = track
             .on_drag_with(move |s, act, e| {
                 let model = get(s);
                 let mirror = if e.rtl { -1.0 } else { 1.0 };
@@ -1048,7 +1097,8 @@ impl<S: 'static> SwipeConfirm<S> {
                     Adjust::Set(v) => v as f32 / 100.0,
                 };
                 adjust(s, act, to);
-            })
+            });
+        fitted(track)
     }
 }
 
@@ -1217,6 +1267,7 @@ impl<S: 'static> PullToRefresh<S> {
             .key(self.key)
             .h(self.height)
             .w_full()
+            .radius(t.radii.large)
             .clip()
             .role(Role::Group)
             .label(self.label)

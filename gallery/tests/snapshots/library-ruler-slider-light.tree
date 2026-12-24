@@ -196,258 +196,260 @@ generic @0,0,1100,900
       generic @301,259,758,202
        generic @301,259,758,202
         generic @301,259,420,202
-         generic @331,259,360,93
+         generic @301,259,420,93
           text @478.33,259,65.33,29 t="53 kg"
-          slider #zoom @331,296,360,56 lb="Weight" foc tab
-           generic #zoom:strip @34,296,1,56
-            generic #zoom:mark0 @33.5,304,1,16
-            text #zoom:number0 @4,324,60,13 t="0 kg"
-            generic #zoom:mark1 @42.5,304,1,8
-            generic #zoom:mark2 @51.5,304,1,8
-            generic #zoom:mark3 @60.5,304,1,8
-            generic #zoom:mark4 @69.5,304,1,8
-            generic #zoom:mark5 @78.5,304,1,8
-            generic #zoom:mark6 @87.5,304,1,8
-            generic #zoom:mark7 @96.5,304,1,8
-            generic #zoom:mark8 @105.5,304,1,8
-            generic #zoom:mark9 @114.5,304,1,8
-            generic #zoom:mark10 @123.5,304,1,16
-            text #zoom:number10 @94,324,60,13 t="10 kg"
-            generic #zoom:mark11 @132.5,304,1,8
-            generic #zoom:mark12 @141.5,304,1,8
-            generic #zoom:mark13 @150.5,304,1,8
-            generic #zoom:mark14 @159.5,304,1,8
-            generic #zoom:mark15 @168.5,304,1,8
-            generic #zoom:mark16 @177.5,304,1,8
-            generic #zoom:mark17 @186.5,304,1,8
-            generic #zoom:mark18 @195.5,304,1,8
-            generic #zoom:mark19 @204.5,304,1,8
-            generic #zoom:mark20 @213.5,304,1,16
-            text #zoom:number20 @184,324,60,13 t="20 kg"
-            generic #zoom:mark21 @222.5,304,1,8
-            generic #zoom:mark22 @231.5,304,1,8
-            generic #zoom:mark23 @240.5,304,1,8
-            generic #zoom:mark24 @249.5,304,1,8
-            generic #zoom:mark25 @258.5,304,1,8
-            generic #zoom:mark26 @267.5,304,1,8
-            generic #zoom:mark27 @276.5,304,1,8
-            generic #zoom:mark28 @285.5,304,1,8
-            generic #zoom:mark29 @294.5,304,1,8
-            generic #zoom:mark30 @303.5,304,1,16
-            text #zoom:number30 @274,324,60,13 t="30 kg"
-            generic #zoom:mark31 @312.5,304,1,8
-            generic #zoom:mark32 @321.5,304,1,8
-            generic #zoom:mark33 @330.5,304,1,8
-            generic #zoom:mark34 @339.5,304,1,8
-            generic #zoom:mark35 @348.5,304,1,8
-            generic #zoom:mark36 @357.5,304,1,8
-            generic #zoom:mark37 @366.5,304,1,8
-            generic #zoom:mark38 @375.5,304,1,8
-            generic #zoom:mark39 @384.5,304,1,8
-            generic #zoom:mark40 @393.5,304,1,16
-            text #zoom:number40 @364,324,60,13 t="40 kg"
-            generic #zoom:mark41 @402.5,304,1,8
-            generic #zoom:mark42 @411.5,304,1,8
-            generic #zoom:mark43 @420.5,304,1,8
-            generic #zoom:mark44 @429.5,304,1,8
-            generic #zoom:mark45 @438.5,304,1,8
-            generic #zoom:mark46 @447.5,304,1,8
-            generic #zoom:mark47 @456.5,304,1,8
-            generic #zoom:mark48 @465.5,304,1,8
-            generic #zoom:mark49 @474.5,304,1,8
-            generic #zoom:mark50 @483.5,304,1,16
-            text #zoom:number50 @454,324,60,13 t="50 kg"
-            generic #zoom:mark51 @492.5,304,1,8
-            generic #zoom:mark52 @501.5,304,1,8
-            generic #zoom:mark53 @510.5,304,1,8
-            generic #zoom:mark54 @519.5,304,1,8
-            generic #zoom:mark55 @528.5,304,1,8
-            generic #zoom:mark56 @537.5,304,1,8
-            generic #zoom:mark57 @546.5,304,1,8
-            generic #zoom:mark58 @555.5,304,1,8
-            generic #zoom:mark59 @564.5,304,1,8
-            generic #zoom:mark60 @573.5,304,1,16
-            text #zoom:number60 @544,324,60,13 t="60 kg"
-            generic #zoom:mark61 @582.5,304,1,8
-            generic #zoom:mark62 @591.5,304,1,8
-            generic #zoom:mark63 @600.5,304,1,8
-            generic #zoom:mark64 @609.5,304,1,8
-            generic #zoom:mark65 @618.5,304,1,8
-            generic #zoom:mark66 @627.5,304,1,8
-            generic #zoom:mark67 @636.5,304,1,8
-            generic #zoom:mark68 @645.5,304,1,8
-            generic #zoom:mark69 @654.5,304,1,8
-            generic #zoom:mark70 @663.5,304,1,16
-            text #zoom:number70 @634,324,60,13 t="70 kg"
-            generic #zoom:mark71 @672.5,304,1,8
-            generic #zoom:mark72 @681.5,304,1,8
-            generic #zoom:mark73 @690.5,304,1,8
-            generic #zoom:mark74 @699.5,304,1,8
-            generic #zoom:mark75 @708.5,304,1,8
-            generic #zoom:mark76 @717.5,304,1,8
-            generic #zoom:mark77 @726.5,304,1,8
-            generic #zoom:mark78 @735.5,304,1,8
-            generic #zoom:mark79 @744.5,304,1,8
-            generic #zoom:mark80 @753.5,304,1,16
-            text #zoom:number80 @724,324,60,13 t="80 kg"
-            generic #zoom:mark81 @762.5,304,1,8
-            generic #zoom:mark82 @771.5,304,1,8
-            generic #zoom:mark83 @780.5,304,1,8
-            generic #zoom:mark84 @789.5,304,1,8
-            generic #zoom:mark85 @798.5,304,1,8
-            generic #zoom:mark86 @807.5,304,1,8
-            generic #zoom:mark87 @816.5,304,1,8
-            generic #zoom:mark88 @825.5,304,1,8
-            generic #zoom:mark89 @834.5,304,1,8
-            generic #zoom:mark90 @843.5,304,1,16
-            text #zoom:number90 @814,324,60,13 t="90 kg"
-            generic #zoom:mark91 @852.5,304,1,8
-            generic #zoom:mark92 @861.5,304,1,8
-            generic #zoom:mark93 @870.5,304,1,8
-            generic #zoom:mark94 @879.5,304,1,8
-            generic #zoom:mark95 @888.5,304,1,8
-            generic #zoom:mark96 @897.5,304,1,8
-            generic #zoom:mark97 @906.5,304,1,8
-            generic #zoom:mark98 @915.5,304,1,8
-            generic #zoom:mark99 @924.5,304,1,8
-            generic #zoom:mark100 @933.5,304,1,16
-            text #zoom:number100 @904,324,60,13 t="100 kg"
-            generic #zoom:mark101 @942.5,304,1,8
-            generic #zoom:mark102 @951.5,304,1,8
-            generic #zoom:mark103 @960.5,304,1,8
-            generic #zoom:mark104 @969.5,304,1,8
-            generic #zoom:mark105 @978.5,304,1,8
-            generic #zoom:mark106 @987.5,304,1,8
-            generic #zoom:mark107 @996.5,304,1,8
-            generic #zoom:mark108 @1005.5,304,1,8
-            generic #zoom:mark109 @1014.5,304,1,8
-            generic #zoom:mark110 @1023.5,304,1,16
-            text #zoom:number110 @994,324,60,13 t="110 kg"
-            generic #zoom:mark111 @1032.5,304,1,8
-            generic #zoom:mark112 @1041.5,304,1,8
-            generic #zoom:mark113 @1050.5,304,1,8
-            generic #zoom:mark114 @1059.5,304,1,8
-            generic #zoom:mark115 @1068.5,304,1,8
-            generic #zoom:mark116 @1077.5,304,1,8
-            generic #zoom:mark117 @1086.5,304,1,8
-            generic #zoom:mark118 @1095.5,304,1,8
-            generic #zoom:mark119 @1104.5,304,1,8
-            generic #zoom:mark120 @1113.5,304,1,16
-            text #zoom:number120 @1084,324,60,13 t="120 kg"
-            generic #zoom:mark121 @1122.5,304,1,8
-            generic #zoom:mark122 @1131.5,304,1,8
-            generic #zoom:mark123 @1140.5,304,1,8
-            generic #zoom:mark124 @1149.5,304,1,8
-            generic #zoom:mark125 @1158.5,304,1,8
-            generic #zoom:mark126 @1167.5,304,1,8
-            generic #zoom:mark127 @1176.5,304,1,8
-            generic #zoom:mark128 @1185.5,304,1,8
-            generic #zoom:mark129 @1194.5,304,1,8
-            generic #zoom:mark130 @1203.5,304,1,16
-            text #zoom:number130 @1174,324,60,13 t="130 kg"
-            generic #zoom:mark131 @1212.5,304,1,8
-            generic #zoom:mark132 @1221.5,304,1,8
-            generic #zoom:mark133 @1230.5,304,1,8
-           generic @331,297,48,54
-           generic @643,297,48,54
-           generic @509.5,300,3,24
-         generic @331,368,360,93
+          generic @301,296,420,56
+           slider #zoom @331,296,360,56 lb="Weight" foc tab
+            generic #zoom:strip @34,296,1,56
+             generic #zoom:mark0 @33.5,304,1,16
+             text #zoom:number0 @4,324,60,13 t="0 kg"
+             generic #zoom:mark1 @42.5,304,1,8
+             generic #zoom:mark2 @51.5,304,1,8
+             generic #zoom:mark3 @60.5,304,1,8
+             generic #zoom:mark4 @69.5,304,1,8
+             generic #zoom:mark5 @78.5,304,1,8
+             generic #zoom:mark6 @87.5,304,1,8
+             generic #zoom:mark7 @96.5,304,1,8
+             generic #zoom:mark8 @105.5,304,1,8
+             generic #zoom:mark9 @114.5,304,1,8
+             generic #zoom:mark10 @123.5,304,1,16
+             text #zoom:number10 @94,324,60,13 t="10 kg"
+             generic #zoom:mark11 @132.5,304,1,8
+             generic #zoom:mark12 @141.5,304,1,8
+             generic #zoom:mark13 @150.5,304,1,8
+             generic #zoom:mark14 @159.5,304,1,8
+             generic #zoom:mark15 @168.5,304,1,8
+             generic #zoom:mark16 @177.5,304,1,8
+             generic #zoom:mark17 @186.5,304,1,8
+             generic #zoom:mark18 @195.5,304,1,8
+             generic #zoom:mark19 @204.5,304,1,8
+             generic #zoom:mark20 @213.5,304,1,16
+             text #zoom:number20 @184,324,60,13 t="20 kg"
+             generic #zoom:mark21 @222.5,304,1,8
+             generic #zoom:mark22 @231.5,304,1,8
+             generic #zoom:mark23 @240.5,304,1,8
+             generic #zoom:mark24 @249.5,304,1,8
+             generic #zoom:mark25 @258.5,304,1,8
+             generic #zoom:mark26 @267.5,304,1,8
+             generic #zoom:mark27 @276.5,304,1,8
+             generic #zoom:mark28 @285.5,304,1,8
+             generic #zoom:mark29 @294.5,304,1,8
+             generic #zoom:mark30 @303.5,304,1,16
+             text #zoom:number30 @274,324,60,13 t="30 kg"
+             generic #zoom:mark31 @312.5,304,1,8
+             generic #zoom:mark32 @321.5,304,1,8
+             generic #zoom:mark33 @330.5,304,1,8
+             generic #zoom:mark34 @339.5,304,1,8
+             generic #zoom:mark35 @348.5,304,1,8
+             generic #zoom:mark36 @357.5,304,1,8
+             generic #zoom:mark37 @366.5,304,1,8
+             generic #zoom:mark38 @375.5,304,1,8
+             generic #zoom:mark39 @384.5,304,1,8
+             generic #zoom:mark40 @393.5,304,1,16
+             text #zoom:number40 @364,324,60,13 t="40 kg"
+             generic #zoom:mark41 @402.5,304,1,8
+             generic #zoom:mark42 @411.5,304,1,8
+             generic #zoom:mark43 @420.5,304,1,8
+             generic #zoom:mark44 @429.5,304,1,8
+             generic #zoom:mark45 @438.5,304,1,8
+             generic #zoom:mark46 @447.5,304,1,8
+             generic #zoom:mark47 @456.5,304,1,8
+             generic #zoom:mark48 @465.5,304,1,8
+             generic #zoom:mark49 @474.5,304,1,8
+             generic #zoom:mark50 @483.5,304,1,16
+             text #zoom:number50 @454,324,60,13 t="50 kg"
+             generic #zoom:mark51 @492.5,304,1,8
+             generic #zoom:mark52 @501.5,304,1,8
+             generic #zoom:mark53 @510.5,304,1,8
+             generic #zoom:mark54 @519.5,304,1,8
+             generic #zoom:mark55 @528.5,304,1,8
+             generic #zoom:mark56 @537.5,304,1,8
+             generic #zoom:mark57 @546.5,304,1,8
+             generic #zoom:mark58 @555.5,304,1,8
+             generic #zoom:mark59 @564.5,304,1,8
+             generic #zoom:mark60 @573.5,304,1,16
+             text #zoom:number60 @544,324,60,13 t="60 kg"
+             generic #zoom:mark61 @582.5,304,1,8
+             generic #zoom:mark62 @591.5,304,1,8
+             generic #zoom:mark63 @600.5,304,1,8
+             generic #zoom:mark64 @609.5,304,1,8
+             generic #zoom:mark65 @618.5,304,1,8
+             generic #zoom:mark66 @627.5,304,1,8
+             generic #zoom:mark67 @636.5,304,1,8
+             generic #zoom:mark68 @645.5,304,1,8
+             generic #zoom:mark69 @654.5,304,1,8
+             generic #zoom:mark70 @663.5,304,1,16
+             text #zoom:number70 @634,324,60,13 t="70 kg"
+             generic #zoom:mark71 @672.5,304,1,8
+             generic #zoom:mark72 @681.5,304,1,8
+             generic #zoom:mark73 @690.5,304,1,8
+             generic #zoom:mark74 @699.5,304,1,8
+             generic #zoom:mark75 @708.5,304,1,8
+             generic #zoom:mark76 @717.5,304,1,8
+             generic #zoom:mark77 @726.5,304,1,8
+             generic #zoom:mark78 @735.5,304,1,8
+             generic #zoom:mark79 @744.5,304,1,8
+             generic #zoom:mark80 @753.5,304,1,16
+             text #zoom:number80 @724,324,60,13 t="80 kg"
+             generic #zoom:mark81 @762.5,304,1,8
+             generic #zoom:mark82 @771.5,304,1,8
+             generic #zoom:mark83 @780.5,304,1,8
+             generic #zoom:mark84 @789.5,304,1,8
+             generic #zoom:mark85 @798.5,304,1,8
+             generic #zoom:mark86 @807.5,304,1,8
+             generic #zoom:mark87 @816.5,304,1,8
+             generic #zoom:mark88 @825.5,304,1,8
+             generic #zoom:mark89 @834.5,304,1,8
+             generic #zoom:mark90 @843.5,304,1,16
+             text #zoom:number90 @814,324,60,13 t="90 kg"
+             generic #zoom:mark91 @852.5,304,1,8
+             generic #zoom:mark92 @861.5,304,1,8
+             generic #zoom:mark93 @870.5,304,1,8
+             generic #zoom:mark94 @879.5,304,1,8
+             generic #zoom:mark95 @888.5,304,1,8
+             generic #zoom:mark96 @897.5,304,1,8
+             generic #zoom:mark97 @906.5,304,1,8
+             generic #zoom:mark98 @915.5,304,1,8
+             generic #zoom:mark99 @924.5,304,1,8
+             generic #zoom:mark100 @933.5,304,1,16
+             text #zoom:number100 @904,324,60,13 t="100 kg"
+             generic #zoom:mark101 @942.5,304,1,8
+             generic #zoom:mark102 @951.5,304,1,8
+             generic #zoom:mark103 @960.5,304,1,8
+             generic #zoom:mark104 @969.5,304,1,8
+             generic #zoom:mark105 @978.5,304,1,8
+             generic #zoom:mark106 @987.5,304,1,8
+             generic #zoom:mark107 @996.5,304,1,8
+             generic #zoom:mark108 @1005.5,304,1,8
+             generic #zoom:mark109 @1014.5,304,1,8
+             generic #zoom:mark110 @1023.5,304,1,16
+             text #zoom:number110 @994,324,60,13 t="110 kg"
+             generic #zoom:mark111 @1032.5,304,1,8
+             generic #zoom:mark112 @1041.5,304,1,8
+             generic #zoom:mark113 @1050.5,304,1,8
+             generic #zoom:mark114 @1059.5,304,1,8
+             generic #zoom:mark115 @1068.5,304,1,8
+             generic #zoom:mark116 @1077.5,304,1,8
+             generic #zoom:mark117 @1086.5,304,1,8
+             generic #zoom:mark118 @1095.5,304,1,8
+             generic #zoom:mark119 @1104.5,304,1,8
+             generic #zoom:mark120 @1113.5,304,1,16
+             text #zoom:number120 @1084,324,60,13 t="120 kg"
+             generic #zoom:mark121 @1122.5,304,1,8
+             generic #zoom:mark122 @1131.5,304,1,8
+             generic #zoom:mark123 @1140.5,304,1,8
+             generic #zoom:mark124 @1149.5,304,1,8
+             generic #zoom:mark125 @1158.5,304,1,8
+             generic #zoom:mark126 @1167.5,304,1,8
+             generic #zoom:mark127 @1176.5,304,1,8
+             generic #zoom:mark128 @1185.5,304,1,8
+             generic #zoom:mark129 @1194.5,304,1,8
+             generic #zoom:mark130 @1203.5,304,1,16
+             text #zoom:number130 @1174,324,60,13 t="130 kg"
+             generic #zoom:mark131 @1212.5,304,1,8
+             generic #zoom:mark132 @1221.5,304,1,8
+             generic #zoom:mark133 @1230.5,304,1,8
+            generic @331,297,48,54
+            generic @643,297,48,54
+            generic @509.5,300,3,24
+         generic @301,368,420,93
           text @486.79,368,48.41,29 t="100"
-          slider #zoom-off @331,405,360,56 lb="Height" dis
-           generic #zoom-off:strip @511,405,1,56 dis
-            generic #zoom-off:mark0 @510.5,413,1,16 dis
-            text #zoom-off:number0 @481,433,60,13 t="100" dis
-            generic #zoom-off:mark1 @519.5,413,1,8 dis
-            generic #zoom-off:mark2 @528.5,413,1,8 dis
-            generic #zoom-off:mark3 @537.5,413,1,8 dis
-            generic #zoom-off:mark4 @546.5,413,1,8 dis
-            generic #zoom-off:mark5 @555.5,413,1,8 dis
-            generic #zoom-off:mark6 @564.5,413,1,8 dis
-            generic #zoom-off:mark7 @573.5,413,1,8 dis
-            generic #zoom-off:mark8 @582.5,413,1,8 dis
-            generic #zoom-off:mark9 @591.5,413,1,8 dis
-            generic #zoom-off:mark10 @600.5,413,1,16 dis
-            text #zoom-off:number10 @571,433,60,13 t="110" dis
-            generic #zoom-off:mark11 @609.5,413,1,8 dis
-            generic #zoom-off:mark12 @618.5,413,1,8 dis
-            generic #zoom-off:mark13 @627.5,413,1,8 dis
-            generic #zoom-off:mark14 @636.5,413,1,8 dis
-            generic #zoom-off:mark15 @645.5,413,1,8 dis
-            generic #zoom-off:mark16 @654.5,413,1,8 dis
-            generic #zoom-off:mark17 @663.5,413,1,8 dis
-            generic #zoom-off:mark18 @672.5,413,1,8 dis
-            generic #zoom-off:mark19 @681.5,413,1,8 dis
-            generic #zoom-off:mark20 @690.5,413,1,16 dis
-            text #zoom-off:number20 @661,433,60,13 t="120" dis
-            generic #zoom-off:mark21 @699.5,413,1,8 dis
-            generic #zoom-off:mark22 @708.5,413,1,8 dis
-            generic #zoom-off:mark23 @717.5,413,1,8 dis
-            generic #zoom-off:mark24 @726.5,413,1,8 dis
-            generic #zoom-off:mark25 @735.5,413,1,8 dis
-            generic #zoom-off:mark26 @744.5,413,1,8 dis
-            generic #zoom-off:mark27 @753.5,413,1,8 dis
-            generic #zoom-off:mark28 @762.5,413,1,8 dis
-            generic #zoom-off:mark29 @771.5,413,1,8 dis
-            generic #zoom-off:mark30 @780.5,413,1,16 dis
-            text #zoom-off:number30 @751,433,60,13 t="130" dis
-            generic #zoom-off:mark31 @789.5,413,1,8 dis
-            generic #zoom-off:mark32 @798.5,413,1,8 dis
-            generic #zoom-off:mark33 @807.5,413,1,8 dis
-            generic #zoom-off:mark34 @816.5,413,1,8 dis
-            generic #zoom-off:mark35 @825.5,413,1,8 dis
-            generic #zoom-off:mark36 @834.5,413,1,8 dis
-            generic #zoom-off:mark37 @843.5,413,1,8 dis
-            generic #zoom-off:mark38 @852.5,413,1,8 dis
-            generic #zoom-off:mark39 @861.5,413,1,8 dis
-            generic #zoom-off:mark40 @870.5,413,1,16 dis
-            text #zoom-off:number40 @841,433,60,13 t="140" dis
-            generic #zoom-off:mark41 @879.5,413,1,8 dis
-            generic #zoom-off:mark42 @888.5,413,1,8 dis
-            generic #zoom-off:mark43 @897.5,413,1,8 dis
-            generic #zoom-off:mark44 @906.5,413,1,8 dis
-            generic #zoom-off:mark45 @915.5,413,1,8 dis
-            generic #zoom-off:mark46 @924.5,413,1,8 dis
-            generic #zoom-off:mark47 @933.5,413,1,8 dis
-            generic #zoom-off:mark48 @942.5,413,1,8 dis
-            generic #zoom-off:mark49 @951.5,413,1,8 dis
-            generic #zoom-off:mark50 @960.5,413,1,16 dis
-            text #zoom-off:number50 @931,433,60,13 t="150" dis
-            generic #zoom-off:mark51 @969.5,413,1,8 dis
-            generic #zoom-off:mark52 @978.5,413,1,8 dis
-            generic #zoom-off:mark53 @987.5,413,1,8 dis
-            generic #zoom-off:mark54 @996.5,413,1,8 dis
-            generic #zoom-off:mark55 @1005.5,413,1,8 dis
-            generic #zoom-off:mark56 @1014.5,413,1,8 dis
-            generic #zoom-off:mark57 @1023.5,413,1,8 dis
-            generic #zoom-off:mark58 @1032.5,413,1,8 dis
-            generic #zoom-off:mark59 @1041.5,413,1,8 dis
-            generic #zoom-off:mark60 @1050.5,413,1,16 dis
-            text #zoom-off:number60 @1021,433,60,13 t="160" dis
-            generic #zoom-off:mark61 @1059.5,413,1,8 dis
-            generic #zoom-off:mark62 @1068.5,413,1,8 dis
-            generic #zoom-off:mark63 @1077.5,413,1,8 dis
-            generic #zoom-off:mark64 @1086.5,413,1,8 dis
-            generic #zoom-off:mark65 @1095.5,413,1,8 dis
-            generic #zoom-off:mark66 @1104.5,413,1,8 dis
-            generic #zoom-off:mark67 @1113.5,413,1,8 dis
-            generic #zoom-off:mark68 @1122.5,413,1,8 dis
-            generic #zoom-off:mark69 @1131.5,413,1,8 dis
-            generic #zoom-off:mark70 @1140.5,413,1,16 dis
-            text #zoom-off:number70 @1111,433,60,13 t="170" dis
-            generic #zoom-off:mark71 @1149.5,413,1,8 dis
-            generic #zoom-off:mark72 @1158.5,413,1,8 dis
-            generic #zoom-off:mark73 @1167.5,413,1,8 dis
-            generic #zoom-off:mark74 @1176.5,413,1,8 dis
-            generic #zoom-off:mark75 @1185.5,413,1,8 dis
-            generic #zoom-off:mark76 @1194.5,413,1,8 dis
-            generic #zoom-off:mark77 @1203.5,413,1,8 dis
-            generic #zoom-off:mark78 @1212.5,413,1,8 dis
-            generic #zoom-off:mark79 @1221.5,413,1,8 dis
-            generic #zoom-off:mark80 @1230.5,413,1,16 dis
-            text #zoom-off:number80 @1201,433,60,13 t="180" dis
-           generic @331,406,48,54 dis
-           generic @643,406,48,54 dis
-           generic @509.5,409,3,24 dis
+          generic @301,405,420,56
+           slider #zoom-off @331,405,360,56 lb="Height" dis
+            generic #zoom-off:strip @511,405,1,56 dis
+             generic #zoom-off:mark0 @510.5,413,1,16 dis
+             text #zoom-off:number0 @481,433,60,13 t="100" dis
+             generic #zoom-off:mark1 @519.5,413,1,8 dis
+             generic #zoom-off:mark2 @528.5,413,1,8 dis
+             generic #zoom-off:mark3 @537.5,413,1,8 dis
+             generic #zoom-off:mark4 @546.5,413,1,8 dis
+             generic #zoom-off:mark5 @555.5,413,1,8 dis
+             generic #zoom-off:mark6 @564.5,413,1,8 dis
+             generic #zoom-off:mark7 @573.5,413,1,8 dis
+             generic #zoom-off:mark8 @582.5,413,1,8 dis
+             generic #zoom-off:mark9 @591.5,413,1,8 dis
+             generic #zoom-off:mark10 @600.5,413,1,16 dis
+             text #zoom-off:number10 @571,433,60,13 t="110" dis
+             generic #zoom-off:mark11 @609.5,413,1,8 dis
+             generic #zoom-off:mark12 @618.5,413,1,8 dis
+             generic #zoom-off:mark13 @627.5,413,1,8 dis
+             generic #zoom-off:mark14 @636.5,413,1,8 dis
+             generic #zoom-off:mark15 @645.5,413,1,8 dis
+             generic #zoom-off:mark16 @654.5,413,1,8 dis
+             generic #zoom-off:mark17 @663.5,413,1,8 dis
+             generic #zoom-off:mark18 @672.5,413,1,8 dis
+             generic #zoom-off:mark19 @681.5,413,1,8 dis
+             generic #zoom-off:mark20 @690.5,413,1,16 dis
+             text #zoom-off:number20 @661,433,60,13 t="120" dis
+             generic #zoom-off:mark21 @699.5,413,1,8 dis
+             generic #zoom-off:mark22 @708.5,413,1,8 dis
+             generic #zoom-off:mark23 @717.5,413,1,8 dis
+             generic #zoom-off:mark24 @726.5,413,1,8 dis
+             generic #zoom-off:mark25 @735.5,413,1,8 dis
+             generic #zoom-off:mark26 @744.5,413,1,8 dis
+             generic #zoom-off:mark27 @753.5,413,1,8 dis
+             generic #zoom-off:mark28 @762.5,413,1,8 dis
+             generic #zoom-off:mark29 @771.5,413,1,8 dis
+             generic #zoom-off:mark30 @780.5,413,1,16 dis
+             text #zoom-off:number30 @751,433,60,13 t="130" dis
+             generic #zoom-off:mark31 @789.5,413,1,8 dis
+             generic #zoom-off:mark32 @798.5,413,1,8 dis
+             generic #zoom-off:mark33 @807.5,413,1,8 dis
+             generic #zoom-off:mark34 @816.5,413,1,8 dis
+             generic #zoom-off:mark35 @825.5,413,1,8 dis
+             generic #zoom-off:mark36 @834.5,413,1,8 dis
+             generic #zoom-off:mark37 @843.5,413,1,8 dis
+             generic #zoom-off:mark38 @852.5,413,1,8 dis
+             generic #zoom-off:mark39 @861.5,413,1,8 dis
+             generic #zoom-off:mark40 @870.5,413,1,16 dis
+             text #zoom-off:number40 @841,433,60,13 t="140" dis
+             generic #zoom-off:mark41 @879.5,413,1,8 dis
+             generic #zoom-off:mark42 @888.5,413,1,8 dis
+             generic #zoom-off:mark43 @897.5,413,1,8 dis
+             generic #zoom-off:mark44 @906.5,413,1,8 dis
+             generic #zoom-off:mark45 @915.5,413,1,8 dis
+             generic #zoom-off:mark46 @924.5,413,1,8 dis
+             generic #zoom-off:mark47 @933.5,413,1,8 dis
+             generic #zoom-off:mark48 @942.5,413,1,8 dis
+             generic #zoom-off:mark49 @951.5,413,1,8 dis
+             generic #zoom-off:mark50 @960.5,413,1,16 dis
+             text #zoom-off:number50 @931,433,60,13 t="150" dis
+             generic #zoom-off:mark51 @969.5,413,1,8 dis
+             generic #zoom-off:mark52 @978.5,413,1,8 dis
+             generic #zoom-off:mark53 @987.5,413,1,8 dis
+             generic #zoom-off:mark54 @996.5,413,1,8 dis
+             generic #zoom-off:mark55 @1005.5,413,1,8 dis
+             generic #zoom-off:mark56 @1014.5,413,1,8 dis
+             generic #zoom-off:mark57 @1023.5,413,1,8 dis
+             generic #zoom-off:mark58 @1032.5,413,1,8 dis
+             generic #zoom-off:mark59 @1041.5,413,1,8 dis
+             generic #zoom-off:mark60 @1050.5,413,1,16 dis
+             text #zoom-off:number60 @1021,433,60,13 t="160" dis
+             generic #zoom-off:mark61 @1059.5,413,1,8 dis
+             generic #zoom-off:mark62 @1068.5,413,1,8 dis
+             generic #zoom-off:mark63 @1077.5,413,1,8 dis
+             generic #zoom-off:mark64 @1086.5,413,1,8 dis
+             generic #zoom-off:mark65 @1095.5,413,1,8 dis
+             generic #zoom-off:mark66 @1104.5,413,1,8 dis
+             generic #zoom-off:mark67 @1113.5,413,1,8 dis
+             generic #zoom-off:mark68 @1122.5,413,1,8 dis
+             generic #zoom-off:mark69 @1131.5,413,1,8 dis
+             generic #zoom-off:mark70 @1140.5,413,1,16 dis
+             text #zoom-off:number70 @1111,433,60,13 t="170" dis
+             generic #zoom-off:mark71 @1149.5,413,1,8 dis
+             generic #zoom-off:mark72 @1158.5,413,1,8 dis
+             generic #zoom-off:mark73 @1167.5,413,1,8 dis
+             generic #zoom-off:mark74 @1176.5,413,1,8 dis
+             generic #zoom-off:mark75 @1185.5,413,1,8 dis
+             generic #zoom-off:mark76 @1194.5,413,1,8 dis
+             generic #zoom-off:mark77 @1203.5,413,1,8 dis
+             generic #zoom-off:mark78 @1212.5,413,1,8 dis
+             generic #zoom-off:mark79 @1221.5,413,1,8 dis
+             generic #zoom-off:mark80 @1230.5,413,1,16 dis
+             text #zoom-off:number80 @1201,433,60,13 t="180" dis
+            generic @331,406,48,54 dis
+            generic @643,406,48,54 dis
+            generic @509.5,409,3,24 dis
       generic #weight-example:code @301,473,758,36
        button #weight-example:code:header @301,473,758,36 lb="Code" tab
         image #weight-example:code:header:chevron @313,484,14,14 deco

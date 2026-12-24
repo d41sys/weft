@@ -379,13 +379,14 @@ fn watermark(cx: &Cx) -> Vec<Example> {
 }
 
 fn ribbon(cx: &Cx) -> Vec<Example> {
+    let t = cx.theme();
     let card = |key: &str, words: &str, tone: Tone, corner: RibbonCorner, name: &str| {
         col().w(220.0).child(
             CornerRibbon::new(
                 key.to_owned(),
                 words,
                 sheet(cx, name, "Stoneware, glazed by hand. Holds 350 ml.")
-                    .h(128.0)
+                    .min_h(t.text.md.size * 9.0)
                     .justify(weft::Justify::End),
             )
             .tone(tone)
@@ -422,10 +423,13 @@ fn ribbon(cx: &Cx) -> Vec<Example> {
 fn swipe_actions(s: &App, cx: &Cx) -> Vec<Example> {
     let t = cx.theme();
     let d = &s.library.scroll_fx;
+    // Room round the rows for the focus ring of the one in hand.
+    let inset = weft_kit::foundations::Inset::of(t);
     let mut list = col()
         .key("mail")
         .w_full()
-        .radius(t.radii.large)
+        .radius(inset.outer() + 1.0)
+        .pad(inset.gap)
         .border(1.0, t.colors.line)
         .clip()
         .role(weft::Role::List)
@@ -690,8 +694,10 @@ fn drag_dismiss(s: &App, cx: &Cx) -> Vec<Example> {
             stack(
                 cx,
                 [
-                    // Room below for the sheet on its way out.
-                    demos(cx).h(150.0).child(sheet_demo).child(toast_demo),
+                    demos(cx)
+                        .ease_height(weft::motion::Motion::spring_bouncy(0.3, 0.0))
+                        .child(sheet_demo)
+                        .child(toast_demo),
                     note(s, cx, "drag-dismiss", "Drag one away, or focus it and press Escape."),
                 ],
             ),
@@ -752,11 +758,11 @@ fn pull(s: &App, cx: &Cx) -> Vec<Example> {
         });
     })
     .build(cx);
+    // No clip here: it would cut the list's focus ring, and the list clips itself.
     let frame = col()
         .w_full()
         .radius(t.radii.large)
         .border(1.0, t.colors.line)
-        .clip()
         .child(list);
     vec![
         Example::new(
@@ -873,7 +879,7 @@ fn parallax(s: &App, cx: &Cx) -> Vec<Example> {
         ],
     );
     let range = |n: usize| photo(&d.ranges[n]);
-    let words = col().center().child(
+    let words = col().w_full().align(Align::Center).pad(t.spacing.s5).child(
         text("Above the valley")
             .font_size(t.text.xl.size)
             .weight(t.text.weight.bold)
@@ -1278,12 +1284,13 @@ fn image_trail(s: &App, cx: &Cx) -> Vec<Example> {
 
 fn magnifier(s: &App, cx: &Cx) -> Vec<Example> {
     let d = &s.library.scroll_fx;
+    let w = crate::doc::stage_w(cx, 420.0);
     let view = Magnifier::new(
         "loupe",
         "Hills at dusk",
         d.scenes[0].clone(),
-        420.0,
-        280.0,
+        w,
+        w / 1.5,
         &d.lens,
         |s: &mut App| &mut st(s).lens,
     )
@@ -1361,7 +1368,7 @@ fn beam(cx: &Cx) -> Vec<Example> {
     let card = |key: &str, head: &str, body: &str, style: BeamStyle, tone: Tone| {
         let words = col()
             .w_full()
-            .h(120.0)
+            .min_h(120.0)
             .pad(t.spacing.s4)
             .gap(t.spacing.s2)
             .child(title(cx, head))

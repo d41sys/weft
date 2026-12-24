@@ -3694,22 +3694,15 @@ impl RuntimeCore {
         self.dnd_prune();
     }
 
-    /// Places the nodes, and again for as long as the size of an element that eases is not the
-    /// one it was laid out with (a layout that holds one back is followed by one that reads what
-    /// its content asks for).
+    /// Places the nodes of the page; the overlays are placed after it.
     fn layout(&mut self) {
         if !self.eased_only || self.probe_stale {
             self.probe_stale = false;
-            self.probe_widths();
+            self.probe_widths(easing::Part::Page);
         }
-        self.layout_once();
-        for _ in 0..easing::RELAYOUTS {
-            if !self.ease_sizes() {
-                break;
-            }
-            self.layout_once();
-        }
+        self.layout_eased(easing::Part::Page);
     }
+
     /// Places every node with flex layout and shapes the text to the width it got. The flex
     /// tree is kept: only what changed since the last time is updated, and only what is in or
     /// under a node that changed is placed and shaped again.

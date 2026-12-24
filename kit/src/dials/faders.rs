@@ -7,7 +7,7 @@ use weft::{
     col, el, path, row, text,
 };
 
-use super::{Node, Scale, Words, drag_value, groove, slider_node};
+use super::{Node, Scale, Words, drag_value, fit, groove, slider_node};
 use crate::look::{Handler, quick, scaled, slip_spring};
 use crate::slider::{SliderEvent, SliderModel};
 
@@ -16,11 +16,11 @@ const CAP_H: f32 = 16.0;
 const COLUMN: f32 = 44.0;
 
 /// The groove, the fill from `from` to `at` (shares from the bottom) and the cap of one fader,
-/// `tall` px high and [`COLUMN`] wide. `moves` is off while the finger holds it.
+/// `tall` px high and `column` wide. `moves` is off while the finger holds it.
 fn channel<S>(
     t: &Theme,
     key: &str,
-    tall: f32,
+    (column, tall): (f32, f32),
     at: f32,
     from: f32,
     moves: bool,
@@ -32,13 +32,13 @@ fn channel<S>(
     let mut fill = el()
         .key(format!("{key}:fill"))
         .absolute()
-        .left((COLUMN - 4.0) / 2.0)
+        .left((column - 4.0) / 2.0)
         .top(y(at.max(from)))
         .size(4.0, (at - from).abs() * run)
         .fill(c.accent);
     let mut cap = cap
         .absolute()
-        .left((COLUMN - CAP_W) / 2.0)
+        .left((column - CAP_W) / 2.0)
         .top((1.0 - at) * run)
         .size(CAP_W, CAP_H)
         .radius(t.radii.small)
@@ -49,11 +49,11 @@ fn channel<S>(
         fill = fill.animate(slip_spring());
         cap = cap.animate(slip_spring());
     }
-    el().size(COLUMN, tall)
+    el().size(column, tall)
         .shrink(0.0)
         .child(
             el().absolute()
-                .left((COLUMN - 4.0) / 2.0)
+                .left((column - 4.0) / 2.0)
                 .top(CAP_H / 2.0)
                 .size(4.0, run)
                 .radius(2.0)
@@ -182,7 +182,7 @@ impl<S: 'static> VerticalFader<S> {
         let track = channel(
             t,
             self.key.as_str(),
-            tall,
+            (COLUMN, tall),
             scale.frac(value),
             scale.frac(self.origin.unwrap_or(scale.min)),
             !self.dragging,
@@ -428,6 +428,9 @@ impl<S: 'static> Equalizer<S> {
             .map(|i| scale.snap(self.values.get(i).copied().unwrap_or(0.0)))
             .collect();
         let tall = self.height.clamp(64.0, 600.0);
+        // Wider with larger text, so that a band's value stays on one line, while there is room.
+        let bands = n.max(1) as f32;
+        let column = (fit(cx, scaled(t, COLUMN) * bands) / bands).max(COLUMN);
         let zero = scale.frac(0.0);
         let held = self.held.as_ref().map(|h| h.0);
         let (spread, dragging) = (self.spread, self.held.is_some());
@@ -437,12 +440,12 @@ impl<S: 'static> Equalizer<S> {
             .enumerate()
             .map(|(i, &v)| {
                 Point::new(
-                    (i as f32 + 0.5) * COLUMN,
+                    (i as f32 + 0.5) * column,
                     CAP_H / 2.0 + (1.0 - scale.frac(v)) * (tall - CAP_H),
                 )
             })
             .collect();
-        let width = n.max(1) as f32 * COLUMN;
+        let width = bands * column;
         let mut curve = path(spline(&caps))
             .key(format!("{}:curve", self.key))
             .view_box(Rect::new(0.0, 0.0, width, tall))
@@ -492,7 +495,7 @@ impl<S: 'static> Equalizer<S> {
             bank = bank.child(channel(
                 t,
                 &key,
-                tall,
+                (column, tall),
                 scale.frac(values[i]),
                 zero,
                 !dragging,
@@ -522,7 +525,7 @@ impl<S: 'static> Equalizer<S> {
                 if n == 0 {
                     return;
                 }
-                let under = ((ev.at.x / COLUMN).floor().max(0.0) as usize).min(n - 1);
+                let under = ((ev.at.x / column).floor().max(0.0) as usize).min(n - 1);
                 let i = held.unwrap_or(under);
                 let to = scale.at(share_up(ev.at.y, tall));
                 let bent = |from: &[f64]| {
@@ -548,7 +551,7 @@ impl<S: 'static> Equalizer<S> {
             .children(self.bands.iter().enumerate().map(|(i, name)| {
                 let strong = held == Some(i);
                 col()
-                    .w(COLUMN)
+                    .w(column)
                     .align(Align::Center)
                     .a11y_hidden(true)
                     .child(

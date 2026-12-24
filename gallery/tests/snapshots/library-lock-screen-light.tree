@@ -220,20 +220,20 @@ generic @0,0,1100,900
                generic @513.4,297.48,275.2,88.58
                 text @568.66,297.48,164.67,15.48 t="Wednesday 23 December"
                 text @585.02,312.96,131.97,73.1 t="9:41"
-               generic #lock:notices @513.4,401.54,275.2,98.9
-                group #lock:train @523.72,401.54,254.56,76.54 lb="Rail, Platform change, The 10:14 now leaves from platform 3., now"
-                 generic @534.9,425.19,29.24,29.24
-                  image @541.78,432.07,15.48,15.48 deco
-                 generic @572.74,412.72,194.36,54.18
-                  generic @572.74,412.72,194.36,11.18
-                   text @572.74,412.72,170.78,11.18 t="Rail"
-                   text @748.68,412.72,18.42,11.18 t="now"
-                  text @572.74,424.76,194.36,13.76 t="Platform change"
-                  text @572.74,439.38,194.36,27.52 t="The 10:14 now leaves from platform 3."
-                button #lock:stack @523.72,478.08,254.56,22.36 lb="Show all notices" tab
-                 generic @536.45,478.08,229.1,6.02
-                 generic @551.72,484.1,198.56,6.02
-               generic @513.4,515.92,275.2,233.92
+               generic #lock:notices @513.4,401.54,275.2,95.46
+                group #lock:train @523.72,401.54,254.56,73.1 lb="Rail, Platform change, The 10:14 now leaves from platform 3., now"
+                 generic @533.18,423.47,29.24,29.24
+                  image @540.06,430.35,15.48,15.48 deco
+                 generic @571.02,411,197.8,54.18
+                  generic @571.02,411,197.8,11.18
+                   text @571.02,411,174.22,11.18 t="Rail"
+                   text @750.4,411,18.42,11.18 t="now"
+                  text @571.02,423.04,197.8,13.76 t="Platform change"
+                  text @571.02,437.66,197.8,27.52 t="The 10:14 now leaves from platform 3."
+                button #lock:stack @523.72,474.64,254.56,22.36 lb="Show all notices" tab
+                 generic @536.45,474.64,229.1,6.02
+                 generic @551.72,480.66,198.56,6.02
+               generic @513.4,512.48,275.2,237.36
                generic @513.4,765.32,275.2,43
                 button #lock:torch @542.64,765.32,43,43 lb="Torch" ck=false tab
                  image @554.68,777.36,18.92,18.92 deco

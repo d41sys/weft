@@ -26,6 +26,17 @@ pub(crate) fn written(cx: &Cx, value: f64, decimals: usize) -> String {
     }
 }
 
+/// The figures of `ascii` in the window's own digits.
+fn local_digits(cx: &Cx, ascii: &str) -> String {
+    ascii
+        .chars()
+        .map(|c| match c.to_digit(10) {
+            Some(d) => cx.number(f64::from(d), 0),
+            None => c.to_string(),
+        })
+        .collect()
+}
+
 /// A margin under a box, to lift smaller words onto the line of larger ones.
 fn below(px: f32) -> Edges {
     Edges {
@@ -62,10 +73,10 @@ pub(crate) fn rolling<S>(cx: &Cx, key: &str, words: &str, face: Face) -> El<S> {
         .shrink(0.0)
         .a11y_hidden(true);
     let chars: Vec<char> = words.chars().collect();
-    let mut digits_after = chars.iter().filter(|c| c.is_ascii_digit()).count();
+    let mut digits_after = chars.iter().filter(|c| c.is_numeric()).count();
     for (i, &ch) in chars.iter().enumerate() {
         let place = chars.len() - 1 - i;
-        let delay = if ch.is_ascii_digit() {
+        let delay = if ch.is_numeric() {
             digits_after -= 1;
             match digits_after {
                 0 => 0.08,
@@ -97,14 +108,18 @@ pub(crate) fn rolling<S>(cx: &Cx, key: &str, words: &str, face: Face) -> El<S> {
                     .blur(3.0),
             )
         };
-        line = line.child(
-            row()
-                .key(format!("{key}:slot:{place}"))
-                .h(cell)
-                .clip()
-                .justify(Justify::Center)
-                .child(glyph),
-        );
+        let slot = row()
+            .key(format!("{key}:slot:{place}"))
+            .h(cell)
+            .clip()
+            .justify(Justify::Center)
+            .child(glyph);
+        // A space on its own is measured as nothing, so it is given its width.
+        line = line.child(if ch == ' ' {
+            slot.w((face.size * 0.28).round())
+        } else {
+            slot
+        });
     }
     line
 }
@@ -261,7 +276,7 @@ impl Price {
         let minor = if minor.is_empty() {
             minor
         } else {
-            format!("{}{minor}", point(cx))
+            format!("{}{}", point(cx), local_digits(cx, &minor))
         };
         if self.after {
             (
@@ -558,7 +573,7 @@ impl<S: 'static> Countdown<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let (d, h, m, s) = split_countdown(self.model.seconds());
-        let clock = format!("{h:02}:{m:02}:{s:02}");
+        let clock = local_digits(cx, &format!("{h:02}:{m:02}:{s:02}"));
         let words = if d > 0 {
             format!("{}{} {clock}", cx.number(d as f64, 0), self.units.days)
         } else {
@@ -621,7 +636,12 @@ impl<S: 'static> Countdown<S> {
                         .pad(t.spacing.s2)
                         .radius(t.radii.medium)
                         .fill(t.colors.sunken)
-                        .child(rolling(cx, &format!("{key}:{i}"), &format!("{n:02}"), face))
+                        .child(rolling(
+                            cx,
+                            &format!("{key}:{i}"),
+                            &local_digits(cx, &format!("{n:02}")),
+                            face,
+                        ))
                         .child(
                             text(unit)
                                 .font_size(t.text.xs.size)

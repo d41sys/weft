@@ -188,7 +188,7 @@ impl<S: 'static> QuantityStepper<S> {
             .shrink(0.0)
             .h(inset.frame(side))
             .pad(inset.pad(1.0))
-            .gap(2.0)
+            .gap(inset.pad(1.0))
             .align(weft::Align::Center)
             .fill(c.sunken)
             .border(1.0, c.line)
@@ -590,7 +590,9 @@ impl<S: 'static> PromoCode<S> {
                     .invalid(refused)
                     .child(field)
                     .build(cx)
-                    .w(scaled(t, 176.0))
+                    // Not scaled: a code is short, and this stays in a narrow window at any
+                    // text size.
+                    .w(176.0)
                     .h(height);
                 let spin = face_button(
                     cx,

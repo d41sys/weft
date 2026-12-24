@@ -247,11 +247,11 @@ generic @0,0,1100,900 hov
           image #gallery:picture:1 @134.76,92.92,963.6,802.27 lb="The lamp at night" hov
          radiogroup @301,637.67,440,56
           radio #gallery:thumb:0 @301,637.67,56,56 lb="The lamp in daylight" ck=false tab
-           image @306,642.67,46,46
+           image @305,641.67,48,48
           radio #gallery:thumb:1 @365,637.67,56,56 lb="The lamp at night" ck tab
-           image @370,642.67,46,46
+           image @369,641.67,48,48
           radio #gallery:thumb:2 @429,637.67,56,56 lb="Beside a chair" ck=false tab
-           image @434,642.67,46,46
+           image @433,641.67,48,48
       generic #sf-gallery:code @301,705.67,758,36
        button #sf-gallery:code:header @301,705.67,758,36 lb="Code" tab
         image #sf-gallery:code:header:chevron @313,716.67,14,14 deco

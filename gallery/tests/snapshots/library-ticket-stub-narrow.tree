@@ -99,8 +99,10 @@ generic @0,0,460,1100 hov
           generic @461,418,5,1
           generic @470,418,5,1
           generic @479,418,5,1
-         generic @32,409,18,18
-         generic @372,409,18,18
+         generic @41,409,10,18
+          generic @32,409,18,18
+         generic @371,409,10,18
+          generic @372,409,18,18
         generic @42,419,338,160
          image #ticket:code @147,435,128,128 lb="Ticket code"
           image #ticket:code:modules @164.66,452.66,92.69,92.69 deco trim_end=1 trim_start=0

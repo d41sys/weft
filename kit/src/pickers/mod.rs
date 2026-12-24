@@ -61,7 +61,7 @@ fn trigger<S: 'static>(
         .gap(t.spacing.s2)
         .text_inset(0.0);
     if let Some(lead) = lead {
-        shell = shell.lead(lead);
+        shell = shell.leading(lead);
     }
     let mut b = shell
         .child(words.grow(1.0).min_w(0.0))
@@ -115,7 +115,7 @@ fn popup<S: 'static>(
 
 /// The search box at the top of a popup: a glass, and the field the caller made (keyed
 /// `<key>:search`, with its value, its handlers and its name).
-fn search_box<S: 'static>(cx: &Cx, key: &str, field: El<S>) -> El<S> {
+pub(crate) fn search_box<S: 'static>(cx: &Cx, key: &str, field: El<S>) -> El<S> {
     let t = cx.theme();
     let c = &t.colors;
     let focused = cx.is_focused(&format!("{key}:search"));

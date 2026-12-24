@@ -233,43 +233,54 @@ generic @0,0,1100,900
         image #cascader-levels:code:header:chevron @313,378,14,14 deco
         text @335,377,712,16 t="Code"
        generic #cascader-levels:code:wrap @301,403,758,0
- dialog #cascader-demo:popup @301,299,578,292 lb="Category" ovl side="bottom"
-  generic @305,303,570,284
+ dialog #cascader-demo:popup @301,299,578,156 lb="Category" ovl side="bottom"
+  generic @305,303,570,148
    generic #cascader-demo:search-box @305,303,570,32
     generic @309,307,24,24
      image @314,312,14,14 deco
     textbox #cascader-demo:search @335,304,536,30 lb="Search categories" v="" ph="Search all levels" foc tab sc=0,0,0,0 end
-   generic #cascader-demo:levels @305,339,570,248
-    generic @305,339,184,248
-     listbox @305,339,184,248 lb="Category" sc=0,0,0,0 end
-      option #cascader-demo:opt:0 @305,339,184,28 lb="Furniture"
-       text @315,345,144,16 t="Furniture"
-       image @467,347,12,12 deco
-      option #cascader-demo:opt:1 @305,367,184,28 lb="Lighting"
-       text @315,373,144,16 t="Lighting"
-       image @467,375,12,12 deco
-      option #cascader-demo:opt:2 @305,395,184,28 lb="Textiles"
-       text @315,401,144,16 t="Textiles"
-       image @467,403,12,12 deco
-      option #cascader-demo:opt:3 @305,423,184,28 lb="Outdoor"
-       text @315,429,164,16 t="Outdoor"
-    generic @493,339,1,248
-    generic #cascader-demo:level:0. @498,339,184,248
-     listbox @498,339,184,248 lb="Furniture" sc=0,0,0,0 end
-      option #cascader-demo:opt:0:0 @498,339,184,28 lb="Chairs"
-       text @508,345,144,16 t="Chairs"
-       image @660,347,12,12 deco
-      option #cascader-demo:opt:0:1 @498,367,184,28 lb="Tables"
-       text @508,373,144,16 t="Tables"
-       image @660,375,12,12 deco
-      option #cascader-demo:opt:0:2 @498,395,184,28 lb="Shelves"
-       text @508,401,164,16 t="Shelves"
-    generic @686,339,1,248
-    generic #cascader-demo:level:0.0. @691,339,184,248
-     listbox @691,339,184,248 lb="Chairs" sc=0,0,0,0 end
-      option #cascader-demo:opt:0:0:0 @691,339,184,28 lb="Desk chair"
-       text @701,345,164,16 t="Desk chair"
-      option #cascader-demo:opt:0:0:1 @691,367,184,28 lb="Lounge chair"
-       text @701,373,164,16 t="Lounge chair"
-      option #cascader-demo:opt:0:0:2 @691,395,184,28 lb="Stool"
-       text @701,401,164,16 t="Stool"
+   generic #cascader-demo:body @305,339,570,112
+    generic #cascader-demo:list @305,339,570,112
+     generic #cascader-demo:level: @305,339,184,112
+      listbox @305,339,184,112 lb="Category" sc=0,0,0,0 end
+       option #cascader-demo:opt:0 @305,339,184,28 lb="Furniture"
+        generic @315,345,16,16
+        text @339,345,120,16 t="Furniture"
+        image @467,347,12,12 deco
+       option #cascader-demo:opt:1 @305,367,184,28 lb="Lighting"
+        generic @315,373,16,16
+        text @339,373,120,16 t="Lighting"
+        image @467,375,12,12 deco
+       option #cascader-demo:opt:2 @305,395,184,28 lb="Textiles"
+        generic @315,401,16,16
+        text @339,401,120,16 t="Textiles"
+        image @467,403,12,12 deco
+       option #cascader-demo:opt:3 @305,423,184,28 lb="Outdoor"
+        generic @315,429,16,16
+        text @339,429,140,16 t="Outdoor"
+     generic @493,339,1,112
+     generic #cascader-demo:level:0. @498,339,184,112
+      listbox @498,339,184,84 lb="Furniture" sc=0,0,0,0 end
+       option #cascader-demo:opt:0:0 @498,339,184,28 lb="Chairs"
+        generic @508,345,16,16
+        text @532,345,120,16 t="Chairs"
+        image @660,347,12,12 deco
+       option #cascader-demo:opt:0:1 @498,367,184,28 lb="Tables"
+        generic @508,373,16,16
+        text @532,373,120,16 t="Tables"
+        image @660,375,12,12 deco
+       option #cascader-demo:opt:0:2 @498,395,184,28 lb="Shelves"
+        generic @508,401,16,16
+        text @532,401,140,16 t="Shelves"
+     generic @686,339,1,112
+     generic #cascader-demo:level:0.0. @691,339,184,112
+      listbox @691,339,184,84 lb="Chairs" sc=0,0,0,0 end
+       option #cascader-demo:opt:0:0:0 @691,339,184,28 lb="Desk chair"
+        generic @701,345,16,16
+        text @725,345,140,16 t="Desk chair"
+       option #cascader-demo:opt:0:0:1 @691,367,184,28 lb="Lounge chair"
+        generic @701,373,16,16
+        text @725,373,140,16 t="Lounge chair"
+       option #cascader-demo:opt:0:0:2 @691,395,184,28 lb="Stool"
+        generic @701,401,16,16
+        text @725,401,140,16 t="Stool"

@@ -198,30 +198,30 @@ generic @0,0,1100,900
        heading @301,205,758,22 t="Time left"
       generic @301,239,758,120
        generic @301,239,758,120
-        text #left @301,239,145.19,34 lb="Offer ends in: 2d 04:12:09"
-         generic #left:figures @301,239,145.19,34
+        text #left @301,239,152.19,34 lb="Offer ends in: 2d 04:12:09"
+         generic #left:figures @301,239,152.19,34
           generic #left:figures:slot:10 @301,239,16.69,34
            text #left:figures:10:2 @301,239,16.69,34 t="2"
           generic #left:figures:slot:9 @317.69,239,15.44,34
            text #left:figures:9:d @317.69,239,15.44,34 t="d"
-          generic #left:figures:slot:8 @333.13,239,0,34
-           text #"left:figures:8: " @333.13,239,0,34 t=" "
-          generic #left:figures:slot:7 @333.13,239,16.69,34
-           text #left:figures:7:0 @333.13,239,16.69,34 t="0"
-          generic #left:figures:slot:6 @349.82,239,16.69,34
-           text #left:figures:6:4 @349.82,239,16.69,34 t="4"
-          generic #left:figures:slot:5 @366.51,239,6.46,34
-           text #left:figures:5:: @366.51,239,6.46,34 t=":"
-          generic #left:figures:slot:4 @372.97,239,16.69,34
-           text #left:figures:4:1 @372.97,239,16.69,34 t="1"
-          generic #left:figures:slot:3 @389.66,239,16.69,34
-           text #left:figures:3:2 @389.66,239,16.69,34 t="2"
-          generic #left:figures:slot:2 @406.35,239,6.46,34
-           text #left:figures:2:: @406.35,239,6.46,34 t=":"
-          generic #left:figures:slot:1 @412.81,239,16.69,34
-           text #left:figures:1:0 @412.81,239,16.69,34 t="0"
-          generic #left:figures:slot:0 @429.5,239,16.69,34
-           text #left:figures:0:9 @429.5,239,16.69,34 t="9"
+          generic #left:figures:slot:8 @333.13,239,7,34
+           text #"left:figures:8: " @336.63,239,0,34 t=" "
+          generic #left:figures:slot:7 @340.13,239,16.69,34
+           text #left:figures:7:0 @340.13,239,16.69,34 t="0"
+          generic #left:figures:slot:6 @356.82,239,16.69,34
+           text #left:figures:6:4 @356.82,239,16.69,34 t="4"
+          generic #left:figures:slot:5 @373.51,239,6.46,34
+           text #left:figures:5:: @373.51,239,6.46,34 t=":"
+          generic #left:figures:slot:4 @379.97,239,16.69,34
+           text #left:figures:4:1 @379.97,239,16.69,34 t="1"
+          generic #left:figures:slot:3 @396.66,239,16.69,34
+           text #left:figures:3:2 @396.66,239,16.69,34 t="2"
+          generic #left:figures:slot:2 @413.35,239,6.46,34
+           text #left:figures:2:: @413.35,239,6.46,34 t=":"
+          generic #left:figures:slot:1 @419.81,239,16.69,34
+           text #left:figures:1:0 @419.81,239,16.69,34 t="0"
+          generic #left:figures:slot:0 @436.5,239,16.69,34
+           text #left:figures:0:9 @436.5,239,16.69,34 t="9"
         button #left-short @301,289,147.83,36 lb="Three seconds left" tab
          text @317,299,115.83,16 t="Three seconds left"
         text #left-note @301,341,54.99,18 t="Counting"

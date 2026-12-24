@@ -8,7 +8,7 @@ use weft::{
 };
 
 use super::follow;
-use crate::look::{Handler, Press, Pressing};
+use crate::look::{Handler, Press, Pressing, held_surface, hover_surface, scaled};
 use crate::popover::Popover;
 
 struct Spot<S> {
@@ -93,7 +93,8 @@ impl<S: 'static> Hotspots<S> {
         let c = &t.colors;
         let k = self.key.as_str().to_owned();
         let (w, h) = self.size;
-        let pin = 28.0;
+        // The number in it grows with the text, and it with the number.
+        let pin = scaled(t, 28.0).clamp(24.0, w.min(h));
         let open = self.open;
         let on_open = self.on_open;
         let mut view = el()
@@ -115,6 +116,7 @@ impl<S: 'static> Hotspots<S> {
         for (i, spot) in self.spots.into_iter().enumerate() {
             let is_open = open == Some(i);
             let anchor = format!("{k}:pin:{i}");
+            let fill = if is_open { c.accent } else { c.raised };
             let mut button = el()
                 .key(anchor.clone())
                 .role(Role::Button)
@@ -127,15 +129,10 @@ impl<S: 'static> Hotspots<S> {
                 .size(pin, pin)
                 .center()
                 .radius(pin * 0.5)
-                .fill(if is_open { c.accent } else { c.raised })
+                .fill(fill)
+                .hover_fill(hover_surface(t, fill))
+                .pressed_fill(held_surface(t, fill))
                 .border(2.0, if is_open { c.on_accent } else { c.accent })
-                .shadows([weft::Shadow::new(
-                    0.0,
-                    2.0,
-                    8.0,
-                    0.0,
-                    weft::Color::BLACK.with_alpha(0.3),
-                )])
                 .focusable()
                 .focus_ring(c.focus_ring)
                 .cursor(Cursor::Pointer)

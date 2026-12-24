@@ -204,6 +204,7 @@ generic @0,0,1100,900
         group #length @301,259,220,36 lb="Meeting length"
          generic #length:box @301,259,220,36
           textbox #length:field @313,260,196,34 lb="Meeting length" v="2h 45m" sel=[6,6] caret=6 foc tab sc=0,0,0,0 end
+         generic #length:note:wrap @301,295,220,0
         text #length-readout @301,303,220,18 t="165 minutes"
       generic #length-card:code @301,333,758,36
        button #length-card:code:header @301,333,758,36 lb="Code" tab

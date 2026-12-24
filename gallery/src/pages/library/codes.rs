@@ -446,7 +446,9 @@ fn label_page(s: &App, cx: &Cx) -> El<App> {
                 "Charging cable, 1 m",
                 "€9.90",
                 Barcode::new("label-cable-code", "Stock code CAB-100-BK", "CAB-100-BK")
-                    .height(48.0),
+                    .height(48.0)
+                    // The long code has to fit a narrow page.
+                    .module(if cx.size().0 < 440.0 { 1.0 } else { 2.0 }),
             )
             .build(cx),
         ],

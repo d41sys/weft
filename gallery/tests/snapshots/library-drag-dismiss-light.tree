@@ -373,8 +373,8 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,456 hov
-    generic #page-drag-dismiss @280,68,800,440 hov
+   generic @272,60,816,365 hov
+    generic #page-drag-dismiss @280,68,800,349 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="DragDismiss"
       text @280,110,800,22 t="A sheet or a notice dragged away."
@@ -382,13 +382,13 @@ generic @0,0,1100,900 hov
        generic @280,140,112.3,20
         text @289,143.5,94.3,13 t="Menus & overlays"
        text @400.3,142,142.8,16 t="weft_kit::DragDismiss"
-     generic #drag-dismiss-main @280,184,800,324 hov
+     generic #drag-dismiss-main @280,184,800,233 hov
       generic @301,205,758,42
        heading @301,205,758,22 t="A sheet and a notice"
        text @301,229,758,18 t="Let go near its place and it springs back."
-      generic @301,259,758,180 hov
-       generic @301,259,758,180 hov
-        generic @301,259,758,150 hov
+      generic @301,259,758,89
+       generic @301,259,758,89
+        generic @301,259,758,59
          button #sheet-again @301,272.5,95.07,32 lb="Show again" tab
           text @313,280.5,71.07,16 t="Show again"
          generic @412.07,259,320,59
@@ -396,9 +396,9 @@ generic @0,0,1100,900 hov
            generic @413.07,260,318,57
             text @429.07,272,286,16 t="Saved to your list"
             text @429.07,292,286,13 t="Flick it to either side."
-        text #drag-dismiss-note @301,421,758,18 t="Sheet closed"
-      generic #drag-dismiss-main:code @301,451,758,36
-       button #drag-dismiss-main:code:header @301,451,758,36 lb="Code" tab
-        image #drag-dismiss-main:code:header:chevron @313,462,14,14 deco
-        text @335,461,712,16 t="Code"
-       generic #drag-dismiss-main:code:wrap @301,487,758,0
+        text #drag-dismiss-note @301,330,758,18 t="Sheet closed"
+      generic #drag-dismiss-main:code @301,360,758,36 hov
+       button #drag-dismiss-main:code:header @301,360,758,36 lb="Code" hov tab
+        image #drag-dismiss-main:code:header:chevron @313,371,14,14 deco
+        text @335,370,712,16 t="Code"
+       generic #drag-dismiss-main:code:wrap @301,396,758,0

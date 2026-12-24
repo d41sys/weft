@@ -216,33 +216,33 @@ generic @0,0,1100,900
       generic @301,259,758,210
        generic @301,259,758,210
         generic @301,259,320,180
-         group #masked-date-field @301,259,320,56 lb="Start date"
+         group #masked-key-field @301,259,320,56 lb="Licence key"
           generic @301,259,320,16
-           text #masked-date-field:label @301,259,61.83,16 t="Start date"
+           text #masked-key-field:label @301,259,73.08,16 t="Licence key"
           generic @301,279,320,36
-           generic #masked-date:box @301,279,320,36 lb="Start date"
-            generic #masked-date @301,279,320,36
-             generic @313,280,296,34
-              textbox #masked-date:input @313,280,296,34 lb="Start date" v="23/12/2026" sel=[10,10] caret=10 tab sc=0,0,0,0 end
-           generic #masked-date-field:note @301,315,320,0
-         generic @301,331,320,36
-          button #masked-book @301,331,63.38,36 lb="Book" tab
-           text @317,341,31.38,16 t="Book"
-         group #masked-key-field @301,383,320,56 lb="Licence key"
-          generic @301,383,320,16
-           text #masked-key-field:label @301,383,73.08,16 t="Licence key"
-          generic @301,403,320,36
-           generic #masked-key:box @301,403,320,36 lb="Licence key"
-            generic #masked-key @301,403,320,36
-             generic #masked-key:leading @305,407,28,28
-              image @312,414,14,14 deco
-             generic #masked-key:body @335,404,274,34
-              generic @335,404,274,34
-               generic @337,404,101.44,34
-                text @337,413.5,69.18,15 t="AB12-CD34"
-                text @406.18,413.5,32.26,15 t="-____"
-               textbox #masked-key:input @335,404,274,34 lb="Licence key" v="AB12-CD34" sel=[9,9] caret=9 foc tab sc=0,0,0,0 end
-           generic #masked-key-field:note @301,439,320,0
+           generic #masked-key:box @301,279,320,36 lb="Licence key"
+            generic #masked-key @301,279,320,36
+             generic #masked-key:leading @305,283,28,28
+              image @312,290,14,14 deco
+             generic #masked-key:body @335,280,274,34
+              generic @335,280,274,34
+               generic @337,280,101.44,34
+                text @337,289.5,69.18,15 t="AB12-CD34"
+                text @406.18,289.5,32.26,15 t="-____"
+               textbox #masked-key:input @335,280,274,34 lb="Licence key" v="AB12-CD34" sel=[9,9] caret=9 foc tab sc=0,0,0,0 end
+           generic #masked-key-field:note @301,315,320,0
+         group #masked-date-field @301,331,320,56 lb="Start date"
+          generic @301,331,320,16
+           text #masked-date-field:label @301,331,61.83,16 t="Start date"
+          generic @301,351,320,36
+           generic #masked-date:box @301,351,320,36 lb="Start date"
+            generic #masked-date @301,351,320,36
+             generic @313,352,296,34
+              textbox #masked-date:input @313,352,296,34 lb="Start date" v="23/12/2026" sel=[10,10] caret=10 tab sc=0,0,0,0 end
+           generic #masked-date-field:note @301,387,320,0
+         generic @301,403,320,36
+          button #masked-book @301,403,63.38,36 lb="Book" tab
+           text @317,413,31.38,16 t="Book"
         text #masked-input-note @301,451,758,18 t="Booked for 23/12/2026"
       generic @301,481,758,18
        generic @301,481,758,18

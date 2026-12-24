@@ -38,8 +38,9 @@ generic @0,0,460,1100 hov
             image #approval:check @58,273,16,16 deco trim_end=1 trim_start=0
             text @82,272,48.91,18 t="Allowed"
             text @138.91,272,263.09,18 t="cargo test -p billing"
-        button #ask-again @41,315,378,28 lb="Ask again" tab
-         text @199.95,321,60.09,16 t="Ask again"
+        generic @41,315,378,28
+         button #ask-again @41,315,76.09,28 lb="Ask again" tab
+          text @49,321,60.09,16 t="Ask again"
         text #approval-card-note @41,355,378,18 t="Once"
       generic #sf-approval:code @41,385,378,36 hov
        button #sf-approval:code:header @41,385,378,36 lb="Code" hov tab

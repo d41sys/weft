@@ -317,6 +317,7 @@ pub fn examples(id: &str, s: &App, cx: &Cx) -> Option<Vec<Example>> {
                         )
                         .terms("Until 30 April, orders over $40")
                         .copied(v.copied)
+                        .ground(cx.theme().colors.raised)
                         .on_copy(|s: &mut App, _| {
                             st(s).pay.copied = true;
                             say(s, "coupon", "Copied SPRING-20");
@@ -358,6 +359,7 @@ pub fn examples(id: &str, s: &App, cx: &Cx) -> Option<Vec<Example>> {
                     PassField::new("Door", "East"),
                 ])
                 .code("Ticket code", "TKT-4821-B12-07")
+                .ground(cx.theme().colors.raised)
                 .build(cx),
             )
             .description("The event over the tear, the code on the stub.")
@@ -380,6 +382,7 @@ pub fn examples(id: &str, s: &App, cx: &Cx) -> Option<Vec<Example>> {
                     PassField::new("Boarding", "07:35"),
                 ])
                 .code("Boarding code", "NW208-23A-4821")
+                .ground(cx.theme().colors.raised)
                 .build(cx),
             )
             .description("From, to, the fields and bars to scan.")

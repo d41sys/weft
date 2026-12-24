@@ -40,9 +40,10 @@ fn paint(at: vec2f) -> vec4f {
             out = over(out, shaded(at, middle, r, color), ball(at, middle, radius));
         }
     } else {
-        let r = min(size.x / (count * 2.0 + 5.0), size.y * 0.11);
-        let top = 3.0;
-        let long = size.y - top - r - 3.0;
+        let r = min(size.x / (count * 2.0 + 9.0), size.y * 0.11);
+        // No longer than lets an end ball swing out to its full 0.62 inside the box.
+        let long = min(size.y - r - 6.0, (size.x * 0.5 - r * count - 1.0) / sin(0.62));
+        let top = (size.y - long - r) * 0.5;
         let first = size.x * 0.5 - r * (count - 1.0);
         let bar = step(abs(at.y - top), 1.5) * step(first - r * 2.0, at.x) * step(at.x, size.x - first + r * 2.0);
         out = over(out, line, bar);

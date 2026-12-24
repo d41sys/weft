@@ -33,99 +33,105 @@ generic @0,0,460,1100 hov
        generic @41,277,378,557
         radiogroup #metrics @41,277,378,527 lb="This month"
          generic @43,279,374,523
-          radio #metrics:revenue @43,279,374,130 lb="Revenue $48,210" ck=false tab
-           text @59,295,342,16 t="Revenue"
-           generic @59,319,342,34
-            text @59,319,106.6,34 t="$48,210"
-            text #metrics:revenue:delta @173.6,327,61.54,18 lb="up 12.4%"
-             generic @179.6,330.5,11,11
-              generic #metrics:revenue:delta:arrow:Up @179.6,330.5,11,11
-               image @179.6,330.5,11,11 deco
-             generic #metrics:revenue:delta:figures @192.6,329,36.54,14
-              generic #metrics:revenue:delta:figures:slot:4 @192.6,329,7.28,14
-               text #metrics:revenue:delta:figures:4:1 @192.6,329,7.28,14 t="1"
-              generic #metrics:revenue:delta:figures:slot:3 @199.89,329,7.28,14
-               text #metrics:revenue:delta:figures:3:2 @199.89,329,7.28,14 t="2"
-              generic #metrics:revenue:delta:figures:slot:2 @207.17,329,3.68,14
-               text #metrics:revenue:delta:figures:2:. @207.17,329,3.68,14 t="."
-              generic #metrics:revenue:delta:figures:slot:1 @210.85,329,7.28,14
-               text #metrics:revenue:delta:figures:1:4 @210.85,329,7.28,14 t="4"
-              generic #metrics:revenue:delta:figures:slot:0 @218.13,329,11.01,14
-               text #"metrics:revenue:delta:figures:0:%" @218.13,329,11.01,14 t="%"
-           image #metrics:revenue:course @59,361,342,32 lb="Revenue"
-            generic @59,361,124,32
-             image @59,361,124,32 deco trim_end=1 trim_start=0
-             image @59,361,124,32 deco trim_end=1 trim_start=0
-             generic @176,362,6,6
-          radio #metrics:orders @43,410,374,130 lb="Orders 1,093" ck tab
-           text @59,426,342,16 t="Orders"
-           generic @59,450,342,34
-            text @59,450,73.22,34 t="1,093"
-            text #metrics:orders:delta @140.22,458,54.26,18 lb="up 4.1%"
-             generic @146.22,461.5,11,11
-              generic #metrics:orders:delta:arrow:Up @146.22,461.5,11,11
-               image @146.22,461.5,11,11 deco
-             generic #metrics:orders:delta:figures @159.22,460,29.26,14
-              generic #metrics:orders:delta:figures:slot:3 @159.22,460,7.28,14
-               text #metrics:orders:delta:figures:3:4 @159.22,460,7.28,14 t="4"
-              generic #metrics:orders:delta:figures:slot:2 @166.5,460,3.68,14
-               text #metrics:orders:delta:figures:2:. @166.5,460,3.68,14 t="."
-              generic #metrics:orders:delta:figures:slot:1 @170.19,460,7.28,14
-               text #metrics:orders:delta:figures:1:1 @170.19,460,7.28,14 t="1"
-              generic #metrics:orders:delta:figures:slot:0 @177.47,460,11.01,14
-               text #"metrics:orders:delta:figures:0:%" @177.47,460,11.01,14 t="%"
-           image #metrics:orders:course @59,492,342,32 lb="Orders"
-            generic @59,492,124,32
-             image @59,492,124,32 deco trim_end=1 trim_start=0
-             image @59,492,124,32 deco trim_end=1 trim_start=0
-             generic @176,494.71,6,6
-           generic @59,538,342,2
-          radio #metrics:refunds @43,541,374,130 lb="Refunds 18" ck=false tab
-           text @59,557,342,16 t="Refunds"
-           generic @59,581,342,34
-            text @59,581,33.38,34 t="18"
-            text #metrics:refunds:delta @100.38,589,61.54,18 lb="down 22.0%"
-             generic @106.38,592.5,11,11
-              generic #metrics:refunds:delta:arrow:Down @106.38,592.5,11,11
-               image @106.38,592.5,11,11 deco
-             generic #metrics:refunds:delta:figures @119.38,591,36.54,14
-              generic #metrics:refunds:delta:figures:slot:4 @119.38,591,7.28,14
-               text #metrics:refunds:delta:figures:4:2 @119.38,591,7.28,14 t="2"
-              generic #metrics:refunds:delta:figures:slot:3 @126.66,591,7.28,14
-               text #metrics:refunds:delta:figures:3:2 @126.66,591,7.28,14 t="2"
-              generic #metrics:refunds:delta:figures:slot:2 @133.95,591,3.68,14
-               text #metrics:refunds:delta:figures:2:. @133.95,591,3.68,14 t="."
-              generic #metrics:refunds:delta:figures:slot:1 @137.63,591,7.28,14
-               text #metrics:refunds:delta:figures:1:0 @137.63,591,7.28,14 t="0"
-              generic #metrics:refunds:delta:figures:slot:0 @144.91,591,11.01,14
-               text #"metrics:refunds:delta:figures:0:%" @144.91,591,11.01,14 t="%"
-           image #metrics:refunds:course @59,623,342,32 lb="Refunds"
-            generic @59,623,124,32
-             image @59,623,124,32 deco trim_end=1 trim_start=0
-             image @59,623,124,32 deco trim_end=1 trim_start=0
-             generic @176,648,6,6
-          radio #metrics:visits @43,672,374,130 lb="Visits 92.4k" ck=false tab
-           text @59,688,342,16 t="Visits"
-           generic @59,712,342,34
-            text @59,712,70.38,34 t="92.4k"
-            text #metrics:visits:delta @137.38,720,54.26,18 lb="down 1.8%"
-             generic @143.38,723.5,11,11
-              generic #metrics:visits:delta:arrow:Down @143.38,723.5,11,11
-               image @143.38,723.5,11,11 deco
-             generic #metrics:visits:delta:figures @156.38,722,29.26,14
-              generic #metrics:visits:delta:figures:slot:3 @156.38,722,7.28,14
-               text #metrics:visits:delta:figures:3:1 @156.38,722,7.28,14 t="1"
-              generic #metrics:visits:delta:figures:slot:2 @163.66,722,3.68,14
-               text #metrics:visits:delta:figures:2:. @163.66,722,3.68,14 t="."
-              generic #metrics:visits:delta:figures:slot:1 @167.34,722,7.28,14
-               text #metrics:visits:delta:figures:1:8 @167.34,722,7.28,14 t="8"
-              generic #metrics:visits:delta:figures:slot:0 @174.62,722,11.01,14
-               text #"metrics:visits:delta:figures:0:%" @174.62,722,11.01,14 t="%"
-           image #metrics:visits:course @59,754,342,32 lb="Visits"
-            generic @59,754,124,32
-             image @59,754,124,32 deco trim_end=1 trim_start=0
-             image @59,754,124,32 deco trim_end=1 trim_start=0
-             generic @176,775.57,6,6
+          generic @43,279,374,261
+           generic @43,279,374,130
+            radio #metrics:revenue @47,283,366,122 lb="Revenue $48,210" ck=false tab
+             text @59,295,342,16 t="Revenue"
+             generic @59,319,342,34
+              text @59,319,106.6,34 t="$48,210"
+              text #metrics:revenue:delta @173.6,327,61.54,18 lb="up 12.4%"
+               generic @179.6,330.5,11,11
+                generic #metrics:revenue:delta:arrow:Up @179.6,330.5,11,11
+                 image @179.6,330.5,11,11 deco
+               generic #metrics:revenue:delta:figures @192.6,329,36.54,14
+                generic #metrics:revenue:delta:figures:slot:4 @192.6,329,7.28,14
+                 text #metrics:revenue:delta:figures:4:1 @192.6,329,7.28,14 t="1"
+                generic #metrics:revenue:delta:figures:slot:3 @199.89,329,7.28,14
+                 text #metrics:revenue:delta:figures:3:2 @199.89,329,7.28,14 t="2"
+                generic #metrics:revenue:delta:figures:slot:2 @207.17,329,3.68,14
+                 text #metrics:revenue:delta:figures:2:. @207.17,329,3.68,14 t="."
+                generic #metrics:revenue:delta:figures:slot:1 @210.85,329,7.28,14
+                 text #metrics:revenue:delta:figures:1:4 @210.85,329,7.28,14 t="4"
+                generic #metrics:revenue:delta:figures:slot:0 @218.13,329,11.01,14
+                 text #"metrics:revenue:delta:figures:0:%" @218.13,329,11.01,14 t="%"
+             image #metrics:revenue:course @59,361,342,32 lb="Revenue"
+              generic @59,361,124,32
+               image @59,361,124,32 deco trim_end=1 trim_start=0
+               image @59,361,124,32 deco trim_end=1 trim_start=0
+               generic @176,362,6,6
+           generic @43,410,374,130
+            radio #metrics:orders @47,414,366,122 lb="Orders 1,093" ck tab
+             text @59,426,342,16 t="Orders"
+             generic @59,450,342,34
+              text @59,450,73.22,34 t="1,093"
+              text #metrics:orders:delta @140.22,458,54.26,18 lb="up 4.1%"
+               generic @146.22,461.5,11,11
+                generic #metrics:orders:delta:arrow:Up @146.22,461.5,11,11
+                 image @146.22,461.5,11,11 deco
+               generic #metrics:orders:delta:figures @159.22,460,29.26,14
+                generic #metrics:orders:delta:figures:slot:3 @159.22,460,7.28,14
+                 text #metrics:orders:delta:figures:3:4 @159.22,460,7.28,14 t="4"
+                generic #metrics:orders:delta:figures:slot:2 @166.5,460,3.68,14
+                 text #metrics:orders:delta:figures:2:. @166.5,460,3.68,14 t="."
+                generic #metrics:orders:delta:figures:slot:1 @170.19,460,7.28,14
+                 text #metrics:orders:delta:figures:1:1 @170.19,460,7.28,14 t="1"
+                generic #metrics:orders:delta:figures:slot:0 @177.47,460,11.01,14
+                 text #"metrics:orders:delta:figures:0:%" @177.47,460,11.01,14 t="%"
+             image #metrics:orders:course @59,492,342,32 lb="Orders"
+              generic @59,492,124,32
+               image @59,492,124,32 deco trim_end=1 trim_start=0
+               image @59,492,124,32 deco trim_end=1 trim_start=0
+               generic @176,494.71,6,6
+             generic @59,534,342,2
+          generic @43,541,374,261
+           generic @43,541,374,130
+            radio #metrics:refunds @47,545,366,122 lb="Refunds 18" ck=false tab
+             text @59,557,342,16 t="Refunds"
+             generic @59,581,342,34
+              text @59,581,33.38,34 t="18"
+              text #metrics:refunds:delta @100.38,589,61.54,18 lb="down 22.0%"
+               generic @106.38,592.5,11,11
+                generic #metrics:refunds:delta:arrow:Down @106.38,592.5,11,11
+                 image @106.38,592.5,11,11 deco
+               generic #metrics:refunds:delta:figures @119.38,591,36.54,14
+                generic #metrics:refunds:delta:figures:slot:4 @119.38,591,7.28,14
+                 text #metrics:refunds:delta:figures:4:2 @119.38,591,7.28,14 t="2"
+                generic #metrics:refunds:delta:figures:slot:3 @126.66,591,7.28,14
+                 text #metrics:refunds:delta:figures:3:2 @126.66,591,7.28,14 t="2"
+                generic #metrics:refunds:delta:figures:slot:2 @133.95,591,3.68,14
+                 text #metrics:refunds:delta:figures:2:. @133.95,591,3.68,14 t="."
+                generic #metrics:refunds:delta:figures:slot:1 @137.63,591,7.28,14
+                 text #metrics:refunds:delta:figures:1:0 @137.63,591,7.28,14 t="0"
+                generic #metrics:refunds:delta:figures:slot:0 @144.91,591,11.01,14
+                 text #"metrics:refunds:delta:figures:0:%" @144.91,591,11.01,14 t="%"
+             image #metrics:refunds:course @59,623,342,32 lb="Refunds"
+              generic @59,623,124,32
+               image @59,623,124,32 deco trim_end=1 trim_start=0
+               image @59,623,124,32 deco trim_end=1 trim_start=0
+               generic @176,648,6,6
+           generic @43,672,374,130
+            radio #metrics:visits @47,676,366,122 lb="Visits 92.4k" ck=false tab
+             text @59,688,342,16 t="Visits"
+             generic @59,712,342,34
+              text @59,712,70.38,34 t="92.4k"
+              text #metrics:visits:delta @137.38,720,54.26,18 lb="down 1.8%"
+               generic @143.38,723.5,11,11
+                generic #metrics:visits:delta:arrow:Down @143.38,723.5,11,11
+                 image @143.38,723.5,11,11 deco
+               generic #metrics:visits:delta:figures @156.38,722,29.26,14
+                generic #metrics:visits:delta:figures:slot:3 @156.38,722,7.28,14
+                 text #metrics:visits:delta:figures:3:1 @156.38,722,7.28,14 t="1"
+                generic #metrics:visits:delta:figures:slot:2 @163.66,722,3.68,14
+                 text #metrics:visits:delta:figures:2:. @163.66,722,3.68,14 t="."
+                generic #metrics:visits:delta:figures:slot:1 @167.34,722,7.28,14
+                 text #metrics:visits:delta:figures:1:8 @167.34,722,7.28,14 t="8"
+                generic #metrics:visits:delta:figures:slot:0 @174.62,722,11.01,14
+                 text #"metrics:visits:delta:figures:0:%" @174.62,722,11.01,14 t="%"
+             image #metrics:visits:course @59,754,342,32 lb="Visits"
+              generic @59,754,124,32
+               image @59,754,124,32 deco trim_end=1 trim_start=0
+               image @59,754,124,32 deco trim_end=1 trim_start=0
+               generic @176,775.57,6,6
         text #metric-grid-note @41,816,378,18 t="Chose orders"
       generic #sf-metrics:code @41,846,378,36
        button #sf-metrics:code:header @41,846,378,36 lb="Code" tab

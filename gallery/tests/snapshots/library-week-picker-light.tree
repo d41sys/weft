@@ -210,7 +210,7 @@ generic @0,0,1100,900
             text #week-picker-inline:title @379.88,278,102.23,16 t="December 2026"
            button #week-picker-inline:next @520,272,28,28 lb="Next" tab
             image @527,279,14,14 deco
-          generic @314,308,234,214
+          generic @310,304,242,222
            generic #week-picker-inline:page:24323 @314,308,234,214
             generic @314,308,234,22
              generic @314,319,34,0
@@ -362,7 +362,7 @@ generic @0,0,1100,900
       text #week-picker-popup:title @393.66,404,76.68,16 t="March 2026"
      button #week-picker-popup:next @522,398,28,28 lb="Next" tab
       image @529,405,14,14 deco
-    generic @314,434,236,214
+    generic @310,430,244,222
      generic #week-picker-popup:page:24314 @314,434,236,214
       generic @314,434,236,22
        generic @314,445,34,0

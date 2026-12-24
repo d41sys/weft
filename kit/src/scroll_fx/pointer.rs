@@ -806,10 +806,13 @@ impl<S: 'static> ScratchCard<S> {
                 f(s, a);
             }
         });
-        let mut card = el()
-            .key(self.key)
-            .size(w, h)
-            .shrink(0.0)
+        // The clip is on the face, not the card: the cover's focus ring is drawn outside it.
+        let face = el()
+            .absolute()
+            .left(0.0)
+            .top(0.0)
+            .right(0.0)
+            .bottom(0.0)
             .radius(t.radii.large)
             .border(1.0, c.line)
             .clip()
@@ -825,6 +828,7 @@ impl<S: 'static> ScratchCard<S> {
                     .disabled(!shown)
                     .child(self.content.grow(1.0)),
             );
+        let mut card = el().key(self.key).size(w, h).shrink(0.0).child(face);
         if shown {
             return card;
         }

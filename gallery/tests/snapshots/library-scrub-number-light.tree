@@ -216,21 +216,27 @@ generic @0,0,1100,900
       generic @301,259,758,58
        generic @301,259,758,58
         generic @301,259,758,28
-         group #scrub-x @301,259,92.88,28 lb="X"
+         group #scrub-x @301,259,84.75,28 lb="X"
           generic #scrub-x:scrub @301,259,23.74,28
            text @309,266.5,7.74,13 t="X"
-          textbox #scrub-x:field @332.74,259,40.8,28 lb="X" v="138" sel=[0,3] caret=3 foc tab sc=0,0,0,0 end
-          text @381.54,266.5,12.34,13 t="px"
-         group #scrub-y @409.88,259,87.83,28 lb="Y"
-          generic #scrub-y:scrub @409.88,259,23.49,28
-           text @417.88,266.5,7.49,13 t="Y"
-          textbox #scrub-y:field @441.36,259,36,28 lb="Y" v="64" sel=[2,2] caret=2 tab sc=0,0,0,0 end
-          text @485.36,266.5,12.34,13 t="px"
-         group #scrub-turn @513.71,259,123.07,28 lb="Rotation"
-          generic #scrub-turn:scrub @513.71,259,61.01,28
-           text @521.71,266.5,45.01,13 t="Rotation"
-          textbox #scrub-turn:field @582.72,259,40.8,28 lb="Rotation" v="0.0" sel=[3,3] caret=3 tab sc=0,0,0,0 end
-          text @631.52,266.5,5.25,13 t="°"
+          generic @330.74,259,36.68,28
+           text @337.74,265.5,22.68,15 t="138"
+           textbox #scrub-x:field @330.74,259,36.68,28 lb="X" v="138" sel=[0,3] caret=3 foc tab sc=2,0,2,0 end
+          text @373.41,266.5,12.34,13 t="px"
+         group #scrub-y @401.75,259,76.95,28 lb="Y"
+          generic #scrub-y:scrub @401.75,259,23.49,28
+           text @409.75,266.5,7.49,13 t="Y"
+          generic @431.24,259,29.12,28
+           text @438.24,265.5,15.12,15 t="64"
+           textbox #scrub-y:field @431.24,259,29.12,28 lb="Y" v="64" sel=[2,2] caret=2 tab sc=2,0,2,0 end
+          text @466.36,266.5,12.34,13 t="px"
+         group #scrub-turn @494.7,259,110.95,28 lb="Rotation"
+          generic #scrub-turn:scrub @494.7,259,61.01,28
+           text @502.7,266.5,45.01,13 t="Rotation"
+          generic @561.71,259,32.68,28
+           text @568.71,265.5,18.68,15 t="0.0"
+           textbox #scrub-turn:field @561.71,259,32.68,28 lb="Rotation" v="0.0" sel=[3,3] caret=3 tab sc=2,0,2,0 end
+          text @600.39,266.5,5.25,13 t="°"
         text #scrub-number-note @301,299,758,18 t="X is 138"
       generic #scrub-inspector:code @301,329,758,36
        button #scrub-inspector:code:header @301,329,758,36 lb="Code" tab

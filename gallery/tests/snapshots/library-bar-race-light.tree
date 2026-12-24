@@ -263,12 +263,12 @@ generic @0,0,1100,820
               generic @301,545.33,59.54,34
               text @368.54,554.33,58.83,16 t="Cable car"
               text @435.36,554.33,8.11,16 t="6"
-             generic #bar-race-demo:mark:0 @328.4,259,400,46.67
-             generic #bar-race-demo:mark:1 @328.4,305.67,400,46.67
-             generic #bar-race-demo:mark:2 @328.4,352.33,400,46.67
-             generic #bar-race-demo:mark:3 @328.4,399,400,46.67
-             generic #bar-race-demo:mark:4 @328.4,445.67,400,46.67
-             generic #bar-race-demo:mark:5 @328.4,492.33,400,46.67
+             generic #bar-race-demo:mark:0 @301,259,758,46.67
+             generic #bar-race-demo:mark:1 @301,305.67,688.54,46.67
+             generic #bar-race-demo:mark:2 @301,352.33,609.16,46.67
+             generic #bar-race-demo:mark:3 @301,399,509.93,46.67
+             generic #bar-race-demo:mark:4 @301,445.67,430.54,46.67
+             generic #bar-race-demo:mark:5 @301,492.33,331.31,46.67
         generic @301,555,758,36
          button #bar-race-next @301,555,91.16,36 lb="Next year" tab
           text @317,565,59.16,16 t="Next year"

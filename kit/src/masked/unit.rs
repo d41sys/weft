@@ -2,10 +2,10 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Cx, El, Key, Role, row, text};
+use weft::{Act, Align, Cx, El, Key, Role, Theme, row, text};
 
 use crate::input_shell::InputSize;
-use crate::look::{Inset, Press, Pressing, Travel, hover, pressable, scaled, switch_in};
+use crate::look::{Inset, Press, Pressing, Travel, held, hover, pressable, scaled, switch_in};
 use crate::number_input::{NumberEvent, NumberInput, NumberModel, snap_and_clamp};
 
 /// A unit a [`UnitInput`] can be in: the app's id for it, what is shown, and the numbers it
@@ -105,6 +105,23 @@ impl UnitModel {
 
 type Changed<S> = Rc<dyn Fn(&mut S, &mut Act, f64, &str)>;
 
+/// The box of the unit at the end of the field, the same for a button and for quiet words, so
+/// the units of stacked fields are on one line.
+fn unit_box<S>(t: &Theme, size: InputSize) -> El<S> {
+    row()
+        .h(size.action().height())
+        .w(scaled(t, 40.0))
+        .shrink(0.0)
+        .center()
+}
+
+fn unit_words<S>(t: &Theme, words: String) -> El<S> {
+    text(words)
+        .font_size(t.text.xs.size)
+        .weight(t.text.weight.medium)
+        .color(t.colors.text_muted)
+}
+
 /// A number field with its unit at the end. With more than one unit the unit is a button that
 /// goes to the next one, converting the value by the app's [`UnitInput::convert`]; with one it
 /// is quiet words ([`UnitInput::percent`]). Keyed `{key}`; the field is `{key}:field` and the
@@ -190,7 +207,6 @@ impl<S: 'static> UnitInput<S> {
     /// Builds the unit field element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
         let key = self.key.as_str().to_string();
         let unit = self
             .units
@@ -223,32 +239,24 @@ impl<S: 'static> UnitInput<S> {
             });
         }
         if self.units.len() < 2 {
-            return field.unit(unit.label).build(cx);
+            let words = unit_box(t, self.size).child(unit_words(t, unit.label));
+            return field.trailing(words).build(cx);
         }
         let nest = Inset::of(t);
-        let action = self.size.action();
         let name = self.switch_label.unwrap_or(self.label);
-        let mut switch = row()
+        let mut switch = unit_box(t, self.size)
             .key(format!("{key}:unit"))
             .role(Role::Button)
             .label(format!("{name}, {}", unit.label))
-            .h(action.height())
-            .w(scaled(t, 40.0))
-            .shrink(0.0)
-            .center()
             .radius(nest.radius)
             .hover_fill(hover(t))
+            .pressed_fill(held(t))
             .press(t, Press::Compact)
             .child(switch_in(
                 format!("{key}:unit:{}", unit.id),
                 Travel::Swap,
                 t,
-                row().align(Align::Center).child(
-                    text(unit.label)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_muted),
-                ),
+                row().align(Align::Center).child(unit_words(t, unit.label)),
             ));
         switch = pressable(t, switch, self.disabled).disabled(self.disabled);
         if let (Some(get), false) = (get, self.disabled) {

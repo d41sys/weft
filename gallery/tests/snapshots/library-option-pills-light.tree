@@ -266,19 +266,19 @@ generic @0,0,1100,900
       generic @301,239,758,60
        generic @301,239,758,60
         radiogroup #pills-status @301,239,758,30 lb="Status"
-         radio #pills-status:all @301,239,61.77,30 lb="All" ck=false
-          text @313,246,15.79,16 t="All"
-          text #pills-status:all:count:48 @336.79,247.5,13.99,13 t="48"
-         radio #pills-status:open @366.77,239,79.25,30 lb="Open" ck=false
-          text @378.77,246,33.27,16 t="Open"
-          text #pills-status:open:count:12 @420.04,247.5,13.99,13 t="12"
-         radio #pills-status:review @450.03,239,94.39,30 lb="In review" ck tab
-          generic #pills-status:review:fill @450.03,239,94.39,30
-          text @462.03,246,55.4,16 t="In review"
-          text #pills-status:review:count:5 @525.43,247.5,6.99,13 t="5"
-         radio #pills-status:done @548.42,239,78.41,30 lb="Done" ck=false
-          text @560.42,246,32.42,16 t="Done"
-          text #pills-status:done:count:31 @600.84,247.5,13.99,13 t="31"
+         radio #pills-status:all @301,239,63.77,30 lb="All" ck=false
+          text @314,246,15.79,16 t="All"
+          text #pills-status:all:count:48 @337.79,247.5,13.99,13 t="48"
+         radio #pills-status:open @368.77,239,81.25,30 lb="Open" ck=false
+          text @381.77,246,33.27,16 t="Open"
+          text #pills-status:open:count:12 @423.04,247.5,13.99,13 t="12"
+         radio #pills-status:review @454.03,239,96.39,30 lb="In review" ck tab
+          generic #pills-status:review:fill @455.03,240,94.39,28
+          text @467.03,246,55.4,16 t="In review"
+          text #pills-status:review:count:5 @530.43,247.5,6.99,13 t="5"
+         radio #pills-status:done @554.42,239,80.41,30 lb="Done" ck=false
+          text @567.42,246,32.42,16 t="Done"
+          text #pills-status:done:count:31 @607.84,247.5,13.99,13 t="31"
         text #option-pills-note @301,281,758,18 t="Showing review"
       generic #option-pills-one:code @301,311,758,36
        button #option-pills-one:code:header @301,311,758,36 lb="Code" tab

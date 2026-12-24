@@ -232,8 +232,10 @@ generic @0,0,1100,900
            text #unit-opacity-row:label @301,331,48.11,16 t="Opacity"
           generic @301,351,220,36
            group #unit-opacity @301,351,220,36 lb="Opacity"
-            textbox #unit-opacity:field @313,352,181.76,34 lb="Opacity" v="80" sel=[2,2] caret=2 tab sc=0,0,0,0 end
-            text @498.76,362.5,10.24,13 t="%"
+            generic #unit-opacity:body @313,352,162,34
+             textbox #unit-opacity:field @313,352,162,34 lb="Opacity" v="80" sel=[2,2] caret=2 tab sc=0,0,0,0 end
+            generic @477,355,40,28
+             text @491.66,362.5,10.69,13 t="%"
            generic #unit-opacity-row:note @301,387,220,0
         text #unit-input-note @301,399,758,18 t="Width 7.5 percent"
       generic #unit-switch:code @301,429,758,36

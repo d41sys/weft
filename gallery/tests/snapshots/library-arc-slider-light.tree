@@ -199,15 +199,15 @@ generic @0,0,1100,900
          generic #charge @301,259,176,176
           image @301,259,176,176 deco trim_end=1 trim_start=0
           image #charge:fill @301,259,176,176 deco trim_end=1 trim_start=0
-          slider #charge:low @449.68,317.6,22,22 lb="Charge limit" tab
+          slider #charge:low @450.68,318.6,20,20 lb="Charge limit" tab
           generic @301,259,176,176
            text @357.86,322,62.28,34 t="78%"
            text @353.65,356,70.69,16 t="charge limit"
          generic #hours @493,259,176,176
           image @493,259,176,176 deco trim_end=1 trim_start=0
           image #hours:fill @493,259,176,176 deco trim_end=1 trim_start=0
-          slider #hours:low @517.67,283.67,22,22 lb="Opens" tab
-          slider #hours:high @642.58,321.56,22,22 lb="Closes" foc tab
+          slider #hours:low @518.67,284.67,20,20 lb="Opens" tab
+          slider #hours:high @643.58,322.56,20,20 lb="Closes" foc tab
           generic @493,259,176,176
            text @526.31,328.5,109.39,21 t="8:00 – 19:00"
            text @546.97,349.5,68.07,16 t="open hours"

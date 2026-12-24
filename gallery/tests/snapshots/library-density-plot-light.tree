@@ -262,16 +262,16 @@ generic @0,0,1100,820
           generic @301,513,758,17.6
            generic @301,513,0,17.6
            generic @301,513,758,17.6
-            generic @241,513,120,13
-             text @297.5,513,6.99,13 t="0"
+            generic @301,513,120,13
+             text @301,513,6.99,13 t="0"
             generic @430.5,513,120,13
              text @483.51,513,13.99,13 t="20"
             generic @620,513,120,13
              text @673.01,513,13.99,13 t="40"
             generic @809.5,513,120,13
              text @862.51,513,13.99,13 t="60"
-            generic @999,513,120,13
-             text @1052.01,513,13.99,13 t="80"
+            generic @939,513,120,13
+             text @1045.01,513,13.99,13 t="80"
       generic @301,542.6,758,18
        generic @301,542.6,758,18
         text @301,542.6,6.06,18 t="•"
@@ -281,6 +281,6 @@ generic @0,0,1100,820
         image #density-plot:code:header:chevron @313,583.6,14,14 deco
         text @335,582.6,712,16 t="Code"
        generic #density-plot:code:wrap @301,608.6,758,0
- generic #density-plot-demo:card @565.23,278.02,115.84,42 ovl side="top"
-  text @574.23,284.02,97.84,13 t="North"
-  text @574.23,298.02,97.84,16 t="34 (20.5–48.3)"
+ generic #density-plot-demo:card @653.15,326.02,115.84,42 ovl side="right"
+  text @662.15,332.02,97.84,13 t="North"
+  text @662.15,346.02,97.84,16 t="34 (20.5–48.3)"

@@ -178,8 +178,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,404
-    generic #page-corner-ribbon @280,68,800,388
+   generic @272,60,816,411
+    generic #page-corner-ribbon @280,68,800,395
      generic @280,68,800,92
       heading @280,68,800,34 t="CornerRibbon"
       text @280,110,800,22 t="A band across a top corner with a short word."
@@ -187,30 +187,30 @@ generic @0,0,1100,900
        generic @280,140,54.14,20
         text @289,143.5,36.14,13 t="Layout"
        text @342.14,142,149.6,16 t="weft_kit::CornerRibbon"
-     generic #corner-ribbon-main @280,184,800,272
+     generic #corner-ribbon-main @280,184,800,279
       generic @301,205,758,42
        heading @301,205,758,22 t="Either corner"
        text @301,229,758,18 t="A short word across the start or the end corner."
-      generic @301,259,758,128
-       generic @301,259,758,128
-        generic @301,259,220,128
-         generic #ribbon-new @301,259,220,128
-          generic @301,259,220,128
-           text @318,320,186,16 t="Moss mug"
-           text @318,344,186,26 t="Stoneware, glazed by hand. Holds 350 ml."
+      generic @301,259,758,135
+       generic @301,259,758,135
+        generic @301,259,220,135
+         generic #ribbon-new @301,259,220,135
+          generic @301,259,220,135
+           text @318,327,186,16 t="Moss mug"
+           text @318,351,186,26 t="Stoneware, glazed by hand. Holds 350 ml."
           generic @425,259,96,96
            generic @435.14,233.14,111.72,111.72
             text @477.75,275.75,26.49,26.49 t="New"
-        generic @537,259,220,128
-         generic #ribbon-sale @537,259,220,128
-          generic @537,259,220,128
-           text @554,320,186,16 t="Salt bowl"
-           text @554,344,186,26 t="Stoneware, glazed by hand. Holds 350 ml."
+        generic @537,259,220,135
+         generic #ribbon-sale @537,259,220,135
+          generic @537,259,220,135
+           text @554,327,186,16 t="Salt bowl"
+           text @554,351,186,26 t="Stoneware, glazed by hand. Holds 350 ml."
           generic @537,259,96,96
            generic @511.14,233.14,111.72,111.72
             text @546.05,268.05,41.9,41.9 t="Sold out"
-      generic #corner-ribbon-main:code @301,399,758,36
-       button #corner-ribbon-main:code:header @301,399,758,36 lb="Code" tab
-        image #corner-ribbon-main:code:header:chevron @313,410,14,14 deco
-        text @335,409,712,16 t="Code"
-       generic #corner-ribbon-main:code:wrap @301,435,758,0
+      generic #corner-ribbon-main:code @301,406,758,36
+       button #corner-ribbon-main:code:header @301,406,758,36 lb="Code" tab
+        image #corner-ribbon-main:code:header:chevron @313,417,14,14 deco
+        text @335,416,712,16 t="Code"
+       generic #corner-ribbon-main:code:wrap @301,442,758,0

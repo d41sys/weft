@@ -230,7 +230,7 @@ generic @0,0,1100,900
                  generic @742.6,263.8,11.52,6.4
                 generic @760.2,264.6,1.2,3.2
              generic @523,283.8,256,491.2
-              generic @523,283.8,256,491.2
+              generic @523,283.8,256,491.2 sc=0,0,0,0 end
                generic @539,299.8,224,38.4
                 text @539,299.8,224,24 t="Coast weekend"
                 text @539,325.4,224,12.8 t="Three stops, 214 km"
@@ -260,7 +260,7 @@ generic @0,0,1100,900
              generic @523,775,256,17.6
              generic @603.8,782.2,94.4,4
            generic @614.2,255.8,73.6,21.6
-         generic @436.41,818.2,429.19,32
+         generic @301,818.2,700,32
           button #phone-turn @436.41,818.2,93.58,32 lb="Landscape" tab
            text @449.41,826.2,67.58,16 t="Landscape"
           button #phone-pill @537.99,818.2,42.52,32 lb="Pill" tab

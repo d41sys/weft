@@ -218,6 +218,7 @@ generic @0,0,1100,900
           generic @306,264,88,88
            generic #face:empty @306,264,88,88
             image @338.56,296.56,22.88,22.88 deco
+          generic @306,264,88,88
          generic @415,294,121.09,28
           generic @415,294,121.09,28
            button #face:choose @415,294,121.09,28 lb="Choose a picture" tab

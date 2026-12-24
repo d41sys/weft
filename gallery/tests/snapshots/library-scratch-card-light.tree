@@ -496,13 +496,14 @@ generic @0,0,1100,900 hov
        generic @301,259,758,210 hov
         generic @301,259,758,180 hov
          generic #scratch @301,259,300,180 hov
-          generic @302,260,298,178 dis
+          generic @301,259,300,180
            generic @302,260,298,178 dis
-            image @439,314.5,24,24 deco dis
-            text @395.19,346.5,111.63,16 t="A free glaze firing" dis
-            text @360.27,370.5,181.47,13 t="Show this at the desk before June." dis
-          button #scratch:cover @302,260,298,178 lb="Scratch to see your prize" foc hov tab
-           image @302,260,298,178 hov
+            generic @302,260,298,178 dis
+             image @439,314.5,24,24 deco dis
+             text @395.19,346.5,111.63,16 t="A free glaze firing" dis
+             text @360.27,370.5,181.47,13 t="Show this at the desk before June." dis
+          button #scratch:cover @301,259,300,180 lb="Scratch to see your prize" foc hov tab
+           image @301,259,300,180 hov
          button #scratch-again @617,333,109.11,32 lb="Cover it again" tab
           text @629,341,85.11,16 t="Cover it again"
         text #scratch-card-note @301,451,758,18 t="Drag over the cover."

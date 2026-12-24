@@ -210,7 +210,7 @@ generic @0,0,1100,900
             text #year-picker-inline:title @389.86,278,82.28,16 t="2028 – 2039"
            button #year-picker-inline:next @520,272,28,28 lb="Next" tab
             image @527,279,14,14 deco
-          generic @314,308,234,150
+          generic @310,304,242,158
            generic #year-picker-inline:page:169 @314,308,234,150
             generic @314,308,234,36
              button #year-picker-inline:cell:2028 @314,308,76.67,36 lb="2028" tab

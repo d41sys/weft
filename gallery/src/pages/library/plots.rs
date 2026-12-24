@@ -237,7 +237,10 @@ DensityPlot::new("reading", "Reading time", groups).rising() // the share under 
                 StreamChart::new(
                     "stream-chart-demo",
                     "Hours of music",
-                    (1..=12).map(|m| m.to_string()),
+                    [
+                        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct",
+                        "Nov", "Dec",
+                    ],
                     streams(),
                 )
                 .active(at)
@@ -557,7 +560,7 @@ fn streams() -> Vec<StreamSeries> {
     .map(|(name, phase, much)| {
         StreamSeries::new(
             name,
-            (0..12).map(move |m| much * (1.2 + (f64::from(m) * 0.7 + phase).sin())),
+            (0..12).map(move |m| (much * (1.2 + (f64::from(m) * 0.7 + phase).sin())).round()),
         )
     })
     .collect()

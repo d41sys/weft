@@ -196,39 +196,42 @@ generic @0,0,1100,900
       generic @301,259,758,164
        generic @301,259,758,164
         generic @301,259,320,164
-         slider #brightness @301,259,320,44 lb="Brightness" foc tab
-          generic @301,259,320,44
-           text @317,273,66.73,16 t="Brightness"
-           text @575.23,273,29.77,16 t="72%"
-          generic #brightness:fill @301,259,230.4,44
+         generic @301,259,320,44
+          slider #brightness @301,259,320,44 lb="Brightness" foc tab
            generic @301,259,320,44
             text @317,273,66.73,16 t="Brightness"
             text @575.23,273,29.77,16 t="72%"
-         slider #opacity @301,319,320,44 lb="Opacity" tab
-          generic @301,319,320,44
-           text @317,333,48.11,16 t="Opacity"
-           text @575.23,333,29.77,16 t="35%"
-          generic @333,354,1,5
-          generic @365,354,1,5
-          generic @397,354,1,5
-          generic @429,354,1,5
-          generic @461,354,1,5
-          generic @493,354,1,5
-          generic @525,354,1,5
-          generic @557,354,1,5
-          generic @589,354,1,5
-          generic #opacity:fill @301,319,112,44
+           generic #brightness:fill @301,259,230.4,44
+            generic @301,259,320,44
+             text @317,273,66.73,16 t="Brightness"
+             text @575.23,273,29.77,16 t="72%"
+         generic @301,319,320,44
+          slider #opacity @301,319,320,44 lb="Opacity" tab
            generic @301,319,320,44
             text @317,333,48.11,16 t="Opacity"
             text @575.23,333,29.77,16 t="35%"
-         slider #locked @301,379,320,44 lb="Locked" dis
-          generic @301,379,320,44 dis
-           text @317,393,44.68,16 t="Locked" dis
-           text @588.09,393,16.91,16 t="50" dis
-          generic #locked:fill @301,379,160,44 dis
+           generic @333,354,1,5
+           generic @365,354,1,5
+           generic @397,354,1,5
+           generic @429,354,1,5
+           generic @461,354,1,5
+           generic @493,354,1,5
+           generic @525,354,1,5
+           generic @557,354,1,5
+           generic @589,354,1,5
+           generic #opacity:fill @301,319,112,44
+            generic @301,319,320,44
+             text @317,333,48.11,16 t="Opacity"
+             text @575.23,333,29.77,16 t="35%"
+         generic @301,379,320,44
+          slider #locked @301,379,320,44 lb="Locked" dis
            generic @301,379,320,44 dis
             text @317,393,44.68,16 t="Locked" dis
             text @588.09,393,16.91,16 t="50" dis
+           generic #locked:fill @301,379,160,44 dis
+            generic @301,379,320,44 dis
+             text @317,393,44.68,16 t="Locked" dis
+             text @588.09,393,16.91,16 t="50" dis
       generic #adjust-example:code @301,435,758,36
        button #adjust-example:code:header @301,435,758,36 lb="Code" tab
         image #adjust-example:code:header:chevron @313,446,14,14 deco

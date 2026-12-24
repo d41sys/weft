@@ -143,13 +143,13 @@ impl<S: 'static> NearText<S> {
         let spring = Motion::spring_bouncy(0.22, 0.12);
         let space = ink.space();
         let mut n = 0;
-        let mut flow = words(&self.text).key(self.key.clone());
+        // The room between words is the row's, so a word that wraps starts its line flush.
+        let mut flow = words(&self.text).key(self.key.clone()).gap(space);
         for (w, word) in self.text.split_whitespace().enumerate() {
             let mut run = super::face::letters(word);
-            // The space before a word belongs to its first letter's side of the line.
+            // A space counts as a letter of the text.
             if w > 0 {
                 n += 1;
-                run = run.pad_start(space);
             }
             for ch in word.chars() {
                 let i = n;

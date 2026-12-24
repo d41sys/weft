@@ -13,8 +13,8 @@ use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
-    Action, Inset, Press, Pressing, collapse_exit, mark_enter, pressable, quick, scaled,
-    slip_spring, tone_color,
+    Action, Inset, Press, Pressing, collapse_exit, held, hover, mark_enter, pressable, quick,
+    scaled, slip_spring, tone_color,
 };
 use crate::values::MiddleTruncate;
 
@@ -167,23 +167,28 @@ impl<S: 'static> AttachmentList<S> {
                     .min_w(0.0)
                     .align(Align::Center)
                     .gap(t.spacing.s2)
+                    // With the card's inset, the room a row has round its leaf and words.
+                    .pad_xy(t.spacing.s2 + 1.0 - inset.gap, 6.0 - inset.gap)
                     .child(thumb(cx, &item.name, item.picture.as_ref(), 28.0))
                     .child(row().grow(1.0).min_w(0.0).child(name.grow(1.0)))
                     .children(detail)
             };
+            face = face.radius(inset.radius);
             if let Some(f) = self.on_open.clone() {
                 let of = item.id.clone();
-                face = pressable(
-                    t,
-                    face.key(format!("{id}:open"))
-                        .role(Role::Button)
-                        .label(item.name.clone())
-                        .value_text(item.detail.clone())
-                        .radius(inset.radius)
-                        .press(t, Press::Card)
-                        .on_press_with(move |s, a| f(s, a, of.clone())),
-                    false,
-                );
+                face = face
+                    .key(format!("{id}:open"))
+                    .role(Role::Button)
+                    .label(item.name.clone())
+                    .value_text(item.detail.clone())
+                    .hover_fill(hover(t))
+                    .pressed_fill(held(t))
+                    .on_press_with(move |s, a| f(s, a, of.clone()));
+                // A tile sinks as a card does; a row only highlights.
+                if tiles {
+                    face = face.press(t, Press::Card);
+                }
+                face = pressable(t, face, false);
             }
             let remove = self.on_remove.clone().map(|f| {
                 let of = item.id.clone();
@@ -226,7 +231,8 @@ impl<S: 'static> AttachmentList<S> {
                 card.w_full()
                     .align(Align::Center)
                     .gap(t.spacing.s1)
-                    .pad_xy(t.spacing.s2, 5.0)
+                    .pad(inset.pad(1.0))
+                    .pad_end(t.spacing.s2)
                     .child(face)
                     .children(remove)
             };
@@ -391,7 +397,8 @@ impl<S: 'static> FolderCard<S> {
                     .label(self.name)
                     .value_text(self.detail)
                     .hover_group()
-                    .hover_fill(crate::look::hover_veil(t))
+                    .hover_fill(hover(t))
+                    .pressed_fill(held(t))
                     .press(t, Press::Card)
                     .on_press_with(move |s, a| f(s, a)),
                 false,

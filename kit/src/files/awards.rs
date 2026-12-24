@@ -71,7 +71,7 @@ fn side(px: f32, lo: f32, hi: f32, or: f32) -> f32 {
 pub struct VerifiedMark {
     key: Key,
     label: String,
-    size: f32,
+    size: Option<f32>,
     tone: Tone,
 }
 
@@ -81,14 +81,16 @@ impl VerifiedMark {
         VerifiedMark {
             key: key.into(),
             label: label.into(),
-            size: 16.0,
+            size: None,
             tone: Tone::Accent,
         }
     }
 
-    /// Its side in px, `10..=128`.
+    /// Its side in px, `10..=128`; by default 16 at the theme's text size.
     pub fn size(mut self, px: f32) -> Self {
-        self.size = side(px, 10.0, 128.0, self.size);
+        if px.is_finite() {
+            self.size = Some(px.clamp(10.0, 128.0));
+        }
         self
     }
 
@@ -101,7 +103,7 @@ impl VerifiedMark {
     /// Builds the mark. Where it comes after the first frame, its check is drawn.
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let s = self.size;
+        let s = self.size.unwrap_or_else(|| scaled(t, 16.0));
         let fill = tone_color(t, self.tone);
         let k = self.key.clone();
         el().key(self.key)
@@ -189,8 +191,8 @@ impl LevelBadge {
             p.close();
             p
         };
-        let digits = self.level.to_string();
-        let font = s * 0.34 * (3.0 / (digits.len() as f32).max(3.0));
+        let digits = cx.number(f64::from(self.level), 0);
+        let font = s * 0.34 * (3.0 / (digits.chars().count() as f32).max(3.0));
         let mut root = el()
             .key(self.key)
             .role(Role::Image)
@@ -204,7 +206,7 @@ impl LevelBadge {
             );
         if let Some(p) = self.progress {
             root = root
-                .value_text(format!("{:.0}%", p * 100.0))
+                .value_text(cx.percent(f64::from(p), 0))
                 .child(
                     layer(hexagon(22.5), 48.0, s)
                         .path_stroke(c.line, 2.5)

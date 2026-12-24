@@ -218,8 +218,8 @@ generic @0,0,1100,1400
              generic @318,328,172,17 leave
               image @318,328,16,16 deco leave
               text @342,328,31.5,17 t="Dust" leave
-             text @318,353,172,15 t="Press to send it away" leave
-             generic @318,376,96,8 leave
+             text @318,353,172,13 t="Press to send it away" leave
+             generic @318,374,96,8 leave
          button #dissolve-1 @523,311,206,116 lb="Pixels" tab
           generic #card-1 @523,311,206,0
            generic #card-1:part @523,311,206,116 leave
@@ -227,8 +227,8 @@ generic @0,0,1100,1400
              generic @540,328,172,17 leave
               image @540,328,16,16 deco leave
               text @564,328,39.48,17 t="Pixels" leave
-             text @540,353,172,15 t="Press to send it away" leave
-             generic @540,376,96,8 leave
+             text @540,353,172,13 t="Press to send it away" leave
+             generic @540,374,96,8 leave
          button #dissolve-2 @745,311,206,116 lb="Wipe" tab
           generic #card-2 @745,311,206,0
            generic #card-2:part @745,311,206,116 leave
@@ -236,8 +236,8 @@ generic @0,0,1100,1400
              generic @762,328,172,17 leave
               image @762,328,16,16 deco leave
               text @786,328,34.26,17 t="Wipe" leave
-             text @762,353,172,15 t="Press to send it away" leave
-             generic @762,376,96,8 leave
+             text @762,353,172,13 t="Press to send it away" leave
+             generic @762,374,96,8 leave
          button #dissolve-3 @301,443,206,116 lb="Iris" tab
           generic #card-3 @301,443,206,0
            generic #card-3:part @301,443,206,116 leave
@@ -245,8 +245,8 @@ generic @0,0,1100,1400
              generic @318,460,172,17 leave
               image @318,460,16,16 deco leave
               text @342,460,20.93,17 t="Iris" leave
-             text @318,485,172,15 t="Press to send it away" leave
-             generic @318,508,96,8 leave
+             text @318,485,172,13 t="Press to send it away" leave
+             generic @318,506,96,8 leave
          button #dissolve-4 @523,443,206,116 lb="Burst" tab
           generic #card-4 @523,443,206,0
            generic #card-4:part @523,443,206,116 leave
@@ -254,8 +254,8 @@ generic @0,0,1100,1400
              generic @540,460,172,17 leave
               image @540,460,16,16 deco leave
               text @564,460,36.17,17 t="Burst" leave
-             text @540,485,172,15 t="Press to send it away" leave
-             generic @540,508,96,8 leave
+             text @540,485,172,13 t="Press to send it away" leave
+             generic @540,506,96,8 leave
          button #dissolve-5 @745,443,206,116 lb="Ripple" tab
           generic #card-5 @745,443,206,0
            generic #card-5:part @745,443,206,116 leave
@@ -263,8 +263,8 @@ generic @0,0,1100,1400
              generic @762,460,172,17 leave
               image @762,460,16,16 deco leave
               text @786,460,42.33,17 t="Ripple" leave
-             text @762,485,172,15 t="Press to send it away" leave
-             generic @762,508,96,8 leave
+             text @762,485,172,13 t="Press to send it away" leave
+             generic @762,506,96,8 leave
          button #dissolve-6 @301,575,206,116 lb="Melt" tab
           generic #card-6 @301,575,206,0
            generic #card-6:part @301,575,206,116 leave
@@ -272,8 +272,8 @@ generic @0,0,1100,1400
              generic @318,592,172,17 leave
               image @318,592,16,16 deco leave
               text @342,592,29.62,17 t="Melt" leave
-             text @318,617,172,15 t="Press to send it away" leave
-             generic @318,640,96,8 leave
+             text @318,617,172,13 t="Press to send it away" leave
+             generic @318,638,96,8 leave
          button #dissolve-7 @523,575,206,116 lb="Blinds" tab
           generic #card-7 @523,575,206,0
            generic #card-7:part @523,575,206,116 leave
@@ -281,8 +281,8 @@ generic @0,0,1100,1400
              generic @540,592,172,17 leave
               image @540,592,16,16 deco leave
               text @564,592,41.54,17 t="Blinds" leave
-             text @540,617,172,15 t="Press to send it away" leave
-             generic @540,640,96,8 leave
+             text @540,617,172,13 t="Press to send it away" leave
+             generic @540,638,96,8 leave
          button #dissolve-8 @745,575,206,116 lb="Shards" tab
           generic #card-8 @745,575,206,0
            generic #card-8:part @745,575,206,116 leave
@@ -290,8 +290,8 @@ generic @0,0,1100,1400
              generic @762,592,172,17 leave
               image @762,592,16,16 deco leave
               text @786,592,47.31,17 t="Shards" leave
-             text @762,617,172,15 t="Press to send it away" leave
-             generic @762,640,96,8 leave
+             text @762,617,172,13 t="Press to send it away" leave
+             generic @762,638,96,8 leave
          button #dissolve-9 @301,707,206,116 lb="Ember" tab
           generic #card-9 @301,707,206,0
            generic #card-9:part @301,707,206,116 leave
@@ -299,8 +299,8 @@ generic @0,0,1100,1400
              generic @318,724,172,17 leave
               image @318,724,16,16 deco leave
               text @342,724,43.55,17 t="Ember" leave
-             text @318,749,172,15 t="Press to send it away" leave
-             generic @318,772,96,8 leave
+             text @318,749,172,13 t="Press to send it away" leave
+             generic @318,770,96,8 leave
          button #dissolve-10 @523,707,206,116 lb="Glitch" tab
           generic #card-10 @523,707,206,0
            generic #card-10:part @523,707,206,116 leave
@@ -308,8 +308,8 @@ generic @0,0,1100,1400
              generic @540,724,172,17 leave
               image @540,724,16,16 deco leave
               text @564,724,39.56,17 t="Glitch" leave
-             text @540,749,172,15 t="Press to send it away" leave
-             generic @540,772,96,8 leave
+             text @540,749,172,13 t="Press to send it away" leave
+             generic @540,770,96,8 leave
          button #dissolve-11 @745,707,206,116 lb="Swirl" tab
           generic #card-11 @745,707,206,0
            generic #card-11:part @745,707,206,116 leave
@@ -317,8 +317,8 @@ generic @0,0,1100,1400
              generic @762,724,172,17 leave
               image @762,724,16,16 deco leave
               text @786,724,33.53,17 t="Swirl" leave
-             text @762,749,172,15 t="Press to send it away" leave
-             generic @762,772,96,8 leave
+             text @762,749,172,13 t="Press to send it away" leave
+             generic @762,770,96,8 leave
          button #dissolve-12 @301,839,206,116 lb="ScreenOff" tab
           generic #card-12 @301,839,206,0
            generic #card-12:part @301,839,206,116 leave
@@ -326,8 +326,8 @@ generic @0,0,1100,1400
              generic @318,856,172,17 leave
               image @318,856,16,16 deco leave
               text @342,856,68.61,17 t="ScreenOff" leave
-             text @318,881,172,15 t="Press to send it away" leave
-             generic @318,904,96,8 leave
+             text @318,881,172,13 t="Press to send it away" leave
+             generic @318,902,96,8 leave
          button #dissolve-13 @523,839,206,116 lb="Halftone" tab
           generic #card-13 @523,839,206,0
            generic #card-13:part @523,839,206,116 leave
@@ -335,8 +335,8 @@ generic @0,0,1100,1400
              generic @540,856,172,17 leave
               image @540,856,16,16 deco leave
               text @564,856,57.84,17 t="Halftone" leave
-             text @540,881,172,15 t="Press to send it away" leave
-             generic @540,904,96,8 leave
+             text @540,881,172,13 t="Press to send it away" leave
+             generic @540,902,96,8 leave
          button #dissolve-14 @745,839,206,116 lb="Ink" tab
           generic #card-14 @745,839,206,0
            generic #card-14:part @745,839,206,116 leave
@@ -344,8 +344,8 @@ generic @0,0,1100,1400
              generic @762,856,172,17 leave
               image @762,856,16,16 deco leave
               text @786,856,20.42,17 t="Ink" leave
-             text @762,881,172,15 t="Press to send it away" leave
-             generic @762,904,96,8 leave
+             text @762,881,172,13 t="Press to send it away" leave
+             generic @762,902,96,8 leave
          button #dissolve-15 @301,971,206,116 lb="Weave" tab
           generic #card-15 @301,971,206,0
            generic #card-15:part @301,971,206,116 leave
@@ -353,8 +353,8 @@ generic @0,0,1100,1400
              generic @318,988,172,17 leave
               image @318,988,16,16 deco leave
               text @342,988,44.4,17 t="Weave" leave
-             text @318,1013,172,15 t="Press to send it away" leave
-             generic @318,1036,96,8 leave
+             text @318,1013,172,13 t="Press to send it away" leave
+             generic @318,1034,96,8 leave
       generic @301,1099,758,18
        generic @301,1099,758,18
         text @301,1099,6.06,18 t="•"

@@ -239,44 +239,44 @@ generic @0,0,1100,900
         group #marks @390,259,580,124 lb="Teams that use it"
          image #marks:place:0 @390,259,136,56 lb="Northwind"
           generic #marks:mark:0 @390,259,136,56
-           generic @406.39,278,103.22,18
-            image @406.39,279,16,16 deco
-            text @430.39,278,79.22,18 t="Northwind"
+           generic @402.03,276.5,111.95,21
+            image @402.03,279,16,16 deco
+            text @426.03,276.5,87.95,21 t="Northwind"
          image #marks:place:1 @538,259,136,56 lb="Lumen"
           generic #marks:mark:1 @538,259,136,56
-           generic @568.33,278,75.34,18
-            image @568.33,279,16,16 deco
-            text @592.33,278,51.34,18 t="Lumen"
+           generic @565.45,276.5,81.1,21
+            image @565.45,279,16,16 deco
+            text @589.45,276.5,57.1,21 t="Lumen"
          image #marks:place:2 @686,259,136,56 lb="Ember"
           generic #marks:mark:8 @686,259.03,136,56
-           generic @717.46,278.03,73.07,18
-            image @717.46,279.03,16,16 deco
-            text @741.46,278.03,49.07,18 t="Ember"
+           generic @714.74,276.53,78.52,21
+            image @714.74,279.03,16,16 deco
+            text @738.74,276.53,54.52,21 t="Ember"
          image #marks:place:3 @834,259,136,56 lb="Quill"
           generic #marks:mark:3 @834,259,136,56
-           generic @872.99,278,58.01,18
-            image @872.99,279,16,16 deco
-            text @896.99,278,34.01,18 t="Quill"
+           generic @871.18,276.5,61.63,21
+            image @871.18,279,16,16 deco
+            text @895.18,276.5,37.63,21 t="Quill"
          image #marks:place:4 @390,327,136,56 lb="Meridian"
           generic #marks:mark:4 @390,327,136,56
-           generic @413.1,346,89.81,18
-            image @413.1,347,16,16 deco
-            text @437.1,346,65.81,18 t="Meridian"
+           generic @409.5,344.5,96.99,21
+            image @409.5,347,16,16 deco
+            text @433.5,344.5,72.99,21 t="Meridian"
          image #marks:place:5 @538,327,136,56 lb="Copper"
           generic #marks:mark:5 @538,327,136,56
-           generic @566.03,346,79.94,18
-            image @566.03,347,16,16 deco
-            text @590.03,346,55.94,18 t="Copper"
+           generic @562.93,344.5,86.14,21
+            image @562.93,347,16,16 deco
+            text @586.93,344.5,62.14,21 t="Copper"
          image #marks:place:6 @686,327,136,56 lb="Juniper"
           generic #marks:mark:6 @686,327,136,56
-           generic @713.4,346,81.2,18
-            image @713.4,347,16,16 deco
-            text @737.4,346,57.2,18 t="Juniper"
+           generic @710.29,344.5,87.43,21
+            image @710.29,347,16,16 deco
+            text @734.29,344.5,63.43,21 t="Juniper"
          image #marks:place:7 @834,327,136,56 lb="Atlas"
           generic #marks:mark:7 @834,327,136,56
-           generic @870.92,346,62.15,18
-            image @870.92,347,16,16 deco
-            text @894.92,346,38.15,18 t="Atlas"
+           generic @868.86,344.5,66.27,21
+            image @868.86,347,16,16 deco
+            text @892.86,344.5,42.27,21 t="Atlas"
       generic #logo-rotator-teams:code @301,395,758,36
        button #logo-rotator-teams:code:header @301,395,758,36 lb="Code" tab
         image #logo-rotator-teams:code:header:chevron @313,406,14,14 deco

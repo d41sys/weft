@@ -168,8 +168,8 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,716 hov
-    generic #page-fit-text @280,68,800,700 hov
+   generic @272,60,816,712 hov
+    generic #page-fit-text @280,68,800,696 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="FitText"
       text @280,110,800,22 t="The largest size at which a text fits its box."
@@ -177,11 +177,11 @@ generic @0,0,1100,900 hov
        generic @280,140,92.94,20
         text @289,143.5,74.94,13 t="Animated text"
        text @380.94,142,115.6,16 t="weft_kit::FitText"
-     generic #fit-basic @280,184,800,584 hov
+     generic #fit-basic @280,184,800,580 hov
       generic @301,205,758,22
        heading @301,205,758,22 t="As large as the box allows"
-      generic @301,239,758,460 hov
-       generic @301,239,758,460 hov
+      generic @301,239,758,456 hov
+       generic @301,239,758,456 hov
         radiogroup #fit-title @301,239,758,36 lb="Title"
          radio #fit-title:0 @305,243,249.33,28 lb="Short" ck tab
           generic #fit-title:pill:0 @305,243,249.33,28
@@ -190,17 +190,17 @@ generic @0,0,1100,900 hov
           text @658.39,249,43.22,16 t="Longer"
          radio #fit-title:2 @805.67,243,249.33,28 lb="Very long" ck=false tab
           text @901.06,249,58.54,16 t="Very long"
-        generic @301,291,758,179 hov
-         text @301,291,758,15 t="One line" hov
-         generic @301,318,420,152
-          text #fit-one @318,351.5,388,85 t="Open late"
-        generic @301,486,758,179
-         text @301,486,758,15 t="Up to three lines"
-         generic @301,513,420,152
-          text #fit-three @318,546.5,388,85 t="Open late"
-        text #fit-note @301,681,758,18 t="One line: 72 px"
-      generic #fit-basic:code @301,711,758,36
-       button #fit-basic:code:header @301,711,758,36 lb="Code" tab
-        image #fit-basic:code:header:chevron @313,722,14,14 deco
-        text @335,721,712,16 t="Code"
-       generic #fit-basic:code:wrap @301,747,758,0
+        generic @301,291,758,177 hov
+         text @301,291,758,13 t="One line" hov
+         generic @301,316,420,152
+          text #fit-one @318,349.5,388,85 t="Open late"
+        generic @301,484,758,177
+         text @301,484,758,13 t="Up to three lines"
+         generic @301,509,420,152
+          text #fit-three @318,542.5,388,85 t="Open late"
+        text #fit-note @301,677,758,18 t="One line: 72 px"
+      generic #fit-basic:code @301,707,758,36
+       button #fit-basic:code:header @301,707,758,36 lb="Code" tab
+        image #fit-basic:code:header:chevron @313,718,14,14 deco
+        text @335,717,712,16 t="Code"
+       generic #fit-basic:code:wrap @301,743,758,0

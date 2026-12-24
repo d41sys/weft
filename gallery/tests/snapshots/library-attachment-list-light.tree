@@ -214,44 +214,44 @@ generic @0,0,1100,900
        generic @301,239,360,128
         list #att-rows @301,239,360,128 lb="Attachments"
          listitem #"att-rows:item:Floor plan.pdf" @301,239,360,40 lb="Floor plan.pdf"
-          button #"att-rows:item:Floor plan.pdf:open" @310,245,314,28 lb="Floor plan.pdf" tab
+          button #"att-rows:item:Floor plan.pdf:open" @305,243,319,32 lb="Floor plan.pdf" tab
            generic @310,245,28,28
             generic @313,245,22,28
              image @313,245,22,28 deco trim_end=1 trim_start=0
              image @313,245,22,28 deco trim_end=1 trim_start=0
              generic @313,261,19,8
-           generic @346,251,231.01,16
-            text #"att-rows:item:Floor plan.pdf:name" @346,251,231.01,16 lb="Floor plan.pdf" tip="Floor plan.pdf"
+           generic @346,251,226.01,16
+            text #"att-rows:item:Floor plan.pdf:name" @346,251,226.01,16 lb="Floor plan.pdf" tip="Floor plan.pdf"
              generic @346,251,45.31,16
               text @346,251,45.31,16 t="Floor pl"
              text @391.31,251,38.78,16 t="an.pdf"
-           text @585.01,252.5,38.99,13 t="480 KB"
+           text @580.01,252.5,38.99,13 t="480 KB"
           button #"att-rows:item:Floor plan.pdf:remove" @628,247,24,24 lb="Remove: Floor plan.pdf" tab
            image @633,252,14,14 deco
          listitem #att-rows:item:Harbour.jpg @301,283,360,40 lb="Harbour.jpg"
-          button #att-rows:item:Harbour.jpg:open @310,289,314,28 lb="Harbour.jpg" tab
+          button #att-rows:item:Harbour.jpg:open @305,287,319,32 lb="Harbour.jpg" tab
            image @310,289,28,28
-           generic @346,295,231.01,16
-            text #att-rows:item:Harbour.jpg:name @346,295,231.01,16 lb="Harbour.jpg" tip="Harbour.jpg"
+           generic @346,295,226.01,16
+            text #att-rows:item:Harbour.jpg:name @346,295,226.01,16 lb="Harbour.jpg" tip="Harbour.jpg"
              generic @346,295,44.57,16
               text @346,295,44.57,16 t="Harbou"
              text @390.57,295,26.67,16 t="r.jpg"
-           text @585.01,296.5,38.99,13 t="480 KB"
+           text @580.01,296.5,38.99,13 t="480 KB"
           button #att-rows:item:Harbour.jpg:remove @628,291,24,24 lb="Remove: Harbour.jpg" tab
            image @633,296,14,14 deco
          listitem #att-rows:item:Walkthrough.mp4 @301,327,360,40 lb="Walkthrough.mp4"
-          button #att-rows:item:Walkthrough.mp4:open @310,333,314,28 lb="Walkthrough.mp4" tab
+          button #att-rows:item:Walkthrough.mp4:open @305,331,319,32 lb="Walkthrough.mp4" tab
            generic @310,333,28,28
             generic @313,333,22,28
              image @313,333,22,28 deco trim_end=1 trim_start=0
              image @313,333,22,28 deco trim_end=1 trim_start=0
              generic @313,349,19,8
-           generic @346,339,231.01,16
-            text #att-rows:item:Walkthrough.mp4:name @346,339,231.01,16 lb="Walkthrough.mp4" tip="Walkthrough.mp4"
+           generic @346,339,226.01,16
+            text #att-rows:item:Walkthrough.mp4:name @346,339,226.01,16 lb="Walkthrough.mp4" tip="Walkthrough.mp4"
              generic @346,339,61.18,16
               text @346,339,61.18,16 t="Walkthrou"
              text @407.18,339,46.59,16 t="gh.mp4"
-           text @585.01,340.5,38.99,13 t="480 KB"
+           text @580.01,340.5,38.99,13 t="480 KB"
           button #att-rows:item:Walkthrough.mp4:remove @628,335,24,24 lb="Remove: Walkthrough.mp4" tab
            image @633,340,14,14 deco
       generic #rows:code @301,379,758,36

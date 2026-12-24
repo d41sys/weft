@@ -15,8 +15,8 @@ use crate::choice::Tone;
 use crate::data_theme::{DataMode, series_color};
 use crate::file_kind::FileKind;
 use crate::look::{
-    Action, Handler, Press, Pressing, collapse_exit, drawn_check, ink_on_fill, pressable, quick,
-    reveal_slip,
+    Action, Handler, Inset, collapse_exit, drawn_check, eased_height, held, hover, ink_on_fill,
+    pressable, quick, reveal_slip,
 };
 use crate::progress::ProgressBar;
 use crate::values::{FileUnits, MiddleTruncate};
@@ -302,7 +302,11 @@ impl<S: 'static> FileCard<S> {
                     0.0
                 };
                 (
-                    Some(format!("{} {:.0}%", self.labels.uploading, p * 100.0)),
+                    Some(format!(
+                        "{} {}",
+                        self.labels.uploading,
+                        cx.percent(f64::from(p), 0)
+                    )),
                     c.text_muted,
                 )
             }
@@ -347,18 +351,26 @@ impl<S: 'static> FileCard<S> {
                     .child(
                         ProgressBar::new(format!("{k}:bar"), self.name.clone())
                             .value(Some(f64::from(p)))
-                            .value_text(format!("{:.0}%", p * 100.0))
+                            .value_text(cx.percent(f64::from(p), 0))
                             .build(cx)
                             .grow(1.0),
                     ),
             );
         }
+        // The face sits at the kit's inset in the card, so its fills are concentric with it; its
+        // own padding keeps the leaf and the words where the card's room puts them.
+        let inset = Inset::of(t);
         let mut face = row()
             .key(format!("{k}:face"))
             .grow(1.0)
             .min_w(0.0)
             .align(Align::Center)
             .gap(t.spacing.s3)
+            .pad_xy(
+                t.spacing.s3 + 1.0 - inset.gap,
+                t.spacing.s2 + 1.0 - inset.gap,
+            )
+            .radius(inset.radius)
             .child(thumb(cx, &self.name, self.picture.as_ref(), 36.0))
             .child(about);
         if let Some(f) = self.on_open {
@@ -367,8 +379,8 @@ impl<S: 'static> FileCard<S> {
                 face.role(Role::Button)
                     .label(self.name.clone())
                     .value_text(line)
-                    .radius(t.radii.small)
-                    .press(t, Press::Card)
+                    .hover_fill(hover(t))
+                    .pressed_fill(held(t))
                     .on_press_with(move |s, a| f(s, a)),
                 false,
             );
@@ -380,7 +392,8 @@ impl<S: 'static> FileCard<S> {
             .w_full()
             .align(Align::Center)
             .gap(t.spacing.s1)
-            .pad_xy(t.spacing.s3, t.spacing.s2)
+            .pad(inset.pad(1.0))
+            .pad_end(t.spacing.s3)
             .animate(quick(t))
             .enter(reveal_slip(-4.0))
             .exit(collapse_exit(t))
@@ -405,12 +418,13 @@ impl<S: 'static> FileCard<S> {
                 &self.on_retry,
             ));
         }
-        root.children(button(
+        // The card eases to its new height when its bar comes or goes.
+        eased_height(root.children(button(
             "remove",
             &self.labels.remove,
             Builtin::Close,
             &self.on_remove,
-        ))
+        )))
     }
 }
 
@@ -613,7 +627,7 @@ impl<S: 'static> UploadQueue<S> {
         root = root.child(head).child(
             ProgressBar::new(format!("{k}:total"), self.labels.name.clone())
                 .value(Some(f64::from(all)))
-                .value_text(format!("{:.0}%", all * 100.0))
+                .value_text(cx.percent(f64::from(all), 0))
                 .tone(tone)
                 .build(cx)
                 .w_full(),

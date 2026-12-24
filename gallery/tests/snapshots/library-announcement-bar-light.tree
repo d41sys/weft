@@ -227,8 +227,8 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,346 hov
-    generic #page-announcement-bar @280,68,800,330
+   generic @272,60,816,338
+    generic #page-announcement-bar @280,68,800,322
      generic @280,68,800,92
       heading @280,68,800,34 t="AnnouncementBar"
       text @280,110,800,22 t="A slim bar of news with a link and a close press."
@@ -236,28 +236,28 @@ generic @0,0,1100,900 hov
        generic @280,140,93.14,20
         text @289,143.5,75.14,13 t="Page sections"
        text @381.14,142,170,16 t="weft_kit::AnnouncementBar"
-     generic #sf-bar @280,184,800,214
+     generic #sf-bar @280,184,800,206
       generic @301,205,758,42
        heading @301,205,758,22 t="News over a page"
        text @301,229,758,18 t="One item at a time, a link and a press that puts it away."
-      generic @301,259,758,70
-       generic @301,259,758,70
-        region #news @301,259,758,40 lb="Announcements"
-         button #news:previous @309,267,24,24 lb="Previous" tab
-          image @314,272,14,14 deco
-         generic @341,267,646,24
-          generic #news:item:0 @341,267,646,24
-           text @492.29,270,216.92,18 t="Version 4 is out with shared boards."
-           link #news:link @717.22,267,118.49,24 lb="Read the notes" tab
-            text @721.22,270,94.49,18 t="Read the notes"
-            image @817.71,272,14,14 deco
-         button #news:next @995,267,24,24 lb="Next" tab
-          image @1000,272,14,14 deco
-         button #news:dismiss @1027,267,24,24 lb="Dismiss" tab
-          image @1032,272,14,14 deco
-        text #announcement-bar-note @301,311,758,18 t="Item 1"
-      generic #sf-bar:code @301,341,758,36
-       button #sf-bar:code:header @301,341,758,36 lb="Code" tab
-        image #sf-bar:code:header:chevron @313,352,14,14 deco
-        text @335,351,712,16 t="Code"
-       generic #sf-bar:code:wrap @301,377,758,0
+      generic @301,259,758,62
+       generic @301,259,758,62
+        region #news @301,259,758,32 lb="Announcements"
+         button #news:previous @305,263,24,24 lb="Previous" tab
+          image @310,268,14,14 deco
+         generic @337,263,654,24
+          generic #news:item:0 @337,263,654,24
+           text @492.29,266,216.92,18 t="Version 4 is out with shared boards."
+           link #news:link @717.22,263,118.49,24 lb="Read the notes" tab
+            text @721.22,266,94.49,18 t="Read the notes"
+            image @817.71,268,14,14 deco
+         button #news:next @999,263,24,24 lb="Next" tab
+          image @1004,268,14,14 deco
+         button #news:dismiss @1031,263,24,24 lb="Dismiss" tab
+          image @1036,268,14,14 deco
+        text #announcement-bar-note @301,303,758,18 t="Item 1"
+      generic #sf-bar:code @301,333,758,36
+       button #sf-bar:code:header @301,333,758,36 lb="Code" tab
+        image #sf-bar:code:header:chevron @313,344,14,14 deco
+        text @335,343,712,16 t="Code"
+       generic #sf-bar:code:wrap @301,369,758,0

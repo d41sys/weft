@@ -214,8 +214,8 @@ generic @0,0,1100,820
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,748 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,519.6
-    generic #page-violin-plot @280,68,800,503.6
+   generic @272,60,816,527.3
+    generic #page-violin-plot @280,68,800,511.3
      generic @280,68,800,92
       heading @280,68,800,34 t="ViolinPlot"
       text @280,110,800,22 t="The shape of each group as a body, with its median."
@@ -223,69 +223,69 @@ generic @0,0,1100,820
        generic @280,140,53.8,20
         text @289,143.5,35.8,13 t="Charts"
        text @341.8,142,136,16 t="weft_kit::ViolinPlot"
-     generic #violin-plot @280,184,800,387.6
+     generic #violin-plot @280,184,800,395.3
       generic @301,205,758,42
        heading @301,205,758,22 t="Point at it, or walk it with the arrow keys"
        text @301,229,758,18 t="The shape of each group as a body, with its median."
-      generic @301,259,758,243.6
-       group #violin-plot-demo @301,259,758,243.6 lb="Reading time"
-        generic @301,259,758,243.6
-         generic @301,259,758,243.6
-          generic @301,259,758,220
-           generic @301,259,22,220
-            generic @301,468,14,22
-             text @308.01,472.5,6.99,13 t="0"
-            generic @301,413,14,22
-             text @301.01,417.5,13.99,13 t="20"
-            generic @301,358,14,22
-             text @301.01,362.5,13.99,13 t="40"
-            generic @301,303,14,22
-             text @301.01,307.5,13.99,13 t="60"
-            generic @301,248,14,22
-             text @301.01,252.5,13.99,13 t="80"
-           image #violin-plot-demo:plot @323,259,736,220 lb="Reading time: South, 39.3 (12–69.5)" foc tab
-            generic @323,478,736,1
-            generic @323,424,736,1
-            generic @323,369,736,1
-            generic @323,314,736,1
-            generic @323,259,736,1
-            generic #violin-plot-demo:body:0 @373,259,84,220
-             image @373,259,84,220 deco trim_end=1 trim_start=0
-             generic @412,374.23,6,22.76
-             generic @410.5,381,9,9
-            generic #violin-plot-demo:body:1 @557,259,84,220
-             image @557,259,84,220 deco trim_end=1 trim_start=0
-             generic @596,346.59,6,58.16
-             generic @594.5,376.88,9,9
-            generic #violin-plot-demo:body:2 @741,259,84,220
-             image @741,259,84,220 deco trim_end=1 trim_start=0
-             generic @780,356.63,6,20.76
-             generic @778.5,366.42,9,9
-            generic #violin-plot-demo:body:3 @925,259,84,220
-             image @925,259,84,220 deco trim_end=1 trim_start=0
-             generic @964,318.67,6,25.02
-             generic @962.5,325.73,9,9
-            generic #violin-plot-demo:mark:0 @373,340.06,84,88.68
-            generic #violin-plot-demo:mark:1 @557,304.87,84,132.38
-            generic #violin-plot-demo:mark:2 @741,275.23,84,183.43
-            generic #violin-plot-demo:mark:3 @925,272.07,84,137.49
-            generic #violin-plot-demo:at @741,275.23,84,183.43
-          generic @301,485,758,17.6
-           generic @301,485,22,17.6
-           generic @323,485,736,17.6
-            generic @355,485,120,13
-             text @400.12,485,29.75,13 t="North"
-            generic @539,485,120,13
-             text @587.71,485,22.58,13 t="East"
-            generic @723,485,120,13
-             text @767.64,485,30.72,13 t="South"
-            generic @907,485,120,13
-             text @953.82,485,26.35,13 t="West"
-      generic #violin-plot:code @301,514.6,758,36
-       button #violin-plot:code:header @301,514.6,758,36 lb="Code" tab
-        image #violin-plot:code:header:chevron @313,525.6,14,14 deco
-        text @335,524.6,712,16 t="Code"
-       generic #violin-plot:code:wrap @301,550.6,758,0
- generic #violin-plot-demo:card @725.08,227.23,115.84,42 ovl side="top"
-  text @734.08,233.23,97.84,13 t="South"
-  text @734.08,247.23,97.84,16 t="39.3 (12–69.5)"
+      generic @301,259,758,251.3
+       group #violin-plot-demo @301,259,758,251.3 lb="Reading time"
+        generic @301,259,758,251.3
+         generic @301,259,758,251.3
+          generic @301,266.7,758,220
+           generic @301,266.7,22,220
+            generic @301,475.7,14,22
+             text @308.01,480.2,6.99,13 t="0"
+            generic @301,420.7,14,22
+             text @301.01,425.2,13.99,13 t="20"
+            generic @301,365.7,14,22
+             text @301.01,370.2,13.99,13 t="40"
+            generic @301,310.7,14,22
+             text @301.01,315.2,13.99,13 t="60"
+            generic @301,255.7,14,22
+             text @301.01,260.2,13.99,13 t="80"
+           image #violin-plot-demo:plot @323,266.7,736,220 lb="Reading time: South, 39.3 (12–69.5)" foc tab
+            generic @323,485.7,736,1
+            generic @323,431.7,736,1
+            generic @323,376.7,736,1
+            generic @323,321.7,736,1
+            generic @323,266.7,736,1
+            generic #violin-plot-demo:body:0 @373,266.7,84,220
+             image @373,266.7,84,220 deco trim_end=1 trim_start=0
+             generic @412,381.93,6,22.76
+             generic @410.5,388.7,9,9
+            generic #violin-plot-demo:body:1 @557,266.7,84,220
+             image @557,266.7,84,220 deco trim_end=1 trim_start=0
+             generic @596,354.29,6,58.16
+             generic @594.5,384.58,9,9
+            generic #violin-plot-demo:body:2 @741,266.7,84,220
+             image @741,266.7,84,220 deco trim_end=1 trim_start=0
+             generic @780,364.33,6,20.76
+             generic @778.5,374.13,9,9
+            generic #violin-plot-demo:body:3 @925,266.7,84,220
+             image @925,266.7,84,220 deco trim_end=1 trim_start=0
+             generic @964,326.38,6,25.02
+             generic @962.5,333.43,9,9
+            generic #violin-plot-demo:mark:0 @373,347.76,84,88.68
+            generic #violin-plot-demo:mark:1 @557,312.57,84,132.38
+            generic #violin-plot-demo:mark:2 @741,282.93,84,183.43
+            generic #violin-plot-demo:mark:3 @925,279.77,84,137.49
+            generic #violin-plot-demo:at @741,282.93,84,183.43
+          generic @301,492.7,758,17.6
+           generic @301,492.7,22,17.6
+           generic @323,492.7,736,17.6
+            generic @323,492.7,184,13
+             text @400.12,492.7,29.75,13 t="North"
+            generic @507,492.7,184,13
+             text @587.71,492.7,22.58,13 t="East"
+            generic @691,492.7,184,13
+             text @767.64,492.7,30.72,13 t="South"
+            generic @875,492.7,184,13
+             text @953.82,492.7,26.35,13 t="West"
+      generic #violin-plot:code @301,522.3,758,36
+       button #violin-plot:code:header @301,522.3,758,36 lb="Code" tab
+        image #violin-plot:code:header:chevron @313,533.3,14,14 deco
+        text @335,532.3,712,16 t="Code"
+       generic #violin-plot:code:wrap @301,558.3,758,0
+ generic #violin-plot-demo:card @617.16,282.93,115.84,42 ovl side="left"
+  text @626.16,288.93,97.84,13 t="South"
+  text @626.16,302.93,97.84,16 t="39.3 (12–69.5)"

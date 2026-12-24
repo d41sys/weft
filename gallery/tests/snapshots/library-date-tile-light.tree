@@ -211,7 +211,7 @@ generic @0,0,1100,900
          image #tile-small @381,239,44,43 lb="19 March 2026"
           generic #tile-small:leaf:2026-03-19 @382,240,42,41
            generic @382,240,42,15
-            text @394.45,242,17.11,11 t="Mar"
+            text @393.4,241.5,19.21,12 t="Mar"
            generic @382,255,42,26
             text @391.35,257,23.31,22 t="19"
          image #tile-large @449,239,88,100 lb="Thu 19 March 2026"

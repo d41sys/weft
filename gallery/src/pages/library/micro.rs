@@ -1,7 +1,7 @@
 //! The pages of the kit's `micro`: buttons that act out what they do: a busy button, a stepper,
 //! a clap, an undo ring.
 
-use weft::{Act, Align, Builtin, Cx, El, col, el, row};
+use weft::{Act, Align, Builtin, Cx, El, col, el, row, wrap_row};
 use weft_kit::{
     ActionButton, ActionLabels, ActionState, Button, ButtonSize, ButtonVariant, CallButton,
     CallLabels, CallState, CartButton, CartLabels, ClapButton, ClapLabels, ConnectButton,
@@ -643,7 +643,7 @@ fn promo(s: &App, cx: &Cx) -> Vec<Example> {
             stack(
                 cx,
                 [
-                    el().h(64.0).child(code),
+                    code,
                     note(s, cx, "promo-code", "Try SAVE10, or anything else."),
                 ],
             ),
@@ -686,7 +686,8 @@ fn cart(s: &App, cx: &Cx) -> Vec<Example> {
         say(s, "cart-button", format!("{n} in the cart"));
     })
     .build(cx);
-    let product = row()
+    // The button goes under the name where there is no room beside it.
+    let product = wrap_row()
         .w_full()
         .max_w(420.0)
         .align(Align::Center)
@@ -694,7 +695,6 @@ fn cart(s: &App, cx: &Cx) -> Vec<Example> {
         .child(
             col()
                 .grow(1.0)
-                .min_w(0.0)
                 .child(Text::new("Stoneware mug").build(cx))
                 .child(
                     Text::new("$18.00")

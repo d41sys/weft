@@ -5,7 +5,8 @@ use std::rc::Rc;
 use weft::{Act, Align, ColorExt, Cursor, Cx, El, Justify, Key, TextAlign, col, el, row, text};
 
 use super::{
-    Node, Scale, THUMB, Words, along, drag_pair, drag_value, groove, handle_of, slider_node, thumb,
+    Node, Scale, THUMB, Words, along, drag_pair, drag_value, fluid, groove, handle_of, slider_node,
+    thumb,
 };
 use crate::look::{Handler, Travel, quick, scaled, slip_spring, switch_in};
 use crate::range_slider::{RangeHandle, RangeSliderEvent, RangeSliderModel};
@@ -354,7 +355,7 @@ impl<S: 'static> ScrubSlider<S> {
                 .absolute()
                 .start(0.0)
                 .top(0.0)
-                .size(width, tall)
+                .h(tall)
                 .pad_xy(t.spacing.s4, 0.0)
                 .justify(Justify::SpaceBetween)
                 .align(Align::Center)
@@ -385,22 +386,25 @@ impl<S: 'static> ScrubSlider<S> {
             .absolute()
             .start(0.0)
             .top(0.0)
-            .size(width * frac, tall)
+            .w_frac(frac)
+            .h(tall)
             .clip()
-            .fill(c.accent)
-            .child(face(c.on_accent));
+            .fill(c.accent);
+        if frac > 0.0 {
+            // As wide as the pill, whatever share of it the fill is.
+            fill = fill.child(face(c.on_accent).w_frac(1.0 / frac));
+        }
         if !self.dragging {
             fill = fill.animate(slip_spring());
         }
         let pill = el()
             .key(self.key.clone())
-            .size(width, tall)
-            .shrink(0.0)
+            .h(tall)
             .radius(radius)
             .clip()
             .fill(c.sunken.mix(c.text_muted, 0.06))
             .opacity(if self.disabled { 0.5 } else { 1.0 })
-            .child(face(c.text_strong))
+            .child(face(c.text_strong).w_full())
             .children(marks)
             .child(fill);
         let pill = slider_node(
@@ -416,13 +420,15 @@ impl<S: 'static> ScrubSlider<S> {
                 emit: self.on_event.clone(),
             },
         );
-        if self.disabled {
-            return pill.cursor(Cursor::NotAllowed);
-        }
-        drag_value(pill, self.key, self.on_event, move |ev| {
-            scale.at(along(ev, 0.0))
-        })
-        .cursor(Cursor::ResizeX)
+        let pill = if self.disabled {
+            pill.cursor(Cursor::NotAllowed)
+        } else {
+            drag_value(pill, self.key, self.on_event, move |ev| {
+                scale.at(along(ev, 0.0))
+            })
+            .cursor(Cursor::ResizeX)
+        };
+        fluid(pill, width)
     }
 }
 

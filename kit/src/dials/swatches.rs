@@ -4,10 +4,14 @@ use std::rc::Rc;
 
 use weft::{
     Act, Align, Color, ColorExt, Cx, El, Key, KeyEvent, Role, TextAlign, col, el, row, text,
+    wrap_row,
 };
 
+use super::fit;
 use crate::color_picker::Hsv;
-use crate::look::{Handler, Press, Pressing, drawn_check, ink_on_fill, pressable, quick, scaled};
+use crate::look::{
+    Handler, Press, Pressing, drawn_check, held, hover, ink_on_fill, pressable, quick, scaled,
+};
 
 /// `#RRGGBB` of the opaque colour.
 pub(crate) fn hex_of(color: Color) -> String {
@@ -140,10 +144,18 @@ impl<S: 'static> ColorScale<S> {
                 .value_text(format!("{ratio}:1"))
                 .grow(1.0)
                 .w(0.0)
+                // Where the steps would be too narrow for their numbers, they wrap.
+                .min_w(scaled(t, 28.0))
                 .h(scaled(t, 92.0))
                 .align(Align::Center)
                 .pad_xy(0.0, t.spacing.s2)
                 .gap(2.0)
+                // The ends of the strip are rounded here: a clip would cut off the focus ring.
+                .radius_corners(match i {
+                    0 => [t.radii.medium, 0.0, 0.0, t.radii.medium],
+                    10 => [0.0, t.radii.medium, t.radii.medium, 0.0],
+                    _ => [0.0; 4],
+                })
                 .fill(color)
                 .child(line(STEPS[i].to_owned()).weight(t.text.weight.semibold))
                 .child(mark.grow(1.0))
@@ -173,12 +185,11 @@ impl<S: 'static> ColorScale<S> {
             .key(self.key)
             .role(Role::Group)
             .label(self.label.clone())
-            .min_w(440.0)
+            .min_w(fit(cx, 440.0))
             .gap(t.spacing.s2)
             .child(
-                row()
-                    .radius(t.radii.medium)
-                    .clip()
+                wrap_row()
+                    .line_gap(t.spacing.s1)
                     // The scale is read from light to dark in every language.
                     .dir(weft::Direction::Ltr)
                     .children(tiles),
@@ -324,6 +335,7 @@ impl<S: 'static> PalettePicker<S> {
             if self.disabled {
                 return item;
             }
+            let item = item.hover_fill(hover(t)).pressed_fill(held(t));
             let item = item.on_press_with(move |s, a| {
                 if let Some(f) = &pick {
                     f(s, a, ids_press[i].clone());

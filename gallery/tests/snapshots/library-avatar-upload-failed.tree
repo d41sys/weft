@@ -217,6 +217,7 @@ generic @0,0,1100,900
          button #face:place @301,259,98,98 lb="Profile picture" tab
           generic @306,264,88,88
            image #"face:picture:Picture(bytes #281474976710656)" @306,264,88,88
+          generic @306,264,88,88
           image @301,259,98,98 deco trim_end=1 trim_start=0
           image #face:ring @301,259,98,98 deco trim_end=1 trim_start=0
          generic @415,282,219.71,52

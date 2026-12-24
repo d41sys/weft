@@ -41,6 +41,7 @@ pub use voices::{
 use weft::{Color, Cx, El, Join, Path, Rect, Theme, col, el, path, row, text};
 
 use crate::avatar::Avatar;
+use crate::look::{scaled, text_scale};
 use crate::persona::derive_initials;
 
 /// Words of one line, or as many as it takes, in the small text.
@@ -74,11 +75,19 @@ fn title<S>(t: &Theme, s: impl Into<String>) -> El<S> {
         .color(t.colors.text_strong)
 }
 
-/// The face of a person named `name`.
+/// The face of a person named `name`, `size` px at the theme's usual text size: it grows with
+/// the text, so the initials keep their room.
 fn face<S>(cx: &Cx, name: &str, size: f32) -> El<S> {
     Avatar::new(name, derive_initials(name))
-        .size(size)
+        .size(scaled(cx.theme(), size))
         .build(cx)
+}
+
+/// The width of a painted thing made for `px` (a plastic card, a receipt): it grows with the
+/// text, up to half as much again, and never past what the window leaves it.
+fn painted_width(cx: &Cx, px: f32) -> f32 {
+    let grow = text_scale(cx.theme()).min(1.5);
+    (px * grow).min((cx.size().0 - 96.0).max(200.0))
 }
 
 /// Five stars, `value` of them filled (a part of one too), each `size` px.
@@ -116,7 +125,7 @@ fn stars<S>(t: &Theme, value: f32, size: f32) -> El<S> {
         .child(
             col()
                 .absolute()
-                .left(0.0)
+                .start(0.0)
                 .top(0.0)
                 .w(lit)
                 .h(size)

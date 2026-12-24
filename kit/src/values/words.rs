@@ -673,6 +673,9 @@ impl NameList {
                 .focusable()
                 .focus_ring(t.colors.focus_ring)
                 .radius(t.radii.small)
+                // Room for the ring, clear of the words before it.
+                .pad_xy(1.0, 0.0)
+                .margin_start(2.0)
                 .child(words(others).weight(t.text.weight.semibold)),
         )
     }

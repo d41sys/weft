@@ -12,7 +12,7 @@ use std::rc::Rc;
 use weft::{Act, Align, Cx, El, Icon, Key, KeyEvent, Mods, Role, el, icon, list, row, text};
 
 use crate::file_kind::FileKind;
-use crate::look::{Handler, disclosure_chevron, expand_row, hover, selected_fill};
+use crate::look::{Handler, disclosure_chevron, expand_row, hover, hover_selected, selected_fill};
 use crate::progress::Spinner;
 use crate::selection::Selection;
 
@@ -1072,7 +1072,7 @@ impl<S: 'static> Shared<S> {
             .radius(t.radii.small)
             .cursor(weft::Cursor::Pointer)
             .hover_fill(if highlighted {
-                selected_fill(t)
+                hover_selected(t)
             } else {
                 hover(t)
             });

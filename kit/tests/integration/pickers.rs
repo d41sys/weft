@@ -137,6 +137,25 @@ fn a_narrow_cascader_shows_one_level_with_a_way_back() {
 }
 
 #[test]
+fn a_cascader_is_as_high_as_its_longest_level_and_keeps_its_width_as_it_is_walked() {
+    let mut rt = run(Levels::default(), levels, 700.0);
+    open(&mut rt, "c:trigger");
+    let popup = |rt: &mut Runtime<Levels>| rt.rect_of("c:popup").expect("open");
+    let last = rt.rect_of("c:opt:1").expect("the last of the first level");
+    let at_first = popup(&mut rt);
+    assert!(
+        at_first.bottom() - last.bottom() < 8.0,
+        "no empty room below"
+    );
+    // On to a choice with nothing under it: the panel is where it was on every frame.
+    key(&mut rt, "ArrowDown");
+    for _ in 0..12 {
+        rt.advance(0.03);
+        assert_eq!(popup(&mut rt).w, at_first.w);
+    }
+}
+
+#[test]
 fn cascade_helpers_take_unknown_paths_and_empty_trees() {
     let path = ["home".to_string(), "nowhere".to_string()];
     assert_eq!(cascade_labels(&places(), &path), ["Home"]);

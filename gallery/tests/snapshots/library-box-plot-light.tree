@@ -214,8 +214,8 @@ generic @0,0,1100,820
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,748 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,549.6
-    generic #page-box-plot @280,68,800,533.6
+   generic @272,60,816,557.3
+    generic #page-box-plot @280,68,800,541.3
      generic @280,68,800,92
       heading @280,68,800,34 t="BoxPlot"
       text @280,110,800,22 t="The middle half, the median, the ends and what is far from them."
@@ -223,79 +223,79 @@ generic @0,0,1100,820
        generic @280,140,53.8,20
         text @289,143.5,35.8,13 t="Charts"
        text @341.8,142,115.6,16 t="weft_kit::BoxPlot"
-     generic #box-plot @280,184,800,417.6
+     generic #box-plot @280,184,800,425.3
       generic @301,205,758,42
        heading @301,205,758,22 t="Point at it, or walk it with the arrow keys"
        text @301,229,758,18 t="The middle half, the median, the ends and what is far from them."
-      generic @301,259,758,243.6
-       group #box-plot-demo @301,259,758,243.6 lb="Reading time"
-        generic @301,259,758,243.6
-         generic @301,259,758,243.6
-          generic @301,259,758,220
-           generic @301,259,22,220
-            generic @301,468,14,22
-             text @308.01,472.5,6.99,13 t="0"
-            generic @301,413,14,22
-             text @301.01,417.5,13.99,13 t="20"
-            generic @301,358,14,22
-             text @301.01,362.5,13.99,13 t="40"
-            generic @301,303,14,22
-             text @301.01,307.5,13.99,13 t="60"
-            generic @301,248,14,22
-             text @301.01,252.5,13.99,13 t="80"
-           image #box-plot-demo:plot @323,259,736,220 lb="Reading time: East, 35.5 (18.5–60)" foc tab
-            generic @323,478,736,1
-            generic @323,424,736,1
-            generic @323,369,736,1
-            generic @323,314,736,1
-            generic @323,259,736,1
-            generic #box-plot-demo:box:0 @393,259,44,220
-             image @393,259,44,220 deco trim_end=1 trim_start=0
-             image @393,259,44,220 deco trim_end=1 trim_start=0
-             generic @397,374.23,36,22.76
-             generic @397,384.25,36,2.5
-            generic #box-plot-demo:box:1 @577,259,44,220
-             image @577,259,44,220 deco trim_end=1 trim_start=0
-             image @577,259,44,220 deco trim_end=1 trim_start=0
-             generic @581,346.59,36,58.16
-             generic @581,380.13,36,2.5
-            generic #box-plot-demo:box:2 @761,259,44,220
-             image @761,259,44,220 deco trim_end=1 trim_start=0
-             image @761,259,44,220 deco trim_end=1 trim_start=0
-             generic @765,356.63,36,20.76
-             generic @765,369.67,36,2.5
-             image @761,259,44,220 deco trim_end=1 trim_start=0
-            generic #box-plot-demo:box:3 @945,259,44,220
-             image @945,259,44,220 deco trim_end=1 trim_start=0
-             image @945,259,44,220 deco trim_end=1 trim_start=0
-             generic @949,318.67,36,25.02
-             generic @949,328.98,36,2.5
-             image @945,259,44,220 deco trim_end=1 trim_start=0
-            generic #box-plot-demo:mark:0 @389,346.17,52,76.45
-            generic #box-plot-demo:mark:1 @573,314,52,114.13
-            generic #box-plot-demo:mark:2 @757,346.17,52,51.7
-            generic #box-plot-demo:mark:3 @941,281.55,52,92.4
-            generic #box-plot-demo:at @573,314,52,114.13
-          generic @301,485,758,17.6
-           generic @301,485,22,17.6
-           generic @323,485,736,17.6
-            generic @355,485,120,13
-             text @400.12,485,29.75,13 t="North"
-            generic @539,485,120,13
-             text @587.71,485,22.58,13 t="East"
-            generic @723,485,120,13
-             text @767.64,485,30.72,13 t="South"
-            generic @907,485,120,13
-             text @953.82,485,26.35,13 t="West"
-      generic @301,514.6,758,18
-       generic @301,514.6,758,18
-        text @301,514.6,6.06,18 t="•"
-        text @315.06,514.6,743.94,18 t="five_numbers gives the numbers behind a box."
-      generic #box-plot:code @301,544.6,758,36
-       button #box-plot:code:header @301,544.6,758,36 lb="Code" tab
-        image #box-plot:code:header:chevron @313,555.6,14,14 deco
-        text @335,554.6,712,16 t="Code"
-       generic #box-plot:code:wrap @301,580.6,758,0
- generic #box-plot-demo:card @541.08,266,115.84,42 ovl side="top"
-  text @550.08,272,97.84,13 t="East"
-  text @550.08,286,97.84,16 t="35.5 (18.5–60)"
+      generic @301,259,758,251.3
+       group #box-plot-demo @301,259,758,251.3 lb="Reading time"
+        generic @301,259,758,251.3
+         generic @301,259,758,251.3
+          generic @301,266.7,758,220
+           generic @301,266.7,22,220
+            generic @301,475.7,14,22
+             text @308.01,480.2,6.99,13 t="0"
+            generic @301,420.7,14,22
+             text @301.01,425.2,13.99,13 t="20"
+            generic @301,365.7,14,22
+             text @301.01,370.2,13.99,13 t="40"
+            generic @301,310.7,14,22
+             text @301.01,315.2,13.99,13 t="60"
+            generic @301,255.7,14,22
+             text @301.01,260.2,13.99,13 t="80"
+           image #box-plot-demo:plot @323,266.7,736,220 lb="Reading time: East, 35.5 (18.5–60)" foc tab
+            generic @323,485.7,736,1
+            generic @323,431.7,736,1
+            generic @323,376.7,736,1
+            generic @323,321.7,736,1
+            generic @323,266.7,736,1
+            generic #box-plot-demo:box:0 @393,266.7,44,220
+             image @393,266.7,44,220 deco trim_end=1 trim_start=0
+             image @393,266.7,44,220 deco trim_end=1 trim_start=0
+             generic @397,381.93,36,22.76
+             generic @397,391.95,36,2.5
+            generic #box-plot-demo:box:1 @577,266.7,44,220
+             image @577,266.7,44,220 deco trim_end=1 trim_start=0
+             image @577,266.7,44,220 deco trim_end=1 trim_start=0
+             generic @581,354.29,36,58.16
+             generic @581,387.83,36,2.5
+            generic #box-plot-demo:box:2 @761,266.7,44,220
+             image @761,266.7,44,220 deco trim_end=1 trim_start=0
+             image @761,266.7,44,220 deco trim_end=1 trim_start=0
+             generic @765,364.33,36,20.76
+             generic @765,377.38,36,2.5
+             image @761,266.7,44,220 deco trim_end=1 trim_start=0
+            generic #box-plot-demo:box:3 @945,266.7,44,220
+             image @945,266.7,44,220 deco trim_end=1 trim_start=0
+             image @945,266.7,44,220 deco trim_end=1 trim_start=0
+             generic @949,326.38,36,25.02
+             generic @949,336.68,36,2.5
+             image @945,266.7,44,220 deco trim_end=1 trim_start=0
+            generic #box-plot-demo:mark:0 @389,353.88,52,76.45
+            generic #box-plot-demo:mark:1 @573,321.7,52,114.13
+            generic #box-plot-demo:mark:2 @757,353.88,52,51.7
+            generic #box-plot-demo:mark:3 @941,289.25,52,92.4
+            generic #box-plot-demo:at @573,321.7,52,114.13
+          generic @301,492.7,758,17.6
+           generic @301,492.7,22,17.6
+           generic @323,492.7,736,17.6
+            generic @323,492.7,184,13
+             text @400.12,492.7,29.75,13 t="North"
+            generic @507,492.7,184,13
+             text @587.71,492.7,22.58,13 t="East"
+            generic @691,492.7,184,13
+             text @767.64,492.7,30.72,13 t="South"
+            generic @875,492.7,184,13
+             text @953.82,492.7,26.35,13 t="West"
+      generic @301,522.3,758,18
+       generic @301,522.3,758,18
+        text @301,522.3,6.06,18 t="•"
+        text @315.06,522.3,743.94,18 t="five_numbers gives the numbers behind a box."
+      generic #box-plot:code @301,552.3,758,36
+       button #box-plot:code:header @301,552.3,758,36 lb="Code" tab
+        image #box-plot:code:header:chevron @313,563.3,14,14 deco
+        text @335,562.3,712,16 t="Code"
+       generic #box-plot:code:wrap @301,588.3,758,0
+ generic #box-plot-demo:card @633,393.83,115.84,42 ovl side="right"
+  text @642,399.83,97.84,13 t="East"
+  text @642,413.83,97.84,16 t="35.5 (18.5–60)"

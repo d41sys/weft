@@ -17,7 +17,7 @@ use crate::containers::RollingText;
 use crate::containers::{Accordion, AccordionItem};
 use crate::gauge::Sparkline;
 use crate::look::{
-    Action, Handler, Press, Pressing, Travel, collapse_exit, disclosure_body, drawn_check,
+    Action, Handler, Inset, Press, Pressing, Travel, collapse_exit, disclosure_body, drawn_check,
     expand_spring, gentle, pop_spring, pressable, reveal_slip, scaled, switch_in, tone_ink,
     tone_tint,
 };
@@ -241,10 +241,7 @@ impl StepsBlock {
                             .child(number)
                             .child(line),
                     )
-                    .child(said.pad_edges(weft::Edges {
-                        right: t.spacing.s4,
-                        ..Default::default()
-                    }));
+                    .child(said.pad_end(t.spacing.s4));
             } else {
                 let mut rail = col().align(Align::Center).gap(t.spacing.s1).child(number);
                 if !last {
@@ -354,9 +351,9 @@ impl<S: 'static> AnnouncementBar<S> {
             .w_full()
             .align(Align::Center)
             .gap(t.spacing.s2)
-            .pad_xy(t.spacing.s2, t.spacing.s2)
-            .min_h(scaled(t, 40.0))
-            .radius(t.radii.medium)
+            .pad(Inset::GAP)
+            .min_h(scaled(t, 24.0) + 2.0 * Inset::GAP)
+            .radius(Inset::of(t).outer())
             .fill(tone_tint(t, Tone::Accent));
         if count == 0 {
             return root;
@@ -396,6 +393,8 @@ impl<S: 'static> AnnouncementBar<S> {
                 .min_h(24.0)
                 .pad_xy(t.spacing.s1, 0.0)
                 .radius(t.radii.small)
+                .hover_fill(crate::look::hover(t))
+                .pressed_fill(crate::look::held(t))
                 .child(words(t, link, tone_ink(t, Tone::Accent)).weight(t.text.weight.semibold))
                 .child(
                     icon(Builtin::ChevronRight)
@@ -973,14 +972,11 @@ impl<S: 'static> MetricGrid<S> {
         let ids: Vec<String> = self.metrics.iter().map(|m| m.id.clone()).collect();
         let at = ids.iter().position(|id| *id == self.selected);
         let count = ids.len();
-        // One hairline between the cells: the gap shows the line colour under them.
-        let mut grid = wrap_row()
-            .w_full()
-            .gap(1.0)
-            .line_gap(1.0)
-            .fill(c.line)
-            .radius(crate::look::Inset::at(t.radii.large, 1.0).radius)
-            .clip();
+        // Each cell's face sits in from its hairlines, rounded with the card: its focus ring
+        // shows whole and nothing square meets a corner.
+        let face_radius = Inset::at(t.radii.large, Inset::GAP + 1.0).radius;
+        let cell_w = scaled(t, 190.0);
+        let mut cells = Vec::with_capacity(count);
         for m in self.metrics {
             let on = m.id == self.selected;
             let mut head = wrap_row().gap(t.spacing.s2).align(Align::Center).child(
@@ -1001,11 +997,11 @@ impl<S: 'static> MetricGrid<S> {
             let mut cell = col()
                 .key(format!("{key}:{}", m.id))
                 .label(format!("{} {}", m.label, m.value))
-                .w(scaled(t, 190.0))
+                .w_full()
                 .grow(1.0)
-                .pad(t.spacing.s4)
+                .pad(t.spacing.s4 - Inset::GAP)
                 .gap(t.spacing.s2)
-                .fill(c.raised)
+                .radius(face_radius)
                 .child(caption(t, m.label.clone()))
                 .child(head);
             if m.course.len() > 1 {
@@ -1019,14 +1015,19 @@ impl<S: 'static> MetricGrid<S> {
                 cell = cell
                     .role(Role::Radio)
                     .checked(on)
-                    .hover_fill(crate::look::hover_surface(t, c.raised))
+                    .hover_fill(if on {
+                        crate::look::hover_selected(t)
+                    } else {
+                        crate::look::hover(t)
+                    })
+                    .pressed_fill(crate::look::held(t))
                     .on_press_with(move |s, a| f(s, a, id.clone()));
                 cell = pressable(t, cell, false);
                 if on {
-                    cell = cell.fill(c.raised.mix(c.accent, 0.08)).child(
+                    cell = cell.fill(crate::look::selected_fill(t)).child(
                         el().absolute()
-                            .left(t.spacing.s4)
-                            .right(t.spacing.s4)
+                            .left(t.spacing.s4 - Inset::GAP)
+                            .right(t.spacing.s4 - Inset::GAP)
                             .bottom(0.0)
                             .h(2.0)
                             .radius(1.0)
@@ -1036,8 +1037,21 @@ impl<S: 'static> MetricGrid<S> {
             } else {
                 cell = cell.role(Role::Group);
             }
-            grid = grid.child(cell);
+            cells.push(
+                col()
+                    .w(cell_w)
+                    .grow(1.0)
+                    .pad(Inset::GAP)
+                    .fill(c.raised)
+                    .child(cell),
+            );
         }
+        // One hairline between the cells: the gap shows the line colour under them.
+        let grid = halved(cells, cell_w)
+            .w_full()
+            .fill(c.line)
+            .radius(Inset::at(t.radii.large, 1.0).radius)
+            .clip();
         let mut root = col()
             .key(self.key)
             .role(if self.on_select.is_some() {
@@ -1072,6 +1086,21 @@ impl<S: 'static> MetricGrid<S> {
         }
         card_frame(t, CardStyle::Raised, root).pad(1.0)
     }
+}
+
+/// `cells`, each `width` px at least, in rows with a hairline between them. An even number
+/// of four or more folds by halves (four: across, two and two, down), so no row is left with
+/// one cell the rest do not match.
+fn halved<S>(mut cells: Vec<El<S>>, width: f32) -> El<S> {
+    let out = wrap_row().gap(1.0).line_gap(1.0);
+    if cells.len() < 4 || !cells.len().is_multiple_of(2) {
+        return out.children(cells);
+    }
+    let back = cells.split_off(cells.len() / 2);
+    out.children([cells, back].map(|half| {
+        let n = half.len() as f32;
+        halved(half, width).w(n * width + n - 1.0).grow(1.0)
+    }))
 }
 
 /// One thing someone did.
@@ -1168,6 +1197,7 @@ impl<S: 'static> ActivityFeed<S> {
             .w_full()
             .live(Live::Polite);
         let side = 28.0;
+        let line_h = scaled(t, side);
         let mut day = String::new();
         let count = self.entries.len();
         for (i, e) in self.entries.iter().enumerate() {
@@ -1207,6 +1237,8 @@ impl<S: 'static> ActivityFeed<S> {
                         .role(Role::Link)
                         .label(e.what.clone())
                         .radius(t.radii.small)
+                        .hover_fill(crate::look::hover(t))
+                        .pressed_fill(crate::look::held(t))
                         .on_press_with(move |s, a| f(s, a, id.clone())),
                     false,
                 );
@@ -1214,7 +1246,7 @@ impl<S: 'static> ActivityFeed<S> {
             let line = wrap_row()
                 .gap(t.spacing.s1)
                 .align(Align::Center)
-                .min_h(side)
+                .min_h(line_h)
                 .child(words(t, e.who.clone(), c.text_strong).weight(t.text.weight.semibold))
                 .child(words(t, e.did.clone(), c.text_muted))
                 .child(subject)
@@ -1441,6 +1473,7 @@ impl<S: 'static> OnboardingChecklist<S> {
                 .pad(t.spacing.s2)
                 .radius(t.radii.medium)
                 .hover_fill(crate::look::hover(t))
+                .pressed_fill(crate::look::held(t))
                 .child(mark)
                 .child(
                     words(t, item.title, ink)
@@ -1459,11 +1492,11 @@ impl<S: 'static> OnboardingChecklist<S> {
                     .align(Align::Start)
                     .gap(t.spacing.s3)
                     .pad_edges(weft::Edges {
-                        left: t.spacing.s2 + side + t.spacing.s3,
-                        right: t.spacing.s2,
                         bottom: t.spacing.s3,
                         ..Default::default()
                     })
+                    .pad_start(t.spacing.s2 + side + t.spacing.s3)
+                    .pad_end(t.spacing.s2)
                     .child(words(t, item.text, c.text_muted));
                 if !item.action.is_empty() && !item.done {
                     let mut press =
@@ -1569,7 +1602,8 @@ impl<S: 'static> ProfileHeader<S> {
         let (from, to) = self
             .cover
             .unwrap_or((c.accent.mix(c.raised, 0.55), c.accent));
-        let big = 76.0;
+        let face_side = 76.0;
+        let big = scaled(t, face_side);
         let mut head = wrap_row()
             .w_full()
             .justify(Justify::SpaceBetween)
@@ -1583,7 +1617,7 @@ impl<S: 'static> ProfileHeader<S> {
                 .pad(3.0)
                 .radius(big / 2.0 + 3.0)
                 .fill(c.raised)
-                .child(face(cx, &self.name, big)),
+                .child(face(cx, &self.name, face_side)),
             );
         if !self.actions.is_empty() {
             head = head.child(row().gap(t.spacing.s2).children(self.actions));
@@ -1871,8 +1905,9 @@ impl<S: 'static> InviteBlock<S> {
                     .w_full()
                     .align(Align::Center)
                     .gap(t.spacing.s2)
-                    .pad_xy(t.spacing.s3, t.spacing.s1)
-                    .radius(t.radii.medium)
+                    .pad(Inset::GAP)
+                    .pad_start(t.spacing.s3)
+                    .radius(Inset::of(t).outer())
                     .fill(c.sunken)
                     .child(icon(Builtin::Link).size(14.0).color(c.text_muted).el())
                     .child(

@@ -352,12 +352,14 @@ generic @0,0,1100,900 hov
       generic @301,259,758,78 hov
        generic @301,259,758,78 hov
         generic @301,259,758,48 hov
-         slider #pay @301,259,300,48 lb="Slide to pay 24.00" foc tab
-          generic @306,264,292,40
-          generic @302,260,298,46
-           text @437.33,275,27.33,16 t="Paid"
-          generic #pay:thumb @558,264,40,40
-           image @569,275,18,18 deco
+         generic @301,259,300,48
+          generic #pay:room @301,259,300,0 sc=0,0,0,0 end
+          slider #pay @301,259,300,48 lb="Slide to pay 24.00" foc tab
+           generic @305,263,292,40
+           generic @302,260,298,46
+            text @417.33,275,27.33,16 t="Paid"
+           generic #pay:thumb @557,263,40,40
+            image @568,274,18,18 deco
          button #pay-again @617,267,91.78,32 lb="Start again" hov tab
           text @629,275,67.78,16 t="Start again" hov
         text #swipe-confirm-note @301,319,758,18 t="Payment sent"

@@ -204,7 +204,9 @@ generic @0,0,1100,900
         group #length @301,259,220,53 lb="Meeting length"
          generic #length:box @301,259,220,36
           textbox #length:field @313,260,196,34 lb="Meeting length" v="soon" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
-         status #length:error @301,299,220,13 lb="Write it like 1h 30m, 90m or 1:30" t="Write it like 1h 30m, 90m or 1:30"
+         generic #length:note:wrap @301,295,220,17
+          generic #length:note:body @301,295,220,17
+           status #length:error @301,299,220,13 lb="Write it like 1h 30m, 90m or 1:30" t="Write it like 1h 30m, 90m or 1:30"
         text #length-readout @301,320,220,18 t="165 minutes"
       generic #length-card:code @301,350,758,36
        button #length-card:code:header @301,350,758,36 lb="Code" tab

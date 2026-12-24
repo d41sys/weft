@@ -7,7 +7,7 @@ use weft::{
 };
 
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Action, hover, pressable, quick};
+use crate::look::{Action, Press, Pressing, held, hover, pressable};
 use crate::masked::mask::InputMask;
 use crate::masked::shaped::{Refusal, Shaped, with_words};
 use crate::popup_look::KitLook;
@@ -318,7 +318,8 @@ impl<S: 'static> PhoneField<S> {
             .pad_xy(t.spacing.s2, 0.0)
             .radius(nest.radius)
             .hover_fill(hover(t))
-            .animate(quick(t))
+            .pressed_fill(held(t))
+            .press(t, Press::Standard)
             .child(
                 text(code.clone())
                     .font_size(size.text_size(t))
@@ -331,8 +332,11 @@ impl<S: 'static> PhoneField<S> {
                     .color(c.text_muted)
                     .el(),
             );
+        let country_key = format!("{key}:country");
+        // The button shows its own ring, so the frame draws none while it has the focus.
+        let on_country = cx.focus_within(&country_key);
         let mut trigger = pressable(t, trigger, self.disabled)
-            .key(format!("{key}:country"))
+            .key(country_key)
             .label(format!("{}, {code}", self.country_label))
             .disabled(self.disabled);
         // The list is the kit's select: it scrolls, and typing a name goes to it.
@@ -376,6 +380,7 @@ impl<S: 'static> PhoneField<S> {
             .key(self.key)
             .size(size)
             .focused(focused)
+            .inner_focus(on_country)
             .invalid(self.model.refusal.on)
             .disabled(self.disabled)
             .lead(cell)

@@ -208,7 +208,7 @@ generic @0,0,1100,900
            image @632,266,14,14 deco
           button #strip:next @653,259,28,28 lb="Next" tab
            image @660,266,14,14 deco
-         generic @301,295,380,56
+         generic @297,291,388,64
           generic #strip:week:2026-03-23 @301,295,380,56
            button #strip:day:2026-03-23 @301,295,50.86,56 lb="23 March 2026" tab
             text @315.07,303.5,22.73,13 t="Mon"

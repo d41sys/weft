@@ -4,16 +4,19 @@ use std::rc::Rc;
 
 use weft::motion::Transition;
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Icon, Justify, Key, KeyEvent, Role, col, el, icon, rich,
-    row, span, text,
+    Act, Align, Builtin, Color, Cx, Direction, El, Icon, Justify, Key, KeyEvent, Role, col, el,
+    icon, rich, row, span, text,
 };
 
 use crate::avatar::Avatar;
-use crate::devices::phone::{key_held, tile_step};
+use crate::devices::phone::{key_held, solid_states, tile_step};
 use crate::look::{
-    Action, Handler, Press, Pressing, expand_spring, held, hover, hover_surface, pressable, quick,
-    scaled,
+    Action, Handler, Inset, Press, Pressing, expand_spring, held, held_surface, hover,
+    hover_surface, pressable, quick, scaled, text_scale,
 };
+
+/// How far the keys and their words grow with the text: a phone's keys have only so much room.
+const KEY_GROWTH: f32 = 1.3;
 
 // ---------------------------------------------------------------------------
 // Keypad
@@ -122,6 +125,7 @@ impl<S: 'static> Keypad<S> {
             })
             .collect();
 
+        let size = 68.0 * text_scale(t).min(KEY_GROWTH);
         let arrows = |i: usize, key_el: El<S>| -> El<S> {
             let keys = keys.clone();
             key_el.on_key_with(move |_, a: &mut Act, ev: &KeyEvent| {
@@ -130,7 +134,7 @@ impl<S: 'static> Keypad<S> {
                 }
                 let mut at = i;
                 // Past the places with no key.
-                while let Some(to) = tile_step(at, keys.len(), 3, &ev.key, a.rtl()) {
+                while let Some(to) = tile_step(at, keys.len(), 3, &ev.key, false) {
                     if let Some(to_key) = &keys[to] {
                         a.focus(to_key.clone());
                         return true;
@@ -146,14 +150,16 @@ impl<S: 'static> Keypad<S> {
         let round = |key: String| {
             row()
                 .key(key)
-                .size(68.0, 68.0)
-                .radius(34.0)
+                .size(size, size)
+                .radius(size / 2.0)
                 .align(Align::Center)
                 .justify(Justify::Center)
         };
 
+        // A telephone's keys run left to right in every language.
         let mut grid = col()
             .key(self.key)
+            .dir(Direction::Ltr)
             .role(Role::Group)
             .label(self.name)
             .gap(12.0)
@@ -185,12 +191,12 @@ impl<S: 'static> Keypad<S> {
                     continue;
                 }
                 let Some(&(ch, letters)) = cell.as_ref() else {
-                    across = across.child(el().size(68.0, 68.0));
+                    across = across.child(el().size(size, size));
                     continue;
                 };
                 let mut face = col().align(Align::Center).child(
                     rich([span(ch.to_string()).tabular_nums()])
-                        .font_size(scaled(t, 27.0))
+                        .font_size(scaled(t, 27.0).min(27.0 * KEY_GROWTH))
                         .color(c.text_strong),
                 );
                 if !passcode && !letters.is_empty() {
@@ -461,6 +467,7 @@ impl<S: 'static> SoftKeyboard<S> {
             .label(self.labels.name.clone())
             .w(self.width)
             .shrink(0.0)
+            .dir(Direction::Ltr)
             .gap(9.0)
             .pad_xy(PAD, 8.0)
             .align(Align::Center)
@@ -486,7 +493,7 @@ impl<S: 'static> SoftKeyboard<S> {
                 };
                 let face: El<S> = match face {
                     Face::Words(words, size) => text(words)
-                        .font_size(scaled(t, size))
+                        .font_size(scaled(t, size).min(size * KEY_GROWTH))
                         .color(ink)
                         .max_lines(1),
                     Face::Glyph(glyph) => icon(glyph).size(18.0).color(ink).el().a11y_hidden(true),
@@ -496,15 +503,14 @@ impl<S: 'static> SoftKeyboard<S> {
                     .size(width, 40.0)
                     .align(Align::Center)
                     .justify(Justify::Center)
-                    .radius(6.0)
+                    .radius(t.radii.small)
                     .fill(base)
                     .border(1.0, c.line)
                     .child(face);
-                cap = pressable(t, cap, false)
+                cap = solid_states(pressable(t, cap, false), base, ink)
                     .role(Role::Button)
                     .label(name)
                     .selected(is_down)
-                    .pressed_fill(key_held(t, base))
                     .press(t, Press::Compact);
                 if shifted {
                     cap = cap.checked(true);
@@ -521,14 +527,13 @@ impl<S: 'static> SoftKeyboard<S> {
                     if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
                         return false;
                     }
-                    let back = if a.rtl() { 1 } else { -1 };
                     let (to_y, to_x) = match ev.key.as_str() {
                         "ArrowUp" if y > 0 => (y - 1, nearest(x, &names[y], &names[y - 1])),
                         "ArrowDown" if y + 1 < names.len() => {
                             (y + 1, nearest(x, &names[y], &names[y + 1]))
                         }
-                        "ArrowLeft" => (y, step(x, back, names[y].len())),
-                        "ArrowRight" => (y, step(x, -back, names[y].len())),
+                        "ArrowLeft" => (y, step(x, -1, names[y].len())),
+                        "ArrowRight" => (y, step(x, 1, names[y].len())),
                         "Home" => (y, 0),
                         "End" => (y, names[y].len() - 1),
                         _ => return false,
@@ -761,6 +766,8 @@ impl<S: 'static> ShareSheet<S> {
                 .align(Align::Center)
                 .justify(Justify::Center)
                 .fill(c.sunken)
+                .hover_fill(hover_surface(t, c.sunken))
+                .pressed_fill(held_surface(t, c.sunken))
                 .child(
                     icon(Builtin::Close)
                         .size(14.0)
@@ -816,8 +823,9 @@ impl<S: 'static> ShareSheet<S> {
                     .align(Align::Center)
                     .gap(5.0)
                     .pad_xy(0.0, 6.0)
-                    .radius(14.0)
+                    .radius(t.radii.large)
                     .hover_fill(hover(t))
+                    .pressed_fill(held(t))
                     .child(
                         Avatar::new(target.name.clone(), target.initials)
                             .size(44.0)
@@ -839,11 +847,12 @@ impl<S: 'static> ShareSheet<S> {
             panel = panel.child(people);
         }
         if !self.actions.is_empty() {
+            let inset = Inset::of(t);
             let mut list = col()
                 .w_full()
-                .radius(16.0)
+                .radius(inset.outer())
                 .fill(c.sunken)
-                .pad(4.0)
+                .pad(inset.gap)
                 .arrow_nav(weft::Nav::Vertical);
             for action in self.actions {
                 let line = row()
@@ -852,7 +861,7 @@ impl<S: 'static> ShareSheet<S> {
                     .h(scaled(t, 42.0))
                     .align(Align::Center)
                     .pad_xy(12.0, 0.0)
-                    .radius(12.0)
+                    .radius(inset.radius)
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
                     .child(

@@ -259,10 +259,10 @@ generic @0,0,1100,820
               generic @433,379.33,412.92,26
              generic #bullet-chart-demo:bar:2 @433,387.65,542.7,9.36
              generic @962.4,383.49,3,17.68
-             generic #bullet-chart-demo:mark:0 @771.77,259,400,53.33
-             generic #bullet-chart-demo:mark:1 @681.32,312.33,400,53.33
-             generic #bullet-chart-demo:mark:2 @775.7,365.67,400,53.33
-             generic #bullet-chart-demo:at @681.32,312.33,400,53.33
+             generic #bullet-chart-demo:mark:0 @433,272.67,538.77,26
+             generic #bullet-chart-demo:mark:1 @433,326,530.9,26
+             generic #bullet-chart-demo:mark:2 @433,379.33,542.7,26
+             generic #bullet-chart-demo:at @433,326,530.9,26
         generic @1034.89,259,24.11,160
          generic @1034.89,259,24.11,53.33
           text @1034.89,277.67,24.11,16 t="274"
@@ -275,6 +275,6 @@ generic @0,0,1100,820
         image #bullet-chart:code:header:chevron @313,442,14,14 deco
         text @335,441,712,16 t="Code"
        generic #bullet-chart:code:wrap @301,467,758,0
- generic #bullet-chart-demo:card @841.93,264.33,78.77,42 ovl side="top"
-  text @850.93,270.33,60.77,13 t="New clients"
-  text @850.93,284.33,60.77,16 t="38 / 45"
+ generic #bullet-chart-demo:card @659.06,358,78.77,42 ovl side="bottom"
+  text @668.06,364,60.77,13 t="New clients"
+  text @668.06,378,60.77,16 t="38 / 45"

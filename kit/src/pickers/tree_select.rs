@@ -13,8 +13,8 @@ use crate::check::Check;
 use crate::check_tree::{CheckTreeNode, toggle_check_node};
 use crate::input_shell::InputShell;
 use crate::look::{
-    Handler, Inset, disclosure_chevron, expand_row, hover, input_font_size, pressable, scaled,
-    selected_fill,
+    Handler, Inset, disclosure_chevron, expand_row, hover, hover_selected, input_font_size,
+    pressable, scaled, selected_fill,
 };
 use crate::option_row::menu_row_radius;
 use crate::tag::{Tag, TagSize};
@@ -413,7 +413,7 @@ impl<S: 'static> TreeSelect<S> {
             let expanded = branch && self.model.expanded.contains(&node.id);
             let state = node.check_state(&self.value);
             let chosen = !multiple && self.value.contains(&node.id);
-            let lit = i == active && focused && cx.focus_visible();
+            let lit = i == active && focused;
             let mut r = row()
                 .key(row_key(&node.id))
                 .role(Role::TreeItem)
@@ -432,7 +432,7 @@ impl<S: 'static> TreeSelect<S> {
                 } else {
                     Color::TRANSPARENT
                 })
-                .hover_fill(if lit { selected_fill(t) } else { hover(t) })
+                .hover_fill(if lit { hover_selected(t) } else { hover(t) })
                 .cursor(weft::Cursor::Pointer);
             if lit {
                 r = r.yield_fill(Color::TRANSPARENT);

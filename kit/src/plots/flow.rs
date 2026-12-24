@@ -2,12 +2,12 @@
 
 use std::f32::consts::{FRAC_PI_2, TAU};
 
-use weft::{ColorExt, Cx, El, Key, Path, Point, el, row, text};
+use weft::{ColorExt, Cx, El, Family, Key, Path, Point, el, row, text};
 
-use super::board::{Board, Common, Mark, WIDE, board_builders};
+use super::board::{Board, Common, Mark, WIDE, Wide, board_builders, named_color};
 use super::stats::amount;
 use crate::chart_parts::LegendEntry;
-use crate::look::{gentle, ink_on_fill, mark_in};
+use crate::look::{gentle, ink_on_fill, mark_in, scaled};
 
 /// The point `turn` (0 at the top, clockwise, 1 once round) on the circle of `r` round `middle`.
 fn on_circle(middle: Point, r: f32, turn: f32) -> Point {
@@ -177,7 +177,8 @@ impl<S: 'static> SankeyChart<S> {
         let t = cx.theme();
         let c = &t.colors;
         let theme = self.common.base.theme();
-        let height = self.common.height;
+        // Taller with larger words, so the names of two columns stay clear of each other.
+        let height = scaled(t, self.common.height);
         let n = self.places.len();
         let links: Vec<FlowLink> = self
             .links
@@ -235,12 +236,13 @@ impl<S: 'static> SankeyChart<S> {
                     Point::new(x0, a + thick),
                 )
                 .close();
-            let color = theme.series_color(t, l.from, n);
+            let color = named_color(&theme, t, l.from, n);
             let lit = self.common.active == Some(i);
             board.drawn(ribbon, |p| {
                 p.key(format!("{}:link:{i}", self.common.key))
+                    // Lit, the names that lie on it can still be read.
                     .path_fill(color.with_alpha(if lit {
-                        0.6
+                        0.4
                     } else if self.common.active.is_some() {
                         0.12
                     } else {
@@ -252,7 +254,8 @@ impl<S: 'static> SankeyChart<S> {
             board.mark(Mark {
                 x: mid / WIDE,
                 y: (a + b + thick) * 0.5,
-                reach: (90.0, thick),
+                wide: Wide::Between((x1 - x0).abs() / WIDE),
+                high: thick,
                 words: (
                     format!("{} → {}", self.places[l.from], self.places[l.to]),
                     theme.format_value(cx, l.value),
@@ -271,8 +274,16 @@ impl<S: 'static> SankeyChart<S> {
                     .top(p.top)
                     .size(BAR, p.high)
                     .radius(3.0_f32.min(p.high * 0.5))
-                    .fill(theme.series_color(t, i, n)),
+                    .fill(named_color(&theme, t, i, n)),
             );
+            // A narrow window has room for the names alone; the card has the amounts.
+            let total = (cx.size().0 >= scaled(t, 600.0)).then(|| {
+                text(theme.format_value(cx, p.total))
+                    .font_size(t.text.xs.size)
+                    .tabular_nums()
+                    .color(c.text_muted)
+                    .wrap(false)
+            });
             let words = row()
                 .gap(6.0)
                 .shrink(0.0)
@@ -283,23 +294,18 @@ impl<S: 'static> SankeyChart<S> {
                         .color(c.text_strong)
                         .wrap(false),
                 )
-                .child(
-                    text(theme.format_value(cx, p.total))
-                        .font_size(t.text.xs.size)
-                        .tabular_nums()
-                        .color(c.text_muted)
-                        .wrap(false),
-                );
+                .children(total);
+            let (wide, high) = (scaled(t, 220.0), scaled(t, 20.0));
             let name = row()
                 .absolute()
                 .start_frac(at)
-                .top(p.top + p.high * 0.5 - 10.0)
-                .size(220.0, 20.0)
+                .top(p.top + p.high * 0.5 - high * 0.5)
+                .size(wide, high)
                 .align(weft::Align::Center)
                 .ignore_pointer();
             // The last column has no room after it.
             board.layer(if p.column == last {
-                name.margin_start(-226.0 - BAR * 0.5)
+                name.margin_start(-wide - 6.0 - BAR * 0.5)
                     .justify(weft::Justify::End)
                     .child(words)
             } else {
@@ -425,7 +431,8 @@ impl<S: 'static> ChordChart<S> {
                 board.mark(Mark {
                     x: p.x / size,
                     y: p.y,
-                    reach: (44.0, 44.0),
+                    wide: Wide::Px(44.0),
+                    high: 44.0,
                     words: (self.groups[i].clone(), theme.format_value(cx, gives[i])),
                 });
             }
@@ -590,29 +597,53 @@ impl<S: 'static> SunburstChart<S> {
         let n = self.nodes.len();
         for (i, piece) in all.iter().enumerate() {
             let inner = hole + band * piece.ring as f32;
-            // Each ring is paler than the one it splits.
-            let color = theme
-                .series_color(t, piece.root, n)
-                .mix(c.raised, 0.18 * piece.ring as f32);
+            // Each ring is paler than the one it splits, and a piece that steps back is paler
+            // still, its words with it.
+            let color = c.raised.mix(
+                theme
+                    .series_color(t, piece.root, n)
+                    .mix(c.raised, 0.18 * piece.ring as f32),
+                self.common.dim(i),
+            );
             board.drawn(
                 ring_piece(middle, inner, inner + band, piece.from, piece.to),
                 |p| {
                     p.path_fill(color)
                         .path_stroke(c.raised, 1.5)
-                        .opacity(self.common.dim(i))
                         .animate(gentle(t))
                         .enter(mark_in(t, i, 0.0, 0.0))
                 },
             );
             let at = on_circle(middle, inner + band * 0.5, (piece.from + piece.to) * 0.5);
             let round = (piece.to - piece.from) * TAU * (inner + band * 0.5);
-            if round > 44.0 && band > 30.0 && piece.name.chars().count() < 9 {
+            let room = cx.measure_text(
+                &piece.name,
+                t.text.xs.size,
+                t.text.weight.regular,
+                Family::Text,
+                None,
+            );
+            let (w, h) = (room.width, t.text.xs.size * 1.2);
+            // Only words that stay inside their own piece, give or take a px or two.
+            let fits = [(-1.0, -1.0), (-1.0, 1.0), (1.0, -1.0), (1.0, 1.0)]
+                .iter()
+                .all(|(sx, sy)| {
+                    let (dx, dy): (f32, f32) = (
+                        at.x + sx * w * 0.5 - middle.x,
+                        at.y + sy * h * 0.5 - middle.y,
+                    );
+                    let r = dx.hypot(dy);
+                    let turn = (dx.atan2(-dy) / TAU).rem_euclid(1.0);
+                    (inner - 2.0..=inner + band + 2.0).contains(&r)
+                        && (piece.from - 0.01..=piece.to + 0.01).contains(&turn)
+                });
+            if fits {
                 board.layer(
                     row()
                         .absolute()
-                        .left(at.x - 32.0)
-                        .top(at.y - 8.0)
-                        .size(64.0, 16.0)
+                        .left(at.x - w)
+                        .top(at.y - h)
+                        .size(w * 2.0, h * 2.0)
                         .center()
                         .ignore_pointer()
                         .child(
@@ -626,7 +657,8 @@ impl<S: 'static> SunburstChart<S> {
             board.mark(Mark {
                 x: at.x / size,
                 y: at.y,
-                reach: (round.min(band * 1.2), band * 0.9),
+                wide: Wide::Px(round.min(band * 1.2)),
+                high: band * 0.9,
                 words: (
                     piece.way.clone(),
                     format!(
@@ -642,8 +674,8 @@ impl<S: 'static> SunburstChart<S> {
                 row()
                     .absolute()
                     .left(middle.x - hole)
-                    .top(middle.y - 12.0)
-                    .size(hole * 2.0, 24.0)
+                    .top(middle.y - scaled(t, 12.0))
+                    .size(hole * 2.0, scaled(t, 24.0))
                     .center()
                     .ignore_pointer()
                     .child(
@@ -715,7 +747,9 @@ impl<S: 'static> PolarAreaChart<S> {
         let middle = Point::new(size * 0.5, size * 0.5);
         let n = self.parts.len();
         let most = self.parts.iter().map(|p| p.value).fold(1e-12, f64::max);
-        let outer = size * 0.5 - 18.0;
+        let outer = size * 0.5 - scaled(t, 22.0);
+        // One amount, so one colour: the names say which wedge is which.
+        let color = theme.series_color(t, 0, 1);
         if n > 0 {
             for ring in 1..=3 {
                 // Rings at equal steps of value, so they stand closer the further out they are.
@@ -728,7 +762,6 @@ impl<S: 'static> PolarAreaChart<S> {
         for (i, part) in self.parts.iter().enumerate() {
             let (from, to) = (i as f32 / n as f32, (i + 1) as f32 / n as f32);
             let r = outer * (part.value / most).sqrt() as f32;
-            let color = theme.series_color(t, i, n);
             board.drawn(ring_piece(middle, 0.0, r.max(0.5), from, to), |p| {
                 p.path_fill(color.with_alpha(0.55))
                     .path_stroke(color, 1.5)
@@ -737,13 +770,14 @@ impl<S: 'static> PolarAreaChart<S> {
                     .enter(mark_in(t, i, 0.0, 0.0))
             });
             let turn = (from + to) * 0.5;
-            let name = on_circle(middle, outer + 9.0, turn);
+            let name = on_circle(middle, outer + scaled(t, 12.0), turn);
+            let (w, h) = (scaled(t, 80.0), scaled(t, 16.0));
             board.layer(
                 row()
                     .absolute()
-                    .left(name.x - 40.0)
-                    .top(name.y - 8.0)
-                    .size(80.0, 16.0)
+                    .left(name.x - w * 0.5)
+                    .top(name.y - h * 0.5)
+                    .size(w, h)
                     .center()
                     .ignore_pointer()
                     .child(
@@ -758,7 +792,8 @@ impl<S: 'static> PolarAreaChart<S> {
             board.mark(Mark {
                 x: at.x / size,
                 y: at.y,
-                reach: (wide, wide),
+                wide: Wide::Px(wide),
+                high: wide,
                 words: (part.name.clone(), theme.format_value(cx, part.value)),
             });
         }

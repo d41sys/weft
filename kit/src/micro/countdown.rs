@@ -611,9 +611,9 @@ impl<S: 'static> RevealKey<S> {
             .role(Role::Group)
             .label(self.labels.name)
             .h(inset.frame(side))
-            .shrink(0.0)
+            .min_w(0.0)
             .align(weft::Align::Center)
-            .gap(2.0)
+            .gap(inset.pad(1.0))
             .pad_edges(weft::Edges {
                 top: inset.pad(1.0),
                 right: inset.pad(1.0),
@@ -625,7 +625,10 @@ impl<S: 'static> RevealKey<S> {
             .radius(inset.outer())
             .animate(Motion::ease(t.motion.fast))
             .child(
-                el().min_w(0.0)
+                // Too narrow for the whole secret, it keeps its end in sight.
+                row()
+                    .min_w(0.0)
+                    .justify(weft::Justify::End)
                     .clip()
                     .margin_edges(weft::Edges {
                         top: 0.0,

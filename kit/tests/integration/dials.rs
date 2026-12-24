@@ -491,3 +491,25 @@ fn a_drag_that_began_on_the_ring_stays_on_it() {
     hit(&mut rt, "ArrowUp");
     assert!(rt.state().wheel.expect("set").value().v > 0.5);
 }
+
+fn cramped(s: &SliderModel, cx: &Cx) -> El<SliderModel> {
+    col().size(700.0, 700.0).child(
+        col()
+            .w(200.0)
+            .child(ScrubSlider::new("v", "Volume").bind(s, |s| s).build(cx))
+            .child(RulerSlider::new("r", "Weight").build(cx))
+            .child(
+                Compass::new("n", "Heading", ["N", "E", "S", "W"])
+                    .tape(true)
+                    .build(cx),
+            ),
+    )
+}
+
+#[test]
+fn a_track_is_no_wider_than_what_holds_it() {
+    let mut rt = run(SliderModel::new(50.0), cramped);
+    for key in ["v", "r", "n"] {
+        assert_eq!(rect(&mut rt, key).w, 200.0, "{key}");
+    }
+}

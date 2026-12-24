@@ -298,8 +298,10 @@ generic @0,0,1100,900 hov
            generic @721,328,5,1
            generic @730,328,5,1
            generic @739,328,5,1
-          generic @292,319,18,18
-          generic @672,319,18,18
+          generic @301,319,10,18
+           generic @292,319,18,18
+          generic @671,319,10,18
+           generic @672,319,18,18
          generic @302,329,378,52
           text @318,346,72.33,18 t="SPRING-20"
           button #spring:copy @636,341,28,28 lb="Copy code" tab

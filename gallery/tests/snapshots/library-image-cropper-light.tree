@@ -196,10 +196,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,274
+  generic #content-scroll @272,60,816,828 sc=0,0,0,174
    generic #content-top @272,60,816,0
-   generic @272,60,816,1102
-    generic #page-image-cropper @280,68,800,1086
+   generic @272,60,816,1002
+    generic #page-image-cropper @280,68,800,986
      generic @280,68,800,92
       heading @280,68,800,34 t="ImageCropper"
       text @280,110,800,22 t="Choose a part of a picture with a frame."
@@ -207,103 +207,103 @@ generic @0,0,1100,900
        generic @280,140,87.28,20
         text @289,143.5,69.28,13 t="Media & files"
        text @375.28,142,149.6,16 t="weft_kit::ImageCropper"
-     generic #free @280,184,800,546
+     generic #free @280,184,800,466
       generic @301,205,758,42
        heading @301,205,758,22 t="A frame over a picture"
        text @301,229,758,18 t="Arrows move the frame, Shift sizes it, plus and minus zoom, r turns. The model answers with whole picture pixels."
-      generic @301,259,758,402
-       generic @301,259,758,402
-        generic @301,259,758,372
-         generic #crop @301,259,420,372
-          generic #crop:stage @301,259,420,300
-           image #crop:picture @315,274.25,392,269.5
-           image @301,259,420,300 deco trim_end=1 trim_start=0
-           group #crop:frame @358.2,301.2,313.6,215.6 lb="Crop frame" foc tab
-            generic #crop:third-v1 @462.73,302.2,1,215.6
-            generic #crop:third-h1 @359.2,373.07,313.6,1
-            generic #crop:third-v2 @567.27,302.2,1,215.6
-            generic #crop:third-h2 @359.2,444.93,313.6,1
-           generic #crop:n @503,289.2,24,24
-            generic @506,299.2,18,4
-           generic #crop:s @503,504.8,24,24
-            generic @506,514.8,18,4
-           generic #crop:e @659.8,397,24,24
-            generic @669.8,400,4,18
-           generic #crop:w @346.2,397,24,24
-            generic @356.2,400,4,18
-           generic #crop:nw @346.2,289.2,24,24
-            generic @353.2,296.2,10,10
-           generic #crop:ne @659.8,289.2,24,24
-            generic @666.8,296.2,10,10
-           generic #crop:sw @346.2,504.8,24,24
-            generic @353.2,511.8,10,10
-           generic #crop:se @659.8,504.8,24,24
-            generic @666.8,511.8,10,10
-          generic @301,567,420,28
-           generic @301,567,324.79,28
-            generic @301,567,324.79,28
-             generic @301,579,324.79,4
-             generic #crop:zoom:fill @301,579,0,4
-             slider #crop:zoom @301,571,20,20 lb="Zoom" tab
-             generic @321,581,304.79,0
-           button #crop:turn @633.79,567,28,28 lb="Turn" tab
-            image @640.79,574,14,14 deco
-           button #crop:reset @669.79,567,51.21,28 lb="Reset" tab
-            text @677.79,573,35.21,16 t="Reset"
-          radiogroup #crop:shape @301,603,234.57,28 lb="Shape"
-           radio #crop:shape:0 @305,607,53.91,20 lb="Free" ck tab
-            generic #crop:shape:pill:0 @305,607,53.91,20
-            text @318,609,27.91,16 t="Free"
-           radio #crop:shape:1 @359.91,607,69.86,20 lb="Square" ck=false tab
-            text @372.91,609,43.86,16 t="Square"
-           radio #crop:shape:2 @430.76,607,46.75,20 lb="4:3" ck=false tab
-            text @443.76,609,20.75,16 t="4:3"
-           radio #crop:shape:3 @478.51,607,53.06,20 lb="16:9" ck=false tab
-            text @491.51,609,27.06,16 t="16:9"
-         generic @737,259,140,120.25
-          image @737,259,140,96.25 lb="The cut part"
-          text @769.6,363.25,74.8,16 t="crop_pixels"
-        text #image-cropper-note @301,643,758,18 t="512 × 352 at 71, 44, turned 0"
-      generic #free:code @301,673,758,36
-       button #free:code:header @301,673,758,36 lb="Code" tab
-        image #free:code:header:chevron @313,684,14,14 deco
-        text @335,683,712,16 t="Code"
-       generic #free:code:wrap @301,709,758,0
-     generic #round @280,754,800,400
-      generic @301,775,758,22
-       heading @301,775,758,22 t="A round frame"
-      generic @301,809,758,276
-       generic @301,809,758,276
-        generic #crop-round @301,809,300,276
-         generic #crop-round:stage @301,809,300,240
-          image #crop-round:picture @315,835.5,272,187
-          image @301,809,300,240 deco trim_end=1 trim_start=0
-          group #crop-round:frame @376.2,854.2,149.6,149.6 lb="Crop frame" tab
-           generic #crop-round:third-v1 @426.07,859.48,1,141.04
-           generic #crop-round:third-h1 @381.48,904.07,141.04,1
-           generic #crop-round:third-v2 @475.93,859.48,1,141.04
-           generic #crop-round:third-h2 @381.48,953.93,141.04,1
-          generic #crop-round:n @439,842.2,24,24
-           generic @442,852.2,18,4
-          generic #crop-round:s @439,991.8,24,24
-           generic @442,1001.8,18,4
-          generic #crop-round:e @513.8,917,24,24
-           generic @523.8,920,4,18
-          generic #crop-round:w @364.2,917,24,24
-           generic @374.2,920,4,18
-         generic @301,1057,300,28
-          generic @301,1057,204.79,28
-           generic @301,1057,204.79,28
-            generic @301,1069,204.79,4
-            generic #crop-round:zoom:fill @301,1069,0,4
-            slider #crop-round:zoom @301,1061,20,20 lb="Zoom" tab
-            generic @321,1071,184.79,0
-          button #crop-round:turn @513.79,1057,28,28 lb="Turn" tab
-           image @520.79,1064,14,14 deco
-          button #crop-round:reset @549.79,1057,51.21,28 lb="Reset" tab
-           text @557.79,1063,35.21,16 t="Reset"
-      generic #round:code @301,1097,758,36
-       button #round:code:header @301,1097,758,36 lb="Code" tab
-        image #round:code:header:chevron @313,1108,14,14 deco
-        text @335,1107,712,16 t="Code"
-       generic #round:code:wrap @301,1133,758,0
+      generic @301,259,758,322
+       generic @301,259,758,322
+        generic @301,259,758,292
+         generic #crop @301,259,280,292
+          generic #crop:stage @301,259,280,220
+           image #crop:picture @315,282.38,252,173.25
+           image @301,259,280,220 deco trim_end=1 trim_start=0
+           group #crop:frame @344.2,299.7,201.6,138.6 lb="Crop frame" foc tab
+            generic #crop:third-v1 @411.4,300.7,1,138.6
+            generic #crop:third-h1 @345.2,345.9,201.6,1
+            generic #crop:third-v2 @478.6,300.7,1,138.6
+            generic #crop:third-h2 @345.2,392.1,201.6,1
+           generic #crop:n @433,287.7,24,24
+            generic @436,297.7,18,4
+           generic #crop:s @433,426.3,24,24
+            generic @436,436.3,18,4
+           generic #crop:e @533.8,357,24,24
+            generic @543.8,360,4,18
+           generic #crop:w @332.2,357,24,24
+            generic @342.2,360,4,18
+           generic #crop:nw @332.2,287.7,24,24
+            generic @339.2,294.7,10,10
+           generic #crop:ne @533.8,287.7,24,24
+            generic @540.8,294.7,10,10
+           generic #crop:sw @332.2,426.3,24,24
+            generic @339.2,433.3,10,10
+           generic #crop:se @533.8,426.3,24,24
+            generic @540.8,433.3,10,10
+          generic @301,487,280,28
+           generic @301,487,184.79,28
+            generic @301,487,184.79,28
+             generic @301,499,184.79,4
+             generic #crop:zoom:fill @301,499,0,4
+             slider #crop:zoom @301,491,20,20 lb="Zoom" tab
+             generic @321,501,164.79,0
+           button #crop:turn @493.79,487,28,28 lb="Turn" tab
+            image @500.79,494,14,14 deco
+           button #crop:reset @529.79,487,51.21,28 lb="Reset" tab
+            text @537.79,493,35.21,16 t="Reset"
+          radiogroup #crop:shape @301,523,234.57,28 lb="Shape"
+           radio #crop:shape:0 @305,527,53.91,20 lb="Free" ck tab
+            generic #crop:shape:pill:0 @305,527,53.91,20
+            text @318,529,27.91,16 t="Free"
+           radio #crop:shape:1 @359.91,527,69.86,20 lb="Square" ck=false tab
+            text @372.91,529,43.86,16 t="Square"
+           radio #crop:shape:2 @430.76,527,46.75,20 lb="4:3" ck=false tab
+            text @443.76,529,20.75,16 t="4:3"
+           radio #crop:shape:3 @478.51,527,53.06,20 lb="16:9" ck=false tab
+            text @491.51,529,27.06,16 t="16:9"
+         generic @597,259,140,120.25
+          image @597,259,140,96.25 lb="The cut part"
+          text @629.6,363.25,74.8,16 t="crop_pixels"
+        text #image-cropper-note @301,563,758,18 t="512 × 352 at 74, 44, turned 0"
+      generic #free:code @301,593,758,36
+       button #free:code:header @301,593,758,36 lb="Code" tab
+        image #free:code:header:chevron @313,604,14,14 deco
+        text @335,603,712,16 t="Code"
+       generic #free:code:wrap @301,629,758,0
+     generic #round @280,674,800,380
+      generic @301,695,758,22
+       heading @301,695,758,22 t="A round frame"
+      generic @301,729,758,256
+       generic @301,729,758,256
+        generic #crop-round @301,729,280,256
+         generic #crop-round:stage @301,729,280,220
+          image #crop-round:picture @315,752.38,252,173.25
+          image @301,729,280,220 deco trim_end=1 trim_start=0
+          group #crop-round:frame @371.7,769.7,138.6,138.6 lb="Crop frame" tab
+           generic #crop-round:third-v1 @417.9,774.66,1,130.67
+           generic #crop-round:third-h1 @376.66,815.9,130.67,1
+           generic #crop-round:third-v2 @464.1,774.66,1,130.67
+           generic #crop-round:third-h2 @376.66,862.1,130.67,1
+          generic #crop-round:n @429,757.7,24,24
+           generic @432,767.7,18,4
+          generic #crop-round:s @429,896.3,24,24
+           generic @432,906.3,18,4
+          generic #crop-round:e @498.3,827,24,24
+           generic @508.3,830,4,18
+          generic #crop-round:w @359.7,827,24,24
+           generic @369.7,830,4,18
+         generic @301,957,280,28
+          generic @301,957,184.79,28
+           generic @301,957,184.79,28
+            generic @301,969,184.79,4
+            generic #crop-round:zoom:fill @301,969,0,4
+            slider #crop-round:zoom @301,961,20,20 lb="Zoom" tab
+            generic @321,971,164.79,0
+          button #crop-round:turn @493.79,957,28,28 lb="Turn" tab
+           image @500.79,964,14,14 deco
+          button #crop-round:reset @529.79,957,51.21,28 lb="Reset" tab
+           text @537.79,963,35.21,16 t="Reset"
+      generic #round:code @301,997,758,36
+       button #round:code:header @301,997,758,36 lb="Code" tab
+        image #round:code:header:chevron @313,1008,14,14 deco
+        text @335,1007,712,16 t="Code"
+       generic #round:code:wrap @301,1033,758,0

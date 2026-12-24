@@ -190,8 +190,8 @@ generic @0,0,1100,1400
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,1328 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,1201
-    generic #page-live-backdrop @280,68,800,1185
+   generic @272,60,816,1191
+    generic #page-live-backdrop @280,68,800,1175
      generic @280,68,800,92
       heading @280,68,800,34 t="LiveBackdrop"
       text @280,110,800,22 t="Backgrounds that live: aurora, pond, terrain, fire, stars."
@@ -199,120 +199,120 @@ generic @0,0,1100,1400
        generic @280,140,56.03,20
         text @289,143.5,38.03,13 t="Effects"
        text @344.03,142,149.6,16 t="weft_kit::LiveBackdrop"
-     generic #live-backdrop-basic @280,184,800,1069
+     generic #live-backdrop-basic @280,184,800,1059
       generic @301,205,758,42
        heading @301,205,758,22 t="Behind any content"
        text @301,229,758,18 t="In the colours of the theme, or three of your own."
-      generic @301,259,758,895
-       generic @301,259,758,895
+      generic @301,259,758,885
+       generic @301,259,758,885
         generic #live-backdrop-demo @301,259,758,280
          generic #live-backdrop-demo:picture @301,259,758,280
          generic @301,259,758,280
-          text @633.55,369,92.89,35 t="Terrain"
-          text @617.72,412,124.56,17 t="Behind any content"
+          text @620.15,363.5,119.7,46 t="Terrain"
+          text @617.72,417.5,124.56,17 t="Behind any content"
         switch #live-backdrop-play @301,555,758,20 lb="Playing" ck=false tab
          generic @301,555,36,20
           generic #live-backdrop-play:pre @304,565,0,0
           generic #live-backdrop-play:knob @304,558,14,14
           generic #live-backdrop-play:post @318,565,16,0
          text @345,556,51.04,18 t="Playing"
-        generic @301,591,758,563
-         radio #live-backdrop-kind-0 @301,591,150,103 lb="Aurora" ck=false tab
+        generic @301,591,758,553
+         radio #live-backdrop-kind-0 @301,591,150,101 lb="Aurora" ck=false tab
           generic @301,591,150,84
            generic #face-Aurora @302,592,148,82
             generic #face-Aurora:picture @302,592,148,82
-          text @301,679,150,15 t="Aurora"
-         radio #live-backdrop-kind-1 @463,591,150,103 lb="Clouds" ck=false tab
+          text @301,679,150,13 t="Aurora"
+         radio #live-backdrop-kind-1 @463,591,150,101 lb="Clouds" ck=false tab
           generic @463,591,150,84
            generic #face-Clouds @464,592,148,82
             generic #face-Clouds:picture @464,592,148,82
-          text @463,679,150,15 t="Clouds"
-         radio #live-backdrop-kind-2 @625,591,150,103 lb="Rays" ck=false tab
+          text @463,679,150,13 t="Clouds"
+         radio #live-backdrop-kind-2 @625,591,150,101 lb="Rays" ck=false tab
           generic @625,591,150,84
            generic #face-Rays @626,592,148,82
             generic #face-Rays:picture @626,592,148,82
-          text @625,679,150,15 t="Rays"
-         radio #live-backdrop-kind-3 @787,591,150,103 lb="Silk" ck=false tab
+          text @625,679,150,13 t="Rays"
+         radio #live-backdrop-kind-3 @787,591,150,101 lb="Silk" ck=false tab
           generic @787,591,150,84
            generic #face-Silk @788,592,148,82
             generic #face-Silk:picture @788,592,148,82
-          text @787,679,150,15 t="Silk"
-         radio #live-backdrop-kind-4 @301,706,150,103 lb="Contours" ck=false tab
-          generic @301,706,150,84
-           generic #face-Contours @302,707,148,82
-            generic #face-Contours:picture @302,707,148,82
-          text @301,794,150,15 t="Contours"
-         radio #live-backdrop-kind-5 @463,706,150,103 lb="Pond" ck=false tab
-          generic @463,706,150,84
-           generic #face-Pond @464,707,148,82
-            generic #face-Pond:picture @464,707,148,82
-          text @463,794,150,15 t="Pond"
-         radio #live-backdrop-kind-6 @625,706,150,103 lb="Galaxy" ck=false tab
-          generic @625,706,150,84
-           generic #face-Galaxy @626,707,148,82
-            generic #face-Galaxy:picture @626,707,148,82
-          text @625,794,150,15 t="Galaxy"
-         radio #live-backdrop-kind-7 @787,706,150,103 lb="Stars" ck=false tab
-          generic @787,706,150,84
-           generic #face-Stars @788,707,148,82
-            generic #face-Stars:picture @788,707,148,82
-          text @787,794,150,15 t="Stars"
-         radio #live-backdrop-kind-8 @301,821,150,103 lb="Terrain" ck tab
-          generic @301,821,150,84
-           generic #face-Terrain @303,823,146,80
-            generic #face-Terrain:picture @303,823,146,80
-          text @301,909,150,15 t="Terrain"
-         radio #live-backdrop-kind-9 @463,821,150,103 lb="Fire" ck=false tab
-          generic @463,821,150,84
-           generic #face-Fire @464,822,148,82
-            generic #face-Fire:picture @464,822,148,82
-          text @463,909,150,15 t="Fire"
-         radio #live-backdrop-kind-10 @625,821,150,103 lb="Lightning" ck=false tab
-          generic @625,821,150,84
-           generic #face-Lightning @626,822,148,82
-            generic #face-Lightning:picture @626,822,148,82
-          text @625,909,150,15 t="Lightning"
-         radio #live-backdrop-kind-11 @787,821,150,103 lb="Weave" ck=false tab
-          generic @787,821,150,84
-           generic #face-Weave @788,822,148,82
-            generic #face-Weave:picture @788,822,148,82
-          text @787,909,150,15 t="Weave"
-         radio #live-backdrop-kind-12 @301,936,150,103 lb="Flutes" ck=false tab
-          generic @301,936,150,84
-           generic #face-Flutes @302,937,148,82
-            generic #face-Flutes:picture @302,937,148,82
-          text @301,1024,150,15 t="Flutes"
-         radio #live-backdrop-kind-13 @463,936,150,103 lb="Halftone" ck=false tab
-          generic @463,936,150,84
-           generic #face-Halftone @464,937,148,82
-            generic #face-Halftone:picture @464,937,148,82
-          text @463,1024,150,15 t="Halftone"
-         radio #live-backdrop-kind-14 @625,936,150,103 lb="Relief" ck=false tab
-          generic @625,936,150,84
-           generic #face-Relief @626,937,148,82
-            generic #face-Relief:picture @626,937,148,82
-          text @625,1024,150,15 t="Relief"
-         radio #live-backdrop-kind-15 @787,936,150,103 lb="Field" ck=false tab
-          generic @787,936,150,84
-           generic #face-Field @788,937,148,82
-            generic #face-Field:picture @788,937,148,82
-          text @787,1024,150,15 t="Field"
-         radio #live-backdrop-kind-16 @301,1051,150,103 lb="Wave" ck=false tab
-          generic @301,1051,150,84
-           generic #face-Wave @302,1052,148,82
-            generic #face-Wave:picture @302,1052,148,82
-          text @301,1139,150,15 t="Wave"
-         radio #live-backdrop-kind-17 @463,1051,150,103 lb="Sparks" ck=false tab
-          generic @463,1051,150,84
-           generic #face-Sparks @464,1052,148,82
-            generic #face-Sparks:picture @464,1052,148,82
-          text @463,1139,150,15 t="Sparks"
-      generic @301,1166,758,18
-       generic @301,1166,758,18
-        text @301,1166,6.06,18 t="•"
-        text @315.06,1166,743.94,18 t="The view does not run while it moves; out of sight it is not drawn at all."
-      generic #live-backdrop-basic:code @301,1196,758,36
-       button #live-backdrop-basic:code:header @301,1196,758,36 lb="Code" tab
-        image #live-backdrop-basic:code:header:chevron @313,1207,14,14 deco
-        text @335,1206,712,16 t="Code"
-       generic #live-backdrop-basic:code:wrap @301,1232,758,0
+          text @787,679,150,13 t="Silk"
+         radio #live-backdrop-kind-4 @301,704,150,101 lb="Contours" ck=false tab
+          generic @301,704,150,84
+           generic #face-Contours @302,705,148,82
+            generic #face-Contours:picture @302,705,148,82
+          text @301,792,150,13 t="Contours"
+         radio #live-backdrop-kind-5 @463,704,150,101 lb="Pond" ck=false tab
+          generic @463,704,150,84
+           generic #face-Pond @464,705,148,82
+            generic #face-Pond:picture @464,705,148,82
+          text @463,792,150,13 t="Pond"
+         radio #live-backdrop-kind-6 @625,704,150,101 lb="Galaxy" ck=false tab
+          generic @625,704,150,84
+           generic #face-Galaxy @626,705,148,82
+            generic #face-Galaxy:picture @626,705,148,82
+          text @625,792,150,13 t="Galaxy"
+         radio #live-backdrop-kind-7 @787,704,150,101 lb="Stars" ck=false tab
+          generic @787,704,150,84
+           generic #face-Stars @788,705,148,82
+            generic #face-Stars:picture @788,705,148,82
+          text @787,792,150,13 t="Stars"
+         radio #live-backdrop-kind-8 @301,817,150,101 lb="Terrain" ck tab
+          generic @301,817,150,84
+           generic #face-Terrain @303,819,146,80
+            generic #face-Terrain:picture @303,819,146,80
+          text @301,905,150,13 t="Terrain"
+         radio #live-backdrop-kind-9 @463,817,150,101 lb="Fire" ck=false tab
+          generic @463,817,150,84
+           generic #face-Fire @464,818,148,82
+            generic #face-Fire:picture @464,818,148,82
+          text @463,905,150,13 t="Fire"
+         radio #live-backdrop-kind-10 @625,817,150,101 lb="Lightning" ck=false tab
+          generic @625,817,150,84
+           generic #face-Lightning @626,818,148,82
+            generic #face-Lightning:picture @626,818,148,82
+          text @625,905,150,13 t="Lightning"
+         radio #live-backdrop-kind-11 @787,817,150,101 lb="Weave" ck=false tab
+          generic @787,817,150,84
+           generic #face-Weave @788,818,148,82
+            generic #face-Weave:picture @788,818,148,82
+          text @787,905,150,13 t="Weave"
+         radio #live-backdrop-kind-12 @301,930,150,101 lb="Flutes" ck=false tab
+          generic @301,930,150,84
+           generic #face-Flutes @302,931,148,82
+            generic #face-Flutes:picture @302,931,148,82
+          text @301,1018,150,13 t="Flutes"
+         radio #live-backdrop-kind-13 @463,930,150,101 lb="Halftone" ck=false tab
+          generic @463,930,150,84
+           generic #face-Halftone @464,931,148,82
+            generic #face-Halftone:picture @464,931,148,82
+          text @463,1018,150,13 t="Halftone"
+         radio #live-backdrop-kind-14 @625,930,150,101 lb="Relief" ck=false tab
+          generic @625,930,150,84
+           generic #face-Relief @626,931,148,82
+            generic #face-Relief:picture @626,931,148,82
+          text @625,1018,150,13 t="Relief"
+         radio #live-backdrop-kind-15 @787,930,150,101 lb="Field" ck=false tab
+          generic @787,930,150,84
+           generic #face-Field @788,931,148,82
+            generic #face-Field:picture @788,931,148,82
+          text @787,1018,150,13 t="Field"
+         radio #live-backdrop-kind-16 @301,1043,150,101 lb="Wave" ck=false tab
+          generic @301,1043,150,84
+           generic #face-Wave @302,1044,148,82
+            generic #face-Wave:picture @302,1044,148,82
+          text @301,1131,150,13 t="Wave"
+         radio #live-backdrop-kind-17 @463,1043,150,101 lb="Sparks" ck=false tab
+          generic @463,1043,150,84
+           generic #face-Sparks @464,1044,148,82
+            generic #face-Sparks:picture @464,1044,148,82
+          text @463,1131,150,13 t="Sparks"
+      generic @301,1156,758,18
+       generic @301,1156,758,18
+        text @301,1156,6.06,18 t="•"
+        text @315.06,1156,743.94,18 t="The view does not run while it moves; out of sight it is not drawn at all."
+      generic #live-backdrop-basic:code @301,1186,758,36
+       button #live-backdrop-basic:code:header @301,1186,758,36 lb="Code" tab
+        image #live-backdrop-basic:code:header:chevron @313,1197,14,14 deco
+        text @335,1196,712,16 t="Code"
+       generic #live-backdrop-basic:code:wrap @301,1222,758,0

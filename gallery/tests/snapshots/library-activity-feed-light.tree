@@ -392,8 +392,9 @@ generic @0,0,1100,1000 hov
             text @418.63,485,56.45,18 t="uploaded"
             link #feed:d:what @479.08,485,61.38,18 lb="Q4 report" t="Q4 report" tab
             text @548.46,486,27.56,16 t="11:30"
-        button #feed-add @301,541,520,28 lb="Something happens" tab
-         text @499.19,547,123.61,16 t="Something happens"
+        generic @301,541,520,28
+         button #feed-add @301,541,139.61,28 lb="Something happens" tab
+          text @309,547,123.61,16 t="Something happens"
         text #activity-feed-note @301,581,520,18 t="Four entries"
       generic #sf-feed:code @301,611,758,36
        button #sf-feed:code:header @301,611,758,36 lb="Code" tab

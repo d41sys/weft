@@ -4,7 +4,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Key, KeyEvent, Role, Theme, col, el, icon, row, text,
+    Act, Align, Builtin, Color, Cx, Direction, El, Key, KeyEvent, Role, Theme, col, el, icon, row,
+    text,
 };
 
 use super::period::{MonthValue, Period, QuarterValue, WeekValue, YearValue};
@@ -204,8 +205,29 @@ impl<P: Period> PeriodModel<P> {
 struct Mark {
     edge: bool,
     span: bool,
+    start: bool,
+    end: bool,
     today: bool,
     out: bool,
+}
+
+/// The corners of a cell in a row of a range, as the calendar's: a run is one bar, round at
+/// its ends and, more gently, where a row breaks it.
+fn run_corners(r: f32, mark: Mark, first: bool, last: bool, rtl: bool) -> [f32; 4] {
+    let (lead, trail) = if !mark.span || (mark.start && mark.end) {
+        (r, r)
+    } else if mark.start {
+        (r, 0.0)
+    } else if mark.end {
+        (0.0, r)
+    } else {
+        (
+            if first { r * 0.5 } else { 0.0 },
+            if last { r * 0.5 } else { 0.0 },
+        )
+    };
+    let (left, right) = if rtl { (trail, lead) } else { (lead, trail) };
+    [left, right, right, left]
 }
 
 /// A pressable cell of a grid: the accent for an end of the choice, its tint inside a range, a
@@ -301,9 +323,13 @@ impl<S: 'static, P: Worded> Picker<S, P> {
             Some(first) => Some(PeriodRange::new(first, first)),
             None => self.model.value,
         };
+        let start = chosen.is_some_and(|r| r.start == p);
+        let end = chosen.is_some_and(|r| r.end == p);
         Mark {
-            edge: chosen.is_some_and(|r| r.start == p || r.end == p),
+            edge: start || end,
             span: chosen.is_some_and(|r| r.contains(p)),
+            start,
+            end,
             today: self.today.is_some_and(|d| P::of(d) == p),
             out: self.disabled || !self.admits(p),
         }
@@ -425,7 +451,14 @@ impl<S: 'static, P: Worded> Picker<S, P> {
             .w_full()
             .gap(t.spacing.s2)
             .child(header)
-            .child(col().w_full().clip().child(grid))
+            // Cut only past the room a cell's focus ring takes.
+            .child(
+                col()
+                    .clip()
+                    .pad(t.spacing.s1)
+                    .margin(-t.spacing.s1)
+                    .child(grid),
+            )
     }
 
     /// Cells of text, `COLUMNS` to a row.
@@ -438,16 +471,21 @@ impl<S: 'static, P: Worded> Picker<S, P> {
     ) -> El<S> {
         let t = cx.theme();
         let key = self.key.as_str();
+        let rtl = cx.direction() == Some(Direction::Rtl);
         let mut grid = col().w_full().gap(2.0);
         for line in cells.chunks(P::COLUMNS) {
             let mut r = row().w_full().gap(if self.range { 0.0 } else { 2.0 });
-            for &p in line {
+            for (i, &p) in line.iter().enumerate() {
                 let mark = self.mark(p);
-                let c = cell(t, Self::cell_key(key, p), p.words(&self.labels), mark)
+                let mut c = cell(t, Self::cell_key(key, p), p.words(&self.labels), mark)
                     .w(0.0)
                     .grow(1.0)
                     .h(scaled(t, height))
                     .child(content(t, p, mark));
+                if self.range {
+                    let last = i + 1 == line.len();
+                    c = c.radius_corners(run_corners(t.radii.small, mark, i == 0, last, rtl));
+                }
                 r = r.child(self.wired(c, p, mark.out));
             }
             grid = grid.child(r);
@@ -668,7 +706,8 @@ impl<S: 'static> QuarterPicker<S> {
         let title = self.0.model.page.to_string();
         self.0.build(cx, title, |p, cx, cells| {
             p.grid(cx, cells, 56.0, |t, q: QuarterValue, mark| {
-                let month = |m| p.labels.calendar.month(m);
+                // Three letters of each, as a tile's band has: two long names overfill a cell.
+                let month = |m| -> String { p.labels.calendar.month(m).chars().take(3).collect() };
                 let months = format!("{} – {}", month(q.quarter * 3 - 2), month(q.quarter * 3));
                 col()
                     .align(Align::Center)

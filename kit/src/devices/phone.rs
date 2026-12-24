@@ -9,9 +9,10 @@ use weft::{
     span, text,
 };
 
+use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::look::{
-    Action, Handler, Press, Pressing, Travel, eased_height, eased_width, expand_spring, held,
-    held_surface, hover_surface, ink_on_fill, pop_spring, pressable, quick, scaled,
+    Action, Handler, Inset, Press, Pressing, Travel, eased_height, eased_width, expand_spring,
+    held, held_surface, hover, hover_surface, ink_on_fill, pop_spring, pressable, quick, scaled,
     solid_danger_fill, stagger_enter, switch_in,
 };
 
@@ -259,6 +260,8 @@ impl<S: 'static> HomeBar<S> {
             hit = pressable(t, hit, false)
                 .role(Role::Button)
                 .label(name)
+                .hover_fill(hover(t))
+                .pressed_fill(held(t))
                 .press(t, Press::Standard)
                 .on_press_with(move |s, a| action(s, a));
         } else {
@@ -368,8 +371,8 @@ impl Notice {
             .w_full()
             .align(Align::Center)
             .gap(10.0)
-            .pad(12.0)
-            .radius(20.0)
+            .pad(NOTICE_PAD)
+            .radius(t.radii.large)
             .fill(c.raised)
             .border(1.0, c.line)
             .child(
@@ -378,7 +381,7 @@ impl Notice {
                     .shrink(0.0)
                     .align(Align::Center)
                     .justify(Justify::Center)
-                    .radius(10.0)
+                    .radius(Inset::at(t.radii.large, NOTICE_PAD).radius)
                     .fill(c.accent)
                     .child(
                         icon(self.icon.clone())
@@ -391,6 +394,9 @@ impl Notice {
             .child(words)
     }
 }
+
+/// The room inside a notice's card.
+const NOTICE_PAD: f32 = 10.0;
 
 /// Where a [`NoticeBanner`] is held while a person swipes it.
 #[derive(Clone, Copy, Debug, Default)]
@@ -501,6 +507,10 @@ impl<S: 'static> NoticeBanner<S> {
             .label(notice.spoken());
         if let Some(open) = self.open {
             let id = id.clone();
+            let base = t.colors.raised;
+            card = card
+                .hover_fill(hover_surface(t, base))
+                .pressed_fill(held_surface(t, base));
             card = card.on_press_with(move |s, a| {
                 if get.is_none_or(|get| !std::mem::take(&mut get(s).moved)) {
                     open(s, a, id.clone());
@@ -674,50 +684,47 @@ impl<S: 'static> LockScreen<S> {
         if let Some((more, less, on_change)) = self.stack.filter(|_| stacks) {
             let expanded = self.expanded;
             let toggle = format!("{key}:stack");
+            let press = move |s: &mut S, a: &mut Act| on_change(s, a, !expanded);
             let button = if shut {
                 // The edges of the notices behind: two slivers, each narrower than the last.
+                let r = t.radii.large;
                 let sliver = |share: f32| {
                     el().w_frac(share)
                         .h(7.0)
-                        .radius_corners([0.0, 0.0, 12.0, 12.0])
+                        .radius_corners([0.0, 0.0, r, r])
                         .fill(c.raised.with_alpha(0.75))
                         .border(1.0, c.line)
                 };
-                col()
+                let edges = col()
+                    .key(toggle)
                     .w_full()
                     .h(26.0)
                     .align(Align::Center)
-                    .radius(12.0)
+                    .radius(r)
                     .margin_edges(weft::Edges {
                         top: -8.0,
                         ..Default::default()
                     })
                     .child(sliver(0.9))
                     .child(sliver(0.78))
-                    .label(more)
-            } else {
-                row()
-                    .h(28.0)
-                    .align_self(Align::Center)
-                    .align(Align::Center)
-                    .pad_xy(14.0, 0.0)
-                    .radius(14.0)
-                    .fill(c.raised)
-                    .border(1.0, c.line)
-                    .child(
-                        text(less)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_body),
-                    )
-            };
-            list = list.child(
-                pressable(t, button.key(toggle), false)
+                    .label(more);
+                pressable(t, edges, false)
                     .role(Role::Button)
                     .expanded(expanded)
+                    .hover_fill(hover(t))
+                    .pressed_fill(held(t))
                     .press(t, Press::Standard)
-                    .on_press_with(move |s, a| on_change(s, a, !expanded)),
-            );
+                    .on_press_with(press)
+            } else {
+                Button::new(toggle, less)
+                    .variant(ButtonVariant::Outline)
+                    .size(ButtonSize::Small)
+                    .expanded(expanded)
+                    .on_press(press)
+                    .build(cx)
+                    .align_self(Align::Center)
+            };
+            list = list.child(button);
         }
 
         let mut foot = row().w_full().pad_xy(34.0, 0.0).shrink(0.0);
@@ -743,7 +750,7 @@ impl<S: 'static> LockScreen<S> {
                 .fill(fill)
                 .border(1.0, c.line)
                 .child(icon(b.icon).size(22.0).color(ink).el().a11y_hidden(true));
-            round = pressable(t, round, false)
+            round = solid_states(pressable(t, round, false), fill, ink)
                 .role(Role::Button)
                 .label(b.name)
                 .checked(b.on)
@@ -882,7 +889,8 @@ impl<'a, S: 'static> DynamicIsland<'a, S> {
                 .radius(if open { 30.0 } else { 17.0 })
                 .clip()
                 .fill(Color::BLACK)
-                .border(1.0, Color::WHITE.with_alpha(0.14)),
+                .border(1.0, Color::WHITE.with_alpha(0.14))
+                .hover_border(Color::WHITE.with_alpha(if open { 0.14 } else { 0.4 })),
         ))
         .child(content)
         .label(self.name)
@@ -1094,6 +1102,8 @@ impl<S: 'static> AppGrid<S> {
             item = pressable(t, item, false)
                 .role(Role::Button)
                 .label(app.name)
+                .hover_fill(hover(t))
+                .pressed_fill(held(t))
                 .press(t, Press::Compact);
             if app.badge > 0 {
                 item = item.value_text(app.badge.to_string());
@@ -1323,13 +1333,8 @@ impl<S: 'static> ControlTiles<S> {
                         .align(Align::Center)
                         .justify(Justify::Center)
                         .fill(fill)
-                        .hover_fill(if on {
-                            fill.mix(c.text_strong, 0.08)
-                        } else {
-                            hover_surface(t, fill)
-                        })
                         .child(icon(item.icon).size(24.0).color(ink).el().a11y_hidden(true));
-                    square = pressable(t, square, false)
+                    square = solid_states(pressable(t, square, false), fill, ink)
                         .role(Role::Switch)
                         .label(item.name)
                         .checked(on)
@@ -1427,6 +1432,13 @@ impl<S: 'static> ControlTiles<S> {
         }
         panel
     }
+}
+
+/// The hover and held fills of a round or square key filled with `fill` and drawn on in `ink`:
+/// a step of the fill toward its ink, which shows on a dark fill as on a light one.
+pub(super) fn solid_states<S>(e: El<S>, fill: Color, ink: Color) -> El<S> {
+    e.hover_fill(fill.mix(ink, 0.12))
+        .pressed_fill(fill.mix(ink, 0.22))
 }
 
 /// The fill of a round or square key while it is held, over `base`.

@@ -7,7 +7,7 @@ use weft::{
     text, text_field,
 };
 
-use crate::look::{Handler, hover, input_font_size, quick, scaled};
+use crate::look::{Handler, held, hover, input_font_size, quick, scaled};
 use crate::number_input::{
     NumberEvent, NumberModel, commit, parse_number, snap_and_clamp, step_value,
 };
@@ -135,9 +135,10 @@ impl<S: 'static> ScrubNumber<S> {
             }) as Handler<S, NumberEvent>
         });
 
+        let high = scaled(t, 28.0);
         let mut name = row()
             .key(format!("{key}:scrub"))
-            .h(28.0)
+            .h(high)
             .align(Align::Center)
             .pad_xy(t.spacing.s2, 0.0)
             .radius(t.radii.small)
@@ -158,6 +159,7 @@ impl<S: 'static> ScrubNumber<S> {
             let (h, focus) = (Rc::clone(h), field_key.clone());
             name = name
                 .hover_fill(hover(t))
+                .pressed_fill(held(t))
                 .on_drag_with(move |s, a, ev: DragEvent| match ev.phase {
                     DragPhase::Start => {
                         a.focus(focus.clone());
@@ -178,13 +180,15 @@ impl<S: 'static> ScrubNumber<S> {
         }
 
         let size = input_font_size(t);
-        let wide = scaled(t, 7.6 * shown.chars().count() as f32 + 18.0).clamp(36.0, 160.0);
         let mut field = text_field(field_key)
             .label(self.label.clone())
             .value(&shown)
             .select_all_on_focus(true)
-            .w(wide)
-            .h(28.0)
+            .absolute()
+            .left(0.0)
+            .right(0.0)
+            .top(0.0)
+            .bottom(0.0)
             .pad_xy(6.0, 0.0)
             .align(Align::Center)
             .radius(t.radii.small)
@@ -229,6 +233,26 @@ impl<S: 'static> ScrubNumber<S> {
                 });
         }
 
+        // The number once more, unseen, gives its box the width, so the unit follows it at
+        // the same step whatever the digits.
+        let number = row()
+            .h(high)
+            .shrink(0.0)
+            .align(Align::Center)
+            // The field's padding and room for the caret.
+            .pad_xy(7.0, 0.0)
+            .child(
+                text(shown.clone())
+                    .font_size(size)
+                    .tabular_nums()
+                    .color(Color::TRANSPARENT)
+                    .max_lines(1)
+                    .min_w(scaled(t, 12.0))
+                    .max_w(scaled(t, 140.0))
+                    .a11y_hidden(true),
+            )
+            .child(field.fill(Color::TRANSPARENT));
+
         let spoken = match &self.unit {
             Some(u) => format!("{written} {u}"),
             None => written.clone(),
@@ -238,11 +262,13 @@ impl<S: 'static> ScrubNumber<S> {
             .role(Role::Group)
             .label(self.label)
             .align(Align::Center)
-            .gap(t.spacing.s2)
+            // Keeps the field's ring off the name and the unit.
+            .gap(t.spacing.s1 + 2.0)
             .range(value, min, max, step)
             .value_text(spoken)
+            .opacity(if live { 1.0 } else { 0.55 })
             .child(name)
-            .child(field.fill(Color::TRANSPARENT));
+            .child(number);
         if let Some(unit) = self.unit {
             group = group.child(
                 text(unit)

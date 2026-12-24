@@ -168,8 +168,8 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,564 hov
-    generic #page-decor-text @280,68,800,548 hov
+   generic @272,60,816,560 hov
+    generic #page-decor-text @280,68,800,544 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="DecorText"
       text @280,110,800,22 t="Display type with shadows, echoes, relief, outline or glow."
@@ -177,105 +177,105 @@ generic @0,0,1100,900 hov
        generic @280,140,92.94,20
         text @289,143.5,74.94,13 t="Animated text"
        text @380.94,142,129.2,16 t="weft_kit::DecorText"
-     generic #decor-basic @280,184,800,432 hov
+     generic #decor-basic @280,184,800,428 hov
       generic @301,205,758,22
        heading @301,205,758,22 t="Six treatments"
-      generic @301,239,758,308 hov
-       generic @301,239,758,308 hov
-        generic @301,239,193.79,161 hov
-         text @301,239,193.79,15 t="LongShadow"
-         text #decor-0 @301,266,193.79,67 lb="Harvest" hov
-          generic @312,277,182.79,56
-           text @312,277,182.79,56 t="Harvest"
-          generic @311,276,182.79,56
-           text @311,276,182.79,56 t="Harvest"
-          generic @310,275,182.79,56
-           text @310,275,182.79,56 t="Harvest"
-          generic @309,274,182.79,56
-           text @309,274,182.79,56 t="Harvest"
-          generic @308,273,182.79,56
-           text @308,273,182.79,56 t="Harvest"
-          generic @307,272,182.79,56
-           text @307,272,182.79,56 t="Harvest"
-          generic @306,271,182.79,56
-           text @306,271,182.79,56 t="Harvest"
-          generic @305,270,182.79,56
-           text @305,270,182.79,56 t="Harvest"
-          generic @304,269,182.79,56
-           text @304,269,182.79,56 t="Harvest"
-          generic @303,268,182.79,56
-           text @303,268,182.79,56 t="Harvest"
-          generic @302,267,182.79,56
-           text @302,267,182.79,56 t="Harvest"
-          generic @301,266,182.79,56 hov
-           text @301,266,182.79,56 t="Harvest" hov
-        generic @526.79,239,185.29,161
-         text @526.79,239,185.29,15 t="Extruded"
-         text #decor-1 @526.79,266,185.29,61 lb="Harvest"
-          generic @529.29,271,182.79,56
-           text @529.29,271,182.79,56 t="Harvest"
-          generic @528.79,270,182.79,56
-           text @528.79,270,182.79,56 t="Harvest"
-          generic @528.29,269,182.79,56
-           text @528.29,269,182.79,56 t="Harvest"
-          generic @527.79,268,182.79,56
-           text @527.79,268,182.79,56 t="Harvest"
-          generic @527.29,267,182.79,56
-           text @527.29,267,182.79,56 t="Harvest"
-          generic @526.79,266,182.79,56
-           text @526.79,266,182.79,56 t="Harvest"
-        generic @744.08,239,182.79,161
-         text @744.08,239,182.79,15 t="Echo"
-         text #decor-2 @744.08,266,182.79,134 lb="Harvest"
-          generic @744.08,266,182.79,56
-           text @744.08,266,182.79,56 t="Harvest"
-          generic @744.08,305,182.79,56
-           text @744.08,305,182.79,56 t="Harvest"
-          generic @744.08,344,182.79,56
-           text @744.08,344,182.79,56 t="Harvest"
-        generic @301,428,214.79,119
-         text @301,428,214.79,15 t="Letterpress"
-         generic @301,455,214.79,69.33
-          text #decor-3 @317,461,182.79,57.33 lb="Harvest"
-           generic @317,459.67,182.79,56
-            text @317,459.67,182.79,56 t="Harvest"
-           generic @317,461,182.79,56
-            text @317,461,182.79,56 t="Harvest"
-        generic @547.79,428,185.99,119
-         text @547.79,428,185.99,15 t="Outline"
-         text #decor-4 @547.79,455,185.99,59.2 lb="Harvest"
-          generic @547.79,455,182.79,56
-           text @547.79,455,182.79,56 t="Harvest"
-          generic @549.39,455,182.79,56
-           text @549.39,455,182.79,56 t="Harvest"
-          generic @550.99,455,182.79,56
-           text @550.99,455,182.79,56 t="Harvest"
-          generic @547.79,456.6,182.79,56
-           text @547.79,456.6,182.79,56 t="Harvest"
-          generic @550.99,456.6,182.79,56
-           text @550.99,456.6,182.79,56 t="Harvest"
-          generic @547.79,458.2,182.79,56
-           text @547.79,458.2,182.79,56 t="Harvest"
-          generic @549.39,458.2,182.79,56
-           text @549.39,458.2,182.79,56 t="Harvest"
-          generic @550.99,458.2,182.79,56
-           text @550.99,458.2,182.79,56 t="Harvest"
-          generic @549.39,456.6,182.79,56
-           text @549.39,456.6,182.79,56 t="Harvest"
-        generic @765.78,428,242.79,119
-         text @765.78,428,242.79,15 t="Neon"
-         generic @765.78,455,242.79,92
-          text #decor-5 @781.78,459,210.79,84 lb="Harvest"
-           generic @795.78,473,182.79,56
-            text @795.78,473,182.79,56 t="Harvest"
-           generic @795.78,473,182.79,56
-            text @795.78,473,182.79,56 t="Harvest"
-           generic @795.78,473,182.79,56
-            text @795.78,473,182.79,56 t="Harvest"
-           generic @795.78,473,182.79,56
-            text @795.78,473,182.79,56 t="Harvest"
-      generic #decor-basic:code @301,559,758,36
-       button #decor-basic:code:header @301,559,758,36 lb="Code" tab
-        image #decor-basic:code:header:chevron @313,570,14,14 deco
-        text @335,569,712,16 t="Code"
-       generic #decor-basic:code:wrap @301,595,758,0
+      generic @301,239,758,304 hov
+       generic @301,239,758,304 hov
+        generic @301,239,193.79,159 hov
+         text @301,239,193.79,13 t="LongShadow"
+         text #decor-0 @301,264,193.79,67 lb="Harvest" hov
+          generic @312,275,182.79,56
+           text @312,275,182.79,56 t="Harvest"
+          generic @311,274,182.79,56
+           text @311,274,182.79,56 t="Harvest"
+          generic @310,273,182.79,56
+           text @310,273,182.79,56 t="Harvest"
+          generic @309,272,182.79,56
+           text @309,272,182.79,56 t="Harvest"
+          generic @308,271,182.79,56
+           text @308,271,182.79,56 t="Harvest"
+          generic @307,270,182.79,56
+           text @307,270,182.79,56 t="Harvest"
+          generic @306,269,182.79,56
+           text @306,269,182.79,56 t="Harvest"
+          generic @305,268,182.79,56
+           text @305,268,182.79,56 t="Harvest"
+          generic @304,267,182.79,56
+           text @304,267,182.79,56 t="Harvest"
+          generic @303,266,182.79,56
+           text @303,266,182.79,56 t="Harvest"
+          generic @302,265,182.79,56
+           text @302,265,182.79,56 t="Harvest"
+          generic @301,264,182.79,56 hov
+           text @301,264,182.79,56 t="Harvest" hov
+        generic @526.79,239,185.29,159
+         text @526.79,239,185.29,13 t="Extruded"
+         text #decor-1 @526.79,264,185.29,61 lb="Harvest"
+          generic @529.29,269,182.79,56
+           text @529.29,269,182.79,56 t="Harvest"
+          generic @528.79,268,182.79,56
+           text @528.79,268,182.79,56 t="Harvest"
+          generic @528.29,267,182.79,56
+           text @528.29,267,182.79,56 t="Harvest"
+          generic @527.79,266,182.79,56
+           text @527.79,266,182.79,56 t="Harvest"
+          generic @527.29,265,182.79,56
+           text @527.29,265,182.79,56 t="Harvest"
+          generic @526.79,264,182.79,56
+           text @526.79,264,182.79,56 t="Harvest"
+        generic @744.08,239,182.79,159
+         text @744.08,239,182.79,13 t="Echo"
+         text #decor-2 @744.08,264,182.79,134 lb="Harvest"
+          generic @744.08,264,182.79,56
+           text @744.08,264,182.79,56 t="Harvest"
+          generic @744.08,303,182.79,56
+           text @744.08,303,182.79,56 t="Harvest"
+          generic @744.08,342,182.79,56
+           text @744.08,342,182.79,56 t="Harvest"
+        generic @301,426,214.79,117
+         text @301,426,214.79,13 t="Letterpress"
+         generic @301,451,214.79,69.33
+          text #decor-3 @317,457,182.79,57.33 lb="Harvest"
+           generic @317,455.67,182.79,56
+            text @317,455.67,182.79,56 t="Harvest"
+           generic @317,457,182.79,56
+            text @317,457,182.79,56 t="Harvest"
+        generic @547.79,426,185.99,117
+         text @547.79,426,185.99,13 t="Outline"
+         text #decor-4 @547.79,451,185.99,59.2 lb="Harvest"
+          generic @547.79,451,182.79,56
+           text @547.79,451,182.79,56 t="Harvest"
+          generic @549.39,451,182.79,56
+           text @549.39,451,182.79,56 t="Harvest"
+          generic @550.99,451,182.79,56
+           text @550.99,451,182.79,56 t="Harvest"
+          generic @547.79,452.6,182.79,56
+           text @547.79,452.6,182.79,56 t="Harvest"
+          generic @550.99,452.6,182.79,56
+           text @550.99,452.6,182.79,56 t="Harvest"
+          generic @547.79,454.2,182.79,56
+           text @547.79,454.2,182.79,56 t="Harvest"
+          generic @549.39,454.2,182.79,56
+           text @549.39,454.2,182.79,56 t="Harvest"
+          generic @550.99,454.2,182.79,56
+           text @550.99,454.2,182.79,56 t="Harvest"
+          generic @549.39,452.6,182.79,56
+           text @549.39,452.6,182.79,56 t="Harvest"
+        generic @765.78,426,242.79,117
+         text @765.78,426,242.79,13 t="Neon"
+         generic @765.78,451,242.79,92
+          text #decor-5 @781.78,455,210.79,84 lb="Harvest"
+           generic @795.78,469,182.79,56
+            text @795.78,469,182.79,56 t="Harvest"
+           generic @795.78,469,182.79,56
+            text @795.78,469,182.79,56 t="Harvest"
+           generic @795.78,469,182.79,56
+            text @795.78,469,182.79,56 t="Harvest"
+           generic @795.78,469,182.79,56
+            text @795.78,469,182.79,56 t="Harvest"
+      generic #decor-basic:code @301,555,758,36
+       button #decor-basic:code:header @301,555,758,36 lb="Code" tab
+        image #decor-basic:code:header:chevron @313,566,14,14 deco
+        text @335,565,712,16 t="Code"
+       generic #decor-basic:code:wrap @301,591,758,0

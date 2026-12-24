@@ -2,10 +2,10 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Color, Cx, El, Key, Role, row};
+use weft::{Act, Align, Color, Cx, El, FIELD_TEXT_INSET, Key, Role, col, row, text};
 
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Action, Handler, Travel, scaled, switch_in};
+use crate::look::{Action, Handler, Travel, switch_in};
 use crate::masked::checks::{CardKind, card_kind, card_kinds, expiry_ok, unknown_kind};
 use crate::masked::mask::InputMask;
 use crate::masked::shaped::{Refusal, Shaped, with_words};
@@ -309,7 +309,13 @@ impl<S: 'static> CardField<S> {
         expiry.on_empty_back = Some(back(number_key.clone(), self.model.number.len()));
         code.on_empty_back = Some(back(expiry_key.clone(), self.model.expiry.len()));
 
-        let mut slot = row().w(scaled(t, 30.0)).h(20.0).shrink(0.0).center();
+        let size = InputSize::Medium;
+        // The mark's box sits at the inset, so the picture is as far from the start edge as
+        // from the top.
+        let mut slot = row()
+            .size(36.0, size.action().height())
+            .shrink(0.0)
+            .center();
         let mark = self.mark.as_ref().and_then(|f| f(kind.id()));
         let shown = mark.is_some();
         let picture = mark.unwrap_or_else(|| {
@@ -334,24 +340,55 @@ impl<S: 'static> CardField<S> {
                 .align_self(Align::Center)
                 .fill(c.line)
         };
-        let cell = |w: f32, field: El<S>| row().w(scaled(t, w)).h_full().shrink(0.0).child(field);
+        // As wide as the longer of the template and its digits, so each short part has the
+        // same room on both sides of its words at any text size.
+        let cell = |part: Shaped<S>| {
+            let digits = "0".repeat(part.template.chars().count());
+            let sizer = [part.template.clone(), digits].into_iter().fold(
+                col().pad_xy(FIELD_TEXT_INSET + 1.0, 0.0).a11y_hidden(true),
+                |sizer, words| {
+                    sizer.child(
+                        text(words)
+                            .font_size(size.text_size(t))
+                            .tabular_nums()
+                            .color(Color::TRANSPARENT)
+                            .max_lines(1),
+                    )
+                },
+            );
+            row()
+                .h_full()
+                .shrink(0.0)
+                .align(Align::Center)
+                .child(sizer)
+                .child(
+                    row()
+                        .absolute()
+                        .left(0.0)
+                        .right(0.0)
+                        .top(0.0)
+                        .bottom(0.0)
+                        .child(part.build(cx)),
+                )
+        };
         let focused = !self.disabled && cx.focus_within(&key);
         let shell = InputShell::new()
             .key(self.key)
             .role(Role::Group)
             .label(self.labels.group)
-            .size(InputSize::Large)
+            .size(size)
             .focused(focused)
             .invalid(wrong.is_some())
             .disabled(self.disabled)
             .gap(t.spacing.s2)
-            .text_inset(0.0)
-            .child(slot)
+            // The last part brings its own inset.
+            .pad_x(0.0, size.pad_x() - 2.0 * FIELD_TEXT_INSET)
+            .leading(slot)
             .child(number.build(cx))
             .child(line())
-            .child(cell(46.0, expiry.build(cx)))
+            .child(cell(expiry))
             .child(line())
-            .child(cell(38.0, code.build(cx)))
+            .child(cell(code))
             .build(cx)
             .w_full()
             .fill(if self.disabled {
