@@ -196,7 +196,9 @@ pub use popup::{
 };
 pub use proxy::Proxy;
 pub use rich::{Family, LinkHover, Span, inline_box, inline_image, rich, span};
-pub use runtime::{AppRequest, FindStatus, FoundMatch, HotKeyId, Memory, Runtime, RuntimeCore};
+pub use runtime::{
+    AppRequest, FindStatus, FoundMatch, HotKeyId, Look, Memory, Runtime, RuntimeCore,
+};
 pub use scroll::{ScrollState, WheelSettings};
 pub use select::CopySep;
 pub use shaping::Stats;

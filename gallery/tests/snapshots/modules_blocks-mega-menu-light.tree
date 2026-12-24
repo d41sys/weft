@@ -237,15 +237,15 @@ generic @0,0,1100,900
         text #mega-menu-last @301,259,758,18 t="No link chosen"
         generic #mega-menu-nav @301,289,758,254
          navigation #mega-menu-nav:bar @318,306,724,46 lb="Primary navigation"
-          button #mega-menu-nav:trigger:0 @329,315,83.18,28 lb="Product" ck tab
-           text @337,321,49.18,16 t="Product"
-           image @392.18,323,12,12 deco
-          button #mega-menu-nav:trigger:1 @418.18,315,103.81,28 lb="Developers" ck=false tab
-           text @426.18,321,69.81,16 t="Developers"
-           image @501.99,323,12,12 deco
-          button #mega-menu-nav:trigger:2 @527.99,315,92.66,28 lb="Company" ck=false tab
-           text @535.99,321,58.66,16 t="Company"
-           image @600.65,323,12,12 deco
+          button #mega-menu-nav:trigger:0 @327,315,83.18,28 lb="Product" ck tab
+           text @335,321,49.18,16 t="Product"
+           image @390.18,323,12,12 deco
+          button #mega-menu-nav:trigger:1 @416.18,315,103.81,28 lb="Developers" ck=false tab
+           text @424.18,321,69.81,16 t="Developers"
+           image @499.99,323,12,12 deco
+          button #mega-menu-nav:trigger:2 @525.99,315,92.66,28 lb="Company" ck=false tab
+           text @533.99,321,58.66,16 t="Company"
+           image @598.65,323,12,12 deco
          generic #mega-menu-nav:panel-wrap @318,362,724,164
           group #mega-menu-nav:panel:0 @318,362,724,164
            generic @331,375,698,138

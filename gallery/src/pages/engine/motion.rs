@@ -9,6 +9,7 @@ use super::paths;
 use crate::App;
 
 const ROW_H: f32 = 44.0;
+const BUTTON_H: f32 = 32.0;
 const MAX_ROWS: usize = 5;
 
 /// A ball in a track. It sits at one end or the other as `far` says and, unless motion is
@@ -208,6 +209,8 @@ fn item(cx: &Cx, id: u32, reduced: bool) -> View {
         .label(format!("Item {id}"))
         .h(ROW_H)
         .pad_xy(t.spacing.s3, 0.0)
+        // The room above and below the button, without the row's line.
+        .pad_end((ROW_H - BUTTON_H) * 0.5 - 1.0)
         .align(Align::Center)
         .justify(Justify::SpaceBetween)
         .fill(c.sunken)
@@ -229,7 +232,7 @@ fn item(cx: &Cx, id: u32, reduced: bool) -> View {
                 false,
                 move |s: &mut App, _: &mut Act| s.engine.rows.retain(|r| *r != id),
             )
-            .h(32.0),
+            .h(BUTTON_H),
         );
     if reduced {
         it

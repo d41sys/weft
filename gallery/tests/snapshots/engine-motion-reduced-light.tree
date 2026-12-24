@@ -245,16 +245,16 @@ generic @0,0,1140,808
          list #list @797,179,306,252 lb="Items"
           listitem #item-1 @797,179,306,44 lb="Item 1"
            text @810,192,40.74,18 t="Item 1"
-           button #remove-1 @1008.7,185,81.3,32 lb="Remove" tab
-            text @1024.7,193,49.3,16 t="Remove"
+           button #remove-1 @1015.7,185,81.3,32 lb="Remove" tab
+            text @1031.7,193,49.3,16 t="Remove"
           listitem #item-4 @797,231,306,44 lb="Item 4"
            text @810,244,43.44,18 t="Item 4"
-           button #remove-4 @1008.7,237,81.3,32 lb="Remove" tab
-            text @1024.7,245,49.3,16 t="Remove"
+           button #remove-4 @1015.7,237,81.3,32 lb="Remove" tab
+            text @1031.7,245,49.3,16 t="Remove"
           listitem #item-5 @797,283,306,44 lb="Item 5"
            text @810,296,43.06,18 t="Item 5"
-           button #remove-5 @1008.7,289,81.3,32 lb="Remove" tab
-            text @1024.7,297,49.3,16 t="Remove"
+           button #remove-5 @1015.7,289,81.3,32 lb="Remove" tab
+            text @1031.7,297,49.3,16 t="Remove"
          generic @797,443,306,36
           button #add @797,443,105.84,36 lb="Add an item" tab
            text @813,453,73.84,16 t="Add an item"

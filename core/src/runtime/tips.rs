@@ -59,9 +59,14 @@ impl RuntimeCore {
             .filter(|s| !s.trim().is_empty())
     }
 
+    /// Whether node `i` has something for a tooltip to say.
+    pub(super) fn has_tip_words(&self, i: usize) -> bool {
+        self.tip_words(i).is_some()
+    }
+
     /// Whether node `i` is not leaving and has non-empty tooltip text.
     fn has_live_tip(&self, i: usize) -> bool {
-        !self.is_leaving(i) && self.tip_words(i).is_some()
+        !self.is_leaving(i) && self.has_tip_words(i)
     }
 
     /// Resolves `id` to a live, non-leaving node index with non-empty tooltip text.

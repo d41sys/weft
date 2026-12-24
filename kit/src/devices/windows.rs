@@ -111,6 +111,9 @@ fn title<S>(t: &Theme, kind: WindowControls, words: String) -> El<S> {
     line.child(name)
 }
 
+/// The side of a button in a browser's bar, in px.
+const TOOL: f32 = 28.0;
+
 /// The window itself: its parts one under another, rounded and lined, at `scale`.
 fn window<S>(t: &Theme, key: Key, w: f32, h: f32, scale: f32, parts: Vec<El<S>>) -> El<S> {
     let inner = col()
@@ -507,7 +510,8 @@ fn tab_strip<S: 'static>(
         .arrow_nav(Nav::Horizontal)
         .align(Align::Center)
         .gap(2.0)
-        .pad_xy(6.0, 0.0)
+        // In the one bar of a compact window the bar has the room at the ends.
+        .pad_xy(if compact { 0.0 } else { 6.0 }, 0.0)
         .min_w(0.0);
     if let Some(name) = name {
         strip = strip.label(name);
@@ -653,7 +657,7 @@ impl<S: 'static> BrowserFrame<S> {
             let live = action.is_some();
             let face = row()
                 .key(format!("{prefix}:{id}"))
-                .size(28.0, 28.0)
+                .size(TOOL, TOOL)
                 .shrink(0.0)
                 .radius(t.radii.small)
                 .align(Align::Center)
@@ -715,13 +719,14 @@ impl<S: 'static> BrowserFrame<S> {
                     .color(c.text_body)
                     .max_lines(1),
             );
-        let toolbar = |first: El<S>, address: El<S>, last: El<S>| {
+        // In a bar `height` px high the tools are as far from its ends as from its top.
+        let toolbar = |height: f32, first: El<S>, address: El<S>, last: El<S>| {
             row()
                 .grow(1.0)
                 .min_w(0.0)
                 .align(Align::Center)
                 .gap(8.0)
-                .pad_xy(8.0, 0.0)
+                .pad_xy((height - TOOL) * 0.5, 0.0)
                 .child(first)
                 .child(
                     row()
@@ -759,7 +764,7 @@ impl<S: 'static> BrowserFrame<S> {
                         .h(40.0)
                         .shrink(0.0)
                         .fill(c.sunken)
-                        .child(toolbar(arrows, address, reload)),
+                        .child(toolbar(40.0, arrows, address, reload)),
                 );
             }
             BrowserStyle::Compact => {
@@ -768,7 +773,8 @@ impl<S: 'static> BrowserFrame<S> {
                     Some(strip) => last.child(strip),
                     None => last,
                 };
-                parts.push(bar(t, self.controls, 44.0, toolbar(arrows, address, last)));
+                let tools = toolbar(44.0, arrows, address, last);
+                parts.push(bar(t, self.controls, 44.0, tools));
             }
             BrowserStyle::Minimal => {
                 let mid = row()

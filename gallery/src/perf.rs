@@ -59,7 +59,7 @@ fn first(entry: &'static Entry) -> Runtime<App> {
 }
 
 /// `entry`'s page gone to from the `START` page, as a reader comes to it, and settled.
-fn page(entry: &'static Entry) -> Runtime<App> {
+pub(crate) fn page(entry: &'static Entry) -> Runtime<App> {
     let start = START.iter().find(|id| **id != entry.id).expect("two pages");
     let mut rt = first(find(start).expect("the start page is a page"));
     rt.frame();
@@ -94,7 +94,7 @@ fn timed(work: impl FnOnce()) -> (f64, f64) {
 
 /// Steps the page at 60 Hz until nothing but what moves for ever is moving, for at most three
 /// seconds of its clock.
-fn settle(rt: &mut Runtime<App>) {
+pub(crate) fn settle(rt: &mut Runtime<App>) {
     rt.frame();
     for _ in 0..180 {
         if !rt.is_settling() {

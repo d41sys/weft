@@ -24,6 +24,8 @@
 
 mod catalog;
 mod doc;
+#[cfg(test)]
+mod looks;
 mod pages;
 #[cfg(test)]
 mod perf;
