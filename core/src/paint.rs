@@ -39,8 +39,8 @@ pub(crate) fn fill_target(n: &Node, disabled: bool) -> Option<Color> {
     if disabled {
         p.fill
     } else if n.aglow {
-        // The light that slides here is drawn under it.
-        p.yield_fill.or(p.fill).filter(|c| c.a > 0.0)
+        // The light that slides here is drawn under it, and is all it shows.
+        p.yield_fill.filter(|c| c.a > 0.0)
     } else if n.pressed && p.pressed_fill.is_some() {
         p.pressed_fill
     } else if over && p.hover_fill.is_some() {

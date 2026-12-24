@@ -95,6 +95,31 @@ const MEANT: &[(&str, &str, Rule, &str)] = &[
         "on a line of an error, which has a colour of its own",
     ),
     ("attachment-list", "att-rows:item:", Jumps, CARDS),
+    ("attachment-list", "att-tiles:item:", Jumps, CARDS),
+    (
+        "calendar-schedule",
+        "calendar-schedule-demo:slot:",
+        Jumps,
+        "it stops at the day of today, whose column has a tint of its own",
+    ),
+    (
+        "cascader",
+        "cascader-demo:opt:",
+        Jumps,
+        "each column is a list of its own: the light slides in it, not across",
+    ),
+    (
+        "code-block",
+        "code-block-select:gutter:",
+        Jumps,
+        "it slides down the numbers and down the lines, not across",
+    ),
+    (
+        "diff",
+        "diff-demo:",
+        Jumps,
+        "a line added or removed has a colour of its own",
+    ),
     ("metric-grid", "metrics:", Jumps, CARDS),
     (
         "og-card",
@@ -166,9 +191,11 @@ fn faint(all: &[Look], i: usize) -> Option<String> {
     (seen < 3.0).then(|| format!("its line stands {seen:.1}:1 from what it is on"))
 }
 
-/// Whether `i` is an item with nothing of its own where the light would be.
+/// Whether `i` is an item the light is to slide to. One with a solid fill (a button that stands
+/// out, a raised choice) is not: the fill is what it is.
 fn is_item(l: &Look) -> bool {
-    l.hover_fill.is_some() && !l.leaving && !l.disabled && (l.fill.is_none() || l.slides)
+    let solid = l.fill.is_some_and(|c| c.a > 0.5) && !l.slides;
+    l.hover_fill.is_some() && !l.leaving && !l.disabled && !solid
 }
 
 /// Whether the items `a` and `b` are side by side: of one height in a row, or of one width in a
@@ -181,8 +208,8 @@ fn beside(a: &Look, b: &Look) -> bool {
         || (same(a.x, b.x) && same(a.w, b.w) && near(a.y, a.h, b.y))
 }
 
-/// Rule 4: the items on the page that are three or more side by side and share no light that
-/// slides, the first of each run with how many they are.
+/// Rule 4: the items on the page that are three or more side by side where the light does not
+/// slide from each to the next: the first of each run, with where it stops.
 fn jumping(rt: &Runtime<App>, all: &[Look]) -> Vec<(usize, String)> {
     let items: Vec<usize> = (0..all.len()).filter(|&i| is_item(&all[i])).collect();
     // The box two items are in, at most three out from each.
@@ -191,13 +218,17 @@ fn jumping(rt: &Runtime<App>, all: &[Look]) -> Vec<(usize, String)> {
         up.take(3).collect::<Vec<_>>()
     };
     let mut run: Vec<usize> = (0..items.len()).collect();
+    let mut stops = Vec::new();
     for a in 0..items.len() {
         for b in 0..items.len() {
             let (i, j) = (items[a], items[b]);
-            if run[a] != run[b]
-                && beside(&all[i], &all[j])
-                && near(i).iter().any(|up| near(j).contains(up))
-            {
+            if !beside(&all[i], &all[j]) || !near(i).iter().any(|up| near(j).contains(up)) {
+                continue;
+            }
+            if !rt.light_crosses(i, j) {
+                stops.push((a, i, j));
+            }
+            if run[a] != run[b] {
                 let (to, from) = (run[a].min(run[b]), run[a].max(run[b]));
                 run.iter_mut().filter(|r| **r == from).for_each(|r| *r = to);
             }
@@ -212,17 +243,14 @@ fn jumping(rt: &Runtime<App>, all: &[Look]) -> Vec<(usize, String)> {
         if of.len() < 3 {
             continue;
         }
-        // Those the light comes to from none of the others.
-        let alone = of
-            .iter()
-            .filter(|&&i| !of.iter().any(|&j| rt.light_crosses(i, j)))
-            .count();
-        if alone > 0 {
-            let still = of.iter().filter(|&&i| !all[i].slides).count();
+        let mut at = stops.iter().filter(|(a, ..)| run[*a] == first);
+        if let Some(&(_, i, j)) = at.next() {
             let what = format!(
-                "of {} items side by side, the light slides to {alone} from no other ({still} \
-                 have no motion, or a fill of their own)",
-                of.len()
+                "of {} items side by side, the light stops at {} places, as from {:?} to {:?}",
+                of.len(),
+                at.count() + 1,
+                all[i].key.as_deref().unwrap_or_default(),
+                all[j].key.as_deref().unwrap_or_default(),
             );
             out.push((items[first], what));
         }

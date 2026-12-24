@@ -585,7 +585,11 @@ impl<S: 'static> CodeBlock<S> {
                 let f = Rc::clone(f);
                 line = line
                     .animate(crate::look::quick(t))
-                    .hover_fill(if selected { bg } else { hover(t) })
+                    .hover_fill(if selected {
+                        bg.with_alpha((bg.a + 0.05).min(1.0))
+                    } else {
+                        hover(t)
+                    })
                     .cursor(Cursor::Pointer)
                     .pressed_fill(held(t))
                     .on_press_with(move |s, a| f(s, a, num));

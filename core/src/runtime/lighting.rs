@@ -56,14 +56,22 @@ fn unmoved(n: &Node) -> bool {
         && n.carried() == (0.0, 0.0)
 }
 
-/// Whether the light can slide to or from item `n`: it has a motion, and no fill of its own that
-/// would cover a light under it.
+/// The fill of its own that item `n` shows at rest and has no `yield_fill` for: a wash, as of a
+/// chosen row. It fades while a light that slides is on the item, and comes back after.
+fn wash(n: &Node) -> Option<weft_base::Color> {
+    let p = &n.props;
+    p.fill.filter(|c| c.a > 0.0 && p.yield_fill.is_none())
+}
+
+/// The strongest wash that gives way to the light. A fill stronger than this is what the item is
+/// (a solid button), and its words may not read without it.
+const WASH: f32 = 0.5;
+
+/// Whether the light can slide to or from item `n`: it has a motion, and no more than a wash of
+/// its own.
 pub(super) fn slides(n: &Node) -> bool {
     let p = &n.props;
-    p.animate.is_some()
-        && (p.yield_fill.is_some() || p.fill.is_none_or(|c| c.a <= 0.0))
-        && p.gradient.is_none()
-        && unmoved(n)
+    p.animate.is_some() && wash(n).is_none_or(|c| c.a <= WASH) && p.gradient.is_none() && unmoved(n)
 }
 
 /// The nearest node around both `a` and `b` (either may be it), when all that is between it and
@@ -83,14 +91,30 @@ fn shared_ground(nodes: &[Node], a: usize, b: usize) -> Option<usize> {
     Some(at[0])
 }
 
-/// Whether an item in no group can hand its light on: nothing of its own shows at rest.
+/// Whether item `n` is in no group and can hand its light on.
 fn hands_on(n: &Node) -> bool {
-    let p = &n.props;
-    !n.grouped
-        && !n.leaving
-        && p.hover_fill.is_some()
-        && p.fill.is_none_or(|c| c.a <= 0.0)
-        && slides(n)
+    !n.grouped && !n.leaving && n.props.hover_fill.is_some() && slides(n)
+}
+
+/// How much of its hover fill item `n` shows now, from 0 (as at rest) to 1.
+fn shown(n: &Node) -> f32 {
+    let Some(now) = n.anim.as_deref().map(|a| a.fill()) else {
+        return 0.0;
+    };
+    let laid = |c: Option<weft_base::Color>| {
+        c.map_or([0.0; 4], |c| [c.r * c.a, c.g * c.a, c.b * c.a, c.a])
+    };
+    let rest = laid(n.props.fill);
+    // Less than at rest is a wash on its way back, not a light.
+    if laid(now)[3] < rest[3] {
+        return 0.0;
+    }
+    let off = |c: Option<weft_base::Color>| {
+        let apart = laid(c).into_iter().zip(rest).map(|(a, b)| (a - b).abs());
+        apart.fold(0.0, f32::max)
+    };
+    let whole = off(n.props.hover_fill);
+    if whole > 0.0 { off(now) / whole } else { 0.0 }
 }
 
 /// Whether the items `a` and `b` are two of a kind in one place, as the rows of a list, the
@@ -189,13 +213,24 @@ impl RuntimeCore {
             }
         }
         // The item the light set out from gives its fill up at once too.
+        let mut away = Vec::new();
         for n in self.nodes.iter().filter_map(|n| n.glow.as_ref()) {
             if let Some(from) = n.from.and_then(|id| self.index_of(id))
                 && !swapped.contains(&from)
             {
                 swapped.push(from);
+                away.push(from);
             }
         }
+        // A wash does not change at once: it goes as the light comes, and comes as it goes.
+        for i in away {
+            if let Some(c) = wash(&self.nodes[i])
+                && let Some(a) = self.nodes[i].anim.as_mut()
+            {
+                a.snap_fill(Some(c.with_alpha(0.0)));
+            }
+        }
+        swapped.retain(|&i| wash(&self.nodes[i]).is_none());
         swapped
     }
 
@@ -218,18 +253,14 @@ impl RuntimeCore {
             aimed.extend(self.aim(None, now, None, Some((host, glow)), hand));
         }
         for i in on.into_iter().filter(|_| hand) {
-            let shown = |i: usize| {
-                let fill = nodes[i].anim.as_deref().and_then(|a| a.fill());
-                fill.map_or(0.0, |c| c.a)
-            };
             // One that shows its fill already has the pointer since before.
-            if shown(i) > 0.0 {
+            if shown(&nodes[i]) > 0.0 {
                 continue;
             }
             let was = (0..nodes.len())
-                .filter(|&j| !nodes[j].hovered && shown(j) > 0.0 && hands_on(&nodes[j]))
+                .filter(|&j| !nodes[j].hovered && shown(&nodes[j]) > 0.0 && hands_on(&nodes[j]))
                 .filter(|&j| alike(nodes, j, i))
-                .max_by(|&a, &b| shown(a).total_cmp(&shown(b)));
+                .max_by(|&a, &b| shown(&nodes[a]).total_cmp(&shown(&nodes[b])));
             if let Some(j) = was {
                 aimed.extend(self.aim(None, Some(i), Some(nodes[j].id), None, hand));
             }

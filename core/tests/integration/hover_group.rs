@@ -488,3 +488,94 @@ fn the_light_does_not_slide_to_an_item_of_another_kind_or_a_disabled_one() {
     settle(&mut rt);
     assert_eq!(shown(&mut rt), [0.0; 0], "a disabled one has no light");
 }
+
+const WASHED: Color = Color::new(1.0, 0.0, 0.0, 0.2);
+
+/// Items in no group: one over a box that clips with two more in it, `open` high.
+fn folding(open: &f32, _: &Cx) -> El<f32> {
+    let item = |key: &str| {
+        el().key(key)
+            .size(100.0, 20.0)
+            .shrink(0.0)
+            .hover_fill(OVER)
+            .animate(weft_core::motion::Motion::spring_bouncy(0.1, 0.0))
+    };
+    col().size(300.0, 60.0).child(item("head")).child(
+        col()
+            .clip()
+            .h(*open)
+            .child(item("in"))
+            .child(item("last").fill(WASHED)),
+    )
+}
+
+/// Where the light is a frame after the pointer went from `from` to `to`.
+fn between(open: f32, from: f32, to: f32) -> (Runtime<f32>, Vec<Rect>) {
+    let mut rt = Runtime::new(open, folding, (300.0, 60.0), 1.0, false);
+    rt.frame();
+    rt.pointer_move(50.0, from);
+    for _ in 0..200 {
+        rt.advance(1.0 / 120.0);
+        rt.frame();
+    }
+    rt.pointer_move(50.0, to);
+    rt.frame();
+    rt.advance(1.0 / 60.0);
+    let lights = rt.frame().cmds.iter().filter_map(|c| match c {
+        Cmd::Rect {
+            rect,
+            paint: Paint::Solid(p),
+            ..
+        } if p.b == 1.0 && p.r == 0.0 && p.a > 0.0 => Some(*rect),
+        _ => None,
+    });
+    let lights = lights.collect();
+    (rt, lights)
+}
+
+#[test]
+fn the_light_slides_into_a_box_that_clips_unless_it_cuts_the_item() {
+    let (_, whole) = between(40.0, 10.0, 30.0);
+    assert_eq!(whole.len(), 1, "one light on its way: {whole:?}");
+    assert!(whole[0].y > 0.0 && whole[0].y < 20.0, "{whole:?}");
+    // Half folded, the row in the box is cut: the light is not drawn over what hides it.
+    let (_, cut) = between(10.0, 10.0, 25.0);
+    assert!(
+        cut.iter().all(|r| r.y == 0.0 || r.y == 20.0),
+        "each stays on its own item: {cut:?}"
+    );
+}
+
+#[test]
+fn a_chosen_items_wash_goes_as_the_light_comes_and_is_back_after() {
+    let red = |rt: &mut Runtime<f32>| {
+        let washes = rt.frame().cmds.iter().filter_map(|c| match c {
+            Cmd::Rect {
+                paint: Paint::Solid(p),
+                ..
+            } if p.r > 0.0 => Some(p.a),
+            _ => None,
+        });
+        washes.fold(0.0, f32::max)
+    };
+    let (mut rt, lights) = between(40.0, 30.0, 50.0);
+    assert!(
+        lights.len() == 1 && lights[0].y > 20.0 && lights[0].y < 40.0,
+        "{lights:?}"
+    );
+    let going = red(&mut rt);
+    assert!(going > 0.0 && going < WASHED.a, "it fades: {going}");
+
+    let (mut rt, lights) = between(40.0, 50.0, 30.0);
+    assert!(
+        lights.len() == 1 && lights[0].y > 20.0 && lights[0].y < 40.0,
+        "{lights:?}"
+    );
+    let coming = red(&mut rt);
+    assert!(coming < WASHED.a, "it comes back by and by: {coming}");
+    for _ in 0..200 {
+        rt.advance(1.0 / 120.0);
+        rt.frame();
+    }
+    assert_eq!(red(&mut rt), WASHED.a);
+}
