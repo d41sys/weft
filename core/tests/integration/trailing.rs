@@ -288,3 +288,55 @@ fn a_drag_across_a_paragraph_takes_its_words_and_not_the_element() {
     assert!(rt.copy_selection());
     assert_eq!(rt.clipboard().as_deref(), Some("see you soon"));
 }
+
+/// The kept end of a name cut in its middle comes right after the dots, whatever room the cut
+/// leaves in the box, and right after the last letter when nothing is cut.
+#[test]
+fn a_close_trailing_element_follows_the_last_letter() {
+    fn cut(s: &Chat, _: &Cx) -> El<Chat> {
+        col().child(
+            text(&s.body)
+                .key("msg")
+                .wrap(false)
+                .max_lines(1)
+                .w(s.width)
+                .trailing(time())
+                .trailing_close(),
+        )
+    }
+    for width in (80..320).step_by(7) {
+        let mut rt = Runtime::new(
+            Chat {
+                body: "Quarterly report for the board".into(),
+                width: width as f32,
+                ..Chat::default()
+            },
+            cut,
+            (400.0, 300.0),
+            1.0,
+            false,
+        );
+        let end = rt
+            .frame()
+            .cmds
+            .iter()
+            .find_map(|c| match c {
+                weft_gfx::Cmd::Text { origin, layout, .. } => {
+                    let line = layout.lines.last()?;
+                    Some(origin.x + line.x + line.width)
+                }
+                _ => None,
+            })
+            .expect("the words are drawn");
+        let at = rect(&mut rt, "time");
+        assert!(
+            (at.x - GAP - end).abs() < 0.5,
+            "{width}: the letters end at {end}, the element is at {}",
+            at.x
+        );
+        assert!(
+            at.x + at.w <= width as f32 + 0.5,
+            "{width}: {at:?} is out of the box"
+        );
+    }
+}

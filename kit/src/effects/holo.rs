@@ -119,7 +119,13 @@ impl<S: 'static> HoloFx<S> {
         } else {
             (Color::BLACK, BlendMode::Multiply)
         };
-        let streak = Color::WHITE.with_alpha(if dark { 0.22 } else { 0.5 } * a);
+        // White light: on a pale card it falls on the card and leaves the ink of the words.
+        let light = if dark {
+            BlendMode::Normal
+        } else {
+            BlendMode::Overlay
+        };
+        let streak = Color::WHITE.with_alpha(if dark { 0.22 } else { 0.3 } * a);
         let sheen = fill_parent()
             .key(format!("{k}:sheen"))
             .radius(radius)
@@ -141,24 +147,26 @@ impl<S: 'static> HoloFx<S> {
                     .h_full(),
             )
             .child(
-                layer("streak", nx * HOLO_REACH * 0.95, ny * HOLO_REACH * 0.3).linear_gradient(
-                    115.0,
-                    [
-                        (0.0, Color::TRANSPARENT),
-                        (0.42, Color::TRANSPARENT),
-                        (0.5, streak),
-                        (0.58, Color::TRANSPARENT),
-                        (1.0, Color::TRANSPARENT),
-                    ],
-                ),
+                layer("streak", nx * HOLO_REACH * 0.95, ny * HOLO_REACH * 0.3)
+                    .blend(light)
+                    .linear_gradient(
+                        115.0,
+                        [
+                            (0.0, Color::TRANSPARENT),
+                            (0.42, Color::TRANSPARENT),
+                            (0.5, streak),
+                            (0.58, Color::TRANSPARENT),
+                            (1.0, Color::TRANSPARENT),
+                        ],
+                    ),
             )
-            .child(fill_parent().radial_gradient_at(
+            .child(fill_parent().blend(light).radial_gradient_at(
                 px,
                 py,
                 [
                     (
                         0.0,
-                        Color::WHITE.with_alpha(if dark { 0.3 } else { 0.45 } * a),
+                        Color::WHITE.with_alpha(if dark { 0.3 } else { 0.25 } * a),
                     ),
                     (0.35, Color::WHITE.with_alpha(0.06 * a)),
                     (1.0, Color::TRANSPARENT),

@@ -2,7 +2,7 @@ generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -373,45 +373,45 @@ generic @0,0,1100,900 hov
        text #style-panel:shape:field:label @805,317,86.78,16 t="Control shape"
       generic @805,337,270,32
        radiogroup #style-panel:shape @805,337,270,32 lb="Control shape"
-        radio #style-panel:shape:0 @809,341,90.4,24 lb="Default" ck tab
-         generic #style-panel:shape:pill:0 @809,341,90.4,24
-         text @831.29,345,45.82,16 t="Default"
-        radio #style-panel:shape:1 @900.4,341,90.4,24 lb="Pill" ck=false tab
-         text @936.34,345,18.52,16 t="Pill"
-        radio #style-panel:shape:2 @991.8,341,90.4,24 lb="Not pill" ck=false tab
-         text @1015.01,345,43.97,16 t="Not pill"
+        radio #style-panel:shape:0 @809,341,86.67,24 lb="Default" ck tab
+         generic #style-panel:shape:pill:0 @809,341,86.67,24
+         text @829.42,345,45.82,16 t="Default"
+        radio #style-panel:shape:1 @896.67,341,86.67,24 lb="Pill" ck=false tab
+         text @930.74,345,18.52,16 t="Pill"
+        radio #style-panel:shape:2 @984.33,341,86.67,24 lb="Not pill" ck=false tab
+         text @1005.68,345,43.97,16 t="Not pill"
        generic #style-panel:shape:field:note @805,369,270,0
      group #style-panel:scaling:field @805,385,270,52 lb="Scaling"
       generic @805,385,270,16
        text #style-panel:scaling:field:label @805,385,45.47,16 t="Scaling"
       generic @805,405,270,32
        radiogroup #style-panel:scaling @805,405,270,32 lb="Scaling"
-        radio #style-panel:scaling:0 @809,409,56,24 lb="90" ck=false tab
-         text @828.6,413,16.8,16 t="90"
-        radio #style-panel:scaling:1 @866,409,56,24 lb="95" ck=false tab
-         text @885.7,413,16.6,16 t="95"
-        radio #style-panel:scaling:2 @923,409,56,24 lb="100" ck tab
-         generic #style-panel:scaling:pill:2 @923,409,56,24
-         text @939.26,413,23.47,16 t="100"
-        radio #style-panel:scaling:3 @980,409,56,24 lb="105" ck=false tab
-         text @996.63,413,22.73,16 t="105"
-        radio #style-panel:scaling:4 @1037,409,56,24 lb="110" ck=false tab
-         text @1054.63,413,20.74,16 t="110"
+        radio #style-panel:scaling:0 @809,409,51.6,24 lb="90" ck=false tab
+         text @826.4,413,16.8,16 t="90"
+        radio #style-panel:scaling:1 @861.6,409,51.6,24 lb="95" ck=false tab
+         text @879.1,413,16.6,16 t="95"
+        radio #style-panel:scaling:2 @914.2,409,51.6,24 lb="100" ck tab
+         generic #style-panel:scaling:pill:2 @914.2,409,51.6,24
+         text @928.26,413,23.47,16 t="100"
+        radio #style-panel:scaling:3 @966.8,409,51.6,24 lb="105" ck=false tab
+         text @981.23,413,22.73,16 t="105"
+        radio #style-panel:scaling:4 @1019.4,409,51.6,24 lb="110" ck=false tab
+         text @1034.83,413,20.74,16 t="110"
        generic #style-panel:scaling:field:note @805,437,270,0
      group #style-panel:transitions:field @805,453,270,52 lb="Transitions"
       generic @805,453,270,16
        text #style-panel:transitions:field:label @805,453,68.36,16 t="Transitions"
       generic @805,473,270,32
        radiogroup #style-panel:transitions @805,473,270,32 lb="Transitions"
-        radio #style-panel:transitions:0 @809,477,67,24 lb="All" ck tab
-         generic #style-panel:transitions:pill:0 @809,477,67,24
-         text @834.36,481,16.28,16 t="All"
-        radio #style-panel:transitions:1 @877,477,67,24 lb="Micro" ck=false tab
-         text @893.1,481,34.79,16 t="Micro"
-        radio #style-panel:transitions:2 @945,477,67,24 lb="Macro" ck=false tab
-         text @959.13,481,38.75,16 t="Macro"
-        radio #style-panel:transitions:3 @1013,477,67,24 lb="None" ck=false tab
-         text @1030.18,481,32.65,16 t="None"
+        radio #style-panel:transitions:0 @809,477,64.75,24 lb="All" ck tab
+         generic #style-panel:transitions:pill:0 @809,477,64.75,24
+         text @833.23,481,16.28,16 t="All"
+        radio #style-panel:transitions:1 @874.75,477,64.75,24 lb="Micro" ck=false tab
+         text @889.73,481,34.79,16 t="Micro"
+        radio #style-panel:transitions:2 @940.5,477,64.75,24 lb="Macro" ck=false tab
+         text @953.5,481,38.75,16 t="Macro"
+        radio #style-panel:transitions:3 @1006.25,477,64.75,24 lb="None" ck=false tab
+         text @1022.3,481,32.65,16 t="None"
        generic #style-panel:transitions:field:note @805,505,270,0
      group #style-panel:solid:field @805,521,270,52 lb="Solid style"
       generic @805,521,270,16

@@ -109,7 +109,7 @@ type Changed<S> = Rc<dyn Fn(&mut S, &mut Act, f64, &str)>;
 /// the units of stacked fields are on one line.
 fn unit_box<S>(t: &Theme, size: InputSize) -> El<S> {
     row()
-        .h(size.action().height())
+        .h(size.action().resolved_height(t))
         .w(scaled(t, 40.0))
         .shrink(0.0)
         .center()

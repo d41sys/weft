@@ -21,6 +21,7 @@ mod scrolling;
 mod swipe;
 
 pub use layout::{OverflowList, overflow_fit};
+pub(crate) use marks::beam_light;
 pub use marks::{BeamStyle, BorderBeam, CornerRibbon, RibbonCorner, Watermark};
 pub use pointer::{
     CursorFollower, CursorSparks, CursorSpotlight, ImageTrail, Magnetic, Magnifier, PointerSpot,

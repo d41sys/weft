@@ -508,6 +508,15 @@ impl<S> El<S> {
         self
     }
 
+    /// The element at the end of a text's last line ([`El::trailing`]) comes right after its
+    /// last letter, instead of standing at the end of the box: the kept end of a name that is
+    /// cut in its middle.
+    #[track_caller]
+    pub fn trailing_close(mut self) -> Self {
+        self.raw.props.trailing_close = true;
+        self
+    }
+
     /// The field draws no box of its own, no focus ring: whatever holds it draws the box, and
     /// can show the focus with `Cx::focus_within`. Give it no padding, fill or border.
     #[track_caller]

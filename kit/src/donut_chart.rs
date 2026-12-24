@@ -11,6 +11,7 @@ use weft::{
 
 use crate::chart_parts::{ChartBase, LegendEntry, chart_builders};
 use crate::choice::{Axis, Move, Tone, key_move};
+use crate::data_theme::{DataMode, DataVariant, run_outward};
 use crate::look::{Handler, gentle, tone_color};
 
 /// One weighted slice of a [`PieChart`].
@@ -176,7 +177,7 @@ impl<S: 'static> PieChart<S> {
             .enumerate()
             .map(|(i, sl)| {
                 sl.color.unwrap_or_else(|| {
-                    if theme.mode == crate::data_theme::DataMode::Categorical {
+                    if theme.mode == DataMode::Categorical {
                         tone_color(t, sl.tone)
                     } else {
                         theme.series_color(t, i, n)
@@ -290,12 +291,23 @@ impl<S: 'static> PieChart<S> {
                             (end - start) * TAU,
                         );
                         p.close();
-                        path(p).path_fill(colors[i])
+                        theme.shape(path(p), colors[i], |rim, mid| {
+                            run_outward((0.0, mid), (outer_r, rim))
+                        })
                     } else {
                         let mut p = Path::new();
                         p.arc(center, mid_r, mid_r, -FRAC_PI_2, TAU);
                         path(p)
-                            .path_stroke(colors[i], if lit { band + 3.0 } else { band })
+                            .path_stroke_gradient(
+                                match theme.variant {
+                                    DataVariant::Gradient => run_outward(
+                                        (outer_r - band * 1.6, colors[i].with_alpha(0.4)),
+                                        (outer_r, colors[i]),
+                                    ),
+                                    _ => run_outward((0.0, colors[i]), (outer_r, colors[i])),
+                                },
+                                if lit { band + 3.0 } else { band },
+                            )
                             .stroke_cap(Cap::Butt)
                             .trim(start, end)
                     };

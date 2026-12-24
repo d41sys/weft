@@ -14,6 +14,7 @@ use crate::choice::Tone;
 use crate::input_shell::InputShell;
 use crate::look::{Handler, Inset, input_font_size, pop_spring, quick, scaled};
 use crate::option_row::{OptionRow, menu_surface};
+use crate::tag::in_field_height;
 
 /// Someone a [`PersonPicker`] can find.
 #[derive(Clone)]
@@ -212,18 +213,19 @@ impl<S: 'static> PersonPicker<S> {
             let chip_key = format!("{key}:chip:{id}");
             let mut chip = row()
                 .key(chip_key.clone())
-                .h(scaled(t, 28.0))
+                .h(in_field_height(t))
                 .shrink(0.0)
                 .align(Align::Center)
                 .gap(t.spacing.s1 + 2.0)
-                .pad_start(3.0)
-                .pad_end(1.0)
+                // The face and the button each as far from the end as from the top.
+                .pad_start(4.0)
+                .pad_end(2.0)
                 .radius(nest.radius)
                 .fill(c.sunken)
                 .enter(weft::Transition::fade(pop_spring()).scale(0.7))
                 .exit(weft::Transition::fade(quick(t)).scale(0.8))
                 .animate(crate::look::expand_spring())
-                .child(person.avatar(cx, 20.0))
+                .child(person.avatar(cx, in_field_height(t) - 8.0))
                 .child(
                     text(person.name.clone())
                         .font_size(input_font_size(t))
@@ -257,7 +259,7 @@ impl<S: 'static> PersonPicker<S> {
             .value(&self.model.query)
             .grow(1.0)
             .min_w(scaled(t, 96.0))
-            .h(scaled(t, 28.0))
+            .h(in_field_height(t))
             .align(Align::Center)
             .font_size(input_font_size(t))
             .color(c.text_strong)

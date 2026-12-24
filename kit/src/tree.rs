@@ -11,8 +11,11 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Cx, El, Icon, Key, KeyEvent, Mods, Role, el, icon, list, row, text};
 
+use crate::choice::Tone;
 use crate::file_kind::FileKind;
-use crate::look::{Handler, disclosure_chevron, expand_row, hover, hover_selected, selected_fill};
+use crate::look::{
+    Handler, disclosure_chevron, expand_row, hover, hover_selected, selected_fill, tone_ink,
+};
 use crate::progress::Spinner;
 use crate::selection::Selection;
 
@@ -1122,12 +1125,17 @@ impl<S: 'static> Shared<S> {
         line = line.child(
             text(node.label.clone())
                 .font_size(t.text.sm.size)
-                .weight(if highlighted {
+                .weight(if chosen {
+                    t.text.weight.semibold
+                } else if highlighted {
                     t.text.weight.medium
                 } else {
                     t.text.weight.regular
                 })
-                .color(if highlighted {
+                .color(if chosen {
+                    // The fill goes with the pointer to another row; the words stay chosen.
+                    tone_ink(t, Tone::Accent)
+                } else if highlighted {
                     c.text_strong
                 } else {
                     c.text_body

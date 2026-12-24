@@ -375,7 +375,7 @@ impl<S: 'static, V: Copy + PartialEq + 'static> Segments<S, V> {
         let font = crate::look::input_font_size(t);
         // A pill sits in its field as the field's own buttons do: at its inset, concentric.
         let nest = Inset::of(t);
-        let pill_h = size.action().height();
+        let pill_h = size.action().resolved_height(t);
         let keys: Rc<[String]> = segs.iter().map(|s| s.key.clone()).collect();
         let segs: Rc<[Seg<V>]> = segs.into();
         let (value, typing, wanted, disabled) =

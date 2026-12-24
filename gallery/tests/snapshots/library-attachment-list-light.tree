@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -222,9 +222,8 @@ generic @0,0,1100,900
              generic @313,261,19,8
            generic @346,251,226.01,16
             text #"att-rows:item:Floor plan.pdf:name" @346,251,226.01,16 lb="Floor plan.pdf" tip="Floor plan.pdf"
-             generic @346,251,45.31,16
-              text @346,251,45.31,16 t="Floor pl"
-             text @391.31,251,38.78,16 t="an.pdf"
+             text @346,251,84.09,16 t="Floor pl"
+              text @391.31,251,38.78,16 t="an.pdf"
            text @580.01,252.5,38.99,13 t="480 KB"
           button #"att-rows:item:Floor plan.pdf:remove" @628,247,24,24 lb="Remove: Floor plan.pdf" tab
            image @633,252,14,14 deco
@@ -233,9 +232,8 @@ generic @0,0,1100,900
            image @310,289,28,28
            generic @346,295,226.01,16
             text #att-rows:item:Harbour.jpg:name @346,295,226.01,16 lb="Harbour.jpg" tip="Harbour.jpg"
-             generic @346,295,44.57,16
-              text @346,295,44.57,16 t="Harbou"
-             text @390.57,295,26.67,16 t="r.jpg"
+             text @346,295,71.23,16 t="Harbou"
+              text @390.57,295,26.67,16 t="r.jpg"
            text @580.01,296.5,38.99,13 t="480 KB"
           button #att-rows:item:Harbour.jpg:remove @628,291,24,24 lb="Remove: Harbour.jpg" tab
            image @633,296,14,14 deco
@@ -248,9 +246,8 @@ generic @0,0,1100,900
              generic @313,349,19,8
            generic @346,339,226.01,16
             text #att-rows:item:Walkthrough.mp4:name @346,339,226.01,16 lb="Walkthrough.mp4" tip="Walkthrough.mp4"
-             generic @346,339,61.18,16
-              text @346,339,61.18,16 t="Walkthrou"
-             text @407.18,339,46.59,16 t="gh.mp4"
+             text @346,339,107.76,16 t="Walkthrou"
+              text @407.18,339,46.59,16 t="gh.mp4"
            text @580.01,340.5,38.99,13 t="480 KB"
           button #att-rows:item:Walkthrough.mp4:remove @628,335,24,24 lb="Remove: Walkthrough.mp4" tab
            image @633,340,14,14 deco
@@ -275,9 +272,8 @@ generic @0,0,1100,900
               text @347.79,565.5,18.43,11 t="PDF"
            generic @305,607,108,29
             text #"att-tiles:item:Floor plan.pdf:name" @309,607,100,16 lb="Floor plan.pdf" tip="Floor plan.pdf"
-             generic @309,607,45.31,16
-              text @309,607,45.31,16 t="Floor pl"
-             text @354.31,607,38.78,16 t="an.pdf"
+             text @309,607,84.09,16 t="Floor pl"
+              text @354.31,607,38.78,16 t="an.pdf"
             text @309,623,100,13 t="480 KB"
           generic @386,522,24,24
            button #"att-tiles:item:Floor plan.pdf:remove" @386,522,24,24 lb="Remove: Floor plan.pdf" tab
@@ -287,9 +283,8 @@ generic @0,0,1100,900
            image @429,519,108,84
            generic @429,607,108,29
             text #att-tiles:item:Harbour.jpg:name @433,607,100,16 lb="Harbour.jpg" tip="Harbour.jpg"
-             generic @433,607,44.57,16
-              text @433,607,44.57,16 t="Harbou"
-             text @477.57,607,26.67,16 t="r.jpg"
+             text @433,607,71.23,16 t="Harbou"
+              text @477.57,607,26.67,16 t="r.jpg"
             text @433,623,100,13 t="480 KB"
           generic @510,522,24,24
            button #att-tiles:item:Harbour.jpg:remove @510,522,24,24 lb="Remove: Harbour.jpg" tab
@@ -304,9 +299,8 @@ generic @0,0,1100,900
               text @594.83,565.5,20.34,11 t="MP4"
            generic @553,607,108,29
             text #att-tiles:item:Walkthrough.mp4:name @557,607,100,16 lb="Walkthrough.mp4" tip="Walkthrough.mp4"
-             generic @557,607,53.41,16
-              text @557,607,53.41,16 t="Walkthrou"
-             text @610.41,607,46.59,16 t="gh.mp4"
+             text @557,607,100,16 t="Walkthrou"
+              text @608.77,607,46.59,16 t="gh.mp4"
             text @557,623,100,13 t="480 KB"
           generic @634,522,24,24
            button #att-tiles:item:Walkthrough.mp4:remove @634,522,24,24 lb="Remove: Walkthrough.mp4" tab

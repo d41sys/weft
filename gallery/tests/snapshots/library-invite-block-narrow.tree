@@ -42,12 +42,12 @@ generic @0,0,460,1100 hov
            generic #invite:email:body @100,349,282,34
             textbox #invite:email:input @100,349,282,34 lb="Email" v="" ph="name@example.org" tab sc=0,0,0,0 end
          generic @66,400,328,36
-          radiogroup #invite:role @66,400,158.6,36 lb="Role"
-           radio #invite:role:0 @70,404,74.8,28 lb="Member" ck tab
-            generic #invite:role:pill:0 @70,404,74.8,28
-            text @81.39,410,52.02,16 t="Member"
-           radio #invite:role:1 @145.8,404,74.8,28 lb="Admin" ck=false tab
-            text @163.58,410,39.24,16 t="Admin"
+          radiogroup #invite:role @66,400,171,36 lb="Role"
+           radio #invite:role:0 @70,404,81,28 lb="Member" ck tab
+            generic #invite:role:pill:0 @70,404,81,28
+            text @84.49,410,52.02,16 t="Member"
+           radio #invite:role:1 @152,404,81,28 lb="Admin" ck=false tab
+            text @172.88,410,39.24,16 t="Admin"
           button #invite:invite @293.25,400,100.75,36 lb="Send invite" dis
            text @309.25,410,68.75,16 t="Send invite" dis
          generic @66,452,328,36

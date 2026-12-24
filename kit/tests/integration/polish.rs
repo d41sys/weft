@@ -273,3 +273,48 @@ fn text_scale_scales_token_scaled_widgets_in_tokens_suite_kinetic_tactile_and_ag
         }
     }
 }
+
+/// The segments of one track are equally wide, and wide enough for the widest words: with room
+/// for them none ends in "…", whichever letters they are of.
+#[test]
+fn a_segment_shows_all_of_its_words() {
+    const WORDS: [&[&str]; 4] = [
+        &["None", "Some", "Full"],
+        &["Fast", "Medium", "Slow"],
+        &["Center", "Top", "Left", "Random"],
+        &["WMW", "\u{4e00}\u{65e5}\u{4e2d}\u{6587}"],
+    ];
+    fn tracks(_: &(), cx: &Cx) -> El<()> {
+        col()
+            .align(weft::Align::Start)
+            .gap(8.0)
+            .children(WORDS.iter().enumerate().map(|(i, words)| {
+                Segmented::new(format!("t{i}"), "Pick", words.iter().copied())
+                    .selected(Some(1))
+                    .build(cx)
+            }))
+    }
+    for text_scale in [1.0, 2.0] {
+        let mut rt = Runtime::new((), tracks, (1200.0, 600.0), 1.0, false);
+        rt.set_system(SystemSettings {
+            text_scale,
+            ..SystemSettings::default()
+        });
+        rt.frame();
+        let frame = rt.frame();
+        let drawn: usize = frame
+            .cmds
+            .iter()
+            .map(|c| match c {
+                weft_gfx::Cmd::Text { layout, .. } => layout.glyphs.len(),
+                _ => 0,
+            })
+            .sum();
+        let wanted: usize = WORDS
+            .iter()
+            .flat_map(|w| w.iter())
+            .map(|w| w.chars().count())
+            .sum();
+        assert_eq!(drawn, wanted, "words are cut at {text_scale}x");
+    }
+}

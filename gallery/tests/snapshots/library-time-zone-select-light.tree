@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -214,15 +214,17 @@ generic @0,0,1100,900
         image #zone-card:code:header:chevron @313,348,14,14 deco
         text @335,347,712,16 t="Code"
        generic #zone-card:code:wrap @301,373,758,0
- generic #zone:ov @301,299,320,86 ovl side="bottom"
-  generic @305,303,312,78
-   generic #zone:search-box @305,303,312,32
-    generic @309,307,24,24
-     image @314,312,14,14 deco
-    textbox #zone:search @335,304,278,30 lb="Search city or offset" v="+5:45" ph="Search city or offset" sel=[5,5] caret=5 foc tab sc=0,0,0,0 end
-   listbox #zone:list @305,339,312,42 lb="Time zone" sc=0,0,0,0 end
-    option #zone:zone:kathmandu @305,339,312,42 lb="Kathmandu"
-     generic @315,345,167.74,30
-      text @315,345,167.74,16 t="Kathmandu"
-      text @315,362,167.74,13 t="Nepal time"
-     text @506.74,353.5,100.26,13 t="UTC+05:45 · 19:50"
+ generic #zone:ov @301,299,320,91 ovl side="bottom"
+  generic @305,303,312,83
+   generic @305,303,312,37
+    generic #zone:search-box @305,303,312,32
+     generic #zone:search-icon @309,307,24,24
+      image @314,312,14,14 deco
+     textbox #zone:search @335,307,278,24 lb="Search city or offset" v="+5:45" ph="Search city or offset" sel=[5,5] caret=5 foc tab sc=0,0,0,0 end
+    generic @305,339,312,1
+   listbox #zone:list @305,344,312,42 lb="Time zone" sc=0,0,0,0 end
+    option #zone:zone:kathmandu @305,344,312,42 lb="Kathmandu"
+     generic @315,350,167.74,30
+      text @315,350,167.74,16 t="Kathmandu"
+      text @315,367,167.74,13 t="Nepal time"
+     text @506.74,358.5,100.26,13 t="UTC+05:45 · 19:50"

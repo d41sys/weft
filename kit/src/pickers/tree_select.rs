@@ -13,11 +13,11 @@ use crate::check::Check;
 use crate::check_tree::{CheckTreeNode, toggle_check_node};
 use crate::input_shell::InputShell;
 use crate::look::{
-    Handler, Inset, disclosure_chevron, expand_row, hover, hover_selected, input_font_size,
-    pressable, scaled, selected_fill,
+    Handler, Inset, disclosure_chevron, expand_row, hover, hover_selected, pressable, scaled,
+    selected_fill,
 };
 use crate::option_row::menu_row_radius;
-use crate::tag::{Tag, TagSize};
+use crate::tag::{Tag, more_in_field};
 
 /// The chosen nodes said the shortest way: a branch whose leaves are all chosen stands for
 /// them, so a whole group is one tag.
@@ -239,10 +239,8 @@ impl<S: 'static> TreeSelect<S> {
             chips = chips.child(trigger_words(cx, None, &self.labels.placeholder));
         }
         for node in chosen.iter().take(self.max_tags) {
-            let mut tag = Tag::new(node.label.clone())
-                .size(TagSize::Medium)
-                .radius(nest.radius)
-                .key(format!("{key}:tag:{}", node.id));
+            let mut tag =
+                Tag::in_field(t, node.label.clone()).key(format!("{key}:tag:{}", node.id));
             if let Some(f) = &self.on_change {
                 let f = Rc::clone(f);
                 let mut gone = Vec::new();
@@ -258,14 +256,11 @@ impl<S: 'static> TreeSelect<S> {
             chips = chips.child(tag.build(cx));
         }
         if chosen.len() > self.max_tags {
-            chips = chips.child(
-                text(format!("+{}", chosen.len() - self.max_tags))
-                    .key(format!("{key}:more"))
-                    .font_size(input_font_size(t))
-                    .weight(t.text.weight.medium)
-                    .tabular_nums()
-                    .color(t.colors.text_muted),
-            );
+            chips = chips.child(more_in_field(
+                cx,
+                format!("{key}:more"),
+                chosen.len() - self.max_tags,
+            ));
         }
         let mut shell = InputShell::new()
             .key(tk.clone())

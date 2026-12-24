@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -219,14 +219,14 @@ generic @0,0,1100,900
        generic @301,259,360,66
         generic #tree-many @301,259,360,36
          combobox #tree-many:trigger @301,259,360,36 lb="Teams to notify" tab
-          generic #tree-many:trigger:body @305,263,320,24
-           generic @305,263,320,24
-            generic #tree-many:tag:product @305,263,77.52,24
-             text @315,268.5,42.52,13 t="Product"
-             button #tree-many:tag:product:remove @362.52,267,16,16 lb="Remove Product" tab
-              image @365.52,270,10,10 deco
-              generic @362.52,267,16,16
-               image @365.52,270,10,10 deco
+          generic #tree-many:trigger:body @305,263,320,28
+           generic @305,263,320,28
+            generic #tree-many:tag:product @305,263,83.52,28
+             text @317,270.5,42.52,13 t="Product"
+             button #tree-many:tag:product:remove @364.52,267,20,20 lb="Remove Product" tab
+              image @367.52,270,14,14 deco
+              generic @364.52,267,20,20
+               image @367.52,270,14,14 deco
           generic #tree-many:trigger:chevron @629,263,28,28
            image @636,270,14,14 deco
         text #tree-select-note @301,307,360,18 t="4 teams chosen"

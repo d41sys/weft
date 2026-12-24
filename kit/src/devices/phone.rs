@@ -11,9 +11,9 @@ use weft::{
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::look::{
-    Action, Handler, Inset, Press, Pressing, Travel, eased_height, eased_width, expand_spring,
-    held, held_surface, hover, hover_surface, ink_on_fill, pop_spring, pressable, quick, scaled,
-    solid_danger_fill, stagger_enter, switch_in,
+    Action, Handler, Inset, Press, Pressing, Travel, count_words, eased_height, eased_width,
+    expand_spring, held, held_surface, hover, hover_surface, ink_on_fill, pop_spring, pressable,
+    quick, scaled, solid_danger_fill, stagger_enter, switch_in,
 };
 
 // ---------------------------------------------------------------------------
@@ -1056,11 +1056,7 @@ impl<S: 'static> AppGrid<S> {
                         .a11y_hidden(true),
                 );
             if app.badge > 0 {
-                let count = if app.badge > 99 {
-                    "99+".to_string()
-                } else {
-                    app.badge.to_string()
-                };
+                let count = count_words(cx, app.badge);
                 face = face.child(
                     row()
                         .key(format!("{}:badge:{count}", keys[i]))

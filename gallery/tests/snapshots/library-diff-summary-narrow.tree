@@ -41,9 +41,8 @@ generic @0,0,460,1100 hov
          button #diff:0 @46,299,368,32 lb="src/billing/price_table.rs, 84 added, 12 removed" tab
           generic @58,307,227.04,16
            text #diff:0:path @58,307,227.04,16 lb="src/billing/price_table.rs" tip="src/billing/price_table.rs"
-            generic @58,307,144.65,16
-             text @58,307,144.65,16 t="src/billing/price_"
-            text @202.65,307,64.29,16 t="table.rs"
+            text @58,307,208.94,16 t="src/billing/price_"
+             text @202.65,307,64.29,16 t="table.rs"
           generic @297.04,307,49.96,16
            text @297.04,307,20.98,16 t="+84"
            text @326.02,307,20.98,16 t="−12"
@@ -56,9 +55,8 @@ generic @0,0,460,1100 hov
          button #diff:1 @46,331,368,32 lb="src/billing/period.rs, 9 added, 9 removed" tab
           generic @58,339,241.03,16
            text #diff:1:path @58,339,241.03,16 lb="src/billing/period.rs" tip="src/billing/period.rs"
-            generic @58,339,104.47,16
-             text @58,339,104.47,16 t="src/billing/p"
-            text @162.47,339,64.29,16 t="eriod.rs"
+            text @58,339,168.76,16 t="src/billing/p"
+             text @162.47,339,64.29,16 t="eriod.rs"
           generic @311.03,339,35.97,16
            text @311.03,339,13.99,16 t="+9"
            text @333.01,339,13.99,16 t="−9"
@@ -71,9 +69,8 @@ generic @0,0,460,1100 hov
          button #diff:2 @46,363,368,32 lb="tests/billing.rs, 40 added, 0 removed" tab
           generic @58,371,234.03,16
            text #diff:2:path @58,371,234.03,16 lb="tests/billing.rs" tip="tests/billing.rs"
-            generic @58,371,64.29,16
-             text @58,371,64.29,16 t="tests/bi"
-            text @122.29,371,64.29,16 t="lling.rs"
+            text @58,371,128.58,16 t="tests/bi"
+             text @122.29,371,64.29,16 t="lling.rs"
           generic @304.03,371,42.97,16
            text @304.03,371,20.98,16 t="+40"
            text @333.01,371,13.99,16 t="−0"

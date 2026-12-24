@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -322,14 +322,14 @@ generic @0,0,1100,900
            text @797.21,716,23.59,16 t="Flat"
           radio #data-theme-variant:2 @855.2,712,90.4,24 lb="Outline" ck=false tab
            text @878.11,716,44.57,16 t="Outline"
-         radiogroup #data-theme-grid @301,752,187.6,32 lb="Grid"
-          radio #data-theme-grid:0 @305,756,59.2,24 lb="Y" ck tab
-           generic #data-theme-grid:pill:0 @305,756,59.2,24
-           text @330.16,760,8.88,16 t="Y"
-          radio #data-theme-grid:1 @365.2,756,59.2,24 lb="Both" ck=false tab
-           text @380.28,760,29.04,16 t="Both"
-          radio #data-theme-grid:2 @425.4,756,59.2,24 lb="None" ck=false tab
-           text @438.68,760,32.65,16 t="None"
+         radiogroup #data-theme-grid @301,752,196,32 lb="Grid"
+          radio #data-theme-grid:0 @305,756,62,24 lb="Y" ck tab
+           generic #data-theme-grid:pill:0 @305,756,62,24
+           text @331.56,760,8.88,16 t="Y"
+          radio #data-theme-grid:1 @368,756,62,24 lb="Both" ck=false tab
+           text @384.48,760,29.04,16 t="Both"
+          radio #data-theme-grid:2 @431,756,62,24 lb="None" ck=false tab
+           text @445.68,760,32.65,16 t="None"
       generic @301,796,758,40
        generic @301,796,758,18
         text @301,796,6.06,18 t="•"

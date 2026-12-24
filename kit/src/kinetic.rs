@@ -17,6 +17,7 @@ use crate::look::{
     tone_color, tone_ink, tone_tint,
 };
 use crate::progress::ProgressBar;
+use crate::scroll_fx::beam_light;
 use crate::tag::Tag;
 
 // ---------------------------------------------------------------------------
@@ -786,8 +787,9 @@ impl GuardrailFunnel {
 // BorderBeamCard (Spotlight Card)
 // ---------------------------------------------------------------------------
 
-/// High-craft spotlight card with luminous top accent beam, icon tile, KPI value,
-/// and tactile spring hover/press response.
+/// A card with a light that runs round its border ([`BorderBeam`](crate::BorderBeam)'s), an
+/// icon tile, a figure and a line or two of words. Under reduced motion the whole border is lit
+/// and stands still.
 pub struct BorderBeamCard<S> {
     key: Key,
     eyebrow: String,
@@ -796,11 +798,12 @@ pub struct BorderBeamCard<S> {
     metric: String,
     glyph: Builtin,
     tone: Tone,
+    playing: bool,
     on_press: Option<Action<S>>,
 }
 
 impl<S: 'static> BorderBeamCard<S> {
-    /// Creates a luminous spotlight border-beam card.
+    /// A card in the colour of `tone`.
     pub fn new(
         key: impl Into<Key>,
         eyebrow: impl Into<String>,
@@ -818,93 +821,89 @@ impl<S: 'static> BorderBeamCard<S> {
             metric: metric.into(),
             glyph,
             tone,
+            playing: true,
             on_press: None,
         }
     }
 
-    /// Called when the spotlight card is clicked.
+    /// Whether the light moves. Stop it while out of sight or once the eye has been drawn.
+    pub fn playing(mut self, on: bool) -> Self {
+        self.playing = on;
+        self
+    }
+
+    /// Called when the card is pressed.
     pub fn on_press(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
         self.on_press = Some(Rc::new(f));
         self
     }
 
-    /// Builds the border-beam spotlight card element.
+    /// Builds it.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
         let colr = tone_color(t, self.tone);
 
-        let mut card = Card::new()
-            .key(self.key)
-            .pad(0.0)
-            // Luminous top beam highlight strip
-            .child(
-                row()
-                    .w_full()
-                    .h(2.5)
-                    .child(el().w(0.0).grow(0.3).h_full().fill(colr.with_alpha(0.15)))
-                    .child(el().w(0.0).grow(1.4).h_full().fill(colr))
-                    .child(el().w(0.0).grow(0.3).h_full().fill(colr.with_alpha(0.15))),
-            )
-            .child(
-                col()
-                    .w_full()
-                    .pad(t.spacing.s4)
-                    .gap(t.spacing.s2)
-                    .child(
-                        row()
-                            .w_full()
-                            .align(Align::Center)
-                            .gap(t.spacing.s2)
-                            .child(
-                                row()
-                                    .size(28.0, 28.0)
-                                    .shrink(0.0)
-                                    .center()
-                                    .radius(t.radii.small)
-                                    .fill(tone_tint(t, self.tone))
-                                    .child(
-                                        icon(self.glyph)
-                                            .size(14.0)
-                                            .color(tone_ink(t, self.tone))
-                                            .into(),
-                                    ),
-                            )
-                            .child(
-                                text(self.eyebrow)
-                                    .font_size(t.text.xs.size)
-                                    .weight(t.text.weight.semibold)
-                                    .color(tone_ink(t, self.tone))
-                                    .grow(1.0),
-                            )
-                            .child(
-                                text(self.metric)
-                                    .family(Family::Mono)
-                                    .font_size(t.text.sm.size)
-                                    .weight(t.text.weight.bold)
-                                    .color(c.text_strong),
-                            ),
-                    )
-                    .child(
-                        text(self.title.clone())
-                            .font_size(t.text.sm.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong),
-                    )
-                    .child(
-                        text(self.body)
-                            .font_size(t.text.xs.size)
-                            .color(c.text_muted),
-                    ),
-            );
+        let mut card = Card::new().key(self.key).pad(0.0).child(
+            col()
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(t.spacing.s2)
+                .child(
+                    row()
+                        .w_full()
+                        .align(Align::Center)
+                        .gap(t.spacing.s2)
+                        .child(
+                            row()
+                                .size(28.0, 28.0)
+                                .shrink(0.0)
+                                .center()
+                                .radius(t.radii.small)
+                                .fill(tone_tint(t, self.tone))
+                                .child(
+                                    icon(self.glyph)
+                                        .size(14.0)
+                                        .color(tone_ink(t, self.tone))
+                                        .into(),
+                                ),
+                        )
+                        .child(
+                            text(self.eyebrow)
+                                .font_size(t.text.xs.size)
+                                .weight(t.text.weight.semibold)
+                                .color(tone_ink(t, self.tone))
+                                .grow(1.0),
+                        )
+                        .child(
+                            text(self.metric)
+                                .family(Family::Mono)
+                                .font_size(t.text.sm.size)
+                                .weight(t.text.weight.bold)
+                                .color(c.text_strong),
+                        ),
+                )
+                .child(
+                    text(self.title.clone())
+                        .font_size(t.text.sm.size)
+                        .weight(t.text.weight.semibold)
+                        .color(c.text_strong),
+                )
+                .child(
+                    text(self.body)
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted),
+                ),
+        );
         if let Some(cb) = self.on_press {
             card = card.on_press(self.title.clone(), move |s, a| cb(s, a));
         }
         card.build(cx)
             .gap(0.0)
-            .clip()
-            .border(1.0, colr.with_alpha(0.38))
-            .hover_border(colr)
+            .radius(t.radii.large)
+            .border(1.0, colr.with_alpha(0.25))
+            .hover_border(colr.with_alpha(0.6))
+            .child(beam_light(cx, self.tone, t.radii.large, self.playing))
     }
 }
 

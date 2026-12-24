@@ -312,7 +312,7 @@ impl<S: 'static> PhoneField<S> {
             .map_or_else(String::new, |c| format!("{} +{}", c.id, c.dial));
         let nest = crate::look::Inset::of(t);
         let trigger = row()
-            .h(size.height() - 2.0 * nest.gap)
+            .h(size.resolved_height(t) - 2.0 * nest.gap)
             .align(Align::Center)
             .gap(t.spacing.s1)
             .pad_xy(t.spacing.s2, 0.0)

@@ -432,7 +432,7 @@ pub use diff_view::{Diff, DiffLabels};
 pub use disclosure::{Disclosure, DisclosureSize};
 pub use dissolves::{
     Dissolve, DissolveWay, LetterBackdrop, LetterKind, LiveBackdrop, LiveKind, PictureFx,
-    PictureLook,
+    PictureLook, PlasmaBar, PlasmaKind,
 };
 pub use divider::Divider;
 pub use dock::{Dock, DockItem};
@@ -835,7 +835,7 @@ pub mod primitives {
     pub use crate::disclosure::{Disclosure, DisclosureSize};
     pub use crate::dissolves::{
         Dissolve, DissolveWay, LetterBackdrop, LetterKind, LiveBackdrop, LiveKind, PictureFx,
-        PictureLook,
+        PictureLook, PlasmaBar, PlasmaKind,
     };
     pub use crate::divider::Divider;
     pub use crate::dock::{Dock, DockItem};

@@ -91,6 +91,19 @@ impl<S: 'static> BorderBeam<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let radius = self.radius.unwrap_or(t.radii.large);
+        let light = self.light(cx, radius);
+        col()
+            .key(self.key)
+            .radius(radius)
+            .fill(t.colors.raised)
+            .border(1.0, t.colors.line)
+            .child(self.content)
+            .child(light)
+    }
+
+    /// The light alone, over a box with a line of one pixel and corners of `radius`.
+    fn light(&self, cx: &Cx, radius: f32) -> El<S> {
+        let t = cx.theme();
         let ink = tone_color(t, self.tone);
         let other = ink.mix(t.colors.success, 0.7);
         let glow = if self.style == BeamStyle::Glow {
@@ -104,37 +117,38 @@ impl<S: 'static> BorderBeam<S> {
         } else {
             0.0
         };
-        col()
-            .key(self.key)
-            .radius(radius)
-            .fill(t.colors.raised)
-            .border(1.0, t.colors.line)
-            .child(self.content)
-            .child(
-                shader(&BEAM_SHADER)
-                    .shader_values([
-                        ink.r,
-                        ink.g,
-                        ink.b,
-                        radius,
-                        other.r,
-                        other.g,
-                        other.b,
-                        self.width,
-                        self.period,
-                        glow,
-                        still,
-                    ])
-                    .shader_plays(self.playing)
-                    .absolute()
-                    .left(-1.0)
-                    .top(-1.0)
-                    .right(-1.0)
-                    .bottom(-1.0)
-                    .ignore_pointer()
-                    .a11y_hidden(true),
-            )
+        shader(&BEAM_SHADER)
+            .shader_values([
+                ink.r,
+                ink.g,
+                ink.b,
+                radius,
+                other.r,
+                other.g,
+                other.b,
+                self.width,
+                self.period,
+                glow,
+                still,
+            ])
+            .shader_plays(self.playing)
+            .absolute()
+            .left(-1.0)
+            .top(-1.0)
+            .right(-1.0)
+            .bottom(-1.0)
+            .ignore_pointer()
+            .a11y_hidden(true)
     }
+}
+
+/// The light of a [`BorderBeam`] of `tone` that runs round a box the caller draws, with a line
+/// of one pixel and corners of `radius`.
+pub(crate) fn beam_light<S: 'static>(cx: &Cx, tone: Tone, radius: f32, playing: bool) -> El<S> {
+    BorderBeam::new("", el())
+        .tone(tone)
+        .playing(playing)
+        .light(cx, radius)
 }
 
 /// Words laid faintly across the whole of a box, again and again: "Draft", a reader's address.

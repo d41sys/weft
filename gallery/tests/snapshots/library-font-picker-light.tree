@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -277,31 +277,33 @@ generic @0,0,1100,900
         image #font-picker-list:code:header:chevron @313,328,14,14 deco
         text @335,327,712,16 t="Code"
        generic #font-picker-list:code:wrap @301,353,758,0
- dialog #fonts:popup @301,279,280,258 lb="Font" ovl side="bottom"
-  generic @305,283,272,250
-   generic #fonts:search-box @305,283,272,32
-    generic @309,287,24,24
-     image @314,292,14,14 deco
-    textbox #fonts:search @335,284,238,30 lb="Search fonts" v="" ph="Search fonts" foc tab sc=0,0,0,0 end
-   listbox #fonts:list @305,319,272,214 lb="Font" sc=0,0,0,0 end
-    heading @305,319,272,23 t="Recent"
-    option #fonts:font:Serif @305,342,272,28 lb="Serif"
-     generic @315,348,16,16
-     text @339,348,228,16 t="Serif"
-    heading @305,370,272,23 t="All fonts"
-    option #fonts:font:System @305,393,272,28 lb="System"
-     generic @315,399,16,16
-      image @316,400,14,14 deco
-     text @339,399,228,16 t="System"
-    option #fonts:font:Rounded @305,421,272,28 lb="Rounded"
-     generic @315,427,16,16
-     text @339,427,228,16 t="Rounded"
-    option #fonts:font:Monospace @305,449,272,28 lb="Monospace"
-     generic @315,455,16,16
-     text @339,455,228,16 t="Monospace"
-    option #fonts:font:Handwritten @305,477,272,28 lb="Handwritten"
-     generic @315,483,16,16
-     text @339,483,228,16 t="Handwritten"
-    option #fonts:font:Display @305,505,272,28 lb="Display"
-     generic @315,511,16,16
-     text @339,511,228,16 t="Display"
+ dialog #fonts:popup @301,279,280,263 lb="Font" ovl side="bottom"
+  generic @305,283,272,255
+   generic @305,283,272,37
+    generic #fonts:search-box @305,283,272,32
+     generic #fonts:search-icon @309,287,24,24
+      image @314,292,14,14 deco
+     textbox #fonts:search @335,287,238,24 lb="Search fonts" v="" ph="Search fonts" foc tab sc=0,0,0,0 end
+    generic @305,319,272,1
+   listbox #fonts:list @305,324,272,214 lb="Font" sc=0,0,0,0 end
+    heading @305,324,272,23 t="Recent"
+    option #fonts:font:Serif @305,347,272,28 lb="Serif"
+     generic @315,353,16,16
+     text @339,353,228,16 t="Serif"
+    heading @305,375,272,23 t="All fonts"
+    option #fonts:font:System @305,398,272,28 lb="System"
+     generic @315,404,16,16
+      image @316,405,14,14 deco
+     text @339,404,228,16 t="System"
+    option #fonts:font:Rounded @305,426,272,28 lb="Rounded"
+     generic @315,432,16,16
+     text @339,432,228,16 t="Rounded"
+    option #fonts:font:Monospace @305,454,272,28 lb="Monospace"
+     generic @315,460,16,16
+     text @339,460,228,16 t="Monospace"
+    option #fonts:font:Handwritten @305,482,272,28 lb="Handwritten"
+     generic @315,488,16,16
+     text @339,488,228,16 t="Handwritten"
+    option #fonts:font:Display @305,510,272,28 lb="Display"
+     generic @315,516,16,16
+     text @339,516,228,16 t="Display"

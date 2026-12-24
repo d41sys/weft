@@ -784,6 +784,8 @@ pub(crate) struct Props {
     pub on_link: Option<LinkHandler>,
     /// A text whose last child is the element at the end of its last line (see `El::trailing`).
     pub trailing: bool,
+    /// That element follows the last letter, instead of standing at the end of the box.
+    pub trailing_close: bool,
     pub on_link_hover: Option<LinkHoverHandler>,
     pub scroll: ScrollProps,
     pub on_scroll: Option<ScrollHandler>,
@@ -1009,6 +1011,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             link: None,
             on_link: None,
             trailing: false,
+            trailing_close: false,
             on_link_hover: None,
             scroll: ScrollProps::default(),
             on_scroll: None,

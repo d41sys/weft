@@ -259,7 +259,7 @@ impl<S: 'static> IconSwapButton<S> {
             press,
         )
         .pad_xy(0.0, 0.0)
-        .w(size.height());
+        .w(size.resolved_height(cx.theme()));
         if self.name.is_some() {
             b = b.checked(self.index > 0);
         }
@@ -519,7 +519,7 @@ impl<S: 'static> RefreshButton<S> {
             press,
         )
         .pad_xy(0.0, 0.0)
-        .w(size.height())
+        .w(size.resolved_height(cx.theme()))
         .busy(self.busy);
         if self.busy {
             // One more round is asked for as each one ends.

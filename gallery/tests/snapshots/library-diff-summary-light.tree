@@ -2,7 +2,7 @@ generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -474,9 +474,8 @@ generic @0,0,1100,900 hov
          button #diff:0 @306,299,510,32 lb="src/billing/price_table.rs, 84 added, 12 removed" tab
           generic @318,307,369.04,16
            text #diff:0:path @318,307,369.04,16 lb="src/billing/price_table.rs" tip="src/billing/price_table.rs"
-            generic @318,307,144.65,16
-             text @318,307,144.65,16 t="src/billing/price_"
-            text @462.65,307,64.29,16 t="table.rs"
+            text @318,307,208.94,16 t="src/billing/price_"
+             text @462.65,307,64.29,16 t="table.rs"
           generic @699.04,307,49.96,16
            text @699.04,307,20.98,16 t="+84"
            text @728.02,307,20.98,16 t="−12"
@@ -489,9 +488,8 @@ generic @0,0,1100,900 hov
          button #diff:1 @306,331,510,32 lb="src/billing/period.rs, 9 added, 9 removed" tab
           generic @318,339,383.03,16
            text #diff:1:path @318,339,383.03,16 lb="src/billing/period.rs" tip="src/billing/period.rs"
-            generic @318,339,104.47,16
-             text @318,339,104.47,16 t="src/billing/p"
-            text @422.47,339,64.29,16 t="eriod.rs"
+            text @318,339,168.76,16 t="src/billing/p"
+             text @422.47,339,64.29,16 t="eriod.rs"
           generic @713.03,339,35.97,16
            text @713.03,339,13.99,16 t="+9"
            text @735.01,339,13.99,16 t="−9"
@@ -504,9 +502,8 @@ generic @0,0,1100,900 hov
          button #diff:2 @306,363,510,32 lb="tests/billing.rs, 40 added, 0 removed" tab
           generic @318,371,376.03,16
            text #diff:2:path @318,371,376.03,16 lb="tests/billing.rs" tip="tests/billing.rs"
-            generic @318,371,64.29,16
-             text @318,371,64.29,16 t="tests/bi"
-            text @382.29,371,64.29,16 t="lling.rs"
+            text @318,371,128.58,16 t="tests/bi"
+             text @382.29,371,64.29,16 t="lling.rs"
           generic @706.03,371,42.97,16
            text @706.03,371,20.98,16 t="+40"
            text @735.01,371,13.99,16 t="−0"

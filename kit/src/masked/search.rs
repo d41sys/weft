@@ -102,7 +102,7 @@ impl<S: 'static> ExpandingSearch<S> {
         let button_key = format!("{key}:open");
         let field_key = format!("{key}:input");
         let size = InputSize::Medium;
-        let side = size.height();
+        let side = size.resolved_height(t);
         let open = self.model.open;
         let slot = row()
             .key(key.clone())

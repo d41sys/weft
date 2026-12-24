@@ -7,8 +7,8 @@ use std::sync::LazyLock;
 
 use weft::motion::Motion;
 use weft::{
-    Act, Align, Color, ColorExt, Cursor, Cx, DragPhase, El, ImageFit, Key, KeyEvent, Picture, Role,
-    Shader, Theme, Transition, col, el, image, row, shader, text,
+    Act, Align, BlendMode, Color, ColorExt, Cursor, Cx, DragPhase, El, ImageFit, Key, KeyEvent,
+    Picture, Role, Shader, Theme, Transition, col, el, image, row, shader, text,
 };
 
 use crate::look::{Action, popover_enter, popover_exit, pressable, quick, scaled, snappy};
@@ -184,7 +184,7 @@ impl<S: 'static> CursorSpotlight<S> {
         let (x, y) = self.spot.at.unwrap_or((-r * 2.0, -r * 2.0));
         // A light, not a tint of the accent, which may be dark.
         let tint = Color::WHITE;
-        let strength = if t.scheme.is_dark() { 0.1 } else { 0.9 };
+        let strength = if t.scheme.is_dark() { 0.1 } else { 0.6 };
         follow(area, self.get, 4.0).child(self.content).child(
             layer().clip().radius(t.radii.large).child(
                 el().absolute()
@@ -195,6 +195,12 @@ impl<S: 'static> CursorSpotlight<S> {
                     .translate(x - r, y - r)
                     .opacity(if on { 1.0 } else { 0.0 })
                     .animate(Motion::ease(0.1))
+                    // Light falls on what is pale and leaves the ink of the words as it is.
+                    .blend(if t.scheme.is_dark() {
+                        BlendMode::Normal
+                    } else {
+                        BlendMode::Overlay
+                    })
                     .radial_circle_gradient([
                         (0.0, tint.with_alpha(strength)),
                         (0.7, tint.with_alpha(0.0)),

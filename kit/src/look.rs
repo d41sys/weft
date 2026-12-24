@@ -848,9 +848,16 @@ pub(crate) fn ink_on_fill(fill: Color) -> Color {
     }
 }
 
-/// A count as a badge writes it: the number, or `99+` past 99.
-pub(crate) fn count_words(n: u32) -> String {
-    if n > 99 { "99+".into() } else { n.to_string() }
+/// A count as a badge writes it, in the digits of the window's language: the number, or `99+`
+/// past 99.
+pub(crate) fn count_words(cx: &Cx, n: u32) -> String {
+    let words = cx.number(f64::from(n.min(99)), 0);
+    if n > 99 { format!("{words}+") } else { words }
+}
+
+/// "+3": how many more there are than are shown, in the digits of the window's language.
+pub(crate) fn more_words(cx: &Cx, n: usize) -> String {
+    format!("+{}", cx.number(n as f64, 0))
 }
 
 /// High-contrast solid danger fill preserving `>= 4.5:1` WCAG 2.1 AA contrast with

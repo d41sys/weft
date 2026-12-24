@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -212,30 +212,30 @@ generic @0,0,1100,900
       generic @301,259,758,66
        generic @301,259,758,66
         generic @301,259,758,36
-         button #undo-archive @301,259,102.75,36 lb="Undo" tab
-          generic @317,267,70.75,20
+         button #undo-archive @301,259,93.16,36 lb="Undo" tab
+          generic #undo-archive:faces @317,267,61.16,20
            generic #undo-archive:face:0 @317,262,70.75,20
             generic @317,264,70.75,16
              image @317,264,16,16 deco
              text @341,264,46.75,16 t="Archive"
-           generic #undo-archive:face:1 @321.79,267,61.16,20
-            generic @321.79,267,61.16,20
-             generic @321.79,267,20,20
-              image #undo-archive:ring:1 @321.79,267,20,20
-              text @328.45,271,6.68,12 t="4"
-             text @349.79,269,33.16,16 t="Undo"
-         button #undo-delete @419.75,259,129.83,36 lb="Undo" tab
-          generic @435.75,267,97.83,20
-           generic #undo-delete:face:0 @435.75,262,97.83,20
-            generic @435.75,264,97.83,16
-             image @435.75,264,16,16 deco
-             text @459.75,264,73.83,16 t="Delete draft"
-           generic #undo-delete:face:1 @454.08,267,61.16,20
-            generic @454.08,267,61.16,20
-             generic @454.08,267,20,20
-              image #undo-delete:ring:1 @454.08,267,20,20
-              text @460.74,271,6.68,12 t="2"
-             text @482.08,269,33.16,16 t="Undo"
+           generic #undo-archive:face:1 @317,267,61.16,20
+            generic @317,267,61.16,20
+             generic @317,267,20,20
+              image #undo-archive:ring:1 @317,267,20,20
+              text @323.66,271,6.68,12 t="4"
+             text @345,269,33.16,16 t="Undo"
+         button #undo-delete @410.16,259,93.16,36 lb="Undo" tab
+          generic #undo-delete:faces @426.16,267,61.16,20
+           generic #undo-delete:face:0 @426.16,262,97.83,20
+            generic @426.16,264,97.83,16
+             image @426.16,264,16,16 deco
+             text @450.16,264,73.83,16 t="Delete draft"
+           generic #undo-delete:face:1 @426.16,267,61.16,20
+            generic @426.16,267,61.16,20
+             generic @426.16,267,20,20
+              image #undo-delete:ring:1 @426.16,267,20,20
+              text @432.82,271,6.68,12 t="2"
+             text @454.16,269,33.16,16 t="Undo"
         text #undo-button-note @301,307,758,18 t="Draft deleted"
       generic #undo-button-main:code @301,337,758,36
        button #undo-button-main:code:header @301,337,758,36 lb="Code" tab

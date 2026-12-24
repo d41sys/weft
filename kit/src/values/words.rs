@@ -479,14 +479,15 @@ impl MiddleTruncate {
             .dir(weft::Direction::Ltr)
             // A head with no room left for its own dots is cut, never drawn over the tail.
             .clip()
+            // The end comes right after the dots, wherever the line is cut.
             .child(
-                row()
+                piece(head)
+                    .max_lines(1)
                     .min_w(0.0)
                     .shrink(1.0)
-                    .clip()
-                    .child(piece(head).max_lines(1).min_w(0.0)),
+                    .trailing(piece(tail))
+                    .trailing_close(),
             )
-            .child(piece(tail).shrink(0.0))
     }
 }
 

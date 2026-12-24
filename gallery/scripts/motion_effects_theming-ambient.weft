@@ -166,6 +166,8 @@ settle
 press nav:/effects/shader-studio
 settle
 expect page-shader-studio w > 600
+press shader-studio-demo:play
+settle
 expect shader-studio-readout text = "Phase 35%, frost on"
 press shader-studio-demo:frost
 settle

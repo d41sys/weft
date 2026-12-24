@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -276,12 +276,12 @@ generic @0,0,1100,900
        generic @301,277,758,258
         generic @301,277,758,228
          generic @301,277,758,36
-          radiogroup #gantt-zoom @301,277,189.8,36 lb="Zoom"
-           radio #gantt-zoom:0 @305,281,90.4,28 lb="Fit" ck tab
-            generic #gantt-zoom:pill:0 @305,281,90.4,28
-            text @342.16,287,16.09,16 t="Fit"
-           radio #gantt-zoom:1 @396.4,281,90.4,28 lb="Expanded" ck=false tab
-            text @410.85,287,61.49,16 t="Expanded"
+          radiogroup #gantt-zoom @301,277,191,36 lb="Zoom"
+           radio #gantt-zoom:0 @305,281,91,28 lb="Fit" ck tab
+            generic #gantt-zoom:pill:0 @305,281,91,28
+            text @342.46,287,16.09,16 t="Fit"
+           radio #gantt-zoom:1 @397,281,91,28 lb="Expanded" ck=false tab
+            text @411.75,287,61.49,16 t="Expanded"
          region #gantt-chart-demo @301,325,758,180 lb="Project roadmap"
           generic @302,326,756,178
            generic @302,326,756,30

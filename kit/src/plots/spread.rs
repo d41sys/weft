@@ -8,6 +8,7 @@ use super::board::{
 use super::stats::{bins_of, density, five_numbers, quantile, sorted, span};
 use crate::chart_parts::LegendEntry;
 use crate::data_theme::DataTheme;
+use crate::data_theme::run_along;
 use crate::look::{draw_in, gentle, mark_in};
 
 /// A named sample: everything that was measured in one group.
@@ -134,10 +135,9 @@ impl<S: 'static> Histogram<S> {
                     .pad_xy(0.5, 0.0)
                     .animate(gentle(t))
                     .child(
-                        el().w_full()
-                            .h_full()
+                        theme
+                            .bar(t, el().w_full().h_full(), color, 0.0)
                             .radius(2.0_f32.min(h * 0.5))
-                            .fill(color)
                             .opacity(if lit || self.common.active.is_none() {
                                 1.0
                             } else {
@@ -276,7 +276,10 @@ impl<S: 'static> DensityPlot<S> {
                     under.push(Point::new(WIDE, height));
                     under.push(Point::new(0.0, height));
                     board.drawn(closed(&under), |p| {
-                        p.path_fill(color.with_alpha(0.16))
+                        theme
+                            .shape(p, color.with_alpha(0.4), |from, to| {
+                                run_along(180.0, (0.0, from), (1.0, to.with_alpha(0.03)))
+                            })
                             .opacity(dim)
                             .animate(gentle(t))
                             .enter(mark_in(t, i, 0.0, 6.0))
@@ -400,7 +403,10 @@ impl<S: 'static> BoxPlot<S> {
                         .top(y(five.q3))
                         .size(BOX, (y(five.q1) - y(five.q3)).max(2.0))
                         .radius(t.radii.small)
-                        .fill(color.with_alpha(0.2))
+                        .linear_gradient(
+                            180.0,
+                            [(0.0, color.with_alpha(0.42)), (1.0, color.with_alpha(0.1))],
+                        )
                         .border(1.5, color),
                 )
                 .child(
@@ -509,7 +515,11 @@ impl<S: 'static> ViolinPlot<S> {
                             .left(0.0)
                             .top(0.0)
                             .size(body, height)
-                            .path_fill(color.with_alpha(0.22))
+                            .path_fill_gradient(run_along(
+                                180.0,
+                                (0.0, color.with_alpha(0.42)),
+                                (1.0, color.with_alpha(0.1)),
+                            ))
                             .path_stroke(color, 1.5)
                             .stroke_join(Join::Round),
                     )
@@ -759,10 +769,14 @@ impl<S: 'static> RidgePlot<S> {
             under.push(Point::new(0.0, floor));
             let lit = self.common.active == Some(i);
             // Opaque, so a hill hides the feet of the one behind it.
-            let fill = c.page.mix(color, if lit { 0.55 } else { 0.3 });
+            let fill = c.page.mix(color, if lit { 0.8 } else { 0.5 });
             board.drawn(closed(&under), |p| {
                 p.key(format!("{}:hill:{i}", self.common.key))
-                    .path_fill(fill)
+                    .path_fill_gradient(run_along(
+                        180.0,
+                        ((floor - step * self.overlap) / height, fill),
+                        (floor / height, c.page.mix(color, 0.06)),
+                    ))
                     .animate(gentle(t))
                     .enter(mark_in(t, i, 0.0, 8.0))
             });

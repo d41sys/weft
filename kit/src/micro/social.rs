@@ -12,7 +12,9 @@ use super::{Cross, PulseModel, RestModel, face_button, faces, pulse, reach_cover
 use crate::RollingText;
 use crate::button::{ButtonSize, ButtonVariant, skin};
 use crate::choice::Tone;
-use crate::look::{Action, Handler, Inset, pop_spring, quick, scaled, tone_ink, tone_tint};
+use crate::look::{
+    Action, Handler, Inset, more_words, pop_spring, quick, scaled, tone_ink, tone_tint,
+};
 
 /// A count in few characters: the value, how many decimals it is written with, and the step it
 /// is in (0 as it is, 1 thousands, 2 millions).
@@ -116,7 +118,7 @@ impl<S: 'static> ClapButton<S> {
         let c = &t.colors;
         let k = self.key.as_str().to_string();
         let size = ButtonSize::Large;
-        let side = size.height();
+        let side = size.resolved_height(t);
         let burst = self.model.burst();
         let given = self.mine > 0;
         let full = self.mine >= self.max;
@@ -183,7 +185,7 @@ impl<S: 'static> ClapButton<S> {
                             .radius(t.radii.pill)
                             .fill(c.accent)
                             .child(
-                                text(format!("+{more}"))
+                                text(more_words(cx, more as usize))
                                     .font_size(t.text.xs.size)
                                     .weight(t.text.weight.semibold)
                                     .color(c.on_accent)
@@ -556,7 +558,7 @@ impl<S: 'static> VoteButtons<S> {
         let k = self.key.as_str().to_string();
         let inset = Inset::control(t, true);
         let size = ButtonSize::Compact;
-        let side = size.height();
+        let side = size.resolved_height(t);
         let vote = self.vote;
         let change = self.change;
         let button = |part: &str, name: String, glyph: Builtin, mine: Vote, tone: Tone| {

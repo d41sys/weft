@@ -200,7 +200,7 @@ impl<S: 'static> SegmentTrack<S> {
         } else {
             nest.pad(1.0)
         };
-        let cell_h = nest.inner(self.size.height());
+        let cell_h = nest.inner(self.size.resolved_height(t));
         let accent = self.tone.map_or(c.accent, |tone| tone_color(t, tone));
         let (track_fill, track_border) = match self.variant {
             SegmentedVariant::Track | SegmentedVariant::Pill | SegmentedVariant::Accent => {
@@ -238,7 +238,9 @@ impl<S: 'static> SegmentTrack<S> {
             .role(self.role)
             .label(self.label)
             .vertical(vertical)
-            .shrink(0.0)
+            // In a room too narrow for its words the track gives way, and they end in "…".
+            .shrink(1.0)
+            .min_w(0.0)
             .pad(pad)
             .gap(gap)
             .fill(track_fill)
@@ -265,8 +267,24 @@ impl<S: 'static> SegmentTrack<S> {
             self.segments
                 .iter()
                 .map(|s| {
-                    s.label.chars().count() as f32 * text_size * 0.6
-                        + if s.glyph.is_some() { 20.0 } else { 0.0 }
+                    let even = s.label.chars().count() as f32 * text_size * 0.6;
+                    // Wide letters need more than an even share: none is cut while there is room.
+                    let words = cx
+                        .measure_text(
+                            &s.label,
+                            text_size,
+                            t.text.weight.semibold,
+                            weft::Family::default(),
+                            None,
+                        )
+                        .width
+                        .ceil();
+                    even.max(words)
+                        + if s.glyph.is_some() {
+                            glyph_size.max(14.0) + 6.0
+                        } else {
+                            0.0
+                        }
                         + 28.0
                 })
                 .fold(56.0_f32, f32::max)
@@ -347,9 +365,9 @@ impl<S: 'static> SegmentTrack<S> {
             if vertical {
                 cell = cell.w_full();
             } else if let Some(w) = min_w {
-                cell = cell.min_w(w).w(0.0).grow(1.0);
+                cell = cell.w(w).min_w(0.0).shrink(1.0).grow(1.0);
             } else {
-                cell = cell.shrink(0.0);
+                cell = cell.shrink(1.0).min_w(0.0);
             }
             if let Some(lead) = seg.lead {
                 cell = cell.child(lead);
@@ -379,13 +397,8 @@ impl<S: 'static> SegmentTrack<S> {
                         t.text.weight.medium
                     })
                     .color(ink);
-                // Stacked, words longer than the track end in "…"; side by side the track is as
-                // wide as they are.
-                cell = cell.child(if vertical {
-                    words.max_lines(1).grow(1.0).min_w(0.0)
-                } else {
-                    words.wrap(false)
-                });
+                let words = words.max_lines(1).min_w(0.0);
+                cell = cell.child(if vertical { words.grow(1.0) } else { words });
             }
             if let Some(trail) = seg.trail {
                 cell = cell.child(trail);

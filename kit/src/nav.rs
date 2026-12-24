@@ -432,6 +432,7 @@ impl<S: 'static> Ctx<'_, S> {
             .focusable(true)
             .selected(here)
             .chosen(here)
+            .quiet(!here)
             .highlighted(here && solid)
             .indent(indent)
             .disabled(item.disabled)
@@ -440,7 +441,7 @@ impl<S: 'static> Ctx<'_, S> {
             row = row.icon(g);
         }
         if let Some(n) = item.badge.filter(|n| *n > 0) {
-            row = row.tag(count_words(n));
+            row = row.tag(count_words(cx, n));
         }
         let mut r = row
             .build(cx)

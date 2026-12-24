@@ -97,7 +97,7 @@ impl Default for Ambient {
             studio_phase: 0.35,
             studio_intensity: 1.0,
             studio_frost: true,
-            studio_playing: false,
+            studio_playing: true,
             studio_copied: false,
             swatch: ShaderPreset::Mercury,
         }

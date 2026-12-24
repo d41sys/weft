@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -194,22 +194,22 @@ generic @0,0,1100,900
       generic @301,259,758,318
        generic @301,259,758,318
         generic @301,259,758,76
-         radiogroup #flex-axis @301,259,158.6,32 lb="Axis"
-          radio #flex-axis:0 @305,263,74.8,24 lb="Row" ck tab
-           generic #flex-axis:pill:0 @305,263,74.8,24
-           text @329.05,267,26.7,16 t="Row"
-          radio #flex-axis:1 @380.8,263,74.8,24 lb="Column" ck=false tab
-           text @394.46,267,47.47,16 t="Column"
-         radiogroup #flex-horizontal @471.6,259,341.4,32 lb="Horizontal"
-          radio #flex-horizontal:0 @475.6,263,82.6,24 lb="Start" ck=false tab
-           text @501.55,267,30.7,16 t="Start"
-          radio #flex-horizontal:1 @559.2,263,82.6,24 lb="Center" ck=false tab
-           text @579.51,267,41.99,16 t="Center"
-          radio #flex-horizontal:2 @642.8,263,82.6,24 lb="End" ck=false tab
-           text @672.3,267,23.6,16 t="End"
-          radio #flex-horizontal:3 @726.4,263,82.6,24 lb="Between" ck tab
-           generic #flex-horizontal:pill:3 @726.4,263,82.6,24
-           text @740.31,267,54.78,16 t="Between"
+         radiogroup #flex-axis @301,259,163,32 lb="Axis"
+          radio #flex-axis:0 @305,263,77,24 lb="Row" ck tab
+           generic #flex-axis:pill:0 @305,263,77,24
+           text @330.15,267,26.7,16 t="Row"
+          radio #flex-axis:1 @383,263,77,24 lb="Column" ck=false tab
+           text @397.76,267,47.47,16 t="Column"
+         radiogroup #flex-horizontal @476,259,343,32 lb="Horizontal"
+          radio #flex-horizontal:0 @480,263,83,24 lb="Start" ck=false tab
+           text @506.15,267,30.7,16 t="Start"
+          radio #flex-horizontal:1 @564,263,83,24 lb="Center" ck=false tab
+           text @584.51,267,41.99,16 t="Center"
+          radio #flex-horizontal:2 @648,263,83,24 lb="End" ck=false tab
+           text @677.7,267,23.6,16 t="End"
+          radio #flex-horizontal:3 @732,263,83,24 lb="Between" ck tab
+           generic #flex-horizontal:pill:3 @732,263,83,24
+           text @746.11,267,54.78,16 t="Between"
          radiogroup #flex-vertical @301,303,341.4,32 lb="Vertical"
           radio #flex-vertical:0 @305,307,82.6,24 lb="Start" ck=false tab
            text @330.95,311,30.7,16 t="Start"

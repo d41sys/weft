@@ -1305,7 +1305,7 @@ impl<S: 'static> ConversationItem<S> {
         );
         if self.unread > 0 {
             bot_row = bot_row.child(
-                Tag::new(count_words(self.unread))
+                Tag::new(count_words(cx, self.unread))
                     .tone(Tone::Accent)
                     .build(cx),
             );

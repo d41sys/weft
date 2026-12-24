@@ -991,14 +991,14 @@ pub fn border_beam_card(s: &App, cx: &Cx) -> El<App> {
                     [readout(cx, "border-beam-card-note", st.beam_note.clone())],
                 ),
             )
-            .description("A luminous beam along the top edge, an icon tile and a figure.")
+            .description("A light that runs round the border, an icon tile and a figure.")
             .code(
                 r#"BorderBeamCard::new("speed", "Speed", "Frame time", "Median over the last hour.",
     "4.2 ms", Builtin::Zap, Tone::Accent)
     .on_press(|s: &mut App, a| open_speed(s, a))
     .build(cx)"#,
             )
-            .note("It springs on hover and press."),
+            .note("The light runs on the renderer's clock, so the app does no work while it moves; under reduced motion the whole border is lit and stands still."),
         )
         .build(s, cx)
 }

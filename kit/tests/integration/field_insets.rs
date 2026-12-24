@@ -426,13 +426,30 @@ fn text_starts_where_a_plain_field_starts_it() {
             along(text, f, rtl).0
         };
         let plain = start(&mut rt, "plain");
-        for frame in ["dp:field", "clear", "sel", "cb", "num"] {
+        for frame in ["clear", "sel", "cb", "num"] {
             let here = start(&mut rt, frame);
             assert!(
                 (here - plain).abs() < 0.5,
                 "rtl={rtl}, {frame}: the text starts {here} in, a plain field's {plain}"
             );
         }
+    }
+}
+
+/// With no picture before them, the first segment of a date sits as far from the start of the
+/// field as from its top and bottom.
+#[test]
+fn a_date_with_no_picture_starts_at_the_inset() {
+    for rtl in [false, true] {
+        let mut rt = runtime(rtl);
+        rt.frame();
+        let f = rect(&mut rt, "dp:field");
+        let seg = rect(&mut rt, "dp:seg:0");
+        let (top, start) = (seg.y - f.y, along(seg, f, rtl).0);
+        assert!(
+            (top - start).abs() < 0.5,
+            "rtl={rtl}: {top} from the top, {start} from the start"
+        );
     }
 }
 

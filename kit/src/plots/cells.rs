@@ -282,11 +282,12 @@ impl<S: 'static> BarRace<S> {
                     .animate(slip_spring())
                     // The bar alone steps back: its words stay readable.
                     .child(eased_width(
-                        el().w_frac(share.max(0.004))
+                        theme
+                            .bar(t, el(), c.raised.mix(color, self.common.dim(*place)), 90.0)
+                            .w_frac(share.max(0.004))
                             .shrink(0.0)
                             .h(high)
-                            .radius(t.radii.small.min(high * 0.5))
-                            .fill(c.raised.mix(color, self.common.dim(*place))),
+                            .radius(t.radii.small.min(high * 0.5)),
                     ))
                     .child(
                         text(bar.name.clone())
@@ -414,18 +415,17 @@ impl<S: 'static> DotMatrix<S> {
             let first = at;
             for _ in 0..*count {
                 let (x, y) = (at / self.down, at % self.down);
-                board.layer(
-                    el().absolute()
-                        .start_frac((x as f32 + 0.5) / self.across as f32)
-                        .margin_start(-size * 0.5)
-                        .top((y as f32 + 0.5) * step - size * 0.5)
-                        .size(size, size)
-                        .radius(size * 0.5)
-                        .fill(color)
-                        .opacity(self.common.dim(i))
-                        .animate(gentle(t))
-                        .enter(mark_in(t, x, 0.0, 4.0)),
-                );
+                let dot = el()
+                    .absolute()
+                    .start_frac((x as f32 + 0.5) / self.across as f32)
+                    .margin_start(-size * 0.5)
+                    .top((y as f32 + 0.5) * step - size * 0.5)
+                    .size(size, size)
+                    .radius(size * 0.5)
+                    .opacity(self.common.dim(i))
+                    .animate(gentle(t))
+                    .enter(mark_in(t, x, 0.0, 4.0));
+                board.layer(theme.bar(t, dot, color, 0.0));
                 at += 1;
             }
             let wide = *count as f32 / (self.across * self.down) as f32;

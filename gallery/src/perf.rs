@@ -642,6 +642,7 @@ const MOVING: &[&str] = &[
     "animated-beam",
     "blob-fx",
     "border-beam",
+    "border-beam-card",
     "bounce-loader",
     "contextual-save-bar",
     // The clock of the page runs.
@@ -671,6 +672,9 @@ const MOVING: &[&str] = &[
     // The stage it is at pulses.
     "order-tracker",
     "particle-fx",
+    // The picture under the look moves.
+    "picture-fx",
+    "plasma-bar",
     // A live person's ring breathes.
     "presence-ring",
     "progress-bar",
@@ -684,6 +688,7 @@ const MOVING: &[&str] = &[
     "rotating-word",
     "scene",
     "shader-backdrop",
+    "shader-studio",
     "shine-fx",
     "skeleton",
     "spinner",

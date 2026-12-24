@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -206,17 +206,14 @@ generic @0,0,1100,900
          generic @443.22,273,97.78,0
         generic #cut-box @301,299,360,64
          text #cut-path @301,299,360,16 lb="/projects/atlas/reports/2026/quarterly/revenue-summary-final.pdf" tip="/projects/atlas/reports/2026/quarterly/revenue-summary-final.pdf"
-          generic @301,299,285.55,16
-           text @301,299,285.55,16 t="/projects/atlas/reports/2026/quarterly/revenue-summ"
-          text @586.55,299,74.45,16 t="ary-final.pdf"
+          text @301,299,360,16 t="/projects/atlas/reports/2026/quarterly/revenue-summ"
+           text @582.99,299,74.45,16 t="ary-final.pdf"
          text #cut-short @301,323,360,16 lb="notes.txt" tip="notes.txt"
-          generic @301,323,33.74,16
-           text @301,323,33.74,16 t="notes"
-          text @334.74,323,19.56,16 t=".txt"
+          text @301,323,53.31,16 t="notes"
+           text @334.74,323,19.56,16 t=".txt"
          text #cut-mono @301,347,360,16 lb="9f2c4a1e7b8d0c35a6e41f9027bd5c8e13a7f4d2b09c6e58" tip="9f2c4a1e7b8d0c35a6e41f9027bd5c8e13a7f4d2b09c6e58"
-          generic @301,347,295.71,16
-           text @301,347,295.71,16 t="9f2c4a1e7b8d0c35a6e41f9027bd5c8e13a7f4d2"
-          text @596.71,347,64.29,16 t="b09c6e58"
+          text @301,347,360,16 t="9f2c4a1e7b8d0c35a6e41f9027bd5c8e13a7f4d2"
+           text @590.3,347,64.29,16 t="b09c6e58"
       generic #cut-card:code @301,375,758,36
        button #cut-card:code:header @301,375,758,36 lb="Code" tab
         image #cut-card:code:header:chevron @313,386,14,14 deco

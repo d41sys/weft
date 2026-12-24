@@ -10,7 +10,7 @@ use weft::{
 };
 
 use super::media::clock_words;
-use super::{Cross, face_button, faces};
+use super::{Cross, face_button, faces, hugging_faces};
 use crate::button::{ButtonSize, ButtonVariant, CopyButton, skin};
 use crate::choice::Tone;
 use crate::effects::CountdownModel;
@@ -252,13 +252,12 @@ impl<S: 'static> UndoButton<S> {
         } else {
             self.labels.action.clone()
         };
-        let slot = faces(
+        let slot = hugging_faces(
             &k,
             cx,
             line,
             usize::from(pending),
             Cross::Words,
-            0.0,
             vec![act_face, undo_face],
         );
         let mut b = face_button(

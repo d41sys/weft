@@ -2,14 +2,14 @@ generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,1110
-   navigation #nav @21,133,230,1856 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1144
+   navigation #nav @21,133,230,1890 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -121,60 +121,62 @@ generic @0,0,1100,900 hov
     button #nav:group:effects @21,1105,230,32 lb="Effects" tab
      text @31,1113,188,16 t="Effects"
      image @227,1114,14,14 deco
-    generic #nav:group:effects:wrap @21,1139,230,814
-     generic #nav:group:effects:body @21,1139,230,814
+    generic #nav:group:effects:wrap @21,1139,230,848
+     generic #nav:group:effects:body @21,1139,230,848
       link #nav:/effects/effect @21,1139,230,32 lb="Effect" tab
        text @47,1147,194,16 t="Effect"
       link #nav:/effects/live-backdrop @21,1173,230,32 lb="LiveBackdrop" tab
        text @47,1181,194,16 t="LiveBackdrop"
-      link #nav:/effects/letter-backdrop @21,1207,230,32 lb="LetterBackdrop" tab
-       text @47,1215,194,16 t="LetterBackdrop"
-      link #nav:/effects/shader-backdrop @21,1241,230,32 lb="ShaderBackdrop" tab
-       text @47,1249,194,16 t="ShaderBackdrop"
-      link #nav:/effects/shader-studio @21,1275,230,32 lb="ShaderStudio" tab
-       text @47,1283,194,16 t="ShaderStudio"
-      link #nav:/effects/blob-fx @21,1309,230,32 lb="BlobFx" tab
-       text @47,1317,194,16 t="BlobFx"
-      link #nav:/effects/gradient-fx @21,1343,230,32 lb="GradientFx" tab
-       text @47,1351,194,16 t="GradientFx"
-      link #nav:/effects/matrix-fx @21,1377,230,32 lb="MatrixFx" tab
-       text @47,1385,194,16 t="MatrixFx"
-      link #nav:/effects/particle-fx @21,1411,230,32 lb="ParticleFx" tab
-       text @47,1419,194,16 t="ParticleFx"
-      link #nav:/effects/weather-fx @21,1445,230,32 lb="WeatherFx" tab
-       text @47,1453,194,16 t="WeatherFx"
-      link #nav:/effects/celebration-fx @21,1479,230,32 lb="CelebrationFx" tab
-       text @47,1487,194,16 t="CelebrationFx"
-      link #nav:/effects/interactive-grid @21,1513,230,32 lb="InteractiveGrid" tab
-       text @47,1521,194,16 t="InteractiveGrid"
-      link #nav:/effects/animated-beam @21,1547,230,32 lb="AnimatedBeam" tab
-       text @47,1555,194,16 t="AnimatedBeam"
-      link #nav:/effects/border-beam @21,1581,230,32 lb="BorderBeam" tab
-       text @47,1589,194,16 t="BorderBeam"
-      link #nav:/effects/border-beam-card @21,1615,230,32 lb="BorderBeamCard" tab
-       text @47,1623,194,16 t="BorderBeamCard"
-      link #nav:/effects/holo-fx @21,1649,230,32 lb="HoloFx" tab
-       text @47,1657,194,16 t="HoloFx"
-      link #nav:/effects/picture-fx @21,1683,230,32 lb="PictureFx" tab
-       text @47,1691,194,16 t="PictureFx"
-      link #nav:/effects/dissolve @21,1717,230,32 lb="Dissolve" tab
-       text @47,1725,194,16 t="Dissolve"
-      link #nav:/effects/seal @21,1751,230,32 lb="Seal" tab
-       text @47,1759,194,16 t="Seal"
-      link #nav:/effects/stamp-mark @21,1785,230,32 lb="Stamp" tab
-       text @47,1793,194,16 t="Stamp"
-      link #nav:/effects/cursor-spotlight @21,1819,230,32 lb="CursorSpotlight" tab
-       text @47,1827,194,16 t="CursorSpotlight"
-      link #nav:/effects/cursor-follower @21,1853,230,32 lb="CursorFollower" tab
-       text @47,1861,194,16 t="CursorFollower"
-      link #nav:/effects/cursor-sparks @21,1887,230,32 lb="CursorSparks" tab
-       text @47,1895,194,16 t="CursorSparks"
-      link #nav:/effects/image-trail @21,1921,230,32 lb="ImageTrail" tab
-       text @47,1929,194,16 t="ImageTrail"
-    button #nav:group:engine @21,1955,230,32 lb="Engine" tab
-     text @31,1963,188,16 t="Engine"
-     image @227,1964,14,14 deco
-    generic #nav:group:engine:wrap @21,1989,230,0
+      link #nav:/effects/plasma-bar @21,1207,230,32 lb="PlasmaBar" tab
+       text @47,1215,194,16 t="PlasmaBar"
+      link #nav:/effects/letter-backdrop @21,1241,230,32 lb="LetterBackdrop" tab
+       text @47,1249,194,16 t="LetterBackdrop"
+      link #nav:/effects/shader-backdrop @21,1275,230,32 lb="ShaderBackdrop" tab
+       text @47,1283,194,16 t="ShaderBackdrop"
+      link #nav:/effects/shader-studio @21,1309,230,32 lb="ShaderStudio" tab
+       text @47,1317,194,16 t="ShaderStudio"
+      link #nav:/effects/blob-fx @21,1343,230,32 lb="BlobFx" tab
+       text @47,1351,194,16 t="BlobFx"
+      link #nav:/effects/gradient-fx @21,1377,230,32 lb="GradientFx" tab
+       text @47,1385,194,16 t="GradientFx"
+      link #nav:/effects/matrix-fx @21,1411,230,32 lb="MatrixFx" tab
+       text @47,1419,194,16 t="MatrixFx"
+      link #nav:/effects/particle-fx @21,1445,230,32 lb="ParticleFx" tab
+       text @47,1453,194,16 t="ParticleFx"
+      link #nav:/effects/weather-fx @21,1479,230,32 lb="WeatherFx" tab
+       text @47,1487,194,16 t="WeatherFx"
+      link #nav:/effects/celebration-fx @21,1513,230,32 lb="CelebrationFx" tab
+       text @47,1521,194,16 t="CelebrationFx"
+      link #nav:/effects/interactive-grid @21,1547,230,32 lb="InteractiveGrid" tab
+       text @47,1555,194,16 t="InteractiveGrid"
+      link #nav:/effects/animated-beam @21,1581,230,32 lb="AnimatedBeam" tab
+       text @47,1589,194,16 t="AnimatedBeam"
+      link #nav:/effects/border-beam @21,1615,230,32 lb="BorderBeam" tab
+       text @47,1623,194,16 t="BorderBeam"
+      link #nav:/effects/border-beam-card @21,1649,230,32 lb="BorderBeamCard" tab
+       text @47,1657,194,16 t="BorderBeamCard"
+      link #nav:/effects/holo-fx @21,1683,230,32 lb="HoloFx" tab
+       text @47,1691,194,16 t="HoloFx"
+      link #nav:/effects/picture-fx @21,1717,230,32 lb="PictureFx" tab
+       text @47,1725,194,16 t="PictureFx"
+      link #nav:/effects/dissolve @21,1751,230,32 lb="Dissolve" tab
+       text @47,1759,194,16 t="Dissolve"
+      link #nav:/effects/seal @21,1785,230,32 lb="Seal" tab
+       text @47,1793,194,16 t="Seal"
+      link #nav:/effects/stamp-mark @21,1819,230,32 lb="Stamp" tab
+       text @47,1827,194,16 t="Stamp"
+      link #nav:/effects/cursor-spotlight @21,1853,230,32 lb="CursorSpotlight" tab
+       text @47,1861,194,16 t="CursorSpotlight"
+      link #nav:/effects/cursor-follower @21,1887,230,32 lb="CursorFollower" tab
+       text @47,1895,194,16 t="CursorFollower"
+      link #nav:/effects/cursor-sparks @21,1921,230,32 lb="CursorSparks" tab
+       text @47,1929,194,16 t="CursorSparks"
+      link #nav:/effects/image-trail @21,1955,230,32 lb="ImageTrail" tab
+       text @47,1963,194,16 t="ImageTrail"
+    button #nav:group:engine @21,1989,230,32 lb="Engine" tab
+     text @31,1997,188,16 t="Engine"
+     image @227,1998,14,14 deco
+    generic #nav:group:engine:wrap @21,2023,230,0
  generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Effects / ShaderBackdrop"

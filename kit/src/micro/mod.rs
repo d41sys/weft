@@ -12,7 +12,7 @@ use weft::motion::Transition;
 use weft::{Act, Align, Color, Cursor, Cx, Edges, El, Key, col, row};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
-use crate::look::{Action, pop_spring, quick, slip_spring};
+use crate::look::{Action, eased_width, pop_spring, quick, slip_spring};
 
 mod action;
 mod commerce;
@@ -95,39 +95,77 @@ fn faces<S>(
     delay: f32,
     faces: Vec<El<S>>,
 ) -> El<S> {
-    let t = cx.theme();
     let mut out = col().align(Align::Center).shrink(0.0).h(line);
     for (i, face) in faces.into_iter().enumerate() {
-        let on = i == current;
-        let motion = match (on, cross) {
-            (false, _) => quick(t),
-            (true, Cross::Words) => slip_spring(),
-            (true, Cross::Glyph) => pop_spring(),
-        };
-        let mut cell = row()
-            .key(format!("{key}:face:{i}"))
-            .h(line)
-            .shrink(0.0)
-            .center()
-            .ignore_pointer()
-            .a11y_hidden(!on)
-            .opacity(if on { 1.0 } else { 0.0 })
-            .blur(if on { 0.0 } else { 2.0 })
-            .animate(motion.delay(delay))
-            .child(face);
+        let mut cell = face_cell(key, cx, line, (i, current), cross, delay, face);
         // Every face after the first is pulled up onto it.
         if i > 0 {
             cell = cell.margin_edges(Edges::top(-line));
         }
-        if !on {
-            cell = match cross {
-                Cross::Words => cell.translate(0.0, if i < current { -5.0 } else { 5.0 }),
-                Cross::Glyph => cell.scale(0.4),
-            };
-        }
         out = out.child(cell);
     }
     out
+}
+
+/// [`faces`] in a slot as wide as the shown face alone, easing to its width: for a face that
+/// stays long enough that the room of the other one would read as a mistake.
+fn hugging_faces<S>(
+    key: &str,
+    cx: &Cx,
+    line: f32,
+    current: usize,
+    cross: Cross,
+    faces: Vec<El<S>>,
+) -> El<S> {
+    let mut out = col()
+        .key(format!("{key}:faces"))
+        .align(Align::Center)
+        .shrink(0.0)
+        .h(line);
+    for (i, face) in faces.into_iter().enumerate() {
+        let mut cell = face_cell(key, cx, line, (i, current), cross, 0.0, face);
+        if i != current {
+            // Out of the layout: it takes no room.
+            cell = cell.absolute().left(0.0).top(0.0);
+        }
+        out = out.child(cell);
+    }
+    eased_width(out)
+}
+
+/// Face `i` of a slot that shows `current`.
+fn face_cell<S>(
+    key: &str,
+    cx: &Cx,
+    line: f32,
+    (i, current): (usize, usize),
+    cross: Cross,
+    delay: f32,
+    face: El<S>,
+) -> El<S> {
+    let t = cx.theme();
+    let on = i == current;
+    let motion = match (on, cross) {
+        (false, _) => quick(t),
+        (true, Cross::Words) => slip_spring(),
+        (true, Cross::Glyph) => pop_spring(),
+    };
+    let cell = row()
+        .key(format!("{key}:face:{i}"))
+        .h(line)
+        .shrink(0.0)
+        .center()
+        .ignore_pointer()
+        .a11y_hidden(!on)
+        .opacity(if on { 1.0 } else { 0.0 })
+        .blur(if on { 0.0 } else { 2.0 })
+        .animate(motion.delay(delay))
+        .child(face);
+    match cross {
+        _ if on => cell,
+        Cross::Words => cell.translate(0.0, if i < current { -5.0 } else { 5.0 }),
+        Cross::Glyph => cell.scale(0.4),
+    }
 }
 
 /// A kit [`Button`] drawn round `face` and named `name`. Without `press` it keeps its place

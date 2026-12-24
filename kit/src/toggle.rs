@@ -350,7 +350,7 @@ impl<S: 'static> ToggleGroup<S> {
         if !attached {
             strip = strip.gap(t.spacing.s1);
         }
-        let inner_h = nest.inner(self.size.height());
+        let inner_h = nest.inner(self.size.resolved_height(t));
         for (i, item) in self.items.into_iter().enumerate() {
             if attached && i > 0 {
                 if self.vertical {
@@ -503,7 +503,7 @@ impl<S: 'static> ButtonGroup<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let nest = Inset::of(t);
-        let inner_h = nest.inner(self.size.height());
+        let inner_h = nest.inner(self.size.resolved_height(t));
         let mut out = row()
             .key(self.key)
             .role(Role::Group)

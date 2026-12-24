@@ -6,6 +6,10 @@
 //! are held while out of sight, and under reduced motion a dissolve is a fade and a backdrop
 //! stands still.
 
+mod plasma;
+
+pub use plasma::{PlasmaBar, PlasmaKind};
+
 use std::sync::OnceLock;
 
 use weft::motion::Motion;

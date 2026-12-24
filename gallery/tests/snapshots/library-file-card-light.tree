@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -222,9 +222,8 @@ generic @0,0,1100,900
              generic @317.5,268,26,11
            generic @362,250.5,265,31
             text #card-ready:name @362,250.5,265,16 lb="Quarterly review with appendices, final (3).pdf" tip="Quarterly review with appendices, final (3).pdf"
-             generic @362,250.5,227.86,16
-              text @362,250.5,227.86,16 t="Quarterly review with appendices, final ("
-             text @589.86,250.5,37.14,16 t="3).pdf"
+             text @362,250.5,265,16 t="Quarterly review with appendices, final ("
+              text @589.48,250.5,37.14,16 t="3).pdf"
             generic @362,268.5,265,13
              text #card-ready:meta @362,268.5,36.82,13 t="2.4 MB"
           button #card-ready:remove @640,252,28,28 lb="Remove: Quarterly review with appendices, final (3).pdf" tab
@@ -238,9 +237,8 @@ generic @0,0,1100,900
              generic @317.5,334,26,11
            generic @362,310,265,44
             text #card-up:name @362,310,265,16 lb="Walkthrough.mp4" tip="Walkthrough.mp4"
-             generic @362,310,53.67,16
-              text @362,310,53.67,16 t="Walkthro"
-             text @415.67,310,54.09,16 t="ugh.mp4"
+             text @362,310,107.76,16 t="Walkthro"
+              text @415.67,310,54.09,16 t="ugh.mp4"
             generic @362,328,265,13
              text #card-up:meta @362,328,126.99,13 t="2.4 MB · Uploading 62%"
             generic @362,343,265,11
@@ -258,9 +256,8 @@ generic @0,0,1100,900
              generic @317.5,400,26,11
            generic @362,382.5,265,31
             text #card-done:name @362,382.5,265,16 lb="notes.md" tip="notes.md"
-             generic @362,382.5,27.02,16
-              text @362,382.5,27.02,16 t="note"
-             text @389.02,382.5,29.66,16 t="s.md"
+             text @362,382.5,56.67,16 t="note"
+              text @389.02,382.5,29.66,16 t="s.md"
             generic @362,400.5,265,13
              image #card-done:check @362,400.5,13,13 deco trim_end=1 trim_start=0
              text #card-done:meta @379,400.5,96.96,13 t="2.4 MB · Uploaded"
@@ -275,9 +272,8 @@ generic @0,0,1100,900
              generic @317.5,462,26,11
            generic @362,444.5,233,31
             text #card-failed:name @362,444.5,233,16 lb="Site export.zip" tip="Site export.zip"
-             generic @362,444.5,48.52,16
-              text @362,444.5,48.52,16 t="Site exp"
-             text @410.52,444.5,38.96,16 t="ort.zip"
+             text @362,444.5,87.48,16 t="Site exp"
+              text @410.52,444.5,38.96,16 t="ort.zip"
             generic @362,462.5,233,13
              text #card-failed:meta @362,462.5,175.23,13 t="2.4 MB · The connection dropped"
           button #card-failed:retry @608,446,28,28 lb="Try again: Site export.zip" tab
@@ -289,9 +285,8 @@ generic @0,0,1100,900
            image @314,504,36,36
            generic @362,506.5,265,31
             text #card-picture:name @362,506.5,265,16 lb="Harbour.jpg" tip="Harbour.jpg"
-             generic @362,506.5,44.57,16
-              text @362,506.5,44.57,16 t="Harbou"
-             text @406.57,506.5,26.67,16 t="r.jpg"
+             text @362,506.5,71.23,16 t="Harbou"
+              text @406.57,506.5,26.67,16 t="r.jpg"
             generic @362,524.5,265,13
              text #card-picture:meta @362,524.5,85.65,13 t="2.4 MB · Waiting"
           button #card-picture:remove @640,508,28,28 lb="Remove: Harbour.jpg" tab

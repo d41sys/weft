@@ -41,7 +41,8 @@ pub fn segmented_control(s: &App, cx: &Cx) -> El<App> {
                                 say(s, "segmented-control", format!("Range: {}", RANGES[i]));
                             })
                             .build(cx)
-                            .w(360.0),
+                            .w_full()
+                            .max_w(360.0 * cx.text_scale()),
                     )
                     .child(note(s, cx, "segmented-control", "Range: Week")),
             )

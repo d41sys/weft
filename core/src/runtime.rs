@@ -3828,7 +3828,8 @@ fn solve(
                             if let Some(tr) = nodes[i].trail_size() {
                                 // The element goes where the text leaves room for it.
                                 let room = if narrowest { Some(l.size.w) } else { max };
-                                let p = trailing::place(&l, tr, room);
+                                let p =
+                                    trailing::place(&l, tr, room, nodes[i].props.trailing_close);
                                 (w, h) = p.size;
                             }
                             t.width = known.width.unwrap_or(w);
@@ -3892,6 +3893,11 @@ fn shape(
     mono: rich::Families,
     max_width: Option<f32>,
 ) -> Arc<weft_text::TextLayout> {
+    // With an element right after its last letter, the text has the room the element leaves.
+    let max_width = match n.trail_size() {
+        Some((w, _)) if n.props.trailing_close => max_width.map(|m| (m - w).max(0.0)),
+        _ => max_width,
+    };
     cache.layout(fonts, stats, &spec_of(n, mono), max_width)
 }
 
@@ -3900,8 +3906,8 @@ fn shape(
 fn spec_of(n: &Node, mono: rich::Families) -> Spec<'_> {
     let spec = Spec::of(&n.props, para_dir(n), mono);
     match n.trail_size() {
-        Some((w, _)) => spec.reserving(w),
-        None => spec,
+        Some((w, _)) if !n.props.trailing_close => spec.reserving(w),
+        _ => spec,
     }
 }
 
@@ -4536,7 +4542,8 @@ fn place(
             let layout = nodes[i].text.clone();
             if let (Some(layout), Some(tr)) = (layout, nodes[i].trail) {
                 let inner = (rect.w - border[1] - border[3] - padding[1] - padding[3]).max(0.0);
-                let p = trailing::place(&layout, tr.size, Some(inner));
+                let p =
+                    trailing::place(&layout, tr.size, Some(inner), nodes[i].props.trailing_close);
                 let m = nodes[c].margin;
                 let at = Point::new(
                     rect.x + border[3] + padding[3] + p.at.x + m.left,

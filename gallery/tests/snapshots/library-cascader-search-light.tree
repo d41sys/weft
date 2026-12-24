@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -233,13 +233,15 @@ generic @0,0,1100,900
         image #cascader-levels:code:header:chevron @313,378,14,14 deco
         text @335,377,712,16 t="Code"
        generic #cascader-levels:code:wrap @301,403,758,0
- dialog #cascader-demo:popup @301,299,385,72 lb="Category" ovl side="bottom"
-  generic @305,303,377,64
-   generic #cascader-demo:search-box @305,303,377,32
-    generic @309,307,24,24
-     image @314,312,14,14 deco
-    textbox #cascader-demo:search @335,304,343,30 lb="Search categories" v="lamp" ph="Search all levels" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
-   generic #cascader-demo:body @305,339,377,28
-    listbox #cascader-demo:list @305,339,377,28 lb="Category" sc=0,0,0,0 end
-     option #cascader-demo:hit:0 @305,339,377,28 lb="Lighting / Floor lamp"
-      text @315,345,357,16 lb="Lighting / Floor lamp" t="Lighting / Floor lamp"
+ dialog #cascader-demo:popup @301,299,385,77 lb="Category" ovl side="bottom"
+  generic @305,303,377,69
+   generic @305,303,377,37
+    generic #cascader-demo:search-box @305,303,377,32
+     generic #cascader-demo:search-icon @309,307,24,24
+      image @314,312,14,14 deco
+     textbox #cascader-demo:search @335,307,343,24 lb="Search categories" v="lamp" ph="Search all levels" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
+    generic @305,339,377,1
+   generic #cascader-demo:body @305,344,377,28
+    listbox #cascader-demo:list @305,344,377,28 lb="Category" sc=0,0,0,0 end
+     option #cascader-demo:hit:0 @305,344,377,28 lb="Lighting / Floor lamp"
+      text @315,350,357,16 lb="Lighting / Floor lamp" t="Lighting / Floor lamp"

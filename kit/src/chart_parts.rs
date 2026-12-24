@@ -375,18 +375,12 @@ impl ChartSwatch {
         }
         let px = self.size.px();
         let fill = theme.fill_of(t, self.color);
-        let mut sw = el()
+        let mut sw = fill
+            .on(el(), 0.0)
             .size(px, px)
             .shrink(0.0)
             .radius(px * 0.3)
-            .fill(fill.fill)
             .a11y_hidden(true);
-        if let Some(fade) = fill.fade {
-            sw = sw.linear_gradient(180.0, [(0.0, fill.fill), (1.0, fade)]);
-        }
-        if let Some(edge) = fill.edge {
-            sw = sw.border(1.5, edge);
-        }
         if self.dimmed {
             sw = sw.opacity(0.3);
         }

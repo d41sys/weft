@@ -7,6 +7,7 @@ use weft::{
 use super::board::{Board, Common, Mark, Scale, WIDE, Wide, board_builders, narrow_room};
 use super::stats::{amount, span};
 use crate::chart_parts::LegendEntry;
+use crate::data_theme::run_along;
 use crate::look::{draw_in, gentle, ink_on_fill, lands_with_line, mark_in, scaled};
 
 // ---------------------------------------------------------------------------
@@ -173,7 +174,14 @@ impl<S: 'static> ScatterPlot<S> {
                         .top(y - r)
                         .size(r * 2.0, r * 2.0)
                         .radius(r)
-                        .fill(color.with_alpha(if p.size.is_some() { 0.4 } else { 0.8 }))
+                        .linear_gradient(
+                            160.0,
+                            if p.size.is_some() {
+                                [(0.0, color.with_alpha(0.6)), (1.0, color.with_alpha(0.15))]
+                            } else {
+                                [(0.0, color.with_alpha(0.9)), (1.0, color.with_alpha(0.6))]
+                            },
+                        )
                         .border(
                             if p.size.is_some() || lit { 1.5 } else { 0.0 },
                             if lit { c.text_strong } else { color },
@@ -327,11 +335,18 @@ impl<S: 'static> DumbbellPlot<S> {
             line.move_to(Point::new(a * WIDE, y))
                 .line_to(Point::new(b * WIDE, y));
             board.drawn(line, |p| {
-                p.path_stroke(second.with_alpha(0.35), 4.0)
-                    .stroke_cap(Cap::Round)
-                    .opacity(dim)
-                    .animate(gentle(t))
-                    .enter(draw_in(t, i))
+                p.path_stroke_gradient(
+                    run_along(
+                        90.0,
+                        (a.min(b), if a <= b { first } else { second }),
+                        (a.max(b), if a <= b { second } else { first }),
+                    ),
+                    4.0,
+                )
+                .stroke_cap(Cap::Round)
+                .opacity(dim * 0.6)
+                .animate(gentle(t))
+                .enter(draw_in(t, i))
             });
             for (at, color) in [(a, first), (b, second)] {
                 board.layer(
@@ -507,19 +522,18 @@ impl<S: 'static> BulletChart<S> {
                 );
             }
             board.layer(ground);
-            board.layer(
-                el().key(format!("{}:bar:{i}", self.common.key))
-                    .absolute()
-                    .left(0.0)
-                    .top(y - tall * 0.18)
-                    .w_frac(share(r.value))
-                    .h(tall * 0.36)
-                    .radius(2.0)
-                    .fill(color)
-                    .opacity(self.common.dim(i))
-                    .animate(gentle(t))
-                    .enter(mark_in(t, i, -8.0, 0.0)),
-            );
+            let bar = el()
+                .key(format!("{}:bar:{i}", self.common.key))
+                .absolute()
+                .left(0.0)
+                .top(y - tall * 0.18)
+                .w_frac(share(r.value))
+                .h(tall * 0.36)
+                .radius(2.0)
+                .opacity(self.common.dim(i))
+                .animate(gentle(t))
+                .enter(mark_in(t, i, -8.0, 0.0));
+            board.layer(theme.bar(t, bar, color, 90.0));
             board.layer(
                 el().absolute()
                     .start_frac(share(r.goal))
@@ -854,7 +868,10 @@ impl<S: 'static> StreamChart<S> {
                     smooth_onto(&mut shape, &lower);
                     shape.close();
                     board.drawn(shape, |p| {
-                        p.path_fill(color.with_alpha(0.82))
+                        theme
+                            .shape(p, color.with_alpha(0.9), |from, to| {
+                                run_along(180.0, (0.1, from), (0.9, to))
+                            })
                             .opacity(self.common.dim(i))
                             .animate(gentle(t))
                             .enter(mark_in(t, i, 0.0, 6.0))
@@ -1005,12 +1022,10 @@ impl<S: 'static> MarimekkoChart<S> {
                             .pad_xy(1.0, 1.0)
                             .enter(mark_in(t, at, 0.0, 8.0))
                             .child(
-                                row()
-                                    .w_full()
-                                    .h_full()
-                                    .center()
+                                theme
+                                    .fill_under_words(t, color)
+                                    .on(row().w_full().h_full().center(), 0.0)
                                     .radius(2.0)
-                                    .fill(color)
                                     .animate(gentle(t))
                                     .children(fits.then(|| {
                                         text(cx.percent(share, 0))

@@ -313,7 +313,7 @@ impl<S: 'static> CardField<S> {
         // The mark's box sits at the inset, so the picture is as far from the start edge as
         // from the top.
         let mut slot = row()
-            .size(36.0, size.action().height())
+            .size(36.0, size.action().resolved_height(t))
             .shrink(0.0)
             .center();
         let mark = self.mark.as_ref().and_then(|f| f(kind.id()));

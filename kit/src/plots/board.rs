@@ -106,8 +106,9 @@ pub(super) fn named_color(theme: &DataTheme, t: &weft::Theme, i: usize, n: usize
 pub(super) enum Wide {
     Px(f32),
     Share(f32),
-    /// A share with names at both of its ends, so no card goes beside it.
-    Between(f32),
+    /// A share with names at its ends, so no card goes beside it, and the px each of the two
+    /// names takes of it: the card stands between them.
+    Between(f32, (f32, f32)),
 }
 
 /// A place on the board a person can be on.
@@ -134,7 +135,7 @@ impl Mark {
                 let w = w.max(least);
                 e.start_frac(self.x).margin_start(-w * 0.5).w(w)
             }
-            Wide::Share(s) | Wide::Between(s) => {
+            Wide::Share(s) | Wide::Between(s, _) => {
                 e.start_frac(self.x - s * 0.5).w_frac(s).min_w(least)
             }
         }
@@ -535,7 +536,7 @@ fn card<S: 'static>(cx: &Cx, id: &str, m: &Mark, height: f32, round: Option<f32>
     let upper = m.y <= height * 0.5;
     let outward = round.is_some_and(|w| (cx.size().0 - w) * 0.5 >= scaled(t, 220.0));
     let beside = cx.size().0 >= scaled(t, 600.0)
-        && !matches!(m.wide, Wide::Between(_))
+        && !matches!(m.wide, Wide::Between(..))
         && !matches!(m.wide, Wide::Share(s) if s >= 0.6);
     let (side, cross, gap) = if outward {
         // Past the names that stand round the ring.
@@ -555,6 +556,7 @@ fn card<S: 'static>(cx: &Cx, id: &str, m: &Mark, height: f32, round: Option<f32>
         };
         // Near an end of the plot the card starts or ends with the thing.
         let cross = match m.x {
+            _ if matches!(m.wide, Wide::Between(..)) => Cross::Center,
             x if x < 0.2 => Cross::Start,
             x if x > 0.8 => Cross::End,
             _ => Cross::Center,
@@ -578,7 +580,15 @@ fn card<S: 'static>(cx: &Cx, id: &str, m: &Mark, height: f32, round: Option<f32>
             .right(0.0)
             .top(0.0)
             .h(height),
-        None => m.over(at.clone(), 1.0),
+        None => match m.wide {
+            // Between the words that stand on its two ends.
+            Wide::Between(_, (start, end)) => m
+                .over(format!("{at}:whole"), 1.0)
+                .pad_start(start)
+                .pad_end(end)
+                .child(el().key(at.clone()).grow(1.0).h_full()),
+            _ => m.over(at.clone(), 1.0),
+        },
     };
     [
         anchor.ignore_pointer(),

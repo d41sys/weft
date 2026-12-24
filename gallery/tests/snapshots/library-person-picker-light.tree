@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -268,21 +268,21 @@ generic @0,0,1100,900
         generic #people @301,239,420,36
          generic #people:trigger @301,239,420,36
           generic @305,243,412,28
-           generic #people:chip:ada @305,243,127.55,28
-            image @308,247,20,20 lb="Ada Moreau"
-             generic @308,247,20,20
-              text @309.11,250.5,17.79,13 t="AM"
-            text @334,249.5,67.55,15 t="Ada Moreau"
-            button #people:chip:ada:remove @407.55,245,24,24 lb="Remove Ada Moreau" tab
-             image @412.55,250,14,14 deco
-           generic #people:chip:chi @435.55,243,125.35,28
-            image @438.55,247,20,20 lb="Chi Nguyen"
-             generic @438.55,247,20,20
-              text @440.29,250.5,16.52,13 t="CN"
-            text @464.55,249.5,65.35,15 t="Chi Nguyen"
-            button #people:chip:chi:remove @535.9,245,24,24 lb="Remove Chi Nguyen" tab
-             image @540.9,250,14,14 deco
-           textbox #people:search @563.9,243,153.1,28 lb="Reviewers" v="" foc tab sc=0,0,0,0 end
+           generic #people:chip:ada @305,243,129.55,28
+            image @309,247,20,20 lb="Ada Moreau"
+             generic @309,247,20,20
+              text @310.11,250.5,17.79,13 t="AM"
+            text @335,249.5,67.55,15 t="Ada Moreau"
+            button #people:chip:ada:remove @408.55,245,24,24 lb="Remove Ada Moreau" tab
+             image @413.55,250,14,14 deco
+           generic #people:chip:chi @437.55,243,127.35,28
+            image @441.55,247,20,20 lb="Chi Nguyen"
+             generic @441.55,247,20,20
+              text @443.29,250.5,16.52,13 t="CN"
+            text @467.55,249.5,65.35,15 t="Chi Nguyen"
+            button #people:chip:chi:remove @538.9,245,24,24 lb="Remove Chi Nguyen" tab
+             image @543.9,250,14,14 deco
+           textbox #people:search @567.9,243,149.1,28 lb="Reviewers" v="" foc tab sc=0,0,0,0 end
         text #person-picker-note @301,287,420,18 t="Reviewers: ada, chi"
       generic @301,317,758,18
        generic @301,317,758,18

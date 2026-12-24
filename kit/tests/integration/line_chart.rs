@@ -210,6 +210,12 @@ fn fills(rt: &mut Runtime<Energy>, color: Color) -> Vec<(f32, weft::Path)> {
                 Paint::Solid(c) if c.with_alpha(1.0) == color.with_alpha(1.0) => {
                     Some((c.a, (**path).clone()))
                 }
+                // A fading fill counts by its strong end.
+                Paint::Linear { ref stops, .. }
+                    if stops[0].color.with_alpha(1.0) == color.with_alpha(1.0) =>
+                {
+                    Some((stops[0].color.a, (**path).clone()))
+                }
                 _ => None,
             },
             _ => None,

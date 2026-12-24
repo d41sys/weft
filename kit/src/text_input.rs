@@ -326,7 +326,7 @@ impl<S: 'static> TextInput<S> {
 
         if let Some(glyph) = self.trailing {
             let color = if self.invalid { c.danger } else { c.text_muted };
-            let picture = self.size.adornment(glyph, color);
+            let picture = self.size.adornment(t, glyph, color);
             shell = shell.trailing(picture.key(format!("{}:trailing", self.key)));
         }
         shell.build(cx).w_full().shake(self.attempt)

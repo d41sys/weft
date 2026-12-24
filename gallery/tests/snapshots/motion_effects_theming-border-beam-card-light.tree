@@ -2,14 +2,14 @@ generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,2974
-   navigation #nav @21,133,230,3720 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,3008
+   navigation #nav @21,133,230,3754 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -234,60 +234,62 @@ generic @0,0,1100,900 hov
     button #nav:group:effects @21,2969,230,32 lb="Effects" tab
      text @31,2977,188,16 t="Effects"
      image @227,2978,14,14 deco
-    generic #nav:group:effects:wrap @21,3003,230,814
-     generic #nav:group:effects:body @21,3003,230,814
+    generic #nav:group:effects:wrap @21,3003,230,848
+     generic #nav:group:effects:body @21,3003,230,848
       link #nav:/effects/effect @21,3003,230,32 lb="Effect" tab
        text @47,3011,194,16 t="Effect"
       link #nav:/effects/live-backdrop @21,3037,230,32 lb="LiveBackdrop" tab
        text @47,3045,194,16 t="LiveBackdrop"
-      link #nav:/effects/letter-backdrop @21,3071,230,32 lb="LetterBackdrop" tab
-       text @47,3079,194,16 t="LetterBackdrop"
-      link #nav:/effects/shader-backdrop @21,3105,230,32 lb="ShaderBackdrop" tab
-       text @47,3113,194,16 t="ShaderBackdrop"
-      link #nav:/effects/shader-studio @21,3139,230,32 lb="ShaderStudio" tab
-       text @47,3147,194,16 t="ShaderStudio"
-      link #nav:/effects/blob-fx @21,3173,230,32 lb="BlobFx" tab
-       text @47,3181,194,16 t="BlobFx"
-      link #nav:/effects/gradient-fx @21,3207,230,32 lb="GradientFx" tab
-       text @47,3215,194,16 t="GradientFx"
-      link #nav:/effects/matrix-fx @21,3241,230,32 lb="MatrixFx" tab
-       text @47,3249,194,16 t="MatrixFx"
-      link #nav:/effects/particle-fx @21,3275,230,32 lb="ParticleFx" tab
-       text @47,3283,194,16 t="ParticleFx"
-      link #nav:/effects/weather-fx @21,3309,230,32 lb="WeatherFx" tab
-       text @47,3317,194,16 t="WeatherFx"
-      link #nav:/effects/celebration-fx @21,3343,230,32 lb="CelebrationFx" tab
-       text @47,3351,194,16 t="CelebrationFx"
-      link #nav:/effects/interactive-grid @21,3377,230,32 lb="InteractiveGrid" tab
-       text @47,3385,194,16 t="InteractiveGrid"
-      link #nav:/effects/animated-beam @21,3411,230,32 lb="AnimatedBeam" tab
-       text @47,3419,194,16 t="AnimatedBeam"
-      link #nav:/effects/border-beam @21,3445,230,32 lb="BorderBeam" tab
-       text @47,3453,194,16 t="BorderBeam"
-      link #nav:/effects/border-beam-card @21,3479,230,32 lb="BorderBeamCard" tab
-       text @47,3487,194,16 t="BorderBeamCard"
-      link #nav:/effects/holo-fx @21,3513,230,32 lb="HoloFx" tab
-       text @47,3521,194,16 t="HoloFx"
-      link #nav:/effects/picture-fx @21,3547,230,32 lb="PictureFx" tab
-       text @47,3555,194,16 t="PictureFx"
-      link #nav:/effects/dissolve @21,3581,230,32 lb="Dissolve" tab
-       text @47,3589,194,16 t="Dissolve"
-      link #nav:/effects/seal @21,3615,230,32 lb="Seal" tab
-       text @47,3623,194,16 t="Seal"
-      link #nav:/effects/stamp-mark @21,3649,230,32 lb="Stamp" tab
-       text @47,3657,194,16 t="Stamp"
-      link #nav:/effects/cursor-spotlight @21,3683,230,32 lb="CursorSpotlight" tab
-       text @47,3691,194,16 t="CursorSpotlight"
-      link #nav:/effects/cursor-follower @21,3717,230,32 lb="CursorFollower" tab
-       text @47,3725,194,16 t="CursorFollower"
-      link #nav:/effects/cursor-sparks @21,3751,230,32 lb="CursorSparks" tab
-       text @47,3759,194,16 t="CursorSparks"
-      link #nav:/effects/image-trail @21,3785,230,32 lb="ImageTrail" tab
-       text @47,3793,194,16 t="ImageTrail"
-    button #nav:group:engine @21,3819,230,32 lb="Engine" tab
-     text @31,3827,188,16 t="Engine"
-     image @227,3828,14,14 deco
-    generic #nav:group:engine:wrap @21,3853,230,0
+      link #nav:/effects/plasma-bar @21,3071,230,32 lb="PlasmaBar" tab
+       text @47,3079,194,16 t="PlasmaBar"
+      link #nav:/effects/letter-backdrop @21,3105,230,32 lb="LetterBackdrop" tab
+       text @47,3113,194,16 t="LetterBackdrop"
+      link #nav:/effects/shader-backdrop @21,3139,230,32 lb="ShaderBackdrop" tab
+       text @47,3147,194,16 t="ShaderBackdrop"
+      link #nav:/effects/shader-studio @21,3173,230,32 lb="ShaderStudio" tab
+       text @47,3181,194,16 t="ShaderStudio"
+      link #nav:/effects/blob-fx @21,3207,230,32 lb="BlobFx" tab
+       text @47,3215,194,16 t="BlobFx"
+      link #nav:/effects/gradient-fx @21,3241,230,32 lb="GradientFx" tab
+       text @47,3249,194,16 t="GradientFx"
+      link #nav:/effects/matrix-fx @21,3275,230,32 lb="MatrixFx" tab
+       text @47,3283,194,16 t="MatrixFx"
+      link #nav:/effects/particle-fx @21,3309,230,32 lb="ParticleFx" tab
+       text @47,3317,194,16 t="ParticleFx"
+      link #nav:/effects/weather-fx @21,3343,230,32 lb="WeatherFx" tab
+       text @47,3351,194,16 t="WeatherFx"
+      link #nav:/effects/celebration-fx @21,3377,230,32 lb="CelebrationFx" tab
+       text @47,3385,194,16 t="CelebrationFx"
+      link #nav:/effects/interactive-grid @21,3411,230,32 lb="InteractiveGrid" tab
+       text @47,3419,194,16 t="InteractiveGrid"
+      link #nav:/effects/animated-beam @21,3445,230,32 lb="AnimatedBeam" tab
+       text @47,3453,194,16 t="AnimatedBeam"
+      link #nav:/effects/border-beam @21,3479,230,32 lb="BorderBeam" tab
+       text @47,3487,194,16 t="BorderBeam"
+      link #nav:/effects/border-beam-card @21,3513,230,32 lb="BorderBeamCard" tab
+       text @47,3521,194,16 t="BorderBeamCard"
+      link #nav:/effects/holo-fx @21,3547,230,32 lb="HoloFx" tab
+       text @47,3555,194,16 t="HoloFx"
+      link #nav:/effects/picture-fx @21,3581,230,32 lb="PictureFx" tab
+       text @47,3589,194,16 t="PictureFx"
+      link #nav:/effects/dissolve @21,3615,230,32 lb="Dissolve" tab
+       text @47,3623,194,16 t="Dissolve"
+      link #nav:/effects/seal @21,3649,230,32 lb="Seal" tab
+       text @47,3657,194,16 t="Seal"
+      link #nav:/effects/stamp-mark @21,3683,230,32 lb="Stamp" tab
+       text @47,3691,194,16 t="Stamp"
+      link #nav:/effects/cursor-spotlight @21,3717,230,32 lb="CursorSpotlight" tab
+       text @47,3725,194,16 t="CursorSpotlight"
+      link #nav:/effects/cursor-follower @21,3751,230,32 lb="CursorFollower" tab
+       text @47,3759,194,16 t="CursorFollower"
+      link #nav:/effects/cursor-sparks @21,3785,230,32 lb="CursorSparks" tab
+       text @47,3793,194,16 t="CursorSparks"
+      link #nav:/effects/image-trail @21,3819,230,32 lb="ImageTrail" tab
+       text @47,3827,194,16 t="ImageTrail"
+    button #nav:group:engine @21,3853,230,32 lb="Engine" tab
+     text @31,3861,188,16 t="Engine"
+     image @227,3862,14,14 deco
+    generic #nav:group:engine:wrap @21,3887,230,0
  generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Effects / BorderBeamCard"
@@ -303,69 +305,60 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,445.5 hov
-    generic #page-border-beam-card @280,68,800,429.5 hov
+   generic @272,60,816,461 hov
+    generic #page-border-beam-card @280,68,800,445 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="BorderBeamCard"
-      text @280,110,800,22 t="A card with a beam of light along its top edge, an icon, a figure and a hover."
+      text @280,110,800,22 t="A card with a light that runs round its border, an icon and a figure."
       generic @280,140,800,20
        generic @280,140,56.03,20
         text @289,143.5,38.03,13 t="Effects"
        text @344.03,142,163.2,16 t="weft_kit::BorderBeamCard"
-     generic #border-beam-card-tones @280,184,800,313.5 hov
+     generic #border-beam-card-tones @280,184,800,329 hov
       generic @301,205,758,42
        heading @301,205,758,22 t="Tones"
-       text @301,229,758,18 t="A luminous beam along the top edge, an icon tile and a figure."
-      generic @301,259,758,139.5 hov
-       generic @301,259,758,139.5 hov
-        generic @301,259,758,109.5 hov
-         button #border-beam-card-0 @301,259,169.87,109.5 lb="Frame time" hov tab
-          generic @302,260,167.87,2.5
-           generic @302,260,25.18,2.5
-           generic @327.18,260,117.51,2.5
-           generic @444.69,260,25.18,2.5
-          generic @302,262.5,167.87,105 hov
-           generic @318,278.5,135.87,28 hov
-            generic @318,278.5,28,28
-             image @325,285.5,14,14 deco
-            text @354,286,43.65,13 t="Speed"
-            text @405.65,284.5,48.22,16 t="4.2 ms"
-           text @318,314.5,135.87,16 t="Frame time"
-           text @318,338.5,135.87,13 t="Median over the last hour."
-         button #border-beam-card-1 @482.87,259,162.69,109.5 lb="Checks" tab
-          generic @483.87,260,160.69,2.5
-           generic @483.87,260,24.1,2.5
-           generic @507.97,260,112.49,2.5
-           generic @620.46,260,24.1,2.5
-          generic @483.87,262.5,160.69,105
-           generic @499.87,278.5,128.69,28
-            generic @499.87,278.5,28,28
-             image @506.87,285.5,14,14 deco
-            text @535.87,286,28.44,13 t="Trust"
-            text @572.31,284.5,56.25,16 t="340/340"
-           text @499.87,314.5,128.69,16 t="Checks"
-           text @499.87,338.5,128.69,13 t="Every script passed."
-         button #border-beam-card-2 @657.56,259,141.83,109.5 lb="Rollout" tab
-          generic @658.56,260,139.83,2.5
-           generic @658.56,260,20.97,2.5
-           generic @679.54,260,97.88,2.5
-           generic @777.42,260,20.97,2.5
-          generic @658.56,262.5,139.83,105
-           generic @674.56,278.5,107.83,28
-            generic @674.56,278.5,28,28
-             image @681.56,285.5,14,14 deco
-            text @710.56,286,39.72,13 t="Launch"
-            text @758.29,284.5,24.11,16 t="72%"
-           text @674.56,314.5,107.83,16 t="Rollout"
-           text @674.56,338.5,107.83,13 t="Two regions to go."
-        generic @301,380.5,758,18
-         text #border-beam-card-note @301,380.5,97.2,18 t="Pressed Checks"
-      generic @301,410.5,758,18
-       generic @301,410.5,758,18
-        text @301,410.5,6.06,18 t="•"
-        text @315.06,410.5,743.94,18 t="It springs on hover and press."
-      generic #border-beam-card-tones:code @301,440.5,758,36
-       button #border-beam-card-tones:code:header @301,440.5,758,36 lb="Code" tab
-        image #border-beam-card-tones:code:header:chevron @313,451.5,14,14 deco
-        text @335,450.5,712,16 t="Code"
-       generic #border-beam-card-tones:code:wrap @301,476.5,758,0
+       text @301,229,758,18 t="A light that runs round the border, an icon tile and a figure."
+      generic @301,259,758,137 hov
+       generic @301,259,758,137 hov
+        generic @301,259,758,107 hov
+         button #border-beam-card-0 @301,259,169.87,107 lb="Frame time" hov tab
+          generic @302,260,167.87,105 hov
+           generic @318,276,135.87,28 hov
+            generic @318,276,28,28
+             image @325,283,14,14 deco
+            text @354,283.5,43.65,13 t="Speed"
+            text @405.65,282,48.22,16 t="4.2 ms"
+           text @318,312,135.87,16 t="Frame time"
+           text @318,336,135.87,13 t="Median over the last hour."
+          image @301,259,169.87,107
+         button #border-beam-card-1 @482.87,259,162.69,107 lb="Checks" tab
+          generic @483.87,260,160.69,105
+           generic @499.87,276,128.69,28
+            generic @499.87,276,28,28
+             image @506.87,283,14,14 deco
+            text @535.87,283.5,28.44,13 t="Trust"
+            text @572.31,282,56.25,16 t="340/340"
+           text @499.87,312,128.69,16 t="Checks"
+           text @499.87,336,128.69,13 t="Every script passed."
+          image @482.87,259,162.69,107
+         button #border-beam-card-2 @657.56,259,141.83,107 lb="Rollout" tab
+          generic @658.56,260,139.83,105
+           generic @674.56,276,107.83,28
+            generic @674.56,276,28,28
+             image @681.56,283,14,14 deco
+            text @710.56,283.5,39.72,13 t="Launch"
+            text @758.29,282,24.11,16 t="72%"
+           text @674.56,312,107.83,16 t="Rollout"
+           text @674.56,336,107.83,13 t="Two regions to go."
+          image @657.56,259,141.83,107
+        generic @301,378,758,18
+         text #border-beam-card-note @301,378,97.2,18 t="Pressed Checks"
+      generic @301,408,758,36
+       generic @301,408,758,36
+        text @301,408,6.06,36 t="•"
+        text @315.06,408,743.94,36 t="The light runs on the renderer's clock, so the app does no work while it moves; under reduced motion the whole border is lit and stands still."
+      generic #border-beam-card-tones:code @301,456,758,36
+       button #border-beam-card-tones:code:header @301,456,758,36 lb="Code" tab
+        image #border-beam-card-tones:code:header:chevron @313,467,14,14 deco
+        text @335,466,712,16 t="Code"
+       generic #border-beam-card-tones:code:wrap @301,492,758,0

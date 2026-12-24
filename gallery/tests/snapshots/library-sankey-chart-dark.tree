@@ -2,7 +2,7 @@ generic @0,0,1100,820
  generic @12,12,248,796
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -301,7 +301,8 @@ generic @0,0,1100,820
             generic #sankey-chart-demo:mark:6 @556.7,494.15,246.6,34.35
             generic #sankey-chart-demo:mark:7 @803.3,364.4,246.6,44.16
             generic #sankey-chart-demo:mark:8 @803.3,415.56,246.6,29.44
-            generic #sankey-chart-demo:at @556.7,269.5,246.6,100.6
+            generic #sankey-chart-demo:at:whole @556.7,269.5,246.6,100.6
+             generic #sankey-chart-demo:at @631.59,269.5,171.71,100.6
       generic @301,551,758,18
        generic @301,551,758,18
         text @301,551,6.06,18 t="•"
@@ -311,6 +312,6 @@ generic @0,0,1100,820
         image #sankey-chart:code:header:chevron @313,592,14,14 deco
         text @335,591,712,16 t="Code"
        generic #sankey-chart:code:wrap @301,617,758,0
- generic #sankey-chart-demo:card @623.13,376.1,113.75,42 ovl side="bottom"
-  text @632.13,382.1,95.75,13 t="Budget → Schools"
-  text @632.13,396.1,95.75,16 t="41"
+ generic #sankey-chart-demo:card @660.57,376.1,113.75,42 ovl side="bottom"
+  text @669.57,382.1,95.75,13 t="Budget → Schools"
+  text @669.57,396.1,95.75,16 t="41"

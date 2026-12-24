@@ -4718,6 +4718,14 @@ pub static ENTRIES: &[Entry] = &[
         &["LiveBackdrop"],
     ),
     e(
+        "plasma-bar",
+        "PlasmaBar",
+        Group::Effects,
+        "A bar of flowing colour with sparks and a glow, in eight palettes: a mode, a level, a line.",
+        "plasma fire glow energy lava aurora neon progress sparks",
+        &["PlasmaBar"],
+    ),
+    e(
         "letter-backdrop",
         "LetterBackdrop",
         Group::Effects,
@@ -4817,7 +4825,7 @@ pub static ENTRIES: &[Entry] = &[
         "border-beam-card",
         "BorderBeamCard",
         Group::Effects,
-        "A card with a beam of light along its top edge, an icon, a figure and a hover.",
+        "A card with a light that runs round its border, an icon and a figure.",
         "border beam",
         &["BorderBeamCard"],
     ),

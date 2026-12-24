@@ -7,6 +7,7 @@ use weft::{ColorExt, Cx, El, Family, Key, Path, Point, el, row, text};
 use super::board::{Board, Common, Mark, WIDE, Wide, board_builders, named_color};
 use super::stats::amount;
 use crate::chart_parts::LegendEntry;
+use crate::data_theme::{run_along, run_outward};
 use crate::look::{gentle, ink_on_fill, mark_in, scaled};
 
 /// The point `turn` (0 at the top, clockwise, 1 once round) on the circle of `r` round `middle`.
@@ -218,6 +219,19 @@ impl<S: 'static> SankeyChart<S> {
             ends[i].1 = into[links[i].to];
             into[links[i].to] += ends[i].2;
         }
+        // What the words beside a bar take of the room next to it.
+        let name_room = |i: usize| {
+            let size = t.text.xs.size;
+            let wide = |words: &str, weight| {
+                cx.measure_text(words, size, weight, weft::Family::default(), None)
+                    .width
+            };
+            let total = theme.format_value(cx, places[i].total);
+            BAR * 0.5
+                + 18.0
+                + wide(&self.places[i], t.text.weight.medium)
+                + wide(&total, t.text.weight.regular)
+        };
         for (i, l) in links.iter().enumerate() {
             let (a, b, thick) = ends[i];
             let (x0, x1) = (
@@ -236,25 +250,43 @@ impl<S: 'static> SankeyChart<S> {
                     Point::new(x0, a + thick),
                 )
                 .close();
-            let color = named_color(&theme, t, l.from, n);
+            // A ribbon goes from the colour of where it comes from to that of where it goes.
+            let (color, onto) = (
+                named_color(&theme, t, l.from, n),
+                named_color(&theme, t, l.to, n),
+            );
             let lit = self.common.active == Some(i);
             board.drawn(ribbon, |p| {
-                p.key(format!("{}:link:{i}", self.common.key))
-                    // Lit, the names that lie on it can still be read.
-                    .path_fill(color.with_alpha(if lit {
-                        0.4
-                    } else if self.common.active.is_some() {
-                        0.12
-                    } else {
-                        0.28
-                    }))
+                // Lit, the names that lie on it can still be read.
+                let a = if lit {
+                    0.45
+                } else if self.common.active.is_some() {
+                    0.12
+                } else {
+                    0.32
+                };
+                theme
+                    .shape(p, color.with_alpha(a), |from, _| {
+                        run_along(90.0, (x0 / WIDE, from), (x1 / WIDE, onto.with_alpha(a)))
+                    })
+                    .key(format!("{}:link:{i}", self.common.key))
                     .animate(gentle(t))
                     .enter(mark_in(t, i, -6.0, 0.0))
             });
             board.mark(Mark {
                 x: mid / WIDE,
                 y: (a + b + thick) * 0.5,
-                wide: Wide::Between((x1 - x0).abs() / WIDE),
+                wide: Wide::Between(
+                    (x1 - x0).abs() / WIDE,
+                    (
+                        name_room(l.from),
+                        if places[l.to].column == last {
+                            name_room(l.to)
+                        } else {
+                            0.0
+                        },
+                    ),
+                ),
                 high: thick,
                 words: (
                     format!("{} → {}", self.places[l.from], self.places[l.to]),
@@ -268,13 +300,17 @@ impl<S: 'static> SankeyChart<S> {
             }
             let at = x(p.column);
             board.layer(
-                el().absolute()
-                    .start_frac(at)
-                    .margin_start(-BAR * 0.5)
-                    .top(p.top)
-                    .size(BAR, p.high)
-                    .radius(3.0_f32.min(p.high * 0.5))
-                    .fill(named_color(&theme, t, i, n)),
+                theme.bar(
+                    t,
+                    el().absolute()
+                        .start_frac(at)
+                        .margin_start(-BAR * 0.5)
+                        .top(p.top)
+                        .size(BAR, p.high)
+                        .radius(3.0_f32.min(p.high * 0.5)),
+                    named_color(&theme, t, i, n),
+                    0.0,
+                ),
             );
             // A narrow window has room for the names alone; the card has the amounts.
             let total = (cx.size().0 >= scaled(t, 600.0)).then(|| {
@@ -409,7 +445,12 @@ impl<S: 'static> ChordChart<S> {
                     let lit = self.common.active.is_none_or(|on| on == a || on == b);
                     let color = theme.series_color(t, more, n);
                     board.drawn(p, |p| {
-                        p.path_fill(color.with_alpha(if lit { 0.45 } else { 0.08 }))
+                        theme
+                            .shape(
+                                p,
+                                color.with_alpha(if lit { 0.6 } else { 0.1 }),
+                                |rim, mid| run_outward((0.0, mid), (r, rim)),
+                            )
                             .animate(gentle(t))
                             .enter(mark_in(t, order, 0.0, 0.0))
                     });
@@ -423,7 +464,10 @@ impl<S: 'static> ChordChart<S> {
                 let (from, to) = (start[i], start[i] + turn(gives[i]));
                 let color = theme.series_color(t, i, n);
                 board.drawn(ring_piece(middle, outer - ring, outer, from, to), |p| {
-                    p.path_fill(color)
+                    theme
+                        .shape(p, color, |rim, mid| {
+                            run_outward((outer - ring * 2.0, mid), (outer, rim))
+                        })
                         .opacity(self.common.dim(i))
                         .animate(gentle(t))
                 });
@@ -608,7 +652,8 @@ impl<S: 'static> SunburstChart<S> {
             board.drawn(
                 ring_piece(middle, inner, inner + band, piece.from, piece.to),
                 |p| {
-                    p.path_fill(color)
+                    let far = theme.fill_under_words(t, color).fade.unwrap_or(color);
+                    p.path_fill_gradient(run_outward((inner, far), (inner + band, color)))
                         .path_stroke(c.raised, 1.5)
                         .animate(gentle(t))
                         .enter(mark_in(t, i, 0.0, 0.0))
@@ -763,11 +808,14 @@ impl<S: 'static> PolarAreaChart<S> {
             let (from, to) = (i as f32 / n as f32, (i + 1) as f32 / n as f32);
             let r = outer * (part.value / most).sqrt() as f32;
             board.drawn(ring_piece(middle, 0.0, r.max(0.5), from, to), |p| {
-                p.path_fill(color.with_alpha(0.55))
-                    .path_stroke(color, 1.5)
-                    .opacity(self.common.dim(i))
-                    .animate(gentle(t))
-                    .enter(mark_in(t, i, 0.0, 0.0))
+                p.path_fill_gradient(run_outward(
+                    (0.0, color.with_alpha(0.15)),
+                    (r.max(1.0), color.with_alpha(0.75)),
+                ))
+                .path_stroke(color, 1.5)
+                .opacity(self.common.dim(i))
+                .animate(gentle(t))
+                .enter(mark_in(t, i, 0.0, 0.0))
             });
             let turn = (from + to) * 0.5;
             let name = on_circle(middle, outer + scaled(t, 12.0), turn);

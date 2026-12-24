@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -275,20 +275,20 @@ generic @0,0,1100,900
       generic @301,277,758,520
        generic @301,277,758,520
         generic @301,277,758,36
-         radiogroup #calendar-schedule-view @301,277,127.4,36 lb="View"
-          radio #calendar-schedule-view:0 @305,281,59.2,28 lb="Week" ck tab
-           generic #calendar-schedule-view:pill:0 @305,281,59.2,28
-           text @317.21,287,34.78,16 t="Week"
-          radio #calendar-schedule-view:1 @365.2,281,59.2,28 lb="Day" ck=false tab
-           text @382.93,287,23.73,16 t="Day"
-         radiogroup #calendar-schedule-density @436.4,277,281.2,36 lb="Hour density"
-          radio #calendar-schedule-density:0 @440.4,281,90.4,28 lb="Compact" ck=false tab
-           text @457.48,287,56.25,16 t="Compact"
-          radio #calendar-schedule-density:1 @531.8,281,90.4,28 lb="Standard" ck tab
-           generic #calendar-schedule-density:pill:1 @531.8,281,90.4,28
-           text @548.08,287,57.84,16 t="Standard"
-          radio #calendar-schedule-density:2 @623.2,281,90.4,28 lb="Tall" ck=false tab
-           text @657.85,287,21.1,16 t="Tall"
+         radiogroup #calendar-schedule-view @301,277,135,36 lb="View"
+          radio #calendar-schedule-view:0 @305,281,63,28 lb="Week" ck tab
+           generic #calendar-schedule-view:pill:0 @305,281,63,28
+           text @319.11,287,34.78,16 t="Week"
+          radio #calendar-schedule-view:1 @369,281,63,28 lb="Day" ck=false tab
+           text @388.63,287,23.73,16 t="Day"
+         radiogroup #calendar-schedule-density @444,277,281.2,36 lb="Hour density"
+          radio #calendar-schedule-density:0 @448,281,90.4,28 lb="Compact" ck=false tab
+           text @465.08,287,56.25,16 t="Compact"
+          radio #calendar-schedule-density:1 @539.4,281,90.4,28 lb="Standard" ck tab
+           generic #calendar-schedule-density:pill:1 @539.4,281,90.4,28
+           text @555.68,287,57.84,16 t="Standard"
+          radio #calendar-schedule-density:2 @630.8,281,90.4,28 lb="Tall" ck=false tab
+           text @665.45,287,21.1,16 t="Tall"
         generic #calendar-schedule-panel:0 @301,325,758,442
          region #calendar-schedule-demo @301,325,758,442 lb="Week of 7 December"
           generic #calendar-schedule-demo:scroll @302,326,756,440 sc=0,0,68,149

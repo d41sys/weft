@@ -27,13 +27,15 @@ pub use scale::{MoodPicker, RankPicker};
 pub use tree_select::{TreeSelect, TreeSelectLabels, TreeSelectModel, tree_summary};
 
 use weft::{
-    Align, Builtin, Color, Cross, Cx, El, FIELD_TEXT_INSET, Key, Placement, Popup, Role, Side, el,
-    icon, overlay, row, text,
+    Align, Builtin, Color, Cross, Cx, El, FIELD_TEXT_INSET, Key, Placement, Popup, Role, Side, col,
+    el, icon, overlay, row, text,
 };
 
+use crate::button::ButtonSize;
+use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize, content_gap};
 use crate::look::{Inset, input_font_size, pressable, quick};
-use crate::option_row::{menu_row_radius, menu_surface};
+use crate::option_row::menu_surface;
 
 /// The key of the button that opens the picker keyed `key`.
 fn trigger_key(key: &str) -> String {
@@ -113,33 +115,41 @@ fn popup<S: 'static>(
         .on_dismiss(dismiss)
 }
 
-/// The search box at the top of a popup: a glass, and the field the caller made (keyed
-/// `<key>:search`, with its value, its handlers and its name).
+/// The search at the top of a popup: a glass and the field the caller made (keyed
+/// `<key>:search`, with its value, its handlers and its name), set off from what it searches by
+/// one line under it. It draws no frame: the popup is its frame, and it has the caret.
 pub(crate) fn search_box<S: 'static>(cx: &Cx, key: &str, field: El<S>) -> El<S> {
     let t = cx.theme();
     let c = &t.colors;
-    let focused = cx.is_focused(&format!("{key}:search"));
-    row()
-        .key(format!("{key}:search-box"))
+    col()
         .w_full()
-        .align(Align::Center)
-        .gap(content_gap(FIELD_TEXT_INSET))
-        .pad_start(Inset::GAP - 1.0)
-        .pad_end(Inset::GAP - 1.0)
-        .radius(menu_row_radius(t))
-        .border(1.0, if focused { c.accent } else { c.line })
-        .animate(quick(t))
-        .child(InputSize::Small.adornment(Builtin::Search, c.text_muted))
+        .shrink(0.0)
+        .gap(t.spacing.s1)
         .child(
-            field
-                .grow(1.0)
-                .min_w(0.0)
-                .h(30.0)
+            row()
+                .key(format!("{key}:search-box"))
+                .w_full()
                 .align(Align::Center)
-                .font_size(input_font_size(t))
-                .color(c.text_strong)
-                .focus_ring(Color::TRANSPARENT),
+                // The field's rule: the picture at the inset, the text as far from it.
+                .gap(content_gap(FIELD_TEXT_INSET))
+                .pad_xy(Inset::GAP, Inset::GAP)
+                .child(
+                    InputSize::Small
+                        .adornment(t, Builtin::Search, c.text_muted)
+                        .key(format!("{key}:search-icon")),
+                )
+                .child(
+                    field
+                        .grow(1.0)
+                        .min_w(0.0)
+                        .h(ButtonSize::XSmall.resolved_height(t))
+                        .align(Align::Center)
+                        .font_size(input_font_size(t))
+                        .color(c.text_strong)
+                        .focus_ring(Color::TRANSPARENT),
+                ),
         )
+        .child(Divider::horizontal().build(cx))
 }
 
 /// The line under a popup list that has nothing to show.

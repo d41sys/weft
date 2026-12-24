@@ -8,7 +8,7 @@ use weft::{Act, Align, Color, Cx, El, Key, KeyEvent, el, text_field, wrap_row};
 
 use crate::input_shell::InputShell;
 use crate::look::{Handler, Inset, expand_spring, pop_spring, quick};
-use crate::tag::{Tag, TagSize};
+use crate::tag::{Tag, in_field_height};
 
 /// Multi-tag pill input: displays existing tags as removable [`Tag`](crate::Tag) pills alongside an inline
 /// input field. Pressing `Enter` or `,` commits a new tag; pressing `Backspace` on an empty draft
@@ -87,7 +87,7 @@ impl<S: 'static> TagInput<S> {
         // corners concentric with it, and as far apart as from its line.
         let nest = Inset::of(t);
         let apart = nest.pad(1.0);
-        let chip_h = TagSize::Large.height();
+        let chip_h = in_field_height(t);
         let mut inner = wrap_row().w_full().align(Align::Center).gap(apart);
         // A chip is known by its words, so the one removed is the one that leaves and the
         // others glide into the room it gave up.
@@ -96,10 +96,7 @@ impl<S: 'static> TagInput<S> {
             let again = seen.iter().filter(|w| **w == tag).count();
             let chip_key = format!("{}:chip:{again}:{tag}", self.key);
             seen.push(tag.clone());
-            let mut chip = Tag::new(tag)
-                .size(TagSize::Large)
-                .radius(nest.radius)
-                .key(format!("{}:tag:{i}", self.key));
+            let mut chip = Tag::in_field(t, tag).key(format!("{}:tag:{i}", self.key));
             if !self.disabled
                 && let Some(on_remove) = &self.on_remove
             {

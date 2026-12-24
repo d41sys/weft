@@ -21,7 +21,7 @@ use weft::motion::{Motion, Transition};
 use crate::button::ButtonSize;
 use crate::chart::smooth_step_vertices;
 use crate::chart_parts::{ChartBase, ChartSwatch, LegendEntry, chart_builders};
-use crate::data_theme::{DataTheme, ValueFormat};
+use crate::data_theme::{DataTheme, ValueFormat, run_along};
 use crate::look::{
     Handler, draw_in, lands_with_line, mark_in, overlay_surface, quick, scaled, slip_spring,
 };
@@ -1364,7 +1364,18 @@ impl Drawing {
                         // Bars stay where they are: they do not morph.
                         out = out.child(
                             layer(p, part, si, false)
-                                .path_fill(fill)
+                                .path_fill_gradient(run_along(
+                                    180.0,
+                                    (pad_y / h, fill),
+                                    (
+                                        baseline / h,
+                                        if look.area.0 == look.area.1 {
+                                            fill
+                                        } else {
+                                            fill.with_alpha(fill.a * 0.4)
+                                        },
+                                    ),
+                                ))
                                 .enter(look.mark_in),
                         );
                     }

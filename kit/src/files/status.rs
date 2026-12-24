@@ -137,7 +137,7 @@ impl<S: 'static> NotificationBell<S> {
                     .fill(fill)
                     .border(1.5, c.raised)
             } else {
-                let words = count_words(count);
+                let words = count_words(cx, count);
                 let h = scaled(t, 16.0);
                 button = button.value_text(words.clone());
                 row()

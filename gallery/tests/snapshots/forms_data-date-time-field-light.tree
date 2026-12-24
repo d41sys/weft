@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -201,29 +201,29 @@ generic @0,0,1100,900
        text @301,229,758,36 t="A date's segments then a time's, one value for both. Typing runs on from the day into the hour; the calendar button picks the day and keeps the time."
       generic @301,277,758,66
        generic @301,277,758,66
-        group #date-time-field-meeting @301,277,257.27,36 lb="Meeting"
-         generic @301,277,257.27,36
-          generic #date-time-field-meeting:date @301,277,152.18,36
-           generic #date-time-field-meeting:date:body @311,278,106.18,34
-            spinbutton #date-time-field-meeting:yyyy @311,281,37.67,28 lb="Year" tab
-             text @315,287.5,29.67,15 t="2026"
-            text @350.67,287.5,7.42,15 t="/"
-            spinbutton #date-time-field-meeting:mo @360.09,281,22.84,28 lb="Month" tab
-             text @364.09,287.5,14.84,15 t="03"
-            text @384.93,287.5,7.42,15 t="/"
-            spinbutton #date-time-field-meeting:dd @394.34,281,22.84,28 lb="Day" tab
-             text @398.34,287.5,14.84,15 t="20"
-           button #date-time-field-meeting:trigger @421.18,281,28,28 lb="Calendar" tab
-            image @428.18,288,14,14 deco
-          group #date-time-field-meeting:time @461.18,277,97.09,36 lb="Time"
-           generic #date-time-field-meeting:time:leading @465.18,281,28,28
-            image @472.18,288,14,14 deco
-           generic #date-time-field-meeting:time:body @497.18,278,57.09,34
-            spinbutton #date-time-field-meeting:time:hh @497.18,281,22.84,28 lb="Hour" foc tab
-             text @501.18,287.5,14.84,15 t="15"
-            text @522.02,287.5,7.42,15 t=":"
-            spinbutton #date-time-field-meeting:time:mm @531.43,281,22.84,28 lb="Minute" tab
-             text @535.43,287.5,14.84,15 t="00"
+        group #date-time-field-meeting @301,277,251.27,36 lb="Meeting"
+         generic @301,277,251.27,36
+          generic #date-time-field-meeting:date @301,277,146.18,36
+           generic #date-time-field-meeting:date:body @305,278,106.18,34
+            spinbutton #date-time-field-meeting:yyyy @305,281,37.67,28 lb="Year" tab
+             text @309,287.5,29.67,15 t="2026"
+            text @344.67,287.5,7.42,15 t="/"
+            spinbutton #date-time-field-meeting:mo @354.09,281,22.84,28 lb="Month" tab
+             text @358.09,287.5,14.84,15 t="03"
+            text @378.93,287.5,7.42,15 t="/"
+            spinbutton #date-time-field-meeting:dd @388.34,281,22.84,28 lb="Day" tab
+             text @392.34,287.5,14.84,15 t="20"
+           button #date-time-field-meeting:trigger @415.18,281,28,28 lb="Calendar" tab
+            image @422.18,288,14,14 deco
+          group #date-time-field-meeting:time @455.18,277,97.09,36 lb="Time"
+           generic #date-time-field-meeting:time:leading @459.18,281,28,28
+            image @466.18,288,14,14 deco
+           generic #date-time-field-meeting:time:body @491.18,278,57.09,34
+            spinbutton #date-time-field-meeting:time:hh @491.18,281,22.84,28 lb="Hour" foc tab
+             text @495.18,287.5,14.84,15 t="15"
+            text @516.02,287.5,7.42,15 t=":"
+            spinbutton #date-time-field-meeting:time:mm @525.43,281,22.84,28 lb="Minute" tab
+             text @529.43,287.5,14.84,15 t="00"
         text #date-time-field-readout @301,325,758,18 t="Meeting: 2026-03-20 15:00"
       generic @301,355,758,18
        generic @301,355,758,18
@@ -238,31 +238,31 @@ generic @0,0,1100,900
       generic @301,487,758,22
        heading @301,487,758,22 t="12-hour clock"
       generic @301,521,758,36
-       group #date-time-field-12 @301,521,282.11,36 lb="Call"
-        generic @301,521,282.11,36
-         generic #date-time-field-12:date @301,521,152.18,36
-          generic #date-time-field-12:date:body @311,522,106.18,34
-           spinbutton #date-time-field-12:yyyy @311,525,37.67,28 lb="Year" tab
-            text @315,531.5,29.67,15 t="2026"
-           text @350.67,531.5,7.42,15 t="/"
-           spinbutton #date-time-field-12:mo @360.09,525,22.84,28 lb="Month" tab
-            text @364.09,531.5,14.84,15 t="03"
-           text @384.93,531.5,7.42,15 t="/"
-           spinbutton #date-time-field-12:dd @394.34,525,22.84,28 lb="Day" tab
-            text @398.34,531.5,14.84,15 t="23"
-          button #date-time-field-12:trigger @421.18,525,28,28 lb="Calendar" tab
-           image @428.18,532,14,14 deco
-         group #date-time-field-12:time @461.18,521,121.93,36 lb="Time"
-          generic #date-time-field-12:time:leading @465.18,525,28,28
-           image @472.18,532,14,14 deco
-          generic #date-time-field-12:time:body @497.18,522,81.93,34
-           spinbutton #date-time-field-12:time:hh @497.18,525,22.84,28 lb="Hour" tab
-            text @501.18,531.5,14.84,15 t="04"
-           text @522.02,531.5,7.42,15 t=":"
-           spinbutton #date-time-field-12:time:mm @531.43,525,22.84,28 lb="Minute" tab
-            text @535.43,531.5,14.84,15 t="30"
-           spinbutton #date-time-field-12:time:ampm @556.27,525,22.84,28 lb="Period" tab
-            text @560.27,531.5,14.84,15 t="PM"
+       group #date-time-field-12 @301,521,276.11,36 lb="Call"
+        generic @301,521,276.11,36
+         generic #date-time-field-12:date @301,521,146.18,36
+          generic #date-time-field-12:date:body @305,522,106.18,34
+           spinbutton #date-time-field-12:yyyy @305,525,37.67,28 lb="Year" tab
+            text @309,531.5,29.67,15 t="2026"
+           text @344.67,531.5,7.42,15 t="/"
+           spinbutton #date-time-field-12:mo @354.09,525,22.84,28 lb="Month" tab
+            text @358.09,531.5,14.84,15 t="03"
+           text @378.93,531.5,7.42,15 t="/"
+           spinbutton #date-time-field-12:dd @388.34,525,22.84,28 lb="Day" tab
+            text @392.34,531.5,14.84,15 t="23"
+          button #date-time-field-12:trigger @415.18,525,28,28 lb="Calendar" tab
+           image @422.18,532,14,14 deco
+         group #date-time-field-12:time @455.18,521,121.93,36 lb="Time"
+          generic #date-time-field-12:time:leading @459.18,525,28,28
+           image @466.18,532,14,14 deco
+          generic #date-time-field-12:time:body @491.18,522,81.93,34
+           spinbutton #date-time-field-12:time:hh @491.18,525,22.84,28 lb="Hour" tab
+            text @495.18,531.5,14.84,15 t="04"
+           text @516.02,531.5,7.42,15 t=":"
+           spinbutton #date-time-field-12:time:mm @525.43,525,22.84,28 lb="Minute" tab
+            text @529.43,531.5,14.84,15 t="30"
+           spinbutton #date-time-field-12:time:ampm @550.27,525,22.84,28 lb="Period" tab
+            text @554.27,531.5,14.84,15 t="PM"
       generic #date-time-field-12h:code @301,569,758,36
        button #date-time-field-12h:code:header @301,569,758,36 lb="Code" tab
         image #date-time-field-12h:code:header:chevron @313,580,14,14 deco

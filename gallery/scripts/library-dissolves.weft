@@ -52,6 +52,15 @@ snapshot library-live-backdrop-dark
 dark off
 settle
 
+press nav:/effects/plasma-bar
+settle
+snapshot library-plasma-bar-light
+dark on
+settle
+snapshot library-plasma-bar-dark
+dark off
+settle
+
 press nav:/effects/letter-backdrop
 settle
 snapshot library-letter-backdrop-light

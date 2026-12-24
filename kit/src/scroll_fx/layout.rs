@@ -4,7 +4,7 @@ use weft::{Align, Cx, El, Key, Role, el, row, text};
 
 use crate::context_menu::MenuOption;
 use crate::dropdown::{Dropdown, DropdownModel};
-use crate::look::{held_surface, hover_surface};
+use crate::look::{held_surface, hover_surface, more_words};
 use crate::scroll_fx::{finite, length};
 
 /// How many of the items as wide as `widths`, `gap` apart, a row of `room` px shows: all of
@@ -176,11 +176,11 @@ impl<S: 'static> OverflowList<S> {
                 .shrink(0.0)
                 .pad(RING)
                 .margin(-RING)
-                .child(pill(format!("+{}", self.count))),
+                .child(pill(more_words(cx, self.count))),
         );
         if folded > 0 {
             let items = (shown..self.count).map(|i| (self.menu)(i)).collect();
-            let trigger = pill(format!("+{folded}"))
+            let trigger = pill(more_words(cx, folded))
                 .hover_fill(hover_surface(t, t.colors.sunken))
                 .pressed_fill(held_surface(t, t.colors.sunken));
             let mut more = Dropdown::custom(format!("{key}:more"), (self.more)(folded), trigger)

@@ -734,7 +734,7 @@ impl<S: 'static> Button<S> {
         if covered {
             stack = stack.child(self.parts.busy_over(cx, skin.ink));
         }
-        b.min_h(size.height())
+        b.min_h(size.resolved_height(t))
             .pad_xy(t.spacing.s2, t.spacing.s1 + 2.0)
             .child(stack)
     }

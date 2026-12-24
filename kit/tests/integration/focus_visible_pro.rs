@@ -213,7 +213,8 @@ fn multi_select_controls_show_visible_focus_indicators() {
     rt.advance(0.5);
     rt.frame();
 
-    assert_wrapped_input_focus_border(&mut rt, "ms:search");
+    // The popup's search draws no frame of its own: its caret says it has the focus.
+    assert_eq!(rt.focused().as_ref().map(|k| k.as_str()), Some("ms:search"));
     // The options are walked from the filter, which keeps the focus.
     assert!(!rt.focus("ms:opt:rust"));
     assert_focus_ring_visible(&mut rt, "ms:clear");

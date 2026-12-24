@@ -440,6 +440,7 @@ fn layout_eq(a: &Props, b: &Props) -> bool {
         }
         && a.part == b.part
         && a.trailing == b.trailing
+        && a.trailing_close == b.trailing_close
         && a.sticky == b.sticky
         && a.sticky_rows == b.sticky_rows
         && a.image == b.image

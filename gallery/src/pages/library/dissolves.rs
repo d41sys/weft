@@ -2,10 +2,10 @@
 
 use std::collections::HashSet;
 
-use weft::{Builtin, ColorExt, Cx, El, Role, col, el, icon, row, text, wrap_row};
+use weft::{Align, Builtin, ColorExt, Cx, El, Role, col, el, icon, row, text, wrap_row};
 use weft_kit::{
     Button, ButtonVariant, Dissolve, DissolveWay, LetterBackdrop, LetterKind, LiveBackdrop,
-    LiveKind, PictureFx, PictureLook, Switch,
+    LiveKind, PictureFx, PictureLook, PlasmaBar, PlasmaKind, Slider, SliderModel, Switch,
 };
 
 use crate::App;
@@ -18,6 +18,7 @@ pub struct State {
     live: usize,
     letters: usize,
     playing: bool,
+    level: SliderModel,
 }
 
 impl Default for State {
@@ -28,6 +29,7 @@ impl Default for State {
             live: 0,
             letters: 0,
             playing: true,
+            level: SliderModel::new(0.62),
         }
     }
 }
@@ -39,6 +41,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "picture-fx" => picture_fx(s, cx),
         "live-backdrop" => live_backdrop(s, cx),
         "letter-backdrop" => letter_backdrop(s, cx),
+        "plasma-bar" => plasma_bar(s, cx),
         _ => return None,
     })
 }
@@ -128,18 +131,23 @@ fn playing(s: &App, cx: &Cx, id: &'static str) -> El<App> {
 /// Words in front of a backdrop.
 fn front(cx: &Cx, name: String) -> El<App> {
     let t = cx.theme();
-    col()
-        .w_full()
-        .h(280.0)
-        .center()
-        .gap(t.spacing.s2)
-        .child(
-            text(name)
-                .font_size(t.text.xl.size * 1.5)
-                .weight(600)
-                .color(t.colors.text_strong),
-        )
-        .child(text("Behind any content").color(t.colors.text_body))
+    col().w_full().h(280.0).center().child(
+        // A plate of the page's colour under the words: some kinds draw lines as strong as
+        // letters.
+        col()
+            .align(Align::Center)
+            .gap(t.spacing.s2)
+            .pad_xy(t.spacing.s5, t.spacing.s3)
+            .radius(t.radii.large)
+            .fill(t.colors.page.with_alpha(0.72))
+            .child(
+                text(name)
+                    .font_size(t.text.xl.size * 1.5)
+                    .weight(600)
+                    .color(t.colors.text_strong),
+            )
+            .child(text("Behind any content").color(t.colors.text_strong)),
+    )
 }
 
 fn dissolve(s: &App, cx: &Cx) -> El<App> {
@@ -219,11 +227,11 @@ fn dissolve(s: &App, cx: &Cx) -> El<App> {
 }
 
 /// A picture with something in it for the looks to work on.
-fn scene(cx: &Cx, key: &str, high: f32) -> El<App> {
+fn scene(cx: &Cx, key: &str, high: f32, playing: bool) -> El<App> {
     let k = high / 240.0;
     el().w_full().h(high).child(
         LiveBackdrop::new(key.to_owned(), LiveKind::Silk)
-            .playing(false)
+            .playing(playing)
             .scale(k)
             .seed(4)
             .colors([
@@ -246,7 +254,7 @@ fn picture_fx(s: &App, cx: &Cx) -> El<App> {
             let face = PictureFx::new(
                 format!("face-{look:?}"),
                 look,
-                scene(cx, &format!("scene-{look:?}"), 84.0),
+                scene(cx, &format!("scene-{look:?}"), 84.0, false),
             )
             .playing(false)
             .build(cx);
@@ -269,10 +277,14 @@ fn picture_fx(s: &App, cx: &Cx) -> El<App> {
                             .radius(t.radii.large)
                             .clip()
                             .child(
-                                PictureFx::new("picture-fx-demo", look, scene(cx, "scene", 240.0))
-                                    .playing(st.playing)
-                                    .build(cx)
-                                    .w_full(),
+                                PictureFx::new(
+                                    "picture-fx-demo",
+                                    look,
+                                    scene(cx, "scene", 240.0, st.playing),
+                                )
+                                .playing(st.playing)
+                                .build(cx)
+                                .w_full(),
                             )
                             .child(
                                 text("Harbour, 6 am")
@@ -396,6 +408,104 @@ fn letter_backdrop(s: &App, cx: &Cx) -> El<App> {
                 r#"LetterBackdrop::new("hero", LetterKind::Vortex)
     .scale(1.2)
     .child(hero(s))
+    .build(cx)"#,
+            ),
+        )
+        .build(s, cx)
+}
+
+fn plasma_bar(s: &App, cx: &Cx) -> El<App> {
+    let t = cx.theme();
+    let st = &s.library.dissolves;
+    let bars = PlasmaKind::ALL.into_iter().enumerate().map(|(i, kind)| {
+        let name = format!("{kind:?}");
+        let mut bar = PlasmaBar::new(format!("plasma-{i}"), name.clone(), kind)
+            .seed(i as u32)
+            .playing(st.playing)
+            .words(name);
+        if i == 0 {
+            bar = bar.icon(Builtin::Zap).detail("full power");
+        }
+        bar.build(cx)
+    });
+    let lines = [
+        PlasmaKind::Ember,
+        PlasmaKind::Aurora,
+        PlasmaKind::Ocean,
+        PlasmaKind::Ultraviolet,
+    ]
+    .into_iter()
+    .enumerate()
+    .map(|(i, kind)| {
+        PlasmaBar::new(format!("plasma-line-{i}"), format!("{kind:?} line"), kind)
+            .height(4.0)
+            .glow(10.0)
+            .sparks(0.0)
+            .seed(20 + i as u32)
+            .playing(st.playing)
+            .build(cx)
+    });
+    DocPage::of("plasma-bar")
+        .example(
+            Example::new(
+                "plasma-bar-kinds",
+                "Eight palettes",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s6)
+                    .child(col().w_full().gap(28.0).pad(t.spacing.s4).children(bars))
+                    .child(playing(s, cx, "plasma-bar-play")),
+            )
+            .description("Something at full power: a mode, a call, a thing that is live.")
+            .code(
+                r#"PlasmaBar::new("mode", "Full power", PlasmaKind::Ember)
+    .icon(Builtin::Zap)
+    .words("max")
+    .detail("full power")
+    .build(cx)"#,
+            )
+            .note("It runs on the renderer's clock, so the view does not run while it moves."),
+        )
+        .example(
+            Example::new(
+                "plasma-bar-level",
+                "A level",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s5)
+                    .pad(t.spacing.s4)
+                    .child(
+                        PlasmaBar::new("plasma-level", "Charge", PlasmaKind::Acid)
+                            .height(14.0)
+                            .value(st.level.value() as f32)
+                            .seed(9)
+                            .playing(st.playing)
+                            .build(cx),
+                    )
+                    .child(
+                        Slider::new("plasma-level-set", "Charge")
+                            .bind(&st.level, |s: &mut App| &mut s.library.dissolves.level)
+                            .build(cx),
+                    ),
+            )
+            .description("The lit part glows; the rest is its trough.")
+            .code(
+                r#"PlasmaBar::new("charge", "Charge", PlasmaKind::Acid)
+    .height(14.0)
+    .value(s.charge)
+    .build(cx)"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "plasma-bar-line",
+                "A line of light",
+                col().w_full().gap(28.0).pad(t.spacing.s4).children(lines),
+            )
+            .code(
+                r#"PlasmaBar::new("live", "Live", PlasmaKind::Aurora)
+    .height(4.0)
+    .sparks(0.0)
     .build(cx)"#,
             ),
         )

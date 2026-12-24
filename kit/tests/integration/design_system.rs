@@ -3694,11 +3694,12 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
     use weft::row;
     use weft_kit::foundations::Inset;
     use weft_kit::{
-        ActionBar, ActionBarItem, Breadcrumb, Button, ButtonSize, ButtonVariant, ColorInput,
-        Combobox, Composer, DateField, DateValue, Dock, DockItem, InputShell, InputSize,
-        MenuOption, Menubar, MenubarMenu, MultiSelect, MultiSelectLabels, MultiSelectOption,
-        NumberInput, SearchBar, Segment, SegmentTrack, Select, SplitButton, Spoiler, StatusBar,
-        StatusBarItem, TagInput, TimeField, TimeValue, Toolbar, ToolbarItem,
+        ActionBar, ActionBarItem, Breadcrumb, Button, ButtonSize, ButtonVariant, CheckTreeNode,
+        ColorInput, Combobox, Composer, DateField, DateValue, Dock, DockItem, InputShell,
+        InputSize, MenuOption, Menubar, MenubarMenu, MultiSelect, MultiSelectLabels,
+        MultiSelectOption, NumberInput, PersonPicker, PersonPickerLabels, PickerPerson, SearchBar,
+        Segment, SegmentTrack, Select, SplitButton, Spoiler, StatusBar, StatusBarItem, TagInput,
+        TimeField, TimeValue, Toolbar, ToolbarItem, TreeSelect, TreeSelectLabels,
     };
 
     fn view(size: &InputSize, cx: &Cx) -> El<InputSize> {
@@ -3767,6 +3768,41 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
                     .on_remove(|_, _, _| {})
                     .build(cx)
                     .w(260.0),
+            ))
+            .child(line(
+                TreeSelect::new(
+                    "ts",
+                    TreeSelectLabels {
+                        name: "Teams".into(),
+                        placeholder: "None".into(),
+                    },
+                    vec![
+                        CheckTreeNode::new("web", "Web"),
+                        CheckTreeNode::new("ios", "iOS"),
+                    ],
+                    &["web".to_string(), "ios".to_string()].into(),
+                )
+                .multiple(true)
+                .max_tags(1)
+                .on_change(|_, _, _| {})
+                .build(cx)
+                .w(260.0),
+            ))
+            .child(line(
+                PersonPicker::new(
+                    "pp",
+                    PersonPickerLabels {
+                        name: "Reviewers".into(),
+                        placeholder: String::new(),
+                        no_matches: "None".into(),
+                        remove: std::rc::Rc::new(|n| format!("Remove {n}")),
+                    },
+                    [PickerPerson::new("ada", "Ada", "A")],
+                    &["ada".to_string()],
+                )
+                .on_change(|_, _, _| {})
+                .build(cx)
+                .w(260.0),
             ))
             .child(line(
                 Select::new("sel", "Region")
@@ -4114,6 +4150,27 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
                 Nest::One,
             ),
             (
+                "TreeSelect tag",
+                "ts:trigger",
+                "ts:tag:web",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "TreeSelect chevron",
+                "ts:trigger",
+                "ts:trigger:chevron",
+                &[Top, Bottom, End],
+                Nest::Bare,
+            ),
+            (
+                "PersonPicker chip",
+                "pp:trigger",
+                "pp:chip:ada",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
                 "TimeField minute",
                 "tf",
                 "tf:mm",
@@ -4223,6 +4280,23 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
     let mut rt = Runtime::new(InputSize::Medium, view, (640.0, 2200.0), 1.0, false);
     rt.frame();
 
+    // Every field that holds values as tags makes them with the one constructor that knows the
+    // field's inset, so a new one cannot pick a size of its own.
+    let mut files = Vec::new();
+    collect_rs_files(
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+        &mut files,
+    );
+    for path in files {
+        let source = std::fs::read_to_string(&path).expect("read source");
+        assert!(
+            !(source.contains("InputShell::new()")
+                && source.contains(".multiline(true)")
+                && source.contains("Tag::new(")),
+            "{path:?}: a tag in a field is made with `Tag::in_field`, not `Tag::new`"
+        );
+    }
+
     // MultiSelect's chevron is level with its chips.
     let chip = rt.rect_of("ms:chip:rust").unwrap();
     let chevron = rt.rect_of("ms:trigger:chevron").unwrap();
@@ -4231,11 +4305,12 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
         "MultiSelect: the chevron {chevron:?} is not level with the chips {chip:?}"
     );
 
-    // In a tag too square for a concentric box (TagInput's, MultiSelect's), the remove button
+    // In a tag too square for a concentric box (TagInput's, MultiSelect's, TreeSelect's), the remove button
     // sits at the tag's inset and draws no box, even under the pointer: its × darkens instead.
     for (name, tag, remove) in [
         ("TagInput", "tags:tag:0", "tags:tag:0:remove"),
         ("MultiSelect", "ms:chip:rust", "ms:chip:rust:remove"),
+        ("TreeSelect", "ts:tag:web", "ts:tag:web:remove"),
     ] {
         let outer = rt
             .rect_of(tag)

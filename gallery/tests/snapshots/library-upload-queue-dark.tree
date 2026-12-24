@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="579 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -229,9 +229,8 @@ generic @0,0,1100,900
              generic @317.5,320,26,11
            generic @362,302.5,305,31
             text #queue:file:a:name @362,302.5,305,16 lb="Harbour at dusk.jpg" tip="Harbour at dusk.jpg"
-             generic @362,302.5,76.25,16
-              text @362,302.5,76.25,16 t="Harbour at d"
-             text @438.25,302.5,43.84,16 t="usk.jpg"
+             text @362,302.5,120.09,16 t="Harbour at d"
+              text @438.25,302.5,43.84,16 t="usk.jpg"
             generic @362,320.5,305,13
              image #queue:file:a:check @362,320.5,13,13 deco trim_end=1 trim_start=0
              text #queue:file:a:meta @379,320.5,97,13 t="3.4 MB · Uploaded"
@@ -246,9 +245,8 @@ generic @0,0,1100,900
              generic @317.5,386,26,11
            generic @362,362,305,44
             text #queue:file:b:name @362,362,305,16 lb="Interview recording, second take.m4a" tip="Interview recording, second take.m4a"
-             generic @362,362,176.59,16
-              text @362,362,176.59,16 t="Interview recording, second t"
-             text @538.59,362,51.52,16 t="ake.m4a"
+             text @362,362,228.11,16 t="Interview recording, second t"
+              text @538.59,362,51.52,16 t="ake.m4a"
             generic @362,380,305,13
              text #queue:file:b:meta @362,380,131.1,13 t="18.2 MB · Uploading 77%"
             generic @362,395,305,11
@@ -266,9 +264,8 @@ generic @0,0,1100,900
              generic @317.5,456,26,11
            generic @362,432,305,44
             text #queue:file:c:name @362,432,305,16 lb="Budget 2027.xlsx" tip="Budget 2027.xlsx"
-             generic @362,432,55.08,16
-              text @362,432,55.08,16 t="Budget 2"
-             text @417.08,432,48.89,16 t="027.xlsx"
+             text @362,432,103.97,16 t="Budget 2"
+              text @417.08,432,48.89,16 t="027.xlsx"
             generic @362,450,305,13
              text #queue:file:c:meta @362,450,121.83,13 t="240 KB · Uploading 0%"
             generic @362,465,305,11
@@ -286,9 +283,8 @@ generic @0,0,1100,900
              generic @317.5,526,26,11
            generic @362,502,305,44
             text #queue:file:d:name @362,502,305,16 lb="Site export.zip" tip="Site export.zip"
-             generic @362,502,48.52,16
-              text @362,502,48.52,16 t="Site exp"
-             text @410.52,502,38.96,16 t="ort.zip"
+             text @362,502,87.48,16 t="Site exp"
+              text @410.52,502,38.96,16 t="ort.zip"
             generic @362,520,305,13
              text #queue:file:d:meta @362,520,132.05,13 t="96.0 MB · Uploading 21%"
             generic @362,535,305,11
