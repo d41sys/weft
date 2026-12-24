@@ -591,6 +591,7 @@ impl<S: 'static> TokenParityTable<S> {
                     .pad_xy(10.0, 8.0)
                     .gap(10.0)
                     .align(Align::Center)
+                    .animate(crate::look::quick(t))
                     .hover_fill(hover(t))
                     .child(
                         text(v.path.clone())

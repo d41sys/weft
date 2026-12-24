@@ -1874,6 +1874,10 @@ impl<S> El<S> {
     /// leaves the element; then the light goes back to the chosen item. A group inside a group
     /// holds a light of its own. It costs no view run: the runtime moves the light as it moves
     /// the hover.
+    ///
+    /// Items that are alike and near (the rows of a list, the buttons of a bar) need no group for
+    /// the light to slide between them: `animate` is enough. A group adds the rest: one light, a
+    /// chosen item that gives its own up, the keyboard, and the gaps.
     #[track_caller]
     pub fn hover_group(mut self) -> Self {
         self.p().hover_group = true;

@@ -882,6 +882,7 @@ impl<S: 'static> DiffSummary<S> {
             if let Some(open) = self.on_open.clone() {
                 line = line
                     .role(Role::Button)
+                    .animate(crate::look::quick(t))
                     .hover_fill(crate::look::hover(t))
                     .pressed_fill(crate::look::held(t))
                     .on_press_with(move |s, a| open(s, a, i));

@@ -181,6 +181,7 @@ impl<S: 'static> AttachmentList<S> {
                     .role(Role::Button)
                     .label(item.name.clone())
                     .value_text(item.detail.clone())
+                    .animate(crate::look::quick(t))
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
                     .on_press_with(move |s, a| f(s, a, of.clone()));

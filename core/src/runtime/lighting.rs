@@ -1,7 +1,9 @@
 //! The one light of a hover group (`El::hover_group`): of the items in it that light up under
 //! the pointer, one shows its fill at a time, and the chosen item (`El::yield_fill`) gives its
 //! own fill up while another has the light. Moved with the hover and the focus, with no view run.
-//! Where the items `animate`, the light slides from the one to the next (`motion::Glow`).
+//! Where the items `animate`, the light slides from the one to the next (`motion::Glow`). It does
+//! so between items that are in no group too, when they are alike and near (`alike`): only the
+//! way from one to the other differs then, not which of them show a fill.
 
 use weft_base::BlendMode;
 
@@ -17,17 +19,27 @@ const NONE: u32 = u32::MAX;
 const BY_POINTER: u32 = u32::MAX - 1;
 
 /// Whether nothing of node `n` is drawn over, cuts off or carries what is drawn under the items in
-/// it, so that a light around `n` shows as one in it would.
-fn see_through(n: &Node) -> bool {
+/// it, so that a light around `n` shows as one in it would. `item` is the one in it: a box that
+/// clips, but not that, is no hindrance (the open part of a list that folds).
+fn see_through(n: &Node, item: weft_base::Rect) -> bool {
     let p = &n.props;
     p.fill.is_none_or(|c| c.a <= 0.0)
         && p.gradient.is_none()
         && p.material.is_none()
         && p.backdrop_blur <= 0.0
-        && !n.clips()
+        && (!n.clips() || holds(n.rect, item))
         && n.scroll.is_none()
         && n.shift == (0.0, 0.0)
         && unmoved(n)
+}
+
+/// Whether all of `item` is in `r`.
+fn holds(r: weft_base::Rect, item: weft_base::Rect) -> bool {
+    const ROUNDED: f32 = 0.6;
+    item.x >= r.x - ROUNDED
+        && item.y >= r.y - ROUNDED
+        && item.x + item.w <= r.x + r.w + ROUNDED
+        && item.y + item.h <= r.y + r.h + ROUNDED
 }
 
 /// Whether node `n` is drawn where the layout has it, as solid as it is.
@@ -46,11 +58,9 @@ fn unmoved(n: &Node) -> bool {
 
 /// Whether the light can slide to or from item `n`: it has a motion, and no fill of its own that
 /// would cover a light under it.
-fn slides(n: &Node) -> bool {
+pub(super) fn slides(n: &Node) -> bool {
     let p = &n.props;
     p.animate.is_some()
-        // A handle laid over the others is not next to them.
-        && !p.absolute
         && (p.yield_fill.is_some() || p.fill.is_none_or(|c| c.a <= 0.0))
         && p.gradient.is_none()
         && unmoved(n)
@@ -60,16 +70,46 @@ fn slides(n: &Node) -> bool {
 /// them is seen through.
 fn shared_ground(nodes: &[Node], a: usize, b: usize) -> Option<usize> {
     let ends = [a, b];
-    let (mut a, mut b) = (a, b);
-    while a != b {
+    let mut at = ends;
+    while at[0] != at[1] {
         // Parents come before their children: the later of the two is not around the other.
-        let below = if a > b { &mut a } else { &mut b };
-        if !ends.contains(below) && !see_through(&nodes[*below]) {
+        let below = usize::from(at[1] > at[0]);
+        let n = &nodes[at[below]];
+        if !ends.contains(&at[below]) && !see_through(n, nodes[ends[below]].rect) {
             return None;
         }
-        *below = nodes[*below].parent?;
+        at[below] = n.parent?;
     }
-    Some(a)
+    Some(at[0])
+}
+
+/// Whether an item in no group can hand its light on: nothing of its own shows at rest.
+fn hands_on(n: &Node) -> bool {
+    let p = &n.props;
+    !n.grouped
+        && !n.leaving
+        && p.hover_fill.is_some()
+        && p.fill.is_none_or(|c| c.a <= 0.0)
+        && slides(n)
+}
+
+/// Whether the items `a` and `b` are two of a kind in one place, as the rows of a list, the
+/// buttons of a bar or the days of a month are: of one width or one height, neither in the
+/// other, and in one box at most [`APART`] out from each.
+fn alike(nodes: &[Node], a: usize, b: usize) -> bool {
+    /// How far out from an item the box is that holds it and its like: an item may have a cell
+    /// and a line of its own (a day in its week).
+    const APART: usize = 3;
+    let near = |i: usize| std::iter::successors(nodes[i].parent, |&p| nodes[p].parent).take(APART);
+    let (r, s) = (nodes[a].rect, nodes[b].rect);
+    let same = |a: f32, b: f32| (a - b).abs() < 0.6;
+    a != b
+        // A handle laid over the others is not next to them.
+        && nodes[a].props.absolute == nodes[b].props.absolute
+        && (same(r.w, s.w) || same(r.h, s.h))
+        && near(a).any(|up| up != b && near(b).any(|other| other == up))
+        && !near(b).any(|up| up == a)
+        && !near(a).any(|up| up == b)
 }
 
 impl RuntimeCore {
@@ -81,7 +121,8 @@ impl RuntimeCore {
     pub(super) fn aim_lights(&mut self) -> Vec<usize> {
         let hand = std::mem::take(&mut self.light_slides) && !self.reduced;
         let mut swapped = Vec::new();
-        if !self.glowing && !self.nodes.iter().any(|n| n.props.hover_group) {
+        let lights = |n: &Node| n.props.hover_group || (n.hovered && hands_on(n));
+        if !self.glowing && !self.nodes.iter().any(lights) {
             return swapped;
         }
         // The first lit item of a group is the outermost of those under the pointer.
@@ -117,19 +158,23 @@ impl RuntimeCore {
             self.nodes[g].lit_was = now.map(|i| self.nodes[i].id);
             let glow = glows
                 .iter()
-                .position(|(_, glow)| glow.group == id)
+                .position(|(_, glow)| glow.group == Some(id))
                 .map(|at| glows.swap_remove(at));
             if glow.is_none() && (now.is_none() || self.nodes[g].lit_was == was) {
                 continue;
             }
-            if let Some((host, glow)) = self.aim(id, now, was, glow, hand) {
+            if let Some((host, glow)) = self.aim(Some(id), now, was, glow, hand) {
                 self.nodes[host].glow = Some(glow);
                 keep::invalidate_paint(&mut self.nodes, host);
                 self.glowing = true;
             }
         }
+        glows.retain(|(_, glow)| glow.group.is_none());
+        self.aim_loose(glows, hand);
         for i in 0..self.nodes.len() {
-            let aglow = self.nodes[i].lit && {
+            let n = &self.nodes[i];
+            let on = if n.grouped { n.lit } else { n.hovered };
+            let aglow = on && {
                 let id = self.nodes[i].id;
                 self.glowing
                     && self
@@ -154,11 +199,79 @@ impl RuntimeCore {
         swapped
     }
 
-    /// The light of group `id` with the item it is on now and was on before, and the node to draw
+    /// Aims the lights of the items that are in no group: `glows`, those on their way, and one
+    /// for each item the pointer came to while the light of its like was still seen.
+    fn aim_loose(&mut self, glows: Vec<(usize, Box<Glow>)>, hand: bool) {
+        let nodes = &self.nodes;
+        let mut on: Vec<usize> = (0..nodes.len())
+            .filter(|&i| nodes[i].hovered && hands_on(&nodes[i]) && !self.is_off(i))
+            .collect();
+        let mut aimed = Vec::new();
+        for (host, glow) in glows {
+            let still = on.iter().position(|&i| glow.item == Some(nodes[i].id));
+            let last = glow.last.and_then(|id| self.index_of(id));
+            let next = still.or_else(|| {
+                let last = last.filter(|_| hand)?;
+                on.iter().position(|&i| alike(nodes, last, i))
+            });
+            let now = next.map(|at| on.swap_remove(at));
+            aimed.extend(self.aim(None, now, None, Some((host, glow)), hand));
+        }
+        for i in on.into_iter().filter(|_| hand) {
+            let shown = |i: usize| {
+                let fill = nodes[i].anim.as_deref().and_then(|a| a.fill());
+                fill.map_or(0.0, |c| c.a)
+            };
+            // One that shows its fill already has the pointer since before.
+            if shown(i) > 0.0 {
+                continue;
+            }
+            let was = (0..nodes.len())
+                .filter(|&j| !nodes[j].hovered && shown(j) > 0.0 && hands_on(&nodes[j]))
+                .filter(|&j| alike(nodes, j, i))
+                .max_by(|&a, &b| shown(a).total_cmp(&shown(b)));
+            if let Some(j) = was {
+                aimed.extend(self.aim(None, Some(i), Some(nodes[j].id), None, hand));
+            }
+        }
+        for (host, glow) in aimed {
+            // A node draws one light: two that meet in one box are not both of one kind.
+            if self.nodes[host].glow.is_none() {
+                self.nodes[host].glow = Some(glow);
+                keep::invalidate_paint(&mut self.nodes, host);
+                self.glowing = true;
+            }
+        }
+    }
+
+    /// Whether node `i` or one around it is disabled.
+    fn is_off(&self, i: usize) -> bool {
+        std::iter::successors(Some(i), |&at| self.nodes[at].parent)
+            .any(|at| self.nodes[at].props.disabled)
+    }
+
+    /// Whether the light can slide between the elements `a` and `b` of [`RuntimeCore::looks`]: two
+    /// items of one hover group, or two alike that are in none, with nothing between them that
+    /// would cover it.
+    pub fn light_crosses(&self, a: usize, b: usize) -> bool {
+        let nodes = &self.nodes;
+        let group = |i: usize| {
+            std::iter::successors(nodes[i].parent, |&up| nodes[up].parent)
+                .find(|&up| nodes[up].props.hover_group)
+        };
+        let one = match (group(a), group(b)) {
+            (Some(g), Some(h)) => g == h && !nodes[a].props.absolute && !nodes[b].props.absolute,
+            (None, None) => alike(nodes, a, b),
+            _ => false,
+        };
+        one && slides(&nodes[a]) && slides(&nodes[b]) && shared_ground(nodes, a, b).is_some()
+    }
+
+    /// The light of group `id` (`None` for items in none) with the item it is on now and was on before, and the node to draw
     /// it in; `None` when there is nothing to slide.
     fn aim(
         &self,
-        id: NodeId,
+        id: Option<NodeId>,
         now: Option<usize>,
         was: Option<NodeId>,
         glow: Option<(usize, Box<Glow>)>,
@@ -176,7 +289,7 @@ impl RuntimeCore {
             None => {
                 let i = was.and_then(|was| self.index_of(was))?;
                 let n = &nodes[i];
-                if !hand || !slides(n) {
+                if !hand || !slides(n) || (id.is_some() && n.props.absolute) {
                     return None;
                 }
                 let anim = n.anim.as_deref()?;
@@ -193,10 +306,10 @@ impl RuntimeCore {
         let n = &nodes[i];
         let host = if glow.item == Some(n.id) {
             from
-        } else if hand && slides(n) {
+        } else if hand && slides(n) && (id.is_none() || !n.props.absolute) {
             let host = shared_ground(nodes, from, i)?;
             // What it was drawn in is between it and its new ground.
-            let bare = glow.from.is_some() || from == host || see_through(&nodes[from]);
+            let bare = glow.from.is_some() || from == host || see_through(&nodes[from], n.rect);
             if !bare {
                 return None;
             }
@@ -205,6 +318,7 @@ impl RuntimeCore {
             return None;
         };
         glow.item = Some(n.id);
+        glow.last = Some(n.id);
         glow.go(n.rect, n.props.radii, paint::light_fill(n));
         Some((host, glow))
     }
@@ -251,13 +365,7 @@ impl RuntimeCore {
 
     /// Node `i` has the fill its state asks for at once.
     pub(super) fn settle_fill(&mut self, i: usize) {
-        let mut disabled = false;
-        let mut at = Some(i);
-        while let Some(p) = at {
-            disabled |= self.nodes[p].props.disabled;
-            at = self.nodes[p].parent;
-        }
-        let fill = paint::fill_target(&self.nodes[i], disabled);
+        let fill = paint::fill_target(&self.nodes[i], self.is_off(i));
         if let Some(a) = self.nodes[i].anim.as_mut() {
             a.snap_fill(fill);
         }

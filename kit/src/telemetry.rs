@@ -612,6 +612,7 @@ impl<S: 'static> CategoryBar<S> {
                         } else {
                             Color::TRANSPARENT
                         })
+                        .animate(crate::look::quick(t))
                         .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
                         .pressed_fill(held(t))
                         .border(
@@ -806,6 +807,7 @@ impl<S: 'static> CategoryBar<S> {
                         } else {
                             Color::TRANSPARENT
                         })
+                        .animate(crate::look::quick(t))
                         .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
                         .pressed_fill(held(t)),
                     false,

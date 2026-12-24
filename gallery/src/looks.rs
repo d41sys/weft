@@ -6,6 +6,8 @@
 //!    the bottom.
 //! 2. The line of an empty tick box stands 3:1 from what it is on.
 //! 3. A text that is cut has a tooltip that says all of it.
+//! 4. The light under the pointer slides between three or more items that are side by side: it
+//!    slides from the one to the next (`Runtime::light_crosses`).
 
 use std::collections::BTreeSet;
 use std::sync::Mutex;
@@ -22,8 +24,9 @@ enum Rule {
     Uneven,
     Faint,
     Cut,
+    Jumps,
 }
-use Rule::{Cut, Faint, Uneven};
+use Rule::{Cut, Faint, Jumps, Uneven};
 
 /// What breaks a rule: the page, the element's key (or the nearest one around it), the rule, and
 /// what is wrong.
@@ -80,6 +83,20 @@ const MEANT: &[(&str, &str, Rule, &str)] = &[
     ("engine-rich", "nowrap", Cut, CUTS),
     ("text", "text-wrap", Cut, CUTS),
     (
+        "answer-actions",
+        "answer:",
+        Jumps,
+        "the thumb down is the thumb up turned round, button and all",
+    ),
+    (
+        "log-viewer",
+        "log-viewer-demo:copy:",
+        Jumps,
+        "on a line of an error, which has a colour of its own",
+    ),
+    ("attachment-list", "att-rows:item:", Jumps, CARDS),
+    ("metric-grid", "metrics:", Jumps, CARDS),
+    (
         "og-card",
         "og-card-size-",
         Cut,
@@ -90,6 +107,7 @@ const MEANT: &[(&str, &str, Rule, &str)] = &[
 const COLUMN: &str = "a cell of a table: it lines up with the head of its column";
 const CUT_OUT: &str = "the notch of a ticket, not a control";
 const CUTS: &str = "the page shows how a text is cut";
+const CARDS: &str = "each is in a card of its own, which would cover the light on its way";
 const TO_COME: &str = "a step to come: its name is beside it, and it takes no press";
 
 /// The most apart two gaps are and still read as one, in px.
@@ -148,9 +166,83 @@ fn faint(all: &[Look], i: usize) -> Option<String> {
     (seen < 3.0).then(|| format!("its line stands {seen:.1}:1 from what it is on"))
 }
 
+/// Whether `i` is an item with nothing of its own where the light would be.
+fn is_item(l: &Look) -> bool {
+    l.hover_fill.is_some() && !l.leaving && !l.disabled && (l.fill.is_none() || l.slides)
+}
+
+/// Whether the items `a` and `b` are side by side: of one height in a row, or of one width in a
+/// column, with little room between them.
+fn beside(a: &Look, b: &Look) -> bool {
+    let (a, b) = (a.rect, b.rect);
+    let near = |a: f32, len: f32, b: f32| (-SAME..=16.0).contains(&(b - a - len));
+    let same = |a: f32, b: f32| (a - b).abs() < SAME;
+    (same(a.y, b.y) && same(a.h, b.h) && near(a.x, a.w, b.x))
+        || (same(a.x, b.x) && same(a.w, b.w) && near(a.y, a.h, b.y))
+}
+
+/// Rule 4: the items on the page that are three or more side by side and share no light that
+/// slides, the first of each run with how many they are.
+fn jumping(rt: &Runtime<App>, all: &[Look]) -> Vec<(usize, String)> {
+    let items: Vec<usize> = (0..all.len()).filter(|&i| is_item(&all[i])).collect();
+    // The box two items are in, at most three out from each.
+    let near = |i: usize| {
+        let up = std::iter::successors(all[i].parent, |&up| all[up].parent);
+        up.take(3).collect::<Vec<_>>()
+    };
+    let mut run: Vec<usize> = (0..items.len()).collect();
+    for a in 0..items.len() {
+        for b in 0..items.len() {
+            let (i, j) = (items[a], items[b]);
+            if run[a] != run[b]
+                && beside(&all[i], &all[j])
+                && near(i).iter().any(|up| near(j).contains(up))
+            {
+                let (to, from) = (run[a].min(run[b]), run[a].max(run[b]));
+                run.iter_mut().filter(|r| **r == from).for_each(|r| *r = to);
+            }
+        }
+    }
+    let mut out = Vec::new();
+    for first in 0..items.len() {
+        let of: Vec<usize> = (0..items.len())
+            .filter(|&n| run[n] == first)
+            .map(|n| items[n])
+            .collect();
+        if of.len() < 3 {
+            continue;
+        }
+        // Those the light comes to from none of the others.
+        let alone = of
+            .iter()
+            .filter(|&&i| !of.iter().any(|&j| rt.light_crosses(i, j)))
+            .count();
+        if alone > 0 {
+            let still = of.iter().filter(|&&i| !all[i].slides).count();
+            let what = format!(
+                "of {} items side by side, the light slides to {alone} from no other ({still} \
+                 have no motion, or a fill of their own)",
+                of.len()
+            );
+            out.push((items[first], what));
+        }
+    }
+    out
+}
+
 /// Adds what breaks a rule on the page `id` as it shows now.
 fn check(id: &'static str, rt: &mut Runtime<App>, faults: &mut BTreeSet<Fault>) {
     let all = rt.looks();
+    let name = |i: usize| {
+        all[i]
+            .key
+            .clone()
+            .or_else(|| around(&all, i).find_map(|l| l.key.clone()))
+            .unwrap_or_default()
+    };
+    for (i, what) in jumping(rt, &all) {
+        faults.insert((id, name(i), Jumps, what));
+    }
     for i in 0..all.len() {
         if all[i].leaving {
             continue;
@@ -166,12 +258,7 @@ fn check(id: &'static str, rt: &mut Runtime<App>, faults: &mut BTreeSet<Fault>) 
             (Cut, cut()),
         ] {
             let Some(what) = what else { continue };
-            let key = all[i]
-                .key
-                .clone()
-                .or_else(|| around(&all, i).find_map(|l| l.key.clone()))
-                .unwrap_or_default();
-            faults.insert((id, key, rule, what));
+            faults.insert((id, name(i), rule, what));
         }
     }
 }

@@ -210,6 +210,7 @@ impl<S: 'static> LineNumberGutter<S> {
                 } else {
                     Color::TRANSPARENT
                 })
+                .animate(crate::look::quick(t))
                 .hover_fill(hover(t))
                 .child(el().grow(1.0))
                 .child(
@@ -583,6 +584,7 @@ impl<S: 'static> CodeBlock<S> {
             if let Some(f) = &self.on_select_line {
                 let f = Rc::clone(f);
                 line = line
+                    .animate(crate::look::quick(t))
                     .hover_fill(if selected { bg } else { hover(t) })
                     .cursor(Cursor::Pointer)
                     .pressed_fill(held(t))

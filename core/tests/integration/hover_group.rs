@@ -410,3 +410,81 @@ fn with_reduced_motion_the_light_is_there_at_once() {
     settle(&mut rt);
     assert_eq!(light(&mut rt).map(|r| r.y), Some(0.0));
 }
+
+/// Items in no group: three rows alike with a row of buttons in the first, and a wide one after.
+fn loose(_: &bool, _: &Cx) -> El<bool> {
+    let row = |key: &str, w: f32| {
+        el().key(key)
+            .size(w, 20.0)
+            .hover_fill(OVER)
+            .animate(weft_core::motion::Motion::ease(0.1))
+    };
+    col()
+        .size(300.0, 300.0)
+        .align(weft_core::Align::Start)
+        .child(row("a", 100.0))
+        .child(row("b", 100.0))
+        // Of another width and height: not one of them.
+        .child(row("other", 160.0).h(40.0))
+        .child(row("off", 100.0).disabled(true))
+}
+
+#[test]
+fn between_items_alike_the_light_slides_with_no_group() {
+    let mut rt = Runtime::new(false, loose, (300.0, 300.0), 1.0, false);
+    rt.pointer_move(50.0, 10.0);
+    settle(&mut rt);
+    assert_eq!(light(&mut rt).map(|r| r.y), Some(0.0));
+    rt.pointer_move(50.0, 30.0);
+    let mut last = 0.0;
+    for _ in 0..4 {
+        rt.advance(1.0 / 60.0);
+        let y = light(&mut rt).expect("one light, on its way").y;
+        assert!(y > last && y <= 20.0, "{last} then {y}");
+        last = y;
+    }
+    settle(&mut rt);
+    assert_eq!(light(&mut rt), Some(Rect::new(0.0, 20.0, 100.0, 20.0)));
+    // Off the items it goes out where it is, and one that comes back at once turns it round.
+    rt.pointer_move(250.0, 30.0);
+    rt.advance(0.03);
+    assert_eq!(light(&mut rt).map(|r| r.y), Some(20.0), "it fades in place");
+    rt.pointer_move(50.0, 10.0);
+    rt.advance(0.03);
+    let y = light(&mut rt).expect("a light").y;
+    assert!(y > 0.0 && y < 20.0, "it slides back: {y}");
+    settle(&mut rt);
+    rt.pointer_leave();
+    settle(&mut rt);
+    assert_eq!(light(&mut rt), None);
+}
+
+#[test]
+fn the_light_does_not_slide_to_an_item_of_another_kind_or_a_disabled_one() {
+    let mut rt = Runtime::new(false, loose, (300.0, 300.0), 1.0, false);
+    let shown = |rt: &mut Runtime<bool>| -> Vec<f32> {
+        let cmds = &rt.frame().cmds;
+        let blue = cmds.iter().filter_map(|c| match c {
+            Cmd::Rect {
+                rect,
+                paint: Paint::Solid(p),
+                ..
+            } if p.b == 1.0 && p.r == 0.0 && p.a > 0.0 => Some(rect.y),
+            _ => None,
+        });
+        blue.collect()
+    };
+    rt.pointer_move(50.0, 30.0);
+    settle(&mut rt);
+    rt.pointer_move(50.0, 60.0);
+    rt.advance(0.03);
+    assert_eq!(
+        shown(&mut rt),
+        [20.0, 40.0],
+        "one goes out, the other comes on"
+    );
+    settle(&mut rt);
+    rt.pointer_move(50.0, 90.0);
+    settle(&mut rt);
+    assert_eq!(shown(&mut rt), [0.0; 0], "a disabled one has no light");
+}

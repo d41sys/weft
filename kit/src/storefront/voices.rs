@@ -558,6 +558,7 @@ impl<S: 'static> ReviewScore<S> {
                 line = line
                     .role(Role::Button)
                     .checked(on)
+                    .animate(crate::look::quick(t))
                     .hover_fill(if on {
                         crate::look::hover_selected(t)
                     } else {
