@@ -11,10 +11,12 @@
 //! screen, 144 or 240 on a fast external one. `Pacing::max_fps` brings every frame down to a
 //! lower rate, to save power or to measure. Motion that nobody is steering (a spinner, a
 //! looping animation: no input for a moment) needs no more than about `Pacing::unsteered_fps`
-//! frames a second, whatever the display can show, and spends the rest of the time asleep. It is
-//! shown every so many refreshes, always as many: 60 a second on a 200 Hz screen would be three
-//! refreshes, then four, and is seen to stutter, so it is a frame every third. Motion that comes
-//! to rest (`Scene::is_settling`) follows the display to its end, however long ago the input was. Input that
+//! frames a second, whatever the display can show, and spends the rest of the time asleep. Its
+//! rate is one that divides the display's (every third refresh at 200 Hz, where 60 a second
+//! would be three, then four). A timer paces it, not the display, so it is that many refreshes on
+//! average and not each time: measured at 200 Hz, about half the frames are a refresh or two
+//! early or late. Motion that comes to rest (`Scene::is_settling`) follows the display to its
+//! end, however long ago the input was. Input that
 //! changes what is drawn (a drag, a scroll, a key, a hover that lights something) lifts that
 //! cap at once, so dragging and scrolling follow the display; a pointer passing over things
 //! that do not answer it does not. While motion is held to the cap or the ceiling, its frames
@@ -521,7 +523,7 @@ mod tests {
         // No cap: the display's rate throughout.
         clock.set_cap(None);
         assert_eq!(clock.interval(t0 + STEER_WINDOW + ms(1)).as_micros(), 8_333);
-        // On a display it does not divide, every frame is shown for as many refreshes.
+        // On a display it does not divide, it is the nearest whole number of refreshes.
         clock.set_cap(Some(60));
         for (hz, every) in [(200, 3), (165, 3), (144, 2), (75, 1), (60, 1)] {
             clock.set_refresh(Some(hz * 1000));
