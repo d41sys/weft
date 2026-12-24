@@ -236,3 +236,177 @@ fn a_chosen_mark_inside_the_lit_item_keeps_its_fill() {
         "another item has the light"
     );
 }
+
+/// A list whose items have a motion; the state says whether one is in a box of its own fill.
+fn moving(covered: &bool, _: &Cx) -> El<bool> {
+    let item = |key: &str| {
+        el().key(key)
+            .size(100.0, 20.0)
+            .hover_fill(OVER)
+            .animate(weft_core::motion::Motion::spring_bouncy(0.1, 0.0))
+    };
+    let third = if *covered {
+        col().fill(Color::WHITE).child(item("c"))
+    } else {
+        item("c")
+    };
+    col().size(300.0, 60.0).hover_group().child(
+        col()
+            .key("rows")
+            .scroll()
+            .h(60.0)
+            .child(item("a"))
+            .child(item("b"))
+            .child(third)
+            .child(item("d"))
+            .child(item("e")),
+    )
+}
+
+fn moving_list(covered: bool) -> Runtime<bool> {
+    let mut rt = Runtime::new(covered, moving, (300.0, 60.0), 1.0, false);
+    rt.frame();
+    rt
+}
+
+/// The one box of the light's hue there is, whatever its alpha.
+fn light(rt: &mut Runtime<bool>) -> Option<Rect> {
+    let mut found = rt.frame().cmds.iter().filter_map(|c| match c {
+        Cmd::Rect {
+            rect,
+            paint: Paint::Solid(p),
+            ..
+        } if p.b == 1.0 && p.a > 0.0 => Some(*rect),
+        _ => None,
+    });
+    let first = found.next();
+    assert_eq!(found.next(), None, "one light, not two");
+    first
+}
+
+fn settle(rt: &mut Runtime<bool>) {
+    for _ in 0..200 {
+        if !rt.is_animating() {
+            return;
+        }
+        rt.advance(1.0 / 120.0);
+        rt.frame();
+    }
+    panic!("the light never comes to rest");
+}
+
+#[test]
+fn the_light_slides_from_one_item_to_the_next() {
+    let mut rt = moving_list(false);
+    rt.pointer_move(50.0, 10.0);
+    settle(&mut rt);
+    assert_eq!(light(&mut rt).map(|r| (r.y, r.h)), Some((0.0, 20.0)));
+    rt.pointer_move(50.0, 50.0);
+    assert_eq!(light(&mut rt).map(|r| r.y), Some(0.0), "it sets out");
+    assert!(rt.is_settling());
+    let mut last = 0.0;
+    for _ in 0..4 {
+        rt.advance(1.0 / 60.0);
+        let y = light(&mut rt).expect("a light on the way").y;
+        assert!(y > last && y <= 40.0, "{last} then {y}");
+        last = y;
+    }
+    // Sent back half way, it turns from where it is.
+    rt.pointer_move(50.0, 10.0);
+    let y = light(&mut rt).expect("a light").y;
+    assert!((y - last).abs() < 0.01, "{last} then {y}");
+    settle(&mut rt);
+    assert_eq!(
+        light(&mut rt),
+        Some(Rect::new(0.0, 0.0, 100.0, 20.0)),
+        "at rest it is the item's own fill"
+    );
+}
+
+#[test]
+fn a_light_that_leaves_half_way_goes_out_where_it_is() {
+    let mut rt = moving_list(false);
+    rt.pointer_move(50.0, 10.0);
+    settle(&mut rt);
+    rt.pointer_move(50.0, 50.0);
+    rt.advance(0.03);
+    light(&mut rt).expect("a light on the way");
+    rt.pointer_leave();
+    settle(&mut rt);
+    assert_eq!(light(&mut rt), None);
+}
+
+#[test]
+fn a_light_does_not_slide_under_what_covers_it() {
+    // The middle one of the items is in a box of its own fill: the light goes over to it as the
+    // fills of the items do.
+    let mut rt = moving_list(true);
+    rt.pointer_move(50.0, 10.0);
+    settle(&mut rt);
+    rt.pointer_move(50.0, 50.0);
+    rt.advance(0.03);
+    let ys: Vec<f32> = rt
+        .frame()
+        .cmds
+        .iter()
+        .filter_map(|c| match c {
+            Cmd::Rect {
+                rect,
+                paint: Paint::Solid(p),
+                ..
+            } if p.b == 1.0 && p.r == 0.0 && p.a > 0.0 => Some(rect.y),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(ys, [0.0, 40.0], "one goes out, the other comes on");
+    settle(&mut rt);
+}
+
+#[test]
+fn rows_that_scroll_under_a_resting_pointer_do_not_drag_the_light() {
+    let mut rt = moving_list(false);
+    rt.pointer_move(50.0, 10.0);
+    settle(&mut rt);
+    rt.wheel(50.0, 10.0, 0.0, 20.0);
+    for _ in 0..3 {
+        let rows: Vec<f32> = rt
+            .frame()
+            .cmds
+            .iter()
+            .filter_map(|c| match c {
+                Cmd::Rect {
+                    rect,
+                    paint: Paint::Solid(p),
+                    ..
+                } if p.b == 1.0 && p.a > 0.0 => Some(rect.y.rem_euclid(20.0)),
+                _ => None,
+            })
+            .collect();
+        assert!(
+            rows.iter().all(|y| *y == rows[0]),
+            "each on a row: {rows:?}"
+        );
+        rt.advance(0.02);
+    }
+    settle(&mut rt);
+}
+
+#[test]
+fn with_reduced_motion_the_light_is_there_at_once() {
+    let mut rt = moving_list(false);
+    rt.set_reduced_motion(true);
+    rt.pointer_move(50.0, 10.0);
+    settle(&mut rt);
+    rt.pointer_move(50.0, 50.0);
+    settle(&mut rt);
+    assert_eq!(light(&mut rt).map(|r| r.y), Some(40.0));
+
+    // Reduced while it slides, it lands.
+    rt.set_reduced_motion(false);
+    rt.pointer_move(50.0, 10.0);
+    rt.advance(0.02);
+    rt.frame();
+    rt.set_reduced_motion(true);
+    settle(&mut rt);
+    assert_eq!(light(&mut rt).map(|r| r.y), Some(0.0));
+}

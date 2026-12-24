@@ -232,6 +232,10 @@ pub struct RuntimeCore {
     light_hot: Vec<u32>,
     light_off: Vec<bool>,
     light_under: Vec<bool>,
+    /// The pointer or a key moved a light since the motions were last aimed: it slides.
+    light_slides: bool,
+    /// A light is sliding (`keep::Node::glow`).
+    glowing: bool,
     /// Of the key and the pointer, the key was the last to act: a key went down since the
     /// pointer last went over something else. The focus holds a hover group's light only then.
     key_last: bool,
@@ -732,6 +736,8 @@ impl RuntimeCore {
             light_hot: Vec::new(),
             light_off: Vec::new(),
             light_under: Vec::new(),
+            light_slides: false,
+            glowing: false,
             key_last: false,
             keyboard: false,
             press: None,
@@ -1054,6 +1060,7 @@ impl RuntimeCore {
     pub fn is_settling(&self) -> bool {
         self.is_placing()
             || self.growing
+            || self.glowing
             || self.is_gliding()
             || self.media_settling()
             || (self.animating
@@ -1133,6 +1140,7 @@ impl RuntimeCore {
         if stepped {
             self.list = None;
         }
+        any |= self.step_lights(dt);
         self.animating = any;
         self.bars_fading = self.step_bars(dt);
         self.drop_finished();
@@ -1158,6 +1166,7 @@ impl RuntimeCore {
             for a in self.nodes.iter_mut().filter_map(|n| n.anim.as_mut()) {
                 a.reduce();
             }
+            self.land_lights();
             self.animating = self.any_moving();
             self.finish_eases();
             for f in self.nodes.iter_mut().filter_map(|n| n.field.as_mut()) {
@@ -1742,7 +1751,9 @@ impl RuntimeCore {
         self.dnd_move(p);
         self.out_move(p);
         let path = self.hover_path_at(p);
+        self.light_slides = true;
         self.follow(&path);
+        self.light_slides &= self.targets_stale;
         // Tells the elements under the pointer that asked (`on_pointer_move_with`) where it is.
         // A move to where it already was (a duplicate event) is not a move: keys the box took
         // since keep what they said.
@@ -2053,6 +2064,7 @@ impl RuntimeCore {
         self.keyboard = true;
         if !self.key_last {
             self.key_last = true;
+            self.light_slides = true;
             self.relight();
         }
         if ev.key == "Escape" && self.dnd_cancel() {
@@ -2844,6 +2856,7 @@ impl RuntimeCore {
             self.focus_visible = visible;
             self.list = None;
             self.a11y.stale = true;
+            self.light_slides |= visible;
             self.relight();
             if old != id {
                 self.field_focus_changed(old, id);
@@ -3557,6 +3570,7 @@ impl RuntimeCore {
                 || n.shaken
         };
         let carry = std::mem::take(&mut self.eased_only);
+        let swapped = self.aim_lights();
         if !self.nodes.iter().any(moves) {
             self.animating = false;
             self.shared_from.clear();
@@ -3612,6 +3626,9 @@ impl RuntimeCore {
                     a.go_away(&Away::PRESENT, back, reduced);
                 }
             }
+        }
+        for i in swapped {
+            self.settle_fill(i);
         }
         self.shared_from.clear();
         for n in &mut self.nodes {

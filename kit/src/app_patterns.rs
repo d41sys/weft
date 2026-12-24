@@ -233,7 +233,7 @@ impl<S: 'static> NotificationCenter<S> {
             .filter(|i| self.filter == NotifFilter::All || i.unread)
             .collect();
 
-        let mut list = col().w_full();
+        let mut list = col().w_full().hover_group();
         if shown.is_empty() {
             list = list.child(
                 row().w_full().h(76.0).center().child(
@@ -1585,6 +1585,7 @@ impl<S: 'static> AnchorToc<S> {
             .key(self.key.clone())
             .role(Role::Navigation)
             .label(self.label.unwrap_or_else(|| "On this page".into()))
+            .hover_group()
             .w_full()
             .gap(2.0);
         for h in self.headings {

@@ -102,6 +102,7 @@ impl<S: 'static> DatePresets<S> {
             .position(|(p, _)| p.range(self.today, self.first_weekday) == value);
         let (list_w, cal_w) = (scaled(t, 132.0), scaled(t, 252.0));
         let mut list = col()
+            .hover_group()
             .role(Role::Group)
             .label(self.label.clone())
             .w(list_w)
@@ -355,7 +356,7 @@ impl<S: 'static> WeekStrip<S> {
             .child(nav("prev", Builtin::ChevronLeft, &self.labels.previous, -7))
             .child(nav("next", Builtin::ChevronRight, &self.labels.next, 7));
 
-        let mut days = row().w_full().gap(4.0);
+        let mut days = row().w_full().gap(4.0).hover_group();
         for i in 0..7 {
             let day = first.add_days(i);
             let on = day == self.model.selected;

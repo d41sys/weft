@@ -764,6 +764,101 @@ impl ColorChan {
     }
 }
 
+/// The light of a hover group (`El::hover_group`) on its way from one item to the next: one box
+/// that slides and stretches between them, drawn under the items in place of their own fills.
+/// It is there only while it moves; where it comes to rest the item draws its fill itself.
+pub(crate) struct Glow {
+    /// Left, top, width and height, where the layout has the items.
+    rect: [Chan; 4],
+    radius: [Chan; 4],
+    fill: ColorChan,
+    /// The group it is the light of.
+    pub group: u64,
+    /// The item it goes to; `None` while it fades out, as the pointer left the group.
+    pub item: Option<u64>,
+    /// The item it just set out from, until it is aimed again.
+    pub from: Option<u64>,
+}
+
+/// How a [`Glow`] slides: it follows the hand and does not swing past the item.
+const GLOW_SLIDE: (f32, f32) = (0.19, 0.0);
+/// How it takes the next item's colour, and goes.
+const GLOW_FADE: Motion = Motion {
+    kind: Kind::Ease {
+        seconds: 0.12,
+        easing: Easing::CubicBezier(0.2, 0.0, 0.0, 1.0),
+    },
+    repeat: None,
+    delay: 0.0,
+};
+
+fn edges(r: weft_base::Rect) -> [f32; 4] {
+    [r.x, r.y, r.w, r.h]
+}
+
+impl Glow {
+    /// At rest over an item of `group`.
+    pub fn at(group: u64, rect: weft_base::Rect, radius: [f32; 4], fill: Color) -> Glow {
+        Glow {
+            rect: edges(rect).map(|v| Chan::new(v, EPS_PX)),
+            radius: radius.map(|v| Chan::new(v, EPS_PX)),
+            fill: ColorChan::new(Some(fill)),
+            group,
+            item: None,
+            from: None,
+        }
+    }
+
+    /// The item it goes to was placed elsewhere: it goes along.
+    pub fn carry(&mut self, rect: weft_base::Rect) {
+        for (c, v) in self.rect.iter_mut().zip(edges(rect)) {
+            c.carry(v);
+        }
+    }
+
+    /// Slides to an item, from where it is and as fast as it goes.
+    pub fn go(&mut self, rect: weft_base::Rect, radius: [f32; 4], fill: Option<Color>) {
+        let slide = Some(Motion::spring_bouncy(GLOW_SLIDE.0, GLOW_SLIDE.1));
+        for (c, v) in self.rect.iter_mut().zip(edges(rect)) {
+            c.go(v, slide, Class::Move, false);
+        }
+        for (c, v) in self.radius.iter_mut().zip(radius) {
+            c.go(v, slide, Class::Move, false);
+        }
+        self.fill.go(fill, Some(GLOW_FADE), false);
+    }
+
+    /// Goes out where it is.
+    pub fn fade(&mut self) {
+        self.item = None;
+        self.fill.go(None, Some(GLOW_FADE), false);
+    }
+
+    /// Moves `dt` seconds on; true while it moves.
+    pub fn step(&mut self, dt: f32) -> bool {
+        let mut any = false;
+        for c in self
+            .rect
+            .iter_mut()
+            .chain(&mut self.radius)
+            .chain(&mut self.fill.c)
+        {
+            any |= c.step(dt);
+        }
+        any && (self.item.is_some() || self.fill.c[3].running())
+    }
+
+    /// The box as it is drawn now, its corners and its colour.
+    pub fn look(&self) -> (weft_base::Rect, [f32; 4], Option<Color>) {
+        let [x, y, w, h] = self.rect.each_ref().map(|c| c.value);
+        (
+            weft_base::Rect::new(x, y, w.max(0.0), h.max(0.0)),
+            self.radius.each_ref().map(|c| c.value.max(0.0)),
+            self.fill.get(),
+        )
+    }
+}
+
 /// What the view and the layout say a node should look like now.
 pub(crate) struct Targets {
     /// Where the node is, from its parent's top left.
@@ -1349,6 +1444,11 @@ impl Anim {
 
     pub fn fill(&self) -> Option<Color> {
         self.fill.get()
+    }
+
+    /// Takes the fill `to` at once: a light that slides took it over, or gave it back.
+    pub fn snap_fill(&mut self, to: Option<Color>) {
+        self.fill = ColorChan::new(to);
     }
 
     pub fn border(&self) -> Option<Color> {

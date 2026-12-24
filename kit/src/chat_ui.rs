@@ -728,13 +728,18 @@ impl<S: 'static> EmojiPicker<S> {
 
         // Recent strip when not searching
         if !searching && !self.recent.is_empty() {
-            let mut rec_row = row().w_full().align(Align::Center).gap(4.0).child(
-                text("Recent")
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.medium)
-                    .color(c.text_muted)
-                    .margin_end(4.0),
-            );
+            let mut rec_row = row()
+                .hover_group()
+                .w_full()
+                .align(Align::Center)
+                .gap(4.0)
+                .child(
+                    text("Recent")
+                        .font_size(t.text.xs.size)
+                        .weight(t.text.weight.medium)
+                        .color(c.text_muted)
+                        .margin_end(4.0),
+                );
             for (ri, g) in self.recent.iter().enumerate() {
                 let is_sel = self.selected.as_deref() == Some(g.as_str());
                 let glyph_click = g.clone();
@@ -787,6 +792,7 @@ impl<S: 'static> EmojiPicker<S> {
             }
             // A new category or search slips its grid in, so a switch reads as one.
             let mut grid = wrap_row()
+                .hover_group()
                 .key(format!(
                     "{k}:grid:{}",
                     if searching {

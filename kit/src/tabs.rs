@@ -417,6 +417,7 @@ impl<S: 'static> Tabs<S> {
             let mut strip = if vertical { col() } else { row() }
                 .key(self.key.clone())
                 .role(Role::TabList)
+                .hover_group()
                 .label(self.label.clone())
                 .vertical(vertical)
                 .gap(t.spacing.s1);

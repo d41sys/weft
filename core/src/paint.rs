@@ -38,6 +38,9 @@ pub(crate) fn fill_target(n: &Node, disabled: bool) -> Option<Color> {
     let over = if n.grouped { n.lit } else { n.hovered };
     if disabled {
         p.fill
+    } else if n.aglow {
+        // The light that slides here is drawn under it.
+        p.yield_fill.or(p.fill).filter(|c| c.a > 0.0)
     } else if n.pressed && p.pressed_fill.is_some() {
         p.pressed_fill
     } else if over && p.hover_fill.is_some() {
@@ -47,6 +50,12 @@ pub(crate) fn fill_target(n: &Node, disabled: bool) -> Option<Color> {
     } else {
         p.fill
     }
+}
+
+/// The fill an item shows when it has the light of its group.
+pub(crate) fn light_fill(n: &Node) -> Option<Color> {
+    let p = &n.props;
+    p.pressed_fill.filter(|_| n.pressed).or(p.hover_fill)
 }
 
 /// The border colour the node's state asks for: its own, or the hover border colour.
@@ -849,6 +858,7 @@ fn node(
         let n = &nodes[i];
         let p = &n.props;
         let own_dynamic = n.anim.is_some()
+            || n.glow.is_some()
             || n.ease.is_some()
             || n.ease_w.is_some()
             || n.field.is_some()
@@ -893,6 +903,14 @@ fn node(
 
     let start = cmds.len();
     let open = open(nodes, i, ctx, disabled, off, res, cmds);
+    if let Some((rect, radius, Some(color))) = nodes[i].glow.as_deref().map(|g| g.look()) {
+        let rect = moved(rect, open.inner.0 as f32, open.inner.1 as f32);
+        cmds.push(Cmd::Rect {
+            rect,
+            radii: corners(radius).clamp_to(rect.size()),
+            paint: Paint::Solid(color),
+        });
+    }
     // What is kept at the top of a scroll view is drawn after what passes under it, and a
     // z-index puts a child over or under its siblings; what the pointer holds is drawn last
     // of all, elsewhere.

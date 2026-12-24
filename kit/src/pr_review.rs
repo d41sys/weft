@@ -814,6 +814,7 @@ impl<S: 'static> PrReview<S> {
             PrTab::Files => {
                 let active_idx = self.active_file.min(self.files.len().saturating_sub(1));
                 let mut sidebar = col()
+                    .hover_group()
                     .w(210.0)
                     .shrink(0.0)
                     .pad(t.spacing.s2)
@@ -1224,7 +1225,7 @@ impl<S: 'static> IssueList<S> {
             );
         }
 
-        let mut rows_col = col().w_full();
+        let mut rows_col = col().w_full().hover_group();
         for (i, issue) in self.issues.iter().enumerate() {
             if i > 0 {
                 rows_col = rows_col.child(el().w_full().h(1.0).fill(c.line.with_alpha(0.45)));

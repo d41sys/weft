@@ -236,6 +236,7 @@ impl<S: 'static> SegmentTrack<S> {
         let mut track = if vertical { col() } else { row() }
             .key(self.key.clone())
             .role(self.role)
+            .hover_group()
             .label(self.label)
             .vertical(vertical)
             // In a room too narrow for its words the track gives way, and they end in "…".

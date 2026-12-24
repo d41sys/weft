@@ -225,7 +225,8 @@ fn nothing_in_an_open_dropdown_moves_or_resizes_on_hover() {
     );
     for k in [OPTIONS[0], OPTIONS[2], OPTIONS[3], OPTIONS[1]] {
         hover(&mut rt, k);
-        for _ in 0..12 {
+        // To the end of the light's slide.
+        for _ in 0..24 {
             rt.advance(1.0 / 60.0);
             let now: Vec<Rect> = parts.iter().map(|k| rect(&mut rt, k)).collect();
             assert_eq!(now, at_rest, "hovering {k} moved or resized something");

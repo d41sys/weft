@@ -586,7 +586,7 @@ impl<S: 'static> CategoryBar<S> {
 
             let cur = self.currency.as_deref();
             let unit = self.unit.as_deref();
-            let mut rows = col().w_full().gap(4.0);
+            let mut rows = col().w_full().gap(4.0).hover_group();
             for (i, sl) in self.slices.iter().enumerate() {
                 let is_sel = self.selected == Some(i);
                 let next = if is_sel { None } else { Some(i) };

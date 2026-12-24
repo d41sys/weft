@@ -1864,11 +1864,13 @@ impl<S> El<S> {
     /// in it that light up under the pointer (`hover_fill`), only one shows a fill at a time.
     /// At rest that is the chosen item, the one with a `yield_fill`. While the pointer is over
     /// another item, or the focus from the keyboard is on one, that item shows its hover fill
-    /// and the chosen one takes its `yield_fill` instead; give both `animate` and the one
-    /// fades out where the other fades in. Over a gap between items, the item the pointer
-    /// left keeps the light until it is over another or leaves the element; then the light
-    /// goes back to the chosen item. A group inside a group holds a light of its own. It
-    /// costs no view run: the runtime moves the light as it moves the hover.
+    /// and the chosen one takes its `yield_fill` instead. Give the items `animate` and the light
+    /// slides from the item it was on to the next, under the words of both, as the pointer or
+    /// a key moves it; it fades in and out where it comes to the group and leaves it. Over a
+    /// gap between items, the item the pointer left keeps the light until it is over another or
+    /// leaves the element; then the light goes back to the chosen item. A group inside a group
+    /// holds a light of its own. It costs no view run: the runtime moves the light as it moves
+    /// the hover.
     #[track_caller]
     pub fn hover_group(mut self) -> Self {
         self.p().hover_group = true;

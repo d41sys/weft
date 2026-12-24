@@ -14,7 +14,7 @@ use weft_text::TextLayout;
 use crate::el::{Edges, Key, Props, RawEl};
 use crate::field::{self, FieldState};
 use crate::list::ListState;
-use crate::motion::{self, Anim, Grow};
+use crate::motion::{self, Anim, Glow, Grow};
 use crate::overlay::OverlayAt;
 use crate::rich::{self, Mark};
 use crate::scroll::Scroll;
@@ -110,6 +110,13 @@ pub(crate) struct NodeState {
     /// The node is an item of a hover group: it shows its hover fill when it is `lit`, not
     /// whenever the pointer is over it.
     pub grouped: bool,
+    /// The light of the item's hover group is on its way here (`Glow`), and is drawn in place of
+    /// the item's hover fill.
+    pub aglow: bool,
+    /// For a hover group: the item that had its light when the motions were last aimed.
+    pub lit_was: Option<NodeId>,
+    /// The light that slides between items in this node, drawn under its children.
+    pub glow: Option<Box<Glow>>,
     /// The version of the `memo` that built this subtree.
     pub memo_version: Option<u64>,
     /// What moves on this node, made when the node first has something that moves.
@@ -200,6 +207,9 @@ impl Node {
             lit: false,
             yielded: false,
             grouped: false,
+            aglow: false,
+            lit_was: None,
+            glow: None,
             memo_version: None,
             anim: None,
             ease: None,

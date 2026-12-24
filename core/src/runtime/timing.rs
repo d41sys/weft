@@ -88,11 +88,12 @@ impl RuntimeCore {
     /// Whether a motion is still to be played, with what is held held.
     pub(super) fn any_moving(&self) -> bool {
         let hidden = self.hidden;
-        self.nodes.iter().any(|n| {
-            n.anim
-                .as_ref()
-                .is_some_and(|a| a.moving(held(hidden, n.unseen)))
-        })
+        self.glowing
+            || self.nodes.iter().any(|n| {
+                n.anim
+                    .as_ref()
+                    .is_some_and(|a| a.moving(held(hidden, n.unseen)))
+            })
     }
 
     /// Whether a `shader` or a `mesh` that can be seen plays.

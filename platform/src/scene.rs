@@ -389,6 +389,13 @@ pub trait Scene {
         false
     }
 
+    /// Whether something moves that comes to rest (a panel that opens, a light that slides to the
+    /// row under the pointer), unlike a spinner. The window draws it at the display's rate to its
+    /// end: motion that drops to `Pacing::unsteered_fps` half way is seen to stutter.
+    fn is_settling(&self) -> bool {
+        false
+    }
+
     /// When `is_animating` is true only for something that changes at set times (the blink of
     /// a caret): the seconds until the next change. The window then sleeps until then instead of
     /// drawing frame after frame. `None` while anything else moves, and for a scene that does
@@ -1343,7 +1350,7 @@ impl Win {
         self.wake_at = None;
         self.frame_at = None;
         self.released = false;
-        let (animating, delay) = {
+        let (animating, settling, delay) = {
             let mut scene = self.scene.borrow_mut();
             let time_gpu = scene.wants_gpu_timing();
             let (list, fonts) = scene.frame();
@@ -1354,7 +1361,11 @@ impl Win {
                     .map(|at| at.elapsed().as_secs_f32() * 1e3);
                 scene.drawn(report);
             }
-            (scene.is_animating(), scene.frame_delay())
+            (
+                scene.is_animating(),
+                scene.is_settling(),
+                scene.frame_delay(),
+            )
         };
         self.trim.drawn(Instant::now());
         let mut by_link = false;
@@ -1367,6 +1378,9 @@ impl Win {
                     // refresh, or the present waits for it; the loop paces them where the present
                     // does not wait. Motion nobody steers is held to the cap.
                     let later = Instant::now();
+                    if settling {
+                        self.clock.steer(later);
+                    }
                     let in_step = self.surf.waits_at_present();
                     let due = self.clock.next_frame(now, later, in_step);
                     if due > later {
@@ -1494,7 +1508,8 @@ impl Win {
             self.cursor = cursor;
             self.surf.window.set_cursor(icon(cursor));
         }
-        if self.scene.borrow().is_dirty() {
+        let dirty = self.scene.borrow().is_dirty();
+        if dirty {
             self.clock.steer(Instant::now());
             // What came in restarts a blink: time before it does not count towards the next.
             if self.wake_at.is_some() {
@@ -1508,7 +1523,11 @@ impl Win {
         self.sync_ime(true);
         self.sync_a11y();
         self.sync_wake();
-        self.sync_chrome();
+        // The system is asked about the window only when there is something to tell it: a mouse can
+        // send a thousand moves a second.
+        if dirty {
+            self.sync_chrome();
+        }
     }
 
     /// `after_input`, for what the person did: what it changed is timed to the frame that shows it.

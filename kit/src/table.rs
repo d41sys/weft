@@ -855,6 +855,8 @@ impl<S: 'static> Shared<S> {
             .h(self.row_h)
             .min_w(*m.edges.last().unwrap())
             .fill(c.sunken)
+            // The light of the heads stays in the head, that of the rows in the rows.
+            .hover_group()
             .align(Align::Center);
         let keep = m
             .editing
@@ -1440,6 +1442,7 @@ impl<S: 'static> Table<S> {
             },
         )
         .role(Role::Grid)
+        .hover_group()
         .label(self.label)
         .a11y_grid(rows + 1, ncols)
         .estimate(move |_| row_h)

@@ -137,6 +137,7 @@ impl<S: 'static> TabGroups<S> {
             .w_full()
             .align(Align::End)
             .gap(4.0)
+            .hover_group()
             .scroll_x()
             .hide_bar_x();
 

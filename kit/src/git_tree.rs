@@ -435,7 +435,7 @@ impl<S: 'static> GitTree<S> {
         let lane_x = |l: usize| GRAPH_PAD_X + (l as f32 + 0.5) * LANE_W;
         let mid_y = row_h * 0.5;
 
-        let mut list = col().w_full();
+        let mut list = col().w_full().hover_group();
         for (i, (commit, rl)) in self.commits.iter().zip(&layout.rows).enumerate() {
             if i > 0 {
                 list = list.child(el().w_full().h(1.0).fill(c.line.with_alpha(0.45)));
