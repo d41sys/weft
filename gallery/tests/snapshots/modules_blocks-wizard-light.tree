@@ -1,0 +1,259 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1142
+   navigation #nav @21,133,230,1888 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,372
+     generic #nav:group:lists:body @21,635,230,372
+      link #nav:/lists/list @21,635,230,32 lb="List" tab
+       text @47,643,194,16 t="List"
+      link #nav:/lists/swipe-actions @21,669,230,32 lb="SwipeActions" tab
+       text @47,677,194,16 t="SwipeActions"
+      link #nav:/lists/table @21,703,230,32 lb="Table" tab
+       text @47,711,194,16 t="Table"
+      link #nav:/lists/tree @21,737,230,32 lb="Tree" tab
+       text @47,745,194,16 t="Tree"
+      link #nav:/lists/tree-table @21,771,230,32 lb="TreeTable" tab
+       text @47,779,194,16 t="TreeTable"
+      link #nav:/lists/description-list @21,805,230,32 lb="DescriptionList" tab
+       text @47,813,194,16 t="DescriptionList"
+      link #nav:/lists/timeline @21,839,230,32 lb="Timeline" tab
+       text @47,847,194,16 t="Timeline"
+      link #nav:/lists/activity-feed @21,873,230,32 lb="ActivityFeed" tab
+       text @47,881,194,16 t="ActivityFeed"
+      link #nav:/lists/changelog-feed @21,907,230,32 lb="ChangelogFeed" tab
+       text @47,915,194,16 t="ChangelogFeed"
+      link #nav:/lists/transaction-ledger @21,941,230,32 lb="TransactionLedger" tab
+       text @47,949,194,16 t="TransactionLedger"
+      link #nav:/lists/org-chart @21,975,230,32 lb="OrgChart" tab
+       text @47,983,194,16 t="OrgChart"
+    button #nav:group:figures @21,1009,230,32 lb="Figures & meters" tab
+     text @31,1017,188,16 t="Figures & meters"
+     image @227,1018,14,14 deco
+    generic #nav:group:figures:wrap @21,1043,230,0
+    button #nav:group:charts @21,1045,230,32 lb="Charts" tab
+     text @31,1053,188,16 t="Charts"
+     image @227,1054,14,14 deco
+    generic #nav:group:charts:wrap @21,1079,230,0
+    button #nav:group:media @21,1081,230,32 lb="Media & files" tab
+     text @31,1089,188,16 t="Media & files"
+     image @227,1090,14,14 deco
+    generic #nav:group:media:wrap @21,1115,230,0
+    button #nav:group:people @21,1117,230,32 lb="People & social" tab
+     text @31,1125,188,16 t="People & social"
+     image @227,1126,14,14 deco
+    generic #nav:group:people:wrap @21,1151,230,0
+    button #nav:group:chat-ai @21,1153,230,32 lb="Chat & AI" tab
+     text @31,1161,188,16 t="Chat & AI"
+     image @227,1162,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1187,230,0
+    button #nav:group:developer @21,1189,230,32 lb="Developer tools" tab
+     text @31,1197,188,16 t="Developer tools"
+     image @227,1198,14,14 deco
+    generic #nav:group:developer:wrap @21,1223,230,0
+    button #nav:group:editors @21,1225,230,32 lb="Editors & maps" tab
+     text @31,1233,188,16 t="Editors & maps"
+     image @227,1234,14,14 deco
+    generic #nav:group:editors:wrap @21,1259,230,0
+    button #nav:group:commerce @21,1261,230,32 lb="Commerce" tab
+     text @31,1269,188,16 t="Commerce"
+     image @227,1270,14,14 deco
+    generic #nav:group:commerce:wrap @21,1295,230,0
+    button #nav:group:page-sections @21,1297,230,32 lb="Page sections" tab
+     text @31,1305,188,16 t="Page sections"
+     image @227,1306,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1331,230,0
+    button #nav:group:app-screens @21,1333,230,32 lb="App screens" tab
+     text @31,1341,188,16 t="App screens"
+     image @227,1342,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1367,230,474
+     generic #nav:group:app-screens:body @21,1367,230,474
+      link #nav:/app-screens/workspace @21,1367,230,32 lb="Workspace" tab
+       text @47,1375,194,16 t="Workspace"
+      link #nav:/app-screens/window-titlebar @21,1401,230,32 lb="WindowTitlebar" tab
+       text @47,1409,194,16 t="WindowTitlebar"
+      link #nav:/app-screens/status-bar @21,1435,230,32 lb="StatusBar" tab
+       text @47,1443,194,16 t="StatusBar"
+      link #nav:/app-screens/workspace-switcher @21,1469,230,32 lb="WorkspaceSwitcher" tab
+       text @47,1477,194,16 t="WorkspaceSwitcher"
+      link #nav:/app-screens/meta @21,1503,230,32 lb="Meta" tab
+       text @47,1511,194,16 t="Meta"
+      link #nav:/app-screens/dashboard-block @21,1537,230,32 lb="DashboardBlock" tab
+       text @47,1545,194,16 t="DashboardBlock"
+      link #nav:/app-screens/auth-card @21,1571,230,32 lb="AuthCard" tab
+       text @47,1579,194,16 t="AuthCard"
+      link #nav:/app-screens/onboarding-block @21,1605,230,32 lb="OnboardingBlock" tab
+       text @47,1613,194,16 t="OnboardingBlock"
+      link #nav:/app-screens/onboarding-checklist @21,1639,230,32 lb="OnboardingChecklist" tab
+       text @47,1647,194,16 t="OnboardingChecklist"
+      link #nav:/app-screens/wizard @21,1673,230,32 lb="Wizard" tab
+       text @47,1681,194,16 t="Wizard"
+      link #nav:/app-screens/questionnaire @21,1707,230,32 lb="Questionnaire" tab
+       text @47,1715,194,16 t="Questionnaire"
+      link #nav:/app-screens/settings-page-block @21,1741,230,32 lb="SettingsPageBlock" tab
+       text @47,1749,194,16 t="SettingsPageBlock"
+      link #nav:/app-screens/settings-blocks @21,1775,230,32 lb="SettingsBlocks" tab
+       text @47,1783,194,16 t="SettingsBlocks"
+      link #nav:/app-screens/setting @21,1809,230,32 lb="Setting" tab
+       text @47,1817,194,16 t="Setting"
+    button #nav:group:devices @21,1843,230,32 lb="Devices" tab
+     text @31,1851,188,16 t="Devices"
+     image @227,1852,14,14 deco
+    generic #nav:group:devices:wrap @21,1877,230,0
+    button #nav:group:scrolling @21,1879,230,32 lb="Scrolling" tab
+     text @31,1887,188,16 t="Scrolling"
+     image @227,1888,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1913,230,0
+    button #nav:group:motion @21,1915,230,32 lb="Motion & 3D" tab
+     text @31,1923,188,16 t="Motion & 3D"
+     image @227,1924,14,14 deco
+    generic #nav:group:motion:wrap @21,1949,230,0
+    button #nav:group:effects @21,1951,230,32 lb="Effects" tab
+     text @31,1959,188,16 t="Effects"
+     image @227,1960,14,14 deco
+    generic #nav:group:effects:wrap @21,1985,230,0
+    button #nav:group:engine @21,1987,230,32 lb="Engine" tab
+     text @31,1995,188,16 t="Engine"
+     image @227,1996,14,14 deco
+    generic #nav:group:engine:wrap @21,2021,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="App screens / Wizard"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,496
+    generic #page-wizard @280,68,800,480
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Wizard"
+      text @280,110,800,22 t="A task in steps, with the steps on top, a progress bar, and Back, Next and Finish."
+      generic @280,140,800,20
+       generic @280,140,84.87,20
+        text @289,143.5,66.87,13 t="App screens"
+       text @372.87,142,108.8,16 t="weft_kit::Wizard"
+     generic #wizard-basic @280,184,800,364
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Three steps"
+       text @301,229,758,18 t="The strip marks the steps done, the bar the way left, and Back and Next move between them."
+      generic @301,259,758,168
+       generic @301,259,758,168
+        group #wizard @301,259,758,138 lb="Guided wizard"
+         group #wizard:steps @301,259,758,28 lb="Progress steps"
+          button #wizard:steps:st0 @301,259,99.51,28 lb="Workspace" tab
+           generic #wizard:steps:dot0 @305,261,24,24
+            image #wizard:steps:check0 @310,266,14,14 deco trim_end=1 trim_start=0
+           generic @337,266.5,59.51,13
+            text #wizard:steps:title0 @337,266.5,59.51,13 t="Workspace"
+          generic @408.51,272,230.5,2
+           generic #wizard:steps:line0 @408.51,272,230.5,2
+          button #wizard:steps:st1 @647.01,259,89.07,28 lb="Renderer" tab
+           generic #wizard:steps:dot1 @651.01,261,24,24
+            generic @647.51,257.5,31,31
+            image #wizard:steps:check1 @656.01,266,14,14 deco trim_end=0 trim_start=0
+            text #wizard:steps:num1 @659.52,266.5,6.98,13 t="2"
+           generic @683.01,266.5,49.07,13
+            text #wizard:steps:title1 @683.01,266.5,49.07,13 t="Renderer"
+          generic @744.08,272,230.5,2
+           generic #wizard:steps:line1 @744.08,272,0,2
+          button #wizard:steps:st2 @982.58,259,76.42,28 lb="Deploy" tab
+           generic #wizard:steps:dot2 @986.58,261,24,24
+            image #wizard:steps:check2 @991.58,266,14,14 deco trim_end=0 trim_start=0
+            text #wizard:steps:num2 @995.02,266.5,7.13,13 t="3"
+           generic @1018.58,266.5,36.42,13
+            text #wizard:steps:title2 @1018.58,266.5,36.42,13 t="Deploy"
+         progressbar #wizard:progress @301,297,758,8 lb="Wizard progress"
+          generic #wizard:progress:fill @301,297,505.33,8
+          generic @806.33,297,252.67,8
+         generic #wizard:stage:1 @301,315,758,44
+          text @314,328,732,18 t="The GPU renderer is chosen; the software one is the fallback."
+         generic @301,369,758,28
+          text @301,376.5,660.68,13 t="Step 2 of 3"
+          button #wizard:back @961.68,369,46.51,28 lb="Back" tab
+           text @969.68,375,30.51,16 t="Back"
+          generic @1008.19,383,6,0
+          button #wizard:next @1014.19,369,44.81,28 lb="Next" tab
+           text @1022.19,375,28.81,16 t="Next"
+        text #wizard-note @301,409,758,18 t="Step 2 of 3"
+      generic @301,439,758,40
+       generic @301,439,758,18
+        text @301,439,6.06,18 t="•"
+        text @315.06,439,743.94,18 t="Each step's body is any element: a form, a summary, a preview."
+       generic @301,461,758,18
+        text @301,461,6.06,18 t="•"
+        text @315.06,461,743.94,18 t="On the last step Next becomes Finish and calls on_finish."
+      generic #wizard-basic:code @301,491,758,36
+       button #wizard-basic:code:header @301,491,758,36 lb="Code" tab
+        image #wizard-basic:code:header:chevron @313,502,14,14 deco
+        text @335,501,712,16 t="Code"
+       generic #wizard-basic:code:wrap @301,527,758,0

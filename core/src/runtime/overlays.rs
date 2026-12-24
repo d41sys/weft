@@ -6,6 +6,7 @@ use taffy::geometry::Size as TSize;
 use taffy::style::{self as tf, AvailableSpace};
 use weft_base::{Rect, Size};
 
+use super::easing::Part;
 use super::{RowLimit, RuntimeCore, build, collect, row_limits, solve};
 use crate::el::{Handler, Key, RawEl};
 use crate::keep::{Node, NodeId};
@@ -45,6 +46,9 @@ impl RuntimeCore {
         }
         if let Some(tip) = self.tip_el() {
             root.children.push(tip);
+        }
+        if let Some(panel) = self.inspect_el() {
+            root.children.push(panel);
         }
     }
 
@@ -320,7 +324,7 @@ impl RuntimeCore {
             Anchor::Rect(r) => Some(*r),
             Anchor::Key(k) => {
                 let a = self.find_key(k.as_str())?;
-                (!self.within(a, i)).then(|| self.on_screen(a))
+                (!self.within(a, i)).then(|| self.on_screen_settled(a))
             }
             Anchor::Caret(k) => {
                 let f = self.find_key(k.as_str())?;
@@ -350,6 +354,12 @@ impl RuntimeCore {
     /// does not.
     pub(super) fn layout_overlays(&mut self) {
         self.overlays_stale = false;
+        self.probe_widths(Part::Overlays);
+        self.layout_eased(Part::Overlays);
+    }
+
+    /// One layout of the overlays, for [`layout_overlays`](Self::layout_overlays).
+    pub(super) fn place_overlays(&mut self) {
         let list: Vec<usize> = (0..self.nodes.len())
             .filter(|&i| self.nodes[i].props.overlay.is_some() && !self.is_leaving(i))
             .collect();

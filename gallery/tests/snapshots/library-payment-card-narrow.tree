@@ -1,0 +1,191 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Commerce / PaymentCard"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,288
+   generic #content-top @12,60,436,0
+   generic @12,60,436,1316 hov
+    generic #page-payment-card @20,68,420,1300
+     generic @20,68,420,92
+      heading @20,68,420,34 t="PaymentCard"
+      text @20,110,420,22 t="A plastic card that turns over for its code."
+      generic @20,140,420,20
+       generic @20,140,76.08,20
+        text @29,143.5,58.08,13 t="Commerce"
+       text @104.08,142,142.8,16 t="weft_kit::PaymentCard"
+     generic #sf-turn @20,184,420,376
+      generic @41,205,378,42
+       heading @41,205,378,22 t="Turns for the code"
+       text @41,229,378,18 t="Press the card to see its back."
+      generic @41,259,378,232
+       generic @41,259,378,232
+        button #pay-card @41,259,320,202 lb="Turn the card over" ck tab
+         generic #pay-card:front @41,259,320,202
+          generic #pay-card:front:face @41,259,320,202
+           generic @41,259,320,202
+            generic @60,278,282,28.8
+             generic @303.6,278,38.4,28.8
+             generic @60,281.9,108.56,21
+              text @60,281.9,108.56,21 t="Card network A"
+            generic @60,343.9,282,27
+             text @295.02,343.9,46.98,27 t="4000"
+             text @237.04,343.9,46.98,27 t="1234"
+             text @179.06,343.9,46.98,27 t="5678"
+             text @121.08,343.9,46.98,27 t="9010"
+            generic @60,408,282,34
+             generic @110.27,408,231.73,34
+              text @110.27,408,231.73,16 t="Card holder"
+              text @110.27,424,231.73,18 t="Nora Lindqvist"
+             generic @60,408,38.27,34
+              text @60,408,38.27,16 t="Expires"
+              text @60,424,38.27,18 t="08/29"
+         generic #pay-card:back @41,259,320,202
+          generic #pay-card:back:face @41,259,320,202
+           generic @41,259,320,202
+            generic @41,259,320,16.16
+            generic @41,287.16,320,40.4
+            generic @41,339.56,320,54.34
+             text @60,339.56,282,16 t="Security code"
+             generic @60,359.56,282,34.34
+              text @307.89,368.73,24.11,16 t="482"
+        text #payment-card-note @41,473,378,18 t="Back"
+      generic #sf-turn:code @41,503,378,36
+       button #sf-turn:code:header @41,503,378,36 lb="Code" tab
+        image #sf-turn:code:header:chevron @53,514,14,14 deco
+        text @75,513,332,16 t="Code"
+       generic #sf-turn:code:wrap @41,539,378,0
+     generic #sf-faces @20,584,420,784
+      generic @41,605,378,42
+       heading @41,605,378,22 t="Faces"
+       text @41,629,378,18 t="Four more paints; the kit draws no network's mark."
+      generic @41,659,378,640
+       generic @41,659,378,640
+        group #face-1 @41,659,240,151 lb="Payment card"
+         generic #face-1:front @41,659,240,151
+          generic #face-1:front:face @41,659,240,151
+           generic @41,659,240,151
+            generic @55,673,212,21.6
+             generic @55,673,28.8,21.6
+             generic @218.26,673.3,48.74,21
+              text @218.26,673.3,48.74,21 t="Bank B"
+            generic @55,718.3,212,20
+             text @55,718.3,34.62,20 t="••••"
+             text @97.62,718.3,51.93,20 t="••••••"
+             text @157.54,718.3,43.27,20 t="31005"
+            generic @55,762,212,34
+             generic @55,762,161.73,34
+              text @55,762,161.73,16 t="Card holder"
+              text @55,778,161.73,18 t="Sam Okafor"
+             generic @228.73,762,38.27,34
+              text @228.73,762,38.27,16 t="Expires"
+              text @228.73,778,38.27,18 t="11/28"
+         generic #face-1:back @41,659,240,151
+          generic #face-1:back:face @41,659,240,151
+           generic @41,659,240,151
+            generic @41,659,240,12.08
+            generic @41,683.08,240,30.2
+            generic @41,725.28,240,45.67
+             text @55,725.28,212,16 t="Security code"
+             generic @55,745.28,212,25.67
+              text @65,750.12,0,16 t=""
+        group #face-2 @41,822,240,151 lb="Payment card"
+         generic #face-2:front @41,822,240,151
+          generic #face-2:front:face @41,822,240,151
+           generic @41,822,240,151
+            generic @55,836,212,21.6
+             generic @55,836,28.8,21.6
+             generic @218.26,836.3,48.74,21
+              text @218.26,836.3,48.74,21 t="Bank B"
+            generic @55,881.3,212,20
+             text @55,881.3,34.62,20 t="••••"
+             text @97.62,881.3,51.93,20 t="••••••"
+             text @157.54,881.3,43.27,20 t="31005"
+            generic @55,925,212,34
+             generic @55,925,161.73,34
+              text @55,925,161.73,16 t="Card holder"
+              text @55,941,161.73,18 t="Sam Okafor"
+             generic @228.73,925,38.27,34
+              text @228.73,925,38.27,16 t="Expires"
+              text @228.73,941,38.27,18 t="11/28"
+         generic #face-2:back @41,822,240,151
+          generic #face-2:back:face @41,822,240,151
+           generic @41,822,240,151
+            generic @41,822,240,12.08
+            generic @41,846.08,240,30.2
+            generic @41,888.28,240,45.67
+             text @55,888.28,212,16 t="Security code"
+             generic @55,908.28,212,25.67
+              text @65,913.12,0,16 t=""
+        group #face-3 @41,985,240,151 lb="Payment card"
+         generic #face-3:front @41,985,240,151
+          generic #face-3:front:face @41,985,240,151
+           generic @41,985,240,151
+            generic @55,999,212,21.6
+             generic @55,999,28.8,21.6
+             generic @218.26,999.3,48.74,21
+              text @218.26,999.3,48.74,21 t="Bank B"
+            generic @55,1044.3,212,20
+             text @55,1044.3,34.62,20 t="••••"
+             text @97.62,1044.3,51.93,20 t="••••••"
+             text @157.54,1044.3,43.27,20 t="31005"
+            generic @55,1088,212,34
+             generic @55,1088,161.73,34
+              text @55,1088,161.73,16 t="Card holder"
+              text @55,1104,161.73,18 t="Sam Okafor"
+             generic @228.73,1088,38.27,34
+              text @228.73,1088,38.27,16 t="Expires"
+              text @228.73,1104,38.27,18 t="11/28"
+         generic #face-3:back @41,985,240,151
+          generic #face-3:back:face @41,985,240,151
+           generic @41,985,240,151
+            generic @41,985,240,12.08
+            generic @41,1009.08,240,30.2
+            generic @41,1051.28,240,45.67
+             text @55,1051.28,212,16 t="Security code"
+             generic @55,1071.28,212,25.67
+              text @65,1076.11,0,16 t=""
+        group #face-4 @41,1148,240,151 lb="Payment card"
+         generic #face-4:front @41,1148,240,151
+          generic #face-4:front:face @41,1148,240,151
+           generic @42,1149,240,149
+            generic @56,1163,212,21.6
+             generic @56,1163,28.8,21.6
+             generic @219.26,1163.3,48.74,21
+              text @219.26,1163.3,48.74,21 t="Bank B"
+            generic @56,1207.3,212,20
+             text @56,1207.3,34.62,20 t="••••"
+             text @98.62,1207.3,51.93,20 t="••••••"
+             text @158.54,1207.3,43.27,20 t="31005"
+            generic @56,1250,212,34
+             generic @56,1250,161.73,34
+              text @56,1250,161.73,16 t="Card holder"
+              text @56,1266,161.73,18 t="Sam Okafor"
+             generic @229.73,1250,38.27,34
+              text @229.73,1250,38.27,16 t="Expires"
+              text @229.73,1266,38.27,18 t="11/28"
+         generic #face-4:back @41,1148,240,151
+          generic #face-4:back:face @41,1148,240,151
+           generic @40,1149,240,149
+            generic @40,1149,240,12.08
+            generic @40,1173.08,240,30.2
+            generic @40,1215.28,240,45.67
+             text @54,1215.28,212,16 t="Security code"
+             generic @54,1235.28,212,25.67
+              text @64,1240.11,0,16 t=""
+      generic #sf-faces:code @41,1311,378,36
+       button #sf-faces:code:header @41,1311,378,36 lb="Code" tab
+        image #sf-faces:code:header:chevron @53,1322,14,14 deco
+        text @75,1321,332,16 t="Code"
+       generic #sf-faces:code:wrap @41,1347,378,0

@@ -7,8 +7,9 @@
 use std::cell::RefCell;
 use std::fmt;
 use std::rc::Rc;
+use std::sync::Arc;
 
-use weft::{Color, Cx, Date, Theme};
+use weft::{Color, ColorExt, Cx, Date, El, Gradient, GradientStop, Point, Theme};
 
 use crate::color_picker::Hsv;
 
@@ -385,6 +386,40 @@ impl DataTheme {
         }
     }
 
+    /// [`DataTheme::fill_of`] for a shape with words on it: it fades by a fifth only, so the
+    /// words read on all of it.
+    pub(crate) fn fill_under_words(&self, t: &Theme, color: Color) -> SeriesFill {
+        let mut fill = self.fill_of(t, color);
+        fill.fade = fill.fade.map(|_| color.mix(t.colors.raised, 0.22));
+        fill
+    }
+
+    /// `e` filled as a bar of `color` whose value ends where `tip` points, in degrees
+    /// clockwise from up (0 for a bar that grows up): strongest at the tip, as this variant
+    /// says.
+    pub(crate) fn bar<S>(&self, t: &Theme, e: El<S>, color: Color, tip: f32) -> El<S> {
+        self.fill_of(t, color).on(e, tip)
+    }
+
+    /// `e`, a path over the whole of a board, filled with `color` in this variant; `run` makes
+    /// the gradient from the strong colour and the faded one.
+    pub(crate) fn shape<S>(
+        &self,
+        e: El<S>,
+        color: Color,
+        run: impl FnOnce(Color, Color) -> Gradient,
+    ) -> El<S> {
+        match self.variant {
+            DataVariant::Gradient => {
+                e.path_fill_gradient(run(color, color.with_alpha(color.a * FADE)))
+            }
+            DataVariant::Flat => e.path_fill(color),
+            DataVariant::Outline => e
+                .path_fill(color.with_alpha(color.a * 0.2))
+                .path_stroke(color, 1.5),
+        }
+    }
+
     /// The fill under a line in this variant: its colour at the top of the plot and at its
     /// foot. A fading fill is as strong as it is high on the axis, `0.25` at the top and a
     /// third of that at the foot, so equal heights fill alike.
@@ -407,6 +442,61 @@ pub struct SeriesFill {
     pub fade: Option<Color>,
     /// The edge, when the variant outlines.
     pub edge: Option<Color>,
+}
+
+impl SeriesFill {
+    /// `e` with this fill, strongest where `tip` points (degrees clockwise from up).
+    pub(crate) fn on<S>(self, e: El<S>, tip: f32) -> El<S> {
+        let e = match self.fade {
+            // No fill under it: the gradient fades into what is behind, and a fill of the same
+            // colour would show through and make it flat.
+            Some(fade) => e.linear_gradient(tip + 180.0, [(0.0, self.fill), (1.0, fade)]),
+            None => e.fill(self.fill),
+        };
+        match self.edge {
+            Some(edge) => e.border(1.5, edge),
+            None => e,
+        }
+    }
+}
+
+/// How much of its strength a shape keeps at the far end of its gradient.
+const FADE: f32 = 0.4;
+
+/// A gradient toward `angle` that is `from` until the share `a` of the box and `to` from `b`.
+pub(crate) fn run_along(angle: f32, (a, from): (f32, Color), (b, to): (f32, Color)) -> Gradient {
+    Gradient::Linear {
+        angle,
+        stops: Arc::from([
+            GradientStop {
+                offset: a.clamp(0.0, 1.0),
+                color: from,
+            },
+            GradientStop {
+                offset: b.clamp(0.0, 1.0),
+                color: to,
+            },
+        ]),
+    }
+}
+
+/// A gradient out from the middle of a round board: `inner` until `a` px, `outer` from `b` px.
+pub(crate) fn run_outward((a, inner): (f32, Color), (b, outer): (f32, Color)) -> Gradient {
+    let b = b.max(1.0);
+    Gradient::RadialCircle {
+        center: Point::new(0.5, 0.5),
+        radius: Some(b),
+        stops: Arc::from([
+            GradientStop {
+                offset: (a / b).clamp(0.0, 1.0),
+                color: inner,
+            },
+            GradientStop {
+                offset: 1.0,
+                color: outer,
+            },
+        ]),
+    }
 }
 
 /// Hands a [`DataTheme`] to every chart built inside [`DataThemeProvider::build`]. Providers

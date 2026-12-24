@@ -1,0 +1,280 @@
+# The buttons that act out what they do (kit slice `micro`).
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/library-micro.weft
+
+size 1100 900
+scale 1
+a11y on
+
+# ActionButton
+press nav:group:buttons
+settle
+press nav:/buttons/action-button
+settle
+expect page-action-button w > 600
+snapshot library-action-button-idle
+press action-save
+tick 500
+expect-a11y action-save states contains busy
+snapshot library-action-button-light
+tick 1200
+expect action-button-note text = "Changes saved"
+press action-publish
+tick 1400
+expect action-button-note text = "The server did not answer"
+snapshot library-action-button-failed
+dark on
+settle
+snapshot library-action-button-dark
+dark off
+
+# RecordButton
+press nav:/buttons/record-button
+settle
+expect page-record-button w > 600
+press record-memo
+tick 1300
+expect record-button-note text = "Recording"
+snapshot library-record-button-light
+press record-memo
+settle
+expect record-button-note text = "Memo saved"
+
+# CallButton
+press nav:/buttons/call-button
+settle
+press call-sam
+tick 600
+expect call-button-note text = "Calling Sam"
+snapshot library-call-button-ringing
+tick 3500
+expect call-button-note text = "Sam answered"
+snapshot library-call-button-light
+press call-sam
+settle
+expect call-button-note text = "Call ended"
+
+# MergeButton
+press nav:/buttons/merge-button
+settle
+snapshot library-merge-button-checking
+press merge-pass
+settle
+press merge-pass
+settle
+snapshot library-merge-button-light
+press merge-pr
+settle
+expect merge-button-note text = "Merged into main"
+snapshot library-merge-button-merged
+dark on
+settle
+snapshot library-merge-button-dark
+dark off
+
+# ConnectButton
+press nav:/buttons/connect-button
+settle
+press connect-calendar
+tick 500
+expect-a11y connect-calendar states contains busy
+snapshot library-connect-button-connecting
+tick 1000
+settle
+expect connect-button-note text = "Calendar connected"
+snapshot library-connect-button-light
+
+# IconSwapButton, with the FullscreenButton and BookmarkButton presets
+press nav:/buttons/icon-swap-button
+settle
+expect page-icon-swap-button w > 600
+snapshot library-icon-swap-button-rest
+press swap-play
+settle
+press swap-lock
+settle
+press swap-sound
+settle
+press swap-expand
+settle
+press swap-full
+settle
+press swap-bookmark
+settle
+expect icon-swap-button-note text = "Bookmarked"
+expect-a11y swap-bookmark states contains checked
+snapshot library-icon-swap-button-light
+dark on
+settle
+snapshot library-icon-swap-button-dark
+dark off
+
+# SortButton
+press nav:/buttons/sort-button
+settle
+press sort-size
+settle
+expect sort-button-note text = "Size: Ascending"
+press sort-size
+settle
+snapshot library-sort-button-light
+
+# RefreshButton
+press nav:/buttons/refresh-button
+settle
+press refresh-inbox
+tick 400
+snapshot library-refresh-button-light
+tick 3000
+settle
+expect refresh-button-note text = "Up to date"
+
+# UndoButton
+press nav:/buttons/undo-button
+settle
+press undo-archive
+press undo-delete
+tick 1200
+expect undo-button-note text = "Draft deleted"
+snapshot library-undo-button-light
+dark on
+tick 100
+snapshot library-undo-button-dark
+dark off
+press undo-archive
+tick 300
+expect undo-button-note text = "Back in the inbox"
+tick 3000
+expect undo-button-note text = "Draft gone"
+
+# ResendButton
+press nav:/buttons/resend-button
+settle
+press resend-short
+tick 500
+expect resend-button-note text = "Sent again"
+snapshot library-resend-button-light
+tick 4500
+press resend-short
+settle
+
+# RevealKey
+press nav:/buttons/reveal-key
+settle
+snapshot library-reveal-key-hidden
+press reveal-secret:eye
+tick 600
+snapshot library-reveal-key-light
+dark on
+tick 100
+snapshot library-reveal-key-dark
+dark off
+press reveal-secret:copy
+tick 300
+snapshot library-reveal-key-copied
+
+# PromoCode
+press nav:group:commerce
+settle
+press nav:/commerce/promo-code
+settle
+press promo-field:add
+settle
+type nope
+key Enter
+tick 1300
+expect promo-code-note text = "Code refused"
+snapshot library-promo-code-refused
+focus promo-field:field:input
+select-all
+type save10
+key Enter
+tick 1300
+settle
+expect promo-code-note text = "Code applied"
+snapshot library-promo-code-light
+
+# CartButton
+press nav:/commerce/cart-button
+settle
+snapshot library-cart-button-empty
+press cart-mug:add
+tick 350
+snapshot library-cart-button-added
+tick 1200
+settle
+press cart-mug:step:up
+settle
+expect cart-button-note text = "2 in the cart"
+snapshot library-cart-button-light
+
+# QuantityStepper
+press nav:/commerce/quantity-stepper
+settle
+press stepper-copies:up
+settle
+expect quantity-stepper-note text = "Copies: 3"
+press stepper-seats:up
+settle
+snapshot library-quantity-stepper-light
+
+# ClapButton
+press nav:group:people
+settle
+press nav:/people/clap-button
+settle
+press clap-post:press
+press clap-post:press
+press clap-post:press
+tick 250
+expect clap-button-note text = "Your claps: 3"
+snapshot library-clap-button-light
+dark on
+tick 50
+snapshot library-clap-button-dark
+dark off
+settle
+
+# LikeButton
+press nav:/people/like-button
+settle
+press like-post
+tick 180
+snapshot library-like-button-burst
+# The burst is over and its dots are gone.
+tick 1500
+settle
+snapshot library-like-button-light
+
+# FollowButton
+press nav:/people/follow-button
+settle
+press follow-ada
+settle
+expect follow-button-note text = "Following Ada Okafor"
+snapshot library-follow-button-light
+
+# GenerateButton
+press nav:group:chat-ai
+settle
+press nav:/chat-ai/generate-button
+settle
+press generate-summary
+tick 900
+expect generate-button-note text = "Writing"
+snapshot library-generate-button-light
+dark on
+tick 100
+snapshot library-generate-button-dark
+dark off
+press generate-summary
+settle
+expect generate-button-note text = "Stopped"
+
+# VoteButtons
+press nav:/people/vote-buttons
+settle
+press vote-answer:up
+settle
+expect vote-buttons-note text = "Your vote: Up"
+snapshot library-vote-buttons-light

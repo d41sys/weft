@@ -425,6 +425,8 @@ pub struct CategoryBar<S = ()> {
     cap: Option<f32>,
     total: Option<f64>,
     show_legend: bool,
+    headline: Option<String>,
+    free: Option<(String, String)>,
     currency: Option<String>,
     unit: Option<String>,
     selected: Option<usize>,
@@ -447,6 +449,8 @@ impl<S: 'static> CategoryBar<S> {
             cap: None,
             total: None,
             show_legend: true,
+            headline: None,
+            free: None,
             currency: None,
             unit: None,
             selected: None,
@@ -478,6 +482,20 @@ impl<S: 'static> CategoryBar<S> {
     /// Shows or hides the legend beneath the compact strip (default `true`).
     pub fn show_legend(mut self, show: bool) -> Self {
         self.show_legend = show;
+        self
+    }
+
+    /// A line over the compact strip that says how much is used ("42 GB of 100 GB used"); in the
+    /// danger colour once the slices are more than [`Self::total`].
+    pub fn headline(mut self, words: impl Into<String>) -> Self {
+        self.headline = Some(words.into());
+        self
+    }
+
+    /// Ends the legend with what is left of [`Self::total`]: its word ("Free") and how much
+    /// ("58 GB"). Not shown when nothing is.
+    pub fn free(mut self, label: impl Into<String>, detail: impl Into<String>) -> Self {
+        self.free = Some((label.into(), detail.into()));
         self
     }
 
@@ -568,7 +586,7 @@ impl<S: 'static> CategoryBar<S> {
 
             let cur = self.currency.as_deref();
             let unit = self.unit.as_deref();
-            let mut rows = col().w_full().gap(4.0);
+            let mut rows = col().w_full().gap(4.0).hover_group();
             for (i, sl) in self.slices.iter().enumerate() {
                 let is_sel = self.selected == Some(i);
                 let next = if is_sel { None } else { Some(i) };
@@ -715,6 +733,7 @@ impl<S: 'static> CategoryBar<S> {
 
         let sum: f64 = self.slices.iter().map(|s| s.value).sum();
         let total = self.total.map_or_else(|| sum.max(1e-9), |cap| cap.max(sum));
+        let over = self.total.is_some_and(|cap| sum > cap);
         let interactive = self.on_select.is_some() || self.selected.is_some();
         let cur = self.currency.as_deref();
         let unit = self.unit.as_deref();
@@ -729,17 +748,32 @@ impl<S: 'static> CategoryBar<S> {
             strip = strip.fill(c.sunken).border(1.0, c.line);
         }
         let mut legend = wrap_row().w_full().gap(t.spacing.s3);
+        let entry = |dot: Color, label: String, detail: String| {
+            row()
+                .align(Align::Center)
+                .gap(5.0)
+                .child(el().size(8.0, 8.0).radius(t.radii.pill).fill(dot))
+                .child(text(label).font_size(t.text.xs.size).color(c.text_body))
+                .child(
+                    text(detail)
+                        .family(Family::Mono)
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted),
+                )
+        };
 
         for (i, sl) in self.slices.iter().enumerate() {
             let colr = resolve_color(i, sl);
             let active = self.selected.is_none() || self.selected == Some(i);
             let frac = (sl.value / total) as f32;
             if frac > 0.0 {
-                let mut seg = el().w(0.0).grow(frac).h_full().fill(if active {
-                    colr
-                } else {
-                    colr.with_alpha(0.28)
-                });
+                let mut seg = el()
+                    .w(0.0)
+                    .grow(frac)
+                    // A sliver is still seen.
+                    .min_w(3.0)
+                    .h_full()
+                    .fill(if active { colr } else { colr.with_alpha(0.28) });
                 if self.total.is_some() {
                     seg = seg.animate(gentle(t));
                 }
@@ -755,21 +789,7 @@ impl<S: 'static> CategoryBar<S> {
                     format!("{:.0}%", (sl.value / total) * 100.0)
                 }
             });
-            let chip = row()
-                .align(Align::Center)
-                .gap(5.0)
-                .child(el().size(8.0, 8.0).radius(t.radii.pill).fill(colr))
-                .child(
-                    text(sl.label.clone())
-                        .font_size(t.text.xs.size)
-                        .color(c.text_body),
-                )
-                .child(
-                    text(detail)
-                        .family(Family::Mono)
-                        .font_size(t.text.xs.size)
-                        .color(c.text_muted),
-                );
+            let chip = entry(colr, sl.label.clone(), detail);
             if interactive {
                 let is_sel = self.selected == Some(i);
                 let next = if is_sel { None } else { Some(i) };
@@ -803,15 +823,28 @@ impl<S: 'static> CategoryBar<S> {
             if rem > 0.001 {
                 strip = strip.child(el().w(0.0).grow(rem).h_full());
             }
+            if let Some((label, detail)) = self.free {
+                legend = legend.child(entry(c.line_strong, label, detail));
+            }
         }
 
+        let key = self.key.clone();
         let mut root = col()
             .key(self.key)
             .role(Role::Group)
             .label(self.label)
             .w_full()
-            .gap(8.0)
-            .child(strip);
+            .gap(8.0);
+        if let Some(words) = self.headline {
+            root = root.value_text(words.clone()).child(
+                text(words)
+                    .key(format!("{key}:headline"))
+                    .font_size(t.text.sm.size)
+                    .weight(t.text.weight.medium)
+                    .color(if over { c.danger } else { c.text_strong }),
+            );
+        }
+        root = root.child(strip);
         if self.show_legend {
             root = root.child(legend);
         }

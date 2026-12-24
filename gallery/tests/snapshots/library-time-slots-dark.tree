@@ -1,0 +1,251 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1042
+   navigation #nav @21,133,230,1788 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,746
+     generic #nav:group:dates:body @21,527,230,746
+      link #nav:/dates/date-input @21,527,230,32 lb="DateInput" tab
+       text @47,535,194,16 t="DateInput"
+      link #nav:/dates/date-picker @21,561,230,32 lb="DatePicker" tab
+       text @47,569,194,16 t="DatePicker"
+      link #nav:/dates/date-range-picker @21,595,230,32 lb="DateRangePicker" tab
+       text @47,603,194,16 t="DateRangePicker"
+      link #nav:/dates/date-presets @21,629,230,32 lb="DatePresets" tab
+       text @47,637,194,16 t="DatePresets"
+      link #nav:/dates/time-field @21,663,230,32 lb="TimeField" tab
+       text @47,671,194,16 t="TimeField"
+      link #nav:/dates/date-time-field @21,697,230,32 lb="DateTimeField" tab
+       text @47,705,194,16 t="DateTimeField"
+      link #nav:/dates/duration-input @21,731,230,32 lb="DurationInput" tab
+       text @47,739,194,16 t="DurationInput"
+      link #nav:/dates/time-zone-select @21,765,230,32 lb="TimeZoneSelect" tab
+       text @47,773,194,16 t="TimeZoneSelect"
+      link #nav:/dates/clock-picker @21,799,230,32 lb="ClockPicker" tab
+       text @47,807,194,16 t="ClockPicker"
+      link #nav:/dates/clock @21,833,230,32 lb="Clock" tab
+       text @47,841,194,16 t="Clock"
+      link #nav:/dates/time-slots @21,867,230,32 lb="TimeSlots" tab
+       text @47,875,194,16 t="TimeSlots"
+      link #nav:/dates/week-strip @21,901,230,32 lb="WeekStrip" tab
+       text @47,909,194,16 t="WeekStrip"
+      link #nav:/dates/week-picker @21,935,230,32 lb="WeekPicker" tab
+       text @47,943,194,16 t="WeekPicker"
+      link #nav:/dates/month-picker @21,969,230,32 lb="MonthPicker" tab
+       text @47,977,194,16 t="MonthPicker"
+      link #nav:/dates/quarter-picker @21,1003,230,32 lb="QuarterPicker" tab
+       text @47,1011,194,16 t="QuarterPicker"
+      link #nav:/dates/year-picker @21,1037,230,32 lb="YearPicker" tab
+       text @47,1045,194,16 t="YearPicker"
+      link #nav:/dates/year-in-days @21,1071,230,32 lb="YearInDays" tab
+       text @47,1079,194,16 t="YearInDays"
+      link #nav:/dates/date-tile @21,1105,230,32 lb="DateTile" tab
+       text @47,1113,194,16 t="DateTile"
+      link #nav:/dates/calendar @21,1139,230,32 lb="Calendar" tab
+       text @47,1147,194,16 t="Calendar"
+      link #nav:/dates/calendar-schedule @21,1173,230,32 lb="CalendarSchedule" tab
+       text @47,1181,194,16 t="CalendarSchedule"
+      link #nav:/dates/gantt-chart @21,1207,230,32 lb="GanttChart" tab
+       text @47,1215,194,16 t="GanttChart"
+      link #nav:/dates/cron-builder @21,1241,230,32 lb="CronBuilder" tab
+       text @47,1249,194,16 t="CronBuilder"
+    button #nav:group:sliders @21,1275,230,32 lb="Sliders & dials" tab
+     text @31,1283,188,16 t="Sliders & dials"
+     image @227,1284,14,14 deco
+    generic #nav:group:sliders:wrap @21,1309,230,0
+    button #nav:group:colour @21,1311,230,32 lb="Colour" tab
+     text @31,1319,188,16 t="Colour"
+     image @227,1320,14,14 deco
+    generic #nav:group:colour:wrap @21,1345,230,0
+    button #nav:group:lists @21,1347,230,32 lb="Lists & tables" tab
+     text @31,1355,188,16 t="Lists & tables"
+     image @227,1356,14,14 deco
+    generic #nav:group:lists:wrap @21,1381,230,0
+    button #nav:group:figures @21,1383,230,32 lb="Figures & meters" tab
+     text @31,1391,188,16 t="Figures & meters"
+     image @227,1392,14,14 deco
+    generic #nav:group:figures:wrap @21,1417,230,0
+    button #nav:group:charts @21,1419,230,32 lb="Charts" tab
+     text @31,1427,188,16 t="Charts"
+     image @227,1428,14,14 deco
+    generic #nav:group:charts:wrap @21,1453,230,0
+    button #nav:group:media @21,1455,230,32 lb="Media & files" tab
+     text @31,1463,188,16 t="Media & files"
+     image @227,1464,14,14 deco
+    generic #nav:group:media:wrap @21,1489,230,0
+    button #nav:group:people @21,1491,230,32 lb="People & social" tab
+     text @31,1499,188,16 t="People & social"
+     image @227,1500,14,14 deco
+    generic #nav:group:people:wrap @21,1525,230,0
+    button #nav:group:chat-ai @21,1527,230,32 lb="Chat & AI" tab
+     text @31,1535,188,16 t="Chat & AI"
+     image @227,1536,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1561,230,0
+    button #nav:group:developer @21,1563,230,32 lb="Developer tools" tab
+     text @31,1571,188,16 t="Developer tools"
+     image @227,1572,14,14 deco
+    generic #nav:group:developer:wrap @21,1597,230,0
+    button #nav:group:editors @21,1599,230,32 lb="Editors & maps" tab
+     text @31,1607,188,16 t="Editors & maps"
+     image @227,1608,14,14 deco
+    generic #nav:group:editors:wrap @21,1633,230,0
+    button #nav:group:commerce @21,1635,230,32 lb="Commerce" tab
+     text @31,1643,188,16 t="Commerce"
+     image @227,1644,14,14 deco
+    generic #nav:group:commerce:wrap @21,1669,230,0
+    button #nav:group:page-sections @21,1671,230,32 lb="Page sections" tab
+     text @31,1679,188,16 t="Page sections"
+     image @227,1680,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1705,230,0
+    button #nav:group:app-screens @21,1707,230,32 lb="App screens" tab
+     text @31,1715,188,16 t="App screens"
+     image @227,1716,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1741,230,0
+    button #nav:group:devices @21,1743,230,32 lb="Devices" tab
+     text @31,1751,188,16 t="Devices"
+     image @227,1752,14,14 deco
+    generic #nav:group:devices:wrap @21,1777,230,0
+    button #nav:group:scrolling @21,1779,230,32 lb="Scrolling" tab
+     text @31,1787,188,16 t="Scrolling"
+     image @227,1788,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1813,230,0
+    button #nav:group:motion @21,1815,230,32 lb="Motion & 3D" tab
+     text @31,1823,188,16 t="Motion & 3D"
+     image @227,1824,14,14 deco
+    generic #nav:group:motion:wrap @21,1849,230,0
+    button #nav:group:effects @21,1851,230,32 lb="Effects" tab
+     text @31,1859,188,16 t="Effects"
+     image @227,1860,14,14 deco
+    generic #nav:group:effects:wrap @21,1885,230,0
+    button #nav:group:engine @21,1887,230,32 lb="Engine" tab
+     text @31,1895,188,16 t="Engine"
+     image @227,1896,14,14 deco
+    generic #nav:group:engine:wrap @21,1921,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Dates & time / TimeSlots"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,525
+    generic #page-time-slots @280,68,800,509
+     generic @280,68,800,92
+      heading @280,68,800,34 t="TimeSlots"
+      text @280,110,800,22 t="The free start times of a day in groups, taken ones struck out."
+      generic @280,140,800,20
+       generic @280,140,86.77,20
+        text @289,143.5,68.77,13 t="Dates & time"
+       text @374.77,142,129.2,16 t="weft_kit::TimeSlots"
+     generic #slots-card @280,184,800,393
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Book a call"
+       text @301,229,758,18 t="Taken times are struck out and the arrows pass over them."
+      generic @301,259,758,249
+       generic @301,259,360,249
+        group #slots @301,259,360,219 lb="Free times"
+         generic @301,259,360,13
+          text #slots:length @301,259,74.03,13 t="30 minute call"
+          text #slots:zone @387.03,259,154.69,13 t="Times in Lisbon (UTC+00:00)"
+         group #slots:group:0 @301,284,360,91 lb="Morning"
+          text @301,284,360,13 t="Morning"
+          generic @301,305,360,70
+           generic @301,305,360,32
+            button #slots:slot:0900 @301,305,84,32 lb="09:00, taken" dis
+             text @324.88,313,36.23,16 t="09:00" dis
+            button #slots:slot:0930 @391,305,86,32 lb="09:30" tab
+             text @415.88,313,36.23,16 t="09:30"
+            button #slots:slot:1000 @483,305,86,32 lb="10:00" tab
+             text @507.88,313,36.23,16 t="10:00"
+            button #slots:slot:1030 @575,305,86,32 lb="10:30" tab
+             text @599.88,313,36.23,16 t="10:30"
+           generic @301,343,360,32
+            button #slots:slot:1100 @301,343,85,32 lb="11:00, taken" dis
+             text @325.38,351,36.23,16 t="11:00" dis
+            button #slots:slot:1130 @392,343,87,32 lb="11:30" tab
+             text @417.38,351,36.23,16 t="11:30"
+            generic @485,343,85,32
+            generic @576,343,85,32
+         group #slots:group:1 @301,387,360,91 lb="Afternoon"
+          text @301,387,360,13 t="Afternoon"
+          generic @301,408,360,70
+           generic @301,408,360,32
+            button #slots:slot:1300 @301,408,86.5,32 lb="13:00" tab
+             text @326.13,416,36.23,16 t="13:00"
+            button #slots:slot:1330 @393.5,408,84.5,32 lb="13:30, taken" dis
+             text @417.63,416,36.23,16 t="13:30" dis
+            button #slots:slot:1400 @484,408,84.5,32 lb="14:00, taken" dis
+             text @508.13,416,36.23,16 t="14:00" dis
+            button #slots:slot:1430 @574.5,408,86.5,32 lb="14:30" tab
+             text @599.63,416,36.23,16 t="14:30"
+           generic @301,446,360,32
+            button #slots:slot:1500 @301,446,85,32 lb="15:00" foc tab
+             text @324.49,454,38.02,16 t="15:00"
+            button #slots:slot:1630 @392,446,87,32 lb="16:30" tab
+             text @417.38,454,36.23,16 t="16:30"
+            generic @485,446,85,32
+            generic @576,446,85,32
+        text #slots-readout @301,490,360,18 t="15:00"
+      generic #slots-card:code @301,520,758,36
+       button #slots-card:code:header @301,520,758,36 lb="Code" tab
+        image #slots-card:code:header:chevron @313,531,14,14 deco
+        text @335,530,712,16 t="Code"
+       generic #slots-card:code:wrap @301,556,758,0

@@ -43,9 +43,11 @@ use objc2::rc::{Allocated, Retained};
 use objc2::runtime::{AnyClass, AnyObject, Bool, Sel};
 use objc2::{class, msg_send, sel};
 use objc2_foundation::{NSArray, NSPoint, NSRange, NSRect, NSSize, NSString};
+use web_time::Instant;
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use winit::window::Window;
 
+use crate::arrival::Arrival;
 use crate::drag::Dragged;
 use crate::scene::{EditCommand, KeyEvent, Mods, PreeditClause, Scene};
 
@@ -81,8 +83,8 @@ struct Client {
     _view: Retained<AnyObject>,
     /// Something takes text now: keys are offered to the input method.
     enabled: Cell<bool>,
-    /// Text came in since the host last drew.
-    activity: Cell<bool>,
+    /// When text came in that the host has not drawn yet.
+    activity: Arrival,
     incoming: RefCell<Option<Dragged>>,
 }
 
@@ -133,7 +135,7 @@ pub(crate) fn install(window: &Arc<Window>, scene: Rc<RefCell<dyn Scene>>) -> Op
         window: Arc::clone(window),
         _view: retained,
         enabled: Cell::new(false),
-        activity: Cell::new(false),
+        activity: Arrival::default(),
         incoming: RefCell::new(None),
     });
     CLIENTS.with(|c| c.borrow_mut().insert(key, client));
@@ -254,9 +256,9 @@ pub(crate) fn set_enabled(view: View, on: bool) {
     }
 }
 
-/// Whether text came in from the input method of `view` since this was last asked.
-pub(crate) fn take_activity(view: View) -> bool {
-    client(view).is_some_and(|c| c.activity.replace(false))
+/// When text came in from the input method of `view`, if it did since this was last asked.
+pub(crate) fn take_activity(view: View) -> Option<Instant> {
+    client(view)?.activity.take()
 }
 
 /// The input method of `view` is told to drop what it has marked: the scene dropped it.
@@ -311,7 +313,7 @@ fn with_scene<R>(this: *const AnyObject, f: impl FnOnce(&mut dyn Scene) -> R) ->
 /// text that just came in.
 fn changed(this: *const AnyObject) {
     if let Some(client) = client_of(this) {
-        client.activity.set(true);
+        client.activity.note();
         client.window.request_redraw();
     }
 }

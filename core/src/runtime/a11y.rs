@@ -18,7 +18,7 @@ use accesskit::{
     Role as AkRole, TextPosition, TextSelection, Toggled, TreeId, TreeInfo, TreeUpdate,
 };
 use serde_json::Value;
-use weft_base::{Point, Rect, Transform};
+use weft_base::{Point, Projective, Rect};
 
 use super::RuntimeCore;
 use super::scrolling::ReqKind;
@@ -54,7 +54,7 @@ struct Walk<'a> {
 /// not exposed and stands for its children, or a tree node to end after them.
 enum Opened {
     Done(Vec<AkId>),
-    Through { inner: Transform, disabled: bool },
+    Through { inner: Projective, disabled: bool },
     Node(Open),
 }
 
@@ -62,7 +62,7 @@ enum Opened {
 /// left out when it is `read_whole`.
 struct Open {
     node: Node,
-    inner: Transform,
+    inner: Projective,
     disabled: bool,
     r: Rect,
     ak_role: AkRole,
@@ -71,12 +71,21 @@ struct Open {
 
 /// The box and the transforms of a node as the layout leaves it: motion that is on its way
 /// does not move what the tools see, which would send the node on every frame of it.
-fn laid(n: &Kept, acc: &Transform) -> (Rect, Transform, Transform) {
-    let mut xf = motion::transform(n.rect, n.props.translate, n.props.scale, n.props.rotate);
+fn laid(n: &Kept, acc: &Projective) -> (Rect, Projective, Projective) {
+    let mut xf = motion::transform(
+        n.rect,
+        n.props.translate,
+        n.props.scale,
+        n.props.rotate,
+        n.props.rotate_x,
+        n.props.rotate_y,
+        n.props.perspective,
+        n.props.transform_origin,
+    );
     // Where a sticky node is kept, and where a held one is, is where a tool finds them.
     let (dx, dy) = n.carried();
     if dx != 0.0 || dy != 0.0 {
-        xf = xf.then(&Transform::translate(dx, dy));
+        xf = xf.then(&Projective::translate(dx, dy));
     }
     let to_window = if xf.is_identity() { *acc } else { xf.then(acc) };
     let r = if to_window.is_identity() {
@@ -88,7 +97,7 @@ fn laid(n: &Kept, acc: &Transform) -> (Rect, Transform, Transform) {
     let inner = if n.shift == (0.0, 0.0) {
         to_window
     } else {
-        Transform::translate(n.shift.0 as f32, n.shift.1 as f32).then(&to_window)
+        Projective::translate(n.shift.0 as f32, n.shift.1 as f32).then(&to_window)
     };
     (r, to_window, inner)
 }
@@ -164,7 +173,7 @@ impl Walk<'_> {
     }
 
     /// The nodes the children of `i` make, in order. The rows of a list know their place.
-    fn children(&mut self, i: usize, inner: &Transform, disabled: bool) -> Vec<AkId> {
+    fn children(&mut self, i: usize, inner: &Projective, disabled: bool) -> Vec<AkId> {
         let rt = self.rt;
         let n = &rt.nodes[i];
         let rows = n.list.as_deref().map(|l| &l.idx);
@@ -196,7 +205,7 @@ impl Walk<'_> {
     fn walk(
         &mut self,
         i: usize,
-        acc: &Transform,
+        acc: &Projective,
         disabled: bool,
         row: Option<(usize, usize, bool)>,
     ) -> Vec<AkId> {
@@ -220,7 +229,7 @@ impl Walk<'_> {
     fn open(
         &mut self,
         i: usize,
-        acc: &Transform,
+        acc: &Projective,
         disabled: bool,
         row: Option<(usize, usize, bool)>,
     ) -> Opened {
@@ -606,7 +615,7 @@ impl Walk<'_> {
     }
 
     /// The node of a text field and its text runs.
-    fn field(&mut self, i: usize, acc: &Transform, r: Rect, disabled: bool) -> AkId {
+    fn field(&mut self, i: usize, acc: &Projective, r: Rect, disabled: bool) -> AkId {
         let rt = self.rt;
         let n = &rt.nodes[i];
         let p: &Props = &n.props;
@@ -882,7 +891,7 @@ impl Walk<'_> {
     /// place of the bar and its position, and the tool's scroll requests on them go to the view.
     fn bars(&mut self, i: usize, sc: &crate::scroll::Scroll, r: Rect, kids: &mut Vec<AkId>) {
         let n = &self.rt.nodes[i];
-        let tb = &self.rt.theme.scrollbar;
+        let tb = &self.rt.theme_at(i).scrollbar;
         let thick = tb.width_active + tb.inset;
         let s = self.scale;
         let hide_x = n.props.scroll.hide_bar_x;
@@ -931,7 +940,7 @@ impl Walk<'_> {
 impl RuntimeCore {
     /// The text of field `fi` as shown, its runs, and where the layout's top left is in the
     /// window. `inner` carries what is in the field to the window.
-    fn field_runs(&self, fi: usize, inner: &Transform) -> (String, Vec<a11y::Run>, Point) {
+    fn field_runs(&self, fi: usize, inner: &Projective) -> (String, Vec<a11y::Run>, Point) {
         let st = self.nodes[fi].field.as_deref().expect("a field");
         let text = st.buf.display_text().into_owned();
         let mut layout = None;
@@ -972,7 +981,7 @@ impl RuntimeCore {
         let top = if self.nodes.is_empty() {
             Vec::new()
         } else {
-            w.walk(0, &Transform::IDENTITY, false, None)
+            w.walk(0, &Projective::IDENTITY, false, None)
         };
         let mut root = Node::new(AkRole::Window);
         root.set_bounds(w.bounds(Rect::new(0.0, 0.0, self.size.0, self.size.1)));
@@ -1313,7 +1322,7 @@ impl RuntimeCore {
         if kept != self.nodes[fi].id || a11y::split_id(sel.focus.node).0 != kept {
             return false;
         }
-        let (_, runs, _) = self.field_runs(fi, &Transform::IDENTITY);
+        let (_, runs, _) = self.field_runs(fi, &Projective::IDENTITY);
         let at = |p: &TextPosition| {
             a11y::split_id(p.node)
                 .1

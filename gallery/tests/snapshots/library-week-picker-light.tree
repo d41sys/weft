@@ -1,0 +1,490 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1042
+   navigation #nav @21,133,230,1788 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,746
+     generic #nav:group:dates:body @21,527,230,746
+      link #nav:/dates/date-input @21,527,230,32 lb="DateInput" tab
+       text @47,535,194,16 t="DateInput"
+      link #nav:/dates/date-picker @21,561,230,32 lb="DatePicker" tab
+       text @47,569,194,16 t="DatePicker"
+      link #nav:/dates/date-range-picker @21,595,230,32 lb="DateRangePicker" tab
+       text @47,603,194,16 t="DateRangePicker"
+      link #nav:/dates/date-presets @21,629,230,32 lb="DatePresets" tab
+       text @47,637,194,16 t="DatePresets"
+      link #nav:/dates/time-field @21,663,230,32 lb="TimeField" tab
+       text @47,671,194,16 t="TimeField"
+      link #nav:/dates/date-time-field @21,697,230,32 lb="DateTimeField" tab
+       text @47,705,194,16 t="DateTimeField"
+      link #nav:/dates/duration-input @21,731,230,32 lb="DurationInput" tab
+       text @47,739,194,16 t="DurationInput"
+      link #nav:/dates/time-zone-select @21,765,230,32 lb="TimeZoneSelect" tab
+       text @47,773,194,16 t="TimeZoneSelect"
+      link #nav:/dates/clock-picker @21,799,230,32 lb="ClockPicker" tab
+       text @47,807,194,16 t="ClockPicker"
+      link #nav:/dates/clock @21,833,230,32 lb="Clock" tab
+       text @47,841,194,16 t="Clock"
+      link #nav:/dates/time-slots @21,867,230,32 lb="TimeSlots" tab
+       text @47,875,194,16 t="TimeSlots"
+      link #nav:/dates/week-strip @21,901,230,32 lb="WeekStrip" tab
+       text @47,909,194,16 t="WeekStrip"
+      link #nav:/dates/week-picker @21,935,230,32 lb="WeekPicker" tab
+       text @47,943,194,16 t="WeekPicker"
+      link #nav:/dates/month-picker @21,969,230,32 lb="MonthPicker" tab
+       text @47,977,194,16 t="MonthPicker"
+      link #nav:/dates/quarter-picker @21,1003,230,32 lb="QuarterPicker" tab
+       text @47,1011,194,16 t="QuarterPicker"
+      link #nav:/dates/year-picker @21,1037,230,32 lb="YearPicker" tab
+       text @47,1045,194,16 t="YearPicker"
+      link #nav:/dates/year-in-days @21,1071,230,32 lb="YearInDays" tab
+       text @47,1079,194,16 t="YearInDays"
+      link #nav:/dates/date-tile @21,1105,230,32 lb="DateTile" tab
+       text @47,1113,194,16 t="DateTile"
+      link #nav:/dates/calendar @21,1139,230,32 lb="Calendar" tab
+       text @47,1147,194,16 t="Calendar"
+      link #nav:/dates/calendar-schedule @21,1173,230,32 lb="CalendarSchedule" tab
+       text @47,1181,194,16 t="CalendarSchedule"
+      link #nav:/dates/gantt-chart @21,1207,230,32 lb="GanttChart" tab
+       text @47,1215,194,16 t="GanttChart"
+      link #nav:/dates/cron-builder @21,1241,230,32 lb="CronBuilder" tab
+       text @47,1249,194,16 t="CronBuilder"
+    button #nav:group:sliders @21,1275,230,32 lb="Sliders & dials" tab
+     text @31,1283,188,16 t="Sliders & dials"
+     image @227,1284,14,14 deco
+    generic #nav:group:sliders:wrap @21,1309,230,0
+    button #nav:group:colour @21,1311,230,32 lb="Colour" tab
+     text @31,1319,188,16 t="Colour"
+     image @227,1320,14,14 deco
+    generic #nav:group:colour:wrap @21,1345,230,0
+    button #nav:group:lists @21,1347,230,32 lb="Lists & tables" tab
+     text @31,1355,188,16 t="Lists & tables"
+     image @227,1356,14,14 deco
+    generic #nav:group:lists:wrap @21,1381,230,0
+    button #nav:group:figures @21,1383,230,32 lb="Figures & meters" tab
+     text @31,1391,188,16 t="Figures & meters"
+     image @227,1392,14,14 deco
+    generic #nav:group:figures:wrap @21,1417,230,0
+    button #nav:group:charts @21,1419,230,32 lb="Charts" tab
+     text @31,1427,188,16 t="Charts"
+     image @227,1428,14,14 deco
+    generic #nav:group:charts:wrap @21,1453,230,0
+    button #nav:group:media @21,1455,230,32 lb="Media & files" tab
+     text @31,1463,188,16 t="Media & files"
+     image @227,1464,14,14 deco
+    generic #nav:group:media:wrap @21,1489,230,0
+    button #nav:group:people @21,1491,230,32 lb="People & social" tab
+     text @31,1499,188,16 t="People & social"
+     image @227,1500,14,14 deco
+    generic #nav:group:people:wrap @21,1525,230,0
+    button #nav:group:chat-ai @21,1527,230,32 lb="Chat & AI" tab
+     text @31,1535,188,16 t="Chat & AI"
+     image @227,1536,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1561,230,0
+    button #nav:group:developer @21,1563,230,32 lb="Developer tools" tab
+     text @31,1571,188,16 t="Developer tools"
+     image @227,1572,14,14 deco
+    generic #nav:group:developer:wrap @21,1597,230,0
+    button #nav:group:editors @21,1599,230,32 lb="Editors & maps" tab
+     text @31,1607,188,16 t="Editors & maps"
+     image @227,1608,14,14 deco
+    generic #nav:group:editors:wrap @21,1633,230,0
+    button #nav:group:commerce @21,1635,230,32 lb="Commerce" tab
+     text @31,1643,188,16 t="Commerce"
+     image @227,1644,14,14 deco
+    generic #nav:group:commerce:wrap @21,1669,230,0
+    button #nav:group:page-sections @21,1671,230,32 lb="Page sections" tab
+     text @31,1679,188,16 t="Page sections"
+     image @227,1680,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1705,230,0
+    button #nav:group:app-screens @21,1707,230,32 lb="App screens" tab
+     text @31,1715,188,16 t="App screens"
+     image @227,1716,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1741,230,0
+    button #nav:group:devices @21,1743,230,32 lb="Devices" tab
+     text @31,1751,188,16 t="Devices"
+     image @227,1752,14,14 deco
+    generic #nav:group:devices:wrap @21,1777,230,0
+    button #nav:group:scrolling @21,1779,230,32 lb="Scrolling" tab
+     text @31,1787,188,16 t="Scrolling"
+     image @227,1788,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1813,230,0
+    button #nav:group:motion @21,1815,230,32 lb="Motion & 3D" tab
+     text @31,1823,188,16 t="Motion & 3D"
+     image @227,1824,14,14 deco
+    generic #nav:group:motion:wrap @21,1849,230,0
+    button #nav:group:effects @21,1851,230,32 lb="Effects" tab
+     text @31,1859,188,16 t="Effects"
+     image @227,1860,14,14 deco
+    generic #nav:group:effects:wrap @21,1885,230,0
+    button #nav:group:engine @21,1887,230,32 lb="Engine" tab
+     text @31,1895,188,16 t="Engine"
+     image @227,1896,14,14 deco
+    generic #nav:group:engine:wrap @21,1921,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Dates & time / WeekPicker"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,748
+    generic #page-week-picker @280,68,800,732
+     generic @280,68,800,92
+      heading @280,68,800,34 t="WeekPicker"
+      text @280,110,800,22 t="ISO weeks of a month with their numbers and days."
+      generic @280,140,800,20
+       generic @280,140,86.77,20
+        text @289,143.5,68.77,13 t="Dates & time"
+       text @374.77,142,136,16 t="weft_kit::WeekPicker"
+     generic #week-picker-inline-card @280,184,800,402
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Inline"
+       text @301,229,758,18 t="The arrows walk the cells and turn the page past its edge."
+      generic @301,259,758,306
+       generic @301,259,758,306
+        group #week-picker-inline @301,259,260,276 lb="Calendar"
+         generic @314,272,234,250
+          generic @314,272,234,28
+           button #week-picker-inline:prev @314,272,28,28 lb="Previous" tab
+            image @321,279,14,14 deco
+           generic @342,278,178,16
+            text #week-picker-inline:title @379.88,278,102.23,16 t="December 2026"
+           button #week-picker-inline:next @520,272,28,28 lb="Next" tab
+            image @527,279,14,14 deco
+          generic @310,304,242,222
+           generic #week-picker-inline:page:24323 @314,308,234,214
+            generic @314,308,234,22
+             generic @314,319,34,0
+             generic @348,312.5,28.57,13
+              text @350.71,312.5,23.15,13 t="Mon"
+             generic @376.57,312.5,28.57,13
+              text @381.08,312.5,19.55,13 t="Tue"
+             generic @405.14,312.5,28.57,13
+              text @407.56,312.5,23.74,13 t="Wed"
+             generic @433.71,312.5,28.57,13
+              text @437.74,312.5,20.51,13 t="Thu"
+             generic @462.29,312.5,28.57,13
+              text @469.63,312.5,13.88,13 t="Fri"
+             generic @490.86,312.5,28.57,13
+              text @496.27,312.5,17.74,13 t="Sat"
+             generic @519.43,312.5,28.57,13
+              text @523.44,312.5,20.54,13 t="Sun"
+            button #week-picker-inline:cell:2026-W49 @314,332,234,30 lb="Week 49, 2026" tab
+             generic @314,332,234,30
+              generic @314,340.5,34,13
+               text @323.72,340.5,14.56,13 t="49"
+              generic @348,340.5,28.57,13
+               text @355.29,340.5,13.99,13 t="30"
+              generic @376.57,340.5,28.57,13
+               text @387.36,340.5,6.99,13 t="1"
+              generic @405.14,340.5,28.57,13
+               text @415.93,340.5,6.99,13 t="2"
+              generic @433.71,340.5,28.57,13
+               text @444.5,340.5,6.99,13 t="3"
+              generic @462.29,340.5,28.57,13
+               text @473.07,340.5,6.99,13 t="4"
+              generic @490.86,340.5,28.57,13
+               text @501.65,340.5,6.99,13 t="5"
+              generic @519.43,340.5,28.57,13
+               text @530.22,340.5,6.99,13 t="6"
+            button #week-picker-inline:cell:2026-W50 @314,364,234,30 lb="Week 50, 2026" tab
+             generic @314,364,234,30
+              generic @314,372.5,34,13
+               text @323.72,372.5,14.56,13 t="50"
+              generic @348,372.5,28.57,13
+               text @358.79,372.5,6.99,13 t="7"
+              generic @376.57,372.5,28.57,13
+               text @387.36,372.5,6.99,13 t="8"
+              generic @405.14,372.5,28.57,13
+               text @415.93,372.5,6.99,13 t="9"
+              generic @433.71,372.5,28.57,13
+               text @441.01,372.5,13.99,13 t="10"
+              generic @462.29,372.5,28.57,13
+               text @469.58,372.5,13.99,13 t="11"
+              generic @490.86,372.5,28.57,13
+               text @498.15,372.5,13.99,13 t="12"
+              generic @519.43,372.5,28.57,13
+               text @526.72,372.5,13.99,13 t="13"
+            button #week-picker-inline:cell:2026-W51 @314,396,234,30 lb="Week 51, 2026" tab
+             generic @314,396,234,30
+              generic @314,404.5,34,13
+               text @323.72,404.5,14.56,13 t="51"
+              generic @348,404.5,28.57,13
+               text @355.29,404.5,13.99,13 t="14"
+              generic @376.57,404.5,28.57,13
+               text @383.86,404.5,13.99,13 t="15"
+              generic @405.14,404.5,28.57,13
+               text @412.44,404.5,13.99,13 t="16"
+              generic @433.71,404.5,28.57,13
+               text @441.01,404.5,13.99,13 t="17"
+              generic @462.29,404.5,28.57,13
+               text @469.58,404.5,13.99,13 t="18"
+              generic @490.86,404.5,28.57,13
+               text @498.15,404.5,13.99,13 t="19"
+              generic @519.43,404.5,28.57,13
+               text @526.72,404.5,13.99,13 t="20"
+            button #week-picker-inline:cell:2026-W52 @314,428,234,30 lb="Week 52, 2026" tab
+             generic @314,428,234,30
+              generic @314,436.5,34,13
+               text @323.72,436.5,14.56,13 t="52"
+              generic @348,436.5,28.57,13
+               text @355.29,436.5,13.99,13 t="21"
+              generic @376.57,436.5,28.57,13
+               text @383.86,436.5,13.99,13 t="22"
+              generic @405.14,436.5,28.57,13
+               text @412.44,436.5,13.99,13 t="23"
+              generic @433.71,436.5,28.57,13
+               text @441.01,436.5,13.99,13 t="24"
+              generic @462.29,436.5,28.57,13
+               text @469.58,436.5,13.99,13 t="25"
+              generic @490.86,436.5,28.57,13
+               text @498.15,436.5,13.99,13 t="26"
+              generic @519.43,436.5,28.57,13
+               text @526.72,436.5,13.99,13 t="27"
+            button #week-picker-inline:cell:2026-W53 @314,460,234,30 lb="Week 53, 2026" tab
+             generic @314,460,234,30
+              generic @314,468.5,34,13
+               text @323.72,468.5,14.56,13 t="53"
+              generic @348,468.5,28.57,13
+               text @355,468.5,14.56,13 t="28"
+              generic @376.57,468.5,28.57,13
+               text @383.57,468.5,14.56,13 t="29"
+              generic @405.14,468.5,28.57,13
+               text @412.15,468.5,14.56,13 t="30"
+              generic @433.71,468.5,28.57,13
+               text @440.72,468.5,14.56,13 t="31"
+              generic @462.29,468.5,28.57,13
+               text @472.93,468.5,7.28,13 t="1"
+              generic @490.86,468.5,28.57,13
+               text @501.5,468.5,7.28,13 t="2"
+              generic @519.43,468.5,28.57,13
+               text @530.07,468.5,7.28,13 t="3"
+            button #week-picker-inline:cell:2027-W01 @314,492,234,30 lb="Week 1, 2027" tab
+             generic @314,492,234,30
+              generic @314,500.5,34,13
+               text @327.36,500.5,7.28,13 t="1"
+              generic @348,500.5,28.57,13
+               text @358.79,500.5,6.99,13 t="4"
+              generic @376.57,500.5,28.57,13
+               text @387.36,500.5,6.99,13 t="5"
+              generic @405.14,500.5,28.57,13
+               text @415.93,500.5,6.99,13 t="6"
+              generic @433.71,500.5,28.57,13
+               text @444.5,500.5,6.99,13 t="7"
+              generic @462.29,500.5,28.57,13
+               text @473.07,500.5,6.99,13 t="8"
+              generic @490.86,500.5,28.57,13
+               text @501.65,500.5,6.99,13 t="9"
+              generic @519.43,500.5,28.57,13
+               text @526.72,500.5,13.99,13 t="10"
+        text #week-picker-readout @301,547,166.34,18 t="2026-12-28 to 2027-01-03"
+     generic #week-picker-popup-card @280,610,800,190
+      generic @301,631,758,22
+       heading @301,631,758,22 t="In a popover"
+      generic @301,665,758,66
+       generic @301,665,758,66
+        generic #week-picker-popup @301,665,260,36
+         button #week-picker-popup:trigger @301,665,260,36 lb="Sprint weeks" tab
+          text @313,675.5,215,15 t="Week 11, 2026 – Week 13, 2026"
+          image @536,676.5,13,13 deco
+        text #week-picker-popup-readout @301,713,171.9,18 t="2026-03-09 to 2026-03-29"
+      generic #week-picker-popup-card:code @301,743,758,36
+       button #week-picker-popup-card:code:header @301,743,758,36 lb="Code" tab
+        image #week-picker-popup-card:code:header:chevron @313,754,14,14 deco
+        text @335,753,712,16 t="Code"
+       generic #week-picker-popup-card:code:wrap @301,779,758,0
+ generic #week-picker-popup:ov @301,385,262,276 ovl side="top"
+  group @302,386,260,274 lb="Calendar"
+   generic @302,386,260,274
+    generic @314,398,236,28
+     button #week-picker-popup:prev @314,398,28,28 lb="Previous" tab
+      image @321,405,14,14 deco
+     generic @342,404,180,16
+      text #week-picker-popup:title @393.66,404,76.68,16 t="March 2026"
+     button #week-picker-popup:next @522,398,28,28 lb="Next" tab
+      image @529,405,14,14 deco
+    generic @310,430,244,222
+     generic #week-picker-popup:page:24314 @314,434,236,214
+      generic @314,434,236,22
+       generic @314,445,34,0
+       generic @348,438.5,28.86,13
+        text @350.85,438.5,23.15,13 t="Mon"
+       generic @376.86,438.5,28.86,13
+        text @381.51,438.5,19.55,13 t="Tue"
+       generic @405.71,438.5,28.86,13
+        text @408.27,438.5,23.74,13 t="Wed"
+       generic @434.57,438.5,28.86,13
+        text @438.74,438.5,20.51,13 t="Thu"
+       generic @463.43,438.5,28.86,13
+        text @470.92,438.5,13.88,13 t="Fri"
+       generic @492.29,438.5,28.86,13
+        text @497.84,438.5,17.74,13 t="Sat"
+       generic @521.14,438.5,28.86,13
+        text @525.3,438.5,20.54,13 t="Sun"
+      button #week-picker-popup:cell:2026-W09 @314,458,236,30 lb="Week 9, 2026" tab
+       generic @314,458,236,30
+        generic @314,466.5,34,13
+         text @327.36,466.5,7.28,13 t="9"
+        generic @348,466.5,28.86,13
+         text @355.44,466.5,13.99,13 t="23"
+        generic @376.86,466.5,28.86,13
+         text @384.29,466.5,13.99,13 t="24"
+        generic @405.71,466.5,28.86,13
+         text @413.15,466.5,13.99,13 t="25"
+        generic @434.57,466.5,28.86,13
+         text @442.01,466.5,13.99,13 t="26"
+        generic @463.43,466.5,28.86,13
+         text @470.86,466.5,13.99,13 t="27"
+        generic @492.29,466.5,28.86,13
+         text @499.72,466.5,13.99,13 t="28"
+        generic @521.14,466.5,28.86,13
+         text @532.07,466.5,6.99,13 t="1"
+      button #week-picker-popup:cell:2026-W10 @314,490,236,30 lb="Week 10, 2026" tab
+       generic @314,490,236,30
+        generic @314,498.5,34,13
+         text @323.72,498.5,14.56,13 t="10"
+        generic @348,498.5,28.86,13
+         text @358.93,498.5,6.99,13 t="2"
+        generic @376.86,498.5,28.86,13
+         text @387.79,498.5,6.99,13 t="3"
+        generic @405.71,498.5,28.86,13
+         text @416.65,498.5,6.99,13 t="4"
+        generic @434.57,498.5,28.86,13
+         text @445.5,498.5,6.99,13 t="5"
+        generic @463.43,498.5,28.86,13
+         text @474.36,498.5,6.99,13 t="6"
+        generic @492.29,498.5,28.86,13
+         text @503.22,498.5,6.99,13 t="7"
+        generic @521.14,498.5,28.86,13
+         text @532.07,498.5,6.99,13 t="8"
+      button #week-picker-popup:cell:2026-W11 @314,522,236,30 lb="Week 11, 2026" foc tab
+       generic @314,522,236,30
+        generic @314,530.5,34,13
+         text @323.72,530.5,14.56,13 t="11"
+        generic @348,530.5,28.86,13
+         text @358.79,530.5,7.28,13 t="9"
+        generic @376.86,530.5,28.86,13
+         text @384,530.5,14.56,13 t="10"
+        generic @405.71,530.5,28.86,13
+         text @412.86,530.5,14.56,13 t="11"
+        generic @434.57,530.5,28.86,13
+         text @441.72,530.5,14.56,13 t="12"
+        generic @463.43,530.5,28.86,13
+         text @470.57,530.5,14.56,13 t="13"
+        generic @492.29,530.5,28.86,13
+         text @499.43,530.5,14.56,13 t="14"
+        generic @521.14,530.5,28.86,13
+         text @528.29,530.5,14.56,13 t="15"
+      button #week-picker-popup:cell:2026-W12 @314,554,236,30 lb="Week 12, 2026" tab
+       generic @315,555,234,28
+        generic @315,562.5,34,13
+         text @324.72,562.5,14.56,13 t="12"
+        generic @349,562.5,28.57,13
+         text @356.29,562.5,13.99,13 t="16"
+        generic @377.57,562.5,28.57,13
+         text @384.86,562.5,13.99,13 t="17"
+        generic @406.14,562.5,28.57,13
+         text @413.44,562.5,13.99,13 t="18"
+        generic @434.71,562.5,28.57,13
+         text @442.01,562.5,13.99,13 t="19"
+        generic @463.29,562.5,28.57,13
+         text @470.58,562.5,13.99,13 t="20"
+        generic @491.86,562.5,28.57,13
+         text @499.15,562.5,13.99,13 t="21"
+        generic @520.43,562.5,28.57,13
+         text @527.72,562.5,13.99,13 t="22"
+      button #week-picker-popup:cell:2026-W13 @314,586,236,30 lb="Week 13, 2026" tab
+       generic @314,586,236,30
+        generic @314,594.5,34,13
+         text @323.72,594.5,14.56,13 t="13"
+        generic @348,594.5,28.86,13
+         text @355.15,594.5,14.56,13 t="23"
+        generic @376.86,594.5,28.86,13
+         text @384,594.5,14.56,13 t="24"
+        generic @405.71,594.5,28.86,13
+         text @412.86,594.5,14.56,13 t="25"
+        generic @434.57,594.5,28.86,13
+         text @441.72,594.5,14.56,13 t="26"
+        generic @463.43,594.5,28.86,13
+         text @470.57,594.5,14.56,13 t="27"
+        generic @492.29,594.5,28.86,13
+         text @499.43,594.5,14.56,13 t="28"
+        generic @521.14,594.5,28.86,13
+         text @528.29,594.5,14.56,13 t="29"
+      button #week-picker-popup:cell:2026-W14 @314,618,236,30 lb="Week 14, 2026" tab
+       generic @314,618,236,30
+        generic @314,626.5,34,13
+         text @323.72,626.5,14.56,13 t="14"
+        generic @348,626.5,28.86,13
+         text @355.44,626.5,13.99,13 t="30"
+        generic @376.86,626.5,28.86,13
+         text @384.29,626.5,13.99,13 t="31"
+        generic @405.71,626.5,28.86,13
+         text @416.65,626.5,6.99,13 t="1"
+        generic @434.57,626.5,28.86,13
+         text @445.5,626.5,6.99,13 t="2"
+        generic @463.43,626.5,28.86,13
+         text @474.36,626.5,6.99,13 t="3"
+        generic @492.29,626.5,28.86,13
+         text @503.22,626.5,6.99,13 t="4"
+        generic @521.14,626.5,28.86,13
+         text @532.07,626.5,6.99,13 t="5"

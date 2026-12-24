@@ -1,0 +1,70 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Page sections / FaqBlock"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,598 hov
+    generic #page-faq-block @20,68,420,582
+     generic @20,68,420,92
+      heading @20,68,420,34 t="FaqBlock"
+      text @20,110,420,22 t="Common questions that open to answers."
+      generic @20,140,420,20
+       generic @20,140,93.14,20
+        text @29,143.5,75.14,13 t="Page sections"
+       text @121.14,142,122.4,16 t="weft_kit::FaqBlock"
+     generic #sf-faq @20,184,420,466
+      generic @41,205,378,42
+       heading @41,205,378,22 t="Questions"
+       text @41,229,378,18 t="A heading beside the questions, or over them when narrow."
+      generic @41,259,378,322
+       region #faq @41,259,378,322 lb="Common questions"
+        generic @41,259,378,96
+         heading @41,259,229.19,34 t="Common questions"
+         text @41,301,235.33,18 t="Short answers to what people ask first."
+         button #faq-ask @41,327,154.81,28 lb="Ask us something else" tab
+          text @49,333,138.81,16 t="Ask us something else"
+        generic @41,387,378,194
+         generic #faq:list @41,387,378,194
+          generic #faq:list:trial @42,388,376,77
+           button #faq:list:trial:header @42,388,376,36 lb="Is there a trial?" tab
+            image #faq:list:trial:header:chevron @54,399,14,14 deco
+            text @76,398,330,16 t="Is there a trial?"
+           generic #faq:list:trial:wrap @42,424,376,41
+            generic #faq:list:trial:body @42,424,376,41
+             generic @42,424,376,1
+             generic @42,425,376,40
+              text @54,437,352,16 t="Fourteen days, with every feature and no card."
+          generic @42,465,376,1
+          generic #faq:list:seats @42,466,376,77
+           button #faq:list:seats:header @42,466,376,36 lb="How are seats counted?" tab
+            image #faq:list:seats:header:chevron @54,477,14,14 deco
+            text @76,476,330,16 t="How are seats counted?"
+           generic #faq:list:seats:wrap @42,502,376,41
+            generic #faq:list:seats:body @42,502,376,41
+             generic @42,502,376,1
+             generic @42,503,376,40
+              text @54,515,352,16 t="A seat is a person who signed in during the month."
+          generic @42,543,376,1
+          generic #faq:list:export @42,544,376,36
+           button #faq:list:export:header @42,544,376,36 lb="Can I take my data with me?" tab
+            image #faq:list:export:header:chevron @54,555,14,14 deco
+            text @76,554,330,16 t="Can I take my data with me?"
+           generic #faq:list:export:wrap @42,580,376,0
+      generic #sf-faq:code @41,593,378,36
+       button #sf-faq:code:header @41,593,378,36 lb="Code" tab
+        image #sf-faq:code:header:chevron @53,604,14,14 deco
+        text @75,603,332,16 t="Code"
+       generic #sf-faq:code:wrap @41,629,378,0

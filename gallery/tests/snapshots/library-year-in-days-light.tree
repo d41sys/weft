@@ -1,0 +1,673 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1042
+   navigation #nav @21,133,230,1788 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,746
+     generic #nav:group:dates:body @21,527,230,746
+      link #nav:/dates/date-input @21,527,230,32 lb="DateInput" tab
+       text @47,535,194,16 t="DateInput"
+      link #nav:/dates/date-picker @21,561,230,32 lb="DatePicker" tab
+       text @47,569,194,16 t="DatePicker"
+      link #nav:/dates/date-range-picker @21,595,230,32 lb="DateRangePicker" tab
+       text @47,603,194,16 t="DateRangePicker"
+      link #nav:/dates/date-presets @21,629,230,32 lb="DatePresets" tab
+       text @47,637,194,16 t="DatePresets"
+      link #nav:/dates/time-field @21,663,230,32 lb="TimeField" tab
+       text @47,671,194,16 t="TimeField"
+      link #nav:/dates/date-time-field @21,697,230,32 lb="DateTimeField" tab
+       text @47,705,194,16 t="DateTimeField"
+      link #nav:/dates/duration-input @21,731,230,32 lb="DurationInput" tab
+       text @47,739,194,16 t="DurationInput"
+      link #nav:/dates/time-zone-select @21,765,230,32 lb="TimeZoneSelect" tab
+       text @47,773,194,16 t="TimeZoneSelect"
+      link #nav:/dates/clock-picker @21,799,230,32 lb="ClockPicker" tab
+       text @47,807,194,16 t="ClockPicker"
+      link #nav:/dates/clock @21,833,230,32 lb="Clock" tab
+       text @47,841,194,16 t="Clock"
+      link #nav:/dates/time-slots @21,867,230,32 lb="TimeSlots" tab
+       text @47,875,194,16 t="TimeSlots"
+      link #nav:/dates/week-strip @21,901,230,32 lb="WeekStrip" tab
+       text @47,909,194,16 t="WeekStrip"
+      link #nav:/dates/week-picker @21,935,230,32 lb="WeekPicker" tab
+       text @47,943,194,16 t="WeekPicker"
+      link #nav:/dates/month-picker @21,969,230,32 lb="MonthPicker" tab
+       text @47,977,194,16 t="MonthPicker"
+      link #nav:/dates/quarter-picker @21,1003,230,32 lb="QuarterPicker" tab
+       text @47,1011,194,16 t="QuarterPicker"
+      link #nav:/dates/year-picker @21,1037,230,32 lb="YearPicker" tab
+       text @47,1045,194,16 t="YearPicker"
+      link #nav:/dates/year-in-days @21,1071,230,32 lb="YearInDays" tab
+       text @47,1079,194,16 t="YearInDays"
+      link #nav:/dates/date-tile @21,1105,230,32 lb="DateTile" tab
+       text @47,1113,194,16 t="DateTile"
+      link #nav:/dates/calendar @21,1139,230,32 lb="Calendar" tab
+       text @47,1147,194,16 t="Calendar"
+      link #nav:/dates/calendar-schedule @21,1173,230,32 lb="CalendarSchedule" tab
+       text @47,1181,194,16 t="CalendarSchedule"
+      link #nav:/dates/gantt-chart @21,1207,230,32 lb="GanttChart" tab
+       text @47,1215,194,16 t="GanttChart"
+      link #nav:/dates/cron-builder @21,1241,230,32 lb="CronBuilder" tab
+       text @47,1249,194,16 t="CronBuilder"
+    button #nav:group:sliders @21,1275,230,32 lb="Sliders & dials" tab
+     text @31,1283,188,16 t="Sliders & dials"
+     image @227,1284,14,14 deco
+    generic #nav:group:sliders:wrap @21,1309,230,0
+    button #nav:group:colour @21,1311,230,32 lb="Colour" tab
+     text @31,1319,188,16 t="Colour"
+     image @227,1320,14,14 deco
+    generic #nav:group:colour:wrap @21,1345,230,0
+    button #nav:group:lists @21,1347,230,32 lb="Lists & tables" tab
+     text @31,1355,188,16 t="Lists & tables"
+     image @227,1356,14,14 deco
+    generic #nav:group:lists:wrap @21,1381,230,0
+    button #nav:group:figures @21,1383,230,32 lb="Figures & meters" tab
+     text @31,1391,188,16 t="Figures & meters"
+     image @227,1392,14,14 deco
+    generic #nav:group:figures:wrap @21,1417,230,0
+    button #nav:group:charts @21,1419,230,32 lb="Charts" tab
+     text @31,1427,188,16 t="Charts"
+     image @227,1428,14,14 deco
+    generic #nav:group:charts:wrap @21,1453,230,0
+    button #nav:group:media @21,1455,230,32 lb="Media & files" tab
+     text @31,1463,188,16 t="Media & files"
+     image @227,1464,14,14 deco
+    generic #nav:group:media:wrap @21,1489,230,0
+    button #nav:group:people @21,1491,230,32 lb="People & social" tab
+     text @31,1499,188,16 t="People & social"
+     image @227,1500,14,14 deco
+    generic #nav:group:people:wrap @21,1525,230,0
+    button #nav:group:chat-ai @21,1527,230,32 lb="Chat & AI" tab
+     text @31,1535,188,16 t="Chat & AI"
+     image @227,1536,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1561,230,0
+    button #nav:group:developer @21,1563,230,32 lb="Developer tools" tab
+     text @31,1571,188,16 t="Developer tools"
+     image @227,1572,14,14 deco
+    generic #nav:group:developer:wrap @21,1597,230,0
+    button #nav:group:editors @21,1599,230,32 lb="Editors & maps" tab
+     text @31,1607,188,16 t="Editors & maps"
+     image @227,1608,14,14 deco
+    generic #nav:group:editors:wrap @21,1633,230,0
+    button #nav:group:commerce @21,1635,230,32 lb="Commerce" tab
+     text @31,1643,188,16 t="Commerce"
+     image @227,1644,14,14 deco
+    generic #nav:group:commerce:wrap @21,1669,230,0
+    button #nav:group:page-sections @21,1671,230,32 lb="Page sections" tab
+     text @31,1679,188,16 t="Page sections"
+     image @227,1680,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1705,230,0
+    button #nav:group:app-screens @21,1707,230,32 lb="App screens" tab
+     text @31,1715,188,16 t="App screens"
+     image @227,1716,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1741,230,0
+    button #nav:group:devices @21,1743,230,32 lb="Devices" tab
+     text @31,1751,188,16 t="Devices"
+     image @227,1752,14,14 deco
+    generic #nav:group:devices:wrap @21,1777,230,0
+    button #nav:group:scrolling @21,1779,230,32 lb="Scrolling" tab
+     text @31,1787,188,16 t="Scrolling"
+     image @227,1788,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1813,230,0
+    button #nav:group:motion @21,1815,230,32 lb="Motion & 3D" tab
+     text @31,1823,188,16 t="Motion & 3D"
+     image @227,1824,14,14 deco
+    generic #nav:group:motion:wrap @21,1849,230,0
+    button #nav:group:effects @21,1851,230,32 lb="Effects" tab
+     text @31,1859,188,16 t="Effects"
+     image @227,1860,14,14 deco
+    generic #nav:group:effects:wrap @21,1885,230,0
+    button #nav:group:engine @21,1887,230,32 lb="Engine" tab
+     text @31,1895,188,16 t="Engine"
+     image @227,1896,14,14 deco
+    generic #nav:group:engine:wrap @21,1921,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Dates & time / YearInDays"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,451
+    generic #page-year-in-days @280,68,800,435
+     generic @280,68,800,92
+      heading @280,68,800,34 t="YearInDays"
+      text @280,110,800,22 t="The days of a year as a grid, shaded by a count."
+      generic @280,140,800,20
+       generic @280,140,86.77,20
+        text @289,143.5,68.77,13 t="Dates & time"
+       text @374.77,142,136,16 t="weft_kit::YearInDays"
+     generic #year-card @280,184,800,319
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A year of activity"
+       text @301,229,758,18 t="One tab stop: Up and Down move a day, Left and Right a week."
+      generic @301,259,758,175
+       generic @301,259,758,175
+        group #year @301,259,758,145 lb="Commits in 2026" foc tab
+         generic @309,267,742,108
+          generic @309,267,21.4,108
+           generic @309,267,21.4,17
+           generic @309,287,21.4,10
+            text @309,286,20.83,12 t="Mon"
+           generic @309,300,21.4,10
+           generic @309,313,21.4,10
+            text @309,312,21.4,12 t="Wed"
+           generic @309,326,21.4,10
+           generic @309,339,21.4,10
+            text @309,338,12.35,12 t="Fri"
+           generic @309,352,21.4,10
+           generic @309,365,21.4,10
+            text @309,364,18.39,12 t="Sun"
+          generic @338.4,267,712.6,108 sc=0,0,0,0 end
+           generic @338.4,267,712.6,108
+            generic @338.4,267,689,16
+             text @338.4,267,18.6,13 t="Jan"
+             text @390.4,267,19.53,13 t="Feb"
+             text @442.4,267,20.07,13 t="Mar"
+             text @507.4,267,18.51,13 t="Apr"
+             text @559.4,267,21.63,13 t="May"
+             text @624.4,267,18.95,13 t="Jun"
+             text @676.4,267,15.31,13 t="Jul"
+             text @728.4,267,20.46,13 t="Aug"
+             text @793.4,267,20.2,13 t="Sep"
+             text @845.4,267,18.94,13 t="Oct"
+             text @897.4,267,20.6,13 t="Nov"
+             text @962.4,267,20.63,13 t="Dec"
+            generic @338.4,287,712.6,88
+             generic @338.4,287,10,88
+              generic @338.4,287,10,10
+              generic @338.4,300,10,10
+              generic @338.4,313,10,10
+              cell #year:day:2026-01-01 @338.4,326,10,10 lb="0 commits on January 1" tip="0 commits on January 1"
+              cell #year:day:2026-01-02 @338.4,339,10,10 lb="3 commits on January 2" tip="3 commits on January 2"
+              cell #year:day:2026-01-03 @338.4,352,10,10 lb="0 commits on January 3" tip="0 commits on January 3"
+              cell #year:day:2026-01-04 @338.4,365,10,10 lb="0 commits on January 4" tip="0 commits on January 4"
+             generic @351.4,287,10,88
+              cell #year:day:2026-01-05 @351.4,287,10,10 lb="3 commits on January 5" tip="3 commits on January 5"
+              cell #year:day:2026-01-06 @351.4,300,10,10 lb="0 commits on January 6" tip="0 commits on January 6"
+              cell #year:day:2026-01-07 @351.4,313,10,10 lb="0 commits on January 7" tip="0 commits on January 7"
+              cell #year:day:2026-01-08 @351.4,326,10,10 lb="3 commits on January 8" tip="3 commits on January 8"
+              cell #year:day:2026-01-09 @351.4,339,10,10 lb="0 commits on January 9" tip="0 commits on January 9"
+              cell #year:day:2026-01-10 @351.4,352,10,10 lb="0 commits on January 10" tip="0 commits on January 10"
+              cell #year:day:2026-01-11 @351.4,365,10,10 lb="0 commits on January 11" tip="0 commits on January 11"
+             generic @364.4,287,10,88
+              cell #year:day:2026-01-12 @364.4,287,10,10 lb="0 commits on January 12" tip="0 commits on January 12"
+              cell #year:day:2026-01-13 @364.4,300,10,10 lb="0 commits on January 13" tip="0 commits on January 13"
+              cell #year:day:2026-01-14 @364.4,313,10,10 lb="3 commits on January 14" tip="3 commits on January 14"
+              cell #year:day:2026-01-15 @364.4,326,10,10 lb="0 commits on January 15" tip="0 commits on January 15"
+              cell #year:day:2026-01-16 @364.4,339,10,10 lb="0 commits on January 16" tip="0 commits on January 16"
+              cell #year:day:2026-01-17 @364.4,352,10,10 lb="0 commits on January 17" tip="0 commits on January 17"
+              cell #year:day:2026-01-18 @364.4,365,10,10 lb="0 commits on January 18" tip="0 commits on January 18"
+             generic @377.4,287,10,88
+              cell #year:day:2026-01-19 @377.4,287,10,10 lb="0 commits on January 19" tip="0 commits on January 19"
+              cell #year:day:2026-01-20 @377.4,300,10,10 lb="3 commits on January 20" tip="3 commits on January 20"
+              cell #year:day:2026-01-21 @377.4,313,10,10 lb="0 commits on January 21" tip="0 commits on January 21"
+              cell #year:day:2026-01-22 @377.4,326,10,10 lb="0 commits on January 22" tip="0 commits on January 22"
+              cell #year:day:2026-01-23 @377.4,339,10,10 lb="3 commits on January 23" tip="3 commits on January 23"
+              cell #year:day:2026-01-24 @377.4,352,10,10 lb="0 commits on January 24" tip="0 commits on January 24"
+              cell #year:day:2026-01-25 @377.4,365,10,10 lb="0 commits on January 25" tip="0 commits on January 25"
+             generic @390.4,287,10,88
+              cell #year:day:2026-01-26 @390.4,287,10,10 lb="3 commits on January 26" tip="3 commits on January 26"
+              cell #year:day:2026-01-27 @390.4,300,10,10 lb="0 commits on January 27" tip="0 commits on January 27"
+              cell #year:day:2026-01-28 @390.4,313,10,10 lb="0 commits on January 28" tip="0 commits on January 28"
+              cell #year:day:2026-01-29 @390.4,326,10,10 lb="3 commits on January 29" tip="3 commits on January 29"
+              cell #year:day:2026-01-30 @390.4,339,10,10 lb="0 commits on January 30" tip="0 commits on January 30"
+              cell #year:day:2026-01-31 @390.4,352,10,10 lb="0 commits on January 31" tip="0 commits on January 31"
+              cell #year:day:2026-02-01 @390.4,365,10,10 lb="0 commits on February 1" tip="0 commits on February 1"
+             generic @403.4,287,10,88
+              cell #year:day:2026-02-02 @403.4,287,10,10 lb="0 commits on February 2" tip="0 commits on February 2"
+              cell #year:day:2026-02-03 @403.4,300,10,10 lb="0 commits on February 3" tip="0 commits on February 3"
+              cell #year:day:2026-02-04 @403.4,313,10,10 lb="3 commits on February 4" tip="3 commits on February 4"
+              cell #year:day:2026-02-05 @403.4,326,10,10 lb="0 commits on February 5" tip="0 commits on February 5"
+              cell #year:day:2026-02-06 @403.4,339,10,10 lb="0 commits on February 6" tip="0 commits on February 6"
+              cell #year:day:2026-02-07 @403.4,352,10,10 lb="0 commits on February 7" tip="0 commits on February 7"
+              cell #year:day:2026-02-08 @403.4,365,10,10 lb="0 commits on February 8" tip="0 commits on February 8"
+             generic @416.4,287,10,88
+              cell #year:day:2026-02-09 @416.4,287,10,10 lb="0 commits on February 9" tip="0 commits on February 9"
+              cell #year:day:2026-02-10 @416.4,300,10,10 lb="3 commits on February 10" tip="3 commits on February 10"
+              cell #year:day:2026-02-11 @416.4,313,10,10 lb="0 commits on February 11" tip="0 commits on February 11"
+              cell #year:day:2026-02-12 @416.4,326,10,10 lb="0 commits on February 12" tip="0 commits on February 12"
+              cell #year:day:2026-02-13 @416.4,339,10,10 lb="3 commits on February 13" tip="3 commits on February 13"
+              cell #year:day:2026-02-14 @416.4,352,10,10 lb="0 commits on February 14" tip="0 commits on February 14"
+              cell #year:day:2026-02-15 @416.4,365,10,10 lb="0 commits on February 15" tip="0 commits on February 15"
+             generic @429.4,287,10,88
+              cell #year:day:2026-02-16 @429.4,287,10,10 lb="3 commits on February 16" tip="3 commits on February 16"
+              cell #year:day:2026-02-17 @429.4,300,10,10 lb="0 commits on February 17" tip="0 commits on February 17"
+              cell #year:day:2026-02-18 @429.4,313,10,10 lb="0 commits on February 18" tip="0 commits on February 18"
+              cell #year:day:2026-02-19 @429.4,326,10,10 lb="3 commits on February 19" tip="3 commits on February 19"
+              cell #year:day:2026-02-20 @429.4,339,10,10 lb="0 commits on February 20" tip="0 commits on February 20"
+              cell #year:day:2026-02-21 @429.4,352,10,10 lb="0 commits on February 21" tip="0 commits on February 21"
+              cell #year:day:2026-02-22 @429.4,365,10,10 lb="0 commits on February 22" tip="0 commits on February 22"
+             generic @442.4,287,10,88
+              cell #year:day:2026-02-23 @442.4,287,10,10 lb="0 commits on February 23" tip="0 commits on February 23"
+              cell #year:day:2026-02-24 @442.4,300,10,10 lb="0 commits on February 24" tip="0 commits on February 24"
+              cell #year:day:2026-02-25 @442.4,313,10,10 lb="3 commits on February 25" tip="3 commits on February 25"
+              cell #year:day:2026-02-26 @442.4,326,10,10 lb="0 commits on February 26" tip="0 commits on February 26"
+              cell #year:day:2026-02-27 @442.4,339,10,10 lb="0 commits on February 27" tip="0 commits on February 27"
+              cell #year:day:2026-02-28 @442.4,352,10,10 lb="0 commits on February 28" tip="0 commits on February 28"
+              cell #year:day:2026-03-01 @442.4,365,10,10 lb="0 commits on March 1" tip="0 commits on March 1"
+             generic @455.4,287,10,88
+              cell #year:day:2026-03-02 @455.4,287,10,10 lb="0 commits on March 2" tip="0 commits on March 2"
+              cell #year:day:2026-03-03 @455.4,300,10,10 lb="3 commits on March 3" tip="3 commits on March 3"
+              cell #year:day:2026-03-04 @455.4,313,10,10 lb="0 commits on March 4" tip="0 commits on March 4"
+              cell #year:day:2026-03-05 @455.4,326,10,10 lb="0 commits on March 5" tip="0 commits on March 5"
+              cell #year:day:2026-03-06 @455.4,339,10,10 lb="3 commits on March 6" tip="3 commits on March 6"
+              cell #year:day:2026-03-07 @455.4,352,10,10 lb="0 commits on March 7" tip="0 commits on March 7"
+              cell #year:day:2026-03-08 @455.4,365,10,10 lb="0 commits on March 8" tip="0 commits on March 8"
+             generic @468.4,287,10,88
+              cell #year:day:2026-03-09 @468.4,287,10,10 lb="3 commits on March 9" tip="3 commits on March 9"
+              cell #year:day:2026-03-10 @468.4,300,10,10 lb="0 commits on March 10" tip="0 commits on March 10"
+              cell #year:day:2026-03-11 @468.4,313,10,10 lb="0 commits on March 11" tip="0 commits on March 11"
+              cell #year:day:2026-03-12 @468.4,326,10,10 lb="3 commits on March 12" tip="3 commits on March 12"
+              cell #year:day:2026-03-13 @468.4,339,10,10 lb="0 commits on March 13" tip="0 commits on March 13"
+              cell #year:day:2026-03-14 @468.4,352,10,10 lb="0 commits on March 14" tip="0 commits on March 14"
+              cell #year:day:2026-03-15 @468.4,365,10,10 lb="0 commits on March 15" tip="0 commits on March 15"
+             generic @481.4,287,10,88
+              cell #year:day:2026-03-16 @481.4,287,10,10 lb="0 commits on March 16" tip="0 commits on March 16"
+              cell #year:day:2026-03-17 @481.4,300,10,10 lb="0 commits on March 17" tip="0 commits on March 17"
+              cell #year:day:2026-03-18 @481.4,313,10,10 lb="3 commits on March 18" tip="3 commits on March 18"
+              cell #year:day:2026-03-19 @481.4,326,10,10 lb="0 commits on March 19" tip="0 commits on March 19"
+              cell #year:day:2026-03-20 @481.4,339,10,10 lb="0 commits on March 20" tip="0 commits on March 20"
+              cell #year:day:2026-03-21 @481.4,352,10,10 lb="0 commits on March 21" tip="0 commits on March 21"
+              cell #year:day:2026-03-22 @481.4,365,10,10 lb="0 commits on March 22" tip="0 commits on March 22"
+             generic @494.4,287,10,88
+              cell #year:day:2026-03-23 @494.4,287,10,10 lb="0 commits on March 23" tip="0 commits on March 23"
+              cell #year:day:2026-03-24 @494.4,300,10,10 lb="3 commits on March 24" tip="3 commits on March 24"
+              cell #year:day:2026-03-25 @494.4,313,10,10 lb="0 commits on March 25" tip="0 commits on March 25"
+              cell #year:day:2026-03-26 @494.4,326,10,10 lb="0 commits on March 26" tip="0 commits on March 26"
+              cell #year:day:2026-03-27 @494.4,339,10,10 lb="3 commits on March 27" tip="3 commits on March 27"
+              cell #year:day:2026-03-28 @494.4,352,10,10 lb="0 commits on March 28" tip="0 commits on March 28"
+              cell #year:day:2026-03-29 @494.4,365,10,10 lb="0 commits on March 29" tip="0 commits on March 29"
+             generic @507.4,287,10,88
+              cell #year:day:2026-03-30 @507.4,287,10,10 lb="3 commits on March 30" tip="3 commits on March 30"
+              cell #year:day:2026-03-31 @507.4,300,10,10 lb="0 commits on March 31" tip="0 commits on March 31"
+              cell #year:day:2026-04-01 @507.4,313,10,10 lb="0 commits on April 1" tip="0 commits on April 1"
+              cell #year:day:2026-04-02 @507.4,326,10,10 lb="3 commits on April 2" tip="3 commits on April 2"
+              cell #year:day:2026-04-03 @507.4,339,10,10 lb="0 commits on April 3" tip="0 commits on April 3"
+              cell #year:day:2026-04-04 @507.4,352,10,10 lb="0 commits on April 4" tip="0 commits on April 4"
+              cell #year:day:2026-04-05 @507.4,365,10,10 lb="0 commits on April 5" tip="0 commits on April 5"
+             generic @520.4,287,10,88
+              cell #year:day:2026-04-06 @520.4,287,10,10 lb="0 commits on April 6" tip="0 commits on April 6"
+              cell #year:day:2026-04-07 @520.4,300,10,10 lb="0 commits on April 7" tip="0 commits on April 7"
+              cell #year:day:2026-04-08 @520.4,313,10,10 lb="3 commits on April 8" tip="3 commits on April 8"
+              cell #year:day:2026-04-09 @520.4,326,10,10 lb="0 commits on April 9" tip="0 commits on April 9"
+              cell #year:day:2026-04-10 @520.4,339,10,10 lb="0 commits on April 10" tip="0 commits on April 10"
+              cell #year:day:2026-04-11 @520.4,352,10,10 lb="0 commits on April 11" tip="0 commits on April 11"
+              cell #year:day:2026-04-12 @520.4,365,10,10 lb="0 commits on April 12" tip="0 commits on April 12"
+             generic @533.4,287,10,88
+              cell #year:day:2026-04-13 @533.4,287,10,10 lb="0 commits on April 13" tip="0 commits on April 13"
+              cell #year:day:2026-04-14 @533.4,300,10,10 lb="3 commits on April 14" tip="3 commits on April 14"
+              cell #year:day:2026-04-15 @533.4,313,10,10 lb="0 commits on April 15" tip="0 commits on April 15"
+              cell #year:day:2026-04-16 @533.4,326,10,10 lb="0 commits on April 16" tip="0 commits on April 16"
+              cell #year:day:2026-04-17 @533.4,339,10,10 lb="3 commits on April 17" tip="3 commits on April 17"
+              cell #year:day:2026-04-18 @533.4,352,10,10 lb="0 commits on April 18" tip="0 commits on April 18"
+              cell #year:day:2026-04-19 @533.4,365,10,10 lb="0 commits on April 19" tip="0 commits on April 19"
+             generic @546.4,287,10,88
+              cell #year:day:2026-04-20 @546.4,287,10,10 lb="3 commits on April 20" tip="3 commits on April 20"
+              cell #year:day:2026-04-21 @546.4,300,10,10 lb="0 commits on April 21" tip="0 commits on April 21"
+              cell #year:day:2026-04-22 @546.4,313,10,10 lb="0 commits on April 22" tip="0 commits on April 22"
+              cell #year:day:2026-04-23 @546.4,326,10,10 lb="3 commits on April 23" tip="3 commits on April 23"
+              cell #year:day:2026-04-24 @546.4,339,10,10 lb="0 commits on April 24" tip="0 commits on April 24"
+              cell #year:day:2026-04-25 @546.4,352,10,10 lb="0 commits on April 25" tip="0 commits on April 25"
+              cell #year:day:2026-04-26 @546.4,365,10,10 lb="0 commits on April 26" tip="0 commits on April 26"
+             generic @559.4,287,10,88
+              cell #year:day:2026-04-27 @559.4,287,10,10 lb="0 commits on April 27" tip="0 commits on April 27"
+              cell #year:day:2026-04-28 @559.4,300,10,10 lb="0 commits on April 28" tip="0 commits on April 28"
+              cell #year:day:2026-04-29 @559.4,313,10,10 lb="3 commits on April 29" tip="3 commits on April 29"
+              cell #year:day:2026-04-30 @559.4,326,10,10 lb="0 commits on April 30" tip="0 commits on April 30"
+              cell #year:day:2026-05-01 @559.4,339,10,10 lb="0 commits on May 1" tip="0 commits on May 1"
+              cell #year:day:2026-05-02 @559.4,352,10,10 lb="0 commits on May 2" tip="0 commits on May 2"
+              cell #year:day:2026-05-03 @559.4,365,10,10 lb="0 commits on May 3" tip="0 commits on May 3"
+             generic @572.4,287,10,88
+              cell #year:day:2026-05-04 @572.4,287,10,10 lb="0 commits on May 4" tip="0 commits on May 4"
+              cell #year:day:2026-05-05 @572.4,300,10,10 lb="3 commits on May 5" tip="3 commits on May 5"
+              cell #year:day:2026-05-06 @572.4,313,10,10 lb="0 commits on May 6" tip="0 commits on May 6"
+              cell #year:day:2026-05-07 @572.4,326,10,10 lb="0 commits on May 7" tip="0 commits on May 7"
+              cell #year:day:2026-05-08 @572.4,339,10,10 lb="3 commits on May 8" tip="3 commits on May 8"
+              cell #year:day:2026-05-09 @572.4,352,10,10 lb="0 commits on May 9" tip="0 commits on May 9"
+              cell #year:day:2026-05-10 @572.4,365,10,10 lb="0 commits on May 10" tip="0 commits on May 10"
+             generic @585.4,287,10,88
+              cell #year:day:2026-05-11 @585.4,287,10,10 lb="3 commits on May 11" tip="3 commits on May 11"
+              cell #year:day:2026-05-12 @585.4,300,10,10 lb="0 commits on May 12" tip="0 commits on May 12"
+              cell #year:day:2026-05-13 @585.4,313,10,10 lb="0 commits on May 13" tip="0 commits on May 13"
+              cell #year:day:2026-05-14 @585.4,326,10,10 lb="3 commits on May 14" tip="3 commits on May 14"
+              cell #year:day:2026-05-15 @585.4,339,10,10 lb="0 commits on May 15" tip="0 commits on May 15"
+              cell #year:day:2026-05-16 @585.4,352,10,10 lb="0 commits on May 16" tip="0 commits on May 16"
+              cell #year:day:2026-05-17 @585.4,365,10,10 lb="0 commits on May 17" tip="0 commits on May 17"
+             generic @598.4,287,10,88
+              cell #year:day:2026-05-18 @598.4,287,10,10 lb="0 commits on May 18" tip="0 commits on May 18"
+              cell #year:day:2026-05-19 @598.4,300,10,10 lb="0 commits on May 19" tip="0 commits on May 19"
+              cell #year:day:2026-05-20 @598.4,313,10,10 lb="3 commits on May 20" tip="3 commits on May 20"
+              cell #year:day:2026-05-21 @598.4,326,10,10 lb="0 commits on May 21" tip="0 commits on May 21"
+              cell #year:day:2026-05-22 @598.4,339,10,10 lb="0 commits on May 22" tip="0 commits on May 22"
+              cell #year:day:2026-05-23 @598.4,352,10,10 lb="0 commits on May 23" tip="0 commits on May 23"
+              cell #year:day:2026-05-24 @598.4,365,10,10 lb="0 commits on May 24" tip="0 commits on May 24"
+             generic @611.4,287,10,88
+              cell #year:day:2026-05-25 @611.4,287,10,10 lb="0 commits on May 25" tip="0 commits on May 25"
+              cell #year:day:2026-05-26 @611.4,300,10,10 lb="3 commits on May 26" tip="3 commits on May 26"
+              cell #year:day:2026-05-27 @611.4,313,10,10 lb="0 commits on May 27" tip="0 commits on May 27"
+              cell #year:day:2026-05-28 @611.4,326,10,10 lb="0 commits on May 28" tip="0 commits on May 28"
+              cell #year:day:2026-05-29 @611.4,339,10,10 lb="3 commits on May 29" tip="3 commits on May 29"
+              cell #year:day:2026-05-30 @611.4,352,10,10 lb="0 commits on May 30" tip="0 commits on May 30"
+              cell #year:day:2026-05-31 @611.4,365,10,10 lb="0 commits on May 31" tip="0 commits on May 31"
+             generic @624.4,287,10,88
+              cell #year:day:2026-06-01 @624.4,287,10,10 lb="3 commits on June 1" tip="3 commits on June 1"
+              cell #year:day:2026-06-02 @624.4,300,10,10 lb="0 commits on June 2" tip="0 commits on June 2"
+              cell #year:day:2026-06-03 @624.4,313,10,10 lb="0 commits on June 3" tip="0 commits on June 3"
+              cell #year:day:2026-06-04 @624.4,326,10,10 lb="3 commits on June 4" tip="3 commits on June 4"
+              cell #year:day:2026-06-05 @624.4,339,10,10 lb="0 commits on June 5" tip="0 commits on June 5"
+              cell #year:day:2026-06-06 @624.4,352,10,10 lb="0 commits on June 6" tip="0 commits on June 6"
+              cell #year:day:2026-06-07 @624.4,365,10,10 lb="0 commits on June 7" tip="0 commits on June 7"
+             generic @637.4,287,10,88
+              cell #year:day:2026-06-08 @637.4,287,10,10 lb="0 commits on June 8" tip="0 commits on June 8"
+              cell #year:day:2026-06-09 @637.4,300,10,10 lb="0 commits on June 9" tip="0 commits on June 9"
+              cell #year:day:2026-06-10 @637.4,313,10,10 lb="3 commits on June 10" tip="3 commits on June 10"
+              cell #year:day:2026-06-11 @637.4,326,10,10 lb="0 commits on June 11" tip="0 commits on June 11"
+              cell #year:day:2026-06-12 @637.4,339,10,10 lb="0 commits on June 12" tip="0 commits on June 12"
+              cell #year:day:2026-06-13 @637.4,352,10,10 lb="0 commits on June 13" tip="0 commits on June 13"
+              cell #year:day:2026-06-14 @637.4,365,10,10 lb="0 commits on June 14" tip="0 commits on June 14"
+             generic @650.4,287,10,88
+              cell #year:day:2026-06-15 @650.4,287,10,10 lb="0 commits on June 15" tip="0 commits on June 15"
+              cell #year:day:2026-06-16 @650.4,300,10,10 lb="3 commits on June 16" tip="3 commits on June 16"
+              cell #year:day:2026-06-17 @650.4,313,10,10 lb="0 commits on June 17" tip="0 commits on June 17"
+              cell #year:day:2026-06-18 @650.4,326,10,10 lb="0 commits on June 18" tip="0 commits on June 18"
+              cell #year:day:2026-06-19 @650.4,339,10,10 lb="3 commits on June 19" tip="3 commits on June 19"
+              cell #year:day:2026-06-20 @650.4,352,10,10 lb="0 commits on June 20" tip="0 commits on June 20"
+              cell #year:day:2026-06-21 @650.4,365,10,10 lb="0 commits on June 21" tip="0 commits on June 21"
+             generic @663.4,287,10,88
+              cell #year:day:2026-06-22 @663.4,287,10,10 lb="3 commits on June 22" tip="3 commits on June 22"
+              cell #year:day:2026-06-23 @663.4,300,10,10 lb="0 commits on June 23" tip="0 commits on June 23"
+              cell #year:day:2026-06-24 @663.4,313,10,10 lb="0 commits on June 24" tip="0 commits on June 24"
+              cell #year:day:2026-06-25 @663.4,326,10,10 lb="3 commits on June 25" tip="3 commits on June 25"
+              cell #year:day:2026-06-26 @663.4,339,10,10 lb="0 commits on June 26" tip="0 commits on June 26"
+              cell #year:day:2026-06-27 @663.4,352,10,10 lb="0 commits on June 27" tip="0 commits on June 27"
+              cell #year:day:2026-06-28 @663.4,365,10,10 lb="0 commits on June 28" tip="0 commits on June 28"
+             generic @676.4,287,10,88
+              cell #year:day:2026-06-29 @676.4,287,10,10 lb="0 commits on June 29" tip="0 commits on June 29"
+              cell #year:day:2026-06-30 @676.4,300,10,10 lb="0 commits on June 30" tip="0 commits on June 30"
+              cell #year:day:2026-07-01 @676.4,313,10,10 lb="3 commits on July 1" tip="3 commits on July 1"
+              cell #year:day:2026-07-02 @676.4,326,10,10 lb="0 commits on July 2" tip="0 commits on July 2"
+              cell #year:day:2026-07-03 @676.4,339,10,10 lb="0 commits on July 3" tip="0 commits on July 3"
+              cell #year:day:2026-07-04 @676.4,352,10,10 lb="0 commits on July 4" tip="0 commits on July 4"
+              cell #year:day:2026-07-05 @676.4,365,10,10 lb="0 commits on July 5" tip="0 commits on July 5"
+             generic @689.4,287,10,88
+              cell #year:day:2026-07-06 @689.4,287,10,10 lb="0 commits on July 6" tip="0 commits on July 6"
+              cell #year:day:2026-07-07 @689.4,300,10,10 lb="3 commits on July 7" tip="3 commits on July 7"
+              cell #year:day:2026-07-08 @689.4,313,10,10 lb="0 commits on July 8" tip="0 commits on July 8"
+              cell #year:day:2026-07-09 @689.4,326,10,10 lb="0 commits on July 9" tip="0 commits on July 9"
+              cell #year:day:2026-07-10 @689.4,339,10,10 lb="3 commits on July 10" tip="3 commits on July 10"
+              cell #year:day:2026-07-11 @689.4,352,10,10 lb="0 commits on July 11" tip="0 commits on July 11"
+              cell #year:day:2026-07-12 @689.4,365,10,10 lb="0 commits on July 12" tip="0 commits on July 12"
+             generic @702.4,287,10,88
+              cell #year:day:2026-07-13 @702.4,287,10,10 lb="3 commits on July 13" tip="3 commits on July 13"
+              cell #year:day:2026-07-14 @702.4,300,10,10 lb="0 commits on July 14" tip="0 commits on July 14"
+              cell #year:day:2026-07-15 @702.4,313,10,10 lb="0 commits on July 15" tip="0 commits on July 15"
+              cell #year:day:2026-07-16 @702.4,326,10,10 lb="3 commits on July 16" tip="3 commits on July 16"
+              cell #year:day:2026-07-17 @702.4,339,10,10 lb="0 commits on July 17" tip="0 commits on July 17"
+              cell #year:day:2026-07-18 @702.4,352,10,10 lb="0 commits on July 18" tip="0 commits on July 18"
+              cell #year:day:2026-07-19 @702.4,365,10,10 lb="0 commits on July 19" tip="0 commits on July 19"
+             generic @715.4,287,10,88
+              cell #year:day:2026-07-20 @715.4,287,10,10 lb="0 commits on July 20" tip="0 commits on July 20"
+              cell #year:day:2026-07-21 @715.4,300,10,10 lb="0 commits on July 21" tip="0 commits on July 21"
+              cell #year:day:2026-07-22 @715.4,313,10,10 lb="3 commits on July 22" tip="3 commits on July 22"
+              cell #year:day:2026-07-23 @715.4,326,10,10 lb="0 commits on July 23" tip="0 commits on July 23"
+              cell #year:day:2026-07-24 @715.4,339,10,10 lb="0 commits on July 24" tip="0 commits on July 24"
+              cell #year:day:2026-07-25 @715.4,352,10,10 lb="0 commits on July 25" tip="0 commits on July 25"
+              cell #year:day:2026-07-26 @715.4,365,10,10 lb="0 commits on July 26" tip="0 commits on July 26"
+             generic @728.4,287,10,88
+              cell #year:day:2026-07-27 @728.4,287,10,10 lb="0 commits on July 27" tip="0 commits on July 27"
+              cell #year:day:2026-07-28 @728.4,300,10,10 lb="3 commits on July 28" tip="3 commits on July 28"
+              cell #year:day:2026-07-29 @728.4,313,10,10 lb="0 commits on July 29" tip="0 commits on July 29"
+              cell #year:day:2026-07-30 @728.4,326,10,10 lb="0 commits on July 30" tip="0 commits on July 30"
+              cell #year:day:2026-07-31 @728.4,339,10,10 lb="3 commits on July 31" tip="3 commits on July 31"
+              cell #year:day:2026-08-01 @728.4,352,10,10 lb="0 commits on August 1" tip="0 commits on August 1"
+              cell #year:day:2026-08-02 @728.4,365,10,10 lb="0 commits on August 2" tip="0 commits on August 2"
+             generic @741.4,287,10,88
+              cell #year:day:2026-08-03 @741.4,287,10,10 lb="3 commits on August 3" tip="3 commits on August 3"
+              cell #year:day:2026-08-04 @741.4,300,10,10 lb="0 commits on August 4" tip="0 commits on August 4"
+              cell #year:day:2026-08-05 @741.4,313,10,10 lb="0 commits on August 5" tip="0 commits on August 5"
+              cell #year:day:2026-08-06 @741.4,326,10,10 lb="3 commits on August 6" tip="3 commits on August 6"
+              cell #year:day:2026-08-07 @741.4,339,10,10 lb="0 commits on August 7" tip="0 commits on August 7"
+              cell #year:day:2026-08-08 @741.4,352,10,10 lb="0 commits on August 8" tip="0 commits on August 8"
+              cell #year:day:2026-08-09 @741.4,365,10,10 lb="0 commits on August 9" tip="0 commits on August 9"
+             generic @754.4,287,10,88
+              cell #year:day:2026-08-10 @754.4,287,10,10 lb="0 commits on August 10" tip="0 commits on August 10"
+              cell #year:day:2026-08-11 @754.4,300,10,10 lb="0 commits on August 11" tip="0 commits on August 11"
+              cell #year:day:2026-08-12 @754.4,313,10,10 lb="3 commits on August 12" tip="3 commits on August 12"
+              cell #year:day:2026-08-13 @754.4,326,10,10 lb="0 commits on August 13" tip="0 commits on August 13"
+              cell #year:day:2026-08-14 @754.4,339,10,10 lb="0 commits on August 14" tip="0 commits on August 14"
+              cell #year:day:2026-08-15 @754.4,352,10,10 lb="0 commits on August 15" tip="0 commits on August 15"
+              cell #year:day:2026-08-16 @754.4,365,10,10 lb="0 commits on August 16" tip="0 commits on August 16"
+             generic @767.4,287,10,88
+              cell #year:day:2026-08-17 @767.4,287,10,10 lb="0 commits on August 17" tip="0 commits on August 17"
+              cell #year:day:2026-08-18 @767.4,300,10,10 lb="3 commits on August 18" tip="3 commits on August 18"
+              cell #year:day:2026-08-19 @767.4,313,10,10 lb="0 commits on August 19" tip="0 commits on August 19"
+              cell #year:day:2026-08-20 @767.4,326,10,10 lb="0 commits on August 20" tip="0 commits on August 20"
+              cell #year:day:2026-08-21 @767.4,339,10,10 lb="3 commits on August 21" tip="3 commits on August 21"
+              cell #year:day:2026-08-22 @767.4,352,10,10 lb="0 commits on August 22" tip="0 commits on August 22"
+              cell #year:day:2026-08-23 @767.4,365,10,10 lb="0 commits on August 23" tip="0 commits on August 23"
+             generic @780.4,287,10,88
+              cell #year:day:2026-08-24 @780.4,287,10,10 lb="3 commits on August 24" tip="3 commits on August 24"
+              cell #year:day:2026-08-25 @780.4,300,10,10 lb="0 commits on August 25" tip="0 commits on August 25"
+              cell #year:day:2026-08-26 @780.4,313,10,10 lb="0 commits on August 26" tip="0 commits on August 26"
+              cell #year:day:2026-08-27 @780.4,326,10,10 lb="3 commits on August 27" tip="3 commits on August 27"
+              cell #year:day:2026-08-28 @780.4,339,10,10 lb="0 commits on August 28" tip="0 commits on August 28"
+              cell #year:day:2026-08-29 @780.4,352,10,10 lb="0 commits on August 29" tip="0 commits on August 29"
+              cell #year:day:2026-08-30 @780.4,365,10,10 lb="0 commits on August 30" tip="0 commits on August 30"
+             generic @793.4,287,10,88
+              cell #year:day:2026-08-31 @793.4,287,10,10 lb="0 commits on August 31" tip="0 commits on August 31"
+              cell #year:day:2026-09-01 @793.4,300,10,10 lb="0 commits on September 1" tip="0 commits on September 1"
+              cell #year:day:2026-09-02 @793.4,313,10,10 lb="3 commits on September 2" tip="3 commits on September 2"
+              cell #year:day:2026-09-03 @793.4,326,10,10 lb="0 commits on September 3" tip="0 commits on September 3"
+              cell #year:day:2026-09-04 @793.4,339,10,10 lb="0 commits on September 4" tip="0 commits on September 4"
+              cell #year:day:2026-09-05 @793.4,352,10,10 lb="0 commits on September 5" tip="0 commits on September 5"
+              cell #year:day:2026-09-06 @793.4,365,10,10 lb="0 commits on September 6" tip="0 commits on September 6"
+             generic @806.4,287,10,88
+              cell #year:day:2026-09-07 @806.4,287,10,10 lb="0 commits on September 7" tip="0 commits on September 7"
+              cell #year:day:2026-09-08 @806.4,300,10,10 lb="3 commits on September 8" tip="3 commits on September 8"
+              cell #year:day:2026-09-09 @806.4,313,10,10 lb="0 commits on September 9" tip="0 commits on September 9"
+              cell #year:day:2026-09-10 @806.4,326,10,10 lb="0 commits on September 10" tip="0 commits on September 10"
+              cell #year:day:2026-09-11 @806.4,339,10,10 lb="3 commits on September 11" tip="3 commits on September 11"
+              cell #year:day:2026-09-12 @806.4,352,10,10 lb="0 commits on September 12" tip="0 commits on September 12"
+              cell #year:day:2026-09-13 @806.4,365,10,10 lb="0 commits on September 13" tip="0 commits on September 13"
+             generic @819.4,287,10,88
+              cell #year:day:2026-09-14 @819.4,287,10,10 lb="3 commits on September 14" tip="3 commits on September 14"
+              cell #year:day:2026-09-15 @819.4,300,10,10 lb="0 commits on September 15" tip="0 commits on September 15"
+              cell #year:day:2026-09-16 @819.4,313,10,10 lb="0 commits on September 16" tip="0 commits on September 16"
+              cell #year:day:2026-09-17 @819.4,326,10,10 lb="3 commits on September 17" tip="3 commits on September 17"
+              cell #year:day:2026-09-18 @819.4,339,10,10 lb="0 commits on September 18" tip="0 commits on September 18"
+              cell #year:day:2026-09-19 @819.4,352,10,10 lb="0 commits on September 19" tip="0 commits on September 19"
+              cell #year:day:2026-09-20 @819.4,365,10,10 lb="0 commits on September 20" tip="0 commits on September 20"
+             generic @832.4,287,10,88
+              cell #year:day:2026-09-21 @832.4,287,10,10 lb="0 commits on September 21" tip="0 commits on September 21"
+              cell #year:day:2026-09-22 @832.4,300,10,10 lb="0 commits on September 22" tip="0 commits on September 22"
+              cell #year:day:2026-09-23 @832.4,313,10,10 lb="3 commits on September 23" tip="3 commits on September 23"
+              cell #year:day:2026-09-24 @832.4,326,10,10 lb="0 commits on September 24" tip="0 commits on September 24"
+              cell #year:day:2026-09-25 @832.4,339,10,10 lb="0 commits on September 25" tip="0 commits on September 25"
+              cell #year:day:2026-09-26 @832.4,352,10,10 lb="0 commits on September 26" tip="0 commits on September 26"
+              cell #year:day:2026-09-27 @832.4,365,10,10 lb="0 commits on September 27" tip="0 commits on September 27"
+             generic @845.4,287,10,88
+              cell #year:day:2026-09-28 @845.4,287,10,10 lb="0 commits on September 28" tip="0 commits on September 28"
+              cell #year:day:2026-09-29 @845.4,300,10,10 lb="3 commits on September 29" tip="3 commits on September 29"
+              cell #year:day:2026-09-30 @845.4,313,10,10 lb="0 commits on September 30" tip="0 commits on September 30"
+              cell #year:day:2026-10-01 @845.4,326,10,10 lb="0 commits on October 1" tip="0 commits on October 1"
+              cell #year:day:2026-10-02 @845.4,339,10,10 lb="3 commits on October 2" tip="3 commits on October 2"
+              cell #year:day:2026-10-03 @845.4,352,10,10 lb="0 commits on October 3" tip="0 commits on October 3"
+              cell #year:day:2026-10-04 @845.4,365,10,10 lb="0 commits on October 4" tip="0 commits on October 4"
+             generic @858.4,287,10,88
+              cell #year:day:2026-10-05 @858.4,287,10,10 lb="3 commits on October 5" tip="3 commits on October 5"
+              cell #year:day:2026-10-06 @858.4,300,10,10 lb="0 commits on October 6" tip="0 commits on October 6"
+              cell #year:day:2026-10-07 @858.4,313,10,10 lb="0 commits on October 7" tip="0 commits on October 7"
+              cell #year:day:2026-10-08 @858.4,326,10,10 lb="3 commits on October 8" tip="3 commits on October 8"
+              cell #year:day:2026-10-09 @858.4,339,10,10 lb="0 commits on October 9" tip="0 commits on October 9"
+              cell #year:day:2026-10-10 @858.4,352,10,10 lb="0 commits on October 10" tip="0 commits on October 10"
+              cell #year:day:2026-10-11 @858.4,365,10,10 lb="0 commits on October 11" tip="0 commits on October 11"
+             generic @871.4,287,10,88
+              cell #year:day:2026-10-12 @871.4,287,10,10 lb="0 commits on October 12" tip="0 commits on October 12"
+              cell #year:day:2026-10-13 @871.4,300,10,10 lb="0 commits on October 13" tip="0 commits on October 13"
+              cell #year:day:2026-10-14 @871.4,313,10,10 lb="3 commits on October 14" tip="3 commits on October 14"
+              cell #year:day:2026-10-15 @871.4,326,10,10 lb="0 commits on October 15" tip="0 commits on October 15"
+              cell #year:day:2026-10-16 @871.4,339,10,10 lb="0 commits on October 16" tip="0 commits on October 16"
+              cell #year:day:2026-10-17 @871.4,352,10,10 lb="0 commits on October 17" tip="0 commits on October 17"
+              cell #year:day:2026-10-18 @871.4,365,10,10 lb="0 commits on October 18" tip="0 commits on October 18"
+             generic @884.4,287,10,88
+              cell #year:day:2026-10-19 @884.4,287,10,10 lb="0 commits on October 19" tip="0 commits on October 19"
+              cell #year:day:2026-10-20 @884.4,300,10,10 lb="3 commits on October 20" tip="3 commits on October 20"
+              cell #year:day:2026-10-21 @884.4,313,10,10 lb="0 commits on October 21" tip="0 commits on October 21"
+              cell #year:day:2026-10-22 @884.4,326,10,10 lb="0 commits on October 22" tip="0 commits on October 22"
+              cell #year:day:2026-10-23 @884.4,339,10,10 lb="3 commits on October 23" tip="3 commits on October 23"
+              cell #year:day:2026-10-24 @884.4,352,10,10 lb="0 commits on October 24" tip="0 commits on October 24"
+              cell #year:day:2026-10-25 @884.4,365,10,10 lb="0 commits on October 25" tip="0 commits on October 25"
+             generic @897.4,287,10,88
+              cell #year:day:2026-10-26 @897.4,287,10,10 lb="3 commits on October 26" tip="3 commits on October 26"
+              cell #year:day:2026-10-27 @897.4,300,10,10 lb="0 commits on October 27" tip="0 commits on October 27"
+              cell #year:day:2026-10-28 @897.4,313,10,10 lb="0 commits on October 28" tip="0 commits on October 28"
+              cell #year:day:2026-10-29 @897.4,326,10,10 lb="3 commits on October 29" tip="3 commits on October 29"
+              cell #year:day:2026-10-30 @897.4,339,10,10 lb="0 commits on October 30" tip="0 commits on October 30"
+              cell #year:day:2026-10-31 @897.4,352,10,10 lb="0 commits on October 31" tip="0 commits on October 31"
+              cell #year:day:2026-11-01 @897.4,365,10,10 lb="0 commits on November 1" tip="0 commits on November 1"
+             generic @910.4,287,10,88
+              cell #year:day:2026-11-02 @910.4,287,10,10 lb="0 commits on November 2" tip="0 commits on November 2"
+              cell #year:day:2026-11-03 @910.4,300,10,10 lb="0 commits on November 3" tip="0 commits on November 3"
+              cell #year:day:2026-11-04 @910.4,313,10,10 lb="3 commits on November 4" tip="3 commits on November 4"
+              cell #year:day:2026-11-05 @910.4,326,10,10 lb="0 commits on November 5" tip="0 commits on November 5"
+              cell #year:day:2026-11-06 @910.4,339,10,10 lb="0 commits on November 6" tip="0 commits on November 6"
+              cell #year:day:2026-11-07 @910.4,352,10,10 lb="0 commits on November 7" tip="0 commits on November 7"
+              cell #year:day:2026-11-08 @910.4,365,10,10 lb="0 commits on November 8" tip="0 commits on November 8"
+             generic @923.4,287,10,88
+              cell #year:day:2026-11-09 @923.4,287,10,10 lb="0 commits on November 9" tip="0 commits on November 9"
+              cell #year:day:2026-11-10 @923.4,300,10,10 lb="3 commits on November 10" tip="3 commits on November 10"
+              cell #year:day:2026-11-11 @923.4,313,10,10 lb="0 commits on November 11" tip="0 commits on November 11"
+              cell #year:day:2026-11-12 @923.4,326,10,10 lb="0 commits on November 12" tip="0 commits on November 12"
+              cell #year:day:2026-11-13 @923.4,339,10,10 lb="3 commits on November 13" tip="3 commits on November 13"
+              cell #year:day:2026-11-14 @923.4,352,10,10 lb="0 commits on November 14" tip="0 commits on November 14"
+              cell #year:day:2026-11-15 @923.4,365,10,10 lb="0 commits on November 15" tip="0 commits on November 15"
+             generic @936.4,287,10,88
+              cell #year:day:2026-11-16 @936.4,287,10,10 lb="3 commits on November 16" tip="3 commits on November 16"
+              cell #year:day:2026-11-17 @936.4,300,10,10 lb="0 commits on November 17" tip="0 commits on November 17"
+              cell #year:day:2026-11-18 @936.4,313,10,10 lb="0 commits on November 18" tip="0 commits on November 18"
+              cell #year:day:2026-11-19 @936.4,326,10,10 lb="3 commits on November 19" tip="3 commits on November 19"
+              cell #year:day:2026-11-20 @936.4,339,10,10 lb="0 commits on November 20" tip="0 commits on November 20"
+              cell #year:day:2026-11-21 @936.4,352,10,10 lb="0 commits on November 21" tip="0 commits on November 21"
+              cell #year:day:2026-11-22 @936.4,365,10,10 lb="0 commits on November 22" tip="0 commits on November 22"
+             generic @949.4,287,10,88
+              cell #year:day:2026-11-23 @949.4,287,10,10 lb="0 commits on November 23" tip="0 commits on November 23"
+              cell #year:day:2026-11-24 @949.4,300,10,10 lb="0 commits on November 24" tip="0 commits on November 24"
+              cell #year:day:2026-11-25 @949.4,313,10,10 lb="3 commits on November 25" tip="3 commits on November 25"
+              cell #year:day:2026-11-26 @949.4,326,10,10 lb="0 commits on November 26" tip="0 commits on November 26"
+              cell #year:day:2026-11-27 @949.4,339,10,10 lb="0 commits on November 27" tip="0 commits on November 27"
+              cell #year:day:2026-11-28 @949.4,352,10,10 lb="0 commits on November 28" tip="0 commits on November 28"
+              cell #year:day:2026-11-29 @949.4,365,10,10 lb="0 commits on November 29" tip="0 commits on November 29"
+             generic @962.4,287,10,88
+              cell #year:day:2026-11-30 @962.4,287,10,10 lb="0 commits on November 30" tip="0 commits on November 30"
+              cell #year:day:2026-12-01 @962.4,300,10,10 lb="3 commits on December 1" tip="3 commits on December 1"
+              cell #year:day:2026-12-02 @962.4,313,10,10 lb="0 commits on December 2" tip="0 commits on December 2"
+              cell #year:day:2026-12-03 @962.4,326,10,10 lb="0 commits on December 3" tip="0 commits on December 3"
+              cell #year:day:2026-12-04 @962.4,339,10,10 lb="3 commits on December 4" tip="3 commits on December 4"
+              cell #year:day:2026-12-05 @962.4,352,10,10 lb="0 commits on December 5" tip="0 commits on December 5"
+              cell #year:day:2026-12-06 @962.4,365,10,10 lb="0 commits on December 6" tip="0 commits on December 6"
+             generic @975.4,287,10,88
+              cell #year:day:2026-12-07 @975.4,287,10,10 lb="3 commits on December 7" tip="3 commits on December 7"
+              cell #year:day:2026-12-08 @975.4,300,10,10 lb="0 commits on December 8" tip="0 commits on December 8"
+              cell #year:day:2026-12-09 @975.4,313,10,10 lb="0 commits on December 9" tip="0 commits on December 9"
+              cell #year:day:2026-12-10 @975.4,326,10,10 lb="3 commits on December 10" tip="3 commits on December 10"
+              cell #year:day:2026-12-11 @975.4,339,10,10 lb="0 commits on December 11" tip="0 commits on December 11"
+              cell #year:day:2026-12-12 @975.4,352,10,10 lb="0 commits on December 12" tip="0 commits on December 12"
+              cell #year:day:2026-12-13 @975.4,365,10,10 lb="0 commits on December 13" tip="0 commits on December 13"
+             generic @988.4,287,10,88
+              cell #year:day:2026-12-14 @988.4,287,10,10 lb="0 commits on December 14" tip="0 commits on December 14"
+              cell #year:day:2026-12-15 @988.4,300,10,10 lb="0 commits on December 15" tip="0 commits on December 15"
+              cell #year:day:2026-12-16 @988.4,313,10,10 lb="3 commits on December 16" tip="3 commits on December 16"
+              cell #year:day:2026-12-17 @988.4,326,10,10 lb="0 commits on December 17" tip="0 commits on December 17"
+              cell #year:day:2026-12-18 @988.4,339,10,10 lb="0 commits on December 18" tip="0 commits on December 18"
+              cell #year:day:2026-12-19 @988.4,352,10,10 lb="0 commits on December 19" tip="0 commits on December 19"
+              cell #year:day:2026-12-20 @988.4,365,10,10 lb="0 commits on December 20" tip="0 commits on December 20"
+             generic @1001.4,287,10,88
+              cell #year:day:2026-12-21 @1001.4,287,10,10 lb="0 commits on December 21" tip="0 commits on December 21"
+              cell #year:day:2026-12-22 @1001.4,300,10,10 lb="3 commits on December 22" tip="3 commits on December 22"
+              cell #year:day:2026-12-23 @1001.4,313,10,10 lb="0 commits on December 23" tip="0 commits on December 23"
+              cell #year:day:2026-12-24 @1001.4,326,10,10 lb="0 commits on December 24" tip="0 commits on December 24"
+              cell #year:day:2026-12-25 @1001.4,339,10,10 lb="3 commits on December 25" tip="3 commits on December 25"
+              cell #year:day:2026-12-26 @1001.4,352,10,10 lb="0 commits on December 26" tip="0 commits on December 26"
+              cell #year:day:2026-12-27 @1001.4,365,10,10 lb="0 commits on December 27" tip="0 commits on December 27"
+             generic @1014.4,287,10,88
+              cell #year:day:2026-12-28 @1014.4,287,10,10 lb="3 commits on December 28" tip="3 commits on December 28"
+              cell #year:day:2026-12-29 @1014.4,300,10,10 lb="0 commits on December 29" tip="0 commits on December 29"
+              cell #year:day:2026-12-30 @1014.4,313,10,10 lb="0 commits on December 30" tip="0 commits on December 30"
+              cell #year:day:2026-12-31 @1014.4,326,10,10 lb="3 commits on December 31" tip="3 commits on December 31"
+              generic @1014.4,339,10,10
+              generic @1014.4,352,10,10
+              generic @1014.4,365,10,10
+         generic @309,383,742,13
+          generic @309,389.5,613.39,0
+          text @926.39,383,23.93,13 t="Less"
+          generic @954.32,384.5,10,10
+          generic @968.32,384.5,10,10
+          generic @982.32,384.5,10,10
+          generic @996.32,384.5,10,10
+          generic @1010.32,384.5,10,10
+          text @1024.32,383,26.68,13 t="More"
+        text #year-note @301,416,115.5,18 t="Chose 2026-03-17"
+      generic #year-card:code @301,446,758,36
+       button #year-card:code:header @301,446,758,36 lb="Code" tab
+        image #year-card:code:header:chevron @313,457,14,14 deco
+        text @335,456,712,16 t="Code"
+       generic #year-card:code:wrap @301,482,758,0

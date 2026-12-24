@@ -1,0 +1,412 @@
+//! A hover group's one light: the chosen item gives its fill up to the item under the pointer
+//! or the keyboard focus, gets it back when the pointer leaves, and none of it runs the view.
+
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use weft_core::{Color, Cx, El, KeyEvent, Rect, Runtime, col, el};
+use weft_gfx::{Cmd, Paint};
+
+const CHOSEN: Color = Color::new(1.0, 0.0, 0.0, 1.0);
+const OVER: Color = Color::new(0.0, 0.0, 1.0, 1.0);
+
+static VIEWS: AtomicUsize = AtomicUsize::new(0);
+
+fn item(key: &str, chosen: bool) -> El<()> {
+    let e = el().key(key).size(100.0, 20.0).hover_fill(OVER).focusable();
+    if chosen {
+        e.fill(CHOSEN).yield_fill(Color::TRANSPARENT)
+    } else {
+        e
+    }
+}
+
+fn view(_: &(), _: &Cx) -> El<()> {
+    VIEWS.fetch_add(1, Ordering::Relaxed);
+    col()
+        .size(300.0, 300.0)
+        .child(
+            col()
+                .key("list")
+                .gap(10.0)
+                .hover_group()
+                .child(item("a", false))
+                .child(item("b", true))
+                .child(item("c", false)),
+        )
+        .child(
+            // A group of its own: its light does not take the first one's.
+            col()
+                .key("other")
+                .hover_group()
+                .child(item("x", true))
+                .child(item("y", false)),
+        )
+}
+
+fn fills(rt: &mut Runtime<()>, color: Color) -> Vec<Rect> {
+    rt.frame()
+        .cmds
+        .iter()
+        .filter_map(|c| match c {
+            Cmd::Rect {
+                rect,
+                paint: Paint::Solid(p),
+                ..
+            } if *p == color => Some(*rect),
+            _ => None,
+        })
+        .collect()
+}
+
+fn centre(rt: &mut Runtime<()>, key: &str) -> (f32, f32) {
+    let r = rt.rect_of(key).expect("laid out");
+    (r.x + r.w / 2.0, r.y + r.h / 2.0)
+}
+
+#[test]
+fn the_light_follows_the_pointer_within_its_group_without_a_view_run() {
+    let mut rt = Runtime::new((), view, (300.0, 300.0), 1.0, false);
+    rt.frame();
+    let (b, x) = (rt.rect_of("b").unwrap(), rt.rect_of("x").unwrap());
+    assert_eq!(
+        fills(&mut rt, CHOSEN),
+        [b, x],
+        "each group's chosen item at rest"
+    );
+
+    let runs = VIEWS.load(Ordering::Relaxed);
+    let (ax, ay) = centre(&mut rt, "a");
+    rt.pointer_move(ax, ay);
+    rt.frame();
+    assert_eq!(
+        fills(&mut rt, CHOSEN),
+        [x],
+        "b gives its fill up; the other group keeps x"
+    );
+    assert_eq!(fills(&mut rt, OVER), [rt.rect_of("a").unwrap()]);
+
+    // Over the gap between a and b, a keeps the light.
+    let a = rt.rect_of("a").unwrap();
+    rt.pointer_move(ax, a.y + a.h + 5.0);
+    rt.frame();
+    assert_eq!(fills(&mut rt, OVER), [a]);
+    assert_eq!(fills(&mut rt, CHOSEN), [x]);
+
+    rt.pointer_move(290.0, 290.0);
+    rt.frame();
+    assert_eq!(
+        fills(&mut rt, CHOSEN),
+        [b, x],
+        "leaving the group gives it back"
+    );
+    assert!(fills(&mut rt, OVER).is_empty());
+    assert_eq!(
+        VIEWS.load(Ordering::Relaxed),
+        runs,
+        "moving the light runs no view"
+    );
+}
+
+#[test]
+fn the_focus_from_the_keyboard_takes_the_light() {
+    let mut rt = Runtime::new((), view, (300.0, 300.0), 1.0, false);
+    rt.frame();
+    rt.key_down(&KeyEvent::new("Tab"));
+    rt.frame();
+    let (a, x) = (rt.rect_of("a").unwrap(), rt.rect_of("x").unwrap());
+    assert_eq!(fills(&mut rt, OVER), [a]);
+    assert_eq!(fills(&mut rt, CHOSEN), [x]);
+    // On the chosen item itself the focus leaves its fill as it is.
+    rt.key_down(&KeyEvent::new("Tab"));
+    rt.frame();
+    let b = rt.rect_of("b").unwrap();
+    assert_eq!(fills(&mut rt, CHOSEN), [b, x]);
+    assert!(fills(&mut rt, OVER).is_empty());
+}
+
+#[test]
+fn a_key_moves_the_light_from_under_a_resting_pointer_and_the_pointer_takes_it_back() {
+    let mut rt = Runtime::new((), view, (300.0, 300.0), 1.0, false);
+    rt.frame();
+    let (cx, cy) = centre(&mut rt, "c");
+    rt.pointer_move(cx, cy);
+    rt.frame();
+    let (a, c, x) = (
+        rt.rect_of("a").unwrap(),
+        rt.rect_of("c").unwrap(),
+        rt.rect_of("x").unwrap(),
+    );
+    assert_eq!(fills(&mut rt, OVER), [c]);
+    rt.key_down(&KeyEvent::new("Tab"));
+    rt.frame();
+    assert_eq!(
+        fills(&mut rt, OVER),
+        [a],
+        "the key's item, not the pointer's, is lit"
+    );
+    // A move that stays on the same item leaves the keyboard's light where it is.
+    rt.pointer_move(cx + 1.0, cy);
+    rt.frame();
+    assert_eq!(fills(&mut rt, OVER), [a]);
+    let (bx, by) = centre(&mut rt, "b");
+    rt.pointer_move(bx, by);
+    rt.frame();
+    let b = rt.rect_of("b").unwrap();
+    assert_eq!(
+        fills(&mut rt, OVER),
+        [b],
+        "the pointer takes the light back"
+    );
+    assert_eq!(fills(&mut rt, CHOSEN), [x]);
+    // The focus from the keyboard does not hold the light once the pointer has moved on.
+    rt.pointer_move(290.0, 290.0);
+    rt.frame();
+    assert_eq!(fills(&mut rt, CHOSEN), [b, x]);
+    assert!(fills(&mut rt, OVER).is_empty());
+}
+
+fn nested(_: &(), _: &Cx) -> El<()> {
+    col().size(300.0, 300.0).child(
+        col()
+            .key("outer")
+            .gap(10.0)
+            .hover_group()
+            .child(item("o", false))
+            .child(
+                col()
+                    .key("inner")
+                    .pad(10.0)
+                    .hover_group()
+                    .child(item("i", false)),
+            )
+            // A tile whose chosen mark sits under its picture.
+            .child(
+                el().key("tile")
+                    .size(100.0, 40.0)
+                    .hover_fill(OVER)
+                    .child(
+                        el().key("mark")
+                            .absolute()
+                            .size(100.0, 40.0)
+                            .fill(CHOSEN)
+                            .yield_fill(Color::TRANSPARENT),
+                    )
+                    .child(el().key("icon").absolute().size(20.0, 20.0)),
+            ),
+    )
+}
+
+#[test]
+fn a_group_inside_a_group_does_not_keep_the_outer_light() {
+    let mut rt = Runtime::new((), nested, (300.0, 300.0), 1.0, false);
+    rt.frame();
+    let (ox, oy) = centre(&mut rt, "o");
+    rt.pointer_move(ox, oy);
+    rt.frame();
+    let o = rt.rect_of("o").unwrap();
+    assert_eq!(fills(&mut rt, OVER), [o]);
+    // Onto the inner group's padding, a gap of the inner group, not of the outer one.
+    let inner = rt.rect_of("inner").unwrap();
+    rt.pointer_move(inner.x + 2.0, inner.y + 2.0);
+    rt.frame();
+    assert!(
+        fills(&mut rt, OVER).is_empty(),
+        "the outer item gives its light up"
+    );
+}
+
+#[test]
+fn a_chosen_mark_inside_the_lit_item_keeps_its_fill() {
+    let mut rt = Runtime::new((), nested, (300.0, 300.0), 1.0, false);
+    rt.frame();
+    let mark = rt.rect_of("mark").unwrap();
+    let icon = rt.rect_of("icon").unwrap();
+    rt.pointer_move(icon.x + 5.0, icon.y + 5.0);
+    rt.frame();
+    assert_eq!(
+        fills(&mut rt, CHOSEN),
+        [mark],
+        "over the picture of the chosen tile"
+    );
+    let (ox, oy) = centre(&mut rt, "o");
+    rt.pointer_move(ox, oy);
+    rt.frame();
+    assert!(
+        fills(&mut rt, CHOSEN).is_empty(),
+        "another item has the light"
+    );
+}
+
+/// A list whose items have a motion; the state says whether one is in a box of its own fill.
+fn moving(covered: &bool, _: &Cx) -> El<bool> {
+    let item = |key: &str| {
+        el().key(key)
+            .size(100.0, 20.0)
+            .hover_fill(OVER)
+            .animate(weft_core::motion::Motion::spring_bouncy(0.1, 0.0))
+    };
+    let third = if *covered {
+        col().fill(Color::WHITE).child(item("c"))
+    } else {
+        item("c")
+    };
+    col().size(300.0, 60.0).hover_group().child(
+        col()
+            .key("rows")
+            .scroll()
+            .h(60.0)
+            .child(item("a"))
+            .child(item("b"))
+            .child(third)
+            .child(item("d"))
+            .child(item("e")),
+    )
+}
+
+fn moving_list(covered: bool) -> Runtime<bool> {
+    let mut rt = Runtime::new(covered, moving, (300.0, 60.0), 1.0, false);
+    rt.frame();
+    rt
+}
+
+/// The one box of the light's hue there is, whatever its alpha.
+fn light(rt: &mut Runtime<bool>) -> Option<Rect> {
+    let mut found = rt.frame().cmds.iter().filter_map(|c| match c {
+        Cmd::Rect {
+            rect,
+            paint: Paint::Solid(p),
+            ..
+        } if p.b == 1.0 && p.a > 0.0 => Some(*rect),
+        _ => None,
+    });
+    let first = found.next();
+    assert_eq!(found.next(), None, "one light, not two");
+    first
+}
+
+fn settle(rt: &mut Runtime<bool>) {
+    for _ in 0..200 {
+        if !rt.is_animating() {
+            return;
+        }
+        rt.advance(1.0 / 120.0);
+        rt.frame();
+    }
+    panic!("the light never comes to rest");
+}
+
+#[test]
+fn the_light_slides_from_one_item_to_the_next() {
+    let mut rt = moving_list(false);
+    rt.pointer_move(50.0, 10.0);
+    settle(&mut rt);
+    assert_eq!(light(&mut rt).map(|r| (r.y, r.h)), Some((0.0, 20.0)));
+    rt.pointer_move(50.0, 50.0);
+    assert_eq!(light(&mut rt).map(|r| r.y), Some(0.0), "it sets out");
+    assert!(rt.is_settling());
+    let mut last = 0.0;
+    for _ in 0..4 {
+        rt.advance(1.0 / 60.0);
+        let y = light(&mut rt).expect("a light on the way").y;
+        assert!(y > last && y <= 40.0, "{last} then {y}");
+        last = y;
+    }
+    // Sent back half way, it turns from where it is.
+    rt.pointer_move(50.0, 10.0);
+    let y = light(&mut rt).expect("a light").y;
+    assert!((y - last).abs() < 0.01, "{last} then {y}");
+    settle(&mut rt);
+    assert_eq!(
+        light(&mut rt),
+        Some(Rect::new(0.0, 0.0, 100.0, 20.0)),
+        "at rest it is the item's own fill"
+    );
+}
+
+#[test]
+fn a_light_that_leaves_half_way_goes_out_where_it_is() {
+    let mut rt = moving_list(false);
+    rt.pointer_move(50.0, 10.0);
+    settle(&mut rt);
+    rt.pointer_move(50.0, 50.0);
+    rt.advance(0.03);
+    light(&mut rt).expect("a light on the way");
+    rt.pointer_leave();
+    settle(&mut rt);
+    assert_eq!(light(&mut rt), None);
+}
+
+#[test]
+fn a_light_does_not_slide_under_what_covers_it() {
+    // The middle one of the items is in a box of its own fill: the light goes over to it as the
+    // fills of the items do.
+    let mut rt = moving_list(true);
+    rt.pointer_move(50.0, 10.0);
+    settle(&mut rt);
+    rt.pointer_move(50.0, 50.0);
+    rt.advance(0.03);
+    let ys: Vec<f32> = rt
+        .frame()
+        .cmds
+        .iter()
+        .filter_map(|c| match c {
+            Cmd::Rect {
+                rect,
+                paint: Paint::Solid(p),
+                ..
+            } if p.b == 1.0 && p.r == 0.0 && p.a > 0.0 => Some(rect.y),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(ys, [0.0, 40.0], "one goes out, the other comes on");
+    settle(&mut rt);
+}
+
+#[test]
+fn rows_that_scroll_under_a_resting_pointer_do_not_drag_the_light() {
+    let mut rt = moving_list(false);
+    rt.pointer_move(50.0, 10.0);
+    settle(&mut rt);
+    rt.wheel(50.0, 10.0, 0.0, 20.0);
+    for _ in 0..3 {
+        let rows: Vec<f32> = rt
+            .frame()
+            .cmds
+            .iter()
+            .filter_map(|c| match c {
+                Cmd::Rect {
+                    rect,
+                    paint: Paint::Solid(p),
+                    ..
+                } if p.b == 1.0 && p.a > 0.0 => Some(rect.y.rem_euclid(20.0)),
+                _ => None,
+            })
+            .collect();
+        assert!(
+            rows.iter().all(|y| *y == rows[0]),
+            "each on a row: {rows:?}"
+        );
+        rt.advance(0.02);
+    }
+    settle(&mut rt);
+}
+
+#[test]
+fn with_reduced_motion_the_light_is_there_at_once() {
+    let mut rt = moving_list(false);
+    rt.set_reduced_motion(true);
+    rt.pointer_move(50.0, 10.0);
+    settle(&mut rt);
+    rt.pointer_move(50.0, 50.0);
+    settle(&mut rt);
+    assert_eq!(light(&mut rt).map(|r| r.y), Some(40.0));
+
+    // Reduced while it slides, it lands.
+    rt.set_reduced_motion(false);
+    rt.pointer_move(50.0, 10.0);
+    rt.advance(0.02);
+    rt.frame();
+    rt.set_reduced_motion(true);
+    settle(&mut rt);
+    assert_eq!(light(&mut rt).map(|r| r.y), Some(0.0));
+}

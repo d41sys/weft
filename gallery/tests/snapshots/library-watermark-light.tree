@@ -1,0 +1,469 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,906
+   navigation #nav @21,133,230,1652 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,610
+     generic #nav:group:layout:body @21,203,230,610
+      link #nav:/layout/flex @21,203,230,32 lb="Flex" tab
+       text @47,211,194,16 t="Flex"
+      link #nav:/layout/grid @21,237,230,32 lb="Grid" tab
+       text @47,245,194,16 t="Grid"
+      link #nav:/layout/split-view @21,271,230,32 lb="SplitView" tab
+       text @47,279,194,16 t="SplitView"
+      link #nav:/layout/section @21,305,230,32 lb="Section" tab
+       text @47,313,194,16 t="Section"
+      link #nav:/layout/page @21,339,230,32 lb="Page" tab
+       text @47,347,194,16 t="Page"
+      link #nav:/layout/aspect-ratio @21,373,230,32 lb="AspectRatio" tab
+       text @47,381,194,16 t="AspectRatio"
+      link #nav:/layout/line @21,407,230,32 lb="Line" tab
+       text @47,415,194,16 t="Line"
+      link #nav:/layout/overflow-list @21,441,230,32 lb="OverflowList" tab
+       text @47,449,194,16 t="OverflowList"
+      link #nav:/layout/grip @21,475,230,32 lb="Grip" tab
+       text @47,483,194,16 t="Grip"
+      link #nav:/layout/card @21,509,230,32 lb="Card" tab
+       text @47,517,194,16 t="Card"
+      link #nav:/layout/accordion @21,543,230,32 lb="Accordion" tab
+       text @47,551,194,16 t="Accordion"
+      link #nav:/layout/collapsible @21,577,230,32 lb="Collapsible" tab
+       text @47,585,194,16 t="Collapsible"
+      link #nav:/layout/drilldown-panel @21,611,230,32 lb="DrilldownPanel" tab
+       text @47,619,194,16 t="DrilldownPanel"
+      link #nav:/layout/background @21,645,230,32 lb="Background" tab
+       text @47,653,194,16 t="Background"
+      link #nav:/layout/fade @21,679,230,32 lb="Fade" tab
+       text @47,687,194,16 t="Fade"
+      link #nav:/layout/mask @21,713,230,32 lb="Mask" tab
+       text @47,721,194,16 t="Mask"
+      link #nav:/layout/watermark @21,747,230,32 lb="Watermark" tab
+       text @47,755,194,16 t="Watermark"
+      link #nav:/layout/corner-ribbon @21,781,230,32 lb="CornerRibbon" tab
+       text @47,789,194,16 t="CornerRibbon"
+    button #nav:group:text @21,815,230,32 lb="Text & numbers" tab
+     text @31,823,188,16 t="Text & numbers"
+     image @227,824,14,14 deco
+    generic #nav:group:text:wrap @21,849,230,0
+    button #nav:group:animated-text @21,851,230,32 lb="Animated text" tab
+     text @31,859,188,16 t="Animated text"
+     image @227,860,14,14 deco
+    generic #nav:group:animated-text:wrap @21,885,230,0
+    button #nav:group:buttons @21,887,230,32 lb="Buttons" tab
+     text @31,895,188,16 t="Buttons"
+     image @227,896,14,14 deco
+    generic #nav:group:buttons:wrap @21,921,230,0
+    button #nav:group:navigation @21,923,230,32 lb="Navigation" tab
+     text @31,931,188,16 t="Navigation"
+     image @227,932,14,14 deco
+    generic #nav:group:navigation:wrap @21,957,230,0
+    button #nav:group:overlays @21,959,230,32 lb="Menus & overlays" tab
+     text @31,967,188,16 t="Menus & overlays"
+     image @227,968,14,14 deco
+    generic #nav:group:overlays:wrap @21,993,230,0
+    button #nav:group:status @21,995,230,32 lb="Status & feedback" tab
+     text @31,1003,188,16 t="Status & feedback"
+     image @227,1004,14,14 deco
+    generic #nav:group:status:wrap @21,1029,230,0
+    button #nav:group:text-fields @21,1031,230,32 lb="Forms & text fields" tab
+     text @31,1039,188,16 t="Forms & text fields"
+     image @227,1040,14,14 deco
+    generic #nav:group:text-fields:wrap @21,1065,230,0
+    button #nav:group:choices @21,1067,230,32 lb="Choices" tab
+     text @31,1075,188,16 t="Choices"
+     image @227,1076,14,14 deco
+    generic #nav:group:choices:wrap @21,1101,230,0
+    button #nav:group:dates @21,1103,230,32 lb="Dates & time" tab
+     text @31,1111,188,16 t="Dates & time"
+     image @227,1112,14,14 deco
+    generic #nav:group:dates:wrap @21,1137,230,0
+    button #nav:group:sliders @21,1139,230,32 lb="Sliders & dials" tab
+     text @31,1147,188,16 t="Sliders & dials"
+     image @227,1148,14,14 deco
+    generic #nav:group:sliders:wrap @21,1173,230,0
+    button #nav:group:colour @21,1175,230,32 lb="Colour" tab
+     text @31,1183,188,16 t="Colour"
+     image @227,1184,14,14 deco
+    generic #nav:group:colour:wrap @21,1209,230,0
+    button #nav:group:lists @21,1211,230,32 lb="Lists & tables" tab
+     text @31,1219,188,16 t="Lists & tables"
+     image @227,1220,14,14 deco
+    generic #nav:group:lists:wrap @21,1245,230,0
+    button #nav:group:figures @21,1247,230,32 lb="Figures & meters" tab
+     text @31,1255,188,16 t="Figures & meters"
+     image @227,1256,14,14 deco
+    generic #nav:group:figures:wrap @21,1281,230,0
+    button #nav:group:charts @21,1283,230,32 lb="Charts" tab
+     text @31,1291,188,16 t="Charts"
+     image @227,1292,14,14 deco
+    generic #nav:group:charts:wrap @21,1317,230,0
+    button #nav:group:media @21,1319,230,32 lb="Media & files" tab
+     text @31,1327,188,16 t="Media & files"
+     image @227,1328,14,14 deco
+    generic #nav:group:media:wrap @21,1353,230,0
+    button #nav:group:people @21,1355,230,32 lb="People & social" tab
+     text @31,1363,188,16 t="People & social"
+     image @227,1364,14,14 deco
+    generic #nav:group:people:wrap @21,1389,230,0
+    button #nav:group:chat-ai @21,1391,230,32 lb="Chat & AI" tab
+     text @31,1399,188,16 t="Chat & AI"
+     image @227,1400,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1425,230,0
+    button #nav:group:developer @21,1427,230,32 lb="Developer tools" tab
+     text @31,1435,188,16 t="Developer tools"
+     image @227,1436,14,14 deco
+    generic #nav:group:developer:wrap @21,1461,230,0
+    button #nav:group:editors @21,1463,230,32 lb="Editors & maps" tab
+     text @31,1471,188,16 t="Editors & maps"
+     image @227,1472,14,14 deco
+    generic #nav:group:editors:wrap @21,1497,230,0
+    button #nav:group:commerce @21,1499,230,32 lb="Commerce" tab
+     text @31,1507,188,16 t="Commerce"
+     image @227,1508,14,14 deco
+    generic #nav:group:commerce:wrap @21,1533,230,0
+    button #nav:group:page-sections @21,1535,230,32 lb="Page sections" tab
+     text @31,1543,188,16 t="Page sections"
+     image @227,1544,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1569,230,0
+    button #nav:group:app-screens @21,1571,230,32 lb="App screens" tab
+     text @31,1579,188,16 t="App screens"
+     image @227,1580,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1605,230,0
+    button #nav:group:devices @21,1607,230,32 lb="Devices" tab
+     text @31,1615,188,16 t="Devices"
+     image @227,1616,14,14 deco
+    generic #nav:group:devices:wrap @21,1641,230,0
+    button #nav:group:scrolling @21,1643,230,32 lb="Scrolling" tab
+     text @31,1651,188,16 t="Scrolling"
+     image @227,1652,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1677,230,0
+    button #nav:group:motion @21,1679,230,32 lb="Motion & 3D" tab
+     text @31,1687,188,16 t="Motion & 3D"
+     image @227,1688,14,14 deco
+    generic #nav:group:motion:wrap @21,1713,230,0
+    button #nav:group:effects @21,1715,230,32 lb="Effects" tab
+     text @31,1723,188,16 t="Effects"
+     image @227,1724,14,14 deco
+    generic #nav:group:effects:wrap @21,1749,230,0
+    button #nav:group:engine @21,1751,230,32 lb="Engine" tab
+     text @31,1759,188,16 t="Engine"
+     image @227,1760,14,14 deco
+    generic #nav:group:engine:wrap @21,1785,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Layout / Watermark"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,476
+    generic #page-watermark @280,68,800,460
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Watermark"
+      text @280,110,800,22 t="Words laid faintly across a box."
+      generic @280,140,800,20
+       generic @280,140,54.14,20
+        text @289,143.5,36.14,13 t="Layout"
+       text @342.14,142,129.2,16 t="weft_kit::Watermark"
+     generic #watermark-main @280,184,800,344
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A page marked as a draft"
+       text @301,229,758,18 t="The words lie over the content and take no presses."
+      generic @301,259,758,200
+       generic #draft @301,259,758,200
+        generic #draft-page @301,259,758,200
+         text @318,276,724,16 t="Quarterly review"
+         text @318,300,724,26 t="Visits rose by a tenth over the winter, mostly on Saturdays. The reading room was full on nine days, and the queue at the desk was longest between noon and two."
+        generic @301,259,758,200
+         generic @-499.08,-678.68,2358.15,2075.35
+          generic @-59.47,-532.76,861.51,396.75
+           text @-59.47,-172.91,53.28,36.9 t="DRAFT"
+           text @30.34,-212.89,53.28,36.9 t="DRAFT"
+           text @120.14,-252.87,53.28,36.9 t="DRAFT"
+           text @209.94,-292.86,53.28,36.9 t="DRAFT"
+           text @299.75,-332.84,53.28,36.9 t="DRAFT"
+           text @389.55,-372.82,53.28,36.9 t="DRAFT"
+           text @479.36,-412.81,53.28,36.9 t="DRAFT"
+           text @569.16,-452.79,53.28,36.9 t="DRAFT"
+           text @658.96,-492.77,53.28,36.9 t="DRAFT"
+           text @748.77,-532.76,53.28,36.9 t="DRAFT"
+          generic @11.23,-491.99,861.51,396.75
+           text @11.23,-132.14,53.28,36.9 t="DRAFT"
+           text @101.03,-172.12,53.28,36.9 t="DRAFT"
+           text @190.83,-212.1,53.28,36.9 t="DRAFT"
+           text @280.64,-252.09,53.28,36.9 t="DRAFT"
+           text @370.44,-292.07,53.28,36.9 t="DRAFT"
+           text @460.25,-332.05,53.28,36.9 t="DRAFT"
+           text @550.05,-372.04,53.28,36.9 t="DRAFT"
+           text @639.85,-412.02,53.28,36.9 t="DRAFT"
+           text @729.66,-452,53.28,36.9 t="DRAFT"
+           text @819.46,-491.99,53.28,36.9 t="DRAFT"
+          generic @-5.78,-412.17,861.51,396.75
+           text @-5.78,-52.32,53.28,36.9 t="DRAFT"
+           text @84.02,-92.3,53.28,36.9 t="DRAFT"
+           text @173.83,-132.29,53.28,36.9 t="DRAFT"
+           text @263.63,-172.27,53.28,36.9 t="DRAFT"
+           text @353.44,-212.25,53.28,36.9 t="DRAFT"
+           text @443.24,-252.24,53.28,36.9 t="DRAFT"
+           text @533.04,-292.22,53.28,36.9 t="DRAFT"
+           text @622.85,-332.2,53.28,36.9 t="DRAFT"
+           text @712.65,-372.19,53.28,36.9 t="DRAFT"
+           text @802.46,-412.17,53.28,36.9 t="DRAFT"
+          generic @64.92,-371.4,861.51,396.75
+           text @64.92,-11.55,53.28,36.9 t="DRAFT"
+           text @154.72,-51.53,53.28,36.9 t="DRAFT"
+           text @244.52,-91.52,53.28,36.9 t="DRAFT"
+           text @334.33,-131.5,53.28,36.9 t="DRAFT"
+           text @424.13,-171.48,53.28,36.9 t="DRAFT"
+           text @513.94,-211.47,53.28,36.9 t="DRAFT"
+           text @603.74,-251.45,53.28,36.9 t="DRAFT"
+           text @693.54,-291.43,53.28,36.9 t="DRAFT"
+           text @783.35,-331.42,53.28,36.9 t="DRAFT"
+           text @873.15,-371.4,53.28,36.9 t="DRAFT"
+          generic @47.91,-291.58,861.51,396.75
+           text @47.91,68.27,53.28,36.9 t="DRAFT"
+           text @137.71,28.28,53.28,36.9 t="DRAFT"
+           text @227.52,-11.7,53.28,36.9 t="DRAFT"
+           text @317.32,-51.68,53.28,36.9 t="DRAFT"
+           text @407.13,-91.67,53.28,36.9 t="DRAFT"
+           text @496.93,-131.65,53.28,36.9 t="DRAFT"
+           text @586.73,-171.63,53.28,36.9 t="DRAFT"
+           text @676.54,-211.62,53.28,36.9 t="DRAFT"
+           text @766.34,-251.6,53.28,36.9 t="DRAFT"
+           text @856.15,-291.58,53.28,36.9 t="DRAFT"
+          generic @118.6,-250.81,861.51,396.75
+           text @118.6,109.04,53.28,36.9 t="DRAFT"
+           text @208.41,69.06,53.28,36.9 t="DRAFT"
+           text @298.21,29.07,53.28,36.9 t="DRAFT"
+           text @388.02,-10.91,53.28,36.9 t="DRAFT"
+           text @477.82,-50.89,53.28,36.9 t="DRAFT"
+           text @567.62,-90.88,53.28,36.9 t="DRAFT"
+           text @657.43,-130.86,53.28,36.9 t="DRAFT"
+           text @747.23,-170.84,53.28,36.9 t="DRAFT"
+           text @837.04,-210.83,53.28,36.9 t="DRAFT"
+           text @926.84,-250.81,53.28,36.9 t="DRAFT"
+          generic @101.6,-170.99,861.51,396.75
+           text @101.6,188.86,53.28,36.9 t="DRAFT"
+           text @191.4,148.87,53.28,36.9 t="DRAFT"
+           text @281.21,108.89,53.28,36.9 t="DRAFT"
+           text @371.01,68.91,53.28,36.9 t="DRAFT"
+           text @460.82,28.92,53.28,36.9 t="DRAFT"
+           text @550.62,-11.06,53.28,36.9 t="DRAFT"
+           text @640.42,-51.04,53.28,36.9 t="DRAFT"
+           text @730.23,-91.03,53.28,36.9 t="DRAFT"
+           text @820.03,-131.01,53.28,36.9 t="DRAFT"
+           text @909.84,-170.99,53.28,36.9 t="DRAFT"
+          generic @172.29,-130.22,861.51,396.75
+           text @172.29,229.63,53.28,36.9 t="DRAFT"
+           text @262.1,189.64,53.28,36.9 t="DRAFT"
+           text @351.9,149.66,53.28,36.9 t="DRAFT"
+           text @441.71,109.68,53.28,36.9 t="DRAFT"
+           text @531.51,69.69,53.28,36.9 t="DRAFT"
+           text @621.31,29.71,53.28,36.9 t="DRAFT"
+           text @711.12,-10.27,53.28,36.9 t="DRAFT"
+           text @800.92,-50.26,53.28,36.9 t="DRAFT"
+           text @890.73,-90.24,53.28,36.9 t="DRAFT"
+           text @980.53,-130.22,53.28,36.9 t="DRAFT"
+          generic @155.29,-50.41,861.51,396.75
+           text @155.29,309.44,53.28,36.9 t="DRAFT"
+           text @245.09,269.46,53.28,36.9 t="DRAFT"
+           text @334.9,229.48,53.28,36.9 t="DRAFT"
+           text @424.7,189.49,53.28,36.9 t="DRAFT"
+           text @514.5,149.51,53.28,36.9 t="DRAFT"
+           text @604.31,109.53,53.28,36.9 t="DRAFT"
+           text @694.11,69.54,53.28,36.9 t="DRAFT"
+           text @783.92,29.56,53.28,36.9 t="DRAFT"
+           text @873.72,-10.42,53.28,36.9 t="DRAFT"
+           text @963.52,-50.41,53.28,36.9 t="DRAFT"
+          generic @225.98,-9.64,861.51,396.75
+           text @225.98,350.21,53.28,36.9 t="DRAFT"
+           text @315.79,310.23,53.28,36.9 t="DRAFT"
+           text @405.59,270.25,53.28,36.9 t="DRAFT"
+           text @495.4,230.26,53.28,36.9 t="DRAFT"
+           text @585.2,190.28,53.28,36.9 t="DRAFT"
+           text @675,150.3,53.28,36.9 t="DRAFT"
+           text @764.81,110.31,53.28,36.9 t="DRAFT"
+           text @854.61,70.33,53.28,36.9 t="DRAFT"
+           text @944.42,30.35,53.28,36.9 t="DRAFT"
+           text @1034.22,-9.64,53.28,36.9 t="DRAFT"
+          generic @208.98,70.18,861.51,396.75
+           text @208.98,430.03,53.28,36.9 t="DRAFT"
+           text @298.78,390.05,53.28,36.9 t="DRAFT"
+           text @388.59,350.07,53.28,36.9 t="DRAFT"
+           text @478.39,310.08,53.28,36.9 t="DRAFT"
+           text @568.19,270.1,53.28,36.9 t="DRAFT"
+           text @658,230.12,53.28,36.9 t="DRAFT"
+           text @747.8,190.13,53.28,36.9 t="DRAFT"
+           text @837.61,150.15,53.28,36.9 t="DRAFT"
+           text @927.41,110.17,53.28,36.9 t="DRAFT"
+           text @1017.21,70.18,53.28,36.9 t="DRAFT"
+          generic @279.67,110.95,861.51,396.75
+           text @279.67,470.8,53.28,36.9 t="DRAFT"
+           text @369.48,430.82,53.28,36.9 t="DRAFT"
+           text @459.28,390.84,53.28,36.9 t="DRAFT"
+           text @549.08,350.85,53.28,36.9 t="DRAFT"
+           text @638.89,310.87,53.28,36.9 t="DRAFT"
+           text @728.69,270.89,53.28,36.9 t="DRAFT"
+           text @818.5,230.9,53.28,36.9 t="DRAFT"
+           text @908.3,190.92,53.28,36.9 t="DRAFT"
+           text @998.1,150.94,53.28,36.9 t="DRAFT"
+           text @1087.91,110.95,53.28,36.9 t="DRAFT"
+          generic @262.67,190.77,861.51,396.75
+           text @262.67,550.62,53.28,36.9 t="DRAFT"
+           text @352.47,510.64,53.28,36.9 t="DRAFT"
+           text @442.27,470.65,53.28,36.9 t="DRAFT"
+           text @532.08,430.67,53.28,36.9 t="DRAFT"
+           text @621.88,390.69,53.28,36.9 t="DRAFT"
+           text @711.69,350.7,53.28,36.9 t="DRAFT"
+           text @801.49,310.72,53.28,36.9 t="DRAFT"
+           text @891.29,270.74,53.28,36.9 t="DRAFT"
+           text @981.1,230.75,53.28,36.9 t="DRAFT"
+           text @1070.9,190.77,53.28,36.9 t="DRAFT"
+          generic @333.36,231.54,861.51,396.75
+           text @333.36,591.39,53.28,36.9 t="DRAFT"
+           text @423.17,551.41,53.28,36.9 t="DRAFT"
+           text @512.97,511.42,53.28,36.9 t="DRAFT"
+           text @602.77,471.44,53.28,36.9 t="DRAFT"
+           text @692.58,431.46,53.28,36.9 t="DRAFT"
+           text @782.38,391.47,53.28,36.9 t="DRAFT"
+           text @872.19,351.49,53.28,36.9 t="DRAFT"
+           text @961.99,311.51,53.28,36.9 t="DRAFT"
+           text @1051.79,271.52,53.28,36.9 t="DRAFT"
+           text @1141.6,231.54,53.28,36.9 t="DRAFT"
+          generic @316.36,311.36,861.51,396.75
+           text @316.36,671.21,53.28,36.9 t="DRAFT"
+           text @406.16,631.22,53.28,36.9 t="DRAFT"
+           text @495.96,591.24,53.28,36.9 t="DRAFT"
+           text @585.77,551.26,53.28,36.9 t="DRAFT"
+           text @675.57,511.27,53.28,36.9 t="DRAFT"
+           text @765.38,471.29,53.28,36.9 t="DRAFT"
+           text @855.18,431.31,53.28,36.9 t="DRAFT"
+           text @944.98,391.32,53.28,36.9 t="DRAFT"
+           text @1034.79,351.34,53.28,36.9 t="DRAFT"
+           text @1124.59,311.36,53.28,36.9 t="DRAFT"
+          generic @387.05,352.13,861.51,396.75
+           text @387.05,711.98,53.28,36.9 t="DRAFT"
+           text @476.85,672,53.28,36.9 t="DRAFT"
+           text @566.66,632.01,53.28,36.9 t="DRAFT"
+           text @656.46,592.03,53.28,36.9 t="DRAFT"
+           text @746.27,552.05,53.28,36.9 t="DRAFT"
+           text @836.07,512.06,53.28,36.9 t="DRAFT"
+           text @925.87,472.08,53.28,36.9 t="DRAFT"
+           text @1015.68,432.1,53.28,36.9 t="DRAFT"
+           text @1105.48,392.11,53.28,36.9 t="DRAFT"
+           text @1195.29,352.13,53.28,36.9 t="DRAFT"
+          generic @370.05,431.95,861.51,396.75
+           text @370.05,791.8,53.28,36.9 t="DRAFT"
+           text @459.85,751.81,53.28,36.9 t="DRAFT"
+           text @549.65,711.83,53.28,36.9 t="DRAFT"
+           text @639.46,671.85,53.28,36.9 t="DRAFT"
+           text @729.26,631.86,53.28,36.9 t="DRAFT"
+           text @819.07,591.88,53.28,36.9 t="DRAFT"
+           text @908.87,551.9,53.28,36.9 t="DRAFT"
+           text @998.67,511.91,53.28,36.9 t="DRAFT"
+           text @1088.48,471.93,53.28,36.9 t="DRAFT"
+           text @1178.28,431.95,53.28,36.9 t="DRAFT"
+          generic @440.74,472.72,861.51,396.75
+           text @440.74,832.57,53.28,36.9 t="DRAFT"
+           text @530.54,792.58,53.28,36.9 t="DRAFT"
+           text @620.35,752.6,53.28,36.9 t="DRAFT"
+           text @710.15,712.62,53.28,36.9 t="DRAFT"
+           text @799.96,672.63,53.28,36.9 t="DRAFT"
+           text @889.76,632.65,53.28,36.9 t="DRAFT"
+           text @979.56,592.67,53.28,36.9 t="DRAFT"
+           text @1069.37,552.68,53.28,36.9 t="DRAFT"
+           text @1159.17,512.7,53.28,36.9 t="DRAFT"
+           text @1248.98,472.72,53.28,36.9 t="DRAFT"
+          generic @423.73,552.53,861.51,396.75
+           text @423.73,912.38,53.28,36.9 t="DRAFT"
+           text @513.54,872.4,53.28,36.9 t="DRAFT"
+           text @603.34,832.42,53.28,36.9 t="DRAFT"
+           text @693.15,792.43,53.28,36.9 t="DRAFT"
+           text @782.95,752.45,53.28,36.9 t="DRAFT"
+           text @872.75,712.47,53.28,36.9 t="DRAFT"
+           text @962.56,672.48,53.28,36.9 t="DRAFT"
+           text @1052.36,632.5,53.28,36.9 t="DRAFT"
+           text @1142.17,592.52,53.28,36.9 t="DRAFT"
+           text @1231.97,552.53,53.27,36.9 t="DRAFT"
+          generic @494.43,593.3,861.51,396.75
+           text @494.43,953.15,53.28,36.9 t="DRAFT"
+           text @584.23,913.17,53.28,36.9 t="DRAFT"
+           text @674.04,873.19,53.28,36.9 t="DRAFT"
+           text @763.84,833.2,53.28,36.9 t="DRAFT"
+           text @853.65,793.22,53.28,36.9 t="DRAFT"
+           text @943.45,753.24,53.28,36.9 t="DRAFT"
+           text @1033.25,713.25,53.28,36.9 t="DRAFT"
+           text @1123.06,673.27,53.28,36.9 t="DRAFT"
+           text @1212.86,633.29,53.28,36.9 t="DRAFT"
+           text @1302.67,593.3,53.28,36.9 t="DRAFT"
+          generic @477.42,673.12,861.51,396.75
+           text @477.42,1032.97,53.28,36.9 t="DRAFT"
+           text @567.23,992.99,53.28,36.9 t="DRAFT"
+           text @657.03,953.01,53.28,36.9 t="DRAFT"
+           text @746.84,913.02,53.28,36.9 t="DRAFT"
+           text @836.64,873.04,53.28,36.9 t="DRAFT"
+           text @926.44,833.06,53.28,36.9 t="DRAFT"
+           text @1016.25,793.07,53.28,36.9 t="DRAFT"
+           text @1106.05,753.09,53.28,36.9 t="DRAFT"
+           text @1195.86,713.11,53.28,36.9 t="DRAFT"
+           text @1285.66,673.12,53.28,36.9 t="DRAFT"
+          generic @548.12,713.89,861.51,396.75
+           text @548.12,1073.74,53.28,36.9 t="DRAFT"
+           text @637.92,1033.76,53.28,36.9 t="DRAFT"
+           text @727.73,993.78,53.28,36.9 t="DRAFT"
+           text @817.53,953.79,53.28,36.9 t="DRAFT"
+           text @907.33,913.81,53.28,36.9 t="DRAFT"
+           text @997.14,873.83,53.28,36.9 t="DRAFT"
+           text @1086.94,833.84,53.28,36.9 t="DRAFT"
+           text @1176.75,793.86,53.28,36.9 t="DRAFT"
+           text @1266.55,753.88,53.28,36.9 t="DRAFT"
+           text @1356.35,713.89,53.28,36.9 t="DRAFT"
+          generic @531.11,793.71,861.51,396.75
+           text @531.11,1153.56,53.28,36.9 t="DRAFT"
+           text @620.92,1113.58,53.28,36.9 t="DRAFT"
+           text @710.72,1073.59,53.28,36.9 t="DRAFT"
+           text @800.52,1033.61,53.28,36.9 t="DRAFT"
+           text @890.33,993.63,53.28,36.9 t="DRAFT"
+           text @980.13,953.64,53.28,36.9 t="DRAFT"
+           text @1069.94,913.66,53.28,36.9 t="DRAFT"
+           text @1159.74,873.68,53.28,36.9 t="DRAFT"
+           text @1249.55,833.69,53.27,36.9 t="DRAFT"
+           text @1339.35,793.71,53.28,36.9 t="DRAFT"
+          generic @601.81,834.48,861.51,396.75
+           text @601.81,1194.33,53.28,36.9 t="DRAFT"
+           text @691.61,1154.35,53.28,36.9 t="DRAFT"
+           text @781.42,1114.36,53.28,36.9 t="DRAFT"
+           text @871.22,1074.38,53.28,36.9 t="DRAFT"
+           text @961.02,1034.4,53.28,36.9 t="DRAFT"
+           text @1050.83,994.41,53.28,36.9 t="DRAFT"
+           text @1140.63,954.43,53.28,36.9 t="DRAFT"
+           text @1230.44,914.45,53.28,36.9 t="DRAFT"
+           text @1320.24,874.46,53.28,36.9 t="DRAFT"
+           text @1410.04,834.48,53.28,36.9 t="DRAFT"
+      generic #watermark-main:code @301,471,758,36
+       button #watermark-main:code:header @301,471,758,36 lb="Code" tab
+        image #watermark-main:code:header:chevron @313,482,14,14 deco
+        text @335,481,712,16 t="Code"
+       generic #watermark-main:code:wrap @301,507,758,0

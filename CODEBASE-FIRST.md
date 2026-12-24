@@ -57,10 +57,20 @@ Regenerating a golden records whatever the code does now, right or wrong. So:
 
 A test that pins a private value (one colour, one constant) is rewritten to assert the behaviour instead. `core/tests/menu_items.rs` asserts that the focus fill leaves the first item and the danger tint appears on the last, not which grey the fill is.
 
+## Design rules
+
+`every_component_keeps_the_design_rules` (`gallery/src/looks.rs`, part of `make test`) opens every page of the gallery and the popups its buttons open, and measures what is drawn:
+
+1. A button at the end or the start of a row is as far from that side as from the top and the bottom.
+2. The line of an empty tick box stands 3:1 from what it is on.
+3. A text that is cut has a tooltip that says all of it (`El::tooltip_when_cut`).
+
+A new component is held to them by having a page. When the test fails, fix the component. `MEANT` in that file is for what is right as it is: the element, the one rule it may break, and the reason; a line there that is no longer needed fails the test too. It sees the light theme at 1100 by 900 and the states a page shows; look at the rest yourself.
+
 ## When the gate is already red
 
 1. Prove the failure was there before your change: read the CI log of the same commit (`gh run list --commit <sha>`), or run a clean worktree. Without that evidence, treat it as yours.
-2. Get the whole picture before fixing: `cargo test --workspace --locked --no-fail-fast`. The default run stops at the first failing binary.
+2. Get the whole picture before fixing, once: `cargo test --workspace --locked --no-fail-fast`. The default run stops at the first failing binary. Keep its output, then rerun only the tests that failed (`cargo test -p <crate> <name>`) until they pass.
 3. A yanked or vulnerable crate turns the gate red with no change to the code. Update only those crates (`cargo update -p <crate>`), in a commit of its own.
 4. A risk that is accepted is written in `deny.toml` with its reason, and approved by the owner. A whole class of checks is never switched off.
 5. `No space left on device` says nothing about the code. Free the space, discard that run, and run again.
@@ -85,4 +95,4 @@ A test that pins a private value (one colour, one constant) is rewritten to asse
 2. Property tests for the Markdown, SVG, picture and clipboard decoders: no panic, and output within the stated bounds, for any input.
 3. Run the fuzz targets on a schedule in CI.
 4. A check that every `unsafe` block has a `// SAFETY:` comment, so that rule leaves `AGENTS.md`.
-5. Before a job for another system comes back: make its build compile (`weft-gfx` for the web, `weft-platform` for iOS, `weft-mobile` for Android), and regenerate the `portable/` goldens by the procedure above. `README.md` says the portable text engine runs on macOS with the `portable` feature, and `core/src/script.rs` requires `WEFT_FONTS=bundled` for its goldens; this has not been tried.
+5. Before a job for another system comes back: make its build compile (`weft-gfx` for the web, `weft-platform` for iOS, `weft-mobile` for Android), and regenerate the `portable/` goldens of the other crates by the procedure above. Those of the gallery are current; they are made on a Mac with `cargo build -p weft-gallery -p weft-text --features weft-text/portable`, then each script run in `gallery/` with `WEFT_FONTS=bundled WEFT_NO_GPU=1 WEFT_UPDATE_SNAPSHOTS=1`.

@@ -38,6 +38,12 @@ impl InputSize {
         }
     }
 
+    /// [`InputSize::height`], higher where large text needs it: the buttons inside grow with
+    /// their words, and the [`Inset`] round them stays.
+    pub(crate) fn resolved_height(self, t: &Theme) -> f32 {
+        self.action().resolved_height(t) + 2.0 * Inset::GAP
+    }
+
     /// The size of the buttons inside a field of this size: as high as the field less the
     /// [`Inset::GAP`] above and below, so they sit at the kit's one inset.
     pub fn action(self) -> ButtonSize {
@@ -59,9 +65,9 @@ impl InputSize {
     /// A picture inside a field of this size, in a box of [`InputSize::action`] that the
     /// field sets at its [`Inset`], as it does a button: a leading icon, a trailing one, the
     /// chevron of a list.
-    pub(crate) fn adornment<S: 'static>(self, glyph: Builtin, color: Color) -> El<S> {
+    pub(crate) fn adornment<S: 'static>(self, t: &Theme, glyph: Builtin, color: Color) -> El<S> {
         let action = self.action();
-        let side = action.height();
+        let side = action.resolved_height(t);
         row()
             .size(side, side)
             .shrink(0.0)
@@ -72,9 +78,9 @@ impl InputSize {
 
     /// How far in from its [`adornment`](Self::adornment)'s box the picture sits: a box at
     /// the [`Inset`] puts its picture this much further from the frame's edge.
-    pub(crate) fn picture_margin(self) -> f32 {
+    pub(crate) fn picture_margin(self, t: &Theme) -> f32 {
         let action = self.action();
-        (action.height() - action.glyph()) / 2.0
+        (action.resolved_height(t) - action.glyph()) / 2.0
     }
 
     /// The size of the typed text in a field of this size.
@@ -257,8 +263,8 @@ impl<S: 'static> InputShell<S> {
 
     /// What is typed is a row of segments, each a box drawn round its digits at the
     /// [`Inset`]. A picture is as far from the nearest segment's box as from the frame's edge;
-    /// with no picture, the first digits start where a plain field's text does, and the last box
-    /// sits at the inset at the end, like a button.
+    /// with no picture, the first box and the last sit at the inset from their ends, as they do
+    /// from the top and the bottom.
     pub fn segments(mut self) -> Self {
         self.text_inset = Inset::GAP;
         self.segments = true;
@@ -355,14 +361,14 @@ impl<S: 'static> InputShell<S> {
         } else {
             c.raised
         };
-        let h = self.size.height();
-        let nest = Inset::of(t);
+        let h = self.size.resolved_height(t);
+        let nest = Inset::control(t, !self.multiline);
         // What is typed draws its text where a plain text field does.
         let pad_x = (self.size.pad_x() + FIELD_TEXT_INSET - self.text_inset).max(0.0);
         let starts_nested = self.leading.is_some();
         let ends_nested = !self.trailing.is_empty() || self.chevron;
-        let end = if self.segments { nest.pad(1.0) } else { pad_x };
-        let (pad_start, pad_end) = self.pad.unwrap_or((pad_x, end));
+        let pad_x = if self.segments { nest.pad(1.0) } else { pad_x };
+        let (pad_start, pad_end) = self.pad.unwrap_or((pad_x, pad_x));
         // An adornment sits at the inset whatever room the field asks for, and what is typed
         // draws as far from the picture in it as the picture is from the frame's edge.
         let pad_start = if starts_nested {
@@ -402,7 +408,7 @@ impl<S: 'static> InputShell<S> {
             if let Some(leading) = self.leading {
                 inner = inner.child(match leading {
                     Leading::Icon(glyph) => {
-                        let mut picture = self.size.adornment(glyph, c.text_muted);
+                        let mut picture = self.size.adornment(t, glyph, c.text_muted);
                         if let Some(k) = &self.key {
                             picture = picture.key(format!("{}:leading", k.as_str()));
                         }
@@ -433,7 +439,7 @@ impl<S: 'static> InputShell<S> {
             .map(|button| button.radius(nest.radius))
             .collect();
         if self.chevron {
-            let mut chevron = self.size.adornment(Builtin::ChevronDown, c.text_muted);
+            let mut chevron = self.size.adornment(t, Builtin::ChevronDown, c.text_muted);
             if let Some(k) = &self.key {
                 chevron = chevron.key(format!("{}:chevron", k.as_str()));
             }

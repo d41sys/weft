@@ -1,0 +1,299 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1210
+   navigation #nav @21,133,230,1956 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
+     image @227,682,14,14 deco
+    generic #nav:group:charts:wrap @21,707,230,0
+    button #nav:group:media @21,709,230,32 lb="Media & files" tab
+     text @31,717,188,16 t="Media & files"
+     image @227,718,14,14 deco
+    generic #nav:group:media:wrap @21,743,230,0
+    button #nav:group:people @21,745,230,32 lb="People & social" tab
+     text @31,753,188,16 t="People & social"
+     image @227,754,14,14 deco
+    generic #nav:group:people:wrap @21,779,230,0
+    button #nav:group:chat-ai @21,781,230,32 lb="Chat & AI" tab
+     text @31,789,188,16 t="Chat & AI"
+     image @227,790,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,815,230,0
+    button #nav:group:developer @21,817,230,32 lb="Developer tools" tab
+     text @31,825,188,16 t="Developer tools"
+     image @227,826,14,14 deco
+    generic #nav:group:developer:wrap @21,851,230,440
+     generic #nav:group:developer:body @21,851,230,440
+      link #nav:/developer/code-block @21,851,230,32 lb="CodeBlock" tab
+       text @47,859,194,16 t="CodeBlock"
+      link #nav:/developer/code-editor @21,885,230,32 lb="CodeEditor" tab
+       text @47,893,194,16 t="CodeEditor"
+      link #nav:/developer/terminal @21,919,230,32 lb="Terminal" tab
+       text @47,927,194,16 t="Terminal"
+      link #nav:/developer/diff @21,953,230,32 lb="Diff" tab
+       text @47,961,194,16 t="Diff"
+      link #nav:/developer/diff-summary @21,987,230,32 lb="DiffSummary" tab
+       text @47,995,194,16 t="DiffSummary"
+      link #nav:/developer/json-viewer @21,1021,230,32 lb="JsonViewer" tab
+       text @47,1029,194,16 t="JsonViewer"
+      link #nav:/developer/log-viewer @21,1055,230,32 lb="LogViewer" tab
+       text @47,1063,194,16 t="LogViewer"
+      link #nav:/developer/trace-waterfall @21,1089,230,32 lb="TraceWaterfall" tab
+       text @47,1097,194,16 t="TraceWaterfall"
+      link #nav:/developer/test-results-panel @21,1123,230,32 lb="TestResultsPanel" tab
+       text @47,1131,194,16 t="TestResultsPanel"
+      link #nav:/developer/api-health-monitor @21,1157,230,32 lb="ApiHealthMonitor" tab
+       text @47,1165,194,16 t="ApiHealthMonitor"
+      link #nav:/developer/api-key-manager @21,1191,230,32 lb="ApiKeyManager" tab
+       text @47,1199,194,16 t="ApiKeyManager"
+      link #nav:/developer/mdx @21,1225,230,32 lb="MDX" tab
+       text @47,1233,194,16 t="MDX"
+      link #nav:/developer/schema @21,1259,230,32 lb="Schema" tab
+       text @47,1267,194,16 t="Schema"
+    button #nav:group:editors @21,1293,230,32 lb="Editors & maps" tab
+     text @31,1301,188,16 t="Editors & maps"
+     image @227,1302,14,14 deco
+    generic #nav:group:editors:wrap @21,1327,230,0
+    button #nav:group:commerce @21,1329,230,32 lb="Commerce" tab
+     text @31,1337,188,16 t="Commerce"
+     image @227,1338,14,14 deco
+    generic #nav:group:commerce:wrap @21,1363,230,0
+    button #nav:group:page-sections @21,1365,230,32 lb="Page sections" tab
+     text @31,1373,188,16 t="Page sections"
+     image @227,1374,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1399,230,0
+    button #nav:group:app-screens @21,1401,230,32 lb="App screens" tab
+     text @31,1409,188,16 t="App screens"
+     image @227,1410,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1435,230,474
+     generic #nav:group:app-screens:body @21,1435,230,474
+      link #nav:/app-screens/workspace @21,1435,230,32 lb="Workspace" tab
+       text @47,1443,194,16 t="Workspace"
+      link #nav:/app-screens/window-titlebar @21,1469,230,32 lb="WindowTitlebar" tab
+       text @47,1477,194,16 t="WindowTitlebar"
+      link #nav:/app-screens/status-bar @21,1503,230,32 lb="StatusBar" tab
+       text @47,1511,194,16 t="StatusBar"
+      link #nav:/app-screens/workspace-switcher @21,1537,230,32 lb="WorkspaceSwitcher" tab
+       text @47,1545,194,16 t="WorkspaceSwitcher"
+      link #nav:/app-screens/meta @21,1571,230,32 lb="Meta" tab
+       text @47,1579,194,16 t="Meta"
+      link #nav:/app-screens/dashboard-block @21,1605,230,32 lb="DashboardBlock" tab
+       text @47,1613,194,16 t="DashboardBlock"
+      link #nav:/app-screens/auth-card @21,1639,230,32 lb="AuthCard" tab
+       text @47,1647,194,16 t="AuthCard"
+      link #nav:/app-screens/onboarding-block @21,1673,230,32 lb="OnboardingBlock" tab
+       text @47,1681,194,16 t="OnboardingBlock"
+      link #nav:/app-screens/onboarding-checklist @21,1707,230,32 lb="OnboardingChecklist" tab
+       text @47,1715,194,16 t="OnboardingChecklist"
+      link #nav:/app-screens/wizard @21,1741,230,32 lb="Wizard" tab
+       text @47,1749,194,16 t="Wizard"
+      link #nav:/app-screens/questionnaire @21,1775,230,32 lb="Questionnaire" tab
+       text @47,1783,194,16 t="Questionnaire"
+      link #nav:/app-screens/settings-page-block @21,1809,230,32 lb="SettingsPageBlock" tab
+       text @47,1817,194,16 t="SettingsPageBlock"
+      link #nav:/app-screens/settings-blocks @21,1843,230,32 lb="SettingsBlocks" tab
+       text @47,1851,194,16 t="SettingsBlocks"
+      link #nav:/app-screens/setting @21,1877,230,32 lb="Setting" tab
+       text @47,1885,194,16 t="Setting"
+    button #nav:group:devices @21,1911,230,32 lb="Devices" tab
+     text @31,1919,188,16 t="Devices"
+     image @227,1920,14,14 deco
+    generic #nav:group:devices:wrap @21,1945,230,0
+    button #nav:group:scrolling @21,1947,230,32 lb="Scrolling" tab
+     text @31,1955,188,16 t="Scrolling"
+     image @227,1956,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1981,230,0
+    button #nav:group:motion @21,1983,230,32 lb="Motion & 3D" tab
+     text @31,1991,188,16 t="Motion & 3D"
+     image @227,1992,14,14 deco
+    generic #nav:group:motion:wrap @21,2017,230,0
+    button #nav:group:effects @21,2019,230,32 lb="Effects" tab
+     text @31,2027,188,16 t="Effects"
+     image @227,2028,14,14 deco
+    generic #nav:group:effects:wrap @21,2053,230,0
+    button #nav:group:engine @21,2055,230,32 lb="Engine" tab
+     text @31,2063,188,16 t="Engine"
+     image @227,2064,14,14 deco
+    generic #nav:group:engine:wrap @21,2089,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Developer tools / Schema"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,177
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1005
+    generic #page-schema @280,68,800,989
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Schema"
+      text @280,110,800,22 t="Structured metadata of a document."
+      generic @280,140,800,20
+       generic @280,140,102.11,20
+        text @289,143.5,84.11,13 t="Developer tools"
+       text @390.11,142,108.8,16 t="weft_kit::Schema"
+     generic #schema-apply @280,184,800,350
+      generic @301,205,758,42
+       heading @301,205,758,22 t="On the document's root"
+       text @301,229,758,18 t="apply puts a role, the name, the description and the kind's words on an element."
+      generic @301,259,758,176
+       main #schema-doc @301,259,758,176 lb="Building a desktop app with weft"
+        list @301,259,758,176
+         listitem @302,260,756,34
+          text @314,270.5,120,13 t="Kind"
+          generic @446,269,600,16
+           text @446,269,70.32,16 t="TechArticle"
+         generic @302,294,756,1
+         listitem @302,295,756,34
+          text @314,305.5,120,13 t="Name"
+          generic @446,304,600,16
+           text @446,304,202.15,16 t="Building a desktop app with weft"
+         generic @302,329,756,1
+         listitem @302,330,756,34
+          text @314,340.5,120,13 t="Author"
+          generic @446,339,600,16
+           text @446,339,56.99,16 t="Ana Lima"
+         generic @302,364,756,1
+         listitem @302,365,756,34
+          text @314,375.5,120,13 t="Published"
+          generic @446,374,600,16
+           text @446,374,80.36,16 t="2026-11-30"
+         generic @302,399,756,1
+         listitem @302,400,756,34
+          text @314,410.5,120,13 t="Modified"
+          generic @446,409,600,16
+           text @446,409,80.36,16 t="2026-12-08"
+      generic @301,447,758,18
+       generic @301,447,758,18
+        text @301,447,6.06,18 t="•"
+        text @315.06,447,743.94,18 t="An accessibility tree has no place for an author or a date; show those in the document."
+      generic #schema-apply:code @301,477,758,36
+       button #schema-apply:code:header @301,477,758,36 lb="Code" tab
+        image #schema-apply:code:header:chevron @313,488,14,14 deco
+        text @335,487,712,16 t="Code"
+       generic #schema-apply:code:wrap @301,513,758,0
+     generic #schema-json @280,558,800,499
+      generic @301,579,758,42
+       heading @301,579,758,22 t="JSON-LD"
+       text @301,603,758,18 t="to_json_ld writes all of it, for a page the app publishes or an export."
+      generic @301,633,758,355
+       group #schema-json-block @301,633,758,355
+        generic @302,634,756,36
+         image @312,645,14,14 deco
+         generic @334,652,648.8,0
+         text @990.8,645.5,27.2,13 t="JSON"
+         button #schema-json-block:copy @1026,638,28,28 lb="Copy JSON-LD" tab
+          image #schema-json-block:copy:glyph:copy @1033,645,14,14 deco
+        generic @302,670,756,1
+        generic #schema-json-block:body @302,671,756,316
+         generic @302,671,756,316 sc=0,0,0,0 end
+          generic @302,671,756,316
+           generic #schema-json-block:line:1 @302,679,756,20
+            text @314,681,8.04,16 t="{"
+           generic #schema-json-block:line:2 @302,699,756,20
+            text @314,701,281.26,16 t="  \"@context\": \"https://schema.org\","
+           generic #schema-json-block:line:3 @302,719,756,20
+            text @314,721,200.9,16 t="  \"@type\": \"TechArticle\","
+           generic #schema-json-block:line:4 @302,739,756,20
+            text @314,741,361.63,16 t="  \"name\": \"Building a desktop app with weft\","
+           generic #schema-json-block:line:5 @302,759,756,20
+            text @314,761,393.77,16 t="  \"headline\": \"Building a desktop app with weft\","
+           generic #schema-json-block:line:6 @302,779,756,20
+            text @314,781,691.11,16 t="  \"description\": \"A walk through the kit's modules, from the shell to the inspector.\","
+           generic #schema-json-block:line:7 @302,799,756,20
+            text @314,801,104.47,16 t="  \"author\": {"
+           generic #schema-json-block:line:8 @302,819,756,20
+            text @314,821,176.79,16 t="    \"@type\": \"Person\","
+           generic #schema-json-block:line:9 @302,839,756,20
+            text @314,841,184.83,16 t="    \"name\": \"Ana Lima\","
+           generic #schema-json-block:line:10 @302,859,756,20
+            text @314,861,289.3,16 t="    \"url\": \"https://example.com/ana\""
+           generic #schema-json-block:line:11 @302,879,756,20
+            text @314,881,32.14,16 t="  },"
+           generic #schema-json-block:line:12 @302,899,756,20
+            text @314,901,257.16,16 t="  \"datePublished\": \"2026-11-30\","
+           generic #schema-json-block:line:13 @302,919,756,20
+            text @314,921,249.12,16 t="  \"dateModified\": \"2026-12-08\","
+           generic #schema-json-block:line:14 @302,939,756,20
+            text @314,941,361.63,16 t="  \"url\": \"https://example.com/guides/desktop\""
+           generic #schema-json-block:line:15 @302,959,756,20
+            text @314,961,8.04,16 t="}"
+      generic #schema-json:code @301,1000,758,36
+       button #schema-json:code:header @301,1000,758,36 lb="Code" tab
+        image #schema-json:code:header:chevron @313,1011,14,14 deco
+        text @335,1010,712,16 t="Code"
+       generic #schema-json:code:wrap @301,1036,758,0

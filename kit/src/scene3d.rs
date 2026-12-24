@@ -1,27 +1,20 @@
-//! A small 3D viewport, [`Scene3D`], drawn on the CPU: a [`Mesh`] seen through an
-//! [`OrbitCamera`], projected with perspective, back faces culled, the rest sorted far to near
-//! (the painter's algorithm) and shaded flat by a Lambert light that sits with the camera.
+//! A small 3D viewport, [`Scene3D`]: a [`Mesh`] seen through an [`OrbitCamera`], drawn by the GPU
+//! with a depth buffer, smooth edges and flat shading under a light that sits with the camera.
 //!
-//! The renderer has no depth buffer and no 3D of its own, so each triangle becomes part of a 2D
-//! path. Triangles that are next to each other in the far-to-near order and of the same shade
-//! go into one path, as long as no triangle drawn between them overlaps, which makes about one
-//! path for every five to seven triangles. The projection is cached (`memo`) by the camera's pose,
-//! the mesh, the size and the colours, so a still scene costs nothing per frame.
+//! The mesh is copied to the GPU once; turning the camera sends one small block of numbers, so
+//! what a frame costs the CPU does not grow with the triangles. A still scene is not drawn again.
 //!
-//! **Triangle budget:** about 2,000 triangles. Measured in a release build on an Apple M-series
-//! laptop, a spinning torus of 2,000 triangles costs about 0.8 ms a frame for view, layout and
-//! display list (around 350 paths), and one of 10,000 about 3.7 ms (around 1,400 paths), before
-//! the GPU draws the paths. Triangles that cross each other in depth (intersecting geometry) are
-//! drawn whole in the order of their centres, as the painter's algorithm does.
+//! For a mesh with colours or round shading of its own, or a view without the controls, use
+//! `weft::mesh` with [`OrbitCamera::view`].
 
-use std::collections::hash_map::DefaultHasher;
+use std::cell::RefCell;
 use std::f32::consts::TAU;
-use std::hash::{Hash, Hasher};
 use std::rc::Rc;
+use std::sync::{Arc, OnceLock};
 
 use weft::{
-    Color, Cursor, Cx, DragEvent, DragPhase, El, GestureKind, Key, KeyEvent, Path, Point, Rect,
-    Role, Size, WheelEvent, el, memo, path,
+    Color, Cursor, Cx, DragEvent, DragPhase, El, GestureKind, GpuMesh, Key, KeyEvent, MeshView,
+    Role, Shader, Size, Vertex, WheelEvent, el, mesh,
 };
 
 use crate::card::{CardStyle, card_frame};
@@ -85,6 +78,30 @@ pub struct Mesh {
     pub verts: Vec<Vec3>,
     /// Corners of each triangle, as places in `verts`.
     pub tris: Vec<[u32; 3]>,
+    gpu: OnGpu,
+}
+
+/// The mesh as the GPU has it, and the version it was made of. It is no part of what the mesh is:
+/// a copy starts without one, and two meshes are the same whatever they hold here.
+#[derive(Default)]
+struct OnGpu(RefCell<Option<(u64, Arc<GpuMesh>)>>);
+
+impl Clone for OnGpu {
+    fn clone(&self) -> OnGpu {
+        OnGpu::default()
+    }
+}
+
+impl PartialEq for OnGpu {
+    fn eq(&self, _: &OnGpu) -> bool {
+        true
+    }
+}
+
+impl std::fmt::Debug for OnGpu {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("OnGpu")
+    }
 }
 
 impl Mesh {
@@ -95,7 +112,41 @@ impl Mesh {
             .into_iter()
             .filter(|t| t.iter().all(|&i| i < n))
             .collect();
-        Mesh { verts, tris }
+        Mesh {
+            verts,
+            tris,
+            gpu: OnGpu::default(),
+        }
+    }
+
+    /// The mesh for the GPU, each triangle flat: made once for a `version`.
+    fn on_gpu(&self, version: u64) -> Arc<GpuMesh> {
+        let mut kept = self.gpu.0.borrow_mut();
+        if let Some((v, gpu)) = kept.as_ref()
+            && *v == version
+        {
+            return Arc::clone(gpu);
+        }
+        let mut corners = Vec::with_capacity(self.tris.len() * 3);
+        for tri in &self.tris {
+            // The fields are open, so a triangle can name a vertex that is not there.
+            let [Some(&a), Some(&b), Some(&c)] = tri.map(|i| self.verts.get(i as usize)) else {
+                continue;
+            };
+            let n = b.sub(a).cross(c.sub(a)).normalized();
+            corners.extend([a, b, c].map(|p| Vertex {
+                position: [p.x, p.y, p.z],
+                normal: [n.x, n.y, n.z],
+                color: [1.0; 4],
+            }));
+        }
+        let n = corners.len() as u32;
+        let gpu = Arc::new(GpuMesh::new(
+            corners,
+            (0..n).step_by(3).map(|i| [i, i + 1, i + 2]),
+        ));
+        *kept = Some((version, Arc::clone(&gpu)));
+        gpu
     }
 
     /// How many triangles it has.
@@ -309,159 +360,62 @@ impl OrbitCamera {
         self.grab.is_some()
     }
 
-    /// A number that changes whenever the pose does (what the view is cached by).
-    pub fn version(&self) -> u64 {
-        let mut h = DefaultHasher::new();
-        for v in [
-            self.yaw,
-            self.pitch,
-            self.distance,
-            self.fov,
-            self.target.x,
-            self.target.y,
-            self.target.z,
-        ] {
-            v.to_bits().hash(&mut h);
-        }
-        h.finish()
-    }
-
     /// Where the camera is.
     pub fn eye(&self) -> Vec3 {
         let (y, p) = (self.yaw.to_radians(), self.pitch.to_radians());
         self.target
             .add(Vec3::new(p.cos() * y.sin(), p.sin(), p.cos() * y.cos()).scale(self.distance))
     }
+
+    /// What it sees in a box of `size`, for `weft::mesh`. The light is above, to the left and
+    /// behind the viewer, so what faces the viewer is lit; `ambient` is how bright the rest is.
+    pub fn view(&self, size: Size, ambient: f32) -> MeshView {
+        let eye = self.eye();
+        let fwd = self.target.sub(eye).normalized();
+        let right = fwd.cross(Vec3::new(0.0, 1.0, 0.0)).normalized();
+        let up = right.cross(fwd);
+        let light = right
+            .scale(-0.45)
+            .add(up.scale(0.6))
+            .sub(fwd.scale(0.65))
+            .normalized();
+        let tall = 1.0 / (self.fov.clamp(10.0, 120.0).to_radians() * 0.5).tan();
+        let wide = tall * size.h / size.w.max(1.0);
+        // Nearer than this is cut off; there is no far end. In proportion to the distance, which
+        // keeps the depth buffer exact for large scenes and small ones.
+        let near = (self.distance * 0.01).max(0.001);
+        let (x, y) = (right.scale(wide), up.scale(tall));
+        MeshView {
+            camera: [
+                [x.x, y.x, fwd.x, fwd.x],
+                [x.y, y.y, fwd.y, fwd.y],
+                [x.z, y.z, fwd.z, fwd.z],
+                [
+                    -x.dot(eye),
+                    -y.dot(eye),
+                    -fwd.dot(eye) - near,
+                    -fwd.dot(eye),
+                ],
+            ],
+            eye: [eye.x, eye.y, eye.z],
+            light: [light.x, light.y, light.z],
+            ambient,
+        }
+    }
 }
 
-/// One triangle as it is drawn: its corners on the screen, how far its centre is, and how lit
-/// it is from 0 (only the ambient light) to 1 (facing the light).
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Face {
-    /// Corners in screen px from the top left.
-    pub pts: [Point; 3],
-    /// Distance of the centre along the view direction.
-    pub depth: f32,
-    /// Lambert term, `0.0..=1.0`.
-    pub light: f32,
-}
-
-/// The triangles of `mesh` that face `cam`, projected onto a view of `size`, far to near.
-/// A triangle with a corner behind the camera's near plane is left out.
-pub fn project_mesh(mesh: &Mesh, cam: &OrbitCamera, size: Size) -> Vec<Face> {
-    let eye = cam.eye();
-    let fwd = cam.target.sub(eye).normalized();
-    let up = Vec3::new(0.0, 1.0, 0.0);
-    let right = fwd.cross(up).normalized();
-    let up = right.cross(fwd);
-    // A light above, to the left and behind the viewer, so what faces the viewer is lit.
-    let light = right
-        .scale(-0.45)
-        .add(up.scale(0.6))
-        .sub(fwd.scale(0.65))
-        .normalized();
-    let focal = size.h * 0.5 / (cam.fov.clamp(10.0, 120.0).to_radians() * 0.5).tan();
-    let (cx, cy) = (size.w * 0.5, size.h * 0.5);
-    let near = 0.01f32;
-
-    let view: Vec<(f32, Point)> = mesh
-        .verts
-        .iter()
-        .map(|&v| {
-            let d = v.sub(eye);
-            let z = d.dot(fwd);
-            let x = d.dot(right);
-            let y = d.dot(up);
-            let k = focal / z.max(near);
-            (z, Point::new(cx + x * k, cy - y * k))
+/// Flat light on one colour, the first four values.
+fn plain() -> Shader {
+    static PLAIN: OnceLock<Shader> = OnceLock::new();
+    PLAIN
+        .get_or_init(|| {
+            Shader::surface(include_str!("scene3d.wgsl")).expect("the kit's own shader")
         })
-        .collect();
-
-    let mut faces: Vec<Face> = Vec::with_capacity(mesh.tris.len() / 2);
-    for &[a, b, c] in &mesh.tris {
-        let (va, vb, vc) = (
-            mesh.verts[a as usize],
-            mesh.verts[b as usize],
-            mesh.verts[c as usize],
-        );
-        let n = vb.sub(va).cross(vc.sub(va));
-        if n.dot(eye.sub(va)) <= 0.0 {
-            continue;
-        }
-        let (za, zb, zc) = (view[a as usize].0, view[b as usize].0, view[c as usize].0);
-        if za <= near || zb <= near || zc <= near {
-            continue;
-        }
-        faces.push(Face {
-            pts: [view[a as usize].1, view[b as usize].1, view[c as usize].1],
-            depth: (za + zb + zc) / 3.0,
-            light: n.normalized().dot(light).max(0.0),
-        });
-    }
-    faces.sort_by(|p, q| q.depth.total_cmp(&p.depth));
-    faces
+        .clone()
 }
 
-/// How many shades of the base colour a scene uses.
-const SHADES: u8 = 16;
-/// How far back a triangle may join a path of its shade, past paths that do not overlap it.
-const LOOKBACK: usize = 64;
-
-/// The faces as paths, in drawing order: each its shade (`0..SHADES`) and the bounds it covers.
-fn batch(faces: &[Face]) -> Vec<(u8, Path, Rect)> {
-    let mut runs: Vec<(u8, Path, Rect)> = Vec::new();
-    for f in faces {
-        let shade = (f.light * f32::from(SHADES - 1)).round() as u8;
-        let (mut x0, mut y0, mut x1, mut y1) = (f.pts[0].x, f.pts[0].y, f.pts[0].x, f.pts[0].y);
-        for p in &f.pts[1..] {
-            x0 = x0.min(p.x);
-            y0 = y0.min(p.y);
-            x1 = x1.max(p.x);
-            y1 = y1.max(p.y);
-        }
-        let bounds = Rect::new(x0, y0, x1 - x0, y1 - y0);
-        let overlaps = |r: &Rect| {
-            r.x < bounds.x + bounds.w
-                && bounds.x < r.x + r.w
-                && r.y < bounds.y + bounds.h
-                && bounds.y < r.y + r.h
-        };
-        let mut home = None;
-        for (i, (s, _, r)) in runs.iter().enumerate().rev().take(LOOKBACK) {
-            if *s == shade {
-                home = Some(i);
-                break;
-            }
-            if overlaps(r) {
-                break;
-            }
-        }
-        let i = home.unwrap_or_else(|| {
-            runs.push((shade, Path::new(), bounds));
-            runs.len() - 1
-        });
-        let (_, p, r) = &mut runs[i];
-        p.move_to(f.pts[0]);
-        p.line_to(f.pts[1]);
-        p.line_to(f.pts[2]);
-        p.close();
-        let (rx1, ry1) = ((r.x + r.w).max(x1), (r.y + r.h).max(y1));
-        r.x = r.x.min(x0);
-        r.y = r.y.min(y0);
-        r.w = rx1 - r.x;
-        r.h = ry1 - r.y;
-    }
-    runs
-}
-
-fn shaded(base: Color, ambient: f32, shade: u8) -> Color {
-    let k = ambient + (1.0 - ambient) * f32::from(shade) / f32::from(SHADES - 1);
-    Color::new(base.r * k, base.g * k, base.b * k, base.a)
-}
-
-/// A 3D viewport of one mesh, drawn on the CPU. Drag orbits, the wheel and a pinch zoom, the
-/// arrows orbit and `+` / `-` zoom while it has the focus. See the module for the triangle
-/// budget.
+/// A 3D viewport of one mesh, drawn by the GPU. Drag orbits, the wheel and a pinch zoom, the
+/// arrows orbit and `+` / `-` zoom while it has the focus.
 pub struct Scene3D<S> {
     key: Key,
     label: String,
@@ -471,6 +425,7 @@ pub struct Scene3D<S> {
     get: fn(&mut S) -> &mut OrbitCamera,
     size: Size,
     color: Option<Color>,
+    surface: Option<Shader>,
     spin: f32,
 }
 
@@ -493,11 +448,12 @@ impl<S: 'static> Scene3D<S> {
             get,
             size: Size::new(320.0, 240.0),
             color: None,
+            surface: None,
             spin: 0.0,
         }
     }
 
-    /// The version of the mesh, which the cached drawing is keyed by along with the camera.
+    /// The version of the mesh: what the GPU has of it is made again when this changes.
     pub fn mesh_version(mut self, version: u64) -> Self {
         self.mesh_version = version;
         self
@@ -514,6 +470,13 @@ impl<S: 'static> Scene3D<S> {
     /// The colour of the lit surface (the theme's accent unless set).
     pub fn color(mut self, color: Color) -> Self {
         self.color = Some(color);
+        self
+    }
+
+    /// A surface of the app's own (`Shader::surface`) in place of the flat light. It reads the
+    /// colour as `value(0)` to `value(3)`: red, green, blue, alpha.
+    pub fn surface(mut self, shader: &Shader) -> Self {
+        self.surface = Some(shader.clone());
         self
     }
 
@@ -539,48 +502,18 @@ impl<S: 'static> Scene3D<S> {
         let base = self.color.unwrap_or(c.accent);
         let ambient: f32 = if t.scheme.is_dark() { 0.32 } else { 0.4 };
 
-        let mut h = DefaultHasher::new();
-        (
-            cam.version(),
-            self.mesh_version,
-            Rc::as_ptr(&self.mesh) as usize,
-            size.w.to_bits(),
-            size.h.to_bits(),
-            base.r.to_bits(),
-            base.g.to_bits(),
-            base.b.to_bits(),
-            base.a.to_bits(),
-            ambient.to_bits(),
+        let surface = self.surface.unwrap_or_else(plain);
+        let drawing = mesh(
+            &self.mesh.on_gpu(self.mesh_version),
+            cam.view(size, ambient),
         )
-            .hash(&mut h);
-        let version = h.finish();
-        let mesh = Rc::clone(&self.mesh);
-        let key = self.key.as_str().to_string();
-        let drawing = memo(format!("{key}:drawing"), version, move || {
-            let mut layer = el()
-                .absolute()
-                .left(0.0)
-                .top(0.0)
-                .size(size.w, size.h)
-                .a11y_hidden(true);
-            let vb = Rect::new(0.0, 0.0, size.w, size.h);
-            for (shade, p, _) in batch(&project_mesh(&mesh, &cam, size)) {
-                let ink = shaded(base, ambient, shade);
-                // A hairline of the same colour closes the seams antialiasing leaves between
-                // triangles of different paths.
-                layer = layer.child(
-                    path(p)
-                        .view_box(vb)
-                        .absolute()
-                        .left(0.0)
-                        .top(0.0)
-                        .size(size.w, size.h)
-                        .path_fill(ink)
-                        .path_stroke(ink, 0.5),
-                );
-            }
-            layer
-        });
+        .surface(&surface)
+        .shader_values([base.r, base.g, base.b, base.a])
+        .absolute()
+        .left(0.0)
+        .top(0.0)
+        .size(size.w, size.h)
+        .a11y_hidden(true);
 
         let mut view = el().key(self.key);
         if self.spin != 0.0 && !cam.is_dragging() && !cx.reduced_motion() {
@@ -633,80 +566,68 @@ impl<S: 'static> Scene3D<S> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::f32::consts::PI;
 
-    const SIZE: Size = Size::new(200.0, 200.0);
+    /// Six times the volume inside, positive when every triangle faces out.
+    fn volume(mesh: &Mesh) -> f32 {
+        let v = |i: u32| mesh.verts[i as usize];
+        let of = |t: &[u32; 3]| v(t[0]).dot(v(t[1]).cross(v(t[2])));
+        mesh.tris.iter().map(of).sum::<f32>() / 6.0
+    }
 
     #[test]
-    fn the_builtin_meshes_have_the_triangles_they_promise_and_are_closed() {
+    fn the_builtin_meshes_have_the_triangles_they_promise_and_face_out() {
         assert_eq!(Mesh::cube(1.0).triangle_count(), 12);
         assert_eq!(Mesh::icosphere(1.0, 0).triangle_count(), 20);
         assert_eq!(Mesh::icosphere(1.0, 2).triangle_count(), 320);
         assert_eq!(Mesh::torus(1.0, 0.3, 16, 8).triangle_count(), 256);
-        // A closed mesh shows about half its triangles from any side.
-        for mesh in [Mesh::cube(1.0), Mesh::icosphere(1.0, 2)] {
-            for yaw in [0.0, 47.0, 133.0, 260.0] {
-                let n = project_mesh(&mesh, &OrbitCamera::new(yaw, 25.0, 5.0), SIZE).len();
-                let all = mesh.triangle_count();
-                assert!(n * 10 >= all * 3 && n * 10 <= all * 7, "{n} of {all}");
-            }
-        }
-    }
-
-    #[test]
-    fn the_back_of_a_cube_is_culled_and_the_front_is_lit() {
-        // Straight on from +z: only the +z face's two triangles face the camera.
-        let faces = project_mesh(&Mesh::cube(1.0), &OrbitCamera::new(0.0, 0.0, 5.0), SIZE);
-        assert_eq!(faces.len(), 2);
-        assert!(faces.iter().all(|f| f.light > 0.5));
-        // It is centred and drawn larger than nothing.
-        let xs: Vec<f32> = faces.iter().flat_map(|f| f.pts.map(|p| p.x)).collect();
-        let (lo, hi) = (
-            xs.iter().copied().fold(f32::MAX, f32::min),
-            xs.iter().copied().fold(f32::MIN, f32::max),
-        );
-        assert!((lo + hi - 200.0).abs() < 0.01 && hi - lo > 20.0);
-    }
-
-    #[test]
-    fn faces_come_far_to_near() {
-        let faces = project_mesh(
-            &Mesh::torus(1.0, 0.4, 24, 12),
-            &OrbitCamera::new(10.0, 35.0, 4.0),
-            SIZE,
-        );
-        assert!(faces.windows(2).all(|w| w[0].depth >= w[1].depth));
-    }
-
-    #[test]
-    fn a_triangle_joins_an_earlier_path_only_past_paths_that_do_not_cover_it() {
-        let tri = |x: f32, light: f32, depth: f32| Face {
-            pts: [
-                Point::new(x, 0.0),
-                Point::new(x + 10.0, 0.0),
-                Point::new(x, 10.0),
-            ],
-            depth,
-            light,
+        let near = |mesh: Mesh, want: f32| {
+            let got = volume(&mesh);
+            assert!((got / want - 1.0).abs() < 0.08, "{got} of {want}");
         };
-        // Bright, dark elsewhere, bright again: the dark one is out of the way, so two paths.
-        let runs = batch(&[
-            tri(0.0, 1.0, 3.0),
-            tri(50.0, 0.0, 2.0),
-            tri(100.0, 1.0, 1.0),
-        ]);
-        assert_eq!(runs.len(), 2);
-        // The dark one in between covers the last: it must be drawn over the first, so three.
-        let runs = batch(&[tri(0.0, 1.0, 3.0), tri(4.0, 0.0, 2.0), tri(2.0, 1.0, 1.0)]);
-        assert_eq!(runs.len(), 3);
+        near(Mesh::cube(2.0), 8.0);
+        near(Mesh::icosphere(1.0, 2), 4.0 / 3.0 * PI);
+        near(Mesh::torus(1.0, 0.3, 48, 24), 2.0 * PI * PI * 0.09);
+    }
+
+    /// Where the camera draws a point: x and y from -1 to 1, and its depth.
+    fn seen(cam: &OrbitCamera, p: Vec3) -> (f32, f32, f32) {
+        let m = cam.view(Size::new(200.0, 100.0), 0.3).camera;
+        let at = |r: usize| m[0][r] * p.x + m[1][r] * p.y + m[2][r] * p.z + m[3][r];
+        (at(0) / at(3), at(1) / at(3), at(2) / at(3))
     }
 
     #[test]
-    fn the_camera_holds_its_range_and_its_version_follows_its_pose() {
+    fn the_camera_centres_its_target_and_puts_near_before_far() {
+        let mut cam = OrbitCamera::new(40.0, 25.0, 5.0);
+        cam.target = Vec3::new(1.0, 2.0, 3.0);
+        let (x, y, _) = seen(&cam, cam.target);
+        assert!(x.abs() < 1e-5 && y.abs() < 1e-5, "{x} {y}");
+
+        let cam = OrbitCamera::new(0.0, 0.0, 5.0);
+        let (x, y, near) = seen(&cam, Vec3::new(1.0, 1.0, 1.0));
+        let (.., far) = seen(&cam, Vec3::new(1.0, 1.0, -1.0));
+        assert!(x > 0.0 && y > 0.0, "right is right and up is up");
+        assert!((y / x - 2.0).abs() < 1e-4, "square in a wide box");
+        assert!(0.0 < near && near < far && far < 1.0, "{near} {far}");
+    }
+
+    #[test]
+    fn a_mesh_is_made_for_the_gpu_once_for_a_version() {
+        let mut mesh = Mesh::cube(1.0);
+        let first = mesh.on_gpu(0);
+        assert!(Arc::ptr_eq(&first, &mesh.on_gpu(0)));
+        mesh.tris.truncate(4);
+        mesh.tris.push([0, 1, 99]);
+        let next = mesh.on_gpu(1);
+        assert_eq!((first.triangle_count(), next.triangle_count()), (12, 4));
+    }
+
+    #[test]
+    fn the_camera_holds_its_range() {
         let mut cam = OrbitCamera::new(0.0, 0.0, 4.0);
-        let v = cam.version();
         cam.orbit(370.0, 200.0);
         assert_eq!((cam.yaw, cam.pitch), (10.0, 89.0));
-        assert_ne!(cam.version(), v);
         cam.zoom_by(1000.0);
         assert_eq!(cam.distance, cam.max_distance);
         cam.zoom_by(f32::NAN);

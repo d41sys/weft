@@ -3,13 +3,13 @@
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
-use weft_base::{BlendMode, Color, Edges, Filter, Point, Radii, Rect, Size, Transform};
+use weft_base::{BlendMode, Color, Edges, Filter, Point, Projective, Radii, Rect, Size, Transform};
 use weft_gfx::{BorderKind, Cmd, DisplayList, Layer, Paint, PathFill, PathStroke};
 
 use crate::el::Gradient;
 use crate::field::{CARET_WIDTH, FieldState, Part};
 use crate::icon::{self, IconCache};
-use crate::keep::{self, Node, PaintCache, stack};
+use crate::keep::{self, Node, PaintCache};
 use crate::rich;
 use crate::scroll::{self, Axis};
 use crate::shaping::Stats;
@@ -38,6 +38,9 @@ pub(crate) fn fill_target(n: &Node, disabled: bool) -> Option<Color> {
     let over = if n.grouped { n.lit } else { n.hovered };
     if disabled {
         p.fill
+    } else if n.aglow {
+        // The light that slides here is drawn under it.
+        p.yield_fill.or(p.fill).filter(|c| c.a > 0.0)
     } else if n.pressed && p.pressed_fill.is_some() {
         p.pressed_fill
     } else if over && p.hover_fill.is_some() {
@@ -47,6 +50,12 @@ pub(crate) fn fill_target(n: &Node, disabled: bool) -> Option<Color> {
     } else {
         p.fill
     }
+}
+
+/// The fill an item shows when it has the light of its group.
+pub(crate) fn light_fill(n: &Node) -> Option<Color> {
+    let p = &n.props;
+    p.pressed_fill.filter(|_| n.pressed).or(p.hover_fill)
 }
 
 /// The border colour the node's state asks for: its own, or the hover border colour.
@@ -77,8 +86,12 @@ pub(crate) fn scale_target(n: &Node, disabled: bool) -> Point {
 }
 struct Look {
     rect: Rect,
-    xf: Transform,
+    xf: Projective,
     opacity: f32,
+    /// Standard deviation of the blur of the element, in px.
+    blur: f32,
+    /// How far the element's shader has taken it, 0 to 1.
+    effect: f32,
     radius: [f32; 4],
     fill: Option<Color>,
     border: Option<Color>,
@@ -95,6 +108,8 @@ fn look(n: &Node, dark: bool, disabled: bool) -> Look {
             rect,
             xf,
             opacity: a.opacity(),
+            blur: a.blur(),
+            effect: a.effect(),
             radius: a.radius(),
             fill: a.fill(),
             border: a.border(),
@@ -105,6 +120,8 @@ fn look(n: &Node, dark: bool, disabled: bool) -> Look {
             rect,
             xf,
             opacity: p.opacity,
+            blur: p.blur,
+            effect: p.effect.as_deref().map_or(0.0, |e| e.progress),
             radius: p.radii,
             fill: fill_target(n, disabled),
             border: border_target(n, disabled),
@@ -113,6 +130,9 @@ fn look(n: &Node, dark: bool, disabled: bool) -> Look {
         },
     }
 }
+
+/// A blur under this, in px, cannot be seen: the end of a motion does not keep a layer.
+const MIN_BLUR: f32 = 0.05;
 
 /// Radii from `[top left, top right, bottom right, bottom left]`.
 fn corners([tl, tr, br, bl]: [f32; 4]) -> Radii {
@@ -138,6 +158,7 @@ fn ring_color() -> Color {
 }
 
 /// What every node of a frame is drawn with.
+#[derive(Clone, Copy)]
 struct Ctx<'a> {
     theme: &'a Theme,
     dark: bool,
@@ -154,6 +175,24 @@ struct Ctx<'a> {
     opaque: bool,
     /// Fingerprint of theme, scale, and backdrop for subtree paint-cache validation.
     env_hash: u64,
+    backdrop: Backdrop,
+}
+
+impl Ctx<'_> {
+    /// The same under the theme of a part.
+    fn under<'b>(&self, theme: &'b Theme) -> Ctx<'b> {
+        Ctx {
+            theme,
+            dark: theme.scheme.is_dark(),
+            env_hash: env_hash(theme, self.scale, self.backdrop),
+            ring: self.ring,
+            focus: self.focus,
+            scale: self.scale,
+            system_materials: self.system_materials,
+            opaque: self.opaque,
+            backdrop: self.backdrop,
+        }
+    }
 }
 
 fn hash_color(h: &mut std::collections::hash_map::DefaultHasher, c: Color) {
@@ -166,6 +205,7 @@ fn hash_color(h: &mut std::collections::hash_map::DefaultHasher, c: Color) {
 fn env_hash(theme: &Theme, scale: f32, backdrop: Backdrop) -> u64 {
     let mut h = std::collections::hash_map::DefaultHasher::new();
     theme.scheme.is_dark().hash(&mut h);
+    theme.control_shape.hash(&mut h);
     let c = &theme.colors;
     for col in [
         c.page,
@@ -435,6 +475,10 @@ struct PaintResources<'a> {
     /// The focus ring, held back until the siblings of its element are drawn, so that none of
     /// them is drawn over it (a ring reaches past its element into the gap between them).
     ring: Vec<Cmd>,
+    /// LIFO stack of sibling focus rings across recursive `node` calls, avoiding a per-node `Vec`.
+    ring_stack: Vec<Cmd>,
+    /// LIFO stack of child paint indices across recursive `node` calls, avoiding a per-node `Vec`.
+    order_buf: Vec<usize>,
 }
 
 pub(crate) fn display_list(
@@ -467,12 +511,15 @@ pub(crate) fn display_list(
         system_materials: backdrop.system,
         opaque: backdrop.opaque,
         env_hash: env_hash(theme, scale, backdrop),
+        backdrop,
     };
-    let mut cmds = Vec::new();
+    let mut cmds = Vec::with_capacity(nodes.len().min(8192).saturating_mul(2));
     let mut res = PaintResources {
         icons,
         stats,
         ring: Vec::new(),
+        ring_stack: Vec::new(),
+        order_buf: Vec::with_capacity(64),
     };
     let mut clear = paper(dark);
     if let Some(material) = backdrop.window {
@@ -490,6 +537,9 @@ pub(crate) fn display_list(
         // were written, the one later in the tree over the one before it.
         for i in 1..nodes.len() {
             if nodes[i].props.overlay.is_some() {
+                // It is drawn apart from the part it was written in, with that one's theme.
+                let part = keep::part_theme(nodes, i).cloned();
+                let ctx = part.as_deref().map_or(ctx, |t| ctx.under(t));
                 node(nodes, i, &ctx, false, (0.0, 0.0), &mut res, &mut cmds);
                 cmds.append(&mut res.ring);
             }
@@ -498,6 +548,8 @@ pub(crate) fn display_list(
         for i in 1..nodes.len() {
             if nodes[i].lift.is_some() && !nodes[i].leaving {
                 let off = carried_around(nodes, i);
+                let part = keep::part_theme(nodes, i).cloned();
+                let ctx = part.as_deref().map_or(ctx, |t| ctx.under(t));
                 node(nodes, i, &ctx, false, off, &mut res, &mut cmds);
                 cmds.append(&mut res.ring);
             }
@@ -550,6 +602,26 @@ pub(crate) fn gradient_paint(g: &Gradient, rect: Rect) -> Paint {
             Paint::Radial {
                 center: at,
                 radius: Size::new(rx.max(0.01), ry.max(0.01)),
+                stops: Arc::clone(stops),
+                repeat: false,
+            }
+        }
+        Gradient::RadialCircle {
+            center,
+            radius,
+            stops,
+        } => {
+            let cx = finite(center.x, 0.5);
+            let cy = finite(center.y, 0.5);
+            let at = Point::new(rect.x + cx * rect.w, rect.y + cy * rect.h);
+            let r = match radius {
+                Some(px) if px.is_finite() && *px > 0.0 => *px,
+                _ => (cx.max(1.0 - cx) * rect.w).hypot(cy.max(1.0 - cy) * rect.h),
+            };
+            let r = r.max(0.01);
+            Paint::Radial {
+                center: at,
+                radius: Size::new(r, r),
                 stops: Arc::clone(stops),
                 repeat: false,
             }
@@ -736,13 +808,21 @@ fn visual_bounds(nodes: &[Node], i: usize) -> Rect {
         );
         r = r.union(&sh);
     }
+    if let Some(e) = n.props.effect.as_deref() {
+        r = r.union(&rect.outset(e.reach));
+    }
     if !n.clips() {
         for &c in n
             .children
             .iter()
             .filter(|&&c| nodes[c].props.overlay.is_none())
         {
-            let b = visual_bounds(nodes, c);
+            // What a child's own blur spreads is drawn too.
+            let c_blur = nodes[c]
+                .anim
+                .as_ref()
+                .map_or(nodes[c].props.blur, |a| a.blur());
+            let b = visual_bounds(nodes, c).outset(3.0 * c_blur);
             let (_, xf) = nodes[c].shape();
             let b = if xf.is_identity() { b } else { xf.map_rect(&b) };
             r = r.union(&moved(b, n.shift.0 as f32, n.shift.1 as f32));
@@ -764,10 +844,21 @@ fn node(
     res: &mut PaintResources<'_>,
     cmds: &mut Vec<Cmd>,
 ) -> bool {
+    // A part with a theme of its own: the element and all that is in it are drawn with it.
+    let part = nodes[i].props.theme.clone();
+    let of_part;
+    let ctx = match &part {
+        Some(theme) => {
+            of_part = ctx.under(theme);
+            &of_part
+        }
+        None => ctx,
+    };
     let mut dynamic = {
         let n = &nodes[i];
         let p = &n.props;
         let own_dynamic = n.anim.is_some()
+            || n.glow.is_some()
             || n.ease.is_some()
             || n.ease_w.is_some()
             || n.field.is_some()
@@ -812,25 +903,54 @@ fn node(
 
     let start = cmds.len();
     let open = open(nodes, i, ctx, disabled, off, res, cmds);
+    if let Some((rect, radius, Some(color))) = nodes[i].glow.as_deref().map(|g| g.look()) {
+        let rect = moved(rect, open.inner.0 as f32, open.inner.1 as f32);
+        cmds.push(Cmd::Rect {
+            rect,
+            radii: corners(radius).clamp_to(rect.size()),
+            paint: Paint::Solid(color),
+        });
+    }
     // What is kept at the top of a scroll view is drawn after what passes under it, and a
     // z-index puts a child over or under its siblings; what the pointer holds is drawn last
     // of all, elsewhere.
-    let order: Vec<usize> = stack(nodes, i).into_owned();
-    // A child's ring, kept from the next child's own children and drawn over all of its siblings.
-    let mut ring = Vec::new();
-    for &c in &order {
+    let child_count = nodes[i].children.len();
+    if child_count == 1 {
+        let c = nodes[i].children[0];
         if nodes[c].props.overlay.is_some() || nodes[c].lift.is_some() {
-            // An overlay or lifted child is skipped here and painted in the top-level pass.
             dynamic = true;
-            continue;
+        } else {
+            dynamic |= node(nodes, c, ctx, open.child_disabled, open.inner, res, cmds);
+            if !res.ring.is_empty() {
+                cmds.append(&mut res.ring);
+            }
         }
-        dynamic |= node(nodes, c, ctx, open.child_disabled, open.inner, res, cmds);
-        ring.append(&mut res.ring);
+    } else if child_count > 1 {
+        let order_start = res.order_buf.len();
+        keep::push_stack(nodes, i, &mut res.order_buf);
+        let order_end = res.order_buf.len();
+        // A child's ring, kept from the next child's own children and drawn over all of its siblings.
+        let ring_start = res.ring_stack.len();
+        for idx in order_start..order_end {
+            let c = res.order_buf[idx];
+            if nodes[c].props.overlay.is_some() || nodes[c].lift.is_some() {
+                // An overlay or lifted child is skipped here and painted in the top-level pass.
+                dynamic = true;
+                continue;
+            }
+            dynamic |= node(nodes, c, ctx, open.child_disabled, open.inner, res, cmds);
+            if !res.ring.is_empty() {
+                res.ring_stack.append(&mut res.ring);
+            }
+        }
+        res.order_buf.truncate(order_start);
+        if res.ring_stack.len() > ring_start {
+            cmds.extend(res.ring_stack.drain(ring_start..));
+        }
     }
-    cmds.append(&mut ring);
     close(nodes, i, ctx, &open, res, cmds);
     if !dynamic && cmds.len() > start {
-        keep_paint(nodes, i, &order, ctx, disabled, off, &open, &cmds[start..]);
+        keep_paint(nodes, i, ctx, disabled, off, &open, &cmds[start..]);
     } else if dynamic {
         nodes[i].paint = None;
     }
@@ -887,9 +1007,15 @@ fn open(
     } else {
         1.0
     };
-    let layer = opacity < 1.0 || !look.xf.is_identity() || p.blend != BlendMode::Normal;
+    let blur = look.blur > MIN_BLUR;
+    let effect = p.effect.as_deref().filter(|e| e.draws(look.effect));
+    let layer = opacity < 1.0
+        || !look.xf.is_identity()
+        || p.blend != BlendMode::Normal
+        || blur
+        || effect.is_some();
     // A layer for opacity alone that holds one shape is that shape drawn fainter (`faded`).
-    let fades = look.xf.is_identity() && p.blend == BlendMode::Normal;
+    let fades = look.xf.is_identity() && p.blend == BlendMode::Normal && !blur && effect.is_none();
     let here = if layer { (0.0, 0.0) } else { eff_off };
     let (dx, dy) = (here.0 as f32, here.1 as f32);
     let rect = moved(look.rect, dx, dy);
@@ -899,7 +1025,7 @@ fn open(
         look.xf
     } else {
         look.xf
-            .then(&Transform::translate(eff_off.0 as f32, eff_off.1 as f32))
+            .then(&Projective::translate(eff_off.0 as f32, eff_off.1 as f32))
     };
     if let Some(material) = p.material {
         if ctx.system_materials {
@@ -910,9 +1036,10 @@ fn open(
                 bounds: rect,
                 radii,
                 opacity: 1.0,
-                transform: if layer { xf } else { Transform::IDENTITY },
+                transform: if layer { xf } else { Projective::IDENTITY },
                 blend: BlendMode::DestinationOut,
                 filters: Vec::new(),
+                effect: None,
                 backdrop: Vec::new(),
             }));
             cmds.push(Cmd::Rect {
@@ -937,9 +1064,10 @@ fn open(
             bounds: rect,
             radii,
             opacity: 1.0,
-            transform: if layer { xf } else { Transform::IDENTITY },
+            transform: if layer { xf } else { Projective::IDENTITY },
             blend: BlendMode::Normal,
             filters: Vec::new(),
+            effect: None,
             backdrop: vec![Filter::Blur(p.backdrop_blur)],
         }));
         cmds.push(Cmd::PopLayer);
@@ -953,7 +1081,12 @@ fn open(
             opacity,
             transform: xf,
             blend: p.blend,
-            filters: Vec::new(),
+            filters: if blur {
+                vec![Filter::Blur(look.blur)]
+            } else {
+                Vec::new()
+            },
+            effect: effect.map(|e| e.layer(rect, look.effect, n.played)),
             backdrop: Vec::new(),
         }));
     }
@@ -1053,7 +1186,20 @@ fn open(
     }
     if let Some(spec) = p.path.as_deref() {
         let inner = inner_rect(rect, n.border, n.padding);
-        path_cmd(spec, n.anim.as_ref(), &n.shaped, inner, look.trim, cmds);
+        path_cmd(spec, n.anim.as_deref(), &n.shaped, inner, look.trim, cmds);
+    }
+    if let Some(spec) = p.drawn.as_deref() {
+        let inner = inner_rect(rect, n.border, n.padding);
+        if let Some(cmd) = crate::drawn::command(spec, n.played, inner, ctx.scale, &n.drawn) {
+            let rounded = radii != Radii::ZERO;
+            if rounded {
+                cmds.push(Cmd::PushClip { rect: inner, radii });
+            }
+            cmds.push(cmd);
+            if rounded {
+                cmds.push(Cmd::PopClip);
+            }
+        }
     }
     if p.image.is_some() || p.video.is_some() {
         let inner = inner_rect(rect, n.border, n.padding);
@@ -1174,9 +1320,10 @@ fn open(
                 // A hair under one: a layer at one is drawn inline, and the mask would then
                 // take from what is under the words too.
                 opacity: 1.0 - f32::EPSILON,
-                transform: Transform::IDENTITY,
+                transform: Projective::IDENTITY,
                 blend: BlendMode::Normal,
                 filters: Vec::new(),
+                effect: None,
                 backdrop: Vec::new(),
             }));
             (sh, bounds)
@@ -1192,12 +1339,13 @@ fn open(
                 bounds,
                 radii: Radii::ZERO,
                 opacity: 1.0,
-                transform: Transform::IDENTITY,
+                transform: Projective::IDENTITY,
                 blend: BlendMode::DestinationIn,
                 filters: Vec::new(),
+                effect: None,
                 backdrop: Vec::new(),
             }));
-            sheen_mask(sh, layout, origin, bounds, n.anim.as_ref(), cmds);
+            sheen_mask(sh, layout, origin, bounds, n.anim.as_deref(), cmds);
             cmds.push(Cmd::PopLayer);
             cmds.push(Cmd::PopLayer);
         }
@@ -1358,7 +1506,6 @@ fn close(
 fn keep_paint(
     nodes: &mut [Node],
     i: usize,
-    order: &[usize],
     ctx: &Ctx,
     disabled: bool,
     off: (f64, f64),
@@ -1368,7 +1515,9 @@ fn keep_paint(
     let has_layer = drawn.iter().any(|c| matches!(c, Cmd::PushLayer(_)));
     // Free redundant caches on unkeyed/non-memo children once absorbed by this parent so
     // deep static subtrees hold ~1x command memory rather than duplicating at every level.
-    for &c in order {
+    let n_kids = nodes[i].children.len();
+    for k in 0..n_kids {
+        let c = nodes[i].children[k];
         if nodes[c].props.key.is_none() && nodes[c].memo_version.is_none() {
             nodes[c].paint = None;
         }
@@ -1384,8 +1533,8 @@ fn keep_paint(
     }));
 }
 
-/// The overlay bars of a scroll view drawn in `rect`: a track while the pointer is over a bar,
-/// and the thumb, all as visible as the view's `idle` time leaves them.
+/// The overlay bars of a scroll view drawn in `rect`: a track that fades in as the bar expands
+/// under the pointer, and the thumb, all as visible as the view's `idle` time leaves them.
 fn bars(
     rect: Rect,
     sc: &scroll::Scroll,
@@ -1398,25 +1547,39 @@ fn bars(
     if alpha <= 0.0 {
         return;
     }
-    let active = sc.grab.or(sc.over);
+    let active = sc.hover_axis.map(|ax| (ax, sc.hover_t));
     let fade = |c: Color| c.with_alpha(c.a * alpha);
     for bar in scroll::bars(rect, sc, props, tb, active, rtl)
         .into_iter()
         .flatten()
     {
-        let is_active = active == Some(bar.axis);
+        let expand = match active {
+            Some((ax, t)) if ax == bar.axis => {
+                let t = t.clamp(0.0, 1.0);
+                1.0 - (1.0 - t) * (1.0 - t)
+            }
+            _ => 0.0,
+        };
         let r = match bar.axis {
             Axis::X => bar.track.h,
             Axis::Y => bar.track.w,
         } / 2.0;
-        if is_active {
+        let hovered = sc.grab.or(sc.over) == Some(bar.axis);
+        if hovered || expand > 0.01 {
+            let track_alpha = if hovered { expand.max(0.05) } else { expand };
             cmds.push(Cmd::Rect {
                 rect: bar.track,
                 radii: Radii::all(r),
-                paint: Paint::Solid(fade(tb.track)),
+                paint: Paint::Solid(fade(tb.track.with_alpha(tb.track.a * track_alpha))),
             });
         }
-        let color = if is_active { tb.thumb_active } else { tb.thumb };
+        let color = if expand <= 0.0 {
+            tb.thumb
+        } else if expand >= 1.0 {
+            tb.thumb_active
+        } else {
+            tb.thumb.lerp(tb.thumb_active, expand)
+        };
         cmds.push(Cmd::Rect {
             rect: bar.thumb,
             radii: Radii::all(r),

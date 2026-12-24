@@ -7,13 +7,16 @@
 //! It needs a display and a window server, so it is ignored by `cargo test`:
 //! `scripts/key-smoke.sh` builds and runs it. The pasteboard is not touched.
 //!
-//! Each case starts the gallery again, goes to the Text fields page and plays its steps, so
+//! Each case starts the gallery again, opens on the page a test names and plays its steps, so
 //! a failure names the keys that went wrong.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use serde_json::Value;
+
+/// The engine page of the fields.
+const FIELDS: &str = "engine-fields";
 
 /// A folder for the files of a run that is gone when the test ends.
 struct Scratch(PathBuf);
@@ -36,8 +39,11 @@ impl Drop for Scratch {
     }
 }
 
-fn gallery() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_weft-gallery"))
+/// The gallery, opening on `page`.
+fn gallery(page: &str) -> Command {
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_weft-gallery"));
+    cmd.args(["--page", page]);
+    cmd
 }
 
 /// The element with this key, anywhere in the tree.
@@ -66,11 +72,11 @@ fn middle(tree: &Value, key: &str) -> (f64, f64) {
     (n("x") + n("w") / 2.0, n("y") + n("h") / 2.0)
 }
 
-/// The tree of the Text fields page as the gallery lays it out headless, for the places to click.
-fn page_tree(dir: &Scratch) -> Value {
+/// The tree of `page` as the gallery lays it out headless, for the places to click.
+fn page_tree(dir: &Scratch, page: &str) -> Value {
     let script = dir.path("page.weft");
-    std::fs::write(&script, "press nav-fields\nsettle\n").expect("a script");
-    let out = gallery()
+    std::fs::write(&script, "settle\n").expect("a script");
+    let out = gallery(page)
         .arg("--script")
         .arg(&script)
         .arg("--tree")
@@ -84,13 +90,13 @@ fn page_tree(dir: &Scratch) -> Value {
     serde_json::from_slice(&out.stdout).expect("a tree")
 }
 
-/// Plays `steps` into a window of the gallery and returns the tree it wrote when they were
+/// Plays `steps` into a window of the gallery on `page` and returns the tree it wrote when they were
 /// done.
-fn play(dir: &Scratch, case: &str, steps: &str) -> Value {
+fn play(dir: &Scratch, page: &str, case: &str, steps: &str) -> Value {
     let file = dir.path(&format!("{case}.steps"));
     let out = dir.path(&format!("{case}.json"));
     std::fs::write(&file, steps).expect("the steps");
-    let run = gallery()
+    let run = gallery(page)
         .env("WEFT_SELF_DRIVE", &file)
         .env("WEFT_SELF_DRIVE_OUT", &out)
         .output()
@@ -122,17 +128,64 @@ fn click(tree: &Value, key: &str) -> String {
     format!("click {x} {y}\n")
 }
 
+/// Every letter typed into the window is in a frame that says how long it was on its way. The
+/// figures are printed, not judged: they are of this machine and its display.
+#[test]
+#[ignore = "needs a display: scripts/key-smoke.sh"]
+fn typing_is_timed_from_the_key_to_the_display() {
+    let dir = Scratch::new();
+    let page = page_tree(&dir, FIELDS);
+    let trace = dir.path("typing.trace");
+    let steps = format!(
+        "{}type {}\n",
+        click(&page, "name"),
+        "weft ".repeat(12).trim()
+    );
+    let file = dir.path("typing.steps");
+    std::fs::write(&file, steps).expect("the steps");
+    let run = gallery(FIELDS)
+        .env("WEFT_SELF_DRIVE", &file)
+        .env("WEFT_SELF_DRIVE_OUT", dir.path("typing.json"))
+        .env("WEFT_FRAME_TRACE", &trace)
+        .output()
+        .expect("the gallery starts");
+    assert!(
+        run.status.success(),
+        "the run ended with {}:\n{}",
+        run.status,
+        String::from_utf8_lossy(&run.stderr)
+    );
+    let lines = std::fs::read_to_string(&trace).expect("the trace was written");
+    let mut times: Vec<f64> = lines
+        .lines()
+        .map(|line| serde_json::from_str::<Value>(line).expect("a line of JSON"))
+        .filter_map(|frame| frame["input_ms"].as_f64())
+        .collect();
+    assert!(
+        times.len() >= 59,
+        "a frame for each letter: {}",
+        times.len()
+    );
+    times.sort_by(f64::total_cmp);
+    println!(
+        "from key to display over {} frames: median {:.1} ms, 95% {:.1} ms, slowest {:.1} ms",
+        times.len(),
+        times[times.len() / 2],
+        times[times.len() * 95 / 100],
+        times[times.len() - 1]
+    );
+}
+
 #[test]
 #[ignore = "needs a display: scripts/key-smoke.sh"]
 fn keys_reach_the_fields() {
     let dir = Scratch::new();
-    let page = page_tree(&dir);
-    // The page, then the one-line field, as a person would.
-    let to_name = format!("{}{}", click(&page, "nav-fields"), click(&page, "name"));
+    let page = page_tree(&dir, FIELDS);
+    let to_name = click(&page, "name");
 
     // One-line field: letters, space, Backspace, the arrows, Cmd+A, Enter.
     let mut steps = format!("{to_name}type ab c\n");
-    let tree = play(&dir, "letters", &steps);
+    let tree = play(&dir, FIELDS, "letters", &steps);
     assert_eq!(value(&tree, "name"), "ab c", "letters and a space");
     assert_eq!(find(&tree, "name").unwrap()["caret"], 4);
     assert_eq!(
@@ -142,11 +195,11 @@ fn keys_reach_the_fields() {
     );
 
     steps.push_str("key Backspace\n");
-    let tree = play(&dir, "backspace", &steps);
+    let tree = play(&dir, FIELDS, "backspace", &steps);
     assert_eq!(value(&tree, "name"), "ab ", "Backspace");
 
     steps.push_str("key ArrowLeft\ntype X\n");
-    let tree = play(&dir, "arrow", &steps);
+    let tree = play(&dir, FIELDS, "arrow", &steps);
     assert_eq!(
         value(&tree, "name"),
         "abX ",
@@ -156,6 +209,7 @@ fn keys_reach_the_fields() {
 
     let tree = play(
         &dir,
+        FIELDS,
         "home-end-delete",
         &format!(
             "{to_name}type abc\nkey Home\nkey Delete\nkey End\ntype d\nkey ArrowLeft\nkey ArrowRight\nkey ArrowLeft shift\n"
@@ -169,7 +223,7 @@ fn keys_reach_the_fields() {
     );
 
     steps.push_str("key a cmd\ntype z\n");
-    let tree = play(&dir, "select-all", &steps);
+    let tree = play(&dir, FIELDS, "select-all", &steps);
     assert_eq!(
         value(&tree, "name"),
         "z",
@@ -177,7 +231,7 @@ fn keys_reach_the_fields() {
     );
 
     steps.push_str("key Enter\n");
-    let tree = play(&dir, "enter", &steps);
+    let tree = play(&dir, FIELDS, "enter", &steps);
     assert_eq!(
         text(&tree, "greeting"),
         "Hello, z.",
@@ -186,7 +240,7 @@ fn keys_reach_the_fields() {
     assert_eq!(value(&tree, "name"), "z");
 
     steps.push_str("key Escape\n");
-    let tree = play(&dir, "escape", &steps);
+    let tree = play(&dir, FIELDS, "escape", &steps);
     assert_eq!(
         value(&tree, "name"),
         "z",
@@ -194,18 +248,18 @@ fn keys_reach_the_fields() {
     );
     assert_eq!(focused_key(&tree).as_deref(), Some("name"));
 
-    // Tab goes on to the next field that takes text (the read-only one is first, then the
-    // limited one), and Shift+Tab comes back.
-    steps.push_str("key Tab\n");
-    let tree = play(&dir, "tab", &steps);
+    // Tab goes on past the two buttons to the next field (the read-only one, then the limited
+    // one), and Shift+Tab comes back.
+    steps.push_str("key Tab\nkey Tab\nkey Tab\n");
+    let tree = play(&dir, FIELDS, "tab", &steps);
     assert_eq!(focused_key(&tree).as_deref(), Some("read-only"), "Tab");
     steps.push_str("key Tab\ntype x y\n");
-    let tree = play(&dir, "tab-type", &steps);
+    let tree = play(&dir, FIELDS, "tab-type", &steps);
     assert_eq!(focused_key(&tree).as_deref(), Some("short"), "Tab again");
     assert_eq!(value(&tree, "short"), "x y");
     assert_eq!(value(&tree, "read-only"), "tiếng Việt, 日本語 and 👍🏽");
     steps.push_str("key Tab shift\n");
-    let tree = play(&dir, "backtab", &steps);
+    let tree = play(&dir, FIELDS, "backtab", &steps);
     assert_eq!(
         focused_key(&tree).as_deref(),
         Some("read-only"),
@@ -215,20 +269,18 @@ fn keys_reach_the_fields() {
     // The limit counts what is typed: twelve graphemes.
     let tree = play(
         &dir,
+        FIELDS,
         "limit",
-        &format!(
-            "{}{}type hello world again\n",
-            click(&page, "nav-fields"),
-            click(&page, "short")
-        ),
+        &format!("{}type hello world again\n", click(&page, "short")),
     );
     assert_eq!(value(&tree, "short"), "hello world ", "max_len(12)");
 
-    // A field that is not in focus takes nothing: with no click the keys go to the page.
+    // A field that is not in focus takes nothing: after a click beside them the keys go to the page.
     let tree = play(
         &dir,
+        FIELDS,
         "no-focus",
-        &format!("{}type abc\n", click(&page, "nav-fields")),
+        &format!("{}type abc\n", click(&page, "top-bar-title")),
     );
     assert_eq!(value(&tree, "name"), "", "nothing has the focus");
 }
@@ -236,55 +288,65 @@ fn keys_reach_the_fields() {
 #[test]
 #[ignore = "needs a display: scripts/key-smoke.sh"]
 fn lines_reach_the_areas() {
+    const AREA: &str = "textarea-notes:area";
+    const MESSAGE: &str = "composer-main:field";
     let dir = Scratch::new();
-    let page = page_tree(&dir);
-    let nav = click(&page, "nav-fields");
 
     // A text area: Cmd+Down is the end, Enter and Shift+Enter each start a line.
+    let page = page_tree(&dir, "textarea");
+    let before = value(&page, AREA);
     let tree = play(
         &dir,
+        "textarea",
         "area",
         &format!(
-            "{nav}{}key ArrowDown cmd\nkey Enter\ntype A\nkey Enter shift\ntype B\n",
-            click(&page, "bio")
+            "{}key ArrowDown cmd\nkey Enter\ntype A\nkey Enter shift\ntype B\n",
+            click(&page, AREA)
         ),
     );
     assert_eq!(
-        value(&tree, "bio"),
-        "Writes small tools.\nLikes plain text.\nA\nB",
+        value(&tree, AREA),
+        format!("{before}\nA\nB"),
         "Enter and Shift+Enter in a text area"
     );
 
-    // The message box: Shift+Enter starts a line, Enter sends it.
-    let to_message = format!("{nav}{}", click(&page, "message"));
+    // The composer: Shift+Enter starts a line, Enter sends it.
+    let to_message = click(&page_tree(&dir, "composer"), MESSAGE);
     let tree = play(
         &dir,
+        "composer",
         "draft",
         &format!("{to_message}type hi\nkey Enter shift\ntype yo\n"),
     );
     assert_eq!(
-        value(&tree, "message"),
+        value(&tree, MESSAGE),
         "hi\nyo",
-        "Shift+Enter in the message box"
+        "Shift+Enter in the composer"
     );
-    assert_eq!(text(&tree, "sent-log"), "Nothing sent yet.");
+    assert_eq!(text(&tree, "composer-last"), "Nothing sent yet");
 
     let tree = play(
         &dir,
+        "composer",
         "send",
         &format!("{to_message}type hi\nkey Enter shift\ntype yo\nkey Enter\n"),
     );
-    assert_eq!(text(&tree, "sent-0"), "hi\nyo", "Enter sends");
-    assert_eq!(value(&tree, "message"), "", "the box is empty after it");
+    assert_eq!(text(&tree, "composer-last"), "Sent: hi\nyo", "Enter sends");
+    assert_eq!(value(&tree, MESSAGE), "", "the box is empty after it");
     assert_eq!(
         focused_key(&tree).as_deref(),
-        Some("message"),
+        Some(MESSAGE),
         "and keeps the focus"
     );
 
     // Enter with nothing written sends nothing.
-    let tree = play(&dir, "empty", &format!("{to_message}key Enter\n"));
-    assert_eq!(text(&tree, "sent-log"), "Nothing sent yet.");
+    let tree = play(
+        &dir,
+        "composer",
+        "empty",
+        &format!("{to_message}key Enter\n"),
+    );
+    assert_eq!(text(&tree, "composer-last"), "Nothing sent yet");
 }
 
 /// A run that cannot play its steps ends with a failure and says why.
@@ -294,7 +356,7 @@ fn bad_steps_fail_the_run() {
     let dir = Scratch::new();
     let file: &Path = &dir.path("bad.steps");
     std::fs::write(file, "key Nope\n").expect("the steps");
-    let run = gallery()
+    let run = gallery(FIELDS)
         .env("WEFT_SELF_DRIVE", file)
         .output()
         .expect("the gallery starts");

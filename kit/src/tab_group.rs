@@ -8,9 +8,12 @@ use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Handler, disclosure_chevron, expand_along, held, hover, pressable, quick, reveal_slip,
+    Handler, Inset, disclosure_chevron, expand_along, held, hover, pressable, quick, reveal_slip,
     selection_mark, tone_color, tone_ink,
 };
+
+/// How high the head of a tab is, in px.
+const TAB_H: f32 = 28.0;
 
 /// One tab inside a [`TabGroups`] strip.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -137,6 +140,7 @@ impl<S: 'static> TabGroups<S> {
             .w_full()
             .align(Align::End)
             .gap(4.0)
+            .hover_group()
             .scroll_x()
             .hide_bar_x();
 
@@ -253,13 +257,20 @@ impl<S: 'static> TabGroups<S> {
         } else {
             c.text_muted
         };
+        // The × sits as far from the end of the tab as from its top and bottom, and the tab's
+        // corners go round it.
+        let nest = Inset {
+            gap: (TAB_H - ButtonSize::XSmall.height()) * 0.5,
+            radius: t.radii.small,
+        };
+        let closes = self.on_close.is_some();
         let mut head = row()
-            .h(28.0)
+            .h(TAB_H)
             .align(Align::Center)
             .gap(6.0)
             .pad_edges(weft::Edges {
                 top: 0.0,
-                right: if self.on_close.is_some() { 6.0 } else { 10.0 },
+                right: if closes { nest.gap } else { 10.0 },
                 bottom: 0.0,
                 left: 10.0,
             })
@@ -269,7 +280,7 @@ impl<S: 'static> TabGroups<S> {
                 bottom: 4.0,
                 left: 0.0,
             })
-            .radius(t.radii.small)
+            .radius(if closes { nest.outer() } else { t.radii.small })
             .hover_fill(if is_active {
                 Color::TRANSPARENT
             } else {

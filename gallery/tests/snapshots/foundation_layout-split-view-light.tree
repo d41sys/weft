@@ -1,0 +1,343 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,906
+   navigation #nav @21,133,230,1652 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,610
+     generic #nav:group:layout:body @21,203,230,610
+      link #nav:/layout/flex @21,203,230,32 lb="Flex" tab
+       text @47,211,194,16 t="Flex"
+      link #nav:/layout/grid @21,237,230,32 lb="Grid" tab
+       text @47,245,194,16 t="Grid"
+      link #nav:/layout/split-view @21,271,230,32 lb="SplitView" tab
+       text @47,279,194,16 t="SplitView"
+      link #nav:/layout/section @21,305,230,32 lb="Section" tab
+       text @47,313,194,16 t="Section"
+      link #nav:/layout/page @21,339,230,32 lb="Page" tab
+       text @47,347,194,16 t="Page"
+      link #nav:/layout/aspect-ratio @21,373,230,32 lb="AspectRatio" tab
+       text @47,381,194,16 t="AspectRatio"
+      link #nav:/layout/line @21,407,230,32 lb="Line" tab
+       text @47,415,194,16 t="Line"
+      link #nav:/layout/overflow-list @21,441,230,32 lb="OverflowList" tab
+       text @47,449,194,16 t="OverflowList"
+      link #nav:/layout/grip @21,475,230,32 lb="Grip" tab
+       text @47,483,194,16 t="Grip"
+      link #nav:/layout/card @21,509,230,32 lb="Card" tab
+       text @47,517,194,16 t="Card"
+      link #nav:/layout/accordion @21,543,230,32 lb="Accordion" tab
+       text @47,551,194,16 t="Accordion"
+      link #nav:/layout/collapsible @21,577,230,32 lb="Collapsible" tab
+       text @47,585,194,16 t="Collapsible"
+      link #nav:/layout/drilldown-panel @21,611,230,32 lb="DrilldownPanel" tab
+       text @47,619,194,16 t="DrilldownPanel"
+      link #nav:/layout/background @21,645,230,32 lb="Background" tab
+       text @47,653,194,16 t="Background"
+      link #nav:/layout/fade @21,679,230,32 lb="Fade" tab
+       text @47,687,194,16 t="Fade"
+      link #nav:/layout/mask @21,713,230,32 lb="Mask" tab
+       text @47,721,194,16 t="Mask"
+      link #nav:/layout/watermark @21,747,230,32 lb="Watermark" tab
+       text @47,755,194,16 t="Watermark"
+      link #nav:/layout/corner-ribbon @21,781,230,32 lb="CornerRibbon" tab
+       text @47,789,194,16 t="CornerRibbon"
+    button #nav:group:text @21,815,230,32 lb="Text & numbers" tab
+     text @31,823,188,16 t="Text & numbers"
+     image @227,824,14,14 deco
+    generic #nav:group:text:wrap @21,849,230,0
+    button #nav:group:animated-text @21,851,230,32 lb="Animated text" tab
+     text @31,859,188,16 t="Animated text"
+     image @227,860,14,14 deco
+    generic #nav:group:animated-text:wrap @21,885,230,0
+    button #nav:group:buttons @21,887,230,32 lb="Buttons" tab
+     text @31,895,188,16 t="Buttons"
+     image @227,896,14,14 deco
+    generic #nav:group:buttons:wrap @21,921,230,0
+    button #nav:group:navigation @21,923,230,32 lb="Navigation" tab
+     text @31,931,188,16 t="Navigation"
+     image @227,932,14,14 deco
+    generic #nav:group:navigation:wrap @21,957,230,0
+    button #nav:group:overlays @21,959,230,32 lb="Menus & overlays" tab
+     text @31,967,188,16 t="Menus & overlays"
+     image @227,968,14,14 deco
+    generic #nav:group:overlays:wrap @21,993,230,0
+    button #nav:group:status @21,995,230,32 lb="Status & feedback" tab
+     text @31,1003,188,16 t="Status & feedback"
+     image @227,1004,14,14 deco
+    generic #nav:group:status:wrap @21,1029,230,0
+    button #nav:group:text-fields @21,1031,230,32 lb="Forms & text fields" tab
+     text @31,1039,188,16 t="Forms & text fields"
+     image @227,1040,14,14 deco
+    generic #nav:group:text-fields:wrap @21,1065,230,0
+    button #nav:group:choices @21,1067,230,32 lb="Choices" tab
+     text @31,1075,188,16 t="Choices"
+     image @227,1076,14,14 deco
+    generic #nav:group:choices:wrap @21,1101,230,0
+    button #nav:group:dates @21,1103,230,32 lb="Dates & time" tab
+     text @31,1111,188,16 t="Dates & time"
+     image @227,1112,14,14 deco
+    generic #nav:group:dates:wrap @21,1137,230,0
+    button #nav:group:sliders @21,1139,230,32 lb="Sliders & dials" tab
+     text @31,1147,188,16 t="Sliders & dials"
+     image @227,1148,14,14 deco
+    generic #nav:group:sliders:wrap @21,1173,230,0
+    button #nav:group:colour @21,1175,230,32 lb="Colour" tab
+     text @31,1183,188,16 t="Colour"
+     image @227,1184,14,14 deco
+    generic #nav:group:colour:wrap @21,1209,230,0
+    button #nav:group:lists @21,1211,230,32 lb="Lists & tables" tab
+     text @31,1219,188,16 t="Lists & tables"
+     image @227,1220,14,14 deco
+    generic #nav:group:lists:wrap @21,1245,230,0
+    button #nav:group:figures @21,1247,230,32 lb="Figures & meters" tab
+     text @31,1255,188,16 t="Figures & meters"
+     image @227,1256,14,14 deco
+    generic #nav:group:figures:wrap @21,1281,230,0
+    button #nav:group:charts @21,1283,230,32 lb="Charts" tab
+     text @31,1291,188,16 t="Charts"
+     image @227,1292,14,14 deco
+    generic #nav:group:charts:wrap @21,1317,230,0
+    button #nav:group:media @21,1319,230,32 lb="Media & files" tab
+     text @31,1327,188,16 t="Media & files"
+     image @227,1328,14,14 deco
+    generic #nav:group:media:wrap @21,1353,230,0
+    button #nav:group:people @21,1355,230,32 lb="People & social" tab
+     text @31,1363,188,16 t="People & social"
+     image @227,1364,14,14 deco
+    generic #nav:group:people:wrap @21,1389,230,0
+    button #nav:group:chat-ai @21,1391,230,32 lb="Chat & AI" tab
+     text @31,1399,188,16 t="Chat & AI"
+     image @227,1400,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1425,230,0
+    button #nav:group:developer @21,1427,230,32 lb="Developer tools" tab
+     text @31,1435,188,16 t="Developer tools"
+     image @227,1436,14,14 deco
+    generic #nav:group:developer:wrap @21,1461,230,0
+    button #nav:group:editors @21,1463,230,32 lb="Editors & maps" tab
+     text @31,1471,188,16 t="Editors & maps"
+     image @227,1472,14,14 deco
+    generic #nav:group:editors:wrap @21,1497,230,0
+    button #nav:group:commerce @21,1499,230,32 lb="Commerce" tab
+     text @31,1507,188,16 t="Commerce"
+     image @227,1508,14,14 deco
+    generic #nav:group:commerce:wrap @21,1533,230,0
+    button #nav:group:page-sections @21,1535,230,32 lb="Page sections" tab
+     text @31,1543,188,16 t="Page sections"
+     image @227,1544,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1569,230,0
+    button #nav:group:app-screens @21,1571,230,32 lb="App screens" tab
+     text @31,1579,188,16 t="App screens"
+     image @227,1580,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1605,230,0
+    button #nav:group:devices @21,1607,230,32 lb="Devices" tab
+     text @31,1615,188,16 t="Devices"
+     image @227,1616,14,14 deco
+    generic #nav:group:devices:wrap @21,1641,230,0
+    button #nav:group:scrolling @21,1643,230,32 lb="Scrolling" tab
+     text @31,1651,188,16 t="Scrolling"
+     image @227,1652,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1677,230,0
+    button #nav:group:motion @21,1679,230,32 lb="Motion & 3D" tab
+     text @31,1687,188,16 t="Motion & 3D"
+     image @227,1688,14,14 deco
+    generic #nav:group:motion:wrap @21,1713,230,0
+    button #nav:group:effects @21,1715,230,32 lb="Effects" tab
+     text @31,1723,188,16 t="Effects"
+     image @227,1724,14,14 deco
+    generic #nav:group:effects:wrap @21,1749,230,0
+    button #nav:group:engine @21,1751,230,32 lb="Engine" tab
+     text @31,1759,188,16 t="Engine"
+     image @227,1760,14,14 deco
+    generic #nav:group:engine:wrap @21,1785,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Layout / SplitView"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,63,0,1298
+   generic #content-top @272,-3,816,0
+   generic @272,-3,816,2126
+    generic #page-split-view @280,5,800,2110
+     generic @280,5,800,92
+      heading @280,5,800,34 t="SplitView"
+      text @280,47,800,22 t="Two panes and a divider."
+      generic @280,77,800,20
+       generic @280,77,54.14,20
+        text @289,80.5,36.14,13 t="Layout"
+       text @342.14,79,102,16 t="weft_kit::Split"
+     generic #split-view-pixels @280,121,800,420
+      generic @301,142,758,60
+       heading @301,142,758,22 t="Pixel sizes"
+       text @301,166,758,36 t="Drag the divider, step it with the arrow keys (Shift for bigger steps), Home and End for the ends, a double press or Enter to put it back."
+      generic @301,214,758,206
+       generic @301,214,758,206
+        generic #split-view-px @301,214,758,180
+         generic @301,214,180,180
+          text @313,226,67.53,18 t="Navigation"
+          text @313,248,151.06,32 t="The first pane keeps the size the model says."
+         splitter #split-view-px:divider @481,214,10,180 lb="Resize the panes" tab
+          generic @484.5,290,3,28
+         generic @491,214,568,180
+          text @503,226,50.65,18 t="Content"
+          text @503,248,239.17,16 t="The second takes what is left, at least 120 px."
+        text #split-view-px-readout @301,402,758,18 t="First pane: 180 px"
+      generic @301,432,758,40
+       generic @301,432,758,18
+        text @301,432,6.06,18 t="•"
+        text @315.06,432,743.94,18 t="The divider is a splitter for tools: they hear its value and can set it."
+       generic @301,454,758,18
+        text @301,454,6.06,18 t="•"
+        text @315.06,454,743.94,18 t="size_second(true) sizes the second pane instead: an inspector at the end of a row."
+      generic #split-view-pixels:code @301,484,758,36
+       button #split-view-pixels:code:header @301,484,758,36 lb="Code" tab
+        image #split-view-pixels:code:header:chevron @313,495,14,14 deco
+        text @335,494,712,16 t="Code"
+       generic #split-view-pixels:code:wrap @301,520,758,0
+     generic #split-view-nested @280,565,800,440
+      generic @301,586,758,42
+       heading @301,586,758,22 t="Ratios, nested"
+       text @301,610,758,18 t="A ratio split shares the room by a fraction, and its panes can be splits themselves."
+      generic @301,640,758,266
+       generic @301,640,758,266
+        generic #split-view-ratio @301,640,758,240
+         generic @301,640,351.09,240
+          generic @301,640,351.09,240
+           text @313,652,29.27,18 t="Files"
+           text @313,674,137.61,16 t="A ratio of the whole width."
+         splitter #split-view-ratio:divider @652.09,640,10,240 lb="Resize panes" foc tab
+          generic @655.09,742,4,36
+          generic @652.09,640,10,240
+           generic @656.59,640,1,240
+         generic @662.09,640,396.91,240
+          generic #split-view-inner @662.09,640,396.91,240
+           generic @662.09,640,396.91,115
+            generic @662.09,640,396.91,115
+             text @674.09,652,37.71,18 t="Editor"
+             text @674.09,674,112.96,16 t="Top of the right pane."
+           splitter #split-view-inner:divider @662.09,755,396.91,10 lb="Resize panes" tab
+            generic @846.54,758.5,28,3
+            generic @662.09,755,396.91,10
+             generic @662.09,759.5,396.91,1
+           generic @662.09,765,396.91,115
+            generic @662.09,765,396.91,115
+             text @674.09,777,54.2,18 t="Terminal"
+             text @674.09,799,131.76,16 t="Bottom of the right pane."
+        text #split-view-ratio-readout @301,888,758,18 t="Files 44 %, editor 50 % of the right pane"
+      generic @301,918,758,18
+       generic @301,918,758,18
+        text @301,918,6.06,18 t="•"
+        text @315.06,918,743.94,18 t="bounds(min, max) holds the ratio in a range (15 % to 85 % by default)."
+      generic #split-view-nested:code @301,948,758,36
+       button #split-view-nested:code:header @301,948,758,36 lb="Code" tab
+        image #split-view-nested:code:header:chevron @313,959,14,14 deco
+        text @335,958,712,16 t="Code"
+       generic #split-view-nested:code:wrap @301,984,758,0
+     generic #split-view-folding @280,1029,800,448
+      generic @301,1050,758,42
+       heading @301,1050,758,22 t="Folding into tabs"
+       text @301,1074,758,18 t="Narrower than a width, the split shows one pane at a time under two tabs named after the panes."
+      generic @301,1104,758,274
+       generic @301,1104,758,274
+        radiogroup #split-view-width @301,1104,758,32 lb="Width of the split"
+         radio #split-view-width:0 @305,1108,374.5,24 lb="640 px" ck tab
+          generic #split-view-width:pill:0 @305,1108,374.5,24
+          text @470.15,1112,44.19,16 t="640 px"
+         radio #split-view-width:1 @680.5,1108,374.5,24 lb="420 px" ck=false tab
+          text @846.25,1112,43,16 t="420 px"
+        generic @301,1148,640,200
+         generic #split-view-fold @301,1148,640,200
+          generic @301,1148,200,200
+           text @313,1160,34.59,18 t="Inbox"
+           text @313,1182,115.58,16 t="Twelve conversations."
+          splitter #split-view-fold:divider @501,1148,10,200 lb="Resize the list" tab
+           generic @504.5,1234,3,28
+          generic @511,1148,430,200
+           text @523,1160,56.33,18 t="Message"
+           text @523,1182,158.66,16 t="The conversation that is open."
+        text #split-view-fold-readout @301,1360,758,18 t="Side by side"
+      generic @301,1390,758,18
+       generic @301,1390,758,18
+        text @301,1390,6.06,18 t="•"
+        text @315.06,1390,743.94,18 t="The pane shown while folded is the model's (SplitModel::pane), so it survives a resize."
+      generic #split-view-folding:code @301,1420,758,36
+       button #split-view-folding:code:header @301,1420,758,36 lb="Code" tab
+        image #split-view-folding:code:header:chevron @313,1431,14,14 deco
+        text @335,1430,712,16 t="Code"
+       generic #split-view-folding:code:wrap @301,1456,758,0
+     generic #split-view-styles @280,1501,800,614
+      generic @301,1522,758,60
+       heading @301,1522,758,22 t="Divider styles & zero-gap seams"
+       text @301,1546,758,36 t="SplitStyle::Hairline and Flush place panes edge-to-edge with zero visual gap while keeping a full 9 px overlapping drag target."
+      generic @301,1594,758,452
+       generic @301,1594,758,452
+        generic @301,1594,758,104
+         text @301,1594,758,16 t="Hairline (zero-gap 1 px rule)"
+         generic #split-view-style-0 @301,1614,758,84
+          generic @302,1615,296.09,82
+           generic @302,1615,296.09,82
+            text @314,1627,272.09,18 t="Sidebar"
+          splitter #split-view-style-0:divider @594.09,1615,9,82 lb="Resize panes" tab
+           generic @598.09,1615,1,82
+          generic @599.09,1615,458.91,82
+           generic @599.09,1615,458.91,82
+            text @611.09,1627,434.91,18 t="Workspace"
+        generic @301,1710,758,104
+         text @301,1710,758,16 t="Flush (0 px seamless seam)"
+         generic #split-view-style-1 @301,1730,758,84
+          generic @302,1731,296.47,82
+           generic @302,1731,296.47,82
+            text @314,1743,272.47,18 t="Sidebar"
+          splitter #split-view-style-1:divider @593.97,1731,9,82 lb="Resize panes" tab
+           generic @597.47,1731,2,82
+          generic @598.47,1731,459.53,82
+           generic @598.47,1731,459.53,82
+            text @610.47,1743,435.53,18 t="Workspace"
+        generic @301,1826,758,104
+         text @301,1826,758,16 t="Bar (4 px recessed track)"
+         generic #split-view-style-2 @301,1846,758,84
+          generic @302,1847,294.95,82
+           generic @302,1847,294.95,82
+            text @314,1859,270.95,18 t="Sidebar"
+          splitter #split-view-style-2:divider @596.95,1847,4,82 lb="Resize panes" tab
+           generic @598.45,1847,1,82
+          generic @600.95,1847,457.05,82
+           generic @600.95,1847,457.05,82
+            text @612.95,1859,433.05,18 t="Workspace"
+        generic @301,1942,758,104
+         text @301,1942,758,16 t="Ghost (hover-reveal handle)"
+         generic #split-view-style-3 @301,1962,758,84
+          generic @302,1963,292.67,82
+           generic @302,1963,292.67,82
+            text @314,1975,268.67,18 t="Sidebar"
+          splitter #split-view-style-3:divider @594.67,1963,10,82 lb="Resize panes" tab
+           generic @598.17,1990,3,28
+          generic @604.67,1963,453.33,82
+           generic @604.67,1963,453.33,82
+            text @616.67,1975,429.33,18 t="Workspace"
+      generic #split-view-styles:code @301,2058,758,36
+       button #split-view-styles:code:header @301,2058,758,36 lb="Code" tab
+        image #split-view-styles:code:header:chevron @313,2069,14,14 deco
+        text @335,2068,712,16 t="Code"
+       generic #split-view-styles:code:wrap @301,2094,758,0

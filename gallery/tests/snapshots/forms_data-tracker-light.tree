@@ -1,0 +1,402 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1992
+   navigation #nav @21,133,230,2738 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,474
+     generic #nav:group:figures:body @21,671,230,474
+      link #nav:/figures/stat-card @21,671,230,32 lb="StatCard" tab
+       text @47,679,194,16 t="StatCard"
+      link #nav:/figures/stat-number @21,705,230,32 lb="StatNumber" tab
+       text @47,713,194,16 t="StatNumber"
+      link #nav:/figures/stats-band @21,739,230,32 lb="StatsBand" tab
+       text @47,747,194,16 t="StatsBand"
+      link #nav:/figures/metric-grid @21,773,230,32 lb="MetricGrid" tab
+       text @47,781,194,16 t="MetricGrid"
+      link #nav:/figures/gauge @21,807,230,32 lb="Gauge" tab
+       text @47,815,194,16 t="Gauge"
+      link #nav:/figures/linear-gauge @21,841,230,32 lb="LinearGauge" tab
+       text @47,849,194,16 t="LinearGauge"
+      link #nav:/figures/usage-meter @21,875,230,32 lb="UsageMeter" tab
+       text @47,883,194,16 t="UsageMeter"
+      link #nav:/figures/category-bar @21,909,230,32 lb="CategoryBar" tab
+       text @47,917,194,16 t="CategoryBar"
+      link #nav:/figures/breakdown-list @21,943,230,32 lb="BreakdownList" tab
+       text @47,951,194,16 t="BreakdownList"
+      link #nav:/figures/delta-bar @21,977,230,32 lb="DeltaBar" tab
+       text @47,985,194,16 t="DeltaBar"
+      link #nav:/figures/sparkline @21,1011,230,32 lb="Sparkline" tab
+       text @47,1019,194,16 t="Sparkline"
+      link #nav:/figures/tracker @21,1045,230,32 lb="Tracker" tab
+       text @47,1053,194,16 t="Tracker"
+      link #nav:/figures/level-meter @21,1079,230,32 lb="LevelMeter" tab
+       text @47,1087,194,16 t="LevelMeter"
+      link #nav:/figures/peak-meter @21,1113,230,32 lb="PeakMeter" tab
+       text @47,1121,194,16 t="PeakMeter"
+    button #nav:group:charts @21,1147,230,32 lb="Charts" tab
+     text @31,1155,188,16 t="Charts"
+     image @227,1156,14,14 deco
+    generic #nav:group:charts:wrap @21,1181,230,1222
+     generic #nav:group:charts:body @21,1181,230,1222
+      link #nav:/charts/bar-chart @21,1181,230,32 lb="BarChart" tab
+       text @47,1189,194,16 t="BarChart"
+      link #nav:/charts/stacked-bar-chart @21,1215,230,32 lb="StackedBarChart" tab
+       text @47,1223,194,16 t="StackedBarChart"
+      link #nav:/charts/diverging-bars @21,1249,230,32 lb="DivergingBars" tab
+       text @47,1257,194,16 t="DivergingBars"
+      link #nav:/charts/bar-race @21,1283,230,32 lb="BarRace" tab
+       text @47,1291,194,16 t="BarRace"
+      link #nav:/charts/line-chart @21,1317,230,32 lb="LineChart" tab
+       text @47,1325,194,16 t="LineChart"
+      link #nav:/charts/line-bar-chart @21,1351,230,32 lb="LineBarChart" tab
+       text @47,1359,194,16 t="LineBarChart"
+      link #nav:/charts/stream-chart @21,1385,230,32 lb="StreamChart" tab
+       text @47,1393,194,16 t="StreamChart"
+      link #nav:/charts/pie-chart @21,1419,230,32 lb="PieChart" tab
+       text @47,1427,194,16 t="PieChart"
+      link #nav:/charts/sunburst-chart @21,1453,230,32 lb="SunburstChart" tab
+       text @47,1461,194,16 t="SunburstChart"
+      link #nav:/charts/petal-chart @21,1487,230,32 lb="PetalChart" tab
+       text @47,1495,194,16 t="PetalChart"
+      link #nav:/charts/polar-area-chart @21,1521,230,32 lb="PolarAreaChart" tab
+       text @47,1529,194,16 t="PolarAreaChart"
+      link #nav:/charts/radar-chart @21,1555,230,32 lb="RadarChart" tab
+       text @47,1563,194,16 t="RadarChart"
+      link #nav:/charts/funnel-chart @21,1589,230,32 lb="FunnelChart" tab
+       text @47,1597,194,16 t="FunnelChart"
+      link #nav:/charts/sankey-chart @21,1623,230,32 lb="SankeyChart" tab
+       text @47,1631,194,16 t="SankeyChart"
+      link #nav:/charts/chord-chart @21,1657,230,32 lb="ChordChart" tab
+       text @47,1665,194,16 t="ChordChart"
+      link #nav:/charts/treemap @21,1691,230,32 lb="Treemap" tab
+       text @47,1699,194,16 t="Treemap"
+      link #nav:/charts/marimekko-chart @21,1725,230,32 lb="MarimekkoChart" tab
+       text @47,1733,194,16 t="MarimekkoChart"
+      link #nav:/charts/dot-matrix @21,1759,230,32 lb="DotMatrix" tab
+       text @47,1767,194,16 t="DotMatrix"
+      link #nav:/charts/scatter-plot @21,1793,230,32 lb="ScatterPlot" tab
+       text @47,1801,194,16 t="ScatterPlot"
+      link #nav:/charts/histogram @21,1827,230,32 lb="Histogram" tab
+       text @47,1835,194,16 t="Histogram"
+      link #nav:/charts/density-plot @21,1861,230,32 lb="DensityPlot" tab
+       text @47,1869,194,16 t="DensityPlot"
+      link #nav:/charts/box-plot @21,1895,230,32 lb="BoxPlot" tab
+       text @47,1903,194,16 t="BoxPlot"
+      link #nav:/charts/violin-plot @21,1929,230,32 lb="ViolinPlot" tab
+       text @47,1937,194,16 t="ViolinPlot"
+      link #nav:/charts/beeswarm-plot @21,1963,230,32 lb="BeeswarmPlot" tab
+       text @47,1971,194,16 t="BeeswarmPlot"
+      link #nav:/charts/ridge-plot @21,1997,230,32 lb="RidgePlot" tab
+       text @47,2005,194,16 t="RidgePlot"
+      link #nav:/charts/dumbbell-plot @21,2031,230,32 lb="DumbbellPlot" tab
+       text @47,2039,194,16 t="DumbbellPlot"
+      link #nav:/charts/slope-chart @21,2065,230,32 lb="SlopeChart" tab
+       text @47,2073,194,16 t="SlopeChart"
+      link #nav:/charts/bump-chart @21,2099,230,32 lb="BumpChart" tab
+       text @47,2107,194,16 t="BumpChart"
+      link #nav:/charts/ranking-chart @21,2133,230,32 lb="RankingChart" tab
+       text @47,2141,194,16 t="RankingChart"
+      link #nav:/charts/bullet-chart @21,2167,230,32 lb="BulletChart" tab
+       text @47,2175,194,16 t="BulletChart"
+      link #nav:/charts/candlestick-chart @21,2201,230,32 lb="CandlestickChart" tab
+       text @47,2209,194,16 t="CandlestickChart"
+      link #nav:/charts/bridge-waterfall @21,2235,230,32 lb="BridgeWaterfall" tab
+       text @47,2243,194,16 t="BridgeWaterfall"
+      link #nav:/charts/heatmap @21,2269,230,32 lb="Heatmap" tab
+       text @47,2277,194,16 t="Heatmap"
+      link #nav:/charts/contribution-calendar @21,2303,230,32 lb="ContributionCalendar" tab
+       text @47,2311,194,16 t="ContributionCalendar"
+      link #nav:/charts/confusion-matrix @21,2337,230,32 lb="ConfusionMatrix" tab
+       text @47,2345,194,16 t="ConfusionMatrix"
+      link #nav:/charts/chart-parts @21,2371,230,32 lb="ChartParts" tab
+       text @47,2379,194,16 t="ChartParts"
+    button #nav:group:media @21,2405,230,32 lb="Media & files" tab
+     text @31,2413,188,16 t="Media & files"
+     image @227,2414,14,14 deco
+    generic #nav:group:media:wrap @21,2439,230,0
+    button #nav:group:people @21,2441,230,32 lb="People & social" tab
+     text @31,2449,188,16 t="People & social"
+     image @227,2450,14,14 deco
+    generic #nav:group:people:wrap @21,2475,230,0
+    button #nav:group:chat-ai @21,2477,230,32 lb="Chat & AI" tab
+     text @31,2485,188,16 t="Chat & AI"
+     image @227,2486,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,2511,230,0
+    button #nav:group:developer @21,2513,230,32 lb="Developer tools" tab
+     text @31,2521,188,16 t="Developer tools"
+     image @227,2522,14,14 deco
+    generic #nav:group:developer:wrap @21,2547,230,0
+    button #nav:group:editors @21,2549,230,32 lb="Editors & maps" tab
+     text @31,2557,188,16 t="Editors & maps"
+     image @227,2558,14,14 deco
+    generic #nav:group:editors:wrap @21,2583,230,0
+    button #nav:group:commerce @21,2585,230,32 lb="Commerce" tab
+     text @31,2593,188,16 t="Commerce"
+     image @227,2594,14,14 deco
+    generic #nav:group:commerce:wrap @21,2619,230,0
+    button #nav:group:page-sections @21,2621,230,32 lb="Page sections" tab
+     text @31,2629,188,16 t="Page sections"
+     image @227,2630,14,14 deco
+    generic #nav:group:page-sections:wrap @21,2655,230,0
+    button #nav:group:app-screens @21,2657,230,32 lb="App screens" tab
+     text @31,2665,188,16 t="App screens"
+     image @227,2666,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2691,230,0
+    button #nav:group:devices @21,2693,230,32 lb="Devices" tab
+     text @31,2701,188,16 t="Devices"
+     image @227,2702,14,14 deco
+    generic #nav:group:devices:wrap @21,2727,230,0
+    button #nav:group:scrolling @21,2729,230,32 lb="Scrolling" tab
+     text @31,2737,188,16 t="Scrolling"
+     image @227,2738,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2763,230,0
+    button #nav:group:motion @21,2765,230,32 lb="Motion & 3D" tab
+     text @31,2773,188,16 t="Motion & 3D"
+     image @227,2774,14,14 deco
+    generic #nav:group:motion:wrap @21,2799,230,0
+    button #nav:group:effects @21,2801,230,32 lb="Effects" tab
+     text @31,2809,188,16 t="Effects"
+     image @227,2810,14,14 deco
+    generic #nav:group:effects:wrap @21,2835,230,0
+    button #nav:group:engine @21,2837,230,32 lb="Engine" tab
+     text @31,2845,188,16 t="Engine"
+     image @227,2846,14,14 deco
+    generic #nav:group:engine:wrap @21,2871,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Figures & meters / Tracker"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,557
+    generic #page-tracker @280,68,800,541
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Tracker"
+      text @280,110,800,22 t="Horizontal uptime / health status bar strip."
+      generic @280,140,800,20
+       generic @280,140,109.28,20
+        text @289,143.5,91.28,13 t="Figures & meters"
+       text @397.28,142,115.6,16 t="weft_kit::Tracker"
+     generic #tracker-basic @280,184,800,221
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Uptime"
+       text @301,229,758,18 t="One slice per period in the tone of its state, with a summary in the header."
+      generic @301,259,758,77
+       generic @301,259,758,77
+        group #tracker-demo @301,259,758,47 lb="API gateway · 30 days"
+         generic @301,259,758,13
+          text @301,259,669.6,13 t="API gateway · 30 days"
+          text @970.6,259,88.4,13 t="99.94% uptime"
+         generic @301,278,758,28
+          button #tracker-demo:s0 @301,278,22.27,28 lb="Day 1" tab
+           generic @301,278,22.27,28
+          button #tracker-demo:s1 @326.27,278,22.27,28 lb="Day 2" tab
+           generic @326.27,278,22.27,28
+          button #tracker-demo:s2 @351.53,278,22.27,28 lb="Day 3" tab
+           generic @351.53,278,22.27,28
+          button #tracker-demo:s3 @376.8,278,22.27,28 lb="Day 4" tab
+           generic @376.8,278,22.27,28
+          button #tracker-demo:s4 @402.07,278,22.27,28 lb="Day 5" tab
+           generic @402.07,278,22.27,28
+          button #tracker-demo:s5 @427.33,278,22.27,28 lb="Day 6" tab
+           generic @427.33,278,22.27,28
+          button #tracker-demo:s6 @452.6,278,22.27,28 lb="Day 7" tab
+           generic @452.6,278,22.27,28
+          button #tracker-demo:s7 @477.87,278,22.27,28 lb="Day 8" tab
+           generic @477.87,278,22.27,28
+          button #tracker-demo:s8 @503.13,278,22.27,28 lb="Day 9" tab
+           generic @503.13,278,22.27,28
+          button #tracker-demo:s9 @528.4,278,22.27,28 lb="Day 10" tab
+           generic @528.4,278,22.27,28
+          button #tracker-demo:s10 @553.67,278,22.27,28 lb="Day 11" tab
+           generic @553.67,278,22.27,28
+          button #tracker-demo:s11 @578.93,278,25.27,28 lb="Day 12" tab
+           generic @578.93,278,25.27,28
+          button #tracker-demo:s12 @607.2,278,22.27,28 lb="Day 13" tab
+           generic @607.2,278,22.27,28
+          button #tracker-demo:s13 @632.47,278,22.27,28 lb="Day 14" tab
+           generic @632.47,278,22.27,28
+          button #tracker-demo:s14 @657.73,278,22.27,28 lb="Day 15" tab
+           generic @657.73,278,22.27,28
+          button #tracker-demo:s15 @683,278,22.27,28 lb="Day 16" tab
+           generic @683,278,22.27,28
+          button #tracker-demo:s16 @708.27,278,22.27,28 lb="Day 17" tab
+           generic @708.27,278,22.27,28
+          button #tracker-demo:s17 @733.53,278,22.27,28 lb="Day 18" tab
+           generic @733.53,278,22.27,28
+          button #tracker-demo:s18 @758.8,278,22.27,28 lb="Day 19" tab
+           generic @758.8,278,22.27,28
+          button #tracker-demo:s19 @784.07,278,22.27,28 lb="Day 20" tab
+           generic @784.07,278,22.27,28
+          button #tracker-demo:s20 @809.33,278,22.27,28 lb="Day 21" tab
+           generic @809.33,278,22.27,28
+          button #tracker-demo:s21 @834.6,278,22.27,28 lb="Day 22" tab
+           generic @834.6,278,22.27,28
+          button #tracker-demo:s22 @859.87,278,22.27,28 lb="Day 23" tab
+           generic @859.87,278,22.27,28
+          button #tracker-demo:s23 @885.13,278,22.27,28 lb="Day 24" tab
+           generic @885.13,278,22.27,28
+          button #tracker-demo:s24 @910.4,278,22.27,28 lb="Day 25" tab
+           generic @910.4,278,22.27,28
+          button #tracker-demo:s25 @935.67,278,22.27,28 lb="Day 26" tab
+           generic @935.67,278,22.27,28
+          button #tracker-demo:s26 @960.93,278,22.27,28 lb="Day 27" tab
+           generic @960.93,278,22.27,28
+          button #tracker-demo:s27 @986.2,278,22.27,28 lb="Day 28" tab
+           generic @986.2,278,22.27,28
+          button #tracker-demo:s28 @1011.47,278,22.27,28 lb="Day 29" tab
+           generic @1011.47,278,22.27,28
+          button #tracker-demo:s29 @1036.73,278,22.27,28 lb="Day 30" tab
+           generic @1036.73,278,22.27,28
+        text #tracker-note @301,318,758,18 t="Selected day 12"
+      generic #tracker-basic:code @301,348,758,36
+       button #tracker-basic:code:header @301,348,758,36 lb="Code" tab
+        image #tracker-basic:code:header:chevron @313,359,14,14 deco
+        text @335,358,712,16 t="Code"
+       generic #tracker-basic:code:wrap @301,384,758,0
+     generic #tracker-heights @280,429,800,180
+      generic @301,450,758,42
+       heading @301,450,758,22 t="Heights and no header"
+       text @301,474,758,18 t="height_ratios gives each slice its own height, as a bar strip of load."
+      generic @301,504,758,36
+       group #tracker-load @301,504,758,36 lb="Load"
+        button #tracker-load:s0 @301,504,22.37,36 lb="Day 1" tab
+         generic @301,529,22.37,11
+        button #tracker-load:s1 @326.37,504,22.37,36 lb="Day 2" tab
+         generic @326.37,511,22.37,29
+        button #tracker-load:s2 @351.73,504,22.37,36 lb="Day 3" tab
+         generic @351.73,519,22.37,21
+        button #tracker-load:s3 @377.1,504,22.37,36 lb="Day 4" tab
+         generic @377.1,527,22.37,13
+        button #tracker-load:s4 @402.47,504,22.37,36 lb="Day 5" tab
+         generic @402.47,509,22.37,31
+        button #tracker-load:s5 @427.83,504,22.37,36 lb="Day 6" tab
+         generic @427.83,516,22.37,24
+        button #tracker-load:s6 @453.2,504,22.37,36 lb="Day 7" tab
+         generic @453.2,524,22.37,16
+        button #tracker-load:s7 @478.57,504,22.37,36 lb="Day 8" tab
+         generic @478.57,506,22.37,34
+        button #tracker-load:s8 @503.93,504,22.37,36 lb="Day 9" tab
+         generic @503.93,514,22.37,26
+        button #tracker-load:s9 @529.3,504,22.37,36 lb="Day 10" tab
+         generic @529.3,521,22.37,19
+        button #tracker-load:s10 @554.67,504,22.37,36 lb="Day 11" tab
+         generic @554.67,529,22.37,11
+        button #tracker-load:s11 @580.03,504,22.37,36 lb="Day 12" tab
+         generic @580.03,511,22.37,29
+        button #tracker-load:s12 @605.4,504,22.37,36 lb="Day 13" tab
+         generic @605.4,519,22.37,21
+        button #tracker-load:s13 @630.77,504,22.37,36 lb="Day 14" tab
+         generic @630.77,527,22.37,13
+        button #tracker-load:s14 @656.13,504,22.37,36 lb="Day 15" tab
+         generic @656.13,509,22.37,31
+        button #tracker-load:s15 @681.5,504,22.37,36 lb="Day 16" tab
+         generic @681.5,516,22.37,24
+        button #tracker-load:s16 @706.87,504,22.37,36 lb="Day 17" tab
+         generic @706.87,524,22.37,16
+        button #tracker-load:s17 @732.23,504,22.37,36 lb="Day 18" tab
+         generic @732.23,506,22.37,34
+        button #tracker-load:s18 @757.6,504,22.37,36 lb="Day 19" tab
+         generic @757.6,514,22.37,26
+        button #tracker-load:s19 @782.97,504,22.37,36 lb="Day 20" tab
+         generic @782.97,521,22.37,19
+        button #tracker-load:s20 @808.33,504,22.37,36 lb="Day 21" tab
+         generic @808.33,529,22.37,11
+        button #tracker-load:s21 @833.7,504,22.37,36 lb="Day 22" tab
+         generic @833.7,511,22.37,29
+        button #tracker-load:s22 @859.07,504,22.37,36 lb="Day 23" tab
+         generic @859.07,519,22.37,21
+        button #tracker-load:s23 @884.43,504,22.37,36 lb="Day 24" tab
+         generic @884.43,527,22.37,13
+        button #tracker-load:s24 @909.8,504,22.37,36 lb="Day 25" tab
+         generic @909.8,509,22.37,31
+        button #tracker-load:s25 @935.17,504,22.37,36 lb="Day 26" tab
+         generic @935.17,516,22.37,24
+        button #tracker-load:s26 @960.53,504,22.37,36 lb="Day 27" tab
+         generic @960.53,524,22.37,16
+        button #tracker-load:s27 @985.9,504,22.37,36 lb="Day 28" tab
+         generic @985.9,506,22.37,34
+        button #tracker-load:s28 @1011.27,504,22.37,36 lb="Day 29" tab
+         generic @1011.27,514,22.37,26
+        button #tracker-load:s29 @1036.63,504,22.37,36 lb="Day 30" tab
+         generic @1036.63,521,22.37,19
+      generic #tracker-heights:code @301,552,758,36
+       button #tracker-heights:code:header @301,552,758,36 lb="Code" tab
+        image #tracker-heights:code:header:chevron @313,563,14,14 deco
+        text @335,562,712,16 t="Code"
+       generic #tracker-heights:code:wrap @301,588,758,0

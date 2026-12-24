@@ -298,6 +298,18 @@ pub enum CornerStyle {
     Round,
 }
 
+/// Shape preset for pill-eligible controls (buttons, inputs, segmented controls, and tags).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum ControlShape {
+    /// Concentric rounded buttons, inputs, and segments (the default).
+    #[default]
+    Default,
+    /// Full-capsule pill corners on buttons, icon buttons, inputs, segmented tracks, and tags.
+    Pill,
+    /// Non-pill concentric rounded corners across all controls, including tags.
+    Box,
+}
+
 /// Spacing density preset for toolbars, cards, and form controls.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Density {
@@ -473,6 +485,8 @@ pub struct Theme {
     pub spacing: Spacing,
     /// Corner radius tokens.
     pub radii: Radii,
+    /// Pill vs. non-pill shape preset for interactive controls.
+    pub control_shape: ControlShape,
     /// Typography families, sizes, and weights.
     pub text: Type,
     /// Animation durations, delays, and springs.
@@ -507,6 +521,12 @@ impl Blend for u16 {
 impl Blend for Color {
     fn blend(&self, to: &Color, t: f32) -> Color {
         self.lerp(*to, t)
+    }
+}
+
+impl Blend for ControlShape {
+    fn blend(&self, to: &ControlShape, t: f32) -> ControlShape {
+        if t < 0.5 { *self } else { *to }
     }
 }
 
@@ -591,7 +611,7 @@ blend_fields! {
         surface, strip, plain, keyword, string, number, comment, function, ty, punctuation,
         added, removed,
     }
-    Theme { scheme, colors, spacing, radii, text, motion, shadows, scrollbar, prose, code }
+    Theme { scheme, colors, spacing, radii, control_shape, text, motion, shadows, scrollbar, prose, code }
 }
 
 fn shared_spacing() -> Spacing {
@@ -798,6 +818,7 @@ impl Theme {
                 Color::new(0.0, 0.0, 0.0, 0.44),
                 Color::new(0.0, 0.0, 0.0, 0.04),
             ),
+            control_shape: ControlShape::Default,
             prose: shared_prose(),
             code: Code {
                 surface: hex(0xEFEFF3),
@@ -858,6 +879,7 @@ impl Theme {
                 Color::new(1.0, 1.0, 1.0, 0.42),
                 Color::new(1.0, 1.0, 1.0, 0.05),
             ),
+            control_shape: ControlShape::Default,
             prose: shared_prose(),
             code: Code {
                 surface: hex(0x111114),
@@ -932,6 +954,7 @@ impl Theme {
                 Color::new(0.0, 0.0, 0.0, 0.55),
                 Color::new(0.0, 0.0, 0.0, 0.06),
             ),
+            control_shape: ControlShape::Default,
             prose: shared_prose(),
             code: Code {
                 surface: hex(0xF1F1F4),
@@ -998,6 +1021,7 @@ impl Theme {
                 Color::new(1.0, 1.0, 1.0, 0.55),
                 Color::new(1.0, 1.0, 1.0, 0.07),
             ),
+            control_shape: ControlShape::Default,
             prose: shared_prose(),
             code: Code {
                 surface: hex(0x17171B),
@@ -1068,6 +1092,7 @@ impl Theme {
                 Color::new(0.06, 0.09, 0.16, 0.30),
                 Color::new(0.06, 0.09, 0.16, 0.04),
             ),
+            control_shape: ControlShape::Default,
             prose: shared_prose(),
             code: Code {
                 surface: hex(0xF3F1EC),
@@ -1130,6 +1155,7 @@ impl Theme {
                 Color::new(1.0, 1.0, 1.0, 0.28),
                 Color::new(1.0, 1.0, 1.0, 0.04),
             ),
+            control_shape: ControlShape::Default,
             prose: shared_prose(),
             code: Code {
                 surface: hex(0x12151D),
@@ -1178,6 +1204,12 @@ impl Theme {
                 pill: 999.0,
             },
         };
+        self
+    }
+
+    /// Applies a [`ControlShape`] preset (`Default`, `Pill`, or `Box`).
+    pub fn with_control_shape(mut self, shape: ControlShape) -> Theme {
+        self.control_shape = shape;
         self
     }
 

@@ -1,0 +1,290 @@
+generic @0,0,1140,1048 hov
+ generic @12,12,248,1024
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,894 sc=0,0,0,792
+   navigation #nav @21,133,230,1686 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
+     image @227,682,14,14 deco
+    generic #nav:group:charts:wrap @21,707,230,0
+    button #nav:group:media @21,709,230,32 lb="Media & files" tab
+     text @31,717,188,16 t="Media & files"
+     image @227,718,14,14 deco
+    generic #nav:group:media:wrap @21,743,230,0
+    button #nav:group:people @21,745,230,32 lb="People & social" tab
+     text @31,753,188,16 t="People & social"
+     image @227,754,14,14 deco
+    generic #nav:group:people:wrap @21,779,230,0
+    button #nav:group:chat-ai @21,781,230,32 lb="Chat & AI" tab
+     text @31,789,188,16 t="Chat & AI"
+     image @227,790,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,815,230,0
+    button #nav:group:developer @21,817,230,32 lb="Developer tools" tab
+     text @31,825,188,16 t="Developer tools"
+     image @227,826,14,14 deco
+    generic #nav:group:developer:wrap @21,851,230,0
+    button #nav:group:editors @21,853,230,32 lb="Editors & maps" tab
+     text @31,861,188,16 t="Editors & maps"
+     image @227,862,14,14 deco
+    generic #nav:group:editors:wrap @21,887,230,0
+    button #nav:group:commerce @21,889,230,32 lb="Commerce" tab
+     text @31,897,188,16 t="Commerce"
+     image @227,898,14,14 deco
+    generic #nav:group:commerce:wrap @21,923,230,0
+    button #nav:group:page-sections @21,925,230,32 lb="Page sections" tab
+     text @31,933,188,16 t="Page sections"
+     image @227,934,14,14 deco
+    generic #nav:group:page-sections:wrap @21,959,230,0
+    button #nav:group:app-screens @21,961,230,32 lb="App screens" tab
+     text @31,969,188,16 t="App screens"
+     image @227,970,14,14 deco
+    generic #nav:group:app-screens:wrap @21,995,230,0
+    button #nav:group:devices @21,997,230,32 lb="Devices" tab
+     text @31,1005,188,16 t="Devices"
+     image @227,1006,14,14 deco
+    generic #nav:group:devices:wrap @21,1031,230,0
+    button #nav:group:scrolling @21,1033,230,32 lb="Scrolling" tab
+     text @31,1041,188,16 t="Scrolling"
+     image @227,1042,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1067,230,0
+    button #nav:group:motion @21,1069,230,32 lb="Motion & 3D" tab
+     text @31,1077,188,16 t="Motion & 3D"
+     image @227,1078,14,14 deco
+    generic #nav:group:motion:wrap @21,1103,230,0
+    button #nav:group:effects @21,1105,230,32 lb="Effects" tab
+     text @31,1113,188,16 t="Effects"
+     image @227,1114,14,14 deco
+    generic #nav:group:effects:wrap @21,1139,230,0
+    button #nav:group:engine @21,1141,230,32 lb="Engine" tab
+     text @31,1149,188,16 t="Engine"
+     image @227,1150,14,14 deco
+    generic #nav:group:engine:wrap @21,1175,230,644
+     generic #nav:group:engine:body @21,1175,230,644
+      link #nav:/engine/engine-layout @21,1175,230,32 lb="Layout" tab
+       text @47,1183,194,16 t="Layout"
+      link #nav:/engine/engine-text @21,1209,230,32 lb="Text" tab
+       text @47,1217,194,16 t="Text"
+      link #nav:/engine/engine-surfaces @21,1243,230,32 lb="Surfaces" tab
+       text @47,1251,194,16 t="Surfaces"
+      link #nav:/engine/engine-motion @21,1277,230,32 lb="Motion" tab
+       text @47,1285,194,16 t="Motion"
+      link #nav:/engine/engine-scrolling @21,1311,230,32 lb="Scrolling" tab
+       text @47,1319,194,16 t="Scrolling"
+      link #nav:/engine/engine-long @21,1345,230,32 lb="Long list" tab
+       text @47,1353,194,16 t="Long list"
+      link #nav:/engine/engine-icons @21,1379,230,32 lb="Icon colours and paths" tab
+       text @47,1387,194,16 t="Icon colours and paths"
+      link #nav:/engine/engine-rich @21,1413,230,32 lb="Rich text" tab
+       text @47,1421,194,16 t="Rich text"
+      link #nav:/engine/engine-markdown @21,1447,230,32 lb="Markdown" tab
+       text @47,1455,194,16 t="Markdown"
+      link #nav:/engine/engine-streaming @21,1481,230,32 lb="Streaming" tab
+       text @47,1489,194,16 t="Streaming"
+      link #nav:/engine/engine-selection @21,1515,230,32 lb="Selection" tab
+       text @47,1523,194,16 t="Selection"
+      link #nav:/engine/engine-fields @21,1549,230,32 lb="Caret and marks" tab
+       text @47,1557,194,16 t="Caret and marks"
+      link #nav:/engine/engine-spelling @21,1583,230,32 lb="Spelling" tab
+       text @47,1591,194,16 t="Spelling"
+      link #nav:/engine/engine-files @21,1617,230,32 lb="Files" tab
+       text @47,1625,194,16 t="Files"
+      link #nav:/engine/engine-shortcuts @21,1651,230,32 lb="Shortcuts" tab
+       text @47,1659,194,16 t="Shortcuts"
+      link #nav:/engine/engine-media @21,1685,230,32 lb="Captions and microphone" tab
+       text @47,1693,194,16 t="Captions and microphone"
+      link #nav:/engine/engine-rtl @21,1719,230,32 lb="Right to left" tab
+       text @47,1727,194,16 t="Right to left"
+      link #nav:/engine/engine-accessibility @21,1753,230,32 lb="Accessibility" tab
+       text @47,1761,194,16 t="Accessibility"
+      link #nav:/engine/engine-settings @21,1787,230,32 lb="System settings" tab
+       text @47,1795,194,16 t="System settings"
+ generic #content @272,12,856,1024
+  generic #top-bar @272,12,856,36
+   text #top-bar-title @272,21,710,18 t="Engine / Rich text"
+   radiogroup #theme @990,14,94,32 lb="Appearance"
+    radio #theme:0 @994,18,28,24 lb="Light" ck=false tab
+     image @1002,24,12,12 deco
+    radio #theme:1 @1023,18,28,24 lb="Dark" ck=false tab
+     image @1031,24,12,12 deco
+    radio #theme:2 @1052,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1052,18,28,24
+     image @1060,24,12,12 deco
+   button #style-toggle @1092,12,36,36 lb="Style" ck=false tab
+    image @1102,22,16,16 deco
+  generic #content-scroll @272,60,856,976 sc=0,0,0,527
+   generic #content-top @272,60,856,0
+   generic @272,60,856,1503
+    generic #page-engine-rich @280,68,840,1487
+     generic @280,68,840,48
+      heading @280,68,840,30 t="Rich text"
+      text @280,98,840,18 t="Runs of weight, slant, colour and code, links, clamping, alignment, mixed scripts."
+     generic @280,132,840,1423
+      generic @280,132,524,1423
+       generic @280,132,524,153
+        heading @297,149,490,18 t="Runs"
+        text #runs @297,179,490,89 t="One paragraph keeps its runs together: bold, italic, code, struck, underlined, highlighted, larger and coloured. They wrap as one text, so a highlight that reaches the end of a line continues on the next line as a second box."
+       generic @280,301,524,154
+        heading @297,318,490,18 t="Links"
+        generic @297,348,490,90
+         text #links @297,348,490,66 t="A link is hit where its letters are, even across a line break: read the long documentation page about links or the changelog. Tab reaches each in turn; Enter follows it."
+          link #links/link-0 @297,350,483.74,40 ~751.12,350,29.61,18 ~297,372,219.37,18 lb="long documentation page about links" url="https://example.org/docs" tab
+          link #links/link-1 @564.57,372,71.65,18 ~564.57,372,71.65,18 lb="changelog" url="https://example.org/changelog" tab
+         text #link-log @297,422,490,16 t="No link pressed yet."
+       generic @280,471,524,139
+        heading @297,488,490,18 t="Clamp and wrap"
+        generic @297,518,490,75
+         generic @297,518,160,75
+          generic @297,518,160,58
+           text #clamp-rich @310,531,134,32 t="Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
+          text @297,580,160,13 t="max_lines(2), rich"
+         generic @465,518,160,75
+          generic @465,518,160,58
+           text #clamp-plain @478,531,134,32 t="Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
+          text @465,580,160,13 t="max_lines(2), plain"
+         generic @633,518,160,59
+          generic @633,518,160,42
+           text #nowrap @646,531,134,16 t="Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
+          text @633,564,160,13 t="no wrap, 1 line"
+       generic @280,626,524,415
+        heading @297,643,490,18 t="At the end of a paragraph"
+        generic @297,673,490,351
+         generic @297,673,490,230
+          generic @297,673,440,61
+           generic @297,673,440,44
+            text #end-fits @310,686,414,18 t="Sent it this morning, so it should be there by now."
+             text @701.4,691,22.6,13 t="9:41"
+           text @297,721,440,13 t="trailing, 440 px"
+          generic @297,742,380,74
+           generic @297,742,380,57
+            text #end-wraps @310,755,354,31 t="Sent it this morning, so it should be there by now."
+             text @641.4,773,22.6,13 t="9:41"
+           text @297,803,380,13 t="trailing, 380 px"
+          generic @297,824,180,79
+           generic @297,824,180,62
+            text #end-clamped @310,837,154,36 t="Sent it this morning, so it should be there by now. Sent it this morning, so it should be there by now."
+             text @441.4,860,22.6,13 t="9:41"
+           text @297,890,180,13 t="max_lines(2)"
+         generic @297,915,490,109
+          generic @297,915,480,92
+           text #end-inline @310,928,454,66 t="Assigned to ￼ with the ￼ colour, due Friday 14 March, 17:30, and a long sentence after it so that the line breaks somewhere."
+            image #end-inline/inline-0 @509.48,929,16,16
+          text @297,1011,490,13 t="inline box, picture and a run kept on one line"
+       generic @280,1057,524,498
+        heading @297,1074,490,18 t="Diacritics"
+        generic @297,1104,490,434
+         text @297,1104,490,48 t="Marks stacked on a letter keep to it: Vietnamese with its marks together or apart is the same picture, a caret or a delete takes a letter with all its marks, and at the theme's line height the marks of a capital stay inside a box that clips to one line."
+         generic @297,1160,490,37
+          text @297,1160,490,13 t="Vietnamese, marks together"
+          text #diac-vi @297,1175,490,22 t="Tiếng Việt: Ẳ Ế Ể Ễ Ệ Ặ Ậ Ỗ Ử Ự Ỹ, Đ đ"
+         generic @297,1205,490,37
+          text @297,1205,490,13 t="Vietnamese, marks apart (the same letters)"
+          text #diac-vi-apart @297,1220,490,22 t="Tiếng Việt: Ặ Ế Ể Ỗ Ự"
+         generic @297,1250,490,37
+          text @297,1250,490,13 t="Thai"
+          text #diac-th @297,1265,490,22 t="ก้ำ ผู้ ปี่ ภาษาไทย ที่นี่ เก๋ไก๋"
+         generic @297,1295,490,37
+          text @297,1295,490,13 t="Devanagari"
+          text #diac-hi @297,1310,490,22 t="हिन्दी कर्मा क्षत्रिय श्रीमान् दुर्गा"
+         generic @297,1340,490,37
+          text @297,1340,490,13 t="Arabic with its vowel marks"
+          text #diac-ar @297,1355,490,22 t="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
+         generic @297,1385,490,37
+          text @297,1385,490,13 t="Hebrew with points"
+          text #diac-he @297,1400,490,22 t="שָׁלוֹם עוֹלָם בְּרֵאשִׁית"
+         text @297,1430,490,13 t="In a box one line high that clips"
+         generic #diac-clip @297,1451,490,22
+          text @297,1451,490,22 t="ẾỂỄỆẶẬ Ếng Ệ Ỹ"
+         text @297,1481,490,13 t="text_field"
+         textbox #diac-field @297,1502,490,36 v="Tiếng Việt" sel=[10,10] caret=10 tab sc=0,0,0,0 end
+      generic @820,132,300,496
+       generic @820,132,300,290
+        heading @837,149,266,18 t="Alignment and line height"
+        generic @837,179,266,226
+         generic @837,179,266,70
+          generic @837,179,266,70
+           text #align-start @850,192,240,44 t="Lines sit at the start of the width they are given."
+         generic @837,257,266,70
+          generic @837,257,266,70
+           text #align-center @850,270,240,44 t="Lines sit at the center of the width they are given."
+         generic @837,335,266,70
+          generic @837,335,266,70
+           text #align-end @850,348,240,44 t="Lines sit at the end of the width they are given."
+       generic @820,438,300,190
+        heading @837,455,266,18 t="Mixed scripts"
+        generic @837,485,266,126
+         text #mixed-latin @837,485,266,44 t="Latin, tiếng Việt and tiếng Việt (the same, with marks apart)"
+         text #mixed-cjk @837,537,266,22 t="日本語の文章, 中文, 한국어, and العربية"
+         text #mixed-emoji @837,567,266,44 t="Emoji stay in colour: 😀 🚀 👍🏽 🇻🇳 next to monospace 🦀"
+ menu #weft-context-menu @297,390,160,66 lb="Link" ovl side="bottom"
+  generic @297,390,160,66
+   menuitem #weft-context-menu:0 @302,395,150,28 lb="Open Link" foc tab
+    text @312,401,130,16 t="Open Link"
+   menuitem #weft-context-menu:1 @302,423,150,28 lb="Copy Link" tab
+    text @312,429,130,16 t="Copy Link"

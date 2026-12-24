@@ -1,0 +1,250 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,736
+   navigation #nav @21,133,230,1482 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
+     image @227,682,14,14 deco
+    generic #nav:group:charts:wrap @21,707,230,0
+    button #nav:group:media @21,709,230,32 lb="Media & files" tab
+     text @31,717,188,16 t="Media & files"
+     image @227,718,14,14 deco
+    generic #nav:group:media:wrap @21,743,230,0
+    button #nav:group:people @21,745,230,32 lb="People & social" tab
+     text @31,753,188,16 t="People & social"
+     image @227,754,14,14 deco
+    generic #nav:group:people:wrap @21,779,230,0
+    button #nav:group:chat-ai @21,781,230,32 lb="Chat & AI" tab
+     text @31,789,188,16 t="Chat & AI"
+     image @227,790,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,815,230,0
+    button #nav:group:developer @21,817,230,32 lb="Developer tools" tab
+     text @31,825,188,16 t="Developer tools"
+     image @227,826,14,14 deco
+    generic #nav:group:developer:wrap @21,851,230,0
+    button #nav:group:editors @21,853,230,32 lb="Editors & maps" tab
+     text @31,861,188,16 t="Editors & maps"
+     image @227,862,14,14 deco
+    generic #nav:group:editors:wrap @21,887,230,440
+     generic #nav:group:editors:body @21,887,230,440
+      link #nav:/editors/rich-text-editor @21,887,230,32 lb="RichTextEditor" tab
+       text @47,895,194,16 t="RichTextEditor"
+      link #nav:/editors/note @21,921,230,32 lb="Note" tab
+       text @47,929,194,16 t="Note"
+      link #nav:/editors/canvas @21,955,230,32 lb="Canvas" tab
+       text @47,963,194,16 t="Canvas"
+      link #nav:/editors/zoom-pan @21,989,230,32 lb="ZoomPan" tab
+       text @47,997,194,16 t="ZoomPan"
+      link #nav:/editors/node-graph @21,1023,230,32 lb="NodeGraph" tab
+       text @47,1031,194,16 t="NodeGraph"
+      link #nav:/editors/schematic @21,1057,230,32 lb="Schematic" tab
+       text @47,1065,194,16 t="Schematic"
+      link #nav:/editors/scene @21,1091,230,32 lb="Scene" tab
+       text @47,1099,194,16 t="Scene"
+      link #nav:/editors/inspector @21,1125,230,32 lb="Inspector" tab
+       text @47,1133,194,16 t="Inspector"
+      link #nav:/editors/kanban-board @21,1159,230,32 lb="KanbanBoard" tab
+       text @47,1167,194,16 t="KanbanBoard"
+      link #nav:/editors/prototype-pin-stage @21,1193,230,32 lb="PrototypePinStage" tab
+       text @47,1201,194,16 t="PrototypePinStage"
+      link #nav:/editors/section-preview @21,1227,230,32 lb="SectionPreview" tab
+       text @47,1235,194,16 t="SectionPreview"
+      link #nav:/editors/map @21,1261,230,32 lb="Map" tab
+       text @47,1269,194,16 t="Map"
+      link #nav:/editors/geo-map @21,1295,230,32 lb="GeoMap" tab
+       text @47,1303,194,16 t="GeoMap"
+    button #nav:group:commerce @21,1329,230,32 lb="Commerce" tab
+     text @31,1337,188,16 t="Commerce"
+     image @227,1338,14,14 deco
+    generic #nav:group:commerce:wrap @21,1363,230,0
+    button #nav:group:page-sections @21,1365,230,32 lb="Page sections" tab
+     text @31,1373,188,16 t="Page sections"
+     image @227,1374,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1399,230,0
+    button #nav:group:app-screens @21,1401,230,32 lb="App screens" tab
+     text @31,1409,188,16 t="App screens"
+     image @227,1410,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1435,230,0
+    button #nav:group:devices @21,1437,230,32 lb="Devices" tab
+     text @31,1445,188,16 t="Devices"
+     image @227,1446,14,14 deco
+    generic #nav:group:devices:wrap @21,1471,230,0
+    button #nav:group:scrolling @21,1473,230,32 lb="Scrolling" tab
+     text @31,1481,188,16 t="Scrolling"
+     image @227,1482,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1507,230,0
+    button #nav:group:motion @21,1509,230,32 lb="Motion & 3D" tab
+     text @31,1517,188,16 t="Motion & 3D"
+     image @227,1518,14,14 deco
+    generic #nav:group:motion:wrap @21,1543,230,0
+    button #nav:group:effects @21,1545,230,32 lb="Effects" tab
+     text @31,1553,188,16 t="Effects"
+     image @227,1554,14,14 deco
+    generic #nav:group:effects:wrap @21,1579,230,0
+    button #nav:group:engine @21,1581,230,32 lb="Engine" tab
+     text @31,1589,188,16 t="Engine"
+     image @227,1590,14,14 deco
+    generic #nav:group:engine:wrap @21,1615,230,0
+ generic #content @272,12,816,876 hov
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Editors & maps / Schematic"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,29
+   generic #content-top @272,60,816,0
+   generic @272,60,816,857 hov
+    generic #page-schematic @280,68,800,841 hov
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Schematic"
+      text @280,110,800,22 t="A technical drawing in a blueprint frame: parts, lines, callouts and a title block."
+      generic @280,140,800,20
+       generic @280,140,99.11,20
+        text @289,143.5,81.11,13 t="Editors & maps"
+       text @387.11,142,129.2,16 t="weft_kit::Schematic"
+     generic #schematic-process @280,184,800,725 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Process"
+       text @301,229,758,18 t="Drag a part: it moves by whole cells and its lines follow. Shift and a press add a part to the choice."
+      generic @301,259,758,467 hov
+       generic @301,259,758,467 hov
+        group #schematic-main @301,259,661,441 lb="Cooling loop" hov
+         generic @310.5,268.5,642,322 hov
+          generic #schematic-main:sheet @311.5,269.5,640,320 hov
+           image @311.5,269.5,640,320 deco trim_end=1 trim_start=0
+           image @311.5,269.5,640,320 deco trim_end=1 trim_start=0
+           image @311.5,269.5,640,320 deco trim_end=1 trim_start=0
+           image @311.5,269.5,640,320 deco trim_end=1 trim_start=0
+           image @311.5,269.5,640,320 deco trim_end=1 trim_start=0
+           image @311.5,269.5,640,320 deco trim_end=1 trim_start=0
+           list #schematic-main:parts @311.5,269.5,640,320 lb="Cooling loop" hov
+            button #schematic-main:part:tank @351.5,349.5,80,160 lb="Feed tank" ck=false tab
+             text @365.05,421.5,52.91,16 t="Feed tank"
+             generic #schematic-main:port:0 @428,426,7,7
+            generic #schematic-main:ring:pump @508.5,386.5,86,86
+            button #schematic-main:part:pump @511.5,389.5,80,80 lb="P-101" ck tab
+             text @536.28,421.5,30.44,16 t="P-101"
+             generic #schematic-main:port:1 @508,426,7,7
+             generic #schematic-main:port:2 @588,426,7,7
+            generic @511.5,471.5,120,16
+             text @511.5,471.5,120,16 t="1450 rpm"
+            generic #schematic-main:ring:hx @668.5,346.5,126,86
+            button #schematic-main:part:hx @671.5,349.5,120,80 lb="Exchanger" ck hov tab
+             text @703.33,381.5,56.34,16 t="Exchanger" hov
+             generic #schematic-main:port:3 @668,386,7,7
+             generic #schematic-main:port:4 @728,426,7,7
+            generic @671.5,431.5,120,16
+             text @671.5,431.5,120,16 t="Outlet 86 °C"
+            button #schematic-main:part:valve @671.5,469.5,80,40 lb="V-12" ck=false tab
+             text @699.17,481.5,24.67,16 t="V-12"
+             generic #schematic-main:port:5 @708,466,7,7
+            generic @671.5,511.5,120,16
+             text @671.5,511.5,120,16 t="Stuck closed"
+            generic @822.5,300.5,18,18
+             text @828.65,301.5,5.69,16 t="1"
+         generic #schematic-main:title @830.5,598.5,122,92
+          generic @831.5,599.5,120,26
+           text @839.5,603.5,78.94,18 t="Cooling loop"
+          generic @831.5,625.5,120,22
+           text @840.5,628.5,56,16 t="Drawing"
+           text @908.5,628.5,34,16 t="CL-01"
+          generic @831.5,647.5,120,22
+           text @840.5,650.5,56,16 t="Rev"
+           text @908.5,650.5,6.8,16 t="C"
+          generic @831.5,669.5,120,20
+           text @839.5,671.5,13.6,16 t="1."
+           text @861.1,671.5,74.4,16 t="Return to tank"
+        text #schematic-selected @301,708,758,18 t="Selected: hx, pump"
+      generic @301,738,758,102
+       generic @301,738,758,18
+        text @301,738,6.06,18 t="•"
+        text @315.06,738,743.94,18 t="A part takes a tone only when something is wrong, and its note says so in words."
+       generic @301,760,758,36
+        text @301,760,6.06,36 t="•"
+        text @315.06,760,743.94,36 t="Lines turn on rounded elbows and meet each part at a port. The part under the pointer and the chosen ones draw their lines in the accent."
+       generic @301,800,758,18
+        text @301,800,6.06,18 t="•"
+        text @315.06,800,743.94,18 t="With the focus on a part, the arrows move the choice a cell and Escape clears it; a press on the empty sheet clears it too."
+       generic @301,822,758,18
+        text @301,822,6.06,18 t="•"
+        text @315.06,822,743.94,18 t="Without a model, Schematic::part draws a drawing that is only looked at."
+      generic #schematic-process:code @301,852,758,36
+       button #schematic-process:code:header @301,852,758,36 lb="Code" tab
+        image #schematic-process:code:header:chevron @313,863,14,14 deco
+        text @335,862,712,16 t="Code"
+       generic #schematic-process:code:wrap @301,888,758,0

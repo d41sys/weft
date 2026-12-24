@@ -3,11 +3,11 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Color, ColorExt, Cx, Direction, El, Family, Justify, Key, Role, TextAlign, col, el,
-    row, text,
+    Act, Align, Color, ColorExt, Cursor, Cx, Direction, DragPhase, El, Family, Justify, Key, Role,
+    TextAlign, col, el, row, text,
 };
 
-use crate::calendar::interval_columns;
+use crate::calendar::{CalendarEntry, SNAP_MINUTES, interval_columns, snap_minutes};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
@@ -104,7 +104,34 @@ impl CalendarEvent {
         self.detail = Some(words.into());
         self
     }
+
+    /// Converts a timed [`CalendarEntry`] (from [`Calendar`](crate::Calendar)) placed on column
+    /// `day` into a [`CalendarEvent`], sharing the same time representation and tone.
+    pub fn from_entry(day: usize, entry: &CalendarEntry) -> CalendarEvent {
+        CalendarEvent::new(
+            entry.id.clone(),
+            day,
+            f32::from(entry.start.minute) / 60.0,
+            f32::from(entry.end.minute) / 60.0,
+            entry.title.clone(),
+        )
+        .tone(entry.tone)
+    }
 }
+
+/// Snaps `hours` (from midnight) to the shared 15-minute calendar grid (`snap_minutes`), clamped
+/// to `[first, last]`.
+pub fn snap_schedule_hour(hours: f32, first: f32, last: f32) -> f32 {
+    if !hours.is_finite() {
+        return first;
+    }
+    let mins = snap_minutes(hours * 60.0, SNAP_MINUTES);
+    (mins as f32 / 60.0).clamp(first, last)
+}
+
+type MoveHandler<S> = Rc<dyn Fn(&mut S, &mut Act, String, usize, f32, f32)>;
+type ResizeHandler<S> = Rc<dyn Fn(&mut S, &mut Act, String, f32, f32)>;
+type SlotHandler<S> = Rc<dyn Fn(&mut S, &mut Act, usize, f32)>;
 
 /// A time as a 24-hour clock writes it: `9.5` is `09:30`.
 fn clock(hours: f32) -> String {
@@ -165,9 +192,14 @@ fn day_widths(least: &[f32], room: f32) -> Vec<f32> {
 
 /// A day or a week of timed events on an hour grid: a column per day under a header of
 /// weekdays and dates, the hours down the side, and each event a block from its start to its
-/// end with a bar of its colour, its title and its time. Events that overlap sit side by side ([`interval_columns`](crate::interval_columns)).
-/// The grid scrolls up and down; when the days do not fit they scroll sideways and the hours
-/// stay. A line marks the time now. A press on an event selects it.
+/// end with a bar of its colour, its title and its time. Events that overlap sit side by side
+/// ([`interval_columns`](crate::interval_columns)).
+///
+/// Compared with [`Calendar`](crate::Calendar) (the full stateful Month / Week / Day / Agenda
+/// module with its own [`CalendarModel`](crate::CalendarModel)), `CalendarSchedule` is the
+/// lighter controlled hour-grid primitive: callers own the days and events directly and wire
+/// optional [`on_move`](Self::on_move), [`on_resize`](Self::on_resize), and
+/// [`on_slot_press`](Self::on_slot_press) callbacks for direct manipulation.
 pub struct CalendarSchedule<S> {
     key: Key,
     label: String,
@@ -180,6 +212,9 @@ pub struct CalendarSchedule<S> {
     selected: Option<String>,
     time_format: Option<TimeFormat>,
     on_select: Option<Handler<S, String>>,
+    on_move: Option<MoveHandler<S>>,
+    on_resize: Option<ResizeHandler<S>>,
+    on_slot_press: Option<SlotHandler<S>>,
 }
 
 impl<S: 'static> CalendarSchedule<S> {
@@ -202,6 +237,9 @@ impl<S: 'static> CalendarSchedule<S> {
             selected: None,
             time_format: None,
             on_select: None,
+            on_move: None,
+            on_resize: None,
+            on_slot_press: None,
         }
     }
 
@@ -249,6 +287,29 @@ impl<S: 'static> CalendarSchedule<S> {
     /// Runs with the id of an event when it is pressed.
     pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
         self.on_select = Some(Rc::new(f));
+        self
+    }
+
+    /// Runs with `(id, new_day, new_start, new_end)` (snapped to 15-minute increments) when an
+    /// event is dragged across hours or day columns.
+    pub fn on_move(
+        mut self,
+        f: impl Fn(&mut S, &mut Act, String, usize, f32, f32) + 'static,
+    ) -> Self {
+        self.on_move = Some(Rc::new(f));
+        self
+    }
+
+    /// Runs with `(id, new_start, new_end)` (snapped to 15-minute increments) when an event's top
+    /// or bottom edge is dragged.
+    pub fn on_resize(mut self, f: impl Fn(&mut S, &mut Act, String, f32, f32) + 'static) -> Self {
+        self.on_resize = Some(Rc::new(f));
+        self
+    }
+
+    /// Runs with `(day, hour)` (snapped to 30-minute slots) when an empty hour slot is clicked.
+    pub fn on_slot_press(mut self, f: impl Fn(&mut S, &mut Act, usize, f32) + 'static) -> Self {
+        self.on_slot_press = Some(Rc::new(f));
         self
     }
 
@@ -435,14 +496,40 @@ impl<S: 'static> CalendarSchedule<S> {
                             .h(1.0)
                             .fill(soft_line),
                     );
+                    if let Some(cb) = &self.on_slot_press {
+                        for half in 0..2 {
+                            let slot_h = f32::from(h) + half as f32 * 0.5;
+                            let cb = Rc::clone(cb);
+                            column = column.child(
+                                el().key(format!("{key}:slot:{d}:{h}:{half}"))
+                                    .absolute()
+                                    .start(1.0)
+                                    .end(1.0)
+                                    .top(y + half as f32 * hour_h * 0.5)
+                                    .h(hour_h * 0.5)
+                                    .hover_fill(c.accent.with_alpha(0.06))
+                                    .cursor(Cursor::Pointer)
+                                    .on_press_with(move |s, a| cb(s, a, d, slot_h)),
+                            );
+                        }
+                    }
                 }
             }
+            let day_count = self.days.len();
             for (ev, lane, lanes) in placed {
                 let top = y_of(ev.start);
                 let h = (y_of(ev.end) - top).max(18.0);
                 // A block beside others has room for its title only.
                 let narrow = lanes > 1 && day_w / (lanes as f32) < 84.0;
-                let block = self.event(cx, &key, ev, h, narrow, &fmt);
+                let block = self.event(
+                    cx,
+                    &key,
+                    ev,
+                    h,
+                    narrow,
+                    &fmt,
+                    (first, last, hour_h, day_w, day_count),
+                );
                 let mut slot = row()
                     .absolute()
                     .start(2.0)
@@ -542,6 +629,7 @@ impl<S: 'static> CalendarSchedule<S> {
     /// The block of an event `h` px tall: a bar of its colour at its start, its title, and its
     /// time and detail when there is room (a `narrow` block, beside others, has only its title,
     /// on as many lines as it has room for).
+    #[allow(clippy::too_many_arguments)]
     fn event(
         &self,
         cx: &Cx,
@@ -550,7 +638,9 @@ impl<S: 'static> CalendarSchedule<S> {
         h: f32,
         narrow: bool,
         fmt: &dyn Fn(f32) -> String,
+        grid: (f32, f32, f32, f32, usize),
     ) -> El<S> {
+        let (first, last, hour_h, day_w, day_count) = grid;
         let t = cx.theme();
         let c = &t.colors;
         let is_sel = self.selected.as_deref() == Some(ev.id.as_str());
@@ -617,14 +707,84 @@ impl<S: 'static> CalendarSchedule<S> {
             .press(t, Press::Card)
             .child(el().w(3.0).h_full().shrink(0.0).fill(tone))
             .child(words.pad_xy(0.0, 3.0));
-        if narrow {
-            // What the block has no room for shows when the pointer rests on it.
-            block = block.tooltip(format!("{} · {when}", ev.title));
-        }
+        let tip = match &ev.detail {
+            Some(d) => format!("{} · {when} · {d}", ev.title),
+            None => format!("{} · {when}", ev.title),
+        };
+        block = block.tooltip(tip);
         if let Some(f) = &self.on_select {
             let f = Rc::clone(f);
             let id = ev.id.clone();
             block = block.on_press_with(move |s, a| f(s, a, id.clone()));
+        }
+        if let Some(mv) = &self.on_move {
+            let mv = Rc::clone(mv);
+            let id = ev.id.clone();
+            let orig_day = ev.day;
+            let orig_start = ev.start;
+            let dur = (ev.end - ev.start).max(0.25);
+            let day_w = day_w.max(32.0);
+            block = block.cursor(Cursor::Grab).on_drag_with(move |s, a, drag| {
+                if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
+                    return;
+                }
+                let dh = drag.dy / hour_h;
+                let new_start = snap_schedule_hour(orig_start + dh, first, (last - dur).max(first));
+                let new_end = (new_start + dur).min(last);
+                let dd = (drag.dx / day_w).round() as isize;
+                let max_day = day_count.saturating_sub(1) as isize;
+                let new_day = (orig_day as isize + dd).clamp(0, max_day) as usize;
+                mv(s, a, id.clone(), new_day, new_start, new_end);
+            });
+        }
+        if let Some(rz) = &self.on_resize {
+            let rz_top = Rc::clone(rz);
+            let rz_bot = Rc::clone(rz);
+            let id_top = ev.id.clone();
+            let id_bot = ev.id.clone();
+            let orig_start = ev.start;
+            let orig_end = ev.end;
+            let top_handle = el()
+                .key(format!("{key}:ev:{}:resize-top", ev.id))
+                .absolute()
+                .left(0.0)
+                .right(0.0)
+                .top(0.0)
+                .h(6.0)
+                .cursor(Cursor::ResizeY)
+                .a11y_hidden(true)
+                .on_drag_with(move |s, a, drag| {
+                    if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
+                        return;
+                    }
+                    let next_start = snap_schedule_hour(
+                        orig_start + drag.dy / hour_h,
+                        first,
+                        (orig_end - 0.25).max(first),
+                    );
+                    rz_top(s, a, id_top.clone(), next_start, orig_end);
+                });
+            let bot_handle = el()
+                .key(format!("{key}:ev:{}:resize-bottom", ev.id))
+                .absolute()
+                .left(0.0)
+                .right(0.0)
+                .bottom(0.0)
+                .h(6.0)
+                .cursor(Cursor::ResizeY)
+                .a11y_hidden(true)
+                .on_drag_with(move |s, a, drag| {
+                    if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
+                        return;
+                    }
+                    let next_end = snap_schedule_hour(
+                        orig_end + drag.dy / hour_h,
+                        (orig_start + 0.25).min(last),
+                        last,
+                    );
+                    rz_bot(s, a, id_bot.clone(), orig_start, next_end);
+                });
+            block = block.child(top_handle).child(bot_handle);
         }
         pressable(t, block, false)
     }
@@ -651,5 +811,13 @@ mod tests {
         assert_eq!(day_widths(&least, 600.0), [200.0, 200.0, 200.0]);
         // Too little room: each day at its least, and the days scroll.
         assert_eq!(day_widths(&least, 100.0), least);
+    }
+
+    #[test]
+    fn snap_schedule_hour_uses_15_min_increments_and_clamps() {
+        assert_eq!(snap_schedule_hour(9.1, 8.0, 18.0), 9.0);
+        assert_eq!(snap_schedule_hour(9.2, 8.0, 18.0), 9.25);
+        assert_eq!(snap_schedule_hour(6.0, 8.0, 18.0), 8.0);
+        assert_eq!(snap_schedule_hour(22.0, 8.0, 18.0), 18.0);
     }
 }

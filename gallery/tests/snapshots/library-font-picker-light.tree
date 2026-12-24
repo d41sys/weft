@@ -1,0 +1,309 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2128
+   navigation #nav @21,133,230,2874 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,1018
+     generic #nav:group:choices:body @21,491,230,1018
+      link #nav:/choices/checkbox @21,491,230,32 lb="Checkbox" tab
+       text @47,499,194,16 t="Checkbox"
+      link #nav:/choices/switch @21,525,230,32 lb="Switch" tab
+       text @47,533,194,16 t="Switch"
+      link #nav:/choices/radio-button @21,559,230,32 lb="RadioButton" tab
+       text @47,567,194,16 t="RadioButton"
+      link #nav:/choices/radio-group @21,593,230,32 lb="RadioGroup" tab
+       text @47,601,194,16 t="RadioGroup"
+      link #nav:/choices/radio-cards @21,627,230,32 lb="RadioCards" tab
+       text @47,635,194,16 t="RadioCards"
+      link #nav:/choices/choice-cards @21,661,230,32 lb="ChoiceCards" tab
+       text @47,669,194,16 t="ChoiceCards"
+      link #nav:/choices/segmented-control @21,695,230,32 lb="SegmentedControl" tab
+       text @47,703,194,16 t="SegmentedControl"
+      link #nav:/choices/option-pills @21,729,230,32 lb="OptionPills" tab
+       text @47,737,194,16 t="OptionPills"
+      link #nav:/choices/tag-choice @21,763,230,32 lb="TagChoice" tab
+       text @47,771,194,16 t="TagChoice"
+      link #nav:/choices/select @21,797,230,32 lb="Select" tab
+       text @47,805,194,16 t="Select"
+      link #nav:/choices/multi-select @21,831,230,32 lb="MultiSelect" tab
+       text @47,839,194,16 t="MultiSelect"
+      link #nav:/choices/combobox @21,865,230,32 lb="Combobox" tab
+       text @47,873,194,16 t="Combobox"
+      link #nav:/choices/list-box @21,899,230,32 lb="ListBox" tab
+       text @47,907,194,16 t="ListBox"
+      link #nav:/choices/cascader @21,933,230,32 lb="Cascader" tab
+       text @47,941,194,16 t="Cascader"
+      link #nav:/choices/tree-select @21,967,230,32 lb="TreeSelect" tab
+       text @47,975,194,16 t="TreeSelect"
+      link #nav:/choices/check-tree @21,1001,230,32 lb="CheckTree" tab
+       text @47,1009,194,16 t="CheckTree"
+      link #nav:/choices/wheel-picker @21,1035,230,32 lb="WheelPicker" tab
+       text @47,1043,194,16 t="WheelPicker"
+      link #nav:/choices/rating @21,1069,230,32 lb="Rating" tab
+       text @47,1077,194,16 t="Rating"
+      link #nav:/choices/rank-picker @21,1103,230,32 lb="RankPicker" tab
+       text @47,1111,194,16 t="RankPicker"
+      link #nav:/choices/mood-picker @21,1137,230,32 lb="MoodPicker" tab
+       text @47,1145,194,16 t="MoodPicker"
+      link #nav:/choices/emoji-picker @21,1171,230,32 lb="EmojiPicker" tab
+       text @47,1179,194,16 t="EmojiPicker"
+      link #nav:/choices/reaction-picker @21,1205,230,32 lb="ReactionPicker" tab
+       text @47,1213,194,16 t="ReactionPicker"
+      link #nav:/choices/icon-picker @21,1239,230,32 lb="IconPicker" tab
+       text @47,1247,194,16 t="IconPicker"
+      link #nav:/choices/font-picker @21,1273,230,32 lb="FontPicker" tab
+       text @47,1281,194,16 t="FontPicker"
+      link #nav:/choices/person-picker @21,1307,230,32 lb="PersonPicker" tab
+       text @47,1315,194,16 t="PersonPicker"
+      link #nav:/choices/alignment-matrix @21,1341,230,32 lb="AlignmentMatrix" tab
+       text @47,1349,194,16 t="AlignmentMatrix"
+      link #nav:/choices/transfer @21,1375,230,32 lb="Transfer" tab
+       text @47,1383,194,16 t="Transfer"
+      link #nav:/choices/sortable-list @21,1409,230,32 lb="SortableList" tab
+       text @47,1417,194,16 t="SortableList"
+      link #nav:/choices/filter-bar @21,1443,230,32 lb="FilterBar" tab
+       text @47,1451,194,16 t="FilterBar"
+      link #nav:/choices/query-builder @21,1477,230,32 lb="QueryBuilder" tab
+       text @47,1485,194,16 t="QueryBuilder"
+    button #nav:group:dates @21,1511,230,32 lb="Dates & time" tab
+     text @31,1519,188,16 t="Dates & time"
+     image @227,1520,14,14 deco
+    generic #nav:group:dates:wrap @21,1545,230,0
+    button #nav:group:sliders @21,1547,230,32 lb="Sliders & dials" tab
+     text @31,1555,188,16 t="Sliders & dials"
+     image @227,1556,14,14 deco
+    generic #nav:group:sliders:wrap @21,1581,230,0
+    button #nav:group:colour @21,1583,230,32 lb="Colour" tab
+     text @31,1591,188,16 t="Colour"
+     image @227,1592,14,14 deco
+    generic #nav:group:colour:wrap @21,1617,230,0
+    button #nav:group:lists @21,1619,230,32 lb="Lists & tables" tab
+     text @31,1627,188,16 t="Lists & tables"
+     image @227,1628,14,14 deco
+    generic #nav:group:lists:wrap @21,1653,230,0
+    button #nav:group:figures @21,1655,230,32 lb="Figures & meters" tab
+     text @31,1663,188,16 t="Figures & meters"
+     image @227,1664,14,14 deco
+    generic #nav:group:figures:wrap @21,1689,230,0
+    button #nav:group:charts @21,1691,230,32 lb="Charts" tab
+     text @31,1699,188,16 t="Charts"
+     image @227,1700,14,14 deco
+    generic #nav:group:charts:wrap @21,1725,230,0
+    button #nav:group:media @21,1727,230,32 lb="Media & files" tab
+     text @31,1735,188,16 t="Media & files"
+     image @227,1736,14,14 deco
+    generic #nav:group:media:wrap @21,1761,230,0
+    button #nav:group:people @21,1763,230,32 lb="People & social" tab
+     text @31,1771,188,16 t="People & social"
+     image @227,1772,14,14 deco
+    generic #nav:group:people:wrap @21,1797,230,0
+    button #nav:group:chat-ai @21,1799,230,32 lb="Chat & AI" tab
+     text @31,1807,188,16 t="Chat & AI"
+     image @227,1808,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1833,230,0
+    button #nav:group:developer @21,1835,230,32 lb="Developer tools" tab
+     text @31,1843,188,16 t="Developer tools"
+     image @227,1844,14,14 deco
+    generic #nav:group:developer:wrap @21,1869,230,0
+    button #nav:group:editors @21,1871,230,32 lb="Editors & maps" tab
+     text @31,1879,188,16 t="Editors & maps"
+     image @227,1880,14,14 deco
+    generic #nav:group:editors:wrap @21,1905,230,0
+    button #nav:group:commerce @21,1907,230,32 lb="Commerce" tab
+     text @31,1915,188,16 t="Commerce"
+     image @227,1916,14,14 deco
+    generic #nav:group:commerce:wrap @21,1941,230,814
+     generic #nav:group:commerce:body @21,1941,230,814
+      link #nav:/commerce/product-card @21,1941,230,32 lb="ProductCard" tab
+       text @47,1949,194,16 t="ProductCard"
+      link #nav:/commerce/product-gallery @21,1975,230,32 lb="ProductGallery" tab
+       text @47,1983,194,16 t="ProductGallery"
+      link #nav:/commerce/variant-picker @21,2009,230,32 lb="VariantPicker" tab
+       text @47,2017,194,16 t="VariantPicker"
+      link #nav:/commerce/stock-level @21,2043,230,32 lb="StockLevel" tab
+       text @47,2051,194,16 t="StockLevel"
+      link #nav:/commerce/review-score @21,2077,230,32 lb="ReviewScore" tab
+       text @47,2085,194,16 t="ReviewScore"
+      link #nav:/commerce/review-card @21,2111,230,32 lb="ReviewCard" tab
+       text @47,2119,194,16 t="ReviewCard"
+      link #nav:/commerce/quantity-stepper @21,2145,230,32 lb="QuantityStepper" tab
+       text @47,2153,194,16 t="QuantityStepper"
+      link #nav:/commerce/cart-button @21,2179,230,32 lb="CartButton" tab
+       text @47,2187,194,16 t="CartButton"
+      link #nav:/commerce/cart-list @21,2213,230,32 lb="CartList" tab
+       text @47,2221,194,16 t="CartList"
+      link #nav:/commerce/promo-code @21,2247,230,32 lb="PromoCode" tab
+       text @47,2255,194,16 t="PromoCode"
+      link #nav:/commerce/coupon @21,2281,230,32 lb="Coupon" tab
+       text @47,2289,194,16 t="Coupon"
+      link #nav:/commerce/gift-card @21,2315,230,32 lb="GiftCard" tab
+       text @47,2323,194,16 t="GiftCard"
+      link #nav:/commerce/pricing-table @21,2349,230,32 lb="PricingTable" tab
+       text @47,2357,194,16 t="PricingTable"
+      link #nav:/commerce/plan-card @21,2383,230,32 lb="PlanCard" tab
+       text @47,2391,194,16 t="PlanCard"
+      link #nav:/commerce/feature-matrix @21,2417,230,32 lb="FeatureMatrix" tab
+       text @47,2425,194,16 t="FeatureMatrix"
+      link #nav:/commerce/payment-methods @21,2451,230,32 lb="PaymentMethods" tab
+       text @47,2459,194,16 t="PaymentMethods"
+      link #nav:/commerce/payment-method-card @21,2485,230,32 lb="PaymentMethodCard" tab
+       text @47,2493,194,16 t="PaymentMethodCard"
+      link #nav:/commerce/payment-card @21,2519,230,32 lb="PaymentCard" tab
+       text @47,2527,194,16 t="PaymentCard"
+      link #nav:/commerce/checkout-steps @21,2553,230,32 lb="CheckoutSteps" tab
+       text @47,2561,194,16 t="CheckoutSteps"
+      link #nav:/commerce/order-summary @21,2587,230,32 lb="OrderSummary" tab
+       text @47,2595,194,16 t="OrderSummary"
+      link #nav:/commerce/order-tracker @21,2621,230,32 lb="OrderTracker" tab
+       text @47,2629,194,16 t="OrderTracker"
+      link #nav:/commerce/receipt @21,2655,230,32 lb="Receipt" tab
+       text @47,2663,194,16 t="Receipt"
+      link #nav:/commerce/ticket-stub @21,2689,230,32 lb="TicketStub" tab
+       text @47,2697,194,16 t="TicketStub"
+      link #nav:/commerce/boarding-pass @21,2723,230,32 lb="BoardingPass" tab
+       text @47,2731,194,16 t="BoardingPass"
+    button #nav:group:page-sections @21,2757,230,32 lb="Page sections" tab
+     text @31,2765,188,16 t="Page sections"
+     image @227,2766,14,14 deco
+    generic #nav:group:page-sections:wrap @21,2791,230,0
+    button #nav:group:app-screens @21,2793,230,32 lb="App screens" tab
+     text @31,2801,188,16 t="App screens"
+     image @227,2802,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2827,230,0
+    button #nav:group:devices @21,2829,230,32 lb="Devices" tab
+     text @31,2837,188,16 t="Devices"
+     image @227,2838,14,14 deco
+    generic #nav:group:devices:wrap @21,2863,230,0
+    button #nav:group:scrolling @21,2865,230,32 lb="Scrolling" tab
+     text @31,2873,188,16 t="Scrolling"
+     image @227,2874,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2899,230,0
+    button #nav:group:motion @21,2901,230,32 lb="Motion & 3D" tab
+     text @31,2909,188,16 t="Motion & 3D"
+     image @227,2910,14,14 deco
+    generic #nav:group:motion:wrap @21,2935,230,0
+    button #nav:group:effects @21,2937,230,32 lb="Effects" tab
+     text @31,2945,188,16 t="Effects"
+     image @227,2946,14,14 deco
+    generic #nav:group:effects:wrap @21,2971,230,0
+    button #nav:group:engine @21,2973,230,32 lb="Engine" tab
+     text @31,2981,188,16 t="Engine"
+     image @227,2982,14,14 deco
+    generic #nav:group:engine:wrap @21,3007,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Choices / FontPicker"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,322
+    generic #page-font-picker @280,68,800,306
+     generic @280,68,800,92
+      heading @280,68,800,34 t="FontPicker"
+      text @280,110,800,22 t="Font families, each drawn in itself, the recent ones first."
+      generic @280,140,800,20
+       generic @280,140,61.17,20
+        text @289,143.5,43.17,13 t="Choices"
+       text @349.17,142,136,16 t="weft_kit::FontPicker"
+     generic #font-picker-list @280,184,800,190
+      generic @301,205,758,22
+       heading @301,205,758,22 t="Each in its family"
+      generic @301,239,758,66
+       generic @301,239,280,66
+        generic #fonts @301,239,280,36
+         combobox #fonts:trigger @301,239,280,36 lb="Font" tab
+          generic #fonts:trigger:body @315,240,230,34
+           text @315,249.5,230,15 t="System"
+          generic #fonts:trigger:chevron @549,243,28,28
+           image @556,250,14,14 deco
+        text #font-picker-note @301,287,280,18 t="Recent ones come first."
+      generic #font-picker-list:code @301,317,758,36
+       button #font-picker-list:code:header @301,317,758,36 lb="Code" tab
+        image #font-picker-list:code:header:chevron @313,328,14,14 deco
+        text @335,327,712,16 t="Code"
+       generic #font-picker-list:code:wrap @301,353,758,0
+ dialog #fonts:popup @301,279,280,263 lb="Font" ovl side="bottom"
+  generic @305,283,272,255
+   generic @305,283,272,37
+    generic #fonts:search-box @305,283,272,32
+     generic #fonts:search-icon @309,287,24,24
+      image @314,292,14,14 deco
+     textbox #fonts:search @335,287,238,24 lb="Search fonts" v="" ph="Search fonts" foc tab sc=0,0,0,0 end
+    generic @305,319,272,1
+   listbox #fonts:list @305,324,272,214 lb="Font" sc=0,0,0,0 end
+    heading @305,324,272,23 t="Recent"
+    option #fonts:font:Serif @305,347,272,28 lb="Serif"
+     generic @315,353,16,16
+     text @339,353,228,16 t="Serif"
+    heading @305,375,272,23 t="All fonts"
+    option #fonts:font:System @305,398,272,28 lb="System"
+     generic @315,404,16,16
+      image @316,405,14,14 deco
+     text @339,404,228,16 t="System"
+    option #fonts:font:Rounded @305,426,272,28 lb="Rounded"
+     generic @315,432,16,16
+     text @339,432,228,16 t="Rounded"
+    option #fonts:font:Monospace @305,454,272,28 lb="Monospace"
+     generic @315,460,16,16
+     text @339,460,228,16 t="Monospace"
+    option #fonts:font:Handwritten @305,482,272,28 lb="Handwritten"
+     generic @315,488,16,16
+     text @339,488,228,16 t="Handwritten"
+    option #fonts:font:Display @305,510,272,28 lb="Display"
+     generic @315,516,16,16
+     text @339,516,228,16 t="Display"

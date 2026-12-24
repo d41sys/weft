@@ -1,0 +1,375 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1924
+   navigation #nav @21,133,230,2670 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
+     image @227,682,14,14 deco
+    generic #nav:group:charts:wrap @21,707,230,0
+    button #nav:group:media @21,709,230,32 lb="Media & files" tab
+     text @31,717,188,16 t="Media & files"
+     image @227,718,14,14 deco
+    generic #nav:group:media:wrap @21,743,230,0
+    button #nav:group:people @21,745,230,32 lb="People & social" tab
+     text @31,753,188,16 t="People & social"
+     image @227,754,14,14 deco
+    generic #nav:group:people:wrap @21,779,230,0
+    button #nav:group:chat-ai @21,781,230,32 lb="Chat & AI" tab
+     text @31,789,188,16 t="Chat & AI"
+     image @227,790,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,815,230,1154
+     generic #nav:group:chat-ai:body @21,815,230,1154
+      link #nav:/chat-ai/chat-message @21,815,230,32 lb="ChatMessage" tab
+       text @47,823,194,16 t="ChatMessage"
+      link #nav:/chat-ai/message-thread @21,849,230,32 lb="MessageThread" tab
+       text @47,857,194,16 t="MessageThread"
+      link #nav:/chat-ai/conversation-item @21,883,230,32 lb="ConversationItem" tab
+       text @47,891,194,16 t="ConversationItem"
+      link #nav:/chat-ai/typing-indicator @21,917,230,32 lb="TypingIndicator" tab
+       text @47,925,194,16 t="TypingIndicator"
+      link #nav:/chat-ai/composer @21,951,230,32 lb="Composer" tab
+       text @47,959,194,16 t="Composer"
+      link #nav:/chat-ai/agent-chat @21,985,230,32 lb="AgentChat" tab
+       text @47,993,194,16 t="AgentChat"
+      link #nav:/chat-ai/reasoning-card @21,1019,230,32 lb="ReasoningCard" tab
+       text @47,1027,194,16 t="ReasoningCard"
+      link #nav:/chat-ai/tool-call-card @21,1053,230,32 lb="ToolCallCard" tab
+       text @47,1061,194,16 t="ToolCallCard"
+      link #nav:/chat-ai/agent-steps @21,1087,230,32 lb="AgentSteps" tab
+       text @47,1095,194,16 t="AgentSteps"
+      link #nav:/chat-ai/working-indicator @21,1121,230,32 lb="WorkingIndicator" tab
+       text @47,1129,194,16 t="WorkingIndicator"
+      link #nav:/chat-ai/generate-button @21,1155,230,32 lb="GenerateButton" tab
+       text @47,1163,194,16 t="GenerateButton"
+      link #nav:/chat-ai/answer-actions @21,1189,230,32 lb="AnswerActions" tab
+       text @47,1197,194,16 t="AnswerActions"
+      link #nav:/chat-ai/source-citation @21,1223,230,32 lb="SourceCitation" tab
+       text @47,1231,194,16 t="SourceCitation"
+      link #nav:/chat-ai/inline-citation-card @21,1257,230,32 lb="InlineCitationCard" tab
+       text @47,1265,194,16 t="InlineCitationCard"
+      link #nav:/chat-ai/source-stack @21,1291,230,32 lb="SourceStack" tab
+       text @47,1299,194,16 t="SourceStack"
+      link #nav:/chat-ai/prompt-grid @21,1325,230,32 lb="PromptGrid" tab
+       text @47,1333,194,16 t="PromptGrid"
+      link #nav:/chat-ai/prompt-suggestions @21,1359,230,32 lb="PromptSuggestions" tab
+       text @47,1367,194,16 t="PromptSuggestions"
+      link #nav:/chat-ai/model-selector @21,1393,230,32 lb="ModelSelector" tab
+       text @47,1401,194,16 t="ModelSelector"
+      link #nav:/chat-ai/context-meter @21,1427,230,32 lb="ContextMeter" tab
+       text @47,1435,194,16 t="ContextMeter"
+      link #nav:/chat-ai/token-usage-chart @21,1461,230,32 lb="TokenUsageChart" tab
+       text @47,1469,194,16 t="TokenUsageChart"
+      link #nav:/chat-ai/cost-waterfall @21,1495,230,32 lb="CostWaterfall" tab
+       text @47,1503,194,16 t="CostWaterfall"
+      link #nav:/chat-ai/voice-visualizer @21,1529,230,32 lb="VoiceVisualizer" tab
+       text @47,1537,194,16 t="VoiceVisualizer"
+      link #nav:/chat-ai/ai-mascot @21,1563,230,32 lb="AiMascot" tab
+       text @47,1571,194,16 t="AiMascot"
+      link #nav:/chat-ai/mascot-panel @21,1597,230,32 lb="MascotPanel" tab
+       text @47,1605,194,16 t="MascotPanel"
+      link #nav:/chat-ai/approval-card @21,1631,230,32 lb="ApprovalCard" tab
+       text @47,1639,194,16 t="ApprovalCard"
+      link #nav:/chat-ai/autonomy-dial @21,1665,230,32 lb="AutonomyDial" tab
+       text @47,1673,194,16 t="AutonomyDial"
+      link #nav:/chat-ai/agent-handoff-card @21,1699,230,32 lb="AgentHandoffCard" tab
+       text @47,1707,194,16 t="AgentHandoffCard"
+      link #nav:/chat-ai/agent-fleet @21,1733,230,32 lb="AgentFleet" tab
+       text @47,1741,194,16 t="AgentFleet"
+      link #nav:/chat-ai/coworker-queue @21,1767,230,32 lb="CoworkerQueue" tab
+       text @47,1775,194,16 t="CoworkerQueue"
+      link #nav:/chat-ai/checkpoint-bar @21,1801,230,32 lb="CheckpointBar" tab
+       text @47,1809,194,16 t="CheckpointBar"
+      link #nav:/chat-ai/plan-annotator @21,1835,230,32 lb="PlanAnnotator" tab
+       text @47,1843,194,16 t="PlanAnnotator"
+      link #nav:/chat-ai/guardrail-funnel @21,1869,230,32 lb="GuardrailFunnel" tab
+       text @47,1877,194,16 t="GuardrailFunnel"
+      link #nav:/chat-ai/mcp-catalog-card @21,1903,230,32 lb="McpCatalogCard" tab
+       text @47,1911,194,16 t="McpCatalogCard"
+      link #nav:/chat-ai/gen-ui-renderer @21,1937,230,32 lb="GenUiRenderer" tab
+       text @47,1945,194,16 t="GenUiRenderer"
+    button #nav:group:developer @21,1971,230,32 lb="Developer tools" tab
+     text @31,1979,188,16 t="Developer tools"
+     image @227,1980,14,14 deco
+    generic #nav:group:developer:wrap @21,2005,230,0
+    button #nav:group:editors @21,2007,230,32 lb="Editors & maps" tab
+     text @31,2015,188,16 t="Editors & maps"
+     image @227,2016,14,14 deco
+    generic #nav:group:editors:wrap @21,2041,230,0
+    button #nav:group:commerce @21,2043,230,32 lb="Commerce" tab
+     text @31,2051,188,16 t="Commerce"
+     image @227,2052,14,14 deco
+    generic #nav:group:commerce:wrap @21,2077,230,0
+    button #nav:group:page-sections @21,2079,230,32 lb="Page sections" tab
+     text @31,2087,188,16 t="Page sections"
+     image @227,2088,14,14 deco
+    generic #nav:group:page-sections:wrap @21,2113,230,0
+    button #nav:group:app-screens @21,2115,230,32 lb="App screens" tab
+     text @31,2123,188,16 t="App screens"
+     image @227,2124,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2149,230,474
+     generic #nav:group:app-screens:body @21,2149,230,474
+      link #nav:/app-screens/workspace @21,2149,230,32 lb="Workspace" tab
+       text @47,2157,194,16 t="Workspace"
+      link #nav:/app-screens/window-titlebar @21,2183,230,32 lb="WindowTitlebar" tab
+       text @47,2191,194,16 t="WindowTitlebar"
+      link #nav:/app-screens/status-bar @21,2217,230,32 lb="StatusBar" tab
+       text @47,2225,194,16 t="StatusBar"
+      link #nav:/app-screens/workspace-switcher @21,2251,230,32 lb="WorkspaceSwitcher" tab
+       text @47,2259,194,16 t="WorkspaceSwitcher"
+      link #nav:/app-screens/meta @21,2285,230,32 lb="Meta" tab
+       text @47,2293,194,16 t="Meta"
+      link #nav:/app-screens/dashboard-block @21,2319,230,32 lb="DashboardBlock" tab
+       text @47,2327,194,16 t="DashboardBlock"
+      link #nav:/app-screens/auth-card @21,2353,230,32 lb="AuthCard" tab
+       text @47,2361,194,16 t="AuthCard"
+      link #nav:/app-screens/onboarding-block @21,2387,230,32 lb="OnboardingBlock" tab
+       text @47,2395,194,16 t="OnboardingBlock"
+      link #nav:/app-screens/onboarding-checklist @21,2421,230,32 lb="OnboardingChecklist" tab
+       text @47,2429,194,16 t="OnboardingChecklist"
+      link #nav:/app-screens/wizard @21,2455,230,32 lb="Wizard" tab
+       text @47,2463,194,16 t="Wizard"
+      link #nav:/app-screens/questionnaire @21,2489,230,32 lb="Questionnaire" tab
+       text @47,2497,194,16 t="Questionnaire"
+      link #nav:/app-screens/settings-page-block @21,2523,230,32 lb="SettingsPageBlock" tab
+       text @47,2531,194,16 t="SettingsPageBlock"
+      link #nav:/app-screens/settings-blocks @21,2557,230,32 lb="SettingsBlocks" tab
+       text @47,2565,194,16 t="SettingsBlocks"
+      link #nav:/app-screens/setting @21,2591,230,32 lb="Setting" tab
+       text @47,2599,194,16 t="Setting"
+    button #nav:group:devices @21,2625,230,32 lb="Devices" tab
+     text @31,2633,188,16 t="Devices"
+     image @227,2634,14,14 deco
+    generic #nav:group:devices:wrap @21,2659,230,0
+    button #nav:group:scrolling @21,2661,230,32 lb="Scrolling" tab
+     text @31,2669,188,16 t="Scrolling"
+     image @227,2670,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2695,230,0
+    button #nav:group:motion @21,2697,230,32 lb="Motion & 3D" tab
+     text @31,2705,188,16 t="Motion & 3D"
+     image @227,2706,14,14 deco
+    generic #nav:group:motion:wrap @21,2731,230,0
+    button #nav:group:effects @21,2733,230,32 lb="Effects" tab
+     text @31,2741,188,16 t="Effects"
+     image @227,2742,14,14 deco
+    generic #nav:group:effects:wrap @21,2767,230,0
+    button #nav:group:engine @21,2769,230,32 lb="Engine" tab
+     text @31,2777,188,16 t="Engine"
+     image @227,2778,14,14 deco
+    generic #nav:group:engine:wrap @21,2803,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="App screens / Workspace"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,814
+    generic #page-workspace @280,68,800,798
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Workspace"
+      text @280,110,800,22 t="The shell of a desktop app."
+      generic @280,140,800,20
+       generic @280,140,84.87,20
+        text @289,143.5,66.87,13 t="App screens"
+       text @372.87,142,129.2,16 t="weft_kit::Workspace"
+     generic #workspace-shell @280,184,800,682
+      generic @301,205,758,60
+       heading @301,205,758,22 t="Desktop shell"
+       text @301,229,758,36 t="A titlebar with the panel toggles, a file list that opens tabs, tabbed content, an inspector and a status bar. The panels ease open and shut; the content gives way."
+      generic @301,277,758,446
+       generic @301,277,758,446
+        generic @301,277,758,420
+         group #workspace-main @302,278,756,418
+          generic @302,278,756,45
+           banner #workspace-main:title @302,278,756,44 lb="Notes"
+            generic @308,284,32,32
+             button #workspace-main:toggle-sidebar @308,284,32,32 lb="Toggle sidebar" ck tab
+              image @317,293,14,14 deco
+            generic @352,292,37.29,16
+             text @352,292,37.29,16 t="Notes"
+            generic @401.29,300,606.71,0
+            generic @1020,284,32,32
+             button #workspace-main:toggle-inspector @1036,284,0,32 lb="Toggle inspector" ck tab
+              image @1036,293,0,14 deco
+           generic @302,322,756,1
+          generic #workspace-main:sidebar @302,323,756,345
+           generic #workspace-main:sidebar:pane @302,323,180,345
+            generic #workspace-main:sidebar:body @302,323,180,345
+             generic @302,323,180,157
+              list #workspace-files @306,327,172,149 lb="Files"
+               listitem #workspace-files:plan @307,328,170,36 lb="plan.md" tab
+                image @319,338,16,16 deco
+                generic @347,338,118,16
+                 text @347,338,118,16 t="plan.md"
+               generic @307,364,170,1
+               listitem #workspace-files:main @307,365,170,36 lb="main.rs" tab
+                image @319,375,16,16 deco
+                generic @347,375,118,16
+                 text @347,375,118,16 t="main.rs"
+               generic @307,401,170,1
+               listitem #workspace-files:notes @307,402,170,36 lb="notes.txt" tab
+                image @319,412,16,16 deco
+                generic @347,412,118,16
+                 text @347,412,118,16 t="notes.txt"
+               generic @307,438,170,1
+               listitem #workspace-files:readme @307,439,170,36 lb="README.md" tab
+                image @319,449,16,16 deco
+                generic @347,449,118,16
+                 text @347,449,118,16 t="README.md"
+           splitter #workspace-main:sidebar:divider @482,323,10,345 lb="Resize sidebar" tab
+            generic @485.5,481.5,3,28
+           generic #workspace-main:inspector @492,323,566,345
+            generic #workspace-main:main @492,323,336,345
+             generic @492,323,336,35
+              generic @492,323,336,34
+               tablist #workspace-main:tabs @492,323,336,34 lb="Open files" sc=0,0,0,0 end
+                tab #workspace-main:tabs:plan @492,323,109.16,34 lb="plan.md" tab
+                 generic @492,325,109.16,28
+                  image @500,333,12,12 deco
+                  text @512,327,63.16,24 t="plan.md"
+                  button #workspace-main:tabs:plan:close @575.16,327,24,24 lb="Close plan.md" tab
+                   image @580.16,332,14,14 deco
+                 generic #workspace-main:tabs:plan:bar @492,355,109.16,2
+                tab #workspace-main:tabs:main @605.16,323,103.81,34 lb="main.rs" tab
+                 generic @605.16,325,103.81,28
+                  image @613.16,333,12,12 deco
+                  text @625.16,327,57.81,24 t="main.rs"
+                  button #workspace-main:tabs:main:close @682.96,327,24,24 lb="Close main.rs" tab
+                   image @687.96,332,14,14 deco
+                 generic @605.16,355,103.81,2
+                tab #workspace-main:tabs:notes @712.96,323,113.28,34 lb="notes.txt" tab
+                 generic @712.96,325,113.28,28
+                  image @720.96,333,12,12 deco
+                  text @732.96,327,67.28,24 t="notes.txt"
+                  button #workspace-main:tabs:notes:close @800.24,327,24,24 lb="Close notes.txt" tab
+                   image @805.24,332,14,14 deco
+                 generic @712.96,355,113.28,2
+              generic @492,357,336,1
+             tabpanel #workspace-main:tabs:panel @492,358,336,310 lb="plan.md"
+              generic #workspace-main:tabs:panel:plan.md @492,358,336,76
+               generic #workspace-body @492,358,336,76
+                text @508,374,304,18 t="plan.md"
+                text @508,400,304,18 t="The open tab's editor or preview goes here."
+            splitter #workspace-main:inspector:divider @828,323,10,345 lb="Resize inspector" tab
+             generic @831.5,481.5,3,28
+            generic #workspace-main:inspector:pane @838,323,220,345
+             generic #workspace-main:inspector:body @838,323,220,345
+              generic @838,323,220,130
+               list #workspace-props @850,335,196,106
+                listitem @851,336,194,34
+                 text @863,346.5,64,13 t="File"
+                 generic @939,345,94,16
+                  text @939,345,56.25,16 t="plan.md"
+                generic @851,370,194,1
+                listitem @851,371,194,34
+                 text @863,381.5,64,13 t="Size"
+                 generic @939,380,94,16
+                  text @939,380,40.75,16 t="4.2 KB"
+                generic @851,405,194,1
+                listitem @851,406,194,34
+                 text @863,416.5,64,13 t="Owner"
+                 generic @939,415,94,16
+                  text @939,415,23.95,16 t="Ada"
+          contentinfo @302,668,756,28
+           generic @306,672,61.43,20
+            generic @306,672,61.43,20
+             status @312,676,12,12 lb="Success"
+              generic @312,676,12,12
+               generic @315,679,6,6
+             text @329,674,32.43,16 t="Ready"
+           generic @367.43,682,633.77,0
+           generic @1001.2,672,52.8,20
+            generic @1001.2,672,52.8,20
+             text @1007.2,674,40.8,16 t="3 tabs"
+        text #workspace-active @301,705,758,18 t="Open: plan.md"
+      generic @301,735,758,62
+       generic @301,735,758,18
+        text @301,735,6.06,18 t="•"
+        text @315.06,735,743.94,18 t="The state keeps the WorkspaceModel and hands it out through WorkspaceHost."
+       generic @301,757,758,18
+        text @301,757,6.06,18 t="•"
+        text @315.06,757,743.94,18 t="A file in the sidebar opens its tab with WorkspaceModel::open_tab."
+       generic @301,779,758,18
+        text @301,779,6.06,18 t="•"
+        text @315.06,779,743.94,18 t="Drag a divider, or focus it and use the arrows, to resize a panel."
+      generic #workspace-shell:code @301,809,758,36
+       button #workspace-shell:code:header @301,809,758,36 lb="Code" tab
+        image #workspace-shell:code:header:chevron @313,820,14,14 deco
+        text @335,819,712,16 t="Code"
+       generic #workspace-shell:code:wrap @301,845,758,0

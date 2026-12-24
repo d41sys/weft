@@ -31,7 +31,7 @@ $exe = Join-Path $target 'release\weft-gallery.exe'
 # script with one of them set, and looks for what it would have written.
 $probe = Join-Path ([System.IO.Path]::GetTempPath()) ("weft-probe-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $probe | Out-Null
-'expect page-layout w = 856' | Set-Content -Encoding ascii (Join-Path $probe 'probe.weft')
+'expect page-structure w > 600' | Set-Content -Encoding ascii (Join-Path $probe 'probe.weft')
 $env:WEFT_FRAME_TRACE = Join-Path $probe 'trace'
 & $exe --script (Join-Path $probe 'probe.weft') | Out-Null
 $ran = $LASTEXITCODE

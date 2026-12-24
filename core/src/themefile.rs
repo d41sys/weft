@@ -390,6 +390,18 @@ fn set(theme: &mut Theme, path: &str, value: &str) -> Result<(), String> {
         "radii.medium" => non_neg!(t.radii.medium),
         "radii.large" => non_neg!(t.radii.large),
         "radii.pill" => non_neg!(t.radii.pill),
+        "control_shape" => {
+            t.control_shape = match value.trim().to_ascii_lowercase().as_str() {
+                "default" => crate::theme::ControlShape::Default,
+                "pill" => crate::theme::ControlShape::Pill,
+                "box" | "rounded" | "not-pill" => crate::theme::ControlShape::Box,
+                other => {
+                    return Err(format!(
+                        "`{other}` is not a control_shape (use default, pill, or box)"
+                    ));
+                }
+            };
+        }
         "text.menu" => pos!(t.text.menu),
         "text.select" => pos!(t.text.select),
         "text.tooltip" => pos!(t.text.tooltip),

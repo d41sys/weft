@@ -1,0 +1,261 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1450
+   navigation #nav @21,133,230,2196 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
+     image @227,682,14,14 deco
+    generic #nav:group:charts:wrap @21,707,230,0
+    button #nav:group:media @21,709,230,32 lb="Media & files" tab
+     text @31,717,188,16 t="Media & files"
+     image @227,718,14,14 deco
+    generic #nav:group:media:wrap @21,743,230,0
+    button #nav:group:people @21,745,230,32 lb="People & social" tab
+     text @31,753,188,16 t="People & social"
+     image @227,754,14,14 deco
+    generic #nav:group:people:wrap @21,779,230,0
+    button #nav:group:chat-ai @21,781,230,32 lb="Chat & AI" tab
+     text @31,789,188,16 t="Chat & AI"
+     image @227,790,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,815,230,1154
+     generic #nav:group:chat-ai:body @21,815,230,1154
+      link #nav:/chat-ai/chat-message @21,815,230,32 lb="ChatMessage" tab
+       text @47,823,194,16 t="ChatMessage"
+      link #nav:/chat-ai/message-thread @21,849,230,32 lb="MessageThread" tab
+       text @47,857,194,16 t="MessageThread"
+      link #nav:/chat-ai/conversation-item @21,883,230,32 lb="ConversationItem" tab
+       text @47,891,194,16 t="ConversationItem"
+      link #nav:/chat-ai/typing-indicator @21,917,230,32 lb="TypingIndicator" tab
+       text @47,925,194,16 t="TypingIndicator"
+      link #nav:/chat-ai/composer @21,951,230,32 lb="Composer" tab
+       text @47,959,194,16 t="Composer"
+      link #nav:/chat-ai/agent-chat @21,985,230,32 lb="AgentChat" tab
+       text @47,993,194,16 t="AgentChat"
+      link #nav:/chat-ai/reasoning-card @21,1019,230,32 lb="ReasoningCard" tab
+       text @47,1027,194,16 t="ReasoningCard"
+      link #nav:/chat-ai/tool-call-card @21,1053,230,32 lb="ToolCallCard" tab
+       text @47,1061,194,16 t="ToolCallCard"
+      link #nav:/chat-ai/agent-steps @21,1087,230,32 lb="AgentSteps" tab
+       text @47,1095,194,16 t="AgentSteps"
+      link #nav:/chat-ai/working-indicator @21,1121,230,32 lb="WorkingIndicator" tab
+       text @47,1129,194,16 t="WorkingIndicator"
+      link #nav:/chat-ai/generate-button @21,1155,230,32 lb="GenerateButton" tab
+       text @47,1163,194,16 t="GenerateButton"
+      link #nav:/chat-ai/answer-actions @21,1189,230,32 lb="AnswerActions" tab
+       text @47,1197,194,16 t="AnswerActions"
+      link #nav:/chat-ai/source-citation @21,1223,230,32 lb="SourceCitation" tab
+       text @47,1231,194,16 t="SourceCitation"
+      link #nav:/chat-ai/inline-citation-card @21,1257,230,32 lb="InlineCitationCard" tab
+       text @47,1265,194,16 t="InlineCitationCard"
+      link #nav:/chat-ai/source-stack @21,1291,230,32 lb="SourceStack" tab
+       text @47,1299,194,16 t="SourceStack"
+      link #nav:/chat-ai/prompt-grid @21,1325,230,32 lb="PromptGrid" tab
+       text @47,1333,194,16 t="PromptGrid"
+      link #nav:/chat-ai/prompt-suggestions @21,1359,230,32 lb="PromptSuggestions" tab
+       text @47,1367,194,16 t="PromptSuggestions"
+      link #nav:/chat-ai/model-selector @21,1393,230,32 lb="ModelSelector" tab
+       text @47,1401,194,16 t="ModelSelector"
+      link #nav:/chat-ai/context-meter @21,1427,230,32 lb="ContextMeter" tab
+       text @47,1435,194,16 t="ContextMeter"
+      link #nav:/chat-ai/token-usage-chart @21,1461,230,32 lb="TokenUsageChart" tab
+       text @47,1469,194,16 t="TokenUsageChart"
+      link #nav:/chat-ai/cost-waterfall @21,1495,230,32 lb="CostWaterfall" tab
+       text @47,1503,194,16 t="CostWaterfall"
+      link #nav:/chat-ai/voice-visualizer @21,1529,230,32 lb="VoiceVisualizer" tab
+       text @47,1537,194,16 t="VoiceVisualizer"
+      link #nav:/chat-ai/ai-mascot @21,1563,230,32 lb="AiMascot" tab
+       text @47,1571,194,16 t="AiMascot"
+      link #nav:/chat-ai/mascot-panel @21,1597,230,32 lb="MascotPanel" tab
+       text @47,1605,194,16 t="MascotPanel"
+      link #nav:/chat-ai/approval-card @21,1631,230,32 lb="ApprovalCard" tab
+       text @47,1639,194,16 t="ApprovalCard"
+      link #nav:/chat-ai/autonomy-dial @21,1665,230,32 lb="AutonomyDial" tab
+       text @47,1673,194,16 t="AutonomyDial"
+      link #nav:/chat-ai/agent-handoff-card @21,1699,230,32 lb="AgentHandoffCard" tab
+       text @47,1707,194,16 t="AgentHandoffCard"
+      link #nav:/chat-ai/agent-fleet @21,1733,230,32 lb="AgentFleet" tab
+       text @47,1741,194,16 t="AgentFleet"
+      link #nav:/chat-ai/coworker-queue @21,1767,230,32 lb="CoworkerQueue" tab
+       text @47,1775,194,16 t="CoworkerQueue"
+      link #nav:/chat-ai/checkpoint-bar @21,1801,230,32 lb="CheckpointBar" tab
+       text @47,1809,194,16 t="CheckpointBar"
+      link #nav:/chat-ai/plan-annotator @21,1835,230,32 lb="PlanAnnotator" tab
+       text @47,1843,194,16 t="PlanAnnotator"
+      link #nav:/chat-ai/guardrail-funnel @21,1869,230,32 lb="GuardrailFunnel" tab
+       text @47,1877,194,16 t="GuardrailFunnel"
+      link #nav:/chat-ai/mcp-catalog-card @21,1903,230,32 lb="McpCatalogCard" tab
+       text @47,1911,194,16 t="McpCatalogCard"
+      link #nav:/chat-ai/gen-ui-renderer @21,1937,230,32 lb="GenUiRenderer" tab
+       text @47,1945,194,16 t="GenUiRenderer"
+    button #nav:group:developer @21,1971,230,32 lb="Developer tools" tab
+     text @31,1979,188,16 t="Developer tools"
+     image @227,1980,14,14 deco
+    generic #nav:group:developer:wrap @21,2005,230,0
+    button #nav:group:editors @21,2007,230,32 lb="Editors & maps" tab
+     text @31,2015,188,16 t="Editors & maps"
+     image @227,2016,14,14 deco
+    generic #nav:group:editors:wrap @21,2041,230,0
+    button #nav:group:commerce @21,2043,230,32 lb="Commerce" tab
+     text @31,2051,188,16 t="Commerce"
+     image @227,2052,14,14 deco
+    generic #nav:group:commerce:wrap @21,2077,230,0
+    button #nav:group:page-sections @21,2079,230,32 lb="Page sections" tab
+     text @31,2087,188,16 t="Page sections"
+     image @227,2088,14,14 deco
+    generic #nav:group:page-sections:wrap @21,2113,230,0
+    button #nav:group:app-screens @21,2115,230,32 lb="App screens" tab
+     text @31,2123,188,16 t="App screens"
+     image @227,2124,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2149,230,0
+    button #nav:group:devices @21,2151,230,32 lb="Devices" tab
+     text @31,2159,188,16 t="Devices"
+     image @227,2160,14,14 deco
+    generic #nav:group:devices:wrap @21,2185,230,0
+    button #nav:group:scrolling @21,2187,230,32 lb="Scrolling" tab
+     text @31,2195,188,16 t="Scrolling"
+     image @227,2196,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2221,230,0
+    button #nav:group:motion @21,2223,230,32 lb="Motion & 3D" tab
+     text @31,2231,188,16 t="Motion & 3D"
+     image @227,2232,14,14 deco
+    generic #nav:group:motion:wrap @21,2257,230,0
+    button #nav:group:effects @21,2259,230,32 lb="Effects" tab
+     text @31,2267,188,16 t="Effects"
+     image @227,2268,14,14 deco
+    generic #nav:group:effects:wrap @21,2293,230,0
+    button #nav:group:engine @21,2295,230,32 lb="Engine" tab
+     text @31,2303,188,16 t="Engine"
+     image @227,2304,14,14 deco
+    generic #nav:group:engine:wrap @21,2329,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Chat & AI / CheckpointBar"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,462
+    generic #page-checkpoint-bar @280,68,800,446
+     generic @280,68,800,92
+      heading @280,68,800,34 t="CheckpointBar"
+      text @280,110,800,22 t="The checkpoints of an agent's run, to go back to one."
+      generic @280,140,800,20
+       generic @280,140,68.38,20
+        text @289,143.5,50.38,13 t="Chat & AI"
+       text @356.38,142,156.4,16 t="weft_kit::CheckpointBar"
+     generic #checkpoint-bar-basic @280,184,800,330
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Rewind"
+       text @301,229,758,18 t="Revision pills with the files and lines each changed; Restore rewinds the workspace to one."
+      generic @301,259,758,186
+       generic @301,259,758,186
+        generic #checkpoints @301,259,758,156
+         generic @318,276,724,16
+          image @318,277,14,14 deco
+          text @340,276,118.06,16 t="Agent checkpoints"
+          generic @466.06,284,503.91,0
+          text @977.97,277.5,64.03,13 t="3 snapshots"
+         generic @318,304,724,28
+          button #checkpoints-cp-cp-1 @318,304,104.43,28 lb="Checkpoint r1 Scaffold the tokens" ck=false tab
+           image @330,311.5,13,13 deco
+           text @348,311.5,9.83,13 t="r1"
+           text @362.83,311.5,47.6,13 t="12m ago"
+          generic @428.43,317.25,14,1.5
+          button #checkpoints-cp-cp-2 @448.43,304,99.13,28 lb="Checkpoint r2 Add the context meter" ck=false tab
+           image @460.43,311.5,13,13 deco
+           text @478.43,311.5,11.34,13 t="r2"
+           text @494.77,311.5,40.8,13 t="7m ago"
+          generic @553.57,317.25,14,1.5
+          button #checkpoints-cp-cp-3 @573.57,304,99.4,28 lb="Checkpoint r3 Wire the state and scripts" ck tab
+           image @585.57,311.5,13,13 deco
+           text @603.57,311.5,11.6,13 t="r3"
+           text @620.17,311.5,40.8,13 t="2m ago"
+         generic #checkpoints-detail-cp-3 @318,344,724,54
+          generic @331,355,575.35,32
+           text @331,355,575.35,16 t="Wire the state and scripts"
+           text @331,374,575.35,13 t="4 files, +96 / -11"
+          button #checkpoints-restore @918.35,355,110.65,32 lb="Restore r3" tab
+           image @931.35,364,14,14 deco
+           text @951.35,363,64.65,16 t="Restore r3"
+        text #checkpoints-note @301,427,758,18 t="At cp-3"
+      generic #checkpoint-bar-basic:code @301,457,758,36
+       button #checkpoint-bar-basic:code:header @301,457,758,36 lb="Code" tab
+        image #checkpoint-bar-basic:code:header:chevron @313,468,14,14 deco
+        text @335,467,712,16 t="Code"
+       generic #checkpoint-bar-basic:code:wrap @301,493,758,0

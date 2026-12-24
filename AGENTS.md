@@ -5,7 +5,7 @@ The full picture of how this repository checks a change, layer by layer, with wh
 ## Every change: clean, check, verify, review
 
 1. **Clean first.** Delete the dead code, stale API or outdated pattern in the area you touch before adding to it. A new `#[allow(dead_code)]` needs a `cfg` that says where the code is used (`#[cfg_attr(not(mobile), allow(dead_code))]`); an unconditional one means delete the code.
-2. **Check.** `make check` must exit 0. Read the exit code of `make` itself, not of a pipe behind it.
+2. **Check.** While iterating, run only the tests for what you changed, naming the crate and the test (`cargo test -p weft-platform --lib frames`); a name without `-p` still builds more than you need. Run `make check` once, at the end; rerun it only after fixing a failure. It must exit 0. Read the exit code of `make` itself, not of a pipe behind it.
 3. **Verify the behaviour.** Run what you changed: a script (`cargo run -p weft-gallery -- --script gallery/scripts/<name>.weft`), a picture (`-- --snap out.png`), or the test for the new case. Look at the picture. A snapshot you regenerated with `WEFT_UPDATE_SNAPSHOTS=1` proves nothing until you have read its diff.
 4. **Review the diff** before reporting done: every hunk needed, no leftover debug code, no loosened lint, limit or snapshot. Changes to `unsafe` code, to the decoders of untrusted input (images, SVG, Markdown, clipboard) or to `deny.toml` get a second, independent reviewer.
 
@@ -20,7 +20,7 @@ It is the gate the macOS job of CI runs. Narrower targets while iterating:
 | `make fmt` | rustfmt |
 | `make lint` | clippy `-D warnings`, all targets |
 | `make security` | no `[patch.crates-io]`, dependency closure under 250 crates, `cargo deny` (required) |
-| `make test` | `cargo test --workspace`: unit tests, every script against its snapshots, mutated-corpus smoke tests |
+| `make test` | `cargo test --workspace`: unit tests, every script against its snapshots, the design rules on every page of the gallery (`gallery/src/looks.rs`), mutated-corpus smoke tests |
 | `make smoke` | the `hello` example runs its script |
 
 A new gate goes in the `Makefile`, never only in `.github/workflows/ci.yml`. CI runs on macOS only: a change under `platform/` or `text/` for Linux, Windows, the web, iOS or Android is checked by nothing, here or there, so build it for that target yourself and say so in the pull request.

@@ -6,6 +6,9 @@ struct PassU {
     // x: 1 when the frame is in Display P3 and what is sampled from sRGB pictures is converted.
     wide: f32,
     pad: f32,
+    // Where the target's own (0, 0) is in the texture drawn to: small layers share one.
+    at: vec2<f32>,
+    pad2: vec2<f32>,
 };
 
 // The clip sets and the gradient stops are in textures of 4 x 32 bits per texel, DATA_W texels
@@ -38,7 +41,13 @@ fn data_at(t: texture_2d<u32>, i: u32) -> vec4<f32> {
 
 fn to_ndc(p: vec2<f32>) -> vec4<f32> {
     let size = max(gu.size, vec2<f32>(1.0));
-    return vec4<f32>(p.x / size.x * 2.0 - 1.0, 1.0 - p.y / size.y * 2.0, 0.0, 1.0);
+    let q = p + gu.at;
+    return vec4<f32>(q.x / size.x * 2.0 - 1.0, 1.0 - q.y / size.y * 2.0, 0.0, 1.0);
+}
+
+// The place of a fragment in the target's own pixels, which the instances and the clips are in.
+fn here(pos: vec4<f32>) -> vec2<f32> {
+    return pos.xy - gu.at;
 }
 
 fn corner_of(vi: u32) -> vec2<f32> {

@@ -200,7 +200,7 @@ impl<S: 'static> Disclosure<S> {
                 .weight(t.text.weight.semibold)
                 .color(title_ink);
             if self.single_line {
-                title.max_lines(1).min_w(0.0)
+                title.max_lines(1).tooltip_when_cut().min_w(0.0)
             } else {
                 title
             }
@@ -219,6 +219,7 @@ impl<S: 'static> Disclosure<S> {
                     .font_size(t.text.xs.size)
                     .color(c.text_muted)
                     .max_lines(1)
+                    .tooltip_when_cut()
                     .grow(1.0)
                     .min_w(0.0)
                     .a11y_hidden(true),

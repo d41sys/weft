@@ -1,0 +1,67 @@
+# The Streaming page: a reply that arrives a piece at a time. What is not finished is drawn as
+# if it were, only the last block is parsed again, a button counts the work, and the words of
+# a piece step in from faint to whole as they arrive.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/engine-streaming.weft
+size 1140 848
+press nav:group:engine
+settle
+press nav:/engine/engine-streaming
+settle
+expect page-engine-streaming w = 840
+expect stream-stats text = Pieces 0/13 · blocks parsed 0 · lines coloured 0
+expect stream-reset disabled = true
+
+# The first piece ends inside a strong run: it is drawn closed.
+press stream-send
+expect stream-stats text = Pieces 1/13 · blocks parsed 1 · lines coloured 0
+settle
+press stream-send
+# The words that came with this piece are still stepping in: faint, one step on. The line
+# does not grow, so the box is as it will be.
+tick 50
+snapshot engine-streaming-reveal-light
+expect reply/b1 text = Here is a short answer with a list
+press stream-send
+press stream-send
+settle
+snapshot engine-streaming-list-light
+
+# The link is half typed: it is a link already, and no address shows.
+press stream-send
+press stream-send
+expect reply/b2/i2/0/link-0 url = https://example.org/do
+press stream-send
+
+# A fence is open: its code is coloured as far as it goes.
+press stream-send
+press stream-send
+settle
+snapshot engine-streaming-fence-light
+
+# The table's header and its rule are here but its first row is not: the table waits for its
+# rows, and a row that has not ended is not drawn.
+press stream-send
+press stream-send
+settle
+snapshot engine-streaming-table-light
+
+press stream-send
+press stream-send
+expect stream-send disabled = true
+settle
+snapshot engine-streaming-done-light
+
+dark on
+settle
+settle
+snapshot engine-streaming-done-dark
+
+# Start again empties the reply, and sending works as the first time.
+dark off
+press stream-reset
+expect stream-stats text contains Pieces 0/13
+expect stream-reset disabled = true
+expect stream-send disabled = false
+press stream-send
+expect stream-stats text contains Pieces 1/13

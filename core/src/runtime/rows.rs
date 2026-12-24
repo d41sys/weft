@@ -163,7 +163,7 @@ impl RuntimeCore {
     /// or cut them. True when the rows built are not the rows they were.
     fn sync_structure(&mut self, li: usize, spec: &ListSpec) -> bool {
         let gap = f64::from(self.nodes[li].props.gap);
-        let node = &mut self.nodes[li];
+        let node = &mut *self.nodes[li];
         let st = node.list.as_deref_mut().expect("a list");
         st.heights.gap = gap;
         let count = spec.count;
@@ -342,9 +342,9 @@ impl RuntimeCore {
 
     /// What shows where row `row` of the list `li` is not built yet: a quiet surface of the
     /// height the list guesses for it.
-    fn placeholder(&self, cx: &Cx, li: usize, row: usize, key: Key) -> RawEl {
+    fn placeholder(&self, li: usize, row: usize, key: Key) -> RawEl {
         let st = self.nodes[li].list.as_deref().expect("a list");
-        let t = cx.theme();
+        let t = self.theme_at(li);
         el::<()>()
             .key(key)
             .h(st.heights.height(row) as f32)
@@ -435,6 +435,7 @@ impl RuntimeCore {
         for (spec, plan, all, again) in &plans {
             let rows = plan.rows();
             let li = self.nodes.iter().position(|n| n.id == plan.id);
+            let theme = li.and_then(|li| keep::part_theme(&self.nodes, li).cloned());
             // The rows that are built, not placeholders.
             let real: HashSet<usize> = li
                 .and_then(|li| self.nodes[li].list.as_deref())
@@ -483,7 +484,10 @@ impl RuntimeCore {
                     // The row holds its own asks: one it shared with a row before it would go
                     // when that row is built again or dropped, and leave this one still.
                     let from = cx.own_phases();
-                    let mut el = (spec.row)(&*self.state, &cx, idx);
+                    let mut el = match &theme {
+                        Some(theme) => cx.with_theme(theme, |cx| (spec.row)(&*self.state, cx, idx)),
+                        None => (spec.row)(&*self.state, &cx, idx),
+                    };
                     el.props.key = Some(key.clone());
                     // The row is built again: what it asked before is replaced by what it asks
                     // now.
@@ -493,7 +497,7 @@ impl RuntimeCore {
                     el
                 } else {
                     holder.insert(idx);
-                    self.placeholder(&cx, li.expect("a list"), idx, key.clone())
+                    self.placeholder(li.expect("a list"), idx, key.clone())
                 };
                 if !holder.contains(&idx) {
                     standing.insert(idx);
@@ -845,7 +849,7 @@ mod tests {
 
         let li = rt.core.find_key("l").expect("list node");
         let (orig_first, orig_last, orig_span) = {
-            let node = &mut rt.core.nodes[li];
+            let node = &mut *rt.core.nodes[li];
             let st = node.list.as_deref_mut().expect("list state");
             assert!(st.first > 1400, "scrolled past 1400: first={}", st.first);
             let span = st.last - st.first;

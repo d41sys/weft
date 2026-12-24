@@ -76,6 +76,9 @@ pub(crate) struct ClipSet {
     pub radii: [[f32; 4]; MAX_CLIPS],
 }
 
+/// Bytes of a pass's uniform (`PassU` in common.wgsl).
+pub(crate) const PASS_BYTES: u64 = 32;
+
 /// One pipeline per (shader entry, blend state).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Pipe {
@@ -134,6 +137,25 @@ const COMP_ATTRS: [wgpu::VertexAttribute; 9] = wgpu::vertex_attr_array![
 const FX_ATTRS: [wgpu::VertexAttribute; 3] =
     wgpu::vertex_attr_array![0 => Float32x4, 1 => Float32x4, 2 => Float32x4];
 
+const fn attrs_size(attrs: &[wgpu::VertexAttribute]) -> usize {
+    let mut end = 0;
+    let mut i = 0;
+    while i < attrs.len() {
+        let a_end = attrs[i].offset as usize + attrs[i].format.size() as usize;
+        if a_end > end {
+            end = a_end;
+        }
+        i += 1;
+    }
+    end
+}
+
+const _: () = assert!(attrs_size(&PRIM_ATTRS) == size_of::<PrimInst>());
+const _: () = assert!(attrs_size(&GLYPH_ATTRS) == size_of::<GlyphInst>());
+const _: () = assert!(attrs_size(&IMAGE_ATTRS) == size_of::<ImageInst>());
+const _: () = assert!(attrs_size(&COMP_ATTRS) == size_of::<CompInst>());
+const _: () = assert!(attrs_size(&FX_ATTRS) == size_of::<FxInst>());
+
 fn instance_layout(stride: usize, attrs: &[wgpu::VertexAttribute]) -> wgpu::VertexBufferLayout<'_> {
     wgpu::VertexBufferLayout {
         array_stride: stride as u64,
@@ -162,6 +184,8 @@ struct PipelineBank {
     mod_fx: OnceLock<wgpu::ShaderModule>,
     pipes: [OnceLock<wgpu::RenderPipeline>; PIPE_COUNT],
     prewarm_started: AtomicBool,
+    prewarm_done: AtomicBool,
+    prewarm_failed: AtomicBool,
     cancelled: AtomicBool,
 }
 
@@ -296,7 +320,7 @@ impl PipelineBank {
                 self.glyph_mod(device),
                 "vs_glyph",
                 "fs_mask",
-                instance_layout(48, &GLYPH_ATTRS),
+                instance_layout(size_of::<GlyphInst>(), &GLYPH_ATTRS),
                 over,
             ),
             Pipe::GlyphColor => make(
@@ -305,7 +329,7 @@ impl PipelineBank {
                 self.glyph_mod(device),
                 "vs_glyph",
                 "fs_color",
-                instance_layout(48, &GLYPH_ATTRS),
+                instance_layout(size_of::<GlyphInst>(), &GLYPH_ATTRS),
                 over,
             ),
             Pipe::Image => make(
@@ -323,7 +347,7 @@ impl PipelineBank {
                 self.comp_mod(device),
                 "vs_comp",
                 "fs_comp",
-                instance_layout(144, &COMP_ATTRS),
+                instance_layout(size_of::<CompInst>(), &COMP_ATTRS),
                 over,
             ),
             Pipe::Plus => make(
@@ -332,7 +356,7 @@ impl PipelineBank {
                 self.comp_mod(device),
                 "vs_comp",
                 "fs_comp",
-                instance_layout(144, &COMP_ATTRS),
+                instance_layout(size_of::<CompInst>(), &COMP_ATTRS),
                 plus,
             ),
             Pipe::DstIn => make(
@@ -341,7 +365,7 @@ impl PipelineBank {
                 self.comp_mod(device),
                 "vs_comp",
                 "fs_comp",
-                instance_layout(144, &COMP_ATTRS),
+                instance_layout(size_of::<CompInst>(), &COMP_ATTRS),
                 dest_in,
             ),
             Pipe::DstOut => make(
@@ -350,7 +374,7 @@ impl PipelineBank {
                 self.comp_mod(device),
                 "vs_comp",
                 "fs_comp",
-                instance_layout(144, &COMP_ATTRS),
+                instance_layout(size_of::<CompInst>(), &COMP_ATTRS),
                 dest_out,
             ),
             Pipe::Adv => make(
@@ -359,7 +383,7 @@ impl PipelineBank {
                 self.comp_mod(device),
                 "vs_comp",
                 "fs_adv",
-                instance_layout(144, &COMP_ATTRS),
+                instance_layout(size_of::<CompInst>(), &COMP_ATTRS),
                 over,
             ),
             Pipe::Replace => make(
@@ -368,7 +392,7 @@ impl PipelineBank {
                 self.comp_mod(device),
                 "vs_comp",
                 "fs_comp",
-                instance_layout(144, &COMP_ATTRS),
+                instance_layout(size_of::<CompInst>(), &COMP_ATTRS),
                 replace,
             ),
             Pipe::Blur => make(
@@ -377,7 +401,7 @@ impl PipelineBank {
                 self.fx_mod(device),
                 "vs_fx",
                 "fs_blur",
-                instance_layout(48, &FX_ATTRS),
+                instance_layout(size_of::<FxInst>(), &FX_ATTRS),
                 replace,
             ),
             Pipe::Down => make(
@@ -386,7 +410,7 @@ impl PipelineBank {
                 self.fx_mod(device),
                 "vs_fx",
                 "fs_down",
-                instance_layout(48, &FX_ATTRS),
+                instance_layout(size_of::<FxInst>(), &FX_ATTRS),
                 replace,
             ),
         }
@@ -416,6 +440,8 @@ pub(crate) struct Gpu {
     /// Stride of per-pass uniform slots.
     pub uniform_stride: u64,
     pub max_dim: u32,
+    /// Which renderer this is, for what draws itself to keep things by.
+    pub renderer: crate::RendererId,
 }
 
 impl Drop for Gpu {
@@ -471,7 +497,7 @@ impl Gpu {
                     ty: wgpu::BindingType::Buffer {
                         ty: wgpu::BufferBindingType::Uniform,
                         has_dynamic_offset: true,
-                        min_binding_size: NonZeroU64::new(16),
+                        min_binding_size: NonZeroU64::new(PASS_BYTES),
                     },
                     count: None,
                 },
@@ -530,6 +556,8 @@ impl Gpu {
             mod_fx: OnceLock::new(),
             pipes: std::array::from_fn(|_| OnceLock::new()),
             prewarm_started: AtomicBool::new(false),
+            prewarm_done: AtomicBool::new(false),
+            prewarm_failed: AtomicBool::new(false),
             cancelled: AtomicBool::new(false),
         });
 
@@ -549,8 +577,9 @@ impl Gpu {
             sampler,
             bank,
             blit: OnceLock::new(),
-            uniform_stride: u64::from(limits.min_uniform_buffer_offset_alignment).max(16),
+            uniform_stride: u64::from(limits.min_uniform_buffer_offset_alignment).max(PASS_BYTES),
             max_dim: limits.max_texture_dimension_2d,
+            renderer: Default::default(),
         }
     }
 
@@ -601,11 +630,22 @@ impl Gpu {
         }
         #[cfg(not(target_family = "wasm"))]
         {
+            struct PrewarmGuard<'a>(&'a PipelineBank);
+            impl Drop for PrewarmGuard<'_> {
+                fn drop(&mut self) {
+                    if std::thread::panicking() {
+                        self.0.prewarm_failed.store(true, Ordering::Release);
+                    }
+                    self.0.prewarm_done.store(true, Ordering::Release);
+                }
+            }
+
             let bank = Shared::clone(&self.bank);
             let device = device.clone();
-            let _ = std::thread::Builder::new()
+            let spawned = std::thread::Builder::new()
                 .name("weft-gpu-prewarm".into())
                 .spawn(move || {
+                    let _guard = PrewarmGuard(&bank);
                     const REST: [Pipe; 14] = [
                         Pipe::Image,
                         Pipe::GlyphColor,
@@ -629,15 +669,28 @@ impl Gpu {
                         let _ = bank.get(&device, p);
                     }
                 });
+            if spawned.is_err() {
+                self.bank.prewarm_failed.store(true, Ordering::Release);
+                self.bank.prewarm_done.store(true, Ordering::Release);
+            }
         }
         #[cfg(target_family = "wasm")]
         {
             let _ = device;
+            self.bank.prewarm_done.store(true, Ordering::Release);
         }
     }
 
     pub fn is_prewarmed(&self) -> bool {
         self.bank.all_warm()
+    }
+
+    pub fn prewarm_done(&self) -> bool {
+        self.bank.prewarm_done.load(Ordering::Acquire)
+    }
+
+    pub fn prewarm_failed(&self) -> bool {
+        self.bank.prewarm_failed.load(Ordering::Acquire)
     }
 
     pub fn pipe(&self, device: &wgpu::Device, p: Pipe) -> &wgpu::RenderPipeline {

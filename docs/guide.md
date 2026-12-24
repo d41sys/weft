@@ -173,7 +173,7 @@ Mark any subtree `.selectable()` (pages, `Markdown`, or `list`s) to enable cross
 
 ## Components (`weft-kit`)
 
-`weft-kit` provides 333+ accessible, token-styled components over `weft-core` (browse every one in `kit-gallery`):
+`weft-kit` provides 334+ accessible, token-styled components over `weft-core` (browse every one in `weft-gallery`):
 
 - **Chat & composer:** `Composer` (auto-growing input, trailing send button, attachment strip, `paste_transform`, `before_send`) and `Suggest` (caret-anchored fuzzy-matched `@` / `/` command palette).
 - **Controls & chrome:** `Button` and `IconButton` (`Primary`, `Secondary`, `Outline`, `Ghost`; 28 / 36 / 44 px heights; `.danger(true)`, `.disabled`, `.loading(true)`), `Popover`, grouped `Select`, `Page`, and scrollable/pinnable/closable `Tabs` (`TabsModel`).
@@ -190,6 +190,7 @@ Mark any subtree `.selectable()` (pages, `Markdown`, or `list`s) to enable cross
 - `overlay()` renders above all clips and scrollers (even from inside a `list` row or `memo`), placed via `.anchor(key)` and `.side(Side::Bottom)` with automatic flipping and viewport clamping. Manages focus trapping, `.initial_focus(key)`, `.no_focus()`, Escape/outside-click `.on_dismiss(..)`, and focus restoration.
 - `menu(cx, key, anchor, items, close)` and `select(..)` add `.arrow_nav(Nav::Vertical)`, type-ahead, icons, badges, shortcut columns, checks, danger styling, headings/separators, `.press_through(bool)`, and hover/keyboard `.submenu(items)` with safe-triangle pointer crossing (`theme.motion.submenu_delay`).
 - `.tooltip("text")` shows wrapped hints (default 280 px or `.tooltip_max_width(px)`) after `theme.motion.tooltip_delay` (0.5 s), including on disabled elements.
+- `.tooltip_when_cut()` on a text with `max_lines` shows all of it in a tooltip, only while it is cut.
 - `disclosure` and `disclosure_with` build accessible expandable sections.
 
 ### Context menus
@@ -230,7 +231,8 @@ Every element declares its accessibility semantics once: `.role(..)`, `.label(..
 
 - **Multi-window & hotkeys:** Create secondary windows with `Window::new(title, size, state, view)` and manage them with `Act::open_window`, `close_window`, `close`, `bring_window_forward`, `show_main_window`, and `WindowPlace::PointerScreenAnchored`. Register global chords on macOS with `Runtime::register_hotkey` / `unregister_hotkey`.
 - **Notifications:** `Act::notify` / `Act::notify_with(Notification)` support payloads, buttons, inline replies, and permission checks (`on_notification`, `on_notification_event`, `on_notification_permission`, `Act::set_badge`).
-- **Video, sound, and recording:** `video(&Video)` plays files, URLs, or bytes with WebVTT `.captions`, `.poster`, and `Act::video_*` controls (auto-pausing when hidden; autoplay respects reduced motion). `Sound` preloads low-latency audio (`Act::sound_*`). `Act::request_microphone` and `Act::record_start` record WAV audio (`Runtime::on_recording`, `Cx::recorder()`).
+- **Shaders and 3D:** `shader(&Shader)` fills a box with a WGSL function of the app's own (`Shader::picture("fn paint(at: vec2f) -> vec4f { .. }")`), and `mesh(&Arc<GpuMesh>, MeshView)` draws triangles with a depth buffer and 4x multisampling, lit or with a `Shader::surface`. The source is checked when the shader is made, and a mistake is an error with its line. `.shader_values([..])` gives it numbers (`value(0)` to `value(63)`) and `.shader_plays(true)` runs `frame.time` without running the view. Corners, opacity, clips and transforms work as on a picture, and one that does not change is not drawn again. `weft_kit::Scene3D` adds a camera to drag. `Shader::effect` with `El::effect` draws an element again from its own picture (`content(at)`), and `Transition::effect(1.0)` in an `exit` takes it away with the shader (`progress()`). Do not make shaders of source you do not trust: a long loop can stall the GPU.
+- **Video, sound, and recording:** `video(&Video)` plays files, URLs, or bytes with WebVTT `.captions`, `.poster`, and `Act::video_*` controls (auto-pausing when hidden; autoplay respects reduced motion). `Sound` preloads low-latency audio (`Act::sound_*`). `weft_kit::UiSounds` has 16 interface sounds (`sounds.play(UiSound::Success, act)`), replaceable one by one with `UiSounds::with`; nothing plays unless the app calls it. `Act::request_microphone` and `Act::record_start` record WAV audio (`Runtime::on_recording`, `Cx::recorder()`).
 - **Credentials:** `Act::credential_set`, `credential_get`, and `credential_delete` access the OS keychain/credential store off the main thread (`Runtime::on_credential`), wrapping values in zeroizing `Secret`s.
 - **App lifecycle:** `Runtime::set_app_id`, `single_instance`, `claim_scheme`, `on_open` (`OpenTarget::{Url, File}`), `on_close_request`, `on_quit` (`QuitReason`), `on_power` (sleep/wake), `Act::set_launch_at_login`, `set_dock_menu`, and `Menu::windows()`.
 - **Window chrome:** `WindowOptions::material(Material::{Sidebar, Content, Popover})` and `El::material`, `full_size_content()` + `Cx::titlebar_inset()` + `El::titlebar()`, `centered()`, `min_size` / `max_size`, `aspect`, `remember(name)`, `Act::minimise` / `toggle_zoom` / `set_full_screen` / `center`, and `Runtime::on_window_state`.
@@ -245,5 +247,4 @@ Every element declares its accessibility semantics once: `.role(..)`, `.label(..
 | Tokens | `core/examples/tokens.rs` | Live theme token inspection |
 | Long log | `core/examples/long.rs` | Thousands of wrapped virtualised rows (`--bench`, `--stream`) |
 | Conversation | `md/examples/conversation.rs` | Streaming Markdown chat log (`--bench`, `--stream`) |
-| Core gallery | `gallery/` (`weft-gallery`) | One interactive page and `.weft` script per core feature |
-| Kit gallery | `kit/gallery/` (`kit-gallery`) | Interactive catalog of all 333 `weft-kit` components |
+| Gallery | `gallery/` (`weft-gallery`) | Interactive catalog of all 334 `weft-kit` components, and a page per core feature in its Engine group |

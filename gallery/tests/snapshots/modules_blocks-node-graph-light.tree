@@ -1,0 +1,250 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,736
+   navigation #nav @21,133,230,1482 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
+     image @227,682,14,14 deco
+    generic #nav:group:charts:wrap @21,707,230,0
+    button #nav:group:media @21,709,230,32 lb="Media & files" tab
+     text @31,717,188,16 t="Media & files"
+     image @227,718,14,14 deco
+    generic #nav:group:media:wrap @21,743,230,0
+    button #nav:group:people @21,745,230,32 lb="People & social" tab
+     text @31,753,188,16 t="People & social"
+     image @227,754,14,14 deco
+    generic #nav:group:people:wrap @21,779,230,0
+    button #nav:group:chat-ai @21,781,230,32 lb="Chat & AI" tab
+     text @31,789,188,16 t="Chat & AI"
+     image @227,790,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,815,230,0
+    button #nav:group:developer @21,817,230,32 lb="Developer tools" tab
+     text @31,825,188,16 t="Developer tools"
+     image @227,826,14,14 deco
+    generic #nav:group:developer:wrap @21,851,230,0
+    button #nav:group:editors @21,853,230,32 lb="Editors & maps" tab
+     text @31,861,188,16 t="Editors & maps"
+     image @227,862,14,14 deco
+    generic #nav:group:editors:wrap @21,887,230,440
+     generic #nav:group:editors:body @21,887,230,440
+      link #nav:/editors/rich-text-editor @21,887,230,32 lb="RichTextEditor" tab
+       text @47,895,194,16 t="RichTextEditor"
+      link #nav:/editors/note @21,921,230,32 lb="Note" tab
+       text @47,929,194,16 t="Note"
+      link #nav:/editors/canvas @21,955,230,32 lb="Canvas" tab
+       text @47,963,194,16 t="Canvas"
+      link #nav:/editors/zoom-pan @21,989,230,32 lb="ZoomPan" tab
+       text @47,997,194,16 t="ZoomPan"
+      link #nav:/editors/node-graph @21,1023,230,32 lb="NodeGraph" tab
+       text @47,1031,194,16 t="NodeGraph"
+      link #nav:/editors/schematic @21,1057,230,32 lb="Schematic" tab
+       text @47,1065,194,16 t="Schematic"
+      link #nav:/editors/scene @21,1091,230,32 lb="Scene" tab
+       text @47,1099,194,16 t="Scene"
+      link #nav:/editors/inspector @21,1125,230,32 lb="Inspector" tab
+       text @47,1133,194,16 t="Inspector"
+      link #nav:/editors/kanban-board @21,1159,230,32 lb="KanbanBoard" tab
+       text @47,1167,194,16 t="KanbanBoard"
+      link #nav:/editors/prototype-pin-stage @21,1193,230,32 lb="PrototypePinStage" tab
+       text @47,1201,194,16 t="PrototypePinStage"
+      link #nav:/editors/section-preview @21,1227,230,32 lb="SectionPreview" tab
+       text @47,1235,194,16 t="SectionPreview"
+      link #nav:/editors/map @21,1261,230,32 lb="Map" tab
+       text @47,1269,194,16 t="Map"
+      link #nav:/editors/geo-map @21,1295,230,32 lb="GeoMap" tab
+       text @47,1303,194,16 t="GeoMap"
+    button #nav:group:commerce @21,1329,230,32 lb="Commerce" tab
+     text @31,1337,188,16 t="Commerce"
+     image @227,1338,14,14 deco
+    generic #nav:group:commerce:wrap @21,1363,230,0
+    button #nav:group:page-sections @21,1365,230,32 lb="Page sections" tab
+     text @31,1373,188,16 t="Page sections"
+     image @227,1374,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1399,230,0
+    button #nav:group:app-screens @21,1401,230,32 lb="App screens" tab
+     text @31,1409,188,16 t="App screens"
+     image @227,1410,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1435,230,0
+    button #nav:group:devices @21,1437,230,32 lb="Devices" tab
+     text @31,1445,188,16 t="Devices"
+     image @227,1446,14,14 deco
+    generic #nav:group:devices:wrap @21,1471,230,0
+    button #nav:group:scrolling @21,1473,230,32 lb="Scrolling" tab
+     text @31,1481,188,16 t="Scrolling"
+     image @227,1482,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1507,230,0
+    button #nav:group:motion @21,1509,230,32 lb="Motion & 3D" tab
+     text @31,1517,188,16 t="Motion & 3D"
+     image @227,1518,14,14 deco
+    generic #nav:group:motion:wrap @21,1543,230,0
+    button #nav:group:effects @21,1545,230,32 lb="Effects" tab
+     text @31,1553,188,16 t="Effects"
+     image @227,1554,14,14 deco
+    generic #nav:group:effects:wrap @21,1579,230,0
+    button #nav:group:engine @21,1581,230,32 lb="Engine" tab
+     text @31,1589,188,16 t="Engine"
+     image @227,1590,14,14 deco
+    generic #nav:group:engine:wrap @21,1615,230,0
+ generic #content @272,12,816,876 hov
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Editors & maps / NodeGraph"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,602 hov
+    generic #page-node-graph @280,68,800,586 hov
+     generic @280,68,800,92
+      heading @280,68,800,34 t="NodeGraph"
+      text @280,110,800,22 t="Nodes with sockets, the wires between them, and a selection."
+      generic @280,140,800,20
+       generic @280,140,99.11,20
+        text @289,143.5,81.11,13 t="Editors & maps"
+       text @387.11,142,129.2,16 t="weft_kit::NodeGraph"
+     generic #node-graph-pipeline @280,184,800,470 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Pipeline"
+       text @301,229,758,18 t="Nodes with named sockets and the wires between them; pressing a node selects it."
+      generic @301,259,758,326 hov
+       generic @301,259,758,326 hov
+        region #node-graph-main @301,259,660,300 lb="Node graph" hov
+         image @302,260,660,300 deco trim_end=1 trim_start=0
+         image @302,260,660,300 deco hov trim_end=1 trim_start=0
+         button #node-graph-main:node:load @322,300,148,76 lb="Load documents" tab
+          generic @323,301,146,26
+           status @333,308,12,12 lb="Info"
+            generic @333,308,12,12
+             generic @336,311,6,6
+           text @351,307.5,90.37,13 t="Load documents"
+          generic @323,327,146,1
+          generic @323,328,146,47
+           generic @333,334,126,18
+            text @333,336.5,98.8,13 t=""
+            text @431.8,336.5,27.2,13 t="docs"
+           text @333,356,126,13 t="S3 bucket"
+         generic @466,336,8,8
+         button #node-graph-main:node:embed @542,280,148,76 lb="Embed" tab
+          generic @543,281,146,26
+           status @553,288,12,12 lb="Info"
+            generic @553,288,12,12
+             generic @556,291,6,6
+           text @571,287.5,37.58,13 t="Embed"
+          generic @543,307,146,1
+          generic @543,308,146,47
+           generic @553,314,126,18
+            text @553,316.5,78.4,13 t="docs"
+            text @631.4,316.5,47.6,13 t="vectors"
+           text @553,336,126,13 t="text-embedding-3"
+         generic @538,316,8,8
+         generic @686,316,8,8
+         button #node-graph-main:node:filter @542,430,148,59 lb="Filter PII" tab
+          generic @543,431,146,26
+           status @553,438,12,12 lb="Warning"
+            generic @553,438,12,12
+             generic @556,441,6,6
+           text @571,437.5,45.31,13 t="Filter PII"
+          generic @543,457,146,1
+          generic @543,458,146,30
+           generic @553,464,126,18
+            text @553,466.5,92,13 t="docs"
+            text @645,466.5,34,13 t="clean"
+         generic @538,466,8,8
+         generic @686,466,8,8
+         button #node-graph-main:node:store @762,350,148,82 lb="Vector store" tab
+          generic @763.5,351.5,145,26
+           status @773.5,358.5,12,12 lb="Success"
+            generic @773.5,358.5,12,12
+             generic @776.5,361.5,6,6
+           text @791.5,358,67.22,13 t="Vector store"
+          generic @763.5,377.5,145,1
+          generic @763.5,378.5,145,52
+           generic @773.5,384.5,125,18
+            text @773.5,387,125,13 t="vectors"
+            text @898.5,387,0,13 t=""
+           generic @773.5,406.5,125,18
+            text @773.5,409,125,13 t="clean"
+            text @898.5,409,0,13 t=""
+         generic @758,386,8,8
+         generic @758,408,8,8
+        text #node-graph-selected @301,567,758,18 t="Selected: store"
+      generic #node-graph-pipeline:code @301,597,758,36
+       button #node-graph-pipeline:code:header @301,597,758,36 lb="Code" tab
+        image #node-graph-pipeline:code:header:chevron @313,608,14,14 deco
+        text @335,607,712,16 t="Code"
+       generic #node-graph-pipeline:code:wrap @301,633,758,0

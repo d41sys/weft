@@ -1,0 +1,261 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1110
+   navigation #nav @21,133,230,1856 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
+     image @227,682,14,14 deco
+    generic #nav:group:charts:wrap @21,707,230,0
+    button #nav:group:media @21,709,230,32 lb="Media & files" tab
+     text @31,717,188,16 t="Media & files"
+     image @227,718,14,14 deco
+    generic #nav:group:media:wrap @21,743,230,0
+    button #nav:group:people @21,745,230,32 lb="People & social" tab
+     text @31,753,188,16 t="People & social"
+     image @227,754,14,14 deco
+    generic #nav:group:people:wrap @21,779,230,0
+    button #nav:group:chat-ai @21,781,230,32 lb="Chat & AI" tab
+     text @31,789,188,16 t="Chat & AI"
+     image @227,790,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,815,230,0
+    button #nav:group:developer @21,817,230,32 lb="Developer tools" tab
+     text @31,825,188,16 t="Developer tools"
+     image @227,826,14,14 deco
+    generic #nav:group:developer:wrap @21,851,230,0
+    button #nav:group:editors @21,853,230,32 lb="Editors & maps" tab
+     text @31,861,188,16 t="Editors & maps"
+     image @227,862,14,14 deco
+    generic #nav:group:editors:wrap @21,887,230,0
+    button #nav:group:commerce @21,889,230,32 lb="Commerce" tab
+     text @31,897,188,16 t="Commerce"
+     image @227,898,14,14 deco
+    generic #nav:group:commerce:wrap @21,923,230,0
+    button #nav:group:page-sections @21,925,230,32 lb="Page sections" tab
+     text @31,933,188,16 t="Page sections"
+     image @227,934,14,14 deco
+    generic #nav:group:page-sections:wrap @21,959,230,0
+    button #nav:group:app-screens @21,961,230,32 lb="App screens" tab
+     text @31,969,188,16 t="App screens"
+     image @227,970,14,14 deco
+    generic #nav:group:app-screens:wrap @21,995,230,0
+    button #nav:group:devices @21,997,230,32 lb="Devices" tab
+     text @31,1005,188,16 t="Devices"
+     image @227,1006,14,14 deco
+    generic #nav:group:devices:wrap @21,1031,230,814
+     generic #nav:group:devices:body @21,1031,230,814
+      link #nav:/devices/phone-frame @21,1031,230,32 lb="PhoneFrame" tab
+       text @47,1039,194,16 t="PhoneFrame"
+      link #nav:/devices/tablet-frame @21,1065,230,32 lb="TabletFrame" tab
+       text @47,1073,194,16 t="TabletFrame"
+      link #nav:/devices/laptop-frame @21,1099,230,32 lb="LaptopFrame" tab
+       text @47,1107,194,16 t="LaptopFrame"
+      link #nav:/devices/monitor-frame @21,1133,230,32 lb="MonitorFrame" tab
+       text @47,1141,194,16 t="MonitorFrame"
+      link #nav:/devices/watch-frame @21,1167,230,32 lb="WatchFrame" tab
+       text @47,1175,194,16 t="WatchFrame"
+      link #nav:/devices/tv-frame @21,1201,230,32 lb="TvFrame" tab
+       text @47,1209,194,16 t="TvFrame"
+      link #nav:/devices/fold-frame @21,1235,230,32 lb="FoldFrame" tab
+       text @47,1243,194,16 t="FoldFrame"
+      link #nav:/devices/handheld-frame @21,1269,230,32 lb="HandheldFrame" tab
+       text @47,1277,194,16 t="HandheldFrame"
+      link #nav:/devices/device-showcase @21,1303,230,32 lb="DeviceShowcase" tab
+       text @47,1311,194,16 t="DeviceShowcase"
+      link #nav:/devices/browser-frame @21,1337,230,32 lb="BrowserFrame" tab
+       text @47,1345,194,16 t="BrowserFrame"
+      link #nav:/devices/window-frame @21,1371,230,32 lb="WindowFrame" tab
+       text @47,1379,194,16 t="WindowFrame"
+      link #nav:/devices/terminal-frame @21,1405,230,32 lb="TerminalFrame" tab
+       text @47,1413,194,16 t="TerminalFrame"
+      link #nav:/devices/editor-frame @21,1439,230,32 lb="EditorFrame" tab
+       text @47,1447,194,16 t="EditorFrame"
+      link #nav:/devices/phone-status-bar @21,1473,230,32 lb="PhoneStatusBar" tab
+       text @47,1481,194,16 t="PhoneStatusBar"
+      link #nav:/devices/lock-screen @21,1507,230,32 lb="LockScreen" tab
+       text @47,1515,194,16 t="LockScreen"
+      link #nav:/devices/notice-banner @21,1541,230,32 lb="NoticeBanner" tab
+       text @47,1549,194,16 t="NoticeBanner"
+      link #nav:/devices/dynamic-island @21,1575,230,32 lb="DynamicIsland" tab
+       text @47,1583,194,16 t="DynamicIsland"
+      link #nav:/devices/app-grid @21,1609,230,32 lb="AppGrid" tab
+       text @47,1617,194,16 t="AppGrid"
+      link #nav:/devices/control-tiles @21,1643,230,32 lb="ControlTiles" tab
+       text @47,1651,194,16 t="ControlTiles"
+      link #nav:/devices/keypad @21,1677,230,32 lb="Keypad" tab
+       text @47,1685,194,16 t="Keypad"
+      link #nav:/devices/soft-keyboard @21,1711,230,32 lb="SoftKeyboard" tab
+       text @47,1719,194,16 t="SoftKeyboard"
+      link #nav:/devices/share-sheet @21,1745,230,32 lb="ShareSheet" tab
+       text @47,1753,194,16 t="ShareSheet"
+      link #nav:/devices/call-screen @21,1779,230,32 lb="CallScreen" tab
+       text @47,1787,194,16 t="CallScreen"
+      link #nav:/devices/now-playing @21,1813,230,32 lb="NowPlaying" tab
+       text @47,1821,194,16 t="NowPlaying"
+    button #nav:group:scrolling @21,1847,230,32 lb="Scrolling" tab
+     text @31,1855,188,16 t="Scrolling"
+     image @227,1856,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1881,230,0
+    button #nav:group:motion @21,1883,230,32 lb="Motion & 3D" tab
+     text @31,1891,188,16 t="Motion & 3D"
+     image @227,1892,14,14 deco
+    generic #nav:group:motion:wrap @21,1917,230,0
+    button #nav:group:effects @21,1919,230,32 lb="Effects" tab
+     text @31,1927,188,16 t="Effects"
+     image @227,1928,14,14 deco
+    generic #nav:group:effects:wrap @21,1953,230,0
+    button #nav:group:engine @21,1955,230,32 lb="Engine" tab
+     text @31,1963,188,16 t="Engine"
+     image @227,1964,14,14 deco
+    generic #nav:group:engine:wrap @21,1989,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Devices / PhoneStatusBar"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,472
+    generic #page-phone-status-bar @280,68,800,456
+     generic @280,68,800,92
+      heading @280,68,800,34 t="PhoneStatusBar"
+      text @280,110,800,22 t="A phone's time, signal, network and battery, and the home bar."
+      generic @280,140,800,20
+       generic @280,140,60.41,20
+        text @289,143.5,42.41,13 t="Devices"
+       text @348.41,142,163.2,16 t="weft_kit::PhoneStatusBar"
+       text @519.61,142,115.6,16 t="weft_kit::HomeBar"
+     generic #phone-status-bar-main @280,184,800,340
+      generic @301,205,758,22
+       heading @301,205,758,22 t="Signs and the way home"
+      generic @301,239,758,216
+       generic @301,239,758,216
+        generic @301,239,700,186
+         generic @491,239,320,186
+          generic @491,239,320,44
+           generic #status-wifi @491,252.5,320,17
+            text @513,252.5,31.56,17 t="9:41"
+            generic @550.56,261,161.44,0
+            image @718,255.5,16.5,11 lb="Signal"
+             generic @718,261.5,3,5
+             generic @722.5,259.5,3,7
+             generic @727,257.5,3,9
+             generic @731.5,255.5,3,11
+            image @740.5,255.5,16,11 lb="Wi-Fi" trim_end=1 trim_start=0
+            image @762.5,255,26.5,12 lb="Battery"
+             generic @762.5,255,24,12
+              generic @765.5,258,14.4,8
+             generic @787.5,259,1.5,4
+          generic @491,293,320,44
+           generic #status-cell @491,306.5,320,17
+            text @513,306.5,40.6,17 t="23:08"
+            generic @559.6,315,152.85,0
+            image @718.45,309.5,16.5,11 lb="Signal"
+             generic @718.45,315.5,3,5
+             generic @722.95,313.5,3,7
+             generic @727.45,311.5,3,9
+             generic @731.95,309.5,3,11
+            image @740.95,308.5,15.55,13 lb="Network" t="5G"
+            image @762.5,309,26.5,12 lb="Battery"
+             generic @762.5,309,24,12
+              generic @765.5,312,2.8,8
+             generic @787.5,313,1.5,4
+          generic @491,347,320,44
+           generic #status-charge @491,360.5,320,17
+            text @513,360.5,31.56,17 t="7:00"
+            generic @550.56,369,161.44,0
+            image @718,363.5,16.5,11 lb="Signal"
+             generic @718,369.5,3,5
+             generic @722.5,367.5,3,7
+             generic @727,365.5,3,9
+             generic @731.5,363.5,3,11
+            image @740.5,363.5,16,11 lb="Network" trim_end=1 trim_start=0
+            image @762.5,363,26.5,12 lb="Battery, charging"
+             generic @762.5,363,24,12
+              generic @765.5,366,9.2,8
+              generic @770.5,365,10,10
+               image @770.5,365,10,10 deco
+             generic @787.5,367,1.5,4
+          button #home-bar @576,401,150,24 lb="Home" tab
+           generic @592,410.5,118,5
+        text #phone-status-bar-note @301,437,758,18 t="Went home"
+      generic #phone-status-bar-main:code @301,467,758,36
+       button #phone-status-bar-main:code:header @301,467,758,36 lb="Code" tab
+        image #phone-status-bar-main:code:header:chevron @313,478,14,14 deco
+        text @335,477,712,16 t="Code"
+       generic #phone-status-bar-main:code:wrap @301,503,758,0

@@ -110,13 +110,16 @@ mod decoration;
 mod direction;
 mod disclosure;
 mod dnd;
+mod drawn;
 mod drops;
 mod el;
 mod field;
+mod field_list;
 mod files;
 mod find;
 mod formats;
 mod grid;
+mod hot;
 mod icon;
 mod image;
 mod ime;
@@ -155,10 +158,11 @@ mod zoom;
 pub use a11y::{Adjust, Autocomplete, Live, Popup, SortOrder, announced};
 pub use act::Act;
 pub use cli::Args;
-pub use cx::{Cx, Phased};
+pub use cx::{Cx, Phased, TextExtent};
 pub use decoration::{Line, LineStyle};
 pub use disclosure::{disclosure, disclosure_with};
 pub use dnd::{DragOver, DragView, ItemDrop, Reorder, move_item};
+pub use drawn::{mesh, shader};
 pub use drops::{DropAction, DropEvent, DropKind, DropPayload, DropPhase};
 pub use el::{
     Align, ContextEvent, Cursor, DragEvent, DragPhase, Edges, El, Gradient, Justify, Key, KeyEvent,
@@ -167,6 +171,7 @@ pub use el::{
 pub use field::{
     FIELD_TEXT_INSET, FieldComposition, FieldMouse, FieldSelection, History, text_area, text_field,
 };
+pub use field_list::{FieldList, ListAsk};
 pub use files::{
     FileAction, FileChoice, OpenOptions, PanelKind, PanelOptions, PanelRequest, SaveOptions,
 };
@@ -185,10 +190,15 @@ pub use motion::{Repeat, Transition};
 pub use nav::Nav;
 pub use overlay::overlay;
 pub use place::{Cross, Placed, Placement, Side, centered, place};
-pub use popup::{MenuItem, SelectOption, SelectState, context_menu, menu, select};
+pub use popup::{
+    MenuAt, MenuItem, PopupKind, PopupLook, PopupRow, SelectOption, SelectState, context_menu,
+    menu, menu_with, options_with, select, select_with,
+};
 pub use proxy::Proxy;
 pub use rich::{Family, LinkHover, Span, inline_box, inline_image, rich, span};
-pub use runtime::{AppRequest, FindStatus, FoundMatch, HotKeyId, Memory, Runtime, RuntimeCore};
+pub use runtime::{
+    AppRequest, FindStatus, FoundMatch, HotKeyId, Look, Memory, Runtime, RuntimeCore,
+};
 pub use scroll::{ScrollState, WheelSettings};
 pub use select::CopySep;
 pub use shaping::Stats;
@@ -202,24 +212,25 @@ pub use shortcuts::{Chord, Shortcuts};
 pub use spell::{PAUSE as SPELL_PAUSE, Speller, SystemSpeller, WordList};
 pub use strings::{Plural, Strings};
 pub use theme::{
-    Code, ColorExt, Colors, CornerStyle, Density, Margin, Motion, Prose, Radii, Scheme,
-    SchemeChoice, Scrollbar, Shadows, Spacing, SpringSpec, TextSize, Theme, Type, Weights,
+    Code, ColorExt, Colors, ControlShape, CornerStyle, Density, Margin, Motion, Prose, Radii,
+    Scheme, SchemeChoice, Scrollbar, Shadows, Spacing, SpringSpec, TextSize, Theme, Type, Weights,
 };
 pub use themefile::ThemeFileError;
 pub use trace::OverBudget;
 pub use vector::path;
-pub use weft_base::{BlendMode, Color, Direction, Point, Rect, Size, TextAlign};
+pub use weft_base::{BlendMode, Color, Direction, Point, Projective, Rect, Size, TextAlign};
 pub use weft_edit::Cursor as EditCursor;
 pub use weft_edit::Mark;
 pub use weft_gfx::{Cap, FillRule, Join, Path, Seg};
 pub use weft_gfx::{DisplayList, GradientStop, ImageData, RgbaImage};
+pub use weft_gfx::{GpuMesh, MeshView, Shader, ShaderError, Vertex};
 #[cfg(not(target_family = "wasm"))]
 pub use weft_platform::OffscreenRenderer;
 pub use weft_platform::metal;
 pub use weft_platform::{
     Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, HotKeyEvent, ImageFormat, Insets,
     Lifetime, Pacing, PreeditClause, SystemSettings, Vsync, WheelDelta, WindowId, WindowLevel,
-    WindowOptions, WindowPlace,
+    WindowOptions, WindowPlace, app_folder,
 };
 pub use weft_platform::{CountingAlloc, Dragged, HeapUse, ProcessMemory, heap_use, process_memory};
 pub use weft_platform::{GestureEvent, GestureKind, GesturePhase};
@@ -308,6 +319,10 @@ impl Scene for RuntimeCore {
 
     fn is_animating(&self) -> bool {
         RuntimeCore::is_animating(self)
+    }
+
+    fn is_settling(&self) -> bool {
+        RuntimeCore::is_settling(self)
     }
 
     fn advance(&mut self, seconds: f32) {
@@ -652,6 +667,9 @@ impl<S: 'static> Scene for Runtime<S> {
     fn is_animating(&self) -> bool {
         self.core.is_animating()
     }
+    fn is_settling(&self) -> bool {
+        self.core.is_settling()
+    }
     fn advance(&mut self, seconds: f32) {
         self.core.advance(seconds);
     }
@@ -915,6 +933,7 @@ pub(crate) fn run_opening<S: 'static>(
     setup: impl FnOnce(&mut Runtime<S>),
     targets: &[String],
 ) -> Result<(), String> {
+    hot::connect();
     let mut runtime = Runtime::new(state, view, size, 1.0, false);
     runtime.set_caret_browsing_key(weft_platform::F7_CARET_BROWSING);
     runtime.set_apple_keys(weft_platform::apple_keys());

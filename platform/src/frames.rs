@@ -10,8 +10,13 @@
 //! The refresh is the most the screen can show (`display_millihertz`): 120 Hz on a ProMotion
 //! screen, 144 or 240 on a fast external one. `Pacing::max_fps` brings every frame down to a
 //! lower rate, to save power or to measure. Motion that nobody is steering (a spinner, a
-//! looping animation: no input for a moment) needs no more than `Pacing::unsteered_fps` frames
-//! a second, whatever the display can show, and spends the rest of the time asleep. Input that
+//! looping animation: no input for a moment) needs no more than about `Pacing::unsteered_fps`
+//! frames a second, whatever the display can show, and spends the rest of the time asleep. Its
+//! rate is one that divides the display's (every third refresh at 200 Hz, where 60 a second
+//! would be three, then four). A timer paces it, not the display, so it is that many refreshes on
+//! average and not each time: measured at 200 Hz, about half the frames are a refresh or two
+//! early or late. Motion that comes to rest (`Scene::is_settling`) follows the display to its
+//! end, however long ago the input was. Input that
 //! changes what is drawn (a drag, a scroll, a key, a hover that lights something) lifts that
 //! cap at once, so dragging and scrolling follow the display; a pointer passing over things
 //! that do not answer it does not. While motion is held to the cap or the ceiling, its frames
@@ -39,8 +44,9 @@ pub enum Vsync {
 pub struct Pacing {
     /// Whether presentation waits for the display refresh.
     pub vsync: Vsync,
-    /// The most frames a second drawn for motion that nobody is steering; `None` lets it run at
-    /// the display's rate. 60 by default: on a display that refreshes faster the spinner of a
+    /// About how many frames a second are drawn for motion that nobody is steering and that does
+    /// not come to rest: the nearest rate that divides the display's. `None` lets it run at the
+    /// display's rate. 60 by default: on a display that refreshes faster the spinner of a
     /// 120 Hz screen costs half of what it would.
     pub unsteered_fps: Option<u16>,
     /// The most frames a second drawn at all, steered or not; `None` (the default) is the
@@ -182,14 +188,18 @@ impl FrameClock {
     }
 
     /// Seconds between the frames of motion now: the display's refresh, or the ceiling's when
-    /// slower; and while not steered, the cap's when slower still.
+    /// slower; and while not steered, the whole number of refreshes nearest the cap's when slower
+    /// still.
     pub(crate) fn interval(&self, now: Instant) -> Duration {
         let per = |fps: u16| Duration::from_secs_f64(1.0 / f64::from(fps));
         let steady = self
             .max
             .map_or(self.refresh, |fps| self.refresh.max(per(fps)));
         match self.cap {
-            Some(fps) if !self.steered(now) => steady.max(per(fps)),
+            Some(fps) if !self.steered(now) => {
+                let every = (per(fps).as_secs_f64() / self.refresh.as_secs_f64()).round();
+                steady.max(self.refresh.mul_f64(every.max(1.0)))
+            }
             _ => steady,
         }
     }
@@ -513,6 +523,17 @@ mod tests {
         // No cap: the display's rate throughout.
         clock.set_cap(None);
         assert_eq!(clock.interval(t0 + STEER_WINDOW + ms(1)).as_micros(), 8_333);
+        // On a display it does not divide, it is the nearest whole number of refreshes.
+        clock.set_cap(Some(60));
+        for (hz, every) in [(200, 3), (165, 3), (144, 2), (75, 1), (60, 1)] {
+            clock.set_refresh(Some(hz * 1000));
+            assert_eq!(
+                clock.interval(t0 + STEER_WINDOW + ms(1)).as_micros() / 10,
+                (clock.refresh * every).as_micros() / 10,
+                "{hz} Hz"
+            );
+        }
+        clock.set_refresh(Some(120_000));
         // A cap faster than the display changes nothing.
         clock.set_cap(Some(240));
         assert_eq!(clock.interval(t0 + STEER_WINDOW + ms(1)).as_micros(), 8_333);

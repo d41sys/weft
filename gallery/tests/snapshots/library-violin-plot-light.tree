@@ -1,0 +1,291 @@
+generic @0,0,1100,820
+ generic @12,12,248,796
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,666 sc=0,0,0,1598
+   navigation #nav @21,133,230,2264 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
+     image @227,682,14,14 deco
+    generic #nav:group:charts:wrap @21,707,230,1222
+     generic #nav:group:charts:body @21,707,230,1222
+      link #nav:/charts/bar-chart @21,707,230,32 lb="BarChart" tab
+       text @47,715,194,16 t="BarChart"
+      link #nav:/charts/stacked-bar-chart @21,741,230,32 lb="StackedBarChart" tab
+       text @47,749,194,16 t="StackedBarChart"
+      link #nav:/charts/diverging-bars @21,775,230,32 lb="DivergingBars" tab
+       text @47,783,194,16 t="DivergingBars"
+      link #nav:/charts/bar-race @21,809,230,32 lb="BarRace" tab
+       text @47,817,194,16 t="BarRace"
+      link #nav:/charts/line-chart @21,843,230,32 lb="LineChart" tab
+       text @47,851,194,16 t="LineChart"
+      link #nav:/charts/line-bar-chart @21,877,230,32 lb="LineBarChart" tab
+       text @47,885,194,16 t="LineBarChart"
+      link #nav:/charts/stream-chart @21,911,230,32 lb="StreamChart" tab
+       text @47,919,194,16 t="StreamChart"
+      link #nav:/charts/pie-chart @21,945,230,32 lb="PieChart" tab
+       text @47,953,194,16 t="PieChart"
+      link #nav:/charts/sunburst-chart @21,979,230,32 lb="SunburstChart" tab
+       text @47,987,194,16 t="SunburstChart"
+      link #nav:/charts/petal-chart @21,1013,230,32 lb="PetalChart" tab
+       text @47,1021,194,16 t="PetalChart"
+      link #nav:/charts/polar-area-chart @21,1047,230,32 lb="PolarAreaChart" tab
+       text @47,1055,194,16 t="PolarAreaChart"
+      link #nav:/charts/radar-chart @21,1081,230,32 lb="RadarChart" tab
+       text @47,1089,194,16 t="RadarChart"
+      link #nav:/charts/funnel-chart @21,1115,230,32 lb="FunnelChart" tab
+       text @47,1123,194,16 t="FunnelChart"
+      link #nav:/charts/sankey-chart @21,1149,230,32 lb="SankeyChart" tab
+       text @47,1157,194,16 t="SankeyChart"
+      link #nav:/charts/chord-chart @21,1183,230,32 lb="ChordChart" tab
+       text @47,1191,194,16 t="ChordChart"
+      link #nav:/charts/treemap @21,1217,230,32 lb="Treemap" tab
+       text @47,1225,194,16 t="Treemap"
+      link #nav:/charts/marimekko-chart @21,1251,230,32 lb="MarimekkoChart" tab
+       text @47,1259,194,16 t="MarimekkoChart"
+      link #nav:/charts/dot-matrix @21,1285,230,32 lb="DotMatrix" tab
+       text @47,1293,194,16 t="DotMatrix"
+      link #nav:/charts/scatter-plot @21,1319,230,32 lb="ScatterPlot" tab
+       text @47,1327,194,16 t="ScatterPlot"
+      link #nav:/charts/histogram @21,1353,230,32 lb="Histogram" tab
+       text @47,1361,194,16 t="Histogram"
+      link #nav:/charts/density-plot @21,1387,230,32 lb="DensityPlot" tab
+       text @47,1395,194,16 t="DensityPlot"
+      link #nav:/charts/box-plot @21,1421,230,32 lb="BoxPlot" tab
+       text @47,1429,194,16 t="BoxPlot"
+      link #nav:/charts/violin-plot @21,1455,230,32 lb="ViolinPlot" tab
+       text @47,1463,194,16 t="ViolinPlot"
+      link #nav:/charts/beeswarm-plot @21,1489,230,32 lb="BeeswarmPlot" tab
+       text @47,1497,194,16 t="BeeswarmPlot"
+      link #nav:/charts/ridge-plot @21,1523,230,32 lb="RidgePlot" tab
+       text @47,1531,194,16 t="RidgePlot"
+      link #nav:/charts/dumbbell-plot @21,1557,230,32 lb="DumbbellPlot" tab
+       text @47,1565,194,16 t="DumbbellPlot"
+      link #nav:/charts/slope-chart @21,1591,230,32 lb="SlopeChart" tab
+       text @47,1599,194,16 t="SlopeChart"
+      link #nav:/charts/bump-chart @21,1625,230,32 lb="BumpChart" tab
+       text @47,1633,194,16 t="BumpChart"
+      link #nav:/charts/ranking-chart @21,1659,230,32 lb="RankingChart" tab
+       text @47,1667,194,16 t="RankingChart"
+      link #nav:/charts/bullet-chart @21,1693,230,32 lb="BulletChart" tab
+       text @47,1701,194,16 t="BulletChart"
+      link #nav:/charts/candlestick-chart @21,1727,230,32 lb="CandlestickChart" tab
+       text @47,1735,194,16 t="CandlestickChart"
+      link #nav:/charts/bridge-waterfall @21,1761,230,32 lb="BridgeWaterfall" tab
+       text @47,1769,194,16 t="BridgeWaterfall"
+      link #nav:/charts/heatmap @21,1795,230,32 lb="Heatmap" tab
+       text @47,1803,194,16 t="Heatmap"
+      link #nav:/charts/contribution-calendar @21,1829,230,32 lb="ContributionCalendar" tab
+       text @47,1837,194,16 t="ContributionCalendar"
+      link #nav:/charts/confusion-matrix @21,1863,230,32 lb="ConfusionMatrix" tab
+       text @47,1871,194,16 t="ConfusionMatrix"
+      link #nav:/charts/chart-parts @21,1897,230,32 lb="ChartParts" tab
+       text @47,1905,194,16 t="ChartParts"
+    button #nav:group:media @21,1931,230,32 lb="Media & files" tab
+     text @31,1939,188,16 t="Media & files"
+     image @227,1940,14,14 deco
+    generic #nav:group:media:wrap @21,1965,230,0
+    button #nav:group:people @21,1967,230,32 lb="People & social" tab
+     text @31,1975,188,16 t="People & social"
+     image @227,1976,14,14 deco
+    generic #nav:group:people:wrap @21,2001,230,0
+    button #nav:group:chat-ai @21,2003,230,32 lb="Chat & AI" tab
+     text @31,2011,188,16 t="Chat & AI"
+     image @227,2012,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,2037,230,0
+    button #nav:group:developer @21,2039,230,32 lb="Developer tools" tab
+     text @31,2047,188,16 t="Developer tools"
+     image @227,2048,14,14 deco
+    generic #nav:group:developer:wrap @21,2073,230,0
+    button #nav:group:editors @21,2075,230,32 lb="Editors & maps" tab
+     text @31,2083,188,16 t="Editors & maps"
+     image @227,2084,14,14 deco
+    generic #nav:group:editors:wrap @21,2109,230,0
+    button #nav:group:commerce @21,2111,230,32 lb="Commerce" tab
+     text @31,2119,188,16 t="Commerce"
+     image @227,2120,14,14 deco
+    generic #nav:group:commerce:wrap @21,2145,230,0
+    button #nav:group:page-sections @21,2147,230,32 lb="Page sections" tab
+     text @31,2155,188,16 t="Page sections"
+     image @227,2156,14,14 deco
+    generic #nav:group:page-sections:wrap @21,2181,230,0
+    button #nav:group:app-screens @21,2183,230,32 lb="App screens" tab
+     text @31,2191,188,16 t="App screens"
+     image @227,2192,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2217,230,0
+    button #nav:group:devices @21,2219,230,32 lb="Devices" tab
+     text @31,2227,188,16 t="Devices"
+     image @227,2228,14,14 deco
+    generic #nav:group:devices:wrap @21,2253,230,0
+    button #nav:group:scrolling @21,2255,230,32 lb="Scrolling" tab
+     text @31,2263,188,16 t="Scrolling"
+     image @227,2264,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2289,230,0
+    button #nav:group:motion @21,2291,230,32 lb="Motion & 3D" tab
+     text @31,2299,188,16 t="Motion & 3D"
+     image @227,2300,14,14 deco
+    generic #nav:group:motion:wrap @21,2325,230,0
+    button #nav:group:effects @21,2327,230,32 lb="Effects" tab
+     text @31,2335,188,16 t="Effects"
+     image @227,2336,14,14 deco
+    generic #nav:group:effects:wrap @21,2361,230,0
+    button #nav:group:engine @21,2363,230,32 lb="Engine" tab
+     text @31,2371,188,16 t="Engine"
+     image @227,2372,14,14 deco
+    generic #nav:group:engine:wrap @21,2397,230,0
+ generic #content @272,12,816,796
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Charts / ViolinPlot"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,748 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,527.3
+    generic #page-violin-plot @280,68,800,511.3
+     generic @280,68,800,92
+      heading @280,68,800,34 t="ViolinPlot"
+      text @280,110,800,22 t="The shape of each group as a body, with its median."
+      generic @280,140,800,20
+       generic @280,140,53.8,20
+        text @289,143.5,35.8,13 t="Charts"
+       text @341.8,142,136,16 t="weft_kit::ViolinPlot"
+     generic #violin-plot @280,184,800,395.3
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Point at it, or walk it with the arrow keys"
+       text @301,229,758,18 t="The shape of each group as a body, with its median."
+      generic @301,259,758,251.3
+       group #violin-plot-demo @301,259,758,251.3 lb="Reading time"
+        generic @301,259,758,251.3
+         generic @301,259,758,251.3
+          generic @301,266.7,758,220
+           generic @301,266.7,22,220
+            generic @301,475.7,14,22
+             text @308.01,480.2,6.99,13 t="0"
+            generic @301,420.7,14,22
+             text @301.01,425.2,13.99,13 t="20"
+            generic @301,365.7,14,22
+             text @301.01,370.2,13.99,13 t="40"
+            generic @301,310.7,14,22
+             text @301.01,315.2,13.99,13 t="60"
+            generic @301,255.7,14,22
+             text @301.01,260.2,13.99,13 t="80"
+           image #violin-plot-demo:plot @323,266.7,736,220 lb="Reading time: South, 39.3 (12–69.5)" foc tab
+            generic @323,485.7,736,1
+            generic @323,431.7,736,1
+            generic @323,376.7,736,1
+            generic @323,321.7,736,1
+            generic @323,266.7,736,1
+            generic #violin-plot-demo:body:0 @373,266.7,84,220
+             image @373,266.7,84,220 deco trim_end=1 trim_start=0
+             generic @412,381.93,6,22.76
+             generic @410.5,388.7,9,9
+            generic #violin-plot-demo:body:1 @557,266.7,84,220
+             image @557,266.7,84,220 deco trim_end=1 trim_start=0
+             generic @596,354.29,6,58.16
+             generic @594.5,384.58,9,9
+            generic #violin-plot-demo:body:2 @741,266.7,84,220
+             image @741,266.7,84,220 deco trim_end=1 trim_start=0
+             generic @780,364.33,6,20.76
+             generic @778.5,374.13,9,9
+            generic #violin-plot-demo:body:3 @925,266.7,84,220
+             image @925,266.7,84,220 deco trim_end=1 trim_start=0
+             generic @964,326.38,6,25.02
+             generic @962.5,333.43,9,9
+            generic #violin-plot-demo:mark:0 @373,347.76,84,88.68
+            generic #violin-plot-demo:mark:1 @557,312.57,84,132.38
+            generic #violin-plot-demo:mark:2 @741,282.93,84,183.43
+            generic #violin-plot-demo:mark:3 @925,279.77,84,137.49
+            generic #violin-plot-demo:at @741,282.93,84,183.43
+          generic @301,492.7,758,17.6
+           generic @301,492.7,22,17.6
+           generic @323,492.7,736,17.6
+            generic @323,492.7,184,13
+             text @400.12,492.7,29.75,13 t="North"
+            generic @507,492.7,184,13
+             text @587.71,492.7,22.58,13 t="East"
+            generic @691,492.7,184,13
+             text @767.64,492.7,30.72,13 t="South"
+            generic @875,492.7,184,13
+             text @953.82,492.7,26.35,13 t="West"
+      generic #violin-plot:code @301,522.3,758,36
+       button #violin-plot:code:header @301,522.3,758,36 lb="Code" tab
+        image #violin-plot:code:header:chevron @313,533.3,14,14 deco
+        text @335,532.3,712,16 t="Code"
+       generic #violin-plot:code:wrap @301,558.3,758,0
+ generic #violin-plot-demo:card @617.16,282.93,115.84,42 ovl side="left"
+  text @626.16,288.93,97.84,13 t="South"
+  text @626.16,302.93,97.84,16 t="39.3 (12–69.5)"

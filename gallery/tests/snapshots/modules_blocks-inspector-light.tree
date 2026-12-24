@@ -1,0 +1,352 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2432
+   navigation #nav @21,133,230,3178 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,746
+     generic #nav:group:dates:body @21,527,230,746
+      link #nav:/dates/date-input @21,527,230,32 lb="DateInput" tab
+       text @47,535,194,16 t="DateInput"
+      link #nav:/dates/date-picker @21,561,230,32 lb="DatePicker" tab
+       text @47,569,194,16 t="DatePicker"
+      link #nav:/dates/date-range-picker @21,595,230,32 lb="DateRangePicker" tab
+       text @47,603,194,16 t="DateRangePicker"
+      link #nav:/dates/date-presets @21,629,230,32 lb="DatePresets" tab
+       text @47,637,194,16 t="DatePresets"
+      link #nav:/dates/time-field @21,663,230,32 lb="TimeField" tab
+       text @47,671,194,16 t="TimeField"
+      link #nav:/dates/date-time-field @21,697,230,32 lb="DateTimeField" tab
+       text @47,705,194,16 t="DateTimeField"
+      link #nav:/dates/duration-input @21,731,230,32 lb="DurationInput" tab
+       text @47,739,194,16 t="DurationInput"
+      link #nav:/dates/time-zone-select @21,765,230,32 lb="TimeZoneSelect" tab
+       text @47,773,194,16 t="TimeZoneSelect"
+      link #nav:/dates/clock-picker @21,799,230,32 lb="ClockPicker" tab
+       text @47,807,194,16 t="ClockPicker"
+      link #nav:/dates/clock @21,833,230,32 lb="Clock" tab
+       text @47,841,194,16 t="Clock"
+      link #nav:/dates/time-slots @21,867,230,32 lb="TimeSlots" tab
+       text @47,875,194,16 t="TimeSlots"
+      link #nav:/dates/week-strip @21,901,230,32 lb="WeekStrip" tab
+       text @47,909,194,16 t="WeekStrip"
+      link #nav:/dates/week-picker @21,935,230,32 lb="WeekPicker" tab
+       text @47,943,194,16 t="WeekPicker"
+      link #nav:/dates/month-picker @21,969,230,32 lb="MonthPicker" tab
+       text @47,977,194,16 t="MonthPicker"
+      link #nav:/dates/quarter-picker @21,1003,230,32 lb="QuarterPicker" tab
+       text @47,1011,194,16 t="QuarterPicker"
+      link #nav:/dates/year-picker @21,1037,230,32 lb="YearPicker" tab
+       text @47,1045,194,16 t="YearPicker"
+      link #nav:/dates/year-in-days @21,1071,230,32 lb="YearInDays" tab
+       text @47,1079,194,16 t="YearInDays"
+      link #nav:/dates/date-tile @21,1105,230,32 lb="DateTile" tab
+       text @47,1113,194,16 t="DateTile"
+      link #nav:/dates/calendar @21,1139,230,32 lb="Calendar" tab
+       text @47,1147,194,16 t="Calendar"
+      link #nav:/dates/calendar-schedule @21,1173,230,32 lb="CalendarSchedule" tab
+       text @47,1181,194,16 t="CalendarSchedule"
+      link #nav:/dates/gantt-chart @21,1207,230,32 lb="GanttChart" tab
+       text @47,1215,194,16 t="GanttChart"
+      link #nav:/dates/cron-builder @21,1241,230,32 lb="CronBuilder" tab
+       text @47,1249,194,16 t="CronBuilder"
+    button #nav:group:sliders @21,1275,230,32 lb="Sliders & dials" tab
+     text @31,1283,188,16 t="Sliders & dials"
+     image @227,1284,14,14 deco
+    generic #nav:group:sliders:wrap @21,1309,230,0
+    button #nav:group:colour @21,1311,230,32 lb="Colour" tab
+     text @31,1319,188,16 t="Colour"
+     image @227,1320,14,14 deco
+    generic #nav:group:colour:wrap @21,1345,230,0
+    button #nav:group:lists @21,1347,230,32 lb="Lists & tables" tab
+     text @31,1355,188,16 t="Lists & tables"
+     image @227,1356,14,14 deco
+    generic #nav:group:lists:wrap @21,1381,230,0
+    button #nav:group:figures @21,1383,230,32 lb="Figures & meters" tab
+     text @31,1391,188,16 t="Figures & meters"
+     image @227,1392,14,14 deco
+    generic #nav:group:figures:wrap @21,1417,230,0
+    button #nav:group:charts @21,1419,230,32 lb="Charts" tab
+     text @31,1427,188,16 t="Charts"
+     image @227,1428,14,14 deco
+    generic #nav:group:charts:wrap @21,1453,230,0
+    button #nav:group:media @21,1455,230,32 lb="Media & files" tab
+     text @31,1463,188,16 t="Media & files"
+     image @227,1464,14,14 deco
+    generic #nav:group:media:wrap @21,1489,230,950
+     generic #nav:group:media:body @21,1489,230,950
+      link #nav:/media/media @21,1489,230,32 lb="Media" tab
+       text @47,1497,194,16 t="Media"
+      link #nav:/media/image-zoom @21,1523,230,32 lb="ImageZoom" tab
+       text @47,1531,194,16 t="ImageZoom"
+      link #nav:/media/photo-viewer @21,1557,230,32 lb="PhotoViewer" tab
+       text @47,1565,194,16 t="PhotoViewer"
+      link #nav:/media/magnifier @21,1591,230,32 lb="Magnifier" tab
+       text @47,1599,194,16 t="Magnifier"
+      link #nav:/media/compare-image @21,1625,230,32 lb="CompareImage" tab
+       text @47,1633,194,16 t="CompareImage"
+      link #nav:/media/image-cropper @21,1659,230,32 lb="ImageCropper" tab
+       text @47,1667,194,16 t="ImageCropper"
+      link #nav:/media/hotspots @21,1693,230,32 lb="Hotspots" tab
+       text @47,1701,194,16 t="Hotspots"
+      link #nav:/media/iso-scene @21,1727,230,32 lb="IsoScene" tab
+       text @47,1735,194,16 t="IsoScene"
+      link #nav:/media/og-card @21,1761,230,32 lb="OgCard" tab
+       text @47,1769,194,16 t="OgCard"
+      link #nav:/media/media-players @21,1795,230,32 lb="MediaPlayers" tab
+       text @47,1803,194,16 t="MediaPlayers"
+      link #nav:/media/timeline-scrubber @21,1829,230,32 lb="TimelineScrubber" tab
+       text @47,1837,194,16 t="TimelineScrubber"
+      link #nav:/media/trim-slider @21,1863,230,32 lb="TrimSlider" tab
+       text @47,1871,194,16 t="TrimSlider"
+      link #nav:/media/scrubber @21,1897,230,32 lb="Scrubber" tab
+       text @47,1905,194,16 t="Scrubber"
+      link #nav:/media/waveform @21,1931,230,32 lb="Waveform" tab
+       text @47,1939,194,16 t="Waveform"
+      link #nav:/media/media-library @21,1965,230,32 lb="MediaLibrary" tab
+       text @47,1973,194,16 t="MediaLibrary"
+      link #nav:/media/media-upload @21,1999,230,32 lb="MediaUpload" tab
+       text @47,2007,194,16 t="MediaUpload"
+      link #nav:/media/file-dropzone @21,2033,230,32 lb="FileDropzone" tab
+       text @47,2041,194,16 t="FileDropzone"
+      link #nav:/media/avatar-upload @21,2067,230,32 lb="AvatarUpload" tab
+       text @47,2075,194,16 t="AvatarUpload"
+      link #nav:/media/upload-queue @21,2101,230,32 lb="UploadQueue" tab
+       text @47,2109,194,16 t="UploadQueue"
+      link #nav:/media/file-card @21,2135,230,32 lb="FileCard" tab
+       text @47,2143,194,16 t="FileCard"
+      link #nav:/media/file-icon @21,2169,230,32 lb="FileIcon" tab
+       text @47,2177,194,16 t="FileIcon"
+      link #nav:/media/attachment-list @21,2203,230,32 lb="Attachments" tab
+       text @47,2211,194,16 t="Attachments"
+      link #nav:/media/folder-card @21,2237,230,32 lb="FolderCard" tab
+       text @47,2245,194,16 t="FolderCard"
+      link #nav:/media/card-folder @21,2271,230,32 lb="CardFolder" tab
+       text @47,2279,194,16 t="CardFolder"
+      link #nav:/media/qr-code @21,2305,230,32 lb="QrCode" tab
+       text @47,2313,194,16 t="QrCode"
+      link #nav:/media/matrix-code @21,2339,230,32 lb="MatrixCode" tab
+       text @47,2347,194,16 t="MatrixCode"
+      link #nav:/media/barcode @21,2373,230,32 lb="Barcode" tab
+       text @47,2381,194,16 t="Barcode"
+      link #nav:/media/barcode-label @21,2407,230,32 lb="BarcodeLabel" tab
+       text @47,2415,194,16 t="BarcodeLabel"
+    button #nav:group:people @21,2441,230,32 lb="People & social" tab
+     text @31,2449,188,16 t="People & social"
+     image @227,2450,14,14 deco
+    generic #nav:group:people:wrap @21,2475,230,0
+    button #nav:group:chat-ai @21,2477,230,32 lb="Chat & AI" tab
+     text @31,2485,188,16 t="Chat & AI"
+     image @227,2486,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,2511,230,0
+    button #nav:group:developer @21,2513,230,32 lb="Developer tools" tab
+     text @31,2521,188,16 t="Developer tools"
+     image @227,2522,14,14 deco
+    generic #nav:group:developer:wrap @21,2547,230,0
+    button #nav:group:editors @21,2549,230,32 lb="Editors & maps" tab
+     text @31,2557,188,16 t="Editors & maps"
+     image @227,2558,14,14 deco
+    generic #nav:group:editors:wrap @21,2583,230,440
+     generic #nav:group:editors:body @21,2583,230,440
+      link #nav:/editors/rich-text-editor @21,2583,230,32 lb="RichTextEditor" tab
+       text @47,2591,194,16 t="RichTextEditor"
+      link #nav:/editors/note @21,2617,230,32 lb="Note" tab
+       text @47,2625,194,16 t="Note"
+      link #nav:/editors/canvas @21,2651,230,32 lb="Canvas" tab
+       text @47,2659,194,16 t="Canvas"
+      link #nav:/editors/zoom-pan @21,2685,230,32 lb="ZoomPan" tab
+       text @47,2693,194,16 t="ZoomPan"
+      link #nav:/editors/node-graph @21,2719,230,32 lb="NodeGraph" tab
+       text @47,2727,194,16 t="NodeGraph"
+      link #nav:/editors/schematic @21,2753,230,32 lb="Schematic" tab
+       text @47,2761,194,16 t="Schematic"
+      link #nav:/editors/scene @21,2787,230,32 lb="Scene" tab
+       text @47,2795,194,16 t="Scene"
+      link #nav:/editors/inspector @21,2821,230,32 lb="Inspector" tab
+       text @47,2829,194,16 t="Inspector"
+      link #nav:/editors/kanban-board @21,2855,230,32 lb="KanbanBoard" tab
+       text @47,2863,194,16 t="KanbanBoard"
+      link #nav:/editors/prototype-pin-stage @21,2889,230,32 lb="PrototypePinStage" tab
+       text @47,2897,194,16 t="PrototypePinStage"
+      link #nav:/editors/section-preview @21,2923,230,32 lb="SectionPreview" tab
+       text @47,2931,194,16 t="SectionPreview"
+      link #nav:/editors/map @21,2957,230,32 lb="Map" tab
+       text @47,2965,194,16 t="Map"
+      link #nav:/editors/geo-map @21,2991,230,32 lb="GeoMap" tab
+       text @47,2999,194,16 t="GeoMap"
+    button #nav:group:commerce @21,3025,230,32 lb="Commerce" tab
+     text @31,3033,188,16 t="Commerce"
+     image @227,3034,14,14 deco
+    generic #nav:group:commerce:wrap @21,3059,230,0
+    button #nav:group:page-sections @21,3061,230,32 lb="Page sections" tab
+     text @31,3069,188,16 t="Page sections"
+     image @227,3070,14,14 deco
+    generic #nav:group:page-sections:wrap @21,3095,230,0
+    button #nav:group:app-screens @21,3097,230,32 lb="App screens" tab
+     text @31,3105,188,16 t="App screens"
+     image @227,3106,14,14 deco
+    generic #nav:group:app-screens:wrap @21,3131,230,0
+    button #nav:group:devices @21,3133,230,32 lb="Devices" tab
+     text @31,3141,188,16 t="Devices"
+     image @227,3142,14,14 deco
+    generic #nav:group:devices:wrap @21,3167,230,0
+    button #nav:group:scrolling @21,3169,230,32 lb="Scrolling" tab
+     text @31,3177,188,16 t="Scrolling"
+     image @227,3178,14,14 deco
+    generic #nav:group:scrolling:wrap @21,3203,230,0
+    button #nav:group:motion @21,3205,230,32 lb="Motion & 3D" tab
+     text @31,3213,188,16 t="Motion & 3D"
+     image @227,3214,14,14 deco
+    generic #nav:group:motion:wrap @21,3239,230,0
+    button #nav:group:effects @21,3241,230,32 lb="Effects" tab
+     text @31,3249,188,16 t="Effects"
+     image @227,3250,14,14 deco
+    generic #nav:group:effects:wrap @21,3275,230,0
+    button #nav:group:engine @21,3277,230,32 lb="Engine" tab
+     text @31,3285,188,16 t="Engine"
+     image @227,3286,14,14 deco
+    generic #nav:group:engine:wrap @21,3311,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Editors & maps / Inspector"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,513
+    generic #page-inspector @280,68,800,497
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Inspector"
+      text @280,110,800,22 t="A property panel: a filter, folding sections, dots on changed rows and resets."
+      generic @280,140,800,20
+       generic @280,140,99.11,20
+        text @289,143.5,81.11,13 t="Editors & maps"
+       text @387.11,142,129.2,16 t="weft_kit::Inspector"
+     generic #inspector-layer @280,184,800,381
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Layer properties"
+       text @301,229,758,18 t="A filter over the rows, sections that fold, a dot on changed rows and a reset per row."
+      generic @301,259,758,207
+       complementary #inspector-main @301,259,440,207
+        generic @302,260,438,34
+         image @312,270.5,13,13 deco
+         text @333,270.5,327.56,13 t="Layer"
+         button #inspector-main:reset-all @668.56,265,66.44,24 lb="Reset all" tab
+          image @676.56,270,14,14 deco
+          text @696.56,270.5,30.44,13 t="Reset"
+        generic @302,294,438,1
+        generic @302,295,438,48
+         generic @310,303,422,32
+          generic @314,307,24,24
+           image @319,312,14,14 deco
+          generic @340,304,382,30
+           textbox #inspector-main:filter @340,304,382,30 lb="Filter properties" v="" ph="Filter knobs…" tab sc=0,0,0,0 end
+        generic @302,343,438,1
+        generic @302,344,438,121
+         button #inspector-main:sec:appearance @302,344,438,21 lb="Appearance" tab
+          image #inspector-main:sec:appearance:chevron @310,348.5,12,12 deco
+          text @328,348,404,13 t="Appearance"
+         generic #inspector-main:sec:appearance:wrap @302,365,438,78
+          generic #inspector-main:sec:appearance:body @302,365,438,78
+           generic @312,367,418,30
+            generic @312,375.5,108,13
+             status @312,376,12,12 lb="Modified"
+              generic @312,376,12,12
+               generic @315,379,6,6
+             text @329,375.5,40.56,13 t="Opacity"
+            generic @428,368,270,28
+             generic @428,368,270,28
+              generic @428,380,270,4
+              generic #inspector-opacity:fill @428,380,200,4
+              slider #inspector-opacity @628,372,20,20 lb="Opacity" tab
+              generic @648,382,50,0
+            button #inspector-main:rst:appearance:0 @706,370,24,24 lb="Reset Opacity" tab
+             image @711,375,14,14 deco
+           generic @312,403,418,30
+            generic @312,411.5,108,13
+             status @312,412,12,12 lb="Modified"
+              generic @312,412,12,12
+               generic @315,415,6,6
+             text @329,411.5,29.79,13 t="Blend"
+            generic @428,406,270,24
+             radiogroup #inspector-blend @428,406,252.4,24 lb="Blend"
+              radio #inspector-blend:0 @432,410,80.8,16 lb="Normal" ck=false tab
+               text @453.02,411.5,38.76,13 t="Normal"
+              radio #inspector-blend:1 @513.8,410,80.8,16 lb="Multiply" ck=false tab
+               text @532.76,411.5,42.89,13 t="Multiply"
+              radio #inspector-blend:2 @595.6,410,80.8,16 lb="Screen" ck tab
+               generic #inspector-blend:pill:2 @595.6,410,80.8,16
+               text @616.93,411.5,38.13,13 t="Screen"
+            button #inspector-main:rst:appearance:1 @706,406,24,24 lb="Reset Blend" tab
+             image @711,411,14,14 deco
+         generic @302,443,438,1
+         button #inspector-main:sec:layer @302,444,438,21 lb="Layer" tab
+          image #inspector-main:sec:layer:chevron @310,448.5,12,12 deco
+          text @328,448,404,13 t="Layer"
+         generic #inspector-main:sec:layer:wrap @302,465,438,0
+      generic @301,478,758,18
+       generic @301,478,758,18
+        text @301,478,6.06,18 t="•"
+        text @315.06,478,743.94,18 t="Each row's control is any kit control; resettable shows the dot and the reset button."
+      generic #inspector-layer:code @301,508,758,36
+       button #inspector-layer:code:header @301,508,758,36 lb="Code" tab
+        image #inspector-layer:code:header:chevron @313,519,14,14 deco
+        text @335,518,712,16 t="Code"
+       generic #inspector-layer:code:wrap @301,544,758,0

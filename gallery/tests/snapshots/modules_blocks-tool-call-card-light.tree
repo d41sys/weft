@@ -1,0 +1,359 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1450
+   navigation #nav @21,133,230,2196 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
+     image @227,682,14,14 deco
+    generic #nav:group:charts:wrap @21,707,230,0
+    button #nav:group:media @21,709,230,32 lb="Media & files" tab
+     text @31,717,188,16 t="Media & files"
+     image @227,718,14,14 deco
+    generic #nav:group:media:wrap @21,743,230,0
+    button #nav:group:people @21,745,230,32 lb="People & social" tab
+     text @31,753,188,16 t="People & social"
+     image @227,754,14,14 deco
+    generic #nav:group:people:wrap @21,779,230,0
+    button #nav:group:chat-ai @21,781,230,32 lb="Chat & AI" tab
+     text @31,789,188,16 t="Chat & AI"
+     image @227,790,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,815,230,1154
+     generic #nav:group:chat-ai:body @21,815,230,1154
+      link #nav:/chat-ai/chat-message @21,815,230,32 lb="ChatMessage" tab
+       text @47,823,194,16 t="ChatMessage"
+      link #nav:/chat-ai/message-thread @21,849,230,32 lb="MessageThread" tab
+       text @47,857,194,16 t="MessageThread"
+      link #nav:/chat-ai/conversation-item @21,883,230,32 lb="ConversationItem" tab
+       text @47,891,194,16 t="ConversationItem"
+      link #nav:/chat-ai/typing-indicator @21,917,230,32 lb="TypingIndicator" tab
+       text @47,925,194,16 t="TypingIndicator"
+      link #nav:/chat-ai/composer @21,951,230,32 lb="Composer" tab
+       text @47,959,194,16 t="Composer"
+      link #nav:/chat-ai/agent-chat @21,985,230,32 lb="AgentChat" tab
+       text @47,993,194,16 t="AgentChat"
+      link #nav:/chat-ai/reasoning-card @21,1019,230,32 lb="ReasoningCard" tab
+       text @47,1027,194,16 t="ReasoningCard"
+      link #nav:/chat-ai/tool-call-card @21,1053,230,32 lb="ToolCallCard" tab
+       text @47,1061,194,16 t="ToolCallCard"
+      link #nav:/chat-ai/agent-steps @21,1087,230,32 lb="AgentSteps" tab
+       text @47,1095,194,16 t="AgentSteps"
+      link #nav:/chat-ai/working-indicator @21,1121,230,32 lb="WorkingIndicator" tab
+       text @47,1129,194,16 t="WorkingIndicator"
+      link #nav:/chat-ai/generate-button @21,1155,230,32 lb="GenerateButton" tab
+       text @47,1163,194,16 t="GenerateButton"
+      link #nav:/chat-ai/answer-actions @21,1189,230,32 lb="AnswerActions" tab
+       text @47,1197,194,16 t="AnswerActions"
+      link #nav:/chat-ai/source-citation @21,1223,230,32 lb="SourceCitation" tab
+       text @47,1231,194,16 t="SourceCitation"
+      link #nav:/chat-ai/inline-citation-card @21,1257,230,32 lb="InlineCitationCard" tab
+       text @47,1265,194,16 t="InlineCitationCard"
+      link #nav:/chat-ai/source-stack @21,1291,230,32 lb="SourceStack" tab
+       text @47,1299,194,16 t="SourceStack"
+      link #nav:/chat-ai/prompt-grid @21,1325,230,32 lb="PromptGrid" tab
+       text @47,1333,194,16 t="PromptGrid"
+      link #nav:/chat-ai/prompt-suggestions @21,1359,230,32 lb="PromptSuggestions" tab
+       text @47,1367,194,16 t="PromptSuggestions"
+      link #nav:/chat-ai/model-selector @21,1393,230,32 lb="ModelSelector" tab
+       text @47,1401,194,16 t="ModelSelector"
+      link #nav:/chat-ai/context-meter @21,1427,230,32 lb="ContextMeter" tab
+       text @47,1435,194,16 t="ContextMeter"
+      link #nav:/chat-ai/token-usage-chart @21,1461,230,32 lb="TokenUsageChart" tab
+       text @47,1469,194,16 t="TokenUsageChart"
+      link #nav:/chat-ai/cost-waterfall @21,1495,230,32 lb="CostWaterfall" tab
+       text @47,1503,194,16 t="CostWaterfall"
+      link #nav:/chat-ai/voice-visualizer @21,1529,230,32 lb="VoiceVisualizer" tab
+       text @47,1537,194,16 t="VoiceVisualizer"
+      link #nav:/chat-ai/ai-mascot @21,1563,230,32 lb="AiMascot" tab
+       text @47,1571,194,16 t="AiMascot"
+      link #nav:/chat-ai/mascot-panel @21,1597,230,32 lb="MascotPanel" tab
+       text @47,1605,194,16 t="MascotPanel"
+      link #nav:/chat-ai/approval-card @21,1631,230,32 lb="ApprovalCard" tab
+       text @47,1639,194,16 t="ApprovalCard"
+      link #nav:/chat-ai/autonomy-dial @21,1665,230,32 lb="AutonomyDial" tab
+       text @47,1673,194,16 t="AutonomyDial"
+      link #nav:/chat-ai/agent-handoff-card @21,1699,230,32 lb="AgentHandoffCard" tab
+       text @47,1707,194,16 t="AgentHandoffCard"
+      link #nav:/chat-ai/agent-fleet @21,1733,230,32 lb="AgentFleet" tab
+       text @47,1741,194,16 t="AgentFleet"
+      link #nav:/chat-ai/coworker-queue @21,1767,230,32 lb="CoworkerQueue" tab
+       text @47,1775,194,16 t="CoworkerQueue"
+      link #nav:/chat-ai/checkpoint-bar @21,1801,230,32 lb="CheckpointBar" tab
+       text @47,1809,194,16 t="CheckpointBar"
+      link #nav:/chat-ai/plan-annotator @21,1835,230,32 lb="PlanAnnotator" tab
+       text @47,1843,194,16 t="PlanAnnotator"
+      link #nav:/chat-ai/guardrail-funnel @21,1869,230,32 lb="GuardrailFunnel" tab
+       text @47,1877,194,16 t="GuardrailFunnel"
+      link #nav:/chat-ai/mcp-catalog-card @21,1903,230,32 lb="McpCatalogCard" tab
+       text @47,1911,194,16 t="McpCatalogCard"
+      link #nav:/chat-ai/gen-ui-renderer @21,1937,230,32 lb="GenUiRenderer" tab
+       text @47,1945,194,16 t="GenUiRenderer"
+    button #nav:group:developer @21,1971,230,32 lb="Developer tools" tab
+     text @31,1979,188,16 t="Developer tools"
+     image @227,1980,14,14 deco
+    generic #nav:group:developer:wrap @21,2005,230,0
+    button #nav:group:editors @21,2007,230,32 lb="Editors & maps" tab
+     text @31,2015,188,16 t="Editors & maps"
+     image @227,2016,14,14 deco
+    generic #nav:group:editors:wrap @21,2041,230,0
+    button #nav:group:commerce @21,2043,230,32 lb="Commerce" tab
+     text @31,2051,188,16 t="Commerce"
+     image @227,2052,14,14 deco
+    generic #nav:group:commerce:wrap @21,2077,230,0
+    button #nav:group:page-sections @21,2079,230,32 lb="Page sections" tab
+     text @31,2087,188,16 t="Page sections"
+     image @227,2088,14,14 deco
+    generic #nav:group:page-sections:wrap @21,2113,230,0
+    button #nav:group:app-screens @21,2115,230,32 lb="App screens" tab
+     text @31,2123,188,16 t="App screens"
+     image @227,2124,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2149,230,0
+    button #nav:group:devices @21,2151,230,32 lb="Devices" tab
+     text @31,2159,188,16 t="Devices"
+     image @227,2160,14,14 deco
+    generic #nav:group:devices:wrap @21,2185,230,0
+    button #nav:group:scrolling @21,2187,230,32 lb="Scrolling" tab
+     text @31,2195,188,16 t="Scrolling"
+     image @227,2196,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2221,230,0
+    button #nav:group:motion @21,2223,230,32 lb="Motion & 3D" tab
+     text @31,2231,188,16 t="Motion & 3D"
+     image @227,2232,14,14 deco
+    generic #nav:group:motion:wrap @21,2257,230,0
+    button #nav:group:effects @21,2259,230,32 lb="Effects" tab
+     text @31,2267,188,16 t="Effects"
+     image @227,2268,14,14 deco
+    generic #nav:group:effects:wrap @21,2293,230,0
+    button #nav:group:engine @21,2295,230,32 lb="Engine" tab
+     text @31,2303,188,16 t="Engine"
+     image @227,2304,14,14 deco
+    generic #nav:group:engine:wrap @21,2329,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Chat & AI / ToolCallCard"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,290
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1118
+    generic #page-tool-call-card @280,68,800,1102
+     generic @280,68,800,92
+      heading @280,68,800,34 t="ToolCallCard"
+      text @280,110,800,22 t="One call of an AI tool: its status, its arguments and its output."
+      generic @280,140,800,20
+       generic @280,140,68.38,20
+        text @289,143.5,50.38,13 t="Chat & AI"
+       text @356.38,142,149.6,16 t="weft_kit::ToolCallCard"
+     generic #tool-call-card-approval @280,184,800,402
+      generic @301,205,758,60
+       heading @301,205,758,22 t="Waiting for approval"
+       text @301,229,758,36 t="A pending call shows Approve and Deny. Approve runs it: a spinner, the output shimmering, then a check that pops. Deny fails it with a shake."
+      generic @301,277,758,188
+       generic @301,277,758,188
+        region #tool @301,277,758,144 lb="deploy_release"
+         generic @302,278,756,36
+          image @314,289.5,13,13 deco
+          text @335,289.5,532.3,13 t="deploy_release"
+          text @875.3,289.5,34,13 t="42 ms"
+          generic #tool:mark:Pending @917.3,288,16,16
+           generic #tool:mark:Pending:dot @919.3,290,12,12
+            generic #tool:mark:Pending:dot:halo @921.93,292.63,6.74,6.74
+            generic @922.3,293,6,6
+          generic #tool:status @941.3,286,108.7,20
+           text @950.3,289.5,90.7,13 t="Approval needed"
+         generic @302,314,756,1
+         generic #tool:body @302,315,756,56
+          generic @314,327,732,13
+           text @314,327,36,13 t="Args"
+           text @358,327,688,13 t="target = \"macos-arm64\", strip = true"
+          generic @314,346,732,13
+           text @314,346,36,13 t="Out"
+           text #tool:out:Pending @358,346,688,13 t="Ready to publish the signed bundle."
+         generic @302,371,756,1
+         generic #tool:decide @302,372,756,48
+          text @314,389.5,586.46,13 t="Allow this tool call?"
+          button #tool:deny @908.46,380,57.69,32 lb="Deny" tab
+           text @921.46,388,31.69,16 t="Deny"
+          button #tool:approve @974.15,380,75.85,32 lb="Approve" tab
+           text @986.15,388,51.85,16 t="Approve"
+        generic @301,433,758,32
+         button #tool-reset @301,433,85.13,32 lb="Run again" dis
+          text @313,441,61.13,16 t="Run again" dis
+         text #tool-readout @402.13,440,95.45,18 t="Status: Pending"
+      generic @301,477,758,40
+       generic @301,477,758,18
+        text @301,477,6.06,18 t="•"
+        text @315.06,477,743.94,18 t="The decision buttons only show while the status is Pending."
+       generic @301,499,758,18
+        text @301,499,6.06,18 t="•"
+        text @315.06,499,743.94,18 t="The edge of the card takes the status's tone; the card eases to its new height."
+      generic #tool-call-card-approval:code @301,529,758,36
+       button #tool-call-card-approval:code:header @301,529,758,36 lb="Code" tab
+        image #tool-call-card-approval:code:header:chevron @313,540,14,14 deco
+        text @335,539,712,16 t="Code"
+       generic #tool-call-card-approval:code:wrap @301,565,758,0
+     generic #tool-call-card-states @280,610,800,560
+      generic @301,631,758,42
+       heading @301,631,758,22 t="Every status"
+       text @301,655,758,18 t="Pending, Running, Done and Error, each with its mark and its tone."
+      generic @301,685,758,416
+       generic @301,685,758,416
+        region #tool-pending @301,685,758,95 lb="deploy_release"
+         generic @302,686,756,36
+          image @314,697.5,13,13 deco
+          text @335,697.5,532.3,13 t="deploy_release"
+          text @875.3,697.5,34,13 t="42 ms"
+          generic #tool-pending:mark:Pending @917.3,696,16,16
+           generic #tool-pending:mark:Pending:dot @919.3,698,12,12
+            generic #tool-pending:mark:Pending:dot:halo @921.93,700.63,6.74,6.74
+            generic @922.3,701,6,6
+          generic #tool-pending:status @941.3,694,108.7,20
+           text @950.3,697.5,90.7,13 t="Approval needed"
+         generic @302,722,756,1
+         generic #tool-pending:body @302,723,756,56
+          generic @314,735,732,13
+           text @314,735,36,13 t="Args"
+           text @358,735,688,13 t="target = \"macos-arm64\", strip = true"
+          generic @314,754,732,13
+           text @314,754,36,13 t="Out"
+           text #tool-pending:out:Pending @358,754,688,13 t="Ready to publish the signed bundle."
+        region #tool-running @301,792,758,95 lb="deploy_release"
+         generic @302,793,756,36
+          image @314,804.5,13,13 deco
+          text @335,804.5,579.09,13 t="deploy_release"
+          text @922.09,804.5,34,13 t="42 ms"
+          generic #tool-running:mark:Running @964.09,803,16,16
+           progressbar #tool-running:mark:Running:spin @965.09,804,14,14 lb="Running"
+            generic @970.69,804,2.8,2.8
+            generic @974.65,805.64,2.8,2.8
+            generic @976.29,809.6,2.8,2.8
+            generic @974.65,813.56,2.8,2.8
+            generic @970.69,815.2,2.8,2.8
+            generic @966.73,813.56,2.8,2.8
+            generic @965.09,809.6,2.8,2.8
+            generic @966.73,805.64,2.8,2.8
+          generic #tool-running:status @988.09,801,61.91,20
+           text @997.09,804.5,43.91,13 t="Running"
+         generic @302,829,756,1
+         generic #tool-running:body @302,830,756,56
+          generic @314,842,732,13
+           text @314,842,36,13 t="Args"
+           text @358,842,688,13 t="target = \"macos-arm64\", strip = true"
+          generic @314,861,732,13
+           text @314,861,36,13 t="Out"
+           generic #tool-running:out @358,861,688,13
+            text #tool-running:out:words @358,861,688,13 t="Uploading the signed bundle…"
+        region #tool-done @301,899,758,95 lb="deploy_release"
+         generic @302,900,756,36
+          image @314,911.5,13,13 deco
+          text @335,911.5,595.05,13 t="deploy_release"
+          text @938.05,911.5,34,13 t="42 ms"
+          generic #tool-done:mark:Done @980.05,910,16,16
+           image @980.55,910.5,15,15 deco
+          generic #tool-done:status @1004.05,908,45.95,20
+           text @1013.05,911.5,27.95,13 t="Done"
+         generic @302,936,756,1
+         generic #tool-done:body @302,937,756,56
+          generic @314,949,732,13
+           text @314,949,36,13 t="Args"
+           text @358,949,688,13 t="target = \"macos-arm64\", strip = true"
+          generic @314,968,732,13
+           text @314,968,36,13 t="Out"
+           text #tool-done:out:Done @358,968,688,13 t="Signed and verified the bundle."
+        region #tool-error @301,1006,758,95 lb="deploy_release"
+         generic @302,1007,756,36
+          image @314,1018.5,13,13 deco
+          text @335,1018.5,591.19,13 t="deploy_release"
+          text @934.19,1018.5,34,13 t="42 ms"
+          generic #tool-error:mark:Error @976.19,1017,16,16
+           image @976.69,1017.5,15,15 deco
+          generic #tool-error:status @1000.19,1015,49.81,20
+           text @1009.19,1018.5,31.81,13 t="Failed"
+         generic @302,1043,756,1
+         generic #tool-error:body @302,1044,756,56
+          generic @314,1056,732,13
+           text @314,1056,36,13 t="Args"
+           text @358,1056,688,13 t="target = \"macos-arm64\", strip = true"
+          generic @314,1075,732,13
+           text @314,1075,36,13 t="Out"
+           text #tool-error:out:Error @358,1075,688,13 t="Denied by the reviewer."
+      generic #tool-call-card-states:code @301,1113,758,36
+       button #tool-call-card-states:code:header @301,1113,758,36 lb="Code" tab
+        image #tool-call-card-states:code:header:chevron @313,1124,14,14 deco
+        text @335,1123,712,16 t="Code"
+       generic #tool-call-card-states:code:wrap @301,1149,758,0

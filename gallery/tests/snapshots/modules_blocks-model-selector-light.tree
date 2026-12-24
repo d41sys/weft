@@ -1,0 +1,495 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,4704
+   navigation #nav @21,133,230,5450 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,678
+     generic #nav:group:status:body @21,419,230,678
+      link #nav:/status/spinner @21,419,230,32 lb="Spinner" tab
+       text @47,427,194,16 t="Spinner"
+      link #nav:/status/bounce-loader @21,453,230,32 lb="BounceLoader" tab
+       text @47,461,194,16 t="BounceLoader"
+      link #nav:/status/cradle @21,487,230,32 lb="Cradle" tab
+       text @47,495,194,16 t="Cradle"
+      link #nav:/status/logo-loader @21,521,230,32 lb="LogoLoader" tab
+       text @47,529,194,16 t="LogoLoader"
+      link #nav:/status/skeleton @21,555,230,32 lb="Skeleton" tab
+       text @47,563,194,16 t="Skeleton"
+      link #nav:/status/progress-bar @21,589,230,32 lb="ProgressBar" tab
+       text @47,597,194,16 t="ProgressBar"
+      link #nav:/status/progress-circle @21,623,230,32 lb="ProgressCircle" tab
+       text @47,631,194,16 t="ProgressCircle"
+      link #nav:/status/status-indicator @21,657,230,32 lb="StatusIndicator" tab
+       text @47,665,194,16 t="StatusIndicator"
+      link #nav:/status/status-glyph @21,691,230,32 lb="StatusGlyph" tab
+       text @47,699,194,16 t="StatusGlyph"
+      link #nav:/status/status-pill @21,725,230,32 lb="StatusPill" tab
+       text @47,733,194,16 t="StatusPill"
+      link #nav:/status/tag @21,759,230,32 lb="Tag" tab
+       text @47,767,194,16 t="Tag"
+      link #nav:/status/new-badge @21,793,230,32 lb="NewBadge" tab
+       text @47,801,194,16 t="NewBadge"
+      link #nav:/status/banner @21,827,230,32 lb="Banner" tab
+       text @47,835,194,16 t="Banner"
+      link #nav:/status/empty-state @21,861,230,32 lb="EmptyState" tab
+       text @47,869,194,16 t="EmptyState"
+      link #nav:/status/illustration @21,895,230,32 lb="Illustration" tab
+       text @47,903,194,16 t="Illustration"
+      link #nav:/status/result-view @21,929,230,32 lb="ResultView" tab
+       text @47,937,194,16 t="ResultView"
+      link #nav:/status/contextual-save-bar @21,963,230,32 lb="ContextualSaveBar" tab
+       text @47,971,194,16 t="ContextualSaveBar"
+      link #nav:/status/notification-center @21,997,230,32 lb="NotificationCenter" tab
+       text @47,1005,194,16 t="NotificationCenter"
+      link #nav:/status/notification-stack @21,1031,230,32 lb="NotificationStack" tab
+       text @47,1039,194,16 t="NotificationStack"
+      link #nav:/status/annunciator @21,1065,230,32 lb="Annunciator" tab
+       text @47,1073,194,16 t="Annunciator"
+    button #nav:group:text-fields @21,1099,230,32 lb="Forms & text fields" tab
+     text @31,1107,188,16 t="Forms & text fields"
+     image @227,1108,14,14 deco
+    generic #nav:group:text-fields:wrap @21,1133,230,0
+    button #nav:group:choices @21,1135,230,32 lb="Choices" tab
+     text @31,1143,188,16 t="Choices"
+     image @227,1144,14,14 deco
+    generic #nav:group:choices:wrap @21,1169,230,0
+    button #nav:group:dates @21,1171,230,32 lb="Dates & time" tab
+     text @31,1179,188,16 t="Dates & time"
+     image @227,1180,14,14 deco
+    generic #nav:group:dates:wrap @21,1205,230,746
+     generic #nav:group:dates:body @21,1205,230,746
+      link #nav:/dates/date-input @21,1205,230,32 lb="DateInput" tab
+       text @47,1213,194,16 t="DateInput"
+      link #nav:/dates/date-picker @21,1239,230,32 lb="DatePicker" tab
+       text @47,1247,194,16 t="DatePicker"
+      link #nav:/dates/date-range-picker @21,1273,230,32 lb="DateRangePicker" tab
+       text @47,1281,194,16 t="DateRangePicker"
+      link #nav:/dates/date-presets @21,1307,230,32 lb="DatePresets" tab
+       text @47,1315,194,16 t="DatePresets"
+      link #nav:/dates/time-field @21,1341,230,32 lb="TimeField" tab
+       text @47,1349,194,16 t="TimeField"
+      link #nav:/dates/date-time-field @21,1375,230,32 lb="DateTimeField" tab
+       text @47,1383,194,16 t="DateTimeField"
+      link #nav:/dates/duration-input @21,1409,230,32 lb="DurationInput" tab
+       text @47,1417,194,16 t="DurationInput"
+      link #nav:/dates/time-zone-select @21,1443,230,32 lb="TimeZoneSelect" tab
+       text @47,1451,194,16 t="TimeZoneSelect"
+      link #nav:/dates/clock-picker @21,1477,230,32 lb="ClockPicker" tab
+       text @47,1485,194,16 t="ClockPicker"
+      link #nav:/dates/clock @21,1511,230,32 lb="Clock" tab
+       text @47,1519,194,16 t="Clock"
+      link #nav:/dates/time-slots @21,1545,230,32 lb="TimeSlots" tab
+       text @47,1553,194,16 t="TimeSlots"
+      link #nav:/dates/week-strip @21,1579,230,32 lb="WeekStrip" tab
+       text @47,1587,194,16 t="WeekStrip"
+      link #nav:/dates/week-picker @21,1613,230,32 lb="WeekPicker" tab
+       text @47,1621,194,16 t="WeekPicker"
+      link #nav:/dates/month-picker @21,1647,230,32 lb="MonthPicker" tab
+       text @47,1655,194,16 t="MonthPicker"
+      link #nav:/dates/quarter-picker @21,1681,230,32 lb="QuarterPicker" tab
+       text @47,1689,194,16 t="QuarterPicker"
+      link #nav:/dates/year-picker @21,1715,230,32 lb="YearPicker" tab
+       text @47,1723,194,16 t="YearPicker"
+      link #nav:/dates/year-in-days @21,1749,230,32 lb="YearInDays" tab
+       text @47,1757,194,16 t="YearInDays"
+      link #nav:/dates/date-tile @21,1783,230,32 lb="DateTile" tab
+       text @47,1791,194,16 t="DateTile"
+      link #nav:/dates/calendar @21,1817,230,32 lb="Calendar" tab
+       text @47,1825,194,16 t="Calendar"
+      link #nav:/dates/calendar-schedule @21,1851,230,32 lb="CalendarSchedule" tab
+       text @47,1859,194,16 t="CalendarSchedule"
+      link #nav:/dates/gantt-chart @21,1885,230,32 lb="GanttChart" tab
+       text @47,1893,194,16 t="GanttChart"
+      link #nav:/dates/cron-builder @21,1919,230,32 lb="CronBuilder" tab
+       text @47,1927,194,16 t="CronBuilder"
+    button #nav:group:sliders @21,1953,230,32 lb="Sliders & dials" tab
+     text @31,1961,188,16 t="Sliders & dials"
+     image @227,1962,14,14 deco
+    generic #nav:group:sliders:wrap @21,1987,230,0
+    button #nav:group:colour @21,1989,230,32 lb="Colour" tab
+     text @31,1997,188,16 t="Colour"
+     image @227,1998,14,14 deco
+    generic #nav:group:colour:wrap @21,2023,230,0
+    button #nav:group:lists @21,2025,230,32 lb="Lists & tables" tab
+     text @31,2033,188,16 t="Lists & tables"
+     image @227,2034,14,14 deco
+    generic #nav:group:lists:wrap @21,2059,230,0
+    button #nav:group:figures @21,2061,230,32 lb="Figures & meters" tab
+     text @31,2069,188,16 t="Figures & meters"
+     image @227,2070,14,14 deco
+    generic #nav:group:figures:wrap @21,2095,230,0
+    button #nav:group:charts @21,2097,230,32 lb="Charts" tab
+     text @31,2105,188,16 t="Charts"
+     image @227,2106,14,14 deco
+    generic #nav:group:charts:wrap @21,2131,230,0
+    button #nav:group:media @21,2133,230,32 lb="Media & files" tab
+     text @31,2141,188,16 t="Media & files"
+     image @227,2142,14,14 deco
+    generic #nav:group:media:wrap @21,2167,230,950
+     generic #nav:group:media:body @21,2167,230,950
+      link #nav:/media/media @21,2167,230,32 lb="Media" tab
+       text @47,2175,194,16 t="Media"
+      link #nav:/media/image-zoom @21,2201,230,32 lb="ImageZoom" tab
+       text @47,2209,194,16 t="ImageZoom"
+      link #nav:/media/photo-viewer @21,2235,230,32 lb="PhotoViewer" tab
+       text @47,2243,194,16 t="PhotoViewer"
+      link #nav:/media/magnifier @21,2269,230,32 lb="Magnifier" tab
+       text @47,2277,194,16 t="Magnifier"
+      link #nav:/media/compare-image @21,2303,230,32 lb="CompareImage" tab
+       text @47,2311,194,16 t="CompareImage"
+      link #nav:/media/image-cropper @21,2337,230,32 lb="ImageCropper" tab
+       text @47,2345,194,16 t="ImageCropper"
+      link #nav:/media/hotspots @21,2371,230,32 lb="Hotspots" tab
+       text @47,2379,194,16 t="Hotspots"
+      link #nav:/media/iso-scene @21,2405,230,32 lb="IsoScene" tab
+       text @47,2413,194,16 t="IsoScene"
+      link #nav:/media/og-card @21,2439,230,32 lb="OgCard" tab
+       text @47,2447,194,16 t="OgCard"
+      link #nav:/media/media-players @21,2473,230,32 lb="MediaPlayers" tab
+       text @47,2481,194,16 t="MediaPlayers"
+      link #nav:/media/timeline-scrubber @21,2507,230,32 lb="TimelineScrubber" tab
+       text @47,2515,194,16 t="TimelineScrubber"
+      link #nav:/media/trim-slider @21,2541,230,32 lb="TrimSlider" tab
+       text @47,2549,194,16 t="TrimSlider"
+      link #nav:/media/scrubber @21,2575,230,32 lb="Scrubber" tab
+       text @47,2583,194,16 t="Scrubber"
+      link #nav:/media/waveform @21,2609,230,32 lb="Waveform" tab
+       text @47,2617,194,16 t="Waveform"
+      link #nav:/media/media-library @21,2643,230,32 lb="MediaLibrary" tab
+       text @47,2651,194,16 t="MediaLibrary"
+      link #nav:/media/media-upload @21,2677,230,32 lb="MediaUpload" tab
+       text @47,2685,194,16 t="MediaUpload"
+      link #nav:/media/file-dropzone @21,2711,230,32 lb="FileDropzone" tab
+       text @47,2719,194,16 t="FileDropzone"
+      link #nav:/media/avatar-upload @21,2745,230,32 lb="AvatarUpload" tab
+       text @47,2753,194,16 t="AvatarUpload"
+      link #nav:/media/upload-queue @21,2779,230,32 lb="UploadQueue" tab
+       text @47,2787,194,16 t="UploadQueue"
+      link #nav:/media/file-card @21,2813,230,32 lb="FileCard" tab
+       text @47,2821,194,16 t="FileCard"
+      link #nav:/media/file-icon @21,2847,230,32 lb="FileIcon" tab
+       text @47,2855,194,16 t="FileIcon"
+      link #nav:/media/attachment-list @21,2881,230,32 lb="Attachments" tab
+       text @47,2889,194,16 t="Attachments"
+      link #nav:/media/folder-card @21,2915,230,32 lb="FolderCard" tab
+       text @47,2923,194,16 t="FolderCard"
+      link #nav:/media/card-folder @21,2949,230,32 lb="CardFolder" tab
+       text @47,2957,194,16 t="CardFolder"
+      link #nav:/media/qr-code @21,2983,230,32 lb="QrCode" tab
+       text @47,2991,194,16 t="QrCode"
+      link #nav:/media/matrix-code @21,3017,230,32 lb="MatrixCode" tab
+       text @47,3025,194,16 t="MatrixCode"
+      link #nav:/media/barcode @21,3051,230,32 lb="Barcode" tab
+       text @47,3059,194,16 t="Barcode"
+      link #nav:/media/barcode-label @21,3085,230,32 lb="BarcodeLabel" tab
+       text @47,3093,194,16 t="BarcodeLabel"
+    button #nav:group:people @21,3119,230,32 lb="People & social" tab
+     text @31,3127,188,16 t="People & social"
+     image @227,3128,14,14 deco
+    generic #nav:group:people:wrap @21,3153,230,0
+    button #nav:group:chat-ai @21,3155,230,32 lb="Chat & AI" tab
+     text @31,3163,188,16 t="Chat & AI"
+     image @227,3164,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,3189,230,1154
+     generic #nav:group:chat-ai:body @21,3189,230,1154
+      link #nav:/chat-ai/chat-message @21,3189,230,32 lb="ChatMessage" tab
+       text @47,3197,194,16 t="ChatMessage"
+      link #nav:/chat-ai/message-thread @21,3223,230,32 lb="MessageThread" tab
+       text @47,3231,194,16 t="MessageThread"
+      link #nav:/chat-ai/conversation-item @21,3257,230,32 lb="ConversationItem" tab
+       text @47,3265,194,16 t="ConversationItem"
+      link #nav:/chat-ai/typing-indicator @21,3291,230,32 lb="TypingIndicator" tab
+       text @47,3299,194,16 t="TypingIndicator"
+      link #nav:/chat-ai/composer @21,3325,230,32 lb="Composer" tab
+       text @47,3333,194,16 t="Composer"
+      link #nav:/chat-ai/agent-chat @21,3359,230,32 lb="AgentChat" tab
+       text @47,3367,194,16 t="AgentChat"
+      link #nav:/chat-ai/reasoning-card @21,3393,230,32 lb="ReasoningCard" tab
+       text @47,3401,194,16 t="ReasoningCard"
+      link #nav:/chat-ai/tool-call-card @21,3427,230,32 lb="ToolCallCard" tab
+       text @47,3435,194,16 t="ToolCallCard"
+      link #nav:/chat-ai/agent-steps @21,3461,230,32 lb="AgentSteps" tab
+       text @47,3469,194,16 t="AgentSteps"
+      link #nav:/chat-ai/working-indicator @21,3495,230,32 lb="WorkingIndicator" tab
+       text @47,3503,194,16 t="WorkingIndicator"
+      link #nav:/chat-ai/generate-button @21,3529,230,32 lb="GenerateButton" tab
+       text @47,3537,194,16 t="GenerateButton"
+      link #nav:/chat-ai/answer-actions @21,3563,230,32 lb="AnswerActions" tab
+       text @47,3571,194,16 t="AnswerActions"
+      link #nav:/chat-ai/source-citation @21,3597,230,32 lb="SourceCitation" tab
+       text @47,3605,194,16 t="SourceCitation"
+      link #nav:/chat-ai/inline-citation-card @21,3631,230,32 lb="InlineCitationCard" tab
+       text @47,3639,194,16 t="InlineCitationCard"
+      link #nav:/chat-ai/source-stack @21,3665,230,32 lb="SourceStack" tab
+       text @47,3673,194,16 t="SourceStack"
+      link #nav:/chat-ai/prompt-grid @21,3699,230,32 lb="PromptGrid" tab
+       text @47,3707,194,16 t="PromptGrid"
+      link #nav:/chat-ai/prompt-suggestions @21,3733,230,32 lb="PromptSuggestions" tab
+       text @47,3741,194,16 t="PromptSuggestions"
+      link #nav:/chat-ai/model-selector @21,3767,230,32 lb="ModelSelector" tab
+       text @47,3775,194,16 t="ModelSelector"
+      link #nav:/chat-ai/context-meter @21,3801,230,32 lb="ContextMeter" tab
+       text @47,3809,194,16 t="ContextMeter"
+      link #nav:/chat-ai/token-usage-chart @21,3835,230,32 lb="TokenUsageChart" tab
+       text @47,3843,194,16 t="TokenUsageChart"
+      link #nav:/chat-ai/cost-waterfall @21,3869,230,32 lb="CostWaterfall" tab
+       text @47,3877,194,16 t="CostWaterfall"
+      link #nav:/chat-ai/voice-visualizer @21,3903,230,32 lb="VoiceVisualizer" tab
+       text @47,3911,194,16 t="VoiceVisualizer"
+      link #nav:/chat-ai/ai-mascot @21,3937,230,32 lb="AiMascot" tab
+       text @47,3945,194,16 t="AiMascot"
+      link #nav:/chat-ai/mascot-panel @21,3971,230,32 lb="MascotPanel" tab
+       text @47,3979,194,16 t="MascotPanel"
+      link #nav:/chat-ai/approval-card @21,4005,230,32 lb="ApprovalCard" tab
+       text @47,4013,194,16 t="ApprovalCard"
+      link #nav:/chat-ai/autonomy-dial @21,4039,230,32 lb="AutonomyDial" tab
+       text @47,4047,194,16 t="AutonomyDial"
+      link #nav:/chat-ai/agent-handoff-card @21,4073,230,32 lb="AgentHandoffCard" tab
+       text @47,4081,194,16 t="AgentHandoffCard"
+      link #nav:/chat-ai/agent-fleet @21,4107,230,32 lb="AgentFleet" tab
+       text @47,4115,194,16 t="AgentFleet"
+      link #nav:/chat-ai/coworker-queue @21,4141,230,32 lb="CoworkerQueue" tab
+       text @47,4149,194,16 t="CoworkerQueue"
+      link #nav:/chat-ai/checkpoint-bar @21,4175,230,32 lb="CheckpointBar" tab
+       text @47,4183,194,16 t="CheckpointBar"
+      link #nav:/chat-ai/plan-annotator @21,4209,230,32 lb="PlanAnnotator" tab
+       text @47,4217,194,16 t="PlanAnnotator"
+      link #nav:/chat-ai/guardrail-funnel @21,4243,230,32 lb="GuardrailFunnel" tab
+       text @47,4251,194,16 t="GuardrailFunnel"
+      link #nav:/chat-ai/mcp-catalog-card @21,4277,230,32 lb="McpCatalogCard" tab
+       text @47,4285,194,16 t="McpCatalogCard"
+      link #nav:/chat-ai/gen-ui-renderer @21,4311,230,32 lb="GenUiRenderer" tab
+       text @47,4319,194,16 t="GenUiRenderer"
+    button #nav:group:developer @21,4345,230,32 lb="Developer tools" tab
+     text @31,4353,188,16 t="Developer tools"
+     image @227,4354,14,14 deco
+    generic #nav:group:developer:wrap @21,4379,230,440
+     generic #nav:group:developer:body @21,4379,230,440
+      link #nav:/developer/code-block @21,4379,230,32 lb="CodeBlock" tab
+       text @47,4387,194,16 t="CodeBlock"
+      link #nav:/developer/code-editor @21,4413,230,32 lb="CodeEditor" tab
+       text @47,4421,194,16 t="CodeEditor"
+      link #nav:/developer/terminal @21,4447,230,32 lb="Terminal" tab
+       text @47,4455,194,16 t="Terminal"
+      link #nav:/developer/diff @21,4481,230,32 lb="Diff" tab
+       text @47,4489,194,16 t="Diff"
+      link #nav:/developer/diff-summary @21,4515,230,32 lb="DiffSummary" tab
+       text @47,4523,194,16 t="DiffSummary"
+      link #nav:/developer/json-viewer @21,4549,230,32 lb="JsonViewer" tab
+       text @47,4557,194,16 t="JsonViewer"
+      link #nav:/developer/log-viewer @21,4583,230,32 lb="LogViewer" tab
+       text @47,4591,194,16 t="LogViewer"
+      link #nav:/developer/trace-waterfall @21,4617,230,32 lb="TraceWaterfall" tab
+       text @47,4625,194,16 t="TraceWaterfall"
+      link #nav:/developer/test-results-panel @21,4651,230,32 lb="TestResultsPanel" tab
+       text @47,4659,194,16 t="TestResultsPanel"
+      link #nav:/developer/api-health-monitor @21,4685,230,32 lb="ApiHealthMonitor" tab
+       text @47,4693,194,16 t="ApiHealthMonitor"
+      link #nav:/developer/api-key-manager @21,4719,230,32 lb="ApiKeyManager" tab
+       text @47,4727,194,16 t="ApiKeyManager"
+      link #nav:/developer/mdx @21,4753,230,32 lb="MDX" tab
+       text @47,4761,194,16 t="MDX"
+      link #nav:/developer/schema @21,4787,230,32 lb="Schema" tab
+       text @47,4795,194,16 t="Schema"
+    button #nav:group:editors @21,4821,230,32 lb="Editors & maps" tab
+     text @31,4829,188,16 t="Editors & maps"
+     image @227,4830,14,14 deco
+    generic #nav:group:editors:wrap @21,4855,230,440
+     generic #nav:group:editors:body @21,4855,230,440
+      link #nav:/editors/rich-text-editor @21,4855,230,32 lb="RichTextEditor" tab
+       text @47,4863,194,16 t="RichTextEditor"
+      link #nav:/editors/note @21,4889,230,32 lb="Note" tab
+       text @47,4897,194,16 t="Note"
+      link #nav:/editors/canvas @21,4923,230,32 lb="Canvas" tab
+       text @47,4931,194,16 t="Canvas"
+      link #nav:/editors/zoom-pan @21,4957,230,32 lb="ZoomPan" tab
+       text @47,4965,194,16 t="ZoomPan"
+      link #nav:/editors/node-graph @21,4991,230,32 lb="NodeGraph" tab
+       text @47,4999,194,16 t="NodeGraph"
+      link #nav:/editors/schematic @21,5025,230,32 lb="Schematic" tab
+       text @47,5033,194,16 t="Schematic"
+      link #nav:/editors/scene @21,5059,230,32 lb="Scene" tab
+       text @47,5067,194,16 t="Scene"
+      link #nav:/editors/inspector @21,5093,230,32 lb="Inspector" tab
+       text @47,5101,194,16 t="Inspector"
+      link #nav:/editors/kanban-board @21,5127,230,32 lb="KanbanBoard" tab
+       text @47,5135,194,16 t="KanbanBoard"
+      link #nav:/editors/prototype-pin-stage @21,5161,230,32 lb="PrototypePinStage" tab
+       text @47,5169,194,16 t="PrototypePinStage"
+      link #nav:/editors/section-preview @21,5195,230,32 lb="SectionPreview" tab
+       text @47,5203,194,16 t="SectionPreview"
+      link #nav:/editors/map @21,5229,230,32 lb="Map" tab
+       text @47,5237,194,16 t="Map"
+      link #nav:/editors/geo-map @21,5263,230,32 lb="GeoMap" tab
+       text @47,5271,194,16 t="GeoMap"
+    button #nav:group:commerce @21,5297,230,32 lb="Commerce" tab
+     text @31,5305,188,16 t="Commerce"
+     image @227,5306,14,14 deco
+    generic #nav:group:commerce:wrap @21,5331,230,0
+    button #nav:group:page-sections @21,5333,230,32 lb="Page sections" tab
+     text @31,5341,188,16 t="Page sections"
+     image @227,5342,14,14 deco
+    generic #nav:group:page-sections:wrap @21,5367,230,0
+    button #nav:group:app-screens @21,5369,230,32 lb="App screens" tab
+     text @31,5377,188,16 t="App screens"
+     image @227,5378,14,14 deco
+    generic #nav:group:app-screens:wrap @21,5403,230,0
+    button #nav:group:devices @21,5405,230,32 lb="Devices" tab
+     text @31,5413,188,16 t="Devices"
+     image @227,5414,14,14 deco
+    generic #nav:group:devices:wrap @21,5439,230,0
+    button #nav:group:scrolling @21,5441,230,32 lb="Scrolling" tab
+     text @31,5449,188,16 t="Scrolling"
+     image @227,5450,14,14 deco
+    generic #nav:group:scrolling:wrap @21,5475,230,0
+    button #nav:group:motion @21,5477,230,32 lb="Motion & 3D" tab
+     text @31,5485,188,16 t="Motion & 3D"
+     image @227,5486,14,14 deco
+    generic #nav:group:motion:wrap @21,5511,230,0
+    button #nav:group:effects @21,5513,230,32 lb="Effects" tab
+     text @31,5521,188,16 t="Effects"
+     image @227,5522,14,14 deco
+    generic #nav:group:effects:wrap @21,5547,230,0
+    button #nav:group:engine @21,5549,230,32 lb="Engine" tab
+     text @31,5557,188,16 t="Engine"
+     image @227,5558,14,14 deco
+    generic #nav:group:engine:wrap @21,5583,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Chat & AI / ModelSelector"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,793
+    generic #page-model-selector @280,68,800,777
+     generic @280,68,800,92
+      heading @280,68,800,34 t="ModelSelector"
+      text @280,110,800,22 t="A choice of AI models with provider, context window and capability chips."
+      generic @280,140,800,20
+       generic @280,140,68.38,20
+        text @289,143.5,50.38,13 t="Chat & AI"
+       text @356.38,142,156.4,16 t="weft_kit::ModelSelector"
+     generic #model-selector-pick @280,184,800,465
+      generic @301,205,758,60
+       heading @301,205,758,22 t="Pick a model"
+       text @301,229,758,36 t="Each model shows its maker's mark on a neutral tile, the context window and capability chips; a model with no mark keeps a generic picture."
+      generic @301,277,758,303
+       generic @301,277,758,303
+        listbox #model-selector-main @301,277,758,277 lb="AI model selector"
+         generic @302,278,756,275
+          option #model-selector-main:m:opus @306,282,748,42 lb="Opus" foc tab
+           generic @316,291,24,24
+            generic @316,291,24,24
+             image @321,296,14,14 deco
+           generic @348,288,601.57,30
+            text @348,288,601.57,16 t="Opus"
+            text @348,305,601.57,13 t="Anthropic · Reasoning · Vision"
+           text @973.57,296.5,70.43,13 t="200K context"
+          option #model-selector-main:m:gpt @306,327,748,42 lb="GPT" tab
+           generic @316,336,24,24
+            generic @316,336,24,24
+             image @321,341,14,14 deco
+           generic @348,333,603.3,30
+            text @348,333,603.3,16 t="GPT"
+            text @348,350,603.3,13 t="OpenAI · Vision · Tools"
+           text @975.3,341.5,68.7,13 t="128K context"
+          option #model-selector-main:m:gemini @306,372,748,42 lb="Gemini Pro" tab
+           generic @316,381,24,24
+            generic @316,381,24,24
+             image @321,386,14,14 deco
+           generic @348,378,614.72,30
+            text @348,378,614.72,16 t="Gemini Pro"
+            text @348,395,614.72,13 t="Google · Long context"
+           text @986.72,386.5,57.28,13 t="1M context"
+          option #model-selector-main:m:mistral @306,417,748,42 lb="Mistral Large" tab
+           generic @316,426,24,24
+            generic @316,426,24,24
+             image @321,431,14,14 deco
+           generic @348,423,603.3,30
+            text @348,423,603.3,16 t="Mistral Large"
+            text @348,440,603.3,13 t="Mistral · Tools"
+           text @975.3,431.5,68.7,13 t="128K context"
+          option #model-selector-main:m:local @306,462,748,42 lb="Llama 8B" tab
+           generic @316,471,24,24
+            generic @316,471,24,24
+             image @321,476,14,14 deco
+           generic @348,468,615.17,30
+            text @348,468,615.17,16 t="Llama 8B"
+            text @348,485,615.17,13 t="Local · Offline"
+           text @987.17,476.5,56.83,13 t="8K context"
+          option #model-selector-main:m:custom @306,507,748,42 lb="House model" tab
+           generic @316,516,24,24
+            generic @316,516,24,24
+             image @321.5,521.5,13,13 deco
+           generic @348,513,608.59,30
+            text @348,513,608.59,16 t="House model"
+            text @348,530,608.59,13 t="Self-hosted · Private"
+           text @980.59,521.5,63.41,13 t="32K context"
+        text #model-selector-chosen @301,562,758,18 t="Model: opus"
+      generic #model-selector-pick:code @301,592,758,36
+       button #model-selector-pick:code:header @301,592,758,36 lb="Code" tab
+        image #model-selector-pick:code:header:chevron @313,603,14,14 deco
+        text @335,602,712,16 t="Code"
+       generic #model-selector-pick:code:wrap @301,628,758,0
+     generic #model-selector-menu @280,673,800,172
+      generic @301,694,758,42
+       heading @301,694,758,22 t="For a composer"
+       text @301,718,758,18 t="The model in use as a small button that opens the list; the arrows walk it and Escape closes it."
+      generic @301,748,758,28
+       generic #model-menu @301,748,758,28
+        button #model-menu:trigger @301,748,88.71,28 lb="Opus" tab
+         image @309,755,14,14 deco
+         text @329,754,32.71,16 t="Opus"
+         image @367.71,755,14,14 deco
+      generic #model-selector-menu:code @301,788,758,36
+       button #model-selector-menu:code:header @301,788,758,36 lb="Code" tab
+        image #model-selector-menu:code:header:chevron @313,799,14,14 deco
+        text @335,798,712,16 t="Code"
+       generic #model-selector-menu:code:wrap @301,824,758,0

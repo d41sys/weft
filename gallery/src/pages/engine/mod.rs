@@ -1,0 +1,535 @@
+//! The pages of Engine: a page for each thing the core can do by itself, drawn from theme tokens
+//! with the primitives of `weft` rather than with the components of the kit.
+
+mod accessibility;
+mod chords;
+mod chrome;
+mod files;
+mod icons;
+mod layout;
+mod long_list;
+mod markdown;
+mod media;
+mod motion;
+mod notes;
+mod parts;
+mod paths;
+mod rich;
+mod rtl;
+mod scrolling;
+mod selection;
+mod settings;
+mod spelling;
+mod streaming;
+mod surfaces;
+mod system;
+mod text_fields;
+mod typography;
+
+use weft::{
+    Act, Command, CredentialKind, Cx, El, FileChoice, Menu, MenuBar, NotificationResponse,
+    OpenTarget, Power, QuitReason, Role, Runtime, ScrollState, Shortcuts, Strings, col, text,
+};
+use weft_md::Markdown;
+
+use crate::App;
+
+/// What these pages keep: `App::engine`.
+pub struct State {
+    /// Shortcuts: what the click area last said.
+    pub taps: String,
+    /// Caret and marks: the caret and selection last read back from the field, and the text with
+    /// marks.
+    pub caret: Option<weft::FieldSelection>,
+    pub marked: String,
+    pub note_marks: Vec<weft::Mark>,
+    pub note_log: String,
+    /// Files: the pictures that are previewed across supported formats.
+    pub swatch: weft::Picture,
+    pub jpeg_sample: weft::Picture,
+    pub gif_sample: weft::Picture,
+    pub webp_sample: weft::Picture,
+    /// Decoded by the system (macOS only), so elsewhere its tile says it failed.
+    pub heic_sample: weft::Picture,
+    /// Motion: where the balls are, the rows of the list, and the app's own wish for less
+    /// movement (the system's reaches the view through `Cx`).
+    pub far: bool,
+    pub rows: Vec<u32>,
+    pub next_row: u32,
+    pub reduce: bool,
+    /// Motion: the dot breathes while the page waits for something.
+    pub busy: bool,
+    /// Motion: the ring and the tick are drawn.
+    pub drawn: bool,
+    /// Rich text: the address of the link last pressed.
+    pub link: Option<String>,
+    /// Scrolling: the lines of the log, and what the sideways strip last said it shows.
+    pub lines: u32,
+    pub strip: Option<ScrollState>,
+    /// Long list: how many rows, and the id of row 0 (it goes down as rows are added above).
+    pub list_count: usize,
+    pub list_origin: i64,
+    /// Markdown: the long document, and the link last followed (`link`).
+    pub markdown: Markdown<App>,
+    /// Markdown: the same short text in two styles.
+    pub styled: [Markdown<App>; 2],
+    /// Markdown: the same short text with the theme's prose tokens and with others.
+    pub prose: [Markdown<App>; 2],
+    /// Markdown: more languages, maths, diagrams and a long reply; and the link the pointer is
+    /// over.
+    pub tail: [Markdown<App>; 5],
+    pub hovered: Option<String>,
+    /// Streaming: the reply so far, and how many of its pieces have come.
+    pub stream: Markdown<App>,
+    pub sent: usize,
+    /// Selection: the bot's reply in a short conversation, and whether caret browsing is on.
+    pub chat: Markdown<App>,
+    pub caret_browsing: bool,
+    /// Caret and marks: what each holds.
+    pub name: String,
+    pub greeting: Option<String>,
+    pub short: String,
+    /// Spelling: what the checked fields hold.
+    pub note: String,
+    pub spell_line: String,
+    pub spell_vi: String,
+    /// Shortcuts: whether the grid is on, and what the window's chords and menus did last.
+    pub grid: bool,
+    pub last: String,
+    /// Shortcuts: what the list's own chords did last.
+    pub scoped_last: String,
+    /// Files: the second window, and what the system-wide hot key said (`None` when none was
+    /// registered) with how many times it was pressed.
+    pub notes: weft::Window<notes::Notes>,
+    pub hotkey: Option<String>,
+    pub hotkey_presses: u32,
+    /// Files: what a panel answered last, and what the typed drop zone was last given.
+    pub chosen: String,
+    pub typed: String,
+    /// Files: what the picture view says it is at.
+    pub zoomed: String,
+    /// Right to left: the field with Arabic in it, whether the window was turned around, and
+    /// the count the plural phrase is read for.
+    pub arabic_field: String,
+    /// Rich text: the field with Vietnamese letters whose marks are apart.
+    pub marks_field: String,
+    /// The language the Right to left page chose for the window: `en`, `vi` or `ar`.
+    pub language: &'static str,
+    pub files: i32,
+    /// Files: what the last notification response said, and what the person allowed.
+    pub inbox: String,
+    pub permission: String,
+    /// Files: the secret being typed, and what the store last answered.
+    pub secret_field: String,
+    pub secret_note: String,
+    /// Files: unsaved work, what refused a close or a quit last, what the app was opened with,
+    /// the last sleep or wake, whether it starts at login, and what the Dock menu did.
+    pub unsaved: bool,
+    pub lifecycle_note: String,
+    pub opened: Vec<String>,
+    pub power_note: String,
+    pub login: bool,
+    pub dock_note: String,
+    /// Accessibility: the controls, the field and the announcements on the demo page.
+    pub a11y: accessibility::Accessibility,
+    /// Files: the chrome window.
+    pub chrome: weft::Window<chrome::Chrome>,
+    /// Captions and microphone: the clip, which is bundled with the gallery, and what the last
+    /// recording said.
+    pub clip: weft::Video,
+    pub mic_note: String,
+}
+
+/// What a link in a document does: the page says which it was.
+fn follow(s: &mut App, _: &mut Act, url: &str) {
+    s.engine.link = Some(url.to_string());
+}
+
+impl Default for State {
+    fn default() -> State {
+        State {
+            taps: "Nothing clicked yet.".into(),
+            caret: None,
+            marked: "Ask {user:7} about the docs, and see the report.".into(),
+            note_marks: vec![
+                weft::Mark::new(4..12, "mention", "7")
+                    .concealing("@Ada Lovelace")
+                    .named("Ada Lovelace"),
+                weft::Mark::link(23..27, "https://example.org/docs"),
+            ],
+            note_log: "Nothing pressed yet.".into(),
+            swatch: weft::Picture::from_bytes(
+                include_bytes!("../../../assets/swatch.png").to_vec(),
+            ),
+            jpeg_sample: weft::Picture::from_bytes(
+                include_bytes!("../../../assets/swatch.jpg").to_vec(),
+            ),
+            gif_sample: weft::Picture::from_bytes(
+                include_bytes!("../../../assets/swatch.gif").to_vec(),
+            ),
+            webp_sample: weft::Picture::from_bytes(
+                include_bytes!("../../../assets/swatch.webp").to_vec(),
+            ),
+            heic_sample: weft::Picture::from_bytes(
+                include_bytes!("../../../assets/swatch.heic").to_vec(),
+            ),
+            far: false,
+            rows: vec![1, 2, 3],
+            next_row: 4,
+            reduce: false,
+            busy: false,
+            drawn: false,
+            link: None,
+            lines: 18,
+            strip: None,
+            list_count: 10_000,
+            list_origin: 0,
+            markdown: {
+                let mut doc = Markdown::new().key("doc").on_link(follow);
+                doc.set(markdown::SAMPLE);
+                doc
+            },
+            styled: [
+                {
+                    let mut md = Markdown::new().key("plain").on_link(follow);
+                    md.set(markdown::STYLED);
+                    md
+                },
+                {
+                    let mut md = Markdown::new()
+                        .key("soft")
+                        .on_link(follow)
+                        .style(markdown::SOFT);
+                    md.set(markdown::STYLED);
+                    md
+                },
+            ],
+            prose: [
+                {
+                    let mut md = Markdown::new().key("prose-default").on_link(follow);
+                    md.set(markdown::PROSE);
+                    md
+                },
+                {
+                    let mut md = Markdown::new()
+                        .key("prose-set")
+                        .on_link(follow)
+                        .prose(markdown::spaced_prose());
+                    md.set(markdown::PROSE);
+                    md
+                },
+            ],
+            tail: [
+                {
+                    let mut md = Markdown::new().key("langs").on_link(follow);
+                    md.set(markdown::LANGUAGES[0]);
+                    md
+                },
+                {
+                    let mut md = Markdown::new().key("maths").on_link(follow);
+                    md.set(markdown::MATHS);
+                    md
+                },
+                {
+                    let mut md = Markdown::new().key("diagrams").on_link(follow);
+                    md.set(markdown::DIAGRAMS);
+                    md
+                },
+                {
+                    let mut md = Markdown::new()
+                        .key("long")
+                        .on_link(follow)
+                        .readable_width(520.0)
+                        .soft_breaks(true)
+                        .on_link_hover(|s: &mut App, _, over| {
+                            s.engine.hovered = over.map(|l| l.url.to_string());
+                        })
+                        .on_task(|s: &mut App, _, task| s.engine.tail[3].toggle_task(&task));
+                    md.set(markdown::LONG);
+                    md
+                },
+                {
+                    let mut md = Markdown::new().key("langs2").on_link(follow);
+                    md.set(markdown::LANGUAGES[1]);
+                    md
+                },
+            ],
+            hovered: None,
+            stream: Markdown::new().key("reply").reveal(true).on_link(follow),
+            sent: 0,
+            chat: {
+                let mut reply = Markdown::new().key("chat").on_link(follow);
+                reply.set(selection::CHAT_REPLY);
+                reply
+            },
+            caret_browsing: false,
+            name: String::new(),
+            greeting: None,
+            short: String::new(),
+            note: "Teh quick brown fox jumpd over the lazy dog.".to_string(),
+            spell_line: "Plese check this".to_string(),
+            spell_vi: "Xin chào, tiêng Việt".to_string(),
+            grid: false,
+            last: String::new(),
+            scoped_last: String::new(),
+            notes: notes::window(),
+            hotkey: None,
+            hotkey_presses: 0,
+            chosen: String::new(),
+            typed: String::new(),
+            zoomed: "Zoom 100%".into(),
+            arabic_field: "مرحبا بالعالم, hello world 123".into(),
+            marks_field: "Tie\u{302}\u{301}ng Vie\u{323}\u{302}t".into(),
+            language: "en",
+            files: 1,
+            inbox: "No notification answered yet".into(),
+            permission: "not asked".into(),
+            secret_field: String::new(),
+            secret_note: "Nothing kept yet".into(),
+            unsaved: false,
+            lifecycle_note: "Nothing refused yet".into(),
+            opened: Vec::new(),
+            power_note: "No sleep or wake yet".into(),
+            login: false,
+            dock_note: "Dock menu: New Note".into(),
+            a11y: accessibility::Accessibility::default(),
+            chrome: chrome::window(),
+            clip: weft::Video::from_bytes(
+                include_bytes!("../../../assets/sample.mp4").to_vec(),
+                "mp4",
+            )
+            .captions("Tiếng Việt", "vi", media::VIETNAMESE_CAPTIONS),
+            mic_note: "Nothing recorded yet".into(),
+        }
+    }
+}
+
+/// The page of the entry `id`, or `None` if `id` is not one of this directory's entries.
+pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
+    let t = cx.theme();
+    let c = &t.colors;
+    let entry = crate::catalog::find(id)?;
+    let body = match id {
+        "engine-layout" => layout::layout(t),
+        "engine-text" => typography::typography(cx),
+        "engine-surfaces" => surfaces::surfaces(t),
+        "engine-motion" => motion::motion(s, cx),
+        "engine-scrolling" => scrolling::scrolling(s, cx),
+        "engine-long" => long_list::long_list(s, cx),
+        "engine-icons" => icons::icons(t),
+        "engine-rich" => rich::rich_text(s, cx),
+        "engine-markdown" => markdown::markdown(s, cx),
+        "engine-streaming" => streaming::streaming(s, cx),
+        "engine-selection" => selection::selection(s, cx),
+        "engine-fields" => text_fields::text_fields(s, cx),
+        "engine-spelling" => spelling::spelling(s, t),
+        "engine-files" => files::files(s, cx),
+        "engine-shortcuts" => chords::shortcuts(s, cx),
+        "engine-media" => media::media(s, cx),
+        "engine-rtl" => rtl::rtl(s, cx),
+        "engine-accessibility" => accessibility::accessibility(s, cx),
+        "engine-settings" => settings::settings(cx),
+        _ => return None,
+    };
+    let page = col()
+        .key(format!("page-{id}"))
+        .w_full()
+        .gap(t.spacing.s4)
+        .child(
+            col()
+                .child(
+                    text(entry.title)
+                        .role(Role::Heading)
+                        .font_size(t.text.xl.size)
+                        .weight(t.text.weight.bold)
+                        .color(c.text_strong),
+                )
+                .child(
+                    text(entry.summary)
+                        .font_size(t.text.md.size)
+                        .color(c.text_muted),
+                ),
+        )
+        .child(body);
+    Some(if fills(id) {
+        page.grow(1.0).min_h(0.0)
+    } else {
+        page
+    })
+}
+
+/// Whether the page `id` takes the height of the window and scrolls inside itself, rather than
+/// being as tall as what it holds.
+pub fn fills(id: &str) -> bool {
+    matches!(
+        id,
+        "engine-scrolling" | "engine-long" | "engine-accessibility"
+    )
+}
+
+/// The menu bar: the app's own items sit among the ones the system has, and the check mark on
+/// Grid follows the state.
+fn menu_bar(s: &App) -> MenuBar<App> {
+    MenuBar::new("weft gallery")
+        .menu(Menu::app(
+            "weft gallery",
+            [Command::new("Settings…").shortcut("settings").into()],
+        ))
+        .menu(Menu::file(
+            &Strings::new(),
+            [
+                Command::new("New").shortcut("new").into(),
+                Command::new("Open…").shortcut("open").into(),
+                Command::new("Notes Window").shortcut("notes").into(),
+            ],
+        ))
+        .menu(Menu::edit(&Strings::new()))
+        .menu(Menu::view(
+            &Strings::new(),
+            [Command::new("Grid")
+                .shortcut("grid")
+                .checked(s.engine.grid)
+                .into()],
+        ))
+        .menu(Menu::window(&Strings::new(), []))
+}
+
+/// Adds the window's shortcuts, which the menus show.
+pub fn shortcuts(keys: Shortcuts<App>) -> Shortcuts<App> {
+    let say = |what: &'static str| move |s: &mut App, _: &mut Act| s.engine.last = what.to_string();
+    keys.bind("mod+n", "new", say("New"))
+        .bind("mod+o", "open", say("Open"))
+        .bind("mod+,", "settings", say("Settings"))
+        .bind("mod+shift+n", "notes", |s: &mut App, a: &mut Act| {
+            a.open_window(&s.engine.notes);
+        })
+        .bind("mod+g", "grid", |s: &mut App, _: &mut Act| {
+            s.engine.grid = !s.engine.grid;
+            s.engine.last = "Grid".to_string();
+        })
+}
+
+/// The menus, the words of the pages, and where the answers of the system go. The links the app
+/// is opened with and the answers of the file panels are shared with the rest of the gallery:
+/// see `opened` and `file_chosen`.
+pub fn setup(rt: &mut Runtime<App>) {
+    rt.set_menu_bar(menu_bar);
+    rt.set_dock_menu(dock_menu);
+    system(rt);
+    rt.set_catalogs(rtl::catalogs());
+    rt.on_recording(|s: &mut App, _, ev| {
+        s.engine.mic_note = match ev {
+            weft::RecordingEvent::Permission(p) => format!("Microphone: {p:?}"),
+            weft::RecordingEvent::Started => "Recording".to_string(),
+            weft::RecordingEvent::Finished(r) => format!(
+                "Recorded {} ({}, {} KB)",
+                weft::format_time(r.duration),
+                r.extension,
+                r.data.len().div_ceil(1024)
+            ),
+            weft::RecordingEvent::Failed(e) => format!("Not recorded: {e}"),
+        };
+    });
+}
+
+/// Says what a file panel of these pages answered.
+pub fn file_chosen(s: &mut App, choice: &FileChoice) {
+    s.engine.chosen = match choice.paths.first() {
+        Some(path) => format!(
+            "{}: {}",
+            choice.tag,
+            path.file_name().unwrap_or_default().to_string_lossy()
+        ),
+        None => format!("{}: cancelled", choice.tag),
+    };
+}
+
+/// Lists a link or a file the app was opened with.
+pub fn opened(s: &mut App, target: &OpenTarget) {
+    s.engine.opened.push(match target {
+        OpenTarget::Url(url) => url.clone(),
+        OpenTarget::File(path) => path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned(),
+    });
+}
+
+/// The items of the Dock menu, above the list of the app's windows.
+fn dock_menu(_: &App) -> Menu<App> {
+    Menu::new("Dock")
+        .command(Command::new("New Note").action(|s: &mut App, a: &mut Act| {
+            s.engine.dock_note = "Dock menu: New Note chosen".into();
+            a.open_window(&s.engine.notes);
+        }))
+        .separator()
+        .windows()
+}
+
+/// What the system tells the app about itself: notifications, secrets, a close
+/// or a quit, sleep and wake, and the window's own state.
+fn system(rt: &mut Runtime<App>) {
+    rt.set_app_id("dev.weft.gallery");
+    rt.on_notification_event(|s: &mut App, _, e| {
+        s.engine.inbox = match &e.response {
+            NotificationResponse::Click => format!("Clicked: {} ({})", e.id, e.payload),
+            NotificationResponse::Button(b) => format!("Button {b}: {} ({})", e.id, e.payload),
+            NotificationResponse::Reply(text) => {
+                format!("Answered {} with {} characters", e.id, text.chars().count())
+            }
+            NotificationResponse::Dismiss => format!("Dismissed: {}", e.id),
+        };
+    });
+    rt.on_notification_permission(|s: &mut App, _, p| {
+        s.engine.permission = format!("{p:?}").to_lowercase();
+    });
+    rt.on_credential(|s: &mut App, _, answer| {
+        // The note says what happened, never the secret itself.
+        s.engine.secret_note = match (&answer.result, answer.kind) {
+            (Ok(Some(secret)), _) => {
+                format!("Read back {} characters", secret.expose().chars().count())
+            }
+            (Ok(None), CredentialKind::Delete) => "Forgotten".into(),
+            (Ok(None), _) => "Kept".into(),
+            (Err(e), _) => e.to_string(),
+        };
+    });
+    rt.on_close_request(|s: &mut App, _| {
+        if s.engine.unsaved {
+            s.engine.lifecycle_note = "The window was kept open: there is unsaved work".into();
+        }
+        !s.engine.unsaved
+    });
+    rt.on_quit(|s: &mut App, _, why| {
+        // A person who quits is asked; a logout or a shutdown is not to be held up.
+        let keep = s.engine.unsaved && why == QuitReason::User;
+        s.engine.lifecycle_note = if keep {
+            "Quit refused: there is unsaved work".into()
+        } else {
+            format!("Quitting: {why:?}")
+        };
+        !keep
+    });
+    rt.on_power(|s: &mut App, _, p| {
+        s.engine.power_note = match p {
+            Power::Sleep => "The machine went to sleep".into(),
+            Power::Wake => "The machine woke".into(),
+        };
+    });
+}
+
+/// The chord that opens the notes window from any program.
+const HOTKEY: &str = "ctrl+alt+cmd+g";
+
+/// Registers it, and says in the state how that went.
+pub fn hotkey(rt: &mut Runtime<App>) {
+    let said = match rt.register_hotkey(HOTKEY, |s: &mut App, a: &mut Act| {
+        s.engine.hotkey_presses += 1;
+        a.open_window(&s.engine.notes);
+    }) {
+        Ok(_) => Some("Ctrl+Alt+Cmd+G".to_string()),
+        Err(_) => None,
+    };
+    rt.update(move |s, _| s.engine.hotkey = said);
+}

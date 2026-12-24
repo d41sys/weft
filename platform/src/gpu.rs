@@ -571,6 +571,7 @@ impl Surf {
             ms: started.elapsed().as_secs_f32() * 1e3,
             gpu: self.renderer.usage(),
             gpu_timing,
+            input_ms: None,
         })
     }
 }

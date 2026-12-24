@@ -1,0 +1,217 @@
+generic @0,0,1140,1548
+ generic @12,12,248,1524
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="334 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,1394 sc=0,0,0,0 end
+   navigation #nav @21,133,230,1290 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,0
+    button #nav:group:modules @21,673,230,32 lb="Modules" tab
+     text @31,681,188,16 t="Modules"
+     image @227,682,14,14 deco
+    generic #nav:group:modules:wrap @21,707,230,0
+    button #nav:group:blocks @21,709,230,32 lb="Blocks" tab
+     text @31,717,188,16 t="Blocks"
+     image @227,718,14,14 deco
+    generic #nav:group:blocks:wrap @21,743,230,0
+    button #nav:group:engine @21,745,230,32 lb="Engine" tab
+     text @31,753,188,16 t="Engine"
+     image @227,754,14,14 deco
+    generic #nav:group:engine:wrap @21,779,230,644
+     generic #nav:group:engine:body @21,779,230,644
+      link #nav:/engine/engine-layout @21,779,230,32 lb="Layout" tab
+       text @47,787,194,16 t="Layout"
+      link #nav:/engine/engine-text @21,813,230,32 lb="Text" tab
+       text @47,821,194,16 t="Text"
+      link #nav:/engine/engine-surfaces @21,847,230,32 lb="Surfaces" tab
+       text @47,855,194,16 t="Surfaces"
+      link #nav:/engine/engine-motion @21,881,230,32 lb="Motion" tab
+       text @47,889,194,16 t="Motion"
+      link #nav:/engine/engine-scrolling @21,915,230,32 lb="Scrolling" tab
+       text @47,923,194,16 t="Scrolling"
+      link #nav:/engine/engine-long @21,949,230,32 lb="Long list" tab
+       text @47,957,194,16 t="Long list"
+      link #nav:/engine/engine-icons @21,983,230,32 lb="Icon colours and paths" tab
+       text @47,991,194,16 t="Icon colours and paths"
+      link #nav:/engine/engine-rich @21,1017,230,32 lb="Rich text" tab
+       text @47,1025,194,16 t="Rich text"
+      link #nav:/engine/engine-markdown @21,1051,230,32 lb="Markdown" tab
+       text @47,1059,194,16 t="Markdown"
+      link #nav:/engine/engine-streaming @21,1085,230,32 lb="Streaming" tab
+       text @47,1093,194,16 t="Streaming"
+      link #nav:/engine/engine-selection @21,1119,230,32 lb="Selection" tab
+       text @47,1127,194,16 t="Selection"
+      link #nav:/engine/engine-fields @21,1153,230,32 lb="Caret and marks" tab
+       text @47,1161,194,16 t="Caret and marks"
+      link #nav:/engine/engine-spelling @21,1187,230,32 lb="Spelling" tab
+       text @47,1195,194,16 t="Spelling"
+      link #nav:/engine/engine-files @21,1221,230,32 lb="Files" tab
+       text @47,1229,194,16 t="Files"
+      link #nav:/engine/engine-shortcuts @21,1255,230,32 lb="Shortcuts" tab
+       text @47,1263,194,16 t="Shortcuts"
+      link #nav:/engine/engine-media @21,1289,230,32 lb="Captions and microphone" tab
+       text @47,1297,194,16 t="Captions and microphone"
+      link #nav:/engine/engine-rtl @21,1323,230,32 lb="Right to left" tab
+       text @47,1331,194,16 t="Right to left"
+      link #nav:/engine/engine-accessibility @21,1357,230,32 lb="Accessibility" tab
+       text @47,1365,194,16 t="Accessibility"
+      link #nav:/engine/engine-settings @21,1391,230,32 lb="System settings" tab
+       text @47,1399,194,16 t="System settings"
+ generic #content @272,12,856,1524
+  generic #top-bar @272,12,856,36
+   text #top-bar-title @272,21,710,18 t="Engine / Motion"
+   radiogroup #theme @990,14,94,32 lb="Appearance"
+    radio #theme:0 @994,18,28,24 lb="Light" ck=false tab
+     image @1002,24,12,12 deco
+    radio #theme:1 @1023,18,28,24 lb="Dark" ck=false tab
+     image @1031,24,12,12 deco
+    radio #theme:2 @1052,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1052,18,28,24
+     image @1060,24,12,12 deco
+   button #style-toggle @1092,12,36,36 lb="Style" ck=false tab
+    image @1102,22,16,16 deco
+  generic #content-scroll @272,60,856,1476 sc=0,0,0,0 end
+   generic #content-top @272,60,856,0
+   generic @272,60,856,814
+    generic #page-engine-motion @280,68,840,798
+     generic @280,68,840,50
+      heading @280,68,840,31 t="Motion"
+      text @280,99,840,19 t="Easing against springs, a dot that breathes, a list item that comes and goes, reduced motion."
+     generic @280,134,840,732
+      generic @280,134,484,732
+       generic @280,134,484,269
+        heading @297,151,450,19 t="Easing and springs"
+        generic @297,182,450,204
+         generic @297,182,450,44
+          text @297,197,104,14 t="ease 0.35 s"
+          generic @413,182,334,44
+           generic #ball-ease @420,188,32,32
+         generic @297,238,450,44
+          text @297,253,104,14 t="spring gentle"
+          generic @413,238,334,44
+           generic #ball-gentle @420,244,32,32
+         generic @297,294,450,44
+          text @297,309,104,14 t="spring bouncy"
+          generic @413,294,334,44
+           generic #ball-bouncy @420,300,32,32
+         generic @297,350,450,36
+          button #move @297,350,66.33,36 lb="Move" tab
+           text @313,360,34.33,16 t="Move"
+          text @375.33,352,371.67,32 t="An ease takes a time and stops; a spring has no time, only a pull."
+       generic @280,419,484,113
+        heading @297,436,450,19 t="A motion that repeats"
+        generic @297,467,450,48
+         generic @297,467,48,48
+          generic #dot @310.58,480.58,20.84,20.84
+         button #think @361,473,60.58,36 lb="Stop" tab
+          text @377,483,28.58,16 t="Stop"
+         generic @437.58,475,309.42,32
+          text @437.58,475,309.42,32 t="Out and back for as long as the page waits; the system's wish for less motion stops it where it is."
+       generic @280,548,484,141
+        heading @297,565,450,19 t="Reduced motion"
+        generic @297,596,450,76
+         generic @297,596,450,20
+          switch #reduce @297,596,36,20 lb="Reduce motion" ck=false tab
+           generic @297,596,36,20
+            generic #reduce:pre @300,606,0,0
+            generic #reduce:knob @300,599,14,14
+            generic #reduce:post @314,606,16,0
+          text @345,596.5,106.3,19 t="Reduce motion"
+         text #motion-state @297,628,450,16 t="Full: things ease and spring to where they are going."
+         text @297,656,450,16 t="The system has no wish for less motion."
+       generic @280,705,484,161
+        heading @297,722,450,19 t="Trim"
+        generic @297,753,450,96
+         generic @297,769,64,64
+          image #trim-ring @297,769,64,64 deco trim_end=0.75 trim_start=0
+         generic @377,769,64,64
+          image #trim-tick @377,769,64,64 deco trim_end=1 trim_start=0
+         button #trim-draw @457,783,66.83,36 lb="Erase" tab
+          text @473,793,34.83,16 t="Erase"
+         generic @539.83,753,207.17,96
+          text @539.83,753,207.17,96 t="trim(start, end) draws a part of the line's length. With animate the two move to their new values: the ring is a circle whose end is the progress, and the tick draws itself from nothing."
+      generic @780,134,340,365
+       generic @780,134,340,365
+        heading @797,151,306,19 t="A list item that comes and goes"
+        generic @797,182,306,300
+         list #list @797,182,306,252 lb="Items"
+          listitem #item-1 @797,182,306,44 lb="Item 1"
+           text @810,194.5,41.21,19 t="Item 1"
+           button #remove-1 @1008.11,188,81.89,32 lb="Remove" tab
+            text @1024.11,196,49.89,16 t="Remove"
+          listitem #item-4 @797,234,306,44 lb="Item 4"
+           text @810,246.5,44.8,19 t="Item 4"
+           button #remove-4 @1008.11,240,81.89,32 lb="Remove" tab
+            text @1024.11,248,49.89,16 t="Remove"
+          listitem #item-5 @797,286,306,44 lb="Item 5"
+           text @810,298.5,44.01,19 t="Item 5"
+           button #remove-5 @1008.11,292,81.89,32 lb="Remove" tab
+            text @1024.11,300,49.89,16 t="Remove"
+         generic @797,446,306,36
+          button #add @797,446,106.08,36 lb="Add an item" tab
+           text @813,456,74.08,16 t="Add an item"
+          text @915.08,457,30.17,14 t="3 of 5"

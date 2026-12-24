@@ -11,9 +11,9 @@ use std::collections::HashMap;
 use weft_base::Rect;
 
 use super::RuntimeCore;
-use crate::act::Act;
+use crate::act::{Act, Later};
 use crate::cx::PhaseAsk;
-use crate::el::Interval;
+use crate::el::{Interval, Key};
 use crate::keep::{Node, NodeId};
 use crate::motion::Held;
 use crate::paint::carried_around;
@@ -21,6 +21,27 @@ use crate::paint::carried_around;
 /// The least width and height a node is judged by when it is found whether it can be seen, in
 /// px: one with no area is where it is all the same.
 const MIN_SIDE: f32 = 1.0;
+
+/// What `Act::after` asked for, and when on the runtime's clock it is due.
+pub(super) struct Delay {
+    due: f64,
+    /// Counts what was asked for, so that what is asked for while others run waits its turn.
+    seq: u64,
+    later: Later,
+}
+
+impl Delay {
+    /// Puts off what was asked for after the `asked`th by the time of the step it was asked in.
+    pub(super) fn put_off(&mut self, asked: u64, seconds: f32) {
+        if self.seq > asked {
+            self.due += f64::from(seconds);
+        }
+    }
+
+    pub(super) fn is(&self, name: &Key) -> bool {
+        self.later.name == *name
+    }
+}
 
 /// The step a clock that steps every `period` seconds is at.
 fn step_of(clock: f64, period: f32) -> u64 {
@@ -39,9 +60,16 @@ pub(super) fn held(hidden: bool, unseen: bool) -> Held {
     }
 }
 
+/// Whether the node is a `shader` or a `mesh` whose time runs, or has an `effect` whose does.
+fn plays(n: &Node) -> bool {
+    n.props.drawn.as_ref().is_some_and(|d| d.plays)
+        || n.props.effect.as_ref().is_some_and(|e| e.plays)
+}
+
 /// Whether what is on the node only moves what is drawn, and so waits while it cannot be seen.
 fn only_drawn(n: &Node) -> bool {
     n.props.phased.is_some()
+        || plays(n)
         || n.props.interval.as_ref().is_some_and(|t| t.seen_only)
         || n.anim.as_ref().is_some_and(|a| a.plays_forever())
 }
@@ -60,11 +88,42 @@ impl RuntimeCore {
     /// Whether a motion is still to be played, with what is held held.
     pub(super) fn any_moving(&self) -> bool {
         let hidden = self.hidden;
-        self.nodes.iter().any(|n| {
-            n.anim
-                .as_ref()
-                .is_some_and(|a| a.moving(held(hidden, n.unseen)))
-        })
+        self.glowing
+            || self.nodes.iter().any(|n| {
+                n.anim
+                    .as_ref()
+                    .is_some_and(|a| a.moving(held(hidden, n.unseen)))
+            })
+    }
+
+    /// Whether a `shader` or a `mesh` that can be seen plays.
+    pub(super) fn drawings_playing(&self) -> bool {
+        !self.reduced && !self.hidden && !self.drawings.is_empty()
+    }
+
+    /// Plays them `seconds` on. The view does not run for it.
+    pub(super) fn advance_drawings(&mut self, seconds: f32) {
+        if !self.drawings_playing() {
+            return;
+        }
+        for at in 0..self.drawings.len() {
+            let i = self.drawings[at];
+            if let Some(n) = self.nodes.get_mut(i) {
+                n.played += f64::from(seconds);
+                crate::keep::invalidate_paint(&mut self.nodes, i);
+            }
+        }
+        self.list = None;
+    }
+
+    /// Takes them back to the start, where reduced motion holds them.
+    pub(super) fn rewind_drawings(&mut self) {
+        for i in 0..self.nodes.len() {
+            if self.nodes[i].played != 0.0 {
+                self.nodes[i].played = 0.0;
+                crate::keep::invalidate_paint(&mut self.nodes, i);
+            }
+        }
     }
 
     /// Finds again which nodes with something that only moves what is drawn can be seen, after
@@ -73,6 +132,7 @@ impl RuntimeCore {
     /// drawn from it was out of sight makes the view run again.
     pub(super) fn see(&mut self) {
         let mut came = false;
+        self.drawings.clear();
         // For each ask, of the view or of a row, by its id: whether an element is drawn from
         // it, and whether one that is can be seen.
         let mut drawn: HashMap<u64, (bool, bool)> = self
@@ -87,6 +147,9 @@ impl RuntimeCore {
             let n = &mut self.nodes[i];
             came |= n.unseen && !unseen;
             n.unseen = unseen;
+            if !unseen && plays(n) {
+                self.drawings.push(i);
+            }
             // A node kept from an earlier run (`memo`) can carry the id of an ask that is gone.
             if let Some(d) = n.props.phased.and_then(|id| drawn.get_mut(&id)) {
                 *d = (true, d.1 || !unseen);
@@ -225,6 +288,52 @@ impl RuntimeCore {
             }
             self.apply(act);
         }
+        self.run_delays();
+    }
+
+    /// Keeps what `Act::after` asked for, in place of what waited under its name.
+    pub(super) fn delay(&mut self, later: Later) {
+        self.delays.retain(|d| !d.is(&later.name));
+        let seconds = if later.seconds.is_finite() {
+            later.seconds.max(0.0)
+        } else {
+            0.0
+        };
+        // A frame is asked for even when the handler changed nothing on screen: the host starts
+        // to count time at it, so what it slept before now is not taken for a part of the wait.
+        self.list = None;
+        self.delays_asked += 1;
+        self.delays.push(Delay {
+            due: self.clock + f64::from(seconds),
+            seq: self.delays_asked,
+            later,
+        });
+    }
+
+    /// Runs what has waited long enough, the longest due first. What one of them asks for waits
+    /// for the next step of the clock, however short its wait, and takes the place of one under
+    /// its name that is due now.
+    fn run_delays(&mut self) {
+        let (clock, last) = (self.clock, self.delays_asked);
+        loop {
+            let ripe = |d: &Delay| d.due <= clock && d.seq <= last;
+            let next = (0..self.delays.len())
+                .filter(|&i| ripe(&self.delays[i]))
+                .min_by(|&a, &b| {
+                    let at = |i: usize| (self.delays[i].due, self.delays[i].seq);
+                    at(a).0.total_cmp(&at(b).0).then(at(a).1.cmp(&at(b).1))
+                });
+            let Some(i) = next else {
+                return;
+            };
+            let run = self.delays.remove(i).later.run;
+            let mut act = Act::new();
+            run(&mut *self.state, &mut act);
+            if !act.take_kept() {
+                self.state_changed();
+            }
+            self.apply(act);
+        }
     }
 
     /// Seconds until the next timer is due or the next step of a `Cx::phase` begins; `None`
@@ -243,6 +352,9 @@ impl RuntimeCore {
                 clock
             });
             note((last + f64::from(t.seconds) - clock).max(0.0));
+        }
+        for d in &self.delays {
+            note((d.due - clock).max(0.0));
         }
         let rows = self.row_asks.iter().map(|r| &r.ask);
         for a in self.phase_asks.iter().chain(rows).filter(|a| !a.held) {

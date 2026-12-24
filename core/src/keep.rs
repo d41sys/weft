@@ -4,20 +4,22 @@
 
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
 use std::sync::Arc;
 
-use weft_base::{Direction, Rect, Transform};
+use weft_base::{Direction, Projective, Rect};
 use weft_gfx::Cmd;
 use weft_text::TextLayout;
 
 use crate::el::{Edges, Key, Props, RawEl};
 use crate::field::{self, FieldState};
 use crate::list::ListState;
-use crate::motion::{self, Anim, Grow};
+use crate::motion::{self, Anim, Glow, Grow};
 use crate::overlay::OverlayAt;
 use crate::rich::{self, Mark};
 use crate::scroll::Scroll;
 use crate::shaping::{Stats, TextCache};
+use crate::theme::Theme;
 
 /// A name for a node that is the same for as long as the node is kept.
 pub(crate) type NodeId = u64;
@@ -55,10 +57,29 @@ pub(crate) fn invalidate_paint(nodes: &mut [Node], mut i: usize) {
     }
 }
 
+/// A node of the kept tree. The tree is made anew when the view has run, of the nodes it had and
+/// the new ones, so a node is a box: one that is as it was costs a pointer to move, and not its
+/// thousands of bytes.
+pub(crate) struct Node(Box<NodeState>);
+
+impl std::ops::Deref for Node {
+    type Target = NodeState;
+
+    fn deref(&self) -> &NodeState {
+        &self.0
+    }
+}
+
+impl std::ops::DerefMut for Node {
+    fn deref_mut(&mut self) -> &mut NodeState {
+        &mut self.0
+    }
+}
+
 /// One element after the view ran: its props, its place and its shaped text.
-pub(crate) struct Node {
+pub(crate) struct NodeState {
     pub id: NodeId,
-    pub props: Props,
+    pub props: Box<Props>,
     /// Index of the parent in the node list; `None` for the root.
     pub parent: Option<usize>,
     pub children: Vec<usize>,
@@ -89,10 +110,17 @@ pub(crate) struct Node {
     /// The node is an item of a hover group: it shows its hover fill when it is `lit`, not
     /// whenever the pointer is over it.
     pub grouped: bool,
+    /// The light of the item's hover group is on its way here (`Glow`), and is drawn in place of
+    /// the item's hover fill.
+    pub aglow: bool,
+    /// For a hover group: the item that had its light when the motions were last aimed.
+    pub lit_was: Option<NodeId>,
+    /// The light that slides between items in this node, drawn under its children.
+    pub glow: Option<Box<Glow>>,
     /// The version of the `memo` that built this subtree.
     pub memo_version: Option<u64>,
     /// What moves on this node, made when the node first has something that moves.
-    pub anim: Option<Anim>,
+    pub anim: Option<Box<Anim>>,
     /// The height the element has in the layout while it eases (`ease_height`).
     pub ease: Option<Box<Grow>>,
     /// The width the element has in the layout while it eases (`ease_width`).
@@ -100,6 +128,8 @@ pub(crate) struct Node {
     /// The node came in new (not in the first frame, unless its `enter` loops for ever) and
     /// has an `enter` to play.
     pub entering: bool,
+    /// The view asked for a shake that is not begun.
+    pub shaken: bool,
     /// The view no longer has this node; it stays, drawn and out of reach, while its `exit`
     /// plays. It is out of the layout, and keeps the place it had.
     pub leaving: bool,
@@ -131,6 +161,10 @@ pub(crate) struct Node {
     pub picture: Option<crate::image::Shown>,
     /// What a `video` shows: the frame to draw, and the size of the video.
     pub video: Option<crate::media::Shown>,
+    /// What a `shader` or a `mesh` last drew.
+    pub drawn: crate::drawn::DrawnCell,
+    /// The seconds it has played.
+    pub played: f64,
     /// Where a `picture_view`'s picture is zoomed and moved to.
     pub zoom: crate::zoom::ZoomView,
     /// The bytes of this text that the selection covers, when it is selectable text.
@@ -154,17 +188,8 @@ pub(crate) struct Node {
 }
 
 impl Node {
-    /// The size, margins included, of the element at the end of this text, once it has one.
-    pub(crate) fn trail_size(&self) -> Option<(f32, f32)> {
-        if self.props.trailing {
-            self.trail.map(|t| t.size)
-        } else {
-            None
-        }
-    }
-
-    fn fresh(id: NodeId, props: Props, entering: bool) -> Node {
-        Node {
+    fn fresh(id: NodeId, props: Box<Props>, entering: bool) -> Node {
+        Node(Box::new(NodeState {
             id,
             props,
             parent: None,
@@ -182,11 +207,15 @@ impl Node {
             lit: false,
             yielded: false,
             grouped: false,
+            aglow: false,
+            lit_was: None,
+            glow: None,
             memo_version: None,
             anim: None,
             ease: None,
             ease_w: None,
             entering,
+            shaken: false,
             leaving: false,
             marks: Vec::new(),
             frags: Vec::new(),
@@ -200,6 +229,8 @@ impl Node {
             nudge: 0.0,
             picture: None,
             video: None,
+            drawn: Default::default(),
+            played: 0.0,
             zoom: crate::zoom::ZoomView::FIT,
             selected: None,
             placed: None,
@@ -208,6 +239,17 @@ impl Node {
             unseen: false,
             paint: None,
             shaped: Default::default(),
+        }))
+    }
+}
+
+impl NodeState {
+    /// The size, margins included, of the element at the end of this text, once it has one.
+    pub(crate) fn trail_size(&self) -> Option<(f32, f32)> {
+        if self.props.trailing {
+            self.trail.map(|t| t.size)
+        } else {
+            None
         }
     }
 
@@ -252,33 +294,33 @@ impl Node {
     /// The box as drawn, and the transform that carries it and what is in it to where it
     /// shows, in its parent's space: a held element is where the pointer has taken it, and
     /// a sticky one where the scrolling has kept it.
-    pub fn shape(&self) -> (Rect, Transform) {
+    pub fn shape(&self) -> (Rect, Projective) {
         let (rect, xf) = self.base_shape();
         let (dx, dy) = self.carried();
         if dx == 0.0 && dy == 0.0 {
             (rect, xf)
         } else {
-            (rect, xf.then(&Transform::translate(dx, dy)))
+            (rect, xf.then(&Projective::translate(dx, dy)))
         }
     }
 
     /// `shape` without what carries the node (`carried`): the box and the motion of the node
     /// itself.
-    pub fn base_shape(&self) -> (Rect, Transform) {
+    pub fn base_shape(&self) -> (Rect, Projective) {
         let (rect, xf) = self.own_shape();
         if self.props.mirror && self.rtl {
             // Turned about its middle, before its own transform.
             let c = rect.x + rect.w * 0.5;
-            let flip = Transform::translate(-c, 0.0)
-                .then(&Transform::scale(-1.0, 1.0))
-                .then(&Transform::translate(c, 0.0));
+            let flip = Projective::translate(-c, 0.0)
+                .then(&Projective::scale(-1.0, 1.0))
+                .then(&Projective::translate(c, 0.0));
             (rect, flip.then(&xf))
         } else {
             (rect, xf)
         }
     }
 
-    fn own_shape(&self) -> (Rect, Transform) {
+    fn own_shape(&self) -> (Rect, Projective) {
         match &self.anim {
             Some(a) => a.shape(self.rect.origin()),
             None => {
@@ -291,7 +333,16 @@ impl Node {
                 };
                 (
                     self.rect,
-                    motion::transform(self.rect, self.props.translate, scale, self.props.rotate),
+                    motion::transform(
+                        self.rect,
+                        self.props.translate,
+                        scale,
+                        self.props.rotate,
+                        self.props.rotate_x,
+                        self.props.rotate_y,
+                        self.props.perspective,
+                        self.props.transform_origin,
+                    ),
                 )
             }
         }
@@ -315,8 +366,9 @@ impl Node {
 
 /// The children of node `i` in the order they are drawn, the last on top, and the reverse of the
 /// order the pointer finds them in: by `z_index`, the children with the same one in tree order,
-/// and what a scroll view keeps at its top (`sticky`) after the rest. The children as they are
-/// when that is the order they are in.
+/// and what a scroll view keeps at its top (`sticky`) after the rest: once one of them is stuck,
+/// each sticky child, stuck yet or not, so that one still on its way covers those already there.
+/// The children as they are when that is the order they are in.
 pub(crate) fn stack(nodes: &[Node], i: usize) -> Cow<'_, [usize]> {
     let kids = &nodes[i].children;
     if kids
@@ -326,8 +378,26 @@ pub(crate) fn stack(nodes: &[Node], i: usize) -> Cow<'_, [usize]> {
         return Cow::Borrowed(kids);
     }
     let mut order = kids.clone();
-    order.sort_by_key(|&c| (nodes[c].nudge > 0.0, nodes[c].props.z_index));
+    order.sort_by_key(|&c| over(&nodes[c]));
     Cow::Owned(order)
+}
+
+/// Where a child stands in that order.
+fn over(n: &Node) -> (bool, i32) {
+    (n.nudge > 0.0 || n.props.sticky, n.props.z_index)
+}
+
+/// Appends node `i`'s children in paint order into `out` without allocating a fresh `Vec` per node.
+pub(crate) fn push_stack(nodes: &[Node], i: usize, out: &mut Vec<usize>) {
+    let kids = &nodes[i].children;
+    let start = out.len();
+    out.extend_from_slice(kids);
+    if kids
+        .iter()
+        .any(|&c| nodes[c].props.z_index != 0 || nodes[c].nudge > 0.0)
+    {
+        out[start..].sort_by_key(|&c| over(&nodes[c]));
+    }
 }
 
 /// Whether two sets of props place their element the same way and shape its text the same way.
@@ -380,6 +450,7 @@ fn layout_eq(a: &Props, b: &Props) -> bool {
         }
         && a.part == b.part
         && a.trailing == b.trailing
+        && a.trailing_close == b.trailing_close
         && a.sticky == b.sticky
         && a.sticky_rows == b.sticky_rows
         && a.image == b.image
@@ -400,6 +471,8 @@ fn paint_eq(a: &Props, b: &Props) -> bool {
         && a.radii == b.radii
         && a.shadows == b.shadows
         && a.opacity == b.opacity
+        && a.blur == b.blur
+        && a.effect == b.effect
         && a.blend == b.blend
         && a.backdrop_blur == b.backdrop_blur
         && a.material == b.material
@@ -418,15 +491,21 @@ fn paint_eq(a: &Props, b: &Props) -> bool {
         && a.pressed_scale == b.pressed_scale
         && a.disabled == b.disabled
         && a.focus_ring == b.focus_ring
+        && a.theme == b.theme
         && a.translate == b.translate
         && a.scale == b.scale
         && a.rotate == b.rotate
+        && a.rotate_x == b.rotate_x
+        && a.rotate_y == b.rotate_y
+        && a.perspective == b.perspective
+        && a.transform_origin == b.transform_origin
         && a.z_index == b.z_index
         && a.para == b.para
         && a.link == b.link
         && a.part == b.part
         && a.image == b.image
         && a.video == b.video
+        && a.drawn == b.drawn
         && a.zoom.is_some() == b.zoom.is_some()
         && a.overlay.is_some() == b.overlay.is_some()
         && a.animate == b.animate
@@ -436,11 +515,19 @@ fn paint_eq(a: &Props, b: &Props) -> bool {
         && a.ease_width == b.ease_width
 }
 
+/// The theme of the innermost part with one of its own (`Cx::themed`) that node `i` is in.
+pub(crate) fn part_theme(nodes: &[Node], i: usize) -> Option<&Rc<Theme>> {
+    std::iter::successors(Some(i), |&i| nodes[i].parent).find_map(|i| nodes[i].props.theme.as_ref())
+}
+
 /// Whether the kept node can stand for the new element: same key (or both without) and, as
-/// a memo decides its element only when it is built, the same kind (text or box).
+/// a memo decides its element only when it is built, the same kind (text or box). What stands
+/// for the kept node as it is (`kept`) has no kind of its own.
 fn fits(old: &Node, new: &RawEl) -> bool {
     old.props.key == new.props.key
-        && (new.memo.is_some() || old.props.text.is_some() == new.props.text.is_some())
+        && (new.props.reuse
+            || new.memo.is_some()
+            || old.props.text.is_some() == new.props.text.is_some())
 }
 
 struct Recon<'a> {
@@ -608,6 +695,11 @@ impl Recon<'_> {
                 .is_some_and(|n| n.memo_version == Some(m.version));
             if kept {
                 let at = self.keep(parent, old_i.expect("a kept node was found"));
+                if self.out[at].props.theme != props.theme {
+                    self.out[at].props.theme = props.theme;
+                    self.out[at].paint = None;
+                    return Settled::Done(at, true);
+                }
                 if self.out[at].leaving {
                     self.out[at].leaving = false;
                     self.out[at].relayout = true;
@@ -619,6 +711,7 @@ impl Recon<'_> {
             }
             version = Some(m.version);
             let key = props.key.take();
+            let theme = props.theme.take();
             self.stats.memos_run += 1;
             let mut built = (m.build)();
             while let Some(inner) = built.memo.take() {
@@ -626,6 +719,7 @@ impl Recon<'_> {
                 built = (inner.build)();
             }
             built.props.key = key;
+            built.props.theme = built.props.theme.or(theme);
             props = built.props;
             children = built.children;
             let is_text = props.text.is_some();
@@ -649,6 +743,7 @@ impl Recon<'_> {
                     n.paint = None;
                 }
                 n.leaving = false;
+                n.shaken |= n.props.shake != props.shake;
                 n.props = props;
                 let kids = std::mem::take(&mut n.children);
                 (n, kids, dirty)

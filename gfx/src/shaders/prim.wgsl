@@ -246,7 +246,7 @@ fn shadow_color(in: PO, p: vec2<f32>, hs: vec2<f32>, ctr: vec2<f32>) -> vec4<f32
 }
 
 @fragment fn fs_prim(in: PO) -> @location(0) vec4<f32> {
-    let p = in.pos.xy;
+    let p = here(in.pos);
     let kind = in.mt.x;
     let hs = in.rect.zw * 0.5;
     let ctr = in.rect.xy + hs;
@@ -281,7 +281,7 @@ fn mask_cov(origin: vec2<f32>, p: vec2<f32>) -> f32 {
 
 // A path: the paint where the mask says it is covered.
 @fragment fn fs_path(in: PO) -> @location(0) vec4<f32> {
-    let p = in.pos.xy;
+    let p = here(in.pos);
     let cov = mask_cov(in.rect.xy, p);
     if cov <= 0.0 {
         return vec4<f32>(0.0);
@@ -291,7 +291,7 @@ fn mask_cov(origin: vec2<f32>, p: vec2<f32>) -> f32 {
 
 // What a path leaves of a layer: the layer's pixels times the coverage (or what is not covered).
 @fragment fn fs_mask_in(in: PO) -> @location(0) vec4<f32> {
-    var cov = mask_cov(in.rect.xy, in.pos.xy);
+    var cov = mask_cov(in.rect.xy, here(in.pos));
     if in.p0.x > 0.5 {
         cov = 1.0 - cov;
     }

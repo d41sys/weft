@@ -1,0 +1,288 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,838
+   navigation #nav @21,133,230,1584 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,542
+     generic #nav:group:basics:body @21,167,230,542
+      link #nav:/basics/structure @21,167,230,32 lb="Structure" tab
+       text @47,175,194,16 t="Structure"
+      link #nav:/basics/color @21,201,230,32 lb="Color" tab
+       text @47,209,194,16 t="Color"
+      link #nav:/basics/spacing @21,235,230,32 lb="Spacing" tab
+       text @47,243,194,16 t="Spacing"
+      link #nav:/basics/typography @21,269,230,32 lb="Typography" tab
+       text @47,277,194,16 t="Typography"
+      link #nav:/basics/border @21,303,230,32 lb="Border" tab
+       text @47,311,194,16 t="Border"
+      link #nav:/basics/icons @21,337,230,32 lb="Icons" tab
+       text @47,345,194,16 t="Icons"
+      link #nav:/basics/breakpoints @21,371,230,32 lb="Breakpoints" tab
+       text @47,379,194,16 t="Breakpoints"
+      link #nav:/basics/tokens @21,405,230,32 lb="Tokens" tab
+       text @47,413,194,16 t="Tokens"
+      link #nav:/basics/theme-switcher @21,439,230,32 lb="ThemeSwitcher" tab
+       text @47,447,194,16 t="ThemeSwitcher"
+      link #nav:/basics/style-panel @21,473,230,32 lb="StylePanel" tab
+       text @47,481,194,16 t="StylePanel"
+      link #nav:/basics/style-overlay @21,507,230,32 lb="StyleOverlay" tab
+       text @47,515,194,16 t="StyleOverlay"
+      link #nav:/basics/data-theme-provider @21,541,230,32 lb="DataThemeProvider" tab
+       text @47,549,194,16 t="DataThemeProvider"
+      link #nav:/basics/focus-trap @21,575,230,32 lb="FocusTrap" tab
+       text @47,583,194,16 t="FocusTrap"
+      link #nav:/basics/arrow-navigation @21,609,230,32 lb="ArrowNavigation" tab
+       text @47,617,194,16 t="ArrowNavigation"
+      link #nav:/basics/visually-hidden @21,643,230,32 lb="VisuallyHidden" tab
+       text @47,651,194,16 t="VisuallyHidden"
+      link #nav:/basics/sounds @21,677,230,32 lb="Sounds" tab
+       text @47,685,194,16 t="Sounds"
+    button #nav:group:layout @21,711,230,32 lb="Layout" tab
+     text @31,719,188,16 t="Layout"
+     image @227,720,14,14 deco
+    generic #nav:group:layout:wrap @21,745,230,0
+    button #nav:group:text @21,747,230,32 lb="Text & numbers" tab
+     text @31,755,188,16 t="Text & numbers"
+     image @227,756,14,14 deco
+    generic #nav:group:text:wrap @21,781,230,0
+    button #nav:group:animated-text @21,783,230,32 lb="Animated text" tab
+     text @31,791,188,16 t="Animated text"
+     image @227,792,14,14 deco
+    generic #nav:group:animated-text:wrap @21,817,230,0
+    button #nav:group:buttons @21,819,230,32 lb="Buttons" tab
+     text @31,827,188,16 t="Buttons"
+     image @227,828,14,14 deco
+    generic #nav:group:buttons:wrap @21,853,230,0
+    button #nav:group:navigation @21,855,230,32 lb="Navigation" tab
+     text @31,863,188,16 t="Navigation"
+     image @227,864,14,14 deco
+    generic #nav:group:navigation:wrap @21,889,230,0
+    button #nav:group:overlays @21,891,230,32 lb="Menus & overlays" tab
+     text @31,899,188,16 t="Menus & overlays"
+     image @227,900,14,14 deco
+    generic #nav:group:overlays:wrap @21,925,230,0
+    button #nav:group:status @21,927,230,32 lb="Status & feedback" tab
+     text @31,935,188,16 t="Status & feedback"
+     image @227,936,14,14 deco
+    generic #nav:group:status:wrap @21,961,230,0
+    button #nav:group:text-fields @21,963,230,32 lb="Forms & text fields" tab
+     text @31,971,188,16 t="Forms & text fields"
+     image @227,972,14,14 deco
+    generic #nav:group:text-fields:wrap @21,997,230,0
+    button #nav:group:choices @21,999,230,32 lb="Choices" tab
+     text @31,1007,188,16 t="Choices"
+     image @227,1008,14,14 deco
+    generic #nav:group:choices:wrap @21,1033,230,0
+    button #nav:group:dates @21,1035,230,32 lb="Dates & time" tab
+     text @31,1043,188,16 t="Dates & time"
+     image @227,1044,14,14 deco
+    generic #nav:group:dates:wrap @21,1069,230,0
+    button #nav:group:sliders @21,1071,230,32 lb="Sliders & dials" tab
+     text @31,1079,188,16 t="Sliders & dials"
+     image @227,1080,14,14 deco
+    generic #nav:group:sliders:wrap @21,1105,230,0
+    button #nav:group:colour @21,1107,230,32 lb="Colour" tab
+     text @31,1115,188,16 t="Colour"
+     image @227,1116,14,14 deco
+    generic #nav:group:colour:wrap @21,1141,230,0
+    button #nav:group:lists @21,1143,230,32 lb="Lists & tables" tab
+     text @31,1151,188,16 t="Lists & tables"
+     image @227,1152,14,14 deco
+    generic #nav:group:lists:wrap @21,1177,230,0
+    button #nav:group:figures @21,1179,230,32 lb="Figures & meters" tab
+     text @31,1187,188,16 t="Figures & meters"
+     image @227,1188,14,14 deco
+    generic #nav:group:figures:wrap @21,1213,230,0
+    button #nav:group:charts @21,1215,230,32 lb="Charts" tab
+     text @31,1223,188,16 t="Charts"
+     image @227,1224,14,14 deco
+    generic #nav:group:charts:wrap @21,1249,230,0
+    button #nav:group:media @21,1251,230,32 lb="Media & files" tab
+     text @31,1259,188,16 t="Media & files"
+     image @227,1260,14,14 deco
+    generic #nav:group:media:wrap @21,1285,230,0
+    button #nav:group:people @21,1287,230,32 lb="People & social" tab
+     text @31,1295,188,16 t="People & social"
+     image @227,1296,14,14 deco
+    generic #nav:group:people:wrap @21,1321,230,0
+    button #nav:group:chat-ai @21,1323,230,32 lb="Chat & AI" tab
+     text @31,1331,188,16 t="Chat & AI"
+     image @227,1332,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1357,230,0
+    button #nav:group:developer @21,1359,230,32 lb="Developer tools" tab
+     text @31,1367,188,16 t="Developer tools"
+     image @227,1368,14,14 deco
+    generic #nav:group:developer:wrap @21,1393,230,0
+    button #nav:group:editors @21,1395,230,32 lb="Editors & maps" tab
+     text @31,1403,188,16 t="Editors & maps"
+     image @227,1404,14,14 deco
+    generic #nav:group:editors:wrap @21,1429,230,0
+    button #nav:group:commerce @21,1431,230,32 lb="Commerce" tab
+     text @31,1439,188,16 t="Commerce"
+     image @227,1440,14,14 deco
+    generic #nav:group:commerce:wrap @21,1465,230,0
+    button #nav:group:page-sections @21,1467,230,32 lb="Page sections" tab
+     text @31,1475,188,16 t="Page sections"
+     image @227,1476,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1501,230,0
+    button #nav:group:app-screens @21,1503,230,32 lb="App screens" tab
+     text @31,1511,188,16 t="App screens"
+     image @227,1512,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1537,230,0
+    button #nav:group:devices @21,1539,230,32 lb="Devices" tab
+     text @31,1547,188,16 t="Devices"
+     image @227,1548,14,14 deco
+    generic #nav:group:devices:wrap @21,1573,230,0
+    button #nav:group:scrolling @21,1575,230,32 lb="Scrolling" tab
+     text @31,1583,188,16 t="Scrolling"
+     image @227,1584,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1609,230,0
+    button #nav:group:motion @21,1611,230,32 lb="Motion & 3D" tab
+     text @31,1619,188,16 t="Motion & 3D"
+     image @227,1620,14,14 deco
+    generic #nav:group:motion:wrap @21,1645,230,0
+    button #nav:group:effects @21,1647,230,32 lb="Effects" tab
+     text @31,1655,188,16 t="Effects"
+     image @227,1656,14,14 deco
+    generic #nav:group:effects:wrap @21,1681,230,0
+    button #nav:group:engine @21,1683,230,32 lb="Engine" tab
+     text @31,1691,188,16 t="Engine"
+     image @227,1692,14,14 deco
+    generic #nav:group:engine:wrap @21,1717,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Basics / Tokens"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,3
+   generic #content-top @272,60,816,0
+   generic @272,60,816,831
+    generic #page-tokens @280,68,800,815
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Tokens"
+      text @280,110,800,22 t="Design-token systems side by side, and a table of token parity between design and code."
+      generic @280,140,800,20
+       generic @280,140,52.99,20
+        text @289,143.5,34.99,13 t="Basics"
+       text @340.99,142,197.19,16 t="weft_kit::DesignSystemGallery"
+       text @546.19,142,176.79,16 t="weft_kit::TokenParityTable"
+     generic #tokens-systems @280,184,800,333
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Design systems"
+       text @301,229,758,18 t="Distinct systems side by side: palette, radius, type voice and live controls."
+      generic @301,259,758,189
+       region #tokens-system @301,259,758,189 lb="Design system gallery"
+        tablist #tokens-system-systems @318,276,724,28 lb="Design system"
+         tab #tokens-system-sys-0 @322,280,108.96,20 lb="Select Workspace design system" tab
+          generic @335,286,8,8
+          text @349,282,68.96,16 t="Workspace"
+         tab #tokens-system-sys-1 @431.96,280,83.34,20 lb="Select Ledger design system" tab
+          generic @444.96,286,8,8
+          text @458.96,282,43.34,16 t="Ledger"
+         tab #tokens-system-sys-2 @516.29,280,91.22,20 lb="Select Console design system" tab
+          generic #tokens-system-systems:pill:2 @516.29,280,91.22,20
+          generic @529.29,286,8,8
+          text @543.29,282,51.22,16 t="Console"
+         tab #tokens-system-sys-3 @608.52,280,90.9,20 lb="Select Editorial design system" tab
+          generic @621.52,286,8,8
+          text @635.52,282,50.9,16 t="Editorial"
+         tab #tokens-system-sys-4 @700.42,280,121.47,20 lb="Select Monochrome design system" tab
+          generic @713.42,286,8,8
+          text @727.42,282,81.47,16 t="Monochrome"
+        generic @318,316,724,45
+         generic @318,316,217.86,45
+          generic @329,329.5,18,18
+          generic @355,325,47.6,27
+           text @355,325,47.6,13 t="Primary"
+           text @355,339,47.6,13 t="#0E7490"
+         generic @543.86,316,227.68,45
+          generic @554.86,329.5,18,18
+          generic @580.86,325,57.42,27
+           text @580.86,325,57.42,13 t="Secondary"
+           text @580.86,339,57.42,13 t="#475569"
+         generic @779.54,316,262.46,45
+          generic @790.54,325,118.21,27
+           text @790.54,325,118.21,13 t="Type voice"
+           text @790.54,339,118.21,13 t="Mono-paired technical"
+        generic @318,373,724,58
+         generic @333,386.5,393.87,31
+          text @333,386.5,393.87,16 t="Console system"
+          text @333,404.5,393.87,13 t="Developer infrastructure and observability"
+         generic @738.87,391.5,111.2,21
+          text @746.87,395.5,95.2,13 t="4 px technical"
+         button #tokens-system-apply @862.07,386,164.93,32 lb="Apply Console tokens" tab
+          text @876.07,394,136.93,16 t="Apply Console tokens"
+      generic #tokens-systems:code @301,460,758,36
+       button #tokens-systems:code:header @301,460,758,36 lb="Code" tab
+        image #tokens-systems:code:header:chevron @313,471,14,14 deco
+        text @335,470,712,16 t="Code"
+       generic #tokens-systems:code:wrap @301,496,758,0
+     generic #tokens-parity-example @280,541,800,342
+      generic @301,562,758,42
+       heading @301,562,758,22 t="Token parity"
+       text @301,586,758,18 t="Each variable of the design file beside its value in code, synced or overridden."
+      generic @301,616,758,198
+       generic @301,616,758,198
+        region #tokens-parity @301,616,758,172 lb="Token parity table"
+         generic @318,633,724,28
+          generic @318,633,603.18,28
+           button #tokens-parity-flt-0 @318,633,37.75,28 lb="Filter All tokens" ck=false tab
+            text @330,640.5,13.75,13 t="All"
+           button #tokens-parity-flt-1 @359.75,633,52.89,28 lb="Filter Color tokens" ck tab
+            text @371.75,640.5,28.89,13 t="Color"
+           button #tokens-parity-flt-2 @416.63,633,67.29,28 lb="Filter Spacing tokens" ck=false tab
+            text @428.63,640.5,43.29,13 t="Spacing"
+           button #tokens-parity-flt-3 @487.92,633,60.26,28 lb="Filter Radius tokens" ck=false tab
+            text @499.92,640.5,36.26,13 t="Radius"
+           button #tokens-parity-flt-4 @552.18,633,50.22,28 lb="Filter Type tokens" ck=false tab
+            text @564.18,640.5,26.22,13 t="Type"
+          text @931.18,640.5,47.59,13 t="5 synced"
+          text @988.77,640.5,53.23,13 t="0 override"
+         generic @318,671,724,100
+          generic @318,671,724,1
+          generic @318,672,724,25
+           text @328,678,454,13 t="Variable"
+           text @792,678,74,13 t="Light"
+           text @876,678,74,13 t="Dark"
+           text @960,678,72,13 t="Parity"
+          generic @318,697,724,1
+          generic @318,698,724,73
+           generic @318,698,724,36
+            text @328,709.5,454,13 t="color.surface.raised"
+            text @792,709.5,74,13 t="#FFFFFF"
+            text @876,709.5,74,13 t="#18181B"
+            generic @960,706,72,20
+             button #tokens-parity-tok-color.surface.raised @974.09,706,57.91,20 lb="Toggle sync for color.surface.raised" tab
+              text @983.09,709.5,39.91,13 t="Synced"
+           generic @318,734,724,1
+           generic @318,735,724,36
+            text @328,746.5,454,13 t="color.accent.primary"
+            text @792,746.5,74,13 t="#15803D"
+            text @876,746.5,74,13 t="#22C55E"
+            generic @960,743,72,20
+             button #tokens-parity-tok-color.accent.primary @974.09,743,57.91,20 lb="Toggle sync for color.accent.primary" tab
+              text @983.09,746.5,39.91,13 t="Synced"
+        text #tokens-note @301,796,758,18 t="Filtered tokens: Color"
+      generic #tokens-parity-example:code @301,826,758,36
+       button #tokens-parity-example:code:header @301,826,758,36 lb="Code" tab
+        image #tokens-parity-example:code:header:chevron @313,837,14,14 deco
+        text @335,836,712,16 t="Code"
+       generic #tokens-parity-example:code:wrap @301,862,758,0

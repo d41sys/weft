@@ -21,7 +21,7 @@ use web_sys::{
     MediaStream, MediaStreamConstraints, ScriptProcessorNode, TextTrack, TextTrackMode, Url,
     VttCue,
 };
-use weft_gfx::NativeTexture;
+use weft_gfx::{NativeTexture, RendererId};
 
 use super::{
     AudioPlayer, AudioPoll, Backend, CaptionTrack, Frame, MediaError, Permission, Pixels, Poll,
@@ -382,7 +382,12 @@ struct PageFrame {
 }
 
 impl NativeTexture for PageFrame {
-    fn import(&self, device: &wgpu::Device, queue: &wgpu::Queue) -> Option<wgpu::Texture> {
+    fn import(
+        &self,
+        _: &RendererId,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+    ) -> Option<wgpu::Texture> {
         let size = wgpu::Extent3d {
             width: self.width,
             height: self.height,

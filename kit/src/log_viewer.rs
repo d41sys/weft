@@ -13,7 +13,7 @@ use crate::button::{Button, ButtonSize, ButtonVariant, CopyButton};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Handler, hover, quick, tone_tint};
+use crate::look::{Handler, Inset, hover, quick, tone_tint};
 use crate::tag::Tag;
 
 /// Severity level of a [`LogEntry`].
@@ -206,7 +206,8 @@ impl<S: 'static> LogViewer<S> {
             let active = self.level == opt;
             let mut chip = Button::new(format!("{key_str}:lvl:{slug}"), lbl)
                 .variant(ButtonVariant::Secondary)
-                .size(ButtonSize::XSmall)
+                // As high as the search beside it, so both sit at the bar's one inset.
+                .size(ButtonSize::Compact)
                 .selected(active);
             if let Some(cb) = &self.on_level {
                 let cb = Rc::clone(cb);
@@ -276,6 +277,12 @@ impl<S: 'static> LogViewer<S> {
                 ),
             );
         } else {
+            // The copy button sits as far from the end of its line as from its top and bottom,
+            // and the line's corners go round it.
+            let nest = Inset {
+                gap: 2.0,
+                radius: t.radii.small,
+            };
             for (idx, e) in matched {
                 let tone = e.level.tone();
                 let rest = if e.level == LogLevel::Error {
@@ -287,10 +294,15 @@ impl<S: 'static> LogViewer<S> {
                     .key(format!("{key_str}:line:{idx}"))
                     .w_full()
                     .min_h(28.0)
-                    .pad_xy(6.0, 2.0)
+                    .pad_xy(6.0, nest.gap)
+                    .pad_end(if self.copy_label.is_some() {
+                        nest.gap
+                    } else {
+                        6.0
+                    })
                     .gap(t.spacing.s2)
                     .align(Align::Center)
-                    .radius(t.radii.small)
+                    .radius(nest.outer())
                     .fill(rest)
                     .hover_fill(if e.level == LogLevel::Error {
                         tone_tint(t, Tone::Danger).mix(c.danger, 0.06)

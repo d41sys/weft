@@ -5,7 +5,7 @@ use weft::{Align, Cross, Cx, El, Key, KeyEvent, Placement, Role, Side, col, over
 
 use crate::hover::HoverModel;
 use crate::kbd::{Kbd, KbdVariant};
-use crate::look::{popover_enter, popover_exit};
+use crate::look::overlay_origin;
 
 /// Delay before a pointer-hovered tooltip opens, in seconds.
 const DELAY: f32 = 0.4;
@@ -146,7 +146,7 @@ impl<S: 'static> Tooltip<S> {
         let surface = if rich { c.raised } else { c.text_strong };
         let ink = if rich { c.text_strong } else { c.page };
 
-        let mut bubble = overlay()
+        let mut bubble = overlay_origin(cx, overlay(), self.side, Cross::Center)
             .key(tip_key)
             .role(Role::Tooltip)
             .label(self.words.clone())
@@ -167,9 +167,7 @@ impl<S: 'static> Tooltip<S> {
                 },
             )
             .radius(if rich { t.radii.medium } else { t.radii.small })
-            .fill(surface)
-            .enter(popover_enter(t))
-            .exit(popover_exit(t));
+            .fill(surface);
 
         if let Some(get) = self.bind {
             bubble = bubble

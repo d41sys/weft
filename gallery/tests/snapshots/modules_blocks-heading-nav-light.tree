@@ -1,0 +1,309 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1584
+   navigation #nav @21,133,230,2330 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,678
+     generic #nav:group:navigation:body @21,347,230,678
+      link #nav:/navigation/nav @21,347,230,32 lb="Nav" tab
+       text @47,355,194,16 t="Nav"
+      link #nav:/navigation/sidebar @21,381,230,32 lb="Sidebar" tab
+       text @47,389,194,16 t="Sidebar"
+      link #nav:/navigation/navigation-rail @21,415,230,32 lb="NavigationRail" tab
+       text @47,423,194,16 t="NavigationRail"
+      link #nav:/navigation/nav-icon @21,449,230,32 lb="NavIcon" tab
+       text @47,457,194,16 t="NavIcon"
+      link #nav:/navigation/header-menu @21,483,230,32 lb="HeaderMenu" tab
+       text @47,491,194,16 t="HeaderMenu"
+      link #nav:/navigation/mega-menu @21,517,230,32 lb="MegaMenu" tab
+       text @47,525,194,16 t="MegaMenu"
+      link #nav:/navigation/menubar @21,551,230,32 lb="Menubar" tab
+       text @47,559,194,16 t="Menubar"
+      link #nav:/navigation/breadcrumbs @21,585,230,32 lb="Breadcrumbs" tab
+       text @47,593,194,16 t="Breadcrumbs"
+      link #nav:/navigation/pagination @21,619,230,32 lb="Pagination" tab
+       text @47,627,194,16 t="Pagination"
+      link #nav:/navigation/tabs @21,653,230,32 lb="Tabs" tab
+       text @47,661,194,16 t="Tabs"
+      link #nav:/navigation/page-tabs @21,687,230,32 lb="PageTabs" tab
+       text @47,695,194,16 t="PageTabs"
+      link #nav:/navigation/tab-bar @21,721,230,32 lb="TabBar" tab
+       text @47,729,194,16 t="TabBar"
+      link #nav:/navigation/tab-groups @21,755,230,32 lb="TabGroups" tab
+       text @47,763,194,16 t="TabGroups"
+      link #nav:/navigation/steps @21,789,230,32 lb="Steps" tab
+       text @47,797,194,16 t="Steps"
+      link #nav:/navigation/heading-nav @21,823,230,32 lb="HeadingNav" tab
+       text @47,831,194,16 t="HeadingNav"
+      link #nav:/navigation/arrow @21,857,230,32 lb="Arrow" tab
+       text @47,865,194,16 t="Arrow"
+      link #nav:/navigation/toolbar @21,891,230,32 lb="Toolbar" tab
+       text @47,899,194,16 t="Toolbar"
+      link #nav:/navigation/expandable-toolbar @21,925,230,32 lb="ExpandableToolbar" tab
+       text @47,933,194,16 t="ExpandableToolbar"
+      link #nav:/navigation/action-bar @21,959,230,32 lb="ActionBar" tab
+       text @47,967,194,16 t="ActionBar"
+      link #nav:/navigation/dock @21,993,230,32 lb="Dock" tab
+       text @47,1001,194,16 t="Dock"
+    button #nav:group:overlays @21,1027,230,32 lb="Menus & overlays" tab
+     text @31,1035,188,16 t="Menus & overlays"
+     image @227,1036,14,14 deco
+    generic #nav:group:overlays:wrap @21,1061,230,610
+     generic #nav:group:overlays:body @21,1061,230,610
+      link #nav:/overlays/dropdown @21,1061,230,32 lb="Dropdown" tab
+       text @47,1069,194,16 t="Dropdown"
+      link #nav:/overlays/option @21,1095,230,32 lb="Option" tab
+       text @47,1103,194,16 t="Option"
+      link #nav:/overlays/context-menu @21,1129,230,32 lb="ContextMenu" tab
+       text @47,1137,194,16 t="ContextMenu"
+      link #nav:/overlays/popup-list @21,1163,230,32 lb="PopupList" tab
+       text @47,1171,194,16 t="PopupList"
+      link #nav:/overlays/kbar @21,1197,230,32 lb="Kbar" tab
+       text @47,1205,194,16 t="Kbar"
+      link #nav:/overlays/hotkey-sheet @21,1231,230,32 lb="HotkeySheet" tab
+       text @47,1239,194,16 t="HotkeySheet"
+      link #nav:/overlays/dialog @21,1265,230,32 lb="Dialog" tab
+       text @47,1273,194,16 t="Dialog"
+      link #nav:/overlays/alert-dialog @21,1299,230,32 lb="AlertDialog" tab
+       text @47,1307,194,16 t="AlertDialog"
+      link #nav:/overlays/sheet @21,1333,230,32 lb="Sheet" tab
+       text @47,1341,194,16 t="Sheet"
+      link #nav:/overlays/drag-dismiss @21,1367,230,32 lb="DragDismiss" tab
+       text @47,1375,194,16 t="DragDismiss"
+      link #nav:/overlays/popover @21,1401,230,32 lb="Popover" tab
+       text @47,1409,194,16 t="Popover"
+      link #nav:/overlays/popover-form @21,1435,230,32 lb="PopoverForm" tab
+       text @47,1443,194,16 t="PopoverForm"
+      link #nav:/overlays/popconfirm @21,1469,230,32 lb="Popconfirm" tab
+       text @47,1477,194,16 t="Popconfirm"
+      link #nav:/overlays/hover-card @21,1503,230,32 lb="HoverCard" tab
+       text @47,1511,194,16 t="HoverCard"
+      link #nav:/overlays/tooltip @21,1537,230,32 lb="Tooltip" tab
+       text @47,1545,194,16 t="Tooltip"
+      link #nav:/overlays/info-tip @21,1571,230,32 lb="InfoTip" tab
+       text @47,1579,194,16 t="InfoTip"
+      link #nav:/overlays/teaching-bubble @21,1605,230,32 lb="TeachingBubble" tab
+       text @47,1613,194,16 t="TeachingBubble"
+      link #nav:/overlays/toast @21,1639,230,32 lb="Toast" tab
+       text @47,1647,194,16 t="Toast"
+    button #nav:group:status @21,1673,230,32 lb="Status & feedback" tab
+     text @31,1681,188,16 t="Status & feedback"
+     image @227,1682,14,14 deco
+    generic #nav:group:status:wrap @21,1707,230,0
+    button #nav:group:text-fields @21,1709,230,32 lb="Forms & text fields" tab
+     text @31,1717,188,16 t="Forms & text fields"
+     image @227,1718,14,14 deco
+    generic #nav:group:text-fields:wrap @21,1743,230,0
+    button #nav:group:choices @21,1745,230,32 lb="Choices" tab
+     text @31,1753,188,16 t="Choices"
+     image @227,1754,14,14 deco
+    generic #nav:group:choices:wrap @21,1779,230,0
+    button #nav:group:dates @21,1781,230,32 lb="Dates & time" tab
+     text @31,1789,188,16 t="Dates & time"
+     image @227,1790,14,14 deco
+    generic #nav:group:dates:wrap @21,1815,230,0
+    button #nav:group:sliders @21,1817,230,32 lb="Sliders & dials" tab
+     text @31,1825,188,16 t="Sliders & dials"
+     image @227,1826,14,14 deco
+    generic #nav:group:sliders:wrap @21,1851,230,0
+    button #nav:group:colour @21,1853,230,32 lb="Colour" tab
+     text @31,1861,188,16 t="Colour"
+     image @227,1862,14,14 deco
+    generic #nav:group:colour:wrap @21,1887,230,0
+    button #nav:group:lists @21,1889,230,32 lb="Lists & tables" tab
+     text @31,1897,188,16 t="Lists & tables"
+     image @227,1898,14,14 deco
+    generic #nav:group:lists:wrap @21,1923,230,0
+    button #nav:group:figures @21,1925,230,32 lb="Figures & meters" tab
+     text @31,1933,188,16 t="Figures & meters"
+     image @227,1934,14,14 deco
+    generic #nav:group:figures:wrap @21,1959,230,0
+    button #nav:group:charts @21,1961,230,32 lb="Charts" tab
+     text @31,1969,188,16 t="Charts"
+     image @227,1970,14,14 deco
+    generic #nav:group:charts:wrap @21,1995,230,0
+    button #nav:group:media @21,1997,230,32 lb="Media & files" tab
+     text @31,2005,188,16 t="Media & files"
+     image @227,2006,14,14 deco
+    generic #nav:group:media:wrap @21,2031,230,0
+    button #nav:group:people @21,2033,230,32 lb="People & social" tab
+     text @31,2041,188,16 t="People & social"
+     image @227,2042,14,14 deco
+    generic #nav:group:people:wrap @21,2067,230,0
+    button #nav:group:chat-ai @21,2069,230,32 lb="Chat & AI" tab
+     text @31,2077,188,16 t="Chat & AI"
+     image @227,2078,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,2103,230,0
+    button #nav:group:developer @21,2105,230,32 lb="Developer tools" tab
+     text @31,2113,188,16 t="Developer tools"
+     image @227,2114,14,14 deco
+    generic #nav:group:developer:wrap @21,2139,230,0
+    button #nav:group:editors @21,2141,230,32 lb="Editors & maps" tab
+     text @31,2149,188,16 t="Editors & maps"
+     image @227,2150,14,14 deco
+    generic #nav:group:editors:wrap @21,2175,230,0
+    button #nav:group:commerce @21,2177,230,32 lb="Commerce" tab
+     text @31,2185,188,16 t="Commerce"
+     image @227,2186,14,14 deco
+    generic #nav:group:commerce:wrap @21,2211,230,0
+    button #nav:group:page-sections @21,2213,230,32 lb="Page sections" tab
+     text @31,2221,188,16 t="Page sections"
+     image @227,2222,14,14 deco
+    generic #nav:group:page-sections:wrap @21,2247,230,0
+    button #nav:group:app-screens @21,2249,230,32 lb="App screens" tab
+     text @31,2257,188,16 t="App screens"
+     image @227,2258,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2283,230,0
+    button #nav:group:devices @21,2285,230,32 lb="Devices" tab
+     text @31,2293,188,16 t="Devices"
+     image @227,2294,14,14 deco
+    generic #nav:group:devices:wrap @21,2319,230,0
+    button #nav:group:scrolling @21,2321,230,32 lb="Scrolling" tab
+     text @31,2329,188,16 t="Scrolling"
+     image @227,2330,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2355,230,0
+    button #nav:group:motion @21,2357,230,32 lb="Motion & 3D" tab
+     text @31,2365,188,16 t="Motion & 3D"
+     image @227,2366,14,14 deco
+    generic #nav:group:motion:wrap @21,2391,230,0
+    button #nav:group:effects @21,2393,230,32 lb="Effects" tab
+     text @31,2401,188,16 t="Effects"
+     image @227,2402,14,14 deco
+    generic #nav:group:effects:wrap @21,2427,230,0
+    button #nav:group:engine @21,2429,230,32 lb="Engine" tab
+     text @31,2437,188,16 t="Engine"
+     image @227,2438,14,14 deco
+    generic #nav:group:engine:wrap @21,2463,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Navigation / HeadingNav"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,648
+    generic #page-heading-nav @280,68,800,632
+     generic @280,68,800,92
+      heading @280,68,800,34 t="HeadingNav"
+      text @280,110,800,22 t="A table of contents with nested headings and a bar on the active one."
+      generic @280,140,800,20
+       generic @280,140,75.3,20
+        text @289,143.5,57.3,13 t="Navigation"
+       text @363.3,142,129.2,16 t="weft_kit::AnchorToc"
+     generic #heading-nav-toc-example @280,184,800,516
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Table of contents"
+       text @301,229,758,18 t="Nested headings are indented; the bar marks the active one."
+      generic @301,259,758,342
+       generic @301,259,758,342
+        generic @301,259,200,196
+         navigation #heading-nav-toc @301,259,200,166 lb="On this page"
+          link #heading-nav-toc:h:install @301,259,200,26 lb="Install" tab
+           generic @301,263,2,18
+           generic @311,272,0,0
+           text @319,265.5,31.15,13 t="Install"
+          link #heading-nav-toc:h:setup @301,287,200,26 lb="Set up the theme" tab
+           generic @301,291,2,18
+           generic @311,300,0,0
+           text @319,293.5,90.09,13 t="Set up the theme"
+          link #heading-nav-toc:h:tokens @301,315,200,26 lb="Tokens" tab
+           generic @301,319,2,18
+           generic @311,328,12,0
+           text @331,321.5,36.95,13 t="Tokens"
+          link #heading-nav-toc:h:dark @301,343,200,26 lb="Dark mode" tab
+           generic @301,347,2,18
+           generic @311,356,12,0
+           text @331,349.5,59.1,13 t="Dark mode"
+          link #heading-nav-toc:h:usage @301,371,200,26 lb="Usage" tab
+           generic @301,375,2,18
+           generic @311,384,0,0
+           text @319,377.5,33.25,13 t="Usage"
+          link #heading-nav-toc:h:api @301,399,200,26 lb="API" tab
+           generic @301,403,2,18
+           generic @311,412,12,0
+           text @331,405.5,17.54,13 t="API"
+         text #heading-nav-active @301,437,200,18 t="Active: dark"
+        generic @525,259,534,342
+         generic #heading-nav-doc-install @525,259,534,48
+          generic #heading-nav-h-install @525,259,534,26
+           heading @525,259,50.4,26 t="Install"
+           button #heading-nav-h-install:link @581.4,260,24,24 lb="Copy link" tab
+            image @586.4,265,14,14 deco
+          text @525,289,534,18 t="A paragraph of the section, so the headings stand apart."
+         generic #heading-nav-doc-setup @525,319,534,48
+          generic #heading-nav-h-setup @525,319,534,26
+           heading @525,319,143.26,26 t="Set up the theme"
+           button #heading-nav-h-setup:link @674.26,320,24,24 lb="Copy link" tab
+            image @679.26,325,14,14 deco
+          text @525,349,534,18 t="A paragraph of the section, so the headings stand apart."
+         generic #heading-nav-doc-tokens @525,379,534,46
+          generic #heading-nav-h-tokens @525,379,534,24
+           heading @525,380,50.61,22 t="Tokens"
+           button #heading-nav-h-tokens:link @581.61,379,24,24 lb="Copy link" tab
+            image @586.61,384,14,14 deco
+          text @525,407,534,18 t="A paragraph of the section, so the headings stand apart."
+         generic #heading-nav-doc-dark @525,437,534,46
+          generic #heading-nav-h-dark @525,437,534,24
+           heading @525,438,77.69,22 t="Dark mode"
+           button #heading-nav-h-dark:link @608.69,437,24,24 lb="Copy link" tab
+            image @613.69,442,14,14 deco
+          text @525,465,534,18 t="A paragraph of the section, so the headings stand apart."
+         generic #heading-nav-doc-usage @525,495,534,48
+          generic #heading-nav-h-usage @525,495,534,26
+           heading @525,495,53.39,26 t="Usage"
+           button #heading-nav-h-usage:link @584.39,496,24,24 lb="Copy link" tab
+            image @589.39,501,14,14 deco
+          text @525,525,534,18 t="A paragraph of the section, so the headings stand apart."
+         generic #heading-nav-doc-api @525,555,534,46
+          generic #heading-nav-h-api @525,555,534,24
+           heading @525,556,24.35,22 t="API"
+           button #heading-nav-h-api:link @555.35,555,24,24 lb="Copy link" tab
+            image @560.35,560,14,14 deco
+          text @525,583,534,18 t="A paragraph of the section, so the headings stand apart."
+      generic @301,613,758,18
+       generic @301,613,758,18
+        text @301,613,6.06,18 t="•"
+        text @315.06,613,743.94,18 t="TocHeading::from_doc turns a Markdown document's headings into entries."
+      generic #heading-nav-toc-example:code @301,643,758,36
+       button #heading-nav-toc-example:code:header @301,643,758,36 lb="Code" tab
+        image #heading-nav-toc-example:code:header:chevron @313,654,14,14 deco
+        text @335,653,712,16 t="Code"
+       generic #heading-nav-toc-example:code:wrap @301,679,758,0

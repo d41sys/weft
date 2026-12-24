@@ -1,0 +1,354 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1042
+   navigation #nav @21,133,230,1788 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,746
+     generic #nav:group:dates:body @21,527,230,746
+      link #nav:/dates/date-input @21,527,230,32 lb="DateInput" tab
+       text @47,535,194,16 t="DateInput"
+      link #nav:/dates/date-picker @21,561,230,32 lb="DatePicker" tab
+       text @47,569,194,16 t="DatePicker"
+      link #nav:/dates/date-range-picker @21,595,230,32 lb="DateRangePicker" tab
+       text @47,603,194,16 t="DateRangePicker"
+      link #nav:/dates/date-presets @21,629,230,32 lb="DatePresets" tab
+       text @47,637,194,16 t="DatePresets"
+      link #nav:/dates/time-field @21,663,230,32 lb="TimeField" tab
+       text @47,671,194,16 t="TimeField"
+      link #nav:/dates/date-time-field @21,697,230,32 lb="DateTimeField" tab
+       text @47,705,194,16 t="DateTimeField"
+      link #nav:/dates/duration-input @21,731,230,32 lb="DurationInput" tab
+       text @47,739,194,16 t="DurationInput"
+      link #nav:/dates/time-zone-select @21,765,230,32 lb="TimeZoneSelect" tab
+       text @47,773,194,16 t="TimeZoneSelect"
+      link #nav:/dates/clock-picker @21,799,230,32 lb="ClockPicker" tab
+       text @47,807,194,16 t="ClockPicker"
+      link #nav:/dates/clock @21,833,230,32 lb="Clock" tab
+       text @47,841,194,16 t="Clock"
+      link #nav:/dates/time-slots @21,867,230,32 lb="TimeSlots" tab
+       text @47,875,194,16 t="TimeSlots"
+      link #nav:/dates/week-strip @21,901,230,32 lb="WeekStrip" tab
+       text @47,909,194,16 t="WeekStrip"
+      link #nav:/dates/week-picker @21,935,230,32 lb="WeekPicker" tab
+       text @47,943,194,16 t="WeekPicker"
+      link #nav:/dates/month-picker @21,969,230,32 lb="MonthPicker" tab
+       text @47,977,194,16 t="MonthPicker"
+      link #nav:/dates/quarter-picker @21,1003,230,32 lb="QuarterPicker" tab
+       text @47,1011,194,16 t="QuarterPicker"
+      link #nav:/dates/year-picker @21,1037,230,32 lb="YearPicker" tab
+       text @47,1045,194,16 t="YearPicker"
+      link #nav:/dates/year-in-days @21,1071,230,32 lb="YearInDays" tab
+       text @47,1079,194,16 t="YearInDays"
+      link #nav:/dates/date-tile @21,1105,230,32 lb="DateTile" tab
+       text @47,1113,194,16 t="DateTile"
+      link #nav:/dates/calendar @21,1139,230,32 lb="Calendar" tab
+       text @47,1147,194,16 t="Calendar"
+      link #nav:/dates/calendar-schedule @21,1173,230,32 lb="CalendarSchedule" tab
+       text @47,1181,194,16 t="CalendarSchedule"
+      link #nav:/dates/gantt-chart @21,1207,230,32 lb="GanttChart" tab
+       text @47,1215,194,16 t="GanttChart"
+      link #nav:/dates/cron-builder @21,1241,230,32 lb="CronBuilder" tab
+       text @47,1249,194,16 t="CronBuilder"
+    button #nav:group:sliders @21,1275,230,32 lb="Sliders & dials" tab
+     text @31,1283,188,16 t="Sliders & dials"
+     image @227,1284,14,14 deco
+    generic #nav:group:sliders:wrap @21,1309,230,0
+    button #nav:group:colour @21,1311,230,32 lb="Colour" tab
+     text @31,1319,188,16 t="Colour"
+     image @227,1320,14,14 deco
+    generic #nav:group:colour:wrap @21,1345,230,0
+    button #nav:group:lists @21,1347,230,32 lb="Lists & tables" tab
+     text @31,1355,188,16 t="Lists & tables"
+     image @227,1356,14,14 deco
+    generic #nav:group:lists:wrap @21,1381,230,0
+    button #nav:group:figures @21,1383,230,32 lb="Figures & meters" tab
+     text @31,1391,188,16 t="Figures & meters"
+     image @227,1392,14,14 deco
+    generic #nav:group:figures:wrap @21,1417,230,0
+    button #nav:group:charts @21,1419,230,32 lb="Charts" tab
+     text @31,1427,188,16 t="Charts"
+     image @227,1428,14,14 deco
+    generic #nav:group:charts:wrap @21,1453,230,0
+    button #nav:group:media @21,1455,230,32 lb="Media & files" tab
+     text @31,1463,188,16 t="Media & files"
+     image @227,1464,14,14 deco
+    generic #nav:group:media:wrap @21,1489,230,0
+    button #nav:group:people @21,1491,230,32 lb="People & social" tab
+     text @31,1499,188,16 t="People & social"
+     image @227,1500,14,14 deco
+    generic #nav:group:people:wrap @21,1525,230,0
+    button #nav:group:chat-ai @21,1527,230,32 lb="Chat & AI" tab
+     text @31,1535,188,16 t="Chat & AI"
+     image @227,1536,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1561,230,0
+    button #nav:group:developer @21,1563,230,32 lb="Developer tools" tab
+     text @31,1571,188,16 t="Developer tools"
+     image @227,1572,14,14 deco
+    generic #nav:group:developer:wrap @21,1597,230,0
+    button #nav:group:editors @21,1599,230,32 lb="Editors & maps" tab
+     text @31,1607,188,16 t="Editors & maps"
+     image @227,1608,14,14 deco
+    generic #nav:group:editors:wrap @21,1633,230,0
+    button #nav:group:commerce @21,1635,230,32 lb="Commerce" tab
+     text @31,1643,188,16 t="Commerce"
+     image @227,1644,14,14 deco
+    generic #nav:group:commerce:wrap @21,1669,230,0
+    button #nav:group:page-sections @21,1671,230,32 lb="Page sections" tab
+     text @31,1679,188,16 t="Page sections"
+     image @227,1680,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1705,230,0
+    button #nav:group:app-screens @21,1707,230,32 lb="App screens" tab
+     text @31,1715,188,16 t="App screens"
+     image @227,1716,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1741,230,0
+    button #nav:group:devices @21,1743,230,32 lb="Devices" tab
+     text @31,1751,188,16 t="Devices"
+     image @227,1752,14,14 deco
+    generic #nav:group:devices:wrap @21,1777,230,0
+    button #nav:group:scrolling @21,1779,230,32 lb="Scrolling" tab
+     text @31,1787,188,16 t="Scrolling"
+     image @227,1788,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1813,230,0
+    button #nav:group:motion @21,1815,230,32 lb="Motion & 3D" tab
+     text @31,1823,188,16 t="Motion & 3D"
+     image @227,1824,14,14 deco
+    generic #nav:group:motion:wrap @21,1849,230,0
+    button #nav:group:effects @21,1851,230,32 lb="Effects" tab
+     text @31,1859,188,16 t="Effects"
+     image @227,1860,14,14 deco
+    generic #nav:group:effects:wrap @21,1885,230,0
+    button #nav:group:engine @21,1887,230,32 lb="Engine" tab
+     text @31,1895,188,16 t="Engine"
+     image @227,1896,14,14 deco
+    generic #nav:group:engine:wrap @21,1921,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Dates & time / DateRangePicker"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,726
+    generic #page-date-range-picker @280,68,800,710
+     generic @280,68,800,92
+      heading @280,68,800,34 t="DateRangePicker"
+      text @280,110,800,22 t="A range of dates typed, or picked from a month."
+      generic @280,140,800,20
+       generic @280,140,86.77,20
+        text @289,143.5,68.77,13 t="Dates & time"
+       text @374.77,142,170,16 t="weft_kit::DateRangePicker"
+     generic #date-range-picker-basic @280,184,800,594
+      generic @301,205,758,60
+       heading @301,205,758,22 t="Typed, or picked in a month"
+       text @301,229,758,36 t="A start and an end typed in one field, or picked in the month under it: the first press starts the range and the second ends it; a preset sets one."
+      generic @301,277,758,358
+       generic @301,277,758,358
+        group #date-range-picker-trip @301,277,758,328 lb="Trip"
+         group #date-range-picker-trip:field @314,290,732,36 lb="Trip"
+          generic #date-range-picker-trip:field:leading @318,294,28,28
+           image @325,301,14,14 deco
+          generic #date-range-picker-trip:field:body @350,291,685,34
+           group #date-range-picker-trip:start @350,294,106.18,28 lb="Start date"
+            spinbutton #date-range-picker-trip:start:seg:0 @350,294,37.67,28 lb="Year" tab
+             text @354,300.5,29.67,15 t="2026"
+            text @389.67,300.5,7.42,15 t="/"
+            spinbutton #date-range-picker-trip:start:seg:1 @399.09,294,22.84,28 lb="Month" tab
+             text @403.09,300.5,14.84,15 t="03"
+            text @423.93,300.5,7.42,15 t="/"
+            spinbutton #date-range-picker-trip:start:seg:2 @433.34,294,22.84,28 lb="Day" tab
+             text @437.34,300.5,14.84,15 t="02"
+           image @464.18,302.5,11,11 deco
+           group #date-range-picker-trip:end @483.18,294,106.18,28 lb="End date"
+            spinbutton #date-range-picker-trip:end:seg:0 @483.18,294,37.67,28 lb="Year" tab
+             text @487.18,300.5,29.67,15 t="2026"
+            text @522.85,300.5,7.42,15 t="/"
+            spinbutton #date-range-picker-trip:end:seg:1 @532.27,294,22.84,28 lb="Month" tab
+             text @536.27,300.5,14.84,15 t="03"
+            text @557.11,300.5,7.42,15 t="/"
+            spinbutton #date-range-picker-trip:end:seg:2 @566.52,294,22.84,28 lb="Day" tab
+             text @570.52,300.5,14.84,15 t="05"
+           generic @597.36,308,397.35,0
+           generic #date-range-picker-trip:length @1002.71,298,32.29,20
+            text @1011.71,301.5,14.29,13 t="4d"
+         group #date-range-picker-trip:cal @314,334,732,226 lb="Calendar"
+          generic @314,334,732,28
+           button #date-range-picker-trip:cal:prev @314,334,28,28 lb="Previous month" tab
+            image @321,341,14,14 deco
+           generic @342,334,676,28
+            button #date-range-picker-trip:cal:title @634.52,334,90.97,28 lb="March 2026" tab
+             text @642.52,340,74.97,16 t="March 2026"
+           button #date-range-picker-trip:cal:next @1018,334,28,28 lb="Next month" tab
+            image @1025,341,14,14 deco
+          generic #date-range-picker-trip:cal:days @314,370,732,190
+           generic @314,370,732,24
+            generic @314,370,104.57,24
+             text @359.34,375.5,13.89,13 t="Su"
+            generic @418.57,370,104.57,24
+             text @462.61,375.5,16.49,13 t="Mo"
+            generic @523.14,370,104.57,24
+             text @568.89,375.5,13.08,13 t="Tu"
+            generic @627.71,370,104.57,24
+             text @671.62,375.5,16.77,13 t="We"
+            generic @732.29,370,104.57,24
+             text @777.64,375.5,13.86,13 t="Th"
+            generic @836.86,370,104.57,24
+             text @883.68,375.5,10.93,13 t="Fr"
+            generic @941.43,370,104.57,24
+             text @986.97,375.5,13.48,13 t="Sa"
+           generic @314,402,732,158
+            generic @314,402,732,30
+             button #date-range-picker-trip:cal:2026-03-01 @314,402,104.57,30 lb="2026-03-01" tab
+              text @363.7,410.5,5.17,13 t="1"
+             button #date-range-picker-trip:cal:2026-03-02 @418.57,402,104.57,30 lb="2026-03-02" tab
+              text @467.37,410.5,6.98,13 t="2"
+             button #date-range-picker-trip:cal:2026-03-03 @523.14,402,104.57,30 lb="2026-03-03" tab
+              text @571.95,410.5,6.96,13 t="3"
+             button #date-range-picker-trip:cal:2026-03-04 @627.71,402,104.57,30 lb="2026-03-04" tab
+              text @676.43,410.5,7.14,13 t="4"
+             button #date-range-picker-trip:cal:2026-03-05 @732.29,402,104.57,30 lb="2026-03-05" tab
+              text @780.98,410.5,7.18,13 t="5"
+             button #date-range-picker-trip:cal:2026-03-06 @836.86,402,104.57,30 lb="2026-03-06" tab
+              text @885.61,410.5,7.07,13 t="6"
+             button #date-range-picker-trip:cal:2026-03-07 @941.43,402,104.57,30 lb="2026-03-07" tab
+              text @990.55,410.5,6.33,13 t="7"
+            generic @314,434,732,30
+             button #date-range-picker-trip:cal:2026-03-08 @314,434,104.57,30 lb="2026-03-08" tab
+              text @362.74,442.5,7.09,13 t="8"
+             button #date-range-picker-trip:cal:2026-03-09 @418.57,434,104.57,30 lb="2026-03-09" tab
+              text @467.32,442.5,7.07,13 t="9"
+             button #date-range-picker-trip:cal:2026-03-10 @523.14,434,104.57,30 lb="2026-03-10" tab
+              text @569.35,442.5,12.16,13 t="10"
+             button #date-range-picker-trip:cal:2026-03-11 @627.71,434,104.57,30 lb="2026-03-11" tab
+              text @674.83,442.5,10.33,13 t="11"
+             button #date-range-picker-trip:cal:2026-03-12 @732.29,434,104.57,30 lb="2026-03-12" tab
+              text @778.64,442.5,11.87,13 t="12"
+             button #date-range-picker-trip:cal:2026-03-13 @836.86,434,104.57,30 lb="2026-03-13" tab
+              text @883.08,442.5,12.13,13 t="13"
+             button #date-range-picker-trip:cal:2026-03-14 @941.43,434,104.57,30 lb="2026-03-14" tab
+              text @987.56,442.5,12.31,13 t="14"
+            generic @314,466,732,30
+             button #date-range-picker-trip:cal:2026-03-15 @314,466,104.29,30 lb="2026-03-15" tab
+              text @360.13,474.5,12.03,13 t="15"
+             button #date-range-picker-trip:cal:2026-03-16 @418.29,466,104.29,30 lb="2026-03-16" tab
+              text @464.31,474.5,12.24,13 t="16"
+             button #date-range-picker-trip:cal:2026-03-17 @522.57,466,104.29,30 lb="2026-03-17" tab
+              text @568.97,474.5,11.49,13 t="17"
+             button #date-range-picker-trip:cal:2026-03-18 @626.86,466,106.29,30 lb="2026-03-18" tab
+              text @673.51,474.5,12.97,13 t="18"
+             button #date-range-picker-trip:cal:2026-03-19 @733.14,466,104.29,30 lb="2026-03-19" tab
+              text @779.17,474.5,12.24,13 t="19"
+             button #date-range-picker-trip:cal:2026-03-20 @837.43,466,104.29,30 lb="2026-03-20" tab
+              text @882.72,474.5,13.7,13 t="20"
+             button #date-range-picker-trip:cal:2026-03-21 @941.71,466,104.29,30 lb="2026-03-21" tab
+              text @987.92,474.5,11.87,13 t="21"
+            generic @314,498,732,30
+             button #date-range-picker-trip:cal:2026-03-22 @314,498,104.57,30 lb="2026-03-22" tab
+              text @359.58,506.5,13.41,13 t="22"
+             button #date-range-picker-trip:cal:2026-03-23 @418.57,498,104.57,30 lb="2026-03-23" tab
+              text @464.03,506.5,13.66,13 t="23"
+             button #date-range-picker-trip:cal:2026-03-24 @523.14,498,104.57,30 lb="2026-03-24" tab
+              text @568.59,506.5,13.69,13 t="24"
+             button #date-range-picker-trip:cal:2026-03-25 @627.71,498,104.57,30 lb="2026-03-25" tab
+              text @673.22,506.5,13.57,13 t="25"
+             button #date-range-picker-trip:cal:2026-03-26 @732.29,498,104.57,30 lb="2026-03-26" tab
+              text @777.69,506.5,13.77,13 t="26"
+             button #date-range-picker-trip:cal:2026-03-27 @836.86,498,104.57,30 lb="2026-03-27" tab
+              text @882.63,506.5,13.03,13 t="27"
+             button #date-range-picker-trip:cal:2026-03-28 @941.43,498,104.57,30 lb="2026-03-28" tab
+              text @986.82,506.5,13.79,13 t="28"
+            generic @314,530,732,30
+             button #date-range-picker-trip:cal:2026-03-29 @314,530,104.57,30 lb="2026-03-29" tab
+              text @359.4,538.5,13.77,13 t="29"
+             button #date-range-picker-trip:cal:2026-03-30 @418.57,530,104.57,30 lb="2026-03-30" tab
+              text @463.88,538.5,13.95,13 t="30"
+             button #date-range-picker-trip:cal:2026-03-31 @523.14,530,104.57,30 lb="2026-03-31" tab
+              text @569.36,538.5,12.13,13 t="31"
+             button #date-range-picker-trip:cal:2026-04-01 @627.71,530,104.57,30 lb="2026-04-01" tab
+              text @677.42,538.5,5.17,13 t="1"
+             button #date-range-picker-trip:cal:2026-04-02 @732.29,530,104.57,30 lb="2026-04-02" tab
+              text @781.22,538.5,6.7,13 t="2"
+             button #date-range-picker-trip:cal:2026-04-03 @836.86,530,104.57,30 lb="2026-04-03" tab
+              text @885.66,538.5,6.96,13 t="3"
+             button #date-range-picker-trip:cal:2026-04-04 @941.43,530,104.57,30 lb="2026-04-04" tab
+              text @990.14,538.5,7.14,13 t="4"
+         generic @314,568,732,24
+          button #date-range-picker-trip:preset:0 @314,568,80.67,24 lb="Last 7 days" ck=false tab
+           text @324,573.5,60.67,13 t="Last 7 days"
+          button #date-range-picker-trip:preset:1 @400.67,568,88.52,24 lb="Last 30 days" ck=false tab
+           text @410.67,573.5,68.52,13 t="Last 30 days"
+          button #date-range-picker-trip:preset:2 @495.19,568,82.64,24 lb="Next 7 days" ck=false tab
+           text @505.19,573.5,62.64,13 t="Next 7 days"
+        text #date-range-picker-readout @301,617,758,18 t="2026-03-02 → 2026-03-05 (4 days)"
+      generic @301,647,758,62
+       generic @301,647,758,18
+        text @301,647,6.06,18 t="•"
+        text @315.06,647,743.94,18 t="Picks a start and an end; DatePicker picks one day."
+       generic @301,669,758,18
+        text @301,669,6.06,18 t="•"
+        text @315.06,669,743.94,18 t="A range that ends before it starts is kept and marked invalid."
+       generic @301,691,758,18
+        text @301,691,6.06,18 t="•"
+        text @315.06,691,743.94,18 t="Pasting two dates (2026-03-02 – 2026-03-05) fills both ends."
+      generic #date-range-picker-basic:code @301,721,758,36
+       button #date-range-picker-basic:code:header @301,721,758,36 lb="Code" tab
+        image #date-range-picker-basic:code:header:chevron @313,732,14,14 deco
+        text @335,731,712,16 t="Code"
+       generic #date-range-picker-basic:code:wrap @301,757,758,0

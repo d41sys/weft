@@ -138,7 +138,7 @@ fn the_gpu_is_known_after_a_window_drew_and_not_before() {
         DrawReport {
             ms: 1.0,
             gpu,
-            gpu_timing: None,
+            ..DrawReport::default()
         },
     );
     let json = rt.memory().to_json();

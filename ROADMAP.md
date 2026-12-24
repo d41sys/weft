@@ -5,7 +5,7 @@ weft is a small engine for an app drawn on the GPU. A screen is Rust code: a fun
 ## The design
 
 - **A screen is a function.** `view(&State, &Cx) -> El<State>` builds a tree of elements. The app's state is plain Rust; a handler gets `&mut State`.
-- **The tree is kept between frames.** Keys preserve motion, scroll and focus across updates and allow layout and shaped text to be reused. Several damage rectangles limit redraw; unchanged paint is not cached between frames.
+- **The tree is kept between frames.** Keys preserve motion, scroll and focus across updates and allow layout and shaped text to be reused. Several damage rectangles limit redraw, and the paint of a part that did not change is kept.
 - **The look is tokens.** A theme supplies colour, size, type and motion, with light and dark values that can change while the app runs.
 - **Meaning is said once.** An element's role, name and state serve assistive tools, tests and scripts alike.
 - **Every screen can be checked without a display.** Scripts drive events on a fixed clock and check pictures, trees and state.

@@ -55,6 +55,7 @@
 
 mod a11y;
 mod appid;
+mod arrival;
 // Read by the web target; built, and tested, everywhere.
 #[cfg_attr(not(target_family = "wasm"), allow(dead_code))]
 mod browser;
@@ -179,7 +180,7 @@ pub fn apple_keys() -> bool {
 }
 pub use chrome::{
     DEFAULT_INSET, Display, Inset, Limits, Material, MaterialRegion, Placement, Saved, TitleBar,
-    WindowInfo, place_saved,
+    WindowInfo, app_folder, place_saved,
 };
 pub use clipboard::{
     CLIPBOARD_FILES, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, html_to_text,

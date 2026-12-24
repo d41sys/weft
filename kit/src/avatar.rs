@@ -97,7 +97,8 @@ impl Avatar {
                 .center()
                 .child(
                     text(self.initials)
-                        .font_size((s * 0.38).max(scaled(t, 11.0)))
+                        .font_size((s * 0.38).max(scaled(t, 11.0)).min(s * 0.55))
+                        .wrap(false)
                         .weight(t.text.weight.semibold)
                         .color(tone_ink(t, tone)),
                 ),

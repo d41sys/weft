@@ -5,11 +5,17 @@
 use std::sync::Arc;
 use weft_anim::{Spring, ease, spring_duration};
 
-use weft_base::{Color, Easing, Point, Size, Transform};
+use weft_base::{Color, Easing, Point, Projective, Size};
 use weft_gfx::Path;
 
 /// Reduced motion fades no longer than this.
 const REDUCED_FADE: f32 = 0.12;
+
+/// A shake (`El::shake`): a spring that starts at this many px a second and swings about three
+/// times, the first one some 6 px out.
+const SHAKE_VELOCITY: f32 = 400.0;
+const SHAKE_RESPONSE: f32 = 0.14;
+const SHAKE_DAMPING: f32 = 0.3;
 /// A spring that has not settled by now (an undamped one never does) is put at its target.
 const SPRING_LIMIT: f32 = 10.0;
 /// A step longer than this is cut: a spring or an easing is over by then anyway.
@@ -217,6 +223,8 @@ pub struct Transition {
     /// Radians, clockwise.
     pub(crate) turn: f32,
     pub(crate) sweep: f32,
+    pub(crate) blur: f32,
+    pub(crate) effect: f32,
 }
 
 impl Transition {
@@ -231,6 +239,8 @@ impl Transition {
             draw: 1.0,
             turn: 0.0,
             sweep: 1.0,
+            blur: 0.0,
+            effect: 0.0,
         }
     }
 
@@ -289,6 +299,22 @@ impl Transition {
     /// rests a third of each pass before the start. Under reduced motion it does not move.
     pub fn sweep(mut self, at: f32) -> Transition {
         self.sweep = at;
+        self
+    }
+
+    /// How much the element is blurred while away, a standard deviation in px: a few px under a
+    /// fade hide that two things are drawn at once while one takes the other's place. Under
+    /// reduced motion it is not blurred.
+    pub fn blur(mut self, radius: f32) -> Transition {
+        self.blur = radius;
+        self
+    }
+
+    /// What `progress()` gives the element's [`El::effect`](crate::El::effect) while away, 1
+    /// for the whole of it: an `exit` of `effect(1.0)` takes the element away with its shader.
+    /// Under reduced motion the element fades instead.
+    pub fn effect(mut self, progress: f32) -> Transition {
+        self.effect = progress;
         self
     }
 }
@@ -738,6 +764,101 @@ impl ColorChan {
     }
 }
 
+/// The light of a hover group (`El::hover_group`) on its way from one item to the next: one box
+/// that slides and stretches between them, drawn under the items in place of their own fills.
+/// It is there only while it moves; where it comes to rest the item draws its fill itself.
+pub(crate) struct Glow {
+    /// Left, top, width and height, where the layout has the items.
+    rect: [Chan; 4],
+    radius: [Chan; 4],
+    fill: ColorChan,
+    /// The group it is the light of.
+    pub group: u64,
+    /// The item it goes to; `None` while it fades out, as the pointer left the group.
+    pub item: Option<u64>,
+    /// The item it just set out from, until it is aimed again.
+    pub from: Option<u64>,
+}
+
+/// How a [`Glow`] slides: it follows the hand and does not swing past the item.
+const GLOW_SLIDE: (f32, f32) = (0.19, 0.0);
+/// How it takes the next item's colour, and goes.
+const GLOW_FADE: Motion = Motion {
+    kind: Kind::Ease {
+        seconds: 0.12,
+        easing: Easing::CubicBezier(0.2, 0.0, 0.0, 1.0),
+    },
+    repeat: None,
+    delay: 0.0,
+};
+
+fn edges(r: weft_base::Rect) -> [f32; 4] {
+    [r.x, r.y, r.w, r.h]
+}
+
+impl Glow {
+    /// At rest over an item of `group`.
+    pub fn at(group: u64, rect: weft_base::Rect, radius: [f32; 4], fill: Color) -> Glow {
+        Glow {
+            rect: edges(rect).map(|v| Chan::new(v, EPS_PX)),
+            radius: radius.map(|v| Chan::new(v, EPS_PX)),
+            fill: ColorChan::new(Some(fill)),
+            group,
+            item: None,
+            from: None,
+        }
+    }
+
+    /// The item it goes to was placed elsewhere: it goes along.
+    pub fn carry(&mut self, rect: weft_base::Rect) {
+        for (c, v) in self.rect.iter_mut().zip(edges(rect)) {
+            c.carry(v);
+        }
+    }
+
+    /// Slides to an item, from where it is and as fast as it goes.
+    pub fn go(&mut self, rect: weft_base::Rect, radius: [f32; 4], fill: Option<Color>) {
+        let slide = Some(Motion::spring_bouncy(GLOW_SLIDE.0, GLOW_SLIDE.1));
+        for (c, v) in self.rect.iter_mut().zip(edges(rect)) {
+            c.go(v, slide, Class::Move, false);
+        }
+        for (c, v) in self.radius.iter_mut().zip(radius) {
+            c.go(v, slide, Class::Move, false);
+        }
+        self.fill.go(fill, Some(GLOW_FADE), false);
+    }
+
+    /// Goes out where it is.
+    pub fn fade(&mut self) {
+        self.item = None;
+        self.fill.go(None, Some(GLOW_FADE), false);
+    }
+
+    /// Moves `dt` seconds on; true while it moves.
+    pub fn step(&mut self, dt: f32) -> bool {
+        let mut any = false;
+        for c in self
+            .rect
+            .iter_mut()
+            .chain(&mut self.radius)
+            .chain(&mut self.fill.c)
+        {
+            any |= c.step(dt);
+        }
+        any && (self.item.is_some() || self.fill.c[3].running())
+    }
+
+    /// The box as it is drawn now, its corners and its colour.
+    pub fn look(&self) -> (weft_base::Rect, [f32; 4], Option<Color>) {
+        let [x, y, w, h] = self.rect.each_ref().map(|c| c.value);
+        (
+            weft_base::Rect::new(x, y, w.max(0.0), h.max(0.0)),
+            self.radius.each_ref().map(|c| c.value.max(0.0)),
+            self.fill.get(),
+        )
+    }
+}
+
 /// What the view and the layout say a node should look like now.
 pub(crate) struct Targets {
     /// Where the node is, from its parent's top left.
@@ -747,7 +868,19 @@ pub(crate) struct Targets {
     pub scale: Point,
     /// Radians, clockwise.
     pub rotate: f32,
+    /// Radians about horizontal X axis (CSS `rotateX`).
+    pub rotate_x: f32,
+    /// Radians about vertical Y axis (CSS `rotateY`).
+    pub rotate_y: f32,
+    /// Perspective distance in logical px (`<= 0.0` = orthographic).
+    pub perspective: f32,
+    /// Normalized transform pivot in element box coordinates (default `(0.5, 0.5)`).
+    pub transform_origin: Point,
     pub opacity: f32,
+    /// Standard deviation, in px.
+    pub blur: f32,
+    /// How far its shader has taken it, 0 to 1.
+    pub effect: f32,
     /// Top left, top right, bottom right, bottom left.
     pub radius: [f32; 4],
     pub fill: Option<Color>,
@@ -771,6 +904,10 @@ pub(crate) struct Away {
     pub turn: f32,
     /// Where a text's sheen band is.
     pub sweep: f32,
+    /// Standard deviation, in px.
+    pub blur: f32,
+    /// How far its shader has taken it, 0 to 1.
+    pub effect: f32,
 }
 
 impl Away {
@@ -781,6 +918,8 @@ impl Away {
         draw: 1.0,
         turn: 0.0,
         sweep: 1.0,
+        blur: 0.0,
+        effect: 0.0,
     };
 
     /// The look `t` names, for an element laid out right to left when `rtl`. Under reduced
@@ -789,7 +928,11 @@ impl Away {
     pub fn of(t: &Transition, reduced: bool, rtl: bool) -> Away {
         let flip = if t.along_line && rtl { -1.0 } else { 1.0 };
         Away {
-            opacity: finite_or(t.opacity, 1.0).clamp(0.0, 1.0),
+            opacity: if reduced && t.effect > 0.0 {
+                0.0
+            } else {
+                finite_or(t.opacity, 1.0).clamp(0.0, 1.0)
+            },
             offset: if reduced {
                 Point::ZERO
             } else {
@@ -806,6 +949,16 @@ impl Away {
             draw: if reduced { 1.0 } else { t.draw.clamp(0.0, 1.0) },
             turn: if reduced { 0.0 } else { t.turn },
             sweep: if reduced { 1.0 } else { t.sweep },
+            blur: if reduced {
+                0.0
+            } else {
+                finite_or(t.blur, 0.0).max(0.0)
+            },
+            effect: if reduced {
+                0.0
+            } else {
+                finite_or(t.effect, 0.0).clamp(0.0, 1.0)
+            },
         }
     }
 }
@@ -857,7 +1010,15 @@ pub(crate) struct Anim {
     sx: Chan,
     sy: Chan,
     rot: Chan,
+    rot_x: Chan,
+    rot_y: Chan,
+    perspective: f32,
+    origin: Point,
     opacity: Chan,
+    blur: Chan,
+    effect: Chan,
+    /// How far aside a shake has it.
+    shake: Chan,
     radius: [Chan; 4],
     fill: ColorChan,
     border: ColorChan,
@@ -877,6 +1038,8 @@ pub(crate) struct Anim {
     away_draw: Chan,
     away_turn: Chan,
     away_sweep: Chan,
+    away_blur: Chan,
+    away_effect: Chan,
 }
 
 impl Anim {
@@ -892,7 +1055,17 @@ impl Anim {
             sx: Chan::new(finite_or(t.scale.x, 1.0), EPS_UNIT),
             sy: Chan::new(finite_or(t.scale.y, 1.0), EPS_UNIT),
             rot: Chan::new(t.rotate, EPS_UNIT),
+            rot_x: Chan::new(t.rotate_x, EPS_UNIT),
+            rot_y: Chan::new(t.rotate_y, EPS_UNIT),
+            perspective: finite_or(t.perspective, 0.0).max(0.0),
+            origin: Point::new(
+                finite_or(t.transform_origin.x, 0.5),
+                finite_or(t.transform_origin.y, 0.5),
+            ),
             opacity: Chan::new(finite_or(t.opacity, 1.0), EPS_UNIT),
+            blur: Chan::new(t.blur, EPS_UNIT),
+            effect: Chan::new(t.effect, EPS_UNIT),
+            shake: Chan::new(0.0, EPS_PX),
             radius: t.radius.map(|r| Chan::new(r, EPS_PX)),
             fill: ColorChan::new(t.fill),
             border: ColorChan::new(t.border),
@@ -910,6 +1083,8 @@ impl Anim {
             away_draw: Chan::new(away.draw, EPS_UNIT),
             away_turn: Chan::new(away.turn, EPS_UNIT),
             away_sweep: Chan::new(away.sweep, EPS_UNIT),
+            away_blur: Chan::new(away.blur, EPS_UNIT),
+            away_effect: Chan::new(away.effect, EPS_UNIT),
         }
     }
 
@@ -934,10 +1109,19 @@ impl Anim {
         self.sx.go(t.scale.x, motion, Move, reduced);
         self.sy.go(t.scale.y, motion, Move, reduced);
         self.rot.go(t.rotate, motion, Move, reduced);
+        self.rot_x.go(t.rotate_x, motion, Move, reduced);
+        self.rot_y.go(t.rotate_y, motion, Move, reduced);
+        self.perspective = finite_or(t.perspective, 0.0).max(0.0);
+        self.origin = Point::new(
+            finite_or(t.transform_origin.x, 0.5),
+            finite_or(t.transform_origin.y, 0.5),
+        );
         for (c, r) in self.radius.iter_mut().zip(t.radius) {
             c.go(r, motion, Move, reduced);
         }
         self.opacity.go(t.opacity, motion, Fade, reduced);
+        self.blur.go(t.blur, motion, Move, reduced);
+        self.effect.go(t.effect, motion, Move, reduced);
         self.fill.go(t.fill, motion, reduced);
         self.border.go(t.border, motion, reduced);
         self.text.go(t.text, motion, reduced);
@@ -997,6 +1181,16 @@ impl Anim {
         from.lerp(self.path_to.as_ref()?, self.morph.value)
     }
 
+    /// Swings the node aside and lets it settle.
+    pub fn shake(&mut self) {
+        self.shake.vel = SHAKE_VELOCITY;
+        self.shake.run = Some(Run::Spring {
+            response: SHAKE_RESPONSE,
+            damping: SHAKE_DAMPING,
+            age: 0.0,
+        });
+    }
+
     /// Moves the look of being away from the screen toward `away`.
     pub fn go_away(&mut self, away: &Away, motion: Option<Motion>, reduced: bool) {
         use Class::{Fade, Move};
@@ -1007,6 +1201,8 @@ impl Anim {
         self.away_draw.go(away.draw, motion, Fade, reduced);
         self.away_turn.go(away.turn, motion, Move, reduced);
         self.away_sweep.go(away.sweep, motion, Move, reduced);
+        self.away_blur.go(away.blur, motion, Move, reduced);
+        self.away_effect.go(away.effect, motion, Move, reduced);
     }
 
     /// Reduced motion was switched on: what moves jumps, what fades is shortened.
@@ -1028,11 +1224,18 @@ impl Anim {
             &mut self.sx,
             &mut self.sy,
             &mut self.rot,
+            &mut self.rot_x,
+            &mut self.rot_y,
             &mut self.away_dx,
             &mut self.away_dy,
             &mut self.away_scale,
             &mut self.away_turn,
             &mut self.away_sweep,
+            &mut self.away_blur,
+            &mut self.away_effect,
+            &mut self.blur,
+            &mut self.shake,
+            &mut self.effect,
             &mut self.morph,
         ]
         .into_iter()
@@ -1101,7 +1304,12 @@ impl Anim {
             &self.sx,
             &self.sy,
             &self.rot,
+            &self.rot_x,
+            &self.rot_y,
             &self.opacity,
+            &self.blur,
+            &self.shake,
+            &self.effect,
             &self.trim_start,
             &self.trim_end,
             &self.morph,
@@ -1112,6 +1320,8 @@ impl Anim {
             &self.away_draw,
             &self.away_turn,
             &self.away_sweep,
+            &self.away_blur,
+            &self.away_effect,
         ]
         .into_iter()
         .chain(&self.radius)
@@ -1129,6 +1339,8 @@ impl Anim {
             &self.away_draw,
             &self.away_turn,
             &self.away_sweep,
+            &self.away_blur,
+            &self.away_effect,
         ]
         .iter()
         .any(|c| c.running())
@@ -1136,7 +1348,7 @@ impl Anim {
 
     /// The box as drawn, at `at` (its top left from the layout), and the transform that
     /// carries it, and what is in it, to where it shows.
-    pub fn shape(&self, at: Point) -> (weft_base::Rect, Transform) {
+    pub fn shape(&self, at: Point) -> (weft_base::Rect, Projective) {
         let r = weft_base::Rect::new(
             finite_or(at.x, 0.0),
             finite_or(at.y, 0.0),
@@ -1146,7 +1358,10 @@ impl Anim {
         let dx = self.x.value - self.x.target;
         let dy = self.y.value - self.y.target;
         let t = Point::new(
-            finite_or(self.tx.value + dx + self.away_dx.value, 0.0),
+            finite_or(
+                self.tx.value + dx + self.away_dx.value + self.shake.value,
+                0.0,
+            ),
             finite_or(self.ty.value + dy + self.away_dy.value, 0.0),
         );
         let s = finite_or(self.away_scale.value, 1.0);
@@ -1155,7 +1370,21 @@ impl Anim {
             finite_or(self.sy.value * s, 1.0).max(0.0),
         );
         let rot = finite_or(self.rot.value + self.away_turn.value, 0.0);
-        (r, transform(r, t, scale, rot))
+        let rot_x = finite_or(self.rot_x.value, 0.0);
+        let rot_y = finite_or(self.rot_y.value, 0.0);
+        (
+            r,
+            transform(
+                r,
+                t,
+                scale,
+                rot,
+                rot_x,
+                rot_y,
+                self.perspective,
+                self.origin,
+            ),
+        )
     }
 
     /// `drawn`, the box as it is drawn now, grown to every place a motion that repeats for ever
@@ -1196,6 +1425,16 @@ impl Anim {
         finite_or(self.opacity.value * self.away_opacity.value, 1.0).clamp(0.0, 1.0)
     }
 
+    /// How much the element is blurred, a standard deviation in px.
+    pub fn blur(&self) -> f32 {
+        finite_or(self.blur.value + self.away_blur.value, 0.0).max(0.0)
+    }
+
+    /// How far its shader has taken the element, 0 to 1.
+    pub fn effect(&self) -> f32 {
+        finite_or(self.effect.value + self.away_effect.value, 0.0).clamp(0.0, 1.0)
+    }
+
     /// The corner radii as drawn: top left, top right, bottom right, bottom left.
     pub fn radius(&self) -> [f32; 4] {
         self.radius
@@ -1205,6 +1444,11 @@ impl Anim {
 
     pub fn fill(&self) -> Option<Color> {
         self.fill.get()
+    }
+
+    /// Takes the fill `to` at once: a light that slides took it over, or gave it back.
+    pub fn snap_fill(&mut self, to: Option<Color>) {
+        self.fill = ColorChan::new(to);
     }
 
     pub fn border(&self) -> Option<Color> {
@@ -1228,22 +1472,47 @@ impl Anim {
     }
 }
 
-/// Scales about the centre of `r`, turns about it (`rotate` in radians, clockwise on the
-/// screen), then moves by `t`.
-pub(crate) fn transform(r: weft_base::Rect, t: Point, scale: Point, rotate: f32) -> Transform {
-    let flat = scale.x == 1.0 && scale.y == 1.0 && rotate == 0.0;
+/// Scales and turns about `origin` of `r` (normalized fractions of `r`, `(0.5, 0.5)` = centre;
+/// `rotate`, `rotate_x`, `rotate_y` in radians, with optional `perspective` distance in logical
+/// px), then moves by `t`.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn transform(
+    r: weft_base::Rect,
+    t: Point,
+    scale: Point,
+    rotate: f32,
+    rotate_x: f32,
+    rotate_y: f32,
+    perspective: f32,
+    origin: Point,
+) -> Projective {
+    let flat =
+        scale.x == 1.0 && scale.y == 1.0 && rotate == 0.0 && rotate_x == 0.0 && rotate_y == 0.0;
     if flat {
         if t == Point::ZERO {
-            return Transform::IDENTITY;
+            return Projective::IDENTITY;
         }
-        return Transform::translate(t.x, t.y);
+        return Projective::translate(t.x, t.y);
     }
-    let c = r.center();
-    let mut xf = Transform::translate(-c.x, -c.y).then(&Transform::scale(scale.x, scale.y));
-    if rotate != 0.0 {
-        xf = xf.then(&Transform::rotate(rotate));
-    }
-    xf.then(&Transform::translate(c.x + t.x, c.y + t.y))
+    let ox = finite_or(origin.x, 0.5);
+    let oy = finite_or(origin.y, 0.5);
+    let c = Point::new(r.x + r.w * ox, r.y + r.h * oy);
+    let xf = if rotate_x == 0.0 && rotate_y == 0.0 {
+        let mut m = Projective::translate(-c.x, -c.y).then(&Projective::scale(scale.x, scale.y));
+        if rotate != 0.0 {
+            m = m.then(&Projective::rotate(rotate));
+        }
+        m
+    } else {
+        Projective::translate(-c.x, -c.y).then(&Projective::perspective_3d(
+            scale,
+            rotate_x,
+            rotate_y,
+            rotate,
+            perspective,
+        ))
+    };
+    xf.then(&Projective::translate(c.x + t.x, c.y + t.y))
 }
 
 #[cfg(test)]
@@ -1367,7 +1636,13 @@ mod tests {
             translate: Point::new(f32::INFINITY, f32::NEG_INFINITY),
             scale: Point::new(f32::NAN, f32::INFINITY),
             rotate: f32::NAN,
+            rotate_x: f32::NAN,
+            rotate_y: f32::INFINITY,
+            perspective: f32::NAN,
+            transform_origin: Point::new(f32::NAN, f32::INFINITY),
             opacity: f32::NAN,
+            blur: f32::NAN,
+            effect: f32::NAN,
             radius: [f32::NAN, f32::INFINITY, -5.0, 4.0],
             fill: Some(Color::new(f32::NAN, 0.5, f32::INFINITY, 1.0)),
             border: None,
@@ -1382,6 +1657,8 @@ mod tests {
             draw: 1.0,
             turn: 0.0,
             sweep: 1.0,
+            blur: f32::NAN,
+            effect: f32::INFINITY,
         };
         let anim = Anim::at(&targets, &bad_away);
         let (rect, xf) = anim.shape(Point::new(10.0, 20.0));
@@ -1462,5 +1739,40 @@ mod tests {
             "shortened ease finishes within REDUCED_FADE"
         );
         assert_eq!(long.value, 1.0);
+    }
+
+    #[test]
+    fn transform_origin_pins_pivot_corner_during_scale() {
+        let r = weft_base::Rect::new(100.0, 50.0, 80.0, 40.0);
+        let xf = transform(
+            r,
+            Point::ZERO,
+            Point::new(2.0, 2.0),
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            Point::new(0.0, 0.0),
+        );
+        let mapped = xf.map_rect(&r);
+        assert!((mapped.x - 100.0).abs() < 1e-4, "top-left x pinned");
+        assert!((mapped.y - 50.0).abs() < 1e-4, "top-left y pinned");
+        assert!((mapped.w - 160.0).abs() < 1e-4);
+        assert!((mapped.h - 80.0).abs() < 1e-4);
+
+        // Bottom-right origin pins bottom-right corner and expands up-left.
+        let xf_br = transform(
+            r,
+            Point::ZERO,
+            Point::new(0.5, 0.5),
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            Point::new(1.0, 1.0),
+        );
+        let mapped_br = xf_br.map_rect(&r);
+        assert!((mapped_br.right() - r.right()).abs() < 1e-4);
+        assert!((mapped_br.bottom() - r.bottom()).abs() < 1e-4);
     }
 }

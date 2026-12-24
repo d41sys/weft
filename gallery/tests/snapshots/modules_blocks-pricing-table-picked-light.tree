@@ -1,0 +1,652 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,4466
+   navigation #nav @21,133,230,5212 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,1018
+     generic #nav:group:choices:body @21,491,230,1018
+      link #nav:/choices/checkbox @21,491,230,32 lb="Checkbox" tab
+       text @47,499,194,16 t="Checkbox"
+      link #nav:/choices/switch @21,525,230,32 lb="Switch" tab
+       text @47,533,194,16 t="Switch"
+      link #nav:/choices/radio-button @21,559,230,32 lb="RadioButton" tab
+       text @47,567,194,16 t="RadioButton"
+      link #nav:/choices/radio-group @21,593,230,32 lb="RadioGroup" tab
+       text @47,601,194,16 t="RadioGroup"
+      link #nav:/choices/radio-cards @21,627,230,32 lb="RadioCards" tab
+       text @47,635,194,16 t="RadioCards"
+      link #nav:/choices/choice-cards @21,661,230,32 lb="ChoiceCards" tab
+       text @47,669,194,16 t="ChoiceCards"
+      link #nav:/choices/segmented-control @21,695,230,32 lb="SegmentedControl" tab
+       text @47,703,194,16 t="SegmentedControl"
+      link #nav:/choices/option-pills @21,729,230,32 lb="OptionPills" tab
+       text @47,737,194,16 t="OptionPills"
+      link #nav:/choices/tag-choice @21,763,230,32 lb="TagChoice" tab
+       text @47,771,194,16 t="TagChoice"
+      link #nav:/choices/select @21,797,230,32 lb="Select" tab
+       text @47,805,194,16 t="Select"
+      link #nav:/choices/multi-select @21,831,230,32 lb="MultiSelect" tab
+       text @47,839,194,16 t="MultiSelect"
+      link #nav:/choices/combobox @21,865,230,32 lb="Combobox" tab
+       text @47,873,194,16 t="Combobox"
+      link #nav:/choices/list-box @21,899,230,32 lb="ListBox" tab
+       text @47,907,194,16 t="ListBox"
+      link #nav:/choices/cascader @21,933,230,32 lb="Cascader" tab
+       text @47,941,194,16 t="Cascader"
+      link #nav:/choices/tree-select @21,967,230,32 lb="TreeSelect" tab
+       text @47,975,194,16 t="TreeSelect"
+      link #nav:/choices/check-tree @21,1001,230,32 lb="CheckTree" tab
+       text @47,1009,194,16 t="CheckTree"
+      link #nav:/choices/wheel-picker @21,1035,230,32 lb="WheelPicker" tab
+       text @47,1043,194,16 t="WheelPicker"
+      link #nav:/choices/rating @21,1069,230,32 lb="Rating" tab
+       text @47,1077,194,16 t="Rating"
+      link #nav:/choices/rank-picker @21,1103,230,32 lb="RankPicker" tab
+       text @47,1111,194,16 t="RankPicker"
+      link #nav:/choices/mood-picker @21,1137,230,32 lb="MoodPicker" tab
+       text @47,1145,194,16 t="MoodPicker"
+      link #nav:/choices/emoji-picker @21,1171,230,32 lb="EmojiPicker" tab
+       text @47,1179,194,16 t="EmojiPicker"
+      link #nav:/choices/reaction-picker @21,1205,230,32 lb="ReactionPicker" tab
+       text @47,1213,194,16 t="ReactionPicker"
+      link #nav:/choices/icon-picker @21,1239,230,32 lb="IconPicker" tab
+       text @47,1247,194,16 t="IconPicker"
+      link #nav:/choices/font-picker @21,1273,230,32 lb="FontPicker" tab
+       text @47,1281,194,16 t="FontPicker"
+      link #nav:/choices/person-picker @21,1307,230,32 lb="PersonPicker" tab
+       text @47,1315,194,16 t="PersonPicker"
+      link #nav:/choices/alignment-matrix @21,1341,230,32 lb="AlignmentMatrix" tab
+       text @47,1349,194,16 t="AlignmentMatrix"
+      link #nav:/choices/transfer @21,1375,230,32 lb="Transfer" tab
+       text @47,1383,194,16 t="Transfer"
+      link #nav:/choices/sortable-list @21,1409,230,32 lb="SortableList" tab
+       text @47,1417,194,16 t="SortableList"
+      link #nav:/choices/filter-bar @21,1443,230,32 lb="FilterBar" tab
+       text @47,1451,194,16 t="FilterBar"
+      link #nav:/choices/query-builder @21,1477,230,32 lb="QueryBuilder" tab
+       text @47,1485,194,16 t="QueryBuilder"
+    button #nav:group:dates @21,1511,230,32 lb="Dates & time" tab
+     text @31,1519,188,16 t="Dates & time"
+     image @227,1520,14,14 deco
+    generic #nav:group:dates:wrap @21,1545,230,746
+     generic #nav:group:dates:body @21,1545,230,746
+      link #nav:/dates/date-input @21,1545,230,32 lb="DateInput" tab
+       text @47,1553,194,16 t="DateInput"
+      link #nav:/dates/date-picker @21,1579,230,32 lb="DatePicker" tab
+       text @47,1587,194,16 t="DatePicker"
+      link #nav:/dates/date-range-picker @21,1613,230,32 lb="DateRangePicker" tab
+       text @47,1621,194,16 t="DateRangePicker"
+      link #nav:/dates/date-presets @21,1647,230,32 lb="DatePresets" tab
+       text @47,1655,194,16 t="DatePresets"
+      link #nav:/dates/time-field @21,1681,230,32 lb="TimeField" tab
+       text @47,1689,194,16 t="TimeField"
+      link #nav:/dates/date-time-field @21,1715,230,32 lb="DateTimeField" tab
+       text @47,1723,194,16 t="DateTimeField"
+      link #nav:/dates/duration-input @21,1749,230,32 lb="DurationInput" tab
+       text @47,1757,194,16 t="DurationInput"
+      link #nav:/dates/time-zone-select @21,1783,230,32 lb="TimeZoneSelect" tab
+       text @47,1791,194,16 t="TimeZoneSelect"
+      link #nav:/dates/clock-picker @21,1817,230,32 lb="ClockPicker" tab
+       text @47,1825,194,16 t="ClockPicker"
+      link #nav:/dates/clock @21,1851,230,32 lb="Clock" tab
+       text @47,1859,194,16 t="Clock"
+      link #nav:/dates/time-slots @21,1885,230,32 lb="TimeSlots" tab
+       text @47,1893,194,16 t="TimeSlots"
+      link #nav:/dates/week-strip @21,1919,230,32 lb="WeekStrip" tab
+       text @47,1927,194,16 t="WeekStrip"
+      link #nav:/dates/week-picker @21,1953,230,32 lb="WeekPicker" tab
+       text @47,1961,194,16 t="WeekPicker"
+      link #nav:/dates/month-picker @21,1987,230,32 lb="MonthPicker" tab
+       text @47,1995,194,16 t="MonthPicker"
+      link #nav:/dates/quarter-picker @21,2021,230,32 lb="QuarterPicker" tab
+       text @47,2029,194,16 t="QuarterPicker"
+      link #nav:/dates/year-picker @21,2055,230,32 lb="YearPicker" tab
+       text @47,2063,194,16 t="YearPicker"
+      link #nav:/dates/year-in-days @21,2089,230,32 lb="YearInDays" tab
+       text @47,2097,194,16 t="YearInDays"
+      link #nav:/dates/date-tile @21,2123,230,32 lb="DateTile" tab
+       text @47,2131,194,16 t="DateTile"
+      link #nav:/dates/calendar @21,2157,230,32 lb="Calendar" tab
+       text @47,2165,194,16 t="Calendar"
+      link #nav:/dates/calendar-schedule @21,2191,230,32 lb="CalendarSchedule" tab
+       text @47,2199,194,16 t="CalendarSchedule"
+      link #nav:/dates/gantt-chart @21,2225,230,32 lb="GanttChart" tab
+       text @47,2233,194,16 t="GanttChart"
+      link #nav:/dates/cron-builder @21,2259,230,32 lb="CronBuilder" tab
+       text @47,2267,194,16 t="CronBuilder"
+    button #nav:group:sliders @21,2293,230,32 lb="Sliders & dials" tab
+     text @31,2301,188,16 t="Sliders & dials"
+     image @227,2302,14,14 deco
+    generic #nav:group:sliders:wrap @21,2327,230,0
+    button #nav:group:colour @21,2329,230,32 lb="Colour" tab
+     text @31,2337,188,16 t="Colour"
+     image @227,2338,14,14 deco
+    generic #nav:group:colour:wrap @21,2363,230,0
+    button #nav:group:lists @21,2365,230,32 lb="Lists & tables" tab
+     text @31,2373,188,16 t="Lists & tables"
+     image @227,2374,14,14 deco
+    generic #nav:group:lists:wrap @21,2399,230,372
+     generic #nav:group:lists:body @21,2399,230,372
+      link #nav:/lists/list @21,2399,230,32 lb="List" tab
+       text @47,2407,194,16 t="List"
+      link #nav:/lists/swipe-actions @21,2433,230,32 lb="SwipeActions" tab
+       text @47,2441,194,16 t="SwipeActions"
+      link #nav:/lists/table @21,2467,230,32 lb="Table" tab
+       text @47,2475,194,16 t="Table"
+      link #nav:/lists/tree @21,2501,230,32 lb="Tree" tab
+       text @47,2509,194,16 t="Tree"
+      link #nav:/lists/tree-table @21,2535,230,32 lb="TreeTable" tab
+       text @47,2543,194,16 t="TreeTable"
+      link #nav:/lists/description-list @21,2569,230,32 lb="DescriptionList" tab
+       text @47,2577,194,16 t="DescriptionList"
+      link #nav:/lists/timeline @21,2603,230,32 lb="Timeline" tab
+       text @47,2611,194,16 t="Timeline"
+      link #nav:/lists/activity-feed @21,2637,230,32 lb="ActivityFeed" tab
+       text @47,2645,194,16 t="ActivityFeed"
+      link #nav:/lists/changelog-feed @21,2671,230,32 lb="ChangelogFeed" tab
+       text @47,2679,194,16 t="ChangelogFeed"
+      link #nav:/lists/transaction-ledger @21,2705,230,32 lb="TransactionLedger" tab
+       text @47,2713,194,16 t="TransactionLedger"
+      link #nav:/lists/org-chart @21,2739,230,32 lb="OrgChart" tab
+       text @47,2747,194,16 t="OrgChart"
+    button #nav:group:figures @21,2773,230,32 lb="Figures & meters" tab
+     text @31,2781,188,16 t="Figures & meters"
+     image @227,2782,14,14 deco
+    generic #nav:group:figures:wrap @21,2807,230,0
+    button #nav:group:charts @21,2809,230,32 lb="Charts" tab
+     text @31,2817,188,16 t="Charts"
+     image @227,2818,14,14 deco
+    generic #nav:group:charts:wrap @21,2843,230,0
+    button #nav:group:media @21,2845,230,32 lb="Media & files" tab
+     text @31,2853,188,16 t="Media & files"
+     image @227,2854,14,14 deco
+    generic #nav:group:media:wrap @21,2879,230,0
+    button #nav:group:people @21,2881,230,32 lb="People & social" tab
+     text @31,2889,188,16 t="People & social"
+     image @227,2890,14,14 deco
+    generic #nav:group:people:wrap @21,2915,230,746
+     generic #nav:group:people:body @21,2915,230,746
+      link #nav:/people/avatar @21,2915,230,32 lb="Avatar" tab
+       text @47,2923,194,16 t="Avatar"
+      link #nav:/people/avatar-group @21,2949,230,32 lb="AvatarGroup" tab
+       text @47,2957,194,16 t="AvatarGroup"
+      link #nav:/people/avatar-with-badge @21,2983,230,32 lb="AvatarWithBadge" tab
+       text @47,2991,194,16 t="AvatarWithBadge"
+      link #nav:/people/generated-avatar @21,3017,230,32 lb="GeneratedAvatar" tab
+       text @47,3025,194,16 t="GeneratedAvatar"
+      link #nav:/people/presence-ring @21,3051,230,32 lb="PresenceRing" tab
+       text @47,3059,194,16 t="PresenceRing"
+      link #nav:/people/user @21,3085,230,32 lb="User" tab
+       text @47,3093,194,16 t="User"
+      link #nav:/people/profile-header @21,3119,230,32 lb="ProfileHeader" tab
+       text @47,3127,194,16 t="ProfileHeader"
+      link #nav:/people/team-roster @21,3153,230,32 lb="TeamRoster" tab
+       text @47,3161,194,16 t="TeamRoster"
+      link #nav:/people/team-grid @21,3187,230,32 lb="TeamGrid" tab
+       text @47,3195,194,16 t="TeamGrid"
+      link #nav:/people/invite-block @21,3221,230,32 lb="InviteBlock" tab
+       text @47,3229,194,16 t="InviteBlock"
+      link #nav:/people/peer-cursor @21,3255,230,32 lb="PeerCursor" tab
+       text @47,3263,194,16 t="PeerCursor"
+      link #nav:/people/comment-thread @21,3289,230,32 lb="CommentThread" tab
+       text @47,3297,194,16 t="CommentThread"
+      link #nav:/people/reaction-bar @21,3323,230,32 lb="ReactionBar" tab
+       text @47,3331,194,16 t="ReactionBar"
+      link #nav:/people/like-button @21,3357,230,32 lb="LikeButton" tab
+       text @47,3365,194,16 t="LikeButton"
+      link #nav:/people/clap-button @21,3391,230,32 lb="ClapButton" tab
+       text @47,3399,194,16 t="ClapButton"
+      link #nav:/people/vote-buttons @21,3425,230,32 lb="VoteButtons" tab
+       text @47,3433,194,16 t="VoteButtons"
+      link #nav:/people/follow-button @21,3459,230,32 lb="FollowButton" tab
+       text @47,3467,194,16 t="FollowButton"
+      link #nav:/people/share-button @21,3493,230,32 lb="ShareButton" tab
+       text @47,3501,194,16 t="ShareButton"
+      link #nav:/people/social-links @21,3527,230,32 lb="SocialLinks" tab
+       text @47,3535,194,16 t="SocialLinks"
+      link #nav:/people/verified-mark @21,3561,230,32 lb="VerifiedMark" tab
+       text @47,3569,194,16 t="VerifiedMark"
+      link #nav:/people/level-badge @21,3595,230,32 lb="LevelBadge" tab
+       text @47,3603,194,16 t="LevelBadge"
+      link #nav:/people/achievement-medal @21,3629,230,32 lb="AchievementMedal" tab
+       text @47,3637,194,16 t="AchievementMedal"
+    button #nav:group:chat-ai @21,3663,230,32 lb="Chat & AI" tab
+     text @31,3671,188,16 t="Chat & AI"
+     image @227,3672,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,3697,230,0
+    button #nav:group:developer @21,3699,230,32 lb="Developer tools" tab
+     text @31,3707,188,16 t="Developer tools"
+     image @227,3708,14,14 deco
+    generic #nav:group:developer:wrap @21,3733,230,0
+    button #nav:group:editors @21,3735,230,32 lb="Editors & maps" tab
+     text @31,3743,188,16 t="Editors & maps"
+     image @227,3744,14,14 deco
+    generic #nav:group:editors:wrap @21,3769,230,0
+    button #nav:group:commerce @21,3771,230,32 lb="Commerce" tab
+     text @31,3779,188,16 t="Commerce"
+     image @227,3780,14,14 deco
+    generic #nav:group:commerce:wrap @21,3805,230,814
+     generic #nav:group:commerce:body @21,3805,230,814
+      link #nav:/commerce/product-card @21,3805,230,32 lb="ProductCard" tab
+       text @47,3813,194,16 t="ProductCard"
+      link #nav:/commerce/product-gallery @21,3839,230,32 lb="ProductGallery" tab
+       text @47,3847,194,16 t="ProductGallery"
+      link #nav:/commerce/variant-picker @21,3873,230,32 lb="VariantPicker" tab
+       text @47,3881,194,16 t="VariantPicker"
+      link #nav:/commerce/stock-level @21,3907,230,32 lb="StockLevel" tab
+       text @47,3915,194,16 t="StockLevel"
+      link #nav:/commerce/review-score @21,3941,230,32 lb="ReviewScore" tab
+       text @47,3949,194,16 t="ReviewScore"
+      link #nav:/commerce/review-card @21,3975,230,32 lb="ReviewCard" tab
+       text @47,3983,194,16 t="ReviewCard"
+      link #nav:/commerce/quantity-stepper @21,4009,230,32 lb="QuantityStepper" tab
+       text @47,4017,194,16 t="QuantityStepper"
+      link #nav:/commerce/cart-button @21,4043,230,32 lb="CartButton" tab
+       text @47,4051,194,16 t="CartButton"
+      link #nav:/commerce/cart-list @21,4077,230,32 lb="CartList" tab
+       text @47,4085,194,16 t="CartList"
+      link #nav:/commerce/promo-code @21,4111,230,32 lb="PromoCode" tab
+       text @47,4119,194,16 t="PromoCode"
+      link #nav:/commerce/coupon @21,4145,230,32 lb="Coupon" tab
+       text @47,4153,194,16 t="Coupon"
+      link #nav:/commerce/gift-card @21,4179,230,32 lb="GiftCard" tab
+       text @47,4187,194,16 t="GiftCard"
+      link #nav:/commerce/pricing-table @21,4213,230,32 lb="PricingTable" tab
+       text @47,4221,194,16 t="PricingTable"
+      link #nav:/commerce/plan-card @21,4247,230,32 lb="PlanCard" tab
+       text @47,4255,194,16 t="PlanCard"
+      link #nav:/commerce/feature-matrix @21,4281,230,32 lb="FeatureMatrix" tab
+       text @47,4289,194,16 t="FeatureMatrix"
+      link #nav:/commerce/payment-methods @21,4315,230,32 lb="PaymentMethods" tab
+       text @47,4323,194,16 t="PaymentMethods"
+      link #nav:/commerce/payment-method-card @21,4349,230,32 lb="PaymentMethodCard" tab
+       text @47,4357,194,16 t="PaymentMethodCard"
+      link #nav:/commerce/payment-card @21,4383,230,32 lb="PaymentCard" tab
+       text @47,4391,194,16 t="PaymentCard"
+      link #nav:/commerce/checkout-steps @21,4417,230,32 lb="CheckoutSteps" tab
+       text @47,4425,194,16 t="CheckoutSteps"
+      link #nav:/commerce/order-summary @21,4451,230,32 lb="OrderSummary" tab
+       text @47,4459,194,16 t="OrderSummary"
+      link #nav:/commerce/order-tracker @21,4485,230,32 lb="OrderTracker" tab
+       text @47,4493,194,16 t="OrderTracker"
+      link #nav:/commerce/receipt @21,4519,230,32 lb="Receipt" tab
+       text @47,4527,194,16 t="Receipt"
+      link #nav:/commerce/ticket-stub @21,4553,230,32 lb="TicketStub" tab
+       text @47,4561,194,16 t="TicketStub"
+      link #nav:/commerce/boarding-pass @21,4587,230,32 lb="BoardingPass" tab
+       text @47,4595,194,16 t="BoardingPass"
+    button #nav:group:page-sections @21,4621,230,32 lb="Page sections" tab
+     text @31,4629,188,16 t="Page sections"
+     image @227,4630,14,14 deco
+    generic #nav:group:page-sections:wrap @21,4655,230,0
+    button #nav:group:app-screens @21,4657,230,32 lb="App screens" tab
+     text @31,4665,188,16 t="App screens"
+     image @227,4666,14,14 deco
+    generic #nav:group:app-screens:wrap @21,4691,230,474
+     generic #nav:group:app-screens:body @21,4691,230,474
+      link #nav:/app-screens/workspace @21,4691,230,32 lb="Workspace" tab
+       text @47,4699,194,16 t="Workspace"
+      link #nav:/app-screens/window-titlebar @21,4725,230,32 lb="WindowTitlebar" tab
+       text @47,4733,194,16 t="WindowTitlebar"
+      link #nav:/app-screens/status-bar @21,4759,230,32 lb="StatusBar" tab
+       text @47,4767,194,16 t="StatusBar"
+      link #nav:/app-screens/workspace-switcher @21,4793,230,32 lb="WorkspaceSwitcher" tab
+       text @47,4801,194,16 t="WorkspaceSwitcher"
+      link #nav:/app-screens/meta @21,4827,230,32 lb="Meta" tab
+       text @47,4835,194,16 t="Meta"
+      link #nav:/app-screens/dashboard-block @21,4861,230,32 lb="DashboardBlock" tab
+       text @47,4869,194,16 t="DashboardBlock"
+      link #nav:/app-screens/auth-card @21,4895,230,32 lb="AuthCard" tab
+       text @47,4903,194,16 t="AuthCard"
+      link #nav:/app-screens/onboarding-block @21,4929,230,32 lb="OnboardingBlock" tab
+       text @47,4937,194,16 t="OnboardingBlock"
+      link #nav:/app-screens/onboarding-checklist @21,4963,230,32 lb="OnboardingChecklist" tab
+       text @47,4971,194,16 t="OnboardingChecklist"
+      link #nav:/app-screens/wizard @21,4997,230,32 lb="Wizard" tab
+       text @47,5005,194,16 t="Wizard"
+      link #nav:/app-screens/questionnaire @21,5031,230,32 lb="Questionnaire" tab
+       text @47,5039,194,16 t="Questionnaire"
+      link #nav:/app-screens/settings-page-block @21,5065,230,32 lb="SettingsPageBlock" tab
+       text @47,5073,194,16 t="SettingsPageBlock"
+      link #nav:/app-screens/settings-blocks @21,5099,230,32 lb="SettingsBlocks" tab
+       text @47,5107,194,16 t="SettingsBlocks"
+      link #nav:/app-screens/setting @21,5133,230,32 lb="Setting" tab
+       text @47,5141,194,16 t="Setting"
+    button #nav:group:devices @21,5167,230,32 lb="Devices" tab
+     text @31,5175,188,16 t="Devices"
+     image @227,5176,14,14 deco
+    generic #nav:group:devices:wrap @21,5201,230,0
+    button #nav:group:scrolling @21,5203,230,32 lb="Scrolling" tab
+     text @31,5211,188,16 t="Scrolling"
+     image @227,5212,14,14 deco
+    generic #nav:group:scrolling:wrap @21,5237,230,0
+    button #nav:group:motion @21,5239,230,32 lb="Motion & 3D" tab
+     text @31,5247,188,16 t="Motion & 3D"
+     image @227,5248,14,14 deco
+    generic #nav:group:motion:wrap @21,5273,230,0
+    button #nav:group:effects @21,5275,230,32 lb="Effects" tab
+     text @31,5283,188,16 t="Effects"
+     image @227,5284,14,14 deco
+    generic #nav:group:effects:wrap @21,5309,230,0
+    button #nav:group:engine @21,5311,230,32 lb="Engine" tab
+     text @31,5319,188,16 t="Engine"
+     image @227,5320,14,14 deco
+    generic #nav:group:engine:wrap @21,5345,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Commerce / PricingTable"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,725
+    generic #page-pricing-table @280,68,800,709
+     generic @280,68,800,92
+      heading @280,68,800,34 t="PricingTable"
+      text @280,110,800,22 t="Plans side by side with monthly or yearly prices, the saving and the popular plan marked."
+      generic @280,140,800,20
+       generic @280,140,76.08,20
+        text @289,143.5,58.08,13 t="Commerce"
+       text @364.08,142,149.6,16 t="weft_kit::PricingTable"
+     generic #pricing-table-basic @280,184,800,593
+      generic @301,205,758,60
+       heading @301,205,758,22 t="Monthly or annual"
+       text @301,229,758,36 t="A Monthly / Annual switch with the saving; the price rolls to the other cycle's figure. The popular plan leads with a tint, the chosen plan wears the accent frame, and each plan lists its features."
+      generic @301,277,758,361
+       generic @301,277,758,361
+        group #pricing @301,277,758,331 lb="Pricing plans"
+         generic @301,277,758,32
+          tablist #pricing:cycle @301,277,155.04,32 lb="Billing cycle"
+           tab #pricing:cyc:Monthly @305,281,77.24,24 lb="Monthly" tab
+            generic #pricing:cycle:pill:0 @305,281,77.24,24
+            text @318,285,51.24,16 t="Monthly"
+           tab #pricing:cyc:Annual @383.24,281,68.8,24 lb="Annual" tab
+            text @396.24,285,42.8,16 t="Annual"
+          generic @464.04,283,71.55,20
+           text @473.04,286.5,53.55,13 t="Save 20%"
+         generic @301,325,758,283
+          generic #pricing:tier:starter @301,325,244.67,283
+           generic @318,342,210.67,39
+            generic @318,342,210.67,24
+             text @318,345,210.67,18 t="Starter"
+            text @318,368,210.67,13 t="For one person trying weft"
+           generic @318,397,210.67,49
+            generic @318,397,210.67,34
+             text #pricing:price:starter @318,397,33.38,34 lb="$0"
+              generic @318,397,16.69,34
+               text @318,399,16.69,30 t="$"
+              generic #pricing:price:starter:p0:slot @334.69,397,16.69,34
+               generic #pricing:price:starter:p0 @334.69,397,16.69,374
+                generic @334.69,397,16.69,34
+                 text @334.69,399,16.69,30 t="0"
+                generic @334.69,431,16.69,34
+                 text @334.69,433,16.69,30 t="1"
+                generic @334.69,465,16.69,34
+                 text @334.69,467,16.69,30 t="2"
+                generic @334.69,499,16.69,34
+                 text @334.69,501,16.69,30 t="3"
+                generic @334.69,533,16.69,34
+                 text @334.69,535,16.69,30 t="4"
+                generic @334.69,567,16.69,34
+                 text @334.69,569,16.69,30 t="5"
+                generic @334.69,601,16.69,34
+                 text @334.69,603,16.69,30 t="6"
+                generic @334.69,635,16.69,34
+                 text @334.69,637,16.69,30 t="7"
+                generic @334.69,669,16.69,34
+                 text @334.69,671,16.69,30 t="8"
+                generic @334.69,703,16.69,34
+                 text @334.69,705,16.69,30 t="9"
+                generic @334.69,737,16.69,34
+                 text @334.69,739,16.69,30 t="0"
+               generic @334.69,397,16.69,5
+               generic @334.69,426,16.69,5
+             text @355.38,405,22.72,26 t="/mo"
+            text #pricing:billed:starter @318,433,210.67,13 t="Billed monthly"
+           generic @318,462,210.67,1
+           generic @318,479,210.67,64
+            generic @318,479,210.67,16
+             generic @318,479,16,16
+              image @320.5,481.5,11,11 deco
+             text @342,479,186.67,16 t="1 workspace"
+            generic @318,503,210.67,16
+             generic @318,503,16,16
+              image @320.5,505.5,11,11 deco
+             text @342,503,186.67,16 t="GPU renderer"
+            generic @318,527,210.67,16
+             generic @318,527,16,16
+              image @320.5,529.5,11,11 deco
+             text @342,527,186.67,16 t="MIT license"
+           button #pricing:pick:starter @318,559,210.67,32 lb="Choose Starter" tab
+            text @403.78,567,39.1,16 t="Select"
+          generic #pricing:tier:pro @557.67,325,244.67,283
+           generic @574.67,342,210.67,39
+            generic @574.67,342,210.67,24
+             text @574.67,345,143.58,18 t="Pro"
+             generic @726.25,344,59.09,20
+              text @735.25,347.5,41.09,13 t="Popular"
+            text @574.67,368,210.67,13 t="For teams shipping every week"
+           generic @574.67,397,210.67,49
+            generic @574.67,397,210.67,34
+             text #pricing:price:pro @574.67,397,50.07,34 lb="$29"
+              generic @574.67,397,16.69,34
+               text @574.67,399,16.69,30 t="$"
+              generic #pricing:price:pro:p1:slot @591.36,397,16.69,34
+               generic #pricing:price:pro:p1 @591.36,329,16.69,374
+                generic @591.36,329,16.69,34
+                 text @591.36,331,16.69,30 t="0"
+                generic @591.36,363,16.69,34
+                 text @591.36,365,16.69,30 t="1"
+                generic @591.36,397,16.69,34
+                 text @591.36,399,16.69,30 t="2"
+                generic @591.36,431,16.69,34
+                 text @591.36,433,16.69,30 t="3"
+                generic @591.36,465,16.69,34
+                 text @591.36,467,16.69,30 t="4"
+                generic @591.36,499,16.69,34
+                 text @591.36,501,16.69,30 t="5"
+                generic @591.36,533,16.69,34
+                 text @591.36,535,16.69,30 t="6"
+                generic @591.36,567,16.69,34
+                 text @591.36,569,16.69,30 t="7"
+                generic @591.36,601,16.69,34
+                 text @591.36,603,16.69,30 t="8"
+                generic @591.36,635,16.69,34
+                 text @591.36,637,16.69,30 t="9"
+                generic @591.36,669,16.69,34
+                 text @591.36,671,16.69,30 t="0"
+               generic @591.36,397,16.69,5
+               generic @591.36,426,16.69,5
+              generic #pricing:price:pro:p0:slot @608.05,397,16.69,34
+               generic #pricing:price:pro:p0 @608.05,91,16.69,374
+                generic @608.05,91,16.69,34
+                 text @608.05,93,16.69,30 t="0"
+                generic @608.05,125,16.69,34
+                 text @608.05,127,16.69,30 t="1"
+                generic @608.05,159,16.69,34
+                 text @608.05,161,16.69,30 t="2"
+                generic @608.05,193,16.69,34
+                 text @608.05,195,16.69,30 t="3"
+                generic @608.05,227,16.69,34
+                 text @608.05,229,16.69,30 t="4"
+                generic @608.05,261,16.69,34
+                 text @608.05,263,16.69,30 t="5"
+                generic @608.05,295,16.69,34
+                 text @608.05,297,16.69,30 t="6"
+                generic @608.05,329,16.69,34
+                 text @608.05,331,16.69,30 t="7"
+                generic @608.05,363,16.69,34
+                 text @608.05,365,16.69,30 t="8"
+                generic @608.05,397,16.69,34
+                 text @608.05,399,16.69,30 t="9"
+                generic @608.05,431,16.69,34
+                 text @608.05,433,16.69,30 t="0"
+               generic @608.05,397,16.69,5
+               generic @608.05,426,16.69,5
+             text @628.74,405,22.72,26 t="/mo"
+            text #pricing:billed:pro @574.67,433,210.67,13 t="Billed monthly"
+           generic @574.67,462,210.67,1
+           generic @574.67,479,210.67,64
+            generic @574.67,479,210.67,16
+             generic @574.67,479,16,16
+              image @577.17,481.5,11,11 deco
+             text @598.67,479,186.67,16 t="Unlimited workspaces"
+            generic @574.67,503,210.67,16
+             generic @574.67,503,16,16
+              image @577.17,505.5,11,11 deco
+             text @598.67,503,186.67,16 t="Custom tokens"
+            generic @574.67,527,210.67,16
+             generic @574.67,527,16,16
+              image @577.17,529.5,11,11 deco
+             text @598.67,527,186.67,16 t="Priority support"
+           button #pricing:pick:pro @574.67,559,210.67,32 lb="Choose Pro" tab
+            text @660.45,567,39.1,16 t="Select"
+          generic #pricing:tier:scale @814.33,325,244.67,283
+           generic @831.33,342,210.67,39
+            generic @831.33,342,210.67,24
+             text @831.33,345,210.67,18 t="Enterprise"
+            text @831.33,368,210.67,13 t="For companies with a review board"
+           generic @831.33,397,210.67,49
+            generic @831.33,397,210.67,34
+             text #pricing:price:scale @831.33,397,50.07,34 lb="$99"
+              generic @831.33,397,16.69,34
+               text @831.33,399,16.69,30 t="$"
+              generic #pricing:price:scale:p1:slot @848.02,397,16.69,34
+               generic #pricing:price:scale:p1 @848.02,91,16.69,374
+                generic @848.02,91,16.69,34
+                 text @848.02,93,16.69,30 t="0"
+                generic @848.02,125,16.69,34
+                 text @848.02,127,16.69,30 t="1"
+                generic @848.02,159,16.69,34
+                 text @848.02,161,16.69,30 t="2"
+                generic @848.02,193,16.69,34
+                 text @848.02,195,16.69,30 t="3"
+                generic @848.02,227,16.69,34
+                 text @848.02,229,16.69,30 t="4"
+                generic @848.02,261,16.69,34
+                 text @848.02,263,16.69,30 t="5"
+                generic @848.02,295,16.69,34
+                 text @848.02,297,16.69,30 t="6"
+                generic @848.02,329,16.69,34
+                 text @848.02,331,16.69,30 t="7"
+                generic @848.02,363,16.69,34
+                 text @848.02,365,16.69,30 t="8"
+                generic @848.02,397,16.69,34
+                 text @848.02,399,16.69,30 t="9"
+                generic @848.02,431,16.69,34
+                 text @848.02,433,16.69,30 t="0"
+               generic @848.02,397,16.69,5
+               generic @848.02,426,16.69,5
+              generic #pricing:price:scale:p0:slot @864.71,397,16.69,34
+               generic #pricing:price:scale:p0 @864.71,91,16.69,374
+                generic @864.71,91,16.69,34
+                 text @864.71,93,16.69,30 t="0"
+                generic @864.71,125,16.69,34
+                 text @864.71,127,16.69,30 t="1"
+                generic @864.71,159,16.69,34
+                 text @864.71,161,16.69,30 t="2"
+                generic @864.71,193,16.69,34
+                 text @864.71,195,16.69,30 t="3"
+                generic @864.71,227,16.69,34
+                 text @864.71,229,16.69,30 t="4"
+                generic @864.71,261,16.69,34
+                 text @864.71,263,16.69,30 t="5"
+                generic @864.71,295,16.69,34
+                 text @864.71,297,16.69,30 t="6"
+                generic @864.71,329,16.69,34
+                 text @864.71,331,16.69,30 t="7"
+                generic @864.71,363,16.69,34
+                 text @864.71,365,16.69,30 t="8"
+                generic @864.71,397,16.69,34
+                 text @864.71,399,16.69,30 t="9"
+                generic @864.71,431,16.69,34
+                 text @864.71,433,16.69,30 t="0"
+               generic @864.71,397,16.69,5
+               generic @864.71,426,16.69,5
+             text @885.41,405,22.72,26 t="/mo"
+            text #pricing:billed:scale @831.33,433,210.67,13 t="Billed monthly"
+           generic @831.33,462,210.67,1
+           generic @831.33,479,210.67,64
+            generic @831.33,479,210.67,16
+             generic @831.33,479,16,16
+              image @833.83,481.5,11,11 deco
+             text @855.33,479,186.67,16 t="SSO and audit logs"
+            generic @831.33,503,210.67,16
+             generic @831.33,503,16,16
+              image @833.83,505.5,11,11 deco
+             text @855.33,503,186.67,16 t="SLA"
+            generic @831.33,527,210.67,16
+             generic @831.33,527,16,16
+              image @833.83,529.5,11,11 deco
+             text @855.33,527,186.67,16 t="Custom shaders"
+           button #pricing:pick:scale @831.33,559,210.67,32 lb="Choose Enterprise" tab
+            image @888.04,568,14,14 deco
+            text @908.04,567,77.26,16 t="Current plan"
+           generic @814.33,325,244.67,283
+        text #pricing-note @301,620,758,18 t="Plan: scale, billed Monthly"
+      generic @301,650,758,58
+       generic @301,650,758,36
+        text @301,650,6.06,36 t="•"
+        text @315.06,650,743.94,36 t="Each tier takes a monthly and an annual price per month; the switch picks which shows, and each figure rolls to its new value."
+       generic @301,690,758,18
+        text @301,690,6.06,18 t="•"
+        text @315.06,690,743.94,18 t="Below the small breakpoint the plans stack."
+      generic #pricing-table-basic:code @301,720,758,36
+       button #pricing-table-basic:code:header @301,720,758,36 lb="Code" tab
+        image #pricing-table-basic:code:header:chevron @313,731,14,14 deco
+        text @335,730,712,16 t="Code"
+       generic #pricing-table-basic:code:wrap @301,756,758,0

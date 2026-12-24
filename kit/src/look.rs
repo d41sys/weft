@@ -4,8 +4,8 @@ use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Align, Builtin, Color, ColorExt, Cursor, Cx, El, Family, Justify, Key, Repeat, Theme, col,
-    icon, row, text,
+    Act, Align, Builtin, Cap, Color, ColorExt, ControlShape, Cross, Cursor, Cx, Direction, El,
+    Family, Join, Justify, Key, Path, Point, Rect, Repeat, Side, Theme, col, icon, path, row, text,
 };
 
 use crate::choice::Tone;
@@ -108,6 +108,26 @@ pub(crate) fn disclosure_chevron<S>(open: bool, size: f32, color: Color) -> El<S
         .shrink(0.0)
         .rotate(if open { 90.0 } else { 0.0 })
         .animate(slip_spring())
+}
+
+/// The [`disclosure_chevron`] in `boxed`, a pressable box in a row whose own press does something
+/// else (a tree of choices, a trace). The row is the one fill under the pointer, so the box takes
+/// none: the chevron comes up to the full ink instead, which says it is a button of its own.
+pub(crate) fn row_chevron<S>(t: &Theme, boxed: El<S>, open: bool) -> El<S> {
+    boxed
+        .child(disclosure_chevron(open, 12.0, t.colors.text_muted))
+        .child(
+            row()
+                .absolute()
+                .start(0.0)
+                .end(0.0)
+                .top(0.0)
+                .bottom(0.0)
+                .center()
+                .show_on_hover()
+                .animate(quick(t))
+                .child(disclosure_chevron(open, 12.0, t.colors.text_strong)),
+        )
 }
 
 /// The one expand and collapse of the kit, the [`Nav`](crate::Nav) group's: a clipped wrapper
@@ -213,6 +233,17 @@ impl Inset {
         Inset::around(t.radii.small)
     }
 
+    /// Nesting for pill-eligible controls (buttons, single-line inputs, segmented tracks):
+    /// switches to [`Radii::pill`](weft::Radii::pill) when `allow_pill` is true and the theme's
+    /// `control_shape` is [`ControlShape::Pill`], otherwise matches [`Inset::of`].
+    pub fn control(t: &Theme, allow_pill: bool) -> Inset {
+        if allow_pill && t.control_shape == ControlShape::Pill {
+            Inset::around(t.radii.pill)
+        } else {
+            Inset::of(t)
+        }
+    }
+
     /// A box rounded by `radius` (half its height for a pill), [`Inset::GAP`] in from its frame.
     pub const fn around(radius: f32) -> Inset {
         Inset {
@@ -280,6 +311,12 @@ pub enum Travel {
     /// No side, between the levels of one thing (a calendar's days, months and years): it
     /// grows in from a little smaller as it fades in.
     Zoom,
+    /// In place, words for words (Save, Saved): the old ones leave upward as the new ones rise,
+    /// both a little out of focus, so the eye reads one thing changing.
+    Swap,
+    /// In place, a glyph for a glyph (play, pause): the old one shrinks out of focus as the new
+    /// one grows into it.
+    Icon,
 }
 
 impl Travel {
@@ -310,11 +347,15 @@ pub fn switch_in<S>(key: impl Into<Key>, travel: Travel, t: &Theme, content: El<
             .along_line()
             .scale(0.98),
         Travel::Zoom => Transition::fade(expand_spring()).scale(0.94),
+        Travel::Swap => Transition::fade(slip_spring()).offset(0.0, 4.0).blur(2.0),
+        Travel::Icon => Transition::fade(slip_spring()).scale(0.4).blur(2.0),
     };
-    content
-        .key(key)
-        .enter(enter)
-        .exit(Transition::fade(quick(t)).scale(0.98))
+    let exit = match travel {
+        Travel::Swap => Transition::fade(quick(t)).offset(0.0, -4.0).blur(2.0),
+        Travel::Icon => Transition::fade(quick(t)).scale(0.4).blur(2.0),
+        _ => Transition::fade(quick(t)).scale(0.98),
+    };
+    content.key(key).enter(enter).exit(exit)
 }
 
 /// What a part tells the app: the state, the window, and what happened.
@@ -415,9 +456,16 @@ pub(crate) fn input_font_size(t: &Theme) -> f32 {
     (t.text.sm.size - 1.0).max(11.0)
 }
 
-/// Resting border for interactive form controls (`Checkbox`, `Radio`, `Switch`, inputs):
-/// `line_strong` in both light and dark schemes — a grey line one step firmer than a card's
-/// `line`, without glaring white edges on dark surfaces.
+/// The line of an empty box or dot that is ticked (a checkbox, a radio button, the mark of a
+/// choice card). The line is all there is to see of it, so it stands 3:1 from the surface it is
+/// on (WCAG 2.2 SC 1.4.11), where a field's quieter [`control_border`] has words in it.
+pub(crate) fn mark_border(t: &Theme) -> Color {
+    t.colors.text_faint
+}
+
+/// Resting border for the other form controls (`Switch`, inputs): `line_strong` in both light
+/// and dark schemes — a grey line one step firmer than a card's `line`, without glaring white
+/// edges on dark surfaces.
 pub(crate) fn control_border(t: &Theme) -> Color {
     t.colors.line_strong
 }
@@ -525,6 +573,145 @@ pub fn mask_dots<S>(t: &Theme, count: usize, size: f32, ink: Color) -> El<S> {
             .shrink(0.0),
         |dots, _| dots.child(dot()),
     )
+}
+
+/// Normalized `(ox, oy)` transform origin on the overlay edge facing its anchor trigger.
+pub(crate) fn origin_for(side: Side, cross: Cross, rtl: bool) -> (f32, f32) {
+    let cross_t = match cross {
+        Cross::Start => 0.15,
+        Cross::Center => 0.5,
+        Cross::End => 0.85,
+    };
+    let resolved = match (side, rtl) {
+        (Side::Start, false) | (Side::End, true) => Side::Left,
+        (Side::End, false) | (Side::Start, true) => Side::Right,
+        (s, _) => s,
+    };
+    match resolved {
+        Side::Bottom => (if rtl { 1.0 - cross_t } else { cross_t }, 0.0),
+        Side::Top => (if rtl { 1.0 - cross_t } else { cross_t }, 1.0),
+        Side::Right => (0.0, cross_t),
+        Side::Left => (1.0, cross_t),
+        Side::Start | Side::End => unreachable!(),
+    }
+}
+
+/// How an anchored surface (a menu, a popover, a tooltip with a card) comes in: it fades and
+/// grows from 97 % about the point of its edge that faces its trigger (`transform_origin`).
+pub(crate) fn grow_enter(t: &Theme) -> Transition {
+    popover_enter(t).scale(0.97)
+}
+
+/// How an anchored surface goes: a quick fade, hardly shrinking.
+pub(crate) fn grow_exit(t: &Theme) -> Transition {
+    popover_exit(t).scale(0.99)
+}
+
+/// Applies origin-aware transform pivot, [`grow_enter`] and [`grow_exit`] to an anchored
+/// overlay, so it grows from its trigger's side.
+pub(crate) fn overlay_origin<S>(cx: &Cx, el: El<S>, side: Side, cross: Cross) -> El<S> {
+    let t = cx.theme();
+    let rtl = cx.direction() == Some(Direction::Rtl);
+    let (ox, oy) = origin_for(side, cross, rtl);
+    el.transform_origin(ox, oy)
+        .enter(grow_enter(t))
+        .exit(grow_exit(t))
+}
+
+/// Work shorter than this shows no sign of being busy, in seconds.
+pub(crate) const BUSY_WAIT: f32 = 0.15;
+
+/// How what is at rest in a slot and what stands in for it while at work (a label and a
+/// spinner) change places: after [`BUSY_WAIT`] on the way in, at once on the way back.
+pub(crate) fn busy_motion(t: &Theme, busy: bool) -> Motion {
+    if busy {
+        quick(t).delay(BUSY_WAIT)
+    } else {
+        quick(t)
+    }
+}
+
+/// `el`, drawn while `shown` and otherwise faded, a little small and out of focus, with the
+/// motion [`busy_motion`] gives: one side of the cross between a button's words and its
+/// spinner. It keeps its place either way. The motion is on a box around `el`, keyed `key`, so
+/// that the words in it still take a new size (a larger text scale) at once.
+pub(crate) fn busy_face<S>(
+    t: &Theme,
+    key: impl Into<Key>,
+    busy: bool,
+    shown: bool,
+    el: El<S>,
+) -> El<S> {
+    row()
+        .key(key)
+        .shrink(0.0)
+        .center()
+        .child(el)
+        .opacity(if shown { 1.0 } else { 0.0 })
+        .scale(if shown { 1.0 } else { 0.8 })
+        .blur(if shown { 0.0 } else { 2.0 })
+        .animate(busy_motion(t, busy))
+}
+
+/// How a spinner comes over what it stands in for: after [`BUSY_WAIT`], growing into place.
+pub(crate) fn busy_enter(t: &Theme) -> Transition {
+    Transition::fade(busy_motion(t, true)).scale(0.8).blur(2.0)
+}
+
+/// How a spinner leaves once the work is done.
+pub(crate) fn busy_exit(t: &Theme) -> Transition {
+    Transition::fade(quick(t)).scale(0.8).blur(2.0)
+}
+
+/// How a choice's mark (a radio's dot, a checkbox's dash, a badge) lands: it pops in.
+pub(crate) fn mark_enter() -> Transition {
+    Transition::fade(pop_spring()).scale(0.45)
+}
+
+/// How a choice's mark goes: quickly, with no bounce, so only the new choice draws the eye.
+pub(crate) fn mark_exit(t: &Theme) -> Transition {
+    Transition::fade(quick(t)).scale(0.6)
+}
+
+/// How a check comes: its line is drawn from the short arm to the end of the long one.
+pub(crate) fn check_enter(t: &Theme) -> Transition {
+    Transition::fade(Motion::ease(t.motion.normal)).draw(0.0)
+}
+
+/// The kit's check as a line that draws itself in ([`check_enter`]) when it comes after the
+/// first frame: the same shape as [`Builtin::Check`], `size` px square. It needs a `key`.
+pub(crate) fn drawn_check<S>(t: &Theme, key: impl Into<Key>, size: f32, color: Color) -> El<S> {
+    let mut check = Path::new();
+    check
+        .move_to(Point::new(5.0, 13.0))
+        .line_to(Point::new(9.0, 17.0))
+        .line_to(Point::new(19.0, 7.0));
+    path(check)
+        .key(key)
+        .view_box(Rect::new(0.0, 0.0, 24.0, 24.0))
+        .size(size, size)
+        .shrink(0.0)
+        .path_stroke(color, 1.5)
+        .stroke_cap(Cap::Round)
+        .stroke_join(Join::Round)
+        .enter(check_enter(t))
+        .exit(mark_exit(t))
+}
+
+/// How a skeleton goes as its content comes: it fades off over it through a small blur, so the
+/// two cross in the same spot. The content itself has no entrance, which would play each time
+/// it was shown.
+pub(crate) fn loaded_exit(t: &Theme) -> Transition {
+    Transition::fade(quick(t)).blur(2.0)
+}
+
+/// Cascaded spring entrance for list items, cards, and metric tiles: rises 6 px and fades in
+/// with a tight ~30 ms stagger (capped at 8 steps so long lists stay responsive).
+pub fn stagger_enter(t: &Theme, index: usize) -> Transition {
+    let delay = (t.motion.fast * 0.25).clamp(0.02, 0.04) * index.min(8) as f32;
+    Transition::fade(expand_spring().delay(delay))
+        .offset(0.0, 6.0)
+        .scale(0.98)
 }
 
 /// Fade entrance for popovers, menus and tooltips. Fade only: an anchored surface opens where it
@@ -678,21 +865,6 @@ pub fn tone_ink(t: &Theme, tone: Tone) -> Color {
     base.mix(t.colors.text_strong, 0.55)
 }
 
-/// A tone that reads on `surface`, a fill the theme does not own: the tone moved towards white
-/// or black, whichever stands out from `surface` more, until it reaches `4.5:1` against it.
-pub(crate) fn tone_on_surface(t: &Theme, tone: Tone, surface: Color) -> Color {
-    let base = tone_color(t, tone).with_alpha(1.0);
-    let toward = if surface.contrast(Color::WHITE) >= surface.contrast(Color::BLACK) {
-        Color::WHITE
-    } else {
-        Color::BLACK
-    };
-    (0..=20)
-        .map(|step| base.mix(toward, step as f32 / 20.0))
-        .find(|c| c.contrast(surface) >= 4.5)
-        .unwrap_or(toward)
-}
-
 /// The text on a solid `fill`: near black or white, whichever stands out more.
 pub(crate) fn ink_on_fill(fill: Color) -> Color {
     let dark = Color::hex(0x09090B);
@@ -703,9 +875,16 @@ pub(crate) fn ink_on_fill(fill: Color) -> Color {
     }
 }
 
-/// A count as a badge writes it: the number, or `99+` past 99.
-pub(crate) fn count_words(n: u32) -> String {
-    if n > 99 { "99+".into() } else { n.to_string() }
+/// A count as a badge writes it, in the digits of the window's language: the number, or `99+`
+/// past 99.
+pub(crate) fn count_words(cx: &Cx, n: u32) -> String {
+    let words = cx.number(f64::from(n.min(99)), 0);
+    if n > 99 { format!("{words}+") } else { words }
+}
+
+/// "+3": how many more there are than are shown, in the digits of the window's language.
+pub(crate) fn more_words(cx: &Cx, n: usize) -> String {
+    format!("+{}", cx.number(n as f64, 0))
 }
 
 /// High-contrast solid danger fill preserving `>= 4.5:1` WCAG 2.1 AA contrast with
@@ -804,6 +983,58 @@ pub(crate) fn sheen<S>(line: El<S>, rest: f32, band: f32, secs: f32) -> El<S> {
 mod tests {
     use super::*;
 
+    /// A box with two motions, there or not.
+    struct Pair {
+        how: (Transition, Transition),
+        here: bool,
+    }
+
+    fn boxed(s: &Pair, _: &weft::Cx) -> weft::El<Pair> {
+        weft::col().children(s.here.then(|| {
+            weft::el()
+                .key("box")
+                .size(40.0, 40.0)
+                .enter(s.how.0)
+                .exit(s.how.1)
+        }))
+    }
+
+    /// Seconds until nothing moves, after the box of `how` is brought in or taken out.
+    fn takes(how: &(Transition, Transition), here: bool) -> f32 {
+        let how = *how;
+        let start = Pair { how, here: !here };
+        let mut rt = weft::Runtime::new(start, boxed, (100.0, 100.0), 1.0, false);
+        rt.frame();
+        rt.update(|s, _| s.here = here);
+        rt.frame();
+        let mut frames = 0;
+        while rt.is_animating() && frames < 600 {
+            rt.advance(1.0 / 240.0);
+            frames += 1;
+        }
+        frames as f32 / 240.0
+    }
+
+    #[test]
+    fn no_exit_is_slower_than_its_enter() {
+        let t = &Theme::light();
+        let pairs = [
+            ("popover", (popover_enter(t), popover_exit(t))),
+            ("grow", (grow_enter(t), grow_exit(t))),
+            ("dialog", (dialog_enter(t), dialog_exit(t))),
+            ("reveal", (reveal_slip(-4.0), collapse_exit(t))),
+            ("notice", (notice_enter(t, 8.0), notice_exit(t, 8.0))),
+            ("busy", (busy_enter(t), busy_exit(t))),
+            ("mark", (mark_enter(), mark_exit(t))),
+            ("check", (check_enter(t), mark_exit(t))),
+        ];
+        for (name, how) in pairs {
+            let (come, go) = (takes(&how, true), takes(&how, false));
+            assert!(go <= come, "{name}: leaves in {go} s, comes in {come} s");
+            assert!(go <= 0.2, "{name}: leaves in {go} s");
+        }
+    }
+
     #[test]
     fn text_scale_and_scaled_guard_non_finite_and_extreme_values() {
         let base = Theme::penta_dark();
@@ -839,6 +1070,21 @@ mod tests {
         assert_eq!(scaled(&base, 1000.0), 1000.0);
         assert_eq!(scaled(&doubled, 1000.0), 2000.0);
         assert_eq!(scaled(&huge, 1000.0), 4000.0);
+    }
+
+    #[test]
+    fn an_empty_tick_box_can_be_seen_in_every_theme() {
+        for (name, t) in [
+            ("light", Theme::light()),
+            ("dark", Theme::dark()),
+            ("classic_light", Theme::classic_light()),
+            ("classic_dark", Theme::classic_dark()),
+            ("penta_light", Theme::penta_light()),
+            ("penta_dark", Theme::penta_dark()),
+        ] {
+            let seen = mark_border(&t).contrast(t.colors.raised);
+            assert!(seen >= 3.0, "{name}: {seen}");
+        }
     }
 
     #[test]
@@ -880,5 +1126,16 @@ mod tests {
             let inner = FieldLine::new(&t, true, true, true, true, false);
             assert_eq!((inner.color, inner.width), (over, 1.0));
         }
+    }
+
+    #[test]
+    fn origin_for_tracks_trigger_edge_and_rtl() {
+        assert_eq!(origin_for(Side::Bottom, Cross::Center, false), (0.5, 0.0));
+        assert_eq!(origin_for(Side::Top, Cross::Center, false), (0.5, 1.0));
+        assert_eq!(origin_for(Side::Right, Cross::Start, false), (0.0, 0.15));
+        assert_eq!(origin_for(Side::Left, Cross::End, false), (1.0, 0.85));
+        assert_eq!(origin_for(Side::End, Cross::Start, false), (0.0, 0.15));
+        assert_eq!(origin_for(Side::End, Cross::Start, true), (1.0, 0.15));
+        assert_eq!(origin_for(Side::Bottom, Cross::Start, true), (0.85, 0.0));
     }
 }

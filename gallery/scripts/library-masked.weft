@@ -1,0 +1,181 @@
+# Fields that shape what is typed: MaskedInput, CardField, PhoneField, IbanField,
+# AddressField, UnitInput, ScrubNumber, AutoWidthInput, ExpandingSearch, TokenInput and
+# LimitedTextArea.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/library-masked.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:text-fields
+settle
+press nav:/text-fields/masked-input
+settle
+expect page-masked-input w > 600
+focus masked-date:input
+type 2312
+press masked-book
+settle
+expect masked-date:error w > 0
+expect-a11y masked-date:input states contains invalid
+snapshot library-masked-input-refused-light
+focus masked-date:input
+key End
+type 2026
+settle
+expect-missing masked-date:error
+focus masked-key:input
+type ab12cd34
+press masked-book
+settle
+expect masked-input-note text = "Booked for 23/12/2026"
+snapshot library-masked-input-light
+
+press nav:/text-fields/card-field
+settle
+expect page-card-field w > 600
+snapshot library-card-field-empty-light
+focus card:number
+type 4111111111111111
+type 4
+type 28
+type 12
+settle
+snapshot library-card-field-part-light
+type 3
+press card-pay
+settle
+expect card-field-note text = "Paid with the card ending 1111"
+snapshot library-card-field-light
+dark on
+focus card:number
+key a cmd
+type 378282246310005
+press card-pay
+settle
+snapshot library-card-field-dark
+dark off
+
+press nav:/text-fields/phone-field
+settle
+expect page-phone-field w > 600
+focus phone:input
+type 79111
+press phone-call
+settle
+expect phone:error w > 0
+snapshot library-phone-field-light
+press phone:country
+settle
+snapshot library-phone-field-list-light
+key Escape
+settle
+
+press nav:/text-fields/iban-field
+settle
+expect page-iban-field w > 600
+focus iban:input
+type gb82west1234
+settle
+snapshot library-iban-field-part-light
+type 5698765432
+press iban-send
+settle
+expect iban-field-note text = "Account added"
+snapshot library-iban-field-light
+
+press nav:/text-fields/address-field
+settle
+expect page-address-field w > 600
+focus address-v4:input
+type 192.168.10.1
+focus address-any:input
+type 2001:db8::/129
+press address-add
+settle
+expect address-any:error w > 0
+snapshot library-address-field-light
+dark on
+settle
+snapshot library-address-field-dark
+dark off
+
+press nav:/text-fields/unit-input
+settle
+expect page-unit-input w > 600
+press unit-size:unit
+settle
+expect unit-input-note text = "Width 7.5 percent"
+snapshot library-unit-input-light
+
+press nav:/text-fields/scrub-number
+settle
+expect page-scrub-number w > 600
+focus scrub-x:field
+key ArrowUp shift
+settle
+expect scrub-number-note text = "X is 138"
+snapshot library-scrub-number-light
+dark on
+settle
+snapshot library-scrub-number-dark
+dark off
+
+press nav:/text-fields/auto-width-input
+settle
+expect page-auto-width-input w > 600
+focus auto-title:input
+key a cmd
+type Quarterly planning notes
+key Enter
+settle
+expect auto-width-input-note text = "Renamed to Quarterly planning notes"
+expect auto-title w > 150
+snapshot library-auto-width-input-light
+
+press nav:/text-fields/expanding-search
+settle
+expect page-expanding-search w > 600
+snapshot library-expanding-search-closed-light
+press find:open
+settle
+type report
+settle
+expect expanding-search-note text = "Searching for “report”"
+expect find w > 200
+snapshot library-expanding-search-light
+dark on
+settle
+snapshot library-expanding-search-dark
+dark off
+
+press nav:/text-fields/token-input
+settle
+expect page-token-input w > 600
+focus subject:input
+key End
+type {fi
+settle
+snapshot library-token-input-list-light
+key Enter
+type , meet @min
+key Enter
+settle
+snapshot library-token-input-light
+
+press nav:/text-fields/limited-text-area
+settle
+expect page-limited-text-area w > 600
+focus bio:area
+key End cmd
+type  Keeps a garden and a notebook.
+settle
+snapshot library-limited-text-area-near-light
+type  And then writes far more than asked.
+settle
+snapshot library-limited-text-area-light
+dark on
+settle
+snapshot library-limited-text-area-dark
+dark off

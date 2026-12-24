@@ -25,7 +25,7 @@ use weft::{
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::context_menu::{MenuOption, dropdown_menu};
-use crate::look::{Handler, hover, quick, selected_fill};
+use crate::look::{Handler, hover, hover_selected, quick, selected_fill, snappy};
 use crate::pagination::Pagination;
 use crate::search::SearchBar;
 use crate::selection::Selection;
@@ -855,6 +855,8 @@ impl<S: 'static> Shared<S> {
             .h(self.row_h)
             .min_w(*m.edges.last().unwrap())
             .fill(c.sunken)
+            // The light of the heads stays in the head, that of the rows in the rows.
+            .hover_group()
             .align(Align::Center);
         let keep = m
             .editing
@@ -886,6 +888,7 @@ impl<S: 'static> Shared<S> {
                             c.text_muted
                         })
                         .max_lines(1)
+                        .tooltip_when_cut()
                         .shrink(1.0),
                 );
             if column.numeric {
@@ -1077,7 +1080,10 @@ impl<S: 'static> Shared<S> {
             .min_w(*m.edges.last().unwrap())
             .align(Align::Center)
             .selected(chosen)
-            .hover_fill(if chosen { selected_fill(t) } else { hover(t) });
+            // Known by its id, it glides to where a sort puts it; its light follows the keys
+            // on the same quick spring.
+            .animate(snappy(t))
+            .hover_fill(if chosen { hover_selected(t) } else { hover(t) });
         if chosen {
             line = line.fill(selected_fill(t));
         }
@@ -1437,6 +1443,7 @@ impl<S: 'static> Table<S> {
             },
         )
         .role(Role::Grid)
+        .hover_group()
         .label(self.label)
         .a11y_grid(rows + 1, ncols)
         .estimate(move |_| row_h)

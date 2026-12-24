@@ -22,7 +22,9 @@ wgpu = { workspace = true, features = ["dx12", "vulkan"] }
 wgpu = { workspace = true, features = ["vulkan", "gles"] }
 
 [target.'cfg(target_family = "wasm")'.dependencies]
-wgpu = { workspace = true, features = ["webgpu", "webgl"] }
+# The page has one thread, so what is made on the GPU can be kept where `Send` is asked for. With
+# threads (`atomics`) the feature does nothing and the crate does not build, rather than be unsound.
+wgpu = { workspace = true, features = ["webgpu", "webgl", "fragile-send-sync-non-atomic-wasm"] }
 
 [lints]
 workspace = true

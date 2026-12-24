@@ -26,6 +26,7 @@ use crate::overlay::OverlaySpec;
 use crate::rich::{Link, LinkHandler, LinkHoverHandler, Para};
 use crate::scroll::{ScrollProps, ScrollState};
 use crate::select::{CopySep, SourceRef};
+use crate::theme::Theme;
 
 /// Type-erased app state passed to internal handlers inside [`RuntimeCore`].
 pub(crate) type AnyState = dyn Any;
@@ -468,6 +469,17 @@ pub enum Gradient {
         /// Ordered color stops from 0 to 1.
         stops: Arc<[GradientStop]>,
     },
+    /// A true circle around `center` (fractions of the box's width and height). When `radius` is
+    /// `None`, the circle reaches the farthest corner (matching CSS `radial-gradient(circle, …)`);
+    /// when `Some(px)`, the circle has that radius in logical px.
+    RadialCircle {
+        /// Gradient center as normalized fractions of the box size.
+        center: Point,
+        /// Optional explicit radius in logical px (`None` = farthest corner).
+        radius: Option<f32>,
+        /// Ordered color stops from 0 to 1.
+        stops: Arc<[GradientStop]>,
+    },
     /// Turning round `center` (fractions of the box, as for `Radial`), clockwise, starting at
     /// `angle` degrees clockwise from up: the stops run once round.
     Conic {
@@ -509,6 +521,8 @@ pub(crate) enum Len {
     Px(f32),
     /// The whole of the parent's content box.
     Full,
+    /// A share of the parent's content box.
+    Frac(f32),
 }
 
 /// Room on each side of a box, in logical px.
@@ -572,8 +586,48 @@ pub(crate) enum Dir {
     Col,
 }
 
+/// Where in the source an element was made and where it was put in its parent, for the
+/// inspector. Debug builds have it; in any other it takes no room and says nothing.
+#[derive(Clone, Copy)]
+pub(crate) struct Site {
+    #[cfg(debug_assertions)]
+    made: &'static std::panic::Location<'static>,
+    #[cfg(debug_assertions)]
+    put: Option<&'static std::panic::Location<'static>>,
+}
+
+impl Site {
+    #[track_caller]
+    fn here() -> Site {
+        Site {
+            #[cfg(debug_assertions)]
+            made: std::panic::Location::caller(),
+            #[cfg(debug_assertions)]
+            put: None,
+        }
+    }
+
+    /// The line that puts the element in a parent, the first time it is put in one.
+    #[track_caller]
+    #[inline]
+    fn put(&mut self) {
+        #[cfg(debug_assertions)]
+        self.put.get_or_insert(std::panic::Location::caller());
+    }
+
+    /// The file and line of each, the maker first; empty when the build does not have them.
+    pub fn lines(&self) -> impl Iterator<Item = (&'static str, u32)> {
+        #[cfg(debug_assertions)]
+        let all = [Some(self.made), self.put];
+        #[cfg(not(debug_assertions))]
+        let all = [None::<&'static std::panic::Location<'static>>; 2];
+        all.into_iter().flatten().map(|l| (l.file(), l.line()))
+    }
+}
+
 /// Everything about an element except its children.
 pub(crate) struct Props {
+    pub site: Site,
     /// `Some` for a text element, which is a leaf.
     pub text: Option<String>,
     pub key: Option<Key>,
@@ -637,6 +691,10 @@ pub(crate) struct Props {
     /// Drawn in this order, the first on top.
     pub shadows: Vec<Shadow>,
     pub opacity: f32,
+    /// The element and what is in it are blurred, a standard deviation in px.
+    pub blur: f32,
+    /// The shader that draws the element again from its own picture.
+    pub effect: Option<Box<crate::drawn::EffectSpec>>,
     /// The box and what is in it are blended with what is behind them by this mode.
     pub blend: BlendMode,
     /// What is behind the box is blurred by this much (a standard deviation, in px) before the
@@ -687,11 +745,23 @@ pub(crate) struct Props {
     pub cursor: Option<Cursor>,
     pub focusable: bool,
     pub disabled: bool,
+    /// When `true`, pointer hit-testing skips this element and its subtree (`pointer-events: none`).
+    pub ignore_pointer: bool,
     pub focus_ring: Option<Color>,
+    /// The theme of the element and what is in it, when it is not the one around it (`Cx::themed`).
+    pub theme: Option<Rc<Theme>>,
     pub translate: Point,
     pub scale: Point,
     /// Turns the element about its centre, in radians clockwise.
     pub rotate: f32,
+    /// Tilts the element about its horizontal X axis in radians (CSS `rotateX`).
+    pub rotate_x: f32,
+    /// Tilts the element about its vertical Y axis in radians (CSS `rotateY`).
+    pub rotate_y: f32,
+    /// Perspective viewing distance in logical px for 3D rotations (`<= 0.0` = orthographic).
+    pub perspective: f32,
+    /// Normalized transform pivot in `[0.0, 1.0]` of the element's box (default `(0.5, 0.5)`).
+    pub transform_origin: Point,
     /// Among its siblings, the higher is drawn later (over) and found first by the pointer.
     pub z_index: i32,
     pub animate: Option<Motion>,
@@ -701,6 +771,8 @@ pub(crate) struct Props {
     pub ease_height: Option<Motion>,
     /// The width of the element in the layout eases to the width it asks for.
     pub ease_width: Option<Motion>,
+    /// Another number than the last one shakes the element once.
+    pub shake: u64,
     pub enter: Option<Transition>,
     pub exit: Option<Transition>,
     /// The columns of a grid (see `El::grid`); `None` for a flex box.
@@ -712,6 +784,8 @@ pub(crate) struct Props {
     pub on_link: Option<LinkHandler>,
     /// A text whose last child is the element at the end of its last line (see `El::trailing`).
     pub trailing: bool,
+    /// That element follows the last letter, instead of standing at the end of the box.
+    pub trailing_close: bool,
     pub on_link_hover: Option<LinkHoverHandler>,
     pub scroll: ScrollProps,
     pub on_scroll: Option<ScrollHandler>,
@@ -740,6 +814,8 @@ pub(crate) struct Props {
     pub tooltip: Option<String>,
     /// The most the tooltip is wide, in px; the text wraps at it.
     pub tooltip_w: Option<f32>,
+    /// The text shows itself whole in a tooltip while it is cut (`tooltip_when_cut`).
+    pub tooltip_cut: bool,
     pub on_drop: Option<DropHandler>,
     /// What the element takes of a drag (`accepts_drop`).
     pub drop_accepts: Option<crate::drops::AcceptFn>,
@@ -763,6 +839,8 @@ pub(crate) struct Props {
     pub image: Option<Box<ImageSpec>>,
     /// `Some` for an element made by `video`.
     pub video: Option<Box<crate::media::VideoSpec>>,
+    /// `Some` for an element made by `shader` or `mesh`.
+    pub drawn: Option<Box<crate::drawn::DrawnSpec>>,
     /// Runs every this many seconds of the runtime's clock while the element is in the view.
     pub interval: Option<Interval>,
     /// The ask of `Cx::phased` the element is drawn from (`El::phased`), by its id.
@@ -787,10 +865,15 @@ pub(crate) struct Memo {
 
 /// Type-erased element tree consumed by [`RuntimeCore`].
 pub(crate) struct RawEl {
-    pub(crate) props: Props,
+    /// In a box: an element is moved at every step of its making (and into its parent, and into
+    /// the kept tree), and its props are thousands of bytes.
+    pub(crate) props: Box<Props>,
     pub(crate) children: Vec<RawEl>,
     pub(crate) memo: Option<Memo>,
 }
+
+/// An element and a kept node are moved all the time: what is big in them is in a box.
+const _: () = assert!(size_of::<RawEl>() <= 64 && size_of::<crate::keep::Node>() <= 8);
 
 /// One node of a screen. `S` is the app's state; handlers receive `&mut S` (and, in the
 /// `_with` forms, an `&mut Act`).
@@ -824,9 +907,11 @@ impl<S> El<S> {
     }
 }
 
+#[track_caller]
 pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
     RawEl {
-        props: Props {
+        props: Box::new(Props {
+            site: Site::here(),
             text,
             key: None,
             role: None,
@@ -872,7 +957,10 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             shadows: Vec::new(),
             opacity: 1.0,
             blend: BlendMode::Normal,
+            blur: 0.0,
+            effect: None,
             backdrop_blur: 0.0,
+            theme: None,
             material: None,
             titlebar: false,
             reveal: None,
@@ -903,15 +991,21 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             cursor: None,
             focusable: false,
             disabled: false,
+            ignore_pointer: false,
             focus_ring: None,
             translate: Point::ZERO,
             scale: Point::new(1.0, 1.0),
             rotate: 0.0,
+            rotate_x: 0.0,
+            rotate_y: 0.0,
+            perspective: 0.0,
+            transform_origin: Point::new(0.5, 0.5),
             z_index: 0,
             animate: None,
             shared: None,
             ease_height: None,
             ease_width: None,
+            shake: 0,
             enter: None,
             exit: None,
             grid: None,
@@ -919,6 +1013,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             link: None,
             on_link: None,
             trailing: false,
+            trailing_close: false,
             on_link_hover: None,
             scroll: ScrollProps::default(),
             on_scroll: None,
@@ -935,6 +1030,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             nav: None,
             tooltip: None,
             tooltip_w: None,
+            tooltip_cut: false,
             on_drop: None,
             drop_accepts: None,
             drag_out: None,
@@ -947,6 +1043,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             sticky_rows: 0,
             image: None,
             video: None,
+            drawn: None,
             interval: None,
             phased: None,
             on_focus: None,
@@ -954,22 +1051,25 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             on_text_paste: None,
             on_expand: None,
             on_custom: Vec::new(),
-        },
+        }),
         children: Vec::new(),
         memo: None,
     }
 }
 
+#[track_caller]
 fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
     El::from_raw(make_raw(dir, text))
 }
 
 /// A box whose children stack top to bottom.
+#[track_caller]
 pub fn el<S>() -> El<S> {
     make(Dir::Col, None)
 }
 
 /// A box whose children sit left to right.
+#[track_caller]
 pub fn row<S>() -> El<S> {
     make(Dir::Row, None)
 }
@@ -981,6 +1081,7 @@ pub fn row<S>() -> El<S> {
 /// sets the space between lines alone), `justify` and `align` place the children in a line
 /// and in the line's height. Without a width of its own the row is as wide as the box it is
 /// in leaves it, and as tall as its lines.
+#[track_caller]
 pub fn wrap_row<S>() -> El<S> {
     let mut e = make(Dir::Row, None);
     e.raw.props.wrap = true;
@@ -988,12 +1089,14 @@ pub fn wrap_row<S>() -> El<S> {
 }
 
 /// A box whose children stack top to bottom.
+#[track_caller]
 pub fn col<S>() -> El<S> {
     make(Dir::Col, None)
 }
 
 /// A run of text that wraps to the width it is given. Children of a text
 /// element are ignored.
+#[track_caller]
 pub fn text<S>(s: impl Into<String>) -> El<S> {
     let mut e = make(Dir::Row, Some(s.into()));
     e.raw.props.role = Some(Role::Text);
@@ -1010,6 +1113,7 @@ pub fn text<S>(s: impl Into<String>) -> El<S> {
 /// place of this one, and takes `key`. Nothing else can be chained onto the return value of
 /// `memo`: it would be dropped, so every builder but `key` panics when it is called on it
 /// (with the line that did); put the styling and the children inside `build`.
+#[track_caller]
 pub fn memo<S: 'static>(
     key: impl Into<Key>,
     version: u64,
@@ -1018,7 +1122,7 @@ pub fn memo<S: 'static>(
     let mut e = make(Dir::Col, None);
     e.raw.props.key = Some(key.into());
     e.raw.memo = Some(Memo {
-        version,
+        version: crate::hot::version(version),
         build: Box::new(move || build().into_raw()),
     });
     e
@@ -1040,6 +1144,13 @@ impl<S> El<S> {
             "styling or children chained after `memo(..)` would be dropped: the element `build` \
              returns takes the memo's place, so put them inside `build` (only `key` may follow)"
         );
+    }
+
+    /// The element is a part with a theme of its own. A part that `memo` makes takes it too.
+    pub(crate) fn with_theme_of(mut self, theme: &Rc<Theme>) -> Self {
+        // A part right in a part keeps the theme of the inner one: all of it is of that.
+        self.raw.props.theme.get_or_insert_with(|| Rc::clone(theme));
+        self
     }
 
     /// Assigns a stable key to this element across frames.
@@ -1073,6 +1184,14 @@ impl<S> El<S> {
     #[track_caller]
     pub fn w_full(mut self) -> Self {
         self.p().width = Len::Full;
+        self
+    }
+
+    /// Sets the width to a share `f` (0 to 1) of the parent's content box, whatever that turns out
+    /// to be: a bar of a chart, a part of a meter.
+    #[track_caller]
+    pub fn w_frac(mut self, f: f32) -> Self {
+        self.p().width = Len::Frac(if f.is_finite() { f.max(0.0) } else { 0.0 });
         self
     }
 
@@ -1332,6 +1451,48 @@ impl<S> El<S> {
         self
     }
 
+    /// A circular radial gradient around the middle of the box that reaches its farthest corner
+    /// (CSS `radial-gradient(circle, …)`).
+    #[track_caller]
+    pub fn radial_circle_gradient(self, stops: impl IntoIterator<Item = (f32, Color)>) -> Self {
+        self.radial_circle_gradient_at(0.5, 0.5, stops)
+    }
+
+    /// A circular radial gradient around `(x, y)` (fractions of the box, 0.0..=1.0) reaching the
+    /// farthest corner.
+    #[track_caller]
+    pub fn radial_circle_gradient_at(
+        mut self,
+        x: f32,
+        y: f32,
+        stops: impl IntoIterator<Item = (f32, Color)>,
+    ) -> Self {
+        self.p().gradient = Some(Gradient::RadialCircle {
+            center: Point::new(x, y),
+            radius: None,
+            stops: stops_of(stops),
+        });
+        self
+    }
+
+    /// A circular radial gradient around `(x, y)` (fractions of the box) with an explicit `radius`
+    /// in logical px.
+    #[track_caller]
+    pub fn radial_circle_gradient_radius(
+        mut self,
+        x: f32,
+        y: f32,
+        radius: f32,
+        stops: impl IntoIterator<Item = (f32, Color)>,
+    ) -> Self {
+        self.p().gradient = Some(Gradient::RadialCircle {
+            center: Point::new(x, y),
+            radius: Some(radius),
+            stops: stops_of(stops),
+        });
+        self
+    }
+
     /// A colour that turns round the middle of the box, like the hand of a clock: the stops run
     /// once round clockwise, from the top.
     #[track_caller]
@@ -1545,6 +1706,14 @@ impl<S> El<S> {
         self
     }
 
+    /// Blurs the element and what is in it by a standard deviation of `radius` px, 0 by
+    /// default. With `animate` it moves to a new value.
+    #[track_caller]
+    pub fn blur(mut self, radius: f32) -> Self {
+        self.p().blur = radius.max(0.0);
+        self
+    }
+
     /// How the element, and what is in it, mixes with what is drawn behind it.
     #[track_caller]
     pub fn blend(mut self, mode: BlendMode) -> Self {
@@ -1646,7 +1815,9 @@ impl<S> El<S> {
     #[track_caller]
     pub fn child(mut self, child: El<S>) -> Self {
         self.guard();
-        self.raw.children.push(child.into_raw());
+        let mut child = child.into_raw();
+        child.props.site.put();
+        self.raw.children.push(child);
         self
     }
 
@@ -1696,11 +1867,13 @@ impl<S> El<S> {
     /// in it that light up under the pointer (`hover_fill`), only one shows a fill at a time.
     /// At rest that is the chosen item, the one with a `yield_fill`. While the pointer is over
     /// another item, or the focus from the keyboard is on one, that item shows its hover fill
-    /// and the chosen one takes its `yield_fill` instead; give both `animate` and the one
-    /// fades out where the other fades in. Over a gap between items, the item the pointer
-    /// left keeps the light until it is over another or leaves the element; then the light
-    /// goes back to the chosen item. A group inside a group holds a light of its own. It
-    /// costs no view run: the runtime moves the light as it moves the hover.
+    /// and the chosen one takes its `yield_fill` instead. Give the items `animate` and the light
+    /// slides from the item it was on to the next, under the words of both, as the pointer or
+    /// a key moves it; it fades in and out where it comes to the group and leaves it. Over a
+    /// gap between items, the item the pointer left keeps the light until it is over another or
+    /// leaves the element; then the light goes back to the chosen item. A group inside a group
+    /// holds a light of its own. It costs no view run: the runtime moves the light as it moves
+    /// the hover.
     #[track_caller]
     pub fn hover_group(mut self) -> Self {
         self.p().hover_group = true;
@@ -1786,6 +1959,55 @@ impl<S> El<S> {
         self
     }
 
+    /// Tilts the element and what is in it about its horizontal X axis by `degrees` (CSS
+    /// `rotateX`: positive tilts the bottom toward the viewer). Combine with [`El::perspective`]
+    /// for 3D foreshortening. Animated by [`El::animate`] and hit-tested where drawn.
+    #[track_caller]
+    pub fn rotate_x(mut self, degrees: f32) -> Self {
+        self.p().rotate_x = degrees.to_radians();
+        self
+    }
+
+    /// Tilts the element and what is in it about its vertical Y axis by `degrees` (CSS
+    /// `rotateY`: positive tilts the right edge away from the viewer). Combine with
+    /// [`El::perspective`] for 3D foreshortening. Animated by [`El::animate`] and hit-tested
+    /// where drawn.
+    #[track_caller]
+    pub fn rotate_y(mut self, degrees: f32) -> Self {
+        self.p().rotate_y = degrees.to_radians();
+        self
+    }
+
+    /// Sets the perspective viewing distance in logical px for [`El::rotate_x`] and
+    /// [`El::rotate_y`] (matching CSS `perspective(px)`, e.g. `1200.0`). Values `<= 0.0` or
+    /// non-finite disable perspective foreshortening.
+    #[track_caller]
+    pub fn perspective(mut self, px: f32) -> Self {
+        self.p().perspective = if px.is_finite() { px.max(0.0) } else { 0.0 };
+        self
+    }
+
+    /// Sets the normalized pivot point `(x, y)` for scale and rotation transforms (matching CSS
+    /// `transform-origin`, where `(0.0, 0.0)` is top-left, `(0.5, 0.5)` is center, and
+    /// `(1.0, 1.0)` is bottom-right). Non-finite coordinates default to `0.5`.
+    #[track_caller]
+    pub fn transform_origin(mut self, x: f32, y: f32) -> Self {
+        self.p().transform_origin = Point::new(
+            if x.is_finite() { x } else { 0.5 },
+            if y.is_finite() { y } else { 0.5 },
+        );
+        self
+    }
+
+    /// Makes this element and its subtree transparent to pointer hit-testing (CSS
+    /// `pointer-events: none`), so clicks, hover, and pointer moves pass through to whatever lies
+    /// behind it.
+    #[track_caller]
+    pub fn ignore_pointer(mut self) -> Self {
+        self.p().ignore_pointer = true;
+        self
+    }
+
     /// When the fill, text or border colour, opacity, radius, translate, scale, size or place
     /// (from layout) of this kept element differs from the last frame's, it moves to the new
     /// value with `motion`, a spring from the theme's tokens or one of `Motion`'s, instead of
@@ -1840,6 +2062,17 @@ impl<S> El<S> {
     #[track_caller]
     pub fn ease_width(mut self, motion: impl Into<Motion>) -> Self {
         self.p().ease_width = Some(motion.into());
+        self
+    }
+
+    /// Shakes the element from side to side, once, whenever `attempt` is another number than it
+    /// was: count the times an answer was refused and give that. It swings a few px out and
+    /// settles within half a second, and a new shake takes over one under way. The first number
+    /// an element has shakes nothing, and nothing shakes under reduced motion, so say what is
+    /// wrong in words too. Needs a `key`, or the same place in the tree.
+    #[track_caller]
+    pub fn shake(mut self, attempt: u64) -> Self {
+        self.p().shake = attempt;
         self
     }
 

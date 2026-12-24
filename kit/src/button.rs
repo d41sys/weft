@@ -4,16 +4,16 @@
 
 use std::rc::Rc;
 
-use weft::motion::Transition;
 use weft::{
-    Act, Builtin, Color, ColorExt, Cursor, Cx, El, Family, Icon, Key, Role, Theme, el, icon, row,
-    text,
+    Act, Align, Builtin, Color, ColorExt, Cursor, Cx, El, Family, Icon, Key, Role, Theme, col, el,
+    icon, row, text,
 };
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, Inset, Press, Pressing, held, held_surface, hover, hover_selected, hover_surface,
-    pop_spring, pressable, quick, selected_fill, slip_spring, solid_danger_fill, tone_ink,
+    Action, Inset, Press, Pressing, Travel, busy_enter, busy_exit, busy_face, drawn_check, held,
+    held_surface, hover, hover_selected, hover_surface, pressable, quick, selected_fill,
+    slip_spring, solid_danger_fill, switch_in, tone_ink,
 };
 use crate::progress::Spinner;
 
@@ -131,7 +131,7 @@ impl ButtonSize {
     /// like a field, segment track or bar of that height, by the frame of the kit's one inset;
     /// the smaller ones, made to sit inside those frames, take the radius of what they hold.
     pub(crate) fn radius(self, t: &Theme) -> f32 {
-        let nest = Inset::of(t);
+        let nest = Inset::control(t, true);
         match self {
             ButtonSize::XSmall | ButtonSize::Compact => nest.radius,
             ButtonSize::Small | ButtonSize::Medium | ButtonSize::Large => nest.outer(),
@@ -235,11 +235,15 @@ struct Parts<S> {
     selected: Option<bool>,
     expanded: Option<bool>,
     loading: bool,
+    /// Whether the app said anything of loading: only then is there a spinner to cross to, and
+    /// boxes for the cross to move.
+    may_load: bool,
     disabled: bool,
     on_press: Option<Action<S>>,
     joined: Option<Joined>,
     turn: Option<f32>,
     swap: Option<String>,
+    mark: Option<El<S>>,
 }
 
 impl<S: 'static> Parts<S> {
@@ -254,11 +258,13 @@ impl<S: 'static> Parts<S> {
             selected: None,
             expanded: None,
             loading: false,
+            may_load: false,
             disabled: false,
             on_press: None,
             joined: None,
             turn: None,
             swap: None,
+            mark: None,
         }
     }
 
@@ -373,16 +379,64 @@ impl<S: 'static> Parts<S> {
             .build(cx)
     }
 
-    /// The picture of the button, turned by `turn` if it has one.
-    fn glyph(&self, glyph: Icon, ink: Color) -> El<S> {
-        let g = icon(glyph).size(self.size.glyph()).color(ink).el();
-        if let Some(tag) = &self.swap {
-            let swap = Transition::fade(pop_spring()).scale(0.5);
-            return g
-                .key(format!("{}:glyph:{tag}", self.key.as_str()))
-                .enter(swap)
-                .exit(swap);
+    /// `el` as it gives its place to the spinner and takes it back, shown while `shown`; as it
+    /// is when the button never loads.
+    fn face(&self, cx: &Cx, part: &str, shown: bool, el: El<S>) -> El<S> {
+        if !self.may_load {
+            return el;
         }
+        let key = format!("{}:{part}", self.key.as_str());
+        busy_face(cx.theme(), key, self.loading, shown, el)
+    }
+
+    /// A picture, or what stands for one, that crosses over to a spinner in the same spot while
+    /// the button is at work: the slot keeps the size of the picture.
+    fn slot(&self, cx: &Cx, picture: El<S>, ink: Color) -> El<S> {
+        if !self.may_load {
+            return picture;
+        }
+        let face = self.face(cx, "face", !self.loading, picture);
+        let slot = el()
+            .key(format!("{}:slot", self.key.as_str()))
+            .shrink(0.0)
+            .center()
+            .child(face);
+        if self.loading {
+            slot.child(self.busy_over(cx, ink))
+        } else {
+            slot
+        }
+    }
+
+    /// The spinner, over the middle of the box it is put in.
+    fn busy_over(&self, cx: &Cx, ink: Color) -> El<S> {
+        let t = cx.theme();
+        row()
+            .key(format!("{}:over", self.key.as_str()))
+            .absolute()
+            .left(0.0)
+            .top(0.0)
+            .right(0.0)
+            .bottom(0.0)
+            .center()
+            .child(self.spinner(cx, ink))
+            .enter(busy_enter(t))
+            .exit(busy_exit(t))
+    }
+
+    /// The picture of the button, turned by `turn` if it has one.
+    fn glyph(&self, cx: &Cx, glyph: Icon, ink: Color) -> El<S> {
+        let t = cx.theme();
+        if let Some(tag) = &self.swap {
+            // A new picture takes the old one's place; a check is drawn in as it comes.
+            let key = format!("{}:glyph:{tag}", self.key.as_str());
+            if glyph == Icon::from(Builtin::Check) {
+                return drawn_check(t, key, self.size.glyph(), ink);
+            }
+            let picture = icon(glyph).size(self.size.glyph()).color(ink).el();
+            return switch_in(key, Travel::Icon, t, picture);
+        }
+        let g = icon(glyph).size(self.size.glyph()).color(ink).el();
         match self.turn {
             Some(deg) => g
                 .key(format!("{}:glyph", self.key.as_str()))
@@ -436,9 +490,12 @@ macro_rules! shared_builders {
             self
         }
 
-        /// Work is going on: the button shows a spinner, says it is busy and takes no press.
+        /// Work is going on: the button says it is busy and takes no press, and, if the work
+        /// lasts, its picture (or its words, when it has none) crosses over to a spinner in
+        /// place. The button keeps its width.
         pub fn loading(mut self, loading: bool) -> Self {
             self.parts.loading = loading;
+            self.parts.may_load = true;
             self
         }
 
@@ -474,6 +531,9 @@ pub struct Button<S> {
     corner: Option<El<S>>,
     stacked: bool,
     mono: bool,
+    busy_words: Option<String>,
+    rest_words: String,
+    has_picture: bool,
 }
 
 impl<S: 'static> Button<S> {
@@ -488,6 +548,9 @@ impl<S: 'static> Button<S> {
             corner: None,
             stacked: false,
             mono: false,
+            busy_words: None,
+            rest_words: String::new(),
+            has_picture: false,
         }
     }
 
@@ -527,6 +590,23 @@ impl<S: 'static> Button<S> {
         self
     }
 
+    /// Draws `mark` under the content, filling the button: the pill of the current page.
+    pub(crate) fn mark(mut self, mark: El<S>) -> Self {
+        self.parts.mark = Some(mark);
+        self
+    }
+
+    /// The words shown while at work, in the place of the label: the button is always wide
+    /// enough for either, and the two cross over. The name tools have is the label given to
+    /// [`Button::new`].
+    pub(crate) fn busy_words(mut self, words: Option<(String, String)>) -> Self {
+        if let Some((rest, busy)) = words {
+            self.rest_words = rest;
+            self.busy_words = Some(busy);
+        }
+        self
+    }
+
     /// Sets the words in the monospace family: a secret, a code.
     pub(crate) fn mono(mut self, on: bool) -> Self {
         self.mono = on;
@@ -534,7 +614,7 @@ impl<S: 'static> Button<S> {
     }
 
     /// Builds the button element.
-    pub fn build(self, cx: &Cx) -> El<S> {
+    pub fn build(mut self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let (b, skin) = self.parts.frame(cx, Press::Standard);
         let size = self.parts.size;
@@ -545,41 +625,97 @@ impl<S: 'static> Button<S> {
         if self.parts.joined.is_none() {
             b = b.h(size.resolved_height(t));
         }
-        if self.parts.loading {
-            b = b.child(self.parts.spinner(cx, skin.ink));
-        } else if let Some(lead) = self.lead {
-            b = b.child(lead);
-        } else if let Some(g) = self.glyph {
-            b = b.child(self.parts.glyph(g, skin.ink));
+        if let Some(mark) = self.parts.mark.take() {
+            b = b.child(mark);
         }
-        // A button whose words are empty (its lead says it all) draws none, so no gap is left
-        // for them.
-        if !self.parts.label.is_empty() {
-            let mut words = text(self.parts.label.clone())
+        let ink = skin.ink;
+        let loading = self.parts.loading;
+        self.has_picture = self.lead.is_some() || self.glyph.is_some();
+        let picture = self
+            .lead
+            .take()
+            .or_else(|| self.glyph.take().map(|g| self.parts.glyph(cx, g, ink)));
+        // With no picture to give its place to the spinner, the words do.
+        let covered = loading && picture.is_none() && self.busy_words.is_none();
+        if let Some(picture) = picture {
+            b = b.child(self.parts.slot(cx, picture, ink));
+        }
+        let styled = |words: String| {
+            let words = text(words)
                 .font_size(size.text(t))
                 .weight(t.text.weight.medium)
-                .color(skin.ink);
+                .color(ink)
+                .wrap(false);
             if self.mono {
-                words = words.family(Family::Mono);
+                words.family(Family::Mono)
+            } else {
+                words
             }
-            b = b.child(words);
+        };
+        let key = self.parts.key.as_str();
+        // A button whose words are empty (its lead says it all) draws none, so no gap is left
+        // for them.
+        if let Some(busy) = self.busy_words.take() {
+            // Both in one spot, as wide as the wider of the two; with no picture, the spinner
+            // goes before the busy words.
+            let rest = std::mem::take(&mut self.rest_words);
+            let line = size.line(t);
+            let mut while_busy = row().center().gap(size.gap(t));
+            if !self.has_picture && loading {
+                while_busy = while_busy.child(
+                    el().key(format!("{key}:beside"))
+                        .enter(busy_enter(t))
+                        .exit(busy_exit(t))
+                        .child(self.parts.spinner(cx, ink)),
+                );
+            } else if !self.has_picture {
+                while_busy = while_busy.child(el().size(size.glyph(), size.glyph()));
+            }
+            b = b.child(
+                col()
+                    .h(line)
+                    .align(Align::Center)
+                    .child(
+                        busy_face(t, format!("{key}:words"), loading, !loading, styled(rest))
+                            .h(line),
+                    )
+                    .child(
+                        busy_face(
+                            t,
+                            format!("{key}:busy-words"),
+                            loading,
+                            loading,
+                            while_busy.child(styled(busy)),
+                        )
+                        .h(line)
+                        .translate(0.0, -line),
+                    ),
+            );
+        } else if !self.parts.label.is_empty() {
+            let words = styled(self.parts.label.clone());
+            b = b.child(self.parts.face(cx, "words", !covered, words));
         }
-        match self.trailing {
-            Some(g) => b.child(icon(g).size(size.glyph()).color(skin.ink).el()),
-            None => b,
+        if let Some(g) = self.trailing {
+            let g = icon(g).size(size.glyph()).color(ink).el();
+            b = b.child(self.parts.face(cx, "trailing", !covered, g));
         }
+        if covered {
+            b = b.child(self.parts.busy_over(cx, ink));
+        }
+        b
     }
 
     /// The picture over the words, in a column inside the button's frame.
     fn build_stacked(self, cx: &Cx, b: El<S>, skin: Skin) -> El<S> {
         let t = cx.theme();
         let size = self.parts.size;
-        let mut stack = weft::col().align(weft::Align::Center).gap(2.0);
-        if self.parts.loading {
-            stack = stack.child(self.parts.spinner(cx, skin.ink));
-        } else if let Some(g) = self.glyph {
+        let mut stack = col().align(Align::Center).gap(2.0);
+        let loading = self.parts.loading;
+        let covered = loading && self.glyph.is_none();
+        if let Some(g) = self.glyph {
             let side = size.glyph() + 4.0;
             let picture = icon(g).size(side).color(skin.ink).el();
+            let picture = self.parts.slot(cx, picture, skin.ink);
             stack = stack.child(match self.corner {
                 // The mark starts past the middle of the picture and rides over its corner.
                 Some(mark) => el()
@@ -589,14 +725,16 @@ impl<S: 'static> Button<S> {
                 None => picture,
             });
         }
-        stack = stack.child(
-            text(self.parts.label.clone())
-                .font_size(t.text.xs.size)
-                .weight(t.text.weight.medium)
-                .color(skin.ink)
-                .wrap(false),
-        );
-        b.min_h(size.height())
+        let words = text(self.parts.label.clone())
+            .font_size(t.text.xs.size)
+            .weight(t.text.weight.medium)
+            .color(skin.ink)
+            .wrap(false);
+        stack = stack.child(self.parts.face(cx, "words", !covered, words));
+        if covered {
+            stack = stack.child(self.parts.busy_over(cx, skin.ink));
+        }
+        b.min_h(size.resolved_height(t))
             .pad_xy(t.spacing.s2, t.spacing.s1 + 2.0)
             .child(stack)
     }
@@ -648,11 +786,8 @@ impl<S: 'static> IconButton<S> {
         } else {
             b.w(side).h(side)
         };
-        if self.parts.loading {
-            b.child(self.parts.spinner(cx, skin.ink))
-        } else {
-            b.child(self.parts.glyph(self.glyph, skin.ink))
-        }
+        let picture = self.parts.glyph(cx, self.glyph, skin.ink);
+        b.child(self.parts.slot(cx, picture, skin.ink))
     }
 }
 
@@ -720,6 +855,7 @@ impl<S: 'static> CopyButton<S> {
             (Builtin::Copy, Tone::Neutral)
         };
         IconButton::new(self.key, self.label, glyph)
+            .swap(if self.copied { "done" } else { "copy" })
             .size(self.size)
             .tone(tone)
             .on_press(move |s, a| {

@@ -81,6 +81,6 @@ generic #page @0,0,390,844 hov
    menuitem #row-menu:1 @200,243,150,28 lb="Pin" tab
     text @210,249,130,16 t="Pin"
    generic @200,271,150,9
-    generic @200,275,150,1
+    separator @200,275,150,1
    menuitem #row-menu:3 @200,280,150,28 lb="Share" tab
     text @210,286,130,16 t="Share"

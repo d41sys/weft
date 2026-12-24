@@ -246,6 +246,7 @@ impl FieldProps {
     }
 }
 
+#[track_caller]
 fn make<S>(key: Key, multiline: bool) -> El<S> {
     // A field of one line keeps its text level with the middle however tall it is made.
     let mut e = row::<S>().key(key);
@@ -314,6 +315,7 @@ fn make<S>(key: Key, multiline: bool) -> El<S> {
 /// ```
 ///
 /// Pasted newlines become spaces. Enter runs `on_submit`.
+#[track_caller]
 pub fn text_field<S>(key: impl Into<Key>) -> El<S> {
     make(key.into(), false)
 }
@@ -322,6 +324,7 @@ pub fn text_field<S>(key: impl Into<Key>) -> El<S> {
 /// `on_submit` (`submit_on_enter` swaps them: Enter submits and Shift+Enter starts a line). It
 /// is `min_rows` tall (2 by default) and grows with its text up to `max_rows` (no limit by
 /// default), then scrolls; a height of its own (`h`) fixes it instead.
+#[track_caller]
 pub fn text_area<S>(key: impl Into<Key>) -> El<S> {
     make(key.into(), true)
 }
@@ -502,6 +505,15 @@ impl<S> El<S> {
         }
         self.field_props("trailing");
         self.raw.children.push(el.align_self(Align::End).into_raw());
+        self
+    }
+
+    /// The element at the end of a text's last line ([`El::trailing`]) comes right after its
+    /// last letter, instead of standing at the end of the box: the kept end of a name that is
+    /// cut in its middle.
+    #[track_caller]
+    pub fn trailing_close(mut self) -> Self {
+        self.raw.props.trailing_close = true;
         self
     }
 

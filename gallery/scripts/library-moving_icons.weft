@@ -1,0 +1,53 @@
+# Icons that act out what they mean, flat scenes for empty places, and isometric pictures.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/library-moving_icons.weft
+
+size 1100 1500
+scale 1
+a11y on
+
+press nav:group:motion
+settle
+press nav:/motion/moving-icon
+settle
+expect page-moving-icon w > 600
+press moving-Bell
+tick 200
+snapshot library-moving-icon-light
+settle
+expect moving-icon-note text = "Played bell"
+press moving-two-Lock
+settle
+expect moving-two-Lock checked = true
+dark on
+settle
+snapshot library-moving-icon-dark
+dark off
+settle
+
+press nav:group:status
+settle
+press nav:/status/illustration
+settle
+press scene-Offline
+settle
+expect illustration-shown text = "offline"
+snapshot library-illustration-light
+dark on
+settle
+snapshot library-illustration-dark
+dark off
+settle
+
+press nav:group:media
+settle
+press nav:/media/iso-scene
+settle
+press iso-Laptop
+tick 200
+settle
+expect iso-scene-note text = "Replayed laptop"
+snapshot library-iso-scene-light
+dark on
+settle
+snapshot library-iso-scene-dark

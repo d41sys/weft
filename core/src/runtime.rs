@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 use taffy::geometry::Size as TSize;
 use taffy::style::{self as tf, AvailableSpace};
 use taffy::{LayoutInput, LayoutOutput, TaffyTree};
-use weft_base::{Direction, Point, Rect, Size, Transform};
+use weft_base::{Direction, Point, Projective, Rect, Size};
 use weft_gfx::{DisplayList, RgbaImage};
 use weft_platform::{ClipboardItem, EditCommand};
 use weft_text::FontSystem;
@@ -28,6 +28,7 @@ use crate::el::{
 };
 use crate::field::Part;
 use crate::files::{FileChoice, PanelOptions, PanelRequest};
+use crate::hot;
 use crate::icon::IconCache;
 use crate::keep::{self, Node, NodeId, Trail};
 use crate::motion::{Anim, Away, MAX_STEP, Motion, Targets};
@@ -53,7 +54,9 @@ macro_rules! view_cx {
         let media = $rt.media_snapshot();
         let $drag = $rt.drag_view();
         let drop_rejections = $rt.drop_rejections();
+        let fonts = $rt.fonts_mut().clone();
         let $cx = Cx::new(&$rt.theme, $rt.size, $rt.scale, $rt.reduced)
+            .with_fonts(fonts)
             .with_focus($rt.focus_path())
             .with_scrolls(&scrolls)
             .with_selections(&selections)
@@ -68,7 +71,11 @@ macro_rules! view_cx {
             .with_system($rt.sys.settings)
             .with_share_sheet($rt.share_sheet)
             .with_tuning($rt.sys.file.as_ref().map(|f| &f.tune))
-            .with_shortcuts(&$rt.shortcut_labels);
+            .with_shortcuts(&$rt.shortcut_labels)
+            .with_looks(crate::runtime::Looks {
+                themes: $rt.themes.as_deref(),
+                sys: &$rt.sys,
+            });
     };
 }
 
@@ -83,7 +90,9 @@ mod filing;
 mod finding;
 mod gliding;
 mod ime;
+mod inspecting;
 mod lighting;
+mod looks;
 mod mediating;
 mod memory;
 mod menus;
@@ -109,9 +118,11 @@ mod zooming;
 use app::App;
 pub use app::AppRequest;
 pub use finding::{FindStatus, FoundMatch};
+pub use looks::Look;
 pub use memory::Memory;
 use scrolling::{Grab, ReqKind, ScrollReq};
 use selecting::SelPress;
+pub(crate) use system::Looks;
 use timing::held;
 pub use windowing::HotKeyId;
 use windowing::HotKeys;
@@ -223,6 +234,10 @@ pub struct RuntimeCore {
     light_hot: Vec<u32>,
     light_off: Vec<bool>,
     light_under: Vec<bool>,
+    /// The pointer or a key moved a light since the motions were last aimed: it slides.
+    light_slides: bool,
+    /// A light is sliding (`keep::Node::glow`).
+    glowing: bool,
     /// Of the key and the pointer, the key was the last to act: a key went down since the
     /// pointer last went over something else. The focus holds a hover group's light only then.
     key_last: bool,
@@ -325,6 +340,9 @@ pub struct RuntimeCore {
     /// The periods the last run of the view asked `Cx::phase` and `Cx::phased` about, the
     /// steps it was told, and whether each is held.
     phase_asks: Vec<PhaseAsk>,
+    /// What waits for its time (`Act::after`), and how many were asked for so far.
+    delays: Vec<timing::Delay>,
+    delays_asked: u64,
     /// The id the next ask of `Cx::phase` or `Cx::phased` takes.
     next_ask: u64,
     /// What the rows of the lists asked of `Cx::phase` and `Cx::phased`: an ask lives as long
@@ -343,6 +361,10 @@ pub struct RuntimeCore {
     overlays_stale: bool,
     /// The tooltip the pointer is waiting for or has.
     tip: Option<tips::Tip>,
+    /// The clock when the pointer last left an element whose tooltip was up.
+    tip_left: Option<f64>,
+    /// The inspector of elements, while it is on.
+    inspect: Option<inspecting::Inspect>,
     /// The letters typed to find an item in a group, and when the last was.
     typed: (String, f64),
     /// Files being dragged over the window.
@@ -394,6 +416,8 @@ pub struct RuntimeCore {
     picture_asks: Vec<crate::cx::PictureAsk>,
     /// The pictures the views show, decoded, and the ones being decoded.
     pictures: crate::image::Pictures,
+    /// The places of the elements the GPU draws whose time runs and that can be seen (`see`).
+    drawings: Vec<usize>,
     /// The videos, sounds and the microphone, and what the views asked about them.
     media: mediating::Media,
     /// The menu the runtime opened for a text field, a link, a picture or selected text, while it is open (see `context`).
@@ -614,7 +638,7 @@ impl<S: 'static> Runtime<S> {
     ) -> Runtime<S> {
         let core = RuntimeCore::new_raw_with_fonts(
             Box::new(state),
-            Box::new(move |s, cx| view(downcast_ref::<S>(s), cx).into_raw()),
+            Box::new(move |s, cx| hot::view(view, downcast_ref::<S>(s), cx).into_raw()),
             size,
             scale,
             dark,
@@ -638,7 +662,7 @@ impl<S: 'static> Runtime<S> {
     ) -> Runtime<S> {
         let core = RuntimeCore::new_raw_with_fonts(
             Box::new(state),
-            Box::new(move |s, cx| view(downcast_ref::<S>(s), cx).into_raw()),
+            Box::new(move |s, cx| hot::view(view, downcast_ref::<S>(s), cx).into_raw()),
             size,
             scale,
             dark,
@@ -714,6 +738,8 @@ impl RuntimeCore {
             light_hot: Vec::new(),
             light_off: Vec::new(),
             light_under: Vec::new(),
+            light_slides: false,
+            glowing: false,
             key_last: false,
             keyboard: false,
             press: None,
@@ -763,6 +789,8 @@ impl RuntimeCore {
             focus_asks: Vec::new(),
             scroll_asks: Vec::new(),
             phase_asks: Vec::new(),
+            delays: Vec::new(),
+            delays_asked: 0,
             next_ask: 0,
             row_asks: Vec::new(),
             rows_redo: std::collections::HashSet::new(),
@@ -771,6 +799,8 @@ impl RuntimeCore {
             top_layer: None,
             overlays_stale: false,
             tip: None,
+            tip_left: None,
+            inspect: None,
             typed: (String::new(), 0.0),
             file_drag: None,
             gesturing: None,
@@ -796,6 +826,7 @@ impl RuntimeCore {
             composition_asks: Vec::new(),
             picture_asks: Vec::new(),
             pictures: crate::image::Pictures::default(),
+            drawings: Vec::new(),
             media: mediating::Media::new(),
             auto_menu: None,
             subs: menus::Subs::default(),
@@ -866,7 +897,9 @@ impl RuntimeCore {
     /// `pending`), `draw_ms` (time the window thread spent drawing and presenting), and `gpu_ms`
     /// (time on the GPU from the first render pass to the end of the final blit). `draw_ms` is
     /// `null` when no window drew the frame. `gpu_ms` is `null` when timestamps are unsupported
-    /// or unavailable. A window's trace line can wait for a later frame to read the GPU timing.
+    /// or unavailable. `input_ms` is the
+    /// time from the first input the frame shows to the frame being given to the display, `null`
+    /// when no input changed it. A window's trace line can wait for a later frame to read the GPU timing.
     pub fn trace_frames(&mut self, sink: Option<Box<dyn std::io::Write>>) {
         let stats = self.stats();
         self.put_trace(sink.map(|s| Trace::new(s, stats)));
@@ -951,7 +984,10 @@ impl RuntimeCore {
         set(self.is_blinking(), Awake::Blink);
         set(self.is_autoscrolling(), Awake::Autoscroll);
         set(self.is_gliding(), Awake::Glide);
-        set(self.pictures_playing(), Awake::Pictures);
+        set(
+            self.pictures_playing() || self.drawings_playing(),
+            Awake::Pictures,
+        );
         set(self.media_busy(), Awake::Media);
         set(
             self.proxy.pending()
@@ -1009,6 +1045,7 @@ impl RuntimeCore {
             || self.is_autoscrolling()
             || self.is_gliding()
             || self.pictures_playing()
+            || self.drawings_playing()
             || self.media_busy()
     }
 
@@ -1025,6 +1062,7 @@ impl RuntimeCore {
     pub fn is_settling(&self) -> bool {
         self.is_placing()
             || self.growing
+            || self.glowing
             || self.is_gliding()
             || self.media_settling()
             || (self.animating
@@ -1054,7 +1092,14 @@ impl RuntimeCore {
     /// focused field blinks with this time, and the undo of typing is grouped by it. A time
     /// that is no number (NaN, infinite) or not after now moves nothing.
     pub fn advance(&mut self, seconds: f32) {
+        let asked = self.delays_asked;
         self.run_proxied();
+        if seconds.is_finite() && seconds > 0.0 {
+            // The step went by before these were asked for.
+            for d in &mut self.delays {
+                d.put_off(asked, seconds);
+            }
+        }
         if seconds > 0.0 {
             self.row_budget.begin(self.stats.texts_shaped);
         }
@@ -1078,6 +1123,7 @@ impl RuntimeCore {
         self.autoscroll(seconds);
         self.step_glides(seconds);
         self.advance_pictures(seconds);
+        self.advance_drawings(seconds);
         self.advance_media();
         self.step_eases(seconds);
         let dt = seconds.min(MAX_STEP);
@@ -1096,6 +1142,7 @@ impl RuntimeCore {
         if stepped {
             self.list = None;
         }
+        any |= self.step_lights(dt);
         self.animating = any;
         self.bars_fading = self.step_bars(dt);
         self.drop_finished();
@@ -1113,6 +1160,7 @@ impl RuntimeCore {
         self.media_context();
         if reduced {
             self.rewind_pictures();
+            self.rewind_drawings();
         }
         self.targets_stale = true;
         self.view_stale |= self.view_reads & READ_REDUCED != 0;
@@ -1120,10 +1168,28 @@ impl RuntimeCore {
             for a in self.nodes.iter_mut().filter_map(|n| n.anim.as_mut()) {
                 a.reduce();
             }
+            self.land_lights();
             self.animating = self.any_moving();
             self.finish_eases();
             for f in self.nodes.iter_mut().filter_map(|n| n.field.as_mut()) {
                 f.caret_on = true;
+            }
+            for i in 0..self.nodes.len() {
+                let mut changed = false;
+                if let Some(sc) = self.nodes[i].scroll.as_deref_mut() {
+                    if sc.overscroll != (0.0, 0.0) || sc.overscroll_vel != (0.0, 0.0) {
+                        sc.overscroll = (0.0, 0.0);
+                        sc.overscroll_vel = (0.0, 0.0);
+                        sc.overscroll_hold = 0.0;
+                        changed = true;
+                    }
+                    let active = sc.grab.or(sc.over);
+                    sc.hover_t = if active.is_some() { 1.0 } else { 0.0 };
+                    sc.hover_axis = active;
+                }
+                if changed {
+                    self.refresh_shift(i);
+                }
             }
             self.list = None;
         }
@@ -1413,10 +1479,7 @@ impl RuntimeCore {
 
     /// The theme the app has for `scheme`: the one `set_themes` gave, or the default.
     fn theme_for(&self, scheme: Scheme) -> Theme {
-        match self.themes.as_deref() {
-            Some((light, dark)) => if scheme.is_dark() { dark } else { light }.clone(),
-            None => Theme::for_scheme(scheme),
-        }
+        system::chosen(self.themes.as_deref(), scheme)
     }
 
     /// Runs what other threads sent through a `Proxy` since the last time, and returns how
@@ -1468,6 +1531,7 @@ impl RuntimeCore {
     /// `Proxy`.
     pub(crate) fn set_waker(&mut self, waker: weft_platform::Waker) {
         self.proxy.set_waker(Arc::clone(&waker));
+        hot::follow(&self.proxy);
         self.choices.set_waker(Arc::clone(&waker));
         self.shell.events.set_waker(Arc::clone(&waker));
         self.pictures.set_waker(Arc::clone(&waker));
@@ -1568,7 +1632,7 @@ impl RuntimeCore {
                 .and_then(|id| self.index_of(id))
                 .or(focus);
             let backdrop = self.backdrop();
-            let list = paint::display_list(
+            let mut list = paint::display_list(
                 &mut self.nodes,
                 paint::PaintFrame {
                     size: Size::new(self.size.0, self.size.1),
@@ -1581,6 +1645,7 @@ impl RuntimeCore {
                 &mut self.icons,
                 &mut self.stats,
             );
+            self.inspect_paint(&mut list);
             self.stats.lists_built += 1;
             self.list = Some(list);
             self.lap(Phase::Paint, lapped);
@@ -1649,7 +1714,7 @@ impl RuntimeCore {
         if self.nodes.is_empty() {
             return Value::Null;
         }
-        let mut root = self.node_json(0, None, false, false, &Transform::IDENTITY);
+        let mut root = self.node_json(0, None, false, false, &Projective::IDENTITY);
         if let (Some(sel), Some(obj)) = (self.selection_json(), root.as_object_mut()) {
             obj.insert("selection".into(), sel);
         }
@@ -1688,7 +1753,9 @@ impl RuntimeCore {
         self.dnd_move(p);
         self.out_move(p);
         let path = self.hover_path_at(p);
+        self.light_slides = true;
         self.follow(&path);
+        self.light_slides &= self.targets_stale;
         // Tells the elements under the pointer that asked (`on_pointer_move_with`) where it is.
         // A move to where it already was (a duplicate event) is not a move: keys the box took
         // since keep what they said.
@@ -1700,6 +1767,7 @@ impl RuntimeCore {
         self.field_drag(p);
         self.select_drag(p);
         self.bar_drag(p);
+        self.inspect_at(p);
         self.settle_focus();
     }
 
@@ -1727,6 +1795,9 @@ impl RuntimeCore {
     /// paragraph, and dragging with the button down grows the selection by the same unit.
     pub fn pointer_down_with(&mut self, x: f32, y: f32, clicks: u8, mods: Mods) {
         self.note(Why::Input);
+        if self.inspect_press(Point::new(x, y)) {
+            return;
+        }
         self.hold(x, y, clicks, mods);
         self.settle_focus();
     }
@@ -1988,10 +2059,14 @@ impl RuntimeCore {
 
     fn dispatch_key(&mut self, ev: &KeyEvent) -> bool {
         self.ensure_layout();
+        if self.inspect_key(ev) {
+            return true;
+        }
         self.tip_hide();
         self.keyboard = true;
         if !self.key_last {
             self.key_last = true;
+            self.light_slides = true;
             self.relight();
         }
         if ev.key == "Escape" && self.dnd_cancel() {
@@ -2160,6 +2235,8 @@ impl RuntimeCore {
                         self.pending_focus = Some(key);
                     }
                 }
+                Request::After(later) => self.delay(later),
+                Request::CancelAfter(name) => self.delays.retain(|d| !d.is(&name)),
                 Request::CancelPress => {
                     if let Some(press) = &mut self.press {
                         let target = press.target.take();
@@ -2223,6 +2300,7 @@ impl RuntimeCore {
                 Request::Wheel(settings) => self.set_wheel(settings),
                 Request::DoubleClick(secs) => self.set_double_click_interval(secs),
                 Request::Pacing(p) => self.set_pacing(p),
+                Request::UnsteeredFps(fps) => self.pacing.unsteered_fps = fps,
                 Request::Copy(text) => self.copy(text),
                 Request::CopyRich(item) => self.copy_item(*item),
                 Request::CopyPicture(picture) => {
@@ -2382,6 +2460,43 @@ impl RuntimeCore {
         r
     }
 
+    /// The box of a node at its settled layout and static transform, ignoring transient animations
+    /// such as a button's `pressed_scale` bounce. Used to anchor popovers, dropdowns, and selects
+    /// so they never open shifted or narrower while their trigger springs back from a press.
+    pub(super) fn on_screen_settled(&self, i: usize) -> Rect {
+        let mut r = self.nodes[i].rect;
+        let mut at = Some(i);
+        while let Some(j) = at {
+            let n = &self.nodes[j];
+            let p = &n.props;
+            let xf = crate::motion::transform(
+                n.rect,
+                p.translate,
+                p.scale,
+                p.rotate,
+                p.rotate_x,
+                p.rotate_y,
+                p.perspective,
+                p.transform_origin,
+            );
+            if !xf.is_identity() {
+                r = xf.map_rect(&r);
+            }
+            let (cx, cy) = n.carried();
+            if cx != 0.0 || cy != 0.0 {
+                r = Rect::new(r.x + cx, r.y + cy, r.w, r.h);
+            }
+            at = self.frame_parent(j);
+            if let Some(p) = at {
+                let (dx, dy) = self.nodes[p].shift;
+                if (dx, dy) != (0.0, 0.0) {
+                    r = Rect::new(r.x + dx as f32, r.y + dy as f32, r.w, r.h);
+                }
+            }
+        }
+        r
+    }
+
     /// The node an overlay's frame is not in: an overlay is placed in the window, whatever it
     /// was written inside of (a row of a list, a part kept by `memo`), so what is around it
     /// neither shifts, clips, scrolls nor carries it. Its keys go to the window's root after it.
@@ -2391,6 +2506,11 @@ impl RuntimeCore {
         } else {
             self.nodes[i].parent
         }
+    }
+
+    /// The theme node `i` is drawn with: that of the part it is in (`Cx::themed`), or the window's.
+    pub(super) fn theme_at(&self, i: usize) -> &Theme {
+        keep::part_theme(&self.nodes, i).map_or(&self.theme, |t| t)
     }
 
     /// The node that hears a key after node `i` did: its parent, or the root for an overlay.
@@ -2489,6 +2609,9 @@ impl RuntimeCore {
             // A held element is where the pointer has it, and is not under it.
             return false;
         }
+        if n.props.ignore_pointer {
+            return false;
+        }
         if n.props.overlay.as_deref().is_some_and(|o| o.passive) {
             // A tooltip is not there for the pointer.
             return false;
@@ -2497,8 +2620,8 @@ impl RuntimeCore {
         let p = if xf.is_identity() {
             p
         } else {
-            match xf.invert() {
-                Some(inv) => inv.apply(p),
+            match xf.invert().and_then(|inv| inv.apply(p)) {
+                Some(p) => p,
                 None => return false,
             }
         };
@@ -2736,6 +2859,7 @@ impl RuntimeCore {
             self.focus_visible = visible;
             self.list = None;
             self.a11y.stale = true;
+            self.light_slides |= visible;
             self.relight();
             if old != id {
                 self.field_focus_changed(old, id);
@@ -2988,7 +3112,7 @@ impl RuntimeCore {
         row: Option<usize>,
         disabled: bool,
         leaving: bool,
-        to_window: &Transform,
+        to_window: &Projective,
         rect: Rect,
     ) -> serde_json::Map<String, Value> {
         let n = &self.nodes[i];
@@ -3162,7 +3286,7 @@ impl RuntimeCore {
         row: Option<usize>,
         disabled: bool,
         leaving: bool,
-        acc: &Transform,
+        acc: &Projective,
     ) -> Value {
         let n = &self.nodes[i];
         let disabled = disabled || n.props.disabled;
@@ -3176,7 +3300,7 @@ impl RuntimeCore {
             let inner = if n.shift == (0.0, 0.0) {
                 to_window
             } else {
-                Transform::translate(n.shift.0 as f32, n.shift.1 as f32).then(&to_window)
+                Projective::translate(n.shift.0 as f32, n.shift.1 as f32).then(&to_window)
             };
             let rows = n.list.as_deref().map(|l| &l.idx);
             // A loop, not an iterator: each adapter would be a frame of its own at every level.
@@ -3385,14 +3509,20 @@ impl RuntimeCore {
             translate: p.translate,
             scale: paint::scale_target(n, disabled),
             rotate: p.rotate,
+            rotate_x: p.rotate_x,
+            rotate_y: p.rotate_y,
+            perspective: p.perspective,
+            transform_origin: p.transform_origin,
             opacity: p.opacity.clamp(0.0, 1.0),
+            blur: p.blur,
+            effect: p.effect.as_deref().map_or(0.0, |e| e.progress),
             radius: p.radii,
             fill: paint::fill_target(n, disabled),
             border: paint::border_target(n, disabled),
             text: p
                 .text
                 .is_some()
-                .then(|| paint::text_color(n, self.theme.scheme.is_dark())),
+                .then(|| paint::text_color(n, self.theme_at(i).scheme.is_dark())),
             trim: p.path.as_deref().map_or((0.0, 1.0), |s| s.trim),
             path: p.path.as_deref().map(|s| (Arc::clone(&s.path), s.morph)),
         }
@@ -3440,8 +3570,10 @@ impl RuntimeCore {
                 || n.props.enter.is_some()
                 || n.props.exit.is_some()
                 || n.props.reveal.is_some()
+                || n.shaken
         };
         let carry = std::mem::take(&mut self.eased_only);
+        let swapped = self.aim_lights();
         if !self.nodes.iter().any(moves) {
             self.animating = false;
             self.shared_from.clear();
@@ -3460,17 +3592,19 @@ impl RuntimeCore {
                 continue;
             }
             let t = self.targets(i, disabled[i]);
-            let n = &mut self.nodes[i];
+            let n = &mut *self.nodes[i];
             if n.leaving {
                 let Some(exit) = n.props.exit else { continue };
-                let a = n.anim.get_or_insert_with(|| Anim::at(&t, &Away::PRESENT));
+                let a = n
+                    .anim
+                    .get_or_insert_with(|| Box::new(Anim::at(&t, &Away::PRESENT)));
                 let away = Away::of(&exit, reduced, n.rtl);
                 a.go_away(&away, Some(exit.motion), reduced);
                 continue;
             }
             let came = self.came_from(i, disabled[i]);
             let pose = self.pose(i, reduced);
-            let n = &mut self.nodes[i];
+            let n = &mut *self.nodes[i];
             let entering = std::mem::take(&mut n.entering);
             let from = match (entering, n.props.enter, &pose) {
                 (true, Some(enter), _) => Away::of(&enter, reduced, n.rtl),
@@ -3480,11 +3614,14 @@ impl RuntimeCore {
             };
             let a = n
                 .anim
-                .get_or_insert_with(|| Anim::at(came.as_ref().unwrap_or(&t), &from));
+                .get_or_insert_with(|| Box::new(Anim::at(came.as_ref().unwrap_or(&t), &from)));
             if carry {
                 a.carry(&t);
             }
             a.go(&t, n.props.animate, reduced);
+            if std::mem::take(&mut n.shaken) && !reduced {
+                a.shake();
+            }
             match pose {
                 Some((look, motion)) => a.go_away(&look, motion, reduced),
                 None => {
@@ -3493,9 +3630,12 @@ impl RuntimeCore {
                 }
             }
         }
+        for i in swapped {
+            self.settle_fill(i);
+        }
         self.shared_from.clear();
         for n in &mut self.nodes {
-            if !moves(n) {
+            if !moves(n) && !n.anim.as_ref().is_some_and(|a| a.settling()) {
                 n.anim = None;
             }
         }
@@ -3574,22 +3714,15 @@ impl RuntimeCore {
         self.dnd_prune();
     }
 
-    /// Places the nodes, and again for as long as the size of an element that eases is not the
-    /// one it was laid out with (a layout that holds one back is followed by one that reads what
-    /// its content asks for).
+    /// Places the nodes of the page; the overlays are placed after it.
     fn layout(&mut self) {
         if !self.eased_only || self.probe_stale {
             self.probe_stale = false;
-            self.probe_widths();
+            self.probe_widths(easing::Part::Page);
         }
-        self.layout_once();
-        for _ in 0..easing::RELAYOUTS {
-            if !self.ease_sizes() {
-                break;
-            }
-            self.layout_once();
-        }
+        self.layout_eased(easing::Part::Page);
     }
+
     /// Places every node with flex layout and shapes the text to the width it got. The flex
     /// tree is kept: only what changed since the last time is updated, and only what is in or
     /// under a node that changed is placed and shaped again.
@@ -3715,7 +3848,8 @@ fn solve(
                             if let Some(tr) = nodes[i].trail_size() {
                                 // The element goes where the text leaves room for it.
                                 let room = if narrowest { Some(l.size.w) } else { max };
-                                let p = trailing::place(&l, tr, room);
+                                let p =
+                                    trailing::place(&l, tr, room, nodes[i].props.trailing_close);
                                 (w, h) = p.size;
                             }
                             t.width = known.width.unwrap_or(w);
@@ -3779,6 +3913,11 @@ fn shape(
     mono: rich::Families,
     max_width: Option<f32>,
 ) -> Arc<weft_text::TextLayout> {
+    // With an element right after its last letter, the text has the room the element leaves.
+    let max_width = match n.trail_size() {
+        Some((w, _)) if n.props.trailing_close => max_width.map(|m| (m - w).max(0.0)),
+        _ => max_width,
+    };
     cache.layout(fonts, stats, &spec_of(n, mono), max_width)
 }
 
@@ -3787,8 +3926,8 @@ fn shape(
 fn spec_of(n: &Node, mono: rich::Families) -> Spec<'_> {
     let spec = Spec::of(&n.props, para_dir(n), mono);
     match n.trail_size() {
-        Some((w, _)) => spec.reserving(w),
-        None => spec,
+        Some((w, _)) if !n.props.trailing_close => spec.reserving(w),
+        _ => spec,
     }
 }
 
@@ -3892,6 +4031,7 @@ fn dim(len: Len) -> tf::Dimension {
         Len::Auto => tf::Dimension::auto(),
         Len::Px(v) => tf::Dimension::length(v),
         Len::Full => tf::Dimension::percent(1.0),
+        Len::Frac(f) => tf::Dimension::percent(f),
     }
 }
 
@@ -4422,7 +4562,8 @@ fn place(
             let layout = nodes[i].text.clone();
             if let (Some(layout), Some(tr)) = (layout, nodes[i].trail) {
                 let inner = (rect.w - border[1] - border[3] - padding[1] - padding[3]).max(0.0);
-                let p = trailing::place(&layout, tr.size, Some(inner));
+                let p =
+                    trailing::place(&layout, tr.size, Some(inner), nodes[i].props.trailing_close);
                 let m = nodes[c].margin;
                 let at = Point::new(
                     rect.x + border[3] + padding[3] + p.at.x + m.left,

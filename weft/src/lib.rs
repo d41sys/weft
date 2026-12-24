@@ -38,11 +38,12 @@ pub use weft_md as md;
 /// Common types, layout builders, and widgets for everyday Weft applications.
 pub mod prelude {
     pub use weft_core::{
-        Act, Align, Args, Builtin, Color, ColorExt, CornerStyle, Cx, Density, Edges, El, Family,
-        Gradient, ImageFit, Justify, Key, KeyEvent, Mods, Picture, Point, Rect, Role, Runtime,
-        RuntimeCore, Scheme, SchemeChoice, ScrollState, Shadow, Side, Size, Span, SpringSpec,
-        Theme, Track, Transition, Window, col, disclosure, el, icon, image, list, memo, motion,
-        overlay, path, rich, row, run, run_with, span, text, text_area, text_field, wrap_row,
+        Act, Align, Args, Builtin, Color, ColorExt, ControlShape, CornerStyle, Cx, Density, Edges,
+        El, Family, Gradient, ImageFit, Justify, Key, KeyEvent, Mods, Picture, Point, Rect, Role,
+        Runtime, RuntimeCore, Scheme, SchemeChoice, ScrollState, Shadow, Side, Size, Span,
+        SpringSpec, Theme, Track, Transition, Window, col, disclosure, el, icon, image, list, memo,
+        motion, overlay, path, rich, row, run, run_with, span, text, text_area, text_field,
+        wrap_row,
     };
 
     #[cfg(feature = "kit")]
@@ -63,16 +64,17 @@ pub mod prelude {
         NoteBlock, NoteStepStatus, NumberEvent, NumberInput, NumberModel, OptionRow, Pagination,
         PasswordStrength, PieChart, PieSlice, Popover, PopupItem, PopupList, ProgressBar,
         ProgressCircle, RadioCard, RadioCards, RadioGroup, RangeSlider, RangeSliderModel, Rating,
-        RollingText, RovingAxis, RovingFocus, RovingOutcome, ScrollBar, SearchBar, SearchMatch,
-        Segment, SegmentTrack, Segmented, Select, SettingsCard, SettingsRow, Sheet, ShortcutChord,
-        ShortcutRecorder, ShortcutRecorderModel, Sidebar, Skeleton, Slider, SortableItem,
-        SortableList, SortableMove, Spinner, SpinnerVariant, Split, SplitAxis, Spoiler, StatCard,
-        StatusBar, StatusBarItem, StatusIndicator, StatusSize, StatusState, StepItem, StepState,
-        Steps, StrengthScore, Swatch, SwatchPicker, Switch, SwitchSize, TabGroupSpec, TabGroups,
-        Tabs, TabsVariant, Tag, TagInput, TagSize, Text, TextInk, TextInput, Textarea, TimeField,
-        TimeLabels, TimeValue, Timeline, TimelineItem, ToastStack, Toggle, ToggleGroup,
-        ToggleGroupItem, Tooltip, TooltipModel, TreeTable, TreeTableRow, TypeSize, TypeWeight,
-        UploadFile, WindowTitlebar, WorkflowState, ZoomPan, ZoomPanModel, fuzzy_match,
+        RollingText, RovingAxis, RovingFocus, RovingOutcome, ScrollBar, ScrollShadow, SearchBar,
+        SearchMatch, Segment, SegmentTrack, Segmented, Select, SettingsCard, SettingsRow, Sheet,
+        ShortcutChord, ShortcutRecorder, ShortcutRecorderModel, Sidebar, Skeleton, Slider,
+        SortableItem, SortableList, SortableMove, Spinner, SpinnerVariant, Split, SplitAxis,
+        SplitStyle, Spoiler, StatCard, StatusBar, StatusBarItem, StatusIndicator, StatusSize,
+        StatusState, StepItem, StepState, Steps, StrengthScore, Swatch, SwatchPicker, Switch,
+        SwitchSize, TabGroupSpec, TabGroups, Tabs, TabsVariant, Tag, TagInput, TagSize, Text,
+        TextInk, TextInput, Textarea, TiltCard, TiltCardModel, TiltEffect, TimeField, TimeLabels,
+        TimeValue, Timeline, TimelineItem, ToastStack, Toggle, ToggleGroup, ToggleGroupItem,
+        Tooltip, TooltipModel, TreeTable, TreeTableRow, TypeSize, TypeWeight, UploadFile,
+        WindowTitlebar, WorkflowState, ZoomPan, ZoomPanModel, fuzzy_match,
     };
 
     #[cfg(feature = "kit")]

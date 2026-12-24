@@ -11,9 +11,11 @@ use weft::{
 };
 
 use crate::choice::Tone;
+use crate::input_shell::InputSize;
 use crate::look::{
-    Action, Inset, Press, Pressing, count_words, held, hover, hover_surface, pop_spring, pressable,
-    quick, snappy, solid_danger_fill, tone_color, tone_ink, tone_tint,
+    Action, Inset, Press, Pressing, Travel, count_words, held, hover, hover_surface, mark_enter,
+    mark_exit, more_words, pop_spring, pressable, quick, snappy, solid_danger_fill, switch_in,
+    tone_color, tone_ink, tone_tint,
 };
 
 /// Workflow or repository lifecycle state for [`Tag::workflow`].
@@ -140,6 +142,8 @@ pub struct Tag<S> {
     hue: Option<Color>,
     roll: Option<bool>,
     radius: Option<f32>,
+    /// It stands in a field ([`Tag::in_field`]).
+    fielded: bool,
 }
 
 impl<S: 'static> Tag<S> {
@@ -164,6 +168,7 @@ impl<S: 'static> Tag<S> {
             hue: None,
             roll: None,
             radius: None,
+            fielded: false,
         }
     }
 
@@ -199,6 +204,7 @@ impl<S: 'static> Tag<S> {
         let mut tag = Tag::with(label.into());
         tag.announce = true;
         tag.size = TagSize::Large;
+        tag.fielded = true;
         tag
     }
 
@@ -207,6 +213,17 @@ impl<S: 'static> Tag<S> {
     pub fn lead(mut self, words: impl Into<String>) -> Self {
         self.lead = Some(words.into());
         self
+    }
+
+    /// The tag of a value inside a field's frame, the one size and corner that sit at the
+    /// field's one [`Inset`](crate::foundations::Inset) above, below and before it. Every
+    /// field that holds tags makes them here.
+    pub(crate) fn in_field(t: &weft::Theme, label: impl Into<String>) -> Tag<S> {
+        let mut tag = Tag::with(label.into());
+        tag.size = TagSize::Large;
+        tag.fielded = true;
+        tag.radius = Some(Inset::of(t).radius);
+        tag
     }
 
     /// Sets an element key.
@@ -345,11 +362,21 @@ impl<S: 'static> Tag<S> {
         };
         let inner_remove = self.on_remove.is_some() && !self.press_to_remove;
         let pad = self.size.pad();
-        // A pill unless the frame it sits in says otherwise; the remove button is concentric
-        // with it either way.
-        let pill_r = self.radius.unwrap_or(self.size.height() / 2.0);
+        // As high as large words need; in a field, as high as the field's buttons.
+        let high = if self.fielded {
+            in_field_height(t)
+        } else {
+            self.size.height().max(t.text.xs.line)
+        };
+        // A pill unless the theme's control shape is Box (non-pill) or the caller sets a radius;
+        // the remove button is concentric with it either way.
+        let default_r = match t.control_shape {
+            weft::ControlShape::Box => t.radii.small,
+            weft::ControlShape::Default | weft::ControlShape::Pill => high / 2.0,
+        };
+        let pill_r = self.radius.unwrap_or(default_r);
         let rm_nest = Inset::at(pill_r, Inset::GAP);
-        let side = rm_nest.inner(self.size.height());
+        let side = rm_nest.inner(high);
         let rm_key = self
             .key
             .as_ref()
@@ -369,7 +396,7 @@ impl<S: 'static> Tag<S> {
         };
         let give = line_w - 1.0;
         let mut pill = row()
-            .h(self.size.height())
+            .h(high)
             .shrink(0.0)
             .align_self(Align::Center)
             .align(Align::Center)
@@ -438,9 +465,11 @@ impl<S: 'static> Tag<S> {
                 .a11y_hidden(true)
                 .shrink(0.0);
             if let (Some(k), Some(_)) = (&self.key, self.roll) {
-                glyph = glyph
-                    .key(format!("{k}:icon:{}", u8::from(on)))
-                    .enter(Transition::fade(pop_spring()).scale(0.6));
+                glyph = glyph.key(format!("{k}:icon:{}", u8::from(on)));
+                // Only turning it on is celebrated; turning it off is at once.
+                if on {
+                    glyph = glyph.enter(Transition::fade(pop_spring()).scale(0.6));
+                }
             }
             pill = pill.child(glyph);
         }
@@ -521,7 +550,12 @@ impl<S: 'static> Tag<S> {
                 .center()
                 .press(t, Press::Compact)
                 .animate(snappy(t));
-            let x = |color: Color| icon(Builtin::Close).size(side - 6.0).color(color).el();
+            let x = |color: Color| {
+                icon(Builtin::Close)
+                    .size(rm_nest.inner(self.size.height()) - 6.0)
+                    .color(color)
+                    .el()
+            };
             rm = if boxed {
                 // Room for a box concentric with the tag: it lights under the pointer.
                 rm.radius(rm_r)
@@ -569,13 +603,47 @@ impl<S: 'static> Tag<S> {
     }
 }
 
+/// How high a tag, and any chip, is inside a field: as a button of the field is.
+pub(crate) fn in_field_height(t: &weft::Theme) -> f32 {
+    InputSize::Medium.action().resolved_height(t)
+}
+
+/// "+3" after the tags a field shows: how many more it holds, an [`Inset::GAP`] clear of the
+/// last tag's box.
+pub(crate) fn more_in_field<S>(cx: &Cx, key: String, n: usize) -> El<S> {
+    let t = cx.theme();
+    text(more_words(cx, n))
+        .key(key)
+        .margin_start(1.0)
+        .font_size(crate::look::input_font_size(t))
+        .weight(t.text.weight.medium)
+        .tabular_nums()
+        .color(t.colors.text_muted)
+}
+
 /// A count on the corner of a picture (unread mail on a bell): white on the solid danger fill,
 /// in a ring of `ring`, the surface it sits on, so it stands off the picture. Absolute; the
 /// caller places it. Tools do not hear it: the thing it marks says the count in its name.
-pub(crate) fn corner_count<S: 'static>(cx: &Cx, n: u32, size: TagSize, ring: Color) -> El<S> {
+pub(crate) fn corner_count<S: 'static>(
+    cx: &Cx,
+    key: String,
+    n: u32,
+    size: TagSize,
+    ring: Color,
+) -> El<S> {
     let t = cx.theme();
     let h = size.height();
+    let words = count_words(cx, n);
+    let figure = text(words.clone())
+        .font_size(size.glyph())
+        .weight(t.text.weight.semibold)
+        .color(Color::WHITE)
+        .wrap(false);
+    // It pops when it arrives, and a new number crosses over the old one in place.
     row()
+        .key(format!("{key}:badge"))
+        .enter(mark_enter())
+        .exit(mark_exit(t))
         .absolute()
         .pad(2.0)
         .radius(t.radii.pill)
@@ -591,13 +659,12 @@ pub(crate) fn corner_count<S: 'static>(cx: &Cx, n: u32, size: TagSize, ring: Col
                 .pad_xy((h * 0.25).round(), 0.0)
                 .radius(t.radii.pill)
                 .fill(solid_danger_fill(t))
-                .child(
-                    text(count_words(n))
-                        .font_size(size.glyph())
-                        .weight(t.text.weight.semibold)
-                        .color(Color::WHITE)
-                        .wrap(false),
-                ),
+                .child(switch_in(
+                    format!("{key}:count:{words}"),
+                    Travel::Swap,
+                    t,
+                    figure,
+                )),
         )
 }
 

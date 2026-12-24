@@ -22,7 +22,9 @@
 
 use std::collections::HashMap;
 
-use weft::{Align, Color, Edges, El, Icon, Justify, Role, col, el, icon, rich, row, span};
+use weft::{
+    Align, Color, Cx, Edges, El, Icon, Justify, Key, Role, Theme, col, el, icon, rich, row, span,
+};
 
 use crate::view::Ctx;
 
@@ -129,6 +131,12 @@ pub(crate) enum Node {
         body: Vec<Node>,
     },
     Accent(Accent, Vec<Node>),
+    /// `\boxed{...}`: framed box around an expression.
+    Boxed(Vec<Node>),
+    /// `\color{name}{...}`: semantic or hex tinted sub-expression.
+    Colored(String, Vec<Node>),
+    /// `\tag{...}`: right-aligned equation tag in display mode.
+    Tag(String),
     /// Room, in em.
     Space(f32),
     /// A command that is not known, as it was written.
@@ -870,6 +878,13 @@ impl Reader {
             "bar" => Some(Node::Accent(Accent::Bar, self.arg())),
             "overline" => Some(Node::Accent(Accent::Over, self.arg())),
             "underline" => Some(Node::Accent(Accent::Under, self.arg())),
+            "boxed" => Some(Node::Boxed(self.arg())),
+            "color" | "textcolor" => {
+                let name = self.raw_group();
+                let body = self.arg();
+                Some(Node::Colored(name, body))
+            }
+            "tag" => Some(Node::Tag(self.raw_group())),
             "quad" => Some(Node::Space(1.0)),
             "qquad" => Some(Node::Space(2.0)),
             "," => Some(Node::Space(0.17)),
@@ -1318,6 +1333,25 @@ impl<'a> Line<'a> {
                     self.push(&marked, italic);
                 }
             }
+            Node::Boxed(body) => {
+                self.push("[", false);
+                self.nodes(body);
+                self.push("]", false);
+            }
+            Node::Colored(_, body) => {
+                self.nodes(body);
+            }
+            Node::Tag(label) => {
+                let t = label.trim();
+                if !t.is_empty() {
+                    self.push(" ", false);
+                    if t.starts_with('(') || t.starts_with('[') {
+                        self.push(t, false);
+                    } else {
+                        self.push(&format!("({t})"), false);
+                    }
+                }
+            }
             Node::Space(em) => {
                 if *em >= 0.9 {
                     self.push("\u{2003}", false);
@@ -1389,6 +1423,35 @@ fn double(s: &str) -> String {
             _ => c,
         })
         .collect()
+}
+
+/// Strips optional outer TeX math delimiters (`$$...$$`, `\[...\]`, `$...$`, `\(...\)`),
+/// returning the inner TeX source and `Some(true)` for display delimiters, `Some(false)` for
+/// inline delimiters, or `None` when no outer delimiters were present.
+pub fn strip_delimiters(tex: &str) -> (&str, Option<bool>) {
+    let s = tex.trim();
+    if let Some(inner) = s.strip_prefix("$$").and_then(|r| r.strip_suffix("$$")) {
+        return (inner.trim(), Some(true));
+    }
+    if let Some(inner) = s.strip_prefix(r"\[").and_then(|r| r.strip_suffix(r"\]")) {
+        return (inner.trim(), Some(true));
+    }
+    if let Some(inner) = s.strip_prefix(r"\(").and_then(|r| r.strip_suffix(r"\)")) {
+        return (inner.trim(), Some(false));
+    }
+    if let Some(inner) = s.strip_prefix('$').and_then(|r| r.strip_suffix('$'))
+        && !inner.is_empty()
+    {
+        return (inner.trim(), Some(false));
+    }
+    (s, None)
+}
+
+/// Parses a formula into inline text pieces `(text, italic)` suitable for flowing inside prose.
+/// Returns `None` when the input is empty or exceeds [`MAX_LEN`].
+pub fn inline_pieces(tex: &str) -> Option<Vec<(String, bool)>> {
+    let (body, _) = strip_delimiters(tex);
+    inline(body)
 }
 
 /// A formula as text for a line: its pieces, and whether each is slanted. `None` where there is
@@ -1486,13 +1549,68 @@ impl<S: 'static> Set<S> {
     }
 }
 
-struct Laying {
+struct Laying<'a> {
     /// The size of text in a display, px.
     size: f32,
     ink: Color,
     bold: u16,
+    theme: &'a Theme,
     /// The look of the formula's own pictures: delimiters and roots.
     icons: std::cell::RefCell<HashMap<String, Option<Icon>>>,
+}
+
+fn resolve_math_color(name: &str, t: &Theme, fallback: Color) -> Color {
+    let s = name.trim();
+    if let Some(hex) = s.strip_prefix('#') {
+        if hex.len() == 6
+            && let (Ok(r), Ok(g), Ok(b)) = (
+                u8::from_str_radix(&hex[0..2], 16),
+                u8::from_str_radix(&hex[2..4], 16),
+                u8::from_str_radix(&hex[4..6], 16),
+            )
+        {
+            return Color {
+                r: r as f32 / 255.0,
+                g: g as f32 / 255.0,
+                b: b as f32 / 255.0,
+                a: 1.0,
+            };
+        }
+        if hex.len() == 3
+            && let (Ok(r), Ok(g), Ok(b)) = (
+                u8::from_str_radix(&hex[0..1], 16),
+                u8::from_str_radix(&hex[1..2], 16),
+                u8::from_str_radix(&hex[2..3], 16),
+            )
+        {
+            return Color {
+                r: (r * 17) as f32 / 255.0,
+                g: (g * 17) as f32 / 255.0,
+                b: (b * 17) as f32 / 255.0,
+                a: 1.0,
+            };
+        }
+    }
+    match s.to_ascii_lowercase().as_str() {
+        "accent" | "blue" | "brand" | "info" => t.colors.accent,
+        "red" | "crimson" | "danger" | "error" => t.colors.danger,
+        "green" | "emerald" | "success" => t.colors.success,
+        "orange" | "amber" | "yellow" | "warning" => t.colors.warning,
+        "purple" | "violet" | "magenta" => Color {
+            r: 0.58,
+            g: 0.34,
+            b: 0.88,
+            a: 1.0,
+        },
+        "teal" | "cyan" => Color {
+            r: 0.08,
+            g: 0.56,
+            b: 0.62,
+            a: 1.0,
+        },
+        "muted" | "gray" | "grey" => t.colors.text_muted,
+        _ => fallback,
+    }
 }
 
 fn rule_thickness(s: f32) -> f32 {
@@ -1541,7 +1659,7 @@ fn ink_of(text: &str, s: f32) -> (f32, f32) {
     )
 }
 
-impl Laying {
+impl<'a> Laying<'a> {
     fn px(&self, st: Style) -> f32 {
         self.size * st.factor()
     }
@@ -1697,7 +1815,35 @@ impl Laying {
             } => self.matrix(rows, *left, *right, align, st),
             Node::LeftRight { left, right, body } => self.fenced(*left, *right, body, st, face),
             Node::Accent(kind, body) => self.accent(*kind, body, st, face),
+            Node::Boxed(body) => self.boxed(body, st, face),
+            Node::Colored(name, body) => {
+                let ink = resolve_math_color(name, self.theme, self.ink);
+                let sub = Laying {
+                    size: self.size,
+                    ink,
+                    bold: self.bold,
+                    theme: self.theme,
+                    icons: std::cell::RefCell::new(HashMap::new()),
+                };
+                sub.seq(body, st, face)
+            }
+            Node::Tag(_) => self.space(0.0),
         }
+    }
+
+    fn boxed<S: 'static>(&self, body: &[Node], st: Style, face: Face) -> Set<S> {
+        let s = self.px(st);
+        let pad_x = (0.35 * s).max(4.0);
+        let pad_y = (0.22 * s).max(3.0);
+        let inner = self.seq::<S>(body, st, face);
+        let asc = inner.asc + pad_y;
+        let desc = inner.desc + pad_y;
+        let e = row()
+            .pad_xy(pad_x, pad_y)
+            .radius((0.2 * s).clamp(2.0, 5.0))
+            .border(1.0, self.ink.with_alpha(0.55))
+            .child(inner.el);
+        Set::new(e, asc, desc, inner.iasc + pad_y, inner.idesc + pad_y)
     }
 
     /// `∑`, `∫`: larger in a display, and centred on the axis.
@@ -2308,31 +2454,131 @@ fn class_of(n: &Node) -> Class {
     }
 }
 
-/// A block formula as elements, centred in the width of the message, or scrolling along x when it
-/// is wider. Text that is not a formula (too long) is shown as it is.
-pub(crate) fn display<S: 'static>(tex: &str, key: String, cx: &Ctx<S>) -> El<S> {
-    let t = cx.t;
-    let Some(nodes) = parse(tex) else {
+fn extract_tag(nodes: &[Node]) -> (Vec<Node>, Option<String>) {
+    let mut out = Vec::with_capacity(nodes.len());
+    let mut tag = None;
+    for n in nodes {
+        if let Node::Tag(label) = n {
+            let trimmed = label.trim();
+            if !trimmed.is_empty() {
+                tag = Some(trimmed.to_string());
+            }
+        } else {
+            out.push(n.clone());
+        }
+    }
+    (out, tag)
+}
+
+fn format_eq_tag(raw: &str) -> String {
+    let t = raw.trim();
+    if t.starts_with('(') || t.starts_with('[') {
+        t.to_string()
+    } else {
+        format!("({t})")
+    }
+}
+
+/// Renders a standalone display LaTeX formula as a centered, horizontally scrollable element.
+/// Optional `font_size` overrides the default (`1.15 * theme.text.md.size`); optional
+/// `equation_tag` overrides any `\tag{...}` inside `tex`.
+pub fn render_display<S: 'static>(
+    tex: &str,
+    key: impl Into<Key>,
+    font_size: Option<f32>,
+    equation_tag: Option<&str>,
+    cx: &Cx,
+) -> El<S> {
+    let t = cx.theme();
+    let k = key.into();
+    let k_str = k.as_str().to_string();
+    let (clean, _) = strip_delimiters(tex);
+    render_display_inner(
+        clean,
+        k_str,
+        t,
+        t.colors.text_strong,
+        font_size,
+        equation_tag,
+    )
+}
+
+/// Renders a standalone inline LaTeX formula as a single serif run element.
+pub fn render_inline<S: 'static>(
+    tex: &str,
+    key: impl Into<Key>,
+    font_size: Option<f32>,
+    cx: &Cx,
+) -> El<S> {
+    let t = cx.theme();
+    let (clean, _) = strip_delimiters(tex);
+    let size = font_size.unwrap_or(t.text.md.size);
+    let Some(pieces) = inline(clean) else {
+        return rich([span(clean.to_string()).mono()])
+            .key(key)
+            .font_size(size)
+            .color(t.colors.text_muted);
+    };
+    let spans: Vec<_> = pieces
+        .into_iter()
+        .map(|(txt, italic)| {
+            let sp = span(txt).serif();
+            if italic { sp.italic() } else { sp }
+        })
+        .collect();
+    rich(spans)
+        .key(key)
+        .role(Role::Image)
+        .label(clean.trim())
+        .font_size(size)
+        .color(t.colors.text_strong)
+}
+
+fn render_display_inner<S: 'static>(
+    tex: &str,
+    key: String,
+    t: &Theme,
+    ink: Color,
+    font_size: Option<f32>,
+    explicit_tag: Option<&str>,
+) -> El<S> {
+    let Some(raw_nodes) = parse(tex) else {
         return rich([span(tex.to_string()).mono()])
             .key(key)
             .font_size(t.text.sm.size)
             .line_height(t.text.sm.line)
             .color(t.colors.text_muted);
     };
-    let size = t.text.md.size * 1.15;
+    let (nodes, parsed_tag) = extract_tag(&raw_nodes);
+    let eq_tag = explicit_tag
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(format_eq_tag)
+        .or_else(|| parsed_tag.as_deref().map(format_eq_tag));
+    let size = font_size.unwrap_or(t.text.md.size * 1.15);
     let lay = Laying {
         size,
-        ink: cx.ink,
+        ink,
         bold: t.text.weight.bold,
+        theme: t,
         icons: std::cell::RefCell::new(HashMap::new()),
     };
     let set = lay.seq::<S>(&nodes, Style::Display, Face::Italic);
     let pad = (t.prose.gap * 0.5).max(4.0);
-    let body = row()
+    let mut body = row()
         .key(format!("{key}/set"))
         .child(el().grow(1.0).w(0.0))
         .child(set.el)
         .child(el().grow(1.0).w(0.0));
+    if let Some(tag_txt) = eq_tag {
+        body = body.align(Align::Center).child(
+            rich([span(tag_txt).serif()])
+                .font_size(t.text.sm.size)
+                .color(t.colors.text_muted)
+                .wrap(false)
+                .shrink(0.0),
+        );
+    }
     col()
         .key(key)
         .role(Role::Image)
@@ -2340,6 +2586,12 @@ pub(crate) fn display<S: 'static>(tex: &str, key: String, cx: &Ctx<S>) -> El<S> 
         .pad_xy(0.0, pad)
         .scroll_x()
         .child(body)
+}
+
+/// A block formula as elements, centred in the width of the message, or scrolling along x when it
+/// is wider. Text that is not a formula (too long) is shown as it is.
+pub(crate) fn display<S: 'static>(tex: &str, key: String, cx: &Ctx<S>) -> El<S> {
+    render_display_inner(tex, key, cx.t, cx.ink, None, None)
 }
 
 #[cfg(test)]
@@ -2351,7 +2603,11 @@ mod tests {
         nodes
             .iter()
             .map(|n| match n {
-                Node::Group(g) | Node::Styled(_, g) | Node::Accent(_, g) => 1 + ast_depth(g),
+                Node::Group(g)
+                | Node::Styled(_, g)
+                | Node::Accent(_, g)
+                | Node::Boxed(g)
+                | Node::Colored(_, g) => 1 + ast_depth(g),
                 Node::Frac(a, b, _) => 1 + ast_depth(a).max(ast_depth(b)),
                 Node::Script { base, sup, sub } => {
                     let b = ast_depth(std::slice::from_ref(base.as_ref()));
@@ -2504,5 +2760,27 @@ mod tests {
         assert_eq!(rows.len(), 2);
         assert_eq!(rows[0].len(), 2);
         assert_eq!(rows[1].len(), 2);
+    }
+
+    #[test]
+    fn boxed_color_tag_and_strip_delimiters_work() {
+        assert_eq!(strip_delimiters("$$E = mc^2$$"), ("E = mc^2", Some(true)));
+        assert_eq!(strip_delimiters(r"\[x^2 + 1\]"), ("x^2 + 1", Some(true)));
+        assert_eq!(strip_delimiters(r"\(a + b\)"), ("a + b", Some(false)));
+        assert_eq!(strip_delimiters("$y$"), ("y", Some(false)));
+        assert_eq!(strip_delimiters("x + y"), ("x + y", None));
+
+        let nodes = parse(r"\boxed{\color{accent}{e^{i\pi} + 1 = 0}} \tag{1}").unwrap();
+        let (clean, tag) = extract_tag(&nodes);
+        assert_eq!(tag.as_deref(), Some("1"));
+        assert!(matches!(clean.first(), Some(Node::Boxed(_))));
+
+        let inline_txt: String = inline_pieces(r"\(\boxed{a^2 + b^2 = c^2}\)")
+            .unwrap()
+            .into_iter()
+            .map(|(s, _)| s)
+            .collect();
+        assert!(inline_txt.starts_with('[') && inline_txt.ends_with(']'));
+        assert!(inline_txt.contains("a²"));
     }
 }

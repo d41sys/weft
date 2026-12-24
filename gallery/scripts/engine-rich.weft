@@ -1,0 +1,128 @@
+# The Rich text page: runs in one paragraph, links that are hit per line, focused and followed,
+# text cut to a number of lines, and mixed scripts.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/engine-rich.weft
+size 1140 1048
+press nav:group:engine
+settle
+press nav:/engine/engine-rich
+settle
+expect page-engine-rich w = 840
+expect-missing page-engine-text
+
+# One paragraph of many runs wraps as one text: its box is a few lines tall, and the tree has
+# the text once.
+expect runs h > 80
+expect runs h < 100
+expect links/link-0 label = long documentation page about links
+expect links/link-0 url = https://example.org/docs
+expect links/link-1 url = https://example.org/changelog
+expect link-log text = No link pressed yet.
+
+# Cut to two lines: two lines of 16 px, with the rest in the tree.
+expect clamp-rich h = 32
+expect clamp-plain h = 32
+expect clamp-plain text contains tool that reads it.
+expect nowrap h = 16
+# The time of a message sits on its last line when it fits (18 px, one line), and under it,
+# at the end, when it does not (a line and the time); a paragraph cut to two lines keeps it.
+coretext: expect end-fits h = 18
+portable: expect end-fits h = 19
+coretext: expect end-wraps h = 31
+portable: expect end-wraps h = 33
+coretext: expect end-clamped h = 36
+portable: expect end-clamped h = 38
+coretext: expect end-inline h = 66
+portable: expect end-inline h = 67
+
+snapshot engine-rich-light
+
+# The pointer: on each piece of the link that wraps, and not in the gap between them.
+coretext: move 765 359
+coretext: expect links/link-0 hovered = true
+coretext: move 340 381
+coretext: expect links/link-0 hovered = true
+coretext: move 740 359
+coretext: expect links/link-0 hovered = false
+coretext: move 530 381
+coretext: expect links/link-0 hovered = false
+# The bundled font sets the link on one line, with the text between the two links on its right.
+portable: move 340 385
+portable: expect links/link-0 hovered = true
+portable: move 580 385
+portable: expect links/link-0 hovered = false
+portable: move 340 360
+portable: expect links/link-0 hovered = false
+expect links hovered = true
+
+# Tab walks from the top bar to the links in order; Enter follows the focused one.
+focus style-toggle
+key Tab
+expect links/link-0 focused = true
+snapshot engine-rich-focus-light
+
+# The Menu key on a link opens its menu, at the link: Copy Link puts the address on the clipboard
+# and Open Link follows it, as a press on it does.
+key ContextMenu
+settle
+expect weft-context-menu role = menu
+expect weft-context-menu:0 focused = true
+snapshot engine-rich-link-menu-light
+key ArrowDown
+key Enter
+settle
+expect-clipboard https://example.org/docs
+expect link-log text = No link pressed yet.
+expect links/link-0 focused = true
+key ContextMenu
+settle
+key Enter
+settle
+expect link-log text = Last link pressed: https://example.org/docs
+expect-missing weft-context-menu
+key Enter
+expect link-log text = Last link pressed: https://example.org/docs
+key Tab
+expect links/link-0 focused = false
+expect links/link-1 focused = true
+key Enter
+expect link-log text = Last link pressed: https://example.org/changelog
+
+# A press on a piece follows the link too.
+press-at 340 381
+expect link-log text = Last link pressed: https://example.org/docs
+
+# Marks stay with their letter: the caret of a field goes over a letter and every mark on it in one
+# step (the text is "Tie" + U+0302 U+0301 + "ng Vie" + U+0323 U+0302 + "t": two letters have two
+# marks each, apart from them; positions count graphemes), and a delete takes the letter with its
+# marks.
+focus diac-field
+settle
+key Home
+expect diac-field caret = 0
+key ArrowRight
+expect diac-field caret = 1
+key ArrowRight
+expect diac-field caret = 2
+key ArrowRight
+expect diac-field caret = 3
+key ArrowLeft
+expect diac-field caret = 2
+key End
+expect diac-field caret = 10
+key ArrowLeft
+expect diac-field caret = 9
+key Backspace
+expect diac-field caret = 8
+expect diac-field value = Tiếng Vit
+# A taller window, to see the whole section.
+size 1140 1648
+settle
+coretext: snapshot engine-rich-diacritics-light
+portable: snapshot engine-rich-diacritics-light
+size 1140 1048
+settle
+
+dark on
+settle
+snapshot engine-rich-dark

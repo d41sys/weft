@@ -1,0 +1,282 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1110
+   navigation #nav @21,133,230,1856 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
+     image @227,682,14,14 deco
+    generic #nav:group:charts:wrap @21,707,230,0
+    button #nav:group:media @21,709,230,32 lb="Media & files" tab
+     text @31,717,188,16 t="Media & files"
+     image @227,718,14,14 deco
+    generic #nav:group:media:wrap @21,743,230,0
+    button #nav:group:people @21,745,230,32 lb="People & social" tab
+     text @31,753,188,16 t="People & social"
+     image @227,754,14,14 deco
+    generic #nav:group:people:wrap @21,779,230,0
+    button #nav:group:chat-ai @21,781,230,32 lb="Chat & AI" tab
+     text @31,789,188,16 t="Chat & AI"
+     image @227,790,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,815,230,0
+    button #nav:group:developer @21,817,230,32 lb="Developer tools" tab
+     text @31,825,188,16 t="Developer tools"
+     image @227,826,14,14 deco
+    generic #nav:group:developer:wrap @21,851,230,0
+    button #nav:group:editors @21,853,230,32 lb="Editors & maps" tab
+     text @31,861,188,16 t="Editors & maps"
+     image @227,862,14,14 deco
+    generic #nav:group:editors:wrap @21,887,230,0
+    button #nav:group:commerce @21,889,230,32 lb="Commerce" tab
+     text @31,897,188,16 t="Commerce"
+     image @227,898,14,14 deco
+    generic #nav:group:commerce:wrap @21,923,230,0
+    button #nav:group:page-sections @21,925,230,32 lb="Page sections" tab
+     text @31,933,188,16 t="Page sections"
+     image @227,934,14,14 deco
+    generic #nav:group:page-sections:wrap @21,959,230,0
+    button #nav:group:app-screens @21,961,230,32 lb="App screens" tab
+     text @31,969,188,16 t="App screens"
+     image @227,970,14,14 deco
+    generic #nav:group:app-screens:wrap @21,995,230,0
+    button #nav:group:devices @21,997,230,32 lb="Devices" tab
+     text @31,1005,188,16 t="Devices"
+     image @227,1006,14,14 deco
+    generic #nav:group:devices:wrap @21,1031,230,814
+     generic #nav:group:devices:body @21,1031,230,814
+      link #nav:/devices/phone-frame @21,1031,230,32 lb="PhoneFrame" tab
+       text @47,1039,194,16 t="PhoneFrame"
+      link #nav:/devices/tablet-frame @21,1065,230,32 lb="TabletFrame" tab
+       text @47,1073,194,16 t="TabletFrame"
+      link #nav:/devices/laptop-frame @21,1099,230,32 lb="LaptopFrame" tab
+       text @47,1107,194,16 t="LaptopFrame"
+      link #nav:/devices/monitor-frame @21,1133,230,32 lb="MonitorFrame" tab
+       text @47,1141,194,16 t="MonitorFrame"
+      link #nav:/devices/watch-frame @21,1167,230,32 lb="WatchFrame" tab
+       text @47,1175,194,16 t="WatchFrame"
+      link #nav:/devices/tv-frame @21,1201,230,32 lb="TvFrame" tab
+       text @47,1209,194,16 t="TvFrame"
+      link #nav:/devices/fold-frame @21,1235,230,32 lb="FoldFrame" tab
+       text @47,1243,194,16 t="FoldFrame"
+      link #nav:/devices/handheld-frame @21,1269,230,32 lb="HandheldFrame" tab
+       text @47,1277,194,16 t="HandheldFrame"
+      link #nav:/devices/device-showcase @21,1303,230,32 lb="DeviceShowcase" tab
+       text @47,1311,194,16 t="DeviceShowcase"
+      link #nav:/devices/browser-frame @21,1337,230,32 lb="BrowserFrame" tab
+       text @47,1345,194,16 t="BrowserFrame"
+      link #nav:/devices/window-frame @21,1371,230,32 lb="WindowFrame" tab
+       text @47,1379,194,16 t="WindowFrame"
+      link #nav:/devices/terminal-frame @21,1405,230,32 lb="TerminalFrame" tab
+       text @47,1413,194,16 t="TerminalFrame"
+      link #nav:/devices/editor-frame @21,1439,230,32 lb="EditorFrame" tab
+       text @47,1447,194,16 t="EditorFrame"
+      link #nav:/devices/phone-status-bar @21,1473,230,32 lb="PhoneStatusBar" tab
+       text @47,1481,194,16 t="PhoneStatusBar"
+      link #nav:/devices/lock-screen @21,1507,230,32 lb="LockScreen" tab
+       text @47,1515,194,16 t="LockScreen"
+      link #nav:/devices/notice-banner @21,1541,230,32 lb="NoticeBanner" tab
+       text @47,1549,194,16 t="NoticeBanner"
+      link #nav:/devices/dynamic-island @21,1575,230,32 lb="DynamicIsland" tab
+       text @47,1583,194,16 t="DynamicIsland"
+      link #nav:/devices/app-grid @21,1609,230,32 lb="AppGrid" tab
+       text @47,1617,194,16 t="AppGrid"
+      link #nav:/devices/control-tiles @21,1643,230,32 lb="ControlTiles" tab
+       text @47,1651,194,16 t="ControlTiles"
+      link #nav:/devices/keypad @21,1677,230,32 lb="Keypad" tab
+       text @47,1685,194,16 t="Keypad"
+      link #nav:/devices/soft-keyboard @21,1711,230,32 lb="SoftKeyboard" tab
+       text @47,1719,194,16 t="SoftKeyboard"
+      link #nav:/devices/share-sheet @21,1745,230,32 lb="ShareSheet" tab
+       text @47,1753,194,16 t="ShareSheet"
+      link #nav:/devices/call-screen @21,1779,230,32 lb="CallScreen" tab
+       text @47,1787,194,16 t="CallScreen"
+      link #nav:/devices/now-playing @21,1813,230,32 lb="NowPlaying" tab
+       text @47,1821,194,16 t="NowPlaying"
+    button #nav:group:scrolling @21,1847,230,32 lb="Scrolling" tab
+     text @31,1855,188,16 t="Scrolling"
+     image @227,1856,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1881,230,0
+    button #nav:group:motion @21,1883,230,32 lb="Motion & 3D" tab
+     text @31,1891,188,16 t="Motion & 3D"
+     image @227,1892,14,14 deco
+    generic #nav:group:motion:wrap @21,1917,230,0
+    button #nav:group:effects @21,1919,230,32 lb="Effects" tab
+     text @31,1927,188,16 t="Effects"
+     image @227,1928,14,14 deco
+    generic #nav:group:effects:wrap @21,1953,230,0
+    button #nav:group:engine @21,1955,230,32 lb="Engine" tab
+     text @31,1963,188,16 t="Engine"
+     image @227,1964,14,14 deco
+    generic #nav:group:engine:wrap @21,1989,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Devices / SoftKeyboard"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,545
+    generic #page-soft-keyboard @280,68,800,529
+     generic @280,68,800,92
+      heading @280,68,800,34 t="SoftKeyboard"
+      text @280,110,800,22 t="The keyboard on a phone's screen, showing the key that is down."
+      generic @280,140,800,20
+       generic @280,140,60.41,20
+        text @289,143.5,42.41,13 t="Devices"
+       text @348.41,142,149.6,16 t="weft_kit::SoftKeyboard"
+     generic #soft-keyboard-main @280,184,800,413
+      generic @301,205,758,22
+       heading @301,205,758,22 t="Tap, or type while it has the focus"
+      generic @301,239,758,289
+       generic @301,239,758,289
+        generic @301,239,700,259
+         generic @491,239,320,40
+          text @506,250.5,24.68,17 t="hi▏"
+         group #keys @491,295,320,203 lb="Keyboard"
+          generic @495,303,312,40
+           button #keys:q @495,303,26.7,40 lb="q" tab
+            text @502.62,311.5,11.45,23 t="q"
+           button #keys:w @526.7,303,26.7,40 lb="w" tab
+            text @532.67,311.5,14.76,23 t="w"
+           button #keys:e @558.4,303,26.7,40 lb="e" tab
+            text @566.4,311.5,10.7,23 t="e"
+           button #keys:r @590.1,303,26.7,40 lb="r" tab
+            text @600.04,311.5,6.82,23 t="r"
+           button #keys:t @621.8,303,26.7,40 lb="t" tab
+            text @631.89,311.5,6.52,23 t="t"
+           button #keys:y @653.5,303,26.7,40 lb="y" tab
+            text @661.78,311.5,10.14,23 t="y"
+           button #keys:u @685.2,303,26.7,40 lb="u" tab
+            text @693.07,311.5,10.95,23 t="u"
+           button #keys:i @715.3,296.6,29.9,44.8 lb="i" tab
+            text @727.84,306.12,4.81,25.76 t="i"
+           button #keys:o @748.6,303,26.7,40 lb="o" tab
+            text @756.41,311.5,11.08,23 t="o"
+           button #keys:p @780.3,303,26.7,40 lb="p" tab
+            text @787.92,311.5,11.47,23 t="p"
+          generic @510.85,352,280.3,40
+           button #keys:a @510.85,352,26.7,40 lb="a" tab
+            text @519.02,360.5,10.35,23 t="a"
+           button #keys:s @542.55,352,26.7,40 lb="s" tab
+            text @551.03,360.5,9.74,23 t="s"
+           button #keys:d @574.25,352,26.7,40 lb="d" tab
+            text @581.83,360.5,11.55,23 t="d"
+           button #keys:f @605.95,352,26.7,40 lb="f" tab
+            text @616.04,360.5,6.51,23 t="f"
+           button #keys:g @637.65,352,26.7,40 lb="g" tab
+            text @645.27,360.5,11.45,23 t="g"
+           button #keys:h @669.35,352,26.7,40 lb="h" tab
+            text @677.16,360.5,11.09,23 t="h"
+           button #keys:j @701.05,352,26.7,40 lb="j" tab
+            text @712.26,360.5,4.29,23 t="j"
+           button #keys:k @732.75,352,26.7,40 lb="k" tab
+            text @741.03,360.5,10.14,23 t="k"
+           button #keys:l @764.45,352,26.7,40 lb="l" tab
+            text @775.61,360.5,4.38,23 t="l"
+          generic @501.51,401,298.99,40
+           button #keys:shift @501.51,401,36.05,40 lb="Shift" tab
+            image @510.53,412,18,18 deco
+           button #keys:z @542.55,401,26.7,40 lb="z" tab
+            text @550.9,409.5,10,23 t="z"
+           button #keys:x @574.25,401,26.7,40 lb="x" tab
+            text @582.71,409.5,9.77,23 t="x"
+           button #keys:c @605.95,401,26.7,40 lb="c" tab
+            text @614.07,409.5,10.47,23 t="c"
+           button #keys:v @637.65,401,26.7,40 lb="v" tab
+            text @645.94,409.5,10.11,23 t="v"
+           button #keys:b @669.35,401,26.7,40 lb="b" tab
+            text @676.93,409.5,11.55,23 t="b"
+           button #keys:n @701.05,401,26.7,40 lb="n" tab
+            text @708.92,409.5,10.95,23 t="n"
+           button #keys:m @732.75,401,26.7,40 lb="m" tab
+            text @737.78,409.5,16.64,23 t="m"
+           button #keys:delete @764.45,401,36.05,40 lb="Delete" tab
+            image @773.47,412,18,18 deco
+          generic @495,450,312,40
+           button #keys:layer @495,450,66.75,40 lb="123" tab
+            text @516.74,461.5,23.27,17 t="123"
+           button #keys:space @566.75,450,168.5,40 lb="space" tab
+            text @631.66,461.5,38.68,17 t="space"
+           button #keys:enter @740.25,450,66.75,40 lb="return" tab
+            text @754.07,461.5,39.12,17 t="return"
+        text #soft-keyboard-note @301,510,758,18 t="Return sends"
+      generic #soft-keyboard-main:code @301,540,758,36
+       button #soft-keyboard-main:code:header @301,540,758,36 lb="Code" tab
+        image #soft-keyboard-main:code:header:chevron @313,551,14,14 deco
+        text @335,550,712,16 t="Code"
+       generic #soft-keyboard-main:code:wrap @301,576,758,0

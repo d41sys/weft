@@ -5,7 +5,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cx, El, Family, Justify, Key, Role, TextAlign, col, icon, row, text,
+    Act, Align, Builtin, Cross, Cx, El, Family, Justify, Key, KeyEvent, Placement, Role, Side,
+    TextAlign, col, icon, overlay, row, text,
 };
 
 use crate::brand_marks::{Brand, BrandMark, MarkInk};
@@ -14,9 +15,10 @@ use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, disclosure_body, disclosure_chevron, quick, tone_color, tone_ink, tone_tint,
+    Action, Handler, disclosure_body, disclosure_chevron, quick, scaled, tone_color, tone_ink,
+    tone_tint,
 };
-use crate::option_row::OptionRow;
+use crate::option_row::{OptionRow, menu_surface};
 use crate::persona::derive_initials;
 use crate::tag::Tag;
 
@@ -714,6 +716,8 @@ pub struct AiModelSpec {
     pub tone: Tone,
     /// The maker's mark, shown in place of the generic picture.
     pub mark: Option<Brand>,
+    /// A word on it ("New").
+    pub badge: Option<String>,
 }
 
 impl AiModelSpec {
@@ -734,6 +738,7 @@ impl AiModelSpec {
             tags: tags.into_iter().map(Into::into).collect(),
             tone,
             mark: None,
+            badge: None,
         }
     }
 
@@ -742,15 +747,40 @@ impl AiModelSpec {
         self.mark = Some(brand);
         self
     }
+
+    /// A word on it, beside its name ("New").
+    pub fn badge(mut self, words: impl Into<String>) -> Self {
+        self.badge = Some(words.into());
+        self
+    }
 }
 
-/// Interactive AI model selector card with
-/// provider indicator, context-window spec column, capability chips, and active selection.
+/// Whether the list of a [`ModelSelector::menu`] is open.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ModelMenu {
+    open: bool,
+}
+
+impl ModelMenu {
+    /// Whether the list is open.
+    pub fn is_open(&self) -> bool {
+        self.open
+    }
+}
+
+/// The name of the button of a [`ModelSelector::menu`], whether its list is open, and where the
+/// app keeps that.
+type Menu<S> = (String, bool, fn(&mut S) -> &mut ModelMenu);
+
+/// The models to choose from: each with its maker's mark, what it can do and its context
+/// window. A list on a card or, with [`ModelSelector::menu`], the model in use as a small button
+/// for the line under a composer that opens the list. The arrows, Home and End walk it.
 pub struct ModelSelector<S> {
     key: Key,
     models: Vec<AiModelSpec>,
     selected: String,
     on_select: Option<Handler<S, String>>,
+    menu: Option<Menu<S>>,
 }
 
 impl<S: 'static> ModelSelector<S> {
@@ -765,7 +795,20 @@ impl<S: 'static> ModelSelector<S> {
             models: models.into_iter().collect(),
             selected: selected.into(),
             on_select: None,
+            menu: None,
         }
+    }
+
+    /// Shows only the model in use, as a small button named `label` ("Model") that opens the
+    /// list over the page. A choice or Escape closes it.
+    pub fn menu(
+        mut self,
+        label: impl Into<String>,
+        model: &ModelMenu,
+        get: fn(&mut S) -> &mut ModelMenu,
+    ) -> Self {
+        self.menu = Some((label.into(), model.open, get));
+        self
     }
 
     /// Called when the user selects a model.
@@ -777,57 +820,133 @@ impl<S: 'static> ModelSelector<S> {
     /// Builds the model selector element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
+        let key = self.key.as_str().to_owned();
+        let trigger = format!("{key}:trigger");
+        let at = self.models.iter().position(|m| m.id == self.selected);
+        let shown = at.map(|i| self.models[i].name.clone());
+        let keys: Vec<String> = self
+            .models
+            .iter()
+            .map(|m| format!("{key}:m:{}", m.id))
+            .collect();
+        let close = self.menu.as_ref().map(|m| m.2);
 
-        let mut list = col().w_full().pad(4.0).gap(3.0).hover_group();
-        for m in self.models {
-            let active = m.id == self.selected;
-            let about = std::iter::once(m.provider)
-                .chain(m.tags)
-                .collect::<Vec<_>>();
-            let tile = row()
-                .size(24.0, 24.0)
-                .shrink(0.0)
-                .center()
-                .radius(t.radii.small);
-            // The maker's mark sits on a raised tile with a hairline, in the text's colour, as
-            // in the composer's picker; without one, the tone's tint carries a generic picture.
-            let tile = match m.mark {
-                Some(brand) => tile.fill(t.colors.raised).border(1.0, t.colors.line).child(
-                    BrandMark::new(brand, "")
-                        .height(14.0)
-                        .ink(MarkInk::Mono)
-                        .on(t.colors.raised)
-                        .build(cx),
-                ),
-                None => tile.fill(tone_tint(t, m.tone)).child(
-                    icon(Builtin::Brain)
-                        .size(13.0)
-                        .color(tone_ink(t, m.tone))
-                        .into(),
-                ),
-            };
-            let mut item = OptionRow::new(format!("{}:m:{}", self.key, m.id), m.name)
-                .lead(tile)
-                .description(about.join(" · "))
-                .hint(m.spec)
-                .highlighted(active)
-                .selected(active)
-                .chosen(active)
-                .standalone(true);
-            if let Some(ref cb) = self.on_select {
-                let f = Rc::clone(cb);
-                let id = m.id;
-                item = item.on_press(move |s, a| f(s, a, id.clone()));
+        let mut list = col().w_full().gap(3.0).hover_group();
+        if self.menu.as_ref().is_none_or(|m| m.1) {
+            for (m, row_key) in self.models.into_iter().zip(&keys) {
+                let active = m.id == self.selected;
+                let about = std::iter::once(m.provider)
+                    .chain(m.tags)
+                    .filter(|w| !w.is_empty())
+                    .collect::<Vec<_>>();
+                let tile = row()
+                    .size(24.0, 24.0)
+                    .shrink(0.0)
+                    .center()
+                    .radius(t.radii.small);
+                // The maker's mark sits on a raised tile with a hairline, in the text's colour,
+                // as in the composer's picker; without one, the tone's tint carries a generic
+                // picture.
+                let tile = match m.mark {
+                    Some(brand) => tile.fill(t.colors.raised).border(1.0, t.colors.line).child(
+                        BrandMark::new(brand, "")
+                            .height(14.0)
+                            .ink(MarkInk::Mono)
+                            .on(t.colors.raised)
+                            .build(cx),
+                    ),
+                    None => tile.fill(tone_tint(t, m.tone)).child(
+                        icon(Builtin::Brain)
+                            .size(13.0)
+                            .color(tone_ink(t, m.tone))
+                            .into(),
+                    ),
+                };
+                let mut item = OptionRow::new(row_key.as_str(), m.name)
+                    .lead(tile)
+                    .description(about.join(" · "))
+                    .hint(m.spec)
+                    .highlighted(active)
+                    .selected(active)
+                    .chosen(active)
+                    .standalone(true);
+                if let Some(words) = m.badge {
+                    item = item.tag(words);
+                }
+                let choose = self.on_select.clone();
+                if choose.is_some() || close.is_some() {
+                    let id = m.id;
+                    let back = trigger.clone();
+                    item = item.on_press(move |s, a| {
+                        if let Some(get) = close {
+                            get(s).open = false;
+                            a.focus(back.clone());
+                        }
+                        if let Some(f) = &choose {
+                            f(s, a, id.clone());
+                        }
+                    });
+                }
+                list = list.child(item.build(cx));
             }
-            list = list.child(item.build(cx));
         }
+        let count = keys.len();
+        let from = keys.iter().position(|k| cx.is_focused(k)).or(at);
+        let first = keys.get(at.unwrap_or(0)).cloned();
+        let list = list.on_key_with(move |_, a, ev: &KeyEvent| {
+            let to = match ev.key.as_str() {
+                _ if count == 0 => return false,
+                "ArrowDown" => from.map_or(0, |i| (i + 1) % count),
+                "ArrowUp" => from.map_or(count - 1, |i| (i + count - 1) % count),
+                "Home" => 0,
+                "End" => count - 1,
+                _ => return false,
+            };
+            a.focus(keys[to].clone());
+            true
+        });
 
-        card_frame(t, CardStyle::Panel, col())
-            .key(self.key)
-            .role(Role::ListBox)
-            .label("AI model selector")
-            .w_full()
-            .child(list)
+        let Some((label, open, get)) = self.menu else {
+            return card_frame(t, CardStyle::Panel, col())
+                .key(self.key)
+                .role(Role::ListBox)
+                .label("AI model selector")
+                .w_full()
+                .child(list.pad(4.0));
+        };
+        let button = Button::new(trigger.as_str(), shown.unwrap_or_else(|| label.clone()))
+            .variant(ButtonVariant::Ghost)
+            .size(ButtonSize::Compact)
+            .icon(Builtin::Sparkle)
+            .trailing_icon(Builtin::ChevronDown)
+            .expanded(open)
+            .on_press(move |s, _| get(s).open = !open)
+            .build(cx)
+            .describe(label.clone());
+        let mut root = col().key(self.key).align(Align::Start).child(button);
+        if let Some(first) = first.filter(|_| open) {
+            root = root.child(
+                menu_surface(t, overlay())
+                    .key(format!("{key}:list"))
+                    .role(Role::ListBox)
+                    .label(label)
+                    .anchor(trigger.as_str())
+                    .placement(
+                        Placement::default()
+                            .side(Side::Bottom)
+                            .cross(Cross::Start)
+                            .gap(4.0),
+                    )
+                    .w(scaled(t, 300.0))
+                    .initial_focus(first)
+                    .on_dismiss_with(move |s, a| {
+                        get(s).open = false;
+                        a.focus(trigger.clone());
+                    })
+                    .child(list),
+            );
+        }
+        root
     }
 }
 

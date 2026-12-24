@@ -10,14 +10,22 @@
 //! it has no size of its own again, and the layout measures it.
 
 use super::RuntimeCore;
-use crate::keep::Node;
-use crate::motion::{Grow, MAX_STEP};
+use crate::keep::{Node, NodeState};
+use crate::motion::{Grow, MAX_STEP, Motion};
 
 /// A size is the same as another within this many px.
 const SAME: f32 = 0.01;
 
 /// A layout is made again, for a size that was held back, at most this many times in a row.
-pub(super) const RELAYOUTS: usize = 3;
+const RELAYOUTS: usize = 3;
+
+/// What is laid out together: the page, or the overlays, which are placed after it, each on its
+/// own. Until its part is laid out, a node has no size to ease to.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Part {
+    Page,
+    Overlays,
+}
 
 /// Which size of an element eases.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -62,13 +70,36 @@ impl RuntimeCore {
         bound(n.props.max_h).map_or(h, |most| h.min(most.max(least)))
     }
 
-    /// Lays the nodes out with every held width let go, and eases each to the width it gets
-    /// there. Done before a layout that is not only of eased sizes: what changed may change
-    /// what a held width asks for, and the eased steps after it keep what is measured here.
-    pub(super) fn probe_widths(&mut self) {
-        let held: Vec<usize> = (0..self.nodes.len())
-            .filter(|&i| self.nodes[i].ease_w.as_deref().is_some_and(|e| e.forced))
-            .collect();
+    /// The nodes laid out in `part`, in tree order.
+    fn part(&self, part: Part) -> Vec<usize> {
+        let mut over = vec![false; self.nodes.len()];
+        for i in 0..self.nodes.len() {
+            let n = &self.nodes[i];
+            over[i] = n.props.overlay.is_some() || n.parent.is_some_and(|p| over[p]);
+        }
+        (0..over.len())
+            .filter(|&i| over[i] == (part == Part::Overlays))
+            .collect()
+    }
+
+    /// Lays the nodes of `part` out.
+    fn place(&mut self, part: Part) {
+        match part {
+            Part::Page => self.layout_once(),
+            Part::Overlays => self.place_overlays(),
+        }
+    }
+
+    /// Lays the nodes of `part` out with every held width let go, and eases each to the width
+    /// it gets there. Done before a layout that is not only of eased sizes: what changed may
+    /// change what a held width asks for, and the eased steps after it keep what is measured
+    /// here.
+    pub(super) fn probe_widths(&mut self, part: Part) {
+        if !self.nodes.iter().any(|n| n.ease_w.is_some()) {
+            return;
+        }
+        let mut held = self.part(part);
+        held.retain(|&i| self.nodes[i].ease_w.as_deref().is_some_and(|e| e.forced));
         if held.is_empty() {
             return;
         }
@@ -77,7 +108,7 @@ impl RuntimeCore {
                 e.forced = false;
             }
         }
-        self.layout_once();
+        self.place(part);
         let reduced = self.reduced;
         for &i in &held {
             let n = &mut self.nodes[i];
@@ -93,15 +124,32 @@ impl RuntimeCore {
         }
     }
 
-    /// After a layout: notes the size each easing element asks for, and starts it moving to
-    /// it from the size it has. True when the elements are to be placed again because of it:
+    /// Lays the nodes of `part` out, and again for as long as the size of an element that eases
+    /// is not the one it was laid out with (a layout that holds one back is followed by one
+    /// that reads what its content asks for).
+    pub(super) fn layout_eased(&mut self, part: Part) {
+        self.place(part);
+        for _ in 0..RELAYOUTS {
+            if !self.ease_sizes(part) {
+                break;
+            }
+            self.place(part);
+        }
+    }
+
+    /// After a layout of `part`: notes the size each easing element in it asks for, and starts
+    /// it moving to it from the size it has. True when the elements are to be placed again because of it:
     /// one that begins to be held back, or ends being held, or has a size other than the one
     /// it was given.
-    pub(super) fn ease_sizes(&mut self) -> bool {
+    fn ease_sizes(&mut self, part: Part) -> bool {
+        let eases = |n: &Node| n.props.ease_height.is_some() || n.props.ease_width.is_some();
+        if !self.nodes.iter().any(eases) {
+            self.growing = false;
+            return false;
+        }
         let reduced = self.reduced;
         let mut again = false;
-        let mut growing = false;
-        for i in 0..self.nodes.len() {
+        for i in self.part(part) {
             for axis in [Axis::Height, Axis::Width] {
                 let n = &self.nodes[i];
                 let motion = match axis {
@@ -139,7 +187,6 @@ impl RuntimeCore {
                 }
                 let want = e.running() || (e.value() - e.target()).abs() > SAME;
                 e.forced = want;
-                growing |= want;
                 again |= if want {
                     !held || (laid - e.value()).abs() > SAME
                 } else {
@@ -147,12 +194,19 @@ impl RuntimeCore {
                 };
             }
         }
-        self.growing = growing;
+        self.growing = self.nodes.iter().any(|n| {
+            let held = |motion: Option<Motion>, axis: Axis| {
+                motion.is_some() && axis.grow(n).is_some_and(|e| e.forced)
+            };
+            !n.leaving
+                && (held(n.props.ease_height, Axis::Height)
+                    || held(n.props.ease_width, Axis::Width))
+        });
         again
     }
 
     /// The held sizes of node `n`.
-    fn grows(n: &mut Node) -> impl Iterator<Item = &mut Grow> {
+    fn grows(n: &mut NodeState) -> impl Iterator<Item = &mut Grow> {
         [n.ease.as_deref_mut(), n.ease_w.as_deref_mut()]
             .into_iter()
             .flatten()
@@ -218,6 +272,29 @@ mod tests {
             .iter()
             .position(|n| n.props.key.as_ref().is_some_and(|k| k.as_str() == "msg"))
             .expect("msg node")
+    }
+
+    #[test]
+    fn a_width_in_an_overlay_eases_from_the_width_it_has() {
+        let view = |wide: &bool, _: &Cx| {
+            let w = if *wide { 300.0 } else { 200.0 };
+            let mut pane = col().key("pane").w(w).ease_width(Motion::ease(0.3));
+            pane = pane.child(el().key(if *wide { "b" } else { "a" }).h(20.0));
+            col().child(crate::overlay().key("popup").child(pane))
+        };
+        let mut rt = Runtime::new(false, view, (600.0, 400.0), 1.0, false);
+        rt.frame();
+        let width = |rt: &mut Runtime<bool>| rt.rect_of("pane").expect("pane").w;
+        assert_eq!(width(&mut rt), 200.0, "the first width is taken at once");
+        rt.update(|wide, _| *wide = true);
+        rt.frame();
+        rt.advance(0.1);
+        let mid = width(&mut rt);
+        assert!(mid > 200.0 && mid < 300.0, "on its way at {mid}");
+        for _ in 0..10 {
+            rt.advance(0.1);
+        }
+        assert_eq!(width(&mut rt), 300.0);
     }
 
     #[test]

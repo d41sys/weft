@@ -74,6 +74,23 @@ impl Shared {
         }
     }
 
+    /// Queues `job` and wakes the window for the first that waits.
+    pub(crate) fn send(&self, job: Job) {
+        let first = {
+            let mut queue = lock(&self.queue);
+            let first = queue.is_empty();
+            queue.push(job);
+            first
+        };
+        // One wake covers what is sent before the turn that takes it.
+        if first {
+            let waker = lock(&self.waker).clone();
+            if let Some(wake) = waker {
+                wake();
+            }
+        }
+    }
+
     /// Whether something waits to run.
     pub(crate) fn pending(&self) -> bool {
         !lock(&self.queue).is_empty()
@@ -147,18 +164,7 @@ impl<S: 'static> Proxy<S> {
     /// since the last turn before the view runs again; nothing is polled, and a runtime that
     /// is sent nothing does no work.
     pub fn send(&self, f: impl FnOnce(&mut S, &mut Act) + Send + 'static) {
-        let first = {
-            let mut queue = lock(&self.shared.queue);
-            let first = queue.is_empty();
-            queue.push(Box::new(move |s, a| f(downcast_mut::<S>(s), a)));
-            first
-        };
-        // One wake covers what is sent before the turn that takes it.
-        if first {
-            let waker = lock(&self.shared.waker).clone();
-            if let Some(wake) = waker {
-                wake();
-            }
-        }
+        self.shared
+            .send(Box::new(move |s, a| f(downcast_mut::<S>(s), a)));
     }
 }

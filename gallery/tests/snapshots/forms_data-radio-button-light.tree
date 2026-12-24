@@ -1,0 +1,284 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1314
+   navigation #nav @21,133,230,2060 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,1018
+     generic #nav:group:choices:body @21,491,230,1018
+      link #nav:/choices/checkbox @21,491,230,32 lb="Checkbox" tab
+       text @47,499,194,16 t="Checkbox"
+      link #nav:/choices/switch @21,525,230,32 lb="Switch" tab
+       text @47,533,194,16 t="Switch"
+      link #nav:/choices/radio-button @21,559,230,32 lb="RadioButton" tab
+       text @47,567,194,16 t="RadioButton"
+      link #nav:/choices/radio-group @21,593,230,32 lb="RadioGroup" tab
+       text @47,601,194,16 t="RadioGroup"
+      link #nav:/choices/radio-cards @21,627,230,32 lb="RadioCards" tab
+       text @47,635,194,16 t="RadioCards"
+      link #nav:/choices/choice-cards @21,661,230,32 lb="ChoiceCards" tab
+       text @47,669,194,16 t="ChoiceCards"
+      link #nav:/choices/segmented-control @21,695,230,32 lb="SegmentedControl" tab
+       text @47,703,194,16 t="SegmentedControl"
+      link #nav:/choices/option-pills @21,729,230,32 lb="OptionPills" tab
+       text @47,737,194,16 t="OptionPills"
+      link #nav:/choices/tag-choice @21,763,230,32 lb="TagChoice" tab
+       text @47,771,194,16 t="TagChoice"
+      link #nav:/choices/select @21,797,230,32 lb="Select" tab
+       text @47,805,194,16 t="Select"
+      link #nav:/choices/multi-select @21,831,230,32 lb="MultiSelect" tab
+       text @47,839,194,16 t="MultiSelect"
+      link #nav:/choices/combobox @21,865,230,32 lb="Combobox" tab
+       text @47,873,194,16 t="Combobox"
+      link #nav:/choices/list-box @21,899,230,32 lb="ListBox" tab
+       text @47,907,194,16 t="ListBox"
+      link #nav:/choices/cascader @21,933,230,32 lb="Cascader" tab
+       text @47,941,194,16 t="Cascader"
+      link #nav:/choices/tree-select @21,967,230,32 lb="TreeSelect" tab
+       text @47,975,194,16 t="TreeSelect"
+      link #nav:/choices/check-tree @21,1001,230,32 lb="CheckTree" tab
+       text @47,1009,194,16 t="CheckTree"
+      link #nav:/choices/wheel-picker @21,1035,230,32 lb="WheelPicker" tab
+       text @47,1043,194,16 t="WheelPicker"
+      link #nav:/choices/rating @21,1069,230,32 lb="Rating" tab
+       text @47,1077,194,16 t="Rating"
+      link #nav:/choices/rank-picker @21,1103,230,32 lb="RankPicker" tab
+       text @47,1111,194,16 t="RankPicker"
+      link #nav:/choices/mood-picker @21,1137,230,32 lb="MoodPicker" tab
+       text @47,1145,194,16 t="MoodPicker"
+      link #nav:/choices/emoji-picker @21,1171,230,32 lb="EmojiPicker" tab
+       text @47,1179,194,16 t="EmojiPicker"
+      link #nav:/choices/reaction-picker @21,1205,230,32 lb="ReactionPicker" tab
+       text @47,1213,194,16 t="ReactionPicker"
+      link #nav:/choices/icon-picker @21,1239,230,32 lb="IconPicker" tab
+       text @47,1247,194,16 t="IconPicker"
+      link #nav:/choices/font-picker @21,1273,230,32 lb="FontPicker" tab
+       text @47,1281,194,16 t="FontPicker"
+      link #nav:/choices/person-picker @21,1307,230,32 lb="PersonPicker" tab
+       text @47,1315,194,16 t="PersonPicker"
+      link #nav:/choices/alignment-matrix @21,1341,230,32 lb="AlignmentMatrix" tab
+       text @47,1349,194,16 t="AlignmentMatrix"
+      link #nav:/choices/transfer @21,1375,230,32 lb="Transfer" tab
+       text @47,1383,194,16 t="Transfer"
+      link #nav:/choices/sortable-list @21,1409,230,32 lb="SortableList" tab
+       text @47,1417,194,16 t="SortableList"
+      link #nav:/choices/filter-bar @21,1443,230,32 lb="FilterBar" tab
+       text @47,1451,194,16 t="FilterBar"
+      link #nav:/choices/query-builder @21,1477,230,32 lb="QueryBuilder" tab
+       text @47,1485,194,16 t="QueryBuilder"
+    button #nav:group:dates @21,1511,230,32 lb="Dates & time" tab
+     text @31,1519,188,16 t="Dates & time"
+     image @227,1520,14,14 deco
+    generic #nav:group:dates:wrap @21,1545,230,0
+    button #nav:group:sliders @21,1547,230,32 lb="Sliders & dials" tab
+     text @31,1555,188,16 t="Sliders & dials"
+     image @227,1556,14,14 deco
+    generic #nav:group:sliders:wrap @21,1581,230,0
+    button #nav:group:colour @21,1583,230,32 lb="Colour" tab
+     text @31,1591,188,16 t="Colour"
+     image @227,1592,14,14 deco
+    generic #nav:group:colour:wrap @21,1617,230,0
+    button #nav:group:lists @21,1619,230,32 lb="Lists & tables" tab
+     text @31,1627,188,16 t="Lists & tables"
+     image @227,1628,14,14 deco
+    generic #nav:group:lists:wrap @21,1653,230,0
+    button #nav:group:figures @21,1655,230,32 lb="Figures & meters" tab
+     text @31,1663,188,16 t="Figures & meters"
+     image @227,1664,14,14 deco
+    generic #nav:group:figures:wrap @21,1689,230,0
+    button #nav:group:charts @21,1691,230,32 lb="Charts" tab
+     text @31,1699,188,16 t="Charts"
+     image @227,1700,14,14 deco
+    generic #nav:group:charts:wrap @21,1725,230,0
+    button #nav:group:media @21,1727,230,32 lb="Media & files" tab
+     text @31,1735,188,16 t="Media & files"
+     image @227,1736,14,14 deco
+    generic #nav:group:media:wrap @21,1761,230,0
+    button #nav:group:people @21,1763,230,32 lb="People & social" tab
+     text @31,1771,188,16 t="People & social"
+     image @227,1772,14,14 deco
+    generic #nav:group:people:wrap @21,1797,230,0
+    button #nav:group:chat-ai @21,1799,230,32 lb="Chat & AI" tab
+     text @31,1807,188,16 t="Chat & AI"
+     image @227,1808,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1833,230,0
+    button #nav:group:developer @21,1835,230,32 lb="Developer tools" tab
+     text @31,1843,188,16 t="Developer tools"
+     image @227,1844,14,14 deco
+    generic #nav:group:developer:wrap @21,1869,230,0
+    button #nav:group:editors @21,1871,230,32 lb="Editors & maps" tab
+     text @31,1879,188,16 t="Editors & maps"
+     image @227,1880,14,14 deco
+    generic #nav:group:editors:wrap @21,1905,230,0
+    button #nav:group:commerce @21,1907,230,32 lb="Commerce" tab
+     text @31,1915,188,16 t="Commerce"
+     image @227,1916,14,14 deco
+    generic #nav:group:commerce:wrap @21,1941,230,0
+    button #nav:group:page-sections @21,1943,230,32 lb="Page sections" tab
+     text @31,1951,188,16 t="Page sections"
+     image @227,1952,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1977,230,0
+    button #nav:group:app-screens @21,1979,230,32 lb="App screens" tab
+     text @31,1987,188,16 t="App screens"
+     image @227,1988,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2013,230,0
+    button #nav:group:devices @21,2015,230,32 lb="Devices" tab
+     text @31,2023,188,16 t="Devices"
+     image @227,2024,14,14 deco
+    generic #nav:group:devices:wrap @21,2049,230,0
+    button #nav:group:scrolling @21,2051,230,32 lb="Scrolling" tab
+     text @31,2059,188,16 t="Scrolling"
+     image @227,2060,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2085,230,0
+    button #nav:group:motion @21,2087,230,32 lb="Motion & 3D" tab
+     text @31,2095,188,16 t="Motion & 3D"
+     image @227,2096,14,14 deco
+    generic #nav:group:motion:wrap @21,2121,230,0
+    button #nav:group:effects @21,2123,230,32 lb="Effects" tab
+     text @31,2131,188,16 t="Effects"
+     image @227,2132,14,14 deco
+    generic #nav:group:effects:wrap @21,2157,230,0
+    button #nav:group:engine @21,2159,230,32 lb="Engine" tab
+     text @31,2167,188,16 t="Engine"
+     image @227,2168,14,14 deco
+    generic #nav:group:engine:wrap @21,2193,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Choices / RadioButton"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,673
+    generic #page-radio-button @280,68,800,657
+     generic @280,68,800,92
+      heading @280,68,800,34 t="RadioButton"
+      text @280,110,800,22 t="One radio button."
+      generic @280,140,800,20
+       generic @280,140,61.17,20
+        text @289,143.5,43.17,13 t="Choices"
+       text @349.17,142,142.8,16 t="weft_kit::RadioButton"
+     generic #radio-button-basic @280,184,800,274
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A set of your own"
+       text @301,229,758,18 t="One dot of a set; the app keeps which one is checked."
+      generic @301,259,758,100
+       generic @301,259,758,100
+        generic @301,259,758,70
+         generic @301,259,758,18
+          radio #radio-button-0 @301,259,758,18 lb="Small" ck=false tab
+           generic @301,260,16,16
+            generic @309,268,0,0
+           text @325,259,38.52,18 t="Small"
+         generic @301,285,758,18
+          radio #radio-button-1 @301,285,758,18 lb="Medium" ck=false tab
+           generic @301,286,16,16
+            generic @309,294,0,0
+           text @325,285,56.34,18 t="Medium"
+         generic @301,311,758,18
+          radio #radio-button-2 @301,311,758,18 lb="Large" ck tab
+           generic @301,312,16,16
+            generic #radio-button-2:dot @305,316,8,8
+           text @325,311,39.85,18 t="Large"
+        text #radio-button-readout @301,341,758,18 t="Size: Large"
+      generic @301,371,758,18
+       generic @301,371,758,18
+        text @301,371,6.06,18 t="•"
+        text @315.06,371,743.94,18 t="position tells assistive tools the place of the button in its set; RadioGroup does it for you."
+      generic #radio-button-basic:code @301,401,758,36
+       button #radio-button-basic:code:header @301,401,758,36 lb="Code" tab
+        image #radio-button-basic:code:header:chevron @313,412,14,14 deco
+        text @335,411,712,16 t="Code"
+       generic #radio-button-basic:code:wrap @301,437,758,0
+     generic #radio-button-details @280,482,800,243
+      generic @301,503,758,22
+       heading @301,503,758,22 t="Descriptions, sizes and states"
+      generic @301,537,758,119
+       generic @301,537,758,119
+        generic @301,537,758,36
+         radio #radio-button-desc @301,537,758,36 lb="Express" ck tab
+          generic @301,537,16,16
+           generic #radio-button-desc:dot @305,541,8,8
+          generic @325,537,199.09,36
+           text @325,537,199.09,18 t="Express"
+           text @325,557,199.09,16 t="Delivered tomorrow before noon."
+        generic @301,585,758,21
+         generic @301,587.5,56.02,16
+          radio #radio-button-small @301,587.5,56.02,16 lb="Small" ck tab
+           generic @301,588.5,14,14
+            generic #radio-button-small:dot @304.5,592,7,7
+           text @323,587.5,34.02,16 t="Small"
+         generic @373.02,585,74.8,21
+          radio #radio-button-large @373.02,585,74.8,21 lb="Large" ck tab
+           generic @373.02,585.5,20,20
+            generic #radio-button-large:dot @378.02,590.5,10,10
+           text @401.02,585,46.8,21 t="Large"
+         generic @463.82,586.5,85.23,18
+          radio #radio-button-disabled @463.82,586.5,85.23,18 lb="Disabled" ck=false dis
+           generic @463.82,587.5,16,16 dis
+            generic @471.82,595.5,0,0 dis
+           text @487.82,586.5,61.23,18 t="Disabled" dis
+        generic @301,618,758,38
+         radio #radio-button-invalid @301,618,758,18 lb="Standard" ck=false tab
+          generic @301,619,16,16
+           generic @309,627,0,0
+          text @325,618,64.21,18 t="Standard"
+         text #radio-button-invalid:error @301,640,758,16 t="Choose a delivery option."
+      generic #radio-button-details:code @301,668,758,36
+       button #radio-button-details:code:header @301,668,758,36 lb="Code" tab
+        image #radio-button-details:code:header:chevron @313,679,14,14 deco
+        text @335,678,712,16 t="Code"
+       generic #radio-button-details:code:wrap @301,704,758,0

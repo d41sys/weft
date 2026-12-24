@@ -707,7 +707,8 @@ impl<S: 'static> CodeBlock<S> {
                     .family(Family::Mono)
                     .weight(t.text.weight.medium)
                     .color(c.text_strong)
-                    .max_lines(1),
+                    .max_lines(1)
+                    .tooltip_when_cut(),
             );
         }
         if let Some(sel) = self.selection.label() {

@@ -15,7 +15,7 @@ Weft is organized as a strict downward dependency graph: `weft-base` depends on 
 | Crate | Path | Role |
 |---|---|---|
 | `weft` | `weft/` | Single-crate facade re-exporting `weft-core`, with optional `kit`, `md`, `media`, and `full` Cargo features. |
-| `weft-kit` | `kit/` | 333+ UI components, form controls, data views (`Table`, `Tree`, `Diff`), charts, overlays, and shell parts over core primitives, styled only by theme tokens. Includes the `kit-gallery` binary. |
+| `weft-kit` | `kit/` | 334+ UI components, form controls, data views (`Table`, `Tree`, `Diff`), charts, overlays, and shell parts over core primitives, styled only by theme tokens. |
 | `weft-md` | `md/` | Incremental Markdown to elements: finished blocks are cached via `memo`, open blocks are repaired live, with syntax highlighting for 49 languages, TeX math, tables, and Mermaid flowcharts/sequence diagrams. |
 | `weft-core` | `core/` | Elements, flex and grid layout, input handling, focus management, theme tokens, motion, accessibility tree, and headless script runner. |
 | `weft-platform` | `platform/` | Native host integration: `winit` windows, `wgpu` surfaces, offscreen picture rendering, clipboard, file dialogs, IME, drag and drop, notifications, credentials, and media. |
@@ -31,7 +31,7 @@ Weft is organized as a strict downward dependency graph: `weft-base` depends on 
 | Crate | Path | Role |
 |---|---|---|
 | `weft-cli` | `cli/` | Developer CLI (`weft` binary) for project scaffolding and checks (`new`, `dev`, `snap`, `check`). |
-| `weft-gallery` | `gallery/` | Core primitive showcase with one page and one `.weft` script per capability. |
+| `weft-gallery` | `gallery/` | The gallery: a page for each kit component and, in its Engine group, for each core capability, with their `.weft` scripts. |
 | `weft-mobile` | `mobile/` | Mobile sample covering safe areas, soft keyboard insets, touch gestures, back button, and share sheet. |
 | `weft-hello` | `examples/hello/` | Minimal sub-50-line app with a spring-animated switch and `--snap`/`--tree` support. |
 

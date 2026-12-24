@@ -1,0 +1,503 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2906
+   navigation #nav @21,133,230,3652 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,1018
+     generic #nav:group:choices:body @21,491,230,1018
+      link #nav:/choices/checkbox @21,491,230,32 lb="Checkbox" tab
+       text @47,499,194,16 t="Checkbox"
+      link #nav:/choices/switch @21,525,230,32 lb="Switch" tab
+       text @47,533,194,16 t="Switch"
+      link #nav:/choices/radio-button @21,559,230,32 lb="RadioButton" tab
+       text @47,567,194,16 t="RadioButton"
+      link #nav:/choices/radio-group @21,593,230,32 lb="RadioGroup" tab
+       text @47,601,194,16 t="RadioGroup"
+      link #nav:/choices/radio-cards @21,627,230,32 lb="RadioCards" tab
+       text @47,635,194,16 t="RadioCards"
+      link #nav:/choices/choice-cards @21,661,230,32 lb="ChoiceCards" tab
+       text @47,669,194,16 t="ChoiceCards"
+      link #nav:/choices/segmented-control @21,695,230,32 lb="SegmentedControl" tab
+       text @47,703,194,16 t="SegmentedControl"
+      link #nav:/choices/option-pills @21,729,230,32 lb="OptionPills" tab
+       text @47,737,194,16 t="OptionPills"
+      link #nav:/choices/tag-choice @21,763,230,32 lb="TagChoice" tab
+       text @47,771,194,16 t="TagChoice"
+      link #nav:/choices/select @21,797,230,32 lb="Select" tab
+       text @47,805,194,16 t="Select"
+      link #nav:/choices/multi-select @21,831,230,32 lb="MultiSelect" tab
+       text @47,839,194,16 t="MultiSelect"
+      link #nav:/choices/combobox @21,865,230,32 lb="Combobox" tab
+       text @47,873,194,16 t="Combobox"
+      link #nav:/choices/list-box @21,899,230,32 lb="ListBox" tab
+       text @47,907,194,16 t="ListBox"
+      link #nav:/choices/cascader @21,933,230,32 lb="Cascader" tab
+       text @47,941,194,16 t="Cascader"
+      link #nav:/choices/tree-select @21,967,230,32 lb="TreeSelect" tab
+       text @47,975,194,16 t="TreeSelect"
+      link #nav:/choices/check-tree @21,1001,230,32 lb="CheckTree" tab
+       text @47,1009,194,16 t="CheckTree"
+      link #nav:/choices/wheel-picker @21,1035,230,32 lb="WheelPicker" tab
+       text @47,1043,194,16 t="WheelPicker"
+      link #nav:/choices/rating @21,1069,230,32 lb="Rating" tab
+       text @47,1077,194,16 t="Rating"
+      link #nav:/choices/rank-picker @21,1103,230,32 lb="RankPicker" tab
+       text @47,1111,194,16 t="RankPicker"
+      link #nav:/choices/mood-picker @21,1137,230,32 lb="MoodPicker" tab
+       text @47,1145,194,16 t="MoodPicker"
+      link #nav:/choices/emoji-picker @21,1171,230,32 lb="EmojiPicker" tab
+       text @47,1179,194,16 t="EmojiPicker"
+      link #nav:/choices/reaction-picker @21,1205,230,32 lb="ReactionPicker" tab
+       text @47,1213,194,16 t="ReactionPicker"
+      link #nav:/choices/icon-picker @21,1239,230,32 lb="IconPicker" tab
+       text @47,1247,194,16 t="IconPicker"
+      link #nav:/choices/font-picker @21,1273,230,32 lb="FontPicker" tab
+       text @47,1281,194,16 t="FontPicker"
+      link #nav:/choices/person-picker @21,1307,230,32 lb="PersonPicker" tab
+       text @47,1315,194,16 t="PersonPicker"
+      link #nav:/choices/alignment-matrix @21,1341,230,32 lb="AlignmentMatrix" tab
+       text @47,1349,194,16 t="AlignmentMatrix"
+      link #nav:/choices/transfer @21,1375,230,32 lb="Transfer" tab
+       text @47,1383,194,16 t="Transfer"
+      link #nav:/choices/sortable-list @21,1409,230,32 lb="SortableList" tab
+       text @47,1417,194,16 t="SortableList"
+      link #nav:/choices/filter-bar @21,1443,230,32 lb="FilterBar" tab
+       text @47,1451,194,16 t="FilterBar"
+      link #nav:/choices/query-builder @21,1477,230,32 lb="QueryBuilder" tab
+       text @47,1485,194,16 t="QueryBuilder"
+    button #nav:group:dates @21,1511,230,32 lb="Dates & time" tab
+     text @31,1519,188,16 t="Dates & time"
+     image @227,1520,14,14 deco
+    generic #nav:group:dates:wrap @21,1545,230,746
+     generic #nav:group:dates:body @21,1545,230,746
+      link #nav:/dates/date-input @21,1545,230,32 lb="DateInput" tab
+       text @47,1553,194,16 t="DateInput"
+      link #nav:/dates/date-picker @21,1579,230,32 lb="DatePicker" tab
+       text @47,1587,194,16 t="DatePicker"
+      link #nav:/dates/date-range-picker @21,1613,230,32 lb="DateRangePicker" tab
+       text @47,1621,194,16 t="DateRangePicker"
+      link #nav:/dates/date-presets @21,1647,230,32 lb="DatePresets" tab
+       text @47,1655,194,16 t="DatePresets"
+      link #nav:/dates/time-field @21,1681,230,32 lb="TimeField" tab
+       text @47,1689,194,16 t="TimeField"
+      link #nav:/dates/date-time-field @21,1715,230,32 lb="DateTimeField" tab
+       text @47,1723,194,16 t="DateTimeField"
+      link #nav:/dates/duration-input @21,1749,230,32 lb="DurationInput" tab
+       text @47,1757,194,16 t="DurationInput"
+      link #nav:/dates/time-zone-select @21,1783,230,32 lb="TimeZoneSelect" tab
+       text @47,1791,194,16 t="TimeZoneSelect"
+      link #nav:/dates/clock-picker @21,1817,230,32 lb="ClockPicker" tab
+       text @47,1825,194,16 t="ClockPicker"
+      link #nav:/dates/clock @21,1851,230,32 lb="Clock" tab
+       text @47,1859,194,16 t="Clock"
+      link #nav:/dates/time-slots @21,1885,230,32 lb="TimeSlots" tab
+       text @47,1893,194,16 t="TimeSlots"
+      link #nav:/dates/week-strip @21,1919,230,32 lb="WeekStrip" tab
+       text @47,1927,194,16 t="WeekStrip"
+      link #nav:/dates/week-picker @21,1953,230,32 lb="WeekPicker" tab
+       text @47,1961,194,16 t="WeekPicker"
+      link #nav:/dates/month-picker @21,1987,230,32 lb="MonthPicker" tab
+       text @47,1995,194,16 t="MonthPicker"
+      link #nav:/dates/quarter-picker @21,2021,230,32 lb="QuarterPicker" tab
+       text @47,2029,194,16 t="QuarterPicker"
+      link #nav:/dates/year-picker @21,2055,230,32 lb="YearPicker" tab
+       text @47,2063,194,16 t="YearPicker"
+      link #nav:/dates/year-in-days @21,2089,230,32 lb="YearInDays" tab
+       text @47,2097,194,16 t="YearInDays"
+      link #nav:/dates/date-tile @21,2123,230,32 lb="DateTile" tab
+       text @47,2131,194,16 t="DateTile"
+      link #nav:/dates/calendar @21,2157,230,32 lb="Calendar" tab
+       text @47,2165,194,16 t="Calendar"
+      link #nav:/dates/calendar-schedule @21,2191,230,32 lb="CalendarSchedule" tab
+       text @47,2199,194,16 t="CalendarSchedule"
+      link #nav:/dates/gantt-chart @21,2225,230,32 lb="GanttChart" tab
+       text @47,2233,194,16 t="GanttChart"
+      link #nav:/dates/cron-builder @21,2259,230,32 lb="CronBuilder" tab
+       text @47,2267,194,16 t="CronBuilder"
+    button #nav:group:sliders @21,2293,230,32 lb="Sliders & dials" tab
+     text @31,2301,188,16 t="Sliders & dials"
+     image @227,2302,14,14 deco
+    generic #nav:group:sliders:wrap @21,2327,230,0
+    button #nav:group:colour @21,2329,230,32 lb="Colour" tab
+     text @31,2337,188,16 t="Colour"
+     image @227,2338,14,14 deco
+    generic #nav:group:colour:wrap @21,2363,230,0
+    button #nav:group:lists @21,2365,230,32 lb="Lists & tables" tab
+     text @31,2373,188,16 t="Lists & tables"
+     image @227,2374,14,14 deco
+    generic #nav:group:lists:wrap @21,2399,230,372
+     generic #nav:group:lists:body @21,2399,230,372
+      link #nav:/lists/list @21,2399,230,32 lb="List" tab
+       text @47,2407,194,16 t="List"
+      link #nav:/lists/swipe-actions @21,2433,230,32 lb="SwipeActions" tab
+       text @47,2441,194,16 t="SwipeActions"
+      link #nav:/lists/table @21,2467,230,32 lb="Table" tab
+       text @47,2475,194,16 t="Table"
+      link #nav:/lists/tree @21,2501,230,32 lb="Tree" tab
+       text @47,2509,194,16 t="Tree"
+      link #nav:/lists/tree-table @21,2535,230,32 lb="TreeTable" tab
+       text @47,2543,194,16 t="TreeTable"
+      link #nav:/lists/description-list @21,2569,230,32 lb="DescriptionList" tab
+       text @47,2577,194,16 t="DescriptionList"
+      link #nav:/lists/timeline @21,2603,230,32 lb="Timeline" tab
+       text @47,2611,194,16 t="Timeline"
+      link #nav:/lists/activity-feed @21,2637,230,32 lb="ActivityFeed" tab
+       text @47,2645,194,16 t="ActivityFeed"
+      link #nav:/lists/changelog-feed @21,2671,230,32 lb="ChangelogFeed" tab
+       text @47,2679,194,16 t="ChangelogFeed"
+      link #nav:/lists/transaction-ledger @21,2705,230,32 lb="TransactionLedger" tab
+       text @47,2713,194,16 t="TransactionLedger"
+      link #nav:/lists/org-chart @21,2739,230,32 lb="OrgChart" tab
+       text @47,2747,194,16 t="OrgChart"
+    button #nav:group:figures @21,2773,230,32 lb="Figures & meters" tab
+     text @31,2781,188,16 t="Figures & meters"
+     image @227,2782,14,14 deco
+    generic #nav:group:figures:wrap @21,2807,230,0
+    button #nav:group:charts @21,2809,230,32 lb="Charts" tab
+     text @31,2817,188,16 t="Charts"
+     image @227,2818,14,14 deco
+    generic #nav:group:charts:wrap @21,2843,230,0
+    button #nav:group:media @21,2845,230,32 lb="Media & files" tab
+     text @31,2853,188,16 t="Media & files"
+     image @227,2854,14,14 deco
+    generic #nav:group:media:wrap @21,2879,230,0
+    button #nav:group:people @21,2881,230,32 lb="People & social" tab
+     text @31,2889,188,16 t="People & social"
+     image @227,2890,14,14 deco
+    generic #nav:group:people:wrap @21,2915,230,0
+    button #nav:group:chat-ai @21,2917,230,32 lb="Chat & AI" tab
+     text @31,2925,188,16 t="Chat & AI"
+     image @227,2926,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,2951,230,0
+    button #nav:group:developer @21,2953,230,32 lb="Developer tools" tab
+     text @31,2961,188,16 t="Developer tools"
+     image @227,2962,14,14 deco
+    generic #nav:group:developer:wrap @21,2987,230,0
+    button #nav:group:editors @21,2989,230,32 lb="Editors & maps" tab
+     text @31,2997,188,16 t="Editors & maps"
+     image @227,2998,14,14 deco
+    generic #nav:group:editors:wrap @21,3023,230,0
+    button #nav:group:commerce @21,3025,230,32 lb="Commerce" tab
+     text @31,3033,188,16 t="Commerce"
+     image @227,3034,14,14 deco
+    generic #nav:group:commerce:wrap @21,3059,230,0
+    button #nav:group:page-sections @21,3061,230,32 lb="Page sections" tab
+     text @31,3069,188,16 t="Page sections"
+     image @227,3070,14,14 deco
+    generic #nav:group:page-sections:wrap @21,3095,230,0
+    button #nav:group:app-screens @21,3097,230,32 lb="App screens" tab
+     text @31,3105,188,16 t="App screens"
+     image @227,3106,14,14 deco
+    generic #nav:group:app-screens:wrap @21,3131,230,474
+     generic #nav:group:app-screens:body @21,3131,230,474
+      link #nav:/app-screens/workspace @21,3131,230,32 lb="Workspace" tab
+       text @47,3139,194,16 t="Workspace"
+      link #nav:/app-screens/window-titlebar @21,3165,230,32 lb="WindowTitlebar" tab
+       text @47,3173,194,16 t="WindowTitlebar"
+      link #nav:/app-screens/status-bar @21,3199,230,32 lb="StatusBar" tab
+       text @47,3207,194,16 t="StatusBar"
+      link #nav:/app-screens/workspace-switcher @21,3233,230,32 lb="WorkspaceSwitcher" tab
+       text @47,3241,194,16 t="WorkspaceSwitcher"
+      link #nav:/app-screens/meta @21,3267,230,32 lb="Meta" tab
+       text @47,3275,194,16 t="Meta"
+      link #nav:/app-screens/dashboard-block @21,3301,230,32 lb="DashboardBlock" tab
+       text @47,3309,194,16 t="DashboardBlock"
+      link #nav:/app-screens/auth-card @21,3335,230,32 lb="AuthCard" tab
+       text @47,3343,194,16 t="AuthCard"
+      link #nav:/app-screens/onboarding-block @21,3369,230,32 lb="OnboardingBlock" tab
+       text @47,3377,194,16 t="OnboardingBlock"
+      link #nav:/app-screens/onboarding-checklist @21,3403,230,32 lb="OnboardingChecklist" tab
+       text @47,3411,194,16 t="OnboardingChecklist"
+      link #nav:/app-screens/wizard @21,3437,230,32 lb="Wizard" tab
+       text @47,3445,194,16 t="Wizard"
+      link #nav:/app-screens/questionnaire @21,3471,230,32 lb="Questionnaire" tab
+       text @47,3479,194,16 t="Questionnaire"
+      link #nav:/app-screens/settings-page-block @21,3505,230,32 lb="SettingsPageBlock" tab
+       text @47,3513,194,16 t="SettingsPageBlock"
+      link #nav:/app-screens/settings-blocks @21,3539,230,32 lb="SettingsBlocks" tab
+       text @47,3547,194,16 t="SettingsBlocks"
+      link #nav:/app-screens/setting @21,3573,230,32 lb="Setting" tab
+       text @47,3581,194,16 t="Setting"
+    button #nav:group:devices @21,3607,230,32 lb="Devices" tab
+     text @31,3615,188,16 t="Devices"
+     image @227,3616,14,14 deco
+    generic #nav:group:devices:wrap @21,3641,230,0
+    button #nav:group:scrolling @21,3643,230,32 lb="Scrolling" tab
+     text @31,3651,188,16 t="Scrolling"
+     image @227,3652,14,14 deco
+    generic #nav:group:scrolling:wrap @21,3677,230,0
+    button #nav:group:motion @21,3679,230,32 lb="Motion & 3D" tab
+     text @31,3687,188,16 t="Motion & 3D"
+     image @227,3688,14,14 deco
+    generic #nav:group:motion:wrap @21,3713,230,0
+    button #nav:group:effects @21,3715,230,32 lb="Effects" tab
+     text @31,3723,188,16 t="Effects"
+     image @227,3724,14,14 deco
+    generic #nav:group:effects:wrap @21,3749,230,0
+    button #nav:group:engine @21,3751,230,32 lb="Engine" tab
+     text @31,3759,188,16 t="Engine"
+     image @227,3760,14,14 deco
+    generic #nav:group:engine:wrap @21,3785,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Dates & time / CronBuilder"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,748
+    generic #page-cron-builder @280,68,800,732
+     generic @280,68,800,92
+      heading @280,68,800,34 t="CronBuilder"
+      text @280,110,800,22 t="The five fields of a cron schedule, with presets for the common ones."
+      generic @280,140,800,20
+       generic @280,140,86.77,20
+        text @289,143.5,68.77,13 t="Dates & time"
+       text @374.77,142,142.8,16 t="weft_kit::CronBuilder"
+     generic #cron-builder-basic @280,184,800,337
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Weekday mornings"
+       text @301,229,758,18 t="Five field tiles, presets, and the schedule said in words."
+      generic @301,259,758,141
+       generic @301,259,758,141
+        group #cron @301,259,758,111 lb="Cron schedule"
+         generic @301,259,758,50
+          generic @301,259,146.8,50
+           text #cron:f0 @365.03,268,18.74,17 lb="*/5"
+            generic @365.03,268,6.16,17
+             text @365.03,268.5,6.16,16 t="*"
+            generic @371.19,268,4.13,17
+             text @371.19,268.5,4.13,16 t="/"
+            generic #cron:f0:p0:slot @375.32,268,8.45,17
+             generic #cron:f0:p0 @375.32,211.3,8.45,187
+              generic @375.32,211.3,8.45,17
+               text @375.32,211.8,8.45,16 t="0"
+              generic @375.32,228.3,8.45,17
+               text @375.32,228.8,8.45,16 t="1"
+              generic @375.32,245.3,8.45,17
+               text @375.32,245.8,8.45,16 t="2"
+              generic @375.32,262.3,8.45,17
+               text @375.32,262.8,8.45,16 t="3"
+              generic @375.32,279.3,8.45,17
+               text @375.32,279.8,8.45,16 t="4"
+              generic @375.32,296.3,8.45,17
+               text @375.32,296.8,8.45,16 t="5"
+              generic @375.32,313.3,8.45,17
+               text @375.32,313.8,8.45,16 t="6"
+              generic @375.32,330.3,8.45,17
+               text @375.32,330.8,8.45,16 t="7"
+              generic @375.32,347.3,8.45,17
+               text @375.32,347.8,8.45,16 t="8"
+              generic @375.32,364.3,8.45,17
+               text @375.32,364.8,8.45,16 t="9"
+              generic @375.32,381.3,8.45,17
+               text @375.32,381.8,8.45,16 t="0"
+             generic @375.32,268,8.45,3
+             generic @375.32,282,8.45,3
+           text @364.69,287,19.41,13 t="Min"
+          generic @453.8,259,146.8,50
+           text #cron:f1 @524.12,268,6.16,17 lb="*"
+            generic @524.12,268,6.16,17
+             text @524.12,268.5,6.16,16 t="*"
+           text @514.1,287,26.21,13 t="Hour"
+          generic @606.6,259,146.8,50
+           text #cron:f2 @676.92,268,6.16,17 lb="*"
+            generic @676.92,268,6.16,17
+             text @676.92,268.5,6.16,16 t="*"
+           text @669.77,287,20.47,13 t="Day"
+          generic @759.4,259,146.8,50
+           text #cron:f3 @829.72,268,6.16,17 lb="*"
+            generic @829.72,268,6.16,17
+             text @829.72,268.5,6.16,16 t="*"
+           text @815.74,287,34.12,13 t="Month"
+          generic @912.2,259,146.8,50
+           text #cron:f4 @982.52,268,6.16,17 lb="*"
+            generic @982.52,268,6.16,17
+             text @982.52,268.5,6.16,16 t="*"
+           text @961.34,287,48.53,13 t="Weekday"
+         generic @301,319,758,13
+          image @301,319,13,13 deco
+          text @320,319,739,13 t="Every 5 minutes"
+         generic @301,342,758,28
+          button #cron:p0 @301,342,73.82,28 lb="Every 5m" ck tab
+           text @309,348,57.82,16 t="Every 5m"
+          button #cron:p1 @380.82,342,57.01,28 lb="Hourly" ck=false tab
+           text @388.82,348,41.01,16 t="Hourly"
+          button #cron:p2 @443.83,342,77.4,28 lb="Daily 9am" ck=false tab
+           text @451.83,348,61.4,16 t="Daily 9am"
+          button #cron:p3 @527.23,342,79.03,28 lb="Weekdays" ck=false tab
+           text @535.23,348,63.03,16 t="Weekdays"
+          button #cron:p4 @612.26,342,60.92,28 lb="Weekly" ck=false tab
+           text @620.26,348,44.92,16 t="Weekly"
+        text #cron-note @301,382,758,18 t="Expression: */5 * * * *"
+      generic @301,412,758,40
+       generic @301,412,758,18
+        text @301,412,6.06,18 t="•"
+        text @315.06,412,743.94,18 t="The value is the cron expression string; a preset replaces it whole."
+       generic @301,434,758,18
+        text @301,434,6.06,18 t="•"
+        text @315.06,434,743.94,18 t="A field that changes rolls its figures to the new ones, in figures of one width, so the tiles never shift."
+      generic #cron-builder-basic:code @301,464,758,36
+       button #cron-builder-basic:code:header @301,464,758,36 lb="Code" tab
+        image #cron-builder-basic:code:header:chevron @313,475,14,14 deco
+        text @335,474,712,16 t="Code"
+       generic #cron-builder-basic:code:wrap @301,500,758,0
+     generic #cron-builder-interval @280,545,800,255
+      generic @301,566,758,42
+       heading @301,566,758,22 t="Every fifteen minutes"
+       text @301,590,758,18 t="Step values like */15 read back as an interval."
+      generic @301,620,758,111
+       group #cron-fast @301,620,758,111 lb="Cron schedule"
+        generic @301,620,758,50
+         generic @301,620,146.8,50
+          text #cron-fast:f0 @360.8,629,27.2,17 lb="*/15"
+           generic @360.8,629,6.16,17
+            text @360.8,629.5,6.16,16 t="*"
+           generic @366.96,629,4.13,17
+            text @366.96,629.5,4.13,16 t="/"
+           generic #cron-fast:f0:p1:slot @371.09,629,8.45,17
+            generic #cron-fast:f0:p1 @371.09,612,8.45,187
+             generic @371.09,612,8.45,17
+              text @371.09,612.5,8.45,16 t="0"
+             generic @371.09,629,8.45,17
+              text @371.09,629.5,8.45,16 t="1"
+             generic @371.09,646,8.45,17
+              text @371.09,646.5,8.45,16 t="2"
+             generic @371.09,663,8.45,17
+              text @371.09,663.5,8.45,16 t="3"
+             generic @371.09,680,8.45,17
+              text @371.09,680.5,8.45,16 t="4"
+             generic @371.09,697,8.45,17
+              text @371.09,697.5,8.45,16 t="5"
+             generic @371.09,714,8.45,17
+              text @371.09,714.5,8.45,16 t="6"
+             generic @371.09,731,8.45,17
+              text @371.09,731.5,8.45,16 t="7"
+             generic @371.09,748,8.45,17
+              text @371.09,748.5,8.45,16 t="8"
+             generic @371.09,765,8.45,17
+              text @371.09,765.5,8.45,16 t="9"
+             generic @371.09,782,8.45,17
+              text @371.09,782.5,8.45,16 t="0"
+            generic @371.09,629,8.45,3
+            generic @371.09,643,8.45,3
+           generic #cron-fast:f0:p0:slot @379.55,629,8.45,17
+            generic #cron-fast:f0:p0 @379.55,544,8.45,187
+             generic @379.55,544,8.45,17
+              text @379.55,544.5,8.45,16 t="0"
+             generic @379.55,561,8.45,17
+              text @379.55,561.5,8.45,16 t="1"
+             generic @379.55,578,8.45,17
+              text @379.55,578.5,8.45,16 t="2"
+             generic @379.55,595,8.45,17
+              text @379.55,595.5,8.45,16 t="3"
+             generic @379.55,612,8.45,17
+              text @379.55,612.5,8.45,16 t="4"
+             generic @379.55,629,8.45,17
+              text @379.55,629.5,8.45,16 t="5"
+             generic @379.55,646,8.45,17
+              text @379.55,646.5,8.45,16 t="6"
+             generic @379.55,663,8.45,17
+              text @379.55,663.5,8.45,16 t="7"
+             generic @379.55,680,8.45,17
+              text @379.55,680.5,8.45,16 t="8"
+             generic @379.55,697,8.45,17
+              text @379.55,697.5,8.45,16 t="9"
+             generic @379.55,714,8.45,17
+              text @379.55,714.5,8.45,16 t="0"
+            generic @379.55,629,8.45,3
+            generic @379.55,643,8.45,3
+          text @364.69,648,19.41,13 t="Min"
+         generic @453.8,620,146.8,50
+          text #cron-fast:f1 @524.12,629,6.16,17 lb="*"
+           generic @524.12,629,6.16,17
+            text @524.12,629.5,6.16,16 t="*"
+          text @514.1,648,26.21,13 t="Hour"
+         generic @606.6,620,146.8,50
+          text #cron-fast:f2 @676.92,629,6.16,17 lb="*"
+           generic @676.92,629,6.16,17
+            text @676.92,629.5,6.16,16 t="*"
+          text @669.77,648,20.47,13 t="Day"
+         generic @759.4,620,146.8,50
+          text #cron-fast:f3 @829.72,629,6.16,17 lb="*"
+           generic @829.72,629,6.16,17
+            text @829.72,629.5,6.16,16 t="*"
+          text @815.74,648,34.12,13 t="Month"
+         generic @912.2,620,146.8,50
+          text #cron-fast:f4 @982.52,629,6.16,17 lb="*"
+           generic @982.52,629,6.16,17
+            text @982.52,629.5,6.16,16 t="*"
+          text @961.34,648,48.53,13 t="Weekday"
+        generic @301,680,758,13
+         image @301,680,13,13 deco
+         text @320,680,739,13 t="Custom schedule (*/15 * * * *)"
+        generic @301,703,758,28
+         button #cron-fast:p0 @301,703,73.82,28 lb="Every 5m" ck=false tab
+          text @309,709,57.82,16 t="Every 5m"
+         button #cron-fast:p1 @380.82,703,57.01,28 lb="Hourly" ck=false tab
+          text @388.82,709,41.01,16 t="Hourly"
+         button #cron-fast:p2 @443.83,703,77.4,28 lb="Daily 9am" ck=false tab
+          text @451.83,709,61.4,16 t="Daily 9am"
+         button #cron-fast:p3 @527.23,703,79.03,28 lb="Weekdays" ck=false tab
+          text @535.23,709,63.03,16 t="Weekdays"
+         button #cron-fast:p4 @612.26,703,60.92,28 lb="Weekly" ck=false tab
+          text @620.26,709,44.92,16 t="Weekly"
+      generic #cron-builder-interval:code @301,743,758,36
+       button #cron-builder-interval:code:header @301,743,758,36 lb="Code" tab
+        image #cron-builder-interval:code:header:chevron @313,754,14,14 deco
+        text @335,753,712,16 t="Code"
+       generic #cron-builder-interval:code:wrap @301,779,758,0

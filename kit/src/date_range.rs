@@ -370,7 +370,7 @@ impl<S: 'static> DateRangePicker<S> {
             shell = shell
                 // At the end, where a picture in a box at the inset would be: as far in as
                 // the calendar's picture at the start.
-                .pad_x(0.0, Inset::of(t).pad(1.0) + size.picture_margin())
+                .pad_x(0.0, Inset::of(t).pad(1.0) + size.picture_margin(t))
                 .child(el().grow(1.0))
                 .child(
                     Tag::new(words(value.len_days()))

@@ -3,7 +3,7 @@
 
 use weft::{BlendMode, Color, Cx, El, Key, el};
 
-use crate::effects::{FxPointer, PointerGet, pointer_zones};
+use crate::effects::{FxPointer, PointerGet, track_pointer};
 use crate::look::snappy;
 
 /// The window a [`Mask`] shows its content through.
@@ -157,6 +157,7 @@ impl<S: 'static> Mask<S> {
                         (1.0, Color::TRANSPARENT),
                     ])
                     .blend(BlendMode::DestinationIn)
+                    .ignore_pointer()
                     .animate(snappy(cx.theme()))
             }
             MaskShape::Linear { angle, from, to } => el()
@@ -174,7 +175,8 @@ impl<S: 'static> Mask<S> {
                         (1.0, Color::TRANSPARENT),
                     ],
                 )
-                .blend(BlendMode::DestinationIn),
+                .blend(BlendMode::DestinationIn)
+                .ignore_pointer(),
         };
         // The content and the window are drawn in a layer of their own (an opacity a hair under
         // one makes it), so that the window takes away from the content alone and not from
@@ -187,7 +189,7 @@ impl<S: 'static> Mask<S> {
             .child(self.content.w(w).h(h))
             .child(window);
         if let Some((_, get)) = self.pointer {
-            out = out.child(pointer_zones(&k, get, None));
+            out = track_pointer(out, get);
         }
         out
     }

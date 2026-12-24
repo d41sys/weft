@@ -387,18 +387,25 @@ impl AvatarGroup {
 
         let mut stack = row().role(Role::Group).label("Team").align(Align::Center);
         let ring_d = self.size + 4.0;
+        // The one under the pointer lifts a few px out of the row, and settles back.
+        let lift = if cx.reduced_motion() { 0.0 } else { 3.0 };
         for (i, (name, initials)) in self.entries.into_iter().take(visible).enumerate() {
-            let mut ring = el()
+            let ring = el()
                 .size(ring_d, ring_d)
                 .shrink(0.0)
                 .radius(ring_d * 0.5)
                 .fill(c.raised)
                 .center()
+                .translate(0.0, -lift)
+                .until_reached(Transition::new(slip_spring()).offset(0.0, lift))
                 .child(Avatar::new(name, initials).size(self.size).build(cx));
+            // The pointer is read on a box that stays put, so a lifted face cannot slide out
+            // from under it.
+            let mut spot = el().size(ring_d, ring_d).shrink(0.0).child(ring);
             if i > 0 {
-                ring = ring.margin_start(overlap);
+                spot = spot.margin_start(overlap);
             }
-            stack = stack.child(ring);
+            stack = stack.child(spot);
         }
         if extra > 0 {
             stack = stack.child(

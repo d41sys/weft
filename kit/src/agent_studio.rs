@@ -230,6 +230,7 @@ impl<S: 'static> PlanAnnotator<S> {
                         row()
                             .grow(1.0)
                             .pad_xy(10.0, 8.0)
+                            .pad_end(8.0)
                             .gap(10.0)
                             .align(Align::Center)
                             .child(

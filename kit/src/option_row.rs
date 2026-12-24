@@ -10,9 +10,11 @@ use weft::{
     row, span, text,
 };
 
+use crate::choice::Tone;
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{
-    Action, Inset, held, hover, hover_selected, overlay_surface, quick, selected_fill,
+    Action, Inset, grow_enter, grow_exit, held, hover, hover_selected, overlay_surface, quick,
+    selected_fill, tone_ink,
 };
 use crate::tag::Tag;
 
@@ -50,7 +52,12 @@ fn words_start(t: &Theme, lead_slot: bool) -> f32 {
 /// its enter and exit, the inset on every side, and as wide as its widest row but never
 /// narrower than [`MENU_MIN_W`].
 pub(crate) fn menu_surface<S>(t: &Theme, el: El<S>) -> El<S> {
-    overlay_surface(t, el).pad(menu_inset(t)).min_w(MENU_MIN_W)
+    overlay_surface(t, el)
+        .transform_origin(0.5, 0.0)
+        .enter(grow_enter(t))
+        .exit(grow_exit(t))
+        .pad(menu_inset(t))
+        .min_w(MENU_MIN_W)
 }
 
 type HoverHandler<S> = Rc<dyn Fn(&mut S, &mut Act, bool)>;
@@ -79,6 +86,7 @@ pub struct OptionRow<S> {
     highlighted: bool,
     selected: bool,
     chosen: bool,
+    quiet: bool,
     indent: f32,
     focusable: bool,
     standalone: bool,
@@ -109,6 +117,7 @@ impl<S: 'static> OptionRow<S> {
             highlighted: false,
             selected: false,
             chosen: false,
+            quiet: false,
             indent: 0.0,
             focusable: false,
             standalone: false,
@@ -147,7 +156,8 @@ impl<S: 'static> OptionRow<S> {
 
     /// The row is a choice that is on (`true`, a check shows before the words) or off. Either
     /// way it keeps the check column, so its words stay where they are when it turns on. Tools
-    /// hear an `Option` as selected or not, a row of any other role as checked or not.
+    /// hear an `Option` as selected or not, a row of any other role as checked or not. An
+    /// `Option` that is on is drawn as the [`OptionRow::chosen`] one.
     pub fn check(mut self, on: bool) -> Self {
         self.check = Some(on);
         self
@@ -223,10 +233,17 @@ impl<S: 'static> OptionRow<S> {
     }
 
     /// The row is the chosen one of its list (the link of the route the app is on, the place a
-    /// list stands on): its words are a step bolder and its picture is in the strong ink, so it
+    /// list stands on): its words are heavier and in the accent's ink, as its picture is, so it
     /// still reads as chosen while the light of the list is on another row.
     pub fn chosen(mut self, on: bool) -> Self {
         self.chosen = on;
+        self
+    }
+
+    /// The words are a step quieter than the chosen row's (a link to where the app is not), so
+    /// which one is chosen shows with no fill at all.
+    pub fn quiet(mut self, on: bool) -> Self {
+        self.quiet = on;
         self
     }
 
@@ -274,6 +291,8 @@ impl<S: 'static> OptionRow<S> {
             c.text_faint
         } else if self.danger {
             c.danger
+        } else if self.quiet {
+            c.text_body
         } else {
             c.text_strong
         };
@@ -358,7 +377,9 @@ impl<S: 'static> OptionRow<S> {
                         .size(LEAD_SLOT - 2.0)
                         .color(if self.danger || self.disabled {
                             ink
-                        } else if lit || self.chosen {
+                        } else if self.chosen {
+                            tone_ink(t, Tone::Accent)
+                        } else if lit {
                             c.text_strong
                         } else {
                             c.text_muted
@@ -381,9 +402,15 @@ impl<S: 'static> OptionRow<S> {
         }
         .font_size(t.text.menu)
         .color(ink)
-        .max_lines(1);
-        let words = if self.chosen {
-            words.weight(t.text.weight.medium)
+        .max_lines(1)
+        .tooltip_when_cut();
+        // The fill of the chosen row goes with the pointer to another row; its words do not
+        // give it up: the accent's ink, heavier, beside quieter rows.
+        let chosen = self.chosen || (self.check == Some(true) && self.role == Role::Option);
+        let words = if chosen && !self.disabled && !self.danger {
+            words
+                .weight(t.text.weight.semibold)
+                .color(tone_ink(t, Tone::Accent))
         } else {
             words
         };

@@ -1,0 +1,625 @@
+# The shop, page and assistant blocks (kit slice `storefront`).
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/library-storefront.weft
+
+size 1100 900
+scale 1
+a11y on
+
+# quote-card
+size 1100 900
+press nav:group:page-sections
+settle
+press nav:/page-sections/quote-card
+settle
+expect page-quote-card w > 500
+snapshot library-quote-card-light
+
+# quote-carousel
+size 1100 900
+press nav:/page-sections/quote-carousel
+settle
+expect page-quote-carousel w > 500
+snapshot library-quote-carousel-light
+press quotes:next
+tick 900
+settle
+expect quote-carousel-note text = "Showing quote 2"
+
+# quote-wall
+size 1100 900
+press nav:/page-sections/quote-wall
+settle
+expect page-quote-wall w > 500
+snapshot library-quote-wall-light
+tick 3000
+
+# review-score
+size 1100 900
+press nav:group:commerce
+settle
+press nav:/commerce/review-score
+settle
+expect page-review-score w > 500
+snapshot library-review-score-light
+press score:row:4
+tick 900
+settle
+expect review-score-note text = "Only 4 star reviews"
+
+# review-card
+size 1100 900
+press nav:/commerce/review-card
+settle
+expect page-review-card w > 500
+snapshot library-review-card-light
+press review-a:helpful
+settle
+expect review-a:helpful label = "Helpful (13)"
+
+# product-card
+size 1100 900
+press nav:/commerce/product-card
+settle
+expect page-product-card w > 500
+snapshot library-product-card-light
+press lamp:save
+tick 900
+settle
+expect product-card-note text = "Saved"
+press lamp:color:1
+tick 900
+settle
+expect product-card-note text = "Colour 2"
+snapshot library-product-card-colour
+hover lamp:open
+tick 900
+settle
+snapshot library-product-card-hover
+dark on
+settle
+snapshot library-product-card-dark
+dark off
+
+# product-gallery
+size 1100 900
+press nav:/commerce/product-gallery
+settle
+expect page-product-gallery w > 500
+snapshot library-product-gallery-light
+press gallery:thumb:1
+settle
+snapshot library-product-gallery-second
+press gallery:stage
+tick 900
+settle
+snapshot library-product-gallery-zoom
+
+# cart-list
+size 1100 900
+press nav:/commerce/cart-list
+settle
+expect page-cart-list w > 500
+snapshot library-cart-list-light
+press cart:line:vase:remove
+tick 900
+settle
+expect cart-list-note text = "Removed vase"
+
+# order-summary
+size 1100 900
+press nav:/commerce/order-summary
+settle
+expect page-order-summary w > 500
+snapshot library-order-summary-light
+
+# plan-card
+size 1100 900
+press nav:/commerce/plan-card
+settle
+expect page-plan-card w > 500
+snapshot library-plan-card-light
+press plan-cycle:1
+tick 900
+settle
+expect plan-card-note text = "Yearly"
+snapshot library-plan-card-yearly
+dark on
+settle
+snapshot library-plan-card-dark
+dark off
+
+# stock-level
+size 1100 900
+press nav:/commerce/stock-level
+settle
+expect page-stock-level w > 500
+snapshot library-stock-level-light
+press stock-take
+press stock-take
+press stock-take
+tick 900
+settle
+expect stock-few:fill w = 0
+
+# payment-card
+size 1100 1100
+press nav:/commerce/payment-card
+settle
+expect page-payment-card w > 500
+snapshot library-payment-card-light
+press pay-card
+tick 900
+settle
+expect payment-card-note text = "Back"
+dark on
+settle
+snapshot library-payment-card-dark
+dark off
+
+# payment-methods
+size 1100 900
+press nav:/commerce/payment-methods
+settle
+expect page-payment-methods w > 500
+snapshot library-payment-methods-light
+press methods:bank:head
+tick 900
+settle
+expect payment-methods-note text = "Paying by bank"
+
+# checkout-steps
+size 1100 900
+press nav:/commerce/checkout-steps
+settle
+expect page-checkout-steps w > 500
+snapshot library-checkout-steps-light
+press to-pay
+tick 900
+settle
+expect checkout-steps-note text = "Step 3"
+snapshot library-checkout-steps-after
+
+# order-tracker
+size 1100 1000
+press nav:/commerce/order-tracker
+settle
+expect page-order-tracker w > 500
+snapshot library-order-tracker-light
+press track-on
+tick 900
+settle
+expect track:check:2 w > 10
+
+# receipt
+size 1100 1000
+press nav:/commerce/receipt
+settle
+expect page-receipt w > 500
+snapshot library-receipt-light
+press print
+tick 120
+snapshot library-receipt-printing
+tick 1500
+settle
+dark on
+settle
+snapshot library-receipt-dark
+dark off
+
+# coupon
+size 1100 900
+press nav:/commerce/coupon
+settle
+expect page-coupon w > 500
+snapshot library-coupon-light
+press spring:copy
+tick 900
+settle
+expect coupon-note text = "Copied SPRING-20"
+
+# gift-card
+size 1100 900
+press nav:/commerce/gift-card
+settle
+expect page-gift-card w > 500
+snapshot library-gift-card-light
+
+# ticket-stub
+size 1100 900
+press nav:/commerce/ticket-stub
+settle
+expect page-ticket-stub w > 500
+snapshot library-ticket-stub-light
+
+# boarding-pass
+size 1100 900
+press nav:/commerce/boarding-pass
+settle
+expect page-boarding-pass w > 500
+snapshot library-boarding-pass-light
+
+# faq-block
+size 1100 900
+press nav:/page-sections/faq-block
+settle
+expect page-faq-block w > 500
+snapshot library-faq-block-light
+press faq:list:seats:header
+tick 900
+settle
+expect faq:list:seats:wrap h > 20
+
+# steps-block
+size 1100 900
+press nav:/page-sections/steps-block
+settle
+expect page-steps-block w > 500
+snapshot library-steps-block-light
+
+# announcement-bar
+size 1100 900
+press nav:/page-sections/announcement-bar
+settle
+expect page-announcement-bar w > 500
+snapshot library-announcement-bar-light
+press news:next
+tick 900
+settle
+expect announcement-bar-note text = "Item 2"
+press news:dismiss
+tick 900
+settle
+expect announcement-bar-note text = "Dismissed"
+snapshot library-announcement-bar-gone
+
+# newsletter-form
+size 1100 900
+press nav:/page-sections/newsletter-form
+settle
+expect page-newsletter-form w > 500
+snapshot library-newsletter-form-light
+press letter:send
+tick 900
+settle
+snapshot library-newsletter-form-refused
+
+# team-grid
+size 1100 900
+press nav:group:people
+settle
+press nav:/people/team-grid
+settle
+expect page-team-grid w > 500
+snapshot library-team-grid-light
+
+# stats-band
+size 1100 900
+press nav:group:figures
+settle
+press nav:/figures/stats-band
+settle
+expect page-stats-band w > 500
+snapshot library-stats-band-light
+
+# metric-grid
+size 1100 900
+press nav:/figures/metric-grid
+settle
+expect page-metric-grid w > 500
+snapshot library-metric-grid-light
+press metrics:orders
+tick 900
+settle
+expect metric-grid-note text = "Chose orders"
+
+# activity-feed
+size 1100 1000
+press nav:group:lists
+settle
+press nav:/lists/activity-feed
+settle
+expect page-activity-feed w > 500
+snapshot library-activity-feed-light
+press feed-add
+tick 900
+settle
+expect activity-feed-note text = "A task was closed"
+
+# onboarding-checklist
+size 1100 900
+press nav:group:app-screens
+settle
+press nav:/app-screens/onboarding-checklist
+settle
+expect page-onboarding-checklist w > 500
+snapshot library-onboarding-checklist-light
+press start:invite:act
+tick 900
+settle
+expect onboarding-checklist-note text = "Did invite"
+snapshot library-onboarding-checklist-after
+
+# profile-header
+size 1100 900
+press nav:/people/profile-header
+settle
+expect page-profile-header w > 500
+snapshot library-profile-header-light
+
+# invite-block
+size 1100 900
+press nav:/people/invite-block
+settle
+expect page-invite-block w > 500
+snapshot library-invite-block-light
+press invite:revoke:sam@example.org
+tick 900
+settle
+expect invite-block-note text = "Revoked sam@example.org"
+
+# answer-actions
+size 1100 900
+press nav:group:chat-ai
+settle
+press nav:/chat-ai/answer-actions
+settle
+expect page-answer-actions w > 500
+snapshot library-answer-actions-light
+press answer:good
+tick 900
+settle
+expect answer-actions-note text = "Rated good"
+
+# source-stack
+size 1100 900
+press nav:/chat-ai/source-stack
+settle
+expect page-source-stack w > 500
+snapshot library-source-stack-light
+press sources:trigger
+tick 900
+settle
+expect source-stack-note text = "Closed"
+snapshot library-source-stack-open
+
+# prompt-suggestions
+size 1100 900
+press nav:/chat-ai/prompt-suggestions
+settle
+expect page-prompt-suggestions w > 500
+snapshot library-prompt-suggestions-light
+press suggest:1
+tick 900
+settle
+expect prompt-suggestions-note text = "Draft a reply"
+
+# agent-steps
+size 1100 900
+press nav:/chat-ai/agent-steps
+settle
+expect page-agent-steps w > 500
+snapshot library-agent-steps-light
+press run:2:retry
+tick 900
+settle
+expect agent-steps-note text = "Checks run again"
+
+# diff-summary
+size 1100 900
+press nav:group:developer
+settle
+press nav:/developer/diff-summary
+settle
+expect page-diff-summary w > 500
+snapshot library-diff-summary-light
+press diff:0
+tick 900
+settle
+expect diff-summary-note text = "Opened file 1"
+
+# approval-card
+size 1100 900
+press nav:/chat-ai/approval-card
+settle
+expect page-approval-card w > 500
+snapshot library-approval-card-light
+press approval:once
+tick 900
+settle
+expect approval-card-note text = "Once"
+
+# Narrow: the parts that fold.
+size 1100 900
+press nav:/page-sections/quote-carousel
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-quote-carousel-narrow
+
+size 1100 900
+press nav:/page-sections/quote-wall
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-quote-wall-narrow
+
+size 1100 900
+press nav:/commerce/review-score
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-review-score-narrow
+
+size 1100 900
+press nav:/commerce/product-card
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-product-card-narrow
+
+size 1100 900
+press nav:/commerce/cart-list
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-cart-list-narrow
+
+size 1100 900
+press nav:/commerce/plan-card
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-plan-card-narrow
+
+size 1100 900
+press nav:/commerce/payment-card
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-payment-card-narrow
+
+size 1100 900
+press nav:/commerce/checkout-steps
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-checkout-steps-narrow
+
+size 1100 900
+press nav:/commerce/order-tracker
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-order-tracker-narrow
+
+size 1100 900
+press nav:/commerce/boarding-pass
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-boarding-pass-narrow
+
+size 1100 900
+press nav:/commerce/ticket-stub
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-ticket-stub-narrow
+
+size 1100 900
+press nav:/page-sections/faq-block
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-faq-block-narrow
+
+size 1100 900
+press nav:/page-sections/steps-block
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-steps-block-narrow
+
+size 1100 900
+press nav:/page-sections/announcement-bar
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-announcement-bar-narrow
+
+size 1100 900
+press nav:/page-sections/newsletter-form
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-newsletter-form-narrow
+
+size 1100 900
+press nav:/people/team-grid
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-team-grid-narrow
+
+size 1100 900
+press nav:/figures/stats-band
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-stats-band-narrow
+
+size 1100 900
+press nav:/figures/metric-grid
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-metric-grid-narrow
+
+size 1100 900
+press nav:/lists/activity-feed
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-activity-feed-narrow
+
+size 1100 900
+press nav:/people/invite-block
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-invite-block-narrow
+
+size 1100 900
+press nav:/people/profile-header
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-profile-header-narrow
+
+size 1100 900
+size 1100 900
+press nav:/chat-ai/agent-steps
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-agent-steps-narrow
+
+size 1100 900
+press nav:/chat-ai/approval-card
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-approval-card-narrow
+
+size 1100 900
+press nav:/developer/diff-summary
+settle
+size 460 1100
+tick 600
+settle
+snapshot library-diff-summary-narrow
+
