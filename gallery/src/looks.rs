@@ -16,46 +16,73 @@ use crate::App;
 use crate::catalog::{ENTRIES, Entry};
 use crate::perf::{page, settle};
 
-/// What breaks a rule and is meant to: the page, the start of the element's key, and why. One
-/// that breaks no rule any more fails the test, so the list holds no stale line.
-const MEANT: &[(&str, &str, &str)] = &[
-    ("annunciator", "annunciator-alarms:ack-", COLUMN),
-    ("tokens", "tokens-parity-tok-", COLUMN),
-    ("boarding-pass", "pass", CUT_OUT),
-    ("coupon", "spring", CUT_OUT),
-    ("ticket-stub", "ticket", CUT_OUT),
+/// The rules at the top of this file.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Rule {
+    Uneven,
+    Faint,
+    Cut,
+}
+use Rule::{Cut, Faint, Uneven};
+
+/// What breaks a rule: the page, the element's key (or the nearest one around it), the rule, and
+/// what is wrong.
+type Fault = (&'static str, String, Rule, String);
+
+/// What breaks a rule and is meant to: the page, the start of the element's key, the one rule it
+/// may break, and why. One that no longer breaks it fails the test, so the list holds no stale
+/// line.
+const MEANT: &[(&str, &str, Rule, &str)] = &[
+    (
+        "annunciator",
+        "annunciator-alarms:ack-lt-310",
+        Uneven,
+        COLUMN,
+    ),
+    (
+        "annunciator",
+        "annunciator-alarms:ack-pt-101",
+        Uneven,
+        COLUMN,
+    ),
+    ("tokens", "tokens-parity-tok-", Uneven, COLUMN),
+    ("boarding-pass", "pass", Faint, CUT_OUT),
+    ("coupon", "spring", Faint, CUT_OUT),
+    ("ticket-stub", "ticket", Faint, CUT_OUT),
     (
         "color-button",
         "color-button-accent",
+        Faint,
         "a swatch as light as the page",
     ),
     (
         "contribution-calendar",
         "contribution-calendar-demo",
+        Faint,
         "a day with nothing in it",
     ),
-    (
-        "order-tracker",
-        "track",
-        "a step to come: its name is beside it, and it takes no press",
-    ),
+    ("order-tracker", "track:dot:", Faint, TO_COME),
+    ("order-tracker", "track-down:dot:", Faint, TO_COME),
     (
         "pull-cord",
         "lamp:cord:0",
+        Faint,
         "the knob of a cord that is drawn",
     ),
     (
         "scroll-timeline",
         "timeline",
+        Faint,
         "a point on the line, not a control",
     ),
-    ("engine-rich", "clamp-", CUTS),
-    ("engine-rich", "end-clamped", CUTS),
-    ("engine-rich", "nowrap", CUTS),
-    ("text", "text-wrap", CUTS),
+    ("engine-rich", "clamp-", Cut, CUTS),
+    ("engine-rich", "end-clamped", Cut, CUTS),
+    ("engine-rich", "nowrap", Cut, CUTS),
+    ("text", "text-wrap", Cut, CUTS),
     (
         "og-card",
         "og-card-size-",
+        Cut,
         "a picture of a card, as a site shows it",
     ),
 ];
@@ -63,6 +90,7 @@ const MEANT: &[(&str, &str, &str)] = &[
 const COLUMN: &str = "a cell of a table: it lines up with the head of its column";
 const CUT_OUT: &str = "the notch of a ticket, not a control";
 const CUTS: &str = "the page shows how a text is cut";
+const TO_COME: &str = "a step to come: its name is beside it, and it takes no press";
 
 /// The most apart two gaps are and still read as one, in px.
 const SAME: f32 = 0.6;
@@ -121,11 +149,7 @@ fn faint(all: &[Look], i: usize) -> Option<String> {
 }
 
 /// Adds what breaks a rule on the page `id` as it shows now.
-fn check(
-    id: &'static str,
-    rt: &mut Runtime<App>,
-    faults: &mut BTreeSet<(&'static str, String, String)>,
-) {
+fn check(id: &'static str, rt: &mut Runtime<App>, faults: &mut BTreeSet<Fault>) {
     let all = rt.looks();
     for i in 0..all.len() {
         if all[i].leaving {
@@ -136,22 +160,24 @@ fn check(
                 .cut
                 .then(|| "its text is cut and nothing says the rest".to_string())
         };
-        for what in [uneven(&all, i), faint(&all, i), cut()]
-            .into_iter()
-            .flatten()
-        {
+        for (rule, what) in [
+            (Uneven, uneven(&all, i)),
+            (Faint, faint(&all, i)),
+            (Cut, cut()),
+        ] {
+            let Some(what) = what else { continue };
             let key = all[i]
                 .key
                 .clone()
                 .or_else(|| around(&all, i).find_map(|l| l.key.clone()))
                 .unwrap_or_default();
-            faults.insert((id, key, what));
+            faults.insert((id, key, rule, what));
         }
     }
 }
 
 /// Checks `entry`'s page at rest, then with each of its popups open.
-fn hold(entry: &'static Entry, faults: &mut BTreeSet<(&'static str, String, String)>) {
+fn hold(entry: &'static Entry, faults: &mut BTreeSet<Fault>) {
     let mut rt = page(entry);
     check(entry.id, &mut rt, faults);
     let own = format!("page-{}", entry.id);
@@ -191,15 +217,15 @@ fn every_component_keeps_the_design_rules() {
         }
     });
     let found = found.into_inner().expect("the faults");
-    let meant = |id: &str, key: &str| {
+    let meant = |(id, key, rule, _): &Fault| {
         MEANT
             .iter()
-            .position(|(page, start, _)| *page == id && key.starts_with(start))
+            .position(|(page, start, may, _)| page == id && may == rule && key.starts_with(start))
     };
     let faults: Vec<String> = found
         .iter()
-        .filter(|(id, key, _)| meant(id, key).is_none())
-        .map(|(id, key, what)| format!("{id}: `{key}`: {what}"))
+        .filter(|fault| meant(fault).is_none())
+        .map(|(id, key, rule, what)| format!("{id}: `{key}`: {rule:?}: {what}"))
         .collect();
     assert!(
         faults.is_empty(),
@@ -207,10 +233,7 @@ fn every_component_keeps_the_design_rules() {
          `MEANT` why it is right:\n{}",
         faults.join("\n")
     );
-    let used: BTreeSet<usize> = found
-        .iter()
-        .filter_map(|(id, key, _)| meant(id, key))
-        .collect();
+    let used: BTreeSet<usize> = found.iter().filter_map(meant).collect();
     let stale: Vec<_> = (0..MEANT.len())
         .filter(|i| !used.contains(i))
         .map(|i| MEANT[i])

@@ -65,7 +65,7 @@ A test that pins a private value (one colour, one constant) is rewritten to asse
 2. The line of an empty tick box stands 3:1 from what it is on.
 3. A text that is cut has a tooltip that says all of it (`El::tooltip_when_cut`).
 
-A new component is held to them by having a page. When the test fails, fix the component. `MEANT` in that file is for what is right as it is, with the reason; a line there that is no longer needed fails the test too. It sees the light theme at 1100 by 900 and the states a page shows; look at the rest yourself.
+A new component is held to them by having a page. When the test fails, fix the component. `MEANT` in that file is for what is right as it is: the element, the one rule it may break, and the reason; a line there that is no longer needed fails the test too. It sees the light theme at 1100 by 900 and the states a page shows; look at the rest yourself.
 
 ## When the gate is already red
 
