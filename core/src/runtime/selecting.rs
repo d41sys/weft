@@ -342,20 +342,12 @@ impl RuntimeCore {
         let len = self.nodes[i].props.text.as_deref().map_or(0, str::len);
         // At an end of its text, the place has the break to the text before or after it next.
         if at == 0 || at >= len {
-            let whole = |j: usize| Item::Text {
-                node: j,
-                lo: 0,
-                hi: self.nodes[j].props.text.as_deref().map_or(0, str::len),
-            };
-            let says = |item: &Item| !self.item_text(item).is_empty();
-            let prev = items.iter().rev().find(|p| says(p));
-            let from = if at == 0 { i } else { i + 1 };
-            let next = (from..=self.subtree_end(row))
-                .filter(|&j| flags.unit[j])
-                .map(whole)
-                .find(says);
+            let mut rest = Vec::new();
+            self.collect(row, &Cut::At(i, at), &Cut::After(row), &flags, &mut rest);
+            let says = |item: &&Item| !self.item_text(item).is_empty();
+            let (prev, next) = (items.iter().rev().find(says), rest.iter().find(says));
             if let (Some(prev), Some(next)) = (prev, next) {
-                start += self.sep(prev, &next).as_str().len();
+                start += self.sep(prev, next).as_str().len();
             }
         }
         Some(RowChars { end, start })
@@ -923,25 +915,35 @@ impl RuntimeCore {
 
     /// The text that is selected outside fields as Cmd+C would copy it. `None` when nothing is.
     pub fn selected_text(&mut self) -> Option<String> {
-        self.ensure_layout();
+        self.build_selected();
         self.selection_string(false)
     }
 
     /// Copies the selection to the clipboard as plain text, as Cmd+C does with no field in
     /// focus. False when nothing is selected.
     pub fn copy_selection(&mut self) -> bool {
-        self.ensure_layout();
+        self.build_selected();
         self.copy_selected(false)
     }
 
     /// Copies the selection to the clipboard as Markdown: the source of the blocks it covers.
     pub fn copy_selection_markdown(&mut self) -> bool {
-        self.ensure_layout();
+        self.build_selected();
         self.copy_selected(true)
     }
 
+    /// Brings the tree up to date for a copy. With something selected, rows that wait to be built
+    /// are: the ones built say what goes between the others (`copy_after`).
+    fn build_selected(&mut self) {
+        self.ensure_layout();
+        if self.rows_pending && self.selection.is_some() {
+            self.finish_rows();
+        }
+    }
+
     /// Copies the selection: as Markdown the text alone; else the text and, beside it, the HTML
-    /// built from the structure it was cut from.
+    /// built from the structure it was cut from. It reads the tree as it is: a handler may ask
+    /// for it in the middle of input.
     pub(super) fn copy_selected(&mut self, markdown: bool) -> bool {
         let Some((items, flags)) = self.selection_items() else {
             return false;
@@ -969,6 +971,17 @@ impl RuntimeCore {
     /// selection is in, else in the window. False when there is none.
     pub fn select_all_content(&mut self) -> bool {
         self.ensure_layout();
+        if self.select_all_built() {
+            return true;
+        }
+        // Rows that wait to be built do not tell whether they can be selected.
+        self.rows_pending && {
+            self.finish_rows();
+            self.select_all_built()
+        }
+    }
+
+    fn select_all_built(&mut self) -> bool {
         let flags = self.flags();
         let focused = self
             .focus
