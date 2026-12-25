@@ -1367,11 +1367,14 @@ impl Anim {
             ),
             finite_or(self.ty.value + dy + self.away_dy.value, 0.0),
         );
-        let s = finite_or(self.away_scale.value, 1.0);
-        let scale = Point::new(
-            finite_or(self.sx.value * s, 1.0).max(0.0),
-            finite_or(self.sy.value * s, 1.0).max(0.0),
-        );
+        let s = finite_or(self.away_scale.value, 1.0).max(0.0);
+        // A spring that overshoots zero does not turn the element over; one that is meant to be
+        // mirrored (`El::scale_xy` with a negative side) is.
+        let side = |c: &Chan| {
+            let v = finite_or(c.value * s, 1.0);
+            if c.target < 0.0 { v } else { v.max(0.0) }
+        };
+        let scale = Point::new(side(&self.sx), side(&self.sy));
         let rot = finite_or(self.rot.value + self.away_turn.value, 0.0);
         let rot_x = finite_or(self.rot_x.value, 0.0);
         let rot_y = finite_or(self.rot_y.value, 0.0);

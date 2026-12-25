@@ -76,6 +76,46 @@ fn a_focus_ring_is_whole_in_a_box_that_clips() {
     }
 }
 
+/// One box turned over, which is drawn in a layer of its own.
+fn turned(_: &Pair, _: &Cx) -> El<Pair> {
+    el().pad(20.0).child(
+        el().key("a")
+            .size(60.0, 30.0)
+            .fill(NEIGHBOUR)
+            .focusable()
+            .focus_ring(RING)
+            .rotate(180.0),
+    )
+}
+
+#[test]
+fn a_focus_ring_is_whole_around_an_element_that_is_turned() {
+    let mut rt = Runtime::new(Pair, turned, (300.0, 120.0), 1.0, false);
+    rt.frame();
+    rt.key_down(&KeyEvent::new("Tab"));
+    rt.advance(1.0);
+    let cmds = &rt.frame().cmds;
+    let layer = cmds
+        .iter()
+        .find_map(|c| match c {
+            Cmd::PushLayer(l) => Some(l.bounds),
+            _ => None,
+        })
+        .expect("the layer of the turned box");
+    let ring = cmds
+        .iter()
+        .find_map(|c| match c {
+            Cmd::Border { rect, colors, .. } if colors.top == RING => Some(*rect),
+            _ => None,
+        })
+        .expect("the ring of the focused element");
+    assert_eq!(
+        layer.union(&ring),
+        layer,
+        "the layer cuts the ring {ring:?} off"
+    );
+}
+
 #[test]
 fn a_focus_ring_is_drawn_over_the_siblings_of_its_element() {
     let mut rt = Runtime::new(Pair, view, (300.0, 100.0), 1.0, false);

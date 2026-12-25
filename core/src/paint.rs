@@ -842,7 +842,7 @@ fn grip(rect: Rect, color: Color, cmds: &mut Vec<Cmd>) {
 }
 /// The area everything the node draws can touch, in its own space: its box, its shadow and
 /// its descendants, each where its own transform and its parent's shift put it.
-fn visual_bounds(nodes: &[Node], i: usize) -> Rect {
+fn visual_bounds(nodes: &[Node], i: usize, ring: Option<usize>) -> Rect {
     let n = &nodes[i];
     let (rect, _) = n.shape();
     let mut r = rect;
@@ -865,6 +865,9 @@ fn visual_bounds(nodes: &[Node], i: usize) -> Rect {
     if let Some(e) = n.props.effect.as_deref() {
         r = r.union(&rect.outset(e.reach));
     }
+    if ring == Some(i) {
+        r = r.union(&rect.outset(RING_OFFSET + RING_WIDTH));
+    }
     if !n.clips() {
         for &c in n
             .children
@@ -876,7 +879,7 @@ fn visual_bounds(nodes: &[Node], i: usize) -> Rect {
                 .anim
                 .as_ref()
                 .map_or(nodes[c].props.blur, |a| a.blur());
-            let b = visual_bounds(nodes, c).outset(3.0 * c_blur);
+            let b = visual_bounds(nodes, c, ring).outset(3.0 * c_blur);
             let (_, xf) = nodes[c].shape();
             let b = if xf.is_identity() { b } else { xf.map_rect(&b) };
             r = r.union(&moved(b, n.shift.0 as f32, n.shift.1 as f32));
@@ -1130,7 +1133,7 @@ fn open(
     if layer {
         cmds.push(Cmd::PushLayer(Layer {
             id: i as u64 + 1,
-            bounds: visual_bounds(nodes, i),
+            bounds: visual_bounds(nodes, i, ctx.ring),
             radii: Radii::ZERO,
             opacity,
             transform: xf,
