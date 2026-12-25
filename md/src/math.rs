@@ -2576,7 +2576,8 @@ fn render_display_inner<S: 'static>(
                 .font_size(t.text.sm.size)
                 .color(t.colors.text_muted)
                 .wrap(false)
-                .shrink(0.0),
+                .shrink(0.0)
+                .unselectable(),
         );
     }
     col()

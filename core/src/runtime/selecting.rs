@@ -391,9 +391,10 @@ impl RuntimeCore {
             .find_map(|&c| self.last_edge(c, flags))
     }
 
-    /// Whether the rows of the list `i` are selectable: it is, or its rows say so.
+    /// Whether the rows of the list `i` are selectable: it is, or there is selectable text in
+    /// the rows that are built.
     fn list_ok(&self, i: usize, flags: &Flags) -> bool {
-        flags.ok[i] || self.nodes[i].children.iter().any(|&c| flags.ok[c])
+        flags.ok[i] || flags.unit[i..=self.subtree_end(i)].contains(&true)
     }
 
     // ---- Cuts ----
@@ -690,7 +691,11 @@ impl RuntimeCore {
             } else {
                 full.len()
             };
-            let piece = full.get(lo..hi.max(lo)).unwrap_or("");
+            let mut piece = full.get(lo..hi.max(lo)).unwrap_or("");
+            if lo > 0 {
+                // From the start of a paragraph: the break before it is not selected.
+                piece = piece.trim_start_matches('\n');
+            }
             if piece.is_empty() {
                 continue;
             }

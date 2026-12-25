@@ -361,7 +361,10 @@ fn line<S>(x: f32, y: f32, w: f32, h: f32, t: &Theme) -> El<S> {
 }
 fn label<S: 'static>(s: &str, x: f32, y: f32, t: &Theme) -> El<S> {
     at(
-        text(s.to_string()).color(t.colors.text_strong).wrap(false),
+        text(s.to_string())
+            .color(t.colors.text_strong)
+            .wrap(false)
+            .unselectable(),
         x,
         y,
     )

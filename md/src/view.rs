@@ -124,10 +124,13 @@ pub(crate) struct Words {
 
 impl Words {
     pub fn of(cx: &weft::Cx) -> Words {
+        Words::new(cx.strings(), cx.formats().clone())
+    }
+
+    pub fn new(strings: &weft::Strings, formats: weft::Formats) -> Words {
         use weft::strings::key;
-        let strings = cx.strings();
         Words {
-            formats: cx.formats().clone(),
+            formats,
             copy: strings.get(key::CODE_COPY).to_string(),
             copy_code: strings.get(key::CODE_COPY_NAME).to_string(),
             code: strings.get(key::CODE).to_string(),
@@ -605,6 +608,17 @@ pub(crate) fn as_body<S: 'static>(e: El<S>, key: &str) -> El<S> {
     e.key(format!("{key}/body")).w(0.0).grow(1.0)
 }
 
+/// What a copy says for the mark of item `i` of a list with `depth` containers around it: `- `,
+/// `1. `, `- [x] `, further in for a list in a list.
+pub(crate) fn item_mark(item: &Item, start: Option<u64>, i: usize, depth: usize) -> String {
+    let inset = "  ".repeat(depth);
+    match (item.task, start) {
+        (Some(done), _) => format!("{inset}- [{}] ", if done { 'x' } else { ' ' }),
+        (None, Some(n)) => format!("{inset}{}. ", n + i as u64),
+        (None, None) => format!("{inset}- "),
+    }
+}
+
 /// One item: its mark and its blocks, `body`.
 fn list_item<S: 'static>(
     item: &Item,
@@ -636,17 +650,11 @@ fn list_item<S: 'static>(
             .text_align(TextAlign::Center)
             .unselectable(),
     };
-    // What a copy says for the mark: `- `, `1. `, `- [x] `, further in for a list in a list.
-    let said = match (item.task, start) {
-        (Some(done), _) => format!("- [{}] ", if done { 'x' } else { ' ' }),
-        (None, Some(n)) => format!("{}. ", n + i as u64),
-        (None, None) => "- ".to_string(),
-    };
     let mut r = row()
         .key(ik)
         .role(Role::ListItem)
         .gap(t.spacing.s2)
-        .copy_prefix(format!("{}{said}", "  ".repeat(cx.depth)))
+        .copy_prefix(item_mark(item, start, i, cx.depth))
         .copy_after(CopySep::Line)
         .child(col().w(width).shrink(0.0).align(Align::Stretch).child(mark))
         .child(body);

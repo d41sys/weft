@@ -20,6 +20,7 @@ use weft::{
 use crate::block::{self, Block, Item, Refs};
 use crate::component::{Component, slugify};
 use crate::highlight::{Highlighter, Lang, Run};
+use crate::plain::plain;
 use crate::repair;
 use crate::reveal::{self, Reveal};
 use crate::style::MdStyle;
@@ -459,6 +460,31 @@ impl<S> Markdown<S> {
     /// The text so far.
     pub fn source(&self) -> &str {
         &self.src
+    }
+
+    /// What a copy of the whole message gives as plain text: its words without the Markdown
+    /// around them, `- ` before an item of a list, a tab between the cells of a table. For the
+    /// `row_text` of a list of messages, so that a message that is not built is copied as one
+    /// that is.
+    ///
+    /// The stand-in of a picture is in the words the message was last drawn with (English before
+    /// that), a picture `on_image` shows has none, and what `on_component` draws is as it is
+    /// written.
+    pub fn plain_text(&self) -> String {
+        let words = self.words.borrow().clone();
+        let words = words.unwrap_or_else(|| {
+            Rc::new(view::Words::new(
+                &weft::Strings::new(),
+                weft::Formats::default(),
+            ))
+        });
+        let shown = |src: &str| {
+            self.opts
+                .on_image
+                .as_ref()
+                .is_some_and(|f| f(src).is_some())
+        };
+        plain(self.blocks().map(|(_, b)| b), &words, &shown)
     }
 
     /// Returns `true` if the document source is empty.
