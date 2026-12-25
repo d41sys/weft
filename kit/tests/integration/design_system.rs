@@ -4796,15 +4796,44 @@ fn banned_names(text: &str) -> Vec<(usize, &'static str)> {
     hits
 }
 
-fn collect_text_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
-    for entry in std::fs::read_dir(dir).expect("read dir") {
-        let path = entry.expect("entry").path();
-        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
-        if path.is_dir() {
-            if !matches!(name, "target" | ".git" | "node_modules") {
-                collect_text_files(&path, out);
-            }
-        } else if matches!(
+/// The paths under `root` that `git ls-files` lists with `args`.
+fn git_files(root: &std::path::Path, args: &[&str]) -> Vec<std::path::PathBuf> {
+    let out = std::process::Command::new("git")
+        .args(["ls-files", "-z"])
+        .args(args)
+        .current_dir(root)
+        .output()
+        .expect("run git");
+    assert!(
+        out.status.success(),
+        "git ls-files: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8(out.stdout)
+        .expect("UTF-8 paths")
+        .split_terminator('\0')
+        .map(|path| root.join(path))
+        .collect()
+}
+
+/// The text files of the workspace: every tracked one, and the new ones git does not ignore.
+/// Untracked files in `docs` and `.overnight` are local notes, not part of the repository.
+fn text_files(root: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let mut files = git_files(root, &[]);
+    files.extend(git_files(
+        root,
+        &[
+            "--others",
+            "--exclude-standard",
+            "--",
+            ":(exclude)docs",
+            ":(exclude).overnight",
+            ":(exclude,glob)**/target/**",
+            ":(exclude,glob)**/node_modules/**",
+        ],
+    ));
+    files.retain(|path| {
+        let text = matches!(
             path.extension().and_then(|s| s.to_str()),
             Some(
                 "rs" | "md"
@@ -4818,22 +4847,21 @@ fn collect_text_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) 
                     | "yaml"
                     | "json"
             )
-        ) {
-            out.push(path);
-        }
-    }
+        );
+        // Git still lists a tracked file whose deletion is not staged.
+        text && path.exists()
+    });
+    files
 }
 
 /// No other design system, docs site or design guide is named in any text file of the
-/// workspace (sources, scripts, goldens, docs and CI files; `target`, `.git` and
-/// `node_modules` aside). The payment and login brand marks and their NOTICE are the one
-/// exception.
+/// workspace ([`text_files`]: sources, scripts, goldens, docs and CI files). The payment and
+/// login brand marks and their NOTICE are the one exception.
 #[test]
 fn no_third_party_brand_names() {
     let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let root = manifest.parent().expect("workspace root");
-    let mut files = Vec::new();
-    collect_text_files(root, &mut files);
+    let files = text_files(root);
     let exempt = manifest.join("src").join("brand_marks");
     let mut found = Vec::new();
     for file in files {
