@@ -73,7 +73,7 @@ impl<S: 'static> WindowTitlebar<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let inset = cx.window().inset;
+        let inset = cx.titlebar_inset();
         let h = self.height.max(inset.height);
         // Symmetric inset so standard 32 px (`ButtonSize::Small`) leading/trailing controls have
         // top == bottom == left/right (e.g. 6 px on a 44 px bar).

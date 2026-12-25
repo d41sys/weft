@@ -1628,12 +1628,20 @@ impl Win {
 
     /// On its title bar, lets the system move the window only while the pointer is over the
     /// scene's own (`El::titlebar`): a press on a tab or a button drawn there is that element's,
-    /// and the window stays where it is. The system decides as the button goes down, before the
-    /// scene hears of it, so this is kept true ahead of the press: as the pointer moves, and as
-    /// a frame changes what is under it. Everywhere else the window is left movable, since the
-    /// system does not bring back an unmovable one when a display goes away.
+    /// and the window stays where it is. The system may act on a press before the scene hears of
+    /// it, so this is kept true ahead of one: as the pointer moves, and as a frame changes what
+    /// is under it. Everywhere else the window is left movable, since the system does not bring
+    /// back an unmovable one when a display goes away.
     fn sync_moving(&mut self) {
         let on = !self.in_title_band() || self.scene.borrow_mut().drag_region_at(self.pointer);
+        // A tab dragged along the bar is not to hand the window over on the way.
+        if on && !self.system_moves && chrome_sys::button_held() {
+            return;
+        }
+        self.let_system_move(on);
+    }
+
+    fn let_system_move(&mut self, on: bool) {
         if on != self.system_moves {
             self.system_moves = on;
             chrome_sys::set_movable(&self.surf.window, on);
@@ -2736,6 +2744,7 @@ impl ApplicationHandler<HostEvent> for Host {
                             win.secondary = true;
                         } else if titlebar {
                             // The system moves the window, and the release never comes.
+                            win.let_system_move(true);
                             if win.surf.window.drag_window().is_ok() {
                                 return;
                             }
@@ -2748,6 +2757,7 @@ impl ApplicationHandler<HostEvent> for Host {
                     ElementState::Released if std::mem::take(&mut win.secondary) => {}
                     ElementState::Released => win.scene.borrow_mut().pointer_up(win.pointer),
                 }
+                win.sync_moving();
                 win.after_person();
             }
             WindowEvent::MouseInput {
