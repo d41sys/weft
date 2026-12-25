@@ -56,8 +56,12 @@ type ModelFn<S> = Rc<dyn Fn(&mut S) -> &mut DiffModel>;
 /// monospace families have, so that the longest line fits the room it is given.
 const CHAR_W: f32 = 0.62;
 
-/// The height of a row that holds a comment, px.
-const NOTE_H: f32 = 76.0;
+/// The height of a row that holds a comment of one line, px: its card (the author over the
+/// words) and the room above and below it.
+fn note_height(t: &Theme) -> f32 {
+    let card = 2.0 * (t.spacing.s3 + 1.0) + t.text.sm.line + t.spacing.s1 + t.text.md.line;
+    (card + 2.0 * t.spacing.s2).ceil()
+}
 
 /// The height of a row of a line, a fold or a hunk's header, px.
 fn row_height(t: &Theme) -> f32 {
@@ -67,12 +71,12 @@ fn row_height(t: &Theme) -> f32 {
 /// The height of every row of `model` as a [`Diff`] draws them (the unchanged stretches folded
 /// away), px: what a diff is given to show all of it.
 pub(crate) fn rows_height(model: &DiffModel, t: &Theme) -> f32 {
-    let row_h = row_height(t);
+    let (row_h, note_h) = (row_height(t), note_height(t));
     model
         .rows
         .iter()
         .map(|r| match r {
-            VRow::Note(_) => NOTE_H,
+            VRow::Note(_) => note_h,
             _ => row_h,
         })
         .sum()
@@ -253,6 +257,7 @@ impl<S: 'static> Diff<S> {
         let (keys, build, copy) = (Rc::clone(&shared), Rc::clone(&shared), Rc::clone(&shared));
         let rows = Rc::clone(&self.rows);
         let est = Rc::clone(&self.rows);
+        let note_h = note_height(t);
         let mut view = list(
             shared.key.clone(),
             rows.len(),
@@ -262,7 +267,7 @@ impl<S: 'static> Diff<S> {
         .role(Role::List)
         .label(self.label)
         .estimate(move |i| match est[i] {
-            VRow::Note(_) => NOTE_H,
+            VRow::Note(_) => note_h,
             _ => row_h,
         })
         .scroll()

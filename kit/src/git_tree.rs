@@ -4,8 +4,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, ColorExt, Cx, El, Family, Key, Path, Point, Rect, Role, col, el,
-    icon, path, row, text,
+    Act, Align, Builtin, Color, ColorExt, Cx, El, Family, Key, Path, Point, Rect, Role, TextAlign,
+    col, el, icon, path, row, text,
 };
 
 use crate::card::{CardStyle, card_frame};
@@ -434,6 +434,18 @@ impl<S: 'static> GitTree<S> {
         let graph_w = (layout.max_lanes as f32 * LANE_W + GRAPH_PAD_X * 2.0).max(40.0);
         let lane_x = |l: usize| GRAPH_PAD_X + (l as f32 + 0.5) * LANE_W;
         let mid_y = row_h * 0.5;
+        // The columns after the message are as wide as the widest of their words, in every row.
+        let widest = |family: Family, words: &dyn Fn(&GitCommit) -> String| {
+            let wide = |c| {
+                let regular = t.text.weight.regular;
+                cx.measure_text(&words(c), t.text.xs.size, regular, family, None)
+                    .width
+            };
+            self.commits.iter().map(wide).fold(0.0, f32::max).ceil()
+        };
+        let sha_w = widest(Family::Mono, &|c| c.sha.chars().take(7).collect());
+        let author_w = widest(Family::default(), &|c| c.author.clone());
+        let time_w = widest(Family::default(), &|c| c.time.clone());
 
         let mut list = col().w_full().hover_group();
         for (i, (commit, rl)) in self.commits.iter().zip(&layout.rows).enumerate() {
@@ -522,9 +534,11 @@ impl<S: 'static> GitTree<S> {
             graph_cell = graph_cell.child(dot_el);
 
             let short_sha: String = commit.sha.chars().take(7).collect();
+            // Cut off where the columns after it start, when the branches alone fill it.
             let mut title_row = row()
                 .grow(1.0)
                 .min_w(0.0)
+                .clip()
                 .align(Align::Center)
                 .gap(t.spacing.s2);
             for r in &commit.refs {
@@ -563,6 +577,7 @@ impl<S: 'static> GitTree<S> {
                 .gap(t.spacing.s3)
                 .child(
                     text(short_sha.clone())
+                        .w(sha_w)
                         .family(Family::Mono)
                         .font_size(t.text.xs.size)
                         .color(c.accent)
@@ -570,12 +585,15 @@ impl<S: 'static> GitTree<S> {
                 )
                 .child(
                     text(commit.author.clone())
+                        .w(author_w)
                         .font_size(t.text.xs.size)
                         .color(c.text_muted)
                         .wrap(false),
                 )
                 .child(
                     text(commit.time.clone())
+                        .w(time_w)
+                        .text_align(TextAlign::End)
                         .font_size(t.text.xs.size)
                         .color(c.text_muted)
                         .wrap(false),

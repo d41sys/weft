@@ -258,7 +258,8 @@ impl<S: 'static> HeaderMenu<S> {
         }
         let f = Rc::clone(&follow);
         let nav = nav.on_navigate(move |s, a, href| f(s, a, href)).build(cx);
-        let mut body = weft::col().w_full().gap(t.spacing.s3).child(nav);
+        // Grown to the panel, which is as wide as the header, so the light of a row spans it.
+        let mut body = weft::col().grow(1.0).gap(t.spacing.s3).child(nav);
         if let Some(foot) = self.footer {
             body = body.child(foot);
         }

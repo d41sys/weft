@@ -20,12 +20,12 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, Press, Pressing, disclosure_chevron, held, hover, pressable, quick,
+    Action, Handler, Press, Pressing, disclosure_chevron, held, hover, pressable, quick, scaled,
     tone_color, tone_tint,
 };
 use crate::segment_track::{Segment, SegmentTrack};
 
-/// The height of one line of code, px.
+/// The height of one line of code at the default text size, px.
 const LINE_H: f32 = 20.0;
 
 /// Inclusive 1-based line range selection (`start..=end`) for [`CodeBlock`] /
@@ -201,7 +201,7 @@ impl<S: 'static> LineNumberGutter<S> {
             let mut cell = row()
                 .key(format!("{}:l:{num}", self.key))
                 .w_full()
-                .h(LINE_H)
+                .h(scaled(t, LINE_H))
                 .align(Align::Center)
                 .pad_xy(8.0, 0.0)
                 .fill(if selected {
@@ -558,7 +558,7 @@ impl<S: 'static> CodeBlock<S> {
             let mut line = row()
                 .key(format!("{k}:line:{num}"))
                 .w_full()
-                .h(LINE_H)
+                .h(scaled(t, LINE_H))
                 .align(Align::Center)
                 .pad_xy(if show_prefix { 8.0 } else { 12.0 }, 0.0)
                 .gap(6.0)
@@ -697,7 +697,8 @@ impl<S: 'static> CodeBlock<S> {
             .gap(8.0)
             .pad_edges(weft::Edges {
                 top: 0.0,
-                right: 4.0,
+                // A copy button sits one inset in; words keep as far from the edge as the icon.
+                right: if self.copy.is_some() { 4.0 } else { 10.0 },
                 bottom: 0.0,
                 left: 10.0,
             })
