@@ -277,7 +277,7 @@ impl RuntimeCore {
                     )
             }
             None => match command {
-                EditCommand::Copy => self.copy_selected(false),
+                EditCommand::Copy => self.copy_selection(),
                 EditCommand::SelectAll => self.select_all_content(),
                 EditCommand::Paste => self.paste_outside_fields(None),
                 _ => false,

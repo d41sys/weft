@@ -31,6 +31,61 @@ impl Ui {
     }
 }
 
+/// A list in the rows of a list has its rows from the first frame and they follow the state, as
+/// those of any other list do: the outer rows and the inner are built again together.
+#[test]
+fn a_list_in_a_row_of_a_list_is_built_and_built_again_with_it() {
+    fn nested(s: &Ui, _: &Cx) -> El<Ui> {
+        let rows = list(
+            "outer",
+            s.count,
+            |i| format!("o{i}"),
+            |s: &Ui, _: &Cx, i| {
+                let last = i + 1 == s.count;
+                let inner = last.then(|| {
+                    list(
+                        "inner",
+                        4 + s.word as usize,
+                        |k| format!("i{k}"),
+                        |s: &Ui, _: &Cx, k| {
+                            col()
+                                .h(20.0)
+                                .child(text(format!("inner {k} {}", s.word)).key(format!("t{k}")))
+                        },
+                    )
+                    .h(80.0)
+                    .scroll_y()
+                    .selectable()
+                });
+                col().min_h(40.0).children(inner)
+            },
+        )
+        .estimate(|_| 44.0);
+        col().child(
+            col()
+                .key("sc")
+                .size(300.0, 400.0)
+                .scroll_y()
+                .stick_to_end()
+                .child(rows),
+        )
+    }
+    for count in [1, 5, 30, 200] {
+        let mut rt = Runtime::new(Ui::new(count), nested, (300.0, 400.0), 1.0, false);
+        assert!(rt.select_all_content(), "{count} rows");
+        let all = |word: u32| {
+            let lines: Vec<String> = (0..4).map(|k| format!("inner {k} {word}")).collect();
+            lines.join("\n\n")
+        };
+        assert_eq!(rt.selected_text(), Some(all(0)), "{count} rows");
+        rt.update(|s, _| s.word = 1);
+        rt.frame();
+        let got = rt.selected_text().unwrap_or_default();
+        assert_eq!(got, all(1), "{count} rows");
+        assert!(rt.rect_of("t4").is_some(), "{count} rows");
+    }
+}
+
 /// Between 20 and 60 px, 40 on average.
 fn height(id: i64) -> f32 {
     20.0 + id.rem_euclid(5) as f32 * 10.0

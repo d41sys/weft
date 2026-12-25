@@ -7,12 +7,13 @@ use crate::common;
 use std::rc::Rc;
 
 use common::{has, key, node};
-use weft::{Cx, El, KeyEvent, Runtime, col};
+use weft::{Cx, El, KeyEvent, Mods, Runtime, col};
 use weft_kit::{
     AgentBody, AgentChat, AgentChatWords, AgentContext, AgentOption, AgentSession, AgentTool,
-    Approval, ApprovalChoice, ContextWords, Outgoing, ServerState, SessionSummary, Suggestion,
-    ToolCall, ToolCallWords, ToolDetail, ToolServer, ToolStatus, TurnStatus,
+    Approval, ApprovalChoice, ContextWords, DiffModel, Outgoing, ServerState, SessionSummary,
+    Suggestion, ToolCall, ToolCallWords, ToolDetail, ToolServer, ToolStatus, TurnStatus,
 };
+use weft_md::Markdown;
 
 struct App {
     chat: AgentSession<App>,
@@ -801,4 +802,271 @@ fn under_reduced_motion_a_running_status_holds_still() {
     settle(&mut rt);
     assert!(rt.rect_of("chat:status:arc").is_some());
     assert!(rt.is_animating(), "with motion back, the arc turns again");
+}
+
+/// Presses on the start of the text `from` (or its end), moves to that of `to` and lets go.
+fn drag(rt: &mut Runtime<App>, from: (&str, bool), to: (&str, bool)) {
+    let mut at = |(key, end): (&str, bool)| {
+        let r = common::rect(rt, key);
+        // The middle of the first line of the text, or of its last.
+        if end {
+            (r.right() - 0.5, r.bottom() - 8.0)
+        } else {
+            (r.x + 0.5, r.y + 8.0)
+        }
+    };
+    let (a, b) = (at(from), at(to));
+    rt.pointer_down(a.0, a.1);
+    rt.pointer_move(b.0, b.1);
+    rt.pointer_up(b.0, b.1);
+    rt.frame();
+}
+
+/// An answer is selected as a message of the person is, while it streams in too, and what can be
+/// pressed in it still answers.
+#[test]
+fn an_answer_is_selected_and_copied_and_its_link_and_code_still_answer() {
+    let mut chat = AgentSession::new();
+    chat.user("q", &message("How?"));
+    chat.push(
+        "a",
+        AgentBody::Reply {
+            text: Box::new(Markdown::new().key("a:md").open_links()),
+            streaming: true,
+        },
+    );
+    chat.stream(
+        "a",
+        "The **first** paragraph.\n\nThe second one.\n\n[docs](https://example.org/a)\n\n```sh\ncargo test\n```\n\nIt goes",
+    );
+    let mut rt = app(chat);
+    drag(&mut rt, ("a:md/b1", false), ("a:md/b2", true));
+    assert!(rt.key_down(&KeyEvent::new("c").cmd()));
+    let both = "The first paragraph.\n\nThe second one.";
+    assert_eq!(rt.clipboard().as_deref(), Some(both));
+
+    // More of the answer comes: the selection stays on its words, and the new ones join one.
+    rt.update(|s, _| s.chat.stream("a", " on and on."));
+    settle(&mut rt);
+    assert_eq!(rt.selected_text().as_deref(), Some(both));
+    drag(&mut rt, ("a:md/b4/code", false), ("a:md/b5", true));
+    assert_eq!(
+        rt.selected_text().as_deref(),
+        Some("cargo test\n\nIt goes on and on.")
+    );
+
+    assert!(rt.press_key("a:md/b4/copy"));
+    assert_eq!(rt.clipboard().as_deref(), Some("cargo test"));
+    let link = common::rect(&mut rt, "a:md/b3");
+    rt.press_at(link.x + 8.0, link.y + 8.0);
+    assert_eq!(rt.opened_urls(), ["https://example.org/a"]);
+}
+
+/// A selection over messages that have scrolled away has all of their words, as they show.
+#[test]
+fn a_selection_over_messages_that_are_not_built_copies_all_of_them() {
+    let answer = "Intro **words**.\n\nThen a list:\n\n- one\n- two";
+    let said = "Intro words.\n\nThen a list:\n\n- one\n- two";
+    let mut chat = AgentSession::new();
+    for i in 0..40 {
+        chat.user(format!("q{i}"), &message(&format!("Question {i}")));
+        chat.push(
+            format!("t{i}"),
+            AgentBody::Thinking {
+                summary: "Thought".into(),
+                text: "Aside".into(),
+                running: false,
+                open: false,
+            },
+        );
+        chat.begin_reply(format!("a{i}"));
+        chat.stream(&format!("a{i}"), answer);
+        chat.finish_reply(&format!("a{i}"));
+    }
+    let mut rt = app(chat);
+    let all: Vec<String> = (0..40).map(|i| format!("Question {i}\n\n{said}")).collect();
+
+    // Everything, with the first messages not built.
+    assert!(rt.rect_of("chat:e:q0").is_none());
+    assert!(rt.select_all_content());
+    assert_eq!(rt.selected_text(), Some(all.join("\n\n")));
+
+    // From the second paragraph of the first answer, which then leaves the view.
+    rt.scroll_by("chat:scroll", 0.0, -1e6);
+    settle(&mut rt);
+    let from = common::rect(&mut rt, "a0:md/b2");
+    rt.press_at(from.x + 0.5, from.y + 8.0);
+    rt.scroll_by("chat:scroll", 0.0, 1e6);
+    settle(&mut rt);
+    assert!(rt.rect_of("a0:md").is_none());
+    let to = common::rect(&mut rt, "a39:md/b1");
+    let shift = Mods {
+        shift: true,
+        ..Mods::default()
+    };
+    rt.press_at_with(to.right() - 0.5, to.y + 8.0, 1, shift);
+    let want = format!(
+        "Then a list:\n\n- one\n- two\n\n{}\n\nQuestion 39\n\nIntro words.",
+        all[1..39].join("\n\n")
+    );
+    assert_eq!(rt.selected_text(), Some(want));
+}
+
+/// Cmd+A takes all of the messages whatever is around them: an agent at work has a tool call, a
+/// thought or an answer with no words yet at the end, and its tool calls may fill the view.
+#[test]
+fn all_of_a_chat_is_selected_with_entries_of_no_words_at_its_ends_and_in_all_of_the_view() {
+    type Body = fn() -> AgentBody<App>;
+    let thinking: Body = || AgentBody::Thinking {
+        summary: "Thinking".into(),
+        text: "Aside".into(),
+        running: true,
+        open: true,
+    };
+    let tool: Body = || {
+        AgentBody::Tool(Box::new(ToolCall::new(
+            "Ran",
+            "make test",
+            ToolDetail::Shell {
+                command: "make test".into(),
+                output: "ok".into(),
+                exit: Some(0),
+            },
+        )))
+    };
+    let error: Body = || AgentBody::Error {
+        message: "Lost the connection".into(),
+    };
+    let plan: Body = || AgentBody::Plan { steps: Vec::new() };
+    let answer: Body = || AgentBody::Reply {
+        text: Box::new(Markdown::new()),
+        streaming: true,
+    };
+    for turns in [1, 20] {
+        for (k, body) in [thinking, tool, error, plan, answer].iter().enumerate() {
+            for around in [1, 60] {
+                let mut chat = AgentSession::new();
+                for i in 0..around {
+                    chat.push(format!("before{i}"), body());
+                }
+                let mut want = Vec::new();
+                for i in 0..turns {
+                    chat.user(format!("q{i}"), &message(&format!("Question {i}")));
+                    chat.begin_reply(format!("a{i}"));
+                    chat.stream(&format!("a{i}"), "Some **words**.");
+                    chat.finish_reply(&format!("a{i}"));
+                    want.push(format!("Question {i}\n\nSome words."));
+                }
+                for i in 0..around {
+                    chat.push(format!("after{i}"), body());
+                }
+                let mut rt = app(chat);
+                let case = format!("body {k}, {turns} turns, {around} around");
+                assert!(rt.select_all_content(), "{case}");
+                assert_eq!(rt.selected_text(), Some(want.join("\n\n")), "{case}");
+            }
+        }
+    }
+}
+
+/// An edit that is open when its session is first shown has its diff, and a selection over it has
+/// the diff's lines whether the edit is in the view or has scrolled away.
+#[test]
+fn an_open_diff_is_copied_with_the_messages_around_it_in_and_out_of_view() {
+    let old: String = (0..60).map(|i| format!("line {i}\n")).collect();
+    let new = old.replace("line 30\n", "line thirty\n\n");
+    let lines = "line 27\nline 28\nline 29\nline 30\nline thirty\n \nline 31\nline 32\nline 33";
+    for (before, after) in [(1, 0), (1, 40), (30, 0), (30, 40)] {
+        let mut chat = AgentSession::new();
+        let mut want = Vec::new();
+        for i in 0..before {
+            chat.user(format!("b{i}"), &message(&format!("Before {i}")));
+            want.push(format!("Before {i}"));
+        }
+        for (id, open) in [("open", true), ("closed", false)] {
+            let mut call = ToolCall::new(
+                "Edited",
+                "a.txt",
+                ToolDetail::Edit {
+                    path: "a.txt".into(),
+                    diff: DiffModel::new(&old, &new),
+                },
+            );
+            call.open = open;
+            chat.push(id, AgentBody::Tool(Box::new(call)));
+        }
+        want.push(lines.into());
+        for i in 0..after {
+            chat.user(format!("a{i}"), &message(&format!("After {i}")));
+            want.push(format!("After {i}"));
+        }
+        let mut rt = app(chat);
+        let case = format!("{before} before, {after} after");
+        assert!(rt.select_all_content(), "{case}");
+        assert_eq!(rt.selected_text(), Some(want.join("\n\n")), "{case}");
+        for to in [-1e6, 700.0, 1e6] {
+            rt.scroll_by("chat:scroll", 0.0, to);
+            settle(&mut rt);
+            assert_eq!(rt.selected_text(), Some(want.join("\n\n")), "{case} {to}");
+        }
+        // At once after a long way, while the rows there wait to be built.
+        rt.clear_selection();
+        rt.set_row_budget(1);
+        rt.scroll_by("chat:scroll", 0.0, -1e6);
+        assert!(rt.select_all_content(), "{case}");
+        assert_eq!(
+            rt.selected_text(),
+            Some(want.join("\n\n")),
+            "{case} at once"
+        );
+    }
+}
+
+/// Wherever in a message a selection begins, its copy is the same once the message has scrolled
+/// away: the line breaks that are selected stay, and the break before a paragraph is not one.
+#[test]
+fn a_copy_is_the_same_after_the_message_it_begins_in_has_left_the_view() {
+    let mut chat = AgentSession::new();
+    chat.user("q", &message("first line\nsecond line\n\nfourth line"));
+    chat.begin_reply("a");
+    chat.stream("a", "Intro **words**.\n\n- one\n- two\n\nLast.");
+    chat.finish_reply("a");
+    for i in 0..40 {
+        chat.user(format!("q{i}"), &message(&format!("Question {i}")));
+    }
+    let mut rt = app(chat);
+    let shift = Mods {
+        shift: true,
+        ..Mods::default()
+    };
+    let mut starts = std::collections::BTreeSet::new();
+    for row in ["chat:e:q", "chat:e:a"] {
+        rt.scroll_by("chat:scroll", 0.0, -1e6);
+        settle(&mut rt);
+        let r = common::rect(&mut rt, row);
+        let mut y = r.y + 2.0;
+        while y < r.bottom() {
+            for x in [12.5, 20.0, 40.0, 60.0, r.w - 14.0] {
+                rt.scroll_by("chat:scroll", 0.0, -1e6);
+                settle(&mut rt);
+                rt.clear_selection();
+                rt.press_at(r.x + x, y);
+                let to = common::rect(&mut rt, "chat:e:q0");
+                rt.press_at_with(to.x + 40.0, to.y + to.h / 2.0, 1, shift);
+                let Some(built) = rt.selected_text() else {
+                    continue;
+                };
+                rt.scroll_by("chat:scroll", 0.0, 1e6);
+                settle(&mut rt);
+                assert!(rt.rect_of(row).is_none());
+                assert_eq!(rt.selected_text().as_ref(), Some(&built), "{row} {x} {y}");
+                starts.insert(built);
+            }
+            y += 7.0;
+        }
+    }
+    let begins = |s: &str| starts.iter().any(|t| t.starts_with(s));
+    assert!(begins("\nsecond line"), "{starts:?}");
+    assert!(begins("- one\n- two\n\nLast."), "{starts:?}");
+    assert!(begins("Last."), "{starts:?}");
 }

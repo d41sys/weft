@@ -42,6 +42,7 @@ mod doc;
 pub mod highlight;
 mod html;
 pub mod math;
+mod plain;
 mod repair;
 mod reveal;
 mod style;

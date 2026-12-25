@@ -150,9 +150,20 @@ pub(crate) struct Seg {
 pub(crate) struct Pos {
     pub path: Vec<Seg>,
     pub offset: usize,
-    /// Graphemes of the row's copied text before this place, when it is in a row of a list: what
-    /// is copied of a row that is not built when it ends or begins a selection.
-    pub chars: Option<usize>,
+    /// Where this is in the row's copied text, when it is in a row of a list: what is copied of a
+    /// row that is not built when it ends or begins a selection.
+    pub chars: Option<RowChars>,
+}
+
+/// A place in the copied text of a row, in graphemes. The break between two paragraphs is in no
+/// element: a selection that ends at the place has none of the break after it, and one that
+/// begins there has none of the break before it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct RowChars {
+    /// Where a selection that ends at the place stops.
+    pub end: usize,
+    /// Where a selection that begins at the place starts: past the break, when one is next.
+    pub start: usize,
 }
 
 impl Pos {

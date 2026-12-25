@@ -13,7 +13,8 @@ use crate::block::{Cell, MAX_TABLE_CELLS, Table};
 use crate::style::TableRules;
 use crate::view::{Ctx, align_of, runs_el};
 
-fn grid_dims(tb: &Table) -> (usize, usize) {
+/// How many columns and rows (without the header's) of a table are drawn.
+pub(crate) fn grid_dims(tb: &Table) -> (usize, usize) {
     let max_row_len = tb.rows.iter().map(Vec::len).max().unwrap_or(0);
     let columns = tb
         .aligns

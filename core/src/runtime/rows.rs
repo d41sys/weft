@@ -393,18 +393,58 @@ impl RuntimeCore {
         let force = std::mem::take(&mut self.rows_force);
         let redo = std::mem::take(&mut self.rows_redo);
         self.rows_wanted = false;
-        let lists: Vec<usize> = (0..self.nodes.len())
-            .filter(|&i| self.nodes[i].list.is_some())
+        let mut lists: Vec<NodeId> = self
+            .nodes
+            .iter()
+            .filter(|n| n.list.is_some())
+            .map(|n| n.id)
             .collect();
         // A list that is gone takes what its rows asked with it.
-        let alive: HashSet<NodeId> = lists.iter().map(|&li| self.nodes[li].id).collect();
+        let alive: HashSet<NodeId> = lists.iter().copied().collect();
         self.row_asks.retain(|a| alive.contains(&a.list));
+        // A round for each level of lists in the rows of lists.
+        let mut built = false;
+        while !lists.is_empty() {
+            let (some, inside) = self.sync_rows_of(&lists, force, &redo);
+            built |= some;
+            lists = inside;
+        }
+        self.rows_pending = self.any_placeholders();
+        built
+    }
+
+    /// One round of `sync_rows`, for `lists`. Returns whether rows were built, and the lists that
+    /// are in a row of one whose rows were: they are for the next round, with what their row, now
+    /// built again, says of them.
+    fn sync_rows_of(
+        &mut self,
+        lists: &[NodeId],
+        force: bool,
+        redo: &HashSet<(NodeId, usize)>,
+    ) -> (bool, Vec<NodeId>) {
         let mut allow = self.row_budget.allowance(self.stats.texts_shaped);
-        let mut plans = Vec::new();
-        for li in lists {
+        let mut plans: Vec<(ListSpec, Plan, bool, HashSet<usize>)> = Vec::new();
+        let mut inside = Vec::new();
+        let wanted: HashSet<NodeId> = lists.iter().copied().collect();
+        for li in 0..self.nodes.len() {
+            if !wanted.contains(&self.nodes[li].id) {
+                continue;
+            }
             let Some(spec) = self.nodes[li].props.list.clone() else {
                 continue;
             };
+            let mut above = self.nodes[li].parent;
+            while let Some(p) = above
+                && !plans
+                    .iter()
+                    .any(|(_, plan, ..)| plan.id == self.nodes[p].id)
+            {
+                above = self.nodes[p].parent;
+            }
+            if above.is_some() {
+                inside.push(self.nodes[li].id);
+                continue;
+            }
             let moved = self.sync_structure(li, &spec);
             let all = force || moved;
             // The rows a step of their own asks to build again; the list's other rows stay.
@@ -419,8 +459,7 @@ impl RuntimeCore {
             }
         }
         if plans.is_empty() {
-            self.rows_pending = self.any_placeholders();
-            return false;
+            return (false, inside);
         }
 
         view_cx!(self, cx, _drag);
@@ -600,8 +639,7 @@ impl RuntimeCore {
             st.placeholders = holder;
             st.first_key = first_key;
         }
-        self.rows_pending = self.any_placeholders();
-        true
+        (true, inside)
     }
 
     /// Takes the heights of the rows of the list `li` from the layout. True when the length of

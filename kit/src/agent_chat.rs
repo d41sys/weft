@@ -19,8 +19,8 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cross, Cx, El, Family, Icon, Justify, Key, Placement, Popup, Role,
-    Side, col, el, icon, list, overlay, row, text, wrap_row,
+    Act, Align, Builtin, Color, CopySep, Cross, Cx, El, Family, Icon, Justify, Key, Placement,
+    Popup, Role, Side, col, el, icon, list, overlay, row, text, wrap_row,
 };
 use weft_md::Markdown;
 
@@ -1593,6 +1593,15 @@ impl<S: 'static> AgentChat<S> {
         .busy(session.status.is_some())
         .a11y_items(count, Some)
         .estimate(|_| 44.0)
+        // The rows whose words can be selected, as `entry_row` has them.
+        .row_text(
+            move |s: &S, i| match read(s).entries.get(i).map(|e| &e.body) {
+                Some(AgentBody::User { text, .. }) => text.clone(),
+                Some(AgentBody::Reply { text, .. }) => text.plain_text(),
+                Some(AgentBody::Tool(call)) => call.copied(),
+                _ => String::new(),
+            },
+        )
         .w_full()
         .max_w(READABLE);
         let scroll_key = format!("{key}:scroll");
@@ -2202,7 +2211,8 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
     // `:e:` keeps the app's ids apart from the chat's own keys (`:status`, `:log`, …).
     let ek = format!("{}:e:{}", rows.key, entry.id);
     let write = rows.write;
-    let wrap = col().w_full();
+    // A copy has a blank line between two entries, whatever the last text of the first one asks.
+    let wrap = col().w_full().copy_after(CopySep::Blank);
     match &entry.body {
         AgentBody::User {
             text: words,
@@ -2256,7 +2266,7 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
                 .busy(*streaming)
                 .w_full()
                 .pad_xy(t.spacing.s3, t.spacing.s2)
-                .child(md.view(cx));
+                .child(md.view(cx).selectable());
             if !*streaming && (rows.on_copy_reply.is_some() || rows.on_regenerate.is_some()) {
                 let mut bar = row().gap(t.spacing.s1).pad_edges(weft::Edges {
                     top: t.spacing.s1,

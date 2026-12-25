@@ -72,6 +72,28 @@ fn a_copy_of_code_is_the_code_as_written_without_the_label_or_the_button() {
     );
 }
 
+/// `Markdown::plain_text` stands for a message that is not built, so it is what a copy of the
+/// built one gives, for every kind of block.
+#[test]
+fn the_plain_text_of_a_message_is_what_a_copy_of_all_of_it_gives() {
+    for text in [
+        "# Title\n\nSome *words*, `code`, $x^2$, a [link](https://example.com)[^1]\nand  \nlines.\n\n[^1]: The note.\n\n    More of it.",
+        "- one\n- two\n\n  again\n\n  - deep\n    1. deeper\n- - in one line\n-\n- [x] done\n- [ ] not yet\n\n7. seven\n8. eight\n\nAfter",
+        "> quoted\n>\n> - in a quote\n>\n> last\n\n> [!NOTE]\n> A note.\n>\n> | a | b |\n> |---|---|\n> | 1 | 2 |\n\nAfter",
+        "- item\n\n  | a | b | c |\n  |---|---|---|\n  | 1 |  | 3 |\n  | 4 | 5 |  |\n  |  |  | 6 |\n\n  ```sh\n  ls\n\n  pwd\n  ```\n- next",
+        "| a | b |\n|---|---|\n| `1` | |\n\nAfter\n\n```\n```\n\n---\n\n<div>\nraw\n</div>\n\nEnd",
+        "![a cat](cat.png)\n\nWith ![](b.png) in it\n\n$$x^2 \\tag{1}$$\n\nEnd",
+        "```mermaid\npie title Pets\n\"Dogs\" : 3\n\"Cats\" : 1\n```\n\n```mermaid\ngraph TD\nA-->B\n```\n\nEnd",
+        "An open **bold\n\n```rust\nfn open() {",
+        "One.\n\n| not | yet",
+    ] {
+        let mut md: Markdown<Page> = Markdown::new();
+        md.set(text);
+        let before = md.plain_text();
+        assert_eq!(before, all_text(text), "{text}");
+    }
+}
+
 #[test]
 fn a_copy_of_a_link_is_its_text_not_its_address() {
     assert_eq!(

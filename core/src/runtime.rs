@@ -2152,7 +2152,7 @@ impl RuntimeCore {
         }
         if ev.mods.cmd && !ev.mods.ctrl && !ev.mods.alt && !ev.mods.shift {
             match ev.key.to_ascii_lowercase().as_str() {
-                "c" => return self.copy_selected(false),
+                "c" => return self.copy_selection(),
                 "a" => return self.select_all_content(),
                 "v" if self.focused_field().is_none() => return self.paste_outside_fields(None),
                 _ => {}

@@ -435,6 +435,25 @@ fn cmd_a_in_a_long_list_selects_the_first_row_to_the_last_even_though_they_are_n
     assert_eq!(rt.selected_text().unwrap(), lines(0, 4999));
 }
 
+/// The words of a list may be there for `find` alone: its rows show them and are not selectable.
+#[test]
+fn cmd_a_leaves_a_list_that_is_not_selectable_alone_though_it_has_row_text() {
+    fn plain(s: &Ui, _: &Cx) -> El<Ui> {
+        col().key("sc").w(360.0).h(380.0).scroll_y().child(
+            list(
+                "l",
+                s.count,
+                |i| format!("r{i}"),
+                |_: &Ui, _: &Cx, i| row().h(30.0).child(text(row_says(i))),
+            )
+            .row_text(|_: &Ui, i| row_says(i)),
+        )
+    }
+    let mut rt = Runtime::new(Ui { count: 5000 }, plain, (400.0, 400.0), 1.0, false);
+    assert!(!rt.select_all_content());
+    assert_eq!(rt.selected_text(), None);
+}
+
 #[test]
 fn dragging_below_the_scroller_scrolls_it_on_the_clock_and_extends_the_selection() {
     let mut rt = long();
