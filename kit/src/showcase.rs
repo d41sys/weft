@@ -243,7 +243,10 @@ impl<S: 'static> Carousel<S> {
                     Some(_) => Travel::between(self.previous, current),
                     None => Travel::Forward,
                 };
-                slide = switch_in(slide_key, travel, t, slide);
+                slide = switch_in(slide_key, travel, t, slide)
+                    .w_full()
+                    .h_full()
+                    .center();
             }
             row()
                 .w_full()
@@ -274,7 +277,9 @@ impl<S: 'static> Carousel<S> {
                 && !on
             {
                 let cb = Rc::clone(cb);
-                d = d.on_press_with(move |s, a| cb(s, a, i));
+                d = d
+                    .hover_fill(c.text_muted)
+                    .on_press_with(move |s, a| cb(s, a, i));
             }
             dots = dots.child(pressable(t, d, false));
         }

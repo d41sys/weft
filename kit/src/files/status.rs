@@ -143,8 +143,9 @@ impl<S: 'static> NotificationBell<S> {
                 row()
                     .key(format!("{k}:count"))
                     .absolute()
-                    .top(side * 0.06)
-                    .end(side * 0.02)
+                    // Over the bell's shoulder: most of the bell stays in sight.
+                    .top(side * -0.02)
+                    .end(side * -0.08)
                     .h(h)
                     .min_w(h)
                     .pad_xy(4.0, 0.0)

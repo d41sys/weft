@@ -11,7 +11,7 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Cx, El, Icon, ImageFit, Key, KeyEvent, Nav, Picture, Role, col, image, row,
+    Act, Align, Cx, Edges, El, Icon, ImageFit, Key, KeyEvent, Nav, Picture, Role, col, image, row,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
@@ -408,7 +408,6 @@ impl<S: 'static> MegaMenu<S> {
             .key(self.key)
             .w_full()
             .pad(t.spacing.s4)
-            .gap(10.0)
             .child(bar)
             .on_hover_with(move |s, a, over| {
                 change(s, a, get, &stay, |m| {
@@ -440,7 +439,11 @@ impl<S: 'static> MegaMenu<S> {
         }
 
         let wrap = col().key(format!("{k}:panel-wrap")).w_full();
-        let shown = open.map(|i| panel(cx, &k, i, &self.sections[i], get, on_open, self.on_select));
+        // The gap to the bar comes with the panel: closed, the bar has the same room all round.
+        let shown = open.map(|i| {
+            panel(cx, &k, i, &self.sections[i], get, on_open, self.on_select)
+                .margin_edges(Edges::top(10.0))
+        });
         root.child(expand_body(wrap, shown, t))
     }
 }

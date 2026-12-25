@@ -244,6 +244,12 @@ impl<S: 'static> Book<S> {
                 .child(el().absolute().left(0.0).top(0.0).size(lw, h).fill(shade));
             spine = spine.child(leaf);
         }
+        // Where the two pages meet: a fold's shadow on light paper, a line on dark.
+        let fold = if t.scheme.is_dark() {
+            c.line_strong
+        } else {
+            Color::BLACK.with_alpha(0.18)
+        };
         let spine = spine.child(
             el().absolute()
                 .left(w - 1.0)
@@ -252,9 +258,9 @@ impl<S: 'static> Book<S> {
                 .linear_gradient(
                     90.0,
                     [
-                        (0.0, Color::BLACK.with_alpha(0.0)),
-                        (0.5, Color::BLACK.with_alpha(0.18)),
-                        (1.0, Color::BLACK.with_alpha(0.0)),
+                        (0.0, fold.with_alpha(0.0)),
+                        (0.5, fold),
+                        (1.0, fold.with_alpha(0.0)),
                     ],
                 ),
         );

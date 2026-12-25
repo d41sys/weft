@@ -6,7 +6,7 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Builtin, Cx, El, Key, Role, ScrollState, Theme, col, el, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Key, Role, ScrollState, Theme, col, el, icon, row, text};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::look::{Action, Travel, gentle, scaled, switch_in};
@@ -789,8 +789,13 @@ impl<S: 'static> InfiniteLoader<S> {
             LoaderState::Failed => (
                 "failed",
                 line()
-                    .child(icon(Builtin::CircleAlert).size(14.0).color(c.danger).into())
-                    .child(words(&self.labels.failed, c.text_body))
+                    .child(
+                        row()
+                            .align(Align::Center)
+                            .gap(t.spacing.s2)
+                            .child(icon(Builtin::CircleAlert).size(14.0).color(c.danger).into())
+                            .child(words(&self.labels.failed, c.text_body)),
+                    )
                     .child(button(&self.labels.retry)),
             ),
             LoaderState::End => (

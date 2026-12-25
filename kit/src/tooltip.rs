@@ -1,7 +1,9 @@
 //! Floating tooltip: a short explanation (and optional shortcut hint) shown on hover or keyboard
 //! focus after a brief delay.
 
-use weft::{Align, Cross, Cx, El, Key, KeyEvent, Placement, Role, Side, col, overlay, row, text};
+use weft::{
+    Align, Cross, Cx, El, Family, Key, KeyEvent, Placement, Role, Side, col, overlay, row, text,
+};
 
 use crate::hover::HoverModel;
 use crate::kbd::{Kbd, KbdVariant};
@@ -10,6 +12,9 @@ use crate::look::overlay_origin;
 /// Delay before a pointer-hovered tooltip opens, in seconds.
 const DELAY: f32 = 0.4;
 const TICK: f32 = 0.05;
+
+/// The widest a tooltip with a description gets, px.
+const RICH_W: f32 = 240.0;
 
 /// Model holding open/delay state for a [`Tooltip`] (shares timing semantics with [`HoverModel`]).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -180,7 +185,7 @@ impl<S: 'static> Tooltip<S> {
         }
 
         if rich {
-            bubble = bubble.max_w(240.0).border(
+            bubble = bubble.max_w(RICH_W).border(
                 1.0,
                 if t.scheme.is_dark() {
                     c.line_strong
@@ -208,11 +213,20 @@ impl<S: 'static> Tooltip<S> {
             );
         }
         if let Some(desc) = self.description {
+            // As wide as its longest line, or words that wrap leave more room after them than
+            // before.
+            let most = RICH_W - 2.0 * (t.spacing.s3 + 1.0);
+            let (size, weight) = (t.text.xs.size, t.text.weight.regular);
+            let wide = cx
+                .measure_text(&desc, size, weight, Family::default(), Some(most))
+                .width;
             bubble = bubble.child(
-                col()
-                    .gap(3.0)
-                    .child(head)
-                    .child(text(desc).font_size(t.text.xs.size).color(c.text_muted)),
+                col().gap(3.0).child(head).child(
+                    text(desc)
+                        .w(wide.ceil())
+                        .font_size(size)
+                        .color(c.text_muted),
+                ),
             );
         } else {
             bubble = bubble.child(head);

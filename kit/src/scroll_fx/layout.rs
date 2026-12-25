@@ -135,7 +135,7 @@ impl<S: 'static> OverflowList<S> {
         };
         let pill = |words: String| {
             row()
-                .h(24.0 * crate::look::text_scale(t))
+                .h(crate::tag::TagSize::Small.height() * crate::look::text_scale(t))
                 .pad_xy(t.spacing.s2, 0.0)
                 .center()
                 .radius(t.radii.pill)

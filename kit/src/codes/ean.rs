@@ -202,7 +202,8 @@ pub(crate) fn upc_e(data: &str) -> Result<Bars, CodeError> {
         text(&d[1..7], 3, 45),
         text(&d[7..], 52, 60),
     ];
-    Ok(symbol(line, BarcodeKind::UpcE, texts, (9, 7)))
+    // The check digit stands in the quiet zone after the last bar, as wide as the one before.
+    Ok(symbol(line, BarcodeKind::UpcE, texts, (9, 9)))
 }
 
 /// Puts a 2 or 5 digit add-on after the symbol, its digits over it.

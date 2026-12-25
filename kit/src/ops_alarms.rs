@@ -1189,6 +1189,13 @@ impl<S: 'static> AlarmList<S> {
             );
         } else {
             let total_rows = visible_indices.len();
+            // The button and the tick that takes its place are as wide, so they line up.
+            let (ack_size, ack_weight) = (t.text.xs.size, t.text.weight.semibold);
+            let ack_w = cx
+                .measure_text("Ack", ack_size, ack_weight, Family::default(), None)
+                .width
+                .ceil()
+                + 20.0;
             for (pos, idx) in visible_indices.into_iter().enumerate() {
                 let alarm = &self.alarms[idx];
                 let waiting = needs_acknowledge(alarm.state);
@@ -1208,8 +1215,7 @@ impl<S: 'static> AlarmList<S> {
                         .key(format!("{k}:ack-{}", alarm.id))
                         .role(Role::Button)
                         .label(format!("Acknowledge {}", alarm.tag))
-                        .h(26.0)
-                        .pad_xy(10.0, 0.0)
+                        .size(ack_w, 26.0)
                         .radius(t.radii.small)
                         .fill(btn_bg)
                         .border(1.0, pri.with_alpha(if dark { 0.62 } else { 0.48 }))
@@ -1221,8 +1227,8 @@ impl<S: 'static> AlarmList<S> {
                         .justify(Justify::Center)
                         .child(
                             text("Ack")
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.semibold)
+                                .font_size(ack_size)
+                                .weight(ack_weight)
                                 .color(pri_text)
                                 .wrap(false),
                         );
@@ -1237,13 +1243,12 @@ impl<S: 'static> AlarmList<S> {
                         .justify(Justify::End)
                         .child(pressable(t, ack_btn, false))
                 } else {
-                    row()
-                        .w(56.0)
-                        .shrink(0.0)
-                        .justify(Justify::End)
-                        .align(Align::Center)
-                        .pad_xy(6.0, 0.0)
-                        .child(icon(Builtin::Check).size(13.0).color(c.text_faint).el())
+                    row().w(56.0).shrink(0.0).justify(Justify::End).child(
+                        row()
+                            .w(ack_w)
+                            .center()
+                            .child(icon(Builtin::Check).size(13.0).color(c.text_faint).el()),
+                    )
                 };
 
                 let data_row = row()

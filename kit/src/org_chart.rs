@@ -651,7 +651,8 @@ impl<S: 'static> OrgChart<S> {
                     .expanded(open)
                     .absolute()
                     .start(pad_x + item.rect.x + item.rect.w * 0.5 - 20.0)
-                    .top(pad_y + item.rect.y + item.rect.h - pill_h * 0.5)
+                    // It hangs from the card's edge, clear of the tag at the foot of the card.
+                    .top(pad_y + item.rect.y + item.rect.h - pill_h * 0.25)
                     .w(40.0)
                     .h(pill_h)
                     .radius(t.radii.pill)

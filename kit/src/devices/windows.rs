@@ -366,7 +366,8 @@ impl<S: 'static> EditorFrame<S> {
         if !self.tabs.is_empty() {
             let strip = tab_strip(t, &prefix, None, self.tabs, self.active, self.on_tab, false);
             main = main
-                .child(strip.fill(c.sunken).h(34.0))
+                // A tab is as far from the side of the strip as from its top and bottom.
+                .child(strip.fill(c.sunken).h(34.0).pad(3.0))
                 .child(line_under(t));
         }
         // Code reads left to right in every language.

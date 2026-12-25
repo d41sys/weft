@@ -5,7 +5,7 @@ use std::rc::Rc;
 use weft::motion::{Motion, Repeat, Transition};
 use weft::{Act, Builtin, Color, ColorExt, Cx, El, Key, Live, el, icon, row, text};
 
-use super::{Cross, face_button, faces};
+use super::{Cross, face_button, faces, hugging_faces};
 use crate::button::{ButtonSize, ButtonVariant};
 use crate::look::{Action, Handler, ink_on_fill, quick, slip_spring};
 
@@ -135,13 +135,13 @@ impl<S: 'static> RecordButton<S> {
             .gap(size.gap(t))
             .child(meter)
             .child(words(cx, size, &time, strong));
-        let slot = faces(
+        // The two faces are too unlike in width to share a slot: each has its own, eased.
+        let slot = hugging_faces(
             &k,
             cx,
             line,
             usize::from(on),
             Cross::Words,
-            0.0,
             vec![words(cx, size, &self.labels.start, strong), live_face],
         );
         let face = row().center().gap(size.gap(t)).child(mark).child(slot);

@@ -256,9 +256,13 @@ impl<S: 'static> CodeEditor<S> {
                             .color(c.text_strong),
                     )
                     .child(
-                        text(format!("{line_count} lines"))
-                            .font_size(t.text.xs.size)
-                            .color(c.text_muted),
+                        text(if line_count == 1 {
+                            "1 line".to_string()
+                        } else {
+                            format!("{line_count} lines")
+                        })
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted),
                     )
                     .child(
                         text(indent_label)
