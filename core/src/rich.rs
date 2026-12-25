@@ -74,8 +74,33 @@ impl Families {
     }
 }
 
-/// What `on_link` runs: the state, the window and the link's address.
-pub(crate) type LinkHandler = Rc<dyn Fn(&mut crate::el::AnyState, &mut Act, &str)>;
+/// What a link does when it is pressed.
+#[derive(Clone)]
+pub(crate) enum LinkHandler {
+    /// `Act::open_link` (`El::open_links`): the runtime knows which addresses it opens.
+    Open,
+    /// `on_link`: runs with the state, the window and the link's address.
+    App(Rc<AppLink>),
+}
+
+pub(crate) type AppLink = dyn Fn(&mut crate::el::AnyState, &mut Act, &str);
+
+impl LinkHandler {
+    pub(crate) fn run(&self, s: &mut crate::el::AnyState, a: &mut Act, url: &str) {
+        match self {
+            LinkHandler::Open => a.open_link(url),
+            LinkHandler::App(h) => h(s, a, url),
+        }
+    }
+
+    /// Whether running it on `url` may do something: what the app's own does is not known.
+    pub(crate) fn takes(&self, url: &str) -> bool {
+        match self {
+            LinkHandler::Open => weft_platform::link_is_openable(url),
+            LinkHandler::App(_) => true,
+        }
+    }
+}
 
 /// What `on_link_hover` runs: the state, the window and the link the pointer is over, or `None`
 /// when it left.
@@ -1162,12 +1187,20 @@ impl<S: 'static> El<S> {
     }
 
     /// Runs when a link of this paragraph is pressed, or has the focus and gets Enter, with
-    /// its address. Without it a link does nothing: weft opens no address by itself.
+    /// its address. Without it (or [`El::open_links`]) a press on a link does nothing.
     #[track_caller]
     pub fn on_link(mut self, handler: impl Fn(&mut S, &mut Act, &str) + 'static) -> Self {
-        self.p().on_link = Some(Rc::new(move |s, a, url| {
+        self.p().on_link = Some(LinkHandler::App(Rc::new(move |s, a, url| {
             handler(crate::el::downcast_mut::<S>(s), a, url)
-        }));
+        })));
+        self
+    }
+
+    /// A press on a link of this paragraph opens it with [`Act::open_link`]; Open Link in its
+    /// menu is disabled for an address that does not open. In place of [`El::on_link`].
+    #[track_caller]
+    pub fn open_links(mut self) -> Self {
+        self.p().on_link = Some(LinkHandler::Open);
         self
     }
 }

@@ -2204,7 +2204,7 @@ impl RuntimeCore {
         }
         if let (Some(link), Some(h)) = (&p.link, p.on_link.clone()) {
             let url = link.url.clone();
-            self.act(|s, a| h(s, a, &url));
+            self.act(|s, a| h.run(s, a, &url));
             return true;
         }
         false

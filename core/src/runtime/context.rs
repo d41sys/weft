@@ -46,7 +46,7 @@ pub(super) enum Target {
     /// A link: its address, and what the paragraph does with a press on a link.
     Link {
         url: String,
-        open: Option<LinkHandler>,
+        open: LinkHandler,
     },
     Picture(Picture),
     /// Selected text outside a field.
@@ -247,7 +247,7 @@ impl RuntimeCore {
         let n = &self.nodes[i].props;
         Some(Target::Link {
             url: n.link.as_ref()?.url.clone(),
-            open: n.on_link.clone(),
+            open: n.on_link.clone().unwrap_or(LinkHandler::Open),
         })
     }
 
@@ -527,18 +527,14 @@ impl RuntimeCore {
 }
 
 /// The items of the menu of a link: Open Link, which does what a press on the link does (the
-/// paragraph's `on_link`, else the system opens it), and Copy Link.
-fn link_items(cx: &Cx, url: &str, open: &Option<LinkHandler>) -> Vec<RawMenuItem> {
+/// paragraph's `on_link`, else [`Act::open_link`](crate::Act::open_link)), and Copy Link.
+fn link_items(cx: &Cx, url: &str, open: &LinkHandler) -> Vec<RawMenuItem> {
     let (to_open, to_copy) = (url.to_string(), url.to_string());
     let handler = open.clone();
-    let openable = handler.is_some() || weft_platform::url_is_openable(url);
     vec![
         RawMenuItem::new(cx.text(key::OPEN_LINK))
-            .disabled(!openable)
-            .on_press_raw(Rc::new(move |s, a| match &handler {
-                Some(h) => h(s, a, &to_open),
-                None => a.open_url(to_open.clone()),
-            })),
+            .disabled(!open.takes(url))
+            .on_press_raw(Rc::new(move |s, a| handler.run(s, a, &to_open))),
         RawMenuItem::new(cx.text(key::COPY_LINK))
             .on_press_raw(Rc::new(move |_, a| a.copy(to_copy.clone()))),
     ]

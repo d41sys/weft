@@ -25,8 +25,24 @@ const FAVICON: f32 = 14.0;
 /// The small pictures that are shown before links, by the address of the link.
 pub(crate) type Favicons = HashMap<Rc<str>, Picture>;
 
-/// Handler invoked when a link is clicked.
-pub(crate) type LinkHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &str)>;
+/// What a link does when it is clicked.
+pub(crate) enum LinkHandler<S> {
+    /// `Act::open_link`.
+    Open,
+    App(Rc<AppLink<S>>),
+}
+
+pub(crate) type AppLink<S> = dyn Fn(&mut S, &mut Act, &str);
+
+impl<S> Clone for LinkHandler<S> {
+    fn clone(&self) -> Self {
+        match self {
+            LinkHandler::Open => LinkHandler::Open,
+            LinkHandler::App(h) => LinkHandler::App(Rc::clone(h)),
+        }
+    }
+}
+
 /// Handler invoked when the pointer enters or leaves a link.
 pub(crate) type LinkHoverHandler<S> = Rc<dyn Fn(&mut S, &mut Act, Option<&LinkHover>)>;
 /// Handler invoked when a task checkbox is toggled.
@@ -304,10 +320,13 @@ pub(crate) fn runs_el<S: 'static>(
         e = e.break_words(false);
     }
     if has_link(runs) {
-        if let Some(h) = &cx.opts.on_link {
-            let h = Rc::clone(h);
-            e = e.on_link(move |s: &mut S, a: &mut Act, url: &str| h(s, a, url));
-        }
+        e = match cx.opts.on_link.clone() {
+            Some(LinkHandler::App(h)) => {
+                e.on_link(move |s: &mut S, a: &mut Act, url: &str| h(s, a, url))
+            }
+            Some(LinkHandler::Open) => e.open_links(),
+            None => e,
+        };
         if let Some(h) = &cx.opts.on_link_hover {
             let h = Rc::clone(h);
             e = e.on_link_hover(move |s: &mut S, a: &mut Act, l: Option<&LinkHover>| h(s, a, l));
@@ -423,11 +442,14 @@ fn picture_block<S: 'static>(i: &ImageBlock, key: String, cx: &Ctx<S>) -> El<S> 
     }
     match (&i.link, &cx.opts.on_link) {
         (Some(url), Some(h)) => {
-            let (url, h) = (Rc::clone(url), Rc::clone(h));
+            let (url, h) = (Rc::clone(url), h.clone());
             pic.cursor(Cursor::Pointer)
                 .focusable()
                 .focus_ring(t.colors.focus_ring)
-                .on_press_with(move |s: &mut S, a: &mut Act| h(s, a, url.as_ref()))
+                .on_press_with(move |s: &mut S, a: &mut Act| match &h {
+                    LinkHandler::App(h) => h(s, a, url.as_ref()),
+                    LinkHandler::Open => a.open_link(url.as_ref()),
+                })
         }
         _ => pic,
     }

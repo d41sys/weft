@@ -23,7 +23,7 @@ use crate::highlight::{Highlighter, Lang, Run};
 use crate::repair;
 use crate::reveal::{self, Reveal};
 use crate::style::MdStyle;
-use crate::view::{self, Ctx, Opts, TaskToggle};
+use crate::view::{self, Ctx, LinkHandler, Opts, TaskToggle};
 
 /// A top-level block of the message.
 struct Part {
@@ -182,9 +182,20 @@ impl<S> Markdown<S> {
     }
 
     /// What a link of the text does when it is pressed (or has the focus and gets Enter): the
-    /// app's state, the window, and the link's address. With none, a link does nothing.
+    /// app's state, the window, and the link's address. With none (and no
+    /// [`Markdown::open_links`]) a press does nothing. The link's menu has Open Link for every
+    /// address, as what `f` does with one is not known.
     pub fn on_link(mut self, f: impl Fn(&mut S, &mut Act, &str) + 'static) -> Self {
-        self.opts.on_link = Some(Rc::new(f));
+        self.opts.on_link = Some(LinkHandler::App(Rc::new(f)));
+        self.restyle();
+        self
+    }
+
+    /// A press on a link of the text opens it with [`Act::open_link`]: an `http:`, `https:` or
+    /// `mailto:` address, and no other. Open Link in the link's menu is disabled for any other. In
+    /// place of [`Markdown::on_link`], for an app that does nothing else with a link.
+    pub fn open_links(mut self) -> Self {
+        self.opts.on_link = Some(LinkHandler::Open);
         self.restyle();
         self
     }

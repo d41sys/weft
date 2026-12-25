@@ -565,13 +565,15 @@ fn menu_rows<S: 'static>(
         }
         if !item.disabled {
             let hover_key = ikey.clone();
-            row = row.on_hover_with(move |_, a, over| {
+            // Not `on_hover_with`, which reads the state as an `S`: the menus the runtime opens
+            // by itself are built with no app state to name.
+            row.raw.props.on_hover = Some(Rc::new(move |_, a, over| {
                 // The focus moves; a view that asks where it is runs again for that.
                 a.view_unchanged();
                 if over {
                     a.menu_hover(hover_key.clone(), has_sub);
                 }
-            });
+            }));
         }
         if let Some(subs) = item.submenu {
             let first = subs

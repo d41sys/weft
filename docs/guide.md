@@ -166,7 +166,8 @@ Mark any subtree `.selectable()` (pages, `Markdown`, or `list`s) to enable cross
 
 - Completed blocks are memoized so streaming only re-parses and shapes the trailing open block, repairing unclosed syntax (`**bold`, partial links, open fences, partial table rows) cleanly.
 - Syntax highlighting covers 49 languages using `theme.code` tokens.
-- Supports inline/display TeX math (`$…$`, `$$…$$`), closed `mermaid` flowcharts and sequence diagrams, scrollable tables, task checkboxes (`on_task`), link clicks/hover (`on_link`, `on_link_hover`), and app-provided images (`on_image`, `image_max_height`).
+- Supports inline/display TeX math (`$…$`, `$$…$$`), closed `mermaid` flowcharts and sequence diagrams, scrollable tables, task checkboxes (`on_task`), link clicks/hover (`on_link` or `open_links`, `on_link_hover`), and app-provided images (`on_image`, `image_max_height`).
+- Links in text the app did not write open only `http:`, `https:`, and `mailto:` addresses by default (`Act::open_link`): in `Mdx`, with `open_links`, in the context menu of a link with no `on_link`, and through `Router::link_handler`. To open other schemes, set `on_link` and call `Act::open_url` for the ones you want.
 - Customize appearance with `Markdown::style(MdStyle { .. })` (`Quote`, `code_border`, `CodeHeader`, `TableRules`) and `Markdown::prose(..)`.
 
 ---
@@ -201,7 +202,7 @@ Right-click, Ctrl+click (macOS), Menu key, or Shift+F10 triggers `.on_context_me
 
 ## Files, drag and drop, shortcuts, and images
 
-- **File panels & URLs:** `Act::open_panel(tag, OpenOptions)` and `Act::save_panel(tag, SaveOptions)` deliver results asynchronously to `Runtime::on_file_choice`. `Act::open_url(url)` opens safe schemes in the default browser. `Act::reveal_in_file_manager`, `open_folder`, `preview_file`, `Picture::file_icon`, and `OpenOptions::recent(false)` integrate with OS file managers.
+- **File panels & URLs:** `Act::open_panel(tag, OpenOptions)` and `Act::save_panel(tag, SaveOptions)` deliver results asynchronously to `Runtime::on_file_choice`. `Act::open_url(url)` opens an address in its default handler, refusing `file:` and script schemes; `Act::open_link(url)` opens only `http:`, `https:`, and `mailto:`, for links in text the app did not write. `Act::reveal_in_file_manager`, `open_folder`, `preview_file`, `Picture::file_icon`, and `OpenOptions::recent(false)` integrate with OS file managers.
 - **External drag and drop:** `.accepts_drop(|payload| Some(DropAction::Copy))` filters `DropPayload::{Files, Text, Url, Picture}`, `.on_drop(..)` receives `Enter`/`Leave`/`Drop`, `Cx::drop_rejected(key)` flags refused targets, and `.draggable_file(path)` / `.draggable_image(&picture)` drag content out of the window.
 - **Internal drag and reorder:** `.draggable(payload)` + `.on_item_drop(..)` (`ItemDrop` with `after_x`, `after_y`, `y_third()`) and `Reorder::new(key, len, on_move)` with `move_item` support pointer and Alt+arrow reordering.
 - **Shortcuts:** `Runtime::set_shortcuts(Shortcuts::new().bind("mod+k", "palette", |s, act| ..))` binds app-level chords and formats them for menus via `Cx::shortcut("palette")`.
