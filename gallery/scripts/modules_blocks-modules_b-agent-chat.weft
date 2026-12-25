@@ -99,3 +99,12 @@ snapshot modules_blocks-agent-chat-context-light
 press chat:context:panel:close
 settle
 expect-missing chat:context:panel
+
+# An answer is selected as any text is: a drag from its first paragraph to the one over the code
+# copies what is between, and the code's own button still copies the code.
+drag 576 254 1030 398
+settle
+copy
+expect-clipboard The sidebar now folds to its icons below 720 px.\n\n- FOLD_AT holds the threshold, so it is set in one place.\n- The rail eases between its widths instead of jumping.\n- A new test, folds_below_threshold, covers the narrow window.\n\nAll four sidebar tests pass:
+press answer:md/b4/copy
+expect-clipboard cargo test -p app sidebar
