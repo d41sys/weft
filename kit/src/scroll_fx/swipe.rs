@@ -15,8 +15,8 @@ use crate::choice::Tone;
 use crate::context_menu::MenuOption;
 use crate::dropdown::Dropdown;
 use crate::look::{
-    Action, Handler, gentle, ink_on_fill, pressable, scaled, snappy, text_scale, tone_color,
-    tone_ink,
+    Action, Handler, gentle, ink_on_fill, pressable, scaled, snappy, solid_fill, text_scale,
+    tone_color, tone_ink,
 };
 use crate::progress::Spinner;
 use crate::scroll_fx::{finite, length};
@@ -241,7 +241,7 @@ impl<S: 'static> SwipeActions<S> {
                     (true, true) => 1.0,
                     (true, false) => 0.0001,
                 };
-                let fill = tone_color(t, a.tone);
+                let fill = solid_fill(t, a.tone);
                 let ink = ink_on_fill(fill);
                 let run = a.run.clone();
                 let done = get.clone();
@@ -953,7 +953,7 @@ impl<S: 'static> SwipeConfirm<S> {
                 model.share = to;
             }
         });
-        let fill = tone_color(t, if done { Tone::Success } else { self.tone });
+        let fill = solid_fill(t, if done { Tone::Success } else { self.tone });
         let motion = (!self.model.held).then(|| settle(t));
         let at = share * travel;
         let mut trail = el()

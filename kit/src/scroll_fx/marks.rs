@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 use weft::{ColorExt, Cx, Direction, El, Key, Role, Shader, col, el, row, shader, text};
 
 use crate::choice::Tone;
-use crate::look::{ink_on_fill, scaled, solid_danger_fill, text_scale, tone_color};
+use crate::look::{ink_on_fill, scaled, solid_fill, text_scale, tone_color};
 use crate::scroll_fx::{finite, length};
 
 /// How a [`BorderBeam`] lights its border.
@@ -288,10 +288,7 @@ impl<S: 'static> CornerRibbon<S> {
     /// Builds it.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let fill = match self.tone {
-            Tone::Danger => solid_danger_fill(t),
-            tone => tone_color(t, tone),
-        };
+        let fill = solid_fill(t, self.tone);
         // The square of the corner, and the band across it: its middle is 30 px from each
         // edge.
         // The band grows with the text only so far: at twice the size it would hide the card.

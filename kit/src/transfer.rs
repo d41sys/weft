@@ -5,14 +5,14 @@
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, row, text_field};
+use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, row, text_field};
 
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::divider::Divider;
-use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Handler, pressable};
+use crate::look::{Handler, Inset, pressable};
 use crate::option_row::OptionRow;
+use crate::pickers::search_line;
 use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
 
 /// One item displayed inside a [`Transfer`] control.
@@ -309,16 +309,10 @@ fn build_pane<S: 'static>(
         );
 
     let search_key = format!("{root_key}:{side}:search");
-    let search_focused = cx.is_focused(&search_key);
     let mut input = text_field(search_key)
         .label(format!("Filter {title}"))
         .value(query)
-        .placeholder("Filter…")
-        .font_size(t.text.xs.size)
-        .color(t.colors.text_strong)
-        .focus_ring(Color::TRANSPARENT)
-        .grow(1.0)
-        .min_w(0.0);
+        .placeholder("Filter…");
     if let Some(get) = get {
         input = input.on_change(move |s, _, v: &str| {
             let m = get(s);
@@ -329,13 +323,9 @@ fn build_pane<S: 'static>(
             }
         });
     }
-    let search_row = InputShell::new()
-        .size(InputSize::Small)
-        .focused(search_focused)
-        .leading_icon(Builtin::Search)
-        .child(input)
-        .build(cx)
-        .w_full();
+    let search = search_line(cx, &format!("{root_key}:{side}"), input)
+        .w_full()
+        .pad_xy(t.spacing.s3, Inset::GAP);
 
     let mut list_col = col()
         .w_full()
@@ -388,7 +378,8 @@ fn build_pane<S: 'static>(
         .clip()
         .child(header)
         .child(Divider::horizontal().build(cx))
-        .child(col().w_full().pad(6.0).child(search_row))
+        .child(search)
+        .child(Divider::horizontal().build(cx))
         .child(list_col)
 }
 

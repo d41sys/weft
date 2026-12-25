@@ -217,15 +217,15 @@ generic @0,0,1100,900
            text @994.75,275.5,51.25,13 t="Dec 2026"
           generic @314,300,732,46
            generic @314,300,732,20
-            generic @314,300,60,20
-             generic @323.18,300,41.64,20
-              text @332.18,303.5,23.64,13 t="New"
-            text @382,303.5,664,13 t="One page per component, with live examples"
+            generic @314,300,72,20
+             generic @314,300,41.64,20
+              text @323,303.5,23.64,13 t="New"
+            text @394,303.5,652,13 t="One page per component, with live examples"
            generic @314,326,732,20
-            generic @314,326,60,20
-             generic @309.9,326,68.21,20
-              text @318.9,329.5,50.21,13 t="Improved"
-            text @382,329.5,664,13 t="Search matches titles, keywords and types"
+            generic @314,326,72,20
+             generic @314,326,68.21,20
+              text @323,329.5,50.21,13 t="Improved"
+            text @394,329.5,652,13 t="Search matches titles, keywords and types"
          generic @314,358,732,1
          generic @314,371,732,100
           generic @314,371,732,20
@@ -235,20 +235,20 @@ generic @0,0,1100,900
            text @994.77,374.5,51.23,13 t="Nov 2026"
           generic @314,399,732,72
            generic @314,399,732,20
-            generic @314,399,60,20
-             generic @323.18,399,41.64,20
-              text @332.18,402.5,23.64,13 t="New"
-            text @382,402.5,664,13 t="WorkspaceSwitcher, ApiKeyManager and UsageMeter"
+            generic @314,399,72,20
+             generic @314,399,41.64,20
+              text @323,402.5,23.64,13 t="New"
+            text @394,402.5,652,13 t="WorkspaceSwitcher, ApiKeyManager and UsageMeter"
            generic @314,425,732,20
-            generic @314,425,60,20
-             generic @309.9,425,68.21,20
-              text @318.9,428.5,50.21,13 t="Improved"
-            text @382,428.5,664,13 t="A lighter hover wash on bar charts"
+            generic @314,425,72,20
+             generic @314,425,68.21,20
+              text @323,428.5,50.21,13 t="Improved"
+            text @394,428.5,652,13 t="A lighter hover wash on bar charts"
            generic @314,451,732,20
-            generic @314,451,60,20
-             generic @320.69,451,46.61,20
-              text @329.69,454.5,28.61,13 t="Fixed"
-            text @382,454.5,664,13 t="Even insets on every framed shell"
+            generic @314,451,72,20
+             generic @314,451,46.61,20
+              text @323,454.5,28.61,13 t="Fixed"
+            text @394,454.5,652,13 t="Even insets on every framed shell"
       generic @301,496,758,18
        generic @301,496,758,18
         text @301,496,6.06,18 t="•"
@@ -273,10 +273,10 @@ generic @0,0,1100,900
            text @997.52,698.5,48.48,13 t="Jan 2027"
           generic @314,723,732,20
            generic @314,723,732,20
-            generic @314,723,60,20
-             generic @320.69,723,46.61,20
-              text @329.69,726.5,28.61,13 t="Fixed"
-            text @382,726.5,664,13 t="The last known layout bug"
+            generic @314,723,72,20
+             generic @314,723,46.61,20
+              text @323,726.5,28.61,13 t="Fixed"
+            text @394,726.5,652,13 t="The last known layout bug"
       generic #changelog-feed-single:code @301,768,758,36
        button #changelog-feed-single:code:header @301,768,758,36 lb="Code" tab
         image #changelog-feed-single:code:header:chevron @313,779,14,14 deco

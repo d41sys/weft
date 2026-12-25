@@ -1,7 +1,9 @@
 //! Floating tooltip: a short explanation (and optional shortcut hint) shown on hover or keyboard
 //! focus after a brief delay.
 
-use weft::{Align, Cross, Cx, El, Key, KeyEvent, Placement, Role, Side, col, overlay, row, text};
+use weft::{
+    Align, ColorExt, Cross, Cx, El, Key, KeyEvent, Placement, Role, Side, col, overlay, row, text,
+};
 
 use crate::hover::HoverModel;
 use crate::kbd::{Kbd, KbdVariant};
@@ -197,15 +199,16 @@ impl<S: 'static> Tooltip<S> {
                 .color(ink),
         );
         if let Some(sc) = self.shortcut {
-            head = head.child(
+            head = head.child(if rich {
+                Kbd::new(sc).variant(KbdVariant::Boxed).build(cx)
+            } else {
+                // The bubble is the inverse of the page: its keys are a step quieter than its
+                // words, not the page's muted ink.
                 Kbd::new(sc)
-                    .variant(if rich {
-                        KbdVariant::Boxed
-                    } else {
-                        KbdVariant::Inline
-                    })
-                    .build(cx),
-            );
+                    .variant(KbdVariant::Inline)
+                    .build(cx)
+                    .color(ink.mix(surface, 0.3))
+            });
         }
         if let Some(desc) = self.description {
             bubble = bubble.child(

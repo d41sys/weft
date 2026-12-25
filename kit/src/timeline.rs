@@ -9,7 +9,7 @@ use weft::{
 
 use crate::card::{Card, CardStyle};
 use crate::choice::Tone;
-use crate::look::{ink_on_fill, mark_in, tone_color, tone_tint};
+use crate::look::{ink_on_fill, mark_in, solid_fill, tone_color, tone_tint};
 
 /// One entry in a [`Timeline`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -206,11 +206,12 @@ fn marker<S: 'static>(cx: &Cx, item: &TimelineItem, i: usize, numbered: bool) ->
                     .color(c.text_muted),
             )
         } else {
-            node.fill(color).child(
+            let fill = solid_fill(t, item.tone);
+            node.fill(fill).child(
                 text(words)
                     .font_size(t.text.xs.size)
                     .weight(t.text.weight.semibold)
-                    .color(ink_on_fill(color)),
+                    .color(ink_on_fill(fill)),
             )
         };
     }

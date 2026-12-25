@@ -281,6 +281,42 @@ fn assert_wrapped_input_focus_border<S: 'static>(rt: &mut Runtime<S>, key: &str,
     assert_settled_zero_hz(rt, &format!("{key} blurred"));
 }
 
+/// A search inside a panel draws no frame of its own: focused, it shows its caret and no
+/// border comes round it.
+fn assert_frameless_search_focus<S: 'static>(rt: &mut Runtime<S>, key: &str) {
+    rt.blur();
+    rt.frame();
+    rt.advance(0.5);
+    let target = rt
+        .rect_of(key)
+        .unwrap_or_else(|| panic!("{key}: missing layout rect"));
+    let drawn = |rt: &mut Runtime<S>| {
+        let (mut borders, mut carets) = (0, 0);
+        for cmd in &rt.frame().cmds {
+            match cmd {
+                Cmd::Border { rect, colors, .. }
+                    if colors.top.a > 0.0 && rect_encloses(*rect, target) =>
+                {
+                    borders += 1;
+                }
+                Cmd::Rect { rect, .. } if rect.w <= 2.0 && rect_encloses(target, *rect) => {
+                    carets += 1;
+                }
+                _ => {}
+            }
+        }
+        (borders, carets)
+    };
+    let (borders, carets) = drawn(rt);
+    rt.key_down(&KeyEvent::new("Tab"));
+    assert!(rt.focus(key), "{key}: the search must accept focus");
+    assert_eq!(
+        drawn(rt),
+        (borders, carets + 1),
+        "{key}: a caret, no border"
+    );
+}
+
 fn assert_invalid_input_focus_border<S: 'static>(rt: &mut Runtime<S>, key: &str) {
     let danger = rt.theme().colors.danger;
     assert!(danger.a > 0.0, "theme danger must be visible");
@@ -332,8 +368,8 @@ fn addon_text_input_and_textarea_emit_visible_focus_borders() {
 fn transfer_search_inputs_and_controls_emit_visible_focus() {
     for dark in [true, false] {
         let mut rt = app(dark);
-        assert_wrapped_input_focus_border(&mut rt, "tr:left:search", 1.0);
-        assert_wrapped_input_focus_border(&mut rt, "tr:right:search", 1.0);
+        assert_frameless_search_focus(&mut rt, "tr:left:search");
+        assert_frameless_search_focus(&mut rt, "tr:right:search");
         assert_focus_ring_visible(&mut rt, "tr:left:a");
         assert_focus_ring_visible(&mut rt, "tr:to-right");
     }

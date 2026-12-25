@@ -16,7 +16,7 @@ use crate::date_range::DateRangeModel;
 use crate::heatmap::{heat_cell, heat_level, heat_scale};
 use crate::look::{
     Handler, Press, Pressing, Travel, hover, pressable, quick, scaled, selected_fill,
-    selection_mark, switch_in, tone_color,
+    selection_mark, solid_danger_fill, switch_in, tone_color,
 };
 
 /// The month, day and year of `d` in the app's words.
@@ -535,12 +535,12 @@ impl DateTile {
             .h((w * 0.34).round())
             .center()
             .align(Align::Center)
-            .fill(tone_color(t, Tone::Danger))
+            .fill(solid_danger_fill(t))
             .child(
                 text(short)
                     .font_size((w * 0.2).max(least))
                     .weight(t.text.weight.semibold)
-                    .color(crate::look::ink_on_fill(tone_color(t, Tone::Danger)))
+                    .color(crate::look::ink_on_fill(solid_danger_fill(t)))
                     .wrap(false),
             );
         let mut body = col()

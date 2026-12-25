@@ -212,7 +212,7 @@ generic @0,0,1100,900
          generic @301,259,758,220
           generic @598.24,341,163.53,56
            heading @598.24,341,163.53,34 t="Same content"
-           text @598.24,379,163.53,18 t="Matrix"
+           text @661.11,379,37.78,18 t="Matrix"
         generic @301,491,758,88
          button #effect-play @301,491,70.06,32 lb="Play" tab
           image @313,500,14,14 deco

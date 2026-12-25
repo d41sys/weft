@@ -1455,7 +1455,9 @@ impl<S: 'static> FooterBlock<S> {
                 .grow(1.0)
                 .gap(t.spacing.s1)
                 .child(
+                    // In by the room a link keeps for its ring, so it starts over their words.
                     text(col_spec.heading)
+                        .pad_start(2.0)
                         .font_size(t.text.xs.size)
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong),

@@ -500,7 +500,7 @@ generic @0,0,1100,900 hov
              generic @733.46,267.61,6.03,6.03
          generic @301,259,758,240
           generic @557.2,351,245.6,56
-           heading @557.2,351,245.6,34 t="Forecast"
+           heading @628.74,351,102.51,34 t="Forecast"
            text @557.2,389,245.6,18 t="Every piece falls on the renderer's clock."
         generic @301,511,758,32
          button #weather-fx-play @301,511,70.06,32 lb="Play" tab

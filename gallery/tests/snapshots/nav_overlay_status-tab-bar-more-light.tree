@@ -223,7 +223,9 @@ generic @0,0,1100,900 hov
              generic @552.66,471,40.66,37
               generic @561.99,471,22,22
                image @561.99,471,22,22 deco
-               image #tab-bar-phone:3:dot @574.09,465,8,8 lb=""
+               generic #tab-bar-phone:3:dot @574.09,465,12,16
+                generic @574.09,469,12,12
+                 generic @576.09,471,8,8
               text @552.66,495,40.66,13 t="Activity"
             button #tab-bar-phone:more @616.12,465,64.88,49 lb="More" ck tab
              generic @634.92,471,27.28,37

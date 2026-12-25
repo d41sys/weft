@@ -3,7 +3,7 @@
 use weft::{Align, Color, ColorExt, Cx, El, Key, Role, Theme, col, el, row, text};
 
 use crate::choice::Tone;
-use crate::look::tone_color;
+use crate::look::{scaled, tone_color};
 
 /// A contribution activity heatmap arranged in columns (weeks) × rows (days).
 pub struct ContributionCalendar {
@@ -88,8 +88,11 @@ impl ContributionCalendar {
             grid = grid.child(week);
         }
 
+        // As wide as the grid (and the legend at least), so the legend ends where the grid does.
+        let grid_w = cols as f32 * (self.cell + self.gap) - self.gap;
         let mut root = col()
             .w_full()
+            .max_w(grid_w.max(scaled(t, 140.0)))
             .gap(8.0)
             .role(Role::Image)
             .label(self.label)
