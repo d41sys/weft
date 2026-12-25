@@ -26,7 +26,7 @@ pub(super) struct RowAsk {
 const FINISH_ROUNDS: usize = 16;
 
 /// Which rows of a list to build: `first` up to `last` (not including it) in a run, one
-/// more outside it that has the focus, and the section header kept above the run.
+/// more outside it that is held (`held_row`), and the section header kept above the run.
 struct Plan {
     id: NodeId,
     first: usize,
@@ -125,9 +125,18 @@ impl RuntimeCore {
         }
     }
 
-    /// The row of the list `li` that something in focus is in.
-    fn focused_row(&self, li: usize) -> Option<usize> {
-        let mut at = self.index_of(self.focus?)?;
+    /// The row of the list `li` that stays built wherever the list is scrolled: the one that
+    /// something in focus is in, else the one an open menu has the `selection_action` of.
+    fn held_row(&self, li: usize) -> Option<usize> {
+        let acted = || self.auto_menu.as_ref()?.action_of();
+        self.focus
+            .and_then(|id| self.row_with(li, id))
+            .or_else(|| self.row_with(li, acted()?))
+    }
+
+    /// The row of the list `li` that the element `id` is in.
+    fn row_with(&self, li: usize, id: NodeId) -> Option<usize> {
+        let mut at = self.index_of(id)?;
         loop {
             let p = self.frame_parent(at)?;
             if p == li {
@@ -302,7 +311,7 @@ impl RuntimeCore {
         };
         let header = header_above(spec, st, first, v0);
         let pinned = self
-            .focused_row(li)
+            .held_row(li)
             .filter(|&r| r < count && (r < first || r >= last) && Some(r) != header);
         let waiting = more && !st.placeholders.is_empty();
         let same = built

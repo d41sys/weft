@@ -667,7 +667,7 @@ pub(crate) struct ListState {
     /// The rows built in a run: from `first` to `last` (not including it).
     pub first: usize,
     pub last: usize,
-    /// A row outside the run that is built because it has the focus.
+    /// A row outside the run that is built because it has the focus, or an open menu is for it.
     pub pinned: Option<usize>,
     pub pinned_id: Option<NodeId>,
     /// The section header kept built above the run, so that it can stay at the top of the view

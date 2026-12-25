@@ -85,6 +85,7 @@ pub(crate) enum Request {
     Aspect(Option<f32>),
     CloseContextMenu,
     FieldEdit(NodeId, EditCommand),
+    SelectionAction(NodeId),
     LookUp(String),
     SavePicture(Picture),
     MenuHover(Key, bool),
@@ -1057,6 +1058,12 @@ impl Act {
     /// Does an edit command to the text field with this node id (the menu's own items use it).
     pub(crate) fn field_edit(&mut self, id: NodeId, command: EditCommand) {
         self.requests.push(Request::FieldEdit(id, command));
+    }
+
+    /// Runs the `selection_action` of the element with this node id on what is selected by then
+    /// (the menu's own item uses it).
+    pub(crate) fn run_selection_action(&mut self, id: NodeId) {
+        self.requests.push(Request::SelectionAction(id));
     }
 
     /// Asks for a frame to be drawn. A handler that returns already gets one; this is for a
