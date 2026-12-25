@@ -831,6 +831,8 @@ struct Win {
     /// scene was told of a context click, and the release that follows is not a release of the
     /// primary button.
     secondary: bool,
+    /// The pointer is over the window, at `pointer`.
+    hovered: bool,
     /// Whether the system moves the window from a press in its title bar (`sync_moving`).
     system_moves: bool,
     /// The fingers on a touch screen, which two of make a pinch and a rotation.
@@ -1406,6 +1408,7 @@ impl Win {
         self.sync_a11y();
         self.sync_wake();
         self.sync_chrome();
+        self.sync_moving();
     }
 
     /// A finger did something: the scene hears what a mouse would have done (see `touch`).
@@ -1614,25 +1617,23 @@ impl Win {
         true
     }
 
-    /// Whether the pointer is in the height of the system's title bar over a full-size content:
-    /// the one place where the system would move the window from a press on what the scene drew.
+    /// Whether the pointer is on the system's title bar over a full-size content: the one place
+    /// where the system would move the window from a press on what the scene drew.
     fn in_title_band(&self) -> bool {
         cfg!(target_os = "macos")
+            && self.hovered
             && self.options.title_bar.is_full_size()
             && self.pointer.y <= chrome_sys::inset(&self.surf.window, &self.options).height
     }
 
-    /// In the title bar's height, lets the system move the window only while the pointer is
-    /// over the scene's own title bar: over a tab or a button drawn there a press is that
-    /// element's, and the window stays where it is.
+    /// On its title bar, lets the system move the window only while the pointer is over the
+    /// scene's own (`El::titlebar`): a press on a tab or a button drawn there is that element's,
+    /// and the window stays where it is. The system decides as the button goes down, before the
+    /// scene hears of it, so this is kept true ahead of the press: as the pointer moves, and as
+    /// a frame changes what is under it. Everywhere else the window is left movable, since the
+    /// system does not bring back an unmovable one when a display goes away.
     fn sync_moving(&mut self) {
         let on = !self.in_title_band() || self.scene.borrow_mut().drag_region_at(self.pointer);
-        self.let_system_move(on);
-    }
-
-    /// The window is not left unmovable longer than the pointer is over such an element: the
-    /// system does not reposition an unmovable window when a display goes away.
-    fn let_system_move(&mut self, on: bool) {
         if on != self.system_moves {
             self.system_moves = on;
             chrome_sys::set_movable(&self.surf.window, on);
@@ -1888,6 +1889,7 @@ impl Host {
             released: false,
             last_click: None,
             secondary: false,
+            hovered: false,
             system_moves: true,
             #[cfg(not(mobile))]
             touches: Touches::default(),
@@ -2688,12 +2690,7 @@ impl ApplicationHandler<HostEvent> for Host {
             // A page's focus is the page's (`PageEvent::Focus`): the canvas loses it to the text
             // input while the window still has the keys.
             #[cfg(not(target_family = "wasm"))]
-            WindowEvent::Focused(focused) => {
-                if !focused {
-                    win.let_system_move(true);
-                }
-                self.focus_changed(el, id, focused)
-            }
+            WindowEvent::Focused(focused) => self.focus_changed(el, id, focused),
             WindowEvent::ThemeChanged(theme) => {
                 win.sync_reduced_motion();
                 win.sync_system();
@@ -2705,13 +2702,18 @@ impl ApplicationHandler<HostEvent> for Host {
             WindowEvent::CursorMoved { position, .. } => {
                 win.pointer =
                     Point::new(position.x as f32 / win.scale, position.y as f32 / win.scale);
+                // While a button is held the moves go on outside the window.
+                let (w, h) = win.surf.size();
+                win.hovered = (0.0..=f64::from(w)).contains(&position.x)
+                    && (0.0..=f64::from(h)).contains(&position.y);
                 win.scene.borrow_mut().pointer_move(win.pointer);
                 win.sync_moving();
                 win.after_person();
             }
             WindowEvent::CursorLeft { .. } => {
-                win.let_system_move(true);
+                win.hovered = false;
                 win.scene.borrow_mut().pointer_leave();
+                win.sync_moving();
                 win.after_person();
             }
             WindowEvent::MouseInput {
@@ -2727,7 +2729,6 @@ impl ApplicationHandler<HostEvent> for Host {
                     ElementState::Pressed => {
                         let clicks = win.count_click();
                         let titlebar = win.scene.borrow_mut().drag_region_at(win.pointer);
-                        win.let_system_move(titlebar || !win.in_title_band());
                         if titlebar && clicks == 2 {
                             let window = &win.surf.window;
                             window.set_maximized(!window.is_maximized());
