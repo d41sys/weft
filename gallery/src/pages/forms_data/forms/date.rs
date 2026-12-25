@@ -328,10 +328,14 @@ DatePicker::new("due", "Due date", &s.due, |s: &mut App| &mut s.due)
             Example::new(
                 "date-picker-labels",
                 "Words of another language",
-                CalendarMonth::new("date-picker-fr", 2026, 3)
+                CalendarMonth::new("date-picker-fr", st.month.0, st.month.1)
                     .labels(&french)
                     .selected(st.day)
                     .today(Some(today()))
+                    .level(st.level)
+                    .on_select(|s: &mut App, _, d| ds(s).day = Some(d))
+                    .on_navigate(|s: &mut App, _, ym| ds(s).month = ym)
+                    .on_level(|s: &mut App, _, l| ds(s).level = l)
                     .build(cx),
             )
             .code(

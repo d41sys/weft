@@ -237,10 +237,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,348
+  generic #content-scroll @272,60,816,828 sc=0,0,0,364
    generic #content-top @272,60,816,0
-   generic @272,60,816,1176
-    generic #page-option @280,68,800,1160
+   generic @272,60,816,1192
+    generic #page-option @280,68,800,1176
      generic @280,68,800,92
       heading @280,68,800,34 t="Option"
       text @280,110,800,22 t="One row of a menu or a list."
@@ -301,14 +301,14 @@ generic @0,0,1100,900
         image #option-parts:code:header:chevron @313,578,14,14 deco
         text @335,577,712,16 t="Code"
        generic #option-parts:code:wrap @301,603,758,0
-     generic #option-pick @280,648,800,304
+     generic #option-pick @280,648,800,320
       generic @301,669,758,42
        heading @301,669,758,22 t="Picking one"
        text @301,693,758,18 t="A lead of the app's own, a check and the selected state for tools."
-      generic @301,723,758,160
-       generic @301,723,758,160
-        generic @301,723,340,130
-         generic @306,728,330,120
+      generic @301,723,758,176
+       generic @301,723,758,176
+        generic @301,723,340,146
+         generic @306,728,330,136
           option #option-pick-0 @306,728,330,44 lb="Ada Lovelace" tab
            generic @316,734,32,32
             image @316,734,32,32 lb="Ada Lovelace"
@@ -321,39 +321,43 @@ generic @0,0,1100,900
              generic @316,780,32,32
               text @322.74,788.5,18.51,15 t="GH"
            text @356,788,270,16 t="Grace Hopper"
-          option #option-pick-2 @306,820,330,28 lb="Alan Turing" tab
-           generic @316,826,16,16
-            image @317,827,14,14 deco
-           text @340,826,286,16 t="Alan Turing"
-        text #option-pick-note @301,865,758,18 t="Assigned to Alan Turing"
-      generic #option-pick:code @301,895,758,36
-       button #option-pick:code:header @301,895,758,36 lb="Code" tab
-        image #option-pick:code:header:chevron @313,906,14,14 deco
-        text @335,905,712,16 t="Code"
-       generic #option-pick:code:wrap @301,931,758,0
-     generic #option-matched @280,976,800,252
-      generic @301,997,758,22
-       heading @301,997,758,22 t="Search matches"
-      generic @301,1031,758,98
-       generic @301,1031,340,98
-        generic @306,1036,330,88
-         option #option-match-0 @306,1036,330,28 lb="Settings"
-          generic @316,1042,16,16
-           image @317,1043,14,14 deco
-          text @340,1042,286,16 lb="Settings" t="Settings"
-         option #option-match-1 @306,1066,330,28 lb="Session history"
-          generic @316,1072,16,16
-           image @317,1073,14,14 deco
-          text @340,1072,286,16 lb="Session history" t="Session history"
-         option #option-match-2 @306,1096,330,28 lb="Share settings"
-          generic @316,1102,16,16
-          text @340,1102,286,16 lb="Share settings" t="Share settings"
-      generic @301,1141,758,18
-       generic @301,1141,758,18
-        text @301,1141,6.06,18 t="•"
-        text @315.06,1141,743.94,18 t="The matched letters are bold in the accent; lead_slot keeps the words lined up without an icon."
-      generic #option-matched:code @301,1171,758,36
-       button #option-matched:code:header @301,1171,758,36 lb="Code" tab
-        image #option-matched:code:header:chevron @313,1182,14,14 deco
-        text @335,1181,712,16 t="Code"
-       generic #option-matched:code:wrap @301,1207,758,0
+          option #option-pick-2 @306,820,330,44 lb="Alan Turing" tab
+           generic @316,826,32,32
+            image @316,826,32,32 lb="Alan Turing"
+             generic @316,826,32,32
+              text @324.2,834.5,15.59,15 t="AT"
+            generic @316,826,32,32
+             image @325,835,14,14 deco
+           text @356,834,270,16 t="Alan Turing"
+        text #option-pick-note @301,881,758,18 t="Assigned to Alan Turing"
+      generic #option-pick:code @301,911,758,36
+       button #option-pick:code:header @301,911,758,36 lb="Code" tab
+        image #option-pick:code:header:chevron @313,922,14,14 deco
+        text @335,921,712,16 t="Code"
+       generic #option-pick:code:wrap @301,947,758,0
+     generic #option-matched @280,992,800,252
+      generic @301,1013,758,22
+       heading @301,1013,758,22 t="Search matches"
+      generic @301,1047,758,98
+       generic @301,1047,340,98
+        generic @306,1052,330,88
+         option #option-match-0 @306,1052,330,28 lb="Settings"
+          generic @316,1058,16,16
+           image @317,1059,14,14 deco
+          text @340,1058,286,16 lb="Settings" t="Settings"
+         option #option-match-1 @306,1082,330,28 lb="Session history"
+          generic @316,1088,16,16
+           image @317,1089,14,14 deco
+          text @340,1088,286,16 lb="Session history" t="Session history"
+         option #option-match-2 @306,1112,330,28 lb="Share settings"
+          generic @316,1118,16,16
+          text @340,1118,286,16 lb="Share settings" t="Share settings"
+      generic @301,1157,758,18
+       generic @301,1157,758,18
+        text @301,1157,6.06,18 t="•"
+        text @315.06,1157,743.94,18 t="The matched letters are bold in the accent; lead_slot keeps the words lined up without an icon."
+      generic #option-matched:code @301,1187,758,36
+       button #option-matched:code:header @301,1187,758,36 lb="Code" tab
+        image #option-matched:code:header:chevron @313,1198,14,14 deco
+        text @335,1197,712,16 t="Code"
+       generic #option-matched:code:wrap @301,1223,758,0

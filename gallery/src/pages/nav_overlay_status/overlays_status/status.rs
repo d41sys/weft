@@ -427,6 +427,7 @@ pub fn progress_circle(s: &App, cx: &Cx) -> El<App> {
                 "progress-circle-sizes",
                 "Sizes, strokes and tones",
                 demos(cx)
+                    .align(Align::End)
                     .child(captioned(
                         cx,
                         "24 px",
@@ -1109,6 +1110,7 @@ pub fn logo_loader(s: &App, cx: &Cx) -> El<App> {
                 "logo-loader-tiles",
                 "Tiles",
                 demos(cx)
+                    .align(Align::End)
                     .child(captioned(cx, "24 px", LogoLoader::new("logo-loader-24", "Loading").size(24.0).build(cx)))
                     .child(captioned(cx, "32 px", LogoLoader::new("logo-loader-32", "Loading").build(cx)))
                     .child(captioned(

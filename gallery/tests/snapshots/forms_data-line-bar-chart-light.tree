@@ -232,20 +232,18 @@ generic @0,0,1100,900
         group #line-bar-chart-demo @301,259,758,322 lb="Energy and price by month"
          generic @314,272,732,296
           list #line-bar-chart-demo:legend @314,272,732,16
-           listitem #line-bar-chart-demo:legend:0 @314,272,109.72,16 lb="Energy"
+           listitem #line-bar-chart-demo:legend:0 @314,272,109.8,16 lb="Energy"
             generic @314,276,8,8
             text @328,272,37.34,16 t="Energy"
-            generic @371.34,272,52.39,16
-             generic @371.34,272,22.46,16
-              text @387,272,6.8,16 t="—"
-             text @396.8,272,26.93,16 t="MWh"
-           listitem #line-bar-chart-demo:legend:1 @435.72,272,125.27,16 lb="Price"
-            generic @435.72,276,8,8
-            text @449.72,272,27.42,16 t="Price"
-            generic @483.15,272,77.84,16
-             generic @483.15,272,22.46,16
-              text @498.81,272,6.8,16 t="—"
-             text @508.61,272,52.38,16 t="EUR/MWh"
+            generic @371.34,272,52.46,16
+             text @371.34,272,6.8,16 t="—"
+             text @381.14,272,26.93,16 t="MWh"
+           listitem #line-bar-chart-demo:legend:1 @435.8,272,125.88,16 lb="Price"
+            generic @435.8,276,8,8
+            text @449.8,272,27.42,16 t="Price"
+            generic @483.22,272,78.46,16
+             text @483.22,272,6.8,16 t="—"
+             text @493.02,272,52.38,16 t="EUR/MWh"
           generic @314,296,732,16
            text @314,299,22.46,13 t="MWh"
            generic @336.46,312,659.8,0
@@ -314,20 +312,18 @@ generic @0,0,1100,900
        image #line-bar-chart-alt @301,789,758,262 lb="Budget and spend by month"
         generic @314,802,732,236
          list #line-bar-chart-alt:legend @314,802,732,16
-          listitem #line-bar-chart-alt:legend:0 @314,802,112.25,16 lb="Budget"
+          listitem #line-bar-chart-alt:legend:0 @314,802,113.17,16 lb="Budget"
            generic @314,806,8,8
            text @328,802,38.71,16 t="Budget"
-           generic @372.71,802,53.54,16
-            generic @372.71,802,22.46,16
-             text @388.37,802,6.8,16 t="—"
-            text @398.17,802,28.08,16 t="kEUR"
-          listitem #line-bar-chart-alt:legend:1 @438.25,802,107.79,16 lb="Spend"
-           generic @438.25,806,8,8
-           text @452.25,802,34.25,16 t="Spend"
-           generic @492.5,802,53.54,16
-            generic @492.5,802,22.46,16
-             text @508.16,802,6.8,16 t="—"
-            text @517.96,802,28.08,16 t="kEUR"
+           generic @372.71,802,54.46,16
+            text @372.71,802,6.8,16 t="—"
+            text @382.51,802,28.08,16 t="kEUR"
+          listitem #line-bar-chart-alt:legend:1 @439.17,802,108.71,16 lb="Spend"
+           generic @439.17,806,8,8
+           text @453.17,802,34.25,16 t="Spend"
+           generic @493.42,802,54.46,16
+            text @493.42,802,6.8,16 t="—"
+            text @503.22,802,28.08,16 t="kEUR"
          generic @314,826,732,16
           text @314,829,29.28,13 t="kEUR"
           generic @343.28,842,673.44,0

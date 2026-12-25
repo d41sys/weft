@@ -64,10 +64,36 @@ const URL: &str = "https://weft.dev/blog/kit-gallery";
 pub fn share_button(s: &App, cx: &Cx) -> El<App> {
     let m = &s.modules_blocks.modules_a;
     let t = cx.theme();
-    let targets = [Brand::X, Brand::LinkedIn, Brand::Bluesky]
-        .into_iter()
-        .filter_map(|b| ShareTarget::brand(b, format!("Share on {b:?}")))
-        .chain([ShareTarget::email("Send by email")]);
+    let targets = || {
+        [Brand::X, Brand::LinkedIn, Brand::Bluesky]
+            .into_iter()
+            .filter_map(|b| ShareTarget::brand(b, format!("Share on {b:?}")))
+            .chain([ShareTarget::email("Send by email")])
+    };
+    let said = |s: &mut App, via| {
+        let m = st(s);
+        m.share_last = match via {
+            ShareVia::Sheet => "Shared with the system sheet".into(),
+            ShareVia::Copy => {
+                m.share_copied = Some(URL.into());
+                "Copied the link".into()
+            }
+            ShareVia::Target(i) => format!("Shared to {}", TARGETS[i]),
+        };
+    };
+    let icon_only = |key: &'static str, variant, size| {
+        ShareButton::new(key, "Share", URL)
+            .icon_only(true)
+            .variant(variant)
+            .size(size)
+            .system_sheet(false)
+            .open(m.share_icon == Some(key))
+            .on_open(move |s: &mut App, _, open| st(s).share_icon = open.then_some(key))
+            .copy_link("Copy link", m.share_copied.clone())
+            .targets(targets())
+            .on_share(move |s: &mut App, _, via| said(s, via))
+            .build(cx)
+    };
     DocPage::of("share-button")
         .example(
             Example::new(
@@ -83,18 +109,8 @@ pub fn share_button(s: &App, cx: &Cx) -> El<App> {
                             .open(m.share_open)
                             .on_open(|s: &mut App, _, open| st(s).share_open = open)
                             .copy_link("Copy link", m.share_copied.clone())
-                            .targets(targets)
-                            .on_share(|s: &mut App, _, via| {
-                                let m = st(s);
-                                m.share_last = match via {
-                                    ShareVia::Sheet => "Shared with the system sheet".into(),
-                                    ShareVia::Copy => {
-                                        m.share_copied = Some(URL.into());
-                                        "Copied the link".into()
-                                    }
-                                    ShareVia::Target(i) => format!("Shared to {}", TARGETS[i]),
-                                };
-                            })
+                            .targets(targets())
+                            .on_share(move |s: &mut App, _, via| said(s, via))
                             .build(cx),
                     )
                     .child(readout(cx, "share-button-last", &m.share_last)),
@@ -119,21 +135,17 @@ pub fn share_button(s: &App, cx: &Cx) -> El<App> {
                 "Icon only",
                 row()
                     .gap(t.spacing.s2)
-                    .child(
-                        ShareButton::new("share-button-icon-ghost", "Share", URL)
-                            .icon_only(true)
-                            .variant(ButtonVariant::Ghost)
-                            .system_sheet(false)
-                            .build(cx),
-                    )
-                    .child(
-                        ShareButton::new("share-button-icon-outline", "Share", URL)
-                            .icon_only(true)
-                            .variant(ButtonVariant::Outline)
-                            .size(ButtonSize::Small)
-                            .system_sheet(false)
-                            .build(cx),
-                    ),
+                    .align(Align::Center)
+                    .child(icon_only(
+                        "share-button-icon-ghost",
+                        ButtonVariant::Ghost,
+                        ButtonSize::Small,
+                    ))
+                    .child(icon_only(
+                        "share-button-icon-outline",
+                        ButtonVariant::Outline,
+                        ButtonSize::Small,
+                    )),
             )
             .code(
                 r#"ShareButton::new("share", "Share", URL)

@@ -953,7 +953,15 @@ HomeBar::new("home").on_press("Home", |s, _| s.go_home()).build(cx)"#,
                 cx,
                 "dynamic-island",
                 "Press the pill; Escape shuts it",
-                on_phone(cx, "island", screen, false),
+                // The island is the phone's own cutout.
+                centred(
+                    cx,
+                    PhoneFrame::new("island-phone", screen)
+                        .status(time_bar(cx, "island-status"))
+                        .cutout(Cutout::None)
+                        .scale(0.86)
+                        .build(cx),
+                ),
                 r#"DynamicIsland::new("timer", "Pasta timer", s.open)
     .compact(|cx| (clock(cx), time_left(cx)))
     .panel(|cx| panel(cx))

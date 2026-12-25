@@ -478,8 +478,8 @@ generic @0,0,1100,900
            generic @926,756,48,20
             text @933,759.5,34,13 t="UNACK"
           generic @988,753,56,26
-           button #annunciator-alarms:ack-pt-101 @1001.58,753,42.42,26 lb="Acknowledge PT-101" tab
-            text @1012.58,759.5,20.42,13 t="Ack"
+           button #annunciator-alarms:ack-pt-101 @1003,753,41,26 lb="Acknowledge PT-101" tab
+            text @1013.29,759.5,20.42,13 t="Ack"
          generic @302,786,756,1
          row #annunciator-alarms:row-lt-310 @302,787,756,40 lb="LT-310 Tank level low Medium RTN"
           generic @316,799.5,94,15
@@ -501,8 +501,8 @@ generic @0,0,1100,900
            generic @932.8,797,34.4,20
             text @939.8,800.5,20.4,13 t="RTN"
           generic @988,794,56,26
-           button #annunciator-alarms:ack-lt-310 @1001.58,794,42.42,26 lb="Acknowledge LT-310" tab
-            text @1012.58,800.5,20.42,13 t="Ack"
+           button #annunciator-alarms:ack-lt-310 @1003,794,41,26 lb="Acknowledge LT-310" tab
+            text @1013.29,800.5,20.42,13 t="Ack"
          generic @302,827,756,1
          row #annunciator-alarms:row-tt-204 @302,828,756,40 lb="TT-204 Coolant temperature High ACK"
           generic @316,840.5,94,15
@@ -523,7 +523,8 @@ generic @0,0,1100,900
            generic @932.8,838,34.4,20
             text @939.8,841.5,20.4,13 t="ACK"
           generic @988,841.5,56,13
-           image @1025,841.5,13,13 deco
+           generic @1003,841.5,41,13
+            image @1017,841.5,13,13 deco
          generic @302,868,756,1
          row #annunciator-alarms:row-ft-420 @302,869,756,40 lb="FT-420 Feed flow Low OK"
           generic @316,881.5,94,15
@@ -544,7 +545,8 @@ generic @0,0,1100,900
            generic @936.2,879,27.6,20
             text @943.2,882.5,13.6,13 t="OK"
           generic @988,882.5,56,13
-           image @1025,882.5,13,13 deco
+           generic @1003,882.5,41,13
+            image @1017,882.5,13,13 deco
       generic @301,922,758,18
        generic @301,922,758,18
         text @301,922,6.06,18 t="•"

@@ -238,9 +238,9 @@ generic @0,0,1100,900
              text @767.44,358,47.92,18 t="GPU"
              generic @767.44,380,47.92,20
               text @776.44,383.5,29.92,13 t="metal"
-         generic @942.36,456,105.64,32
-          button #zoom:out @946.36,460,23.16,24 lb="Zoom out" tab
-           text @954.36,465.5,7.16,13 t="−"
+         generic @941.52,456,106.48,32
+          button #zoom:out @945.52,460,24,24 lb="Zoom out" tab
+           image @950.52,465,14,14 deco
           button #zoom:reset @971.52,460,46.48,24 lb="Reset zoom" tab
            text @979.52,465.5,30.48,13 t="100%"
           button #zoom:in @1020,460,24,24 lb="Zoom in" tab

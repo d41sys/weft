@@ -92,6 +92,7 @@ pub fn scroller(s: &App, cx: &Cx) -> El<App> {
                 Scroller::new("scroller-row", "Topics", 12, tile)
                     .arrows("Back", "Forward")
                     .fade(true)
+                    .surface(cx.theme().colors.raised)
                     .build(cx),
             )
             .description("The bar hides; a button at each end pages through the items.")
@@ -99,6 +100,7 @@ pub fn scroller(s: &App, cx: &Cx) -> El<App> {
                 r#"Scroller::new("topics", "Topics", 12, |cx, i| tile(cx, i))
     .arrows("Back", "Forward")
     .fade(true)
+    .surface(cx.theme().colors.raised)
     .build(cx)"#,
             )
             .note("The arrows are keyed <key>:prev and <key>:next, and grey out at the ends.")
@@ -112,6 +114,7 @@ pub fn scroller(s: &App, cx: &Cx) -> El<App> {
                     .axis(ScrollAxis::Column)
                     .length(220.0)
                     .fade(true)
+                    .surface(cx.theme().colors.raised)
                     .build(cx),
             )
             .description("Up and down; a column needs a length.")

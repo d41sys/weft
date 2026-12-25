@@ -195,27 +195,27 @@ generic @0,0,1100,900
        text @301,229,758,18 t="A slider whose filled part ripples; its detents can be pressed."
       generic @301,259,758,77
        generic @301,259,758,77
-        slider #wave-slider-intensity @301,259,360,47 lb="Intensity"
-         generic @301,259,360,13
-          text @301,259,339.6,13 t="Intensity"
-          text @640.6,259,20.4,13 t="35%"
-         generic @301,278,360,28
+        generic @301,259,360,47
+         slider #wave-slider-intensity @351,259,260,47 lb="Intensity" tab
+          generic @351,259,260,13
+           text @351,259,239.6,13 t="Intensity"
+           text @590.6,259,20.4,13 t="35%"
           generic @351,278,260,28
            image @351,278,260,28 deco trim_end=1 trim_start=0
            image @351,278,260,28 deco trim_end=1 trim_start=0
            generic @437.4,285,14,14
            generic @351,278,260,28
-            generic #wave-slider-intensity:s0 @351,278,23.64,28 tab
-            generic #wave-slider-intensity:s1 @374.64,278,23.64,28 tab
-            generic #wave-slider-intensity:s2 @398.27,278,23.64,28 tab
-            generic #wave-slider-intensity:s3 @421.91,278,23.64,28 tab
-            generic #wave-slider-intensity:s4 @445.55,278,23.64,28 tab
-            generic #wave-slider-intensity:s5 @469.18,278,23.64,28 tab
-            generic #wave-slider-intensity:s6 @492.82,278,23.64,28 tab
-            generic #wave-slider-intensity:s7 @516.45,278,23.64,28 tab
-            generic #wave-slider-intensity:s8 @540.09,278,23.64,28 tab
-            generic #wave-slider-intensity:s9 @563.73,278,23.64,28 tab
-            generic #wave-slider-intensity:s10 @587.36,278,23.64,28 tab
+            generic #wave-slider-intensity:s0 @351,278,23.64,28
+            generic #wave-slider-intensity:s1 @374.64,278,23.64,28
+            generic #wave-slider-intensity:s2 @398.27,278,23.64,28
+            generic #wave-slider-intensity:s3 @421.91,278,23.64,28
+            generic #wave-slider-intensity:s4 @445.55,278,23.64,28
+            generic #wave-slider-intensity:s5 @469.18,278,23.64,28
+            generic #wave-slider-intensity:s6 @492.82,278,23.64,28
+            generic #wave-slider-intensity:s7 @516.45,278,23.64,28
+            generic #wave-slider-intensity:s8 @540.09,278,23.64,28
+            generic #wave-slider-intensity:s9 @563.73,278,23.64,28
+            generic #wave-slider-intensity:s10 @587.36,278,23.64,28
         text #wave-slider-readout @301,318,758,18 t="Intensity 35%"
       generic @301,348,758,18
        generic @301,348,758,18

@@ -202,18 +202,18 @@ generic @0,0,1140,1048
        generic @280,471,524,139
         heading @297,488,490,18 t="Clamp and wrap"
         generic @297,518,490,75
-         generic @297,518,160,75
-          generic @297,518,160,58
-           text #clamp-rich @310,531,134,32 t="Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
-          text @297,580,160,13 t="max_lines(2), rich"
-         generic @465,518,160,75
-          generic @465,518,160,58
-           text #clamp-plain @478,531,134,32 t="Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
-          text @465,580,160,13 t="max_lines(2), plain"
-         generic @633,518,160,59
-          generic @633,518,160,42
-           text #nowrap @646,531,134,16 t="Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
-          text @633,564,160,13 t="no wrap, 1 line"
+         generic @297,518,158,75
+          generic @297,518,158,58
+           text #clamp-rich @310,531,132,32 t="Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
+          text @297,580,158,13 t="max_lines(2), rich"
+         generic @463,518,158,75
+          generic @463,518,158,58
+           text #clamp-plain @476,531,132,32 t="Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
+          text @463,580,158,13 t="max_lines(2), plain"
+         generic @629,518,158,59
+          generic @629,518,158,42
+           text #nowrap @642,531,132,16 t="Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
+          text @629,564,158,13 t="no wrap, 1 line"
        generic @280,626,524,415
         heading @297,643,490,18 t="At the end of a paragraph"
         generic @297,673,490,351

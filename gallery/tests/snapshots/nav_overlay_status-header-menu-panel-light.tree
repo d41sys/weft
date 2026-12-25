@@ -252,37 +252,37 @@ generic @0,0,1100,900 hov
         text @335,665,712,16 t="Code"
        generic #header-menu-narrow-example:code:wrap @301,691,758,0
  dialog #header-menu-narrow:panel @301,129,758,408 lb="Main" ovl side="top" sc=0,0,0,0 end
-  generic @314,142,105.38,382
-   navigation #header-menu-narrow:nav @314,142,105.38,334 lb="Main"
-    link #header-menu-narrow:nav:/ @314,142,105.38,40 lb="Home" foc tab
-     text @324,154,85.38,16 t="Home"
-    button #header-menu-narrow:nav:group:product @314,184,105.38,40 lb="Product" tab
-     text @324,196,63.38,16 t="Product"
-     image @395.38,197,14,14 deco
-    generic #header-menu-narrow:nav:group:product:wrap @314,226,105.38,82
-     generic #header-menu-narrow:nav:group:product:body @314,226,105.38,82
-      link #header-menu-narrow:nav:/product/editor @314,226,105.38,40 lb="Editor" tab
+  generic @314,142,732,382
+   navigation #header-menu-narrow:nav @314,142,732,334 lb="Main"
+    link #header-menu-narrow:nav:/ @314,142,732,40 lb="Home" foc tab
+     text @324,154,712,16 t="Home"
+    button #header-menu-narrow:nav:group:product @314,184,732,40 lb="Product" tab
+     text @324,196,690,16 t="Product"
+     image @1022,197,14,14 deco
+    generic #header-menu-narrow:nav:group:product:wrap @314,226,732,82
+     generic #header-menu-narrow:nav:group:product:body @314,226,732,82
+      link #header-menu-narrow:nav:/product/editor @314,226,732,40 lb="Editor" tab
        generic @340,238,16,16
         image @341,239,14,14 deco
-       text @364,238,45.38,16 t="Editor"
-      link #header-menu-narrow:nav:/product/sync @314,268,105.38,40 lb="Sync" tab
+       text @364,238,672,16 t="Editor"
+      link #header-menu-narrow:nav:/product/sync @314,268,732,40 lb="Sync" tab
        generic @340,280,16,16
         image @341,281,14,14 deco
-       text @364,280,45.38,16 t="Sync"
-    button #header-menu-narrow:nav:group:resources @314,310,105.38,40 lb="Resources" tab
-     text @324,322,63.38,16 t="Resources"
-     image @395.38,323,14,14 deco
-    generic #header-menu-narrow:nav:group:resources:wrap @314,352,105.38,82
-     generic #header-menu-narrow:nav:group:resources:body @314,352,105.38,82
-      link #header-menu-narrow:nav:/docs @314,352,105.38,40 lb="Docs" tab
+       text @364,280,672,16 t="Sync"
+    button #header-menu-narrow:nav:group:resources @314,310,732,40 lb="Resources" tab
+     text @324,322,690,16 t="Resources"
+     image @1022,323,14,14 deco
+    generic #header-menu-narrow:nav:group:resources:wrap @314,352,732,82
+     generic #header-menu-narrow:nav:group:resources:body @314,352,732,82
+      link #header-menu-narrow:nav:/docs @314,352,732,40 lb="Docs" tab
        generic @340,364,16,16
         image @341,365,14,14 deco
-       text @364,364,45.38,16 t="Docs"
-      link #header-menu-narrow:nav:/blog @314,394,105.38,40 lb="Blog" tab
+       text @364,364,672,16 t="Docs"
+      link #header-menu-narrow:nav:/blog @314,394,732,40 lb="Blog" tab
        generic @340,406,16,16
         image @341,407,14,14 deco
-       text @364,406,45.38,16 t="Blog"
-    link #header-menu-narrow:nav:/pricing @314,436,105.38,40 lb="Pricing" tab
-     text @324,448,85.38,16 t="Pricing"
-   button #header-menu-cta @314,488,105.38,36 lb="Get started" tab
-    text @331.58,498,70.23,16 t="Get started"
+       text @364,406,672,16 t="Blog"
+    link #header-menu-narrow:nav:/pricing @314,436,732,40 lb="Pricing" tab
+     text @324,448,712,16 t="Pricing"
+   button #header-menu-cta @314,488,732,36 lb="Get started" tab
+    text @644.89,498,70.23,16 t="Get started"

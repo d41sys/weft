@@ -237,30 +237,27 @@ generic @0,0,1100,900
           text @939.61,316,93.39,16 t="Show the week" dis
         generic @314,352,732,384
          list #line-chart-energy:legend @314,352,732,24
-          listitem @314,352,117.72,24
-           button #line-chart-energy:legend:0 @314,352,117.72,24 lb="Load" ck tab
+          listitem @314,352,118.19,24
+           button #line-chart-energy:legend:0 @314,352,118.19,24 lb="Load" ck tab
             generic @322,360,8,8
             text @336,356,26.09,16 t="Load"
-            generic @368.09,356,55.63,16
-             generic @368.09,356,36.1,16
-              text @397.39,356,6.8,16 t="—"
-             text @407.19,356,16.53,16 t="kW"
-          listitem @443.72,352,119.31,24
-           button #line-chart-energy:legend:1 @443.72,352,119.31,24 lb="Solar" ck tab
-            generic @451.72,360,8,8
-            text @465.72,356,27.68,16 t="Solar"
-            generic @499.4,356,55.63,16
-             generic @499.4,356,36.1,16
-              text @528.7,356,6.8,16 t="—"
-             text @538.5,356,16.53,16 t="kW"
-          listitem @575.03,352,111.17,24
-           button #line-chart-energy:legend:2 @575.03,352,111.17,24 lb="Battery" ck tab
-            generic @583.03,360,8,8
-            text @597.03,356,39.47,16 t="Battery"
-            generic @642.5,356,35.7,16
-             generic @642.5,356,22.46,16
-              text @658.16,356,6.8,16 t="—"
-             text @667.96,356,10.24,16 t="%"
+            generic @368.09,356,56.1,16
+             text @368.09,356,6.8,16 t="—"
+             text @377.89,356,16.53,16 t="kW"
+          listitem @444.19,352,119.78,24
+           button #line-chart-energy:legend:1 @444.19,352,119.78,24 lb="Solar" ck tab
+            generic @452.19,360,8,8
+            text @466.19,356,27.68,16 t="Solar"
+            generic @499.87,356,56.1,16
+             text @499.87,356,6.8,16 t="—"
+             text @509.67,356,16.53,16 t="kW"
+          listitem @575.97,352,111.93,24
+           button #line-chart-energy:legend:2 @575.97,352,111.93,24 lb="Battery" ck tab
+            generic @583.97,360,8,8
+            text @597.97,356,39.47,16 t="Battery"
+            generic @643.44,356,36.46,16
+             text @643.44,356,6.8,16 t="—"
+             text @653.24,356,10.24,16 t="%"
          generic @314,384,732,16
           text @314,387,22.46,13 t="kW"
           generic @336.46,400,687.08,0
@@ -365,22 +362,20 @@ generic @0,0,1100,900
         group #line-chart-demo @301,1119,758,310 lb="Load and solar, 16 June"
          generic @314,1132,732,284
           list #line-chart-demo:legend @314,1132,732,24
-           listitem @314,1132,104.08,24
-            button #line-chart-demo:legend:0 @314,1132,104.08,24 lb="Load" ck tab
+           listitem @314,1132,104.55,24
+            button #line-chart-demo:legend:0 @314,1132,104.55,24 lb="Load" ck tab
              generic @322,1140,8,8
              text @336,1136,26.09,16 t="Load"
-             generic @368.09,1136,41.99,16
-              generic @368.09,1136,22.46,16
-               text @383.75,1136,6.8,16 t="—"
-              text @393.55,1136,16.53,16 t="kW"
-           listitem @430.08,1132,105.67,24
-            button #line-chart-demo:legend:1 @430.08,1132,105.67,24 lb="Solar" ck tab
-             generic @438.08,1140,8,8
-             text @452.08,1136,27.68,16 t="Solar"
-             generic @485.76,1136,41.99,16
-              generic @485.76,1136,22.46,16
-               text @501.42,1136,6.8,16 t="—"
-              text @511.22,1136,16.53,16 t="kW"
+             generic @368.09,1136,42.46,16
+              text @368.09,1136,6.8,16 t="—"
+              text @377.89,1136,16.53,16 t="kW"
+           listitem @430.55,1132,106.14,24
+            button #line-chart-demo:legend:1 @430.55,1132,106.14,24 lb="Solar" ck tab
+             generic @438.55,1140,8,8
+             text @452.55,1136,27.68,16 t="Solar"
+             generic @486.23,1136,42.46,16
+              text @486.23,1136,6.8,16 t="—"
+              text @496.03,1136,16.53,16 t="kW"
           generic @314,1164,732,16
            text @314,1167,22.46,13 t="kW"
            generic @336.46,1180,709.54,0
@@ -462,38 +457,34 @@ generic @0,0,1100,900
           text #line-chart-forecast:header:description @314,1678,732,16 t="Today, hourly"
         generic @314,1702,732,324
          list #line-chart-forecast:legend @314,1702,732,24
-          listitem @314,1702,130.97,24
-           button #line-chart-forecast:legend:0 @314,1702,130.97,24 lb="Measured" ck tab
+          listitem @314,1702,131.44,24
+           button #line-chart-forecast:legend:0 @314,1702,131.44,24 lb="Measured" ck tab
             generic @322,1710,8,8
             text @336,1706,52.98,16 t="Measured"
-            generic @394.98,1706,41.99,16
-             generic @394.98,1706,22.46,16
-              text @410.64,1706,6.8,16 t="—"
-             text @420.44,1706,16.53,16 t="kW"
-          listitem @456.97,1702,124.75,24
-           button #line-chart-forecast:legend:1 @456.97,1702,124.75,24 lb="Forecast" ck tab
-            generic @464.97,1710,8,8
-            text @478.97,1706,46.76,16 t="Forecast"
-            generic @531.73,1706,41.99,16
-             generic @531.73,1706,22.46,16
-              text @547.39,1706,6.8,16 t="—"
-             text @557.19,1706,16.53,16 t="kW"
-          listitem @593.72,1702,167.03,24
-           button #line-chart-forecast:legend:2 @593.72,1702,167.03,24 lb="P10–P90" ck tab
-            generic @601.72,1710,8,8
-            text @615.72,1706,48.12,16 t="P10–P90"
-            generic @669.84,1706,82.91,16
-             generic @669.84,1706,63.38,16
-              text @726.42,1706,6.8,16 t="—"
-             text @736.22,1706,16.53,16 t="kW"
-          listitem @772.75,1702,118.39,24
-           button #line-chart-forecast:legend:3 @772.75,1702,118.39,24 lb="Error" ck tab
-            generic @780.75,1710,8,8
-            text @794.75,1706,26.76,16 t="Error"
-            generic @827.51,1706,55.63,16
-             generic @827.51,1706,36.1,16
-              text @856.81,1706,6.8,16 t="—"
-             text @866.61,1706,16.53,16 t="kW"
+            generic @394.98,1706,42.46,16
+             text @394.98,1706,6.8,16 t="—"
+             text @404.78,1706,16.53,16 t="kW"
+          listitem @457.44,1702,125.22,24
+           button #line-chart-forecast:legend:1 @457.44,1702,125.22,24 lb="Forecast" ck tab
+            generic @465.44,1710,8,8
+            text @479.44,1706,46.76,16 t="Forecast"
+            generic @532.2,1706,42.46,16
+             text @532.2,1706,6.8,16 t="—"
+             text @542,1706,16.53,16 t="kW"
+          listitem @594.66,1702,167.5,24
+           button #line-chart-forecast:legend:2 @594.66,1702,167.5,24 lb="P10–P90" ck tab
+            generic @602.66,1710,8,8
+            text @616.66,1706,48.12,16 t="P10–P90"
+            generic @670.78,1706,83.38,16
+             text @670.78,1706,6.8,16 t="—"
+             text @680.58,1706,16.53,16 t="kW"
+          listitem @774.16,1702,118.86,24
+           button #line-chart-forecast:legend:3 @774.16,1702,118.86,24 lb="Error" ck tab
+            generic @782.16,1710,8,8
+            text @796.16,1706,26.76,16 t="Error"
+            generic @828.91,1706,56.1,16
+             text @828.91,1706,6.8,16 t="—"
+             text @838.71,1706,16.53,16 t="kW"
          generic @314,1734,732,16
           text @314,1737,29.28,13 t="kW"
           generic @343.28,1750,702.72,0
@@ -571,13 +562,12 @@ generic @0,0,1100,900
        group #line-chart-price-demo @301,2237,758,302 lb="Day-ahead price, 16 June"
         generic @314,2250,732,276
          list #line-chart-price-demo:legend @314,2250,732,16
-          listitem #line-chart-price-demo:legend:0 @314,2250,135.05,16 lb="Price"
+          listitem #line-chart-price-demo:legend:0 @314,2250,135.52,16 lb="Price"
            generic @314,2254,8,8
            text @328,2250,27.42,16 t="Price"
-           generic @361.42,2250,87.63,16
-            generic @361.42,2250,36.1,16
-             text @390.72,2250,6.8,16 t="—"
-            text @400.52,2250,48.53,16 t="EUR/kWh"
+           generic @361.42,2250,88.1,16
+            text @361.42,2250,6.8,16 t="—"
+            text @371.22,2250,48.53,16 t="EUR/kWh"
          generic @314,2274,732,16
           text @314,2277,49.74,13 t="EUR/kWh"
           generic @363.74,2290,682.26,0
@@ -654,20 +644,18 @@ generic @0,0,1100,900
         group #line-chart-year @301,2791,758,342 lb="Load and solar, 2026, hourly"
          generic @314,2804,732,316
           list #line-chart-year:legend @314,2804,732,16
-           listitem #line-chart-year:legend:0 @314,2804,88.08,16 lb="Load"
+           listitem #line-chart-year:legend:0 @314,2804,88.55,16 lb="Load"
             generic @314,2808,8,8
             text @328,2804,26.09,16 t="Load"
-            generic @360.09,2804,41.99,16
-             generic @360.09,2804,22.46,16
-              text @375.75,2804,6.8,16 t="—"
-             text @385.55,2804,16.53,16 t="kW"
-           listitem #line-chart-year:legend:1 @414.08,2804,89.67,16 lb="Solar"
-            generic @414.08,2808,8,8
-            text @428.08,2804,27.68,16 t="Solar"
-            generic @461.76,2804,41.99,16
-             generic @461.76,2804,22.46,16
-              text @477.42,2804,6.8,16 t="—"
-             text @487.22,2804,16.53,16 t="kW"
+            generic @360.09,2804,42.46,16
+             text @360.09,2804,6.8,16 t="—"
+             text @369.89,2804,16.53,16 t="kW"
+           listitem #line-chart-year:legend:1 @414.55,2804,90.14,16 lb="Solar"
+            generic @414.55,2808,8,8
+            text @428.55,2804,27.68,16 t="Solar"
+            generic @462.23,2804,42.46,16
+             text @462.23,2804,6.8,16 t="—"
+             text @472.03,2804,16.53,16 t="kW"
           generic @314,2828,732,16
            text @314,2831,22.46,13 t="kW"
            generic @336.46,2844,709.54,0
@@ -743,13 +731,12 @@ generic @0,0,1100,900
            text #line-chart-framed:header:description @314,3448,732,16 t="15 June, hourly"
          generic @314,3472,732,236
           list #line-chart-framed:legend @314,3472,732,16
-           listitem #line-chart-framed:legend:0 @314,3472,88.08,16 lb="Load"
+           listitem #line-chart-framed:legend:0 @314,3472,88.55,16 lb="Load"
             generic @314,3476,8,8
             text @328,3472,26.09,16 t="Load"
-            generic @360.09,3472,41.99,16
-             generic @360.09,3472,22.46,16
-              text @375.75,3472,6.8,16 t="—"
-             text @385.55,3472,16.53,16 t="kW"
+            generic @360.09,3472,42.46,16
+             text @360.09,3472,6.8,16 t="—"
+             text @369.89,3472,16.53,16 t="kW"
           generic @314,3496,732,16
            text @314,3499,22.46,13 t="kW"
            generic @336.46,3512,709.54,0

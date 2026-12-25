@@ -306,9 +306,9 @@ generic @0,0,1100,900
    group #media-lightbox-frame:zoom:stage @80,155,940,630 lb="Image preview" tab
     generic @81,156,938,628
      image @81,163,938,614
-    generic @903.36,742,105.64,32
-     button #media-lightbox-frame:zoom:stage:out @907.36,746,23.16,24 lb="Zoom out" tab
-      text @915.36,751.5,7.16,13 t="−"
+    generic @902.52,742,106.48,32
+     button #media-lightbox-frame:zoom:stage:out @906.52,746,24,24 lb="Zoom out" tab
+      image @911.52,751,14,14 deco
      button #media-lightbox-frame:zoom:stage:reset @932.52,746,46.48,24 lb="Reset zoom" tab
       text @940.52,751.5,30.48,13 t="100%"
      button #media-lightbox-frame:zoom:stage:in @981,746,24,24 lb="Zoom in" tab

@@ -226,20 +226,17 @@ generic @0,0,1100,900
              generic @314,276,8,8
              text @328,272,23.74,16 t="Web"
              generic @357.74,272,22.46,16
-              generic @357.74,272,22.46,16
-               text @373.4,272,6.8,16 t="—"
+              text @357.74,272,6.8,16 t="—"
             listitem #data-theme-line:legend:1 @392.2,272,87.1,16 lb="Desktop"
              generic @392.2,276,8,8
              text @406.2,272,44.64,16 t="Desktop"
              generic @456.84,272,22.46,16
-              generic @456.84,272,22.46,16
-               text @472.5,272,6.8,16 t="—"
+              text @456.84,272,6.8,16 t="—"
             listitem #data-theme-line:legend:2 @491.3,272,78.35,16 lb="Mobile"
              generic @491.3,276,8,8
              text @505.3,272,35.89,16 t="Mobile"
              generic @547.18,272,22.46,16
-              generic @547.18,272,22.46,16
-               text @562.84,272,6.8,16 t="—"
+              text @547.18,272,6.8,16 t="—"
            generic @314,296,732,160
             generic @314,296,15.64,160
              text @314,442,15.64,13 t="0"

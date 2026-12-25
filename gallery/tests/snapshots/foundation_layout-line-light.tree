@@ -229,16 +229,16 @@ generic @0,0,1100,900
        text @301,725,758,18 t="Room cut off both ends: a list's rule that starts after the icons."
       generic @301,755,758,122
        generic @301,755,758,122
-        generic @310,764,320,104
-         generic @310,764,320,34
+        generic @310,764,740,104
+         generic @310,764,740,34
           image @318,773,16,16 deco
           text @346,772,32.85,18 t="Inbox"
-         generic @346,798,320,1
-         generic @310,799,320,34
+         generic @346,798,740,1
+         generic @310,799,740,34
           image @318,808,16,16 deco
           text @346,807,27.71,18 t="Sent"
-         generic @346,833,320,1
-         generic @310,834,320,34
+         generic @346,833,740,1
+         generic @310,834,740,34
           image @318,843,16,16 deco
           text @346,842,33.48,18 t="Trash"
       generic #line-inset:code @301,889,758,36

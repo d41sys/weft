@@ -270,10 +270,10 @@ generic @0,0,1100,900
            generic @568,428,8,8
            text @586,424,388.4,16 t="Audio"
            text @984.4,425.5,47.6,13 t="0.88 ms"
-          option #petal-chart-demo-leg-5 @558,449,484,30 lb="Idle: 0.00 ms"
+          option #petal-chart-demo-leg-5 @558,449,484,30 lb="Idle: 0.03 ms"
            generic @568,460,8,8
            text @586,456,388.4,16 t="Idle"
-           text @984.4,457.5,47.6,13 t="0.00 ms"
+           text @984.4,457.5,47.6,13 t="0.03 ms"
         text #petal-chart-note @301,521,758,18 t="Focused petal 2"
       generic @301,551,758,40
        generic @301,551,758,18

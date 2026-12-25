@@ -63,6 +63,8 @@ pub struct ModulesAState {
     // Social
     pub reactions: Vec<ReactionItem>,
     pub share_open: bool,
+    /// The icon-only share button whose menu is open.
+    pub share_icon: Option<&'static str>,
     pub share_copied: Option<String>,
     pub share_last: String,
     pub social_last: String,
@@ -207,6 +209,7 @@ impl Default for ModulesAState {
                 ReactionItem::new("idea", "Insightful", weft::Builtin::Sparkle, 0, false),
             ],
             share_open: false,
+            share_icon: None,
             share_copied: None,
             share_last: "Not shared yet".into(),
             social_last: "No profile opened".into(),

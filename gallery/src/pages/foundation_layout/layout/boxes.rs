@@ -676,7 +676,7 @@ pub fn line(s: &App, cx: &Cx) -> El<App> {
         (Builtin::Send, "Sent"),
         (Builtin::Trash, "Trash"),
     ];
-    let mut list = col().w(320.0);
+    let mut list = col().w_full();
     for (i, (glyph, words)) in rows.iter().enumerate() {
         if i > 0 {
             list = list.child(Divider::horizontal().inset(36.0).build(cx));
