@@ -87,9 +87,47 @@ struct ShaderInner {
     built: Kept<Built>,
 }
 
+/// The effects made so far that are still held, each with its place in the order they were made.
+static EFFECTS: Mutex<Vec<(u64, Weak<ShaderInner>)>> = Mutex::new(Vec::new());
+/// How many effects have been made.
+static EFFECTS_MADE: AtomicU64 = AtomicU64::new(0);
+
+/// Compiles the effects made since `seen` for `renderer` on a thread of its own. An element may
+/// draw its effect only as it goes (`El::effect_only_away`): compiled when it is first drawn, it
+/// would hold up the first frame of that motion. An effect drawn before it is compiled waits for
+/// the thread. Without threads each is compiled when it is first drawn.
+#[cfg_attr(target_family = "wasm", allow(unused_variables))]
+pub(crate) fn warm_effects(seen: &mut u64, renderer: &RendererId, device: &wgpu::Device) {
+    let made = EFFECTS_MADE.load(Ordering::Acquire);
+    if *seen == made {
+        return;
+    }
+    #[cfg(not(target_family = "wasm"))]
+    {
+        let new: Vec<Shader> = EFFECTS
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .iter()
+            .filter(|(n, _)| (*seen + 1..=made).contains(n))
+            .filter_map(|(_, e)| e.upgrade().map(Shader))
+            .collect();
+        let (renderer, device) = (renderer.clone(), device.clone());
+        // No thread to be had: each is compiled when it is first drawn.
+        let _ = std::thread::Builder::new()
+            .name("weft-gpu-effects".into())
+            .spawn(move || {
+                for shader in new {
+                    shader.built(&renderer, &device);
+                }
+            });
+    }
+    *seen = made;
+}
+
 /// A program for the GPU, written in WGSL. It is checked when it is made, so a mistake in it is
 /// an error with a line and not a failure while drawing. Make it once and keep it: each one made
-/// is compiled for the GPU when it is first drawn. Copies share what is compiled.
+/// is compiled for the GPU when it is first drawn, an `effect` in the background from the next
+/// frame on. Copies share what is compiled.
 ///
 /// The source can read `frame.size` (the box, logical px), `frame.time` (seconds, for an element
 /// that plays), `frame.scale` and `value(i)`, the numbers the app gives. A colour is sRGB with
@@ -152,7 +190,7 @@ impl Shader {
     /// element, and reads the element as it was drawn with `content(at)`, clear outside of it.
     /// `progress()` is how far the element is from the screen, 0 on it to 1 away from it.
     pub fn effect(source: &str) -> Result<Shader, ShaderError> {
-        Shader::checked(
+        let shader = Shader::checked(
             source,
             Kind::Effect,
             concat!(
@@ -160,7 +198,13 @@ impl Shader {
                 "\n",
                 include_str!("shaders/drawn_picture.wgsl")
             ),
-        )
+        )?;
+        let mut effects = EFFECTS.lock().unwrap_or_else(PoisonError::into_inner);
+        effects.retain(|(_, e)| e.strong_count() > 0);
+        let n = EFFECTS_MADE.load(Ordering::Acquire) + 1;
+        effects.push((n, Arc::downgrade(&shader.0)));
+        EFFECTS_MADE.store(n, Ordering::Release);
+        Ok(shader)
     }
 
     /// The surface a mesh has unless it is given another: its own colour under one light.
@@ -232,6 +276,14 @@ impl Shader {
             kind,
             built: Kept::new(),
         })))
+    }
+
+    /// What it is compiled to for `renderer`, compiled now if it is not yet. While another
+    /// thread compiles it, this waits.
+    fn built(&self, renderer: &RendererId, device: &wgpu::Device) -> Option<Built> {
+        self.0
+            .built
+            .get(renderer, |_| true, || Some(self.build(device)))
     }
 
     fn build(&self, device: &wgpu::Device) -> Built {
@@ -646,12 +698,7 @@ impl LayerEffect {
         for (to, from) in u.values.iter_mut().zip(&self.values) {
             *to = *from;
         }
-        let shader = &self.shader;
-        let Some(built) = shader
-            .0
-            .built
-            .get(renderer, |_| true, || Some(shader.build(device)))
-        else {
+        let Some(built) = self.shader.built(renderer, device) else {
             return;
         };
         let uniform = device.create_buffer(&wgpu::BufferDescriptor {
@@ -724,10 +771,7 @@ impl NativeTexture for Drawing {
             None if !deep => None,
             _ => return None,
         };
-        let built = shader
-            .0
-            .built
-            .get(renderer, |_| true, || Some(shader.build(device)))?;
+        let built = shader.built(renderer, device)?;
         let t = self.target.made.get(
             renderer,
             |t| t.size == self.size && t.deep.is_some() == deep,

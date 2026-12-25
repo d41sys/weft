@@ -12,9 +12,7 @@ use weft::{
 use crate::button::{Button, ButtonVariant};
 use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
-use crate::look::{
-    Action, action_row, dialog_enter, dialog_exit, gentle, overlay_border, scrim_for,
-};
+use crate::look::{Action, action_row, dialog_enter, dialog_exit, overlay_border, scrim_for};
 
 /// The edge of the window a sheet comes from.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -119,7 +117,6 @@ impl<S: 'static> Dialog<S> {
         let (w, h) = cx.size();
         let key = self.key.as_str().to_string();
         let fade = Motion::ease(t.motion.normal);
-        let spring = gentle(t);
 
         let dim = overlay()
             .key(format!("{key}:scrim"))
@@ -206,7 +203,6 @@ impl<S: 'static> Dialog<S> {
         if let Some(d) = described {
             panel = panel.describe(d).described_by(format!("{key}:description"));
         }
-        let travel = 24.0;
         panel = match sheet {
             None => panel
                 .w(self.width)
@@ -216,35 +212,46 @@ impl<S: 'static> Dialog<S> {
                 .exit(dialog_exit(t)),
             Some(edge) => {
                 let r = t.radii.large;
+                let tall = self.width.min((h - 40.0).max(120.0));
                 let (anchor, side, size, away, corners) = match edge {
                     Edge::Right => (
                         Rect::new(w, 0.0, 0.0, h),
                         Side::Left,
                         (self.width, h),
-                        (travel, 0.0),
+                        (self.width, 0.0),
                         [r, 0.0, 0.0, r],
                     ),
                     Edge::Left => (
                         Rect::new(0.0, 0.0, 0.0, h),
                         Side::Right,
                         (self.width, h),
-                        (-travel, 0.0),
+                        (-self.width, 0.0),
                         [0.0, r, r, 0.0],
                     ),
                     Edge::Bottom => (
                         Rect::new(0.0, h, w, 0.0),
                         Side::Top,
-                        (w, self.width.min((h - 40.0).max(120.0))),
-                        (0.0, travel),
+                        (w, tall),
+                        (0.0, tall),
                         [r, r, 0.0, 0.0],
                     ),
                     Edge::Top => (
                         Rect::new(0.0, 0.0, w, 0.0),
                         Side::Bottom,
-                        (w, self.width.min((h - 40.0).max(120.0))),
-                        (0.0, -travel),
+                        (w, tall),
+                        (0.0, -tall),
                         [0.0, 0.0, r, r],
                     ),
+                };
+                // It slides whole from its edge, solid, along with the dim. Without motion
+                // there is only the fade.
+                let slide = |seconds: f32| {
+                    let m = Motion::ease(seconds);
+                    if cx.reduced_motion() {
+                        Transition::fade(m)
+                    } else {
+                        Transition::new(m).offset(away.0, away.1)
+                    }
                 };
                 panel
                     .anchor_rect(anchor)
@@ -257,8 +264,8 @@ impl<S: 'static> Dialog<S> {
                     )
                     .size(size.0, size.1)
                     .radius_corners(corners)
-                    .enter(Transition::fade(spring).offset(away.0, away.1))
-                    .exit(Transition::fade(Motion::ease(t.motion.fast)).offset(away.0, away.1))
+                    .enter(slide(t.motion.normal))
+                    .exit(slide(t.motion.fast))
             }
         };
         if let Some(f) = self.on_dismiss {
