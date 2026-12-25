@@ -11,6 +11,7 @@
 use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::ops::Range;
+use std::rc::Rc;
 
 use serde_json::{Value, json};
 use weft_base::Point;
@@ -911,6 +912,50 @@ impl RuntimeCore {
         } else {
             self.plain_text(&items, &flags)
         })
+    }
+
+    /// The innermost of the elements `path` whose `selection_action` is for what is selected, and
+    /// the name of that: it holds all of the selection, and neither it nor what is on the way to
+    /// it has a context menu of its own.
+    pub(super) fn selection_action_over(&self, path: &[usize]) -> Option<(NodeId, String)> {
+        let (items, _) = self.selection_items()?;
+        path.iter()
+            .rev()
+            .copied()
+            .take_while(|&i| self.nodes[i].props.on_context_menu.is_none())
+            .find_map(|i| {
+                let action = self.nodes[i].props.selection_action.as_ref()?;
+                self.holds_all(i, &items)
+                    .then(|| (self.nodes[i].id, action.label.clone()))
+            })
+    }
+
+    /// Whether there are parts and all of them (they are in the order of the tree) are in the
+    /// subtree of `i`.
+    fn holds_all(&self, i: usize, items: &[Item]) -> bool {
+        [items.first(), items.last()]
+            .into_iter()
+            .all(|item| item.is_some_and(|item| self.has_in_subtree(i, Self::item_node(item))))
+    }
+
+    /// Runs the `selection_action` of the element `id` with what is selected now, as Markdown,
+    /// when all of it is still in the element.
+    pub(super) fn selection_action(&mut self, id: NodeId) {
+        let Some(i) = self.index_of(id) else { return };
+        let Some(action) = &self.nodes[i].props.selection_action else {
+            return;
+        };
+        let handler = Rc::clone(&action.handler);
+        let Some((items, flags)) = self.selection_items() else {
+            return;
+        };
+        if !self.holds_all(i, &items) {
+            return;
+        }
+        let text = self.markdown_text(&items, &flags);
+        if !text.is_empty() {
+            self.act(|s, a| handler(s, a, &text));
+        }
     }
 
     /// The text that is selected outside fields as Cmd+C would copy it. `None` when nothing is.

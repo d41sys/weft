@@ -2366,6 +2366,7 @@ impl RuntimeCore {
                 Request::MenuOpen(key, first) => self.menu_open(key, first),
                 Request::MenuClose(key, back) => self.menu_close(key, back),
                 Request::FieldEdit(id, command) => self.pending_edits.push((id, command)),
+                Request::SelectionAction(id) => self.selection_action(id),
             }
         }
     }

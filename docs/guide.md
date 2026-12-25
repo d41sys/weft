@@ -198,6 +198,8 @@ Mark any subtree `.selectable()` (pages, `Markdown`, or `list`s) to enable cross
 
 Right-click, Ctrl+click (macOS), Menu key, or Shift+F10 triggers `.on_context_menu(|state, ev| ..)` from the target outward, opening `context_menu(cx, key, ev.at, items, close)`. Without a custom handler, Weft supplies default menus for text fields (including spellcheck suggestions), links, images (Copy / Save Image…), and selected text (Copy, Look Up, Share…).
 
+`.selection_action("Quote", |state, act, markdown| ..)` adds an item to the menu of text selected inside that element. The handler gets the selection as Markdown, as `Act::copy_selection_markdown` would copy it, and the clipboard is left alone. The item shows only when the whole selection is in the element, and opens before an `.on_context_menu` of an element around it. Put it on each message of a conversation, not on the `list`: rows that are not built give their `row_text`.
+
 ---
 
 ## Files, drag and drop, shortcuts, and images
