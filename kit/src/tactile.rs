@@ -6,18 +6,21 @@ use std::f32::consts::PI;
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, DragEvent, DragPhase, El, Family, Key, KeyEvent, Path, Point,
-    Rect, Role, TextAlign, col, el, icon, path, row, text,
+    Act, Align, Builtin, Color, Cursor, Cx, DragEvent, DragPhase, El, Family, Key, KeyEvent, Path,
+    Point, Rect, Role, TextAlign, col, el, icon, path, row, text,
 };
 
 use crate::button::ButtonSize;
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::dials::{Node, Scale, groove, slider_node};
 use crate::look::{
     Action, Handler, Press, Pressing, expand_spring, gentle, held, held_surface, hover,
-    hover_surface, mark_in, pressable, quick, slip_spring, tone_color, tone_ink, tone_tint,
+    hover_surface, mark_in, meter_track, pressable, quick, slip_spring, tone_color, tone_ink,
+    tone_tint,
 };
 use crate::persona::derive_initials;
+use crate::slider::SliderEvent;
 
 // ---------------------------------------------------------------------------
 // 1. BloomMenu (Radial Arc Fan-Out Spring Menu)
@@ -143,7 +146,6 @@ impl<S: 'static> BloomMenu<S> {
                 .hover_fill(hover_surface(t, c.raised))
                 .pressed_fill(held_surface(t, c.raised))
                 .border(1.0, c.line_strong)
-                .opacity(if self.open { 1.0 } else { 0.0 })
                 .scale(if self.open { 1.0 } else { 0.55 })
                 .animate(expand_spring())
                 .child(icon(petal.glyph).size(14.0).color(c.text_strong).into());
@@ -152,7 +154,13 @@ impl<S: 'static> BloomMenu<S> {
                 let id = petal.id;
                 btn = btn.on_press_with(move |s, a| f(s, a, id.clone()));
             }
-            stage = stage.child(pressable(t, btn, false).focus_ring(Color::TRANSPARENT));
+            // Folded, the petals are gone for the keyboard and for tools too.
+            stage = stage.child(
+                pressable(t, btn, false)
+                    .opacity(if self.open { 1.0 } else { 0.0 })
+                    .disabled(!self.open)
+                    .a11y_hidden(!self.open),
+            );
         }
 
         let mut trigger = row()
@@ -244,6 +252,12 @@ impl<S: 'static> WheelPicker<S> {
             (self.selected + n - 1) % n
         };
         let next_idx = if n == 0 { 0 } else { (self.selected + 1) % n };
+        // Raised off the drum in both schemes: in dark, `raised` is the darker of the two.
+        let pill = if t.scheme.is_dark() {
+            c.overlay
+        } else {
+            c.raised
+        };
 
         let slot = |k: String, idx: usize, lbl: &str, active: bool| {
             let mut r = row()
@@ -256,9 +270,9 @@ impl<S: 'static> WheelPicker<S> {
                 .pad_xy(12.0, 0.0)
                 .center()
                 .radius(t.radii.small)
-                .fill(if active { c.raised } else { Color::TRANSPARENT })
+                .fill(if active { pill } else { Color::TRANSPARENT })
                 .hover_fill(if active {
-                    hover_surface(t, c.raised)
+                    hover_surface(t, pill)
                 } else {
                     hover(t)
                 })
@@ -289,7 +303,7 @@ impl<S: 'static> WheelPicker<S> {
                 let f = Rc::clone(cb);
                 r = r.on_press_with(move |s, a| f(s, a, idx));
             }
-            pressable(t, r, false).focus_ring(Color::TRANSPARENT)
+            pressable(t, r, false)
         };
 
         let prev_txt = self.items.get(prev_idx).map(String::as_str).unwrap_or("");
@@ -406,12 +420,14 @@ impl<S: 'static> WaveSlider<S> {
                 .key(format!("{}:s{i}", self.key))
                 .grow(1.0)
                 .h_full()
-                .fill(Color::TRANSPARENT);
-            if let Some(ref cb) = self.on_change {
+                .a11y_hidden(true);
+            if let Some(cb) = &self.on_change {
                 let f = Rc::clone(cb);
-                seg = seg.on_press_with(move |s, a| f(s, a, v));
+                seg = seg
+                    .cursor(Cursor::Pointer)
+                    .on_press_with(move |s, a| f(s, a, v));
             }
-            hit_strip = hit_strip.child(pressable(t, seg, false).focus_ring(Color::TRANSPARENT));
+            hit_strip = hit_strip.child(seg);
         }
 
         let track = el()
@@ -420,7 +436,7 @@ impl<S: 'static> WaveSlider<S> {
             .child(
                 path(flat_path)
                     .view_box(view)
-                    .path_stroke(c.line_strong, 2.5)
+                    .path_stroke(groove(t), 2.5)
                     .size(w, h)
                     .absolute()
                     .left(0.0)
@@ -447,33 +463,50 @@ impl<S: 'static> WaveSlider<S> {
             )
             .child(hit_strip);
 
-        col()
-            .key(self.key)
-            .role(Role::Slider)
-            .label(self.label.clone())
-            .range((self.value * 100.0) as f64, 0.0, 100.0, 10.0)
-            .w_full()
-            .gap(6.0)
-            .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .child(
-                        text(self.label)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_strong)
-                            .grow(1.0),
-                    )
-                    .child(
-                        text(format!("{}%", (self.value * 100.0).round() as u32))
-                            .family(Family::Mono)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.accent),
-                    ),
-            )
-            .child(row().w_full().center().child(track))
+        let percent = format!("{}%", (self.value * 100.0).round() as u32);
+        let emit = self.on_change.map(|f| {
+            Rc::new(move |s: &mut S, a: &mut Act, ev: SliderEvent| {
+                if let SliderEvent::Step(to) = ev {
+                    f(s, a, (to / 100.0) as f32);
+                }
+            }) as Handler<S, SliderEvent>
+        });
+        // One stop for the keyboard; the words end where the track does.
+        let root = col().key(self.key).w(w).gap(6.0).radius(t.radii.small);
+        let slider = slider_node(
+            t,
+            root,
+            self.label.clone(),
+            Node {
+                scale: Scale::new(0.0, 100.0, 10.0),
+                value: f64::from(self.value * 100.0),
+                words: percent.clone(),
+                disabled: false,
+                dragging: false,
+                emit,
+            },
+        )
+        .child(
+            row()
+                .w_full()
+                .align(Align::Center)
+                .child(
+                    text(self.label)
+                        .font_size(t.text.xs.size)
+                        .weight(t.text.weight.medium)
+                        .color(c.text_strong)
+                        .grow(1.0),
+                )
+                .child(
+                    text(percent)
+                        .family(Family::Mono)
+                        .font_size(t.text.xs.size)
+                        .weight(t.text.weight.semibold)
+                        .color(c.accent),
+                ),
+        )
+        .child(track);
+        row().w_full().center().child(slider)
     }
 }
 
@@ -1131,7 +1164,7 @@ impl RankingChart {
                                     .w_full()
                                     .h(6.0)
                                     .radius(t.radii.pill)
-                                    .fill(c.sunken)
+                                    .fill(meter_track(t))
                                     .clip()
                                     .child(
                                         el().w(0.0)
@@ -1331,7 +1364,7 @@ impl<S: 'static> MicroActionBar<S> {
             if let Some(cb) = self.on_press.clone() {
                 btn = btn.on_press_with(move |s, a| cb(s, a, item_id.clone()));
             }
-            bar = bar.child(pressable(t, btn, false).focus_ring(Color::TRANSPARENT));
+            bar = bar.child(pressable(t, btn, false));
         }
 
         bar

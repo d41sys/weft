@@ -1,9 +1,10 @@
 //! [`Avatar`]: a person or a thing, as a picture or initials in a circle.
 
-use weft::{Cx, El, Key, Picture, Role, col, el, image, text};
+use weft::{ColorExt, Cx, El, Key, Picture, Role, col, el, image, text};
 
 use crate::choice::Tone;
 use crate::look::{scaled, tone_color, tone_ink, tone_tint};
+use crate::progress::saturation;
 
 /// A person or a thing: a picture, or initials on a tint that the name picks (the same name has
 /// the same colour in light and dark), in a circle. A status dot may sit at its corner. The
@@ -88,20 +89,23 @@ impl Avatar {
             tones[pick]
         });
         let s = self.size;
+        // A grey disc stands a step off the grey a chosen row or a filled card has, or its
+        // letters would float on it.
+        let disc = if saturation(tone_color(t, tone)) < 0.2 {
+            c.raised
+                .mix(c.text_strong, if t.scheme.is_dark() { 0.22 } else { 0.16 })
+        } else {
+            c.raised.mix_tone(tone_tint(t, tone))
+        };
         let mut face = match &self.picture {
             Some(p) => image(p).size(s, s).radius(s / 2.0).clip(),
-            None => el()
-                .size(s, s)
-                .radius(s / 2.0)
-                .fill(c.raised.mix_tone(tone_tint(t, tone)))
-                .center()
-                .child(
-                    text(self.initials)
-                        .font_size((s * 0.38).max(scaled(t, 11.0)).min(s * 0.55))
-                        .wrap(false)
-                        .weight(t.text.weight.semibold)
-                        .color(tone_ink(t, tone)),
-                ),
+            None => el().size(s, s).radius(s / 2.0).fill(disc).center().child(
+                text(self.initials)
+                    .font_size((s * 0.38).max(scaled(t, 11.0)).min(s * 0.55))
+                    .wrap(false)
+                    .weight(t.text.weight.semibold)
+                    .color(tone_ink(t, tone)),
+            ),
         };
         face = face.shrink(0.0);
         // One picture for tools: the name, and the status after it when there is one.

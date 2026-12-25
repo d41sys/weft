@@ -12,8 +12,8 @@ use weft::{
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
-    Handler, Press, Pressing, gentle, held, hover, hover_selected, hover_surface, pressable, quick,
-    selected_fill, tone_color,
+    Handler, Press, Pressing, gentle, held, hover, hover_selected, hover_surface, meter_track,
+    pressable, quick, selected_fill, tone_color,
 };
 use crate::tag::{Tag, TagSize};
 
@@ -141,38 +141,37 @@ impl<S: 'static> Tracker<S> {
                 } else {
                     base_col.with_alpha(if t.scheme.is_dark() { 0.80 } else { 0.85 })
                 };
+                let mut bar = el()
+                    .w_full()
+                    .h(bh)
+                    .radius(t.radii.small)
+                    .fill(fill_col)
+                    .border(
+                        if is_sel { 1.5 } else { 0.0 },
+                        if is_sel {
+                            c.text_strong
+                        } else {
+                            Color::TRANSPARENT
+                        },
+                    )
+                    .animate(quick(t));
                 let mut slot = col()
                     .key(format!("{}:s{i}", self.key))
-                    .role(Role::Button)
-                    .press(t, Press::Standard)
+                    .role(Role::Image)
                     .label(sl.label)
                     .grow(1.0)
                     .h(self.height)
-                    .justify(Justify::End)
-                    .child(
-                        el().w_full()
-                            .h(bh)
-                            .radius(t.radii.small)
-                            .fill(fill_col)
-                            .hover_fill(if is_sel {
-                                hover_surface(t, base_col)
-                            } else {
-                                base_col
-                            })
-                            .border(
-                                if is_sel { 1.5 } else { 0.0 },
-                                if is_sel {
-                                    c.text_strong
-                                } else {
-                                    Color::TRANSPARENT
-                                },
-                            )
-                            .animate(quick(t)),
-                    );
+                    .justify(Justify::End);
                 if let Some(cb) = self.on_select.clone() {
-                    slot = slot.on_press_with(move |s, a| cb(s, a, i));
+                    bar = bar.hover_fill(if is_sel {
+                        hover_surface(t, base_col)
+                    } else {
+                        base_col
+                    });
+                    slot = pressable(t, slot.role(Role::Button).press(t, Press::Standard), false)
+                        .on_press_with(move |s, a| cb(s, a, i));
                 }
-                bars = bars.child(pressable(t, slot, false));
+                bars = bars.child(slot.child(bar));
             } else {
                 bars = bars.child(
                     el().key(format!("{}:s{i}", self.key))
@@ -304,7 +303,7 @@ impl DeltaBar {
             .h(12.0)
             .align(Align::Center)
             .pad_xy(2.0, 0.0)
-            .fill(c.sunken)
+            .fill(meter_track(t))
             .border(1.0, c.line)
             .radius(t.radii.pill)
             .child(left_half)
@@ -746,7 +745,7 @@ impl<S: 'static> CategoryBar<S> {
             .radius(t.radii.pill)
             .clip();
         if self.total.is_some() {
-            strip = strip.fill(c.sunken).border(1.0, c.line);
+            strip = strip.fill(meter_track(t)).border(1.0, c.line);
         }
         let mut legend = wrap_row().w_full().gap(t.spacing.s3);
         let entry = |dot: Color, label: String, detail: String| {
