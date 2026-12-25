@@ -5,7 +5,7 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Color, Cx, El, Family, Justify, Key, KeyEvent, Role, col, row, text};
+use weft::{Act, Align, Color, Cx, El, Family, Justify, Key, KeyEvent, Role, col, el, row, text};
 
 use crate::chart_parts::{ChartBase, chart_builders};
 use crate::choice::Tone;
@@ -288,8 +288,18 @@ impl<S: 'static> Heatmap<S> {
                             .radius(t.radii.small)
                             .animate(quick(t));
                         // The lit cell is the hovered one: its strong ring, not the hover one.
+                        // It lies over the cell: a wider line of the cell's own would take
+                        // room from the others in the row.
                         cell_el = if lit {
-                            cell_el.border(2.0, c.text_strong)
+                            cell_el.child(
+                                el().absolute()
+                                    .start(-0.5)
+                                    .end(-0.5)
+                                    .top(-0.5)
+                                    .bottom(-0.5)
+                                    .radius(t.radii.small)
+                                    .border(2.0, c.text_strong),
+                            )
                         } else {
                             cell_el.hover_border(c.text_muted)
                         };
