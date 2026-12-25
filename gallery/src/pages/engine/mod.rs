@@ -14,6 +14,7 @@ mod motion;
 mod notes;
 mod parts;
 mod paths;
+mod quoting;
 mod rich;
 mod rtl;
 mod scrolling;
@@ -30,6 +31,7 @@ use weft::{
     Act, Command, CredentialKind, Cx, El, FileChoice, Menu, MenuBar, NotificationResponse,
     OpenTarget, Power, QuitReason, Role, Runtime, ScrollState, Shortcuts, Strings, col, text,
 };
+use weft_kit::ContextMenuModel;
 use weft_md::Markdown;
 
 use crate::App;
@@ -85,6 +87,11 @@ pub struct State {
     /// Selection: the bot's reply in a short conversation, and whether caret browsing is on.
     pub chat: Markdown<App>,
     pub caret_browsing: bool,
+    /// Selection menu: the reply that can be quoted, what was quoted last (as Markdown), and the
+    /// menu of the pane it is in.
+    pub quotable: Markdown<App>,
+    pub quoted: Option<String>,
+    pub quote_menu: ContextMenuModel,
     /// Caret and marks: what each holds.
     pub name: String,
     pub greeting: Option<String>,
@@ -264,6 +271,13 @@ impl Default for State {
                 reply
             },
             caret_browsing: false,
+            quotable: {
+                let mut reply = Markdown::new().key("quotable").on_link(follow);
+                reply.set(quoting::REPLY);
+                reply
+            },
+            quoted: None,
+            quote_menu: ContextMenuModel::new(),
             name: String::new(),
             greeting: None,
             short: String::new(),
@@ -331,6 +345,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "engine-rtl" => rtl::rtl(s, cx),
         "engine-accessibility" => accessibility::accessibility(s, cx),
         "engine-settings" => settings::settings(cx),
+        "engine-quoting" => quoting::quoting(s, cx),
         _ => return None,
     };
     let page = col()
