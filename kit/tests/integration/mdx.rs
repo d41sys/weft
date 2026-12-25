@@ -2,7 +2,7 @@
 //! where the registry sends them.
 
 use serde_json::Value;
-use weft::{Cx, El, KeyEvent, Runtime, col, text};
+use weft::{Act, Cx, El, KeyEvent, Runtime, col, text};
 use weft_kit::{Mdx, Route, Router};
 use weft_md::Markdown;
 
@@ -137,6 +137,50 @@ fn only_web_and_mail_links_open_without_on_link() {
     // The app's own `on_link` may open more.
     let mdx = Mdx::kit().on_link(|_: &mut Doc, a, url| a.open_url(url));
     assert_eq!(opened_by_a_press(&mdx, OTHER[1]), [OTHER[1]; 3]);
+}
+
+/// Whether Open Link in the menu of the link is there to be chosen, and what choosing it opens.
+fn open_link_of_the_menu(md: Markdown<Doc>, url: &str) -> (bool, Vec<String>) {
+    fn find<'a>(n: &'a Value, key: &str) -> Option<&'a Value> {
+        if n["key"] == key {
+            return Some(n);
+        }
+        n["children"].as_array()?.iter().find_map(|c| find(c, key))
+    }
+    let mut md = md;
+    md.set(&format!("[words]({url})\n"));
+    let followed = Vec::new();
+    let mut rt = Runtime::new(Doc { md, followed }, view, (600.0, 900.0), 1.0, false);
+    rt.frame();
+    let r = rt.rect_of("md/b1/link-0").expect("the link is drawn");
+    assert!(rt.context_click(r.x + 4.0, r.y + r.h / 2.0));
+    rt.frame();
+    let tree = rt.tree();
+    let item = find(&tree, "weft-context-menu:0").expect("the menu is open");
+    assert_eq!(item["label"], "Open Link");
+    let enabled = item["disabled"] != true;
+    rt.press_key("weft-context-menu:0");
+    (enabled, rt.opened_urls().to_vec())
+}
+
+#[test]
+fn open_link_in_the_menu_is_disabled_for_what_a_press_would_not_open() {
+    let mdx = Mdx::kit();
+    for url in WEB {
+        let got = open_link_of_the_menu(mdx.apply(Markdown::new()), url);
+        assert_eq!(got, (true, vec![url.to_string()]));
+    }
+    for url in OTHER {
+        let got = open_link_of_the_menu(mdx.apply(Markdown::new()), url);
+        assert_eq!(got, (false, vec![]), "{url}");
+    }
+    // What an app's own handler opens is the app's to know, set on either.
+    let own = |_: &mut Doc, a: &mut Act, url: &str| a.open_url(url);
+    let opened = (true, vec![OTHER[1].to_string()]);
+    let on_mdx = Mdx::kit().on_link(own).apply(Markdown::new());
+    assert_eq!(open_link_of_the_menu(on_mdx, OTHER[1]), opened);
+    let on_markdown = mdx.apply(Markdown::new()).on_link(own);
+    assert_eq!(open_link_of_the_menu(on_markdown, OTHER[1]), opened);
 }
 
 #[derive(Clone, PartialEq)]

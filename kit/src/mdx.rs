@@ -194,9 +194,11 @@ impl<S: 'static> Mdx<S> {
     /// [`Mdx::on_link`] (or [`Act::open_link`]).
     pub fn apply(&self, md: Markdown<S>) -> Markdown<S> {
         let mdx = self.clone();
-        let link = self.link_fn();
-        md.on_component(move |cx, c| mdx.build(cx, c))
-            .on_link(move |s, a, url| link(s, a, url))
+        let md = md.on_component(move |cx, c| mdx.build(cx, c));
+        match self.link.clone() {
+            Some(link) => md.on_link(move |s, a, url| link(s, a, url)),
+            None => md.open_links(),
+        }
     }
 
     /// The element of `c`, or `None` when its name has no builder.
@@ -205,12 +207,6 @@ impl<S: 'static> Mdx<S> {
             Entry::App(f) => f(cx, c),
             Entry::Kit(p) => self.kit_part(*p, cx, c),
         })
-    }
-
-    fn link_fn(&self) -> LinkFn<S> {
-        self.link
-            .clone()
-            .unwrap_or_else(|| Rc::new(|_: &mut S, a: &mut Act, url: &str| a.open_link(url)))
     }
 
     fn kit_part(&self, part: KitPart, cx: &Cx, c: &Component) -> El<S> {
@@ -236,8 +232,11 @@ impl<S: 'static> Mdx<S> {
                     b = b.size(size);
                 }
                 if let Some(href) = c.attr("href") {
-                    let (link, href) = (self.link_fn(), href.to_string());
-                    b = b.on_press(move |s, a| link(s, a, &href));
+                    let (link, href) = (self.link.clone(), href.to_string());
+                    b = b.on_press(move |s, a: &mut Act| match &link {
+                        Some(link) => link(s, a, &href),
+                        None => a.open_link(&href),
+                    });
                 }
                 b.build(cx)
             }

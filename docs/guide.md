@@ -166,8 +166,8 @@ Mark any subtree `.selectable()` (pages, `Markdown`, or `list`s) to enable cross
 
 - Completed blocks are memoized so streaming only re-parses and shapes the trailing open block, repairing unclosed syntax (`**bold`, partial links, open fences, partial table rows) cleanly.
 - Syntax highlighting covers 49 languages using `theme.code` tokens.
-- Supports inline/display TeX math (`$…$`, `$$…$$`), closed `mermaid` flowcharts and sequence diagrams, scrollable tables, task checkboxes (`on_task`), link clicks/hover (`on_link`, `on_link_hover`), and app-provided images (`on_image`, `image_max_height`).
-- Links in text the app did not write open only `http:`, `https:`, and `mailto:` addresses by default (`Act::open_link`): in `Mdx`, in a link's context menu, and through `Router::link_handler`. To open other schemes, set `on_link` and call `Act::open_url` for the ones you want.
+- Supports inline/display TeX math (`$…$`, `$$…$$`), closed `mermaid` flowcharts and sequence diagrams, scrollable tables, task checkboxes (`on_task`), link clicks/hover (`on_link` or `open_links`, `on_link_hover`), and app-provided images (`on_image`, `image_max_height`).
+- Links in text the app did not write open only `http:`, `https:`, and `mailto:` addresses by default (`Act::open_link`): in `Mdx`, with `open_links`, in the context menu of a link with no `on_link`, and through `Router::link_handler`. To open other schemes, set `on_link` and call `Act::open_url` for the ones you want.
 - Customize appearance with `Markdown::style(MdStyle { .. })` (`Quote`, `code_border`, `CodeHeader`, `TableRules`) and `Markdown::prose(..)`.
 
 ---

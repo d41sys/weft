@@ -613,7 +613,7 @@ impl RuntimeCore {
         }
         if let Some(h) = link.filter(|_| mark.is_link()) {
             let url = mark.payload.clone();
-            self.act(|s, a| h(s, a, &url));
+            self.act(|s, a| h.run(s, a, &url));
         }
     }
 
