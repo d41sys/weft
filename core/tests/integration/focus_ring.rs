@@ -2,7 +2,7 @@
 //! after them, so a sibling's fill (a hovered neighbour, a later half of a split button) does not
 //! cover it, whatever the order or z-index of the siblings.
 
-use weft_core::{Color, Cx, El, KeyEvent, Runtime, el, row};
+use weft_core::{Color, Cx, El, KeyEvent, Runtime, col, el, row};
 use weft_gfx::{Cmd, Paint};
 
 const RING: Color = Color::new(0.9, 0.1, 0.1, 1.0);
@@ -23,6 +23,57 @@ fn view(_: &Pair, _: &Cx) -> El<Pair> {
                 .z_index(-1),
         )
         .child(el().key("b").size(60.0, 30.0).fill(NEIGHBOUR))
+}
+
+/// A list that fills its rounded, bordered box and scrolls.
+fn boxed(_: &Pair, _: &Cx) -> El<Pair> {
+    el().pad(20.0).child(
+        col()
+            .key("box")
+            .size(100.0, 60.0)
+            .border(1.0, NEIGHBOUR)
+            .radius(8.0)
+            .scroll_y()
+            .children((0..4).map(|i| {
+                el().key(format!("row{i}"))
+                    .w_full()
+                    .h(30.0)
+                    .shrink(0.0)
+                    .focusable()
+                    .focus_ring(RING)
+            })),
+    )
+}
+
+#[test]
+fn a_focus_ring_is_whole_in_a_box_that_clips() {
+    let mut rt = Runtime::new(Pair, boxed, (300.0, 120.0), 1.0, false);
+    rt.frame();
+    for row in 0..4 {
+        rt.key_down(&KeyEvent::new("Tab"));
+        rt.advance(1.0);
+        let (rect, radii) = rt
+            .frame()
+            .cmds
+            .iter()
+            .find_map(|c| match c {
+                Cmd::Border {
+                    rect,
+                    radii,
+                    colors,
+                    ..
+                } if colors.top == RING => Some((*rect, *radii)),
+                _ => None,
+            })
+            .expect("the ring of the focused row");
+        assert!(
+            rect.x >= 21.0 && rect.y >= 21.0 && rect.right() <= 119.0 && rect.bottom() <= 79.0,
+            "row {row}: the ring {rect:?} is cut off by its box"
+        );
+        if row == 0 {
+            assert_eq!(radii.tl, 7.0, "the ring follows the corner of the box");
+        }
+    }
 }
 
 #[test]
