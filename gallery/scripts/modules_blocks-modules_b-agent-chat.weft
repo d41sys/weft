@@ -108,3 +108,10 @@ copy
 expect-clipboard The sidebar now folds to its icons below 720 px.\n\n- FOLD_AT holds the threshold, so it is set in one place.\n- The rail eases between its widths instead of jumping.\n- A new test, folds_below_threshold, covers the narrow window.\n\nAll four sidebar tests pass:
 press answer:md/b4/copy
 expect-clipboard cargo test -p app sidebar
+
+# While the agent works, with a tool call or a thought last, Cmd+A still takes the messages.
+press agent-chat-replay
+tick 3000
+select-all
+copy
+expect-clipboard The sidebar should fold to icons below 720 px. Can you do that and keep the tests green?

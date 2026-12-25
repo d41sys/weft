@@ -22,7 +22,8 @@ use crate::field::{Grain, Part};
 use crate::keep::NodeId;
 use crate::list::{ListSpec, ListState};
 use crate::select::{
-    CopySep, END, Pos, Seg, Selection, align, byte_of_grapheme, graphemes_before, paragraph_html,
+    CopySep, END, Pos, RowChars, Seg, Selection, align, byte_of_grapheme, graphemes_before,
+    paragraph_html,
 };
 use weft_platform::ClipboardItem;
 
@@ -72,11 +73,11 @@ enum Cut {
     Before(usize),
     /// After node `.0` and what is in it.
     After(usize),
-    /// In a row of a list that is not built, after `chars` graphemes of its copied text.
+    /// In a row of a list that is not built, at `chars` of its copied text.
     Row {
         list: usize,
         row: usize,
-        chars: Option<usize>,
+        chars: Option<RowChars>,
     },
 }
 
@@ -281,7 +282,8 @@ impl RuntimeCore {
                 chars: if deep {
                     pos.chars
                 } else {
-                    Some(if pos.offset == END { END } else { 0 })
+                    let at = if pos.offset == END { END } else { 0 };
+                    Some(RowChars { end: at, start: at })
                 },
             },
             Resolved::Node(n) => {
@@ -310,22 +312,17 @@ impl RuntimeCore {
             }
             Resolved::Row(..) => Some(pos.clone()),
             Resolved::Node(n) => Some(
-                if pos.offset == 0 {
-                    self.first_edge(n, flags)
-                } else {
-                    self.last_edge(n, flags)
-                }
-                .unwrap_or_else(|| pos.clone()),
+                self.edge(n, pos.offset != 0, flags)
+                    .unwrap_or_else(|| pos.clone()),
             ),
             Resolved::Gone => None,
         }
     }
 
-    /// Graphemes of the copied text of the row `i` is in (a row of the outermost list around it)
-    /// before byte `at` of its text: what is known of a place when its row is not built. `None`
-    /// when the text is not in a list, or the list has no `row_text`: nothing is copied of a row
-    /// then.
-    fn row_chars(&self, i: usize, at: usize) -> Option<usize> {
+    /// Where byte `at` of the text of `i` is in the copied text of the row it is in (a row of the
+    /// outermost list around it): what is known of a place when its row is not built. `None` when
+    /// the text is not in a list, or the list has no `row_text`: nothing is copied of a row then.
+    fn row_chars(&self, i: usize, at: usize) -> Option<RowChars> {
         let mut row = None;
         let mut node = i;
         while let Some(p) = self.nodes[node].parent {
@@ -340,61 +337,80 @@ impl RuntimeCore {
         let mut items = Vec::new();
         self.collect(row, &Cut::Before(row), &Cut::At(i, at), &flags, &mut items);
         let text = self.plain_text(&items, &flags);
-        Some(graphemes_before(&text, text.len()))
+        let end = graphemes_before(&text, text.len());
+        let mut start = end;
+        let len = self.nodes[i].props.text.as_deref().map_or(0, str::len);
+        // At an end of its text, the place has the break to the text before or after it next.
+        if at == 0 || at >= len {
+            let whole = |j: usize| Item::Text {
+                node: j,
+                lo: 0,
+                hi: self.nodes[j].props.text.as_deref().map_or(0, str::len),
+            };
+            let says = |item: &Item| !self.item_text(item).is_empty();
+            let prev = items.iter().rev().find(|p| says(p));
+            let from = if at == 0 { i } else { i + 1 };
+            let next = (from..=self.subtree_end(row))
+                .filter(|&j| flags.unit[j])
+                .map(whole)
+                .find(says);
+            if let (Some(prev), Some(next)) = (prev, next) {
+                start += self.sep(prev, &next).as_str().len();
+            }
+        }
+        Some(RowChars { end, start })
     }
 
-    /// The first place in the text of `i`'s subtree, if any text in it is selectable. For a list,
-    /// the start of its first row, built or not.
-    fn first_edge(&self, i: usize, flags: &Flags) -> Option<Pos> {
+    /// The first place in the text of `i`'s subtree (with `end`, the last), if any text in it is
+    /// selectable. In a list, a row with no such text is passed over, and a row that is not built
+    /// counts when its `row_text` says something.
+    fn edge(&self, i: usize, end: bool, flags: &Flags) -> Option<Pos> {
         let n = &self.nodes[i];
         if n.leaving {
             return None;
         }
         if flags.unit[i] {
-            return Some(self.pos_of(i, 0));
+            return Some(self.pos_of(i, if end { END } else { 0 }));
         }
         if let (Some(spec), Some(st)) = (n.props.list.as_ref(), n.list.as_deref()) {
-            if spec.count == 0 {
+            if !self.list_ok(i, spec, st, flags) {
                 return None;
             }
-            if let Some(k) = st.child_of(0) {
-                return self.first_edge(n.children[k], flags);
-            }
-            return self.list_ok(i, flags).then(|| self.row_pos(i, 0, false));
+            let at = |k: usize| if end { spec.count - 1 - k } else { k };
+            return (0..spec.count).map(at).find_map(|r| match st.child_of(r) {
+                Some(k) => self.edge(n.children[k], end, flags),
+                None => self.row_says(spec, r).then(|| self.row_pos(i, r, end)),
+            });
         }
-        n.children.iter().find_map(|&c| self.first_edge(c, flags))
+        let in_child = |&c: &usize| self.edge(c, end, flags);
+        if end {
+            n.children.iter().rev().find_map(in_child)
+        } else {
+            n.children.iter().find_map(in_child)
+        }
     }
 
-    /// The last place in the text of `i`'s subtree.
-    fn last_edge(&self, i: usize, flags: &Flags) -> Option<Pos> {
-        let n = &self.nodes[i];
-        if n.leaving {
-            return None;
-        }
-        if flags.unit[i] {
-            return Some(self.pos_of(i, END));
-        }
-        if let (Some(spec), Some(st)) = (n.props.list.as_ref(), n.list.as_deref()) {
-            if spec.count == 0 {
-                return None;
-            }
-            if let Some(k) = st.child_of(spec.count - 1) {
-                return self.last_edge(n.children[k], flags);
-            }
-            return self
-                .list_ok(i, flags)
-                .then(|| self.row_pos(i, spec.count - 1, true));
-        }
-        n.children
-            .iter()
-            .rev()
-            .find_map(|&c| self.last_edge(c, flags))
+    /// Whether a copy of row `r`, not built, may have something in it.
+    fn row_says(&self, spec: &ListSpec, r: usize) -> bool {
+        spec.row_text
+            .as_ref()
+            .is_none_or(|text| !text(&*self.state, r).is_empty())
     }
 
-    /// Whether the rows of the list `i` are selectable: it is, or there is selectable text in
-    /// the rows that are built.
-    fn list_ok(&self, i: usize, flags: &Flags) -> bool {
-        flags.ok[i] || flags.unit[i..=self.subtree_end(i)].contains(&true)
+    /// Whether the rows of the list `i` are selectable: it is, or there is selectable text in the
+    /// rows that are built. When these have no words to copy at all (the tool calls of a chat),
+    /// they do not tell, and `row_text` is there because the others have.
+    fn list_ok(&self, i: usize, spec: &ListSpec, st: &ListState, flags: &Flags) -> bool {
+        if flags.ok[i] || flags.unit[i..=self.subtree_end(i)].contains(&true) {
+            return true;
+        }
+        let mut built = (0..st.idx.len())
+            .filter(|&k| !st.is_placeholder(k) && !self.nodes[self.nodes[i].children[k]].leaving)
+            .map(|k| st.idx[k])
+            .peekable();
+        spec.row_text.is_some()
+            && built.peek().is_some()
+            && built.all(|r| r >= spec.count || !self.row_says(spec, r))
     }
 
     // ---- Cuts ----
@@ -552,8 +568,14 @@ impl RuntimeCore {
                 out.push(Item::Rows {
                     list: li,
                     rows: a..upto,
-                    from: (a == r0).then(|| chars(start, a)).flatten(),
-                    to: (upto - 1 == r1).then(|| chars(end, r1)).flatten(),
+                    from: (a == r0)
+                        .then(|| chars(start, a))
+                        .flatten()
+                        .map(|c| c.start),
+                    to: (upto - 1 == r1)
+                        .then(|| chars(end, r1))
+                        .flatten()
+                        .map(|c| c.end),
                 });
             }
         };
@@ -691,11 +713,7 @@ impl RuntimeCore {
             } else {
                 full.len()
             };
-            let mut piece = full.get(lo..hi.max(lo)).unwrap_or("");
-            if lo > 0 {
-                // From the start of a paragraph: the break before it is not selected.
-                piece = piece.trim_start_matches('\n');
-            }
+            let piece = full.get(lo..hi.max(lo)).unwrap_or("");
             if piece.is_empty() {
                 continue;
             }
@@ -958,8 +976,9 @@ impl RuntimeCore {
             .and_then(|i| self.y_scroller_above(i));
         let selected = || {
             let sel = self.selection.as_ref()?;
-            let Resolved::Unit(i) = self.resolve(&sel.anchor) else {
-                return None;
+            let i = match self.resolve(&sel.anchor) {
+                Resolved::Unit(i) | Resolved::Row(i, ..) | Resolved::Node(i) => i,
+                Resolved::Gone => return None,
             };
             let mut outer = None;
             let mut at = Some(i);
@@ -973,8 +992,8 @@ impl RuntimeCore {
         };
         let scope = focused.or_else(selected).unwrap_or(0);
         let (Some(first), Some(last)) = (
-            self.first_edge(scope, &flags),
-            self.last_edge(scope, &flags),
+            self.edge(scope, false, &flags),
+            self.edge(scope, true, &flags),
         ) else {
             return false;
         };

@@ -288,7 +288,9 @@ impl<S: 'static> El<S> {
     /// The whole text of row `i`, for copying: a selection that takes in rows that are not built
     /// (they have no elements to read) copies this for each of them, a line or a blank line apart
     /// as the rows say (`copy_after`). Without it a copy has what is built of the selection, and
-    /// the rows between that are not built are left out. Called only when a copy needs a row.
+    /// the rows between that are not built are left out. Give nothing for a row with no selectable
+    /// text: Cmd+A begins and ends at rows that say something. Called when a copy, `find` or Cmd+A
+    /// needs a row.
     #[track_caller]
     pub fn row_text(mut self, text: impl Fn(&S, usize) -> String + 'static) -> Self {
         self.list_spec().row_text = Some(Rc::new(move |s, i| {

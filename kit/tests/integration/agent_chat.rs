@@ -911,3 +911,109 @@ fn a_selection_over_messages_that_are_not_built_copies_all_of_them() {
     );
     assert_eq!(rt.selected_text(), Some(want));
 }
+
+/// Cmd+A takes all of the messages whatever is around them: an agent at work has a tool call, a
+/// thought or an answer with no words yet at the end, and its tool calls may fill the view.
+#[test]
+fn all_of_a_chat_is_selected_with_entries_of_no_words_at_its_ends_and_in_all_of_the_view() {
+    type Body = fn() -> AgentBody<App>;
+    let thinking: Body = || AgentBody::Thinking {
+        summary: "Thinking".into(),
+        text: "Aside".into(),
+        running: true,
+        open: true,
+    };
+    let tool: Body = || {
+        AgentBody::Tool(Box::new(ToolCall::new(
+            "Ran",
+            "make test",
+            ToolDetail::Shell {
+                command: "make test".into(),
+                output: "ok".into(),
+                exit: Some(0),
+            },
+        )))
+    };
+    let error: Body = || AgentBody::Error {
+        message: "Lost the connection".into(),
+    };
+    let plan: Body = || AgentBody::Plan { steps: Vec::new() };
+    let answer: Body = || AgentBody::Reply {
+        text: Box::new(Markdown::new()),
+        streaming: true,
+    };
+    for turns in [1, 20] {
+        for (k, body) in [thinking, tool, error, plan, answer].iter().enumerate() {
+            for around in [1, 60] {
+                let mut chat = AgentSession::new();
+                for i in 0..around {
+                    chat.push(format!("before{i}"), body());
+                }
+                let mut want = Vec::new();
+                for i in 0..turns {
+                    chat.user(format!("q{i}"), &message(&format!("Question {i}")));
+                    chat.begin_reply(format!("a{i}"));
+                    chat.stream(&format!("a{i}"), "Some **words**.");
+                    chat.finish_reply(&format!("a{i}"));
+                    want.push(format!("Question {i}\n\nSome words."));
+                }
+                for i in 0..around {
+                    chat.push(format!("after{i}"), body());
+                }
+                let mut rt = app(chat);
+                let case = format!("body {k}, {turns} turns, {around} around");
+                assert!(rt.select_all_content(), "{case}");
+                assert_eq!(rt.selected_text(), Some(want.join("\n\n")), "{case}");
+            }
+        }
+    }
+}
+
+/// Wherever in a message a selection begins, its copy is the same once the message has scrolled
+/// away: the line breaks that are selected stay, and the break before a paragraph is not one.
+#[test]
+fn a_copy_is_the_same_after_the_message_it_begins_in_has_left_the_view() {
+    let mut chat = AgentSession::new();
+    chat.user("q", &message("first line\nsecond line\n\nfourth line"));
+    chat.begin_reply("a");
+    chat.stream("a", "Intro **words**.\n\n- one\n- two\n\nLast.");
+    chat.finish_reply("a");
+    for i in 0..40 {
+        chat.user(format!("q{i}"), &message(&format!("Question {i}")));
+    }
+    let mut rt = app(chat);
+    let shift = Mods {
+        shift: true,
+        ..Mods::default()
+    };
+    let mut starts = std::collections::BTreeSet::new();
+    for row in ["chat:e:q", "chat:e:a"] {
+        rt.scroll_by("chat:scroll", 0.0, -1e6);
+        settle(&mut rt);
+        let r = common::rect(&mut rt, row);
+        let mut y = r.y + 2.0;
+        while y < r.bottom() {
+            for x in [12.5, 20.0, 40.0, 60.0, r.w - 14.0] {
+                rt.scroll_by("chat:scroll", 0.0, -1e6);
+                settle(&mut rt);
+                rt.clear_selection();
+                rt.press_at(r.x + x, y);
+                let to = common::rect(&mut rt, "chat:e:q0");
+                rt.press_at_with(to.x + 40.0, to.y + to.h / 2.0, 1, shift);
+                let Some(built) = rt.selected_text() else {
+                    continue;
+                };
+                rt.scroll_by("chat:scroll", 0.0, 1e6);
+                settle(&mut rt);
+                assert!(rt.rect_of(row).is_none());
+                assert_eq!(rt.selected_text().as_ref(), Some(&built), "{row} {x} {y}");
+                starts.insert(built);
+            }
+            y += 7.0;
+        }
+    }
+    let begins = |s: &str| starts.iter().any(|t| t.starts_with(s));
+    assert!(begins("\nsecond line"), "{starts:?}");
+    assert!(begins("- one\n- two\n\nLast."), "{starts:?}");
+    assert!(begins("Last."), "{starts:?}");
+}
