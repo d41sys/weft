@@ -468,6 +468,62 @@ fn laid_out_right_to_left_left_opens_a_submenu_which_is_on_the_left_and_right_cl
 }
 
 #[test]
+fn a_submenu_with_no_room_on_either_side_is_whole_over_its_menu_and_answers_the_pointer() {
+    let sizes = |rt: &mut Runtime<App>| {
+        ["m:1:sub", "m:1:sub:1:sub"].map(|k| rt.rect_of(k).expect("open").size())
+    };
+    let into_both = |rt: &mut Runtime<App>| {
+        for name in ["ArrowDown", "ArrowRight", "ArrowDown", "ArrowRight"] {
+            key(rt, name);
+        }
+    };
+    let mut wide = opened();
+    into_both(&mut wide);
+    let natural = sizes(&mut wide);
+    // Room for the menu and a part of one submenu.
+    let menu_w = wide.rect_of("m").unwrap().w;
+    let width = menu_w + natural[0].w * 0.6;
+    let narrow = || {
+        let mut rt = Runtime::new(App::default(), view, (width, 400.0), 1.0, false);
+        rt.frame();
+        rt.press_key("trigger");
+        rt.frame();
+        rt
+    };
+    for direction in [Direction::Ltr, Direction::Rtl] {
+        let mut rt = narrow();
+        rt.set_direction(direction);
+        rt.frame();
+        for name in ["m:1", "m:1:sub:1"] {
+            let at = centre(&mut rt, name);
+            rt.press_at(at.x, at.y);
+            rt.frame();
+        }
+        assert_eq!(sizes(&mut rt), natural, "as big as with room");
+        for k in ["m:1:sub", "m:1:sub:1:sub"] {
+            let r = rt.rect_of(k).unwrap();
+            assert!(r.x >= 8.0 && r.right() <= width - 8.0, "{k} {r:?}");
+        }
+    }
+
+    // It opens under a pointer that rests on the item, and stays.
+    let mut rt = narrow();
+    let item = rt.rect_of("m:1").unwrap();
+    rt.pointer_move(item.right() - 4.0, item.center().y);
+    wait(&mut rt, delay() * 1.5);
+    let sub = rt.rect_of("m:1:sub").expect("open");
+    assert!(sub.x < item.right() - 4.0, "over the pointer: {sub:?}");
+    wait(&mut rt, delay() * 3.0);
+    assert!(present(&mut rt, "m:1:sub"));
+    // An item of the menu it leaves in sight closes it.
+    let above = rt.rect_of("m:0").unwrap();
+    rt.pointer_move(above.x + 4.0, above.center().y);
+    wait(&mut rt, delay() * 1.5);
+    assert!(!present(&mut rt, "m:1:sub"));
+    assert_eq!(focused(&rt), "m:0");
+}
+
+#[test]
 fn the_item_that_opens_a_submenu_says_so_to_tools() {
     let mut rt = opened();
     rt.set_a11y_active(true);

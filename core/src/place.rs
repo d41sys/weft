@@ -172,7 +172,8 @@ fn finite_or_zero(v: f32) -> f32 {
 ///
 /// The box goes on `p.side` when the room there is as big as it is along that axis. Otherwise
 /// it flips to the opposite side when that has the room; when neither does it takes the side
-/// with more room, and `fits` says it is cut. Across the axis it lines up as `p.cross` says and
+/// with more room, and there `fits` says it is cut or, with `p.overlap`, it keeps its size and
+/// goes over the anchor as far as the window's margin makes it. Across the axis it lines up as `p.cross` says and
 /// is then moved as little as it takes to be inside the window's margin.
 pub fn place(anchor: Rect, size: Size, window: Size, p: &Placement) -> Placed {
     let win_w = f64::from(non_neg_finite(window.w));
