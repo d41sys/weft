@@ -26,6 +26,9 @@ use crate::persona::derive_initials;
 use crate::tabs::{TabItem, Tabs, TabsVariant};
 use crate::tag::{Tag, TagSize};
 
+/// The narrowest the title gets before the actions go under it, px.
+const TITLE_W: f32 = 160.0;
+
 // ---- Pull Request Review ----
 
 /// Lifecycle status of a pull request.
@@ -485,8 +488,9 @@ impl<S: 'static> PrReview<S> {
         let total_del: u32 = self.files.iter().map(|f| f.deletions).sum();
         let viewed_count = self.files.iter().filter(|f| f.viewed).count();
 
-        // Header: status pill, title + #number, branches, diffstat, reviewers, and actions.
-        let mut head_top = row()
+        // Header: status pill, title + #number, branches, diffstat, reviewers, and actions. In a
+        // narrow card the actions go under the title.
+        let mut head_top = wrap_row()
             .w_full()
             .align(Align::Center)
             .gap(t.spacing.s2)
@@ -502,6 +506,7 @@ impl<S: 'static> PrReview<S> {
                     .font_size(t.text.md.size)
                     .weight(t.text.weight.semibold)
                     .color(c.text_strong)
+                    .w(TITLE_W)
                     .grow(1.0)
                     .min_w(0.0),
             )
@@ -512,8 +517,12 @@ impl<S: 'static> PrReview<S> {
                     .color(c.text_muted)
                     .wrap(false),
             );
+        let mut actions = wrap_row().align(Align::Center).gap(t.spacing.s2);
+        let has_actions = self.on_request_changes.is_some()
+            || self.on_approve.is_some()
+            || self.on_merge.is_some();
         if let Some(cb) = self.on_request_changes {
-            head_top = head_top.child(
+            actions = actions.child(
                 Button::new(
                     format!("{k}:req-changes"),
                     self.labels.request_changes.clone(),
@@ -525,7 +534,7 @@ impl<S: 'static> PrReview<S> {
             );
         }
         if let Some(cb) = self.on_approve {
-            head_top = head_top.child(
+            actions = actions.child(
                 Button::new(format!("{k}:approve"), self.labels.approve.clone())
                     .variant(ButtonVariant::Secondary)
                     .size(ButtonSize::Small)
@@ -535,7 +544,7 @@ impl<S: 'static> PrReview<S> {
             );
         }
         if let Some(cb) = self.on_merge {
-            head_top = head_top.child(
+            actions = actions.child(
                 Button::new(format!("{k}:merge"), self.labels.merge.clone())
                     .variant(ButtonVariant::Primary)
                     .size(ButtonSize::Small)
@@ -544,6 +553,9 @@ impl<S: 'static> PrReview<S> {
                     .on_press(move |s, a| cb(s, a))
                     .build(cx),
             );
+        }
+        if has_actions {
+            head_top = head_top.child(actions);
         }
 
         let mut meta_row = wrap_row().w_full().align(Align::Center).gap(t.spacing.s2);

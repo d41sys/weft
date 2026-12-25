@@ -51,6 +51,24 @@ pub struct ChoiceState {
     pub labels: Vec<String>,
     pub labels_model: MultiSelectModel,
     pub fruit: ComboModel,
+    /// The samples that were pressed out of the state they start in.
+    pub flipped: Vec<&'static str>,
+}
+
+impl ChoiceState {
+    /// Whether the sample `key`, which starts as `start`, is on.
+    fn sample(&self, key: &str, start: bool) -> bool {
+        start != self.flipped.contains(&key)
+    }
+
+    fn flip(&mut self, key: &'static str) {
+        match self.flipped.iter().position(|k| *k == key) {
+            Some(i) => {
+                self.flipped.remove(i);
+            }
+            None => self.flipped.push(key),
+        }
+    }
 }
 
 impl Default for ChoiceState {
@@ -71,6 +89,7 @@ impl Default for ChoiceState {
             labels: vec!["bug".into(), "perf".into()],
             labels_model: MultiSelectModel::new(),
             fruit: ComboModel::new(""),
+            flipped: Vec::new(),
         }
     }
 }
@@ -81,6 +100,15 @@ fn cs(s: &mut App) -> &mut ChoiceState {
 
 pub fn checkbox(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.choice;
+    let sample = |key: &'static str, words: &'static str, start: bool| {
+        Checkbox::new(key, words)
+            .state(if st.sample(key, start) {
+                Check::On
+            } else {
+                Check::Off
+            })
+            .on_change(move |s: &mut App, _, _| cs(s).flip(key))
+    };
     let on = st.channels.iter().filter(|c| **c).count();
     let all = match on {
         0 => Check::Off,
@@ -147,15 +175,15 @@ Checkbox::new("all", "All channels")
                 "checkbox-states",
                 "States",
                 demos(cx).children([
-                    Checkbox::new("checkbox-invalid", "Required")
-                        .invalid(true)
+                    sample("checkbox-invalid", "Required", false)
+                        .invalid(!st.sample("checkbox-invalid", false))
                         .build(cx),
                     Checkbox::new("checkbox-disabled", "Disabled").disabled(true).build(cx),
                     Checkbox::new("checkbox-disabled-on", "Disabled on")
                         .state(Check::On)
                         .disabled(true)
                         .build(cx),
-                    Checkbox::new("checkbox-bare", "No visible label")
+                    sample("checkbox-bare", "No visible label", false)
                         .hide_label()
                         .build(cx),
                 ]),
@@ -175,23 +203,19 @@ Checkbox::new("k", "Select row").hide_label().build(cx)"#,
                     .w_full()
                     .gap(cx.theme().spacing.s3)
                     .child(demos(cx).children([
-                        Checkbox::new("checkbox-outline", "Outline")
+                        sample("checkbox-outline", "Outline", true)
                             .style(CheckboxStyle::Outline)
-                            .state(Check::On)
                             .build(cx),
-                        Checkbox::new("checkbox-circular", "Circular task")
+                        sample("checkbox-circular", "Circular task", true)
                             .style(CheckboxStyle::Circular)
                             .tone(Tone::Success)
-                            .state(Check::On)
                             .build(cx),
-                        Checkbox::new("checkbox-small", "Small")
+                        sample("checkbox-small", "Small", true)
                             .size(CheckboxSize::Small)
-                            .state(Check::On)
                             .build(cx),
-                        Checkbox::new("checkbox-large", "Large")
+                        sample("checkbox-large", "Large", true)
                             .size(CheckboxSize::Large)
                             .tone(Tone::Warning)
-                            .state(Check::On)
                             .build(cx),
                     ]))
                     .child(
@@ -459,6 +483,11 @@ pub fn radio_cards(s: &App, cx: &Cx) -> El<App> {
 
 pub fn switch(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.choice;
+    let sample = |key: &'static str, words: &'static str| {
+        Switch::new(key, words)
+            .on(st.sample(key, true))
+            .on_change(move |s: &mut App, _, _| cs(s).flip(key))
+    };
     DocPage::of("switch")
         .example(
             Example::new(
@@ -522,10 +551,7 @@ pub fn switch(s: &App, cx: &Cx) -> El<App> {
                         .on(true)
                         .disabled(true)
                         .build(cx),
-                    Switch::new("switch-bare", "Wi-Fi")
-                        .hide_label()
-                        .on(true)
-                        .build(cx),
+                    sample("switch-bare", "Wi-Fi").hide_label().build(cx),
                 ]),
             )
             .code(
@@ -541,18 +567,15 @@ Switch::new("wifi", "Wi-Fi").hide_label().build(cx)"#,
                     .w_full()
                     .gap(cx.theme().spacing.s3)
                     .child(demos(cx).children([
-                        Switch::new("switch-outline", "Outline")
+                        sample("switch-outline", "Outline")
                             .style(SwitchStyle::Outline)
-                            .on(true)
                             .build(cx),
-                        Switch::new("switch-slim", "Slim rail")
+                        sample("switch-slim", "Slim rail")
                             .style(SwitchStyle::Slim)
                             .tone(Tone::Success)
-                            .on(true)
                             .build(cx),
-                        Switch::new("switch-square", "Square")
+                        sample("switch-square", "Square")
                             .style(SwitchStyle::Square)
-                            .on(true)
                             .build(cx),
                         Switch::new("switch-icons", "Theme")
                             .icons(Builtin::Moon, Builtin::Sun)

@@ -4,7 +4,7 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cx, El, Justify, Key, KeyEvent, Role, col, el, row, text, wrap_row,
+    Act, Align, Builtin, Color, Cx, El, Justify, Key, KeyEvent, Role, col, el, row, text, wrap_row,
 };
 
 use super::{caption, face, rule, share, stars, strong, words};
@@ -318,6 +318,7 @@ pub struct QuoteWall<S> {
     get: fn(&mut S) -> &mut QuoteWallModel,
     height: f32,
     width: Option<f32>,
+    surface: Option<Color>,
 }
 
 impl<S: 'static> QuoteWall<S> {
@@ -337,7 +338,15 @@ impl<S: 'static> QuoteWall<S> {
             get,
             height: 420.0,
             width: None,
+            surface: None,
         }
+    }
+
+    /// The colour behind the wall, which its top and bottom dissolve into: the page's by
+    /// default. On a card, give the card's.
+    pub fn surface(mut self, color: Color) -> Self {
+        self.surface = Some(color);
+        self
     }
 
     /// The height of the wall, px.
@@ -406,6 +415,7 @@ impl<S: 'static> QuoteWall<S> {
         }
         let get = self.get;
         let depth = scaled(t, 40.0);
+        let base = self.surface.unwrap_or(t.colors.page);
         let root = el()
             .key(self.key)
             .role(Role::Group)
@@ -414,8 +424,8 @@ impl<S: 'static> QuoteWall<S> {
             .clip()
             .on_hover(move |s, over| get(s).hovered = over)
             .child(wall)
-            .child(Fade::new(FadeEdge::Top).size(depth).build(cx))
-            .child(Fade::new(FadeEdge::Bottom).size(depth).build(cx));
+            .child(Fade::new(FadeEdge::Top).size(depth).base(base).build(cx))
+            .child(Fade::new(FadeEdge::Bottom).size(depth).base(base).build(cx));
         frames(root, cx, !still && periods[0] > 0.0, move |s, dt| {
             let model = get(s);
             // Pixels a second, a little different in each column.

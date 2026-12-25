@@ -7,7 +7,7 @@ use weft::{Act, Align, Builtin, ColorExt, Cx, El, Key, Role, col, el, icon, row,
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::look::{Action, tone_color, tone_ink};
+use crate::look::{Action, ink_on_fill, solid_danger_fill, tone_color, tone_ink};
 
 /// Visual surface style of a [`Banner`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -237,11 +237,12 @@ impl<S: 'static> Banner<S> {
         let solid = self.variant == BannerVariant::Solid;
         let compact =
             self.variant == BannerVariant::Compact || self.variant == BannerVariant::Ribbon;
-        let on_solid = if self.tone == Tone::Neutral {
-            c.page
-        } else {
-            weft::Color::WHITE
+        let solid_fill = match self.tone {
+            Tone::Neutral => c.text_strong,
+            Tone::Danger => solid_danger_fill(t),
+            tone => tone_color(t, tone),
         };
+        let on_solid = ink_on_fill(solid_fill);
         let glyph_ink = if solid { on_solid } else { ink };
         let title_ink = if solid { on_solid } else { c.text_strong };
         let body_ink = if solid {
@@ -304,14 +305,7 @@ impl<S: 'static> Banner<S> {
         };
         let (bg, border) = match self.variant {
             BannerVariant::Tinted | BannerVariant::Compact | BannerVariant::Ribbon => tint_pair(),
-            BannerVariant::Solid => {
-                let fill = if self.tone == Tone::Neutral {
-                    c.text_strong
-                } else {
-                    tone_color(t, self.tone)
-                };
-                (fill, weft::Color::TRANSPARENT)
-            }
+            BannerVariant::Solid => (solid_fill, weft::Color::TRANSPARENT),
             BannerVariant::Outline => {
                 let line = if self.tone == Tone::Neutral || monochrome_accent {
                     c.line_strong

@@ -170,7 +170,7 @@ impl<S: 'static> TabBar<S> {
             .w_full()
             .align(Align::Center)
             .gap(t.spacing.s1)
-            .pad_xy(t.spacing.s2, t.spacing.s1)
+            .pad(t.spacing.s1)
             .fill(t.colors.raised)
             .border(1.0, t.colors.line);
         for (i, item) in self.items.into_iter().enumerate() {

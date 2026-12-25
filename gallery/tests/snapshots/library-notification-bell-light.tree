@@ -316,8 +316,8 @@ generic @0,0,1100,900 hov
          button #bell-live @301,239,36,36 lb="Notifications, 3 unread" tab
           generic #bell-live:bell:1 @310,248,18,18
            image @310,248,18,18 deco
-          generic #bell-live:count @318,241.16,18.28,16
-           text #bell-live:count:3 @323.5,242.66,7.28,13 t="3"
+          generic #bell-live:count @321.6,238.28,18.28,16
+           text #bell-live:count:3 @327.1,239.78,7.28,13 t="3"
          button #bell-dot @353,239,36,36 lb="Notifications, 3 unread" tab
           generic #bell-dot:bell:1 @362,248,18,18
            image @362,248,18,18 deco

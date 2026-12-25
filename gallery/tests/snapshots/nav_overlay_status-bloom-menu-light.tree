@@ -255,14 +255,14 @@ generic @0,0,1100,900
         generic @301,259,758,220
          generic @680,259,0,102
          region #bloom-menu-create @570,361,220,118 lb="Bloom menu"
-          button #bloom-menu-create:p:doc @670.65,441.65,18.7,18.7 lb="New file" tab
-           image @676.15,447.15,7.7,7.7 deco
-          button #bloom-menu-create:p:cam @670.65,441.65,18.7,18.7 lb="Capture" tab
-           image @676.15,447.15,7.7,7.7 deco
-          button #bloom-menu-create:p:code @670.65,441.65,18.7,18.7 lb="Snippet" tab
-           image @676.15,447.15,7.7,7.7 deco
-          button #bloom-menu-create:p:ship @670.65,441.65,18.7,18.7 lb="Deploy" tab
-           image @676.15,447.15,7.7,7.7 deco
+          button #bloom-menu-create:p:doc @670.65,441.65,18.7,18.7 lb="New file" dis
+           image @676.15,447.15,7.7,7.7 deco dis
+          button #bloom-menu-create:p:cam @670.65,441.65,18.7,18.7 lb="Capture" dis
+           image @676.15,447.15,7.7,7.7 deco dis
+          button #bloom-menu-create:p:code @670.65,441.65,18.7,18.7 lb="Snippet" dis
+           image @676.15,447.15,7.7,7.7 deco dis
+          button #bloom-menu-create:p:ship @670.65,441.65,18.7,18.7 lb="Deploy" dis
+           image @676.15,447.15,7.7,7.7 deco dis
           button #bloom-menu-create:trig @659,430,42,42 lb="Open bloom menu" tab
            generic @672,443,16,16
             image @672,443,16,16 deco

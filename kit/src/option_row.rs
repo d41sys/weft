@@ -368,7 +368,22 @@ impl<S: 'static> OptionRow<S> {
         if self.check.is_some() || self.glyph.is_some() || self.lead.is_some() || self.lead_slot {
             let slot = el().min_w(LEAD_SLOT).min_h(LEAD_SLOT).shrink(0.0).center();
             r = r.child(if self.check == Some(true) {
-                slot.child(icon(Builtin::Check).size(LEAD_SLOT - 2.0).color(ink).el())
+                let mark = icon(Builtin::Check).size(LEAD_SLOT - 2.0).color(ink).el();
+                match self.lead {
+                    // The mark stands in the room of the picture it takes the place of, so
+                    // the row keeps its height and its words their column.
+                    Some(lead) => slot.child(lead.opacity(0.0)).child(
+                        row()
+                            .absolute()
+                            .start(0.0)
+                            .top(0.0)
+                            .w_full()
+                            .h_full()
+                            .center()
+                            .child(mark),
+                    ),
+                    None => slot.child(mark),
+                }
             } else if let Some(lead) = self.lead {
                 slot.child(lead)
             } else if let Some(g) = self.glyph {

@@ -208,72 +208,72 @@ generic @0,0,1100,900
          generic @491,239,320,40
           text @506,250.5,24.68,17 t="hi▏"
          group #keys @491,295,320,203 lb="Keyboard"
-          generic @495,303,312,40
-           button #keys:q @495,303,26.7,40 lb="q" tab
-            text @502.62,311.5,11.45,23 t="q"
-           button #keys:w @526.7,303,26.7,40 lb="w" tab
-            text @532.67,311.5,14.76,23 t="w"
-           button #keys:e @558.4,303,26.7,40 lb="e" tab
-            text @566.4,311.5,10.7,23 t="e"
-           button #keys:r @590.1,303,26.7,40 lb="r" tab
-            text @600.04,311.5,6.82,23 t="r"
-           button #keys:t @621.8,303,26.7,40 lb="t" tab
-            text @631.89,311.5,6.52,23 t="t"
-           button #keys:y @653.5,303,26.7,40 lb="y" tab
-            text @661.78,311.5,10.14,23 t="y"
-           button #keys:u @685.2,303,26.7,40 lb="u" tab
-            text @693.07,311.5,10.95,23 t="u"
-           button #keys:i @715.3,296.6,29.9,44.8 lb="i" tab
-            text @727.84,306.12,4.81,25.76 t="i"
-           button #keys:o @748.6,303,26.7,40 lb="o" tab
-            text @756.41,311.5,11.08,23 t="o"
-           button #keys:p @780.3,303,26.7,40 lb="p" tab
-            text @787.92,311.5,11.47,23 t="p"
-          generic @510.85,352,280.3,40
-           button #keys:a @510.85,352,26.7,40 lb="a" tab
-            text @519.02,360.5,10.35,23 t="a"
-           button #keys:s @542.55,352,26.7,40 lb="s" tab
-            text @551.03,360.5,9.74,23 t="s"
-           button #keys:d @574.25,352,26.7,40 lb="d" tab
-            text @581.83,360.5,11.55,23 t="d"
-           button #keys:f @605.95,352,26.7,40 lb="f" tab
-            text @616.04,360.5,6.51,23 t="f"
-           button #keys:g @637.65,352,26.7,40 lb="g" tab
+          generic @499,303,304,40
+           button #keys:q @499,303,25.9,40 lb="q" tab
+            text @506.22,311.5,11.45,23 t="q"
+           button #keys:w @529.9,303,25.9,40 lb="w" tab
+            text @535.47,311.5,14.76,23 t="w"
+           button #keys:e @560.8,303,25.9,40 lb="e" tab
+            text @568.4,311.5,10.7,23 t="e"
+           button #keys:r @591.7,303,25.9,40 lb="r" tab
+            text @601.24,311.5,6.82,23 t="r"
+           button #keys:t @622.6,303,25.9,40 lb="t" tab
+            text @632.29,311.5,6.52,23 t="t"
+           button #keys:y @653.5,303,25.9,40 lb="y" tab
+            text @661.38,311.5,10.14,23 t="y"
+           button #keys:u @684.4,303,25.9,40 lb="u" tab
+            text @691.87,311.5,10.95,23 t="u"
+           button #keys:i @713.75,296.6,29.01,44.8 lb="i" tab
+            text @725.84,306.12,4.81,25.76 t="i"
+           button #keys:o @746.2,303,25.9,40 lb="o" tab
+            text @753.61,311.5,11.08,23 t="o"
+           button #keys:p @777.1,303,25.9,40 lb="p" tab
+            text @784.32,311.5,11.47,23 t="p"
+          generic @514.45,352,273.1,40
+           button #keys:a @514.45,352,25.9,40 lb="a" tab
+            text @522.22,360.5,10.35,23 t="a"
+           button #keys:s @545.35,352,25.9,40 lb="s" tab
+            text @553.43,360.5,9.74,23 t="s"
+           button #keys:d @576.25,352,25.9,40 lb="d" tab
+            text @583.43,360.5,11.55,23 t="d"
+           button #keys:f @607.15,352,25.9,40 lb="f" tab
+            text @616.84,360.5,6.51,23 t="f"
+           button #keys:g @638.05,352,25.9,40 lb="g" tab
             text @645.27,360.5,11.45,23 t="g"
-           button #keys:h @669.35,352,26.7,40 lb="h" tab
-            text @677.16,360.5,11.09,23 t="h"
-           button #keys:j @701.05,352,26.7,40 lb="j" tab
-            text @712.26,360.5,4.29,23 t="j"
-           button #keys:k @732.75,352,26.7,40 lb="k" tab
-            text @741.03,360.5,10.14,23 t="k"
-           button #keys:l @764.45,352,26.7,40 lb="l" tab
-            text @775.61,360.5,4.38,23 t="l"
-          generic @501.51,401,298.99,40
-           button #keys:shift @501.51,401,36.05,40 lb="Shift" tab
-            image @510.53,412,18,18 deco
-           button #keys:z @542.55,401,26.7,40 lb="z" tab
-            text @550.9,409.5,10,23 t="z"
-           button #keys:x @574.25,401,26.7,40 lb="x" tab
-            text @582.71,409.5,9.77,23 t="x"
-           button #keys:c @605.95,401,26.7,40 lb="c" tab
-            text @614.07,409.5,10.47,23 t="c"
-           button #keys:v @637.65,401,26.7,40 lb="v" tab
+           button #keys:h @668.95,352,25.9,40 lb="h" tab
+            text @676.36,360.5,11.09,23 t="h"
+           button #keys:j @699.85,352,25.9,40 lb="j" tab
+            text @710.66,360.5,4.29,23 t="j"
+           button #keys:k @730.75,352,25.9,40 lb="k" tab
+            text @738.63,360.5,10.14,23 t="k"
+           button #keys:l @761.65,352,25.9,40 lb="l" tab
+            text @772.41,360.5,4.38,23 t="l"
+          generic @505.39,401,291.23,40
+           button #keys:shift @505.39,401,34.97,40 lb="Shift" tab
+            image @513.87,412,18,18 deco
+           button #keys:z @545.35,401,25.9,40 lb="z" tab
+            text @553.3,409.5,10,23 t="z"
+           button #keys:x @576.25,401,25.9,40 lb="x" tab
+            text @584.31,409.5,9.77,23 t="x"
+           button #keys:c @607.15,401,25.9,40 lb="c" tab
+            text @614.87,409.5,10.47,23 t="c"
+           button #keys:v @638.05,401,25.9,40 lb="v" tab
             text @645.94,409.5,10.11,23 t="v"
-           button #keys:b @669.35,401,26.7,40 lb="b" tab
-            text @676.93,409.5,11.55,23 t="b"
-           button #keys:n @701.05,401,26.7,40 lb="n" tab
-            text @708.92,409.5,10.95,23 t="n"
-           button #keys:m @732.75,401,26.7,40 lb="m" tab
-            text @737.78,409.5,16.64,23 t="m"
-           button #keys:delete @764.45,401,36.05,40 lb="Delete" tab
-            image @773.47,412,18,18 deco
-          generic @495,450,312,40
-           button #keys:layer @495,450,66.75,40 lb="123" tab
-            text @516.74,461.5,23.27,17 t="123"
-           button #keys:space @566.75,450,168.5,40 lb="space" tab
+           button #keys:b @668.95,401,25.9,40 lb="b" tab
+            text @676.13,409.5,11.55,23 t="b"
+           button #keys:n @699.85,401,25.9,40 lb="n" tab
+            text @707.32,409.5,10.95,23 t="n"
+           button #keys:m @730.75,401,25.9,40 lb="m" tab
+            text @735.38,409.5,16.64,23 t="m"
+           button #keys:delete @761.65,401,34.97,40 lb="Delete" tab
+            image @770.13,412,18,18 deco
+          generic @499,450,304,40
+           button #keys:layer @499,450,64.75,40 lb="123" tab
+            text @519.74,461.5,23.27,17 t="123"
+           button #keys:space @568.75,450,164.5,40 lb="space" tab
             text @631.66,461.5,38.68,17 t="space"
-           button #keys:enter @740.25,450,66.75,40 lb="return" tab
-            text @754.07,461.5,39.12,17 t="return"
+           button #keys:enter @738.25,450,64.75,40 lb="return" tab
+            text @751.07,461.5,39.12,17 t="return"
         text #soft-keyboard-note @301,510,758,18 t="Return sends"
       generic #soft-keyboard-main:code @301,540,758,36
        button #soft-keyboard-main:code:header @301,540,758,36 lb="Code" tab

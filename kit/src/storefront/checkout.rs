@@ -48,7 +48,14 @@ impl CardFace {
         let two = |a: u32, b: u32| [(0.0, Color::hex(a)), (1.0, Color::hex(b))];
         let white = Color::WHITE;
         match self {
-            CardFace::Ink => (el.linear_gradient(135.0, two(0x2B2D36, 0x0E0F13)), white),
+            // On a dark surface the dark card needs an edge to end at.
+            CardFace::Ink => (
+                el.linear_gradient(135.0, two(0x2B2D36, 0x0E0F13)).border(
+                    if t.scheme.is_dark() { 1.0 } else { 0.0 },
+                    t.colors.line_strong,
+                ),
+                white,
+            ),
             CardFace::Accent => (
                 el.linear_gradient(135.0, [(0.0, accent), (1.0, accent.mix(Color::BLACK, 0.5))]),
                 crate::look::ink_on_fill(accent.mix(Color::BLACK, 0.2)),

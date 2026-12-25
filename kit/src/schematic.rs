@@ -12,7 +12,9 @@ use weft::{
 
 use crate::background::{grid_path, pattern};
 use crate::choice::Tone;
-use crate::look::{Action, Press, Pressing, hover_surface, pressable, quick, tone_color};
+use crate::look::{
+    Action, Press, Pressing, hover_surface, mark_border, pressable, quick, tone_color, tone_ink,
+};
 use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
 
 /// The outline of a [`SchematicPart`].
@@ -417,7 +419,7 @@ impl<S: 'static> Schematic<S> {
         let cell = self.cell;
         let cells = self.cells;
         let (w, h) = (cells.0 as f32 * cell, cells.1 as f32 * cell);
-        let ink = c.line_strong;
+        let ink = mark_border(t);
         let blue = c.accent;
         let model = self.model.take();
         debug_assert!(
@@ -431,11 +433,12 @@ impl<S: 'static> Schematic<S> {
         let active = |id: &str| hover.as_deref() == Some(id) || chosen.iter().any(|c| c == id);
         let tell = self.on_change.clone();
 
+        let paper = c.raised.mix(blue, 0.04);
         let mut sheet = el()
             .key(format!("{k}:sheet"))
             .size(w, h)
             .clip()
-            .fill(c.raised.mix(blue, 0.04))
+            .fill(paper)
             .child(
                 pattern::<S>(grid_path(w, h, cell), w, h).path_stroke(blue.with_alpha(0.10), 1.0),
             )
@@ -603,10 +606,14 @@ impl<S: 'static> Schematic<S> {
             list = list.child(shape);
             if let Some(note) = &part.note {
                 list = list.child(
+                    // On a patch of the paper, so a line that runs under the words does not
+                    // cross them out.
                     el().absolute()
-                        .left(r.x)
-                        .top(r.y + r.h + 2.0)
-                        .w(r.w.max(cell * 3.0))
+                        .left(r.x - 2.0)
+                        // Clear of a port on the part's lower edge.
+                        .top(r.y + r.h + PORT)
+                        .pad_xy(2.0, 0.0)
+                        .fill(paper)
                         .child(
                             Text::new(note.clone())
                                 .size(TypeSize::Xs)
@@ -615,7 +622,8 @@ impl<S: 'static> Schematic<S> {
                                 .build(cx)
                                 .color(match part.state {
                                     PartState::Normal => c.text_muted,
-                                    _ => line,
+                                    PartState::Warning => tone_ink(t, Tone::Warning),
+                                    PartState::Fault => tone_ink(t, Tone::Danger),
                                 }),
                         ),
                 );

@@ -67,12 +67,6 @@ const MEANT: &[(&str, &str, Rule, &str)] = &[
     ("order-tracker", "track:dot:", Faint, TO_COME),
     ("order-tracker", "track-down:dot:", Faint, TO_COME),
     (
-        "pull-cord",
-        "lamp:cord:0",
-        Faint,
-        "the knob of a cord that is drawn",
-    ),
-    (
         "scroll-timeline",
         "timeline",
         Faint,

@@ -201,20 +201,20 @@ generic @0,0,1100,900 hov
              text @536.28,421.5,30.44,16 t="P-101"
              generic #schematic-main:port:1 @508,426,7,7
              generic #schematic-main:port:2 @588,426,7,7
-            generic @511.5,471.5,120,16
-             text @511.5,471.5,120,16 t="1450 rpm"
+            generic @509.5,476.5,54.1,16
+             text @511.5,476.5,50.1,16 t="1450 rpm"
             generic #schematic-main:ring:hx @668.5,346.5,126,86
             button #schematic-main:part:hx @671.5,349.5,120,80 lb="Exchanger" ck hov tab
              text @703.33,381.5,56.34,16 t="Exchanger" hov
              generic #schematic-main:port:3 @668,386,7,7
              generic #schematic-main:port:4 @728,426,7,7
-            generic @671.5,431.5,120,16
-             text @671.5,431.5,120,16 t="Outlet 86 °C"
+            generic @669.5,436.5,70.02,16
+             text @671.5,436.5,66.02,16 t="Outlet 86 °C"
             button #schematic-main:part:valve @671.5,469.5,80,40 lb="V-12" ck=false tab
              text @699.17,481.5,24.67,16 t="V-12"
              generic #schematic-main:port:5 @708,466,7,7
-            generic @671.5,511.5,120,16
-             text @671.5,511.5,120,16 t="Stuck closed"
+            generic @669.5,516.5,71.65,16
+             text @671.5,516.5,67.65,16 t="Stuck closed"
             generic @822.5,300.5,18,18
              text @828.65,301.5,5.69,16 t="1"
          generic #schematic-main:title @830.5,598.5,122,92

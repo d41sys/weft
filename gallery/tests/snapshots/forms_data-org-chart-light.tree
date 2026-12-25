@@ -444,9 +444,9 @@ generic @0,0,1100,900 hov
               text @648,279,112,16 t="Elena Rostova"
               text @648,296,112,13 t="Chief Executive"
               text @648,310,112,13 t="EXEC"
-            button #org-chart-demo:toggle-ceo @663,323,40,20 lb="Reports of Elena Rostova" tab
-             image @673.1,328,10,10 deco
-             text @686.1,326.5,6.8,13 t="2"
+            button #org-chart-demo:toggle-ceo @663,328,40,20 lb="Reports of Elena Rostova" tab
+             image @673.1,333,10,10 deco
+             text @686.1,331.5,6.8,13 t="2"
             treeitem #org-chart-demo:node-eng @501,369,176,64 lb="Marcus Chen, VP Engineering, 3 direct reports" tab
              image @512,385,32,32 lb="Marcus Chen"
               generic @512,385,32,32
@@ -455,9 +455,9 @@ generic @0,0,1100,900 hov
               text @554,379,112,16 t="Marcus Chen"
               text @554,396,112,13 t="VP Engineering"
               text @554,410,112,13 t="CORE"
-            button #org-chart-demo:toggle-eng @569,423,40,20 lb="Reports of Marcus Chen" tab
-             image @579.1,428,10,10 deco
-             text @592.1,426.5,6.8,13 t="3"
+            button #org-chart-demo:toggle-eng @569,428,40,20 lb="Reports of Marcus Chen" tab
+             image @579.1,433,10,10 deco
+             text @592.1,431.5,6.8,13 t="3"
             treeitem #org-chart-demo:node-gpu @313,469,176,64 lb="Sora Sato, Graphics Lead" tab
              image @324,485,32,32 lb="Sora Sato"
               generic @324,485,32,32
@@ -490,9 +490,9 @@ generic @0,0,1100,900 hov
               text @930,379,112,16 t="Clara Lindqvist"
               text @930,396,112,13 t="VP Design"
               text @930,410,112,13 t="SYSTEMS"
-            button #org-chart-demo:toggle-des @945,423,40,20 lb="Reports of Clara Lindqvist" tab
-             image @955.1,428,10,10 deco
-             text @968.1,426.5,6.8,13 t="1"
+            button #org-chart-demo:toggle-des @945,428,40,20 lb="Reports of Clara Lindqvist" tab
+             image @955.1,433,10,10 deco
+             text @968.1,431.5,6.8,13 t="1"
             treeitem #org-chart-demo:node-tok @877,469,176,64 lb="Tomasz Nowak, Design Tokens" tab
              image @888,485,32,32 lb="Tomasz Nowak"
               generic @888,485,32,32

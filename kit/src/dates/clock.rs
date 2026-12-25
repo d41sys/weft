@@ -569,6 +569,16 @@ impl<S: 'static> ClockPicker<S> {
                     .size(cell, cell)
                     .center()
                     .align(Align::Center)
+                    // The hand to the outer ring passes behind a number of the inner one.
+                    .children((soft && !on).then(|| {
+                        let disc = scaled(t, 22.0);
+                        el().absolute()
+                            .left((cell - disc) / 2.0)
+                            .top((cell - disc) / 2.0)
+                            .size(disc, disc)
+                            .radius(disc / 2.0)
+                            .fill(c.sunken)
+                    }))
                     .child(
                         text(words)
                             .font_size(if soft { t.text.xs.size } else { t.text.sm.size })

@@ -25,26 +25,26 @@ pub const MAX_TABLE_CELLS: usize = 20_000;
 /// Maximum number of link reference definitions retained per document.
 pub const MAX_REFS: usize = 4_096;
 
-pub const BOLD: u8 = 1;
-pub const ITALIC: u8 = 2;
-pub const STRIKE: u8 = 4;
-pub const CODE: u8 = 8;
+pub const BOLD: u16 = 1;
+pub const ITALIC: u16 = 2;
+pub const STRIKE: u16 = 4;
+pub const CODE: u16 = 8;
 /// A picture: its description stands for it unless the app shows the picture.
-pub const IMAGE: u8 = 16;
+pub const IMAGE: u16 = 16;
 /// A formula written in line (`$x^2$`): set in the serif, with the signs Unicode has.
-pub const MATH: u8 = 32;
+pub const MATH: u16 = 32;
 /// A footnote's mark: its label, small and raised, in the colour of a link and not a link.
-pub const FOOTNOTE: u8 = 64;
+pub const FOOTNOTE: u16 = 64;
 /// How faint the run is while it steps in (`reveal`): 0 whole, 1 to 3 a quarter to three
 /// quarters of its colour. Set only on a copy made to be drawn, never on the parsed block.
-pub const FADE: u8 = 0b1100_0000;
-pub const FADE_SHIFT: u32 = 6;
+pub const FADE: u16 = 0b11 << FADE_SHIFT;
+pub const FADE_SHIFT: u32 = 8;
 
 /// Some text that looks one way.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Run {
     pub text: String,
-    pub flags: u8,
+    pub flags: u16,
     pub link: Option<Rc<str>>,
 }
 
@@ -418,7 +418,7 @@ impl<'c, 'f> Builder<'c, 'f> {
         self.top
     }
 
-    fn style(&self) -> u8 {
+    fn style(&self) -> u16 {
         let mut f = 0;
         if self.flags[0] > 0 {
             f |= BOLD;
@@ -432,7 +432,7 @@ impl<'c, 'f> Builder<'c, 'f> {
         f
     }
 
-    fn text(&mut self, s: &str, extra: u8) {
+    fn text(&mut self, s: &str, extra: u16) {
         if s.is_empty() {
             return;
         }

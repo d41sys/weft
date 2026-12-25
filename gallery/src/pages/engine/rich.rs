@@ -100,7 +100,9 @@ fn clamp(t: &Theme) -> View {
     let at = |name: &str, el: View| {
         col()
             .gap(t.spacing.s1)
-            .child(well(t).w(160.0).child(el))
+            .grow(1.0)
+            .w(0.0)
+            .child(well(t).w_full().max_w(160.0).child(el))
             .child(tag(t, name))
     };
     section(

@@ -1251,7 +1251,8 @@ impl<S: 'static> NavigationRail<S> {
                 );
                 if let Some(cnt) = it.badge.filter(|&n| n > 0) {
                     let count = corner_count(cx, it.id.to_string(), cnt, TagSize::XSmall, c.raised);
-                    tile = tile.child(count.end(-5.0).top(-6.0));
+                    // Over the corner of its tile, inside the rail's frame.
+                    tile = tile.child(count.end(-nest.pad(1.0)).top(-4.0));
                 }
                 if let Some(cb) = &self.on_select {
                     let f = Rc::clone(cb);
@@ -1317,9 +1318,9 @@ impl<S: 'static> NavigationRail<S> {
                 .size(16.0, 16.0)
                 .child(icon(it.icon).size(16.0).color(ink).el());
             if let Some(n) = it.badge.filter(|&n| n > 0) {
-                // A corner badge: it starts at the middle of the icon and rides over its top
-                // right corner.
-                let count = corner_count(cx, it.id.to_string(), n, TagSize::Small, c.sunken);
+                // A corner badge: it rides over the icon's top right corner and leaves the
+                // rest of the icon to be read.
+                let count = corner_count(cx, it.id.to_string(), n, TagSize::XSmall, c.sunken);
                 glyph = glyph.child(count.left(10.0).top(-8.0));
             }
             let mut tile = col()

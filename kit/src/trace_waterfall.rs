@@ -10,7 +10,7 @@ use crate::chart_parts::{ChartLegend, LegendEntry};
 use crate::data_theme::{DataTheme, ValueFormat};
 use crate::divider::Divider;
 use crate::look::{
-    Handler, Travel, expand_body, hover, hover_selected, quick, row_chevron, selected_fill,
+    Handler, Travel, expand_body, hover, hover_selected, quick, row_chevron, scaled, selected_fill,
     switch_in,
 };
 use crate::tag::Tag;
@@ -127,13 +127,13 @@ impl Default for TraceLabels {
     }
 }
 
-/// How wide the column of durations is.
+/// How wide the column of durations is at the default text size.
 const DUR_W: f32 = 64.0;
 /// How far a level of the tree is indented.
 const INDENT: f32 = 14.0;
 /// How wide the button that folds a span's children is.
 const CHEVRON_W: f32 = 16.0;
-/// How tall a row is.
+/// How tall a row is at the default text size.
 const ROW_H: f32 = 30.0;
 
 /// The spans of a trace as a tree of rows: a span's name, indented under its parent, beside a
@@ -259,7 +259,9 @@ impl<S: 'static> TraceWaterfall<S> {
         let c = &t.colors;
         let key = self.key.as_str().to_string();
         let total = trace_total_ms(&self.spans);
-        let (step, ticks) = trace_ticks(total, 5);
+        // Larger words get fewer ticks, so that their times stay apart.
+        let count = (5.0 / scaled(t, 1.0)).round().clamp(2.0, 5.0) as usize;
+        let (step, ticks) = trace_ticks(total, count);
         let mut services: Vec<String> = Vec::new();
         for sp in &self.spans {
             if let Some(svc) = &sp.service
@@ -311,14 +313,14 @@ impl<S: 'static> TraceWaterfall<S> {
         }
         let header = row()
             .w_full()
-            .h(34.0)
+            .h(scaled(t, 34.0))
             .pad_xy(pad, 0.0)
             .gap(gap)
             .align(Align::Center)
             .fill(c.sunken)
             .child(
                 text(self.labels.span.clone())
-                    .w(self.label_width)
+                    .w(scaled(t, self.label_width))
                     .shrink(0.0)
                     .font_size(t.text.xs.size)
                     .weight(t.text.weight.semibold)
@@ -327,7 +329,7 @@ impl<S: 'static> TraceWaterfall<S> {
             .child(axis)
             .child(
                 text(self.labels.duration.clone())
-                    .w(DUR_W)
+                    .w(scaled(t, DUR_W))
                     .shrink(0.0)
                     .text_align(TextAlign::End)
                     .font_size(t.text.xs.size)
@@ -338,8 +340,8 @@ impl<S: 'static> TraceWaterfall<S> {
         // The lines of the ticks behind the rows, in the room the bars have.
         let mut grid = row()
             .absolute()
-            .start(pad + self.label_width + gap)
-            .end(pad + DUR_W + gap)
+            .start(pad + scaled(t, self.label_width) + gap)
+            .end(pad + scaled(t, DUR_W) + gap)
             .top(0.0)
             .bottom(0.0);
         for ms in &ticks {
@@ -471,7 +473,7 @@ impl<S: 'static> TraceWaterfall<S> {
         let ms = |v: f64| self.labels.ms.format(cx, v);
 
         let mut name = row()
-            .w(self.label_width)
+            .w(scaled(t, self.label_width))
             .shrink(0.0)
             .h_full()
             .align(Align::Center)
@@ -514,7 +516,7 @@ impl<S: 'static> TraceWaterfall<S> {
                         t.text.weight.regular
                     })
                     .color(c.text_strong)
-                    .wrap(false)
+                    .max_lines(1)
                     .shrink(1.0)
                     .min_w(0.0),
             );
@@ -560,7 +562,7 @@ impl<S: 'static> TraceWaterfall<S> {
             // The readout goes on the side with the more room.
             let chip = row()
                 .key(format!("{}:readout", ctx.key))
-                .h(20.0)
+                .h(scaled(t, 20.0))
                 .pad_xy(6.0, 0.0)
                 .gap(6.0)
                 .align(Align::Center)
@@ -609,7 +611,7 @@ impl<S: 'static> TraceWaterfall<S> {
             .tree_level(u8::try_from(sp.depth + 1).unwrap_or(u8::MAX))
             .selected(is_sel)
             .w_full()
-            .h(ROW_H)
+            .h(scaled(t, ROW_H))
             .pad_xy(t.spacing.s3, 0.0)
             .gap(t.spacing.s2)
             .align(Align::Center)
@@ -624,7 +626,7 @@ impl<S: 'static> TraceWaterfall<S> {
             .child(timeline)
             .child(
                 text(ms(sp.duration_ms))
-                    .w(DUR_W)
+                    .w(scaled(t, DUR_W))
                     .shrink(0.0)
                     .text_align(TextAlign::End)
                     .family(Family::Mono)
@@ -711,7 +713,7 @@ impl<S: 'static> TraceWaterfall<S> {
                         .gap(t.spacing.s3)
                         .child(
                             text(k.clone())
-                                .w(self.label_width * 0.6)
+                                .w(scaled(t, self.label_width * 0.6))
                                 .shrink(0.0)
                                 .family(Family::Mono)
                                 .font_size(t.text.xs.size)

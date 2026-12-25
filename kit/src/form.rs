@@ -6,7 +6,7 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Cx, El, Key, Role, col, el, row};
+use weft::{Act, Cx, Edges, El, Key, Role, col, el, row};
 
 use crate::chat_ui::{FormErrorItem, FormErrorSummary};
 use crate::field::Field;
@@ -374,7 +374,15 @@ impl<S: 'static> Form<S> {
         if let Some(title) = self.error_title {
             summary = summary.title(title);
         }
-        form = form.child(summary.build(cx));
+        let mut summary = summary.build(cx);
+        if self.errors.is_empty() {
+            // Nothing to see, so it takes back the gap after it.
+            summary = summary.margin_edges(Edges {
+                bottom: -gap,
+                ..Edges::default()
+            });
+        }
+        form = form.child(summary);
         let errors = self.errors;
         let refused = self.refused;
         let cells: Vec<(El<S>, usize)> = self

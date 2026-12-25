@@ -239,7 +239,6 @@ generic @0,0,1100,900
                   text @691.54,302.64,30.84,13.76 t="04:12"
              generic @513.4,815.2,275.2,18.92
              generic @600.26,822.94,101.48,4.3
-           generic @611.44,257.06,79.12,23.22
         text #dynamic-island-note @301,856.44,758,18 t=""
       generic #dynamic-island-main:code @301,886.44,758,36
        button #dynamic-island-main:code:header @301,886.44,758,36 lb="Code" tab

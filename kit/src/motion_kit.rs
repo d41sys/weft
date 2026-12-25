@@ -731,6 +731,9 @@ impl<S: 'static> CardStack<S> {
                 .animate(slip_spring());
             if let Some(cb) = on_ch {
                 dot = dot.on_press_with(move |s, a| cb(s, a, i));
+                if !is_active {
+                    dot = dot.hover_fill(c.text_muted);
+                }
             }
             dots = dots.child(pressable(t, dot, false));
         }
@@ -1070,6 +1073,10 @@ fn depth_pips<S: 'static>(t: &weft::Theme, k: &str, depth: usize) -> El<S> {
         .gap(4.0)
         .align(Align::Center)
         .a11y_hidden(true);
+    // At the top there is no way down to count: one bar alone would read as a button.
+    if depth == 0 {
+        return pips;
+    }
     for level in 0..=depth {
         let here = level == depth;
         let mut pip = el()

@@ -316,9 +316,7 @@ md.view(cx)"#,
             Example::new(
                 "mdx-source",
                 "The source",
-                CodeBlock::new("mdx-source-block", "markdown", MDX_SOURCE)
-                    .max_height(220.0)
-                    .build(cx),
+                CodeBlock::new("mdx-source-block", "markdown", MDX_SOURCE).build(cx),
             )
             .description("What the example above is written as."),
         )

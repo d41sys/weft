@@ -153,6 +153,60 @@ const RING_OFFSET: f32 = 2.0;
 /// Closer, around the pieces of a link, so that a ring does not cover the line next to it.
 const FRAGMENT_RING_OFFSET: f32 = 1.0;
 
+/// The nearest box around the node at `i` that cuts off what is drawn past it, moved to where
+/// the node is drawn (`dx`, `dy`), and its corners.
+fn cut_around(nodes: &[Node], i: usize, ctx: &Ctx, dx: f32, dy: f32) -> Option<(Rect, [f32; 4])> {
+    let (cx, cy) = nodes[i].carried();
+    let mut off = (f64::from(dx - cx), f64::from(dy - cy));
+    let mut at = nodes[i].parent;
+    while let Some(a) = at {
+        let n = &nodes[a];
+        off = (off.0 - n.shift.0, off.1 - n.shift.1);
+        if n.clips() {
+            let look = look(n, ctx.dark, false);
+            let line = n.props.border.map_or(0.0, |(w, _)| w);
+            return Some((
+                moved(look.rect, off.0 as f32, off.1 as f32).inset(Edges::all(line)),
+                look.radius.map(|r| (r - line).max(0.0)),
+            ));
+        }
+        let (cx, cy) = n.carried();
+        off = (off.0 - f64::from(cx), off.1 - f64::from(cy));
+        at = n.parent;
+    }
+    None
+}
+
+/// A ring at `ring` around `around` whose sides that `cut` would cut off run along the edge of
+/// `cut` instead, over the element, so that the ring shows whole in a box that clips, with the
+/// rounder of the two corners where it runs along both. A side where the element itself is cut
+/// (scrolled out of view) stays where it is.
+fn ring_within(
+    ring: Rect,
+    mut radius: [f32; 4],
+    around: Rect,
+    own: [f32; 4],
+    cut: (Rect, [f32; 4]),
+) -> (Rect, [f32; 4]) {
+    let (edge, corner) = cut;
+    let held = |own: f32, out: f32, edge: f32| own <= edge + 0.5 && out > edge;
+    let top = held(-around.y, -ring.y, -edge.y);
+    let right = held(around.right(), ring.right(), edge.right());
+    let bottom = held(around.bottom(), ring.bottom(), edge.bottom());
+    let left = held(-around.x, -ring.x, -edge.x);
+    let x = if left { edge.x } else { ring.x };
+    let y = if top { edge.y } else { ring.y };
+    let to_x = if right { edge.right() } else { ring.right() };
+    let to_y = if bottom { edge.bottom() } else { ring.bottom() };
+    let sides = [(top, left), (top, right), (bottom, right), (bottom, left)];
+    for (k, (a, b)) in sides.into_iter().enumerate() {
+        if a && b {
+            radius[k] = corner[k].max(own[k]);
+        }
+    }
+    (Rect::new(x, y, to_x - x, to_y - y), radius)
+}
+
 fn ring_color() -> Color {
     Color::rgba8(10, 132, 255, 255)
 }
@@ -788,7 +842,7 @@ fn grip(rect: Rect, color: Color, cmds: &mut Vec<Cmd>) {
 }
 /// The area everything the node draws can touch, in its own space: its box, its shadow and
 /// its descendants, each where its own transform and its parent's shift put it.
-fn visual_bounds(nodes: &[Node], i: usize) -> Rect {
+fn visual_bounds(nodes: &[Node], i: usize, ring: Option<usize>) -> Rect {
     let n = &nodes[i];
     let (rect, _) = n.shape();
     let mut r = rect;
@@ -811,6 +865,9 @@ fn visual_bounds(nodes: &[Node], i: usize) -> Rect {
     if let Some(e) = n.props.effect.as_deref() {
         r = r.union(&rect.outset(e.reach));
     }
+    if ring == Some(i) {
+        r = r.union(&rect.outset(RING_OFFSET + RING_WIDTH));
+    }
     if !n.clips() {
         for &c in n
             .children
@@ -822,7 +879,7 @@ fn visual_bounds(nodes: &[Node], i: usize) -> Rect {
                 .anim
                 .as_ref()
                 .map_or(nodes[c].props.blur, |a| a.blur());
-            let b = visual_bounds(nodes, c).outset(3.0 * c_blur);
+            let b = visual_bounds(nodes, c, ring).outset(3.0 * c_blur);
             let (_, xf) = nodes[c].shape();
             let b = if xf.is_identity() { b } else { xf.map_rect(&b) };
             r = r.union(&moved(b, n.shift.0 as f32, n.shift.1 as f32));
@@ -1076,7 +1133,7 @@ fn open(
     if layer {
         cmds.push(Cmd::PushLayer(Layer {
             id: i as u64 + 1,
-            bounds: visual_bounds(nodes, i),
+            bounds: visual_bounds(nodes, i, ctx.ring),
             radii: Radii::ZERO,
             opacity,
             transform: xf,
@@ -1454,6 +1511,7 @@ fn close(
         // In a layer of its own (turned, sunk by a press, fading) the ring goes with the
         // element; otherwise it waits for the element's siblings, and is drawn over them.
         let out: &mut Vec<Cmd> = if layer { &mut *cmds } else { &mut res.ring };
+        let cut = cut_around(nodes, i, ctx, dx, dy);
         let mut draw = |around: Rect, offset: f32, radius: [f32; 4]| {
             let reach = offset + RING_WIDTH;
             let outer = Rect::new(
@@ -1462,9 +1520,14 @@ fn close(
                 around.w + 2.0 * reach,
                 around.h + 2.0 * reach,
             );
+            let grown = radius.map(|r| r + reach);
+            let (outer, radius) = match cut {
+                Some(cut) => ring_within(outer, grown, around, radius, cut),
+                None => (outer, grown),
+            };
             out.push(Cmd::Border {
                 rect: outer,
-                radii: corners(radius.map(|r| r + reach)).clamp_to(outer.size()),
+                radii: corners(radius).clamp_to(outer.size()),
                 widths: Edges::all(RING_WIDTH),
                 colors: Edges::all(color),
                 kind: BorderKind::Solid,

@@ -366,21 +366,27 @@ impl<S: 'static> MediaUpload<S> {
             if let Some((name, f)) = &self.on_remove {
                 let (f, id) = (Rc::clone(f), it.id.clone());
                 thumb = thumb.child(
-                    el().absolute().top(4.0).end(4.0).child(
-                        IconButton::new(
-                            format!("{k}:remove:{}", it.id),
-                            name(&it.name),
-                            Builtin::Close,
-                        )
-                        .size(ButtonSize::XSmall)
-                        .tone(Tone::Neutral)
-                        .on_press(move |s, a| {
-                            if let Some(gone) = get(s).remove(&id) {
-                                f(s, a, gone);
-                            }
-                        })
-                        .build(cx),
-                    ),
+                    // On a disc of its own: a picture can be any colour under it.
+                    el().absolute()
+                        .top(4.0)
+                        .end(4.0)
+                        .radius(t.radii.small)
+                        .fill(c.raised)
+                        .child(
+                            IconButton::new(
+                                format!("{k}:remove:{}", it.id),
+                                name(&it.name),
+                                Builtin::Close,
+                            )
+                            .size(ButtonSize::XSmall)
+                            .tone(Tone::Neutral)
+                            .on_press(move |s, a| {
+                                if let Some(gone) = get(s).remove(&id) {
+                                    f(s, a, gone);
+                                }
+                            })
+                            .build(cx),
+                        ),
                 );
             }
 

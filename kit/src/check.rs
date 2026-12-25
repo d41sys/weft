@@ -8,7 +8,8 @@ use weft::{Act, Align, Builtin, ColorExt, Cx, El, Key, KeyEvent, Role, col, el, 
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::look::{
     Handler, Inset, Press, Pressing, control_border, drawn_check, held_surface, hover_surface,
-    mark_border, mark_enter, mark_exit, pressable, quick, snappy, switch_spring, tone_color,
+    ink_on_fill, mark_border, mark_enter, mark_exit, pressable, quick, snappy, switch_spring,
+    tone_color,
 };
 
 /// Size scale for [`Checkbox`].
@@ -182,13 +183,9 @@ impl<S: 'static> Checkbox<S> {
         let c = &t.colors;
         let filled = self.state != Check::Off;
         let accent = self.tone.map_or(c.accent, |tone| tone_color(t, tone));
-        let on_fill = if self
-            .tone
-            .is_some_and(|tone| tone != Tone::Accent && tone != Tone::Neutral)
-        {
-            weft::Color::WHITE
-        } else {
-            c.on_accent
+        let on_fill = match self.tone {
+            None | Some(Tone::Accent) => c.on_accent,
+            Some(_) => ink_on_fill(accent),
         };
         let is_outline = self.style == CheckboxStyle::Outline;
         let is_card = self.style == CheckboxStyle::Card;
@@ -718,6 +715,7 @@ pub struct RadioButton<S> {
     invalid: bool,
     error_message: Option<String>,
     size: RadioSize,
+    glyph: Option<Builtin>,
     position: Option<(usize, usize)>,
     on_change: Option<Handler<S, bool>>,
 }
@@ -735,6 +733,7 @@ impl<S: 'static> RadioButton<S> {
             invalid: false,
             error_message: None,
             size: RadioSize::Medium,
+            glyph: None,
             position: None,
             on_change: None,
         }
@@ -841,6 +840,14 @@ impl<S: 'static> RadioButton<S> {
             .font_size(words)
             .weight(t.text.weight.medium)
             .color(c.text_strong);
+        let label = match self.glyph {
+            Some(g) => row()
+                .align(Align::Center)
+                .gap(t.spacing.s1 + 2.0)
+                .child(icon(g).size(words).color(c.text_muted).el().shrink(0.0))
+                .child(label),
+            None => label,
+        };
         let described = self.description.is_some();
         let words_el = match self.description {
             Some(d) => col()
@@ -990,6 +997,7 @@ impl<S: 'static> RadioGroup<S> {
                 .invalid(self.invalid)
                 .size(self.size)
                 .position(i, count);
+            radio.glyph = choice.icon;
             if let Some(h) = &self.on_select {
                 let h = Rc::clone(h);
                 radio = radio.on_change(move |s, a, _| h(s, a, i));

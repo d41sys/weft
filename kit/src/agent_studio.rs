@@ -899,7 +899,7 @@ impl<S: 'static> PrototypePinStage<S> {
                 let num = pin.number;
                 dot = dot.on_press_with(move |s, a| f(s, a, num));
             }
-            frame = frame.child(pressable(t, dot, false).focus_ring(Color::TRANSPARENT));
+            frame = frame.child(pressable(t, dot, false));
         }
 
         let active_pin = self

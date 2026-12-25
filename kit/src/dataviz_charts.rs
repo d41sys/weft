@@ -412,10 +412,21 @@ impl<S: 'static> FunnelChart<S> {
         let mut stack = col().w_full().gap(6.0);
 
         for (i, (st, pct)) in self.stages.into_iter().zip(pcts).enumerate() {
-            let frac = (pct as f32 / 100.0).clamp(0.18, 1.0);
-            let pad_frac = ((1.0 - frac) * 0.5).max(0.0);
+            let frac = (pct as f32 / 100.0).clamp(0.0, 1.0);
+            let pad_frac = (1.0 - frac) * 0.5;
             let fill = tone_color(t, st.tone);
-            let count_txt = theme.format_value(cx, st.value);
+            let count = text(theme.format_value(cx, st.value))
+                .family(Family::Mono)
+                .font_size(t.text.xs.size)
+                .weight(t.text.weight.semibold)
+                .color(c.text_strong)
+                .wrap(false);
+            // A bar is as wide as its share; one too narrow for its count has it beside it.
+            let (within, beside) = if frac < 0.25 {
+                (None, Some(count))
+            } else {
+                (Some(count), None)
+            };
 
             let bar_track = row()
                 .grow(1.0)
@@ -425,10 +436,9 @@ impl<S: 'static> FunnelChart<S> {
                 .child(
                     row()
                         .w(0.0)
-                        .min_w(44.0)
+                        .min_w(4.0)
                         .grow(frac)
                         .h(24.0)
-                        .pad_xy(8.0, 0.0)
                         .radius(t.radii.small)
                         .linear_gradient(
                             180.0,
@@ -436,16 +446,9 @@ impl<S: 'static> FunnelChart<S> {
                         )
                         .border(1.0, fill.with_alpha(0.55))
                         .center()
-                        .child(
-                            text(count_txt)
-                                .family(Family::Mono)
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.semibold)
-                                .color(c.text_strong)
-                                .wrap(false),
-                        ),
+                        .children(within),
                 )
-                .child(el().w(0.0).grow(pad_frac));
+                .child(row().w(0.0).grow(pad_frac).pad_start(8.0).children(beside));
 
             let r = row()
                 .key(format!("{}:row:{i}", self.key))

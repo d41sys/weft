@@ -166,10 +166,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,1081.45
+  generic #content-scroll @272,60,816,828 sc=0,0,0,1297.45
    generic #content-top @272,60,816,0
-   generic @272,60,816,1909.45
-    generic #page-mdx @280,68,800,1893.45
+   generic @272,60,816,2125.45
+    generic #page-mdx @280,68,800,2109.45
      generic @280,68,800,92
       heading @280,68,800,34 t="MDX"
       text @280,110,800,22 t="A registry of component builders by name plus LaTeX Math rendering inside Markdown."
@@ -237,197 +237,196 @@ generic @0,0,1100,900
         image #mdx-render:code:header:chevron @313,768,14,14 deco
         text @335,767,712,16 t="Code"
        generic #mdx-render:code:wrap @301,793,758,0
-     generic #mdx-source @280,838,800,355
+     generic #mdx-source @280,838,800,571
       generic @301,859,758,42
        heading @301,859,758,22 t="The source"
        text @301,883,758,18 t="What the example above is written as."
-      generic @301,913,758,259
-       group #mdx-source-block @301,913,758,259
+      generic @301,913,758,475
+       group #mdx-source-block @301,913,758,475
         generic @302,914,756,36
          image @312,925,14,14 deco
-         generic @334,932,657.6,0
-         text @999.6,925.5,54.4,13 t="Markdown"
+         generic @334,932,651.6,0
+         text @993.6,925.5,54.4,13 t="Markdown"
         generic @302,950,756,1
-        generic #mdx-source-block:body @302,951,756,220
-         generic @302,951,756,220
-          generic @302,951,756,220 sc=0,0,0,0 end
-           generic @302,951,756,220
-            generic #mdx-source-block:line:1 @302,959,756,16
-             text @314,959,144.65,16 t="## Getting started"
-            generic #mdx-source-block:line:2 @302,975,756,16
-             text @314,975,0,16 t=""
-            generic #mdx-source-block:line:3 @302,991,756,16
-             text @314,991,570.57,16 t="Install the kit, then [read the guide](https://docs.example.com/guide)."
-            generic #mdx-source-block:line:4 @302,1007,756,16
-             text @314,1007,0,16 t=""
-            generic #mdx-source-block:line:5 @302,1023,756,16
-             text @314,1023,297.34,16 t="<Tag tone=\"success\" label=\"Stable\" />"
-            generic #mdx-source-block:line:6 @302,1039,756,16
-             text @314,1039,0,16 t=""
-            generic #mdx-source-block:line:7 @302,1055,756,16
-             text @314,1055,160.72,16 t="<Card style=\"panel\">"
-            generic #mdx-source-block:line:8 @302,1071,756,16
-             text @314,1071,233.05,16 t="<Tag label=\"Inside a card\" />"
-            generic #mdx-source-block:line:9 @302,1087,756,16
-             text @314,1087,56.25,16 t="</Card>"
-            generic #mdx-source-block:line:10 @302,1103,756,16
-             text @314,1103,0,16 t=""
-            generic #mdx-source-block:line:11 @302,1119,756,16
-             text @314,1119,329.48,16 t="<CodeBlock lang=\"sh\" copy=\"Copy command\">"
-            generic #mdx-source-block:line:12 @302,1135,756,16
-             text @314,1135,144.65,16 t="cargo add weft-kit"
-            generic #mdx-source-block:line:13 @302,1151,756,16
-             text @314,1151,96.43,16 t="</CodeBlock>"
-            generic #mdx-source-block:line:14 @302,1167,756,16
-             text @314,1167,0,16 t=""
-            generic #mdx-source-block:line:15 @302,1183,756,16
-             text @314,1183,715.22,16 t="<Button label=\"Open the guide\" variant=\"outline\" href=\"https://docs.example.com/guide\" />"
-            generic #mdx-source-block:line:16 @302,1199,756,16
-             text @314,1199,0,16 t=""
-            generic #mdx-source-block:line:17 @302,1215,756,16
-             text @314,1215,249.12,16 t="<Callout title=\"App component\">"
-            generic #mdx-source-block:line:18 @302,1231,756,16
-             text @314,1231,329.48,16 t="Registered by the app with Mdx::register."
-            generic #mdx-source-block:line:19 @302,1247,756,16
-             text @314,1247,80.36,16 t="</Callout>"
-            generic #mdx-source-block:line:20 @302,1263,756,16
-             text @314,1263,0,16 t=""
-            generic #mdx-source-block:line:21 @302,1279,756,16
-             text @314,1279,160.72,16 t="<Chart kind=\"pie\" />"
-     generic #mdx-latex @280,1217,800,460.15
-      generic @301,1238,758,60
-       heading @301,1238,758,22 t="LaTeX Math inside MDX"
-       text @301,1262,758,36 t="Mdx::kit() registers <Math> and <Latex> alongside native $inline$ and $$display$$ TeX, supporting \\boxed, \\color, matrices, and right-aligned equation tags."
-      generic @301,1310,758,298.15
-       generic @301,1310,758,298.15
-        generic #mdx-math-doc @301,1310,758,298.15
-         heading #mdx-math-doc/b1 @301,1310,758,26 t="Gaussian integral & Euler's identity"
-         text #mdx-math-doc/b2 @301,1348,758,46 t="For a normal distribution with variance σ², the normalization factor flows inline as Z = √(2π) σ, while display equations support \\boxed, \\color, and right-aligned tags:"
-         generic #mdx-math-doc/b3 @301,1406,758,81.29
-          generic #mdx-math-doc/b3:math @301,1406,758,81.29
-           image #mdx-math-doc/b3:math:formula @318,1419,724,55.29 lb="\\boxed{\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\color{accent}{\\sqrt{\\pi}}}" sc=0,0,0,0 end
-            generic #mdx-math-doc/b3:math:formula/set @318,1425,724,43.29
-             generic @318,1446.65,289.39,0
-             generic @607.39,1425,131.49,43.29
-              generic @607.39,1425,131.49,43.29
-               generic @614.43,1429.8,117.42,35.7
-                generic @614.43,1429.8,30.59,35.7
-                 text @614.43,1434.1,13.99,30.02 t="∫"
-                 generic @628.42,1429.8,16.6,35.7
-                  generic @628.42,1429.8,9.56,14.49
-                   text @628.42,1429.8,9.56,14.49 t="∞"
-                  generic @628.42,1444.29,0,6.72
-                  generic @628.42,1451.01,16.6,14.49
-                   text @628.42,1451.01,7.04,14.49 t="−"
-                   text @635.46,1451.01,9.56,14.49 t="∞"
-                generic @645.02,1453.6,2.88,0
-                generic @647.9,1433.38,25.04,24.53
-                 text @647.9,1437.21,7.69,20.7 t="e"
-                 generic @655.59,1433.38,17.35,16.16
-                  generic @655.59,1433.38,17.35,16.16
-                   text @655.59,1435.05,7.04,14.49 t="−"
-                   generic @662.63,1433.38,10.31,16.16
-                    text @662.63,1435.05,5.85,14.49 t="x"
-                    generic @668.49,1433.38,4.46,10.35
-                     generic @668.49,1433.38,4.46,10.35
-                      text @668.49,1433.38,4.46,10.35 t="2"
-                generic @672.94,1453.6,2.93,0
-                text @675.87,1437.21,17.44,20.7 t="dx"
-                generic @693.31,1453.6,4.8,0
-                text @698.11,1437.21,9.83,20.7 t="="
-                generic @707.94,1453.6,4.8,0
-                generic @712.74,1433.1,19.11,24.81
-                 generic @712.74,1433.1,19.11,24.81
-                  image @712.74,1433.1,9.49,24.81 deco
-                  generic @722.22,1433.1,9.62,24.81
-                   generic @722.22,1433.1,9.62,1
-                   generic @722.22,1437.21,9.62,20.7
-                    text @722.22,1437.21,9.62,20.7 t="π"
-             generic @738.89,1446.65,289.39,0
-             text @1028.28,1439.15,13.72,15 t="(1)"
-         generic #mdx-math-doc/b4 @301,1499.29,758,20
-          generic #mdx-math-doc/b4:tag @630.65,1499.29,98.69,20
-           text @639.65,1502.79,80.69,13 t="Euler's identity"
-         generic #mdx-math-doc/b5 @301,1531.29,758,76.86
-          generic #mdx-math-doc/b5:card @301,1531.29,758,76.86
-           generic #mdx-math-doc/b5:body @322,1552.29,716,34.86
-            image #mdx-math-doc/b5:body/b1 @322,1552.29,716,34.86 lb="e^{i\\pi} + 1 = 0 \\tag{2}" sc=0,0,0,0 end
-             generic #mdx-math-doc/b5:body/b1/set @322,1558.29,716,22.86
-              generic @322,1569.72,314.34,0
-              generic @636.34,1558.29,72.46,22.86
-               generic @636.34,1558.29,17.99,22.86
-                text @636.34,1560.45,7.69,20.7 t="e"
-                generic @644.03,1558.29,10.3,14.49
-                 generic @644.03,1558.29,10.3,14.49
-                  text @644.03,1558.29,10.3,14.49 t="iπ"
-               generic @654.33,1576.84,3.83,0
-               text @658.16,1560.45,9.83,20.7 t="+"
-               generic @668,1576.84,3.83,0
-               text @671.83,1560.45,6.89,20.7 t="1"
-               generic @678.72,1576.84,4.8,0
-               text @683.51,1560.45,9.83,20.7 t="="
-               generic @693.34,1576.84,4.8,0
-               text @698.14,1560.45,10.66,20.7 t="0"
-              generic @708.8,1569.72,314.34,0
-              text @1023.14,1562.22,14.86,15 t="(2)"
-      generic #mdx-latex:code @301,1620.15,758,36
-       button #mdx-latex:code:header @301,1620.15,758,36 lb="Code" tab
-        image #mdx-latex:code:header:chevron @313,1631.15,14,14 deco
-        text @335,1630.15,712,16 t="Code"
-       generic #mdx-latex:code:wrap @301,1656.15,758,0
-     generic #mdx-math-standalone @280,1701.15,800,260.3
-      generic @301,1722.15,758,42
-       heading @301,1722.15,758,22 t="Standalone Math component"
-       text @301,1746.15,758,18 t="Use Math directly outside Markdown for standalone framed equations, matrices, and copyable TeX formulas."
-      generic @301,1776.15,758,116.3
-       generic @301,1776.15,758,116.3
-        generic #mdx-math-matrix @301,1776.15,758,86.3
-         generic @318,1789.15,629.27,60.3
-          image #mdx-math-matrix:formula @318,1789.15,629.27,60.3 lb="R(\\theta) = \\begin{pmatrix} \\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta \\end{pmatrix}" sc=0,0,0,0 end
-           generic #mdx-math-matrix:formula/set @318,1795.15,629.27,48.3
-            generic @318,1819.3,221.22,0
-            generic @539.22,1795.15,171.15,48.3
-             text @539.22,1807.4,11.15,20.7 t="R"
-             text @550.36,1807.4,5.41,20.7 t="("
-             text @555.78,1807.4,9.93,20.7 t="θ"
-             text @565.7,1807.4,5.41,20.7 t=")"
-             generic @571.11,1823.79,4.8,0
-             text @575.91,1807.4,9.83,20.7 t="="
-             generic @585.74,1823.79,4.8,0
-             generic @590.54,1795.15,119.84,48.3
-              image @590.54,1795.15,5.18,48.3 deco
-              generic @595.71,1823.79,1.73,0
-              generic @597.44,1796.01,106.04,46.58
-               generic @597.44,1796.01,39.58,46.58
-                generic @597.44,1796.01,39.58,20.7
-                 text @597.44,1796.01,26.78,20.7 t="cos"
-                 generic @624.21,1812.4,2.88,0
-                 text @627.09,1796.01,9.93,20.7 t="θ"
-                generic @598.98,1821.89,36.49,20.7
-                 text @598.98,1821.89,23.68,20.7 t="sin"
-                 generic @622.67,1838.28,2.88,0
-                 text @625.55,1821.89,9.93,20.7 t="θ"
-               generic @654.27,1796.01,49.2,46.58
-                generic @654.27,1796.01,49.2,20.7
-                 text @654.27,1796.01,9.83,20.7 t="−"
-                 generic @664.1,1812.4,2.88,0
-                 text @666.98,1796.01,23.68,20.7 t="sin"
-                 generic @690.67,1812.4,2.88,0
-                 text @693.55,1796.01,9.93,20.7 t="θ"
-                generic @659.08,1821.89,39.58,20.7
-                 text @659.08,1821.89,26.78,20.7 t="cos"
-                 generic @685.86,1838.28,2.88,0
-                 text @688.74,1821.89,9.93,20.7 t="θ"
-              generic @703.47,1823.79,1.73,0
-              image @705.2,1795.15,5.18,48.3 deco
-            generic @710.37,1819.3,221.22,0
-            text @931.59,1811.8,15.68,15 t="(3)"
-         button #mdx-math-matrix:copy @955.27,1807.3,86.73,24 lb="Copy TeX" tab
-          image @963.27,1812.3,14,14 deco
-          text @983.27,1812.8,50.73,13 t="Copy TeX"
-        text #mdx-math-copied @301,1874.45,758,18 t="Press Copy TeX to copy an equation"
-      generic #mdx-math-standalone:code @301,1904.45,758,36
-       button #mdx-math-standalone:code:header @301,1904.45,758,36 lb="Code" tab
-        image #mdx-math-standalone:code:header:chevron @313,1915.45,14,14 deco
-        text @335,1914.45,712,16 t="Code"
-       generic #mdx-math-standalone:code:wrap @301,1940.45,758,0
+        generic #mdx-source-block:body @302,951,756,436
+         generic @302,951,756,436 sc=0,0,0,0 end
+          generic @302,951,756,436
+           generic #mdx-source-block:line:1 @302,959,756,20
+            text @314,961,144.65,16 t="## Getting started"
+           generic #mdx-source-block:line:2 @302,979,756,20
+            text @314,981,0,16 t=""
+           generic #mdx-source-block:line:3 @302,999,756,20
+            text @314,1001,570.57,16 t="Install the kit, then [read the guide](https://docs.example.com/guide)."
+           generic #mdx-source-block:line:4 @302,1019,756,20
+            text @314,1021,0,16 t=""
+           generic #mdx-source-block:line:5 @302,1039,756,20
+            text @314,1041,297.34,16 t="<Tag tone=\"success\" label=\"Stable\" />"
+           generic #mdx-source-block:line:6 @302,1059,756,20
+            text @314,1061,0,16 t=""
+           generic #mdx-source-block:line:7 @302,1079,756,20
+            text @314,1081,160.72,16 t="<Card style=\"panel\">"
+           generic #mdx-source-block:line:8 @302,1099,756,20
+            text @314,1101,233.05,16 t="<Tag label=\"Inside a card\" />"
+           generic #mdx-source-block:line:9 @302,1119,756,20
+            text @314,1121,56.25,16 t="</Card>"
+           generic #mdx-source-block:line:10 @302,1139,756,20
+            text @314,1141,0,16 t=""
+           generic #mdx-source-block:line:11 @302,1159,756,20
+            text @314,1161,329.48,16 t="<CodeBlock lang=\"sh\" copy=\"Copy command\">"
+           generic #mdx-source-block:line:12 @302,1179,756,20
+            text @314,1181,144.65,16 t="cargo add weft-kit"
+           generic #mdx-source-block:line:13 @302,1199,756,20
+            text @314,1201,96.43,16 t="</CodeBlock>"
+           generic #mdx-source-block:line:14 @302,1219,756,20
+            text @314,1221,0,16 t=""
+           generic #mdx-source-block:line:15 @302,1239,756,20
+            text @314,1241,715.22,16 t="<Button label=\"Open the guide\" variant=\"outline\" href=\"https://docs.example.com/guide\" />"
+           generic #mdx-source-block:line:16 @302,1259,756,20
+            text @314,1261,0,16 t=""
+           generic #mdx-source-block:line:17 @302,1279,756,20
+            text @314,1281,249.12,16 t="<Callout title=\"App component\">"
+           generic #mdx-source-block:line:18 @302,1299,756,20
+            text @314,1301,329.48,16 t="Registered by the app with Mdx::register."
+           generic #mdx-source-block:line:19 @302,1319,756,20
+            text @314,1321,80.36,16 t="</Callout>"
+           generic #mdx-source-block:line:20 @302,1339,756,20
+            text @314,1341,0,16 t=""
+           generic #mdx-source-block:line:21 @302,1359,756,20
+            text @314,1361,160.72,16 t="<Chart kind=\"pie\" />"
+     generic #mdx-latex @280,1433,800,460.15
+      generic @301,1454,758,60
+       heading @301,1454,758,22 t="LaTeX Math inside MDX"
+       text @301,1478,758,36 t="Mdx::kit() registers <Math> and <Latex> alongside native $inline$ and $$display$$ TeX, supporting \\boxed, \\color, matrices, and right-aligned equation tags."
+      generic @301,1526,758,298.15
+       generic @301,1526,758,298.15
+        generic #mdx-math-doc @301,1526,758,298.15
+         heading #mdx-math-doc/b1 @301,1526,758,26 t="Gaussian integral & Euler's identity"
+         text #mdx-math-doc/b2 @301,1564,758,46 t="For a normal distribution with variance σ², the normalization factor flows inline as Z = √(2π) σ, while display equations support \\boxed, \\color, and right-aligned tags:"
+         generic #mdx-math-doc/b3 @301,1622,758,81.29
+          generic #mdx-math-doc/b3:math @301,1622,758,81.29
+           image #mdx-math-doc/b3:math:formula @318,1635,724,55.29 lb="\\boxed{\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\color{accent}{\\sqrt{\\pi}}}" sc=0,0,0,0 end
+            generic #mdx-math-doc/b3:math:formula/set @318,1641,724,43.29
+             generic @318,1662.65,289.39,0
+             generic @607.39,1641,131.49,43.29
+              generic @607.39,1641,131.49,43.29
+               generic @614.43,1645.8,117.42,35.7
+                generic @614.43,1645.8,30.59,35.7
+                 text @614.43,1650.1,13.99,30.02 t="∫"
+                 generic @628.42,1645.8,16.6,35.7
+                  generic @628.42,1645.8,9.56,14.49
+                   text @628.42,1645.8,9.56,14.49 t="∞"
+                  generic @628.42,1660.29,0,6.72
+                  generic @628.42,1667.01,16.6,14.49
+                   text @628.42,1667.01,7.04,14.49 t="−"
+                   text @635.46,1667.01,9.56,14.49 t="∞"
+                generic @645.02,1669.6,2.88,0
+                generic @647.9,1649.38,25.04,24.53
+                 text @647.9,1653.21,7.69,20.7 t="e"
+                 generic @655.59,1649.38,17.35,16.16
+                  generic @655.59,1649.38,17.35,16.16
+                   text @655.59,1651.05,7.04,14.49 t="−"
+                   generic @662.63,1649.38,10.31,16.16
+                    text @662.63,1651.05,5.85,14.49 t="x"
+                    generic @668.49,1649.38,4.46,10.35
+                     generic @668.49,1649.38,4.46,10.35
+                      text @668.49,1649.38,4.46,10.35 t="2"
+                generic @672.94,1669.6,2.93,0
+                text @675.87,1653.21,17.44,20.7 t="dx"
+                generic @693.31,1669.6,4.8,0
+                text @698.11,1653.21,9.83,20.7 t="="
+                generic @707.94,1669.6,4.8,0
+                generic @712.74,1649.1,19.11,24.81
+                 generic @712.74,1649.1,19.11,24.81
+                  image @712.74,1649.1,9.49,24.81 deco
+                  generic @722.22,1649.1,9.62,24.81
+                   generic @722.22,1649.1,9.62,1
+                   generic @722.22,1653.21,9.62,20.7
+                    text @722.22,1653.21,9.62,20.7 t="π"
+             generic @738.89,1662.65,289.39,0
+             text @1028.28,1655.15,13.72,15 t="(1)"
+         generic #mdx-math-doc/b4 @301,1715.29,758,20
+          generic #mdx-math-doc/b4:tag @630.65,1715.29,98.69,20
+           text @639.65,1718.79,80.69,13 t="Euler's identity"
+         generic #mdx-math-doc/b5 @301,1747.29,758,76.86
+          generic #mdx-math-doc/b5:card @301,1747.29,758,76.86
+           generic #mdx-math-doc/b5:body @322,1768.29,716,34.86
+            image #mdx-math-doc/b5:body/b1 @322,1768.29,716,34.86 lb="e^{i\\pi} + 1 = 0 \\tag{2}" sc=0,0,0,0 end
+             generic #mdx-math-doc/b5:body/b1/set @322,1774.29,716,22.86
+              generic @322,1785.72,314.34,0
+              generic @636.34,1774.29,72.46,22.86
+               generic @636.34,1774.29,17.99,22.86
+                text @636.34,1776.45,7.69,20.7 t="e"
+                generic @644.03,1774.29,10.3,14.49
+                 generic @644.03,1774.29,10.3,14.49
+                  text @644.03,1774.29,10.3,14.49 t="iπ"
+               generic @654.33,1792.84,3.83,0
+               text @658.16,1776.45,9.83,20.7 t="+"
+               generic @668,1792.84,3.83,0
+               text @671.83,1776.45,6.89,20.7 t="1"
+               generic @678.72,1792.84,4.8,0
+               text @683.51,1776.45,9.83,20.7 t="="
+               generic @693.34,1792.84,4.8,0
+               text @698.14,1776.45,10.66,20.7 t="0"
+              generic @708.8,1785.72,314.34,0
+              text @1023.14,1778.22,14.86,15 t="(2)"
+      generic #mdx-latex:code @301,1836.15,758,36
+       button #mdx-latex:code:header @301,1836.15,758,36 lb="Code" tab
+        image #mdx-latex:code:header:chevron @313,1847.15,14,14 deco
+        text @335,1846.15,712,16 t="Code"
+       generic #mdx-latex:code:wrap @301,1872.15,758,0
+     generic #mdx-math-standalone @280,1917.15,800,260.3
+      generic @301,1938.15,758,42
+       heading @301,1938.15,758,22 t="Standalone Math component"
+       text @301,1962.15,758,18 t="Use Math directly outside Markdown for standalone framed equations, matrices, and copyable TeX formulas."
+      generic @301,1992.15,758,116.3
+       generic @301,1992.15,758,116.3
+        generic #mdx-math-matrix @301,1992.15,758,86.3
+         generic @318,2005.15,629.27,60.3
+          image #mdx-math-matrix:formula @318,2005.15,629.27,60.3 lb="R(\\theta) = \\begin{pmatrix} \\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta \\end{pmatrix}" sc=0,0,0,0 end
+           generic #mdx-math-matrix:formula/set @318,2011.15,629.27,48.3
+            generic @318,2035.3,221.22,0
+            generic @539.22,2011.15,171.15,48.3
+             text @539.22,2023.4,11.15,20.7 t="R"
+             text @550.36,2023.4,5.41,20.7 t="("
+             text @555.78,2023.4,9.93,20.7 t="θ"
+             text @565.7,2023.4,5.41,20.7 t=")"
+             generic @571.11,2039.79,4.8,0
+             text @575.91,2023.4,9.83,20.7 t="="
+             generic @585.74,2039.79,4.8,0
+             generic @590.54,2011.15,119.84,48.3
+              image @590.54,2011.15,5.18,48.3 deco
+              generic @595.71,2039.79,1.73,0
+              generic @597.44,2012.01,106.04,46.58
+               generic @597.44,2012.01,39.58,46.58
+                generic @597.44,2012.01,39.58,20.7
+                 text @597.44,2012.01,26.78,20.7 t="cos"
+                 generic @624.21,2028.4,2.88,0
+                 text @627.09,2012.01,9.93,20.7 t="θ"
+                generic @598.98,2037.89,36.49,20.7
+                 text @598.98,2037.89,23.68,20.7 t="sin"
+                 generic @622.67,2054.28,2.88,0
+                 text @625.55,2037.89,9.93,20.7 t="θ"
+               generic @654.27,2012.01,49.2,46.58
+                generic @654.27,2012.01,49.2,20.7
+                 text @654.27,2012.01,9.83,20.7 t="−"
+                 generic @664.1,2028.4,2.88,0
+                 text @666.98,2012.01,23.68,20.7 t="sin"
+                 generic @690.67,2028.4,2.88,0
+                 text @693.55,2012.01,9.93,20.7 t="θ"
+                generic @659.08,2037.89,39.58,20.7
+                 text @659.08,2037.89,26.78,20.7 t="cos"
+                 generic @685.86,2054.28,2.88,0
+                 text @688.74,2037.89,9.93,20.7 t="θ"
+              generic @703.47,2039.79,1.73,0
+              image @705.2,2011.15,5.18,48.3 deco
+            generic @710.37,2035.3,221.22,0
+            text @931.59,2027.8,15.68,15 t="(3)"
+         button #mdx-math-matrix:copy @955.27,2023.3,86.73,24 lb="Copy TeX" tab
+          image @963.27,2028.3,14,14 deco
+          text @983.27,2028.8,50.73,13 t="Copy TeX"
+        text #mdx-math-copied @301,2090.45,758,18 t="Press Copy TeX to copy an equation"
+      generic #mdx-math-standalone:code @301,2120.45,758,36
+       button #mdx-math-standalone:code:header @301,2120.45,758,36 lb="Code" tab
+        image #mdx-math-standalone:code:header:chevron @313,2131.45,14,14 deco
+        text @335,2130.45,712,16 t="Code"
+       generic #mdx-math-standalone:code:wrap @301,2156.45,758,0

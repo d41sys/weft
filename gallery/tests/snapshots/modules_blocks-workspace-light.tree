@@ -265,8 +265,8 @@ generic @0,0,1100,900
              text @352,292,37.29,16 t="Notes"
             generic @401.29,300,606.71,0
             generic @1020,284,32,32
-             button #workspace-main:toggle-inspector @1036,284,0,32 lb="Toggle inspector" ck tab
-              image @1036,293,0,14 deco
+             button #workspace-main:toggle-inspector @1020,284,32,32 lb="Toggle inspector" ck tab
+              image @1029,293,14,14 deco
            generic @302,322,756,1
           generic #workspace-main:sidebar @302,323,756,345
            generic #workspace-main:sidebar:pane @302,323,180,345

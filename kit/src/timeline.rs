@@ -143,7 +143,6 @@ impl Timeline {
     /// Builds the timeline element.
     pub fn build<S: 'static>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let len = self.items.len();
         let key = self.key.as_ref().map(|k| k.as_str().to_owned());
         let horizontal = self.style == TimelineStyle::Horizontal;
         let mut list = if horizontal { row() } else { col() }
@@ -152,8 +151,8 @@ impl Timeline {
         if let Some(k) = self.key {
             list = list.key(k);
         }
-        for (i, item) in self.items.into_iter().enumerate() {
-            let last = i + 1 == len;
+        for (i, item) in self.items.iter().enumerate() {
+            let next = self.items.get(i + 1);
             // Keys are matched among the entries only, so an entry with an id is keyed even when
             // the timeline is not.
             let k = key.as_deref().unwrap_or("timeline");
@@ -163,10 +162,10 @@ impl Timeline {
             };
             let mut entry = match self.style {
                 TimelineStyle::Rail | TimelineStyle::Numbered | TimelineStyle::Cards => {
-                    railed(cx, &item, i, last, self.style, self.gutter)
+                    railed(cx, item, i, next, self.style, self.gutter)
                 }
-                TimelineStyle::Alternating => alternating(cx, &item, i, last),
-                TimelineStyle::Horizontal => across(cx, &item, i, last),
+                TimelineStyle::Alternating => alternating(cx, item, i, next),
+                TimelineStyle::Horizontal => across(cx, item, i, next.is_none()),
             }
             .role(Role::ListItem)
             .enter(if horizontal {
@@ -264,16 +263,25 @@ fn link_color(t: &Theme, item: &TimelineItem) -> Color {
 
 /// The hairline on from entry `item` down to the next marker, clear of a full circle at either end
 /// (a dot has room round it already).
-fn link<S: 'static>(t: &Theme, item: &TimelineItem, numbered: bool) -> El<S> {
-    let clear = if numbered || item.icon.is_some() {
-        4.0
-    } else {
-        0.0
+fn link<S: 'static>(
+    t: &Theme,
+    item: &TimelineItem,
+    next: &TimelineItem,
+    numbered: bool,
+    reach: f32,
+) -> El<S> {
+    // A dot has its own room round it.
+    let clear = |item: &TimelineItem| {
+        if numbered || item.icon.is_some() {
+            4.0
+        } else {
+            0.0
+        }
     };
     el().w(1.0)
         .grow(1.0)
         .min_h(t.spacing.s3)
-        .margin_edges(Edges::vertical(clear, clear))
+        .margin_edges(Edges::vertical(clear(item), clear(next) - reach))
         .fill(link_color(t, item))
 }
 
@@ -322,11 +330,12 @@ fn railed<S: 'static>(
     cx: &Cx,
     item: &TimelineItem,
     i: usize,
-    last: bool,
+    next: Option<&TimelineItem>,
     style: TimelineStyle,
     gutter: Option<f32>,
 ) -> El<S> {
     let t = cx.theme();
+    let last = next.is_none();
     let cards = style == TimelineStyle::Cards;
     // Between entries; the line runs on through it. The marker sits on the title's line: a
     // card's title is its room further in.
@@ -343,8 +352,9 @@ fn railed<S: 'static>(
         .align(Align::Center)
         .pad_edges(Edges::vertical(title_top.max(0.0), 0.0))
         .child(marker(cx, item, i, numbered));
-    if !last {
-        rail = rail.child(link(t, item, numbered));
+    if let Some(next) = next {
+        // On to the next marker, through the room over it.
+        rail = rail.child(link(t, item, next, numbered, title_top.max(0.0)));
     }
     let mut words = col()
         .gap(2.0)
@@ -384,8 +394,14 @@ fn railed<S: 'static>(
 
 /// An entry of [`TimelineStyle::Alternating`]: its words on one side of the centre line and its
 /// time across from them, the sides swapping every entry.
-fn alternating<S: 'static>(cx: &Cx, item: &TimelineItem, i: usize, last: bool) -> El<S> {
+fn alternating<S: 'static>(
+    cx: &Cx,
+    item: &TimelineItem,
+    i: usize,
+    next: Option<&TimelineItem>,
+) -> El<S> {
     let t = cx.theme();
+    let last = next.is_none();
     let to_end = i.is_multiple_of(2);
     let title_top = (t.text.sm.line - NODE) * 0.5;
     let mut rail = col()
@@ -394,8 +410,8 @@ fn alternating<S: 'static>(cx: &Cx, item: &TimelineItem, i: usize, last: bool) -
         .align(Align::Center)
         .pad_edges(Edges::vertical(title_top.max(0.0), 0.0))
         .child(marker(cx, item, i, false));
-    if !last {
-        rail = rail.child(link(t, item, false));
+    if let Some(next) = next {
+        rail = rail.child(link(t, item, next, false, title_top.max(0.0)));
     }
     let side = |content: El<S>, toward_rail_end: bool| {
         col()

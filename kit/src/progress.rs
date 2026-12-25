@@ -370,7 +370,7 @@ fn ai_hues(t: &Theme, color: Color) -> [Color; 3] {
 }
 
 /// How much colour `color` has: 0 for a grey, 1 for a pure hue (HSV saturation).
-fn saturation(color: Color) -> f32 {
+pub(crate) fn saturation(color: Color) -> f32 {
     let hi = color.r.max(color.g).max(color.b);
     let lo = color.r.min(color.g).min(color.b);
     if hi > 0.0 { (hi - lo) / hi } else { 0.0 }

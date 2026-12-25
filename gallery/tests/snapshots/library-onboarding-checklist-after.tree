@@ -372,7 +372,7 @@ generic @0,0,1100,900 hov
          generic @314,272,454,56
           generic @322,280,438,26
            heading @322,280,94.88,26 t="Get started"
-           text @700.04,280,59.96,26 t="2 of 3 done"
+           text @700.04,285,59.96,16 t="2 of 3 done"
           progressbar @322,314,438,6 lb="Get started"
            generic #start:fill @322,314,292,6
          generic @314,332,454,38

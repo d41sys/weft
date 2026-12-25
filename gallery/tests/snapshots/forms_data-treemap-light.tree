@@ -307,39 +307,39 @@ generic @0,0,1100,900 hov
         generic @314,810,732,200
          generic @314,810,732,160
           generic @520,810,320,160
-           button #treemap-mini:tile-gpu @522,812,104.01,156 lb="GPU core, 42.8k, +6.4%" tab
+           image #treemap-mini:tile-gpu @522,812,104.01,156 lb="GPU core, 42.8k, +6.4%"
             generic @523,813,102.01,154
              generic @531,819,86.01,13
               text @531,819,86.01,13 t="GPU core"
              generic @531,934,86.01,27
               text @531,934,86.01,13 t="42.8k"
               text @531,948,86.01,13 t="+6.4%"
-           button #treemap-mini:tile-layout @630.01,812,116.38,91.6 lb="Layout, 28.5k, +3.1%" tab
+           image #treemap-mini:tile-layout @630.01,812,116.38,91.6 lb="Layout, 28.5k, +3.1%"
             generic @631.01,813,114.38,89.6
              generic @639.01,819,98.38,15
               text @639.01,819,98.38,15 t="Layout"
              generic @639.01,867.6,98.38,29
               text @639.01,867.6,98.38,15 t="28.5k"
               text @639.01,883.6,98.38,13 t="+3.1%"
-           button #treemap-mini:tile-shaders @630.01,907.6,116.38,60.4 lb="Shaders, 19.2k, -2.4%" tab
+           image #treemap-mini:tile-shaders @630.01,907.6,116.38,60.4 lb="Shaders, 19.2k, -2.4%"
             generic @631.01,908.6,114.38,58.4
              generic @639.01,914.6,98.38,15
               text @639.01,914.6,98.38,15 t="Shaders"
              generic @639.01,946,98.38,15
               text @639.01,946,98.38,15 t="19.2k"
-           button #treemap-mini:tile-text @750.39,812,87.61,60.35 lb="Text shaping, 14.6k, +1.8%" tab
+           image #treemap-mini:tile-text @750.39,812,87.61,60.35 lb="Text shaping, 14.6k, +1.8%"
             generic @751.39,813,85.61,58.35
              generic @756.39,819,75.61,13
               text @756.39,819,75.61,13 t="Text shaping"
              generic @756.39,852.35,75.61,13
               text @756.39,852.35,75.61,13 t="14.6k"
-           button #treemap-mini:tile-media @750.39,876.35,48.19,68.73 lb="Media, 9.4k, -4.6%" tab
+           image #treemap-mini:tile-media @750.39,876.35,48.19,68.73 lb="Media, 9.4k, -4.6%"
             generic @751.39,877.35,46.19,66.73
              generic @756.39,883.35,36.19,13
               text @756.39,883.35,36.19,13 t="Media"
-           button #treemap-mini:tile-a11y @802.58,876.35,35.42,68.73 lb="AccessKit, 7.1k, 0.0%" tab
+           image #treemap-mini:tile-a11y @802.58,876.35,35.42,68.73 lb="AccessKit, 7.1k, 0.0%"
             generic @803.58,877.35,33.42,66.73
-           button #treemap-mini:tile-audio @750.39,949.08,87.61,18.92 lb="Audio, 5.2k, +2.9%" tab
+           image #treemap-mini:tile-audio @750.39,949.08,87.61,18.92 lb="Audio, 5.2k, +2.9%"
             generic @751.39,950.08,85.61,16.92
          generic @314,978,732,32
           text @325,986,37.01,16 t="7 tiles"

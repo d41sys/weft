@@ -245,32 +245,32 @@ generic @0,0,1100,1100 hov
         button #pay-card @301,259,320,202 lb="Turn the card over" ck hov tab
          generic #pay-card:front @301,259,320,202
           generic #pay-card:front:face @301,259,320,202
-           generic @301,259,320,202
-            generic @320,278,282,28.8
-             generic @563.6,278,38.4,28.8
-             generic @320,281.9,108.56,21
-              text @320,281.9,108.56,21 t="Card network A"
-            generic @320,343.9,282,27
-             text @555.02,343.9,46.98,27 t="4000"
-             text @497.04,343.9,46.98,27 t="1234"
-             text @439.06,343.9,46.98,27 t="5678"
-             text @381.08,343.9,46.98,27 t="9010"
-            generic @320,408,282,34
-             generic @370.27,408,231.73,34
-              text @370.27,408,231.73,16 t="Card holder"
-              text @370.27,424,231.73,18 t="Nora Lindqvist"
-             generic @320,408,38.27,34
-              text @320,408,38.27,16 t="Expires"
-              text @320,424,38.27,18 t="08/29"
+           generic @300,260,320,200
+            generic @319,279,282,28.8
+             generic @562.6,279,38.4,28.8
+             generic @319,282.9,108.56,21
+              text @319,282.9,108.56,21 t="Card network A"
+            generic @319,343.9,282,27
+             text @554.02,343.9,46.98,27 t="4000"
+             text @496.04,343.9,46.98,27 t="1234"
+             text @438.06,343.9,46.98,27 t="5678"
+             text @380.08,343.9,46.98,27 t="9010"
+            generic @319,407,282,34
+             generic @369.27,407,231.73,34
+              text @369.27,407,231.73,16 t="Card holder"
+              text @369.27,423,231.73,18 t="Nora Lindqvist"
+             generic @319,407,38.27,34
+              text @319,407,38.27,16 t="Expires"
+              text @319,423,38.27,18 t="08/29"
          generic #pay-card:back @301,259,320,202 hov
           generic #pay-card:back:face @301,259,320,202 hov
-           generic @301,259,320,202 hov
-            generic @301,259,320,16.16
-            generic @301,287.16,320,40.4
-            generic @301,339.56,320,54.34
-             text @320,339.56,282,16 t="Security code"
-             generic @320,359.56,282,34.34
-              text @567.89,368.73,24.11,16 t="482"
+           generic @302,260,320,200 hov
+            generic @302,260,320,16.16
+            generic @302,288.16,320,40.4
+            generic @302,340.56,320,54.34
+             text @321,340.56,282,16 t="Security code"
+             generic @321,360.56,282,34.34
+              text @568.89,369.73,24.11,16 t="482"
         text #payment-card-note @301,473,758,18 t="Back"
       generic #sf-turn:code @301,503,758,36
        button #sf-turn:code:header @301,503,758,36 lb="Code" tab

@@ -267,7 +267,10 @@ impl<S: 'static> RangeSlider<S> {
                         );
                     });
             }
-            let built = pressable(t, thumb, self.disabled).cursor(Cursor::Grab);
+            // Disabled, the slider dims as one, or its track would show through the thumbs.
+            let built = pressable(t, thumb, self.disabled)
+                .cursor(Cursor::Grab)
+                .opacity(1.0);
             if !dragging {
                 built.animate(slip_spring())
             } else {
@@ -291,6 +294,7 @@ impl<S: 'static> RangeSlider<S> {
             .key(self.key.clone())
             .min_w(120.0)
             .h(28.0)
+            .opacity(if self.disabled { 0.5 } else { 1.0 })
             .align(Align::Center)
             .cursor(if self.disabled {
                 Cursor::NotAllowed
