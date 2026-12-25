@@ -760,12 +760,21 @@ fn selecting_ascii_crlf_text_preserves_whole_crlf_sequence() {
 /// A log that sticks to its end: lines of 20 px, one of which may be taller, and something under
 /// them that grows by itself.
 struct Log {
-    lines: usize,
+    /// What each line says, by its number (`row_says`), which is its key too.
+    lines: Vec<usize>,
     /// The line that is taller, and by how much.
     tall: (usize, f32),
     tail: f32,
     /// The lines are the rows of a list, or the view's own children.
     rows: bool,
+}
+
+impl Log {
+    /// `n` more lines at the end, numbered on from the last.
+    fn add(&mut self, n: usize) {
+        let next = self.lines.last().map_or(0, |i| i + 1);
+        self.lines.extend(next..next + n);
+    }
 }
 
 fn log(s: &Log, _: &Cx) -> El<Log> {
@@ -783,15 +792,16 @@ fn log(s: &Log, _: &Cx) -> El<Log> {
         .align(Align::Start)
         .stick_to_end();
     let view = if s.rows {
+        let keys = s.lines.clone();
         let rows = list(
             "lines",
-            s.lines,
-            |i| format!("r{i}"),
-            |s: &Log, _: &Cx, i| line(s, i),
+            s.lines.len(),
+            move |i| format!("r{}", keys[i]),
+            |s: &Log, _: &Cx, i| line(s, s.lines[i]),
         );
-        view.child(rows.row_text(|_: &Log, i| row_says(i)))
+        view.child(rows.row_text(|s: &Log, i| row_says(s.lines[i])))
     } else {
-        view.children((0..s.lines).map(|i| line(s, i)))
+        view.children(s.lines.iter().map(|&i| line(s, i)))
     };
     col()
         .pad(50.0)
@@ -802,7 +812,7 @@ fn log(s: &Log, _: &Cx) -> El<Log> {
 /// The log at its end with 30 lines: 20 to 29 are in view, each at a whole number of lines.
 fn a_log(rows: bool) -> Runtime<Log> {
     let state = Log {
-        lines: 30,
+        lines: (0..30).collect(),
         tall: (0, 0.0),
         tail: 0.0,
         rows,
@@ -840,7 +850,7 @@ fn lines_added_under_a_drag_leave_the_text_under_the_pointer() {
         let mut rt = a_log(rows);
         drag_lines(&mut rt, 23, 24);
         let was = rt.rect_of("t24");
-        rt.update(|s, _| s.lines += 20);
+        rt.update(|s, _| s.add(20));
         run(&mut rt, 0.5);
         assert_eq!(rt.rect_of("t24"), was, "rows: {rows}");
         assert!(!rt.scroll_state("log").unwrap().at_end);
@@ -848,10 +858,10 @@ fn lines_added_under_a_drag_leave_the_text_under_the_pointer() {
 
         // Let go of, it stays there; its end takes hold of it again when it is asked for.
         rt.pointer_up(200.0, 145.0);
-        rt.update(|s, _| s.lines += 1);
+        rt.update(|s, _| s.add(1));
         assert_eq!(rt.rect_of("t24"), was);
         assert!(rt.scroll_to_end("log"));
-        rt.update(|s, _| s.lines += 5);
+        rt.update(|s, _| s.add(5));
         assert!(rt.scroll_state("log").unwrap().at_end);
         assert_eq!(rt.selected_text(), Some(lines(23, 24)));
     }
@@ -865,7 +875,7 @@ fn lines_added_under_a_pointer_at_rest_near_the_end_do_not_scroll_to_it() {
         let (x, _) = spot(&mut rt, "t29", 1.0);
         rt.pointer_move(x, 240.0);
         let y = log_y(&mut rt);
-        rt.update(|s, _| s.lines += 20);
+        rt.update(|s, _| s.add(20));
         run(&mut rt, 1.0);
         assert_eq!(log_y(&mut rt), y, "rows: {rows}");
         assert_eq!(rt.selected_text(), Some(lines(28, 29)));
@@ -881,7 +891,7 @@ fn a_drag_past_the_bottom_goes_on_through_the_lines_that_are_added() {
     let mut rt = a_log(true);
     drag_lines(&mut rt, 23, 24);
     rt.pointer_move(200.0, 290.0);
-    rt.update(|s, _| s.lines += 20);
+    rt.update(|s, _| s.add(20));
     run(&mut rt, 1.0);
     assert!(rt.scroll_state("log").unwrap().at_end);
     let got = rt.selected_text().unwrap();
@@ -896,7 +906,7 @@ fn a_double_click_that_is_held_does_not_stop_a_view_from_following_its_end() {
     // The hand is never quite still.
     rt.pointer_move(x + 7.0, y);
     assert_eq!(rt.selected_text().as_deref(), Some("Row"));
-    rt.update(|s, _| s.lines += 20);
+    rt.update(|s, _| s.add(20));
     assert!(rt.scroll_state("log").unwrap().at_end);
 }
 
@@ -911,7 +921,7 @@ fn a_line_above_that_grows_leaves_the_text_under_the_drag() {
             // At its end, and once lines under the pointer made it let go.
             for (added, extra) in [(0, 35.0), (20, 35.0), (0, 80.0)] {
                 rt.update(|s, _| {
-                    s.lines += added;
+                    s.add(added);
                     s.tall = (tall, extra);
                 });
                 run(&mut rt, 0.2);
@@ -943,7 +953,7 @@ fn a_window_that_loses_the_keys_ends_the_drag_and_keeps_what_it_selected() {
     rt.pointer_move(200.0, 290.0);
     run(&mut rt, 0.2);
     assert_eq!(rt.selected_text(), Some(lines(23, 24)));
-    rt.update(|s, _| s.lines += 20);
+    rt.update(|s, _| s.add(20));
     assert!(
         rt.scroll_state("log").unwrap().at_end,
         "with no drag it follows its end"
@@ -970,7 +980,7 @@ fn a_drag_that_scrolls_a_view_in_a_view_that_follows_its_end_moves_only_the_inne
         )
     }
     let state = Log {
-        lines: 0,
+        lines: Vec::new(),
         tall: (0, 0.0),
         tail: 0.0,
         rows: false,
@@ -986,4 +996,98 @@ fn a_drag_that_scrolls_a_view_in_a_view_that_follows_its_end_moves_only_the_inne
     rt.update(|s, _| s.tail += 100.0);
     run(&mut rt, 0.2);
     assert_eq!(rt.rect_of("inner"), Some(was));
+}
+
+/// The rows of a list come and go in front of the ones built, or among those built out of view.
+#[test]
+fn rows_that_come_and_go_above_leave_the_text_under_the_drag() {
+    type Change = fn(&mut Log);
+    let changes: [(&str, Change); 7] = [
+        ("one more far above", |s| s.lines.insert(5, 1000)),
+        ("one more just above the view", |s| {
+            let i = s.lines.iter().position(|&i| i == 70).unwrap();
+            s.lines.insert(i, 1000);
+        }),
+        ("one less", |s| {
+            s.lines.remove(5);
+        }),
+        ("the first five gone", |s| {
+            s.lines.drain(..5);
+        }),
+        ("a page of older ones", |s| {
+            s.lines.splice(0..0, 1000..1020);
+        }),
+        ("older and newer ones", |s| {
+            s.lines.splice(0..0, 1000..1020);
+            s.add(30);
+        }),
+        ("fewer above and newer ones", |s| {
+            s.lines.drain(..5);
+            s.add(30);
+        }),
+    ];
+    for (what, change) in changes {
+        // At the end, let go of it under the drag, and scrolled away from it before.
+        for start in ["at the end", "let go", "scrolled"] {
+            let mut rt = a_log(true);
+            rt.update(|s, _| s.add(70));
+            rt.finish_rows();
+            if start == "scrolled" {
+                rt.scroll_by("log", 0.0, -100.0);
+            }
+            let from = if start == "scrolled" { 88 } else { 93 };
+            drag_lines(&mut rt, from, from + 1);
+            if start == "let go" {
+                rt.update(|s, _| s.add(10));
+            }
+            let key = format!("t{}", from + 1);
+            let was = rt.rect_of(&key).unwrap();
+            rt.update(move |s, _| change(s));
+            run(&mut rt, 0.2);
+            assert_eq!(rt.rect_of(&key), Some(was), "{what}, {start}");
+            let kept = Some(lines(from, from + 1));
+            assert_eq!(rt.selected_text(), kept, "{what}, {start}");
+            // The drag goes on from where it began.
+            rt.pointer_move(was.right() - 1.0, was.y + 6.0);
+            assert_eq!(rt.selected_text(), kept, "{what}, {start}, moved");
+        }
+    }
+}
+
+#[test]
+fn a_selection_stays_on_its_rows_when_older_ones_come_as_it_goes_out_of_view() {
+    let mut rt = a_log(true);
+    drag_lines(&mut rt, 23, 24);
+    rt.pointer_up(200.0, 145.0);
+    rt.update(|s, _| {
+        s.lines.splice(0..0, 1000..1020);
+        s.add(100);
+    });
+    rt.frame();
+    assert!(rt.rect_of("t24").is_none(), "the view followed its end");
+    assert_eq!(rt.selected_text(), Some(lines(23, 24)));
+}
+
+#[test]
+fn a_drag_goes_on_from_where_it_began_in_a_row_that_is_not_built_any_more() {
+    let mut rt = a_log(true);
+    let (x, y) = spot(&mut rt, "t28", 0.5);
+    rt.pointer_down(x, y);
+    rt.pointer_move(x, y - 40.0);
+    let began = rt.selected_text().unwrap();
+    let began = began.rsplit('\n').next().unwrap().to_string();
+    assert!(began.len() > 5 && began.len() < row_says(28).len());
+    rt.update(|s, _| s.add(200));
+    // Down past the edge until the row it began in is gone, with older rows coming meanwhile.
+    rt.pointer_move(x, 290.0);
+    run(&mut rt, 0.5);
+    rt.update(|s, _| {
+        s.lines.splice(0..0, 1000..1020);
+    });
+    run(&mut rt, 0.5);
+    assert!(rt.rect_of("t28").is_none());
+    let got = rt.selected_text().unwrap();
+    let first = got.split('\n').next().unwrap();
+    assert_eq!(format!("{began}{first}"), row_says(28));
+    assert!(got.contains(&lines(29, 50)));
 }

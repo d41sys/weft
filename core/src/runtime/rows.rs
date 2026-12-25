@@ -257,13 +257,18 @@ impl RuntimeCore {
         let Some(si) = self.scroller_at_or_above(li) else {
             return;
         };
+        // What is kept in place is a row of this list, or something in one of its rows.
+        let anchor = self.nodes[si].scroll.as_deref().and_then(|sc| sc.anchor);
+        let along = anchor.is_some_and(|a| match a.row {
+            Some((lid, _)) => lid == id,
+            None => self
+                .index_of(a.id)
+                .is_some_and(|i| self.has_in_subtree(li, i)),
+        });
         let sc = self.nodes[si].scroll.as_deref_mut().expect("a view");
         sc.y = (sc.y + amount).max(0.0);
-        if let Some(a) = sc.anchor.as_mut()
-            && let Some((lid, row)) = a.row
-            && lid == id
-        {
-            a.row = Some((lid, row.wrapping_add(by)));
+        if let Some(a) = sc.anchor.as_mut().filter(|_| along) {
+            a.row = a.row.map(|(lid, row)| (lid, row.wrapping_add(by)));
             a.y += amount;
         }
         self.list = None;

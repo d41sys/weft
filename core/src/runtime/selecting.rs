@@ -594,7 +594,7 @@ impl RuntimeCore {
     // ---- Copy ----
 
     /// Whether node `a` is `b` or has it in its subtree.
-    fn has_in_subtree(&self, a: usize, b: usize) -> bool {
+    pub(super) fn has_in_subtree(&self, a: usize, b: usize) -> bool {
         a <= b && b <= self.subtree_end(a)
     }
 
@@ -1051,20 +1051,27 @@ impl RuntimeCore {
     }
 
     /// Rows were added in front of the rows built (`by` of them, wrapping for rows taken away):
-    /// the places in rows that are not built are that many rows on.
+    /// the places in the rows of the list are that many rows on. That goes for those in rows
+    /// that are built too, which may not be any more when the places are next found.
     pub(super) fn shift_selected_rows(&mut self, li: usize, by: usize) {
         let Some(mut sel) = self.selection.take() else {
             return;
         };
+        let mut origin = self.drag_origin().cloned();
         let depth = self.depth_of(li);
-        for pos in [&mut sel.anchor, &mut sel.focus] {
-            if let Resolved::Row(l, _, _) = self.resolve(pos)
-                && l == li
+        let from = origin.iter_mut().flat_map(|(a, b)| [a, b]);
+        for pos in [&mut sel.anchor, &mut sel.focus].into_iter().chain(from) {
+            let at = match self.resolve(pos) {
+                Resolved::Unit(i) | Resolved::Row(i, ..) | Resolved::Node(i) => i,
+                Resolved::Gone => continue,
+            };
+            if self.has_in_subtree(li, at)
                 && let Some(seg) = pos.path.get_mut(depth)
             {
                 seg.index = seg.index.wrapping_add(by);
             }
         }
+        self.set_drag_origin(origin);
         self.selection = Some(sel);
         self.sel_stale = true;
     }
@@ -1086,6 +1093,12 @@ impl RuntimeCore {
             self.set_selection(None);
             return;
         };
+        // The drag goes on from where it began, whose row may not be built by then.
+        if let Some((a, b)) = self.drag_origin()
+            && let (Some(a), Some(b)) = (self.renorm(a, &flags), self.renorm(b, &flags))
+        {
+            self.set_drag_origin(Some((a, b)));
+        }
         let sel = Selection { anchor, focus };
         let (a, f) = sel.ordered();
         let cuts = (self.cut_of(a), self.cut_of(f));
@@ -1304,6 +1317,19 @@ impl RuntimeCore {
             if let Some(i) = target.and_then(|id| self.index_of(id)) {
                 self.set_pressed(i, false);
             }
+        }
+    }
+
+    /// What the press that is making a selection selected (`SelPress::origin`).
+    fn drag_origin(&self) -> Option<&(Pos, Pos)> {
+        Some(&self.press.as_ref()?.select.as_ref()?.origin)
+    }
+
+    fn set_drag_origin(&mut self, origin: Option<(Pos, Pos)>) {
+        if let Some(origin) = origin
+            && let Some(sp) = self.press.as_mut().and_then(|pr| pr.select.as_mut())
+        {
+            sp.origin = origin;
         }
     }
 
