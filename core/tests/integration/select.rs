@@ -837,7 +837,7 @@ fn log_y(rt: &mut Runtime<Log>) -> f32 {
     rt.scroll_offset("log").unwrap().1
 }
 
-fn run(rt: &mut Runtime<Log>, seconds: f32) {
+fn run<S: 'static>(rt: &mut Runtime<S>, seconds: f32) {
     for _ in 0..(seconds * 60.0) as usize {
         rt.advance(1.0 / 60.0);
         rt.frame();
@@ -998,11 +998,11 @@ fn a_drag_that_scrolls_a_view_in_a_view_that_follows_its_end_moves_only_the_inne
     assert_eq!(rt.rect_of("inner"), Some(was));
 }
 
-/// The rows of a list come and go in front of the ones built, or among those built out of view.
+/// The rows of a list come and go in front of the ones built, or among those built.
 #[test]
 fn rows_that_come_and_go_above_leave_the_text_under_the_drag() {
     type Change = fn(&mut Log);
-    let changes: [(&str, Change); 7] = [
+    let changes: [(&str, Change); 10] = [
         ("one more far above", |s| s.lines.insert(5, 1000)),
         ("one more just above the view", |s| {
             let i = s.lines.iter().position(|&i| i == 70).unwrap();
@@ -1024,6 +1024,18 @@ fn rows_that_come_and_go_above_leave_the_text_under_the_drag() {
         ("fewer above and newer ones", |s| {
             s.lines.drain(..5);
             s.add(30);
+        }),
+        ("a page among those built", |s| {
+            let i = s.lines.iter().position(|&i| i == 88).unwrap();
+            s.lines.splice(i..i, 1000..1020);
+        }),
+        ("a page among those in view", |s| {
+            let i = s.lines.iter().position(|&i| i == 93).unwrap();
+            s.lines.splice(i..i, 1000..1020);
+        }),
+        ("as many newer ones as go", |s| {
+            s.lines.drain(..3);
+            s.add(3);
         }),
     ];
     for (what, change) in changes {
@@ -1050,6 +1062,126 @@ fn rows_that_come_and_go_above_leave_the_text_under_the_drag() {
             // The drag goes on from where it began.
             rt.pointer_move(was.right() - 1.0, was.y + 6.0);
             assert_eq!(rt.selected_text(), kept, "{what}, {start}, moved");
+        }
+    }
+}
+
+/// A frame builds few new rows; those on screen that are now further on in the list are not new.
+#[test]
+fn rows_on_screen_stay_built_when_many_come_among_them_under_a_drag() {
+    for line in [91, 97] {
+        let mut rt = a_log(true);
+        rt.update(|s, _| s.add(70));
+        rt.finish_rows();
+        rt.set_row_budget(1);
+        drag_lines(&mut rt, line, line + 1);
+        let shown = |rt: &mut Runtime<Log>| {
+            (90..100)
+                .map(|i| rt.rect_of(&format!("t{i}")))
+                .collect::<Vec<_>>()
+        };
+        let was = shown(&mut rt);
+        assert!(was.iter().all(Option::is_some));
+        rt.update(|s, _| {
+            s.lines.splice(88..88, 1000..1040);
+        });
+        assert_eq!(shown(&mut rt), was, "{line}, at once");
+        run(&mut rt, 0.5);
+        assert_eq!(shown(&mut rt), was, "{line}, later");
+        assert_eq!(rt.selected_text(), Some(lines(line, line + 1)));
+    }
+}
+
+/// A view with lines, a list, lines, a list and lines in it, by their numbers.
+struct Parts([Vec<usize>; 5]);
+
+fn parts(s: &Parts, _: &Cx) -> El<Parts> {
+    fn line(i: usize) -> El<Parts> {
+        let row = row().key(format!("r{i}")).h(20.0 + (i % 5 * 13) as f32);
+        let row = row.copy_after(CopySep::Line);
+        row.child(text(row_says(i)).key(format!("t{i}")))
+    }
+    let mut view = col().key("log").size(300.0, 200.0).stick_to_end();
+    for (k, part) in s.0.iter().enumerate() {
+        if k % 2 == 0 {
+            view = view.children(part.iter().map(|&i| line(i)));
+        } else {
+            let keys = part.clone();
+            view = view.child(list(
+                format!("list{k}"),
+                part.len(),
+                move |i| format!("r{}", keys[i]),
+                move |s: &Parts, _: &Cx, i| line(s.0[k][i]),
+            ));
+        }
+    }
+    col().pad(50.0).selectable().child(view)
+}
+
+/// The drag is in or beside a list, and the rows of that list or another come and go.
+#[test]
+fn rows_of_any_list_in_the_view_leave_the_text_under_the_drag() {
+    type Change = fn(&mut Parts);
+    let changes: [(&str, Change); 5] = [
+        ("one more in the first list", |s| s.0[1].insert(5, 1000)),
+        ("a page of older ones", |s| {
+            s.0[1].splice(0..0, 1000..1020);
+        }),
+        ("a page among the last of the first list", |s| {
+            s.0[1].splice(53..53, 1000..1020);
+        }),
+        ("fewer in the first list", |s| {
+            s.0[1].drain(..5);
+        }),
+        ("a page in front of the second list", |s| {
+            s.0[3].splice(0..0, 1000..1020);
+        }),
+    ];
+    for (what, change) in changes {
+        // A line above the lists, in the first, between them, in the second, and under it.
+        for line in [111, 257, 304, 402, 502] {
+            let mut rt = Runtime::new(
+                Parts([
+                    (100..112).collect(),
+                    (200..260).collect(),
+                    (300..312).collect(),
+                    (400..460).collect(),
+                    (500..512).collect(),
+                ]),
+                parts,
+                (400.0, 300.0),
+                1.0,
+                false,
+            );
+            rt.finish_rows();
+            let key = format!("t{line}");
+            let shows = |rt: &mut Runtime<Parts>| {
+                let y = rt.rect_of(&key).map(|r| r.y);
+                y.is_some_and(|y| (90.0..190.0).contains(&y))
+            };
+            for _ in 0..200 {
+                if shows(&mut rt) {
+                    break;
+                }
+                rt.scroll_by("log", 0.0, -50.0);
+                run(&mut rt, 0.1);
+                rt.finish_rows();
+            }
+            assert!(shows(&mut rt), "{line} is in view");
+            let (x, y) = spot(&mut rt, &key, 0.2);
+            rt.pointer_down(x, y);
+            rt.pointer_move(x + 40.0, y);
+            let (was, kept) = (rt.rect_of(&key).unwrap(), rt.selected_text());
+            assert!(kept.is_some());
+            rt.update(move |s, _| change(s));
+            run(&mut rt, 0.2);
+            let now = rt.rect_of(&key).unwrap_or_default();
+            assert!(
+                (now.y - was.y).abs() < 0.1,
+                "{what}, {line}: {was:?} {now:?}"
+            );
+            rt.pointer_move(x + 40.0, y + 1.0);
+            assert_eq!(rt.selected_text(), kept, "{what}, {line}, moved");
         }
     }
 }

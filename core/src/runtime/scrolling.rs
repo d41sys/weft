@@ -762,14 +762,13 @@ impl RuntimeCore {
         let held = self.drag_holds(si);
         let sc = self.nodes[si].scroll.as_deref().expect("a view");
         let reach = if stale { f64::INFINITY } else { max_y };
-        let (mut x, mut y) = (sc.x.clamp(0.0, max_x), sc.y.clamp(0.0, reach));
-        // Text is being selected in it: it does not go with its end, it stays on that text.
-        let let_go = held && sc.stuck && max_y > sc.max_y;
-        let mut stuck = sc.stuck && !let_go;
+        let mut x = sc.x.clamp(0.0, max_x);
+        // What a drag holds is followed from where the view was, not from where a content that
+        // got shorter leaves it.
+        let mut y = if held { sc.y } else { sc.y.clamp(0.0, reach) };
+        let follows = props.stick && sc.stuck;
         let mut shift_y = 0.0;
-        if props.stick && stuck {
-            y = max_y;
-        } else if (y > 0.0 || held)
+        if (held || !follows && y > 0.0)
             && let Some(a) = sc.anchor
         {
             // What was being read moved: the offset goes with it. A row of a list that is not
@@ -789,6 +788,13 @@ impl RuntimeCore {
                 y = (y + now - a.y).clamp(0.0, reach);
                 shift_y = y - old;
             }
+        }
+        y = y.clamp(0.0, reach);
+        // Text is being selected in it: when its end goes on, it stays on that text.
+        let let_go = held && follows && (max_y > sc.max_y || max_y - y > STICK_SLOP);
+        let mut stuck = sc.stuck && !let_go;
+        if follows && !let_go {
+            (y, shift_y) = (max_y, 0.0);
         }
         // Under a drag, content that grows by less than a px at a time must not take hold again
         // at each step and pull the text along.

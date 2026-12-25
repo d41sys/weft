@@ -594,7 +594,7 @@ impl RuntimeCore {
     // ---- Copy ----
 
     /// Whether node `a` is `b` or has it in its subtree.
-    pub(super) fn has_in_subtree(&self, a: usize, b: usize) -> bool {
+    fn has_in_subtree(&self, a: usize, b: usize) -> bool {
         a <= b && b <= self.subtree_end(a)
     }
 
@@ -1050,13 +1050,17 @@ impl RuntimeCore {
         }
     }
 
-    /// Rows were added in front of the rows built (`by` of them, wrapping for rows taken away):
-    /// the places in the rows of the list are that many rows on. That goes for those in rows
-    /// that are built too, which may not be any more when the places are next found.
-    pub(super) fn shift_selected_rows(&mut self, li: usize, by: usize) {
+    /// Rows of the list `li` came or went (`shifts` as in `ListSpec::find_row`, both 0 when none
+    /// did): the places in its rows go to where the rows now are. That goes for those in rows that are
+    /// built too, which may not be any more when the places are next found.
+    pub(super) fn selected_rows_follow(&mut self, li: usize, spec: &ListSpec, shifts: [usize; 2]) {
+        if shifts == [0, 0] {
+            return;
+        }
         let Some(mut sel) = self.selection.take() else {
             return;
         };
+        let mut moved = false;
         let mut origin = self.drag_origin().cloned();
         let depth = self.depth_of(li);
         let from = origin.iter_mut().flat_map(|(a, b)| [a, b]);
@@ -1068,12 +1072,20 @@ impl RuntimeCore {
             if self.has_in_subtree(li, at)
                 && let Some(seg) = pos.path.get_mut(depth)
             {
-                seg.index = seg.index.wrapping_add(by);
+                let to = seg
+                    .key
+                    .as_ref()
+                    .and_then(|key| spec.find_row(key, seg.index, shifts))
+                    .unwrap_or(seg.index.wrapping_add(shifts[0]));
+                moved |= to != seg.index;
+                seg.index = to;
             }
         }
-        self.set_drag_origin(origin);
         self.selection = Some(sel);
-        self.sel_stale = true;
+        if moved {
+            self.set_drag_origin(origin);
+            self.sel_stale = true;
+        }
     }
 
     /// Brings the selection up to date with the tree: its places are found again (and drop the
