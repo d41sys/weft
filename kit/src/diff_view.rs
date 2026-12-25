@@ -78,6 +78,37 @@ pub(crate) fn rows_height(model: &DiffModel, t: &Theme) -> f32 {
         .sum()
 }
 
+/// What a row copies, built or not: the code of its line (the two halves of a split row a tab
+/// apart), a comment's author and words, and nothing for a fold or a header.
+fn row_copy(data: &DiffData, comments: &[Comment], mode: DiffMode, r: VRow) -> String {
+    // An empty line is built as a space.
+    let code = |lines: &[String], l: usize| match lines[l].as_str() {
+        "" => " ".to_string(),
+        s => s.to_string(),
+    };
+    match r {
+        VRow::Fold { .. } | VRow::Hunk(_) => String::new(),
+        VRow::Note(n) => format!("{}\n\n{}", comments[n].author, comments[n].body),
+        VRow::Line(a) => match (mode, a.old, a.new) {
+            (DiffMode::Split, Some(o), Some(n)) => {
+                format!("{}\t{}", code(&data.old, o), code(&data.new, n))
+            }
+            (_, _, Some(n)) => code(&data.new, n),
+            (_, Some(o), None) => code(&data.old, o),
+            (_, None, None) => String::new(),
+        },
+    }
+}
+
+/// What a copy of all of a [`Diff`] of `model` gives.
+pub(crate) fn copy_of(model: &DiffModel) -> String {
+    let rows = model.rows.iter();
+    rows.map(|&r| row_copy(&model.data, model.comments(), model.mode(), r))
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 /// A diff of the two texts of a [`DiffModel`], shown in the model's mode.
 ///
 /// The rows scroll up and down, and along when a line is wider than the view. Each run of shown
@@ -237,7 +268,7 @@ impl<S: 'static> Diff<S> {
         .scroll()
         .selectable()
         // A copy of rows that are not built has their text as built rows give it.
-        .row_text(move |_: &S, i| copy.row_copy(i))
+        .row_text(move |_: &S, i| row_copy(&copy.data, &copy.comments, copy.mode, copy.rows[i]))
         .focusable()
         .focus_ring(t.colors.focus_ring);
         if let Some(h) = self.height {
@@ -607,31 +638,6 @@ impl<S: 'static> View<S> {
         words
     }
 
-    /// What row `i` copies, built or not: the code of its line (the two halves of a split row a
-    /// tab apart), a comment's author and words, and nothing for a fold or a header.
-    fn row_copy(&self, i: usize) -> String {
-        // An empty line is built as a space.
-        let code = |side, l| match self.text_of(side, l) {
-            "" => " ".to_string(),
-            s => s.to_string(),
-        };
-        match self.rows[i] {
-            VRow::Fold { .. } | VRow::Hunk(_) => String::new(),
-            VRow::Note(n) => {
-                let c = &self.comments[n];
-                format!("{}\n\n{}", c.author, c.body)
-            }
-            VRow::Line(a) => match (self.mode, a.old, a.new) {
-                (DiffMode::Split, Some(o), Some(n)) => {
-                    format!("{}\t{}", code(Side::Old, o), code(Side::New, n))
-                }
-                (_, _, Some(n)) => code(Side::New, n),
-                (_, Some(o), None) => code(Side::Old, o),
-                (_, None, None) => String::new(),
-            },
-        }
-    }
-
     fn row(self: &Rc<Self>, cx: &Cx, i: usize) -> El<S> {
         let t = cx.theme();
         let r = self.rows[i];
@@ -840,6 +846,7 @@ impl<S: 'static> View<S> {
             .key(key)
             .role(Role::ListItem)
             .label(label)
+            .copy_after(CopySep::Line)
             .w_full()
             .fill(c.page);
         let gap = t.spacing.s4;

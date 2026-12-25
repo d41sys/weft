@@ -10,8 +10,8 @@ use common::{has, key, node};
 use weft::{Cx, El, KeyEvent, Mods, Runtime, col};
 use weft_kit::{
     AgentBody, AgentChat, AgentChatWords, AgentContext, AgentOption, AgentSession, AgentTool,
-    Approval, ApprovalChoice, ContextWords, Outgoing, ServerState, SessionSummary, Suggestion,
-    ToolCall, ToolCallWords, ToolDetail, ToolServer, ToolStatus, TurnStatus,
+    Approval, ApprovalChoice, ContextWords, DiffModel, Outgoing, ServerState, SessionSummary,
+    Suggestion, ToolCall, ToolCallWords, ToolDetail, ToolServer, ToolStatus, TurnStatus,
 };
 use weft_md::Markdown;
 
@@ -966,6 +966,59 @@ fn all_of_a_chat_is_selected_with_entries_of_no_words_at_its_ends_and_in_all_of_
                 assert_eq!(rt.selected_text(), Some(want.join("\n\n")), "{case}");
             }
         }
+    }
+}
+
+/// An edit that is open when its session is first shown has its diff, and a selection over it has
+/// the diff's lines whether the edit is in the view or has scrolled away.
+#[test]
+fn an_open_diff_is_copied_with_the_messages_around_it_in_and_out_of_view() {
+    let old: String = (0..60).map(|i| format!("line {i}\n")).collect();
+    let new = old.replace("line 30\n", "line thirty\n\n");
+    let lines = "line 27\nline 28\nline 29\nline 30\nline thirty\n \nline 31\nline 32\nline 33";
+    for (before, after) in [(1, 0), (1, 40), (30, 0), (30, 40)] {
+        let mut chat = AgentSession::new();
+        let mut want = Vec::new();
+        for i in 0..before {
+            chat.user(format!("b{i}"), &message(&format!("Before {i}")));
+            want.push(format!("Before {i}"));
+        }
+        for (id, open) in [("open", true), ("closed", false)] {
+            let mut call = ToolCall::new(
+                "Edited",
+                "a.txt",
+                ToolDetail::Edit {
+                    path: "a.txt".into(),
+                    diff: DiffModel::new(&old, &new),
+                },
+            );
+            call.open = open;
+            chat.push(id, AgentBody::Tool(Box::new(call)));
+        }
+        want.push(lines.into());
+        for i in 0..after {
+            chat.user(format!("a{i}"), &message(&format!("After {i}")));
+            want.push(format!("After {i}"));
+        }
+        let mut rt = app(chat);
+        let case = format!("{before} before, {after} after");
+        assert!(rt.select_all_content(), "{case}");
+        assert_eq!(rt.selected_text(), Some(want.join("\n\n")), "{case}");
+        for to in [-1e6, 700.0, 1e6] {
+            rt.scroll_by("chat:scroll", 0.0, to);
+            settle(&mut rt);
+            assert_eq!(rt.selected_text(), Some(want.join("\n\n")), "{case} {to}");
+        }
+        // At once after a long way, while the rows there wait to be built.
+        rt.clear_selection();
+        rt.set_row_budget(1);
+        rt.scroll_by("chat:scroll", 0.0, -1e6);
+        assert!(rt.select_all_content(), "{case}");
+        assert_eq!(
+            rt.selected_text(),
+            Some(want.join("\n\n")),
+            "{case} at once"
+        );
     }
 }
 
