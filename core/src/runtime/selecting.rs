@@ -1050,13 +1050,10 @@ impl RuntimeCore {
         }
     }
 
-    /// Rows of the list `li` came or went (`shifts` as in `ListSpec::find_row`, both 0 when none
-    /// did): the places in its rows go to where the rows now are. That goes for those in rows that are
+    /// Rows of the list `li` may have come or gone (`shifts` as in `ListSpec::find_row`): the
+    /// places in its rows go to where the rows now are. That goes for those in rows that are
     /// built too, which may not be any more when the places are next found.
     pub(super) fn selected_rows_follow(&mut self, li: usize, spec: &ListSpec, shifts: [usize; 2]) {
-        if shifts == [0, 0] {
-            return;
-        }
         let Some(mut sel) = self.selection.take() else {
             return;
         };

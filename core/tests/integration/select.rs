@@ -1200,6 +1200,35 @@ fn a_selection_stays_on_its_rows_when_older_ones_come_as_it_goes_out_of_view() {
     assert_eq!(rt.selected_text(), Some(lines(23, 24)));
 }
 
+/// As many rows come in as go, so that neither the length nor the first row built tells of it.
+#[test]
+fn a_selection_out_of_view_stays_on_its_rows_when_as_many_come_above_as_go_below() {
+    let mut rt = a_log(true);
+    rt.update(|s, _| s.add(170));
+    rt.finish_rows();
+    rt.scroll_by("log", 0.0, -2000.0);
+    run(&mut rt, 0.2);
+    let from = (0..200)
+        .find(|i| rt.rect_of(&format!("t{i}")).is_some_and(|r| r.y >= 90.0))
+        .unwrap();
+    drag_lines(&mut rt, from, from + 1);
+    rt.pointer_up(200.0, 145.0);
+    // Up, until the rows selected are not built any more.
+    rt.scroll_by("log", 0.0, -1000.0);
+    run(&mut rt, 0.2);
+    assert!(rt.rect_of(&format!("t{from}")).is_none());
+    let seen = (0..200)
+        .find(|i| rt.rect_of(&format!("t{i}")).is_some_and(|r| r.y >= 90.0))
+        .unwrap();
+    rt.update(move |s, _| {
+        s.lines.splice(seen..seen, 1000..1003);
+        let len = s.lines.len();
+        s.lines.truncate(len - 3);
+    });
+    run(&mut rt, 0.2);
+    assert_eq!(rt.selected_text(), Some(lines(from, from + 1)));
+}
+
 #[test]
 fn a_drag_goes_on_from_where_it_began_in_a_row_that_is_not_built_any_more() {
     let mut rt = a_log(true);

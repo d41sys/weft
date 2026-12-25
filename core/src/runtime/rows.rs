@@ -170,8 +170,9 @@ impl RuntimeCore {
 
     /// Brings what the list `li` remembers in line with its count: rows added before the first
     /// one built (found by its key) push the heights along, rows added or taken at the end grow
-    /// or cut them. True when the rows built are not the rows they were.
-    fn sync_structure(&mut self, li: usize, spec: &ListSpec) -> bool {
+    /// or cut them. `ran`: the view ran, so rows may have come and gone anywhere in the list. True
+    /// when the rows built are not the rows they were.
+    fn sync_structure(&mut self, li: usize, spec: &ListSpec, ran: bool) -> bool {
         let held = self.held_row(li);
         let gap = f64::from(self.nodes[li].props.gap);
         let node = &mut *self.nodes[li];
@@ -255,7 +256,9 @@ impl RuntimeCore {
         st.heights.resize(count, estimate);
         st.count = count;
         let shifts = [change.map_or(0, |(by, _)| by), count.wrapping_sub(before)];
-        self.selected_rows_follow(li, spec, shifts);
+        if ran {
+            self.selected_rows_follow(li, spec, shifts);
+        }
         let change = match held {
             Held::No => change,
             // The layout moves what is held, and the view goes with it then.
@@ -534,7 +537,7 @@ impl RuntimeCore {
                 inside.push(self.nodes[li].id);
                 continue;
             }
-            let moved = self.sync_structure(li, &spec);
+            let moved = self.sync_structure(li, &spec, force);
             let all = force || moved;
             // The rows a step of their own asks to build again; the list's other rows stay.
             let id = self.nodes[li].id;
@@ -1010,7 +1013,7 @@ mod tests {
         let removed = 1400;
         let new_count = 3000 - removed;
         let spec = make_spec(new_count, removed as i64);
-        assert!(rt.core.sync_structure(li, &spec));
+        assert!(rt.core.sync_structure(li, &spec, true));
 
         let st = rt.core.nodes[li].list.as_deref().expect("list state");
         assert_eq!(st.first, orig_first - removed);
@@ -1069,7 +1072,7 @@ mod tests {
 
         let removed = 1400;
         let spec = make_spec(3000 - removed, removed as i64);
-        assert!(rt.core.sync_structure(li, &spec));
+        assert!(rt.core.sync_structure(li, &spec, true));
 
         let st = rt.core.nodes[li].list.as_deref().expect("list state");
         assert_eq!(st.pinned, Some(50));
@@ -1102,7 +1105,7 @@ mod tests {
 
         let prepended = 50;
         let spec = make_spec(500 + prepended, -(prepended as i64));
-        assert!(rt.core.sync_structure(li, &spec));
+        assert!(rt.core.sync_structure(li, &spec, true));
 
         let st = rt.core.nodes[li].list.as_deref().expect("list state");
         assert_eq!(st.first, orig_first + prepended);
