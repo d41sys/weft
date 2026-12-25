@@ -32,32 +32,32 @@ generic @0,0,420,900
       generic @41,317,338,380
        generic @41,317,338,380
         generic @41,317,338,120
-         radiogroup #flex-axis @41,317,158.6,32 lb="Axis"
-          radio #flex-axis:0 @45,321,74.8,24 lb="Row" ck tab
-           generic #flex-axis:pill:0 @45,321,74.8,24
-           text @68.93,325,26.95,16 t="Row"
-          radio #flex-axis:1 @120.8,321,74.8,24 lb="Column" ck=false tab
-           text @134.28,325,47.85,16 t="Column"
-         radiogroup #flex-horizontal @41,361,341.4,32 lb="Horizontal"
-          radio #flex-horizontal:0 @45,365,82.6,24 lb="Start" ck tab
-           generic #flex-horizontal:pill:0 @45,365,82.6,24
-           text @71.02,369,30.56,16 t="Start"
-          radio #flex-horizontal:1 @128.6,365,82.6,24 lb="Center" ck=false tab
-           text @148.92,369,41.95,16 t="Center"
-          radio #flex-horizontal:2 @212.2,365,82.6,24 lb="End" ck=false tab
-           text @241.65,369,23.7,16 t="End"
-          radio #flex-horizontal:3 @295.8,365,82.6,24 lb="Between" ck=false tab
-           text @309.87,369,54.47,16 t="Between"
-         radiogroup #flex-vertical @41,405,341.4,32 lb="Vertical"
-          radio #flex-vertical:0 @45,409,82.6,24 lb="Start" ck=false tab
-           text @71.33,413,29.94,16 t="Start"
-          radio #flex-vertical:1 @128.6,409,82.6,24 lb="Center" ck tab
-           generic #flex-vertical:pill:1 @128.6,409,82.6,24
-           text @148.64,413,42.53,16 t="Center"
-          radio #flex-vertical:2 @212.2,409,82.6,24 lb="End" ck=false tab
-           text @241.65,413,23.7,16 t="End"
-          radio #flex-vertical:3 @295.8,409,82.6,24 lb="Stretch" ck=false tab
-           text @314.67,413,44.86,16 t="Stretch"
+         radiogroup #flex-axis @41,317,163,32 lb="Axis"
+          radio #flex-axis:0 @45,321,77,24 lb="Row" ck tab
+           generic #flex-axis:pill:0 @45,321,77,24
+           text @70.03,325,26.95,16 t="Row"
+          radio #flex-axis:1 @123,321,77,24 lb="Column" ck=false tab
+           text @137.58,325,47.85,16 t="Column"
+         radiogroup #flex-horizontal @41,361,338,32 lb="Horizontal"
+          radio #flex-horizontal:0 @45,365,81.75,24 lb="Start" ck tab
+           generic #flex-horizontal:pill:0 @45,365,81.75,24
+           text @70.6,369,30.56,16 t="Start"
+          radio #flex-horizontal:1 @127.75,365,81.75,24 lb="Center" ck=false tab
+           text @147.65,369,41.95,16 t="Center"
+          radio #flex-horizontal:2 @210.5,365,81.75,24 lb="End" ck=false tab
+           text @239.53,369,23.7,16 t="End"
+          radio #flex-horizontal:3 @293.25,365,81.75,24 lb="Between" ck=false tab
+           text @306.89,369,54.47,16 t="Between"
+         radiogroup #flex-vertical @41,405,338,32 lb="Vertical"
+          radio #flex-vertical:0 @45,409,81.75,24 lb="Start" ck=false tab
+           text @70.9,413,29.94,16 t="Start"
+          radio #flex-vertical:1 @127.75,409,81.75,24 lb="Center" ck tab
+           generic #flex-vertical:pill:1 @127.75,409,81.75,24
+           text @147.36,413,42.53,16 t="Center"
+          radio #flex-vertical:2 @210.5,409,81.75,24 lb="End" ck=false tab
+           text @239.53,413,23.7,16 t="End"
+          radio #flex-vertical:3 @293.25,409,81.75,24 lb="Stretch" ck=false tab
+           text @311.7,413,44.86,16 t="Stretch"
         generic #flex-box @41,449,338,200
          generic @54,539,39.51,20
           text @63,542,21.51,14 t="One"

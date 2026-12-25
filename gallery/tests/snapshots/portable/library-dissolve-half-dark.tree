@@ -1,0 +1,368 @@
+generic @0,0,1100,1400
+ generic @12,12,248,1376
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,1246 sc=0,0,0,644
+   navigation #nav @21,133,230,1890 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
+     image @227,682,14,14 deco
+    generic #nav:group:charts:wrap @21,707,230,0
+    button #nav:group:media @21,709,230,32 lb="Media & files" tab
+     text @31,717,188,16 t="Media & files"
+     image @227,718,14,14 deco
+    generic #nav:group:media:wrap @21,743,230,0
+    button #nav:group:people @21,745,230,32 lb="People & social" tab
+     text @31,753,188,16 t="People & social"
+     image @227,754,14,14 deco
+    generic #nav:group:people:wrap @21,779,230,0
+    button #nav:group:chat-ai @21,781,230,32 lb="Chat & AI" tab
+     text @31,789,188,16 t="Chat & AI"
+     image @227,790,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,815,230,0
+    button #nav:group:developer @21,817,230,32 lb="Developer tools" tab
+     text @31,825,188,16 t="Developer tools"
+     image @227,826,14,14 deco
+    generic #nav:group:developer:wrap @21,851,230,0
+    button #nav:group:editors @21,853,230,32 lb="Editors & maps" tab
+     text @31,861,188,16 t="Editors & maps"
+     image @227,862,14,14 deco
+    generic #nav:group:editors:wrap @21,887,230,0
+    button #nav:group:commerce @21,889,230,32 lb="Commerce" tab
+     text @31,897,188,16 t="Commerce"
+     image @227,898,14,14 deco
+    generic #nav:group:commerce:wrap @21,923,230,0
+    button #nav:group:page-sections @21,925,230,32 lb="Page sections" tab
+     text @31,933,188,16 t="Page sections"
+     image @227,934,14,14 deco
+    generic #nav:group:page-sections:wrap @21,959,230,0
+    button #nav:group:app-screens @21,961,230,32 lb="App screens" tab
+     text @31,969,188,16 t="App screens"
+     image @227,970,14,14 deco
+    generic #nav:group:app-screens:wrap @21,995,230,0
+    button #nav:group:devices @21,997,230,32 lb="Devices" tab
+     text @31,1005,188,16 t="Devices"
+     image @227,1006,14,14 deco
+    generic #nav:group:devices:wrap @21,1031,230,0
+    button #nav:group:scrolling @21,1033,230,32 lb="Scrolling" tab
+     text @31,1041,188,16 t="Scrolling"
+     image @227,1042,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1067,230,0
+    button #nav:group:motion @21,1069,230,32 lb="Motion & 3D" tab
+     text @31,1077,188,16 t="Motion & 3D"
+     image @227,1078,14,14 deco
+    generic #nav:group:motion:wrap @21,1103,230,0
+    button #nav:group:effects @21,1105,230,32 lb="Effects" tab
+     text @31,1113,188,16 t="Effects"
+     image @227,1114,14,14 deco
+    generic #nav:group:effects:wrap @21,1139,230,848
+     generic #nav:group:effects:body @21,1139,230,848
+      link #nav:/effects/effect @21,1139,230,32 lb="Effect" tab
+       text @47,1147,194,16 t="Effect"
+      link #nav:/effects/live-backdrop @21,1173,230,32 lb="LiveBackdrop" tab
+       text @47,1181,194,16 t="LiveBackdrop"
+      link #nav:/effects/plasma-bar @21,1207,230,32 lb="PlasmaBar" tab
+       text @47,1215,194,16 t="PlasmaBar"
+      link #nav:/effects/letter-backdrop @21,1241,230,32 lb="LetterBackdrop" tab
+       text @47,1249,194,16 t="LetterBackdrop"
+      link #nav:/effects/shader-backdrop @21,1275,230,32 lb="ShaderBackdrop" tab
+       text @47,1283,194,16 t="ShaderBackdrop"
+      link #nav:/effects/shader-studio @21,1309,230,32 lb="ShaderStudio" tab
+       text @47,1317,194,16 t="ShaderStudio"
+      link #nav:/effects/blob-fx @21,1343,230,32 lb="BlobFx" tab
+       text @47,1351,194,16 t="BlobFx"
+      link #nav:/effects/gradient-fx @21,1377,230,32 lb="GradientFx" tab
+       text @47,1385,194,16 t="GradientFx"
+      link #nav:/effects/matrix-fx @21,1411,230,32 lb="MatrixFx" tab
+       text @47,1419,194,16 t="MatrixFx"
+      link #nav:/effects/particle-fx @21,1445,230,32 lb="ParticleFx" tab
+       text @47,1453,194,16 t="ParticleFx"
+      link #nav:/effects/weather-fx @21,1479,230,32 lb="WeatherFx" tab
+       text @47,1487,194,16 t="WeatherFx"
+      link #nav:/effects/celebration-fx @21,1513,230,32 lb="CelebrationFx" tab
+       text @47,1521,194,16 t="CelebrationFx"
+      link #nav:/effects/interactive-grid @21,1547,230,32 lb="InteractiveGrid" tab
+       text @47,1555,194,16 t="InteractiveGrid"
+      link #nav:/effects/animated-beam @21,1581,230,32 lb="AnimatedBeam" tab
+       text @47,1589,194,16 t="AnimatedBeam"
+      link #nav:/effects/border-beam @21,1615,230,32 lb="BorderBeam" tab
+       text @47,1623,194,16 t="BorderBeam"
+      link #nav:/effects/border-beam-card @21,1649,230,32 lb="BorderBeamCard" tab
+       text @47,1657,194,16 t="BorderBeamCard"
+      link #nav:/effects/holo-fx @21,1683,230,32 lb="HoloFx" tab
+       text @47,1691,194,16 t="HoloFx"
+      link #nav:/effects/picture-fx @21,1717,230,32 lb="PictureFx" tab
+       text @47,1725,194,16 t="PictureFx"
+      link #nav:/effects/dissolve @21,1751,230,32 lb="Dissolve" tab
+       text @47,1759,194,16 t="Dissolve"
+      link #nav:/effects/seal @21,1785,230,32 lb="Seal" tab
+       text @47,1793,194,16 t="Seal"
+      link #nav:/effects/stamp-mark @21,1819,230,32 lb="Stamp" tab
+       text @47,1827,194,16 t="Stamp"
+      link #nav:/effects/cursor-spotlight @21,1853,230,32 lb="CursorSpotlight" tab
+       text @47,1861,194,16 t="CursorSpotlight"
+      link #nav:/effects/cursor-follower @21,1887,230,32 lb="CursorFollower" tab
+       text @47,1895,194,16 t="CursorFollower"
+      link #nav:/effects/cursor-sparks @21,1921,230,32 lb="CursorSparks" tab
+       text @47,1929,194,16 t="CursorSparks"
+      link #nav:/effects/image-trail @21,1955,230,32 lb="ImageTrail" tab
+       text @47,1963,194,16 t="ImageTrail"
+    button #nav:group:engine @21,1989,230,32 lb="Engine" tab
+     text @31,1997,188,16 t="Engine"
+     image @227,1998,14,14 deco
+    generic #nav:group:engine:wrap @21,2023,230,0
+ generic #content @272,12,816,1376
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Effects / Dissolve"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,1328 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1134
+    generic #page-dissolve @280,68,800,1118
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Dissolve"
+      text @280,110,800,22 t="An element that comes apart when it goes: dust, embers, broken glass and more."
+      generic @280,140,800,20
+       generic @280,140,54.63,20
+        text @289,143,36.63,14 t="Effects"
+       text @342.63,142,90.44,16 t="weft_kit::Dissolve"
+     generic #dissolve-basic @280,184,800,1002
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Every way of going"
+       text @301,229,758,18 t="A press sends a card away; another in the same place brings it back."
+      generic @301,259,758,828
+       generic @301,259,758,828
+        generic @301,259,758,36
+         button #dissolve-all @301,259,117.56,36 lb="Send all away" tab
+          text @317,269,85.56,16 t="Send all away"
+         button #dissolve-back @426.56,259,100.6,36 lb="Bring back" tab
+          text @443.56,269,66.6,16 t="Bring back"
+        generic @301,311,758,776
+         button #dissolve-0 @301,311,206,116 lb="Dust" tab
+          generic #card-0 @301,311,206,0
+           generic #card-0:part @301,311,206,116 leave
+            generic @301,311,206,116 leave
+             generic @318,328,172,17 leave
+              image @318,328,16,16 deco leave
+              text @342,328,31.32,17 t="Dust" leave
+             text @318,353,172,14 t="Press to send it away" leave
+             generic @318,375,96,8 leave
+         button #dissolve-1 @523,311,206,116 lb="Pixels" tab
+          generic #card-1 @523,311,206,0
+           generic #card-1:part @523,311,206,116 leave
+            generic @523,311,206,116 leave
+             generic @540,328,172,17 leave
+              image @540,328,16,16 deco leave
+              text @564,328,40,17 t="Pixels" leave
+             text @540,353,172,14 t="Press to send it away" leave
+             generic @540,375,96,8 leave
+         button #dissolve-2 @745,311,206,116 lb="Wipe" tab
+          generic #card-2 @745,311,206,0
+           generic #card-2:part @745,311,206,116 leave
+            generic @745,311,206,116 leave
+             generic @762,328,172,17 leave
+              image @762,328,16,16 deco leave
+              text @786,328,34.96,17 t="Wipe" leave
+             text @762,353,172,14 t="Press to send it away" leave
+             generic @762,375,96,8 leave
+         button #dissolve-3 @301,443,206,116 lb="Iris" tab
+          generic #card-3 @301,443,206,0
+           generic #card-3:part @301,443,206,116 leave
+            generic @301,443,206,116 leave
+             generic @318,460,172,17 leave
+              image @318,460,16,16 deco leave
+              text @342,460,20.88,17 t="Iris" leave
+             text @318,485,172,14 t="Press to send it away" leave
+             generic @318,507,96,8 leave
+         button #dissolve-4 @523,443,206,116 lb="Burst" tab
+          generic #card-4 @523,443,206,0
+           generic #card-4:part @523,443,206,116 leave
+            generic @523,443,206,116 leave
+             generic @540,460,172,17 leave
+              image @540,460,16,16 deco leave
+              text @564,460,35.99,17 t="Burst" leave
+             text @540,485,172,14 t="Press to send it away" leave
+             generic @540,507,96,8 leave
+         button #dissolve-5 @745,443,206,116 lb="Ripple" tab
+          generic #card-5 @745,443,206,0
+           generic #card-5:part @745,443,206,116 leave
+            generic @745,443,206,116 leave
+             generic @762,460,172,17 leave
+              image @762,460,16,16 deco leave
+              text @786,460,42.21,17 t="Ripple" leave
+             text @762,485,172,14 t="Press to send it away" leave
+             generic @762,507,96,8 leave
+         button #dissolve-6 @301,575,206,116 lb="Melt" tab
+          generic #card-6 @301,575,206,0
+           generic #card-6:part @301,575,206,116 leave
+            generic @301,575,206,116 leave
+             generic @318,592,172,17 leave
+              image @318,592,16,16 deco leave
+              text @342,592,30,17 t="Melt" leave
+             text @318,617,172,14 t="Press to send it away" leave
+             generic @318,639,96,8 leave
+         button #dissolve-7 @523,575,206,116 lb="Blinds" tab
+          generic #card-7 @523,575,206,0
+           generic #card-7:part @523,575,206,116 leave
+            generic @523,575,206,116 leave
+             generic @540,592,172,17 leave
+              image @540,592,16,16 deco leave
+              text @564,592,41.55,17 t="Blinds" leave
+             text @540,617,172,14 t="Press to send it away" leave
+             generic @540,639,96,8 leave
+         button #dissolve-8 @745,575,206,116 lb="Shards" tab
+          generic #card-8 @745,575,206,0
+           generic #card-8:part @745,575,206,116 leave
+            generic @745,575,206,116 leave
+             generic @762,592,172,17 leave
+              image @762,592,16,16 deco leave
+              text @786,592,47.39,17 t="Shards" leave
+             text @762,617,172,14 t="Press to send it away" leave
+             generic @762,639,96,8 leave
+         button #dissolve-9 @301,707,206,116 lb="Ember" tab
+          generic #card-9 @301,707,206,0
+           generic #card-9:part @301,707,206,116 leave
+            generic @301,707,206,116 leave
+             generic @318,724,172,17 leave
+              image @318,724,16,16 deco leave
+              text @342,724,43.65,17 t="Ember" leave
+             text @318,749,172,14 t="Press to send it away" leave
+             generic @318,771,96,8 leave
+         button #dissolve-10 @523,707,206,116 lb="Glitch" tab
+          generic #card-10 @523,707,206,0
+           generic #card-10:part @523,707,206,116 leave
+            generic @523,707,206,116 leave
+             generic @540,724,172,17 leave
+              image @540,724,16,16 deco leave
+              text @564,724,39.35,17 t="Glitch" leave
+             text @540,749,172,14 t="Press to send it away" leave
+             generic @540,771,96,8 leave
+         button #dissolve-11 @745,707,206,116 lb="Swirl" tab
+          generic #card-11 @745,707,206,0
+           generic #card-11:part @745,707,206,116 leave
+            generic @745,707,206,116 leave
+             generic @762,724,172,17 leave
+              image @762,724,16,16 deco leave
+              text @786,724,33.96,17 t="Swirl" leave
+             text @762,749,172,14 t="Press to send it away" leave
+             generic @762,771,96,8 leave
+         button #dissolve-12 @301,839,206,116 lb="ScreenOff" tab
+          generic #card-12 @301,839,206,0
+           generic #card-12:part @301,839,206,116 leave
+            generic @301,839,206,116 leave
+             generic @318,856,172,17 leave
+              image @318,856,16,16 deco leave
+              text @342,856,68.7,17 t="ScreenOff" leave
+             text @318,881,172,14 t="Press to send it away" leave
+             generic @318,903,96,8 leave
+         button #dissolve-13 @523,839,206,116 lb="Halftone" tab
+          generic #card-13 @523,839,206,0
+           generic #card-13:part @523,839,206,116 leave
+            generic @523,839,206,116 leave
+             generic @540,856,172,17 leave
+              image @540,856,16,16 deco leave
+              text @564,856,57.23,17 t="Halftone" leave
+             text @540,881,172,14 t="Press to send it away" leave
+             generic @540,903,96,8 leave
+         button #dissolve-14 @745,839,206,116 lb="Ink" tab
+          generic #card-14 @745,839,206,0
+           generic #card-14:part @745,839,206,116 leave
+            generic @745,839,206,116 leave
+             generic @762,856,172,17 leave
+              image @762,856,16,16 deco leave
+              text @786,856,20.41,17 t="Ink" leave
+             text @762,881,172,14 t="Press to send it away" leave
+             generic @762,903,96,8 leave
+         button #dissolve-15 @301,971,206,116 lb="Weave" tab
+          generic #card-15 @301,971,206,0
+           generic #card-15:part @301,971,206,116 leave
+            generic @301,971,206,116 leave
+             generic @318,988,172,17 leave
+              image @318,988,16,16 deco leave
+              text @342,988,46.03,17 t="Weave" leave
+             text @318,1013,172,14 t="Press to send it away" leave
+             generic @318,1035,96,8 leave
+      generic @301,1099,758,18
+       generic @301,1099,758,18
+        text @301,1099,7.31,18 t="•"
+        text @316.31,1099,742.69,18 t="Under reduced motion it fades. The layout closes at once, whatever the way."
+      generic #dissolve-basic:code @301,1129,758,36
+       button #dissolve-basic:code:header @301,1129,758,36 lb="Code" tab
+        image #dissolve-basic:code:header:chevron @313,1140,14,14 deco
+        text @335,1139,712,16 t="Code"
+       generic #dissolve-basic:code:wrap @301,1165,758,0

@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="334 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -12,12 +12,12 @@ generic @0,0,1100,900
     image @226,96,14,14 deco
   generic #nav-scroll @21,133,230,746 sc=0,0,0,0 end
    navigation #nav @21,133,230,66 lb="Components"
-    button #nav:group:navigation @21,133,230,32 lb="Navigation" tab
-     text @31,141,188,16 t="Navigation"
+    button #nav:group:choices @21,133,230,32 lb="Choices" tab
+     text @31,141,188,16 t="Choices"
      image @227,142,14,14 deco
-    generic #nav:group:navigation:wrap @21,167,230,32
-     generic #nav:group:navigation:body @21,167,230,32
-      link #nav:/navigation/segmented-control @21,167,230,32 lb="SegmentedControl" tab
+    generic #nav:group:choices:wrap @21,167,230,32
+     generic #nav:group:choices:body @21,167,230,32
+      link #nav:/choices/segmented-control @21,167,230,32 lb="SegmentedControl" tab
        text @47,175,194,16 t="SegmentedControl"
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36

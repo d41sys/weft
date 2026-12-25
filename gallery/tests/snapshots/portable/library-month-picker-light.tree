@@ -1,0 +1,298 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1042
+   navigation #nav @21,133,230,1788 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,746
+     generic #nav:group:dates:body @21,527,230,746
+      link #nav:/dates/date-input @21,527,230,32 lb="DateInput" tab
+       text @47,535,194,16 t="DateInput"
+      link #nav:/dates/date-picker @21,561,230,32 lb="DatePicker" tab
+       text @47,569,194,16 t="DatePicker"
+      link #nav:/dates/date-range-picker @21,595,230,32 lb="DateRangePicker" tab
+       text @47,603,194,16 t="DateRangePicker"
+      link #nav:/dates/date-presets @21,629,230,32 lb="DatePresets" tab
+       text @47,637,194,16 t="DatePresets"
+      link #nav:/dates/time-field @21,663,230,32 lb="TimeField" tab
+       text @47,671,194,16 t="TimeField"
+      link #nav:/dates/date-time-field @21,697,230,32 lb="DateTimeField" tab
+       text @47,705,194,16 t="DateTimeField"
+      link #nav:/dates/duration-input @21,731,230,32 lb="DurationInput" tab
+       text @47,739,194,16 t="DurationInput"
+      link #nav:/dates/time-zone-select @21,765,230,32 lb="TimeZoneSelect" tab
+       text @47,773,194,16 t="TimeZoneSelect"
+      link #nav:/dates/clock-picker @21,799,230,32 lb="ClockPicker" tab
+       text @47,807,194,16 t="ClockPicker"
+      link #nav:/dates/clock @21,833,230,32 lb="Clock" tab
+       text @47,841,194,16 t="Clock"
+      link #nav:/dates/time-slots @21,867,230,32 lb="TimeSlots" tab
+       text @47,875,194,16 t="TimeSlots"
+      link #nav:/dates/week-strip @21,901,230,32 lb="WeekStrip" tab
+       text @47,909,194,16 t="WeekStrip"
+      link #nav:/dates/week-picker @21,935,230,32 lb="WeekPicker" tab
+       text @47,943,194,16 t="WeekPicker"
+      link #nav:/dates/month-picker @21,969,230,32 lb="MonthPicker" tab
+       text @47,977,194,16 t="MonthPicker"
+      link #nav:/dates/quarter-picker @21,1003,230,32 lb="QuarterPicker" tab
+       text @47,1011,194,16 t="QuarterPicker"
+      link #nav:/dates/year-picker @21,1037,230,32 lb="YearPicker" tab
+       text @47,1045,194,16 t="YearPicker"
+      link #nav:/dates/year-in-days @21,1071,230,32 lb="YearInDays" tab
+       text @47,1079,194,16 t="YearInDays"
+      link #nav:/dates/date-tile @21,1105,230,32 lb="DateTile" tab
+       text @47,1113,194,16 t="DateTile"
+      link #nav:/dates/calendar @21,1139,230,32 lb="Calendar" tab
+       text @47,1147,194,16 t="Calendar"
+      link #nav:/dates/calendar-schedule @21,1173,230,32 lb="CalendarSchedule" tab
+       text @47,1181,194,16 t="CalendarSchedule"
+      link #nav:/dates/gantt-chart @21,1207,230,32 lb="GanttChart" tab
+       text @47,1215,194,16 t="GanttChart"
+      link #nav:/dates/cron-builder @21,1241,230,32 lb="CronBuilder" tab
+       text @47,1249,194,16 t="CronBuilder"
+    button #nav:group:sliders @21,1275,230,32 lb="Sliders & dials" tab
+     text @31,1283,188,16 t="Sliders & dials"
+     image @227,1284,14,14 deco
+    generic #nav:group:sliders:wrap @21,1309,230,0
+    button #nav:group:colour @21,1311,230,32 lb="Colour" tab
+     text @31,1319,188,16 t="Colour"
+     image @227,1320,14,14 deco
+    generic #nav:group:colour:wrap @21,1345,230,0
+    button #nav:group:lists @21,1347,230,32 lb="Lists & tables" tab
+     text @31,1355,188,16 t="Lists & tables"
+     image @227,1356,14,14 deco
+    generic #nav:group:lists:wrap @21,1381,230,0
+    button #nav:group:figures @21,1383,230,32 lb="Figures & meters" tab
+     text @31,1391,188,16 t="Figures & meters"
+     image @227,1392,14,14 deco
+    generic #nav:group:figures:wrap @21,1417,230,0
+    button #nav:group:charts @21,1419,230,32 lb="Charts" tab
+     text @31,1427,188,16 t="Charts"
+     image @227,1428,14,14 deco
+    generic #nav:group:charts:wrap @21,1453,230,0
+    button #nav:group:media @21,1455,230,32 lb="Media & files" tab
+     text @31,1463,188,16 t="Media & files"
+     image @227,1464,14,14 deco
+    generic #nav:group:media:wrap @21,1489,230,0
+    button #nav:group:people @21,1491,230,32 lb="People & social" tab
+     text @31,1499,188,16 t="People & social"
+     image @227,1500,14,14 deco
+    generic #nav:group:people:wrap @21,1525,230,0
+    button #nav:group:chat-ai @21,1527,230,32 lb="Chat & AI" tab
+     text @31,1535,188,16 t="Chat & AI"
+     image @227,1536,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1561,230,0
+    button #nav:group:developer @21,1563,230,32 lb="Developer tools" tab
+     text @31,1571,188,16 t="Developer tools"
+     image @227,1572,14,14 deco
+    generic #nav:group:developer:wrap @21,1597,230,0
+    button #nav:group:editors @21,1599,230,32 lb="Editors & maps" tab
+     text @31,1607,188,16 t="Editors & maps"
+     image @227,1608,14,14 deco
+    generic #nav:group:editors:wrap @21,1633,230,0
+    button #nav:group:commerce @21,1635,230,32 lb="Commerce" tab
+     text @31,1643,188,16 t="Commerce"
+     image @227,1644,14,14 deco
+    generic #nav:group:commerce:wrap @21,1669,230,0
+    button #nav:group:page-sections @21,1671,230,32 lb="Page sections" tab
+     text @31,1679,188,16 t="Page sections"
+     image @227,1680,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1705,230,0
+    button #nav:group:app-screens @21,1707,230,32 lb="App screens" tab
+     text @31,1715,188,16 t="App screens"
+     image @227,1716,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1741,230,0
+    button #nav:group:devices @21,1743,230,32 lb="Devices" tab
+     text @31,1751,188,16 t="Devices"
+     image @227,1752,14,14 deco
+    generic #nav:group:devices:wrap @21,1777,230,0
+    button #nav:group:scrolling @21,1779,230,32 lb="Scrolling" tab
+     text @31,1787,188,16 t="Scrolling"
+     image @227,1788,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1813,230,0
+    button #nav:group:motion @21,1815,230,32 lb="Motion & 3D" tab
+     text @31,1823,188,16 t="Motion & 3D"
+     image @227,1824,14,14 deco
+    generic #nav:group:motion:wrap @21,1849,230,0
+    button #nav:group:effects @21,1851,230,32 lb="Effects" tab
+     text @31,1859,188,16 t="Effects"
+     image @227,1860,14,14 deco
+    generic #nav:group:effects:wrap @21,1885,230,0
+    button #nav:group:engine @21,1887,230,32 lb="Engine" tab
+     text @31,1895,188,16 t="Engine"
+     image @227,1896,14,14 deco
+    generic #nav:group:engine:wrap @21,1921,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Dates & time / MonthPicker"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,684
+    generic #page-month-picker @280,68,800,668
+     generic @280,68,800,92
+      heading @280,68,800,34 t="MonthPicker"
+      text @280,110,800,22 t="The twelve months of a year, to pick one or a range, inline or in a popover."
+      generic @280,140,800,20
+       generic @280,140,84.01,20
+        text @289,143,66.01,14 t="Dates & time"
+       text @372.01,142,111.99,16 t="weft_kit::MonthPicker"
+     generic #month-picker-inline-card @280,184,800,338
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Inline"
+       text @301,229,758,18 t="The arrows walk the cells and turn the page past its edge."
+      generic @301,259,758,242
+       generic @301,259,758,242
+        group #month-picker-inline @301,259,260,212 lb="Calendar"
+         generic @314,272,234,186
+          generic @314,272,234,28
+           button #month-picker-inline:prev @314,272,28,28 lb="Previous" tab
+            image @321,279,14,14 deco
+           generic @342,278,178,16
+            text #month-picker-inline:title @414.18,278,33.64,16 t="2027"
+           button #month-picker-inline:next @520,272,28,28 lb="Next" tab
+            image @527,279,14,14 deco
+          generic @310,304,242,158
+           generic #month-picker-inline:page:2027 @314,308,234,150
+            generic @314,308,234,36
+             button #month-picker-inline:cell:2027-01 @314,308,76.67,36 lb="January 2027" tab
+              text @327.44,318,49.79,16 t="January"
+             button #month-picker-inline:cell:2027-02 @392.67,308,76.67,36 lb="February 2027" tab
+              text @403.51,318,54.98,16 t="February"
+             button #month-picker-inline:cell:2027-03 @471.33,308,76.67,36 lb="March 2027" tab
+              text @490.25,318,38.83,16 t="March"
+            generic @314,346,234,36
+             button #month-picker-inline:cell:2027-04 @314,346,76.67,36 lb="April 2027" tab
+              text @338.21,356,28.25,16 t="April"
+             button #month-picker-inline:cell:2027-05 @392.67,346,76.67,36 lb="May 2027" tab
+              text @417.92,356,26.16,16 t="May"
+             button #month-picker-inline:cell:2027-06 @471.33,346,76.67,36 lb="June 2027" tab
+              text @494.48,356,30.37,16 t="June"
+            generic @314,384,234,36
+             button #month-picker-inline:cell:2027-07 @314,384,76.67,36 lb="July 2027" tab
+              text @339.52,394,25.63,16 t="July"
+             button #month-picker-inline:cell:2027-08 @392.67,384,76.67,36 lb="August 2027" tab
+              text @409.28,394,43.43,16 t="August"
+             button #month-picker-inline:cell:2027-09 @471.33,384,76.67,36 lb="September 2027" tab
+              text @475.96,394,67.41,16 t="September"
+            generic @314,422,234,36
+             button #month-picker-inline:cell:2027-10 @314,422,76.67,36 lb="October 2027" tab
+              text @327.47,432,49.72,16 t="October"
+             button #month-picker-inline:cell:2027-11 @392.67,422,76.67,36 lb="November 2027" tab
+              text @399.11,432,63.79,16 t="November"
+             button #month-picker-inline:cell:2027-12 @471.33,422,76.67,36 lb="December 2027" tab
+              text @477.77,432,63.79,16 t="December"
+        text #month-picker-readout @301,483,165.88,18 t="2026-05-01 to 2026-05-31"
+     generic #month-picker-popup-card @280,546,800,190
+      generic @301,567,758,22
+       heading @301,567,758,22 t="In a popover"
+      generic @301,601,758,66
+       generic @301,601,758,66
+        generic #month-picker-popup @301,601,260,36
+         button #month-picker-popup:trigger @301,601,260,36 lb="Billing months" tab
+          text @313,611.5,215,15 t="February 2026 – June 2026"
+          image @536,612.5,13,13 deco
+        text #month-picker-popup-readout @301,649,169.36,18 t="2026-02-01 to 2026-06-30"
+      generic #month-picker-popup-card:code @301,679,758,36
+       button #month-picker-popup-card:code:header @301,679,758,36 lb="Code" tab
+        image #month-picker-popup-card:code:header:chevron @313,690,14,14 deco
+        text @335,689,712,16 t="Code"
+       generic #month-picker-popup-card:code:wrap @301,715,758,0
+ generic #month-picker-popup:ov @301,641,262,212 ovl side="bottom"
+  group @302,642,260,210 lb="Calendar"
+   generic @302,642,260,210
+    generic @314,654,236,28
+     button #month-picker-popup:prev @314,654,28,28 lb="Previous" tab
+      image @321,661,14,14 deco
+     generic @342,660,180,16
+      text #month-picker-popup:title @415.18,660,33.64,16 t="2026"
+     button #month-picker-popup:next @522,654,28,28 lb="Next" tab
+      image @529,661,14,14 deco
+    generic @310,686,244,158
+     generic #month-picker-popup:page:2026 @314,690,236,150
+      generic @314,690,236,36
+       button #month-picker-popup:cell:2026-01 @314,690,78,36 lb="January 2026" tab
+        text @328.1,700,49.79,16 t="January"
+       button #month-picker-popup:cell:2026-02 @392,690,78,36 lb="February 2026" foc tab
+        text @402.69,700,56.62,16 t="February"
+       button #month-picker-popup:cell:2026-03 @470,690,80,36 lb="March 2026" tab
+        text @490.58,700,38.83,16 t="March"
+      generic @314,728,236,36
+       button #month-picker-popup:cell:2026-04 @314,728,78.67,36 lb="April 2026" tab
+        text @339.21,738,28.25,16 t="April"
+       button #month-picker-popup:cell:2026-05 @392.67,728,78.67,36 lb="May 2026" tab
+        text @418.92,738,26.16,16 t="May"
+       button #month-picker-popup:cell:2026-06 @471.33,728,78.67,36 lb="June 2026" tab
+        text @495.1,738,31.14,16 t="June"
+      generic @314,766,236,36
+       button #month-picker-popup:cell:2026-07 @314,766,78.67,36 lb="July 2026" tab
+        text @340.52,776,25.63,16 t="July"
+       button #month-picker-popup:cell:2026-08 @392.67,766,78.67,36 lb="August 2026" tab
+        text @410.28,776,43.43,16 t="August"
+       button #month-picker-popup:cell:2026-09 @471.33,766,78.67,36 lb="September 2026" tab
+        text @476.96,776,67.41,16 t="September"
+      generic @314,804,236,36
+       button #month-picker-popup:cell:2026-10 @314,804,78.67,36 lb="October 2026" tab
+        text @328.47,814,49.72,16 t="October"
+       button #month-picker-popup:cell:2026-11 @392.67,804,78.67,36 lb="November 2026" tab
+        text @400.11,814,63.79,16 t="November"
+       button #month-picker-popup:cell:2026-12 @471.33,804,78.67,36 lb="December 2026" tab
+        text @478.77,814,63.79,16 t="December"

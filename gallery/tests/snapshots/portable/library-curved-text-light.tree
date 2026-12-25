@@ -1,0 +1,398 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,736
+   navigation #nav @21,133,230,1482 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,440
+     generic #nav:group:animated-text:body @21,275,230,440
+      link #nav:/animated-text/text-reveal @21,275,230,32 lb="TextReveal" tab
+       text @47,283,194,16 t="TextReveal"
+      link #nav:/animated-text/text-swap @21,309,230,32 lb="TextSwap" tab
+       text @47,317,194,16 t="TextSwap"
+      link #nav:/animated-text/rotating-word @21,343,230,32 lb="RotatingWord" tab
+       text @47,351,194,16 t="RotatingWord"
+      link #nav:/animated-text/type-fx @21,377,230,32 lb="TypeFx" tab
+       text @47,385,194,16 t="TypeFx"
+      link #nav:/animated-text/letter-fx @21,411,230,32 lb="LetterFx" tab
+       text @47,419,194,16 t="LetterFx"
+      link #nav:/animated-text/shine-fx @21,445,230,32 lb="ShineFx" tab
+       text @47,453,194,16 t="ShineFx"
+      link #nav:/animated-text/glitch-fx @21,479,230,32 lb="GlitchFx" tab
+       text @47,487,194,16 t="GlitchFx"
+      link #nav:/animated-text/reading-text @21,513,230,32 lb="ReadingText" tab
+       text @47,521,194,16 t="ReadingText"
+      link #nav:/animated-text/near-text @21,547,230,32 lb="NearText" tab
+       text @47,555,194,16 t="NearText"
+      link #nav:/animated-text/text-mark @21,581,230,32 lb="TextMark" tab
+       text @47,589,194,16 t="TextMark"
+      link #nav:/animated-text/curved-text @21,615,230,32 lb="CurvedText" tab
+       text @47,623,194,16 t="CurvedText"
+      link #nav:/animated-text/decor-text @21,649,230,32 lb="DecorText" tab
+       text @47,657,194,16 t="DecorText"
+      link #nav:/animated-text/fit-text @21,683,230,32 lb="FitText" tab
+       text @47,691,194,16 t="FitText"
+    button #nav:group:buttons @21,717,230,32 lb="Buttons" tab
+     text @31,725,188,16 t="Buttons"
+     image @227,726,14,14 deco
+    generic #nav:group:buttons:wrap @21,751,230,0
+    button #nav:group:navigation @21,753,230,32 lb="Navigation" tab
+     text @31,761,188,16 t="Navigation"
+     image @227,762,14,14 deco
+    generic #nav:group:navigation:wrap @21,787,230,0
+    button #nav:group:overlays @21,789,230,32 lb="Menus & overlays" tab
+     text @31,797,188,16 t="Menus & overlays"
+     image @227,798,14,14 deco
+    generic #nav:group:overlays:wrap @21,823,230,0
+    button #nav:group:status @21,825,230,32 lb="Status & feedback" tab
+     text @31,833,188,16 t="Status & feedback"
+     image @227,834,14,14 deco
+    generic #nav:group:status:wrap @21,859,230,0
+    button #nav:group:text-fields @21,861,230,32 lb="Forms & text fields" tab
+     text @31,869,188,16 t="Forms & text fields"
+     image @227,870,14,14 deco
+    generic #nav:group:text-fields:wrap @21,895,230,0
+    button #nav:group:choices @21,897,230,32 lb="Choices" tab
+     text @31,905,188,16 t="Choices"
+     image @227,906,14,14 deco
+    generic #nav:group:choices:wrap @21,931,230,0
+    button #nav:group:dates @21,933,230,32 lb="Dates & time" tab
+     text @31,941,188,16 t="Dates & time"
+     image @227,942,14,14 deco
+    generic #nav:group:dates:wrap @21,967,230,0
+    button #nav:group:sliders @21,969,230,32 lb="Sliders & dials" tab
+     text @31,977,188,16 t="Sliders & dials"
+     image @227,978,14,14 deco
+    generic #nav:group:sliders:wrap @21,1003,230,0
+    button #nav:group:colour @21,1005,230,32 lb="Colour" tab
+     text @31,1013,188,16 t="Colour"
+     image @227,1014,14,14 deco
+    generic #nav:group:colour:wrap @21,1039,230,0
+    button #nav:group:lists @21,1041,230,32 lb="Lists & tables" tab
+     text @31,1049,188,16 t="Lists & tables"
+     image @227,1050,14,14 deco
+    generic #nav:group:lists:wrap @21,1075,230,0
+    button #nav:group:figures @21,1077,230,32 lb="Figures & meters" tab
+     text @31,1085,188,16 t="Figures & meters"
+     image @227,1086,14,14 deco
+    generic #nav:group:figures:wrap @21,1111,230,0
+    button #nav:group:charts @21,1113,230,32 lb="Charts" tab
+     text @31,1121,188,16 t="Charts"
+     image @227,1122,14,14 deco
+    generic #nav:group:charts:wrap @21,1147,230,0
+    button #nav:group:media @21,1149,230,32 lb="Media & files" tab
+     text @31,1157,188,16 t="Media & files"
+     image @227,1158,14,14 deco
+    generic #nav:group:media:wrap @21,1183,230,0
+    button #nav:group:people @21,1185,230,32 lb="People & social" tab
+     text @31,1193,188,16 t="People & social"
+     image @227,1194,14,14 deco
+    generic #nav:group:people:wrap @21,1219,230,0
+    button #nav:group:chat-ai @21,1221,230,32 lb="Chat & AI" tab
+     text @31,1229,188,16 t="Chat & AI"
+     image @227,1230,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1255,230,0
+    button #nav:group:developer @21,1257,230,32 lb="Developer tools" tab
+     text @31,1265,188,16 t="Developer tools"
+     image @227,1266,14,14 deco
+    generic #nav:group:developer:wrap @21,1291,230,0
+    button #nav:group:editors @21,1293,230,32 lb="Editors & maps" tab
+     text @31,1301,188,16 t="Editors & maps"
+     image @227,1302,14,14 deco
+    generic #nav:group:editors:wrap @21,1327,230,0
+    button #nav:group:commerce @21,1329,230,32 lb="Commerce" tab
+     text @31,1337,188,16 t="Commerce"
+     image @227,1338,14,14 deco
+    generic #nav:group:commerce:wrap @21,1363,230,0
+    button #nav:group:page-sections @21,1365,230,32 lb="Page sections" tab
+     text @31,1373,188,16 t="Page sections"
+     image @227,1374,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1399,230,0
+    button #nav:group:app-screens @21,1401,230,32 lb="App screens" tab
+     text @31,1409,188,16 t="App screens"
+     image @227,1410,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1435,230,0
+    button #nav:group:devices @21,1437,230,32 lb="Devices" tab
+     text @31,1445,188,16 t="Devices"
+     image @227,1446,14,14 deco
+    generic #nav:group:devices:wrap @21,1471,230,0
+    button #nav:group:scrolling @21,1473,230,32 lb="Scrolling" tab
+     text @31,1481,188,16 t="Scrolling"
+     image @227,1482,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1507,230,0
+    button #nav:group:motion @21,1509,230,32 lb="Motion & 3D" tab
+     text @31,1517,188,16 t="Motion & 3D"
+     image @227,1518,14,14 deco
+    generic #nav:group:motion:wrap @21,1543,230,0
+    button #nav:group:effects @21,1545,230,32 lb="Effects" tab
+     text @31,1553,188,16 t="Effects"
+     image @227,1554,14,14 deco
+    generic #nav:group:effects:wrap @21,1579,230,0
+    button #nav:group:engine @21,1581,230,32 lb="Engine" tab
+     text @31,1589,188,16 t="Engine"
+     image @227,1590,14,14 deco
+    generic #nav:group:engine:wrap @21,1615,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Animated text / CurvedText"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,518
+    generic #page-curved-text @280,68,800,502
+     generic @280,68,800,92
+      heading @280,68,800,34 t="CurvedText"
+      text @280,110,800,22 t="Text round a circle, over an arch or along a wave."
+      generic @280,140,800,20
+       generic @280,140,90.96,20
+        text @289,143,72.96,14 t="Animated text"
+       text @378.96,142,106.73,16 t="weft_kit::CurvedText"
+     generic #curved-basic @280,184,800,386
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Circle, arch, smile and wave"
+       text @301,229,758,18 t="The first one turns on the renderer's clock."
+      generic @301,259,758,212
+       generic @301,259,758,212
+        text #curved-circle @301,259,145,145 lb="MADE BY HAND · BUILT TO LAST · SINCE SPRING · "
+         generic #curved-circle:ring @297.83,255.83,151.33,151.33
+          generic #curved-circle:0 @346.45,383,23.48,21.29
+           text @350.45,384.44,15.47,18.4 t="M"
+          generic #curved-circle:1 @335.18,378.23,22.98,22.75
+           text @339.02,380.36,15.29,18.49 t="A"
+          generic #curved-circle:2 @325.21,372.27,23.96,23.86
+           text @328.79,374.95,16.81,18.5 t="D"
+          generic #curved-circle:3 @317.73,366.19,23.22,23.26
+           text @320.97,369.32,16.74,17.01 t="E"
+          generic #curved-circle:5 @308.41,355.13,23.31,23.19
+           text @311.03,358.74,18.08,15.96 t="B"
+          generic #curved-circle:6 @303.78,346.24,22.57,22.7
+           text @305.87,350.1,18.39,14.99 t="Y"
+          generic #curved-circle:8 @300.56,332.38,19.8,20.36
+           text @301.75,336.41,17.43,12.31 t="H"
+          generic #curved-circle:9 @300.99,322.81,17.01,17.47
+           text @301.5,326.81,16.01,9.47 t="A"
+          generic #curved-circle:10 @300.55,310.16,19.83,20.54
+           text @301.73,314.19,17.47,12.49 t="N"
+          generic #curved-circle:11 @302.38,298.62,21.91,22.14
+           text @304.21,302.56,18.24,14.28 t="D"
+          generic #curved-circle:13 @308.57,288.34,20.84,19.25
+           text @311.09,292.01,15.8,11.91 t="·"
+          generic #curved-circle:15 @314.76,276.07,23.73,23.71
+           text @317.84,279.34,17.55,17.17 t="B"
+          generic #curved-circle:16 @322.28,268.72,24.29,24.19
+           text @325.75,271.56,17.35,18.51 t="U"
+          generic #curved-circle:17 @331.81,266.03,18.61,20.53
+           text @335.52,268.49,11.2,15.62 t="I"
+          generic #curved-circle:18 @336.83,262.21,20.96,21.79
+           text @340.68,264.3,13.25,17.61 t="L"
+          generic #curved-circle:19 @345.92,259.46,20.56,20.85
+           text @349.91,261.02,12.59,17.72 t="T"
+          generic #curved-circle:21 @362.21,258.72,17.27,17.67
+           text @366.23,259.38,9.24,16.34 t="T"
+          generic #curved-circle:22 @371.61,258.44,20,19.14
+           text @375.64,259.45,11.94,17.14 t="O"
+          generic #curved-circle:24 @385.9,260.95,20.36,21.32
+           text @389.82,262.83,12.52,17.56 t="L"
+          generic #curved-circle:25 @393.26,264.11,23.57,23.4
+           text @396.98,266.52,16.11,18.58 t="A"
+          generic #curved-circle:26 @401.94,269.9,23.48,23.56
+           text @405.37,272.8,16.63,17.76 t="S"
+          generic #curved-circle:27 @409.09,276.71,23.73,23.7
+           text @412.14,280.01,17.62,17.1 t="T"
+          generic #curved-circle:29 @418.05,289.13,20.82,19.14
+           text @420.53,292.82,15.86,11.76 t="·"
+          generic #curved-circle:31 @423.04,299.46,21.53,21.2
+           text @424.85,303.4,17.91,13.33 t="S"
+          generic #curved-circle:32 @426.33,309.74,19.15,15.09
+           text @427.7,313.75,16.4,7.06 t="I"
+          generic #curved-circle:33 @427.9,315.71,18.62,19.41
+           text @428.78,319.74,16.87,11.35 t="N"
+          generic #curved-circle:34 @428.12,327.18,18.35,18.88
+           text @428.94,331.21,16.72,10.83 t="C"
+          generic #curved-circle:35 @425.53,336.98,20.28,19.46
+           text @426.96,340.98,17.41,11.45 t="E"
+          generic #curved-circle:37 @419.4,349.06,22.58,22.33
+           text @421.65,352.86,18.09,14.74 t="S"
+          generic #curved-circle:38 @413.89,357.1,23.36,23.22
+           text @416.62,360.65,17.89,16.12 t="P"
+          generic #curved-circle:39 @407.35,364.48,23.68,23.67
+           text @410.51,367.68,17.36,17.26 t="R"
+          generic #curved-circle:40 @403.76,371.11,19.69,20.52
+           text @407.19,374.01,12.83,14.72 t="I"
+          generic #curved-circle:41 @394.82,374.19,24.11,23.83
+           text @398.5,376.71,16.77,18.8 t="N"
+          generic #curved-circle:42 @385.41,379.98,22.7,22.28
+           text @389.32,381.9,14.89,18.45 t="G"
+          generic #curved-circle:44 @376.66,385.24,14.78,18.77
+           text @380.68,386.39,6.72,16.46 t="·"
+        text #curved-arch @486,296.44,218.74,70.12 lb="Summer reading list"
+         generic @486,296.44,218.74,70.12
+          generic #curved-arch:0 @487.45,328.79,36.17,36.38
+           text @491.38,332.64,28.31,28.68 t="S"
+          generic #curved-arch:1 @498.71,319.89,34.7,36.08
+           text @502.8,323.52,26.53,28.82 t="u"
+          generic #curved-arch:2 @510.55,309.12,38.63,39.06
+           text @514.76,312.43,30.21,32.44 t="m"
+          generic #curved-arch:3 @529.41,301.42,36.51,37.18
+           text @533.68,304.28,27.97,31.46 t="m"
+          generic #curved-arch:4 @549.51,298.32,27.52,33.29
+           text @553.76,300.76,19.03,28.41 t="e"
+          generic #curved-arch:5 @563.26,297.04,21.29,31.36
+           text @567.45,299.18,12.91,27.09 t="r"
+          generic #curved-arch:7 @578.92,296.2,18.33,29.89
+           text @583,297.92,10.18,26.45 t="r"
+          generic #curved-arch:8 @588.05,296.21,21.8,29.57
+           text @592.09,297.82,13.72,26.35 t="e"
+          generic #curved-arch:9 @599.67,296.29,24.12,31.37
+           text @603.83,298.28,15.8,27.38 t="a"
+          generic #curved-arch:10 @610.84,297.71,27.71,33.15
+           text @615.08,300.08,19.24,28.43 t="d"
+          generic #curved-arch:11 @623.21,300.95,21.77,31.78
+           text @627.48,303.58,13.24,26.53 t="i"
+          generic #curved-arch:12 @627.85,302.61,30.62,34.86
+           text @632.12,305.48,22.08,29.13 t="n"
+          generic #curved-arch:13 @639.17,307.81,32.71,35.78
+           text @643.41,310.99,24.23,29.42 t="g"
+          generic #curved-arch:15 @654.79,317.71,27.71,31.71
+           text @658.94,321.2,19.41,24.72 t="l"
+          generic #curved-arch:16 @659.13,321.18,28.4,31.46
+           text @663.23,324.78,20.2,24.26 t="i"
+          generic #curved-arch:17 @663.21,324.96,34.15,35.08
+           text @667.21,328.71,26.13,27.58 t="s"
+          generic #curved-arch:18 @671.7,333.45,31.68,31.63
+           text @675.59,337.34,23.91,23.84 t="t"
+        text #curved-smile @744.74,299.24,210.71,64.51 lb="thank you for coming"
+         generic @744.74,299.24,210.71,64.51
+          generic #curved-smile:0 @745.83,300.12,28.85,29.2
+           text @749.41,303.61,21.69,22.23 t="t"
+          generic #curved-smile:1 @751.4,304.65,32.16,32.94
+           text @755.12,307.97,24.71,26.31 t="h"
+          generic #curved-smile:2 @761.6,312.01,30.73,32.46
+           text @765.47,315.09,23,26.3 t="a"
+          generic #curved-smile:3 @771.91,318.18,30.3,32.55
+           text @775.89,320.99,22.34,26.92 t="n"
+          generic #curved-smile:4 @783.53,323.9,28.23,31.61
+           text @787.59,326.43,20.1,26.55 t="k"
+          generic #curved-smile:6 @800.07,330.15,26.33,30.54
+           text @804.18,332.24,18.09,26.35 t="y"
+          generic #curved-smile:7 @812.43,333.57,24.84,29.42
+           text @816.55,335.33,16.61,25.91 t="o"
+          generic #curved-smile:8 @825.54,336.13,22.78,27.92
+           text @829.62,337.53,14.61,25.12 t="u"
+          generic #curved-smile:10 @843.88,337.63,16.14,26.22
+           text @847.89,338.69,8.12,24.11 t="f"
+          generic #curved-smile:11 @850.68,336.35,22.46,27.73
+           text @854.76,337.71,14.31,25.01 t="o"
+          generic #curved-smile:12 @861.85,334.76,20.07,28.3
+           text @865.96,336.42,11.85,24.99 t="r"
+          generic #curved-smile:14 @873.27,330.38,26.12,30.45
+           text @877.39,332.45,17.88,26.3 t="c"
+          generic #curved-smile:15 @883.46,325.97,28.28,31.58
+           text @887.55,328.37,20.11,26.79 t="o"
+          generic #curved-smile:16 @893.71,317.85,35.19,35.18
+           text @897.71,320.62,27.19,29.65 t="m"
+          generic #curved-smile:17 @908.64,315.02,25.31,29
+           text @912.54,318.05,17.52,22.95 t="i"
+          generic #curved-smile:18 @912.53,308.02,31.82,32.94
+           text @916.33,311.23,24.23,26.53 t="n"
+          generic #curved-smile:19 @921.6,300.07,32.69,33.02
+           text @925.22,303.51,25.44,26.14 t="g"
+        text #curved-wave @301,428,335.94,43 lb="the tide comes in and goes out again"
+         generic @301,428,335.94,43
+          generic #curved-wave:0 @303.59,444.16,19.18,25.65
+           text @307.71,446.03,10.93,21.89 t="t"
+          generic #curved-wave:1 @310.82,445.89,22.09,25.46
+           text @314.92,447.45,13.89,22.35 t="h"
+          generic #curved-wave:2 @323.2,447.85,19,23.29
+           text @327.21,448.91,10.97,21.16 t="e"
+          generic #curved-wave:4 @337.04,446.29,17.39,24.76
+           text @341.14,447.83,9.19,21.68 t="t"
+          generic #curved-wave:5 @342.79,445.22,16.94,25.03
+           text @346.91,446.97,8.7,21.52 t="i"
+          generic #curved-wave:6 @346.96,442.25,24.55,27.21
+           text @351.08,444.26,16.31,23.2 t="d"
+          generic #curved-wave:7 @357.7,438.67,24.95,27.71
+           text @361.81,440.88,16.73,23.29 t="e"
+          generic #curved-wave:9 @372.82,433.45,24.91,27.73
+           text @376.93,435.69,16.7,23.26 t="c"
+          generic #curved-wave:10 @383.69,430.22,24.6,27.36
+           text @387.82,432.29,16.36,23.22 t="o"
+          generic #curved-wave:11 @395.74,427.39,27.68,26.69
+           text @399.85,429.04,19.46,23.4 t="m"
+          generic #curved-wave:12 @413.55,427.9,18.91,23.22
+           text @417.56,428.94,10.89,21.12 t="e"
+          generic #curved-wave:13 @423.11,427.6,20.32,24.84
+           text @427.2,429.04,12.15,21.97 t="s"
+          generic #curved-wave:15 @436.29,429.45,17.63,25.3
+           text @440.41,431.34,9.39,21.52 t="i"
+          generic #curved-wave:16 @440.59,430.48,24.76,27.45
+           text @444.71,432.57,16.52,23.26 t="n"
+          generic #curved-wave:18 @455.73,435.35,24.89,27.76
+           text @459.84,437.61,16.68,23.23 t="a"
+          generic #curved-wave:19 @466.23,438.99,25.24,27.78
+           text @470.34,441.19,17.02,23.39 t="n"
+          generic #curved-wave:20 @477.78,442.65,24.39,27.09
+           text @481.9,444.62,16.14,23.15 t="d"
+          generic #curved-wave:22 @495.04,446.7,21.43,24.78
+           text @499.12,448.09,13.27,22 t="g"
+          generic #curved-wave:23 @506.98,447.62,19.76,23.65
+           text @511.02,448.76,11.69,21.37 t="o"
+          generic #curved-wave:24 @516.64,445.55,22.06,25.67
+           text @520.75,447.17,13.84,22.42 t="e"
+          generic #curved-wave:25 @526.39,442.83,23.08,26.75
+           text @530.51,444.8,14.84,22.81 t="s"
+          generic #curved-wave:27 @540.2,437.66,25.37,27.89
+           text @544.31,439.9,17.15,23.41 t="o"
+          generic #curved-wave:28 @551.15,433.83,25.47,27.94
+           text @555.25,436.07,17.25,23.44 t="u"
+          generic #curved-wave:29 @562.3,431.82,20.53,26.22
+           text @566.42,433.96,12.3,21.94 t="t"
+          generic #curved-wave:31 @574.11,428.38,22.68,26.28
+           text @578.23,430.18,14.44,22.68 t="a"
+          generic #curved-wave:32 @585.59,427.52,21.3,24.68
+           text @589.67,428.89,13.15,21.95 t="g"
+          generic #curved-wave:33 @597.45,427.72,19.18,23.67
+           text @601.49,428.87,11.11,21.37 t="a"
+          generic #curved-wave:34 @606.82,427.97,15.49,24.41
+           text @610.92,429.46,7.3,21.42 t="i"
+          generic #curved-wave:35 @610.77,428.3,23.33,26.41
+           text @614.89,430.1,15.09,22.81 t="n"
+      generic @301,483,758,18
+       generic @301,483,758,18
+        text @301,483,7.31,18 t="•"
+        text @316.31,483,742.69,18 t="Under reduced motion the circle holds still."
+      generic #curved-basic:code @301,513,758,36
+       button #curved-basic:code:header @301,513,758,36 lb="Code" tab
+        image #curved-basic:code:header:chevron @313,524,14,14 deco
+        text @335,523,712,16 t="Code"
+       generic #curved-basic:code:wrap @301,549,758,0

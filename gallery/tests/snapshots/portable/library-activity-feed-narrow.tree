@@ -1,0 +1,107 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Lists & tables / ActivityFeed"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,660 hov
+    generic #page-activity-feed @20,68,420,644 hov
+     generic @20,68,420,92
+      heading @20,68,420,34 t="ActivityFeed"
+      text @20,110,420,22 t="Who did what, under the days."
+      generic @20,140,420,20
+       generic @20,140,87.54,20
+        text @29,143,69.54,14 t="Lists & tables"
+       text @115.54,142,111.19,16 t="weft_kit::ActivityFeed"
+     generic #sf-feed @20,184,420,528 hov
+      generic @41,205,378,42
+       heading @41,205,378,22 t="Who did what"
+       text @41,229,378,18 t="Grouped by day; a new entry slips in and the rest make room."
+      generic @41,259,378,384 hov
+       generic @41,259,378,384 hov
+        list #feed @41,259,378,314 lb="Activity" hov
+         generic #feed:day:Today @41,259,378,28
+          heading @41,259,378,16 t="Today"
+         listitem #feed:new-0 @41,287,378,44
+          generic @41,287,28,44
+           image @41,287,28,28 lb="Priya Raman"
+            generic @41,287,28,28
+             text @47.86,294,14.27,14 t="PR"
+           generic @54.5,319,1,12
+          generic @81,287,338,44
+           generic @81,287,338,28
+            text @81,287,78.32,18 t="Priya Raman"
+            text @163.32,287,40.77,18 t="closed"
+            link #feed:new-0:what @208.09,287,37.4,18 lb="a task" t="a task" tab
+            text @253.49,288,21.9,16 t="now"
+         listitem #feed:a @41,331,378,82 hov
+          generic @41,331,28,82
+           image @41,331,28,28 lb="Nora Lindqvist"
+            generic @41,331,28,28
+             text @47.71,338,14.57,14 t="NL"
+           generic @54.5,363,1,50
+          generic @81,331,338,82
+           generic @81,331,338,28
+            text @81,331,91.26,18 t="Nora Lindqvist"
+            text @176.26,331,92.05,18 t="commented on"
+            link #feed:a:what @272.31,331,78.89,18 lb="Pricing page" t="Pricing page" tab
+            text @359.2,332,28.29,16 t="09:41"
+           generic @81,363,338,34
+            text @93,371,314,18 t="Can we show the yearly price first?"
+         listitem #feed:b @41,413,378,44
+          generic @41,413,28,44
+           image @41,413,28,28 lb="Marco Bianchi"
+            generic @41,413,28,28
+             text @46.3,420,17.4,14 t="MB"
+          generic @81,413,338,44
+           generic @81,413,338,28
+            text @81,413,89.42,18 t="Marco Bianchi"
+            text @174.42,413,49.16,18 t="shipped"
+            link #feed:b:what @227.58,413,85.41,18 lb="Faster search" t="Faster search" tab
+            text @320.99,414,27.91,16 t="08:15"
+         generic #feed:day:Yesterday @41,457,378,28
+          heading @41,457,378,16 t="Yesterday"
+         listitem #feed:c @41,485,378,44
+          generic @41,485,28,44
+           image @41,485,28,28 lb="Hana Sato"
+            generic @41,485,28,28
+             text @47.32,492,15.36,14 t="HS"
+           generic @54.5,517,1,12
+          generic @81,485,338,44
+           generic @81,485,338,28
+            text @81,485,64.15,18 t="Hana Sato"
+            text @149.15,485,37.31,18 t="joined"
+            link #feed:c:what @190.46,485,108.62,18 lb="the Design space" t="the Design space" tab
+            text @307.08,486,27.15,16 t="17:02"
+         listitem #feed:d @41,529,378,44
+          generic @41,529,28,44
+           image @41,529,28,28 lb="Sam Okafor"
+            generic @41,529,28,28
+             text @47.2,536,15.61,14 t="SO"
+          generic @81,529,338,44
+           generic @81,529,338,28
+            text @81,529,73.58,18 t="Sam Okafor"
+            text @158.58,529,57.52,18 t="uploaded"
+            link #feed:d:what @220.09,529,60.56,18 lb="Q4 report" t="Q4 report" tab
+            text @288.65,530,25.85,16 t="11:30"
+        generic @41,585,378,28
+         button #feed-add @41,585,140.04,28 lb="Something happens" tab
+          text @49,591,124.04,16 t="Something happens"
+        text #activity-feed-note @41,625,378,18 t="A task was closed"
+      generic #sf-feed:code @41,655,378,36
+       button #sf-feed:code:header @41,655,378,36 lb="Code" tab
+        image #sf-feed:code:header:chevron @53,666,14,14 deco
+        text @75,665,332,16 t="Code"
+       generic #sf-feed:code:wrap @41,691,378,0

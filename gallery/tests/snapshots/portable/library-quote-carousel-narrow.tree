@@ -1,0 +1,82 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Page sections / QuoteCarousel"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,498 hov
+    generic #page-quote-carousel @20,68,420,482
+     generic @20,68,420,92
+      heading @20,68,420,34 t="QuoteCarousel"
+      text @20,110,420,22 t="One large quote at a time, chosen by face."
+      generic @20,140,420,20
+       generic @20,140,91.9,20
+        text @29,143,73.9,14 t="Page sections"
+       text @119.9,142,124.1,16 t="weft_kit::QuoteCarousel"
+     generic #sf-carousel @20,184,420,366
+      generic @41,205,378,60
+       heading @41,205,378,22 t="One at a time"
+       text @41,229,378,36 t="Faces under the quote choose whose words are shown; arrows step."
+      generic @41,277,378,204
+       generic @41,277,378,204
+        group #quotes @41,277,378,174 lb="What people say"
+         generic @41,277,378,120
+          generic #quotes:quote:1 @41,277,378,120
+           generic @186,277,88,16
+            generic @186,277,88,16
+             image @186,277,16,16 deco trim_end=1 trim_start=0
+             image @204,277,16,16 deco trim_end=1 trim_start=0
+             image @222,277,16,16 deco trim_end=1 trim_start=0
+             image @240,277,16,16 deco trim_end=1 trim_start=0
+             image @258,277,16,16 deco trim_end=1 trim_start=0
+            generic @186,277,90,16
+             generic @186,277,90,16
+              image @186,277,16,16 deco trim_end=1 trim_start=0
+              image @204,277,16,16 deco trim_end=1 trim_start=0
+              image @222,277,16,16 deco trim_end=1 trim_start=0
+              image @240,277,16,16 deco trim_end=1 trim_start=0
+              image @258,277,16,16 deco trim_end=1 trim_start=0
+           text @58.38,305,343.25,46 t="The first tool our support team learned without a training session."
+           generic @169.52,363,120.96,34
+            text @193.21,363,73.58,18 t="Sam Okafor"
+            text @169.52,381,120.96,16 t="Support lead, Fieldnote"
+         generic @112,413,236,38
+          button #quotes:previous @112,418,28,28 lb="Previous quote" tab
+           image @119,425,14,14 deco
+          generic @148,413,164,38
+           tab #quotes:face:0 @148,413,38,38 lb="Nora Lindqvist" tab
+            image @153,418,28,28 lb="Nora Lindqvist"
+             generic @153,418,28,28
+              text @159.71,425,14.57,14 t="NL"
+           tab #quotes:face:1 @190,413,38,38 lb="Sam Okafor" tab
+            image @195,418,28,28 lb="Sam Okafor"
+             generic @195,418,28,28
+              text @201.2,425,15.61,14 t="SO"
+           tab #quotes:face:2 @232,413,38,38 lb="Priya Raman" tab
+            image @237,418,28,28 lb="Priya Raman"
+             generic @237,418,28,28
+              text @243.86,425,14.27,14 t="PR"
+           tab #quotes:face:3 @274,413,38,38 lb="Marco Bianchi" tab
+            image @279,418,28,28 lb="Marco Bianchi"
+             generic @279,418,28,28
+              text @284.3,425,17.4,14 t="MB"
+          button #quotes:next @320,418,28,28 lb="Next quote" tab
+           image @327,425,14,14 deco
+        text #quote-carousel-note @41,463,378,18 t="Showing quote 2"
+      generic #sf-carousel:code @41,493,378,36
+       button #sf-carousel:code:header @41,493,378,36 lb="Code" tab
+        image #sf-carousel:code:header:chevron @53,504,14,14 deco
+        text @75,503,332,16 t="Code"
+       generic #sf-carousel:code:wrap @41,529,378,0

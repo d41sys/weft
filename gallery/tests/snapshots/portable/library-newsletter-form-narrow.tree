@@ -1,0 +1,56 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Page sections / NewsletterForm"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,528 hov
+    generic #page-newsletter-form @20,68,420,512 hov
+     generic @20,68,420,92
+      heading @20,68,420,34 t="NewsletterForm"
+      text @20,110,420,22 t="An address field that signs up and says so."
+      generic @20,140,420,20
+       generic @20,140,91.9,20
+        text @29,143,73.9,14 t="Page sections"
+       text @119.9,142,129.34,16 t="weft_kit::NewsletterForm"
+     generic #sf-signup @20,184,420,396 hov
+      generic @41,205,378,60
+       heading @41,205,378,22 t="Sign up"
+       text @41,229,378,36 t="A refusal shakes and says why; success takes the field's place."
+      generic @41,277,378,234 hov
+       generic @41,277,378,234 hov
+        region #letter @41,277,378,234 lb="The monthly letter" hov
+         generic @74,310,312,48
+          heading @74,310,312,26 t="The monthly letter"
+          text @74,340,312,18 t="One message a month. Leave at any time."
+         generic @74,374,312,104 hov
+          generic #letter:false @74,374,312,104 hov
+           generic @74,374,312,80 hov
+            generic @74,374,312,36
+             generic #letter:email @74,374,312,36
+              generic #letter:email:leading @78,378,28,28
+               image @85,385,14,14 deco
+              generic #letter:email:body @108,375,266,34
+               textbox #letter:email:input @108,375,266,34 lb="Email address" v="" ph="you@example.org" tab sc=0,0,0,0 end
+            button #letter:send @182.58,418,94.84,36 lb="Subscribe" hov tab
+             generic #letter:send:words @198.58,428,62.84,16 hov
+              text @198.58,428,62.84,16 t="Subscribe" hov
+           generic #letter:refused @74,462,312,16
+            text @74,462,312,16 t="That address is not complete"
+      generic #sf-signup:code @41,523,378,36
+       button #sf-signup:code:header @41,523,378,36 lb="Code" tab
+        image #sf-signup:code:header:chevron @53,534,14,14 deco
+        text @75,533,332,16 t="Code"
+       generic #sf-signup:code:wrap @41,559,378,0

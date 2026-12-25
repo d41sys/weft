@@ -1,0 +1,41 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Page sections / AnnouncementBar"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,334
+    generic #page-announcement-bar @20,68,420,318
+     generic @20,68,420,92
+      heading @20,68,420,34 t="AnnouncementBar"
+      text @20,110,420,22 t="A slim bar of news with a link and a close press."
+      generic @20,140,420,20
+       generic @20,140,91.9,20
+        text @29,143,73.9,14 t="Page sections"
+       text @119.9,142,143.08,16 t="weft_kit::AnnouncementBar"
+     generic #sf-bar @20,184,420,202
+      generic @41,205,378,42
+       heading @41,205,378,22 t="News over a page"
+       text @41,229,378,18 t="One item at a time, a link and a press that puts it away."
+      generic @41,259,378,58
+       generic @41,259,378,58
+        button #bar-back @41,259,378,28 lb="Show the bar again" tab
+         text @170.29,265,119.41,16 t="Show the bar again"
+        text #announcement-bar-note @41,299,378,18 t="Dismissed"
+      generic #sf-bar:code @41,329,378,36
+       button #sf-bar:code:header @41,329,378,36 lb="Code" tab
+        image #sf-bar:code:header:chevron @53,340,14,14 deco
+        text @75,339,332,16 t="Code"
+       generic #sf-bar:code:wrap @41,365,378,0
