@@ -3,14 +3,13 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, el, icon, row};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, el, icon, row, text};
 
-use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Action, Inset, Press, Pressing, held_surface, hover_surface, pressable, quick, slip_spring,
+    Action, Inset, Press, Pressing, held_surface, hover_surface, ink_on_fill, pressable, quick,
+    slip_spring, solid_danger_fill,
 };
-use crate::tag::Tag;
 
 /// The share of a tile its picture fills.
 const GLYPH: f32 = 0.45;
@@ -153,14 +152,28 @@ impl<S: 'static> Dock<S> {
 
             if let Some(badge) = item.badge {
                 // Over the tile's corner, out by the dock's padding: up to the dock's line and
-                // the next tile's edge, never over them.
+                // the next tile's edge, never over them. It is as large as the tile leaves room
+                // for beside the picture.
+                let side = (self.tile_size * 0.4).clamp(14.0, 18.0);
+                let fill = solid_danger_fill(t);
                 tile = tile.child(
-                    Tag::new(badge)
-                        .tone(Tone::Danger)
-                        .build(cx)
+                    row()
                         .absolute()
                         .top(-nest.pad(1.0))
-                        .end(-nest.pad(1.0)),
+                        .end(-nest.pad(1.0))
+                        .h(side)
+                        .min_w(side)
+                        .pad_xy((side * 0.25).round(), 0.0)
+                        .center()
+                        .radius(t.radii.pill)
+                        .fill(fill)
+                        .child(
+                            text(badge)
+                                .font_size(side * 0.65)
+                                .weight(t.text.weight.semibold)
+                                .color(ink_on_fill(fill))
+                                .wrap(false),
+                        ),
                 );
             }
 

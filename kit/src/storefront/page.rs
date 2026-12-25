@@ -1433,6 +1433,7 @@ impl<S: 'static> OnboardingChecklist<S> {
                     ),
             );
         let side = 22.0;
+        let done_fill = crate::look::solid_success_fill(t);
         for item in self.items {
             let k = format!("{key}:{}", item.id);
             let open = item.id == self.open;
@@ -1443,14 +1444,14 @@ impl<S: 'static> OnboardingChecklist<S> {
                 .center()
                 .radius(side / 2.0)
                 .fill(if item.done {
-                    c.success
+                    done_fill
                 } else {
-                    c.success.with_alpha(0.0)
+                    done_fill.with_alpha(0.0)
                 })
                 .border(
                     1.5,
                     if item.done {
-                        c.success
+                        done_fill
                     } else {
                         crate::look::mark_border(t)
                     },
@@ -1461,7 +1462,7 @@ impl<S: 'static> OnboardingChecklist<S> {
                     t,
                     format!("{k}:check"),
                     13.0,
-                    crate::look::ink_on_fill(c.success),
+                    crate::look::ink_on_fill(done_fill),
                 ));
             }
             let ink = if item.done {

@@ -228,8 +228,8 @@ generic @0,0,1100,900 hov
        heading @301,205,758,22 t="Sixteen weeks"
        text @301,229,758,18 t="A column per week, a row per day, each cell's shade its count against the busiest day."
       generic @301,259,758,123 hov
-       image #contribution-calendar-demo @301,259,758,123 lb="Commit activity" hov
-        generic @301,259,758,102 sc=0,0,0,0 end
+       image #contribution-calendar-demo @301,259,237,123 lb="Commit activity"
+        generic @301,259,237,102 sc=0,0,0,0 end
          generic @301,259,237,102
           generic @301,259,12,102
            generic @301,259,12,12
@@ -359,15 +359,15 @@ generic @0,0,1100,900 hov
            generic @526,319,12,12
            generic @526,334,12,12
            generic @526,349,12,12
-        generic @301,369,758,13
-         generic @301,375.5,629.39,0
-         text @934.39,369,23.93,13 t="Less"
-         generic @962.32,370.5,10,10
-         generic @976.32,370.5,10,10
-         generic @990.32,370.5,10,10
-         generic @1004.32,370.5,10,10
-         generic @1018.32,370.5,10,10
-         text @1032.32,369,26.68,13 t="More"
+        generic @301,369,237,13
+         generic @301,375.5,108.39,0
+         text @413.39,369,23.93,13 t="Less"
+         generic @441.32,370.5,10,10
+         generic @455.32,370.5,10,10
+         generic @469.32,370.5,10,10
+         generic @483.32,370.5,10,10
+         generic @497.32,370.5,10,10
+         text @511.32,369,26.68,13 t="More"
       generic #contribution-calendar-basic:code @301,394,758,36
        button #contribution-calendar-basic:code:header @301,394,758,36 lb="Code" tab
         image #contribution-calendar-basic:code:header:chevron @313,405,14,14 deco

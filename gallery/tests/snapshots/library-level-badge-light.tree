@@ -374,7 +374,7 @@ generic @0,0,1100,900 hov
          image @509,239,64,64 deco trim_end=1 trim_start=0
          image #level-1000:progress @509,239,64,64 deco trim_end=1 trim_start=0
          generic @509,239,64,64
-          text @519.77,261.5,42.46,19 t="1000"
+          text @522.33,262.5,37.35,17 t="1000"
       generic #levels:code @301,315,758,36 hov
        button #levels:code:header @301,315,758,36 lb="Code" hov tab
         image #levels:code:header:chevron @313,326,14,14 deco

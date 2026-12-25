@@ -3,8 +3,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Key, Live, Path, Point, Rect, Role, col, el, path, row,
-    text,
+    Act, Align, Builtin, Color, Cx, El, Key, Live, Path, Point, Rect, Role, TextAlign, col, el,
+    path, row, text,
 };
 
 use crate::button::{ButtonSize, IconButton};
@@ -173,6 +173,11 @@ impl<S: 'static> MascotPanel<S> {
                 .key(format!("{key}:message"))
                 .live(Live::Polite)
                 .font_size(t.text.sm.size)
+                .text_align(if centered {
+                    TextAlign::Center
+                } else {
+                    TextAlign::Start
+                })
                 .color(c.text_body),
         );
         let inline_actions = matches!(

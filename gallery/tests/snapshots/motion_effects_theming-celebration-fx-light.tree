@@ -211,7 +211,7 @@ generic @0,0,1100,900
          generic @301,259,758,240
           generic @597.13,351,165.74,56
            heading @597.13,351,165.74,34 t="You shipped it"
-           text @597.13,389,165.74,18 t="Press Replay for a burst."
+           text @606.24,389,147.52,18 t="Press Replay for a burst."
          generic @301,259,758,240
           generic @680,259,0,0
            generic @346.99,379.93,6.91,6.01
@@ -376,7 +376,7 @@ generic @0,0,1100,900
          generic @301,721,758,240
           generic @603.28,813,153.44,56
            heading @603.28,813,153.44,34 t="Launch night"
-           text @603.28,851,153.44,18 t="Press Replay for a show."
+           text @606.63,851,146.73,18 t="Press Replay for a show."
          generic @301,721,758,240
           generic @680,721,0,0
            generic @487.68,819.11,4,4

@@ -3,15 +3,16 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, icon, row, text, text_field};
+use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, icon, row, text, text_field};
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::disclosure::{Disclosure, DisclosureSize};
 use crate::divider::Divider;
-use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Action, Handler, disclosure_body};
+use crate::input_shell::InputSize;
+use crate::look::{Action, Handler, Inset, disclosure_body};
+use crate::pickers::search_line;
 use crate::search::fuzzy_match;
 use crate::status_indicator::{StatusIndicator, StatusSize};
 
@@ -142,7 +143,6 @@ impl<S: 'static> Inspector<S> {
             .iter()
             .any(|sec| sec.rows.iter().any(|r| r.modified));
         let filter_key = format!("{}:filter", self.key);
-        let filter_focused = cx.is_focused(&filter_key);
 
         let mut header = row()
             .w_full()
@@ -180,26 +180,15 @@ impl<S: 'static> Inspector<S> {
         let mut filter_input = text_field(filter_key)
             .label("Filter properties")
             .value(&self.filter)
-            .placeholder("Filter knobs…")
-            .grow(1.0)
-            .h_full()
-            .align(Align::Center)
-            .font_size(t.text.xs.size)
-            .color(c.text_strong)
-            .focus_ring(Color::TRANSPARENT);
+            .placeholder("Filter knobs…");
         if let Some(on_filter) = self.on_filter {
             filter_input = filter_input.on_change(move |s, a, q| on_filter(s, a, q.to_string()));
         }
 
-        let filter_row = row().w_full().align(Align::Center).pad(t.spacing.s2).child(
-            InputShell::new()
-                .size(InputSize::Small)
-                .focused(filter_focused)
-                .leading_icon(Builtin::Search)
-                .child(filter_input)
-                .build(cx)
-                .w_full(),
-        );
+        let filter_row = search_line(cx, self.key.as_str(), filter_input)
+            .w_full()
+            // The glass in line with the picture of the title over it.
+            .pad_xy(10.0 - InputSize::Small.picture_margin(t), Inset::GAP);
 
         let mut body = col().w_full();
         let filtering = !self.filter.trim().is_empty();
@@ -224,7 +213,9 @@ impl<S: 'static> Inspector<S> {
                 let id = sec.id.clone();
                 sec_head = sec_head.on_press(move |s, a| f(s, a, id.clone()));
             }
-            body = body.child(sec_head.build(cx));
+            // A band of the panel, its chevron in line with the title over it and the rows
+            // under it.
+            body = body.child(sec_head.build(cx).min_h(30.0).pad_xy(10.0, 0.0).radius(0.0));
 
             let sec_key = format!("{}:sec:{}", self.key, sec.id);
             let mut rows_col = col().w_full().gap(6.0).pad_edges(weft::Edges {

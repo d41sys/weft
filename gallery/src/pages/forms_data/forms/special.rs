@@ -3,7 +3,7 @@
 
 use std::rc::Rc;
 
-use weft::{Cx, El, FileChoice, Mods, OpenOptions};
+use weft::{Cx, El, FileChoice, Mods, OpenOptions, row};
 use weft_kit::{
     AlignPos, AlignmentMatrix, FileDropzone, FileDropzoneLabels, PasswordStrength, ShortcutChord,
     ShortcutRecorder, ShortcutRecorderModel, SignatureModel, SignaturePad, SortableItem,
@@ -146,7 +146,7 @@ let score = StrengthScore::evaluate(&s.password); // label() and tone() for your
                         .into_iter()
                         .map(|p| {
                             demos(cx).children([
-                                Tag::new(p).build(cx),
+                                row().w(150.0).child(Tag::new(p).build(cx)),
                                 PasswordStrength::new(p).show_rules(false).build(cx).w(280.0),
                             ])
                         }),

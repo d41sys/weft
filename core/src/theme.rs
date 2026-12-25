@@ -696,7 +696,8 @@ fn shared_motion() -> Motion {
         slow: 0.35,
         tooltip_delay: 0.5,
         submenu_delay: 0.2,
-        spring_gentle: spring(170.0, 26.0),
+        // Critically damped: half way in 84 ms and nine tenths in 195 ms.
+        spring_gentle: spring(400.0, 40.0),
         spring_snappy: spring(320.0, 28.0),
         spring_bouncy: spring(260.0, 14.0),
     }

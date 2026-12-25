@@ -425,11 +425,10 @@ generic @0,0,1100,900
             text @393.47,288,32.24,16 t="Warn"
            button #log-viewer-demo:lvl:err @437.71,282,46.86,28 lb="Filter Error" ck=false tab
             text @445.71,288,30.86,16 t="Error"
-          generic @492.57,280,533.03,32
-           generic @496.57,284,24,24
+          generic #log-viewer-demo:search-box @492.57,280,533.03,32
+           generic #log-viewer-demo:search-icon @496.57,284,24,24
             image @501.57,289,14,14 deco
-           generic @522.57,281,493.03,30
-            textbox #log-viewer-demo:search @522.57,281,493.03,30 lb="Filter logs" v="retry" ph="Search logs…" sel=[5,5] caret=5 foc tab sc=0,0,0,0 end
+           textbox #log-viewer-demo:search @522.57,284,499.03,24 lb="Filter logs" v="retry" ph="Search logs…" sel=[5,5] caret=5 foc tab sc=0,0,0,0 end
           text @1033.6,289.5,20.4,13 t="1/7"
          generic @302,314,756,1
          generic @302,315,756,240 sc=0,0,0,0 end
