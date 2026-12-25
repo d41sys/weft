@@ -49,13 +49,13 @@ pub struct Fades {
 
 impl Fades {
     /// The level of the word at `index`: 0 for the whole colour, else 1 to `RAMP`.
-    fn level(&self, index: usize) -> u8 {
+    fn level(&self, index: usize) -> u16 {
         let at = self.arrivals.partition_point(|&(from, _)| from <= index);
         let Some(&(_, step)) = at.checked_sub(1).and_then(|k| self.arrivals.get(k)) else {
             return 0;
         };
         let k = self.now.saturating_sub(step);
-        if k >= RAMP { 0 } else { k as u8 + 1 }
+        if k >= RAMP { 0 } else { k as u16 + 1 }
     }
 
     /// A signature of what is faint, for the version of the block's elements.
@@ -265,7 +265,7 @@ pub fn apply(b: &Block, fades: &Fades) -> Block {
     b
 }
 
-fn piece(r: &Run, at: std::ops::Range<usize>, level: u8) -> Run {
+fn piece(r: &Run, at: std::ops::Range<usize>, level: u16) -> Run {
     Run {
         text: r.text[at].to_string(),
         flags: (r.flags & !FADE) | (level << FADE_SHIFT),
@@ -278,7 +278,7 @@ mod tests {
     use super::*;
     use crate::block::{BOLD, ITALIC};
 
-    fn para(text: &str, flags: u8) -> Block {
+    fn para(text: &str, flags: u16) -> Block {
         Block::Para(vec![Run {
             text: text.to_string(),
             flags,
