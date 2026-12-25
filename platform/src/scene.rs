@@ -831,6 +831,10 @@ struct Win {
     /// scene was told of a context click, and the release that follows is not a release of the
     /// primary button.
     secondary: bool,
+    /// The pointer is over the window, at `pointer`.
+    hovered: bool,
+    /// Whether the system moves the window from a press in its title bar (`sync_moving`).
+    system_moves: bool,
     /// The fingers on a touch screen, which two of make a pinch and a rotation.
     #[cfg(not(mobile))]
     touches: Touches,
@@ -1404,6 +1408,7 @@ impl Win {
         self.sync_a11y();
         self.sync_wake();
         self.sync_chrome();
+        self.sync_moving();
     }
 
     /// A finger did something: the scene hears what a mouse would have done (see `touch`).
@@ -1610,6 +1615,37 @@ impl Win {
             self.after_input();
         }
         true
+    }
+
+    /// Whether the pointer is on the system's title bar over a full-size content: the one place
+    /// where the system would move the window from a press on what the scene drew.
+    fn in_title_band(&self) -> bool {
+        cfg!(target_os = "macos")
+            && self.hovered
+            && self.options.title_bar.is_full_size()
+            && self.pointer.y <= chrome_sys::inset(&self.surf.window, &self.options).height
+    }
+
+    /// On its title bar, lets the system move the window only while the pointer is over the
+    /// scene's own (`El::titlebar`): a press on a tab or a button drawn there is that element's,
+    /// and the window stays where it is. The system may act on a press before the scene hears of
+    /// it, so this is kept true ahead of one: as the pointer moves, and as a frame changes what
+    /// is under it. Everywhere else the window is left movable, since the system does not bring
+    /// back an unmovable one when a display goes away.
+    fn sync_moving(&mut self) {
+        let on = !self.in_title_band() || self.scene.borrow_mut().drag_region_at(self.pointer);
+        // A tab dragged along the bar is not to hand the window over on the way.
+        if on && !self.system_moves && chrome_sys::button_held() {
+            return;
+        }
+        self.let_system_move(on);
+    }
+
+    fn let_system_move(&mut self, on: bool) {
+        if on != self.system_moves {
+            self.system_moves = on;
+            chrome_sys::set_movable(&self.surf.window, on);
+        }
     }
 
     /// How many presses in a row this one is.
@@ -1861,6 +1897,8 @@ impl Host {
             released: false,
             last_click: None,
             secondary: false,
+            hovered: false,
+            system_moves: true,
             #[cfg(not(mobile))]
             touches: Touches::default(),
             #[cfg(mobile)]
@@ -2672,11 +2710,18 @@ impl ApplicationHandler<HostEvent> for Host {
             WindowEvent::CursorMoved { position, .. } => {
                 win.pointer =
                     Point::new(position.x as f32 / win.scale, position.y as f32 / win.scale);
+                // While a button is held the moves go on outside the window.
+                let (w, h) = win.surf.size();
+                win.hovered = (0.0..=f64::from(w)).contains(&position.x)
+                    && (0.0..=f64::from(h)).contains(&position.y);
                 win.scene.borrow_mut().pointer_move(win.pointer);
+                win.sync_moving();
                 win.after_person();
             }
             WindowEvent::CursorLeft { .. } => {
+                win.hovered = false;
                 win.scene.borrow_mut().pointer_leave();
+                win.sync_moving();
                 win.after_person();
             }
             WindowEvent::MouseInput {
@@ -2699,6 +2744,7 @@ impl ApplicationHandler<HostEvent> for Host {
                             win.secondary = true;
                         } else if titlebar {
                             // The system moves the window, and the release never comes.
+                            win.let_system_move(true);
                             if win.surf.window.drag_window().is_ok() {
                                 return;
                             }
@@ -2711,6 +2757,7 @@ impl ApplicationHandler<HostEvent> for Host {
                     ElementState::Released if std::mem::take(&mut win.secondary) => {}
                     ElementState::Released => win.scene.borrow_mut().pointer_up(win.pointer),
                 }
+                win.sync_moving();
                 win.after_person();
             }
             WindowEvent::MouseInput {

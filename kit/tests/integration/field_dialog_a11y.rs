@@ -358,6 +358,39 @@ fn titlebar_without_subtitle_omits_description() {
     assert!(bar.get("description").is_none());
 }
 
+#[test]
+fn titlebar_moves_the_window_only_where_it_is_the_windows_own() {
+    use weft::script::{Options, run};
+    let app = |full_size: bool| {
+        let view = |_: &TitlebarUi, cx: &Cx| {
+            WindowTitlebar::new("win-bar", "Weft Studio")
+                .trailing(el().key("tool").size(32.0, 32.0).on_press(|_| {}))
+                .build(cx)
+        };
+        let mut rt = Runtime::new(
+            TitlebarUi { subtitle: None },
+            view,
+            (640.0, 120.0),
+            1.0,
+            false,
+        );
+        if full_size {
+            rt.set_window_options(weft::WindowOptions::default().full_size_content());
+        }
+        rt
+    };
+    let check = |mut rt: Runtime<TitlebarUi>, script: &str| {
+        run(&mut rt, script, &Options::new("titlebar", ".")).unwrap();
+    };
+    // The free bar and the title move the window, down to its last px; a control on it does not.
+    check(
+        app(true),
+        "expect-titlebar 400 40 yes\nexpect-titlebar 110 22 yes\nexpect-titlebar 620 22 no\n",
+    );
+    // In a window with a title bar of the system's, that one moves it.
+    check(app(false), "expect-titlebar 400 22 no\n");
+}
+
 // ---- Idle 0 Hz settle ----
 
 #[test]

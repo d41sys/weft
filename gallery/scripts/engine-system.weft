@@ -110,14 +110,26 @@ dock "New Note"
 settle
 expect dock-note text = "Dock menu: New Note chosen"
 
-# The title bar of the window the app draws moves the window, and a double click zooms it. The
-# buttons in the sidebar are not the title bar's: a press on them goes to the window as a press.
-expect-titlebar 540 2229 yes
-expect-titlebar 310 2229 no
+# The title bar of the window the app draws moves the window, and a double click zooms it, also
+# in the room of the window's buttons. What is below it does not.
+expect-titlebar 720 2227 yes
+expect-titlebar 310 2227 yes
 expect-titlebar 540 2316 no
-titlebar-drag 540 2229
+# A tab on it is not the title bar's: a press opens the tab, and a drag puts it at another place.
+expect-titlebar 480 2227 no
+a11y on
+press-at 550 2227
+settle
+expect-a11y chrome-tabs:Photos states contains selected
+drag 480 2227 625 2227
+settle
+expect chrome-tabs:Notes x > 570
+expect chrome-tabs:Photos x < 460
+expect-a11y chrome-tabs:Photos states contains selected
+a11y off
+titlebar-drag 720 2227
 expect-mode zoomed off
-titlebar-double-click 540 2229
+titlebar-double-click 720 2227
 settle
 expect-mode zoomed on
 expect window-state text = "Window: zoomed"

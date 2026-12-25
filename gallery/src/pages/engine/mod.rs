@@ -132,8 +132,9 @@ pub struct State {
     pub dock_note: String,
     /// Accessibility: the controls, the field and the announcements on the demo page.
     pub a11y: accessibility::Accessibility,
-    /// Files: the chrome window.
+    /// Files: the chrome window, and what its preview on the page keeps.
     pub chrome: weft::Window<chrome::Chrome>,
+    pub chrome_preview: chrome::Chrome,
     /// Captions and microphone: the clip, which is bundled with the gallery, and what the last
     /// recording said.
     pub clip: weft::Video,
@@ -294,6 +295,7 @@ impl Default for State {
             dock_note: "Dock menu: New Note".into(),
             a11y: accessibility::Accessibility::default(),
             chrome: chrome::window(),
+            chrome_preview: chrome::Chrome::default(),
             clip: weft::Video::from_bytes(
                 include_bytes!("../../../assets/sample.mp4").to_vec(),
                 "mp4",

@@ -5,7 +5,8 @@ use weft::{Align, Cx, El, Key, Role, col, el, row, text};
 use crate::divider::Divider;
 
 /// Clean unified window titlebar with automatic leading traffic-light inset room on macOS,
-/// optional subtitle, and leading/trailing tool slots.
+/// optional subtitle, and leading/trailing tool slots. Where the content runs under the system's
+/// title bar it is the window's own: it moves the window, and a double click zooms it.
 pub struct WindowTitlebar<S> {
     key: Key,
     title: String,
@@ -72,7 +73,7 @@ impl<S: 'static> WindowTitlebar<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let inset = cx.window().inset;
+        let inset = cx.titlebar_inset();
         let h = self.height.max(inset.height);
         // Symmetric inset so standard 32 px (`ButtonSize::Small`) leading/trailing controls have
         // top == bottom == left/right (e.g. 6 px on a 44 px bar).
@@ -128,6 +129,9 @@ impl<S: 'static> WindowTitlebar<S> {
             .fill(c.raised);
         if let Some(sub) = self.subtitle {
             bar = bar.describe(sub);
+        }
+        if inset.height > 0.0 {
+            bar = bar.titlebar();
         }
 
         if self.centered {

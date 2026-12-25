@@ -1,17 +1,52 @@
 //! The chrome window of the gallery: a window whose content runs under the title bar, with a
-//! sidebar of the system's material and a title bar the app draws. It opens from the Files page;
+//! sidebar of the system's material and a title bar the app draws, with tabs on it: a tab is
+//! dragged to another place, the rest of the bar moves the window. It opens from the Files page;
 //! the page also shows the same frame in a box, with the three window buttons drawn where the
 //! system puts its own, since a picture of a window has none.
 
-use weft::{Align, Color, Cx, El, Inset, Material, Theme, Window, col, el, row, text};
+use weft::{Align, Color, Cx, El, Inset, Material, Window, col, el, row, text};
+use weft_kit::{TabItem, Tabs, TabsVariant};
 
-/// What the chrome window keeps.
-pub struct Chrome;
+/// What the chrome window keeps: its tabs in their order, and which is open.
+pub struct Chrome {
+    tabs: Vec<&'static str>,
+    open: usize,
+}
 
-/// A window of the system's colours: the traffic lights are drawn for the preview only.
-pub fn frame<S: 'static>(t: &Theme, inset: Inset, lights: bool, size: (f32, f32)) -> El<S> {
+impl Default for Chrome {
+    fn default() -> Chrome {
+        Chrome {
+            tabs: vec!["Notes", "Photos", "Mail"],
+            open: 0,
+        }
+    }
+}
+
+impl Chrome {
+    /// Puts a tab at another place; the open tab stays open.
+    fn move_tab(&mut self, from: usize, to: usize) {
+        let open = self.tabs[self.open];
+        let tab = self.tabs.remove(from);
+        self.tabs.insert(to, tab);
+        self.open = self.tabs.iter().position(|t| *t == open).unwrap_or(0);
+    }
+}
+
+/// A window of the system's colours, of the state `chrome` that `get` finds in the app's: the
+/// traffic lights are drawn for the preview only.
+pub fn frame<S: 'static>(
+    cx: &Cx,
+    chrome: &Chrome,
+    get: fn(&mut S) -> &mut Chrome,
+    inset: Inset,
+    lights: bool,
+    size: (f32, f32),
+) -> El<S> {
+    let t = cx.theme();
     let c = &t.colors;
     let side_w = 150.0;
+    // As high as the system's title bar, and as the tabs.
+    let bar_h = inset.height.max(32.0);
     // The sidebar is a material under the title bar's height too, so the buttons float over it.
     let mut sidebar = col()
         .key("chrome-sidebar")
@@ -20,10 +55,12 @@ pub fn frame<S: 'static>(t: &Theme, inset: Inset, lights: bool, size: (f32, f32)
         .pad_xy(t.spacing.s3, 0.0)
         .gap(t.spacing.s2)
         .material(Material::Sidebar);
-    // The room of the title bar: the buttons of the system float in it.
+    // The room of the title bar: the buttons of the system float in it, and what they leave
+    // moves the window.
     let mut room = row()
         .key("chrome-lights")
-        .h(inset.height.max(10.0))
+        .titlebar()
+        .h(bar_h)
         .gap(8.0)
         .align(Align::Center);
     if lights {
@@ -39,13 +76,29 @@ pub fn frame<S: 'static>(t: &Theme, inset: Inset, lights: bool, size: (f32, f32)
     let titlebar = row()
         .key("chrome-titlebar")
         .titlebar()
-        .h(inset.height.max(28.0))
+        .h(bar_h)
         .align(Align::Center)
-        .pad_xy(t.spacing.s4, 0.0)
+        .gap(t.spacing.s4)
+        // As far from the sidebar as an open tab is from the top.
+        .pad_xy(t.spacing.s1, 0.0)
         .child(
-            text("Drag here, double-click to zoom")
+            Tabs::new(
+                "chrome-tabs",
+                "Open tabs",
+                chrome.tabs.iter().map(|name| TabItem::new(*name).id(*name)),
+            )
+            .variant(TabsVariant::Soft)
+            .selected(chrome.open)
+            .on_select(move |s, _, i| get(s).open = i)
+            .on_move(move |s, from, to| get(s).move_tab(from, to))
+            .build(cx),
+        )
+        .child(
+            text("Drag here or double-click")
+                .max_lines(1)
+                .tooltip_when_cut()
+                .min_w(0.0)
                 .font_size(t.text.sm.size)
-                .weight(t.text.weight.semibold)
                 .color(c.text_muted),
         );
     row().w(size.0).h(size.1).child(sidebar).child(
@@ -67,16 +120,16 @@ fn dot<S: 'static>(color: Color) -> El<S> {
     el().size(12.0, 12.0).radius(6.0).fill(color)
 }
 
-fn view(_: &Chrome, cx: &Cx) -> El<Chrome> {
+fn view(s: &Chrome, cx: &Cx) -> El<Chrome> {
     // The system says how much room its buttons take.
     let (w, h) = cx.size();
-    frame(cx.theme(), cx.titlebar_inset(), false, (w, h))
+    frame(cx, s, |s| s, cx.titlebar_inset(), false, (w, h))
 }
 
 /// The window, not open yet: centred, kept from getting small, remembered between runs, with the
 /// sidebar's material under it.
 pub fn window() -> Window<Chrome> {
-    Window::new("Chrome", (560.0, 320.0), Chrome, view)
+    Window::new("Chrome", (560.0, 320.0), Chrome::default(), view)
         .full_size_content()
         .centered()
         .min_size(420.0, 260.0)
