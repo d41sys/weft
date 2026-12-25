@@ -1,4 +1,4 @@
-generic @0,0,1140,2516
+generic @0,0,1140,2516 hov
  generic @12,12,248,2492
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
@@ -165,7 +165,7 @@ generic @0,0,1140,2516
        text @47,1761,194,16 t="Accessibility"
       link #nav:/engine/engine-settings @21,1787,230,32 lb="System settings" tab
        text @47,1795,194,16 t="System settings"
- generic #content @272,12,856,2492
+ generic #content @272,12,856,2492 hov
   generic #top-bar @272,12,856,36
    text #top-bar-title @272,21,710,18 t="Engine / Files"
    radiogroup #theme @990,14,94,32 lb="Appearance"
@@ -178,14 +178,14 @@ generic @0,0,1140,2516
      image @1060,24,12,12 deco
    button #style-toggle @1092,12,36,36 lb="Style" ck=false tab
     image @1102,22,16,16 deco
-  generic #content-scroll @272,60,856,2444 sc=0,0,0,0 end
+  generic #content-scroll @272,60,856,2444 hov sc=0,0,0,0 end
    generic #content-top @272,60,856,0
-   generic @272,60,856,2437
-    generic #page-engine-files @280,68,840,2421
+   generic @272,60,856,2437 hov
+    generic #page-engine-files @280,68,840,2421 hov
      generic @280,68,840,48
       heading @280,68,840,30 t="Files"
       text @280,98,840,18 t="Panels, pictures and zoom, typed drops, dragging out, links, windows, notifications, secrets, quitting and chrome."
-     generic @280,132,840,2357
+     generic @280,132,840,2357 hov
       generic @280,132,840,156
        heading @297,149,806,18 t="Open and save panels"
        generic @297,179,806,92
@@ -309,7 +309,7 @@ generic @0,0,1140,2516
       generic @280,1639,840,220
        heading @297,1656,806,18 t="Secrets"
        generic @297,1686,806,156
-        password #secret @297,1686,260,36 mask len=0 ph="A secret to keep" foc tab sc=0,0,0,0 end
+        password #secret @297,1686,260,36 mask len=0 ph="A secret to keep" tab sc=0,0,0,0 end
         generic @297,1734,806,36
          button #secret-keep @297,1734,63.22,36 lb="Keep" dis
           text @313,1744,31.22,16 t="Keep" dis
@@ -341,23 +341,33 @@ generic @0,0,1140,2516
            generic #login:post @314,2092,16,0
          text @345,2084,92.4,16 t="Launch at login"
         text #dock-note @297,2114,806,16 t="Dock menu: New Note chosen"
-      generic @280,2163,840,326
+      generic @280,2163,840,326 hov
        heading @297,2180,806,18 t="Window chrome"
-       generic @297,2210,806,262
-        group #chrome-preview @297,2210,520,170 lb="A window whose content runs under the title bar"
+       generic @297,2210,806,262 hov
+        group #chrome-preview @297,2210,560,170 lb="A window whose content runs under the title bar" hov
          generic #chrome-sidebar @298,2211,150,168
-          generic #chrome-lights @310,2211,126,28
-           generic @310,2219,12,12
-           generic @330,2219,12,12
-           generic @350,2219,12,12
-          text @310,2247,126,16 t="Inbox"
-          text @310,2271,126,16 t="Drafts"
-          text @310,2295,126,16 t="Sent"
-         generic @448,2211,368,168
-          generic #chrome-titlebar @448,2211,368,28
-           text @464,2217,202.39,16 t="Drag here, double-click to zoom"
-          generic @448,2239,368,48
-           text #chrome-inset @464,2255,336,16 t="The room the buttons take: 78 wide, 28 high"
+          generic #chrome-lights @310,2211,126,32
+           generic @310,2221,12,12
+           generic @330,2221,12,12
+           generic @350,2221,12,12
+          text @310,2251,126,16 t="Inbox"
+          text @310,2275,126,16 t="Drafts"
+          text @310,2299,126,16 t="Sent"
+         generic @448,2211,408,168 hov
+          generic #chrome-titlebar @448,2211,408,32 hov
+           tablist #chrome-tabs @452,2211,186.31,32 lb="Open tabs" hov
+            tab #chrome-tabs:Photos @452,2211,68.18,32 lb="Photos" tab
+             generic @452,2215,68.18,24
+              text @452,2215,68.18,24 t="Photos"
+            tab #chrome-tabs:Mail @524.18,2211,49.46,32 lb="Mail" tab
+             generic @524.18,2215,49.46,24
+              text @524.18,2215,49.46,24 t="Mail"
+            tab #chrome-tabs:Notes @577.64,2211,60.67,32 lb="Notes" foc hov tab
+             generic @577.64,2215,60.67,24 hov
+              text @577.64,2215,60.67,24 t="Notes" hov
+           text @654.31,2219,154.64,16 t="Drag here or double-click"
+          generic @448,2243,408,48
+           text #chrome-inset @464,2259,376,16 t="The room the buttons take: 78 wide, 28 high"
         generic @297,2392,806,36
          button #open-chrome @297,2392,139.64,36 lb="Open the window" tab
           text @313,2402,107.64,16 t="Open the window"

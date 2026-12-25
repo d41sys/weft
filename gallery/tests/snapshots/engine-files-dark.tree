@@ -344,20 +344,30 @@ generic @0,0,1140,948
       generic @280,2163,840,326
        heading @297,2180,806,18 t="Window chrome"
        generic @297,2210,806,262
-        group #chrome-preview @297,2210,520,170 lb="A window whose content runs under the title bar"
+        group #chrome-preview @297,2210,560,170 lb="A window whose content runs under the title bar"
          generic #chrome-sidebar @298,2211,150,168
-          generic #chrome-lights @310,2211,126,28
-           generic @310,2219,12,12
-           generic @330,2219,12,12
-           generic @350,2219,12,12
-          text @310,2247,126,16 t="Inbox"
-          text @310,2271,126,16 t="Drafts"
-          text @310,2295,126,16 t="Sent"
-         generic @448,2211,368,168
-          generic #chrome-titlebar @448,2211,368,28
-           text @464,2217,202.39,16 t="Drag here, double-click to zoom"
-          generic @448,2239,368,48
-           text #chrome-inset @464,2255,336,16 t="The room the buttons take: 78 wide, 28 high"
+          generic #chrome-lights @310,2211,126,32
+           generic @310,2221,12,12
+           generic @330,2221,12,12
+           generic @350,2221,12,12
+          text @310,2251,126,16 t="Inbox"
+          text @310,2275,126,16 t="Drafts"
+          text @310,2299,126,16 t="Sent"
+         generic @448,2211,408,168
+          generic #chrome-titlebar @448,2211,408,32
+           tablist #chrome-tabs @452,2211,186.11,32 lb="Open tabs"
+            tab #chrome-tabs:Notes @452,2211,61.29,32 lb="Notes" tab
+             generic @452,2215,61.29,24
+              text @452,2215,61.29,24 t="Notes"
+            tab #chrome-tabs:Photos @517.29,2211,67.37,32 lb="Photos" tab
+             generic @517.29,2215,67.37,24
+              text @517.29,2215,67.37,24 t="Photos"
+            tab #chrome-tabs:Mail @588.66,2211,49.46,32 lb="Mail" tab
+             generic @588.66,2215,49.46,24
+              text @588.66,2215,49.46,24 t="Mail"
+           text @654.11,2219,154.64,16 t="Drag here or double-click"
+          generic @448,2243,408,48
+           text #chrome-inset @464,2259,376,16 t="The room the buttons take: 78 wide, 28 high"
         generic @297,2392,806,36
          button #open-chrome @297,2392,139.64,36 lb="Open the window" tab
           text @313,2402,107.64,16 t="Open the window"

@@ -227,13 +227,20 @@ pub fn chrome(s: &App, cx: &Cx) -> View {
         col()
             .gap(t.spacing.s3)
             .child(
-                super::chrome::frame(t, DEFAULT_INSET, true, (520.0, 170.0))
-                    .key("chrome-preview")
-                    .role(Role::Group)
-                    .label("A window whose content runs under the title bar")
-                    .radius(t.radii.medium)
-                    .border(1.0, t.colors.line)
-                    .clip(),
+                super::chrome::frame(
+                    cx,
+                    &s.engine.chrome_preview,
+                    |s: &mut App| &mut s.engine.chrome_preview,
+                    DEFAULT_INSET,
+                    true,
+                    (560.0, 170.0),
+                )
+                .key("chrome-preview")
+                .role(Role::Group)
+                .label("A window whose content runs under the title bar")
+                .radius(t.radii.medium)
+                .border(1.0, t.colors.line)
+                .clip(),
             )
             .child(
                 row()
