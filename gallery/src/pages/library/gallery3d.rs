@@ -167,17 +167,25 @@ fn paint_land(w: u32, h: u32, which: usize) -> Picture {
         base - high * (0.6 * (a * f + shift).sin() + 0.4 * (a * (f + 2.0) + shift * 2.3).sin())
             - (turns - 1.0).min(1.0) * high * 0.6 * swell
     };
+    // Where the far and the near hills begin at each `x`.
+    let hills: Vec<(f32, f32)> = (0..w)
+        .map(|x| {
+            (
+                ridge(x as f32, 0.62, 0.11, 1.0, seed),
+                ridge(x as f32, 0.8, 0.08, 2.0, seed * 2.0 + 1.0),
+            )
+        })
+        .collect();
     let mut out = Vec::with_capacity((w * h * 4) as usize);
     for y in 0..h {
         for x in 0..w {
+            let (back, front) = hills[x as usize];
             let (fx, fy) = (x as f32, y as f32 / h as f32);
             let mut c = mix(top, low, fy / 0.7);
             let sx = w as f32 * (0.28 + 0.06 * (which % 5) as f32);
             let d = ((fx - sx).powi(2) + (y as f32 - h as f32 * 0.3).powi(2)).sqrt();
             c = mix(c, sun, h as f32 * 0.09 - d + 0.5);
-            let back = ridge(fx, 0.62, 0.11, 1.0, seed);
             c = mix(c, far, (fy - back) * h as f32 + 0.5);
-            let front = ridge(fx, 0.8, 0.08, 2.0, seed * 2.0 + 1.0);
             c = mix(c, near, (fy - front) * h as f32 + 0.5);
             out.extend_from_slice(&[c[0] as u8, c[1] as u8, c[2] as u8, 255]);
         }

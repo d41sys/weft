@@ -127,6 +127,17 @@ fn scene(seed: u32) -> Picture {
     let ranges = hills[seed as usize % 4];
     let mut pixels = Vec::with_capacity((W * H * 4) as usize);
     let sun = (150.0 + seed as f32 * 70.0, 120.0);
+    // How far down each range begins at each `x`.
+    let ridges: Vec<[f32; 3]> = (0..W)
+        .map(|x| {
+            [0.0, 1.0, 2.0].map(|n| {
+                170.0
+                    + n * 44.0
+                    + 30.0 * (x as f32 / (63.0 - n * 9.0) + seed as f32 * 2.1 + n * 1.7).sin()
+                    + 10.0 * (x as f32 / 17.0 + n * 3.0).sin()
+            })
+        })
+        .collect();
     for y in 0..H {
         for x in 0..W {
             let (fx, fy) = (x as f32, y as f32);
@@ -136,12 +147,7 @@ fn scene(seed: u32) -> Picture {
             if d < 34.0 {
                 c = [255.0, 236.0, 200.0];
             }
-            for (n, ink) in ranges.iter().enumerate() {
-                let n = n as f32;
-                let ridge = 170.0
-                    + n * 44.0
-                    + 30.0 * (fx / (63.0 - n * 9.0) + seed as f32 * 2.1 + n * 1.7).sin()
-                    + 10.0 * (fx / 17.0 + n * 3.0).sin();
+            for (ink, &ridge) in ranges.iter().zip(&ridges[x as usize]) {
                 if fy > ridge {
                     c = *ink;
                 }
