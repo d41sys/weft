@@ -176,6 +176,34 @@ fn a_link_in_a_paragraph_with_no_handler_is_opened_by_the_system() {
 }
 
 #[test]
+fn an_item_is_chosen_with_the_pointer_in_each_menu_the_runtime_opens() {
+    let mut rt = rt();
+    let point_at = |rt: &mut Runtime<App>, item: &str| {
+        let r = rt.rect_of(item).unwrap();
+        let at = (r.x + r.w / 2.0, r.y + r.h / 2.0);
+        rt.pointer_move(at.0, at.1);
+        rt.frame();
+        at
+    };
+    assert!(click_in(&mut rt, "quiet", 8.0));
+    let (x, y) = point_at(&mut rt, "weft-context-menu:0");
+    rt.pointer_down(x, y);
+    rt.pointer_up(x, y);
+    assert_eq!(rt.opened_urls(), ["https://example.org/quiet"]);
+
+    assert!(click_in(&mut rt, "pic", 10.0));
+    point_at(&mut rt, "weft-context-menu:0");
+    rt.key_down(&KeyEvent::new("Escape"));
+
+    let at = typo_area(&mut rt);
+    assert!(rt.context_click(at.x, at.y));
+    let (x, y) = point_at(&mut rt, "weft-field-menu:0");
+    rt.pointer_down(x, y);
+    rt.pointer_up(x, y);
+    assert_eq!(rt.state().notes, "the cat");
+}
+
+#[test]
 fn a_link_with_no_handler_to_another_program_can_be_copied_and_not_opened() {
     fn page(_: &App, _: &Cx) -> El<App> {
         let link = |key: &str, url: &str| rich([span("words").link(url)]).key(key.to_string());
