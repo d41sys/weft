@@ -725,9 +725,12 @@ pub fn popover_exit(t: &Theme) -> Transition {
     Transition::fade(quick(t))
 }
 
-/// Modal dialog zoom-in + fade entrance.
+/// Modal dialog zoom-in + fade entrance, in step with its dim. Not the gentle spring: it starts
+/// slowly, which reads as a delay after the press.
 pub(crate) fn dialog_enter(t: &Theme) -> Transition {
-    Transition::fade(gentle(t)).scale(0.95).offset(0.0, 6.0)
+    Transition::fade(Motion::ease(t.motion.normal))
+        .scale(0.95)
+        .offset(0.0, 6.0)
 }
 
 /// Modal dialog zoom-out + fade exit.
