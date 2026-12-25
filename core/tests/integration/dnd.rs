@@ -180,6 +180,9 @@ fn the_held_item_follows_the_pointer_and_is_not_under_it() {
     carry(&mut rt, "a", to);
     let held = rt.rect_of("a").unwrap();
     assert_eq!(held.x, a.x);
+    // The tree says which element is held, and only that one.
+    let tree = rt.tree().to_string();
+    assert_eq!(tree.matches("\"held\":true").count(), 1, "{tree}");
     assert!(
         (held.y - (a.y + to.1 - (a.y + a.h / 2.0))).abs() < 0.01,
         "{held:?}"
@@ -198,6 +201,7 @@ fn the_held_item_follows_the_pointer_and_is_not_under_it() {
     assert_eq!(rt.cursor(), weft_core::Cursor::Grabbing);
     rt.pointer_up(to.0, to.1);
     assert_eq!(rt.cursor(), Default::default());
+    assert!(!rt.tree().to_string().contains("\"held\""));
 }
 
 #[test]

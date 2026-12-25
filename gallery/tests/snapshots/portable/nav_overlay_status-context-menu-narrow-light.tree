@@ -1,0 +1,84 @@
+generic @0,0,390,700 hov
+ generic #content @12,12,366,676
+  generic #top-bar @12,12,366,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,12,184.2,36 t="Menus & overlays / ContextMenu"
+   radiogroup #theme @248.2,14,85.8,32 lb="Appearance"
+    radio #theme:0 @252.2,18,25.27,24 lb="Light" ck=false tab
+     image @258.83,24,12,12 deco
+    radio #theme:1 @278.47,18,25.27,24 lb="Dark" ck=false tab
+     image @285.1,24,12,12 deco
+    radio #theme:2 @304.73,18,25.27,24 lb="System" ck tab
+     generic #theme:pill:2 @304.73,18,25.27,24
+     image @311.37,24,12,12 deco
+   button #style-toggle @342,12,36,36 lb="Style" ck=false tab
+    image @352,22,16,16 deco
+  generic #content-scroll @12,60,366,628 sc=0,0,0,0 end
+   generic #content-top @12,60,366,0
+   generic @12,60,366,512
+    generic #page-context-menu @20,68,350,496
+     generic @20,68,350,114
+      heading @20,68,350,34 t="ContextMenu"
+      text @20,110,350,44 t="A menu that opens on a secondary click, or Shift+F10, over the element it wraps."
+      generic @20,162,350,20
+       generic @20,162,111.24,20
+        text @29,165,93.24,14 t="Menus & overlays"
+       text @139.24,164,116.49,16 t="weft_kit::ContextMenu"
+     generic #context-menu-basic @20,206,350,358
+      generic @41,227,308,60
+       heading @41,227,308,22 t="On a secondary click"
+       text @41,251,308,36 t="The menu opens where the pointer is, or under the element for the keyboard."
+      generic @41,299,308,108
+       generic @41,299,308,108
+        generic #context-menu-target @41,299,360,78 tab
+         generic @62,320,318,36
+          image @62,328,20,20 deco
+          generic @90,320,219.66,36
+           text @90,320,219.66,18 t="report.pdf"
+           text @90,340,219.66,16 t="Right-click, or focus it and press Shift+F10"
+        text #context-menu-note @41,389,308,18 t="Opened report.pdf"
+      generic @41,419,308,76
+       generic @41,419,308,36
+        text @41,419,7.31,36 t="•"
+        text @56.31,419,292.69,36 t="The menu is keyed <key>:menu, its rows <key>:menu:<n> and a submenu <row>:sub."
+       generic @41,459,308,36
+        text @41,459,7.31,36 t="•"
+        text @56.31,459,292.69,36 t="The same MenuOption lines build Dropdown, SplitButton and Menubar menus."
+      generic #context-menu-basic:code @41,507,308,36
+       button #context-menu-basic:code:header @41,507,308,36 lb="Code" tab
+        image #context-menu-basic:code:header:chevron @53,518,14,14 deco
+        text @75,517,262,16 t="Code"
+       generic #context-menu-basic:code:wrap @41,543,308,0
+ menu #context-menu-file:menu @90,300,160,157 hov ovl side="bottom"
+  generic @94,304,152,149
+   menuitem #context-menu-file:menu:0 @94,304,152,28 lb="Open" foc tab
+    generic @104,310,16,16
+     image @105,311,14,14 deco
+    text @128,310,108,16 t="Open"
+   menuitem #context-menu-file:menu:1 @94,332,152,28 lb="Rename" tab
+    generic @104,338,16,16
+     image @105,339,14,14 deco
+    text @128,338,70.8,16 t="Rename"
+    text @222.8,339,13.2,14 t="F2"
+   menuitem #context-menu-file:menu:2 @94,360,152,28 lb="Pin to top" ck tab
+    generic @104,366,16,16
+     image @105,367,14,14 deco
+    text @128,366,108,16 t="Pin to top"
+   menuitem #context-menu-file:menu:3 @94,388,152,28 lb="Move to" tab
+    generic @104,394,16,16
+     image @105,395,14,14 deco
+    text @128,394,88,16 t="Move to"
+    image @224,396,12,12 deco
+   generic @94,416,152,9
+    separator @94,420,152,1
+   menuitem #context-menu-file:menu:5 @94,425,152,28 lb="Delete" tab
+    generic @104,431,16,16
+     image @105,432,14,14 deco
+    text @128,431,108,16 t="Delete"
+ menu #context-menu-file:menu:3:sub @222,388,160,64 lb="Move to" ovl side="right"
+  generic @226,392,152,56
+   menuitem #context-menu-file:menu:3:sub:0 @226,392,152,28 lb="Inbox" tab
+    text @236,398,132,16 t="Inbox"
+   menuitem #context-menu-file:menu:3:sub:1 @226,420,152,28 lb="Archive" tab
+    text @236,426,132,16 t="Archive"

@@ -199,3 +199,25 @@ press scroll-to-top-ringed
 settle
 expect-missing scroll-to-top-ringed
 size 1100 900
+
+# A context menu in a window with no room for its submenu on either side: the submenu is whole,
+# over the menu.
+press nav:/overlays/context-menu
+settle
+size 390 700
+settle
+secondary-press-at 90 300
+settle
+press context-menu-file:menu:3
+settle
+expect context-menu-file:menu:3:sub w = 160
+expect context-menu-file:menu:3:sub x = 222
+snapshot nav_overlay_status-context-menu-narrow-light
+dark on
+settle
+snapshot nav_overlay_status-context-menu-narrow-dark
+dark off
+press context-menu-file:menu:3:sub:1
+settle
+expect-missing context-menu-file:menu
+expect context-menu-note text = "Moved to Archive"

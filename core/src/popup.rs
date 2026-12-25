@@ -594,7 +594,8 @@ fn menu_rows<S: 'static>(
                     Placement::default()
                         .side(Side::End)
                         .cross(Cross::Start)
-                        .gap(2.0),
+                        .gap(2.0)
+                        .overlap(true),
                 )
                 .on_key_with(move |_, a, ev: &KeyEvent| {
                     let backward = if a.rtl() { "ArrowRight" } else { "ArrowLeft" };

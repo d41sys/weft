@@ -88,6 +88,10 @@ pub struct Placement {
     pub margin: f32,
     /// Laid out right to left: `Side::Start`/`End` and `Cross::Start`/`End` go the other way.
     pub rtl: bool,
+    /// When neither side has the room, the overlay keeps its size and moves over its anchor as
+    /// far as it takes to stay inside the window, rather than being cut: a submenu over the
+    /// menu it opens from.
+    pub overlap: bool,
 }
 
 impl Default for Placement {
@@ -98,6 +102,7 @@ impl Default for Placement {
             gap: 4.0,
             margin: 8.0,
             rtl: false,
+            overlap: false,
         }
     }
 }
@@ -132,6 +137,12 @@ impl Placement {
         self.rtl = rtl;
         self
     }
+
+    /// Whether the overlay moves over its anchor, whole, when neither side has the room.
+    pub fn overlap(mut self, overlap: bool) -> Placement {
+        self.overlap = overlap;
+        self
+    }
 }
 
 /// Where an overlay went.
@@ -161,7 +172,8 @@ fn finite_or_zero(v: f32) -> f32 {
 ///
 /// The box goes on `p.side` when the room there is as big as it is along that axis. Otherwise
 /// it flips to the opposite side when that has the room; when neither does it takes the side
-/// with more room, and `fits` says it is cut. Across the axis it lines up as `p.cross` says and
+/// with more room, and there `fits` says it is cut or, with `p.overlap`, it keeps its size and
+/// goes over the anchor as far as the window's margin makes it. Across the axis it lines up as `p.cross` says and
 /// is then moved as little as it takes to be inside the window's margin.
 pub fn place(anchor: Rect, size: Size, window: Size, p: &Placement) -> Placed {
     let win_w = f64::from(non_neg_finite(window.w));
@@ -201,7 +213,13 @@ pub fn place(anchor: Rect, size: Size, window: Size, p: &Placement) -> Placed {
         first
     };
     let max_main = if side.vertical() { span_y } else { span_x };
-    let main_room = room_of(side).clamp(0.0, max_main);
+    let over = p.overlap && room_of(side) < need(side);
+    // Overlapping, the side's room is the whole window: the box is moved in below.
+    let main_room = if over {
+        max_main
+    } else {
+        room_of(side).clamp(0.0, max_main)
+    };
     let across_room = if side.vertical() { span_x } else { span_y };
     let (mut w, mut h) = (size_w, size_h);
     if side.vertical() {
@@ -280,6 +298,24 @@ mod tests {
         assert_eq!(p.side, Side::Bottom);
         assert!(p.fits);
         assert_eq!(p.rect, Rect::new(20.0, 48.0, 120.0, 100.0));
+    }
+
+    #[test]
+    fn an_overlapping_box_keeps_its_size_and_moves_over_its_anchor_when_no_side_has_room() {
+        // A submenu 200 wide beside a menu item at 100..300 in a 400 window: 92 on the right,
+        // 90 on the left.
+        let item = Rect::new(100.0, 40.0, 200.0, 24.0);
+        let side = Placement::default().side(Side::Right).gap(0.0);
+        let cut = place(item, Size::new(200.0, 100.0), WINDOW, &side);
+        assert!(!cut.fits);
+        let over = place(item, Size::new(200.0, 100.0), WINDOW, &side.overlap(true));
+        assert!(over.fits);
+        assert_eq!(over.rect, Rect::new(192.0, 40.0, 200.0, 100.0));
+        // With the room, it is where it would be anyway.
+        let roomy = Rect::new(20.0, 40.0, 80.0, 24.0);
+        let plain = place(roomy, Size::new(200.0, 100.0), WINDOW, &side);
+        let overlapping = place(roomy, Size::new(200.0, 100.0), WINDOW, &side.overlap(true));
+        assert_eq!(plain, overlapping);
     }
 
     #[test]
