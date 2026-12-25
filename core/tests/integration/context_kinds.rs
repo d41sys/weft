@@ -176,6 +176,33 @@ fn a_link_in_a_paragraph_with_no_handler_is_opened_by_the_system() {
 }
 
 #[test]
+fn a_link_with_no_handler_to_another_program_can_be_copied_and_not_opened() {
+    fn page(_: &App, _: &Cx) -> El<App> {
+        let link = |key: &str, url: &str| rich([span("words").link(url)]).key(key.to_string());
+        col()
+            .size(300.0, 200.0)
+            .child(link("mail", "mailto:me@example.org"))
+            .child(link("program", "vscode://file/x"))
+            .child(link("asked", "vscode://file/x").on_link(|_, a, url| a.open_url(url)))
+    }
+    let mut rt = Runtime::new(App::default(), page, (300.0, 200.0), 1.0, false);
+    rt.frame();
+    assert!(click_in(&mut rt, "program", 8.0));
+    choose(&mut rt, "weft-context-menu:0");
+    assert!(rt.opened_urls().is_empty(), "{:?}", rt.opened_urls());
+    assert!(choose(&mut rt, "weft-context-menu:1"));
+    assert_eq!(rt.clipboard().as_deref(), Some("vscode://file/x"));
+    for key in ["mail", "asked"] {
+        assert!(click_in(&mut rt, key, 8.0));
+        assert!(choose(&mut rt, "weft-context-menu:0"), "{key}");
+    }
+    assert_eq!(
+        rt.opened_urls(),
+        ["mailto:me@example.org", "vscode://file/x"]
+    );
+}
+
+#[test]
 fn text_beside_a_link_has_no_menu() {
     let mut rt = rt();
     let r = rt.rect_of("link").unwrap();

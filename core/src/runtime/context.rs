@@ -527,17 +527,17 @@ impl RuntimeCore {
 }
 
 /// The items of the menu of a link: Open Link, which does what a press on the link does (the
-/// paragraph's `on_link`, else the system opens it), and Copy Link.
+/// paragraph's `on_link`, else [`Act::open_link`](crate::Act::open_link)), and Copy Link.
 fn link_items(cx: &Cx, url: &str, open: &Option<LinkHandler>) -> Vec<RawMenuItem> {
     let (to_open, to_copy) = (url.to_string(), url.to_string());
     let handler = open.clone();
-    let openable = handler.is_some() || weft_platform::url_is_openable(url);
+    let openable = handler.is_some() || weft_platform::link_is_openable(url);
     vec![
         RawMenuItem::new(cx.text(key::OPEN_LINK))
             .disabled(!openable)
             .on_press_raw(Rc::new(move |s, a| match &handler {
                 Some(h) => h(s, a, &to_open),
-                None => a.open_url(to_open.clone()),
+                None => a.open_link(&to_open),
             })),
         RawMenuItem::new(cx.text(key::COPY_LINK))
             .on_press_raw(Rc::new(move |_, a| a.copy(to_copy.clone()))),

@@ -182,7 +182,9 @@ impl<S> Markdown<S> {
     }
 
     /// What a link of the text does when it is pressed (or has the focus and gets Enter): the
-    /// app's state, the window, and the link's address. With none, a link does nothing.
+    /// app's state, the window, and the link's address. With none, a press does nothing, and Open
+    /// Link in the link's menu is [`Act::open_link`]. A handler that opens the address itself
+    /// calls that too, or [`Act::open_url`] for the schemes it wants beside the web's.
     pub fn on_link(mut self, f: impl Fn(&mut S, &mut Act, &str) + 'static) -> Self {
         self.opts.on_link = Some(Rc::new(f));
         self.restyle();

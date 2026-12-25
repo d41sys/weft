@@ -2,8 +2,8 @@
 //! where the registry sends them.
 
 use serde_json::Value;
-use weft::{Cx, El, Runtime, col, text};
-use weft_kit::Mdx;
+use weft::{Cx, El, KeyEvent, Runtime, col, text};
+use weft_kit::{Mdx, Route, Router};
 use weft_md::Markdown;
 
 struct Doc {
@@ -88,4 +88,94 @@ fn a_button_href_opens_the_address_or_goes_to_on_link() {
     assert!(rt.press_key("md/b1:button"));
     assert_eq!(rt.state().followed, ["https://weft.dev"]);
     assert!(rt.opened_urls().is_empty());
+}
+
+/// What the system is asked to open when `url` is pressed as a link of the text, as a link in a
+/// card, and as a `Button`.
+fn opened_by_a_press(mdx: &Mdx<Doc>, url: &str) -> Vec<String> {
+    let link = format!("[words]({url})\n");
+    let card = format!("<Card>\n[words]({url})\n</Card>\n");
+    let mut opened = Vec::new();
+    for src in [link, card] {
+        let mut rt = runtime(mdx, &src);
+        rt.key_down(&KeyEvent::new("Tab"));
+        assert!(rt.focused().is_some(), "{src} has a link to press");
+        rt.key_down(&KeyEvent::new("Enter"));
+        opened.extend_from_slice(rt.opened_urls());
+    }
+    let mut rt = runtime(mdx, &format!("<Button href=\"{url}\" label=\"Go\" />\n"));
+    assert!(rt.press_key("md/b1:button"));
+    opened.extend_from_slice(rt.opened_urls());
+    opened
+}
+
+const WEB: [&str; 4] = [
+    "https://weft.dev/a?b=c#d",
+    "HTTPS://weft.dev",
+    "http://localhost:8080",
+    "mailto:me@weft.dev",
+];
+
+const OTHER: [&str; 6] = [
+    "shortcuts://run-shortcut?name=x",
+    "vscode://file/x",
+    "file:///etc/hosts",
+    "tel:+15551234567",
+    "httpsx://weft.dev",
+    "/docs",
+];
+
+#[test]
+fn only_web_and_mail_links_open_without_on_link() {
+    let mdx = Mdx::kit();
+    for url in WEB {
+        assert_eq!(opened_by_a_press(&mdx, url), [url; 3]);
+    }
+    for url in OTHER {
+        assert!(opened_by_a_press(&mdx, url).is_empty(), "{url}");
+    }
+    // The app's own `on_link` may open more.
+    let mdx = Mdx::kit().on_link(|_: &mut Doc, a, url| a.open_url(url));
+    assert_eq!(opened_by_a_press(&mdx, OTHER[1]), [OTHER[1]; 3]);
+}
+
+#[derive(Clone, PartialEq)]
+struct Page(String);
+
+impl Route for Page {
+    fn parse(path: &str) -> Option<Page> {
+        Some(Page(path.to_string()))
+    }
+    fn format(&self) -> String {
+        self.0.clone()
+    }
+}
+
+#[test]
+fn a_routers_link_handler_shows_screens_and_opens_only_web_and_mail_links() {
+    struct App {
+        md: Markdown<App>,
+        router: Router<Page>,
+    }
+    let follow = |url: &str| {
+        let mdx = Mdx::<App>::kit().on_link(Router::link_handler(|s: &mut App| &mut s.router));
+        let mut md = mdx.apply(Markdown::new());
+        md.set(&format!("<Button href=\"{url}\" label=\"Go\" />\n"));
+        let router = Router::new(Page("/".into())).scheme("notes");
+        let view = |s: &App, cx: &Cx| col().size(600.0, 900.0).child(s.md.view(cx));
+        let mut rt = Runtime::new(App { md, router }, view, (600.0, 900.0), 1.0, false);
+        rt.frame();
+        assert!(rt.press_key("md/b1:button"));
+        (
+            rt.state().router.current().0.clone(),
+            rt.opened_urls().to_vec(),
+        )
+    };
+    assert_eq!(follow("notes://docs"), ("/docs".to_string(), vec![]));
+    for url in WEB {
+        assert_eq!(follow(url), ("/".to_string(), vec![url.to_string()]));
+    }
+    for url in &OTHER[..5] {
+        assert_eq!(follow(url), ("/".to_string(), vec![]), "{url}");
+    }
 }

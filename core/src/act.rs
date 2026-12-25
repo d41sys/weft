@@ -655,6 +655,14 @@ impl Act {
         self.requests.push(Request::OpenUrl(url.into()));
     }
 
+    /// Opens a link of text the app did not write (a message, a model's answer): as
+    /// [`Act::open_url`] for an `http:`, `https:` or `mailto:` address; any other is dropped.
+    pub fn open_link(&mut self, url: &str) {
+        if weft_platform::link_is_openable(url) {
+            self.open_url(url);
+        }
+    }
+
     /// Shows the system's share sheet for `text` (on a phone; the person picks where it goes).
     /// Nothing happens on a system that has none.
     pub fn share(&mut self, text: impl Into<String>) {

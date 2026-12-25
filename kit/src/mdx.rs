@@ -172,8 +172,10 @@ impl<S> Mdx<S> {
     }
 
     /// What a link does: a `Button`'s `href` and the links of the Markdown. Without it a link is
-    /// opened with [`Act::open_url`]; [`Router::link_handler`](crate::Router::link_handler)
-    /// sends the app's own addresses to its screens.
+    /// opened with [`Act::open_link`], which drops all but `http:`, `https:` and `mailto:`
+    /// addresses; an app that wants more opens them here with [`Act::open_url`].
+    /// [`Router::link_handler`](crate::Router::link_handler) sends the app's own addresses to its
+    /// screens.
     pub fn on_link(mut self, f: impl Fn(&mut S, &mut Act, &str) + 'static) -> Self {
         self.link = Some(Rc::new(f));
         self
@@ -189,7 +191,7 @@ impl<S> Mdx<S> {
 
 impl<S: 'static> Mdx<S> {
     /// Puts the registry on `md`: its components are drawn by the builders, and its links go to
-    /// [`Mdx::on_link`] (or [`Act::open_url`]).
+    /// [`Mdx::on_link`] (or [`Act::open_link`]).
     pub fn apply(&self, md: Markdown<S>) -> Markdown<S> {
         let mdx = self.clone();
         let link = self.link_fn();
@@ -208,7 +210,7 @@ impl<S: 'static> Mdx<S> {
     fn link_fn(&self) -> LinkFn<S> {
         self.link
             .clone()
-            .unwrap_or_else(|| Rc::new(|_: &mut S, a: &mut Act, url: &str| a.open_url(url)))
+            .unwrap_or_else(|| Rc::new(|_: &mut S, a: &mut Act, url: &str| a.open_link(url)))
     }
 
     fn kit_part(&self, part: KitPart, cx: &Cx, c: &Component) -> El<S> {
