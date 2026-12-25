@@ -534,6 +534,8 @@ pub struct Renderer {
     stats: FrameStats,
     layers: Vec<(u64, Rect, bool)>,
     frame: u64,
+    /// The effects it has begun to compile, by how many had been made.
+    effects_seen: u64,
     space: OutputSpace,
     /// Gives every layer a texture of its own, for a test to compare with.
     #[cfg(test)]
@@ -567,6 +569,7 @@ impl Renderer {
             stats: FrameStats::default(),
             layers: Vec::new(),
             frame: 0,
+            effects_seen: 0,
             space: OutputSpace::Srgb,
             #[cfg(test)]
             apart: false,
@@ -650,6 +653,7 @@ impl Renderer {
             };
             return (self.stats, None);
         }
+        drawn::warm_effects(&mut self.effects_seen, &self.gpu.renderer, device);
         let (timer, timing) = match timer.and_then(|timer| timer.begin().map(|t| (&*timer, t))) {
             Some((timer, timing)) => (Some(timer), Some(timing)),
             None => (None, None),
