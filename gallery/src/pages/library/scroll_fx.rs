@@ -8,7 +8,8 @@ use weft_kit::{
     MenuOption, OverflowList, ParallaxLayers, PointerSpot, PullLabels, PullModel, PullToRefresh,
     RibbonCorner, ScratchCard, ScratchModel, ScrollSpot, ScrollStory, ScrollTimeline, SectionStack,
     StickyStack, SwipeAction, SwipeActions, SwipeConfirm, SwipeConfirmModel, SwipeDeck,
-    SwipeDeckLabels, SwipeDeckModel, SwipeModel, Tag, Tone, TrailModel, Watermark, ZoomReveal,
+    SwipeDeckLabels, SwipeDeckModel, SwipeModel, Tag, TagSize, Tone, TrailModel, Watermark,
+    ZoomReveal,
 };
 
 use crate::App;
@@ -312,7 +313,7 @@ fn topics(
         key.to_owned(),
         "Topics",
         TOPICS.len(),
-        |cx: &Cx, i| Tag::new(TOPICS[i]).build(cx),
+        |cx: &Cx, i| Tag::new(TOPICS[i]).size(TagSize::Medium).build(cx),
         |i| {
             MenuOption::new(TOPICS[i]).on_press(move |s: &mut App, _| {
                 say(s, "overflow-list", format!("Opened {}", TOPICS[i]));
@@ -348,7 +349,7 @@ fn overflow(s: &App, cx: &Cx) -> Vec<Example> {
         .description("The same nine topics in a wide row and in one 260 px wide.")
         .code(
             r#"OverflowList::new("topics", "Topics", TOPICS.len(),
-    |cx, i| Tag::new(TOPICS[i]).build(cx),
+    |cx, i| Tag::new(TOPICS[i]).size(TagSize::Medium).build(cx),
     |i| MenuOption::new(TOPICS[i]),
     |n| format!("{n} more topics"))
     .bind(&s.menu, |s: &mut App| &mut s.menu)

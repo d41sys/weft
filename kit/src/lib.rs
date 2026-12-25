@@ -424,8 +424,8 @@ pub use dials::{
     Equalizer, HistogramSlider, ImagePalette, JoyPad, MainColor, MeterModel, NamedColor,
     NamedPalette, PadEvent, PadModel, PalettePicker, PeakMeter, RulerEvent, RulerModel,
     RulerSlider, ScrubSlider, ShadeModel, ShadeShape, ShadeWheel, StepSlider, StepStop, SwatchGrid,
-    Thermostat, TimelineModel, TimelineScrubber, TrimSlider, VerticalFader, XyPad, bend_bands,
-    color_scale, main_colors, shade_at, shade_point, unwrap_heading,
+    Thermostat, TimelineModel, TimelineScrubber, TrimSlider, VerticalFader, WaveSlider, XyPad,
+    bend_bands, color_scale, main_colors, shade_at, shade_point, unwrap_heading, wave_track_points,
 };
 pub use diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
 pub use diff_view::{Diff, DiffLabels};
@@ -710,8 +710,7 @@ pub use table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
 pub use tabs::{TabItem, Tabs, TabsModel, TabsVariant};
 pub use tactile::{
     BloomMenu, BloomPetal, CardFolder, DownloadButton, DownloadState, HoldToConfirm, MicroAction,
-    MicroActionBar, RankingChart, RankingEntry, WaveSlider, WheelPicker, bloom_petal_offsets,
-    wave_track_points,
+    MicroActionBar, RankingChart, RankingEntry, WheelPicker, bloom_petal_offsets,
 };
 pub use tag::{Tag, TagSize, WorkflowState};
 pub use tag_input::TagInput;
@@ -949,8 +948,7 @@ pub mod primitives {
     pub use crate::tabs::{TabItem, Tabs, TabsModel, TabsVariant};
     pub use crate::tactile::{
         BloomMenu, BloomPetal, CardFolder, DownloadButton, DownloadState, HoldToConfirm,
-        MicroAction, MicroActionBar, RankingChart, RankingEntry, WaveSlider, WheelPicker,
-        bloom_petal_offsets, wave_track_points,
+        MicroAction, MicroActionBar, RankingChart, RankingEntry, WheelPicker, bloom_petal_offsets,
     };
     pub use crate::tag::{Tag, TagSize, WorkflowState};
     pub use crate::teaching_bubble::TeachingBubble;
@@ -1003,8 +1001,8 @@ pub mod controls {
         NamedColor, NamedPalette, PadEvent, PadModel, PalettePicker, PeakMeter, RulerEvent,
         RulerModel, RulerSlider, ScrubSlider, ShadeModel, ShadeShape, ShadeWheel, StepSlider,
         StepStop, SwatchGrid, Thermostat, TimelineModel, TimelineScrubber, TrimSlider,
-        VerticalFader, XyPad, bend_bands, color_scale, main_colors, shade_at, shade_point,
-        unwrap_heading,
+        VerticalFader, WaveSlider, XyPad, bend_bands, color_scale, main_colors, shade_at,
+        shade_point, unwrap_heading, wave_track_points,
     };
     pub use crate::dropzone::{FileDropzone, FileDropzoneLabels, UploadFile};
     pub use crate::field::Field;

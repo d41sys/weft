@@ -1190,9 +1190,9 @@ impl<S: 'static> AlarmList<S> {
         } else {
             let total_rows = visible_indices.len();
             // The button and the tick that takes its place are as wide, so they line up.
-            let (ack_size, ack_weight) = (t.text.xs.size, t.text.weight.semibold);
+            let (ack, ack_size, ack_weight) = ("Ack", t.text.xs.size, t.text.weight.semibold);
             let ack_w = cx
-                .measure_text("Ack", ack_size, ack_weight, Family::default(), None)
+                .measure_text(ack, ack_size, ack_weight, Family::default(), None)
                 .width
                 .ceil()
                 + 20.0;
@@ -1226,7 +1226,7 @@ impl<S: 'static> AlarmList<S> {
                         .align(Align::Center)
                         .justify(Justify::Center)
                         .child(
-                            text("Ack")
+                            text(ack)
                                 .font_size(ack_size)
                                 .weight(ack_weight)
                                 .color(pri_text)

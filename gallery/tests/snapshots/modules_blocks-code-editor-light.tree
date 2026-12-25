@@ -411,9 +411,8 @@ generic @0,0,1100,900
          generic @302,1092,756,36
           image @314,1103.5,13,13 deco
           text @335,1103.5,51,13 t="Plain text"
-          text @394,1103.5,26.79,13 t="1 line"
-          text @428.78,1103.5,24.69,13 t="Tabs"
-          generic @461.47,1110,558.53,0
+          text @394,1103.5,24.69,13 t="Tabs"
+          generic @426.68,1110,593.32,0
           button #code-editor-notes:copy @1028,1098,24,24 lb="Copy code" tab
            image #code-editor-notes:copy:glyph:copy @1033,1103,14,14 deco
          generic @302,1128,756,1

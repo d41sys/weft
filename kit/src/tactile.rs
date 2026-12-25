@@ -1,26 +1,24 @@
 //! Tactile micro-interaction & motion components:
-//! [`BloomMenu`], [`WheelPicker`], [`WaveSlider`], [`CardFolder`], [`DownloadButton`],
-//! [`HoldToConfirm`], [`RankingChart`], and [`MicroActionBar`].
+//! [`BloomMenu`], [`WheelPicker`], [`CardFolder`], [`DownloadButton`], [`HoldToConfirm`],
+//! [`RankingChart`], and [`MicroActionBar`].
 
 use std::f32::consts::PI;
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cursor, Cx, DragEvent, DragPhase, El, Family, Key, KeyEvent, Path,
-    Point, Rect, Role, TextAlign, col, el, icon, path, row, text,
+    Act, Align, Builtin, Color, Cx, DragEvent, DragPhase, El, Family, Key, KeyEvent, Role,
+    TextAlign, col, el, icon, row, text,
 };
 
 use crate::button::ButtonSize;
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::dials::{Node, Scale, groove, slider_node};
 use crate::look::{
     Action, Handler, Press, Pressing, expand_spring, gentle, held, held_surface, hover,
     hover_surface, mark_in, meter_track, pressable, quick, slip_spring, tone_color, tone_ink,
     tone_tint,
 };
 use crate::persona::derive_initials;
-use crate::slider::SliderEvent;
 
 // ---------------------------------------------------------------------------
 // 1. BloomMenu (Radial Arc Fan-Out Spring Menu)
@@ -347,171 +345,7 @@ impl<S: 'static> WheelPicker<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 3. WaveSlider (GPU Vector Sine-Wave Active Track Slider)
-// ---------------------------------------------------------------------------
-
-/// Generates GPU path vertices for a sine-wave active segment from `0.0..active_x`.
-pub fn wave_track_points(active_x: f32, mid_y: f32, amplitude: f32, steps: usize) -> Vec<Point> {
-    let steps = steps.max(4);
-    let active_x = active_x.max(0.0);
-    (0..=steps)
-        .map(|i| {
-            let u = i as f32 / steps as f32;
-            let x = u * active_x;
-            let env = (u * PI).sin().powf(0.45);
-            let y = mid_y + (x * 0.19).sin() * amplitude * env;
-            Point::new(x, y)
-        })
-        .collect()
-}
-
-/// Tactile wave slider whose active track ripples as a smooth GPU vector sine
-/// curve while the remaining track stays crisp and flat, with clickable detent steps.
-pub struct WaveSlider<S> {
-    key: Key,
-    label: String,
-    value: f32,
-    on_change: Option<Handler<S, f32>>,
-}
-
-impl<S: 'static> WaveSlider<S> {
-    /// Creates a wave slider with normalized `value` (`0.0..=1.0`).
-    pub fn new(key: impl Into<Key>, label: impl Into<String>, value: f32) -> WaveSlider<S> {
-        WaveSlider {
-            key: key.into(),
-            label: label.into(),
-            value: value.clamp(0.0, 1.0),
-            on_change: None,
-        }
-    }
-
-    /// Called with the new normalized value (`0.0..=1.0`).
-    pub fn on_change(mut self, f: impl Fn(&mut S, &mut Act, f32) + 'static) -> Self {
-        self.on_change = Some(Rc::new(f));
-        self
-    }
-
-    /// Builds the wave slider element.
-    pub fn build(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let c = &t.colors;
-        let w = 260.0_f32;
-        let h = 28.0_f32;
-        let mid_y = h * 0.5;
-        let active_x = (self.value * (w - 16.0) + 8.0).clamp(8.0, w - 8.0);
-
-        let wave_pts = wave_track_points(active_x, mid_y, 5.2, 36);
-        let mut wave_path = Path::new();
-        if let Some(&first) = wave_pts.first() {
-            wave_path.move_to(first);
-            for &pt in &wave_pts[1..] {
-                wave_path.line_to(pt);
-            }
-        }
-        let mut flat_path = Path::new();
-        flat_path.move_to(Point::new(active_x, mid_y));
-        flat_path.line_to(Point::new(w, mid_y));
-
-        let view = Rect::new(0.0, 0.0, w, h);
-        let mut hit_strip = row().absolute().left(0.0).top(0.0).size(w, h);
-        for i in 0..=10 {
-            let v = i as f32 / 10.0;
-            let mut seg = el()
-                .key(format!("{}:s{i}", self.key))
-                .grow(1.0)
-                .h_full()
-                .a11y_hidden(true);
-            if let Some(cb) = &self.on_change {
-                let f = Rc::clone(cb);
-                seg = seg
-                    .cursor(Cursor::Pointer)
-                    .on_press_with(move |s, a| f(s, a, v));
-            }
-            hit_strip = hit_strip.child(seg);
-        }
-
-        let track = el()
-            .size(w, h)
-            .shrink(0.0)
-            .child(
-                path(flat_path)
-                    .view_box(view)
-                    .path_stroke(groove(t), 2.5)
-                    .size(w, h)
-                    .absolute()
-                    .left(0.0)
-                    .top(0.0),
-            )
-            .child(
-                path(wave_path)
-                    .view_box(view)
-                    .path_stroke(c.accent, 2.5)
-                    .size(w, h)
-                    .absolute()
-                    .left(0.0)
-                    .top(0.0),
-            )
-            .child(
-                el().absolute()
-                    .left(active_x - 7.0)
-                    .top(mid_y - 7.0)
-                    .size(14.0, 14.0)
-                    .radius(t.radii.pill)
-                    .fill(c.raised)
-                    .border(2.0, c.accent)
-                    .animate(slip_spring()),
-            )
-            .child(hit_strip);
-
-        let percent = format!("{}%", (self.value * 100.0).round() as u32);
-        let emit = self.on_change.map(|f| {
-            Rc::new(move |s: &mut S, a: &mut Act, ev: SliderEvent| {
-                if let SliderEvent::Step(to) = ev {
-                    f(s, a, (to / 100.0) as f32);
-                }
-            }) as Handler<S, SliderEvent>
-        });
-        // One stop for the keyboard; the words end where the track does.
-        let root = col().key(self.key).w(w).gap(6.0).radius(t.radii.small);
-        let slider = slider_node(
-            t,
-            root,
-            self.label.clone(),
-            Node {
-                scale: Scale::new(0.0, 100.0, 10.0),
-                value: f64::from(self.value * 100.0),
-                words: percent.clone(),
-                disabled: false,
-                dragging: false,
-                emit,
-            },
-        )
-        .child(
-            row()
-                .w_full()
-                .align(Align::Center)
-                .child(
-                    text(self.label)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_strong)
-                        .grow(1.0),
-                )
-                .child(
-                    text(percent)
-                        .family(Family::Mono)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(c.accent),
-                ),
-        )
-        .child(track);
-        row().w_full().center().child(slider)
-    }
-}
-
-// ---------------------------------------------------------------------------
-// 4. CardFolder (Expanding Fanned-Card Folder Pocket)
+// 3. CardFolder (Expanding Fanned-Card Folder Pocket)
 // ---------------------------------------------------------------------------
 
 /// Interactive expanding card folder: clicking opens the folder pocket and fans
@@ -666,7 +500,7 @@ impl<S: 'static> CardFolder<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 5. DownloadButton (3-State Morphing Download Button)
+// 4. DownloadButton (3-State Morphing Download Button)
 // ---------------------------------------------------------------------------
 
 /// State of a [`DownloadButton`].
@@ -805,7 +639,7 @@ impl<S: 'static> DownloadButton<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 6. HoldToConfirm (press and hold to confirm)
+// 5. HoldToConfirm (press and hold to confirm)
 // ---------------------------------------------------------------------------
 
 /// A button for a destructive action that asks to be held: while the pointer holds it down a
@@ -1038,7 +872,7 @@ impl<S: 'static> HoldToConfirm<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 7. RankingChart (Animated Leaderboard / Ranking Bar Chart)
+// 6. RankingChart (Animated Leaderboard / Ranking Bar Chart)
 // ---------------------------------------------------------------------------
 
 /// One ranked entry inside a [`RankingChart`].
@@ -1216,7 +1050,7 @@ impl RankingChart {
 }
 
 // ---------------------------------------------------------------------------
-// 8. MicroActionBar (Tactile Pill Action Cluster)
+// 7. MicroActionBar (Tactile Pill Action Cluster)
 // ---------------------------------------------------------------------------
 
 /// One tactile pill action inside a [`MicroActionBar`].
@@ -1381,13 +1215,5 @@ mod tests {
         assert_eq!(pts.len(), 4);
         assert!(pts.iter().all(|&(_, dy)| dy < 0.0));
         assert!(pts[0].0 < pts[3].0);
-    }
-
-    #[test]
-    fn wave_track_points_span_from_zero_to_active_x() {
-        let pts = wave_track_points(180.0, 14.0, 5.0, 20);
-        assert_eq!(pts.len(), 21);
-        assert!((pts[0].x - 0.0).abs() < 1e-3);
-        assert!((pts[20].x - 180.0).abs() < 1e-3);
     }
 }
