@@ -759,14 +759,16 @@ impl RuntimeCore {
             0.0
         };
 
+        let held = self.drag_holds(si);
         let sc = self.nodes[si].scroll.as_deref().expect("a view");
         let reach = if stale { f64::INFINITY } else { max_y };
-        let (mut x, mut y) = (sc.x.clamp(0.0, max_x), sc.y.clamp(0.0, reach));
-        let mut stuck = sc.stuck;
+        let mut x = sc.x.clamp(0.0, max_x);
+        // What a drag holds is followed from where the view was, not from where a content that
+        // got shorter leaves it.
+        let mut y = if held { sc.y } else { sc.y.clamp(0.0, reach) };
+        let follows = props.stick && sc.stuck;
         let mut shift_y = 0.0;
-        if props.stick && stuck {
-            y = max_y;
-        } else if y > 0.0
+        if (held || !follows && y > 0.0)
             && let Some(a) = sc.anchor
         {
             // What was being read moved: the offset goes with it. A row of a list that is not
@@ -787,7 +789,17 @@ impl RuntimeCore {
                 shift_y = y - old;
             }
         }
-        if props.stick && !stale && max_y - y < 0.5 {
+        y = y.clamp(0.0, reach);
+        // Text is being selected in it: when its end goes on, it stays on that text.
+        let let_go = held && follows && (max_y > sc.max_y || max_y - y > STICK_SLOP);
+        let mut stuck = sc.stuck && !let_go;
+        if follows && !let_go {
+            (y, shift_y) = (max_y, 0.0);
+        }
+        // Under a drag, content that grows by less than a px at a time must not take hold again
+        // at each step and pull the text along.
+        let near = if held { 0.01 } else { 0.5 };
+        if props.stick && !stale && max_y - y < near {
             stuck = true;
         }
         if !props.x {
@@ -816,10 +828,19 @@ impl RuntimeCore {
             self.list = None;
         }
         self.refresh_shift(si);
+        if let_go {
+            self.drag_let_go(si);
+        }
     }
 
-    /// Notes the first element whose top is in view, for the next layout to keep in place.
-    fn pick_anchor(&mut self, si: usize) {
+    /// Notes the first element whose top is in view, for the next layout to keep in place; in a
+    /// view that text is being selected in, the text the pointer is at.
+    pub(super) fn pick_anchor(&mut self, si: usize) {
+        if let Some((id, y)) = self.drag_anchor(si) {
+            let sc = self.nodes[si].scroll.as_deref_mut().expect("a view");
+            sc.anchor = Some(Anchor { id, y, row: None });
+            return;
+        }
         let (_, oy) = self.origin_of(si);
         let sc = self.nodes[si].scroll.as_deref().expect("a view");
         let (top, bottom) = (sc.y, sc.y + f64::from(sc.view.1));

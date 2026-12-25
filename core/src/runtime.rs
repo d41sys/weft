@@ -1765,6 +1765,9 @@ impl RuntimeCore {
         self.zoom_drag(p);
         self.grip_drag(p);
         self.field_drag(p);
+        if self.subs.prev != Some(p) {
+            self.drag_moved();
+        }
         self.select_drag(p);
         self.bar_drag(p);
         self.inspect_at(p);

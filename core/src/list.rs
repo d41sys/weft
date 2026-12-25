@@ -140,6 +140,28 @@ pub(crate) struct ListSpec {
     pub headers: Option<Rc<Headers>>,
 }
 
+/// How far to each side of where it should be a row is looked for by its key.
+const FIND_REACH: usize = 1024;
+
+impl ListSpec {
+    /// Where the row with this key is now. It was row `row`; `shifts` are how far it may have
+    /// gone, as numbers that wrap. Looks near the first of those when it is at none of them, and
+    /// no further than `FIND_REACH`: a row that is gone must not cost a walk of the whole list.
+    pub fn find_row(&self, key: &Key, row: usize, shifts: [usize; 2]) -> Option<usize> {
+        let is = |&i: &usize| i < self.count && (self.key)(i) == *key;
+        let near = row.wrapping_add(shifts[0]);
+        [row, near, row.wrapping_add(shifts[1])]
+            .into_iter()
+            .find(is)
+            .or_else(|| {
+                (1..=FIND_REACH)
+                    .flat_map(|d| [near.checked_add(d), near.checked_sub(d)])
+                    .flatten()
+                    .find(is)
+            })
+    }
+}
+
 impl Clone for ListSpec {
     fn clone(&self) -> Self {
         ListSpec {

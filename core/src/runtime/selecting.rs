@@ -42,6 +42,12 @@ pub(super) struct SelPress {
     origin: (Pos, Pos),
     /// The view that scrolls up and down around where the press began.
     scroller: Option<NodeId>,
+    /// The pointer has moved on from what the press selected: what it points at is to stay
+    /// under it.
+    dragged: bool,
+    /// Content was added under the pointer near the end of `scroller`, which let go of it: the
+    /// pointer has to move before it scrolls the view down.
+    waits: bool,
 }
 
 /// Which nodes hold selectable text.
@@ -1044,23 +1050,39 @@ impl RuntimeCore {
         }
     }
 
-    /// Rows were added in front of the rows built (`by` of them, wrapping for rows taken away):
-    /// the places in rows that are not built are that many rows on.
-    pub(super) fn shift_selected_rows(&mut self, li: usize, by: usize) {
+    /// Rows of the list `li` may have come or gone (`shifts` as in `ListSpec::find_row`): the
+    /// places in its rows go to where the rows now are. That goes for those in rows that are
+    /// built too, which may not be any more when the places are next found.
+    pub(super) fn selected_rows_follow(&mut self, li: usize, spec: &ListSpec, shifts: [usize; 2]) {
         let Some(mut sel) = self.selection.take() else {
             return;
         };
+        let mut moved = false;
+        let mut origin = self.drag_origin().cloned();
         let depth = self.depth_of(li);
-        for pos in [&mut sel.anchor, &mut sel.focus] {
-            if let Resolved::Row(l, _, _) = self.resolve(pos)
-                && l == li
+        let from = origin.iter_mut().flat_map(|(a, b)| [a, b]);
+        for pos in [&mut sel.anchor, &mut sel.focus].into_iter().chain(from) {
+            let at = match self.resolve(pos) {
+                Resolved::Unit(i) | Resolved::Row(i, ..) | Resolved::Node(i) => i,
+                Resolved::Gone => continue,
+            };
+            if self.has_in_subtree(li, at)
                 && let Some(seg) = pos.path.get_mut(depth)
             {
-                seg.index = seg.index.wrapping_add(by);
+                let to = seg
+                    .key
+                    .as_ref()
+                    .and_then(|key| spec.find_row(key, seg.index, shifts))
+                    .unwrap_or(seg.index.wrapping_add(shifts[0]));
+                moved |= to != seg.index;
+                seg.index = to;
             }
         }
         self.selection = Some(sel);
-        self.sel_stale = true;
+        if moved {
+            self.set_drag_origin(origin);
+            self.sel_stale = true;
+        }
     }
 
     /// Brings the selection up to date with the tree: its places are found again (and drop the
@@ -1080,6 +1102,12 @@ impl RuntimeCore {
             self.set_selection(None);
             return;
         };
+        // The drag goes on from where it began, whose row may not be built by then.
+        if let Some((a, b)) = self.drag_origin()
+            && let (Some(a), Some(b)) = (self.renorm(a, &flags), self.renorm(b, &flags))
+        {
+            self.set_drag_origin(Some((a, b)));
+        }
         let sel = Selection { anchor, focus };
         let (a, f) = sel.ordered();
         let cuts = (self.cut_of(a), self.cut_of(f));
@@ -1239,6 +1267,8 @@ impl RuntimeCore {
                 grain,
                 origin,
                 scroller,
+                dragged: false,
+                waits: false,
             });
         }
     }
@@ -1280,11 +1310,99 @@ impl RuntimeCore {
         let dragged = !sel.is_empty();
         self.set_selection(Some(sel));
         if dragged {
+            if let Some(sp) = self.press.as_mut().and_then(|pr| pr.select.as_mut()) {
+                sp.dragged = true;
+            }
+            // The next layout keeps in place what the drag is at now.
+            let mut at = Some(i);
+            while let Some(si) = at {
+                if self.drag_holds(si) {
+                    self.pick_anchor(si);
+                }
+                at = self.nodes[si].parent;
+            }
             // A press that turned into a selection is not a click on what it began on.
             let target = self.press.as_mut().and_then(|pr| pr.target.take());
             if let Some(i) = target.and_then(|id| self.index_of(id)) {
                 self.set_pressed(i, false);
             }
+        }
+    }
+
+    /// What the press that is making a selection selected (`SelPress::origin`).
+    fn drag_origin(&self) -> Option<&(Pos, Pos)> {
+        Some(&self.press.as_ref()?.select.as_ref()?.origin)
+    }
+
+    fn set_drag_origin(&mut self, origin: Option<(Pos, Pos)>) {
+        if let Some(origin) = origin
+            && let Some(sp) = self.press.as_mut().and_then(|pr| pr.select.as_mut())
+        {
+            sp.origin = origin;
+        }
+    }
+
+    /// The window lost the keys: the selection stays as it is and the pointer grows it no more.
+    pub(super) fn end_select_drag(&mut self) {
+        if let Some(press) = &mut self.press {
+            press.select = None;
+        }
+    }
+
+    /// Whether the view `si`, which sticks to its end, has in it the drag that selects text.
+    /// What the drag is at must not move away from under the pointer then.
+    pub(super) fn drag_holds(&self, si: usize) -> bool {
+        self.nodes[si].scroll.is_some()
+            && self.nodes[si].props.scroll.stick
+            && self
+                .press
+                .as_ref()
+                .and_then(|pr| pr.select.as_ref())
+                .filter(|sp| sp.dragged)
+                .and_then(|sp| self.index_of(sp.scroller?))
+                .is_some_and(|i| self.has_in_subtree(si, i))
+    }
+
+    /// The element of the view `si` that a drag in it keeps in place, and where it is in the
+    /// content: the text the selection has reached, or the view inside this one that it scrolls
+    /// in. `None` when there is no such drag, or that is out of view.
+    pub(super) fn drag_anchor(&self, si: usize) -> Option<(NodeId, f64)> {
+        if !self.drag_holds(si) {
+            return None;
+        }
+        let Resolved::Unit(unit) = self.resolve(&self.selection.as_ref()?.focus) else {
+            return None;
+        };
+        let mut held = unit;
+        let mut at = self.nodes[unit].parent?;
+        while at != si {
+            if self.nodes[at].scroll.is_some() {
+                held = at;
+            }
+            at = self.nodes[at].parent?;
+        }
+        let y = self.content_pos(held, si).1;
+        let sc = self.nodes[si].scroll.as_deref()?;
+        let seen = y < sc.y + f64::from(sc.view.1) && y + f64::from(self.nodes[held].rect.h) > sc.y;
+        seen.then_some((self.nodes[held].id, y))
+    }
+
+    /// The view `si` let go of its end under a drag. With the pointer still in the view, near
+    /// its bottom, what came in there is not what the person reached for.
+    pub(super) fn drag_let_go(&mut self, si: usize) {
+        let (id, bottom) = (self.nodes[si].id, self.on_screen(si).bottom());
+        let inside = self.pointer.is_some_and(|p| p.y <= bottom);
+        if let Some(sp) = self.press.as_mut().and_then(|pr| pr.select.as_mut())
+            && sp.scroller == Some(id)
+        {
+            sp.waits = inside;
+        }
+    }
+
+    /// The pointer went to another place with the button down.
+    pub(super) fn drag_moved(&mut self) {
+        if let Some(sp) = self.press.as_mut().and_then(|pr| pr.select.as_mut()) {
+            sp.waits = false;
         }
     }
 
@@ -1294,8 +1412,8 @@ impl RuntimeCore {
     /// pointer where it is; 0 when the pointer is not at an edge of it or it cannot go that way.
     fn autoscroll_speed(&self) -> Option<(usize, f32)> {
         let press: &Press = self.press.as_ref()?;
-        let id = press.select.as_ref()?.scroller?;
-        let si = self.index_of(id)?;
+        let sp = press.select.as_ref()?;
+        let si = self.index_of(sp.scroller?)?;
         let p = self.pointer?;
         let r = self.on_screen(si);
         let sc = self.nodes[si].scroll.as_deref()?;
@@ -1303,7 +1421,7 @@ impl RuntimeCore {
         let bottom = r.bottom() - AUTOSCROLL_EDGE;
         let speed = if p.y < top {
             -AUTOSCROLL_SPEED * ((top - p.y) / AUTOSCROLL_EDGE).min(3.0)
-        } else if p.y > bottom {
+        } else if p.y > bottom && !sp.waits {
             AUTOSCROLL_SPEED * ((p.y - bottom) / AUTOSCROLL_EDGE).min(3.0)
         } else {
             return None;
