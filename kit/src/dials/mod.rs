@@ -133,21 +133,37 @@ impl Scale {
         }
     }
 
+    /// `v` moved `by`, on the step grid. From between two steps it goes to the nearer of them on
+    /// that side first, so one key never moves more than it says.
+    fn moved(&self, v: f64, by: f64) -> f64 {
+        let to = v + by;
+        if self.step <= 0.0 {
+            return self.snap(to);
+        }
+        let steps = (to - self.min) / self.step;
+        let steps = if by > 0.0 {
+            (steps + 1e-4).floor()
+        } else {
+            (steps - 1e-4).ceil()
+        };
+        self.snap(self.min + steps * self.step)
+    }
+
     /// The value the key `name` asks for, from `v`. Left and Right follow the reading direction.
     pub fn key(&self, name: &str, rtl: bool, v: f64) -> Option<f64> {
         let n = self.nudge();
-        let to = match name {
-            "ArrowRight" if rtl => v - n,
-            "ArrowLeft" if rtl => v + n,
-            "ArrowRight" | "ArrowUp" => v + n,
-            "ArrowLeft" | "ArrowDown" => v - n,
-            "PageUp" => v + 10.0 * n,
-            "PageDown" => v - 10.0 * n,
-            "Home" => self.min,
-            "End" => self.max,
+        let by = match name {
+            "ArrowRight" if rtl => -n,
+            "ArrowLeft" if rtl => n,
+            "ArrowRight" | "ArrowUp" => n,
+            "ArrowLeft" | "ArrowDown" => -n,
+            "PageUp" => 10.0 * n,
+            "PageDown" => -10.0 * n,
+            "Home" => return Some(self.snap(self.min)),
+            "End" => return Some(self.snap(self.max)),
             _ => return None,
         };
-        Some(self.snap(to))
+        Some(self.moved(v, by))
     }
 
     /// `v` with as many decimals as the step has.
@@ -232,12 +248,12 @@ pub(crate) fn slider_node<S: 'static>(
             })
             .on_adjust_with(move |s, a, adj| {
                 let to = match adj {
-                    Adjust::Increment => value + scale.nudge(),
-                    Adjust::Decrement => value - scale.nudge(),
-                    Adjust::Set(v) if v.is_finite() => v,
+                    Adjust::Increment => scale.moved(value, scale.nudge()),
+                    Adjust::Decrement => scale.moved(value, -scale.nudge()),
+                    Adjust::Set(v) if v.is_finite() => scale.snap(v),
                     Adjust::Set(_) => return,
                 };
-                adjust(s, a, SliderEvent::Step(scale.snap(to)));
+                adjust(s, a, SliderEvent::Step(to));
             });
     }
     out
@@ -349,6 +365,19 @@ mod tests {
         assert_eq!(s.snap(f64::NAN), s.min);
         assert_eq!(Scale::new(5.0, 5.0, 1.0).frac(f64::MAX), 1.0);
         assert!(Scale::new(-f64::MAX, f64::MAX, 1.0).frac(0.0).is_finite());
+    }
+
+    #[test]
+    fn a_key_never_moves_a_value_more_than_a_step() {
+        let s = Scale::new(0.0, 100.0, 10.0);
+        let key = |name, v| s.key(name, false, v);
+        assert_eq!(key("ArrowRight", 35.0), Some(40.0));
+        assert_eq!(key("ArrowLeft", 35.0), Some(30.0));
+        assert_eq!(key("ArrowRight", 40.0), Some(50.0));
+        // Seven tenths as an `f32` holds it, times a hundred.
+        assert_eq!(key("ArrowRight", 69.999_998), Some(80.0));
+        assert_eq!(key("ArrowLeft", 70.000_002), Some(60.0));
+        assert_eq!(key("ArrowRight", 100.0), Some(100.0));
     }
 
     #[test]

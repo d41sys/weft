@@ -316,7 +316,7 @@ generic @0,0,1100,900
            generic @315,329,104,24
             text @323,334.5,45.13,13 t="TRACKS"
            generic @419,329,1,24
-           generic @420,329,625,26
+           generic #scrubber-demo:ticks @420,329,625,26 sc=0,0,0,0 end
             generic @428,333,47.6,19
              text @428,333,47.6,13 t="00:00.0"
              generic @451.3,348,1,4

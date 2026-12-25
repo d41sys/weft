@@ -95,7 +95,8 @@ impl<S: 'static> BloomMenu<S> {
         self
     }
 
-    /// Called with the selected petal's id.
+    /// Called with the selected petal's id. The focus goes to the trigger first, as the petals
+    /// cannot hold it once the menu is folded.
     pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
         self.on_select = Some(Rc::new(f));
         self
@@ -150,7 +151,11 @@ impl<S: 'static> BloomMenu<S> {
             if let Some(ref cb) = self.on_select {
                 let f = Rc::clone(cb);
                 let id = petal.id;
-                btn = btn.on_press_with(move |s, a| f(s, a, id.clone()));
+                let trigger = Key::from(format!("{}:trig", self.key));
+                btn = btn.on_press_with(move |s, a| {
+                    a.focus(trigger.clone());
+                    f(s, a, id.clone());
+                });
             }
             // Folded, the petals are gone for the keyboard and for tools too.
             stage = stage.child(

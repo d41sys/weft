@@ -218,7 +218,7 @@ generic @0,0,1100,900 hov
     generic #page-treemap @280,68,800,1024 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="Treemap"
-      text @280,110,800,22 t="Tiles sized by value and coloured by their change, every tile focusable."
+      text @280,110,800,22 t="Tiles sized by value and coloured by their change. Tiles that can be chosen take the focus."
       generic @280,140,800,20
        generic @280,140,53.8,20
         text @289,143.5,35.8,13 t="Charts"

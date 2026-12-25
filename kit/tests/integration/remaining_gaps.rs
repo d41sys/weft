@@ -2,11 +2,13 @@
 //! the text effects ([`RevealFx`], [`TypeFx`], [`LetterFx`]), [`ScrollProgress`], [`OrgChart`], [`SlopeChart`], [`BridgeWaterfall`],
 //! and [`GeoMap`].
 
-use weft::{Cx, El, KeyEvent, Mods, Point, Runtime, ScrollState, Size, SystemSettings, col};
+use weft::{
+    Builtin, Cx, El, KeyEvent, Mods, Point, Runtime, ScrollState, Size, SystemSettings, col,
+};
 use weft_kit::{
-    BridgeWaterfall, FxClock, GeoArc, GeoMap, GeoPin, GeoPoint, LetterFx, OrgChart, OrgNode,
-    RevealFx, RevealStyle, ScrollProgress, ScrollProgressEdge, SlopeChart, SlopeItem, Tone, TypeFx,
-    WaterfallBar,
+    BloomMenu, BloomPetal, BridgeWaterfall, FxClock, GeoArc, GeoMap, GeoPin, GeoPoint, LetterFx,
+    OrgChart, OrgNode, RevealFx, RevealStyle, ScrollProgress, ScrollProgressEdge, SlopeChart,
+    SlopeItem, Tone, Tracker, TrackerSlice, Treemap, TreemapTile, TypeFx, WaterfallBar,
 };
 
 struct State {
@@ -311,4 +313,60 @@ fn reduced_motion_and_large_text_scale_are_respected() {
         ceo_rect.h > 70.0,
         "org card height should scale with text_scale"
     );
+}
+
+fn pictures(_: &(), cx: &Cx) -> El<()> {
+    col()
+        .w(600.0)
+        .child(
+            Treemap::new("map", "Cost", [TreemapTile::new("gpu", "GPU", 40.0, 1.0)])
+                .size(400.0, 120.0)
+                .build(cx),
+        )
+        .child(
+            SlopeChart::new(
+                "slope",
+                "Price",
+                "2024",
+                "2025",
+                [SlopeItem::new("basic", "Basic", 8.0, 10.0)],
+            )
+            .build(cx),
+        )
+        .child(
+            BridgeWaterfall::new("wf", "MRR", [WaterfallBar::total("start", "Start", 120.0)])
+                .build(cx),
+        )
+        .child(Tracker::new("days", "Days", [TrackerSlice::new(Tone::Success, "Day 1")]).build(cx))
+}
+
+#[test]
+fn a_chart_with_nothing_to_choose_is_no_tab_stop() {
+    let mut rt = Runtime::new((), pictures, (600.0, 1200.0), 1.0, false);
+    rt.frame();
+    assert!(rt.rect_of("wf:bar-start").is_some());
+    rt.key_down(&KeyEvent::new("Tab"));
+    assert_eq!(rt.focused(), None);
+}
+
+#[test]
+fn a_chosen_petal_hands_the_focus_back_to_its_button() {
+    let mut rt = Runtime::new(
+        true,
+        |open: &bool, cx: &Cx| {
+            BloomMenu::new("b", *open, [BloomPetal::new("doc", "Doc", Builtin::Copy)])
+                .on_toggle(|s: &mut bool, _| *s = !*s)
+                .on_select(|s: &mut bool, _, _| *s = false)
+                .build(cx)
+        },
+        (400.0, 400.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+    rt.focus("b:p:doc");
+    rt.key_down(&KeyEvent::new("Enter"));
+    rt.frame();
+    assert!(!*rt.state());
+    assert_eq!(rt.focused(), Some("b:trig".into()));
 }

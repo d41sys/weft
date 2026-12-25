@@ -588,10 +588,22 @@ impl<S: 'static> Scrubber<S> {
 
         // Time ruler + track lanes
         let gutter_w = 104.0_f32;
-        let ticks = 5usize;
-        let tick_ms = eff_span / ticks as f64;
         let whole = |ms: f64| ((ms / 100.0).round() as u64).is_multiple_of(10);
-        let ticks_in_tenths = !(0..=ticks).all(|i| whole(win_start + i as f64 * tick_ms));
+        // Whether `n` steps need tenths of a second to say their times.
+        let in_tenths =
+            |n: usize| !(0..=n).all(|i| whole(win_start + i as f64 * eff_span / n as f64));
+        // As many steps as leave room between their times; five until the width is known.
+        let ruler_key = format!("{k}:ticks");
+        let ruler_w = cx.horizontal_viewport(&ruler_key).map(|(_, w)| w - 16.0);
+        let fits = |n: usize| {
+            let words = if in_tenths(n) { "00:00.0" } else { "00:00" };
+            let regular = t.text.weight.regular;
+            let one = cx.measure_text(words, t.text.xs.size, regular, Family::Mono, None);
+            ruler_w.is_none_or(|w| (n + 1) as f32 * (one.width + 8.0) - 8.0 <= w)
+        };
+        let ticks = (2..=5).rev().find(|&n| fits(n)).unwrap_or(1);
+        let ticks_in_tenths = in_tenths(ticks);
+        let tick_ms = eff_span / ticks as f64;
         // What a seek is pulled onto: the ticks of the ruler and the edges of the clips.
         let marks: Rc<[f64]> = (0..=ticks)
             .map(|i| win_start + i as f64 * tick_ms)
@@ -603,6 +615,10 @@ impl<S: 'static> Scrubber<S> {
             )
             .collect();
         let mut ruler_ticks = row()
+            .key(ruler_key)
+            // For its width; what is in it fits.
+            .scroll_x()
+            .hide_bar_x()
             .w(0.0)
             .grow(1.0)
             .h(26.0)

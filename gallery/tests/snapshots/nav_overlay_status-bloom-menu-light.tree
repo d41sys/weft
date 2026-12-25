@@ -263,7 +263,7 @@ generic @0,0,1100,900
            image @676.15,447.15,7.7,7.7 deco dis
           button #bloom-menu-create:p:ship @670.65,441.65,18.7,18.7 lb="Deploy" dis
            image @676.15,447.15,7.7,7.7 deco dis
-          button #bloom-menu-create:trig @659,430,42,42 lb="Open bloom menu" tab
+          button #bloom-menu-create:trig @659,430,42,42 lb="Open bloom menu" foc tab
            generic @672,443,16,16
             image @672,443,16,16 deco
         text #bloom-menu-note @301,491,758,18 t="Petal: ship"

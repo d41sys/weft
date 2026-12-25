@@ -831,6 +831,7 @@ pub mod primitives {
         WindowControls, WindowFrame, tile_step, track_time,
     };
     pub use crate::dialog::{AlertDialog, Dialog, Edge, Sheet};
+    pub use crate::dials::{WaveSlider, wave_track_points};
     pub use crate::disclosure::{Disclosure, DisclosureSize};
     pub use crate::dissolves::{
         Dissolve, DissolveWay, LetterBackdrop, LetterKind, LiveBackdrop, LiveKind, PictureFx,
@@ -1001,8 +1002,8 @@ pub mod controls {
         NamedColor, NamedPalette, PadEvent, PadModel, PalettePicker, PeakMeter, RulerEvent,
         RulerModel, RulerSlider, ScrubSlider, ShadeModel, ShadeShape, ShadeWheel, StepSlider,
         StepStop, SwatchGrid, Thermostat, TimelineModel, TimelineScrubber, TrimSlider,
-        VerticalFader, WaveSlider, XyPad, bend_bands, color_scale, main_colors, shade_at,
-        shade_point, unwrap_heading, wave_track_points,
+        VerticalFader, XyPad, bend_bands, color_scale, main_colors, shade_at, shade_point,
+        unwrap_heading,
     };
     pub use crate::dropzone::{FileDropzone, FileDropzoneLabels, UploadFile};
     pub use crate::field::Field;

@@ -2693,7 +2693,7 @@ pub static ENTRIES: &[Entry] = &[
         "treemap",
         "Treemap",
         Group::Charts,
-        "Tiles sized by value and coloured by their change, every tile focusable.",
+        "Tiles sized by value and coloured by their change. Tiles that can be chosen take the focus.",
         "treemap tiles",
         &["Treemap"],
     ),

@@ -730,6 +730,56 @@ fn drawn_transform_shows_in_the_display_list() {
     assert_eq!(n, 2, "a is moved and c is scaled");
 }
 
+// ---- mirrored ----
+
+struct Flat {
+    side: f32,
+}
+
+fn flat_view(s: &Flat, _: &Cx) -> El<Flat> {
+    col().pad(20.0).child(
+        el().key("box")
+            .size(60.0, 30.0)
+            .fill(RED)
+            .scale_xy(s.side, 1.0)
+            .animate(Motion::spring(400.0, 8.0)),
+    )
+}
+
+/// How the box is scaled across, as it is drawn: 1 when it is not, negative when mirrored.
+fn side(rt: &mut Runtime<Flat>) -> f32 {
+    rt.frame()
+        .cmds
+        .iter()
+        .find_map(|c| match c {
+            Cmd::PushLayer(l) => Some(l.transform.m[0]),
+            _ => None,
+        })
+        .unwrap_or(1.0)
+}
+
+#[test]
+fn a_mirrored_element_with_a_motion_is_drawn_whole() {
+    let mut rt = Runtime::new(Flat { side: -1.0 }, flat_view, (300.0, 200.0), 1.0, false);
+    assert_eq!(side(&mut rt), -1.0);
+    assert_eq!(rt.rect_of("box").expect("the box").w, 60.0);
+}
+
+#[test]
+fn a_spring_that_overshoots_zero_does_not_mirror_the_element() {
+    let mut rt = Runtime::new(Flat { side: 1.0 }, flat_view, (300.0, 200.0), 1.0, false);
+    rt.frame();
+    rt.update(|s, _| s.side = 0.0);
+    let mut flat = false;
+    for _ in 0..120 {
+        rt.advance(FRAME);
+        let now = side(&mut rt);
+        assert!(now >= 0.0, "mirrored: {now}");
+        flat |= now == 0.0;
+    }
+    assert!(flat, "the spring went past zero");
+}
+
 // ---- size ----
 
 struct Grow {
