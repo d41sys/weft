@@ -5,7 +5,7 @@
 //! needs the picture, and from there on it is an image like any other, clipped, rounded, faded and
 //! composited by the same code. One that does not change is not drawn again.
 
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, Weak};
 
 use bytemuck::{Pod, Zeroable};
@@ -22,7 +22,7 @@ const SAMPLES: u32 = 4;
 pub const SHADER_VALUES: usize = 64;
 
 /// Something made once for each renderer that uses it, and let go after the renderer is gone.
-struct Kept<T>(Mutex<Vec<(Weak<()>, T)>>);
+struct Kept<T>(Mutex<Vec<(Weak<Apart>, T)>>);
 
 impl<T: Clone> Kept<T> {
     fn new() -> Kept<T> {
@@ -37,7 +37,7 @@ impl<T: Clone> Kept<T> {
         make: impl FnOnce() -> Option<T>,
     ) -> Option<T> {
         let mut kept = self.0.lock().unwrap_or_else(PoisonError::into_inner);
-        let of = |r: &Weak<()>| std::ptr::eq(r.as_ptr(), Arc::as_ptr(&renderer.0));
+        let of = |r: &Weak<Apart>| std::ptr::eq(r.as_ptr(), Arc::as_ptr(&renderer.0));
         if let Some((_, t)) = kept.iter().find(|(r, t)| of(r) && right(t)) {
             return Some(t.clone());
         }
@@ -45,6 +45,40 @@ impl<T: Clone> Kept<T> {
         kept.retain(|(r, _)| r.strong_count() > 0 && !of(r));
         kept.push((Arc::downgrade(&renderer.0), made.clone()));
         Some(made)
+    }
+}
+
+/// The shaders one renderer compiles on a thread (`Renderer::compile_apart`).
+#[derive(Default)]
+pub(crate) struct Apart {
+    /// Tells the window to draw again; unset for a renderer that waits for its shaders.
+    wake: OnceLock<Box<dyn Fn() + Send + Sync>>,
+    /// Those being compiled, by the place each is at.
+    asked: Mutex<Vec<usize>>,
+    /// One was finished that no frame has been drawn with.
+    ready: AtomicBool,
+}
+
+impl std::fmt::Debug for Apart {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Apart").finish_non_exhaustive()
+    }
+}
+
+impl Apart {
+    #[cfg_attr(target_family = "wasm", allow(unused_variables))]
+    pub fn set_wake(&self, wake: impl Fn() + Send + Sync + 'static) {
+        #[cfg(not(target_family = "wasm"))]
+        let _ = self.wake.set(Box::new(wake));
+    }
+
+    /// Whether a shader was finished since this was last asked.
+    pub fn take_ready(&self) -> bool {
+        self.ready.swap(false, Ordering::AcqRel)
+    }
+
+    fn asked(&self) -> std::sync::MutexGuard<'_, Vec<usize>> {
+        self.asked.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }
 
@@ -127,7 +161,8 @@ pub(crate) fn warm_effects(seen: &mut u64, renderer: &RendererId, device: &wgpu:
 /// A program for the GPU, written in WGSL. It is checked when it is made, so a mistake in it is
 /// an error with a line and not a failure while drawing. Make it once and keep it: each one made
 /// is compiled for the GPU when it is first drawn, an `effect` in the background from the next
-/// frame on. Copies share what is compiled.
+/// frame on. In a window a drawing is not seen until its shader is compiled, and the window does
+/// not wait for it. Copies share what is compiled.
 ///
 /// The source can read `frame.size` (the box, logical px), `frame.time` (seconds, for an element
 /// that plays), `frame.scale` and `value(i)`, the numbers the app gives. A colour is sRGB with
@@ -284,6 +319,46 @@ impl Shader {
         self.0
             .built
             .get(renderer, |_| true, || Some(self.build(device)))
+    }
+
+    /// What it is compiled to for `renderer`, or `None` while a thread compiles it, for a
+    /// renderer that does not wait (`Renderer::compile_apart`).
+    fn built_or_asked(&self, renderer: &RendererId, device: &wgpu::Device) -> Option<Built> {
+        let apart = &renderer.0;
+        if apart.wake.get().is_none() {
+            return self.built(renderer, device);
+        }
+        let place = Arc::as_ptr(&self.0) as usize;
+        let mut asked = apart.asked();
+        if asked.contains(&place) {
+            return None;
+        }
+        // A thread that compiles for a window does not hold the lock, so the lookup does not wait.
+        if let Some(built) = self.0.built.get(renderer, |_| true, || None) {
+            return Some(built);
+        }
+        asked.push(place);
+        drop(asked);
+        let (shader, id, on) = (self.clone(), renderer.clone(), device.clone());
+        let thread = std::thread::Builder::new()
+            .name("weft-gpu-drawing".into())
+            .spawn(move || {
+                // Before the lock is taken: another window looks for its own in the same place.
+                let built = shader.build(&on);
+                shader.0.built.get(&id, |_| true, || Some(built));
+                let apart = &id.0;
+                apart.asked().retain(|p| *p != place);
+                apart.ready.store(true, Ordering::Release);
+                if let Some(wake) = apart.wake.get() {
+                    wake();
+                }
+            });
+        if thread.is_ok() {
+            return None;
+        }
+        // No thread to be had: the frame waits.
+        apart.asked().retain(|p| *p != place);
+        self.built(renderer, device)
     }
 
     fn build(&self, device: &wgpu::Device) -> Built {
@@ -771,7 +846,7 @@ impl NativeTexture for Drawing {
             None if !deep => None,
             _ => return None,
         };
-        let built = shader.built(renderer, device)?;
+        let built = shader.built_or_asked(renderer, device)?;
         let t = self.target.made.get(
             renderer,
             |t| t.size == self.size && t.deep.is_some() == deep,

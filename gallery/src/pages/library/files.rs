@@ -95,14 +95,22 @@ fn scene(w: u32, h: u32) -> Vec<u8> {
         let t = t.clamp(0.0, 1.0);
         [0, 1, 2].map(|i| a[i] + (b[i] - a[i]) * t)
     };
+    // Where the far and the near hills begin at each `x`.
+    let hills: Vec<(f32, f32)> = (0..w)
+        .map(|x| {
+            let u = x as f32 / w as f32;
+            let far = 0.52 + 0.07 * (u * 9.0).sin() + 0.03 * (u * 23.0).sin();
+            let near = 0.66 + 0.09 * (u * 5.0 + 2.0).sin() + 0.02 * (u * 31.0).sin();
+            (far, near)
+        })
+        .collect();
     for y in 0..h {
         for x in 0..w {
             let (u, v) = (x as f32 / w as f32, y as f32 / h as f32);
             let mut c = mix([52.0, 92.0, 150.0], [244.0, 176.0, 128.0], v / 0.62);
             let sun = ((u - 0.68) * (w as f32 / h as f32)).hypot(v - 0.34);
             c = mix(c, [255.0, 232.0, 176.0], (0.1 - sun) * 60.0);
-            let far = 0.52 + 0.07 * (u * 9.0).sin() + 0.03 * (u * 23.0).sin();
-            let near = 0.66 + 0.09 * (u * 5.0 + 2.0).sin() + 0.02 * (u * 31.0).sin();
+            let (far, near) = hills[x as usize];
             if v > far {
                 c = mix([92.0, 84.0, 130.0], [130.0, 108.0, 140.0], (v - far) * 4.0);
             }

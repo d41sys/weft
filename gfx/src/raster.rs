@@ -93,6 +93,41 @@ struct Edge {
     dir: i32,
 }
 
+/// An edge where the sample line being read crosses it.
+#[derive(Clone, Copy)]
+struct Crossing {
+    x: f64,
+    /// Which edge; of two at the same x the lower one comes first.
+    edge: u32,
+    dir: i32,
+}
+
+impl Crossing {
+    fn before(&self, o: &Crossing) -> bool {
+        self.x.total_cmp(&o.x).then(self.edge.cmp(&o.edge)).is_lt()
+    }
+}
+
+/// Sorts what is nearly in order already by moving each crossing back to its place, and what
+/// turns out not to be (a shape of many lines that cross) as any other list.
+fn put_in_order(active: &mut [Crossing]) {
+    let mut left = active.len() * 8;
+    for i in 1..active.len() {
+        let c = active[i];
+        let mut j = i;
+        while j > 0 && c.before(&active[j - 1]) {
+            active[j] = active[j - 1];
+            j -= 1;
+        }
+        active[j] = c;
+        left = left.saturating_sub(i - j);
+        if left == 0 {
+            active.sort_unstable_by(|a, b| a.x.total_cmp(&b.x).then(a.edge.cmp(&b.edge)));
+            return;
+        }
+    }
+}
+
 /// The box round the points, rounded out to whole pixels; `None` if there are none.
 pub fn bounds_of(polys: &[Vec<Point>]) -> Option<PixelRect> {
     let (mut x0, mut y0, mut x1, mut y1) = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
@@ -169,77 +204,66 @@ pub fn rasterize(polys: &[Vec<Point>], rule: FillRule, clip: PixelRect) -> Optio
     // the pixels a stretch covers whole.
     let mut part = vec![0.0f32; w + 1];
     let mut run = vec![0.0f32; w + 1];
-    let mut active: Vec<usize> = Vec::new();
+    // The edges the sample line crosses, left to right. They keep their order from one line to the
+    // next, but where one begins or two cross.
+    let mut active: Vec<Crossing> = Vec::new();
     let mut next = 0;
-    let mut xs: Vec<(f64, i32)> = Vec::new();
     let unit = 1.0 / SUB as f32;
     let unit_f64 = 1.0 / SUB as f64;
     for row in 0..h {
         let y = f64::from(rect.y0) + row as f64;
-        part.iter_mut().for_each(|v| *v = 0.0);
-        run.iter_mut().for_each(|v| *v = 0.0);
-        let mut touched = false;
+        // The pixels of the row that a stretch touches, both ends included.
+        let (mut lo, mut hi) = (usize::MAX, 0);
         for sub in 0..SUB {
             let sy = y + (sub as f64 + 0.5) * unit_f64;
             while next < edges.len() && edges[next].y0 <= sy {
-                active.push(next);
+                active.push(Crossing {
+                    x: 0.0,
+                    edge: next as u32,
+                    dir: edges[next].dir,
+                });
                 next += 1;
             }
-            active.retain(|&e| edges[e].y1 > sy);
-            if active.is_empty() {
-                continue;
-            }
-            xs.clear();
-            for &e in &active {
-                let ed = &edges[e];
-                let x = ed.x + (sy - ed.y0) * ed.dxdy;
-                if x.is_finite() {
-                    xs.push((x, ed.dir));
-                }
-            }
-            xs.sort_by(|a, b| a.0.total_cmp(&b.0));
-            let mut wind = 0;
-            for k in 0..xs.len() {
+            active.retain_mut(|c| {
+                let e = &edges[c.edge as usize];
+                c.x = e.x + (sy - e.y0) * e.dxdy;
+                e.y1 > sy
+            });
+            put_in_order(&mut active);
+            let (mut wind, mut from) = (0, 0.0);
+            for c in active.iter().filter(|c| c.x.is_finite()) {
                 let was = inside(wind, rule);
-                wind += xs[k].1;
+                wind += c.dir;
                 let now = inside(wind, rule);
-                if was && !now {
-                    // The stretch that began at the last crossing where the rule turned on.
-                    continue;
-                }
                 if !was && now {
-                    // Find where it ends: the next crossing after which it is outside.
-                    let mut w2 = wind;
-                    let mut end = None;
-                    for &(x, d) in &xs[k + 1..] {
-                        w2 += d;
-                        if !inside(w2, rule) {
-                            end = Some(x);
-                            break;
-                        }
-                    }
-                    let Some(end) = end else { continue };
-                    let (a, b) = (xs[k].0.max(x_lo), end.min(x_hi));
+                    from = c.x;
+                }
+                if was && !now {
+                    let a = (from.max(x_lo) - x_lo).clamp(0.0, w as f64);
+                    let b = (c.x.min(x_hi) - x_lo).clamp(0.0, w as f64);
                     if b > a {
-                        let a_rel = (a - x_lo).clamp(0.0, w as f64);
-                        let b_rel = (b - x_lo).clamp(0.0, w as f64);
-                        if b_rel > a_rel {
-                            touched = true;
-                            span(a_rel, b_rel, unit, &mut part, &mut run);
-                        }
+                        lo = lo.min(a as usize);
+                        hi = hi.max(b as usize);
+                        span(a, b, unit, &mut part, &mut run);
                     }
                 }
             }
         }
-        if !touched {
+        if lo > hi {
             continue;
         }
+        // Past the last stretch the running sum is 0 again, to the bit: it adds sixteenths.
         let mut acc = 0.0;
         let out = &mut data[row * w..(row + 1) * w];
-        for (i, px) in out.iter_mut().enumerate() {
-            acc += run[i];
-            *px = ((part[i] + acc) * 255.0 + 0.5).clamp(0.0, 255.0) as u8;
+        for (px, (part, run)) in out[lo..]
+            .iter_mut()
+            .zip(part[lo..].iter().zip(&run[lo..=hi]))
+        {
+            acc += run;
+            *px = ((part + acc) * 255.0 + 0.5).clamp(0.0, 255.0) as u8;
         }
+        part[lo..=hi].fill(0.0);
+        run[lo..=hi].fill(0.0);
     }
     Some(Coverage { rect, data })
 }
@@ -382,6 +406,27 @@ mod tests {
             y1: 60,
         };
         assert!(rasterize(&[square(0.0, 0.0, 10.0, 10.0)], FillRule::NonZero, clip).is_none());
+    }
+
+    #[test]
+    fn crossings_end_in_order_whether_nearly_so_or_far_from_it() {
+        let list = |xs: &mut dyn Iterator<Item = f64>| -> Vec<Crossing> {
+            xs.enumerate()
+                .map(|(i, x)| Crossing {
+                    x,
+                    edge: i as u32,
+                    dir: 1,
+                })
+                .collect()
+        };
+        for mut c in [
+            list(&mut (0..100).map(|i| f64::from(i ^ 1))),
+            // Too many moves: the other way of sorting.
+            list(&mut (0..1000).rev().map(|i| f64::from(i / 3))),
+        ] {
+            put_in_order(&mut c);
+            assert!(c.is_sorted_by(|a, b| a.before(b)));
+        }
     }
 
     #[test]
