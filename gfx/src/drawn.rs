@@ -333,7 +333,7 @@ impl Shader {
         if asked.contains(&place) {
             return None;
         }
-        // Not being compiled for this renderer: the lookup does not wait for long.
+        // A thread that compiles for a window does not hold the lock, so the lookup does not wait.
         if let Some(built) = self.0.built.get(renderer, |_| true, || None) {
             return Some(built);
         }
@@ -343,7 +343,9 @@ impl Shader {
         let thread = std::thread::Builder::new()
             .name("weft-gpu-drawing".into())
             .spawn(move || {
-                shader.built(&id, &on);
+                // Before the lock is taken: another window looks for its own in the same place.
+                let built = shader.build(&on);
+                shader.0.built.get(&id, |_| true, || Some(built));
                 let apart = &id.0;
                 apart.asked().retain(|p| *p != place);
                 apart.ready.store(true, Ordering::Release);
