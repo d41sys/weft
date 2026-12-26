@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
     "base",
+    "tsp",
     "catalog",
     "text",
     "gfx",
@@ -41,6 +42,7 @@ missing_docs = "warn"
 
 [workspace.dependencies]
 weft-base = { version = "0.1.0", path = "base" }
+weft-tsp = { version = "0.1.0", path = "tsp" }
 weft-catalog = { version = "0.1.0", path = "catalog" }
 weft-text = { version = "0.1.0", path = "text" }
 weft-gfx = { version = "0.1.0", path = "gfx" }
