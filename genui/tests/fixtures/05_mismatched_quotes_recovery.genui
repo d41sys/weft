@@ -1,0 +1,5 @@
+a = Text("hello')
+b = Text("world")
+c = Text('unclosed
+d = Text("ok")
+root = Stack([a, b, c, d])

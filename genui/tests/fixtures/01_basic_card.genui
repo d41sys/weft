@@ -1,0 +1,4 @@
+// Basic card with header and KPI metric
+root = Card([hdr, m1], "elevated", "md")
+hdr = CardHeader("System Health", "Last 24 hours", "Live")
+m1 = MetricIndicator("Uptime", "99.98%", "+0.02%", "up", "success")

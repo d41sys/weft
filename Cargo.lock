@@ -3876,6 +3876,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "weft-genui"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "weft-base",
+]
+
+[[package]]
 name = "weft-gfx"
 version = "0.1.0"
 dependencies = [
