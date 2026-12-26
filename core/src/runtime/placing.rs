@@ -9,7 +9,9 @@ use std::collections::HashMap;
 use taffy::TaffyTree;
 use taffy::style as tf;
 
-use super::{RowLimit, adjust_style, style_of};
+use super::{RowLimit, adjust_style, intrinsic_size, style_of};
+use crate::el::Dir;
+use crate::field::Part;
 use crate::keep::{Node, NodeId};
 use crate::rich::Families;
 use crate::shaping::Stats;
@@ -24,12 +26,26 @@ struct Slot {
     kids: Vec<taffy::NodeId>,
     /// The last frame this node was in.
     epoch: u64,
+    /// Whether this node was the layout root (`i == 0`) when `style` was built.
+    was_root: bool,
+    /// Whether the parent box was laid out right to left when `style` was built.
+    outer_rtl: bool,
+    /// Whether the parent prevented flex shrinking (`scroll.any() || along`) when `style` was built.
+    parent_no_shrink: bool,
+    /// Whether this node was a pinned or header overlay row in a virtual list when `style` was built.
+    was_list_overlay: bool,
+    /// The multiline field row height limit applied when `style` was built.
+    row_limit: RowLimit,
+    /// The decoded image or video intrinsic size applied when `style` was built.
+    intrinsic_size: Option<(u32, u32)>,
 }
 
 pub(super) struct Placing {
     tree: TaffyTree<usize>,
     /// The family lists the text was measured with: another theme measures it again.
     families: Option<Families>,
+    /// The viewport size used for the root node during the last sync.
+    last_size: Option<(f32, f32)>,
     /// One for each kept node that is in the layout, by the number the taffy node carries.
     slots: Vec<Option<Slot>>,
     free: Vec<usize>,
@@ -53,6 +69,7 @@ impl Placing {
         Placing {
             tree,
             families: None,
+            last_size: None,
             slots: Vec::new(),
             free: Vec::new(),
             by_id: HashMap::new(),
@@ -94,6 +111,7 @@ impl Placing {
     /// Forgets everything: the next sync makes the tree again.
     fn reset(&mut self) {
         self.tree.clear();
+        self.last_size = None;
         self.slots.clear();
         self.free.clear();
         self.by_id.clear();
@@ -163,9 +181,24 @@ impl Placing {
                 continue;
             }
             seen += 1;
+            let is_root = i == 0;
             let outer_rtl = node.parent.is_some_and(|p| nodes[p].rtl);
-            let mut style = style_of(&node.props, (i == 0).then_some(size), node.rtl, outer_rtl);
-            adjust_style(nodes, i, &mut style, limits);
+            let parent_no_shrink = node.parent.is_some_and(|p| {
+                let parent = &nodes[p];
+                let along = match parent.props.dir {
+                    Dir::Row => parent.props.ease_width.is_some(),
+                    Dir::Col => parent.props.ease_height.is_some(),
+                };
+                parent.props.scroll.any() || along
+            });
+            let is_list_overlay = node.parent.is_some_and(|p| {
+                nodes[p]
+                    .list
+                    .as_deref()
+                    .is_some_and(|l| l.pinned_id == Some(node.id) || l.header_id == Some(node.id))
+            });
+            let row_limit = limits[i];
+            let intrinsic = intrinsic_size(node);
             let is_text = node.props.text.is_some();
             self.scratch.clear();
             if !is_text {
@@ -178,12 +211,42 @@ impl Placing {
             match self.by_id.get(&node.id).copied() {
                 Some(s) => {
                     let slot = self.slots[s].as_mut().expect("a slot in use");
-                    if slot.style != style {
-                        self.tree
-                            .set_style(slot.taffy, style.clone())
-                            .expect("the node is there");
-                        slot.style = style;
-                        own = true;
+                    let root_changed =
+                        is_root != slot.was_root || (is_root && self.last_size != Some(size));
+                    let dynamic = node.ease.is_some()
+                        || node.ease_w.is_some()
+                        || node.props.ease_width.is_some()
+                        || matches!(node.props.part, Part::Text | Part::Placeholder)
+                        || is_list_overlay
+                        || slot.was_list_overlay
+                        || node.list.is_some()
+                        || node.field.is_some();
+                    let needs_style = own
+                        || root_changed
+                        || dynamic
+                        || slot.outer_rtl != outer_rtl
+                        || slot.parent_no_shrink != parent_no_shrink
+                        || slot.row_limit != row_limit
+                        || slot.intrinsic_size != intrinsic;
+                    if needs_style {
+                        let mut style =
+                            style_of(&node.props, is_root.then_some(size), node.rtl, outer_rtl);
+                        adjust_style(nodes, i, &mut style, limits);
+                        if slot.style != style {
+                            self.tree
+                                .set_style(slot.taffy, style.clone())
+                                .expect("the node is there");
+                            slot.style = style;
+                            own = true;
+                        }
+                        slot.was_root = is_root;
+                        slot.outer_rtl = outer_rtl;
+                        slot.parent_no_shrink = parent_no_shrink;
+                        slot.was_list_overlay = is_list_overlay;
+                        slot.row_limit = row_limit;
+                        slot.intrinsic_size = intrinsic;
+                    } else {
+                        stats.layout_styles_skipped += 1;
                     }
                     if slot.kids != self.scratch {
                         self.tree
@@ -206,6 +269,9 @@ impl Placing {
                 }
                 None => {
                     own = true;
+                    let mut style =
+                        style_of(&node.props, is_root.then_some(size), node.rtl, outer_rtl);
+                    adjust_style(nodes, i, &mut style, limits);
                     let s = self.free.pop().unwrap_or(self.slots.len());
                     let taffy = if is_text {
                         self.tree.new_leaf_with_context(style.clone(), s)
@@ -219,6 +285,12 @@ impl Placing {
                         style,
                         kids: self.scratch.clone(),
                         epoch,
+                        was_root: is_root,
+                        outer_rtl,
+                        parent_no_shrink,
+                        was_list_overlay: is_list_overlay,
+                        row_limit,
+                        intrinsic_size: intrinsic,
                     };
                     if s == self.slots.len() {
                         self.slots.push(Some(slot));
@@ -246,6 +318,7 @@ impl Placing {
                 }
             }
         }
+        self.last_size = Some(size);
         self.tid[0]
     }
 }
