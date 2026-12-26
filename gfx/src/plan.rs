@@ -1250,7 +1250,7 @@ impl<'a> Planner<'a> {
                 color: self.col4(&color),
                 meta: [e.x, e.y, clip, 0],
             };
-            let pipe = if self.atlas.pages[e.page].color {
+            let pipe = if self.atlas.pages[e.page].is_color() {
                 Pipe::GlyphColor
             } else {
                 Pipe::GlyphMask
