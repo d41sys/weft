@@ -21,6 +21,7 @@ It is the gate the macOS job of CI runs. Narrower targets while iterating:
 | `make lint` | clippy `-D warnings`, all targets |
 | `make security` | no `[patch.crates-io]`, dependency closure under 250 crates, `cargo deny` (required) |
 | `make test` | `cargo test --workspace`: unit tests, every script against its snapshots, the design rules on every page of the gallery (`gallery/src/looks.rs`), mutated-corpus smoke tests |
+| `make portable` | the scripts on the portable text engine, against the trees in `portable/` (`WEFT_UPDATE_SNAPSHOTS=1 make portable` writes them again) |
 | `make smoke` | the `hello` example runs its script |
 
 A new gate goes in the `Makefile`, never only in `.github/workflows/ci.yml`. CI runs on macOS only: a change under `platform/` or `text/` for Linux, Windows, the web, iOS or Android is checked by nothing, here or there, so build it for that target yourself and say so in the pull request.
