@@ -20,29 +20,51 @@ pub mod storefront;
 pub mod text_motion;
 pub mod values;
 
+use std::cell::OnceCell;
+use std::ops::{Deref, DerefMut};
+
 use weft::{Cx, El};
 
 use crate::App;
 
+/// The state of a file's pages, made when one of them first asks for it. Some draw pictures or
+/// work out colours, which a launch that never opens them should not wait for.
+#[derive(Default)]
+pub struct Late<T>(OnceCell<T>);
+
+impl<T: Default> Deref for Late<T> {
+    type Target = T;
+    fn deref(&self) -> &T {
+        self.0.get_or_init(T::default)
+    }
+}
+
+impl<T: Default> DerefMut for Late<T> {
+    fn deref_mut(&mut self) -> &mut T {
+        self.0.get_or_init(T::default);
+        self.0.get_mut().expect("it was just made")
+    }
+}
+
 /// The demo models of these pages: `App::library`.
 #[derive(Default)]
 pub struct State {
-    pub codes: codes::State,
-    pub dates: dates::State,
-    pub devices: devices::State,
-    pub dials: dials::State,
-    pub dissolves: dissolves::State,
-    pub files: files::State,
-    pub gallery3d: gallery3d::State,
-    pub masked: masked::State,
-    pub micro: micro::State,
-    pub moving_icons: moving_icons::State,
-    pub pickers: pickers::State,
-    pub plots: plots::State,
-    pub scroll_fx: scroll_fx::State,
-    pub storefront: storefront::State,
-    pub text_motion: text_motion::State,
-    pub values: values::State,
+    pub codes: Late<codes::State>,
+    pub dates: Late<dates::State>,
+    pub devices: Late<devices::State>,
+    pub dials: Late<dials::State>,
+    pub dissolves: Late<dissolves::State>,
+    pub files: Late<files::State>,
+    pub gallery3d: Late<gallery3d::State>,
+    pub masked: Late<masked::State>,
+    pub micro: Late<micro::State>,
+    pub moving_icons: Late<moving_icons::State>,
+    pub pickers: Late<pickers::State>,
+    pub plots: Late<plots::State>,
+    pub scroll_fx: Late<scroll_fx::State>,
+    pub storefront: Late<storefront::State>,
+    pub text_motion: Late<text_motion::State>,
+    pub values: Late<values::State>,
 }
 
 /// The page of the entry `id`, or `None` when no file here has it.

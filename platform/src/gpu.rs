@@ -272,6 +272,17 @@ impl Gpu {
     }
 }
 
+/// Has `renderer` compile on threads what `window` would wait for.
+fn make_ready(renderer: &Renderer, device: &wgpu::Device, window: &Arc<Window>) {
+    renderer.prewarm(device);
+    let window = Arc::downgrade(window);
+    renderer.compile_apart(move || {
+        if let Some(window) = window.upgrade() {
+            window.request_redraw();
+        }
+    });
+}
+
 /// A window's Metal surface and the renderer that draws into it.
 pub struct Surf {
     /// Hardware timestamps of the frames it draws, where the device has them.
@@ -329,7 +340,7 @@ impl Surf {
         };
         surface.configure(&gpu.device, &config);
         let renderer = Renderer::new(&gpu.device, &gpu.queue, format);
-        renderer.prewarm(&gpu.device);
+        make_ready(&renderer, &gpu.device, &window);
         Ok(Surf {
             window,
             surface,
@@ -441,7 +452,7 @@ impl Surf {
         self.queue = gpu.queue.clone();
         self.lost = gpu.lost.clone();
         self.renderer = Renderer::new(&gpu.device, &gpu.queue, self.config.format);
-        self.renderer.prewarm(&gpu.device);
+        make_ready(&self.renderer, &gpu.device, &self.window);
         if self.config.color_space == wgpu::SurfaceColorSpace::DisplayP3 {
             self.renderer.set_output_space(OutputSpace::DisplayP3);
         }
