@@ -1,0 +1,283 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1144
+   navigation #nav @21,133,230,1890 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
+     image @227,682,14,14 deco
+    generic #nav:group:charts:wrap @21,707,230,0
+    button #nav:group:media @21,709,230,32 lb="Media & files" tab
+     text @31,717,188,16 t="Media & files"
+     image @227,718,14,14 deco
+    generic #nav:group:media:wrap @21,743,230,0
+    button #nav:group:people @21,745,230,32 lb="People & social" tab
+     text @31,753,188,16 t="People & social"
+     image @227,754,14,14 deco
+    generic #nav:group:people:wrap @21,779,230,0
+    button #nav:group:chat-ai @21,781,230,32 lb="Chat & AI" tab
+     text @31,789,188,16 t="Chat & AI"
+     image @227,790,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,815,230,0
+    button #nav:group:developer @21,817,230,32 lb="Developer tools" tab
+     text @31,825,188,16 t="Developer tools"
+     image @227,826,14,14 deco
+    generic #nav:group:developer:wrap @21,851,230,0
+    button #nav:group:editors @21,853,230,32 lb="Editors & maps" tab
+     text @31,861,188,16 t="Editors & maps"
+     image @227,862,14,14 deco
+    generic #nav:group:editors:wrap @21,887,230,0
+    button #nav:group:commerce @21,889,230,32 lb="Commerce" tab
+     text @31,897,188,16 t="Commerce"
+     image @227,898,14,14 deco
+    generic #nav:group:commerce:wrap @21,923,230,0
+    button #nav:group:page-sections @21,925,230,32 lb="Page sections" tab
+     text @31,933,188,16 t="Page sections"
+     image @227,934,14,14 deco
+    generic #nav:group:page-sections:wrap @21,959,230,0
+    button #nav:group:app-screens @21,961,230,32 lb="App screens" tab
+     text @31,969,188,16 t="App screens"
+     image @227,970,14,14 deco
+    generic #nav:group:app-screens:wrap @21,995,230,0
+    button #nav:group:devices @21,997,230,32 lb="Devices" tab
+     text @31,1005,188,16 t="Devices"
+     image @227,1006,14,14 deco
+    generic #nav:group:devices:wrap @21,1031,230,0
+    button #nav:group:scrolling @21,1033,230,32 lb="Scrolling" tab
+     text @31,1041,188,16 t="Scrolling"
+     image @227,1042,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1067,230,0
+    button #nav:group:motion @21,1069,230,32 lb="Motion & 3D" tab
+     text @31,1077,188,16 t="Motion & 3D"
+     image @227,1078,14,14 deco
+    generic #nav:group:motion:wrap @21,1103,230,0
+    button #nav:group:effects @21,1105,230,32 lb="Effects" tab
+     text @31,1113,188,16 t="Effects"
+     image @227,1114,14,14 deco
+    generic #nav:group:effects:wrap @21,1139,230,848
+     generic #nav:group:effects:body @21,1139,230,848
+      link #nav:/effects/effect @21,1139,230,32 lb="Effect" tab
+       text @47,1147,194,16 t="Effect"
+      link #nav:/effects/live-backdrop @21,1173,230,32 lb="LiveBackdrop" tab
+       text @47,1181,194,16 t="LiveBackdrop"
+      link #nav:/effects/plasma-bar @21,1207,230,32 lb="PlasmaBar" tab
+       text @47,1215,194,16 t="PlasmaBar"
+      link #nav:/effects/letter-backdrop @21,1241,230,32 lb="LetterBackdrop" tab
+       text @47,1249,194,16 t="LetterBackdrop"
+      link #nav:/effects/shader-backdrop @21,1275,230,32 lb="ShaderBackdrop" tab
+       text @47,1283,194,16 t="ShaderBackdrop"
+      link #nav:/effects/shader-studio @21,1309,230,32 lb="ShaderStudio" tab
+       text @47,1317,194,16 t="ShaderStudio"
+      link #nav:/effects/blob-fx @21,1343,230,32 lb="BlobFx" tab
+       text @47,1351,194,16 t="BlobFx"
+      link #nav:/effects/gradient-fx @21,1377,230,32 lb="GradientFx" tab
+       text @47,1385,194,16 t="GradientFx"
+      link #nav:/effects/matrix-fx @21,1411,230,32 lb="MatrixFx" tab
+       text @47,1419,194,16 t="MatrixFx"
+      link #nav:/effects/particle-fx @21,1445,230,32 lb="ParticleFx" tab
+       text @47,1453,194,16 t="ParticleFx"
+      link #nav:/effects/weather-fx @21,1479,230,32 lb="WeatherFx" tab
+       text @47,1487,194,16 t="WeatherFx"
+      link #nav:/effects/celebration-fx @21,1513,230,32 lb="CelebrationFx" tab
+       text @47,1521,194,16 t="CelebrationFx"
+      link #nav:/effects/interactive-grid @21,1547,230,32 lb="InteractiveGrid" tab
+       text @47,1555,194,16 t="InteractiveGrid"
+      link #nav:/effects/animated-beam @21,1581,230,32 lb="AnimatedBeam" tab
+       text @47,1589,194,16 t="AnimatedBeam"
+      link #nav:/effects/border-beam @21,1615,230,32 lb="BorderBeam" tab
+       text @47,1623,194,16 t="BorderBeam"
+      link #nav:/effects/border-beam-card @21,1649,230,32 lb="BorderBeamCard" tab
+       text @47,1657,194,16 t="BorderBeamCard"
+      link #nav:/effects/holo-fx @21,1683,230,32 lb="HoloFx" tab
+       text @47,1691,194,16 t="HoloFx"
+      link #nav:/effects/picture-fx @21,1717,230,32 lb="PictureFx" tab
+       text @47,1725,194,16 t="PictureFx"
+      link #nav:/effects/dissolve @21,1751,230,32 lb="Dissolve" tab
+       text @47,1759,194,16 t="Dissolve"
+      link #nav:/effects/seal @21,1785,230,32 lb="Seal" tab
+       text @47,1793,194,16 t="Seal"
+      link #nav:/effects/stamp-mark @21,1819,230,32 lb="Stamp" tab
+       text @47,1827,194,16 t="Stamp"
+      link #nav:/effects/cursor-spotlight @21,1853,230,32 lb="CursorSpotlight" tab
+       text @47,1861,194,16 t="CursorSpotlight"
+      link #nav:/effects/cursor-follower @21,1887,230,32 lb="CursorFollower" tab
+       text @47,1895,194,16 t="CursorFollower"
+      link #nav:/effects/cursor-sparks @21,1921,230,32 lb="CursorSparks" tab
+       text @47,1929,194,16 t="CursorSparks"
+      link #nav:/effects/image-trail @21,1955,230,32 lb="ImageTrail" tab
+       text @47,1963,194,16 t="ImageTrail"
+    button #nav:group:engine @21,1989,230,32 lb="Engine" tab
+     text @31,1997,188,16 t="Engine"
+     image @227,1998,14,14 deco
+    generic #nav:group:engine:wrap @21,2023,230,0
+ generic #content @272,12,816,876 hov
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Effects / ShaderBackdrop"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 hov sc=0,354,0,354 end
+   generic #content-top @272,-294,816,0
+   generic @272,-294,816,1182 hov
+    generic #page-shader-backdrop @280,-286,800,1166 hov
+     generic @280,-286,800,92
+      heading @280,-286,800,34 t="ShaderBackdrop"
+      text @280,-244,800,22 t="A shader preset drawn behind any content: a title, cards or buttons."
+      generic @280,-214,800,20
+       generic @280,-214,54.63,20
+        text @289,-211,36.63,14 t="Effects"
+       text @342.63,-212,133.21,16 t="weft_kit::ShaderBackdrop"
+     generic #shader-backdrop-basic @280,-170,800,438
+      generic @301,-149,758,42
+       heading @301,-149,758,22 t="Behind any content"
+       text @301,-125,758,18 t="A GPU shader behind type, glass cards or calls to action."
+      generic @301,-95,758,264
+       generic @301,-95,758,264
+        region #shader-backdrop-demo @301,-95,758,220 lb="Mercury shader backdrop"
+         generic @302,-94,756,218
+          generic @302,-94,756,218
+          generic @302,-94,756,218
+          generic @302,-94,756,218
+         generic @302,-94,756,218
+          generic @483.53,-34,392.94,98
+           generic @504.53,-13,350.94,56
+            heading @626.9,-13,106.2,34 t="Mercury"
+            text @504.53,25,350.94,18 t="Liquid chrome conic sweep with twin specular highlights."
+        generic @301,137,758,32
+         button #shader-backdrop-play @301,137,70.27,32 lb="Play" tab
+          image @313,146,14,14 deco
+          text @333,145,26.27,16 t="Play"
+         switch #shader-backdrop-frost @387.27,143,80.21,20 lb="Frost" ck tab
+          generic @387.27,143,36,20
+           generic #shader-backdrop-frost:pre @390.27,153,16,0
+           generic #shader-backdrop-frost:knob @406.27,146,14,14
+           generic #shader-backdrop-frost:post @420.27,153,0,0
+          text @431.27,143.5,36.21,19 t="Frost"
+      generic @301,181,758,18
+       generic @301,181,758,18
+        text @301,181,7.31,18 t="•"
+        text @316.31,181,742.69,18 t="Paused, it holds the phase it was given; under reduced motion it pauses itself."
+      generic #shader-backdrop-basic:code @301,211,758,36
+       button #shader-backdrop-basic:code:header @301,211,758,36 lb="Code" tab
+        image #shader-backdrop-basic:code:header:chevron @313,222,14,14 deco
+        text @335,221,712,16 t="Code"
+       generic #shader-backdrop-basic:code:wrap @301,247,758,0
+     generic #shader-backdrop-presets @280,292,800,190
+      generic @301,313,758,42
+       heading @301,313,758,22 t="Presets"
+       text @301,337,758,18 t="Eight presets in four families; the one picked shows above."
+      generic @301,367,758,46
+       generic @301,367,758,46
+        generic @301,367,758,20
+         button #shader-backdrop-preset-0 @301,367,60.2,20 lb="Borealis" ck=false tab
+          text @310,370,42.2,14 t="Borealis"
+         button #shader-backdrop-preset-1 @365.2,367,68.77,20 lb="Silk Mesh" ck=false tab
+          text @374.2,370,50.77,14 t="Silk Mesh"
+         button #shader-backdrop-preset-2 @437.97,367,62.26,20 lb="Mercury" ck tab
+          text @446.97,370,44.26,14 t="Mercury"
+         button #shader-backdrop-preset-3 @504.23,367,86.49,20 lb="Sunset Glass" ck=false tab
+          text @513.23,370,68.49,14 t="Sunset Glass"
+         button #shader-backdrop-preset-4 @594.72,367,60.48,20 lb="Contour" ck=false tab
+          text @603.72,370,42.48,14 t="Contour"
+         button #shader-backdrop-preset-5 @659.2,367,56.62,20 lb="Iris Orb" ck=false tab
+          text @668.2,370,38.62,14 t="Iris Orb"
+         button #shader-backdrop-preset-6 @719.83,367,73.63,20 lb="Bayer Drift" ck=false tab
+          text @728.83,370,55.63,14 t="Bayer Drift"
+         button #shader-backdrop-preset-7 @797.46,367,87.9,20 lb="Ember Bloom" ck=false tab
+          text @806.46,370,69.9,14 t="Ember Bloom"
+        text #shader-backdrop-note @301,395,758,18 t="Mercury · Liquid & Glass"
+      generic #shader-backdrop-presets:code @301,425,758,36
+       button #shader-backdrop-presets:code:header @301,425,758,36 lb="Code" tab
+        image #shader-backdrop-presets:code:header:chevron @313,436,14,14 deco
+        text @335,435,712,16 t="Code"
+       generic #shader-backdrop-presets:code:wrap @301,461,758,0
+     generic #shader-own @280,506,800,374 hov
+      generic @301,527,758,42
+       heading @301,527,758,22 t="A shader of your own"
+       text @301,551,758,18 t="weft::shader fills a box with a WGSL function that gives each pixel its colour."
+      generic @301,581,758,200
+       generic @301,581,758,200
+        image #shader-own-demo @301,581,758,200 lb="Ripples of light"
+      generic @301,793,758,18
+       generic @301,793,758,18
+        text @301,793,7.31,18 t="•"
+        text @316.31,793,742.69,18 t="A mistake in the source is an error with its line when the shader is made, not a failure while drawing."
+      generic #shader-own:code @301,823,758,36
+       button #shader-own:code:header @301,823,758,36 lb="Code" tab
+        image #shader-own:code:header:chevron @313,834,14,14 deco
+        text @335,833,712,16 t="Code"
+       generic #shader-own:code:wrap @301,859,758,0

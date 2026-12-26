@@ -2,100 +2,166 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="334 components"
+   text @29,53,214,16 t="580 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,68
-   navigation #nav @21,133,230,814 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,838
+   navigation #nav @21,133,230,1584 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
-    generic #nav:group:basics:wrap @21,167,230,0
-    button #nav:group:layout @21,169,230,32 lb="Layout" tab
-     text @31,177,188,16 t="Layout"
-     image @227,178,14,14 deco
-    generic #nav:group:layout:wrap @21,203,230,0
-    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
-     text @31,213,188,16 t="Surfaces"
-     image @227,214,14,14 deco
-    generic #nav:group:surfaces:wrap @21,239,230,0
-    button #nav:group:content @21,241,230,32 lb="Content" tab
-     text @31,249,188,16 t="Content"
-     image @227,250,14,14 deco
-    generic #nav:group:content:wrap @21,275,230,0
-    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
-     text @31,285,188,16 t="Navigation"
-     image @227,286,14,14 deco
-    generic #nav:group:navigation:wrap @21,311,230,0
-    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
-     text @31,321,188,16 t="Overlays"
-     image @227,322,14,14 deco
-    generic #nav:group:overlays:wrap @21,347,230,0
-    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
-     text @31,357,188,16 t="Status & feedback"
-     image @227,358,14,14 deco
-    generic #nav:group:status:wrap @21,383,230,0
-    button #nav:group:identity @21,385,230,32 lb="Identity" tab
-     text @31,393,188,16 t="Identity"
-     image @227,394,14,14 deco
-    generic #nav:group:identity:wrap @21,419,230,0
-    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
-     text @31,429,188,16 t="Scrolling"
-     image @227,430,14,14 deco
-    generic #nav:group:scrolling:wrap @21,455,230,0
-    button #nav:group:motion @21,457,230,32 lb="Motion" tab
-     text @31,465,188,16 t="Motion"
-     image @227,466,14,14 deco
-    generic #nav:group:motion:wrap @21,491,230,0
-    button #nav:group:theming @21,493,230,32 lb="Theming" tab
-     text @31,501,188,16 t="Theming"
-     image @227,502,14,14 deco
-    generic #nav:group:theming:wrap @21,527,230,168
-     generic #nav:group:theming:body @21,527,230,168
-      link #nav:/theming/theme-switcher @21,527,230,32 lb="ThemeSwitcher" tab
-       text @47,535,194,16 t="ThemeSwitcher"
-      link #nav:/theming/style-panel @21,561,230,32 lb="StylePanel" tab
-       text @47,569,194,16 t="StylePanel"
-      link #nav:/theming/style-overlay @21,595,230,32 lb="StyleOverlay" tab
-       text @47,603,194,16 t="StyleOverlay"
-      link #nav:/theming/setting @21,629,230,32 lb="Setting" tab
-       text @47,637,194,16 t="Setting"
-      link #nav:/theming/data-theme-provider @21,663,230,32 lb="DataThemeProvider" tab
-       text @47,671,194,16 t="DataThemeProvider"
-    button #nav:group:behaviour @21,697,230,32 lb="Behaviour" tab
-     text @31,705,188,16 t="Behaviour"
-     image @227,706,14,14 deco
-    generic #nav:group:behaviour:wrap @21,731,230,0
-    button #nav:group:form-controls @21,733,230,32 lb="Form controls" tab
-     text @31,741,188,16 t="Form controls"
-     image @227,742,14,14 deco
-    generic #nav:group:form-controls:wrap @21,767,230,0
-    button #nav:group:data @21,769,230,32 lb="Data" tab
-     text @31,777,188,16 t="Data"
-     image @227,778,14,14 deco
-    generic #nav:group:data:wrap @21,803,230,0
-    button #nav:group:effects @21,805,230,32 lb="Effects" tab
-     text @31,813,188,16 t="Effects"
-     image @227,814,14,14 deco
-    generic #nav:group:effects:wrap @21,839,230,0
-    button #nav:group:modules @21,841,230,32 lb="Modules" tab
-     text @31,849,188,16 t="Modules"
-     image @227,850,14,14 deco
-    generic #nav:group:modules:wrap @21,875,230,0
-    button #nav:group:blocks @21,877,230,32 lb="Blocks" tab
-     text @31,885,188,16 t="Blocks"
-     image @227,886,14,14 deco
-    generic #nav:group:blocks:wrap @21,911,230,0
-    button #nav:group:engine @21,913,230,32 lb="Engine" tab
-     text @31,921,188,16 t="Engine"
-     image @227,922,14,14 deco
-    generic #nav:group:engine:wrap @21,947,230,0
+    generic #nav:group:basics:wrap @21,167,230,542
+     generic #nav:group:basics:body @21,167,230,542
+      link #nav:/basics/structure @21,167,230,32 lb="Structure" tab
+       text @47,175,194,16 t="Structure"
+      link #nav:/basics/color @21,201,230,32 lb="Color" tab
+       text @47,209,194,16 t="Color"
+      link #nav:/basics/spacing @21,235,230,32 lb="Spacing" tab
+       text @47,243,194,16 t="Spacing"
+      link #nav:/basics/typography @21,269,230,32 lb="Typography" tab
+       text @47,277,194,16 t="Typography"
+      link #nav:/basics/border @21,303,230,32 lb="Border" tab
+       text @47,311,194,16 t="Border"
+      link #nav:/basics/icons @21,337,230,32 lb="Icons" tab
+       text @47,345,194,16 t="Icons"
+      link #nav:/basics/breakpoints @21,371,230,32 lb="Breakpoints" tab
+       text @47,379,194,16 t="Breakpoints"
+      link #nav:/basics/tokens @21,405,230,32 lb="Tokens" tab
+       text @47,413,194,16 t="Tokens"
+      link #nav:/basics/theme-switcher @21,439,230,32 lb="ThemeSwitcher" tab
+       text @47,447,194,16 t="ThemeSwitcher"
+      link #nav:/basics/style-panel @21,473,230,32 lb="StylePanel" tab
+       text @47,481,194,16 t="StylePanel"
+      link #nav:/basics/style-overlay @21,507,230,32 lb="StyleOverlay" tab
+       text @47,515,194,16 t="StyleOverlay"
+      link #nav:/basics/data-theme-provider @21,541,230,32 lb="DataThemeProvider" tab
+       text @47,549,194,16 t="DataThemeProvider"
+      link #nav:/basics/focus-trap @21,575,230,32 lb="FocusTrap" tab
+       text @47,583,194,16 t="FocusTrap"
+      link #nav:/basics/arrow-navigation @21,609,230,32 lb="ArrowNavigation" tab
+       text @47,617,194,16 t="ArrowNavigation"
+      link #nav:/basics/visually-hidden @21,643,230,32 lb="VisuallyHidden" tab
+       text @47,651,194,16 t="VisuallyHidden"
+      link #nav:/basics/sounds @21,677,230,32 lb="Sounds" tab
+       text @47,685,194,16 t="Sounds"
+    button #nav:group:layout @21,711,230,32 lb="Layout" tab
+     text @31,719,188,16 t="Layout"
+     image @227,720,14,14 deco
+    generic #nav:group:layout:wrap @21,745,230,0
+    button #nav:group:text @21,747,230,32 lb="Text & numbers" tab
+     text @31,755,188,16 t="Text & numbers"
+     image @227,756,14,14 deco
+    generic #nav:group:text:wrap @21,781,230,0
+    button #nav:group:animated-text @21,783,230,32 lb="Animated text" tab
+     text @31,791,188,16 t="Animated text"
+     image @227,792,14,14 deco
+    generic #nav:group:animated-text:wrap @21,817,230,0
+    button #nav:group:buttons @21,819,230,32 lb="Buttons" tab
+     text @31,827,188,16 t="Buttons"
+     image @227,828,14,14 deco
+    generic #nav:group:buttons:wrap @21,853,230,0
+    button #nav:group:navigation @21,855,230,32 lb="Navigation" tab
+     text @31,863,188,16 t="Navigation"
+     image @227,864,14,14 deco
+    generic #nav:group:navigation:wrap @21,889,230,0
+    button #nav:group:overlays @21,891,230,32 lb="Menus & overlays" tab
+     text @31,899,188,16 t="Menus & overlays"
+     image @227,900,14,14 deco
+    generic #nav:group:overlays:wrap @21,925,230,0
+    button #nav:group:status @21,927,230,32 lb="Status & feedback" tab
+     text @31,935,188,16 t="Status & feedback"
+     image @227,936,14,14 deco
+    generic #nav:group:status:wrap @21,961,230,0
+    button #nav:group:text-fields @21,963,230,32 lb="Forms & text fields" tab
+     text @31,971,188,16 t="Forms & text fields"
+     image @227,972,14,14 deco
+    generic #nav:group:text-fields:wrap @21,997,230,0
+    button #nav:group:choices @21,999,230,32 lb="Choices" tab
+     text @31,1007,188,16 t="Choices"
+     image @227,1008,14,14 deco
+    generic #nav:group:choices:wrap @21,1033,230,0
+    button #nav:group:dates @21,1035,230,32 lb="Dates & time" tab
+     text @31,1043,188,16 t="Dates & time"
+     image @227,1044,14,14 deco
+    generic #nav:group:dates:wrap @21,1069,230,0
+    button #nav:group:sliders @21,1071,230,32 lb="Sliders & dials" tab
+     text @31,1079,188,16 t="Sliders & dials"
+     image @227,1080,14,14 deco
+    generic #nav:group:sliders:wrap @21,1105,230,0
+    button #nav:group:colour @21,1107,230,32 lb="Colour" tab
+     text @31,1115,188,16 t="Colour"
+     image @227,1116,14,14 deco
+    generic #nav:group:colour:wrap @21,1141,230,0
+    button #nav:group:lists @21,1143,230,32 lb="Lists & tables" tab
+     text @31,1151,188,16 t="Lists & tables"
+     image @227,1152,14,14 deco
+    generic #nav:group:lists:wrap @21,1177,230,0
+    button #nav:group:figures @21,1179,230,32 lb="Figures & meters" tab
+     text @31,1187,188,16 t="Figures & meters"
+     image @227,1188,14,14 deco
+    generic #nav:group:figures:wrap @21,1213,230,0
+    button #nav:group:charts @21,1215,230,32 lb="Charts" tab
+     text @31,1223,188,16 t="Charts"
+     image @227,1224,14,14 deco
+    generic #nav:group:charts:wrap @21,1249,230,0
+    button #nav:group:media @21,1251,230,32 lb="Media & files" tab
+     text @31,1259,188,16 t="Media & files"
+     image @227,1260,14,14 deco
+    generic #nav:group:media:wrap @21,1285,230,0
+    button #nav:group:people @21,1287,230,32 lb="People & social" tab
+     text @31,1295,188,16 t="People & social"
+     image @227,1296,14,14 deco
+    generic #nav:group:people:wrap @21,1321,230,0
+    button #nav:group:chat-ai @21,1323,230,32 lb="Chat & AI" tab
+     text @31,1331,188,16 t="Chat & AI"
+     image @227,1332,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1357,230,0
+    button #nav:group:developer @21,1359,230,32 lb="Developer tools" tab
+     text @31,1367,188,16 t="Developer tools"
+     image @227,1368,14,14 deco
+    generic #nav:group:developer:wrap @21,1393,230,0
+    button #nav:group:editors @21,1395,230,32 lb="Editors & maps" tab
+     text @31,1403,188,16 t="Editors & maps"
+     image @227,1404,14,14 deco
+    generic #nav:group:editors:wrap @21,1429,230,0
+    button #nav:group:commerce @21,1431,230,32 lb="Commerce" tab
+     text @31,1439,188,16 t="Commerce"
+     image @227,1440,14,14 deco
+    generic #nav:group:commerce:wrap @21,1465,230,0
+    button #nav:group:page-sections @21,1467,230,32 lb="Page sections" tab
+     text @31,1475,188,16 t="Page sections"
+     image @227,1476,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1501,230,0
+    button #nav:group:app-screens @21,1503,230,32 lb="App screens" tab
+     text @31,1511,188,16 t="App screens"
+     image @227,1512,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1537,230,0
+    button #nav:group:devices @21,1539,230,32 lb="Devices" tab
+     text @31,1547,188,16 t="Devices"
+     image @227,1548,14,14 deco
+    generic #nav:group:devices:wrap @21,1573,230,0
+    button #nav:group:scrolling @21,1575,230,32 lb="Scrolling" tab
+     text @31,1583,188,16 t="Scrolling"
+     image @227,1584,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1609,230,0
+    button #nav:group:motion @21,1611,230,32 lb="Motion & 3D" tab
+     text @31,1619,188,16 t="Motion & 3D"
+     image @227,1620,14,14 deco
+    generic #nav:group:motion:wrap @21,1645,230,0
+    button #nav:group:effects @21,1647,230,32 lb="Effects" tab
+     text @31,1655,188,16 t="Effects"
+     image @227,1656,14,14 deco
+    generic #nav:group:effects:wrap @21,1681,230,0
+    button #nav:group:engine @21,1683,230,32 lb="Engine" tab
+     text @31,1691,188,16 t="Engine"
+     image @227,1692,14,14 deco
+    generic #nav:group:engine:wrap @21,1717,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,670,18 t="Theming / ThemeSwitcher"
+   text #top-bar-title @272,21,670,18 t="Basics / ThemeSwitcher"
    radiogroup #theme @950,14,94,32 lb="Appearance"
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
@@ -106,72 +172,157 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
-   generic #content-top @272,60,816,0
-   generic @272,60,816,642
-    generic #page-theme-switcher @280,68,800,626
-     generic @280,68,800,92
-      heading @280,68,800,34 t="ThemeSwitcher"
-      text @280,110,800,22 t="Light, dark or the system's appearance."
-      generic @280,140,800,20
-       generic @280,140,64.23,20
-        text @289,143,46.23,14 t="Theming"
-       text @352.23,142,127.79,16 t="weft_kit::ThemeSwitcher"
-     generic #theme-switcher-basic @280,184,800,258
-      generic @301,205,758,42
-       heading @301,205,758,22 t="Icons"
-       text @301,229,758,18 t="A sun, a moon and a screen. This one is the gallery's own appearance."
-      generic @301,259,758,62
-       generic @301,259,758,62
-        radiogroup #theme-switcher-demo @301,259,758,32 lb="Appearance"
-         radio #theme-switcher-demo:0 @305,263,249.33,24 lb="Light" ck=false tab
-          image @423.67,269,12,12 deco
-         radio #theme-switcher-demo:1 @555.33,263,249.33,24 lb="Dark" ck=false tab
-          image @674,269,12,12 deco
-         radio #theme-switcher-demo:2 @805.67,263,249.33,24 lb="System" ck tab
-          generic #theme-switcher-demo:pill:2 @805.67,263,249.33,24
-          image @924.33,269,12,12 deco
-        generic @301,303,758,18
-         text #theme-switcher-note @301,303,127.78,18 t="Appearance: System"
-      generic @301,333,758,40
-       generic @301,333,758,18
-        text @301,333,7.31,18 t="•"
-        text @316.31,333,742.69,18 t="A press asks the window for the scheme, then tells on_change, where the app keeps it."
-       generic @301,355,758,18
-        text @301,355,7.31,18 t="•"
-        text @316.31,355,742.69,18 t="The segments are keyed <key>:0 (light), <key>:1 (dark) and <key>:2 (system)."
-      generic #theme-switcher-basic:code @301,385,758,36
-       button #theme-switcher-basic:code:header @301,385,758,36 lb="Code" tab
-        image #theme-switcher-basic:code:header:chevron @313,396,14,14 deco
-        text @335,395,712,16 t="Code"
-       generic #theme-switcher-basic:code:wrap @301,421,758,0
-     generic #theme-switcher-labels @280,466,800,228
-      generic @301,487,758,42
-       heading @301,487,758,22 t="With words and sizes"
-       text @301,511,758,18 t="The words show beside the icons; the size matches a button's."
-      generic @301,541,758,84
-       generic @301,541,758,84
-        radiogroup #theme-switcher-words @301,541,758,32 lb="Appearance"
-         radio #theme-switcher-words:0 @305,545,249.33,24 lb="Light" ck=false tab
-          image @405.2,551,12,12 deco
-          text @423.2,549,30.93,16 t="Light"
-         radio #theme-switcher-words:1 @555.33,545,249.33,24 lb="Dark" ck=false tab
-          image @656.37,551,12,12 deco
-          text @674.37,549,29.26,16 t="Dark"
-         radio #theme-switcher-words:2 @805.67,545,249.33,24 lb="System" ck tab
-          generic #theme-switcher-words:pill:2 @805.67,545,249.33,24
-          image @897.78,551,12,12 deco
-          text @915.78,549,47.1,16 t="System"
-        radiogroup #theme-switcher-large @301,585,758,40 lb="Appearance"
-         radio #theme-switcher-large:0 @305,589,249.33,32 lb="Light" ck=false tab
-          image @421.67,597,16,16 deco
-         radio #theme-switcher-large:1 @555.33,589,249.33,32 lb="Dark" ck=false tab
-          image @672,597,16,16 deco
-         radio #theme-switcher-large:2 @805.67,589,249.33,32 lb="System" ck tab
-          generic #theme-switcher-large:pill:2 @805.67,589,249.33,32
-          image @922.33,597,16,16 deco
-      generic #theme-switcher-labels:code @301,637,758,36
-       button #theme-switcher-labels:code:header @301,637,758,36 lb="Code" tab
-        image #theme-switcher-labels:code:header:chevron @313,648,14,14 deco
-        text @335,647,712,16 t="Code"
-       generic #theme-switcher-labels:code:wrap @301,673,758,0
+  generic #content-scroll @272,60,816,828 sc=0,245,0,245 end
+   generic #content-top @272,-185,816,0
+   generic @272,-185,816,1073
+    generic #page-theme-switcher @280,-177,800,1057
+     generic @280,-177,800,92
+      heading @280,-177,800,34 t="ThemeSwitcher"
+      text @280,-135,800,22 t="Light, dark or the system's appearance."
+      generic @280,-105,800,20
+       generic @280,-105,52.44,20
+        text @289,-102,34.44,14 t="Basics"
+       text @340.44,-103,127.79,16 t="weft_kit::ThemeSwitcher"
+     generic #theme-switcher-basic @280,-61,800,258
+      generic @301,-40,758,42
+       heading @301,-40,758,22 t="Icons"
+       text @301,-16,758,18 t="A sun, a moon and a screen. This one is the gallery's own appearance."
+      generic @301,14,758,62
+       generic @301,14,758,62
+        radiogroup #theme-switcher-demo @301,14,758,32 lb="Appearance"
+         radio #theme-switcher-demo:0 @305,18,249.33,24 lb="Light" ck=false tab
+          image @423.67,24,12,12 deco
+         radio #theme-switcher-demo:1 @555.33,18,249.33,24 lb="Dark" ck=false tab
+          image @674,24,12,12 deco
+         radio #theme-switcher-demo:2 @805.67,18,249.33,24 lb="System" ck tab
+          generic #theme-switcher-demo:pill:2 @805.67,18,249.33,24
+          image @924.33,24,12,12 deco
+        generic @301,58,758,18
+         text #theme-switcher-note @301,58,127.78,18 t="Appearance: System"
+      generic @301,88,758,40
+       generic @301,88,758,18
+        text @301,88,7.31,18 t="•"
+        text @316.31,88,742.69,18 t="A press asks the window for the scheme, then tells on_change, where the app keeps it."
+       generic @301,110,758,18
+        text @301,110,7.31,18 t="•"
+        text @316.31,110,742.69,18 t="The segments are keyed <key>:0 (light), <key>:1 (dark) and <key>:2 (system)."
+      generic #theme-switcher-basic:code @301,140,758,36
+       button #theme-switcher-basic:code:header @301,140,758,36 lb="Code" tab
+        image #theme-switcher-basic:code:header:chevron @313,151,14,14 deco
+        text @335,150,712,16 t="Code"
+       generic #theme-switcher-basic:code:wrap @301,176,758,0
+     generic #theme-switcher-labels @280,221,800,228
+      generic @301,242,758,42
+       heading @301,242,758,22 t="With words and sizes"
+       text @301,266,758,18 t="The words show beside the icons; the size matches a button's."
+      generic @301,296,758,84
+       generic @301,296,758,84
+        radiogroup #theme-switcher-words @301,296,758,32 lb="Appearance"
+         radio #theme-switcher-words:0 @305,300,249.33,24 lb="Light" ck=false tab
+          image @405.2,306,12,12 deco
+          text @423.2,304,30.93,16 t="Light"
+         radio #theme-switcher-words:1 @555.33,300,249.33,24 lb="Dark" ck=false tab
+          image @656.37,306,12,12 deco
+          text @674.37,304,29.26,16 t="Dark"
+         radio #theme-switcher-words:2 @805.67,300,249.33,24 lb="System" ck tab
+          generic #theme-switcher-words:pill:2 @805.67,300,249.33,24
+          image @897.78,306,12,12 deco
+          text @915.78,304,47.1,16 t="System"
+        radiogroup #theme-switcher-large @301,340,758,40 lb="Appearance"
+         radio #theme-switcher-large:0 @305,344,249.33,32 lb="Light" ck=false tab
+          image @421.67,352,16,16 deco
+         radio #theme-switcher-large:1 @555.33,344,249.33,32 lb="Dark" ck=false tab
+          image @672,352,16,16 deco
+         radio #theme-switcher-large:2 @805.67,344,249.33,32 lb="System" ck tab
+          generic #theme-switcher-large:pill:2 @805.67,344,249.33,32
+          image @922.33,352,16,16 deco
+      generic #theme-switcher-labels:code @301,392,758,36
+       button #theme-switcher-labels:code:header @301,392,758,36 lb="Code" tab
+        image #theme-switcher-labels:code:header:chevron @313,403,14,14 deco
+        text @335,402,712,16 t="Code"
+       generic #theme-switcher-labels:code:wrap @301,428,758,0
+     generic #theme-switcher-part @280,473,800,407
+      generic @301,494,758,42
+       heading @301,494,758,22 t="A part with a theme of its own"
+       text @301,518,758,18 t="This part is dark and compact whatever the window is."
+      generic @301,548,758,233
+       generic #theme-part @301,548,320,233
+        text #theme-part-words @313,560,296,17 t="Always dark"
+        combobox #theme-part-select @313,585,296,36 lb="Low" tab
+         generic #theme-part-select:body @327,586,246,34
+          text @327,595.5,246,15 t="Low"
+         generic #theme-part-select:chevron @577,589,28,28
+          image @584,596,14,14 deco
+        generic @313,629,296,36
+         button #theme-part-run @313,629,48.06,36 lb="Run" tab
+          text @325,639,24.06,16 t="Run"
+         button #theme-part-stop @367.06,629,54.58,36 lb="Stop" tab
+          text @380.06,639,28.58,16 t="Stop"
+        list #theme-part-rows @313,673,296,96 sc=0,0,0,864 ls=40,0,28
+         generic #theme-part-row:0 @313,673,296,24 i=0
+          text @313,673,38.23,24 t="Row 0"
+         generic #theme-part-row:1 @313,697,296,24 i=1
+          text @313,697,35.32,24 t="Row 1"
+         generic #theme-part-row:2 @313,721,296,24 i=2
+          text @313,721,37.96,24 t="Row 2"
+         generic #theme-part-row:3 @313,745,296,24 i=3
+          text @313,745,38.06,24 t="Row 3"
+         generic #theme-part-row:4 @313,769,296,24 i=4
+          text @313,769,38.43,24 t="Row 4"
+         generic #theme-part-row:5 @313,793,296,24 i=5
+          text @313,793,37.74,24 t="Row 5"
+         generic #theme-part-row:6 @313,817,296,24 i=6
+          text @313,817,38.09,24 t="Row 6"
+         generic #theme-part-row:7 @313,841,296,24 i=7
+          text @313,841,37.39,24 t="Row 7"
+         generic #theme-part-row:8 @313,865,296,24 i=8
+          text @313,865,38.07,24 t="Row 8"
+         generic #theme-part-row:9 @313,889,296,24 i=9
+          text @313,889,38.09,24 t="Row 9"
+         generic #theme-part-row:10 @313,913,296,24 i=10
+          text @313,913,43.52,24 t="Row 10"
+         generic #theme-part-row:11 @313,937,296,24 i=11
+          text @313,937,40.61,24 t="Row 11"
+         generic #theme-part-row:12 @313,961,296,24 i=12
+          text @313,961,43.25,24 t="Row 12"
+         generic #theme-part-row:13 @313,985,296,24 i=13
+          text @313,985,43.35,24 t="Row 13"
+         generic #theme-part-row:14 @313,1009,296,24 i=14
+          text @313,1009,43.72,24 t="Row 14"
+         generic #theme-part-row:15 @313,1033,296,24 i=15
+          text @313,1033,43.03,24 t="Row 15"
+         generic #theme-part-row:16 @313,1057,296,24 i=16
+          text @313,1057,43.38,24 t="Row 16"
+         generic #theme-part-row:17 @313,1081,296,24 i=17
+          text @313,1081,42.68,24 t="Row 17"
+         generic #theme-part-row:18 @313,1105,296,24 i=18
+          text @313,1105,43.36,24 t="Row 18"
+         generic #theme-part-row:19 @313,1129,296,24 i=19
+          text @313,1129,43.38,24 t="Row 19"
+         generic #theme-part-row:20 @313,1153,296,24 i=20
+          text @313,1153,46.16,24 t="Row 20"
+         generic #theme-part-row:21 @313,1177,296,24 i=21
+          text @313,1177,43.25,24 t="Row 21"
+         generic #theme-part-row:22 @313,1201,296,24 i=22
+          text @313,1201,45.89,24 t="Row 22"
+         generic #theme-part-row:23 @313,1225,296,24 i=23
+          text @313,1225,45.99,24 t="Row 23"
+         generic #theme-part-row:24 @313,1249,296,24 i=24
+          text @313,1249,46.15,24 t="Row 24"
+         generic #theme-part-row:25 @313,1273,296,24 i=25
+          text @313,1273,45.67,24 t="Row 25"
+         generic #theme-part-row:26 @313,1297,296,24 i=26
+          text @313,1297,46.02,24 t="Row 26"
+         generic #theme-part-row:27 @313,1321,296,24 i=27
+          text @313,1321,45.32,24 t="Row 27"
+         generic #theme-part-row:28 @313,1345,296,24 i=28
+          text @313,1345,46,24 t="Row 28"
+      generic @301,793,758,18
+       generic @301,793,758,18
+        text @301,793,7.31,18 t="•"
+        text @316.31,793,742.69,18 t="Lists, menus, tooltips, the selection and the scroll bars in it follow."
+      generic #theme-switcher-part:code @301,823,758,36
+       button #theme-switcher-part:code:header @301,823,758,36 lb="Code" tab
+        image #theme-switcher-part:code:header:chevron @313,834,14,14 deco
+        text @335,833,712,16 t="Code"
+       generic #theme-switcher-part:code:wrap @301,859,758,0

@@ -12,7 +12,7 @@ make check
 
 It runs `fmt`, `lint`, `security`, `test` and `smoke`, in that order, and is what the macOS job of CI runs. Read the exit code of `make` itself (`make check > log 2>&1; echo $?`), not of a pipe behind it.
 
-`make check` proves a change on macOS with CoreText and Metal, and so does CI, which runs nothing else. Nothing checks Linux, Windows, the web, iOS or Android: the code for them, the goldens of the portable text engine (`portable/` below each `tests/snapshots`) and the bundle scripts are unverified until those jobs come back.
+`make check` proves a change on macOS with CoreText and Metal, and so does CI, which runs nothing else. Nothing checks Linux, Windows, the web, iOS or Android: the code for them and the bundle scripts are unverified until those jobs come back. The goldens of the portable text engine (`portable/` below each `tests/snapshots`) are compared only when somebody runs them by hand (see [Snapshots](#snapshots)), so they go stale without a word.
 
 ## The seven layers
 
@@ -55,6 +55,22 @@ Regenerating a golden records whatever the code does now, right or wrong. So:
 5. **Look at pictures** for each cause, at full size. A match judged from a scaled-down picture is not evidence; the tree is.
 6. **Run the tests again without the variable.**
 
+The goldens of the portable text engine are trees alone, in `portable/`, and are made on a Mac too. No gate compares them, so a change of look writes them again in the same pull request:
+
+```sh
+target="${CARGO_TARGET_DIR:-$PWD/target}/debug"
+cargo build --locked -p weft-gallery -p weft-text --features weft-text/portable
+cargo build --locked -p weft-mobile -p weft-text --features weft-text/portable
+cargo build --locked -p weft-core --examples -p weft-text --features weft-text/portable
+export WEFT_FONTS=bundled WEFT_NO_GPU=1 WEFT_UPDATE_SNAPSHOTS=1
+(cd gallery && for s in scripts/*.weft; do "$target/weft-gallery" --script "$s" || echo "failed: $s"; done)
+(cd mobile && "$target/weft-mobile" --script scripts/tour.weft)
+(cd core && for s in hello hello-dark; do "$target/examples/hello" --script "scripts/$s.weft"; done)
+(cd core && "$target/examples/tokens" --script scripts/tokens.weft)
+```
+
+Leave `WEFT_UPDATE_SNAPSHOTS` out to compare instead. A golden that no script names any more is deleted by hand. Such a tree has the elements and words of the CoreText one above it. Only what follows from the width of the text may differ: places, line breaks, a label that has no room, what the pointer is over.
+
 A test that pins a private value (one colour, one constant) is rewritten to assert the behaviour instead. `core/tests/menu_items.rs` asserts that the focus fill leaves the first item and the danger tint appears on the last, not which grey the fill is.
 
 ## Design rules
@@ -86,7 +102,7 @@ A new component is held to them by having a page. When the test fails, fix the c
 | 3 | Testing | Unit, script and snapshot tests | No property tests for the parsers and decoders (Markdown, SVG, pictures, clipboard) |
 | 4 | Formal | Four fuzz targets | They never run automatically. No model of the stateful parts (focus, overlays, the frame loop) |
 | 5 | Runtime | `SAFETY` comments on the `unsafe` blocks | Six `debug_assert`s outside tests; invariants are mostly unstated. Nothing checks that an `unsafe` block has its comment |
-| 6 | Feedback | `make check` is the only job of CI, with the same `cargo deny` as on the Mac | No job for Linux, Windows, the web, iOS or Android. When they were removed the web, iOS and Android builds did not compile and the `portable/` goldens were stale. `RUSTSEC-2026-0206` (`rustybuzz` unmaintained) is ignored in `deny.toml` until the shaper is replaced |
+| 6 | Feedback | `make check` is the only job of CI, with the same `cargo deny` as on the Mac | No job for Linux, Windows, the web, iOS or Android. When they were removed the web, iOS and Android builds did not compile. No job compares the `portable/` goldens. `RUSTSEC-2026-0206` (`rustybuzz` unmaintained) is ignored in `deny.toml` until the shaper is replaced |
 | 7 | Judgment | `AGENTS.md` | No skill for the recurring jobs (regenerating goldens, adding a decoder) |
 
 ## Next, in order
@@ -95,4 +111,4 @@ A new component is held to them by having a page. When the test fails, fix the c
 2. Property tests for the Markdown, SVG, picture and clipboard decoders: no panic, and output within the stated bounds, for any input.
 3. Run the fuzz targets on a schedule in CI.
 4. A check that every `unsafe` block has a `// SAFETY:` comment, so that rule leaves `AGENTS.md`.
-5. Before a job for another system comes back: make its build compile (`weft-gfx` for the web, `weft-platform` for iOS, `weft-mobile` for Android), and regenerate the `portable/` goldens of the other crates by the procedure above. Those of the gallery are current; they are made on a Mac with `cargo build -p weft-gallery -p weft-text --features weft-text/portable`, then each script run in `gallery/` with `WEFT_FONTS=bundled WEFT_NO_GPU=1 WEFT_UPDATE_SNAPSHOTS=1`.
+5. Before a job for another system comes back: make its build compile (`weft-gfx` for the web, `weft-platform` for iOS, `weft-mobile` for Android), and compare the `portable/` goldens as [Snapshots](#snapshots) says. All of them were current on 2026-12-25, after #554.

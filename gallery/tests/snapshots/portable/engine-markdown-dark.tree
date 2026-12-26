@@ -2,14 +2,14 @@ generic @0,0,1140,3348 hov
  generic @12,12,248,3324 hov
   generic @21,21,230,52 hov
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="334 components" hov
+   text @29,53,214,16 t="580 components" hov
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,184,34
     textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,3194 sc=0,0,0,0 end
-   navigation #nav @21,133,230,1290 lb="Components"
+   navigation #nav @21,133,230,1720 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -18,109 +18,155 @@ generic @0,0,1140,3348 hov
      text @31,177,188,16 t="Layout"
      image @227,178,14,14 deco
     generic #nav:group:layout:wrap @21,203,230,0
-    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
-     text @31,213,188,16 t="Surfaces"
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
      image @227,214,14,14 deco
-    generic #nav:group:surfaces:wrap @21,239,230,0
-    button #nav:group:content @21,241,230,32 lb="Content" tab
-     text @31,249,188,16 t="Content"
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
      image @227,250,14,14 deco
-    generic #nav:group:content:wrap @21,275,230,0
-    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
-     text @31,285,188,16 t="Navigation"
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
      image @227,286,14,14 deco
-    generic #nav:group:navigation:wrap @21,311,230,0
-    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
-     text @31,321,188,16 t="Overlays"
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
      image @227,322,14,14 deco
-    generic #nav:group:overlays:wrap @21,347,230,0
-    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
-     text @31,357,188,16 t="Status & feedback"
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
      image @227,358,14,14 deco
-    generic #nav:group:status:wrap @21,383,230,0
-    button #nav:group:identity @21,385,230,32 lb="Identity" tab
-     text @31,393,188,16 t="Identity"
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
      image @227,394,14,14 deco
-    generic #nav:group:identity:wrap @21,419,230,0
-    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
-     text @31,429,188,16 t="Scrolling"
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
      image @227,430,14,14 deco
-    generic #nav:group:scrolling:wrap @21,455,230,0
-    button #nav:group:motion @21,457,230,32 lb="Motion" tab
-     text @31,465,188,16 t="Motion"
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
      image @227,466,14,14 deco
-    generic #nav:group:motion:wrap @21,491,230,0
-    button #nav:group:theming @21,493,230,32 lb="Theming" tab
-     text @31,501,188,16 t="Theming"
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
      image @227,502,14,14 deco
-    generic #nav:group:theming:wrap @21,527,230,0
-    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
-     text @31,537,188,16 t="Behaviour"
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
      image @227,538,14,14 deco
-    generic #nav:group:behaviour:wrap @21,563,230,0
-    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
-     text @31,573,188,16 t="Form controls"
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
      image @227,574,14,14 deco
-    generic #nav:group:form-controls:wrap @21,599,230,0
-    button #nav:group:data @21,601,230,32 lb="Data" tab
-     text @31,609,188,16 t="Data"
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
      image @227,610,14,14 deco
-    generic #nav:group:data:wrap @21,635,230,0
-    button #nav:group:effects @21,637,230,32 lb="Effects" tab
-     text @31,645,188,16 t="Effects"
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
      image @227,646,14,14 deco
-    generic #nav:group:effects:wrap @21,671,230,0
-    button #nav:group:modules @21,673,230,32 lb="Modules" tab
-     text @31,681,188,16 t="Modules"
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
      image @227,682,14,14 deco
-    generic #nav:group:modules:wrap @21,707,230,0
-    button #nav:group:blocks @21,709,230,32 lb="Blocks" tab
-     text @31,717,188,16 t="Blocks"
+    generic #nav:group:charts:wrap @21,707,230,0
+    button #nav:group:media @21,709,230,32 lb="Media & files" tab
+     text @31,717,188,16 t="Media & files"
      image @227,718,14,14 deco
-    generic #nav:group:blocks:wrap @21,743,230,0
-    button #nav:group:engine @21,745,230,32 lb="Engine" tab
-     text @31,753,188,16 t="Engine"
+    generic #nav:group:media:wrap @21,743,230,0
+    button #nav:group:people @21,745,230,32 lb="People & social" tab
+     text @31,753,188,16 t="People & social"
      image @227,754,14,14 deco
-    generic #nav:group:engine:wrap @21,779,230,644
-     generic #nav:group:engine:body @21,779,230,644
-      link #nav:/engine/engine-layout @21,779,230,32 lb="Layout" tab
-       text @47,787,194,16 t="Layout"
-      link #nav:/engine/engine-text @21,813,230,32 lb="Text" tab
-       text @47,821,194,16 t="Text"
-      link #nav:/engine/engine-surfaces @21,847,230,32 lb="Surfaces" tab
-       text @47,855,194,16 t="Surfaces"
-      link #nav:/engine/engine-motion @21,881,230,32 lb="Motion" tab
-       text @47,889,194,16 t="Motion"
-      link #nav:/engine/engine-scrolling @21,915,230,32 lb="Scrolling" tab
-       text @47,923,194,16 t="Scrolling"
-      link #nav:/engine/engine-long @21,949,230,32 lb="Long list" tab
-       text @47,957,194,16 t="Long list"
-      link #nav:/engine/engine-icons @21,983,230,32 lb="Icon colours and paths" tab
-       text @47,991,194,16 t="Icon colours and paths"
-      link #nav:/engine/engine-rich @21,1017,230,32 lb="Rich text" tab
-       text @47,1025,194,16 t="Rich text"
-      link #nav:/engine/engine-markdown @21,1051,230,32 lb="Markdown" tab
-       text @47,1059,194,16 t="Markdown"
-      link #nav:/engine/engine-streaming @21,1085,230,32 lb="Streaming" tab
-       text @47,1093,194,16 t="Streaming"
-      link #nav:/engine/engine-selection @21,1119,230,32 lb="Selection" tab
-       text @47,1127,194,16 t="Selection"
-      link #nav:/engine/engine-fields @21,1153,230,32 lb="Caret and marks" tab
-       text @47,1161,194,16 t="Caret and marks"
-      link #nav:/engine/engine-spelling @21,1187,230,32 lb="Spelling" tab
-       text @47,1195,194,16 t="Spelling"
-      link #nav:/engine/engine-files @21,1221,230,32 lb="Files" tab
-       text @47,1229,194,16 t="Files"
-      link #nav:/engine/engine-shortcuts @21,1255,230,32 lb="Shortcuts" tab
-       text @47,1263,194,16 t="Shortcuts"
-      link #nav:/engine/engine-media @21,1289,230,32 lb="Captions and microphone" tab
-       text @47,1297,194,16 t="Captions and microphone"
-      link #nav:/engine/engine-rtl @21,1323,230,32 lb="Right to left" tab
-       text @47,1331,194,16 t="Right to left"
-      link #nav:/engine/engine-accessibility @21,1357,230,32 lb="Accessibility" tab
-       text @47,1365,194,16 t="Accessibility"
-      link #nav:/engine/engine-settings @21,1391,230,32 lb="System settings" tab
-       text @47,1399,194,16 t="System settings"
+    generic #nav:group:people:wrap @21,779,230,0
+    button #nav:group:chat-ai @21,781,230,32 lb="Chat & AI" tab
+     text @31,789,188,16 t="Chat & AI"
+     image @227,790,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,815,230,0
+    button #nav:group:developer @21,817,230,32 lb="Developer tools" tab
+     text @31,825,188,16 t="Developer tools"
+     image @227,826,14,14 deco
+    generic #nav:group:developer:wrap @21,851,230,0
+    button #nav:group:editors @21,853,230,32 lb="Editors & maps" tab
+     text @31,861,188,16 t="Editors & maps"
+     image @227,862,14,14 deco
+    generic #nav:group:editors:wrap @21,887,230,0
+    button #nav:group:commerce @21,889,230,32 lb="Commerce" tab
+     text @31,897,188,16 t="Commerce"
+     image @227,898,14,14 deco
+    generic #nav:group:commerce:wrap @21,923,230,0
+    button #nav:group:page-sections @21,925,230,32 lb="Page sections" tab
+     text @31,933,188,16 t="Page sections"
+     image @227,934,14,14 deco
+    generic #nav:group:page-sections:wrap @21,959,230,0
+    button #nav:group:app-screens @21,961,230,32 lb="App screens" tab
+     text @31,969,188,16 t="App screens"
+     image @227,970,14,14 deco
+    generic #nav:group:app-screens:wrap @21,995,230,0
+    button #nav:group:devices @21,997,230,32 lb="Devices" tab
+     text @31,1005,188,16 t="Devices"
+     image @227,1006,14,14 deco
+    generic #nav:group:devices:wrap @21,1031,230,0
+    button #nav:group:scrolling @21,1033,230,32 lb="Scrolling" tab
+     text @31,1041,188,16 t="Scrolling"
+     image @227,1042,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1067,230,0
+    button #nav:group:motion @21,1069,230,32 lb="Motion & 3D" tab
+     text @31,1077,188,16 t="Motion & 3D"
+     image @227,1078,14,14 deco
+    generic #nav:group:motion:wrap @21,1103,230,0
+    button #nav:group:effects @21,1105,230,32 lb="Effects" tab
+     text @31,1113,188,16 t="Effects"
+     image @227,1114,14,14 deco
+    generic #nav:group:effects:wrap @21,1139,230,0
+    button #nav:group:engine @21,1141,230,32 lb="Engine" tab
+     text @31,1149,188,16 t="Engine"
+     image @227,1150,14,14 deco
+    generic #nav:group:engine:wrap @21,1175,230,678
+     generic #nav:group:engine:body @21,1175,230,678
+      link #nav:/engine/engine-layout @21,1175,230,32 lb="Layout" tab
+       text @47,1183,194,16 t="Layout"
+      link #nav:/engine/engine-text @21,1209,230,32 lb="Text" tab
+       text @47,1217,194,16 t="Text"
+      link #nav:/engine/engine-surfaces @21,1243,230,32 lb="Surfaces" tab
+       text @47,1251,194,16 t="Surfaces"
+      link #nav:/engine/engine-motion @21,1277,230,32 lb="Motion" tab
+       text @47,1285,194,16 t="Motion"
+      link #nav:/engine/engine-scrolling @21,1311,230,32 lb="Scrolling" tab
+       text @47,1319,194,16 t="Scrolling"
+      link #nav:/engine/engine-long @21,1345,230,32 lb="Long list" tab
+       text @47,1353,194,16 t="Long list"
+      link #nav:/engine/engine-icons @21,1379,230,32 lb="Icon colours and paths" tab
+       text @47,1387,194,16 t="Icon colours and paths"
+      link #nav:/engine/engine-rich @21,1413,230,32 lb="Rich text" tab
+       text @47,1421,194,16 t="Rich text"
+      link #nav:/engine/engine-markdown @21,1447,230,32 lb="Markdown" tab
+       text @47,1455,194,16 t="Markdown"
+      link #nav:/engine/engine-streaming @21,1481,230,32 lb="Streaming" tab
+       text @47,1489,194,16 t="Streaming"
+      link #nav:/engine/engine-selection @21,1515,230,32 lb="Selection" tab
+       text @47,1523,194,16 t="Selection"
+      link #nav:/engine/engine-fields @21,1549,230,32 lb="Caret and marks" tab
+       text @47,1557,194,16 t="Caret and marks"
+      link #nav:/engine/engine-spelling @21,1583,230,32 lb="Spelling" tab
+       text @47,1591,194,16 t="Spelling"
+      link #nav:/engine/engine-files @21,1617,230,32 lb="Files" tab
+       text @47,1625,194,16 t="Files"
+      link #nav:/engine/engine-shortcuts @21,1651,230,32 lb="Shortcuts" tab
+       text @47,1659,194,16 t="Shortcuts"
+      link #nav:/engine/engine-media @21,1685,230,32 lb="Captions and microphone" tab
+       text @47,1693,194,16 t="Captions and microphone"
+      link #nav:/engine/engine-rtl @21,1719,230,32 lb="Right to left" tab
+       text @47,1727,194,16 t="Right to left"
+      link #nav:/engine/engine-accessibility @21,1753,230,32 lb="Accessibility" tab
+       text @47,1761,194,16 t="Accessibility"
+      link #nav:/engine/engine-settings @21,1787,230,32 lb="System settings" tab
+       text @47,1795,194,16 t="System settings"
+      link #nav:/engine/engine-quoting @21,1821,230,32 lb="Selection menu" tab
+       text @47,1829,194,16 t="Selection menu"
  generic #content @272,12,856,3324
   generic #top-bar @272,12,856,36
    text #top-bar-title @272,21,710,18 t="Engine / Markdown"
@@ -239,41 +285,41 @@ generic @0,0,1140,3348 hov
          generic #doc/b9 @297,810,806,218
           generic #doc/b9/strip @298,811,804,32
            text #doc/b9/label @310,820,20.54,14 t="rust"
-           button #doc/b9/copy @1029.37,815,60.63,24 lb="Copy code" tab
-            image @1037.37,820.5,13,13 deco
-            text @1054.37,820,27.63,14 t="Copy"
+           button #doc/b9/copy @1037.37,815,60.63,24 lb="Copy code" tab
+            image #doc/b9/copy:glyph @1045.37,820.5,13,13 deco
+            text @1062.37,820,27.63,14 t="Copy"
           generic #doc/b9/body @298,843,804,184 sc=0,0,0,0 end
            text #doc/b9/code @310,855,209.9,160 t="/// Counts the words in a line.\nfn words(line: &str) -> usize {\n    let mut n = 0; // the count\n    for w in line.split_whitespace() {\n        if !w.is_empty() { n += 1; }\n    }\n    n\n}"
          generic #doc/b10 @297,1040,806,118
           generic #doc/b10/strip @298,1041,804,32
            text #doc/b10/label @310,1050,36.72,14 t="python"
-           button #doc/b10/copy @1029.37,1045,60.63,24 lb="Copy code" tab
-            image @1037.37,1050.5,13,13 deco
-            text @1054.37,1050,27.63,14 t="Copy"
+           button #doc/b10/copy @1037.37,1045,60.63,24 lb="Copy code" tab
+            image #doc/b10/copy:glyph @1045.37,1050.5,13,13 deco
+            text @1062.37,1050,27.63,14 t="Copy"
           generic #doc/b10/body @298,1073,804,84 sc=0,0,0,0 end
            text #doc/b10/code @310,1085,264.09,60 t="def fib(n: int) -> int:\n    \"\"\"The nth Fibonacci number.\"\"\"\n    return n if n < 2 else fib(n - 1) + fib(n - 2)"
          generic #doc/b11 @297,1170,806,78
           generic #doc/b11/strip @298,1171,804,32
            text #doc/b11/label @310,1180,21.96,14 t="json"
-           button #doc/b11/copy @1029.37,1175,60.63,24 lb="Copy code" tab
-            image @1037.37,1180.5,13,13 deco
-            text @1054.37,1180,27.63,14 t="Copy"
+           button #doc/b11/copy @1037.37,1175,60.63,24 lb="Copy code" tab
+            image #doc/b11/copy:glyph @1045.37,1180.5,13,13 deco
+            text @1062.37,1180,27.63,14 t="Copy"
           generic #doc/b11/body @298,1203,804,44 sc=0,0,0,0 end
            text #doc/b11/code @310,1215,444.06,20 t="{ \"name\": \"weft\", \"version\": \"0.1.0\", \"private\": true, \"tags\": [\"gpu\", \"ui\"] }"
          generic #doc/b12 @297,1260,806,178
           generic #doc/b12/strip @298,1261,804,32
            text #doc/b12/label @310,1270,17.48,14 t="diff"
-           button #doc/b12/copy @1029.37,1265,60.63,24 lb="Copy code" tab
-            image @1037.37,1270.5,13,13 deco
-            text @1054.37,1270,27.63,14 t="Copy"
+           button #doc/b12/copy @1037.37,1265,60.63,24 lb="Copy code" tab
+            image #doc/b12/copy:glyph @1045.37,1270.5,13,13 deco
+            text @1062.37,1270,27.63,14 t="Copy"
           generic #doc/b12/body @298,1293,804,144 sc=0,0,0,0 end
            text #doc/b12/code @310,1305,112.57,120 t="--- a/greeting.txt\n+++ b/greeting.txt\n@@ -1,2 +1,2 @@\n-Hello, world\n+Hello, weft\n and goodbye"
          generic #doc/b13 @297,1450,806,78
           generic #doc/b13/strip @298,1451,804,32
            text #doc/b13/label @310,1460,19.93,14 t="text"
-           button #doc/b13/copy @1029.37,1455,60.63,24 lb="Copy code" tab
-            image @1037.37,1460.5,13,13 deco
-            text @1054.37,1460,27.63,14 t="Copy"
+           button #doc/b13/copy @1037.37,1455,60.63,24 lb="Copy code" tab
+            image #doc/b13/copy:glyph @1045.37,1460.5,13,13 deco
+            text @1062.37,1460,27.63,14 t="Copy"
           generic #doc/b13/body @298,1483,804,44 sc=0,0,0,0 end
            text #doc/b13/code @310,1495,250.57,20 t="A language that is not known stays plain."
          heading #doc/b14 @297,1540,806,24 t="Tables"
@@ -326,9 +372,9 @@ generic @0,0,1140,3348 hov
          generic #doc/b21 @297,1917,806,78
           generic #doc/b21/strip @298,1918,804,32
            text #doc/b21/label @310,1927,26.25,14 t="code"
-           button #doc/b21/copy @1029.37,1922,60.63,24 lb="Copy code" tab
-            image @1037.37,1927.5,13,13 deco
-            text @1054.37,1927,27.63,14 t="Copy"
+           button #doc/b21/copy @1037.37,1922,60.63,24 lb="Copy code" tab
+            image #doc/b21/copy:glyph @1045.37,1927.5,13,13 deco
+            text @1062.37,1927,27.63,14 t="Copy"
           generic #doc/b21/body @298,1950,804,44 sc=0,0,0,0 end
            text #doc/b21/code @310,1962,155.93,20 t="Indented text is code too."
          heading #doc/b22 @297,2007,806,20 t="The smallest heading"
@@ -364,9 +410,9 @@ generic @0,0,1140,3348 hov
            generic #plain/b2 @297,2418,395,78
             generic #plain/b2/strip @298,2419,393,32
              text #plain/b2/label @310,2428,20.54,14 t="rust"
-             button #plain/b2/copy @618.37,2423,60.63,24 lb="Copy code" tab
-              image @626.37,2428.5,13,13 deco
-              text @643.37,2428,27.63,14 t="Copy"
+             button #plain/b2/copy @626.37,2423,60.63,24 lb="Copy code" tab
+              image #plain/b2/copy:glyph @634.37,2428.5,13,13 deco
+              text @651.37,2428,27.63,14 t="Copy"
             generic #plain/b2/body @298,2451,393,44 sc=0,0,0,0 end
              text #plain/b2/code @310,2463,135.26,20 t="let n = words(\"a b c\");"
            generic #plain/b3 @297,2508,395,94 sc=0,0,0,0 end
@@ -396,11 +442,11 @@ generic @0,0,1140,3348 hov
            generic #soft/b2 @708,2442,395,44
             generic #soft/b2/body @708,2442,395,44 sc=0,0,0,0 end
              text #soft/b2/code @720,2454,135.26,20 t="let n = words(\"a b c\");"
-            generic #soft/b2/strip @985.83,2450,109.17,28
-             text #soft/b2/label @993.83,2457,20.54,14 t="rust"
-             button #soft/b2/copy @1026.37,2452,60.63,24 lb="Copy code" tab
-              image @1034.37,2457.5,13,13 deco
-              text @1051.37,2457,27.63,14 t="Copy"
+            generic #soft/b2/strip @991.83,2450,103.17,28
+             text #soft/b2/label @999.83,2457,20.54,14 t="rust"
+             button #soft/b2/copy @1032.37,2452,60.63,24 lb="Copy code" tab
+              image #soft/b2/copy:glyph @1040.37,2457.5,13,13 deco
+              text @1057.37,2457,27.63,14 t="Copy"
            generic #soft/b3 @708,2498,395,90 sc=0,0,0,0 end
             generic @708,2498,395,90
              generic #soft/b3/box @708,2498,112.2,90
@@ -440,9 +486,9 @@ generic @0,0,1140,3348 hov
            generic #prose-default/b6 @297,2930,395,78
             generic #prose-default/b6/strip @298,2931,393,32
              text #prose-default/b6/label @310,2940,20.54,14 t="rust"
-             button #prose-default/b6/copy @618.37,2935,60.63,24 lb="Copy code" tab
-              image @626.37,2940.5,13,13 deco
-              text @643.37,2940,27.63,14 t="Copy"
+             button #prose-default/b6/copy @626.37,2935,60.63,24 lb="Copy code" tab
+              image #prose-default/b6/copy:glyph @634.37,2940.5,13,13 deco
+              text @651.37,2940,27.63,14 t="Copy"
             generic #prose-default/b6/body @298,2963,393,44 sc=0,0,0,0 end
              text #prose-default/b6/code @310,2975,135.26,20 t="let n = words(\"a b c\");"
            generic #prose-default/b7 @297,3020,395,94 sc=0,0,0,0 end
@@ -476,9 +522,9 @@ generic @0,0,1140,3348 hov
            generic #prose-set/b6 @708,2982,395,66
             generic #prose-set/b6/strip @709,2983,393,32
              text #prose-set/b6/label @729,2992,20.54,14 t="rust"
-             button #prose-set/b6/copy @1021.37,2987,60.63,24 lb="Copy code" tab
-              image @1029.37,2992.5,13,13 deco
-              text @1046.37,2992,27.63,14 t="Copy"
+             button #prose-set/b6/copy @1037.37,2987,60.63,24 lb="Copy code" tab
+              image #prose-set/b6/copy:glyph @1045.37,2992.5,13,13 deco
+              text @1062.37,2992,27.63,14 t="Copy"
             generic #prose-set/b6/body @709,3015,393,32 sc=0,0,0,0 end
              text #prose-set/b6/code @729,3021,135.26,20 t="let n = words(\"a b c\");"
            generic #prose-set/b7 @708,3060,395,88 sc=0,0,0,0 end
@@ -508,41 +554,41 @@ generic @0,0,1140,3348 hov
            generic #langs/b1 @297,3275,395,98
             generic #langs/b1/strip @298,3276,393,32
              text #langs/b1/label @310,3285,28.46,14 t="kotlin"
-             button #langs/b1/copy @618.37,3280,60.63,24 lb="Copy code" tab
-              image @626.37,3285.5,13,13 deco
-              text @643.37,3285,27.63,14 t="Copy"
+             button #langs/b1/copy @626.37,3280,60.63,24 lb="Copy code" tab
+              image #langs/b1/copy:glyph @634.37,3285.5,13,13 deco
+              text @651.37,3285,27.63,14 t="Copy"
             generic #langs/b1/body @298,3308,393,64 sc=0,0,0,0 end
              text #langs/b1/code @310,3320,341.72,40 t="data class User(val name: String, val age: Int?)\nfun greet(u: User) = println(\"Hello, ${u.name}\") // say hi"
            generic #langs/b2 @297,3385,395,98
             generic #langs/b2/strip @298,3386,393,32
              text #langs/b2/label @310,3395,20.22,14 t="php"
-             button #langs/b2/copy @618.37,3390,60.63,24 lb="Copy code" tab
-              image @626.37,3395.5,13,13 deco
-              text @643.37,3395,27.63,14 t="Copy"
+             button #langs/b2/copy @626.37,3390,60.63,24 lb="Copy code" tab
+              image #langs/b2/copy:glyph @634.37,3395.5,13,13 deco
+              text @651.37,3395,27.63,14 t="Copy"
             generic #langs/b2/body @298,3418,393,64 sc=0,0,0,0 end
              text #langs/b2/code @310,3430,331.39,40 t="<?php\nfunction total(array $xs): int { return array_sum($xs); }"
            generic #langs/b3 @297,3495,395,118
             generic #langs/b3/strip @298,3496,393,32
              text #langs/b3/label @310,3505,23.79,14 t="ruby"
-             button #langs/b3/copy @618.37,3500,60.63,24 lb="Copy code" tab
-              image @626.37,3505.5,13,13 deco
-              text @643.37,3505,27.63,14 t="Copy"
+             button #langs/b3/copy @626.37,3500,60.63,24 lb="Copy code" tab
+              image #langs/b3/copy:glyph @634.37,3505.5,13,13 deco
+              text @651.37,3505,27.63,14 t="Copy"
             generic #langs/b3/body @298,3528,393,84 sc=0,0,0,0 end
              text #langs/b3/code @310,3540,254.27,60 t="class Greeter\n  def hello(name) = puts \"Hello, #{name}\"\nend"
            generic #langs/b4 @297,3625,395,118
             generic #langs/b4/strip @298,3626,393,32
              text #langs/b4/label @310,3635,25.16,14 t="elixir"
-             button #langs/b4/copy @618.37,3630,60.63,24 lb="Copy code" tab
-              image @626.37,3635.5,13,13 deco
-              text @643.37,3635,27.63,14 t="Copy"
+             button #langs/b4/copy @626.37,3630,60.63,24 lb="Copy code" tab
+              image #langs/b4/copy:glyph @634.37,3635.5,13,13 deco
+              text @651.37,3635,27.63,14 t="Copy"
             generic #langs/b4/body @298,3658,393,84 sc=0,0,0,0 end
              text #langs/b4/code @310,3670,151.13,60 t="defmodule Math do\n  def sum(a, b), do: a + b\nend"
            generic #langs/b5 @297,3755,395,98
             generic #langs/b5/strip @298,3756,393,32
              text #langs/b5/label @310,3765,36.7,14 t="haskell"
-             button #langs/b5/copy @618.37,3760,60.63,24 lb="Copy code" tab
-              image @626.37,3765.5,13,13 deco
-              text @643.37,3765,27.63,14 t="Copy"
+             button #langs/b5/copy @626.37,3760,60.63,24 lb="Copy code" tab
+              image #langs/b5/copy:glyph @634.37,3765.5,13,13 deco
+              text @651.37,3765,27.63,14 t="Copy"
             generic #langs/b5/body @298,3788,393,64 sc=0,0,0,0 end
              text #langs/b5/code @310,3800,210.18,40 t="fact :: Integer -> Integer\nfact n = product [1..n] -- a product"
          generic @708,3275,395,458
@@ -550,41 +596,41 @@ generic @0,0,1140,3348 hov
            generic #langs2/b1 @708,3275,395,78
             generic #langs2/b1/strip @709,3276,393,32
              text #langs2/b1/label @721,3285,57.46,14 t="powershell"
-             button #langs2/b1/copy @1029.37,3280,60.63,24 lb="Copy code" tab
-              image @1037.37,3285.5,13,13 deco
-              text @1054.37,3285,27.63,14 t="Copy"
+             button #langs2/b1/copy @1037.37,3280,60.63,24 lb="Copy code" tab
+              image #langs2/b1/copy:glyph @1045.37,3285.5,13,13 deco
+              text @1062.37,3285,27.63,14 t="Copy"
             generic #langs2/b1/body @709,3308,393,44 sc=0,0,202.18,0 end
              text #langs2/b1/code @721,3320,571.18,20 t="Get-ChildItem -Path . | Where-Object { $_.Length -gt 1KB } | Sort-Object Length -Descending"
            generic #langs2/b2 @708,3365,395,78
             generic #langs2/b2/strip @709,3366,393,32
              text #langs2/b2/label @721,3375,15.5,14 t="sql"
-             button #langs2/b2/copy @1029.37,3370,60.63,24 lb="Copy code" tab
-              image @1037.37,3375.5,13,13 deco
-              text @1054.37,3375,27.63,14 t="Copy"
+             button #langs2/b2/copy @1037.37,3370,60.63,24 lb="Copy code" tab
+              image #langs2/b2/copy:glyph @1045.37,3375.5,13,13 deco
+              text @1062.37,3375,27.63,14 t="Copy"
             generic #langs2/b2/body @709,3398,393,44 sc=0,0,72.88,0 end
              text #langs2/b2/code @721,3410,441.88,20 t="SELECT name, count(*) FROM users WHERE age > 21 GROUP BY name;"
            generic #langs2/b3 @708,3455,395,98
             generic #langs2/b3/strip @709,3456,393,32
              text #langs2/b3/label @721,3465,52.81,14 t="dockerfile"
-             button #langs2/b3/copy @1029.37,3460,60.63,24 lb="Copy code" tab
-              image @1037.37,3465.5,13,13 deco
-              text @1054.37,3465,27.63,14 t="Copy"
+             button #langs2/b3/copy @1037.37,3460,60.63,24 lb="Copy code" tab
+              image #langs2/b3/copy:glyph @1045.37,3465.5,13,13 deco
+              text @1062.37,3465,27.63,14 t="Copy"
             generic #langs2/b3/body @709,3488,393,64 sc=0,0,0,0 end
              text #langs2/b3/code @721,3500,160.82,40 t="FROM rust:1.92 AS build\nRUN cargo build --release"
            generic #langs2/b4 @708,3565,395,78
             generic #langs2/b4/strip @709,3566,393,32
              text #langs2/b4/label @721,3575,15.52,14 t="nix"
-             button #langs2/b4/copy @1029.37,3570,60.63,24 lb="Copy code" tab
-              image @1037.37,3575.5,13,13 deco
-              text @1054.37,3575,27.63,14 t="Copy"
+             button #langs2/b4/copy @1037.37,3570,60.63,24 lb="Copy code" tab
+              image #langs2/b4/copy:glyph @1045.37,3575.5,13,13 deco
+              text @1062.37,3575,27.63,14 t="Copy"
             generic #langs2/b4/body @709,3598,393,44 sc=0,0,95.78,0 end
              text #langs2/b4/code @721,3610,464.78,20 t="{ pkgs ? import <nixpkgs> {} }: pkgs.mkShell { buildInputs = [ pkgs.rustc ]; }"
            generic #langs2/b5 @708,3655,395,78
             generic #langs2/b5/strip @709,3656,393,32
              text #langs2/b5/label @721,3665,15.7,14 t="tsx"
-             button #langs2/b5/copy @1029.37,3660,60.63,24 lb="Copy code" tab
-              image @1037.37,3665.5,13,13 deco
-              text @1054.37,3665,27.63,14 t="Copy"
+             button #langs2/b5/copy @1037.37,3660,60.63,24 lb="Copy code" tab
+              image #langs2/b5/copy:glyph @1045.37,3665.5,13,13 deco
+              text @1062.37,3665,27.63,14 t="Copy"
             generic #langs2/b5/body @709,3688,393,44 sc=0,0,140.08,0 end
              text #langs2/b5/code @721,3700,509.08,20 t="const Hello = ({ name }: { name: string }) => <h1 className=\"big\">Hi {name}</h1>;"
         text @297,3865,806,16 t="One table of languages: a fence names one, and an unknown name stays plain."
@@ -1238,9 +1284,9 @@ generic @0,0,1140,3348 hov
          generic #diagrams/b10 @297,6642.34,806,98
           generic #diagrams/b10/strip @298,6643.34,804,32
            text #diagrams/b10/label @310,6652.34,46.21,14 t="mermaid"
-           button #diagrams/b10/copy @1029.37,6647.34,60.63,24 lb="Copy code" tab
-            image @1037.37,6652.84,13,13 deco
-            text @1054.37,6652.34,27.63,14 t="Copy"
+           button #diagrams/b10/copy @1037.37,6647.34,60.63,24 lb="Copy code" tab
+            image #diagrams/b10/copy:glyph @1045.37,6652.84,13,13 deco
+            text @1062.37,6652.34,27.63,14 t="Copy"
           generic #diagrams/b10/body @298,6675.34,804,64 sc=0,0,0,0 end
            text #diagrams/b10/code @310,6687.34,88.84,40 t="pie\n    \"Invalid\" : -1"
         text @297,6752.34,806,16 t="Closed supported diagrams are drawn as elements; invalid input stays code."

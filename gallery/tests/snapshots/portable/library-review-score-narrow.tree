@@ -1,0 +1,88 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Commerce / ReviewScore"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,456 hov
+    generic #page-review-score @20,68,420,440 hov
+     generic @20,68,420,114
+      heading @20,68,420,34 t="ReviewScore"
+      text @20,110,420,44 t="The average of reviews and a bar for each number of stars."
+      generic @20,162,420,20
+       generic @20,162,75.57,20
+        text @29,165,57.57,14 t="Commerce"
+       text @103.57,164,114.02,16 t="weft_kit::ReviewScore"
+     generic #sf-score @20,206,420,302 hov
+      generic @41,227,378,42
+       heading @41,227,378,22 t="Score and spread"
+       text @41,251,378,18 t="The average, and a bar for each number of stars to filter by."
+      generic @41,281,378,158 hov
+       generic @41,281,378,158 hov
+        group #score @41,281,378,128 lb="Customer rating" hov
+         text @41,302,88,86 lb="4.5, 1,284 reviews"
+          text @41,302,88,46 t="4.5"
+          generic @41,352,88,16
+           generic @41,352,88,16
+            image @41,352,16,16 deco trim_end=1 trim_start=0
+            image @59,352,16,16 deco trim_end=1 trim_start=0
+            image @77,352,16,16 deco trim_end=1 trim_start=0
+            image @95,352,16,16 deco trim_end=1 trim_start=0
+            image @113,352,16,16 deco trim_end=1 trim_start=0
+           generic @41,352,79.66,16
+            generic @41,352,79.66,16
+             image @41,352,16,16 deco trim_end=1 trim_start=0
+             image @59,352,16,16 deco trim_end=1 trim_start=0
+             image @77,352,16,16 deco trim_end=1 trim_start=0
+             image @95,352,16,16 deco trim_end=1 trim_start=0
+             image @113,352,16,16 deco trim_end=1 trim_start=0
+          text @41,372,88,16 t="1,284 reviews"
+         generic @153,281,266,128 hov
+          button #score:row:5 @153,281,266,24 lb="5 stars" ck=false tab
+           text @161,285,8,16 t="5"
+           generic @177,290,192,6
+            generic #score:fill:5 @177,290,127.4,6
+           generic @377,285,34,16
+            text @385.93,285,25.07,16 t="66%"
+          button #score:row:4 @153,307,266,24 lb="4 stars" ck tab
+           text @161,311,8,16 t="4"
+           generic @177,316,192,6
+            generic #score:fill:4 @177,316,42.02,6
+           generic @377,311,34,16
+            text @385.93,311,25.07,16 t="22%"
+          button #score:row:3 @153,333,266,24 lb="3 stars" ck=false tab
+           text @161,337,8,16 t="3"
+           generic @177,342,192,6
+            generic #score:fill:3 @177,342,14.36,6
+           generic @377,337,34,16
+            text @393.07,337,17.93,16 t="7%"
+          button #score:row:2 @153,359,266,24 lb="2 stars" ck=false tab
+           text @161,363,8,16 t="2"
+           generic @177,368,192,6
+            generic #score:fill:2 @177,368,3.59,6
+           generic @377,363,34,16
+            text @393.07,363,17.93,16 t="2%"
+          button #score:row:1 @153,385,266,24 lb="1 star" ck=false hov tab
+           text @161,389,8,16 t="1"
+           generic @177,394,192,6
+            generic #score:fill:1 @177,394,4.64,6
+           generic @377,389,34,16
+            text @393.07,389,17.93,16 t="2%"
+        text #review-score-note @41,421,378,18 t="Only 4 star reviews"
+      generic #sf-score:code @41,451,378,36
+       button #sf-score:code:header @41,451,378,36 lb="Code" tab
+        image #sf-score:code:header:chevron @53,462,14,14 deco
+        text @75,461,332,16 t="Code"
+       generic #sf-score:code:wrap @41,487,378,0

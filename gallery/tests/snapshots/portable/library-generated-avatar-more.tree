@@ -1,0 +1,762 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1992
+   navigation #nav @21,133,230,2738 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
+     image @227,682,14,14 deco
+    generic #nav:group:charts:wrap @21,707,230,0
+    button #nav:group:media @21,709,230,32 lb="Media & files" tab
+     text @31,717,188,16 t="Media & files"
+     image @227,718,14,14 deco
+    generic #nav:group:media:wrap @21,743,230,950
+     generic #nav:group:media:body @21,743,230,950
+      link #nav:/media/media @21,743,230,32 lb="Media" tab
+       text @47,751,194,16 t="Media"
+      link #nav:/media/image-zoom @21,777,230,32 lb="ImageZoom" tab
+       text @47,785,194,16 t="ImageZoom"
+      link #nav:/media/photo-viewer @21,811,230,32 lb="PhotoViewer" tab
+       text @47,819,194,16 t="PhotoViewer"
+      link #nav:/media/magnifier @21,845,230,32 lb="Magnifier" tab
+       text @47,853,194,16 t="Magnifier"
+      link #nav:/media/compare-image @21,879,230,32 lb="CompareImage" tab
+       text @47,887,194,16 t="CompareImage"
+      link #nav:/media/image-cropper @21,913,230,32 lb="ImageCropper" tab
+       text @47,921,194,16 t="ImageCropper"
+      link #nav:/media/hotspots @21,947,230,32 lb="Hotspots" tab
+       text @47,955,194,16 t="Hotspots"
+      link #nav:/media/iso-scene @21,981,230,32 lb="IsoScene" tab
+       text @47,989,194,16 t="IsoScene"
+      link #nav:/media/og-card @21,1015,230,32 lb="OgCard" tab
+       text @47,1023,194,16 t="OgCard"
+      link #nav:/media/media-players @21,1049,230,32 lb="MediaPlayers" tab
+       text @47,1057,194,16 t="MediaPlayers"
+      link #nav:/media/timeline-scrubber @21,1083,230,32 lb="TimelineScrubber" tab
+       text @47,1091,194,16 t="TimelineScrubber"
+      link #nav:/media/trim-slider @21,1117,230,32 lb="TrimSlider" tab
+       text @47,1125,194,16 t="TrimSlider"
+      link #nav:/media/scrubber @21,1151,230,32 lb="Scrubber" tab
+       text @47,1159,194,16 t="Scrubber"
+      link #nav:/media/waveform @21,1185,230,32 lb="Waveform" tab
+       text @47,1193,194,16 t="Waveform"
+      link #nav:/media/media-library @21,1219,230,32 lb="MediaLibrary" tab
+       text @47,1227,194,16 t="MediaLibrary"
+      link #nav:/media/media-upload @21,1253,230,32 lb="MediaUpload" tab
+       text @47,1261,194,16 t="MediaUpload"
+      link #nav:/media/file-dropzone @21,1287,230,32 lb="FileDropzone" tab
+       text @47,1295,194,16 t="FileDropzone"
+      link #nav:/media/avatar-upload @21,1321,230,32 lb="AvatarUpload" tab
+       text @47,1329,194,16 t="AvatarUpload"
+      link #nav:/media/upload-queue @21,1355,230,32 lb="UploadQueue" tab
+       text @47,1363,194,16 t="UploadQueue"
+      link #nav:/media/file-card @21,1389,230,32 lb="FileCard" tab
+       text @47,1397,194,16 t="FileCard"
+      link #nav:/media/file-icon @21,1423,230,32 lb="FileIcon" tab
+       text @47,1431,194,16 t="FileIcon"
+      link #nav:/media/attachment-list @21,1457,230,32 lb="Attachments" tab
+       text @47,1465,194,16 t="Attachments"
+      link #nav:/media/folder-card @21,1491,230,32 lb="FolderCard" tab
+       text @47,1499,194,16 t="FolderCard"
+      link #nav:/media/card-folder @21,1525,230,32 lb="CardFolder" tab
+       text @47,1533,194,16 t="CardFolder"
+      link #nav:/media/qr-code @21,1559,230,32 lb="QrCode" tab
+       text @47,1567,194,16 t="QrCode"
+      link #nav:/media/matrix-code @21,1593,230,32 lb="MatrixCode" tab
+       text @47,1601,194,16 t="MatrixCode"
+      link #nav:/media/barcode @21,1627,230,32 lb="Barcode" tab
+       text @47,1635,194,16 t="Barcode"
+      link #nav:/media/barcode-label @21,1661,230,32 lb="BarcodeLabel" tab
+       text @47,1669,194,16 t="BarcodeLabel"
+    button #nav:group:people @21,1695,230,32 lb="People & social" tab
+     text @31,1703,188,16 t="People & social"
+     image @227,1704,14,14 deco
+    generic #nav:group:people:wrap @21,1729,230,746
+     generic #nav:group:people:body @21,1729,230,746
+      link #nav:/people/avatar @21,1729,230,32 lb="Avatar" tab
+       text @47,1737,194,16 t="Avatar"
+      link #nav:/people/avatar-group @21,1763,230,32 lb="AvatarGroup" tab
+       text @47,1771,194,16 t="AvatarGroup"
+      link #nav:/people/avatar-with-badge @21,1797,230,32 lb="AvatarWithBadge" tab
+       text @47,1805,194,16 t="AvatarWithBadge"
+      link #nav:/people/generated-avatar @21,1831,230,32 lb="GeneratedAvatar" tab
+       text @47,1839,194,16 t="GeneratedAvatar"
+      link #nav:/people/presence-ring @21,1865,230,32 lb="PresenceRing" tab
+       text @47,1873,194,16 t="PresenceRing"
+      link #nav:/people/user @21,1899,230,32 lb="User" tab
+       text @47,1907,194,16 t="User"
+      link #nav:/people/profile-header @21,1933,230,32 lb="ProfileHeader" tab
+       text @47,1941,194,16 t="ProfileHeader"
+      link #nav:/people/team-roster @21,1967,230,32 lb="TeamRoster" tab
+       text @47,1975,194,16 t="TeamRoster"
+      link #nav:/people/team-grid @21,2001,230,32 lb="TeamGrid" tab
+       text @47,2009,194,16 t="TeamGrid"
+      link #nav:/people/invite-block @21,2035,230,32 lb="InviteBlock" tab
+       text @47,2043,194,16 t="InviteBlock"
+      link #nav:/people/peer-cursor @21,2069,230,32 lb="PeerCursor" tab
+       text @47,2077,194,16 t="PeerCursor"
+      link #nav:/people/comment-thread @21,2103,230,32 lb="CommentThread" tab
+       text @47,2111,194,16 t="CommentThread"
+      link #nav:/people/reaction-bar @21,2137,230,32 lb="ReactionBar" tab
+       text @47,2145,194,16 t="ReactionBar"
+      link #nav:/people/like-button @21,2171,230,32 lb="LikeButton" tab
+       text @47,2179,194,16 t="LikeButton"
+      link #nav:/people/clap-button @21,2205,230,32 lb="ClapButton" tab
+       text @47,2213,194,16 t="ClapButton"
+      link #nav:/people/vote-buttons @21,2239,230,32 lb="VoteButtons" tab
+       text @47,2247,194,16 t="VoteButtons"
+      link #nav:/people/follow-button @21,2273,230,32 lb="FollowButton" tab
+       text @47,2281,194,16 t="FollowButton"
+      link #nav:/people/share-button @21,2307,230,32 lb="ShareButton" tab
+       text @47,2315,194,16 t="ShareButton"
+      link #nav:/people/social-links @21,2341,230,32 lb="SocialLinks" tab
+       text @47,2349,194,16 t="SocialLinks"
+      link #nav:/people/verified-mark @21,2375,230,32 lb="VerifiedMark" tab
+       text @47,2383,194,16 t="VerifiedMark"
+      link #nav:/people/level-badge @21,2409,230,32 lb="LevelBadge" tab
+       text @47,2417,194,16 t="LevelBadge"
+      link #nav:/people/achievement-medal @21,2443,230,32 lb="AchievementMedal" tab
+       text @47,2451,194,16 t="AchievementMedal"
+    button #nav:group:chat-ai @21,2477,230,32 lb="Chat & AI" tab
+     text @31,2485,188,16 t="Chat & AI"
+     image @227,2486,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,2511,230,0
+    button #nav:group:developer @21,2513,230,32 lb="Developer tools" tab
+     text @31,2521,188,16 t="Developer tools"
+     image @227,2522,14,14 deco
+    generic #nav:group:developer:wrap @21,2547,230,0
+    button #nav:group:editors @21,2549,230,32 lb="Editors & maps" tab
+     text @31,2557,188,16 t="Editors & maps"
+     image @227,2558,14,14 deco
+    generic #nav:group:editors:wrap @21,2583,230,0
+    button #nav:group:commerce @21,2585,230,32 lb="Commerce" tab
+     text @31,2593,188,16 t="Commerce"
+     image @227,2594,14,14 deco
+    generic #nav:group:commerce:wrap @21,2619,230,0
+    button #nav:group:page-sections @21,2621,230,32 lb="Page sections" tab
+     text @31,2629,188,16 t="Page sections"
+     image @227,2630,14,14 deco
+    generic #nav:group:page-sections:wrap @21,2655,230,0
+    button #nav:group:app-screens @21,2657,230,32 lb="App screens" tab
+     text @31,2665,188,16 t="App screens"
+     image @227,2666,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2691,230,0
+    button #nav:group:devices @21,2693,230,32 lb="Devices" tab
+     text @31,2701,188,16 t="Devices"
+     image @227,2702,14,14 deco
+    generic #nav:group:devices:wrap @21,2727,230,0
+    button #nav:group:scrolling @21,2729,230,32 lb="Scrolling" tab
+     text @31,2737,188,16 t="Scrolling"
+     image @227,2738,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2763,230,0
+    button #nav:group:motion @21,2765,230,32 lb="Motion & 3D" tab
+     text @31,2773,188,16 t="Motion & 3D"
+     image @227,2774,14,14 deco
+    generic #nav:group:motion:wrap @21,2799,230,0
+    button #nav:group:effects @21,2801,230,32 lb="Effects" tab
+     text @31,2809,188,16 t="Effects"
+     image @227,2810,14,14 deco
+    generic #nav:group:effects:wrap @21,2835,230,0
+    button #nav:group:engine @21,2837,230,32 lb="Engine" tab
+     text @31,2845,188,16 t="Engine"
+     image @227,2846,14,14 deco
+    generic #nav:group:engine:wrap @21,2871,230,0
+ generic #content @272,12,816,876 hov
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="People & social / GeneratedAvatar"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 hov sc=0,620,0,620 end
+   generic #content-top @272,-560,816,0
+   generic @272,-560,816,1448 hov
+    generic #page-generated-avatar @280,-552,800,1432 hov
+     generic @280,-552,800,92
+      heading @280,-552,800,34 t="GeneratedAvatar"
+      text @280,-510,800,22 t="A picture made from a name, in six styles."
+      generic @280,-480,800,20
+       generic @280,-480,97.88,20
+        text @289,-477,79.88,14 t="People & social"
+       text @385.88,-478,134.14,16 t="weft_kit::GeneratedAvatar"
+     generic #beams @280,-436,800,172
+      generic @301,-415,758,22
+       heading @301,-415,758,22 t="Beams"
+      generic @301,-381,758,48
+       generic @301,-381,758,48
+        image @301,-381,48,48 lb="Ada Lovelace"
+         image @301,-381,48,48 deco trim_end=1 trim_start=0
+         image @301,-381,48,48 deco trim_end=1 trim_start=0
+         image @301,-381,48,48 deco trim_end=1 trim_start=0
+         image @301,-381,48,48 deco trim_end=1 trim_start=0
+        image @365,-381,48,48 lb="Grace Hopper"
+         image @365,-381,48,48 deco trim_end=1 trim_start=0
+         image @365,-381,48,48 deco trim_end=1 trim_start=0
+         image @365,-381,48,48 deco trim_end=1 trim_start=0
+         image @365,-381,48,48 deco trim_end=1 trim_start=0
+        image @429,-381,48,48 lb="Alan Turing"
+         image @429,-381,48,48 deco trim_end=1 trim_start=0
+         image @429,-381,48,48 deco trim_end=1 trim_start=0
+         image @429,-381,48,48 deco trim_end=1 trim_start=0
+         image @429,-381,48,48 deco trim_end=1 trim_start=0
+        image @493,-381,48,48 lb="Katherine Johnson"
+         image @493,-381,48,48 deco trim_end=1 trim_start=0
+         image @493,-381,48,48 deco trim_end=1 trim_start=0
+         image @493,-381,48,48 deco trim_end=1 trim_start=0
+         image @493,-381,48,48 deco trim_end=1 trim_start=0
+        image @557,-381,48,48 lb="Linus"
+         image @557,-381,48,48 deco trim_end=1 trim_start=0
+         image @557,-381,48,48 deco trim_end=1 trim_start=0
+         image @557,-381,48,48 deco trim_end=1 trim_start=0
+         image @557,-381,48,48 deco trim_end=1 trim_start=0
+        image @621,-381,48,48 lb="Margaret Hamilton"
+         image @621,-381,48,48 deco trim_end=1 trim_start=0
+         image @621,-381,48,48 deco trim_end=1 trim_start=0
+         image @621,-381,48,48 deco trim_end=1 trim_start=0
+         image @621,-381,48,48 deco trim_end=1 trim_start=0
+        image @685,-381,48,48 lb="Barbara Liskov"
+         image @685,-381,48,48 deco trim_end=1 trim_start=0
+         image @685,-381,48,48 deco trim_end=1 trim_start=0
+         image @685,-381,48,48 deco trim_end=1 trim_start=0
+         image @685,-381,48,48 deco trim_end=1 trim_start=0
+        image @749,-381,48,48 lb="Donald"
+         image @749,-381,48,48 deco trim_end=1 trim_start=0
+         image @749,-381,48,48 deco trim_end=1 trim_start=0
+         image @749,-381,48,48 deco trim_end=1 trim_start=0
+         image @749,-381,48,48 deco trim_end=1 trim_start=0
+        image @813,-381,48,48 lb="Radia Perlman"
+         image @813,-381,48,48 deco trim_end=1 trim_start=0
+         image @813,-381,48,48 deco trim_end=1 trim_start=0
+         image @813,-381,48,48 deco trim_end=1 trim_start=0
+         image @813,-381,48,48 deco trim_end=1 trim_start=0
+        image @877,-381,48,48 lb="Ken"
+         image @877,-381,48,48 deco trim_end=1 trim_start=0
+         image @877,-381,48,48 deco trim_end=1 trim_start=0
+         image @877,-381,48,48 deco trim_end=1 trim_start=0
+         image @877,-381,48,48 deco trim_end=1 trim_start=0
+        image @941,-381,48,48 lb="Frances Allen"
+         image @941,-381,48,48 deco trim_end=1 trim_start=0
+         image @941,-381,48,48 deco trim_end=1 trim_start=0
+         image @941,-381,48,48 deco trim_end=1 trim_start=0
+         image @941,-381,48,48 deco trim_end=1 trim_start=0
+        image @1005,-381,48,48 lb="Edsger"
+         image @1005,-381,48,48 deco trim_end=1 trim_start=0
+         image @1005,-381,48,48 deco trim_end=1 trim_start=0
+         image @1005,-381,48,48 deco trim_end=1 trim_start=0
+         image @1005,-381,48,48 deco trim_end=1 trim_start=0
+      generic #beams:code @301,-321,758,36
+       button #beams:code:header @301,-321,758,36 lb="Code" tab
+        image #beams:code:header:chevron @313,-310,14,14 deco
+        text @335,-311,712,16 t="Code"
+       generic #beams:code:wrap @301,-285,758,0
+     generic #rings @280,-240,800,172
+      generic @301,-219,758,22
+       heading @301,-219,758,22 t="Rings"
+      generic @301,-185,758,48
+       generic @301,-185,758,48
+        image @301,-185,48,48 lb="Ada Lovelace"
+         image @301,-185,48,48 deco trim_end=1 trim_start=0
+         image @301,-185,48,48 deco trim_end=1 trim_start=0
+         image @301,-185,48,48 deco trim_end=1 trim_start=0
+         image @301,-185,48,48 deco trim_end=1 trim_start=0
+         image @301,-185,48,48 deco trim_end=1 trim_start=0
+        image @365,-185,48,48 lb="Grace Hopper"
+         image @365,-185,48,48 deco trim_end=1 trim_start=0
+         image @365,-185,48,48 deco trim_end=1 trim_start=0
+         image @365,-185,48,48 deco trim_end=1 trim_start=0
+         image @365,-185,48,48 deco trim_end=1 trim_start=0
+         image @365,-185,48,48 deco trim_end=1 trim_start=0
+        image @429,-185,48,48 lb="Alan Turing"
+         image @429,-185,48,48 deco trim_end=1 trim_start=0
+         image @429,-185,48,48 deco trim_end=1 trim_start=0
+         image @429,-185,48,48 deco trim_end=1 trim_start=0
+         image @429,-185,48,48 deco trim_end=1 trim_start=0
+         image @429,-185,48,48 deco trim_end=1 trim_start=0
+        image @493,-185,48,48 lb="Katherine Johnson"
+         image @493,-185,48,48 deco trim_end=1 trim_start=0
+         image @493,-185,48,48 deco trim_end=1 trim_start=0
+         image @493,-185,48,48 deco trim_end=1 trim_start=0
+         image @493,-185,48,48 deco trim_end=1 trim_start=0
+         image @493,-185,48,48 deco trim_end=1 trim_start=0
+        image @557,-185,48,48 lb="Linus"
+         image @557,-185,48,48 deco trim_end=1 trim_start=0
+         image @557,-185,48,48 deco trim_end=1 trim_start=0
+         image @557,-185,48,48 deco trim_end=1 trim_start=0
+         image @557,-185,48,48 deco trim_end=1 trim_start=0
+         image @557,-185,48,48 deco trim_end=1 trim_start=0
+        image @621,-185,48,48 lb="Margaret Hamilton"
+         image @621,-185,48,48 deco trim_end=1 trim_start=0
+         image @621,-185,48,48 deco trim_end=1 trim_start=0
+         image @621,-185,48,48 deco trim_end=1 trim_start=0
+         image @621,-185,48,48 deco trim_end=1 trim_start=0
+         image @621,-185,48,48 deco trim_end=1 trim_start=0
+        image @685,-185,48,48 lb="Barbara Liskov"
+         image @685,-185,48,48 deco trim_end=1 trim_start=0
+         image @685,-185,48,48 deco trim_end=1 trim_start=0
+         image @685,-185,48,48 deco trim_end=1 trim_start=0
+         image @685,-185,48,48 deco trim_end=1 trim_start=0
+         image @685,-185,48,48 deco trim_end=1 trim_start=0
+        image @749,-185,48,48 lb="Donald"
+         image @749,-185,48,48 deco trim_end=1 trim_start=0
+         image @749,-185,48,48 deco trim_end=1 trim_start=0
+         image @749,-185,48,48 deco trim_end=1 trim_start=0
+         image @749,-185,48,48 deco trim_end=1 trim_start=0
+         image @749,-185,48,48 deco trim_end=1 trim_start=0
+        image @813,-185,48,48 lb="Radia Perlman"
+         image @813,-185,48,48 deco trim_end=1 trim_start=0
+         image @813,-185,48,48 deco trim_end=1 trim_start=0
+         image @813,-185,48,48 deco trim_end=1 trim_start=0
+         image @813,-185,48,48 deco trim_end=1 trim_start=0
+         image @813,-185,48,48 deco trim_end=1 trim_start=0
+        image @877,-185,48,48 lb="Ken"
+         image @877,-185,48,48 deco trim_end=1 trim_start=0
+         image @877,-185,48,48 deco trim_end=1 trim_start=0
+         image @877,-185,48,48 deco trim_end=1 trim_start=0
+         image @877,-185,48,48 deco trim_end=1 trim_start=0
+         image @877,-185,48,48 deco trim_end=1 trim_start=0
+        image @941,-185,48,48 lb="Frances Allen"
+         image @941,-185,48,48 deco trim_end=1 trim_start=0
+         image @941,-185,48,48 deco trim_end=1 trim_start=0
+         image @941,-185,48,48 deco trim_end=1 trim_start=0
+         image @941,-185,48,48 deco trim_end=1 trim_start=0
+         image @941,-185,48,48 deco trim_end=1 trim_start=0
+        image @1005,-185,48,48 lb="Edsger"
+         image @1005,-185,48,48 deco trim_end=1 trim_start=0
+         image @1005,-185,48,48 deco trim_end=1 trim_start=0
+         image @1005,-185,48,48 deco trim_end=1 trim_start=0
+         image @1005,-185,48,48 deco trim_end=1 trim_start=0
+         image @1005,-185,48,48 deco trim_end=1 trim_start=0
+      generic #rings:code @301,-125,758,36
+       button #rings:code:header @301,-125,758,36 lb="Code" tab
+        image #rings:code:header:chevron @313,-114,14,14 deco
+        text @335,-115,712,16 t="Code"
+       generic #rings:code:wrap @301,-89,758,0
+     generic #pixels @280,-44,800,172
+      generic @301,-23,758,22
+       heading @301,-23,758,22 t="Pixels"
+      generic @301,11,758,48
+       generic @301,11,758,48
+        image @301,11,48,48 lb="Ada Lovelace"
+         image @301,11,48,48 deco trim_end=1 trim_start=0
+         image @301,11,48,48 deco trim_end=1 trim_start=0
+        image @365,11,48,48 lb="Grace Hopper"
+         image @365,11,48,48 deco trim_end=1 trim_start=0
+         image @365,11,48,48 deco trim_end=1 trim_start=0
+        image @429,11,48,48 lb="Alan Turing"
+         image @429,11,48,48 deco trim_end=1 trim_start=0
+         image @429,11,48,48 deco trim_end=1 trim_start=0
+        image @493,11,48,48 lb="Katherine Johnson"
+         image @493,11,48,48 deco trim_end=1 trim_start=0
+         image @493,11,48,48 deco trim_end=1 trim_start=0
+        image @557,11,48,48 lb="Linus"
+         image @557,11,48,48 deco trim_end=1 trim_start=0
+         image @557,11,48,48 deco trim_end=1 trim_start=0
+        image @621,11,48,48 lb="Margaret Hamilton"
+         image @621,11,48,48 deco trim_end=1 trim_start=0
+         image @621,11,48,48 deco trim_end=1 trim_start=0
+        image @685,11,48,48 lb="Barbara Liskov"
+         image @685,11,48,48 deco trim_end=1 trim_start=0
+         image @685,11,48,48 deco trim_end=1 trim_start=0
+        image @749,11,48,48 lb="Donald"
+         image @749,11,48,48 deco trim_end=1 trim_start=0
+         image @749,11,48,48 deco trim_end=1 trim_start=0
+        image @813,11,48,48 lb="Radia Perlman"
+         image @813,11,48,48 deco trim_end=1 trim_start=0
+         image @813,11,48,48 deco trim_end=1 trim_start=0
+        image @877,11,48,48 lb="Ken"
+         image @877,11,48,48 deco trim_end=1 trim_start=0
+         image @877,11,48,48 deco trim_end=1 trim_start=0
+        image @941,11,48,48 lb="Frances Allen"
+         image @941,11,48,48 deco trim_end=1 trim_start=0
+         image @941,11,48,48 deco trim_end=1 trim_start=0
+        image @1005,11,48,48 lb="Edsger"
+         image @1005,11,48,48 deco trim_end=1 trim_start=0
+         image @1005,11,48,48 deco trim_end=1 trim_start=0
+      generic #pixels:code @301,71,758,36
+       button #pixels:code:header @301,71,758,36 lb="Code" tab
+        image #pixels:code:header:chevron @313,82,14,14 deco
+        text @335,81,712,16 t="Code"
+       generic #pixels:code:wrap @301,107,758,0
+     generic #waves @280,152,800,172
+      generic @301,173,758,22
+       heading @301,173,758,22 t="Waves"
+      generic @301,207,758,48
+       generic @301,207,758,48
+        image @301,207,48,48 lb="Ada Lovelace"
+         image @301,207,48,48 deco trim_end=1 trim_start=0
+         image @301,207,48,48 deco trim_end=1 trim_start=0
+         image @301,207,48,48 deco trim_end=1 trim_start=0
+         image @301,207,48,48 deco trim_end=1 trim_start=0
+        image @365,207,48,48 lb="Grace Hopper"
+         image @365,207,48,48 deco trim_end=1 trim_start=0
+         image @365,207,48,48 deco trim_end=1 trim_start=0
+         image @365,207,48,48 deco trim_end=1 trim_start=0
+         image @365,207,48,48 deco trim_end=1 trim_start=0
+        image @429,207,48,48 lb="Alan Turing"
+         image @429,207,48,48 deco trim_end=1 trim_start=0
+         image @429,207,48,48 deco trim_end=1 trim_start=0
+         image @429,207,48,48 deco trim_end=1 trim_start=0
+         image @429,207,48,48 deco trim_end=1 trim_start=0
+        image @493,207,48,48 lb="Katherine Johnson"
+         image @493,207,48,48 deco trim_end=1 trim_start=0
+         image @493,207,48,48 deco trim_end=1 trim_start=0
+         image @493,207,48,48 deco trim_end=1 trim_start=0
+         image @493,207,48,48 deco trim_end=1 trim_start=0
+        image @557,207,48,48 lb="Linus"
+         image @557,207,48,48 deco trim_end=1 trim_start=0
+         image @557,207,48,48 deco trim_end=1 trim_start=0
+         image @557,207,48,48 deco trim_end=1 trim_start=0
+         image @557,207,48,48 deco trim_end=1 trim_start=0
+        image @621,207,48,48 lb="Margaret Hamilton"
+         image @621,207,48,48 deco trim_end=1 trim_start=0
+         image @621,207,48,48 deco trim_end=1 trim_start=0
+         image @621,207,48,48 deco trim_end=1 trim_start=0
+         image @621,207,48,48 deco trim_end=1 trim_start=0
+        image @685,207,48,48 lb="Barbara Liskov"
+         image @685,207,48,48 deco trim_end=1 trim_start=0
+         image @685,207,48,48 deco trim_end=1 trim_start=0
+         image @685,207,48,48 deco trim_end=1 trim_start=0
+         image @685,207,48,48 deco trim_end=1 trim_start=0
+        image @749,207,48,48 lb="Donald"
+         image @749,207,48,48 deco trim_end=1 trim_start=0
+         image @749,207,48,48 deco trim_end=1 trim_start=0
+         image @749,207,48,48 deco trim_end=1 trim_start=0
+         image @749,207,48,48 deco trim_end=1 trim_start=0
+        image @813,207,48,48 lb="Radia Perlman"
+         image @813,207,48,48 deco trim_end=1 trim_start=0
+         image @813,207,48,48 deco trim_end=1 trim_start=0
+         image @813,207,48,48 deco trim_end=1 trim_start=0
+         image @813,207,48,48 deco trim_end=1 trim_start=0
+        image @877,207,48,48 lb="Ken"
+         image @877,207,48,48 deco trim_end=1 trim_start=0
+         image @877,207,48,48 deco trim_end=1 trim_start=0
+         image @877,207,48,48 deco trim_end=1 trim_start=0
+         image @877,207,48,48 deco trim_end=1 trim_start=0
+        image @941,207,48,48 lb="Frances Allen"
+         image @941,207,48,48 deco trim_end=1 trim_start=0
+         image @941,207,48,48 deco trim_end=1 trim_start=0
+         image @941,207,48,48 deco trim_end=1 trim_start=0
+         image @941,207,48,48 deco trim_end=1 trim_start=0
+        image @1005,207,48,48 lb="Edsger"
+         image @1005,207,48,48 deco trim_end=1 trim_start=0
+         image @1005,207,48,48 deco trim_end=1 trim_start=0
+         image @1005,207,48,48 deco trim_end=1 trim_start=0
+         image @1005,207,48,48 deco trim_end=1 trim_start=0
+      generic #waves:code @301,267,758,36
+       button #waves:code:header @301,267,758,36 lb="Code" tab
+        image #waves:code:header:chevron @313,278,14,14 deco
+        text @335,277,712,16 t="Code"
+       generic #waves:code:wrap @301,303,758,0
+     generic #marble @280,348,800,172
+      generic @301,369,758,22
+       heading @301,369,758,22 t="Marble"
+      generic @301,403,758,48
+       generic @301,403,758,48
+        image @301,403,48,48 lb="Ada Lovelace"
+         generic @319.91,406.77,35.73,35.73
+         generic @309.75,419.65,39.53,39.53
+         generic @292.69,409.24,42.2,42.2
+         generic @310.56,390.35,39.11,39.11
+        image @365,403,48,48 lb="Grace Hopper"
+         generic @383.04,404.68,43.63,43.63
+         generic @372.62,419.67,44.78,44.78
+         generic @347.73,398.02,48.86,48.86
+         generic @368.03,386.25,47.87,47.87
+        image @429,403,48,48 lb="Alan Turing"
+         generic @448.38,412.97,36.19,36.19
+         generic @434.66,415.97,45.73,45.73
+         generic @411.59,405.6,46.68,46.68
+         generic @429.96,383.54,49.43,49.43
+        image @493,403,48,48 lb="Katherine Johnson"
+         generic @508.14,402.7,38.54,38.54
+         generic @504.48,425.19,33.52,33.52
+         generic @490.75,409.92,33.32,33.32
+         generic @503.32,395.11,38.93,38.93
+        image @557,403,48,48 lb="Linus"
+         generic @573.23,403.11,38.02,38.02
+         generic @559.34,418.86,41.01,41.01
+         generic @541.1,402.35,43.06,43.06
+         generic @562.39,392.06,43.05,43.05
+        image @621,403,48,48 lb="Margaret Hamilton"
+         generic @639.01,407.19,40.76,40.76
+         generic @619.76,419.34,41.94,41.94
+         generic @607.03,403.38,46.87,46.87
+         generic @622.42,391.64,44.9,44.9
+        image @685,403,48,48 lb="Barbara Liskov"
+         generic @700.83,410.11,38.42,38.42
+         generic @680.64,418.81,44.08,44.08
+         generic @670.88,396.6,47.37,47.37
+         generic @695.01,387.74,45.67,45.67
+        image @749,403,48,48 lb="Donald"
+         generic @764.25,412.53,35.95,35.95
+         generic @743.6,421.49,44.03,44.03
+         generic @734.32,402.89,49.63,49.63
+         generic @752.46,393.02,47.49,47.49
+        image @813,403,48,48 lb="Radia Perlman"
+         generic @828.34,398.11,46.96,46.96
+         generic @811.5,416.39,40.85,40.85
+         generic @803.61,406.77,34.76,34.76
+         generic @818.04,393.04,44.43,44.43
+        image @877,403,48,48 lb="Ken"
+         generic @894.01,405.34,46.93,46.93
+         generic @883.66,422.21,42.76,42.76
+         generic @867.53,403.01,40.72,40.72
+         generic @883.38,397.01,40.03,40.03
+        image @941,403,48,48 lb="Frances Allen"
+         generic @955.88,413.67,35.97,35.97
+         generic @936.83,416.41,45.82,45.82
+         generic @932.73,406.23,46.57,46.57
+         generic @942.27,398.71,38.36,38.36
+        image @1005,403,48,48 lb="Edsger"
+         generic @1021.32,403.47,38.41,38.41
+         generic @1006.16,416.76,44.98,44.98
+         generic @991.19,408.16,47.92,47.92
+         generic @1015.7,389.71,43.17,43.17
+      generic #marble:code @301,463,758,36
+       button #marble:code:header @301,463,758,36 lb="Code" tab
+        image #marble:code:header:chevron @313,474,14,14 deco
+        text @335,473,712,16 t="Code"
+       generic #marble:code:wrap @301,499,758,0
+     generic #faces @280,544,800,172
+      generic @301,565,758,22
+       heading @301,565,758,22 t="Faces"
+      generic @301,599,758,48
+       generic @301,599,758,48
+        image @301,599,48,48 lb="Ada Lovelace"
+         image @301,599,48,48 deco trim_end=1 trim_start=0
+         image @301,599,48,48 deco trim_end=1 trim_start=0
+         image @301,599,48,48 deco trim_end=1 trim_start=0
+         image @301,599,48,48 deco trim_end=1 trim_start=0
+         image @301,599,48,48 deco trim_end=1 trim_start=0
+         image @301,599,48,48 deco trim_end=1 trim_start=0
+         image @301,599,48,48 deco trim_end=1 trim_start=0
+         image @301,599,48,48 deco trim_end=1 trim_start=0
+         image @301,599,48,48 deco trim_end=1 trim_start=0
+        image @365,599,48,48 lb="Grace Hopper"
+         image @365,599,48,48 deco trim_end=1 trim_start=0
+         image @365,599,48,48 deco trim_end=1 trim_start=0
+         image @365,599,48,48 deco trim_end=1 trim_start=0
+         image @365,599,48,48 deco trim_end=1 trim_start=0
+         image @365,599,48,48 deco trim_end=1 trim_start=0
+         image @365,599,48,48 deco trim_end=1 trim_start=0
+        image @429,599,48,48 lb="Alan Turing"
+         image @429,599,48,48 deco trim_end=1 trim_start=0
+         image @429,599,48,48 deco trim_end=1 trim_start=0
+         image @429,599,48,48 deco trim_end=1 trim_start=0
+         image @429,599,48,48 deco trim_end=1 trim_start=0
+         image @429,599,48,48 deco trim_end=1 trim_start=0
+         image @429,599,48,48 deco trim_end=1 trim_start=0
+        image @493,599,48,48 lb="Katherine Johnson"
+         image @493,599,48,48 deco trim_end=1 trim_start=0
+         image @493,599,48,48 deco trim_end=1 trim_start=0
+         image @493,599,48,48 deco trim_end=1 trim_start=0
+         image @493,599,48,48 deco trim_end=1 trim_start=0
+         image @493,599,48,48 deco trim_end=1 trim_start=0
+         image @493,599,48,48 deco trim_end=1 trim_start=0
+        image @557,599,48,48 lb="Linus"
+         image @557,599,48,48 deco trim_end=1 trim_start=0
+         image @557,599,48,48 deco trim_end=1 trim_start=0
+         image @557,599,48,48 deco trim_end=1 trim_start=0
+         image @557,599,48,48 deco trim_end=1 trim_start=0
+         image @557,599,48,48 deco trim_end=1 trim_start=0
+         image @557,599,48,48 deco trim_end=1 trim_start=0
+        image @621,599,48,48 lb="Margaret Hamilton"
+         image @621,599,48,48 deco trim_end=1 trim_start=0
+         image @621,599,48,48 deco trim_end=1 trim_start=0
+         image @621,599,48,48 deco trim_end=1 trim_start=0
+         image @621,599,48,48 deco trim_end=1 trim_start=0
+         image @621,599,48,48 deco trim_end=1 trim_start=0
+         image @621,599,48,48 deco trim_end=1 trim_start=0
+        image @685,599,48,48 lb="Barbara Liskov"
+         image @685,599,48,48 deco trim_end=1 trim_start=0
+         image @685,599,48,48 deco trim_end=1 trim_start=0
+         image @685,599,48,48 deco trim_end=1 trim_start=0
+         image @685,599,48,48 deco trim_end=1 trim_start=0
+         image @685,599,48,48 deco trim_end=1 trim_start=0
+         image @685,599,48,48 deco trim_end=1 trim_start=0
+         image @685,599,48,48 deco trim_end=1 trim_start=0
+         image @685,599,48,48 deco trim_end=1 trim_start=0
+         image @685,599,48,48 deco trim_end=1 trim_start=0
+        image @749,599,48,48 lb="Donald"
+         image @749,599,48,48 deco trim_end=1 trim_start=0
+         image @749,599,48,48 deco trim_end=1 trim_start=0
+         image @749,599,48,48 deco trim_end=1 trim_start=0
+         image @749,599,48,48 deco trim_end=1 trim_start=0
+         image @749,599,48,48 deco trim_end=1 trim_start=0
+         image @749,599,48,48 deco trim_end=1 trim_start=0
+        image @813,599,48,48 lb="Radia Perlman"
+         image @813,599,48,48 deco trim_end=1 trim_start=0
+         image @813,599,48,48 deco trim_end=1 trim_start=0
+         image @813,599,48,48 deco trim_end=1 trim_start=0
+         image @813,599,48,48 deco trim_end=1 trim_start=0
+         image @813,599,48,48 deco trim_end=1 trim_start=0
+        image @877,599,48,48 lb="Ken"
+         image @877,599,48,48 deco trim_end=1 trim_start=0
+         image @877,599,48,48 deco trim_end=1 trim_start=0
+         image @877,599,48,48 deco trim_end=1 trim_start=0
+         image @877,599,48,48 deco trim_end=1 trim_start=0
+         image @877,599,48,48 deco trim_end=1 trim_start=0
+        image @941,599,48,48 lb="Frances Allen"
+         image @941,599,48,48 deco trim_end=1 trim_start=0
+         image @941,599,48,48 deco trim_end=1 trim_start=0
+         image @941,599,48,48 deco trim_end=1 trim_start=0
+         image @941,599,48,48 deco trim_end=1 trim_start=0
+         image @941,599,48,48 deco trim_end=1 trim_start=0
+         image @941,599,48,48 deco trim_end=1 trim_start=0
+        image @1005,599,48,48 lb="Edsger"
+         image @1005,599,48,48 deco trim_end=1 trim_start=0
+         image @1005,599,48,48 deco trim_end=1 trim_start=0
+         image @1005,599,48,48 deco trim_end=1 trim_start=0
+         image @1005,599,48,48 deco trim_end=1 trim_start=0
+         image @1005,599,48,48 deco trim_end=1 trim_start=0
+      generic #faces:code @301,659,758,36
+       button #faces:code:header @301,659,758,36 lb="Code" tab
+        image #faces:code:header:chevron @313,670,14,14 deco
+        text @335,669,712,16 t="Code"
+       generic #faces:code:wrap @301,695,758,0
+     generic #shapes @280,740,800,140
+      generic @301,761,758,22
+       heading @301,761,758,22 t="Small, and square for things"
+      generic @301,795,758,64
+       generic @301,795,758,64
+        image @301,815,24,24 lb="Ada Lovelace"
+         image @301,815,24,24 deco trim_end=1 trim_start=0
+         image @301,815,24,24 deco trim_end=1 trim_start=0
+         image @301,815,24,24 deco trim_end=1 trim_start=0
+         image @301,815,24,24 deco trim_end=1 trim_start=0
+        image @341,795,64,64 lb="Weft project"
+         image @341,795,64,64 deco trim_end=1 trim_start=0
+         image @341,795,64,64 deco trim_end=1 trim_start=0
+         image @341,795,64,64 deco trim_end=1 trim_start=0
+         image @341,795,64,64 deco trim_end=1 trim_start=0
+        image @421,815,24,24 lb="Ada Lovelace"
+         image @421,815,24,24 deco trim_end=1 trim_start=0
+         image @421,815,24,24 deco trim_end=1 trim_start=0
+         image @421,815,24,24 deco trim_end=1 trim_start=0
+         image @421,815,24,24 deco trim_end=1 trim_start=0
+         image @421,815,24,24 deco trim_end=1 trim_start=0
+        image @461,795,64,64 lb="Weft project"
+         image @461,795,64,64 deco trim_end=1 trim_start=0
+         image @461,795,64,64 deco trim_end=1 trim_start=0
+         image @461,795,64,64 deco trim_end=1 trim_start=0
+         image @461,795,64,64 deco trim_end=1 trim_start=0
+         image @461,795,64,64 deco trim_end=1 trim_start=0
+        image @541,815,24,24 lb="Ada Lovelace"
+         image @541,815,24,24 deco trim_end=1 trim_start=0
+         image @541,815,24,24 deco trim_end=1 trim_start=0
+        image @581,795,64,64 lb="Weft project"
+         image @581,795,64,64 deco trim_end=1 trim_start=0
+         image @581,795,64,64 deco trim_end=1 trim_start=0
+        image @661,815,24,24 lb="Ada Lovelace"
+         image @661,815,24,24 deco trim_end=1 trim_start=0
+         image @661,815,24,24 deco trim_end=1 trim_start=0
+         image @661,815,24,24 deco trim_end=1 trim_start=0
+         image @661,815,24,24 deco trim_end=1 trim_start=0
+        image @701,795,64,64 lb="Weft project"
+         image @701,795,64,64 deco trim_end=1 trim_start=0
+         image @701,795,64,64 deco trim_end=1 trim_start=0
+         image @701,795,64,64 deco trim_end=1 trim_start=0
+         image @701,795,64,64 deco trim_end=1 trim_start=0
+        image @781,815,24,24 lb="Ada Lovelace"
+         generic @790.45,816.88,17.86,17.86
+         generic @785.37,823.33,19.77,19.77
+         generic @776.85,818.12,21.1,21.1
+         generic @785.78,808.67,19.56,19.56
+        image @821,795,64,64 lb="Weft project"
+         generic @849.59,813.57,45.83,45.83
+         generic @833.26,818.02,56.05,56.05
+         generic @808.41,791.1,51.95,51.95
+         generic @820.85,776.41,65.14,65.14
+        image @901,815,24,24 lb="Ada Lovelace"
+         image @901,815,24,24 deco trim_end=1 trim_start=0
+         image @901,815,24,24 deco trim_end=1 trim_start=0
+         image @901,815,24,24 deco trim_end=1 trim_start=0
+         image @901,815,24,24 deco trim_end=1 trim_start=0
+         image @901,815,24,24 deco trim_end=1 trim_start=0
+         image @901,815,24,24 deco trim_end=1 trim_start=0
+         image @901,815,24,24 deco trim_end=1 trim_start=0
+         image @901,815,24,24 deco trim_end=1 trim_start=0
+         image @901,815,24,24 deco trim_end=1 trim_start=0
+        image @941,795,64,64 lb="Weft project"
+         image @941,795,64,64 deco trim_end=1 trim_start=0
+         image @941,795,64,64 deco trim_end=1 trim_start=0
+         image @941,795,64,64 deco trim_end=1 trim_start=0
+         image @941,795,64,64 deco trim_end=1 trim_start=0
+         image @941,795,64,64 deco trim_end=1 trim_start=0
+         image @941,795,64,64 deco trim_end=1 trim_start=0
+         image @941,795,64,64 deco trim_end=1 trim_start=0
+         image @941,795,64,64 deco trim_end=1 trim_start=0
+         image @941,795,64,64 deco trim_end=1 trim_start=0

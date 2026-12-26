@@ -1,0 +1,63 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Page sections / StepsBlock"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,478 hov
+    generic #page-steps-block @20,68,420,462
+     generic @20,68,420,92
+      heading @20,68,420,34 t="StepsBlock"
+      text @20,110,420,22 t="How it works, in numbered steps."
+      generic @20,140,420,20
+       generic @20,140,91.9,20
+        text @29,143,73.9,14 t="Page sections"
+       text @119.9,142,104.82,16 t="weft_kit::StepsBlock"
+     generic #sf-how @20,184,420,346
+      generic @41,205,378,42
+       heading @41,205,378,22 t="How it works"
+       text @41,229,378,18 t="Numbered steps across, or down when narrow."
+      generic @41,259,378,202
+       region #how @41,259,378,202 lb="Up and running in three steps"
+        heading @41,259,378,26 t="Up and running in three steps"
+        list @41,309,378,152
+         listitem @41,309,378,56 lb="1. Create a space Name it and pick who it is for."
+          generic @41,309,32,56
+           generic @41,309,32,32
+            text @52.79,317,8.41,16 t="1"
+           generic @56.5,345,1,20
+          generic @85,309,334,56
+           text @85,309,334,18 t="Create a space"
+           text @85,331,334,18 t="Name it and pick who it is for."
+         listitem @41,365,378,56 lb="2. Bring your work Import a sheet or start from a template."
+          generic @41,365,32,56
+           generic @41,365,32,32
+            text @52.79,373,8.41,16 t="2"
+           generic @56.5,401,1,20
+          generic @85,365,334,56
+           text @85,365,334,18 t="Bring your work"
+           text @85,387,334,18 t="Import a sheet or start from a template."
+         listitem @41,421,378,40 lb="3. Invite the team Everyone sees the same page at once."
+          generic @41,421,32,40
+           generic @41,421,32,32
+            text @52.79,429,8.41,16 t="3"
+          generic @85,421,334,40
+           text @85,421,334,18 t="Invite the team"
+           text @85,443,334,18 t="Everyone sees the same page at once."
+      generic #sf-how:code @41,473,378,36
+       button #sf-how:code:header @41,473,378,36 lb="Code" tab
+        image #sf-how:code:header:chevron @53,484,14,14 deco
+        text @75,483,332,16 t="Code"
+       generic #sf-how:code:wrap @41,509,378,0
