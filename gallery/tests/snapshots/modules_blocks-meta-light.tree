@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1210
    navigation #nav @21,133,230,1956 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -213,9 +213,9 @@ generic @0,0,1100,900
       generic @301,259,758,164
        generic @301,259,758,164
         generic #meta-title @301,259,758,36
-         textbox #meta-title:input @313,260,734,34 lb="Title" v="Quarterly plan" ph="" sel=[14,14] caret=14 tab sc=0,0,0,0 end
+         textbox #meta-title:input @310,260,740,34 lb="Title" v="Quarterly plan" ph="" sel=[14,14] caret=14 tab sc=0,0,0,0 end
         generic #meta-badge @301,307,758,36
-         textbox #meta-badge:input @313,308,734,34 lb="Dock badge" v="3" ph="" sel=[1,1] caret=1 tab sc=0,0,0,0 end
+         textbox #meta-badge:input @310,308,740,34 lb="Dock badge" v="3" ph="" sel=[1,1] caret=1 tab sc=0,0,0,0 end
         switch #meta-edited @301,355,758,20 lb="Unsaved changes" ck=false tab
          generic @301,355,36,20
           generic #meta-edited:pre @304,365,0,0

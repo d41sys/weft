@@ -6,8 +6,8 @@ generic @0,0,1100,900 hov
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,974
    navigation #nav @21,133,230,1720 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -182,8 +182,8 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,593
-    generic #page-steps @280,68,800,577
+   generic @272,60,816,589
+    generic #page-steps @280,68,800,573
      generic @280,68,800,92
       heading @280,68,800,34 t="Steps"
       text @280,110,800,22 t="The steps of a wizard in a row, done, current and upcoming, joined by a track that fills."
@@ -191,93 +191,93 @@ generic @0,0,1100,900 hov
        generic @280,140,74.33,20
         text @289,143,56.33,14 t="Navigation"
        text @362.33,142,76.04,16 t="weft_kit::Steps"
-     generic #steps-basic @280,184,800,269
+     generic #steps-basic @280,184,800,265
       generic @301,205,758,60
        heading @301,205,758,22 t="A wizard"
        text @301,229,758,36 t="Press Next: the track fills to the next step, the done step's ring fills as its check draws in, and the halo slides on. Done steps can be revisited."
-      generic @301,277,758,77
-       generic @301,277,758,77
-        group #steps-signup @301,277,758,33 lb="Progress steps"
-         button #steps-signup:st0 @301,277,144.08,33 lb="Account" tab
-          generic #steps-signup:dot0 @305,281.5,24,24
-           generic @301.5,278,31,31
-           image #steps-signup:check0 @310,286.5,14,14 deco trim_end=0 trim_start=0
-           text #steps-signup:num0 @314.67,286.5,4.65,14 t="1"
-          generic @337,279,104.08,29
-           text #steps-signup:title0 @337,279,104.08,14 t="Account"
-           text @337,294,104.08,14 t="Email and password"
-         generic @453.08,292.5,84.56,2
-          generic #steps-signup:line0 @453.08,292.5,0,2
-         button #steps-signup:st1 @545.63,277,106.69,33 lb="Team" tab
-          generic #steps-signup:dot1 @549.63,281.5,24,24
-           image #steps-signup:check1 @554.63,286.5,14,14 deco trim_end=0 trim_start=0
-           text #steps-signup:num1 @558.25,286.5,6.78,14 t="2"
-          generic @581.63,279,66.69,29
-           text #steps-signup:title1 @581.63,279,66.69,14 t="Team"
-           text @581.63,294,66.69,14 t="Invite people"
-         generic @660.33,292.5,84.56,2
-          generic #steps-signup:line1 @660.33,292.5,0,2
-         button #steps-signup:st2 @752.89,277,96.45,33 lb="Plan" tab
-          generic #steps-signup:dot2 @756.89,281.5,24,24
-           image #steps-signup:check2 @761.89,286.5,14,14 deco trim_end=0 trim_start=0
-           text #steps-signup:num2 @765.44,286.5,6.9,14 t="3"
-          generic @788.89,279,56.45,29
-           text #steps-signup:title2 @788.89,279,56.45,14 t="Plan"
-           text @788.89,294,56.45,14 t="Pick a plan"
-         generic @857.34,292.5,84.56,2
-          generic #steps-signup:line2 @857.34,292.5,0,2
-         button #steps-signup:st3 @949.9,277,109.1,33 lb="Done" tab
-          generic #steps-signup:dot3 @953.9,281.5,24,24
-           image #steps-signup:check3 @958.9,286.5,14,14 deco trim_end=0 trim_start=0
-           text #steps-signup:num3 @962.29,286.5,7.22,14 t="4"
-          generic @985.9,279,69.1,29
-           text #steps-signup:title3 @985.9,279,69.1,14 t="Done"
-           text @985.9,294,69.1,14 t="Start building"
-        generic @301,322,758,32
-         button #steps-back @301,322,54.69,32 lb="Back" dis
-          text @313,330,30.69,16 t="Back" dis
-         button #steps-next @363.69,322,53.08,32 lb="Next" tab
-          text @375.69,330,29.08,16 t="Next"
-         text #steps-note @424.78,329,123.91,18 t="Step 1 of 4: Account"
-      generic @301,366,758,18
-       generic @301,366,758,18
-        text @301,366,7.31,18 t="•"
-        text @316.31,366,742.69,18 t="Each step is keyed <key>:st<n>; without on_select the steps only show progress."
-      generic #steps-basic:code @301,396,758,36
-       button #steps-basic:code:header @301,396,758,36 lb="Code" tab
-        image #steps-basic:code:header:chevron @313,407,14,14 deco
-        text @335,406,712,16 t="Code"
-       generic #steps-basic:code:wrap @301,432,758,0
-     generic #steps-static @280,477,800,168
-      generic @301,498,758,22
-       heading @301,498,758,22 t="Progress only"
-      generic @301,532,758,44
-       generic @301,532,758,44
-        text @301,532,758,16 t="Steps<()> with no handler"
-        group #steps-deploy @301,552,758,24 lb="Progress steps"
-         generic @301,552,58.18,24
-          generic #steps-deploy:dot0 @301,552,24,24
-           image #steps-deploy:check0 @306,557,14,14 deco trim_end=1 trim_start=0
-          generic @333,557,26.18,14
-           text #steps-deploy:title0 @333,557,26.18,14 t="Build"
-         generic @367.18,563,272.32,2
-          generic #steps-deploy:line0 @367.18,563,272.32,2
-         generic @647.5,552,54.45,24
-          generic #steps-deploy:dot1 @647.5,552,24,24
-           image #steps-deploy:check1 @652.5,557,14,14 deco trim_end=1 trim_start=0
-          generic @679.5,557,22.45,14
-           text #steps-deploy:title1 @679.5,557,22.45,14 t="Test"
-         generic @709.95,563,272.32,2
-          generic #steps-deploy:line1 @709.95,563,272.32,2
-         generic @990.27,552,68.73,24
-          generic #steps-deploy:dot2 @990.27,552,24,24
-           generic @986.77,548.5,31,31
-           image #steps-deploy:check2 @995.27,557,14,14 deco trim_end=0 trim_start=0
-           text #steps-deploy:num2 @998.77,557,7,14 t="3"
-          generic @1022.27,557,36.73,14
-           text #steps-deploy:title2 @1022.27,557,36.73,14 t="Deploy"
-      generic #steps-static:code @301,588,758,36
-       button #steps-static:code:header @301,588,758,36 lb="Code" tab
-        image #steps-static:code:header:chevron @313,599,14,14 deco
-        text @335,598,712,16 t="Code"
-       generic #steps-static:code:wrap @301,624,758,0
+      generic @301,277,758,73
+       generic @301,277,758,73
+        group #steps-signup @301,277,758,29 lb="Progress steps"
+         button #steps-signup:st0 @301,277,136.08,29 lb="Account" tab
+          generic #steps-signup:dot0 @301,279.5,24,24
+           generic @297.5,276,31,31
+           image #steps-signup:check0 @306,284.5,14,14 deco trim_end=0 trim_start=0
+           text #steps-signup:num0 @310.67,284.5,4.65,14 t="1"
+          generic @333,277,104.08,29
+           text #steps-signup:title0 @333,277,104.08,14 t="Account"
+           text @333,292,104.08,14 t="Email and password"
+         generic @445.08,290.5,95.23,2
+          generic #steps-signup:line0 @445.08,290.5,0,2
+         button #steps-signup:st1 @548.3,277,98.69,29 lb="Team" tab
+          generic #steps-signup:dot1 @548.3,279.5,24,24
+           image #steps-signup:check1 @553.3,284.5,14,14 deco trim_end=0 trim_start=0
+           text #steps-signup:num1 @556.91,284.5,6.78,14 t="2"
+          generic @580.3,277,66.69,29
+           text #steps-signup:title1 @580.3,277,66.69,14 t="Team"
+           text @580.3,292,66.69,14 t="Invite people"
+         generic @654.99,290.5,95.23,2
+          generic #steps-signup:line1 @654.99,290.5,0,2
+         button #steps-signup:st2 @758.22,277,88.45,29 lb="Plan" tab
+          generic #steps-signup:dot2 @758.22,279.5,24,24
+           image #steps-signup:check2 @763.22,284.5,14,14 deco trim_end=0 trim_start=0
+           text #steps-signup:num2 @766.77,284.5,6.9,14 t="3"
+          generic @790.22,277,56.45,29
+           text #steps-signup:title2 @790.22,277,56.45,14 t="Plan"
+           text @790.22,292,56.45,14 t="Pick a plan"
+         generic @854.67,290.5,95.23,2
+          generic #steps-signup:line2 @854.67,290.5,0,2
+         button #steps-signup:st3 @957.9,277,101.1,29 lb="Done" tab
+          generic #steps-signup:dot3 @957.9,279.5,24,24
+           image #steps-signup:check3 @962.9,284.5,14,14 deco trim_end=0 trim_start=0
+           text #steps-signup:num3 @966.29,284.5,7.22,14 t="4"
+          generic @989.9,277,69.1,29
+           text #steps-signup:title3 @989.9,277,69.1,14 t="Done"
+           text @989.9,292,69.1,14 t="Start building"
+        generic @301,318,758,32
+         button #steps-back @301,318,54.69,32 lb="Back" dis
+          text @313,326,30.69,16 t="Back" dis
+         button #steps-next @363.69,318,53.08,32 lb="Next" tab
+          text @375.69,326,29.08,16 t="Next"
+         text #steps-note @424.78,325,123.91,18 t="Step 1 of 4: Account"
+      generic @301,362,758,18
+       generic @301,362,758,18
+        text @301,362,7.31,18 t="•"
+        text @316.31,362,742.69,18 t="Each step is keyed <key>:st<n>; without on_select the steps only show progress."
+      generic #steps-basic:code @301,392,758,36
+       button #steps-basic:code:header @301,392,758,36 lb="Code" tab
+        image #steps-basic:code:header:chevron @313,403,14,14 deco
+        text @335,402,712,16 t="Code"
+       generic #steps-basic:code:wrap @301,428,758,0
+     generic #steps-static @280,473,800,168
+      generic @301,494,758,22
+       heading @301,494,758,22 t="Progress only"
+      generic @301,528,758,44
+       generic @301,528,758,44
+        text @301,528,758,16 t="Steps<()> with no handler"
+        group #steps-deploy @301,548,758,24 lb="Progress steps"
+         generic @301,548,58.18,24
+          generic #steps-deploy:dot0 @301,548,24,24
+           image #steps-deploy:check0 @306,553,14,14 deco trim_end=1 trim_start=0
+          generic @333,553,26.18,14
+           text #steps-deploy:title0 @333,553,26.18,14 t="Build"
+         generic @367.18,559,272.32,2
+          generic #steps-deploy:line0 @367.18,559,272.32,2
+         generic @647.5,548,54.45,24
+          generic #steps-deploy:dot1 @647.5,548,24,24
+           image #steps-deploy:check1 @652.5,553,14,14 deco trim_end=1 trim_start=0
+          generic @679.5,553,22.45,14
+           text #steps-deploy:title1 @679.5,553,22.45,14 t="Test"
+         generic @709.95,559,272.32,2
+          generic #steps-deploy:line1 @709.95,559,272.32,2
+         generic @990.27,548,68.73,24
+          generic #steps-deploy:dot2 @990.27,548,24,24
+           generic @986.77,544.5,31,31
+           image #steps-deploy:check2 @995.27,553,14,14 deco trim_end=0 trim_start=0
+           text #steps-deploy:num2 @998.77,553,7,14 t="3"
+          generic @1022.27,553,36.73,14
+           text #steps-deploy:title2 @1022.27,553,36.73,14 t="Deploy"
+      generic #steps-static:code @301,584,758,36
+       button #steps-static:code:header @301,584,758,36 lb="Code" tab
+        image #steps-static:code:header:chevron @313,595,14,14 deco
+        text @335,594,712,16 t="Code"
+       generic #steps-static:code:wrap @301,620,758,0

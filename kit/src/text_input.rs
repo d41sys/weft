@@ -230,6 +230,10 @@ impl<S: 'static> TextInput<S> {
             shell = shell.addon(tr);
         }
 
+        if self.read_only {
+            // Drawn as text, at the edge of its box.
+            shell = shell.text_inset(0.0);
+        }
         if self.read_only && self.password && !self.revealed {
             // Drawn dots, on the middle of the line where a font's bullet would sit low.
             let dots = mask_dots(t, self.value.chars().count(), 5.0, c.text_strong);
@@ -434,7 +438,6 @@ impl<S: 'static> Textarea<S> {
             .focused(focused)
             .invalid(invalid)
             .disabled(self.disabled)
-            .pad_x(t.spacing.s3, t.spacing.s3)
             .child(area)
             .build(cx)
             .w_full();

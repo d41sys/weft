@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1280
    navigation #nav @21,133,230,2026 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -221,7 +221,7 @@ generic @0,0,1100,900
            text #subject-row:label @301,259,47.32,16 t="Subject"
           generic @301,279,420,36
            generic #subject @301,279,420,36 lb="Subject"
-            textbox #subject:input @313,280,396,34 lb="Subject" v="Hello {first_name}, meet @Minh Tran" ph="Type @ for people, { for variables" sel=[35,35] caret=35 foc tab sc=0,0,0,0 end marks=[{"from":6,"kind":"variable","name":"first_name","payload":"first_name","to":18},{"from":25,"kind":"mention","name":"Minh Tran","payload":"minh tran","to":35}]
+            textbox #subject:input @310,280,402,34 lb="Subject" v="Hello {first_name}, meet @Minh Tran" ph="Type @ for people, { for variables" sel=[35,35] caret=35 foc tab sc=0,0,0,0 end marks=[{"from":6,"kind":"variable","name":"first_name","payload":"first_name","to":18},{"from":25,"kind":"mention","name":"Minh Tran","payload":"minh tran","to":35}]
            generic #subject-row:note @301,315,420,0
         text #token-input-note @301,327,758,18 t="Preview:"
         text #subject-preview @301,357,758,18 t="Hello Linh, meet @Minh Tran"

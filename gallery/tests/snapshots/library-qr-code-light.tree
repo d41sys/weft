@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1246
    navigation #nav @21,133,230,1992 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -214,7 +214,7 @@ generic @0,0,1100,900
       generic @301,259,758,314
        generic @301,259,758,314
         generic #qr-value @301,259,320,36
-         textbox #qr-value:input @313,260,296,34 lb="Link" v="https://example.org/tickets/4821" ph="" sel=[32,32] caret=32 tab sc=0,0,0,0 end
+         textbox #qr-value:input @310,260,302,34 lb="Link" v="https://example.org/tickets/4821" ph="" sel=[32,32] caret=32 tab sc=0,0,0,0 end
         generic @301,307,195.67,36
          group #qr-level @301,307,195.67,36 lb="Error correction"
           button #qr-level:L @305,311,39.43,28 lb="L" ck=false tab

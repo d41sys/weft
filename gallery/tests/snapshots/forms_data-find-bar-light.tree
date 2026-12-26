@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1280
    navigation #nav @21,133,230,2026 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -221,8 +221,8 @@ generic @0,0,1100,900
          generic @344,268,706,70
           generic @344,268,706,32
            generic @344,268,530,32
-            generic @354,269,425.49,30
-             textbox #find-bar-editor:find @354,269,425.49,30 lb="Find" v="total" ph="Find…" sel=[5,5] caret=5 tab sc=0,0,0,0 end
+            generic @351,269,428.49,30
+             textbox #find-bar-editor:find @351,269,428.49,30 lb="Find" v="total" ph="Find…" sel=[5,5] caret=5 tab sc=0,0,0,0 end
             generic @781.49,272,88.51,24
              button #find-bar-editor:case @781.49,272,29.94,24 lb="Match case" ck=false tab
               text @789.49,277.5,13.94,13 t="Aa"
@@ -240,7 +240,7 @@ generic @0,0,1100,900
           generic #find-bar-editor:rep-row:wrap @344,300,706,38
            generic #find-bar-editor:rep-row:body @344,300,706,38
             generic @344,306,596.77,32
-             textbox #find-bar-editor:replace @354,307,576.77,30 lb="Replace" v="" ph="Replace…" tab sc=0,0,0,0 end
+             textbox #find-bar-editor:replace @351,307,582.77,30 lb="Replace" v="" ph="Replace…" tab sc=0,0,0,0 end
             button #find-bar-editor:rep-one @946.77,308,65.45,28 lb="Replace" tab
              text @954.77,314,49.45,16 t="Replace"
             button #find-bar-editor:rep-all @1018.21,308,31.79,28 lb="All" tab

@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,2026
    navigation #nav @21,133,230,2772 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -265,7 +265,7 @@ generic @0,0,1100,900
           generic #promo-field:face:field @301,259,243.68,32
            generic #promo-field:line @301.01,259,243.68,32
             generic #promo-field:field @301.01,259,176,32
-             textbox #promo-field:field:input @311.01,260,156,30 lb="Promo code" v="nope" ph="Promo code" sel=[4,4] caret=4 tab sc=0,0,0,0 end
+             textbox #promo-field:field:input @308.01,260,162,30 lb="Promo code" v="nope" ph="Promo code" sel=[4,4] caret=4 tab sc=0,0,0,0 end
             button #promo-field:apply @485.01,259,59.68,32 lb="Apply" tab
              generic @497.01,266,35.68,18
               generic #promo-field:apply:face:0 @497.01,266,35.68,18

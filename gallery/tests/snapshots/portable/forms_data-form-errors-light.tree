@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1280
    navigation #nav @21,133,230,2026 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -236,7 +236,7 @@ generic @0,0,1100,900
               generic @341.4,398.5,5,5
              generic @301,413,367,56
               generic #form-name @301,413,367,36 lb="Name"
-               textbox #form-name:input @313,415,343,32 lb="Name" v="" ph="" foc tab sc=0,0,0,0 end
+               textbox #form-name:input @310,415,349,32 lb="Name" v="" ph="" foc tab sc=0,0,0,0 end
               generic #form-name:input:field:note @301,449,367,20
                alert #form-name:input:field:error @301,453,367,16 t="Enter your name."
            generic @692,393,367,76
@@ -246,7 +246,7 @@ generic @0,0,1100,900
               generic @729.32,398.5,5,5
              generic @692,413,367,56
               generic #form-email @692,413,367,36 lb="Email"
-               textbox #form-email:input @704,414,343,34 lb="Email" v="" ph="you@example.com" tab sc=0,0,0,0 end
+               textbox #form-email:input @701,414,349,34 lb="Email" v="" ph="you@example.com" tab sc=0,0,0,0 end
               generic #form-email:input:field:note @692,449,367,20
                alert #form-email:input:field:error @692,453,367,16 t="Enter an email address with an @."
          generic @301,493,758,36

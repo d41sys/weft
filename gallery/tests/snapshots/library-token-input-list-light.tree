@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1280
    navigation #nav @21,133,230,2026 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -221,7 +221,7 @@ generic @0,0,1100,900
            text #subject-row:label @301,259,47.32,16 t="Subject"
           generic @301,279,420,36
            generic #subject @301,279,420,36 lb="Subject"
-            textbox #subject:input @313,280,396,34 lb="Subject" v="Hello {fi" ph="Type @ for people, { for variables" sel=[9,9] caret=9 foc tab sc=0,0,0,0 end
+            textbox #subject:input @310,280,402,34 lb="Subject" v="Hello {fi" ph="Type @ for people, { for variables" sel=[9,9] caret=9 foc tab sc=0,0,0,0 end
            generic #subject-row:note @301,315,420,0
         text #token-input-note @301,327,758,18 t="Preview:"
         text #subject-preview @301,357,758,18 t="Hello {fi"
@@ -230,9 +230,9 @@ generic @0,0,1100,900
         image #token-template:code:header:chevron @313,398,14,14 deco
         text @335,397,712,16 t="Code"
        generic #token-template:code:wrap @301,423,758,0
- listbox #subject:input:suggest:popup @359.19,308.5,302,40 lb="Suggestions" ovl side="bottom"
-  generic @363.19,312.5,294,32 sc=0,0,0,0 end
-   list #subject:input:suggest @363.19,312.5,294,32 ls=1,0,0
-    option #subject:input:suggest:0 @363.19,312.5,294,32 lb="first_name, Variable" i=0
-     text @373.19,320.5,207.74,16 lb="first_name" t="first_name"
-     text @604.93,322,42.26,13 t="Variable"
+ listbox #subject:input:suggest:popup @356.19,308.5,302,40 lb="Suggestions" ovl side="bottom"
+  generic @360.19,312.5,294,32 sc=0,0,0,0 end
+   list #subject:input:suggest @360.19,312.5,294,32 ls=1,0,0
+    option #subject:input:suggest:0 @360.19,312.5,294,32 lb="first_name, Variable" i=0
+     text @370.19,320.5,207.74,16 lb="first_name" t="first_name"
+     text @601.93,322,42.26,13 t="Variable"

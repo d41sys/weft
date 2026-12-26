@@ -6,8 +6,8 @@ generic @0,0,1100,1500
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,1346 sc=0,0,0,2036
    navigation #nav @21,133,230,3382 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -297,7 +297,7 @@ generic @0,0,1100,1500
       generic @301,239,758,986
        generic @301,239,758,986
         generic #iso-search @301,239,240,36
-         textbox #iso-search:input @313,240,216,34 lb="Search scenes" v="" ph="Search scenes" tab sc=0,0,0,0 end
+         textbox #iso-search:input @310,240,222,34 lb="Search scenes" v="" ph="Search scenes" tab sc=0,0,0,0 end
         generic #iso-wall @301,287,758,908
          button #iso-ServerRack @301,287,196,224 lb="server rack" tab
           generic #picture-0 @311,299,176,176

@@ -39,8 +39,8 @@ generic @0,0,460,1100 hov
           generic #invite:email @66,348,328,36
            generic #invite:email:leading @70,352,28,28
             image @77,359,14,14 deco
-           generic #invite:email:body @100,349,282,34
-            textbox #invite:email:input @100,349,282,34 lb="Email" v="" ph="name@example.org" tab sc=0,0,0,0 end
+           generic #invite:email:body @100,349,285,34
+            textbox #invite:email:input @100,349,285,34 lb="Email" v="" ph="name@example.org" tab sc=0,0,0,0 end
          generic @66,400,328,36
           radiogroup #invite:role @66,400,171,36 lb="Role"
            radio #invite:role:0 @70,404,81,28 lb="Member" ck tab

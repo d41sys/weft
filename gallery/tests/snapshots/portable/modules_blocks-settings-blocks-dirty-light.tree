@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1142
    navigation #nav @21,133,230,1888 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -219,7 +219,7 @@ generic @0,0,1100,900
              generic @318,325,468,16
               text @318,325,468,16 t="Name"
              generic #settings-name @802,315,240,36
-              textbox #settings-name:input @814,316,216,34 lb="Name" v="Ada Lovelace" ph="" sel=[12,12] caret=12 tab sc=0,0,0,0 end
+              textbox #settings-name:input @811,316,222,34 lb="Name" v="Ada Lovelace" ph="" sel=[12,12] caret=12 tab sc=0,0,0,0 end
             generic @302,363,756,1
             generic @302,364,756,56
              generic @318,376,672,32

@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1280
    navigation #nav @21,133,230,2026 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -216,8 +216,8 @@ generic @0,0,1100,900
       generic @301,259,758,66
        generic @301,259,758,66
         group #number-input-qty @301,259,200,36 lb="Quantity"
-         generic #number-input-qty:body @313,260,123,34
-          textbox #number-input-qty:field @313,260,123,34 lb="Quantity" v="10.0" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
+         generic #number-input-qty:body @310,260,126,34
+          textbox #number-input-qty:field @310,260,126,34 lb="Quantity" v="10.0" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
          generic @438,263,59,28
           button #number-input-qty:dec @438,263,28,28 lb="Fewer" tab
            image @445,270,14,14 deco
@@ -244,8 +244,8 @@ generic @0,0,1100,900
           text @312,534.5,10.88,13 t="W"
         generic @332.88,524,1,34
         generic @333.88,524,166.12,34
-         textbox #number-input-width:field @344.88,524,127.78,34 lb="Width" v="240" sel=[3,3] caret=3 tab sc=0,0,0,0 end
-         text @476.66,534.5,12.34,13 t="px"
+         textbox #number-input-width:field @341.88,524,133.78,34 lb="Width" v="240" sel=[3,3] caret=3 tab sc=0,0,0,0 end
+         text @479.66,534.5,12.34,13 t="px"
       generic @301,571,758,18
        generic @301,571,758,18
         text @301,571,6.06,18 t="•"
@@ -261,17 +261,17 @@ generic @0,0,1100,900
       generic @301,737,758,36
        generic @301,737,758,36
         group #number-input-small @301,739,160,32 lb="Small"
-         generic #number-input-small:body @311,740,93,30
-          textbox #number-input-small:field @311,740,93,30 lb="Small" v="4" sel=[1,1] caret=1 tab sc=0,0,0,0 end
+         generic #number-input-small:body @308,740,96,30
+          textbox #number-input-small:field @308,740,96,30 lb="Small" v="4" sel=[1,1] caret=1 tab sc=0,0,0,0 end
          generic @406,743,51,24
           button #number-input-small:dec @406,743,24,24 lb="Less" tab
            image @411,748,14,14 deco
           button #number-input-small:inc @433,743,24,24 lb="More" tab
            image @438,748,14,14 deco
         group #number-input-invalid @477,737,160,36 lb="Invalid"
-         textbox #number-input-invalid:field @489,738,136,34 lb="Invalid" v="42" sel=[2,2] caret=2 tab sc=0,0,0,0 end
+         textbox #number-input-invalid:field @486,738,142,34 lb="Invalid" v="42" sel=[2,2] caret=2 tab sc=0,0,0,0 end
         group #number-input-disabled @653,737,160,36 lb="Disabled" dis
-         textbox #number-input-disabled:field @665,738,136,34 lb="Disabled" v="7" sel=[1,1] caret=1 dis sc=0,0,0,0 end
+         textbox #number-input-disabled:field @662,738,142,34 lb="Disabled" v="7" sel=[1,1] caret=1 dis sc=0,0,0,0 end
       generic #number-input-states:code @301,785,758,36
        button #number-input-states:code:header @301,785,758,36 lb="Code" tab
         image #number-input-states:code:header:chevron @313,796,14,14 deco

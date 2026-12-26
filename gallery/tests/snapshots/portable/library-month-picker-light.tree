@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1042
    navigation #nav @21,133,230,1788 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -248,8 +248,8 @@ generic @0,0,1100,900
        generic @301,601,758,66
         generic #month-picker-popup @301,601,260,36
          button #month-picker-popup:trigger @301,601,260,36 lb="Billing months" tab
-          text @313,611.5,215,15 t="February 2026 – June 2026"
-          image @536,612.5,13,13 deco
+          text @310,611.5,221,15 t="February 2026 – June 2026"
+          image @539,612.5,13,13 deco
         text #month-picker-popup-readout @301,649,169.36,18 t="2026-02-01 to 2026-06-30"
       generic #month-picker-popup-card:code @301,679,758,36
        button #month-picker-popup-card:code:header @301,679,758,36 lb="Code" tab

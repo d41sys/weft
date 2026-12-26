@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1280
    navigation #nav @21,133,230,2026 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -222,13 +222,13 @@ generic @0,0,1100,900
           generic @301,279,360,36
            generic #iban:box @301,279,360,36 lb="Account number"
             generic #iban @301,279,360,36
-             generic @313,280,297.5,34
-              generic @315,280,191.84,34
-               text @315,289.5,104.36,15 t="GB82 WEST 1234"
-               text @419.36,289.5,87.48,15 t=" 0000 0000 00"
-              textbox #iban:input @313,280,297.5,34 lb="Account number" v="GB82 WEST 1234" sel=[14,14] caret=14 foc tab sc=0,0,0,0 end
-             generic @616.5,290,32.5,14
-              text #iban:count @616.5,290,32.5,14 t="12/22"
+             generic @310,280,303.5,34
+              generic @312,280,191.84,34
+               text @312,289.5,104.36,15 t="GB82 WEST 1234"
+               text @416.36,289.5,87.48,15 t=" 0000 0000 00"
+              textbox #iban:input @310,280,303.5,34 lb="Account number" v="GB82 WEST 1234" sel=[14,14] caret=14 foc tab sc=0,0,0,0 end
+             generic @619.5,290,32.5,14
+              text #iban:count @619.5,290,32.5,14 t="12/22"
            generic #iban-field-row:note @301,315,360,0
          generic @301,331,360,36
           button #iban-send @301,331,110.96,36 lb="Add account" tab
