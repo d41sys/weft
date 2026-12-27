@@ -200,9 +200,10 @@ pub(crate) fn parse(src: &str) -> Option<Diagram> {
         }
     }
     let head = loop {
-        let line = strip_inline_comment(lines.next()?).trim();
-        if !line.is_empty() {
-            break line;
+        match lines.next()? {
+            "" => {}
+            l if l.starts_with("%%") => {}
+            l => break l,
         }
     };
     let rest: Vec<&str> = lines.collect();
@@ -628,33 +629,14 @@ fn link(c: &mut Cur<'_>) -> Option<(Spec, String)> {
     Some(((line, start, end.0), label))
 }
 
-/// Trims an inline `%% ...` comment from `line`, ignoring `%%` inside double-quoted strings.
-fn strip_inline_comment(line: &str) -> &str {
-    let b = line.as_bytes();
-    let mut quoted = false;
-    let mut i = 0;
-    while i < b.len() {
-        match b[i] {
-            b'"' => {
-                quoted = !quoted;
-                i += 1;
-            }
-            b'%' if !quoted && b.get(i + 1) == Some(&b'%') => {
-                return &line[..i];
-            }
-            _ => i += 1,
-        }
-    }
-    line
-}
-
-/// Whether `word` is an accessibility or title metadata directive (`accTitle`, `accDescr`,
-/// or a colon-attached `accTitle:` / `accDescr:` / `title:` prefix).
+/// Whether `word` is an accessibility or title metadata directive: `accTitle` or `accDescr`, or
+/// one of them or `title` with a colon on it. `title:::big` is a node with a class.
 fn is_meta_directive(word: &str) -> bool {
     matches!(word, "accTitle" | "accDescr")
-        || word.starts_with("accTitle:")
-        || word.starts_with("accDescr:")
-        || word.starts_with("title:")
+        || ["accTitle:", "accDescr:", "title:"].iter().any(|name| {
+            word.strip_prefix(name)
+                .is_some_and(|r| !r.starts_with("::"))
+        })
 }
 
 /// Whether `rest` after a bare `title` token looks like a flowchart node/edge continuation
@@ -663,6 +645,7 @@ fn starts_like_flow_continuation(rest: &str) -> bool {
     rest.is_empty()
         || rest.starts_with([';', '&', '<'])
         || rest.starts_with(":::")
+        || rest.starts_with("~~~")
         || rest.starts_with("--")
         || rest.starts_with("==")
         || rest.starts_with("-.")
@@ -684,10 +667,12 @@ fn flow(dir: Dir, lines: &[&str]) -> Option<Flow> {
         open: Vec::new(),
     };
     for line in lines {
-        let line = strip_inline_comment(line);
+        if line.starts_with("%%") {
+            continue;
+        }
         for stmt in split_statements(line) {
             let stmt = stmt.trim();
-            if stmt.is_empty() {
+            if stmt.is_empty() || stmt.starts_with("%%") {
                 continue;
             }
             r.statement(stmt)?;
@@ -737,11 +722,8 @@ fn sequence(lines: &[&str]) -> Option<Sequence> {
         }
     };
     for line in lines {
-        let line = strip_inline_comment(line)
-            .trim()
-            .trim_end_matches(';')
-            .trim();
-        if line.is_empty() {
+        let line = line.trim_end_matches(';').trim();
+        if line.is_empty() || line.starts_with("%%") {
             continue;
         }
         let (word, rest) = line
@@ -2734,41 +2716,42 @@ sequenceDiagram
     }
 
     #[test]
-    fn inline_comments_are_stripped_outside_quotes_and_preserved_inside_quotes() {
+    fn a_comment_is_a_line_of_its_own_and_two_percent_signs_in_a_line_are_words() {
         let flow_src = "\
-flowchart LR %% main pipeline
-  A[\"100%% ok\"] --> B %% trailing; comment
-  B --> C %% simple note
+%% before the first line
+flowchart LR
+  %% a note; A --> Z
+  A[50%% done] --> B[\"100%% ok\"]
 ";
         let Some(Diagram::Flow(f)) = parse(flow_src) else {
-            panic!("expected flowchart with inline comments and quoted %% to parse");
+            panic!("expected a flowchart with comments and %% in labels to parse");
         };
-        assert_eq!(f.nodes.len(), 3);
-        assert_eq!(f.nodes[0].label, "100%% ok");
-        assert_eq!(f.edges.len(), 2);
+        let labels: Vec<_> = f.nodes.iter().map(|n| n.label.as_str()).collect();
+        assert_eq!(labels, ["50%% done", "100%% ok"]);
+        assert_eq!(f.edges.len(), 1);
 
         let seq_src = "\
-sequenceDiagram %% handshake
-  Alice->>Bob: Hello %% inline note
-  Bob-->>Alice: \"100%% ok\" %% quoted percent preserved
-  Alice->>Bob: Done; %% comment after semicolon
+sequenceDiagram
+  %% a note
+  Alice->>Bob: progress 100%% done
 ";
         let Some(Diagram::Sequence(s)) = parse(seq_src) else {
-            panic!("expected sequence diagram with inline comments to parse");
+            panic!("expected a sequence diagram with %% in a message to parse");
         };
-        assert_eq!(s.steps.len(), 3);
+        assert_eq!(s.steps.len(), 1);
         match &s.steps[0] {
-            Step::Message { label, .. } => assert_eq!(label, "Hello"),
-            other => panic!("unexpected step 0: {other:?}"),
+            Step::Message { label, .. } => assert_eq!(label, "progress 100%% done"),
+            other => panic!("unexpected step: {other:?}"),
         }
-        match &s.steps[1] {
-            Step::Message { label, .. } => assert_eq!(label, "100%% ok"),
-            other => panic!("unexpected step 1: {other:?}"),
-        }
-        match &s.steps[2] {
-            Step::Message { label, .. } => assert_eq!(label, "Done"),
-            other => panic!("unexpected step 2: {other:?}"),
-        }
+    }
+
+    #[test]
+    fn a_node_called_title_with_a_class_is_a_node() {
+        let Some(Diagram::Flow(f)) = parse("flowchart TD\n  title:::big --> B") else {
+            panic!("expected `title:::big` to parse as a node");
+        };
+        assert_eq!(f.nodes[0].id, "title");
+        assert_eq!(f.edges.len(), 1);
     }
 
     #[test]

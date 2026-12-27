@@ -501,6 +501,8 @@ fn ends_with_unescaped_dollar(tex: &str) -> bool {
 fn repair_tex(tex: &str) -> (usize, String) {
     let b = tex.as_bytes();
     let mut stack: Vec<TexFrame<'_>> = Vec::new();
+    // What was opened past the depth that is tracked: its closers are not those of the stack.
+    let mut deeper = 0_usize;
     let mut keep = tex.len();
     let mut i = 0;
 
@@ -509,11 +511,15 @@ fn repair_tex(tex: &str) -> (usize, String) {
             b'{' => {
                 if stack.len() < MAX_TEX_ENV_DEPTH {
                     stack.push(TexFrame::Brace);
+                } else {
+                    deeper += 1;
                 }
                 i += 1;
             }
             b'}' => {
-                if matches!(stack.last(), Some(TexFrame::Brace)) {
+                if deeper > 0 {
+                    deeper -= 1;
+                } else if matches!(stack.last(), Some(TexFrame::Brace)) {
                     stack.pop();
                 }
                 i += 1;
@@ -577,7 +583,11 @@ fn repair_tex(tex: &str) -> (usize, String) {
                         if name == "left" {
                             if stack.len() < MAX_TEX_ENV_DEPTH {
                                 stack.push(TexFrame::Left);
+                            } else {
+                                deeper += 1;
                             }
+                        } else if deeper > 0 {
+                            deeper -= 1;
                         } else if let Some(pos) =
                             stack.iter().rposition(|f| matches!(f, TexFrame::Left))
                         {
@@ -610,7 +620,11 @@ fn repair_tex(tex: &str) -> (usize, String) {
                                 if name == "begin" {
                                     if stack.len() < MAX_TEX_ENV_DEPTH {
                                         stack.push(TexFrame::Env(env_name));
+                                    } else {
+                                        deeper += 1;
                                     }
+                                } else if deeper > 0 {
+                                    deeper -= 1;
                                 } else if let Some(pos) = stack
                                     .iter()
                                     .rposition(|f| matches!(f, TexFrame::Env(n) if *n == env_name))
@@ -1044,5 +1058,19 @@ mod tests {
             out_lefts[nested_lefts.len()..].matches("\\right.").count(),
             MAX_TEX_ENV_DEPTH
         );
+    }
+
+    #[test]
+    fn what_closes_past_the_tracked_depth_closes_nothing_that_is_tracked() {
+        for (open, close, end) in [
+            ("{", "}", "}"),
+            ("\\left(", "\\right)", "\\right."),
+            ("\\begin{array}", "\\end{array}", "\\end{array}"),
+        ] {
+            let tex = open.repeat(MAX_TEX_ENV_DEPTH + 3) + "x" + &close.repeat(5);
+            let (keep, suffix) = repair_tex(&tex);
+            assert_eq!(keep, tex.len());
+            assert_eq!(suffix, end.repeat(MAX_TEX_ENV_DEPTH - 2), "{tex}");
+        }
     }
 }
