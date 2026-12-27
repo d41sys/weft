@@ -12,6 +12,10 @@ ignore = [
     # The portable text engine shapes with rustybuzz and there is no fixed release to move to.
     # Remove this entry when the shaper is replaced.
     { id = "RUSTSEC-2026-0206", reason = "rustybuzz is unmaintained; no safe upgrade exists yet" },
+    # Linux only: another program of the same machine can cut the app off from D-Bus. The fix is in
+    # zbus 6.9.0, and accesskit_unix (0.24.2 is the newest) still asks for zbus 5.
+    # Remove this entry, and move `zbus` in the workspace, when accesskit_unix takes zbus 6.9 or later.
+    { id = "RUSTSEC-2026-0724", reason = "accesskit_unix holds zbus at 5; the fix is in 6.9.0" },
 ]
 
 [licenses]
