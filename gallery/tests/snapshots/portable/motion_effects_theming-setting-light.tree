@@ -200,17 +200,17 @@ generic @0,0,1100,900
             generic #setting-notify:post @1039,331,0,0
          generic @302,359,756,1
          generic @302,360,756,60
-          generic @318,374,473,32
-           text @318,374,473,16 t="Digest"
-           text @318,392,473,14 t="A summary of what you missed."
-          radiogroup #setting-digest @807,372,235,36 lb="Digest"
-           radio #setting-digest:0 @811,376,75,28 lb="Daily" ck=false tab
-            text @833.06,382,30.88,16 t="Daily"
-           radio #setting-digest:1 @887,376,75,28 lb="Weekly" ck tab
-            generic #setting-digest:pill:1 @887,376,75,28
-            text @901.23,382,46.54,16 t="Weekly"
-           radio #setting-digest:2 @963,376,75,28 lb="Never" ck=false tab
-            text @981.95,382,37.11,16 t="Never"
+          generic @318,374,473.6,32
+           text @318,374,473.6,16 t="Digest"
+           text @318,392,473.6,14 t="A summary of what you missed."
+          radiogroup #setting-digest @807.6,372,234.4,36 lb="Digest"
+           radio #setting-digest:0 @811.6,376,74.8,28 lb="Daily" ck=false tab
+            text @833.56,382,30.88,16 t="Daily"
+           radio #setting-digest:1 @887.4,376,74.8,28 lb="Weekly" ck tab
+            generic #setting-digest:pill:1 @887.4,376,74.8,28
+            text @901.92,382,45.77,16 t="Weekly"
+           radio #setting-digest:2 @963.2,376,74.8,28 lb="Never" ck=false tab
+            text @982.05,382,37.11,16 t="Never"
          generic @302,420,756,1
          generic @302,421,756,84
           generic @318,433,724,32

@@ -284,7 +284,7 @@ generic @0,0,1100,900
      generic #fonts:search-icon @309,287,24,24
       image @314,292,14,14 deco
      textbox #fonts:search @335,287,238,24 lb="Search fonts" v="" ph="Search fonts" foc tab sc=0,0,0,0 end
-    generic @305,319,272,1
+    generic @302,319,278,1
    listbox #fonts:list @305,324,272,214 lb="Font" sc=0,0,0,0 end
     heading @305,324,272,23 t="Recent"
     option #fonts:font:Serif @305,347,272,28 lb="Serif"

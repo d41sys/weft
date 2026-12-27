@@ -13,9 +13,7 @@ use weft::{
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::look::{
-    Handler, held, hover, pressable, quick, scaled, selected_fill, tone_color, tone_tint,
-};
+use crate::look::{Handler, RowLight, held, pressable, quick, scaled, tone_color, tone_tint};
 
 /// Snaps `value` to `step` increments inside `[min, max]`.
 pub fn snap_gantt_unit(value: f32, step: f32, min: f32, max: f32) -> f32 {
@@ -317,7 +315,7 @@ impl<S: 'static> GanttChart<S> {
         let has_deps = self.tasks.iter().any(|tk| !tk.depends_on.is_empty());
         let task_count = self.tasks.len();
 
-        let mut rows_col = col().w_full();
+        let mut rows_col = col().w_full().hover_group();
         for (i, task) in self.tasks.iter().enumerate() {
             if i > 0 {
                 rows_col = rows_col.child(el().w_full().h(1.0).fill(c.line.with_alpha(0.55)));
@@ -571,7 +569,11 @@ impl<S: 'static> GanttChart<S> {
             let mut label_col = col().w(self.label_width).shrink(0.0).gap(1.0).child(
                 text(task.name.clone())
                     .font_size(t.text.xs.size)
-                    .weight(t.text.weight.medium)
+                    .weight(if is_sel {
+                        t.text.weight.semibold
+                    } else {
+                        t.text.weight.medium
+                    })
                     .color(c.text_strong)
                     .wrap(false),
             );
@@ -594,16 +596,7 @@ impl<S: 'static> GanttChart<S> {
                 .pad_xy(t.spacing.s3, 0.0)
                 .gap(8.0)
                 .align(Align::Center)
-                .fill(if is_sel {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if is_sel {
-                    crate::look::hover_selected(t)
-                } else {
-                    hover(t)
-                })
+                .row_light(t, is_sel)
                 .pressed_fill(held(t))
                 .animate(quick(t))
                 .child(label_col)

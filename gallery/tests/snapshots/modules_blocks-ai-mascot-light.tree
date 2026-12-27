@@ -265,7 +265,7 @@ generic @0,0,1100,900
           text @801.44,287,57.51,16 t="Speaking"
          radio #ai-mascot-state:4 @905.8,281,149.2,28 lb="Error" ck tab
           generic #ai-mascot-state:pill:4 @905.8,281,149.2,28
-          text @964.6,287,31.6,16 t="Error"
+          text @964.97,287,30.86,16 t="Error"
         generic @301,325,120,120
          image #ai-mascot-main @301,325,120,120 lb="Assistant"
           generic #ai-mascot-main:Error:scene @301,325,120,120

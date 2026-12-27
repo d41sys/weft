@@ -199,7 +199,7 @@ generic @0,0,1100,900
           text @386.7,267,23.36,16 t="Top"
          radio #fade-edge:1 @492.75,263,186.75,24 lb="Bottom" ck tab
           generic #fade-edge:pill:1 @492.75,263,186.75,24
-          text @563.59,267,45.07,16 t="Bottom"
+          text @563.89,267,44.47,16 t="Bottom"
          radio #fade-edge:2 @680.5,263,186.75,24 lb="Start" ck=false tab
           text @758.9,267,29.94,16 t="Start"
          radio #fade-edge:3 @868.25,263,186.75,24 lb="End" ck=false tab

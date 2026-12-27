@@ -243,8 +243,8 @@ generic @0,0,1200,1700
     image @1162,22,16,16 deco
   generic #content-scroll @272,60,916,1628 sc=0,0,0,0 end
    generic #content-top @272,60,916,0
-   generic @272,60,916,1050
-    generic #page-category-bar @280,68,900,1034
+   generic @272,60,916,1044
+    generic #page-category-bar @280,68,900,1028
      generic @280,68,900,92
       heading @280,68,900,34 t="CategoryBar"
       text @280,110,900,22 t="One bar split into parts by share, for storage, capacity or a quota."
@@ -288,13 +288,13 @@ generic @0,0,1200,1700
         image #category-bar-basic:code:header:chevron @313,348,14,14 deco
         text @335,347,812,16 t="Code"
        generic #category-bar-basic:code:wrap @301,373,858,0
-     generic #category-bar-variants @280,418,900,392
+     generic #category-bar-variants @280,418,900,386
       generic @301,439,858,42
        heading @301,439,858,22 t="A budget cap and details"
        text @301,463,858,18 t="cap turns the bar into a budget card: allocated, remaining, and what runs over."
-      generic @301,493,858,248
-       generic @301,493,858,248
-        region #category-bar-budget @301,493,858,202 lb="Monthly budget"
+      generic @301,493,858,242
+       generic @301,493,858,242
+        region #category-bar-budget @301,493,858,196 lb="Monthly budget"
          generic @318,510,824,32
           generic @318,510,717.17,32
            text @318,510,717.17,16 t="Monthly budget"
@@ -307,96 +307,96 @@ generic @0,0,1200,1700
           generic @696.52,557,85.26,8
           generic @783.78,557,194.88,8
           generic @980.66,557,158.34,8
-         generic @318,580,824,98
-          button #category-bar-budget:cat:0 @318,580,824,30 lb="Highlight Compute" tab
-           generic @327,591,8,8
-           text @343,587,678,16 t="Compute"
-           text @1029,588,36,14 t="46%"
-           text @1073,588,60,14 t="$1840"
-          button #category-bar-budget:cat:1 @318,614,824,30 lb="Highlight Storage" tab
-           generic @327,625,8,8
-           text @343,621,678,16 t="Storage"
-           text @1029,622,36,14 t="10%"
-           text @1073,622,60,14 t="$420"
-          button #category-bar-budget:cat:2 @318,648,824,30 lb="Highlight Egress" tab
-           generic @327,659,8,8
-           text @343,655,678,16 t="Egress"
-           text @1029,656,36,14 t="24%"
-           text @1073,656,60,14 t="$960"
-        group #category-bar-bundle @301,707,858,34 lb="Bundle footprint"
-         generic @301,707,858,12
-          generic @301,707,391.92,12
-          generic @694.92,707,204.48,12
-          generic @901.4,707,161.88,12
-          generic @1065.28,707,93.72,12
-         generic @301,727,858,14
-          generic @301,727,90.22,14
-           generic @301,730,8,8
-           text @314,727,47.49,14 t="Renderer"
-           text @366.49,727,24.73,14 t="46%"
-          generic @403.22,727,64.67,14
-           generic @403.22,730,8,8
-           text @416.22,727,22.23,14 t="Text"
-           text @443.45,727,24.44,14 t="24%"
-          generic @479.89,727,53.92,14
-           generic @479.89,730,8,8
-           text @492.89,727,13.83,14 t="Kit"
-           text @511.71,727,22.1,14 t="19%"
-          generic @545.81,727,69.68,14
-           generic @545.81,730,8,8
-           text @558.81,727,31.93,14 t="Media"
-           text @595.74,727,19.75,14 t="11%"
-      generic #category-bar-variants:code @301,753,858,36
-       button #category-bar-variants:code:header @301,753,858,36 lb="Code" tab
-        image #category-bar-variants:code:header:chevron @313,764,14,14 deco
-        text @335,763,812,16 t="Code"
-       generic #category-bar-variants:code:wrap @301,789,858,0
-     generic #category-bar-storage @280,834,900,268
-      generic @301,855,858,42
-       heading @301,855,858,22 t="How full a place is"
-       text @301,879,858,18 t="headline says it first, in the danger colour once the slices pass the total; free ends the legend."
-      generic @301,909,858,124
-       generic @301,909,858,124
-        group #category-bar-storage-bar @301,909,858,56 lb="Storage"
-         text #category-bar-storage-bar:headline @301,909,858,16 t="59.3 GB of 100 GB used"
-         generic @301,933,858,10
-          generic @302,934,320.71,8
-          generic @624.71,934,177.24,8
-          generic @803.95,934,3,8
-          generic @808.95,934,343.5,8
-         generic @301,951,858,14
-          generic @301,951,86.12,14
-           generic @301,954,8,8
-           text @314,951,36.02,14 t="Photos"
-           text @355.02,951,32.1,14 t="38 GB"
-          generic @399.12,951,77.68,14
-           generic @399.12,954,8,8
-           text @412.12,951,30,14 t="Video"
-           text @447.11,951,29.68,14 t="21 GB"
-          generic @488.79,951,87.97,14
-           generic @488.79,954,8,8
-           text @501.79,951,29.07,14 t="Other"
-           text @535.86,951,40.9,14 t="300 MB"
-          generic @588.76,951,82.46,14
-           generic @588.76,954,8,8
-           text @601.76,951,22.96,14 t="Free"
-           text @629.72,951,41.5,14 t="40.7 GB"
-        group #category-bar-storage-over @301,977,858,56 lb="Storage over the quota"
-         text #category-bar-storage-over:headline @301,977,858,16 t="118 GB of 100 GB used"
-         generic @301,1001,858,10
-          generic @302,1002,550.03,8
-          generic @854.03,1002,303.97,8
-         generic @301,1019,858,14
-          generic @301,1019,85.39,14
-           generic @301,1022,8,8
-           text @314,1019,36.02,14 t="Photos"
-           text @355.02,1019,31.37,14 t="76 GB"
-          generic @398.39,1019,80.31,14
-           generic @398.39,1022,8,8
-           text @411.39,1019,30,14 t="Video"
-           text @446.39,1019,32.31,14 t="42 GB"
-      generic #category-bar-storage:code @301,1045,858,36
-       button #category-bar-storage:code:header @301,1045,858,36 lb="Code" tab
-        image #category-bar-storage:code:header:chevron @313,1056,14,14 deco
-        text @335,1055,812,16 t="Code"
-       generic #category-bar-storage:code:wrap @301,1081,858,0
+         generic @318,580,824,92
+          button #category-bar-budget:cat:0 @318,580,824,28 lb="Highlight Compute" tab
+           generic @326,590,8,8
+           text @342,586,680,16 t="Compute"
+           text @1030,587,36,14 t="46%"
+           text @1074,587,60,14 t="$1840"
+          button #category-bar-budget:cat:1 @318,612,824,28 lb="Highlight Storage" tab
+           generic @326,622,8,8
+           text @342,618,680,16 t="Storage"
+           text @1030,619,36,14 t="10%"
+           text @1074,619,60,14 t="$420"
+          button #category-bar-budget:cat:2 @318,644,824,28 lb="Highlight Egress" tab
+           generic @326,654,8,8
+           text @342,650,680,16 t="Egress"
+           text @1030,651,36,14 t="24%"
+           text @1074,651,60,14 t="$960"
+        group #category-bar-bundle @301,701,858,34 lb="Bundle footprint"
+         generic @301,701,858,12
+          generic @301,701,391.92,12
+          generic @694.92,701,204.48,12
+          generic @901.4,701,161.88,12
+          generic @1065.28,701,93.72,12
+         generic @301,721,858,14
+          generic @301,721,90.22,14
+           generic @301,724,8,8
+           text @314,721,47.49,14 t="Renderer"
+           text @366.49,721,24.73,14 t="46%"
+          generic @403.22,721,64.67,14
+           generic @403.22,724,8,8
+           text @416.22,721,22.23,14 t="Text"
+           text @443.45,721,24.44,14 t="24%"
+          generic @479.89,721,53.92,14
+           generic @479.89,724,8,8
+           text @492.89,721,13.83,14 t="Kit"
+           text @511.71,721,22.1,14 t="19%"
+          generic @545.81,721,69.68,14
+           generic @545.81,724,8,8
+           text @558.81,721,31.93,14 t="Media"
+           text @595.74,721,19.75,14 t="11%"
+      generic #category-bar-variants:code @301,747,858,36
+       button #category-bar-variants:code:header @301,747,858,36 lb="Code" tab
+        image #category-bar-variants:code:header:chevron @313,758,14,14 deco
+        text @335,757,812,16 t="Code"
+       generic #category-bar-variants:code:wrap @301,783,858,0
+     generic #category-bar-storage @280,828,900,268
+      generic @301,849,858,42
+       heading @301,849,858,22 t="How full a place is"
+       text @301,873,858,18 t="headline says it first, in the danger colour once the slices pass the total; free ends the legend."
+      generic @301,903,858,124
+       generic @301,903,858,124
+        group #category-bar-storage-bar @301,903,858,56 lb="Storage"
+         text #category-bar-storage-bar:headline @301,903,858,16 t="59.3 GB of 100 GB used"
+         generic @301,927,858,10
+          generic @302,928,320.71,8
+          generic @624.71,928,177.24,8
+          generic @803.95,928,3,8
+          generic @808.95,928,343.5,8
+         generic @301,945,858,14
+          generic @301,945,86.12,14
+           generic @301,948,8,8
+           text @314,945,36.02,14 t="Photos"
+           text @355.02,945,32.1,14 t="38 GB"
+          generic @399.12,945,77.68,14
+           generic @399.12,948,8,8
+           text @412.12,945,30,14 t="Video"
+           text @447.11,945,29.68,14 t="21 GB"
+          generic @488.79,945,87.97,14
+           generic @488.79,948,8,8
+           text @501.79,945,29.07,14 t="Other"
+           text @535.86,945,40.9,14 t="300 MB"
+          generic @588.76,945,82.46,14
+           generic @588.76,948,8,8
+           text @601.76,945,22.96,14 t="Free"
+           text @629.72,945,41.5,14 t="40.7 GB"
+        group #category-bar-storage-over @301,971,858,56 lb="Storage over the quota"
+         text #category-bar-storage-over:headline @301,971,858,16 t="118 GB of 100 GB used"
+         generic @301,995,858,10
+          generic @302,996,550.03,8
+          generic @854.03,996,303.97,8
+         generic @301,1013,858,14
+          generic @301,1013,85.39,14
+           generic @301,1016,8,8
+           text @314,1013,36.02,14 t="Photos"
+           text @355.02,1013,31.37,14 t="76 GB"
+          generic @398.39,1013,80.31,14
+           generic @398.39,1016,8,8
+           text @411.39,1013,30,14 t="Video"
+           text @446.39,1013,32.31,14 t="42 GB"
+      generic #category-bar-storage:code @301,1039,858,36
+       button #category-bar-storage:code:header @301,1039,858,36 lb="Code" tab
+        image #category-bar-storage:code:header:chevron @313,1050,14,14 deco
+        text @335,1049,812,16 t="Code"
+       generic #category-bar-storage:code:wrap @301,1075,858,0

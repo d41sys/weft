@@ -264,111 +264,111 @@ generic @0,0,1100,900
                   text @508.97,285,23.03,14 t="Mon"
             generic @550,124,1,598
           generic #chat:main @551,124,507,598
-           generic #chat:transcript @551,124,507,516
-            generic #chat:scroll @551,124,507,516 sc=0,607,0,607 end
-             feed #chat:log:0 @563,-471,483,1099 lb="Conversation" ls=10,5,9
-              generic #chat:row:5 @563,-127,483,34 i=5
-               generic @563,-127,483,34
-                button #chat:e:edit @563,-127,483,34 lb="Edited src/sidebar.rs" tab
-                 image #chat:e:edit:chevron @575,-117,14,14 deco
-                 image @597,-117,14,14 deco
-                 text @619,-118,39.65,16 t="Edited"
-                 text @666.65,-117,312.61,14 t="src/sidebar.rs"
-                 text #chat:e:edit:elapsed @987.26,-117,22.74,14 t="0.4s"
-                 generic #chat:e:edit:mark:Done @1018,-118,16,16
-                  image @1018.5,-117.5,15,15 deco
-                generic #chat:e:edit:wrap @563,-93,483,0
-              generic #chat:row:6 @563,-93,483,329 i=6
-               generic @563,-93,483,329
-                button #chat:e:shell @563,-93,483,34 lb="Ran cargo test -p app sidebar" tab
-                 image #chat:e:shell:chevron @575,-83,14,14 deco
-                 image @597,-83,14,14 deco
-                 text @619,-84,23.84,16 t="Ran"
-                 text @650.84,-83,331.93,14 t="cargo test -p app sidebar"
-                 text #chat:e:shell:elapsed @990.77,-83,19.23,14 t="4.1s"
-                 generic #chat:e:shell:mark:Done @1018,-84,16,16
-                  image @1018.5,-83.5,15,15 deco
-                generic #chat:e:shell:wrap @563,-59,483,295
-                 generic #chat:e:shell:body @563,-59,483,295
-                  generic @619,-55,415,283
-                   group #chat:e:shell:out @619,-55,415,255 lb="cargo test -p app sidebar"
-                    generic @620,-54,413,36
-                     image @630,-43,14,14 deco
-                     generic @652,-36,341,0
-                     button #chat:e:shell:out:copy @1001,-50,28,28 lb="Copy output" tab
-                      image #chat:e:shell:out:copy:glyph:copy @1008,-43,14,14 deco
-                    generic @620,-18,413,1
-                    generic #chat:e:shell:out:body @620,-17,413,216
-                     generic @620,-17,413,216
-                      generic @620,-17,413,216 sc=0,0,0,0 end
-                       generic @620,-17,413,216
-                        generic #chat:e:shell:out:line:1 @620,-9,413,20
-                         text @632,-7,167.73,16 t="$ cargo test -p app sidebar"
-                        generic #chat:e:shell:out:line:2 @620,11,413,20
-                         text @632,13,141.79,16 t="   Compiling app v0.4.2"
-                        generic #chat:e:shell:out:line:3 @620,31,413,20
-                         text @632,33,185.14,16 t="    Finished test profile in 3.81s"
-                        generic #chat:e:shell:out:line:4 @620,51,413,20
-                         text @632,53,166.91,16 t="     Running tests/sidebar.rs"
-                        generic #chat:e:shell:out:line:5 @620,71,413,20
-                         text @632,73,92.01,16 t="running 4 tests"
-                        generic #chat:e:shell:out:line:6 @620,91,413,20
-                         text @632,93,196.98,16 t="test folds_below_threshold ... ok"
-                        generic #chat:e:shell:out:line:7 @620,111,413,20
-                         text @632,113,220.37,16 t="test keeps_icons_when_folded ... ok"
-                        generic #chat:e:shell:out:line:8 @620,131,413,20
-                         text @632,133,202.52,16 t="test eases_between_widths ... ok"
-                        generic #chat:e:shell:out:line:9 @620,151,413,20
-                         text @632,153,230.74,16 t="test wide_window_shows_labels ... ok"
-                        generic #chat:e:shell:out:line:10 @620,171,413,20
-                         text @632,173,200.49,16 t="test result: ok. 4 passed; 0 failed"
-                   generic @619,208,415,20
-                    generic #chat:e:shell:exit @619,208,46.9,20
-                     text @628,211,28.9,14 t="exit 0"
-              generic #chat:row:7 @563,236,483,270 i=7
-               article #chat:e:answer @563,236,483,270 lb="Reply"
-                generic #answer:md @575,244,459,254
-                 text #answer:md/b1 @575,244,459,22 t="The sidebar now folds to its icons below 720 px."
-                 list #answer:md/b2 @575,278,459,96
-                  generic @575,278,8,96
-                  generic #answer:md/b2/items @583,278,451,96
-                   listitem #answer:md/b2/i0 @583,278,451,22
-                    generic @583,278,22,22
-                     text #answer:md/b2/i0/m @583,278,22,22 t="•"
-                    generic #answer:md/b2/i0/body @613,278,421,22
-                     text #answer:md/b2/i0/0 @613,278,421,22 t="FOLD_AT holds the threshold, so it is set in one place."
-                   listitem #answer:md/b2/i1 @583,304,451,22
-                    generic @583,304,22,22
-                     text #answer:md/b2/i1/m @583,304,22,22 t="•"
-                    generic #answer:md/b2/i1/body @613,304,421,22
-                     text #answer:md/b2/i1/0 @613,304,421,22 t="The rail eases between its widths instead of jumping."
-                   listitem #answer:md/b2/i2 @583,330,451,44
-                    generic @583,330,22,44
-                     text #answer:md/b2/i2/m @583,330,22,22 t="•"
-                    generic #answer:md/b2/i2/body @613,330,421,44
-                     text #answer:md/b2/i2/0 @613,330,421,44 t="A new test, folds_below_threshold, covers the narrow window."
-                 text #answer:md/b3 @575,386,459,22 t="All four sidebar tests pass:"
-                 generic #answer:md/b4 @575,420,459,78
-                  generic #answer:md/b4/strip @576,421,457,32
-                   text #answer:md/b4/label @588,430,12.54,14 t="sh"
-                   button #answer:md/b4/copy @968.37,425,60.63,24 lb="Copy code" tab
-                    image #answer:md/b4/copy:glyph @976.37,430.5,13,13 deco
-                    text @993.37,430,27.63,14 t="Copy"
-                  generic #answer:md/b4/body @576,453,457,44 sc=0,0,0,0 end
-                   text #answer:md/b4/code @588,465,155.73,20 t="cargo test -p app sidebar"
-              generic #chat:row:8 @563,506,483,62 i=8
-               article #chat:e:sent-1 @563,522,483,38 lb="You said"
-                text @575,530,459,22 t="Update the docs too"
-              generic #chat:row:9 @563,568,483,60 i=9
-               article #chat:e:reply-1 @563,568,483,60 lb="Reply"
-                generic #reply-1:md @575,576,459,44
-                 text #reply-1:md/b1 @575,576,459,44 t="This page plays a script, so it cannot act on that, but the message is in the transcript."
-           generic #chat:dock @551,640,507,82
-            status #chat:announce:2 @551,640,1,1 lb="Reply finished"
-             generic @551,640,1,0
-            group #chat:composer @563,640,483,70 lb="Message"
-             generic @567,644,475,30
-              textbox #chat:composer:field @567,644,475,30 lb="Message" v="@src/sidebar.rs" ph="Ask, or type / for commands and @ for files" sel=[15,15] caret=15 multi foc tab sc=0,0,0,0 end marks=[{"from":0,"kind":"file","name":"src/sidebar.rs","payload":"src/sidebar.rs","to":15}]
+           generic #chat:transcript @551,124,507,508
+            generic #chat:scroll @551,124,507,508 sc=0,615,0,615 end
+             feed #chat:log:0 @563,-479,483,1099 lb="Conversation" ls=10,5,9
+              generic #chat:row:5 @563,-135,483,34 i=5
+               generic @563,-135,483,34
+                button #chat:e:edit @563,-135,483,34 lb="Edited src/sidebar.rs" tab
+                 image #chat:e:edit:chevron @575,-125,14,14 deco
+                 image @597,-125,14,14 deco
+                 text @619,-126,39.65,16 t="Edited"
+                 text @666.65,-125,312.61,14 t="src/sidebar.rs"
+                 text #chat:e:edit:elapsed @987.26,-125,22.74,14 t="0.4s"
+                 generic #chat:e:edit:mark:Done @1018,-126,16,16
+                  image @1018.5,-125.5,15,15 deco
+                generic #chat:e:edit:wrap @563,-101,483,0
+              generic #chat:row:6 @563,-101,483,329 i=6
+               generic @563,-101,483,329
+                button #chat:e:shell @563,-101,483,34 lb="Ran cargo test -p app sidebar" tab
+                 image #chat:e:shell:chevron @575,-91,14,14 deco
+                 image @597,-91,14,14 deco
+                 text @619,-92,23.84,16 t="Ran"
+                 text @650.84,-91,331.93,14 t="cargo test -p app sidebar"
+                 text #chat:e:shell:elapsed @990.77,-91,19.23,14 t="4.1s"
+                 generic #chat:e:shell:mark:Done @1018,-92,16,16
+                  image @1018.5,-91.5,15,15 deco
+                generic #chat:e:shell:wrap @563,-67,483,295
+                 generic #chat:e:shell:body @563,-67,483,295
+                  generic @619,-63,415,283
+                   group #chat:e:shell:out @619,-63,415,255 lb="cargo test -p app sidebar"
+                    generic @620,-62,413,36
+                     image @630,-51,14,14 deco
+                     generic @652,-44,341,0
+                     button #chat:e:shell:out:copy @1001,-58,28,28 lb="Copy output" tab
+                      image #chat:e:shell:out:copy:glyph:copy @1008,-51,14,14 deco
+                    generic @620,-26,413,1
+                    generic #chat:e:shell:out:body @620,-25,413,216
+                     generic @620,-25,413,216
+                      generic @620,-25,413,216 sc=0,0,0,0 end
+                       generic @620,-25,413,216
+                        generic #chat:e:shell:out:line:1 @620,-17,413,20
+                         text @632,-15,167.73,16 t="$ cargo test -p app sidebar"
+                        generic #chat:e:shell:out:line:2 @620,3,413,20
+                         text @632,5,141.79,16 t="   Compiling app v0.4.2"
+                        generic #chat:e:shell:out:line:3 @620,23,413,20
+                         text @632,25,185.14,16 t="    Finished test profile in 3.81s"
+                        generic #chat:e:shell:out:line:4 @620,43,413,20
+                         text @632,45,166.91,16 t="     Running tests/sidebar.rs"
+                        generic #chat:e:shell:out:line:5 @620,63,413,20
+                         text @632,65,92.01,16 t="running 4 tests"
+                        generic #chat:e:shell:out:line:6 @620,83,413,20
+                         text @632,85,196.98,16 t="test folds_below_threshold ... ok"
+                        generic #chat:e:shell:out:line:7 @620,103,413,20
+                         text @632,105,220.37,16 t="test keeps_icons_when_folded ... ok"
+                        generic #chat:e:shell:out:line:8 @620,123,413,20
+                         text @632,125,202.52,16 t="test eases_between_widths ... ok"
+                        generic #chat:e:shell:out:line:9 @620,143,413,20
+                         text @632,145,230.74,16 t="test wide_window_shows_labels ... ok"
+                        generic #chat:e:shell:out:line:10 @620,163,413,20
+                         text @632,165,200.49,16 t="test result: ok. 4 passed; 0 failed"
+                   generic @619,200,415,20
+                    generic #chat:e:shell:exit @619,200,46.9,20
+                     text @628,203,28.9,14 t="exit 0"
+              generic #chat:row:7 @563,228,483,270 i=7
+               article #chat:e:answer @563,228,483,270 lb="Reply"
+                generic #answer:md @575,236,459,254
+                 text #answer:md/b1 @575,236,459,22 t="The sidebar now folds to its icons below 720 px."
+                 list #answer:md/b2 @575,270,459,96
+                  generic @575,270,8,96
+                  generic #answer:md/b2/items @583,270,451,96
+                   listitem #answer:md/b2/i0 @583,270,451,22
+                    generic @583,270,22,22
+                     text #answer:md/b2/i0/m @583,270,22,22 t="•"
+                    generic #answer:md/b2/i0/body @613,270,421,22
+                     text #answer:md/b2/i0/0 @613,270,421,22 t="FOLD_AT holds the threshold, so it is set in one place."
+                   listitem #answer:md/b2/i1 @583,296,451,22
+                    generic @583,296,22,22
+                     text #answer:md/b2/i1/m @583,296,22,22 t="•"
+                    generic #answer:md/b2/i1/body @613,296,421,22
+                     text #answer:md/b2/i1/0 @613,296,421,22 t="The rail eases between its widths instead of jumping."
+                   listitem #answer:md/b2/i2 @583,322,451,44
+                    generic @583,322,22,44
+                     text #answer:md/b2/i2/m @583,322,22,22 t="•"
+                    generic #answer:md/b2/i2/body @613,322,421,44
+                     text #answer:md/b2/i2/0 @613,322,421,44 t="A new test, folds_below_threshold, covers the narrow window."
+                 text #answer:md/b3 @575,378,459,22 t="All four sidebar tests pass:"
+                 generic #answer:md/b4 @575,412,459,78
+                  generic #answer:md/b4/strip @576,413,457,32
+                   text #answer:md/b4/label @588,422,12.54,14 t="sh"
+                   button #answer:md/b4/copy @968.37,417,60.63,24 lb="Copy code" tab
+                    image #answer:md/b4/copy:glyph @976.37,422.5,13,13 deco
+                    text @993.37,422,27.63,14 t="Copy"
+                  generic #answer:md/b4/body @576,445,457,44 sc=0,0,0,0 end
+                   text #answer:md/b4/code @588,457,155.73,20 t="cargo test -p app sidebar"
+              generic #chat:row:8 @563,498,483,62 i=8
+               article #chat:e:sent-1 @563,514,483,38 lb="You said"
+                text @575,522,459,22 t="Update the docs too"
+              generic #chat:row:9 @563,560,483,60 i=9
+               article #chat:e:reply-1 @563,560,483,60 lb="Reply"
+                generic #reply-1:md @575,568,459,44
+                 text #reply-1:md/b1 @575,568,459,44 t="This page plays a script, so it cannot act on that, but the message is in the transcript."
+           generic #chat:dock @551,632,507,90
+            status #chat:announce:2 @551,632,1,1 lb="Reply finished"
+             generic @551,632,1,0
+            group #chat:composer @563,632,483,78 lb="Message"
+             generic @567,636,475,38
+              textbox #chat:composer:field @567,636,475,38 lb="Message" v="@src/sidebar.rs" ph="Ask, or type / for commands and @ for files" sel=[15,15] caret=15 multi foc tab sc=0,0,0,0 end marks=[{"from":0,"kind":"file","name":"src/sidebar.rs","payload":"src/sidebar.rs","to":15}]
              generic #chat:composer:toolbar @567,678,475,28
               generic @567,678,439,28
                button #chat:attach @567,678,28,28 lb="Attach a file" tab

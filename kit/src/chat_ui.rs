@@ -21,7 +21,7 @@ use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::dropdown::Dropdown;
 use crate::look::{
-    Action, Handler, Press, Pressing, count_words, eased_height, gentle, held, hover,
+    Action, Handler, Press, Pressing, RowLight, count_words, eased_height, gentle, held, hover,
     hover_selected, pressable, quick, reveal_slip, selected_fill, selection_mark, tone_color,
     tone_ink, tone_tint,
 };
@@ -751,12 +751,7 @@ impl<S: 'static> EmojiPicker<S> {
                     .shrink(0.0)
                     .center()
                     .radius(t.radii.small)
-                    .fill(if is_sel {
-                        selected_fill(t)
-                    } else {
-                        Color::TRANSPARENT
-                    })
-                    .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
+                    .row_light(t, is_sel)
                     .pressed_fill(held(t))
                     .animate(quick(t))
                     .child(text(g.clone()).font_size(t.text.md.size));
@@ -815,12 +810,7 @@ impl<S: 'static> EmojiPicker<S> {
                     .shrink(0.0)
                     .center()
                     .radius(t.radii.small)
-                    .fill(if is_sel {
-                        selected_fill(t)
-                    } else {
-                        Color::TRANSPARENT
-                    })
-                    .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
+                    .row_light(t, is_sel)
                     .pressed_fill(held(t))
                     .border(
                         1.0,
@@ -1233,7 +1223,8 @@ impl<S: 'static> ConversationItem<S> {
     }
 
     /// Names the list the item is in (`"inbox"`): the selected item of a group is marked by
-    /// one fill that slides from the item chosen before.
+    /// one fill that slides from the item chosen before. Give the element that holds the items
+    /// `hover_group` and the chosen one gives its light up to the one under the pointer.
     pub fn group(mut self, list: impl Into<Key>) -> Self {
         self.group = Some(list.into());
         self
@@ -1345,6 +1336,9 @@ impl<S: 'static> ConversationItem<S> {
             })
             .pressed_fill(held(t))
             .animate(quick(t));
+        if self.selected && !sliding {
+            item = item.yield_fill(Color::TRANSPARENT);
+        }
         if let (Some(group), true) = (&self.group, self.selected) {
             item = item.child(selection_mark(
                 format!("{}:mark", group.as_str()),
@@ -1355,7 +1349,8 @@ impl<S: 'static> ConversationItem<S> {
                     .top(0.0)
                     .bottom(0.0)
                     .radius(t.radii.medium)
-                    .fill(selected_fill(t)),
+                    .fill(selected_fill(t))
+                    .yield_fill(Color::TRANSPARENT),
             ));
         }
         if self.avatar {

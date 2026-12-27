@@ -5,8 +5,7 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Family, Justify, Key, Role, col, el, icon, row, text,
-    wrap_row,
+    Act, Align, Builtin, Cx, El, Family, Justify, Key, Role, col, el, icon, row, text, wrap_row,
 };
 
 use crate::avatar::Avatar;
@@ -19,8 +18,7 @@ use crate::diff_view::Diff;
 use crate::divider::Divider;
 use crate::git_tree::{GitCommit, GitTree, GitTreeLabels};
 use crate::look::{
-    Action, Handler, held, hover, hover_selected, pressable, quick, scaled, selected_fill,
-    tone_color, tone_ink,
+    Action, Handler, RowLight, held, pressable, quick, scaled, tone_color, tone_ink,
 };
 use crate::persona::derive_initials;
 use crate::tabs::{TabItem, Tabs, TabsVariant};
@@ -839,12 +837,7 @@ impl<S: 'static> PrReview<S> {
                         .radius(t.radii.small)
                         .align(Align::Center)
                         .gap(t.spacing.s2)
-                        .fill(if is_sel {
-                            selected_fill(t)
-                        } else {
-                            Color::TRANSPARENT
-                        })
-                        .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
+                        .row_light(t, is_sel)
                         .pressed_fill(held(t))
                         .animate(quick(t))
                         .child(
@@ -869,6 +862,11 @@ impl<S: 'static> PrReview<S> {
                                 .tooltip_when_cut()
                                 .family(Family::Mono)
                                 .font_size(t.text.xs.size)
+                                .weight(if is_sel {
+                                    t.text.weight.semibold
+                                } else {
+                                    t.text.weight.regular
+                                })
                                 .color(c.text_strong),
                         )
                         .child(
@@ -1243,12 +1241,7 @@ impl<S: 'static> IssueList<S> {
                 .pad_xy(t.spacing.s3, t.spacing.s2)
                 .gap(t.spacing.s2)
                 .align(Align::Center)
-                .fill(if is_sel {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
+                .row_light(t, is_sel)
                 .pressed_fill(held(t))
                 .animate(quick(t))
                 .child(
@@ -1280,7 +1273,11 @@ impl<S: 'static> IssueList<S> {
                         .max_lines(1)
                         .tooltip_when_cut()
                         .font_size(t.text.sm.size)
-                        .weight(t.text.weight.medium)
+                        .weight(if is_sel {
+                            t.text.weight.semibold
+                        } else {
+                            t.text.weight.medium
+                        })
                         .color(c.text_strong),
                 );
             for (lbl, tone) in &issue.labels {

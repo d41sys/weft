@@ -279,7 +279,7 @@ generic @0,0,1100,900
           radiogroup #gantt-zoom @301,277,191,36 lb="Zoom"
            radio #gantt-zoom:0 @305,281,91,28 lb="Fit" ck tab
             generic #gantt-zoom:pill:0 @305,281,91,28
-            text @342.68,287,15.63,16 t="Fit"
+            text @342.82,287,15.36,16 t="Fit"
            radio #gantt-zoom:1 @397,281,91,28 lb="Expanded" ck=false tab
             text @411.42,287,62.16,16 t="Expanded"
          region #gantt-chart-demo @301,325,758,180 lb="Project roadmap"

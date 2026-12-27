@@ -434,7 +434,7 @@ generic @0,0,1100,900
             text @833.22,296,74.15,16 t="One column"
            radio #diff-mode:1 @928.2,290,113.8,28 lb="Two columns" ck tab
             generic #diff-mode:pill:1 @928.2,290,113.8,28
-            text @943.72,296,82.75,16 t="Two columns"
+            text @944.46,296,81.28,16 t="Two columns"
          generic @302,330,756,1
          list #diff-demo @302,331,756,420 lb="Changes to cache.rs" tab sc=0,0,0,584 ls=40,0,39
           generic #diff-demo:top @302,331,756,26 i=0

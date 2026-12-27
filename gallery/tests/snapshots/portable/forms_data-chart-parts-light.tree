@@ -773,7 +773,7 @@ generic @0,0,1100,900
           text @409.87,813,39.59,16 t="Empty"
          radio #chart-parts-state:1 @555.33,807,249.33,28 lb="Error" ck tab
           generic #chart-parts-state:pill:1 @555.33,807,249.33,28
-          text @664.45,813,31.11,16 t="Error"
+          text @664.65,813,30.69,16 t="Error"
          radio #chart-parts-state:2 @805.67,807,249.33,28 lb="Loading" ck=false tab
           text @905.38,813,49.9,16 t="Loading"
         alert #chart-parts-status @301,851,758,140 lb="The metrics service did not answer. Try again in a minute."

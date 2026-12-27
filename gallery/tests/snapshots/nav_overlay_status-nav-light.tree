@@ -203,7 +203,7 @@ generic @0,0,1100,900
            text @322.08,267,56.25,16 t="Compact"
           radio #nav-density:1 @396.4,263,90.4,24 lb="Normal" ck tab
            generic #nav-density:pill:1 @396.4,263,90.4,24
-           text @418.73,267,45.75,16 t="Normal"
+           text @419.15,267,44.89,16 t="Normal"
           radio #nav-density:2 @487.8,263,90.4,24 lb="Spacious" ck=false tab
            text @504.63,267,56.75,16 t="Spacious"
          button #nav-subtle @598.2,259,63.98,32 lb="Subtle" ck=false tab

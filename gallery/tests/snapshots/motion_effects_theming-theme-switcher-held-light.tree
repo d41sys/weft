@@ -220,8 +220,8 @@ generic @0,0,1100,900
         radiogroup #theme-switcher-words @301,541,758,32 lb="Appearance"
          radio #theme-switcher-words:0 @305,545,249.33,24 lb="Light" ck tab
           generic #theme-switcher-words:pill:0 @305,545,249.33,24
-          image @404.61,551,12,12 deco
-          text @422.61,549,32.12,16 t="Light"
+          image @404.95,551,12,12 deco
+          text @422.95,549,31.44,16 t="Light"
          radio #theme-switcher-words:1 @555.33,545,249.33,24 lb="Dark" ck=false tab
           image @656.44,551,12,12 deco
           text @674.44,549,29.12,16 t="Dark"

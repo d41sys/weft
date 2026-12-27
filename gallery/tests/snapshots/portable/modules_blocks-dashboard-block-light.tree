@@ -232,7 +232,7 @@ generic @0,0,1100,900
          tablist #dashboard:rng @866,278.5,178,28 lb="Time range"
           tab #dashboard:rng:0 @870,282.5,56,20 lb="7d" tab
            generic #dashboard:rng:pill:0 @870,282.5,56,20
-           text @890.53,284.5,14.94,16 t="7d"
+           text @890.6,284.5,14.8,16 t="7d"
           tab #dashboard:rng:1 @927,282.5,56,20 lb="30d" tab
            text @942.71,284.5,24.58,16 t="30d"
           tab #dashboard:rng:2 @984,282.5,56,20 lb="90d" tab

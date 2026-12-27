@@ -10,7 +10,7 @@ use weft::{
 
 use crate::button::{CopyButton, IconButton};
 use crate::choice::Tone;
-use crate::input_shell::{InputShell, InputSize};
+use crate::input_shell::{InputShell, InputSize, MULTILINE_PAD_Y};
 use crate::look::{Action, Handler, mask_dots};
 
 /// A full kit-styled single-line text input with optional leading/trailing icons, clear button,
@@ -423,7 +423,7 @@ impl<S: 'static> Textarea<S> {
             .invalid(invalid)
             .disabled(self.disabled)
             .w_full()
-            .min_h(self.min_height - 2.0 * (t.spacing.s1 + 2.0) - 2.0)
+            .min_h(self.min_height - 2.0 * MULTILINE_PAD_Y - 2.0)
             .focus_ring(Color::TRANSPARENT)
             .font_size(crate::look::input_font_size(t))
             .color(c.text_strong);

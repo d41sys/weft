@@ -61,6 +61,8 @@ generic @0,0,460,1100 hov
                generic @176,362,6,6
            generic @43,410,374,130
             radio #metrics:orders @47,414,366,122 lb="Orders 1,093" ck tab
+             generic @47,414,366,122
+              generic @59,534,342,2
              text @59,426,342,16 t="Orders"
              generic @59,450,342,34
               text @59,450,74.27,34 t="1,093"
@@ -82,7 +84,6 @@ generic @0,0,460,1100 hov
                image @59,492,124,32 deco trim_end=1 trim_start=0
                image @59,492,124,32 deco trim_end=1 trim_start=0
                generic @176,494.71,6,6
-             generic @59,534,342,2
           generic @43,541,374,261
            generic @43,541,374,130
             radio #metrics:refunds @47,545,366,122 lb="Refunds 18" ck=false tab

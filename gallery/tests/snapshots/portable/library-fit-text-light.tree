@@ -185,7 +185,7 @@ generic @0,0,1100,900 hov
         radiogroup #fit-title @301,239,758,36 lb="Title"
          radio #fit-title:0 @305,243,249.33,28 lb="Short" ck tab
           generic #fit-title:pill:0 @305,243,249.33,28
-          text @412.51,249,34.32,16 t="Short"
+          text @412.79,249,33.74,16 t="Short"
          radio #fit-title:1 @555.33,243,249.33,28 lb="Longer" ck=false tab
           text @658.13,249,43.74,16 t="Longer"
          radio #fit-title:2 @805.67,243,249.33,28 lb="Very long" ck=false tab

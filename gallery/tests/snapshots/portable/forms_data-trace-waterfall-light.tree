@@ -537,8 +537,8 @@ generic @0,0,1100,900 hov
                  generic @328,486,16,16
                   image @330,488,12,12 deco
                 generic @350,490,8,8
-                text @364,487,70.65,14 t="metal.encode"
-                text @440.65,487,19.99,14 t="gpu"
+                text @364,487,72.76,14 t="metal.encode"
+                text @442.76,487,19.99,14 t="gpu"
                generic @542,479,432,30
                 generic @542,479,269.87,30
                 generic #trace-waterfall-demo:bar:metal @811.87,487,142.33,14

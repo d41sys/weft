@@ -331,7 +331,7 @@ generic @0,0,1100,900
                text @533.16,404,42.08,14 t="Multiply"
               radio #inspector-blend:2 @595.6,403,80.8,16 lb="Screen" ck tab
                generic #inspector-blend:pill:2 @595.6,403,80.8,16
-               text @617.29,404,37.43,14 t="Screen"
+               text @617.48,404,37.04,14 t="Screen"
             button #inspector-main:rst:appearance:1 @706,399,24,24 lb="Reset Blend" tab
              image @711,404,14,14 deco
          generic @302,436,438,1

@@ -321,6 +321,8 @@ generic @0,0,1100,900 hov
           generic @303,261,754,130
            generic @303,261,376.5,130
             radio #metrics:revenue @307,265,368.5,122 lb="Revenue $48,210" ck tab
+             generic @307,265,368.5,122
+              generic @319,385,344.5,2
              text @319,277,344.5,16 t="Revenue"
              generic @319,301,344.5,34
               text @319,301,108,34 t="$48,210"
@@ -344,7 +346,6 @@ generic @0,0,1100,900 hov
                image @319,343,124,32 deco trim_end=1 trim_start=0
                image @319,343,124,32 deco trim_end=1 trim_start=0
                generic @436,344,6,6
-             generic @319,385,344.5,2
            generic @680.5,261,376.5,130
             radio #metrics:orders @684.5,265,368.5,122 lb="Orders 1,093" ck=false tab
              text @696.5,277,344.5,16 t="Orders"

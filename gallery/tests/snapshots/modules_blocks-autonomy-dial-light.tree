@@ -237,7 +237,7 @@ generic @0,0,1100,900 hov
            text @376.95,318,68.34,16 t="Ask always"
           radio #autonomy-lvl-1 @501.25,312,178.25,28 lb="Safe edits" ck tab
            generic #autonomy-group:pill:1 @501.25,312,178.25,28
-           text @558.91,318,62.92,16 t="Safe edits"
+           text @559.48,318,61.78,16 t="Safe edits"
           radio #autonomy-lvl-2 @680.5,312,178.25,28 lb="Supervised" ck=false tab
            text @734.7,318,69.85,16 t="Supervised"
           radio #autonomy-lvl-3 @859.75,312,178.25,28 lb="Autonomous" ck=false tab

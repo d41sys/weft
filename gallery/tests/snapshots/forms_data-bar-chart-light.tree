@@ -447,7 +447,7 @@ generic @0,0,1100,900
         radiogroup #bar-chart-state @301,1458,758,36 lb="State"
          radio #bar-chart-state:0 @305,1462,186.75,28 lb="Data" ck tab
           generic #bar-chart-state:pill:0 @305,1462,186.75,28
-          text @383.69,1468,29.37,16 t="Data"
+          text @383.93,1468,28.88,16 t="Data"
          radio #bar-chart-state:1 @492.75,1462,186.75,28 lb="Loading" ck=false tab
           text @561.48,1468,49.28,16 t="Loading"
          radio #bar-chart-state:2 @680.5,1462,186.75,28 lb="Error" ck=false tab

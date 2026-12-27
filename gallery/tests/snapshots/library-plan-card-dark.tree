@@ -247,7 +247,7 @@ generic @0,0,1100,900 hov
           text @613.09,269,50.22,16 t="Monthly"
          radio #plan-cycle:1 @680.5,263,82.6,28 lb="Yearly" ck tab
           generic #plan-cycle:pill:1 @680.5,263,82.6,28
-          text @702.3,269,39.01,16 t="Yearly"
+          text @702.74,269,38.11,16 t="Yearly"
         generic @301,311,758,305 hov
          generic @301,311,373,305 hov
           group #plan-free @301,311,373,305 lb="Solo" hov

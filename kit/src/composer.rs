@@ -503,7 +503,8 @@ impl<S: 'static> Composer<S> {
         let body = t.text.md;
         let text_x = (t.spacing.s3 - nest.gap).max(0.0);
         let text_y = if self.toolbar.is_some() {
-            t.spacing.s1
+            // As far from the top as from the start.
+            text_x
         } else {
             ((ButtonSize::Compact.height() - body.line) / 2.0).max(0.0)
         };

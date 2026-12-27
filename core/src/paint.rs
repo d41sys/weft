@@ -4,7 +4,7 @@ use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use weft_base::{BlendMode, Color, Edges, Filter, Point, Projective, Radii, Rect, Size, Transform};
-use weft_gfx::{BorderKind, Cmd, DisplayList, Layer, Paint, PathFill, PathStroke};
+use weft_gfx::{BorderKind, Cmd, DisplayList, GradientStop, Layer, Paint, PathFill, PathStroke};
 
 use crate::el::Gradient;
 use crate::field::{CARET_WIDTH, FieldState, Part};
@@ -229,6 +229,11 @@ fn env_hash(theme: &Theme, scale: f32, backdrop: Backdrop) -> u64 {
         c.misspelled,
     ] {
         hash_color(&mut h, col);
+    }
+    if let Some(g) = &theme.gradient {
+        for col in [g.accent, g.danger, g.warning, g.success] {
+            hash_color(&mut h, col);
+        }
     }
     scale.to_bits().hash(&mut h);
     backdrop.system.hash(&mut h);
@@ -575,6 +580,26 @@ const SHEEN_LAYER: u64 = 1 << 42;
 const SHEEN_MASK_LAYER: u64 = 1 << 43;
 
 /// The paint of a gradient over `rect`.
+/// The paint of a solid `color` in `rect`: a gradient when the theme makes one of it.
+pub(crate) fn theme_paint(theme: &Theme, color: Color, rect: Rect) -> Paint {
+    match theme.gradient_end(color) {
+        Some(end) => gradient_paint(
+            &Gradient::Linear {
+                angle: 135.0,
+                stops: Arc::new([
+                    GradientStop { offset: 0.0, color },
+                    GradientStop {
+                        offset: 1.0,
+                        color: end,
+                    },
+                ]),
+            },
+            rect,
+        ),
+        None => Paint::Solid(color),
+    }
+}
+
 pub(crate) fn gradient_paint(g: &Gradient, rect: Rect) -> Paint {
     let finite = |v: f32, fallback: f32| if v.is_finite() { v } else { fallback };
     match g {
@@ -1115,7 +1140,11 @@ fn open(
         cmds.push(Cmd::Rect {
             rect,
             radii,
-            paint: Paint::Solid(color),
+            paint: if p.gradient.is_some() {
+                Paint::Solid(color)
+            } else {
+                theme_paint(ctx.theme, color, rect)
+            },
         });
     }
     if let Some(g) = &p.gradient {
@@ -1186,7 +1215,15 @@ fn open(
     }
     if let Some(spec) = p.path.as_deref() {
         let inner = inner_rect(rect, n.border, n.padding);
-        path_cmd(spec, n.anim.as_deref(), &n.shaped, inner, look.trim, cmds);
+        path_cmd(
+            spec,
+            ctx.theme,
+            n.anim.as_deref(),
+            &n.shaped,
+            inner,
+            look.trim,
+            cmds,
+        );
     }
     if let Some(spec) = p.drawn.as_deref() {
         let inner = inner_rect(rect, n.border, n.padding);
@@ -1645,6 +1682,7 @@ fn highlight(
 /// of `node`, so the frame of its recursion keeps none of this.
 fn path_cmd(
     spec: &crate::vector::PathSpec,
+    theme: &Theme,
     anim: Option<&crate::motion::Anim>,
     shaped: &crate::vector::ShapedCell,
     inner: Rect,
@@ -1657,9 +1695,9 @@ fn path_cmd(
                 path: Arc::new(path),
                 ..spec.clone()
             };
-            cmds.extend(crate::vector::command(&morphed, inner, trim, shaped));
+            cmds.extend(crate::vector::command(&morphed, theme, inner, trim, shaped));
         }
-        None => cmds.extend(crate::vector::command(spec, inner, trim, shaped)),
+        None => cmds.extend(crate::vector::command(spec, theme, inner, trim, shaped)),
     }
 }
 

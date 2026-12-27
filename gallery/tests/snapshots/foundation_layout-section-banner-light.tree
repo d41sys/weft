@@ -204,7 +204,7 @@ generic @0,0,1100,900 hov
           text @807.83,267,44.74,16 t="Grid(3)"
          radio #section-layout:4 @905.8,263,149.2,24 lb="Banner" ck tab
           generic #section-layout:pill:4 @905.8,263,149.2,24
-          text @957.99,267,44.83,16 t="Banner"
+          text @958.41,267,43.98,16 t="Banner"
         region #section-demo @301,307,758,156 lb="Ship the interface, not the plumbing"
          generic @333,339,694,92
           generic #section-demo:words @333,339,428.7,92

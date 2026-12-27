@@ -4,7 +4,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Key, KeyEvent, Role, Transition, col, el, icon, row, text,
+    Act, Align, Builtin, Color, ColorExt, Cx, El, Key, KeyEvent, Role, Transition, col, el, icon,
+    row, text,
 };
 
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
@@ -147,9 +148,11 @@ impl<S: 'static> RadioCards<S> {
             let off = self.disabled || card.disabled;
             let k = format!("{key}:{i}");
             let border = if on { c.accent } else { c.line };
+            // The chosen line is thicker, taken from the room inside, so nothing moves.
+            let line: f32 = if on { 1.5 } else { 1.0 };
             let fill = if on {
-                c.accent
-                    .with_alpha(if t.scheme.is_dark() { 0.08 } else { 0.04 })
+                c.raised
+                    .mix(c.accent, if t.scheme.is_dark() { 0.10 } else { 0.05 })
             } else {
                 c.raised
             };
@@ -158,10 +161,7 @@ impl<S: 'static> RadioCards<S> {
                 .size(16.0, 16.0)
                 .shrink(0.0)
                 .radius(t.radii.pill)
-                .border(
-                    if on { 1.5 } else { 1.0 },
-                    if on { c.accent } else { mark_border(t) },
-                )
+                .border(1.0, if on { c.accent } else { mark_border(t) })
                 .fill(if on { c.accent } else { Color::TRANSPARENT })
                 .center()
                 .animate(snappy(t));
@@ -203,10 +203,10 @@ impl<S: 'static> RadioCards<S> {
                 .label(card.title)
                 .checked(on)
                 .gap(6.0)
-                .pad(14.0)
+                .pad(15.0 - line)
                 .radius(t.radii.medium)
                 .fill(fill)
-                .border(if on { 1.5 } else { 1.0 }, border)
+                .border(line, border)
                 .hover_fill(if off || on {
                     fill
                 } else {

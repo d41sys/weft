@@ -15,8 +15,8 @@ use crate::disclosure::Disclosure;
 use crate::divider::Divider;
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{
-    Action, Handler, collapse_exit, disclosure_body, eased_height, held, hover, pressable, quick,
-    reveal_slip, selected_fill, tone_ink,
+    Action, Handler, RowLight, collapse_exit, disclosure_body, eased_height, held, pressable,
+    quick, reveal_slip, tone_ink,
 };
 use crate::tag::Tag;
 use crate::typography::TypeSize;
@@ -475,6 +475,7 @@ impl<S: 'static> List<S> {
             .role(Role::List)
             .label(self.label)
             .w_full()
+            .hover_group()
             .clip();
 
         for (idx, item) in self.items.into_iter().enumerate() {
@@ -507,16 +508,7 @@ impl<S: 'static> List<S> {
                 .align(Align::Center)
                 .gap(t.spacing.s3)
                 .pad_xy(t.spacing.s3, t.spacing.s2 + 2.0)
-                .fill(if item.selected {
-                    selected_fill(t)
-                } else {
-                    weft::Color::TRANSPARENT
-                })
-                .hover_fill(if item.selected {
-                    crate::look::hover_selected(t)
-                } else {
-                    hover(t)
-                })
+                .row_light(t, item.selected)
                 .pressed_fill(held(t))
                 .animate(quick(t))
                 // A row that comes slips in, one that goes fades, and the rows after it glide.

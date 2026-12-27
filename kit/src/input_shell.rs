@@ -96,6 +96,10 @@ impl InputSize {
     }
 }
 
+/// The room above and below the text of a [`InputShell::multiline`] frame, inside its line: a
+/// medium field's room at the sides, so the first line is as far from the top as from the start.
+pub(crate) const MULTILINE_PAD_Y: f32 = 10.0;
+
 /// The frame of a field: its height, its fill, its line, its corners, and its slots: a cell and
 /// a picture before what is typed, buttons and cells after it. It is sunken when read only or
 /// disabled, and dimmed when disabled.
@@ -242,7 +246,7 @@ impl<S: 'static> InputShell<S> {
     }
 
     /// The room above and below what is in a [`InputShell::multiline`] frame, in px, inside its
-    /// line (6 px unless told otherwise).
+    /// line ([`MULTILINE_PAD_Y`] unless told otherwise).
     pub fn pad_y(mut self, px: f32) -> Self {
         self.pad_y = Some(px);
         self
@@ -382,7 +386,7 @@ impl<S: 'static> InputShell<S> {
         // A segment's box is drawn, so a picture keeps its distance to the box.
         let to_content = content_gap(if self.segments { 0.0 } else { self.text_inset });
         let pad_y = if self.multiline {
-            self.pad_y.unwrap_or(t.spacing.s1 + 2.0) - give
+            self.pad_y.unwrap_or(MULTILINE_PAD_Y) - give
         } else {
             0.0
         };

@@ -278,7 +278,7 @@ generic @0,0,1100,900
          radiogroup #calendar-schedule-view @301,277,135,36 lb="View"
           radio #calendar-schedule-view:0 @305,281,63,28 lb="Week" ck tab
            generic #calendar-schedule-view:pill:0 @305,281,63,28
-           text @319.11,287,34.78,16 t="Week"
+           text @319.37,287,34.26,16 t="Week"
           radio #calendar-schedule-view:1 @369,281,63,28 lb="Day" ck=false tab
            text @388.63,287,23.73,16 t="Day"
          radiogroup #calendar-schedule-density @444,277,281.2,36 lb="Hour density"
@@ -286,7 +286,7 @@ generic @0,0,1100,900
            text @465.08,287,56.25,16 t="Compact"
           radio #calendar-schedule-density:1 @539.4,281,90.4,28 lb="Standard" ck tab
            generic #calendar-schedule-density:pill:1 @539.4,281,90.4,28
-           text @555.68,287,57.84,16 t="Standard"
+           text @556.27,287,56.67,16 t="Standard"
           radio #calendar-schedule-density:2 @630.8,281,90.4,28 lb="Tall" ck=false tab
            text @665.45,287,21.1,16 t="Tall"
         generic #calendar-schedule-panel:0 @301,325,758,442

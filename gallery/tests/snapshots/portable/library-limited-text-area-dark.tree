@@ -217,7 +217,7 @@ generic @0,0,1100,900
        generic @301,259,360,104
         generic #bio:limited @301,259,360,104
          generic @301,259,360,84
-          textbox #bio:area @310,266,342,70 lb="About you" v="Builds small tools for people who write. Keeps a garden and a notebook. And then writes far more than asked." ph="A line about you" sel=[108,108] caret=108 multi foc tab sc=0,0,0,0 end
+          textbox #bio:area @310,270,342,62 lb="About you" v="Builds small tools for people who write. Keeps a garden and a notebook. And then writes far more than asked." ph="A line about you" sel=[108,108] caret=108 multi foc tab sc=0,0,0,0 end
          generic @301,347,360,16
           generic @301,348,306.46,14
            status #bio:words:over @301,348,65.19,14 lb="28 too many" t="28 too many"

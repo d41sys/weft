@@ -273,7 +273,7 @@ generic @0,0,1100,900
           text @382.03,246,33.46,16 t="Open"
           text #pills-status:open:count:12 @423.49,247,14.27,14 t="12"
          radio #pills-status:review @454.76,239,97.07,30 lb="In review" ck tab
-          generic #pills-status:review:fill @455.76,240,95.07,28
+          generic #pills-status:review:fill @454.76,239,97.07,30
           text @467.76,246,55.94,16 t="In review"
           text #pills-status:review:count:5 @531.7,247,7.13,14 t="5"
          radio #pills-status:done @555.83,239,80.96,30 lb="Done" ck=false

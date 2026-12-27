@@ -195,17 +195,17 @@ generic @0,0,1100,900
        generic @301,259,758,300
         region #directory @301,259,758,270 lb="Resource directory"
          generic @316,274,728,28
-          tablist #directory:cats @316,274,272.35,28 lb="Category"
-           tab #directory:cat:All @320,278,42.26,20 lb="All" tab
-            generic #directory:cats:pill:0 @320,278,42.26,20
-            text @333,280,16.26,16 t="All"
-           tab #directory:cat:Icons @363.26,278,59.72,20 lb="Icons" tab
-            text @376.26,280,33.72,16 t="Icons"
-           tab #directory:cat:Motion @423.98,278,69.09,20 lb="Motion" tab
-            text @436.98,280,43.09,16 t="Motion"
-           tab #directory:cat:Templates @494.07,278,90.28,20 lb="Templates" tab
-            text @507.07,280,64.28,16 t="Templates"
-          generic @594.35,288,393.81,0
+          tablist #directory:cats @316,274,271.86,28 lb="Category"
+           tab #directory:cat:All @320,278,41.77,20 lb="All" tab
+            generic #directory:cats:pill:0 @320,278,41.77,20
+            text @333,280,15.77,16 t="All"
+           tab #directory:cat:Icons @362.77,278,59.72,20 lb="Icons" tab
+            text @375.77,280,33.72,16 t="Icons"
+           tab #directory:cat:Motion @423.49,278,69.09,20 lb="Motion" tab
+            text @436.49,280,43.09,16 t="Motion"
+           tab #directory:cat:Templates @493.57,278,90.28,20 lb="Templates" tab
+            text @506.57,280,64.28,16 t="Templates"
+          generic @593.86,288,394.31,0
           text @994.17,281,49.83,14 t="6 curated"
          generic @316,314,728,200
           generic @316,314,728,96

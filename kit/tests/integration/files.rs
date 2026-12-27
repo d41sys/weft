@@ -84,7 +84,7 @@ fn a_cropper_model_keeps_the_frame_in_the_picture() {
         inside(&m, 640, 440);
     }
     let turned = m.crop();
-    assert_eq!(turned.turns, 3);
+    assert_eq!(turned.turns, 1);
     assert!((turned.width as f32 / turned.height as f32 - 16.0 / 9.0).abs() < 0.05);
     m.apply(CropEvent::Reset);
     assert_eq!(m.crop(), start);
@@ -255,6 +255,33 @@ fn press(rt: &mut Runtime<Ui>, k: &str) {
 }
 
 #[test]
+fn an_enlarged_picture_is_moved_under_the_frame_and_never_leaves_it() {
+    let mut m = CropperModel::new(640, 440);
+    // Fitted, there is nothing to move.
+    let start = m.crop();
+    m.apply(CropEvent::Grab(CropHandle::Picture));
+    m.apply(CropEvent::Drag(80.0, 40.0));
+    m.apply(CropEvent::Drop);
+    assert_eq!(m.crop(), start);
+    m.apply(CropEvent::Zoom(3.0));
+    let before = m.crop();
+    m.apply(CropEvent::Grab(CropHandle::Picture));
+    m.apply(CropEvent::Drag(30.0, 0.0));
+    m.apply(CropEvent::Drop);
+    let after = m.crop();
+    // The picture goes right, so the frame is on what was to its left, at the same size.
+    assert!(after.x < before.x, "{before:?} {after:?}");
+    assert_eq!((after.width, after.height), (before.width, before.height));
+    for by in [(9999.0, 9999.0), (-9999.0, -9999.0)] {
+        m.apply(CropEvent::Grab(CropHandle::Picture));
+        m.apply(CropEvent::Drag(by.0, by.1));
+        m.apply(CropEvent::Drop);
+        let c = m.crop();
+        assert!(c.x + c.width <= 640 && c.y + c.height <= 440, "{c:?}");
+    }
+}
+
+#[test]
 fn the_frame_is_moved_sized_and_dragged_by_keys_and_pointer() {
     let mut rt = runtime();
     let start = rt.state().crop.crop();
@@ -268,7 +295,7 @@ fn the_frame_is_moved_sized_and_dragged_by_keys_and_pointer() {
     assert!(rt.state().crop.crop().width < start.width);
     key(&mut rt, "r");
     rt.frame();
-    assert_eq!(rt.state().crop.crop().turns, 3);
+    assert_eq!(rt.state().crop.crop().turns, 1);
     key(&mut rt, "Home");
     rt.frame();
     assert_eq!(rt.state().crop.crop(), start);

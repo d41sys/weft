@@ -1002,6 +1002,39 @@ pub(crate) fn sheen<S>(line: El<S>, rest: f32, band: f32, secs: f32) -> El<S> {
         .enter(Transition::new(Motion::linear(secs).repeat(Repeat::Forever, false)).sweep(-0.5))
 }
 
+/// `color` itself as the fill of a swatch, a colour to be read or chosen: a theme that makes
+/// gradients of its colours ([`weft::Theme::with_gradient`]) leaves it as it is.
+pub(crate) trait ExactFill {
+    fn exact_fill(self, color: Color) -> Self;
+}
+
+impl<S> ExactFill for El<S> {
+    fn exact_fill(self, color: Color) -> Self {
+        // A box with a gradient of its own keeps its fill as given; this one draws nothing.
+        self.fill(color)
+            .linear_gradient(0.0, [(0.0, Color::TRANSPARENT), (1.0, Color::TRANSPARENT)])
+    }
+}
+
+/// The light of a row in a list of which one is chosen (put `hover_group` on the list).
+pub(crate) trait RowLight {
+    /// Lights the row under the pointer, and at rest when it is the chosen one (`on`), which
+    /// gives its light up to the row under the pointer: its words say it is chosen meanwhile.
+    fn row_light(self, t: &Theme, on: bool) -> Self;
+}
+
+impl<S> RowLight for El<S> {
+    fn row_light(self, t: &Theme, on: bool) -> Self {
+        if on {
+            self.fill(selected_fill(t))
+                .hover_fill(hover_selected(t))
+                .yield_fill(Color::TRANSPARENT)
+        } else {
+            self.fill(Color::TRANSPARENT).hover_fill(hover(t))
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

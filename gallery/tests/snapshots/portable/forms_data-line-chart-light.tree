@@ -357,7 +357,7 @@ generic @0,0,1100,900
         radiogroup #line-chart-curve @301,1071,758,36 lb="Curve"
          radio #line-chart-curve:0 @305,1075,249.33,28 lb="Smooth" ck tab
           generic #line-chart-curve:pill:0 @305,1075,249.33,28
-          text @405.38,1081,48.57,16 t="Smooth"
+          text @405.71,1081,47.91,16 t="Smooth"
          radio #line-chart-curve:1 @555.33,1075,249.33,28 lb="Straight" ck=false tab
           text @655.63,1081,48.75,16 t="Straight"
          radio #line-chart-curve:2 @805.67,1075,249.33,28 lb="Stepped" ck=false tab
@@ -644,7 +644,7 @@ generic @0,0,1100,900
          radiogroup #line-chart-view @301,2743,678,36 lb="View"
           radio #line-chart-view:0 @305,2747,334.5,28 lb="Year" ck tab
            generic #line-chart-view:pill:0 @305,2747,334.5,28
-           text @458.03,2753,28.43,16 t="Year"
+           text @458.21,2753,28.09,16 t="Year"
           radio #line-chart-view:1 @640.5,2747,334.5,28 lb="Day" ck=false tab
            text @795.73,2753,24.04,16 t="Day"
          button #line-chart-day-prev @987,2743,32,32 lb="Previous day" dis
@@ -729,7 +729,7 @@ generic @0,0,1100,900
         radiogroup #line-chart-state @301,3367,758,36 lb="State"
          radio #line-chart-state:0 @305,3371,186.75,28 lb="Data" ck tab
           generic #line-chart-state:pill:0 @305,3371,186.75,28
-          text @383.89,3377,28.97,16 t="Data"
+          text @384.06,3377,28.63,16 t="Data"
          radio #line-chart-state:1 @492.75,3371,186.75,28 lb="Loading" ck=false tab
           text @561.18,3377,49.9,16 t="Loading"
          radio #line-chart-state:2 @680.5,3371,186.75,28 lb="Error" ck=false tab

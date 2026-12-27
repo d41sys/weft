@@ -313,23 +313,23 @@ generic @0,0,1100,900
            text @446.58,716,60.25,16 t="Divergent"
           radio #data-theme-mode:2 @534.6,712,113.8,24 lb="Sequential" ck tab
            generic #data-theme-mode:pill:2 @534.6,712,113.8,24
-           text @557.96,716,67.09,16 t="Sequential"
+           text @558.63,716,65.73,16 t="Sequential"
          radiogroup #data-theme-variant @668.4,708,281.2,32 lb="Variant"
           radio #data-theme-variant:0 @672.4,712,90.4,24 lb="Gradient" ck=false tab
            text @690.82,716,53.56,16 t="Gradient"
           radio #data-theme-variant:1 @763.8,712,90.4,24 lb="Flat" ck tab
            generic #data-theme-variant:pill:1 @763.8,712,90.4,24
-           text @797.21,716,23.59,16 t="Flat"
+           text @797.47,716,23.05,16 t="Flat"
           radio #data-theme-variant:2 @855.2,712,90.4,24 lb="Outline" ck=false tab
            text @878.11,716,44.57,16 t="Outline"
-         radiogroup #data-theme-grid @301,752,196,32 lb="Grid"
-          radio #data-theme-grid:0 @305,756,62,24 lb="Y" ck tab
-           generic #data-theme-grid:pill:0 @305,756,62,24
-           text @331.56,760,8.88,16 t="Y"
-          radio #data-theme-grid:1 @368,756,62,24 lb="Both" ck=false tab
-           text @384.48,760,29.04,16 t="Both"
-          radio #data-theme-grid:2 @431,756,62,24 lb="None" ck=false tab
-           text @445.68,760,32.65,16 t="None"
+         radiogroup #data-theme-grid @301,752,193,32 lb="Grid"
+          radio #data-theme-grid:0 @305,756,61,24 lb="Y" ck tab
+           generic #data-theme-grid:pill:0 @305,756,61,24
+           text @331.15,760,8.69,16 t="Y"
+          radio #data-theme-grid:1 @367,756,61,24 lb="Both" ck=false tab
+           text @382.98,760,29.04,16 t="Both"
+          radio #data-theme-grid:2 @429,756,61,24 lb="None" ck=false tab
+           text @443.18,760,32.65,16 t="None"
       generic @301,796,758,40
        generic @301,796,758,18
         text @301,796,6.06,18 t="•"

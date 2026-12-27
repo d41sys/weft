@@ -246,7 +246,7 @@ generic @0,0,1100,900
           text #field-about:label @301,513,37.39,16 t="About"
          generic @301,533,758,104
           generic @301,533,758,84 lb="About"
-           textbox #field-about-area:area @310,540,740,70 lb="About" v="" multi tab sc=0,0,0,0 end
+           textbox #field-about-area:area @310,544,740,62 lb="About" v="" multi tab sc=0,0,0,0 end
           generic #field-about:note @301,617,758,20
            text #field-about:help @301,621,758,16 t="Markdown is fine."
         group #field-sync @301,649,758,40 lb="Sync"

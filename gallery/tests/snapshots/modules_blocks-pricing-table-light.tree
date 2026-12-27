@@ -410,14 +410,14 @@ generic @0,0,1100,900
        generic @301,277,758,361
         group #pricing @301,277,758,331 lb="Pricing plans"
          generic @301,277,758,32
-          tablist #pricing:cycle @301,277,154.95,32 lb="Billing cycle"
+          tablist #pricing:cycle @301,277,154.02,32 lb="Billing cycle"
            tab #pricing:cyc:Monthly @305,281,76.22,24 lb="Monthly" tab
             text @318,285,50.22,16 t="Monthly"
-           tab #pricing:cyc:Annual @382.22,281,69.74,24 lb="Annual" tab
-            generic #pricing:cycle:pill:1 @382.22,281,69.74,24
-            text @395.22,285,43.74,16 t="Annual"
-          generic @463.95,283,71.55,20
-           text @472.95,286.5,53.55,13 t="Save 20%"
+           tab #pricing:cyc:Annual @382.22,281,68.8,24 lb="Annual" tab
+            generic #pricing:cycle:pill:1 @382.22,281,68.8,24
+            text @395.22,285,42.8,16 t="Annual"
+          generic @463.02,283,71.55,20
+           text @472.02,286.5,53.55,13 t="Save 20%"
          generic @301,325,758,283
           generic #pricing:tier:starter @301,325,244.67,283
            generic @318,342,210.67,39
