@@ -1093,10 +1093,17 @@ impl<S: 'static> Shared<S> {
             .animate(snappy(t))
             .hover_fill(if chosen { hover_selected(t) } else { hover(t) });
         if apart > 0.0 {
-            // Each row a card of its own, the hover and the choice in its line as well.
+            // Each row a card of its own. Its fill says it is chosen, as in every other style.
             line = line
+                // The room between two cards, above each, so the first clears the header. It is
+                // the row's own margin: a box round the row would take the row's place in the
+                // list, and a tool would be told of a row with no number and no name.
+                .margin_edges(weft::Edges {
+                    top: apart,
+                    ..weft::Edges::default()
+                })
                 .radius(t.radii.medium)
-                .border(1.0, if chosen { c.accent } else { c.line })
+                .border(1.0, c.line)
                 .fill(c.raised)
                 .clip();
         } else if let Some(stripe) = look.stripe.filter(|_| pos % 2 == 1) {
@@ -1175,43 +1182,31 @@ impl<S: 'static> Shared<S> {
         }
         let this = Rc::clone(self);
         let double = Rc::clone(self);
-        let line = line
-            .on_press_with(move |s, a| {
-                let before = (this.get)(s).revision;
-                let mods = a.mods();
-                // A cell being edited keeps the focus; any other press brings it to the table.
-                if (this.get)(s).editing.is_none() {
-                    a.focus(this.key.as_str());
-                }
-                (this.get_mut)(s).click(&this.rows, pos, mods);
-                this.selection_changed(s, a, before);
-            })
-            .on_double_click_with(move |s, a| {
-                let this = &double;
-                if (this.get)(s).editing.is_some() {
-                    return;
-                }
-                // The second press of a double click chose the row already.
-                match this.editable_column((this.get)(s)) {
-                    Some(c) if this.editor.is_some() => this.begin_edit(s, a, id, c),
-                    _ => {
-                        if let Some(h) = &this.on_activate {
-                            h(s, a, id);
-                        }
+        line.on_press_with(move |s, a| {
+            let before = (this.get)(s).revision;
+            let mods = a.mods();
+            // A cell being edited keeps the focus; any other press brings it to the table.
+            if (this.get)(s).editing.is_none() {
+                a.focus(this.key.as_str());
+            }
+            (this.get_mut)(s).click(&this.rows, pos, mods);
+            this.selection_changed(s, a, before);
+        })
+        .on_double_click_with(move |s, a| {
+            let this = &double;
+            if (this.get)(s).editing.is_some() {
+                return;
+            }
+            // The second press of a double click chose the row already.
+            match this.editable_column((this.get)(s)) {
+                Some(c) if this.editor.is_some() => this.begin_edit(s, a, id, c),
+                _ => {
+                    if let Some(h) = &this.on_activate {
+                        h(s, a, id);
                     }
                 }
-            });
-        if apart > 0.0 {
-            // The room between two cards, above each, so the first clears the header.
-            return el()
-                .w_full()
-                .pad_edges(weft::Edges {
-                    top: apart,
-                    ..weft::Edges::default()
-                })
-                .child(line);
-        }
-        line
+            }
+        })
     }
 }
 

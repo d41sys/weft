@@ -282,6 +282,65 @@ fn an_enlarged_picture_is_moved_under_the_frame_and_never_leaves_it() {
 }
 
 #[test]
+fn a_frame_as_small_as_it_goes_is_sized_at_the_edge_of_the_picture() {
+    // Rounding put the least right edge a hair past the picture's own here.
+    let mut m = CropperModel::new(640, 440);
+    for e in [
+        CropEvent::Grab(CropHandle::West),
+        CropEvent::Drag(295.0, 71.0),
+        CropEvent::Drop,
+        CropEvent::Grab(CropHandle::Move),
+        CropEvent::Drag(74.0, 58.0),
+        CropEvent::Drop,
+        CropEvent::Zoom(2.0),
+        CropEvent::Grab(CropHandle::East),
+        CropEvent::Drag(121.0, -109.0),
+        CropEvent::Drop,
+    ] {
+        m.apply(e);
+    }
+    // And from many other places, in the order a cheap generator gives.
+    let mut seed = 7u32;
+    let mut next = |n: u32| {
+        seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        (seed >> 16) % n
+    };
+    let handles = [
+        CropHandle::Move,
+        CropHandle::Picture,
+        CropHandle::North,
+        CropHandle::South,
+        CropHandle::East,
+        CropHandle::West,
+        CropHandle::NorthEast,
+        CropHandle::SouthWest,
+    ];
+    for _ in 0..40_000 {
+        let by = (next(800) as f32 - 400.0, next(800) as f32 - 400.0);
+        match next(12) {
+            0 => m.apply(CropEvent::Zoom(1.0 + next(70) as f32 / 10.0)),
+            1 => m.apply(CropEvent::Turn),
+            2 => m.apply(CropEvent::Aspect(
+                [None, Some(1.0), Some(1.7)][next(3) as usize],
+            )),
+            _ => {
+                m.apply(CropEvent::Grab(handles[next(8) as usize]));
+                m.apply(CropEvent::Drag(by.0, by.1));
+                m.apply(CropEvent::Drop);
+            }
+        }
+        let c = m.crop();
+        let (w, h) = if c.turns.is_multiple_of(2) {
+            (640, 440)
+        } else {
+            (440, 640)
+        };
+        assert!(c.width > 0 && c.height > 0, "{c:?}");
+        assert!(c.x + c.width <= w && c.y + c.height <= h, "{c:?}");
+    }
+}
+
+#[test]
 fn the_frame_is_moved_sized_and_dragged_by_keys_and_pointer() {
     let mut rt = runtime();
     let start = rt.state().crop.crop();
