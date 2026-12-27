@@ -931,6 +931,50 @@ fn a_view_that_got_to_its_end_holds_what_is_dragged_while_rows_wait_to_be_built(
     }
 }
 
+/// The rows that wait to be built are of a view inside the one whose end was asked for.
+#[test]
+fn a_view_that_got_to_its_end_does_not_wait_for_the_rows_of_one_inside_it() {
+    fn view(rows: &[usize; 2], _: &Cx) -> El<[usize; 2]> {
+        let lines = |n: usize| {
+            list(
+                format!("lines{n}"),
+                rows[n],
+                move |i| format!("{n}r{i}"),
+                move |_: &[usize; 2], _: &Cx, i| {
+                    let says = text(row_says(i)).key(format!("{n}t{i}"));
+                    row().h(20.0).child(says)
+                },
+            )
+            .row_text(|_, i| row_says(i))
+        };
+        let inner = col().key("inner").size(300.0, 100.0).shrink(0.0);
+        let inner = inner.stick_to_end().child(lines(1));
+        let outer = col().key("outer").size(300.0, 300.0).selectable();
+        outer.stick_to_end().child(lines(0)).child(inner)
+    }
+    let mut rt = Runtime::new([60, 60], view, (400.0, 400.0), 1.0, false);
+    rt.finish_rows();
+    rt.set_row_budget(1);
+    let step = |rt: &mut Runtime<[usize; 2]>, more: [usize; 2]| {
+        rt.update(|rows, _| {
+            rows[0] += more[0];
+            rows[1] += more[1];
+        });
+        rt.advance(1.0 / 60.0);
+        rt.frame();
+    };
+    (0..5).for_each(|_| step(&mut rt, [0, 40]));
+    let (x, y) = spot(&mut rt, "0t55", 0.2);
+    rt.pointer_down(x, y);
+    rt.pointer_move(x + 40.0, y);
+    rt.scroll_to_end("outer");
+    (0..60).for_each(|_| step(&mut rt, [0, 40]));
+    let was = rt.rect_of("0t55");
+    assert!(was.is_some());
+    (0..30).for_each(|_| step(&mut rt, [1, 40]));
+    assert_eq!(rt.rect_of("0t55"), was);
+}
+
 /// The rows at the end are built over many frames, each a little taller than was guessed.
 #[test]
 fn a_view_asked_for_its_end_under_a_drag_gets_there_however_few_rows_a_frame_builds() {

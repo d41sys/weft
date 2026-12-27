@@ -694,19 +694,23 @@ impl RuntimeCore {
                 again = true;
             }
         }
-        for &si in &views {
-            let there = !again
-                && self.nodes[si]
+        if !again {
+            for &si in &views {
+                let waits = |&li: &usize| {
+                    self.has_placeholders(li) && self.y_scroller_above(li) == Some(si)
+                };
+                if self.nodes[si]
                     .scroll
                     .as_deref()
                     .is_some_and(|sc| sc.arriving)
-                && !self.has_placeholders(si..self.subtree_end(si) + 1);
-            if there {
-                self.nodes[si]
-                    .scroll
-                    .as_deref_mut()
-                    .expect("a view")
-                    .arriving = false;
+                    && !lists.iter().any(waits)
+                {
+                    self.nodes[si]
+                        .scroll
+                        .as_deref_mut()
+                        .expect("a view")
+                        .arriving = false;
+                }
             }
         }
         again

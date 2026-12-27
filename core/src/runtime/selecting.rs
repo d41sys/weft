@@ -171,7 +171,7 @@ impl RuntimeCore {
     }
 
     /// The nearest node around `i` that scrolls up and down.
-    fn y_scroller_above(&self, mut i: usize) -> Option<usize> {
+    pub(super) fn y_scroller_above(&self, mut i: usize) -> Option<usize> {
         loop {
             if self.nodes[i].scroll.is_some() && self.nodes[i].props.scroll.y {
                 return Some(i);
