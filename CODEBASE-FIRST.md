@@ -94,7 +94,7 @@ A new component is held to them by having a page. When the test fails, fix the c
 | 3 | Testing | Unit, script and snapshot tests | No property tests for the parsers and decoders (Markdown, SVG, pictures, clipboard) |
 | 4 | Formal | Four fuzz targets | They never run automatically. No model of the stateful parts (focus, overlays, the frame loop) |
 | 5 | Runtime | `SAFETY` comments on the `unsafe` blocks | Six `debug_assert`s outside tests; invariants are mostly unstated. Nothing checks that an `unsafe` block has its comment |
-| 6 | Feedback | `make check` is the only job of CI, with the same `cargo deny` as on the Mac | No job for Linux, Windows, the web, iOS or Android. When they were removed the web, iOS and Android builds did not compile. `RUSTSEC-2026-0206` (`rustybuzz` unmaintained) is ignored in `deny.toml` until the shaper is replaced, and `RUSTSEC-2026-0724` (`zbus` 5, Linux only) until `accesskit_unix` takes `zbus` 6.9 or later |
+| 6 | Feedback | `make check` is the only job of CI, with the same `cargo deny` as on the Mac | No job for Linux, Windows, the web, iOS or Android. When they were removed the web, iOS and Android builds did not compile. `RUSTSEC-2026-0206` (`rustybuzz` unmaintained) is ignored in `deny.toml` until the shaper is replaced, and `RUSTSEC-2026-0724` (`zbus` 5, on Linux and the other desktop Unixes) until `zbus` 5 is fixed or `accesskit_unix` takes 6.9 or later |
 | 7 | Judgment | `AGENTS.md` | No skill for the recurring jobs (regenerating goldens, adding a decoder) |
 
 ## Next, in order
