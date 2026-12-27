@@ -3379,7 +3379,7 @@ impl RuntimeCore {
     fn refresh(&mut self) -> bool {
         self.sync_font_generation();
         let mut relaid = false;
-        if self.view_stale {
+        if self.view_stale || self.layout_stale {
             self.drop_drag_anchors();
         }
         if self.view_stale && self.eased_only && self.layout_stale {
