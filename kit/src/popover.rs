@@ -9,7 +9,7 @@ use weft::{
 use crate::button::{ButtonSize, IconButton};
 use crate::card::{CARD_PAD, CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::look::{Action, overlay_surface, popover_enter, popover_exit};
+use crate::look::{Action, overlay_origin, overlay_surface};
 use crate::typography::{Heading, Text, TextInk, TypeSize};
 
 /// The widest a card-framed popover grows to hold its content (a long or translated action), from
@@ -185,16 +185,13 @@ impl<S: 'static> Popover<S> {
             (t.spacing.s4, t.spacing.s3)
         };
         let body = col().gap(gap).child(head).children(self.children);
-        // The overlay itself carries the frame and the popover's enter and exit.
+        // The overlay itself carries the frame and origin-aware enter and exit from the trigger.
         let shell = if self.card {
-            card_frame(
-                t,
-                CardStyle::Raised,
-                overlay().enter(popover_enter(t)).exit(popover_exit(t)),
-            )
+            card_frame(t, CardStyle::Raised, overlay())
         } else {
             overlay_surface(t, overlay())
         };
+        let shell = overlay_origin(cx, shell, self.side, self.cross);
         let mut card = shell
             .key(self.key)
             .role(Role::Dialog)

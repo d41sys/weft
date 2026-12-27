@@ -1,0 +1,266 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,906
+   navigation #nav @21,133,230,1652 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
+     image @227,682,14,14 deco
+    generic #nav:group:charts:wrap @21,707,230,0
+    button #nav:group:media @21,709,230,32 lb="Media & files" tab
+     text @31,717,188,16 t="Media & files"
+     image @227,718,14,14 deco
+    generic #nav:group:media:wrap @21,743,230,0
+    button #nav:group:people @21,745,230,32 lb="People & social" tab
+     text @31,753,188,16 t="People & social"
+     image @227,754,14,14 deco
+    generic #nav:group:people:wrap @21,779,230,0
+    button #nav:group:chat-ai @21,781,230,32 lb="Chat & AI" tab
+     text @31,789,188,16 t="Chat & AI"
+     image @227,790,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,815,230,0
+    button #nav:group:developer @21,817,230,32 lb="Developer tools" tab
+     text @31,825,188,16 t="Developer tools"
+     image @227,826,14,14 deco
+    generic #nav:group:developer:wrap @21,851,230,0
+    button #nav:group:editors @21,853,230,32 lb="Editors & maps" tab
+     text @31,861,188,16 t="Editors & maps"
+     image @227,862,14,14 deco
+    generic #nav:group:editors:wrap @21,887,230,0
+    button #nav:group:commerce @21,889,230,32 lb="Commerce" tab
+     text @31,897,188,16 t="Commerce"
+     image @227,898,14,14 deco
+    generic #nav:group:commerce:wrap @21,923,230,0
+    button #nav:group:page-sections @21,925,230,32 lb="Page sections" tab
+     text @31,933,188,16 t="Page sections"
+     image @227,934,14,14 deco
+    generic #nav:group:page-sections:wrap @21,959,230,0
+    button #nav:group:app-screens @21,961,230,32 lb="App screens" tab
+     text @31,969,188,16 t="App screens"
+     image @227,970,14,14 deco
+    generic #nav:group:app-screens:wrap @21,995,230,0
+    button #nav:group:devices @21,997,230,32 lb="Devices" tab
+     text @31,1005,188,16 t="Devices"
+     image @227,1006,14,14 deco
+    generic #nav:group:devices:wrap @21,1031,230,0
+    button #nav:group:scrolling @21,1033,230,32 lb="Scrolling" tab
+     text @31,1041,188,16 t="Scrolling"
+     image @227,1042,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1067,230,610
+     generic #nav:group:scrolling:body @21,1067,230,610
+      link #nav:/scrolling/scroller @21,1067,230,32 lb="Scroller" tab
+       text @47,1075,194,16 t="Scroller"
+      link #nav:/scrolling/carousel @21,1101,230,32 lb="Carousel" tab
+       text @47,1109,194,16 t="Carousel"
+      link #nav:/scrolling/marquee @21,1135,230,32 lb="Marquee" tab
+       text @47,1143,194,16 t="Marquee"
+      link #nav:/scrolling/infinite-scroll @21,1169,230,32 lb="InfiniteScroll" tab
+       text @47,1177,194,16 t="InfiniteScroll"
+      link #nav:/scrolling/infinite-loader @21,1203,230,32 lb="InfiniteLoader" tab
+       text @47,1211,194,16 t="InfiniteLoader"
+      link #nav:/scrolling/pull-to-refresh @21,1237,230,32 lb="PullToRefresh" tab
+       text @47,1245,194,16 t="PullToRefresh"
+      link #nav:/scrolling/scroll-lock @21,1271,230,32 lb="ScrollLock" tab
+       text @47,1279,194,16 t="ScrollLock"
+      link #nav:/scrolling/scroll-bar @21,1305,230,32 lb="ScrollBar" tab
+       text @47,1313,194,16 t="ScrollBar"
+      link #nav:/scrolling/scroll-progress @21,1339,230,32 lb="ScrollProgress" tab
+       text @47,1347,194,16 t="ScrollProgress"
+      link #nav:/scrolling/scroll-to-top @21,1373,230,32 lb="ScrollToTop" tab
+       text @47,1381,194,16 t="ScrollToTop"
+      link #nav:/scrolling/reveal-fx @21,1407,230,32 lb="RevealFx" tab
+       text @47,1415,194,16 t="RevealFx"
+      link #nav:/scrolling/scroll-story @21,1441,230,32 lb="ScrollStory" tab
+       text @47,1449,194,16 t="ScrollStory"
+      link #nav:/scrolling/scroll-timeline @21,1475,230,32 lb="ScrollTimeline" tab
+       text @47,1483,194,16 t="ScrollTimeline"
+      link #nav:/scrolling/sticky-stack @21,1509,230,32 lb="StickyStack" tab
+       text @47,1517,194,16 t="StickyStack"
+      link #nav:/scrolling/section-stack @21,1543,230,32 lb="SectionStack" tab
+       text @47,1551,194,16 t="SectionStack"
+      link #nav:/scrolling/parallax-layers @21,1577,230,32 lb="ParallaxLayers" tab
+       text @47,1585,194,16 t="ParallaxLayers"
+      link #nav:/scrolling/zoom-reveal @21,1611,230,32 lb="ZoomReveal" tab
+       text @47,1619,194,16 t="ZoomReveal"
+      link #nav:/scrolling/footer-reveal @21,1645,230,32 lb="FooterReveal" tab
+       text @47,1653,194,16 t="FooterReveal"
+    button #nav:group:motion @21,1679,230,32 lb="Motion & 3D" tab
+     text @31,1687,188,16 t="Motion & 3D"
+     image @227,1688,14,14 deco
+    generic #nav:group:motion:wrap @21,1713,230,0
+    button #nav:group:effects @21,1715,230,32 lb="Effects" tab
+     text @31,1723,188,16 t="Effects"
+     image @227,1724,14,14 deco
+    generic #nav:group:effects:wrap @21,1749,230,0
+    button #nav:group:engine @21,1751,230,32 lb="Engine" tab
+     text @31,1759,188,16 t="Engine"
+     image @227,1760,14,14 deco
+    generic #nav:group:engine:wrap @21,1785,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Scrolling / Marquee"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,820
+    generic #page-marquee @280,68,800,804
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Marquee"
+      text @280,110,800,22 t="A strip of items that scrolls along by itself, with buttons to step it."
+      generic @280,140,800,20
+       generic @280,140,65.11,20
+        text @289,143.5,47.11,13 t="Scrolling"
+       text @353.11,142,149.6,16 t="weft_kit::MarqueeStrip"
+     generic #marquee-strip @280,184,800,362
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Showcase strip"
+       text @301,229,758,18 t="Steps a card at a time on a spring, and draws nothing while it rests."
+      generic @301,259,758,188
+       generic @301,259,758,188
+        generic #marquee-demo @301,259,758,158
+         generic @318,276,724,28
+          text @318,282,106.79,16 t="Live benchmarks"
+          text @432.79,283.5,81.6,13 t="Window 2 / 6"
+          generic @522.39,290,447.61,0
+          button #marquee-demo-left @978,276,28,28 lb="Shift left" tab
+           image @985,283,14,14 deco
+          button #marquee-demo-right @1014,276,28,28 lb="Shift right" tab
+           image @1021,283,14,14 deco
+         generic #marquee-demo-strip @318,316,724,84
+          button #marquee-demo-card-1 @318,316,247.94,84 lb="One-pass flex" tab
+           generic @331,329,221.94,14
+            image @331,329,14,14 deco
+            text @351,329.5,35.16,13 t="Layout"
+           text @331,349,221.94,16 t="One-pass flex"
+           text @331,371,221.94,16 t="0.4 ms"
+          button #marquee-demo-card-2 @575.94,316,231.62,84 lb="Live tokens" tab
+           generic @588.94,329,205.62,14
+            image @588.94,329,14,14 deco
+            text @608.94,329.5,41.73,13 t="Themes"
+           text @588.94,349,205.62,16 t="Live tokens"
+           text @588.94,371,205.62,16 t="3 sets"
+          button #marquee-demo-card-3 @817.56,316,224.44,84 lb="Goldens" tab
+           generic @830.56,329,198.44,14
+            image @830.56,329,14,14 deco
+            text @850.56,329.5,36.88,13 t="Scripts"
+           text @830.56,349,198.44,16 t="Goldens"
+           text @830.56,371,198.44,16 t="340 runs"
+        generic @301,429,758,18
+         text #marquee-note @301,429,159.45,18 t="Picked card 3, from card 2"
+      generic @301,459,758,18
+       generic @301,459,758,18
+        text @301,459,6.06,18 t="•"
+        text @315.06,459,743.94,18 t="The step buttons are keyed <key>-left and <key>-right; it wraps round."
+      generic #marquee-strip:code @301,489,758,36
+       button #marquee-strip:code:header @301,489,758,36 lb="Code" tab
+        image #marquee-strip:code:header:chevron @313,500,14,14 deco
+        text @335,499,712,16 t="Code"
+       generic #marquee-strip:code:wrap @301,525,758,0
+     generic #marquee-two @280,570,800,302
+      generic @301,591,758,42
+       heading @301,591,758,22 t="Two at a time"
+       text @301,615,758,18 t="visible_count sets how many cards show at once (3 by default)."
+      generic @301,645,758,158
+       generic #marquee-narrow @301,645,758,158
+        generic @318,662,724,28
+         text @318,668,106.79,16 t="Live benchmarks"
+         text @432.79,669.5,81.6,13 t="Window 2 / 6"
+         generic @522.39,676,447.61,0
+         button #marquee-narrow-left @978,662,28,28 lb="Shift left" tab
+          image @985,669,14,14 deco
+         button #marquee-narrow-right @1014,662,28,28 lb="Shift right" tab
+          image @1021,669,14,14 deco
+        generic #marquee-narrow-strip @318,702,724,84
+         generic #marquee-narrow-card-1 @318,702,365.16,84
+          generic @331,715,339.16,14
+           image @331,715,14,14 deco
+           text @351,715.5,35.16,13 t="Layout"
+          text @331,735,339.16,16 t="One-pass flex"
+          text @331,757,339.16,16 t="0.4 ms"
+         generic #marquee-narrow-card-2 @693.16,702,348.84,84
+          generic @706.16,715,322.84,14
+           image @706.16,715,14,14 deco
+           text @726.16,715.5,41.73,13 t="Themes"
+          text @706.16,735,322.84,16 t="Live tokens"
+          text @706.16,757,322.84,16 t="3 sets"
+      generic #marquee-two:code @301,815,758,36
+       button #marquee-two:code:header @301,815,758,36 lb="Code" tab
+        image #marquee-two:code:header:chevron @313,826,14,14 deco
+        text @335,825,712,16 t="Code"
+       generic #marquee-two:code:wrap @301,851,758,0

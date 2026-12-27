@@ -345,21 +345,14 @@ impl<S: 'static> BarChart<S> {
                                     }),
                             );
                         }
-                        let mut bar = el()
+                        let bar = el()
                             .key(format!("{body_key}:b{i}"))
                             .w_full()
                             .max_w(44.0)
                             .h(bar_h)
                             .radius(t.radii.small)
-                            .fill(fill.fill)
                             .animate(gentle(t));
-                        if let Some(fade) = fill.fade {
-                            bar = bar.linear_gradient(180.0, [(0.0, fill.fill), (1.0, fade)]);
-                        }
-                        if let Some(edge) = fill.edge {
-                            bar = bar.border(1.5, edge);
-                        }
-                        slot = slot.child(bar);
+                        slot = slot.child(fill.on(bar, 0.0));
                         bars = bars.child(slot);
 
                         labels = labels.child(

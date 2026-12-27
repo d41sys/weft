@@ -4,7 +4,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Cross, Cx, El, Key, KeyEvent, Placement, Popup, Role, Side, col, overlay, text, text_field,
+    Act, Cross, Cx, El, FieldList, Key, ListAsk, Placement, Popup, Role, Side, col, overlay, text,
+    text_field,
 };
 
 use crate::input_shell::InputShell;
@@ -193,86 +194,50 @@ impl<S: 'static> Combobox<S> {
         let emit = self.on_event;
 
         let list_id = format!("{key}:list");
-        let active_key = if open {
-            self.active
-                .filter(|&pos| pos < words.len())
-                .map(|pos| format!("{key}:opt:{pos}"))
-        } else {
-            None
-        };
+        let opt = format!("{key}:opt");
+        let mut walk = FieldList::new(
+            format!("{key}:field"),
+            list_id.clone(),
+            words.len(),
+            move |i| format!("{opt}:{i}"),
+        )
+        .lit(self.active)
+        .open(open);
+        if let Some(h) = &emit {
+            let (h, words) = (Rc::clone(h), words.clone());
+            walk = walk.on_ask(move |s, a, ask| {
+                h(
+                    s,
+                    a,
+                    match ask {
+                        ListAsk::Light(i) => ComboEvent::Highlight(i),
+                        ListAsk::Take(i) => ComboEvent::Choose(words[i].clone()),
+                        ListAsk::Close => ComboEvent::Open(false),
+                    },
+                );
+                true
+            });
+        }
 
         let focused = cx.focus_within(&key);
         let mut field = text_field(format!("{key}:field"))
             .label(self.label.clone())
             .value(&self.text)
-            .has_popup(Popup::ListBox)
             .focus_ring(weft::Color::TRANSPARENT)
             .grow(1.0)
             .h_full()
             .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .disabled(self.disabled);
-        if open {
-            field = field.controls(list_id.clone());
-        }
-        if let Some(active) = &active_key {
-            field = field.active_descendant(active.clone());
-        }
         if let Some(p) = &self.placeholder {
             field = field.placeholder(p);
         }
         if let Some(h) = &emit {
-            let (edit, keys) = (Rc::clone(h), Rc::clone(h));
-            let lit = self.active.filter(|&pos| pos < words.len());
-            let list = words.clone();
-            let list_key = format!("{key}:opt");
+            let edit = Rc::clone(h);
             field = field
-                .on_change(move |s, a, new: &str| edit(s, a, ComboEvent::Edit(new.to_string())))
-                .on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
-                    let m = ev.mods;
-                    if m.cmd || m.ctrl || m.alt || m.shift {
-                        return false;
-                    }
-                    let n = list.len();
-                    match ev.key.as_str() {
-                        "ArrowDown" | "ArrowUp" if n > 0 => {
-                            let down = ev.key == "ArrowDown";
-                            let to = match (lit, down) {
-                                (None, true) => 0,
-                                (None, false) => n - 1,
-                                (Some(i), true) => (i + 1) % n,
-                                (Some(i), false) => (i + n - 1) % n,
-                            };
-                            keys(s, a, ComboEvent::Highlight(to));
-                            a.scroll_into_view(format!("{list_key}:{to}"));
-                            true
-                        }
-                        "Home" if open && n > 0 => {
-                            keys(s, a, ComboEvent::Highlight(0));
-                            a.scroll_into_view(format!("{list_key}:0"));
-                            true
-                        }
-                        "End" if open && n > 0 => {
-                            let to = n - 1;
-                            keys(s, a, ComboEvent::Highlight(to));
-                            a.scroll_into_view(format!("{list_key}:{to}"));
-                            true
-                        }
-                        "Enter" if open => match lit.and_then(|i| list.get(i)) {
-                            Some(words) => {
-                                keys(s, a, ComboEvent::Choose(words.clone()));
-                                true
-                            }
-                            None => false,
-                        },
-                        "Escape" if open => {
-                            keys(s, a, ComboEvent::Open(false));
-                            true
-                        }
-                        _ => false,
-                    }
-                });
+                .on_change(move |s, a, new: &str| edit(s, a, ComboEvent::Edit(new.to_string())));
         }
+        let field = walk.field(field);
 
         let mut bar = InputShell::new()
             .key(key.clone())
@@ -290,7 +255,7 @@ impl<S: 'static> Combobox<S> {
         if open {
             bar = bar.controls(list_id.clone());
         }
-        if let Some(active) = active_key {
+        if let Some(active) = walk.lit_key() {
             bar = bar.active_descendant(active);
         }
         if let (Some(h), false) = (&emit, self.disabled) {
@@ -303,31 +268,19 @@ impl<S: 'static> Combobox<S> {
         }
 
         if open {
-            let h = emit.clone();
             let mut rows = Vec::new();
             for (pos, label) in words.iter().enumerate() {
                 let lit = self.active == Some(pos);
                 let matched = crate::search::fuzzy(self.text.trim(), label)
                     .map(|(_, at)| at)
                     .unwrap_or_default();
-                let mut item = OptionRow::new(format!("{key}:opt:{pos}"), label.clone())
+                let item = OptionRow::new(format!("{key}:opt:{pos}"), label.clone())
                     .matched(matched)
                     .selected(lit)
                     .highlighted(lit)
-                    .in_menu(true);
-                if let Some(h) = &h {
-                    let (pick, over) = (Rc::clone(h), Rc::clone(h));
-                    let label = label.clone();
-                    item = item
-                        .on_hover(move |s, a, on| {
-                            if on {
-                                over(s, a, ComboEvent::Highlight(pos));
-                            }
-                        })
-                        .on_press(move |s, a| pick(s, a, ComboEvent::Choose(label.clone())));
-                }
-                let item = item.build(cx);
-                rows.push(item);
+                    .in_menu(true)
+                    .build(cx);
+                rows.push(walk.row(pos, item));
             }
             let mut panel = col().max_h(232.0).scroll_y();
             panel = if rows.is_empty() {
@@ -344,7 +297,7 @@ impl<S: 'static> Combobox<S> {
             };
             let mut list = menu_surface(t, overlay())
                 .hover_group()
-                .key(format!("{key}:list"))
+                .key(list_id)
                 .role(Role::ListBox)
                 .label(self.label)
                 .anchor(key.as_str())
@@ -356,7 +309,7 @@ impl<S: 'static> Combobox<S> {
                 )
                 .match_anchor_width()
                 .no_focus();
-            if let Some(h) = h {
+            if let Some(h) = emit {
                 list = list.on_dismiss_with(move |s, a| h(s, a, ComboEvent::Open(false)));
             }
             bar = bar.child(list.child(panel));

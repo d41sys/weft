@@ -1,0 +1,301 @@
+# Layouts and effects that follow the scroll or the pointer (kit `scroll_fx`).
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/library-scroll_fx.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:layout
+settle
+press nav:/layout/overflow-list
+settle
+expect page-overflow-list w > 600
+press topics-narrow:more
+settle
+press topics-narrow:more:menu:0
+settle
+expect overflow-list-note text = "Opened Motion"
+press topics-narrow:more
+settle
+snapshot library-overflow-list-light
+dark on
+settle
+snapshot library-overflow-list-dark
+dark off
+settle
+
+key Escape
+settle
+press nav:/layout/watermark
+settle
+expect page-watermark w > 600
+snapshot library-watermark-light
+
+press nav:/layout/corner-ribbon
+settle
+expect page-corner-ribbon w > 600
+snapshot library-corner-ribbon-light
+dark on
+settle
+snapshot library-corner-ribbon-dark
+dark off
+settle
+
+press nav:group:scrolling
+settle
+press nav:/scrolling/pull-to-refresh
+settle
+expect page-pull-to-refresh w > 600
+drag 680 280 680 430
+down 680 280
+move 680 430
+up 680 430
+tick 100
+expect pull-to-refresh-note text = "Refreshing"
+tick 1600
+settle
+expect pull-to-refresh-note text = "One new message"
+snapshot library-pull-to-refresh-light
+dark on
+settle
+snapshot library-pull-to-refresh-dark
+dark off
+settle
+
+press nav:/scrolling/sticky-stack
+settle
+expect page-sticky-stack w > 600
+scroll stack 450
+settle
+snapshot library-sticky-stack-light
+dark on
+settle
+snapshot library-sticky-stack-dark
+dark off
+settle
+
+press nav:/scrolling/section-stack
+settle
+expect page-section-stack w > 600
+scroll sections 140
+settle
+snapshot library-section-stack-light
+
+press nav:/scrolling/parallax-layers
+settle
+expect page-parallax-layers w > 600
+scroll parallax 60
+settle
+snapshot library-parallax-layers-light
+dark on
+settle
+snapshot library-parallax-layers-dark
+dark off
+settle
+
+press nav:/scrolling/zoom-reveal
+settle
+expect page-zoom-reveal w > 600
+scroll zoom 215
+settle
+snapshot library-zoom-reveal-light
+
+press nav:/scrolling/footer-reveal
+settle
+expect page-footer-reveal w > 600
+scroll-to-end footer
+settle
+snapshot library-footer-reveal-light
+
+press nav:/scrolling/scroll-story
+settle
+expect page-scroll-story w > 600
+scroll story 460
+settle
+snapshot library-scroll-story-light
+dark on
+settle
+snapshot library-scroll-story-dark
+dark off
+settle
+
+press nav:/scrolling/scroll-timeline
+settle
+expect page-scroll-timeline w > 600
+scroll timeline 170
+settle
+snapshot library-scroll-timeline-light
+
+press nav:/scrolling/infinite-loader
+settle
+expect page-infinite-loader w > 600
+press loader:load
+tick 1100
+settle
+expect infinite-loader-note text = "Failed"
+snapshot library-infinite-loader-light
+
+press nav:group:lists
+settle
+press nav:/lists/swipe-actions
+settle
+expect page-swipe-actions w > 600
+down 900 288
+move 750 288
+up 750 288
+settle
+expect mail-0:end:1 w = 76
+focus mail-2
+key ArrowRight
+settle
+expect mail-2:start:0 w = 76
+snapshot library-swipe-actions-light
+dark on
+settle
+snapshot library-swipe-actions-dark
+dark off
+settle
+
+press nav:group:motion
+settle
+press nav:/motion/swipe-deck
+settle
+expect page-swipe-deck w > 600
+down 680 400
+move 750 390
+move 830 385
+up 830 385
+settle
+expect swipe-deck-note text = "Harbour walk: Right"
+press walks:left
+settle
+press walks:undo
+settle
+down 680 400
+move 740 395
+snapshot library-swipe-deck-light
+
+up 740 395
+settle
+dark on
+settle
+snapshot library-swipe-deck-dark
+dark off
+settle
+
+press nav:group:buttons
+settle
+press nav:/buttons/swipe-confirm
+settle
+expect page-swipe-confirm w > 600
+drag 326 284 450 284
+settle
+down 326 284
+move 640 284
+up 640 284
+settle
+expect swipe-confirm-note text = "Payment sent"
+snapshot library-swipe-confirm-light
+
+press nav:group:overlays
+settle
+press nav:/overlays/drag-dismiss
+settle
+expect page-drag-dismiss w > 600
+down 460 275
+move 460 320
+move 460 390
+up 460 390
+settle
+expect drag-dismiss-note text = "Sheet closed"
+snapshot library-drag-dismiss-light
+
+press nav:/motion/magnetic
+settle
+expect page-magnetic w > 600
+move 500 295
+settle
+snapshot library-magnetic-light
+
+press nav:group:effects
+settle
+press nav:/effects/cursor-spotlight
+settle
+expect page-cursor-spotlight w > 600
+move 480 340
+settle
+snapshot library-cursor-spotlight-light
+dark on
+settle
+snapshot library-cursor-spotlight-dark
+dark off
+settle
+
+press nav:/effects/cursor-follower
+settle
+expect page-cursor-follower w > 600
+move 560 360
+settle
+snapshot library-cursor-follower-light
+
+press nav:/effects/cursor-sparks
+settle
+expect page-cursor-sparks w > 600
+move 380 330
+move 420 340
+move 460 345
+move 500 350
+move 540 352
+move 580 350
+tick 100
+snapshot library-cursor-sparks-light
+
+press nav:/effects/image-trail
+settle
+expect page-image-trail w > 600
+move 380 330
+move 460 370
+move 540 380
+move 620 350
+move 700 340
+move 780 390
+tick 150
+snapshot library-image-trail-light
+
+press nav:group:media
+settle
+press nav:/media/magnifier
+settle
+expect page-magnifier w > 600
+move 450 380
+settle
+snapshot library-magnifier-light
+
+press nav:/motion/scratch-card
+settle
+expect page-scratch-card w > 600
+drag 320 290 580 300
+drag 320 330 560 345
+settle
+snapshot library-scratch-card-light
+dark on
+settle
+snapshot library-scratch-card-dark
+dark off
+settle
+
+drag 320 380 580 400
+settle
+expect scratch-card-note text = "Revealed"
+
+press nav:/effects/border-beam
+settle
+expect page-border-beam w > 600
+tick 1300
+snapshot library-border-beam-light
+dark on
+settle
+snapshot library-border-beam-dark
+dark off
+settle

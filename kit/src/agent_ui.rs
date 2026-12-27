@@ -25,13 +25,13 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::code_block::CodeBlock;
 use crate::diff::DiffModel;
-use crate::diff_view::{Diff, DiffLabels, rows_height};
+use crate::diff_view::{Diff, DiffLabels, copy_of, rows_height};
 use crate::disclosure::{Disclosure, disclosure_gutter, disclosure_row_h};
 use crate::divider::Divider;
 use crate::hover::{HoverCard, HoverModel};
 use crate::look::{
     Action, disclosure_body, eased_height, ink_on_fill, pop_spring, quick, reveal_slip,
-    shimmer_text, tone_color,
+    shimmer_text, solid_success_fill, tone_color,
 };
 use crate::progress::Spinner;
 use crate::tag::{Tag, TagSize};
@@ -336,13 +336,13 @@ pub(crate) fn timeline<S: 'static>(cx: &Cx, key: &str, steps: Vec<ReasoningStep>
                 .size(MARK, MARK)
                 .shrink(0.0)
                 .radius(MARK / 2.0)
-                .fill(c.success)
+                .fill(solid_success_fill(t))
                 .center()
                 .enter(Transition::fade(pop_spring()).scale(0.4))
                 .child(
                     icon(Builtin::Check)
                         .size(10.0)
-                        .color(ink_on_fill(c.success))
+                        .color(ink_on_fill(solid_success_fill(t)))
                         .el(),
                 ),
             ReasoningStepStatus::Active => el()
@@ -678,6 +678,15 @@ impl ToolCall {
             detail,
             open: false,
             earlier: Cell::new((0, 0)),
+        }
+    }
+
+    /// What a copy of the call's row gives: the lines of the diff it is open on, which are all
+    /// the text of a call that can be selected.
+    pub(crate) fn copied(&self) -> String {
+        match &self.detail {
+            ToolDetail::Edit { diff, .. } if self.open => copy_of(diff),
+            _ => String::new(),
         }
     }
 

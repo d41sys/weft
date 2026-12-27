@@ -13,6 +13,7 @@ use weft::{
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::{Tone, roving_keys, roving_stop};
+use crate::data_theme::run_outward;
 use crate::dataviz_charts::{StackedBar, StackedBarChart, StackedSeries};
 use crate::divider::Divider;
 use crate::look::{
@@ -188,8 +189,12 @@ impl<S: 'static> PetalChart<S> {
             dial = dial.child(
                 layer(seg)
                     .key(format!("{key}:petal:{i}"))
-                    .path_stroke(
-                        tone_color(t, p.tone),
+                    .path_stroke_gradient(
+                        // Out from the hub, strongest at its tip.
+                        run_outward(
+                            (r_start, tone_color(t, p.tone).with_alpha(0.35)),
+                            (r_outer, tone_color(t, p.tone)),
+                        ),
                         if lit == Some(i) { width + 2.0 } else { width },
                     )
                     .stroke_cap(Cap::Round)

@@ -1,0 +1,187 @@
+# The Right to left page: the same box laid out both ways, paragraphs from their first strong
+# letter, a field whose arrows follow what is seen, and a window given a language (English,
+# Vietnamese or Arabic: its words from a catalog, its digits, dates and lists, its direction). The
+# goldens are gallery/tests/snapshots/engine-rtl-*; WEFT_UPDATE_SNAPSHOTS=1 writes them again.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/engine-rtl.weft
+size 1140 1348
+press nav:group:engine
+settle
+press nav:/engine/engine-rtl
+settle
+expect page-engine-rtl w = 840
+expect-missing page-engine-text
+
+# One row of three tiles with 24 px of start padding and 8 px between: from the left in the first
+# box, from the right in the second (the boxes are 397 wide, the second ends at 1063).
+expect ltr-tile-1 x = 334
+expect ltr-tile-2 x = 398
+expect ltr-tile-3 x = 462
+expect rtl-tile-1 x = 1010
+expect rtl-tile-2 x = 946
+expect rtl-tile-3 x = 882
+# The pin is start(8) from its box: 8 px from the left, and 8 px from the right.
+expect ltr-pin x = 319
+expect rtl-pin x = 1057
+# The chevron is at the start of its row, and its row is laid out with the start at the right.
+expect ltr-chevron x = 310
+expect rtl-chevron x = 1074
+coretext: snapshot engine-rtl-light
+portable: snapshot engine-rtl-light
+dark on
+settle
+coretext: snapshot engine-rtl-dark
+portable: snapshot engine-rtl-dark
+dark off
+settle
+
+# A scroll view in the second box keeps its bar at the left (see the picture).
+scroll rtl-scroll 12
+coretext: snapshot engine-rtl-scroll-light
+portable: snapshot engine-rtl-scroll-light
+
+# The left arrow goes on through Arabic, which starts at the right; the right arrow goes back.
+focus rtl-field
+key Home
+expect rtl-field caret = 0
+key ArrowLeft
+expect rtl-field caret = 1
+key ArrowLeft
+expect rtl-field caret = 2
+key ArrowRight
+expect rtl-field caret = 1
+# At the other end of the Arabic the English begins, to the left of it: the arrows follow what
+# is seen, so from the end of the English the left arrow steps back over `3` and the right arrow
+# crosses into the space before the Arabic.
+key End
+expect rtl-field caret = 30
+key ArrowLeft
+expect rtl-field caret = 29
+key ArrowRight
+expect rtl-field caret = 30
+key ArrowRight
+expect rtl-field caret = 14
+key ArrowLeft
+expect rtl-field caret = 30
+coretext: snapshot engine-rtl-field-light
+portable: snapshot engine-rtl-field-light
+
+# A window the host told no language says the first language's words and writes plain digits.
+expect rtl-greeting text = Hello, weft
+expect rtl-number text = 1234567.5
+expect rtl-percent text = 26%
+expect rtl-date text = 2026-03-09
+expect rtl-list text = apples, pears, and oranges
+expect rtl-files text = 1 file
+
+# The system's languages are the window's until the app chooses: the words are those of the first
+# language that has a catalog (Vietnamese), and numbers, dates and lists are written as it does.
+locale vi-VN,en
+expect rtl-greeting text = Xin chào, weft
+expect rtl-number text = 1.234.567,5
+expect rtl-date text = 9 tháng 3, 2026
+expect rtl-list text = táo, lê và cam
+expect rtl-files text = 1 tệp
+# A language there is no catalog for still sets how numbers are written; the words are the first's.
+locale de-DE,en
+expect rtl-greeting text = Hello, weft
+expect rtl-number text = 1.234.567,5
+expect rtl-date text = 9. März 2026
+locale none
+expect rtl-greeting text = Hello, weft
+
+# The app chooses Vietnamese: every diacritic of its letters is drawn.
+press window-vi
+settle
+expect rtl-greeting text = Xin chào, weft
+expect rtl-percent text = 26%
+coretext: snapshot engine-rtl-vi-light
+portable: snapshot engine-rtl-vi-light
+# The system changing under the app's choice changes nothing.
+locale en
+expect rtl-greeting text = Xin chào, weft
+locale none
+
+# The window turns around: the sidebar is on the right and the page on the left, the box that
+# says Ltr stays as it was, and the numbers are written in Arabic digits.
+press window-rtl
+settle
+expect nav-scroll x > 800
+expect page-engine-rtl x = 20
+expect ltr-tile-1 x = 483
+expect rtl-tile-1 x = 341
+expect rtl-greeting text = مرحبا، weft
+expect rtl-number text = ١٬٢٣٤٬٥٦٧٫٥
+expect rtl-percent text = ٢٦٪؜
+expect rtl-date text = ٩ مارس ٢٠٢٦
+expect rtl-list text = التفاح، الكمثرى، والبرتقال
+expect rtl-files text = ملف واحد
+press files-0
+expect rtl-files text = لا ملفات
+press files-2
+expect rtl-files text = ملفان
+press files-5
+expect rtl-files text = ٥ ملفات
+press files-11
+expect rtl-files text = ١١ ملفا
+press files-1
+coretext: snapshot engine-rtl-window-light
+portable: snapshot engine-rtl-window-light
+dark on
+settle
+coretext: snapshot engine-rtl-window-dark
+portable: snapshot engine-rtl-window-dark
+dark off
+settle
+
+# The menu of a field has the words of the table, to tools as well.
+a11y on
+secondary-press-at 300 908
+expect weft-field-menu:0 label = قص
+expect-a11y weft-field-menu:0 name = قص
+expect-a11y weft-field-menu:1 name = نسخ
+expect-a11y weft-field-menu:2 name = لصق
+expect-a11y weft-field-menu:4 name = تحديد الكل
+expect-a11y weft-field-menu role = menu
+expect-a11y weft-field-menu name = تحرير
+coretext: snapshot engine-rtl-menu-light
+portable: snapshot engine-rtl-menu-light
+dark on
+settle
+coretext: snapshot engine-rtl-menu-dark
+portable: snapshot engine-rtl-menu-dark
+dark off
+settle
+key Escape
+
+# And back.
+press window-ltr
+settle
+expect nav-scroll x < 40
+expect rtl-number text = 1,234,567.5
+expect rtl-date text = March 9, 2026
+expect rtl-list text = apples, pears, and oranges
+expect rtl-files text = 1 file
+
+# Clicks, with the window back as it was. A click lands on the half of the letter it is on, as the letter is drawn: the Arabic reads
+# from the right, so the left half of a letter of it is after it, and the English in the line
+# reads from the left. At the end of a run the place the click means is on the far side of the
+# run, not next to the letter. (The text is 30 letters: the Arabic 0 to 13, the English 15 to 29.)
+click-letter 0 right
+expect rtl-field caret = 0
+click-letter 0 left
+expect rtl-field caret = 1
+click-letter 12 left
+expect rtl-field caret = 13
+click-letter 12 right
+expect rtl-field caret = 12
+click-letter 15 left
+expect rtl-field caret = 15
+click-letter 15 right
+expect rtl-field caret = 16
+click-letter 25 right
+expect rtl-field caret = 26
+click-letter 29 left
+expect rtl-field caret = 29
+click-letter 29 right
+expect rtl-field caret = 30

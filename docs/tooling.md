@@ -2,15 +2,14 @@
 
 How to run Weft apps headlessly, verify UI with scripts and snapshots, trace frame timings, iterate with live theme tokens, and package release bundles.
 
-## Running galleries and examples
+## Running the gallery and examples
 
 ```sh
-cargo run -p weft-gallery                                         # open core gallery window
-cargo run -p weft-kit --bin kit-gallery                           # open 333-component kit gallery
-cargo run -p weft-kit --bin kit-gallery -- --page dashboard-block # open on a specific component page
+cargo run -p weft-gallery                                         # open the gallery: 334 components and the engine
+cargo run -p weft-gallery -- --page dashboard-block               # open on a specific component page
 cargo run -p weft-gallery -- --snap out.png --size 1100x760       # render PNG headlessly (add --dark)
 cargo run -p weft-gallery -- --tree                               # dump element tree as JSON
-cargo run -p weft-gallery -- --script gallery/scripts/layout.weft # run a script headlessly
+cargo run -p weft-gallery -- --script gallery/scripts/engine-layout.weft # run a script headlessly
 cargo test --workspace                                            # run unit tests and script snapshots
 scripts/build-web.sh                                              # build gallery for WebGPU / WebGL2
 ```
@@ -41,7 +40,7 @@ Scripts can simulate live OS accessibility and appearance settings:
 - `transparency on|off`
 - `text-scale <N>`
 
-See `gallery/scripts/settings.weft` and the gallery's System settings page for examples.
+See `gallery/scripts/engine-settings.weft` and the gallery's System settings page for examples.
 
 ## Development environment variables
 
@@ -58,7 +57,7 @@ cargo test --release --workspace --features weft-base/dev-env
 Pass `--trace out.json` to any app launched via `Args::launch` to write a JSON report containing `frames`, `frames_total`, and `memory`:
 
 ```sh
-cargo run -p weft-gallery -- --trace frames.json --script gallery/scripts/settings.weft
+cargo run -p weft-gallery -- --trace frames.json --script gallery/scripts/engine-settings.weft
 ```
 
 Each frame record includes:
@@ -68,6 +67,7 @@ Each frame record includes:
 - `why` the frame drew (`start`, `state`, `input`, `motion`, `resize`, `settings`, `tokens`, `pictures`, `events`).
 - `awake` reasons keeping the loop active (`motion`, `placing`, `blink`, `autoscroll`, `glide`, `pictures`, `pending`; empty when sleeping).
 - `draw_ms` (window thread present time; `null` in headless runs) and `gpu_ms` (GPU timestamp span from first render pass to final blit; `null` when unavailable).
+- `input_ms` (from the first input the frame shows to the frame being given to the display; `null` when no input changed it). On macOS it starts at the system's time of the event, elsewhere when the window hears of it. `scripts/key-smoke.sh typing` types into a real window and prints the median and the slowest.
 
 The `memory` section breaks down bytes held by owner: `text` layouts, decoded `pictures` (plus `gpu_bytes` after a window draws), `elements`, glyph `atlas`, offscreen `layers`, vertex/uniform `buffers`, and `heap` (when `weft::CountingAlloc` is installed as `#[global_allocator]`, as in `weft-gallery`).
 
@@ -77,6 +77,42 @@ For streaming JSON-lines output without `--trace`, set `WEFT_FRAME_TRACE=1` (std
 
 - **Budgets:** `budget <ms>` inside a `.weft` script fails any step whose frame exceeds the threshold and reports the slowest phase (for example, `solve`). Lift it with `budget off`. Because timings depend on host speed, use budgets on machines with known performance (such as CI).
 - **Films:** `--film out/` with `--script` saves a PNG after each step (`0001-press-switch.png`, …). Passing a path ending in `.png` or `.apng` writes a single animated PNG at 700 ms per step. Requires GPU rendering (cannot be combined with `WEFT_NO_GPU=1`).
+
+## Element inspector
+
+In a debug build, Command+Option+I (Ctrl+Alt+I off macOS) turns the inspector on and off in any window. `Runtime::set_inspecting(true)` and the script step `inspect on` do the same.
+
+- The element under the pointer is outlined, with its padding tinted.
+- The panel gives its role, key, size, padding and gap, the line of the source that made it, the line that put it in its parent (for a kit component, the app's line), and the elements around it.
+- Arrow Up and Down go to the element around it and back.
+- A press copies the app's line (`path:line`) and does not reach the element.
+- Escape turns it off.
+
+A release build records no source lines and does not answer the chord.
+
+## Hot reload of views
+
+The feature `hot-reload` lets a running debug build take new code as it is saved, and keep its state. It uses [Subsecond](https://crates.io/crates/subsecond) and its command line tool:
+
+```sh
+cargo binstall dioxus-cli
+dx serve --hot-patch --platform desktop --features hot-reload
+```
+
+Run it in the folder of the app. The app's `Cargo.toml` passes the feature on, as the gallery's does:
+
+```toml
+[features]
+hot-reload = ["weft/hot-reload"]
+```
+
+- Every window's view runs again after a save, `memo` parts too.
+- Only the crate that has `main.rs` is patched. A change in a library, and in the kit, needs a restart.
+- Restart after a change to the fields of a type the running state holds: the new code reads the old bytes with the new layout, which can crash.
+- Startup code (`main`, the setup closure) does not run again.
+- For a colour or a size alone, a watched theme file (below) is quicker and works in any debug build.
+
+The feature is for development. It is off by default and adds about 50 crates.
 
 ## Live theme tokens
 

@@ -11,7 +11,7 @@ use weft::{
 };
 
 use crate::choice::Tone;
-use crate::look::{gentle, tone_color};
+use crate::look::{gentle, quick, tone_color};
 
 /// Steps of the moving part of a bar with no end, and of the clock of a spinner and a logo
 /// loader, in seconds. The view is built again at each step and at no other time: between two
@@ -35,7 +35,6 @@ pub struct ProgressBar {
     value: Option<f64>,
     value_text: Option<String>,
     tone: Tone,
-    colors: Option<(Color, Color)>,
 }
 
 impl ProgressBar {
@@ -47,7 +46,6 @@ impl ProgressBar {
             value: Some(0.0),
             value_text: None,
             tone: Tone::Accent,
-            colors: None,
         }
     }
 
@@ -69,23 +67,11 @@ impl ProgressBar {
         self
     }
 
-    /// Paints the fill `fill` on a `track` instead of its tone's, for a surface the theme does
-    /// not know.
-    pub(crate) fn colors(mut self, fill: Color, track: Color) -> Self {
-        self.colors = Some((fill, track));
-        self
-    }
-
     /// Builds the progress bar element.
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let color = self
-            .colors
-            .map_or_else(|| tone_color(t, self.tone), |(fill, _)| fill);
-        let track = self.colors.map_or_else(
-            || color.with_alpha(if t.scheme.is_dark() { 0.20 } else { 0.14 }),
-            |(_, track)| track,
-        );
+        let color = tone_color(t, self.tone);
+        let track = color.with_alpha(if t.scheme.is_dark() { 0.20 } else { 0.14 });
         let mut bar = row()
             .key(self.key.clone())
             .role(Role::ProgressBar)
@@ -111,7 +97,12 @@ impl ProgressBar {
                             .grow(v as f32)
                             .radius(t.radii.pill)
                             .fill(color)
-                            .animate(gentle(t)),
+                            // Back to nothing for a new run is at once: it does not drain.
+                            .animate(if v > 0.0 {
+                                gentle(t)
+                            } else {
+                                Motion::ease(0.0)
+                            }),
                     )
                     .child(el().grow(1.0 - v as f32))
             }
@@ -284,7 +275,9 @@ impl Spinner {
             .label(self.label)
             .busy(true)
             .shrink(0.0)
-            .phased(ask);
+            .phased(ask)
+            .enter(Transition::fade(quick(t)).scale(0.8))
+            .exit(Transition::fade(Motion::ease(t.motion.fast * 0.75)).scale(0.8));
         match self.variant {
             SpinnerVariant::Ring => ring_spinner(root, s, color, step),
             SpinnerVariant::Dots => dots_spinner(root, s, color, step),

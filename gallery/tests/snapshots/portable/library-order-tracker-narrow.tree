@@ -1,0 +1,120 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Commerce / OrderTracker"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,888 hov
+    generic #page-order-tracker @20,68,420,872
+     generic @20,68,420,92
+      heading @20,68,420,34 t="OrderTracker"
+      text @20,110,420,22 t="Where an order is on its way."
+      generic @20,140,420,20
+       generic @20,140,75.57,20
+        text @29,143,57.57,14 t="Commerce"
+       text @103.57,142,115,16 t="weft_kit::OrderTracker"
+     generic #sf-tracker @20,184,420,388
+      generic @41,205,378,42
+       heading @41,205,378,22 t="Where it is"
+       text @41,229,378,18 t="The line fills as far as the order has come."
+      generic @41,259,378,244
+       generic @41,259,378,244
+        list #track @41,259,378,200 lb="Order 4821"
+         listitem #track:stage:0 @41,259,378,50 lb="Ordered Mon 09:12"
+          generic @41,259,22,50
+           generic #track:dot:0 @41,259,22,22
+            image #track:check:0 @45.5,263.5,13,13 deco trim_end=1 trim_start=0
+           generic @51,281,2,28
+            generic #track:run:0:out @51,281,2,28
+          generic @75,259,344,50
+           text @75,259,344,18 t="Ordered"
+           text @75,277,344,16 t="Mon 09:12"
+         listitem #track:stage:1 @41,309,378,50 lb="Packed Mon 16:40"
+          generic @41,309,22,50
+           generic #track:dot:1 @41,309,22,22
+            image #track:check:1 @45.5,313.5,13,13 deco trim_end=1 trim_start=0
+           generic @51,331,2,28
+            generic #track:run:1:out @51,331,2,28
+          generic @75,309,344,50
+           text @75,309,344,18 t="Packed"
+           text @75,327,344,16 t="Mon 16:40"
+         listitem #track:stage:2 @41,359,378,50 lb="Shipped Tue 07:05"
+          generic @41,359,22,50
+           generic #track:dot:2 @41,359,22,22
+            image #track:check:2 @45.5,363.5,13,13 deco trim_end=1 trim_start=0
+           generic @51,381,2,28
+            generic #track:run:2:out @51,381,2,28
+          generic @75,359,344,50
+           text @75,359,344,18 t="Shipped"
+           text @75,377,344,16 t="Tue 07:05"
+         listitem #track:stage:3 @41,409,378,50 lb="Delivered Expected Thu"
+          generic @41,409,22,50
+           generic #track:dot:3 @41,409,22,22
+            image #track:check:3 @45.5,413.5,13,13 deco trim_end=1 trim_start=0
+          generic @75,409,344,50
+           text @75,409,344,18 t="Delivered"
+           text @75,427,344,16 t="Expected Thu"
+        generic @41,475,378,28
+         button #track-on @41,475,83.11,28 lb="Next stage" tab
+          text @49,481,67.11,16 t="Next stage"
+      generic #sf-tracker:code @41,515,378,36
+       button #sf-tracker:code:header @41,515,378,36 lb="Code" tab
+        image #sf-tracker:code:header:chevron @53,526,14,14 deco
+        text @75,525,332,16 t="Code"
+       generic #sf-tracker:code:wrap @41,551,378,0
+     generic #sf-down @20,596,420,344
+      generic @41,617,378,42
+       heading @41,617,378,22 t="Down the side"
+       text @41,641,378,18 t="Where there is no room across."
+      generic @41,671,378,200
+       generic @41,671,300,200
+        list #track-down @41,671,300,200 lb="Order 4822"
+         listitem #track-down:stage:0 @41,671,300,50 lb="Ordered Mon 09:12"
+          generic @41,671,22,50
+           generic #track-down:dot:0 @41,671,22,22
+            image #track-down:check:0 @45.5,675.5,13,13 deco trim_end=1 trim_start=0
+           generic @51,693,2,28
+            generic #track-down:run:0:out @51,693,2,28
+          generic @75,671,266,50
+           text @75,671,266,18 t="Ordered"
+           text @75,689,266,16 t="Mon 09:12"
+         listitem #track-down:stage:1 @41,721,300,50 lb="Packed Mon 16:40"
+          generic @41,721,22,50
+           generic #track-down:dot:1 @41,721,22,22
+            generic #track-down:now:1 @48,728,8,8
+           generic @51,743,2,28
+            generic #track-down:run:1:out @51,743,2,28
+          generic @75,721,266,50
+           text @75,721,266,18 t="Packed"
+           text @75,739,266,16 t="Mon 16:40"
+         listitem #track-down:stage:2 @41,771,300,50 lb="Shipped Tue 07:05"
+          generic @41,771,22,50
+           generic #track-down:dot:2 @41,771,22,22
+           generic @51,793,2,28
+            generic #track-down:run:2:out @51,793,2,28
+          generic @75,771,266,50
+           text @75,771,266,18 t="Shipped"
+           text @75,789,266,16 t="Tue 07:05"
+         listitem #track-down:stage:3 @41,821,300,50 lb="Delivered Expected Thu"
+          generic @41,821,22,50
+           generic #track-down:dot:3 @41,821,22,22
+          generic @75,821,266,50
+           text @75,821,266,18 t="Delivered"
+           text @75,839,266,16 t="Expected Thu"
+      generic #sf-down:code @41,883,378,36
+       button #sf-down:code:header @41,883,378,36 lb="Code" tab
+        image #sf-down:code:header:chevron @53,894,14,14 deco
+        text @75,893,332,16 t="Code"
+       generic #sf-down:code:wrap @41,919,378,0

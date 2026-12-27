@@ -43,6 +43,7 @@ use objc2_foundation::{NSPoint, NSString};
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use winit::window::Window;
 
+use crate::arrival::uptime;
 use crate::input::{COMMAND, CONTROL, OPTION, SHIFT};
 
 /// The file of steps.
@@ -336,15 +337,6 @@ impl Drive {
             Ok(()) => Turn::Sent,
             Err(e) => Turn::Failed(format!("{STEPS_VAR}: {e}")),
         }
-    }
-}
-
-/// Seconds since the machine started, which is the clock of an event.
-fn uptime() -> f64 {
-    // SAFETY: plain getters.
-    unsafe {
-        let info: Retained<AnyObject> = msg_send![class!(NSProcessInfo), processInfo];
-        msg_send![&*info, systemUptime]
     }
 }
 

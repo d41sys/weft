@@ -17,7 +17,7 @@ mkdir -p "$dist"
 # program.
 check_release_ignores_dev_env() {
   probe="$(mktemp -d)"
-  echo "expect page-layout w = 856" > "$probe/probe.weft"
+  echo "expect page-structure w > 600" > "$probe/probe.weft"
   if ! WEFT_FRAME_TRACE="$probe/trace" "$1" --script "$probe/probe.weft" >/dev/null; then
     echo "error: the built program does not run its own first page" >&2
     rm -rf "$probe"

@@ -343,7 +343,7 @@ impl<S: 'static> MegaMenu<S> {
             .w_full()
             .align(Align::Center)
             .gap(6.0)
-            .pad_xy(10.0, 8.0);
+            .pad(8.0);
         for (i, sec) in self.sections.iter().enumerate() {
             let active = open == Some(i);
             let first = first_item(&k, sec);

@@ -10,7 +10,7 @@ use crate::chart_parts::{ChartLegend, LegendEntry};
 use crate::data_theme::{DataTheme, ValueFormat};
 use crate::divider::Divider;
 use crate::look::{
-    Handler, Travel, disclosure_chevron, expand_body, hover, hover_selected, quick, selected_fill,
+    Handler, Travel, expand_body, hover, hover_selected, quick, row_chevron, selected_fill,
     switch_in,
 };
 use crate::tag::Tag;
@@ -491,9 +491,8 @@ impl<S: 'static> TraceWaterfall<S> {
                     .size(CHEVRON_W, CHEVRON_W)
                     .shrink(0.0)
                     .radius(t.radii.small)
-                    .center()
-                    .hover_fill(hover(t))
-                    .child(disclosure_chevron(open, 12.0, c.text_muted));
+                    .center();
+                toggle = row_chevron(t, toggle, open);
                 if let Some(f) = &self.on_toggle {
                     let f = Rc::clone(f);
                     let id = sp.id.clone();

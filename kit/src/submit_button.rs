@@ -107,9 +107,11 @@ impl<S: 'static> SubmitButton<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let words = match (&self.pending_label, self.pending) {
             (Some(w), true) => w.clone(),
-            _ => self.label,
+            _ => self.label.clone(),
         };
+        let both = self.pending_label.map(|w| (self.label, w));
         let mut b = Button::new(self.key, words)
+            .busy_words(both)
             .variant(self.variant)
             .size(self.size)
             .loading(self.pending)

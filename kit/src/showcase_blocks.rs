@@ -1426,31 +1426,42 @@ impl<S: 'static> FooterBlock<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let mut top = row().w_full().align(Align::Start).gap(16.0).child(
-            col()
-                .w(0.0)
-                .grow(1.4)
-                .gap(6.0)
-                .child(
-                    text(self.brand.clone())
-                        .font_size(t.text.md.size)
-                        .weight(t.text.weight.bold)
-                        .color(c.text_strong),
-                )
-                .child(
-                    text(self.tagline)
-                        .font_size(t.text.xs.size)
-                        .color(c.text_muted),
-                ),
-        );
+        // Where the columns no longer fit side by side they wrap: a word is never cut.
+        let mut top = wrap_row()
+            .w_full()
+            .align(Align::Start)
+            .gap(t.spacing.s4)
+            .child(
+                col()
+                    .w(crate::look::scaled(t, 180.0))
+                    .grow(1.4)
+                    .gap(t.spacing.s2)
+                    .child(
+                        text(self.brand.clone())
+                            .font_size(t.text.md.size)
+                            .weight(t.text.weight.bold)
+                            .color(c.text_strong),
+                    )
+                    .child(
+                        text(self.tagline)
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted),
+                    ),
+            );
 
         for col_spec in self.columns {
-            let mut g = col().w(0.0).grow(1.0).gap(5.0).child(
-                text(col_spec.heading)
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.semibold)
-                    .color(c.text_strong),
-            );
+            let mut g = col()
+                .w(crate::look::scaled(t, 104.0))
+                .grow(1.0)
+                .gap(t.spacing.s1)
+                .child(
+                    // In by the room a link keeps for its ring, so it starts over their words.
+                    text(col_spec.heading)
+                        .pad_start(2.0)
+                        .font_size(t.text.xs.size)
+                        .weight(t.text.weight.semibold)
+                        .color(c.text_strong),
+                );
             for link_lbl in col_spec.links {
                 let mut lnk = Link::new(format!("{}:l:{link_lbl}", self.key), link_lbl.clone())
                     .variant(LinkVariant::Muted)
@@ -1473,7 +1484,7 @@ impl<S: 'static> FooterBlock<S> {
                 if let Some(glyph) = cb.icon {
                     parent = parent.icon(glyph);
                 }
-                row()
+                wrap_row()
                     .key(format!("{k}:cobrand"))
                     .w_full()
                     .align(Align::Center)
@@ -1494,8 +1505,9 @@ impl<S: 'static> FooterBlock<S> {
                     )
                     .children(cb.extras)
             }
-            None => row()
+            None => wrap_row()
                 .w_full()
+                .gap(t.spacing.s2)
                 .align(Align::Center)
                 .child(
                     text(format!("© 2026 {} · MIT License", self.brand))
@@ -1515,8 +1527,8 @@ impl<S: 'static> FooterBlock<S> {
             .role(Role::Region)
             .label("Footer")
             .w_full()
-            .pad(16.0)
-            .gap(14.0)
+            .pad(t.spacing.s4)
+            .gap(t.spacing.s4)
             .child(top);
         if let Some((heading, products)) = self.family {
             let siblings = family_siblings(&products, self.current.as_deref());

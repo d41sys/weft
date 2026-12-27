@@ -152,7 +152,7 @@ impl<S: 'static> SplitButton<S> {
         let mut group = row()
             .key(format!("{key_str}:group"))
             .role(Role::Group)
-            .h(self.size.height())
+            .h(self.size.resolved_height(t))
             .shrink(0.0)
             .radius(self.size.radius(t))
             .align(Align::Center)

@@ -1,0 +1,270 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1042
+   navigation #nav @21,133,230,1788 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,746
+     generic #nav:group:dates:body @21,527,230,746
+      link #nav:/dates/date-input @21,527,230,32 lb="DateInput" tab
+       text @47,535,194,16 t="DateInput"
+      link #nav:/dates/date-picker @21,561,230,32 lb="DatePicker" tab
+       text @47,569,194,16 t="DatePicker"
+      link #nav:/dates/date-range-picker @21,595,230,32 lb="DateRangePicker" tab
+       text @47,603,194,16 t="DateRangePicker"
+      link #nav:/dates/date-presets @21,629,230,32 lb="DatePresets" tab
+       text @47,637,194,16 t="DatePresets"
+      link #nav:/dates/time-field @21,663,230,32 lb="TimeField" tab
+       text @47,671,194,16 t="TimeField"
+      link #nav:/dates/date-time-field @21,697,230,32 lb="DateTimeField" tab
+       text @47,705,194,16 t="DateTimeField"
+      link #nav:/dates/duration-input @21,731,230,32 lb="DurationInput" tab
+       text @47,739,194,16 t="DurationInput"
+      link #nav:/dates/time-zone-select @21,765,230,32 lb="TimeZoneSelect" tab
+       text @47,773,194,16 t="TimeZoneSelect"
+      link #nav:/dates/clock-picker @21,799,230,32 lb="ClockPicker" tab
+       text @47,807,194,16 t="ClockPicker"
+      link #nav:/dates/clock @21,833,230,32 lb="Clock" tab
+       text @47,841,194,16 t="Clock"
+      link #nav:/dates/time-slots @21,867,230,32 lb="TimeSlots" tab
+       text @47,875,194,16 t="TimeSlots"
+      link #nav:/dates/week-strip @21,901,230,32 lb="WeekStrip" tab
+       text @47,909,194,16 t="WeekStrip"
+      link #nav:/dates/week-picker @21,935,230,32 lb="WeekPicker" tab
+       text @47,943,194,16 t="WeekPicker"
+      link #nav:/dates/month-picker @21,969,230,32 lb="MonthPicker" tab
+       text @47,977,194,16 t="MonthPicker"
+      link #nav:/dates/quarter-picker @21,1003,230,32 lb="QuarterPicker" tab
+       text @47,1011,194,16 t="QuarterPicker"
+      link #nav:/dates/year-picker @21,1037,230,32 lb="YearPicker" tab
+       text @47,1045,194,16 t="YearPicker"
+      link #nav:/dates/year-in-days @21,1071,230,32 lb="YearInDays" tab
+       text @47,1079,194,16 t="YearInDays"
+      link #nav:/dates/date-tile @21,1105,230,32 lb="DateTile" tab
+       text @47,1113,194,16 t="DateTile"
+      link #nav:/dates/calendar @21,1139,230,32 lb="Calendar" tab
+       text @47,1147,194,16 t="Calendar"
+      link #nav:/dates/calendar-schedule @21,1173,230,32 lb="CalendarSchedule" tab
+       text @47,1181,194,16 t="CalendarSchedule"
+      link #nav:/dates/gantt-chart @21,1207,230,32 lb="GanttChart" tab
+       text @47,1215,194,16 t="GanttChart"
+      link #nav:/dates/cron-builder @21,1241,230,32 lb="CronBuilder" tab
+       text @47,1249,194,16 t="CronBuilder"
+    button #nav:group:sliders @21,1275,230,32 lb="Sliders & dials" tab
+     text @31,1283,188,16 t="Sliders & dials"
+     image @227,1284,14,14 deco
+    generic #nav:group:sliders:wrap @21,1309,230,0
+    button #nav:group:colour @21,1311,230,32 lb="Colour" tab
+     text @31,1319,188,16 t="Colour"
+     image @227,1320,14,14 deco
+    generic #nav:group:colour:wrap @21,1345,230,0
+    button #nav:group:lists @21,1347,230,32 lb="Lists & tables" tab
+     text @31,1355,188,16 t="Lists & tables"
+     image @227,1356,14,14 deco
+    generic #nav:group:lists:wrap @21,1381,230,0
+    button #nav:group:figures @21,1383,230,32 lb="Figures & meters" tab
+     text @31,1391,188,16 t="Figures & meters"
+     image @227,1392,14,14 deco
+    generic #nav:group:figures:wrap @21,1417,230,0
+    button #nav:group:charts @21,1419,230,32 lb="Charts" tab
+     text @31,1427,188,16 t="Charts"
+     image @227,1428,14,14 deco
+    generic #nav:group:charts:wrap @21,1453,230,0
+    button #nav:group:media @21,1455,230,32 lb="Media & files" tab
+     text @31,1463,188,16 t="Media & files"
+     image @227,1464,14,14 deco
+    generic #nav:group:media:wrap @21,1489,230,0
+    button #nav:group:people @21,1491,230,32 lb="People & social" tab
+     text @31,1499,188,16 t="People & social"
+     image @227,1500,14,14 deco
+    generic #nav:group:people:wrap @21,1525,230,0
+    button #nav:group:chat-ai @21,1527,230,32 lb="Chat & AI" tab
+     text @31,1535,188,16 t="Chat & AI"
+     image @227,1536,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1561,230,0
+    button #nav:group:developer @21,1563,230,32 lb="Developer tools" tab
+     text @31,1571,188,16 t="Developer tools"
+     image @227,1572,14,14 deco
+    generic #nav:group:developer:wrap @21,1597,230,0
+    button #nav:group:editors @21,1599,230,32 lb="Editors & maps" tab
+     text @31,1607,188,16 t="Editors & maps"
+     image @227,1608,14,14 deco
+    generic #nav:group:editors:wrap @21,1633,230,0
+    button #nav:group:commerce @21,1635,230,32 lb="Commerce" tab
+     text @31,1643,188,16 t="Commerce"
+     image @227,1644,14,14 deco
+    generic #nav:group:commerce:wrap @21,1669,230,0
+    button #nav:group:page-sections @21,1671,230,32 lb="Page sections" tab
+     text @31,1679,188,16 t="Page sections"
+     image @227,1680,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1705,230,0
+    button #nav:group:app-screens @21,1707,230,32 lb="App screens" tab
+     text @31,1715,188,16 t="App screens"
+     image @227,1716,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1741,230,0
+    button #nav:group:devices @21,1743,230,32 lb="Devices" tab
+     text @31,1751,188,16 t="Devices"
+     image @227,1752,14,14 deco
+    generic #nav:group:devices:wrap @21,1777,230,0
+    button #nav:group:scrolling @21,1779,230,32 lb="Scrolling" tab
+     text @31,1787,188,16 t="Scrolling"
+     image @227,1788,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1813,230,0
+    button #nav:group:motion @21,1815,230,32 lb="Motion & 3D" tab
+     text @31,1823,188,16 t="Motion & 3D"
+     image @227,1824,14,14 deco
+    generic #nav:group:motion:wrap @21,1849,230,0
+    button #nav:group:effects @21,1851,230,32 lb="Effects" tab
+     text @31,1859,188,16 t="Effects"
+     image @227,1860,14,14 deco
+    generic #nav:group:effects:wrap @21,1885,230,0
+    button #nav:group:engine @21,1887,230,32 lb="Engine" tab
+     text @31,1895,188,16 t="Engine"
+     image @227,1896,14,14 deco
+    generic #nav:group:engine:wrap @21,1921,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Dates & time / DateTimeField"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,574
+    generic #page-date-time-field @280,68,800,558
+     generic @280,68,800,92
+      heading @280,68,800,34 t="DateTimeField"
+      text @280,110,800,22 t="A date and a time in one field."
+      generic @280,140,800,20
+       generic @280,140,84.01,20
+        text @289,143,66.01,14 t="Dates & time"
+       text @372.01,142,120.48,16 t="weft_kit::DateTimeField"
+     generic #date-time-field-basic @280,184,800,258
+      generic @301,205,758,60
+       heading @301,205,758,22 t="Date and time"
+       text @301,229,758,36 t="A date's segments then a time's, one value for both. Typing runs on from the day into the hour; the calendar button picks the day and keeps the time."
+      generic @301,277,758,66
+       generic @301,277,758,66
+        group #date-time-field-meeting @301,277,238.98,36 lb="Meeting"
+         generic @301,277,238.98,36
+          generic #date-time-field-meeting:date @301,277,140.17,36
+           generic #date-time-field-meeting:date:body @305,278,100.17,34
+            spinbutton #date-time-field-meeting:yyyy @305,281,37.65,28 lb="Year" tab
+             text @309,287.5,29.65,15 t="2026"
+            text @344.65,287.5,4.32,15 t="/"
+            spinbutton #date-time-field-meeting:mo @350.97,281,22.98,28 lb="Month" tab
+             text @354.97,287.5,14.98,15 t="03"
+            text @375.96,287.5,4.32,15 t="/"
+            spinbutton #date-time-field-meeting:dd @382.28,281,22.89,28 lb="Day" tab
+             text @386.28,287.5,14.89,15 t="20"
+           button #date-time-field-meeting:trigger @409.17,281,28,28 lb="Calendar" tab
+            image @416.17,288,14,14 deco
+          group #date-time-field-meeting:time @449.17,277,90.81,36 lb="Time"
+           generic #date-time-field-meeting:time:leading @453.17,281,28,28
+            image @460.17,288,14,14 deco
+           generic #date-time-field-meeting:time:body @485.17,278,50.81,34
+            spinbutton #date-time-field-meeting:time:hh @485.17,281,20.22,28 lb="Hour" foc tab
+             text @489.17,287.5,12.22,15 t="15"
+            text @507.38,287.5,3.46,15 t=":"
+            spinbutton #date-time-field-meeting:time:mm @512.84,281,23.14,28 lb="Minute" tab
+             text @516.84,287.5,15.14,15 t="00"
+        text #date-time-field-readout @301,325,758,18 t="Meeting: 2026-03-20 15:00"
+      generic @301,355,758,18
+       generic @301,355,758,18
+        text @301,355,7.31,18 t="•"
+        text @316.31,355,742.69,18 t="Pasting a date and a time (2026-03-20 14:00), or either alone, fills the segments."
+      generic #date-time-field-basic:code @301,385,758,36
+       button #date-time-field-basic:code:header @301,385,758,36 lb="Code" tab
+        image #date-time-field-basic:code:header:chevron @313,396,14,14 deco
+        text @335,395,712,16 t="Code"
+       generic #date-time-field-basic:code:wrap @301,421,758,0
+     generic #date-time-field-12h @280,466,800,160
+      generic @301,487,758,22
+       heading @301,487,758,22 t="12-hour clock"
+      generic @301,521,758,36
+       group #date-time-field-12 @301,521,270.28,36 lb="Call"
+        generic @301,521,270.28,36
+         generic #date-time-field-12:date @301,521,140.01,36
+          generic #date-time-field-12:date:body @305,522,100.01,34
+           spinbutton #date-time-field-12:yyyy @305,525,37.65,28 lb="Year" tab
+            text @309,531.5,29.65,15 t="2026"
+           text @344.65,531.5,4.32,15 t="/"
+           spinbutton #date-time-field-12:mo @350.97,525,22.98,28 lb="Month" tab
+            text @354.97,531.5,14.98,15 t="03"
+           text @375.96,531.5,4.32,15 t="/"
+           spinbutton #date-time-field-12:dd @382.28,525,22.73,28 lb="Day" tab
+            text @386.28,531.5,14.73,15 t="23"
+          button #date-time-field-12:trigger @409.01,525,28,28 lb="Calendar" tab
+           image @416.01,532,14,14 deco
+         group #date-time-field-12:time @449.01,521,122.27,36 lb="Time"
+          generic #date-time-field-12:time:leading @453.01,525,28,28
+           image @460.01,532,14,14 deco
+          generic #date-time-field-12:time:body @485.01,522,82.27,34
+           spinbutton #date-time-field-12:time:hh @485.01,525,23.32,28 lb="Hour" tab
+            text @489.01,531.5,15.32,15 t="04"
+           text @510.33,531.5,3.46,15 t=":"
+           spinbutton #date-time-field-12:time:mm @515.79,525,22.98,28 lb="Minute" tab
+            text @519.79,531.5,14.98,15 t="30"
+           spinbutton #date-time-field-12:time:ampm @540.77,525,26.5,28 lb="Period" tab
+            text @544.77,531.5,18.5,15 t="PM"
+      generic #date-time-field-12h:code @301,569,758,36
+       button #date-time-field-12h:code:header @301,569,758,36 lb="Code" tab
+        image #date-time-field-12h:code:header:chevron @313,580,14,14 deco
+        text @335,579,712,16 t="Code"
+       generic #date-time-field-12h:code:wrap @301,605,758,0

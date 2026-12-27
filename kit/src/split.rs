@@ -158,12 +158,42 @@ enum SplitSizing<S> {
 /// to [`Split::width_hint`]) shows one pane at a time under a strip of two tabs named after the
 /// panes. The pane shown is the bound model's
 /// ([`SplitModel::pane`]), or the one given to [`Split::pane`].
+/// Visual style of the divider seam between a [`Split`]'s two panes.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SplitStyle {
+    /// 10 px gap with a centered pill grip (default).
+    #[default]
+    Handle,
+    /// Zero-gap 1 px crisp hairline rule with an overlapping 9 px grab zone.
+    Hairline,
+    /// Completely flush edge-to-edge panes (0 px gap) with an invisible 9 px grab seam that
+    /// reveals a 2 px accent rule on hover or drag.
+    Flush,
+    /// Slim 4 px recessed track bar with a subtle centered rule, highlighted on hover or drag.
+    Bar,
+    /// 10 px gap that stays visually clean at rest and reveals the pill grip on hover or focus.
+    Ghost,
+}
+
+impl SplitStyle {
+    /// Hit-target thickness along the split axis, in logical px.
+    fn hit_thickness(self) -> f32 {
+        match self {
+            SplitStyle::Handle | SplitStyle::Ghost => 10.0,
+            SplitStyle::Hairline | SplitStyle::Flush => 9.0,
+            SplitStyle::Bar => 4.0,
+        }
+    }
+}
+
+/// The axis along which [`Split::ratio`] lays out its panes.
 pub struct Split<S> {
     key: Key,
     label: String,
     first: El<S>,
     second: El<S>,
     vertical: bool,
+    style: SplitStyle,
     sizing: SplitSizing<S>,
     collapse: Option<Collapse<S>>,
     width_hint: Option<f32>,
@@ -197,6 +227,7 @@ impl<S: 'static> Split<S> {
             first,
             second,
             vertical: false,
+            style: SplitStyle::Handle,
             collapse: None,
             width_hint: None,
             sizing: SplitSizing::Pixels {
@@ -217,6 +248,7 @@ impl<S: 'static> Split<S> {
             first,
             second,
             vertical: false,
+            style: SplitStyle::Handle,
             collapse: None,
             width_hint: None,
             sizing: SplitSizing::Ratio {
@@ -228,6 +260,13 @@ impl<S: 'static> Split<S> {
             },
             size_second: false,
         }
+    }
+
+    /// Sets the visual style of the divider seam ([`SplitStyle::Handle`] by default).
+    /// Use [`SplitStyle::Hairline`] or [`SplitStyle::Flush`] for zero-gap IDE/workspace panes.
+    pub fn style(mut self, style: SplitStyle) -> Self {
+        self.style = style;
+        self
     }
 
     /// Panes one above the other, the divider between them a horizontal line.
@@ -399,6 +438,7 @@ impl<S: 'static> Split<S> {
                     divider_key,
                     self.label,
                     stacked,
+                    self.style,
                     active,
                     (
                         f64::from(size),
@@ -495,7 +535,13 @@ impl<S: 'static> Split<S> {
                     0.5_f32.clamp(min_ratio, max_ratio)
                 };
                 let (vw, vh) = cx.size();
-                let span = if stacked { vh } else { vw }.max(200.0);
+                let span = if stacked {
+                    vh
+                } else {
+                    self.width_hint.unwrap_or(vw)
+                }
+                .max(100.0);
+                let hit_half = self.style.hit_thickness() * 0.5;
 
                 let first_box = col()
                     .grow(ratio)
@@ -515,6 +561,7 @@ impl<S: 'static> Split<S> {
                     divider_key,
                     self.label,
                     stacked,
+                    self.style,
                     focused,
                     (
                         f64::from(ratio),
@@ -535,11 +582,11 @@ impl<S: 'static> Split<S> {
                                 return;
                             }
                             let delta_px = if stacked {
-                                ev.at.y - 5.0
+                                ev.at.y - hit_half
                             } else if ev.rtl {
-                                5.0 - ev.at.x
+                                hit_half - ev.at.x
                             } else {
-                                ev.at.x - 5.0
+                                ev.at.x - hit_half
                             };
                             let next = (ratio + delta_px / span).clamp(min_ratio, max_ratio);
                             drag_cb(s, a, next);
@@ -590,13 +637,17 @@ impl<S: 'static> Split<S> {
                         });
                 }
 
-                // Hairline separator behind the centered pill grip gives nested ratio splits clear bounds.
-                let line = if stacked {
-                    Divider::horizontal().build(cx)
+                // Hairline separator behind the centered pill grip for Handle ratio splits.
+                let bar = if self.style == SplitStyle::Handle {
+                    let line = if stacked {
+                        Divider::horizontal().build(cx)
+                    } else {
+                        Divider::vertical().build(cx)
+                    };
+                    bar.child(el().absolute().w_full().h_full().center().child(line))
                 } else {
-                    Divider::vertical().build(cx)
+                    bar
                 };
-                let bar = bar.child(el().absolute().w_full().h_full().center().child(line));
 
                 if stacked { col() } else { row() }
                     .key(self.key)
@@ -656,10 +707,12 @@ fn divider_shell<S>(
     divider_key: String,
     label: String,
     stacked: bool,
+    style: SplitStyle,
     active: bool,
     range: (f64, f64, f64, f64),
 ) -> El<S> {
     let c = &t.colors;
+    let hit = style.hit_thickness();
     let mut bar = el()
         .key(divider_key)
         .role(Role::Splitter)
@@ -675,21 +728,108 @@ fn divider_shell<S>(
         } else {
             Cursor::ResizeX
         });
-    bar = if stacked { bar.h(10.0) } else { bar.w(10.0) };
-    // Clean centered pill handle with zero drag lag (no outer layout animation, no protruding hairline).
-    let (gw, gh) = match (stacked, active) {
-        (true, true) => (36.0, 4.0),
-        (true, false) => (28.0, 3.0),
-        (false, true) => (4.0, 36.0),
-        (false, false) => (3.0, 28.0),
-    };
-    let grip = el()
-        .size(gw, gh)
-        .radius(t.radii.pill)
-        .fill(if active { c.accent } else { c.line_strong })
-        .hover_fill(c.text_muted)
-        .animate(crate::look::quick(t));
-    bar.child(grip)
+    bar = if stacked { bar.h(hit) } else { bar.w(hit) };
+    match style {
+        SplitStyle::Handle => {
+            // Clean centered pill handle with zero drag lag (no outer layout animation).
+            let (gw, gh) = match (stacked, active) {
+                (true, true) => (36.0, 4.0),
+                (true, false) => (28.0, 3.0),
+                (false, true) => (4.0, 36.0),
+                (false, false) => (3.0, 28.0),
+            };
+            let grip = el()
+                .size(gw, gh)
+                .radius(t.radii.pill)
+                .fill(if active { c.accent } else { c.line_strong })
+                .hover_fill(c.text_muted)
+                .animate(crate::look::quick(t));
+            bar.child(grip)
+        }
+        SplitStyle::Hairline => {
+            // 1 px layout footprint with 9 px overlapping hit band centered on the seam.
+            bar = if stacked {
+                bar.margin_xy(0.0, -4.0)
+            } else {
+                bar.margin_xy(-4.0, 0.0)
+            }
+            .z_index(2);
+            let mut rule = el()
+                .fill(if active { c.accent } else { c.line })
+                .hover_fill(c.accent)
+                .animate(crate::look::quick(t));
+            rule = if stacked {
+                rule.w_full().h(if active { 2.0 } else { 1.0 })
+            } else {
+                rule.h_full().w(if active { 2.0 } else { 1.0 })
+            };
+            bar.child(rule)
+        }
+        SplitStyle::Flush => {
+            // 0 px layout footprint: panes touch edge-to-edge, seam reveals on hover/active.
+            bar = if stacked {
+                bar.margin_xy(0.0, -4.5)
+            } else {
+                bar.margin_xy(-4.5, 0.0)
+            }
+            .z_index(2);
+            let mut rule = el()
+                .fill(if active {
+                    c.accent
+                } else {
+                    weft::Color::TRANSPARENT
+                })
+                .hover_fill(c.accent.with_alpha(0.75))
+                .animate(crate::look::quick(t));
+            rule = if stacked {
+                rule.w_full().h(2.0)
+            } else {
+                rule.h_full().w(2.0)
+            };
+            bar.child(rule)
+        }
+        SplitStyle::Bar => {
+            // 4 px recessed track bar with crisp centered rule.
+            bar = bar
+                .fill(if active {
+                    c.accent.with_alpha(0.16)
+                } else {
+                    c.sunken
+                })
+                .hover_fill(c.accent.with_alpha(0.12))
+                .animate(crate::look::quick(t));
+            let mut rule = el()
+                .fill(if active { c.accent } else { c.line })
+                .hover_fill(c.accent)
+                .animate(crate::look::quick(t));
+            rule = if stacked {
+                rule.w_full().h(1.0)
+            } else {
+                rule.h_full().w(1.0)
+            };
+            bar.child(rule)
+        }
+        SplitStyle::Ghost => {
+            // Clean 10 px gap at rest; reveals a pill grip on hover or active focus.
+            let (gw, gh) = match (stacked, active) {
+                (true, true) => (36.0, 4.0),
+                (true, false) => (28.0, 3.0),
+                (false, true) => (4.0, 36.0),
+                (false, false) => (3.0, 28.0),
+            };
+            let grip = el()
+                .size(gw, gh)
+                .radius(t.radii.pill)
+                .fill(if active {
+                    c.accent
+                } else {
+                    weft::Color::TRANSPARENT
+                })
+                .hover_fill(c.line_strong)
+                .animate(crate::look::quick(t));
+            bar.child(grip)
+        }
+    }
 }
 
 #[cfg(test)]

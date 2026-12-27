@@ -1,0 +1,88 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Developer tools / DiffSummary"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,447 hov
+    generic #page-diff-summary @20,68,420,431
+     generic @20,68,420,92
+      heading @20,68,420,34 t="DiffSummary"
+      text @20,110,420,22 t="Files changed with lines added and removed."
+      generic @20,140,420,20
+       generic @20,140,102.11,20
+        text @29,143.5,84.11,13 t="Developer tools"
+       text @130.11,142,142.8,16 t="weft_kit::DiffSummary"
+     generic #sf-diff @20,184,420,315
+      generic @41,205,378,42
+       heading @41,205,378,22 t="What changed"
+       text @41,229,378,18 t="Counts, proportion squares, and a press to open."
+      generic @41,259,378,171
+       generic @41,259,378,171
+        group #diff @41,259,378,141 lb="3 files changed, 133 added, 21 removed"
+         generic @46,264,368,34
+          text @58,272,96.49,18 t="3 files changed"
+          generic @345.05,273,56.95,16
+           text @345.05,273,27.97,16 t="+133"
+           text @381.02,273,20.98,16 t="−21"
+         generic @46,298,368,1
+         button #diff:0 @46,299,368,32 lb="src/billing/price_table.rs, 84 added, 12 removed" tab
+          generic @58,307,227.04,16
+           text #diff:0:path @58,307,227.04,16 lb="src/billing/price_table.rs" tip="src/billing/price_table.rs"
+            text @58,307,208.94,16 t="src/billing/price_"
+             text @202.65,307,64.29,16 t="table.rs"
+          generic @297.04,307,49.96,16
+           text @297.04,307,20.98,16 t="+84"
+           text @326.02,307,20.98,16 t="−12"
+          generic @359,311.5,43,7
+           generic @359,311.5,7,7
+           generic @368,311.5,7,7
+           generic @377,311.5,7,7
+           generic @386,311.5,7,7
+           generic @395,311.5,7,7
+         button #diff:1 @46,331,368,32 lb="src/billing/period.rs, 9 added, 9 removed" tab
+          generic @58,339,241.03,16
+           text #diff:1:path @58,339,241.03,16 lb="src/billing/period.rs" tip="src/billing/period.rs"
+            text @58,339,168.76,16 t="src/billing/p"
+             text @162.47,339,64.29,16 t="eriod.rs"
+          generic @311.03,339,35.97,16
+           text @311.03,339,13.99,16 t="+9"
+           text @333.01,339,13.99,16 t="−9"
+          generic @359,343.5,43,7
+           generic @359,343.5,7,7
+           generic @368,343.5,7,7
+           generic @377,343.5,7,7
+           generic @386,343.5,7,7
+           generic @395,343.5,7,7
+         button #diff:2 @46,363,368,32 lb="tests/billing.rs, 40 added, 0 removed" tab
+          generic @58,371,234.03,16
+           text #diff:2:path @58,371,234.03,16 lb="tests/billing.rs" tip="tests/billing.rs"
+            text @58,371,128.58,16 t="tests/bi"
+             text @122.29,371,64.29,16 t="lling.rs"
+          generic @304.03,371,42.97,16
+           text @304.03,371,20.98,16 t="+40"
+           text @333.01,371,13.99,16 t="−0"
+          generic @359,375.5,43,7
+           generic @359,375.5,7,7
+           generic @368,375.5,7,7
+           generic @377,375.5,7,7
+           generic @386,375.5,7,7
+           generic @395,375.5,7,7
+        text #diff-summary-note @41,412,378,18 t="Opened file 1"
+      generic #sf-diff:code @41,442,378,36
+       button #sf-diff:code:header @41,442,378,36 lb="Code" tab
+        image #sf-diff:code:header:chevron @53,453,14,14 deco
+        text @75,452,332,16 t="Code"
+       generic #sf-diff:code:wrap @41,478,378,0

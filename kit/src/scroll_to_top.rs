@@ -1,9 +1,11 @@
 //! [`ScrollToTop`]: a button that shows once a page is scrolled down and takes it back up.
 
-use weft::{Builtin, Cx, El, Key, el};
+use std::f32::consts::{FRAC_PI_2, TAU};
+
+use weft::{Builtin, Cx, El, Key, Path, Point, Rect, Role, el, icon, path, row};
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
-use crate::look::{popover_enter, popover_exit};
+use crate::look::{hover_surface, popover_enter, popover_exit, pressable};
 
 /// A button that appears once the scroll area keyed `scroll` is further down than
 /// [`ScrollToTop::offset`], and brings the element keyed `top` (the first thing on the page)
@@ -17,6 +19,7 @@ pub struct ScrollToTop {
     top: Key,
     offset: f32,
     show_label: bool,
+    ring: bool,
     size: ButtonSize,
 }
 
@@ -36,6 +39,7 @@ impl ScrollToTop {
             top: top.into(),
             offset: 300.0,
             show_label: false,
+            ring: false,
             size: ButtonSize::Medium,
         }
     }
@@ -49,6 +53,13 @@ impl ScrollToTop {
     /// Shows the label beside the arrow.
     pub fn show_label(mut self, on: bool) -> Self {
         self.show_label = on;
+        self
+    }
+
+    /// A round button with a ring that fills as the end nears, in place of an icon button; it is
+    /// 40 px and shows no label.
+    pub fn ring(mut self, on: bool) -> Self {
+        self.ring = on;
         self
     }
 
@@ -66,13 +77,17 @@ impl ScrollToTop {
 
     /// Builds the button, or an empty element while the area is near the top.
     pub fn build<S: 'static>(self, cx: &Cx) -> El<S> {
-        if !self.visible(cx) {
+        let Some(state) = cx.scroll(&self.scroll).filter(|_| self.visible(cx)) else {
             return el().a11y_hidden(true);
-        }
+        };
         let t = cx.theme();
         let top = self.top;
         let go = move |_: &mut S, a: &mut weft::Act| a.glide_into_view(top.clone());
-        let b = if self.show_label {
+        let b = if self.ring {
+            let run = (state.content.h - state.viewport.h).max(1.0);
+            let share = (state.offset.y / run).clamp(0.0, 1.0);
+            round(cx, self.key, self.label, share).on_press_with(go)
+        } else if self.show_label {
             Button::new(self.key, self.label)
                 .variant(ButtonVariant::Outline)
                 .size(self.size)
@@ -88,4 +103,45 @@ impl ScrollToTop {
         };
         b.enter(popover_enter(t)).exit(popover_exit(t))
     }
+}
+
+/// A round button with an arrow, in a ring filled up to `share`.
+fn round<S: 'static>(cx: &Cx, key: Key, label: String, share: f32) -> El<S> {
+    let t = cx.theme();
+    let c = &t.colors;
+    let side = 40.0;
+    let ring = |share: f32, ink| {
+        let width = 2.0;
+        let r = (side - width) * 0.5;
+        let mut circle = Path::new();
+        circle.arc(Point::new(side * 0.5, side * 0.5), r, r, -FRAC_PI_2, TAU);
+        path(circle)
+            .view_box(Rect::new(0.0, 0.0, side, side))
+            .size(side, side)
+            .path_stroke(ink, width)
+            .trim(0.0, share)
+            .absolute()
+            .left(-1.0)
+            .top(-1.0)
+            .a11y_hidden(true)
+    };
+    pressable(t, row(), false)
+        .key(key)
+        .size(side, side)
+        .center()
+        .radius(t.radii.pill)
+        .fill(c.overlay)
+        .border(1.0, c.line)
+        .hover_fill(hover_surface(t, c.overlay))
+        .role(Role::Button)
+        .label(label)
+        .value_text(cx.percent(f64::from(share), 0))
+        .child(ring(1.0, c.line))
+        .child(ring(share, c.accent))
+        .child(
+            icon(Builtin::ArrowUp)
+                .size(18.0)
+                .color(c.text_strong)
+                .into(),
+        )
 }

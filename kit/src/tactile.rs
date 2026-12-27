@@ -1138,7 +1138,16 @@ impl RankingChart {
                                             .grow(ratio)
                                             .h_full()
                                             .radius(t.radii.pill)
-                                            .fill(tone_color(t, entry.tone))
+                                            .linear_gradient(
+                                                90.0,
+                                                [
+                                                    (
+                                                        0.0,
+                                                        tone_color(t, entry.tone).with_alpha(0.4),
+                                                    ),
+                                                    (1.0, tone_color(t, entry.tone)),
+                                                ],
+                                            )
                                             .animate(gentle(t))
                                             .enter(mark_in(t, i, -12.0, 0.0)),
                                     )

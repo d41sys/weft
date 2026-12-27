@@ -162,7 +162,8 @@ impl<T: 'static> Window<T> {
     }
 
     /// The content runs under the title bar and the window's buttons float over it:
-    /// `Cx::titlebar_inset` says how much room they take.
+    /// `Cx::titlebar_inset` says how much room they take, and `El::titlebar` which part moves
+    /// the window: a press on the rest is the content's, also in the title bar's height.
     pub fn full_size_content(self) -> Window<T> {
         self.options(|o| *o = std::mem::take(o).full_size_content())
     }

@@ -3,10 +3,14 @@
 
 use std::rc::Rc;
 
-use weft::{Builtin, Cross, Cx, El, Key, Nav, Placement, Role, Side, col, overlay, row, text};
+use weft::{
+    Builtin, Cross, Cx, El, Key, Nav, Placement, Role, SelectOption, Side, col, options_with,
+    overlay, row, text,
+};
 
 use crate::look::Handler;
-use crate::option_row::{OptionRow, menu_surface};
+use crate::option_row::menu_surface;
+use crate::popup_look::KitLook;
 
 /// One selectable option inside a [`PopupList`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -60,6 +64,20 @@ impl PopupItem {
     pub fn disabled(mut self, on: bool) -> Self {
         self.disabled = on;
         self
+    }
+
+    fn option(self) -> SelectOption {
+        let mut option = SelectOption::new(self.label)
+            .id(self.id)
+            .keys(self.shortcut.unwrap_or_default())
+            .disabled(self.disabled);
+        if let Some(glyph) = self.icon {
+            option = option.icon(glyph);
+        }
+        if let Some(words) = self.description {
+            option = option.description(words);
+        }
+        option
     }
 }
 
@@ -157,35 +175,22 @@ impl<S: 'static> PopupList<S> {
                 ),
             );
         } else {
-            let any_icon = self.items.iter().any(|item| item.icon.is_some());
-            for (idx, item) in self.items.into_iter().enumerate() {
-                let okey = format!("{}:{}", self.key, item.id);
-                // The active item has the light at rest; the row under the pointer or the
-                // keyboard takes it through the panel's one light.
-                let lit = self.active == Some(idx);
-                let mut opt = OptionRow::new(okey, item.label)
-                    .selected(lit)
-                    .highlighted(lit)
-                    .lead_slot(any_icon)
-                    .in_menu(true)
-                    .focusable(true)
-                    .disabled(item.disabled);
-                if let Some(g) = item.icon {
-                    opt = opt.icon(g);
-                }
-                if let Some(d) = item.description {
-                    opt = opt.description(d);
-                }
-                if let Some(sc) = item.shortcut {
-                    opt = opt.shortcut(sc);
-                }
-                if let Some(cb) = &self.on_choose {
-                    let cb = Rc::clone(cb);
-                    let id = item.id;
-                    opt = opt.on_press(move |s, a| cb(s, a, id.clone()));
-                }
-                body = body.child(opt.build(cx));
-            }
+            let ids: Vec<String> = self.items.iter().map(|item| item.id.clone()).collect();
+            let options = self.items.into_iter().map(PopupItem::option).collect();
+            let choose = self.on_choose;
+            body = body.children(options_with(
+                cx,
+                &KitLook,
+                self.key.as_str(),
+                options,
+                self.active,
+                false,
+                move |s, a, i| {
+                    if let Some(f) = &choose {
+                        f(s, a, ids[i].clone());
+                    }
+                },
+            ));
         }
 
         let mut ov = menu_surface(t, overlay())

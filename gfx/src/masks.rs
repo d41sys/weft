@@ -40,6 +40,12 @@ impl Masks {
         Some(m.tex.as_ref().map(|t| t.1))
     }
 
+    /// How many masks are held.
+    #[cfg(test)]
+    pub fn len(&self) -> usize {
+        self.map.len()
+    }
+
     pub fn bind(&self, key: u64) -> Option<&wgpu::BindGroup> {
         self.map.get(&key)?.tex.as_ref().map(|t| &t.0)
     }

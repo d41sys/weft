@@ -1,0 +1,326 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1820
+   navigation #nav @21,133,230,2566 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,712
+     generic #nav:group:text:body @21,239,230,712
+      link #nav:/text/heading @21,239,230,32 lb="Heading" tab
+       text @47,247,194,16 t="Heading"
+      link #nav:/text/heading-link @21,273,230,32 lb="HeadingLink" tab
+       text @47,281,194,16 t="HeadingLink"
+      link #nav:/text/text @21,307,230,32 lb="Text" tab
+       text @47,315,194,16 t="Text"
+      link #nav:/text/block-quote @21,341,230,32 lb="BlockQuote" tab
+       text @47,349,194,16 t="BlockQuote"
+      link #nav:/text/inline-code @21,375,230,32 lb="InlineCode" tab
+       text @47,383,194,16 t="InlineCode"
+      link #nav:/text/kbd @21,409,230,32 lb="Kbd" tab
+       text @47,417,194,16 t="Kbd"
+      link #nav:/text/smart-link @21,443,230,32 lb="SmartLink" tab
+       text @47,451,194,16 t="SmartLink"
+      link #nav:/text/spoiler @21,477,230,32 lb="Spoiler" tab
+       text @47,485,194,16 t="Spoiler"
+      link #nav:/text/middle-truncate @21,511,230,32 lb="MiddleTruncate" tab
+       text @47,519,194,16 t="MiddleTruncate"
+      link #nav:/text/hash-address @21,545,230,32 lb="HashAddress" tab
+       text @47,553,194,16 t="HashAddress"
+      link #nav:/text/name-list @21,579,230,32 lb="NameList" tab
+       text @47,587,194,16 t="NameList"
+      link #nav:/text/time-ago @21,613,230,32 lb="TimeAgo" tab
+       text @47,621,194,16 t="TimeAgo"
+      link #nav:/text/duration-text @21,647,230,32 lb="DurationText" tab
+       text @47,655,194,16 t="DurationText"
+      link #nav:/text/file-size @21,681,230,32 lb="FileSize" tab
+       text @47,689,194,16 t="FileSize"
+      link #nav:/text/measure @21,715,230,32 lb="Measure" tab
+       text @47,723,194,16 t="Measure"
+      link #nav:/text/price @21,749,230,32 lb="Price" tab
+       text @47,757,194,16 t="Price"
+      link #nav:/text/delta @21,783,230,32 lb="Delta" tab
+       text @47,791,194,16 t="Delta"
+      link #nav:/text/rolling-text @21,817,230,32 lb="RollingText" tab
+       text @47,825,194,16 t="RollingText"
+      link #nav:/text/count-fx @21,851,230,32 lb="CountFx" tab
+       text @47,859,194,16 t="CountFx"
+      link #nav:/text/countdown @21,885,230,32 lb="Countdown" tab
+       text @47,893,194,16 t="Countdown"
+      link #nav:/text/countdown-fx @21,919,230,32 lb="CountdownFx" tab
+       text @47,927,194,16 t="CountdownFx"
+    button #nav:group:animated-text @21,953,230,32 lb="Animated text" tab
+     text @31,961,188,16 t="Animated text"
+     image @227,962,14,14 deco
+    generic #nav:group:animated-text:wrap @21,987,230,0
+    button #nav:group:buttons @21,989,230,32 lb="Buttons" tab
+     text @31,997,188,16 t="Buttons"
+     image @227,998,14,14 deco
+    generic #nav:group:buttons:wrap @21,1023,230,0
+    button #nav:group:navigation @21,1025,230,32 lb="Navigation" tab
+     text @31,1033,188,16 t="Navigation"
+     image @227,1034,14,14 deco
+    generic #nav:group:navigation:wrap @21,1059,230,0
+    button #nav:group:overlays @21,1061,230,32 lb="Menus & overlays" tab
+     text @31,1069,188,16 t="Menus & overlays"
+     image @227,1070,14,14 deco
+    generic #nav:group:overlays:wrap @21,1095,230,0
+    button #nav:group:status @21,1097,230,32 lb="Status & feedback" tab
+     text @31,1105,188,16 t="Status & feedback"
+     image @227,1106,14,14 deco
+    generic #nav:group:status:wrap @21,1131,230,0
+    button #nav:group:text-fields @21,1133,230,32 lb="Forms & text fields" tab
+     text @31,1141,188,16 t="Forms & text fields"
+     image @227,1142,14,14 deco
+    generic #nav:group:text-fields:wrap @21,1167,230,0
+    button #nav:group:choices @21,1169,230,32 lb="Choices" tab
+     text @31,1177,188,16 t="Choices"
+     image @227,1178,14,14 deco
+    generic #nav:group:choices:wrap @21,1203,230,0
+    button #nav:group:dates @21,1205,230,32 lb="Dates & time" tab
+     text @31,1213,188,16 t="Dates & time"
+     image @227,1214,14,14 deco
+    generic #nav:group:dates:wrap @21,1239,230,0
+    button #nav:group:sliders @21,1241,230,32 lb="Sliders & dials" tab
+     text @31,1249,188,16 t="Sliders & dials"
+     image @227,1250,14,14 deco
+    generic #nav:group:sliders:wrap @21,1275,230,0
+    button #nav:group:colour @21,1277,230,32 lb="Colour" tab
+     text @31,1285,188,16 t="Colour"
+     image @227,1286,14,14 deco
+    generic #nav:group:colour:wrap @21,1311,230,0
+    button #nav:group:lists @21,1313,230,32 lb="Lists & tables" tab
+     text @31,1321,188,16 t="Lists & tables"
+     image @227,1322,14,14 deco
+    generic #nav:group:lists:wrap @21,1347,230,372
+     generic #nav:group:lists:body @21,1347,230,372
+      link #nav:/lists/list @21,1347,230,32 lb="List" tab
+       text @47,1355,194,16 t="List"
+      link #nav:/lists/swipe-actions @21,1381,230,32 lb="SwipeActions" tab
+       text @47,1389,194,16 t="SwipeActions"
+      link #nav:/lists/table @21,1415,230,32 lb="Table" tab
+       text @47,1423,194,16 t="Table"
+      link #nav:/lists/tree @21,1449,230,32 lb="Tree" tab
+       text @47,1457,194,16 t="Tree"
+      link #nav:/lists/tree-table @21,1483,230,32 lb="TreeTable" tab
+       text @47,1491,194,16 t="TreeTable"
+      link #nav:/lists/description-list @21,1517,230,32 lb="DescriptionList" tab
+       text @47,1525,194,16 t="DescriptionList"
+      link #nav:/lists/timeline @21,1551,230,32 lb="Timeline" tab
+       text @47,1559,194,16 t="Timeline"
+      link #nav:/lists/activity-feed @21,1585,230,32 lb="ActivityFeed" tab
+       text @47,1593,194,16 t="ActivityFeed"
+      link #nav:/lists/changelog-feed @21,1619,230,32 lb="ChangelogFeed" tab
+       text @47,1627,194,16 t="ChangelogFeed"
+      link #nav:/lists/transaction-ledger @21,1653,230,32 lb="TransactionLedger" tab
+       text @47,1661,194,16 t="TransactionLedger"
+      link #nav:/lists/org-chart @21,1687,230,32 lb="OrgChart" tab
+       text @47,1695,194,16 t="OrgChart"
+    button #nav:group:figures @21,1721,230,32 lb="Figures & meters" tab
+     text @31,1729,188,16 t="Figures & meters"
+     image @227,1730,14,14 deco
+    generic #nav:group:figures:wrap @21,1755,230,0
+    button #nav:group:charts @21,1757,230,32 lb="Charts" tab
+     text @31,1765,188,16 t="Charts"
+     image @227,1766,14,14 deco
+    generic #nav:group:charts:wrap @21,1791,230,0
+    button #nav:group:media @21,1793,230,32 lb="Media & files" tab
+     text @31,1801,188,16 t="Media & files"
+     image @227,1802,14,14 deco
+    generic #nav:group:media:wrap @21,1827,230,0
+    button #nav:group:people @21,1829,230,32 lb="People & social" tab
+     text @31,1837,188,16 t="People & social"
+     image @227,1838,14,14 deco
+    generic #nav:group:people:wrap @21,1863,230,0
+    button #nav:group:chat-ai @21,1865,230,32 lb="Chat & AI" tab
+     text @31,1873,188,16 t="Chat & AI"
+     image @227,1874,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1899,230,0
+    button #nav:group:developer @21,1901,230,32 lb="Developer tools" tab
+     text @31,1909,188,16 t="Developer tools"
+     image @227,1910,14,14 deco
+    generic #nav:group:developer:wrap @21,1935,230,0
+    button #nav:group:editors @21,1937,230,32 lb="Editors & maps" tab
+     text @31,1945,188,16 t="Editors & maps"
+     image @227,1946,14,14 deco
+    generic #nav:group:editors:wrap @21,1971,230,440
+     generic #nav:group:editors:body @21,1971,230,440
+      link #nav:/editors/rich-text-editor @21,1971,230,32 lb="RichTextEditor" tab
+       text @47,1979,194,16 t="RichTextEditor"
+      link #nav:/editors/note @21,2005,230,32 lb="Note" tab
+       text @47,2013,194,16 t="Note"
+      link #nav:/editors/canvas @21,2039,230,32 lb="Canvas" tab
+       text @47,2047,194,16 t="Canvas"
+      link #nav:/editors/zoom-pan @21,2073,230,32 lb="ZoomPan" tab
+       text @47,2081,194,16 t="ZoomPan"
+      link #nav:/editors/node-graph @21,2107,230,32 lb="NodeGraph" tab
+       text @47,2115,194,16 t="NodeGraph"
+      link #nav:/editors/schematic @21,2141,230,32 lb="Schematic" tab
+       text @47,2149,194,16 t="Schematic"
+      link #nav:/editors/scene @21,2175,230,32 lb="Scene" tab
+       text @47,2183,194,16 t="Scene"
+      link #nav:/editors/inspector @21,2209,230,32 lb="Inspector" tab
+       text @47,2217,194,16 t="Inspector"
+      link #nav:/editors/kanban-board @21,2243,230,32 lb="KanbanBoard" tab
+       text @47,2251,194,16 t="KanbanBoard"
+      link #nav:/editors/prototype-pin-stage @21,2277,230,32 lb="PrototypePinStage" tab
+       text @47,2285,194,16 t="PrototypePinStage"
+      link #nav:/editors/section-preview @21,2311,230,32 lb="SectionPreview" tab
+       text @47,2319,194,16 t="SectionPreview"
+      link #nav:/editors/map @21,2345,230,32 lb="Map" tab
+       text @47,2353,194,16 t="Map"
+      link #nav:/editors/geo-map @21,2379,230,32 lb="GeoMap" tab
+       text @47,2387,194,16 t="GeoMap"
+    button #nav:group:commerce @21,2413,230,32 lb="Commerce" tab
+     text @31,2421,188,16 t="Commerce"
+     image @227,2422,14,14 deco
+    generic #nav:group:commerce:wrap @21,2447,230,0
+    button #nav:group:page-sections @21,2449,230,32 lb="Page sections" tab
+     text @31,2457,188,16 t="Page sections"
+     image @227,2458,14,14 deco
+    generic #nav:group:page-sections:wrap @21,2483,230,0
+    button #nav:group:app-screens @21,2485,230,32 lb="App screens" tab
+     text @31,2493,188,16 t="App screens"
+     image @227,2494,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2519,230,0
+    button #nav:group:devices @21,2521,230,32 lb="Devices" tab
+     text @31,2529,188,16 t="Devices"
+     image @227,2530,14,14 deco
+    generic #nav:group:devices:wrap @21,2555,230,0
+    button #nav:group:scrolling @21,2557,230,32 lb="Scrolling" tab
+     text @31,2565,188,16 t="Scrolling"
+     image @227,2566,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2591,230,0
+    button #nav:group:motion @21,2593,230,32 lb="Motion & 3D" tab
+     text @31,2601,188,16 t="Motion & 3D"
+     image @227,2602,14,14 deco
+    generic #nav:group:motion:wrap @21,2627,230,0
+    button #nav:group:effects @21,2629,230,32 lb="Effects" tab
+     text @31,2637,188,16 t="Effects"
+     image @227,2638,14,14 deco
+    generic #nav:group:effects:wrap @21,2663,230,0
+    button #nav:group:engine @21,2665,230,32 lb="Engine" tab
+     text @31,2673,188,16 t="Engine"
+     image @227,2674,14,14 deco
+    generic #nav:group:engine:wrap @21,2699,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Editors & maps / Note"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,148
+   generic #content-top @272,60,816,0
+   generic @272,60,816,976
+    generic #page-note @280,68,800,960
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Note"
+      text @280,110,800,22 t="A stack of Markdown, facts, steps and a diff size."
+      generic @280,140,800,20
+       generic @280,140,99.11,20
+        text @289,143.5,81.11,13 t="Editors & maps"
+       text @387.11,142,95.2,16 t="weft_kit::Note"
+     generic #note-markdown @280,184,800,202
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Markdown"
+       text @301,229,758,18 t="A note is a stack of blocks; Markdown is the plainest one."
+      generic @301,259,758,58
+       group #note-markdown-note @301,259,758,58
+        generic #note-markdown-note:md0 @301,259,758,58
+         text #note-markdown-note:md0/b1 @301,259,758,23 t="Heads up: the main branch is frozen until Friday."
+         text #note-markdown-note:md0/b2 @301,294,758,23 t="Open pull requests against release/0.4 instead."
+      generic #note-markdown:code @301,329,758,36
+       button #note-markdown:code:header @301,329,758,36 lb="Code" tab
+        image #note-markdown:code:header:chevron @313,340,14,14 deco
+        text @335,339,712,16 t="Code"
+       generic #note-markdown:code:wrap @301,365,758,0
+     generic #note-facts @280,410,800,224
+      generic @301,431,758,22
+       heading @301,431,758,22 t="Facts"
+      generic @301,465,758,100
+       group #note-facts-note @301,465,758,100
+        generic @301,465,758,100
+         generic @302,466,756,32
+          text @314,475.5,120,13 t="Region"
+          text @446,474,600,16 t="eu-west-1"
+         generic @302,498,756,1
+         generic @302,499,756,32
+          text @314,508.5,120,13 t="Instances"
+          text @446,507,600,16 t="12"
+         generic @302,531,756,1
+         generic @302,532,756,32
+          text @314,541.5,120,13 t="Uptime"
+          text @446,540,600,16 t="99.98 %"
+      generic #note-facts:code @301,577,758,36
+       button #note-facts:code:header @301,577,758,36 lb="Code" tab
+        image #note-facts:code:header:chevron @313,588,14,14 deco
+        text @335,587,712,16 t="Code"
+       generic #note-facts:code:wrap @301,613,758,0
+     generic #note-steps @280,658,800,370
+      generic @301,679,758,42
+       heading @301,679,758,22 t="Steps and a diff size"
+       text @301,703,758,18 t="Steps show where a job is; a size bar shows how much it changed."
+      generic @301,733,758,226
+       group #note-steps-note @301,733,758,226
+        generic #note-steps-note:md0 @301,733,758,22
+         text #note-steps-note:md0/b1 @301,733,758,22 t="Migrating the settings screen"
+        generic @301,767,758,146
+         generic @314,780,732,16
+          image @314,780.5,15,15 deco
+          text @337,780,122.98,16 t="Read the old screen"
+          text @467.98,781.5,578.02,13 t="14 fields"
+         generic @314,804,732,16
+          image @314,804.5,15,15 deco
+          text @337,804,87.26,16 t="Port the fields"
+          generic @432.26,812,613.74,0
+         generic @314,828,732,20
+          image @314,830.5,15,15 deco
+          text @337,830,117.08,16 t="Check the pictures"
+          text @462.08,831.5,514.01,13 t="3 of 8"
+          generic @984.09,828,61.91,20
+           text @993.09,831.5,43.91,13 t="Running"
+         generic @314,856,732,16
+          image @314,856.5,15,15 deco
+          text @337,856,133.85,16 t="Open the pull request"
+          generic @478.85,864,567.15,0
+         generic @314,880,732,20
+          image @314,882.5,15,15 deco
+          text @337,882,104.73,16 t="Run the old tests"
+          text @449.73,883.5,543.51,13 t="2 fail"
+          generic @1001.24,880,44.76,20
+           text @1010.24,883.5,26.76,13 t="Error"
+        generic @301,925,758,34
+         text @314,934,577.6,16 t="gallery/settings.rs"
+         text @903.6,935.5,27.2,13 t="+384"
+         text @942.8,935.5,27.2,13 t="-112"
+         generic @982,939,64,6
+          generic @982,939,49.55,6
+          generic @1031.55,939,14.45,6
+      generic #note-steps:code @301,971,758,36
+       button #note-steps:code:header @301,971,758,36 lb="Code" tab
+        image #note-steps:code:header:chevron @313,982,14,14 deco
+        text @335,981,712,16 t="Code"
+       generic #note-steps:code:wrap @301,1007,758,0

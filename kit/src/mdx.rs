@@ -11,6 +11,7 @@
 //! | `CodeBlock` | `lang`, `filename`, `copy` (the copy button's name), `copied`, `numbers`, `highlight` (`3` or `2-4`), `diff` | the code |
 //! | `HeadingLink` | `link` (the link button's name), `level`, `slug`, `base` | the heading |
 //! | `Media`, `Image` | `src`, `alt` | — |
+//! | `Math`, `Latex` | `expr`, `inline`, `display` (`false`), `tag`, `framed`, `size` (`s` `m` `l`) | TeX source, without `expr` |
 //!
 //! `tone` is one of `neutral`, `accent` (or `info`, `brand`), `success`, `warning` and `danger`
 //! (or `error`). A press on a `Button` with an `href` goes to [`Mdx::on_link`], and so do the
@@ -26,7 +27,7 @@ use std::collections::HashMap;
 use std::ops::RangeInclusive;
 use std::rc::Rc;
 
-use weft::{Act, Cx, El, ImageFit, Picture, Role, col, image, text};
+use weft::{Act, Cx, El, ImageFit, Picture, Role, col, image, row, text};
 use weft_md::{Component, Markdown};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
@@ -34,6 +35,7 @@ use crate::card::{Card, CardStyle};
 use crate::choice::Tone;
 use crate::code_block::CodeBlock;
 use crate::heading_link::HeadingLink;
+use crate::math::Math;
 use crate::surface::{Banner, BannerVariant};
 use crate::tag::{Tag, TagSize};
 
@@ -51,6 +53,7 @@ enum KitPart {
     CodeBlock,
     HeadingLink,
     Media,
+    Math,
 }
 
 enum Entry<S> {
@@ -127,6 +130,8 @@ impl<S> Mdx<S> {
             ("HeadingLink", KitPart::HeadingLink),
             ("Media", KitPart::Media),
             ("Image", KitPart::Media),
+            ("Math", KitPart::Math),
+            ("Latex", KitPart::Math),
         ];
         Mdx {
             entries: Rc::new(
@@ -167,8 +172,10 @@ impl<S> Mdx<S> {
     }
 
     /// What a link does: a `Button`'s `href` and the links of the Markdown. Without it a link is
-    /// opened with [`Act::open_url`]; [`Router::link_handler`](crate::Router::link_handler)
-    /// sends the app's own addresses to its screens.
+    /// opened with [`Act::open_link`], which drops all but `http:`, `https:` and `mailto:`
+    /// addresses; an app that wants more opens them here with [`Act::open_url`].
+    /// [`Router::link_handler`](crate::Router::link_handler) sends the app's own addresses to its
+    /// screens.
     pub fn on_link(mut self, f: impl Fn(&mut S, &mut Act, &str) + 'static) -> Self {
         self.link = Some(Rc::new(f));
         self
@@ -184,12 +191,14 @@ impl<S> Mdx<S> {
 
 impl<S: 'static> Mdx<S> {
     /// Puts the registry on `md`: its components are drawn by the builders, and its links go to
-    /// [`Mdx::on_link`] (or [`Act::open_url`]).
+    /// [`Mdx::on_link`] (or [`Act::open_link`]).
     pub fn apply(&self, md: Markdown<S>) -> Markdown<S> {
         let mdx = self.clone();
-        let link = self.link_fn();
-        md.on_component(move |cx, c| mdx.build(cx, c))
-            .on_link(move |s, a, url| link(s, a, url))
+        let md = md.on_component(move |cx, c| mdx.build(cx, c));
+        match self.link.clone() {
+            Some(link) => md.on_link(move |s, a, url| link(s, a, url)),
+            None => md.open_links(),
+        }
     }
 
     /// The element of `c`, or `None` when its name has no builder.
@@ -198,12 +207,6 @@ impl<S: 'static> Mdx<S> {
             Entry::App(f) => f(cx, c),
             Entry::Kit(p) => self.kit_part(*p, cx, c),
         })
-    }
-
-    fn link_fn(&self) -> LinkFn<S> {
-        self.link
-            .clone()
-            .unwrap_or_else(|| Rc::new(|_: &mut S, a: &mut Act, url: &str| a.open_url(url)))
     }
 
     fn kit_part(&self, part: KitPart, cx: &Cx, c: &Component) -> El<S> {
@@ -218,7 +221,8 @@ impl<S: 'static> Mdx<S> {
                 if let Some(size) = c.attr("size").and_then(tag_size_attr) {
                     tag = tag.size(size);
                 }
-                tag.build(cx)
+                // At the start of the line, at its own width, as the words round it are.
+                row().child(tag.build(cx))
             }
             KitPart::Button => {
                 let mut b = Button::new(format!("{key}:button"), words()).danger(c.flag("danger"));
@@ -229,10 +233,13 @@ impl<S: 'static> Mdx<S> {
                     b = b.size(size);
                 }
                 if let Some(href) = c.attr("href") {
-                    let (link, href) = (self.link_fn(), href.to_string());
-                    b = b.on_press(move |s, a| link(s, a, &href));
+                    let (link, href) = (self.link.clone(), href.to_string());
+                    b = b.on_press(move |s, a: &mut Act| match &link {
+                        Some(link) => link(s, a, &href),
+                        None => a.open_link(&href),
+                    });
                 }
-                b.build(cx)
+                row().child(b.build(cx))
             }
             KitPart::Card => {
                 let style = match (c.attr("style"), tone) {
@@ -314,6 +321,31 @@ impl<S: 'static> Mdx<S> {
                         .color(cx.theme().colors.text_muted),
                 }
             }
+            KitPart::Math => {
+                let expr = c.attr("expr").unwrap_or(&c.body).trim();
+                let mut m = Math::new(format!("{key}:math"), expr);
+                let inline = c.flag("inline")
+                    || c.attr("display")
+                        .is_some_and(|v| v.eq_ignore_ascii_case("false"));
+                if inline {
+                    m = m.inline();
+                } else if c.flag("display")
+                    || c.attr("display")
+                        .is_some_and(|v| v.eq_ignore_ascii_case("true"))
+                {
+                    m = m.display(true);
+                }
+                if let Some(tag) = c.attr("tag") {
+                    m = m.tag(tag);
+                }
+                if c.flag("framed") {
+                    m = m.framed(true);
+                }
+                if let Some(sz) = c.attr("size").and_then(|s| math_size_attr(s, cx)) {
+                    m = m.font_size(sz);
+                }
+                m.build(cx)
+            }
         }
     }
 
@@ -369,6 +401,16 @@ fn tag_size_attr(words: &str) -> Option<TagSize> {
         "s" | "small" => TagSize::Small,
         "m" | "medium" => TagSize::Medium,
         "l" | "large" => TagSize::Large,
+        _ => return None,
+    })
+}
+
+fn math_size_attr(words: &str, cx: &Cx) -> Option<f32> {
+    let base = cx.theme().text.md.size;
+    Some(match words.trim().to_ascii_lowercase().as_str() {
+        "s" | "small" => base * 0.95,
+        "m" | "medium" => base * 1.15,
+        "l" | "large" => base * 1.4,
         _ => return None,
     })
 }

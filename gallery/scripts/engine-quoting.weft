@@ -1,0 +1,77 @@
+# The Selection menu page: messages that add an item to the menu of what is selected in them, in a
+# pane with a menu of its own. The app gets the Markdown of the words, and the clipboard keeps
+# what it had.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/engine-quoting.weft
+size 1140 848
+press nav:group:engine
+settle
+press nav:/engine/engine-quoting
+settle
+
+# What the clipboard holds from before.
+dblclick 728 195
+copy
+expect-clipboard How
+
+# The item is after Copy, and the keys reach it.
+expect quoted text = "Nothing quoted yet."
+tripleclick 340 239
+secondary-press-at 340 239
+settle
+expect weft-context-menu:0 label = Copy
+expect weft-context-menu:1 label = Quote
+expect-missing quote:menu
+key ArrowDown
+settle
+expect weft-context-menu:1 focused = true
+snapshot engine-quoting-menu-light
+key Enter
+settle
+expect-missing weft-context-menu
+expect quoted text = "Quote the **exact** words you mean:"
+expect-clipboard How
+
+# A list and all of the code (the golden holds the lines), then a word of the code alone.
+drag 336 273 566 377
+secondary-press-at 340 273
+settle
+press weft-context-menu:1
+settle
+dark on
+settle
+settle
+snapshot engine-quoting-dark
+dark off
+settle
+dblclick 352 377
+secondary-press-at 352 377
+settle
+press weft-context-menu:1
+settle
+expect quoted text = quote
+expect-clipboard How
+
+# The pane's own menu opens beside the selection, on words that reach into another message, and
+# on a message that adds nothing.
+secondary-press-at 340 239
+settle
+expect quote:menu role = menu
+expect-missing weft-context-menu
+key Escape
+settle
+drag 340 239 800 195
+secondary-press-at 340 239
+settle
+expect quote:menu role = menu
+expect-missing weft-context-menu
+key Escape
+settle
+tripleclick 340 424
+secondary-press-at 340 424
+settle
+expect-missing weft-context-menu
+expect quote:menu:0 label = "Clear the quote"
+press quote:menu:0
+settle
+expect quoted text = "Nothing quoted yet."

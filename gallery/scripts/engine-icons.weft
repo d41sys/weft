@@ -1,0 +1,27 @@
+# The Icon colours and paths page: an icon that is tinted beside the same one in the colours of
+# its SVG, and paths. (The kit's Icons page has the built-in set.)
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/engine-icons.weft
+size 1140 928
+press nav:group:engine
+settle
+press nav:/engine/engine-icons
+settle
+expect page-engine-icons w = 840
+
+expect badge-own w = 32
+expect badge-own label = ""
+expect bars-tint w = 32
+
+# Paths: fills of two rules, curves, an arc, a gradient, dashes and dots, joins and caps. Each
+# is a box of 64 with the drawing fitted in it.
+expect path-nonzero w = 64
+expect path-nonzero h = 64
+expect path-heart w = 64
+expect path-dashed w = 64
+expect path-cap-round h = 64
+expect path-nonzero label = ""
+snapshot engine-icons-light
+dark on
+settle
+snapshot engine-icons-dark

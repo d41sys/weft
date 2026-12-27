@@ -1,0 +1,475 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,4196
+   navigation #nav @21,133,230,4942 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,644
+     generic #nav:group:sliders:body @21,563,230,644
+      link #nav:/sliders/slider @21,563,230,32 lb="Slider" tab
+       text @47,571,194,16 t="Slider"
+      link #nav:/sliders/range-slider @21,597,230,32 lb="RangeSlider" tab
+       text @47,605,194,16 t="RangeSlider"
+      link #nav:/sliders/histogram-slider @21,631,230,32 lb="HistogramSlider" tab
+       text @47,639,194,16 t="HistogramSlider"
+      link #nav:/sliders/step-slider @21,665,230,32 lb="StepSlider" tab
+       text @47,673,194,16 t="StepSlider"
+      link #nav:/sliders/balance-slider @21,699,230,32 lb="BalanceSlider" tab
+       text @47,707,194,16 t="BalanceSlider"
+      link #nav:/sliders/scrub-slider @21,733,230,32 lb="ScrubSlider" tab
+       text @47,741,194,16 t="ScrubSlider"
+      link #nav:/sliders/wave-slider @21,767,230,32 lb="WaveSlider" tab
+       text @47,775,194,16 t="WaveSlider"
+      link #nav:/sliders/ruler-slider @21,801,230,32 lb="RulerSlider" tab
+       text @47,809,194,16 t="RulerSlider"
+      link #nav:/sliders/rotation-ruler @21,835,230,32 lb="RotationRuler" tab
+       text @47,843,194,16 t="RotationRuler"
+      link #nav:/sliders/vertical-fader @21,869,230,32 lb="VerticalFader" tab
+       text @47,877,194,16 t="VerticalFader"
+      link #nav:/sliders/equalizer @21,903,230,32 lb="Equalizer" tab
+       text @47,911,194,16 t="Equalizer"
+      link #nav:/sliders/knob @21,937,230,32 lb="Knob" tab
+       text @47,945,194,16 t="Knob"
+      link #nav:/sliders/angle-slider @21,971,230,32 lb="AngleSlider" tab
+       text @47,979,194,16 t="AngleSlider"
+      link #nav:/sliders/arc-slider @21,1005,230,32 lb="ArcSlider" tab
+       text @47,1013,194,16 t="ArcSlider"
+      link #nav:/sliders/thermostat @21,1039,230,32 lb="Thermostat" tab
+       text @47,1047,194,16 t="Thermostat"
+      link #nav:/sliders/compass @21,1073,230,32 lb="Compass" tab
+       text @47,1081,194,16 t="Compass"
+      link #nav:/sliders/xy-pad @21,1107,230,32 lb="XyPad" tab
+       text @47,1115,194,16 t="XyPad"
+      link #nav:/sliders/joy-pad @21,1141,230,32 lb="JoyPad" tab
+       text @47,1149,194,16 t="JoyPad"
+      link #nav:/sliders/curve-editor @21,1175,230,32 lb="CurveEditor" tab
+       text @47,1183,194,16 t="CurveEditor"
+    button #nav:group:colour @21,1209,230,32 lb="Colour" tab
+     text @31,1217,188,16 t="Colour"
+     image @227,1218,14,14 deco
+    generic #nav:group:colour:wrap @21,1243,230,0
+    button #nav:group:lists @21,1245,230,32 lb="Lists & tables" tab
+     text @31,1253,188,16 t="Lists & tables"
+     image @227,1254,14,14 deco
+    generic #nav:group:lists:wrap @21,1279,230,0
+    button #nav:group:figures @21,1281,230,32 lb="Figures & meters" tab
+     text @31,1289,188,16 t="Figures & meters"
+     image @227,1290,14,14 deco
+    generic #nav:group:figures:wrap @21,1315,230,0
+    button #nav:group:charts @21,1317,230,32 lb="Charts" tab
+     text @31,1325,188,16 t="Charts"
+     image @227,1326,14,14 deco
+    generic #nav:group:charts:wrap @21,1351,230,1222
+     generic #nav:group:charts:body @21,1351,230,1222
+      link #nav:/charts/bar-chart @21,1351,230,32 lb="BarChart" tab
+       text @47,1359,194,16 t="BarChart"
+      link #nav:/charts/stacked-bar-chart @21,1385,230,32 lb="StackedBarChart" tab
+       text @47,1393,194,16 t="StackedBarChart"
+      link #nav:/charts/diverging-bars @21,1419,230,32 lb="DivergingBars" tab
+       text @47,1427,194,16 t="DivergingBars"
+      link #nav:/charts/bar-race @21,1453,230,32 lb="BarRace" tab
+       text @47,1461,194,16 t="BarRace"
+      link #nav:/charts/line-chart @21,1487,230,32 lb="LineChart" tab
+       text @47,1495,194,16 t="LineChart"
+      link #nav:/charts/line-bar-chart @21,1521,230,32 lb="LineBarChart" tab
+       text @47,1529,194,16 t="LineBarChart"
+      link #nav:/charts/stream-chart @21,1555,230,32 lb="StreamChart" tab
+       text @47,1563,194,16 t="StreamChart"
+      link #nav:/charts/pie-chart @21,1589,230,32 lb="PieChart" tab
+       text @47,1597,194,16 t="PieChart"
+      link #nav:/charts/sunburst-chart @21,1623,230,32 lb="SunburstChart" tab
+       text @47,1631,194,16 t="SunburstChart"
+      link #nav:/charts/petal-chart @21,1657,230,32 lb="PetalChart" tab
+       text @47,1665,194,16 t="PetalChart"
+      link #nav:/charts/polar-area-chart @21,1691,230,32 lb="PolarAreaChart" tab
+       text @47,1699,194,16 t="PolarAreaChart"
+      link #nav:/charts/radar-chart @21,1725,230,32 lb="RadarChart" tab
+       text @47,1733,194,16 t="RadarChart"
+      link #nav:/charts/funnel-chart @21,1759,230,32 lb="FunnelChart" tab
+       text @47,1767,194,16 t="FunnelChart"
+      link #nav:/charts/sankey-chart @21,1793,230,32 lb="SankeyChart" tab
+       text @47,1801,194,16 t="SankeyChart"
+      link #nav:/charts/chord-chart @21,1827,230,32 lb="ChordChart" tab
+       text @47,1835,194,16 t="ChordChart"
+      link #nav:/charts/treemap @21,1861,230,32 lb="Treemap" tab
+       text @47,1869,194,16 t="Treemap"
+      link #nav:/charts/marimekko-chart @21,1895,230,32 lb="MarimekkoChart" tab
+       text @47,1903,194,16 t="MarimekkoChart"
+      link #nav:/charts/dot-matrix @21,1929,230,32 lb="DotMatrix" tab
+       text @47,1937,194,16 t="DotMatrix"
+      link #nav:/charts/scatter-plot @21,1963,230,32 lb="ScatterPlot" tab
+       text @47,1971,194,16 t="ScatterPlot"
+      link #nav:/charts/histogram @21,1997,230,32 lb="Histogram" tab
+       text @47,2005,194,16 t="Histogram"
+      link #nav:/charts/density-plot @21,2031,230,32 lb="DensityPlot" tab
+       text @47,2039,194,16 t="DensityPlot"
+      link #nav:/charts/box-plot @21,2065,230,32 lb="BoxPlot" tab
+       text @47,2073,194,16 t="BoxPlot"
+      link #nav:/charts/violin-plot @21,2099,230,32 lb="ViolinPlot" tab
+       text @47,2107,194,16 t="ViolinPlot"
+      link #nav:/charts/beeswarm-plot @21,2133,230,32 lb="BeeswarmPlot" tab
+       text @47,2141,194,16 t="BeeswarmPlot"
+      link #nav:/charts/ridge-plot @21,2167,230,32 lb="RidgePlot" tab
+       text @47,2175,194,16 t="RidgePlot"
+      link #nav:/charts/dumbbell-plot @21,2201,230,32 lb="DumbbellPlot" tab
+       text @47,2209,194,16 t="DumbbellPlot"
+      link #nav:/charts/slope-chart @21,2235,230,32 lb="SlopeChart" tab
+       text @47,2243,194,16 t="SlopeChart"
+      link #nav:/charts/bump-chart @21,2269,230,32 lb="BumpChart" tab
+       text @47,2277,194,16 t="BumpChart"
+      link #nav:/charts/ranking-chart @21,2303,230,32 lb="RankingChart" tab
+       text @47,2311,194,16 t="RankingChart"
+      link #nav:/charts/bullet-chart @21,2337,230,32 lb="BulletChart" tab
+       text @47,2345,194,16 t="BulletChart"
+      link #nav:/charts/candlestick-chart @21,2371,230,32 lb="CandlestickChart" tab
+       text @47,2379,194,16 t="CandlestickChart"
+      link #nav:/charts/bridge-waterfall @21,2405,230,32 lb="BridgeWaterfall" tab
+       text @47,2413,194,16 t="BridgeWaterfall"
+      link #nav:/charts/heatmap @21,2439,230,32 lb="Heatmap" tab
+       text @47,2447,194,16 t="Heatmap"
+      link #nav:/charts/contribution-calendar @21,2473,230,32 lb="ContributionCalendar" tab
+       text @47,2481,194,16 t="ContributionCalendar"
+      link #nav:/charts/confusion-matrix @21,2507,230,32 lb="ConfusionMatrix" tab
+       text @47,2515,194,16 t="ConfusionMatrix"
+      link #nav:/charts/chart-parts @21,2541,230,32 lb="ChartParts" tab
+       text @47,2549,194,16 t="ChartParts"
+    button #nav:group:media @21,2575,230,32 lb="Media & files" tab
+     text @31,2583,188,16 t="Media & files"
+     image @227,2584,14,14 deco
+    generic #nav:group:media:wrap @21,2609,230,0
+    button #nav:group:people @21,2611,230,32 lb="People & social" tab
+     text @31,2619,188,16 t="People & social"
+     image @227,2620,14,14 deco
+    generic #nav:group:people:wrap @21,2645,230,0
+    button #nav:group:chat-ai @21,2647,230,32 lb="Chat & AI" tab
+     text @31,2655,188,16 t="Chat & AI"
+     image @227,2656,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,2681,230,1154
+     generic #nav:group:chat-ai:body @21,2681,230,1154
+      link #nav:/chat-ai/chat-message @21,2681,230,32 lb="ChatMessage" tab
+       text @47,2689,194,16 t="ChatMessage"
+      link #nav:/chat-ai/message-thread @21,2715,230,32 lb="MessageThread" tab
+       text @47,2723,194,16 t="MessageThread"
+      link #nav:/chat-ai/conversation-item @21,2749,230,32 lb="ConversationItem" tab
+       text @47,2757,194,16 t="ConversationItem"
+      link #nav:/chat-ai/typing-indicator @21,2783,230,32 lb="TypingIndicator" tab
+       text @47,2791,194,16 t="TypingIndicator"
+      link #nav:/chat-ai/composer @21,2817,230,32 lb="Composer" tab
+       text @47,2825,194,16 t="Composer"
+      link #nav:/chat-ai/agent-chat @21,2851,230,32 lb="AgentChat" tab
+       text @47,2859,194,16 t="AgentChat"
+      link #nav:/chat-ai/reasoning-card @21,2885,230,32 lb="ReasoningCard" tab
+       text @47,2893,194,16 t="ReasoningCard"
+      link #nav:/chat-ai/tool-call-card @21,2919,230,32 lb="ToolCallCard" tab
+       text @47,2927,194,16 t="ToolCallCard"
+      link #nav:/chat-ai/agent-steps @21,2953,230,32 lb="AgentSteps" tab
+       text @47,2961,194,16 t="AgentSteps"
+      link #nav:/chat-ai/working-indicator @21,2987,230,32 lb="WorkingIndicator" tab
+       text @47,2995,194,16 t="WorkingIndicator"
+      link #nav:/chat-ai/generate-button @21,3021,230,32 lb="GenerateButton" tab
+       text @47,3029,194,16 t="GenerateButton"
+      link #nav:/chat-ai/answer-actions @21,3055,230,32 lb="AnswerActions" tab
+       text @47,3063,194,16 t="AnswerActions"
+      link #nav:/chat-ai/source-citation @21,3089,230,32 lb="SourceCitation" tab
+       text @47,3097,194,16 t="SourceCitation"
+      link #nav:/chat-ai/inline-citation-card @21,3123,230,32 lb="InlineCitationCard" tab
+       text @47,3131,194,16 t="InlineCitationCard"
+      link #nav:/chat-ai/source-stack @21,3157,230,32 lb="SourceStack" tab
+       text @47,3165,194,16 t="SourceStack"
+      link #nav:/chat-ai/prompt-grid @21,3191,230,32 lb="PromptGrid" tab
+       text @47,3199,194,16 t="PromptGrid"
+      link #nav:/chat-ai/prompt-suggestions @21,3225,230,32 lb="PromptSuggestions" tab
+       text @47,3233,194,16 t="PromptSuggestions"
+      link #nav:/chat-ai/model-selector @21,3259,230,32 lb="ModelSelector" tab
+       text @47,3267,194,16 t="ModelSelector"
+      link #nav:/chat-ai/context-meter @21,3293,230,32 lb="ContextMeter" tab
+       text @47,3301,194,16 t="ContextMeter"
+      link #nav:/chat-ai/token-usage-chart @21,3327,230,32 lb="TokenUsageChart" tab
+       text @47,3335,194,16 t="TokenUsageChart"
+      link #nav:/chat-ai/cost-waterfall @21,3361,230,32 lb="CostWaterfall" tab
+       text @47,3369,194,16 t="CostWaterfall"
+      link #nav:/chat-ai/voice-visualizer @21,3395,230,32 lb="VoiceVisualizer" tab
+       text @47,3403,194,16 t="VoiceVisualizer"
+      link #nav:/chat-ai/ai-mascot @21,3429,230,32 lb="AiMascot" tab
+       text @47,3437,194,16 t="AiMascot"
+      link #nav:/chat-ai/mascot-panel @21,3463,230,32 lb="MascotPanel" tab
+       text @47,3471,194,16 t="MascotPanel"
+      link #nav:/chat-ai/approval-card @21,3497,230,32 lb="ApprovalCard" tab
+       text @47,3505,194,16 t="ApprovalCard"
+      link #nav:/chat-ai/autonomy-dial @21,3531,230,32 lb="AutonomyDial" tab
+       text @47,3539,194,16 t="AutonomyDial"
+      link #nav:/chat-ai/agent-handoff-card @21,3565,230,32 lb="AgentHandoffCard" tab
+       text @47,3573,194,16 t="AgentHandoffCard"
+      link #nav:/chat-ai/agent-fleet @21,3599,230,32 lb="AgentFleet" tab
+       text @47,3607,194,16 t="AgentFleet"
+      link #nav:/chat-ai/coworker-queue @21,3633,230,32 lb="CoworkerQueue" tab
+       text @47,3641,194,16 t="CoworkerQueue"
+      link #nav:/chat-ai/checkpoint-bar @21,3667,230,32 lb="CheckpointBar" tab
+       text @47,3675,194,16 t="CheckpointBar"
+      link #nav:/chat-ai/plan-annotator @21,3701,230,32 lb="PlanAnnotator" tab
+       text @47,3709,194,16 t="PlanAnnotator"
+      link #nav:/chat-ai/guardrail-funnel @21,3735,230,32 lb="GuardrailFunnel" tab
+       text @47,3743,194,16 t="GuardrailFunnel"
+      link #nav:/chat-ai/mcp-catalog-card @21,3769,230,32 lb="McpCatalogCard" tab
+       text @47,3777,194,16 t="McpCatalogCard"
+      link #nav:/chat-ai/gen-ui-renderer @21,3803,230,32 lb="GenUiRenderer" tab
+       text @47,3811,194,16 t="GenUiRenderer"
+    button #nav:group:developer @21,3837,230,32 lb="Developer tools" tab
+     text @31,3845,188,16 t="Developer tools"
+     image @227,3846,14,14 deco
+    generic #nav:group:developer:wrap @21,3871,230,440
+     generic #nav:group:developer:body @21,3871,230,440
+      link #nav:/developer/code-block @21,3871,230,32 lb="CodeBlock" tab
+       text @47,3879,194,16 t="CodeBlock"
+      link #nav:/developer/code-editor @21,3905,230,32 lb="CodeEditor" tab
+       text @47,3913,194,16 t="CodeEditor"
+      link #nav:/developer/terminal @21,3939,230,32 lb="Terminal" tab
+       text @47,3947,194,16 t="Terminal"
+      link #nav:/developer/diff @21,3973,230,32 lb="Diff" tab
+       text @47,3981,194,16 t="Diff"
+      link #nav:/developer/diff-summary @21,4007,230,32 lb="DiffSummary" tab
+       text @47,4015,194,16 t="DiffSummary"
+      link #nav:/developer/json-viewer @21,4041,230,32 lb="JsonViewer" tab
+       text @47,4049,194,16 t="JsonViewer"
+      link #nav:/developer/log-viewer @21,4075,230,32 lb="LogViewer" tab
+       text @47,4083,194,16 t="LogViewer"
+      link #nav:/developer/trace-waterfall @21,4109,230,32 lb="TraceWaterfall" tab
+       text @47,4117,194,16 t="TraceWaterfall"
+      link #nav:/developer/test-results-panel @21,4143,230,32 lb="TestResultsPanel" tab
+       text @47,4151,194,16 t="TestResultsPanel"
+      link #nav:/developer/api-health-monitor @21,4177,230,32 lb="ApiHealthMonitor" tab
+       text @47,4185,194,16 t="ApiHealthMonitor"
+      link #nav:/developer/api-key-manager @21,4211,230,32 lb="ApiKeyManager" tab
+       text @47,4219,194,16 t="ApiKeyManager"
+      link #nav:/developer/mdx @21,4245,230,32 lb="MDX" tab
+       text @47,4253,194,16 t="MDX"
+      link #nav:/developer/schema @21,4279,230,32 lb="Schema" tab
+       text @47,4287,194,16 t="Schema"
+    button #nav:group:editors @21,4313,230,32 lb="Editors & maps" tab
+     text @31,4321,188,16 t="Editors & maps"
+     image @227,4322,14,14 deco
+    generic #nav:group:editors:wrap @21,4347,230,440
+     generic #nav:group:editors:body @21,4347,230,440
+      link #nav:/editors/rich-text-editor @21,4347,230,32 lb="RichTextEditor" tab
+       text @47,4355,194,16 t="RichTextEditor"
+      link #nav:/editors/note @21,4381,230,32 lb="Note" tab
+       text @47,4389,194,16 t="Note"
+      link #nav:/editors/canvas @21,4415,230,32 lb="Canvas" tab
+       text @47,4423,194,16 t="Canvas"
+      link #nav:/editors/zoom-pan @21,4449,230,32 lb="ZoomPan" tab
+       text @47,4457,194,16 t="ZoomPan"
+      link #nav:/editors/node-graph @21,4483,230,32 lb="NodeGraph" tab
+       text @47,4491,194,16 t="NodeGraph"
+      link #nav:/editors/schematic @21,4517,230,32 lb="Schematic" tab
+       text @47,4525,194,16 t="Schematic"
+      link #nav:/editors/scene @21,4551,230,32 lb="Scene" tab
+       text @47,4559,194,16 t="Scene"
+      link #nav:/editors/inspector @21,4585,230,32 lb="Inspector" tab
+       text @47,4593,194,16 t="Inspector"
+      link #nav:/editors/kanban-board @21,4619,230,32 lb="KanbanBoard" tab
+       text @47,4627,194,16 t="KanbanBoard"
+      link #nav:/editors/prototype-pin-stage @21,4653,230,32 lb="PrototypePinStage" tab
+       text @47,4661,194,16 t="PrototypePinStage"
+      link #nav:/editors/section-preview @21,4687,230,32 lb="SectionPreview" tab
+       text @47,4695,194,16 t="SectionPreview"
+      link #nav:/editors/map @21,4721,230,32 lb="Map" tab
+       text @47,4729,194,16 t="Map"
+      link #nav:/editors/geo-map @21,4755,230,32 lb="GeoMap" tab
+       text @47,4763,194,16 t="GeoMap"
+    button #nav:group:commerce @21,4789,230,32 lb="Commerce" tab
+     text @31,4797,188,16 t="Commerce"
+     image @227,4798,14,14 deco
+    generic #nav:group:commerce:wrap @21,4823,230,0
+    button #nav:group:page-sections @21,4825,230,32 lb="Page sections" tab
+     text @31,4833,188,16 t="Page sections"
+     image @227,4834,14,14 deco
+    generic #nav:group:page-sections:wrap @21,4859,230,0
+    button #nav:group:app-screens @21,4861,230,32 lb="App screens" tab
+     text @31,4869,188,16 t="App screens"
+     image @227,4870,14,14 deco
+    generic #nav:group:app-screens:wrap @21,4895,230,0
+    button #nav:group:devices @21,4897,230,32 lb="Devices" tab
+     text @31,4905,188,16 t="Devices"
+     image @227,4906,14,14 deco
+    generic #nav:group:devices:wrap @21,4931,230,0
+    button #nav:group:scrolling @21,4933,230,32 lb="Scrolling" tab
+     text @31,4941,188,16 t="Scrolling"
+     image @227,4942,14,14 deco
+    generic #nav:group:scrolling:wrap @21,4967,230,0
+    button #nav:group:motion @21,4969,230,32 lb="Motion & 3D" tab
+     text @31,4977,188,16 t="Motion & 3D"
+     image @227,4978,14,14 deco
+    generic #nav:group:motion:wrap @21,5003,230,0
+    button #nav:group:effects @21,5005,230,32 lb="Effects" tab
+     text @31,5013,188,16 t="Effects"
+     image @227,5014,14,14 deco
+    generic #nav:group:effects:wrap @21,5039,230,0
+    button #nav:group:engine @21,5041,230,32 lb="Engine" tab
+     text @31,5049,188,16 t="Engine"
+     image @227,5050,14,14 deco
+    generic #nav:group:engine:wrap @21,5075,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Editors & maps / GeoMap"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,204
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1032
+    generic #page-geo-map @280,68,800,1016
+     generic @280,68,800,92
+      heading @280,68,800,34 t="GeoMap"
+      text @280,110,800,22 t="A dotted world map with pins and the routes between them."
+      generic @280,140,800,20
+       generic @280,140,99.11,20
+        text @289,143.5,81.11,13 t="Editors & maps"
+       text @387.11,142,108.8,16 t="weft_kit::GeoMap"
+     generic #geo-map-basic @280,184,800,503
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Pins and routes"
+       text @301,229,758,18 t="A dotted world with a pin per place and curved arcs between them."
+      generic @301,259,758,359
+       generic @301,259,758,359
+        group #geo-map-demo @301,259,758,329 lb="Edge regions"
+         generic @301,259,758,13
+          text @301,259,231.19,13 t="Singapore (1.4°N, 103.8°E) · 22 ms"
+          text @1018.2,259,40.8,13 t="6 arcs"
+         generic @301,280,758,280 sc=0,0,0,0 end
+          generic @340,280,680,280
+           image @341,281,680,280 deco trim_end=1 trim_start=0
+           image @341,281,680,280 deco trim_end=1 trim_start=0
+           image @341,281,680,280 deco trim_end=1 trim_start=0
+           image @341,281,680,280 deco trim_end=1 trim_start=0
+           image @341,281,680,280 deco trim_end=1 trim_start=0
+           image @341,281,680,280 deco trim_end=1 trim_start=0
+           image @341,281,680,280 deco trim_end=1 trim_start=0
+           image @341,281,680,280 deco trim_end=1 trim_start=0
+           button #geo-map-demo:pin-sfo @448,354,20,20 lb="San Francisco, 11 ms (37.8°N, 122.4°W)" tab
+            generic @454,360,8,8
+           button #geo-map-demo:pin-nyc @536,348,20,20 lb="New York, 9 ms (40.7°N, 74.0°W)" tab
+            generic @542,354,8,8
+           button #geo-map-demo:pin-fra @687,330,20,20 lb="Frankfurt, 14 ms (50.1°N, 8.7°E)" tab
+            generic @693,336,8,8
+           generic @861,424,18,18
+           button #geo-map-demo:pin-sin @860,423,20,20 lb="Singapore, 22 ms (1.4°N, 103.8°E)" tab
+            generic @865,428,10,10
+           button #geo-map-demo:pin-nrt @926,358,20,20 lb="Tokyo, 18 ms (35.7°N, 139.7°E)" tab
+            generic @932,364,8,8
+           button #geo-map-demo:pin-syd @947,489,20,20 lb="Sydney, 26 ms (33.9°S, 151.2°E)" tab
+            generic @953,495,8,8
+           generic @808,401,133.6,22
+            text @817,405.5,115.6,13 t="Singapore · 22 ms"
+         generic @301,568,758,20
+          button #geo-map-demo:chip-sfo @301,568,132.33,20 lb="Select San Francisco" ck=false tab
+           text @310,571.5,75.33,13 t="San Francisco"
+           text @390.33,571.5,34,13 t="11 ms"
+          button #geo-map-demo:chip-nyc @439.33,568,100.85,20 lb="Select New York" ck=false tab
+           text @448.33,571.5,50.65,13 t="New York"
+           text @503.98,571.5,27.2,13 t="9 ms"
+          button #geo-map-demo:chip-fra @546.18,568,106.81,20 lb="Select Frankfurt" ck=false tab
+           text @555.18,571.5,49.81,13 t="Frankfurt"
+           text @609.99,571.5,34,13 t="14 ms"
+          button #geo-map-demo:chip-sin @658.99,568,111.42,20 lb="Select Singapore" ck tab
+           text @667.99,571.5,54.42,13 t="Singapore"
+           text @727.41,571.5,34,13 t="22 ms"
+          button #geo-map-demo:chip-nrt @776.41,568,88.75,20 lb="Select Tokyo" ck=false tab
+           text @785.41,571.5,31.75,13 t="Tokyo"
+           text @822.16,571.5,34,13 t="18 ms"
+          button #geo-map-demo:chip-syd @871.16,568,96.48,20 lb="Select Sydney" ck=false tab
+           text @880.16,571.5,39.48,13 t="Sydney"
+           text @924.64,571.5,34,13 t="26 ms"
+        text #geo-map-note @301,600,758,18 t="Selected region sin"
+      generic #geo-map-basic:code @301,630,758,36
+       button #geo-map-basic:code:header @301,630,758,36 lb="Code" tab
+        image #geo-map-basic:code:header:chevron @313,641,14,14 deco
+        text @335,640,712,16 t="Code"
+       generic #geo-map-basic:code:wrap @301,666,758,0
+     generic #geo-map-graticule @280,711,800,373
+      generic @301,732,758,22
+       heading @301,732,758,22 t="With a graticule"
+      generic @301,766,758,249
+       group #geo-map-grid @301,766,758,249 lb="Offices"
+        generic @301,766,758,13
+         text @301,766,136,13 t="2 regions · 0 routes"
+         text @1018.2,766,40.8,13 t="0 arcs"
+        generic @301,787,758,200 sc=0,0,0,0 end
+         generic @440,787,480,200
+          image @441,788,480,200 deco trim_end=1 trim_start=0
+          image @441,788,480,200 deco trim_end=1 trim_start=0
+          button #geo-map-grid:pin-lon @671,821,20,20 lb="London, HQ (51.5°N, 0.1°W)" tab
+           generic @677,827,8,8
+          button #geo-map-grid:pin-syd @863,932,20,20 lb="Sydney, APAC (33.9°S, 151.2°E)" tab
+           generic @869,938,8,8
+        generic @301,995,758,20
+         generic #geo-map-grid:chip-lon @301,995,76.4,20 lb="Select London"
+          text @310,998.5,39.8,13 t="London"
+          text @354.8,998.5,13.6,13 t="HQ"
+         generic #geo-map-grid:chip-syd @383.4,995,89.68,20 lb="Select Sydney"
+          text @392.4,998.5,39.48,13 t="Sydney"
+          text @436.88,998.5,27.2,13 t="APAC"
+      generic #geo-map-graticule:code @301,1027,758,36
+       button #geo-map-graticule:code:header @301,1027,758,36 lb="Code" tab
+        image #geo-map-graticule:code:header:chevron @313,1038,14,14 deco
+        text @335,1037,712,16 t="Code"
+       generic #geo-map-graticule:code:wrap @301,1063,758,0

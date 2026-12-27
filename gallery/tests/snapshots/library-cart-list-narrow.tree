@@ -1,0 +1,189 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Commerce / CartList"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,613 hov
+    generic #page-cart-list @20,68,420,597 hov
+     generic @20,68,420,92
+      heading @20,68,420,34 t="CartList"
+      text @20,110,420,22 t="The lines of a cart with counts and the sum."
+      generic @20,140,420,20
+       generic @20,140,76.08,20
+        text @29,143.5,58.08,13 t="Commerce"
+       text @104.08,142,122.4,16 t="weft_kit::CartList"
+     generic #sf-cart @20,184,420,481 hov
+      generic @41,205,378,60
+       heading @41,205,378,22 t="Lines and sum"
+       text @41,229,378,36 t="Counts and sums roll; a removed line closes its room. Put it in a sheet for a drawer."
+      generic @41,277,378,319 hov
+       generic @41,277,378,319 hov
+        group #cart @41,277,378,289 lb="Your cart" hov
+         generic #cart:line:lamp @41,277,378,103
+          generic @41,277,378,102
+           image @41,289,56,56
+           generic @109,289,310,78
+            generic @109,289,310,34
+             generic @109,289,255.53,34
+              text @109,289,255.53,18 t="Arc desk lamp"
+              text @109,307,255.53,16 t="Sand, warm light"
+             text #cart:line:lamp:total @372.53,289,46.47,17 lb="$89.00"
+              generic #cart:line:lamp:total:figures @372.53,289,46.47,17
+               generic #cart:line:lamp:total:figures:slot:5 @372.53,289,8.45,17
+                text #"cart:line:lamp:total:figures:5:$" @372.53,289,8.45,17 t="$"
+               generic #cart:line:lamp:total:figures:slot:4 @380.98,289,8.45,17
+                text #cart:line:lamp:total:figures:4:8 @380.98,289,8.45,17 t="8"
+               generic #cart:line:lamp:total:figures:slot:3 @389.44,289,8.45,17
+                text #cart:line:lamp:total:figures:3:9 @389.44,289,8.45,17 t="9"
+               generic #cart:line:lamp:total:figures:slot:2 @397.89,289,4.2,17
+                text #cart:line:lamp:total:figures:2:. @397.89,289,4.2,17 t="."
+               generic #cart:line:lamp:total:figures:slot:1 @402.09,289,8.45,17
+                text #cart:line:lamp:total:figures:1:0 @402.09,289,8.45,17 t="0"
+               generic #cart:line:lamp:total:figures:slot:0 @410.55,289,8.45,17
+                text #cart:line:lamp:total:figures:0:0 @410.55,289,8.45,17 t="0"
+            generic @109,331,310,36
+             group #cart:line:lamp:qty @109,331,106,36 lb="Quantity: Arc desk lamp"
+              button #cart:line:lamp:qty:down @113,335,28,28 lb="One less" dis
+               image @120,342,14,14 deco dis
+              spinbutton #cart:line:lamp:qty:value @144,335,36,28 lb="Quantity: Arc desk lamp" tab
+               generic @155,340,14,18
+                generic #cart:line:lamp:qty:shown:face:0 @157.77,340,8.45,18
+                 text #cart:line:lamp:qty:count @157.77,340.5,8.45,17 lb="1"
+                  generic #cart:line:lamp:qty:count:p0:slot @157.77,340.5,8.45,17
+                   generic #cart:line:lamp:qty:count:p0 @157.77,323.5,8.45,187
+                    generic @157.77,323.5,8.45,17
+                     text @157.77,324,8.45,16 t="0"
+                    generic @157.77,340.5,8.45,17
+                     text @157.77,341,8.45,16 t="1"
+                    generic @157.77,357.5,8.45,17
+                     text @157.77,358,8.45,16 t="2"
+                    generic @157.77,374.5,8.45,17
+                     text @157.77,375,8.45,16 t="3"
+                    generic @157.77,391.5,8.45,17
+                     text @157.77,392,8.45,16 t="4"
+                    generic @157.77,408.5,8.45,17
+                     text @157.77,409,8.45,16 t="5"
+                    generic @157.77,425.5,8.45,17
+                     text @157.77,426,8.45,16 t="6"
+                    generic @157.77,442.5,8.45,17
+                     text @157.77,443,8.45,16 t="7"
+                    generic @157.77,459.5,8.45,17
+                     text @157.77,460,8.45,16 t="8"
+                    generic @157.77,476.5,8.45,17
+                     text @157.77,477,8.45,16 t="9"
+                    generic @157.77,493.5,8.45,17
+                     text @157.77,494,8.45,16 t="0"
+                   generic @157.77,340.5,8.45,3
+                   generic @157.77,354.5,8.45,3
+                generic #cart:line:lamp:qty:shown:face:1 @159.2,345.4,5.6,7.2
+                 image @159.2,346.2,5.6,5.6 deco
+              button #cart:line:lamp:qty:up @183,335,28,28 lb="One more" tab
+               image @190,342,14,14 deco
+             generic @223,349,160,0
+             button #cart:line:lamp:remove @391,335,28,28 lb="Remove: Arc desk lamp" tab
+              image @398,342,14,14 deco
+          generic @41,379,378,1
+         generic #cart:line:mug @41,380,378,103 hov
+          generic @41,380,378,102
+           image @41,392,56,56
+           generic @109,392,310,78
+            generic @109,392,310,34
+             generic @109,392,255.53,34
+              text @109,392,255.53,18 t="Stoneware mug"
+              text @109,410,255.53,16 t="Moss green"
+             text #cart:line:mug:total @372.53,392,46.47,17 lb="$18.00"
+              generic #cart:line:mug:total:figures @372.53,392,46.47,17
+               generic #cart:line:mug:total:figures:slot:5 @372.53,392,8.45,17
+                text #"cart:line:mug:total:figures:5:$" @372.53,392,8.45,17 t="$"
+               generic #cart:line:mug:total:figures:slot:4 @380.98,392,8.45,17
+                text #cart:line:mug:total:figures:4:1 @380.98,392,8.45,17 t="1"
+               generic #cart:line:mug:total:figures:slot:3 @389.44,392,8.45,17
+                text #cart:line:mug:total:figures:3:8 @389.44,392,8.45,17 t="8"
+               generic #cart:line:mug:total:figures:slot:2 @397.89,392,4.2,17
+                text #cart:line:mug:total:figures:2:. @397.89,392,4.2,17 t="."
+               generic #cart:line:mug:total:figures:slot:1 @402.09,392,8.45,17
+                text #cart:line:mug:total:figures:1:0 @402.09,392,8.45,17 t="0"
+               generic #cart:line:mug:total:figures:slot:0 @410.55,392,8.45,17
+                text #cart:line:mug:total:figures:0:0 @410.55,392,8.45,17 t="0"
+            generic @109,434,310,36
+             group #cart:line:mug:qty @109,434,106,36 lb="Quantity: Stoneware mug"
+              button #cart:line:mug:qty:down @113,438,28,28 lb="One less" dis
+               image @120,445,14,14 deco dis
+              spinbutton #cart:line:mug:qty:value @144,438,36,28 lb="Quantity: Stoneware mug" tab
+               generic @155,443,14,18
+                generic #cart:line:mug:qty:shown:face:0 @157.77,443,8.45,18
+                 text #cart:line:mug:qty:count @157.77,443.5,8.45,17 lb="1"
+                  generic #cart:line:mug:qty:count:p0:slot @157.77,443.5,8.45,17
+                   generic #cart:line:mug:qty:count:p0 @157.77,426.5,8.45,187
+                    generic @157.77,426.5,8.45,17
+                     text @157.77,427,8.45,16 t="0"
+                    generic @157.77,443.5,8.45,17
+                     text @157.77,444,8.45,16 t="1"
+                    generic @157.77,460.5,8.45,17
+                     text @157.77,461,8.45,16 t="2"
+                    generic @157.77,477.5,8.45,17
+                     text @157.77,478,8.45,16 t="3"
+                    generic @157.77,494.5,8.45,17
+                     text @157.77,495,8.45,16 t="4"
+                    generic @157.77,511.5,8.45,17
+                     text @157.77,512,8.45,16 t="5"
+                    generic @157.77,528.5,8.45,17
+                     text @157.77,529,8.45,16 t="6"
+                    generic @157.77,545.5,8.45,17
+                     text @157.77,546,8.45,16 t="7"
+                    generic @157.77,562.5,8.45,17
+                     text @157.77,563,8.45,16 t="8"
+                    generic @157.77,579.5,8.45,17
+                     text @157.77,580,8.45,16 t="9"
+                    generic @157.77,596.5,8.45,17
+                     text @157.77,597,8.45,16 t="0"
+                   generic @157.77,443.5,8.45,3
+                   generic @157.77,457.5,8.45,3
+                generic #cart:line:mug:qty:shown:face:1 @159.2,448.4,5.6,7.2
+                 image @159.2,449.2,5.6,5.6 deco
+              button #cart:line:mug:qty:up @183,438,28,28 lb="One more" tab
+               image @190,445,14,14 deco
+             generic @223,452,160,0
+             button #cart:line:mug:remove @391,438,28,28 lb="Remove: Stoneware mug" tab
+              image @398,445,14,14 deco
+          generic @41,482,378,1
+         generic #cart:foot @41,483,378,83
+          generic @41,495,378,23
+           text @41,497.5,53.45,18 t="Subtotal"
+           text #cart:subtotal @345.49,495,73.51,23 lb="$107.00"
+            generic #cart:subtotal:figures @345.49,495,73.51,23
+             generic #cart:subtotal:figures:slot:6 @345.49,495,11.35,23
+              text #"cart:subtotal:figures:6:$" @345.49,495,11.35,23 t="$"
+             generic #cart:subtotal:figures:slot:5 @356.84,495,11.35,23
+              text #cart:subtotal:figures:5:1 @356.84,495,11.35,23 t="1"
+             generic #cart:subtotal:figures:slot:4 @368.19,495,11.35,23
+              text #cart:subtotal:figures:4:0 @368.19,495,11.35,23 t="0"
+             generic #cart:subtotal:figures:slot:3 @379.54,495,11.35,23
+              text #cart:subtotal:figures:3:7 @379.54,495,11.35,23 t="7"
+             generic #cart:subtotal:figures:slot:2 @390.89,495,5.4,23
+              text #cart:subtotal:figures:2:. @390.89,495,5.4,23 t="."
+             generic #cart:subtotal:figures:slot:1 @396.3,495,11.35,23
+              text #cart:subtotal:figures:1:0 @396.3,495,11.35,23 t="0"
+             generic #cart:subtotal:figures:slot:0 @407.65,495,11.35,23
+              text #cart:subtotal:figures:0:0 @407.65,495,11.35,23 t="0"
+          button #cart-checkout @41,530,378,36 lb="Check out" tab
+           text @198.49,540,63.02,16 t="Check out"
+        text #cart-list-note @41,578,378,18 t="Removed vase"
+      generic #sf-cart:code @41,608,378,36
+       button #sf-cart:code:header @41,608,378,36 lb="Code" tab
+        image #sf-cart:code:header:chevron @53,619,14,14 deco
+        text @75,618,332,16 t="Code"
+       generic #sf-cart:code:wrap @41,644,378,0

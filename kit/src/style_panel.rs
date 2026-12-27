@@ -1,14 +1,18 @@
 //! [`StylePanel`]: the live theme settings, and [`StyleSettings`], what
 //! they are and the themes they make.
 
+use std::fmt;
+use std::rc::Rc;
+
 use weft::{
-    Act, Color, ColorExt, CornerStyle, Cx, El, Key, Role, Scheme, SchemeChoice, SpringSpec, Theme,
-    col,
+    Act, Color, ColorExt, ControlShape, CornerStyle, Cx, El, Key, Role, Scheme, SchemeChoice,
+    SpringSpec, Theme, col,
 };
 
 use crate::button::ButtonSize;
 use crate::choice::Choice;
 use crate::field::Field;
+use crate::look::Action;
 use crate::segmented::Segmented;
 use crate::settings::{Swatch, SwatchPicker};
 use crate::theme_switcher::ThemeSwitcher;
@@ -193,6 +197,30 @@ impl Scaling {
     }
 }
 
+/// How often motion that repeats on its own (a spinner, a shimmer) is drawn. Motion that follows
+/// a hand or comes to rest is drawn at the display's rate whatever this says.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LoopRate {
+    /// About 60 times a second, which spares the battery on a faster display.
+    #[default]
+    Saving,
+    /// At each refresh of the display.
+    Display,
+}
+
+impl LoopRate {
+    /// Every setting, in the order the panel shows them.
+    pub const ALL: [LoopRate; 2] = [LoopRate::Saving, LoopRate::Display];
+
+    /// The most frames a second (`Act::set_unsteered_fps`); `None` is the display's rate.
+    pub fn fps(self) -> Option<u16> {
+        match self {
+            LoopRate::Saving => Some(60),
+            LoopRate::Display => None,
+        }
+    }
+}
+
 /// Which of the theme's motions play. Small ones are the quick time and the snappy spring
 /// (presses, toggles); large ones the normal and slow times and the gentle and bouncy springs
 /// (panels, sheets). Motions a part sets for itself rather than from the theme are not
@@ -286,6 +314,48 @@ impl BorderStyle {
 /// The corner styles, in the order the panel shows them.
 const CORNERS: [CornerStyle; 3] = [CornerStyle::Sharp, CornerStyle::Soft, CornerStyle::Round];
 
+/// The control shapes, in the order the panel shows them.
+const SHAPES: [ControlShape; 3] = [ControlShape::Default, ControlShape::Pill, ControlShape::Box];
+
+// What a file of settings calls the ones that have no name of their own.
+
+fn corner_name(c: CornerStyle) -> &'static str {
+    match c {
+        CornerStyle::Sharp => "sharp",
+        CornerStyle::Soft => "soft",
+        CornerStyle::Round => "round",
+    }
+}
+
+fn shape_name(s: ControlShape) -> &'static str {
+    match s {
+        ControlShape::Default => "default",
+        ControlShape::Pill => "pill",
+        ControlShape::Box => "box",
+    }
+}
+
+const SCHEMES: [SchemeChoice; 3] = [
+    SchemeChoice::Light,
+    SchemeChoice::Dark,
+    SchemeChoice::System,
+];
+
+fn scheme_name(s: SchemeChoice) -> &'static str {
+    match s {
+        SchemeChoice::Light => "light",
+        SchemeChoice::Dark => "dark",
+        SchemeChoice::System => "system",
+    }
+}
+
+fn loops_name(r: LoopRate) -> &'static str {
+    match r {
+        LoopRate::Saving => "saving",
+        LoopRate::Display => "display",
+    }
+}
+
 /// Everything a [`StylePanel`] sets. Keep one in the state; [`StyleSettings::install`] (or a
 /// change in the panel) gives the window the themes it makes.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -298,6 +368,8 @@ pub struct StyleSettings {
     pub neutral: NeutralColor,
     /// The corners.
     pub radius: CornerStyle,
+    /// Pill vs. non-pill shape on controls.
+    pub shape: ControlShape,
     /// How big everything is.
     pub scaling: Scaling,
     /// Which motions play.
@@ -306,9 +378,66 @@ pub struct StyleSettings {
     pub solid: SolidStyle,
     /// How strong lines are.
     pub border: BorderStyle,
+    /// How often motion that repeats is drawn.
+    pub loops: LoopRate,
+}
+
+/// A line for each setting, its name and what it is set to, for a file of the app's:
+/// [`StyleSettings::read`] reads it back.
+impl fmt::Display for StyleSettings {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        writeln!(f, "scheme={}", scheme_name(self.scheme))?;
+        writeln!(f, "accent={}", self.accent.name())?;
+        writeln!(f, "neutral={}", self.neutral.name())?;
+        writeln!(f, "radius={}", corner_name(self.radius))?;
+        writeln!(f, "shape={}", shape_name(self.shape))?;
+        writeln!(f, "scaling={}", self.scaling.name())?;
+        writeln!(f, "transitions={}", self.transitions.name())?;
+        writeln!(f, "solid={}", self.solid.name())?;
+        writeln!(f, "border={}", self.border.name())?;
+        writeln!(f, "loops={}", loops_name(self.loops))
+    }
 }
 
 impl StyleSettings {
+    /// The settings `text` holds, as `to_string` wrote them. What is missing or not known (the
+    /// file of another version, or one cut short) is left at its default.
+    pub fn read(text: &str) -> StyleSettings {
+        fn take<T: Copy>(to: &mut T, all: &[T], name: fn(T) -> &'static str, word: &str) {
+            if let Some(&v) = all.iter().find(|&&v| name(v).eq_ignore_ascii_case(word)) {
+                *to = v;
+            }
+        }
+        let mut st = StyleSettings::default();
+        for (key, word) in text.lines().filter_map(|l| l.split_once('=')) {
+            let word = word.trim();
+            match key.trim() {
+                "scheme" => take(&mut st.scheme, &SCHEMES, scheme_name, word),
+                "accent" => take(&mut st.accent, &AccentColor::ALL, AccentColor::name, word),
+                "neutral" => take(
+                    &mut st.neutral,
+                    &NeutralColor::ALL,
+                    NeutralColor::name,
+                    word,
+                ),
+                "radius" => take(&mut st.radius, &CORNERS, corner_name, word),
+                "shape" => take(&mut st.shape, &SHAPES, shape_name, word),
+                "scaling" => take(&mut st.scaling, &Scaling::ALL, Scaling::name, word),
+                "transitions" => take(
+                    &mut st.transitions,
+                    &Transitions::ALL,
+                    Transitions::name,
+                    word,
+                ),
+                "solid" => take(&mut st.solid, &SolidStyle::ALL, SolidStyle::name, word),
+                "border" => take(&mut st.border, &BorderStyle::ALL, BorderStyle::name, word),
+                "loops" => take(&mut st.loops, &LoopRate::ALL, loops_name, word),
+                _ => {}
+            }
+        }
+        st
+    }
+
     /// `base` with these settings on it (the scheme is the base's).
     pub fn apply(&self, base: Theme) -> Theme {
         let scheme = base.scheme;
@@ -351,7 +480,7 @@ impl StyleSettings {
                 c.line_strong = c.line_strong.mix(c.text_muted, 0.35);
             }
         }
-        t = t.with_corners(self.radius);
+        t = t.with_corners(self.radius).with_control_shape(self.shape);
         let f = self.scaling.factor();
         if f != 1.0 {
             t = t.with_text_scale(f);
@@ -404,11 +533,15 @@ impl StyleSettings {
     }
 
     /// Gives the window the scheme and the themes of these settings, made from the ones `base`
-    /// gives.
+    /// gives, and the rate of [`LoopRate::Display`] when they ask for it: the default leaves the
+    /// pacing the app gave the window.
     pub fn install_from(&self, base: fn(Scheme) -> Theme, a: &mut Act) {
         let (light, dark) = self.themes_from(base);
         a.set_scheme(self.scheme);
         a.set_themes(light, dark);
+        if self.loops == LoopRate::Display {
+            a.set_unsteered_fps(self.loops.fps());
+        }
     }
 }
 
@@ -470,6 +603,9 @@ pub struct StylePanel<S> {
     get: fn(&mut S) -> &mut StyleSettings,
     base: fn(Scheme) -> Theme,
     words: StyleWords,
+    shape_labels: Option<(String, [String; 3])>,
+    loop_labels: Option<(String, [String; 2])>,
+    on_change: Option<Action<S>>,
 }
 
 impl<S: 'static> StylePanel<S> {
@@ -487,7 +623,41 @@ impl<S: 'static> StylePanel<S> {
             get,
             base: Theme::for_scheme,
             words: StyleWords::default(),
+            shape_labels: None,
+            loop_labels: None,
+            on_change: None,
         }
+    }
+
+    /// Shows a pill vs. non-pill [`ControlShape`] selector (`Default`, `Pill`, `Box`) using the
+    /// caller-supplied field title and option labels.
+    pub fn shape_labels(
+        mut self,
+        field: impl Into<String>,
+        options: [impl Into<String>; 3],
+    ) -> Self {
+        self.shape_labels = Some((field.into(), options.map(Into::into)));
+        self
+    }
+
+    /// Shows a choice of how often motion that repeats is drawn ([`LoopRate`]: about 60 times a
+    /// second, or at the display's rate), keyed `<key>:loops`, with the field title and option
+    /// labels given.
+    pub fn loop_labels(
+        mut self,
+        field: impl Into<String>,
+        options: [impl Into<String>; 2],
+    ) -> Self {
+        self.loop_labels = Some((field.into(), options.map(Into::into)));
+        self
+    }
+
+    /// Runs after any setting was changed and the window has it: where the app writes the
+    /// settings to a file, to start with them the next time ([`StyleSettings::read`],
+    /// [`StyleSettings::install`]).
+    pub fn on_change(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.on_change = Some(Rc::new(f));
+        self
     }
 
     /// The words it says ([`StyleWords::default`], English, unless told otherwise).
@@ -511,17 +681,26 @@ impl<S: 'static> StylePanel<S> {
         let base = self.base;
         let w = self.words;
         let scheme = t.scheme;
-        // A change to one setting: write it, then give the window the themes.
-        fn change<S, V: 'static>(
+        let on_change = self.on_change;
+        let changed: Action<S> = Rc::new(move |s, a| {
+            if let Some(f) = &on_change {
+                f(s, a);
+            }
+        });
+        // A change to one setting: write it, give the window the themes, then tell the app.
+        fn change<S: 'static, V: 'static>(
             get: fn(&mut S) -> &mut StyleSettings,
             base: fn(Scheme) -> Theme,
+            changed: &Action<S>,
             set: fn(&mut StyleSettings, V),
-        ) -> impl Fn(&mut S, &mut Act, V) {
+        ) -> impl Fn(&mut S, &mut Act, V) + use<S, V> {
+            let changed = Rc::clone(changed);
             move |s, a, v| {
                 let st = get(s);
                 set(st, v);
                 let (light, dark) = st.themes_from(base);
                 a.set_themes(light, dark);
+                changed(s, a);
             }
         }
         let segmented = |name: &str, label: &str, words: Vec<String>, at: usize| {
@@ -543,13 +722,19 @@ impl<S: 'static> StylePanel<S> {
             w.schemes.clone(),
             st.scheme,
         )
-        .on_change(move |s: &mut S, _, choice| get(s).scheme = choice)
+        .on_change({
+            let changed = Rc::clone(&changed);
+            move |s: &mut S, a, choice| {
+                get(s).scheme = choice;
+                changed(s, a);
+            }
+        })
         .build(cx);
 
         let theme_accent = (base)(scheme).colors.accent;
         let accents = AccentColor::ALL
             .map(|a| Swatch::new(a.name(), a.name(), a.color(scheme).unwrap_or(theme_accent)));
-        let on_accent = change(get, base, |st, v: AccentColor| st.accent = v);
+        let on_accent = change(get, base, &changed, |st, v: AccentColor| st.accent = v);
         let accent_row = SwatchPicker::new(
             format!("{key}:accent"),
             w.accent.clone(),
@@ -568,7 +753,7 @@ impl<S: 'static> StylePanel<S> {
             let base_page = (base)(scheme).colors.text_muted;
             Swatch::new(n.name(), n.name(), n.tint().unwrap_or(base_page))
         });
-        let on_neutral = change(get, base, |st, v: NeutralColor| st.neutral = v);
+        let on_neutral = change(get, base, &changed, |st, v: NeutralColor| st.neutral = v);
         let neutral_row = SwatchPicker::new(
             format!("{key}:neutral"),
             w.neutral.clone(),
@@ -583,7 +768,7 @@ impl<S: 'static> StylePanel<S> {
         })
         .build(cx);
 
-        let on_radius = change(get, base, |st, i: usize| st.radius = CORNERS[i]);
+        let on_radius = change(get, base, &changed, |st, i: usize| st.radius = CORNERS[i]);
         let radius_row = segmented(
             "radius",
             &w.radius,
@@ -593,7 +778,9 @@ impl<S: 'static> StylePanel<S> {
         .on_select(on_radius)
         .build(cx);
 
-        let on_scaling = change(get, base, |st, i: usize| st.scaling = Scaling::ALL[i]);
+        let on_scaling = change(get, base, &changed, |st, i: usize| {
+            st.scaling = Scaling::ALL[i]
+        });
         let scaling_row = segmented(
             "scaling",
             &w.scaling,
@@ -606,7 +793,7 @@ impl<S: 'static> StylePanel<S> {
         .on_select(on_scaling)
         .build(cx);
 
-        let on_transitions = change(get, base, |st, i: usize| {
+        let on_transitions = change(get, base, &changed, |st, i: usize| {
             st.transitions = Transitions::ALL[i]
         });
         let transitions_row = segmented(
@@ -624,7 +811,9 @@ impl<S: 'static> StylePanel<S> {
         .on_select(on_transitions)
         .build(cx);
 
-        let on_solid = change(get, base, |st, i: usize| st.solid = SolidStyle::ALL[i]);
+        let on_solid = change(get, base, &changed, |st, i: usize| {
+            st.solid = SolidStyle::ALL[i]
+        });
         let solid_row = segmented(
             "solid",
             &w.solid,
@@ -640,7 +829,9 @@ impl<S: 'static> StylePanel<S> {
         .on_select(on_solid)
         .build(cx);
 
-        let on_border = change(get, base, |st, i: usize| st.border = BorderStyle::ALL[i]);
+        let on_border = change(get, base, &changed, |st, i: usize| {
+            st.border = BorderStyle::ALL[i]
+        });
         let border_row = segmented(
             "border",
             &w.border,
@@ -656,7 +847,7 @@ impl<S: 'static> StylePanel<S> {
         .on_select(on_border)
         .build(cx);
 
-        col()
+        let mut out = col()
             .key(self.key.clone())
             .role(Role::Group)
             .label(self.label)
@@ -664,10 +855,42 @@ impl<S: 'static> StylePanel<S> {
             .child(field("scheme", &w.scheme, scheme_row))
             .child(field("accent", &w.accent, accent_row))
             .child(field("neutral", &w.neutral, neutral_row))
-            .child(field("radius", &w.radius, radius_row))
+            .child(field("radius", &w.radius, radius_row));
+        if let Some((shape_title, shape_opts)) = self.shape_labels {
+            let on_shape = change(get, base, &changed, |st, i: usize| st.shape = SHAPES[i]);
+            let shape_row = segmented(
+                "shape",
+                &shape_title,
+                shape_opts.to_vec(),
+                SHAPES.iter().position(|&c| c == st.shape).unwrap_or(0),
+            )
+            .on_select(on_shape)
+            .build(cx);
+            out = out.child(field("shape", &shape_title, shape_row));
+        }
+        out = out
             .child(field("scaling", &w.scaling, scaling_row))
-            .child(field("transitions", &w.transitions, transitions_row))
-            .child(field("solid", &w.solid, solid_row))
+            .child(field("transitions", &w.transitions, transitions_row));
+        if let Some((title, options)) = self.loop_labels {
+            let row = segmented(
+                "loops",
+                &title,
+                options.to_vec(),
+                LoopRate::ALL
+                    .iter()
+                    .position(|&r| r == st.loops)
+                    .unwrap_or(0),
+            )
+            .on_select(move |s: &mut S, a: &mut Act, i: usize| {
+                let rate = LoopRate::ALL[i];
+                get(s).loops = rate;
+                a.set_unsteered_fps(rate.fps());
+                changed(s, a);
+            })
+            .build(cx);
+            out = out.child(field("loops", &title, row));
+        }
+        out.child(field("solid", &w.solid, solid_row))
             .child(field("border", &w.border, border_row))
     }
 }

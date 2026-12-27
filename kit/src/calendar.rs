@@ -21,8 +21,8 @@ use crate::choice::Tone;
 use crate::date_picker::{CalendarLabels, DateValue, days_in_month};
 use crate::divider::Divider;
 use crate::look::{
-    Handler, Press, Pressing, Travel, hover_surface, pressable, selection_mark, switch_in,
-    tone_color, tone_tint,
+    Handler, Press, Pressing, Travel, hover_surface, more_words, pressable, selection_mark,
+    switch_in, tone_color, tone_tint,
 };
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::typography::{Heading, Text, TextInk, TypeSize, TypeWeight};
@@ -843,7 +843,7 @@ impl<S: 'static> Calendar<S> {
                 }
                 if shown < events.len() {
                     cell = cell.child(
-                        Text::new(format!("+{}", events.len() - shown))
+                        Text::new(more_words(cx, events.len() - shown))
                             .size(TypeSize::Xs)
                             .ink(TextInk::Muted)
                             .build(cx),
@@ -910,6 +910,7 @@ impl<S: 'static> Calendar<S> {
                 .ink(TextInk::Strong)
                 .max_lines(1)
                 .build(cx)
+                .tooltip_when_cut()
                 .min_w(0.0)
                 .grow(1.0),
         )
@@ -1278,7 +1279,8 @@ impl<S: 'static> Calendar<S> {
                             .weight(TypeWeight::Medium)
                             .ink(TextInk::Strong)
                             .max_lines(1)
-                            .build(cx),
+                            .build(cx)
+                            .tooltip_when_cut(),
                     );
                 if h >= 30.0 {
                     block = block.child(

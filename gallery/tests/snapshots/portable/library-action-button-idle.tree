@@ -1,0 +1,275 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1212
+   navigation #nav @21,133,230,1958 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,916
+     generic #nav:group:buttons:body @21,311,230,916
+      link #nav:/buttons/button @21,311,230,32 lb="Button" tab
+       text @47,319,194,16 t="Button"
+      link #nav:/buttons/icon-button @21,345,230,32 lb="IconButton" tab
+       text @47,353,194,16 t="IconButton"
+      link #nav:/buttons/toggle-button @21,379,230,32 lb="ToggleButton" tab
+       text @47,387,194,16 t="ToggleButton"
+      link #nav:/buttons/button-group @21,413,230,32 lb="ButtonGroup" tab
+       text @47,421,194,16 t="ButtonGroup"
+      link #nav:/buttons/toggle-group @21,447,230,32 lb="ToggleGroup" tab
+       text @47,455,194,16 t="ToggleGroup"
+      link #nav:/buttons/split-button @21,481,230,32 lb="SplitButton" tab
+       text @47,489,194,16 t="SplitButton"
+      link #nav:/buttons/copy-button @21,515,230,32 lb="CopyButton" tab
+       text @47,523,194,16 t="CopyButton"
+      link #nav:/buttons/reveal-key @21,549,230,32 lb="RevealKey" tab
+       text @47,557,194,16 t="RevealKey"
+      link #nav:/buttons/submit-button @21,583,230,32 lb="SubmitButton" tab
+       text @47,591,194,16 t="SubmitButton"
+      link #nav:/buttons/action-button @21,617,230,32 lb="ActionButton" tab
+       text @47,625,194,16 t="ActionButton"
+      link #nav:/buttons/confirm-button @21,651,230,32 lb="ConfirmButton" tab
+       text @47,659,194,16 t="ConfirmButton"
+      link #nav:/buttons/hold-to-confirm @21,685,230,32 lb="HoldToConfirm" tab
+       text @47,693,194,16 t="HoldToConfirm"
+      link #nav:/buttons/swipe-confirm @21,719,230,32 lb="SwipeConfirm" tab
+       text @47,727,194,16 t="SwipeConfirm"
+      link #nav:/buttons/undo-button @21,753,230,32 lb="UndoButton" tab
+       text @47,761,194,16 t="UndoButton"
+      link #nav:/buttons/resend-button @21,787,230,32 lb="ResendButton" tab
+       text @47,795,194,16 t="ResendButton"
+      link #nav:/buttons/refresh-button @21,821,230,32 lb="RefreshButton" tab
+       text @47,829,194,16 t="RefreshButton"
+      link #nav:/buttons/download-button @21,855,230,32 lb="DownloadButton" tab
+       text @47,863,194,16 t="DownloadButton"
+      link #nav:/buttons/icon-swap-button @21,889,230,32 lb="IconSwapButton" tab
+       text @47,897,194,16 t="IconSwapButton"
+      link #nav:/buttons/sort-button @21,923,230,32 lb="SortButton" tab
+       text @47,931,194,16 t="SortButton"
+      link #nav:/buttons/record-button @21,957,230,32 lb="RecordButton" tab
+       text @47,965,194,16 t="RecordButton"
+      link #nav:/buttons/call-button @21,991,230,32 lb="CallButton" tab
+       text @47,999,194,16 t="CallButton"
+      link #nav:/buttons/connect-button @21,1025,230,32 lb="ConnectButton" tab
+       text @47,1033,194,16 t="ConnectButton"
+      link #nav:/buttons/merge-button @21,1059,230,32 lb="MergeButton" tab
+       text @47,1067,194,16 t="MergeButton"
+      link #nav:/buttons/notification-bell @21,1093,230,32 lb="NotificationBell" tab
+       text @47,1101,194,16 t="NotificationBell"
+      link #nav:/buttons/micro-action-bar @21,1127,230,32 lb="MicroActionBar" tab
+       text @47,1135,194,16 t="MicroActionBar"
+      link #nav:/buttons/speed-dial @21,1161,230,32 lb="SpeedDial" tab
+       text @47,1169,194,16 t="SpeedDial"
+      link #nav:/buttons/bloom-menu @21,1195,230,32 lb="BloomMenu" tab
+       text @47,1203,194,16 t="BloomMenu"
+    button #nav:group:navigation @21,1229,230,32 lb="Navigation" tab
+     text @31,1237,188,16 t="Navigation"
+     image @227,1238,14,14 deco
+    generic #nav:group:navigation:wrap @21,1263,230,0
+    button #nav:group:overlays @21,1265,230,32 lb="Menus & overlays" tab
+     text @31,1273,188,16 t="Menus & overlays"
+     image @227,1274,14,14 deco
+    generic #nav:group:overlays:wrap @21,1299,230,0
+    button #nav:group:status @21,1301,230,32 lb="Status & feedback" tab
+     text @31,1309,188,16 t="Status & feedback"
+     image @227,1310,14,14 deco
+    generic #nav:group:status:wrap @21,1335,230,0
+    button #nav:group:text-fields @21,1337,230,32 lb="Forms & text fields" tab
+     text @31,1345,188,16 t="Forms & text fields"
+     image @227,1346,14,14 deco
+    generic #nav:group:text-fields:wrap @21,1371,230,0
+    button #nav:group:choices @21,1373,230,32 lb="Choices" tab
+     text @31,1381,188,16 t="Choices"
+     image @227,1382,14,14 deco
+    generic #nav:group:choices:wrap @21,1407,230,0
+    button #nav:group:dates @21,1409,230,32 lb="Dates & time" tab
+     text @31,1417,188,16 t="Dates & time"
+     image @227,1418,14,14 deco
+    generic #nav:group:dates:wrap @21,1443,230,0
+    button #nav:group:sliders @21,1445,230,32 lb="Sliders & dials" tab
+     text @31,1453,188,16 t="Sliders & dials"
+     image @227,1454,14,14 deco
+    generic #nav:group:sliders:wrap @21,1479,230,0
+    button #nav:group:colour @21,1481,230,32 lb="Colour" tab
+     text @31,1489,188,16 t="Colour"
+     image @227,1490,14,14 deco
+    generic #nav:group:colour:wrap @21,1515,230,0
+    button #nav:group:lists @21,1517,230,32 lb="Lists & tables" tab
+     text @31,1525,188,16 t="Lists & tables"
+     image @227,1526,14,14 deco
+    generic #nav:group:lists:wrap @21,1551,230,0
+    button #nav:group:figures @21,1553,230,32 lb="Figures & meters" tab
+     text @31,1561,188,16 t="Figures & meters"
+     image @227,1562,14,14 deco
+    generic #nav:group:figures:wrap @21,1587,230,0
+    button #nav:group:charts @21,1589,230,32 lb="Charts" tab
+     text @31,1597,188,16 t="Charts"
+     image @227,1598,14,14 deco
+    generic #nav:group:charts:wrap @21,1623,230,0
+    button #nav:group:media @21,1625,230,32 lb="Media & files" tab
+     text @31,1633,188,16 t="Media & files"
+     image @227,1634,14,14 deco
+    generic #nav:group:media:wrap @21,1659,230,0
+    button #nav:group:people @21,1661,230,32 lb="People & social" tab
+     text @31,1669,188,16 t="People & social"
+     image @227,1670,14,14 deco
+    generic #nav:group:people:wrap @21,1695,230,0
+    button #nav:group:chat-ai @21,1697,230,32 lb="Chat & AI" tab
+     text @31,1705,188,16 t="Chat & AI"
+     image @227,1706,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1731,230,0
+    button #nav:group:developer @21,1733,230,32 lb="Developer tools" tab
+     text @31,1741,188,16 t="Developer tools"
+     image @227,1742,14,14 deco
+    generic #nav:group:developer:wrap @21,1767,230,0
+    button #nav:group:editors @21,1769,230,32 lb="Editors & maps" tab
+     text @31,1777,188,16 t="Editors & maps"
+     image @227,1778,14,14 deco
+    generic #nav:group:editors:wrap @21,1803,230,0
+    button #nav:group:commerce @21,1805,230,32 lb="Commerce" tab
+     text @31,1813,188,16 t="Commerce"
+     image @227,1814,14,14 deco
+    generic #nav:group:commerce:wrap @21,1839,230,0
+    button #nav:group:page-sections @21,1841,230,32 lb="Page sections" tab
+     text @31,1849,188,16 t="Page sections"
+     image @227,1850,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1875,230,0
+    button #nav:group:app-screens @21,1877,230,32 lb="App screens" tab
+     text @31,1885,188,16 t="App screens"
+     image @227,1886,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1911,230,0
+    button #nav:group:devices @21,1913,230,32 lb="Devices" tab
+     text @31,1921,188,16 t="Devices"
+     image @227,1922,14,14 deco
+    generic #nav:group:devices:wrap @21,1947,230,0
+    button #nav:group:scrolling @21,1949,230,32 lb="Scrolling" tab
+     text @31,1957,188,16 t="Scrolling"
+     image @227,1958,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1983,230,0
+    button #nav:group:motion @21,1985,230,32 lb="Motion & 3D" tab
+     text @31,1993,188,16 t="Motion & 3D"
+     image @227,1994,14,14 deco
+    generic #nav:group:motion:wrap @21,2019,230,0
+    button #nav:group:effects @21,2021,230,32 lb="Effects" tab
+     text @31,2029,188,16 t="Effects"
+     image @227,2030,14,14 deco
+    generic #nav:group:effects:wrap @21,2055,230,0
+    button #nav:group:engine @21,2057,230,32 lb="Engine" tab
+     text @31,2065,188,16 t="Engine"
+     image @227,2066,14,14 deco
+    generic #nav:group:engine:wrap @21,2091,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Buttons / ActionButton"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,360
+    generic #page-action-button @280,68,800,344
+     generic @280,68,800,92
+      heading @280,68,800,34 t="ActionButton"
+      text @280,110,800,22 t="Idle, busy, done with a check, or failed with a shake, at one width."
+      generic @280,140,800,20
+       generic @280,140,58.37,20
+        text @289,143,40.37,14 t="Buttons"
+       text @346.37,142,113.65,16 t="weft_kit::ActionButton"
+     generic #action-button-main @280,184,800,228
+      generic @301,205,758,60
+       heading @301,205,758,22 t="Idle, busy, done"
+       text @301,229,758,36 t="The width holds through every state. The spinner waits a moment, so quick work shows none; a failure shakes and offers to try again."
+      generic @301,277,758,66
+       generic @301,277,758,66
+        generic @301,277,758,36
+         button #action-save @301,277,119.15,36 lb="Save changes" tab
+          generic @317,286,87.15,18
+           generic #action-save:face:0 @317,286,87.15,18
+            text @317,287,87.15,16 t="Save changes"
+           generic #action-save:face:1 @327.47,291,66.2,18
+            generic @327.47,292,66.2,16
+             generic @327.47,292,16,16
+             text @351.47,292,42.2,16 t="Saving"
+           generic #action-save:face:2 @329.34,291,62.47,18
+            generic @329.34,292,62.47,16
+             generic @329.34,292,16,16
+              image @329.34,292,16,16 deco trim_end=0 trim_start=0
+             text @353.34,292,38.47,16 t="Saved"
+           generic #action-save:face:3 @319.64,291,81.87,18
+            generic @319.64,292,81.87,16
+             image @319.64,292,16,16 deco
+             text @343.64,292,57.87,16 t="Try again"
+         button #action-publish @436.15,277,120.72,36 lb="Publish" tab
+          generic @452.15,286,88.72,18
+           generic #action-publish:face:0 @461.72,286,69.57,18
+            generic @461.72,287,69.57,16
+             image @461.72,287,16,16 deco
+             text @485.72,287,45.57,16 t="Publish"
+           generic #action-publish:face:1 @452.15,291,88.72,18
+            generic @452.15,292,88.72,16
+             generic @452.15,292,16,16
+             text @476.15,292,64.72,16 t="Publishing"
+           generic #action-publish:face:2 @453.89,291,85.24,18
+            generic @453.89,292,85.24,16
+             generic @453.89,292,16,16
+              image @453.89,292,16,16 deco trim_end=0 trim_start=0
+             text @477.89,292,61.24,16 t="Published"
+           generic #action-publish:face:3 @468,291,57.01,18
+            generic @468,292,57.01,16
+             image @468,292,16,16 deco
+             text @492,292,33.01,16 t="Retry"
+         button #action-quick @572.87,277,115.87,36 lb="Copy link" tab
+          generic @589.87,286,81.87,18
+           generic #action-quick:face:0 @589.91,286,81.78,18
+            generic @589.91,287,81.78,16
+             image @589.91,287,16,16 deco
+             text @613.91,287,57.78,16 t="Copy link"
+           generic #action-quick:face:1 @592.9,291,75.8,18
+            generic @592.9,292,75.8,16
+             generic @592.9,292,16,16
+             text @616.9,292,51.8,16 t="Copying"
+           generic #action-quick:face:2 @596.62,291,68.37,18
+            generic @596.62,292,68.37,16
+             generic @596.62,292,16,16
+              image @596.62,292,16,16 deco trim_end=0 trim_start=0
+             text @620.62,292,44.37,16 t="Copied"
+           generic #action-quick:face:3 @589.87,291,81.87,18
+            generic @589.87,292,81.87,16
+             image @589.87,292,16,16 deco
+             text @613.87,292,57.87,16 t="Try again"
+        text #action-button-note @301,325,758,18 t="Press a button."
+      generic #action-button-main:code @301,355,758,36
+       button #action-button-main:code:header @301,355,758,36 lb="Code" tab
+        image #action-button-main:code:header:chevron @313,366,14,14 deco
+        text @335,365,712,16 t="Code"
+       generic #action-button-main:code:wrap @301,391,758,0
