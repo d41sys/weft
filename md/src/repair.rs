@@ -582,6 +582,9 @@ fn repair_tex(tex: &str) -> (usize, String) {
                                 let ch_len = tex[dj..].chars().next().map_or(0, char::len_utf8);
                                 dj + ch_len
                             }
+                        } else if matches!(b[d], b'{' | b'}') {
+                            // Written for `\{`: it opens or closes a group all the same.
+                            d
                         } else {
                             let ch_len = tex[d..].chars().next().map_or(0, char::len_utf8);
                             d + ch_len
@@ -950,6 +953,8 @@ mod tests {
             ("\\left( { x \\right) + 1", "}\\right."),
             ("\\begin{aligned} { x \\end{aligned}", "}\\end{aligned}"),
             ("{ \\sqrt{ \\left( x } + 1", "}"),
+            ("\\sqrt{\\left{}", "\\right.}"),
+            ("\\left{ a, b", "}\\right."),
             ("{ \\begin{aligned} x } \\left( y", "\\right."),
         ] {
             let out = shown(&format!("$${tex}"));
