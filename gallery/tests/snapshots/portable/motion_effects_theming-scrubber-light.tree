@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,2568
    navigation #nav @21,133,230,3314 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -300,15 +300,15 @@ generic @0,0,1100,900
           text @350,296,77.08,16 t="Edit timeline"
           generic @435.08,293,119.4,22
            text #scrubber-demo:timecode @444.08,297,101.4,14 t="00:04.16 / 00:12.00"
-          generic @562.48,304,319.59,0
-          button #scrubber-demo:seek-back @890.07,292,24,24 lb="Step backward" tab
-           image @895.07,297,14,14 deco
-          button #scrubber-demo:seek-fwd @922.07,292,24,24 lb="Step forward" tab
-           image @927.07,297,14,14 deco
-          group #scrubber-demo:zoom @954.07,290,91.93,28 lb="Zoom"
-           button #scrubber-demo:zoom-1 @958.07,294,40.24,20 lb="Zoom 1×" ck tab
-            generic #scrubber-demo:zoom:pill:0 @958.07,294,40.24,20
-            text @971.07,296,14.24,16 t="1×"
+          generic @562.48,304,319.76,0
+          button #scrubber-demo:seek-back @890.24,292,24,24 lb="Step backward" tab
+           image @895.24,297,14,14 deco
+          button #scrubber-demo:seek-fwd @922.24,292,24,24 lb="Step forward" tab
+           image @927.24,297,14,14 deco
+          group #scrubber-demo:zoom @954.24,290,91.76,28 lb="Zoom"
+           button #scrubber-demo:zoom-1 @958.24,294,40.07,20 lb="Zoom 1×" ck tab
+            generic #scrubber-demo:zoom:pill:0 @958.24,294,40.07,20
+            text @971.24,296,14.07,16 t="1×"
            button #scrubber-demo:zoom-2 @999.31,294,42.69,20 lb="Zoom 2×" ck=false tab
             text @1012.31,296,16.69,16 t="2×"
          generic @314,328,732,146

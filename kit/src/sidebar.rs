@@ -359,7 +359,10 @@ impl<S: 'static> Sidebar<S> {
             .align(Align::Center)
             .pad(t.spacing.s2)
             .gap(t.spacing.s1);
-        if !rail && let Some(h) = self.header {
+        if rail {
+            // Over the pictures of the rows.
+            top = top.center();
+        } else if let Some(h) = self.header {
             top = top.child(h.grow(1.0));
         }
         let toggle: Option<crate::look::Action<S>> = get.map(|get| -> crate::look::Action<S> {
@@ -459,6 +462,8 @@ impl<S: 'static> Sidebar<S> {
             item = item.child(el().w(16.0).shrink(0.0));
         }
         if rail {
+            // A square tile with its picture in the middle.
+            item = item.h(RAIL - 2.0 * t.spacing.s2).pad(0.0).center();
             if let Some((tone, label)) = &r.status {
                 item = item.child(
                     StatusIndicator::tone(*tone)

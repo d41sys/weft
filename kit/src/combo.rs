@@ -8,9 +8,9 @@ use weft::{
     text_field,
 };
 
-use crate::input_shell::InputShell;
+use crate::input_shell::{InputShell, InputSize};
 use crate::look::Handler;
-use crate::option_row::{OptionRow, menu_surface};
+use crate::option_row::{OptionRow, menu_inset, menu_surface};
 
 /// What a combobox tells the app.
 #[derive(Clone, Debug, PartialEq)]
@@ -268,6 +268,8 @@ impl<S: 'static> Combobox<S> {
         }
 
         if open {
+            // The suggestions start on the edge of what is typed above them.
+            let pad_x = InputSize::Medium.pad_x() - menu_inset(t);
             let mut rows = Vec::new();
             for (pos, label) in words.iter().enumerate() {
                 let lit = self.active == Some(pos);
@@ -279,7 +281,9 @@ impl<S: 'static> Combobox<S> {
                     .selected(lit)
                     .highlighted(lit)
                     .in_menu(true)
-                    .build(cx);
+                    .build(cx)
+                    .pad_start(pad_x)
+                    .pad_end(pad_x);
                 rows.push(walk.row(pos, item));
             }
             let mut panel = col().max_h(232.0).scroll_y();
@@ -288,7 +292,7 @@ impl<S: 'static> Combobox<S> {
                     text(self.empty)
                         .key(format!("{key}:empty"))
                         .role(Role::Status)
-                        .pad_xy(t.spacing.s3, t.spacing.s2)
+                        .pad_xy(pad_x, t.spacing.s2)
                         .font_size(t.text.select)
                         .color(c.text_muted),
                 )

@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1314
    navigation #nav @21,133,230,2060 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -294,9 +294,9 @@ generic @0,0,1100,900
         generic @301,837,758,20
          switch #switch-outline @301,837,94.4,20 lb="Outline" ck tab
           generic @301,837,36,20
-           generic #switch-outline:pre @305.5,847,13,0
-           generic #switch-outline:knob @318.5,840,14,14
-           generic #switch-outline:post @332.5,847,0,0
+           generic #switch-outline:pre @305,847,16,0
+           generic #switch-outline:knob @321,841,12,12
+           generic #switch-outline:post @333,847,0,0
           text @345,838,50.4,18 t="Outline"
          switch #switch-slim @411.4,837,99.48,20 lb="Slim rail" ck tab
           generic @411.4,837,36,20

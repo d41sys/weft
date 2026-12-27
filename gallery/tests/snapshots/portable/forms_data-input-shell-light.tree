@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1280
    navigation #nav @21,133,230,2026 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -243,15 +243,15 @@ generic @0,0,1100,900
       generic @301,573,758,84
        generic @301,573,758,84
         group #shell-rest @301,573,220,36 lb="At rest"
-         text @313,582,40,18 t="At rest"
+         text @310,582,40,18 t="At rest"
         group #shell-focused @537,573,220,36 lb="Typing"
-         text @549,582,41.65,18 t="Typing"
+         text @546,582,41.65,18 t="Typing"
         group #shell-invalid @773,573,220,36 lb="Invalid"
-         text @785,582,39.78,18 t="Invalid"
+         text @782,582,39.78,18 t="Invalid"
         group #shell-read-only @301,621,220,36 lb="Read only"
-         text @313,630,60.79,18 t="Read only"
+         text @310,630,60.79,18 t="Read only"
         group #shell-disabled @537,621,220,36 lb="Disabled" dis
-         text @549,630,53.34,18 t="Disabled" dis
+         text @546,630,53.34,18 t="Disabled" dis
       generic @301,669,758,18
        generic @301,669,758,18
         text @301,669,7.31,18 t="•"
@@ -267,31 +267,31 @@ generic @0,0,1100,900
       generic @301,835,758,88
        generic @301,835,758,88
         group #shell-small @301,837,220,32 lb="Small"
-         generic @302,838,31.66,30
-          text @314,846,7.66,14 t="€"
-         generic @333.66,838,1,30
-         generic @334.66,838,185.34,30
-          text @343.66,844,33.33,18 t="Small"
+         generic @302,838,23.66,30
+          text @310,846,7.66,14 t="€"
+         generic @325.66,838,1,30
+         generic @326.66,838,193.34,30
+          text @332.66,844,33.33,18 t="Small"
         group #shell-lead @537,835,220,36 lb="Lead cell"
          generic @538,836,32.81,34
           generic @538,836,32.81,34
            text @548,844,12.81,18 t="W"
          generic @570.81,836,1,34
          generic @571.81,836,184.19,34
-          text @582.81,844,55.28,18 t="Lead cell"
+          text @579.81,844,55.28,18 t="Lead cell"
         group #shell-medium @773,835,220,36 lb="Medium"
-         generic @774,836,176.15,34
+         generic @774,836,180.15,34
           generic #shell-medium:leading @777,839,28,28
            image @784,846,14,14 deco
-          generic #shell-medium:body @807,836,132.15,34
+          generic #shell-medium:body @807,836,139.15,34
            text @807,844,49.51,18 t="Medium"
-         generic @950.15,836,1,34
-         generic @951.15,836,40.85,34
-          text @963.15,845.5,16.85,15 t="ms"
+         generic @954.15,836,1,34
+         generic @955.15,836,36.85,34
+          text @965.15,845.5,16.85,15 t="ms"
         group #shell-large @301,883,220,40 lb="Large"
          generic #shell-large:leading @305,887,32,32
           image @314,896,14,14 deco
-         generic #shell-large:body @339,884,168,38
+         generic #shell-large:body @339,884,171,38
           text @339,894,34.88,18 t="Large"
       generic @301,935,758,18
        generic @301,935,758,18

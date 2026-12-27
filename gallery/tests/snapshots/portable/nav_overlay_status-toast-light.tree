@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,906
    navigation #nav @21,133,230,1652 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -252,7 +252,7 @@ generic @0,0,1100,900
           text @845.52,787,44.47,16 t="Bottom"
          radio #toast-place:5 @930.83,783,124.17,24 lb="Bottom right" ck tab
           generic #toast-place:pill:5 @930.83,783,124.17,24
-          text @954.08,787,77.67,16 t="Bottom right"
+          text @954.6,787,76.64,16 t="Bottom right"
         switch #toast-stacked @301,823,758,20 lb="Stack them on one another" ck=false tab
          generic @301,823,36,20
           generic #toast-stacked:pre @304,833,0,0

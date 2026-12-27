@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use weft::{Act, Color, Cx, El, Key, KeyEvent, Role, col};
 
-use crate::look::{Handler, Inset, hover, quick, scaled, selected_fill};
+use crate::look::{Handler, Inset, quick};
 use crate::option_row::{OptionHeading, OptionRow};
 
 /// How long a pause ends the word being typed, seconds.
@@ -313,31 +313,26 @@ impl<S: 'static> ListBox<S> {
             if item.group.as_deref() != group {
                 group = item.group.as_deref();
                 if let Some(heading) = group {
-                    list = list.child(OptionHeading::new(heading).lead_slot(multiple).build(cx));
+                    list = list.child(OptionHeading::new(heading).lead_slot(true).build(cx));
                 }
             }
             let chosen = self.selected.contains(&item.id);
-            let lit = keyed && active == Some(i);
+            // One light, as in a menu: on the row the keys are on, else on the one chosen. Of
+            // many chosen the checks and the ink say which they are.
+            let lit = if keyed {
+                active == Some(i)
+            } else {
+                chosen && !multiple
+            };
             let mut option = OptionRow::new(row_key(&item.id), item.label.clone())
                 .in_menu(true)
-                .selected(chosen)
-                .chosen(chosen)
+                .check(chosen)
                 .highlighted(lit)
                 .disabled(item.disabled);
-            if multiple {
-                option = option.check(chosen);
-            }
             if let Some(d) = &item.detail {
                 option = option.description(d.clone());
             }
-            let mut r = option.build(cx).shrink(0.0).min_h(scaled(t, 28.0));
-            if chosen && !multiple {
-                r = r.fill(selected_fill(t));
-            } else if chosen && !lit {
-                r = r.fill(hover(t));
-            } else if !lit {
-                r = r.fill(Color::TRANSPARENT);
-            }
+            let mut r = option.build(cx).shrink(0.0);
             if let (Some(get), false) = (self.get, item.disabled) {
                 let (items, selected, on_change, field, id) = (
                     Rc::clone(&items),

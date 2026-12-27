@@ -381,8 +381,8 @@ impl<S: 'static> CardField<S> {
             .invalid(wrong.is_some())
             .disabled(self.disabled)
             .gap(t.spacing.s2)
-            // The last part brings its own inset.
-            .pad_x(0.0, size.pad_x() - 2.0 * FIELD_TEXT_INSET)
+            // The last part brings its own inset, the one of `cell` below.
+            .pad_x(0.0, size.pad_x() - (FIELD_TEXT_INSET + 1.0))
             .leading(slot)
             .child(number.build(cx))
             .child(line())

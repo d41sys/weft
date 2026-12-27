@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1314
    navigation #nav @21,133,230,2060 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -222,32 +222,39 @@ generic @0,0,1100,900
           listbox #list-zone @301,259,260,240 lb="Time zone" tab sc=0,52,0,112
            heading @305,211,252,23 t="Europe"
            option #list-zone:row:lisbon @305,234,252,42 lb="Lisbon"
-            generic @315,240,232,30
-             text @315,240,232,16 t="Lisbon"
-             text @315,257,232,13 t="UTC+0"
+            generic @315,247,16,16
+            generic @339,240,208,30
+             text @339,240,208,16 t="Lisbon"
+             text @339,257,208,13 t="UTC+0"
            option #list-zone:row:berlin @305,276,252,42 lb="Berlin"
-            generic @315,282,232,30
-             text @315,282,232,16 t="Berlin"
-             text @315,299,232,13 t="UTC+1"
+            generic @315,289,16,16
+            generic @339,282,208,30
+             text @339,282,208,16 t="Berlin"
+             text @339,299,208,13 t="UTC+1"
            option #list-zone:row:helsinki @305,318,252,42 lb="Helsinki"
-            generic @315,324,232,30
-             text @315,324,232,16 t="Helsinki"
-             text @315,341,232,13 t="UTC+2"
+            generic @315,331,16,16
+            generic @339,324,208,30
+             text @339,324,208,16 t="Helsinki"
+             text @339,341,208,13 t="UTC+2"
            heading @305,360,252,23 t="Africa"
            option #list-zone:row:nairobi @305,383,252,42 lb="Nairobi"
-            generic @315,389,232,30
-             text @315,389,232,16 t="Nairobi"
-             text @315,406,232,13 t="UTC+3"
+            generic @315,396,16,16
+            generic @339,389,208,30
+             text @339,389,208,16 t="Nairobi"
+             text @339,406,208,13 t="UTC+3"
            heading @305,425,252,23 t="Asia"
            option #list-zone:row:tokyo @305,448,252,42 lb="Tokyo"
-            generic @315,454,232,30
-             text @315,454,232,16 t="Tokyo"
-             text @315,471,232,13 t="UTC+9"
+            generic @315,461,16,16
+             image @316,462,14,14 deco
+            generic @339,454,208,30
+             text @339,454,208,16 t="Tokyo"
+             text @339,471,208,13 t="UTC+9"
            heading @305,490,252,23 t="Oceania"
            option #list-zone:row:sydney @305,513,252,42 lb="Sydney"
-            generic @315,519,232,30
-             text @315,519,232,16 t="Sydney"
-             text @315,536,232,13 t="UTC+11"
+            generic @315,526,16,16
+            generic @339,519,208,30
+             text @339,519,208,16 t="Sydney"
+             text @339,536,208,13 t="UTC+11"
          generic @577,259,260,148
           listbox #list-topics @577,259,260,148 lb="Topics" foc tab
            option #list-topics:row:releases @581,263,252,28 lb="Releases"

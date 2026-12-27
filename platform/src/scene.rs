@@ -70,6 +70,10 @@ pub enum Cursor {
     ResizeX,
     /// Resizes along the y axis (a horizontal divider).
     ResizeY,
+    /// Resizes from the top left or the bottom right corner.
+    ResizeNwse,
+    /// Resizes from the top right or the bottom left corner.
+    ResizeNesw,
 }
 
 /// How far the wheel or trackpad scrolled, in the unit the device counts in.
@@ -981,6 +985,8 @@ fn icon(c: Cursor) -> CursorIcon {
         Cursor::NotAllowed => CursorIcon::NotAllowed,
         Cursor::ResizeX => CursorIcon::ColResize,
         Cursor::ResizeY => CursorIcon::RowResize,
+        Cursor::ResizeNwse => CursorIcon::NwseResize,
+        Cursor::ResizeNesw => CursorIcon::NeswResize,
     }
 }
 

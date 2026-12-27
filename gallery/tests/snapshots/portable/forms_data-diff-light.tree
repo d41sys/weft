@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,4568
    navigation #nav @21,133,230,5314 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -434,7 +434,7 @@ generic @0,0,1100,900
             text @832.95,296,74.71,16 t="One column"
            radio #diff-mode:1 @928.2,290,113.8,28 lb="Two columns" ck tab
             generic #diff-mode:pill:1 @928.2,290,113.8,28
-            text @943.44,296,83.33,16 t="Two columns"
+            text @943.91,296,82.37,16 t="Two columns"
          generic @302,330,756,1
          list #diff-demo @302,331,756,420 lb="Changes to cache.rs" tab sc=0,0,0,478 ls=40,0,39
           generic #diff-demo:top @302,331,756,26 i=0

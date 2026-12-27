@@ -576,7 +576,7 @@ fn rotating(s: &App, cx: &Cx) -> El<App> {
     DocPage::of("rotating-word")
         .example(
             Example::new("rotating-basic", "A word that takes turns", demo)
-                .description("It holds under the pointer; a press stops it.")
+                .description("The word rolls over every two seconds; a press stops it.")
                 .code(
                     r#"RotatingWord::new("w", ["fast", "calm", "small"], labels)
     .before("Software should be")

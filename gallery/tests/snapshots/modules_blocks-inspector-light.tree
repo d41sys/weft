@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,2432
    navigation #nav @21,133,230,3178 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -331,7 +331,7 @@ generic @0,0,1100,900
                text @532.76,404.5,42.89,13 t="Multiply"
               radio #inspector-blend:2 @595.6,403,80.8,16 lb="Screen" ck tab
                generic #inspector-blend:pill:2 @595.6,403,80.8,16
-               text @616.93,404.5,38.13,13 t="Screen"
+               text @617.26,404.5,37.47,13 t="Screen"
             button #inspector-main:rst:appearance:1 @706,399,24,24 lb="Reset Blend" tab
              image @711,404,14,14 deco
          generic @302,436,438,1

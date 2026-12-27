@@ -6,8 +6,8 @@ generic @0,0,1100,900 hov
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,736
    navigation #nav @21,133,230,1482 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -180,17 +180,21 @@ generic @0,0,1100,900 hov
      generic #rotating-basic @280,184,800,244 hov
       generic @301,205,758,42
        heading @301,205,758,22 t="A word that takes turns"
-       text @301,229,758,18 t="It holds under the pointer; a press stops it."
+       text @301,229,758,18 t="The word rolls over every two seconds; a press stops it."
       generic @301,259,758,70 hov
        generic @301,259,758,70 hov
         group #rotating @301,259,758,36 lb="Software should be fast, calm, and small to use." hov
          text @301,259,114.74,36 t="Software" hov
          text @423.74,259,85.96,36 t="should"
          text @517.69,259,32.13,36 t="be"
-         button #rotating:word @557.82,259,48.33,36 lb="Play the words" tab
-          text #rotating:w:0 @557.82,259,48.33,33 t="fast"
-         text @614.16,259,25.48,36 t="to"
-         text @647.64,259,52.63,36 t="use."
+         button #rotating:word @557.82,259,49.11,36 lb="Play the words" tab
+          generic #rotating:w:0 @557.82,259,49.11,33
+           text #rotating:w:0:0 @557.82,259,9.81,33 t="f"
+           text #rotating:w:0:1 @567.63,259,15.24,33 t="a"
+           text #rotating:w:0:2 @582.87,259,14.29,33 t="s"
+           text #rotating:w:0:3 @597.16,259,9.78,33 t="t"
+         text @614.93,259,25.48,36 t="to"
+         text @648.42,259,52.63,36 t="use."
         text #rotating-note @301,311,758,18 t="Stopped"
       generic @301,341,758,18
        generic @301,341,758,18

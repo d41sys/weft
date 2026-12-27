@@ -1,5 +1,5 @@
 //! Icons that act out what they mean, and pictures for empty places: [`MovingIcon`], small line
-//! icons that each make the one movement in their nature; [`Illustration`], flat two-tone
+//! icons that each make the one movement in their nature; [`Illustration`], lit
 //! scenes for when there is nothing to show; and [`IsoScene`], things seen from above a corner.
 //! All of them are paths of the kit's own, sharp at any size.
 

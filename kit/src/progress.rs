@@ -10,6 +10,8 @@ use weft::{
     Role, Theme, col, el, path, row, text,
 };
 
+mod solid;
+
 use crate::choice::Tone;
 use crate::look::{gentle, quick, tone_color};
 
@@ -181,6 +183,19 @@ pub enum SpinnerVariant {
     Flip,
     /// A short pill gliding back and forth in a faint slot: a loader for a line or a button.
     Track,
+    /// Three rings one inside another, each turning in space about an axis of its own, round a
+    /// still core: a gyroscope.
+    Gyro,
+    /// A ball of points that turns, the near side bright and the far side showing through.
+    Globe,
+    /// A solid cube turning on its base, seen from above, its faces lit from one side.
+    Cube,
+    /// A coin spinning on its edge.
+    Coin,
+    /// Three slabs one over another, rising and sinking in a wave.
+    Layers,
+    /// A planet with a ring, and a moon that goes round it, behind it and before it.
+    Planet,
 }
 
 /// A spinner in one of the [`SpinnerVariant`] styles: eight dots round a ring by default, or
@@ -297,6 +312,12 @@ impl Spinner {
             SpinnerVariant::Infinity => infinity_spinner(root, &key, s, color, step),
             SpinnerVariant::Flip => flip_spinner(root, t, &key, s, color, step),
             SpinnerVariant::Track => track_spinner(root, &key, s, color, step),
+            SpinnerVariant::Gyro => solid::gyro(root, &key, s, color, step),
+            SpinnerVariant::Globe => solid::globe(root, s, color, step),
+            SpinnerVariant::Cube => solid::cube(root, &key, s, color, step),
+            SpinnerVariant::Coin => solid::coin(root, &key, s, color, step),
+            SpinnerVariant::Layers => solid::layers(root, s, color, step),
+            SpinnerVariant::Planet => solid::planet(root, &key, s, color, step),
         }
     }
 }

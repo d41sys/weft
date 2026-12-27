@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,4466
    navigation #nav @21,133,230,5212 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -410,14 +410,14 @@ generic @0,0,1100,900
        generic @301,277,758,363
         group #pricing @301,277,758,333 lb="Pricing plans"
          generic @301,277,758,32
-          tablist #pricing:cycle @301,277,155.83,32 lb="Billing cycle"
+          tablist #pricing:cycle @301,277,154.97,32 lb="Billing cycle"
            tab #pricing:cyc:Monthly @305,281,76.64,24 lb="Monthly" tab
             text @318,285,50.64,16 t="Monthly"
-           tab #pricing:cyc:Annual @382.64,281,70.19,24 lb="Annual" tab
-            generic #pricing:cycle:pill:1 @382.64,281,70.19,24
-            text @395.64,285,44.19,16 t="Annual"
-          generic @464.83,283,71.49,20
-           text @473.83,286,53.49,14 t="Save 20%"
+           tab #pricing:cyc:Annual @382.64,281,69.34,24 lb="Annual" tab
+            generic #pricing:cycle:pill:1 @382.64,281,69.34,24
+            text @395.64,285,43.34,16 t="Annual"
+          generic @463.97,283,71.49,20
+           text @472.97,286,53.49,14 t="Save 20%"
          generic @301,325,758,285
           generic #pricing:tier:starter @301,325,244.67,285
            generic @318,342,210.67,40

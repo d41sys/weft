@@ -283,7 +283,7 @@ impl<S: 'static> SegmentTrack<S> {
                         .measure_text(
                             &s.label,
                             text_size,
-                            t.text.weight.semibold,
+                            t.text.weight.medium,
                             weft::Family::default(),
                             None,
                         )
@@ -400,13 +400,11 @@ impl<S: 'static> SegmentTrack<S> {
             }
             if !seg.label.is_empty() {
                 cell = cell.label(seg.label.clone());
+                // One weight, chosen or not: heavier words are wider, and every segment
+                // would shift as the choice moves. The ink and the pill say which is chosen.
                 let words = text(seg.label)
                     .font_size(text_size)
-                    .weight(if on {
-                        t.text.weight.semibold
-                    } else {
-                        t.text.weight.medium
-                    })
+                    .weight(t.text.weight.medium)
                     .color(ink);
                 let words = words.max_lines(1).tooltip_when_cut().min_w(0.0);
                 cell = cell.child(if vertical { words.grow(1.0) } else { words });

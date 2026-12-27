@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,906
    navigation #nav @21,133,230,1652 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -199,7 +199,7 @@ generic @0,0,1100,900
           text @386.7,267,23.36,16 t="Top"
          radio #fade-edge:1 @492.75,263,186.75,24 lb="Bottom" ck tab
           generic #fade-edge:pill:1 @492.75,263,186.75,24
-          text @563.59,267,45.07,16 t="Bottom"
+          text @563.89,267,44.47,16 t="Bottom"
          radio #fade-edge:2 @680.5,263,186.75,24 lb="Start" ck=false tab
           text @758.9,267,29.94,16 t="Start"
          radio #fade-edge:3 @868.25,263,186.75,24 lb="End" ck=false tab

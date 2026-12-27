@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,838
    navigation #nav @21,133,230,1584 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -220,8 +220,8 @@ generic @0,0,1100,900
         radiogroup #theme-switcher-words @301,296,758,32 lb="Appearance"
          radio #theme-switcher-words:0 @305,300,249.33,24 lb="Light" ck tab
           generic #theme-switcher-words:pill:0 @305,300,249.33,24
-          image @404.61,306,12,12 deco
-          text @422.61,304,32.12,16 t="Light"
+          image @404.95,306,12,12 deco
+          text @422.95,304,31.44,16 t="Light"
          radio #theme-switcher-words:1 @555.33,300,249.33,24 lb="Dark" ck=false tab
           image @656.44,306,12,12 deco
           text @674.44,304,29.12,16 t="Dark"
@@ -249,8 +249,8 @@ generic @0,0,1100,900
        generic #theme-part @301,548,320,233
         text #theme-part-words @313,560,296,17 t="Always dark"
         combobox #theme-part-select @313,585,296,36 lb="Low" tab
-         generic #theme-part-select:body @327,586,246,34
-          text @327,595.5,246,15 t="Low"
+         generic #theme-part-select:body @324,586,249,34
+          text @324,595.5,249,15 t="Low"
          generic #theme-part-select:chevron @577,589,28,28
           image @584,596,14,14 deco
         generic @313,629,296,36

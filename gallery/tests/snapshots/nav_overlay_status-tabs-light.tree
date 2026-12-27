@@ -6,8 +6,8 @@ generic @0,0,1100,900 hov
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,974
    navigation #nav @21,133,230,1720 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -233,13 +233,13 @@ generic @0,0,1100,900 hov
        tablist #tabs-pill @301,574,758,36 lb="Period"
         tab #tabs-pill:0 @305,578,49.73,28 lb="Day"
          text @318,584,23.73,16 t="Day"
-        tab #tabs-pill:1 @355.73,578,60.78,28 lb="Week" tab
-         generic #tabs-pill:pill:1 @355.73,578,60.78,28
-         text @368.73,584,34.78,16 t="Week"
-        tab #tabs-pill:2 @417.51,578,65.56,28 lb="Month"
-         text @430.51,584,39.56,16 t="Month"
-        tab #tabs-pill:3 @484.08,578,73.72,28 lb="Quarter" dis
-         text @497.08,584,47.72,16 t="Quarter" dis
+        tab #tabs-pill:1 @355.73,578,60.26,28 lb="Week" tab
+         generic #tabs-pill:pill:1 @355.73,578,60.26,28
+         text @368.73,584,34.26,16 t="Week"
+        tab #tabs-pill:2 @417,578,65.56,28 lb="Month"
+         text @430,584,39.56,16 t="Month"
+        tab #tabs-pill:3 @483.56,578,73.72,28 lb="Quarter" dis
+         text @496.56,584,47.72,16 t="Quarter" dis
       generic @301,622,758,18
        generic @301,622,758,18
         text @301,622,6.06,18 t="•"

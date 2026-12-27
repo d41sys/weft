@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,668
    navigation #nav @21,133,230,1414 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -181,17 +181,17 @@ generic @0,0,1100,900
        generic @301,259,758,317
         region #ledger @301,259,758,287 lb="Transaction ledger"
          generic @318,276,724,28
-          tablist #ledger-status @318,276,276.25,28 lb="Ledger status"
-           tab #ledger-st-0 @322,280,42.28,20 lb="Filter All" tab
-            generic #ledger-status:pill:0 @322,280,42.28,20
-            text @335,282,16.28,16 t="All"
-           tab #ledger-st-1 @365.28,280,70.66,20 lb="Filter Settled" tab
-            text @378.28,282,44.66,16 t="Settled"
-           tab #ledger-st-2 @436.94,280,76.53,20 lb="Filter Pending" tab
-            text @449.94,282,50.53,16 t="Pending"
-           tab #ledger-st-3 @514.47,280,75.78,20 lb="Filter Flagged" tab
-            text @527.47,282,49.78,16 t="Flagged"
-          generic @604.25,290,299.02,0
+          tablist #ledger-status @318,276,275.76,28 lb="Ledger status"
+           tab #ledger-st-0 @322,280,41.79,20 lb="Filter All" tab
+            generic #ledger-status:pill:0 @322,280,41.79,20
+            text @335,282,15.79,16 t="All"
+           tab #ledger-st-1 @364.79,280,70.66,20 lb="Filter Settled" tab
+            text @377.79,282,44.66,16 t="Settled"
+           tab #ledger-st-2 @436.44,280,76.53,20 lb="Filter Pending" tab
+            text @449.44,282,50.53,16 t="Pending"
+           tab #ledger-st-3 @513.97,280,75.78,20 lb="Filter Flagged" tab
+            text @526.97,282,49.78,16 t="Flagged"
+          generic @603.76,290,299.52,0
           text @913.27,283.5,46.4,13 t="4 entries"
           text @969.67,282,72.33,16 t="+$3051.50"
          generic @318,314,724,1

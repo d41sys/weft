@@ -4,8 +4,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cursor, Cx, Direction, DragEvent, DragPhase, El, FillRule, Key,
-    KeyEvent, Path, Picture, Rect, Role, col, el, image, path, row,
+    Act, Align, Builtin, Cap, Color, Cursor, Cx, Direction, DragEvent, DragPhase, El, FillRule,
+    Join, Key, KeyEvent, Path, Picture, Point, Rect, Role, col, el, image, path, row,
 };
 
 use super::crop_model::{CropEvent, CropHandle, CropperModel, ZOOM_MAX, clean_aspect};
@@ -95,6 +95,9 @@ pub fn crop_pixels(rgba: &[u8], width: u32, height: u32, crop: Crop) -> Option<C
     })
 }
 
+/// The side of the square a handle is taken hold of by.
+const HANDLE: f32 = 24.0;
+
 /// One choice of shape for the frame.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CropAspect {
@@ -132,7 +135,8 @@ pub struct CropperLabels {
 /// A picture with a frame over it that is dragged and sized; what is outside is dimmed.
 ///
 /// The frame is focusable: arrows move it, Shift with arrows sizes it, `+` and `-` zoom, `r`
-/// turns, Home resets and Escape gives a drag up. The wheel zooms. The picture itself is never
+/// turns, Home resets and Escape gives a drag up. The wheel zooms, and an enlarged picture is
+/// moved under the frame by dragging it outside the frame. The picture itself is never
 /// read; [`CropperModel::crop`] is the answer, and [`crop_pixels`] applies it.
 pub struct ImageCropper<S> {
     key: Key,
@@ -238,42 +242,82 @@ impl<S: 'static> ImageCropper<S> {
         let (sw, sh) = m.stage;
         let s = m.scale();
         let dragging = m.is_dragging();
+        // The frame on whole px, so the dim parts round it meet its edges with no seam.
         let (left, top) = m.on_stage(m.frame.x, m.frame.y);
-        let (fw, fh) = (m.frame.w * s, m.frame.h * s);
+        let (right, bottom) = m.on_stage(m.frame.x + m.frame.w, m.frame.y + m.frame.h);
+        let (left, top) = (left.round(), top.round());
+        let (right, bottom) = (right.round(), bottom.round());
+        let (fw, fh) = (right - left, bottom - top);
         let side = m.side();
+        // Under a finger things follow at once; asked for by a button, a key or the wheel, the
+        // picture, the dim and the frame go to their new places as one.
+        let moves = |e: El<S>| {
+            if dragging {
+                e
+            } else {
+                e.animate(slip_spring())
+            }
+        };
 
         let (mid_x, mid_y) = m.on_stage(side.0 / 2.0, side.1 / 2.0);
         let (iw, ih) = (m.source.0 as f32 * s, m.source.1 as f32 * s);
-        let mut shot = image(&self.picture)
-            .fit(weft::ImageFit::Fill)
-            .key(format!("{k}:picture"))
-            .a11y_hidden(true)
-            .absolute()
-            .left(mid_x - iw / 2.0)
-            .top(mid_y - ih / 2.0)
-            .size(iw, ih)
-            .rotate(90.0 * m.turns as f32);
-        if !dragging {
-            shot = shot.animate(slip_spring());
-        }
+        let shot = moves(
+            image(&self.picture)
+                .fit(weft::ImageFit::Fill)
+                .key(format!("{k}:picture"))
+                .a11y_hidden(true)
+                .absolute()
+                .left(mid_x - iw / 2.0)
+                .top(mid_y - ih / 2.0)
+                .size(iw, ih)
+                .rotate(90.0 * m.turns as f32),
+        );
 
-        let hole = Rect::new(left, top, fw, fh);
-        let mut dim = Path::rect(Rect::new(0.0, 0.0, sw, sh));
-        let cut = if self.round {
-            Path::ellipse(hole)
-        } else {
-            Path::rect(hole)
-        };
-        append(&mut dim, &cut);
-        let dim = path(dim)
-            .view_box(Rect::new(0.0, 0.0, sw, sh))
-            .absolute()
-            .left(0.0)
-            .top(0.0)
-            .size(sw, sh)
-            .path_fill(Color::BLACK.with_alpha(0.55))
-            .fill_rule(FillRule::EvenOdd)
-            .a11y_hidden(true);
+        // What is outside the frame is dimmed, the picture alone: four parts round the frame,
+        // and in a round one the four corners as well.
+        let (x0, y0) = m.on_stage(0.0, 0.0);
+        let (x1, y1) = m.on_stage(side.0, side.1);
+        let (x0, y0) = (x0.floor().min(left), y0.floor().min(top));
+        let (x1, y1) = (x1.ceil().max(right), y1.ceil().max(bottom));
+        let shade = Color::BLACK.with_alpha(0.55);
+        let mut dim: Vec<El<S>> = [
+            ("top", x0, y0, x1 - x0, top - y0),
+            ("bottom", x0, bottom, x1 - x0, y1 - bottom),
+            ("start", x0, top, left - x0, fh),
+            ("end", right, top, x1 - right, fh),
+        ]
+        .into_iter()
+        .map(|(id, x, y, w, h)| {
+            moves(
+                el().key(format!("{k}:dim-{id}"))
+                    .absolute()
+                    .left(x)
+                    .top(y)
+                    .size(w, h)
+                    .fill(shade)
+                    .ignore_pointer()
+                    .a11y_hidden(true),
+            )
+        })
+        .collect();
+        if self.round {
+            let unit = Rect::new(0.0, 0.0, 100.0, 100.0);
+            let mut corners = Path::rect(unit);
+            append(&mut corners, &Path::ellipse(unit));
+            dim.push(moves(
+                path(corners)
+                    .key(format!("{k}:dim-corners"))
+                    .view_box_stretched(unit)
+                    .absolute()
+                    .left(left)
+                    .top(top)
+                    .size(fw, fh)
+                    .path_fill(shade)
+                    .fill_rule(FillRule::EvenOdd)
+                    .ignore_pointer()
+                    .a11y_hidden(true),
+            ));
+        }
 
         let now = m.crop();
         let mut frame = el()
@@ -317,7 +361,7 @@ impl<S: 'static> ImageCropper<S> {
                 .child(
                     line()
                         .key(format!("{k}:third-v{i}"))
-                        .left(fw * f - 1.0)
+                        .left(fw * f - 1.5)
                         .top(fh * inset)
                         .size(1.0, fh * (1.0 - 2.0 * inset)),
                 )
@@ -325,7 +369,7 @@ impl<S: 'static> ImageCropper<S> {
                     line()
                         .key(format!("{k}:third-h{i}"))
                         .left(fw * inset)
-                        .top(fh * f - 1.0)
+                        .top(fh * f - 1.5)
                         .size(fw * (1.0 - 2.0 * inset), 1.0),
                 );
         }
@@ -387,8 +431,15 @@ impl<S: 'static> ImageCropper<S> {
             // A picture reads the same way in every layout.
             .dir(Direction::Ltr)
             .child(shot)
-            .child(dim)
-            .child(frame);
+            .children(dim)
+            .child(moves(frame));
+        if m.zoom > 1.0 {
+            stage = take(stage, CropHandle::Picture, &emit).cursor(if dragging {
+                Cursor::Grabbing
+            } else {
+                Cursor::Grab
+            });
+        }
 
         // The handles sit on the frame's edge, over it, with room to take hold of.
         for handle in CropHandle::SIZING {
@@ -402,34 +453,51 @@ impl<S: 'static> ImageCropper<S> {
             if self.round && corner && fw.min(fh) > 0.0 {
                 continue;
             }
-            let (mw, mh) = if corner {
-                (10.0, 10.0)
-            } else if hy == 0 {
-                (4.0, 18.0)
-            } else {
-                (18.0, 4.0)
-            };
             let cursor = match (hx, hy) {
                 (0, _) => Cursor::ResizeY,
                 (_, 0) => Cursor::ResizeX,
-                _ => Cursor::Pointer,
+                _ if hx == hy => Cursor::ResizeNwse,
+                _ => Cursor::ResizeNesw,
+            };
+            // A corner is a bracket along both its edges, an edge a bar on its middle, drawn
+            // over the frame's line and reaching inward only, so neighbours stay apart.
+            let (ox, oy) = (
+                HANDLE / 2.0 - f32::from(hx) * 0.5,
+                HANDLE / 2.0 - f32::from(hy) * 0.5,
+            );
+            let mut grip = Path::new();
+            if corner {
+                grip.move_to(Point::new(ox - f32::from(hx) * 11.0, oy))
+                    .line_to(Point::new(ox, oy))
+                    .line_to(Point::new(ox, oy - f32::from(hy) * 11.0));
+            } else {
+                let (dx, dy) = if hy == 0 { (0.0, 8.0) } else { (8.0, 0.0) };
+                grip.move_to(Point::new(ox - dx, oy - dy))
+                    .line_to(Point::new(ox + dx, oy + dy));
+            }
+            let stroke = |ink: Color, width: f32| {
+                path(grip.clone())
+                    .view_box(Rect::new(0.0, 0.0, HANDLE, HANDLE))
+                    .absolute()
+                    .left(0.0)
+                    .top(0.0)
+                    .size(HANDLE, HANDLE)
+                    .path_stroke(ink, width)
+                    .stroke_cap(Cap::Round)
+                    .stroke_join(Join::Round)
+                    .ignore_pointer()
             };
             let hit = el()
                 .key(format!("{k}:{}", handle.id()))
                 .absolute()
-                .left(x - 12.0)
-                .top(y - 12.0)
-                .size(24.0, 24.0)
-                .center()
+                .left(x - HANDLE / 2.0)
+                .top(y - HANDLE / 2.0)
+                .size(HANDLE, HANDLE)
                 .cursor(cursor)
                 .a11y_hidden(true)
-                .child(
-                    el().size(mw, mh)
-                        .radius(if corner { 3.0 } else { 2.0 })
-                        .fill(Color::WHITE)
-                        .border(1.0, Color::BLACK.with_alpha(0.35)),
-                );
-            stage = stage.child(take(hit, handle, &emit));
+                .child(stroke(Color::BLACK.with_alpha(0.3), 4.5))
+                .child(stroke(Color::WHITE, 3.0));
+            stage = stage.child(take(moves(hit), handle, &emit));
         }
         if let Some(f) = emit.clone() {
             let zoom = m.zoom;

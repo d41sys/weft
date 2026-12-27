@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1042
    navigation #nav @21,133,230,1788 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -209,16 +209,16 @@ generic @0,0,1100,900
            image @357,281,14,14 deco
           button #calendar-main:today @386,272,62.02,32 lb="Today" tab
            text @398,280,38.02,16 t="Today"
-          generic @456.02,277,221.93,22
-           heading @464.02,277,213.93,22 t="8 December 2026"
-          radiogroup #calendar-main:views @685.95,272,262.05,32 lb="Team calendar"
-           radio #calendar-main:view:0 @689.95,276,65.79,24 lb="Month" ck=false tab
-            text @702.95,280,39.79,16 t="Month"
-           radio #calendar-main:view:1 @756.74,276,60.92,24 lb="Week" ck=false tab
-            text @769.74,280,34.92,16 t="Week"
-           radio #calendar-main:view:2 @818.67,276,50.29,24 lb="Day" ck tab
-            generic #calendar-main:views:pill:2 @818.67,276,50.29,24
-            text @831.67,280,24.29,16 t="Day"
+          generic @456.02,277,222.18,22
+           heading @464.02,277,214.18,22 t="8 December 2026"
+          radiogroup #calendar-main:views @686.2,272,261.8,32 lb="Team calendar"
+           radio #calendar-main:view:0 @690.2,276,65.79,24 lb="Month" ck=false tab
+            text @703.2,280,39.79,16 t="Month"
+           radio #calendar-main:view:1 @756.99,276,60.92,24 lb="Week" ck=false tab
+            text @769.99,280,34.92,16 t="Week"
+           radio #calendar-main:view:2 @818.92,276,50.04,24 lb="Day" ck tab
+            generic #calendar-main:views:pill:2 @818.92,276,50.04,24
+            text @831.92,280,24.04,16 t="Day"
            radio #calendar-main:view:3 @869.95,276,74.05,24 lb="Agenda" ck=false tab
             text @882.95,280,48.05,16 t="Agenda"
          generic #calendar-main:period:2:2026-12-08 @314,316,634,386
@@ -326,11 +326,11 @@ generic @0,0,1100,900
            text @331,1022,39.79,16 t="Month"
           radio #calendar-narrow:view:1 @384.79,1018,60.92,24 lb="Week" ck=false tab
            text @397.79,1022,34.92,16 t="Week"
-          radio #calendar-narrow:view:2 @446.72,1018,50.29,24 lb="Day" ck tab
-           generic #calendar-narrow:views:pill:2 @446.72,1018,50.29,24
-           text @459.72,1022,24.29,16 t="Day"
-          radio #calendar-narrow:view:3 @498,1018,74.05,24 lb="Agenda" ck=false tab
-           text @511,1022,48.05,16 t="Agenda"
+          radio #calendar-narrow:view:2 @446.72,1018,50.04,24 lb="Day" ck tab
+           generic #calendar-narrow:views:pill:2 @446.72,1018,50.04,24
+           text @459.72,1022,24.04,16 t="Day"
+          radio #calendar-narrow:view:3 @497.76,1018,74.05,24 lb="Agenda" ck=false tab
+           text @510.76,1022,48.05,16 t="Agenda"
         generic #calendar-narrow:period:2:2026-12-08 @314,1058,314,466
          generic @314,1058,314,466
           generic @314,1058,314,26

@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1312
    navigation #nav @21,133,230,2058 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -313,19 +313,19 @@ generic @0,0,1100,900
            text @446.58,717,60.23,16 t="Divergent"
           radio #data-theme-mode:2 @534.6,713,113.8,24 lb="Sequential" ck tab
            generic #data-theme-mode:pill:2 @534.6,713,113.8,24
-           text @558.14,717,66.71,16 t="Sequential"
+           text @558.65,717,65.7,16 t="Sequential"
          radiogroup #data-theme-variant @668.4,709,281.2,32 lb="Variant"
           radio #data-theme-variant:0 @672.4,713,90.4,24 lb="Gradient" ck=false tab
            text @690.97,717,53.26,16 t="Gradient"
           radio #data-theme-variant:1 @763.8,713,90.4,24 lb="Flat" ck tab
            generic #data-theme-variant:pill:1 @763.8,713,90.4,24
-           text @797.45,717,23.1,16 t="Flat"
+           text @797.63,717,22.74,16 t="Flat"
           radio #data-theme-variant:2 @855.2,713,90.4,24 lb="Outline" ck=false tab
            text @878.28,717,44.23,16 t="Outline"
          radiogroup #data-theme-grid @301,753,196,32 lb="Grid"
           radio #data-theme-grid:0 @305,757,62,24 lb="Y" ck tab
            generic #data-theme-grid:pill:0 @305,757,62,24
-           text @331.36,761,9.27,16 t="Y"
+           text @331.47,761,9.05,16 t="Y"
           radio #data-theme-grid:1 @368,757,62,24 lb="Both" ck=false tab
            text @384.68,761,28.65,16 t="Both"
           radio #data-theme-grid:2 @431,757,62,24 lb="None" ck=false tab

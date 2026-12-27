@@ -18,8 +18,8 @@ use crate::containers::{Accordion, AccordionItem};
 use crate::gauge::Sparkline;
 use crate::look::{
     Action, Handler, Inset, Press, Pressing, Travel, collapse_exit, disclosure_body, drawn_check,
-    expand_spring, gentle, pop_spring, pressable, reveal_slip, scaled, switch_in, tone_ink,
-    tone_tint,
+    expand_spring, gentle, pop_spring, pressable, reveal_slip, scaled, selection_mark, switch_in,
+    tone_ink, tone_tint,
 };
 use crate::segmented::Segmented;
 use crate::tag::{Tag, TagSize};
@@ -976,6 +976,8 @@ impl<S: 'static> MetricGrid<S> {
         // shows whole and nothing square meets a corner.
         let face_radius = Inset::at(t.radii.large, Inset::GAP + 1.0).radius;
         let cell_w = scaled(t, 190.0);
+        let edge = t.spacing.s4 - Inset::GAP;
+        let picks = self.on_select.is_some();
         let mut cells = Vec::with_capacity(count);
         for m in self.metrics {
             let on = m.id == self.selected;
@@ -999,15 +1001,44 @@ impl<S: 'static> MetricGrid<S> {
                 .label(format!("{} {}", m.label, m.value))
                 .w_full()
                 .grow(1.0)
-                .pad(t.spacing.s4 - Inset::GAP)
+                .pad(edge)
                 .gap(t.spacing.s2)
-                .radius(face_radius)
-                .child(caption(t, m.label.clone()))
-                .child(head);
+                .radius(face_radius);
+            if on && picks {
+                // One light for the whole grid, under the words: it slides, with its bar, from
+                // the measure that was chosen.
+                let lit = el()
+                    .absolute()
+                    .left(0.0)
+                    .top(0.0)
+                    .right(0.0)
+                    .bottom(0.0)
+                    .radius(face_radius)
+                    .a11y_hidden(true)
+                    .fill(tone_tint(t, Tone::Accent))
+                    .child(
+                        el().absolute()
+                            .left(edge)
+                            .right(edge)
+                            .bottom(0.0)
+                            .h(2.0)
+                            .radius(1.0)
+                            .fill(c.accent),
+                    );
+                cell = cell.child(selection_mark(format!("{key}:mark"), lit));
+            }
+            cell = cell.child(caption(t, m.label.clone())).child(head);
             if m.course.len() > 1 {
                 cell = cell.child(
                     Sparkline::new(format!("{key}:{}:course", m.id), m.label.clone(), m.course)
-                        .build(cx),
+                        .build(cx)
+                        // The chosen course stands out from the quieter rest.
+                        .opacity(if on || !picks || at.is_none() {
+                            1.0
+                        } else {
+                            0.55
+                        })
+                        .animate(crate::look::quick(t)),
                 );
             }
             if let Some(f) = self.on_select.clone() {
@@ -1015,26 +1046,11 @@ impl<S: 'static> MetricGrid<S> {
                 cell = cell
                     .role(Role::Radio)
                     .checked(on)
-                    .animate(crate::look::quick(t))
-                    .hover_fill(if on {
-                        crate::look::hover_selected(t)
-                    } else {
-                        crate::look::hover(t)
-                    })
+                    .press(t, Press::Card)
+                    .hover_fill(crate::look::hover(t))
                     .pressed_fill(crate::look::held(t))
                     .on_press_with(move |s, a| f(s, a, id.clone()));
                 cell = pressable(t, cell, false);
-                if on {
-                    cell = cell.fill(crate::look::selected_fill(t)).child(
-                        el().absolute()
-                            .left(t.spacing.s4 - Inset::GAP)
-                            .right(t.spacing.s4 - Inset::GAP)
-                            .bottom(0.0)
-                            .h(2.0)
-                            .radius(1.0)
-                            .fill(c.accent),
-                    );
-                }
             } else {
                 cell = cell.role(Role::Group);
             }
@@ -1044,6 +1060,8 @@ impl<S: 'static> MetricGrid<S> {
                     .grow(1.0)
                     .pad(Inset::GAP)
                     .fill(c.raised)
+                    // The light on its way here passes over the cells it leaves.
+                    .z_index(i32::from(on))
                     .child(cell),
             );
         }
@@ -1085,7 +1103,7 @@ impl<S: 'static> MetricGrid<S> {
                 true
             });
         }
-        card_frame(t, CardStyle::Raised, root).pad(1.0)
+        card_frame(t, CardStyle::Raised, root)
     }
 }
 

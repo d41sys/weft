@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,3856
    navigation #nav @21,133,230,4602 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -391,13 +391,13 @@ generic @0,0,1100,900
           button #expandable-toolbar-demo-tool-0 @318,392,87.65,24 lb="Search" tab
            image @331,398,12,12 deco
            text @349,396,43.65,16 t="Search"
-          button #expandable-toolbar-demo-tool-1 @406.65,392,86.47,24 lb="Layout" tab
-           generic #expandable-toolbar-demo-toolbar:pill:1 @406.65,392,86.47,24
+          button #expandable-toolbar-demo-tool-1 @406.65,392,85.86,24 lb="Layout" tab
+           generic #expandable-toolbar-demo-toolbar:pill:1 @406.65,392,85.86,24
            image @419.65,398,12,12 deco
-           text @437.65,396,42.47,16 t="Layout"
-          button #expandable-toolbar-demo-tool-2 @494.12,392,80.02,24 lb="Share" tab
-           image @507.12,398,12,12 deco
-           text @525.12,396,36.02,16 t="Share"
+           text @437.65,396,41.86,16 t="Layout"
+          button #expandable-toolbar-demo-tool-2 @493.5,392,80.02,24 lb="Share" tab
+           image @506.5,398,12,12 deco
+           text @524.5,396,36.02,16 t="Share"
         generic @301,445,758,18
          text #expandable-toolbar-note @301,445,85.53,18 t="Ran Split right"
       generic @301,475,758,18

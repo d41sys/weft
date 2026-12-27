@@ -42,8 +42,8 @@ generic @0,0,460,1100 hov
              generic #letter:email @74,374,312,36
               generic #letter:email:leading @78,378,28,28
                image @85,385,14,14 deco
-              generic #letter:email:body @108,375,266,34
-               textbox #letter:email:input @108,375,266,34 lb="Email address" v="" ph="you@example.org" tab sc=0,0,0,0 end
+              generic #letter:email:body @108,375,269,34
+               textbox #letter:email:input @108,375,269,34 lb="Email address" v="" ph="you@example.org" tab sc=0,0,0,0 end
             button #letter:send @182.58,418,94.84,36 lb="Subscribe" hov tab
              generic #letter:send:words @198.58,428,62.84,16 hov
               text @198.58,428,62.84,16 t="Subscribe" hov

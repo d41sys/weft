@@ -6,8 +6,8 @@ generic @0,0,1100,900 hov
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,3008
    navigation #nav @21,133,230,3754 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -339,7 +339,7 @@ generic @0,0,1100,900 hov
            text @395.75,429,44.89,16 t="Normal"
           radio #tilt-fx-strength:2 @456.6,425,74.8,24 lb="Strong" ck tab
            generic #tilt-fx-strength:pill:2 @456.6,425,74.8,24
-           text @472.71,429,42.57,16 t="Strong"
+           text @473.15,429,41.7,16 t="Strong"
          text #tilt-fx-note @551.4,428,95.02,18 t="Pressed 1 times"
       generic @301,465,758,18
        generic @301,465,758,18
@@ -374,7 +374,7 @@ generic @0,0,1100,900 hov
          radiogroup #tilt-card-effect @301,877,205.4,32 lb="Effect"
           radio #tilt-card-effect:0 @305,881,98.2,24 lb="Evade" ck tab
            generic #tilt-card-effect:pill:0 @305,881,98.2,24
-           text @335.01,885,38.17,16 t="Evade"
+           text @335.32,885,37.57,16 t="Evade"
           radio #tilt-card-effect:1 @404.2,881,98.2,24 lb="Gravitate" ck=false tab
            text @424.91,885,56.77,16 t="Gravitate"
          radiogroup #tilt-card-spotlight @522.4,877,121,32 lb="Spotlight"
@@ -382,7 +382,7 @@ generic @0,0,1100,900 hov
            text @544.53,885,19.74,16 t="Off"
           radio #tilt-card-spotlight:1 @583.4,881,56,24 lb="On" ck tab
            generic #tilt-card-spotlight:pill:1 @583.4,881,56,24
-           text @602.43,885,17.94,16 t="On"
+           text @602.53,885,17.74,16 t="On"
          text #tilt-card-note @659.4,884,84.73,18 t="Action 1 times"
       generic @301,921,758,18
        generic @301,921,758,18

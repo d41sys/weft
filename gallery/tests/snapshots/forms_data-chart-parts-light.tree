@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,4568
    navigation #nav @21,133,230,5314 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -773,7 +773,7 @@ generic @0,0,1100,900
           text @409.93,813,39.48,16 t="Empty"
          radio #chart-parts-state:1 @555.33,807,249.33,28 lb="Error" ck tab
           generic #chart-parts-state:pill:1 @555.33,807,249.33,28
-          text @664.2,813,31.6,16 t="Error"
+          text @664.57,813,30.86,16 t="Error"
          radio #chart-parts-state:2 @805.67,807,249.33,28 lb="Loading" ck=false tab
           text @905.69,813,49.28,16 t="Loading"
         alert #chart-parts-status @301,851,758,140 lb="The metrics service did not answer. Try again in a minute."

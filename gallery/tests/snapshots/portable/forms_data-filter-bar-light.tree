@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,2298
    navigation #nav @21,133,230,3044 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -277,24 +277,27 @@ generic @0,0,1100,900
       generic @301,259,758,62
        generic @301,259,758,62
         toolbar #filter-bar-issues @301,259,758,32 lb="Filters"
-         button #filter-bar-issues:f:status @301,259,131.75,32 lb="Status" tab
-          image @312,268.5,13,13 deco
-          text @332,268,33.44,14 t="Status"
-          generic @372.44,260,1,30
-          generic @380.44,263,48.31,24
-           text @390.44,268,28.31,14 t="Open"
-         button #filter-bar-issues:f:priority @438.75,259,132.62,32 lb="Priority" tab
-          image @449.75,268.5,13,13 deco
-          text @469.75,268,38.22,14 t="Priority"
+         button #filter-bar-issues:f:status @301,259,129.75,32 lb="Status" tab
+          generic @302,260,72.44,30
+           image @312,268.5,13,13 deco
+           text @331,268,33.44,14 t="Status"
+          generic @374.44,260,1,30
+          generic @378.44,263,48.31,24
+           text @388.44,268,28.31,14 t="Open"
+         button #filter-bar-issues:f:priority @436.75,259,130.62,32 lb="Priority" tab
+          generic @437.75,260,77.22,30
+           image @447.75,268.5,13,13 deco
+           text @466.75,268,38.22,14 t="Priority"
           generic @514.97,260,1,30
-          generic @522.97,263,44.4,24
-           text @532.97,268,24.4,14 t="High"
-         button #filter-bar-issues:f:owner @577.36,259,76.89,32 lb="Owner" tab
-          image @588.36,268.5,13,13 deco
-          text @608.36,268,34.89,14 t="Owner"
-         button #filter-bar-issues:reset @660.25,261,70.94,28 lb="Reset filters" tab
-          image @668.25,268,14,14 deco
-          text @688.25,267,34.94,16 t="Reset"
+          generic @518.97,263,44.4,24
+           text @528.97,268,24.4,14 t="High"
+         button #filter-bar-issues:f:owner @573.36,259,75.89,32 lb="Owner" tab
+          generic @574.36,260,73.89,30
+           image @584.36,268.5,13,13 deco
+           text @603.36,268,34.89,14 t="Owner"
+         button #filter-bar-issues:reset @655.25,261,70.94,28 lb="Reset filters" tab
+          image @663.25,268,14,14 deco
+          text @683.25,267,34.94,16 t="Reset"
         text #filter-bar-readout @301,303,758,18 t="2 filters on"
       generic @301,333,758,18
        generic @301,333,758,18

@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1924
    navigation #nav @21,133,230,2670 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -265,7 +265,7 @@ generic @0,0,1100,900
           text @801.2,287,58,16 t="Speaking"
          radio #ai-mascot-state:4 @905.8,281,149.2,28 lb="Error" ck tab
           generic #ai-mascot-state:pill:4 @905.8,281,149.2,28
-          text @964.85,287,31.11,16 t="Error"
+          text @965.05,287,30.69,16 t="Error"
         generic @301,325,120,120
          image #ai-mascot-main @301,325,120,120 lb="Assistant"
           generic #ai-mascot-main:Error:scene @301,325,120,120

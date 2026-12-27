@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,2160
    navigation #nav @21,133,230,2906 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -288,7 +288,7 @@ generic @0,0,1100,900
            text @481.93,494,45.08,16 t="Normal"
           radio #glitch-fx-intensity:2 @542.87,490,74.8,24 lb="Hard" ck tab
            generic #glitch-fx-intensity:pill:2 @542.87,490,74.8,24
-           text @565.2,494,30.15,16 t="Hard"
+           text @565.33,494,29.88,16 t="Hard"
       generic @301,530,758,18
        generic @301,530,758,18
         text @301,530,7.31,18 t="•"

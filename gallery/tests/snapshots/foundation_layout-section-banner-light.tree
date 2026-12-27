@@ -6,8 +6,8 @@ generic @0,0,1100,900 hov
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,906
    navigation #nav @21,133,230,1652 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -204,7 +204,7 @@ generic @0,0,1100,900 hov
           text @807.83,267,44.74,16 t="Grid(3)"
          radio #section-layout:4 @905.8,263,149.2,24 lb="Banner" ck tab
           generic #section-layout:pill:4 @905.8,263,149.2,24
-          text @957.99,267,44.83,16 t="Banner"
+          text @958.41,267,43.98,16 t="Banner"
         region #section-demo @301,307,758,156 lb="Ship the interface, not the plumbing"
          generic @333,339,694,92
           generic #section-demo:words @333,339,428.7,92

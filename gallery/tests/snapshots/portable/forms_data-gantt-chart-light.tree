@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,2264
    navigation #nav @21,133,230,3010 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -279,7 +279,7 @@ generic @0,0,1100,900
           radiogroup #gantt-zoom @301,277,191,36 lb="Zoom"
            radio #gantt-zoom:0 @305,281,91,28 lb="Fit" ck tab
             generic #gantt-zoom:pill:0 @305,281,91,28
-            text @342.68,287,15.63,16 t="Fit"
+            text @342.82,287,15.36,16 t="Fit"
            radio #gantt-zoom:1 @397,281,91,28 lb="Expanded" ck=false tab
             text @411.42,287,62.16,16 t="Expanded"
          region #gantt-chart-demo @301,325,758,180 lb="Project roadmap"

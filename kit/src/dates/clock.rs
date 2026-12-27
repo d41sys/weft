@@ -9,10 +9,13 @@ use weft::{
     Role, col, el, path, row, text,
 };
 
+use crate::button::ButtonSize;
+use crate::choice::Tone;
 use crate::look::{
-    Handler, Press, Pressing, Travel, hover, hover_surface, pop_spring, pressable, quick, scaled,
-    slip_spring, switch_in,
+    Handler, Inset, Press, Pressing, Travel, hover, pop_spring, pressable, quick, scaled,
+    selection_mark, slip_spring, switch_in, tone_ink,
 };
+use crate::segmented::Segmented;
 use crate::time_field::TimeValue;
 
 /// The point `r` from `(cx, cy)` at `degrees` clockwise from twelve o'clock.
@@ -433,36 +436,56 @@ impl<S: 'static> ClockPicker<S> {
         } else {
             time.hour
         };
+        // The digits are one field, the part being chosen on a raised cell that slides between
+        // the two; the halves of the day are the kit's segments, stacked to the same height.
+        let nest = Inset::of(t);
+        let half_size = ButtonSize::Compact;
+        let field_h = nest.frame(2.0 * nest.inner(half_size.resolved_height(t)) + 1.0);
+        let dark = t.scheme.is_dark();
         let part = |part: ClockStage, name: &str, value: u8| {
             let on = stage == part;
             let id = match part {
                 ClockStage::Hour => "hour",
                 ClockStage::Minute => "minute",
             };
-            let chip = row()
+            let mut chip = row()
                 .key(format!("{key}:{id}"))
                 .role(Role::Button)
                 .press(t, Press::Standard)
                 .label(format!("{name} {value:02}"))
                 .selected(on)
-                // As high as the two halves of the day beside it, so two dials line up.
-                .size(scaled(t, 60.0), scaled(t, 50.0))
+                .size(scaled(t, 58.0), nest.inner(field_h))
                 .center()
                 .align(Align::Center)
-                .radius(t.radii.medium)
+                .radius(nest.radius)
                 .animate(quick(t))
-                .fill(if on { c.accent } else { c.sunken })
-                .hover_fill(if on {
-                    c.accent_hover
-                } else {
-                    hover_surface(t, c.sunken)
-                })
+                .hover_fill(if on { Color::TRANSPARENT } else { hover(t) });
+            if on {
+                chip = chip.z_index(-1).child(selection_mark(
+                    format!("{key}:part"),
+                    el().absolute()
+                        .left(0.0)
+                        .top(0.0)
+                        .right(0.0)
+                        .bottom(0.0)
+                        .radius(nest.radius)
+                        .fill(if dark { c.overlay } else { c.raised })
+                        .border(1.0, if dark { c.line_strong } else { c.line })
+                        .a11y_hidden(true),
+                ));
+            }
+            let chip = chip
                 .child(
                     text(format!("{value:02}"))
                         .font_size(t.text.xl.size)
                         .weight(t.text.weight.semibold)
-                        .color(if on { c.on_accent } else { c.text_strong })
+                        .color(if on {
+                            tone_ink(t, Tone::Accent)
+                        } else {
+                            c.text_muted
+                        })
                         .tabular_nums()
+                        .animate(quick(t))
                         .a11y_hidden(true),
                 )
                 .on_press_with(move |s, _| get(s).set_stage(part));
@@ -472,55 +495,48 @@ impl<S: 'static> ClockPicker<S> {
             .dir(weft::Direction::Ltr)
             .gap(t.spacing.s2)
             .align(Align::Center)
-            .child(part(ClockStage::Hour, &self.labels.hour, shown_hour))
             .child(
-                text(":")
-                    .font_size(t.text.xl.size)
-                    .color(c.text_muted)
-                    .a11y_hidden(true),
-            )
-            .child(part(ClockStage::Minute, &self.labels.minute, time.minute));
-        if let Some(halves) = &self.halves {
-            let mut side = col().gap(2.0);
-            for (i, word) in halves.iter().enumerate() {
-                let pm = i == 1;
-                let on = (time.hour >= 12) == pm;
-                let set = Rc::clone(&set);
-                let chip = row()
-                    .key(format!("{key}:half:{i}"))
-                    .role(Role::Button)
-                    .press(t, Press::Standard)
-                    .label(word.clone())
-                    .selected(on)
-                    .w(scaled(t, 40.0))
-                    .h(scaled(t, 24.0))
-                    .center()
+                row()
+                    .h(field_h)
                     .align(Align::Center)
-                    .radius(t.radii.small)
-                    .animate(quick(t))
-                    .fill(if on { c.accent } else { Color::TRANSPARENT })
-                    .hover_fill(if on { c.accent_hover } else { hover(t) })
+                    .pad(nest.pad(1.0))
+                    .gap(nest.pad(1.0))
+                    .radius(nest.outer())
+                    .fill(c.sunken)
+                    .border(1.0, c.line)
+                    .child(part(ClockStage::Hour, &self.labels.hour, shown_hour))
                     .child(
-                        text(word.clone())
-                            .font_size(t.text.xs.size)
+                        text(":")
+                            .font_size(t.text.xl.size)
                             .weight(t.text.weight.semibold)
-                            .color(if on { c.on_accent } else { c.text_muted })
-                            .wrap(false)
+                            .color(c.text_muted)
                             .a11y_hidden(true),
                     )
-                    .on_press_with(move |s, a| {
-                        let hour = time.hour % 12 + if pm { 12 } else { 0 };
+                    .child(part(ClockStage::Minute, &self.labels.minute, time.minute)),
+            );
+        if let Some(halves) = &self.halves {
+            let set = Rc::clone(&set);
+            digits = digits.child(
+                Segmented::new(format!("{key}:half"), self.label.clone(), halves.clone())
+                    .size(half_size)
+                    .vertical(true)
+                    .selected(Some(usize::from(time.hour >= 12)))
+                    .on_select(move |s, a, i| {
+                        let hour = time.hour % 12 + if i == 1 { 12 } else { 0 };
                         set(s, a, TimeValue::new(hour, time.minute, 0));
-                    });
-                side = side.child(pressable(t, chip, false));
-            }
-            digits = digits.child(side);
+                    })
+                    .build(cx)
+                    .shrink(0.0),
+            );
         }
 
         // The hand, to the ring the chosen number is on.
         let inner = !twelve && stage == ClockStage::Hour && (time.hour == 0 || time.hour > 12);
         let reach = k * if inner { INNER } else { OUTER };
         let knob = scaled(t, 32.0);
+        // The hand is a sweep of light that fades behind it, not a line: a line to the outer
+        // ring would strike through the number of the inner one.
+        let swept = reach + knob / 2.0;
         let mut needle = el()
             .key(format!("{key}:hand"))
             .absolute()
@@ -531,13 +547,21 @@ impl<S: 'static> ClockPicker<S> {
             .animate(slip_spring())
             .child(
                 el().absolute()
-                    .left(mid - 1.0)
-                    .top(mid - reach)
-                    .size(2.0, reach)
-                    .fill(c.accent),
+                    .left(mid - swept)
+                    .top(mid - swept)
+                    .size(swept * 2.0, swept * 2.0)
+                    .radius(swept)
+                    .conic_gradient([
+                        (0.0, c.accent.with_alpha(0.0)),
+                        (0.7, c.accent.with_alpha(0.0)),
+                        (1.0, c.accent.with_alpha(if dark { 0.42 } else { 0.30 })),
+                    ])
+                    .animate(slip_spring()),
             )
             .child(
-                el().absolute()
+                el().key(format!("{key}:knob"))
+                    .absolute()
+                    .animate(slip_spring())
                     .left(mid - knob / 2.0)
                     .top(mid - reach - knob / 2.0)
                     .size(knob, knob)

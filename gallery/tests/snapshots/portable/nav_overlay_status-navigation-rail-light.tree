@@ -6,8 +6,8 @@ generic @0,0,1100,900 hov
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,974
    navigation #nav @21,133,230,1720 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -180,10 +180,10 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,348
+  generic #content-scroll @272,60,816,828 sc=0,0,0,248
    generic #content-top @272,60,816,0
-   generic @272,60,816,1176
-    generic #page-navigation-rail @280,68,800,1160
+   generic @272,60,816,1076
+    generic #page-navigation-rail @280,68,800,1060
      generic @280,68,800,92
       heading @280,68,800,34 t="NavigationRail"
       text @280,110,800,22 t="A vertical rail of destinations as rounded tiles with a sliding mark, or a compact 40 px strip of icons."
@@ -191,86 +191,77 @@ generic @0,0,1100,900 hov
        generic @280,140,74.33,20
         text @289,143,56.33,14 t="Navigation"
        text @362.33,142,120.5,16 t="weft_kit::NavigationRail"
-     generic #navigation-rail-basic @280,184,800,546
+     generic #navigation-rail-basic @280,184,800,526
       generic @301,205,758,42
        heading @301,205,758,22 t="Labelled"
-       text @301,229,758,18 t="A vertical rail of destinations, each a rounded tile; the mark of the active one slides to the next."
-      generic @301,259,758,350
-       generic @301,259,758,350
-        generic @301,259,758,320
-         navigation #navigation-rail-app @301,259,68,320 lb="Sections"
-          link #navigation-rail-app:r:inbox @308,266,54,50 lb="Inbox, 3" tab
-           generic @327,274,16,16
-            image @327,274,16,16 deco
-            generic #inbox:badge @337,266,24,24
-             generic @339,268,20,20
-              text #inbox:count:3 @345.5,271,7,14 t="3"
-           text @320.52,294,28.95,14 t="Inbox"
-          link #navigation-rail-app:r:code @308,318,54,50 lb="Code" tab
-           generic @327,326,16,16
-            image @327,326,16,16 deco
-           text @321.01,346,27.97,14 t="Code"
-          link #navigation-rail-app:r:ship @308,370,54,50 lb="Ship" tab
-           generic @308,370,54,50
-           generic @327,378,16,16
-            image @327,378,16,16 deco
-           text @323.18,398,23.63,14 t="Ship"
-          link #navigation-rail-app:r:prefs @308,422,54,50 lb="Prefs" tab
-           generic @327,430,16,16
-            image @327,430,16,16 deco
-           text @321.28,450,27.43,14 t="Prefs"
-         generic @381,259,678,320
-          text @402,280,636,18 t="The ship view"
-        text #navigation-rail-note @301,591,758,18 t="Destination: ship"
-      generic @301,621,758,40
-       generic @301,621,758,18
-        text @301,621,7.31,18 t="•"
-        text @316.31,621,742.69,18 t="Each destination is keyed <key>:r:<id>."
-       generic @301,643,758,18
-        text @301,643,7.31,18 t="•"
-        text @316.31,643,742.69,18 t="A destination is a link: it highlights when pressed and never sinks."
-      generic #navigation-rail-basic:code @301,673,758,36
-       button #navigation-rail-basic:code:header @301,673,758,36 lb="Code" tab
-        image #navigation-rail-basic:code:header:chevron @313,684,14,14 deco
-        text @335,683,712,16 t="Code"
-       generic #navigation-rail-basic:code:wrap @301,709,758,0
-     generic #navigation-rail-compact @280,754,800,474
-      generic @301,775,758,22
-       heading @301,775,758,22 t="Compact, with bottom items"
-      generic @301,809,758,320
-       generic @301,809,758,320
-        navigation #navigation-rail-ide @301,809,40,320 lb="Activity bar"
-         generic @302,813,38,145
-          generic @302,813,38,34
-           generic @302,820,2.5,20
-           link #navigation-rail-ide:r:files @305,814,32,32 lb="Explorer" tab
-            generic @305,814,32,32
-            image @314,823,14,14 deco
-          generic @302,850,38,34
-           link #navigation-rail-ide:r:git @305,851,32,32 lb="Source control, 4" tab
-            image @314,860,14,14 deco
-            generic #git:badge @322,845,20,20
-             generic @324,847,16,16
-              text #git:count:4 @328.67,849,6.66,12 t="4"
-          generic @302,887,38,34
-           link #navigation-rail-ide:r:search @305,888,32,32 lb="Search" tab
-            image @314,897,14,14 deco
-          generic @302,924,38,34
-           link #navigation-rail-ide:r:run @305,925,32,32 lb="Run and debug" tab
-            image @314,934,14,14 deco
-         generic @302,964,38,121
-         generic @302,1091,38,34
-          generic @302,1091,38,34
-           link #navigation-rail-ide:r:prefs @305,1092,32,32 lb="Settings" tab
-            image @314,1101,14,14 deco
-        generic @353,809,706,320
-         text @374,830,664,18 t="The files panel"
-      generic @301,1141,758,18
-       generic @301,1141,758,18
-        text @301,1141,7.31,18 t="•"
-        text @316.31,1141,742.69,18 t="Compact is a 40 px strip of icons; their names are kept for tools."
-      generic #navigation-rail-compact:code @301,1171,758,36
-       button #navigation-rail-compact:code:header @301,1171,758,36 lb="Code" tab
-        image #navigation-rail-compact:code:header:chevron @313,1182,14,14 deco
-        text @335,1181,712,16 t="Code"
-       generic #navigation-rail-compact:code:wrap @301,1207,758,0
+       text @301,229,758,18 t="A vertical rail of destinations, each a square tile; the fill of the active one slides to the next."
+      generic @301,259,758,330
+       generic @301,259,758,330
+        generic @301,259,758,300
+         navigation #navigation-rail-app @301,259,70,300 lb="Sections"
+          link #navigation-rail-app:r:inbox @308,266,56,56 lb="Inbox, 3" tab
+           generic #inbox:badge @343,267,20,20
+            generic @345,269,16,16
+             text #inbox:count:3 @349.82,271,6.36,12 t="3"
+           image @328,277,16,16 deco
+           text @321.52,297,28.95,14 t="Inbox"
+          link #navigation-rail-app:r:code @308,324,56,56 lb="Code" tab
+           image @328,335,16,16 deco
+           text @322.01,355,27.97,14 t="Code"
+          link #navigation-rail-app:r:ship @308,382,56,56 lb="Ship" tab
+           generic @308,382,56,56
+           image @328,393,16,16 deco
+           text @324.18,413,23.63,14 t="Ship"
+          generic @336,440,0,54
+          link #navigation-rail-app:r:prefs @308,496,56,56 lb="Prefs" tab
+           image @328,507,16,16 deco
+           text @322.28,527,27.43,14 t="Prefs"
+         generic @383,259,676,300
+          text @404,280,634,18 t="The ship view"
+        text #navigation-rail-note @301,571,758,18 t="Destination: ship"
+      generic @301,601,758,40
+       generic @301,601,758,18
+        text @301,601,7.31,18 t="•"
+        text @316.31,601,742.69,18 t="Each destination is keyed <key>:r:<id>."
+       generic @301,623,758,18
+        text @301,623,7.31,18 t="•"
+        text @316.31,623,742.69,18 t="A destination is a link: it highlights when pressed and never sinks."
+      generic #navigation-rail-basic:code @301,653,758,36
+       button #navigation-rail-basic:code:header @301,653,758,36 lb="Code" tab
+        image #navigation-rail-basic:code:header:chevron @313,664,14,14 deco
+        text @335,663,712,16 t="Code"
+       generic #navigation-rail-basic:code:wrap @301,689,758,0
+     generic #navigation-rail-compact @280,734,800,394
+      generic @301,755,758,22
+       heading @301,755,758,22 t="Compact, with bottom items"
+      generic @301,789,758,240
+       generic @301,789,758,240
+        navigation #navigation-rail-ide @301,789,40,240 lb="Activity bar"
+         generic @302,793,38,137
+          link #navigation-rail-ide:r:files @305,793,32,32 lb="Explorer" tab
+           generic @305,793,32,32
+           image @314,802,14,14 deco
+          link #navigation-rail-ide:r:git @305,828,32,32 lb="Source control, 4" tab
+           image @314,837,14,14 deco
+           generic #git:badge @320,825,20,20
+            generic @322,827,16,16
+             text #git:count:4 @326.67,829,6.66,12 t="4"
+          link #navigation-rail-ide:r:search @305,863,32,32 lb="Search" tab
+           image @314,872,14,14 deco
+          link #navigation-rail-ide:r:run @305,898,32,32 lb="Run and debug" tab
+           image @314,907,14,14 deco
+         generic @302,936,38,51
+         generic @302,993,38,32
+          link #navigation-rail-ide:r:prefs @305,993,32,32 lb="Settings" tab
+           image @314,1002,14,14 deco
+        generic @353,789,706,240
+         text @374,810,664,18 t="The files panel"
+      generic @301,1041,758,18
+       generic @301,1041,758,18
+        text @301,1041,7.31,18 t="•"
+        text @316.31,1041,742.69,18 t="Compact is a 40 px strip of icons; their names are kept for tools."
+      generic #navigation-rail-compact:code @301,1071,758,36
+       button #navigation-rail-compact:code:header @301,1071,758,36 lb="Code" tab
+        image #navigation-rail-compact:code:header:chevron @313,1082,14,14 deco
+        text @335,1081,712,16 t="Code"
+       generic #navigation-rail-compact:code:wrap @301,1107,758,0

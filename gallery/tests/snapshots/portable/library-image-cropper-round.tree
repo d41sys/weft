@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1246
    navigation #nav @21,133,230,1992 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -196,49 +196,60 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,174,0,174 end
-   generic #content-top @272,-114,816,0
-   generic @272,-114,816,1002
-    generic #page-image-cropper @280,-106,800,986
-     generic @280,-106,800,92
-      heading @280,-106,800,34 t="ImageCropper"
-      text @280,-64,800,22 t="Choose a part of a picture with a frame."
-      generic @280,-34,800,20
-       generic @280,-34,85.5,20
-        text @289,-31,67.5,14 t="Media & files"
-       text @373.5,-32,121.08,16 t="weft_kit::ImageCropper"
-     generic #free @280,10,800,466
-      generic @301,31,758,42
-       heading @301,31,758,22 t="A frame over a picture"
-       text @301,55,758,18 t="Arrows move the frame, Shift sizes it, plus and minus zoom, r turns. The model answers with whole picture pixels."
+  generic #content-scroll @272,60,816,828 sc=0,192,0,192 end
+   generic #content-top @272,-132,816,0
+   generic @272,-132,816,1020
+    generic #page-image-cropper @280,-124,800,1004
+     generic @280,-124,800,92
+      heading @280,-124,800,34 t="ImageCropper"
+      text @280,-82,800,22 t="Choose a part of a picture with a frame."
+      generic @280,-52,800,20
+       generic @280,-52,85.5,20
+        text @289,-49,67.5,14 t="Media & files"
+       text @373.5,-50,121.08,16 t="weft_kit::ImageCropper"
+     generic #free @280,-8,800,484
+      generic @301,13,758,60
+       heading @301,13,758,22 t="A frame over a picture"
+       text @301,37,758,36 t="Drag the frame, its corners or its sides; enlarged, drag the picture round it to move what is under the frame. Arrows move the frame, Shift sizes it, plus and minus zoom, r turns. The model answers with whole picture pixels."
       generic @301,85,758,322
        generic @301,85,758,322
         generic @301,85,758,292
          generic #crop @301,85,280,292
           generic #crop:stage @301,85,280,220
            image #crop:picture @315,108.38,252,173.25
-           image @301,85,280,220 deco trim_end=1 trim_start=0
-           group #crop:frame @344.2,125.7,201.6,138.6 lb="Crop frame" foc tab
-            generic #crop:third-v1 @411.4,126.7,1,138.6
-            generic #crop:third-h1 @345.2,171.9,201.6,1
-            generic #crop:third-v2 @478.6,126.7,1,138.6
-            generic #crop:third-h2 @345.2,218.1,201.6,1
-           generic #crop:n @433,113.7,24,24
-            generic @436,123.7,18,4
-           generic #crop:s @433,252.3,24,24
-            generic @436,262.3,18,4
-           generic #crop:e @533.8,183,24,24
-            generic @543.8,186,4,18
-           generic #crop:w @332.2,183,24,24
-            generic @342.2,186,4,18
-           generic #crop:nw @332.2,113.7,24,24
-            generic @339.2,120.7,10,10
-           generic #crop:ne @533.8,113.7,24,24
-            generic @540.8,120.7,10,10
-           generic #crop:sw @332.2,252.3,24,24
-            generic @339.2,259.3,10,10
-           generic #crop:se @533.8,252.3,24,24
-            generic @540.8,259.3,10,10
+           generic #crop:dim-top @315,108,252,18
+           generic #crop:dim-bottom @315,264,252,18
+           generic #crop:dim-start @315,126,29,138
+           generic #crop:dim-end @546,126,21,138
+           group #crop:frame @344,126,202,138 lb="Crop frame" foc tab
+            generic #crop:third-v1 @410.83,127,1,138
+            generic #crop:third-h1 @345,171.5,202,1
+            generic #crop:third-v2 @478.17,127,1,138
+            generic #crop:third-h2 @345,217.5,202,1
+           generic #crop:n @433,114,24,24
+            image @433,114,24,24 deco trim_end=1 trim_start=0
+            image @433,114,24,24 deco trim_end=1 trim_start=0
+           generic #crop:s @433,252,24,24
+            image @433,252,24,24 deco trim_end=1 trim_start=0
+            image @433,252,24,24 deco trim_end=1 trim_start=0
+           generic #crop:e @534,183,24,24
+            image @534,183,24,24 deco trim_end=1 trim_start=0
+            image @534,183,24,24 deco trim_end=1 trim_start=0
+           generic #crop:w @332,183,24,24
+            image @332,183,24,24 deco trim_end=1 trim_start=0
+            image @332,183,24,24 deco trim_end=1 trim_start=0
+           generic #crop:nw @332,114,24,24
+            image @332,114,24,24 deco trim_end=1 trim_start=0
+            image @332,114,24,24 deco trim_end=1 trim_start=0
+           generic #crop:ne @534,114,24,24
+            image @534,114,24,24 deco trim_end=1 trim_start=0
+            image @534,114,24,24 deco trim_end=1 trim_start=0
+           generic #crop:sw @332,252,24,24
+            image @332,252,24,24 deco trim_end=1 trim_start=0
+            image @332,252,24,24 deco trim_end=1 trim_start=0
+           generic #crop:se @534,252,24,24
+            image @534,252,24,24 deco trim_end=1 trim_start=0
+            image @534,252,24,24 deco trim_end=1 trim_start=0
           generic @301,313,280,28
            generic @301,313,185.06,28
             generic @301,313,185.06,28
@@ -250,16 +261,16 @@ generic @0,0,1100,900
             image @501.06,320,14,14 deco
            button #crop:reset @530.06,313,50.94,28 lb="Reset" tab
             text @538.06,319,34.94,16 t="Reset"
-          radiogroup #crop:shape @301,349,232.98,28 lb="Shape"
-           radio #crop:shape:0 @305,353,53.59,20 lb="Free" ck tab
-            generic #crop:shape:pill:0 @305,353,53.59,20
-            text @318,355,27.59,16 t="Free"
-           radio #crop:shape:1 @359.59,353,70.05,20 lb="Square" ck=false tab
-            text @372.59,355,44.05,16 t="Square"
-           radio #crop:shape:2 @430.65,353,46.62,20 lb="4:3" ck=false tab
-            text @443.65,355,20.62,16 t="4:3"
-           radio #crop:shape:3 @478.27,353,51.71,20 lb="16:9" ck=false tab
-            text @491.27,355,25.71,16 t="16:9"
+          radiogroup #crop:shape @301,349,232.77,28 lb="Shape"
+           radio #crop:shape:0 @305,353,53.38,20 lb="Free" ck tab
+            generic #crop:shape:pill:0 @305,353,53.38,20
+            text @318,355,27.38,16 t="Free"
+           radio #crop:shape:1 @359.38,353,70.05,20 lb="Square" ck=false tab
+            text @372.38,355,44.05,16 t="Square"
+           radio #crop:shape:2 @430.43,353,46.62,20 lb="4:3" ck=false tab
+            text @443.43,355,20.62,16 t="4:3"
+           radio #crop:shape:3 @478.05,353,51.71,20 lb="16:9" ck=false tab
+            text @491.05,355,25.71,16 t="16:9"
          generic @597,85,140,120.25
           image @597,85,140,96.25 lb="The cut part"
           text @637.5,189.25,59,16 t="crop_pixels"
@@ -277,20 +288,28 @@ generic @0,0,1100,900
         generic #crop-round @301,555,280,256
          generic #crop-round:stage @301,555,280,220
           image #crop-round:picture @315,578.38,252,173.25
-          image @301,555,280,220 deco trim_end=1 trim_start=0
-          group #crop-round:frame @371.7,595.7,138.6,138.6 lb="Crop frame" tab
-           generic #crop-round:third-v1 @417.9,600.66,1,130.67
-           generic #crop-round:third-h1 @376.66,641.9,130.67,1
-           generic #crop-round:third-v2 @464.1,600.66,1,130.67
-           generic #crop-round:third-h2 @376.66,688.1,130.67,1
-          generic #crop-round:n @429,583.7,24,24
-           generic @432,593.7,18,4
-          generic #crop-round:s @429,722.3,24,24
-           generic @432,732.3,18,4
-          generic #crop-round:e @498.3,653,24,24
-           generic @508.3,656,4,18
-          generic #crop-round:w @359.7,653,24,24
-           generic @369.7,656,4,18
+          generic #crop-round:dim-top @315,578,252,18
+          generic #crop-round:dim-bottom @315,734,252,18
+          generic #crop-round:dim-start @315,596,57,138
+          generic #crop-round:dim-end @510,596,57,138
+          image #crop-round:dim-corners @372,596,138,138 deco trim_end=1 trim_start=0
+          group #crop-round:frame @372,596,138,138 lb="Crop frame" tab
+           generic #crop-round:third-v1 @417.5,600.95,1,130.11
+           generic #crop-round:third-h1 @376.95,641.5,130.11,1
+           generic #crop-round:third-v2 @463.5,600.95,1,130.11
+           generic #crop-round:third-h2 @376.95,687.5,130.11,1
+          generic #crop-round:n @429,584,24,24
+           image @429,584,24,24 deco trim_end=1 trim_start=0
+           image @429,584,24,24 deco trim_end=1 trim_start=0
+          generic #crop-round:s @429,722,24,24
+           image @429,722,24,24 deco trim_end=1 trim_start=0
+           image @429,722,24,24 deco trim_end=1 trim_start=0
+          generic #crop-round:e @498,653,24,24
+           image @498,653,24,24 deco trim_end=1 trim_start=0
+           image @498,653,24,24 deco trim_end=1 trim_start=0
+          generic #crop-round:w @360,653,24,24
+           image @360,653,24,24 deco trim_end=1 trim_start=0
+           image @360,653,24,24 deco trim_end=1 trim_start=0
          generic @301,783,280,28
           generic @301,783,185.06,28
            generic @301,783,185.06,28

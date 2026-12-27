@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1042
    navigation #nav @21,133,230,1788 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -238,8 +238,8 @@ generic @0,0,1100,900
        generic @301,565,758,66
         generic #quarter-picker-popup @301,565,260,36
          button #quarter-picker-popup:trigger @301,565,260,36 lb="Quarter" tab
-          text @313,575.5,215,15 t="Choose a quarter"
-          image @536,576.5,13,13 deco
+          text @310,575.5,221,15 t="Choose a quarter"
+          image @539,576.5,13,13 deco
         text #quarter-picker-popup-readout @301,613,91.58,18 t="Nothing picked"
       generic #quarter-picker-popup-card:code @301,643,758,36
        button #quarter-picker-popup-card:code:header @301,643,758,36 lb="Code" tab

@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,906
    navigation #nav @21,133,230,1652 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -226,7 +226,7 @@ generic @0,0,1100,900
         radiogroup #grid-width @301,533,758,32 lb="Width of the grid"
          radio #grid-width:0 @305,537,249.33,24 lb="640 px" ck tab
           generic #grid-width:pill:0 @305,537,249.33,24
-          text @407.57,541,44.19,16 t="640 px"
+          text @407.93,541,43.46,16 t="640 px"
          radio #grid-width:1 @555.33,537,249.33,24 lb="420 px" ck=false tab
           text @658.5,541,43,16 t="420 px"
          radio #grid-width:2 @805.67,537,249.33,24 lb="260 px" ck=false tab

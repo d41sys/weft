@@ -10,8 +10,8 @@ use weft_kit::{
 };
 
 use super::staged;
-use crate::App;
 use crate::doc::{DocPage, Example, readout};
+use crate::{App, GRADIENTS};
 
 /// The models of the Theming pages.
 #[derive(Default)]
@@ -175,18 +175,21 @@ pub fn style_panel(s: &App, cx: &Cx) -> El<App> {
                 StylePanel::new("style-panel-demo", "Style", &s.style, |s: &mut App| {
                     &mut s.style
                 })
+                .gradient_labels("Gradient", GRADIENTS)
                 .on_change(App::keep_style)
                 .build(cx),
             )
             .description(
-                "Scheme, accent, greys, corners, scaling, transitions, solid style and lines.",
+                "Scheme, accent, gradient, greys, corners, scaling, transitions, solid style and lines.",
             )
             .code(
                 r#"StylePanel::new("style", "Style", &s.style, |s: &mut App| &mut s.style)
+    .gradient_labels("Gradient", GradientColor::ALL.map(|g| s.words.gradient(g)))
     .build(cx)"#,
             )
             .note("A change is written to the StyleSettings and the window gets the new themes at once.")
             .note("on_change runs after each change: write the settings (to_string) to a file, and start with StyleSettings::read and install.")
+            .note("gradient_labels adds the gradients: they turn every fill of the accent and of the tones into one, charts and tints with them: Theme::with_gradient does it for an app without the panel.")
             .note("StyleWords gives it the app's words; base gives it the app's own themes."),
         )
         .build(s, cx)
@@ -253,6 +256,7 @@ pub fn overlays(s: &App, cx: &Cx) -> Vec<El<App>> {
     let panel = StylePanel::new("style-overlay-panel", "Style", &s.style, |s: &mut App| {
         &mut s.style
     })
+    .gradient_labels("Gradient", GRADIENTS)
     .on_change(App::keep_style);
     StyleOverlay::new("style-overlay-sheet", "Style", panel)
         .edge(edge)

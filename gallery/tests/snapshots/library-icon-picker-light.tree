@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,2128
    navigation #nav @21,133,230,2874 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -279,110 +279,114 @@ generic @0,0,1100,900
         image #icon-picker-grid:code:header:chevron @313,328,14,14 deco
         text @335,327,712,16 t="Code"
        generic #icon-picker-grid:code:wrap @301,353,758,0
- dialog #icons:popup @301,279,294,290 lb="Project icon" ovl side="bottom"
-  generic @305,283,286,282
-   generic @305,283,286,37
-    generic #icons:search-box @305,283,286,32
-     generic #icons:search-icon @309,287,24,24
-      image @314,292,14,14 deco
-     textbox #icons:search @335,287,252,24 lb="Search icons" v="" ph="Search" tab sc=0,0,0,0 end
-    generic @305,319,286,1
-   radiogroup #icons:categories @305,328,286,30 lb="Project icon"
-    radio #icons:categories:all @305,328,41.79,30 lb="All" ck tab
-     generic #icons:categories:all:fill @306,329,39.79,28
-     text @318,335,15.79,16 t="All"
-    radio #icons:categories:0 @350.79,328,68.02,30 lb="Nature" ck=false
-     text @363.79,335,42.02,16 t="Nature"
-    radio #icons:categories:1 @422.8,328,68.34,30 lb="People" ck=false
-     text @435.8,335,42.34,16 t="People"
-    radio #icons:categories:2 @495.15,328,58.87,30 lb="Tools" ck=false
-     text @508.15,335,32.87,16 t="Tools"
-   generic #icons:grid-box @305,366,286,178
-    listbox #icons:grid @305,366,286,178 lb="Project icon" sc=0,0,0,0 end
-     generic @305,366,286,34
-      option #icons:icon:rocket @305,366,34,34 lb="rocket" tip="rocket"
-       image @313,374,18,18 deco
-      option #icons:icon:compass @341,366,34,34 lb="compass" tip="compass"
-       image @349,374,18,18 deco
-      option #icons:icon:globe @377,366,34,34 lb="globe" tip="globe"
-       image @385,374,18,18 deco
-      option #icons:icon:leaf @413,366,34,34 lb="leaf" tip="leaf"
-       image @421,374,18,18 deco
-      option #icons:icon:sprout @449,366,34,34 lb="sprout" tip="sprout"
-       image @457,374,18,18 deco
-      option #icons:icon:sun @485,366,34,34 lb="sun" tip="sun"
-       image @493,374,18,18 deco
-      option #icons:icon:moon @521,366,34,34 lb="moon" tip="moon"
-       image @529,374,18,18 deco
-      option #icons:icon:zap @557,366,34,34 lb="zap" tip="zap"
-       image @565,374,18,18 deco
-     generic @305,402,286,34
-      option #icons:icon:heart @305,402,34,34 lb="heart" tip="heart"
-       image @313,410,18,18 deco
-      option #icons:icon:star @341,402,34,34 lb="star" foc tab tip="star"
-       image @349,410,18,18 deco
-      option #icons:icon:home @377,402,34,34 lb="home" tip="home"
-       image @385,410,18,18 deco
-      option #icons:icon:bell @413,402,34,34 lb="bell" tip="bell"
-       image @421,410,18,18 deco
-      option #icons:icon:mail @449,402,34,34 lb="mail" tip="mail"
-       image @457,410,18,18 deco
-      option #icons:icon:inbox @485,402,34,34 lb="inbox" tip="inbox"
-       image @493,410,18,18 deco
-      option #icons:icon:send @521,402,34,34 lb="send" tip="send"
-       image @529,410,18,18 deco
-      option #icons:icon:users @557,402,34,34 lb="users" tip="users"
-       image @565,410,18,18 deco
-     generic @305,438,286,34
-      option #icons:icon:user @305,438,34,34 lb="user" tip="user"
-       image @313,446,18,18 deco
-      option #icons:icon:smile @341,438,34,34 lb="smile" tip="smile"
-       image @349,446,18,18 deco
-      option #icons:icon:microphone @377,438,34,34 lb="microphone" tip="microphone"
-       image @385,446,18,18 deco
-      option #icons:icon:camera @413,438,34,34 lb="camera" tip="camera"
-       image @421,446,18,18 deco
-      option #icons:icon:music @449,438,34,34 lb="music" tip="music"
-       image @457,446,18,18 deco
-      option #icons:icon:book-open @485,438,34,34 lb="book open" tip="book open"
-       image @493,446,18,18 deco
-      option #icons:icon:calendar @521,438,34,34 lb="calendar" tip="calendar"
-       image @529,446,18,18 deco
-      option #icons:icon:clock @557,438,34,34 lb="clock" tip="clock"
-       image @565,446,18,18 deco
-     generic @305,474,286,34
-      option #icons:icon:database @305,474,34,34 lb="database" tip="database"
-       image @313,482,18,18 deco
-      option #icons:icon:code-xml @341,474,34,34 lb="code xml" tip="code xml"
-       image @349,482,18,18 deco
-      option #icons:icon:square-terminal @377,474,34,34 lb="square terminal" tip="square terminal"
-       image @385,482,18,18 deco
-      option #icons:icon:git-branch @413,474,34,34 lb="git branch" tip="git branch"
-       image @421,482,18,18 deco
-      option #icons:icon:git-merge @449,474,34,34 lb="git merge" tip="git merge"
-       image @457,482,18,18 deco
-      option #icons:icon:bug @485,474,34,34 lb="bug" tip="bug"
-       image @493,482,18,18 deco
-      option #icons:icon:wrench @521,474,34,34 lb="wrench" tip="wrench"
-       image @529,482,18,18 deco
-      option #icons:icon:shield @557,474,34,34 lb="shield" tip="shield"
-       image @565,482,18,18 deco
-     generic @305,510,286,34
-      option #icons:icon:key-round @305,510,34,34 lb="key round" tip="key round"
-       image @313,518,18,18 deco
-      option #icons:icon:blocks @341,510,34,34 lb="blocks" tip="blocks"
-       image @349,518,18,18 deco
-      option #icons:icon:bot @377,510,34,34 lb="bot" tip="bot"
-       image @385,518,18,18 deco
-      option #icons:icon:brain @413,510,34,34 lb="brain" tip="brain"
-       image @421,518,18,18 deco
-      option #icons:icon:flask-conical @449,510,34,34 lb="flask conical" tip="flask conical"
-       image @457,518,18,18 deco
-      option #icons:icon:chart-line @485,510,34,34 lb="chart line" tip="chart line"
-       image @493,518,18,18 deco
-      option #icons:icon:folder @521,510,34,34 lb="folder" tip="folder"
-       image @529,518,18,18 deco
-      option #icons:icon:settings @557,510,34,34 lb="settings" tip="settings"
-       image @565,518,18,18 deco
-   generic @305,552,286,13
-    text #icons:name @313,552,20.22,13 t="star"
+ dialog #icons:popup @301,279,304,304 lb="Project icon" ovl side="bottom"
+  generic @302,280,302,302
+   generic @302,280,302,39
+    generic @302,280,302,38
+     generic #icons:search-box @305,283,296,32
+      generic #icons:search-icon @309,287,24,24
+       image @314,292,14,14 deco
+      textbox #icons:search @335,287,262,24 lb="Search icons" v="" ph="Search" tab sc=0,0,0,0 end
+    generic @302,318,302,1
+   generic @302,319,302,232
+    radiogroup #icons:categories @310,327,286,30 lb="Project icon"
+     radio #icons:categories:all @310,327,41.79,30 lb="All" ck tab
+      generic #icons:categories:all:fill @310,327,41.79,30
+      text @323,334,15.79,16 t="All"
+     radio #icons:categories:0 @355.79,327,68.02,30 lb="Nature" ck=false
+      text @368.79,334,42.02,16 t="Nature"
+     radio #icons:categories:1 @427.8,327,68.34,30 lb="People" ck=false
+      text @440.8,334,42.34,16 t="People"
+     radio #icons:categories:2 @500.15,327,58.87,30 lb="Tools" ck=false
+      text @513.15,334,32.87,16 t="Tools"
+    generic #icons:grid-box @310,365,286,178
+     listbox #icons:grid @310,365,286,178 lb="Project icon" sc=0,0,0,0 end
+      generic @310,365,286,34
+       option #icons:icon:rocket @310,365,34,34 lb="rocket" tip="rocket"
+        image @318,373,18,18 deco
+       option #icons:icon:compass @346,365,34,34 lb="compass" tip="compass"
+        image @354,373,18,18 deco
+       option #icons:icon:globe @382,365,34,34 lb="globe" tip="globe"
+        image @390,373,18,18 deco
+       option #icons:icon:leaf @418,365,34,34 lb="leaf" tip="leaf"
+        image @426,373,18,18 deco
+       option #icons:icon:sprout @454,365,34,34 lb="sprout" tip="sprout"
+        image @462,373,18,18 deco
+       option #icons:icon:sun @490,365,34,34 lb="sun" tip="sun"
+        image @498,373,18,18 deco
+       option #icons:icon:moon @526,365,34,34 lb="moon" tip="moon"
+        image @534,373,18,18 deco
+       option #icons:icon:zap @562,365,34,34 lb="zap" tip="zap"
+        image @570,373,18,18 deco
+      generic @310,401,286,34
+       option #icons:icon:heart @310,401,34,34 lb="heart" tip="heart"
+        image @318,409,18,18 deco
+       option #icons:icon:star @346,401,34,34 lb="star" foc tab tip="star"
+        image @354,409,18,18 deco
+       option #icons:icon:home @382,401,34,34 lb="home" tip="home"
+        image @390,409,18,18 deco
+       option #icons:icon:bell @418,401,34,34 lb="bell" tip="bell"
+        image @426,409,18,18 deco
+       option #icons:icon:mail @454,401,34,34 lb="mail" tip="mail"
+        image @462,409,18,18 deco
+       option #icons:icon:inbox @490,401,34,34 lb="inbox" tip="inbox"
+        image @498,409,18,18 deco
+       option #icons:icon:send @526,401,34,34 lb="send" tip="send"
+        image @534,409,18,18 deco
+       option #icons:icon:users @562,401,34,34 lb="users" tip="users"
+        image @570,409,18,18 deco
+      generic @310,437,286,34
+       option #icons:icon:user @310,437,34,34 lb="user" tip="user"
+        image @318,445,18,18 deco
+       option #icons:icon:smile @346,437,34,34 lb="smile" tip="smile"
+        image @354,445,18,18 deco
+       option #icons:icon:microphone @382,437,34,34 lb="microphone" tip="microphone"
+        image @390,445,18,18 deco
+       option #icons:icon:camera @418,437,34,34 lb="camera" tip="camera"
+        image @426,445,18,18 deco
+       option #icons:icon:music @454,437,34,34 lb="music" tip="music"
+        image @462,445,18,18 deco
+       option #icons:icon:book-open @490,437,34,34 lb="book open" tip="book open"
+        image @498,445,18,18 deco
+       option #icons:icon:calendar @526,437,34,34 lb="calendar" tip="calendar"
+        image @534,445,18,18 deco
+       option #icons:icon:clock @562,437,34,34 lb="clock" tip="clock"
+        image @570,445,18,18 deco
+      generic @310,473,286,34
+       option #icons:icon:database @310,473,34,34 lb="database" tip="database"
+        image @318,481,18,18 deco
+       option #icons:icon:code-xml @346,473,34,34 lb="code xml" tip="code xml"
+        image @354,481,18,18 deco
+       option #icons:icon:square-terminal @382,473,34,34 lb="square terminal" tip="square terminal"
+        image @390,481,18,18 deco
+       option #icons:icon:git-branch @418,473,34,34 lb="git branch" tip="git branch"
+        image @426,481,18,18 deco
+       option #icons:icon:git-merge @454,473,34,34 lb="git merge" tip="git merge"
+        image @462,481,18,18 deco
+       option #icons:icon:bug @490,473,34,34 lb="bug" tip="bug"
+        image @498,481,18,18 deco
+       option #icons:icon:wrench @526,473,34,34 lb="wrench" tip="wrench"
+        image @534,481,18,18 deco
+       option #icons:icon:shield @562,473,34,34 lb="shield" tip="shield"
+        image @570,481,18,18 deco
+      generic @310,509,286,34
+       option #icons:icon:key-round @310,509,34,34 lb="key round" tip="key round"
+        image @318,517,18,18 deco
+       option #icons:icon:blocks @346,509,34,34 lb="blocks" tip="blocks"
+        image @354,517,18,18 deco
+       option #icons:icon:bot @382,509,34,34 lb="bot" tip="bot"
+        image @390,517,18,18 deco
+       option #icons:icon:brain @418,509,34,34 lb="brain" tip="brain"
+        image @426,517,18,18 deco
+       option #icons:icon:flask-conical @454,509,34,34 lb="flask conical" tip="flask conical"
+        image @462,517,18,18 deco
+       option #icons:icon:chart-line @490,509,34,34 lb="chart line" tip="chart line"
+        image @498,517,18,18 deco
+       option #icons:icon:folder @526,509,34,34 lb="folder" tip="folder"
+        image @534,517,18,18 deco
+       option #icons:icon:settings @562,509,34,34 lb="settings" tip="settings"
+        image @570,517,18,18 deco
+   generic @302,551,302,1
+   generic @302,552,302,30
+    image @318,560,14,14 deco
+    text #icons:name @340,560.5,20.22,13 t="star"

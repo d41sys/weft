@@ -178,15 +178,18 @@ fn a_spinner_under_reduced_motion_asks_for_no_frame_in_any_style() {
     fn spinners(_: &(), cx: &Cx) -> El<()> {
         use SpinnerVariant::*;
         col().children(
-            [Ring, Dots, Arc, Bars, Grid, Orbit, Thinking, Shimmer]
-                .into_iter()
-                .enumerate()
-                .map(|(i, v)| {
-                    Spinner::new(format!("s{i}"), "Loading")
-                        .variant(v)
-                        .size(24.0)
-                        .build(cx)
-                }),
+            [
+                Ring, Dots, Arc, Bars, Grid, Orbit, Thinking, Shimmer, Gyro, Globe, Cube, Coin,
+                Layers, Planet,
+            ]
+            .into_iter()
+            .enumerate()
+            .map(|(i, v)| {
+                Spinner::new(format!("s{i}"), "Loading")
+                    .variant(v)
+                    .size(24.0)
+                    .build(cx)
+            }),
         )
     }
     let mut rt = Runtime::new((), spinners, (300.0, 600.0), 1.0, false);

@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,736
    navigation #nav @21,133,230,1482 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -212,7 +212,7 @@ generic @0,0,1100,900
            text @324.64,365,43.33,16 t="Letters"
           radio #reveal-unit:1 @388.6,359,82.6,28 lb="Words" ck tab
            generic #reveal-unit:pill:1 @388.6,359,82.6,28
-           text @409.57,365,40.65,16 t="Words"
+           text @409.87,365,40.05,16 t="Words"
           radio #reveal-unit:2 @472.2,359,82.6,28 lb="Lines" ck=false tab
            text @496.96,365,33.08,16 t="Lines"
          button #reveal-play @570.8,355,97.65,36 lb="Play again" tab

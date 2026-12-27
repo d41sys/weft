@@ -2,15 +2,17 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, row, text, text_field};
+use weft::{
+    Act, Align, Builtin, Color, Cx, El, Key, KeyEvent, Role, col, el, row, text, text_field,
+};
 
-use super::{nothing, popup, search_box, trigger, trigger_key, trigger_words};
+use super::{nothing, popup, search_head, trigger, trigger_key, trigger_words};
 use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
 use crate::look::{
     Handler, Travel, eased_height, eased_width, hover, reveal_slip, scaled, switch_in,
 };
-use crate::option_row::OptionRow;
+use crate::option_row::{OptionRow, menu_inset};
 
 /// How wide one level is, px at the default text size.
 const LEVEL_W: f32 = 184.0;
@@ -26,6 +28,8 @@ pub struct CascadeNode {
     pub id: String,
     /// Its words.
     pub label: String,
+    /// A picture before them.
+    pub icon: Option<Builtin>,
     /// Shown but not to be chosen or opened.
     pub disabled: bool,
     /// The next level under it; none for a choice itself.
@@ -38,9 +42,16 @@ impl CascadeNode {
         CascadeNode {
             id: id.into(),
             label: label.into(),
+            icon: None,
             disabled: false,
             children: Vec::new(),
         }
+    }
+
+    /// A picture before its words.
+    pub fn icon(mut self, glyph: Builtin) -> Self {
+        self.icon = Some(glyph);
+        self
     }
 
     /// The level under it.
@@ -467,12 +478,15 @@ impl<S: 'static> Cascader<S> {
 
         let level_w = scaled(t, LEVEL_W);
         let height = scaled(t, 248.0);
+        // Each level brings its own inset, the menu's on all four sides, and the lines between
+        // them run from the search to the bottom of the popup.
+        let inset = menu_inset(t);
+        let column_w = level_w + 2.0 * inset;
         // The popup is at least two levels wide, a choice at the first level included, and a
         // search is as wide as the levels it is over, so walking and typing do not make it jump.
-        let step = level_w + 2.0 * t.spacing.s1 + 1.0;
         let under = usize::from(!level(&nodes, &cursor).is_empty());
-        let columns_n = cursor.len() + under;
-        let width = level_w + step * (columns_n.max(2) - 1) as f32;
+        let columns_n = (cursor.len() + under).max(2) as f32;
+        let width = column_w * columns_n + columns_n - 1.0;
         let body = if searching {
             let mut list = col()
                 .key(list_key)
@@ -480,6 +494,7 @@ impl<S: 'static> Cascader<S> {
                 .label(self.labels.name.clone())
                 .w_full()
                 .max_h(height)
+                .pad(inset)
                 .scroll_y()
                 .hover_group();
             if hits.is_empty() {
@@ -518,11 +533,7 @@ impl<S: 'static> Cascader<S> {
                 shown = vec![depth - 1];
             }
             let value = places(&nodes, &self.value);
-            let mut columns = row()
-                .key(list_key)
-                .w_full()
-                .align(Align::Stretch)
-                .gap(t.spacing.s1);
+            let mut columns = row().key(list_key).w_full().align(Align::Stretch);
             for (n, &d) in shown.iter().enumerate() {
                 let up = &cursor[..d];
                 if n > 0 {
@@ -537,6 +548,7 @@ impl<S: 'static> Cascader<S> {
                     .label(name)
                     .w_full()
                     .max_h(height)
+                    .pad(inset)
                     .scroll_y()
                     .hover_group();
                 for (i, node) in level(&nodes, up).iter().enumerate() {
@@ -546,14 +558,17 @@ impl<S: 'static> Cascader<S> {
                     let walked = d + 1 < depth && cursor[d] == i;
                     let chosen = value.starts_with(&path);
                     let branch = !node.children.is_empty();
-                    let option = OptionRow::new(row_key(&path), node.label.clone())
+                    let mut option = OptionRow::new(row_key(&path), node.label.clone())
                         .in_menu(true)
-                        .check(chosen && !branch)
+                        .end_check(chosen && !branch)
                         .submenu(branch)
                         .chosen(chosen)
                         .selected(chosen)
                         .disabled(node.disabled)
                         .highlighted(lit);
+                    if let Some(g) = node.icon {
+                        option = option.icon(g);
+                    }
                     let (choose, to) = (Rc::clone(&choose), path);
                     let into = first(&node.children);
                     let field = format!("{key}:search");
@@ -571,14 +586,16 @@ impl<S: 'static> Cascader<S> {
                         })
                         .build(cx);
                     if walked {
-                        item = item.fill(hover(t));
+                        // The way here, quieter than where the keys are; it gives its light up
+                        // to the row the pointer is on, as every row does.
+                        item = item.fill(hover(t)).yield_fill(Color::TRANSPARENT);
                     }
                     list = list.child(item);
                 }
                 let mut column = if narrow {
                     col().w_full()
                 } else {
-                    col().w(level_w).shrink(0.0)
+                    col().w(column_w).shrink(0.0)
                 };
                 if narrow && d > 0 {
                     let up_one = up.to_vec();
@@ -587,7 +604,7 @@ impl<S: 'static> Cascader<S> {
                         row()
                             .align(Align::Center)
                             .gap(t.spacing.s2)
-                            .pad_xy(0.0, t.spacing.s1)
+                            .pad(inset)
                             .child(
                                 IconButton::new(
                                     format!("{key}:back"),
@@ -636,17 +653,18 @@ impl<S: 'static> Cascader<S> {
         };
         let body = eased_height(col().key(format!("{key}:body")).w_full().child(body));
 
-        let search = search_box(cx, key, field);
+        let search = search_head(cx, key, field);
         let popup = popup(cx, key, trigger_key(key), &self.labels.name, move |s| {
             get(s).close()
         })
-        .initial_focus(format!("{key}:search"));
+        .initial_focus(format!("{key}:search"))
+        .pad(0.0);
         let (popup, body) = if narrow {
             (popup.match_anchor_width(), body)
         } else {
             // The search above goes with the levels on every frame of their way to a new width.
             (popup, eased_width(body.w(width)))
         };
-        popup.child(col().gap(t.spacing.s1).child(search).child(body))
+        popup.child(col().child(search).child(body))
     }
 }

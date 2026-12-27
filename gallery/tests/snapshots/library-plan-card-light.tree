@@ -6,8 +6,8 @@ generic @0,0,1100,900 hov
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1720
    navigation #nav @21,133,230,2466 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -245,7 +245,7 @@ generic @0,0,1100,900 hov
         radiogroup #plan-cycle @592.9,259,174.2,36 lb="Billing period"
          radio #plan-cycle:0 @596.9,263,82.6,28 lb="Monthly" ck tab
           generic #plan-cycle:pill:0 @596.9,263,82.6,28
-          text @612.58,269,51.24,16 t="Monthly"
+          text @613.09,269,50.22,16 t="Monthly"
          radio #plan-cycle:1 @680.5,263,82.6,28 lb="Yearly" ck=false tab
           text @702.74,269,38.11,16 t="Yearly"
         generic @301,311,758,305 hov

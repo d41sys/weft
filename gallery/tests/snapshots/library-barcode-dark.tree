@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1246
    navigation #nav @21,133,230,1992 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -214,7 +214,7 @@ generic @0,0,1100,900
       generic @301,259,758,144
        generic @301,259,758,144
         generic #barcode-value @301,259,320,36
-         textbox #barcode-value:input @313,260,296,34 lb="Article number" v="400638133393" ph="" sel=[12,12] caret=12 tab sc=0,0,0,0 end
+         textbox #barcode-value:input @310,260,302,34 lb="Article number" v="400638133393" ph="" sel=[12,12] caret=12 tab sc=0,0,0,0 end
         image #bar-live @301,307,226,96 lb="Article barcode"
          image #bar-live:bars @323,311,190,74 deco trim_end=1 trim_start=0
          text #bar-live:text:0 @289,379,44,20 t="4"

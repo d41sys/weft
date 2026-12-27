@@ -6,8 +6,8 @@ generic @0,0,1100,900 hov
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1450
    navigation #nav @21,133,230,2196 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -237,7 +237,7 @@ generic @0,0,1100,900 hov
            text @376.13,318,69.98,16 t="Ask always"
           radio #autonomy-lvl-1 @501.25,312,178.25,28 lb="Safe edits" ck tab
            generic #autonomy-group:pill:1 @501.25,312,178.25,28
-           text @559.15,318,62.45,16 t="Safe edits"
+           text @559.51,318,61.72,16 t="Safe edits"
           radio #autonomy-lvl-2 @680.5,312,178.25,28 lb="Supervised" ck=false tab
            text @734.35,318,70.54,16 t="Supervised"
           radio #autonomy-lvl-3 @859.75,312,178.25,28 lb="Autonomous" ck=false tab

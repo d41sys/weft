@@ -9,6 +9,7 @@ use weft::{
 
 use super::fit;
 use crate::color_picker::Hsv;
+use crate::look::ExactFill;
 use crate::look::{
     Handler, Press, Pressing, drawn_check, held, hover, ink_on_fill, pressable, quick, scaled,
 };
@@ -156,7 +157,7 @@ impl<S: 'static> ColorScale<S> {
                     10 => [0.0, t.radii.medium, t.radii.medium, 0.0],
                     _ => [0.0; 4],
                 })
-                .fill(color)
+                .exact_fill(color)
                 .child(line(STEPS[i].to_owned()).weight(t.text.weight.semibold))
                 .child(mark.grow(1.0))
                 .child(line(ratio));
@@ -298,7 +299,7 @@ impl<S: 'static> PalettePicker<S> {
                 .children(
                     p.colors
                         .iter()
-                        .map(|&color| el().grow(1.0).w(0.0).h_full().fill(color)),
+                        .map(|&color| el().grow(1.0).w(0.0).h_full().exact_fill(color)),
                 );
             let tick = el().size(14.0, 14.0).child(if on {
                 drawn_check(t, format!("{owner}:check{i}"), 14.0, c.accent)
@@ -456,7 +457,7 @@ impl<S: 'static> SwatchGrid<S> {
                 .shrink(0.0)
                 .center()
                 .radius(t.radii.small)
-                .fill(swatch.color)
+                .exact_fill(swatch.color)
                 .border(1.0, c.text_strong.with_alpha(0.12))
                 .press(t, Press::Compact)
                 .child(if on {

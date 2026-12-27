@@ -6,8 +6,8 @@ generic @0,0,1100,900 hov
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,4568
    navigation #nav @21,133,230,5314 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -455,8 +455,8 @@ generic @0,0,1100,900 hov
               generic @314,306,16,16
                image @316,308,12,12 deco
              generic @336,310,8,8
-             text @350,307,69.87,14 t="frame.render"
-             text @425.87,307,22.51,14 t="weft"
+             text @350,307,67.77,14 t="frame.render"
+             text @423.77,307,22.51,14 t="weft"
             generic @542,299,432,30
              generic @542,299,0,30
              generic #trace-waterfall-demo:bar:req @542,309,432,10
@@ -537,8 +537,8 @@ generic @0,0,1100,900 hov
                  generic @328,486,16,16
                   image @330,488,12,12 deco
                 generic @350,490,8,8
-                text @364,487,70.65,14 t="metal.encode"
-                text @440.65,487,19.99,14 t="gpu"
+                text @364,487,72.76,14 t="metal.encode"
+                text @442.76,487,19.99,14 t="gpu"
                generic @542,479,432,30
                 generic @542,479,269.87,30
                 generic #trace-waterfall-demo:bar:metal @811.87,487,142.33,14

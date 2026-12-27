@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,2264
    navigation #nav @21,133,230,3010 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -278,7 +278,7 @@ generic @0,0,1100,900
          radiogroup #calendar-schedule-view @301,277,135,36 lb="View"
           radio #calendar-schedule-view:0 @305,281,63,28 lb="Week" ck tab
            generic #calendar-schedule-view:pill:0 @305,281,63,28
-           text @319.11,287,34.78,16 t="Week"
+           text @319.37,287,34.26,16 t="Week"
           radio #calendar-schedule-view:1 @369,281,63,28 lb="Day" ck=false tab
            text @388.63,287,23.73,16 t="Day"
          radiogroup #calendar-schedule-density @444,277,281.2,36 lb="Hour density"
@@ -286,7 +286,7 @@ generic @0,0,1100,900
            text @465.08,287,56.25,16 t="Compact"
           radio #calendar-schedule-density:1 @539.4,281,90.4,28 lb="Standard" ck tab
            generic #calendar-schedule-density:pill:1 @539.4,281,90.4,28
-           text @555.68,287,57.84,16 t="Standard"
+           text @556.27,287,56.67,16 t="Standard"
           radio #calendar-schedule-density:2 @630.8,281,90.4,28 lb="Tall" ck=false tab
            text @665.45,287,21.1,16 t="Tall"
         generic #calendar-schedule-panel:0 @301,325,758,442

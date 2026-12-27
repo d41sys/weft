@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1042
    navigation #nav @21,133,230,1788 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -203,8 +203,8 @@ generic @0,0,1100,900
        generic @301,259,320,66
         generic #zone @301,259,320,36
          button #zone:trigger @301,259,320,36 lb="Time zone" tab
-          generic #zone:trigger:body @313,260,274,34
-           text @313,269.5,163.83,15 t="Lisbon"
+          generic #zone:trigger:body @310,260,277,34
+           text @310,269.5,166.83,15 t="Lisbon"
            text @484.83,270,102.17,14 t="UTC+00:00 · 14:05"
           generic #zone:trigger:chevron @589,263,28,28
            image @596,270,14,14 deco
@@ -221,7 +221,7 @@ generic @0,0,1100,900
      generic #zone:search-icon @309,307,24,24
       image @314,312,14,14 deco
      textbox #zone:search @335,307,278,24 lb="Search city or offset" v="+5:45" ph="Search city or offset" sel=[5,5] caret=5 foc tab sc=0,0,0,0 end
-    generic @305,339,312,1
+    generic @302,339,318,1
    listbox #zone:list @305,344,312,43 lb="Time zone" sc=0,0,0,0 end
     option #zone:zone:kathmandu @305,344,312,43 lb="Kathmandu"
      generic @315,350,170.18,31

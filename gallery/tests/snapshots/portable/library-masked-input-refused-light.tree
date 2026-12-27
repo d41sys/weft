@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1280
    navigation #nav @21,133,230,2026 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -224,12 +224,12 @@ generic @0,0,1100,900
             generic #masked-key @301,279,320,36
              generic #masked-key:leading @305,283,28,28
               image @312,290,14,14 deco
-             generic #masked-key:body @335,280,274,34
-              generic @335,280,274,34
+             generic #masked-key:body @335,280,277,34
+              generic @335,280,277,34
                generic @337,280,81.23,34
                 text @337,289.5,0,15 t=""
                 text @337,289.5,81.23,15 t="____-____-____"
-               textbox #masked-key:input @335,280,274,34 lb="Licence key" v="" tab sc=0,0,0,0 end
+               textbox #masked-key:input @335,280,277,34 lb="Licence key" v="" tab sc=0,0,0,0 end
            generic #masked-key-field:note @301,315,320,0
          group #masked-date-field @301,331,320,74 lb="Start date"
           generic @301,331,320,16
@@ -237,11 +237,11 @@ generic @0,0,1100,900
           generic @301,351,320,54
            generic #masked-date:box @301,351,320,54 lb="Start date"
             generic #masked-date @301,351,320,36
-             generic @313,352,296,34
-              generic @315,352,72.35,34
-               text @315,361.5,35.45,15 t="23/12"
-               text @350.45,361.5,36.9,15 t="/YYYY"
-              textbox #masked-date:input @313,352,296,34 lb="Start date" v="23/12" sel=[5,5] caret=5 foc tab sc=0,0,0,0 end
+             generic @310,352,302,34
+              generic @312,352,72.35,34
+               text @312,361.5,35.45,15 t="23/12"
+               text @347.45,361.5,36.9,15 t="/YYYY"
+              textbox #masked-date:input @310,352,302,34 lb="Start date" v="23/12" sel=[5,5] caret=5 foc tab sc=0,0,0,0 end
             alert #masked-date:error @301,391,320,14 lb="Give the day, the month and the year in full."
              image @301,391.5,13,13 deco
              text @318,391,225.55,14 t="Give the day, the month and the year in full."

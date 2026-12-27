@@ -6,8 +6,8 @@ use std::rc::Rc;
 
 use weft::motion::Transition;
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Justify, Key, Role, TextAlign, col, el, icon, row, text,
-    text_field, wrap_row,
+    Act, Align, Builtin, Color, Cx, El, Key, Role, TextAlign, col, el, icon, row, text, text_field,
+    wrap_row,
 };
 
 use crate::avatar::Avatar;
@@ -21,7 +21,7 @@ use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{
     Action, Handler, Inset, held, hover, input_font_size, pressable, quick, reveal_slip,
-    selected_fill, selection_mark, slip_spring, tone_color, tone_ink, tone_tint,
+    selected_fill, selection_mark, slip_spring, text_scale, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 use crate::segment_track::{Segment, SegmentTrack};
@@ -1148,11 +1148,12 @@ impl RailItem {
 
 /// How far in from a [`NavigationRail`]'s edge its destinations sit, in px.
 const RAIL_PAD: f32 = 6.0;
+/// The side of a labelled destination, a square, in px.
+const RAIL_TILE: f32 = 56.0;
 
-/// Compact vertical icon rail: each destination a rounded tile of its icon over its label,
-/// concentric with the rail, and a mark that slides to the chosen one (or a compact 40 px
-/// icon-only strip with a left accent bar that slides), badge dots, and optional bottom-pinned
-/// utility items.
+/// Compact vertical icon rail: each destination a square tile of its icon over its label (of
+/// its icon alone in a compact 40 px strip), concentric with the rail, and a fill that slides
+/// to the chosen one, counts in the tiles' corners, and optional bottom-pinned utility items.
 pub struct NavigationRail<S> {
     key: Key,
     label: String,
@@ -1183,8 +1184,7 @@ impl<S: 'static> NavigationRail<S> {
         }
     }
 
-    /// Switches to a slim `40 px` icon-only activity strip with a 2.5 px left
-    /// accent indicator bar.
+    /// Switches to a slim `40 px` icon-only activity strip.
     pub fn compact(mut self, on: bool) -> Self {
         self.compact = on;
         self
@@ -1210,8 +1210,8 @@ impl<S: 'static> NavigationRail<S> {
         let mark_group = format!("{}:mark", self.key);
         if self.compact {
             // Each destination is a square tile of its picture, at the kit's one inset in the rail
-            // and concentric with it; like a link of a nav it only highlights when pressed, never sinks. The
-            // chosen one carries a fill and an accent bar, which slide to the next one chosen.
+            // and concentric with it; like a link of a nav it only highlights when pressed, never
+            // sinks. The chosen one carries a fill, which slides to the next one chosen.
             let nest = Inset::of(t);
             let tile_radius = nest.radius;
             let side = ButtonSize::Small.height();
@@ -1250,8 +1250,10 @@ impl<S: 'static> NavigationRail<S> {
                         .el(),
                 );
                 if let Some(cnt) = it.badge.filter(|&n| n > 0) {
+                    // On the tile's corner, 1 px over it, so it stays clear of the rail's line
+                    // and of the tile above.
                     let count = corner_count(cx, it.id.to_string(), cnt, TagSize::XSmall, c.raised);
-                    tile = tile.child(count.end(-5.0).top(-6.0));
+                    tile = tile.child(count.end(-3.0).top(-3.0));
                 }
                 if let Some(cb) = &self.on_select {
                     let f = Rc::clone(cb);
@@ -1259,25 +1261,7 @@ impl<S: 'static> NavigationRail<S> {
                     tile = tile.on_press_with(move |s, a| f(s, a, id.clone()));
                 }
 
-                let mut item = row()
-                    .w_full()
-                    .h(34.0)
-                    .align(Align::Center)
-                    .justify(Justify::Center);
-                if on {
-                    // The accent bar slides to the chosen item.
-                    item = item.child(selection_mark(
-                        format!("{}:bar", self.key),
-                        el().absolute()
-                            .start(0.0)
-                            .top(7.0)
-                            .w(2.5)
-                            .h(20.0)
-                            .radius(2.0)
-                            .fill(c.accent),
-                    ));
-                }
-                item.child(pressable(t, tile, false))
+                pressable(t, tile, false)
             };
 
             let mut top_col = col().w_full().align(Align::Center).gap(nest.pad(1.0));
@@ -1310,27 +1294,22 @@ impl<S: 'static> NavigationRail<S> {
         // mark that slides to the next one chosen.
         let rail_radius = t.radii.large;
         let tile_radius = Inset::at(rail_radius, RAIL_PAD + 1.0).radius;
+        // A tile grows with larger text, and past that with a label of more lines.
+        let side = RAIL_TILE * text_scale(t).clamp(1.0, 1.5);
         let build_item = |it: RailItem| {
             let on = it.id == self.active;
             let ink = if on { c.text_strong } else { c.text_muted };
-            let mut glyph = el()
-                .size(16.0, 16.0)
-                .child(icon(it.icon).size(16.0).color(ink).el());
-            if let Some(n) = it.badge.filter(|&n| n > 0) {
-                // A corner badge: it starts at the middle of the icon and rides over its top
-                // right corner.
-                let count = corner_count(cx, it.id.to_string(), n, TagSize::Small, c.sunken);
-                glyph = glyph.child(count.left(10.0).top(-8.0));
-            }
             let mut tile = col()
                 .key(format!("{}:r:{}", self.key, it.id))
                 .role(Role::Link)
                 .label(it.spoken())
                 .selected(on)
-                .w_full()
+                .w(side)
+                .min_h(side)
                 .pad_xy(0.0, 8.0)
+                .shrink(0.0)
                 .gap(4.0)
-                .align(Align::Center)
+                .center()
                 .radius(tile_radius)
                 .hover_fill(hover(t))
                 .pressed_fill(held(t))
@@ -1348,6 +1327,13 @@ impl<S: 'static> NavigationRail<S> {
                         .yield_fill(Color::TRANSPARENT),
                 ));
             }
+            if let Some(n) = it.badge.filter(|&n| n > 0) {
+                // In the tile's corner, as far from its top as from its end, beside the icon.
+                let ring = Color::TRANSPARENT;
+                let count = corner_count(cx, it.id.to_string(), n, TagSize::XSmall, ring);
+                tile = tile.child(count.end(1.0).top(1.0));
+            }
+            let glyph = icon(it.icon).size(16.0).color(ink).el();
             tile = tile.child(glyph).child(
                 text(it.label)
                     .font_size(t.text.xs.size)
@@ -1372,7 +1358,7 @@ impl<S: 'static> NavigationRail<S> {
             .role(Role::Navigation)
             .label(self.label)
             .hover_group()
-            .w(68.0)
+            .w(side + 2.0 * (RAIL_PAD + 1.0))
             .shrink(0.0)
             .pad(RAIL_PAD)
             .gap(2.0)

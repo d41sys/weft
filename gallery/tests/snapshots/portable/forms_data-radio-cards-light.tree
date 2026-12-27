@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1314
    navigation #nav @21,133,230,2060 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -202,8 +202,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,758
-    generic #page-radio-cards @280,68,800,742
+   generic @272,60,816,756
+    generic #page-radio-cards @280,68,800,740
      generic @280,68,800,92
       heading @280,68,800,34 t="RadioCards"
       text @280,110,800,22 t="A radio group of cards."
@@ -211,68 +211,68 @@ generic @0,0,1100,900
        generic @280,140,60.83,20
         text @289,143,42.83,14 t="Choices"
        text @348.83,142,106.44,16 t="weft_kit::RadioCards"
-     generic #radio-cards-basic @280,184,800,247
+     generic #radio-cards-basic @280,184,800,246
       generic @301,205,758,42
        heading @301,205,758,22 t="Side by side"
        text @301,229,758,18 t="A radio group whose choices are cards with an icon, a description and a tag."
-      generic @301,259,758,103
-       generic @301,259,758,103
-        radiogroup #radio-cards-plan @301,259,758,73 lb="Plan"
-         radio #radio-cards-plan:0 @301,259,244.33,73 lb="Starter" ck=false tab
-          generic @316,274,214.33,19
+      generic @301,259,758,102
+       generic @301,259,758,102
+        radiogroup #radio-cards-plan @301,259,758,72 lb="Plan"
+         radio #radio-cards-plan:0 @301,259,244.67,72 lb="Starter" ck=false tab
+          generic @316,274,214.67,19
            image @316,275.5,16,16 deco
-           text @340,274,166.33,19 t="Starter"
-           generic @514.33,275.5,16,16
-          text @316,299,214.33,16 t="For one person trying things out."
-         radio #radio-cards-plan:1 @557.33,259,245.33,73 lb="Team" ck tab
-          generic @572.83,274.5,214.33,20
-           image @572.83,276.5,16,16 deco
-           text @596.83,275,100.01,19 t="Team"
-           generic @704.85,274.5,58.32,20
-            text @713.85,277.5,40.32,14 t="Popular"
-           generic @771.17,276.5,16,16
-            generic #radio-cards-plan:1:dot @776.17,281.5,6,6
-          text @572.83,300.5,214.33,16 t="Shared projects, roles and billing."
-         radio #radio-cards-plan:2 @814.67,259,244.33,73 lb="Enterprise" ck=false dis
-          generic @829.67,274,214.33,19 dis
-           image @829.67,275.5,16,16 deco dis
-           text @853.67,274,166.33,19 t="Enterprise" dis
+           text @340,274,166.67,19 t="Starter"
+           generic @514.67,275.5,16,16
+          text @316,299,214.67,16 t="For one person trying things out."
+         radio #radio-cards-plan:1 @557.67,259,244.67,72 lb="Team" ck tab
+          generic @572.67,274,214.67,20
+           image @572.67,276,16,16 deco
+           text @596.67,274.5,100.35,19 t="Team"
+           generic @705.01,274,58.32,20
+            text @714.01,277,40.32,14 t="Popular"
+           generic @771.33,276,16,16
+            generic #radio-cards-plan:1:dot @776.33,281,6,6
+          text @572.67,300,214.67,16 t="Shared projects, roles and billing."
+         radio #radio-cards-plan:2 @814.33,259,244.67,72 lb="Enterprise" ck=false dis
+          generic @829.33,274,214.67,19 dis
+           image @829.33,275.5,16,16 deco dis
+           text @853.33,274,166.67,19 t="Enterprise" dis
            generic @1028,275.5,16,16 dis
-          text @829.67,299,214.33,16 t="SSO, audit logs and a contract." dis
-        text #radio-cards-readout @301,344,758,18 t="Chosen: Team"
-      generic #radio-cards-basic:code @301,374,758,36
-       button #radio-cards-basic:code:header @301,374,758,36 lb="Code" tab
-        image #radio-cards-basic:code:header:chevron @313,385,14,14 deco
-        text @335,384,712,16 t="Code"
-       generic #radio-cards-basic:code:wrap @301,410,758,0
-     generic #radio-cards-stacked @280,455,800,355
-      generic @301,476,758,22
-       heading @301,476,758,22 t="Stacked"
-      generic @301,510,758,231
-       radiogroup #radio-cards-column @301,510,758,231 lb="Plan"
-        radio #radio-cards-column:0 @301,510,758,71 lb="Starter" ck=false tab
-         generic @316,525,728,19
-          image @316,526.5,16,16 deco
-          text @340,525,680,19 t="Starter"
-          generic @1028,526.5,16,16
-         text @316,550,728,16 t="For one person trying things out."
-        radio #radio-cards-column:1 @301,589,758,73 lb="Team" ck tab
-         generic @316.5,604.5,727,20
-          image @316.5,606.5,16,16 deco
-          text @340.5,605,612.68,19 t="Team"
-          generic @961.18,604.5,58.32,20
-           text @970.18,607.5,40.32,14 t="Popular"
-          generic @1027.5,606.5,16,16
-           generic #radio-cards-column:1:dot @1032.5,611.5,6,6
-         text @316.5,630.5,727,16 t="Shared projects, roles and billing."
-        radio #radio-cards-column:2 @301,670,758,71 lb="Enterprise" ck=false dis
-         generic @316,685,728,19 dis
-          image @316,686.5,16,16 deco dis
-          text @340,685,680,19 t="Enterprise" dis
-          generic @1028,686.5,16,16 dis
-         text @316,710,728,16 t="SSO, audit logs and a contract." dis
-      generic #radio-cards-stacked:code @301,753,758,36
-       button #radio-cards-stacked:code:header @301,753,758,36 lb="Code" tab
-        image #radio-cards-stacked:code:header:chevron @313,764,14,14 deco
-        text @335,763,712,16 t="Code"
-       generic #radio-cards-stacked:code:wrap @301,789,758,0
+          text @829.33,299,214.67,16 t="SSO, audit logs and a contract." dis
+        text #radio-cards-readout @301,343,758,18 t="Chosen: Team"
+      generic #radio-cards-basic:code @301,373,758,36
+       button #radio-cards-basic:code:header @301,373,758,36 lb="Code" tab
+        image #radio-cards-basic:code:header:chevron @313,384,14,14 deco
+        text @335,383,712,16 t="Code"
+       generic #radio-cards-basic:code:wrap @301,409,758,0
+     generic #radio-cards-stacked @280,454,800,354
+      generic @301,475,758,22
+       heading @301,475,758,22 t="Stacked"
+      generic @301,509,758,230
+       radiogroup #radio-cards-column @301,509,758,230 lb="Plan"
+        radio #radio-cards-column:0 @301,509,758,71 lb="Starter" ck=false tab
+         generic @316,524,728,19
+          image @316,525.5,16,16 deco
+          text @340,524,680,19 t="Starter"
+          generic @1028,525.5,16,16
+         text @316,549,728,16 t="For one person trying things out."
+        radio #radio-cards-column:1 @301,588,758,72 lb="Team" ck tab
+         generic @316,603,728,20
+          image @316,605,16,16 deco
+          text @340,603.5,613.68,19 t="Team"
+          generic @961.68,603,58.32,20
+           text @970.68,606,40.32,14 t="Popular"
+          generic @1028,605,16,16
+           generic #radio-cards-column:1:dot @1033,610,6,6
+         text @316,629,728,16 t="Shared projects, roles and billing."
+        radio #radio-cards-column:2 @301,668,758,71 lb="Enterprise" ck=false dis
+         generic @316,683,728,19 dis
+          image @316,684.5,16,16 deco dis
+          text @340,683,680,19 t="Enterprise" dis
+          generic @1028,684.5,16,16 dis
+         text @316,708,728,16 t="SSO, audit logs and a contract." dis
+      generic #radio-cards-stacked:code @301,751,758,36
+       button #radio-cards-stacked:code:header @301,751,758,36 lb="Code" tab
+        image #radio-cards-stacked:code:header:chevron @313,762,14,14 deco
+        text @335,761,712,16 t="Code"
+       generic #radio-cards-stacked:code:wrap @301,787,758,0

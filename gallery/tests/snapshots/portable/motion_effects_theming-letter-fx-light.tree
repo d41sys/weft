@@ -6,8 +6,8 @@ generic @0,0,1100,900 hov
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,3008
    navigation #nav @21,133,230,3754 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -333,7 +333,7 @@ generic @0,0,1100,900 hov
            text @501.26,313,50.18,16 t="Medium"
           radio #letter-fx-speed:2 @566.85,309,79,24 lb="Slow" ck tab
            generic #letter-fx-speed:pill:2 @566.85,309,79,24
-           text @591.11,313,30.49,16 t="Slow"
+           text @591.31,313,30.09,16 t="Slow"
       generic @301,349,758,18
        generic @301,349,758,18
         text @301,349,7.31,18 t="•"

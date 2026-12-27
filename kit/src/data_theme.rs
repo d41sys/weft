@@ -370,7 +370,11 @@ impl DataTheme {
         match self.variant {
             DataVariant::Gradient => SeriesFill {
                 fill: color,
-                fade: Some(color.with_alpha(if dark { 0.45 } else { 0.55 })),
+                // Where the theme's colours are gradients, it runs to the end of its colour's.
+                fade: Some(match t.gradient_end(color) {
+                    Some(end) => end.with_alpha(color.a * 0.85),
+                    None => color.with_alpha(if dark { 0.45 } else { 0.55 }),
+                }),
                 edge: None,
             },
             DataVariant::Flat => SeriesFill {
