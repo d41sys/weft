@@ -147,6 +147,7 @@ impl RuntimeCore {
         if stick {
             sc.stuck = sc.max_y - sc.y <= STICK_SLOP;
         }
+        sc.arriving = false;
         self.bars_fading = true;
         self.refresh_shift(si);
         self.list = None;
@@ -380,6 +381,7 @@ impl RuntimeCore {
             && let Some(sc) = self.nodes[i].scroll.as_mut()
         {
             sc.stuck = true;
+            sc.arriving = true;
         }
     }
 
@@ -692,6 +694,15 @@ impl RuntimeCore {
                 again = true;
             }
         }
+        if !again && !self.rows_pending {
+            for &si in &views {
+                self.nodes[si]
+                    .scroll
+                    .as_deref_mut()
+                    .expect("a view")
+                    .arriving = false;
+            }
+        }
         again
     }
 
@@ -790,8 +801,10 @@ impl RuntimeCore {
             }
         }
         y = y.clamp(0.0, reach);
-        // Text is being selected in it: when its end goes on, it stays on that text.
-        let let_go = held && follows && (max_y > sc.max_y || max_y - y > STICK_SLOP);
+        // Text is being selected in it: when its end goes on, it stays on that text, unless it is
+        // still on its way to the end it was asked for.
+        let let_go =
+            held && follows && !sc.arriving && (max_y > sc.max_y || max_y - y > STICK_SLOP);
         let mut stuck = sc.stuck && !let_go;
         if follows && !let_go {
             (y, shift_y) = (max_y, 0.0);
