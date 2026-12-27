@@ -1012,7 +1012,7 @@ mod tests {
     #[cfg(not(target_family = "wasm"))]
     #[test]
     fn atlas_recycled_sdf_page_with_adjacent_opaque_block_has_zero_fringe() {
-        use crate::gpu::{FMT, GlyphInst, Pipe};
+        use crate::gpu::{FMT, GlyphInst, PASS_BYTES, Pipe};
         use std::num::NonZeroU64;
 
         let Some((device, queue, gpu)) = test_gpu() else {
@@ -1089,11 +1089,13 @@ mod tests {
 
         let ubuf = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("sdf recycle uniform"),
-            size: 16,
+            size: PASS_BYTES,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
-        let pass_u: [f32; 4] = [target_dim as f32, target_dim as f32, 0.0, 0.0];
+        // The size of the target; the rest of the pass is zero.
+        let mut pass_u = [0.0_f32; PASS_BYTES as usize / 4];
+        pass_u[..2].fill(target_dim as f32);
         queue.write_buffer(&ubuf, 0, bytemuck::bytes_of(&pass_u));
 
         let dummy_u32 = device.create_texture(&wgpu::TextureDescriptor {
@@ -1120,7 +1122,7 @@ mod tests {
                     resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
                         buffer: &ubuf,
                         offset: 0,
-                        size: NonZeroU64::new(16),
+                        size: NonZeroU64::new(PASS_BYTES),
                     }),
                 },
                 wgpu::BindGroupEntry {

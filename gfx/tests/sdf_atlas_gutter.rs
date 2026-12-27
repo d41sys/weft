@@ -21,6 +21,8 @@ struct PassUniform {
     size: [f32; 2],
     wide: f32,
     pad: f32,
+    at: [f32; 2],
+    pad2: [f32; 2],
 }
 
 #[repr(C)]
@@ -176,7 +178,7 @@ fn render_sdf_with_glyph_shader(
                 ty: wgpu::BindingType::Buffer {
                     ty: wgpu::BufferBindingType::Uniform,
                     has_dynamic_offset: false,
-                    min_binding_size: NonZeroU64::new(16),
+                    min_binding_size: NonZeroU64::new(size_of::<PassUniform>() as u64),
                 },
                 count: None,
             },
@@ -267,6 +269,8 @@ fn render_sdf_with_glyph_shader(
         size: [target_dim as f32, target_dim as f32],
         wide: 0.0,
         pad: 0.0,
+        at: [0.0; 2],
+        pad2: [0.0; 2],
     };
     let ubuf = device.create_buffer(&wgpu::BufferDescriptor {
         label: Some("test pass u"),
