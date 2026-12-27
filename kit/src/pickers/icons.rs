@@ -369,7 +369,7 @@ impl<S: 'static> IconPicker<S> {
                     .shrink(0.0)
                     .center()
                     .radius(menu_row_radius(t))
-                    .row_light(t, on)
+                    .picture_light(t, on)
                     .press(t, Press::Compact)
                     .tooltip(item.label.clone())
                     .on_press_with(move |s, a| choose(s, a, &id))

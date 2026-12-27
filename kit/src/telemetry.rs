@@ -13,7 +13,7 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
     Handler, Press, Pressing, RowLight, gentle, held, hover, hover_selected, hover_surface,
-    pressable, quick, selected_fill, tone_color,
+    pressable, quick, row_ink, row_weight, selected_fill, tone_color,
 };
 use crate::tag::{Tag, TagSize};
 
@@ -614,12 +614,8 @@ impl<S: 'static> CategoryBar<S> {
                         .child(
                             text(sl.label.clone())
                                 .font_size(t.text.sm.size)
-                                .weight(if is_sel {
-                                    t.text.weight.semibold
-                                } else {
-                                    t.text.weight.regular
-                                })
-                                .color(c.text_strong)
+                                .weight(row_weight(t, is_sel))
+                                .color(row_ink(t, is_sel))
                                 .grow(1.0),
                         )
                         .child(

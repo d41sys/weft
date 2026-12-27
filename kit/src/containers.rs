@@ -16,7 +16,7 @@ use crate::divider::Divider;
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{
     Action, Handler, RowLight, collapse_exit, disclosure_body, eased_height, held, pressable,
-    quick, reveal_slip, tone_ink,
+    quick, reveal_slip, row_ink, row_weight, tone_ink,
 };
 use crate::tag::Tag;
 use crate::typography::TypeSize;
@@ -488,12 +488,8 @@ impl<S: 'static> List<S> {
             let mut text_col = col().grow(1.0).gap(2.0).child(
                 text(item.title.clone())
                     .font_size(t.text.sm.size)
-                    .weight(if item.selected {
-                        t.text.weight.semibold
-                    } else {
-                        t.text.weight.medium
-                    })
-                    .color(c.text_strong),
+                    .weight(row_weight(t, item.selected))
+                    .color(row_ink(t, item.selected)),
             );
             if let Some(sub) = item.subtitle {
                 text_col = text_col.child(text(sub).font_size(t.text.xs.size).color(c.text_muted));

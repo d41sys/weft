@@ -11,7 +11,10 @@ use weft::{
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::look::{Handler, RowLight, held, hover, pressable, quick, scaled, tone_color, tone_ink};
+use crate::look::{
+    Handler, RowLight, held, hover, pressable, quick, row_ink, row_weight, scaled, tone_color,
+    tone_ink,
+};
 use crate::tag::{Tag, TagSize};
 
 /// Kind of Git ref badge shown beside a commit message.
@@ -546,12 +549,8 @@ impl<S: 'static> GitTree<S> {
                     .max_lines(1)
                     .tooltip_when_cut()
                     .font_size(t.text.sm.size)
-                    .weight(if is_sel || rl.is_head {
-                        t.text.weight.semibold
-                    } else {
-                        t.text.weight.medium
-                    })
-                    .color(c.text_strong),
+                    .weight(row_weight(t, is_sel))
+                    .color(row_ink(t, is_sel)),
             );
 
             let meta = row()

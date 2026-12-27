@@ -22,8 +22,8 @@ use crate::divider::Divider;
 use crate::dropdown::Dropdown;
 use crate::look::{
     Action, Handler, Press, Pressing, RowLight, count_words, eased_height, gentle, held, hover,
-    hover_selected, pressable, quick, reveal_slip, selected_fill, selection_mark, tone_color,
-    tone_ink, tone_tint,
+    hover_selected, pressable, quick, reveal_slip, row_ink, row_weight, selected_fill,
+    selection_mark, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::{Presence, derive_initials};
 use crate::pickers::search_line;
@@ -751,7 +751,7 @@ impl<S: 'static> EmojiPicker<S> {
                     .shrink(0.0)
                     .center()
                     .radius(t.radii.small)
-                    .row_light(t, is_sel)
+                    .picture_light(t, is_sel)
                     .pressed_fill(held(t))
                     .animate(quick(t))
                     .child(text(g.clone()).font_size(t.text.md.size));
@@ -810,16 +810,8 @@ impl<S: 'static> EmojiPicker<S> {
                     .shrink(0.0)
                     .center()
                     .radius(t.radii.small)
-                    .row_light(t, is_sel)
+                    .picture_light(t, is_sel)
                     .pressed_fill(held(t))
-                    .border(
-                        1.0,
-                        if is_sel {
-                            c.accent.with_alpha(0.55)
-                        } else {
-                            Color::TRANSPARENT
-                        },
-                    )
                     .animate(quick(t))
                     .child(text(item.glyph.clone()).font_size(t.text.lg.size));
                 if let Some(cb) = on_s {
@@ -1260,12 +1252,8 @@ impl<S: 'static> ConversationItem<S> {
                 .grow(1.0)
                 .min_w(0.0)
                 .font_size(t.text.sm.size)
-                .weight(if self.selected || self.unread > 0 {
-                    t.text.weight.semibold
-                } else {
-                    t.text.weight.medium
-                })
-                .color(c.text_strong)
+                .weight(row_weight(t, self.selected || self.unread > 0))
+                .color(row_ink(t, self.selected || self.unread > 0))
                 .max_lines(1)
                 .tooltip_when_cut(),
         );

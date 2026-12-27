@@ -1021,6 +1021,29 @@ pub(crate) trait RowLight {
     /// Lights the row under the pointer, and at rest when it is the chosen one (`on`), which
     /// gives its light up to the row under the pointer: its words say it is chosen meanwhile.
     fn row_light(self, t: &Theme, on: bool) -> Self;
+
+    /// The same for a cell with only a picture in it, which has no words to say it is chosen
+    /// while another has the light: a line round it does.
+    fn picture_light(self, t: &Theme, on: bool) -> Self;
+}
+
+/// The weight of the title of a row with [`RowLight::row_light`]. Only the chosen row is heavy,
+/// so it still reads as chosen while another has the light.
+pub(crate) fn row_weight(t: &Theme, on: bool) -> u16 {
+    if on {
+        t.text.weight.semibold
+    } else {
+        t.text.weight.regular
+    }
+}
+
+/// The ink of the title of a row with [`RowLight::row_light`].
+pub(crate) fn row_ink(t: &Theme, on: bool) -> Color {
+    if on {
+        t.colors.text_strong
+    } else {
+        t.colors.text_body
+    }
 }
 
 impl<S> RowLight for El<S> {
@@ -1032,6 +1055,15 @@ impl<S> RowLight for El<S> {
         } else {
             self.fill(Color::TRANSPARENT).hover_fill(hover(t))
         }
+    }
+
+    fn picture_light(self, t: &Theme, on: bool) -> Self {
+        let line = if on {
+            t.colors.accent.with_alpha(0.55)
+        } else {
+            Color::TRANSPARENT
+        };
+        self.row_light(t, on).border(1.0, line)
     }
 }
 

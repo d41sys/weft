@@ -9,7 +9,9 @@ use crate::card::{CardStyle, card_frame};
 use crate::chart_parts::{ChartLegend, LegendEntry};
 use crate::data_theme::{DataTheme, ValueFormat};
 use crate::divider::Divider;
-use crate::look::{Handler, RowLight, Travel, expand_body, quick, row_chevron, switch_in};
+use crate::look::{
+    Handler, RowLight, Travel, expand_body, quick, row_chevron, row_ink, row_weight, switch_in,
+};
 use crate::tag::Tag;
 
 /// One timed span of a [`TraceWaterfall`]. The spans are given in the order of the tree, a
@@ -506,12 +508,8 @@ impl<S: 'static> TraceWaterfall<S> {
                 text(sp.name.clone())
                     .family(Family::Mono)
                     .font_size(t.text.xs.size)
-                    .weight(if sp.depth == 0 || is_sel {
-                        t.text.weight.semibold
-                    } else {
-                        t.text.weight.regular
-                    })
-                    .color(c.text_strong)
+                    .weight(row_weight(t, is_sel))
+                    .color(row_ink(t, is_sel))
                     .wrap(false)
                     .shrink(1.0)
                     .min_w(0.0),

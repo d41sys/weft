@@ -13,7 +13,9 @@ use weft::{
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::look::{Handler, RowLight, held, pressable, quick, scaled, tone_color, tone_tint};
+use crate::look::{
+    Handler, RowLight, held, pressable, quick, row_ink, row_weight, scaled, tone_color, tone_tint,
+};
 
 /// Snaps `value` to `step` increments inside `[min, max]`.
 pub fn snap_gantt_unit(value: f32, step: f32, min: f32, max: f32) -> f32 {
@@ -569,12 +571,8 @@ impl<S: 'static> GanttChart<S> {
             let mut label_col = col().w(self.label_width).shrink(0.0).gap(1.0).child(
                 text(task.name.clone())
                     .font_size(t.text.xs.size)
-                    .weight(if is_sel {
-                        t.text.weight.semibold
-                    } else {
-                        t.text.weight.medium
-                    })
-                    .color(c.text_strong)
+                    .weight(row_weight(t, is_sel))
+                    .color(row_ink(t, is_sel))
                     .wrap(false),
             );
             if let Some(owner) = &task.owner {

@@ -18,7 +18,8 @@ use crate::diff_view::Diff;
 use crate::divider::Divider;
 use crate::git_tree::{GitCommit, GitTree, GitTreeLabels};
 use crate::look::{
-    Action, Handler, RowLight, held, pressable, quick, scaled, tone_color, tone_ink,
+    Action, Handler, RowLight, held, pressable, quick, row_ink, row_weight, scaled, tone_color,
+    tone_ink,
 };
 use crate::persona::derive_initials;
 use crate::tabs::{TabItem, Tabs, TabsVariant};
@@ -862,12 +863,8 @@ impl<S: 'static> PrReview<S> {
                                 .tooltip_when_cut()
                                 .family(Family::Mono)
                                 .font_size(t.text.xs.size)
-                                .weight(if is_sel {
-                                    t.text.weight.semibold
-                                } else {
-                                    t.text.weight.regular
-                                })
-                                .color(c.text_strong),
+                                .weight(row_weight(t, is_sel))
+                                .color(row_ink(t, is_sel)),
                         )
                         .child(
                             text(format!("+{}", f.additions))
@@ -1273,12 +1270,8 @@ impl<S: 'static> IssueList<S> {
                         .max_lines(1)
                         .tooltip_when_cut()
                         .font_size(t.text.sm.size)
-                        .weight(if is_sel {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(c.text_strong),
+                        .weight(row_weight(t, is_sel))
+                        .color(row_ink(t, is_sel)),
                 );
             for (lbl, tone) in &issue.labels {
                 r = r.child(
