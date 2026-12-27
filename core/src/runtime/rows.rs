@@ -456,7 +456,12 @@ impl RuntimeCore {
 
     /// Some list has rows that are placeholders.
     fn any_placeholders(&self) -> bool {
-        self.nodes.iter().any(|n| {
+        self.has_placeholders(0..self.nodes.len())
+    }
+
+    /// Whether a list among these nodes has rows it still shows as placeholders.
+    pub(super) fn has_placeholders(&self, nodes: std::ops::Range<usize>) -> bool {
+        self.nodes[nodes].iter().any(|n| {
             n.list
                 .as_deref()
                 .is_some_and(|l| !l.placeholders.is_empty())

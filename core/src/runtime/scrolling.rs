@@ -694,8 +694,14 @@ impl RuntimeCore {
                 again = true;
             }
         }
-        if !again && !self.rows_pending {
-            for &si in &views {
+        for &si in &views {
+            let there = !again
+                && self.nodes[si]
+                    .scroll
+                    .as_deref()
+                    .is_some_and(|sc| sc.arriving)
+                && !self.has_placeholders(si..self.subtree_end(si) + 1);
+            if there {
                 self.nodes[si]
                     .scroll
                     .as_deref_mut()
