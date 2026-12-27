@@ -5,8 +5,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cross, Cx, El, Family, Justify, Key, KeyEvent, Placement, Role, Side,
-    TextAlign, col, icon, overlay, row, text,
+    Act, Align, Builtin, Cross, Cx, El, Family, Key, KeyEvent, Placement, Role, Side, TextAlign,
+    col, icon, overlay, row, text,
 };
 
 use crate::brand_marks::{Brand, BrandMark, MarkInk};
@@ -1050,10 +1050,11 @@ impl ChangelogFeed {
                         .align(Align::Center)
                         .gap(8.0)
                         .child(
+                            // One column as wide as the longest kind, its tags starting where
+                            // the version over them does.
                             row()
-                                .w(60.0)
+                                .min_w(scaled(t, 72.0))
                                 .shrink(0.0)
-                                .justify(Justify::Center)
                                 .child(Tag::new(kind.label()).tone(kind.tone()).build(cx)),
                         )
                         .child(

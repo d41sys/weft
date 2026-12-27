@@ -1,12 +1,12 @@
 //! Ambient effects: areas that move behind content (gradients, blobs, dots, particles, weather,
 //! shaders), a celebration, the beam diagram and the shader studio.
 
-use weft::{Builtin, Color, Cx, El, Point, Shader, col, shader, wrap_row};
+use weft::{Align, Builtin, Color, Cx, El, Point, Shader, col, shader, wrap_row};
 use weft_kit::{
-    AnimatedBeam, BlobFx, ButtonSize, CelebrationFx, CelebrationKind, Effect, EffectKind, FxClock,
-    FxPointer, GradientFx, Heading, MatrixFx, MatrixTrigger, ParticleFx, RevealFrom, Segmented,
-    ShaderBackdrop, ShaderPreset, ShaderStudio, ShaderSwatch, Switch, Tag, Text, TextInk, TypeSize,
-    WeatherFx, WeatherKind,
+    AnimatedBeam, BlobFx, ButtonSize, Card, CardStyle, CelebrationFx, CelebrationKind, Effect,
+    EffectKind, FxClock, FxPointer, GradientFx, Heading, MatrixFx, MatrixTrigger, ParticleFx,
+    RevealFrom, Segmented, ShaderBackdrop, ShaderPreset, ShaderStudio, ShaderSwatch, Switch, Tag,
+    Text, TextInk, TypeSize, WeatherFx, WeatherKind,
 };
 
 use super::{action, play_pause, replay, staged};
@@ -119,6 +119,7 @@ const PRESETS: [ShaderPreset; 8] = [
 fn hero(cx: &Cx, title: &str, words: &str) -> El<App> {
     let t = cx.theme();
     col()
+        .align(Align::Center)
         .gap(t.spacing.s1)
         .child(Heading::new(title).size(TypeSize::Xl).build(cx))
         .child(Text::new(words).ink(TextInk::Body).build(cx))
@@ -644,7 +645,13 @@ pub fn shader_backdrop(s: &App, cx: &Cx) -> El<App> {
                         .playing(st.shader_playing)
                         .frost(st.shader_frost)
                         .phase(0.35)
-                        .child(hero(cx, preset.name(), preset.description()))
+                        // On a pane of glass: the words read on every preset, light and dark.
+                        .child(
+                            Card::new()
+                                .style(CardStyle::Frosted)
+                                .child(hero(cx, preset.name(), preset.description()))
+                                .build(cx),
+                        )
                         .build(cx),
                     [
                         toggle("shader-backdrop-play", st.shader_playing, |a| {

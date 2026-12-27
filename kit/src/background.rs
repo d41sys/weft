@@ -71,7 +71,7 @@ pub struct GridLayer {
     pub thickness: f32,
     /// A dash pattern for the lines.
     pub dash: Option<(f32, f32)>,
-    /// The colour of the lines (the theme's line when `None`).
+    /// The colour of the lines (the theme's line, its strong line in dark themes, when `None`).
     pub color: Option<Color>,
     /// How strongly they are drawn, `0.0..=1.0`.
     pub opacity: f32,
@@ -99,7 +99,7 @@ pub struct LinesLayer {
     pub thickness: f32,
     /// The direction of the lines, degrees clockwise from up.
     pub angle: f32,
-    /// The colour of the lines (the theme's line when `None`).
+    /// The colour of the lines (the theme's line, its strong line in dark themes, when `None`).
     pub color: Option<Color>,
     /// How strongly they are drawn, `0.0..=1.0`.
     pub opacity: f32,
@@ -210,7 +210,7 @@ pub struct RingsLayer {
     pub step: f32,
     /// Stroke thickness, px.
     pub thickness: f32,
-    /// Colour of the rings (theme's line when `None`).
+    /// Colour of the rings (theme's line, its strong line in dark themes, when `None`).
     pub color: Option<Color>,
     /// Opacity, `0.0..=1.0`.
     pub opacity: f32,
@@ -235,7 +235,7 @@ pub struct HexLayer {
     pub radius: f32,
     /// Stroke thickness, px.
     pub thickness: f32,
-    /// Colour of the edges (theme's line when `None`).
+    /// Colour of the edges (theme's line, its strong line in dark themes, when `None`).
     pub color: Option<Color>,
     /// Opacity, `0.0..=1.0`.
     pub opacity: f32,
@@ -733,9 +733,15 @@ impl<S: 'static> Background<S> {
                     .opacity(d.opacity.clamp(0.0, 1.0)),
             );
         }
+        // The line of a frame is too faint for a pattern on a dark page.
+        let hairline = if t.scheme.is_dark() {
+            c.line_strong
+        } else {
+            c.line
+        };
         if let Some(g) = me.grid {
             let mut e = pattern(grid_path(w, h, g.cell), w, h)
-                .path_stroke(g.color.unwrap_or(c.line), g.thickness.max(0.25))
+                .path_stroke(g.color.unwrap_or(hairline), g.thickness.max(0.25))
                 .opacity(g.opacity.clamp(0.0, 1.0));
             if let Some((on, off)) = g.dash {
                 e = e.stroke_dash(vec![on.max(0.5), off.max(0.5)]);
@@ -745,7 +751,7 @@ impl<S: 'static> Background<S> {
         if let Some(l) = me.lines {
             layers = layers.child(
                 pattern(lines_path(w, h, l.spacing, l.angle), w, h)
-                    .path_stroke(l.color.unwrap_or(c.line), l.thickness.max(0.25))
+                    .path_stroke(l.color.unwrap_or(hairline), l.thickness.max(0.25))
                     .opacity(l.opacity.clamp(0.0, 1.0)),
             );
         }
@@ -766,14 +772,14 @@ impl<S: 'static> Background<S> {
         if let Some(rg) = me.rings {
             layers = layers.child(
                 pattern(concentric_path(w, h, rg.at, rg.step), w, h)
-                    .path_stroke(rg.color.unwrap_or(c.line), rg.thickness.max(0.25))
+                    .path_stroke(rg.color.unwrap_or(hairline), rg.thickness.max(0.25))
                     .opacity(rg.opacity.clamp(0.0, 1.0)),
             );
         }
         if let Some(hx) = me.hex {
             layers = layers.child(
                 pattern(hex_grid_path(w, h, hx.radius), w, h)
-                    .path_stroke(hx.color.unwrap_or(c.line), hx.thickness.max(0.25))
+                    .path_stroke(hx.color.unwrap_or(hairline), hx.thickness.max(0.25))
                     .opacity(hx.opacity.clamp(0.0, 1.0)),
             );
         }

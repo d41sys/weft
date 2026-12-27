@@ -263,8 +263,8 @@ generic @0,0,1100,900
            generic @631,296.23,4,4
          button #dock-apps:inbox @657,263,42,42 lb="Inbox" tab
           image @668.55,274.55,18.9,18.9 deco
-          generic @675.87,261,25.13,20
-           text @684.87,264.5,7.13,13 t="3"
+          generic @684.2,261,16.8,16.8
+           text @689,262.9,7.2,13 t="3"
           generic @658,296.23,40,4
            generic @676,296.23,4,4
          generic @702,263,1,42
@@ -304,8 +304,8 @@ generic @0,0,1100,900
             generic @354,575.6,4,4
           button #dock-small:inbox @375,551,32,32 lb="Inbox" tab
            image @383.8,559.8,14.4,14.4 deco
-           generic @383.87,549,25.13,20
-            text @392.87,552.5,7.13,13 t="3"
+           generic @394.89,549,14.11,14
+            text @398.89,550.5,6.11,11 t="3"
            generic @376,575.6,30,4
             generic @389,575.6,4,4
           generic @410,551,1,32
@@ -330,8 +330,8 @@ generic @0,0,1100,900
             generic @584,582.85,4,4
           button #dock-large:inbox @615,541,52,52 lb="Inbox" tab
            image @629.3,555.3,23.4,23.4 deco
-           generic @643.87,539,25.13,20
-            text @652.87,542.5,7.13,13 t="3"
+           generic @651,539,18,18
+            text @656.17,541.5,7.66,13 t="3"
            generic @616,582.85,50,4
             generic @639,582.85,4,4
           generic @670,541,1,52

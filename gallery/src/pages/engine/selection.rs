@@ -29,7 +29,7 @@ let words = rt.selected_text();
 More in [the docs](https://example.org/selection)."#;
 
 /// One message of the person talking.
-fn said(t: &Theme, key: &str, words: &str) -> View {
+pub(super) fn said(t: &Theme, key: &str, words: &str) -> View {
     let c = &t.colors;
     row().justify(Justify::End).child(
         col()

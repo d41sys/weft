@@ -193,6 +193,8 @@ pub fn arrow_navigation(s: &App, cx: &Cx) -> El<App> {
         .role(Role::ListBox)
         .w(260.0)
         .focusable()
+        .radius(cx.theme().radii.medium)
+        .focus_ring(cx.theme().colors.focus_ring)
         .children(ROWS.iter().enumerate().map(|(i, name)| {
             OptionRow::new(format!("arrow-nav-row-{i}"), *name)
                 .highlighted(active == Some(i))

@@ -113,6 +113,42 @@ fn assert_wrapped_input_focus_border<S: 'static>(rt: &mut Runtime<S>, key: &str)
     );
 }
 
+/// A search inside a panel draws no frame of its own: focused, it shows its caret and no
+/// border comes round it.
+fn assert_frameless_search_focus<S: 'static>(rt: &mut Runtime<S>, key: &str) {
+    rt.blur();
+    rt.frame();
+    rt.advance(0.5);
+    let target = rt
+        .rect_of(key)
+        .unwrap_or_else(|| panic!("{key}: missing layout rect"));
+    let drawn = |rt: &mut Runtime<S>| {
+        let (mut borders, mut carets) = (0, 0);
+        for cmd in &rt.frame().cmds {
+            match cmd {
+                Cmd::Border { rect, colors, .. }
+                    if colors.top.a > 0.0 && rect_encloses(*rect, target) =>
+                {
+                    borders += 1;
+                }
+                Cmd::Rect { rect, .. } if rect.w <= 2.0 && rect_encloses(target, *rect) => {
+                    carets += 1;
+                }
+                _ => {}
+            }
+        }
+        (borders, carets)
+    };
+    let (borders, carets) = drawn(rt);
+    rt.key_down(&KeyEvent::new("Tab"));
+    assert!(rt.focus(key), "{key}: the search must accept focus");
+    assert_eq!(
+        drawn(rt),
+        (borders, carets + 1),
+        "{key}: a caret, no border"
+    );
+}
+
 fn assert_settles_to_idle<S: 'static>(rt: &mut Runtime<S>) {
     rt.blur();
     for _ in 0..90 {
@@ -258,7 +294,7 @@ fn inspector_controls_show_visible_focus_indicators() {
     for key in ["insp:reset-all", "insp:sec:shade", "insp:rst:shade:0"] {
         assert_focus_ring_visible(&mut rt, key);
     }
-    assert_wrapped_input_focus_border(&mut rt, "insp:filter");
+    assert_frameless_search_focus(&mut rt, "insp:filter");
     assert_settles_to_idle(&mut rt);
 }
 

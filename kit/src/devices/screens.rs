@@ -12,7 +12,7 @@ use crate::avatar::Avatar;
 use crate::devices::phone::solid_states;
 use crate::look::{
     Handler, Press, Pressing, Travel, held, hover, ink_on_fill, pop_spring, pressable, scaled,
-    solid_danger_fill, switch_in,
+    solid_danger_fill, solid_success_fill, switch_in,
 };
 
 // ---------------------------------------------------------------------------
@@ -443,7 +443,7 @@ impl<S: 'static> CallScreen<S> {
             }
         };
         let red = solid_danger_fill(t);
-        let green = c.success;
+        let green = solid_success_fill(t);
         let l = self.labels;
 
         let buttons = match self.state {

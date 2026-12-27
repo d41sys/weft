@@ -318,8 +318,8 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,627 hov
-    generic #page-transfer @280,68,800,611 hov
+   generic @272,60,816,616 hov
+    generic #page-transfer @280,68,800,600 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="Transfer"
       text @280,110,800,22 t="Items moved between two lists."
@@ -327,69 +327,67 @@ generic @0,0,1100,900 hov
        generic @280,140,61.17,20
         text @289,143.5,43.17,13 t="Choices"
        text @349.17,142,122.4,16 t="weft_kit::Transfer"
-     generic #transfer-basic @280,184,800,495 hov
+     generic #transfer-basic @280,184,800,484 hov
       generic @301,205,758,42
        heading @301,205,758,22 t="Two lists"
        text @301,229,758,18 t="Check items on one side, then move them across; each list filters on its own."
-      generic @301,259,758,351 hov
-       generic @301,259,758,351 hov
-        group #transfer-team @301,259,758,321 lb="Transfer list" hov
-         generic @301,259,357,321 hov
+      generic @301,259,758,340 hov
+       generic @301,259,758,340 hov
+        group #transfer-team @301,259,758,310 lb="Transfer list" hov
+         generic @301,259,357,310 hov
           generic @302,260,355,34
            text @314,269,313.66,16 t="People"
            text @627.66,269,17.34,16 t="0/4"
           generic @302,294,355,1
-          generic @302,295,355,44 hov
-           generic @308,301,343,32 hov
-            generic @312,305,24,24
-             image @317,310,14,14 deco
-            generic @338,302,303,30 hov
-             textbox #transfer-team:left:search @338,310.5,303,13 lb="Filter People" v="" ph="Filter…" tab sc=0,0,0,0 end
-          generic @302,339,355,240 sc=0,0,0,0 end
-           checkbox #transfer-team:left:alan @306,343,347,28 lb="Alan Turing" ck=false tab
-            generic @316,349,16,16
-            text @340,349,230.41,16 t="Alan Turing"
-            text @594.41,350.5,48.59,13 t="Research"
-           checkbox #transfer-team:left:katherine @306,373,347,28 lb="Katherine Johnson" ck=false tab
-            generic @316,379,16,16
-            text @340,379,230.41,16 t="Katherine Johnson"
-            text @594.41,380.5,48.59,13 t="Research"
-           checkbox #transfer-team:left:margaret @306,403,347,28 lb="Margaret Hamilton" ck=false tab
-            generic @316,409,16,16
-            text @340,409,201,16 t="Margaret Hamilton"
-            text @565,410.5,78,13 t="Flight software"
-           checkbox #transfer-team:left:linus @306,433,347,28 lb="Linus Torvalds" ck=false dis
-            generic @316,439,16,16 dis
-            text @340,439,245.73,16 t="Linus Torvalds" dis
-            text @609.73,440.5,33.27,13 t="Kernel" dis
-         generic @666,388.5,28,62
-          button #transfer-team:to-right @666,388.5,28,28 lb="Move selected to right" dis
-           image @673,395.5,14,14 deco dis
-          button #transfer-team:to-left @666,422.5,28,28 lb="Move selected to left" dis
-           image @673,429.5,14,14 deco dis
-         generic @702,259,357,321
+          generic #transfer-team:left:search-box @302,295,355,32
+           generic #transfer-team:left:search-icon @314,299,24,24
+            image @319,304,14,14 deco
+           textbox #transfer-team:left:search @340,299,305,24 lb="Filter People" v="" ph="Filter…" tab sc=0,0,0,0 end
+          generic @302,327,355,1
+          generic @302,328,355,240 hov sc=0,0,0,0 end
+           checkbox #transfer-team:left:alan @306,332,347,28 lb="Alan Turing" ck=false tab
+            generic @316,338,16,16
+            text @340,338,230.41,16 t="Alan Turing"
+            text @594.41,339.5,48.59,13 t="Research"
+           checkbox #transfer-team:left:katherine @306,362,347,28 lb="Katherine Johnson" ck=false tab
+            generic @316,368,16,16
+            text @340,368,230.41,16 t="Katherine Johnson"
+            text @594.41,369.5,48.59,13 t="Research"
+           checkbox #transfer-team:left:margaret @306,392,347,28 lb="Margaret Hamilton" ck=false tab
+            generic @316,398,16,16
+            text @340,398,201,16 t="Margaret Hamilton"
+            text @565,399.5,78,13 t="Flight software"
+           checkbox #transfer-team:left:linus @306,422,347,28 lb="Linus Torvalds" ck=false dis
+            generic @316,428,16,16 dis
+            text @340,428,245.73,16 t="Linus Torvalds" dis
+            text @609.73,429.5,33.27,13 t="Kernel" dis
+         generic @666,383,28,62
+          button #transfer-team:to-right @666,383,28,28 lb="Move selected to right" dis
+           image @673,390,14,14 deco dis
+          button #transfer-team:to-left @666,417,28,28 lb="Move selected to left" dis
+           image @673,424,14,14 deco dis
+         generic @702,259,357,310
           generic @703,260,355,34
            text @715,269,313.89,16 t="Team"
            text @1028.89,269,17.11,16 t="0/2"
           generic @703,294,355,1
-          generic @703,295,355,44
-           generic @709,301,343,32
-            generic @713,305,24,24
-             image @718,310,14,14 deco
-            generic @739,302,303,30
-             textbox #transfer-team:right:search @739,310.5,303,13 lb="Filter Team" v="" ph="Filter…" tab sc=0,0,0,0 end
-          generic @703,339,355,240 sc=0,0,0,0 end
-           checkbox #transfer-team:right:ada @707,343,347,28 lb="Ada Lovelace" ck=false tab
-            generic @717,349,16,16
-            text @741,349,216.88,16 t="Ada Lovelace"
-            text @981.88,350.5,62.12,13 t="Engineering"
-           checkbox #transfer-team:right:grace @707,373,347,28 lb="Grace Hopper" ck=false tab
-            generic @717,379,16,16
-            text @741,379,216.88,16 t="Grace Hopper"
-            text @981.88,380.5,62.12,13 t="Engineering"
-        text #transfer-readout @301,592,758,18 t="2 on the team"
-      generic #transfer-basic:code @301,622,758,36
-       button #transfer-basic:code:header @301,622,758,36 lb="Code" tab
-        image #transfer-basic:code:header:chevron @313,633,14,14 deco
-        text @335,632,712,16 t="Code"
-       generic #transfer-basic:code:wrap @301,658,758,0
+          generic #transfer-team:right:search-box @703,295,355,32
+           generic #transfer-team:right:search-icon @715,299,24,24
+            image @720,304,14,14 deco
+           textbox #transfer-team:right:search @741,299,305,24 lb="Filter Team" v="" ph="Filter…" tab sc=0,0,0,0 end
+          generic @703,327,355,1
+          generic @703,328,355,240 sc=0,0,0,0 end
+           checkbox #transfer-team:right:ada @707,332,347,28 lb="Ada Lovelace" ck=false tab
+            generic @717,338,16,16
+            text @741,338,216.88,16 t="Ada Lovelace"
+            text @981.88,339.5,62.12,13 t="Engineering"
+           checkbox #transfer-team:right:grace @707,362,347,28 lb="Grace Hopper" ck=false tab
+            generic @717,368,16,16
+            text @741,368,216.88,16 t="Grace Hopper"
+            text @981.88,369.5,62.12,13 t="Engineering"
+        text #transfer-readout @301,581,758,18 t="2 on the team"
+      generic #transfer-basic:code @301,611,758,36
+       button #transfer-basic:code:header @301,611,758,36 lb="Code" tab
+        image #transfer-basic:code:header:chevron @313,622,14,14 deco
+        text @335,621,712,16 t="Code"
+       generic #transfer-basic:code:wrap @301,647,758,0

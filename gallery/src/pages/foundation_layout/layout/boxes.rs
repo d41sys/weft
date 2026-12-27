@@ -755,7 +755,6 @@ pub fn mask(s: &App, cx: &Cx) -> El<App> {
         .radius(140.0)
         .build(cx);
     let sharp = Mask::radial("mask-sharp", w, h, mask_content(cx, "mask-sharp-bg", w, h))
-        .at(0.35, 0.5)
         .radius(80.0)
         .feather(0.0)
         .build(cx);

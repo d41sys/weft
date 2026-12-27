@@ -271,27 +271,24 @@ generic @0,0,1100,900
           generic #workspace-main:sidebar @302,323,756,345
            generic #workspace-main:sidebar:pane @302,323,180,345
             generic #workspace-main:sidebar:body @302,323,180,345
-             generic @302,323,180,157
-              list #workspace-files @306,327,172,149 lb="Files"
-               listitem #workspace-files:plan @307,328,170,36 lb="plan.md" tab
-                image @319,338,16,16 deco
-                generic @347,338,118,16
-                 text @347,338,118,16 t="plan.md"
-               generic @307,364,170,1
-               listitem #workspace-files:main @307,365,170,36 lb="main.rs" tab
-                image @319,375,16,16 deco
-                generic @347,375,118,16
-                 text @347,375,118,16 t="main.rs"
-               generic @307,401,170,1
-               listitem #workspace-files:notes @307,402,170,36 lb="notes.txt" tab
-                image @319,412,16,16 deco
-                generic @347,412,118,16
-                 text @347,412,118,16 t="notes.txt"
-               generic @307,438,170,1
-               listitem #workspace-files:readme @307,439,170,36 lb="README.md" tab
-                image @319,449,16,16 deco
-                generic @347,449,118,16
-                 text @347,449,118,16 t="README.md"
+             generic @302,323,180,126
+              generic @306,327,172,118
+               option #workspace-files:plan @306,327,172,28 lb="plan.md" tab
+                generic @316,333,16,16
+                 image @317,334,14,14 deco
+                text @340,333,128,16 t="plan.md"
+               option #workspace-files:main @306,357,172,28 lb="main.rs" tab
+                generic @316,363,16,16
+                 image @317,364,14,14 deco
+                text @340,363,128,16 t="main.rs"
+               option #workspace-files:notes @306,387,172,28 lb="notes.txt" tab
+                generic @316,393,16,16
+                 image @317,394,14,14 deco
+                text @340,393,128,16 t="notes.txt"
+               option #workspace-files:readme @306,417,172,28 lb="README.md" tab
+                generic @316,423,16,16
+                 image @317,424,14,14 deco
+                text @340,423,128,16 t="README.md"
            splitter #workspace-main:sidebar:divider @482,323,10,345 lb="Resize sidebar" tab
             generic @485.5,481.5,3,28
            generic #workspace-main:inspector @492,323,566,345

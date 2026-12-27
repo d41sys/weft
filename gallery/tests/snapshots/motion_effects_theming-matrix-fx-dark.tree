@@ -211,7 +211,7 @@ generic @0,0,1100,900 hov
          image @301,259,758,240
          generic @301,259,758,240
           generic @568.45,351,223.11,56
-           heading @568.45,351,223.11,34 t="Lit"
+           heading @665.2,351,29.6,34 t="Lit"
            text @568.45,389,223.11,18 t="Each dot flashes as the front passes."
         generic @301,511,758,32
          button #matrix-fx-replay @301,511,85.63,32 lb="Replay" tab

@@ -21,6 +21,7 @@ mod repair;
 mod reveal;
 mod safety;
 mod select;
+mod selection_action;
 mod streaming;
 mod styles;
 mod table;

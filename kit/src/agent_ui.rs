@@ -31,7 +31,7 @@ use crate::divider::Divider;
 use crate::hover::{HoverCard, HoverModel};
 use crate::look::{
     Action, disclosure_body, eased_height, ink_on_fill, pop_spring, quick, reveal_slip,
-    shimmer_text, tone_color,
+    shimmer_text, solid_success_fill, tone_color,
 };
 use crate::progress::Spinner;
 use crate::tag::{Tag, TagSize};
@@ -336,13 +336,13 @@ pub(crate) fn timeline<S: 'static>(cx: &Cx, key: &str, steps: Vec<ReasoningStep>
                 .size(MARK, MARK)
                 .shrink(0.0)
                 .radius(MARK / 2.0)
-                .fill(c.success)
+                .fill(solid_success_fill(t))
                 .center()
                 .enter(Transition::fade(pop_spring()).scale(0.4))
                 .child(
                     icon(Builtin::Check)
                         .size(10.0)
-                        .color(ink_on_fill(c.success))
+                        .color(ink_on_fill(solid_success_fill(t)))
                         .el(),
                 ),
             ReasoningStepStatus::Active => el()

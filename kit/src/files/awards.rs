@@ -12,7 +12,7 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::color_picker::Hsv;
-use crate::look::{drawn_check, gentle, mark_enter, scaled, tone_color, tone_ink};
+use crate::look::{drawn_check, gentle, mark_enter, scaled, solid_fill, tone_color, tone_ink};
 
 fn at(c: f32, r: f32, angle: f32) -> Point {
     Point::new(c + r * angle.cos(), c + r * angle.sin())
@@ -104,7 +104,7 @@ impl VerifiedMark {
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let s = self.size.unwrap_or_else(|| scaled(t, 16.0));
-        let fill = tone_color(t, self.tone);
+        let fill = solid_fill(t, self.tone);
         let k = self.key.clone();
         el().key(self.key)
             .role(Role::Image)
@@ -177,7 +177,7 @@ impl LevelBadge {
         let c = &t.colors;
         let s = self.size;
         let k = self.key.clone();
-        let ink = tone_color(t, self.tone);
+        let ink = solid_fill(t, self.tone);
         let hexagon = |r: f32| {
             let mut p = Path::new();
             for i in 0..6 {
@@ -192,7 +192,8 @@ impl LevelBadge {
             p
         };
         let digits = cx.number(f64::from(self.level), 0);
-        let font = s * 0.34 * (3.0 / (digits.chars().count() as f32).max(3.0));
+        // The figures narrow with their count, so four stand as clear of the edges as two.
+        let font = s * 0.34 * (2.6 / (digits.chars().count() as f32).max(2.6));
         let mut root = el()
             .key(self.key)
             .role(Role::Image)

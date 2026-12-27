@@ -3413,8 +3413,12 @@ const NESTING_BUILDERS: &[Nesting] = &[
     (
         "src/dock.rs",
         &["dock_r"],
-        // The dot under an open app.
-        &["el().size(dot,dot).radius(t.radii.pill)"],
+        // The badge over a tile's corner, and the dot under an open app.
+        &[
+            "row().absolute().top(-nest.pad(1.0)).end(-nest.pad(1.0)).h(side).min_w(side)\
+             .pad_xy((side*0.25).round(),0.0).center().radius(t.radii.pill)",
+            "el().size(dot,dot).radius(t.radii.pill)",
+        ],
     ),
     (
         "src/tabs.rs",

@@ -221,12 +221,12 @@ generic @0,0,1100,900
            image @314,272.5,15,15 deco
            text @337,272,144.96,16 t="2 errors need attention"
           generic @314,296,732,60
-           button #form-signup:errors:err-form-name:input @314,296,732,28 lb="Jump to Name: Enter your name." tab
-            image @595.51,303,14,14 deco
-            text @615.51,302,148.97,16 t="Name: Enter your name."
-           button #form-signup:errors:err-form-email:input @314,328,732,28 lb="Jump to Email: Enter an email address with an @." tab
-            image @545.25,335,14,14 deco
-            text @565.25,334,249.5,16 t="Email: Enter an email address with an @."
+           button #form-signup:errors:err-form-name:input @329,296,184.97,28 lb="Jump to Name: Enter your name." tab
+            image @337,303,14,14 deco
+            text @357,302,148.97,16 t="Name: Enter your name."
+           button #form-signup:errors:err-form-email:input @329,328,285.5,28 lb="Jump to Email: Enter an email address with an @." tab
+            image @337,335,14,14 deco
+            text @357,334,249.5,16 t="Email: Enter an email address with an @."
          generic #form-signup:fields @301,393,758,76
           generic @301,393,758,76
            generic @301,393,367,76

@@ -220,7 +220,7 @@ generic @0,0,1100,900 hov
          generic @301,587,300,180 hov
           generic @301,587,300,180 hov
            heading @424.72,660,52.56,34 t="weft"
-        generic #mask-sharp:window @191.23,462.23,429.53,429.53
+        generic #mask-sharp:window @276.07,502.07,349.86,349.86
       generic @301,779,758,18
        generic @301,779,758,18
         text @301,779,6.06,18 t="•"

@@ -309,6 +309,27 @@ fn a_mesh_with_nothing_to_draw_is_clear() {
 }
 
 #[test]
+fn a_window_draws_without_a_shader_until_it_is_compiled_and_is_told_then() {
+    let Some(mut rig) = rig() else { return };
+    let (wake, woken) = std::sync::mpsc::channel();
+    let wake = std::sync::Mutex::new(wake);
+    rig.renderer
+        .compile_apart(move || wake.lock().unwrap().send(()).unwrap());
+    let shader =
+        Shader::picture("fn paint(at: vec2f) -> vec4f { return vec4f(1.0, 0.0, 0.0, 1.0); }")
+            .expect("it is right");
+    let img = picture(&shader, &[], 0.0, &Arc::new(DrawTarget::new()));
+    near(px(&rig.draw(&img), 5, 5), [0, 0, 0]);
+    woken
+        .recv_timeout(std::time::Duration::from_secs(60))
+        .expect("the window is told");
+    near(px(&rig.draw(&img), 5, 5), [255, 0, 0]);
+    // It is there from now on, with nothing to wait for.
+    near(px(&rig.draw(&img), 5, 5), [255, 0, 0]);
+    assert!(woken.try_recv().is_err(), "told once");
+}
+
+#[test]
 fn one_shader_draws_on_two_devices() {
     let (Some(mut a), Some(mut b)) = (rig(), rig()) else {
         return;

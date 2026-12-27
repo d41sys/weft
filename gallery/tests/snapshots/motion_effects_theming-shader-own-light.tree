@@ -213,9 +213,10 @@ generic @0,0,1100,900 hov
           generic @302,-94,756,218
           generic @302,-94,756,218
          generic @302,-94,756,218
-          generic @507.79,-13,344.41,56
-           heading @507.79,-13,344.41,34 t="Mercury"
-           text @507.79,25,344.41,18 t="Liquid chrome conic sweep with twin specular highlights."
+          generic @486.79,-34,386.41,98
+           generic @507.79,-13,344.41,56
+            heading @630.95,-13,98.09,34 t="Mercury"
+            text @507.79,25,344.41,18 t="Liquid chrome conic sweep with twin specular highlights."
         generic @301,137,758,32
          button #shader-backdrop-play @301,137,70.06,32 lb="Play" tab
           image @313,146,14,14 deco

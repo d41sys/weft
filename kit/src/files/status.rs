@@ -12,8 +12,8 @@ use weft::{
 use crate::choice::Tone;
 use crate::look::{
     Action, Press, Pressing, Travel, check_enter, count_words, eased_width, held, hover_veil,
-    mark_enter, mark_exit, pressable, quick, scaled, solid_danger_fill, switch_in, tone_color,
-    tone_ink, tone_tint,
+    mark_enter, mark_exit, pressable, quick, scaled, solid_danger_fill, solid_success_fill,
+    switch_in, tone_color, tone_ink, tone_tint,
 };
 
 // ---- The bell ----
@@ -281,8 +281,9 @@ fn glyph<S>(cx: &Cx, key: &str, state: RunState, size: f32) -> El<S> {
                 .move_to(Point::new(4.8, 8.3))
                 .line_to(Point::new(7.0, 10.5))
                 .line_to(Point::new(11.3, 5.9));
-            out = out.child(layer(circle(7.5)).path_fill(ink)).child(
-                line(check, crate::look::ink_on_fill(ink), 1.7)
+            let fill = solid_success_fill(t);
+            out = out.child(layer(circle(7.5)).path_fill(fill)).child(
+                line(check, crate::look::ink_on_fill(fill), 1.7)
                     .key(format!("{key}:check"))
                     .enter(check_enter(t)),
             );

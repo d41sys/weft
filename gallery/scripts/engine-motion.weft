@@ -13,14 +13,14 @@ expect move label = Move
 coretext: expect item-3 y = 283
 portable: expect item-3 y = 286
 
-# The balls: all three leave together and get there at different speeds. The ease is past the
-# half way at 100 ms, the gentle spring not yet, and the bouncy one goes past the end.
+# The balls: all three leave together and get there at different speeds. The ease and the
+# gentle spring are just past the half way at 100 ms, and the bouncy one goes past the end.
 press move
 tick 100
 expect ball-ease x > 540
 expect ball-ease x < 708
-expect ball-gentle x > 420
-expect ball-gentle x < 560
+expect ball-gentle x > 564
+expect ball-gentle x < 620
 tick 150
 expect ball-bouncy x > 708
 settle

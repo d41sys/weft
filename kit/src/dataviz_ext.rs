@@ -574,21 +574,24 @@ impl<S: 'static> Treemap<S> {
 
         let no_data = self.tiles.is_empty();
         let height = self.height;
-        self.base.frame(
-            cx,
-            self.key,
-            self.label,
-            Role::Group,
-            no_data,
-            height,
-            move || {
-                col()
-                    .w_full()
-                    .gap(t.spacing.s2)
-                    .child(row().w_full().justify(Justify::Center).child(canvas))
-                    .child(footer)
-            },
-        )
+        self.base
+            .frame(
+                cx,
+                self.key,
+                self.label,
+                Role::Group,
+                no_data,
+                height,
+                move || {
+                    col()
+                        .w_full()
+                        .gap(t.spacing.s2)
+                        .child(row().w_full().justify(Justify::Center).child(canvas))
+                        .child(footer)
+                },
+            )
+            // No wider than the tiles in its padding and line, so the gaps round them are equal.
+            .max_w(self.width + 2.0 * (t.spacing.s3 + 1.0))
     }
 }
 

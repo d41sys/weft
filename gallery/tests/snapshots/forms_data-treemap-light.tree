@@ -229,65 +229,65 @@ generic @0,0,1100,900 hov
        text @301,229,758,18 t="A tile's area is its value; green grew, red shrank, grey held."
       generic @301,259,758,340 hov
        generic @301,259,758,340 hov
-        group #treemap-demo @301,259,758,310 lb="Runtime budget" hov
-         generic @314,272,732,284 hov
-          generic @314,272,732,240 hov
-           generic @340,272,680,240 hov
-            button #treemap-demo:tile-gpu @342,274,225.53,236 lb="GPU core, $42.8k, +6.4%" tab
-             generic @343,275,223.53,234
-              generic @351,281,207.53,15
-               text @351,281,207.53,15 t="GPU core"
-              generic @351,474,207.53,29
-               text @351,474,207.53,15 t="$42.8k"
-               text @351,490,207.53,13 t="+6.4%"
-            button #treemap-demo:tile-layout @571.53,274,148.84,236 lb="Layout, $28.5k, +3.1%" hov tab
-             generic @572.53,275,146.84,234 hov
-              generic @580.53,281,130.84,15
-               text @580.53,281,130.84,15 t="Layout"
-              generic @580.53,474,130.84,29
-               text @580.53,474,130.84,15 t="$28.5k"
-               text @580.53,490,130.84,13 t="+3.1%"
-            button #treemap-demo:tile-shaders @724.37,274,177.26,132.33 lb="Shaders, $19.2k, -2.4%" tab
-             generic @726.37,276,173.26,128.33
-              generic @734.37,282,157.26,15
-               text @734.37,282,157.26,15 t="Shaders"
-              generic @734.37,369.33,157.26,29
-               text @734.37,369.33,157.26,15 t="$19.2k"
-               text @734.37,385.33,157.26,13 t="-2.4%"
-            button #treemap-demo:tile-text @724.37,410.33,177.26,99.67 lb="Text shaping, $14.6k, +1.8%" tab
-             generic @725.37,411.33,175.26,97.67
-              generic @733.37,417.33,159.26,15
-               text @733.37,417.33,159.26,15 t="Text shaping"
-              generic @733.37,474,159.26,29
-               text @733.37,474,159.26,15 t="$14.6k"
-               text @733.37,490,159.26,13 t="+1.8%"
-            button #treemap-demo:tile-media @905.63,274,112.37,99.96 lb="Media, $9.4k, -4.6%" tab
-             generic @906.63,275,110.37,97.96
-              generic @914.63,281,94.37,15
-               text @914.63,281,94.37,15 t="Media"
-              generic @914.63,337.96,94.37,29
-               text @914.63,337.96,94.37,15 t="$9.4k"
-               text @914.63,353.96,94.37,13 t="-4.6%"
-            button #treemap-demo:tile-a11y @905.63,377.96,112.37,74.53 lb="AccessKit, $7.1k, 0.0%" tab
-             generic @906.63,378.96,110.37,72.53
-              generic @914.63,384.96,94.37,15
-               text @914.63,384.96,94.37,15 t="AccessKit"
-              generic @914.63,416.49,94.37,29
-               text @914.63,416.49,94.37,15 t="$7.1k"
-               text @914.63,432.49,94.37,13 t="0.0%"
-            button #treemap-demo:tile-audio @905.63,456.49,112.37,53.51 lb="Audio, $5.2k, +2.9%" tab
-             generic @906.63,457.49,110.37,51.51
-              generic @914.63,463.49,94.37,15
-               text @914.63,463.49,94.37,15 t="Audio"
-              generic @914.63,488,94.37,15
-               text @914.63,488,94.37,15 t="$5.2k"
-          generic @314,520,732,36
+        group #treemap-demo @301,259,706,310 lb="Runtime budget" hov
+         generic @314,272,680,284 hov
+          generic @314,272,680,240 hov
+           generic @314,272,680,240 hov
+            button #treemap-demo:tile-gpu @316,274,225.53,236 lb="GPU core, $42.8k, +6.4%" tab
+             generic @317,275,223.53,234
+              generic @325,281,207.53,15
+               text @325,281,207.53,15 t="GPU core"
+              generic @325,474,207.53,29
+               text @325,474,207.53,15 t="$42.8k"
+               text @325,490,207.53,13 t="+6.4%"
+            button #treemap-demo:tile-layout @545.53,274,148.84,236 lb="Layout, $28.5k, +3.1%" hov tab
+             generic @546.53,275,146.84,234 hov
+              generic @554.53,281,130.84,15
+               text @554.53,281,130.84,15 t="Layout"
+              generic @554.53,474,130.84,29
+               text @554.53,474,130.84,15 t="$28.5k"
+               text @554.53,490,130.84,13 t="+3.1%"
+            button #treemap-demo:tile-shaders @698.37,274,177.26,132.33 lb="Shaders, $19.2k, -2.4%" tab
+             generic @700.37,276,173.26,128.33
+              generic @708.37,282,157.26,15
+               text @708.37,282,157.26,15 t="Shaders"
+              generic @708.37,369.33,157.26,29
+               text @708.37,369.33,157.26,15 t="$19.2k"
+               text @708.37,385.33,157.26,13 t="-2.4%"
+            button #treemap-demo:tile-text @698.37,410.33,177.26,99.67 lb="Text shaping, $14.6k, +1.8%" tab
+             generic @699.37,411.33,175.26,97.67
+              generic @707.37,417.33,159.26,15
+               text @707.37,417.33,159.26,15 t="Text shaping"
+              generic @707.37,474,159.26,29
+               text @707.37,474,159.26,15 t="$14.6k"
+               text @707.37,490,159.26,13 t="+1.8%"
+            button #treemap-demo:tile-media @879.63,274,112.37,99.96 lb="Media, $9.4k, -4.6%" tab
+             generic @880.63,275,110.37,97.96
+              generic @888.63,281,94.37,15
+               text @888.63,281,94.37,15 t="Media"
+              generic @888.63,337.96,94.37,29
+               text @888.63,337.96,94.37,15 t="$9.4k"
+               text @888.63,353.96,94.37,13 t="-4.6%"
+            button #treemap-demo:tile-a11y @879.63,377.96,112.37,74.53 lb="AccessKit, $7.1k, 0.0%" tab
+             generic @880.63,378.96,110.37,72.53
+              generic @888.63,384.96,94.37,15
+               text @888.63,384.96,94.37,15 t="AccessKit"
+              generic @888.63,416.49,94.37,29
+               text @888.63,416.49,94.37,15 t="$7.1k"
+               text @888.63,432.49,94.37,13 t="0.0%"
+            button #treemap-demo:tile-audio @879.63,456.49,112.37,53.51 lb="Audio, $5.2k, +2.9%" tab
+             generic @880.63,457.49,110.37,51.51
+              generic @888.63,463.49,94.37,15
+               text @888.63,463.49,94.37,15 t="Audio"
+              generic @888.63,488,94.37,15
+               text @888.63,488,94.37,15 t="$5.2k"
+          generic @314,520,680,36
            text @325,530,51.92,16 t="Shaders"
            text @384.92,531.5,32.05,13 t="WGSL"
-           generic @424.97,538,406.72,0
-           text @839.69,531.5,136,13 t="$19.2k · 15.1% share"
-           generic @983.69,528,51.31,20
-            text @992.69,531.5,33.31,13 t="-2.4%"
+           generic @424.97,538,354.72,0
+           text @787.69,531.5,136,13 t="$19.2k · 15.1% share"
+           generic @931.69,528,51.31,20
+            text @940.69,531.5,33.31,13 t="-2.4%"
         text #treemap-note @301,581,758,18 t="Selected tile shaders"
       generic @301,611,758,18
        generic @301,611,758,18
@@ -303,48 +303,48 @@ generic @0,0,1100,900 hov
        heading @301,743,758,22 t="Small"
        text @301,767,758,18 t="Tiles too small for their words keep only the value, then only the colour."
       generic @301,797,758,226
-       group #treemap-mini @301,797,758,226 lb="Runtime budget"
-        generic @314,810,732,200
-         generic @314,810,732,160
-          generic @520,810,320,160
-           button #treemap-mini:tile-gpu @522,812,104.01,156 lb="GPU core, 42.8k, +6.4%" tab
-            generic @523,813,102.01,154
-             generic @531,819,86.01,13
-              text @531,819,86.01,13 t="GPU core"
-             generic @531,934,86.01,27
-              text @531,934,86.01,13 t="42.8k"
-              text @531,948,86.01,13 t="+6.4%"
-           button #treemap-mini:tile-layout @630.01,812,116.38,91.6 lb="Layout, 28.5k, +3.1%" tab
-            generic @631.01,813,114.38,89.6
-             generic @639.01,819,98.38,15
-              text @639.01,819,98.38,15 t="Layout"
-             generic @639.01,867.6,98.38,29
-              text @639.01,867.6,98.38,15 t="28.5k"
-              text @639.01,883.6,98.38,13 t="+3.1%"
-           button #treemap-mini:tile-shaders @630.01,907.6,116.38,60.4 lb="Shaders, 19.2k, -2.4%" tab
-            generic @631.01,908.6,114.38,58.4
-             generic @639.01,914.6,98.38,15
-              text @639.01,914.6,98.38,15 t="Shaders"
-             generic @639.01,946,98.38,15
-              text @639.01,946,98.38,15 t="19.2k"
-           button #treemap-mini:tile-text @750.39,812,87.61,60.35 lb="Text shaping, 14.6k, +1.8%" tab
-            generic @751.39,813,85.61,58.35
-             generic @756.39,819,75.61,13
-              text @756.39,819,75.61,13 t="Text shaping"
-             generic @756.39,852.35,75.61,13
-              text @756.39,852.35,75.61,13 t="14.6k"
-           button #treemap-mini:tile-media @750.39,876.35,48.19,68.73 lb="Media, 9.4k, -4.6%" tab
-            generic @751.39,877.35,46.19,66.73
-             generic @756.39,883.35,36.19,13
-              text @756.39,883.35,36.19,13 t="Media"
-           button #treemap-mini:tile-a11y @802.58,876.35,35.42,68.73 lb="AccessKit, 7.1k, 0.0%" tab
-            generic @803.58,877.35,33.42,66.73
-           button #treemap-mini:tile-audio @750.39,949.08,87.61,18.92 lb="Audio, 5.2k, +2.9%" tab
-            generic @751.39,950.08,85.61,16.92
-         generic @314,978,732,32
+       group #treemap-mini @301,797,346,226 lb="Runtime budget"
+        generic @314,810,320,200
+         generic @314,810,320,160
+          generic @314,810,320,160
+           button #treemap-mini:tile-gpu @316,812,104.01,156 lb="GPU core, 42.8k, +6.4%" tab
+            generic @317,813,102.01,154
+             generic @325,819,86.01,13
+              text @325,819,86.01,13 t="GPU core"
+             generic @325,934,86.01,27
+              text @325,934,86.01,13 t="42.8k"
+              text @325,948,86.01,13 t="+6.4%"
+           button #treemap-mini:tile-layout @424.01,812,116.38,91.6 lb="Layout, 28.5k, +3.1%" tab
+            generic @425.01,813,114.38,89.6
+             generic @433.01,819,98.38,15
+              text @433.01,819,98.38,15 t="Layout"
+             generic @433.01,867.6,98.38,29
+              text @433.01,867.6,98.38,15 t="28.5k"
+              text @433.01,883.6,98.38,13 t="+3.1%"
+           button #treemap-mini:tile-shaders @424.01,907.6,116.38,60.4 lb="Shaders, 19.2k, -2.4%" tab
+            generic @425.01,908.6,114.38,58.4
+             generic @433.01,914.6,98.38,15
+              text @433.01,914.6,98.38,15 t="Shaders"
+             generic @433.01,946,98.38,15
+              text @433.01,946,98.38,15 t="19.2k"
+           button #treemap-mini:tile-text @544.39,812,87.61,60.35 lb="Text shaping, 14.6k, +1.8%" tab
+            generic @545.39,813,85.61,58.35
+             generic @550.39,819,75.61,13
+              text @550.39,819,75.61,13 t="Text shaping"
+             generic @550.39,852.35,75.61,13
+              text @550.39,852.35,75.61,13 t="14.6k"
+           button #treemap-mini:tile-media @544.39,876.35,48.19,68.73 lb="Media, 9.4k, -4.6%" tab
+            generic @545.39,877.35,46.19,66.73
+             generic @550.39,883.35,36.19,13
+              text @550.39,883.35,36.19,13 t="Media"
+           button #treemap-mini:tile-a11y @596.58,876.35,35.42,68.73 lb="AccessKit, 7.1k, 0.0%" tab
+            generic @597.58,877.35,33.42,66.73
+           button #treemap-mini:tile-audio @544.39,949.08,87.61,18.92 lb="Audio, 5.2k, +2.9%" tab
+            generic @545.39,950.08,85.61,16.92
+         generic @314,978,320,32
           text @325,986,37.01,16 t="7 tiles"
-          generic @370.01,994,575.4,0
-          text @953.4,987.5,81.6,13 t="Total 126.8k"
+          generic @370.01,994,163.4,0
+          text @541.4,987.5,81.6,13 t="Total 126.8k"
       generic #treemap-small:code @301,1035,758,36
        button #treemap-small:code:header @301,1035,758,36 lb="Code" tab
         image #treemap-small:code:header:chevron @313,1046,14,14 deco

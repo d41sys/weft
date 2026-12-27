@@ -126,7 +126,7 @@ pub enum BorderKind {
 /// Which renderer asks. Two devices cannot be told apart by `==`, which compares places within
 /// their own instances: the device a window gets after it lost one is equal to the lost one.
 #[derive(Clone, Debug, Default)]
-pub struct RendererId(Arc<()>);
+pub struct RendererId(Arc<drawn::Apart>);
 
 /// A frame that already lives in memory the GPU can read, handed over by the system that decoded
 /// it (a video frame on a surface of the decoder, a page's video element): `import` makes a
@@ -582,6 +582,14 @@ impl Renderer {
         self.gpu.prewarm(device);
     }
 
+    /// Compiles the shaders of the app's drawings on a thread from now on: a drawing whose shader
+    /// is not ready is left out of the frame, which would wait for it otherwise, and `wake` is
+    /// called from that thread when the next frame can show it. For a window; a picture that is
+    /// kept needs every drawing in its first frame. Without threads nothing changes.
+    pub fn compile_apart(&self, wake: impl Fn() + Send + Sync + 'static) {
+        self.gpu.renderer.0.set_wake(wake);
+    }
+
     /// Whether every render pipeline has finished compiling.
     pub fn is_prewarmed(&self) -> bool {
         self.gpu.is_prewarmed()
@@ -654,6 +662,10 @@ impl Renderer {
             return (self.stats, None);
         }
         drawn::warm_effects(&mut self.effects_seen, &self.gpu.renderer, device);
+        if self.gpu.renderer.0.take_ready() {
+            // The list may be the last one's, and what was left out of it can be drawn now.
+            self.invalidate();
+        }
         let (timer, timing) = match timer.and_then(|timer| timer.begin().map(|t| (&*timer, t))) {
             Some((timer, timing)) => (Some(timer), Some(timing)),
             None => (None, None),

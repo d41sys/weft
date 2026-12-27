@@ -120,37 +120,40 @@ fn popup<S: 'static>(
 /// `<key>:search`, with its value, its handlers and its name), set off from what it searches by
 /// one line under it. It draws no frame: the popup is its frame, and it has the caret.
 pub(crate) fn search_box<S: 'static>(cx: &Cx, key: &str, field: El<S>) -> El<S> {
-    let t = cx.theme();
-    let c = &t.colors;
     col()
         .w_full()
         .shrink(0.0)
-        .gap(t.spacing.s1)
-        .child(
-            row()
-                .key(format!("{key}:search-box"))
-                .w_full()
-                .align(Align::Center)
-                // The field's rule: the picture at the inset, the text as far from it.
-                .gap(content_gap(FIELD_TEXT_INSET))
-                .pad_xy(Inset::GAP, Inset::GAP)
-                .child(
-                    InputSize::Small
-                        .adornment(t, Builtin::Search, c.text_muted)
-                        .key(format!("{key}:search-icon")),
-                )
-                .child(
-                    field
-                        .grow(1.0)
-                        .min_w(0.0)
-                        .h(ButtonSize::XSmall.resolved_height(t))
-                        .align(Align::Center)
-                        .font_size(input_font_size(t))
-                        .color(c.text_strong)
-                        .focus_ring(Color::TRANSPARENT),
-                ),
-        )
+        .gap(cx.theme().spacing.s1)
+        .child(search_line(cx, key, field).w_full())
         .child(Divider::horizontal().build(cx))
+}
+
+/// The glass and the field of [`search_box`] with no line under them, for a bar that draws its
+/// own (a toolbar over a list).
+pub(crate) fn search_line<S: 'static>(cx: &Cx, key: &str, field: El<S>) -> El<S> {
+    let t = cx.theme();
+    let c = &t.colors;
+    row()
+        .key(format!("{key}:search-box"))
+        .align(Align::Center)
+        // The field's rule: the picture at the inset, the text as far from it.
+        .gap(content_gap(FIELD_TEXT_INSET))
+        .pad_xy(Inset::GAP, Inset::GAP)
+        .child(
+            InputSize::Small
+                .adornment(t, Builtin::Search, c.text_muted)
+                .key(format!("{key}:search-icon")),
+        )
+        .child(
+            field
+                .grow(1.0)
+                .min_w(0.0)
+                .h(ButtonSize::XSmall.resolved_height(t))
+                .align(Align::Center)
+                .font_size(input_font_size(t))
+                .color(c.text_strong)
+                .focus_ring(Color::TRANSPARENT),
+        )
 }
 
 /// The line under a popup list that has nothing to show.

@@ -18,14 +18,15 @@ use crate::avatar::Avatar;
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::dropdown::Dropdown;
-use crate::input_shell::{InputShell, InputSize};
 use crate::look::{
     Action, Handler, Press, Pressing, count_words, eased_height, gentle, held, hover,
-    hover_selected, input_font_size, pressable, quick, reveal_slip, selected_fill, selection_mark,
-    tone_color, tone_ink, tone_tint,
+    hover_selected, pressable, quick, reveal_slip, selected_fill, selection_mark, tone_color,
+    tone_ink, tone_tint,
 };
 use crate::persona::{Presence, derive_initials};
+use crate::pickers::search_line;
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::Tag;
 use crate::tag::TagSize;
@@ -138,7 +139,13 @@ impl<S: 'static> FormErrorSummary<S> {
             }
         });
 
-        let mut list = col().w_full().gap(t.spacing.s1);
+        // The links start where the heading's words do: past its picture and gap, less the
+        // buttons' own padding.
+        let mut list = col()
+            .w_full()
+            .align(Align::Start)
+            .pad_start(23.0 - t.spacing.s2)
+            .gap(t.spacing.s1);
         for item in self.items {
             let fid = item.field_id.clone();
             let on_f = self.on_focus.clone();
@@ -638,33 +645,19 @@ impl<S: 'static> EmojiPicker<S> {
         let matches = filter_emojis(&self.items, Some(self.category), &self.query);
 
         // Search input row
-        let search_key = format!("{k}:search");
-        let focused = cx.is_focused(search_key.as_str());
-        let mut field = text_field(search_key)
+        let mut field = text_field(format!("{k}:search"))
             .label("Search emojis")
             .value(&self.query)
-            .placeholder("Search emojis…")
-            .grow(1.0)
-            .h_full()
-            .align(Align::Center)
-            .font_size(input_font_size(t))
-            .color(c.text_strong)
-            .focus_ring(Color::TRANSPARENT);
+            .placeholder("Search emojis…");
         if let Some(ref on_q) = self.on_query {
             let f = Rc::clone(on_q);
             field = field.on_change(move |s, a, next| f(s, a, next.to_string()));
         }
 
-        let mut search_bar = InputShell::new()
-            .size(InputSize::Small)
-            .focused(focused)
-            .gap(6.0)
-            .leading_icon(Builtin::Search)
-            .child(field);
-
+        let mut search_bar = search_line(cx, &k, field).w_full();
         if searching && let Some(on_q) = &self.on_query {
             let f = Rc::clone(on_q);
-            search_bar = search_bar.trailing(
+            search_bar = search_bar.child(
                 IconButton::new(format!("{k}:clear"), "Clear emoji search", Builtin::Close)
                     .size(ButtonSize::XSmall)
                     .tone(Tone::Neutral)
@@ -672,7 +665,11 @@ impl<S: 'static> EmojiPicker<S> {
                     .build(cx),
             );
         }
-        let search_bar = search_bar.build(cx).w_full();
+        let search_bar = col()
+            .w_full()
+            .gap(t.spacing.s1)
+            .child(search_bar)
+            .child(Divider::horizontal().build(cx));
 
         // Category tabs
         let active_cat = (!searching)

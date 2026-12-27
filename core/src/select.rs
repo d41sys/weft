@@ -25,7 +25,8 @@ use std::rc::Rc;
 use serde_json::{Value, json};
 use weft_edit::grapheme_after;
 
-use crate::el::{El, Key};
+use crate::act::Act;
+use crate::el::{El, Key, SelectionHandler, downcast_mut};
 
 /// What a copy puts between a text and the next one it also copies.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -60,6 +61,42 @@ pub(crate) struct SourceRef {
     pub text: Rc<str>,
     /// Makes HTML of a piece of that Markdown, for the clipboard.
     pub html: fn(&str) -> String,
+}
+
+/// An item an element adds to the menu of the text selected in it.
+pub(crate) struct SelectionAction {
+    pub label: String,
+    pub handler: SelectionHandler,
+}
+
+impl<S: 'static> El<S> {
+    /// Adds an item to the menu a secondary click opens on selected text, after Copy: `label`
+    /// is its name, and `handler` gets what is selected as Markdown, the string
+    /// [`Act::copy_selection_markdown`] would copy. The clipboard is left alone. An element has
+    /// one such item; a second call takes the place of the first.
+    ///
+    /// The item is there when all that is selected is in this element; of elements inside each
+    /// other that both hold it, the inner one's is shown. A click on the selection opens this
+    /// menu before an [`on_context_menu`](El::on_context_menu) of an element *around* this one;
+    /// one on this element, or inside it, still gets the click.
+    ///
+    /// The selection is read when the item is chosen: when it has gone by then, or has grown out
+    /// of the element, or the element has gone, `handler` does not run. The string has no limit
+    /// on its length. Rows of a list that are not built give their
+    /// [`row_text`](El::row_text), not their Markdown, so put this on each message of a
+    /// conversation rather than on the list. Give the messages keys, as a selection follows them.
+    #[track_caller]
+    pub fn selection_action(
+        mut self,
+        label: impl Into<String>,
+        handler: impl Fn(&mut S, &mut Act, &str) + 'static,
+    ) -> Self {
+        self.p().selection_action = Some(Box::new(SelectionAction {
+            label: label.into(),
+            handler: Rc::new(move |s, a, text| handler(downcast_mut::<S>(s), a, text)),
+        }));
+        self
+    }
 }
 
 impl<S> El<S> {

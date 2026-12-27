@@ -220,12 +220,12 @@ generic @0,0,1100,900
           image @314,272.5,15,15 deco
           text @337,272,144.96,16 t="2 errors need attention"
          generic @314,296,732,60
-          button #summary:err-summary-email:input @314,296,732,28 lb="Jump to Email: Enter an email address with an @." tab
-           image @545.25,303,14,14 deco
-           text @565.25,302,249.5,16 t="Email: Enter an email address with an @."
-          button #summary:err-summary-password:input @314,328,732,28 lb="Jump to Password: Use at least 8 characters." tab
-           image @556.88,335,14,14 deco
-           text @576.88,334,226.23,16 t="Password: Use at least 8 characters."
+          button #summary:err-summary-email:input @329,296,285.5,28 lb="Jump to Email: Enter an email address with an @." tab
+           image @337,303,14,14 deco
+           text @357,302,249.5,16 t="Email: Enter an email address with an @."
+          button #summary:err-summary-password:input @329,328,262.23,28 lb="Jump to Password: Use at least 8 characters." tab
+           image @337,335,14,14 deco
+           text @357,334,226.23,16 t="Password: Use at least 8 characters."
         generic #summary-email @301,381,360,36
          textbox #summary-email:input @313,382,336,34 lb="Email" v="ada@" ph="" sel=[4,4] caret=4 tab sc=0,0,0,0 end
         generic #summary-password @301,429,360,36
@@ -252,9 +252,9 @@ generic @0,0,1100,900
          image @314,708.5,15,15 deco
          text @337,708,211.58,16 t="We could not create your account"
         generic @314,732,732,28
-         button #summary-one:err-summary-email:input @314,732,732,28 lb="Jump to This address is already registered." tab
-          image @563.32,739,14,14 deco
-          text @583.32,738,213.36,16 t="This address is already registered."
+         button #summary-one:err-summary-email:input @329,732,249.36,28 lb="Jump to This address is already registered." tab
+          image @337,739,14,14 deco
+          text @357,738,213.36,16 t="This address is already registered."
       generic #form-error-summary-title:code @301,785,758,36
        button #form-error-summary-title:code:header @301,785,758,36 lb="Code" tab
         image #form-error-summary-title:code:header:chevron @313,796,14,14 deco

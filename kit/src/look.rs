@@ -900,6 +900,26 @@ pub(crate) fn solid_danger_fill(t: &Theme) -> Color {
     }
 }
 
+/// A solid success fill that [`Color::WHITE`] reads on in light themes, as it does on
+/// [`solid_danger_fill`]; dark themes keep the bright green under dark ink. Take the ink from
+/// [`ink_on_fill`].
+pub(crate) fn solid_success_fill(t: &Theme) -> Color {
+    if t.scheme.is_dark() {
+        t.colors.success
+    } else {
+        t.colors.success.mix(Color::BLACK, 0.2)
+    }
+}
+
+/// The solid fill of `tone` behind words or a picture in [`ink_on_fill`].
+pub(crate) fn solid_fill(t: &Theme, tone: Tone) -> Color {
+    match tone {
+        Tone::Success => solid_success_fill(t),
+        Tone::Danger => solid_danger_fill(t),
+        tone => tone_color(t, tone),
+    }
+}
+
 /// The faint wash of a tone behind its text.
 pub(crate) fn tone_tint(t: &Theme, tone: Tone) -> Color {
     let base = tone_color(t, tone);

@@ -5054,6 +5054,14 @@ pub static ENTRIES: &[Entry] = &[
         "accent contrast transparency text size wide colour",
         &[],
     ),
+    e(
+        "engine-quoting",
+        "Selection menu",
+        Group::Engine,
+        "The app's own item in the menu of selected text: quote a part of a message as Markdown.",
+        "quote context menu selection action",
+        &[],
+    ),
 ];
 
 /// Public types of the kit that have a `build` method and are not components with a page of

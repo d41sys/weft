@@ -4,8 +4,8 @@
 use weft::{Align, Builtin, Color, ColorExt, Cx, El, col, row, wrap_row};
 use weft_kit::{
     AiMascot, Attachment, Button, ButtonSize, ButtonVariant, Card, CardStyle, ChatMessage,
-    Composer, ConversationItem, DescriptionList, DescriptionRow, IconButton, List, ListItem,
-    MascotLook, MascotPanel, MascotPanelStyle, MascotState, MessageRole, Presence, Segmented,
+    Composer, ConversationItem, DescriptionList, DescriptionRow, IconButton, MascotLook,
+    MascotPanel, MascotPanelStyle, MascotState, MessageRole, OptionRow, Presence, Segmented,
     Slider, StatusBar, StatusBarItem, Suggestion, Switch, Text, TextInk, Tone, Trigger,
     TypingIndicator, VoiceState, VoiceVariant, VoiceVisualizer, WindowTitlebar, WorkingIndicator,
     Workspace, WorkspaceHost, WorkspaceLabels, WorkspaceModel, WorkspaceTab,
@@ -920,23 +920,24 @@ pub fn workspace(s: &App, cx: &Cx) -> El<App> {
         .active_tab()
         .map_or("No tab open".to_string(), |tab| tab.label.clone());
     let open_id = m.workspace.active.clone().unwrap_or_default();
-    let files = FILES.iter().fold(
-        List::new("workspace-files", "Files"),
-        |list, &(id, name, glyph, _, _)| {
-            list.item(
-                ListItem::new(id, name)
-                    .icon(glyph)
-                    .selected(open_id == id)
-                    .on_press(move |s: &mut App, _| {
-                        st(s).workspace.open_tab(
-                            WorkspaceTab::new(id, name)
-                                .icon(glyph)
-                                .closable(id != "plan"),
-                        )
-                    }),
-            )
-        },
-    );
+    let files = col()
+        .w_full()
+        .gap(2.0)
+        .children(FILES.iter().map(|&(id, name, glyph, _, _)| {
+            OptionRow::new(format!("workspace-files:{id}"), name)
+                .icon(glyph)
+                .chosen(open_id == id)
+                .highlighted(open_id == id)
+                .standalone(true)
+                .on_press(move |s: &mut App, _| {
+                    st(s).workspace.open_tab(
+                        WorkspaceTab::new(id, name)
+                            .icon(glyph)
+                            .closable(id != "plan"),
+                    )
+                })
+                .build(cx)
+        }));
     let (size, owner) = FILES
         .iter()
         .find(|f| f.0 == open_id)
@@ -957,7 +958,7 @@ pub fn workspace(s: &App, cx: &Cx) -> El<App> {
                             .child(
                                 Workspace::new("workspace-main", labels, &m.workspace)
                                     .titlebar(WindowTitlebar::new("workspace-main:title", "Notes"))
-                                    .sidebar(col().w_full().pad(t.spacing.s1).child(files.build(cx)))
+                                    .sidebar(col().w_full().pad(t.spacing.s1).child(files))
                                     .content(
                                         col()
                                             .key("workspace-body")

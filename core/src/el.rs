@@ -25,7 +25,7 @@ use crate::nav::Nav;
 use crate::overlay::OverlaySpec;
 use crate::rich::{Link, LinkHandler, LinkHoverHandler, Para};
 use crate::scroll::{ScrollProps, ScrollState};
-use crate::select::{CopySep, SourceRef};
+use crate::select::{CopySep, SelectionAction, SourceRef};
 use crate::theme::Theme;
 
 /// Type-erased app state passed to internal handlers inside [`RuntimeCore`].
@@ -58,6 +58,7 @@ pub(crate) type ContextHandler = Rc<dyn Fn(&mut AnyState, &mut Act, ContextEvent
 pub(crate) type AdjustHandler = Rc<dyn Fn(&mut AnyState, &mut Act, Adjust)>;
 pub(crate) type ExpandHandler = Rc<dyn Fn(&mut AnyState, &mut Act, bool)>;
 pub(crate) type TextPasteHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &str)>;
+pub(crate) type SelectionHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &str)>;
 
 /// The timer of `on_interval`.
 #[derive(Clone)]
@@ -804,6 +805,8 @@ pub(crate) struct Props {
     pub copy_prefix: Option<String>,
     /// The Markdown this element was made from, for copying as Markdown.
     pub source: Option<Box<SourceRef>>,
+    /// The item the element adds to the menu of text selected in it (`selection_action`).
+    pub selection_action: Option<Box<SelectionAction>>,
     /// What the element says to assistive tools beyond its role and label.
     pub a11y: crate::a11y::A11yProps,
     /// `Some` for an element made by `overlay`: placed against another element, above all.
@@ -1025,6 +1028,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             copy_after: None,
             copy_prefix: None,
             source: None,
+            selection_action: None,
             a11y: Default::default(),
             overlay: None,
             nav: None,
