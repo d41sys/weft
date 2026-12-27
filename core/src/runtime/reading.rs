@@ -68,7 +68,8 @@ impl RuntimeCore {
     pub(super) fn report_selections(&mut self) -> bool {
         let mut told = Vec::new();
         let mut history = Vec::new();
-        for n in self.nodes.iter_mut().map(|n| &mut **n) {
+        for &i in &self.stateful {
+            let n = &mut *self.nodes[i];
             if n.leaving {
                 continue;
             }

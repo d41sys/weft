@@ -452,7 +452,7 @@ impl RuntimeCore {
 
     /// Some list has rows that are placeholders.
     fn any_placeholders(&self) -> bool {
-        (0..self.nodes.len()).any(|i| self.has_placeholders(i))
+        self.stateful.iter().any(|&i| self.has_placeholders(i))
     }
 
     /// Whether `i` is a list with rows it still shows as placeholders.
@@ -713,7 +713,7 @@ impl RuntimeCore {
         let old = std::mem::take(&mut self.nodes);
         let (nodes, changed) =
             keep::reconcile_rows(old, jobs, &entering, &mut self.next_id, &mut self.stats);
-        self.nodes = nodes;
+        self.set_nodes(nodes);
         self.relight();
         self.sel_stale = true;
         self.layout_stale |= changed;
